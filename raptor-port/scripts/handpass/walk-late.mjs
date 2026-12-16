@@ -11,7 +11,11 @@ import { bookWalk, ownExclusive, endWalks, walkCrashed, servedBuild, hasWalk } f
 export async function finishWalk(code) {
   const final = code ?? process.exitCode ?? 0
   // A crash while the browsers close must override an earlier success.
-  try { await endWalks(final) } finally { process.exit(walkCrashed() ? (final || 1) : final) }
+  try {
+    await endWalks(final)
+    // Give Node a turn to report a rejection from the last disconnect.
+    await new Promise(resolve => setImmediate(resolve))
+  } finally { process.exit(walkCrashed() ? (final || 1) : final) }
 }
 
 const addresses = new WeakMap()

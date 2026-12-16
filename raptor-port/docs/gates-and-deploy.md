@@ -277,7 +277,9 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   his D4030):**
   **(1) A walk that exits with a browser still open keeps its places booked for up to 15 minutes.** `finishWalk(code)`
   closes the browsers and returns the places; a plain `process.exit` returns them only when every browser is already
-  closed, and the script says so.
+  closed, and the script says so. A step still waiting, or any error, up to the exit fails the walk; nothing is
+  excused — await or catch every step (or `await page.unrouteAll({ behavior: 'ignoreErrors' })`) before
+  `finishWalk` (chat 454, the planner's judgement of the fix read round).
   **(2) An interrupted `exec` whose command did not stop keeps the lock.** It says "the command did not stop; keeping
   the lock" and exits 130; the lock protects the survivor until it ends.
   **(3) A launcher killed between its "starting" line and its command's number leaves the PC held for up to two

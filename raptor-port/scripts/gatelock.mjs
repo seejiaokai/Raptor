@@ -243,7 +243,11 @@ export function release(lock = LOCK, record = true, pid = null, { force = false,
     if (byBranch && status(lock)?.owner !== owner.trim()) return refuse('the lock changed. Check its owner.')
   }
   // No more file work before removal: a waiter could have taken over a stale lock during a history write.
-  rmSync(lock, { recursive: true, force: true })
+  // Free the name in one step. A failed cleanup must never leave a lock
+  // with no owner to tell the next walk whether it can start.
+  const aside = `${lock}.released-${process.pid}-${Date.now()}`
+  renameSync(lock, aside)
+  try { rmSync(aside, { recursive: true, force: true }) } catch {}
   if (record) recordHold(lock, { owner })
   return true
 }

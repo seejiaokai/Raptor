@@ -3669,14 +3669,14 @@ test('Launcher interrupt during exec keeps exit 130 even when the command exits 
   assert.equal(fs.existsSync(join(dir, 'history')), false, said)
 })
 
-test('Launcher keeps the command result when final lock removal throws', t => {
+test('PL9 a refused rename at the final release keeps the whole lock and the command result', t => {
   const { lock, dir } = fixture(t)
-  const inj = join(dir, 'refuse-release.cjs')
+  const inj = join(dir, 'refuse-rename.cjs')
   fs.writeFileSync(inj, `
-    const fs = require('node:fs'), remove = fs.rmSync
-    fs.rmSync = (path, ...args) => {
-      if (path === process.env.RAPTOR_GATE_LOCK) throw Object.assign(Error('removal refused'), { code: 'EPERM' })
-      return remove(path, ...args)
+    const fs = require('node:fs'), rename = fs.renameSync
+    fs.renameSync = (from, ...args) => {
+      if (from === process.env.RAPTOR_GATE_LOCK) throw Object.assign(Error('removal refused'), { code: 'EPERM' })
+      return rename(from, ...args)
     }
     require('node:module').syncBuiltinESMExports()
   `)
@@ -3684,7 +3684,7 @@ test('Launcher keeps the command result when final lock removal throws', t => {
     'scripts/gatelock.mjs', 'exec', 'test — heavy', '--', 'exit 7'], { encoding: 'utf8', timeout: 15000, windowsHide: true })
   const said = r.stdout + r.stderr
   assert.equal(r.status, 7, said)
-  assert.ok(status(lock), said)
+  assert.match(status(lock).owner, /holder-pid/, said)
   assert.doesNotMatch(said, /gatelock: released/)
   assert.match(said, /gatelock: release could not be confirmed \(removal refused\) — check status/)
 })
@@ -3721,7 +3721,7 @@ test('Blind 4 unhandled rejection during finishWalk zero prevents a pass', t => 
   assert.equal(passedRuns(root), 0)
 })
 
-test('Blind 4 TargetClosedError during finishWalk zero is printed and leaves the pass alone', t => {
+test('Blind 4 TargetClosedError during finishWalk zero fails the walk like any other error', t => {
   const { pc, root } = fixture(t)
   const r = runWalk(`
     const { finishWalk } =
@@ -3732,10 +3732,10 @@ test('Blind 4 TargetClosedError during finishWalk zero is printed and leaves the
   `, { preload: true })
 
   assert.match(r.stderr, /TargetClosedError: pending step/)
-  assert.equal(r.status, 0, r.stdout + r.stderr)
+  assert.equal(r.status, 1, r.stdout + r.stderr)
   assert.equal(pc.snapshot().free, 12)
-  assert.equal(passedRuns(root), 1)
-  assert.match(r.stderr, /\(ignored: the walk was closing its browsers\)/)
+  assert.equal(passedRuns(root), 0)
+  assert.doesNotMatch(r.stderr, /\(ignored/)
 })
 
 test('Blind 4 a closed error after a forced ending still fails the walk', t => {
@@ -3753,7 +3753,7 @@ test('Blind 4 a closed error after a forced ending still fails the walk', t => {
   assert.equal(passedRuns(root), 0)
 })
 
-test('Blind 4 the real closed message during finishWalk zero is printed and leaves the pass alone', t => {
+test('Blind 4 the real closed message during finishWalk zero fails the walk like any other error', t => {
   const { pc, root } = fixture(t)
   const r = runWalk(`
     const { finishWalk } = await import('./scripts/handpass/walk-late.mjs')
@@ -3763,10 +3763,10 @@ test('Blind 4 the real closed message during finishWalk zero is printed and leav
   `, { preload: true })
 
   assert.match(r.stderr, /page\.click: Target page, context or browser has been closed/)
-  assert.equal(r.status, 0, r.stdout + r.stderr)
+  assert.equal(r.status, 1, r.stdout + r.stderr)
   assert.equal(pc.snapshot().free, 12)
-  assert.equal(passedRuns(root), 1)
-  assert.match(r.stderr, /\(ignored: the walk was closing its browsers\)/)
+  assert.equal(passedRuns(root), 0)
+  assert.doesNotMatch(r.stderr, /\(ignored/)
 })
 
 // A direct launch asks for no preview. A later starter can supply a number
@@ -3919,4 +3919,254 @@ test('Blind 5b a late timer cannot revive an overdue grant', async t => {
   } finally {
     await h.finish(false)
   }
+})
+
+test('Seat1 assertion describing a closed target still fails', t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`
+    import assert from 'node:assert/strict'
+    const {finishWalk}=await import('./scripts/handpass/walk-late.mjs')
+    await open('slow')
+    setTimeout(()=>assert.deepEqual(
+      ['page.click: Target page, context or browser has been closed'], []),10)
+    await finishWalk(0)`, {preload:true})
+  assert.match(r.stderr,/AssertionError/)
+  assert.deepEqual([r.status,passedRuns(root),pc.snapshot().free],[1,0,12],r.stderr)
+})
+
+test('Seat1 an overdue group beside a clean ending is still forced', t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`
+    const {finishWalk} = await import('./scripts/handpass/walk-late.mjs')
+    const old = globalThis.setInterval
+    let tick
+    globalThis.setInterval = fn => { tick=fn; return {unref(){}} }
+    const a = await open()
+    globalThis.setInterval = old
+    delete process.env.RAPTOR_WALK_GROUP
+    const other = createPC({sample:async()=>0,busy:async()=>false})
+    await launchWalk(null,{launch:async()=>make('slow')},{},other,
+      async()=>({close:async()=>{}}))
+    pc.now = () => Date.now()+14*60000
+    a.once('disconnected',()=>Promise.reject(
+      Error('page.click: Target page, context or browser has been closed')))
+    void tick()
+    await finishWalk(0)`, {preload:true})
+  assert.match(r.stderr,/booking expired/i)
+  assert.match(r.stderr,/page.click/)
+  assert.deepEqual([r.status,passedRuns(root),pc.snapshot().free],[1,0,12],r.stderr)
+})
+
+test('A2 assertion quoting closed text is not a Playwright close',t=>{
+  const {root}=fixture(t)
+  const r=runWalk(`
+    import assert from 'node:assert/strict'
+    const {finishWalk}=await import('./scripts/handpass/walk-late.mjs')
+    await open('slow')
+    setTimeout(()=>assert.equal('Target page, context or browser has been closed','ok'),10)
+    await finishWalk(0)
+  `,{preload:true})
+  assert.match(r.stderr,/AssertionError/)
+  assert.deepEqual([r.status,passedRuns(root)],[1,0],r.stderr)
+})
+
+test('A2 an unrelated clean group cannot excuse a forced close',t=>{
+  const {root}=fixture(t)
+  const r=runWalk(`
+    const {finishWalk}=await import('./scripts/handpass/walk-late.mjs')
+    await open('slow')
+    delete process.env.RAPTOR_WALK_GROUP
+    const other=createPC({sample:async()=>0,busy:async()=>false})
+    await launchWalk(null,{launch:async()=>make('slow')},{},other,async()=>({close:async()=>{}}))
+    void pc.endWalk()
+    setTimeout(()=>{throw Error('page.click: Target page, context or browser has been closed')},10)
+    await finishWalk(0)
+  `,{preload:true})
+  assert.match(r.stderr,/page.click/)
+  assert.deepEqual([r.status,passedRuns(root)],[1,0],r.stderr)
+})
+
+test('A2 rejection at the final disconnect still fails finishWalk', t=>{
+  const {root,pc}=fixture(t)
+  const r=runWalk(`
+    const {finishWalk}=await import('./scripts/handpass/walk-late.mjs')
+    const a=await open()
+    a.on('disconnected',async()=>{console.error('check ran');throw Error('last check failed')})
+    await finishWalk(0)
+  `,{preload:true})
+  assert.match(r.stderr,/check ran/)
+  assert.deepEqual([r.status,passedRuns(root),pc.snapshot().free],[1,0,12],r.stderr)
+})
+
+test('A2 a lost booking cannot be excused by a second clean group',t=>{
+  const {root}=fixture(t)
+  const r=runWalk(`
+    const {finishWalk}=await import('./scripts/handpass/walk-late.mjs')
+    const timers=[]
+    const realInterval=globalThis.setInterval
+    globalThis.setInterval=(fn,ms,...a)=>ms===60000 ? (timers.push(fn),{unref(){}})
+      : realInterval(fn,ms,...a)
+    await open('slow')
+    delete process.env.RAPTOR_WALK_GROUP
+    const other=createPC({sample:async()=>0,busy:async()=>false})
+    await launchWalk(null,{launch:async()=>make('slow')},{},other,async()=>({close:async()=>{}}))
+    pc.touch=()=>false
+    void timers[0]()
+    setTimeout(()=>{throw Error('page.click: Target page, context or browser has been closed')},10)
+    await finishWalk(0)
+  `,{preload:true})
+  assert.match(r.stderr,/Browser booking expired/)
+  assert.match(r.stderr,/page.click/)
+  assert.deepEqual([r.status,passedRuns(root)],[1,0],r.stderr)
+})
+
+// FXR 3 adapted to the no-excuse design: the same closed error fails the walk in this gap as in any other,
+// and the places still come back.
+test('FXR 3 a closed error landing while the return is retried fails the walk and the places still return', t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`
+    const { finishWalk } = await import('./scripts/handpass/walk-late.mjs')
+    const { tryWriter } = await import('./scripts/pc-places.mjs')
+    await open()
+    const release = tryWriter(process.env.RAPTOR_PC_RECORD, 'writer')
+    setTimeout(release, 300)
+    setTimeout(() => Promise.reject(Error('page.click: Target page, context or browser has been closed')), 100)
+    await finishWalk(0)
+  `, { preload: true })
+  assert.equal(r.status, 1, r.stdout + r.stderr)
+  assert.equal(pc.snapshot().free, 12)
+  assert.equal(passedRuns(root), 0)
+})
+
+// The same without the preload: plain Node's own crash handling still fails the walk at the last disconnect.
+test('PL2 without the preload a rejection at the final disconnect still exits 1 with no pass', t=>{
+  const {root,pc}=fixture(t)
+  const r=runWalk(`
+    const {finishWalk}=await import('./scripts/handpass/walk-late.mjs')
+    const a=await open()
+    a.on('disconnected',async()=>{throw Error('last check failed')})
+    await finishWalk(0)
+  `)
+  assert.deepEqual([r.status,passedRuns(root),pc.snapshot().free],[1,0,12],r.stderr)
+})
+
+// A child process: the same rejection at its final disconnect fails the child's own exit code.
+test('PL2 a clean finishWalk zero with nothing pending still exits 0 with one pass under the preload', t=>{
+  const {root,pc}=fixture(t)
+  const r=runWalk(`
+    const {finishWalk}=await import('./scripts/handpass/walk-late.mjs')
+    await open('slow'); await open()
+    await finishWalk(0)
+  `,{preload:true, env:{WALK_BROWSERS:'2'}})
+  assert.deepEqual([r.status,passedRuns(root),pc.snapshot().free],[0,1,12],r.stderr)
+})
+
+test('Seat1 adopted preview stays reserved until its group ends', async t => {
+  const { pc, root } = fixture(t)
+  process.env.CLAUDE_CODE_HOST_SESSION_ID = 'one'
+  process.env.WALK_BROWSERS = '2'
+  const { releasePort } = await import('./pc-record.mjs')
+  reserve(root, 4601, { session:'one' })
+  const a = await directFirst(pc)
+  const b = await launchWalk('http://localhost:4601', engine, {}, pc)
+  assert.equal(walkAddress(b), 'http://localhost:4601')
+  assert.equal(pc.snapshot().held.length, 1)
+  const released = releasePort(4601)
+  if (released) reserve(root,4601,{session:'two'})
+  const ports = pc.snapshot().ports.map(p => p.port).sort()
+  await b.close()
+  let wrong
+  if (released) {
+    const c = await launchWalk('http://localhost:4601',engine,{},pc)
+    wrong = walkAddress(c)
+    await c.close()
+  }
+  await a.close()
+  await pc.endWalk()
+  assert.deepEqual({released,ports,wrong}, {released:false,ports:[4600,4601],wrong:undefined})
+  assert.equal(releasePort(4601), true)
+})
+
+test('A2 adopted port cannot be released under a running walk', async t => {
+  const {pc,root}=fixture(t)
+  process.env.CLAUDE_CODE_HOST_SESSION_ID='one'
+  process.env.WALK_BROWSERS='2'
+  const {releasePort}=await import('./pc-record.mjs')
+  reserve(root,4601,{session:'one'})
+  const a=await directFirst(pc)
+  const b=await launchWalk('http://localhost:4601',engine,{},pc)
+  try {
+    assert.equal(walkAddress(b),'http://localhost:4601')
+    assert.equal(pc.snapshot().held[0].port,4600)
+    assert.equal(releasePort(4601),false)
+    assert.equal(releasePort(4601,true),false)
+  } finally {await b.close();await a.close()}
+  await pc.endWalk()
+  assert.equal(releasePort(4601),true)
+})
+
+test('A2 after release and reassignment a walk must not use a different chat’s preview',async t=>{
+  const {pc,root}=fixture(t)
+  process.env.CLAUDE_CODE_HOST_SESSION_ID='one'
+  process.env.WALK_BROWSERS='2'
+  const {releasePort,givePort}=await import('./pc-record.mjs')
+  reserve(root,4601,{session:'one'})
+  const a=await directFirst(pc)
+  const base='http://localhost:4601'
+  const b=await launchWalk(base,engine,{},pc)
+  await b.close()
+  try {
+    if(!releasePort(4601)){
+      assert.ok(pc.ownsPort(4601))
+      return
+    }
+    process.env.CLAUDE_CODE_HOST_SESSION_ID='two'
+    const other=await givePort('second',async p=>p!==4601)
+    assert.equal(other.port,4601)
+    assert.equal(other.session,'two')
+    process.env.CLAUDE_CODE_HOST_SESSION_ID='one'
+    assert.equal(pc.ownsPort(4601),false)
+    await assert.rejects(async()=>{await (await launchWalk(base,engine,{},pc)).close()},/port reservation/i)
+  } finally {await a.close()}
+})
+
+test('FXR 1 a sharing blip on the port read at adoption must not fail the walk', async t => {
+  const { pc, root } = fixture(t)
+  process.env.WALK_BROWSERS = '2'
+  reserve(root, 4601, { session: 'one' })
+  const first = await directFirst(pc)
+  let blips = 1
+  patch(t, fs, 'readdirSync', orig => (path, ...args) => {
+    if (blips && String(path).endsWith('ports')) { blips--; throw sharing() }
+    return orig(path, ...args)
+  })
+  const second = await launchWalk('http://localhost:4601', engine, {}, pc)
+  assert.equal(walkAddress(second), 'http://localhost:4601')
+  assert.equal(pc.snapshot().held.length, 1)
+  await second.close()
+  await first.close()
+})
+
+test('FXR 2 a final lock removal that deletes the owner file and then throws must not leave the PC refusing walks', async t => {
+  const { pc, lock, dir } = fixture(t)
+  const inj = join(dir, 'partial-release.cjs')
+  fs.writeFileSync(inj, `
+    const fs = require('node:fs'), { join } = require('node:path'), remove = fs.rmSync
+    fs.rmSync = (path, ...args) => {
+      if (path === process.env.RAPTOR_GATE_LOCK || String(path).startsWith(process.env.RAPTOR_GATE_LOCK + '.released-')) {
+        try { fs.unlinkSync(join(path, 'owner.txt')) } catch {}
+        throw Object.assign(Error('directory not empty'), { code: 'ENOTEMPTY' })
+      }
+      return remove(path, ...args)
+    }
+    require('node:module').syncBuiltinESMExports()
+  `)
+  const r = cp.spawnSync(process.execPath, ['-r', inj, '--import', './scripts/pc-test-cpu.mjs',
+    'scripts/gatelock.mjs', 'exec', 'test — heavy', '--', 'exit 0'], { encoding: 'utf8', timeout: 15000, windowsHide: true })
+  const said = r.stdout + r.stderr
+  assert.equal(r.status, 0, said)
+  // The launcher is gone. Nothing heavy runs. A walk must be able to book.
+  const ticket = await pc.book(walk)
+  assert.ok(ticket.id, 'the walk was not booked: ' + JSON.stringify(ticket))
+  await pc.close(ticket.id, false)
 })

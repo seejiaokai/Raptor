@@ -168,7 +168,7 @@ export function releasePort(port, force = false) {
     const branch = branchName(process.cwd(), 'unknown', 500)
     return atomic(root(), () => {
       try {
-        if (read(folder('places.json')).tickets.some(t => t.port === port)) return false
+        if (read(folder('places.json')).tickets.some(t => t.port === port || t.adopted === port)) return false
       } catch (e) { if (e.code !== 'ENOENT') throw e }
       return removePort(portFile(port), t => {
         if (force) return true

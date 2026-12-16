@@ -491,6 +491,16 @@ export function createPC(options = {}) {
       try { return !!ownedPort(root, port, { session, branch }) }
       catch { return false }
     },
+    // Check ownership and name the port on the booking under the same
+    // writer, so a release cannot slip between the two.
+    adoptPort(id, port) {
+      return update(held => {
+        const t = held.find(t => t.id === id)
+        if (!t || !ownedPort(root, port, { session, branch })) return false
+        t.adopted = port
+        return true
+      })
+    },
     endWalk() { return groups.get(this)?.end?.() } }
 }
 
@@ -621,13 +631,8 @@ let crashing = false
 export const walkCrashed = () => crashing
 function crashRoute(error) {
   if (process.listenerCount('uncaughtException') > 1) return
-  // Closing a browser can reject a Playwright step still waiting on it.
-  // A forced shutdown interrupts the script, so that error still fails the walk.
-  if ([...live].some(group => group.ending && !group.forced) && (error?.name === 'TargetClosedError' ||
-      (typeof error?.message === 'string' && error.message.includes('Target page, context or browser has been closed')))) {
-    console.error(error?.stack ?? error, '(ignored: the walk was closing its browsers)')
-    return
-  }
+  // No error is excused at any moment. A step still waiting when the
+  // browsers close fails the walk, as under plain Node.
   console.error(error?.stack ?? error)
   // A normal shutdown already in progress may have started with exit code 0.
   // It must see the failure before it records a pass.
@@ -877,10 +882,7 @@ export async function bookWalk(pc = (local ??= createPC()), port) {
       const key = (process.platform === 'win32' ? '\\\\.\\pipe\\' : tmpdir()+'/')+'walk-'+randomUUID()
       group.ticket = ticket
       const pipe = createServer(socket=>acceptChild(group,socket))
-      function end(code) {
-        if (!group.ending && typeof code !== 'number') group.forced = true
-        return group.ending ??= shutdown(code)
-      }
+      function end(code) { return group.ending ??= shutdown(code) }
       async function shutdown(code) {
         const exitCode = (typeof code === 'number' ? code : process.exitCode) ?? 0
         group.stopped = true
@@ -909,8 +911,7 @@ export async function bookWalk(pc = (local ??= createPC()), port) {
         // still open is a pass once that browser has closed (ownership plan).
         const passed = !exitCode && !group.failed && !group.uncertain && ticket.valid?.() !== false
         if (passed) ticket.completed?.()
-        groupEnded(group)
-        return ticket.finish(false,group.uncertain)
+        try { return await ticket.finish(false,group.uncertain) } finally { groupEnded(group) }
       }
       group.end = end
       groupStarted(group)
@@ -928,22 +929,33 @@ export async function bookWalk(pc = (local ??= createPC()), port) {
   } else if (port) {
     // A direct launch can come first. Keep the later reservation separate
     // so children still get the automatic preview from the original booking.
-    const reserved = group.port || group.adoptedPort
+    const reserved = group.port || group.adoption?.port
     if (reserved && reserved !== port) {
       group.failed = true
       throw new InvalidBooking('Use one reserved preview port for the group.')
     }
-    if (!reserved) {
-      if (!pc.ownsPort(port)) {
-        group.failed = true
-        throw new InvalidBooking('Check the port reservation for ' + port)
-      }
-      group.adoptedPort = port
-    }
   }
   const slot = await enter(group)
   const ticket = await group.ready
-  try { validate(group) } catch (e) { slot.finish(); throw e }
+  try {
+    validate(group)
+    if (port && !group.port) {
+      // Several starters can have waited for the same booking. They must
+      // agree on one reservation and all wait for it to be confirmed.
+      if (group.adoption && group.adoption.port !== port)
+        throw new InvalidBooking('Use one reserved preview port for the group.')
+      group.adoption ??= {
+        port,
+        done: retryIO(() => ticket.id ? pc.adoptPort(ticket.id, port) : pc.ownsPort(port), 2000)
+      }
+      let adopted
+      try { adopted = await group.adoption.done }
+      catch (e) {
+        throw new InvalidBooking('Cannot read the port reservation for ' + port + ': ' + e.message + '. Retry the walk.')
+      }
+      if (!adopted) throw new InvalidBooking('Check the port reservation for ' + port)
+    }
+  } catch (e) { slot.finish(); throw e }
   async function track(opened,event) {
     slot.close = monitor(opened,event,slot.finish)
     try { validate(group) }
