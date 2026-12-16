@@ -60,6 +60,11 @@ line; whether each traffic line also counts once put to him.)
 
 (Each changed traffic line counts once too, as an in-time line does.)
 
+> S7 do u think 2 weeks after is good enough? anyway to have new still tracking, what cost would it be? since its only
+> the user that compares to the change history.
+
+(Asked about S7's cut-off; answered in chat with the cost; his choice put back to him.)
+
 ## Open in this round
 
 - His question on AL1 withdrawn, changed and republished — answered in chat, with a question back (Q-K below).
