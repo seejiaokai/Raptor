@@ -65,6 +65,14 @@ line; whether each traffic line also counts once put to him.)
 
 (Asked about S7's cut-off; answered in chat with the cost; his choice put back to him.)
 
+> just to confirm the 2000lines are shared? but for someone who doesnt mark as seen dont use the 2000 lines quota
+> right? it just compares what they marked and whats the current state correct? a sqn have like maybe around 60
+> people. astra what do u think is the best way to approach this? anyway im thinking once the day had passed, there
+> isint a need to track the history. but if we do have quota then perhaps we can do 1-2 weeks.
+
+(His lean, not yet a ruling: once a day has passed "new" need not track it; 1–2 weeks only if room allows. Astra asked
+for the best approach, `D:/raptor-work/438/keep-report.md`.)
+
 ## Open in this round
 
 - His question on AL1 withdrawn, changed and republished — answered in chat, with a question back (Q-K below).
