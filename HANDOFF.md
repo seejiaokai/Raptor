@@ -22,8 +22,7 @@ the later merge keeps both (D78).
 ## Now
 <!-- now:claude/skill-notes-review-431 -->
 ### CHAT 431 — the skill-notes review, Astra doing all its work (his D4151) — written 16 Dec 26 — verify before use
-- **Why:** no review since 20 Nov 26; 196 notes open. On his word Astra (GPT-6.3 Astra, Codex CLI) does the whole review — sorts every open note, drafts the guide changes in `.claude/skill-updates/2026-12-16/`, the backlog additions and note statuses, and writes his questions; this chat hosts, checks against the files and commits.
-- **Where:** branch `claude/skill-notes-review-431`; Astra's order, log and report in `D:/raptor-work/431-skill-review/`.
+- **Why:** no review since 20 Nov 26; 196 notes open. On his word Astra (GPT-6.3 Astra, Codex CLI) does the whole review — sorts every open note, drafts the guide changes in `.claude/skill-updates/2026-12-16/`, the backlog additions and note statuses, and writes his questions; this chat hosts, checks against the files and commits. Branch `claude/skill-notes-review-431`; Astra's order, log and report in `D:/raptor-work/431-skill-review/`.
 - **Next:** Astra's run finishes → the host checks its dispositions and drafts against the log and the live guides → his questions in rounds of at most four → two blind readers of the drafts (a fresh Astra session, a fresh Opus) → his final approval → install → his "merge live".
 - **Rulings:** D4151 → How we work (rule sentence Astra's, D4037); the page's limit raised 52930 → 53000 for it (D3601). **Model:** Opus 5.5 hosting; Astra builds.
 <!-- /now -->
