@@ -14,7 +14,7 @@ const csOf = (id: unknown): string => {
 
 /* `leave` — WHICH LEAVE THE LINE IS ABOUT (his D4113, D4114, D4119 — round 15, step 5): its kind, its half where it is half
    a day (even when it is the day's only entry), and its state as the grid's box draws it — the bid window's line starts
-   with it; the day's list, whose lines already start with their leave, does not draw it (the agent's reading of D4114).
+   with it; the day's list, whose lines already start with their leave, does not draw it (READING D4114).
    `refused` — the refused bid itself, for its remark and files on the quiet line under it (D4115). */
 export interface PlacedFacts {
   key: string

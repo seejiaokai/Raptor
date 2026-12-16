@@ -14,7 +14,7 @@
    docs/mock/2026-12-15-lw-refused-note/): its code as the grid's own box — a refused bid's struck out — then "(AM)" or
    "(PM)" where it is half a day, even when it is the day's only entry: "LL (PM) · Placed Ranger · … · Refused Saber · …".
    So the window says which leave was refused whether or not its note shows. The day's list, whose lines already start
-   with their leave, keeps the bare `PlacedOne` (the agent's reading of D4114).
+   with their leave, keeps the bare `PlacedOne` (READING D4114).
 
    A REFUSED BID'S REMARK AND FILES, READ ONLY, ON ONE QUIET LINE UNDER ITS LINE (his D4115): its remark in quotes and a
    paperclip with the count, which opens its files to look at. The Remarks box and the Document button below are the new

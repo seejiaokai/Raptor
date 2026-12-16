@@ -3611,7 +3611,7 @@ function mainAt(personId: string, date: string): Contrib | null {
 
 /** WHERE A BID OF THIS CODE WOULD LAND ON ONE DAY, OR NULL WHERE THE WRITE REFUSES IT OR WOULD WRITE NOTHING — the day's
  *  own checks of `setCell`, in the one body it runs (round 15, step 5; the plan's §4, "only days the leave can really
- *  reach count" — Astra's read, 7): the row is his to change, the day is this squadron's and open for him, the code is
+ *  reach count" — Astra's read, 7): the row is one he may change, the day is this squadron's and open for him, the code is
  *  a leave he can bid, it is not the very bid already there, and nothing the war takes no leave over holds its hours
  *  (leave or a medical — D3038). `setCell` writes only through it, and the bid windows' note asks it before it says a
  *  refused bid will be replaced (`state/refusednote.ts`), so the note and the write cannot disagree. Writes nothing. */

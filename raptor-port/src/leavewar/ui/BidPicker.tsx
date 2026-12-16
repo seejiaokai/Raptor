@@ -508,7 +508,7 @@ export function BidPicker({
   /* A REFUSED BID IS NEVER THE BOX'S (his D4115, 15 Dec 26 — round 15, step 5): its remark and files stand read only on
      one quiet line under its Placed / Refused line (PlacedLine.tsx), and the Remarks box and the Document button are the
      NEW bid's, empty, the till-box as on any new bid — what he types or attaches goes with the bid a leave tap places and
-     never onto the refused one (the agent's reading, told to him with D4115: the refused bid's own remark is no longer
+     never onto the refused one (READING D4115, told to him with it: the refused bid's own remark is no longer
      changed from this window; D4097: the new request takes none of the refused bid's remark or files). It replaces round
      15's task 1f here, where the box still showed the refused bid's words and a close saved them back onto it. */
   const request = heldRequest(personId, date)
