@@ -363,6 +363,61 @@ test('skill log: with no other branch, the new number is past this branch\'s own
   assert.doesNotMatch(r.out, /Observation 12 →/, 'a number that does not clash is never moved')
 }))
 
+/* [RECORDS-MERGE-SAME-ADD] (found 9 Nov 26, chat 36; fixed 16 Dec 26, chat 443): a note both sides added word for word,
+   under different numbers (this branch took it in an earlier bring-in of main, and its number then moved), was kept
+   twice — once as main's, once renumbered as this branch's. The step's own rule: the same on both sides is that side.
+   So the two copies are one note, main's, whatever number this branch gave its copy. */
+const SHARED = ['"Add-only" was a guess', 'the same body on both sides', 'and a second line']
+test('skill log: a note both sides added word for word under clashing numbers is kept once, as main\'s ([RECORDS-MERGE-SAME-ADD])', withRepo({ '.claude/skill-observations/log.md': LOG0 }, c => {
+  /* this branch holds the shared note as 11; main holds a different 11 and the shared note as 12 — before the fix, this
+     branch's 11 clashed with main's, was renumbered to 13 and kept: the shared note twice */
+  c.sides(x => x.edit('.claude/skill-observations/log.md', t => t + obs(11, 'shared finding', ...SHARED)),
+    x => x.edit('.claude/skill-observations/log.md', t => t + obs(11, 'main eleven', 'm') + obs(12, 'shared finding', ...SHARED)))
+  const r = c.run()
+  assert.equal(r.code, 0, r.out)
+  const log = c.read('.claude/skill-observations/log.md')
+  assert.equal(log, LOG0 + obs(11, 'main eleven', 'm') + obs(12, 'shared finding', ...SHARED))
+  assert.equal(log.split('### Observation').length - 1, 4, 'four notes, none doubled')
+  assert.doesNotMatch(r.out, /Observation 11 → /, 'nothing renumbered: the copy is not a different note')
+}))
+test('skill log: a note both sides added word for word under numbers that do not clash is kept once, as main\'s ([RECORDS-MERGE-SAME-ADD])', withRepo({ '.claude/skill-observations/log.md': LOG0 }, c => {
+  /* no clash at all: this branch's copy is 13, main's 12 — before the fix both were kept, each as "added" on its side */
+  c.sides(x => x.edit('.claude/skill-observations/log.md', t => t + obs(11, 'ours eleven', 'o') + obs(13, 'shared finding', ...SHARED)),
+    x => x.edit('.claude/skill-observations/log.md', t => t + obs(12, 'shared finding', ...SHARED)))
+  const r = c.run()
+  assert.equal(r.code, 0, r.out)
+  const log = c.read('.claude/skill-observations/log.md')
+  assert.equal((log.match(/the same body on both sides/g) || []).length, 1, `the shared note once:\n${log}`)
+  assert.match(log, /### Observation 12: shared finding/)
+  assert.doesNotMatch(log, /### Observation 13:/, 'this branch\'s copy goes, main\'s number stays')
+  assert.match(log, /### Observation 11: ours eleven\n\no\n/, 'this branch\'s own different note survives')
+}))
+test('skill log: notes that differ on the two sides all survive, a one-word difference included ([RECORDS-MERGE-SAME-ADD])', withRepo({ '.claude/skill-observations/log.md': LOG0 }, c => {
+  /* the fix must match whole notes only: same title, one word apart in the body, is two notes; different titles with the
+     same body is two notes; and every other differing note keeps its place */
+  c.sides(x => x.edit('.claude/skill-observations/log.md', t => t + obs(11, 'ours eleven', 'o') + obs(12, 'near twin', 'the body, as this branch wrote it') + obs(13, 'ours title', 'one body')),
+    x => x.edit('.claude/skill-observations/log.md', t => t + obs(11, 'main eleven', 'm') + obs(12, 'near twin', 'the body, as main wrote it') + obs(13, 'main title', 'one body')))
+  const r = c.run()
+  assert.equal(r.code, 0, r.out)
+  const log = c.read('.claude/skill-observations/log.md')
+  for (const s of ['### Observation 11: main eleven', '### Observation 12: near twin\n\nthe body, as main wrote it', '### Observation 13: main title\n\none body',
+    ': ours eleven\n\no\n', ': near twin\n\nthe body, as this branch wrote it', ': ours title\n\none body'])
+    assert.ok(log.includes(s), `${JSON.stringify(s)} survives:\n${log}`)
+  assert.equal(log.split('### Observation').length - 1, 8, 'two base notes and all six new ones')
+}))
+test('skill log: a line of this branch\'s citing the number of its dropped copy is listed to look at ([RECORDS-MERGE-SAME-ADD])', withRepo({ '.claude/skill-observations/log.md': LOG0, 'HANDOFF.md': H0 }, c => {
+  /* this branch's 11 is the shared note, main's 11 another: after the drop, "Observation 11" in this branch's lines would
+     silently mean main's other note — so each such line is listed, as a renumber's citations are */
+  c.sides(x => { x.edit('.claude/skill-observations/log.md', t => t + obs(11, 'shared finding', ...SHARED) + obs(14, 'ours later', 'follows Observation 11')); x.edit('HANDOFF.md', t => t.replace('- a line', '- a line (Observation 11)')) },
+    x => x.edit('.claude/skill-observations/log.md', t => t + obs(11, 'main eleven', 'm') + obs(12, 'shared finding', ...SHARED)))
+  const r = c.run()
+  assert.equal(r.code, 0, r.out)
+  const log = c.read('.claude/skill-observations/log.md')
+  assert.equal((log.match(/the same body on both sides/g) || []).length, 1, `the shared note once:\n${log}`)
+  assert.ok(r.out.includes(`look by hand: .claude/skill-observations/log.md:${log.split('\n').indexOf('follows Observation 11') + 1} cites Observation 11`), r.out)
+  assert.ok(r.out.includes(`look by hand: HANDOFF.md:${c.read('HANDOFF.md').split('\n').indexOf('- a line (Observation 11)') + 1} cites Observation 11`), r.out)
+}))
+
 test('skill log: a note archived on one side and its status changed on the other is left (Astra 3, Opus 5)', withRepo({ '.claude/skill-observations/log.md': LOG0 }, c => {
   c.sides(x => x.edit('.claude/skill-observations/log.md', t => t.replace('body ten', 'body ten\n**Status:** done')),
     x => x.edit('.claude/skill-observations/log.md', t => t.replace(obs(10, 'ten', 'body ten'), '') + obs(11, 'eleven', 'e')))
