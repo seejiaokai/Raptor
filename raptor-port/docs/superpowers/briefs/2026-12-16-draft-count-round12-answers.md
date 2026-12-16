@@ -52,6 +52,10 @@ line counts once" recommended.)
 out unseen; a wave's name and night setting stay its words. Host's reading to confirm: "each line" means each in-time
 line; whether each traffic line also counts once put to him.)
 
+> S5 i thought we say we wont count the sign off signatures anymore for pending and new?
+
+(Told: yes — S5 drops; sign-off boxes count in neither.)
+
 ## Open in this round
 
 - His question on AL1 withdrawn, changed and republished — answered in chat, with a question back (Q-K below).
