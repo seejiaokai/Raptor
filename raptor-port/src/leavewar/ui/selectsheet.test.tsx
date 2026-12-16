@@ -308,7 +308,8 @@ describe('the ask before a drag takes anyone below zero (D418)', () => {
     fireEvent.click(screen.getByTestId('sel-refuse'))                // refuse the one bid (Ack, here before, is gone — D1158) — a partial decision keeps the sheet
     fireEvent.click(screen.getByTestId('sel-CCL'))
     expect(getState().grid.ramp['2026-01-07']).toBeUndefined()
-    expect(screen.getByTestId('sel-note').textContent).toContain('Tap the same leave again')
+    /* the bid just refused is one this CCL would replace, so the ask is the one combined line (his D4112, 15 Dec 26) */
+    expect(screen.getByTestId('sel-note').textContent).toBe('That takes ramp to −2 CCL and replaces his refused LL on Tue 6 Jan only. Tap CCL again to go ahead.')
   })
 
   it('a man already below zero whom the fill costs nothing is not asked about (Astra F4)', () => {

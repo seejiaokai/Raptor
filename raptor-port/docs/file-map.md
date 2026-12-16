@@ -1,5 +1,21 @@
 # The file map — where each source file lives and what it does
 
+16 Dec 26 on `claude/msq-s1-guard-340` (chat 426's step-5 helper — [LW-UNDO-LANDING-GAPS] round 15, step 5: the bid
+windows' note about a refused bid a leave would replace, his D4111–D4116, D4119, D4120). **New:**
+`src/leavewar/state/refusednote.ts` (`refusedToClear` — the one store question the note is drawn from: the days a leave
+can really reach, by `store.ts bidLanding`, the very checks `setCell` writes by, then `wouldClear`),
+`src/leavewar/ui/refusedwords.ts` (the note's words and the combined below-zero line's, the one place they are written),
+`src/leavewar/ui/refusedfacts.ts` (`replacedBids` — the store's answer as the words need it: each refused bid's man, code,
+run of days, remark and files), `src/leavewar/ui/keepbelow.ts` (`useKeepBelowStill` — a window at its full height scrolls
+its contents so the Duration row and the leave buttons never move when the note comes or goes),
+`src/leavewar/ui/refusednote.test.tsx` (one test a case of the plan's §4, each naming its ruling),
+`e2e/refusednote-leavewar.spec.ts` (the note's place and the 0 px of the Duration row and the tapped leave, at 402 and a
+desktop), `scripts/drawcheck/specs/lw-refused-note.mjs` (the drawing check's part list — no record of the drawing yet, its
+head says why). **Changed:** `ui/PlacedLine.tsx` and `ui/placedfacts.ts` (every Placed / Decided line led by its leave's
+box and half; the refused bid's remark and files on one quiet read-only line), `ui/BidPicker.tsx` and `ui/SelectSheet.tsx`
+(the note's line above Duration; a refused bid is never the Remarks box's — D4115), `state/store.ts` (`bidLanding`, moved
+out of `setCell` whole so the note asks the write's own checks).
+
 16 Dec 26 on `claude/msq-s1-guard-340` (chat 426 — [SIGNOUT-JOIN-UNPROVEN], fix H by Astra from a fresh Fable's cause
 report). **New:** `src/ui/signout-join.test.tsx` (U1–U5 of chat 425's held read, U2's matrix case, U3 by its two late-send
 roads and the pending document, the belt). **Changed:** `src/ui/Login.tsx` (Sign in is held only after a sign-out on this

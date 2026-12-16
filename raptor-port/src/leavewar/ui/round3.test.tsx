@@ -638,13 +638,15 @@ describe('round 3 — the fresh read’s finds', () => {
     expect(requests(tue)).toMatchObject([{ code: 'OL', state: 'pending', remarks: 'Wedding, again' }])
     expect(requests(tue)[0]!.docIds ?? []).toEqual([])
   })
-  it('R2: Enter does not write to a refusal, Delete still saves before removing it', () => {
+  /* (his D4115, 15 Dec 26 — round 15, step 5: the box is the NEW bid's; the refused bid's own remark is no longer changed
+     from this window. Until then a Delete saved the typed words onto the refusal before removing it.) */
+  it('R2, D4115: Enter does not write to a refusal, and Delete removes it as it stood', () => {
     const { original } = refused()
     fireEvent.keyDown(typeRemark('Dentist'), { key: 'Enter' })
     expect.soft([requests(tue)]).toEqual(original)
     press('bid-clear')
     act(() => lwUndo())
-    expect(requests(tue)).toMatchObject([{ state: 'refused', remarks: 'Dentist' }])
+    expect([requests(tue)]).toEqual(original)
   })
   it('R2: closing after typing for a free afternoon never edits a refused morning', async () => {
     expect(setCell(P, tue, '*LL', { remarks: 'Wedding' })).toBe(true)
@@ -670,16 +672,16 @@ describe('round 3 — the fresh read’s finds', () => {
     expect(docGet(ids[0]).blob).toBe(second)
     expect([requests(run[0]!), requests(D)]).toEqual([original[0], original[2]])
   })
-  it('R2 guard: closing saves the new remark and both files across the refusal', () => {
-    const { first } = refused(run)
-    const second = dentist()
+  /* (D4115: what he types or attaches is the new bid's — closed without a leave tapped it is asked about and dropped, as on
+     any empty day; the refusal keeps its own remark and file. Until then the close saved both onto the refusal.) */
+  it('R2 guard, D4115: closing without a leave tapped leaves the refusal as it stood', async () => {
+    const { original } = refused(run)
+    dentist()
     press('bid-cancel')
+    expect(discardStanding(), 'a file picked for the new bid is asked about before it goes').toBeTruthy()
+    await act(async () => { discardStanding()!.answer(true); await Promise.resolve() })
     expect(screen.queryByTestId('bid-picker')).toBeNull()
-    const ids = requests(tue)[0]!.docIds!
-    expect(ids).toHaveLength(2)
-    expect(ids[0]).toBe(first)
-    expect(docGet(ids[1]).blob).toBe(second)
-    for (const day of run) expect(requests(day)).toMatchObject([{ code: 'LL', state: 'refused', remarks: 'Dentist', docIds: ids }])
+    expect(run.map(requests)).toEqual(original)
   })
   it.each([true, false])('R2: permanent storage follows the leave tap (file removed = %s)', async remove => {
     const saved: DocRec[] = []
@@ -773,7 +775,9 @@ describe('round 3 — the fresh read’s finds', () => {
       stored(requests(tue)[0]!.docIds, file)
     })
 
-    it.each(['words', 'file'])('F3 — the refused AM keeps its %s when OL takes the free PM', what => {
+    /* (D4115: the box is the new bid's whatever Duration is lit — the words or the file given before PM is picked go with
+       the OL placed on the free afternoon, and the refused morning keeps its own. Until then they were saved onto it.) */
+    it.each(['words', 'file'])('F3, D4115 — the %s given go with the OL on the free PM; the refused AM keeps its own', what => {
       open('*LL')
       const file = what === 'file' ? pick() : null
       if (!file) {
@@ -782,10 +786,13 @@ describe('round 3 — the fresh read’s finds', () => {
       }
       press('portion-pm')
       press('bid-OL')
-      clean(tue, 'OL*')
+      const afternoon = requests(tue).find(r => r.code === 'OL*')
+      expect(afternoon).toMatchObject({ state: 'pending' })
+      if (file) { expect(afternoon!.remarks).toBeFalsy(); stored(afternoon!.docIds, file) }
+      else { expect(afternoon!.remarks).toBe('Dentist'); expect(afternoon!.docIds ?? []).toEqual([]) }
       const morning = requests(tue).find(r => r.code === '*LL')
-      expect(morning).toMatchObject({ state: 'refused', remarks: file ? 'Wedding' : 'Dentist' })
-      if (file) stored(morning!.docIds, file)
+      expect(morning).toMatchObject({ state: 'refused', remarks: 'Wedding' })
+      expect(morning!.docIds ?? []).toEqual([])
     })
 
     it('F4 — a range draft stores on pick as usual, Delete keeps no further file', () => {
@@ -811,44 +818,57 @@ describe('round 3 — the fresh read’s finds', () => {
       expect(saved).toHaveLength(0)
     })
 
-    it('F5 — sign-out saves the held remark and file before reload', async () => {
+    /* (D4115: a new bid's words and file are asked about at sign-out, as on any day — "Discard what you typed?" — and the
+       refusal is never written. Until then sign-out saved them onto it.) */
+    it('F5, D4115 — sign-out asks about the new bid’s remark and file, and leaves the refusal as it stood', async () => {
       open()
-      const file = dentist()
+      const before = structuredClone(requests(tue))
+      dentist()
       typeRemark('Dentist tomorrow')
       let reloaded = false
       const restore = setReloadSeam(() => {
         reloaded = true
-        expect(requests(tue)).toMatchObject([{ state: 'refused', remarks: 'Dentist tomorrow' }])
-        stored(requests(tue)[0]!.docIds, file)
+        expect(requests(tue)).toEqual(before)
       })
       try {
-        await act(async () => { expect(await logOut()).toBe(true) })
+        await act(async () => {
+          const out = logOut()
+          await Promise.resolve()
+          expect(discardStanding()).toBeTruthy()
+          discardStanding()!.answer(true)
+          expect(await out).toBe(true)
+        })
         expect(reloaded).toBe(true)
         expect(screen.queryByTestId('bid-picker')).toBeNull()
+        expect(saved).toHaveLength(0)
       } finally { setReloadSeam(restore); freshPageSeam() }
     })
 
-    it('guard — the empty range box places two clean bids and drops the refused preview', () => {
+    /* (D4115: one box, the new bid's — what he typed and attached before widening to a range goes with the range's bids,
+       as on an empty day. Until then the range had a box of its own and the first words were the refusal's.) */
+    it('guard, D4115 — words and a file given, then a range picked: both go with the range’s bids', () => {
       open()
-      dentist()
+      const file = dentist()
       range()
-      expect((within(sheet()).getByTestId('bid-remarks') as HTMLTextAreaElement).value).toBe('')
+      expect((within(sheet()).getByTestId('bid-remarks') as HTMLTextAreaElement).value).toBe('Dentist')
       press('bid-OL')
-      clean(tue, 'OL')
-      clean(D, 'OL')
-      expect(saved).toHaveLength(0)
+      for (const day of [tue, D]) expect(requests(day)).toMatchObject([{ code: 'OL', state: 'pending', remarks: 'Dentist' }])
+      stored(requests(tue)[0]!.docIds, file)
+      expect(requests(D)[0]!.docIds).toEqual(requests(tue)[0]!.docIds)
     })
-    it('F3 — a range missing the opened day saves the edit only on the surviving refusal', () => {
+    /* (D4115: the words and the file are the new bids' — a range that misses the opened day carries them, and the refusal
+       left behind keeps its own. Until then they were saved onto it.) */
+    it('F3, D4115 — a range missing the opened day takes the words and the file; the refusal left behind keeps its own', () => {
       open()
+      const before = structuredClone(requests(tue))
       const file = dentist()
       range()
       press('span-day-' + D)
       press('span-day-2026-02-12')
       press('bid-OL')
-      clean(D, 'OL')
-      clean('2026-02-12', 'OL')
-      expect(requests(tue)).toMatchObject([{ code: 'LL', state: 'refused', remarks: 'Dentist' }])
-      stored(requests(tue)[0]!.docIds, file)
+      for (const day of [D, '2026-02-12']) expect(requests(day)).toMatchObject([{ code: 'OL', state: 'pending', remarks: 'Dentist' }])
+      stored(requests(D)[0]!.docIds, file)
+      expect(requests(tue)).toEqual(before)
     })
     it('guard — pending at open, refused before OL, Undo restores only the earlier words and file', () => {
       open('LL', true)
@@ -864,13 +884,16 @@ describe('round 3 — the fresh read’s finds', () => {
       expect(saved[0]!.blob).toBe(first)
       expect(saved[1]!.blob).toBe(second)
     })
-    it.each(['Approve', 'lit Refuse', 'Move', 'Grant OIL', 'another day'])('guard — %s saves the refused edit', action => {
+    /* (D4115: what stands in the box is a new bid's — an action on the refused bid itself acts on it as it stood, its own
+       remark kept, and nothing typed for a new bid is written onto it. Until then each of these saved the box onto it.) */
+    it.each(['Approve', 'lit Refuse', 'Move', 'Grant OIL'])('guard, D4115 — %s acts on the refused bid as it stood: the new bid’s words never reach it', action => {
       open()
-      const file = dentist()
+      dentist()
       if (action === 'Approve') {
         press('decide-approve')
-        expect(INPUTS).toMatchObject([{ remarks: 'Dentist' }])
-        stored(rowDocIds(INPUTS[0]), file)
+        expect(INPUTS).toMatchObject([{ remarks: 'Wedding' }])
+        expect(rowDocIds(INPUTS[0])).toEqual([])
+        expect(saved).toHaveLength(0)
         return
       }
       if (action === 'lit Refuse') press('decide-refuse')
@@ -880,9 +903,9 @@ describe('round 3 — the fresh read’s finds', () => {
         press('oil-give')
         expect(awardsOnDay(P, tue)).toHaveLength(1)
       }
-      if (action === 'another day') fireEvent.click(cell())
-      expect(requests(tue)).toMatchObject([{ state: action === 'lit Refuse' ? 'pending' : 'refused', remarks: 'Dentist' }])
-      stored(requests(tue)[0]!.docIds, file)
+      expect(requests(tue)).toMatchObject([{ state: action === 'lit Refuse' ? 'pending' : 'refused', remarks: 'Wedding' }])
+      expect(requests(tue)[0]!.docIds ?? []).toEqual([])
+      expect(saved).toHaveLength(0)
     })
     it('guard — pick, remove, ✕ stores nothing', () => {
       open()

@@ -3609,6 +3609,29 @@ function mainAt(personId: string, date: string): Contrib | null {
   return war?.views[personId]?.[date]?.main ?? null
 }
 
+/** WHERE A BID OF THIS CODE WOULD LAND ON ONE DAY, OR NULL WHERE THE WRITE REFUSES IT OR WOULD WRITE NOTHING — the day's
+ *  own checks of `setCell`, in the one body it runs (round 15, step 5; the plan's §4, "only days the leave can really
+ *  reach count" — Astra's read, 7): the row is his to change, the day is this squadron's and open for him, the code is
+ *  a leave he can bid, it is not the very bid already there, and nothing the war takes no leave over holds its hours
+ *  (leave or a medical — D3038). `setCell` writes only through it, and the bid windows' note asks it before it says a
+ *  refused bid will be replaced (`state/refusednote.ts`), so the note and the write cannot disagree. Writes nothing. */
+export function bidLanding(personId: string, date: string, code: string): { list: readonly WarRec[]; replaced: RequestRec[]; clean: string } | null {
+  if (!warHolding(state.wars, date)) return null
+  if (!canEditRow(state.role, state.viewer, personId)) return null
+  const clean = code.trim().toUpperCase()
+  if (!clean || notThisWarsDay(personId, date) || !dayWritable(date) || isMedical(clean)) return null
+  /* FO / HO is never a cell code: an award is given from the +OIL panel or the tracker (`cellProblem` says so) */
+  if (clean === 'FO' || clean === 'HO') return null
+  if (!isBiddable(clean) || !parseCell(clean)) return null
+  const list = listAt(personId, date)
+  const replaced = liveRequestsOn(list, portionOfCode(clean))
+  // re-typing the same bid keeps whatever decision it carries
+  if (replaced.length === 1 && replaced[0]!.code === clean) return null
+  const c: Contrib = { id: 'new', kind: 'request', code: parseCell(clean)!.type, win: requestWin(clean), state: 'pending' }
+  if (occupiedFor(c, personId, date, replaced)) return null
+  return { list, replaced, clean }
+}
+
 /** Write a bid (or, for an admin, a hand-typed FO/HO credit), or clear the
  *  cell with an empty code. Returns whether anything changed. The only path
  *  that writes a request; the same guards as ever — the open day, row, and
@@ -3646,16 +3669,10 @@ export function setCell(personId: string, date: string, code: string, words?: Re
     })
   }
 
-  /* FO / HO is never a cell code: an award is given from the +OIL panel or the tracker (`cellProblem` says so) */
-  if (clean === 'FO' || clean === 'HO') return false
-
-  if (!isBiddable(clean) || !parseCell(clean)) return false
-  const portion = portionOfCode(clean)
-  const replaced = liveRequestsOn(list, portion)
-  // re-typing the same bid keeps whatever decision it carries
-  if (replaced.length === 1 && replaced[0]!.code === clean) return false
-  const c: Contrib = { id: 'new', kind: 'request', code: parseCell(clean)!.type, win: requestWin(clean), state: 'pending' }
-  if (occupiedFor(c, personId, date, replaced)) return false
+  /* the day's own checks, in one body the bid windows' note asks too (`bidLanding`) */
+  const landing = bidLanding(personId, date, clean)
+  if (!landing) return false
+  const { replaced } = landing
   /* ITS WORDS AND PAPERS (M3 5.9, 5.10): the window's remarks, till tick and documents written with the bid, in the same
      command; and A RE-TYPED BID KEEPS ITS WORDS (5.11): LL changed to OL keeps the remark and the documents of the bid it
      replaces — a new code never loses a paper */

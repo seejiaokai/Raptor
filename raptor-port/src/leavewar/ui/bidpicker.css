@@ -2111,6 +2111,29 @@
 .bidsheet .oil-picks { display: inline-flex; gap: 6px; }
 .bidsheet .oil-amount .oil-other { min-width: 0; }
 
+/* ROUND 15, STEP 5 — THE NOTE ABOUT A REFUSED BID A LEAVE WOULD REPLACE (his D4111–D4116, D4118–D4120; the approved
+   drawing docs/mock/2026-12-15-lw-refused-note/).
+   · the note's own line, directly above the Duration row: the window's one amber line (`.note.warn`), a row of its own,
+     no room kept when it is absent (D4111);
+   · a Placed / Decided line starts with its leave as the grid's own box (D4113, D4114, D4119): the box sits on the words'
+     line — never a taller line because of it — and in the several-people window the man's name leads it (D4120);
+   · the refused bid's remark and files, read only, on one quiet line under its line (D4115): the words at the left in the
+     window's small grey, the paperclip with its count at the right, as wide as the Document button's short form under it. */
+/* (the note's lines are a whole number of pixels tall — 17, the window's notes' 16.675 rounded — so a window at its full
+   height, which scrolls its contents by the note's height to keep the leave buttons still, moves them by no part of a pixel) */
+.bidsheet .bp-refnote .note { line-height: 17px; }
+.bidsheet .bp-placed .bp-placedentry { display: contents; }
+/* the leave on a line of words: the grid's own box for that leave — its colours, a refused one's strike — drawn the size of
+   the words (11px bold in a 14px line, as the drawing's), never a cell-sized frame that would make the line taller */
+.bidsheet .bp-placed .bp-placedlead { white-space: nowrap; }
+.bidsheet .bp-placed .bp-placedline .leg-box { position: static; display: inline; width: auto; height: auto; border: 0; background: none; }
+.bidsheet .bp-placed .bp-placedline .leg-box .c { position: static; inset: auto; display: inline-block; overflow: visible; padding: 0 3px; border-radius: 3px; font-size: 11px; line-height: 14px; letter-spacing: normal; }
+.bidsheet .bp-placed .bp-placedwho { color: var(--ink-2); font-weight: 600; }
+.bidsheet .bp-placed .bp-refwords { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; font-size: 12.5px; color: var(--ink-3); }
+.bidsheet .bp-placed .bp-refwords-text { min-width: 0; overflow-wrap: anywhere; }
+.bidsheet .bp-placed .bp-refclip { flex: 0 0 auto; min-width: 94px; min-height: 30px; justify-content: center; }
+.bidsheet .bp-placed .bp-refclip span { font-weight: 600; }
+
 }
 
 /* THE APP'S POP-UPS STAND ABOVE A RAISED WINDOW (the fresh read of his find of 2 Nov 26 — the document viewer's Close). A

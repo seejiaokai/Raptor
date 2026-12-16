@@ -64,6 +64,11 @@ import type { RequestRec } from '../engine/warrecs'
 import { leaveInputsAt, rowDocIds } from '../sync'
 import { remarksTyped, tillShown } from '../../engine/inputs'
 import { setLeaveRemarks } from '../../ui/inputedit'
+import { placedFacts, type PlacedFacts } from './placedfacts'
+import { PlacedLed } from './PlacedLine'
+import { replacedBids } from './refusedfacts'
+import { refusedBelowZero, refusedNote, type NoteFacts } from './refusedwords'
+import { useKeepBelowStill } from './keepbelow'
 
 /** G1-1 — WHETHER ONE MAN'S TYPED WORDS HAVE SOMEWHERE TO GO AS THE DRAG WINDOW CLOSES (`keepWords`): a bid on one of his
  *  days (store.ts setRemarksOn) or a leave approved on the war (setLeaveRemarks) — else the window takes them with it */
@@ -152,7 +157,9 @@ export function SelectSheet({
   /* WHERE THE ONE NOTE IS DRAWN — beside the button that raised it, as on the one-day sheet (D264, one format and one
      look): a Delete's confirm under the Selected row, a leave's (the below-zero ask, a partial write) under Which leave,
      and a decision's or a posting's at the foot, where they always were */
-  const [noteAt, setNoteAt] = useState<'sel' | 'leave' | 'end'>('end')
+  /* …or, where a leave would replace a refused bid, in the note's own place above the Duration row (`'top'` — his D4111,
+     D4112, as on the one-day window) */
+  const [noteAt, setNoteAt] = useState<'sel' | 'leave' | 'end' | 'top'>('end')
   /* the awards the confirm NAMED — the Delete takes these and no other (Astra's round-2 read, R2-02) */
   const delAwardIds = useRef<string[]>([])   // a ref: never drawn, read only by the Delete that follows the confirm
   const [poOpen, setPoOpen] = useState(false)
@@ -293,12 +300,16 @@ export function SelectSheet({
     /* ASK ONCE BEFORE TAKING ANYONE BELOW ZERO (D418): the first tap names each man and writes nothing; the same leave
        again goes ahead. A different leave (or a different half) asks afresh, as on the one-day sheet. */
     setConfirmDel(false)
-    setNoteAt('leave')
+    /* a leave's line takes the note's place above the Duration row while that note stands (D4111, D4112) */
+    setNoteAt(standing ? 'top' : 'leave')
     const below = code ? belowZero(code) : []
     const token = `${code}|${JSON.stringify(below)}`
     if (below.length && confirming.current !== token) {
       confirming.current = token
-      setNote(belowZeroAsk(below))
+      /* ONE AMBER LINE SAYS BOTH (his D4112, D2994, D4116): everyone the fill takes below zero, and only those whose
+         refused bid this very leave would replace — the second tap does everything */
+      const going = replacedBids(sel.cells, portion, people, code)
+      setNote(going.length ? refusedBelowZero(noteFacts(going), below, code) : belowZeroAsk(below))
       return
     }
     confirming.current = null
@@ -437,6 +448,33 @@ export function SelectSheet({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [posting])
   const poForm = usePostingFocus(posting)
+  /* THE NOTE BEFORE A LEAVE IS TAPPED (his D4069, D4111, D4116 — round 15, step 5): one amber line directly above the
+     Duration row while a leave placed now would replace a refused bid on any picked day of any picked man — naming only
+     those whose bid goes, nothing of the others. The store's one question (state/refusednote.ts), so it never promises
+     what the fill would not do; it follows the Duration and asks for no second tap. */
+  const noteFacts = (hits: NoteFacts['hits']): NoteFacts => ({ role, portion, hits, days: nDays, people: nPeople })
+  const standing = posting ? '' : refusedNote(noteFacts(replacedBids(sel.cells, portion, people)))
+  const pressLine = note && noteAt === 'top' ? note : ''
+  const topLine = pressLine || standing
+  const durRow = useRef<HTMLDivElement>(null)
+  useKeepBelowStill(durRow, topLine)
+  /* THE REFUSED BIDS ON THE PICKED DAYS, ONE LINE EACH UNDER THE NAMES (his D4120): only a picked man with a refused bid
+     gets a line — his name first where several are picked, then its leave and half and who placed and refused it, in the
+     one-day window's form (D4113, D4114, D4119); nothing for the others. A refused leave of several days is one line. */
+  const refusedLines: Array<{ key: string; who?: string; f: PlacedFacts }> = []
+  for (const pid of sel.people) {
+    const seen = new Set<string>()
+    for (const c of sel.cells) {
+      if (c.personId !== pid) continue
+      for (const f of placedFacts(pid, c.date)) {
+        if (!f.refused) continue
+        const k = reqRunKey(f.refused)
+        if (seen.has(k)) continue
+        seen.add(k)
+        refusedLines.push({ key: `${pid}-${f.key}`, ...(nPeople > 1 ? { who: people(pid) } : {}), f })
+      }
+    }
+  }
 
   /* G1-1 — WHAT A DOOR WOULD LOSE OF THIS WINDOW (his D3349; D3613 Q-A "a Leave War sheet that loses its words", Q-B one
      control one box, a pick too, Q-B2 a file picked always asks, Q-G what is kept is not lost; the survey docs/superpowers/
@@ -467,6 +505,11 @@ export function SelectSheet({
         <SheetX testid="sel-cancel" label="Cancel" />
       </div>
       {!posting && (<>
+      {refusedLines.length > 0 && (
+        <div className="bidsheet-row bp-placed" data-testid="sel-placed">
+          {refusedLines.map(l => <PlacedLed key={l.key} f={l.f} who={l.who} />)}
+        </div>
+      )}
       <DayLine days={line.days} label={line.label} />
 
       {/* ONE FORMAT AND LOOK FOR THE TWO SHEETS (owner, D264; his order, D331 "1 A"): the same rows in the same order as
@@ -494,12 +537,18 @@ export function SelectSheet({
             </div>
           )}
           {nPeople === 1 && <ReqWordsRows compact value={words} onChange={w => setWords(w)} start={sel.from} end={sel.to} testPrefix="sel" who={{ personId: sel.people[0]! }} />}
-          <div className="bidsheet-row bp-dur" role="group" aria-label="Duration">
+          {/* the note's line, directly above the Duration row (D4111) — no room kept for it, no `aria-live` (D3071) */}
+          {topLine && (
+            <div className="bidsheet-row bp-refnote" data-testid="sel-refnote-row">
+              <span className="note warn" data-testid={pressLine ? 'sel-note' : 'sel-refused-note'}>{topLine}</span>
+            </div>
+          )}
+          <div className="bidsheet-row bp-dur" role="group" aria-label="Duration" ref={durRow}>
             {PORTIONS.map(p => (
               <button key={p.portion} data-testid={p.testid}
                 className={`pchip${portion === p.portion ? ' on' : ''}`}
                 aria-pressed={portion === p.portion}
-                onClick={() => { setPortion(p.portion); confirming.current = null }}>
+                onClick={() => { if (noteAt === 'top') setNote(''); setPortion(p.portion); confirming.current = null }}>
                 {p.label}
               </button>
             ))}
