@@ -18,6 +18,7 @@ import { Whiteboard } from '../storage/whiteboard'
 import { makeSchema } from '../storage/schema'
 import { SCHEMA_VERSION } from '../storage/reset'
 import { globalUndo, globalRedo } from '../undo'
+import { activeEnvelope, setConflictChecker } from '../command'
 import { _resetTimeline } from '../undo/timeline'
 import { NOTICES, noticePass, noticesFor, noticeWords } from '../state/notices'
 import { isUnread, noticeSeenLoad } from '../state/noticeseen'
@@ -207,6 +208,21 @@ describe('D1142 — approved leave moved onto its own old days', () => {
     const again = bells().slice(0, bells().length - beforeRedo.length).sort()
     const expected = gap ? [pair, separate] : [pair]
     expect([first, again]).toEqual([expected, expected])
+  })
+
+  it('after a Move the commit refused, the next Move’s bell line names only its own day', () => {
+    expect(placeApproved(cells(20, 21), 'LL').approved).toBe(2)
+    const prior = bells()
+    T(9)
+    setConflictChecker(() => activeEnvelope()?.type === 'lw.move' ? 'conflict' : null)
+    try {
+      expect(moveRecords(movableRecords(cells(20)), 2)).toMatchObject({ reason: 'nothing' })
+    } finally {
+      setConflictChecker(null)
+    }
+    expect(bells()).toEqual(prior)
+    expect(moveRecords(movableRecords(cells(21)), 2)).toBe('moved')
+    expect(bells()).toEqual(['Tue 21 Jul LL moved to Thu 23 Jul', ...prior])
   })
 
   it('D1142: moving two days forward one day tells the whole run without a refused bid', () => {

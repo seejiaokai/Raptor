@@ -8,6 +8,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { INPUTS } from '../../engine/inputs'
+import { ELOG, elogClear, elogFlush, elogLoad } from '../../engine/editlog'
 import { closeDates, initStore, lwHistInit, placeApproved, recordsAt, setBidState, setCell, setPeople, setRemarksOn, setRole, setViewer } from '../state/store'
 import { awardsOnDay, movableRecords, moveRecords, setPostIn } from '../state/store'
 import { globalRedo, globalUndo } from '../../undo'
@@ -292,6 +293,49 @@ describe('words in a drag window that stays open', () => {
     render(<Live />)
     return { done, flushRef }
   }
+  function approveMornings() {
+    const { done } = live(firstTwo)
+    tick(true)
+    click('portion-am')
+    editAll()
+    elogClear()
+    click('LL')
+    cleanup()
+    expect(done).toHaveBeenCalledWith(true)
+  }
+
+  it('D263 morning approval with same-type PM on day one', () => {
+    expect(placeApproved(cells([dates[0]!]), 'LL*', { remarks: 'Trip' }).approved).toBe(1)
+    approveMornings()
+    const counts = () => firstTwo.map(d => leaveInputsAt(personId, d).length)
+    expect(counts()).toEqual([2, 1])
+    const step = ELOG.rows.at(-1)!.step
+    const rows = () => ELOG.rows.filter(r => r.step === step && r.sect === 'abs')
+    const original = rows().map(r => r.lbl)
+    expect(globalUndo().ok).toBe(true)
+    expect(counts()).toEqual([1, 0])
+    expect(globalRedo().ok).toBe(true)
+    elogFlush()
+    reload()
+    elogLoad()
+    expect(counts()).toEqual([2, 1])
+    expect(rows().map(r => r.lbl)).toEqual(original)
+    const approvals = rows().filter(r => /approved/.test(r.lbl))
+    expect(approvals.map(r => [r.date, r.end])).toEqual([firstTwo])
+    expect(original.some(s => s.includes('remarks'))).toBe(true)
+    expect(original.some(s => s.includes('documents'))).toBe(true)
+    expect(original.some(s => s.includes('till date'))).toBe(true)
+  })
+
+  it('D263 approving over morning bids beside same type PMs cannot log a deletion', () => {
+    expect(placeApproved(cells(firstTwo), 'LL*', { remarks: 'Trip' }).approved).toBe(2)
+    for (const d of firstTwo) expect(setCell(personId, d, '*LL', { remarks: 'Visit' })).toBe(true)
+    approveMornings()
+    expect(firstTwo.map(d => leaveInputsAt(personId, d).length)).toEqual([2, 2])
+    const lines = ELOG.rows.map(r => r.lbl)
+    expect(lines.filter(s => s.includes('deleted'))).toEqual([])
+  })
+
   function medical() {
     expect(writeInputs(() => {
       INPUTS.push({ iid: 'med', person: personId, type: 'OML', date: 'Jul 22', yr: 2026, allday: true, remarks: '', mod: '2026-07-15' })

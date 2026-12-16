@@ -194,7 +194,7 @@ import type { Entry } from '../../storage/backend'
    router below). Imported here so a Leave War user edit joins the SAME change
    stream + auth gate every module funnels through. */
 import {
-  commit as cmdCommit, isCommitting as cmdIsCommitting, deferEffect as cmdDeferEffect,
+  activeEnvelope, commit as cmdCommit, isCommitting as cmdIsCommitting, deferEffect as cmdDeferEffect,
   definePermission as cmdDefinePermission, anyone as cmdAnyone, registerRecord as cmdRegisterRecord,
   commitProjection as cmdCommitProjection, isInReducer as cmdIsInReducer,
   registerGuardedStore as cmdRegisterGuardedStore, registerEffectContext as cmdRegisterEffectContext,
@@ -3185,16 +3185,10 @@ export interface WarTell {
   destFrom?: string; destTo?: string
 }
 export interface OpenTell { from: string; to: string; open: boolean }
-export interface MovedDay {
-  personId: string
-  code: string
-  from: string
-  to: string
-}
-let MOVED: MovedDay[] = []
-export function noteLeaveMoved(days: readonly MovedDay[]): void {
-  MOVED.push(...days)
-}
+import { movedIn, type MovedDay as CarriedDay } from './moved'
+export { noteLeaveMoved, type MovedDay } from './moved'
+/* D1142 — the bell reads the grid code alone. Only Changes needs the Input type. */
+type MovedDay = Omit<CarriedDay, 'type'>
 export interface TellHooks {
   /** each man's war-approved leave as it stands: person → "date|notation" → the leave's notation (LL, *LL) — one entry a
    *  half, so a day holding two war-approved halves keeps both (M2) */
@@ -3351,7 +3345,7 @@ export function decisionTells(type: string, before: State, after: State, leaveBe
 }
 function tellDecisions(type: string, before: State, leaveBefore: Map<string, Map<string, string>>): void {
   if (!TELL) return
-  const tells = decisionTells(type, before, state, leaveBefore, TELL.leave(), actorNow(), MOVED)
+  const tells = decisionTells(type, before, state, leaveBefore, TELL.leave(), actorNow(), movedIn(activeEnvelope()))
   if (tells.length) TELL.decisions(tells)
 }
 
@@ -3400,7 +3394,6 @@ function gesture<T>(type: string, fn: () => T, opts: { warId?: string; note?: st
       const before = LW_BASELINE
       /* (the war-approved leave as it stood — a man's approved leave is an Input, outside this store — for the bell, M4) */
       const leaveBefore = TELL && TELLS.has(type) ? TELL.leave() : null
-      MOVED = []
       out = fn()
       tellHolidays(before)                       // [OIL-ASK-NOTIFY]: inside this command — its Undo takes the notices too
       if (leaveBefore) tellDecisions(type, before, leaveBefore)       // M4 batch 9: the same — his line goes with its Undo

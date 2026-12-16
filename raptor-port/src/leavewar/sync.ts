@@ -49,7 +49,6 @@ import { stashUnitKeys, stashGet, isPreservedWeek } from '../engine/weekstash'
 import { CURWEEK } from '../engine/waves'
 import { validate } from '../engine/validate'
 import { notify as raptorNotify, subscribe as raptorSubscribe, getVersion as raptorVersion, writeInputsBatch, setSessionWorldHook } from '../state/store'
-import { elogWarMoved } from '../state/changelines'
 import { DAYSWIN, setDaysWin, setDocView, setInpEdit, setOilAsk, setOilList } from '../ui/pops'
 import { puck } from '../ui/html'
 import type { DayWhatIf } from './engine/whatif'
@@ -1086,7 +1085,7 @@ function doorRemoveApproved(items: Array<{ personId: string; date: string; iid: 
    commit passes none: by then the requests have already left and landed, so the door judges the day as it will be. */
 function doorMoveApproved(items: Array<{ personId: string; date: string; iid: string }>, delta: number, tracked: boolean, check: boolean, skip?: ReadonlySet<string>): { reason: 'occupied' | 'window' | 'nothing' | 'away'; at?: string } | null {
   // D1142, D263 — only Move knows which days went when the same leave also stands beside them.
-  const carried: Array<MovedDay & { type: string }> = []
+  const carried: MovedDay[] = []
   const leaving = new Set(items.map(i => `${i.iid}|${i.date}`))
   const prot = new Set(protectedDates().map(d => labelToISO(d)).filter(Boolean) as string[])
   for (const it of items) {
@@ -1161,7 +1160,6 @@ function doorMoveApproved(items: Array<{ personId: string; date: string; iid: st
   })
   if (ok) {
     noteLeaveMoved(carried)
-    elogWarMoved(carried)
     refreshAbsencesAndRepaint()
   }
   return ok ? null : { reason: 'window' }

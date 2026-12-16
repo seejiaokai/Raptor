@@ -2,7 +2,7 @@
    Leave War's approve, refuse, back-to-bid and move, each a line with who and when; ONE line per decision — an approval
    files its Input in the same command, and the two must not read as two changes). Runs in the Leave War project (fixed
    TZ), over the full wired sync, the way causal-envelope.test.ts does. */
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { INPUTS, holds } from '../engine/inputs'
 import { ELOG, elogClear, elogFlush, elogLoad, rowTouches } from '../engine/editlog'
 import { hydrate, wireRows, writeSeedRows } from '../state/persist'
@@ -11,7 +11,7 @@ import { makeSchema } from '../storage/schema'
 import { SCHEMA_VERSION } from '../storage/reset'
 import { installGlobalUndo } from '../state/undo-wire'
 import { globalUndo, globalRedo } from '../undo'
-import { _resetTimeline } from '../undo/timeline'
+import { _resetTimeline, _timelineEntries } from '../undo/timeline'
 import { NOTICES, noticesFor, noticeWords } from '../state/notices'
 import { initStore as raptorInitStore, notify, resetSession, writeInputs } from '../state/store'
 import { projectPeople } from './state/raptorRoster'
@@ -22,8 +22,8 @@ import { homeOn, setHome, unitsLoad } from '../state/units'
 import { inpId } from '../engine/inputs'
 import { deletePerson } from '../state/person-delete'
 import { memoryBackend } from './state/storage'
-import { wireLeaveWarSync, postOut, undoPostOut, runPoOutcomes, setWarWorldDoor, leaveInputAt } from './sync'
-import { commandStream } from '../command'
+import { wireLeaveWarSync, postOut, undoPostOut, runPoOutcomes, setWarWorldDoor, leaveInputAt, leaveInputsAt } from './sync'
+import { activeEnvelope, commandStream, setConflictChecker } from '../command'
 import { changeLinesFor } from '../state/changelines'
 import { lwHistInit, movableRecords, placeApproved, recordsAt, worldUnit } from './state/store'
 import { PEOPLE } from '../engine/people'
@@ -59,6 +59,104 @@ beforeEach(() => {
   elogClear()
 })
 const war = () => ELOG.rows.filter(r => r.sect === 'abs')
+
+describe('D263 — the days a Move actually carried', () => {
+  const personId = 'bane'
+  const mon = '2026-07-20', tue = '2026-07-21'
+  const cells = (date: string) => [{ personId, date }]
+  const words = (date: string) => leaveInputsAt(personId, date).map(r => r.remarks).sort()
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 6, 10, 8))
+    accountsLoad()
+    resetSession(sessionFor(signIn('ad', 'a')))
+    notify()
+    NOTICES.length = 0
+    _resetTimeline()
+    lwHistInit()
+    installGlobalUndo()
+  })
+  afterEach(() => {
+    setConflictChecker(null)
+    _resetTimeline()
+    resetSession(null)
+    vi.useRealTimers()
+  })
+
+  function halves(afternoon: string) {
+    expect(placeApproved(cells(mon), '*LL', { remarks: 'Dentist' }).approved).toBe(1)
+    expect(placeApproved(cells(afternoon), 'LL*', { remarks: 'Trip' }).approved).toBe(1)
+    const morning = leaveInputsAt(personId, mon).find(r => r.remarks === 'Dentist')!
+    elogClear()
+    return String(morning.iid)
+  }
+
+  it.each([mon, tue])('a morning moved to Tuesday beside the same leave on %s PM', afternoon => {
+    const iid = halves(afternoon)
+    if (afternoon === mon) expect(words(mon)).toEqual(['Dentist', 'Trip'])
+    const only = movableRecords(cells(mon)).filter(m => String(m.id) === iid)
+    expect(only).toHaveLength(1)
+    vi.setSystemTime(new Date(2026, 6, 10, 9))
+    expect(moveRecords(only, 1)).toBe('moved')
+    expect(words(mon)).toEqual(afternoon === mon ? ['Trip'] : [])
+    expect(words(tue)).toEqual(afternoon === tue ? ['Dentist', 'Trip'] : ['Dentist'])
+    const bell = noticeWords(noticesFor(personId)[0]!)
+    expect(`${bell.day} ${bell.what}`).toBe('Mon 20 Jul LL (AM) moved to Tue 21 Jul')
+    const lines = war().map(r => r.lbl)
+    expect(lines).toHaveLength(1)
+    expect(lines[0]).not.toMatch(/approved on the Leave War|deleted|taken back/)
+    expect(lines[0]).toMatch(/moved on the Leave War · 20 Jul → 21 Jul/)
+    expect(war()[0]).toMatchObject({ fld: 'moved', wdate: mon, date: tue })
+  })
+
+  it('a morning sent back beside the same kind’s afternoon reads "approval taken back"', () => {
+    const iid = halves(mon)
+    expect(changeAbsenceById(personId, mon, iid, 'pending')).toBeNull()
+    const lines = war().map(r => r.lbl)
+    expect(lines.filter(s => /deleted/.test(s))).toEqual([])
+    expect(lines.filter(s => /approval taken back/.test(s))).toHaveLength(1)
+  })
+
+  it('a rejected Move and a different Move in the same turn', () => {
+    expect(placeApproved([...cells(mon), ...cells(tue)], 'LL').approved).toBe(2)
+    elogClear()
+    const go = (date: string) => moveRecords(movableRecords(cells(date)), 2)
+    setConflictChecker(() => activeEnvelope()?.type === 'lw.move' ? 'conflict' : null)
+    expect(go(mon)).toMatchObject({ reason: 'nothing' })
+    setConflictChecker(null)
+    expect(leaveInputAt(personId, mon)).toBeTruthy()
+    expect(go(tue)).toBe('moved')
+    const moved = war().filter(r => r.fld === 'moved')
+    expect(moved.map(r => [r.wdate, r.wend ?? r.wdate, r.date, r.end ?? r.date]))
+      .toEqual([[tue, tue, '2026-07-23', '2026-07-23']])
+  })
+
+  it.each([false, true])('a refused move cannot alter the next move history after a microtask %s', async pause => {
+    expect(placeApproved(cells(mon), 'LL', { remarks: 'Trip' }).approved).toBe(1)
+    const before = leaveInputAt(personId, mon)!
+    const n = _timelineEntries().length
+    elogClear()
+    let reject = true
+    setConflictChecker(changes => {
+      if (reject && changes.some(c => c.collection === 'inputs' && c.id === before.iid && c.op === 'delete')) {
+        reject = false
+        return 'Changed before this move saved'
+      }
+      return null
+    })
+    expect(moveRecords(movableRecords(cells(mon)), 1)).not.toBe('moved')
+    setConflictChecker(null)
+    expect(_timelineEntries()).toHaveLength(n)
+    expect(leaveInputAt(personId, mon)?.iid).toBe(before.iid)
+    if (pause) await Promise.resolve()
+    expect(moveRecords(movableRecords(cells(mon)), 3)).toBe('moved')
+    expect(_timelineEntries()).toHaveLength(n + 1)
+    const moved = war().filter(r => r.fld === 'moved')
+    expect(moved).toHaveLength(1)
+    expect(moved.map(r => [r.wdate, r.wend ?? r.wdate, r.date, r.end ?? r.date, r.days]))
+      .toEqual([[mon, mon, '2026-07-23', '2026-07-23', undefined]])
+  })
+})
 
 describe('D4098 — Changes names each replaced day once', () => {
   const days = ['2026-02-10', '2026-02-11', '2026-02-12']
