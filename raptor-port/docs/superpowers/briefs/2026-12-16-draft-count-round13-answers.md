@@ -89,3 +89,9 @@ until he has chosen.
 21. *"fable what do u think of this categorisation. do u think leave war should also have a history button that
     categorise only things related to leave war?"* — a fresh Fable asked (the sort in 20; the Leave War button is the
     filed idea [HIST-PER-PAGE], D349); not yet a choice.
+22. Fable's answer to 21 (`2026-12-17-draft-count-history-sort-fable.md`): the sort is right with changes — label
+    "Affects schedule · Everything"; Quals shown on the day made (host: CAT, seat and the warnings' qualifications, AAR
+    and SC, in — `engine/validate.ts` reads `.aar`, `.sc`, `.seat`); an OIL day off is an input and already in (host:
+    `engine/inputs.ts` type 'OIL', group leave); a Leave War History as a view of the one record, beside its Undo and
+    Redo, members read only; the cost is recording members' own bids (today only decisions, D263). Put on the page as
+    H2's changes and a new card H3.
