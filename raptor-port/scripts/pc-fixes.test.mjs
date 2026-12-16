@@ -3506,3 +3506,151 @@ test('P7 G5 an old manual key gives nothing', async t => {
   pc.close(build.id)
   assert.equal(noteChild(process, lock, 'abc'), false)
 })
+
+function blindLauncher(dir, mode) {
+  const source = `
+    import cp from 'node:child_process'
+    import fs from 'node:fs'
+    import { PassThrough } from 'node:stream'
+    import { syncBuiltinESMExports } from 'node:module'
+    import { resolve } from 'node:path'
+
+    const mode = ${JSON.stringify(mode)}
+    const gl = resolve('scripts/gatelock.mjs')
+    const original = cp.spawnSync
+    const kill = process.kill
+    cp.spawnSync = (cmd, ...args) =>
+      cmd === 'taskkill' ? { status: 0 } : original(cmd, ...args)
+    process.kill = (pid, sig) =>
+      pid < 0 ? true : kill(pid, sig)
+
+    let starts = 0
+    cp.spawn = () => {
+      fs.writeSync(1, 'START\\\\n'.replace('\\\\n', '\\n'))
+      const p = Object.assign(new PassThrough(), {
+        stdout: new PassThrough(),
+        stderr: new PassThrough(),
+        pid: mode === 'release' ? process.ppid : 999999998,
+        exitCode: null,
+        signalCode: null
+      })
+      if (++starts === 1) setImmediate(() => {
+        if (mode === 'interrupt') process.emit('SIGINT')
+        p.exitCode = mode === 'interrupt' ? 1 : 0
+        p.stdout.end()
+        p.stderr.end()
+        p.emit('close', p.exitCode)
+      })
+      return p
+    }
+
+    delete process.env.E2E_PORT
+    delete process.env.SMOKE_PORT
+    process.env.GATELOCK_WHO = 'blind'
+    syncBuiltinESMExports()
+    process.argv = mode === 'interrupt'
+      ? [process.execPath, gl, 'run', '--logs',
+         ${JSON.stringify(join(dir, 'logs'))}]
+      : [process.execPath, gl, 'exec', 'blind - test', '--', 'demo']
+    await import('./scripts/gatelock.mjs')
+  `
+  return cp.spawnSync(process.execPath,
+    ['--input-type=module', '-e', source],
+    { encoding: 'utf8', timeout: 15000, windowsHide: true })
+}
+
+test('Blind 2 interrupt must not start another gate', t => {
+  const { dir } = fixture(t)
+  const r = blindLauncher(dir, 'interrupt')
+  assert.equal(r.status, 130, r.stdout + r.stderr)
+  assert.equal((r.stdout.match(/^START$/gm) || []).length, 1,
+    r.stdout + r.stderr)
+})
+
+test('Blind 9 never announce an unconfirmed release', t => {
+  const { lock, dir } = fixture(t)
+  const r = blindLauncher(dir, 'release')
+  assert.equal(r.status, 0, r.stdout + r.stderr)
+  assert.ok(status(lock))
+  assert.doesNotMatch(r.stdout, /gatelock: released/)
+  assert.match(r.stdout + r.stderr, /retained|not released|cannot confirm/i)
+})
+
+test('READ 2 an interrupt whose tree kill takes over half a second still releases', { skip: process.platform !== 'win32' }, async t => {
+  const { lock, dir } = fixture(t)
+  const script = join(dir, 'cmd.cjs'), inj = join(dir, 'slow-kill.cjs')
+  fs.writeFileSync(script, P6_CMD)
+  fs.writeFileSync(inj, `const fs=require('node:fs'),cp=require('node:child_process'),{syncBuiltinESMExports}=require('node:module')
+const ss=cp.spawnSync
+cp.spawnSync=(c,...a)=>{const r=ss(c,...a);if(c==='taskkill')Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,600);return r}
+const sp=cp.spawn
+cp.spawn=(...a)=>{const p=sp(...a);if(String(a[0]).includes(process.env.P6_TAG))setTimeout(()=>fs.stat('.',()=>process.emit('SIGINT')),800);return p}
+syncBuiltinESMExports()`)
+  let text = ''
+  const child = cp.spawn(process.execPath, ['-r', inj, '--import', './scripts/pc-test-cpu.mjs', 'scripts/gatelock.mjs', 'exec', 'test — heavy',
+    '--', process.execPath, script, dir, '5000'], { windowsHide: true, env: { ...process.env, P6_TAG: dir } })
+  child.stdout.on('data', d => text += d); child.stderr.on('data', d => text += d)
+  t.after(() => { child.kill(); p6Kill(dir) })
+  const [code] = await p6Within(once(child, 'exit'), 15000)
+  assert.equal(code, 130, text)
+  const pid = Number(fs.readFileSync(join(dir, 'pid'), 'utf8'))
+  for (let i = 0; i < 20 && p6Alive(pid); i++) await sleep(50)
+  assert.equal(p6Alive(pid), false, 'the command outlived the interrupt')
+  assert.doesNotMatch(text, /did not stop/, 'exec said the command did not stop, but it had: ' + text)
+  assert.equal(status(lock), null, 'exec left the lock behind a command it had stopped')
+})
+
+// Deliver the interrupt just before exec hears the zero exit. Starting a
+// real command can take longer than the entire interrupt wait on a busy PC.
+test('Launcher interrupt during exec keeps exit 130 even when the command exits zero', t => {
+  const { lock, dir } = fixture(t)
+  const inj = join(dir, 'interrupt.cjs'), script = join(dir, 'cmd.cjs')
+  fs.writeFileSync(script, P6_CMD)
+  fs.writeFileSync(inj, P6_INJECT_SRC + `
+    const { EventEmitter } = require('node:events')
+    const spawn = cp.spawn
+    cp.spawn = (...args) => {
+      const cmd = spawn(...args)
+      const child = Object.assign(new EventEmitter(), {
+        pid: cmd.pid, exitCode: null, signalCode: null
+      })
+      cmd.once('close', code => {
+        console.log('command exited ' + code)
+        process.emit('SIGINT')
+        child.exitCode = code
+        child.emit('close', code)
+      })
+      return child
+    }
+    syncBuiltinESMExports()
+  `)
+  const r = cp.spawnSync(process.execPath, ['-r', inj, '--import', './scripts/pc-test-cpu.mjs',
+    'scripts/gatelock.mjs', 'exec', 'test — heavy', '--', process.execPath, script, dir, '1'],
+  { encoding: 'utf8', timeout: 15000, windowsHide: true, env: { ...process.env, P6_INJECT: '{"noKill":true}' } })
+  const said = r.stdout + r.stderr
+  assert.equal(r.status, 130, said)
+  assert.match(said, /command exited 0/)
+  assert.ok(fs.existsSync(join(dir, 'finished')), said)
+  assert.equal(status(lock), null, said)
+  assert.equal(fs.existsSync(join(dir, 'history')), false, said)
+})
+
+test('Launcher keeps the command result when final lock removal throws', t => {
+  const { lock, dir } = fixture(t)
+  const inj = join(dir, 'refuse-release.cjs')
+  fs.writeFileSync(inj, `
+    const fs = require('node:fs'), remove = fs.rmSync
+    fs.rmSync = (path, ...args) => {
+      if (path === process.env.RAPTOR_GATE_LOCK) throw Object.assign(Error('removal refused'), { code: 'EPERM' })
+      return remove(path, ...args)
+    }
+    require('node:module').syncBuiltinESMExports()
+  `)
+  const r = cp.spawnSync(process.execPath, ['-r', inj, '--import', './scripts/pc-test-cpu.mjs',
+    'scripts/gatelock.mjs', 'exec', 'test — heavy', '--', 'exit 7'], { encoding: 'utf8', timeout: 15000, windowsHide: true })
+  const said = r.stdout + r.stderr
+  assert.equal(r.status, 7, said)
+  assert.ok(status(lock), said)
+  assert.doesNotMatch(said, /gatelock: released/)
+  assert.match(said, /gatelock: release could not be confirmed \(removal refused\) — check status/)
+})

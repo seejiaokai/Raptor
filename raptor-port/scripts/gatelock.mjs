@@ -14,13 +14,15 @@
  *        runs through `exec` or `run`, several steps as one command.
  *   node raptor-port/scripts/gatelock.mjs release [--failed] [--force]   force another chat's manual hold (the merge lock, or an older branch's) or a holder past three missed beats, never a live child
  *   node raptor-port/scripts/gatelock.mjs run [--from raptor-port] [--logs <dir>]
- *        take it, run the whole gate set in order into log files, print one line per gate, ALWAYS release.
+ *        take it, run the whole gate set in order into log files, print one line per gate, release once the command
+ *        has ended. An interrupt releases only when the command is confirmed stopped.
  *        The browser tests use E2E_PORT from the environment (each parallel chat its own port); with none set, a port
  *        found free at that moment is used and printed, and a set one that is already answering is refused
  *        ([GATELOCK-STALE-PORT]) — the Tracker smoke's SMOKE_PORT the same.
  *   node raptor-port/scripts/gatelock.mjs exec "<who — what>" -- <command …>
  *        take it (waiting while another chat holds it), run that one command in this folder with its output shown,
- *        ALWAYS release, and exit with the command's code. The push-and-lock guard ([PUSH-LOCK-GUARD], D976) points
+ *        release once the command has ended, and exit with the command's code. An interrupt releases only when
+ *        the command is confirmed stopped. The push-and-lock guard ([PUSH-LOCK-GUARD], D976) points
  *        here when it refuses a full check run made without the lock.
  *   node raptor-port/scripts/gatelock.mjs beat                 refresh a lock taken by hand (the merge lock, or an older branch's) while its work goes on
  *
@@ -321,6 +323,7 @@ export function breakLock(lock, judged) {
   return true
 }
 let child = null                                                           // the command a run or an exec is running
+let stopping = false, ended = false, stopBeat
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 
 // The waiting command owns the lock until the drain succeeds. Stage the
@@ -439,7 +442,7 @@ const childEnv = env => ({ ...env, RAPTOR_GATE_HOLDER: String(process.pid) })
 // Stop a command and everything it started (Windows: the whole tree).
 function stopTree(p) {
   try {
-    if (p && p.exitCode === null && p.pid) {
+    if (p?.pid && p.exitCode === null && p.signalCode === null) {
       if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(p.pid), '/T', '/F'], { windowsHide: true })
       // Elsewhere the command leads its own process group (see GROUP): the shell and everything under it stop
       // together — signalling the shell alone left the command running on Linux (GitHub's run, 15 Dec 26).
@@ -450,15 +453,28 @@ function stopTree(p) {
 // A heavy command starts only once its protection is written, and never runs
 // unprotected (ownership plan piece 6): no "starting" line, nothing starts; no
 // number line, the command is stopped and its end awaited before failing.
-const protect = () => noteChild({ pid: 'starting' }, LOCK, process.pid) !== false
 let unprotected = false
+function startProtected(start) {
+  if (stopping) return null
+  if (noteChild({ pid: 'starting' }, LOCK, process.pid) === false) {
+    unprotected = true
+    return null
+  }
+  const p = child = start()
+  if (noteChild(p, LOCK, process.pid) === false) {
+    unprotected = true
+    console.error('gatelock: could not record the heavy command; stopping it')
+    stopTree(p)
+  }
+  return p
+}
 function runOne(cmd, args, cwd, file, env = process.env) {
   return new Promise(res => {
+    if (stopping) return res(1)
     const out = createWriteStream(file)
-    if (!protect()) { unprotected = true; out.end('gatelock: could not protect the heavy command; nothing ran\n'); return res(1) }
     // GROUP: off Windows the command leads its own process group, so stopTree reaches all of it.
-    const p = child = spawn(cmd, args, { cwd, shell: process.platform === 'win32', env: childEnv(env), detached: process.platform !== 'win32' })
-    if (noteChild(p, LOCK, process.pid) === false) { unprotected = true; stopTree(p) }
+    const p = startProtected(() => spawn(cmd, args, { cwd, shell: process.platform === 'win32', env: childEnv(env), detached: process.platform !== 'win32' }))
+    if (!p) { out.end('gatelock: could not protect the heavy command; nothing ran\n'); return res(1) }
     p.stdout.pipe(out); p.stderr.pipe(out)
     p.on('close', code => { out.end(); res(unprotected ? 1 : code ?? 1) })
     p.on('error', () => { out.end(); res(1) })
@@ -469,13 +485,14 @@ async function runAll(from, logs) {
   const who = `${process.env.GATELOCK_WHO || branchName(from)} — the full gate set`
   await take(who, { holderPid: process.pid, kind: 'the full gate set' })
   releaseOnSignal()
-  const stopBeat = keepBeating()
+  stopBeat = keepBeating()
   let bad = 0, passed = false
   try {
     /* the port is chosen once the lock is ours, not before a wait behind another chat (the night's blind read, L2) */
     const ports = await browserPorts(process.env)
     console.log(`gatelock: the browser runs on ${ports.said}`)
     for (const [name, cmd, args] of GATES) {
+      if (stopping) break
       const t = Date.now(), file = join(logs, `gate-${name}.log`)
       const code = await runOne(cmd, args, from, file, ports.env)
       if (code !== 0) bad++
@@ -484,30 +501,41 @@ async function runAll(from, logs) {
       if (unprotected) break
     }
     passed = bad === 0
-  } finally { stopBeat(); releaseIfMine(LOCK, process.pid, passed) }
+  } finally { endHold(passed) }
   return bad
+}
+// The command can finish while the interrupt waits for it. Whichever path gets
+// here first ends the hold, and an interrupted run never counts as a success.
+function endHold(passed, note = '') {
+  if (ended) return
+  ended = true
+  stopBeat()
+  try {
+    const released = releaseIfMine(LOCK, process.pid, passed && !stopping)
+    if (!released) console.error(`gatelock: not released${note} — check: node scripts/gatelock.mjs status`)
+    else if (note) console.log(`gatelock: released${note}`)
+  } catch (e) {
+    console.error(`gatelock: release could not be confirmed (${e.message}) — check status`)
+  }
 }
 /* an interrupt (Ctrl-C, a stop) stops the command it is running, THEN releases — a run must never go on after the lock is
  * free; a hard kill of this process is caught by holder-pid instead */
 function releaseOnSignal() {
-  let stopping = false
   const stop = async () => {
     if (stopping) return
-    stopping = true
-    // Release only when the command is confirmed gone; a survivor stays protected
-    // by its number (or the "starting" line) on the lock (ownership plan piece 6).
-    // Its own close event is the confirmation, awaited with the event loop running:
-    // on Linux a killed child stays in the process table until Node collects it,
-    // which a blocking poll would prevent (the planner's piece 6 check).
-    const p = child
-    const gone = !p?.pid || p.exitCode !== null || p.signalCode !== null ? Promise.resolve(true)
-      : new Promise(res => { p.once('close', () => res(true)); setTimeout(() => res(false), 500) })
-    stopTree(p)
-    if (!await gone) {
-      console.error('gatelock: the command did not stop; keeping the lock')
-      process.exit(130)
-    }
-    try { releaseIfMine(LOCK, process.pid, false) } finally { process.exit(130) }
+    try {
+      stopping = true
+      const p = child
+      let closed = !p?.pid || p.exitCode !== null || p.signalCode !== null
+      if (!closed) p.once('close', () => { closed = true })
+      stopTree(p)
+      // Windows can spend the old timeout inside taskkill. Give Node time
+      // after it returns to collect the child and deliver the close event.
+      const deadline = performance.now() + 2000
+      while (!closed && performance.now() < deadline) await sleep(25)
+      if (!closed) console.error('gatelock: the command did not stop; keeping the lock')
+      else endHold(false)
+    } finally { process.exit(130) }
   }
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) { try { process.on(sig, stop) } catch {} }
 }
@@ -588,7 +616,9 @@ async function main() {
   else if (verb === 'run') {
     const from = resolve(opt('--from') || join(dirname(fileURLToPath(import.meta.url)), '..'))
     const logs = resolve(opt('--logs') || join(tmpdir(), 'raptor-gates'))
-    try { process.exitCode = (await runAll(from, logs)) ? 1 : 0 } catch (e) { console.log(String(e && e.message || e)); process.exitCode = 1 }
+    let code = 1
+    try { code = (await runAll(from, logs)) ? 1 : 0 } catch (e) { console.log(String(e && e.message || e)) }
+    process.exitCode = stopping ? 130 : code
   } else if (verb === 'exec' && who && dash > 0 && rest.length > dash + 1) {
     // one word after "--" is a whole command line, run as written; several are words, each kept whole
     const parts = rest.slice(rest.indexOf('--') + 1)
@@ -596,7 +626,7 @@ async function main() {
     // its kind, for the expected finish: named with --kind, else the command line itself (the same command, the same kind)
     await take(who, { holderPid: process.pid, kind: opt('--kind') || cmd })
     releaseOnSignal()
-    const stopBeat = keepBeating()
+    stopBeat = keepBeating()
     let code = 1
     try {
       /* the port is chosen once the lock is ours (the night's blind read, L2); a refusal still releases it (finally) */
@@ -605,19 +635,16 @@ async function main() {
         try { const ports = await browserPorts(process.env); env = ports.env; console.log(`gatelock: the browser runs on ${ports.said}`) }
         catch (e) { console.log(String(e && e.message || e)); env = null }
       }
-      if (env && !protect()) console.error('gatelock: could not protect the heavy command; nothing ran')
-      else if (env) code = await new Promise(res => {
+      if (env) code = await new Promise(res => {
         // GROUP (as runOne): off Windows the shell and its command form one process group for stopTree.
-        const p = child = spawn(cmd, { shell: true, stdio: 'inherit', env: childEnv(env), detached: process.platform !== 'win32' })
-        if (noteChild(p, LOCK, process.pid) === false) {
-          unprotected = true
-          console.error('gatelock: could not record the heavy command; stopping it')
-          stopTree(p)
+        const p = startProtected(() => spawn(cmd, { shell: true, stdio: 'inherit', env: childEnv(env), detached: process.platform !== 'win32' }))
+        if (!p) {
+          console.error('gatelock: could not protect the heavy command; nothing ran')
+          return res(1)
         }
         p.on('close', c => res(unprotected ? 1 : c ?? 1)); p.on('error', () => res(1))
       })
-    } finally { stopBeat(); releaseIfMine(LOCK, process.pid, code === 0) }
-    console.log(`gatelock: released (the command exited ${code})`)
-    process.exitCode = code
+    } finally { endHold(code === 0, ` (the command exited ${code})`) }
+    process.exitCode = stopping ? 130 : code
   } else { console.log('usage: gatelock.mjs status [--json] | port [--who "<who>"] | port --release <port> [--force] | take "<who — what>" [--kind <k>] | release [--failed] [--force] | beat | run [--from raptor-port] [--logs dir] | exec "<who — what>" [--kind <k>] -- <command>'); process.exitCode = 2 }
 }
