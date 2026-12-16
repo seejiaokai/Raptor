@@ -649,7 +649,7 @@ In `src/ui/changesmodel.ts`:
   **The note (D4141; design §5.1; T-D18, T-D19 first):** each line `linesFor` returns for an input's row carries
   `was: wasNote(row)` (the days, or nothing). `ui/ChangesWindow.tsx` draws it under that entry as one quieter
   line with a class of its own, in both tabs and both groupings, from one constant `WAS_NOTE` — one
-  function turns the days into the words, so his approved words live in one place. **This drawing is built only on
+  function turns the days into the words, so his approved words live in one place. **The words' shape is design §5.1's "What it says" row, read whole: the name is the input's own name as its line already writes it (`inpLabel` — its title if it has one, else its kind; "Planning" in his example is a TITLE on a Meeting, not a kind; an Attach without "· 145 Sqn"), the days in the lines' own date style ("Tue 14 Jul").** A test holds both a titled input ("Planning was on Tue 14 Jul") and an untitled one ("Meeting was on Tue 14 Jul", "LL was on Thu 16 Jul"), naming D4141 and his card N's answer. **This drawing is built only on
   the host's word that he approved the picture (see "Open, and not built ahead"); `was` on the line is built now.** A paired or grouped
   entry shows the note of the line it stands for; a move line never has one. No new control, no tap of its own,
   not a row "Mark all as seen" touches. The window's look is otherwise untouched: no added height on an entry
