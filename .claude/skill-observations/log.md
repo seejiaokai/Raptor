@@ -3635,3 +3635,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** two new backlog items were drafted in full (heading, What, Proof, Fix, Where) before the document check showed the backlog was 3 lines from its ceiling; the draft was set aside and redone as one pointer line on each existing item, with the detail in a tier-3 brief (`raptor-port/docs/superpowers/briefs/2026-12-16-held-reviews-425.md`).
 **Suggested improvement:** in the handoff skill's filing step, before writing any new backlog item, compare `wc -l OUTSTANDING.md` with its ceiling in `raptor-port/scripts/docsize.mjs`; near it, put the detail in a brief and one dated line on the existing item that owns the area.
 **Principle:** Measure the room a record has before writing into it; detail goes to its own document and the index gets a pointer.
+
+### Observation 1383: A document check run before a commit in the same call, its exit never tested
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 431 recording a ruling before starting the skill-notes review
+**Skill:** New skill candidate: records-commit (the ruling-recording steps)
+**Type:** open-source
+**Phase/Area:** committing a records change
+
+**Issue:** The document check was run with its output sent to a file and its exit printed, then `git add` and `git commit` ran in the same command regardless; the check had failed (a file one line over its line ceiling), and the commit landed red. A follow-up commit fixed it before any push.
+**Suggested improvement:** In the recording steps, make the commit conditional on the check's own exit in the same command (`check > file; r=$?; [ $r = 0 ] && commit`), never "run check; commit".
+**Principle:** A gate whose result is only printed is not a gate; chain the action on the check's exit code.
