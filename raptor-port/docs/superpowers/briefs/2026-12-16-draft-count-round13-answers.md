@@ -32,3 +32,8 @@ until he has chosen.
 8. Told: possible on the platform (it saves only the bookmark "Mark all as seen" already saves); the risk is clearing
    "new" unseen; the host's recommendation — the ✓ beside the count, its first tap a small bubble listing the day's new
    changes with "Mark seen" inside. Asked whether to draw it: *"Yes, draw it"* — Astra draws it (D4071, D1625).
+9. He asked: *"how many rounds are there more"* — told: this round is the last planned; then two drawings to look at,
+   the database test's speed result, the blind reads (only their finds come to him), the build; no promise of zero.
+10. *"actually do we need to track inputs calendar history? what else u think that is outside the scope that we dont
+    need to track in history? astra could u help me find out."* — a question, not yet a choice; Astra asked
+    (`D:/raptor-work/451/hist-ask.md`).
