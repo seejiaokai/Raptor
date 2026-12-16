@@ -593,6 +593,7 @@ export function liveIO(disk,profiles) {
   }
   async function outside(letter) {
     const s=await browser.observePlayer(letter)
+    need(s.surface!=='his','HIS_CLICK',letter)
     need(s.profile===letter&&s.app&&s.matched&&s.commit,'PAIRING',letter)
     return s
   }
@@ -772,56 +773,75 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
     const signed=visitStore.get('signins')?.[a]
     need(signed&&recordMaker(signed)===stamp(a)&&(!both||recordData(signed)===stamp(a)),'SIGNIN_NEEDED',a)
   }
-  if(op==='signin'||data) {
-    accountIndex(letter)
-    if(data) {
-      requireSign(letter,false)
+  // An assisted sign-in and the command it resumes share one window
+  // per profile. A member's checks also use the admin's window.
+  const handles=new Map()
+  const once=async a=>{
+    if(!handles.has(a)) handles.set(a,await open(a,options))
+    return handles.get(a)
+  }
+  const sign=async(a,database)=>{
+    accountIndex(a)
+    if(database) {
+      requireSign(a,false)
       need(visitStore.get('lookAddress')===addressKey(io),'DEST_NOT_CONFIRMED')
     }
-    const p=await open(letter,options)
+    const p=await once(a)
     const prior=visitStore.get('signins')??{}
-    if(data&&prior[letter]) {
-      prior[letter]={maker:recordMaker(prior[letter])}
+    if(database&&prior[a]) {
+      prior[a]={maker:recordMaker(prior[a])}
       visitStore.put('signins',prior)
     }
-    p.hisClick(op)
-    await signPage(io,letter,data,wait)
-    await finishSign(io,letter,bound)
-    if(data) {
-      if(letter!=='A') {
-        await open('A',options)
+    p.hisClick(database?'signin-data':'signin')
+    await signPage(io,a,database,wait)
+    await finishSign(io,a,bound)
+    if(database) {
+      if(a!=='A') {
+        await once('A')
         await openWork(io,'A',false)
         await io.session('A')
       }
-      if(!bound&&letter==='A') await io.firstLook()
-      else await io.session(letter)
-      if(bound) await checkMaker(io,letter)
+      if(!bound&&a==='A') await io.firstLook()
+      else await io.session(a)
+      if(bound) await checkMaker(io,a)
     }
-    prior[letter]=data?{maker:recordMaker(prior[letter]),data:stamp(letter)}:{maker:stamp(letter)}
+    prior[a]=database?{maker:recordMaker(prior[a]),data:stamp(a)}:{maker:stamp(a)}
     visitStore.put('signins',prior)
-    return
   }
-  requireSign('A',op!=='first-look')
-  // A repeat first look must earn its confirmation again, even if opening fails.
-  if(op==='first-look'&&visitStore.get('lookAddress')!=null) visitStore.put('lookAddress',null)
-  const admin=await open('A',options)
+  if(op==='signin'||data) return sign(letter,data)
+  // Only an explicit retry may earn the missing database stamp here.
+  // It must pass the same checks as a separate signin-data command.
+  const ready=async a=>{
+    if(flags.length) {
+      const entry=visitStore.get('signins')?.[a]
+      if(entry&&recordMaker(entry)===stamp(a)&&recordData(entry)!==stamp(a)) await sign(a,true)
+    }
+    requireSign(a)
+  }
+  if(op==='first-look') {
+    requireSign('A',false)
+    need(!bound,'NO_BINDING')
+    // A repeat first look must earn its confirmation again, even if opening fails.
+    if(visitStore.get('lookAddress')!=null) visitStore.put('lookAddress',null)
+  } else await ready('A')
+  const admin=await once('A')
   await openWork(io,'A')
   if(op==='first-look') return io.confirmAddress()
   need(visitStore.get('lookAddress')===addressKey(io),'DEST_NOT_CONFIRMED')
   if(op==='before-record') {await io.firstLook();return io.beforeRecord()}
   if(op==='bind') {
     for(const a of ['B','C']) {
-      requireSign(a)
-      await open(a,options)
+      await ready(a)
+      await once(a)
       await openWork(io,a)
     }
     return bindAccounts(io,await bind(io,await establish(io)),{approve:io.approveBindings})
   }
   need(op==='observe','ARGUMENTS')
-  requireSign(letter)
+  await ready(letter)
   await io.session('A')
   const before=await io.inventoryNow(true)
-  const p=letter==='A'?admin:await open(letter,options)
+  const p=letter==='A'?admin:await once(letter)
   need(await observePages(io,letter)>0,'FORM',letter)
   const identity=await io.session(letter)
   const users=await io.databaseUsers()

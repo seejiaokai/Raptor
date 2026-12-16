@@ -687,7 +687,9 @@ export function browserSource(io,profiles) {
     if(!p.policy.lookNow()) await p.guard.readStates()
     need(p.maker.url()===homeOf(io),'ENVIRONMENT',letter)
     if(!p.policy.lookNow()) return sessionLook(p.maker,letter,approvedList(io).fields.look,p.policy)
-    return keptLook(p,p.maker)
+    const reading=await keptLook(p,p.maker)
+    need(reading,'INTERRUPTED',letter)
+    return reading
   }
   async function observe(letter,tab,mayLook=false) {
     const p=context(letter)

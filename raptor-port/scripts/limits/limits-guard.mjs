@@ -559,13 +559,19 @@ function createGuard(io,letter,policy) {
     need(!readingOnly,'READINGS_ONLY')
     const prior=renewals
     disarm()
-    try {await inspect(page,true)}
-    catch(error) {
-      // Only the completion of this profile's database sign-in can
-      // restart a check. An ordinary interruption still disarms it.
-      if(error.code!=='INTERRUPTED'||renewals!==prior+1||personal||closed) throw error
-      disarm()
-      await inspect(page,true)
+    try {
+      try {await inspect(page,true)}
+      catch(error) {
+        // Only the completion of this profile's database sign-in can
+        // restart a check. An ordinary interruption still disarms it.
+        if(error.code!=='INTERRUPTED'||renewals!==prior+1||personal||closed) throw error
+        disarm()
+        await inspect(page,true)
+      }
+    } catch(error) {
+      // An early stop (even reading the binding) also ends the kept look.
+      interrupt()
+      throw error
     }
     checked=page
     interrupted=false
@@ -1442,7 +1448,13 @@ export function structure(name,text) {
     'setChecked','uncheck','dragTo','dragAndDrop','selectOption','selectText','setInputFiles','hover',
     'scrollIntoViewIfNeeded','$eval','$$eval','evaluateHandle','waitForFunction','exposeFunction','exposeBinding',
     'addScriptTag','addStyleTag','setContent','getByText','getByLabel','getByTitle','getByPlaceholder',
-    'getByAltText','getByTestId','frameLocator','contentFrame','nth'])
+    'getByAltText','getByTestId','frameLocator','contentFrame','nth','type','clear','focus','blur',
+    'call','apply','bind'])
+  const liveCalls=new Set(['check','click','press','fill'])
+  const noExtract=new Set([...liveForbidden,...liveCalls,'evaluate','evaluateAll','goto'])
+  const guardChecks=new Set(['play','pageStep','observedValue','connectionStep','checkMaker'])
+  const lookHelpers=new Set(['checkLook','need','named','settingsPanel','surfacesOf','visible','alone','closed',
+    'his','readSession'])
   const lookMethods=new Set(['getByRole','or','waitFor','count','isVisible','isEnabled','innerText','click','press',
     'check','finish','get','lookStart','keepLook'])
   const restricted=!guard&&!live&&!adapter
@@ -1713,6 +1725,21 @@ export function structure(name,text) {
       !(name==='limits-live.mjs'&&(owner==='command'&&code(n)==='liveIO(diskInputs(store),profiles)'||
         owner==='liveIO'&&code(n)==='browserSource(disk,profiles)'))) reject()
     if(n.type==='Identifier'&&['sessionStorage','localStorage','indexedDB'].includes(n.name)) reject()
+    if(live&&n.type) {
+      // Only the token lookup can introduce the look's run. Its check is
+      // a state check, whereas a browser locator's check can press a control.
+      const rejectRun=id=>{if(id.name==='run') reject()}
+      if(!(n.type==='VariableDeclarator'&&parent.kind==='const'&&code(n)==='run=lookRuns.get(token)'))
+        bindings(n,rejectRun,rejectRun)
+      if(n.type==='Identifier'&&n.name==='Reflect') reject()
+      if(n.type==='Property'&&parent.type==='ObjectPattern') {
+        const key=n.key.name??n.key.value
+        const declaration=owner==='sessionLook'&&code(parent)==='{press,within}'
+        if(n.computed||!declaration&&noExtract.has(key)) reject()
+      }
+      if(owner==='sessionLook'&&n.type==='CallExpression'&&n.callee.type==='Identifier'&&
+        !lookHelpers.has(n.callee.name)) reject()
+    }
     const reexport=n.source&&(n.type==='ExportNamedDeclaration'||n.type==='ExportAllDeclaration')
     if(n.type==='ImportDeclaration'||n.type==='ImportExpression'||reexport) {
       const from=n.source.value
@@ -1731,9 +1758,12 @@ export function structure(name,text) {
       const key=n.computed?n.property.value:n.property.name
       const receiver=code(n.object)
       if(live) {
-        const called=parent?.callee===n
-        if(liveForbidden.has(key)||called&&['type','clear','focus','blur'].includes(key)) reject()
-        if(called&&key==='check'&&receiver!=='run'&&receiver!=='p.guard') reject()
+        const called=parent?.type==='CallExpression'&&parent.callee===n
+        if(liveForbidden.has(key)||liveCalls.has(key)&&!called) reject()
+        if(key==='check'&&called) {
+          const look=(owner==='sessionLook'||owner==='keepLook')&&code(parent)==='run.check()'
+          if(!look&&!(receiver==='p.guard'&&guardChecks.has(owner))) reject()
+        }
         if(owner==='sessionLook') {
           if(n.computed&&typeof key!=='number') reject()
           if(called&&!lookMethods.has(key)) reject()

@@ -138,6 +138,12 @@ for(const [owner,planted] of [
   ['sessionLook',"box.filter({hasText:'x'}).first()"],
   ['sessionLook','settings.hover()'],
   ['observe',"page.getByText('x').dispatchEvent('click')"],
+  ['observe',"const swatch=page.getByRole('radio');await Reflect.apply(swatch.check,swatch,[])"],
+  ['observe',"const {check:c}=page.getByRole('radio');await c()"],
+  ['observe',"await (async run=>run.check())(page.getByRole('radio'))"],
+  ['play',"await p.guard.check.call(page.getByRole('radio'))"],
+  ['sessionLook','await helper(page)'],
+  ['observe','await p.guard.check(page)'],
 ]) test('D27 refuses '+planted+' in '+owner,()=>{
   const source=readFileSync(new URL(file,import.meta.url),'utf8')
   const start=source.indexOf('async function '+owner+'(')
