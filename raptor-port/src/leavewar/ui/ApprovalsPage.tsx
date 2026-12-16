@@ -9,13 +9,8 @@
    placed. On a phone two lines a request (A11). The figures come from `../approvals.ts`, worked out once per change of the
    war.
 
-   DECIDING (D1361, D1330, D1421): Approve and Refuse rest grey, their words green and red. A tap decides that one request at
-   once — one command, one Undo — and its button lights; the line STAYS where it is, lit, until he leaves Approvals or
-   changes the dates, or presses Undo or Redo (D4013), so a slip is put right by a second tap on the lit button and nothing moves under his finger. The
-   count and "Approve all" count only what is still pending. A request the rules refuse says why, in red, under its dates,
-   and stays pending; one drawn from a state since changed says what happened (B8). Every decision goes through the store's
-   ONE writer, `decideRequests`, which answers per line with the ids the line now has (approving turns a request into an
-   Input; a put-back mints a new request) — so the line follows them, and its own second tap is never read as stale.
+   D4036: only requests still waiting are listed. The store decides each line independently.
+   A blocked request keeps its reason here until it changes or is checked again on Back.
 
    APPROVE ALL (A4): approves exactly what the list shows. One press arms it ("Approve 13 — tap again"); a second approves
    every pending line shown as ONE command and one Undo. Anything that changes what the list shows while it is armed — a
@@ -24,20 +19,21 @@
 
    NEW (D1231's reading, 8.4): the moment he OPENED the tab is stored (state/apprseen.ts) and the previous one kept for the
    visit: a request placed since wears the cyan dot, and "New N" shows only those. The dots go when he leaves Approvals. */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { boxText, kindOf } from '../engine'
-import { decideRequests, getState, getVersion, lineStale, postedOutBy, selectWar, worldUnit, type DecideTo } from '../state/store'
-import { followDecision, restoredVisitRows, visitRows, type ApprRow as Row, figuresOf, linesOfWar, pendingCount, pendingElsewhere, decisionRows, type ApprLine, type DecisionStep } from '../approvals'
+import { decideRequests, decideWhy, getState, getVersion, postedOutBy, selectWar, worldUnit, type DecideTo } from '../state/store'
+import { cellParts } from '../state/rows'
+import type { WarRec } from '../engine'
+import { type ApprRow as Row, figuresOf, linesOfWar, pendingCount, pendingElsewhere, type ApprLine } from '../approvals'
 import { alsoSince, openRequestDocs, postingPendingTag, puckHtml, rosterCallsign, type AlsoLine } from '../sync'
 import { openApprovals } from '../../state/apprseen'
-import { commandStream, onCommit, type CommitEnvelope } from '../../command'
+import { onCommit, type CommitEnvelope } from '../../command'
 import { me } from '../../state/perms'
 import { ClipIcon } from '../../ui/icons'
 import { askLw, askApprRing, apprMode, apprRingAsked, apprStepAsked, clearApprStep, lwNavVersion, setApprMode, subscribeLwNav, takeApprRing } from './lwnav'
 import { ringCell, verticallyInView } from './cellring'
 import { RangePicker, type Range } from './RangePicker'
 import { DecideMark } from './SheetActions'
-import { decideLook } from './bidhelpers'
 import { askWarSwitch } from './sheetask'
 import { usePhone } from './phone'
 import { fitToScreen } from './screenfit'
@@ -55,7 +51,31 @@ const placedWords = (at?: number) => {
 }
 
 type Filter = { kind: 'all' } | { kind: 'new' } | { kind: 'month'; ym: string } | { kind: 'range'; from: string; to: string }
-const recIds = (l: ApprLine) => l.parts.map(p => p.recId).filter((x): x is string => !!x)
+type Decision = Exclude<DecideTo, 'pending'>
+type Blocked = { contents: string; to: Decision; why: string }
+
+function currentLines() {
+  const st = getState()
+  const war = st.wars.find(w => w.period.id === st.period.id)
+  return war ? linesOfWar(war) : []
+}
+
+// A move may keep the record id. The code includes the portion of the day.
+const coverage = (lines: ApprLine[]) => JSON.stringify(lines.map(l => [l.warId, l.personId, l.parts]))
+
+// A cell change also carries the other half and any awards. Follow only the
+// requests actually added, moved, retyped or returned to waiting on the grid.
+function collectPending(env: CommitEnvelope, ids: Set<string>) {
+  for (const c of env.changes) {
+    if (c.collection !== 'lw.cell' || !Array.isArray(c.after)) continue
+    const { pid, warId } = cellParts(c.id)
+    for (const r of c.after as WarRec[]) {
+      if (r.kind !== 'request' || r.state !== 'pending') continue
+      if (Array.isArray(c.before) && c.before.some(old => old.id === r.id && old.code === r.code && old.state === r.state)) continue
+      ids.add(JSON.stringify([warId, pid, r.id]))
+    }
+  }
+}
 
 /* the visit's own facts the slim bar reads too (it lives outside the page) — `pending` the page's own count, the period
    on view, as its header says it (the scenario designer's 17); -1 before the page has drawn */
@@ -74,7 +94,7 @@ function inFilter(l: ApprLine, f: Filter, prev: number, me: string | null): bool
   return days.some(d => d >= f.from && d <= f.to)
 }
 
-// eslint-disable-next-line react-doctor/no-high-complexity-react-function, react-doctor/no-giant-component -- the page's rows, their merge, the armed Approve all and the visit's facts share one set of state and refs; split, its hooks and the order its effects run in would move, on the page that decides leave
+// eslint-disable-next-line react-doctor/no-high-complexity-react-function, react-doctor/no-giant-component -- the page's rows, the armed Approve all and the visit's facts share one set of state and refs; split, its hooks and the order its effects run in would move, on the page that decides leave
 export function ApprovalsPage({ shown }: { shown: boolean }) {
   useVersion()
   const phone = usePhone()
@@ -217,91 +237,66 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     const sc = scrollRef.current
     if (fits && sc) { sc.scrollTop = 0; sc.scrollLeft = 0 }
   }
-  /* a decision the rules refused changes nothing in the war — this repaints the line's reason */
-  const [ring, setRing] = useState<{ key: string; center: boolean } | null>(null)
-  const [tick, setTick] = useState(0)
-  const rowsRef = useRef<{ period: string; rows: Row[]; restored?: DecisionStep }>({ period: periodId, rows: [] })
-  const visit = useRef(new WeakMap<CommitEnvelope, 'page' | ApprLine[]>())
-  useLayoutEffect(() => { visit.current = new WeakMap() }, [periodId])
-
-  // D4013: start afresh only after a successful step, including one with no
-  // request to mark. Read its decision against the period shown after landing.
-  useLayoutEffect(() => {
-    return onCommit(env => {
-      const restoring = env.type === 'undo.restore' && env.origin === 'restore'
-      const original = restoring && env.causedBy !== undefined ? commandStream()[env.causedBy] : env
-      if (!restoring || !shown) {
-        if (original?.type !== 'lw.decide' && original?.type !== 'lw.placeApproved') return
-        const cur = rowsRef.current
-        // Back continues this visit. Only replay our own decisions here.
-        // A decision made on the grid still greys the line (D1467).
-        const prior = restoring && visit.current.get(original)
-        const replayWar = prior === 'page' ? getState().period.id : undefined
-        const followed = followDecision(cur.rows, { type: original.type, changes: env.changes }, replayWar)
-        if (!shown && !restoring) {
-          const displaced = cur.rows.filter((r, i) => r.lit && lineStale(r.line.personId, followed[i]!.line.parts))
-          if (displaced.length) visit.current.set(original, displaced.map(r => r.line))
-        }
-        cur.rows = Array.isArray(prior) ? restoredVisitRows(followed, prior) : followed
-        return
-      }
-      const restored = original && { type: original.type, changes: env.changes }
-      visit.current = new WeakMap()
-      if (original) visit.current.set(original, 'page')
-      rowsRef.current = { period: '', rows: [], restored }
-      setArmed(null)
-      setRing(null)
-      setTick(t => t + 1)
-    })
-  }, [shown])
-
-  /* THE ROWS — the pending lines of the period on view, merged with the lines decided here this visit (they stay lit where
-     they were) and the ones gone since they were drawn (they say what happened). Changing the dates — another filter, or
-     another period — starts the rows afresh (D1421). */
-  const fresh = useMemo(() => {
-    const war = getState().wars.find(w => w.period.id === getState().period.id)
-    return war ? linesOfWar(war) : []
-  }, [version, periodId])
+  const [ring, setRing] = useState<{ keys: Set<string>; center: boolean } | null>(null)
+  /* A blocked press changes no record. Keep its reason only for this exact request. */
+  const [blocked, setBlocked] = useState(new Map<string, Blocked>())
+  const rowsRef = useRef<Row[]>([])
+  const trip = useRef({ changed: false, ids: new Set<string>() })
+  const fresh = useMemo(currentLines, [version, periodId])
   const step = apprStepAsked()
   const landing = shown && step?.warId === st.period.id ? step : null
-  const runs = useMemo(() => {
-    const cur = rowsRef.current
-    const previous = cur.restored ? decisionRows(cur.restored, st.period.id, landing?.requestIds ?? [])
-      : cur.period === periodId ? cur.rows : []
-    return visitRows(previous, fresh)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fresh, periodId, st.period.id, tick, landing])
-  /* Pending and lit figures both follow the current war (D4013). */
   const people = st.people
-  const rows = useMemo(() => {
+  const rows = useMemo<Row[]>(() => {
     const byId = new Map<string, (typeof people)[number]>()
     for (const p of people) if (!byId.has(p.id)) byId.set(p.id, p)
-    return runs.map(r => {
-      if (r.msg?.kind === 'stale') return r
-      return { ...r, figs: figuresOf(r.line, byId.get(r.line.personId)) }
+    return fresh.map(line => {
+      const reason = blocked.get(line.key)
+      const msg = reason && reason.contents === JSON.stringify(line) ? reason.why : undefined
+      return { key: line.key, line, msg, figs: figuresOf(line, byId.get(line.personId)) }
     })
-  }, [runs, people])
-
-  /* the rows as drawn, kept for the next merge and for Approve / Refuse — written once the render that drew them has
-     committed, never during a render React may throw away (the next merge, and every press, comes after it) */
-  const periodNow = periodId
+  }, [fresh, people, blocked])
+  useLayoutEffect(() => { rowsRef.current = rows }, [rows])
   useLayoutEffect(() => {
-    // The slim bar needs live counts, but a temporary grid change must
-    // not overwrite the decisions the user left behind (D1421, D1467).
-    if (shown || rowsRef.current.period !== periodNow) rowsRef.current = { period: periodNow, rows }
-  })
+    trip.current = { changed: false, ids: new Set() }
+    setRing(null)
+    setBlocked(new Map())
+  }, [periodId])
+  useLayoutEffect(() => {
+    if (!shown) {
+      setArmed(null)
+      setRing(null)
+      return
+    }
+    const { changed, ids } = trip.current
+    if (!changed) return
+    trip.current = { changed: false, ids: new Set() }
+    const keys = rowsRef.current.filter(({ line }) => line.parts.some(p =>
+      ids.has(JSON.stringify([line.warId, line.personId, p.recId])))).map(r => r.key)
+    if (keys.length) {
+      setFilterRaw({ kind: 'all' })
+      setPicking(false)
+      setRing({ keys: new Set(keys), center: true })
+    }
+    // Recheck only presses previously blocked on an unchanged request.
+    const next = new Map<string, Blocked>()
+    for (const { line, msg } of rowsRef.current) {
+      if (!msg) continue
+      const reason = blocked.get(line.key)!
+      const why = decideWhy({ personId: line.personId, parts: line.parts, to: reason.to })
+      if (why) next.set(line.key, { ...reason, why })
+    }
+    setBlocked(next)
+  }, [shown, blocked])
 
   const seen = prev ?? Number.MAX_SAFE_INTEGER
   const mePid = pid != null ? String(pid) : null
   const isNew = (r: Row) => isNewFor(r.line, seen, mePid)
-  const pendingRows = rows.filter(r => !r.lit && r.msg?.kind !== 'stale')
-  const newCount = pendingRows.filter(isNew).length
-  VISIT = { prev: seen, newCount, pending: pendingRows.length }
+  const newCount = rows.filter(isNew).length
+  VISIT = { prev: seen, newCount, pending: rows.length }
   const shownRows = rows.filter(r => inFilter(r.line, filter, seen, mePid))
-  // Only the step's decisions are lit in this fresh list. Reveal every
-  // changed request before measuring the first one (D4013, D672).
+  // D4013: reveal the pending requests restored by this step and land on the first.
   const requests = new Set(landing?.requestIds)
-  const targets = landing ? rows.filter(r => r.lit || r.line.parts.some(p => p.recId && requests.has(p.recId))) : []
+  const targets = landing ? rows.filter(r => r.line.parts.some(p => p.recId && requests.has(p.recId))) : []
   const row = targets[0]
   if (filter.kind !== 'all' && targets.some(r => !inFilter(r.line, filter, seen, mePid))) {
     setFilterRaw({ kind: 'all' })
@@ -322,50 +317,65 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     const r = el.getBoundingClientRect()
     if (!verticallyInView(r, top, bottom)) el.scrollIntoView?.({ block: 'center', inline: 'nearest' })
   }, [landing, filter.kind, picking, row, shownRows, phone])
-  const toApprove = shownRows.filter(r => !r.lit && r.msg?.kind !== 'stale')
-  /* ARMED for exactly the lines shown when it was pressed — anything else and it is not armed (A4) */
-  const sig = toApprove.map(r => `${r.key}:${recIds(r.line).join(',')}`).join('|')
-  const isArmed = armed !== null && armed === sig && toApprove.length > 0
+  const toApprove = shownRows
+  const sig = coverage(shownRows.map(r => r.line))
+  const isArmed = armed !== null && armed === sig && shownRows.length > 0
+  if (armed !== null && !isArmed) setArmed(null)
+
+  const onWarCommit = useEffectEvent((env: CommitEnvelope) => {
+    if (env.stamp?.lw && env.stamp.lw !== war) return
+    if (!shown) {
+      trip.current.changed = true
+      if (pid && env.actor.personId === pid) collectPending(env, trip.current.ids)
+    } else if (env.type === 'undo.restore' && env.origin === 'restore') {
+      setArmed(null)
+      setRing(null)
+    }
+    // Check every command, including two changes reversed before React paints.
+    if (armed === null && !blocked.size) return
+    const lines = currentLines()
+    if (armed !== null && coverage(lines.filter(l => inFilter(l, filter, seen, mePid))) !== armed) setArmed(null)
+    if (blocked.size) {
+      const byKey = new Map(lines.map(l => [l.key, l]))
+      const changed = [...blocked].filter(([key, reason]) => JSON.stringify(byKey.get(key)) !== reason.contents)
+      if (changed.length) setBlocked(previous => {
+        const next = new Map(previous)
+        for (const [key] of changed) next.delete(key)
+        return next
+      })
+    }
+  })
+  useLayoutEffect(() => onCommit(env => onWarCommit(env)), [])
   const total = pendingCount()
   const elsewhere = pendingElsewhere()
 
-  /* changing the dates starts the rows afresh: the lit lines and the gone ones leave (D1421) — and ON A PC the new list shows
+  /* ON A PC the new list shows
      from its first request (the fresh code read's F2, 13 Nov 26): the box that scrolls kept its old place, cut to the new
      list's length, so pressing Feb at the list's foot hid February's first requests above the pinned headings, with nothing
      saying more stood above (on main the chips scrolled away with the page, so a new list always showed from its top).
      `keepPlace`: a range's first day pressed, the calendar still open — nothing moves under the finger (2 Sep 26). */
   const setFilter = (f: Filter, keepPlace = false) => {
-    visit.current = new WeakMap()
-    rowsRef.current = { period: periodId, rows: rowsRef.current.rows.filter(r => !r.lit && r.msg?.kind !== 'stale') }
-    setFilterRaw(f); setArmed(null); setTick(t => t + 1)
+    setFilterRaw(f); setArmed(null)
     if (!keepPlace) listTop()
   }
 
-  const apply = (targets: Row[], to: DecideTo) => {
-    const start = commandStream().length
+  const apply = (targets: Row[], to: Decision) => {
+    const drawn = new Set(rowsRef.current)
+    if (!targets.every(r => drawn.has(r))) return
     const out = decideRequests(targets.map(r => ({ personId: r.line.personId, parts: r.line.parts, to })))
-    if (out.some(o => o.kind === 'done')) {
-      for (const step of commandStream().slice(start)) if (step.type === 'lw.decide') visit.current.set(step, 'page')
-      setRing(old => old?.center ? old : null)
-    }
-    const next = rowsRef.current.rows.slice()
-    const positions = new Map(next.map((r, i) => [r.key, i]))
-    targets.forEach((r, i) => {
-      const o = out[i]!
-      const ix = positions.get(r.key)
-      if (ix === undefined) return
-      const row = { ...next[ix]! }
-      if (o.kind === 'done') {
-        row.line = { ...row.line, parts: o.parts }
-        if (to === 'pending') delete row.lit; else row.lit = to
-        delete row.msg
-      } else row.msg = { kind: o.kind, why: o.why }
-      next[ix] = row
+    if (out.some(o => o.kind === 'done')) setRing(old => old?.center ? old : null)
+    setBlocked(previous => {
+      const next = new Map(previous)
+      targets.forEach(({ key, line }, i) => {
+        const o = out[i]!
+        if (o.kind === 'refused') next.set(key, { contents: JSON.stringify(line), to, why: o.why })
+        else next.delete(key)
+      })
+      return next
     })
-    rowsRef.current = { period: periodId, rows: next }
-    setArmed(null); setTick(t => t + 1)
+    setArmed(null)
   }
-  const press = (r: Row, to: Exclude<DecideTo, 'pending'>) => apply([r], r.lit === to ? 'pending' : to)
+  const press = (r: Row, to: Decision) => apply([r], to)
   const approveAll = () => {
     if (!isArmed) { setArmed(sig); return }
     apply(toApprove, 'approved')
@@ -375,12 +385,11 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
      for six seconds and is brought into view; where the dates picked hide it, every line is shown first. Taken once, after
      the render that drew the rows has committed (the rows as drawn — `rowsRef`), never in a render React may throw away. */
   const navV = useSyncExternalStore(subscribeLwNav, lwNavVersion, lwNavVersion)
-  const ringKey = ring?.key
   useEffect(() => {
     if (!shown || !apprRingAsked()) return
     const a = takeApprRing()!
     /* his lines holding that day — the one of the clash's own bid first, where it names one (two bids of his on one day) */
-    const onDay = rowsRef.current.rows.filter(x => x.msg?.kind !== 'stale' && x.line.personId === a.personId && x.line.parts.some(p => p.date === a.date))
+    const onDay = rowsRef.current.filter(x => x.line.personId === a.personId && x.line.parts.some(p => p.date === a.date))
     /* …by the bid's own record first (the fixes' narrow read, its 1: the code names the bid only against work), then its code */
     const r = a.stepKey ? onDay.find(x => x.key === a.stepKey)
       : onDay.find(x => a.reqId != null && x.line.parts.some(p => p.date === a.date && p.recId === a.reqId))
@@ -388,13 +397,11 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     if (!r) return
     if (!inFilter(r.line, filter, seen, mePid)) {
       /* every line shown, as a press on All does (`setFilter`) */
-      visit.current = new WeakMap()
-      rowsRef.current = { period: periodId, rows: rowsRef.current.rows.filter(x => !x.lit && x.msg?.kind !== 'stale') }
       // eslint-disable-next-line react-doctor/no-adjust-state-on-prop-change -- the answer to an ask from outside the page (the clash note's link, taken once from lwnav), not to a prop: a render may not take the ask, so it is taken here after the rows it looks in have committed
-      setFilterRaw({ kind: 'all' }); setArmed(null); setTick(t => t + 1)
+      setFilterRaw({ kind: 'all' }); setArmed(null)
     }
     // Undo has already brought the line into view if needed (D672). Restart even on the same line.
-    setRing({ key: r.key, center: !a.stepKey })
+    setRing({ keys: new Set([r.key]), center: !a.stepKey })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when an ask arrives (the nav's version) or the page comes up; the filter and the rows are read as they stand then
   }, [navV, shown])
   useEffect(() => {
@@ -427,7 +434,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     }
     return out
   }, [st.period.start, st.period.end])
-  const monthHas = (ym: string) => pendingRows.some(r => r.line.parts.some(p => p.date.slice(0, 7) === ym))
+  const monthHas = (ym: string) => rows.some(r => r.line.parts.some(p => p.date.slice(0, 7) === ym))
 
   /* (each chip keyed by what it stands for — the month chips are drawn from a list; with D1444, 28 Oct 26) */
   const fchip = (on: boolean, label: React.ReactNode, onClick: () => void, opts: { dim?: boolean; testid?: string } = {}) => (
@@ -437,14 +444,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
      requests show, on the row of New and All in the grid's own columns — a month's chip comes with its first request and
      goes with its last, and Pick dates… still reaches any date; the month he has picked stays while it is picked, so the
      choice he made never vanishes under him. The desktop keeps every month, a month with nothing pending dimmed (D1430). */
-  /* …AND A MONTH WHOSE LINE STILL STANDS ON THE PAGE KEEPS ITS CHIP (the D1444 read's F1; the host's reading, to be named to
-     him): deciding a month's only request took its chip away at once, and where that emptied a row of chips the lit line and
-     everything under it jumped up 42px under his finger — against D1421 (nothing moves under his finger) and D672 (an Undo
-     leaves the screen where it is). So a chip stays, dimmed as a month with nothing pending is, while any line of its month
-     stands on the page — pending, decided here, or gone — and goes when the rows start afresh: another filter, another
-     period, leaving Approvals. (`rows` holds every line of the period whatever the filter.) */
-  const monthOnPage = (ym: string) => rows.some(r => r.line.parts.some(p => p.date.slice(0, 7) === ym))
-  const monthShown = (ym: string) => !phone || monthOnPage(ym) || (filter.kind === 'month' && filter.ym === ym)
+  const monthShown = (ym: string) => !phone || monthHas(ym) || (filter.kind === 'month' && filter.ym === ym)
   const filterRow = (
     <div className="appr-filters" role="group" aria-label="Which requests to show">
       {fchip(filter.kind === 'new', <><span className={`appr-dot${newCount ? '' : ' none'}`} aria-hidden="true" />New {newCount}</>, () => setFilter({ kind: 'new' }), { testid: 'appr-new' })}
@@ -467,7 +467,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
       <span className="appr-sub" data-testid="appr-sub">
         {/* "· 3 new since you last looked, Wed 7 Jan 16:40" (his D1430, r22-2): the "since" words belong to the new count —
             with nothing new they would say the pending ones came since he last looked */}
-        {pendingRows.length} pending{newCount ? ` · ${newCount} new` : ''}{!phone && prev && newCount ? ` since you last looked, ${dow(isoOf(prev))} ${dm(isoOf(prev))} ${placedWords(prev).split(' ').pop()}` : ''}
+        {rows.length} pending{newCount ? ` · ${newCount} new` : ''}{!phone && prev && newCount ? ` since you last looked, ${dow(isoOf(prev))} ${dm(isoOf(prev))} ${placedWords(prev).split(' ').pop()}` : ''}
       </span>
       {/* (asks first where "Selected days" or the Required panel, still up under this page, would lose two boxes — the
           period switched drops it: G1-fix3 item 4, sheetask.ts askWarSwitch, the card at this button; the period still one
@@ -501,7 +501,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
         // eslint-disable-next-line react-doctor/prefer-tag-over-role -- on a phone the list holds its column-heading row, which is no request: a <ul> may hold only list items, and the browser's list margins and markers would change its look
         <div className="appr-list" role="list">
           {phone && cols}
-          {shownRows.map(r => <Line key={r.key} r={r} phone={phone} fresh={isNew(r)} ringed={r.key === ringKey} onPress={press} onDates={openDates} />)}
+          {shownRows.map(r => <Line key={r.key} r={r} phone={phone} fresh={isNew(r)} ringed={!!ring?.keys.has(r.key)} onPress={press} onDates={openDates} />)}
         </div>
       )}
       {filter.kind === 'new' && also.length > 0 && (
@@ -553,22 +553,20 @@ function Line({ r, phone, fresh, ringed, onPress, onDates }: { r: Row; phone: bo
   /* B12: his posting — "posting out 12 Mar" before it runs; once it has run, "posted out 14 Oct" */
   const po = postedOutBy(l.personId)
   const tag = po && po !== 'gone' ? `posted out ${dm(addOne(po))}` : postingPendingTag(l.personId)
-  const stale = r.msg?.kind === 'stale'
   const by = l.placedBy && l.placedBy !== l.personId ? (getState().people.find(x => x.id === l.placedBy)?.callsign || rosterCallsign(l.placedBy) || '') : ''
   const puck = (
     <span className="appr-who">
-      {fresh && !r.lit ? <span className="appr-dot" aria-label="New" /> : <span className="appr-dot none" aria-hidden="true" />}
+      {fresh ? <span className="appr-dot" aria-label="New" /> : <span className="appr-dot none" aria-hidden="true" />}
       <span className="appr-puck" dangerouslySetInnerHTML={{ __html: puckHtml(l.personId, cs) }} />
       {tag && <span className="appr-tag" data-testid="appr-tag">{tag}</span>}
     </span>
   )
-  /* a decided line's box shows the decision as the grid draws it — filled once approved, grey and struck through once
-     refused (his D1430, r22-3-desk); waiting, the dashed box */
-  const box = <span className={`c k-${kindOf(l.code)} ${r.lit === 'approved' ? 's-a' : r.lit === 'refused' ? 's-r' : 's-w'} appr-box`} data-testid="appr-box">{boxText(l.code)}</span>
+  /* Only waiting requests remain, with the grid's dashed box. */
+  const box = <span className={`c k-${kindOf(l.code)} s-w appr-box`} data-testid="appr-box">{boxText(l.code)}</span>
   const dates = (
     <span className="appr-dates">
       <button type="button" className="appr-dlink" data-testid="appr-dates" onClick={() => onDates(r)}>{datesWords(l.code, l.from, l.to, phone)} ›</button>
-      {r.msg && <span className="appr-why" role="status" data-testid="appr-why">{r.msg.why}</span>}
+      {r.msg && <span className="appr-why" role="status" data-testid="appr-why">{r.msg}</span>}
     </span>
   )
   /* every figure reads from the left (his D1438): no right-aligned column — the list's old right-align class, `r`, was also the
@@ -594,25 +592,19 @@ function Line({ r, phone, fresh, ringed, onPress, onDates }: { r: Row; phone: bo
       <ClipIcon />{l.docIds.length > 1 && <span>{l.docIds.length}</span>}
     </button>
   )
-  /* a decided line keeps its OTHER button pressable (his D1428, as drawn r22-3): one tap changes his mind either way; a
-     second tap on the lit one sends it back to pending (D1421); only a line drawn from a state since changed has both off.
-     THE WAR'S ONE DECIDED LOOK (his D2881): the lit one wears the window's cyan ring, the other turns grey; each its drawn
-     tick or cross (bidhelpers.ts decideLook, SheetActions.tsx DecideMark) — his drawings' colours kept (D1427).
-     ON A PHONE NO TICK OR CROSS (his D2921, 28 Nov 26, "4:1"): the marks took the room a half-day date needs — "23 Jan AM ›"
-     broke onto a second line at 390 wide and a third at 360, the row growing (D1441 keeps it one line); the ring and the
-     grey stay (docs/mock/2026-11-28-appr-phone-tick/) */
+  // D2881, D2921: desktop marks only. Keep the longer widths on both layouts.
   const btns = (
     <span className="appr-btns">
-      <button type="button" className={`appr-ok${decideLook(r.lit, 'approved')}`} aria-pressed={r.lit === 'approved'} data-testid="appr-approve"
-        disabled={stale} onClick={() => onPress(r, 'approved')}>{!phone && <DecideMark kind="approve" />}{word(r.lit === 'approved' ? 'Approved' : 'Approve', 'Approved')}</button>
-      <button type="button" className={`appr-no${decideLook(r.lit, 'refused')}`} aria-pressed={r.lit === 'refused'} data-testid="appr-refuse"
-        disabled={stale} onClick={() => onPress(r, 'refused')}>{!phone && <DecideMark kind="refuse" />}{word(r.lit === 'refused' ? 'Refused' : 'Refuse', 'Refused')}</button>
+      <button type="button" className="appr-ok" data-testid="appr-approve"
+        onClick={() => onPress(r, 'approved')}>{!phone && <DecideMark kind="approve" />}{word('Approve', 'Approved')}</button>
+      <button type="button" className="appr-no" data-testid="appr-refuse"
+        onClick={() => onPress(r, 'refused')}>{!phone && <DecideMark kind="refuse" />}{word('Refuse', 'Refused')}</button>
     </span>
   )
   if (phone) {
     return (
       // eslint-disable-next-line react-doctor/prefer-tag-over-role -- a line of the list above, which stays a role="list" box (it holds its column headings): an <li> outside a <ul> is not valid
-      <div className={`appr-line ph${r.lit ? ` lit-${r.lit}` : ''}${stale ? ' stale' : ''}${ringed ? ' lw-ring' : ''}`} role="listitem" data-testid={`appr-line-${l.personId}`}>
+      <div className={`appr-line ph${ringed ? ' lw-ring' : ''}`} role="listitem" data-testid={`appr-line-${l.personId}`}>
         <div className="appr-l1">{puck}{box}{dates}{clip}{btns}</div>
         <div className="appr-l2">{days}{bal}{avail}{placed}</div>
       </div>
@@ -620,13 +612,12 @@ function Line({ r, phone, fresh, ringed, onPress, onDates }: { r: Row; phone: bo
   }
   return (
     // eslint-disable-next-line react-doctor/prefer-tag-over-role -- a line of the list above, which stays a role="list" box (it holds its column headings): an <li> outside a <ul> is not valid
-    <div className={`appr-line${r.lit ? ` lit-${r.lit}` : ''}${stale ? ' stale' : ''}${ringed ? ' lw-ring' : ''}`} role="listitem" data-testid={`appr-line-${l.personId}`}>
+    <div className={`appr-line${ringed ? ' lw-ring' : ''}`} role="listitem" data-testid={`appr-line-${l.personId}`}>
       {puck}{box}{dates}{days}{bal}{avail}{placed}<span className="appr-cliphold">{clip}</span>{btns}
     </div>
   )
 }
-/* a decide button's words, kept the width of its LONGER word whether lit or not (his D1435): the longer word stands hidden
-   in the same place, so "Approve" → "Approved" never moves the button's edge under the finger, whatever the phone's letters */
+/* The longer hidden word preserves the approved button widths (D1435, D487). */
 const word = (shown: string, longer: string) => (
   <span className="appr-word" data-long={longer}><span>{shown}</span></span>
 )

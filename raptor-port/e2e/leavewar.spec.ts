@@ -5078,19 +5078,25 @@ test('Undo landing in the same Approvals list clears the headings (D672)', async
   })
   await page.getByTestId('lw-tab-approvals').click()
   const list = page.getByTestId('appr-scroll')
-  const first = list.locator('.appr-line').first()
-  const button = first.getByTestId('appr-approve')
-  await button.click()
-  await expect(button).toHaveText('Approved')
-  for (const action of ['undo', 'redo']) {
-    await list.evaluate(el => { el.scrollTop = el.scrollHeight })
-    await expect(first).not.toBeInViewport()
-    await page.locator('#' + action + 'Btn').click()
-    await expect(button).toHaveText(action === 'undo' ? 'Approve' : 'Approved')
-    await expect(first).toBeInViewport({ ratio: 1 })
-    expect(await first.evaluate(el => el.getBoundingClientRect().top >= document.querySelector('.appr-cols')!.getBoundingClientRect().bottom)).toBe(true)
-    await expect(first).toHaveClass(/lw-ring/)
-  }
+  const rows = list.locator('.appr-line')
+  const count = await rows.count()
+  const first = rows.first()
+  const identity = async () => [await first.getAttribute('data-testid'), await first.getByTestId('appr-dates').innerText()]
+  const original = await identity()
+  await first.getByTestId('appr-approve').click()
+  await expect(rows).toHaveCount(count - 1)
+  await list.evaluate(el => { el.scrollTop = el.scrollHeight })
+  await expect(first).not.toBeInViewport()
+  await page.locator('#undoBtn').click()
+  await expect(rows).toHaveCount(count)
+  expect(await identity()).toEqual(original)
+  await expect(first).toBeInViewport({ ratio: 1 })
+  expect(await first.evaluate(el => el.getBoundingClientRect().top >= document.querySelector('.appr-cols')!.getBoundingClientRect().bottom)).toBe(true)
+  await expect(first).toHaveClass(/lw-ring/)
+  await page.locator('#redoBtn').click()
+  await expect(rows).toHaveCount(count - 1)
+  expect(await identity()).not.toEqual(original)
+  await expect(list.locator('.appr-line.lw-ring')).toHaveCount(0)
 })
 
 test('Undo landing on Edit Schedule keeps both Required changes on return (D3413)', async ({ page }) => {
@@ -5255,7 +5261,7 @@ test('Undo row F3 flush against the foot at 125% stays still, a clipped row move
   } finally { await browser.close() }
 })
 
-test('Undo row on Approvals shows the pending then approved request across periods (D4006)', async ({ page }) => {
+test('Undo restores a pending request across periods and Redo removes it (D4006)', async ({ page }) => {
   await lwRole(page, 'admin')
   await page.evaluate(() => {
     for (let d = 1; d <= 29; d += 2) (window as any).lwSetCell('bane', '2026-01-' + String(d).padStart(2, '0'), 'LL')
@@ -5265,17 +5271,27 @@ test('Undo row on Approvals shows the pending then approved request across perio
   const line = page.getByTestId('appr-line-gizmo')
   const approve = line.getByTestId('appr-approve')
   await approve.click()
-  await expect(approve).toHaveText('Approved')
+  await expect(line).toHaveCount(0)
   const picker = page.getByTestId('war-picker')
   for (const action of ['undo', 'redo']) {
     await picker.selectOption('y2027')
     await expect(line).toHaveCount(0)
     await page.locator('#' + action + 'Btn').click()
     await expect(picker).toHaveValue('y2026')
-    await expect(approve).toHaveText(action === 'undo' ? 'Approve' : 'Approved')
+    if (action === 'redo') {
+      await expect(line).toHaveCount(0)
+      await expect(page.locator('.appr-line.lw-ring')).toHaveCount(0)
+      continue
+    }
+    await expect(approve).toHaveText('Approve')
+    await expect(line).toHaveClass(/lw-ring/)
     await expect(line).toBeInViewport({ ratio: 1 })
     expect(await line.evaluate(el => el.getBoundingClientRect().top >= document.querySelector('.topbar')!.getBoundingClientRect().bottom)).toBe(true)
   }
+  await page.getByTestId('lw-tab-grid').click()
+  await page.getByTestId('month-DEC').click()
+  await page.getByTestId('cell-gizmo-2026-12-29').click()
+  await expect(page.getByTestId('decide-approve')).toHaveText('Approved')
 })
 
 test('Undo row just clear of the pinned dates or the foot stays still (D672)', async ({ page }) => {
@@ -8515,6 +8531,7 @@ test('with "Pick dates…" open, a press on a line’s Approve only closes the c
   await expect(page.getByTestId('approvals-page')).toBeVisible()
   const sub = async () => (await page.getByTestId('appr-sub').textContent())!.trim()
   const before = await sub()
+  const requests = await page.locator('.appr-line').allTextContents()
   await page.getByTestId('appr-pick').click()
   await expect(page.getByTestId('appr-range')).toBeVisible()
   /* the first line's Approve, where it stands with the calendar open — brought into view as a finger would scroll to it */
@@ -8525,7 +8542,7 @@ test('with "Pick dates…" open, a press on a line’s Approve only closes the c
   else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2)
   await expect(page.getByTestId('appr-range'), 'the calendar closes').toHaveCount(0)
   await page.waitForTimeout(400)
-  expect(await page.locator('[data-testid="approvals-page"] .appr-ok.lit, [data-testid="approvals-page"] .appr-no.lit').count(), 'no line decided').toBe(0)
+  expect(await page.locator('.appr-line').allTextContents()).toEqual(requests)
   expect(await sub(), 'the pending count unchanged').toBe(before)
 })
 
@@ -8590,6 +8607,7 @@ test('with "Pick dates…" open, a press HELD a second on a line’s Approve dec
   await page.getByTestId('lw-tab-approvals').click()
   await expect(page.getByTestId('approvals-page')).toBeVisible()
   const before = (await page.getByTestId('appr-sub').textContent())!.trim()
+  const requests = await page.locator('.appr-line').allTextContents()
   await page.getByTestId('appr-pick').click()
   await expect(page.getByTestId('appr-range')).toBeVisible()
   const btn = page.locator('[data-testid="approvals-page"] [data-testid="appr-approve"]').first()
@@ -8603,7 +8621,7 @@ test('with "Pick dates…" open, a press HELD a second on a line’s Approve dec
   await cdp.detach()
   await expect(page.getByTestId('appr-range'), 'the calendar closes').toHaveCount(0)
   await page.waitForTimeout(400)
-  expect(await page.locator('[data-testid="approvals-page"] .appr-ok.lit, [data-testid="approvals-page"] .appr-no.lit').count(), 'no line decided').toBe(0)
+  expect(await page.locator('.appr-line').allTextContents()).toEqual(requests)
   expect((await page.getByTestId('appr-sub').textContent())!.trim(), 'the pending count unchanged').toBe(before)
 })
 
@@ -8636,6 +8654,7 @@ test('with "Pick dates…" open, a tap on the empty card beside or under the cal
     await page.getByTestId('lw-tab-approvals').click()
     await expect(page.getByTestId('approvals-page')).toBeVisible()
     const before = (await page.getByTestId('appr-sub').textContent())!.trim()
+    const requests = await page.locator('.appr-line').allTextContents()
     const points = await (async () => {
       await page.getByTestId('appr-pick').click()
       await expect(page.getByTestId('appr-range')).toBeVisible()
@@ -8659,7 +8678,7 @@ test('with "Pick dates…" open, a tap on the empty card beside or under the cal
       await cdp.detach()
       await expect(page.getByTestId('appr-range'), `${width} wide, ${p.what}: the calendar closes`).toHaveCount(0)
       await page.waitForTimeout(400)
-      expect(await page.locator('[data-testid="approvals-page"] .appr-ok.lit, [data-testid="approvals-page"] .appr-no.lit').count(), `${width} wide, ${p.what}: no line decided`).toBe(0)
+      expect(await page.locator('.appr-line').allTextContents()).toEqual(requests)
       expect((await page.getByTestId('appr-sub').textContent())!.trim(), `${width} wide, ${p.what}: the pending count unchanged`).toBe(before)
     }
   }
@@ -8758,10 +8777,7 @@ test('the "kept pending" note is said once: the same day closed and opened again
   await expect(page.getByText(/kept pending/), 'no stale note — nothing was kept pending this time').toHaveCount(0)
 })
 
-/* THE BREAK TESTS (28 Oct 26, list lw-m4-browser #8 — his D1435): a decide button holds the room of its longer word, so
-   "Approve" lit as "Approved" (and "Refuse" as "Refused") never moves an edge under the finger, whatever the phone's
-   letters. Only a browser lays the words out — the unit test can see the longer word is there, not that it holds room. */
-test('a decide button lit never moves an edge: "Approved" and "Refused" stand where the buttons stood (D1435)', async ({ page }) => {
+test('pending buttons keep both edges as requests leave (D1435)', async ({ page }) => {
   await lwRole(page, 'admin')
   if (isPhone()) await page.setViewportSize({ width: 402, height: 874 })
   await page.getByTestId('lw-tab-approvals').click()
@@ -8773,13 +8789,16 @@ test('a decide button lit never moves an edge: "Approved" and "Refused" stand wh
     const a = (await ok.boundingBox())!, b = (await no.boundingBox())!
     return [a.x, a.x + a.width, b.x, b.x + b.width].map(v => Math.round(v))
   }
+  const rows = page.locator('.appr-line')
+  const count = await rows.count()
+  expect(count).toBeGreaterThanOrEqual(3)
   const before = await edges()
   await ok.click()
-  await expect(ok).toHaveText('Approved')
-  expect(await edges(), 'Approve lit: both buttons where they stood').toEqual(before)
+  await expect(rows).toHaveCount(count - 1)
+  expect(await edges()).toEqual(before)
   await no.click()
-  await expect(no).toHaveText('Refused')
-  expect(await edges(), 'Refuse lit: both buttons where they stood').toEqual(before)
+  await expect(rows).toHaveCount(count - 2)
+  expect(await edges()).toEqual(before)
 })
 
 /* HIS D1444 (28 Oct 26, "all as recommended" — question 20, D1439 built as drawn: scripts/handpass/lw-m4-d1439-mock.mjs,
@@ -8835,9 +8854,7 @@ test('D1444 (B) on a phone a month’s chip comes with its first request and goe
   expect(await page.evaluate(() => (window as any).lwSetCell('bane', '2026-06-10', 'LL'))).toBe(true)
   await expect.poll(() => chipMonths(page), 'a request in June: its chip comes').toContain('Jun')
   expect(await page.evaluate(() => (window as any).lwSetCell('bane', '2026-06-10', ''))).toBe(true)
-  /* (the D1444 read's F1, the host's reading: while its line still stands on the page — here greyed "No longer there" — the
-     chip stays, dimmed, so nothing above the finger moves; it goes when the rows start afresh) */
-  await expect(page.getByTestId('appr-m-2026-06'), 'its last request gone: the chip stays dimmed while its line stands').toHaveClass(/\bdim\b/)
+  await expect(page.getByTestId('appr-m-2026-06'), 'its last request gone: the chip stays dimmed until All').toHaveClass(/\bdim\b/)
   await page.getByTestId('appr-all').click()
   await expect.poll(() => chipMonths(page), 'the rows afresh: the chip goes').not.toContain('Jun')
 })
@@ -8854,12 +8871,8 @@ test('D1445 the slim Approvals bar wears the drawings’ fill, #161B22', async (
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('[data-testid="appr-slim"]')!).backgroundColor)).toBe('rgb(22, 27, 34)')
 })
 
-/* THE D1444 READ'S F1 (28 Oct 26 — D1421, D672): on a phone, deciding the only request of a month took its chip away at once;
-   where that emptied a row of chips, the lit line and everything under it jumped up 42px under his finger. The host's reading,
-   to be named to him: a month's chip stays — dimmed, as a month with nothing pending is — while a line of that month stands on
-   the page (decided here, D1421), and goes when the rows start afresh (another filter, another period, leaving Approvals).
-   Six months holding requests (two rows of chips), real taps. */
-test('D1444 on a phone deciding a month’s only request keeps its chip, so nothing moves under the finger; All starts afresh (F1, D1421)', async ({ page }, testInfo) => {
+// D4091: removing the line must not collapse the row of month chips.
+test('D1444 D4091 deciding the last August request leaves its chip in place until All', async ({ page }, testInfo) => {
   test.skip(!isPhone(), 'the phone’s months')
   await lwRole(page, 'admin')
   await page.setViewportSize({ width: 402, height: 874 })
@@ -8881,19 +8894,20 @@ test('D1444 on a phone deciding a month’s only request keeps its chip, so noth
   const ok = line.getByTestId('appr-approve')
   await ok.scrollIntoViewIfNeeded()
   const before = (await ok.boundingBox())!
+  const chip = page.getByTestId('appr-m-2026-08')
+  const top = (await chip.boundingBox())!.y
   await page.touchscreen.tap(before.x + before.width / 2, before.y + before.height / 2)
-  await page.waitForTimeout(100)
-  const pressed = (await ok.boundingBox())!
+  await expect(line).toHaveCount(0)
+  const pressed = await chip.boundingBox()
   // the test's own output folder, never the saved walk folder it once re-drew on every run (his D3374, [LW-E2E-WRITES-EVIDENCE])
   await page.screenshot({ path: testInfo.outputPath('f1-decided-pressed.png') })
-  await expect(ok).toHaveText('Approved')
+  await expect(chip).toHaveClass(/\bdim\b/)
   await page.waitForTimeout(600)
-  const settled = (await ok.boundingBox())!
+  const settled = await chip.boundingBox()
   await page.screenshot({ path: testInfo.outputPath('f1-decided-settled.png') })
-  expect(Math.abs(pressed.y - before.y), `the lit Approve keeps its top at the press (${before.y} → ${pressed.y})`).toBeLessThanOrEqual(1)
-  expect(Math.abs(settled.y - before.y), `…and settled (${before.y} → ${settled.y})`).toBeLessThanOrEqual(1)
-  expect(await chipMonths(page), 'August’s chip stays while its decided line stands').toContain('Aug')
-  await expect(page.getByTestId('appr-m-2026-08')).toHaveClass(/\bdim\b/)
+  expect(Math.abs(pressed!.y - top)).toBeLessThanOrEqual(1)
+  expect(Math.abs(settled!.y - top)).toBeLessThanOrEqual(1)
+  expect(await chipMonths(page)).toContain('Aug')
   await page.getByTestId('appr-all').click()
   await expect.poll(() => chipMonths(page), 'All starts the rows afresh: the chip goes').not.toContain('Aug')
 })
@@ -9714,7 +9728,7 @@ test('on a PC a short list keeps the card at the foot of the screen, so its edge
   expect(shortSeen, 'a month whose list does not fill the card (the precondition)').toBe(true)
 })
 
-test('on a PC the list keeps its own place across "Back to Approvals", the decided line still lit (D2006, D1421)', async ({ page }) => {
+test('on a PC Back keeps the list position and the decided line stays gone (D2006, D4062)', async ({ page }) => {
   test.skip(isPhone(), 'a PC’s page')
   await lwRole(page, 'admin')
   await page.setViewportSize({ width: 1536, height: 733 })
@@ -9722,16 +9736,20 @@ test('on a PC the list keeps its own place across "Back to Approvals", the decid
   await expect(page.getByTestId('approvals-page')).toBeVisible()
   await page.getByTestId('appr-scroll').evaluate((e: HTMLElement) => { e.scrollTop = 150 })
   await page.waitForTimeout(200)
-  /* a line in sight: decide it, then open its place in the grid */
+  // Decide one line and visit the grid through the following pending request.
   const pick = await page.evaluate(() => {
     const sc = document.querySelector<HTMLElement>('[data-testid="appr-scroll"]')!.getBoundingClientRect()
     const ls = [...document.querySelectorAll<HTMLElement>('[data-testid="approvals-page"] [data-testid^="appr-line-"]')]
     return ls.findIndex(l => { const b = l.getBoundingClientRect(); return b.top > sc.top + 60 && b.bottom < sc.bottom - 30 })
   })
   expect(pick, 'a line wholly in sight').toBeGreaterThanOrEqual(0)
-  const line = page.locator('[data-testid="approvals-page"] [data-testid^="appr-line-"]').nth(pick)
+  const rows = page.locator('[data-testid="approvals-page"] .appr-line')
+  const count = await rows.count()
+  const line = rows.nth(pick)
+  const next = await rows.nth(pick + 1).innerText()
   await line.getByTestId('appr-approve').click()
-  await expect(line.getByTestId('appr-approve')).toHaveText('Approved')
+  await expect(rows).toHaveCount(count - 1)
+  expect(await line.innerText()).toBe(next)
   const before = await line.evaluate((e: HTMLElement) => e.getBoundingClientRect().top)
   await line.getByTestId('appr-dates').click()
   await expect(page.getByTestId('appr-slim')).toBeVisible()
@@ -9741,7 +9759,8 @@ test('on a PC the list keeps its own place across "Back to Approvals", the decid
   await page.waitForTimeout(200)
   expect(await page.getByTestId('appr-scroll').evaluate((e: HTMLElement) => e.scrollTop), 'the list where he left it').toBe(150)
   expect(Math.abs(await line.evaluate((e: HTMLElement) => e.getBoundingClientRect().top) - before), 'the line in its place').toBeLessThanOrEqual(0.5)
-  await expect(line.getByTestId('appr-approve'), 'still lit').toHaveText('Approved')
+  await expect(rows).toHaveCount(count - 1)
+  expect(await line.innerText()).toBe(next)
   expect((await apprGeo(page)).room, 'the window still has nothing to scroll').toBeLessThanOrEqual(0)
 })
 

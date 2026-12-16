@@ -20,6 +20,8 @@ import { askNewWar } from '../leavewar/ui/warask'
 import { toastCount as shownNotes } from './toast'
 import { routeClick } from './interactions'
 import { act, fireEvent, render } from '@testing-library/react'
+import { DayListSheet } from '../leavewar/ui/DayList'
+import { leaveFiguresOf } from '../leavewar/state/store'
 import { CounterForm } from '../leavewar/ui/CounterForm'
 import { EventSheet } from '../leavewar/ui/EventSheet'
 import { ManningSheet } from '../leavewar/ui/ManningSheet'
@@ -85,6 +87,44 @@ const war = () => lwState().period.id
 // real periods and the picker, but only draw dates these tests can use.
 const nextJanuaryDay = () => makeWar('y2027', 'January', '2027-01-11', '2027-01-11')
 const julyPeriods = () => [makeWar('y2026', 'July', '2026-07-15', '2026-07-24'), nextJanuaryDay()]
+function earlier(w: ReturnType<typeof makeWar>, date: string) {
+  w.recs.splice = { [date]: [{ kind: 'request', id: 'first', state: 'pending', code: 'LL' }] }
+  return w
+}
+
+// A restored line is a new element. Observe which line scrolls, independently of which one wears the ring.
+function watchLanding(top = 920) {
+  const bounds = HTMLElement.prototype.getBoundingClientRect
+  const scroll = vi.fn()
+  const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView')
+  Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, writable: true, value: scroll })
+  const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    return this.matches('.appr-line') ? new DOMRect(0, top, window.innerWidth, 60) : bounds.call(this)
+  })
+  return (row: HTMLElement) => {
+    rect.mockRestore()
+    if (original) Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', original)
+    else Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView')
+    expect(row).not.toBe(document.querySelector('.appr-line'))
+    expect([...document.querySelectorAll('.appr-line.lw-ring')]).toEqual([row])
+    expect(scroll.mock.contexts.filter(el => el instanceof HTMLElement && el.matches('.appr-line'))).toEqual([row])
+    expect(scroll).toHaveBeenCalledWith({ block: 'center', inline: 'nearest' })
+  }
+}
+
+function dayWindow(date: string, state: 'approved' | 'refused', press?: 'approve' | 'refuse', personId: string = PID.ranger) {
+  const st = lwState()
+  const sheet = render(<DayListSheet personId={personId} callsign={PEOPLE[personId]!.cs} date={date}
+    view={st.views[personId]![date]!} role="admin" viewer={PID.hunter} period={st.period} onClose={() => {}} />)
+  try {
+    const ap = sheet.container.querySelector<HTMLButtonElement>('.dl-line .approve')!
+    const rf = sheet.container.querySelector<HTMLButtonElement>('.dl-line .refuse')!
+    expect([ap.textContent, rf.textContent, ap.disabled, rf.disabled]).toEqual([
+      state === 'approved' ? 'Approved' : 'Approve', state === 'refused' ? 'Refused' : 'Refuse', false, false,
+    ])
+    if (press) fireEvent.click(press === 'approve' ? ap : rf)
+  } finally { sheet.unmount() }
+}
 type Periods = ReturnType<typeof makeWar>[]
 async function openGrid(periods?: Periods) {
   await app('hunter')
@@ -192,7 +232,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
   const figures = (l: HTMLElement) => ['days', 'bal', 'avail'].map(k => l.querySelector(`.appr-${k}`)!.textContent!.trim())
   const recs = () => (rawState().wars.find(w => w.period.id === 'y2026')!.recs[PID.ranger]?.[day] ?? [])
     .flatMap(r => r.kind === 'request' ? [`${r.code}:${r.state}`] : []).sort()
-  const februaryPeriods = () => [makeWar('y2026', 'February', '2026-02-11', day), nextJanuaryDay()]
+  const februaryPeriods = () => [earlier(makeWar('y2026', 'February', '2026-02-10', day), '2026-02-10'), nextJanuaryDay()]
   async function start(typed = false, periods?: Periods) {
     await openGrid(periods)
     expect(war()).toBe('y2026')
@@ -221,7 +261,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     personId: PID.ranger, date,
   }))
 
-  it('D4006, D1421 — Redo lights the second distinct line restored by Undo', async () => {
+  it('D4006 D4036 — Redo removes only the second distinct line restored by Undo', async () => {
     await start(false, februaryPeriods())
     await addOL()
     await tap('LL', 'approve')
@@ -234,10 +274,9 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     ])
 
     await press($('#redoBtn'))
-    expect(lines('LL').map(seen)).toEqual([
-      ['Approved', 'Refuse', false, false, ''],
-    ])
-    await tap('LL', 'approve')
+    expect(lines('LL')).toHaveLength(0)
+    expect(lines('OL')).toHaveLength(1)
+    dayWindow(day, 'approved', 'approve')
     expect(recs()).toEqual(['LL:pending'])
   })
 
@@ -252,10 +291,8 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
 
       await fromNextYear('undo')
       const restored = lines('LL').map(seen)
-      expect(restored).toHaveLength(2)
-      expect(restored).toContainEqual(
-        ['Approve', 'Refused', false, false, ''],
-      )
+      expect(restored).toHaveLength(1)
+      dayWindow('2026-02-11', 'refused')
       expect(restored).toContainEqual(
         ['Approve', 'Refuse', false, false, ''],
       )
@@ -274,8 +311,9 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
       expect(lines('LL')[0]!.classList.contains('lw-ring')).toBe(true)
       await press(tid(chip))
       await press($('#redoBtn'))
-      expect(lines('LL').map(seen)).toEqual([['Approved', 'Refuse', false, false, '']])
-      expect(lines('LL')[0]!.classList.contains('lw-ring')).toBe(true)
+      expect(lines('LL')).toHaveLength(0)
+      expect(document.querySelector('.appr-line.lw-ring')).toBeNull()
+      dayWindow(day, 'approved')
     },
   )
 
@@ -290,31 +328,28 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
       addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
     }))
     try {
-      // The row bounds below put Blade out of view even with a one-day grid.
-      await start(false, [makeWar('y2026', 'February', day, day), nextJanuaryDay()])
+      await start(false, februaryPeriods())
       await doing(() => { expect(setCell('slash', day, 'LL')).toBe(true) })
       const blade = () => tid('appr-line-slash') as HTMLElement
       await tap('LL', 'approve')
-      await press(button(blade(), 'refuse'))
-      expect(seen(lines('LL')[0]!)[0]).toBe('Approved')
-      expect(seen(blade())[1]).toBe('Refused')
       expect(blade().classList.contains('ph')).toBe(phone)
-      const scroll = vi.fn()
-      blade().scrollIntoView = scroll
-      vi.spyOn(blade(), 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 920, width, 60))
-      if (!phone) vi.spyOn(tid('appr-scroll')!, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 120, width, 700))
-      for (const action of ['undo', 'redo']) {
-        scroll.mockClear()
-        await press($('#' + action + 'Btn'))
-        expect.soft(lines('LL').length, action + ' leaves Ranger off the list').toBe(0)
-        expect(seen(blade())).toEqual(['Approve', action === 'undo' ? 'Refuse' : 'Refused', false, false, ''])
-        expect([...document.querySelectorAll('.appr-line.lw-ring')]).toEqual([blade()])
-        expect(scroll).toHaveBeenCalledWith({ block: 'center', inline: 'nearest' })
-      }
-      await press(button(blade(), 'approve'))
-      expect(seen(blade())).toEqual(['Approved', 'Refuse', false, false, ''])
       await press(button(blade(), 'refuse'))
-      expect(seen(blade())).toEqual(['Approve', 'Refused', false, false, ''])
+      expect(lines('LL')).toHaveLength(0)
+      expect(blade()).toBeFalsy()
+      dayWindow(day, 'approved')
+      const landed = watchLanding()
+      if (!phone) vi.spyOn(tid('appr-scroll')!, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 120, width, 700))
+      await press($('#undoBtn'))
+      expect(lines('LL')).toHaveLength(0)
+      expect(seen(blade())).toEqual(['Approve', 'Refuse', false, false, ''])
+      landed(blade())
+      await press($('#redoBtn'))
+      expect(lines('LL')).toHaveLength(0)
+      expect(blade()).toBeFalsy()
+      expect(document.querySelector('.appr-line.lw-ring')).toBeNull()
+      dayWindow(day, 'refused', 'approve', 'slash')
+      dayWindow(day, 'approved', 'refuse', 'slash')
+      dayWindow(day, 'refused', undefined, 'slash')
     } finally {
       vi.unstubAllGlobals()
       vi.restoreAllMocks()
@@ -330,26 +365,27 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     expect(document.querySelector('.appr-line.lw-ring')).toBeNull()
   })
 
-  function currentRefusal(line: HTMLElement, balance: string) {
-    expect.soft(figures(line).slice(0, 2)).toEqual(['1 day', balance])
-    expect.soft(line.querySelector('.appr-avail .appr-n')?.textContent).toBe(String(dayFacts(day).availP))
-  }
+  const warBalance = () => String(leaveFiguresOf(PID.ranger).kinds.LVE.war)
 
   it('D4013 — a changed decision shows the current balance on both sides', async () => {
     await start(true, februaryPeriods())
     await addOL()
-    const balance = () => figures(lines('LL')[0]!)[1]
+    const balance = warBalance
 
     expect(balance()).toBe('18')
     await tap('LL', 'refuse')
     await tap('OL', 'refuse')
     expect.soft(balance()).toBe('20')
 
-    await tap('LL', 'approve')
+    expect(lines('LL')).toHaveLength(0)
+    dayWindow(day, 'refused', 'approve')
     expect.soft(balance()).toBe('19')
     await fromNextYear('undo')
-    expect.soft(balance()).toBe('20')
+    dayWindow(day, 'refused')
+    expect(balance()).toBe('20')
     await fromNextYear('redo')
+    dayWindow(day, 'approved')
+    expect(lines('LL')).toHaveLength(0)
     expect(balance()).toBe('19')
   })
 
@@ -368,7 +404,9 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
       await fromNextYear('undo')
       expect(balances()).toEqual(['18', '18'])
       await fromNextYear('redo')
-      expect(balances()).toEqual(['20', '20'])
+      expect([...lines('LL'), ...lines('OL')]).toHaveLength(0)
+      for (const { date } of bothDays) dayWindow(date, 'refused')
+      expect(warBalance()).toBe('20')
     })
 
   it('D672 — a placed afternoon bid never rings the unchanged morning bid',
@@ -386,8 +424,9 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
       expect.soft(lines('LL')[0]!.classList.contains('lw-ring'))
         .toBe(false)
 
+      const landed = watchLanding()
       await fromNextYear('redo')
-      expect(lines('OL')[0]!.classList.contains('lw-ring')).toBe(true)
+      landed(lines('OL')[0]!)
       expect(lines('LL')[0]!.classList.contains('lw-ring')).toBe(false)
     })
 
@@ -406,16 +445,12 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
       try {
         await start(false, februaryPeriods())
         await tap('LL', 'approve')
+        expect(lines('LL')).toHaveLength(0)
+        const landed = watchLanding(814 + 1 / 3)
+        await press($('#undoBtn'))
         const row = lines('LL')[0]!
         expect(row.classList.contains('ph')).toBe(true)
-        const scroll = vi.fn()
-        row.scrollIntoView = scroll
-        vi.spyOn(row, 'getBoundingClientRect').mockReturnValue(
-          new DOMRect(0, 814 + 1 / 3, 402, 60),
-        )
-
-        await press($('#undoBtn'))
-        expect(scroll).toHaveBeenCalledTimes(1)
+        landed(row)
       } finally {
         vi.unstubAllGlobals()
         vi.restoreAllMocks()
@@ -431,13 +466,16 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     await doing(() => setBidState(PID.ranger, day, 'refused'))
     expect(recs()).toEqual(['OL:refused'])
     await press(tid('lw-tab-approvals'))
+    const landed = watchLanding()
     await fromNextYear('undo')
     expect(recs()).toEqual(['OL:pending'])
     expect.soft(lines('LL').map(seen)).toEqual([])
     expect.soft(lines('OL').map(seen)).toEqual([['Approve', 'Refuse', false, false, '']])
+    landed(lines('OL')[0]!)
     await fromNextYear('redo')
     expect.soft(lines('LL').map(seen)).toEqual([])
-    expect.soft(lines('OL').map(seen)).toEqual([['Approve', 'Refused', false, false, '']])
+    expect(lines('OL')).toHaveLength(0)
+    dayWindow(day, 'refused')
   })
 
   it('a grid approval brought back by Redo keeps the pending figures (D1189, D1192)', async () => {
@@ -446,12 +484,15 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     await press(tid('lw-tab-approvals'))
     const pending = figures(lines('LL')[0]!)
     expect(pending[1]).toBe('19')
+    const available = dayFacts(day).availP
     await doing(() => setBidState(PID.ranger, day, 'approved'))
     await fromNextYear('undo')
     expect(lines('LL').map(figures)).toEqual([pending])
     await fromNextYear('redo')
-    expect(lines('LL').map(l => button(l, 'approve').textContent)).toEqual(['Approved'])
-    expect(lines('LL').map(figures)).toEqual([pending])
+    expect(lines('LL')).toHaveLength(0)
+    dayWindow(day, 'approved')
+    expect(warBalance()).toBe(pending[1])
+    expect(dayFacts(day).availP).toBe(available)
   })
 
   it('D4069 Undo and Redo ring the OL alone after placing it displaced a refused LL on the same day', async () => {
@@ -464,44 +505,45 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     await press(button(lines('OL')[0]!, 'refuse'))
     expect(recs()).toEqual(['OL:refused'])
 
+    const landed = watchLanding()
     await fromNextYear('undo')
     expect(recs()).toEqual(['OL:pending'])
     expect.soft(lines('LL').map(seen)).toEqual([])
     expect.soft(lines('OL').map(seen)).toEqual([['Approve', 'Refuse', false, false, '']])
-    expect.soft(lines('OL')[0]?.classList.contains('lw-ring')).toBe(true)
+    landed(lines('OL')[0]!)
 
     await fromNextYear('redo')
     expect(recs()).toEqual(['OL:refused'])
     expect.soft(lines('LL').map(seen)).toEqual([])
-    expect(lines('OL').map(seen)).toEqual([['Approve', 'Refused', false, false, '']])
-    expect(lines('OL')[0]?.classList.contains('lw-ring')).toBe(true)
+    expect(lines('OL')).toHaveLength(0)
+    expect(document.querySelector('.appr-line.lw-ring')).toBeNull()
+    dayWindow(day, 'refused')
   })
 
   it('Approve, Refuse, Approve then two Undos restore the first approval with both buttons working (D1428)', async () => {
     await start(false, februaryPeriods())
-    const tap = (which: 'approve' | 'refuse') => press(button(lines('LL')[0]!, which))
-    const approved = [['Approved', 'Refuse', false, false, '']]
-    const refused = [['Approve', 'Refused', false, false, '']]
-    await tap('approve')
-    expect(lines('LL').map(seen)).toEqual(approved)
-    await tap('refuse')
-    expect(lines('LL').map(seen)).toEqual(refused)
-    await tap('approve')
-    expect(lines('LL').map(seen)).toEqual(approved)
+    await tap('LL', 'approve')
+    dayWindow(day, 'approved', 'refuse')
+    dayWindow(day, 'refused', 'approve')
+    dayWindow(day, 'approved')
+    expect(lines('LL')).toHaveLength(0)
     await fromNextYear('undo')
-    expect(lines('LL').map(seen)).toEqual(refused)
+    dayWindow(day, 'refused')
     await press($('#undoBtn'))
     expect(war()).toBe('y2026')
-    expect(lines('LL').map(seen)).toEqual(approved)
-    // The next step shares the approved leave, but has the original bid id.
+    dayWindow(day, 'approved')
+    expect(lines('LL')).toHaveLength(0)
+    const landed = watchLanding()
     await press($('#undoBtn'))
     expect(lines('LL').map(seen)).toEqual([['Approve', 'Refuse', false, false, '']])
-    for (const state of [approved, refused, approved]) {
+    landed(lines('LL')[0]!)
+    for (const state of ['approved', 'refused', 'approved'] as const) {
       await press($('#redoBtn'))
-      expect(lines('LL').map(seen)).toEqual(state)
-      expect(lines('LL')[0]?.classList.contains('lw-ring')).toBe(true)
+      expect(lines('LL')).toHaveLength(0)
+      expect(document.querySelector('.appr-line.lw-ring')).toBeNull()
+      dayWindow(day, state)
     }
-    await tap('approve')
+    dayWindow(day, 'approved', 'approve')
     expect(recs()).toEqual(['LL:pending'])
   })
 
@@ -509,13 +551,16 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     await start(true, februaryPeriods())
     const pending = figures(lines('LL')[0]!)
     expect(pending[1]).toBe('19')
+    const available = dayFacts(day).availP!
     await doing(() => setBidState(PID.ranger, day, 'refused'))
     expect(recs()).toEqual(['LL:refused'])
     await fromNextYear('undo')
     expect(lines('LL').map(figures)).toEqual([pending])
     await fromNextYear('redo')
-    expect(lines('LL').map(seen)).toEqual([['Approve', 'Refused', false, false, '']])
-    currentRefusal(lines('LL')[0]!, '20')
+    expect(lines('LL')).toHaveLength(0)
+    dayWindow(day, 'refused')
+    expect(warBalance()).toBe('20')
+    expect(dayFacts(day).availP).toBe(available + 1)
   })
 
   it.each(['approve', 'refuse'] as const)('D4013 — %s shows current Days, LVE Bal and Lowest Avail here and after a return from 2027', async which => {
@@ -524,16 +569,18 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     expect(pending[0]).toBe('1 day')
     expect(pending[1]).toBe('19')
     expect(pending[2]).not.toBe('')
+    const available = dayFacts(day).availP!
     await press(button(lines('LL')[0]!, which))
     const check = () => {
-      if (which === 'refuse') currentRefusal(lines('LL')[0]!, '20')
-      else expect(lines('LL').map(figures)).toEqual([pending])
+      expect(lines('LL')).toHaveLength(0)
+      dayWindow(day, which === 'approve' ? 'approved' : 'refused')
+      expect(warBalance()).toBe(which === 'approve' ? '19' : '20')
+      expect(dayFacts(day).availP).toBe(available + (which === 'approve' ? 0 : 1))
     }
     check()
     await fromNextYear('undo')
     expect(lines('LL').map(figures)).toEqual([pending])
     await fromNextYear('redo')
-    expect(lines('LL').map(l => button(l, which).textContent)).toEqual([which === 'approve' ? 'Approved' : 'Refused'])
     check()
   })
 
@@ -550,27 +597,27 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     await doing(() => { expect(setBidStates(pair, 'approved').decided).toBe(2) })
     await press($('#undoBtn'))
     expect([requestsOn('2026-02-12'), requestsOn('2026-02-13')], 'the premise: the 12th refused, the 13th pending').toEqual([['LL:refused'], ['LL:pending']])
-    expect(lines('LL').map(dates), 'the premise: two lines').toEqual(['Thu 12 Feb ›', 'Fri 13 Feb ›'])
+    expect(lines('LL').map(dates)).toEqual(['Fri 13 Feb ›'])
+    dayWindow(day, 'refused')
   }
 
   it('D4013 — Undo shows the refused 12th with only the 13th pending', async () => {
     await split()
-    currentRefusal(lines('LL')[0]!, '19')
+    expect(figures(lines('LL')[0]!).slice(0, 2)).toEqual(['1 day', '19'])
   })
   it('Approve pressed on the 13th changes the 13th line only (round 12, D4006, D1421)', async () => {
     await split()
-    await press(button(lines('LL')[1]!, 'approve'))
+    await tap('LL', 'approve')
     expect([requestsOn('2026-02-12'), requestsOn('2026-02-13')], 'the record: the 13th approved').toEqual([['LL:refused'], []])
-    expect(lines('LL').map(l => [dates(l), button(l, 'approve').textContent, button(l, 'refuse').textContent])).toEqual([
-      ['Thu 12 Feb ›', 'Approve', 'Refused'],
-      ['Fri 13 Feb ›', 'Approved', 'Refuse'],
-    ])
+    expect(lines('LL')).toHaveLength(0)
+    dayWindow(day, 'refused')
+    dayWindow('2026-02-13', 'approved')
   })
   it('a tap on the 12th line never decides the 13th (round 12, D4006, D1421)', async () => {
     await split()
-    await press(button(lines('LL')[1]!, 'approve'))
-    // whatever the 12th line now reads, pressing its Approve must touch only the 12th
-    await press(button(lines('LL')[0]!, 'approve'))
+    await tap('LL', 'approve')
+    dayWindow(day, 'refused', 'approve')
+    dayWindow('2026-02-13', 'approved')
     expect(requestsOn('2026-02-13'), 'the 13th stays approved').toEqual([])
   })
 
@@ -586,17 +633,12 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     await press($('#undoBtn'))
     await press($('#redoBtn'))
 
-    expect.soft(lines('LL').filter(
-      l => l.classList.contains('lw-ring')
-    )).toHaveLength(1)
-
-    await press(button(lines('LL')[1]!, 'refuse'))
-    expect.soft(lines('LL').map(seen)).toEqual([
-      ['Approved', 'Refuse', false, false, ''],
-      ['Approve', 'Refused', false, false, ''],
-    ])
-
-    await press(button(lines('LL')[0]!, 'approve'))
+    expect(document.querySelector('.appr-line.lw-ring')).toBeNull()
+    expect(lines('LL').map(dates)).toEqual(['Thu 12 Feb ›'])
+    await tap('LL', 'refuse')
+    expect(lines('LL')).toHaveLength(0)
+    dayWindow(day, 'refused')
+    dayWindow('2026-02-11', 'approved', 'approve')
     expect(recs()).toEqual(['LL:refused'])
   })
 
@@ -614,14 +656,12 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
 
     await fromNextYear('undo')
     await press($('#redoBtn'))
-    expect.soft(lines('LL').map(seen)).toEqual([
-      ['Approved', 'Refuse', false, false, ''],
-    ])
+    expect(lines('LL')).toHaveLength(0)
+    for (const { date } of bothDays) dayWindow(date, 'approved')
     await press($('#undoBtn'))
     await fromNextYear('redo')
-    expect(lines('LL').map(seen)).toEqual([
-      ['Approved', 'Refuse', false, false, ''],
-    ])
+    expect(lines('LL')).toHaveLength(0)
+    for (const { date } of bothDays) dayWindow(date, 'approved')
   })
 
   it('D4013 — Undo shows the first grid refusal with both days free', async () => {
@@ -637,10 +677,9 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
     })
     await press(tid('lw-tab-approvals'))
     await fromNextYear('undo')
-    expect(lines('LL').map(seen)).toEqual([
-      ['Approve', 'Refused', false, false, ''],
-    ])
-    currentRefusal(lines('LL')[0]!, '20')
+    expect(lines('LL')).toHaveLength(0)
+    for (const { date } of bothDays) dayWindow(date, 'refused')
+    expect(warBalance()).toBe('20')
   })
 
   it('Approve all reveals changed requests outside the first month (round 12, D4006, D1421)', async () => {
@@ -661,10 +700,9 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
 
     await press($('#redoBtn'))
     expect(tid('appr-all')?.getAttribute('aria-pressed')).toBe('true')
-    expect(ringed()).toEqual([document.querySelector('.appr-line')])
-    expect(lines('OL').map(seen)).toEqual([
-      ['Approved', 'Refuse', false, false, ''],
-    ])
+    expect(ringed()).toEqual([])
+    expect([...lines('LL'), ...lines('OL')]).toHaveLength(0)
+    for (const date of [day, '2026-03-12']) dayWindow(date, 'approved')
   })
 
 })
@@ -1238,23 +1276,32 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     }
   })
   it('D4006 a decision returns to its request on Approvals, pending on Undo and approved on Redo', async () => {
-    await openGrid(julyPeriods())
+    const periods = julyPeriods()
+    earlier(periods[0]!, '2026-07-15')
+    await openGrid(periods)
     await doing(() => { expect(setCell(PID.ranger, '2026-07-20', 'LL')).toBe(true) })
     await press(tid('lw-tab-approvals'))
     const button = () => tid('appr-line-' + PID.ranger)?.querySelector<HTMLElement>('[data-testid="appr-approve"]')
     await press(button()!)
-    expect(button()?.textContent).toBe('Approved')
+    expect(button()).toBeFalsy()
+    const landed = watchLanding()
     for (const action of ['undo', 'redo']) {
       await pickPeriod('y2027')
       expect(button()).toBeFalsy()
       await press($('#' + action + 'Btn'))
       expect([card(), war()]).toEqual([null, 'y2026'])
       expect(tid('lw-tab-approvals')?.getAttribute('aria-selected')).toBe('true')
-      expect(button()?.textContent).toBe(action === 'undo' ? 'Approve' : 'Approved')
-      expect(button()?.closest('.appr-line')?.classList.contains('lw-ring')).toBe(true)
+      if (action === 'undo') {
+        expect(button()?.textContent).toBe('Approve')
+        landed(button()!.closest<HTMLElement>('.appr-line')!)
+      } else {
+        expect(button()).toBeFalsy()
+        expect(document.querySelector('.appr-line.lw-ring')).toBeNull()
+        dayWindow('2026-07-20', 'approved')
+      }
     }
   })
-  it('D4006 Redo of Approve all brings back every changed line and rings the first (D1449)', async () => {
+  it('D4006 Approve all rings the first pending line on Undo and removes every line on Redo (D1449)', async () => {
     await openGrid(julyPeriods())
     await doing(() => {
       expect(setCell(PID.ranger, '2026-07-20', 'LL')).toBe(true)
@@ -1263,18 +1310,21 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
       expect(setCell(PID.ranger, '2026-07-24', 'LL')).toBe(true)
     })
     await press(tid('lw-tab-approvals'))
-    await press(tid('appr-approve-all'))
-    await press(tid('appr-approve-all'))
-    const approved = () => [...document.querySelectorAll('.appr-line.lit-approved')]
-    const lines = approved().map(l => l.getAttribute('data-testid'))
+    const pending = () => [...document.querySelectorAll('.appr-line')]
+    const lines = pending().map(l => l.getAttribute('data-testid'))
     expect(lines.length).toBeGreaterThanOrEqual(3)
+    await press(tid('appr-approve-all'))
+    await press(tid('appr-approve-all'))
+    expect(pending()).toHaveLength(0)
     await press($('#undoBtn'))
-    expect(approved()).toHaveLength(0)
+    expect(pending().map(l => l.getAttribute('data-testid'))).toEqual(lines)
+    expect(pending().filter(l => l.classList.contains('lw-ring'))).toEqual([pending()[0]])
     await pickPeriod('y2027')
     await press($('#redoBtn'))
     expect(war()).toBe('y2026')
-    expect(approved().map(l => l.getAttribute('data-testid'))).toEqual(lines)
-    expect(approved().filter(l => l.classList.contains('lw-ring'))).toEqual([approved()[0]])
+    expect(pending()).toHaveLength(0)
+    for (const d of [20, 21, 24]) dayWindow('2026-07-' + d, 'approved')
+    dayWindow('2026-07-22', 'approved', undefined, PID.hunter)
   })
   it('two boxes, JAN – DEC 27 picked: the card at the picker, named by the panel\'s title; still JAN – DEC 26, the panel as typed', async () => {
     await typedReq()

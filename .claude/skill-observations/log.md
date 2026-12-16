@@ -5267,3 +5267,16 @@ Met again 15 Dec 26, chat 413: his yes made it ruling D4121; the guard (`.claude
 **Issue:** The work orders told Astra to run the whole unit folders through `node scripts/gatelock.mjs exec …`. Under `codex exec -s workspace-write --add-dir ~/.raptor-gates-lock.record` the lock itself (`~/.raptor-gates-lock`, scripts/gatelock.mjs) cannot be created, so both full runs were refused and Astra reported its build "INCOMPLETE pending the two full suites"; the host ran them instead (about 20 minutes each). Chat 417's order C had asked the same, so the gap is in the recipe, not one order.
 **Suggested improvement:** In the codex guide's build recipe, say that Astra runs only named test files, `tsc -b` and the changed-code check, and that the host runs the whole folders and browser suites under the lock after the build — or add the lock folder to the `--add-dir` list if Astra should take it. Every order template follows the one chosen.
 **Principle:** A sandboxed builder can only run what its sandbox lets it write; an order that asks for a check the sandbox refuses produces a build reported incomplete and a check the host must remember to run.
+
+### Observation 1384: A held review's "unproven" points became three real sign-in faults once each was written as a test of the right behaviour
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 426, round 15 on `claude/msq-s1-guard-340`; [SIGNOUT-JOIN-UNPROVEN] — five points a fresh reader left "unproven, none was run"
+**Skill:** requesting-code-review
+**Type:** open-source
+**Phase/Area:** what happens to a reader's unproven claims
+
+**Issue:** A reader listed five points it could not run, each with a one-line "to prove" set-up. Written as tests asserting the right behaviour (the app untouched), three failed — one of them a way an unattended sign-in could open an admin's account on a shared computer. The points had sat as "unproven" through earlier rounds; nothing in the review method asked for them to be run before the reader's report was closed.
+**Suggested improvement:** In the review skill's "what to do with what comes back", add: every unproven claim that carries a concrete set-up is turned into a test asserting the right behaviour before the round closes — a failing test is a finding, a passing one is closed with its test kept.
+**Principle:** An unproven claim with a concrete set-up is cheap to settle by a test of the expected behaviour; leaving it as prose lets real faults survive several review rounds.

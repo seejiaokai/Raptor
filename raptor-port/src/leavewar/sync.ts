@@ -293,13 +293,6 @@ export function refreshAbsencesAndRepaint(): void {
   if (!cmdDeferEffect(() => { if (getVersion() === at) absencesChanged() })) absencesChanged()
 }
 
-/** Keep the sides separate. A join or split can give the same date two
- *  different Input ids, only one of which still decides it (D1428). */
-export function absencesInStep(changes: readonly Change[], side: 'before' | 'after'): AbsenceIndex {
-  const inputs = changes.filter(c => c.collection === 'inputs').map(c => c[side]).filter(Boolean) as InputRead[]
-  return buildAbsenceIndex(warLines(inputs))
-}
-
 /** THE ABSENCES A RESTORE WILL LEAVE ON A DAY (Astra's final code read, finding 1, 26 Sep 26) — for the war's check
  *  on what an Undo or Redo may put back (store.ts restoreBlocker). The Inputs as they will stand once this restore has
  *  run: every input it writes, at its after-image; every one it deletes, gone; the rest as they are. An absence the

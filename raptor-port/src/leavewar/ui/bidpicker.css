@@ -1950,8 +1950,7 @@
 .dec-ic { width: 14px; height: 14px; flex: none; margin-right: 5px; }
 .dec-ring { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bidsheet .dchip.dec.dec-off,
-.bidsheet .dl-acts .dchip.dec.dec-off,
-.appr-btns > .dec-off { color: #7d8794; border-color: var(--edge); }
+.bidsheet .dl-acts .dchip.dec.dec-off { color: #7d8794; border-color: var(--edge); }
 /* THE KEYBOARD ON A DECIDE BUTTON (his D842 "one ring, never two" — a picked answer with the keys on it shows ONE ring, a
    little thicker; D1646 / D1771 the app's cyan focus ring; D2881 the decided one's ring). The decided one: the same cyan
    ring in the same place, 3px with the keys on it, so the keys show and it is still one ring. Any other decide button —
@@ -1961,9 +1960,7 @@
 .bidsheet .dchip.dec:focus-visible,
 .appr-btns > .appr-ok:focus-visible,
 .appr-btns > .appr-no:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
-.bidsheet .dchip.dec.dec-ring:focus-visible,
-.appr-btns > .appr-ok.dec-ring:focus-visible,
-.appr-btns > .appr-no.dec-ring:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.bidsheet .dchip.dec.dec-ring:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 /* on a phone the mark and the window's decide words a little smaller, as drawn (E3-*-phone: 12px, the words .9 of the
    row's), and the decide buttons' side padding 2px with no letter spacing (the four even columns kept — D1330), so
    "Approved" or "Refused" and its mark stand inside the edge down to 360 wide (his D1387, lesson 59) */
