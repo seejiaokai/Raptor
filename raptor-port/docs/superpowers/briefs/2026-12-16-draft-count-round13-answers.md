@@ -22,3 +22,10 @@ until he has chosen.
    "AL1 withdrawn" under "New to you".
 6. **His answer: *"B kept narrow"*** — Astra's narrow B as in point 4 (the replaced D4076 had given "1 new" for a
    withdrawal left in place; D4196's "even if it stays withdrawn" to be restated at the round's end).
+
+## A new idea of his, mid-round (not yet a choice — answered under D1613 before the round goes on)
+
+7. *"actually i was thinking a read button beside the history button would be useful? but not sure if theres enough
+   space in some situations. cus most ppl thought that once i scroll and see means i saw whats new. but just asking is
+   there such a feature thats possible in our database in code apps?"* — today's rule: "Mark all as seen" is inside the
+   changes window, and opening or reading marks nothing (the scheduler page, No hand-over button line).
