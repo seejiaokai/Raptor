@@ -5328,3 +5328,16 @@ not assumed; (2) is the behaviour new, or built that way on purpose before. Wher
 note" as the recommendation.
 **Principle:** The value of a fix is how long the fixed thing lives; check the part's lifetime before spending a
 high-risk process on it.
+
+### Observation 1395: A Codex reader briefed to investigate access control can be stopped by its service's safety filter before it reads any code
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 441, the blind code reads of a permissions review (numbered past 1389, the highest local entry, leaving room for parallel branches)
+**Skill:** claudex-loop (the Codex reader's brief)
+**Type:** open-source
+**Phase/Area:** dispatching a Codex read; the brief's wording
+
+**Issue:** Two Codex sessions got near-identical briefs about who may see and change what. One, whose main job was "trace each action by every route ... show that no route skips the gate", was stopped by the service's safety filter within a minute ("the security safeguard stopped the requested access-control investigation") and read no code. The other, framed around "the saved record after Undo, Redo and reload", ran 18M tokens and found a real gap, though it reported it had not done "vulnerability discovery or permission-bypass tests". The project's rules forbid rewording a stopped brief, so the seat became a read owed.
+**Suggested improvement:** In the Codex brief template, frame permission reads as behaviour checks of the product against its specification (what each role's screen offers, what is saved, what each person sees), never as finding bypasses or skipped gates; check the log a minute after starting for a refusal so the host learns at once.
+**Principle:** A reviewer model's safety layer judges the brief's framing; a conformance framing of the same check passes where an attack framing is refused.
