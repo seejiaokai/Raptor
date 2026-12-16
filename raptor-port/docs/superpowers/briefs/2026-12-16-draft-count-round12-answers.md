@@ -80,6 +80,12 @@ for the best approach, `D:/raptor-work/438/keep-report.md`.)
 reached the database but not their screen stays new — as "Mark all as seen" already marks only the lines the list
 showed (scheduler page, History and undo). For the design: design-v3's bookmark is to record the last version shown.)
 
+> S7 2 weeks, rest as written
+
+(S7: "new" tracks a day until 2 weeks after its week ends, then the History button only. S1, S3, S6, S8, S9 as
+written; S4 settled by his Quals answer; S5 dropped with sign-offs. **The round ends here.** Rules drafted by Astra in
+`D:/raptor-work/438/r12/rules.md`, from D4189.)
+
 ## Open in this round
 
 - His question on AL1 withdrawn, changed and republished — answered in chat, with a question back (Q-K below).
