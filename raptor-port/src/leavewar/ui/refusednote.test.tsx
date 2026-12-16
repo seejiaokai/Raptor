@@ -5,7 +5,7 @@
    balance below zero, a refused press. Each names the ruling it holds. The scene is the plan's: Ranger (a member) has a
    refused LL on Tue 10 Feb; Saber is an admin. Where it stands on the screen, and that nothing below it moves, is the
    browser tests' (e2e/lw-refused-note.spec.ts): this room has no layout. */
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { storeBackend, HOOKS } from '../../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../../engine/people'
@@ -297,12 +297,16 @@ describe('remarks on a drag over a refused bid', () => {
 
   /* Both entries say Trip as the window opens. Thursday's medical keeps it open after LL replaces Tuesday's
      refused bid, so the two entries no longer agree. That redraw must not count as typing (D3613, D4097). */
-  function partialLL(untick = false) {
+  function partialDays() {
     refuse('LL', [TUE], R, { remarks: 'Trip' })
     expect(setCell(R, WED, 'OL', { remarks: 'Trip' })).toBe(true)
     expect(writeInputs(() => {
       INPUTS.push({ iid: 'med', person: R, type: 'OML', date: 'Feb 12', yr: 2026, allday: true, remarks: '', mod: '2026-02-01' })
     })).toBe(true)
+  }
+
+  function partialLL(untick = false) {
+    partialDays()
     const onDone = vi.fn(), onClose = vi.fn(), onMove = vi.fn()
     drag([R], [TUE, WED, THU], { onDone, onClose, onMove })
     expect(remarks().value).toBe('Trip')
@@ -312,6 +316,36 @@ describe('remarks on a drag over a refused bid', () => {
     expect(reqs(R, TUE)[0].remarks ?? '').toBe('')
     return { onClose, onMove }
   }
+
+  it('D4097: Undo with the partial fill still open closes it without a write, leaving Redo the clean bid', () => {
+    partialDays()
+    /* The grid drops its selection on restore. Only the day under the pointer needs standing in for here,
+       since jsdom has no layout. Let the drag's trailing click land before pressing LL. */
+    render(<Matrix />)
+    const start = screen.getByTestId(`cell-${R}-${TUE}`), end = screen.getByTestId(`cell-${R}-${THU}`)
+    const hit = document.elementFromPoint
+    const mouse = { button: 0, pointerType: 'mouse', pointerId: 1, clientY: 10 }
+    document.elementFromPoint = () => end
+    try {
+      fireEvent.pointerDown(start, { ...mouse, clientX: 10 })
+      fireEvent.pointerMove(end, { ...mouse, clientX: 90 })
+      fireEvent.pointerUp(end, { ...mouse, clientX: 90 })
+      fireEvent.click(start)
+    } finally { document.elementFromPoint = hit }
+    expect(remarks().value).toBe('Trip')
+    bidLL()
+    expect(screen.getByTestId('sel-note').textContent).toContain('skipped')
+    expect(reqs(R, TUE)).toMatchObject([{ code: 'LL', state: 'pending' }])
+    expect(reqs(R, TUE)[0].remarks ?? '').toBe('')
+    act(() => { expect(globalUndo().ok).toBe(true) })
+    expect(screen.queryByTestId('select-sheet')).toBeNull()
+    expect(reqs(R, TUE)).toMatchObject([{ code: 'LL', state: 'refused', remarks: 'Trip' }])
+    expect(reqs(R, WED)).toMatchObject([{ code: 'OL', remarks: 'Trip' }])
+    act(() => { expect(globalRedo().ok).toBe(true) })
+    expect(reqs(R, TUE)).toMatchObject([{ code: 'LL', state: 'pending' }])
+    expect(reqs(R, TUE)[0].remarks ?? '').toBe('')
+    expect(reqs(R, WED)).toMatchObject([{ code: 'LL', remarks: 'Trip' }])
+  })
 
   it('D4097 D1341: Close after a partial fill writes nothing he did not type — one Undo brings the refused bid back', () => {
     const { onClose } = partialLL()

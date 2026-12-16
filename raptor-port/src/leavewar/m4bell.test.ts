@@ -19,13 +19,13 @@ import { NOTICES, noticePass, noticesFor, noticeWords } from '../state/notices'
 import { isUnread, noticeSeenLoad } from '../state/noticeseen'
 import { commitInput, commitInputEdit, draftOf } from '../ui/inputedit'
 import {
-  closeDates, decideRequests, figureCtxOf, getState, initStore as lwInitStore, lwHistInit, moveRecords, openDates, placeApproved,
+  closeDates, decideRequests, figureCtxOf, getState, initStore as lwInitStore, lwHistInit, movableRecords, moveRecords, openDates, placeApproved,
   inOneWarCommand, setBidStates, recordsAt, setCell, setCells, setCellRange, setPeople, clearCells, decisionTells, type DecideLine, type DecidePart,
 } from './state/store'
 import { oilLedgerOf, type RequestRec, setMemberTodayForTests } from './engine'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
-import { wireLeaveWarSync } from './sync'
+import { leaveInputAt, postOut, wireLeaveWarSync } from './sync'
 
 const mem: Record<string, string> = {}
 let PEOPLE0 = ''
@@ -159,6 +159,61 @@ describe('D4098 — replacing a refusal leaves its bell line alone', () => {
     expect(lines(personId).slice(1)).toEqual(before)
     expect(lines(personId)[0]).toMatch(/OL.*Saber/)
     expect(lines(personId)[0]).not.toMatch(/deleted|changed|taken away/)
+  })
+})
+
+describe('D1142 — approved leave moved onto its own old days', () => {
+  const personId = 'bane'
+  const cells = (...days: number[]) => days.map(day => ({ personId, date: `2026-07-${day}` }))
+  const pair = 'Mon 20 – Tue 21 Jul LL moved to Tue 21 – Wed 22 Jul'
+  const separate = 'Thu 23 Jul LL moved to Fri 24 Jul'
+  const bells = () => noticesFor(personId).map(n => {
+    const w = noticeWords(n)
+    return `${w.day} ${w.what}`
+  })
+  function move(days: number[], shift: number, gap = false, refusal = false) {
+    const picked = cells(...days)
+    expect(placeApproved(picked, 'LL').approved).toBe(days.length)
+    if (gap) expect(clearCells(cells(22)).written).toBe(1)
+    const target = cells(days[days.length - 1]! + shift)[0]!
+    if (refusal) {
+      expect(setCell(personId, target.date, 'OL')).toBe(true)
+      expect(setBidStates([target], 'refused').decided).toBe(1)
+      expect(req(personId, target.date).state).toBe('refused')
+    }
+    const prior = bells()
+    T(9)
+    expect(moveRecords(movableRecords(picked), shift)).toBe('moved')
+    const first = bells().slice(0, bells().length - prior.length).sort()
+    return { prior, first, target: target.date }
+  }
+
+  it.each([true, false])('D1142 D4069: a move over a refused bid tells him where it went and again after Redo (gap %s)', gap => {
+    const { prior, first, target } = move(gap ? [20, 21, 22, 23] : [20, 21], 1, gap, true)
+    expect(globalUndo().ok).toBe(true)
+    expect(bells()).toEqual(prior)
+    expect(postOut(personId, '2026-07-18', 'delete')).toBe(true)
+    raptorNotify()
+    const beforeRedo = bells()
+    expect(globalRedo().ok).toBe(true)
+    expect(leaveInputAt(personId, target)?.type).toBe('LL')
+    expect(reqs(personId, target)).toHaveLength(0)
+    const again = bells().slice(0, bells().length - beforeRedo.length).sort()
+    const expected = gap ? [pair, separate] : [pair]
+    expect([first, again]).toEqual([expected, expected])
+  })
+
+  it('D1142: moving two days forward one day tells the whole run without a refused bid', () => {
+    expect(move([20, 21], 1).first).toEqual([pair])
+  })
+  it('D1142: moving a leave with a gap tells both runs, never a deletion', () => {
+    expect(move([20, 21, 22, 23], 1, true).first).toEqual([pair, separate])
+  })
+  it('D1142: moving two days back one day tells the whole run', () => {
+    expect(move([21, 22], -1).first).toEqual(['Tue 21 – Wed 22 Jul LL moved to Mon 20 – Tue 21 Jul'])
+  })
+  it('D1142: moving three days forward two days tells the whole run', () => {
+    expect(move([20, 21, 22], 2).first).toEqual(['Mon 20 – Wed 22 Jul LL moved to Wed 22 – Fri 24 Jul'])
   })
 })
 
@@ -501,6 +556,27 @@ describe('the scenario designer’s faults (★5, ★6, ★7)', () => {
 describe('the bell\u2019s one body for a war command (decisionTells)', () => {
   const day = '2026-02-03'
   const war = (recs: any): any => ({ wars: [{ period: { id: 'w1' }, recs }] })
+  it('D1142: moving both halves together tells each half with its own full dates', () => {
+    const state = war({})
+    const halves = (dates: string[]) => new Map([['bane', new Map(dates.flatMap(date =>
+      ['*LL', 'LL*'].map(code => [`${date}|${code}`, code] as const)))]])
+    const before = halves(['2026-07-20', '2026-07-21'])
+    const after = halves(['2026-07-21', '2026-07-22'])
+    expect(decisionTells('lw.move', state, state, before, after, 'stiff')).toEqual(['*LL', 'LL*'].map(code => ({
+      personId: 'bane', d: 'moved', code, from: '2026-07-20', to: '2026-07-21', destFrom: '2026-07-21', destTo: '2026-07-22',
+    })))
+  })
+  it('D1142: a request already told as approved or put back cannot also supply a move', () => {
+    const empty = war({})
+    const bid = (date: string) => war({ bane: { [date]: [{ id: 'r1', kind: 'request', code: 'LL', state: 'pending' }] } })
+    const leave = (...days: number[]) => new Map([['bane', new Map(days.map(d => [`2026-07-${d}|LL`, 'LL']))]])
+    const tells = (before: ReturnType<typeof war>, after: ReturnType<typeof war>) =>
+      decisionTells('lw.move', before, after, leave(20, 23), leave(21, 24), 'stiff').map(t => [t.d, t.from])
+    expect(tells(bid('2026-07-24'), empty)).toEqual([
+      ['approved', '2026-07-24'], ['deleted', '2026-07-20'], ['deleted', '2026-07-23'],
+    ])
+    expect(tells(empty, bid('2026-07-23'))).toEqual([['deleted', '2026-07-20'], ['putback', '2026-07-23']])
+  })
   it('his own change tells nobody; the same change by another tells him', () => {
     const before = war({ bane: { [day]: [{ id: 'r1', kind: 'request', code: 'LL', state: 'pending' }] } })
     const after = war({ bane: {} })

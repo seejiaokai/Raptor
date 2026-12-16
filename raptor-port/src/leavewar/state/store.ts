@@ -7,6 +7,7 @@
 // that skips these is invisible and unsaved.
 
 import { dayWhatIf, standingWhatIf, type DayWhatIf, type WhatIfLevel, type WhatIfWar } from '../engine/whatif'
+import { carriedShift } from '../engine/carried'
 import {
   addDays,
   isNonWorkingDay,
@@ -3298,13 +3299,23 @@ export function decisionTells(type: string, before: State, after: State, leaveBe
       evs.push({ d: rec.state === 'refused' ? 'refused' : 'putback', code: rec.code, date })
       lost.delete(l)
     }
-    /* what is left of the leave: a move pairs what went with what came, day for day; the rest went or came */
-    if (type === 'lw.move' && lost.size && lost.size === gained.size) {
-      const L = [...lost.keys()].sort(), G = [...gained.keys()].sort()
-      const delta = dayGap(dateOf(L[0]!), dateOf(G[0]!))
-      if (L.every((k, i) => dayGap(dateOf(k), dateOf(G[i]!)) === delta)) {
-        L.forEach((k, i) => evs.push({ d: 'moved', code: lost.get(k)!, date: dateOf(k), dest: dateOf(G[i]!) }))
-        lost.clear(); gained.clear()
+    /* D1142 — a move can land on its own days. Follow the whole leave of each kind and half, including
+       days held both before and after. A request already told above cannot also supply a move. */
+    if (type === 'lw.move' && lost.size && gained.size) {
+      const notation = (key: string) => key.slice(11)
+      const daysOf = (leave: Map<string, string>, code: string) =>
+        new Set([...leave.keys()].filter(k => notation(k) === code).map(dateOf))
+      for (const code of new Set([...lost.keys()].map(notation))) {
+        const beforeDays = daysOf(LB, code), afterDays = daysOf(LA, code)
+        const pairs = carriedShift(beforeDays, afterDays, { nearestFirst: true })
+        if (![...pairs].every(([from, to]) =>
+          (afterDays.has(from) || lost.has(`${from}|${code}`)) &&
+          (beforeDays.has(to) || gained.has(`${to}|${code}`)))) continue
+        for (const [from, to] of pairs) {
+          evs.push({ d: 'moved', code, date: from, dest: to })
+          lost.delete(`${from}|${code}`)
+          gained.delete(`${to}|${code}`)
+        }
       }
     }
     for (const [k, code] of lost) evs.push({ d: 'deleted', code, date: dateOf(k) })
