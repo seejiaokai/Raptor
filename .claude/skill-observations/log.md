@@ -296,3 +296,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** The opening line says: if `git status --short --untracked-files=no` shows changes you did not make, add a separate worktree and work only there. A chat folder made by the lean copy leaves out the walk pictures by design (D2290), so git status always lists thousands of deleted pictures under `raptor-port/docs/img/` — about 30,000 lines here. Read literally, every new chat in such a folder must move out, to a folder outside its own session where the one-checkout hook refuses its writes. Chat 448 judged the pictures to be the lean copy's and stayed, but the line gave no way to tell.
 **Suggested improvement:** In the skill's opening-line template, make the check `git status --short --untracked-files=no -- . ':!raptor-port/docs/img'` (or say "changes other than the left-out walk pictures"), so only real edits trigger the move.
 **Principle:** A check written into a handoff must exclude what the environment changes on purpose, or the next reader either obeys a false alarm or learns to ignore the check.
+
+### Observation 1534: A page builder told to check every claim in the app or code caught a wrong design example before he saw it
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** Chat 451 — the round-13 questions page for the draft count (S10–S14), built by Astra from a fresh Fable's list of open questions. (Numbered past 1533, the highest found on another open branch.)
+**Skill:** New skill candidate: questions-page work order
+**Type:** open-source
+**Phase/Area:** The work order for whoever builds a decision page from a design's open-questions list
+
+**Issue:** The design's open-questions list gave an example of today's behaviour (a removed qualification tick makes a published day read "pending" through its warning) that the code does not do. The builder was told "state nothing as fact you have not checked in the app or the code" and to report anything that contradicts. It set the case up, saw the count come from a different source, read the code, reworded the question and said so. The host confirmed in the code and sent one small fix (the picture still mixed in an already-settled case).
+**Suggested improvement:** Every work order for a decision page carries the two lines as standing text: set each "today" case up through the app and check it in the code; report any claim of the source that the app or code contradicts instead of wording it. The host then confirms each such report in the code before publishing, and corrects the design note in the same change.
+**Principle:** A decision page is only as true as the examples it shows; the builder who drives the real app is the cheapest place to catch a designer's wrong claim about today, if the order makes checking and reporting part of the job.
