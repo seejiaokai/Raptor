@@ -3703,3 +3703,34 @@ test('Blind 4 TargetClosedError during finishWalk zero is printed and leaves the
   assert.equal(passedRuns(root), 1)
   assert.match(r.stderr, /\(ignored: the walk was closing its browsers\)/)
 })
+
+test('Blind 4 a closed error after a forced ending still fails the walk', t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`
+    const { endWalks } = await import('./scripts/pc-places.mjs')
+    await open('slow')
+    void endWalks()
+    await Promise.reject(Error('page.click: Target page, context or browser has been closed'))
+  `, { preload: true })
+
+  assert.match(r.stderr, /page\.click: Target page, context or browser has been closed/)
+  assert.equal(r.status, 1, r.stdout + r.stderr)
+  assert.equal(pc.snapshot().free, 12)
+  assert.equal(passedRuns(root), 0)
+})
+
+test('Blind 4 the real closed message during finishWalk zero is printed and leaves the pass alone', t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`
+    const { finishWalk } = await import('./scripts/handpass/walk-late.mjs')
+    await open('slow')
+    setTimeout(() => Promise.reject(Error('page.click: Target page, context or browser has been closed')), 10)
+    await finishWalk(0)
+  `, { preload: true })
+
+  assert.match(r.stderr, /page\.click: Target page, context or browser has been closed/)
+  assert.equal(r.status, 0, r.stdout + r.stderr)
+  assert.equal(pc.snapshot().free, 12)
+  assert.equal(passedRuns(root), 1)
+  assert.match(r.stderr, /\(ignored: the walk was closing its browsers\)/)
+})

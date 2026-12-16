@@ -604,8 +604,8 @@ export const walkCrashed = () => crashing
 function crashRoute(error) {
   if (process.listenerCount('uncaughtException') > 1) return
   // Closing a browser can reject a Playwright step still waiting on it.
-  // Excuse only that error, and only once shutdown has started.
-  if ([...live].some(group => group.ending) && (error?.name === 'TargetClosedError' ||
+  // A forced shutdown interrupts the script, so that error still fails the walk.
+  if ([...live].some(group => group.ending && !group.forced) && (error?.name === 'TargetClosedError' ||
       (typeof error?.message === 'string' && error.message.includes('Target page, context or browser has been closed')))) {
     console.error(error?.stack ?? error, '(ignored: the walk was closing its browsers)')
     return
@@ -857,7 +857,10 @@ export async function bookWalk(pc = (local ??= createPC()), port) {
       const key = (process.platform === 'win32' ? '\\\\.\\pipe\\' : tmpdir()+'/')+'walk-'+randomUUID()
       group.ticket = ticket
       const pipe = createServer(socket=>acceptChild(group,socket))
-      function end(code) { return group.ending ??= shutdown(code) }
+      function end(code) {
+        if (!group.ending && typeof code !== 'number') group.forced = true
+        return group.ending ??= shutdown(code)
+      }
       async function shutdown(code) {
         const exitCode = (typeof code === 'number' ? code : process.exitCode) ?? 0
         group.stopped = true
