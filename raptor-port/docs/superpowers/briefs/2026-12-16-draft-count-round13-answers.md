@@ -86,3 +86,6 @@ until he has chosen.
     day template applied, undo lines with what they reversed; Everything only — leave balances, grades, OIL awards given
     by hand, refusals of bids never approved, Inputs calendar notes, documents, the LATE mark, other Quals ticks, a plan
     created.
+21. *"fable what do u think of this categorisation. do u think leave war should also have a history button that
+    categorise only things related to leave war?"* — a fresh Fable asked (the sort in 20; the Leave War button is the
+    filed idea [HIST-PER-PAGE], D349); not yet a choice.
