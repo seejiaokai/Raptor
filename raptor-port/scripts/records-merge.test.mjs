@@ -976,3 +976,12 @@ test('skill log: a note both sides added under a different day on each side leav
   assert.equal(r.code, 2, r.out)
   assert.equal(c.read(L), before)
 }))
+
+/* pins: the same note under ONE number at different places in one day leaves the log — round 2 settled this shape and
+   moved this branch's "mine" after note 10 (round 3's Opus reader, E6; added by the host, chat 443) */
+test('skill log: a note both sides added under one number, at different places in one day, leaves the log whole ([RECORDS-MERGE-SAME-ADD] round 3, reader E6)', withRepo({ [L]: LOG0 }, c => {
+  const ten = obs(10, 'ten', 'body ten'), S = obs(11, 'shared', 'S body')
+  assert.equal(c.sides(x => x.write(L, LOG0.replace(ten, S + obs(12, 'mine', 'x') + ten) + obs(13, 'tail', 't')), x => x.write(L, LOG0 + S)), 1)
+  const before = c.read(L)
+  leftWholeForPlace(c, before, c.run())
+}))
