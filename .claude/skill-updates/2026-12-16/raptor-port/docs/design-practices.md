@@ -162,7 +162,7 @@ writes to him (D835), is a step not yet taken — stated on the How we work page
   the week or the board's dense grid, none on something done many times a minute: there the changed thing is the
   feedback. For a reader who asked for less motion it still shows, steady, and goes without its fade.
   Keep existing spoken words. Add, check, walk or test no screen-reader output (D3071). Keyboard focus
-  stays where §2 puts it — back on the button that opened the window.
+  stays where §2 puts it — back on the button that opened the window — and is not moved to the new thing.
   **For a new action, its feedback is designed with it and drawn in its picture (D541):** what changes, where the eye
   lands, the mark and where the keyboard is left. Only then is a note weighed against
   the three cases. **A note already built that none of the three cases covers is a delete candidate** (the point
@@ -627,8 +627,11 @@ state nobody drew.
 
 *From both collections' review formats; the roll-call's "no blank cells" (`bug-check-order.md` §6).*
 
-- Before drafting, reconcile carried items and readings against the last page and newer rulings. Search by
-  visible name, routes and opposite outcome across live branches. Record the terms and each result: answered,
+- Before drafting or recommending a follow-up, reconcile carried items and helper readings against the last
+  page and newer rulings, including today's. Open the area page of every source file the fix touches.
+  On `main` and each open branch for the area, search the full rulings rows with the shell's grep for the
+  part's on-screen name, each control or gesture that reaches it, and the opposite outcome. Correct any
+  conflict with a settled ruling before asking. Record the terms and each result: answered,
   moved (name its item), dismissed with reason, or still to ask. Keep unresolved readings visible. Recheck
   a follow-up's recommendation and say why it changed. A builder's default settles nothing.
 - Verify claims about today, including a reviewer's premise or a presumed default. Say what was tried and

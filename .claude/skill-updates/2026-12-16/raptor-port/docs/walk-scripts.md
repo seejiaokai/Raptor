@@ -16,7 +16,7 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   not a library: prove a borrowed helper's first step against the present screen before building a fixture on it.
 - For the browser checks open the Finish row of `.claude/skills/SUPERPOWERS-VENDORED.md` change 10.
   Verify a reused build against its source revision and local changes. If uncertain, rebuild under shipping rules.
-  Match each served bundle to the expected one or stop with both names. Read quoted labels from that build.
+  Read quoted labels from that build.
 - Check readiness and that the assigned port belongs to the process and folder started. Give blind judges neutral
   addresses. Log and stop only your own servers after trials and runs, checking leftovers before starting again.
 - Run a frozen copy when editing the next script. Bound each run and browser shutdown. Print counts and exit
@@ -27,8 +27,8 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   serve this build: the hashed bundle name in the index page it serves equals the local build's. Check a port is free
   before pointing a run at it (`docs/gates-and-deploy.md`). Better still, serve the frozen folder from inside the test
   browser, as §8 does — no port and no server to start, and several walkers share one build. **Every new walk library
-  takes its build folder and its picture folder from settings from its first line**, so an old script re-runs unchanged
-  into a new folder and never over the run it is compared with (3 Nov 26).
+  takes its build folder, expected bundle name and picture folder from the round's settings.** Never hard-code
+  a bundle name. On mismatch print both names and stop. Re-run unchanged into a fresh picture folder (3 Nov 26).
 - **A walk served by a real server takes the port given out, never one it picks** ([PC-PLACES] step 2, D3994; a build
   served from inside the test browser, §8, needs none): `node scripts/gatelock.mjs port --who "<branch> — <walk>"`
   prints a free port from 4600–4649, held for this chat until freed, 12 hours at most; serve the build there
@@ -55,7 +55,6 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
 ## 2. The walker's brief
 
 - Supply roll-call ids. Return each id with what showed, worked and was painted, the scenario and picture.
-  Return the whole report in the reply. The host saves and checks each copy before counting it.
   After restart verify ownership and resume required refreshes or reacquire before resuming work.
 - **It names this file, and carries the machine's traps itself** — a helper loads none of the host's memory. A script
   is written to a file with the file tool and run from there, never passed inline to the shell: backslashes are lost
@@ -71,8 +70,9 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   the brief's take-off button was not on the board, and the card with "Accept" sat in a folded panel; the host's own
   browser test of the route failed three times on exactly those steps before anything of the app was wrong).
 - **Scope and stopping:** the number of scenarios; one picture per assertion that matters; "stop and report after N
-  failed attempts at one gesture"; "send your report ONCE, after stopping every script and browser you started". The
-  report goes to a named file, and the hand-back message is a short summary. A walker's cost is its own token count
+  failed attempts at one gesture"; "send your report ONCE, after stopping every script and browser you started".
+  Return the whole report in the final reply. Also write it to the named file where permitted. The host saves
+  the reply if necessary and verifies the saved report before counting it. A walker's cost is its own token count
   (the harness's figure): a reading of his allowance needs the host silent for the whole window, so promise one only
   when it can be.
 - **A window that opens on a filtered view** names, in the brief, the view it opens on and the one to press to see
@@ -459,8 +459,8 @@ A refactor, a storage-only change, "leave the other sizes exactly as they are":
 The rule is the order's §8, item 4. The runners are `scripts/handpass/breaks.mjs` and `breaks-browser.mjs`, each fed a
 list.
 
-- Use the actual project runner and options. Start green, break each layer alone and require the right
-  assertion to fail. A hidden backstop needs a direct test. Restore in a finally step and compare bytes.
+- Use the project's actual runner and options. Give a hidden backstop a direct test. Restore in a finally
+  step and verify the original bytes.
 - Isolate timed-out files under the same break. Inspect individual timings and leftovers before blaming speed.
   For repeat claims compare matched assertions. A break caught only by the candidate disproves removal.
   A stronger survivor alone does not prove a repeat. Keep all of D3950's checks and show him the list first.

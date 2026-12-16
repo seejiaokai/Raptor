@@ -166,14 +166,15 @@ nothing.
 
 1. the harm exists only in data **already stored**, AND
 2. the code is **already correct going forward**.
-For saved comparisons, recompute a new snapshot after a date, posting or setting changes without an edit.
-If this alone causes false divergence, new data is affected. Include this question in the reader's brief.
 
 If the app would do the same thing again to NEW data, it is a real finding and
 this section is irrelevant to it. **"Pre-existing" alone is NOT this rule** —
 §4's own warning still stands, that the dangerous category is old code a new
 feature has just made reachable. The test is about the DATA's future, never about
 the defect's age.
+
+For saved comparisons, recompute a new snapshot after a date, posting or setting changes without an edit.
+If this alone causes false divergence, new data is affected.
 
 **What it cost to learn.** One session spent about 25 minutes building a sentence
 that can never fire again once the data is cleared (`OIL_OLD_BLOCK`: a day
@@ -206,6 +207,8 @@ the walk. **"Clean" from a reviewer means "this reviewer found nothing" — neve
 
 **Who reads the finished code now (D4128).** This applies in §4a and §5 too. Older staffing examples below are history where they differ.
 Follow How we work §Models and readers for roles, fix rounds, stops and owed reads (D4070, D4128, D2232).
+If his answers change an important plan after both blind reads, one fresh reader checks only the rewrite
+against his answers and the rest of the plan before building. Guide changes keep one round (D4171).
 Both scenario designers stay (D4056). Astra also walks medium and high risk, Sonnet signs off (D4001).
 At low risk one Astra covers both jobs. At medium risk two fresh Astras read blind, then Opus uses their reports.
 At high risk two Astras, Fable and Opus read blind. Opus covers security. Keep the multi-squadron and database
@@ -311,16 +314,14 @@ Also: demand **exact, step-by-step fix instructions per finding**, not a directi
 **explicit negatives** ("I checked X and found nothing") — a confident all-clear from one model on
 an area the other found a defect in is the cheapest possible pointer to a real bug.
 
-**Never show either model the other's conclusions before both reports exist** — nor any copy or summary of them
-anywhere a reader can open, the handoff note included: until every reader has reported, they stay in a scratch folder
-outside the checkout (8 Nov 26). A blind reader's brief also says that a handoff block pasted into it after its own
+**Keep reports and summaries outside the checkout and out of every blind reader's reach.** Give medium-risk
+Opus both completed Astra reports (D4128). A blind reader's brief also says that a handoff block pasted into it after its own
 compaction is not read, and is named in its report — the start hook pastes the branch's block into any chat that
 compacts (`[READER-COMPACT-HANDOFF]`); the host sizes a read to finish before the reader would compact. Blindness is
-what a reader can reach, not what its brief tells it not to open: when the version under review is not the branch head,
-or the branch already holds another reader's report or a revision built from it, the reader runs in an exported copy of
-that commit, from which the branch's handoff block and the round's builder briefs, reports and evidence sheet are taken
-out (the recipe's step 2; the recipe: `docs/codex-guide.md`, "Reading a commit that is not the branch head"), and the saved report's
-head says so (7 Nov 26; the ready script is `[CHECK-TOOLS-HARDEN]` (g)).
+what a reader can reach, not what its brief tells it not to open: give each blind reader a separate exported copy.
+Remove and verify exclusions from this and earlier rounds, including summaries, before startup. Follow
+`docs/codex-guide.md`, "Reading a commit that is not the branch head", including the report opening
+and host check (automation filed as `[CHECK-TOOLS-HARDEN]` (g)).
 
 **Before a brief leaves** — a brief is the one place a wrong sentence is multiplied by every reader of it:
 - Read back the saved brief before launching in a separate step. Ask for a whole final reply. Name a job-specific
@@ -501,7 +502,7 @@ This order adds checks; it never removes one of Claudex's.
 
 | Claudex stage | What it is | What this order says about it |
 |---|---|---|
-| **Plan review** — challenge before code | The pre-build red team | §4 rank 3. For important plans keep the two blind readers and their one round (D4128). The design loop's separate cap stays. |
+| **Plan review** — challenge before code | The pre-build red team | §4 rank 3. For important plans keep both blind readers and their one round, then §4's narrow check if his answers change the plan (D4128, D4171). The design loop's separate cap stays. |
 | **Build** — assigned implementer | — | Keep the approved implementation in the assigned session. Use How we work §Models and readers for permitted roles (D4070). |
 | **Final inspection** — fresh readers | The post-build code read | §4 rank 2, with the steps below. |
 | *(nothing)* | — | **Claudex has no step that runs the app.** That is the gap this order fills, and it is where every defect the owner found tonight lived. |
@@ -627,8 +628,11 @@ regression: a step whose premise the fix itself consumed (nothing unsaved is lef
 on top of the window it used to hide behind) is walked again with a fresh premise, not reported.
 
 **A fix is new code.** Give fresh readers just the fix and the findings it answers, at the seats and rounds
-in How we work §Models and readers (D4128). Record the last round and any residue. A recurring fault or
-a design objection from Fable stops patching for a fresh Fable rethink. "All
+in How we work §Models and readers (D4128). Ask "is each fix right and complete, and what did it break beside it?"
+Repeat on each round's fixes for at most about three rounds (the agent's cap). The sheet says which round
+was last and what carries the rest. At that point record what must be fixed, what can be filed and what
+must stay unchanged until proved. Keep every required final read. A recurring fault or Fable's design
+objection stops patching immediately for a fresh Fable rethink. "All
 findings fixed" is a claim about the findings, not about the fixes. **A fix that turns a refusal into a skip, a block
 or a lasting state** lists every twin path (undo AND redo, add AND remove) and every step that can sit behind the blocked
 one and still pick it, each with a test, before it is called complete (22 Oct 26: the read's fix unjammed Undo; the
@@ -720,8 +724,9 @@ inside the puck, over exactly the strip the mark occupies (column 3).
   with a test for each.
 - **A component that gains a second home on a page** (a hidden form kept mounted counts) has its tests' queries
   scoped to their container in the same change.
-- For a replaced or split record, list each holder of its old address. Save twice through each.
-  Include records adopted before the command, writes during delivery and later flushes. Await the final write.
+- For any change to what is saved, before building, list and test writes inside the command, records adopted
+  from before it, writes during delivery and later flushes. Await the final write. For a replaced or split
+  record, also save twice through every holder of its old address.
 - Before changing a wait or reload, map states × actors × event orders against the rulings. Test each cell's
   action and visible result. Ask readers which cells are missing.
 - **A storage change adds a column per writer:** on its FIRST write, and when it re-places a list, does it write ONLY
@@ -1286,11 +1291,11 @@ Verify inclusion in the pipeline type check. Name any file it skips.
 - Before relaxing a check list all its refusals. Test each surviving one beside the new allowance and
   name the nearest misuse in the fix brief. Trace shared guards through callers and seed readers.
   Distinguish changed expectations from incidental fixtures. Never edit files under a running check.
-- For ordering claims exhaust small permutations and their reversals. For generated cases use safe integer
-  arithmetic and assert input diversity, bounds and path visits. Compare old and new against independent
+- For ordering claims exhaust small permutations and their reversals. For generated cases assert input
+  diversity, bounds and path visits. Compare old and new against independent
   expectations, counting fixes and new failures separately. Try a large input too.
-- When tests are the deliverable, budget for repeated break runs. Specify the fallback for unproved claims
-  up front and have readers run the breaks (§4). Keep every required review.
+- When tests are the deliverable, size the plan for at least two read-and-fix rounds and state before the
+  first read what is fixed, what is filed and what falls back to the safe state. Have readers run the breaks (§4).
 
 1. **Tests loop over the roll-call, never over one fixture.** A test of a mark walks every KIND of
    seat and asserts each by name. Where an invariant must hold for every output of one central function, attach

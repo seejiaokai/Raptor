@@ -300,7 +300,9 @@ Before driving use the intended checkout's absolute build path and match the ser
 - The host checks every picture and line against the rulings, then publishes (D4071).
 - Build the page from completed pictures, checking actual subjects and dates. Give retakes new paths and
   reopen those files beside their measurements. On the served page start at the top at phone width:
-  check hidden overlays really hide, links open separately and switches work with styles defined in the page.
+  check hidden overlays really hide. Keep styles in the page and switch classes or variables only.
+  Test that picture links open separately (`target="_blank"`) and no script adds a style element or
+  stylesheet. Test every switch on the served page.
 - Compare the final cards and images to the reviewed text. Send changed questions, explanations and choices
   through Astra (D4038). Trace new app words to their one fresh Fable pass, including lines added during assembly.
   Check unchanged words still fit. Record who checked the final copy (D2441, D3470, D4071).

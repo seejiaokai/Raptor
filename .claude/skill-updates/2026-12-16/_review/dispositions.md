@@ -2,6 +2,9 @@
 
 At start 279 headings, 196 marked OPEN and 16 without a status (including the untitled 1158). The other 67 are ACTIONED.
 The host then added 1383. The checked queue now covers 213 of 280 headings.
+Counts (213): 166 draft, 10 already reflected, 30 backlog, 7 close, 0 his choice.
+After the reads there were 164 drafts and two choices. D4171 and D4172 moved 1184 and 1351 to draft.
+Q3 concerns a separate backlog decision and adds no observation.
 The review procedure counts a missing status as open. D73 keeps 120 and 122 open even after review.
 Skill is the subject from the log, shortened. Where a guide is named, use its draft for draft rows and its live text for quotations.
 SH = session-handoff, ON = overnight, MOCK = brainstorming/mockups-on-the-real-app.md, TO = task-observer.
@@ -41,7 +44,7 @@ Brackets name backlog items. See _docs/OUTSTANDING-items.md for the text to file
 | 1140 | overnight | draft | ON Part 2 and GD source scans. Discover affected scans, check browser test discovery and files available on the runner. |
 | 1141 | overnight | draft | ON Part 2 and GD source scans. Discover affected scans, check browser test discovery and files available on the runner. |
 | 1142 | overnight | backlog | CT night wait. Measure whether the keep-awake hold survives a silent timer before changing waits. |
-| 1168 | session-handoff | close | A one-off publishing refusal confers no standing force-push permission. Normal previews follow shipping. Never assume an override. |
+| 1168 | session-handoff | close | The Pages force-push step is gone. Previews come from the pull request's own run, and a chat never pushes gh-pages by hand (shipping-steps). |
 | 1183 | session-handoff | draft | SH opening line. Wait for trimming, recheck state and stop on a failed switch before setting tracking. |
 | 1254 | session-start | draft | SH opening line. Wait for trimming, recheck state and stop on a failed switch before setting tracking. |
 | 1258 | session-handoff | already reflected | HW Secrets and the repo “Remove only the link first, then install again” (D4121). The guard is the proposed remedy. |
@@ -54,7 +57,7 @@ Brackets name backlog items. See _docs/OUTSTANDING-items.md for the text to file
 |---|---|---|---|
 | 984 | the bug-check order | already reflected | D2232 “no other reader takes its seat” for this build’s stopped fix read. BC §4 “its log is read for claims”. Never reword to retry. |
 | 986 | bug-check order | close | D4128 requires only the fix in later rounds. No extra original-file seat. A clean fix read says nothing about untouched code. |
-| 988 | claudex-loop | draft | CG exported copy steps 1–2 and 5. Separate clean copies before startup, identify exclusions and disclose exposure. |
+| 988 | claudex-loop | draft | CG steps 1–2 and 5. Keep each exported copy free of earlier and current conclusions, including revision summaries. Verify exclusions and report openings. |
 | 1185 | claudex-loop | draft | CG exported copy steps 1–2 and 5. Separate clean copies before startup, identify exclusions and disclose exposure. |
 | 1301 | blind-code-read | draft | CG exported copy steps 1–2 and 5. Separate clean copies before startup, identify exclusions and disclose exposure. |
 | 991 | overnight | draft | BC §8 and ON Part 2. Replay each claimed failure in an isolated copy, verifying the intended assertion before and after. |
@@ -65,16 +68,16 @@ Brackets name backlog items. See _docs/OUTSTANDING-items.md for the text to file
 | 1054 | the bug-check order | draft | BC §4. Require the cited version and check the original picture or words independently. |
 | 1093 | design-agreement | draft | DP §8. For requested joint design advice, compare independent proposals against shared facts and show unresolved alternatives. Separate from blind reviews. |
 | 1108 | claudex-loop | draft | CG steps 2 and 5. Physically exclude reports before startup, record exposure. A prompt alone cannot undo an earlier read. |
-| 1184 | writing-plans | his choice | Q1. A further reader for rewritten plan sections would change the one-round rule (HW Models and readers, D4128). |
-| 1204 | bug-check order | draft | BC §8. Budget for repeat breaks and define the safe fallback before testing proof code. D4128 still determines reads. |
+| 1184 | writing-plans | draft | BC §§4 and 4a. Q1 A (D4171). One fresh reader checks only changes to an important plan prompted by his answers after both reads. |
+| 1204 | bug-check order | draft | BC §8. Plan at least two read-and-fix rounds for test work. Before the first read state what to fix, file or return to the safe state. Have readers run the breaks. |
 | 1241 | copy-lifecycle | backlog | [COPY-CLEANUP-STEPS] covers exported and working copies. D3373 defers disposal to after live merge, preserving results. |
 | 1255 | requesting-code-review | draft | BC §4. Fictional examples only, host checks names and handles before publication. |
 | 1272 | rule-wording loop | close | A third-round switch would normalise repeated open reads. D1761 and D4128 keep one round for guides. Dispatch checks covered with 1345. |
 | 1277 | rules-chain-restate | draft | CG step 1. Compare exact commits and verify the patch manifest before giving it to a reader. |
-| 1279 | overnight | close | D4128 controls recurrence and final rounds. No automatic demotion of failed guards or tests after two reads. |
+| 1279 | overnight | close | The cap of about three rounds in §5 stays, and D4128 sets the seats per round. A stopping rule by severity would change D23 and is not taken. |
 | 1302 | blind-code-read | draft | CG step 3. Start each independent read when its own verified copy is ready, time preparation. Keep dependencies separate. |
 | 1326 | blind-builder-trial | draft | CG When you build. Strip hindsight from blind repeat orders, reserve later faults for judging. |
-| 1335 | codex-build-order | already reflected | CG When you build step 3 “the order on Astra’s input, never as an argument”. Verify delivery with 1345. |
+| 1335 | codex-build-order | draft | CG exported copy step 4. Send the brief through file input and verify delivery of both ends on each new route. |
 | 1336 | requesting-code-review | draft | BC §4. Read the saved brief back before launch. Require portable proofs identifying the checkout. |
 | 1345 | requesting-code-review | draft | BC §4. Read the saved brief back before launch. Require portable proofs identifying the checkout. |
 | 1342 | claudex-loop:codex-build | draft | CG When you build. List allowed files and exact checks on fixes, compare all paths and stop unplanned expansion. |
@@ -145,10 +148,10 @@ Brackets name backlog items. See _docs/OUTSTANDING-items.md for the text to file
 | 1060 | overnight | draft | ON Part 2. Decide resource needs at sizing under current shipping rules. No invented five-minute wait (D228, D3994). Number checks stay in the short form. |
 | 1062 | bug-check order | draft | BC §6 and CK step 8. Trace stale addresses through consecutive saves after replacement. |
 | 1065 | test-driven-development | draft | BC §8. Exhaust small orderings with reversal before selecting examples. |
-| 1066 | walk-scripts | already reflected | WS §1 “takes its build folder and its picture folder from settings”. The identity check is strengthened with 1096. |
+| 1066 | walk-scripts | draft | WS §1. Supply the expected bundle name and both folders per round. Stop on mismatch with both names. |
 | 1068 | walk scripts | already reflected | WS §4 “once on a screen known to be clean and once on one known to be changed”. An always-failing check cannot qualify. |
 | 1069 | walk scripts | draft | WS §1. Bound serial runs and browser shutdown, exposing timeouts and exit codes. |
-| 1075 | walk-scripts | close | D2752 supersedes the incident. Walk scripts are excluded from React Doctor. No new lint exception. |
+| 1075 | walk-scripts | close | GD Now. Corrected the stale line. React Doctor excludes walk scripts (D2752), so they need no new exception. |
 | 1096 | build-comparison runs | draft | WS §1. Verify process, readiness and served bundle against the intended build. Keep judging addresses neutral. |
 | 1329 | blind-builder-trial | draft | WS §1. Verify process, readiness and served bundle against the intended build. Keep judging addresses neutral. |
 | 1100 | walk-script writing | draft | WS §4. Select exact controls, log the actual label and check before reporting no effect. |
@@ -160,7 +163,7 @@ Brackets name backlog items. See _docs/OUTSTANDING-items.md for the text to file
 | 1124 | session-handoff | draft | BC §5 re-walk and WS §6. Find scripts by old words and routes, reconcile with latest decisions before replay. |
 | 1239 | walk-script upkeep | draft | BC §5 re-walk and WS §6. Find scripts by old words and routes, reconcile with latest decisions before replay. |
 | 1125 | walk-script writing | draft | WS §3. Capture and restore the entire setting and frame disappearance by stable labels. |
-| 1146 | accessibility walk | close | D3071 forbids new spoken-output walks and tests. Preserve keyboard checks and existing words. DP §1 corrects the stale instruction. |
+| 1146 | accessibility walk | close | DP §§1–2. Corrected the stale screen-reader instructions under D3071. Keep existing spoken words and keyboard checks. No new spoken-output work. |
 | 1174 | bug-check-order | draft | WS §4. Measure all affected widths and row counts, assert only required relationships. |
 | 1179 | walk-scripts | draft | WS §4. Measure all affected widths and row counts, assert only required relationships. |
 | 1182 | test-driven-development | draft | BC §8. Isolate slow new cases first, then run the required checks. |
@@ -171,8 +174,8 @@ Brackets name backlog items. See _docs/OUTSTANDING-items.md for the text to file
 | 1243 | history-rewrite | draft | GD How the gates lie. Independent keep list and per-path byte proof before irreversible work, inspect intervening history. |
 | 1271 | proving a guard change both ways | draft | WS §9. Break one layer at a time through the actual runner and verify restoration. |
 | 1331 | test-driven-development | draft | WS §9. Break one layer at a time through the actual runner and verify restoration. |
-| 1291 | plan-read-before-stored-change | draft | BC §6 and CK step 8. Cover adopted, immediate and deferred writes through final delivery. |
-| 1303 | state-machine-fix-brief | draft | BC §6 and CK step 8. Rule-derived state, actor and order table before changing wait or reload logic. |
+| 1291 | plan-read-before-stored-change | draft | BC §6 and CK steps 6 and 8. Before building, cover adopted, immediate and deferred writes through final delivery for every save change. |
+| 1303 | state-machine-fix-brief | draft | BC §6 and CK steps 6 and 8. Rule-derived state, actor and order table before changing wait or reload logic. |
 | 1323 | test-driven-development | backlog | CT type check before push. A missed type check recurred despite skill guidance. BC §8 supplies the immediate route. |
 | 1324 | break-test triage | draft | WS §9. Isolate timeouts and classify assertion-level evidence in paired tests. D3950 still requires the full repeat proof. |
 | 1328 | prove-test-repeat | draft | WS §9. Isolate timeouts and classify assertion-level evidence in paired tests. D3950 still requires the full repeat proof. |
@@ -183,7 +186,7 @@ Brackets name backlog items. See _docs/OUTSTANDING-items.md for the text to file
 
 | Note | Skill | Disposition | Where or why |
 |---|---|---|---|
-| 983 | bringing main into a branch | draft | GD Now, bringing main in. Settle individual hunks, compare both deltas, restage fixes and verify the staged result. |
+| 983 | bringing main into a branch | draft | GD Now, bringing main in. Never take one whole side. Settle each hunk, compare both changes, test and verify the staged result. |
 | 1090 | merge-conflict resolution | draft | GD Now, bringing main in. Settle individual hunks, compare both deltas, restage fixes and verify the staged result. |
 | 989 | safe-doc-edits | draft | DB §2. Scoped exact-once changes, refuse repeat application and read back the result. |
 | 1024 | safe-scripted-edits | draft | DB §2. Scoped exact-once changes, refuse repeat application and read back the result. |
@@ -206,7 +209,7 @@ Brackets name backlog items. See _docs/OUTSTANDING-items.md for the text to file
 | 1110 | session-handoff | backlog | CT (m) and record integrity. Detect leftover markers, unmatched handoff boundaries and duplicate archive rows. |
 | 1188 | records-merge | backlog | CT (m) and record integrity. Detect leftover markers, unmatched handoff boundaries and duplicate archive rows. |
 | 1280 | merging main into a long-lived branch | backlog | CT (m) and record integrity. Detect leftover markers, unmatched handoff boundaries and duplicate archive rows. |
-| 1113 | merge-main-into-long-branch | draft | GD Now, bringing main in. Check conflict state, commit number repairs first, measure combined limits and rerun after merge. D4072 governs eligible raises. |
+| 1113 | merge-main-into-long-branch | draft | GD Now, bringing main in. Keep main's limits in the merge. Rerun the check, then raise any necessary page limit separately as notes and check again. |
 | 1116 | merge-main-records | draft | GD Now, bringing main in. Check conflict state, commit number repairs first, measure combined limits and rerun after merge. D4072 governs eligible raises. |
 | 1189 | parallel-branch overlap check | draft | GD Now, bringing main in. Check conflict state, commit number repairs first, measure combined limits and rerun after merge. D4072 governs eligible raises. |
 | 1192 | session-handoff | draft | GD Now, bringing main in. Check conflict state, commit number repairs first, measure combined limits and rerun after merge. D4072 governs eligible raises. |
@@ -226,10 +229,10 @@ Brackets name backlog items. See _docs/OUTSTANDING-items.md for the text to file
 | 1251 | build-variant isolation | draft | GD How the gates lie. Prove inclusion and absence in actual outputs, compare normal build hashes and check import effects. |
 | 1252 | ci-workflow-edits | draft | GD How the gates lie. Check launch conditions, container shell and failure exit before promising a workflow proof. |
 | 1325 | writing-plans | draft | GD How the gates lie. Check launch conditions, container shell and failure exit before promising a workflow proof. |
-| 1253 | merge-live follow-through | backlog | CT (y). Wait for expected runs on the exact commit and distinguish delayed, conflicted and failed. |
+| 1253 | merge-live follow-through | backlog | CT (y). Separate branch checks from live deployment. Wait for the exact revision and diagnose missing, conflicted or failed runs. |
 | 1256 | guarding-external-tool-answers | draft | GD How the gates lie. Require exact identities and reject ambiguous output. No round-based waiver of D4128. |
 | 1265 | bug-check order | draft | GD How the gates lie. Require exact identities and reject ambiguous output. No round-based waiver of D4128. |
-| 1283 | verification-before-completion | draft | GD How the gates lie. Require exact identities and reject ambiguous output. No round-based waiver of D4128. |
+| 1283 | verification-before-completion | draft | GD How the gates lie. Match exact paths in the intended entries. Test overlaps, identical names across folders and historical mentions. |
 | 1264 | archive-a-ticked-ruling | backlog | CT record mover. Validate related moves and retirements together, keeping the inventory check. |
 | 1268 | running a rehearsal or runbook from scripts | draft | WS §1. Run a frozen script while editing the next version. |
 | 1269 | guarded-push-rehearsal | draft | GD Now. Rehearse through the real guarded action and verify the outcome separately. |
@@ -243,6 +246,6 @@ Brackets name backlog items. See _docs/OUTSTANDING-items.md for the text to file
 | 1330 | writing rule and guide lines | draft | DB §2. Link activation to the real event. Check proposed citation changes mechanically before taking them. |
 | 1344 | claudex-loop:claudex-loop | draft | DB §2. Link activation to the real event. Check proposed citation changes mechanically before taking them. |
 | 1343 | public-run hygiene | draft | BC §4. Inspect public workflow values for identifying information before dispatch. |
-| 1351 | recording-rulings | his choice | Q2. Postponing final rule text changes immediate recording under D3484, D4037 and D13. No placeholder authorised. Numbering joins 1144. |
+| 1351 | recording-rulings | draft | SH Step 1. Q2 A with safeguards (D4172). Save each answer verbatim at once, finish the rules together before handoff, freeing room or use. After interruption finish them first. Numbering joins 1144. |
 | 1381 | records-search-by-cheap-model | backlog | [RULE-FILE-LESSONS] (f). Claim numbers before drafting. Use cited evidence and host verification for delegated record searches. |
 | 1383 | records-commit | backlog | CT (x) already asks for a commit conditional on the check’s own exit. Add this redirected-output case to its proof. |

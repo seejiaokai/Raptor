@@ -16,6 +16,10 @@ The old wording of this file, its stories with it: `raptor-port/docs/archive/ses
 
 ## Step 1 — write this chat's block in `HANDOFF.md`, every time
 
+In a questions round, save his exact words in the project immediately after each answer. Astra writes the
+rules together at the round's end. Finish them before any handoff, before saving the chat to free room and
+before using an answer. After a sudden stop, the next chat finishes those rules first (D4172).
+
 The ONE handoff is `HANDOFF.md` at the repo root (D140): `## Now` holds one block per open chat's branch,
 `## Next, in order` the project's order, then the standing facts. His instruction: the handoff notes go into the repo,
 so the next chat just pulls and reads. The structure every fact follows: `.claude/rules/doc-structure.md`.
@@ -28,6 +32,8 @@ tests that read documents run first, under the merge lock, and said in its repor
 D1737 for a diet step only rewriting or shortening his rulings once blind reads find no meaning changed. Report the
 rewrites and limit raises. Unattended notes wait unless he gave "auto merge live" (D1980). Working guides still
 need "merge live". For a ready app change awaiting his look, give its GitHub preview, Vercel only on request (D3356).
+So most sessions end on "pushed, PR open, awaiting merge live". Hand him the GitHub preview link and say so
+in chat. **That is the NORMAL end state, not an Unfinished item.**
 
 "Unfinished" means any of: work not yet pushed or not yet handed to the owner, a gate that is red or was never run, a
 half-applied edit, a question the owner never answered, a half-finished piece of work THIS session deliberately
@@ -72,19 +78,19 @@ stopped on, or a PR left under `subscribe_pr_activity` watch.
 itself puts the new chat on its branch, then "Read `HANDOFF.md` — the `claude/<branch>` block under `## Now` — then …".
 
 - **He picks nothing; he only pastes (D975; this wording approved, D976).** The new-chat screen has no branch or
-  worktree picker: each new chat starts in a fresh worktree on a fresh branch of its own. So the opening line does the
-  switching:
-  keep new working copies in the chat’s D folder (D3373). Wait for initial trimming to finish and reread status.
-  On an index lock, wait and recheck,
-  never remove it. If still busy, stop. Continue to tracking and pull only after a successful switch.
+  worktree picker: each new chat starts in a fresh worktree on a fresh branch of its own. Keep new working copies
+  in the chat's D folder (D3373). So the opening line does the switching:
   - **A NEW job:** "run `git fetch origin` and check this branch is level with `origin/main`" — never "git pull",
     which pulls nothing on a branch with no upstream; "git pull" is for a chat continuing a pushed branch.
   - **A fresh chat that continues THIS chat's branch:** "Switch this chat to the branch `claude/<name>`:
-    `git fetch origin`, `git switch claude/<name>`, `git branch -u origin/claude/<name>`, `git pull --ff-only`. If the
+    `git fetch origin && git switch claude/<name> && git branch -u origin/claude/<name> && git pull --ff-only`.
+    If git reports `index.lock`, or status lists pictures as deleted while the copy is being trimmed, wait
+    until the lock goes, then re-read status. Never delete the lock. If still busy, stop. Otherwise retry
+    the chain only when the copy is clean. If the
     switch is refused because another checkout holds the branch, release it there only if that checkout — the folder
     git names in the refusal — has no uncommitted changes (`git -C <that folder> status --porcelain` prints nothing)
     and is on the same commit as `origin/claude/<name>` (`git -C <that folder> rev-parse HEAD` equals
-    `git rev-parse origin/claude/<name>`); then `git -C <that folder> switch --detach` and switch again. Otherwise
+    `git rev-parse origin/claude/<name>`); then `git -C <that folder> switch --detach` and retry the chain. Otherwise
     stop and tell him which folder holds it and why it was left alone." The `-u` line matters: git's `push.default`
     here is `upstream`, so a branch left tracking `origin/main` pushes to main.
   - **A branch that has just merged:** never named.
@@ -92,7 +98,8 @@ itself puts the new chat on its branch, then "Read `HANDOFF.md` — the `claude/
   sentence whole, its condition and its write test with it, never the fallback alone as an order:** "First list the
   live chats (`ListAgents`; where this chat has no such tool, say whose the folder is cannot be checked, and take the
   worktree below) and say where you are: `git branch --show-current`,
-  `git status --short --untracked-files=no`, level with `origin/main` or not. If a live chat already holds this job —
+  `git status --short --untracked-files=no`, level with `origin/main` or not. Before judging changes or switching,
+  wait for initial trimming to finish and reread status. Bound the wait and stop if still busy. Never delete the lock. If a live chat already holds this job —
   the block's writer, or one opened with this same line — message it before any heavy read. If that shows changes you did not make,
   or another live chat works in this folder, do not switch branches here: a new job runs
   `git worktree add --no-track -b claude/<new-name> D:/raptor-work/<chat>/<short> origin/main`, a continuing
@@ -108,7 +115,8 @@ itself puts the new chat on its branch, then "Read `HANDOFF.md` — the `claude/
   and says which parts wait on him: a priority-list line says what an item is, not what it needs.
 - Check the job and any claimed overlap against current branch diffs, open requests and merged history by item.
   Confirm it is still open before recommending it or repeating another chat's housekeeping. Contact active owners.
-- A number is a hint. Compare main's handoff, branch reservations and recent commit subjects with live titles.
+- **A chat number in it is a hint:** "the next free number in `main`'s `HANDOFF.md` when you start (was N at <time>)".
+  Compare main's handoff, branch reservations and recent commit subjects with live titles.
   Reserve distinct numbers when starting several chats. Recheck, title and announce each at the start (D1744, D3351).
 - Verify pending questions on the actual page. Give the link and say he answers in chat. When his answers are due, ask for them first. Across accounts, name the project source so an inaccessible page can be republished from it.
 - **Ready to paste means it goes out UNCHANGED:** never put a choice inside it as a `<a / b>` slot — he will send it

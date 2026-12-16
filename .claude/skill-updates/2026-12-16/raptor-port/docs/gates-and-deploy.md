@@ -338,9 +338,11 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   live" (`.claude/rules/shipping.md`).
 - **Before joining branches**, check mergeability if runs are absent. Compare all new ruling numbers on
   both sides. Commit this branch's necessary renumbering before the records merge reads the tip.
-  Check the combined size against each shared limit. Rerun the document check after the merge commit.
-  Respect D29's separate documents pass and D3601/D4072 for actual page raises.
-- For code clashes resolve the hunk and compare the result against both branches' intended changes.
+  Check the combined size against each shared limit. Commit the merge with every limit as `main` had it.
+  Rerun the document check after the merge commit. Then raise any rulings page limit the joined lines need
+  in a separate notes-only commit (D29, D3601, D4072). Check again.
+- For code clashes resolve the hunk, never `--ours` or `--theirs` on a whole file. Compare the result
+  against both branches' intended changes.
   Test affected files before cutting reader copies. Restage later fixes and check the staged diff and status.
 - **Bringing `main` in: the settle step for the record files** ([MERGE-ONCE-RECORDS], 8 Nov 26, his D1930). After
   `git merge --no-commit --no-ff origin/main`, clashed or not, `node raptor-port/scripts/records-merge.mjs` settles
@@ -372,7 +374,7 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
 
 - Prove a new environment through the actual creator and run matching checks inside it. Confirm workflow
   availability from the intended branch, permissions, container shell and failure exit before relying on it.
-  Request Bash for Bash syntax. On Windows pass test names as single arguments and verify selected cases.
+  On Windows pass test names as single arguments and verify selected cases.
 - For timing failures inspect elapsed-time reads. Reproduce a threshold crossing with controlled time,
   then pin only the test gesture if appropriate. Keep the real threshold.
 - For build variants compare normal output hashes to a clean baseline after each wiring change. Check
@@ -381,8 +383,9 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
 - Before an irreversible filter derive the keep list from references. Verify retained paths independently by
   content and inspect each intervening commit for bulk additions.
 - For external output require exact known identities and agreement with documented output. Refuse unknown
-  shapes. Test overlapping names. For heuristic checks replay history and current examples after every fix,
-  recording misses and false alarms.
+  shapes. For a coverage list match the exact path within the entry meant to record it. Test overlapping
+  names, identical names in different folders and names appearing only in historical notes. For heuristic
+  checks replay history and current examples after every fix, recording misses and false alarms.
 
 **A simulated finger can focus an empty box without its caret (20 Oct 26, [CI-E2E-FLAKES-1020]).** On some of GitHub's
 Linux machines Playwright's `touchscreen.tap` on an EMPTY text box gave it the focus but left the typing caret in the box
@@ -416,7 +419,6 @@ prose.
 Also run `src/engine/inputsfor-readers.test.ts`. Search for other source scans by file reads and the changed
 subject. For changed browser tests check discovery by listing the file's tests, avoid `import.meta` there and
 verify every dependency exists in that job's actual checkout. Listing proves loading only.
-
 
 **The document check run in the middle of a merge reads the other side's changes as yours (13 Oct 26).** With a merge
 resolved but not committed it reported "a size marker changed in a change that also touches the app's code" — the marker

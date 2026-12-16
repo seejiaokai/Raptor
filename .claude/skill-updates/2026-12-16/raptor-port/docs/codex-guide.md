@@ -20,8 +20,8 @@ remains in `raptor-port/docs/archive/codex-arrangement-2026-10-07.md`.
 
 ## Reading a commit that is not the branch head
 
-The recipe for the exported copy the bug-check order §4 calls for, when the version under review is not the branch
-head or the branch already holds another reader's report (7 Nov 26). A handoff or brief that names a read points here,
+The recipe for the exported copy the bug-check order §4 calls for, for each blind read or a read off the branch head
+(7 Nov 26). A handoff or brief that names a read points here,
 never a shortened copy (16 Nov 26: a copy made without step 3 refused to start). Until `[CHECK-TOOLS-HARDEN]` (g)'s
 script is built, in Git Bash:
 
@@ -33,11 +33,13 @@ named commits and check its paths against their changes. Never include working e
    <commit> -- . ':(exclude,glob)**/*.png' ':(exclude,glob)**/*.jpg' ':(exclude,glob)**/*.gif'
    ':(exclude,glob)**/*.mp4' ':(exclude,glob)**/*.webm' | tar -x -C <copy>` — seconds; the whole tree ran past five
    minutes (19 Nov 26).
-2. **Take out what the reader must not see:** the branch's `HANDOFF.md` block, and any builder brief, report or
-   evidence sheet of this round, each replaced in the copy by one line saying so — the start-up reads (`AGENTS.md`:
-   the handoff first) reach them before the brief's "do not read" (19 Nov 26, twice); the brief's first line says so.
-   Locate every job block in the exported commit itself. Stop on a missing expected block or a remaining one.
-   Preserve cited source material. If it contains excluded conclusions, resolve that conflict with the host first.
+2. **Remove excluded conclusions before startup.** In the exported commit itself locate every job block in
+   `HANDOFF.md`. Replace each with one line saying it was withheld. Do the same for every current or earlier
+   report, evidence sheet, builder brief or summary revealing conclusions the reader must not see, including
+   the reviser's account. Preserve required sources separately. Resolve any conflict with the host first.
+   Verify the exclusions. Stop on a missing expected block, a remaining one or any leak. Start the brief with
+   the exclusions because startup reads reach the handoff first. Give medium-risk Opus the two completed
+   Astra reports separately (D4128).
 3. **Make the copy a repo** — every git command here names the copy, never the checkout: `git -C <copy> init -q`,
    `git -C <copy> -c core.longpaths=true add -A`, `git -C <copy> -c core.hooksPath=/dev/null commit -qm copy`, each
    only if the one before succeeded; then `git -C <copy> rev-parse --show-toplevel` must name the copy and
@@ -46,13 +48,15 @@ named commits and check its paths against their changes. Never include working e
    PowerShell (`gates-and-deploy.md`, the four traps met running the checks by hand).
    Start each independent reader as its own copy passes these checks. Give each its own link, never install
    through it (D4121). Keep the time spent preparing the copy.
-4. **Start it with the model named and its input closed:** `codex exec -m gpt-6.3-astra -c model_reasoning_effort=high
-   -s read-only -C <copy> -o <report> "<prompt>" < /dev/null > <log> 2>&1` — without `-m` his PC's default model reads
+4. **Read back the saved brief, then launch separately with its file as input.** `codex exec -m gpt-6.3-astra -c model_reasoning_effort=high
+   -s read-only -C <copy> -o <report> - < "<brief-file>" > <log> 2>&1` — without `-m` his PC's default model reads
    (D3907; the Codex tool 0.177.3 or later — 0.160 refused the name); with its input open, a backgrounded run waited
    80 minutes on "Reading additional input from stdin" (20 Nov 26). About 90 seconds in, check the log has grown past
-   its first lines before waiting on it.
-5. Record the exported revision, preparation time, exclusions and any exposure. After live merge remove only
-   this job's verified disposable copies, unlinking dependencies first. Preserve written results (D3373).
+   its first lines before waiting on it. Prove each new generated-brief route once before relying on it.
+   Have the reader quote identifying text from both the beginning and the end.
+5. The saved report's opening says it read an exported copy, naming the revision, preparation time, exclusions
+   and any exposure. The host verifies those statements before accepting the read.
+   After live merge remove only this job's verified disposable copies, unlinking dependencies first. Preserve written results (D3373).
 
 ## When you build — only on his word
 

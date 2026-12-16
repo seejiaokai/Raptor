@@ -17,7 +17,7 @@ const expand = s => s.replace(/\b(CT|SH|ON|CK|MOCK|TO|BC|WS|GD|DP|CG|DB|HW)\b/g,
 const status = /^[ \t]*(?:-[ \t]*)?\*\*Status:\*\*[ \t]*([^\r\n]*)/gm
 
 function parseLog(source) {
-  const notes = new Map()
+  const notes = new Map(), unexpected = []
   const chunks = source.split(/^(?=### Observation\b)/m)
   for (const body of chunks.slice(1)) {
     const h = /^### Observation (\d+)(?=:|[ \t]*\r?$)/m.exec(body)
@@ -27,8 +27,11 @@ function parseLog(source) {
     const fields = [...body.matchAll(status)]
     assert(fields.length <= 1, 'multiple statuses ' + id)
     const value = fields[0]?.[1] ?? ''
-    notes.set(id, {body, field: fields[0], value, open: !/^(ACTIONED|DECLINED|CLOSED)\b/.test(value)})
+    const open = !/^(ACTIONED|DECLINED)\b/.test(value)
+    if (open && value && !/^OPEN\b/.test(value)) unexpected.push(id+' '+value.split(/\s+/)[0])
+    notes.set(id, {body, field: fields[0], value, open})
   }
+  assert(!unexpected.length,'unexpected open statuses, reconcile before installation: '+unexpected.join(', '))
   assert.equal(notes.size, chunks.length - 1)
   return {header: chunks[0], notes}
 }
@@ -54,7 +57,7 @@ export function review(source, date, preview = false) {
   const totals = {'draft':0, 'already reflected':0, 'backlog':0, 'close':0, 'his choice':0}
   const lines = ['# Proposed statuses · 16 Dec 2026', '',
     'At installation <date> becomes the Singapore calendar date. D73 and unresolved questions stay open.',
-    'CLOSED is shown as DECLINED to match the log key. The date is filled only when installed.', '',
+    'Of the seven closures, 1075 and 1146 record guide corrections as ACTIONED. The other five are DECLINED.', '',
     '| Note | Installation line |','|---|---|']
   let open = 0, missing = 0, after = header
   for (const [id, note] of notes) {
@@ -74,7 +77,8 @@ export function review(source, date, preview = false) {
       assert(q && read('questions.md').includes('### '+q[1]+'. '), 'question missing ' + id)
       value = 'OPEN — awaiting the owner’s answer to ' + q[0].slice(0,-1) + ' (16 Dec 26 review)'
     } else {
-      const action = kind === 'close' ? 'DECLINED' : 'ACTIONED'
+      const corrected = id === 1075 || id === 1146
+      const action = kind === 'close' && !corrected ? 'DECLINED' : 'ACTIONED'
       value = action + ' (<date>) — 16 Dec 26 review (' + kind + ') — ' + expand(where)
     }
     const expected = '**Status:** ' + value
@@ -92,7 +96,11 @@ export function review(source, date, preview = false) {
   }
   assert(open > 0 && notes.size > 0, 'empty review')
   assert.equal(open, decisions.size, 'extraneous disposition')
-  if (proposed) assert.equal(open, proposed.size, 'extraneous status')
+  if (proposed) {
+    assert.equal(open, proposed.size, 'extraneous status')
+    const counts = Object.entries(totals).map(([kind,n]) => n+' '+kind).join(', ')
+    assert(read('dispositions.md').includes('Counts ('+open+'): '+counts+'.'), 'refresh disposition counts')
+  }
   const checked = parseLog(after).notes
   assert.deepEqual([...checked.keys()], [...notes.keys()])
   for (const [id,n] of checked) {

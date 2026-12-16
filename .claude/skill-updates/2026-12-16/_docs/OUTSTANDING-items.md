@@ -7,8 +7,10 @@ job. Keep the brief outside the holding folder before cleanup. No permission to 
 
 ## [TURN-END-CHECK-SLOW] — append to (c), and update its priority line
 
-**(c) Settled by the 16 Dec review, on installation.** The short entry and the longer “For the next skill-notes
-review” paragraph are the same issue. Use the project guide for the step to open just the relevant local checks.
+Only apply this section after Q3 A and approval of the guides. Otherwise leave (c) open and reconcile
+the routing in the drafts before installation.
+
+**(c) Approved route, 16 Dec review.** Open just the relevant local checks at the step that needs them.
 The list for all eleven skills is in .claude/skills/SUPERPOWERS-VENDORED.md change 10. The bug-check checklist
 routes the work, the order routes briefs, tests and completion, walk-scripts routes browser checks and diagnosis,
 design-practices routes proposals and gates-and-deploy routes copies. Keep the existing route to mockups-on-the-real-app.
@@ -19,7 +21,8 @@ In the priority line replace only the (c) clause with “(c) the 16 Dec review r
 ## [CHECK-TOOLS-HARDEN] — before Place, extend the named points
 
 **16 Dec review.** (g) Build separate blind copies from the exact revision. Check all blocks for the job inside
-that revision, strip round evidence before startup and refuse a missing expected block or any matching block left.
+that revision, strip excluded conclusions and summaries from all rounds before startup and refuse any leak,
+missing expected block or matching block left. Use file input for generated briefs and verify delivery.
 Verify the commit pair and patch list, use the current Codex guide's model and launch instructions, and keep proof
 inputs separate from reports (1022, 1095, 1304). (m) Extend conflict-marker detection to tracked Markdown outside
 examples and scripts outside literals. Have settlement refuse leftovers. Reject nested or unmatched handoff
@@ -27,8 +30,10 @@ boundaries and duplicate ruling rows anywhere in the archive. Include a shared c
 section in the proofs (1110, 1188, 1280). (x) A failed document check with output redirected must still prevent
 the records commit. Prove the commit never happened (1383).
 
-**16 Dec review, continued.** (y) Wait for the expected runs on the actual pushed revision. Bound the wait for
-registration, diagnose conflicts or absent runs and read all conclusions. No runs is never a green result (1253).
+**16 Dec review, continued.** (y) Give the wait two modes. After a branch push, wait for that revision's
+expected checks, diagnose missing runs and merge conflicts, and require no production deployment. After a live
+merge, also apply the shipping rules for the live links, deployment and permitted skips. Bound the wait for
+registration and read all conclusions. No runs is never a green result (1253).
 (z) Include new files in changed-code checks. Use one folder policy for source scans. Before pushing changed
 TypeScript run the incremental project type check and changed-code check for the proposed revision, with the
 touched tests. Prove a newly added test with a type error stops the push and documents alone skip it. Report
@@ -81,5 +86,5 @@ starts on this note (D3448, D3454 spent). Astra writes rule lines under D4037.
 - [NO-SCREEN-READER-GUIDE] keeps the short-form and wider sweep after the design guide correction (1146).
 - [MODEL-RULES-RIPPLE] and [HIGH-RISK-ASTRA-GUIDES] retain their wider scope. Reconcile the affected guide
   passages with their owners. The draft's precedence note leaves historical staffing examples subordinate to D4128.
-- Q1 and Q2 do not authorise any change. Record the answers and revise those two dispositions and statuses
-  together if resolved before installation. Otherwise keep them OPEN alongside 120 and 122.
+- Q1 and Q2 answered (D4171, D4172). Check the plan and handoff steps against those rulings at installation.
+  Only 120 and 122 stay OPEN. Q3 is a separate backlog choice.

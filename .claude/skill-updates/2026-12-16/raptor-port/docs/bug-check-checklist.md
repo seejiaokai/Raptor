@@ -42,6 +42,8 @@ on failure and Finish before reporting. Use the project rules for roles and appr
    host combining the lists, whatever the risk (D2443), their brief naming the screen's job item, its plan and its
    `Look only` rows — a look-only choice is on no page, and is a scenario too (D3241, D3243) — open **§4** (who reads now, the finder wording, what is not a finding, "before a brief
    leaves").
+   Before building, open §6's saved-write and wait/reload checks where applicable. Put the required tables
+   in the builder's brief.
 7. **Build, then open the pull request into `main`** — GitHub's run is the gates while the repo is public (§5, D1086).
 8. **The roll-call** — open **§6**. **Its table** (WALK with a shared drawer, and FULL), with **§2a** opened whole
    (its table for the kind of work): name the thing; list every place the app draws it; three columns — does it SHOW,

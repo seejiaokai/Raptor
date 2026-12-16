@@ -225,8 +225,10 @@ and checked, so a short night leaves that pull request as its checked jobs.
   offers him one pull request carrying the related work (D822).
 - **Stop starting new jobs** when the time he gave is nearly up (keep the last hour for the report), or when his
   selection is done. Past 90% keep saving and working. Past about 93% check before each step that it fits before
-  about 98%. There, or with no room, stop saved and pushed for the account handoff (D1415, D3191). **When the
-  5-hour figure passes 85%:** commit, push and write the
+  about 98%. At about 98%, with no room for the next step, or at the scheduled account change (Monday and
+  Thursday at 19:00 his time), stop at the last finished step, save, push and hand over. Never postpone
+  the scheduled change to use the remaining allowance (D1415, D3191, D3451).
+  **When the 5-hour figure passes 85%:** commit, push and write the
   block before it runs out, and carry on after it resets. A job half built at a stop is committed, pushed and written
   into the block as unfinished — never left in a state its tests do not describe.
 - **Never** what the head says the command is not, nor a job step 4 holds that his reply did not settle, nor a second
