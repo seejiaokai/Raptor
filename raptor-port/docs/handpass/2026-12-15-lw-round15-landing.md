@@ -309,10 +309,16 @@ reproduced or judged it (host notes `D:/raptor-work/435/host-notes.md`):
 - **G1 F3 (the bell's "LL refused" line opened no window) — RECORD:** D1142 has a tap take the grid to the day, not open a
   window; whether the grid landed on the day with its ring was not recorded — to the re-walk.
 - **G1 F4 (on the sign-out question, Discard closed the window but the person stayed signed in; a second Logout signed
-  out) — REPRODUCED by the host on desktop** (`g1-e.mjs` re-run into `D:/raptor-work/435/walks/host/f4/`: Logout with
+  out) — ACCEPTED, not fixed (his D4182, D4183, 16 Dec 26: TALON's own Logout goes at the move to the database; the
+  cause, a fresh Fable's: every Leave War window's see-through cover over the top bar takes the press as a tap outside,
+  `leavewar/ui/Sheet.tsx`, built so since Aug 26). REPRODUCED by the host on desktop** (`g1-e.mjs` re-run into `D:/raptor-work/435/walks/host/f4/`: Logout with
   words and a file on a refused day → "Discard what you typed?" → Keep editing → Logout → Discard: 2.4 s later still
-  signed in, the window closed, nothing changed; a second Logout signs out at once, no question). Not yet run: Discard on
-  the FIRST question (no Keep editing before it) and the phone. `ui/logout.ts signOut` reads as going on after Discard
+  signed in, the window closed, nothing changed; a second Logout signs out at once, no question). **Chat 436 ran it
+  wider (`scripts/handpass/r435/g1-f4.mjs` v2, both sizes; logs and pictures `D:/raptor-work/436/f4/`, `f4b/`): the
+  fault is any open bid window, not only the question** — Discard on the FIRST question (words + file): still signed in
+  at 1.5 s and 6 s, desktop and phone; Keep editing then Discard: the same; words typed, no file: NO question, the
+  window closes, the words gone, still signed in; nothing typed: the window closes, still signed in; a second Logout
+  always signs out. `ui/logout.ts signOut` reads as going on after Discard
   (the forms closed, the Tracker's question, `closeWarBidsOnSignOut`, the session end), so the cause is not plain:
   **a fresh Fable finds it, Astra fixes, red first (sign-in is high risk, D3991, D4128)** — a FAULT of fix H's area.
 - Also recorded, not faults by any ruling found: G1-14 (S's typed words and picked file gone when he taps the lit
@@ -346,6 +352,56 @@ reproduced or judged it (host notes `D:/raptor-work/435/host-notes.md`):
 - **Chat 425's known faults:** (ii) checked landed before the walk — `src/ui/msq-guard-discard-warswitch.test.tsx`'s
   `earlier()` stands an earlier pending line on Approvals in every February case and the July one. (i) fix H walked as
   fixed: G1-29/G1-31 PASS (sign-in held with its words for 20 s, never signed in by itself), G4 G1-29/30 the same.
+
+## The four blind reads (D4128) — what each found, and each disposition (chat 437, 16 Dec 26)
+
+**Readers** (blind to each other and to the walk, on the reader's copy `D:/r435c` of `b6b3e8a9e9`; past misses given only
+after each open read): Astra 1 (the saved record), Astra 2 (every route, every refusal), a fresh Fable (safety, lost work,
+the design), a fresh Opus (security, his rulings, weakened tests). Reports, saved whole: `D:/raptor-work/436/reads/`
+(`report-astra1.md`, `report-astra2.md`, `report-fable-open.md`, `report-fable-misses.md`, `report-opus-open.md`,
+`report-opus-misses.md`; the Astras' past-misses reports `report-astra*-misses.md`); each failing test in the copy's
+`src/zz-scratch-<seat>/`. **Not yet reproduced by the host** — each FIX below is reproduced (its scratch test run red on
+this branch) before it counts, in the next chat. His D4182 (16 Dec 26): a fault whose harm lives only in parts of the web
+build that go at the move to the database is ACCEPTED with its reason, never fixed.
+
+**To fix (the harm survives the move):**
+- **A2-1 (High, saved data):** a refused bid's PDF comes back on a new Auto-approved leave next to a day approved alone —
+  `leavewar/sync.ts doorApprove` (the adjoining-leave join ignores documents). D4097, D4115.
+- **A2-2 (High, saved data):** the drag window hides a refused bid's remark and file, and pre-fills another day's remark
+  that is then saved onto the new bid untouched — `SelectSheet.tsx` `entries`/`prefill`/`refusedLines`. D1362, D4115, D4097.
+- **A2-3 (High):** "Approve all" stays armed after a request it covers changes (remark or document) — D1420, D4062.
+- **A2-4 (High):** a click the browser counts as a double, 650 ms after arming, approves all — `apprmotion.ts`; D4062
+  ("a double tap approves nothing"). Check beside G2-04's disposition (that was a line's decide, not Approve all).
+- **A2-5 (Medium):** Redo of a lawful Move refused after a Delete posting — `person-delete.ts`; D1545.
+- **A2-6 (Medium):** Undo on Approvals opens the refused bid's year, not the restored pending request's — `undo-wire.ts
+  requestLanding`; D4006, D4013.
+- **A2-7 (Medium):** a Duration change leaves the old below-zero line beside the new one — `BidPicker.tsx`, `SelectSheet.tsx`;
+  D4111, D4112, D2994.
+- **A1-5 (Low):** two refused halves give one selected man two Placed / Refused lines in the drag window — D4120.
+- **A1-2, A1-3 (Medium as read, low in effect):** a document left in storage with no record using it (a refused
+  Auto-approve — no routine press found; a range bid closed after picking a file — "stored at the pick", as filed before).
+  No one sees it; the cause (store before the command lands) survives the move. Fix with A2-1 if small, else file.
+
+**A question for him (two answers to one question — lesson 32):** Fable F1 — words or a file typed beside a refused bid,
+then Approve / Refuse / Move on that bid: dropped unasked (D4115's open reading); with G4 F3 / G3-22 B / roll-call doubt
+4 (the drag window and the day's list let an admin edit a refused bid's remark and files, the bid window does not).
+
+**Accepted under D4182 (web build only — TALON's own sign-in card, Logout, and per-browser storage go at the move):**
+G1 F4, the sign-out fault (D4183); Opus F1 (a save left unsent at startup no longer holds the next sign-in — the
+platform question is try E3 of [DB-LIMITS-TEST]); A1-4 (the kept name lost when only a document is saving); C7 (other
+war windows at sign-out — unreachable, refused saves); C8 (the held Sign in greyed with no words); the Astras'
+past-misses C7 (the drag window, which has no cover, loses typed words and a file's link at Logout — both Astras) and
+Astra 2's A1/U2 (a held press leaves the password in its box until release).
+**Filed for the database step, not fixed in the web build:** A1-1 (High as read) — Undo / Redo in a stale second tab
+saves two answers for the same hours; with G3-34 / past-misses E (a stale tab decides a cleared refused bid) —
+confirmed by both Astras' past-misses reads in five shapes (approve or edit a cleared refusal, a half day, an older
+approval over a newer return to pending, a fresh bid over an unseen refusal; `later.test.ts`, `two-tabs.test.ts`). The cause in
+the web build is two tabs of one browser on one store (goes at the move); what survives is the need for the database's
+revision check at commit (the one-editor model, [DB-SYNC-MODEL]).
+
+**Checked and sound:** no high security finding (Opus); permissions all through `state/perms.ts`; the closed-day gate's
+four probes held; tests rewritten only where a ruling says (D4036, D4069, D4097, D4115), save `signin-hold`'s (Opus F1,
+accepted). Opus F2 (D1263 narrowed for refused bids) — the plan's §6 item 11 says it was told him; the host to confirm.
 
 ## Before the build — the faults found during it (for the record)
 

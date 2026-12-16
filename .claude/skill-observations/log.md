@@ -5306,3 +5306,24 @@ Met again 15 Dec 26, chat 413: his yes made it ruling D4121; the guard (`.claude
 **Issue:** The blind designers wrote about 20 "[2TAB]" rows (two people in two tabs of one browser). All four walkers proved first that an edit in tab 1 does not reach tab 2 without a reload, so every such row came back NOT WALKED, and each walker spent time proving the same thing. The one two-tab row that was pressed anyway (a stale tab deciding a record the other tab had cleared) produced a FAIL the host could not file, because the legend's own rule says a two-tab FAIL must be reproduced in one tab first.
 **Suggested improvement:** In the scenario designers' brief, state up front that two tabs of one browser context do not sync war changes live, so a two-person case is written as a unit-test case (named) or as sign-out / sign-in in one tab, never as [2TAB]; and give walkers a one-line note so no walker re-proves it. Add a decision on how stale-tab FAILs are disposed of (a database-step item, or a guard to build).
 **Principle:** When a test environment cannot reproduce a class of scenario, tell the scenario designers before they design, not the walkers after; otherwise every round pays for designing, briefing and re-proving rows that can only come back unwalked.
+
+### Observation 1389: Before a fix of a web-only part, ask whether the harm survives the platform move
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 437, round 15's sign-out fault (Logout eaten by a Leave War window's cover over the top bar)
+**Skill:** New skill candidate: fault triage before fixing (or the bug-check order's fix step)
+**Type:** open-source
+**Phase/Area:** the step between a confirmed fault and the fix order
+
+**Issue:** A confirmed fault went to the owner as a fix question, was ruled "fix", and only afterwards did he ask whether
+the fixed part even exists after the planned move to another platform. It does not (the platform hides the app's own
+sign-in and sign-out), so the high-risk fix — cause finder, builder, four readers, re-walk — would have bought nothing
+lasting; he ruled such faults accepted with a note (D4182). The cause-finder's report also showed the "fault" was a
+long-standing designed behaviour, which the question should have said first.
+**Suggested improvement:** Before putting any fix to the owner (and before ordering one), answer two lines in the
+question itself: (1) does the faulty part survive the planned platform move — checked in the code's own build switches,
+not assumed; (2) is the behaviour new, or built that way on purpose before. Where (1) is no, propose "accept with a
+note" as the recommendation.
+**Principle:** The value of a fix is how long the fixed thing lives; check the part's lifetime before spending a
+high-risk process on it.

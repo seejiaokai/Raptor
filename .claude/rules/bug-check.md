@@ -28,12 +28,13 @@ Then, before you execute anything:
    evidence sheet → his look. Sizing never means no walk, and a test that changes the data directly never stands in
    for pressing a control on screen (the order's §7.0 — D607, D608).
 
-## A fault he finds that the walk missed (D1297)
+## A fault he finds that the walk missed (D1297, D4182)
 
-- Learn from it by yourself, the same day, without asking him: fix it red-first, write why the walk missed it as a
-  lesson in the order's §7.11, and from then on every sizing step and walker's brief checks its scenarios against that
-  list (D1297).
-- Every closing report names the lessons added, and he may strike any (D1297).
+- Learn from it by yourself, the same day, without asking him: write why the walk missed it as a lesson in the order's
+  §7.11, and from then on every sizing step and walker's brief checks its scenarios against that list. If it can cause
+  harm only in parts of the web build that go at the move to the database on Microsoft's platform, do not fix it or
+  build a check for it. Mark it accepted, with the reason, where it is recorded. Otherwise fix it red-first (D1297, D4182).
+- Every closing report names the lessons added, and he may strike any (D1297, D4182).
 
 ## The three that get skipped under pressure — do not
 
