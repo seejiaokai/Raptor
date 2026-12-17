@@ -63,16 +63,21 @@ export function fileFilter(file) {
   return `[/\\\\]${file.replace(/[.]/g, '\\.')}$`
 }
 
-/* the spec files of a Playwright report (a --list report or a run's), relative to the test folder, sorted */
+/* Playwright groups both --list and run reports by the file it loaded.
+   A nested suite or spec can point at the helper that declared it instead. */
 export function filesOfReport(report) {
   const out = new Set()
-  const walk = s => { for (const sp of s.specs || []) if (sp.file) out.add(sp.file.replace(/\\/g, '/')); for (const c of s.suites || []) walk(c) }
-  for (const s of report.suites || []) walk(s)
+  const hasTests = suite => suite.specs?.length || suite.suites?.some(hasTests)
+  for (const suite of report.suites || []) {
+    if (!hasTests(suite)) continue
+    if (!suite.file) throw new Error('Playwright reported tests without a file suite name')
+    out.add(suite.file.replace(/\\/g, '/'))
+  }
   return [...out].sort()
 }
 
 /* the project's files as Playwright lists them (no browser, no server — about 5 s) */
-function listedFiles(project) {
+export function listedFiles(project, readReport = JSON.parse) {
   /* Playwright's own command file, run by this node — no shell, no npx; from raptor-port/, where the config is */
   const cli = join(here, '..', '..', 'node_modules', '@playwright', 'test', 'cli.js')
   const json = execFileSync(process.execPath, [cli, 'test', `--project=${project}`, '--list', '--reporter=json'], {
@@ -80,7 +85,7 @@ function listedFiles(project) {
     // the report goes to this command's output, never to a leg's report file the workflow named for the real run
     env: { ...process.env, PLAYWRIGHT_JSON_OUTPUT_FILE: '', PLAYWRIGHT_JSON_OUTPUT_NAME: '' },
   })
-  const files = filesOfReport(JSON.parse(json))
+  const files = filesOfReport(readReport(json))
   if (!files.length) throw new Error(`Playwright lists no test file for the ${project} project`)
   return files
 }
