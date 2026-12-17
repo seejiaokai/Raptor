@@ -1,0 +1,42 @@
+import {copyFileSync,writeFileSync} from 'node:fs'
+import {runCase,variant,COPY,drain} from './case.mjs'
+const v=variant('a','b','c','d')
+await runCase('W4',v,{watchdogSec:260,post10:true},async k=>{
+  const child={a:'finish',b:'throw',c:'hang',d:'finish'}[v]
+  k.walk('A','owner',['D','child','12','child='+child,'childsecs='+(v==='c'?1:6)],v==='d'?null:2)
+  await k.event('owner OPEN first-D',90)
+  async function index(phase) {
+    const port=k.log('owner').match(/GRANTED \d+ places, port (46[0-4]\d)/)?.[1]
+    if (!port) k.fail('gate owner port')
+    const url='http://localhost:'+port+'/'
+    await k.act('fetch '+phase,async()=>{
+      try {
+        const res=await fetch(url,{signal:AbortSignal.timeout(5000),redirect:'manual'})
+        writeFileSync(k.dir+'/'+phase+'.html',await res.text())
+        return url+' '+res.status
+      } catch(e) {return url+' '+e+' '+e.cause}
+    })
+  }
+  if (v==='c') {
+    await k.event('owner-child HANG',90)
+    await k.status('hang')
+    const pid=Number(k.events().match(/ owner CHILD (\d+) /)?.[1])
+    k.register('owner-child',pid,'child')
+    await k.killOnly(pid,/walk\.mjs"? P hang/)
+    k.shot('child-killed')
+    await k.gate('child gone',()=>k.gone(pid),10000)
+  } else {
+    await k.pause(4000)
+    k.heavy('B','heavy',3)
+    await k.match('heavy',drain,30)
+    if (v==='a') {
+      await k.event('owner-child OPEN',60)
+      copyFileSync(COPY.A+'/dist/index.html',k.dir+'/build.html')
+      await index('during')
+      k.shot('child-open')
+    }
+  }
+  await k.settle(k.handles,120000)
+  await k.status('finished')
+  if (v==='a') await index('after')
+})

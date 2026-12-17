@@ -1,0 +1,14 @@
+import {runCase,tick,label} from './case.mjs'
+import {execArgs} from './interrupt.mjs'
+await runCase('K2','press',{watchdogSec:180},async k=>{
+  const first=k.heavy('A','first',45)
+  await k.event('first START',20)
+  const con=await k.console('B','waiting',process.execPath,execArgs(label('B','waiting'),...tick('waiting',10)))
+  await k.match('waiting',/gatelock: waiting . held by trial-A . first/,15)
+  k.ownerCopy('before')
+  await k.press(con)
+  await k.exit(con,20)
+  k.ownerCopy('after')
+  await k.status('waiter-exit')
+  await k.settle(first,70000)
+})

@@ -1,0 +1,73 @@
+import {mkdirSync,renameSync,existsSync} from 'node:fs'
+import {runCase,S,dash,shellArgs} from './case.mjs'
+import {active,read,rows} from './support.mjs'
+import {quiet,treeReady} from './interrupt.mjs'
+const echo='console.log(JSON.stringify(process.argv.slice(1)))'
+const title='trial-A '+dash+' spaced name'
+const chain='node '+S+'/tick.mjs a 30 0 && node '+S+'/tick.mjs b 30 0'
+const run=async(id,body)=>{
+  const {dir,code}=await runCase(id,'self',{watchdogSec:120},body)
+  console.log(id,'exit',code,'READY',!!read(dir+'/rec/READY'),'END',!!read(dir+'/rec/END'),
+    'ACTIVE',existsSync(active),'TIMELINE',!!read(dir+'/TIMELINE.txt'))
+  if (code!==(id==='S2'?3:0) || (id==='S2' && !read(dir+'/CASE-END').includes('INVALID: gate impossible'))) {
+    process.exitCode=code||3
+    throw Error('Self-test stopped at '+id)
+  }
+  process.exitCode=0
+  return dir
+}
+await run('S1',async()=>{})
+const s2=await run('S2',async k=>{
+  k.node('A','timer',[S+'/tick.mjs','timer','60'])
+  await k.event('timer START',10)
+  await k.gate('impossible',()=>false,1500)
+})
+console.log('S2 survivors',read(s2+'/rec/survivors.json'))
+await run('S3',async k=>{
+  const echoCon=await k.console('A','argv',process.execPath,['-e',echo,title,'--','npm.cmd test'])
+  await k.exit(echoCon,20)
+  k.note('S3 argv '+k.log('argv'))
+  const con=await k.console('A','plain',process.execPath,[S+'/tick.mjs','plain','60','0','--tree','2'])
+  await treeReady(k,'plain')
+  await k.press(con)
+  await k.exit(con,20)
+  await quiet(k,['plain','plain-child0','plain-child1'],10)
+  k.note('S3 '+k.log('plain'))
+})
+await run('S4',async k=>{
+  const con=await k.console('A','double',process.execPath,[S+'/tick.mjs','double','60','0','--tree','2','--stubborn'])
+  await treeReady(k,'double')
+  await k.press(con,'cc')
+  await k.gate('two wrapper events',()=>k.log('double').match(/^\S+Z WRAPPER saw Ctrl-C/gm)?.length===2,5000)
+  k.note('S4 '+k.log('double'))
+  await k.press(con,'close')
+  await k.closed(con,20)
+  await quiet(k,['double','double-child0','double-child1'],10)
+})
+await run('S5',async k=>{
+  for (const v of ['bash','ps']) {
+    const line=`node -e '${echo}' '${title}' -- '${chain}'`
+    const [r]=await k.settle(k.run('B',v,...shellArgs(v,line)),20000)
+    k.note('S5 '+v+' argv '+r.out.join(' '))
+  }
+})
+await run('S6',async k=>{
+  mkdirSync(k.dir+'/x')
+  renameSync(k.dir+'/x',k.dir+'/x.released-1-2')
+  await k.pause(1000)
+  const seen=rows(k.rec+'watch.jsonl').find(r=>r.type==='rename' && r.name==='x.released-1-2')
+  k.note('S6 '+(seen?JSON.stringify(seen):'rename unseen - use only the 25 ms name poll'))
+})
+await run('S7',async k=>{
+  const file=await k.shot('desktop')
+  if (file) k.note('S7 '+k.dir+'/shots/'+file)
+})
+await run('S8',async k=>{
+  const con=await k.console('A','break',process.execPath,[S+'/tick.mjs','break','60','0','--tree','2'])
+  await treeReady(k,'break')
+  const said=await k.press(con,'break')
+  if (said!=='sent break to console of '+con.child+' ok=True') k.fail('gate delivery '+said)
+  k.note('S8 '+said)
+  await k.exit(con,20)
+  await quiet(k,['break','break-child0','break-child1'],10,60)
+})
