@@ -20,17 +20,19 @@ rulings down at the moment (D1556).
   next chat finishes the rules first (D4172).
   The three steps — and, for an area converted to a page, its own steps — are at the head of `DECISIONS.md`.
 - Ask it of every message he sends: the hook asks it each time, and without hooks (Codex) you ask it yourself.
-- What counts: a ruling, a product decision, a correction to how you work, a preference, a "leave it", an explicit no,
-  a supersession of an earlier ruling, an answer to a question you put to him except for the one-off choice below (D4229).
-- What does not: ordinary task instructions ("run the tests", "check that file", "push it") — they die with the task
-  and belong nowhere.
-  From now on, a one-off choice about the scope of a single job goes on its evidence sheet without a ruling number (D4229).
-  The agent's reading: this covers only an answer that decides how much of that job's own work or check to do and
-  expires with the job. An answer that accepts a known fault, changes who may do what, sets how anything behaves,
-  changes how agents work or outlasts the job remains a ruling. Leave existing rulings unchanged.
-  Record his exact words, the date and what was left out at once on the job's evidence sheet under
-  `raptor-port/docs/handpass/`. If the sheet does not yet exist, keep that line in the job's backlog item or the
-  chat's block in `HANDOFF.md` and carry it onto the sheet when it is made.
+- What counts - a ruling, a product decision, a correction to how you work, a preference, a "leave it", an explicit no,
+  a change to an earlier ruling or an answer that passes the test below.
+- What does not - ordinary task instructions and his own questions. Answer his questions in full. Ask before treating
+  a hint as a preference.
+- The test for an answer (D4229) - Will anything stay different after the job closes, including the app, a record, who
+  may do what, a fault he accepts or how agents work? Does it change or set aside a ruling or loaded rule, even once?
+  Either yes or any doubt means a ruling. Mark a one-off permission spent and archive it once used. Judge a "yes" by
+  what he agreed to.
+- Two noes mean a choice within the rules for this job, with no ruling number. File work deferred in the backlog. If
+  only the order or route to the same result changes, record his choice and the date in the plan.
+- For a choice of how much to check, record at once the question, the risk he was told about, his choice, quoting him
+  where the exact words matter, and the date on the job's evidence sheet under "what was not walked and why". Until the
+  sheet exists, keep the note in the job's backlog item. Name the choice in the closing report.
 - **Every entry names the file that will now carry it — and then you make that file carry it, with its D-number beside
   the ruling there.** The gate fails a new row whose Markdown home never mentions its number ([RULING-HOMES-AUDIT]).
 - The rulings list is an index, never the only home: a ruling recorded only there is still lost, because nobody reads

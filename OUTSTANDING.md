@@ -265,6 +265,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [MAIN-REPEAT-RUN] — after a merge `main` runs the whole check again on files its pull request's run already passed; cutting that wait (or publishing the GitHub link before it ends) needs its own careful design, put to him before any build (chat 346's targeted-runs plan, Part 2).
 - [TEST-DIET] — his D3901 (11 Dec 26): his PC's full check measured and its parts run side by side before the project goes private; tests that check the same thing twice found, the strongest kept; the heaviest lightened; every ruling still held — Fable plans, two blind reads, put to him before building. His D3902: corrected by a fresh Fable and his PC measured on a night run, in a fresh chat after 946. His D3950 (12 Dec 26): the repeats step now, its list to him first.
 - [PC-PLACES] — his D3993, D3994 (13 Dec 26): finished desktop walk scripts to GitHub's Windows machines by one send command when his PC is busy (step 1, chat 376); then his PC from the one checks lock to booked places after a short trial — heavy runs exclusive, walks booked, light jobs counted; the booking system Fable's, a fresh chat; step 3 measured (chat 390); step 4 Astra's, built and read by Astra alone until he calls for Fable, a one-off (D4019).
+- [RULINGS-PAST-AUDIT] — his word, 17 Dec 26 (chat 464): a fresh Fable applies the two-question test of D4229 to past rulings to cut their number; waits until he says go.
 - [SOL-RULE-WORDS-TRIAL] — his D4031 (14 Dec 26): Sol 6.2 against a fresh Fable writing his rule lines, blind, shown to him side by side after the [PC-PLACES] step 4 job.
 - [MAC-WALK-TRIAL] — his D3997 (13 Dec 26): one phone walk on his PC, a GitHub Mac and Apple's iPhone simulator, against his iPhone's pictures; phone walks stay on his PC until he rules.
 - [CHECKS-TIDY] — [CHECKS-ON-GITHUB]'s readers' tidiness notes, and "about 6 minutes" for GitHub's run in the shipping rules (about 8.3 now): with the next job that touches those files.
@@ -370,6 +371,11 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [RULINGS-PAST-AUDIT] Past rulings checked against the test for when an answer is a ruling, to cut their number (filed 17 Dec 26, chat 464) — OPEN, waits for his word
+
+**What:** once the recording rule's two-question test (D4229 - does anything stay different after the job closes, or does it set aside a written rule, even for one job?) is live, a fresh Fable goes through past rulings - recent ones first, the "how we work" area's full rows in `.claude/decisions-full/how-we-work.md` - and lists which are one-offs for a finished job (to be marked spent and archived), which are choices a standing rule already left to him (no number needed) and which stay; he decides each. The fresh Fable's review that set out the test: `raptor-port/docs/superpowers/briefs/2026-12-15-pc-places-step4/pc-check-464/fable-review-when-rulings.md`.
+**His words (17 Dec 26, chat 464):** offered it as a separate job - *"No need audit past rulings"*, then *"Maybe file it next time I might do it to cut down on rulings"* (17 Dec 26, to chat 464). Do not start it until he says so (D994).
 
 ### [ASTRA-RULES-LOADER] Every work order for Astra carries the right rules pages, by script (his D3942, 12 Dec 26, chat 363) — OPEN
 
