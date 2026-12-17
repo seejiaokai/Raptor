@@ -12,20 +12,28 @@
    · GROUP BY ITEM ([CHG-BY-ITEM] — D340, D345; it replaced Group by Where, the day's sections): one group per item, the
      latest-changed on top, every line item-first — `itemOf`, `byItem` below.
    · GROUP BY WHO — by person, then by SITTING: one person's changes with no gap over 30 minutes; its lines item-first.
-   · THE COUNTS — per calendar day of the loaded week, what is new to you and what changed, in LINES (a move counts one);
-     the admin's icon counts the week, a line once however many of its days it covers. */
-import { ELOG, elogWeekRows, rowTouches, weekDates, elogWho, elogVal, isPersonKey, TXT_FLD, NOTE_LBL, jetOf, type ELogRow } from '../engine/editlog'
+   · THE COUNTS — the window counts entries. The day's "N new" and the admin's weekly clock count what still differs
+     from what you last knew, in the same units as pending. The clock counts a shared input once across its days. */
+import { ELOG, elogInputDays, inputDetail, elogRowsForDates, elogWeekRows, rowTouches, weekDates, elogWho, elogVal, isPersonKey, TXT_FLD, NOTE_LBL, jetOf, type ELogRow } from '../engine/editlog'
 import { CURWEEK } from '../engine/waves'
 import { REPORTING_LABEL } from '../engine/reporting'
 import { isNewToMe, SEEN_VER } from '../state/changes'
 import { me } from '../state/perms'
 import { HOOKS } from '../engine/hooks'
 import { DAYS } from '../engine/data'
-import { ridKey, posKey } from '../engine/rowids'
+import { ridKey, posKey, rowIdsOfKey, isRowKey, rowsOf } from '../engine/rowids'
+import { rowPlaces, slotVal, txtGet, txtRef } from '../engine/slots'
+import { placeOf as personPlace, isList } from '../engine/canonical'
+import { storesText } from '../engine/stores'
+import { notePub } from '../state/view'
+import { labelToTitle } from './board-html'
+import { waveValue } from '../engine/restore'
 import { PEOPLE } from '../engine/people'
+import { workingWarn } from '../engine/validate'
+import { hideKey, readHidePlace, warningOwner } from '../engine/warnhide'
 import { INPUTS, idsOf, inpById, inpLabel, leadOf } from '../engine/inputs'
 import { namesOf } from './inputscal-model'
-import { dayApproved, approvedDays, signShown, SIGN_ROLES, SCHED } from '../engine/publish'
+import { dayApproved, signShown, SIGN_ROLES, SCHED } from '../engine/publish'
 import { inVersionLook } from './html'
 import { getVersion } from '../state/store'
 import { isCommitting } from '../command'
@@ -53,8 +61,7 @@ const PAIR_MS = 1500
 type IsNew = (r: ELogRow) => boolean
 /* the lines on any of `dates`, NEWEST FIRST, a move paired into one */
 export function linesFor(dates: string[], isNew: IsNew = r => isNewToMe(r)): CLine[] {
-  const want = new Set(dates)
-  return linesOf(ELOG.rows.filter(r => [...want].some(d => rowTouches(r, d))), isNew)      // oldest first, in number order
+  return linesOf(elogRowsForDates(dates), isNew)
 }
 function linesOf(rows: ELogRow[], isNew: IsNew): CLine[] {
   const out: CLine[] = []
@@ -66,7 +73,9 @@ function linesOf(rows: ELogRow[], isNew: IsNew): CLine[] {
     if (b && b.seq === a.seq + 1 && a.date === b.date && (a.pid || a.who) === (b.pid || b.who) && Math.abs(b.t - a.t) <= PAIR_MS) {
       const offA = offOf(a), onB = onOf(b), onA = onOf(a), offB = offOf(b)
       const [off, on] = offA && onB && offA === onB ? [a, b] : onA && offB && onA === offB ? [b, a] : [null, null]
-      if (off && on) {
+      // A29, B5 (D109, D3501): a move can change slots in one action. Separate actions off and back
+      // into the same crowd stay two entries even if the crowd appended him in a different slot.
+      if (off && on && off.key !== on.key && (off.step === on.step || personPlace(off.key) !== personPlace(on.key))) {
         out.push({
           rows: [a, b], seqs: [a.seq, b.seq], t: Math.max(a.t, b.t), pid: a.pid ?? null, who: elogWho(a),
           title: elogVal(on, 'to'), text: `moved from ${off.lbl} to ${on.lbl}`, from: '', to: '',
@@ -452,8 +461,8 @@ const withdrawVer = (r: ELogRow) => (!r.key && r.sect === 'day' && /^(The Origin
 /* a note's public / scheduler-only switch (state/changelines.ts, sched.notePub): "<note> · view-only", public ↔ scheduler-only */
 const PUB_VALS = ['public', 'scheduler-only']
 const isPubSwitch = (r: ELogRow) => !!r.key && !isPersonKey(r.key) && r.lbl.endsWith(' · view-only') && PUB_VALS.includes(r.from) && PUB_VALS.includes(r.to)
-function netRows(dates: string[], undone: Set<string>, keep: (r: ELogRow) => boolean): ELogRow[] {
-  const rows = ELOG.rows.filter(r => dates.some(d => rowTouches(r, d)) && !r.rv && !(r.step && undone.has(r.step)) && keep(r))
+function netRows(dates: string[], undone: Set<string>): ELogRow[] {
+  const rows = ELOG.rows.filter(r => dates.some(d => rowTouches(r, d)) && !r.rv && !(r.step && undone.has(r.step)))
   const want = new Set(dates)
   /* THE NETTING POINT: the day's newest publish still standing. A publish taken back by Undo is no cut — the day is not
      published again (chat 345's walk, W2-1; Fable's M1); nor is one withdrawn by the day's Unpublish button (R1 of chat
@@ -529,22 +538,450 @@ function netRows(dates: string[], undone: Set<string>, keep: (r: ELogRow) => boo
   for (const r of rows) { const s = swap.has(r) ? swap.get(r) : r; if (s) out.push(s) }
   return out
 }
-/* the net lines on `dates` — every one, and those new to you */
-function netLines(dates: string[], isNew: IsNew, undone = undoneSteps()): { all: CLine[]; fresh: CLine[] } {
-  return {
-    all: linesOf(netRows(dates, undone, () => true), isNew),
-    fresh: linesOf(netRows(dates, undone, isNew), isNew),
-  }
+/* the net lines on `dates` — every one, whoever made them (the plain count no heading shows any more — D3501; kept for
+   the readers and the tests that still hold D3461's netting by it) */
+function netAll(dates: string[], isNew: IsNew, undone = undoneSteps()): CLine[] {
+  return linesOf(netRows(dates, undone), isNew)
 }
 
-/* per calendar day of the loaded week: { fresh: new to you, all: every change } — in LINES, the net change */
-export function dayCounts(isNew: IsNew = r => isNewToMe(r)): Record<string, { fresh: number; all: number }> {
-  const out: Record<string, { fresh: number; all: number }> = {}
-  const undone = undoneSteps()
-  for (const d of weekDates(CURWEEK)) {
-    const n = netLines([d], isNew, undone)
-    out[d] = { fresh: n.fresh.length, all: n.all.length }
+/* ---- "N NEW" — WHAT YOU LAST KNEW AGAINST WHAT STANDS NOW, PLACE BY PLACE ([DRAFT-COUNT-HANDOVER] step (2), "the count").
+   His rulings: D3466 (a change you had seen, put back by someone else, by Undo or by hand: "1 new"; a change and its
+   put-back you never saw: nothing; a put-back you make yourself: nothing new), D3462, D3461, D170, D118; D3954 (your own
+   change someone else puts back — or changes further, the reading filed with it — "1 new"); D3955 (a place someone
+   changed that you then set yourself is not new, and wears no tag; the place their change left still counts); D3956 (one
+   changed input counts once, as "N pending" does); D3957 (a day someone else published that you have not looked at
+   since: "1 new"). The design, a fresh Fable's: docs/superpowers/briefs/2026-12-12-draft-count-fresh-count-design.md §3.
+
+   It replaced "the net change worked out over the lines new to you alone": that read a place new when any line under it
+   was (the walk's F17), read an Undo and a drag-back differently (R4), and could not net a line that names no cell (R7).
+
+   ONE PASS over the history, oldest first. Every line changes one or more PLACES — a cell (its `key`), a keyless line's
+   own place (`pl`: a row added or removed, a cancel, a hidden warning, an input, one of its details, its whole membership),
+   a sign-off box, the day's issued version, a Blue/Red answer; a line that names none is its own place. An Undo's line
+   plays its steps' changes backwards, a Redo's forwards, as that line's own change. Input details have no date of their own until counted. Then, per place:
+     · the value YOU LAST KNEW is where the last line that is yours, or that you marked seen, left it (with none, where
+       it stood before the first line kept); NOW is the live cell, or the last recorded value for a keyless act;
+     · the place is new exactly when the two differ — so every line behind it is another person's, unseen.
+   A sign-off box is read as it SHOWS now (engine/publish.ts signShown — the content can move out from under a name, and
+   a publish or its Undo empties the boxes with no line): a box emptied that way never counts by itself.
+   Your known state runs straight across a publish: no publish cut here.
+
+   THEN THE UNITS, counted as a published day's "N pending" counts them: a man off one place and on another of the same
+   day is ONE move (D109 — any pair, no adjacency or time test: A → B → C is one; a swap is two replacements); a
+   replacement in one seat is one (D113); ONE INPUT IS ONE (D3956 — its own details, its filing and its filing-with-its-
+   people, however many lines; compare membership as a whole, then count people added or removed under D736); the rows of one
+   structural line are one; every other place is one. A row or an input that is gone takes what was changed on it with it.
+
+   The window's lines are not touched: they stay line by line (D3501, D3958 — linesFor, isNewToMe). */
+type Place = {
+  id: string
+  kind: 'key' | 'pl' | 'sg' | 'ver' | 'role' | 'line'
+  date: string | null      // an input detail has no date until it is counted
+  input?: string           // the presence place shared by this input's details
+  warningKey?: string
+  warningRow?: string      // only when a single row owns the warning
+  field?: string
+  key: string              // the cell's stored key / the `pl` place / the sign-off box's role
+  first: string            // where it stood before the first line kept
+  cur: string
+  evs: { to: string; known: boolean; row: ELogRow }[]
+}
+/* one change of one place, kept by its step so an Undo can play it back and a Redo forward */
+type Op = { place: Place; fwd: (cur: string) => string; back: (cur: string) => string; quiet?: boolean; spanRow?: ELogRow }
+type NewPlace = { p: Place; from: string; to: string; rep: ELogRow; coveredByRow?: boolean }
+const NOCUT = new Map<string, number>()
+/* the day's issued versions standing, as one value: published one after another, a withdrawal taking off the newest of
+   its own version (as netRows' stack does) */
+const verPush = (cur: string, v: string) => (cur ? `${cur}>${v}` : v)
+const verPop = (cur: string, v: string) => { const st = cur ? cur.split('>') : [], i = st.lastIndexOf(v); if (i >= 0) st.splice(i, 1); return st.join('>') }
+const signedName = (r: ELogRow, role: string) => { const lbl = (SIGN_ROLES as any[]).find(x => x[0] === role)?.[1] || ''; return r.lbl.slice(`Signed · ${lbl} · `.length) }
+// A11 (D3466): replacing the entire day need not write any of its individual cells.
+// Legacy positional rows have no durable identity after a reorder. Only resolve anchored rows.
+function liveCell(p: Place): string {
+  if (isRowKey(p.key) && !rowIdsOfKey(p.key).length) return p.cur
+  const key = posKey(p.key, DAYS)
+  if (!key) return ''
+  if (isPersonKey(key)) return String(slotVal(key) || '')
+  if (p.field === 'pub') return notePub(key) ? 'public' : 'scheduler-only'
+  const [prefix, path] = key.split(':')
+  const [di, gi, fi, ai] = (path || '').split('.').map(Number)
+  const wave = DAYS[di!]?.waves?.[gi!], line = wave?.formations?.[fi!]
+  if (prefix === 'st') return storesText(line?.aircraft?.[ai!]?.opts)
+  if (prefix === 'it') return (wave?.intimes || []).join(', ')
+  if (prefix === 'tr') return (wave?.traffic || []).join(' · ')
+  if (prefix === 'wl' && wave) return p.field === 'wave' ? waveValue(wave) : labelToTitle(wave)
+  if (prefix === 'ar') return line?.area || ''
+  if (prefix === 'at') return line?.atime || ''
+  if (prefix === 'fr' && p.field) {
+    const row = txtRef(key)?.o
+    if (!row) return ''
+    if (p.field === 'role') return row.role || (row.spare ? 'SPARE' : 'MAIN')
+    if (p.field === 'fly') return row.fly ? 'Flies' : 'Standing by'
   }
+  return txtGet(key)
+}
+
+// A3, A12, A14 (D3466): only the owning rows of this detail on this date can take it with them.
+function owners(p: Place): string[] {
+  if (p.kind === 'role') return [p.key]
+  if (p.kind === 'key') return rowIdsOfKey(p.key)
+  if (p.kind !== 'pl') return []
+  if (p.key.startsWith('note:')) return [p.key.slice(5)]
+  if (p.warningRow) return [p.warningRow]
+  if (p.key.startsWith('cx:')) return rowIdsOfKey(p.key.slice(3))
+  if (p.key.startsWith('row:')) return p.key.slice(4).split('.').slice(0, -1)
+  return []
+}
+
+function spanContains(value: string, day: string): boolean {
+  try {
+    const span = JSON.parse(value)
+    return typeof span?.date === 'string' && rowTouches({ date: span.date, end: span.end }, day)
+  } catch { return false }
+}
+
+function newPlaces(isNew: IsNew): NewPlace[] {
+  const wk = weekDates(CURWEEK), inWk = new Set(wk)
+  const places = new Map<string, Place>()
+  const byStep = new Map<string, Op[]>()
+  const undone = new Set<Op>()
+  const contentBox = new Map<Place, string>()
+  const at = (id: string, kind: Place['kind'], date: string | null, key: string, first = '', input?: string): Place => {
+    let p = places.get(id)
+    if (!p) { p = { id, kind, date, key, first, input, cur: first, evs: [] }; places.set(id, p) }
+    return p
+  }
+  // A23, B4, C1: read the actual result after the action (including a restore).
+  // The previous value is already in the replay. A content change counts once,
+  // even if someone then signs and clears the box it left empty.
+  const readBoxes = (r: ELogRow, known: boolean) => {
+    if (!r.boxes) return
+    for (const [date, names] of Object.entries(r.boxes)) {
+      if (!inWk.has(date)) continue
+      SIGN_ROLES.forEach(([role], i) => {
+        const box = places.get('sg|' + date + '|' + role)
+        if (!box) return
+        const to = names[i]!
+        if (box.cur === to) return
+        box.cur = to
+        // A known change fixes the comparison point. Unseen content alone
+        // cannot add a sign-off change. If its effect is reversed, the
+        // preceding signature is still as new (or known) as it was.
+        if (known) box.evs.push({ to, known, row: r })
+        if (to === box.evs.at(-1)?.to) contentBox.delete(box)
+        else contentBox.set(box, to)
+      })
+    }
+  }
+  for (const r of ELOG.rows) {
+    const dates = wk.filter(d => rowTouches(r, d))
+    // C2: the input can leave even this week, change there, then return.
+    const input = inputDetail(r)
+    if (!dates.length && !input && !r.rv) continue
+    const known = !isNew(r)
+    /* AN UNDO'S OR A REDO'S LINE: its steps' changes played back, or forward again, as this line's own */
+    if (r.rv) {
+      for (const s of r.steps || []) {
+        const un = r.rv === 'undo'
+        // A1 (D3466): each run of neighbouring days has its own reversal and seen state.
+        const ops = byStep.get(s) || []
+        for (const op of un ? ops.slice().reverse() : ops) {
+          // Replay a shared detail once, on the run the input returns to.
+          const date = op.place.date ?? (un ? op.spanRow?.wdate ?? op.spanRow?.date : op.spanRow?.date)
+          if (!date || !rowTouches(r, date) || un === undone.has(op)) continue
+          const to = (un ? op.back : op.fwd)(op.place.cur)
+          op.place.evs.push({ to, known: op.quiet || known, row: r })
+          op.place.cur = to
+          if (known && op.place.kind === 'sg') contentBox.delete(op.place)
+          if (un) undone.add(op)
+          else undone.delete(op)
+        }
+      }
+      readBoxes(r, known)
+      continue
+    }
+    const ops: Op[] = []
+    /* a plain change of one place: to `to`, from where the line says it stood (else where the place stands) */
+    const set = (p: Place, to: string, from?: string, quiet?: boolean) => {
+      const prev = from ?? p.cur
+      p.evs.push({ to, known: quiet ? true : known, row: r }); p.cur = to
+      ops.push({ place: p, fwd: () => to, back: () => prev, ...(quiet ? { quiet } : {}), spanRow: p.input ? r : undefined })
+    }
+    const sign = signLine(r, wk, NOCUT), pubV = publishVer(r), wdV = pubV ? '' : withdrawVer(r)
+    if (sign) {
+      const date = wk[sign.di]!
+      for (const role of sign.role ? [sign.role] : (SIGN_ROLES as any[]).map(x => String(x[0]))) {
+        const box = at(`sg|${date}|${role}`, 'sg', date, role, r.pv?.[0])
+        if (known) contentBox.delete(box)
+        set(box, r.pv?.[1] ?? (sign.signed ? signedName(r, role) : ''), r.pv?.[0])
+      }
+    } else if (r.key && !r.pl?.startsWith('note:')) {
+      // A5 (D3466): the published mark is shared, but each field has its own before and after.
+      const field = isPubSwitch(r) ? 'pub' : r.pl
+      const from = r.pv?.[0] ?? EMPTY(r.from)
+      const cell = at(`${r.date}|${r.key}|${field || ''}`, 'key', r.date, r.key, from)
+      cell.field = field
+      set(cell, r.pv?.[1] ?? EMPTY(r.to), from)
+    } else if (r.pl) {
+      const from = r.pv?.[0] ?? EMPTY(r.from), to = r.pv?.[1] ?? EMPTY(r.to)
+      const rejection = input && r.pl === input + ':filed' && (from === 'r' || to === 'r')
+      if (input) set(at(r.pl, 'pl', null, r.pl, from, input), to, from)
+      for (const date of dates) {
+        const write = (key: string, a: string, b: string) => {
+          // The same mute key still pairs with a flag-again line kept without a row id.
+          const warning = readHidePlace(key)
+          const id = warning ? 'hide:' + warning.key : key
+          const place = at(date + '|' + id, 'pl', date, id, a)
+          if (warning) { place.warningKey = warning.key; place.warningRow = warning.owner }
+          set(place, b, a)
+        }
+        // A22 (D3466, D3956): entering or leaving a day changes presence there, just like filing or deletion.
+        if (r.iid && r.pl === `inp:${r.iid}:dates` && r.wdate) {
+          const before = rowTouches({ date: r.wdate, end: r.wend }, date)
+          const after = rowTouches({ date: r.date, end: r.end }, date)
+          if (before !== after) write('inp:' + r.iid, before ? '1' : '', after ? '1' : '')
+        } else if (rejection) {
+          write('inp:' + r.iid, from === 'r' ? '' : '1', to === 'r' ? '' : '1')
+        } else if (!input) {
+          for (const pl of r.pl.startsWith('row:') ? r.pl.split('|') : [r.pl]) write(pl, from, to)
+        }
+      }
+    } else if ((pubV || wdV) && r.date) {
+      const p = at(`ver|${r.date}`, 'ver', r.date, 'ver'), v = pubV || wdV
+      const fwd = pubV ? (c: string) => verPush(c, v) : (c: string) => verPop(c, v), back = pubV ? (c: string) => verPop(c, v) : (c: string) => verPush(c, v)
+      const to = fwd(p.cur)
+      p.evs.push({ to, known, row: r }); p.cur = to
+      ops.push({ place: p, fwd, back })
+      /* a publish spends the day's four sign-offs, and its Undo or Redo leaves them empty again (state/sched-commit.ts
+         schedPostRestore) — with no line of their own: quiet, so a box emptied this way never counts by itself */
+      if (pubV && inWk.has(r.date)) for (const x of SIGN_ROLES as any[]) {
+        const b = at(`sg|${r.date}|${x[0]}`, 'sg', r.date, String(x[0]))
+        b.evs.push({ to: '', known: true, row: r }); b.cur = ''
+        ops.push({ place: b, fwd: () => '', back: () => '', quiet: true })
+      }
+    } else if (r.fld === 'mission-role' && r.sub) {
+      const from = EMPTY(r.from)
+      set(at(`role|${r.date}|${r.sub}`, 'role', r.date, r.sub, from), EMPTY(r.to), from)
+    } else {
+      /* a line with no place is its own: there once kept, gone again only when its step is undone */
+      for (const date of dates) set(at(`l|${date}|${r.seq}`, 'line', date, String(r.seq)), '1', '')
+    }
+    readBoxes(r, known)
+    if (r.step && ops.length) byStep.set(r.step, [...(byStep.get(r.step) || []), ...ops])
+  }
+  // A25 (D3954): to edit a detail you had to know its row existed. Keep the last such observation
+  // separately so that a later deletion is still new, without marking the other details seen.
+  const observed = new Map<string, number>()
+  const parents = (p: Place) => owners(p).map(id => p.date + '|row:' + id)
+  const parentId = (p: Place) => p.key.startsWith('row:')
+    ? p.date + '|row:' + p.key.slice(4).split('.').at(-1) : p.id
+  const lastKnown = (p: Place) => {
+    let k = p.evs.length - 1
+    while (k >= 0 && !p.evs[k]!.known) k--
+    return k
+  }
+  for (const p of places.values()) {
+    // A later save on Tuesday says nothing about what was known on Thursday.
+    for (const { row: r, known } of p.evs) {
+      if (!known) continue
+      if (p.input && !r.rv) for (const date of wk) {
+        if (!rowTouches({ date: r.date, end: r.end, days: r.days }, date)) continue
+        const id = date + '|' + p.input
+        observed.set(id, Math.max(r.seq, observed.get(id) || 0))
+      }
+      for (const id of parents(p)) observed.set(id, Math.max(r.seq, observed.get(id) || 0))
+    }
+  }
+  // A21d (D3461): a new row already accounts for its cells. A removed row takes its details with it.
+  // A14 (D170): a removal that names a still-live row cannot erase that row's actual changes.
+  const covered = new Set<string>()
+  const liveRows = new Map<string, Set<string>>()
+  const present = (date: string, rid: string) => {
+    if (!liveRows.has(date)) {
+      const d = DAYS[wk.indexOf(date)]
+      liveRows.set(date, new Set(d ? [...rowsOf(d), ...(d.notes || [])].map(r => r?.rid) : []))
+    }
+    return liveRows.get(date)!.has(rid)
+  }
+  const shown = new Map<number, Record<string, string>>()
+  const boxNow = (date: string, role: string): string => {
+    const di = wk.indexOf(date)
+    let b = shown.get(di)
+    if (!b) { b = signShown(di) as Record<string, string>; shown.set(di, b) }
+    const who = b[role] || ''
+    return String(who)
+  }
+  const out: NewPlace[] = []
+  for (const p of places.values()) {
+    const n = p.evs.length
+    if (!n) continue
+    const last = p.evs[n - 1]!
+    const k = lastKnown(p)
+    const id = parentId(p)
+    const known = p.evs[k]
+    const from = (observed.get(id) || 0) > (known?.row.seq || 0) ? '1' : known?.to ?? p.first
+    if (p.kind === 'pl' && p.key.startsWith('row:')) {
+      const rid = p.key.slice(4).split('.').at(-1)!
+      const gone = !p.cur && !present(p.date!, rid)
+      const added = p.cur && !from && k < n - 1
+      if (gone || added) covered.add(id)
+    }
+    if (k === n - 1) continue
+    let to = last.to
+    if (p.kind === 'sg') {
+      to = boxNow(p.date!, p.key)
+      // A21f (D3466): only old signatures lack an id. Keep the historical label for those.
+      if (!p.evs.some(e => e.row.pv)) to = String(PEOPLE[to]?.cs || to)
+      if (to === contentBox.get(p)) continue
+    } else if (p.kind === 'key') to = liveCell(p)
+    else if (p.kind === 'pl' && p.key.startsWith('note:')) {
+      const note = DAYS[wk.indexOf(p.date!)]?.notes?.find((x: { rid: string }) => x.rid === p.key.slice(5))
+      to = note?.t || ''
+    }
+    if (from === to) continue
+    // A mute survives a change of rows only while the warning itself survives.
+    if (p.warningKey) {
+      const warnings = workingWarn().byDay[wk.indexOf(p.date!)]?.warns || []
+      const matches = warnings.filter((w: unknown) => hideKey(w) === p.warningKey)
+      if (!matches.length) continue
+      if (p.warningRow !== warningOwner(matches)) p.warningRow = undefined
+    }
+    if (p.input) {
+      // C2 (D3466, D3956): compare once, count on the days still covered. With
+      // no entry or exit on a day, the original detail's span still applies.
+      for (const date of wk) {
+        // An arrival or departure belongs only to presence. A changed span also
+        // changes what is printed on each day common to the two spans.
+        if (p.key === p.input + ':dates' && !(spanContains(from, date) && spanContains(to, date))) continue
+        const presence = places.get(date + '|' + p.input)
+        if (presence ? presence.cur : rowTouches(p.evs[0]!.row, date)) {
+          out.push({ p: { ...p, date }, from, to, rep: last.row })
+        }
+      }
+    } else out.push({ p, from, to, rep: last.row })
+  }
+  // A21d, A26 (D172): even when a new row covers a puck in the count, the puck keeps its own tag.
+  // B3, C4: a wave can take the formation with its answer, or a parent its row with a warning.
+  for (const x of out) x.coveredByRow = parents(x.p).some(id => covered.has(id))
+    || (x.p.kind === 'role' && !!x.p.date && !present(x.p.date, x.p.key))
+  return out
+}
+const placeOn = (x: NewPlace, d: string) => x.p.date === d
+
+// A8 (D736): compare the two memberships, however many adds, removals and replacements came between.
+function membership(x: Pick<NewPlace, 'p' | 'from' | 'to'>) {
+  // Earlier histories kept one person's presence per place. Convert it here
+  // so the count and the puck tag both read one membership difference.
+  const match = /^inp:[^:]+:(?:people|p:(.+))$/.exec(x.p.key)
+  if (!match) return null
+  const read = (value: string): string[] => {
+    if (match[1]) return value ? [match[1]] : []
+    try {
+      const ids: unknown = JSON.parse(value)
+      if (Array.isArray(ids) && ids.every(id => typeof id === 'string')) return ids
+    } catch { /* older or incomplete line */ }
+    return []
+  }
+  const a = read(x.from), b = read(x.to)
+  const before = new Set(a), after = new Set(b)
+  return { off: a.filter(id => !after.has(id)), on: b.filter(id => !before.has(id)), sole: a.length === 1 && b.length === 1 }
+}
+
+// A7, A9 (D109, D113): first compare the people at each place, then pair moves across places.
+// Only unmatched departures and arrivals at a single seat count together as a replacement.
+function unitsOf(set: NewPlace[]): number {
+  const places = new Map<string, { date: string | null; list: boolean; before: string[]; after: string[] }>()
+  const inputs = new Set<string>(), lines = new Set<string>(), members = new Set<string>()
+  const filed = new Set(set.filter(x => x.p.kind === 'pl' && /^inp:[^:]+$/.test(x.p.key)).map(x => x.p.key))
+  const people = (p: Place, key: string, list: boolean, before: string[], after: string[]) => {
+    const id = p.date + '|' + key
+    const group = places.get(id) || { date: p.date, list, before: [], after: [] }
+    group.before.push(...before.filter(Boolean))
+    group.after.push(...after.filter(Boolean))
+    places.set(id, group)
+  }
+  let n = 0
+  for (const x of set) {
+    const p = x.p
+    if (p.kind === 'key' && isPersonKey(p.key)) {
+      const key = personPlace(p.key)
+      people(p, key, isList(key), [x.from], [x.to])
+    } else if (p.kind === 'pl' && p.key.startsWith('inp:')) {
+      const input = p.input ?? p.key
+      const change = membership(x)
+      if (!filed.has(input) && change) {
+        // One line of a multi-day input counts once on the week's clock.
+        if (members.has(p.key)) continue
+        members.add(p.key)
+        if (change.sole) inputs.add(input)
+        else people(p, input, true, change.off, change.on)
+      } else inputs.add(input)
+    } else if (p.kind === 'line') lines.add(p.key)
+    else if (p.kind === 'pl' && p.key.startsWith('row:')) lines.add(String(x.rep.seq))
+    else n++
+  }
+  const moves = new Map<string, { off: string[]; on: string[] }>()
+  for (const [place, group] of places) {
+    const remaining = group.after.slice()
+    const left = group.before.filter(person => {
+      const i = remaining.indexOf(person)
+      if (i < 0) return true
+      remaining.splice(i, 1)
+      return false
+    })
+    if (!left.length && !remaining.length) n++ // same crowd in a different order
+    for (const side of ['off', 'on'] as const) {
+      for (const id of side === 'off' ? left : remaining) {
+        const key = group.date + '|' + id
+        const pair = moves.get(key) || { off: [], on: [] }
+        pair[side].push(place)
+        moves.set(key, pair)
+      }
+    }
+  }
+  const seats = new Set<string>()
+  for (const { off, on } of moves.values()) {
+    const pairs = Math.min(off.length, on.length)
+    n += pairs
+    for (const place of [...off.slice(pairs), ...on.slice(pairs)]) {
+      if (places.get(place)?.list) n++
+      else seats.add(place)
+    }
+  }
+  return n + seats.size + inputs.size + lines.size
+}
+type Fresh = { byDay: Record<string, number>; week: number; og: Map<string, { date: string; person: string }> }
+function freshOf(isNew: IsNew): Fresh {
+  const wk = weekDates(CURWEEK), np = newPlaces(isNew)
+  const counted = np.filter(x => !x.coveredByRow)
+  const byDay: Record<string, number> = {}
+  for (const d of wk) byDay[d] = unitsOf(counted.filter(x => placeOn(x, d)))
+  // A11, A26 (D172, D3955): the tag follows the new person onto the actual cell on today's row.
+  const og: Fresh['og'] = new Map()
+  for (const { p, to, from } of np) {
+    const date = p.date
+    if (!date || !to) continue
+    if (p.kind === 'key' && isPersonKey(p.key) && p.cur === to) og.set(p.key, { date, person: to })
+    if (p.kind !== 'pl') continue
+    const change = membership({ p, from, to })
+    if (!change && !/^inp:[^:]+$/.test(p.key)) continue
+    const iid = (p.input ?? p.key).slice(4)
+    const di = wk.indexOf(date)
+    const ri = DAYS[di]?.ground?.findIndex((row: { src?: string; kept?: boolean }) => !row.kept && row.src === iid) ?? -1
+    if (ri < 0) continue
+    const added = change ? new Set(change.on) : null
+    for (const { key, id } of rowPlaces(`g:${di}.${ri}`)) {
+      if (!added || added.has(id)) og.set(ridKey(key, DAYS), { date, person: id })
+    }
+  }
+  return { byDay, week: unitsOf(counted), og }
+}
+
+/* per calendar day of the loaded week: { fresh: new to you — the units above; all: every change, in net LINES } */
+export function dayCounts(isNew?: IsNew): Record<string, { fresh: number; all: number }> {
+  const out: Record<string, { fresh: number; all: number }> = {}
+  const undone = undoneSteps(), f = isNew ? freshOf(isNew) : freshMemo(), nw = isNew || ((r: ELogRow) => isNewToMe(r))
+  for (const d of weekDates(CURWEEK)) out[d] = { fresh: f.byDay[d] || 0, all: netAll([d], nw, undone).length }
   return out
 }
 /* ONE DAY'S COUNTS for the day's chip (ui/html.ts dayStatHTML — drawn on every render of every day heading), memoised
@@ -563,7 +1000,25 @@ export function dayCounts(isNew: IsNew = r => isNewToMe(r)): Record<string, { fr
    stored boxes and their bindings, or the day objects (a preview's snapshot swap, publish.ts withDaySnap, puts another
    object in DAYS); and it is never kept while a command is in flight — its notify is held to its end
    (command/commit.ts deferEffect), so the version has not moved yet, and a refused one is rolled back with no notify. */
-let MEMO = { k: '', v: {} as Record<string, { fresh: number; all: number }>, week: -1 }
+/* WHAT IS NEW TO YOU, ONE PASS A WEEK BEHIND ONE MEMO ([DRAFT-COUNT-HANDOVER], the count — the design's §6): the day
+   headings' "N new", the ⓘ panel's, the changes window's gold dots, the admin's clock number and the OG tag's places all
+   read this one answer, so no two of them can disagree. The plain count of changes (`all`) is no longer drawn on any
+   heading (D3501): it is worked out only when something asks for it. */
+let FRESH: { k: string; warnings?: unknown; v: Fresh | null } = { k: '', v: null }
+function freshMemo(): Fresh {
+  const k = getVersion() + '|' + memoKey()
+  const warnings = workingWarn()
+  if (FRESH.k !== k || FRESH.warnings !== warnings || !FRESH.v) FRESH = { k, warnings, v: freshOf(r => isNewToMe(r)) }
+  return FRESH.v!
+}
+/* the day's "N new" — the one number the heading (ui/html.ts dayStatParts) and the ⓘ Day details panel (dayInfoHTML) show */
+export function chgDayNew(di: number): number {
+  const d = weekDates(CURWEEK)[+di]
+  return (d && freshMemo().byDay[d]) || 0
+}
+/* …and per calendar day of the loaded week, for the changes window's day picker (its gold dots) */
+export function dayFresh(): Record<string, number> { return freshMemo().byDay }
+let MEMO = { k: '', v: {} as Record<string, number> }
 /* the STORED boxes, read on every look — each role's name and the binding object it signed (setSign writes a fresh one,
    signClear and stripSign take it away), so an engine call that empties a stored box with no notify of its own
    (publish.ts signClear — its callers wrap it in a command that notifies at its end, but it can be called bare) still
@@ -587,9 +1042,13 @@ const shownBoxes = (): string => {
 const memoKey = () => `${ELOG.next}|${ELOG.rows.length}|${SEEN_VER}|${CURWEEK}|${me() || ''}|${shownBoxes()}`
 export function chgDayCounts(di: number): { fresh: number; all: number } {
   const k = memoKey()
-  if (MEMO.k !== k) MEMO = { k, v: dayCounts(), week: -1 }
+  if (MEMO.k !== k) {
+    const v: Record<string, number> = {}, undone = undoneSteps()
+    for (const d of weekDates(CURWEEK)) v[d] = netAll([d], r => isNewToMe(r), undone).length
+    MEMO = { k, v }
+  }
   const d = weekDates(CURWEEK)[+di]
-  return (d && MEMO.v[d]) || { fresh: 0, all: 0 }
+  return { fresh: chgDayNew(di), all: (d && MEMO.v[d]) || 0 }
 }
 /* does the day hold any line of the history at all, whatever its net count — so a heading whose count went back to
    nothing (a change and its Undo) keeps the count's room and nothing under it moves ([DRAFT-COUNT-AFTER-UNDO]: on his
@@ -600,22 +1059,23 @@ export function chgDayHasLines(di: number): boolean {
   const k = memoKey()
   if (LINES.k !== k) {
     const v = new Set<string>(), days = weekDates(CURWEEK)
-    for (const r of ELOG.rows) for (const d of days) if (rowTouches(r, d)) v.add(d)
+    const live = elogInputDays(days)
+    for (const r of ELOG.rows) {
+      for (const d of days) if (rowTouches(r, d)) v.add(d)
+      const input = inputDetail(r)
+      if (input) for (const d of live.get(input) || []) v.add(d)
+    }
     LINES = { k, v }
   }
   const d = weekDates(CURWEEK)[+di]
   return !!d && LINES.v.has(d)
 }
 
-/* the admin's icon: what is new to you across the loaded week, a line once. Read on every render of the top bar, so the
+/* the admin's icon: what is new to you across the loaded week, a place once. Read on every render of the top bar, so the
    everyday reading (who is looking now) is kept with the chips' counts (Fable's final read, F6); a test's own reading
    is worked out fresh. */
 export function weekNew(isNew?: IsNew): number {
-  if (isNew) return netLines(weekDates(CURWEEK), isNew).fresh.length
-  const k = memoKey()
-  if (MEMO.k !== k) MEMO = { k, v: dayCounts(), week: -1 }
-  if (MEMO.week < 0) MEMO.week = netLines(weekDates(CURWEEK), r => isNewToMe(r)).fresh.length
-  return MEMO.week
+  return (isNew ? freshOf(isNew) : freshMemo()).week
 }
 /* the rows of the loaded week, for the window's "Mark all as seen" and the chip's memo */
 export const weekRows = () => elogWeekRows(CURWEEK)
@@ -630,31 +1090,23 @@ export const weekRows = () => elogWeekRows(CURWEEK)
    the places as they stood when the set was built, and a reorder writes no line to rebuild it: the tag stayed where the
    row had been, on whoever slid in (Fable's scenario design, P1). And a LOOK at a version or a saved plan wears none —
    a preview reads a document, not your news (P4). */
-let OG = { ver: -1, next: -1, len: -1, wk: '', who: '', ap: '', set: new Set<string>() }
-function ogSet(): Set<string> {
+/* (since the count's rebuild, [DRAFT-COUNT-HANDOVER] step (2): the places are the new-to-you memo's own — a cell that
+   holds a man now and differs from what you last knew, so a place you have since set yourself wears no tag, D3955 — and
+   whether its day is published is asked as the puck is drawn (a published day wears no tag — Fable's final read, F8),
+   never frozen into the set) */
+/* (kept by a check of its own, a handful of plain compares: this is asked for every puck drawn — alAttr, the hot paint
+   path — and the places do not read the sign-off boxes the memo's own key works out) */
+let OG = { store: -1, ver: -1, next: -1, len: -1, wk: '', who: '', og: new Map() as Fresh['og'] }
+function ogPlaces(): Fresh['og'] {
   const who = me() || ''
-  /* …and on which days are published (a published day wears no tag), not only on the lines a publish happens to write
-     (Fable's final read, F8) */
-  const ap = approvedDays().join(',')
-  if (OG.ver === SEEN_VER && OG.next === ELOG.next && OG.len === ELOG.rows.length && OG.wk === CURWEEK && OG.who === who && OG.ap === ap) return OG.set
-  const set = new Set<string>()
-  if (who) {
-    const days = weekDates(CURWEEK)
-    /* the net change new to you (the counts above): a man put on and taken off again, or a change undone, wears no tag */
-    for (const l of netLines(days, r => isNewToMe(r)).fresh) {
-      if (!l.fresh || !l.key || !isPersonKey(l.key) || l.date == null) continue
-      const di = days.indexOf(l.date)
-      if (di < 0 || dayApproved(di)) continue
-      const on = l.rows.find(r => r.key === l.key)
-      if (!on || !on.to || on.to === '—') continue
-      set.add(String(l.key))
-    }
-  }
-  OG = { ver: SEEN_VER, next: ELOG.next, len: ELOG.rows.length, wk: CURWEEK, who, ap, set }
-  return set
+  if (OG.store === getVersion() && OG.ver === SEEN_VER && OG.next === ELOG.next && OG.len === ELOG.rows.length && OG.wk === CURWEEK && OG.who === who) return OG.og
+  OG = { store: getVersion(), ver: SEEN_VER, next: ELOG.next, len: ELOG.rows.length, wk: CURWEEK, who, og: who ? freshMemo().og : new Map() }
+  return OG.og
 }
 HOOKS.newToMe = (key: any) => {
-  const s = ogSet()
-  if (!s.size || inVersionLook() || !isPersonKey(String(key))) return false   // a text box never holds a man (F6)
-  return s.has(String(ridKey(key, DAYS)))
+  if (inVersionLook() || !isPersonKey(String(key))) return false
+  const og = ogPlaces()
+  if (!og.size) return false
+  const cell = og.get(ridKey(key, DAYS))
+  return !!cell && cell.person === slotVal(key) && !dayApproved(weekDates(CURWEEK).indexOf(cell.date))
 }

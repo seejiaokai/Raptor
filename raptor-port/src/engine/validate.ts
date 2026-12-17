@@ -786,7 +786,7 @@ function validateCore(){
      version kept them (faceattrs.ts withDayRules) — a rule looking across days decided by the day being judged, so a
      published Tuesday's crew rest is measured with Tuesday's crew rest and debrief, whatever Monday is */
   ev.forEach((day:any,idx:any)=>withDayRules(DAYS[idx],()=>{
-    const di=day.di, ws:any[]=[], seen=new Set();
+    const di=day.di, ws:any[]=[], seen=new Map<string,any>();
     /* publish this day's events for the crew picker (see dayEvents) */
     const evd:any=EVD[di]={}; day.events.forEach((e:any)=>{(evd[e.id]=evd[e.id]||[]).push(e);});
     SIMW[di]=day.simwin||[];
@@ -802,8 +802,8 @@ function validateCore(){
       const its=extra&&Array.isArray(extra.items)?'|@'+extra.items.map(String).sort().join('&'):'';
       /* a SANS line is its event too (sans-hide-event.test.ts): an OFT and an AMT worded the same are two lines */
       const sd=extra&&extra.sansDomain?'|#'+extra.sansDomain:'';
-      const k=code+'|'+who.join(',')+'|'+msg+its+sd; if(seen.has(k))return; seen.add(k);
-      const w={sev:s,code,who,day:day.dow,di,msg,key,...(extra||{})};ws.push(w);all.push(w);};
+      const k=code+'|'+who.join(',')+'|'+msg+its+sd; const prior=seen.get(k); if(prior){const keys=prior.keys||(prior.keys=[prior.key]); if(!keys.includes(key))keys.push(key); if(extra?.also||extra?.items?.length)prior.shared=true; return;}
+      const w={sev:s,code,who,day:day.dow,di,msg,key,...(extra||{})};seen.set(k,w);ws.push(w);all.push(w);};
     const kOf=(e:any)=>e&&(e.slot||e.key)||null;   // byE events carry slot (fly/shift) or key (the rest)
     /* one side of a conflict line ([WARN-WORDS-STANDALONE]): a sortie by the end of it the other item `o` falls in
        (flightAt — against another leg its take-off and landing), anything else by its own hours; a standby line, flying

@@ -1,0 +1,63 @@
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { setPage } from './state/view'
+import { dayCounts, weekNew, linesFor } from './ui/changesmodel'
+import { globalUndo, globalRedo } from './undo/timeline'
+import { elogLoad } from './engine/editlog'
+import { markSeen } from './state/changes'
+import { INPUTS } from './engine/inputs'
+import { commitNewInput, commitInput, draftOf, removeInput } from './ui/inputedit'
+
+useMsqWorld()
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched') }
+const row = () => INPUTS.find(r => r.title === 'Review')!
+const save = async (patch: object) => {
+  expect(commitInput(row(), { ...draftOf(row()), ...patch }, [PID.ranger])).toBe(true)
+  await Promise.resolve()
+}
+const thu = '2026-07-16'
+const file = async () => {
+  as('saber')
+  const d = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Review',
+    date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+  expect(commitNewInput({ ...d, start: thu })).toBe(true)
+  await Promise.resolve()
+}
+
+it('shared meeting, changed away, deleted and restored', async () => {
+  await file()
+  const group = [PID.ranger, PID.hunter]
+  const edit = async (patch: object, people: string[] = group) => {
+    expect(commitInput(row(), { ...draftOf(row()), ...patch }, people)).toBe(true)
+    await Promise.resolve()
+  }
+  await save({ remarks: 'Room 1' })
+  await edit({})
+  as('hunter')
+  await edit({ start: '2026-07-14' })
+  await edit({ remarks: 'Room 2' }, [...group, PID.saber])
+  await edit({ start: thu }, [...group, PID.saber])
+  const counts = () => {
+    const unseen = (r: any) => r.pid === PID.hunter
+    const c = dayCounts(unseen)
+    return [c['2026-07-14']!.fresh, c[thu]!.fresh, weekNew(unseen)]
+  }
+  expect(counts()).toEqual([0, 2, 2])
+  expect(removeInput(row())).toBe(true)
+  await Promise.resolve()
+  expect(counts()).toEqual([0, 1, 1])
+  expect(globalUndo().ok).toBe(true)
+  await Promise.resolve()
+  expect(counts()).toEqual([0, 2, 2])
+  expect(globalRedo().ok).toBe(true)
+  await Promise.resolve()
+  expect(counts()).toEqual([0, 1, 1])
+  expect(globalUndo().ok).toBe(true)
+  await Promise.resolve()
+  elogLoad()
+  expect(counts()).toEqual([0, 2, 2])
+  as('saber')
+  expect(markSeen(linesFor([thu, '2026-07-14']).flatMap(l => l.rows))).toBe(true)
+  expect(weekNew()).toBe(0)
+})

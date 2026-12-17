@@ -1,0 +1,45 @@
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { setPage } from './state/view'
+import { chgDayNew, weekNew } from './ui/changesmodel'
+import { accCtl } from './ui/html'
+import { routeClick } from './ui/interactions'
+import { INPUTS } from './engine/inputs'
+import { commitNewInput, draftOf } from './ui/inputedit'
+
+useMsqWorld()
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched') }
+const row = () => INPUTS.find(r => r.title === 'Review')!
+const thu = '2026-07-16'
+const file = async () => {
+  as('saber')
+  const d = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Review',
+    date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+  expect(commitNewInput({ ...d, start: thu })).toBe(true)
+  await Promise.resolve()
+}
+
+it('a meeting moved from Ground to Unavailable is new', async () => {
+  await file()
+  expect(row().acc).toBe('g')
+  as('hunter')
+  const press = (dest: string) => {
+    const wrap = document.createElement('div')
+    wrap.innerHTML = accCtl(3, row())
+    const b = wrap.querySelector<HTMLButtonElement>('[data-acc="' + dest + '"]')!
+    b.onclick = routeClick
+    b.click()
+  }
+  press('x')
+  await Promise.resolve()
+  expect(row().acc).toBe('r')
+  as('saber')
+  expect(chgDayNew(3)).toBe(1)
+  as('hunter')
+  press('u')
+  await Promise.resolve()
+  expect(row().acc).toBe('u')
+  as('saber')
+  expect([chgDayNew(3), weekNew()]).toEqual([1, 1])
+})

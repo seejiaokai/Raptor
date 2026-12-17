@@ -401,7 +401,14 @@ describe('view-week markup parity with the reference', () => {
        as normDrag/normDow. Collapse the reference's double space; a no-op on the
        port. */
     const normBeakWs = (s: string) => s.replace(/class="dbeak {2,}/g, 'class="dbeak ')
-    const E = (s: string) => noDwCue(noVerTag(normBeakWs(normDrag(normDt(normDow(noItTime(noItCtl(noAhRmk(noRmkPh(noTrace(noBrief(noStores(sortGrnd(grndTitle(noInpGrp(noNotes(noDhTpl(noSign(noDsec(noRallyCols(s)))))))))))))))))))))
+    /* Divergence (his D3498, 11 Dec 26 — [DRAFT-COUNT-HANDOVER]): Edit Schedule's day heading is one layout in fixed places,
+       its parts built in the order a PC shows them so Tab follows the eye (the tag, the count, the selector and ⓘ on the
+       first line; Templates, Unpublish, what waits and Publish on the second). Nothing of the reference's head order is
+       left to compare, so the whole edit-mode heading is lifted off both sides — it nests no <div>, so the lazy match
+       ends at its own close. The view week's heading keeps its markup and stays compared (the test above); every part
+       of the new one is pinned positively in draft-heading-places.test.tsx and draft-heading-count.test.tsx. */
+    const noEdHead = (s: string) => s.replace(/<div class="day-head[^"]*">[\s\S]*?<\/div>/, '')
+    const E = (s: string) => noDwCue(noVerTag(normBeakWs(normDrag(normDt(normDow(noItTime(noItCtl(noAhRmk(noRmkPh(noTrace(noBrief(noStores(sortGrnd(grndTitle(noInpGrp(noNotes(noDhTpl(noSign(noDsec(noRallyCols(noEdHead(s))))))))))))))))))))))
     DAYS.slice(0, REFN).forEach((_: any, di: number) => {
       const ref = w.eval(`dayHTML(${di},true)`)
       expect(E(dayHTML(di, true)), 'day ' + di + ' ' + parityWhere(E(dayHTML(di, true)), E(ref))).toBe(E(ref))

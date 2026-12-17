@@ -4,7 +4,7 @@ import { VCONF } from './rules'
 import { keyDay, uniqDays } from './keys'
 import { isScheduler } from './people'
 import { HOOKS } from './hooks'
-import { logEdit } from './editlog'
+import { logEdit, type EditField } from './editlog'
 import { ridKey, posKey, ridWriteKey, ensureRowIds, RID_BOOK_VERSION } from './rowids'
 import { canonicalDiff, canonicalUnits, digest } from './canonical'
 import type { DeltaEntry, PendUnit } from './canonical'
@@ -1344,11 +1344,11 @@ export function markDeletion(di:any,kind:any,wasIssued:any=true){if(!wasIssued)r
    structural mark after an add passes a key alone (there is no "before"); the
    bare epilogue in afterSchedMutate() passes nothing at all. Only the first
    reaches the log, which is what keeps a phantom row off every mutation. */
-export function markEdit(key?:any,was?:any,now?:any){
+export function markEdit(key?:any,was?:any,now?:any,field?:EditField){
   /* store the mark rid-anchored (self-healing translate); logEdit translates
      independently on the read side, so it takes the original key. A synthetic
      del:/mov:/inp: key is NONROW and passes through untranslated. */
-  if(key){ const rk=ridWriteKey(key,DAYS); SCHED.pending[rk]=1; delete SCHED.changes[rk]; logEdit(key,was,now); }
+  if(key){ const rk=ridWriteKey(key,DAYS); SCHED.pending[rk]=1; delete SCHED.changes[rk]; logEdit(key,was,now,field); }
   renderStatus();
   histPush();
 }

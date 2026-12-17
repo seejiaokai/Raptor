@@ -1,0 +1,43 @@
+// @vitest-environment jsdom
+/* PROOF 3 (opusreader): the day's "No OIL earned" switch turned on and off again by someone else, never seen, must count
+   nothing (D3462: "a change and its put-back you never saw show nothing"). Its two history lines name no place (ui/board.ts
+   `act`, a plain logAction), so each is "its own place" and the day reads "2 new" for a day that is exactly as it was.
+   The same holds for an event's and a person's OIL switches (board.ts `act` for data-oilitem / the person toggle, and
+   ui/AvailWindow.tsx's logAction(di, said)). The commit before the patch (4aabb1ed8) counts the same: not a regression. */
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { ELOG, weekDates } from './engine/editlog'
+import { CURWEEK } from './engine/waves'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { chgDayNew, linesFor } from './ui/changesmodel'
+import { SCHED } from './engine/publish'
+import { boardMbtn } from './ui/board'
+import { oilBlanketOn } from './ui/oilmode'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const FRI = 4
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const flip = () => { const sw = document.createElement('input'); sw.type = 'checkbox'; sw.dataset.oilblank = String(FRI); document.body.append(sw); boardMbtn({ target: sw } as any); sw.remove() }
+
+describe('the day\'s "No OIL earned" switch, on and off again by someone else, never seen (D3462)', () => {
+  it('counts nothing', async () => {
+    as('hunter')
+    const was = oilBlanketOn(FRI)
+    flip(); await settle()
+    expect(oilBlanketOn(FRI), 'switched').toBe(!was)
+    flip(); await settle()
+    expect(oilBlanketOn(FRI), 'switched back').toBe(was)
+    as('saber')
+    expect(linesFor([weekDates(CURWEEK)[FRI]!]).length, 'the window lists both lines (D3501)').toBe(2)
+    expect(ELOG.rows.slice(-2).map(r => r.pl ?? null), 'neither line names a place').toEqual([null, null])
+    expect(chgDayNew(FRI), 'the day is as it was').toBe(0)
+  })
+})

@@ -1,0 +1,37 @@
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { setPage } from './state/view'
+import { chgDayNew, weekNew } from './ui/changesmodel'
+import { INPUTS } from './engine/inputs'
+import { commitNewInput, commitInput, draftOf } from './ui/inputedit'
+
+useMsqWorld()
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched') }
+const row = () => INPUTS.find(r => r.title === 'Review')!
+const save = async (patch: object) => {
+  expect(commitInput(row(), { ...draftOf(row()), ...patch }, [PID.ranger])).toBe(true)
+  await Promise.resolve()
+}
+const thu = '2026-07-16'
+const file = async () => {
+  as('hunter')
+  const d = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Review',
+    date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+  expect(commitNewInput({ ...d, start: thu })).toBe(true)
+  await Promise.resolve()
+}
+
+it('editing the same remark again on Tuesday keeps the known Thursday removal', async () => {
+  await file()
+  as('saber')
+  await save({ remarks: 'Room 1' })
+  expect(chgDayNew(3)).toBe(0)
+  as('hunter')
+  await save({ start: '2026-07-14' })
+  as('saber')
+  expect(chgDayNew(3)).toBe(1)
+  await save({ remarks: 'Room 2' })
+  expect(draftOf(row()).start).toBe('2026-07-14')
+  expect(chgDayNew(3)).toBe(1)
+})

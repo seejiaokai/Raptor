@@ -344,7 +344,8 @@ test('phone: the "Changed in" line wraps inside the day, its entries whole, no s
   })
   expect(got, 'the line is drawn').toBeTruthy()
   expect(got!.after, 'right under the Signed line').toBe(true)
-  expect(got!.es.map(e => e.t)).toEqual(['AL1', 'AL2', 'AL3', 'AL4', 'AL5', 'AL6', 'AL7', 'AL8 waiting'])
+  // D3139 puts ORIG before the amendments.
+  expect(got!.es.map(e => e.t)).toEqual(['ORIG', 'AL1', 'AL2', 'AL3', 'AL4', 'AL5', 'AL6', 'AL7', 'AL8 waiting'])
   expect(got!.inside, 'every entry inside the day card').toBe(true)
   expect(got!.whole, 'no entry broken across two lines').toBe(true)
   expect(got!.sideways, 'the page does not scroll sideways').toBe(false)

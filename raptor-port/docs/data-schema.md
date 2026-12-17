@@ -532,11 +532,43 @@ on file" (never fabricated) until the data is cleared.
 step, `step` (`<page>.s<n>` — the page life and the command's number, `elogStepId`; a line kept just after its step, in
 the same moment, carries that step too); an Undo's or a Redo's own line carries `rv` (`'undo'` / `'redo'`) and `steps`,
 the steps it reversed — the step and every change the app folded into it. The day counts read them for the net change
-(`src/ui/changesmodel.ts netLines`: a change and its Undo count nothing); every list still shows every line. At the
+in `src/ui/changesmodel.ts` (`newPlaces` and `freshOf`). An unseen change and its unseen Undo count nothing. Every list still shows every line. At the
 database step: `step` a text column, `rv` a choice, `steps` a short list (usually one). A line saved before 11 Dec 26 has
 none and counts as it always did.
 
-`{ seq, t, who, pid, di, date, end?, wdate?, wend?, iid?, sect?, step?, rv?, steps?, key, lbl, from, to }` — the line's number (only rises,
+**Since 12 Dec 26 ([DRAFT-COUNT-HANDOVER], D3466, D3954–D3957)** both cell edits (`logEdit`, with a `key`) and actions
+(`logAction`) can carry two optional fields. `pl` names the place. Where the displayed `from` and `to` need more detail,
+`pv` holds the underlying values as two strings, `[before, after]`. `elogLoad` keeps both fields on the same line.
+
+- A cell keeps its `key`. A day's note also stores `note:<rid>`, and the role and Flies switches sharing an address
+  store `role` and `fly` respectively. A wave heading (`wl:`) stores `wave` when the wave is found. Each value in `pv`
+  joins label, night, kind, standalone and noconf with `␟`, using 1 or 0 for the switches (`restore.ts waveValue`).
+- A row added or removed stores `row:<rid path>`, parent first, e.g. `<wave>.<formation>.<jet>`. A line naming several
+  rows joins their places with `|`. Presence is `'1'` or `''`. A cancel or restore stores `cx:<rid key>` and values
+  `cx:<trimmed reason>` or `''` (`src/ui/board.ts`). A signature stores `sign:<role>` and person ids or `''`.
+- A warning hidden or flagged again stores `hide-row:<rid>:<mute key>` if every contributor belongs to one row.
+  Otherwise the row is `*`. Older lines and lines without a matching warning keep `hide:<mute key>`.
+  The values are `'h'` and `''`. A clash's mute key includes both items.
+- An input stores `inp:<iid>` for filing or deletion (presence as above), or `inp:<iid>:<detail>` for `people`, `type`,
+  `dates`, `times`, `title`, `to`, `remarks`, `till`, `filed`, `oil`, `docs`, `cx`, `flag`, `info`, `late` or `offer`
+  (`src/state/changelines.ts inputLines`). Each membership line carries both complete sorted lists of person ids as
+  JSON. Date spans and OIL answers also use JSON. Documents carry comma-separated ids. Title, destination, remarks
+  and filing carry their underlying text or code, with `''` for empty.
+
+A Leave War decision, a Quals change, a posting, “sorted”, a template applied and an OIL switch carry no place.
+Each line is its own place and stays new until seen or undone. Without `pv`, the line's own `from` and `to` give the
+values (times, till, cx, flag, info, late, offer and type). Nothing a person reads is made from these extra fields.
+
+**Since 14 Dec 26** a line other than a sign-off can also carry `boxes`. For each day it touches in the loaded week
+with a sign-off record, it keeps the four boxes as shown after the action, including Undo and Redo. Each ISO date maps
+to four person ids in CUR CK, SKED CK, PLANNED BY, APPROVED BY order. An empty box is `''`. The count compares these
+with the preceding values as it reads the lines in order. The sign-off itself keeps its before and after in `pv`.
+Older lines without `boxes` still load.
+
+Lines saved before 12 Dec 26 have neither `pl` nor `pv` (demo data, D56). The database plan gives `pl` one text column and
+`pv` two text columns.
+
+`{ seq, t, who, pid, di, date, end?, wdate?, wend?, iid?, sect?, step?, rv?, steps?, pl?, pv?, boxes?, key, lbl, from, to }` — the line's number (only rises,
 kept across a reload), wall-clock, display name (from `HOOKS.whoami()` — the signed-in CALLSIGN since `[ACCOUNTS]`, 26 Sep
 26), the person behind it (`HOOKS.whoamiId()`, so a rename moves nothing), the day index of the week loaded when it was
 written, its CALENDAR day (ISO — the week it belongs to) and, for an absence, the span after (`date`–`end`) and before

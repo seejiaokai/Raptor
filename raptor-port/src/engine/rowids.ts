@@ -178,6 +178,11 @@ export function isRowKey(key:any):boolean{
   const parts=(c<0?s:s.slice(c+1)).split('.');
   return keyLevels(prefix,parts)!==null;
 }
+/* A14 (D170): only row slots identify ancestors. Never take a prefix, day or field for a row id. */
+export function rowIdsOfKey(key:string):string[]{
+  const c=key.indexOf(':'),parts=key.slice(c+1).split('.'),lv=keyLevels(c<0?'':key.slice(0,c),parts);
+  return (lv||[]).map(({slot})=>parts[slot]!).filter(x=>!!x&&!/^\d+$/.test(x));
+}
 /* THE WRITE-IN TRANSLATE, self-healing (review finding 1). A mark is stored
    rid-anchored, but ridKey can only anchor a row that ALREADY carries a rid —
    and a freshly-created row is marked (noteChange / markEdit / trackStructuralAdd)

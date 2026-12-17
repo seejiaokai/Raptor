@@ -131,7 +131,7 @@ const RULES = {
   AM21b: 'wave drag / MAIN-SPARE flip / accepted input ride an AL; section drag does not',
   AM22: 'the version tag: ORIG the seal (D111), ALn coloured by number, DRAFT dashed, left of the count',
   AM23: 'every count of a day\'s unpublished changes reads one body; a man moved is one (D109)',
-  AM24: '"Not yet signed" / "Not yet published" on every working copy of a changed published day, never the issued face (D97)',
+  AM24: '"To sign" / "To publish" on every working copy of a changed published day, never the issued face (D97, D3495, D3497)',
   AM25: 'the Amendments panel: per-day publish with the kinds, the issued list with approvers',
   AM26: 'a day holds alternative plans before AND after it is published',
   AM27: 'bringing out a saved plan is plain editing — no review screen',

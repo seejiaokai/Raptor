@@ -28,7 +28,7 @@ import { useVersion } from './useStore'
 import { HOOKS } from '../engine/hooks'
 import { notify } from '../state/store'
 import { CHGWIN, CHGWIN_BOX, setChgWin, setChgWinBox, CHGFOLD, type ChgWin } from '../state/view'
-import { linesFor, byWho, byItem, whoEntry, dayCounts, weekRows, type CLine, type Entry } from './changesmodel'
+import { linesFor, byWho, byItem, whoEntry, dayFresh, weekRows, type CLine, type Entry } from './changesmodel'
 import { weekDates, elogWhen } from '../engine/editlog'
 import { CURWEEK } from '../engine/waves'
 import { DAYS } from '../engine/data'
@@ -141,7 +141,7 @@ export function ChangesWindow() {
   const pick = one ? [w.day] : days
   const lines = linesFor(pick)
   const fresh = lines.filter(l => l.fresh)
-  const dots = dayCounts()   // the picker's gold dots, one pass for the seven days (Fable F6)
+  const dots = dayFresh()   // the picker's gold dots: each day's "N new", the heading's own number (one pass a week, kept — Fable F6)
   const published = one && dayApproved(di)
   const pend = published ? dayPendingItems(di).length : 0
   const outDays = days.map((d, i) => ({ d, i, n: dayApproved(i) ? dayPendingItems(i).length : 0 })).filter(x => dayApproved(x.i))
@@ -187,8 +187,8 @@ export function ChangesWindow() {
       // eslint-disable-next-line react-doctor/prefer-html-dialog -- the slim bar of the window below: a <dialog> opens in the browser's top layer, above the app's own stacking order, with its own backdrop, focus and Escape rules; this window floats beside the schedule without blocking it (D167), and raised over or under the ALL AVAIL window by a press (frontWin) — layered on purpose
       <div className={'chgwin bar' + (frontWin() === 'chg' ? ' front' : '')} ref={el} role="dialog" aria-label="Changes"
         onPointerDownCapture={() => { if (forward('chg')) notify() }}>
-        <button className="cw-barbtn" onClick={() => set({ bar: false })} aria-label={`Show the changes — ${n} change${n === 1 ? '' : 's'}`}>
-          <span className="cw-barl">{histHere ? 'History on' : 'Changes'}</span><span className="cw-barn">{' · '}{n} change{n === 1 ? '' : 's'}</span>
+        <button className="cw-barbtn" onClick={() => set({ bar: false })} aria-label={`Show the changes — ${n} entr${n === 1 ? 'y' : 'ies'}`}>
+          <span className="cw-barl">{histHere ? 'History on' : 'Changes'}</span><span className="cw-barn">{' · '}{n} entr{n === 1 ? 'y' : 'ies'}</span>
           <span className="cw-show">Show ▴</span>
         </button>
         <button className="win-x" onClick={close} title="Close — History off" aria-label="Close">&#10005;</button>
@@ -196,10 +196,15 @@ export function ChangesWindow() {
     )
   }
 
+  /* THE WINDOW'S OWN NUMBERS COUNT ITS LINES, SO THEY SAY "entries" (his H5, Fable's option A; chat 368's words round,
+     docs/superpowers/briefs/2026-12-12-draft-count-words-round.md W3, W5–W7): a change and its put-back are two lines, so
+     "4 changes this week" read wrong beside a net difference of 2 (the walk's F8). A published day's "waiting to go out"
+     stays "changes" — those are counted as "N pending" is (W8); "Not yet published" stays (W9: "To publish" would call an
+     unsigned day ready); "No changes this week yet." stays (W10). */
   const title = one ? `Changes · ${(DAYS as any)[di]?.dow || ''} ${dm(w.day)}` : `Changes · week of ${dm(days[0]!)}`
   const sub = one
     ? (published ? (pend ? `Published · ${pend} change${pend === 1 ? '' : 's'} waiting to go out as AL${nextSeq(di)}` : 'Published · nothing waiting to go out') : 'Not yet published')
-    : `${lines.length} change${lines.length === 1 ? '' : 's'} this week`
+    : `${lines.length} entr${lines.length === 1 ? 'y' : 'ies'} this week`
 
   const shown = tab === 'new' ? fresh : lines
   const byItems = w.group !== 'who'
@@ -258,7 +263,7 @@ export function ChangesWindow() {
       <div className="cw-days" role="group" aria-label="Which day">
         <button className={'cw-day' + (!one ? ' on' : '')} onClick={() => set({ day: 'week' })}>Week</button>
         {days.map((d, i) => {
-          const n = (dots[d]?.fresh || 0) > 0
+          const n = (dots[d] || 0) > 0
           return <button key={d} className={'cw-day' + (w.day === d ? ' on' : '') + (n ? ' nd' : '')} onClick={() => set({ day: d })} title={n ? 'Something new to you' : undefined}>{DOW[i]}</button>
         })}
       </div>
@@ -306,7 +311,7 @@ export function ChangesWindow() {
             <div className="cw-g" key={g.key}>
               <button className="cw-gh" aria-expanded={open} onClick={() => fold(g.key, open)}>
                 <span className="cw-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
-                <span className="cw-ghname">{g.who} · {g.lines.length} change{g.lines.length === 1 ? '' : 's'}</span>
+                <span className="cw-ghname">{g.who} · {g.lines.length} entr{g.lines.length === 1 ? 'y' : 'ies'}</span>
                 {g.fresh ? <span className="cw-new">NEW</span> : null}
                 <span className="cw-ghwhen">{when}</span>
               </button>

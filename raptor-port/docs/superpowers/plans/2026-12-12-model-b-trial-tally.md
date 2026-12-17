@@ -102,6 +102,22 @@ against the one that shipped. No deadline — the chat that meets a suitable job
 | Date | Chat | Job (item) | X / Y | Faults found (serious) | Fix rounds | Time | Claude · Codex tokens | Shipped |
 |---|---|---|---|---|---|---|---|---|
 
+## The draft day's "N new" count — Astra and Fable side by side (D4075)
+
+Record here the fresh Opus reader's one-off comparison, against the same checklist for each revision — which findings of the three reads it closed, whether it left any change hidden and whether it left the branch broken between build steps. The result gives a lean only — one job, a revision with a list of fixes rather than a design from scratch, and ten of the findings being scored were Astra's own.
+
+**Result (15 Dec 26, chat 414): Fable's clearly better** — a fresh Opus, the two labelled X and Y with their names taken
+out, both as they stood before any further read. Both closed or rightly dropped every finding (0 left open each); both
+held D4074; neither left a stuck count; both missed one hidden change (a Logic-page change that empties a day's sign-off
+boxes — found by the blind read of Fable's). Fable's ahead on: a step-by-step build order, each step green (Astra's one
+large changeover); a plan another model can build from alone (Astra's terse, its tests unlisted); its readings kept
+apart from his rulings, and fairer questions (6, each with both choices' cost; Astra's 12, three with no other choice).
+Astra's ahead on the hidden-change net: its whole-suite check covered a day's sign-off book and calendar title, and it
+found three more changes that write no line (a calendar day remark, a note's people reordered, a day's notes reordered)
+— taken into Fable's design. Cost: Fable ~476k tokens (all models 51%→52%, Fable 60%→61%, other chats working); Astra
+output ~32k, input ~13.4M (nearly all cached), ~23 min; the comparison ~271k. The comparison:
+`raptor-port/docs/superpowers/briefs/2026-12-15-c406-by-detail/design-v2/compare.md`. A lean, not proof.
+
 ## Faults he found, and changes undone or redone
 
 | Date | Job (chat, item) | Builder | What he found (or what was undone) | At his look, or after live | Found by a check before? | Plan or build, and if plan which part (D4123) | Fix (chat, pull request) |

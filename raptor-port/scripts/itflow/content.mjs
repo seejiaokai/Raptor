@@ -225,12 +225,12 @@ export const JOURNEYS = [
     slides: [{
       steps: [
         { shot: 'amend-1', lines: [see('Published: ORIG'), see('Sign-offs empty again')] },
-        { shot: 'amend-2', lines: [c(1, 'Change something'), see('"1 pending", "Not yet signed"')] },
+        { shot: 'amend-2', lines: [c(1, 'Change something'), see('"1 pending", "To sign"')] },
         { shot: 'amend-3', lines: [c(2, 'Sign the four again'), c(3, 'Publish AL1')] },
         { shot: 'amend-4', lines: [see('The day wears AL1'), c(4, 'Unpublish takes it back')] },
       ],
       checks: [
-        'Any change on a published day shows "1 pending" and "Not yet signed"; Publish AL1 stays locked until all four sign.',
+        'Any change on a published day shows "1 pending" and "To sign"; Publish AL1 stays locked until all four sign.',
         'The changed detail carries a pending mark; after publishing it wears a solid AL1 tag.',
         'A second change after signing drops all four names again.',
         'Unpublish: "AL1 withdrawn — its changes are back on the working copy as pending".',
@@ -238,7 +238,7 @@ export const JOURNEYS = [
       ],
       tests: [
         ['editweek.test.tsx', 'an edit grows the AL button, gated on signing'],
-        ['amendretest.test.tsx', 'Not yet signed / Not yet published'],
+        ['amendbatch.test.tsx', 'To sign / To publish'],
         ['publish-commit.test.ts', 'the Original, then each AL recorded'],
         ['unpublish-commit.test.ts', 'Unpublish re-opens only what differs'],
         ['e2e/amendbatch.spec.ts', 'a changed puck wears its ALn tag'],

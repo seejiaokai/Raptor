@@ -1,6 +1,12 @@
 import { whoId } from './people'
 import { parseHM, hhmm } from './time'
 import { noteText } from './note'
+import type { Wave } from './schema'
+
+/* The week's label and the Board's kind picker edit the same place. History and pending compare it alike. */
+export function waveValue(w:Wave,label=w.label){
+  return String(label??'')+'␟'+(w.night?1:0)+'␟'+String(w.kind??'')+'␟'+(w.standalone?1:0)+'␟'+(w.noconf?1:0);
+}
 /* =====================================================================
    THE SLOT-KEY GRAMMAR WALKER (dayKeys)
    Phase 2 removed restoreDayVersion (the in-place rollback take-back): the
@@ -70,7 +76,7 @@ export function dayKeys(d:any,di:any){
        do on ap:/dr:/etc — so a draft-switch/recovery/issue that differs only in
        these is SEEN by the mark system (rebase/reconcile), attributed to the wave
        header, and no longer needs a canonicalContent-only wx: synthetic. */
-    m.set(`wl:${di}.${gi}`,S(w.label)+'␟'+(w.night?1:0)+'␟'+S(w.kind)+'␟'+(w.standalone?1:0)+'␟'+(w.noconf?1:0));
+    m.set(`wl:${di}.${gi}`,waveValue(w));
     m.set(`it:${di}.${gi}`,J(w.intimes||[]));
     m.set(`tr:${di}.${gi}`,J(w.traffic||[]));
     (w.formations||[]).forEach((f:any,li:any)=>{

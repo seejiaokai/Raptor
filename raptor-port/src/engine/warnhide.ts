@@ -14,6 +14,8 @@
    words, and the warning returns.
 
    The key LEADS WITH THE DAY — state/weekrows.ts files each hide in its day's row by that lead. */
+import { DAYS } from './data'
+import { ridKey, rowIdsOfKey } from './rowids'
 import { PEOPLE } from './people'
 import { warnMsgKey } from './publish'
 
@@ -62,3 +64,16 @@ export { hideDetail, parseHideDetail } from './hidedetail'
    every reader that works a flag out from the list reads this, never the raw list. A hidden warning stays IN the list
    (same place, same index — a tap on its line still finds it), carrying `off`. */
 export function shownWarns(warns:any):any[]{ return ((warns||[]) as any[]).filter((w:any)=>w&&!w.off); }
+
+export function warningOwner(warns:any[]):string|undefined{
+  const ids=new Set<string>();
+  for(const w of warns){if(w.also||w.shared||w.items?.length)return;
+    for(const k of w.keys||[w.key]){const id=k&&rowIdsOfKey(ridKey(k,DAYS)).at(-1); if(!id)return; ids.add(id);}}
+  return ids.size===1?[...ids][0]:undefined;}
+const HIDE_ROW='hide-row:';
+export function hidePlace(key:string,warns:any[]):string{return warns.length?HIDE_ROW+(warningOwner(warns)||'*')+':'+key:'hide:'+key;}
+export function readHidePlace(pl:string){
+  if(!pl.startsWith(HIDE_ROW))return;
+  const i=pl.indexOf(':',HIDE_ROW.length); if(i<0)return;
+  const owner=pl.slice(HIDE_ROW.length,i);
+  return {key:pl.slice(i+1),owner:owner==='*'?undefined:owner};}

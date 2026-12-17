@@ -1,0 +1,59 @@
+// @vitest-environment jsdom
+/* PROOF (fable 2): Saber moves an input from Thursday to Tuesday AND rewrites its remark in ONE save. The remark's line is
+   written after the dates' line and is dated on both spans (its `wdate` is Thursday), so the count's "you edited a
+   detail, so you knew its input was there" note (changesmodel.ts newPlaces — `observed`, A25) reads Saber as having seen
+   the input ON Thursday after he himself moved it off Thursday. Hunter then moves it back to Thursday: Thursday shows
+   nothing new, though Saber's own change was put back by someone else there (D3954 — "1 new"). */
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { ELOG, weekDates } from './engine/editlog'
+import { CURWEEK } from './engine/waves'
+import { INPUTS } from './engine/inputs'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { chgDayNew } from './ui/changesmodel'
+import { SCHED } from './engine/publish'
+import { commitNewInput, commitInput, draftOf } from './ui/inputedit'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const TUE = 1, THU = 3
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(THU) }
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const meeting = () => (INPUTS as any[]).find(r => r.title === 'Review')
+
+describe('your own move of an input, saved with another detail, then put back by someone else (D3954)', () => {
+  it('Thursday reads "1 new" once Hunter moves the input back onto it', async () => {
+    const wk = weekDates(CURWEEK), tue = wk[TUE]!, thu = wk[THU]!
+    as('saber')
+    const draft = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Review', date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+    expect(commitNewInput({ ...draft, start: thu })).toBe(true); await settle()
+    const n = ELOG.rows.length
+    // ONE save: the day and the remark
+    expect(commitInput(meeting(), { ...draftOf(meeting()), start: tue, remarks: 'Moved for the visit' }, [PID.ranger])).toBe(true); await settle()
+    const lines = ELOG.rows.slice(n)
+    expect(lines.map(r => r.pl), 'the save wrote its dates line, then its remarks line').toEqual([`inp:${meeting().iid}:dates`, `inp:${meeting().iid}:remarks`])
+    expect(chgDayNew(TUE) + chgDayNew(THU), 'his own changes: nothing new to Saber').toBe(0)
+    as('hunter')
+    expect(commitInput(meeting(), { ...draftOf(meeting()), start: thu }, [PID.ranger])).toBe(true); await settle()
+    as('saber')
+    expect(chgDayNew(TUE), 'Tuesday: the input Saber put there is gone again').toBe(1)
+    expect(chgDayNew(THU), 'Thursday: the input Saber took off it is back, by someone else').toBe(1)
+  })
+  it('the control — the same, with the day alone moved in Saber\'s save: both days read "1 new"', async () => {
+    const wk = weekDates(CURWEEK), tue = wk[TUE]!, thu = wk[THU]!
+    as('saber')
+    const draft = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Review', date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+    expect(commitNewInput({ ...draft, start: thu })).toBe(true); await settle()
+    expect(commitInput(meeting(), { ...draftOf(meeting()), start: tue }, [PID.ranger])).toBe(true); await settle()
+    as('hunter')
+    expect(commitInput(meeting(), { ...draftOf(meeting()), start: thu }, [PID.ranger])).toBe(true); await settle()
+    as('saber')
+    expect([chgDayNew(TUE), chgDayNew(THU)]).toEqual([1, 1])
+  })
+})

@@ -1,5 +1,7 @@
 # One standard for the day head's controls — View-only Sched and Edit Schedule (his D3079, 3 Dec 26)
 
+**Since 11 Dec 26 (his D3498):** this standard is made shorter, set in fixed places and carried to the Scheduler Board by [DRAFT-COUNT-HANDOVER]'s approved drawings (`raptor-port/docs/mock/2026-12-11-draft-history-button/`), which are followed where the two differ — on a PC, Edit Schedule's "1 pending" sits on the buttons line.
+
 **Model:** Fable 5.2 (`claude-fable-5-2`), the same fresh helper that drew design A (`NOTE.md`). Drawn on the real app (the
 preview on port 4891) by `draw-std.mjs`, which moves the page's own parts and saves nothing. No file under
 `raptor-port/src` was changed; nothing committed or pushed; no build or test suite run. The design skill was not run.

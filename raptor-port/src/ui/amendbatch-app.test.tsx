@@ -144,7 +144,9 @@ describe('"N pending" opens the changes window on what will go out (D99, D100, D
     await act(async () => { writeSlot('d:1.0.0', ''); notify() })       // Tuesday is not yet published
     const tue = $(`#eWeek .day[data-day="1"] .day-head`)
     expect(tue?.querySelector('[data-pendlist]'), 'no "pending" on a day not yet published').toBeNull()
-    expect(tue?.querySelector('.dpend.dchg')?.textContent, '…its chip counts the changes').toMatch(/change/)
+    /* since his D3501 + D3502 ([DRAFT-COUNT-HANDOVER]): no plain "N changes" — the History button, no number, in its place */
+    expect(tue?.querySelector('.dhist'), '…its place shows the History button').toBeTruthy()
+    expect(tue?.querySelector('.dhist')?.textContent?.trim(), '…with no number').toBe('')
   })
 })
 

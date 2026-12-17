@@ -1,7 +1,10 @@
+import { inputsOnDay, inputSpanIso } from './inputs'
+import { SCHED, SIGN_ROLES, signShown } from './publish'
 import { DAYS } from './data'
 import { PEOPLE } from './people'
 import { HOOKS, store } from './hooks'
 import { ridKey, posKey } from './rowids'
+import { waveValue } from './restore'
 import { CURWEEK } from './waves'
 import { dayIso } from './verid'
 import { REPORTING_LABEL } from './reporting'
@@ -88,7 +91,16 @@ export type ELogRow = {
   step?: string       // the step (one person's command, as Undo knows it) whose line this is — elogStepId, given as the line is kept
   rv?: 'undo' | 'redo' //   on an Undo's or a Redo's own line: which
   steps?: string[]    //   and the steps it took back or brought back (the step and any change the app folded into it)
-  key: string         // the slot key, '' for a structural note
+  /* THE PLACE OF A LINE ([DRAFT-COUNT-HANDOVER] step (2), the count — his D3466, D3954–D3957; the design
+     docs/superpowers/briefs/2026-12-12-draft-count-fresh-count-design.md §2). A day's "N new" compares, place by place, what
+     you last knew with what stands now (ui/changesmodel.ts); a line with a `key` names its place, a line without one — a row
+     added or removed, a cancel, an input's own change, a warning hidden — had none, so its put-back could never net to
+     nothing. A keyed line can also distinguish the field or note within a shared address. A keyless line without them (kept before
+     12 Dec 26 — demo data, D56) is its own place and counts while unseen, as it always did */
+  pl?: string         // the netting place: `row:<rid path>` (several rows of one line joined by `|`), `cx:<rid key>`, `hide:<mute key>` or `hide-row:<rid>:<mute key>`, `inp:<iid>[:<field>]`, `sign:<role>`, `note:<rid>`, `role`, `fly`, `wave`
+  boxes?: Record<string, string[]> // visible signers after this line, by ISO day in SIGN_ROLES order
+  pv?: [string, string] // the place's value before and after, where `from` / `to` are words and not the value ('' — not there / off)
+  key: string        // the slot key, '' for a structural note
   lbl: string         // WHAT it was, in words — frozen at log time, see below
   from: string
   to: string
@@ -124,9 +136,6 @@ const inSpan = (a: string | null | undefined, b: string | null | undefined, iso:
 export function rowTouches(r: { date: string | null; end?: string; wdate?: string; wend?: string; days?: string[]; wdays?: string[] }, iso: string): boolean {
   return (r.days ? r.days.includes(iso) : inSpan(r.date, r.end, iso)) || (r.wdays ? r.wdays.includes(iso) : inSpan(r.wdate, r.wend, iso))
 }
-const spanMeets = (a: string | null | undefined, b: string | null | undefined, lo: string, hi: string) =>
-  !!a && a <= hi && (b && b > a ? b : a) >= lo
-
 /* the seven calendar days of a week key ('dd/mm/yyyy', its Monday) */
 export function weekDates(weekKey: string = CURWEEK): string[] {
   const out: string[] = []
@@ -134,12 +143,40 @@ export function weekDates(weekKey: string = CURWEEK): string[] {
   return out
 }
 
-/* every line on any day of a week, NEWEST FIRST — the changes window's whole data path for a week */
+/* Keep the original calendar dates. A detail also belongs to the live input's days,
+   including the particular Undo or Redo line that plays that detail. */
+export function elogInputDays(days: string[]): Map<string, string[]> {
+  const live = new Map<string, string[]>()
+  for (const day of days) for (const input of inputsOnDay(UNIT, day)) {
+    const span = inputSpanIso(input)
+    if (!span || input.acc === 'r' || !inSpan(span[0], span[1], day)) continue
+    const key = 'inp:' + input.iid, here = live.get(key) || []
+    here.push(day); live.set(key, here)
+  }
+  return live
+}
+export function inputDetail(r: ELogRow): string | undefined {
+  return r.iid && r.pl?.startsWith('inp:' + r.iid + ':') ? 'inp:' + r.iid : undefined
+}
+export function elogRowsForDates(days: string[]): ELogRow[] {
+  const live = elogInputDays(days), steps = new Map<string, ELogRow[]>()
+  return ELOG.rows.filter(r => {
+    const input = inputDetail(r)
+    if (input && live.has(input)) {
+      if (r.step) {
+        const lines = steps.get(r.step) || []
+        lines.push(r); steps.set(r.step, lines)
+      }
+      return true
+    }
+    return days.some(d => rowTouches(r, d)) || !!r.steps?.some(step => steps.get(step)?.some(line => {
+      const d = r.rv === 'undo' ? line.wdate ?? line.date : line.date
+      return d && rowTouches(r, d)
+    }))
+  })
+}
 export function elogWeekRows(weekKey: string = CURWEEK): ELogRow[] {
-  const days = weekDates(weekKey)
-  if (!days.length) return []
-  const lo = days[0]!, hi = days[6]!
-  return ELOG.rows.filter(r => spanMeets(r.date, r.end, lo, hi) || spanMeets(r.wdate, r.wend, lo, hi)).reverse()
+  return elogRowsForDates(weekDates(weekKey)).reverse()
 }
 
 /* ---- saving and loading (D336 (b); one row per line since [DB-READINESS] group A, phase 4.3) ---- */
@@ -232,6 +269,11 @@ export function elogLoad(): void {
     /* …and its step, and an Undo's or a Redo's steps ([DRAFT-COUNT-AFTER-UNDO]): read back, so a reload counts the same */
     if (typeof x.step === 'string' && x.step) r.step = x.step
     if (x.rv === 'undo' || x.rv === 'redo') { r.rv = x.rv; r.steps = strs(x.steps, s => !!s) }
+    /* …and a keyless line's place and its values there ([DRAFT-COUNT-HANDOVER], the count): read back, or a reload changes "N new" */
+    if (typeof x.pl === 'string' && x.pl) { r.pl = x.pl; if (Array.isArray(x.pv) && x.pv.length === 2 && typeof x.pv[0] === 'string' && typeof x.pv[1] === 'string') r.pv = [x.pv[0], x.pv[1]] }
+    if (x.boxes && typeof x.boxes === 'object') for (const [date, names] of Object.entries(x.boxes)) {
+      if (isoOk(date) && Array.isArray(names) && names.length === SIGN_ROLES.length && names.every(v => typeof v === 'string')) (r.boxes ??= {})[date] = names
+    }
     rows.push(r)
   }
   rows.sort(lineCmp)
@@ -342,6 +384,8 @@ export function elogRemap(move: (k: any) => any) {
   const apply = () => {
     for (const r of ELOG.rows) {
       if (!r.key) continue
+      // A3 (D3466): moving a note in this week cannot renumber another week's notes.
+      if (r.key.startsWith('dn:') && r.date !== dateOfDi(dayOf(r.key))) continue
       const m = move(r.key); const k = m == null ? '' : m
       if (k !== r.key) { r.key = k; writeRow(r) }
     }
@@ -503,13 +547,22 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
     const r = { ...row, u, lineId: mintLineId(), seq: ELOG.next++, ...(st != null ? { step: elogStepId(st) } : {}) } as ELogRow
     if (r.step) noteStepUnit(r.step, u)
     /* the list in memory is the unit in view's only (elogLoad); another squadron's line is saved, and read with it */
-    if (u === UNIT) ELOG.rows.push(r)
+    if (u === UNIT) {
+      if (r.date && !r.pl?.startsWith('sign:')) weekDates().forEach((date,di)=>{
+        if (!SCHED.sign?.[di] || !rowTouches(r,date)) return
+        const shown=signShown(di)
+        ;(r.boxes ??= {})[date]=SIGN_ROLES.map(([role])=>String(shown[role]||''))
+      })
+      ELOG.rows.push(r)
+    }
     writeRow(r)
     while (ELOG.rows.length > ELOG.cap) dropRow(ELOG.rows.shift()!)
   }
   if (DEFER && DEFER(keep)) return
   hold(keep)
 }
+
+export type EditField = 'role' | 'fly' | { waveBefore: string }
 
 /* Record one value change. Called from the two choke points every schedule
    write already passes through — noteChange() in slots.ts and markEdit() in
@@ -518,7 +571,7 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
    fires after EVERY mutation and carries no key, and the structural
    markEdit(key) calls that follow an add carry a key but no values. Neither
    reaches here, so neither leaves a phantom row. */
-export function logEdit(key: any, from: any, to: any) {
+export function logEdit(key: any, from: any, to: any, field?: EditField) {
   if (key == null || from === undefined || to === undefined) return
   /* stored rid-anchored, so a delete or reorder never renumbers the log's
      addresses (keys.ts is inert on a rid key) and elogFor/elogAllFor find the
@@ -531,7 +584,21 @@ export function logEdit(key: any, from: any, to: any) {
   /* a person key compares by person: the same man stored once as his id and once as a legacy callsign is no change */
   if (isPersonKey(store) && elogVal({ key: store, from: a, to: b }, 'from') === elogVal({ key: store, from: a, to: b }, 'to')) return
   const di = dayOf(store)
-  push({ t: Date.now(), who: HOOKS.whoami(), pid: HOOKS.whoamiId(), di, date: dateOfDi(di), key: store, lbl: keyLabel(key), from: a, to: b })
+  // A3, A5 (D3466): dn: moves or disappears and three independent edits share fr:. Keep the bubble's address.
+  const note = di != null && store.startsWith('dn:') && DAYS[di]?.notes?.[+store.split('.')[1]!]?.rid
+  const row: Omit<ELogRow, 'seq' | 'lineId'> = { t: Date.now(), who: HOOKS.whoami(), pid: HOOKS.whoamiId(), di, date: dateOfDi(di), key: store, lbl: keyLabel(key), from: a, to: b }
+  if (note) row.pl = 'note:' + note
+  else if (typeof field === 'string') row.pl = field
+  else if (di != null && store.startsWith('wl:')) {
+    // B1 (D3466): keep each editor's words for the window. Only the picker can also change the kind.
+    const pos = posKey(store, DAYS)
+    const wave = pos && DAYS[di]?.waves?.[+pos.split('.')[1]!]
+    if (wave) {
+      row.pl = 'wave'
+      row.pv = [field?.waveBefore ?? waveValue(wave, from), waveValue(wave)]
+    }
+  }
+  push(row)
 }
 
 /* Record something that is not a value change — a line, wave, row or note
@@ -548,6 +615,7 @@ export type LineAt = {
   one?: 1 | boolean
   unit?: string       // whose history the line is, where its writer knows it (an Undo / Redo of one man's change) — never stored as such: it becomes the row's `u`
   rv?: 'undo' | 'redo'; steps?: string[]   // an Undo's or a Redo's own line: which, and the steps it reversed ([DRAFT-COUNT-AFTER-UNDO])
+  pl?: string; pv?: [string, string]       // a keyless line's netting place, and its values there ([DRAFT-COUNT-HANDOVER], the count — ELogRow above)
 }
 export function logAction(di: any, text: string, at?: LineAt) {
   const d = di == null ? null : +di
@@ -575,6 +643,7 @@ export function logAction(di: any, text: string, at?: LineAt) {
   if (at && at.days && at.days.length) row.days = at.days.slice()
   if (at && at.wdays && at.wdays.length) row.wdays = at.wdays.slice()
   if (at && at.rv) { row.rv = at.rv; row.steps = (at.steps || []).slice() }
+  if (at && at.pl) { row.pl = at.pl; if (at.pv) row.pv = [String(at.pv[0]), String(at.pv[1])] }
   push(row, (at && at.unit) || undefined)
 }
 

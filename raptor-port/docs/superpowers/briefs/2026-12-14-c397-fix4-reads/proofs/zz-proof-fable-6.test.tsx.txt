@@ -1,0 +1,45 @@
+// @vitest-environment jsdom
+/* PROOF 6 (D1 — a door the patch did not reach) — History's bubble on the meeting's own row still tells its story by
+   each line's own date (ui/histbubble.ts storyOf: rowTouches(r, day)). The remark Hunter wrote while the meeting stood on
+   Tuesday is listed in Thursday's changes window since this patch, and counted on Thursday, but the bubble on the
+   meeting's row on Thursday does not tell it. */
+import { it, expect, describe, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { linesFor, chgDayNew } from './ui/changesmodel'
+import { INPUTS } from './engine/inputs'
+import { commitNewInput, commitInput, draftOf } from './ui/inputedit'
+import { DAYS } from './engine/data'
+import { SCHED } from './engine/publish'
+import { storyOf } from './ui/histbubble'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const THU = 3, thu = '2026-07-16', tue = '2026-07-14'
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(THU) }
+const row = () => (INPUTS as any[]).find(r => r.title === 'Review')
+const save = async (patch: object) => { expect(commitInput(row(), { ...draftOf(row()), ...patch }, [PID.ranger])).toBe(true); await settle() }
+
+describe('PROOF 6 — the History bubble on the meeting\'s row on Thursday', () => {
+  it('tells the remark the window lists and the count counts', async () => {
+    as('saber')
+    const d = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Review', date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+    expect(commitNewInput({ ...d, start: thu })).toBe(true); await settle()
+    as('hunter')
+    await save({ start: tue }); await save({ remarks: 'Bring the folder' }); await save({ start: thu })
+    as('saber')
+    expect(chgDayNew(THU), 'Thursday counts the remark').toBe(1)
+    const remark = (r: { lbl: string }) => r.lbl.endsWith(' · remarks')
+    expect(linesFor([thu]).some(l => l.rows.some(remark)), 'Thursday\'s window lists it').toBe(true)
+    const day = document.createElement('div'); day.className = 'day'; day.dataset.day = String(THU)
+    const cell = document.createElement('div'); cell.dataset.slot = 'iu:' + row().iid
+    day.appendChild(cell); document.body.appendChild(day)
+    expect(storyOf(cell).some(remark), 'the bubble on the meeting\'s row on Thursday tells it').toBe(true)
+  })
+})

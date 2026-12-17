@@ -70,3 +70,10 @@ raptor-port/docs/handpass/2026-12-04-banner-row-W1.md:generic-api-key:60
 raptor-port/scripts/handpass/n235/q/q-s9.mjs:generic-api-key:50
 raptor-port/scripts/handpass/n235/p/p-s2.mjs:generic-api-key:129
 raptor-port/scripts/handpass/n227/d/d-s8.mjs:generic-api-key:89
+
+# Two drawing scripts of [DRAFT-COUNT-HANDOVER] (rounds 3 and 4, 11 Dec 26): line 88 of each is a style rule naming the
+# app's own class "alkey" (the line of amendments), read by the scanner as a key name. Opened on his PC and judged NOT a
+# secret by chat 372 (12 Dec 26) — found by chat 367 and again by chat 375 — and listed on his yes ("Yes, add the two
+# alkey lines", D3965). By file and line, as D1661's, so every commit and merge that carries them is covered.
+raptor-port/docs/mock/2026-12-11-draft-history-button/scripts/fable/r3-draw.mjs:generic-api-key:88
+raptor-port/docs/mock/2026-12-11-draft-history-button/scripts/fable/r4-draw.mjs:generic-api-key:88

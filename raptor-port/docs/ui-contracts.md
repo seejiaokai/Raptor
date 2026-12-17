@@ -1177,7 +1177,7 @@ chip and the changes window carry that). Per place, never per person (a man on t
 Astra DP-11). Decided in the one function that marks a slot (`publish.ts alAttr`) through one engine hook,
 `HOOKS.newToMe` (`ui/changesmodel.ts` installs it; headless, false — byte-identical HTML). On the edit week, the board
 and View-only Sched's live draft of a day not yet published; never on a published day (its ALn tags say it), never in
-print or CSV (the guest's view, where it never showed either, is removed — D2239). "Mark all as seen" takes it away. The day headings are unchanged (D172).
+print or CSV (the guest's view, where it never showed either, is removed — D2239). "Mark all as seen" takes it away. The day headings are unchanged (D172). **(His D4047, 15 Dec 26, replacing D4028: opening or reading the window marks nothing — only "Mark all as seen" does, as built.)**
 **A seat that also holds the ALL AVAIL / ALL count** (`.seat:has(> .oilcount)`) wears its tag — OG, the waiting ALn and the
 issued ALn alike — on the PUCK's own corner, its right edge 3px past the puck's (`left: calc(var(--puck-w) + 3px)` and a
 shift back by its own width), not the seat's: the seat's corner there is the count's, and the tag lay over the count's
@@ -1195,6 +1195,8 @@ A reorder of the In-time / Rally lines reads "order changed", a changed line nam
 note already up when the window opens moves to the top, clear of the window (`[BUBBLE-SMALL-SEEN]` (3)).
 
 ## The one changes window (`[DRAFT-PENDING]`, 28 Sep 26 — D116–D119, D167–D172, D169 with D211, D263, D336 (b))
+
+**To change ([DRAFT-COUNT-HANDOVER], his D3501 and D3502, 11 Dec 26, not built):** every day's heading, published or not, shows one thing in one place — "N pending", else "N new", else a History button that is the clock alone — never a plain "N changes"; the heading itself is one layout in fixed places on all three schedule pages (D3498), the Board in the week's order (D3496).
 
 **One window replaces three lists** (D168; its readings below stand as built, D338): the published day's pending list (below — its lines are now the window's "To
 go out" tab), the Edit history modal (retired), and the unpublished day's miscounting "N pending" (D118 — gone). The
@@ -1218,7 +1220,7 @@ history).
   (only when the chosen days include a published day; with the week chosen it lists the published days, each opening its
   own list); the day picker **Week · Mon … Sun** (a gold dot on a day with something new to you); **Group by Item** (first
   and the default — `[CHG-BY-ITEM]`, D340, D345; it replaced Where, the day's sections, narrowing D168) or **Who** (by
-  person, then SITTING — one person's changes with no gap over 30 minutes; "Hex · 3 changes · NEW · 25/9 15:20–15:38").
+  person, then SITTING — one person's changes with no gap over 30 minutes; "Hex · 3 entries · NEW · 25/9 15:20–15:38" — the window's own numbers say "entries" since chat 368's words round, his H5 option A, `docs/superpowers/briefs/2026-12-12-draft-count-words-round.md`).
   **Item:** one group per item — a formation (its seats and fields its details), a wave, a duty desk or block, a sim row,
   a programme row, a ground row, a note, an input, a man's Quals, a man on the Leave War, the day itself ("The day" — what
   belongs to no single item: a publish, a sign-off, a cancelled line's reason, a line removed, an OIL on/off switch; D346 (1))
@@ -1244,7 +1246,7 @@ history).
   (`HOOKS.isPhone()`, ≤820px) and where the week holds a change with a place on the schedule (a seat, a box, an input's
   row — a week of publishes and day lines alone has no dot to tap), a line under the header says, in his words,
   **"History on: Tap a gold dot on the schedule"**. Hide — or a tap on a line — sends the panel to the slim bar at the
-  bottom: **"History on · N changes"** (every change on the chosen day or week, a move once; "Changes · N changes" on
+  bottom: **"History on · N entries"** (every change on the chosen day or week, a move once; "Changes · N entries" on
   View-only Sched and on a board showing a look, where History draws nothing) and **"Show ▴"**, the whole of it one button that brings the panel back
   where it was; ✕ closes the window and History with it. Turning a phone sideways (or narrowing a window) across either
   width redraws the window at once — it listens to the screen, not only to the schedule (Astra's final read). Hidden, the bar sits one layer above the two floating windows
@@ -1282,6 +1284,25 @@ history).
 - **The ⓘ day panel** on a day not yet published speaks the chip's words — "5 new" (gold) or "3 changes" (quiet) —
   never the old count of touched details (D118; Fable P7). A published day keeps its "N unpublished edits" (the same
   number as "N pending").
+- **HOW "N NEW" IS COUNTED — since 12 Dec 26 ([DRAFT-COUNT-HANDOVER] step (2); D3466, D3462, D3461, D170, D118, D3954,
+  D3955, D3956, D3957; the design `docs/superpowers/briefs/2026-12-12-draft-count-fresh-count-design.md`).** What you
+  last knew against what stands now, place by place (`changesmodel.ts newPlaces`, `unitsOf`): a place is a cell, a row,
+  a cancel, a hidden warning, an input (its details, each of its people), a sign-off box as it shows, the day's issued
+  version; the value you last knew is where the last line that is yours, or that you marked seen, left it; the place is
+  new only when that differs from now. So: a change you saw, put back by someone else by Undo or by hand, is 1; a change
+  and its put-back you never saw is nothing; your own put-back is nothing; your own change that someone else puts back
+  or changes further is 1 (D3954); a place someone changed that you then set yourself is not new and wears no OG tag,
+  the place their change left still counts (D3955). Replaced by D4074 (15 Dec 26) — their change stays new and keeps its OG tag
+  until you press "Mark all as seen". The build is [DRAFT-COUNT-HANDOVER]'s. A day someone else published is 1 until seen (D3957) — replaced by D4076 (15 Dec 26): ORIG shows the day is out; the publish and the signatures it used add nothing to "N new", even when you publish; other unseen changes still count; Unpublish before you look returns the day to draft with "1 new"; the day's history keeps every line; not built — [DRAFT-COUNT-HANDOVER]. D4076 is replaced by D4196 and D4192 (16 Dec 26, round 12, D4189–D4199): what counts now is stated on the scheduler rulings page, §History and undo. Units as
+  "N pending" counts them: a move one (D109), a replacement one (D113), ONE INPUT ONE however many of its lines are new
+  (D3956), each person put in or taken out of an input you knew one each (D736), the rows of one structural line one;
+  a row or an input that is gone takes what was changed on it with it. One answer, kept once a week of history
+  (`freshMemo`), is read by every place that shows it — the day heading's "N new" and the gold dot inside "N pending",
+  the ⓘ panel (through `html.ts dayNewToYou`, the heading's own function — D3960: the panel says "N new" on a
+  published day's working copy too, where nothing waits), the window's day-picker dots, the admin's clock number, the
+  OG tag. The window's lines and its "New to you" tab stay line by line (D3501, D3958), so the tab may read higher. A
+  line that carries no place (a Leave War decision, a Quals change, "sorted", a template, an OIL switch; any line kept
+  before 12 Dec 26) is its own place: new until seen.
 - **The phone's clock icon** carries its number as a small badge on the icon's top-right corner (the phone's buttons are
   30px squares; Fable P2). **The phone bar** always sits at the bottom, however far the panel was dragged; the panel
   comes back where it was (P8).
@@ -1333,7 +1354,7 @@ and put on another of the SAME day is ONE ("Warden: MET + NOTAM BRIEF → SODB")
 only added one, times / areas / remarks one per box, a crowd re-ordered one, a man taken off while the rest are
 re-ordered two. When the crowds behind SEVERAL placeholders changed it is still one change (what the day earns), and
 its line lists each row on its own, each its own tap (Astra's code read, 25 Sep 26). A desk's holder and its extras are two
-places. What goes out (the stored diff) and the marks are unchanged. A replacement in one seat counts one (D113). Taking an accepted request off a published day (✕ on its row) — or
+places. What goes out (the stored diff) and the marks are unchanged. A replacement in one seat counts one (D113; restated in D4166 and D4165, 16 Dec 26, which make a replacement in a crowd one too and count an item's times and words apart — not built). Taking an accepted request off a published day (✕ on its row) — or
 accepting one onto it — is one change, one line naming the request ("Bane · Meeting: on the programme → taken off"),
 and the issued AL's line reads "1 item · 1 removal" (D114). A request DELETED on the Inputs page is named from its row
 (whose and what — the landing minted the row from the request) and reads "on the programme → deleted"; after a load puts its
@@ -1427,9 +1448,12 @@ left. As built (`interactions.ts jumpToChange`, `histbubble.ts findSeatRow` / `i
 Edit history's rows are buttons
 where the page the jump lands on can show them (`histJumpable` on the board, `weekJumpable` on the week).
 
-**The two-state marker (D97).** Beside the version tag on a published day's working copy: "Not yet signed" while any
-of the four sign-offs is missing or no longer valid, "Not yet published" once all four are valid (`nysMarkHTML`, which
-reads `daySigned` — the same test the boxes read). Never on the issued face (AM24).
+**The two-state marker (his D3495 — the words; D3497 — the place; built with [DRAFT-COUNT-HANDOVER], chat 365).** On a
+published day's working copy, on the line of amendments straight after the waiting amendment ("AL3 waiting"), the same
+spot on Edit Schedule, View-only Sched and the Scheduler Board: "To sign" while any of the four sign-offs is missing or no
+longer valid, "To publish" once all four are valid (`nysMarkHTML`, drawn by `changedInHTML`, which reads `daySigned` —
+the same test the boxes read). Never in the day's top row, never on the issued face (AM24). The line itself carries no
+words "Changed in" and starts at ORIG (D3139); on View-only Sched's PC "1 pending" follows the tag there (D3498).
 
 **The ORIG tag is the seal (D111).** `html.ts verChipHTML` is the one drawer of a version tag; ORIG is a faint white
 wash, a thin light outline and a drawn tick in a white disc before the word — no colour, so never an AL colour or a
