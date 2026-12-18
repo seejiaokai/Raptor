@@ -6,9 +6,9 @@ check on every message he sends.
 
 ## The lapse this exists to stop
 
-A ruling stated mid-task is absorbed into the work and feels handled: the lapse is misclassifying, not forgetting (D13,
-D137; in a round of questions his words are saved at once, the rules at the round's end, D4172). The story — two misses of one evening, 21 Sep 26 — is kept whole in `raptor-port/docs/guide-full.md` §Write his
-rulings down at the moment (D1556).
+A ruling stated mid-task can feel handled once the work is done. The lapse is mistaking the work for the record
+(D13, D137). In a round of questions save his exact words at once and write the rules together at the round's end
+(D4172). The examples are in `raptor-port/docs/guide-full.md` §Write his rulings down at the moment.
 
 ## The rule
 
@@ -49,7 +49,7 @@ rulings down at the moment (D1556).
   saved or recorded, how every screen behaves, what a fresh model would get wrong untold and doubtful cases on the page.
   A build is finished only when a test holds each choice and names its ruling (`DECISIONS.md`). A ruling only on how one built thing behaves
   moves from its page to the register of rules held by tests once a test holds it whole (D3380, D3393 — `DECISIONS.md`).
-- **Put it where it belongs, not where you happen to be working** — the error both misses shared.
+- **Put it where it belongs, not where you happen to be working.**
 
 ## Two catches, because the moment will sometimes be missed
 
@@ -85,8 +85,8 @@ that merely got done.
 
 ## Read it before you ask him anything
 
-Writing a ruling down is half the rule; reading it is the other: on 22 Sep 26 a design ruled on four times (D38–D41, since changed by D77, D1106) was
-put to him as an open question, answered from a code comment gone stale the same afternoon (D53, D137).
+Writing a ruling down is half the rule. Read the record before asking him, so a settled decision is never put
+to him again as an open question (D53, D137).
 
 ### The check
 
@@ -100,10 +100,9 @@ put to him as an open question, answered from a code comment gone stale the same
   "[Omitted long matching line]" for a full row, and a search that returned no text is not a read. It costs one search.
 - A named entry is a pointer, not a scope; the backlog is read every time; search for a claim's subject, never its
   phrasing; a code comment is never evidence about today — the rulings win, and the comment is fixed in the same change.
-  The three failures behind these are kept whole in `raptor-port/docs/guide-full.md` §Write his rulings down at the
-  moment (D1556).
+  For the worked examples, see `raptor-port/docs/guide-full.md` §Write his rulings down at the moment.
 - If what you put to him takes a word of his to mean one thing, that meaning is a reading: `DECISIONS.md`, "A reading".
 
-## Keeping the list whole, and read by relevance (D136, D137, D390) — moved whole to `raptor-port/docs/doc-budget.md` §5 (D1556)
+## Keeping the list whole, and read by relevance (D136, D137, D390) — see `raptor-port/docs/doc-budget.md` §5
 
 ## The old wording of this file, its stories and worked examples with it — moved whole to `raptor-port/docs/archive/rule-files-2026-11-08.md` (D138, D1735)

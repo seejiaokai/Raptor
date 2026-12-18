@@ -99,6 +99,99 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Suggested improvement:** In a reviewer brief for any guard, state its threat model up front — "catches an honest edit that loses X; deliberate concealment is out of scope, and why (another check or review covers it)" — and ask readers to label each finding honest-edit or sabotage. In repro harnesses, assert the specific expected outcome (refused, or the named item present), never "any non-empty result".
 **Principle:** A guard has no natural stopping point for an adversarial reader; name what it defends against before the read, not after, and make each reproduction assert the exact outcome it claims.
 
+### Observation 1545: A trial with an end date had no reminder, so its keep-or-drop question was never asked
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** Chat 465 — a search of the always-loaded rules for one-off and used-up lines (numbered past 1544, the highest on the open branches)
+**Skill:** New skill candidate: rules-hygiene (closing a job's time-bound lines)
+**Type:** open-source
+**Phase/Area:** Recording a trial; closing a job
+
+**Issue:** A one-week trial ruled on 8 Dec said "at the week's end the agent reports and he rules to keep or drop it". No chat owned that step and nothing reminded anyone, so on 18 Dec the always-loaded shipping rule still read "on trial 8–15 Dec" and chats could not tell which rule applied. Astra's independent search the same day found about 40 more loaded lines whose moment had passed ("not built" for built work, "until X is built" after X shipped, one-off permissions already used), several of which could mislead a builder about what the app does today.
+**Suggested improvement:** When a ruling sets a trial with an end date, schedule a dated check-in (or file a backlog item with the date in its title) at the moment it is recorded. When a job closes, search the loaded rule pages for its ruling numbers beside "one-off", "trial", "until", "once", "not built", "not live" and "next chat", and list the hits for retirement by the usual method (never removed automatically).
+**Principle:** A time-bound instruction needs its expiry wired to an event at the moment it is written; otherwise it outlives its moment and turns into a stale rule that competes with the current ones.
+
+### Observation 1547: Two handoffs gave out the same next chat number
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** Chat 469, continuing chat 465's spent-rules job (numbered past 1546, the highest on the open branches, on `claude/pc-places-book-391`)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** The handoff block's "Next free" line; the new chat's first step
+
+**Issue:** Two chats wrote their handoff blocks on the same morning and each named 468 as the next free chat number. One successor started at 11:44 and made the folder `D:/raptor-work/468`; the other was opened about 15 minutes later with "Chat 468" in its opening line and only found the clash when it went to make the same folder. One of the two opening lines told the new chat to check that no `D:/raptor-work/<n>` folder exists yet; the other did not.
+**Suggested improvement:** In the session-handoff skill's opening-line step: never hard-code the next chat number; write "the next free number (check the live chat titles and that no `D:/raptor-work/<n>` folder exists; make that folder at once to claim it)". In a new chat's first steps: claim the number by making the folder before any other work, and rename the chat if it is taken.
+**Principle:** A shared counter handed out by several writers needs a claim step at the moment of use (create the marker, then proceed), not a value copied into a note hours earlier.
+
+### Observation 1548: The text mover cannot lift a handoff block with its markers — its end marker repeats
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** chat 466, [HANDOFF-TRIM] — 13 merged `## Now` blocks moved to the archive (numbered past 1547, the highest on the 60 newest branches)
+**Skill:** session-handoff
+**Type:** internal
+**Phase/Area:** Step 1, removing another chat's merged block
+
+**Issue:** `backlog-archive.mjs --move` needs `--to-line` to occur once at or after the start, and every block ends in the same `<!-- /now -->`, so a block cannot be moved marker to marker. Ending on the block's last content line leaves an orphan end marker; the mover's own check then fails the handoff's shape and puts both files back. What worked: move from the block's `###` heading to its last line (the empty marker pair keeps the shape), then delete the pair by hand and name each block's branch in the archive's head.
+**Suggested improvement:** give the mover a `--now-block <branch>` mode for `HANDOFF.md` that takes the whole block, markers included, and checks the shape after; until then, state the heading-to-last-line recipe in the skill's Step 1.
+**Principle:** A move tool anchored on unique lines needs a structural mode for blocks whose boundaries repeat by design.
+
+### Observation 1549: Two blind readers of the same leftovers found different things — and both missed what the other caught
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** chat 466, [HANDOFF-TRIM] — Astra and a fresh Fable each read 13 merged handoff blocks (95,000 characters) for open leftovers, blind to each other
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the residue check ("a long block goes to a helper with that exact brief")
+**Reference file:** `raptor-port/docs/archive/handoff-merged-blocks-2026-12-18.md` (the blocks); the two reports stay in the chat's work folder
+
+**Issue:** Both found the open question round. Only one found that whole branches of rulings never reached main and a dead launch entry; only the other separated two asked-back questions and the full list of copies awaiting deletion. Each also called some items "filed" where the only home was an unmerged branch. One reader alone would have lost real leftovers.
+**Suggested improvement:** for a residue check of more than a few blocks, brief two readers blind to each other, then have the host combine and check each against the files; tell each reader that a home on an unmerged branch is to be named as such, not counted as filed.
+**Principle:** For a "find everything" read, two independent finders beat one finder plus a checker; the checker anchors on the first list.
+
+### Observation 1550: A ruling can be lost on a branch that no pull request and no handoff block tracks
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** chat 466, [HANDOFF-TRIM]
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** "Every open pull request is accounted for"
+**Reference file:** `OUTSTANDING.md` [BRANCH-ONLY-RULINGS]
+
+**Issue:** 52 of the owner's rulings sat only on three branches — one with no pull request at all, two with pull requests open for weeks — named in passing by merged blocks. The rule accounts for open pull requests, not for records on branches without one, and nothing compared the branches' rulings with main's.
+**Suggested improvement:** at a handoff or a trim, list ruling rows and backlog ids that exist on any remote branch and nowhere on main (a short read-only script does it in seconds), and name each to the owner with its branch; consider adding it to the planned stale-lines check.
+**Principle:** Records written on a branch are not recorded until they reach the main line; check for strays, not only for open requests.
+
+### Observation 1551: "Skip lines an open branch is changing" needs a line-level check, not a file-level one
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** Chat 469, [SPENT-LINES-CLEANUP] step 1 (numbered past 1550, the highest on main after the handoff trim merged; first written as 1548 and renumbered at the merge)
+**Skill:** New skill candidate: rules clean-up round (also [STALE-LINES-CHECK]'s design)
+**Type:** open-source
+**Phase/Area:** Deciding which lines a clean-up may touch while other branches are open
+
+**Issue:** The ruling said to skip any line an open branch is changing. A file-level check (which open branches change each file) flagged nearly every target file, because one long-running batch branch touches almost every rules page; read that way, the clean-up could touch nothing. A line-level check settled it: for each target line, take a unique phrase from it, find the line holding that phrase in the branch's merge-base with main and in the branch's tip, and call the line "changed by that branch" only if the two differ. 7 of 47 target lines were skipped; the rest went ahead. Several flagged branches had no open pull request but were still live chats' branches, so open pull requests alone were not a safe test.
+**Suggested improvement:** For any clean-up or move of shared documents, compare each target line in every unmerged branch's merge-base against the same line in its tip, not the file lists. Keep the small script (`D:/raptor-work/469/lineoverlap.sh` this time) as a reusable tool beside the document check. Count a branch as open if it is unmerged and recently active, whether or not it has a pull request.
+**Principle:** Overlap between parallel branches is a property of lines, not files: a file-level test on a shared document blocks everything once one broad branch is open.
+
+### Observation 1552: The host flagged two "additions" that were in the full rows all along
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** Chat 469, [SPENT-LINES-CLEANUP] step 1, the host's check of Astra's rewrites
+**Skill:** New skill candidate: rules clean-up round
+**Type:** open-source
+**Phase/Area:** The host's check of a writer's restated rule lines
+
+**Issue:** The host compared each rewritten rule line only with the short line it replaced and sent two phrases back to the writer as unsourced additions ("for that walk", "and why"). Both were in the rulings' full rows; the short lines had left them out. The revision round cost a writer run and only confirmed the original text.
+**Suggested improvement:** Before flagging a rewritten line's phrase as new, grep the cited rulings' full rows for it (and the fuller guide's matching line). Send back only what neither the old line nor any full row says.
+**Principle:** A short form is a lossy summary: check a restatement against the source it was restated from, not only against the summary it replaces.
+
 ### Observation 1392: Re-ask "is this design still worth its weight?" when fix rounds keep finding faults in the machinery itself
 
 **Status:** OPEN
@@ -230,11 +323,11 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Suggested improvement:** In the session-handoff skill's opening-line template, add to the number check: "and no folder D:/raptor-work/<n>/ exists yet"; a chat makes its folder as its first write, so the folder is the earliest sign a number is taken.
 **Principle:** When several agents pick ids from a shared sequence, check the place each one writes first, not only the places it announces itself later.
 
-### Observation 1547: A fresh chat folder has no packages, and a baseline run there looks like real failures
+### Observation 1553: A fresh chat folder has no packages, and a baseline run there looks like real failures
 
 **Status:** OPEN
 **Date:** 18 Dec 26
-**Session context:** chat 468, taking over [PC-PLACES] step 4 from chat 467's opening line (numbered past 1546, the highest on any open branch)
+**Session context:** chat 468, taking over [PC-PLACES] step 4 from chat 467's opening line (numbered past 1546 at first; renumbered from 1547 to 1553 at the merge of main in chat 471, where another chat's 1547 had landed)
 **Skill:** session-handoff
 **Type:** internal
 **Phase/Area:** the opening line and "Pick up here" for a job whose next step runs tests
@@ -243,11 +336,11 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Suggested improvement:** In the session-handoff skill's opening-line template, when the next step runs tests or a build: "if `raptor-port/node_modules` is missing, run `npm run pc -- ci` first (check it is not a link to another folder before any install)".
 **Principle:** Before trusting a baseline, check that the environment has what the tests need; a missing dependency fails loudly but looks like a product failure at a glance.
 
-### Observation 1551: On Windows, a Node stand-in for an orphaned grandchild dies with its Node parent
+### Observation 1554: On Windows, a Node stand-in for an orphaned grandchild dies with its Node parent
 
 **Status:** OPEN
 **Date:** 18 Dec 26
-**Session context:** chat 468, [PC-PLACES] step 4's fix for "the test runner outlives the lock after Ctrl-C" (numbered past 1550, the highest on any open branch)
+**Session context:** chat 468, [PC-PLACES] step 4's fix for "the test runner outlives the lock after Ctrl-C" (numbered past 1550 at first; renumbered from 1551 to 1554 at the merge of main in chat 471, where another chat's 1551 had landed)
 **Skill:** test-driven-development
 **Type:** open-source
 **Phase/Area:** writing the failing test first — stand-in process trees
@@ -256,7 +349,7 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Suggested improvement:** In the skill's "watch it fail" step, add: check the failure message is the fault's own, not the setup's; and for process-tree tests on Windows, start any stand-in that must outlive its parent through a shell or detached, never as a Node process's plain child.
 **Principle:** A red test proves nothing until its failure message names the fault itself; a stand-in must reproduce the real chain's lifetime rules, not just its shape.
 
-### Observation 1552: "Each new test must fail first" needs an exception for a test that guards unchanged behaviour
+### Observation 1555: "Each new test must fail first" needs an exception for a test that guards unchanged behaviour
 
 **Status:** OPEN
 **Date:** 18 Dec 26

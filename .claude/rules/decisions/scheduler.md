@@ -289,7 +289,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - A ground crewman's own absence flags him, as built [D1992].
 - Days only standing by do not count toward days in a row, as built [D1998].
 - With nothing typed, crew rest is measured to the suggested brief, not the default rally; the amber tight-turn note is a reminder, not a hard stop, and stays once a typed time clears the rest — as built, kept [D1988, D1989].
-- Seven of this section's lines, two of them from the older list below, and the end-time guard line of "Not built yet" moved whole on 8 Dec 26 to `raptor-port/docs/archive/scheduler-page-lines-2026-12-08.md`: six written in a reference document, AL8's orange replaced by pink, the end-time rules stated on the page [D3432, D3434].
+- Existing lines for unbuilt work stay on this page. The end-time rules are stated here too [D3434]. For the seven settled lines and the old end-time guard line, see `raptor-port/docs/archive/scheduler-page-lines-2026-12-08.md`.
 - Three stand as built: the no-times warning's tap outlines its line as every line-anchored warning does; a seatless row of a flying shift keeps its lit "✓ FLIES" though it counts nothing; the Flies chip keeps the badge's size on the board [D1067].
 - Insights counts a flying line with nobody on it as a sortie and its formation as a formation — the same count as the day's own heading [D1009].
 - A blue/red answer can be changed to the other colour but not put back to "not chosen" once the sign-in has ended — left as built; Undo still clears it while he is signed in [D603].
