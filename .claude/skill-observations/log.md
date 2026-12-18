@@ -374,3 +374,81 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** After bringing main in, the document check failed on three things (two archived backlog items "truncated on the way", one ruling's full row missing a mark). The previous chat read them as damage and planned to restore lines and ask the chat that made them. They were main's own deliberate changes: main's commits carried `Docs-guard-allow:` trailers for exactly those three, but a merge is measured from the branch's fork point, and the check reads trailers only from the branch's own commits, so main's declarations were invisible.
 **Suggested improvement:** In the merge steps, before treating a check failure as damage: `git log <fork-point>..origin/main --format='%h %s%n%(trailers:key=Docs-guard-allow)'` and match each failure to a declared exception; re-declare matches in the merge commit's own trailer block, citing main's commit. Better still, have the check read main's trailers itself during a merge of main.
 **Principle:** A check that compares against a fork point sees the other side's deliberate changes as damage; look for the other side's own declarations before "repairing" anything.
+
+### Observation 1557: Drawing over the real app, a text search finds the other pages first
+
+**Status:** OPEN
+**Date:** 2026-12-04
+**Session context:** Chat 250, the leave-kinds questions round L4 to L7, pictures drawn over the running app with a Playwright script (numbered past 1172, the highest on any open branch)
+**Skill:** brainstorming (mockups-on-the-real-app.md)
+**Type:** internal
+**Phase/Area:** Writing the drawing script: finding the element to click or crop
+
+**Issue:** Every page of this app stays in the page with real size after it is left, so "the first visible element whose text is Anvil" found a puck on the hidden week page, not the Admin row, and a click timed out; a grid row scrolled sideways reported a left edge far off screen, so a crop measured from the row came out empty. Three reruns were spent on it.
+**Suggested improvement:** In mockups-on-the-real-app.md, a line under writing the script: find an element inside the page in front (its own container, such as the Admin list or the Leave War page), never by text across the whole document; measure a crop from the pinned name cell and the cells shown, never from a row of a grid scrolled sideways; and log the crop box once before the first screenshot.
+**Principle:** In an app that keeps every screen mounted, a search by text is not a search of what the person sees; scope every lookup to the screen in front.
+
+### Observation 1558: An inserted comment swallowed the rest of a one-line statement
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 254, drawing a mock-up picture with a Playwright script (numbered past other branches' 1180)
+**Skill:** brainstorming (mockups-on-the-real-app.md)
+**Type:** open-source
+**Phase/Area:** editing a drawing script by a find-and-replace script
+
+**Issue:** A scripted replace matched only the first half of a line holding two statements (`…className = …; c.textContent = txt`) and appended a `// comment` after it; the comment turned the second statement into a comment, every code box in the picture came out empty, and two runs were spent before the cause was seen.
+**Suggested improvement:** In the mock-up guide's script section: a scripted edit never appends a `//` comment to a line it matched partly — the comment goes on a line of its own above, or the match takes the whole line; and every redrawn picture is opened and looked at before it is used.
+**Principle:** When patching code by text, a line comment added mid-line silently disables whatever follows on that line; put comments on their own line.
+
+### Observation 1559: A drawing of the owner's idea went to him before anyone read its logic
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 262, leave kinds round 8 — the owner's own "save and lock" idea drawn on the real app and published at once (numbered past 1192, the highest on every branch)
+**Skill:** brainstorming (mockups-on-the-real-app)
+**Type:** open-source
+**Phase/Area:** before a mock-up page is put to the owner
+
+**Issue:** His idea was drawn fast with reviewed words and published as three cards. Only when he asked for a review did a fresh reader find that choice A contradicted one of his own rulings (members re-type figures each 1 Jan), left a figure-loss hole (leaving the page unsaved), hid a builder's reading in its text, and split one decision into three dependent cards. The page was redrawn the same hour.
+**Suggested improvement:** In the mock-up guide: before a page of questions about a NEW interaction goes to him, one fresh reader checks its logic against the rulings of the area (what each choice settles that he was not asked, what a real user would hit) — a words review alone does not count; and a choice's text that settles an unasked case is marked as a reading or becomes a later question.
+**Principle:** A reviewed wording on an unreviewed design gives false confidence: review what a proposal does before how it is worded.
+
+### Observation 1560: A mock-up round drawn on a slim copy with no build tools
+
+**Status:** OPEN
+**Date:** 7 Dec 26
+**Session context:** Chat 300, the leave-kinds questions, round 9 drawn on the real app from a notes-only branch 418 commits behind main, in a slim worktree with no node_modules. Numbered past 1244, the highest on the 60 newest branches, since other branches write the log too.
+**Skill:** brainstorming (mockups-on-the-real-app.md)
+**Type:** open-source
+**Phase/Area:** Drawing a mock-up on the running app
+
+**Issue:** The round's drawing scripts expect a raptor-port with its tools and a built bundle. The chat's own copy had neither and its branch was far behind main, so pictures drawn from it would show an old app. What worked: export main without pictures to the chat's own folder on D (the reading-copy recipe), link node_modules from the main folder, build, serve on a free port, and run the drawing script from there with its words and output folders passed in; draft pictures went to D first and only the chosen ones were copied into the page's folder.
+**Suggested improvement:** In mockups-on-the-real-app.md, a short "where to draw from" step: draw on the newest main, not the job's branch; from a slim or stale copy, use an exported main copy on D with linked tools; give the drawing script input and output folder settings; keep drafts outside the project.
+**Principle:** A mock-up shows the app as it is now: draw it on the newest build, wherever the notes branch happens to sit, and keep draft pictures out of the record.
+
+### Observation 1561: Parallel drawers of one questions page drew the same box two ways
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** chat 315, leave-kinds round 12 — three forked helpers drew the cards of one questions page at once on the real app (numbered past 1255, the highest on any branch).
+**Skill:** brainstorming (mockups-on-the-real-app.md)
+**Type:** open-source
+**Phase/Area:** drawing a proposed change across several pictures, split between helpers
+
+**Issue:** one helper drew Other leave's name in the input window as the window's built TITLE box; another, drawing a different card of the same page, added a new box labelled NAME in its place. The host caught it only by opening the pictures, and one helper had to redraw four pictures. Separately, the plan's drafted bell line was in a shape the built bell never uses; it was caught only because the host read the notifications register before drafting.
+**Suggested improvement:** in the mock-up guide's section on splitting a drawing job, add: before helpers start, the host lists every shared piece the cards will draw (a box, its label, its place) and which built element each copies, in the brief of every helper; and drafted app words are written in the shape of the built message they join, read from the built source first.
+**Principle:** when several hands draw one proposal, fix the shared pieces once, up front, from what is built; a later "make them match" pass costs a redraw.
+
+### Observation 1562: A ruling-number clash check looped once per number per branch and ran past ten minutes
+
+**Status:** OPEN
+**Date:** 2026-12-18
+**Session context:** chat 472, bringing a stranded branch's 46 rulings to main ([BRANCH-ONLY-RULINGS] (1)); every number had to be checked against main and every open branch (D78)
+**Skill:** New skill candidate: records-merge (bringing a stranded branch's records to main)
+**Type:** open-source
+**Phase/Area:** the number check before renumbering
+
+**Issue:** The first check ran one `git grep` per ruling number per remote branch (46 numbers x 799 branches) and was still running after the ten-minute limit. Redone as one `git grep` per branch with all 46 numbers in one pattern, and only over branches with a commit on or after the day the first number was taken, it finished in seconds and found the one clash (D3413).
+**Suggested improvement:** give the merge scripts (or the recording steps in DECISIONS.md) a ready command for "these numbers against every branch": one combined pattern per branch, branches filtered by commit date to those that could hold the numbers, output as number -> branches.
+**Principle:** when checking many identifiers across many refs, search each ref once with all identifiers together and skip refs too old to hold them; a loop of loops over git objects scales badly.

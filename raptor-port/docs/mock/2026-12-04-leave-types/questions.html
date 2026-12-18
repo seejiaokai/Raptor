@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New leave kinds — questions</title>
+<meta name="claude:search" content="A dark questions sheet about adding new kinds of leave to a squadron leave app. Each card asks one question, shows marked screenshots of the app before and after, and offers lettered choices with a recommendation. A reply line at the foot collects the picks to copy back.">
+
+<style>
+/* VOICE: a plain questions sheet for the squadron's scheduler — short, calm, one decision a card.
+   IDEA: the app's own dark Leave War look, so the pictures sit in their own world.
+   PICTURE: real pictures of the Balances page, each marked; tap to see it large.
+   COLOUR and TYPE: the app's dark ground, its cyan for links, amber only where the app uses amber; system font.
+   LAYOUT: what to look at now on top, then one card a question, choices in boxes, a reply line at the foot. */
+:root{color-scheme:dark;--bg:#0d1117;--card:#151b24;--box:#1b2330;--line:#2a3442;--ink:#e8edf3;--dim:#9aa7b6;--cy:#4fd1e8;--ok:#3ecf8e;--am:#f2c879}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+h1{font-size:28px;line-height:1.15;margin:6px 0 4px}
+.sub{color:var(--dim);margin:0 0 18px}
+.now{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:22px}
+.now h2{font-size:15px;margin:0 0 8px;color:var(--dim);font-weight:600}
+.now ol{margin:0;padding-left:0;list-style:none}
+.now li{padding:6px 0;border-top:1px solid var(--line)}
+.now li:first-child{border-top:0}
+.now a{color:var(--cy);text-decoration:none;font-weight:600}
+.tag{display:inline-block;min-width:34px;padding:1px 7px;border-radius:6px;background:var(--cy);color:#06222a;font-weight:800;font-size:14px;text-align:center;margin-right:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 22px;scroll-margin-top:12px}
+.card h2{font-size:21px;line-height:1.25;margin:0 0 10px}
+.ex{margin:0 0 8px}
+.ex b{color:var(--dim);font-weight:600}
+figure{margin:10px 0 4px}
+figure img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
+figcaption{color:var(--dim);font-size:14px;margin-top:5px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin-top:12px}
+.ch{background:var(--box);border:1px solid var(--line);border-radius:12px;padding:12px;display:block;cursor:pointer}
+.ch:has(input:checked){border-color:var(--cy);box-shadow:inset 0 0 0 1px var(--cy)}
+.ch .hd{display:flex;gap:8px;align-items:baseline}
+.ch input{width:20px;height:20px;accent-color:var(--cy);flex:none;transform:translateY(3px)}
+.ch .l{font-weight:800;font-size:18px}
+.rec{color:var(--ok);font-weight:700;font-size:14px}
+.ch p{margin:6px 0 0}
+.cost{color:var(--dim);font-size:14px}
+.reply{position:sticky;bottom:0;background:#0b0f15ee;border-top:1px solid var(--line);padding:10px max(4vw,14px);display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.reply code{font:600 16px/1.3 ui-monospace,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--cy);background:transparent;color:var(--cy);font-weight:700;cursor:pointer}
+button:focus-visible,.ch:focus-within{outline:2px solid var(--cy);outline-offset:2px}
+.later{color:var(--dim);font-size:14px}
+.build{background:#3ecf8e14;border:1px solid #3ecf8e66;border-radius:12px;padding:12px 14px;margin:14px 0 4px}
+.build h3{margin:0 0 6px;font-size:17px;color:var(--ok)}
+.build p{margin:0 0 4px}
+.build ul{margin:6px 0 0;padding-left:20px}
+.build li{margin:5px 0}
+.wbt,.nbt{display:inline-block;font-size:12px;font-weight:800;border-radius:5px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.wbt{background:var(--ok);color:#03241a}
+.nbt{background:var(--line);color:var(--dim)}
+figure.wb img{border:2px solid var(--ok)}
+mark.new{background:#f2c87930;color:inherit;border-radius:3px;padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.newtag{display:inline-block;font-size:12px;font-weight:800;color:#2a1d00;background:var(--am);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+#zoom{position:fixed;inset:0;background:#000e;display:none;z-index:9;overflow:auto;-webkit-overflow-scrolling:touch}
+#zoom.on{display:block}
+#zoom img{display:block;max-width:none;width:180%;margin:64px auto 20px}
+@media(min-width:900px){#zoom img{width:auto;max-width:96%}}
+#zoomx{position:fixed;top:10px;right:10px;z-index:10;background:#0d1117;min-width:96px;display:none}
+#zoom.on~#zoomx{display:block}
+</style>
+</head>
+<body>
+<main>
+<h1>New leave kinds: round 12 answered</h1>
+<p class="sub">Your answers are in, all as recommended. C1, the "?" card becomes a chart with one Stand by column of ticks and crosses, so Q4a and Q4b fall away. Q4c to Q4h, the new words as drawn. Q6, an Other leave keeps its name when its days change. Q9, an every-day leave counts its half on a weekend beside a working-days leave. Q11, a member may rename a pending Other leave after bidding closes. Every question in the plan is now answered. Nothing is built yet: the build waits for the multi-squadron work.</p>
+
+<section class="now">
+<h2>Look at now</h2>
+<p>Nothing waits on you here.</p>
+</section>
+</main>
+
+
+
+<div class="reply"><span>Your reply:</span><code id="out">Nothing to answer this round</code><button type="button" id="copy">Copy</button></div>
+
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Picture, large"><img id="zimg" src="" alt="The picture, large"></div>
+<button type="button" id="zoomx">Close</button>
+<script>
+{
+  /* the reply line is gone while no question is open; it comes back with the next round's cards */
+  const out = document.getElementById('out'), copy = document.getElementById('copy')
+  const names = [...new Set([...document.querySelectorAll('input[type=radio]')].map(r => r.name))]
+  const upd = () => { if (out) out.textContent = names.map(n => n + ' ' + (document.querySelector(`input[name=${n}]:checked`)?.value || '?')).join(' · ') }
+  document.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', upd))
+  if (copy) copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(out.textContent); copy.textContent = 'Copied' } catch { copy.textContent = 'Select and copy' }
+    setTimeout(() => { copy.textContent = 'Copy' }, 1800)
+  })
+  const zoom = document.getElementById('zoom'), zimg = document.getElementById('zimg'), zx = document.getElementById('zoomx')
+  let opener = null
+  const close = () => { zoom.classList.remove('on'); if (opener) opener.focus() }
+  document.querySelectorAll('figure img').forEach(i => {
+    i.tabIndex = 0
+    const open = e => { e.preventDefault(); e.stopPropagation(); opener = i; zimg.src = i.src; zimg.alt = i.alt; zoom.classList.add('on'); zx.focus() }
+    i.addEventListener('click', open)
+    i.addEventListener('keydown', e => { if (e.key === 'Enter') open(e) })
+  })
+  zx.addEventListener('click', close)
+  zoom.addEventListener('click', e => { if (e.target === zoom) close() })
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && zoom.classList.contains('on')) close() })
+  upd()
+}
+</script>
+</body>
+</html>
