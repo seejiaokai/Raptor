@@ -217,7 +217,10 @@ booking, so neither the port protection nor the refusal applies to it.
 ## The go-live check (`D:/raptor-work/394/p4-spec.md`)
 
 18 Dec 26, 03:15 UTC, read only, the PC free: no `bookings.json` in the real record (a retired one only); no checks lock
-at all; no port file carrying an id without "automatic". Passes — to be repeated just before the merge.
+at all; no port file carrying an id without "automatic". Passes — to be repeated just before the merge. **Again 18 Dec
+26, 06:27 UTC (chat 471), after the re-walk:** status free, 0 places held; the record holds only
+`bookings.json.retired-38cf9805…`; no checks lock; no port file with an id lacking "automatic". Passes — repeat once
+more at the merge.
 
 ## The gates
 
