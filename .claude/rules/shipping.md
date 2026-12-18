@@ -14,8 +14,8 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 - Nothing reaches `main` without his explicit "merge live" or his "auto merge live" for the run, except for notes as
   set out here (D1093, D4063). A chat's notes go with its job's next merge on his "merge live". Merge notes alone
   only once at a notes-only chat's close or at once if he asks. Check the file list, merge once green and report it.
-  A rules-diet step that only rewrites or shortens his rulings counts as notes once its blind reads find no meaning
-  changed. Tell him what it rewrote or shortened (D60, D1407, D4072, D3603, D1980, D4230).
+  Merge each rules-diet step that only rewrites or shortens his rulings as a separate notes job once green and its
+  blind reads find no meaning changed. Tell him what it rewrote or shortened (D60, D1407, D4072, D3603, D1980, D4230).
   An unattended run's notes wait till morning unless he gave "auto merge live" (D1093, D1980).
 - **Before deciding a job ships as notes only, and before merging one, open the steps** — §"Push" and "merge live" —
   for the exact file list and the checks to run on his PC first. Rulings files, `HANDOFF.md`, `OUTSTANDING*.md`, evidence

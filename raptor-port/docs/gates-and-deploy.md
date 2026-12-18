@@ -691,7 +691,8 @@ routing every look through the gated Pages deploy.
   `**.md` + `.claude/**`, added the same day — nothing under those patterns
   is imported into the bundle, verified by grep). A session-handoff commit
   therefore has NO checks to wait for — do not sit waiting for a "build" check
-  that will never appear on such a PR. Skipping the gates gives no permission to merge. For when a notes-only pull request may merge by itself,
+  that will never appear on such a PR. Skipping the gates gives no permission to merge (corrected 17 Sep 26; the old wording said "merges immediately", the same
+  stale exemption that got a fix merged without him on 9 Sep). For when a notes-only pull request may merge by itself,
   follow `.claude/rules/shipping.md` §"Push" and "merge live" (D4063, D4230). A mixed
   code+docs PR still runs the full gates. **Changed 8 Nov 26 for pull requests ([TESTS-REQUIRED-ON-MAIN]):** a notes-only
   pull request now starts the workflow, which skips its gates from inside and reports "checks passed" — §Now above,

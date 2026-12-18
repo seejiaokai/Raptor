@@ -15,8 +15,9 @@ lands on the short form, which names the section here. The rulings behind each l
   "push" and "merge live" are not the same thing (D60, D1407, D3603, D1980).
 - Nothing reaches `main` without his explicit "merge live" or his "auto merge live" for the run, except for notes
   under the rule below (D1093, D4063). Before merging notes alone, check the file list, run the checks below and
-  wait for the pull request's run to pass. Merge by the four steps below and say so in the report. A rules-diet
-  step that only rewrites or shortens his rulings counts as notes once its blind reads find no meaning changed.
+  wait for the pull request's run to pass. Merge by the four steps below and say so in the report. Merge each
+  rules-diet step that only rewrites or shortens his rulings as a separate notes job once green and its blind reads
+  find no meaning changed.
   Tell him what it rewrote or shortened and any limit raised (D60, D1407, D4072, D3601, D3603, D1980).
   A chat's notes go with its job's next merge on his "merge live". A notes-only chat merges once, at its close.
   Notes he asks to go live at once still do (D4230). An unattended run's notes wait till morning unless he gave

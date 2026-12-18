@@ -74,3 +74,16 @@ high effort: its brief `2026-12-18-spent-rules-astra-brief.md`, its report `2026
 recommends ending the notes trial unless he keeps it after seeing the catch-up figures; his answer 1 (keep) was given
 before he saw this, and is put back to him once as a difference, his answer standing unless he changes it. The four
 pull requests its report left for the host (863, 783, 901, 875) were all merged (checked by the host, 18 Dec 26).
+
+## The blind reads and fix round 1 (18 Dec 26)
+
+- **Reads:** a fresh blind Opus (high), `2026-12-18-spent-rules-read-opus.md`, and Astra, a fresh session that did not
+  write the lines (high), `2026-12-18-spent-rules-read-astra.md`; both from the brief `2026-12-18-spent-rules-read-brief.md`.
+  The host reproduced every finding. Opus found five: a rules-diet step no longer said to merge as its chat's own job,
+  which was D3603's trial reading; the updater ban widened; the gates guide's 9 Sep story deleted; a reason he was not
+  given on the D4233 line; and the trim's merge rule unclear. Astra found one Opus did not: the two dropped trials still
+  in the backlog's priority list.
+- **Fixes:** Astra wrote F1, F2, F4 and F5 (`2026-12-18-spent-rules-astra-fix-brief.md`, `…-astra-fix.md`). The host
+  removed the priority lines and restored the 9 Sep story. The host left out Astra's clause "Except for D4232's rule
+  steps, which wait for his 'merge live'" from the shipping rules and the shipping steps, so the one-off does not load
+  in every chat; it is stated in the when-needed guide.

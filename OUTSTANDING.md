@@ -292,7 +292,6 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [COPY-CLEANUP-STEPS] — his D3373: every recipe that makes a working copy ends with its own delete step, and a closing report or handoff says the chat's copies are gone; a working-guide change.
 - [REPO-TIDY] — the old worktrees cleared 10 Nov 26 (15 removed; five kinds kept on purpose and three folders left on disk, named in the item); left: those three, the 6 Nov night's three build folders after safety checks, and moving the walk pictures out (his call); 10 more copies and 90 GB of old chats' temporary files cleared 22 Nov 26.
 - [COMPACT-WHEN-MOD] — two of the compaction set-up's four checks still unseen — they need a chat that reaches 80%; the settings file's description still says 400,000 where the value is 600,000 (D2229; seen by chat 337).
-- [OVERNIGHT-RETRY-TRIAL] — the next /overnight night tries the keep-retrying setting (D885).
 - [CI-FAIL-PICTURES] — GitHub's browser-test jobs keep no pictures of a failure — his call.
 - [CHECK-TOOLS-HARDEN] — small hardening of the checking tools — his word.
 - [TURN-END-CHECK-SLOW] — the turn-end backlog check was cancelled at its 20-second limit on most turns from 19 Nov 26: (a) its cause found and fixed 24 Nov 26 (36 seconds to 5), live that day on his "merge live" (pull request 828); left for his word: (b) the turn-end code check holds a turn about 43 seconds, (c) the 16 Dec review routes the lessons at the relevant step (D4173), (d) nothing says when a turn-end check is cancelled. **(b) answered 15 Dec 26, D4055:** run it in the background so it holds no reply — a hook change, on his "merge live".
@@ -300,7 +299,6 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [ASK-PAGE-CHECK] — a script run on a mock-up or questions page before it is published to him: codes, ruling numbers and record words, and one "look at now" list — small, no look from him.
 - [READER-COMPACT-HANDOFF] — a blind reader that compacts is pasted the host's handoff — a hook change, his word.
 - [READERS-RECHECK-APP] — once 30 more app-code jobs have both reads, compare again whether one reader is enough there (D2042).
-- [AGENT-BROWSER-TRIAL] — read Vercel's agent-browser at its source and time one short walk with it against the usual way; report the difference (D2043).
 - [WALK-COST] — make a walk cost fewer tokens — a proposal; his word starts it.
 - [CODE-TIDY-AUDIT] — tests that no longer apply and the skipped browser tests — his to confirm; one leftover for the database step, one put to him only if a later feature needs it.
 - [RULING-HOME-HOOK] — only if a chat is seen acting on a ruling's short line alone.
