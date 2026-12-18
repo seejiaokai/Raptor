@@ -97,7 +97,7 @@ and the four-seat fix read round (D4184 (b)).
   Astra builds it (D4128) — next chat.
 - **The A6 question** (H2, H4, H6) — the same family with a launcher killed by force; the port wait cannot cover it
   (nobody is left to wait). The Fable recommends accepting it as very rare (the eighth); a full fix would be a
-  "sentinel" process of its own, a high-risk job with an unproved Windows assumption. **His question.**
+  "sentinel" process of its own, a high-risk job with an unproved Windows assumption. **His answer (18 Dec 26): "A6 A" — accepted as the eighth very rare problem, no fix filed unless he asks (D4234).**
 - **Side note** — under load a booking's branch reads "unknown" (`pc-places.mjs`: git given 80 ms), seen in W4 (c)
   and one D1 ticket: never a wrong grant; a label, and rarely a refusal of a session-less caller's own port (never
   for a Claude chat). Optional small fix in the same round (read `.git/HEAD` first).
@@ -127,13 +127,13 @@ and the four-seat fix read round (D4184 (b)).
   the final readings (`run/PORTS-BASELINE`); their owners were checked by the host as not this check's (finding 5 of
   chat 464's read, accepted under its stop rule).
 
-## The very-rare list (accepted, not tested as faults — D4187, D4223)
+## The very-rare list (accepted, not tested as faults — D4187, D4223, D4234)
 
 (1) two chats clear the same dead check at the same instant; (2) a walk's booking lapses while closing after a late
 handover and 14 minutes of failed writes; (3) a long install drops out after 15 minutes of failed writes; (4) a direct
 several-file browser run killed in its first minute leaves its build running; (5) a short job refused after the PC
 slept keeps its place up to 14 minutes; (6) Windows blocks a walk's last return, places held up to 15 minutes; (7)
-unusual spellings of another chat's heavy-check number get past the guard. Seen in passing, as accepted: F1 (f) — a
+unusual spellings of another chat's heavy-check number get past the guard; (8) a heavy check's launcher stopped by force leaves its tests and browsers running up to about a minute while the PC counts itself free (his "A6 A", 18 Dec 26, D4234 — no fix filed unless he asks). Seen in passing, as accepted: F1 (f) — a
 10-second sharing lock on the owner file fails walks and unit files in about 3 seconds while a heavy runs.
 **D4188's note:** a walk running uncounted (the record busy past a minute, his "1B") or inside a heavy check makes no
 booking, so neither the port protection nor the refusal applies to it.
