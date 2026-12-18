@@ -229,3 +229,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** The opening line said to take the next free chat number from main's HANDOFF.md and the live chat titles. Neither showed 466: the chat that had taken it minutes earlier still had an app-made title and no handoff entry. The clash showed only because its work folder D:/raptor-work/466/ already held its files when this chat wrote there; this chat moved its own files to 467 and renamed itself.
 **Suggested improvement:** In the session-handoff skill's opening-line template, add to the number check: "and no folder D:/raptor-work/<n>/ exists yet"; a chat makes its folder as its first write, so the folder is the earliest sign a number is taken.
 **Principle:** When several agents pick ids from a shared sequence, check the place each one writes first, not only the places it announces itself later.
+
+### Observation 1547: A fresh chat folder has no packages, and a baseline run there looks like real failures
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** chat 468, taking over [PC-PLACES] step 4 from chat 467's opening line (numbered past 1546, the highest on any open branch)
+**Skill:** session-handoff
+**Type:** internal
+**Phase/Area:** the opening line and "Pick up here" for a job whose next step runs tests
+
+**Issue:** The app started this chat in a fresh worktree on D with no `raptor-port/node_modules`. The handoff's next step needed the touched test files run, and nothing in the opening line said to install first. The baseline run failed 17 of 317 node tests ("Cannot find package 'playwright'") and every vitest file ("Could not resolve 'vite'"), which reads like real failures until the messages are opened. `npm run pc -- ci` fixed it (no link to the main folder's packages, so the junction trap did not apply).
+**Suggested improvement:** In the session-handoff skill's opening-line template, when the next step runs tests or a build: "if `raptor-port/node_modules` is missing, run `npm run pc -- ci` first (check it is not a link to another folder before any install)".
+**Principle:** Before trusting a baseline, check that the environment has what the tests need; a missing dependency fails loudly but looks like a product failure at a glance.
