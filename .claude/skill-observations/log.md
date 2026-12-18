@@ -124,3 +124,29 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** Two chats wrote their handoff blocks on the same morning and each named 468 as the next free chat number. One successor started at 11:44 and made the folder `D:/raptor-work/468`; the other was opened about 15 minutes later with "Chat 468" in its opening line and only found the clash when it went to make the same folder. One of the two opening lines told the new chat to check that no `D:/raptor-work/<n>` folder exists yet; the other did not.
 **Suggested improvement:** In the session-handoff skill's opening-line step: never hard-code the next chat number; write "the next free number (check the live chat titles and that no `D:/raptor-work/<n>` folder exists; make that folder at once to claim it)". In a new chat's first steps: claim the number by making the folder before any other work, and rename the chat if it is taken.
 **Principle:** A shared counter handed out by several writers needs a claim step at the moment of use (create the marker, then proceed), not a value copied into a note hours earlier.
+
+### Observation 1548: "Skip lines an open branch is changing" needs a line-level check, not a file-level one
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** Chat 469, [SPENT-LINES-CLEANUP] step 1 (numbered past 1547, the highest on the open branches)
+**Skill:** New skill candidate: rules clean-up round (also [STALE-LINES-CHECK]'s design)
+**Type:** open-source
+**Phase/Area:** Deciding which lines a clean-up may touch while other branches are open
+
+**Issue:** The ruling said to skip any line an open branch is changing. A file-level check (which open branches change each file) flagged nearly every target file, because one long-running batch branch touches almost every rules page; read that way, the clean-up could touch nothing. A line-level check settled it: for each target line, take a unique phrase from it, find the line holding that phrase in the branch's merge-base with main and in the branch's tip, and call the line "changed by that branch" only if the two differ. 7 of 47 target lines were skipped; the rest went ahead. Several flagged branches had no open pull request but were still live chats' branches, so open pull requests alone were not a safe test.
+**Suggested improvement:** For any clean-up or move of shared documents, compare each target line in every unmerged branch's merge-base against the same line in its tip, not the file lists. Keep the small script (`D:/raptor-work/469/lineoverlap.sh` this time) as a reusable tool beside the document check. Count a branch as open if it is unmerged and recently active, whether or not it has a pull request.
+**Principle:** Overlap between parallel branches is a property of lines, not files: a file-level test on a shared document blocks everything once one broad branch is open.
+
+### Observation 1549: The host flagged two "additions" that were in the full rows all along
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** Chat 469, [SPENT-LINES-CLEANUP] step 1, the host's check of Astra's rewrites
+**Skill:** New skill candidate: rules clean-up round
+**Type:** open-source
+**Phase/Area:** The host's check of a writer's restated rule lines
+
+**Issue:** The host compared each rewritten rule line only with the short line it replaced and sent two phrases back to the writer as unsourced additions ("for that walk", "and why"). Both were in the rulings' full rows; the short lines had left them out. The revision round cost a writer run and only confirmed the original text.
+**Suggested improvement:** Before flagging a rewritten line's phrase as new, grep the cited rulings' full rows for it (and the fuller guide's matching line). Send back only what neither the old line nor any full row says.
+**Principle:** A short form is a lossy summary: check a restatement against the source it was restated from, not only against the summary it replaces.
