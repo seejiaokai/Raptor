@@ -78,6 +78,26 @@ and the four-seat fix read round (D4184 (b)).
 | O1 (a)–(d), F1 (a)–(f) | ✓ | the older checkout respected; broken records and dead locks handled |
 | Z1 | ✓ | K1's and W4 (c)'s places freed; the real lock and record untouched (no trial marks; sizes unchanged); no walk late over 250 ms |
 
+## The re-walk after the fixes (chat 468) — its five sizing lines
+
+1. **Kind of change:** the same shared safety guard — three small fixes: the end of a heavy run's hold after an
+   interrupt (finding 2), a walk whose preview is refused (finding 1), the branch label (the rider).
+2. **What only a walk can find:** whether a real Ctrl-C of a real npm → Playwright run on his PC now keeps the lock
+   until the runner has stopped (the tests use stand-ins; the real chain and its timing exist only on his PC); whether a
+   real unbuilt walk now gives its place and port back at once; that the interrupts of runs with no browser (K5–K10)
+   still release as before. The bound (60 s passed, the lock left for the next check) is held by
+   `PCC467 F2 … at the bound` alone — a real runner cannot be made to hang past 60 s without a stand-in. The rider is
+   held by `PCC467 R` (a label; P1's status rows show it in passing).
+3. **What the ledger says:** this job's first PC check (chats 460–467) — 38 core steps over about 2½ hours in three
+   sittings; P1 found finding 1, K11 finding 2 (once in two runs).
+4. **The walk chosen:** the steps the fixes touch, from the combined list (designed blind by Astra and a fresh Fable):
+   P1 once (copies A and B moved to the fix, their builds removed first); K11 three times (finding 2 varies); K5, K6,
+   K7, K7b and K8 once each (K5's Git Bash repeat left out, as D4228 left it); K9; K10 — 12 runs, about 35–45 minutes
+   of his PC, through the harness, a Sonnet runner (D3362); the host judges each from its timeline. K11's expected
+   result is now: the lock held until the runner's port is quiet, the queued light job starting only after.
+   §7.11's lessons: none applies (each names a screen, a gesture or the app's saved data).
+5. **After the walk:** its row in `docs/walk-ledger.md`, before the closing report.
+
 ## Findings and their dispositions
 
 - **Finding 1** (P1) — an unbuilt walk refused "Build first" keeps 1 place and its automatic port for 15 minutes, so a
@@ -85,7 +105,10 @@ and the four-seat fix read round (D4184 (b)).
   (`pcc460-f1-failing-test.diff`). **Cause** (a fresh Fable, `pc-check-467/fable-cause-467.md`): shutdown treats a
   preview that never started as one whose close it could not confirm (`pc-places.mjs` `servePreview` and `shutdown`).
   **Fix design:** mark the group when the preview's start itself is refused and skip the preview close then; the
-  existing test is right, plus two cases. Astra builds it (D4128) — next chat.
+  existing test is right, plus two cases. **Fixed** (chat 468, commit `2dea7d6d75`, Astra, high): `servePreview` marks
+  the group only when the preview's start is refused; `shutdown` skips the preview close then. Tests `PCC467 F1` (the
+  kept test with two more checks; the owner's real refusal; the child route) — each failing on the code before the fix
+  outside the sandbox (11, 11 and 10 places free), passing after.
 - **Finding 2** (K11) — after an ordinary Ctrl-C of a browser-test run through `exec`, the lock was released while the
   test runner, a worker and about 20 headless browsers kept running at least 26 seconds; a light job started at once.
   Seen once in two runs; the evidence checked first-hand by the host (`K11-pair-112816/TIMELINE.txt`: the runner and a
@@ -94,13 +117,26 @@ and the four-seat fix read round (D4184 (b)).
   its shell) cannot reach it; the launcher confirms only its shell; it happens on every such Ctrl-C, only its length
   varies (0.3 s on the re-run, about 30 s on the first — Playwright waiting on a browser). **Fix design:** on an
   interrupt, release only once the run's chosen test ports are quiet (up to 60 s); past that, keep the lock and say so.
-  Astra builds it (D4128) — next chat.
+  **Fixed** (chat 468, commit `2dea7d6d75`, Astra, high): `exec` and `run` keep the ports they chose; after an
+  interrupt both ways out await one shared wait until those ports are quiet (every 250 ms, up to 60 s,
+  `GATELOCK_QUIET_MS`); past it the lock is left for the next check to clear, one line saying so, exit 130. Tests
+  `PCC467 F2` (a detached runner; the Windows chain with the middle process lost; the bound) — each failing on the code
+  before the fix outside the sandbox ("lock free while port 4300 still answers"; no bound line), passing after. The
+  Windows case's first stand-in could not show the fault: its leaf was a Node process's direct child, which Node ends
+  with its parent on Windows; the host sent it back (`pc-check-468/astra-468-order2.md`).
 - **The A6 question** (H2, H4, H6) — the same family with a launcher killed by force; the port wait cannot cover it
   (nobody is left to wait). The Fable recommends accepting it as very rare (the eighth); a full fix would be a
   "sentinel" process of its own, a high-risk job with an unproved Windows assumption. **His answer (18 Dec 26): "A6 A" — accepted as the eighth very rare problem, no fix filed unless he asks (D4234).**
 - **Side note** — under load a booking's branch reads "unknown" (`pc-places.mjs`: git given 80 ms), seen in W4 (c)
   and one D1 ticket: never a wrong grant; a label, and rarely a refusal of a session-less caller's own port (never
-  for a Claude chat). Optional small fix in the same round (read `.git/HEAD` first).
+  for a Claude chat). **Fixed in the same round** (chat 468, `2dea7d6d75`): `createPC` reads the branch from the
+  checkout's `.git` first (a worktree's `gitdir:` followed; detached stays "unknown"; `GIT_DIR` set or anything
+  unreadable falls back to git). Tests `PCC467 R` (ordinary, worktree — failing before; detached — passing before, as
+  it guards unchanged behaviour).
+- **Seen in passing (chat 468):** an untouched test, `pc-record.test.ts` "skips busy ports … never gives out the same
+  port twice", failed once in three runs right after the full `pc-fixes` run: two `port` requests at the same instant,
+  one answered "Could not reserve a port" with every port free; a retry works. Code the fix did not touch
+  (`givePort`); the same-instant family D4184 (a) accepts — named to him, nothing filed unless he asks.
 - **Wording findings** (behaviour right, message weak) — the judges' reports list them: raw Windows exit numbers in
   "released (the command exited 3221225786)", the same warning printed two to twelve times for one event, a dead hold
   shown like a live one in plain `status`, "(0 min)" read as a hold's age, crash dumps around refusals, no expected
@@ -147,6 +183,10 @@ at all; no port file carrying an id without "automatic". Passes — to be repeat
 
 GitHub's full run on `aeacc2d4a` green (chat 464); later commits notes and the docs check's limit. After the fixes:
 the touched suites on his PC and GitHub's run on the last pushed commit.
+**Chat 468, outside any sandbox:** baseline on `97cdc757a8` all green (`pc-fixes` 317/317, the guard 78/78,
+`pc-places` 7, `pc-record` 29, `gatelock-beat` 9, `gatelock-expect` 41, `gatelock-port` 5); on the fix `2dea7d6d75`:
+`pc-fixes` 326/326, the guard 78/78, `pc-places` 7, `gatelock-beat` 9, `gatelock-expect` 41, `gatelock-port` 5,
+`pc-record` 28/29 once (the race above), 29/29 twice (`D:/raptor-work/468/baseline/`, `after/`).
 
 ## The tally (D4122, D4123)
 
