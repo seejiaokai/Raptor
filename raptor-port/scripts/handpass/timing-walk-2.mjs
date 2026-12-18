@@ -39,12 +39,17 @@ function watchMeasurements(page) {
 async function watchCopy(page) {
   await page.evaluate(sel => {
     window.__expected = null
-    window.addEventListener('click', e => {
-      if (!e.isTrusted || !e.target.closest(sel) || !window.__copyMeasurements) return
+    // Read the screen and the browser in one turn, both at the press and on each refresh check.
+    window.__tw.computer = () => {
       const files = performance.getEntriesByType('resource').filter(e => {
         const u = new URL(e.name)
         return u.origin === location.origin && /\.(js|css)$/.test(u.pathname) && !/timingwindow|TimingReadout/i.test(u.pathname)
       }).map(e => ({ transfer: e.transferSize, body: e.encodedBodySize }))
+      return { report: window.__tw.read(), files, freezes: { ...window.__copyMeasurements } }
+    }
+    window.addEventListener('click', e => {
+      if (!e.isTrusted || !e.target.closest(sel) || !window.__copyMeasurements) return
+      const snapshot = window.__tw.computer()
       const d = new Date(), two = n => String(n).padStart(2, '0')
       const stamp = [d.getDate(), d.toLocaleString('en-US', { month: 'short' }), two(d.getFullYear() % 100),
         two(d.getHours()) + ':' + two(d.getMinutes())].join(' ')
@@ -52,16 +57,16 @@ async function watchCopy(page) {
       const chrome = ua.match(/(?:Chrome|CriOS)\/(\d+)/)?.[1], safari = ua.match(/Version\/(\d+).*Safari\//)?.[1]
       const version = chrome || safari
       const missing = 'not given by ' + (chrome ? 'Chrome' : safari ? 'Safari' : 'this browser')
-      window.__expected = { report: window.__tw.read(), stamp, version, minutes: Math.max(1, Math.round(performance.now() / 60000)),
-        windowSize: innerWidth + '×' + innerHeight, dpr: devicePixelRatio, width: screen.width, height: screen.height,
-        files, missing, freezes: { ...window.__copyMeasurements } }
+      window.__expected = { ...snapshot, stamp, version, missing, minutes: Math.max(1, Math.round(performance.now() / 60000)),
+        windowSize: innerWidth + '×' + innerHeight, dpr: devicePixelRatio, width: screen.width, height: screen.height }
     }, { once: true, capture: true })
   }, COPY)
 }
 
 // The visible computer rows can lag by 500 ms. Copy all reads these four values afresh.
 function computerRows({ report, files, freezes: f, missing }) {
-  need(f && !f.lost && Number.isFinite(f.total) && Number.isFinite(f.max) && files?.length,
+  need(f && f.lost === false && typeof f.supported === 'boolean' && Number.isInteger(f.n) && f.n >= 0 &&
+    Number.isFinite(f.total) && Number.isFinite(f.max) && files?.length,
     'Missing or dropped freeze or file observations')
   let bytes = 0, kept = 0, asked = 0, sized = true
   for (const { transfer, body } of files) {
@@ -82,8 +87,28 @@ function computerRows({ report, files, freezes: f, missing }) {
     total + ' · ' + (bytes && sized ? fileSize(bytes) : 'size ' + missing),
     kept + ' of ' + total,
   ]
+  const displayed = report.rows.slice(-6, -2)
   const rows = report.rows.slice(-6).map((r, i) => ({ ...r, value: values[i] ?? r.value }))
-  return { rows, asked, total }
+  return { displayed, values, rows, asked, total }
+}
+
+// The clipboard stays tied to the press. The screen must catch up with the browser,
+// including any further freeze or download while we wait for the redraw.
+async function waitForComputer(page, missing) {
+  let difference
+  try {
+    await until(async () => {
+      const sample = await page.evaluate(() => window.__tw.computer())
+      need(pageRows(sample.report).length, 'No page rows after Copy all')
+      const { displayed, values } = computerRows({ ...sample, missing })
+      const i = values.findIndex((value, index) => value !== displayed[index].value)
+      if (i < 0) return true
+      difference = displayed[i].label + ': displayed ' + displayed[i].value + ', expected ' + values[i]
+    }, 'This computer to match the browser', 5000)
+  } catch (error) {
+    if (difference) error.message += ' (last mismatch: ' + difference + ')'
+    throw error
+  }
 }
 
 async function copiedRows(page, text, expectedPages, startup) {
@@ -106,6 +131,7 @@ async function copiedRows(page, text, expectedPages, startup) {
     '  Display scale: ' + Math.round(x.dpr * 100) + "% (the screen's own scaling and the browser's zoom together)",
     '  Screen in its own pixels: ' + Math.round(x.width * x.dpr) + '×' + Math.round(x.height * x.dpr) + " (if the browser's zoom is 100%)")
   lines.push('  Asked the site again before using a kept file: ' + computer.asked + ' of ' + computer.total)
+  await waitForComputer(page, x.missing)
   return text.replace(/\r\n/g, '\n') === lines.join('\n') && equal(pages, expectedPages) &&
     (!startup || equal(x.report.rows.slice(0, 4), startup))
 }
