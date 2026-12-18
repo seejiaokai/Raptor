@@ -82,14 +82,25 @@ and the four-seat fix read round (D4184 (b)).
 
 - **Finding 1** (P1) — an unbuilt walk refused "Build first" keeps 1 place and its automatic port for 15 minutes, so a
   heavy check can wait 15 minutes behind a walk that never opened. Failing test kept
-  (`pcc460-f1-failing-test.diff`). **Fix:** a fresh Fable finds the cause, Astra writes the fix (D4128) — in progress.
+  (`pcc460-f1-failing-test.diff`). **Cause** (a fresh Fable, `pc-check-467/fable-cause-467.md`): shutdown treats a
+  preview that never started as one whose close it could not confirm (`pc-places.mjs` `servePreview` and `shutdown`).
+  **Fix design:** mark the group when the preview's start itself is refused and skip the preview close then; the
+  existing test is right, plus two cases. Astra builds it (D4128) — next chat.
 - **Finding 2** (K11) — after an ordinary Ctrl-C of a browser-test run through `exec`, the lock was released while the
   test runner, a worker and about 20 headless browsers kept running at least 26 seconds; a light job started at once.
   Seen once in two runs; the evidence checked first-hand by the host (`K11-pair-112816/TIMELINE.txt`: the runner and a
-  worker in the "+10" sample, the light job's start 0.1 s after the release). **Fix:** as finding 1 — in progress.
-- **The A6 question** (H2, H4, H6) — the same family with a launcher killed by force; for him, with the fix design.
+  worker in the "+10" sample, the light job's start 0.1 s after the release). **Cause** (the same Fable): on Ctrl-C
+  npm kills its own inner shell at once, orphaning the test runner, so the launcher's tree stop (`taskkill /T` from
+  its shell) cannot reach it; the launcher confirms only its shell; it happens on every such Ctrl-C, only its length
+  varies (0.3 s on the re-run, about 30 s on the first — Playwright waiting on a browser). **Fix design:** on an
+  interrupt, release only once the run's chosen test ports are quiet (up to 60 s); past that, keep the lock and say so.
+  Astra builds it (D4128) — next chat.
+- **The A6 question** (H2, H4, H6) — the same family with a launcher killed by force; the port wait cannot cover it
+  (nobody is left to wait). The Fable recommends accepting it as very rare (the eighth); a full fix would be a
+  "sentinel" process of its own, a high-risk job with an unproved Windows assumption. **His question.**
 - **Side note** — under load a booking's branch reads "unknown" (`pc-places.mjs`: git given 80 ms), seen in W4 (c)
-  and one D1 ticket; whether it can refuse a person's own port is with the fresh Fable.
+  and one D1 ticket: never a wrong grant; a label, and rarely a refusal of a session-less caller's own port (never
+  for a Claude chat). Optional small fix in the same round (read `.git/HEAD` first).
 - **Wording findings** (behaviour right, message weak) — the judges' reports list them: raw Windows exit numbers in
   "released (the command exited 3221225786)", the same warning printed two to twelve times for one event, a dead hold
   shown like a live one in plain `status`, "(0 min)" read as a hold's age, crash dumps around refusals, no expected
