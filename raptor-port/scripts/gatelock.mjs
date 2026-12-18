@@ -44,6 +44,7 @@ import { createServer, connect } from 'node:net'
 export const LOCK = process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock')
 export const STALE_MS = 2 * 60 * 60 * 1000
 export const BEAT_MS = Number(process.env.GATELOCK_BEAT_MS) || 60_000
+const QUIET_MS = Number(process.env.GATELOCK_QUIET_MS) || 60_000
 /* how long a holder goes on beating: past it the lock is left to go stale as before, so a command that HANGS (a web server
    that never comes up, a prompt nobody answers) frees the PC 2 h later instead of never (the fresh read, 2 Nov 26) — the
    longest honest run, the whole gate set or a fanned-out walk, is well inside it */
@@ -328,6 +329,7 @@ export function breakLock(lock, judged) {
 }
 let child = null                                                           // the command a run or an exec is running
 let stopping = false, ended = false, stopBeat
+let chosenPorts = [], waitingForPorts
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 
 // The waiting command owns the lock until the drain succeeds. Stage the
@@ -494,6 +496,7 @@ async function runAll(from, logs) {
   try {
     /* the port is chosen once the lock is ours, not before a wait behind another chat (the night's blind read, L2) */
     const ports = await browserPorts(process.env)
+    chosenPorts = [Number(ports.env.E2E_PORT), Number(ports.env.SMOKE_PORT)]
     console.log(`gatelock: the browser runs on ${ports.said}`)
     for (const [name, cmd, args] of GATES) {
       if (stopping) break
@@ -505,8 +508,36 @@ async function runAll(from, logs) {
       if (unprotected) break
     }
     passed = bad === 0
-  } finally { endHold(passed) }
+  } finally {
+    if (!stopping || await quietPorts()) endHold(passed)
+  }
   return bad
+}
+// On Ctrl-C npm kills its inner shell, leaving the runner beyond the
+// tree stop's reach. The runner holds its port until teardown. Both ways
+// out must share one wait and one decision while the lock keeps beating.
+function quietPorts() {
+  if (!chosenPorts.length) return true
+  return waitingForPorts ??= wait()
+  async function wait() {
+    const deadline = performance.now() + QUIET_MS
+    let said = false
+    for (;;) {
+      const busy = await Promise.all(chosenPorts.map(port => portBusy(port)))
+      const index = busy.indexOf(true)
+      if (index < 0) return true
+      const left = deadline - performance.now()
+      if (left <= 0) {
+        console.error(`gatelock: the browser test run is still running on port ${chosenPorts[index]}; the lock is left for the next check to clear`)
+        return false
+      }
+      if (!said) {
+        console.error(`gatelock: waiting for the browser test run to stop (up to ${QUIET_MS / 1000} s)`)
+        said = true
+      }
+      await sleep(Math.min(250, left))
+    }
+  }
 }
 // The command can finish while the interrupt waits for it. Whichever path gets
 // here first ends the hold, and an interrupted run never counts as a success.
@@ -538,7 +569,7 @@ function releaseOnSignal() {
       const deadline = performance.now() + 2000
       while (!closed && performance.now() < deadline) await sleep(25)
       if (!closed) console.error('gatelock: the command did not stop; keeping the lock')
-      else endHold(false)
+      else if (await quietPorts()) endHold(false)
     } finally { process.exit(130) }
   }
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) { try { process.on(sig, stop) } catch {} }
@@ -636,7 +667,12 @@ async function main() {
       /* the port is chosen once the lock is ours (the night's blind read, L2); a refusal still releases it (finally) */
       let env = process.env
       if (runsBrowser(cmd)) {
-        try { const ports = await browserPorts(process.env); env = ports.env; console.log(`gatelock: the browser runs on ${ports.said}`) }
+        try {
+          const ports = await browserPorts(process.env)
+          env = ports.env
+          chosenPorts = [Number(env.E2E_PORT), Number(env.SMOKE_PORT)]
+          console.log(`gatelock: the browser runs on ${ports.said}`)
+        }
         catch (e) { console.log(String(e && e.message || e)); env = null }
       }
       if (env) code = await new Promise(res => {
@@ -648,7 +684,9 @@ async function main() {
         }
         p.on('close', c => res(unprotected ? 1 : c ?? 1)); p.on('error', () => res(1))
       })
-    } finally { endHold(code === 0, ` (the command exited ${code})`) }
+    } finally {
+      if (!stopping || await quietPorts()) endHold(code === 0, ` (the command exited ${code})`)
+    }
     process.exitCode = stopping ? 130 : code
   } else { console.log('usage: gatelock.mjs status [--json] | port [--who "<who>"] | port --release <port> [--force] | take "<who — what>" [--kind <k>] | release [--failed] [--force] | beat | run [--from raptor-port] [--logs dir] | exec "<who — what>" [--kind <k>] -- <command>'); process.exitCode = 2 }
 }

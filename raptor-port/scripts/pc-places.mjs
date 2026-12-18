@@ -6,7 +6,7 @@ import { once } from 'node:events'
 import { createInterface } from 'node:readline'
 import { setTimeout as deadline } from 'node:timers'
 import { randomUUID } from 'node:crypto'
-import { join, basename, resolve } from 'node:path'
+import { join, basename, dirname, resolve } from 'node:path'
 import { spawn, execFile } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync,
@@ -164,10 +164,36 @@ async function admissionCPU() {
   return first < 50 ? first : processorPercent()
 }
 
+// Under load git can miss the driver's 80 ms limit and a walk can lose
+// access to its own reserved port. Read this checkout's branch first.
+function checkoutBranch() {
+  if (process.env.GIT_DIR !== undefined) return
+  try {
+    let folder = process.cwd()
+    for (;;) {
+      let git = join(folder, '.git')
+      const entry = statSync(git, { throwIfNoEntry: false })
+      if (entry) {
+        if (entry.isFile()) {
+          const link = /^gitdir: (.+)$/.exec(readFileSync(git, 'utf8').trim())
+          if (!link) return
+          git = resolve(folder, link[1])
+        }
+        const head = readFileSync(join(git, 'HEAD'), 'utf8').trim()
+        if (/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(head)) return 'unknown'
+        return /^ref: refs\/heads\/(\S+)$/.exec(head)?.[1]
+      }
+      const parent = dirname(folder)
+      if (parent === folder) return
+      folder = parent
+    }
+  } catch { /* Let git handle an unreadable checkout. */ }
+}
+
 export function createPC(options = {}) {
   const { lock = process.env.RAPTOR_GATE_LOCK || LOCK, root = process.env.RAPTOR_PC_RECORD || lock + '.record',
     now = Date.now, sample = admissionCPU, busy = portBusy, log = console.error,
-    session = mySession(), branch = branchName(process.cwd(), 'unknown', 80) } = options
+    session = mySession(), branch = checkoutBranch() ?? branchName(process.cwd(), 'unknown', 80) } = options
   const file = join(root, 'places.json')
   const history = join(root, 'history.jsonl')
 
@@ -808,12 +834,14 @@ async function servePreview(group,serve) {
   validate(group)
   // A numbered booking already has a server. Its owner keeps it running.
   if (group.port) return {httpServer:{address:()=>({port:group.port})}}
+  // Only a refused start means no server exists. Recording its address
+  // can fail after it has already started.
   group.preview ??= serve().then(server=>{
     server.httpServer?.unref()
     group.address = server.httpServer?.address().port ?? group.ticket.port
     if (group.address) process.env.RAPTOR_WALK_PREVIEW = String(group.address)
     return server
-  })
+  }, e => { group.previewRefused = true; throw e })
   const preview = await group.preview
   validate(group)
   return preview
@@ -903,7 +931,9 @@ export async function bookWalk(pc = (local ??= createPC()), port) {
           pc.log('Cannot confirm browser shutdown. '+e.message)
           for (const slot of group.open) slot.destroy?.()
         }
-        if (group.preview) {
+        // Closing a refused preview repeated the refusal and kept a
+        // booking for 15 minutes even though there was nothing to stop.
+        if (group.preview && !group.previewRefused) {
           try { await bounded(group.preview.then(server=>server.close())) }
           catch (e) { group.uncertain = true; pc.log(e.message) }
         }
