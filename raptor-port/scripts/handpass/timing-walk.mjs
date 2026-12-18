@@ -5,7 +5,7 @@ import path from 'node:path'
 import ts from 'typescript'
 import {
   DIST, serve, scenario, walk, DESK, NAMES, WIN, fresh, signIn, outsideTime, visit, navigate,
-  shown, readout, row, pic, frames, need, judge, matchesTime,
+  shown, readout, row, pic, frames, need, judge, matchesTime, watchStartup, startupTimes, fileSize,
 } from './timing-walk-lib.mjs'
 
 function requests(page) {
@@ -106,36 +106,15 @@ async function firstTag(page, name) {
   need(['.js', '.css'].every(ext => resources.some(r => r.path.endsWith(ext))) &&
     resources.every(r => r.complete && r.body > 0 && Number.isFinite(r.bytes)), 'Missing completed transfers for ' + name)
   const bytes = resources.reduce((n, r) => n + (r.during && r.bytes > r.body && r.bytes !== 300 ? r.bytes : 0), 0)
-  const kb = bytes / 1024
-  const size = kb >= 1000 ? (kb / 1024).toFixed(1) + ' MB' : Math.round(kb) + ' KB'
-  return bytes ? 'first time · downloaded ' + size : 'first time'
+  return bytes ? 'first time · downloaded ' + fileSize(bytes) : 'first time'
 }
 scenario('W5', 'start signin ' + order.map((p, i) => p + i).join(' ') + ' errors', DESK, async ({ base, page, dir, errors }) => {
-  await page.addInitScript(() => {
-    const observer = new MutationObserver(() => {
-      if (document.querySelector('#bootclaw.gone') && document.querySelector('#luser')) {
-        window.__firstScreen = performance.now()
-        observer.disconnect()
-      }
-    })
-    observer.observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] })
-  })
+  await watchStartup(page)
   await page.goto(base + '/?timing')
   await shown(page, WIN)
   await shown(page, '#luser')
-  // Boot requests the Timing bundle immediately. The first screen dismisses the loading claw.
-  const outside = await page.evaluate(() => [
-    performance.getEntriesByType('navigation')[0]?.responseStart,
-    performance.getEntriesByType('resource').find(e => e.name.includes('/timingwindow-'))?.startTime,
-    window.__firstScreen,
-  ])
-  need(outside.every((t, i) => Number.isFinite(t) && t > (outside[i - 1] || 0)), 'Missing startup observations ' + outside)
-  const r = await readout(page)
-  const start = ['Site answered', 'App loaded', 'Sign-in shown'].map(k => row(r, k).value)
-  judge('start', start.every((s, i) => {
-    const value = s === 'under 0.1 s' ? s : s.startsWith('at ') && !s.includes('under') ? s.slice(3) : ''
-    return matchesTime(value, outside[i], i === 0 ? 0 : 10)
-  }), start.join(', ') + ', outside ' + outside.join(', '))
+  const start = await startupTimes(page, await readout(page))
+  judge('start', start.ok, start.note)
   await signIn(page)
   const ms = await outsideTime(page, 'viewsched')
   const value = row(await readout(page), 'Sign in pressed → week shown').value

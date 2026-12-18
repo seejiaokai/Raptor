@@ -6,37 +6,92 @@ import {
   DIST, drag, scenario, walk, fresh, duration, sizeText, matchesTime, NAMES, DESK, PHONE, WIN, PILL, COPY, start, signIn, replaced,
   outsideTime, openBy, visit, navigate, readout, row, pageRows, waitRows, openWindow, fold, press,
   shown, gone, copyAll, hit, pic, judge, sleep, frames, until, need, refuseLeaveWar, editNote,
+  watchStartup, startupTimes, fileSize, timeText,
 } from './timing-walk-lib.mjs'
 
 const secs = v => Number(/([\d.]+) s/.exec(v)?.[1])
 const close = (v, ms) => Math.abs(secs(v) * 1000 - ms) <= Math.max(200, ms * 0.15)
 const signin = r => row(r, 'Sign in pressed → week shown').value
+const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+// Use the same delivery boundary as the app: only tasks the browser has reported by the click.
+// Starting at the first Copy all would miss earlier freezes. WebKit explicitly lacks long tasks.
+function watchMeasurements(page) {
+  return page.addInitScript(() => {
+    const types = window.PerformanceObserver?.supportedEntryTypes
+    if (!types || !performance.getEntriesByType) return
+    const f = { supported: types.includes('longtask'), n: 0, total: 0, max: 0, lost: false }
+    if (f.supported) {
+      new PerformanceObserver((list, _, options) => {
+        if (options?.droppedEntriesCount) f.lost = true
+        for (const e of list.getEntries()) {
+          f.n++
+          f.total += e.duration
+          f.max = Math.max(f.max, e.duration)
+        }
+      }).observe({ type: 'longtask', buffered: true })
+    }
+    performance.addEventListener('resourcetimingbufferfull', () => { f.lost = true })
+    window.__copyMeasurements = f
+  })
+}
+
 // Take the expectation at the actual press. A freeze or a download can change the report between presses.
 async function watchCopy(page) {
   await page.evaluate(sel => {
     window.__expected = null
     window.addEventListener('click', e => {
-      if (!e.isTrusted || !e.target.closest(sel)) return
+      if (!e.isTrusted || !e.target.closest(sel) || !window.__copyMeasurements) return
       const files = performance.getEntriesByType('resource').filter(e => {
         const u = new URL(e.name)
         return u.origin === location.origin && /\.(js|css)$/.test(u.pathname) && !/timingwindow|TimingReadout/i.test(u.pathname)
-      })
+      }).map(e => ({ transfer: e.transferSize, body: e.encodedBodySize }))
       const d = new Date(), two = n => String(n).padStart(2, '0')
       const stamp = [d.getDate(), d.toLocaleString('en-US', { month: 'short' }), two(d.getFullYear() % 100),
         two(d.getHours()) + ':' + two(d.getMinutes())].join(' ')
       const ua = navigator.userAgent
-      const version = ua.match(/(?:Chrome|CriOS)\/(\d+)/)?.[1] || ua.match(/Version\/(\d+).*Safari\//)?.[1]
-      const asked = files.filter(e => e.transferSize && (!e.encodedBodySize || e.transferSize === 300 || e.transferSize < e.encodedBodySize)).length
+      const chrome = ua.match(/(?:Chrome|CriOS)\/(\d+)/)?.[1], safari = ua.match(/Version\/(\d+).*Safari\//)?.[1]
+      const version = chrome || safari
+      const missing = 'not given by ' + (chrome ? 'Chrome' : safari ? 'Safari' : 'this browser')
       window.__expected = { report: window.__tw.read(), stamp, version, minutes: Math.max(1, Math.round(performance.now() / 60000)),
         windowSize: innerWidth + '×' + innerHeight, dpr: devicePixelRatio, width: screen.width, height: screen.height,
-        asked, total: files.length, supported: files.length && files.every(e => typeof e.transferSize === 'number') }
+        files, missing, freezes: { ...window.__copyMeasurements } }
     }, { once: true, capture: true })
   }, COPY)
 }
-async function copiedRows(page, text) {
+
+// The visible computer rows can lag by 500 ms. Copy all reads these four values afresh.
+function computerRows({ report, files, freezes: f, missing }) {
+  need(f && !f.lost && Number.isFinite(f.total) && Number.isFinite(f.max) && files?.length,
+    'Missing or dropped freeze or file observations')
+  let bytes = 0, kept = 0, asked = 0, sized = true
+  for (const { transfer, body } of files) {
+    need(Number.isFinite(transfer) && transfer >= 0 && Number.isFinite(body) && body >= 0,
+      'Missing file transfer or body size at Copy all')
+    bytes += body
+    if (transfer === 0 && body > 0) kept++
+    if (transfer > 0 && (!body || transfer === 300 || transfer < body)) {
+      kept++
+      asked++
+      if (!body) sized = false
+    }
+  }
+  const total = files.length
+  const values = [
+    !f.supported ? missing : !f.n ? 'none' : f.n + ' · ' + timeText(f.total) + ' in all',
+    !f.supported ? missing : !f.n ? 'none' : timeText(f.max),
+    total + ' · ' + (bytes && sized ? fileSize(bytes) : 'size ' + missing),
+    kept + ' of ' + total,
+  ]
+  const rows = report.rows.slice(-6).map((r, i) => ({ ...r, value: values[i] ?? r.value }))
+  return { rows, asked, total }
+}
+
+async function copiedRows(page, text, expectedPages, startup) {
   const x = await page.evaluate(() => window.__expected)
-  need(x && text?.trim() && x.total, 'Missing trusted copy, files or clipboard text')
+  need(x && text?.trim(), 'Missing trusted copy or clipboard text')
   const pages = pageRows(x.report)
+  need(pages.length, 'No page rows at Copy all')
+  const computer = computerRows(x)
   const lines = ['TALON timing, ' + x.stamp + ", this computer's clock", "This computer's speed only. Nothing about any person, nothing saved."]
   const section = (head, rows) => {
     lines.push('', head)
@@ -46,38 +101,41 @@ async function copiedRows(page, text) {
   }
   section('Start-up, from opening the address', x.report.rows.slice(0, 4))
   section('Pages opened, newest first', pages)
-  section('This computer', x.report.rows.slice(-6))
+  section('This computer', computer.rows)
   lines.push('  App open for: ' + x.minutes + ' min', '  Browser window: ' + x.windowSize + ' page units',
     '  Display scale: ' + Math.round(x.dpr * 100) + "% (the screen's own scaling and the browser's zoom together)",
     '  Screen in its own pixels: ' + Math.round(x.width * x.dpr) + '×' + Math.round(x.height * x.dpr) + " (if the browser's zoom is 100%)")
-  if (x.supported) lines.push('  Asked the site again before using a kept file: ' + x.asked + ' of ' + x.total)
-  return text.replace(/\r\n/g, '\n') === lines.join('\n')
+  lines.push('  Asked the site again before using a kept file: ' + computer.asked + ' of ' + computer.total)
+  return text.replace(/\r\n/g, '\n') === lines.join('\n') && equal(pages, expectedPages) &&
+    (!startup || equal(x.report.rows.slice(0, 4), startup))
 }
 
 // W15. Observe the real clipboard operation, including the browser's fallback, without replacing its answer.
 export async function webkitRows({ page, base, dir }) {
-  await start(page, base)
+  await watchStartup(page)
+  await watchMeasurements(page)
+  const weekMs = await start(page, base)
   await openWindow(page)
-  const { top } = await navigate(page, 'inputs')
+  const { top, ms } = await navigate(page, 'inputs')
   const r = await readout(page)
   const pages = pageRows(r)
   need(pages.length === 1 && top.label === 'Inputs' && r.rows.length === 11, 'Expected ten fixed rows and Inputs')
   const value = label => row(r, label).value
-  const point = v => v === 'under 0.1 s' || (v.startsWith('at ') && !v.includes('under') && duration.test(v.slice(3)))
   const screen = value('Screen · browser')
   const missing = 'not given by ' + (screen.endsWith(' · Safari') ? 'Safari' : 'this browser')
+  const startup = await startupTimes(page, r, missing)
   const files = value('App files used'), kept = value('Kept from an earlier visit')
   const parts = /^([1-9]\d*) · (.+)$/.exec(files)
   const counts = /^(\d+) of ([1-9]\d*)$/.exec(kept)
   const validFiles = files === missing || (parts && (sizeText.test(parts[2]) || parts[2] === 'size ' + missing))
   const validKept = kept === missing || (counts && counts[2] === parts?.[1] && +counts[1] <= +counts[2])
-  judge('rows', !!(validFiles && validKept && top.tag === 'first time' &&
-    (point(value('Site answered')) || value('Site answered') === missing) && point(value('App loaded')) && point(value('Sign-in shown')) &&
-    signin(r).startsWith('took ') && duration.test(signin(r).slice(5)) &&
+  judge('rows', !!(validFiles && validKept && top.tag === 'first time' && equal(pages[0], top) &&
+    startup.ok && matchesTime(top.value, ms) && signin(r).startsWith('took ') && matchesTime(signin(r).slice(5), weekMs) &&
     value('Brief freezes') === missing && value('Longest freeze') === missing &&
     /^[1-9]\d*×[1-9]\d* · (Safari|not known)$/.test(screen) &&
     new RegExp('^(?:[1-9]\\d* cores|cores ' + missing + ') · memory ' + missing + '$').test(value('Processor · memory'))),
-    r.rows.map(x => x.label + ' ' + x.tag + ' = ' + x.value).join(' · '))
+    r.rows.map(x => x.label + ' ' + x.tag + ' = ' + x.value).join(' · ') +
+    ' · startup ' + startup.note + ', outside week ' + weekMs + ' ms, Inputs ' + ms + ' ms')
   await page.evaluate(() => {
     window.__copy = []
     const clipboard = navigator.clipboard
@@ -94,7 +152,8 @@ export async function webkitRows({ page, base, dir }) {
   const answer = await copyAll(page)
   const text = await page.evaluate(() => window.__copy.at(-1))
   need(text?.length, 'No clipboard text observed')
-  judge('copy', answer === 'Copied' && await copiedRows(page, text), answer + ', ' + text.length + ' characters')
+  const copied = await copiedRows(page, text, pages, r.rows.slice(0, 4))
+  judge('copy', answer === 'Copied' && copied, answer + ', ' + text.length + ' characters')
   if (dir) await pic(page, dir, 'webkit')
 }
 scenario('W15', 'rows copy', DESK, webkitRows, { engine: 'webkit' })
@@ -135,7 +194,6 @@ async function storage(page, seed) {
   return { ...saved, cookies: await page.context().cookies() }
 }
 const inventory = s => [s.local.map(([k]) => k), s.session.map(([k]) => k), s.docs.map(d => d.id), s.cookies.map(c => c.name)]
-const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
 for (const who of ['ad', 'us']) {
   scenario('W3-' + who, 'inventory contents traffic copy reload', DESK, async ({ base, page, ctx, dir }) => {
@@ -174,6 +232,7 @@ for (const who of ['ad', 'us']) {
     }
     const a = await compareRun(other.page, false)
     await other.ctx.close()
+    await watchMeasurements(page)
     const b = await compareRun(page, true)
     const initial = await readout(page)
     const count = b.traffic.length
@@ -199,7 +258,8 @@ for (const who of ['ad', 'us']) {
     need(a.traffic.length && count, 'No requests observed')
     judge('traffic', count === b.traffic.length && equal([...a.traffic, ...expected].sort(), b.traffic.sort()),
       'Ordinary ' + a.traffic.length + ', with Timing ' + count + ', during its actions ' + (b.traffic.length - count))
-    judge('copy', answer === 'Copied' && text.length > 200 && await copiedRows(page, text) && !named.length,
+    const copied = await copiedRows(page, text, pageRows(initial))
+    judge('copy', answer === 'Copied' && text.length > 200 && copied && !named.length,
       text.length + ' characters, personal words ' + named.length)
     await page.reload()
     await shown(page, '#luser')
@@ -619,23 +679,28 @@ scenario('W17', 'bad access replaced good', DESK, async ({ base, page, dir }) =>
 
 scenario('W22', 'paste back fresh refused line', DESK, async ({ base, ctx, page, dir }) => {
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base })
+  await watchMeasurements(page)
   await start(page, base)
-  await navigate(page, 'inputs')
+  const inputs = await navigate(page, 'inputs')
   const paste = () => page.evaluate(() => navigator.clipboard.readText())
   const reset = () => page.waitForFunction(s => document.querySelector(s)?.textContent === 'Copy all', COPY)
-  const r = await readout(page)
   await watchCopy(page)
   const label = await copyAll(page)
   const first = await paste()
-  need(first.length && pageRows(r).length, 'No paste or page rows')
-  judge('paste', label === 'Copied' && await copiedRows(page, first), first.split('\n')[0])
+  const pasted = await copiedRows(page, first, [inputs.top])
+  const firstInputs = inputs.rows.length === 1 && inputs.top.label === 'Inputs' && inputs.top.tag === 'first time'
+  judge('paste', label === 'Copied' && pasted && firstInputs,
+    first.split('\n')[0] + ' ' + JSON.stringify(inputs.top))
   await reset()
   judge('back', await page.locator(COPY).innerText() === 'Copy all', await page.locator(COPY).innerText())
-  await navigate(page, 'quals')
+  const quals = await navigate(page, 'quals')
+  const expected = [{ ...quals.top, label: 'Quals', tag: 'first time' }, inputs.top]
   await watchCopy(page)
   const second = await copyAll(page)
   const text = await paste()
-  judge('fresh', second === 'Copied' && text !== first && await copiedRows(page, text), second + ', new paste ' + text.length)
+  const freshCopy = await copiedRows(page, text, expected)
+  judge('fresh', second === 'Copied' && text !== first && firstInputs && freshCopy && equal(quals.rows, expected),
+    second + ', new paste ' + text.length + ' ' + JSON.stringify(quals.rows))
   await reset()
   await page.evaluate(() => {
     window.__refused = []
@@ -663,7 +728,7 @@ scenario('W22', 'paste back fresh refused line', DESK, async ({ base, ctx, page,
   await gone(page, line)
   await page.waitForFunction(s => document.querySelector(s)?.textContent === 'Copied', COPY)
   const next = await page.locator(COPY).innerText()
-  judge('line', next === 'Copied' && await copiedRows(page, await paste()), 'After refusal ' + next)
+  judge('line', next === 'Copied' && await copiedRows(page, await paste(), expected), 'After refusal ' + next)
 })
 
 // W25 uses the genuine idle Leave War download, not another copy of the entry program.

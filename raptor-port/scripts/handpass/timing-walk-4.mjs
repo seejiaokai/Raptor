@@ -1,5 +1,5 @@
 /* ?timing part 4. From raptor-port/ on a built app. ONLY=W27 selects one step. */
-import { DESK, PHONE, WIN, PILL, X, start, visit, openBy, outsideTime, readout, pageRows, openWindow,
+import { DESK, PHONE, WIN, PILL, X, start, visit, openBy, outsideTime, readout, pageRows, openWindow, fileSize,
   fold, editNote, press, matchesTime, waitRows, NAMES, hit, shown, gone, escape, tabTo, until, need, pic, judge, scenario, walk } from './timing-walk-lib.mjs'
 
 scenario('W27', 'edit rows clearance retry recovery', PHONE, async ({ page, base, dir }) => {
@@ -63,6 +63,29 @@ scenario('W27', 'edit rows clearance retry recovery', PHONE, async ({ page, base
   judge('recovery', saved && (await readout(page)).open, 'Saved ' + note + ' and warning cleared')
 })
 
+// Match each completed transfer to one compressed response from this run. Only Tracker's
+// own script and stylesheet count, including their transfer overhead, never Leave War's.
+async function trackerDownload(page, hits) {
+  const sent = hits.filter(h => /\/TrackerPage-[^/]+\.(js|css)$/.test(h.p))
+  const files = await page.evaluate(() => {
+    const { press, end } = window.__tw
+    return performance.getEntriesByType('resource').filter(e => {
+      const url = new URL(e.name)
+      return url.origin === location.origin && /\/TrackerPage-[^/]+\.(js|css)$/.test(url.pathname)
+    }).map(e => ({ path: new URL(e.name).pathname, body: e.encodedBodySize, transfer: e.transferSize,
+      during: e.responseEnd > 0 && e.responseEnd >= press && e.responseEnd <= end }))
+  })
+  need(hits.some(h => /\/LeaveWarPage-[^/]+\.js$/.test(h.p) && h.st === 200 && h.n > 0),
+    'No Leave War response to exclude')
+  need(sent.length === files.length && ['.js', '.css'].every(ext => files.some(f => f.path.endsWith(ext))) &&
+    new Set(files.map(f => f.path)).size === files.length &&
+    files.every(f => f.during && f.body > 0 && Number.isFinite(f.transfer) && f.transfer > f.body && f.transfer !== 300 &&
+      sent.some(h => h.p === f.path && h.st === 200 && h.n === f.body)),
+    'Missing or unmatched Tracker transfers ' + JSON.stringify({ sent, files }))
+  const bytes = files.reduce((sum, f) => sum + f.transfer, 0)
+  return { files, tag: 'first time · downloaded ' + fileSize(bytes) }
+}
+
 scenario('W28', 'overlap ready download', DESK, async ({ page, base, srv, dir }) => {
   // Hold both responses so a fast Tracker cannot finish before the background response.
   const firstHit = srv.hits.length
@@ -70,7 +93,7 @@ scenario('W28', 'overlap ready download', DESK, async ({ page, base, srv, dir })
   const held = {}
   for (const [name, gate] of [['LeaveWar', lw], ['Tracker', tr]]) {
     await page.route(new RegExp(name + 'Page-[^/]*\\.js$'), async route => {
-      held[name] = Date.now()
+      held[name] = { at: Date.now(), url: route.request().url() }
       await gate.promise
       await route.continue()
     })
@@ -82,46 +105,59 @@ scenario('W28', 'overlap ready download', DESK, async ({ page, base, srv, dir })
     const before = pageRows(await readout(page))
     need(!before.length, 'Unexpected rows before Tracker')
     await page.evaluate(() => {
-      window.__earlyTracker = false
-      window.__holdWatch = new MutationObserver(() => {
-        if (window.__tw.read().rows.some(r => r.label === 'Tracker')) window.__earlyTracker = true
+      const root = document.getElementById('timingRoot')
+      const seen = new WeakSet()
+      const appearances = []
+      const record = el => {
+        if (!el.matches?.('.tm-r') || seen.has(el) || el.querySelector('span')?.firstChild?.textContent.trim() !== 'Tracker') return
+        seen.add(el)
+        appearances.push(performance.now())
+      }
+      const observer = new MutationObserver(changes => {
+        // Include rows inserted and removed before the next observer callback.
+        for (const change of changes) for (const el of change.addedNodes) {
+          record(el)
+          el.querySelectorAll?.('.tm-r').forEach(record)
+        }
+        root.querySelectorAll('.tm-r').forEach(record)
       })
-      window.__holdWatch.observe(document.getElementById('timingRoot'), { subtree: true, childList: true, characterData: true })
+      observer.observe(root, { subtree: true, childList: true, characterData: true })
+      window.__holdWatch = { root, observer, appearances }
     })
     await openBy(page, 'tracker')
     await until(() => held.Tracker, 'Tracker request')
-    await until(() => Date.now() - held.Tracker >= 6000, 'six seconds with both requests held')
+    await until(() => Date.now() - held.Tracker.at >= 6000, 'six seconds with both requests held')
     lw.resolve()
-    const timing = name => page.evaluate(n => {
-      const r = performance.getEntriesByType('resource').find(r => r.name.includes(n + 'Page-') && r.name.endsWith('.js') && r.responseEnd > 0)
+    const timing = name => page.evaluate(url => {
+      const r = performance.getEntriesByType('resource').find(r => r.name === url && r.responseEnd > 0)
       return r && [r.startTime, r.responseEnd]
-    }, name)
+    }, held[name].url)
     const leave = await until(() => timing('LeaveWar'), 'Leave War response')
-    const hold = await page.evaluate(() => {
-      window.__holdWatch.disconnect()
-      return { early: window.__earlyTracker, report: window.__tw.read(), ms: performance.now() - window.__tw.press }
-    })
-    need(hold.ms >= 6000 && !hold.early && !pageRows(hold.report).length, 'Tracker not held for six seconds without a row')
+    const hold = await page.evaluate(() => ({ report: window.__tw.read(), ms: performance.now() - window.__tw.press }))
+    need(hold.ms >= 6000 && !pageRows(hold.report).length, 'Tracker not held for six seconds without a row')
     tr.resolve()
     const ms = await outsideTime(page, 'tracker')
     const tracker = await until(() => timing('Tracker'), 'Tracker response')
     judge('overlap', leave[0] < tracker[0] && leave[1] - tracker[0] >= 6000 && leave[1] <= tracker[1],
       JSON.stringify({ leave, tracker }))
     const rows = pageRows(await waitRows(page, before, 30000, 'Tracker'))
+    const appearances = await page.evaluate(() => {
+      const { root, appearances } = window.__holdWatch
+      return root === document.getElementById('timingRoot') ? appearances : []
+    })
+    need(appearances.length && appearances.every(Number.isFinite), 'No observed Tracker row')
     const shownMs = parseFloat(rows[0].value) * 1000
-    judge('ready', rows.length === 1 && matchesTime(rows[0].value, ms) && shownMs + 50 >= hold.ms,
-      'Tracker ' + rows[0].value + ', outside ' + ms + ' ms, held ' + Math.round(hold.ms) + ' ms, ' + rows.length + ' rows')
-    const sent = name => srv.hits.slice(firstHit).filter(h => h.p.includes(name + 'Page-') && h.st === 200 && /\.(js|css)$/.test(h.p))
-      .reduce((sum, h) => sum + h.n, 0)
-    const own = sent('Tracker'), other = sent('LeaveWar')
-    const dl = /downloaded (\d+) KB/.exec(rows[0].tag)
-    need(own && other && dl, 'Missing delivery or download reading')
-    judge('download', Math.abs(Number(dl[1]) * 1024 - own) <= Math.max(3072, own * 0.1),
-      JSON.stringify({ own, other, row: rows[0] }))
+    judge('ready', appearances.every(t => t >= tracker[1]) && rows.length === 1 &&
+      matchesTime(rows[0].value, ms) && shownMs + 50 >= hold.ms,
+      JSON.stringify({ shown: rows[0].value, ms, held: hold.ms, rows: rows.length, responseEnd: tracker[1], appearances }))
+    const expected = await trackerDownload(page, srv.hits.slice(firstHit))
+    need(rows[0].tag.includes('downloaded '), 'Missing download reading')
+    judge('download', rows[0].tag === expected.tag, JSON.stringify({ expected, row: rows[0] }))
     await pic(page, dir, 'tracker-row')
   } finally {
     lw.resolve(); tr.resolve()
     await page.unrouteAll({ behavior: 'wait' })
+    await page.evaluate(() => window.__holdWatch?.observer.disconnect())
   }
 })
 

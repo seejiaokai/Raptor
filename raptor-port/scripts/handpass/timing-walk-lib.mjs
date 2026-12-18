@@ -100,7 +100,7 @@ export const PRESS = `(() => {
         !document.querySelector('.pgclaw:not(.gone)') &&
         (p !== 'viewsched' || s.querySelector('#vWeek .day')) &&
         (p !== 'editsched' || s.querySelector('#eWeek .day')) &&
-        (p !== 'tracker' || s.querySelector('#board *, #trk-nocourse'))
+        (p !== 'tracker' || s.querySelector('#board *, [data-testid="trk-nocourse"]'))
     }
     function tick() {
       if (gen !== clock.gen) return
@@ -374,10 +374,49 @@ function readTiming() {
 export const readout = page => page.evaluate(readTiming)
 export const duration = /^(?:under 0\.1|0\.[1-9]|[1-9]\d*\.\d) s$/
 export const sizeText = /^(?:[1-9]\d{0,2}|1000) KB$|^[1-9]\d*\.\d MB$/
+export function fileSize(bytes) {
+  const kb = bytes / 1024
+  return kb >= 1000 ? (kb / 1024).toFixed(1) + ' MB' : Math.round(kb) + ' KB'
+}
+export const timeText = t => t < 50 ? 'under 0.1 s' : (t / 1000).toFixed(1) + ' s'
 // Adjacent frame callbacks can straddle a rounding boundary. Test the actual display buckets.
 export function matchesTime(value, ms, margin = 10) {
-  const format = t => t < 50 ? 'under 0.1 s' : (t / 1000).toFixed(1) + ' s'
-  return ms > 0 && [ms - margin, ms, ms + margin].some(t => value === format(t))
+  return Number.isFinite(ms) && ms > 0 && [ms - margin, ms, ms + margin].some(t => value === timeText(t))
+}
+
+// Boot requests the Timing bundle immediately. The first screen dismisses the loading claw.
+export function watchStartup(page) {
+  return page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      if (document.querySelector('#bootclaw.gone') && document.querySelector('#luser')) {
+        window.__firstScreen = performance.now()
+        observer.disconnect()
+      }
+    })
+    observer.observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] })
+  })
+}
+export async function startupTimes(page, report, unavailable) {
+  const outside = await page.evaluate(() => [
+    performance.getEntriesByType('navigation')[0]?.responseStart || null,
+    performance.getEntriesByType('resource').find(e => e.name.includes('/timingwindow-'))?.startTime,
+    window.__firstScreen,
+  ])
+  const skipSite = outside[0] === null && !!unavailable
+  need(outside.every((t, i) => (i === 0 && skipSite) || (Number.isFinite(t) && t > (outside[i - 1] || 0))),
+    'Missing startup observations ' + outside)
+  const start = START.slice(0, 3).map(k => row(report, k).value)
+  // Adjacent marks can round to the same tenth, but never to a lower one.
+  let previous = -1
+  const ok = start.every((s, i) => {
+    if (i === 0 && skipSite) return s === unavailable
+    const value = s === 'under 0.1 s' ? s : s.startsWith('at ') && !s.includes('under') ? s.slice(3) : ''
+    const bucket = value === 'under 0.1 s' ? 0 : parseFloat(value)
+    if (!(bucket >= previous && matchesTime(value, outside[i], i === 0 ? 0 : 10))) return false
+    previous = bucket
+    return true
+  })
+  return { ok, note: start.join(', ') + ', outside ' + outside.join(', ') }
 }
 const START = ['Site answered', 'App loaded', 'Sign-in shown', 'Sign in pressed → week shown']
 const END = ['Brief freezes', 'Longest freeze', 'App files used', 'Kept from an earlier visit', 'Processor · memory', 'Screen · browser']
