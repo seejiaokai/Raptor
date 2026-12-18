@@ -265,6 +265,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [MAIN-REPEAT-RUN] — after a merge `main` runs the whole check again on files its pull request's run already passed; cutting that wait (or publishing the GitHub link before it ends) needs its own careful design, put to him before any build (chat 346's targeted-runs plan, Part 2).
 - [TEST-DIET] — his D3901 (11 Dec 26): his PC's full check measured and its parts run side by side before the project goes private; tests that check the same thing twice found, the strongest kept; the heaviest lightened; every ruling still held — Fable plans, two blind reads, put to him before building. His D3902: corrected by a fresh Fable and his PC measured on a night run, in a fresh chat after 946. His D3950 (12 Dec 26): the repeats step now, its list to him first.
 - [PC-PLACES] — his D3993, D3994 (13 Dec 26): finished desktop walk scripts to GitHub's Windows machines by one send command when his PC is busy (step 1, chat 376); then his PC from the one checks lock to booked places after a short trial — heavy runs exclusive, walks booked, light jobs counted; the booking system Fable's, a fresh chat; step 3 measured (chat 390); step 4 Astra's, built and read by Astra alone until he calls for Fable, a one-off (D4019).
+- [PC-PLACES-WORDS] — the PC check of [PC-PLACES] step 4 (chat 467, 18 Dec 26): the booking system behaves right but some of its messages to a chat read badly (raw Windows exit numbers, one warning printed up to twelve times, a dead hold shown like a live one); a job of its own after step 4 is live.
 - [RULINGS-PAST-AUDIT] — his word, 17 Dec 26 (chat 464): a fresh Fable applies the two-question test of D4229 to past rulings to cut their number; waits until he says go.
 - [SOL-RULE-WORDS-TRIAL] — his D4031 (14 Dec 26): Sol 6.2 against a fresh Fable writing his rule lines, blind, shown to him side by side after the [PC-PLACES] step 4 job.
 - [MAC-WALK-TRIAL] — his D3997 (13 Dec 26): one phone walk on his PC, a GitHub Mac and Apple's iPhone simulator, against his iPhone's pictures; phone walks stay on his PC until he rules.
@@ -583,7 +584,29 @@ L7 (the rename box's serif letters in WebKit) and a real-iPhone tap of Done with
 **The limit for the rest of step 4 — his D4184 (16 Dec 26, chat 407):** findings that would happen in normal use are fixed; very rare ones (two chats in the same instant, or a process frozen or killed at one exact moment, harm only a slow or repeated test run) are accepted with a written reason, listed for him with the evidence sheet; the Fable planner also proposes parts of the design to remove; one read round of the fixes (readers by D4128), then the PC check; no further read round unless the PC check finds a real fault.
 
 **Step 4 after the reads — chat 440 (16 Dec 26):** all 15 readers' tests fail on the branch head, each for the reason given (`raptor-port/docs/superpowers/briefs/2026-12-15-pc-places-step4/repro-440.md`); a fresh Fable planner judged every finding, Astra and a fresh Opus challenged it blind, and its one rewrite is the work order (`planner-440-rewrite.md`, pieces 1–7, about 6 h, Astra builds under D4070). His answers: **D4188** (a walk waits while the record is busy and retries a minute of refusal, then warns and runs uncounted — to build, piece 4), **D4186** (short jobs wait or are refused once a heavy check queues behind a walk — as built; count how often it holds chats up), **D4187** (the six very rare problems accepted, the sixth once the host's test proves it — the list goes on the evidence sheet). Next: the sixth's proof, Astra's build, the one fix read round, the PC check.
+**Step 4's PC check — chats 460, 464, 467 (17–18 Dec 26):** run on his PC with his yes (the shorter list, D4228):
+every step judged against the plan matches, except **finding 1** (an unbuilt walk keeps its place 15 minutes) and
+**finding 2** (after a Ctrl-C of a browser-test run through `exec`, the lock was freed while the test runner and its
+browsers ran on at least 26 s; once in two runs) — a fresh Fable finding both causes, Astra to fix (D4128); the A6
+question (a force-killed launcher, the same family) for him with the design. The evidence sheet:
+`raptor-port/docs/handpass/2026-12-18-pc-places-step4.md`; the judges' reports `…/pc-check-467/`. Message wording
+filed apart: [PC-PLACES-WORDS].
 **Step 4's build and fix read — chat 444 (16 Dec 26):** Fable 6 proved; Astra built the rewrite's pieces 1–7 (pushed, GitHub green); the one fix read round found ten faults, all reproduced (`…/repro-444-fixread.md`); the planner's judgement deletes piece 2's closed-error exception and orders pieces A–C (`…/planner-444-fixread-judgement.md`). His answers: D4223 (the guard's typed-key gap accepted as the seventh very rare problem) and D4224 (one fresh Astra reads piece B alone before his PC check). **Later job, filed under D4223:** a secret number each heavy check hands only to its own commands, so a typed number cannot join it — about 2–3 hours in the lock's shared code, plus one read; after step 4 goes live. Where step 4 stands and what is next: the branch's `HANDOFF.md` block.
+
+### [PC-PLACES-WORDS] The booking system's messages to a chat (chat 467, 18 Dec 26) — OPEN
+**What:** the PC check of [PC-PLACES] step 4 found every step behaving as planned, but its three judges listed messages
+that read badly: "gatelock: released (the command exited 3221225786)" after a Ctrl-C (a raw Windows number, never "you
+stopped it"); "exited 1" after a forced stop; "Heavy hold is gone. Ignoring it." and "Cannot read heavy owner" printed
+two to twelve times for one event; plain `status` showing a dead hold like a live one (only `--json` says "gone");
+"(0 min)" read as the hold's age when it is the last sign of life; "overdue by about 0 min (finish time unknown)";
+refusals printed with a stack trace and the Node version; the wait lines naming no expected finish; "no lock to
+release" exit 0 against "no lock to refresh" exit 1; a waiting heavy silent for minutes while light jobs repeat each
+minute; a damaged record's refusal with no "gatelock:" and no advice.
+**Where:** `raptor-port/docs/superpowers/briefs/2026-12-15-pc-places-step4/pc-check-467/judge-A-K.md` (W1–W6),
+`judge-B-DWL1.md` (Messages), `judge-C-L2OF.md` (Wording findings 1–9); the code `raptor-port/scripts/gatelock.mjs`,
+`pc-places.mjs`.
+**To do:** a job of its own once step 4 is live: one list of the messages, each with what a chat should read instead;
+Astra words them (they are read by chats, not by him, so no mock-up — the agent's reading); a test per message.
 
 ### [SOL-RULE-WORDS-TRIAL] Does Sol 6.2 write his rule lines as well as Fable? (his D4031, 14 Dec 26, chat 394) — OPEN
 **What:** today a fresh Fable writes the rule lines about OIL, permissions, the published record and saved data, and reads and adjusts every other rule line once (D3473, D3470). He asked whether Sol 6.2 writes them as well, to be shown later.
