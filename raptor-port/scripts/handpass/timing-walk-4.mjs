@@ -1,24 +1,23 @@
 /* ?timing part 4. From raptor-port/ on a built app. ONLY=W27 selects one step. */
 import { DESK, PHONE, WIN, PILL, X, start, visit, openBy, outsideTime, readout, pageRows, openWindow,
-  fold, editNote, press, hit, shown, gone, escape, tabTo, until, need, pic, judge, scenario, walk } from './timing-walk-lib.mjs'
+  fold, editNote, press, matchesTime, waitRows, NAMES, hit, shown, gone, escape, tabTo, until, need, pic, judge, scenario, walk } from './timing-walk-lib.mjs'
 
 scenario('W27', 'edit rows clearance retry recovery', PHONE, async ({ page, base, dir }) => {
   await start(page, base)
   const band = '.topbar > .savestat.failed'
   const retry = band + ' button'
-  // Refuse writes until this very tap. Count synchronous writes before any automatic retry can run.
+  // Identify Monday's day row in the denied journal. Count only successful writes during the Retry click.
   await page.evaluate(sel => {
     const state = window.__saveWalk = { denied: [], taps: 0, writes: 0 }
     const put = Storage.prototype.setItem
     Storage.prototype.setItem = function (key, value) {
-      if (this === localStorage) {
-        if (!state.taps) {
-          state.denied.push(String(value))
-          throw new DOMException('Full', 'QuotaExceededError')
-        }
-        state.writes++
+      if (this !== localStorage) return put.call(this, key, value)
+      if (!state.taps) {
+        if (key === 'raptor:__txn') state.denied = JSON.parse(value)
+        throw new DOMException('Full', 'QuotaExceededError')
       }
-      return put.call(this, key, value)
+      put.call(this, key, value)
+      if (state.event?.eventPhase && key === state.key && value === state.value && this.getItem(key) === value) state.writes++
     }
     document.addEventListener('click', e => {
       if (e.isTrusted && e.target.closest(sel)) { state.taps++; state.event = e }
@@ -29,13 +28,23 @@ scenario('W27', 'edit rows clearance retry recovery', PHONE, async ({ page, base
   }, retry)
   const note = await editNote(page)
   await shown(page, retry)
-  await page.waitForFunction(text => window.__saveWalk.denied.some(v => v.includes(text)), note)
+  await page.waitForFunction(text => {
+    const state = window.__saveWalk
+    const matches = state.denied.filter(e => e.collection === 'weeks' && e.id.endsWith('#0') &&
+      e.value && JSON.parse(e.value).d?.notes?.some(n => n.t === text))
+    if (matches.length !== 1) return false
+    state.key = 'raptor:weeks/' + matches[0].id
+    state.value = matches[0].value
+    return true
+  }, note)
   judge('edit', !await page.evaluate(text => Object.values(localStorage).some(v => v.includes(text)), note), 'Refused ' + note)
-  for (let i = 0; i < 16; i++) for (const p of ['inputs', 'quals']) await visit(page, p)
+  const visits = [...Array(15).fill(['inputs', 'quals']).flat(), 'logic', 'inputs']
+  for (const p of visits) await visit(page, p)
   const r = await openWindow(page)
   const rows = pageRows(r)
   need(rows.length, 'No page rows')
-  judge('rows', rows.length === 30 && rows.every((x, i) => x.label === (i % 2 ? 'Inputs' : 'Quals')), JSON.stringify(rows))
+  const expected = visits.map((p, i) => [NAMES[p], visits.indexOf(p) === i ? 'first time' : 'opened before']).slice(-30).reverse()
+  judge('rows', JSON.stringify(rows.map(x => [x.label, x.tag])) === JSON.stringify(expected), JSON.stringify(rows))
   const top = await (await shown(page, '.topbar')).boundingBox()
   const box = await (await shown(page, band)).boundingBox()
   need(top && box && (await page.locator(retry).innerText()).trim() === 'Retry', 'Missing band or Retry')
@@ -47,12 +56,16 @@ scenario('W27', 'edit rows clearance retry recovery', PHONE, async ({ page, base
   need(counts[0] === 1 && counts[1] != null, 'No Retry click observed')
   judge('retry', counts[1] > 0, 'Writes in the press ' + counts[1])
   await gone(page, band)
-  await page.waitForFunction(text => Object.values(localStorage).some(v => v.includes(text)), note)
-  judge('recovery', (await readout(page)).open, 'Saved ' + note + ' and warning cleared')
+  const saved = await page.evaluate(() => {
+    const { key, value } = window.__saveWalk
+    return localStorage.getItem(key) === value && !localStorage.getItem('raptor:__txn')
+  })
+  judge('recovery', saved && (await readout(page)).open, 'Saved ' + note + ' and warning cleared')
 })
 
 scenario('W28', 'overlap ready download', DESK, async ({ page, base, srv, dir }) => {
   // Hold both responses so a fast Tracker cannot finish before the background response.
+  const firstHit = srv.hits.length
   const lw = Promise.withResolvers(), tr = Promise.withResolvers()
   const held = {}
   for (const [name, gate] of [['LeaveWar', lw], ['Tracker', tr]]) {
@@ -66,6 +79,15 @@ scenario('W28', 'overlap ready download', DESK, async ({ page, base, srv, dir })
     await start(page, base)
     await until(() => held.LeaveWar, 'Leave War background request')
     need(!held.Tracker, 'Tracker already requested')
+    const before = pageRows(await readout(page))
+    need(!before.length, 'Unexpected rows before Tracker')
+    await page.evaluate(() => {
+      window.__earlyTracker = false
+      window.__holdWatch = new MutationObserver(() => {
+        if (window.__tw.read().rows.some(r => r.label === 'Tracker')) window.__earlyTracker = true
+      })
+      window.__holdWatch.observe(document.getElementById('timingRoot'), { subtree: true, childList: true, characterData: true })
+    })
     await openBy(page, 'tracker')
     await until(() => held.Tracker, 'Tracker request')
     await until(() => Date.now() - held.Tracker >= 6000, 'six seconds with both requests held')
@@ -75,17 +97,21 @@ scenario('W28', 'overlap ready download', DESK, async ({ page, base, srv, dir })
       return r && [r.startTime, r.responseEnd]
     }, name)
     const leave = await until(() => timing('LeaveWar'), 'Leave War response')
+    const hold = await page.evaluate(() => {
+      window.__holdWatch.disconnect()
+      return { early: window.__earlyTracker, report: window.__tw.read(), ms: performance.now() - window.__tw.press }
+    })
+    need(hold.ms >= 6000 && !hold.early && !pageRows(hold.report).length, 'Tracker not held for six seconds without a row')
     tr.resolve()
     const ms = await outsideTime(page, 'tracker')
     const tracker = await until(() => timing('Tracker'), 'Tracker response')
     judge('overlap', leave[0] < tracker[0] && leave[1] - tracker[0] >= 6000 && leave[1] <= tracker[1],
       JSON.stringify({ leave, tracker }))
-    const rows = await until(async () => {
-      const rows = pageRows(await readout(page))
-      return rows[0]?.label === 'Tracker' && rows
-    }, 'Tracker row')
-    judge('ready', rows.length === 1, 'Tracker ready in ' + ms + ' ms, ' + rows.length + ' rows')
-    const sent = name => srv.hits.filter(h => h.p.includes(name + 'Page-') && h.st === 200 && /\.(js|css)$/.test(h.p))
+    const rows = pageRows(await waitRows(page, before, 30000, 'Tracker'))
+    const shownMs = parseFloat(rows[0].value) * 1000
+    judge('ready', rows.length === 1 && matchesTime(rows[0].value, ms) && shownMs + 50 >= hold.ms,
+      'Tracker ' + rows[0].value + ', outside ' + ms + ' ms, held ' + Math.round(hold.ms) + ' ms, ' + rows.length + ' rows')
+    const sent = name => srv.hits.slice(firstHit).filter(h => h.p.includes(name + 'Page-') && h.st === 200 && /\.(js|css)$/.test(h.p))
       .reduce((sum, h) => sum + h.n, 0)
     const own = sent('Tracker'), other = sent('LeaveWar')
     const dl = /downloaded (\d+) KB/.exec(rows[0].tag)

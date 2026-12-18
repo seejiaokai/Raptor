@@ -5,7 +5,7 @@ import path from 'node:path'
 import ts from 'typescript'
 import {
   DIST, serve, scenario, walk, DESK, NAMES, WIN, fresh, signIn, outsideTime, visit, navigate,
-  shown, readout, row, pic, frames, need, judge,
+  shown, readout, row, pic, frames, need, judge, matchesTime,
 } from './timing-walk-lib.mjs'
 
 function requests(page) {
@@ -94,28 +94,62 @@ scenario('W2', forms.map(([q]) => q).join(' '), DESK, async ({ base, ctx }) => {
 })
 
 const order = ['leavewar', 'tracker', 'editsched', 'viewsched', 'editsched', 'inputs', 'quals', 'logic', 'help', 'admin', 'leavewar', 'tracker', 'viewsched']
-const close = (v, ms) => Math.abs(Number(/([\d.]+) s/.exec(v)?.[1]) * 1000 - ms) <= Math.max(200, ms * 0.15)
+// Both lazy pages have their own program and stylesheet. A response already complete
+// at the press contributes nothing, even on a first visit. Count completed transfers only.
+async function firstTag(page, name) {
+  const resources = await page.evaluate(name => {
+    const { press, end } = window.__tw
+    return performance.getEntriesByType('resource').filter(e => new URL(e.name).pathname.includes('/' + name))
+      .map(e => ({ path: new URL(e.name).pathname, body: e.encodedBodySize, bytes: e.transferSize,
+        complete: e.responseEnd > 0 && e.responseEnd <= end, during: e.responseEnd >= press }))
+  }, name)
+  need(['.js', '.css'].every(ext => resources.some(r => r.path.endsWith(ext))) &&
+    resources.every(r => r.complete && r.body > 0 && Number.isFinite(r.bytes)), 'Missing completed transfers for ' + name)
+  const bytes = resources.reduce((n, r) => n + (r.during && r.bytes > r.body && r.bytes !== 300 ? r.bytes : 0), 0)
+  const kb = bytes / 1024
+  const size = kb >= 1000 ? (kb / 1024).toFixed(1) + ' MB' : Math.round(kb) + ' KB'
+  return bytes ? 'first time · downloaded ' + size : 'first time'
+}
 scenario('W5', 'start signin ' + order.map((p, i) => p + i).join(' ') + ' errors', DESK, async ({ base, page, dir, errors }) => {
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      if (document.querySelector('#bootclaw.gone') && document.querySelector('#luser')) {
+        window.__firstScreen = performance.now()
+        observer.disconnect()
+      }
+    })
+    observer.observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] })
+  })
   await page.goto(base + '/?timing')
   await shown(page, WIN)
+  await shown(page, '#luser')
+  // Boot requests the Timing bundle immediately. The first screen dismisses the loading claw.
+  const outside = await page.evaluate(() => [
+    performance.getEntriesByType('navigation')[0]?.responseStart,
+    performance.getEntriesByType('resource').find(e => e.name.includes('/timingwindow-'))?.startTime,
+    window.__firstScreen,
+  ])
+  need(outside.every((t, i) => Number.isFinite(t) && t > (outside[i - 1] || 0)), 'Missing startup observations ' + outside)
   const r = await readout(page)
   const start = ['Site answered', 'App loaded', 'Sign-in shown'].map(k => row(r, k).value)
-  judge('start', start.every(s => /^(at \d+\.\d|under 0\.1) s$/.test(s)), start.join(', '))
+  judge('start', start.every((s, i) => {
+    const value = s === 'under 0.1 s' ? s : s.startsWith('at ') && !s.includes('under') ? s.slice(3) : ''
+    return matchesTime(value, outside[i], i === 0 ? 0 : 10)
+  }), start.join(', ') + ', outside ' + outside.join(', '))
   await signIn(page)
   const ms = await outsideTime(page, 'viewsched')
   const value = row(await readout(page), 'Sign in pressed → week shown').value
-  judge('signin', close(value, ms), value + ', outside ' + ms)
+  judge('signin', value.startsWith('took ') && matchesTime(value.slice(5), ms), value + ', outside ' + ms)
   await pic(page, dir, 'after-sign-in')
   const seen = new Set(['viewsched'])
   for (const [i, p] of order.entries()) {
     const own = { leavewar: 'LeaveWarPage-', tracker: 'TrackerPage-' }[p]
-    const background = own && await page.evaluate(file => performance.getEntriesByType('resource')
-      .some(e => e.name.includes(file) && e.name.endsWith('.js') && e.responseEnd > 0), own)
     const first = !seen.has(p)
     seen.add(p)
     const { top, ms } = await navigate(page, p)
-    const ok = first ? /^first time/.test(top.tag) && (!own || background || /downloaded \d+ KB/.test(top.tag)) : top.tag === 'opened before'
-    judge(p + i, top.label === NAMES[p] && ok && close(top.value, ms), JSON.stringify(top) + ', outside ' + ms + ', prefetched ' + !!background)
+    const tag = !first ? 'opened before' : own ? await firstTag(page, own) : 'first time'
+    judge(p + i, top.label === NAMES[p] && top.tag === tag && matchesTime(top.value, ms),
+      JSON.stringify(top) + ', outside ' + ms + ', expected ' + tag)
     if (own) await pic(page, dir, p + (first ? '-first' : '-again'))
   }
   await pic(page, dir, 'end')

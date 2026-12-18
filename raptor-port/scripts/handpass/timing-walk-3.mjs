@@ -4,7 +4,7 @@ import {
   scenario, walk, fresh, DESK, PHONE, WIN, PILL, X, BOARD, DONE, EDITOR, NAMES,
   start, signIn, replaced, outsideTime, visit, navigate, readout, pageRows, waitRows,
   openWindow, fold, shown, gone, press, hit, escape, pic, frames, until, need, judge,
-  allAvailDay, board, done, inputBar,
+  allAvailDay, board, done, inputBar, drag,
 } from './timing-walk-lib.mjs'
 
 const AVAIL = '.availwin:not([hidden])'
@@ -309,17 +309,18 @@ scenario('W26', 'scroll undo editor-x editor-escape outside close changes-x chan
   await start(page, base)
   const left = () => page.locator('#vWeek').evaluate(e => e.scrollLeft)
   const initial = await left()
+  if (!await hit(page, '#hsR')) await drag(page, null, -960)
   await press(page, '#hsR')
   const moved = await until(async () => { const x = await left(); return x > initial && x }, 'week scroll')
   judge('scroll', await opened(page), 'Week moved ' + initial + ' → ' + moved)
-  const { chip, name, key } = await allAvailDay(page)
+  const { chip, entry, verifyFields, key } = await allAvailDay(page)
   await shown(page, chip)
   await pic(page, dir, 'saturday-filled')
   await press(page, '#undoBtn')
   await gone(page, chip)
-  const item = await shown(page, name)
-  const remaining = await page.locator(chip).count()
-  judge('undo', remaining === 0 && (await item.innerText()).trim() === 'FAMILY DAY' && await opened(page), key + ' count 1 → ' + remaining)
+  await verifyFields()
+  const remaining = await page.locator(entry).locator('.seat, [data-person], [data-oilsent]').count()
+  judge('undo', remaining === 0 && await opened(page), key + ' remaining seats, people and counts ' + remaining)
   await pic(page, dir, 'saturday-undo')
 
   await visit(page, 'inputs')

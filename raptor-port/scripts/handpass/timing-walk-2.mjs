@@ -1,7 +1,9 @@
 /* Timing walk part 2. ONLY=W15 runs desktop WebKit. ONLY=W15-phone runs phone WebKit.
    W24 is excluded here. Use timing-walk-w24.mjs for a real hidden tab. */
+import fs from 'node:fs'
+import path from 'node:path'
 import {
-  scenario, walk, fresh, DESK, PHONE, WIN, PILL, COPY, start, signIn, replaced,
+  DIST, drag, scenario, walk, fresh, duration, sizeText, matchesTime, NAMES, DESK, PHONE, WIN, PILL, COPY, start, signIn, replaced,
   outsideTime, openBy, visit, navigate, readout, row, pageRows, waitRows, openWindow, fold, press,
   shown, gone, copyAll, hit, pic, judge, sleep, frames, until, need, refuseLeaveWar, editNote,
 } from './timing-walk-lib.mjs'
@@ -9,8 +11,48 @@ import {
 const secs = v => Number(/([\d.]+) s/.exec(v)?.[1])
 const close = (v, ms) => Math.abs(secs(v) * 1000 - ms) <= Math.max(200, ms * 0.15)
 const signin = r => row(r, 'Sign in pressed → week shown').value
-const copiedRows = (rows, text) => rows.length > 0 && rows.every(x =>
-  text.includes('  ' + x.label + (x.tag ? ', ' + x.tag : '') + ': ' + x.value))
+// Take the expectation at the actual press. A freeze or a download can change the report between presses.
+async function watchCopy(page) {
+  await page.evaluate(sel => {
+    window.__expected = null
+    window.addEventListener('click', e => {
+      if (!e.isTrusted || !e.target.closest(sel)) return
+      const files = performance.getEntriesByType('resource').filter(e => {
+        const u = new URL(e.name)
+        return u.origin === location.origin && /\.(js|css)$/.test(u.pathname) && !/timingwindow|TimingReadout/i.test(u.pathname)
+      })
+      const d = new Date(), two = n => String(n).padStart(2, '0')
+      const stamp = [d.getDate(), d.toLocaleString('en-US', { month: 'short' }), two(d.getFullYear() % 100),
+        two(d.getHours()) + ':' + two(d.getMinutes())].join(' ')
+      const ua = navigator.userAgent
+      const version = ua.match(/(?:Chrome|CriOS)\/(\d+)/)?.[1] || ua.match(/Version\/(\d+).*Safari\//)?.[1]
+      const asked = files.filter(e => e.transferSize && (!e.encodedBodySize || e.transferSize === 300 || e.transferSize < e.encodedBodySize)).length
+      window.__expected = { report: window.__tw.read(), stamp, version, minutes: Math.max(1, Math.round(performance.now() / 60000)),
+        windowSize: innerWidth + '×' + innerHeight, dpr: devicePixelRatio, width: screen.width, height: screen.height,
+        asked, total: files.length, supported: files.length && files.every(e => typeof e.transferSize === 'number') }
+    }, { once: true, capture: true })
+  }, COPY)
+}
+async function copiedRows(page, text) {
+  const x = await page.evaluate(() => window.__expected)
+  need(x && text?.trim() && x.total, 'Missing trusted copy, files or clipboard text')
+  const pages = pageRows(x.report)
+  const lines = ['TALON timing, ' + x.stamp + ", this computer's clock", "This computer's speed only. Nothing about any person, nothing saved."]
+  const section = (head, rows) => {
+    lines.push('', head)
+    if (!rows.length) lines.push('  No page opened yet')
+    for (const r of rows) lines.push('  ' + r.label + (r.tag ? ', ' + r.tag : '') + ': ' + r.value +
+      (r.label === 'Screen · browser' && x.version ? ' ' + x.version : ''))
+  }
+  section('Start-up, from opening the address', x.report.rows.slice(0, 4))
+  section('Pages opened, newest first', pages)
+  section('This computer', x.report.rows.slice(-6))
+  lines.push('  App open for: ' + x.minutes + ' min', '  Browser window: ' + x.windowSize + ' page units',
+    '  Display scale: ' + Math.round(x.dpr * 100) + "% (the screen's own scaling and the browser's zoom together)",
+    '  Screen in its own pixels: ' + Math.round(x.width * x.dpr) + '×' + Math.round(x.height * x.dpr) + " (if the browser's zoom is 100%)")
+  if (x.supported) lines.push('  Asked the site again before using a kept file: ' + x.asked + ' of ' + x.total)
+  return text.replace(/\r\n/g, '\n') === lines.join('\n')
+}
 
 // W15. Observe the real clipboard operation, including the browser's fallback, without replacing its answer.
 export async function webkitRows({ page, base, dir }) {
@@ -20,8 +62,21 @@ export async function webkitRows({ page, base, dir }) {
   const r = await readout(page)
   const pages = pageRows(r)
   need(pages.length === 1 && top.label === 'Inputs' && r.rows.length === 11, 'Expected ten fixed rows and Inputs')
-  const bad = r.rows.filter(x => !x.value.trim() || /undefined|NaN|null|^0$|^0 KB| 0 KB/.test(x.value + ' ' + x.tag))
-  judge('rows', !bad.length && /^took /.test(signin(r)) && /not given by (Safari|this browser)/.test(row(r, 'Brief freezes').value),
+  const value = label => row(r, label).value
+  const point = v => v === 'under 0.1 s' || (v.startsWith('at ') && !v.includes('under') && duration.test(v.slice(3)))
+  const screen = value('Screen · browser')
+  const missing = 'not given by ' + (screen.endsWith(' · Safari') ? 'Safari' : 'this browser')
+  const files = value('App files used'), kept = value('Kept from an earlier visit')
+  const parts = /^([1-9]\d*) · (.+)$/.exec(files)
+  const counts = /^(\d+) of ([1-9]\d*)$/.exec(kept)
+  const validFiles = files === missing || (parts && (sizeText.test(parts[2]) || parts[2] === 'size ' + missing))
+  const validKept = kept === missing || (counts && counts[2] === parts?.[1] && +counts[1] <= +counts[2])
+  judge('rows', !!(validFiles && validKept && top.tag === 'first time' &&
+    (point(value('Site answered')) || value('Site answered') === missing) && point(value('App loaded')) && point(value('Sign-in shown')) &&
+    signin(r).startsWith('took ') && duration.test(signin(r).slice(5)) &&
+    value('Brief freezes') === missing && value('Longest freeze') === missing &&
+    /^[1-9]\d*×[1-9]\d* · (Safari|not known)$/.test(screen) &&
+    new RegExp('^(?:[1-9]\\d* cores|cores ' + missing + ') · memory ' + missing + '$').test(value('Processor · memory'))),
     r.rows.map(x => x.label + ' ' + x.tag + ' = ' + x.value).join(' · '))
   await page.evaluate(() => {
     window.__copy = []
@@ -35,56 +90,116 @@ export async function webkitRows({ page, base, dir }) {
       if (el instanceof HTMLTextAreaElement) window.__copy.push(el.value.slice(el.selectionStart, el.selectionEnd))
     }, true)
   })
+  await watchCopy(page)
   const answer = await copyAll(page)
   const text = await page.evaluate(() => window.__copy.at(-1))
   need(text?.length, 'No clipboard text observed')
-  judge('copy', answer === 'Copied' && copiedRows(r.rows, text), answer + ', ' + text.length + ' characters')
+  judge('copy', answer === 'Copied' && await copiedRows(page, text), answer + ', ' + text.length + ' characters')
   if (dir) await pic(page, dir, 'webkit')
 }
 scenario('W15', 'rows copy', DESK, webkitRows, { engine: 'webkit' })
 scenario('W15-phone', 'rows copy', PHONE, webkitRows, { engine: 'webkit' })
 
-// Compare keys across fresh sessions, then values within one session (fresh demo records can differ).
-// Keep contents in memory. The report only gets counts and the result of the comparison.
+// The demo mints keys. Boot it just once, then put the same records (including the
+// document blobs) into two empty browser contexts. No saved contents enter the log.
+async function storage(page, seed) {
+  if (seed) await page.context().addCookies(seed.cookies)
+  const saved = await page.evaluate(async source => {
+    if (source) {
+      for (const [k, v] of source.local) localStorage.setItem(k, v)
+      for (const [k, v] of source.session) sessionStorage.setItem(k, v)
+    }
+    const databases = await indexedDB.databases()
+    if (!source && (databases.length !== 1 || databases[0].name !== 'raptor-docs' || databases[0].version !== 1))
+      throw Error('Unexpected database inventory')
+    const db = await new Promise((resolve, reject) => {
+      const req = indexedDB.open('raptor-docs', 1)
+      req.onupgradeneeded = () => req.result.createObjectStore('docs', { keyPath: 'id' })
+      req.onsuccess = () => resolve(req.result)
+      req.onerror = () => reject(req.error)
+    })
+    if (db.objectStoreNames.length !== 1) throw Error('Unexpected document stores')
+    const docs = await new Promise((resolve, reject) => {
+      const tx = db.transaction('docs', source ? 'readwrite' : 'readonly')
+      const store = tx.objectStore('docs')
+      if (source) for (const { blob, ...doc } of source.docs)
+        store.add({ ...doc, blob: new Blob([Uint8Array.from(blob.bytes)], { type: blob.type }) })
+      const all = store.getAll()
+      tx.oncomplete = () => resolve(all.result)
+      tx.onabort = () => reject(tx.error)
+    })
+    db.close()
+    for (const doc of docs) doc.blob = { type: doc.blob.type, bytes: [...new Uint8Array(await doc.blob.arrayBuffer())] }
+    return { local: Object.entries(localStorage).sort(), session: Object.entries(sessionStorage).sort(), docs }
+  }, seed)
+  return { ...saved, cookies: await page.context().cookies() }
+}
+const inventory = s => [s.local.map(([k]) => k), s.session.map(([k]) => k), s.docs.map(d => d.id), s.cookies.map(c => c.name)]
+const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+
 for (const who of ['ad', 'us']) {
   scenario('W3-' + who, 'inventory contents traffic copy reload', DESK, async ({ base, page, ctx, dir }) => {
     await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base })
-    const inventory = p => p.evaluate(async () => ({
-      local: Object.keys(localStorage).sort(), session: Object.keys(sessionStorage).sort(),
-      idb: (await indexedDB.databases()).map(d => d.name).sort(), cookie: document.cookie,
-    }))
+    const demo = await fresh(ctx.browser())
+    await demo.page.goto(base + '/')
+    await shown(demo.page, '#luser')
+    await demo.page.waitForFunction(() => JSON.parse(localStorage.getItem('raptor:settings/schema'))?.initialized &&
+      !localStorage.getItem('raptor:__txn') && Object.keys(localStorage).some(k => k.startsWith('raptor:inputs/')))
+    const seed = await storage(demo.page)
+    need(seed.docs.length, 'No seeded documents')
+    await demo.ctx.close()
     const other = await fresh(ctx.browser())
-    await start(other.page, base, who, '')
-    for (const p of ['inputs', 'quals', 'leavewar']) await visit(other.page, p)
-    const a = await inventory(other.page)
+    const assets = fs.readdirSync(path.join(DIST, 'assets')).filter(f => /^timingwindow-.*\.(js|css)$/.test(f))
+    need(assets.length === 2, 'Missing Timing assets')
+    async function compareRun(p, timing) {
+      const blank = base + '/seed'
+      await p.route(blank, route => route.fulfill({ contentType: 'text/html', body: '<title>Seed</title>' }), { times: 1 })
+      await p.goto(blank)
+      need(equal(seed, await storage(p, seed)), 'Starting storage differs')
+      const traffic = []
+      const url = base + (timing ? '/?timing' : '/')
+      p.on('request', req => {
+        const name = req.isNavigationRequest() && req.url() === url ? base + '/' : req.url()
+        traffic.push(JSON.stringify([req.method(), req.resourceType(), name, req.postData()]))
+      })
+      await p.goto(url)
+      await shown(p, '#luser')
+      if (timing) await shown(p, WIN)
+      const boot = await storage(p)
+      await signIn(p, who)
+      await outsideTime(p, 'viewsched')
+      for (const dest of ['inputs', 'quals', 'leavewar']) await (timing ? navigate : visit)(p, dest)
+      await gone(p, '.topbar > .savestat')
+      return { boot, visited: await storage(p), traffic }
+    }
+    const a = await compareRun(other.page, false)
     await other.ctx.close()
-    await start(page, base, who)
-    for (const p of ['inputs', 'quals', 'leavewar']) await navigate(page, p)
+    const b = await compareRun(page, true)
     const initial = await readout(page)
-    const contents = async () => JSON.stringify([
-      await ctx.storageState({ indexedDB: true }),
-      await page.evaluate(() => Object.entries(sessionStorage).sort()),
-    ])
-    const snapshot = await contents()
-    const traffic = []
-    page.on('request', request => traffic.push(request.method()))
+    const count = b.traffic.length
     await drag(page)
     const moved = await readout(page)
     need(initial.win.x - moved.win.x > 30, 'No move before reload')
     await fold(page)
-    const report = await openWindow(page)
+    await openWindow(page)
+    await watchCopy(page)
     const answer = await copyAll(page)
     const text = await page.evaluate(() => navigator.clipboard.readText())
     const badge = (await (await shown(page, '#roleBadge')).innerText()).trim()
     const cs = badge.split('·')[0].trim()
     need(cs && badge.includes('·') && text.trim(), 'Missing account or copy')
     const named = [cs, who, 'Member', 'Admin'].filter(w => new RegExp('\\b' + w + '\\b', 'i').test(text))
-    const b = await inventory(page)
-    need(a.local.length && b.local.length, 'No saved records to compare')
-    judge('contents', snapshot === await contents(), 'Compared local and session values, cookies and IndexedDB across drag, fold and copy')
-    judge('traffic', traffic.length === 0, 'Requests during those actions ' + traffic.length)
-    judge('inventory', JSON.stringify(a) === JSON.stringify(b), 'Local keys ' + a.local.length + ' / ' + b.local.length + ', databases ' + b.idb.join(','))
-    judge('copy', answer === 'Copied' && text.length > 200 && copiedRows(report.rows, text) && !named.length,
+    const afterActions = await storage(page)
+    const pairs = [[a.boot, b.boot], [a.visited, b.visited], [b.visited, afterActions]]
+    judge('contents', pairs.every(([x, y]) => equal(x, y)), 'Equal at boot, after visits, after Timing actions: ' +
+      pairs.map(([x, y]) => equal(x, y)).join(', '))
+    judge('inventory', pairs.every(([x, y]) => equal(inventory(x), inventory(y))),
+      'Local keys ' + a.visited.local.length + ' / ' + b.visited.local.length + ', documents ' + seed.docs.length)
+    const expected = assets.map(f => JSON.stringify(['GET', f.endsWith('.js') ? 'script' : 'stylesheet', base + '/assets/' + f, null]))
+    need(a.traffic.length && count, 'No requests observed')
+    judge('traffic', count === b.traffic.length && equal([...a.traffic, ...expected].sort(), b.traffic.sort()),
+      'Ordinary ' + a.traffic.length + ', with Timing ' + count + ', during its actions ' + (b.traffic.length - count))
+    judge('copy', answer === 'Copied' && text.length > 200 && await copiedRows(page, text) && !named.length,
       text.length + ' characters, personal words ' + named.length)
     await page.reload()
     await shown(page, '#luser')
@@ -93,26 +208,6 @@ for (const who of ['ad', 'us']) {
     judge('reload', after.win.x > 900 && Math.abs(after.win.x - initial.win.x) < 3, 'x ' + [initial.win.x, moved.win.x, after.win.x].join(' → '))
     await pic(page, dir, 'reload')
   })
-}
-
-async function drag(page, cdp) {
-  const bar = await (await shown(page, WIN + ' .win-bar')).boundingBox()
-  const x = bar.x + 30, y = bar.y + 10
-  if (cdp) {
-    const dy = y > 145 ? -100 : 100
-    const finger = (type, i) => cdp.send('Input.dispatchTouchEvent', { type,
-      touchPoints: type === 'touchEnd' ? [] : [{ x, y: y + i * dy / 10, id: 1 }] })
-    await finger('touchStart', 0)
-    for (let i = 1; i <= 10; i++) await finger('touchMove', i)
-    await sleep(90) // rest the finger before lifting
-    await finger('touchEnd')
-  } else {
-    await page.mouse.move(x, y)
-    await page.mouse.down()
-    await page.mouse.move(x - 350, Math.max(30, y - 150), { steps: 10 })
-    await page.mouse.up()
-  }
-  await frames(page)
 }
 
 for (const [id, size] of [['W4-desk', DESK], ['W4-phone', PHONE], ['W4-short', { viewport: { width: 1024, height: 600 } }],
@@ -335,15 +430,55 @@ scenario('W11', 'left later aba same', PHONE, async ({ page, base, dir }) => {
   })
   const later = await navigate(page, 'leavewar')
   judge('later', later.top.tag === 'first time', JSON.stringify(later.top))
-  for (const p of ['inputs', 'logic', 'inputs']) {
+  // Snapshot before each trusted tap. Only a visit still waiting when the next tap arrives
+  // may have no row. Keep the outside observations separate from the readout's updates.
+  await page.evaluate(() => {
+    const taps = window.__visits = []
+    window.addEventListener('click', e => {
+      const p = e.target.closest('#drawer.open #drawerNav a[data-page]')?.dataset.page
+      if (!p || !e.isTrusted) return
+      const tap = { p, at: e.timeStamp, before: window.__tw.read() }
+      taps.push(tap)
+      const ready = () => document.querySelector('#page-' + p + '.on:not([aria-busy])') &&
+        !document.querySelector('.pgclaw[data-page="' + p + '"]:not(.gone)')
+      function watch() {
+        if (taps.at(-1) !== tap) return
+        if (!ready()) return requestAnimationFrame(watch)
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (taps.at(-1) !== tap) return
+          if (ready()) tap.ms = performance.now() - tap.at
+          else requestAnimationFrame(watch)
+        }))
+      }
+      requestAnimationFrame(watch)
+    }, true)
+  })
+  const route = ['inputs', 'logic', 'inputs']
+  for (const p of route) {
     await openBy(page, p)
     await shown(page, '#page-' + p + '.on')
   }
   await outsideTime(page, 'inputs')
-  const rows = pageRows(await waitRows(page, later.rows, 30000, 'Inputs'))
-  const added = rows.slice(0, rows.length - later.rows.length)
-  need(added.length, 'No row for final Inputs')
-  judge('aba', added.length <= 3 && added[0].label === 'Inputs' && added.every(x => ['Inputs', 'Logic'].includes(x.label)), JSON.stringify(added))
+  await frames(page)
+  const taps = await page.evaluate(() => window.__visits)
+  need(taps.length === 3 && taps.every((t, i) => t.p === route[i] && t.at > (taps[i - 1]?.at || 0)) &&
+    taps[2].ms > 0, 'Missing timed destination tap')
+  const rows = pageRows(await readout(page))
+  let previous = later.rows
+  for (const [i, tap] of taps.entries()) {
+    need(JSON.stringify(pageRows(tap.before)) === JSON.stringify(previous), 'Unexpected rows before ' + tap.p)
+    const after = i === 2 ? rows : pageRows(taps[i + 1].before)
+    if (!tap.ms) {
+      need(JSON.stringify(previous) === JSON.stringify(after), 'Row for interrupted ' + tap.p)
+      continue
+    }
+    const label = NAMES[tap.p]
+    const tag = previous.some(r => r.label === label) ? 'opened before' : 'first time'
+    need(after[0]?.label === label && after[0].tag === tag && matchesTime(after[0].value, tap.ms) &&
+      JSON.stringify(after.slice(1)) === JSON.stringify(previous), 'No matching fresh row for tap ' + (i + 1) + ' ' + label + ', outside ' + tap.ms)
+    previous = after
+  }
+  judge('aba', rows[0].label === 'Inputs', JSON.stringify(rows.slice(0, rows.length - later.rows.length)))
   await visit(page, 'inputs')
   const same = pageRows(await readout(page))
   judge('same', JSON.stringify(rows) === JSON.stringify(same), JSON.stringify(same))
@@ -386,11 +521,27 @@ scenario('W13', 'edit held band signin', DESK, async ({ base, page, dir }) => {
   const before = pageRows(await readout(page))
   need(before.length && await page.evaluate(() => window.__sameDoc), 'Lost original page or previous rows')
   judge('held', await page.locator(button).isVisible(), 'Same document after 30 s, ' + before.length + ' rows')
+  await page.evaluate(() => {
+    const values = window.__secondSignIn = []
+    window.addEventListener('click', e => {
+      if (!e.isTrusted || !e.target.closest('#loginForm button[type=submit]')) return
+      const record = () => {
+        const v = window.__tw.read().rows.find(x => x.label === 'Sign in pressed → week shown')?.value
+        if (v !== values.at(-1)) values.push(v)
+      }
+      record()
+      new MutationObserver(record).observe(document.getElementById('timingRoot'), { subtree: true, characterData: true, childList: true })
+    }, true)
+  })
   await signIn(page)
   const out = await outsideTime(page, 'viewsched')
+  await frames(page)
   const r = await readout(page)
-  judge('signin', await page.evaluate(() => window.__sameDoc === true) && JSON.stringify(before) === JSON.stringify(pageRows(r)) && close(signin(r), out),
-    'Sign-in ' + signin(r) + ', outside ' + out + ', rows ' + pageRows(r).length)
+  const values = await page.evaluate(() => window.__sameDoc && window.__secondSignIn)
+  need(values?.length === 3 && values[0].startsWith('took ') && duration.test(values[0].slice(5)) &&
+    values[1] === 'not yet' && values[2] === signin(r), 'No renewed sign-in reading: ' + JSON.stringify(values))
+  judge('signin', JSON.stringify(before) === JSON.stringify(pageRows(r)) && signin(r).startsWith('took ') && matchesTime(signin(r).slice(5), out),
+    'Sign-in ' + values.join(' → ') + ', outside ' + out + ', rows ' + pageRows(r).length)
   await pic(page, dir, 'signed-in-again')
 })
 
@@ -423,12 +574,19 @@ for (const [id, launch, size] of [
     await openWindow(page)
     need(await copyAll(page) === 'Copied', 'No successful copy')
     const text = await page.evaluate(() => navigator.clipboard.readText())
-    const { dpr, dimensions } = await page.evaluate(() => ({ dpr: devicePixelRatio, dimensions: innerWidth + '×' + innerHeight }))
-    const lines = text.split('\n').filter(l => /Display scale|Screen in its own|Screen · browser|Browser window|zoom/i.test(l))
-    need(lines.length && dpr === (size.hasTouch ? 3 : 1.25), 'Wrong display setup ' + dpr)
-    judge('scale', !/zoom\b(?! together)/.test(lines.join(' ').replace(/the browser's zoom/g, '')) &&
-      text.includes('Display scale: ' + Math.round(dpr * 100) + '%'), lines.join(' / '))
-    judge('dimensions', text.includes('Browser window: ' + dimensions + ' page units'), dimensions)
+    const { dpr, dimensions, physical, screenSize } = await page.evaluate(() => ({
+      dpr: devicePixelRatio, dimensions: innerWidth + '×' + innerHeight, screenSize: screen.width + '×' + screen.height,
+      physical: Math.round(screen.width * devicePixelRatio) + '×' + Math.round(screen.height * devicePixelRatio),
+    }))
+    need(text.trim() && dpr === (size.hasTouch ? 3 : 1.25) && !/^0×|×0$/.test(physical), 'Wrong display setup ' + dpr)
+    const lines = text.replace(/\r\n/g, '\n').split('\n').filter(l => /Display scale|Screen in its own|Screen · browser|Browser window|zoom/i.test(l))
+    const once = (name, value) => lines.filter(l => l.includes(name)).length === 1 && lines.includes('  ' + name + ': ' + value)
+    judge('scale', once('Display scale', Math.round(dpr * 100) + "% (the screen's own scaling and the browser's zoom together)") &&
+      lines.length === 4 && !/zoom\b(?! together)/.test(lines.join(' ').replace(/the browser's zoom/g, '')), lines.join(' / '))
+    judge('dimensions', once('Browser window', dimensions + ' page units') &&
+      once('Screen in its own pixels', physical + " (if the browser's zoom is 100%)") &&
+      lines.filter(l => l.includes('Screen · browser')).length === 1 &&
+      lines.some(l => l.startsWith('  Screen · browser: ' + screenSize + ' · ')), dimensions + ', physical ' + physical)
   }, { launch })
 }
 
@@ -466,16 +624,18 @@ scenario('W22', 'paste back fresh refused line', DESK, async ({ base, ctx, page,
   const paste = () => page.evaluate(() => navigator.clipboard.readText())
   const reset = () => page.waitForFunction(s => document.querySelector(s)?.textContent === 'Copy all', COPY)
   const r = await readout(page)
+  await watchCopy(page)
   const label = await copyAll(page)
   const first = await paste()
   need(first.length && pageRows(r).length, 'No paste or page rows')
-  judge('paste', label === 'Copied' && copiedRows(r.rows, first) && /TALON timing, \d+ \w{3} \d\d \d\d:\d\d, this computer's clock/.test(first), first.split('\n')[0])
+  judge('paste', label === 'Copied' && await copiedRows(page, first), first.split('\n')[0])
   await reset()
   judge('back', await page.locator(COPY).innerText() === 'Copy all', await page.locator(COPY).innerText())
   await navigate(page, 'quals')
+  await watchCopy(page)
   const second = await copyAll(page)
   const text = await paste()
-  judge('fresh', second === 'Copied' && /Quals, first time/.test(text) && text !== first, second + ', new paste ' + text.length)
+  judge('fresh', second === 'Copied' && text !== first && await copiedRows(page, text), second + ', new paste ' + text.length)
   await reset()
   await page.evaluate(() => {
     window.__refused = []
@@ -494,12 +654,16 @@ scenario('W22', 'paste back fresh refused line', DESK, async ({ base, ctx, page,
   await pic(page, dir, 'refused')
   const wb = (await readout(page)).win
   await pic(page, dir, 'refused-line', { x: wb.x, y: wb.y, width: wb.w, height: 140 })
-  await page.evaluate(() => window.__restore())
+  await page.evaluate(async () => {
+    window.__restore()
+    await navigator.clipboard.writeText('Awaiting the next copy')
+  })
+  await watchCopy(page)
   await press(page, COPY)
   await gone(page, line)
   await page.waitForFunction(s => document.querySelector(s)?.textContent === 'Copied', COPY)
   const next = await page.locator(COPY).innerText()
-  judge('line', next === 'Copied', 'After refusal ' + next)
+  judge('line', next === 'Copied' && await copiedRows(page, await paste()), 'After refusal ' + next)
 })
 
 // W25 uses the genuine idle Leave War download, not another copy of the entry program.

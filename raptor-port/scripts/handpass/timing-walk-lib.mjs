@@ -83,7 +83,7 @@ export function need(ok, why) { if (!ok) throw Error(why) }
 
 // A fresh, single-use clock. The menu opener is not the destination press. Recheck at the final frame.
 export const PRESS = `(() => {
-  const clock = window.__tw = { gen: 0 }
+  const clock = window.__tw = { gen: 0, read: ${readTiming.toString()} }
   const capture = e => {
     if (clock.want && clock.press == null && e.isTrusted) clock.press = e.timeStamp
   }
@@ -108,7 +108,8 @@ export const PRESS = `(() => {
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (gen !== clock.gen) return
         if (!ready()) return requestAnimationFrame(tick)
-        clock.done = Math.round(performance.now() - clock.press)
+        clock.end = performance.now()
+        clock.done = Math.round(clock.end - clock.press)
       }))
     }
     requestAnimationFrame(tick)
@@ -352,20 +353,31 @@ export async function start(page, base, who = 'ad', query = '?timing') {
   return ms
 }
 
-export async function readout(page) {
-  return page.evaluate(() => {
-    const root = document.getElementById('timingRoot')
-    const visible = el => el && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0 &&
-      getComputedStyle(el).visibility === 'visible' && !el.closest('[hidden]') ? el : null
-    const win = visible(root?.querySelector('.timingwin'))
-    const pill = visible(root?.querySelector('.timing-pill'))
-    const rows = win ? [...win.querySelectorAll('.tm-r')].filter(visible).map(r => {
-      const sp = r.querySelector('span'), i = sp && sp.querySelector('i')
-      return { label: (sp ? [...sp.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('') : '').trim(), tag: i ? i.textContent.trim() : '', value: (r.querySelector('b') || {}).textContent || '' }
-    }) : []
-    const box = el => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) } }
-    return { root: !!root, open: !!win, pill: pill ? pill.textContent : null, rows, win: box(win), pillBox: box(pill), empty: win ? [...win.querySelectorAll('.tm-empty')].map(e => e.textContent) : [] }
-  })
+// The same reading is available synchronously in trusted event handlers, before the app responds.
+function readTiming() {
+  const root = document.getElementById('timingRoot')
+  const visible = el => el && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0 &&
+    el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !el.closest('[hidden]') ? el : null
+  const win = visible(root?.querySelector('.timingwin'))
+  const pill = visible(root?.querySelector('.timing-pill'))
+  const rows = win ? [...win.querySelectorAll('.tm-r')].map(r => {
+    const sp = r.querySelector('span'), i = sp?.querySelector('i'), b = r.querySelector('b')
+    if (![r, sp, b].every(visible) || (i && !visible(i))) throw Error('Timing row or reading hidden')
+    const label = [...sp.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim()
+    const tag = i ? i.innerText.trim() : '', value = b.innerText.trim()
+    if (!label || !value || (i && !tag)) throw Error('Incomplete Timing row')
+    return { label, tag, value }
+  }) : []
+  const box = el => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) } }
+  return { root: !!root, open: !!win, pill: pill ? pill.textContent : null, rows, win: box(win), pillBox: box(pill), empty: win ? [...win.querySelectorAll('.tm-empty')].map(e => e.textContent) : [] }
+}
+export const readout = page => page.evaluate(readTiming)
+export const duration = /^(?:under 0\.1|0\.[1-9]|[1-9]\d*\.\d) s$/
+export const sizeText = /^(?:[1-9]\d{0,2}|1000) KB$|^[1-9]\d*\.\d MB$/
+// Adjacent frame callbacks can straddle a rounding boundary. Test the actual display buckets.
+export function matchesTime(value, ms, margin = 10) {
+  const format = t => t < 50 ? 'under 0.1 s' : (t / 1000).toFixed(1) + ' s'
+  return ms > 0 && [ms - margin, ms, ms + margin].some(t => value === format(t))
 }
 const START = ['Site answered', 'App loaded', 'Sign-in shown', 'Sign in pressed → week shown']
 const END = ['Brief freezes', 'Longest freeze', 'App files used', 'Kept from an earlier visit', 'Processor · memory', 'Screen · browser']
@@ -377,13 +389,17 @@ export function row(r, label) {
 export function pageRows(r) {
   need(r.open && r.rows.length >= START.length + END.length, 'Timing folded or rows missing')
   for (const [i, label] of [...START, ...END].entries()) {
-    row(r, label)
+    need(!row(r, label).tag, 'Unexpected tag at ' + label)
     need(r.rows[i < START.length ? i : r.rows.length - 10 + i].label === label, 'Unexpected row order at ' + label)
   }
   const rows = r.rows.slice(START.length, -END.length)
   need(rows.length || r.empty.includes('No page opened yet'), 'No page rows or empty-state message')
-  for (const x of rows) need(Object.values(NAMES).includes(x.label) && /^(first time|opened before)/.test(x.tag) &&
-    /^(under )?\d+\.\d s$/.test(x.value), 'Incomplete page row ' + JSON.stringify(x))
+  for (const x of rows) {
+    const prefix = 'first time · downloaded '
+    const download = ['Leave War', 'Tracker'].includes(x.label) && x.tag.startsWith(prefix) && sizeText.test(x.tag.slice(prefix.length))
+    need(Object.values(NAMES).includes(x.label) && (x.tag === 'first time' || x.tag === 'opened before' || download) &&
+      duration.test(x.value), 'Incomplete page row ' + JSON.stringify(x))
+  }
   return rows
 }
 export async function until(read, what, ms = 30000) {
@@ -436,6 +452,26 @@ export async function fold(page) {
   await shown(page, PILL)
   await gone(page, WIN)
 }
+export async function drag(page, cdp, dx = -350) {
+  const bar = await (await shown(page, WIN + ' .win-bar')).boundingBox()
+  const x = bar.x + 30, y = bar.y + 10
+  if (cdp) {
+    const dy = y > 145 ? -100 : 100
+    const finger = (type, i) => cdp.send('Input.dispatchTouchEvent', { type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x, y: y + i * dy / 10, id: 1 }] })
+    await finger('touchStart', 0)
+    for (let i = 1; i <= 10; i++) await finger('touchMove', i)
+    await sleep(90) // rest the finger before lifting
+    await finger('touchEnd')
+  } else {
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + dx, Math.max(30, y - 150), { steps: 10 })
+    await page.mouse.up()
+  }
+  await frames(page)
+}
+
 export async function copyAll(page) {
   const btn = await shown(page, COPY)
   need((await btn.innerText()).trim() === 'Copy all', 'Missing Copy all')
@@ -519,12 +555,23 @@ export async function allAvailDay(page) {
   const count = zone + ' [data-oilsent][data-oilday="5"]'
   await shown(page, BOARD + ' ' + count)
   await done(page)
-  const chip = '#eWeek .day[data-day="5"] ' + count
-  const item = await shown(page, chip)
-  const name = '#eWeek [data-txt="' + key + '"]'
-  need((await item.innerText()).trim() && (await page.locator(name).innerText()).trim() === title, 'Missing Saturday item')
+  const entry = '#eWeek .day[data-day="5"] .ah-row:has([data-txt="' + key + '"])'
+  const seat = entry + ' ' + zone + ' .seat[data-slot="' + slot.slice(0, -1) + '0"]'
+  const chip = seat + ' [data-oilsent][data-oilday="5"]'
+  const verifyFields = async () => {
+    for (const [field, text] of [['prog', title], ['str', '10:00'], ['end', '14:00']]) {
+      const el = await shown(page, entry + ' [data-txt="' + base + '.' + field + '"]')
+      need((await el.innerText()).trim() === text, 'Wrong Saturday ' + field)
+    }
+  }
+  await verifyFields()
+  const puck = await shown(page, seat + ' [data-person="allavail"]')
+  need((await puck.innerText()).includes('ALL AVAIL'), 'Missing ALL AVAIL assignment')
+  const n = (await (await shown(page, chip)).innerText()).trim()
+  const partial = /^([1-9]\d*) of ([1-9]\d*) earn$/.exec(n)
+  need(/^(?:0|[1-9]\d*|All [1-9]\d* earn)$/.test(n) || (partial && +partial[1] < +partial[2]), 'Unresolved Saturday count ' + n)
   if (wasOpen) await openWindow(page)
-  return { chip, name, key }
+  return { chip, key, entry, verifyFields }
 }
 
 // Use this month's own dated cell, then identify the new bar by its new id and verify the saved remark.
