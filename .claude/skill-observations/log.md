@@ -491,3 +491,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** Three chats tried to walk "the tab behind another" with Playwright: headless, a real window placed off the screen, the second page opened as a real tab through the developer protocol, Playwright connected to a plainly started browser, its focus emulation switched off. Every time the page behind read `document.visibilityState === "visible"`, so the scenario never reached its premise and was recorded as passed or "never hidden". A Chromium started plainly with `--disable-backgrounding-occluded-windows` (so an off-screen window does not count as covered) and driven only through its developer port (no Playwright attached) hid the tab at once.
 **Suggested improvement:** In the walk-scripts guide: any scenario whose premise is a hidden page (tab switch, background load, visibilitychange) first asserts the page really went hidden, and is driven by a plain browser over its developer port (the pattern in `raptor-port/scripts/handpass/timing-walk-w24.mjs`), never by Playwright.
 **Principle:** An automation tool can keep pretending a page is in front; when a test's premise is a browser state, assert the premise was reached before judging the result, and drive the browser without the layer that fakes that state.
+
+### Observation 1566: The rulings merge, run on a branch thousands of commits behind, wrote the branch's old prose over main's
+
+**Status:** OPEN
+**Date:** 2026-12-18
+**Session context:** chat 473, bringing pull request 840 (about 2,400 commits behind `main`, five rulings of its own) to `main` by shipping-steps step 2
+**Skill:** New skill candidate: records-merge (bringing a stranded branch's records to main)
+**Type:** internal
+**Phase/Area:** `backlog-archive.mjs --rulings --merge` after `records-merge.mjs`
+
+**Issue:** The rulings merge reported "WRITTEN" and its map rows were right, but `DECISIONS.md`'s prose came out as the branch's 24 Nov wording (main's newer recording steps, D3244, D3241, D3399 and others, removed) and `DECISIONS-ARCHIVE.md` differed from `main`'s by 270 lines, though the branch had changed neither file's prose and the archive not at all. The script's own message asked for main's prose to be re-applied by hand, which on a three-week gap is error-prone. Its long gate list also counted main's 2,400 commits as "this branch adds", because the merge was not yet committed. Caught by diffing each rulings file against `origin/main` and against what the branch itself changed since its fork (`git diff <fork> HEAD`): five full rows and five map numbers. Fixed by rebuilding the three files from main's copies plus exactly those (`D:/raptor-work/473/rebuild-rulings.mjs`).
+**Suggested improvement:** In shipping-steps step 2 (and the [BRANCH-ONLY-RULINGS] recipe): for a branch far behind, take `main`'s rulings files whole and re-add only the branch's own rows and map numbers (`git diff <fork> HEAD -- <file>`), then run the rulings merge as a check; and in the script, keep the side with the newer prose where only one side changed it, or stop rather than write.
+**Principle:** When merging records far apart in time, start from the newer side and replay the older side's own additions; check a tool's "WRITTEN" against a diff of what each side truly changed.
