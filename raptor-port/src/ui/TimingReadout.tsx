@@ -35,7 +35,8 @@ export function makeTimingReadout({ React, FloatWin }: ReadoutParts): (p: Readou
        from the corner button, it comes forward and takes the keyboard as any window does. */
     const [quiet, setQuiet] = useState(startOpen)
     const [copied, setCopied] = useState(false)
-    /* A COPY THE BROWSER REFUSED SAYS SO under the title until the next press (his look, D2485, option C; Fable's words) */
+    /* A COPY THE BROWSER REFUSED SAYS SO under the title until the next press (his look, D2485, option C; Fable's words)
+       — or until the window is folded (✕, below): READING D2485, open, not yet put to him */
     const [refused, setRefused] = useState(false)
     useEffect(() => {
       if (!copied) return
