@@ -517,3 +517,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** The chat's worktree is a lean copy (the old walk pictures left out). `git archive f84d447f61 | tar -x --exclude='*.png' …` still streams every blob of the commit, so git fetched the left-out pictures from GitHub one by one: after five minutes the copy was 196 MB of an expected ~635 MB, git holding 3.3 GB of memory, and it was stopped. The `tar` exclusion drops pictures only after git has downloaded them.
 **Suggested improvement:** In the recipe for a blind copy (the handoff's "made the same way" lines, and wherever the bug-check order or `codex-guide.md` describes making an exported copy): when a blind copy of the same commit already exists, copy it (robocopy /E, seconds) and verify it — `git archive <commit> raptor-port/src raptor-port/scripts .claude/rules .claude/decisions-full | tar -x` into a scratch folder and `diff -rq` each folder against the new copy, then check the exclusions are absent; otherwise archive only the folders a reader needs, or exclude the picture paths in git's own pathspec (`':(exclude,glob)**/*.png'`) so git never fetches them.
 **Principle:** Filter before the fetch, not after: in a partial clone, any command that reads every blob of a commit downloads what the clone left out, whatever the next tool in the pipe throws away.
+
+### Observation 1568: A handoff's "worktree add the branch" fallback cannot work while the old chat's checkout still holds it
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** chat 475, carrying on pull request 840 from chat 474
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the opening line's branch steps
+
+**Issue:** Chat 474's opening line said: switch to the branch; if another checkout holds it, `git worktree add <new folder> <branch>`. The branch was held by chat 474's own (idle, clean) checkout, and git refuses to check one branch out in two worktrees, so the fallback could never run. Releasing it there (`git -C <old checkout> switch --detach`) was refused by the permission check as an action on another chat's folder. The new chat worked on a detached copy of the same commit instead, pushing to the branch by name.
+**Suggested improvement:** In session-handoff's last step, the outgoing chat releases its own branch (`git switch --detach` in its own checkout) before it ends, as doc-structure's "the outgoing chat releases its branch as its last step" already requires; and the opening line's fallback becomes `git worktree add --detach <folder> origin/<branch>`, pushing with `git push origin HEAD:refs/heads/<branch>`, never `worktree add <folder> <branch>`.
+**Principle:** A fallback step in a handoff must be one that can succeed in the very situation it is written for; release a shared resource from the side that holds it, before leaving.
