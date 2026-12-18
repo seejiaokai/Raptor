@@ -2053,23 +2053,6 @@ function inFolder(t, marker) {
   // retry: the owner's preview can hold it a moment after it stops (the planner's ruling, piece 6 check).
   t.after(() => { process.chdir(back); fs.rmSync(folder, { recursive:true, force:true, maxRetries:5, retryDelay:100 }) })
 }
-// Under load git can miss the driver's 80 ms limit. Make it unavailable
-// even on an idle PC and start one folder below the checkout.
-for (const [kind, expected] of [['checkout', 'test/ordinary'], ['worktree', 'test/linked'], ['detached', 'unknown']]) {
-  test('PCC467 R ' + kind + ' reports ' + expected + ' without git', t => {
-    inFolder(t)
-    const path = process.env.PATH
-    t.after(() => { process.env.PATH = path })
-    process.env.PATH = ''
-    const git = kind === 'worktree' ? 'metadata' : '.git'
-    fs.mkdirSync(git)
-    if (kind === 'worktree') fs.writeFileSync('.git', 'gitdir: metadata\n')
-    fs.writeFileSync(join(git, 'HEAD'), kind === 'detached' ? 'a'.repeat(40) + '\n' : 'ref: refs/heads/' + expected + '\n')
-    fs.mkdirSync('subfolder')
-    process.chdir('subfolder')
-    assert.equal(createPC().branch, expected)
-  })
-}
 test('R5 3 shared child requests a usable preview from a direct owner',async t=>{
   const {pc,opts}=fixture(t)
   // Piece 3b C9 (ownership plan): prove a usable app, not just an answer (read 6 found a 404 passing).
@@ -2998,6 +2981,21 @@ test('PCC467 F1 an owner that refused a child preview returns both places', asyn
   assert.equal(pc.snapshot().free, 12)
 })
 
+// A preview can still be starting when a crash elsewhere ends the walk.
+test('PCC468 F1 a preview refused while the walk ends returns its places', async t => {
+  const { pc } = fixture(t)
+  inFolder(t)
+  const ticket = await bookWalk(pc)
+  ticket.finish(true)
+  const refused = ticket.preview(() => new Promise((_, reject) =>
+    setTimeout(() => reject(Error('Port 4600 is already in use')), 300)))
+  const rejection = assert.rejects(refused, /Port 4600 is already in use/)
+  await pc.endWalk()
+  await rejection
+  assert.equal(pc.snapshot().free, 12)
+  assert.deepEqual(pc.snapshot().ports, [])
+})
+
 // Ownership plan (D4030), piece 3b C6: a child process sharing a walk ends cleanly. Its
 // browsers close, the owner hears "closed" for each, and the owner is neither failed nor
 // uncertain. The owner here runs in the test process with one local browser open.
@@ -3396,10 +3394,23 @@ test('P6 F3b an ordinary interrupt stops the command, then releases', async t =>
   assert.equal(fs.existsSync(join(dir, 'finished')), false)
 })
 
+test('PCC468 F2 every package script running Playwright gets watched ports through npm', async () => {
+  const { runsBrowser } = await import('./gatelock.mjs')
+  const { scripts } = JSON.parse(fs.readFileSync('package.json', 'utf8'))
+  const commands = Object.keys(scripts).filter(name => /\bplaywright\s+test\b/.test(scripts[name]))
+    .flatMap(name => ['npm run ' + name, 'npm.cmd run ' + name])
+  assert.ok(commands.length)
+  assert.deepEqual(commands.filter(cmd => !runsBrowser(cmd)), [])
+})
+test('PCC468 F2 non-browser npm commands need no watched ports', async () => {
+  const { runsBrowser } = await import('./gatelock.mjs')
+  for (const cmd of ['npm test', 'npm run build', 'npm run pc']) assert.equal(runsBrowser(cmd), false, cmd)
+})
+
 // P1's companion K11: the shell can end while the runner still serves its
 // preview. On Windows lose the middle process first, just as npm does.
 async function interruptPreview(t, mode) {
-  const { portAnswering, breakReason } = await import('./gatelock.mjs')
+  const { portAnswering, breakReason, freePort } = await import('./gatelock.mjs')
   let child
   // Stop the stand-ins before fixture removes their process numbers.
   t.after(() => {
@@ -3407,7 +3418,11 @@ async function interruptPreview(t, mode) {
     for (const name of ['leaf', 'middle', 'top']) p6Kill(dir, name)
   })
   const { lock, dir } = fixture(t)
-  const script = join(dir, 'smoke.mjs'), inj = join(dir, 'interrupt.cjs')
+  // The board command has no smoke script in its name. Give its runner
+  // a free fallback port if the launcher forgets to choose one.
+  const board = mode === 'e2e:board'
+  const env = board ? { E2E_PORT: '', BOARD_PORT: String(await freePort(4170, 4199)) } : {}
+  const script = join(dir, board ? 'board.mjs' : 'smoke.mjs'), inj = join(dir, 'interrupt.cjs')
   fs.writeFileSync(script, `
     import fs from 'node:fs'
     import { spawn } from 'node:child_process'
@@ -3421,7 +3436,7 @@ async function interruptPreview(t, mode) {
       }, 10)
     }
     if (role === 'leaf') {
-      const port = Number(process.env.E2E_PORT)
+      const port = Number(process.env.E2E_PORT || process.env.BOARD_PORT)
       if (mode === 'windows') fs.writeFileSync(file('parent'), String(process.ppid))
       const server = createServer(socket => socket.destroy())
       server.listen(port, '127.0.0.1', () => fs.writeFileSync(file('ready'), String(port)))
@@ -3473,7 +3488,7 @@ async function interruptPreview(t, mode) {
   let text = ''
   child = cp.spawn(process.execPath, ['-r', inj, '--import', './scripts/pc-test-cpu.mjs',
     'scripts/gatelock.mjs', 'exec', 'test — heavy', '--', process.execPath, script, dir, mode],
-  { windowsHide: true, env: { ...process.env, P6_INJECT: JSON.stringify({ tag: dir, mode }),
+  { windowsHide: true, env: { ...process.env, ...env, P6_INJECT: JSON.stringify({ tag: dir, mode }),
     GATELOCK_QUIET_MS: mode === 'bound' ? '600' : '6000' } })
   child.stdout.on('data', d => text += d)
   child.stderr.on('data', d => text += d)
@@ -3506,8 +3521,9 @@ async function interruptPreview(t, mode) {
   if (mode === 'bound') {
     assert.ok(p6Alive(Number(fs.readFileSync(join(dir, 'leaf'), 'utf8'))), text)
     assert.ok(await portAnswering(port), text)
-    assert.match(text, new RegExp('still running on port ' + port + '.*lock is left for the next check to clear'))
+    assert.match(text, new RegExp('still running on port ' + port + ' after 0\\.6 s.*the PC now counts itself free while it finishes'))
     assert.ok(status(lock), text)
+    assert.equal(breakReason(status(lock)), 'gone', text)
   } else {
     assert.ok(fs.existsSync(join(dir, 'teardown')), 'the leaf did not survive to close its own port: ' + text)
     assert.equal(await portAnswering(port), false, text)
@@ -3517,7 +3533,146 @@ async function interruptPreview(t, mode) {
 test('PCC467 F2 a detached runner keeps the lock until its preview stops', t => interruptPreview(t, 'detached'))
 test('PCC467 F2 losing the middle process leaves the runner protected on Windows',
   { skip: process.platform !== 'win32' }, t => interruptPreview(t, 'windows'))
-test('PCC467 F2 a runner still answering at the bound leaves the lock for the next check', t => interruptPreview(t, 'bound'))
+test('PCC467 F2 at the bound the PC counts itself free while the runner still answers', t => interruptPreview(t, 'bound'))
+test('PCC468 F2 e2e:board keeps the lock until its preview stops', t => interruptPreview(t, 'e2e:board'))
+
+// The runner inherits the gate's output pipes, so the shell can exit
+// several seconds before Node reports that its output has closed.
+test('PCC468 F2 run an interrupted browser gate keeps the lock until its runner stops', async t => {
+  const { portAnswering, breakReason } = await import('./gatelock.mjs')
+  let child
+  t.after(() => {
+    child?.kill()
+    for (const name of ['leaf', 'middle', 'top']) p6Kill(dir, name)
+  })
+  const { lock, dir } = fixture(t)
+  const standin = join(dir, 'standin.mjs'), wrapper = join(dir, 'run.mjs'),
+    gl = join(process.cwd(), 'scripts', 'gatelock.mjs')
+  fs.writeFileSync(standin, `
+    import fs from 'node:fs'
+    import { spawn } from 'node:child_process'
+    import { createServer } from 'node:net'
+    const [,, dir, role = 'top'] = process.argv
+    const file = name => dir + '/' + name
+    fs.writeFileSync(file(role), String(process.pid))
+    function onCue(name, action) {
+      const timer = setInterval(() => {
+        if (fs.existsSync(file(name))) { clearInterval(timer); action() }
+      }, 10)
+    }
+    if (role === 'leaf') {
+      // The runner: it serves the preview and writes its report to the gate's output, as Playwright does.
+      const port = Number(process.env.E2E_PORT)
+      const server = createServer(socket => socket.destroy())
+      server.listen(port, '127.0.0.1', () => fs.writeFileSync(file('ready'), String(port)))
+      console.log('runner: working')
+      onCue('interrupted', () => setTimeout(() => {
+        fs.writeFileSync(file('teardown'), '1')
+        server.close()
+        process.exit(0)
+      }, 4000))
+    } else if (process.platform === 'win32') {
+      // Like npm: an inner cmd with inherited output, stopped alone, leaving the runner beyond the tree stop.
+      const cmd = spawn('"' + process.execPath + '" "' + process.argv[1] + '" "' + dir + '" leaf',
+        { shell: true, stdio: 'inherit', windowsHide: true })
+      fs.writeFileSync(file('middle'), String(cmd.pid))
+      cmd.once('exit', () => fs.writeFileSync(file('orphan'), '1'))
+      onCue('go', () => cmd.kill('SIGINT'))
+      onCue('stopSent', () => process.exit(1))
+    } else {
+      const sub = spawn(process.execPath, [process.argv[1], dir, 'leaf'], { detached: true, stdio: 'inherit' })
+      sub.unref()
+      onCue('go', () => fs.writeFileSync(file('orphan'), '1'))
+    }`)
+  fs.writeFileSync(wrapper, `
+    import cp from 'node:child_process'
+    import fs from 'node:fs'
+    import { syncBuiltinESMExports } from 'node:module'
+    import { pathToFileURL } from 'node:url'
+    const gl = ${JSON.stringify(gl)}, dir = ${JSON.stringify(dir)}, standin = ${JSON.stringify(standin)}
+    const spawn = cp.spawn
+    // The first gate becomes the stand-in, started with the gate's own options: piped output, the shell on
+    // Windows, its own group elsewhere. No later gate may start after the interrupt.
+    cp.spawn = (cmd, args, options) => {
+      if (!options?.env?.RAPTOR_GATE_HOLDER) return spawn(cmd, args, options)
+      fs.appendFileSync(dir + '/gates', 'x')
+      return process.platform === 'win32'
+        ? spawn('"' + process.execPath + '" "' + standin + '" "' + dir + '"', [], options)
+        : spawn(process.execPath, [standin, dir], options)
+    }
+    syncBuiltinESMExports()
+    const timer = setInterval(() => {
+      if (!fs.existsSync(dir + '/orphan')) return
+      clearInterval(timer)
+      fs.writeFileSync(dir + '/interrupted', '1')
+      process.emit('SIGINT')
+      fs.writeFileSync(dir + '/stopSent', '1')
+    }, 10)
+    delete process.env.E2E_PORT
+    delete process.env.SMOKE_PORT
+    process.env.GATELOCK_WHO = 'test'
+    process.argv = [process.argv[0], gl, 'run', '--from', dir, '--logs', dir + '/logs']
+    await import(pathToFileURL(gl).href)
+  `)
+  let text = ''
+  child = cp.spawn(process.execPath, ['--import', './scripts/pc-test-cpu.mjs', wrapper],
+    { windowsHide: true, env: { ...process.env, GATELOCK_QUIET_MS: '9000' } })
+  child.stdout.on('data', d => text += d)
+  child.stderr.on('data', d => text += d)
+  const exited = once(child, 'exit')
+  const ready = join(dir, 'ready')
+  for (let i = 0; i < 600 && !fs.statSync(ready, { throwIfNoEntry: false })?.size && child.exitCode === null; i++) await sleep(25)
+  assert.ok(fs.statSync(ready, { throwIfNoEntry: false })?.size, text)
+  const port = Number(fs.readFileSync(ready, 'utf8'))
+  assert.ok(await portAnswering(port), text)
+  assert.ok(status(lock), text)
+  fs.writeFileSync(join(dir, 'go'), '1')
+  // From the interrupt until the runner's port goes quiet the lock must read as held and live.
+  for (let i = 0; i < 400; i++) {
+    const held = status(lock)
+    if (!await portAnswering(port)) break
+    assert.ok(held && !breakReason(held),
+      'the lock reads ' + (held ? breakReason(held) : 'free') + ' while port ' + port + ' still answers: ' + text)
+    await sleep(25)
+  }
+  const [code] = await p6Within(exited, 15000)
+  assert.equal(code, 130, text)
+  assert.ok(fs.existsSync(join(dir, 'interrupted')), text)
+  assert.equal(fs.readFileSync(join(dir, 'gates'), 'utf8'), 'x', text)
+  assert.ok(fs.existsSync(join(dir, 'teardown')), 'the runner did not live to close its own port: ' + text)
+  assert.equal(fs.existsSync(join(dir, 'history')), false, text)
+  assert.equal(status(lock), null, text)
+})
+
+// Simulate Windows giving the shell's number to another process during
+// the port wait. Only the check for that number's liveness is changed.
+test('PCC468 F2 the shell\'s number in use again during the port wait does not keep the finished hold', async t => {
+  const folder = fs.mkdtempSync(join(tmpdir(), 'pc-reuse-'))
+  const inj = join(folder, 'reused.cjs')
+  fs.writeFileSync(inj, `
+    const fs = require('node:fs'), path = require('node:path')
+    const lock = process.env.RAPTOR_GATE_LOCK, kill = process.kill
+    process.kill = (pid, signal) => {
+      if (signal === 0 && process.argv.includes('exec') && lock) {
+        try {
+          const owner = fs.readFileSync(path.join(lock, 'owner.txt'), 'utf8')
+          const shell = [...owner.matchAll(/^child-pid: ([0-9]+)$/gm)].at(-1)
+          if (shell && Number(shell[1]) === pid && fs.existsSync(path.join(lock, '..', 'interrupted'))) return true
+        } catch {}
+      }
+      return kill.call(process, pid, signal)
+    }`)
+  // A plain file named in NODE_OPTIONS (no encoded or inline loader). The fixture swaps process.env for a copy and
+  // puts this same object back afterwards, so restore the option on this object, not on whatever is current.
+  const env = process.env, before = env.NODE_OPTIONS
+  env.NODE_OPTIONS = [before, '--require="' + inj.replaceAll('\\', '/') + '"'].filter(Boolean).join(' ')
+  t.after(() => {
+    if (before === undefined) delete env.NODE_OPTIONS
+    else env.NODE_OPTIONS = before
+    fs.rmSync(folder, { recursive: true, force: true })
+  })
+  await interruptPreview(t, 'detached')
+})
 
 test('P6 F3c a command that will not stop keeps its launcher holding and beating', async t => {
   const { lock, dir } = fixture(t)

@@ -15,14 +15,14 @@
  *   node raptor-port/scripts/gatelock.mjs release [--failed] [--force]   force another chat's manual hold (the merge lock, or an older branch's) or a holder past three missed beats, never a live child
  *   node raptor-port/scripts/gatelock.mjs run [--from raptor-port] [--logs <dir>]
  *        take it, run the whole gate set in order into log files, print one line per gate, release once the command
- *        has ended. An interrupt releases only when the command is confirmed stopped.
+ *        has ended. On interrupt, wait for the command to exit and the chosen browser ports to go quiet.
  *        The browser tests use E2E_PORT from the environment (each parallel chat its own port); with none set, a port
  *        found free at that moment is used and printed, and a set one that is already answering is refused
  *        ([GATELOCK-STALE-PORT]) — the Tracker smoke's SMOKE_PORT the same.
  *   node raptor-port/scripts/gatelock.mjs exec "<who — what>" -- <command …>
  *        take it (waiting while another chat holds it), run that one command in this folder with its output shown,
- *        release once the command has ended, and exit with the command's code. An interrupt releases only when
- *        the command is confirmed stopped. The push-and-lock guard ([PUSH-LOCK-GUARD], D976) points
+ *        release once the command has ended, and exit with the command's code. On interrupt, wait as for run.
+ *        The push-and-lock guard ([PUSH-LOCK-GUARD], D976) points
  *        here when it refuses a full check run made without the lock.
  *   node raptor-port/scripts/gatelock.mjs beat                 refresh a lock taken by hand (the merge lock, or an older branch's) while its work goes on
  *
@@ -32,7 +32,8 @@
  * it, age alone decided, and a waiting run came within three minutes of breaking a hand-taken lock whose Tracker smoke
  * was still running (28 Sep 26). The push guard (.claude/hooks/push-guard.mjs) reads the same time stamp, so the two
  * agree on what is stale without either changing its two hours.
- * RAPTOR_GATE_LOCK overrides the folder (the tests use a temporary one); GATELOCK_BEAT_MS the heartbeat (the tests'). */
+ * RAPTOR_GATE_LOCK overrides the folder. Tests use GATELOCK_BEAT_MS for the heartbeat and GATELOCK_QUIET_MS
+ * for the browser port wait. After 60 s by default the launcher gives up and the PC can count itself free. */
 import { mkdirSync, rmdirSync, rmSync, writeFileSync, readFileSync, existsSync, statSync, createWriteStream, renameSync, appendFileSync, utimesSync, openSync, closeSync, constants } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { spawn, spawnSync } from 'node:child_process'
@@ -197,7 +198,7 @@ function recordHold(lock, s, now = Date.now()) {
    its lock broken as stale and taken by another chat; when it finally ends, a plain release would delete THAT chat's lock
    and let a third run start beside it. So `run`, `exec` and their signal path release only a lock whose owner file still
    names their own process. A successor chat can clear a stopped run by hand, but only the run knows it succeeded. */
-export function release(lock = LOCK, record = true, pid = null, { force = false, refuse = () => false } = {}) {
+export function release(lock = LOCK, record = true, pid = null, { force = false, refuse = () => false, ended = false } = {}) {
   let owner = ''
   try { owner = retryOwner(()=>readFileSync(join(lock, 'owner.txt'), 'utf8')) } catch (e) {
     if (pid != null) return false
@@ -215,7 +216,7 @@ export function release(lock = LOCK, record = true, pid = null, { force = false,
   }
   const handTaken = !/^holder-pid:/m.test(owner)
   if (pid != null) {
-    if (childAlive(owner)) return false
+    if (!ended && childAlive(owner)) return false
     if (!new RegExp(`^holder-pid: ${pid}$`, 'm').test(owner)) return false
   } else if (childAlive(owner)) {
     return refuse('still running — ' + owner.split('\n')[0])
@@ -330,6 +331,8 @@ export function breakLock(lock, judged) {
 let child = null                                                           // the command a run or an exec is running
 let stopping = false, ended = false, stopBeat
 let chosenPorts = [], waitingForPorts
+let exitedChild
+const commandExited = p => p === exitedChild || p.exitCode != null || p.signalCode != null
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 
 // The waiting command owns the lock until the drain succeeds. Stage the
@@ -431,7 +434,7 @@ export async function browserPorts(env, busy = portBusy) {
   return { env: out, said: said.join(', ') }
 }
 /* a command that serves the bundle for browser tests */
-export const runsBrowser = cmd => /playwright\s+test|test:e2e|smoke:tracker|smoke\.mjs/.test(cmd)
+export const runsBrowser = cmd => /playwright\s+test|test:e2e|\be2e:(?:board|quick|leave)\b|smoke:tracker|smoke\.mjs/.test(cmd)
 
 /* the gate set, in the order raptor-port/CLAUDE.md §Build & verify gives */
 const GATES = [
@@ -528,7 +531,7 @@ function quietPorts() {
       if (index < 0) return true
       const left = deadline - performance.now()
       if (left <= 0) {
-        console.error(`gatelock: the browser test run is still running on port ${chosenPorts[index]}; the lock is left for the next check to clear`)
+        console.error(`gatelock: the browser test run is still running on port ${chosenPorts[index]} after ${QUIET_MS / 1000} s. Giving up — the PC now counts itself free while it finishes`)
         return false
       }
       if (!said) {
@@ -546,7 +549,10 @@ function endHold(passed, note = '') {
   ended = true
   stopBeat()
   try {
-    const released = releaseIfMine(LOCK, process.pid, passed && !stopping)
+    // Windows can give the shell's number to another program during the
+    // port wait. Trust an exit we witnessed over a second check of that number.
+    const options = waitingForPorts && child?.pid && commandExited(child) ? { ended: true } : undefined
+    const released = release(LOCK, passed && !stopping, process.pid, options)
     if (!released) console.error(`gatelock: not released${note} — check: node scripts/gatelock.mjs status`)
     else if (note) console.log(`gatelock: released${note}`)
   } catch (e) {
@@ -561,14 +567,20 @@ function releaseOnSignal() {
     try {
       stopping = true
       const p = child
-      let closed = !p?.pid || p.exitCode !== null || p.signalCode !== null
-      if (!closed) p.once('close', () => { closed = true })
+      // A runner orphaned by npm can keep run's output pipes open long
+      // after the shell exits. Its port tells us when the runner stops.
+      let closed = false
+      const stopped = () => !p?.pid || closed || commandExited(p)
+      if (!stopped()) {
+        p.once('exit', () => { exitedChild = p })
+        p.once('close', () => { closed = true })
+      }
       stopTree(p)
       // Windows can spend the old timeout inside taskkill. Give Node time
-      // after it returns to collect the child and deliver the close event.
+      // after it returns to collect the child and report its exit.
       const deadline = performance.now() + 2000
-      while (!closed && performance.now() < deadline) await sleep(25)
-      if (!closed) console.error('gatelock: the command did not stop; keeping the lock')
+      while (!stopped() && performance.now() < deadline) await sleep(25)
+      if (!stopped()) console.error('gatelock: the command did not stop; keeping the lock')
       else if (await quietPorts()) endHold(false)
     } finally { process.exit(130) }
   }
