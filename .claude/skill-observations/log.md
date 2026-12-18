@@ -98,3 +98,44 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** Each read round of a guard test found new ways round it, and by the second round half were sabotage-shaped (an env-conditional ignore that only fires in one CI job, a shell variable that remaps which part is planned, an early `exit 0`). The host had to decide scope after the fact, round by round, costing a round of reads each time. Separately, the host's own repro harness treated "returned a non-empty list" as "red", which made one misread case look caught until checked by hand.
 **Suggested improvement:** In a reviewer brief for any guard, state its threat model up front — "catches an honest edit that loses X; deliberate concealment is out of scope, and why (another check or review covers it)" — and ask readers to label each finding honest-edit or sabotage. In repro harnesses, assert the specific expected outcome (refused, or the named item present), never "any non-empty result".
 **Principle:** A guard has no natural stopping point for an adversarial reader; name what it defends against before the read, not after, and make each reproduction assert the exact outcome it claims.
+
+### Observation 1548: The text mover cannot lift a handoff block with its markers — its end marker repeats
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** chat 466, [HANDOFF-TRIM] — 13 merged `## Now` blocks moved to the archive (numbered past 1547, the highest on the 60 newest branches)
+**Skill:** session-handoff
+**Type:** internal
+**Phase/Area:** Step 1, removing another chat's merged block
+
+**Issue:** `backlog-archive.mjs --move` needs `--to-line` to occur once at or after the start, and every block ends in the same `<!-- /now -->`, so a block cannot be moved marker to marker. Ending on the block's last content line leaves an orphan end marker; the mover's own check then fails the handoff's shape and puts both files back. What worked: move from the block's `###` heading to its last line (the empty marker pair keeps the shape), then delete the pair by hand and name each block's branch in the archive's head.
+**Suggested improvement:** give the mover a `--now-block <branch>` mode for `HANDOFF.md` that takes the whole block, markers included, and checks the shape after; until then, state the heading-to-last-line recipe in the skill's Step 1.
+**Principle:** A move tool anchored on unique lines needs a structural mode for blocks whose boundaries repeat by design.
+
+### Observation 1549: Two blind readers of the same leftovers found different things — and both missed what the other caught
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** chat 466, [HANDOFF-TRIM] — Astra and a fresh Fable each read 13 merged handoff blocks (95,000 characters) for open leftovers, blind to each other
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the residue check ("a long block goes to a helper with that exact brief")
+**Reference file:** `raptor-port/docs/archive/handoff-merged-blocks-2026-12-18.md` (the blocks); the two reports stay in the chat's work folder
+
+**Issue:** Both found the open question round. Only one found that whole branches of rulings never reached main and a dead launch entry; only the other separated two asked-back questions and the full list of copies awaiting deletion. Each also called some items "filed" where the only home was an unmerged branch. One reader alone would have lost real leftovers.
+**Suggested improvement:** for a residue check of more than a few blocks, brief two readers blind to each other, then have the host combine and check each against the files; tell each reader that a home on an unmerged branch is to be named as such, not counted as filed.
+**Principle:** For a "find everything" read, two independent finders beat one finder plus a checker; the checker anchors on the first list.
+
+### Observation 1550: A ruling can be lost on a branch that no pull request and no handoff block tracks
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** chat 466, [HANDOFF-TRIM]
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** "Every open pull request is accounted for"
+**Reference file:** `OUTSTANDING.md` [BRANCH-ONLY-RULINGS]
+
+**Issue:** 52 of the owner's rulings sat only on three branches — one with no pull request at all, two with pull requests open for weeks — named in passing by merged blocks. The rule accounts for open pull requests, not for records on branches without one, and nothing compared the branches' rulings with main's.
+**Suggested improvement:** at a handoff or a trim, list ruling rows and backlog ids that exist on any remote branch and nowhere on main (a short read-only script does it in seconds), and name each to the owner with its branch; consider adding it to the planned stale-lines check.
+**Principle:** Records written on a branch are not recorded until they reach the main line; check for strays, not only for open requests.
