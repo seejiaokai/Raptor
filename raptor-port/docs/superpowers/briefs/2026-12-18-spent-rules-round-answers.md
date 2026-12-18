@@ -32,6 +32,24 @@ Asked after chat 465's search of the always-loaded rules for one-off and time-bo
     and is there an automatic clean-up after a job closes — were answered in chat on 18 Dec 26. Who does which part
     (Astra writing and a fresh Fable reading, or another split) is a reading put back to him.
   - 4 and 5: questions, not yet answers; both explained in chat on 18 Dec 26.
+- **His further questions, answered in chat on 18 Dec 26:** *"will it affect the other chats work  in progress"* (told no
+  rule's meaning changes for them; a few lines overlap two open chats and the clean-up skips any line an open branch is
+  changing, cleaned after it merges; each open chat is told first; small steps), *"how long will the  clean up take"*
+  (told 8–10 hours of chat time over one or two days, five steps, his "merge live" on the three rule steps), *"and
+  should i run the rest of the chats in paralle"* (told yes, the other chats keep going; the clean-up itself in two
+  chats — the handoff trim in a second chat at the same time, everything else in this chat or its successor, about
+  6–8 hours).
+- **The round's last answer (18 Dec 26):** *"all as recommended"*, to the four put to him:
+  1. Who checks the clean-up — **A**: Astra writes and a fresh Fable checks (in place of the fresh Opus).
+  2. Trim the handoff notes — **yes**, in a second chat in parallel.
+  3. Fix the wrongly listed Tracker test, and check every other file's listing the same way — **yes**.
+  4. The automatic check — **yes**: at each turn's end it lists loaded rule lines tied to a finished job that still say
+     "trial", "until", "not built" or "one-off", and handoff sections whose work is already live; it removes nothing by
+     itself; it blocks only the chat whose own job just finished, other leftovers shown as a warning; it starts after
+     the clean-up, from a clean slate.
+  And to his parallel question — keep the other chats going; the clean-up in two chats.
+
+**The round is closed (18 Dec 26).** Astra writes all its rules together next, before any answer is used (D4172).
 
 ## Astra's independent search (18 Dec 26, after answer 1)
 
