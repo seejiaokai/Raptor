@@ -595,7 +595,7 @@ filed apart: [PC-PLACES-WORDS].
 seats, D4128) found finding 2 still open on two doors (`run`; `npm run e2e:board`, `e2e:quick`, `e2e:leave`), a late
 refusal, the branch rider's name differing from git's, a reused process number during the new wait, and the 60 s
 bound's words overselling — all reproduced; round 2 fixes them and removes the rider; the bound's limit put to him as
-A9. **Found, not fixed (filed here, tests only):** `src/testing/pc-record.test.ts`'s same-instant tests ("skips busy
+A9 — his "A9 A": accepted as the ninth very rare problem (D4236), no fix filed unless he asks. **Found, not fixed (filed here, tests only):** `src/testing/pc-record.test.ts`'s same-instant tests ("skips busy
 ports … never gives out the same port twice"; the 30-writer registration) fail now and then on the code before and
 after the fix — when requests arrive at the same instant one is refused (`givePort` and `startLight` swallow the
 writer's 100 ms refusal); seen once in three runs on his PC after a heavy run, twice in a sandbox. The fix is the same

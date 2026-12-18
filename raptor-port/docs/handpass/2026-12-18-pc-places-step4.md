@@ -156,8 +156,8 @@ run (`D:/raptor-work/468/repro-*.txt`). Reports: `D:/raptor-work/468/fixread-rep
 | R3 | a preview refused while the walk is already ending still keeps its place 15 min | Opus | fixed in round 2 |
 | R4 | the branch rider reads a reftable checkout's `ref: refs/heads/.invalid` as the branch | Opus, Astra 2, Fable | the rider removed |
 | R5 | the rider's name differs from git's with a tag of the same name, or a bare repository inside a checkout — a session-less caller refused its own port, or (contrived) given another's | Astra 2 | the rider removed |
-| R6 | past the 60 s bound the lock that is "left" reads "gone" at once; the message and the test suggested it still protected | Astra 1 (as a design gap), Fable | the words and the test made true; the limit put to him (A9) |
-| R7 | a direct command a forced stop cannot end within 2 s, then exits: the lock reads "gone" while the runner runs | Astra 1 | with A9 |
+| R6 | past the 60 s bound the lock that is "left" reads "gone" at once; the message and the test suggested it still protected | Astra 1 (as a design gap), Fable | the words and the test made true; the limit accepted as the ninth very rare problem (his "A9 A", D4236) |
+| R7 | a direct command a forced stop cannot end within 2 s, then exits: the lock reads "gone" while the runner runs | Astra 1 | accepted with R6 (D4236) |
 | R8 | the wait sits between the shell's death and the release: Windows reuses a finished number within about 15 starts, so the release can refuse and leave a finished hold reading live up to 2 h | Fable (measured; shown by a simulation) | fixed in round 2 |
 | — | seen in passing: `pc-record.test.ts`'s same-instant tests fail now and then on both versions (a port request or one of 30 light jobs refused when they arrive together) | host, Astra 2 | filed |
 
@@ -185,13 +185,13 @@ the port wait the right design for finding 2 (no rethink).
   the final readings (`run/PORTS-BASELINE`); their owners were checked by the host as not this check's (finding 5 of
   chat 464's read, accepted under its stop rule).
 
-## The very-rare list (accepted, not tested as faults — D4187, D4223, D4234)
+## The very-rare list (accepted, not tested as faults — D4187, D4223, D4234, D4236)
 
 (1) two chats clear the same dead check at the same instant; (2) a walk's booking lapses while closing after a late
 handover and 14 minutes of failed writes; (3) a long install drops out after 15 minutes of failed writes; (4) a direct
 several-file browser run killed in its first minute leaves its build running; (5) a short job refused after the PC
 slept keeps its place up to 14 minutes; (6) Windows blocks a walk's last return, places held up to 15 minutes; (7)
-unusual spellings of another chat's heavy-check number get past the guard; (8) a heavy check's launcher stopped by force leaves its tests and browsers running up to about a minute while the PC counts itself free (his "A6 A", 18 Dec 26, D4234 — no fix filed unless he asks). Seen in passing, as accepted: F1 (f) — a
+unusual spellings of another chat's heavy-check number get past the guard; (8) a heavy check's launcher stopped by force leaves its tests and browsers running up to about a minute while the PC counts itself free (his "A6 A", 18 Dec 26, D4234 — no fix filed unless he asks); (9) after Ctrl-C, a browser check still running when the 60-second wait ends, or a command Windows will not stop within 2 seconds, leaves the PC counting itself free while it finishes (his "A9 A", 18 Dec 26, D4236 — no fix filed unless he asks). Seen in passing, as accepted: F1 (f) — a
 10-second sharing lock on the owner file fails walks and unit files in about 3 seconds while a heavy runs.
 **D4188's note:** a walk running uncounted (the record busy past a minute, his "1B") or inside a heavy check makes no
 booking, so neither the port protection nor the refusal applies to it.
