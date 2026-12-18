@@ -113,7 +113,8 @@ $(git for-each-ref --format='%(refname)' refs/remotes/origin) -- .claude/rules/d
 
 **What counts.** A ruling ("do it this way from now on"), a product decision ("green only where it
 counted"), a correction to how I work, a preference, a "leave it", a supersession of an earlier
-ruling, or an explicit no. **Not** ordinary task instructions ("run the tests", "check that file")
+ruling, or an explicit no. For answers to questions put to him, apply the two-question test in
+`.claude/rules/record-decisions.md` (D4229). **Not** ordinary task instructions ("run the tests", "check that file")
 — those die with the task and belong nowhere.
 
 ---
