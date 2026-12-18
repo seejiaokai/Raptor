@@ -156,7 +156,7 @@ This page translates between the app’s words, their everyday meaning and the n
 | Balances | Everyone’s leave balances and grades, with editing controlled by role and the members’ lock. | `BalancesPage`, `personFigures` |
 | LVE | The shared annual-leave balance used by local and overseas leave. | `BAL_KINDS`, `KIND_COUNTER` |
 | Official bal ("App bal" until D2810, 26 Nov 26) | The balance entered from the official leave app, reduced by later approvals on or after his post-in date (D2747). | `TypedBal`, `personFigures` (its `app`) |
-| Not typed | What a leave balance reads, in amber, until a figure has been typed for it — never 0 (D2746). | `KindFigures.notTyped` |
+| Not typed | What a leave balance reads, in amber, until a figure has been typed for it — never 0 (D2746); LVE only once [LW-LEAVE-KINDS] is built, the other kinds then on trust, an untyped one a plain empty box (D3205). | `KindFigures.notTyped` |
 | Pending | The number of days requested but not yet approved. | `personFigures`, `RequestRec` |
 | War bal | Official bal after pending leave has also been deducted. | `personFigures` |
 | INCL. CARRIED FWD / CARRIED — two names on screen | The carried-forward part already included in the annual-leave balance. | `TypedBal`, `leaveyear.ts` |

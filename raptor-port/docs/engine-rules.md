@@ -757,7 +757,14 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   `slotBar` (reason: "flying with another squadron") and the palette's
   `offReason`. Whole-day, either destination. An actioned `Attach` is local, so
   since 10 Aug 26 it does NOT bar a standalone spare — `canSpare` decides
-  that now, not leave-ness.
+  that now, not leave-ness. The new leave kinds, when built ([LW-LEAVE-KINDS]):
+  MAT, NPM and ADL `local:false` (out of reach, as OL), MRL and SPL `local:true`
+  (may stand an SC SPARE, AVALON or BB, as LL and PL) — his D3208, 4 Dec 26;
+  an "Other leave" kind, if built, `local:true` (D3210). The "?" card's
+  sentences (`inputRuleText`, read by the Logic page's type table too) name all
+  three standby duties, "…may still stand by on SC SPARE, AVALON or BB" and
+  "…cannot stand by on SC SPARE, AVALON or BB", the Leave group in two blocks,
+  OL's "out of reach" gone (D3209).
 - **`INPUT_META` is the single source for every input type** (owner,
   10 Aug 26). It holds the twenty-three types the squadron actually books (`CL`,
   compassionate leave, joined 3 Sep 26 — an LL twin for every rule here; its
@@ -2941,7 +2948,8 @@ a half at a time (`date`, `am | pm | day`), never a total. Typing again only cor
 afresh (a save of either LVE box writes the whole row afresh).
 
 **How a leave's days are counted.** By the war's one charging rule (`engine/charge.ts chargedDays`: a weekend or holiday
-charges nothing, except a pilot's run of 15 or more days of LL / OL, 19 Sep 26), run on three stated sets of leave: the
+charges nothing, except a pilot's run of 15 or more days of LL / OL, 19 Sep 26 — and, once [LW-LEAVE-KINDS] is built,
+EL, MAT, NPM, ADL and Other leave (OTL), which charge every day they are on, D3207, D3230), run on three stated sets of leave: the
 approved leave now, the approved leave of the snapshot, and the approved leave with the pending added (so a pending bid
 that lengthens a pilot's run past 15 days changes only War bal and Pending, never App bal). **A date no period covers is
 charged by the plain rule** — a weekday 1, a half .5, Saturday and Sunday 0, no holidays known (reading 17; before M5a
@@ -2981,11 +2989,15 @@ leave moves the figure now). Grants dated on or after the day typed still count 
   App bal = *CF + AN − Σ net(y) for y after this year*; this year's "incl. N carried fwd" is untouched, since those days
   use next year's carried forward (D1218, D1473). A later-year day already approved when he typed is in the snapshot, so
   it is inside the typed figure and never comes off again.
-- **Never typed** reads as typed 0 (cf 0) on **1 Jan of the year of the war's earliest period** *(built 27 Nov 26 — D2746: `KindFigures.notTyped` says so — no typed row, no old opening — and the Balances page and the person window read "Not typed", the below-zero question waiting for a figure; the count underneath is unchanged; a leave before his post-in date is never deducted — D2747, above)* (reading 4; this year when
+- **Never typed** reads as typed 0 (cf 0) on **1 Jan of the year of the war's earliest period** *(built 27 Nov 26 — D2746: `KindFigures.notTyped` says so — no typed row, no old opening — and the Balances page and the person window read "Not typed" — for LVE alone once D3205 is built, the other kinds then on trust ([LW-LEAVE-KINDS]) — the below-zero question waiting for a figure; the count underneath is unchanged; a leave before his post-in date is never deducted — D2747, above)* (reading 4; this year when
   no period exists) with an empty snapshot — it moves if an earlier period is created later; each 1 Jan since adds his
   grade's days and his approved leave since comes off. An old `opening:` row of these kinds (demo data, D56) is read the
   same way, its number as the figure — never skipped, and never a loop from the year 1970 (the years run from the start year
-  to this year plus the last year holding any of his leave).
+  to this year plus the last year holding any of his leave). Once [LW-LEAVE-KINDS] is built, an old `opening:` row of CCL,
+  FCL, PL, EL or CL no longer counts as typed: that kind is on trust until a figure is typed in TALON, so emptying the box
+  always puts it back on trust; LVE's old opening still counts as typed (his D3258).
+- **"All leave taken"** (the figure `lvetot`, LL + OL + OIL + CCL + FCL + CL + PL, shown on no page since M5a) keeps the new
+  kinds out, Other leave too, as it keeps EL out (his D3256); their days show in their own Days taken columns.
 - **The year turns on the app's today** (`memberToday`), so the roll-over, "this year" and the typing day all agree with the
   clock the rest of the app uses.
 
@@ -2996,7 +3008,7 @@ pending figure though the request still waits (reading 19, spec row 8). **"Taken
 approved LVE days charged on dates from 1 Jan of this year up to today (a leave ahead is not taken). **MED** = medical
 days (ATT C, HL, OML) this year up to today, calendar days, a half .5. **Days taken** (the Balances page, D1484) = for each
 column (LL, OL, OIL, CCL, FCL, PL, EL, CL, MED, CSE, OD), its days on dates inside the View period up to today, approved
-only — the leave kinds as charged (weekends free), **MED, CSE and OD as calendar days**, since none of them is charged
+only — the leave kinds as charged (weekends free; EL, MAT, NPM, ADL and Other leave every day once D3207 and D3230 are built), **MED, CSE and OD as calendar days**, since none of them is charged
 against a balance (a two-week course reads 14 — reading 20). The grid's second line beside a name is his LL and OL days in
 the View period, approved and pending, as charged (`annualUsedIn`).
 
@@ -4840,7 +4852,8 @@ ones.** What changes in the bullets below, each left as written:
   every rule**: OIL, clashes, crew rest, what lands on the Ground Programme, who may file it. Nothing reads a rule out
   of a title's words.
 - **Which kinds (D716 (1)).** `titledKind` — the "Duty & other commitments" ones: Training, CSE, Meeting, Attach,
-  Personal, Appointment, Duty, Event, OD, Other. Never leave, medical, an upchit or SANS availability.
+  Personal, Appointment, Duty, Event, OD, Other. Never leave, medical, an upchit or SANS availability — save "Other
+  leave", once built ([LW-LEAVE-KINDS]): the one leave kind whose typed name is its title, and required (his D3227).
 - **What is stored.** `titleOf(type, typed)` — trimmed, inner white space collapsed, at most `TITLE_MAX` (40) characters,
   and NOTHING when it is empty, is the kind's own name in any case, or the kind takes no title. An input whose Title
   box nobody touched is the record it always was; a title on a record whose kind takes none is ignored on read and

@@ -12607,7 +12607,8 @@ superseded sections above). Code: `leavewar/ui/BalancesPage.tsx` (the page, `Fig
   marked/q16-final-*.png`) — no other instruction, no fold, and no line naming where or when a figure was typed (D2812). A kind
   never typed (`KindFigures.notTyped` — no typed row and no old opening) stands EMPTY in its box with "No grade"'s dashed amber
   edge (`.bp-bx.nt`; any figure typed there saves, a 0 too), read only it is an amber "–", and War bal reads "Not typed" in
-  amber (`.bp-nt`), never 0 or a figure below it (D2746, drawn `marked/q11-balances.png`); carried forward typed before any
+  amber (`.bp-nt`), never 0 or a figure below it (D2746, drawn `marked/q11-balances.png`; narrowed 4 Dec 26 by D3205 to LVE
+  alone — an untyped CCL, FCL, PL, EL or CL becomes a plain empty box, not built: [LW-LEAVE-KINDS]); carried forward typed before any
   Official bal is refused at its box, "Type the Official bal first" (`balancefigs.ts CF_FIRST`); the below-zero question waits
   for a figure (`belowzero.ts goesBelow`). The grid's figure beside the name, My leave, Approvals' LVE BAL and the leave
   buttons' "left" still show the figure counted from 0 — to be drawn first (D1625), filed under the item.
@@ -12660,7 +12661,7 @@ superseded sections above). Code: `leavewar/ui/BalancesPage.tsx` (the page, `Fig
   leaving it; two grades not deleted cannot share a name (the store's `gradeNameProblem`, its words at the box). "+ Grade" at the
   foot. The starting list: Senior pilot +36, Junior pilot +33, Senior WSO +21, Junior WSO +18, Ops A +14 (D1229; the engine reads it
   while `lw.config` holds no list).
-- **"+ days" counts from the next 1 Jan (D1490, `setGradeDays`):** the days a 1 Jan already added stay as they were.
+- **"+ days" counts from the next 1 Jan (D1490, `setGradeDays`):** the days a 1 Jan already added stay as they were. **Ruled 7 Dec 26, NOT BUILT (his D3269):** a PERSON's grade changed during the year adds the difference to his Official bal at once (+33 to +36: 3 days); lowered, takes it off; a first grade, "+ days" changed or a grade deleted wait for the next 1 Jan; the history line under the grade line "Official bal 24 → 27 (+3 with grade)", lowered "… (−3 with grade)", none where nothing moved (his D4237, narrowing D3412's "Official bal +3"); a typed figure's line reads "Official bal 32.5 → 33", not "LVE balance" (his D3414); Undo takes grade and days together (his D3412) — [LW-LEAVE-KINDS].
 - **A drag by the grip shows ONE landing line a gap (D890** — the grid's rule: over the lower half of a row, the line on the top
   of the row below); the grip's arrow keys move a grade one place.
 - **Delete** of a grade people hold asks first, naming how many ("3 people hold Junior WSO: they become No grade"); they become
@@ -12670,6 +12671,9 @@ superseded sections above). Code: `leavewar/ui/BalancesPage.tsx` (the page, `Fig
   D1490), stored as `grade:<pid>` (`lw.grade`, an admin's).
 
 ## Lock for members (the overhaul's M5a — D1220, D1247, D1488; BUILT 29 Oct 26)
+
+- **Ruled 5 Dec 26, NOT BUILT (his D3260):** while the switch is on, the admin can unlock one person's balances alone (a new member joins), the one switch staying; and from a padlock on every row of the Balances page too (his D3262) — [LW-LEAVE-KINDS].
+- **Ruled 7 Dec 26, NOT BUILT (his D3264, card E1 A):** a member locks his own typed figures with "Lock typed balances" on the Balances page and in his person window; nothing locks while carried forward is empty; a figure he locked only an admin changes, even with the switch off; his lock ends an admin's unlock of him; the switch off and on locks everyone; the row padlock shows to an admin only while the switch is on, one press, no question, Undo takes it back; on 1 January nothing he locked opens by itself, an admin opens it (his D3265; one person at a time or one press for all, still his to rule); a wrong locked figure the admin types right, no "Ask an admin" button (his D3266); nothing unlocks by itself at a year's start; turning "Lock for members" off clears every member's own lock, the admin's one way to unlock everyone (his D3410, D3411); it opens every kind, LVE and admin-typed figures too, no question, Undo puts every lock back (his D3412); an admin's figure locked for the member at once, "Typed by Saber. Only an admin can change it." (his D3267); his own lock taken back by Undo like any change of his (his D3268) — [LW-LEAVE-KINDS].
 
 - **One switch for everyone, an admin's only, on the Balances page:** a switch on a desktop; the padlock on a phone, open and unlit
   when off, closed and lit cyan when on (D1488). Stored in `lw.config` as `balLock` (reads false while absent); command
