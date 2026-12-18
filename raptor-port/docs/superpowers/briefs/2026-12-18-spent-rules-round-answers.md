@@ -24,3 +24,12 @@ Asked after chat 465's search of the always-loaded rules for one-off and time-bo
 - **Question 1 (18 Dec 26):** *"1"* — keep the notes trial for good.
 - Question 2: not yet answered.
 - Question 3: not yet answered.
+
+## Astra's independent search (18 Dec 26, after answer 1)
+
+On his ask ("Astra could u also review the same thing that opus did and come up with recommendations"), Astra searched
+the same rules blind, from an exported copy of `main` at f0880c31c8 (which holds none of chat 465's findings), at
+high effort: its brief `2026-12-18-spent-rules-astra-brief.md`, its report `2026-12-18-spent-rules-astra.md`. It
+recommends ending the notes trial unless he keeps it after seeing the catch-up figures; his answer 1 (keep) was given
+before he saw this, and is put back to him once as a difference, his answer standing unless he changes it. The four
+pull requests its report left for the host (863, 783, 901, 875) were all merged (checked by the host, 18 Dec 26).
