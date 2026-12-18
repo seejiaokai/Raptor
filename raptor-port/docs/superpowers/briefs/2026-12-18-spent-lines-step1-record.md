@@ -44,3 +44,8 @@ still open - archive it with `backlog-archive.mjs` when convenient.
 Brief `…-step1-astra-fix-brief.md`; Astra writes; the host applies; one fresh reader reads only the fix; then his
 "merge live" on pull request 1003. K3 also rewrites one scheduler-page line (the "Seven of this section's lines"
 history, no open branch changes it) so no page cites the archived D3432.
+
+**Fix round 1 done (18 Dec 26):** Astra wrote K1-K7 (`…-step1-astra-fix.md`); the host applied them word for word
+(commit "step 1 fix round 1"). A fresh Astra (high) read only the fix (`…-step1-read-fix-brief.md`,
+`…-step1-read-fix-astra.md`): all eight points fixed, no findings. Readers' own finds (D4122): this read 0. Pull
+request 1003 then waited for his "merge live".
