@@ -158,6 +158,7 @@ In every report, OIL is earned leave — time off banked, never pay or money [D2
 - No guide for bringing a third app in as a tab until one comes [D73]. For the SANS availability calendar's new layout, no tidy-up deletes its branch, records, pictures, backlog items or rulings [D610].
 - Heavy builds keep the plan, tests and independent final reviews. During the build, review only after a step that would be hard to undo or that the rest depends on [D4054].
 - The plan says whether each task gets that review and briefly why. Builders test every task. Record tasks marked "no" as done once their tests pass [D4082].
+- A guard that flags an edit taking a check out of an existing test, or switching a test off, and asks its reason, is a low-priority job — never a block on editing tests, which red-first work needs — [TEST-WEAKEN-GUARD] [D3090].
 
 ## The platform and the database
 - The database comes at the end, once the features are built. No more database-readiness work until then. Keep the table list up to date as each feature is added. He writes the table format and schema with his AI for the IT side [D473, D203, D453].
