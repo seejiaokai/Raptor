@@ -9197,3 +9197,9 @@ was hidden (a check that failed must still read failed). Then take the setting o
 known: whether the desktop app honours it — the night is the test. Optional companion, only if a wait was seen too
 short: `CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS`. The `/overnight` guide is not changed for the trial (D70).
 
+
+*Moved here 2026-12-18 by backlog-archive.mjs ([HANDOFF-TRIM]). Forward facts: `raptor-port/docs/archive/handoff-merged-blocks-2026-12-18.md`.*
+
+### [HANDOFF-TRIM] The handoff notes trimmed to what the next chat needs (his D4232, 18 Dec 26, chat 465) — DONE 18 Dec 26 (chat 466)
+**What:** on 18 Dec 26 `HANDOFF.md`'s `## Now` held 17 sections, about 104,000 characters, about 13 of them (about 90,000 characters) for work already live — the largest, the Documents pictures, about 46,000, live since 4 Dec; the document check already notes each merged branch's section. **To do (D4232), in a second chat beside the rules clean-up:** for each section whose work is live, file its open leftovers in this backlog, then move it whole to the archive (`backlog-archive.mjs --move`); every section of a chat still working stays; notes only, under the ordinary notes rule (D4230). Estimate told him: 1½–2 hours. **Done (chat 466, 18 Dec 26):** 13 blocks (93,578 characters) moved whole to `raptor-port/docs/archive/handoff-merged-blocks-2026-12-18.md`, its head saying how each leftover was settled; Astra and a fresh Fable read them blind, the host combined and checked, a fresh Astra read the finished change; filed [LW-QUESTIONS-PARKED] and [BRANCH-ONLY-RULINGS], and added to [GITHUB-SHRINK], [COPY-CLEANUP-STEPS], [APP-SPEED] and [DOC-ONE-BUTTON]. Left in place: chat 425's block (it tracks running and waiting chats), chat 239's [SEL-JUMP] (pull request 884 open) and chat 469's own; chats 442 and 443 left with pull request 1001.
+
