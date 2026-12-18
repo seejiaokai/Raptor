@@ -98,6 +98,24 @@ and the four-seat fix read round (D4184 (b)).
    §7.11's lessons: none applies (each names a screen, a gesture or the app's saved data).
 5. **After the walk:** its row in `docs/walk-ledger.md`, before the closing report.
 
+## Results of the re-walk (chat 471, 18 Dec 26, 06:12–06:20 UTC)
+
+On `c993d0136c` (round 2 with `main` brought in), copies A and B moved to it and their builds removed first; a Sonnet
+runner (medium) ran the 12 runs through the harness, none re-run, none INVALID or DIRTY; the host judged each from its
+timeline (`D:/raptor-work/460/pc/run/<attempt>/`; the runner's outputs `D:/raptor-work/471/runner/`). Process samples
+are about one a second (the harness's honest limit).
+
+| Step | Result | Deciding evidence |
+|---|---|---|
+| P1 | ✓ **finding 1 fixed** | the unbuilt walk refused "Build first" (06:12:22.977); the next port request got 4600 at once and status read 0 places held (06:12:23.193–.350) — before the fix it kept 1 place and 4600 for 15 min; two builds together, a built walk, places and ports back as before |
+| K11 ×3 | ✓ **finding 2 fixed** | each printed "waiting for the browser test run to stop"; run 3 (`K11-pair-061600`): the runner and a worker kept going 30 s after the Ctrl-C (16:29.4 → 16:59.2) and the lock stayed held throughout, released 16:59.169, the runner gone in the next sample (16:59.256); runs 1 and 2 released within 0.2 s, the runner gone by the next sample; the queued light job started after the runner was gone every time (17.556 / 39.726 / 59.437); no survivor at "+10"; exit 130; no heavy history |
+| K5, K6, K7, K7b, K8 | ✓ | the last tick of all three stand-in processes before the lock went (margins 161, 18, 181, 150, 178 ms); exit 130 (K8 not observable); the queued light job after; no survivor; no heavy history. K7's second press landed after the run had ended again — not judgeable, as before |
+| K9 | ✓ | the tick stopped at the press; the lock went only after the paused registration ended (06:18:40.260); the build waited and started after (06:18:41.186); exit 130 |
+| K10 | ✓ | the unit suite stopped: exit 130, lock released 06:20:08.983, queued light job 06:20:09.147, no survivor |
+| status after | ✓ | the real lock free, 0 places held, 12 free |
+
+No new fault: per D4184 (c), no further read round.
+
 ## Findings and their dispositions
 
 - **Finding 1** (P1) — an unbuilt walk refused "Build first" keeps 1 place and its automatic port for 15 minutes, so a
@@ -212,10 +230,26 @@ the touched suites on his PC and GitHub's run on the last pushed commit.
 `2dea7d6d75` green (26 checks, 4 skipped as expected). Round 2 (`98f520c052`), outside any sandbox: its six new fault
 tests failing on round 1's code for their reasons, the control passing; then `pc-fixes` 329/329, the guard 78/78,
 `pc-places` 7, `pc-record` 29, `gatelock-beat` 9, `gatelock-expect` 41, `gatelock-port` 5 (`after2/`). No read round
-after round 2 (D4184 (c)) unless the re-check finds a real fault.
+after round 2 (D4184 (c)) unless the re-check finds a real fault. **Chat 471:** `main` brought in (`c993d0136c`);
+GitHub's full run on it green (26 checks, 4 skipped as expected); the re-walk above found no fault.
 
 ## The tally (D4122, D4123)
 
-Filled at the job's close.
+Each find reproduced by the host (chat 468's fix read, the table above; the PC check, chats 460–467 and 471):
 
-Walk: (open — the fixes and their re-run of what they touch are still to come)
+| Seat | Finds reproduced | Alone | Tokens (output where known) |
+|---|---|---|---|
+| the PC check (walk, chats 460–467) | findings 1, 2 | both | runners and judges: not totalled |
+| Astra 1 (fix read) | R1, R2, R6, R7 | R7 | 17.4k |
+| Astra 2 (fix read) | R1, R2, R4, R5 | R5 | 21.9k |
+| fresh Fable (fix read) | R1, R4, R6, R8 | R8 | 369k |
+| fresh Opus, security (fix read) | R2, R3, R4 | R3 | 286k |
+| the re-walk (chat 471, Sonnet runner) | none — both findings shown fixed | — | 134k |
+
+Builders: Astra (high) for both fix rounds (output 8.6k, 15.1k, 23.3k); the causes and fix designs by a fresh Fable
+(`pc-check-467/fable-cause-467.md`); the host Opus. D4123, the host's reading: finding 1 traces to the build
+(`shutdown` treating a preview that never started as one it could not close); finding 2 to a gap in the plan's
+interrupt design (npm's Ctrl-C orphans the runner beyond the launcher's tree stop), which the round-1 build carried.
+
+Walk: 12 runs on his PC (P1, K11 ×3, K5, K6, K7, K7b, K8, K9, K10, status), 8 min, Sonnet runner, host-judged — both
+findings fixed, no new fault; the first check's 38 steps in `## Results`.
