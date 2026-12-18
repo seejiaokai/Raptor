@@ -439,3 +439,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** one helper drew Other leave's name in the input window as the window's built TITLE box; another, drawing a different card of the same page, added a new box labelled NAME in its place. The host caught it only by opening the pictures, and one helper had to redraw four pictures. Separately, the plan's drafted bell line was in a shape the built bell never uses; it was caught only because the host read the notifications register before drafting.
 **Suggested improvement:** in the mock-up guide's section on splitting a drawing job, add: before helpers start, the host lists every shared piece the cards will draw (a box, its label, its place) and which built element each copies, in the brief of every helper; and drafted app words are written in the shape of the built message they join, read from the built source first.
 **Principle:** when several hands draw one proposal, fix the shared pieces once, up front, from what is built; a later "make them match" pass costs a redraw.
+
+### Observation 1562: A ruling-number clash check looped once per number per branch and ran past ten minutes
+
+**Status:** OPEN
+**Date:** 2026-12-18
+**Session context:** chat 472, bringing a stranded branch's 46 rulings to main ([BRANCH-ONLY-RULINGS] (1)); every number had to be checked against main and every open branch (D78)
+**Skill:** New skill candidate: records-merge (bringing a stranded branch's records to main)
+**Type:** open-source
+**Phase/Area:** the number check before renumbering
+
+**Issue:** The first check ran one `git grep` per ruling number per remote branch (46 numbers x 799 branches) and was still running after the ten-minute limit. Redone as one `git grep` per branch with all 46 numbers in one pattern, and only over branches with a commit on or after the day the first number was taken, it finished in seconds and found the one clash (D3413).
+**Suggested improvement:** give the merge scripts (or the recording steps in DECISIONS.md) a ready command for "these numbers against every branch": one combined pattern per branch, branches filtered by commit date to those that could hold the numbers, output as number -> branches.
+**Principle:** when checking many identifiers across many refs, search each ref once with all identifiers together and skip refs too old to hold them; a loop of loops over git objects scales badly.

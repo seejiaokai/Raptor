@@ -760,11 +760,12 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   that now, not leave-ness. The new leave kinds, when built ([LW-LEAVE-KINDS]):
   MAT, NPM and ADL `local:false` (out of reach, as OL), MRL and SPL `local:true`
   (may stand an SC SPARE, AVALON or BB, as LL and PL) — his D3208, 4 Dec 26;
-  an "Other leave" kind, if built, `local:true` (D3210). The "?" card's
-  sentences (`inputRuleText`, read by the Logic page's type table too) name all
-  three standby duties, "…may still stand by on SC SPARE, AVALON or BB" and
-  "…cannot stand by on SC SPARE, AVALON or BB", the Leave group in two blocks,
-  OL's "out of reach" gone (D3209).
+  Other leave (OTL) `local:true` [D3210, D3227, D3229]. The "?" card is a
+  chart with one sentence on top: "Anyone on a type below gets a red warning on the schedule if planned to fly, on a sim, on a ground or duty row, or on SC MAIN, unless the line under the type says otherwise." The app places and warns, never refusing a leave. One Stand by column (SC SPARE, AVALON, BB) uses ticks and crosses, with a short line only where a row differs (ATT B, Meeting, Upchit, SANS Availability). Leave keeps
+  its two blocks without their sentences, those that may stand by first, then
+  OL, MAT, NPM and ADL. OL's "out of reach" goes [D3209, D3418]. The Logic
+  page no longer reads the card's sentence. It has its own "Standing by" row
+  [D3418, D3419].
 - **`INPUT_META` is the single source for every input type** (owner,
   10 Aug 26). It holds the twenty-three types the squadron actually books (`CL`,
   compassionate leave, joined 3 Sep 26 — an LL twin for every rule here; its

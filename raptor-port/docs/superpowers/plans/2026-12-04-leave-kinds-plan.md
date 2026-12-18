@@ -100,15 +100,15 @@ member may clear his own balance box; and whether a member may rename his pendin
 |---|---|---|
 | D3201, D3204 | MRL, MAT, NPM, SPL, ADL join the whole app as leave, codes clashing with nothing; FCL, CL, PL stay | 2, 4–7 |
 | D3227, D3229, D716/D717 narrowed | Other leave: last row of More ▾, its name typed in a box of its own and required, its title; one code, OTL; "Other leave" small beside the name | 2, 3, 5 |
-| D3203 | the leave block: 7 buttons + More ▾ (EL and the new kinds, fixed order, coloured code); lit with the code; every window that draws the buttons | 5 |
+| D3203 | the leave block: 7 buttons + More ▾ (EL and the new kinds, fixed order, coloured code); lit with the code; every window that draws the buttons | 6 |
 | D3200, D3205, D3206 | on trust: untyped non-LVE box plain, no amber; tracking starts by typing a figure per person; clearing stops it; who may type as today (D1489) | 4 |
 | D3207, D3230 | working days: CCL, FCL, PL, CL, MRL, SPL; every day: EL, MAT, NPM, ADL, OTL, in Days taken and a tracked balance; a pilot's 15-day LL/OL run untouched | 3 |
 | D3208, D3210 | MAT, NPM, ADL close standby (SC SPARE, AVALON, BB); MRL, SPL, OTL may stand by | 2 |
 | D3209, narrowed by D3418 | the "?" card a chart: one top sentence, one Stand by column of ticks and crosses, a line only where a row differs; the Leave group keeps its two blocks and order, without their sentences; the other groups' sentences not built | 7 |
 | D3211 | everyone sees the code; no permissions change | — (walked) |
-| D3212 | one other-leave colour (CCL's); the Legend's "Other leave" line adds the codes | 5 |
+| D3212 | one other-leave colour (CCL's); the Legend's "Other leave" line adds the codes | 6 |
 | D3213 | every kind open to everyone; nothing new stored about a person | — |
-| D3214, D3230 | the Legend's "How days are counted" section, OTL in the every-day group | 5 |
+| D3214, D3230 | the Legend's "How days are counted" section, OTL in the every-day group | 6 |
 | D3202, D3027 | built after the multi-squadron work, with or after the new day window | §9 |
 | D2441, D1625, D541 | words by Opus then a fresh Fable; anything new a person sees drawn and shown first | 6, §7 |
 | D3037 | a changed leave starts clean of its remarks and Document — applies to the new kinds as to all leave | walked |
@@ -1022,6 +1022,9 @@ the LVE box is never cleared; a rename of an Other leave over a published day re
   (§4.8). If any has changed, the decision resting on it goes back to a fresh Fable before its step.
 - The day window gives a member Move, Delete and swap on his own approved leave: each of those doors must ask the "needs
   its name" refusal and keep the name across a change of days, dropping it only on a change of kind (D3424).
+- **Added 18 Dec 26 (chat 472, bringing this plan to `main`):** who builds, reads and walks is not this plan's to say.
+  Its model and reader lines (§0, §5's H / M marks, §7) were written 4–8 Dec 26 and predate the rulings that now
+  govern them; at build time follow the general rulings page, §Models and readers, as it then stands.
 
 ---
 

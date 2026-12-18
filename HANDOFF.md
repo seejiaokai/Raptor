@@ -20,6 +20,14 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/leave-kinds-records-472 -->
+### CHAT 472 — [BRANCH-ONLY-RULINGS] (1): the new kinds of leave's records brought to `main` (pull request 1006) on his "merge live" — written 18 Dec 26 — verify before use
+- **Done here:** `claude/lw-leave-types-246-7dcc8b` merged into `claude/leave-kinds-records-472` and settled by `records-merge.mjs` and `backlog-archive.mjs --rulings --merge`: 46 rulings and their full rows, [LW-LEAVE-KINDS] and its plan, the mock-up folder, design lesson 179, five skill notes (1557–1561). Its D3413 → **D4237** (the batch keeps its D3413; told to chats 457, 461, 469). Left out: its `.impeccable/config.json` and its handoff blocks. A fresh Astra read the settled records blind (D:/raptor-work/472/report-read1.md): all 46 rulings and 43 page lines whole, no clash with a newer ruling; eight stale points in the carried text, all checked and fixed — four reworded by Astra (D4037), four by the host.
+- **For the chat that merges second on the Leave War page:** chat 457's `claude/lookback-fable-441` rewords several lines this merge cites onto — the Balances heading, Official bal, "Not typed" (replaced there by "never reads Not typed"), the person window's line, "A leave balance changes only by…", the day window's and the leave block's lines; keep its new wording and carry this merge's added citations onto it.
+- **Limits raised:** the general page 54850 → 55000 (D3601, D3263's line); the backlog's tripwire 3830 → 3900 (`main` was 47 over; his "merge live").
+- **Open:** [BRANCH-ONLY-RULINGS] (2) pull request 880 and (3) pull request 840, his call; the old branch is kept until he closes it. Copies to delete once live: `D:/raptor-work/472/c1`, `c2`.
+- **Rulings:** none new (D4237 is D3413 renumbered) · **Walk:** none — no app change · **Reads owed:** none · **Next chat number:** 473 (check `main`, the live titles and `D:/raptor-work/`) · **Next free ruling:** D4238 (D4240–D4245 held) · **Model:** Opus 5.5 hosting (high); Astra (high) read blind and wrote the four rewordings; a fresh Astra (high) read them
+<!-- /now -->
 <!-- now:claude/pc-places-book-391 -->
 ### CHAT 471 (after 468, 467, 464, 460, 454, 444, 440) — [PC-PLACES] step 4: `main` in, GitHub green, the re-check on his PC passed (both findings fixed, no new fault); waits for his "merge live" — written 18 Dec 26, about 06:30 UTC — verify before use
 - **Where it started:** chat 468's opening line: bring `main` in, see GitHub green, then the re-check on his PC. The job's story: chats 407–471 (`git log`); the plan `raptor-port/docs/superpowers/plans/2026-12-14-pc-places-ownership-plan.md`; every brief and read `raptor-port/docs/superpowers/briefs/2026-12-15-pc-places-step4/`; the evidence sheet `raptor-port/docs/handpass/2026-12-18-pc-places-step4.md` (closed: results, the re-walk, the tally, the `Walk:` line).
