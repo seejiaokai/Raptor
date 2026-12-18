@@ -2,9 +2,15 @@
 
 Moved byte for byte from `HANDOFF.md` `## Now` on 18 Dec 26 by chat 466, the handoff trim ([HANDOFF-TRIM], his D4232):
 thirteen blocks whose work is live — each block's own pull requests merged and its branch inside `main`, checked on
-GitHub that day. Every leftover they held was checked against the backlog first, by two readers working apart (Astra
-and a fresh Fable) and the host; what was still open is filed in `OUTSTANDING.md` ([LW-QUESTIONS-PARKED],
-[BRANCH-ONLY-RULINGS], and additions to [GITHUB-SHRINK], [COPY-CLEANUP-STEPS] and [APP-SPEED]). Each block moved from its
+GitHub that day; one exception: chat A213's marker branch `claude/sans-leftovers-179` still holds one later commit that
+changes only `HANDOFF.md` (its pull request 848 closed unmerged), while its work went live with pull request 850. Every
+leftover they held was checked against the backlog first, by two readers working apart (Astra and a fresh Fable), the
+host, and a fresh Astra on the finished change. What was still open is filed in `OUTSTANDING.md` ([LW-QUESTIONS-PARKED],
+[BRANCH-ONLY-RULINGS], and additions to [GITHUB-SHRINK], [COPY-CLEANUP-STEPS], [APP-SPEED] and [DOC-ONE-BUTTON]); a
+leftover whose only home is the open multi-squadron batch (pull request 826) is named in [BRANCH-ONLY-RULINGS]; the
+rest were found done or overtaken — among them old preview servers already stopped (their ports silent), whether old chats were archived in the app,
+closing notifications of merges long since live, a helper's report and a drawing script lost with their scratch folders
+(the pictures and D2829's figures stand in for them), and next-free numbers long used. Each block moved from its
 `###` heading to its last line by `backlog-archive.mjs --move`; its two marker lines stayed behind and were removed, so
 each block's branch is named here, in the order below: `claude/chains-inputs-330`, `claude/talon-handoff-319`,
 `claude/coord-286`, `claude/al-traffic-lines-268`, `claude/docs-pictures-234`, `claude/m365-hosting-trial-264`,

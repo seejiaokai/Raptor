@@ -35,7 +35,7 @@ the later merge keeps both (D78).
 - **Rulings:** D4140 → How we work. **Walk:** none — no app change. **Model:** Opus 5.5, high; Astra for each survey and the rule lines. **Next free:** chat 448 (444–447 kept); ruling D4189 (as told by chats 439 and 440, 16 Dec 26 — check every branch).
 <!-- /now -->
 
-- **Thirteen merged chats' blocks** (chats 330, 319, C286, 296, the Documents pictures' 234–265, 358, [TRAFFIC-FROZEN]'s 239–241, 198, A213, 208, 201, the SANS words job, 170): moved whole to `raptor-port/docs/archive/handoff-merged-blocks-2026-12-18.md` on 18 Dec 26 by chat 466 ([HANDOFF-TRIM]), each block's open leftovers filed in `OUTSTANDING.md` first.
+- **Thirteen merged chats' blocks** (chats 330, 319, C286, 296, the Documents pictures' 234–265, 358, [TRAFFIC-FROZEN]'s 239–241, 198, A213, 208, 201, the SANS words job, 170): moved whole to `raptor-port/docs/archive/handoff-merged-blocks-2026-12-18.md` on 18 Dec 26 by chat 466 ([HANDOFF-TRIM]), each block's leftovers checked first — still open ones filed in `OUTSTANDING.md`, the rest found done or overtaken (the archive's head says how).
 
 <!-- now:claude/sel-jump-239 -->
 ### CHAT 239 — [AL-LOOK] closed (merged 3 Dec 26, pull request 876; chat 236's block removed); [SEL-JUMP] being planned — written 3 Dec 26 — verify before use
