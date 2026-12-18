@@ -498,4 +498,347 @@ Pictures in `D:/raptor-work/475/walks/2026-12-18-timing-readout/`; the few that 
 
 ## What the walk found, and each disposition
 
+### Astra's walk (chat 475, 19 Dec 26) — not yet reproduced by the host
+
+Astra (high) walked its own brief (`D:/raptor-work/475/astra-walk/brief.md`): 20 of the 51 scenarios plus its own cases, in its own world (the branch's build, fresh storage per scenario, Chromium desktop 1366x768, touch 390x844 and 320x568, WebKit). Pictures: `D:/raptor-work/475/walks/2026-12-18-timing-readout/astra/pics/`. Two earlier starts were stopped by a Windows sandbox error before reading anything (no evidence; kept as `report-blocked-1.md`, `-2.md`).
+
+**Every FAIL below is Astra's until the host reproduces it (D4003).** The host has opened one deciding picture so far: C17's `astra-tall/astra-B1-20-P-108-login.png` — on the phone, after about 20 visits, the untouched readout covers the whole sign-in screen and its Retry; only the band's amber edge shows.
+
+Also found, by Astra's script repair (round 3), in the app and on `main` since 3 Nov 26: the Tracker's loading claw waits for `#trk-nocourse` (`src/ui/Shell.tsx`), but the empty Tracker marks itself `data-testid="trk-nocourse"` (`src/tracker/App.jsx`), so the claw stays about 3 s over a ready "No course yet" screen, and the readout's Tracker time is about 3 s too long.
+
+The drawing check (`scripts/drawcheck/specs/timing-readout.mjs`, records in `docs/mock/2026-11-24-timing-readout/drawcheck/`, the approved drawing rebuilt and proved identical 5/5): the phone window 4px further right than drawn; the three page tags 3.2px nearer their names; the refused-copy line #E5A83B for #E8B04A — for his choice, side by side (D1426).
+
+#### Astra's report, whole
+
+> BRIEF START - chat 475, Astra's own walk of the hidden ?timing readout (pull request 840). Astra, reasoning effort high. You walk; you change no project file.
+>
+> BRIEF END - quote this line.
+
+#### Chat 475 - Astra's walk
+
+**The readout can obstruct save recovery, lose an unconfirmed Leave War choice, offer a manual copy remedy that does not work, and report misleading measurements.** I also reproduced two Escape faults on the published main version.
+
+The build succeeded once. I used fresh browser storage for each scenario. All servers, scripts and browsers I started have stopped. The project remains unchanged.
+
+This is an independent walk for the host to reproduce. It does not sign off the bug check.
+
+#### Evidence key
+
+All pictures are under `D:/raptor-work/475/walks/2026-12-18-timing-readout/astra/pics/`.
+
+For example, `first/C47-P 012-015` means the four pictures beginning `astra-C47-P-012` through `astra-C47-P-015` in `astra-first/`. The accompanying JSON records include measurements, requests, control positions and key ownership.
+
+D is desktop Chromium at 1366x768. P is touch Chromium at 390x844. S is the short 320x568 phone. W is WebKit.
+
+Roll-call references use the combined list's section numbers and the named operation. A result covers the route described. Unreached variants are listed separately below.
+
+#### Scenario results
+
+| ID | Result | Roll-call and evidence | Pictures |
+|---|---|---|---|
+| C1 | PASS, limited | 2.2, 2.5, 2.8. Both failure cards held back reload during refused saves. Queued text and an outstanding document also survived recovery and reopening. | `saves/C1-leavewar-D 001-007`, `saves/C1-tracker-D 001-007`, `queued/C1-queued 001-003`, `finish/C1-doc 001-005` |
+| C2 | RECORD | 2.2, 2.6, 2.8. Wrong password retained the previous 0.2 s. A valid held press changed it to "not yet". No week appeared until admission. | `pending/C2-{late,warn,timeout,success} 002-008`, `stopped/C2-reask 001-003` |
+| C3 | FAIL | 2.3, bell and input editor. Escape raised the discard question behind the bell. The typed words survived. Also reproduced on main. | `notices/C3-{off,fold,open,main-off} 004-006` |
+| C4 | FAIL | 2.3, 2.4. Escape closed Person underneath the bell. Changes and ALL AVAIL behaved correctly. Also reproduced on main. | `notices/C4-{off,open,main-off} 004-006`, `more/C4-first-D 004-006`, `panels/avail-first-D 004-006` |
+| C8 | FAIL | 2.1. Two addresses containing timing solely inside another value displayed Timing and downloaded its files. | `misc/C8-{8,9}-D 001`, corresponding P and W pictures, `network/C8-{nos,slash} 001` |
+| C16 | RECORD | 2.2, 2.6, 2.8. After 30 seconds, both people could enter despite the failed save. New sign-ins measured independently. Earlier anonymous rows survived. | `misc/C16-{same,other}-D 001-006` |
+| C17 | FAIL | 2.1, 2.2. The untouched phone window covered sign-in Retry. Pressing its centre folded Timing. | `tall/B1-20-P 106-110`, `tall/B1-30-P 148-150`, `first/B1-6-S 052-054` |
+| C18 | FAIL | 2.2, 2.3. On the board, the untouched report covered the failed-save band's Retry. | `tall/B1-20-P 094-096`, `tall/B1-30-P 134-136`, `first/B1-6-S 038-040` |
+| C20 | FAIL | 2.1, 2.6, 2.8. A genuinely backgrounded start reported 3.7 s for the app and 3.8 s for sign-in after returning before the program arrived. | `behind/astra-C20/astra-entry-held.png`, `behind/astra-C20/astra-after.png`, `late/astra-C20/astra-after.png`, `front/astra-C20/astra-after.png` |
+| C22 | RECORD | 2.5, 2.6. Direct recovery into Leave War and Tracker measured 0.5 and 0.4 s. The first subsequent week visit said "opened before". | `time/C22-{leavewar,tracker}-D 001-005` |
+| C23 | RECORD | 2.5, 2.8. Leaving immediately after the week drew produced no late sign-in result after 30 seconds. Returning measured separately. | `extra/C23-early 001-002`, `interrupted/astra-C23/astra-{prior,week,return}.png` |
+| C25 | NOT WALKED | 2.5, 2.8. No Power Apps host. | None |
+| C26 | NOT WALKED | 2.5, 2.8. No Power Apps host. | None |
+| C31 | FAIL, controlled | 2.4, 2.6. A blank Tracker displayed a completed 3.4 s result before the chart appeared. | `pending/C31-held 001-003`, `pending/C31-leave 002-003`, `finish/C31-normal 001` |
+| C33 | FAIL, controlled | 2.6, 2.7. The other page's download was excluded correctly. An unrelated permitted download increased Tracker's reported amount. | `recovery/C33 001-003`, `recovery/C33-plus 003`, `time/C33{,-plus} 003` |
+| C35 | FAIL, controlled | 2.6, 2.8. Positive tiny downloads displayed 0 KB. A partial total appeared complete. | `clip/C35-small 001-006`, `clip/C35{,-W} 001-005`, `github/C35 001-005` |
+| C39 | FAIL | 2.1, 2.4. Tapping Timing on the phone closed the bidding-date sheet and lost the unconfirmed date. | `corners/C39-pick-P 013-016,021`, `corners/C39-pick-D 001-003` |
+| C41 | FAIL | 2.1, 2.4. On the short phone, Timing took the press intended for Show All's close control. | `finish/C41-tall-S 033,036-038,041`, `finish/C41-S 009,012,015` |
+| C43 | RECORD | 2.1, 2.3, 2.4. Mouse-opened controls generally took the keys. The date picker consumed Escape alone when the keys were in Timing. | `follow/C43-{D,W} 001-012`, `peel/C43-days-{first,last}-W` where present, `peel/C43-days-late-W 001-004` |
+| C47 | FAIL | 2.1, 2.6. Refusal appeared correctly. Actual mouse and touch selection produced no selected text. | `first/C47-{D,W,long-D} 002-005`, `first/C47-P 012-015,020,025` |
+| C48 | RECORD | 2.1, 2.6. Copy and fallback worked, but a late older fallback replaced the newer clipboard contents while the button still said "Copied". | `paste/C48 001-009`, `paste/C48-pair{01,00}-paste.png`, `clip/C48-P 007,014,032-033,047-048` |
+| C51 | RECORD | 2.5, 2.6, 2.8. A 121-second wait gave no result. A completion straddling the limit gave 120.2 s. A later visit measured normally. | `time/C51 001-007`, `edge/C51-bracket 001-004`, `recovery/C51-{away,back} 001-005` |
+
+#### Failures in full
+
+##### C3 - Escape reaches the input editor through the bell
+
+1. As an admin, file a Personal input for another person, giving that person a genuine unread notice.
+2. Sign in as that person. Open Inputs, start a new input and type "Preserve these 475 words".
+3. Open the bell and press Escape twice, separately.
+
+The first press raised the discard question while the bell stayed open. The second dismissed the question, again leaving the bell open. With a clean new editor, the first press closed the editor. An existing edited input also reproduced the fault.
+
+The bell should close alone first. The underlying editor and its words should remain available.
+
+**Pictures:** `notices/C3-open 004-006`, `notices/C3-main-off 004-006`, `extra/C3-new-clean-D 002-004`, `corners/C3-existing-off-D 003-005`.
+
+**Suspected cause:** `ui/InputWindow.tsx`, `InputEditor`, captures Escape in `esc` before `ui/topbits.tsx`, `BellList`, can receive it in `key`. The editor needs to defer to the newer eligible operation.
+
+This reproduced with Timing off, folded and expanded, and on published main. I would not charge its introduction to this change.
+
+##### C4 - Escape closes Person underneath the bell
+
+1. Give a member an ordinary unread notice.
+2. Open Leave War and press a person's name on the grid.
+3. Open the bell, then press Escape twice.
+
+The first press closed Person. The bell remained painted. The second closed the bell.
+
+The first press should close the bell alone. In comparison, the bell correctly closed first over Changes and ALL AVAIL.
+
+**Pictures:** `notices/C4-open 004-006`, `notices/C4-main-off 004-006`, `panels/person-off-P` before and after Escape.
+
+**Suspected cause:** `leavewar/ui/Sheet.tsx`, `Sheet`, handles Escape during capture ahead of `ui/topbits.tsx`, `BellList.key`. Both operations need a consistent closing order.
+
+This also reproduced on published main.
+
+##### C8 - An address value turns Timing on accidentally
+
+Open either address suffix in fresh storage.
+
+- `?return=/help?timing`
+- `?return=/help?timing=1&x=2`
+
+Both loaded the optional readout and displayed it. Neither has a separate timing key.
+
+The eight ordinary negative controls stayed off. Genuine keys, including duplicates and keys with false, zero or empty values, switched it on. The encoded key stayed off. Both actual GitHub preview addresses reached Timing, with the missing slash corrected by redirect.
+
+**Pictures:** `misc/C8-8-D 001`, `misc/C8-9-P 001-002`, `misc/C8-9-W 001`, `network/C8-nos 001`, `network/C8-slash 001`.
+
+**Suspected cause:** `ui/timing.ts`, `timingSwitch`, treats a question mark inside the query as another possible parameter boundary. It should distinguish actual parameter names from text inside their values.
+
+##### C17 - Timing blocks Retry on sign-in
+
+1. Create 20 completed page visits.
+2. Make a Monday note while the browser refuses its save.
+3. Sign out with the save still refused. Open Timing without moving it.
+4. Tap the centre of Retry.
+
+At 390x844 the report started eight pixels from the top. Retry occupied x314-376 and y5-31. Its centre at x345, y18 belonged to Timing's X. The tap folded Timing and made zero save attempts. After folding, Retry saved the note successfully.
+
+Thirty visits reproduced it. Six visits were enough on the shorter phone and after turning the phone sideways. Six on the taller portrait phone left Retry clear.
+
+The failed-save warning and Retry should remain visible and usable immediately.
+
+**Pictures:** `tall/B1-20-P 108-110`, `tall/B1-30-P 148-150`, `first/B1-6-P 052-057`, `first/B1-6-offP 046-048`.
+
+The separate access-request failure correctly displayed "Not sent yet". With storage unavailable, "Not kept" appeared without Retry. See `misc/C17-access-P 011,014` and `misc/C17-denied-P 006`.
+
+**Suspected cause:** `ui/timing.css`, `.floatwin.timingwin:not([data-placed])`, limits height using the ordinary top-bar measurement. `ui/TimingReadout.tsx`, `makeTimingReadout`, opens the shared window without accounting for the separate sign-in warning.
+
+##### C18 - The board's own warning is also covered
+
+1. Keep the failed note and tall report from the preceding setup.
+2. Open the Scheduler Board and leave Timing untouched.
+3. Tap the centre of the board's Retry.
+
+The board's warning extended down to y112. Timing began at y93. Retry's centre at x345, y95 landed on Timing's title bar. The intended recovery did not start.
+
+The same operation worked with Timing off. The desktop comparison also left the band clear.
+
+**Pictures:** `tall/B1-20-P 094-096`, `tall/B1-30-P 134-136`, `first/B1-6-offP 036-038`, `tall/B1-20-D 002,005`.
+
+**Suspected cause:** The same untouched-window rule in `ui/timing.css` and `makeTimingReadout` in `ui/TimingReadout.tsx` use the ordinary bar measurement. They miss the board's actual lower edge including its warning.
+
+##### C20 - A background start looks like a slow foreground start
+
+1. Hold the actual entry program.
+2. Put the tab behind another tab from about 330 ms to 3,143 ms.
+3. Bring it forward before releasing the program at about 3,258 ms.
+
+Timing reported the site at 0.3 s, the app at 3.7 s and sign-in at 3.8 s. The app and sign-in figures included time spent behind the other tab.
+
+Keeping the tab hidden until startup completed produced the expected unavailable reading. A foreground-only control produced an ordinary duration.
+
+The affected measurements should say the tab was not in front. The earlier completed site measurement can stand.
+
+**Pictures:** `behind/astra-C20/astra-entry-held.png`, `behind/astra-C20/astra-after.png`, `late/astra-C20/astra-after.png`, `front/astra-C20/astra-after.png`.
+
+**Suspected cause:** `ui/timing.ts` initialises `behindBeforeFirst` from the current visibility. `arm()` and `timingMark()` cannot see an earlier hidden interval that ended before the program began observing it.
+
+##### C31 - A blank Tracker can receive a completed time
+
+**Controlled browser test.** I held back the actual chart elements before their first paint. I did not reproduce a naturally slow chart of this duration.
+
+The chart elements were available at about 423 ms but were kept out of the drawing. The loading cover disappeared at 3,349 ms. Timing reported 3.4 s at 3,406 ms. The actual chart appeared at 3,955 ms. Leaving during the gap retained a completed row.
+
+The normal comparison drew the chart at about 412 ms and reported 0.4 s.
+
+A blank, unfinished chart should not be presented as visibly ready. Whether the approved measurement deliberately ends when the cover leaves remains an owner question.
+
+**Pictures:** `pending/C31-held 001-003`, `pending/C31-leave 002-003`, `finish/C31-normal 001`.
+
+**Suspected cause:** `ui/pageclaw.ts`, `dismissWhenDrawn`, has the three-second ceiling. `ui/timing.ts`, `pageState` and `watch`, accept the absent cover and cleared busy state without requiring chart content or a genuine empty state.
+
+##### C33 - Unrelated downloads inflate a page's figure
+
+1. Hold Tracker's program while Leave War downloads.
+2. Release Leave War first, then Tracker.
+3. Repeat with an unrelated permitted script download during Tracker's wait.
+
+The ordinary overlap correctly excluded Leave War. Tracker's two files totalled 114,423 and 8,586 transferred bytes, displayed as 120 KB.
+
+Adding an unrelated cross-origin script of 102,700 bytes raised the same Tracker result to 220 KB. An unrelated same-origin request raised another comparison from 120 KB to 352 KB.
+
+Only files attributable to the awaited page should contribute.
+
+**Pictures:** `recovery/C33 001-003`, `recovery/C33-plus 003`, `time/C33 003`, `time/C33-plus 003`.
+
+**Suspected cause:** `ui/timing.ts`, `downloadedBetween`, accepts qualifying resources by their names and interval, excluding known other-page and Timing files. It does not establish that the remaining files belong to Tracker.
+
+The wrong amounts required deliberately introduced traffic.
+
+##### C35 - Tiny downloads disappear and incomplete totals look complete
+
+With controlled browser resource figures, positive transfers of 130 and 430 bytes each displayed as one file and 0 KB. A known transfer of 3,796 bytes beside a resource with zero transfer and zero reported body size displayed two files and 4 KB without identifying the incomplete amount.
+
+An unchanged response carrying only headers was handled correctly in the comparison.
+
+Positive amounts should remain distinguishable from zero. An incomplete total should identify what the browser could not supply.
+
+**Pictures:** `clip/C35-small 001-006`.
+
+The ordinary Chromium and GitHub comparisons produced credible cold and repeat counts. WebKit also exposed the zero/zero ambiguity, but the deliberately mixed figures above are controlled cases.
+
+**Suspected cause:** `ui/timingtext.ts`, `kb`, rounds small positive amounts to zero. `filesOf` does not consistently carry the unknown-size condition through a mixed total.
+
+##### C39 - The Timing button loses a Leave War choice
+
+1. On the phone, open Leave War, then Open for bidding and Open more dates.
+2. Pick March 1. Confirm that the sheet offers "Open 1 Mar".
+3. Tap the visible Timing button at bottom left.
+4. Reopen the bidding-date sheet.
+
+The press landed on Timing's button. The entire bidding sheet closed, Timing stayed folded, and reopening showed "Pick a start date". The unconfirmed choice was gone.
+
+On desktop, Timing opened alongside the retained choice.
+
+A Timing press must preserve the date. Whether Timing should be available over a blocking sheet is a separate question.
+
+**Pictures:** `corners/C39-pick-P 013-chosen`, `014-tap`, `015-settled`, `016-after`, `021-lost`. Desktop comparison in `corners/C39-pick-D 001-003`.
+
+**Suspected cause:** `leavewar/ui/Sheet.tsx`, `useGridPan`, uses a coarse-pointer `shield` that treats this press as an outside dismissal and calls `closeRef`. It needs to protect the sheet's unfinished work when the press belongs to Timing.
+
+##### C41 - Timing takes Show All's close press
+
+1. On the short phone, complete six page visits through Inputs, Quals and Logic.
+2. Open Tracker, open Show All and filter for ST-0.
+3. Open Timing and tap the previously visible centre of Show All's close control.
+
+At x269, y69 the press reached Timing's X. Timing folded, while Show All and its filter remained. A further press could then close Show All.
+
+The shorter-report comparison cleared the control. This was recoverable, but the upper operation lost direct access to its own control.
+
+**Pictures:** `finish/C41-tall-S 033-selected`, `036-both`, `037-lift`, `038-after`, `041-foldClose`. Short comparison in `finish/C41-S 009,012,015`.
+
+**Suspected cause:** `ui/timing.css` places the report and corner button above `tracker/tracker.css`'s `#showAllPanel`. `tracker/components/ShowAllPanel.jsx`, `ShowAllPanel`, has no coordination with Timing's occupied space.
+
+##### C47 - The offered manual copy remedy cannot be used
+
+1. Refuse both copying methods.
+2. Press Copy all.
+3. Drag across several rows with a mouse. On the touch phone, hold for 810 ms and drag.
+4. Repeat with an overflowing report.
+
+The exact message appeared.
+
+> Not copied. Press again, or select the rows and copy them by hand.
+
+Chromium and WebKit mouse drags selected zero characters. The phone hold and drag also selected nothing. There was no range to copy. Restoring the copy facility allowed the next press to succeed.
+
+The offered remedy should let a person select and copy readable rows.
+
+**Pictures:** `first/C47-D 002-005`, `first/C47-W 002-005`, `first/C47-long-D 002-005`, `first/C47-P 012-015,020,025`.
+
+**Suspected cause:** `ui/scheduler/00-foundation-login.css` disables text selection and native callouts globally. `ui/TimingReadout.tsx`, `makeTimingReadout`, renders ordinary text without restoring selection for the rows.
+
+The spacing defect in X1 also needs attention if manual selection is enabled.
+
+#### NOT WALKED and limits
+
+| ID | Unreached work and reason |
+|---|---|
+| C1 | A separately observable actively sending text save. The local text store completes synchronously. The queued, refused and document-write cases do not establish this interval. |
+| C2 | Simultaneous text and document sending was not independently established. The stopped-reload and re-ask route stalled on all three attempts. I stopped at the third, with the warning pictured in `stopped/C2-reask 003`. |
+| C3 | On the phone, the new editor's X intercepted the intended bell press. I did not force a press through it. See `extra/C3-new-off-P 012`. |
+| C4, C39, C41, C43 | Not every operation, opening order, closing control or unfinished-work variant was reached. In particular I did not establish the exact newer mouse-opened operation that leaves the keys inside Timing, or every picked-seat, marking, half-drawn line, lull, grading and secondary Leave War route. |
+| C17, C18 | The physical keyboard, every access/refusal screen, preview-specific controls, every simultaneous window arrangement and resized-only placement were not completed. |
+| C23 | I reached the first frame with days drawn. Departure before any day was painted was not established. |
+| C25, C26 | No Power Apps host. |
+| C31 | A genuine empty-course fixture was not reached. The demo supplies a default course. The delayed chart was controlled. |
+| C33, C35 | Some adverse resource combinations required controlled browser responses. WebKit rejected the GitHub connection, so its hosted comparison was unavailable. |
+| C51 | Browser Back and Forward produced replacement documents in the observed run. A genuine restoration of the same document was not established. |
+
+The forced download failures generated the expected failed network requests. The shared judge did not whitelist every deliberately failed Tracker request. I treated those as recorded evidence and checked the visible recovery separately.
+
+I did not complete every device permutation, inspect every intermediate capture individually or establish a complete frame-by-frame film for every assertion. The near-tap and settled pictures support the named touch findings.
+
+#### Additional adversarial cases
+
+##### X1 - RECORD - Enabling selection alone leaves words joined
+
+In a separate diagnostic browser setup, I enabled selection after establishing C47. A real mouse drag and Ctrl+C then selected the rows, but the copied text joined page names and visit labels, including `Logicfirst time` and `Inputsfirst time`.
+
+The visible gap comes from layout rather than a text separator.
+
+**Picture:** `extra/X1 001-selection`.
+
+**Suspected cause:** `ui/TimingReadout.tsx`, `makeTimingReadout`, places the name and visit label in neighbouring elements without a copyable separator.
+
+##### X2 - PASS - A second successful copy gets its own feedback interval
+
+I navigated and copied again about 1.45 seconds after the first press. "Copied" was still visible about one second after the second press. The earlier clearing time did not erase the newer feedback.
+
+**Pictures:** `follow/X2 001-003`.
+
+##### X3 - FAIL, controlled - A full browser resource list hides real downloads
+
+1. Fill the browser's recorded resource list with 270 local requests.
+2. Open Tracker for the first time.
+3. Compare the server's actual responses, the drawn chart and the Timing report against fresh storage without those requests.
+
+The browser reached its 250-entry limit and reported overflow. The server still delivered Tracker's program and stylesheet successfully. The chart drew in 0.4 s.
+
+Timing omitted the downloaded 120 KB and remained at 14 files and 691 KB. The clean comparison reached 16 files and 810 KB.
+
+The report should either include the delivered files or identify the incomplete evidence.
+
+**Pictures:** `buffer/X3-busy 001-002`, `buffer/X3-normal 001-002`.
+
+**Suspected cause:** `ui/timingwindow.tsx`, `appFiles`, and `ui/timing.ts`, `downloadedBetween`, rely on the browser's finite resource list without accounting for overflow.
+
+#### Matters to reserve for the owner
+
+| IDs | Both sides observed | Decision to reserve |
+|---|---|---|
+| C2 | `pending/C2-late 002-007` shows the completed prior figure, the held submission and fresh admission. | Should a held valid press withdraw the previous completed figure? |
+| C8 | `misc/C8-13-D 001` and `misc/C8-18-D 001` show the trailing-parameter and encoded-key cases. | Which spellings are supported, and should the subtitle explain the key more generally? |
+| C16 | `misc/C16-{same,other}-D 001-006` shows retained history through held Logout and replacement after recovery. | Should anonymous history survive a change of person in the same document? The current admission behaviour and the intended future hold need separate treatment. |
+| C22, C23 | `time/C22-{tracker,leavewar}-D 001-005` and `misc/C16-same-D 001` show redirected and ordinary entry. | Should the first visible week after direct recovery qualify as "first time"? |
+| C31 | `pending/C31-held 002-003` and `finish/C31-normal 001` show the blank and genuinely drawn chart. | Should the measurement end when the cover disappears or when usable chart content appears? |
+| C39, C41 | `corners/C39-pick-{D,P}` and `finish/C41-tall-S 036-041` show the different layer behaviours. | Should Timing remain available over a blocking operation? Preserving the operation's answers is necessary either way. |
+| C43 | `follow/C43-W 001-012` and `peel/C43-days-late-W 001-004` show the keys outside Timing and inside it. | Which operation owns Escape when a genuinely newer operation remains visible but the keys stay in Timing? The precise mouse-opened case remains unproved. |
+| C47 | `first/C47-P 012,020,025` shows refusal, reopening and successful retry. | Should folding clear the refusal? It currently does. |
+| C48 | `paste/C48-pair01-paste.png` shows the newer Quals report. `paste/C48-pair00-paste.png` shows the older Logic report replacing it. | Should the newest press also own the actual clipboard when an older fallback finishes late? |
+| C51 | `edge/C51-bracket 002-004` and `time/C51 002-004` show the two sides of the limit. | A release at 119.792 s completed at 120.215 s and was reported. A later release produced no row. Is this boundary and the absence of timeout wording acceptable? |
+
+For C48, the late replacement was real pasted text. `ui/timingwindow.tsx`, `copyOut`, can perform the older fallback before `ui/TimingReadout.tsx` checks whether that answer still owns the feedback.
+
+For C51, leaving recovery and staying away preserved Inputs. Returning to the recovering page before its request finished led to a replacement sign-in document. No unrelated delayed result appeared in the observed runs.
+
+#### What only a real iPhone can settle
+
+- Native selection handles, the long-press menu and actual manual copying into another app.
+- Safari clipboard permissions and competing copy requests under native prompts.
+- The software keyboard, browser bars, safe areas and rotation while the warning and Timing are both visible.
+- Real touch behaviour during scrolling, dismissal and the first painted frame after lift.
+- Safari's actual background suspension and restoration of an existing document.
+
+WebKit and touch Chromium provide useful evidence for these cases. Neither establishes physical iPhone behaviour.
+
+**Rulings: none.**
+
+**Status:** Independent walk stopped. Host reproduction and the Sonnet sign-off walk remain outstanding. No project files changed, committed or pushed.
+
 ## The reads
