@@ -51,6 +51,21 @@ Asked after chat 465's search of the always-loaded rules for one-off and time-bo
 
 **The round is closed (18 Dec 26).** Astra writes all its rules together next, before any answer is used (D4172).
 
+## Recorded as (18 Dec 26, chat 465 — rule words by Astra, D4037)
+
+- **D4230** — answer 1: the notes rule kept for good, replacing D3430's trial.
+- **D4231** — answer 2: both waiting trials dropped (replaces D2043, narrows D885).
+- **D4232** — answer 3 and the round's last answer's 1–3: the one removal round, its readers, the handoff trim in a
+  second chat and the area file lists. Filed as [SPENT-LINES-CLEANUP], [HANDOFF-TRIM] and [AREA-PATHS-FIX].
+- **D4233** — the round's last answer's 4: the automatic check for stale lines, filed as [STALE-LINES-CHECK].
+
+Astra's drafting brief and answer, kept whole: `2026-12-18-spent-rules-astra-rules-brief.md` and
+`2026-12-18-spent-rules-astra-rules.md` beside this file. The host left out one sentence Astra drafted for the
+shipping rules and the shipping steps ("Each rule step of the 18 Dec clean-up needs his 'merge live' (D4232)").
+That one-off is stated only in the when-needed guide, so it does not load in every chat. The host also split Astra's
+general-page line for D4232: its first sentence stays on the page as the pointer, and the rest is stated in the
+when-needed guide's §The rules diet.
+
 ## Astra's independent search (18 Dec 26, after answer 1)
 
 On his ask ("Astra could u also review the same thing that opus did and come up with recommendations"), Astra searched

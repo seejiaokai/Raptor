@@ -258,6 +258,10 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [HELD-REGISTER-HEAD] — the register's head still lists, under "What it does not see", gaps the runs check (pull request 918) now partly closes: rewritten to say what is still unseen; filed as the job closed (D3441).
 - [HELD-RUNS-SETUP] — the runs check's set-up: his PC's own check job, wired and proved once his runner restarts (D1530), and four tidiness notes (D489); filed as the job closed (D3441).
 - [AL-LOOK-STALE-LINES] — scheduler-page lines still saying "until [AL-LOOK] is built", though it was built and archived 3 Dec 26; for the chat that next works on the amendment look.
+- [SPENT-LINES-CLEANUP] — his D4232: the one removal round of 18 Dec 26: about 40 loaded lines whose moment has passed, those that describe the app wrongly first; Astra writes, a fresh Fable and a fresh Astra read; skips lines open branches change; two steps, each on his "merge live"; takes in [AL-LOOK-STALE-LINES].
+- [HANDOFF-TRIM] — his D4232: the handoff's sections for work already live (about 90,000 of 104,000 characters) moved whole to the archive once their leftovers are filed; a second chat, beside the clean-up.
+- [AREA-PATHS-FIX] — his D4232: the Tracker's scroll-bar browser test loads the scheduler's rules, not the Tracker's; every listing checked; with [STALE-LINES-CHECK].
+- [STALE-LINES-CHECK] — his D4233: the document check lists stale "trial / until / not built / one-off" lines of finished jobs and live work's handoff sections; blocks only the chat whose own job just finished; after the clean-up.
 - [PAGES-FOLLOWS-MAIN] — his D3353, D3355, D3356: the GitHub link always shows `main`, rebuilt by every merge; each built job its own GitHub preview link, each link keeping its own saved data; Vercel builds `main` only. Chat 292 building it; chat 295 builds D3367 (opening a preview clears the others' test data).
 - [FULL-STORE-BOOT-WORDS] — on a browser whose storage is full, start-up stops on "TALON could not load its data — Check the connection and try again": the connection is not the cause; words to draw and put to him.
 - [PFM-RERUN-OLD] — with no pull-request lookups (D3367), re-running an OLD preview run by hand can put an older build back, or take a reopened one's preview down, until its next push; previews only.
@@ -275,7 +279,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [VERCEL-NOT-CHASED] — the shipping rule and the deploy notes still say a change is done only when live on Vercel; his D2906 leaves a refused live build, previews from GitHub.
 - [DATECAL-GLIDE-TEST-FLAKE] — the date calendar's "a glide caught, held still, then dragged" test failed on GitHub in six runs on 17 Nov 26, each passing on re-run, in its setup's 28 quick arrow presses; first find out whether the app itself loses quick presses on a slow machine, then fix (pull request 802 waits, test-only).
 - [LW-ZOOM-TEST-SLOW] — the Leave War desktop browser test "a pinch (phone) or Ctrl+scroll (desktop) zooms the whole grid down and back" timed out twice in one GitHub run (3 Nov 26, at 31.8s and 32.0s) and passed on the next commit's run; watch it (D84).
-- [REVIEW-LAYERS] — his five rulings from the review-process page (D1407–D1411): the scorecard's baseline first, then notes-only pull requests merging by themselves, the secrets scan, the security read, the reader's test set. Steps 1 (the scorecard) and 4 (the secrets scan) built 31 Oct 26, not merged; two repository settings his to approve.
+- [REVIEW-LAYERS] — his five rulings from the review-process page (D1407–D1411): the scorecard's baseline first, then notes-only pull requests merging when the shipping rules allow (D1407, D4072, D3603, D1980, D4230), the secrets scan, the security read, the reader's test set. Steps 1 (the scorecard) and 4 (the secrets scan) built 31 Oct 26, not merged; two repository settings his to approve.
 - [RD-LEFT-1108] — React Doctor's last 4 findings, in other areas' files (SansCal 1, SansDay 1, interactions 2 — the two in interactions fixed 17 Nov 26 on `claude/sched-small-fixes`) — each with its area's next batch; the 13 import cycles and People & accounts' 6 went live 8 Nov 26 (pull request 702), the Inputs and Medical 8 settled by chat 29 (pull request 707).
 - [RECORDS-MERGE-READS-443] — six leftovers of the records settle step that the reads of [RECORDS-MERGE-SAME-ADD]'s fix found and the host reproduced: a note git merges with no clash still kept twice (older, needs a design step), "look by hand" lines naming the wrong line or an unchanged one, a lone carriage return, the replay audit missing a copy kept once, a leave that could be a settle.
 - [TRK-TRIAL-TESTS] — the Tracker trial's leftovers (D1941, D1942): the tests that would let 20 written-out rulings leave the Tracker's page, D1405 to archive, the other areas — each on his word.
@@ -749,7 +753,8 @@ landing at a 125% screen and a rare redraw race; read by Astra and a fresh Opus 
 ### [READERS-RECHECK-APP] Compare the two readers again on app-code jobs (his D2042, 14 Nov 26) — OPEN, waits for 30 more app-code jobs
 **What it is:** the 7–14 Nov 26 comparison (`raptor-port/docs/superpowers/briefs/2026-11-14-readers-compared.md`) found both readers worth keeping, but only 8 of its 42 jobs were app code — too few to say whether one reader is enough for a small app change. **When:** once 30 more app-code jobs since 14 Nov 26 have both Astra's and the fresh Opus reader's reports saved in that folder. **How:** the same count — per job, what both found, what only one found, what was confirmed (red-first) and fixed — split by the size of the change; then put to him with a recommendation. Nothing about the readers changes before his answer.
 
-### [AGENT-BROWSER-TRIAL] Trial Vercel's agent-browser on one short walk (his D2043, 14 Nov 26, chat 77) — OPEN, after the jobs in hand
+### [AGENT-BROWSER-TRIAL] Trial Vercel's agent-browser on one short walk (his D2043, 14 Nov 26, chat 77) — DROPPED 18 Dec 26 (D4231)
+**Dropped 18 Dec 26 on his word (D4231), without a trial.** Nothing for Vercel's agent-browser is installed or adopted without his word.
 **What it is:** a free browser tool for AI agents (github: vercel-labs/agent-browser) that gives every button and box a short label so the agent clicks by label, not by reading screenshots. **The job:** read it at its source (D486: good practices fused into our own guides, never installed whole without his word); time one short walk done with it against the same walk done the usual way (a Playwright script, the host's own browser), counting tokens and time; say what it would and would not replace — the deciding pictures stay either way (D1271). **Done when:** he has the difference in one short report and has said whether to use it.
 
 ### [READER-COMPACT-HANDOFF] A blind reader that compacts is handed the host's handoff block (skill note 888, 8 Nov 26)
@@ -1291,6 +1296,52 @@ windows (the phone carries the sheet; its body scrolls a covered box), drawn for
 
 ### [AL-LOOK-STALE-LINES] Scheduler-page lines still waiting on a built job (found 8 Dec 26, chat 322)
 **What:** lines on `.claude/rules/decisions/scheduler.md` still say "until [AL-LOOK] is built", though [AL-LOOK] was built and archived 3 Dec 26. **To do:** the chat that next works on the amendment look rewrites each to the rule as it stands, citing the ruling that built it (D201), read by one fresh reader.
+
+### [SPENT-LINES-CLEANUP] The one removal round of 18 Dec 26: loaded rule lines whose moment has passed (his D4232, chat 465) — OPEN
+**His ruling:** D4232 (18 Dec 26). **What:** clean the loaded lines that two searches of 18 Dec 26 found: spent one-off
+permissions, expired trials, "until X" / "not built" / "waiting for his approval" lines where X happened, finished jobs'
+history inside live rules, and citations of rulings already archived as spent. The searches are chat 465's (summarised
+in `raptor-port/docs/superpowers/briefs/2026-12-18-spent-rules-round-answers.md`, "The round") and Astra's blind one
+(`raptor-port/docs/superpowers/briefs/2026-12-18-spent-rules-astra.md`, sections A, C and D, about 40 lines). It takes in
+[AL-LOOK-STALE-LINES]. **How (D4232):**
+- Lines that describe the app wrongly come first.
+- Re-check each line against the records before it moves; the host has confirmed only the four pull requests Astra left.
+- Tell each open chat first; it carries on. Skip any line an open branch is changing now, and clean it once that branch
+  merges. Checked 18 Dec 26: `claude/draft-count-handover-360` changes the general page near line 65 and the scheduler
+  page's amendment lines (about 454–485). `claude/pc-places-book-391` changes the general page's lines 92, 144 and 169
+  and the shipping rules' checks lock. The multi-squadron batch `claude/msq-b1-screens-135` changes nearly every page.
+- Step 1 covers the general page, the shipping rules and the project guide. Step 2 covers the area pages. Each step goes
+  live on his "merge live".
+- Astra rewrites each line. A fresh, blind Fable checks each for changed meaning in the fresh Opus seat, and a fresh Astra
+  reads too (the agent's reading). Opus hosts, checks each line against the records and records it.
+- Spent rulings are archived by the usual method; nothing is deleted. Raise a page's limit only as a line needs it (D3601).
+**Estimate told him:** steps 1 and 2, about 2–3 hours each.
+
+### [HANDOFF-TRIM] The handoff notes trimmed to what the next chat needs (his D4232, 18 Dec 26, chat 465) — OPEN, a second chat
+**What:** on 18 Dec 26, `HANDOFF.md`'s `## Now` held 17 sections and about 104,000 characters. About 13 of them,
+roughly 90,000 characters, were about work already live: the largest, about the Documents pictures, was about 46,000
+characters, live since 4 Dec. The document check already notes each merged branch's section. **To do, in a second chat
+running beside the rules clean-up (D4232):** for each section whose work is live, file every open leftover in this
+backlog, then move the section whole to the archive (`backlog-archive.mjs --move`, a pointer left where needed). Every
+section of a chat still working stays. Notes only, under the ordinary notes rule (D4230). **Estimate told him:** about
+1½–2 hours.
+
+### [AREA-PATHS-FIX] Each file loads the rules page of the area it belongs to (his D4232, 18 Dec 26, chat 465) — OPEN
+**What:** the scheduler page's file list (`.claude/rules/decisions/scheduler.md`, its `paths:`) names
+`raptor-port/e2e/trk-scrollbars.spec.ts`, the Tracker's scroll-bar browser test. Opening it therefore loads the
+scheduler's rules, about 140,000 characters, and not the Tracker's. **To do (D4232):** move that test to the Tracker
+page's list. Check every other listing the same way, keeping every area a file truly crosses. Adjust the document check,
+which today expects each browser test to load the scheduler or Leave War page. Read by two (a script and rule-file
+change), on his "merge live". Done after the rules clean-up and together with [STALE-LINES-CHECK], since both change the
+document check.
+
+### [STALE-LINES-CHECK] An automatic check for stale lines (his D4233, 18 Dec 26, chat 465) — OPEN, after the clean-up
+**What (D4233):** at each turn's end the document check lists two kinds of leftover: loaded rule lines tied to finished
+jobs that still say "trial", "until", "not built" or "one-off", and `HANDOFF.md` `## Now` blocks whose work is already
+live. It removes nothing. It blocks only the chat whose own job just finished; every other leftover is a warning. It
+starts after [SPENT-LINES-CLEANUP] and [HANDOFF-TRIM], from a clean slate. It extends the existing note about merged
+branches' blocks. **Open design point, the builder's:** how a line is tied to a finished job — by the ruling numbers or
+item ids it cites, checked against the archive. Read by two, on his "merge live".
 
 ### [PLAN-AHEAD-ACTIVE] Planning a man ahead of the date he joins the active pool (his D2344, D2345, 23 Nov 26; filed 8 Dec 26, chat 322, by D3434)
 
@@ -3076,7 +3127,8 @@ design short form, each whole. Then options for which of them stop loading there
 **READ 13 Oct 26 (his second ask: "Can u read online on skills similar to this, is it worth installing") — the record: `raptor-port/docs/superpowers/briefs/2026-10-13-writing-skills-research.md`.** Both Strunk-based skills are a 1918 essay guide with "omit needless words" as a headline and no test — the instruction that caused the day's over-cut notes; the two UX-writing skills add little the design guide's §1 does not hold. Worth taking, as TESTS not maxims: a shortened note stays a full sentence; only four named kinds of word may be cut; swap before deleting; never trade a named thing for "it"; a fresh-reader test with set questions; "left whole" a proper result; no word count as a goal — eleven in all, with the day's notes 579 and 580. **Next, on his word:** draft them into the design guide's §1 and the wording method, one line in the plain-language rule; an independent read (D70); his approval. Nothing is installed.
 **He asked (13 Oct 26, after sending the first shorter wordings back as "too summarised" — D825):** *"Is there a language skill u can download online to improve how you write clearly"*. **Told to him:** yes, several exist; the day's fault was a rule not applied (a shorter version must not change what the original meant — D138), not a missing skill; and by his standing practice nothing outside is installed whole (D486, D491, D812) — the best are read at the source and their good parts written into our own guides, read before he approves the wording (D70). **To do:** read two or three at the source, the Strunk-based "write-concisely" of `neolabhq/context-engineering-kit` first (found by one web search, 13 Oct 26 — a registry's summary, not yet read; its own listing calls Strunk "occasionally dated"), and anything better found then; bring him the pieces worth taking for `.claude/rules/plain-language.md` and the design guide's §1 — with the day's two lessons already in the working notes (579, 580): show the exact words cut, and read each rewrite cold. No app change.
 
-### [OVERNIGHT-RETRY-TRIAL] One /overnight run tries the setting that keeps retrying when the service is overloaded (his D885, 15 Oct 26) — OPEN, for the next night he runs /overnight
+### [OVERNIGHT-RETRY-TRIAL] One /overnight run tries the setting that keeps retrying when the service is overloaded (his D885, 15 Oct 26) — DROPPED 18 Dec 26 (D4231)
+**Dropped 18 Dec 26 on his word (D4231), without a trial.** The instruction to ask him to type `/reload-skills` if a working guide seems missing after compaction stands (D885).
 **His yes (D885).** For that one night: before the run starts, add `"CLAUDE_CODE_RETRY_WATCHDOG": "1"` to the `env` block
 of the MAIN folder's `.claude/settings.json` (the app reads settings from there — `[MAIN-CHECKOUT-STALE]`), committed on
 the night's branch; in the morning read the run's record for any wait the setting rode out, and confirm no real failure
