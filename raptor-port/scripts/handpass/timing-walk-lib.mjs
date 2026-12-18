@@ -2,6 +2,7 @@
    A small server of the BUILT app (compressed, an ETag and "check again each time" as Vercel answers static files, so
    the readout's kept-files and downloaded rows meet real answers), real browsers, and the readers of the window.
    Settings from the first line (docs/walk-scripts.md §1): TW_DIST the build folder, TW_OUT the picture folder. */
+import { finishWalk } from './walk-late.mjs'
 import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -13,9 +14,37 @@ import { createRequire } from 'node:module'
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const ROOT = path.resolve(HERE, '../..')
 process.env.TW_DIST ||= path.join(ROOT, 'dist')
-process.env.TW_OUT ||= path.join(ROOT, 'docs/img/handpass/2026-11-24-timing-readout/walk1')
 export const DIST = process.env.TW_DIST
-export const OUT = process.env.TW_OUT
+const DEFAULT = 'D:/raptor-work/475/walks/2026-12-18-timing-readout'
+export let OUT
+
+// A caller names a NEW directory. Default runs and filtered re-runs never share a directory.
+function outputDir() {
+  const target = path.resolve(process.env.TW_OUT || DEFAULT)
+  const inside = (dir, root) => {
+    const rel = path.relative(root, dir)
+    return !rel || (!path.isAbsolute(rel) && !rel.startsWith('..'))
+  }
+  // Check the existing parent too, so a junction cannot route pictures into a checkout.
+  let parent = target
+  while (!fs.existsSync(parent)) {
+    need(path.dirname(parent) !== parent, 'No drive for ' + target)
+    parent = path.dirname(parent)
+  }
+  const real = path.resolve(fs.realpathSync.native(parent), path.relative(parent, target))
+  for (const dir of [target, real]) {
+    need(!inside(dir, path.dirname(ROOT)) && !/2026-11|[\\/]202611/i.test(dir), 'Unsafe TW_OUT ' + dir)
+    need(/^D:[\\/]raptor-work[\\/][^\\/]+[\\/]walks[\\/].+/i.test(dir), 'Use D:/raptor-work/<chat>/walks/<job>/<new run>')
+  }
+  if (process.env.TW_OUT) {
+    fs.mkdirSync(path.dirname(target), { recursive: true })
+    fs.mkdirSync(target)
+    return target
+  }
+  fs.mkdirSync(target, { recursive: true })
+  return fs.mkdtempSync(path.join(target, 'run-'))
+}
+
 const req = createRequire(path.join(ROOT, 'package.json'))
 export const { chromium, webkit } = req('playwright')
 
@@ -29,7 +58,7 @@ export function serve(dist = DIST) {
     let p = decodeURIComponent(q.url.split('?')[0])
     if (p === '/' || !path.extname(p)) p = '/index.html'
     const f = path.join(dist, p)
-    if (!f.startsWith(dist) || !fs.existsSync(f)) { hits.push({ p, st: 404 }); s.writeHead(404); s.end(); return }
+    if (!f.startsWith(dist + path.sep) || !fs.existsSync(f)) { hits.push({ p, st: 404 }); s.writeHead(404); s.end(); return }
     let body = gz.get(f)
     if (!body) { body = zlib.gzipSync(fs.readFileSync(f)); gz.set(f, body) }
     const etag = '"' + crypto.createHash('md5').update(body).digest('hex').slice(0, 16) + '"'
@@ -38,44 +67,186 @@ export function serve(dist = DIST) {
     s.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'content-encoding': 'gzip', 'cache-control': 'public, max-age=0, must-revalidate', etag })
     s.end(body)
   })
-  return new Promise(r => server.listen(0, '127.0.0.1', () => r({ base: 'http://localhost:' + server.address().port, hits, close: () => new Promise(c => server.close(c)) })))
+  return new Promise((r, reject) => server.on('error', reject).listen(0, '127.0.0.1', () => r({ base: 'http://localhost:' + server.address().port, hits, close: () => new Promise(c => server.close(c)) })))
 }
 
 export const DESK = { viewport: { width: 1366, height: 768 } }
 export const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }
 
-/* the press's own moment, read inside the page (the guide's §5: a response is timed from the press) — the click's or
-   the Enter's own time stamp, the moment the browser received it, so a press the busy page heard late is counted whole
-   (the first run's lesson: a watch started by a later call from here began only once the busy page let it in) */
-export const PRESS = `(() => { const w = window; w.__tw = { press: null, done: null, want: null };
-  addEventListener('click', e => { w.__tw.press = e.timeStamp }, true);
-  addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') w.__tw.press = e.timeStamp }, true);
-  const ready = p => {
-    const s = document.getElementById('page-' + p)
-    if (!s || !s.classList.contains('on') || s.hasAttribute('aria-busy')) return false
-    if (document.querySelector('.pgclaw:not(.gone)')) return false
-    if (p === 'viewsched' && !document.querySelector('#page-viewsched.on #vWeek .day')) return false
-    return true
-  };
-  /* armed BEFORE the press: every frame from then on looks, as the readout's own stopwatch does */
-  w.__tw.arm = p => { const gen = (w.__tw.gen = (w.__tw.gen || 0) + 1); w.__tw.done = null; w.__tw.press = null;
-    const tick = () => { if (gen !== w.__tw.gen) return;
-      if (w.__tw.press == null || !ready(p)) { requestAnimationFrame(tick); return }
-      requestAnimationFrame(() => requestAnimationFrame(() => { if (gen === w.__tw.gen) w.__tw.done = Math.round(performance.now() - w.__tw.press) })) };
-    requestAnimationFrame(tick) } })()`
+export const NAMES = { viewsched: 'View-only Sched', editsched: 'Edit Schedule', inputs: 'Inputs', quals: 'Quals', logic: 'Logic', leavewar: 'Leave War', tracker: 'Tracker', help: 'Help', admin: 'Admin' }
+export const WIN = '#timingRoot .timingwin'
+export const PILL = '#timingRoot .timing-pill'
+export const X = WIN + ' .win-x'
+export const COPY = WIN + ' .win-tools button'
+export const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+export function need(ok, why) { if (!ok) throw Error(why) }
+
+// A fresh, single-use clock. The menu opener is not the destination press. Recheck at the final frame.
+export const PRESS = `(() => {
+  const clock = window.__tw = { gen: 0 }
+  const capture = e => {
+    if (clock.want && clock.press == null && e.isTrusted) clock.press = e.timeStamp
+  }
+  addEventListener('click', capture, true)
+  addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') capture(e) }, true)
+  clock.arm = p => {
+    const gen = ++clock.gen
+    clock.want = p
+    clock.press = clock.done = null
+    const ready = () => {
+      const s = document.getElementById('page-' + p)
+      return s?.classList.contains('on') && s.getClientRects().length &&
+        !s.hasAttribute('aria-busy') && !s.querySelector('[data-testid="page-load-fail"]') &&
+        !document.querySelector('.pgclaw:not(.gone)') &&
+        (p !== 'viewsched' || s.querySelector('#vWeek .day')) &&
+        (p !== 'editsched' || s.querySelector('#eWeek .day')) &&
+        (p !== 'tracker' || s.querySelector('#board *, #trk-nocourse'))
+    }
+    function tick() {
+      if (gen !== clock.gen) return
+      if (clock.press == null || !ready()) return requestAnimationFrame(tick)
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (gen !== clock.gen) return
+        if (!ready()) return requestAnimationFrame(tick)
+        clock.done = Math.round(performance.now() - clock.press)
+      }))
+    }
+    requestAnimationFrame(tick)
+  }
+})()`
+
+// Each driver declares its whole inventory before opening any browser. Even a stopped run
+// has a result for each requested step. Measurement-only steps must opt into RECORD.
+const steps = new Map()
+export function step(id, checks, run, record = false) {
+  need(!steps.has(id), 'Duplicate step ' + id)
+  steps.set(id, { id, checks: checks.split(' '), run, record })
+}
+
+export function verdict({ id, checks, record }, evidence, errors) {
+  const missing = checks.filter(k => !Object.hasOwn(evidence, k))
+  if (!checks.length || missing.length || checks.some(k => !k) || new Set(checks).size !== checks.length)
+    errors.push('Checks not run or invalid declaration: ' + missing.join(', '))
+  const values = Object.values(evidence)
+  if (!values.length || values.some(e => typeof e.ok !== 'boolean' || typeof e.note !== 'string' ||
+      !e.note.trim() || /^(?:[-–—]|\[\s*\])$/.test(e.note.trim()))) errors.push('Missing observation')
+  const v = errors.length ? 'INCOMPLETE' : values.some(e => !e.ok) ? 'FAIL' : record ? 'RECORD' : 'PASS'
+  return { id, v, evidence, errors }
+}
+
+export function summary(results) {
+  const counts = { PASS: 0, FAIL: 0, INCOMPLETE: 0, RECORD: 0 }
+  for (const r of results) counts[r.v]++
+  const code = !results.length || counts.FAIL || counts.INCOMPLETE ? 1 : 0
+  console.log(Object.entries(counts).map(([k, n]) => k + ' ' + n).join(' / ') + ' · exit ' + code)
+  return code
+}
+
+let active
+export function judge(key, ok, note) {
+  need(active.checks.includes(key) && !Object.hasOwn(active.evidence, key), 'Undeclared or repeated check ' + key)
+  active.evidence[key] = { ok, note }
+}
+export function browserError(message) { active?.errors.push(message) }
+
+export async function runStep(spec, srv, dir) {
+  const evidence = Object.create(null), errors = []
+  active = { ...spec, evidence, errors, contexts: new Set(), browsers: new Set(), dir, shot: 0 }
+  try {
+    need(spec.run && srv, 'Step not run')
+    await spec.run({ srv, base: srv.base, dir })
+  } catch (e) { errors.push(String(e).slice(0, 650)) }
+  finally {
+    for (const resource of [...active.contexts, ...active.browsers]) {
+      try { await resource.close() } catch (e) { errors.push(String(e)) }
+    }
+    active = null
+  }
+  return verdict(spec, evidence, errors)
+}
+
+export function scenario(id, checks, size, fn, { engine = 'chromium', launch, cpu, record } = {}) {
+  step(id, checks, async args => {
+    const browser = await browserOf(engine, launch)
+    await fn({ ...args, ...await fresh(browser, size, { cpu }) })
+  }, record)
+}
+
+export async function walk(name, inventory, excluded = []) {
+  const only = process.env.ONLY?.split(',').map(s => s.trim()).filter(s => !excluded.includes(s))
+  const expected = inventory.split(' ')
+  const selected = only ? [...new Set(only.flatMap(k => {
+    if (k === 'W1' && expected.includes('W1d')) return ['W1', 'W1d']
+    const match = expected.includes(k) ? [k] : expected.filter(id => k && id.startsWith(k + '-'))
+    return match.length ? match : [k]
+  }))] : expected
+  const results = []
+  if (!selected.length) return finishWalk(summary(results))
+  let srv
+  try {
+    console.log('Timing walk 2026-12-18 · ' + name)
+    OUT = outputDir()
+    console.log('Output ' + OUT)
+    srv = await serve()
+    for (const id of selected) {
+      const spec = steps.get(id)
+      if (!spec || !expected.includes(id)) continue
+      const dir = path.join(OUT, id)
+      fs.mkdirSync(dir)
+      results.push(await runStep(spec, srv, dir))
+    }
+  } catch (e) {
+    results.push({ id: 'setup', v: 'INCOMPLETE', errors: [String(e)] })
+  } finally {
+    try { await srv?.close() } catch (e) { results.push({ id: 'server', v: 'INCOMPLETE', errors: [String(e)] }) }
+  }
+  for (const id of new Set([...selected, ...[...steps.keys()].filter(k => !expected.includes(k))])) {
+    if (!results.some(r => r.id === id)) results.push({ id, v: 'INCOMPLETE', errors: ['Unknown or unrun step'] })
+  }
+  if (OUT) {
+    try { fs.writeFileSync(path.join(OUT, name + '.json'), JSON.stringify(results, null, 2), { flag: 'wx' }) }
+    catch (e) { results.push({ id: 'report', v: 'INCOMPLETE', errors: [String(e)] }) }
+  }
+  for (const r of results) {
+    console.log(r.v, r.id, r.errors.join(' | '))
+    for (const [key, e] of Object.entries(r.evidence || {})) console.log(' ', key, e.ok, e.note)
+  }
+  await finishWalk(summary(results))
+}
 
 export async function browserOf(kind = 'chromium', opts = {}) {
-  const b = kind === 'webkit' ? webkit : chromium
-  return b.launch({ headless: true, ...opts })
+  const b = await (kind === 'webkit' ? webkit : chromium).launch({ headless: true, ...opts })
+  active?.browsers.add(b)
+  return b
 }
-/** A fresh browser context (nothing kept from another scenario), its page, the errors it shows, and the developer protocol. */
+
+const touch = new WeakSet()
 export async function fresh(browser, size = DESK, { cpu = 1 } = {}) {
   const ctx = await browser.newContext({ ...size })
+  active?.contexts.add(ctx)
+  const errors = active?.errors || []
+  ctx.on('page', page => {
+    if (size.hasTouch) touch.add(page)
+    page.on('crash', () => errors.push('Browser page crashed'))
+    const refused = text => [...(expectedRefusals.get(page) || [])].some(url =>
+      ['Failed to fetch dynamically imported module: ', 'TypeError: Failed to fetch dynamically imported module: ']
+        .some(prefix => text.split('\n')[0] === prefix + url))
+    page.on('pageerror', e => { if (!refused(e.message)) errors.push(String(e)) })
+    page.on('console', m => {
+      if (m.type() !== 'error') return
+      const url = m.location().url
+      if (refused(m.text())) return
+      if (expectedRefusals.get(page)?.has(url) && /Failed to load resource.*ERR_FAILED/.test(m.text())) return
+      errors.push('console: ' + m.text())
+    })
+    page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()) })
+    page.on('requestfailed', r => {
+      if (!expectedRefusals.get(page)?.has(r.url()) || r.failure()?.errorText !== 'net::ERR_FAILED')
+        errors.push(r.url() + ' ' + r.failure()?.errorText)
+    })
+  })
   await ctx.addInitScript(PRESS)
   const page = await ctx.newPage()
-  const errors = []
-  page.on('pageerror', e => errors.push(String(e).slice(0, 160)))
-  page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 160)) })
   let cdp = null
   if (browser.browserType().name() === 'chromium') {
     cdp = await ctx.newCDPSession(page)
@@ -83,55 +254,112 @@ export async function fresh(browser, size = DESK, { cpu = 1 } = {}) {
   }
   return { ctx, page, errors, cdp }
 }
-
-export const sleep = ms => new Promise(r => setTimeout(r, ms))
-let shotN = 0
-export function shotDir(sub) {
-  const d = path.join(OUT, sub)
-  fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); shotN = 0
-  return d
+const expectedRefusals = new WeakMap()
+export async function refuseLeaveWar(page) {
+  const urls = new Set()
+  expectedRefusals.set(page, urls)
+  let count = 0
+  const pattern = /LeaveWarPage-[^/]*\.js/
+  const abort = async route => {
+    urls.add(route.request().url())
+    count++
+    await route.abort('failed')
+  }
+  await page.route(pattern, abort)
+  return { count: () => count, allow: async () => { await page.unroute(pattern, abort); urls.clear() } }
 }
+
 export async function pic(page, dir, name, clip) {
-  const f = path.join(dir, String(++shotN).padStart(2, '0') + '-' + name + '.png')
+  const f = path.join(dir, String(++active.shot).padStart(2, '0') + '-' + name + '.png')
   await page.screenshot({ path: f, ...(clip ? { clip } : {}) })
-  return path.relative(ROOT, f).replace(/\\/g, '/')
+  return f
+}
+export async function press(page, target, opts) {
+  const el = typeof target === 'string' ? page.locator(target) : target
+  if (!touch.has(page)) return el.click(opts)
+  await el.tap(opts)
+  if (active?.dir) await pic(page, active.dir, 'tap')
+}
+export async function shown(page, sel) {
+  const el = page.locator(sel)
+  await el.waitFor({ state: 'visible' })
+  return el
+}
+export const gone = (page, sel) => page.locator(sel).waitFor({ state: 'hidden' })
+export const frames = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))))
+export async function hit(page, sel) {
+  return (await shown(page, sel)).evaluate(e => {
+    const r = e.getBoundingClientRect()
+    const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+    return !!at && e.contains(at)
+  })
+}
+export async function tabTo(page, sel, reverse = false) {
+  await shown(page, sel)
+  for (let n = 1; n <= 300; n++) {
+    await page.keyboard.press(reverse ? 'Shift+Tab' : 'Tab')
+    if (await page.locator(sel + ':focus').count()) return n
+  }
+  throw Error('Keyboard never reached ' + sel)
 }
 
-/* ---------------------------------------------------------------------------------------------------- the app */
 export async function signIn(page, who = 'ad', lands = 'viewsched') {
-  await page.waitForSelector('#luser', { state: 'visible', timeout: 120000 })
   await page.fill('#luser', who)
   await page.fill('#lpass', who === 'ad' ? 'a' : who)
   await armOutside(page, lands)
-  await page.click('#loginForm button[type=submit]')
+  await press(page, '#loginForm button[type=submit]')
 }
-/** The outside stopwatch: from the press (as the browser received it) to the second frame after the page is the one on
- *  screen, nothing loading over it — the speed plan's own end (§How it was measured), watched inside the page from
- *  before the press. For the week: its days drawn. Arm it, press, then read it. */
+export async function replaced(page, control) {
+  await page.evaluate(() => { window.__oldTimingDocument = true })
+  await Promise.all([
+    page.waitForEvent('framenavigated', frame => frame === page.mainFrame()),
+    press(page, control),
+  ])
+  await shown(page, '#loginForm #luser')
+  need(await page.evaluate(() => !window.__oldTimingDocument), 'Still on the old document')
+  await shown(page, WIN + ', ' + PILL)
+}
 export const armOutside = (page, p) => page.evaluate(p => window.__tw.arm(p), p)
-export async function outsideTime(page, _p, ms = 120000) {
-  await page.waitForFunction(() => window.__tw.done != null, null, { timeout: ms, polling: 50 })
-  return page.evaluate(() => window.__tw.done)
+export async function outsideTime(page, p, ms = 120000) {
+  need(await page.evaluate(p => window.__tw.want === p, p), 'No new clock armed for ' + p)
+  await page.waitForFunction(p => window.__tw.want === p && window.__tw.done != null, p, { timeout: ms })
+  const t = await page.evaluate(() => {
+    window.__tw.want = null
+    return window.__tw.done
+  })
+  need(Number.isFinite(t) && t > 0, 'No time for ' + p)
+  return t
 }
-export async function openBy(page, p, door = 'top') {
+export async function openBy(page, p, door = touch.has(page) ? 'drawer' : 'top') {
+  const drawer = door === 'drawer'
+  const link = (drawer ? '#drawer.open #drawerNav' : '#topnav') + ' a[data-page="' + p + '"]'
+  if (drawer) await press(page, '#burger')
+  if (door === 'key') await tabTo(page, link)
   await armOutside(page, p)
-  if (door === 'drawer') {
-    await page.click('#burger')
-    await page.waitForSelector('#drawer.open #drawerNav a[data-page="' + p + '"]', { state: 'visible' })
-    await page.click('#drawerNav a[data-page="' + p + '"]')
-  } else if (door === 'key') {
-    await page.focus('#topnav a[data-page="' + p + '"]')
-    await page.keyboard.press('Enter')
-  } else await page.click('#topnav a[data-page="' + p + '"]')
+  if (door === 'key') await page.keyboard.press('Enter')
+  else await press(page, link)
+  if (drawer) await gone(page, '#drawer.open')
+}
+export async function visit(page, p, door) {
+  await openBy(page, p, door)
+  return outsideTime(page, p)
+}
+export async function start(page, base, who = 'ad', query = '?timing') {
+  await page.goto(base + '/' + query)
+  await signIn(page, who)
+  const ms = await outsideTime(page, 'viewsched')
+  if (query.includes('timing')) await shown(page, touch.has(page) ? PILL : WIN)
+  return ms
 }
 
-/* ------------------------------------------------------------------------------------------------- the window */
 export async function readout(page) {
   return page.evaluate(() => {
     const root = document.getElementById('timingRoot')
-    const win = root && root.querySelector('.timingwin')
-    const pill = root && root.querySelector('.timing-pill')
-    const rows = win ? [...win.querySelectorAll('.tm-r')].map(r => {
+    const visible = el => el && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0 &&
+      getComputedStyle(el).visibility === 'visible' && !el.closest('[hidden]') ? el : null
+    const win = visible(root?.querySelector('.timingwin'))
+    const pill = visible(root?.querySelector('.timing-pill'))
+    const rows = win ? [...win.querySelectorAll('.tm-r')].filter(visible).map(r => {
       const sp = r.querySelector('span'), i = sp && sp.querySelector('i')
       return { label: (sp ? [...sp.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('') : '').trim(), tag: i ? i.textContent.trim() : '', value: (r.querySelector('b') || {}).textContent || '' }
     }) : []
@@ -139,59 +367,193 @@ export async function readout(page) {
     return { root: !!root, open: !!win, pill: pill ? pill.textContent : null, rows, win: box(win), pillBox: box(pill), empty: win ? [...win.querySelectorAll('.tm-empty')].map(e => e.textContent) : [] }
   })
 }
-export const row = (r, label) => r.rows.find(x => x.label === label)
-export const pageRows = r => { const i = r.rows.findIndex(x => x.label === 'Sign in pressed → week shown'); const j = r.rows.findIndex(x => x.label === 'Brief freezes'); return r.rows.slice(i + 1, j) }
-/** wait until the window has a page row more than `n` (the readout re-draws as a result is handed over) */
-export async function waitRows(page, n, ms = 30000) {
-  const t = Date.now()
-  while (Date.now() - t < ms) { const r = await readout(page); if (pageRows(r).length > n) return r; await sleep(150) }
-  return readout(page)
+const START = ['Site answered', 'App loaded', 'Sign-in shown', 'Sign in pressed → week shown']
+const END = ['Brief freezes', 'Longest freeze', 'App files used', 'Kept from an earlier visit', 'Processor · memory', 'Screen · browser']
+export function row(r, label) {
+  const found = r.rows.find(x => x.label === label)
+  need(r.open && found?.value.trim() && !/^[-–—]$/.test(found.value.trim()), 'Missing row ' + label)
+  return found
+}
+export function pageRows(r) {
+  need(r.open && r.rows.length >= START.length + END.length, 'Timing folded or rows missing')
+  for (const [i, label] of [...START, ...END].entries()) {
+    row(r, label)
+    need(r.rows[i < START.length ? i : r.rows.length - 10 + i].label === label, 'Unexpected row order at ' + label)
+  }
+  const rows = r.rows.slice(START.length, -END.length)
+  need(rows.length || r.empty.includes('No page opened yet'), 'No page rows or empty-state message')
+  for (const x of rows) need(Object.values(NAMES).includes(x.label) && /^(first time|opened before)/.test(x.tag) &&
+    /^(under )?\d+\.\d s$/.test(x.value), 'Incomplete page row ' + JSON.stringify(x))
+  return rows
+}
+export async function until(read, what, ms = 30000) {
+  const end = Date.now() + ms
+  do {
+    const result = await read()
+    if (result) return result
+    await sleep(50)
+  } while (Date.now() < end)
+  throw Error('Timed out waiting for ' + what)
+}
+// At 30 the count stands still. Require a new top and the prior rows shifted by one.
+export async function waitRows(page, before, ms = 30000, label) {
+  const previous = Array.isArray(before) ? before : null
+  const n = previous ? previous.length : before
+  need(Number.isInteger(n) && n >= 0 && (n < 30 || previous), 'Need the earlier rows at the cap')
+  return until(async () => {
+    const r = await readout(page)
+    if (!r.open) return
+    const now = pageRows(r)
+    if (!now.length || (label && now[0].label !== label)) return
+    if (n < 30) {
+      if (now.length <= n) return
+      if (previous && n && JSON.stringify(now.slice(-n)) !== JSON.stringify(previous)) return
+      return r
+    }
+    if (now.length === 30 && JSON.stringify(now) !== JSON.stringify(previous) &&
+        JSON.stringify(now.slice(1)) === JSON.stringify(previous.slice(0, 29))) return r
+  }, 'a fresh ' + (label || 'page') + ' row after ' + n, ms)
+}
+export async function navigate(page, p, door) {
+  const before = pageRows(await readout(page))
+  const ms = await visit(page, p, door)
+  const rows = pageRows(await waitRows(page, before, 30000, NAMES[p]))
+  need(rows.length === Math.min(30, before.length + 1), 'Wrong row count after ' + p + ': ' + rows.length)
+  return { ms, rows, top: rows[0] }
 }
 export async function openWindow(page) {
+  await shown(page, WIN + ', ' + PILL)
+  if (!await page.locator(WIN).isVisible()) await press(page, PILL)
+  await shown(page, WIN)
+  await shown(page, WIN + ' .tm-body')
+  await frames(page)
   const r = await readout(page)
-  if (!r.open && r.pill != null) { await page.click('#timingRoot .timing-pill'); await page.waitForSelector('#timingRoot .timingwin') }
+  pageRows(r)
+  return r
+}
+export async function fold(page) {
+  await press(page, X)
+  await shown(page, PILL)
+  await gone(page, WIN)
+}
+export async function copyAll(page) {
+  const btn = await shown(page, COPY)
+  need((await btn.innerText()).trim() === 'Copy all', 'Missing Copy all')
+  await press(page, btn)
+  await page.waitForFunction(s => document.querySelector(s)?.textContent === 'Copied' ||
+    document.querySelector('#timingRoot .tm-refused'), COPY)
+  return (await btn.innerText()).trim()
+}
+export async function escape(page) {
+  await page.keyboard.press('Escape')
+  await frames(page)
 }
 /** What lies on top at a point — a press there lands on it (the order's §6, a floating surface) */
 export function topAt(page, x, y) {
   return page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); if (!e) return null; const w = e.closest('.floatwin, .timing-pill, .drawer, .modal, [role=dialog], #schedBoard, .save-band, .ssband, header, nav'); return (w ? (w.id || w.className.toString().split(' ').join('.')) : '') + ' > ' + e.tagName + (e.id ? '#' + e.id : '') + '.' + String(e.className).split(' ').join('.') }, [x, y])
 }
 
-/* ------------------------------------------------------------------------------------------------- the fixture */
-/** An ALL AVAIL line on Saturday (day 5 of the seeded week), made through the board's own controls — the everything
- *  day's own steps (fixture.mjs, the order's §7.1, §7.7): the demo week has none, so the week shows no "who's available"
- *  count to open ALL AVAIL from (chat 164's W19 (c), W20 two windows — the premise missed). The Timing window is folded
- *  while it is built (it stands over the board's corner) and opened again after. */
-export async function allAvailDay(page, di = 5) {
-  const { tap, type, put, board } = await import('./lib.mjs')
-  const wasOpen = !!(await page.$('#timingRoot .timingwin'))
-  if (wasOpen) await page.click('#timingRoot .timingwin .win-x')
-  await board(page, di)
-  await tap(page, `[data-padd="${di}"]`)
-  await type(page, `[data-bfld="ap:${di}.0.prog"]`, 'FAMILY DAY')
-  await type(page, `[data-bfld="ap:${di}.0.str"]`, '10:00')
-  await type(page, `[data-bfld="ap:${di}.0.end"]`, '14:00')
-  const got = await put(page, `[data-fill="a:${di}.0.+"]`, ['allavail'])
-  await page.click('#sbDone'); await sleep(600)
-  if (wasOpen && await page.$('#timingRoot .timing-pill')) await page.click('#timingRoot .timing-pill')
-  return got
+
+export const BOARD = '#schedBoard:not([hidden])'
+export const DONE = BOARD + ' #sbDone'
+export const EDITOR = '.floatwin[data-winid="inputedit"]:visible:has(#inpEditPop.inped-win:visible)'
+export async function board(page, di) {
+  if (!await page.locator('#page-editsched.on').count()) await visit(page, 'editsched')
+  const door = await shown(page, '#eWeek .sb-open[data-sbday="' + di + '"]')
+  const date = (await door.textContent()).split(' · ')[0].trim()
+  need(date && !await page.locator(BOARD).count(), 'Expected a date and closed board')
+  await press(page, door)
+  await shown(page, BOARD)
+  await shown(page, DONE)
+  const actual = (await page.locator(BOARD + ' #sbDate').textContent()).trim()
+  need(actual === date, 'Board day ' + actual + ' expected ' + date)
+  return date
 }
-/** The Inputs page's calendar shown and an input bar in sight: the calendar opens on the computer's own month, the demo's
- *  inputs are in July 26 (the seeded week), so a month back at a time until one shows; null when none */
-export async function inputBar(page) {
-  if ((await page.getAttribute('#inCalBtn', 'aria-pressed').catch(() => null)) !== 'true') { await page.click('#inCalBtn'); await sleep(600) }
-  for (let i = 0; i < 8; i++) {
-    const bar = page.locator('#inpCal .ib-bar:visible').first()
-    if (await bar.count()) return bar
-    await page.click('#icPrev'); await sleep(500)
-  }
-  return null
+export async function done(page) {
+  await press(page, DONE)
+  await page.locator('#schedBoard[hidden]').waitFor({ state: 'attached' })
+  await shown(page, '#page-editsched.on #eWeek')
+}
+async function addField(page, control, fields) {
+  const ids = () => page.locator(BOARD + ' ' + fields).evaluateAll(es => es.map(e => e.dataset.bfld))
+  const before = await ids()
+  await press(page, BOARD + ' ' + control)
+  return until(async () => {
+    const after = await ids()
+    const added = after.filter(k => !before.includes(k))
+    return after.length === before.length + 1 && added.length === 1 && added[0]
+  }, 'a new ' + fields)
+}
+async function typeField(page, key, text) {
+  const box = await shown(page, BOARD + ' [data-bfld="' + key + '"]')
+  await box.fill(text)
+  await page.keyboard.press('Tab')
+  need((await box.inputValue()).replace(':', '') === text.replace(':', ''), 'Did not enter ' + key)
+}
+export async function editNote(page) {
+  await board(page, 0)
+  const key = await addField(page, '[data-nadd="0"]', '[data-bfld^="dn:0."]')
+  const text = 'Timing ' + Date.now()
+  await typeField(page, key, text)
+  await done(page)
+  await shown(page, '#eWeek [data-txt="' + key + '"]')
+  need((await page.locator('#eWeek [data-txt="' + key + '"]').innerText()).includes(text), 'Missing fresh note')
+  return text
+}
+export async function allAvailDay(page) {
+  const wasOpen = (await readout(page)).open
+  if (wasOpen) await fold(page)
+  await board(page, 5)
+  need(/^Sat/i.test(await page.locator('#sbDay').textContent()), 'Expected Saturday')
+  const key = await addField(page, '[data-padd="5"]', '[data-bfld^="ap:5."][data-bfld$=".prog"]')
+  const base = key.slice(0, -5)
+  const slot = base.replace('ap:', 'a:') + '.+'
+  const zone = '[data-fill="' + slot + '"]'
+  const title = 'FAMILY DAY'
+  await typeField(page, key, title)
+  await typeField(page, base + '.str', '10:00')
+  await typeField(page, base + '.end', '14:00')
+  await press(page, BOARD + ' ' + zone)
+  await shown(page, BOARD + ' ' + zone + '.armed')
+  await press(page, '#sbRoster .rpuck[data-person="allavail"]')
+  const count = zone + ' [data-oilsent][data-oilday="5"]'
+  await shown(page, BOARD + ' ' + count)
+  await done(page)
+  const chip = '#eWeek .day[data-day="5"] ' + count
+  const item = await shown(page, chip)
+  const name = '#eWeek [data-txt="' + key + '"]'
+  need((await item.innerText()).trim() && (await page.locator(name).innerText()).trim() === title, 'Missing Saturday item')
+  if (wasOpen) await openWindow(page)
+  return { chip, name, key }
 }
 
-/* --------------------------------------------------------------------------------------------------- reporting */
-export const results = []
-export function judge(id, ok, note) { const v = ok === null ? 'RECORD' : ok ? 'PASS' : 'FAIL'; results.push({ id, v, note }); console.log(`${v.padEnd(6)} ${id} — ${note}`) }
-export function notWalked(id, why) { results.push({ id, v: 'NOT WALKED', note: why }); console.log(`NOT WALKED ${id} — ${why}`) }
-export function saveResults(name) {
-  fs.mkdirSync(OUT, { recursive: true })
-  fs.writeFileSync(path.join(OUT, name + '.json'), JSON.stringify(results, null, 1))
+// Use this month's own dated cell, then identify the new bar by its new id and verify the saved remark.
+export async function inputBar(page) {
+  if (!await page.locator('#inpCal').isVisible()) await press(page, '#inCalBtn')
+  const day = await shown(page, '#inpCal [data-icday].is-today')
+  const date = await day.getAttribute('data-icday')
+  const bars = '#inpCal .ib-bar[data-iid]'
+  const ids = () => page.locator(bars).evaluateAll(es => es.map(e => e.dataset.iid))
+  const before = await ids()
+  await press(page, day, { position: { x: 8, y: 8 } })
+  await press(page, '[data-winid="inputsday"] #icPopAdd')
+  const editor = await shown(page, EDITOR)
+  await editor.locator('#inpEditType').selectOption('Personal')
+  const text = 'Timing ' + date + ' ' + Date.now()
+  await editor.locator('#inpEditRmk').fill(text)
+  await press(page, editor.locator('#inpEditSave'))
+  await gone(page, EDITOR)
+  const dayWin = '[data-winid="inputsday"]'
+  if (await page.locator(dayWin).isVisible()) await press(page, dayWin + ' .win-x')
+  await gone(page, dayWin)
+  const id = await until(async () => {
+    const added = [...new Set((await ids()).filter(i => !before.includes(i)))]
+    return added.length === 1 && added[0]
+  }, 'one new dated input')
+  return async () => {
+    await press(page, bars + '[data-iid="' + id + '"]')
+    await shown(page, EDITOR)
+    need(await editor.locator('#inpEditRmk').inputValue() === text, 'Wrong input opened')
+    return text
+  }
 }

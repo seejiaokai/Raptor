@@ -1,8 +1,15 @@
-# chat 165: the re-walk of what the fixes touched, on the build already made (walk4). From raptor-port/.
-O=$PWD/docs/img/handpass/2026-11-24-timing-readout
-export TW_OUT=$O/walk4
-TW_MAIN=C:/t164m/dist-main ONLY=W1,W2,W5 node scripts/handpass/timing-walk.mjs > $O/walk4-part1.txt 2>&1; echo "exit $?" >> $O/walk4-part1.txt
-ONLY=W4,W7,W8,W9,W14,W22,W24 node scripts/handpass/timing-walk-2.mjs > $O/walk4-part2.txt 2>&1; echo "exit $?" >> $O/walk4-part2.txt
-ONLY=W19,W19-without,W20-desk,W20-phone,W23-admin,W26 node scripts/handpass/timing-walk-3.mjs > $O/walk4-part3c.txt 2>&1; echo "exit $?" >> $O/walk4-part3c.txt
-node scripts/handpass/timing-walk-4.mjs > $O/walk4-part4c.txt 2>&1; echo "exit $?" >> $O/walk4-part4c.txt
-echo REWALK-DONE
+#!/usr/bin/env bash
+# From raptor-port/ on a built app. Supply TW_MAIN for W1d. Optional TW_OUT is a fresh parent.
+# Each driver creates its own new folder, prints the path and writes its report there.
+status=0
+run_part() {
+  local out=""
+  if [[ -n "$TW_OUT" ]]; then out="$TW_OUT/$1"; fi
+  TW_OUT="$out" ONLY="$2" node --import ./scripts/pc-browser.mjs "scripts/handpass/timing-walk$3.mjs" || status=1
+}
+run_part part1 W1,W1d,W2,W5 ""
+run_part part2 W4,W7,W8,W9,W14,W22 -2
+run_part w24 W24 -w24
+run_part part3 W19,W19-without,W20,W21,W23-admin,W26 -3
+run_part part4 "" -4
+exit "$status"

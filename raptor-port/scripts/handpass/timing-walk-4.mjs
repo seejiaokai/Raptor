@@ -1,154 +1,227 @@
-/* The ?timing readout's walk, part 4 (chat 165, 24 Nov 26) — the re-walk of what the code reads' fixes touched:
-   W27 a long Timing window on a phone and the failed-save band (Astra's read, 5); W28 the Tracker opened while the Leave
-   War's background download still arrives (Astra's read, 3); W29 Escape with the keys in the Timing window over a Leave
-   War person window and over the Tracker's Show All (Astra's 1 and 6); W30 Escape with a seat picked on Edit Schedule
-   (the fresh Opus read's F4); W31 folded by its ✕ from the keys, the keys on the corner button (Astra's 4).
-   node scripts/handpass/timing-walk-4.mjs   (from raptor-port/, on a build already made). ONLY=W27 runs one. */
-import { serve, browserOf, fresh, DESK, PHONE, signIn, outsideTime, openBy, readout, pageRows, openWindow, topAt, pic, shotDir, judge, notWalked, saveResults, sleep } from './timing-walk-lib.mjs'
+/* ?timing part 4. From raptor-port/ on a built app. ONLY=W27 selects one step. */
+import { DESK, PHONE, WIN, PILL, X, start, visit, openBy, outsideTime, readout, pageRows, openWindow,
+  fold, editNote, press, hit, shown, gone, escape, tabTo, until, need, pic, judge, scenario, walk } from './timing-walk-lib.mjs'
 
-const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null
-const on = id => !ONLY || ONLY.includes(id)
-const srv = await serve()
-const cr = await browserOf('chromium')
-const B = srv.base
-async function scen(id, size, opts, fn) {
-  if (!on(id)) return
-  const s = await fresh(cr, size, opts)
-  const dir = shotDir(id)
-  try { await fn({ ...s, dir }) } catch (e) { judge(id + '-ran', false, 'the step stopped: ' + String(e).slice(0, 300)) }
-  if (s.errors.length) console.log(`  ${id} page errors: ${s.errors.join(' | ')}`)
-  await s.ctx.close()
-}
-const tOpen = async page => (await readout(page)).open
-const box = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, b: r.bottom } }, sel)
-
-/* W27 — a phone: the failed-save band up, 30 pages opened, the Timing window opened from its corner button */
-await scen('W27', PHONE, {}, async ({ page, dir }) => {
-  await page.goto(B + '/?savefail&timing'); await signIn(page); await outsideTime(page, 'viewsched')
-  await openBy(page, 'editsched', 'drawer'); await outsideTime(page, 'editsched')
-  const band = await page.waitForSelector('.topbar > .savestat.failed, .saveband', { timeout: 15000 }).then(() => true, () => false)
-  for (let i = 0; i < 16; i++) for (const p of ['inputs', 'quals']) { await openBy(page, p, 'drawer'); await outsideTime(page, p) }
-  await sleep(800)
-  await openWindow(page); await sleep(500)
-  const r = await readout(page)
-  const bandBox = await box(page, '.topbar > .savestat.failed, .saveband')
-  const retry = await page.$('.saveband button, .savestat.failed button')
-  let hit = null
-  if (retry) { const b = await retry.boundingBox(); hit = await topAt(page, b.x + b.width / 2, b.y + b.height / 2) }
-  const top = await box(page, '.topbar')
+scenario('W27', 'edit rows clearance retry recovery', PHONE, async ({ page, base, dir }) => {
+  await start(page, base)
+  const band = '.topbar > .savestat.failed'
+  const retry = band + ' button'
+  // Refuse writes until this very tap. Count synchronous writes before any automatic retry can run.
+  await page.evaluate(sel => {
+    const state = window.__saveWalk = { denied: [], taps: 0, writes: 0 }
+    const put = Storage.prototype.setItem
+    Storage.prototype.setItem = function (key, value) {
+      if (this === localStorage) {
+        if (!state.taps) {
+          state.denied.push(String(value))
+          throw new DOMException('Full', 'QuotaExceededError')
+        }
+        state.writes++
+      }
+      return put.call(this, key, value)
+    }
+    document.addEventListener('click', e => {
+      if (e.isTrusted && e.target.closest(sel)) { state.taps++; state.event = e }
+    }, true)
+    document.addEventListener('click', e => {
+      if (e === state.event) state.inPress = state.writes
+    })
+  }, retry)
+  const note = await editNote(page)
+  await shown(page, retry)
+  await page.waitForFunction(text => window.__saveWalk.denied.some(v => v.includes(text)), note)
+  judge('edit', !await page.evaluate(text => Object.values(localStorage).some(v => v.includes(text)), note), 'Refused ' + note)
+  for (let i = 0; i < 16; i++) for (const p of ['inputs', 'quals']) await visit(page, p)
+  const r = await openWindow(page)
+  const rows = pageRows(r)
+  need(rows.length, 'No page rows')
+  judge('rows', rows.length === 30 && rows.every((x, i) => x.label === (i % 2 ? 'Inputs' : 'Quals')), JSON.stringify(rows))
+  const top = await (await shown(page, '.topbar')).boundingBox()
+  const box = await (await shown(page, band)).boundingBox()
+  need(top && box && (await page.locator(retry).innerText()).trim() === 'Retry', 'Missing band or Retry')
+  judge('clearance', r.win.y >= Math.round(Math.max(top.y + top.height, box.y + box.height)) && await hit(page, retry),
+    JSON.stringify({ top, box, win: r.win }))
   await pic(page, dir, 'phone-30-rows-band')
-  judge('W27', band && r.open && pageRows(r).length >= 30 && r.win.y >= Math.round((top ? top.b : 0)) && (!retry || !/timing/.test(hit || '')),
-    `band up ${band}; ${pageRows(r).length} page rows; the window's top ${r.win.y}px, the top bar's foot ${top ? Math.round(top.b) : '?'}px, the band ${bandBox ? Math.round(bandBox.y) + '–' + Math.round(bandBox.b) : 'none'}px; at the band's Retry: ${hit}`)
+  await press(page, retry)
+  const counts = await page.evaluate(() => [window.__saveWalk.taps, window.__saveWalk.inPress])
+  need(counts[0] === 1 && counts[1] != null, 'No Retry click observed')
+  judge('retry', counts[1] > 0, 'Writes in the press ' + counts[1])
+  await gone(page, band)
+  await page.waitForFunction(text => Object.values(localStorage).some(v => v.includes(text)), note)
+  judge('recovery', (await readout(page)).open, 'Saved ' + note + ' and warning cleared')
 })
 
-/* W28 — the Tracker opened while the Leave War's background download is held 6 s, then let through */
-await scen('W28', DESK, {}, async ({ page, dir }) => {
-  let release
-  const held = new Promise(r => { release = r })
-  await page.route(/LeaveWarPage-[^/]*\.js/, async r => { await held; await r.continue() })
-  const h0 = srv.hits.length
-  await page.goto(B + '/?timing'); await signIn(page); await outsideTime(page, 'viewsched')
-  await sleep(2500)                                   // the background fetch of the Leave War starts after 2 s idle
-  await openBy(page, 'tracker')
-  setTimeout(() => release(), 600)
-  await outsideTime(page, 'tracker'); await sleep(1500)
-  const r = pageRows(await readout(page))
-  const tr = r.find(x => x.label === 'Tracker')
-  const sentTr = srv.hits.slice(h0).filter(h => /TrackerPage[^/]*\.(js|css)$/.test(h.p) && h.st === 200).reduce((a, h) => a + h.n, 0)
-  const sentLw = srv.hits.slice(h0).filter(h => /LeaveWarPage[^/]*\.(js|css)$/.test(h.p) && h.st === 200).reduce((a, h) => a + h.n, 0)
-  const dl = /downloaded (\d+) KB/.exec(tr ? tr.tag : '')
-  await pic(page, dir, 'tracker-row')
-  judge('W28', !!dl && Math.abs(Number(dl[1]) * 1024 - sentTr) <= Math.max(3072, sentTr * 0.1), `the Tracker's row "${tr ? tr.tag + ': ' + tr.value : 'none'}"; the server sent the Tracker's own files ${Math.round(sentTr / 1024)} KB and the Leave War's ${Math.round(sentLw / 1024)} KB meanwhile`)
+scenario('W28', 'overlap ready download', DESK, async ({ page, base, srv, dir }) => {
+  // Hold both responses so a fast Tracker cannot finish before the background response.
+  const lw = Promise.withResolvers(), tr = Promise.withResolvers()
+  const held = {}
+  for (const [name, gate] of [['LeaveWar', lw], ['Tracker', tr]]) {
+    await page.route(new RegExp(name + 'Page-[^/]*\\.js$'), async route => {
+      held[name] = Date.now()
+      await gate.promise
+      await route.continue()
+    })
+  }
+  try {
+    await start(page, base)
+    await until(() => held.LeaveWar, 'Leave War background request')
+    need(!held.Tracker, 'Tracker already requested')
+    await openBy(page, 'tracker')
+    await until(() => held.Tracker, 'Tracker request')
+    await until(() => Date.now() - held.Tracker >= 6000, 'six seconds with both requests held')
+    lw.resolve()
+    const timing = name => page.evaluate(n => {
+      const r = performance.getEntriesByType('resource').find(r => r.name.includes(n + 'Page-') && r.name.endsWith('.js') && r.responseEnd > 0)
+      return r && [r.startTime, r.responseEnd]
+    }, name)
+    const leave = await until(() => timing('LeaveWar'), 'Leave War response')
+    tr.resolve()
+    const ms = await outsideTime(page, 'tracker')
+    const tracker = await until(() => timing('Tracker'), 'Tracker response')
+    judge('overlap', leave[0] < tracker[0] && leave[1] - tracker[0] >= 6000 && leave[1] <= tracker[1],
+      JSON.stringify({ leave, tracker }))
+    const rows = await until(async () => {
+      const rows = pageRows(await readout(page))
+      return rows[0]?.label === 'Tracker' && rows
+    }, 'Tracker row')
+    judge('ready', rows.length === 1, 'Tracker ready in ' + ms + ' ms, ' + rows.length + ' rows')
+    const sent = name => srv.hits.filter(h => h.p.includes(name + 'Page-') && h.st === 200 && /\.(js|css)$/.test(h.p))
+      .reduce((sum, h) => sum + h.n, 0)
+    const own = sent('Tracker'), other = sent('LeaveWar')
+    const dl = /downloaded (\d+) KB/.exec(rows[0].tag)
+    need(own && other && dl, 'Missing delivery or download reading')
+    judge('download', Math.abs(Number(dl[1]) * 1024 - own) <= Math.max(3072, own * 0.1),
+      JSON.stringify({ own, other, row: rows[0] }))
+    await pic(page, dir, 'tracker-row')
+  } finally {
+    lw.resolve(); tr.resolve()
+    await page.unrouteAll({ behavior: 'wait' })
+  }
 })
 
-/* W29 — the keys in the Timing window, over a Leave War person window and over the Tracker's Show All: Escape folds
-   the Timing window only */
-await scen('W29', DESK, {}, async ({ page, dir }) => {
-  await page.goto(B + '/?timing'); await signIn(page); await outsideTime(page, 'viewsched')
-  await page.click('#timingRoot .timingwin .win-x')
-  await openBy(page, 'leavewar'); await outsideTime(page, 'leavewar'); await sleep(800)
-  const who = page.locator('[data-testid^="person-"]:visible').first()
-  if (await who.count()) {
-    await who.click(); await sleep(800)
-    const pw = async () => page.locator('[data-testid="person-window"]').isVisible().catch(() => false)
-    const up = await pw()
-    await page.click('#timingRoot .timing-pill'); await sleep(400)
-    const keysIn = await page.evaluate(() => !!document.activeElement?.closest('.timingwin'))
-    await pic(page, dir, 'person-window-and-timing')
-    await page.keyboard.press('Escape'); await sleep(500)
-    judge('W29-leavewar', up && keysIn && !(await tOpen(page)) && await pw(), `the person window up ${up}; the Timing window opened from its button, the keys in it ${keysIn}; Escape: the Timing window open ${await tOpen(page)}, the person window still up ${await pw()}`)
-    await page.keyboard.press('Escape'); await sleep(500)
-    judge('W29-leavewar-next', !(await pw()), `the next Escape (the keys back on the page): the person window up ${await pw()}`)
-  } else notWalked('W29-leavewar', 'no person on the Leave War grid to open')
-  if (await tOpen(page)) await page.click('#timingRoot .timingwin .win-x')
-  await openBy(page, 'tracker'); await outsideTime(page, 'tracker'); await sleep(800)
-  if (await page.locator('#showAllBtn:visible').count()) {
-    await page.click('#showAllBtn'); await sleep(800)
-    const panel = () => page.evaluate(() => { const b = document.getElementById('showAllBtn'); return !!(b && (b.getAttribute('aria-pressed') === 'true' || b.classList.contains('on') || b.classList.contains('active'))) || !!document.querySelector('.showall:not([hidden]), #showAllPanel:not([hidden]), [data-showall="1"]') })
-    const shot1 = await panel()
-    await page.click('#timingRoot .timing-pill'); await sleep(400)
-    await pic(page, dir, 'showall-and-timing')
-    await page.keyboard.press('Escape'); await sleep(500)
-    judge('W29-tracker', !(await tOpen(page)) && (await panel()) === shot1, `Show All up ${shot1}; with the keys in the Timing window, Escape: the Timing window open ${await tOpen(page)}, Show All as it was ${(await panel()) === shot1}`)
-  } else notWalked('W29-tracker', 'no Show All button in sight')
+const keysIn = (page, sel) => page.evaluate(s => !!document.activeElement?.closest(s), sel)
+async function over(page, dir, key, trigger, panel) {
+  await gone(page, panel)
+  await press(page, trigger)
+  await shown(page, panel)
+  await openWindow(page)
+  await shown(page, panel)
+  need(await keysIn(page, WIN), 'Keys outside Timing')
+  await pic(page, dir, key + '-and-timing')
+  await escape(page)
+  const r = await readout(page)
+  const stayed = await page.locator(panel).isVisible()
+  judge(key, !!r.pillBox && !r.open && stayed, 'After Escape, folded ' + !!r.pillBox + ', panel up ' + stayed)
+  need(stayed, 'No panel left for the second Escape')
+  await escape(page)
+  await gone(page, panel)
+  judge(key + '-next', !!(await readout(page)).pillBox, 'Second Escape closed ' + panel)
+}
+scenario('W29', 'person person-next tracker tracker-next', DESK, async ({ page, base, dir }) => {
+  await start(page, base)
+  await fold(page)
+  await visit(page, 'leavewar')
+  await over(page, dir, 'person', page.locator('#page-leavewar.on .whoedit[data-testid^="person-"]:visible').first(),
+    '[data-testid="person-window"]')
+  await visit(page, 'tracker')
+  await over(page, dir, 'tracker', '#showAllBtn', '#showAllPanel.on')
+})
+scenario('W29-phone', 'tracker tracker-next', PHONE, async ({ page, base, dir }) => {
+  await start(page, base)
+  await visit(page, 'tracker')
+  await over(page, dir, 'tracker', '#showAllTab', '#showAllPanel.on')
 })
 
-/* W30 — a seat picked on Edit Schedule's week, the Timing window up: one Escape puts the seat down only */
-await scen('W30', DESK, {}, async ({ page, dir }) => {
-  await page.goto(B + '/?timing'); await signIn(page); await outsideTime(page, 'viewsched')
-  await openBy(page, 'editsched'); await outsideTime(page, 'editsched'); await sleep(500)
-  const seat = page.locator('#eWeek [data-slot]:visible, #eWeek [data-fill]:visible').first()
-  if (await seat.count()) {
-    await seat.click(); await sleep(400)
-    const armed = await page.evaluate(() => !!window.ARM)
-    await page.mouse.click(5, 300); await page.evaluate(() => document.activeElement?.blur?.())
-    if (!(await page.evaluate(() => !!window.ARM)) && armed) { await seat.click(); await sleep(300) }
-    const armed2 = await page.evaluate(() => !!window.ARM)
-    await page.keyboard.press('Escape'); await sleep(400)
-    judge('W30', armed2 && !(await page.evaluate(() => !!window.ARM)) && await tOpen(page), `a seat picked ${armed2}; one Escape: the seat put down ${!(await page.evaluate(() => !!window.ARM))}, the Timing window still open ${await tOpen(page)}`)
-    await pic(page, dir, 'after-escape')
-  } else notWalked('W30', 'no seat on the week to pick')
+scenario('W30', 'picked released timing-first seat-next', DESK, async ({ page, base, dir }) => {
+  await start(page, base)
+  await visit(page, 'editsched')
+  const seat = page.locator('#eWeek .seat.empty-slot[data-slot]:visible').first()
+  const key = await seat.getAttribute('data-slot')
+  need(key && !await page.locator('body.arming').count(), 'No unpicked seat')
+  const same = '#eWeek .seat[data-slot="' + key + '"]'
+  await press(page, same)
+  await shown(page, 'body.arming ' + same + '.armed')
+  judge('picked', (await readout(page)).open && !await keysIn(page, WIN), 'Armed ' + key + ' on the week')
+  await pic(page, dir, 'picked')
+  await escape(page)
+  await shown(page, same)
+  judge('released', !await page.locator('body.arming, #eWeek .armed').count() && (await readout(page)).open,
+    'Seat ' + key + ' still present, armed count ' + await page.locator('#eWeek .armed').count())
+  await pic(page, dir, 'after-escape')
+  await fold(page)
+  await press(page, same)
+  const armed = 'body.arming ' + same + '.armed'
+  await shown(page, armed)
+  await openWindow(page)
+  await shown(page, armed)
+  need(await keysIn(page, WIN), 'Keys did not enter Timing after picking ' + key)
+  await escape(page)
+  await shown(page, PILL)
+  const stayed = await page.locator(armed).isVisible()
+  judge('timing-first', stayed && !(await readout(page)).open, key + ' still picked after folding ' + stayed)
+  need(stayed, 'No seat left for the second Escape')
+  await escape(page)
+  await shown(page, same)
+  judge('seat-next', !await page.locator('body.arming, #eWeek .armed').count() && !!(await readout(page)).pillBox,
+    'Second Escape on ' + key)
 })
 
-/* W31 — the keyboard alone: Tab to the corner button, Enter opens the window, Escape folds it, the keys on the button */
-await scen('W31', PHONE, {}, async ({ page, dir }) => {
-  await page.goto(B + '/?timing'); await signIn(page); await outsideTime(page, 'viewsched')
-  await page.focus('#timingRoot .timing-pill'); await page.keyboard.press('Enter'); await sleep(400)
-  const inWin = await page.evaluate(() => !!document.activeElement?.closest('.timingwin'))
-  await page.keyboard.press('Escape'); await sleep(400)
-  const onPill = await page.evaluate(() => !!document.activeElement?.classList.contains('timing-pill'))
-  await page.keyboard.press('Enter'); await sleep(400)
-  const again = await tOpen(page)
-  await page.locator('#timingRoot .timingwin .win-x').press('Enter'); await sleep(400)
-  const onPill2 = await page.evaluate(() => !!document.activeElement?.classList.contains('timing-pill'))
+scenario('W31', 'tab enter escape again close', PHONE, async ({ page, base, dir }) => {
+  await start(page, base)
+  const tabs = await tabTo(page, PILL)
+  judge('tab', await keysIn(page, PILL), tabs + ' Tabs to the button')
+  for (const key of ['enter', 'again']) {
+    await page.keyboard.press('Enter')
+    await shown(page, WIN)
+    judge(key, await keysIn(page, WIN), 'Enter opened Timing, focus ' + await page.evaluate(() => document.activeElement.className))
+    if (key === 'enter') {
+      await escape(page)
+      await shown(page, PILL)
+      judge('escape', await keysIn(page, PILL) && !(await readout(page)).open, 'Folded by Escape')
+    }
+  }
+  const n = await tabTo(page, X)
+  await page.keyboard.press('Enter')
+  await shown(page, PILL)
+  judge('close', await keysIn(page, PILL) && !(await readout(page)).open, n + ' Tabs to close, folded by Enter')
   await pic(page, dir, 'folded-keys-on-button')
-  judge('W31', inWin && onPill && again && onPill2, `Enter on the button: the keys in the window ${inWin}; Escape folds it, the keys on the button ${onPill}; Enter opens it again ${again}; its ✕ by Enter, the keys on the button ${onPill2}`)
 })
 
-/* W32 — what the window and its corner button stand over (the fresh Opus read's H1): the week's foot scroll bar's two
-   ends on View-only Sched and Edit Schedule, open and folded; the sign-in card's boxes and button at 768×1024, 800×600 */
-await scen('W32', DESK, {}, async ({ page, dir }) => {
-  await page.goto(B + '/?timing'); await signIn(page); await outsideTime(page, 'viewsched'); await sleep(600)
-  const ends = () => page.evaluate(() => [...document.querySelectorAll('.page.on button, .page.on [role=button]')].filter(b => { const r = b.getBoundingClientRect(); return r.width > 0 && r.bottom > innerHeight - 70 }).map(b => { const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const top = document.elementFromPoint(x, y); return { what: (b.getAttribute('aria-label') || b.textContent || b.className).trim().slice(0, 24), x: Math.round(x), y: Math.round(y), covered: !!(top && top.closest('#timingRoot')) } }))
-  const out = []
-  for (const p of ['viewsched', 'editsched']) {
-    if (p !== 'viewsched') { await openBy(page, p); await outsideTime(page, p); await sleep(500) }
-    const open = await ends(); await pic(page, dir, p + '-open')
-    await page.click('#timingRoot .timingwin .win-x'); await sleep(300)
-    const folded = await ends(); await pic(page, dir, p + '-folded')
-    await page.click('#timingRoot .timing-pill'); await sleep(300)
-    out.push(`${p}: open — ${open.filter(x => x.covered).map(x => x.what + '@' + x.x + ',' + x.y).join(', ') || 'nothing at the foot covered'} (of ${open.length}); folded — ${folded.filter(x => x.covered).map(x => x.what + '@' + x.x + ',' + x.y).join(', ') || 'nothing covered'}`)
+scenario('W32', 'viewsched editsched', DESK, async ({ page, base, dir }) => {
+  await start(page, base)
+  for (const [p, week] of [['viewsched', '#vWeek'], ['editsched', '#eWeek']]) {
+    if (p === 'editsched') await visit(page, p)
+    await openWindow(page)
+    const observations = {}
+    for (const state of ['open', 'folded']) {
+      if (state === 'folded') await fold(page)
+      await shown(page, '#hscroll.on')
+      observations[state] = [await hit(page, '#hsL'), await hit(page, '#hsR')]
+      await pic(page, dir, p + '-' + state)
+    }
+    const move = async sel => {
+      const from = await page.locator(week).evaluate(e => {
+        window.__weekStopped = false
+        e.addEventListener('scrollend', () => { window.__weekStopped = true }, { once: true })
+        return e.scrollLeft
+      })
+      await press(page, sel)
+      await page.waitForFunction(() => window.__weekStopped)
+      return [from, await page.locator(week).evaluate(e => e.scrollLeft)]
+    }
+    const right = await move('#hsR'), left = await move('#hsL')
+    judge(p, right[1] > right[0] && left[1] < left[0], JSON.stringify({ ...observations, right, left }))
   }
-  judge('W32-week-foot', null, out.join(' · '))
-  for (const [w, h] of [[768, 1024], [800, 600]]) {
-    const { ctx, page: p2 } = await fresh(cr, { viewport: { width: w, height: h } })
-    await p2.goto(B + '/?timing'); await p2.waitForSelector('#luser', { state: 'visible' }); await p2.waitForSelector('#timingRoot .timingwin, #timingRoot .timing-pill', { timeout: 30000 }); await sleep(400)
-    const cov = await p2.evaluate(() => ['#luser', '#lpass', '#loginForm button[type=submit]'].map(s => { const e = document.querySelector(s); if (!e) return s + ' missing'; const r = e.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return s + (t && t.closest('#timingRoot') ? ' COVERED' : ' clear') }))
-    await pic(p2, dir, `signin-${w}x${h}`)
-    judge(`W32-signin-${w}x${h}`, cov.every(x => / clear$/.test(x)), cov.join(', '))
-    await ctx.close()
-  }
-})
-
-saveResults('walk-part4' + (ONLY ? '-' + ONLY.join('_') : ''))
-await cr.close(); await srv.close()
+}, { record: true })
+for (const [width, height] of [[768, 1024], [800, 600]]) {
+  scenario('W32-signin-' + width, 'username password submit', { viewport: { width, height } }, async ({ page, base, dir }) => {
+    await page.goto(base + '/?timing')
+    await shown(page, WIN + ', ' + PILL)
+    await shown(page, '#luser')
+    for (const [key, sel] of [['username', '#luser'], ['password', '#lpass'], ['submit', '#loginForm button[type=submit]']]) {
+      judge(key, await hit(page, sel), sel + ' at ' + width + '×' + height)
+    }
+    await pic(page, dir, 'signin')
+  })
+}
+await walk('walk-part4', 'W27 W28 W29 W29-phone W30 W31 W32 W32-signin-768 W32-signin-800')

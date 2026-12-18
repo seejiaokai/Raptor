@@ -1,11 +1,15 @@
-# chat 167: the re-walk of what chat 165's last fix (the window never in the app's window order) and chat 167's fix
-# (OPEN 7, a small file told "unchanged") touched, with the repaired script steps, on the build already made (walk5).
-# From raptor-port/, the checks lock held.
-O=$PWD/docs/img/handpass/2026-11-24-timing-readout
-export TW_OUT=$O/walk5
-TW_MAIN=C:/t164m/dist-main ONLY=W1,W5 node scripts/handpass/timing-walk.mjs > $O/walk5-part1.txt 2>&1; echo "exit $?" >> $O/walk5-part1.txt
-ONLY=W7,W14 node scripts/handpass/timing-walk-2.mjs > $O/walk5-part2.txt 2>&1; echo "exit $?" >> $O/walk5-part2.txt
-node scripts/handpass/timing-walk-w24.mjs > $O/walk5-w24.txt 2>&1; echo "exit $?" >> $O/walk5-w24.txt
-ONLY=W19,W20-desk,W20-phone,W26 node scripts/handpass/timing-walk-3.mjs > $O/walk5-part3.txt 2>&1; echo "exit $?" >> $O/walk5-part3.txt
-node scripts/handpass/timing-walk-4.mjs > $O/walk5-part4.txt 2>&1; echo "exit $?" >> $O/walk5-part4.txt
-echo REWALK-DONE
+#!/usr/bin/env bash
+# From raptor-port/ on a built app. Supply TW_MAIN for W1d. Optional TW_OUT is a fresh parent.
+# Each driver creates its own new folder, prints the path and writes its report there.
+status=0
+run_part() {
+  local out=""
+  if [[ -n "$TW_OUT" ]]; then out="$TW_OUT/$1"; fi
+  TW_OUT="$out" ONLY="$2" node --import ./scripts/pc-browser.mjs "scripts/handpass/timing-walk$3.mjs" || status=1
+}
+run_part part1 W1,W1d,W5 ""
+run_part part2 W7,W14 -2
+run_part w24 W24 -w24
+run_part part3 W19,W20,W21,W26 -3
+run_part part4 "" -4
+exit "$status"

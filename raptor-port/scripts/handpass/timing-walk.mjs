@@ -1,108 +1,125 @@
-/* The ?timing readout's walk, part 1 — W1, W2, W5 (the evidence sheet's combined list). ONLY=W5 runs one step.
-   node scripts/handpass/timing-walk.mjs   (from raptor-port/, on a build already made; TW_MAIN = main's build folder) */
-import { serve, browserOf, fresh, DESK, PHONE, signIn, outsideTime, openBy, readout, row, pageRows, waitRows, pic, shotDir, judge, notWalked, saveResults, sleep } from './timing-walk-lib.mjs'
+/* Timing walk part 1. Set TW_MAIN to the caller's built, merged-in main baseline for W1d.
+   ONLY=W1 includes W1d. Without that folder W1d is INCOMPLETE. ONLY=W5 runs just the clocks. */
+import fs from 'node:fs'
+import path from 'node:path'
+import ts from 'typescript'
+import {
+  DIST, serve, scenario, walk, DESK, NAMES, WIN, fresh, signIn, outsideTime, visit, navigate,
+  shown, readout, row, pic, frames, need, judge,
+} from './timing-walk-lib.mjs'
 
-const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null
-const on = id => !ONLY || ONLY.includes(id)
-const NAMES = { viewsched: 'View-only Sched', editsched: 'Edit Schedule', inputs: 'Inputs', quals: 'Quals', logic: 'Logic', leavewar: 'Leave War', tracker: 'Tracker', help: 'Help', admin: 'Admin' }
-const strip = u => new URL(u).pathname.replace(/-[A-Za-z0-9_-]{8}(\.\w+)$/, '$1')
+function requests(page) {
+  const urls = []
+  page.on('request', r => urls.push(r.url()))
+  return urls
+}
+const files = urls => urls.map(u => new URL(u).pathname).filter(p => /\.(js|css)$/.test(p))
+const strip = p => p.replace(/-[A-Za-z0-9_-]{8}(\.\w+)$/, '$1')
 
-const srv = await serve()
-const cr = await browserOf('chromium')
-
-/* W1 — no switch: nothing asked for, nothing drawn; the first download against main's */
-if (on('W1')) {
-  const dir = shotDir('W1')
-  const firstOf = async (base) => {
-    const { ctx, page, errors } = await fresh(cr, DESK)
-    const reqs = []
-    page.on('request', r => reqs.push(r.url()))
-    await page.goto(base + '/')
-    await page.waitForSelector('#luser', { state: 'visible' })
-    await sleep(1500)
-    const first = reqs.filter(u => /\.(js|css)$/.test(new URL(u).pathname)).map(strip).sort()
-    return { ctx, page, errors, reqs, first }
+// Compare the downloaded list as a multiset, and the document and module edges among those files.
+async function first(page, base, dist) {
+  const urls = requests(page)
+  await page.goto(base + '/')
+  await shown(page, '#luser')
+  const loaded = files(urls)
+  const links = await page.locator('script[type=module][src],link[rel=modulepreload],link[rel=stylesheet]').evaluateAll(es =>
+    es.map(e => (e.rel || 'entry') + ' ' + new URL(e.src || e.href).pathname))
+  need(loaded.length && links.length, 'Missing initial files')
+  const edges = links.map(strip)
+  for (const file of new Set(loaded)) {
+    if (!file.endsWith('.js')) continue
+    const source = fs.readFileSync(path.join(dist, file), 'utf8')
+    for (const ref of ts.preProcessFile(source, true, true).importedFiles) {
+      const to = new URL(ref.fileName, base + file).pathname
+      if (loaded.includes(to)) edges.push(strip(file) + ' → ' + strip(to))
+    }
   }
-  const b = await firstOf(srv.base)
-  await signIn(b.page)
-  await b.page.waitForSelector('#vWeek .day', { state: 'attached', timeout: 60000 })
-  for (const p of ['editsched', 'inputs', 'quals', 'logic', 'leavewar', 'tracker', 'help', 'admin', 'viewsched']) { await openBy(b.page, p); await outsideTime(b.page, p) }
-  await sleep(3000)
-  const timingAsked = b.reqs.filter(u => /timing/i.test(u))
-  const drawn = await b.page.evaluate(() => ({ root: !!document.getElementById('timingRoot'), pill: !!document.querySelector('.timing-pill, .timingwin') }))
-  judge('W1a', timingAsked.length === 0, `requests naming "timing" in a whole session without the switch: ${timingAsked.length} (of ${b.reqs.length} requests)`)
-  judge('W1b', !drawn.root && !drawn.pill, `#timingRoot ${drawn.root}, a window or button ${drawn.pill}`)
-  judge('W1c', b.errors.length === 0, `errors: ${b.errors.length ? b.errors.join(' | ') : 'none'}`)
-  await pic(b.page, dir, 'no-switch-after-every-page')
-  await b.ctx.close()
-  if (process.env.TW_MAIN) {
-    const m = await serve(process.env.TW_MAIN)
-    const a = await firstOf(m.base)
-    const b2 = await firstOf(srv.base)
-    const onlyMain = a.first.filter(x => !b2.first.includes(x)), onlyBranch = b2.first.filter(x => !a.first.includes(x))
-    judge('W1d', onlyMain.length === 0 && onlyBranch.length === 0, `first download before the sign-in card: main ${a.first.length} files, branch ${b2.first.length}; only on main: ${onlyMain.join(', ') || '—'}; only on the branch: ${onlyBranch.join(', ') || '—'}`)
-    await a.ctx.close(); await b2.ctx.close(); await m.close()
-  } else notWalked('W1d', 'TW_MAIN not set')
+  need(edges.length > links.length, 'No module dependencies measured')
+  return { loaded: loaded.map(strip).sort(), edges: edges.sort() }
 }
 
-/* W2 — the switch's spellings */
-if (on('W2')) {
-  const cases = [['?timing', true], ['?x=1&timing', true], ['?timing=1', true], ['?TIMING', false], ['?timings', false], ['#timing', false], ['?timing=false', null]]
-  for (const [q, want] of cases) {
-    const { ctx, page } = await fresh(cr, DESK)
-    await page.goto(srv.base + '/' + q)
-    await page.waitForSelector('#luser', { state: 'visible' })
-    await sleep(1200)
-    const r = await readout(page)
-    judge('W2 ' + q, want === null ? null : r.root === want, `window drawn: ${r.root} (open ${r.open})`)
-    await ctx.close()
+scenario('W1', 'W1a W1b W1c', DESK, async ({ page, base, dir, errors }) => {
+  const urls = requests(page)
+  const drawn = []
+  const inspect = async () => {
+    await frames(page)
+    drawn.push(await page.locator('#timingRoot, .timing-pill, .timingwin').count())
   }
-}
-
-/* W5 — every figure against the outside stopwatch, 4× CPU, desktop */
-if (on('W5')) {
-  const dir = shotDir('W5')
-  const { ctx, page, errors } = await fresh(cr, DESK, { cpu: 4 })
-  await page.goto(srv.base + '/?timing')
-  await page.waitForSelector('#timingRoot .timingwin', { timeout: 60000 })
-  let r = await readout(page)
-  console.log('  start-up rows: ' + r.rows.slice(0, 3).map(x => x.label + ' = ' + x.value).join(' · '))
-  judge('W5-start', /at \d|under 0\.1/.test(row(r, 'App loaded').value) && /at \d/.test(row(r, 'Sign-in shown').value), `App loaded ${row(r, 'App loaded').value}, Sign-in shown ${row(r, 'Sign-in shown').value}, Site answered ${row(r, 'Site answered').value}`)
+  await page.goto(base + '/')
+  await shown(page, '#luser')
+  await inspect()
   await signIn(page)
-  const outW = await outsideTime(page, 'viewsched')
-  await sleep(600)
-  r = await readout(page)
-  const sv = row(r, 'Sign in pressed → week shown').value
-  const secs = v => Number((/([\d.]+) s/.exec(v) || [])[1])
-  const close = (inside, outside) => Math.abs(inside - outside) <= Math.max(200, outside * 0.15)
-  judge('W5-signin', close(secs(sv) * 1000, outW), `readout "${sv}", outside ${(outW / 1000).toFixed(2)} s`)
+  await outsideTime(page, 'viewsched')
+  for (const p of ['editsched', 'inputs', 'quals', 'logic', 'leavewar', 'tracker', 'help', 'admin', 'viewsched']) {
+    await visit(page, p)
+    await inspect()
+  }
+  need(files(urls).length && drawn.length === 10, 'Missing page or request samples')
+  judge('W1a', !urls.some(u => /timing/i.test(u)), urls.length + ' requests, Timing ' + urls.filter(u => /timing/i.test(u)).length)
+  judge('W1b', drawn.every(n => !n), 'Timing elements ' + drawn.join(','))
+  judge('W1c', !errors.length, 'Browser errors ' + errors.length)
+  await pic(page, dir, 'no-switch-after-every-page')
+})
+scenario('W1d', 'files dependencies', DESK, async ({ base, page, ctx }) => {
+  const main = process.env.TW_MAIN
+  need(main && fs.existsSync(path.join(main, 'index.html')), 'Supply TW_MAIN, built from the merged-in main baseline')
+  need(fs.realpathSync(main) !== fs.realpathSync(DIST), 'TW_MAIN points at the branch build')
+  const server = await serve(main)
+  try {
+    const other = await fresh(ctx.browser())
+    const a = await first(other.page, server.base, main)
+    const b = await first(page, base, DIST)
+    judge('files', JSON.stringify(a.loaded) === JSON.stringify(b.loaded), JSON.stringify([a.loaded, b.loaded]))
+    judge('dependencies', JSON.stringify(a.edges) === JSON.stringify(b.edges), JSON.stringify([a.edges, b.edges]))
+  } finally { await server.close() }
+})
+
+const forms = [['?timing', true], ['?x=1&timing', true], ['?timing=1', true], ['?TIMING', false],
+  ['?timings', false], ['#timing', false], ['?timing=false', true]]
+scenario('W2', forms.map(([q]) => q).join(' '), DESK, async ({ base, ctx }) => {
+  for (const [q, want] of forms) {
+    const { page, ctx: tab } = await fresh(ctx.browser())
+    const urls = requests(page)
+    await page.goto(base + '/' + q)
+    await shown(page, '#luser')
+    if (want) await shown(page, WIN)
+    await frames(page)
+    const r = await readout(page)
+    const assets = files(urls)
+    need(assets.length, 'No files for ' + q)
+    const asked = assets.some(s => /timingwindow|TimingReadout/i.test(s))
+    judge(q, r.root === want && r.open === want && asked === want, 'Open ' + r.open + ', requested ' + asked)
+    await tab.close()
+  }
+})
+
+const order = ['leavewar', 'tracker', 'editsched', 'viewsched', 'editsched', 'inputs', 'quals', 'logic', 'help', 'admin', 'leavewar', 'tracker', 'viewsched']
+const close = (v, ms) => Math.abs(Number(/([\d.]+) s/.exec(v)?.[1]) * 1000 - ms) <= Math.max(200, ms * 0.15)
+scenario('W5', 'start signin ' + order.map((p, i) => p + i).join(' ') + ' errors', DESK, async ({ base, page, dir, errors }) => {
+  await page.goto(base + '/?timing')
+  await shown(page, WIN)
+  const r = await readout(page)
+  const start = ['Site answered', 'App loaded', 'Sign-in shown'].map(k => row(r, k).value)
+  judge('start', start.every(s => /^(at \d+\.\d|under 0\.1) s$/.test(s)), start.join(', '))
+  await signIn(page)
+  const ms = await outsideTime(page, 'viewsched')
+  const value = row(await readout(page), 'Sign in pressed → week shown').value
+  judge('signin', close(value, ms), value + ', outside ' + ms)
   await pic(page, dir, 'after-sign-in')
-  const order = ['leavewar', 'tracker', 'editsched', 'viewsched', 'editsched', 'inputs', 'quals', 'logic', 'help', 'admin', 'leavewar', 'tracker', 'viewsched']
   const seen = new Set(['viewsched'])
-  for (const p of order) {
-    const before = pageRows(await readout(page)).length
-    /* chat 167 (the script fault chat 165 listed): the Leave War may already have come in the background before the
-       press (W10's case: no claw, no download) — then the download tag is not owed; the server's own answers decide */
-    const own = { leavewar: /LeaveWarPage-/, tracker: /TrackerPage-/ }[p]
-    const inBackground = !!own && srv.hits.some(h => own.test(h.p) && h.st === 200)
-    const clawSeen = page.evaluate(() => new Promise(res => { let up = 0; const t = setInterval(() => { if (document.querySelector('.pgclaw:not(.gone)')) up++ }, 30); setTimeout(() => { clearInterval(t); res(up) }, 1500) }))
-    await openBy(page, p)
-    const out = await outsideTime(page, p)
-    const claw = await clawSeen
-    r = await waitRows(page, before, 20000)
-    const top = pageRows(r)[0]
-    const first = !seen.has(p); seen.add(p)
-    const wantTag = first ? /^first time/ : /^opened before$/
-    const okName = top && top.label === NAMES[p], okTag = top && wantTag.test(top.tag), okTime = top && close(secs(top.value) * 1000, out)
-    let dl = ''
-    if (first && (p === 'leavewar' || p === 'tracker')) dl = top && /downloaded (\d+) KB/.test(top.tag) ? ' (download tag present)' : inBackground ? ' (no download tag — the page came in the background before the press, W10\'s case: RECORD)' : ' (NO download tag)'
-    judge('W5-' + p + (first ? '-1' : '-2'), !!(okName && okTag && okTime) && !/NO download/.test(dl), `row "${top ? top.label + ', ' + top.tag + ': ' + top.value : 'none'}" — outside ${(out / 1000).toFixed(2)} s; claw seen ${claw} times${dl}`)
-    if (p === 'leavewar' || p === 'tracker') await pic(page, dir, p + (first ? '-first' : '-again'))
+  for (const [i, p] of order.entries()) {
+    const own = { leavewar: 'LeaveWarPage-', tracker: 'TrackerPage-' }[p]
+    const background = own && await page.evaluate(file => performance.getEntriesByType('resource')
+      .some(e => e.name.includes(file) && e.name.endsWith('.js') && e.responseEnd > 0), own)
+    const first = !seen.has(p)
+    seen.add(p)
+    const { top, ms } = await navigate(page, p)
+    const ok = first ? /^first time/.test(top.tag) && (!own || background || /downloaded \d+ KB/.test(top.tag)) : top.tag === 'opened before'
+    judge(p + i, top.label === NAMES[p] && ok && close(top.value, ms), JSON.stringify(top) + ', outside ' + ms + ', prefetched ' + !!background)
+    if (own) await pic(page, dir, p + (first ? '-first' : '-again'))
   }
   await pic(page, dir, 'end')
-  judge('W5-errors', errors.length === 0, errors.join(' | ') || 'none')
-  await ctx.close()
-}
+  judge('errors', !errors.length, 'Browser errors ' + errors.length)
+}, { cpu: 4 })
 
-saveResults('walk-part1' + (ONLY ? '-' + ONLY.join('_') : ''))
-await cr.close(); await srv.close()
+await walk('walk-part1', 'W1 W1d W2 W5')

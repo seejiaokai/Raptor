@@ -1,118 +1,120 @@
-/* The ?timing readout's walk, part 5 (chat 167, 24 Nov 26) — the two roll-call rows no earlier part walked:
-   W33 a box over the page (Admin → Day templates, the app's boxes at z 470) with the Timing window open — the box over
-   the window, its own ✕ pressable, the window usable again once it closes; W34 the "Not kept" band (a browser that
-   refuses its storage — the agent's `?nostore` switch, D1901) with the Timing window open — the band never covered.
-   Desktop and phone each. node scripts/handpass/timing-walk-5.mjs   (from raptor-port/, on a build already made). */
-import { serve, browserOf, fresh, DESK, PHONE, signIn, outsideTime, openBy, readout, openWindow, topAt, pic, shotDir, judge, notWalked, saveResults, sleep } from './timing-walk-lib.mjs'
+/* ?timing part 5. Desktop and touch. Each layer must be visible and identifiable at the actual press. */
+import { DESK, PHONE, WIN, PILL, X, start, visit, readout, openWindow, fold, shown, gone, press, hit, escape,
+  need, pic, judge, scenario, walk } from './timing-walk-lib.mjs'
 
-const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null
-const on = id => !ONLY || ONLY.includes(id)
-const srv = await serve()
-const cr = await browserOf('chromium')
-const B = srv.base
-async function scen(id, size, opts, fn) {
-  if (!on(id)) return
-  const s = await fresh(cr, size, opts)
-  const dir = shotDir(id)
-  try { await fn({ ...s, dir }) } catch (e) { judge(id + '-ran', false, 'the step stopped: ' + String(e).slice(0, 300)) }
-  if (s.errors.length) console.log(`  ${id} page errors: ${s.errors.join(' | ')}`)
-  await s.ctx.close()
-}
-const tOpen = async page => (await readout(page)).open
-const mid = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null }, sel)
-
-for (const [id, size] of [['W33-desk', DESK], ['W33-phone', PHONE]]) {
-  await scen(id, size, {}, async ({ page, dir }) => {
-    const phone = size === PHONE
-    await page.goto(B + '/?timing'); await signIn(page); await outsideTime(page, 'viewsched')
-    await openBy(page, 'admin', phone ? 'drawer' : 'top'); await outsideTime(page, 'admin'); await sleep(500)
-    if (!(await tOpen(page))) await openWindow(page)
-    /* on a phone the open Timing window is a panel over the page's foot — folded first, as a person would, to reach the
-       page's list; the box is then judged over its corner button */
-    if (phone) { await page.click('#timingRoot .timingwin .win-x'); await sleep(300) }
-    /* the Day templates button lives in Admin's "Squadron config" section, chosen first */
-    await page.locator('.adm-cat', { hasText: 'Squadron config' }).click(); await sleep(400)
-    await page.click('#admDayTpl'); await sleep(600)
-    const up = await page.locator('#daytplModal:not([hidden])').isVisible().catch(() => false)
-    const tx = await mid(page, phone ? '#timingRoot .timing-pill' : '#timingRoot .timingwin .win-x')
-    const atX = tx ? await topAt(page, tx[0], tx[1]) : null
-    const cx = await mid(page, '#daytplClose')
-    const atClose = cx ? await topAt(page, cx[0], cx[1]) : null
-    await pic(page, dir, 'box-over-the-window')
-    await page.click('#daytplClose'); await sleep(400)
-    const gone = !(await page.locator('#daytplModal:not([hidden])').isVisible().catch(() => false))
-    const tx2 = await mid(page, phone ? '#timingRoot .timing-pill' : '#timingRoot .timingwin .win-x')
-    const atX2 = tx2 ? await topAt(page, tx2[0], tx2[1]) : null
-    const what = phone ? 'corner button' : 'Timing window\'s ✕'
-    judge(id, up && !/timing/.test(atX || '') && /daytplClose/.test(atClose || '') && gone && (phone ? /timing-pill/ : /timingwin.*win-x/).test(atX2 || ''),
-      `the Day templates box up ${up}; at the ${what}: ${atX}; at the box's ✕: ${atClose}; closed by its ✕ ${gone}; the ${what} then: ${atX2}`)
-    await pic(page, dir, 'box-closed')
+async function owner(page, sel) {
+  const at = await (await shown(page, sel)).evaluate(el => {
+    const r = el.getBoundingClientRect()
+    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+    return top && { hit: el.contains(top), modal: !!top.closest('#daytplModal'),
+      top: top.tagName + '#' + top.id + '.' + top.className, shade: top.closest('.sheetscrim')?.className }
   })
+  need(at, 'No target over ' + sel)
+  return at
 }
 
-for (const [id, size] of [['W34-desk', DESK], ['W34-phone', PHONE]]) {
-  await scen(id, size, {}, async ({ page, dir }) => {
-    const phone = size === PHONE
-    await page.goto(B + '/?nostore&timing'); await signIn(page); await outsideTime(page, 'viewsched'); await sleep(600)
-    if (!(await tOpen(page))) await openWindow(page)
-    const band = await page.evaluate(() => { const e = [...document.querySelectorAll('.savestat, .saveband')].find(x => /Not kept/.test(x.textContent || '') && x.getBoundingClientRect().width); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height } })
-    let covered = null
-    if (band) {
-      covered = []
-      for (let x = band.x + 4; x < band.x + band.w; x += 12) for (const y of [band.y + 3, band.y + band.h / 2, band.y + band.h - 3]) { const t = await topAt(page, x, y); if (/timing/.test(t || '')) covered.push(`${Math.round(x)},${Math.round(y)}`) }
-    }
-    const win = (await readout(page)).win
+for (const [device, size] of [['desk', DESK], ['phone', PHONE]]) {
+  scenario('W33-' + device, 'modal close use', size, async ({ page, base, dir }) => {
+    await start(page, base)
+    await visit(page, 'admin')
+    const control = size === PHONE ? PILL : X
+    await shown(page, control)
+    await press(page, page.locator('#page-admin.on .adm-cat', { hasText: 'Squadron config' }))
+    await press(page, '#admDayTpl')
+    await shown(page, '#daytplModal #daytplClose')
+    const at = await owner(page, control)
+    judge('modal', at.modal && !at.hit, JSON.stringify(at))
+    await pic(page, dir, 'box-over-timing')
+    const reachable = await hit(page, '#daytplClose')
+    await press(page, '#daytplClose')
+    await gone(page, '#daytplModal')
+    judge('close', reachable, 'Day templates closed by its own button')
+    const after = await owner(page, control)
+    if (size === PHONE) await openWindow(page)
+    else await fold(page)
+    const r = await readout(page)
+    judge('use', after.hit && (size === PHONE ? r.open : !!r.pillBox), JSON.stringify(after))
+    await pic(page, dir, 'timing-used-after-close')
+  })
+
+  scenario('W34-' + device, 'refusal expanded clearance', size, async ({ page, base, dir }) => {
+    // Exercise the browser-backend catch path. ?nostore would select memory before even trying storage.
+    await page.addInitScript(() => {
+      window.__denied = 0
+      Object.defineProperty(window, 'localStorage', { get() {
+        window.__denied++
+        throw new DOMException('Storage denied', 'SecurityError')
+      } })
+    })
+    await start(page, base)
+    const band = '.topbar > .savestat.nokeep'
+    const warning = await shown(page, band)
+    const denied = await page.evaluate(() => window.__denied)
+    need(denied > 0 && (await warning.innerText()).includes('Not kept'), 'Storage refusal not established')
+    judge('refusal', !await warning.locator('button').count(), denied + ' refused reads, Not kept visible')
+    await openWindow(page)
+    const r = await readout(page)
+    need(r.open && r.win?.w > 0 && r.win.h > 0, 'Timing must be expanded')
+    judge('expanded', !r.pillBox, JSON.stringify(r.win))
+    const sample = await warning.evaluate((e, sel) => {
+      const a = e.getBoundingClientRect(), b = document.querySelector(sel).getBoundingClientRect()
+      const inside = a.left >= 0 && a.right <= innerWidth && a.top >= 0 && a.bottom <= innerHeight
+      const separate = a.bottom <= b.top || a.right <= b.left || a.left >= b.right || a.top >= b.bottom
+      let seen = 0, covered = 0
+      for (let x = a.left + 4; x < a.right; x += 12) for (const y of [a.top + 3, a.top + a.height / 2, a.bottom - 3]) {
+        const at = document.elementFromPoint(x, y)
+        if (at) seen++
+        if (!at || at.closest('#timingRoot')) covered++
+      }
+      return { inside, separate, seen, covered, band: a.toJSON(), window: b.toJSON() }
+    }, WIN)
+    need(sample.seen && sample.window.width && sample.window.height, 'No band samples or window')
+    judge('clearance', sample.inside && sample.separate && !sample.covered, JSON.stringify(sample))
     await pic(page, dir, 'not-kept-band-and-window')
-    judge(id, !!band && covered.length === 0, `"Not kept" band ${band ? `at ${Math.round(band.x)},${Math.round(band.y)} ${Math.round(band.w)}×${Math.round(band.h)}` : 'not found'}; points of it under the Timing window: ${covered ? covered.length : '—'}${covered && covered.length ? ' (' + covered.slice(0, 4).join(' ') + ')' : ''}; the window ${win ? `${win.x},${win.y} ${win.w}×${win.h}` : 'folded'}${phone ? ' (phone)' : ''}`)
   })
 }
 
-/* W35 — one Escape, one thing, with the keys in the Timing window and one of the app's own layers open (the fix read of
-   chat 167: the Leave War's exact-days calendar closes one level on Escape at the same spot the window listens) —
-   (a) the calendar opened first, the window then opened from its corner button: Escape closes the calendar only, the
-   next Escape folds the window; (b) the window open, the calendar opened after, a press on the window: Escape folds
-   the window only, the calendar stays */
-await scen('W35', DESK, {}, async ({ page, dir }) => {
-  await page.goto(B + '/?timing'); await signIn(page); await outsideTime(page, 'viewsched')
-  await openBy(page, 'leavewar'); await outsideTime(page, 'leavewar'); await sleep(700)
-  const cal = () => page.locator('[data-testid="od-apply"]').isVisible().catch(() => false)
-  const keysIn = () => page.evaluate(() => !!document.activeElement?.closest('#timingRoot'))
-  /* (a) */
-  if (await tOpen(page)) { await page.click('#timingRoot .timingwin .win-x'); await sleep(300) }
-  await page.click('[data-testid="open-chip"]'); await sleep(500)
-  await page.click('[data-testid="od-more"]'); await sleep(400)
-  const calA = await cal()
-  await page.click('#timingRoot .timing-pill'); await sleep(400)
-  const kA = await keysIn()
-  await pic(page, dir, 'a-calendar-and-window')
-  await page.keyboard.press('Escape'); await sleep(400)
-  const a1 = { calendar: await cal(), window: await tOpen(page) }
-  await page.keyboard.press('Escape'); await sleep(400)
-  const a2 = { calendar: await cal(), window: await tOpen(page) }
-  judge('W35-a', calA && kA && !a1.calendar && a1.window === true && a2.window === false,
-    `calendar up ${calA}, the window opened from its button with the keys in it ${kA}; first Escape: calendar ${a1.calendar ? 'still up' : 'closed'}, window ${a1.window ? 'open' : 'folded'}; second Escape: window ${a2.window ? 'open' : 'folded'}`)
-  /* (b) */
-  await pic(page, dir, 'a-after-two-escapes')
-  const pb = (await readout(page)).pillBox
-  const atPill = pb ? await topAt(page, pb.x + pb.w / 2, pb.y + pb.h / 2) : 'no button'
-  const err = await page.click('#timingRoot .timing-pill', { timeout: 5000 }).then(() => '', e => String(e).split('\n').slice(0, 6).join(' / ').slice(0, 400))
-  /* walked once (chat 167): a blocking Leave War sheet lifts itself over every movable window on the page (Sheet.tsx,
-     `over`), the Timing window included, so with the window open the sheet's backdrop covers it and its button — (b)
-     cannot be reached by a press here; it is carried by TimingReadout-layers.test.tsx */
-  if (err) { notWalked('W35-b', `the sheet's backdrop over the corner button (at it: ${atPill}) — carried by TimingReadout-layers.test.tsx`); return }
-  await sleep(400)
-  await page.click('[data-testid="od-more"]'); await sleep(400)
-  const calB = await cal()
-  const body = await page.evaluate(() => { const w = document.querySelector('#timingRoot .timingwin .tm-body') || document.querySelector('#timingRoot .timingwin'); const r = w.getBoundingClientRect(); return [r.left + r.width / 2, r.top + Math.min(40, r.height / 2)] })
-  await page.mouse.click(body[0], body[1]); await sleep(300)
-  const kB = await keysIn()
-  await pic(page, dir, 'b-window-pressed-calendar-up')
-  await page.keyboard.press('Escape'); await sleep(400)
-  const b1 = { calendar: await cal(), window: await tOpen(page) }
-  judge('W35-b', calB && kB && b1.calendar && b1.window === false,
-    `calendar up ${calB}, a press on the window put the keys in it ${kB}; Escape: window ${b1.window ? 'open' : 'folded'}, calendar ${b1.calendar ? 'still up' : 'closed'}`)
-  await pic(page, dir, 'b-after-escape')
-})
+const sheet = '[data-testid="open-dates"]'
+const picker = sheet + ' [data-testid="od-new-picker"]'
+async function calendar(page) {
+  await press(page, '[data-testid="open-chip"]')
+  await shown(page, sheet)
+  await press(page, sheet + ' [data-testid="od-more"]')
+  await shown(page, picker)
+  await shown(page, sheet + ' [data-testid="od-apply"]')
+}
 
-await cr.close(); await srv.close()
-saveResults('part5')
+for (const first of ['calendar', 'timing']) {
+  scenario(first === 'calendar' ? 'W35-a' : 'W35-b', first === 'calendar' ? 'both first second' : 'both first',
+    DESK, async ({ page, base, dir }) => {
+      await start(page, base)
+      await visit(page, 'leavewar')
+      if (first === 'calendar') await fold(page)
+      else await shown(page, WIN)
+      await calendar(page)
+      const target = first === 'calendar' ? PILL : WIN + ' .tm-body'
+      const at = await owner(page, target)
+      await pic(page, dir, 'before-press')
+      need(at.hit, 'Timing press blocked by ' + JSON.stringify(at))
+      await press(page, target)
+      await shown(page, WIN)
+      await shown(page, picker)
+      need(await page.evaluate(sel => !!document.activeElement?.closest(sel), WIN), 'Keys outside Timing')
+      judge('both', (await readout(page)).open, first + ' first, keys in Timing over exact days')
+      await pic(page, dir, 'before-escape')
+      await escape(page)
+      await shown(page, sheet)
+      const cal = await page.locator(picker).isVisible()
+      const r = await readout(page)
+      judge('first', first === 'calendar' ? !cal && r.open : cal && !!r.pillBox && !r.open,
+        'Calendar ' + cal + ', Timing open ' + r.open + ', folded ' + !!r.pillBox)
+      if (first === 'calendar') {
+        await shown(page, WIN)
+        await escape(page)
+        const next = await readout(page)
+        judge('second', !next.open && !!next.pillBox && await page.locator(sheet).isVisible(), 'Second Escape, folded ' + !!next.pillBox)
+      }
+      await pic(page, dir, 'after-escape')
+    })
+}
+await walk('walk-part5', 'W33-desk W33-phone W34-desk W34-phone W35-a W35-b')

@@ -1,312 +1,359 @@
-/* The ?timing readout's walk, part 3 (chat 164) — W18, W19, W20, W21, W23, W26 of the evidence sheet's combined list:
-   the window among the app's other windows, Escape, every door to a page, the plain-user round, and its own cost.
-   node scripts/handpass/timing-walk-3.mjs   (from raptor-port/, on a build already made). ONLY=W19 runs one. */
-import { serve, browserOf, fresh, DESK, PHONE, signIn, outsideTime, armOutside, openBy, readout, row, pageRows, waitRows, openWindow, topAt, pic, shotDir, judge, notWalked, saveResults, sleep, allAvailDay, inputBar } from './timing-walk-lib.mjs'
+/* Timing walk part 3. ONLY=W19 runs the Timing case, W19-without the same actions with no switch.
+   W21 now runs independently on desktop and phone. */
+import {
+  scenario, walk, fresh, DESK, PHONE, WIN, PILL, X, BOARD, DONE, EDITOR, NAMES,
+  start, signIn, replaced, outsideTime, visit, navigate, readout, pageRows, waitRows,
+  openWindow, fold, shown, gone, press, hit, escape, pic, frames, until, need, judge,
+  allAvailDay, board, done, inputBar,
+} from './timing-walk-lib.mjs'
 
-const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null
-const on = id => !ONLY || ONLY.includes(id)
-const srv = await serve()
-const cr = await browserOf('chromium')
-const B = srv.base
-const secs = v => Number((/([\d.]+) s/.exec(v || '') || [])[1])
-async function scen(id, size, opts, fn) {
-  if (!on(id)) return
-  const s = await fresh(cr, size, opts)
-  const dir = shotDir(id)
-  try { await fn({ ...s, dir }) } catch (e) { judge(id + '-ran', false, 'the step stopped: ' + String(e).slice(0, 240)) }
-  if (s.errors.length) console.log(`  ${id} page errors: ${s.errors.join(' | ')}`)
-  await s.ctx.close()
-}
-const weekUp = page => page.waitForSelector('#vWeek .day', { state: 'attached', timeout: 60000 })
-const tOpen = async page => (await readout(page)).open
-/** what is open of the app's own windows and lists (each by the element that draws it, shown) */
-const shown = page => page.evaluate(() => {
-  const vis = s => [...document.querySelectorAll(s)].some(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' })
-  return { avail: vis('.availwin:not([hidden])'), changes: vis('.chgwin:not([hidden])'), bell: vis('.bell-list, #bellList, .belllist'), board: vis('#schedBoard.open, #schedBoard:not([hidden]) .sb-line'), drawer: vis('#drawer.open'), inputwin: vis('.floatwin[data-win="inputedit"], #inpEditPop'), dates: vis('[data-testid="open-dates"]'), timing: !!document.querySelector('#timingRoot .timingwin') }
-})
-const esc = async page => { await page.keyboard.press('Escape'); await sleep(450) }
+const AVAIL = '.availwin:not([hidden])'
+const CHANGES = '.chgwin:not([hidden])'
+const BELL = '[data-testid="bell-list"]'
+const CHIP = '[data-testid="open-chip"]'
+const DATES = '[data-testid="open-dates"]'
+const keysIn = page => page.evaluate(() => !!document.activeElement?.closest('.timingwin'))
+const opened = async page => (await readout(page)).open
+const describe = x => JSON.stringify(x)
 
-/* W18 — does the window slow what it measures: Edit Schedule ↔ View-only Sched five times each way, 4× CPU */
-await scen('W18', DESK, { cpu: 1 }, async () => {})
-if (on('W18')) {
-  const med = a => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)] }
-  const res = {}
-  for (const [k, q, fold] of [['no switch', '', false], ['open', '?timing', false], ['folded', '?timing', true]]) {
-    const { ctx, page } = await fresh(cr, DESK, { cpu: 4 })
-    await page.goto(B + '/' + q); await signIn(page); await outsideTime(page, 'viewsched')
-    if (fold) { await page.waitForSelector('#timingRoot .timingwin'); await page.click('#timingRoot .timingwin .win-x') }
-    const t = []
-    for (let i = 0; i < 6; i++) for (const p of ['editsched', 'viewsched']) { await openBy(page, p); const ms = await outsideTime(page, p); if (i > 0) t.push([p, ms]) }
-    res[k] = { edit: med(t.filter(x => x[0] === 'editsched').map(x => x[1])), view: med(t.filter(x => x[0] === 'viewsched').map(x => x[1])) }
-    await ctx.close()
+scenario('W18', 'off open folded', DESK, async ({ base, ctx }) => {
+  for (const mode of ['off', 'open', 'folded']) {
+    const { page, ctx: trial } = await fresh(ctx.browser(), DESK, { cpu: 4 })
+    await start(page, base, 'ad', mode === 'off' ? '' : '?timing')
+    if (mode === 'folded') await fold(page)
+    const times = { editsched: [], viewsched: [] }
+    for (let i = 0; i <= 5; i++) for (const p of Object.keys(times)) {
+      const ms = await visit(page, p)
+      const r = await readout(page)
+      need(mode === 'off' ? !r.root : mode === 'open' ? r.open : !!r.pill, 'Wrong Timing state ' + mode)
+      if (i) times[p].push(ms)
+    }
+    const samples = Object.entries(times).map(([p, values]) => {
+      need(values.length === 5, 'Missing sample ' + p)
+      const sorted = [...values].sort((a, b) => a - b)
+      return { p, values, median: sorted[2], spread: sorted[4] - sorted[0] }
+    })
+    judge(mode, samples.length === 2, describe(samples))
+    await trial.close()
   }
-  judge('W18', null, Object.entries(res).map(([k, v]) => `${k}: Edit Schedule ${v.edit} ms, View-only Sched ${v.view} ms (medians of 5)`).join(' · '))
+}, { record: true })
+
+async function openBellList(page) {
+  // Higher priorities can consume the tap. Wait for the destination and retry only a known transition.
+  for (let n = 0; n < 4; n++) {
+    const current = await page.locator('.page.on').getAttribute('id')
+    const lit = await page.locator('#notifyBell').evaluate(e => e.classList.contains('on'))
+    await press(page, '#notifyBell')
+    await frames(page)
+    if (await page.locator(BELL).isVisible()) return
+    const next = await page.locator('.page.on').getAttribute('id')
+    const cleared = lit && !await page.locator('#notifyBell.on').count()
+    need(cleared || (current !== next && ['page-admin', 'page-help', 'page-inputs'].includes(next)), 'Bell list did not open')
+    console.log('Bell priority', current, next, 'light cleared', cleared)
+    if (next === 'page-inputs') {
+      await shown(page, EDITOR)
+      await escape(page)
+      await gone(page, EDITOR)
+    }
+  }
+  throw Error('Bell never opened the list')
 }
 
-/* W19 — Escape with the window open all session, against the same presses without the switch */
-for (const q of ['?timing', '']) {
-  const id = q ? 'W19' : 'W19-without'
-  await scen(id, DESK, {}, async ({ page, dir }) => {
-    const log = []
-    const step = async (name, before, after) => { log.push(`${name}: ${before} → ${after}`); console.log(`  ${id} ${name}: ${before} → ${after}`) }
-    const st = async () => { const s = await shown(page); return Object.entries(s).filter(([, v]) => v).map(([k]) => k).join('+') || 'nothing' }
-    await page.goto(B + '/' + q); await signIn(page); await weekUp(page); await sleep(800)
-    /* chat 165: the ALL AVAIL line the week's count needs, through the board (the premise chat 164's run missed) */
-    await allAvailDay(page); log.push('ALL AVAIL put on Saturday'); await openBy(page, 'viewsched'); await outsideTime(page, 'viewsched'); await sleep(400)
-    /* (a) nothing else open, the keys on the page */
-    await page.mouse.click(700, 140); let a = await st(); await esc(page); await step('a nothing else open', a, await st())
-    if (q) { await openWindow(page) }
-    /* (b) typing in the week's search box */
-    const sb = page.locator('#page-viewsched input[placeholder*="callsign"]').first()
-    if (await sb.count()) { await sb.click(); await page.keyboard.type('ab'); a = await st(); await esc(page); await step('b typing in the search box (its value after: "' + (await sb.inputValue()) + '")', a, await st()) }
-    if (q && !(await tOpen(page))) await openWindow(page)
-    /* (c) ALL AVAIL opened after the Timing window, then Escape twice */
-    await openBy(page, 'editsched'); await outsideTime(page, 'editsched'); await sleep(500)
-    const osn = page.locator('#eWeek [data-oilsent]:visible').first()
-    if (await osn.count()) {
-      await osn.scrollIntoViewIfNeeded(); await osn.click(); await sleep(600)
-      a = await st(); await pic(page, dir, 'avail-and-timing'); await esc(page); const b = await st(); await esc(page); await step('c ALL AVAIL opened after, Escape twice', a, b + ' → ' + await st())
-    } else await step('c ALL AVAIL', 'no "who\'s available" line on the week', '—')
-    if (q && !(await tOpen(page))) await openWindow(page)
-    /* (c2) ALL AVAIL opened, then the Timing window pressed (brought in front), Escape */
-    if (q && await osn.count()) {
-      await osn.click(); await sleep(600)
-      await page.click('#timingRoot .timingwin .win-bar', { position: { x: 60, y: 10 } }); await sleep(300)
-      a = await st(); await esc(page); await step('c2 ALL AVAIL, then the Timing window pressed, Escape', a, await st())
-      await esc(page); if (!(await tOpen(page))) await openWindow(page)
-    }
-    /* (d) the changes window */
-    if (await page.locator('#histBtn').count()) { await page.click('#histBtn'); await sleep(600); a = await st(); await esc(page); await step('d the changes window', a, await st()) }
-    if (q && !(await tOpen(page))) await openWindow(page)
-    /* (e) the bell's list */
-    if (await page.locator('#notifyBell').count()) { await page.click('#notifyBell'); await sleep(500); a = await st(); await pic(page, dir, 'bell'); await esc(page); await step('e the bell\'s list', a, await st()) }
-    if (q && !(await tOpen(page))) await openWindow(page)
-    /* (f) the Scheduler Board (opened by its probe: the board's door is not what this step is about) */
-    await page.evaluate(() => window.openScheduler && window.openScheduler(0)); await sleep(800)
-    a = await st(); await pic(page, dir, 'board-and-timing'); await esc(page); const fb = await st(); await esc(page)
-    await step('f the board, Escape twice', a, fb + ' → ' + await st())
-    if (await page.locator('#sbDone').isVisible().catch(() => false)) await page.click('#sbDone')
-    if (q && !(await tOpen(page))) await openWindow(page)
-    /* (g) an input's own window on the Inputs page */
-    await openBy(page, 'inputs'); await outsideTime(page, 'inputs'); await sleep(500)
-    const bar = await inputBar(page)
-    if (bar) { await bar.click(); await sleep(700); a = await st(); await esc(page); await step('g an input\'s window', a, await st()) }
-    else await step('g an input\'s window', 'no input bar in sight on the Inputs page', '—')
-    if (q && !(await tOpen(page))) await openWindow(page)
-    /* (h) the Leave War's "Open for bidding" sheet */
-    await openBy(page, 'leavewar'); await outsideTime(page, 'leavewar'); await sleep(800)
-    if (await page.locator('[data-testid="open-chip"]').count()) { await page.click('[data-testid="open-chip"]'); await sleep(600); a = await st(); await pic(page, dir, 'lw-sheet-and-timing'); await esc(page); await step('h the Leave War\'s Open for bidding sheet', a, await st()) }
-    else await step('h the Leave War sheet', 'no Open for bidding chip', '—')
-    judge(id, null, log.join(' | '))
-  })
-}
-
-/* W20 — over and under the other layers, each press hit-tested */
-for (const [id, size] of [['W20-desk', DESK], ['W20-phone', PHONE]]) {
-  await scen(id, size, {}, async ({ page, dir }) => {
-    const phone = size === PHONE
-    await page.goto(B + '/?timing'); await signIn(page); await weekUp(page); await sleep(600)
-    await openWindow(page)
-    await allAvailDay(page)
-    const xMid = async () => page.evaluate(() => { const x = document.querySelector('#timingRoot .timingwin .win-x'); if (!x) return null; const r = x.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })
-    if (phone) {
-      await page.click('#burger'); await sleep(500)
-      const m = await xMid(); const top = m ? await topAt(page, m[0], m[1]) : 'no ✕'
-      judge(id + '-drawer', !/timing|win-x/.test(top || ''), `the ☰ menu open — at the Timing window's ✕: ${top}`)
-      await pic(page, dir, 'drawer-over')
-      await page.mouse.click(380, 400); await sleep(400)
-    }
-    /* the board under the window (a phone has no top bar: its ☰ menu) */
-    await openBy(page, 'editsched', phone ? 'drawer' : 'top'); await outsideTime(page, 'editsched')
-    await page.evaluate(() => window.openScheduler && window.openScheduler(0)); await sleep(900)
-    if (!(await tOpen(page))) await openWindow(page)
-    let m = await xMid()
-    let top = m ? await topAt(page, m[0], m[1]) : null
-    judge(id + '-board', /win-x/.test(top || ''), `the board open — at the Timing window's ✕: ${top}`)
-    await pic(page, dir, 'over-the-board')
-    /* fold it on the board: the corner button over the board, the board's own controls beside it pressable */
-    await page.click('#timingRoot .timingwin .win-x'); await sleep(300)
-    const pb = (await readout(page)).pillBox
-    top = await topAt(page, pb.x + pb.w / 2, pb.y + pb.h / 2)
-    const sbDone = await page.locator('#sbDone').boundingBox().catch(() => null)
-    const doneTop = sbDone ? await topAt(page, sbDone.x + sbDone.width / 2, sbDone.y + sbDone.height / 2) : null
-    /* the Done's own words are a span inside it: a press there is Done's (chat 164's judge wanted the button itself) */
-    const doneHit = sbDone ? await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('#sbDone'), [sbDone.x + sbDone.width / 2, sbDone.y + sbDone.height / 2]) : true
-    judge(id + '-board-folded', /timing-pill/.test(top || '') && doneHit, `the corner button on the board: ${top}; the board's Done: ${doneTop} (a press there is Done's: ${doneHit})`)
-    await pic(page, dir, 'folded-on-the-board')
-    if (sbDone) await page.click('#sbDone')
-    await page.click('#timingRoot .timing-pill'); await sleep(300)
-    /* ALL AVAIL and the Timing window: each brought in front by a press, both ✕ pressable */
-    const osn = page.locator('#eWeek [data-oilsent]:visible').first()
-    if (await osn.count()) {
-      /* a phone: the Timing window is a panel at the screen's foot, over the week — folded to reach the count, then
-         opened again from its button over ALL AVAIL (chat 164's run pressed the count through it) */
-      if (phone) await page.click('#timingRoot .timingwin .win-x')
-      await osn.scrollIntoViewIfNeeded(); await osn.click(); await sleep(600)
-      const ax = await page.evaluate(() => { const x = document.querySelector('.availwin:not([hidden]) .win-x'); if (!x) return null; const r = x.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })
-      const aTop = ax ? await topAt(page, ax[0], ax[1]) : null
-      if (phone) {
-        /* chat 167 (the script fault chat 165 listed): on a phone ALL AVAIL is a panel at the screen's foot, over the
-           corner button — the old order pressed the button through it. Now: the button under ALL AVAIL is recorded,
-           ALL AVAIL closed by its ✕, then the button opens the Timing window */
-        const pb = (await readout(page)).pillBox
-        const pillTop = pb ? await topAt(page, pb.x + pb.w / 2, pb.y + pb.h / 2) : null
-        await pic(page, dir, 'avail-over-the-corner-button')
-        if (ax) await page.mouse.click(ax[0], ax[1]); await sleep(500)
-        const availGone = !(await page.locator('.availwin:not([hidden])').isVisible().catch(() => false))
-        await page.click('#timingRoot .timing-pill'); await sleep(400)
-        judge(id + '-two-windows', /availwin.*win-x/.test(aTop || '') && availGone && (await tOpen(page)) === true, `ALL AVAIL's ✕ in front: ${aTop}; at the corner button while ALL AVAIL is up: ${pillTop}; ALL AVAIL closed by its ✕: ${availGone}; then the button opened the Timing window: ${await tOpen(page)}`)
-        await pic(page, dir, 'timing-after-avail-closed')
-      } else {
-        /* chat 167 (the judge rewritten after chat 165's R2 fix): the Timing window never joins the app's window order —
-           it stands behind the app's own windows, a press on it never brings it in front; its ✕ is reached once ALL
-           AVAIL is closed */
-        m = await xMid(); const tUnder = m ? await topAt(page, m[0], m[1]) : null
-        await pic(page, dir, 'avail-and-timing')
-        const seen = await page.evaluate(() => { const w = document.querySelector('#timingRoot .timingwin'); if (!w) return null; const r = w.getBoundingClientRect(); for (let y = r.top + 4; y < r.bottom; y += 8) for (let x = r.left + 4; x < r.right; x += 8) { const e = document.elementFromPoint(x, y); if (e && e.closest('.timingwin') && !e.closest('button')) return [x, y] } return null })
-        if (seen) { await page.mouse.click(seen[0], seen[1]); await sleep(300) }
-        const aTop2 = ax ? await topAt(page, ax[0], ax[1]) : null
-        const behind = await page.evaluate(() => { const t = document.querySelector('#timingRoot .timingwin'), a = document.querySelector('.availwin:not([hidden])'); return t && a ? +getComputedStyle(t).zIndex < +getComputedStyle(a).zIndex : null })
-        await pic(page, dir, 'timing-pressed-stays-behind')
-        if (ax) await page.mouse.click(ax[0], ax[1]); await sleep(500)
-        const availGone = !(await page.locator('.availwin:not([hidden])').isVisible().catch(() => false))
-        m = await xMid(); const tTop = m ? await topAt(page, m[0], m[1]) : null
-        if (m) { await page.mouse.click(m[0], m[1]); await sleep(300) }
-        const folded = (await tOpen(page)) === false
-        judge(id + '-two-windows', /availwin.*win-x/.test(aTop || '') && /availwin.*win-x/.test(aTop2 || '') && behind === true && availGone && /timingwin.*win-x/.test(tTop || '') && folded,
-          `ALL AVAIL's ✕ in front: ${aTop}; at the Timing window's ✕: ${tUnder}; a press on the Timing window at ${seen} — ALL AVAIL's ✕ still in front: ${aTop2}, the Timing window behind ALL AVAIL: ${behind}; ALL AVAIL closed by its ✕: ${availGone}; the Timing window's ✕ then: ${tTop}, pressed, folded: ${folded}`)
-        await pic(page, dir, 'timing-folded-after-avail-closed')
+// Find a genuinely exposed part of the requested surface, excluding controls.
+async function blank(page, sel) {
+  const point = await (await shown(page, sel)).evaluate(el => {
+    const r = el.getBoundingClientRect()
+    for (let y = Math.max(0, r.top) + 5; y < Math.min(innerHeight, r.bottom); y += 8) {
+      for (let x = Math.max(0, r.left) + 5; x < Math.min(innerWidth, r.right); x += 8) {
+        const e = document.elementFromPoint(x, y)
+        if (e && el.contains(e) && !e.closest('button, a, input, select, label, summary, [role=button], [contenteditable], [data-day], [data-icday], .ib-bar, .ib-week, .win-tools, .win-x')) return [x, y]
       }
-    } else notWalked(id + '-two-windows', 'no "who\'s available" line on Edit Schedule')
-    /* the Leave War's blocking sheet over the window */
-    await openBy(page, phone ? 'leavewar' : 'leavewar', phone ? 'drawer' : 'top'); await outsideTime(page, 'leavewar'); await sleep(700)
-    if (!(await tOpen(page))) await openWindow(page)
-    if (await page.locator('[data-testid="open-chip"]').count()) {
-      await page.click('[data-testid="open-chip"]'); await sleep(600)
-      m = await xMid(); top = m ? await topAt(page, m[0], m[1]) : null
-      judge(id + '-sheet', null, `the "Open for bidding" sheet open — at the Timing window's ✕: ${top}`)
-      await pic(page, dir, 'lw-sheet')
-      /* W21: a month pressed inside the sheet, the window open */
-      const month = page.locator('[data-testid^="od-month-"]').first()
-      if (await month.count()) { const b = await month.boundingBox(); const mt = await topAt(page, b.x + b.width / 2, b.y + b.height / 2); judge(id + '-W21-month', !/timing/.test(mt || ''), `a month in the sheet, at its middle: ${mt}`) }
-      await page.keyboard.press('Escape')
     }
+  })
+  need(point, 'No exposed area of ' + sel)
+  await page.mouse.click(...point)
+  await frames(page)
+  return point
+}
+
+for (const enabled of [true, false]) {
+  const id = enabled ? 'W19' : 'W19-without'
+  scenario(id, 'plain search avail changes bell board editor dates' + (enabled ? ' timing-first' : ''), DESK, async ({ page, base, dir }) => {
+    const same = async () => {
+      const r = await readout(page)
+      return enabled ? r.open : !r.root
+    }
+    const close = async (key, sel, twice = false) => {
+      await shown(page, sel)
+      need(await same(), 'Timing setup changed before ' + key)
+      await pic(page, dir, key)
+      await escape(page)
+      const closed = !await page.locator(sel).isVisible()
+      const stayed = await same()
+      if (twice) await escape(page)
+      judge(key, closed && stayed && !await page.locator(sel).isVisible() && await same(),
+        'First Escape closed ' + key + ': ' + closed + ', Timing unchanged ' + stayed + ', presses ' + (twice ? 2 : 1))
+    }
+    await start(page, base, 'ad', enabled ? '?timing' : '')
+    const { chip } = await allAvailDay(page)
+    await visit(page, 'viewsched')
+    await blank(page, '#page-viewsched.on')
+    need(await same() && !await keysIn(page), 'Expected keys outside Timing')
+    await escape(page)
+    judge('plain', await same(), 'Timing open ' + await opened(page))
+    const search = await shown(page, '#searchV')
+    await press(page, search)
+    await page.keyboard.type('ab')
+    need(await search.inputValue() === 'ab', 'No typing in week search')
+    await escape(page)
+    judge('search', await same() && await search.inputValue() === 'ab', 'Search after Escape "' + await search.inputValue() + '"')
+    await search.fill('')
+    await visit(page, 'editsched')
+    await press(page, chip)
+    await close('avail', AVAIL, true)
+    if (enabled) {
+      await press(page, chip)
+      await shown(page, AVAIL)
+      await blank(page, WIN)
+      need(await keysIn(page) && await page.locator(AVAIL).isVisible(), 'Both windows and keys in Timing required')
+      await escape(page)
+      await shown(page, PILL)
+      const still = await page.locator(AVAIL).isVisible()
+      await escape(page)
+      judge('timing-first', still && !await page.locator(AVAIL).isVisible() && !await opened(page), 'ALL AVAIL survived first Escape ' + still)
+      await openWindow(page)
+    }
+    await press(page, '#histBtn')
+    await close('changes', CHANGES)
+    await openBellList(page)
+    await close('bell', BELL)
+    await board(page, 5)
+    await close('board', BOARD, true)
+    await visit(page, 'inputs')
+    const open = await inputBar(page)
+    await open()
+    await close('editor', EDITOR)
+    await visit(page, 'leavewar')
+    await press(page, CHIP)
+    await close('dates', DATES)
   })
 }
 
-/* W23 — every door to a page makes one row, named as the app names it */
-await scen('W23-admin', DESK, {}, async ({ page, dir }) => {
-  await page.goto(B + '/?timing'); await signIn(page); await outsideTime(page, 'viewsched'); await sleep(500)
-  const rowsN = async () => pageRows(await readout(page)).length
-  const door = async (name, act, want) => {
-    const n = await rowsN(); await act(); await sleep(2500)
-    const r = pageRows(await readout(page)); const added = r.slice(0, r.length - n)
-    judge('W23-' + name, added.length === 1 && added[0].label === want, `${added.length} row(s): ${added.map(x => x.label + ', ' + x.tag + ': ' + x.value).join(' | ') || 'none'} (want one "${want}")`)
+for (const [suffix, size] of [['desk', DESK], ['phone', PHONE]]) {
+  const phone = size === PHONE
+  scenario('W20-' + suffix, 'board folded done windows sheet' + (phone ? ' drawer' : ''), size, async ({ page, base, dir }) => {
+    await start(page, base)
+    await openWindow(page)
+    const { chip } = await allAvailDay(page)
+    if (phone) {
+      await press(page, '#burger')
+      await shown(page, '#drawer.open')
+      const over = await (await shown(page, X)).evaluate(e => {
+        const b = e.getBoundingClientRect()
+        return !!document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('#drawer.open')
+      })
+      await pic(page, dir, 'drawer-over')
+      await press(page, '#drawer.open', { position: { x: size.viewport.width - 5, y: 200 } })
+      await gone(page, '#drawer.open')
+      judge('drawer', over && await opened(page), 'Menu above Timing ' + over)
+    }
+    // Open a different day from the one we filled. The date and Done work even on an empty day.
+    const date = await board(page, 6)
+    judge('board', await hit(page, X), 'Board ' + date + ', Timing open ' + await opened(page))
+    await pic(page, dir, 'over-the-board')
+    await fold(page)
+    const pill = await hit(page, PILL), doneHit = await hit(page, DONE)
+    await pic(page, dir, 'folded-on-the-board')
+    await openWindow(page)
+    await shown(page, DONE)
+    await fold(page)
+    judge('folded', pill && doneHit && await hit(page, DONE), 'Corner hit ' + pill + ', Done hit ' + doneHit)
+    await done(page)
+    judge('done', !!await page.locator('#schedBoard[hidden]').count(), 'Done closed ' + date)
+    if (!phone) await openWindow(page)
+    await press(page, chip)
+    const ax = AVAIL + ' .win-x'
+    const inFront = await hit(page, ax)
+    await pic(page, dir, 'avail')
+    if (phone) {
+      const owner = await (await shown(page, PILL)).evaluate(e => {
+        const b = e.getBoundingClientRect()
+        return !!document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('.availwin')
+      })
+      await press(page, ax)
+      await gone(page, AVAIL)
+      await openWindow(page)
+      judge('windows', inFront && owner && await opened(page), 'ALL AVAIL above button ' + owner + ', close hit ' + inFront)
+    } else {
+      const point = await blank(page, WIN)
+      need(await keysIn(page), 'Timing did not receive the press')
+      const still = await hit(page, ax)
+      const behind = await page.evaluate(() => +getComputedStyle(document.querySelector('.timingwin')).zIndex <
+        +getComputedStyle(document.querySelector('.availwin:not([hidden])')).zIndex)
+      await pic(page, dir, 'timing-pressed-stays-behind')
+      await press(page, ax)
+      await gone(page, AVAIL)
+      const free = await hit(page, X)
+      await fold(page)
+      judge('windows', inFront && still && behind && free, describe({ point, inFront, still, behind, free }))
+      await openWindow(page)
+    }
+    await pic(page, dir, 'timing-after-avail')
+    await visit(page, 'leavewar')
+    await press(page, CHIP)
+    await shown(page, DATES)
+    await shown(page, '.sheetscrim.raised')
+    const close = DATES + ' [data-testid="open-dates-close"]'
+    const free = await hit(page, close)
+    const covered = await (await shown(page, X)).evaluate(e => {
+      const b = e.getBoundingClientRect()
+      return !!document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('.sheetscrim.raised, [data-testid="open-dates"]')
+    })
+    await pic(page, dir, 'lw-sheet')
+    await press(page, close)
+    await gone(page, DATES)
+    judge('sheet', covered && free && await opened(page), describe({ free, covered }))
+  })
+
+  scenario('W21-' + suffix, 'month restore close', size, async ({ page, base, dir }) => {
+    await start(page, base)
+    await visit(page, 'leavewar')
+    await openWindow(page)
+    await press(page, CHIP)
+    await shown(page, DATES)
+    const target = page.locator(DATES + ' [data-month-ix]:enabled:is([data-state="open"],[data-state="closed"])').first()
+    await target.waitFor()
+    const id = await target.getAttribute('data-testid')
+    const month = page.getByTestId(id)
+    const before = await month.getAttribute('data-state')
+    const after = before === 'open' ? 'closed' : 'open'
+    const toggle = async (key, state) => {
+      await press(page, month)
+      await shown(page, '[data-testid="' + id + '"][data-state="' + state + '"]')
+      judge(key, await month.getAttribute('aria-pressed') === String(state === 'open') && await opened(page), id + ' ' + state)
+    }
+    await toggle('month', after)
+    await pic(page, dir, 'month-changed')
+    await toggle('restore', before)
+    await escape(page)
+    await gone(page, DATES)
+    judge('close', await opened(page), 'Timing open ' + await opened(page))
+  })
+}
+
+// W23. A known waiting request gives the bell a specific destination independent of list order.
+scenario('W23-admin', 'top keyboard admin member bell', DESK, async ({ base, page, dir }) => {
+  // Seed through the form before the admin signs in. No access is granted.
+  await page.goto(base + '/?timing')
+  await page.fill('#luser', 'walkkite')
+  await page.fill('#lpass', 'x')
+  await press(page, '#loginForm button[type=submit]')
+  await page.fill('#accCs', 'TwKite')
+  await page.selectOption('#accSeat', 'GND')
+  await press(page, '#accSend')
+  await shown(page, '#accessWaiting #accAsked')
+  await replaced(page, '#accOut')
+  await signIn(page)
+  await outsideTime(page, 'viewsched')
+  await shown(page, '#notifyBell.on')
+  await shown(page, '#topnav [data-page="admin"] .navbadge')
+  const door = async (key, target, control) => {
+    const before = pageRows(await readout(page))
+    await press(page, control)
+    await shown(page, '#page-' + target + '.on')
+    const rows = pageRows(await waitRows(page, before, 30000, NAMES[target]))
+    judge(key, rows.length === before.length + 1 && rows[0].label === NAMES[target], describe(rows[0]))
   }
-  await door('top-bar', async () => { await openBy(page, 'quals') }, 'Quals')
-  await door('keyboard', async () => { await openBy(page, 'logic', 'key') }, 'Logic')
-  await door('top-bar-admin', async () => { await openBy(page, 'admin') }, 'Admin')
-  /* the member-view switch while on Edit Schedule sends him to View-only Sched */
-  await openBy(page, 'editsched'); await outsideTime(page, 'editsched'); await sleep(400)
-  await door('member-view-switch', async () => { await armOutside(page, 'viewsched'); await page.click('#roleBadge') }, 'View-only Sched')
-  await page.click('#roleBadge'); await sleep(800)
-  /* the bell: the first notice that opens a page */
-  await page.click('#notifyBell'); await sleep(600)   // the top bar's bell (chat 164's '#bell' is no element)
-  const item = page.locator('.bell-list button, .belllist button, #bellList button, [data-testid^="bell-item"]').first()
-  if (await item.count()) { const txt = (await item.textContent() || '').slice(0, 60); const cur = await page.evaluate(() => window.CURPAGE); const n = await rowsN(); await item.click(); await sleep(2500); const now = await page.evaluate(() => window.CURPAGE); const r = pageRows(await readout(page)); judge('W23-bell', now === cur ? r.length === n : r.length === n + 1, `notice "${txt}": page ${cur} → ${now}; rows ${n} → ${r.length}${r.length > n ? ' (' + r[0].label + ')' : ''}`) }
-  else notWalked('W23-bell', 'no notice in the bell\'s list for the admin')
-  await page.keyboard.press('Escape')
-  /* the browser's Back */
-  const before = page.url()
-  await page.goBack().catch(() => {}); await sleep(2500)
-  judge('W23-back', null, `Back from ${before.replace(B, '')}: now at ${page.url() === 'about:blank' ? 'about:blank (left the app)' : page.url().replace(B, '')}`)
+  await door('bell', 'admin', '#notifyBell')
+  await page.locator('#admWaiting').filter({ hasText: /TwKite/i }).waitFor()
+  await pic(page, dir, 'bell-users')
+  for (const [key, p, route] of [['top', 'quals'], ['keyboard', 'logic', 'key'], ['admin', 'admin']]) {
+    const { top } = await navigate(page, p, route)
+    judge(key, top.label === NAMES[p], describe(top))
+  }
+  await navigate(page, 'editsched')
+  await door('member', 'viewsched', '#roleBadge.admin')
+  await shown(page, '#roleBadge:not(.admin)')
+  await press(page, '#roleBadge')
+  await shown(page, '#roleBadge.admin')
 })
-await scen('W23-member-phone', PHONE, {}, async ({ page }) => {
-  await page.goto(B + '/?timing'); await signIn(page, 'us'); await outsideTime(page, 'viewsched'); await sleep(500)
-  await openWindow(page)   // a phone's window starts folded: its rows are read open (chat 164's run read none)
-  const pages = await page.evaluate(() => [...document.querySelectorAll('#drawerNav a[data-page]')].map(a => a.dataset.page))
-  const names = { viewsched: 'View-only Sched', editsched: 'Edit Schedule', inputs: 'Inputs', quals: 'Quals', logic: 'Logic', leavewar: 'Leave War', tracker: 'Tracker', help: 'Help', admin: 'Admin' }
-  const got = []
-  for (const p of pages.filter(p => p !== 'viewsched')) {
-    const n = pageRows(await readout(page)).length
-    await openBy(page, p, 'drawer'); await outsideTime(page, p); await sleep(800)
-    const r = pageRows(await readout(page)); got.push(r.length === n + 1 && r[0].label === names[p] ? p : p + '(' + (r.length - n) + ' rows, ' + r[0]?.label + ')')
+scenario('W23-back', 'back', DESK, async ({ page, base }) => {
+  await page.goto(base + '/?previous')
+  await start(page, base)
+  await navigate(page, 'quals')
+  const before = page.url()
+  await page.goBack()
+  await shown(page, '#luser')
+  need(page.url() !== before, 'Back did not navigate')
+  judge('back', page.url() === base + '/?previous', before + ' → ' + page.url())
+}, { record: true })
+
+const destinations = ['inputs', 'quals', 'logic', 'leavewar', 'tracker', 'help', 'viewsched']
+scenario('W23-member-phone', 'inventory ' + destinations.join(' '), PHONE, async ({ page, base }) => {
+  await start(page, base, 'us')
+  await openWindow(page)
+  await press(page, '#burger')
+  const pages = await page.locator('#drawer.open #drawerNav a[data-page]:visible').evaluateAll(es => es.map(e => e.dataset.page))
+  need(pages.length && pages.some(p => p !== 'viewsched'), 'No member destinations')
+  judge('inventory', describe([...pages].sort()) === describe([...destinations].sort()), pages.join(', '))
+  await escape(page)
+  await gone(page, '#drawer.open')
+  for (const p of destinations) {
+    const { top } = await navigate(page, p)
+    judge(p, top.label === NAMES[p], describe(top))
   }
-  judge('W23-member-drawer', got.every(x => !x.includes('(')), `the member's ☰ pages: ${pages.join(', ')} → ${got.join(', ')}`)
 })
 
-/* W26 — the plain-user round with the window open: the week, a change and its Undo, windows opened and closed every way, sign out */
-await scen('W26', DESK, {}, async ({ page, dir, errors }) => {
-  await page.goto(B + '/?timing'); await signIn(page); await weekUp(page); await sleep(600)
-  const log = []
-  /* the week scrolls under the window */
-  const sx0 = await page.evaluate(() => { const s = document.querySelector('#page-viewsched .wk-scroll, #vWeek'); return s ? s.scrollLeft : null })
-  await page.mouse.move(400, 400); await page.mouse.wheel(0, 600); await sleep(500)
-  const sy = await page.evaluate(() => scrollY + (document.querySelector('#page-viewsched') || {}).scrollTop)
-  log.push(`the week under the window scrolled (page scroll ${sy})`)
-  /* a change and its Undo (chat 165: chat 164's drag of an input bar changed nothing, so Undo stayed greyed): ALL AVAIL
-     put on Saturday through the board, then the top bar's Undo */
-  await allAvailDay(page); await openBy(page, 'editsched'); await outsideTime(page, 'editsched'); await sleep(500)
-  const chips = () => page.locator('#eWeek [data-oilsent]:visible').count()
-  const made = await chips()
-  await page.click('#undoBtn'); await sleep(900)
-  const undone = await chips()
-  log.push(`ALL AVAIL put on Saturday: the week's count ${made ? 'shown' : 'not shown'}; after Undo ${undone ? 'still shown' : 'gone'}`)
-  judge('W26-change-undo', made > 0 && undone === 0, log.at(-1))
-  /* an input's own window on the Inputs calendar */
-  await openBy(page, 'inputs'); await outsideTime(page, 'inputs'); await sleep(600)
-  const bar = await inputBar(page)
-  if (bar) {
-    /* its window: opened, then closed by ✕, by Escape; a press outside leaves it open — a movable window closes only by
-       its ✕, Escape or its finishing button (D641; chat 165's judge wanted it closed, the script's own fault) — and it is
-       then closed by its ✕, so it no longer covers the next step */
-    for (const how of ['✕', 'Escape', 'a press outside']) {
-      await bar.click(); await sleep(700)
-      const w = page.locator('.floatwin:not(.timingwin)').first(); const up = await w.isVisible().catch(() => false)
-      /* chat 167: "a press outside" lands on an EMPTY part of the page — chat 165's point (30, 300) was a calendar day,
-         which opened that day's own window over the input's */
-      const empty = how === 'a press outside' ? await page.evaluate(() => {
-        for (let y = 70; y < 260; y += 6) for (let x = 20; x < innerWidth - 20; x += 10) {
-          const e = document.elementFromPoint(x, y)
-          if (e && e.closest('#page-inputs') && !e.closest('button, a, input, select, textarea, label, summary, [tabindex], [role=button], .floatwin, [data-day], [data-date], .cal-cell, .ib-bar, .daycell')) return [x, y]
-        }
-        return null
-      }) : null
-      if (how === '✕') await w.locator('.win-x').click().catch(() => {}); else if (how === 'Escape') await page.keyboard.press('Escape'); else if (empty) await page.mouse.click(empty[0], empty[1])
-      await sleep(500)
-      const still = await page.locator('.floatwin:not(.timingwin)').first().isVisible().catch(() => false)
-      if (how === 'a press outside') {
-        const wins = await page.locator('.floatwin:not(.timingwin):visible').count()
-        judge('W26-inputwin-press-outside-stays', !!empty && up && still && wins === 1 && await tOpen(page) !== null, `pressed at an empty point ${empty}; the input's window opened ${up}, still open after the press: ${still} (D641), windows up besides the Timing window: ${wins}; the Timing window open ${await tOpen(page)}`)
-        await pic(page, dir, 'inputwin-after-press-outside')
-        const wx = await w.locator('.win-x').boundingBox().catch(() => null)
-        const atWx = wx ? await topAt(page, wx.x + wx.width / 2, wx.y + wx.height / 2) : null
-        const err = await w.locator('.win-x').click({ timeout: 5000 }).then(() => '', e => String(e).split('\n')[0].slice(0, 160))
-        await sleep(500)
-        const gone = !(await page.locator('.floatwin:not(.timingwin)').first().isVisible().catch(() => false))
-        judge('W26-inputwin-then-✕', gone, `then closed by its ✕: ${gone}; at its ✕ (${wx ? Math.round(wx.x) + ',' + Math.round(wx.y) : 'no box'}): ${atWx}${err ? '; the press: ' + err : ''}`)
-        if (!gone) { await pic(page, dir, 'inputwin-x-not-pressed'); await page.keyboard.press('Escape'); await sleep(400) }
-      } else judge('W26-inputwin-' + how, up && !still && await tOpen(page) !== null, `the input's window opened ${up}, closed by ${how}: ${!still}; the Timing window open ${await tOpen(page)}`)
-    }
-  } else notWalked('W26-inputwin', 'no input bar in sight on the Inputs page')
-  /* the changes window on Edit Schedule: opened, closed by ✕ and by Escape */
-  await openBy(page, 'editsched'); await outsideTime(page, 'editsched'); await sleep(500)
-  for (const how of ['✕', 'Escape']) {
-    await page.click('#histBtn'); await sleep(600)
-    const up = await page.locator('.chgwin:not([hidden])').isVisible().catch(() => false)
-    if (how === '✕') await page.locator('.chgwin .win-x').click(); else await page.keyboard.press('Escape')
-    await sleep(500)
-    const still = await page.locator('.chgwin:not([hidden])').isVisible().catch(() => false)
-    judge('W26-changes-' + how, up && !still, `the changes window opened ${up}, closed by ${how}: ${!still}`)
+scenario('W26', 'scroll undo editor-x editor-escape outside close changes-x changes-escape tracker signout errors',
+  DESK, async ({ page, base, dir, errors }) => {
+  await start(page, base)
+  const left = () => page.locator('#vWeek').evaluate(e => e.scrollLeft)
+  const initial = await left()
+  await press(page, '#hsR')
+  const moved = await until(async () => { const x = await left(); return x > initial && x }, 'week scroll')
+  judge('scroll', await opened(page), 'Week moved ' + initial + ' → ' + moved)
+  const { chip, name, key } = await allAvailDay(page)
+  await shown(page, chip)
+  await pic(page, dir, 'saturday-filled')
+  await press(page, '#undoBtn')
+  await gone(page, chip)
+  const item = await shown(page, name)
+  const remaining = await page.locator(chip).count()
+  judge('undo', remaining === 0 && (await item.innerText()).trim() === 'FAMILY DAY' && await opened(page), key + ' count 1 → ' + remaining)
+  await pic(page, dir, 'saturday-undo')
+
+  await visit(page, 'inputs')
+  const open = await inputBar(page)
+  const close = async (key, win, byKey) => {
+    await shown(page, win)
+    need(await opened(page), 'Timing folded before ' + key)
+    if (byKey) await escape(page)
+    else await press(page, win + ' .win-x')
+    await gone(page, win)
+    judge(key, await opened(page), key + ' closed, Timing open ' + await opened(page))
+  }
+  await open()
+  await close('editor-x', EDITOR, false)
+  await open()
+  await close('editor-escape', EDITOR, true)
+  await open()
+  const point = await blank(page, '#page-inputs.on')
+  const wins = await page.locator('.floatwin:not(.timingwin):visible').count()
+  judge('outside', wins === 1 && await page.locator(EDITOR).isVisible() && await opened(page), 'Outside ' + point + ', other windows ' + wins)
+  await pic(page, dir, 'inputwin-after-press-outside')
+  await close('close', EDITOR, false)
+  await visit(page, 'editsched')
+  for (const byKey of [false, true]) {
+    await press(page, '#histBtn')
+    await close(byKey ? 'changes-escape' : 'changes-x', CHANGES, byKey)
   }
   await pic(page, dir, 'edit-schedule-with-window')
-  /* the Tracker, then sign out */
-  await openBy(page, 'tracker'); await outsideTime(page, 'tracker'); await sleep(800)
+  const { top } = await navigate(page, 'tracker')
+  judge('tracker', top.label === 'Tracker' && await opened(page), describe(top))
   await pic(page, dir, 'tracker-with-window')
-  await page.click('#logout'); const out = await page.waitForSelector('#luser', { state: 'visible', timeout: 20000 }).then(() => true, () => false)
-  judge('W26-signout', out, `signed out to the sign-in card: ${out}`)
-  judge('W26-errors', errors.length === 0, errors.join(' | ') || 'none')
+  await replaced(page, '#logout')
+  judge('signout', await opened(page) && !pageRows(await readout(page)).length, 'New sign-in document at ' + page.url())
+  judge('errors', !errors.length, 'Browser errors ' + errors.length)
 })
 
-saveResults('walk-part3' + (ONLY ? '-' + ONLY.join('_') : ''))
-await cr.close(); await srv.close()
+await walk('walk-part3', 'W18 W19 W19-without W20-desk W20-phone W21-desk W21-phone W23-admin W23-back W23-member-phone W26')
