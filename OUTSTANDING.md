@@ -591,6 +591,15 @@ browsers ran on at least 26 s; once in two runs) — a fresh Fable finding both 
 question (a force-killed launcher, the same family) for him with the design. The evidence sheet:
 `raptor-port/docs/handpass/2026-12-18-pc-places-step4.md`; the judges' reports `…/pc-check-467/`. Message wording
 filed apart: [PC-PLACES-WORDS].
+**Step 4's fixes — chat 468 (18 Dec 26):** Astra fixed findings 1 and 2 (`2dea7d6d75`); the one fix read round (four
+seats, D4128) found finding 2 still open on two doors (`run`; `npm run e2e:board`, `e2e:quick`, `e2e:leave`), a late
+refusal, the branch rider's name differing from git's, a reused process number during the new wait, and the 60 s
+bound's words overselling — all reproduced; round 2 fixes them and removes the rider; the bound's limit put to him as
+A9. **Found, not fixed (filed here, tests only):** `src/testing/pc-record.test.ts`'s same-instant tests ("skips busy
+ports … never gives out the same port twice"; the 30-writer registration) fail now and then on the code before and
+after the fix — when requests arrive at the same instant one is refused (`givePort` and `startLight` swallow the
+writer's 100 ms refusal); seen once in three runs on his PC after a heavy run, twice in a sandbox. The fix is the same
+retry the walk's booking already has, or the tests made to tolerate it; low risk, a small job of its own.
 **Step 4's build and fix read — chat 444 (16 Dec 26):** Fable 6 proved; Astra built the rewrite's pieces 1–7 (pushed, GitHub green); the one fix read round found ten faults, all reproduced (`…/repro-444-fixread.md`); the planner's judgement deletes piece 2's closed-error exception and orders pieces A–C (`…/planner-444-fixread-judgement.md`). His answers: D4223 (the guard's typed-key gap accepted as the seventh very rare problem) and D4224 (one fresh Astra reads piece B alone before his PC check). **Later job, filed under D4223:** a secret number each heavy check hands only to its own commands, so a typed number cannot join it — about 2–3 hours in the lock's shared code, plus one read; after step 4 goes live. Where step 4 stands and what is next: the branch's `HANDOFF.md` block.
 
 ### [PC-PLACES-WORDS] The booking system's messages to a chat (chat 467, 18 Dec 26) — OPEN

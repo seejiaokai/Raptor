@@ -142,6 +142,28 @@ and the four-seat fix read round (D4184 (b)).
   shown like a live one in plain `status`, "(0 min)" read as a hold's age, crash dumps around refusals, no expected
   finish in the wait lines. Filed as one backlog item, `[PC-PLACES-WORDS]`.
 
+## The fix read round (chat 468, his D4128 four seats, D4184 (c) once)
+
+Read blind on exported copies of `2dea7d6d75` (every job block of the handoff, this sheet, the PC check's results and
+judges, and every earlier reader's report withheld): two separate Astra sessions (high), a fresh Fable (high), a fresh
+Opus covering security (high). Every finding reproduced by the host outside any sandbox, each reader's own test code
+run (`D:/raptor-work/468/repro-*.txt`). Reports: `D:/raptor-work/468/fixread-report-*.md`.
+
+| # | Finding | Found by | Disposition |
+|---|---|---|---|
+| R1 | `run` (the full gate set): the gate's output goes through pipes the orphaned runner inherits, so the interrupt handler never sees the command close, says "did not stop; keeping the lock" after 2 s and exits — the lock reads "gone" while the runner runs (finding 2 still open on this door) | Astra 1, Astra 2, Fable | fixed in round 2 |
+| R2 | `npm run e2e:board`, `e2e:quick`, `e2e:leave` are not recognised as browser runs, so no port is watched (finding 2 still open on these) | Opus, Astra 1, Astra 2 | fixed in round 2 |
+| R3 | a preview refused while the walk is already ending still keeps its place 15 min | Opus | fixed in round 2 |
+| R4 | the branch rider reads a reftable checkout's `ref: refs/heads/.invalid` as the branch | Opus, Astra 2, Fable | the rider removed |
+| R5 | the rider's name differs from git's with a tag of the same name, or a bare repository inside a checkout — a session-less caller refused its own port, or (contrived) given another's | Astra 2 | the rider removed |
+| R6 | past the 60 s bound the lock that is "left" reads "gone" at once; the message and the test suggested it still protected | Astra 1 (as a design gap), Fable | the words and the test made true; the limit put to him (A9) |
+| R7 | a direct command a forced stop cannot end within 2 s, then exits: the lock reads "gone" while the runner runs | Astra 1 | with A9 |
+| R8 | the wait sits between the shell's death and the release: Windows reuses a finished number within about 15 starts, so the release can refuse and leave a finished hold reading live up to 2 h | Fable (measured; shown by a simulation) | fixed in round 2 |
+| — | seen in passing: `pc-record.test.ts`'s same-instant tests fail now and then on both versions (a port request or one of 30 light jobs refused when they arrive together) | host, Astra 2 | filed |
+
+None of the four found an existing test weakened; none found the eight accepted problems made worse; the Fable judged
+the port wait the right design for finding 2 (no rethink).
+
 ## What was NOT walked and why
 
 - **His choice, 17 Dec 26 (D4228, spent at this check's end):** the shorter list — question 1 put to him: "A. Shorter
