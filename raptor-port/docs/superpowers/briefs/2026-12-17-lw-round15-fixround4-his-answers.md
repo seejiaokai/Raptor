@@ -2,7 +2,7 @@
 
 The page: https://claude.ai/artifact/B17BX2ZWBjXaA9MnimRaqh (chat 458; Q1–Q4). Saved at once by chat 461 as he gives
 them; Astra writes the rule lines together at the round's end, Opus records them (D4172, D4037). Nothing here is yet a
-recorded ruling.
+recorded ruling. **Recorded 18 Dec 26 by chat 461 before its handoff (D4172): Q1 as D4240, Q2 as D4241 (rule sentences by Astra, high), on the Leave War page and its full rows; D1339 marked NARROWED by D4240. The Refresh card's order is a backlog note on [MSQ-PICK-GUARD], not a ruling. Q3, Q4 still open — rulings D4242–D4244 are kept for them.**
 
 ## Before he answered (17 Dec 26, chat 461) — his questions, for the record
 
