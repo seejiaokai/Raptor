@@ -22,8 +22,16 @@ Asked after chat 465's search of the always-loaded rules for one-off and time-bo
 ## His answers
 
 - **Question 1 (18 Dec 26):** *"1"* — keep the notes trial for good.
-- Question 2: not yet answered.
-- Question 3: not yet answered.
+- **Questions 2–5, as given (18 Dec 26).** These answer the list as widened after Astra's search: 2 the two waiting
+  trials, 3 the clean-up with Astra's full list, 4 trimming the handoff notes, 5 the Tracker test that loads the
+  scheduler page. His words: *"2 drop both 3 clean it with astra and fable the  thing is theres alot of work currently
+  being done maybe thats why its so long? and do we have an automatic clean up function after the job is completed. 4
+  what do u mean.  5 why?"*
+  - 2: drop both waiting trials (the overnight retry setting and the Vercel agent-browser comparison).
+  - 3: do the clean-up, with Astra and Fable. His two questions with it — is it long because a lot of work is running,
+    and is there an automatic clean-up after a job closes — were answered in chat on 18 Dec 26. Who does which part
+    (Astra writing and a fresh Fable reading, or another split) is a reading put back to him.
+  - 4 and 5: questions, not yet answers; both explained in chat on 18 Dec 26.
 
 ## Astra's independent search (18 Dec 26, after answer 1)
 
