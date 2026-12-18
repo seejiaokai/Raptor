@@ -1,0 +1,40 @@
+ok   the start-up claw has gone before the picture
+ok   p1-phone: no button on "not on the list"
+  p1-phone: {"card":{"top":102,"bottom":327,"left":25,"right":377},"markBottom":76,"btnInCard":null,"btnHeight":null,"pLines":[2,4],"vw":402,"vh":874,"overflow":false}
+ok   p1-phone: no sideways scroll
+ok   p1-phone: the card ends on the first screen (bottom 327 of 874)
+ok   the start-up claw has gone before the picture
+  p2-phone: {"card":{"top":102,"bottom":327,"left":25,"right":377},"markBottom":76,"btnInCard":true,"btnHeight":40,"pLines":[2,2],"vw":402,"vh":874,"overflow":false}
+ok   p2-phone: no sideways scroll
+ok   p2-phone: the card ends on the first screen (bottom 327 of 874)
+ok   p2-phone: Retry sits inside the card
+ok   the start-up claw has gone before the picture
+ok   p2-busy: Retry is not pressable while it waits
+  p2-busy-phone: {"card":{"top":102,"bottom":327,"left":25,"right":377},"markBottom":76,"btnInCard":true,"btnHeight":40,"pLines":[2,2],"vw":402,"vh":874,"overflow":false}
+ok   p2-busy-phone: no sideways scroll
+ok   p2-busy-phone: the card ends on the first screen (bottom 327 of 874)
+ok   p2-busy-phone: Retry sits inside the card
+ok   the start-up claw has gone before the picture
+ok   p1-desktop: no button on "not on the list"
+  p1-desktop: {"card":{"top":353,"bottom":579,"left":592,"right":944},"markBottom":327,"btnInCard":null,"btnHeight":null,"pLines":[2,4],"vw":1536,"vh":864,"overflow":false}
+ok   p1-desktop: no sideways scroll
+ok   p1-desktop: the card ends on the first screen (bottom 579 of 864)
+ok   the start-up claw has gone before the picture
+  p2-desktop: {"card":{"top":353,"bottom":579,"left":592,"right":944},"markBottom":327,"btnInCard":true,"btnHeight":40,"pLines":[2,2],"vw":1536,"vh":864,"overflow":false}
+ok   p2-desktop: no sideways scroll
+ok   p2-desktop: the card ends on the first screen (bottom 579 of 864)
+ok   p2-desktop: Retry sits inside the card
+ok   q2: the real "Your access is suspended" screen is up for Ranger
+  q2 today words: "Your access is suspended\n\nSigned in as us\n\nAsk an admin to enable it when you’re back.\n\nSign out"
+ok   the start-up claw has gone before the picture
+ok   q2: the ring leaves the Sign out button exactly where it was
+ok   q2: the tag is inside the cropped picture
+ok   q2 option A: no Sign out on the screen
+ok   q1: the claw’s markup read from the served page
+ok   the start-up claw has gone before the picture
+ok   q1: the start-up claw is on screen
+  q1 B line: {"lines":1,"color":"rgb(138, 150, 163)","size":"13px","gapUnderClaw":18}
+ok   q1 B: the line is one line at his iPhone’s width
+ok   q1 B: the line takes the "Still loading…" rule (13px, grey)
+
+all checks passed

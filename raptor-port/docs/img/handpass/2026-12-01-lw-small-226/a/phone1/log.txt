@@ -1,0 +1,32 @@
+note [A4] the top before: {"tabs":[12,53,326,44],"viewline":[0,102,402,39],"view":[56,105,133,32],"myleave":[199,105,191,32],"gridbar":[25,160,352,23],"wide":false}
+PASS A4.first [A4] — phone list (read from the control; the test browser does not draw the phone's own picker): + New period | JAN - DEC 26 | JAN - DEC 27; face "JAN - DEC 26"
+PASS A4.sheet [A4] — the sheet on screen before any press in it: {"box":[12,307,378,553],"vh":874,"inView":true,"met":true,"scrollY":0}
+PASS A4.name [A4] — Name tapped: focused true; its box 362–391 of 874 (an iPhone's keys cover about the lower 42%); before the tap it stood at 362; no keyboard is drawn by the test browser
+PASS A4.face-open [A4] — face while the sheet is up: "JAN - DEC 26"
+PASS A4.close(x) [A4] — closed by x: sheet gone, face "JAN - DEC 26", behind {"picker":false,"list":false}
+PASS A4.sheet(escape) [A4] — sheet in sight before closing by escape: {"box":[12,307,378,553],"vh":874,"inView":true,"met":true,"scrollY":0}
+PASS A4.close(escape) [A4] — closed by escape: sheet gone, face "JAN - DEC 26", behind {"picker":false,"list":false}
+PASS A4.sheet(outside) [A4] — sheet in sight before closing by outside: {"box":[12,307,378,553],"vh":874,"inView":true,"met":true,"scrollY":0}
+note [A4] press outside at 200,267.453125 meets "day weekend"
+PASS A4.close(outside) [A4] — closed by outside: sheet gone, face "JAN - DEC 26", behind {"picker":false,"list":false}
+PASS A2p.sheet [A2p] — the sheet in sight: {"box":[12,307,378,553],"vh":874,"inView":true,"met":true,"scrollY":0}
+note [A2p] Create button at {"top":792,"bottom":824,"vh":874}
+PASS A2p.created [A2p] — named "JAN - MAR 28"; after Create: + New period | JAN - DEC 26 | JAN - DEC 27 | JAN - MAR 28; face "JAN - MAR 28"
+PASS A2p.choose(JAN - DEC 26) [A2p] — chose JAN - DEC 26: face "JAN - DEC 26", sheet not opened, period y2026
+PASS A2p.choose(JAN - DEC 27) [A2p] — chose JAN - DEC 27: face "JAN - DEC 27", sheet not opened, period y2027
+PASS A4.top [A4] — the top before {"tabs":[12,53,326,44],"viewline":[0,102,402,39],"view":[56,105,133,32],"myleave":[199,105,191,32],"gridbar":[25,160,352,23],"wide":false} / after {"tabs":[12,53,326,44],"viewline":[0,102,402,39],"view":[56,105,133,32],"myleave":[199,105,191,32],"gridbar":[25,160,352,23],"wide":false} (x of View and My leave may move with the name's width)
+PASS A4-err [A4] — page errors: none
+PASS A6p.sheet(Approvals) [A6p] — from Approvals: {"box":[12,307,378,553],"vh":874,"inView":true,"met":true,"scrollY":0}
+PASS A6p.kept(Approvals) [A6p] — closed: before {"y":0,"sub":"11 pending","taken":null} after {"y":0,"sub":"11 pending","taken":null}; face "JAN - DEC 26"
+PASS A6p.sheet(Balances) [A6p] — from Balances: {"box":[12,307,378,553],"vh":874,"inView":true,"met":true,"scrollY":0}
+PASS A6p.kept(Balances) [A6p] — closed: before {"y":0,"sub":null,"taken":null} after {"y":0,"sub":null,"taken":null}; face "JAN - DEC 26"
+PASS A6p.sheet(Days taken) [A6p] — from Days taken: {"box":[12,307,378,553],"vh":874,"inView":true,"met":true,"scrollY":0}
+PASS A6p.kept(Days taken) [A6p] — closed: before {"y":0,"sub":null,"taken":null} after {"y":0,"sub":null,"taken":null}; face "JAN - DEC 26"
+FAIL A6p.grid [A6p] — Grid after Approvals→2027→OIL→Grid on the phone: y2027 "JAN - DEC 27"; 0/11 sampled points on a drawn cell
+PASS A6p-err [A6p] — page errors: none
+PASS A9p.order [A9p] — phone options in order: + New period | JAN - DEC 26 | JAN - DEC 27; face "JAN - DEC 26"
+PASS A9p-err [A9p] — page errors: none
+
+24/25 PASS
+FAILS:
+ A6p.grid — Grid after Approvals→2027→OIL→Grid on the phone: y2027 "JAN - DEC 27"; 0/11 sampled points on a drawn cell

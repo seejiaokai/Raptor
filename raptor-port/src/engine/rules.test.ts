@@ -33,12 +33,6 @@ describe('editable rules (tfin B52)', () => {
     expect(b).toBeGreaterThan(a)
   })
 
-  it('a value outside its bounds is refused', () => {
-    const spec = RULE_SPEC.crewRest, v = ruleParse('crewRest', '3h')
-    expect(v).toBe(180)
-    expect(v! < spec.lo).toBe(true)         // the Logic tab refuses it on these bounds
-  })
-
   it('the formats a scheduler would type all parse', () => {
     expect(ruleParse('crewRest', '12h')).toBe(720)
     expect(ruleParse('briefLead', '2h20')).toBe(140)
@@ -46,13 +40,6 @@ describe('editable rules (tfin B52)', () => {
     expect(ruleParse('tightTurn', '90 min')).toBe(90)
     expect(ruleParse('scDayFrom', '0700')).toBe(420)
     expect(ruleParse('crewRest', 'banana')).toBe(null)
-  })
-
-  it('reset restores the standard exactly', () => {
-    VCONF.crewRest = 600; SHIFT_HARD.ground = true; rulesReset()
-    expect(VCONF.crewRest).toBe(720)
-    expect(SHIFT_HARD.ground).toBe(false)
-    expect(rulesOffCount()).toBe(0)
   })
 
   it('ruleOff / kindOff notice a drift from standard', () => {

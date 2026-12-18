@@ -1,0 +1,4 @@
+note [probe3] dp {"title":"Tue 1 Dec","awayH":"Away · 0","figs":{"eqp":"–","vailp":"28","eqw":"–","vailw":"18","ets":"18","p":"16","wso":"7","psp":"12","psw":"11","xo":"12"},"away":{},"note":"Not open for bidding","pic":"docs/img/handpass/2026-12-01-lw-small-226/b/probe3/probe3-01-dp.png"}
+note [probe3] win still: 0
+note [probe3] after go: {"list":true,"vis":63.13750076293945,"view":["page-editsched","page-inputs","page-leavewar"]}
+note [probe3] errs []

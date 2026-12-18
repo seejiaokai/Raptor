@@ -31,9 +31,10 @@
    its success — state/store.ts), a seed or a remote change never does. The lines are written inside the command's
    release (the history holds lines while a command runs — command/latch.ts), so a refused command leaves none.
    The subscriber is registered once, at boot (initStore). */
-import { onCommit } from '../command'
+import { onCommit, activeEnvelope } from '../command'
 import type { CommitEnvelope, Change } from '../command/types'
-import { logAction, keyLabel, type LineAt } from '../engine/editlog'
+import { ELOG, logAction, keyLabel, elogStepId, elogStepUnits, type LineAt } from '../engine/editlog'
+import { stepSeqs } from '../undo/timeline'
 import { parseHideDetail } from '../engine/hidedetail'
 import { decodeRoleId, roleAnswerName, roleSideWord } from '../engine/mission-role'
 import type { RoleIdentity } from '../engine/mission-role'
@@ -670,6 +671,18 @@ export function logReversed(entry: { label?: string; forward?: Change[]; madeAt?
        new, for a note moved) — the fresh read of the night, 2 */
     else if (c.collection === 'plan' && localOf(id).startsWith('pp:')) for (const e of [c.before, c.after]) { const d = e && (e as any).date; if (typeof d === 'string') days.add(d) }
   }
+  /* WHICH STEPS IT REVERSED ([DRAFT-COUNT-AFTER-UNDO] — his D3461, D3462): the step and every change the app folded into
+     it, on each of its lines — so a day's count takes back the step's own lines and this one with them (ui/changesmodel.ts
+     netLines), on every day the step touched, across a reload */
+  const rev = { rv: dir, steps: typeof (entry as any).seq === 'number' ? stepSeqs(entry as any).map(elogStepId) : [] }
+  /* …and on every day a line of the step itself was written on, whatever record it changed: a sign-off lives in the day's
+     book record (`sched.book`), which the list above places on no day, so its Undo wrote no line and the day kept counting
+     the sign-off it had taken back (F4 of chat 345's walk, W3-1.6). A step's own lines name its days whatever the record —
+     "an Undo line only where its change wrote a line of its own" (below), read from the lines themselves */
+  if (rev.steps.length) {
+    const mine = new Set(rev.steps)
+    for (const r of ELOG.rows) if (!r.rv && r.step && mine.has(r.step) && r.date) addSpan({ date: r.date, end: r.end || r.date })
+  }
   const sorted = [...days].filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort()
   const what = `${dir === 'undo' ? 'Undo' : 'Redo'}${entry.label ? ' — ' + entry.label : ''}`
   /* WHOSE HISTORY (the fix read, 18 Nov 26 — Astra 4, Opus 3b): a change to men of the roster (their Quals, their name)
@@ -681,7 +694,16 @@ export function logReversed(entry: { label?: string; forward?: Change[]; madeAt?
      26 — Astra 5). A step made before this page life kept it (none now) reads the squadron now, as before. */
   const seq = (entry as any).seq
   const unit = (typeof seq === 'number' && LINE_UNIT.has(seq) ? LINE_UNIT.get(seq) : peopleLineUnit(entry.forward || [], typeof entry.madeAt === 'number' ? dayOfMs(entry.madeAt) : rosterToday())) || undefined
-  const say = (text: string, at: LineAt) => logAction(null, text, unit ? { ...at, unit } : at)
+  /* …and any other step's Undo goes where the step's own lines were filed (R6 of chat 346's reads, Fable F2): a 142 man's
+     input changed with 149 in view is filed in 142, and its Undo filed in 149 left 142 counting the change taken back
+     (D3461). A step filed in two squadrons gets its line in each; a step with no line known this page life, the squadron
+     in view, as before */
+  const homes = unit ? [] : elogStepUnits(rev.steps)
+  const say = (text: string, at: LineAt) => {
+    if (unit) logAction(null, text, { ...at, ...rev, unit })
+    else if (homes.length) for (const h of homes) logAction(null, text, { ...at, ...rev, unit: h })
+    else logAction(null, text, { ...at, ...rev })
+  }
   if (!sorted.length) {
     /* an Undo line only where its change wrote a line of its own (the change-recording plan §11.9, walker A2-F5): the
        roster, the war's ledger and its postings write theirs dated today (changeLinesFor below), so their Undo does too;
@@ -704,6 +726,28 @@ export function logReversed(entry: { label?: string; forward?: Change[]; madeAt?
   const flush = () => say(what, { date: a, end: b, sect: 'day' })
   for (const d of sorted.slice(1)) { if (d === nextIso(b)) b = d; else { flush(); a = b = d } }
   flush()
+}
+
+/* ---- WHICH STEP A LINE BELONGS TO ([DRAFT-COUNT-AFTER-UNDO] — his D3461, D3462; the plan's fresh Fable read, F1) ----
+   Asked by the history's writer as each line is kept (HOOKS.elogStep, installed by state/store.ts): the command running —
+   a person's own, or a change the app makes in it, which Undo folds into the person's step (undo/timeline.ts stepSeqs).
+   A restore's own line (an Undo's or a Redo's) belongs to no step. A line given just AFTER its step's command — a
+   cancelled line's reason, a day template, an OIL switch (ui/board.ts) — is kept through a command of its own
+   (`elog.line`, engine/editlog.ts flushHeld) in the same turn: it belongs to the person's last step of that turn. */
+let TURN_STEP: number | null = null
+let TURN_CLEAR: ReturnType<typeof setTimeout> | null = null
+function noteTurnStep(env: CommitEnvelope): void {
+  if (env.origin !== 'user' || typeof env.seq !== 'number' || env.seq < 0) return
+  TURN_STEP = env.seq
+  /* the turn ends with the next task: every line held for the end of this one has been kept by then */
+  if (!TURN_CLEAR) TURN_CLEAR = setTimeout(() => { TURN_STEP = null; TURN_CLEAR = null }, 0)
+}
+export function elogStepNow(): number | null {
+  const env = activeEnvelope()
+  if (!env) return null
+  if (env.type === 'elog.line') return TURN_STEP
+  if (env.origin !== 'user' && env.origin !== 'projection') return null
+  return typeof env.seq === 'number' && env.seq >= 0 ? env.seq : null
 }
 
 /* ---- the subscriber ---- */
@@ -776,5 +820,6 @@ let wired = false
 export function registerChangeLines(): void {
   if (wired) return
   wired = true
+  onCommit(noteTurnStep)
   onCommit(changeLinesFor)
 }

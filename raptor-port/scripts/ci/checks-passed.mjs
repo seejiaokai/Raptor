@@ -7,7 +7,8 @@
 // Why the notes-only skip moved out of the workflow's trigger for pull requests: a workflow skipped by `paths-ignore`
 // never starts, so its jobs report nothing, and a REQUIRED job that reports nothing leaves every notes-only pull request
 // waiting for ever. So on a pull request the workflow always starts; its first job ("what changed") runs this script's
-// `changes` mode, and the gate jobs run only when it says code changed. A push to main keeps `paths-ignore`.
+// `changes` mode, and the gate jobs run only when it says code changed. A push to main is filtered by the trigger itself: a
+// `paths:` list since 7 Dec 26 — everything, `!` the notes, the register of rules held by tests put back last (EXCEPT).
 //
 //   node checks-passed.mjs changes   < file list   → writes code=true|false to $GITHUB_OUTPUT
 //   node checks-passed.mjs verdict                 → reads NEEDS (the run's `needs` as JSON) and EVENT; exit 0 or 1
@@ -16,7 +17,7 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** The files a change of only notes may touch — the SAME list as deploy.yml's push `paths-ignore` (a test compares them). */
+/** The files a change of only notes may touch — the SAME list as deploy.yml's push `paths:` `!` lines (a test compares them; EXCEPT below follows them). */
 export const NOTES_ONLY = [
   '**.md',
   '.claude/**',
@@ -26,6 +27,10 @@ export const NOTES_ONLY = [
   'raptor-port/scripts/records-merge*',
   '.github/workflows/docs-guard.yml',
 ];
+/** Files under a note's pattern that are NOT notes ([HELD-BY-RUNNERS], his D3392): the register of rules held by
+ *  tests names the tests the runner guard must see pass, so a change to it alone still runs every test and the guard
+ *  (the plan's F-H2). The push trigger lists them last, after its `!` lines (a test compares the two). */
+export const EXCEPT = ['raptor-port/docs/held-by-tests.md'];
 /** GitHub's pattern rules: `**` crosses folders, `*` does not. */
 const toRe = (g) => new RegExp('^' + g.split(/(\*\*|\*)/).map((p) => (p === '**' ? '.*' : p === '*' ? '[^/]*' : p.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))).join('') + '$');
 const PATTERNS = NOTES_ONLY.map(toRe);
@@ -33,11 +38,13 @@ const PATTERNS = NOTES_ONLY.map(toRe);
 /** True when every file is a note; an empty list (nothing could be read) is never notes-only — the gates run. */
 export function notesOnly(files) {
   const list = files.map((f) => f.trim()).filter(Boolean);
-  return list.length > 0 && list.every((f) => PATTERNS.some((re) => re.test(f)));
+  return list.length > 0 && list.every((f) => !EXCEPT.includes(f) && PATTERNS.some((re) => re.test(f)));
 }
 
-const GATES = ['pc', 'build', 'unit', 'geometry', 'tracker', 'code-check'];
-const SPLIT = ['build', 'unit', 'geometry', 'tracker'];
+/* 'held-by-runners' ([HELD-BY-RUNNERS], his D3392): the guard that reads which named tests ran and passed. In SPLIT too,
+   so a guard GitHub skipped (its condition wrong, a leg it needs skipped) is never taken as a pass (the plan's F-H1). */
+const GATES = ['pc', 'build', 'unit', 'geometry', 'held-by-runners', 'tracker', 'code-check'];
+const SPLIT = ['build', 'unit', 'geometry', 'held-by-runners', 'tracker'];
 
 /** { ok, why } for a run's `needs`. A job skipped by its condition reports success to GitHub, so a skipped gate is
  *  never taken as a pass: a code change passes only when the PC's whole run, or every split job, passed. */

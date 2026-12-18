@@ -5,6 +5,7 @@ import { parseHM, hhmm, hmOK } from './time'
 import { UNIT } from './unitview'
 import { isOD, goesOnProg, INPUTS, inputsOnFirstDay, DATES, inpId, inputCoversDate, isUnavail, isPersonal, inpLabel, dateIx, holds, leadOf, isPlaceholderInput } from './inputs'
 import { shiftKeys, seatRow, iuParts } from './keys'
+import { rowInputOf } from './rowinput'
 import { inputProtected } from './quarantine'
 import { VCONF } from './rules'
 import { HOOKS } from './hooks'
@@ -404,7 +405,14 @@ export function txtSet(path:any,v:any){
       return false;
     }
   }
-  r.o[r.k]=v; noteChange(path,was,v);
+  r.o[r.k]=v;
+  /* A SIM ROW'S TYPED CREW NAME ([AL-LOOK] step 7, roll-call 25): the day's record files `who` inside the row's label key
+     (restore.ts dayKeys, with its CX, flag and CX reason), so its mark is raised there too — a mark under `.who` sat in
+     neither document and reconcileIssuedMarks dropped it as a phantom, leaving the change unmarked. The history line
+     keeps its own key. On a PUBLISHED day only: a day never published counts its raw edits, and the label and the crew
+     name typed over are two (the fix list's item 2, 1 Dec 26). */
+  if(/^sr:.*\.who$/.test(String(path))&&dayApproved(+String(path).slice(3).split('.')[0]!)){noteChange(String(path).replace(/\.who$/,'.label'));logEdit(path,was,v);}
+  else noteChange(path,was,v);
   /* THE OTHER WAY ROUND: the T/O moves EARLIER and strands a brief behind it.
      The guard above closes the ordinary way in, but a scheduler who retimes a
      sortie must not be refused — the take-off is the primary fact and the
@@ -441,7 +449,10 @@ export function armTargetExists(key:any){
        INPUT by iid, not a schedule row — rowRef knows nothing of that grammar,
        so it is answered here directly: the arm is live exactly as long as the
        input record it names still exists. */
-    if(k.indexOf('iu:')===0){const p=iuParts(k); return !!p&&INPUTS.some((i:any)=>i.iid===p.iid&&(!p.person||holds(i,p.person)));}
+    /* …and one man's row is live while the input it STANDS FOR exists — his own, once a change on the row cut it out
+       and the held row still names the shared one (engine/rowinput.ts; the fresh, blind Fable designer's S7, 25 Nov 26:
+       his puck tapped on the held row armed and was dropped at the next paint, with no words) */
+    if(k.indexOf('iu:')===0){const p=iuParts(k); return !!p&&INPUTS.some((i:any)=>i.iid===p.iid&&(!p.person||!!rowInputOf(i,p.person)));}
     return rowRef(k.slice(0,k.indexOf(':')),k.slice(k.indexOf(':')+1).split('.'))!=null;
   }catch(_){ return false; }}
 /* ---- board line / wave / panel controls --------------------------------

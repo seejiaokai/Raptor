@@ -1,0 +1,14 @@
+{
+ "pics": [
+  "v-G-A375-phone375.png",
+  "v-G-B375-phone375.png",
+  "v-G-Aq375-phone375.png"
+ ],
+ "notes": [
+  "pucks-phone375: {\"psy\":\"<span class=\\\"puck r sm\\\" data-person=\\\"psy\\\" title=\\\"Cutter · C · ops wingman\\\"><span class=\\\"nm\\\">Cutter</span><span class=\\\"role q-c\\\">C</span></span>\",\"bane\":\"<span class=\\\"puck sm\\\" data-person=\\\"bane\\\" title=\\\"Ranger · IP · instructor pilot · SXO · Conflict (two events at once)\\\"><span class=\\\"nm\\\">Ranger</span><span class=\"}",
+  "G-A-phone375: {\"w\":85,\"h\":28,\"rows\":[{\"words\":[\"Remove\",\"Edit input\",\"＋Add\"],\"left\":16,\"right\":16,\"top\":678},{\"words\":[\"‹ Previous\",\"Next ›\"],\"left\":16,\"right\":16,\"top\":716}],\"mid\":0,\"prevX\":16,\"nextX\":230,\"nextY\":611}",
+  "G-B-phone375: {\"w\":85,\"h\":28,\"rows\":[{\"words\":[\"‹ Previous\",\"Next ›\"],\"left\":16,\"right\":16,\"top\":716}],\"mid\":0,\"prevX\":16,\"nextX\":230,\"nextY\":611}",
+  "G-Aq-phone375: {\"w\":85,\"h\":28,\"rows\":[{\"words\":[\"Remove\",\"Edit input\",\"＋Add\"],\"left\":16,\"right\":16,\"top\":678},{\"words\":[\"‹ Previous\",\"Next ›\"],\"left\":16,\"right\":16,\"top\":716}],\"mid\":0,\"prevX\":16,\"nextX\":230,\"nextY\":611}"
+ ],
+ "errs": []
+}

@@ -5,6 +5,16 @@
 // The dotted mark itself (an underline, an outline) is not a measure this check takes: it is judged by eye beside the
 // drawing (the check's side-by-side pictures); what IS measured is that the mark moved nothing — the name's place, size,
 // tint and letters — and the notice's and refusal's words and box, the eye's and the arrow's place and size.
+// HIS D3271 (4 Dec 26, "Yes, version E"): the look banner's drawing of record is now his version E
+// (docs/mock/2026-12-04-banner-q2b/img-wb/), not the 8 Nov drawing. Its parts (the "Viewing the issued" bar and the
+// bar's eye) are measured by the bar-* states below, recorded from that drawing's own script (br-opts.mjs OPTS=E WB=1)
+// in its own world — Mon 13 Jul published, two amendments, AL1 looked at; the eye-week-* and eye-board-* states keep
+// only the plans selector and its eye, still the 8 Nov drawing. The 8 Nov records' bar parts, and the whole
+// eye-board-bar-desk record, are no longer checked: kept as the history of what that drawing was. [PLAN-BANNER-IN-USE]
+// Record version E (from raptor-port/, a build of this branch in dist/; its own pictures to a scratch folder):
+//   OUT=<scratch> OPTS=E WB=1 SIZE=D|P DRAWCHECK_SPEC=scripts/drawcheck/specs/sched-marks.mjs DRAWCHECK_DIST=dist \
+//     DRAWCHECK_APPROVED=docs/mock/2026-12-04-banner-q2b/img-wb DRAWCHECK_DRAWN_ON='<the build>' \
+//     node --import ./scripts/drawcheck/record.mjs scripts/handpass/br-opts.mjs
 // Record the drawings (from raptor-port/; the drawing scripts' own pictures go to a scratch folder):
 //   HP_URL=http://localhost:4291 HP_SHOTS=<scratch> PR_ONLY=q1,q2 DRAWCHECK_SPEC=scripts/drawcheck/specs/sched-marks.mjs \
 //     DRAWCHECK_DIST=<a build of 6e6c55667> DRAWCHECK_ORIGIN=http://localhost:4291 \
@@ -17,6 +27,8 @@
 // Wednesday's saved row damaged before the app reads it (q2); Mon 13 Jul published and its Original looked at from the
 // plans menu (r5a); Mon 13 Jul's first warning hidden on the board (r5d).
 import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
 import * as L from '../../handpass/sm-lib.mjs'
 
 const sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -126,6 +138,38 @@ const reachResetWeek = async (page, { origin, phone }) => {
   if (!(await page.locator('#eWeek .witem.hid .witem-mute').count())) return 'no hidden line on the week'
   await blur(page)
 }
+/* version E (D3271): br-opts.mjs's world, through the same walk helpers it drew with — the clock at Wed 15 Jul 09:00,
+   Saber signed in, Mon 13 Jul given traffic, published, amended twice (AL1, AL2) and a draft line typed, then AL1
+   looked at from the plans menu, on the week and on the board. The helpers' own tap pictures go to a scratch folder. */
+async function eWorld(page, origin, phone) {
+  process.env.ALW_OUT ||= join(tmpdir(), 'drawcheck-sched-marks-e')
+  const T = await import('../../handpass/tf-walk-B-lib.mjs')
+  page.size = phone ? 'P' : 'D'; page._scen = 'drawcheck'
+  page.on('dialog', d => d.accept())
+  await page.context().clock.install({ time: new Date('2026-07-15T09:00:00') })
+  await page.goto(origin + '/')
+  await page.addStyleTag({ content: '*{scroll-behavior:auto!important}' }).catch(() => {})
+  await signInHere(page)
+  await T.L.go(page, 'editsched')
+  const fx = await T.fixtureAL2(page, 0); const bad = fx.find(x => typeof x === 'string' && x.startsWith('FAILED'))
+  if (bad) return 'Mon 13 Jul’s two amendments were not made: ' + bad
+  return T
+}
+const lookE = async (page, T, bar) => {
+  const r = await T.lookAt(page, 0, 'AL1'); if (r !== 'ok') return 'no look at AL1: ' + r
+  if (!(await page.locator(bar).filter({ visible: true }).count())) return 'no banner on the look at AL1'
+  await page.locator(bar).filter({ visible: true }).first().scrollIntoViewIfNeeded(); await sleep(250)
+  await blur(page)
+}
+const reachBarWeek = async (page, { origin, phone }) => {
+  const T = await eWorld(page, origin, phone); if (typeof T === 'string') return T
+  return lookE(page, T, '#eWeek section.day[data-day="0"] .dprev-bar')
+}
+const reachBarBoard = async (page, { origin, phone }) => {
+  const T = await eWorld(page, origin, phone); if (typeof T === 'string') return T
+  await T.L.openBoard(page, 0)
+  return lookE(page, T, '#schedBoard .dprev-bar')
+}
 
 const P = (name, label, draw, build, check, more = {}) => ({ name, label, draw, build: build ?? draw, check, ...more })
 const D2 = '#eWeek section.day[data-day="2"]'
@@ -153,14 +197,18 @@ const eyeParts = surf => [
   P('bareye', "the banner's eye", `${surf} .dprev-bar svg`, `${surf} .dprev-bar svg.pveye`, ['place', 'size'], { rel: 'bar' }),
 ]
 const selOnly = surf => eyeParts(surf).slice(0, 2)
-const barOnly = surf => eyeParts(surf).slice(2)
+// version E's bar (D3271): the same two parts, both sides read by the same selectors
+const barE = bar => [
+  P('bar', 'the "Viewing the issued" banner (version E)', bar, null, ['size', 'words-place', 'text']),
+  P('bareye', "the banner's eye", `${bar} svg.pveye`, null, ['place', 'size'], { rel: 'bar' }),
+]
 const resetParts = (line, btn) => [
   P('line', 'the hidden warning line', line, null, ['size']),
   P('btn', 'its flag-again button', `${line} ${btn}`, null, ['place', 'size', 'colour'], { rel: 'line' }),
   P('arrow', 'the Reset arrow', `${line} ${btn} svg`, `${line} ${btn} svg.wmuteico`, ['place', 'size'], { rel: 'btn' }),
 ]
-const SCHED = 'scripts/handpass/pr-sched.mjs', MARKS = 'scripts/handpass/pr-marks.mjs'
-const st = (id, title, phone, script, shot, reach, parts) => ({ id, title, phone, drawing: { script, shot }, reach, parts })
+const SCHED = 'scripts/handpass/pr-sched.mjs', MARKS = 'scripts/handpass/pr-marks.mjs', BRE = 'scripts/handpass/br-opts.mjs'
+const st = (id, title, phone, script, shot, reach, parts, more = {}) => ({ id, title, phone, drawing: { script, shot }, reach, parts, ...more })
 
 export default {
   name: 'The schedule’s marks and words — the waiting mark on Unavailable, the unreadable week, the drawn eye and Reset arrow',
@@ -174,15 +222,29 @@ export default {
     st('notice-desk', 'The unreadable week’s notice, desktop (D1785)', false, SCHED, 'q-readonly-pc-notice-A', reachNotice, noticeParts),
     st('notice-phone', 'The unreadable week’s notice, phone (D1785)', true, SCHED, 'q-readonly-ph-notice-A', reachNotice, noticeParts),
     st('refusal-desk', 'The refusal in the grey "Blocked:" note, desktop (D1785)', false, SCHED, 'q-readonly-pc-refusal-A', reachRefusal, refusalParts),
-    st('eye-week-desk', 'The drawn eye on the week’s look, desktop (D1792 a)', false, MARKS, 'q-r5a-pc-week-drawn', reachEyeWeek, eyeParts('#eWeek')),
-    st('eye-week-phone', 'The drawn eye on the week’s look, phone (D1792 a)', true, MARKS, 'q-r5a-ph-week-drawn', reachEyeWeek, eyeParts('#eWeek')),
+    st('eye-week-desk', 'The drawn eye on the week’s look, desktop (D1792 a)', false, MARKS, 'q-r5a-pc-week-drawn', reachEyeWeek, selOnly('#eWeek')),
+    st('eye-week-phone', 'The drawn eye on the week’s look, phone (D1792 a)', true, MARKS, 'q-r5a-ph-week-drawn', reachEyeWeek, selOnly('#eWeek')),
     st('eye-board-sel-desk', 'The drawn eye in the board’s selector, desktop (D1792 a)', false, MARKS, 'q-r5a-pc-board-sel-drawn', reachEyeBoard, selOnly('#schedBoard')),
-    st('eye-board-bar-desk', 'The drawn eye in the board’s banner, desktop (D1792 a)', false, MARKS, 'q-r5a-pc-board-bar-drawn', reachEyeBoard, barOnly('#schedBoard')),
-    st('eye-board-phone', 'The drawn eye on the board’s look, phone (D1792 a)', true, MARKS, 'q-r5a-ph-board-drawn', reachEyeBoard, eyeParts('#schedBoard')),
+    st('eye-board-phone', 'The drawn eye on the board’s look, phone (D1792 a)', true, MARKS, 'q-r5a-ph-board-drawn', reachEyeBoard, selOnly('#schedBoard')),
+    st('bar-week-desk', 'The look banner on the week, desktop (D3271, version E)', false, BRE, 'week-E-D', reachBarWeek, barE('#eWeek section.day[data-day="0"] .dprev-bar')),
+    st('bar-week-phone', 'The look banner on the week, phone (D3271, version E)', true, BRE, 'week-E-P', reachBarWeek, barE('#eWeek section.day[data-day="0"] .dprev-bar'), { engine: 'webkit' }),
+    st('bar-board-desk', 'The look banner on the board, desktop (D3271, version E)', false, BRE, 'board-E-D', reachBarBoard, barE('#schedBoard .dprev-bar')),
+    st('bar-board-phone', 'The look banner on the board, phone (D3271, version E)', true, BRE, 'board-E-P', reachBarBoard, barE('#schedBoard .dprev-bar'), { engine: 'webkit' }),
     st('reset-board-desk', 'The Reset arrow on the board’s hidden warning, desktop (D1792 d)', false, MARKS, 'q-r5d-pc-board-drawn', reachResetBoard, resetParts('#sbWarn .wln.hid', '.wln-mute')),
     st('reset-board-phone', 'The Reset arrow on the board’s hidden warning, phone (D1792 d)', true, MARKS, 'q-r5d-ph-board-drawn', reachResetBoard, resetParts('#sbWarn .wln.hid', '.wln-mute')),
     st('reset-week-desk', 'The Reset arrow on the week’s hidden warning, desktop (D1792 d)', false, MARKS, 'q-r5d-pc-week-drawn', reachResetWeek, resetParts('#eWeek .witem.hid', '.witem-mute')),
     st('reset-week-phone', 'The Reset arrow on the week’s hidden warning, phone (D1792 d)', true, MARKS, 'q-r5d-ph-week-drawn', reachResetWeek, resetParts('#eWeek .witem.hid', '.witem-mute')),
   ],
-  accepted: [],
+  /* HIS D3298, D3299, D3300 (4 Dec 26, "B2-B7 as recommended" — [BANNER-OLD-FINDS], the questions page's B5, B6, B7): the
+     six older differences the version E run found (docs/img/handpass/2026-12-04-banner-e/drawcheck-e/report.md), each
+     kept as built. A colour carries no `build` (the check reads it as a number); a size or a place keeps only the value
+     he saw. */
+  accepted: [
+    ...['unav-week-desk', 'unav-week-phone'].map(state => ({ state, part: 'name', check: 'colour',
+      why: "D3298 — a name whose input waits for the next amendment wears that amendment's colour (AL1 lemon), as built, not the drawing's grey" })),
+    { state: 'eye-week-desk', part: 'sel', check: 'words-place', build: 203.3,
+      why: "D3299 — the week's plans selector stays where it is built, 20px further right along the day's line than drawn" },
+    ...[['reset-board-phone', 40.5], ['reset-week-desk', 59.5], ['reset-week-phone', 59.5]].map(([state, build]) => ({ state, part: 'line', check: 'height', build,
+      why: "D3300 — a hidden warning line grows to as many lines as its words need, as built; the drawing's words were shorter" })),
+  ],
 }

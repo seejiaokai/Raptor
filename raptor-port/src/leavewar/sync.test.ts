@@ -157,11 +157,16 @@ describe('leave filed on the Inputs page shows on the war', () => {
     }
   })
 
-  it('a PM half shows LL*; a custom 10:00–14:00 window rounds OUT to the full day', () => {
+  /* WAS 'a custom 10:00–14:00 window rounds OUT to the full day' (expecting 'LL'). His D2968, answered Q12 A (D3031 on the
+     day-window branch): a leave with set hours counts by its LENGTH — four hours is half a day, its middle at 12:00 the
+     morning; more than six hours is the whole day (src/leavewar/hours-by-length.test.ts holds the rule whole). */
+  it('a PM half shows LL*; a custom 10:00–14:00 window is half a day, the morning — by its length (D2968); 08:00–17:00 the whole day', () => {
     file({ person: 'ammo', date: 'Feb 10', allday: false, half: 'pm', s: 721, e: 1439, type: 'LL' })
     expect(getState().grid.ammo['2026-02-10']).toBe('LL*')
     file({ person: 'rocky', date: 'Feb 10', allday: false, s: 600, e: 840, type: 'LL' })
-    expect(getState().grid.rocky['2026-02-10']).toBe('LL')
+    expect(getState().grid.rocky['2026-02-10']).toBe('*LL')
+    file({ person: 'rocky', date: 'Feb 11', allday: false, s: 480, e: 1020, type: 'LL' })
+    expect(getState().grid.rocky['2026-02-11']).toBe('LL')
   })
 
   it('deleting the Input empties the day — nothing to withdraw', () => {

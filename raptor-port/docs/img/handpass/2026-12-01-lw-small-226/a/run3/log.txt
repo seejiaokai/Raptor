@@ -1,0 +1,32 @@
+PASS A6.sheet(Approvals) [A6] — from Approvals: the sheet in view 488,337 560x513, on top: true
+PASS A6.kept(Approvals) [A6] — closed: Approvals as left — before {"tab":"Approvals13","appr":"11 pending","apprRows":11,"apprPicked":["All=true","Pick dates…"],"balView":null,"balScroll":null,"winY":0,"oil":false} after {"tab":"Approvals13","appr":"11 pending","apprRows":11,"apprPicked":["All=true","Pick dates…"],"balView":null,"balScroll":null,"winY":0,"oil":false}; face "JAN - DEC 26"
+PASS A6.sheet(Balances) [A6] — from Balances: the sheet in view 488,337 560x513, on top: true
+PASS A6.kept(Balances) [A6] — closed: Balances as left — before {"tab":"Balances","appr":null,"apprRows":0,"apprPicked":["Balances=true"],"balView":"false","balScroll":300,"winY":0,"oil":false} after {"tab":"Balances","appr":null,"apprRows":0,"apprPicked":["Balances=true"],"balView":"false","balScroll":300,"winY":0,"oil":false}; face "JAN - DEC 26"
+PASS A6.sheet(Days taken) [A6] — from Days taken: the sheet in view 488,337 560x513, on top: true
+PASS A6.kept(Days taken) [A6] — closed: Days taken as left — before {"tab":"Balances","appr":null,"apprRows":0,"apprPicked":["Days taken=true"],"balView":"true","balScroll":200,"winY":0,"oil":false} after {"tab":"Balances","appr":null,"apprRows":0,"apprPicked":["Days taken=true"],"balView":"true","balScroll":200,"winY":0,"oil":false}; face "JAN - DEC 26"
+note [A6] with OIL up, View's list at its place: {"onTop":false,"hit":"oil-tools"}
+note [A6] OIL covers View's list: a person cannot reach it while OIL is up (not chosen by script this run)
+PASS A6.oil [A6] — OIL tab: View's list is covered by the OIL tracker (hit "oil-tools") — the list is not reached from OIL
+PASS A6.oilclosed [A6] — OIL closed by its ✕
+FAIL A6.grid [A6] — Grid after Approvals→2027→OIL→Grid: period y2027 "JAN - DEC 27", first frame: 0/23 sampled points on a drawn cell
+PASS A6-err [A6] — page errors: none
+note [A8c-desktop] created created,created,created,created,created,created,created,created,created,created; 13 lines
+PASS A8c.order [A8c-desktop] — with 12 periods: first "+ New period", 13 lines, face "JAN - DEC 26"
+PASS A8c.fit [A8c-desktop] — the closed face beside My leave: {"sw":318,"cw":318,"w":320,"right":801,"vw":1536,"my":1192}
+PASS A8c.long [A8c-desktop] — a long name chosen "2037 LEAVE PERIOD FOR THE WHOLE SQUADRON AND DETACHMENT 2037": {"w":320,"right":801,"sw":318,"cw":318,"myLeft":1192,"topH":65}
+PASS A8c-err [A8c-desktop] — page errors: none
+note [A8c-wide] created created,created,created,created,created,created,created,created,created,created; 13 lines
+PASS A8c.order [A8c-wide] — with 12 periods: first "+ New period", 13 lines, face "JAN - DEC 26"
+PASS A8c.fit [A8c-wide] — the closed face beside My leave: {"sw":318,"cw":318,"w":320,"right":801,"vw":2560,"my":2216}
+PASS A8c.long [A8c-wide] — a long name chosen "2037 LEAVE PERIOD FOR THE WHOLE SQUADRON AND DETACHMENT 2037": {"w":320,"right":801,"sw":318,"cw":318,"myLeft":2216,"topH":65}
+PASS A8c-err [A8c-wide] — page errors: none
+note [A8ab] one-period plant: removed 6 stored keys of the 2027 period (the period and its records), then reloaded — planted: the app has no control that deletes a period
+PASS A8a [A8ab] — one period: + New period | JAN - DEC 26; face "JAN - DEC 26"
+PASS A8a.new [A8ab] — "+ New period" chosen with one period: sheet opens
+PASS A8b [A8ab] — NOT WALKED — a world with no period cannot be made on this build: the store refuses an empty list of periods and the demo seeds its periods; a store with none is a build-time setting (the shared store). Found by searching: the page then reads "No leave period yet" with "Create the first period" (lw-empty, lw-first-war) — not seen on screen
+note [A8ab] no-period plant (lwLoadWars([])) returned false
+PASS A8ab-err [A8ab] — page errors: none
+
+21/22 PASS
+FAILS:
+ A6.grid — Grid after Approvals→2027→OIL→Grid: period y2027 "JAN - DEC 27", first frame: 0/23 sampled points on a drawn cell

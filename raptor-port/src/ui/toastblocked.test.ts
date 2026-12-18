@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toast, clearToast, blockedParts, BLOCKED } from './toast'
 import { NOT_SAVED, NOT_YOURS, reasonRefusal } from './inputedit'
+import { docWarning } from '../state/docs'
 
 const note = () => document.getElementById('toastEl') as HTMLElement
 afterEach(() => { clearToast(); note()?.remove(); vi.useRealTimers() })
@@ -38,11 +39,15 @@ describe('the grey "Blocked:" note (D1667, D1668)', () => {
     expect(note().dataset.face).toBe('blocked')
   })
   it('a document too big to store keeps its own words, its lead the words before the colon', () => {
-    const doc = "Couldn't save that document: your browser storage may be full, so it may not be here after a reload."
-    expect(blockedParts(doc)).toEqual({ lead: "Couldn't save that document:", rest: 'your browser storage may be full, so it may not be here after a reload.' })
-    /* the boot raises it as a blocked note, in these words (boot.ts) */
+    /* his words since D3463 (state/docs.ts docWarning); a file's name after the lead never moves the bold lead */
+    const doc = "Couldn't save that document: it may be gone after a reload. Keep your own copy."
+    expect(blockedParts(doc)).toEqual({ lead: "Couldn't save that document:", rest: 'it may be gone after a reload. Keep your own copy.' })
+    expect(blockedParts("Couldn't save that document: a:b.jpg may be gone after a reload. Keep your own copy.").lead).toBe("Couldn't save that document:")
+    /* the boot raises it as a blocked note, in these words (boot.ts — the words are docWarning's, pinned in
+       ui/docwarning-words.test.tsx) */
     const boot = readFileSync('src/boot.ts', 'utf8')
-    expect(boot).toContain(`HOOKS.toast(${JSON.stringify(doc)}, 'blocked')`)
+    expect(boot).toContain(`HOOKS.toast(docWarning([]), 'blocked')`)
+    expect(docWarning([])).toBe(doc)
   })
   it('words with no colon are all lead; a colon far in is not taken for one', () => {
     expect(blockedParts('Blocked')).toEqual({ lead: 'Blocked', rest: '' })

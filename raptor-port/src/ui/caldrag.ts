@@ -20,7 +20,7 @@
    so it is unit-testable on its own and reusable by anything that ever wants
    to redate a chip without a drag (a keyboard move, say).
    --------------------------------------------------------------------------- */
-import { draftOf, commitInputEdit, commitInput, fmtDay, oilFirst, oilGate, medAskFor, sharedRefusal, inputWho, whoDoorRefusal, draftImage } from './inputedit'
+import { draftOf, commitInputEdit, commitInput, fmtDay, oilFirst, oilGate, medAskFor, sharedRefusal, oneManRefusal, inputWho, whoDoorRefusal, draftImage } from './inputedit'
 import { oilWaitThen } from './oilwait'
 import { OILWAIT } from '../state/view'
 import { movePlanPuck, planMoveBlock } from '../state/plan'
@@ -29,7 +29,7 @@ import { readCal, writeCal } from './owncal'
 import { setMedMove } from './pops'
 import { canEditSched } from '../state/auth'
 import { mayEditInput } from '../state/perms'
-import { INPUTS, idsOf, inpLabel } from '../engine/inputs'
+import { INPUTS, idsOf, inpLabel, isPlaceholderInput } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
 import { landOn, liftOn, markLand } from './lift'
@@ -111,7 +111,10 @@ export function commitChipMove(entry: any, fromIso: string, toIso: string): bool
   if (!mayEditInput(r)) {
     /* a shared input's refusal is one body with every other door's (ui/inputedit.tsx sharedRefusal — to its FILER, with
        the members' switch off, it says the switch is off: D731 (8)) */
-    HOOKS.toast(whole ? sharedRefusal([r], 'move this for everyone') : "Only a scheduler can move someone else's input", 'warn')
+    /* one man's input: F3's line (his D2944 — "Only a scheduler can move someone else's input" was untrue, its filer may) */
+    /* …and one filed for ALL AVAIL / ALL alone is nobody's own: the shared sentence, naming its filer (Astra's scenario
+       design for the FULL check, 29 Nov 26 — "several people" alone sent it to the one-man line, "Only ALL AVAIL …") */
+    HOOKS.toast(whole || isPlaceholderInput(r) ? sharedRefusal([r], 'move this for everyone') : oneManRefusal(r, 'change this'), 'warn')
     return false
   }
 
@@ -171,7 +174,8 @@ export function commitChipMove(entry: any, fromIso: string, toIso: string): bool
     kind: 'move', lead: `Moving ${label} to ${fmtDay(d.start)}`, iid: String(r.iid),
     same: x => idsOf(x).map(String).join(',') === people && x.date === date0 && (x.endDate || '') === end0,
     make: (x, oil) => {
-      const ok = whole ? commitInput(x, d, idsOf(x), oil ? { oil } : undefined) : commitInputEdit(x, d, undefined, undefined, oil ? { oil } : undefined)
+      /* (`moved`: the whole entry dragged to other dates is refused a day it cannot stand on, never cut — D2388) */
+      const ok = whole ? commitInput(x, d, idsOf(x), { moved: true, ...(oil ? { oil } : {}) }) : commitInputEdit(x, d, undefined, undefined, { moved: true, ...(oil ? { oil } : {}) })
       if (ok) HOOKS.toast('Moved to ' + fmtDay(d.start), 'ok')
       return !!ok
     },

@@ -50,7 +50,7 @@ He has the SWiFT build-and-deploy kit — the guide for apps the PPCoE puts on M
 in Dataverse built from a written table list). Read against it on 31 Oct 26, Raptor fits its road in shape (one doorway
 for every save, the table list written on our side, screens switched inside the app, nothing loaded from outside).
 **Set aside for now, on his order (D1530):** all its red flags, its rule against hosting on Vercel, and its rule that the
-GitHub project be private — Vercel and the public project stay until he says otherwise. Its other points are not yet
+GitHub project be private — Vercel stays until he says otherwise, the public project until the handover to his IT side (D3904). Its other points are not yet
 ruled. Its own files, marked OFFICIAL (CLOSED), are kept out of this public project — the agent's reading, not
 checked with him.
 **React Doctor**, the kit's code check, may be run on Raptor to count its findings for the move plan (D1531) — a count

@@ -1,0 +1,21 @@
+/* walker B — probe 4: the schedule's weeks (which dates the week shows, how to reach 30 Nov), Edit Schedule's Monday lines
+   and crew list (no assertions) */
+import { open, signIn, go, pic, freshOut } from './r3w-b-lib.mjs'
+console.log('r3w-b-probe4 v1')
+freshOut()
+const { browser, page, errors } = await open()
+await signIn(page, 'ad')
+const wk = () => page.evaluate(() => ({ v: [...document.querySelectorAll('#vWeek .day')].map(d => d.dataset.day + ':' + (d.querySelector('.dh, .day-h, h3, .dhead')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 30)), seg: (document.querySelector('#weekSeg')?.innerText || '').replace(/\s+/g, ' ').slice(0, 300), segE: (document.querySelector('#weekSegE')?.innerText || '').replace(/\s+/g, ' ').slice(0, 300) }))
+console.log('view', JSON.stringify(await wk()))
+console.log('weekSeg buttons', await page.evaluate(() => [...document.querySelectorAll('#weekSeg button, #weekSeg [data-wk], #weekSeg select')].map(b => b.tagName + ':' + (b.dataset.wk || b.id || '') + ':' + (b.textContent || '').trim().slice(0, 20)).join(' | ')))
+await pic(page, 'view')
+await go(page, 'editsched')
+console.log('edit', JSON.stringify(await page.evaluate(() => ({ days: [...document.querySelectorAll('#eWeek .day')].map(d => d.dataset.day + ':' + (d.innerText || '').replace(/\s+/g, ' ').slice(0, 60)), segE: (document.querySelector('#weekSegE')?.innerText || '').replace(/\s+/g, ' ').slice(0, 300) }))))
+console.log('weekSegE buttons', await page.evaluate(() => [...document.querySelectorAll('#weekSegE button, #weekSegE [data-wk]')].map(b => (b.dataset.wk || b.id || '') + ':' + (b.textContent || '').trim().slice(0, 20) + (b.className.includes('on') ? '*' : '')).join(' | ')))
+console.log('DAYS', await page.evaluate(() => (window.DAYS || []).map((d, i) => i + ':' + (d.date || d.iso || d.d || '') + ' fly' + (d.fly || d.lines || []).length + ' gr' + (d.ground || []).length).join(' ')))
+const d0 = await page.evaluate(() => { const d = (window.DAYS || [])[0]; return d ? JSON.stringify(Object.keys(d)) + ' ' + JSON.stringify(d).slice(0, 1500) : 'none' })
+console.log('DAY0', d0)
+console.log('roster', await page.evaluate(() => [...document.querySelectorAll('#eRoster .rpuck[data-person]')].slice(0, 10).map(e => e.dataset.person + (e.className.includes('dim') || e.className.includes('busy') ? '(' + e.className + ')' : '')).join(' ')))
+await pic(page, 'edit')
+console.log('errors', errors.length, errors.slice(0, 5))
+await browser.close()

@@ -757,7 +757,15 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   `slotBar` (reason: "flying with another squadron") and the palette's
   `offReason`. Whole-day, either destination. An actioned `Attach` is local, so
   since 10 Aug 26 it does NOT bar a standalone spare — `canSpare` decides
-  that now, not leave-ness.
+  that now, not leave-ness. The new leave kinds, when built ([LW-LEAVE-KINDS]):
+  MAT, NPM and ADL `local:false` (out of reach, as OL), MRL and SPL `local:true`
+  (may stand an SC SPARE, AVALON or BB, as LL and PL) — his D3208, 4 Dec 26;
+  Other leave (OTL) `local:true` [D3210, D3227, D3229]. The "?" card is a
+  chart with one sentence on top: "Anyone on a type below gets a red warning on the schedule if planned to fly, on a sim, on a ground or duty row, or on SC MAIN, unless the line under the type says otherwise." The app places and warns, never refusing a leave. One Stand by column (SC SPARE, AVALON, BB) uses ticks and crosses, with a short line only where a row differs (ATT B, Meeting, Upchit, SANS Availability). Leave keeps
+  its two blocks without their sentences, those that may stand by first, then
+  OL, MAT, NPM and ADL. OL's "out of reach" goes [D3209, D3418]. The Logic
+  page no longer reads the card's sentence. It has its own "Standing by" row
+  [D3418, D3419].
 - **`INPUT_META` is the single source for every input type** (owner,
   10 Aug 26). It holds the twenty-three types the squadron actually books (`CL`,
   compassionate leave, joined 3 Sep 26 — an LL twin for every rule here; its
@@ -786,7 +794,8 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   reserved** (10 Aug 26 — do NOT infer it) drops in without re-cutting.
 - `isAway` = `isUnavail` + an actioned `Attach` + **any commitment filed under Unavailable** (`acc:'u'` — the M3
   code read's Q2, 25 Oct 26: his D1372 sends a course there by itself "so the schedule and the Leave War agree", and
-  D1357 has the war count every commitment there out; on the Ground Programme a course's row faded him as tasked, under
+  D1357 has the war count every commitment there out — since his D2954, not built, only an Other, a course, an Attach
+  or an overseas duty can stand there; on the Ground Programme a course's row faded him as tasked, under
   Unavailable he had no row and the crew list drew him free). A cancelled or information-only commitment, an `Attach`
   included, is not away (`inputSilent` — the warning list ignores it already); one on the Ground Programme or taken back
   out ('r') stays busy, not away. The ALL AVAIL crowd is unmoved (it keeps out every commitment, wherever filed). Pins:
@@ -1556,7 +1565,7 @@ flagged correctly and still swept the man out of the crew palette.
   and the belt `sharedSeatBar`. What is true now is the bullet after this one. Still true of what follows, under its
   new names: a real person put on the row is added to the input and one taken off leaves it; the last one is not
   taken off that way; a typed box on the row is the input's (D739, D740); on the Unavailable list a typed box changes
-  one man's part (D737); the window opened from the row is the input's (D748); a save from the schedule never makes
+  one man's part (D737 — replaced by D2777, not built: one row there too, medical excepted, [COMBINED-INPUT-ROWS]); the window opened from the row is the input's (D748); a save from the schedule never makes
   an input read late (D741). No longer true: a one-person request's row being "untouched by door and belt" (D18,
   D470); a placeholder being "the row's own" and leaving with a man (D46, D745); a man added being given an OIL answer
   of his own or asked for one (D738, D744); a mark set "alike on every member row".)*
@@ -1952,12 +1961,24 @@ reach `day.fly`/`day.events` (`saExempt` / the standalone skip), so the
 advisory below never raises against them — before the carve-out `slotBar`
 greyed them while the warning list stayed silent, the exact picker-vs-validator
 drift this gate exists to avoid. The three printed reasons: `SANS — no availability filed
-for today`, `SANS — not offering Fly` (or OFT/AMT), `SANS — available
+for today`, `SANS — offered OFT only, not Fly` (what he offered, then the event armed — owner D2584 Q2, answering
+D2575; two offered "SANS — offered OFT and AMT only, not Fly"; a record that ticks nothing keeps `SANS — not offering
+Fly`; `avail.ts sansNotOfferedWhy`, pinned by `sans-offered-crew.test.ts`), `SANS — available
 08:00–12:00 only` (domain-free since the one-window rework — the window is
 the record's, not the event's). Nothing else in `slotBar` needed to change — the palette's
 strike, the printed reason (`.no.haswhy`/`.rwhy`), the green eligibility
 rings and both toasts all read `slotBar`, so grey-out was free the moment
 this one function judged right.
+
+**Standby lines and untimed sims (owner D2584, 25 Nov 26):** an SC, AVALON or BB row — MAIN or SPARE, flying or not,
+timed or not — never asks a SANS man for availability: the crew list (`avail.ts slotBarNow`, `sansStby`), this
+advisory (a `day.fly` entry with `shift` is skipped) and his reminder (`daySansSeats` skips a standalone wave) all leave
+it alone (Q4, answering D2576, D2578). An OFT or AMT seat with no times strikes a man with nothing filed in the timed
+words, as a flight with no times does (Q5, with D2573) — its extra places too (D2586). Before the times are typed, a man
+whose filing does not offer the event ("OFT only" on a flight, "Fly only" on an OFT) is struck at once, "SANS — offered
+OFT only, not Fly" (D2584 Q2; a filing ticking nothing keeps "SANS — not offering Fly"), as on a timed seat; one who
+offered the event with hours stays plain until the times are
+typed (owner D2585, narrowing D2573). Tests: `src/engine/sans-standby-sim.test.ts`, `src/engine/sans-notimes-offer.test.ts`.
 
 **The `SANS_AVAIL` advisory (`validate.ts`) — amber, wears the `A` chip**
 (owner, 26 Aug 26 — moved off `CP`, its launch chip: `CP`'s hover says a crew
@@ -1980,11 +2001,18 @@ alike). `slotStart`/`slotEnd` themselves did NOT move: absences and the
 busy-at-this-hour check still judge the occupied step→dekit window)
 and `day.events`' sim entries whose key matches
 `^s:\d+\.(amt|oft)\.` (domain is the captured word, window is the event's own
-`s→e`). For each SANS person on each check, `sansGate` decides; **only
-`'not-offered'` and `'window'` raise** `add('adv','SANS_AVAIL',...)` +
-`markRing(di,id,'adv')` + `markChip(di,id,'A')`.
+`s→e`). For each SANS person on each check, `sansGate` decides; **`'not-offered'`,
+`'window'` and, since his D2579 / D2584 Q3 (25 Nov 26), `'none'` raise**
+`add('adv','SANS_AVAIL',...)` + `markRing(di,id,'adv')` + `markChip(di,id,'A')` (the amber "A", D2583).
+The words: nothing filed "SANS: no availability filed for today. Planned on VL BFM (T/O 13:00)" — telling
+nobody to file; the mismatch says what he offered, "SANS: offered Fly only today. Planned on …" (two:
+"offered OFT and AMT only", D2584 2a, from `sansGate`'s `offered` and `sansOfferedWords`); wrong hours
+"SANS: available 08:00–10:00 only. …". A seat with no times raises 'none' and 'not-offered', never 'window'.
+The check's name: "SANS availability — not filed, or planned outside it"; the Logic page's line "A SANS man
+planned outside the event or the hours he filed, or with nothing filed." (D2584 3b). Pinned by
+`sans-warn-lines.test.ts`.
 
-**`'none' is DELIBERATELY silent here — the scoping decision, and why it is
+**SUPERSEDED by D2579 (25 Nov 26) — kept for its history: `'none' is DELIBERATELY silent here — the scoping decision, and why it is
 correct** (owner, 14 Aug 26). The owner's own example only ever describes
 planting AGAINST a filed record ("indicates A and O… planned for F →
 advisory"): a bare no-record is not that case. And practically: the seed
@@ -2921,13 +2949,25 @@ a half at a time (`date`, `am | pm | day`), never a total. Typing again only cor
 afresh (a save of either LVE box writes the whole row afresh).
 
 **How a leave's days are counted.** By the war's one charging rule (`engine/charge.ts chargedDays`: a weekend or holiday
-charges nothing, except a pilot's run of 15 or more days of LL / OL, 19 Sep 26), run on three stated sets of leave: the
+charges nothing, except a pilot's run of 15 or more days of LL / OL, 19 Sep 26 — and, once [LW-LEAVE-KINDS] is built,
+EL, MAT, NPM, ADL and Other leave (OTL), which charge every day they are on, D3207, D3230), run on three stated sets of leave: the
 approved leave now, the approved leave of the snapshot, and the approved leave with the pending added (so a pending bid
 that lengthens a pilot's run past 15 days changes only War bal and Pending, never App bal). **A date no period covers is
 charged by the plain rule** — a weekday 1, a half .5, Saturday and Sunday 0, no holidays known (reading 17; before M5a
 such a date charged nothing). **Both the snapshot and today's leave are charged NOW**, by today's periods, holidays and
 runs: leave already approved when he typed never moves App bal; leave approved since is charged as the war now counts it,
-so a holiday later found on one of its days gives that day back.
+so a holiday later found on one of its days gives that day back. ("App bal" is the figure the screens call **Official bal**
+since D2810.)
+
+**Leave before his post-in date is never deducted (D2747, built 27 Nov 26 — [LW-POSTIN-BALANCE]).** Each of the three sets
+is charged WHOLE, then every date before his post-in date is dropped from the charges (`leaveyear.ts beforePostIn`): a date
+before his current stint that falls in none of his earlier stints — before his first, or in ANY gap between them (a man
+back from overseas, once or twice; the scenario designers' find, 27 Nov 26). A man the war shows no row for (a SANS man
+while SANS is off) is counted with his own stored posting laid on (`store.ts peopleCountedFor` → `withStored`). A leave across the date keeps its run, weekends and holidays as they fall and only its days
+before the date go; the snapshot's days are dropped by the same test, so the order of typing and approving never matters,
+nor a post-in date moved later. A day of an earlier stint still counts (a figure typed then stays right), and a day after a
+posting out is untouched (D1541). A man the count has no record of, or one with no post-in date, has nothing dropped. The
+grid still draws the leave (D2747); Days taken and the grid's second line still count it (not ruled — filed).
 
 **The formula (spec §1.3).** *delta* for a date = what the approved leave now charges on it, less what the snapshot
 charges there NOW for both (negative where a leave was shortened, moved off or deleted). *net(y)* = the sum of *delta*
@@ -2950,11 +2990,15 @@ leave moves the figure now). Grants dated on or after the day typed still count 
   App bal = *CF + AN − Σ net(y) for y after this year*; this year's "incl. N carried fwd" is untouched, since those days
   use next year's carried forward (D1218, D1473). A later-year day already approved when he typed is in the snapshot, so
   it is inside the typed figure and never comes off again.
-- **Never typed** reads as typed 0 (cf 0) on **1 Jan of the year of the war's earliest period** (reading 4; this year when
+- **Never typed** reads as typed 0 (cf 0) on **1 Jan of the year of the war's earliest period** *(built 27 Nov 26 — D2746: `KindFigures.notTyped` says so — no typed row, no old opening — and the Balances page and the person window read "Not typed" — for LVE alone once D3205 is built, the other kinds then on trust ([LW-LEAVE-KINDS]) — the below-zero question waiting for a figure; the count underneath is unchanged; a leave before his post-in date is never deducted — D2747, above)* (reading 4; this year when
   no period exists) with an empty snapshot — it moves if an earlier period is created later; each 1 Jan since adds his
   grade's days and his approved leave since comes off. An old `opening:` row of these kinds (demo data, D56) is read the
   same way, its number as the figure — never skipped, and never a loop from the year 1970 (the years run from the start year
-  to this year plus the last year holding any of his leave).
+  to this year plus the last year holding any of his leave). Once [LW-LEAVE-KINDS] is built, an old `opening:` row of CCL,
+  FCL, PL, EL or CL no longer counts as typed: that kind is on trust until a figure is typed in TALON, so emptying the box
+  always puts it back on trust; LVE's old opening still counts as typed (his D3258).
+- **"All leave taken"** (the figure `lvetot`, LL + OL + OIL + CCL + FCL + CL + PL, shown on no page since M5a) keeps the new
+  kinds out, Other leave too, as it keeps EL out (his D3256); their days show in their own Days taken columns.
 - **The year turns on the app's today** (`memberToday`), so the roll-over, "this year" and the typing day all agree with the
   clock the rest of the app uses.
 
@@ -2965,7 +3009,7 @@ pending figure though the request still waits (reading 19, spec row 8). **"Taken
 approved LVE days charged on dates from 1 Jan of this year up to today (a leave ahead is not taken). **MED** = medical
 days (ATT C, HL, OML) this year up to today, calendar days, a half .5. **Days taken** (the Balances page, D1484) = for each
 column (LL, OL, OIL, CCL, FCL, PL, EL, CL, MED, CSE, OD), its days on dates inside the View period up to today, approved
-only — the leave kinds as charged (weekends free), **MED, CSE and OD as calendar days**, since none of them is charged
+only — the leave kinds as charged (weekends free; EL, MAT, NPM, ADL and Other leave every day once D3207 and D3230 are built), **MED, CSE and OD as calendar days**, since none of them is charged
 against a balance (a two-week course reads 14 — reading 20). The grid's second line beside a name is his LL and OL days in
 the View period, approved and pending, as charged (`annualUsedIn`).
 
@@ -3432,6 +3476,19 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
   edited request's times, a Quals or posting change, a filing — takes the four down; putting it back restores them
   (AM11). This REPLACES D45's signature half (the OIL key still omits membership; `pd` carries it). A draft day's
   `pd` is ''.
+- **An input's OIL answer is left out of the signature's OIL key (D2800, D2801 — 27 Nov 26, `[OIL-LATER-PASSES-ON]`).**
+  `oilev.ts oilSignKey` reads every answer as unanswered, so on a day not yet published an answer — from the sign-off
+  list, the input's own "OIL?" sign or a bell line — leaves the names already signed; every other part of an input
+  (who, type, filing, standing, window) still binds. **Only the answer to a question open at signing (D2868, D2869 —
+  27 Nov 26):** the binding keeps each input's answer as it stood (`oa`, `oilev.ts oilAnsKept`); one the names were
+  signed over that has since changed, or been taken away, takes them down (`publish.ts oilAnsBoundOk`). A name signed
+  while the question stood open stays through every later change of that answer — its first answer and any change after
+  it (D2895, 28 Nov 26): the binding keeps that answer as unanswered, so no later answer is one it was signed over. On a published
+  day the comparison key keeps the answer, so it is still a change waiting (the count, the publish button), but the
+  binding's `pd` is read with the open-at-signing answers unanswered (`pendingKeyAtSign`), so that answer leaves the
+  names there too (narrows D103, AM11). The Logic check (`orv`, D592 (4)) reads the same answers as at signing
+  (`oilAnsAtSign`), so a Logic change that moved nobody while the question was open does not take the names down when
+  it is answered; one that moves OIL they were signed over still does.
 - **The ground programme is bound as shown (`[AMEND-SMALL-SEEN]` 9, 28 Sep 26).** The ground rows are SHOWN in time
   order whatever order they are stored in (`order.ts groundOrder`), and the change count reads that shown order — but
   the signature's digest keyed them by STORED position, so "Sort" on a published day (it re-orders the array only) took
@@ -4796,7 +4853,8 @@ ones.** What changes in the bullets below, each left as written:
   every rule**: OIL, clashes, crew rest, what lands on the Ground Programme, who may file it. Nothing reads a rule out
   of a title's words.
 - **Which kinds (D716 (1)).** `titledKind` — the "Duty & other commitments" ones: Training, CSE, Meeting, Attach,
-  Personal, Appointment, Duty, Event, OD, Other. Never leave, medical, an upchit or SANS availability.
+  Personal, Appointment, Duty, Event, OD, Other. Never leave, medical, an upchit or SANS availability — save "Other
+  leave", once built ([LW-LEAVE-KINDS]): the one leave kind whose typed name is its title, and required (his D3227).
 - **What is stored.** `titleOf(type, typed)` — trimmed, inner white space collapsed, at most `TITLE_MAX` (40) characters,
   and NOTHING when it is empty, is the kind's own name in any case, or the kind takes no title. An input whose Title
   box nobody touched is the record it always was; a title on a record whose kind takes none is ignored on read and

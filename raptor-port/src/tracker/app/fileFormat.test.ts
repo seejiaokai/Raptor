@@ -7,8 +7,8 @@
      file carrying one is refused here, before anything is written.
    · `links` — course → student name → Raptor person id — rides beside charts
      and students, is checked like them, and survives the round trip. */
-import { describe, expect, it } from 'vitest'
-import { buildFile, readFile, FILE_VERSION } from './fileFormat.js'
+import { describe, expect, it, vi } from 'vitest'
+import { buildFile, readFile, FILE_VERSION, suggestedFileName } from './fileFormat.js'
 
 const chart = (name: string) => ({ order: [name], syllabi: { [name]: [{ id: 'ST-01', type: 'acad', prereqs: [] }] }, layouts: {}, eventInfo: {} })
 const people = (course: string, syl: string, who: string) => ({
@@ -155,5 +155,43 @@ describe('v3 reference completeness is against the UNION of both catalogues (§1
       students: { sylcat: [], courses: [], byCourse: {} },
     }
     expect(() => readFile(obj)).toThrow(/do not describe/)
+  })
+})
+
+/* [TRACKER-EXPORT-NAME-DATE] (9 Dec 26): File → Export names the file by the day it was saved. The date was cut from
+   savedAt, a world-clock (UTC) time, so a save at 02:46 on 9 Dec in Singapore was named 8 Dec. The name now carries
+   the squadron's calendar day (Singapore's — the Tracker's "today", isoToday, D374's reading), whatever zone the
+   device is set to; savedAt inside the file is unchanged. Each case sets its clock and its device zone itself. */
+describe('the suggested file name carries the day of the save where the squadron is', () => {
+  const at = (iso: string, tz: string, f: () => void) => {
+    const was = process.env.TZ
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try { vi.setSystemTime(new Date(iso)); process.env.TZ = tz; f() }
+    finally { vi.useRealTimers(); if (was === undefined) delete process.env.TZ; else process.env.TZ = was }
+  }
+  it('02:46 on 9 Dec in Singapore (18:46 on 8 Dec, world clock) is named 9 Dec — charts only and with students', () => {
+    at('2026-12-08T18:46:37Z', 'Asia/Singapore', () => {
+      const savedAt = new Date().toISOString()
+      expect(savedAt, 'savedAt stays the world-clock time').toBe('2026-12-08T18:46:37.000Z')
+      expect(suggestedFileName({ charts: true, students: false }, savedAt)).toBe('OCU-syllabus-2026-12-09.json')
+      expect(suggestedFileName({ charts: true, students: true }, savedAt)).toBe('OCU-syllabus-WITH-STUDENTS-2026-12-09.json')
+    })
+  })
+  it('a device set behind the world clock (Los Angeles, still 8 Dec there) names the same save 9 Dec', () => {
+    at('2026-12-08T18:46:37Z', 'America/Los_Angeles', () => {
+      expect(new Date().getDate(), 'the premise: the device’s own day is the 8th').toBe(8)
+      const savedAt = new Date().toISOString()
+      expect(suggestedFileName({ charts: true }, savedAt)).toBe('OCU-syllabus-2026-12-09.json')
+      expect(suggestedFileName({ students: true }, savedAt)).toBe('OCU-syllabus-WITH-STUDENTS-2026-12-09.json')
+    })
+  })
+  it('the other edge: 23:30 on 9 Dec in Singapore, on a device already in 10 Dec (Kiritimati), is named 9 Dec', () => {
+    at('2026-12-09T15:30:00Z', 'Pacific/Kiritimati', () => {
+      expect(new Date().getDate(), 'the premise: the device’s own day is the 10th').toBe(10)
+      expect(suggestedFileName({ charts: true }, new Date().toISOString())).toBe('OCU-syllabus-2026-12-09.json')
+    })
+  })
+  it('no saved-at time still reads "undated"', () => {
+    expect(suggestedFileName({ charts: true }, null)).toBe('OCU-syllabus-undated.json')
   })
 })

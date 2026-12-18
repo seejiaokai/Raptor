@@ -714,7 +714,8 @@ in its twin if the save redrew it. **The day still catches up at that Tab:** it 
 moment everything held for the caret was redrawn (a line's worked-out area time after a typed take-off), so the route
 carries that redraw through itself — the store's "look again", flushed at once — BEFORE the caret goes back. After was
 not enough: the week writes all but the caret's block, but the board holds its whole day panel for a caret inside it
-(Astra's and Sol's reads, 6 Oct 26, the same finding apart). Pins: `e2e/schedule-tab.spec.ts` "D597 …" (three; the
+(Astra's and Sol's reads, 6 Oct 26, the same finding apart). *(Since 25 Nov 26 the board too writes all but the caret's
+section — below; the route's catch-up is kept for the section the caret is in.)* Pins: `e2e/schedule-tab.spec.ts` "D597 …" (three; the
 phone board's catch-up among them), `ui/schedule-tab.test.tsx` (the week, and Flying dragged to the foot of the day).
 
 **While the caret is in a text box, everything that does not hold it keeps up (the Codex stack check, 6 Oct 26 — W15,
@@ -723,7 +724,11 @@ route that is a whole day. Now, after each commit: on the WEEK every changed blo
 one block (a `.dsec` section, the day head, the sign-off strip, the warnings box) that contains the caret
 (`dayswap.ts swapDayAround` — it hands back chunks that still describe what is on screen, so the ordinary paint writes
 the held block when the caret leaves; a change needing the whole day replaced waits whole); on the BOARD every panel
-but the caret's own (`SchedBoard.tsx`). So the day's warning list and count (D509), "N pending", "Not yet signed" and
+but the caret's own (`SchedBoard.tsx`), and inside the day's own panel every section but the caret's — the day bar and
+each section are its blocks (since 25 Nov 26 — `dayswap.ts swapKidsAround`; `[UI-SLEEK-PASS]` round 4's leftovers (4):
+an input's start typed under Personal Inputs, the caret Tabbed on to its End box, left the Board's own Ground Programme
+row one change behind — every other section of the day was held the same way; pin
+`ui/board-heldpanel.test.tsx`). So the day's warning list and count (D509), "N pending", "Not yet signed" and
 the sign-off strip are current while he types on. **Held by design until the caret leaves its section:** the puck rings
 and marks inside that section. Inside the held block the wave header's In-time / Rally clock is corrected in place —
 text nodes only, no new markup (`html.ts refreshWaveReports`; `waveHeadTail` is the one body for the builder and the
@@ -1025,6 +1030,87 @@ Existing reporting strings never change when either default changes.
 
 ## Amendment marks on screen
 
+**As built by [AL-LOOK] (branch `claude/al-look-build-229`, 1 Dec 26; his rulings D2618, D2619, D2970–D2982,
+D3010–D3020; the plan `docs/superpowers/plans/2026-11-27-al-look-plan.md`). Where it differs from the older paragraphs
+below, this wins; they are kept for their history and marked.**
+- **Colours:** AL1 lemon, AL2 orange, AL3 mint, AL4 lilac, AL5 green, AL6 azure, AL7 and every later one pink
+  (`publish.ts AL_COLORS`, the `--alc` rules in `04-pucks-sections.css`; `al-colours-css.test.ts` keeps them in step).
+- **Newest, older, waiting:** `alAttr` adds `data-alo="1"` to a published mark older than the version on screen for its
+  day (`publish.ts faceSeq` — the snapshot swap's own version inside a look or the issued face, `withFaceVer`, held per
+  day; else the day's current version). A look back draws the version looked at as the newest (D2970); an amendment
+  that left no mark lines nothing (D2971). A week with no amendment draws byte for byte as before (`al-baseline.test.tsx`).
+- **A changed word, cell or board box:** its words take the amendment's colour; a 1px line at offset 0 under them, solid
+  for the newest, dotted while waiting, none once older; no "ALn" words, no outline. On the board the line is the box's
+  own underline, under the words only (D2977). Unscoped by page: View-only Sched's working draft marks waiting changes
+  too (D2982). Version labels — the day's and the Signed line's tag, the pending list's head chip, the day details list,
+  the Amendments box, the key's entries — are left out by name (D2982's second line); "Publish ALn" wears no amendment
+  colour (D3017).
+- **A changed puck:** the bare number in its corner (solid newest, hollow dotted waiting); an older one a 5px dot in its
+  colour (D2619, D2974, D2737). The number stays in the one `.seat[data-alc]::after` rule the drag veil depends on.
+- **What a screen reader hears** (D3066, answering D3064): after a marked puck's name, behind a comma, "changed in AL10"
+  (newest, and older though the screen shows a dot) or "changed, waiting to go out as AL11"; an emptied place "Empty,
+  changed in AL10" in the same forms, never naming the man taken off — Edit Schedule, View-only Sched (working copy,
+  issued face, a look back) and the board alike. A visually hidden `.alsr` span (`html.ts alSaid`, the Logic page's
+  hidden-text style) read from the attribute the seat or place draws, so only the drawn mark is spoken; no mark, no span
+  (an unmarked week draws as before). Each corner number's `content` is followed by its empty-alternative form
+  (`content:attr(data-alc) / ""`), so the number is not read twice; a browser without that form keeps the number and
+  reads both. The small emptied place is no longer hidden from a screen reader; the "+ add" box stays hidden, its words
+  after it. `al-spoken.test.tsx`.
+- **An emptied place keeps a mark** (D2975, overruling D91 below): a cockpit seat, a desk, a sim seat, a man off a row
+  that keeps others — the puck's corner mark (hollow number, number, dot): on an emptied desk's "+ add" box where it can
+  be filled (D2980), else a small empty place (`.algone`) after the people still on the row (D3010, D3011); on the
+  board a sim's dashed "+" box (D3011). A deleted remark, a cleared area, a jet's stores all taken off (D3015) — a short
+  line (dotted, solid) then the dot; on the board an emptied remark box keeps its grey hint with the short mark under
+  where the words began (D3020, the box's own background line). Any other board box an amendment empties with no hint
+  — a callsign, a mission, a time on a row with nobody on it, the working board's area and area time — keeps the same
+  short mark (D3018): its builder marks it `.alemp` (`board-html.ts alEmp`, asked in `boxHTML` and by the hand-built time
+  boxes; an R or B showing a suggestion or the standby dash counts as hinted), the stylesheet drawing the line or dot
+  from it — not while typed in; inside the missing-time outline (`.tg-miss`) too, the outline outermost (the fix
+  list's item 1). On the week an emptied time inside that outline keeps the dotted line under its dash, 1.5px at offset
+  0 as every other short line (D3065; it was 1px at −1). A typed-name sim row's emptied seat:
+  the week's small place after the name on the board too (D3011). A deleted row: no mark (D3012). None in the board's
+  OIL view (D3019). `html.ts goneAttr`, `goneTail`, `rowGone`, `goneSpots`, `storesGone`.
+- **A request filed after publishing:** while waiting, its name's words in the amendment's colour with the dotted line
+  on Edit Schedule and View-only Sched's working copy alike, on its Unavailable row as on a Ground Programme row (D3063 —
+  Edit Schedule's name is a button, coloured by `button.ntx.inpedit[data-aln]`); on the board the dotted line under its
+  words, the pill keeping its colours (D2981); once out, marked as any change of the amendment that carried it (D3013, narrowing D1784 —
+  `publish.ts inpAlAttr`, `html.ts unavMarkAtt`): on the board the pill keeps its colours with the solid line while
+  newest, and once older its words take the colour, no line, the pill keeping its own ground and edge (D3060 —
+  `.sbi-ty[data-alc][data-alo]`). A record replaced since by an identical one (a Leave War re-file,
+  `inputs.ts frozenInputMatch`'s `same`) keeps the mark on the working face through the pair; a re-file a later
+  amendment then froze is not marked on either face (named limit, as a cascade's replacement and a man split out).
+- **A wave's changed Traffic:** the word "Traffic" on its button in the colour and line, on every page; in a look back
+  on the board the word itself, marked (D2976, D3014). Not in the board's OIL view, which drew no Traffic before (D3019).
+  **Inside the window each changed line is marked too (his D3279, 4 Dec 26, restating D3278 — `engine/trafficmarks.ts`,
+  `ui/Modals.tsx AirPop`):** a line's words carry its amendment's attributes (the read list wraps only a marked line in
+  a span; an unmarked one is drawn byte for byte as before; a typing box carries them on the `<input>`, `alemp` when its
+  words are empty); a removed line takes no row — the list closes up on ✕ — and is a 6px dot in its amendment's colour
+  in the gap it left (`.trgone`, an empty marked span drawn as the dot: a hollow ring while waiting, filled once out,
+  the fill only by `span[data-alc]`, which a waiting dot never carries); several in one gap side by side (`--trk`,
+  `trrun`); in the read list a thin 10px row shared by a run; no box and no ✕ (look only, D3279). Worked out from the
+  day's kept versions for the window's OWN version (`AIRVER`) and wave (`AIRRID`), never the page's face; the live copy
+  of a published day adds the waiting step; none on a draft day, a saved plan or the Original. Marks are written onto
+  the boxes in place (`trPaintInPlace`) and a moved removed place is re-inserted between rows, never rewriting a box;
+  while a box has the keys the rows are laid out from the list as last committed. Inside a stretch between unchanged
+  lines each changed line pairs with the most alike old line, ties in order, so a dot stays where its line went; a swap
+  of two lines' words and two equal lines read as built (his D3283, answering D3279's reading). A line typed back
+  between the same neighbours takes its dot's place (D3285); removed and added in one amendment, one changed line
+  (D3284); typed back to its first words, still changed (D3332); the dot carries no words (D3334). Every line removed:
+  the dots start where the sentence starts, the typing list reading "No traffic booked. Add a row.", the words kept
+  under the dots (look only, D3335, D3333). Pinned by
+  `engine/trafficmarks.test.ts`, `ui/traffic-marks.test.tsx` and `ui/traffic-gone-row-css.test.ts`.
+- **The outside squadron's typed sim crew name** (a sim row's free-text `who`): the day's record files it inside the
+  row's label key with its CX, flag and CX reason (`restore.ts dayKeys`), so a change of it through the text funnel is
+  marked under that label key (`slots.ts txtSet`; the history line keeps `.who`), and the crew name's words on the week
+  and the board read that key's mark. One entry, so a crew-name change also colours the row's label words, and a label,
+  CX or flag change also colours the crew name.
+- **The "Changed in" line** under the Signed line (week, View-only Sched, the board's strip): the day's amendments up to
+  the version on screen, that one underlined, "ALn waiting" dotted on a working-copy face when the day has any change to
+  go out; a screen reader hears the same words (`html.ts changedInHTML`).
+- **Not built, named:** none of D3018's board boxes is left (built 1 Dec 26, above); the older request pill on the
+  board, once unmarked by the builder's reading, is coloured by his D3060 (above); a hidden medical row carries no mark,
+  as before.
+
 **D488 (2 Oct 26):** the Amendments box has no Discard marks button; there is no substitute on the phone.
 Draft marks stay until first publication. Published changes use the existing AL / load doors.
 Regression: `src/ui/amendretest.test.tsx`; runtime: `docs/handpass/2026-10-02-discard-marks-remove.md`.
@@ -1043,13 +1129,14 @@ History are unchanged — History finds a cell by its own key + the edit log, no
 by this attribute), it just carries no visual mark until the day is published.
 Pucks and the area/time/rmk/in-times cells get outlines and an ALn tag; every
 other inline-edited string gets an AL-coloured underline + tag once published.
-**A changed TIME's tag sits UNDER the time, not after it (`[AMEND-SMALL-SEEN]` 4, 28 Sep 26).** In a flying line's B/TO
+**A changed TIME's tag sits UNDER the time, not after it (`[AMEND-SMALL-SEEN]` 4, 28 Sep 26 — set aside by [AL-LOOK]
+above: there is no tag any more).** In a flying line's B/TO
 and LD boxes and a list row's start / end (`.t`) the trailing "AL1" was cut to "AL" on a phone, cut on a desktop's
 landing time too, and ran over the people column beside a duty's start (measured, `scripts/handpass/sf/sf-d4-altag.mjs`).
 In those narrow time boxes the tag is its own line under the digits (`scheduler.css`, the rule after the generic
 `[data-alc]::after`), whole at every width; the time keeps its underline. The board's times are inputs and wear the
 AL-coloured outline instead, unchanged. Pinned by `e2e/geometry.spec.ts` ("a changed time's AL tag sits under the time").
-**AL8 and every later AL wear AL7's orange (D362, 29 Sep 26 — left as it is):** the tag's number tells them apart; no new colours.
+**AL7 and every later AL share pink (D2619, D2982 — [AL-LOOK] above):** the number and the key tell them apart; no new colours. (Before it, AL8 and later wore AL7's orange — D362, 29 Sep 26, replaced by D2982.)
 Pending marks split by surface (owner request, Aug 26): on `#eWeek` and
 `#schedBoard`, `data-aln` items are painted DOTTED in the upcoming AL's colour
 (solid means issued, dotted means coming); the view-only page keeps the neutral
@@ -1062,7 +1149,7 @@ many pending or issued items are removals. It never paints the row that moved
 up into the deleted address. Schedule CSV export contains the resulting live
 schedule, so the removed row is absent rather than exported as a phantom line.
 
-**A man taken off a seat leaves no mark either — by ruling** (owner, 24 Sep 26 — D91:
+**A man taken off a seat leaves no mark either — by ruling — OVERRULED by D2975 and built with [AL-LOOK] above** (owner, 24 Sep 26 — D91:
 "Dont do the man taken off seat"). Emptying a duty desk, a Common Programme row or a
 sim seat on a published day is a pending change like any other — counted, listed in
 the Amendments panel and History, carried by the AL's comparison — but the seat simply
@@ -1071,7 +1158,8 @@ keeps only the "ALn" badge the week already shows once it is issued. A mark for 
 faded, crossed-out name, or an empty marked box) was drawn in a mock-up and declined —
 it is not a defect, and is not to be re-filed as one.
 
-**A changed puck gets a tag, never a ring — SUPERSEDES the puck half of the paragraph above** (owner, D92 + D93,
+**A changed puck gets a tag, never a ring — SUPERSEDES the puck half of the paragraph above; its tag is the bare number
+or the older dot since [AL-LOOK] (D2619, D2974), "never a ring" standing** (owner, D92 + D93,
 24 Sep 26; built 25 Sep 26). "Pucks … get outlines", "painted DOTTED" and "the view-only page keeps the neutral dashed
 hint" no longer hold for a PUCK: a published change is its SOLID ALn tag in the seat's corner and nothing on the puck's
 edge; a change waiting to go out is a HOLLOW, dotted ALn tag (`.seat[data-aln]::after`), no line round the puck — on
@@ -1738,6 +1826,22 @@ then does its job — what it opens is drawn under the veil's layer (460). The w
 change (`VIEW_RESET` `'page'`/`'week'`, `pops.ts AIRKEY_NAV`) and follows its wave by the wave's `rid` (`pops.ts
 AIRRID`, `Modals.tsx airGo`) when an undo moves it, closing when the wave is gone. A press on the veil still closes it.
 Pinned by `ui/trafficwin.test.tsx` and `e2e/board-escape-traffic.spec.ts`.
+
+**A frozen face's Traffic window reads the version on screen, read only (`[TRAFFIC-FROZEN]`, his D3141, 3 Dec 26).** Every
+face drawn under `withDaySnap` (`html.ts` `PV`: View-only Sched's issued day, Edit Schedule's look at a published version
+or a saved plan) gives its Traffic button `data-airver="<the version>"`; the press hands it to `pops.ts setAirKey`, and the
+window reads that version's wave (`airWaves` → `engine/publish.ts daySnapOf`), following it by its `rid`, closing when
+the version no longer resolves (an unpublish, an undo). `airEditable()` is false while a version is carried, so no typing
+box, ✕, Add row or Done, an admin's included. Live faces carry none and read the working copy as before: Edit Schedule's
+working copy (editable for an admin), View-only's "Working draft — not issued" (read only, D1647), the Scheduler Board's
+live day; Edit Schedule's look back keeps the button, opening that version's traffic read only (his D3163, question T1
+answered A); the board's look still shows the word, not a button (D3014). Before this the window read the live day by the
+wave's place, so a member on the issued face read traffic typed for the next amendment. **The window also closes the moment
+the face behind it stops showing its version** (chat 240's code reads, Fable F1 and a fresh Opus): `html.ts airFaceVer`
+names the version each face shows now — the builders' own cases — and `Modals.tsx airGo` finds nothing when the window's
+version is not it, so turning the day live ↔ a look back, or View-only's issued ↔ working draft, with the window open
+closes it, as the ALL AVAIL window closes with its version (`state/view.ts prunePreviews`); a hand-edited `data-airver`
+closes it the same way. Pinned by `ui/frozen-traffic.test.tsx` (T7–T9 for the closing).
 
 **Three more windows leave the bar pressable, one body for all four (owner D1645, 5 Nov 26 — `ui/barfree.ts useBarFree`).**
 "Jump to a date" (`WeekCal.tsx`), the day-details window (`Modals.tsx DayPop`) and the document viewer (`DocViewer.tsx`)
@@ -2597,7 +2701,7 @@ input of one person too. The pictures still stand; what changed underneath, bull
   removed: an input has ONE filing, so its line is never split by where each man's request is filed.
 - **The Unavailable list is still one row a man (D737)** — drawn from the record's people; one man's row of an input
   that holds several is addressed `iu:<iid>~<person>` ("The Unavailable row's person cell is a plant/drop target
-  too", below).
+  too", below). *(To change, not built: D737 is replaced by D2777 (26 Nov 26) — a shared input one row under Unavailable too, medical excepted; the combined-row job, [COMBINED-INPUT-ROWS].)*
 - **A jump** needs no `leadKeyOf` (`ui/grouprow.ts` is removed): the row is the row.
 - **What a hand does** is the door `ui/reqdoor.ts`, for every input's row: a person dropped on the puck of an input's
   ONLY entry REPLACES him ("Tally is on Training instead of Ranger"; dragged from a seat elsewhere, "Tally and Ranger
@@ -2641,7 +2745,7 @@ is the rule.)*
   "accepted" for a man who is not (`state/inputgroup.ts entryLines`). Folded, it counts the input once ("1 input · 1 on
   programme"). On a desktop the panel takes the Ground Programme's two-puck People column (`04-pucks-sections.css` —
   picture 5); a phone keeps one puck a line.
-- **The Unavailable list is left as it is: a row a man (D737).**
+- **The Unavailable list is left as it is: a row a man (D737).** *(To change, not built: D737 is replaced by D2777 (26 Nov 26) — a shared input one row under Unavailable too, medical excepted; the combined-row job, [COMBINED-INPUT-ROWS].)*
 - **A jump to a place that is not drawn** — a member row's boxes or "+ add", a non-first record's line under Personal
   Inputs — lands on the one row: `ui/grouprow.ts leadKeyOf`, asked by `ui/interactions.ts jumpToChange`.
 - Pins: `ui/grouprow-draw.test.tsx`; the geometry, in a real browser, `e2e/grouprow.spec.ts` (two across on a desktop,
@@ -2803,6 +2907,11 @@ the pair was never blank at once and all-day was a one-way trip. The AM/PM
 label is DERIVED on commit — a window that lands exactly on a half gets it,
 anything else drops it — so a printed "(AM)" can never describe a window that
 is no longer a half.
+*(Since 25 Nov 26 — the shared-row walk, A3 and B3: a saved time also sets the row's OTHER time box from the input as
+saved, on the Board (`ui/board.ts boardChange`) and the week (`ui/textedit.ts`, the focus-out) — the row under the
+caret is held back from repainting, so an end cleared after a start of 09:00 left the start box reading 09:00 on an
+input saved all day, and a start typed on an all-day input left its end box empty over a saved 23:59. Never the box
+holding the caret: its own focus refresh reads the input. `ui/sharedrow-walkfinds.test.tsx`.)*
 
 **Every input carries `iid`**, minted at creation (`mintInpIds` at boot,
 `add()` on the Inputs page) and never changed. The cells cannot be addressed
@@ -2814,7 +2923,11 @@ that then minted a different one.
 *(As of the one-rule build, 12 Oct 26 — D756, D759 reading 4: an input of several people is ONE record with ONE `iid`,
 where it was a record and an id a man. One man's part split out of it — a box typed on his own Unavailable row, sick
 leave cutting his share of a leave — is a NEW record with a NEW `iid` (`engine/inputown.ts ownInputOf`), put straight
-after the original, which keeps its own. The Inputs page's `add()` went with the List's own form on 10 Oct 26 (D729):
+after the original, which keeps its own — since 25 Nov 26 BEFORE it where he was the first man of the input, so his
+row on the Unavailable list stays where it stood, and a man cut out from the middle is drawn between his two
+neighbours still (`engine/rowinput.ts unavailFaces`, the one order of that list's rows, asked by the week and the
+Board; a page-life pointer, not saved): nothing on the board re-orders itself (10 Aug 26, D735 — the shared-row walk's
+A7(e): the next man's row slid up under a name being dragged onto his puck). The Inputs page's `add()` went with the List's own form on 10 Oct 26 (D729):
 a new input is made, given its id and unshifted by `ui/inputedit.tsx commitNewInput`.)*
 
 **What is left behind the type label** — still a `<button>` via `inpEditLabel`
@@ -3371,6 +3484,14 @@ beside every badge.
   `!isSansAvail(...)` guards so a SANS row never draws in their blocks;
   `sbInputsHTML`'s bands view keeps its `ty-sn` chip colour (a probe-bridge
   builder only since 22 Aug 26 — the board no longer renders the band).
+- **The crew list's SANS section is one grid (owner D2581 / D2582, D2750 / D2751 — `ui/palette-html.ts sansAvailHTML`,
+  `12-schedule-editing.css` `.rall.rsans`; pins `src/ui/sans-column.test.ts`, `e2e/sans-unfiled-wrap.spec.ts`):** every
+  row takes the section's three columns (subgrid) — the puck with its reason, the F / O / A letters, the remarks — so the
+  letters start at one place, straight after the widest puck-and-reason, never at the row's right edge. Each puck stays
+  as wide as its own name and reason (`justify-self:start`): stretched to the column, the blank beside a short reason
+  became his, and a phone's tap there planted the man above him (walker C, chat 207). With a place picked the badge's
+  hours (or AM / PM) stand on a line under the letters, never cut; with none picked the badge reads whole ("O ·
+  08:00–10:00"). The first column still shrinks to the puck in a narrow list, the reason wrapping inside it (D2338).
 
 ## The Available-crew panel folds (owner, Aug 26 — OPEN by default)
 
@@ -5135,10 +5256,15 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   one of the windows' (`ui/pops.ts BELLLIST`): closed at every sign-in and sign-out.
 - **A tap on a line** opens the input's own window and marks that line read; where the input has since been deleted it
   says "That input is gone", marks the line read and leaves the list open.
-- **The words** (one body, `state/notices.ts partWords`; where a save changed several things, the first two, joined by
-  a comma): You were added · You were taken off · Deleted · Cancelled — WX · Un-cancelled · Taken off the programme ·
-  Back on the programme · Now Thu 16 Jul 10:00–11:00 · Tally added · ALL AVAIL taken off · Renamed — was Kit check ·
-  Remark changed.
+- **The words** (one body, `state/notices.ts partWords`): You were added · You were taken off · Deleted · Cancelled — WX ·
+  Un-cancelled · Taken off the programme · Back on the programme · Now Thu 16 Jul 10:00–11:00 · Now LL (AM) (a half day,
+  titled "Now AM", moved as well "Now Thu 16 Jul (AM)") · Tally added · ALL AVAIL taken off · LL changed to OL (its
+  kind) · Renamed — was Kit check (its title's own words) · Remark changed. **Where a save changed several things**
+  (`noticeWords`, his D2521, 24 Nov 26): the first two, joined by a comma, then "and 1 more change" / "and N more
+  changes"; each after the first in small letters unless it starts with a name or "You" ("Now Thu 16 Jul, renamed —
+  was Training, and 1 more change"); a replaced Leave War bid is said after the rest and never counted. **To change (his
+  D2600, 24 Nov 26 — not built):** the line is to say every change of the save in words, never a count; drawn for
+  him on the real app first.
 - **Who is told:** every named person in the input before or after the change, and whoever filed it — never whoever
   made the change, never the men behind ALL AVAIL / ALL, never a man archived or deleted. A leave the Leave War
   approves makes no notice (the war tells it on its own page).
@@ -6050,7 +6176,8 @@ preserving next focus. D525–D527 below settle retention, saved unanswered edit
 plan and D532 pictures are the basis of the branch implementation.
 
 **Question lifecycle (owner D525–D527, 3 Oct 26 — built on the branch):** remember the chosen formation role until
-Mission or relevant DS/RED support wording changes; crew/time changes do not ask again (D525). Save completed Remarks
+Mission or relevant DS/RED support wording changes; crew/time changes do not ask again (D525) — a time typed inside
+the DS or red wording itself is a change of that wording and asks again, as built (D3311, 5 Dec 26). Save completed Remarks
 normally even if the question is left unanswered; derive whether the saved answer still applies after the relevant edit, leaving the
 role unresolved and the affected person's ordinary total bar intact (D526). Later choosing a role is a separate saved
 action and Undo step. Apply this to every forward writer; unresolved saved roles are legitimate, no guessed colour,
@@ -6086,9 +6213,14 @@ Mission — leaves a formation needing an answer. Passing through an unchanged R
 asked again on the next pass; while the Remarks box of a formation with no chosen role is being edited, the same temporary
 control as D527's shows, worded **Choose mission role**. A Mission change that drops a chosen answer (D525) therefore asks.
 One gesture that leaves several formations needing answers asks for none (no burst, D523). Placement stays D520's.
+**A standby line that flies (D3309, 5 Dec 26):** in a person's split bar an SC, AVALON or BB line that actually flies is a
+grey third part, neither blue nor red, its sortie still in his total; the key is to name it ("Standby that flew"), drawn
+for him first — the key not built, [INSIGHTS-STANDBY-KEY].
 **An open question stays (D535, 3 Oct 26):** until Blue, Red or Later is pressed, the formation's own Mission or cue wording
 changes, the formation goes, tracking is turned Off, an Undo/Redo runs, or he moves to another day, week, version or sign-in.
-An unrelated edit on the same day — a time, a crew seat, another line — does not remove it. The answer is still checked
+An unrelated edit on the same day — a time, a crew seat, another line — does not remove it. A formation only
+moved within its wave by the board's Auto sort keeps it too: the question moves with the formation and its answer still
+goes to it (D3310, 5 Dec 26). The answer is still checked
 afresh when pressed (same formation, wording, view and sign-in; nobody else's answer in between).
 **The read-only published Remarks door keeps its amendment mark (D534's fix F1):** it drops only the schedule-edit key; a box
 changed at AL*n* is outlined there as everywhere else. A role copied by a day template is named in History by its
@@ -6131,7 +6263,8 @@ D529–D531 meaning PASS are in `docs/superpowers/plans/2026-10-03-insights-revi
 
 **Optional squadron tracking (owner D521, 3 Oct 26 — built on the branch):** the Logic page provides a
 squadron-wide on/off setting for blue/red sortie tracking. D512's split and D518's questions apply when tracking is on;
-**D524 approves the shown Logic Insights control, labelled Track blue/red sorties and shown Off.**
+**D524 approves the shown Logic Insights control, labelled Track blue/red sorties and shown Off — its name since the Logic page
+drawing of 15 Oct 26, and by his word of 5 Dec 26, is "Track Blue and Red sorties" (D3308).**
 this does not turn off ordinary Insights, sortie totals or work hours. **D522: start Off at first squadron setup; enable
 when wanted. D523: on enabling, a person with unanswered ambiguous flight roles keeps an ordinary total bar until those
 roles are chosen; no guessed colours or burst of questions.** Reuse applicable answers and named-Mission automatic roles;
@@ -6911,13 +7044,38 @@ Pinned in `ui/accounts-ui.test.tsx` (AC10) and `ui/memberview.test.tsx`.
 - **The board's desktop layout on a phone pinches, and its drag follows the edge (D1107):** pinch to zoom in and out; a puck carried to the edge of what is on screen scrolls the board that way (the design guide §5A, D895). Its design questions go to him with pictures first; [BOARD-PHONE-PINCH-ZOOM].
 - **Quals on a phone pinches too (D1108):** its wide table zooms in and out, its pinned heading row and name column kept in line (D993); the same round of questions and the same job, [BOARD-PHONE-PINCH-ZOOM].
 
-## A posting out — four chips, one line, "Post out" (`[POST-OUT-OUTCOMES]`, 27 Sep 26 — D229, D294, D298, D300)
+## A posting out — its chips, one line, "Post out" (`[POST-OUT-OUTCOMES]`, 27 Sep 26 — D229, D294, D298, D300; once "four chips", three since "Transfer to Sqn" waits for the Transfer step, D2659)
+
+**WAY C (his D2648, D2653; his go for the multi-squadron build's section 4, D2732, 26 Nov 26 — these rows reach `main`
+with that build's batch).** Every posting sheet — Post out and Post in from a day's sheet and from a drag, and an
+existing posting's sheet — is the posting's ALONE: while it is open the leave's parts step aside (the day line, who
+placed it, the actions row, Remarks and Document, Duration, the leave buttons, the row under the leaves, the OIL detail,
+Auto-approve), and the head names the act, "Cinch  Post out" / "Cinch  Post in" (`.po-act`), the day only in its date
+box (D1462 narrowed for these sheets; lesson 105). Order down the sheet: the chips (equal; one row at a desk, two to a
+line at ≤520px), "PO from" (label over box, the box half the width — the other half is the Transfer step's "To
+squadron"), the one line on a strip (`.po-line`), an amber line (the last admin, D306, just above the button), the
+button — "Post out" / "Post in" in the app's main-button blue (`.dchip.po-main`; his 18 Aug 26 grey hatched chip set
+aside, D2653 b), a refusal's reason under it. An existing posting's foot holds "Undo post out" / "Undo post in" alone,
+design A (D2732 Q1): Move's grey chip with the top bar's Undo arrow in teal, "(PO)"/"(PI)" dropped. The "Delete Cinch?"
+card's Delete is the Leave War's dashed grey Delete (`.abtn.po-del`, D2732 Q4, D332), on the three sheets' cards, and
+"Delete Cinch now?" (the date's question) wears it too, Cancel staying blue (his D2744). A press on the day under an open posting
+closes it, the next opens the day afresh (Q3). "Place leave or OIL here instead…" is gone from both posting sheets (his
+D2727): an admin's tap on a BARE day outside a man's time opens the posting sheet only; a gone day that already holds an
+entry opens what that day opens on any other day (D1722, D1725 — the door the three restored browser tests of
+`e2e/leavewar.spec.ts` R3b, D1541's and R3c-2 take); a day before his post-in date that holds an entry opens that entry's
+own window the same way, an empty one the Post in sheet (his D2743 — the code reads' F1 / A); a member's own tap on his own such day
+still opens the bid sheet. While a posting is open its window is named for it to a screen reader ("Post out" / "Post
+in"), the keys go to its first control when the menu item pressed left the screen, and on a phone the day it was opened
+from — or a drag's first day, over one man — is scrolled just above it (D1290; `cellinsight.ts`, every posting window
+and the drag window; chat 197, the three code reads' finds, pinned by `leavewar/ui/msq-s4-reads.test.tsx`). Built in `OutcomeChips.tsx`'s shared parts and `bidpicker.css` `.bidsheet .po-form`; pinned
+by `leavewar/ui/msq-s4-posting.test.tsx` and `e2e/msq-s4-posting-leavewar.spec.ts`. Where the older text below says
+otherwise about the look or order, this paragraph wins; what each posting DOES is unchanged.
 
 The approved mock-up `docs/mock/post-out.html` §1 is the design of record (D299). On EVERY posting door — the bid sheet's
 PO (`po-*`), an existing posting's Post out sheet (`postout-*`), the drag selection's PO (`sel-po-*`) — the same row:
-the date once, in its own box ("PO from"); four short chips `leavewar/ui/OutcomeChips.tsx` — "Overseas Sqn" (the
-default — the old "Archive on PO date"), "Delete", "SANS" (never offered for a ground-crew man — SANS is an aircrew status, his D1709, 5 Nov 26; the writer `sync.ts postOutProblem` refuses it too), "Transfer to Sqn" (drawn, not pressable — "Comes with the
-shared database", D281); ONE line saying what the chosen one does on the date ("On 14 Oct: archived, account
+the date once, in its own box ("PO from"); the short chips `leavewar/ui/OutcomeChips.tsx` — "Overseas Sqn" (the
+default — the old "Archive on PO date"), "Delete", "SANS" (never offered for a ground-crew man — SANS is an aircrew status, his D1709, 5 Nov 26; the writer `sync.ts postOutProblem` refuses it too); "Transfer to Sqn" was drawn greyed ("Comes with the
+shared database", D281) and is LEFT OUT altogether until the Transfer step (his D2659, 26 Nov 26), so three chips for an aircrew man, two for ground crew; ONE line saying what the chosen one does on the date ("On 14 Oct: archived, account
 suspended." — the account named only when he has one; "archived on Quals" until Quals lost its archive, D310); the button just "Post out" (D300; "Post in" likewise). Tapping
 the chosen chip again un-chooses it — "off the manpower, nothing else" (the agent's call, on his look card). **A Delete
 asks twice** (D287 (3)): the bid sheet's button turns into "Tap again to delete <callsign>"; on the Post out sheet (which
@@ -7252,7 +7410,8 @@ first bullet.)*
   none); the wording is `ui/awardwords.ts`, shared with the bid sheet's Clear; an
   award beneath leave goes too, whatever the leave; one Undo brings every award
   back. A block holding ONLY awards now offers Delete (it is not an empty box) and
-  never Move (an award is dated the day he earned it and never moves). On a
+  never Move (an award is dated the day he earned it and never moves — D260, narrowed 1 Dec 26 by D3021: an award's own
+  card in the day window gets Move, not yet built). On a
   published war the approved leave in the block stays (finished paperwork) and the
   note SAYS it was skipped even when the award beside it went. The bid sheet's
   one-day **Clear**, and its range Clear, follow the same rule: on a day or span
@@ -9240,7 +9399,8 @@ no Save; what differs is the foot and what stands outside the form:*
   "dimmed rather than removed"). There is no "Your OIL" line and no answer of a man's own (D762).*
 - *A cancelled input's window wears the small red CX tag and its reason beside its title (`inped-cx`, D771), for
   every reader — a mark, never a control. A document is opened from the paperclip in the foot (`inped-docview`),
-  outside the form, so a reader can still open it.)*
+  outside the form, so a reader can still open it. To change, his D3177 (4 Dec 26): that paperclip goes; the one
+  Document button beside Remarks is the way to the files — not built, [DOC-ONE-BUTTON].)*
 
 ## The ⓘ info-only switch on programme items (owner, 1 Sep 26)
 
@@ -10088,7 +10248,9 @@ a flex sibling and squeezed in beside the number it explains.
   defaultAwardHalf`) — and the admin may pick either. Unpicked, the store writes that default per person. Every
   read-back names it: "half a day, afternoon" on the day's detail and the member's own award window, "HO — OIL award,
   morning" on the day's list, the date's "AM" / "PM" on the tracker's line.
-- **Its date is fixed (D260's reading):** an award never moves; one on the wrong day is deleted and given again. The
+- **Its date is fixed (D260's reading):** an award never moves; one on the wrong day is deleted and given again. (Narrowed 1
+  Dec 26 by D3021: an award's own card in the Leave War's day window gets Move — not yet built; the tracker's editor keeps
+  the date read only.) The
   tracker's editor shows the date read only on an award (a correction keeps its date editor), and the store refuses a
   changed date — and a change of sign (an award never becomes a correction).
 - **The reason:** the tracker's form and the figures bar still require one for OIL; the grid's +OIL panel never has
@@ -11095,7 +11257,7 @@ sim row its own "Assumed sim length") and the chip shows. The window's title nam
 an hour assumed", and its flags measure that hour. **Where OIL is decided, the admin is told:** the "Who earns OIL" half
 reads "No OIL worked out — this row has no end time.", so does the row's switch in OIL Earn mode (its title), and so does each man's puck in that half — a tap on him keeps the reason in the footer (Fable's final read F1) —
 nobody is credited from a guessed hour; "who's available", open to everyone, carries the assumed hour only. The crowd is
-frozen at publication like any other (D44), so a later change — the Logic tab's length included — reads pending (D45). **Kept as built on his look (D361, 29 Sep 26):** the count stays a plain number (a "~" mark was declined); a "?" where a row has no timing or no end time is filed, `[ROW-NO-TIME-MARK]`.
+frozen at publication like any other (D44), so a later change — the Logic tab's length included — reads pending (D45). **Kept as built on his look (D361, 29 Sep 26):** the count stays a plain number (a "~" mark was declined); a "?" where a row has no timing or no end time was filed, `[ROW-NO-TIME-MARK]`, and is replaced by the end-time outline (D2852, `[END-TIME-GUARD]`, live 27 Nov 26).
 **A row with NO start** (or one that starts and ends at the same minute) still counts nobody, but its placeholder wears
 a "?" chip of its own (class `nostart`, title "No start time — give it a time to count who can attend" / "It starts and
 ends at the same time — …"), never the older issued day's "?" (a record kept before membership was); its tap opens the
@@ -11205,6 +11367,12 @@ The SANS tab of Inputs is ONE screen, `ui/SansCal.tsx`, with no Calendar | List 
 **It works nothing out.** A day's class, its required pilots and WSOs, how many more are needed and its colour are the
 ONE resolver's answer (`leavewar/sync.ts flyMonth` / `flyAnswer` → `state/flyplan-model.ts planFor`); who has committed
 is `state/flyplan.ts sansCommittedOn`. It hears BOTH stores — the scheduler's signal and the war's (`useWarFacts`).
+- **His own days before his SANS date, faded** (owner D2343, D2346 — look A, 23 Nov 26; `sanscal-model.ts
+  sansBeforeMine`): a man posted out as SANS from a date still ahead sees the days his own "+ Commitment" is greyed on
+  (D2340) with the colour wash off (`--panel-2`) and the day's contents at .38 — over every wash and the hover, never the
+  Leave War's posting-out stripes; the day still opens, a ring it wears still drawn; a screen reader hears "Before your
+  SANS date." An admin's month is unchanged; nothing fades once the posting has run or is taken back. The drawing of
+  record `docs/mock/2026-11-23-sans-before-shading/` (STYLE.A), its check `scripts/drawcheck/specs/sans-before.mjs`.
 - **A date** (`sanscal-model.ts sansCell`): its number; the sun (day flying) or the moon (night flying) — or the tag
   that takes their place: NF, or the Leave War's own short form for a public holiday (green) or an Off day (grey); the
   still-needed pair, pilots then WSOs, in the day's colour over a SOFT wash (D630 — never a deep tint or a bright
@@ -11507,7 +11675,9 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
     the board, the OIL line AND the "Not answered yet" line are that man's alone — one scope, `oilRows`; on the
     Inputs page both speak for the entry (Astra's read, finding 2).
   - **The document viewer keeps its buttons in sight (D731 (10)).** Its foot — "Upchit", "Edit input", "Close" — is
-    pinned to the foot of the scrolling box (`16-medical.css`), the page moving above it.
+    pinned to the foot of the scrolling box (`16-medical.css`), the page moving above it. To change, his D3156
+    (4 Dec 26): the file window as G — no Close (the ✕ or a tap outside), one height for the whole visit so Next
+    never moves, each button only for whoever may use it; not built, [DOC-ONE-BUTTON].
   - **Several days picked on the month open the window at once (D731 (11)).** Kept as built; no bar to confirm first.
   - **The ten faults of list A.** The "Unsaved changes" question is asked from the FRONT (the window comes forward
     when it asks — A1). Enter in a new input's Remarks or Title is used up by the save (`preventDefault` on the key
@@ -12176,7 +12346,11 @@ Duration → Which leave → Also (the admin's +OIL · PO · PI). On an empty da
 - **Approval carries them** (7.2, `sync.ts doorApprove` / `doorDecideApproved`): onto the leave on the Inputs page and back
   at a put-back; a run joins only days with the same words, tick and documents; a join keeps every paper; a request that
   carries its own unticked till joins only a leave showing the same (one with none takes its neighbour's — D953).
-- **On a phone** a window opening over a low cell first scrolls the cell just above the window (5.7, `Matrix.tsx`).
+- **On a phone** a window opening over a low cell first scrolls the cell just above the window (5.7, `Matrix.tsx`) — and
+  again, once, as the window becomes a posting (Post out or Post in from its ⋯): the posting's sheet is taller than the
+  leave's and rose over the day it was opened from, so his D2732 Q3 press on that day landed on the sheet (chat 196, 26 Nov
+  26; one body, `cellinsight.ts keepCellAboveSheet`, called by both; pinned by `msq-s4-posting.test.tsx` PT10 and the
+  phone case of `e2e/msq-s4-posting-leavewar.spec.ts`).
 
 **The Inputs page, the same night (7.4 — D1150, D1179):** the input window draws its Document row for every kind; a NEW leave
 (or one retyped into leave) with none asks "No document — <callsign>, <kind>" / "Attach the approval from the leave app now,
@@ -12229,7 +12403,20 @@ Its open day is its own listener set — opening, stepping, or a bid placed with
   grey (`.dchip.dec`), their words green and red; the entry's state is solid — #57C97A / #F0555F, words #0b1116 — and reads
   "Approved" or "Refused"; a second tap on either sends the bid back to waiting. A refused bid's leave button wears the
   window's ring beside the lit Refuse (an admin's window; a member's own refused bid lights nothing). Over a picked range or
-  a drag nothing is lit. Pinned by `leavewar/ui/litdecide.test.tsx`.
+  a drag nothing is lit. Pinned by `leavewar/ui/litdecide.test.tsx`. **Read plainly as picked (D2881, 28 Nov 26 — built,
+  [LW-DECIDE-LOOK]; drawing of record `docs/mock/2026-11-27-decide-buttons/img/trio-E3-*.png`):** the decided one also
+  wears the window's picked-leave cyan ring (`dec-ring` — 2px accent outline, 2px offset, never a glow) and the other turns
+  grey (`dec-off` — words #7d8794, the plain edge, its fill and size as at rest), still pressable; at rest each wears a
+  faint edge of its own colour (its words' colour at 45%); every state carries a drawn tick or cross before the word
+  (`DecideMark`, an SVG in the words' colour — 14px; under 600 wide 12px, the window's decide words 11.5px as drawn, no
+  letter spacing and 2px side padding, the four columns kept even, the row still 32 tall — so "Approved" or "Refused" and
+  its mark stand inside the edge down to 360 wide). With the keys on it the decided one's ring is 3px, one ring (his D842);
+  any other decide button takes the app's cyan focus ring on its own edge (offset −1px), never the browser's nor the
+  decided one's ring. Place and words unchanged. One recipe for
+  the bid windows, the day's list, the picked-days sheet (only ever waiting) and Approvals: `bidhelpers.ts` `decideLook`,
+  `SheetActions.tsx` `DecideMark` and bidpicker.css "THE DECIDED LOOK". Pinned by `litdecide.test.tsx` (D2881 block),
+  `selectsheet.test.tsx` and `m4page.test.tsx`; the drawn look — ring, 3px under the keys, grey, inside the edge at 360
+  and 402, Approvals' desktop 100 — by `e2e/decidelook-leavewar.spec.ts`.
 - **The manning bubble (D1358, D1360, D1364):** one note, always at the foot of the screen (`.mn-foot`, testid
   `manning-bubble`), in the colour of the worst level it names; its words "This bid: Available P 27 → 26 · IP 16 → 15",
   each pair in its colour, a filing named ("This overseas duty", "This course", "This Other", "This Attach"); "Show ›"
@@ -12245,7 +12432,8 @@ Its open day is its own listener set — opening, stepping, or a bid placed with
   his ⋯ holding Attach alone — in the bid window, the drag window and the closed day's note (there a whole day, as it has
   no Duration row). The ⋯'s hover names what it holds.
 - **A commitment under Unavailable on the grid (D1357, D1370, D1375):** any input the schedule draws under Unavailable
-  (`acc:'u'`) is shown by its kind's letters — OTH, ATCH, TRG, MTG, PERS, APPT, DTY, EVT — outlined (`.k-unav`: fill
+  (`acc:'u'`) is shown by its kind's letters — OTH, ATCH, TRG, MTG, PERS, APPT, DTY, EVT; since his D2954 (not built)
+  only OTH and ATCH can still stand there — outlined (`.k-unav`: fill
   rgba(232,237,242,.05), edge 1.5px rgba(200,212,228,.78), words #E8EDF2), four letters a step smaller (`.w4`), and counts
   him out 1 or 0.5. A whole-day one opens the day's list for everyone, its remarks read only; a half-day one opens the
   bid window on the free half with one line — its box, "Morning" / "Afternoon", its words, "change it on the Inputs page"
@@ -12266,7 +12454,9 @@ Its open day is its own listener set — opening, stepping, or a bid placed with
 - **The Inputs window (D1368, D1369, D1373):** an Other asks "Goes to" — Ground Programme (amber) or Unavailable (red),
   the picked one solid with dark words, ordinary letters, 36 tall, a grey line under it; an Attach asks "To". A course and
   an Attach are filed under Unavailable by themselves (D1372, D1374). On the schedule every commitment offers "→ Ground ·
-  → Unavail" after a Reject (D1357). A rejected Other's window picks neither and reads "Rejected by a scheduler"; only a
+  → Unavail" after a Reject (D1357) — **to change (his D2954, 29 Nov 26, not built — [LW-UNAVAIL-COMMIT-NOT-SHOWN]):
+  a Training, Meeting, Personal, Appointment, Duty or Event goes on the Ground Programme only, its rejected row offering
+  one "Accept"; an Other, a course, an Attach and an overseas duty keep the pair.** A rejected Other's window picks neither and reads "Rejected by a scheduler"; only a
   scheduler moves it (the designer's G5). Goes to is not offered once ALL AVAIL / ALL is among the people picked (G3), and
   such an Other lands on the programme. `ui/inputtitle.test.tsx`, `leavewar/otherunavail.test.tsx`.
 
@@ -12305,6 +12495,12 @@ Built on `claude/leave-war-m4-planning-d18224` from `docs/superpowers/plans/2026
 - **Deciding (D1361, D1330, D1421):** Approve and Refuse rest grey, their words green and red; a tap decides that line at
   once (one command, one Undo — `store.ts decideRequests`) and its button lights ("Approved" / "Refused"); the line stays
   where it is until he leaves Approvals or changes the dates, and a second tap on the lit button sends it back to pending.
+  The lit one wears the cyan ring and the other turns grey, each with its drawn tick or cross, as in the bid windows
+  (D2881 — built; his drawings' colours kept, D1427, the rest edge his green or red at 45%); the buttons keep the longer
+  word's width, the mark inside it (D1435) — on a desktop both stay 100 wide, the side padding 6px and the mark 12px with
+  a 4px gap; the phone's line draws no tick or cross (his D2921, 28 Nov 26), so a half-day date ("23 Jan AM ›", "28 May PM
+  ›") keeps one line at 402 and 390 and two at 360, the line 78 tall as before — the ring and the grey stay. Pinned by
+  `m4page.test.tsx` (D2921) and `e2e/decidelook-leavewar.spec.ts` (390 wide).
   A line the rules refuse says why, in red, under its dates; one drawn from a state since changed says what happened
   ("Already refused by Hex", "Moved to Thu 29 Jan", "No longer there" — B8). Approve all approves exactly what the list
   shows: one tap arms it ("Approve 13 — tap again"), anything that changes what the list shows disarms it.
@@ -12328,7 +12524,8 @@ Built on `claude/leave-war-m4-planning-d18224` from `docs/superpowers/plans/2026
   (`sync.ts openRequestDocs`, `openInputDocs`). A replaced bid's grid notice shows the bid's remarks and documents and
   offers "Add to the LL" onto the leave that replaced it (`sync.ts replacedCarry`).
 - **"Placed · Decided" (r7-13):** the bid window's one compact line an entry under its day line — "Placed Ranger · Mon 5
-  Jan, 09:12 · Approved Saber · Thu 8 Jan, 08:40" (`ui/PlacedLine.tsx`); nothing where nothing is known.
+  Jan, 09:12 · Approved Saber · Thu 8 Jan, 08:40" (`ui/PlacedLine.tsx`); nothing where nothing is known. **To read "Placed by
+  Ranger · … · Approved by Saber · …" (his D2927, 28 Nov 26), built with the day window ([COMBINED-INPUT-ROWS]).**
 
 ## A leave of several days opens whole (his D1448, D1461 — [LW-WHOLE-LEAVE-WINDOW], 28 Oct 26)
 
@@ -12398,11 +12595,23 @@ superseded sections above). Code: `leavewar/ui/BalancesPage.tsx` (the page, `Fig
   whose stints miss the period, are not listed. Each name is the schedule's own puck (D1476, D1482 — `sync.ts puckHtml`, the one
   Approvals draws, not `NamePuck`); a tap on a name opens his person window (D1148; reading 23 — not drawn).
 - **The Balances view's columns (D1482, D1486, D1487):** GRADE · AUTO + LVE ON 1 JAN (a box with the grade and its "+36", its list
-  of grades with their days and "No grade" in amber dashed; a member sees his grade as words with its "+36"); LVE: APP BAL (box),
+  of grades with their days and "No grade" in amber dashed; a member sees his grade as words with its "+36"); LVE: OFFICIAL BAL
+  (box — "App bal" until D2810; on a phone its heading two lines, OFFICIAL over BAL, as drawn — one line ran into CARRIED),
   INCL. CARRIED FWD (box), PENDING (amber), WAR BAL (bold); OIL read only, "0 ›" opening his OIL tracker on his row (D1255 —
   the `lwnav` ask `{ kind: 'oil', id }`); OTHER LEAVE: CCL, FCL, PL, EL, CL — a box each, the pending figure in amber after it,
   every box keeping its column. Every figure is the store's one engine (`leaveFiguresOf`), so this page, the person window, the
   grid, My leave and Approvals cannot disagree (`docs/feature-impact.md` §One balance engine).
+- **The posted-in man's balance ([LW-POSTIN-BALANCE], built 27 Nov 26 — D2746, D2749, D2810, D2812):** in the Balances view,
+  whenever a box is drawn on any row (an admin always; a member while unlocked), ONE grey line stands once above the rows,
+  "Only leave after post-in is deducted." (`bal-postin`; 13px, as drawn `docs/img/handpass/2026-11-26-lw-postin-balance/
+  marked/q16-final-*.png`) — no other instruction, no fold, and no line naming where or when a figure was typed (D2812). A kind
+  never typed (`KindFigures.notTyped` — no typed row and no old opening) stands EMPTY in its box with "No grade"'s dashed amber
+  edge (`.bp-bx.nt`; any figure typed there saves, a 0 too), read only it is an amber "–", and War bal reads "Not typed" in
+  amber (`.bp-nt`), never 0 or a figure below it (D2746, drawn `marked/q11-balances.png`; narrowed 4 Dec 26 by D3205 to LVE
+  alone — an untyped CCL, FCL, PL, EL or CL becomes a plain empty box, not built: [LW-LEAVE-KINDS]); carried forward typed before any
+  Official bal is refused at its box, "Type the Official bal first" (`balancefigs.ts CF_FIRST`); the below-zero question waits
+  for a figure (`belowzero.ts goesBelow`). The grid's figure beside the name, My leave, Approvals' LVE BAL and the leave
+  buttons' "left" still show the figure counted from 0 — to be drawn first (D1625), filed under the item.
 - **A BOX ONLY WHERE THE VIEWER MAY TYPE — `balanceProblem` is the ONE rule** (`state/store.ts`): an admin any row; a member his own
   row while unlocked (D1242, D1487). The page asks it only to decide whether to draw a box; the store asks it again when the box
   SAVES (§Lock for members). A box saves on **Enter or on leaving it, never on each key**; **Escape puts the old figure back** and
@@ -12410,7 +12619,7 @@ superseded sections above). Code: `leavewar/ui/BalancesPage.tsx` (the page, `Fig
   the person, kind and shown figure are taken when the box takes the keyboard, so typing in one man's box and then pressing
   another name, Days taken, Lock, Grades… or the top bar's Undo / Redo still saves to the first man (the scenario designer's
   ★17); a box taken off the screen with figures in it (Days taken redraws the row) saves them as it goes, and a refusal there
-  is said in a passing note ("Ranger LVE App bal not saved: Locked by admin" — D850). **`inputMode="text"`**, as the war's
+  is said in a passing note ("Blocked: Ranger LVE Official bal. Locked by admin." — D850, D1667, D2810). **`inputMode="text"`**, as the war's
   Required and Available point boxes (★20): an iPhone's decimal keypad has no minus key and a figure below zero may be typed;
   "-2", "−2", "2.5" and "+3" are read, anything else shows `balanceProblem`'s words at the box. A save of either LVE box writes
   the whole row afresh (the spec §1.1); the door is `saveTypedFigure`, shared with the person window. Whether his iPhone shows a
@@ -12452,7 +12661,7 @@ superseded sections above). Code: `leavewar/ui/BalancesPage.tsx` (the page, `Fig
   leaving it; two grades not deleted cannot share a name (the store's `gradeNameProblem`, its words at the box). "+ Grade" at the
   foot. The starting list: Senior pilot +36, Junior pilot +33, Senior WSO +21, Junior WSO +18, Ops A +14 (D1229; the engine reads it
   while `lw.config` holds no list).
-- **"+ days" counts from the next 1 Jan (D1490, `setGradeDays`):** the days a 1 Jan already added stay as they were.
+- **"+ days" counts from the next 1 Jan (D1490, `setGradeDays`):** the days a 1 Jan already added stay as they were. **Ruled 7 Dec 26, NOT BUILT (his D3269):** a PERSON's grade changed during the year adds the difference to his Official bal at once (+33 to +36: 3 days); lowered, takes it off; a first grade, "+ days" changed or a grade deleted wait for the next 1 Jan; the history line under the grade line "Official bal 24 → 27 (+3 with grade)", lowered "… (−3 with grade)", none where nothing moved (his D4237, narrowing D3412's "Official bal +3"); a typed figure's line reads "Official bal 32.5 → 33", not "LVE balance" (his D3414); Undo takes grade and days together (his D3412) — [LW-LEAVE-KINDS].
 - **A drag by the grip shows ONE landing line a gap (D890** — the grid's rule: over the lower half of a row, the line on the top
   of the row below); the grip's arrow keys move a grade one place.
 - **Delete** of a grade people hold asks first, naming how many ("3 people hold Junior WSO: they become No grade"); they become
@@ -12462,6 +12671,9 @@ superseded sections above). Code: `leavewar/ui/BalancesPage.tsx` (the page, `Fig
   D1490), stored as `grade:<pid>` (`lw.grade`, an admin's).
 
 ## Lock for members (the overhaul's M5a — D1220, D1247, D1488; BUILT 29 Oct 26)
+
+- **Ruled 5 Dec 26, NOT BUILT (his D3260):** while the switch is on, the admin can unlock one person's balances alone (a new member joins), the one switch staying; and from a padlock on every row of the Balances page too (his D3262) — [LW-LEAVE-KINDS].
+- **Ruled 7 Dec 26, NOT BUILT (card E1 A)** — A member locks his own typed figures with "Lock typed balances" on the Balances page and in his person window. Each figure is kept and counted as he leaves its box. The button lights while any figure he typed is unlocked. Carried forward stays empty and amber until typed, never filled with 0 by itself. Pressed while it is empty, nothing locks and a tag says why. Otherwise the question names only the figures this press locks, including 0 carried, with "Lock" and "Don't lock". Untyped FCL, PL, EL and CL stay open. A figure he locked reads plain, and a tap says why it does not open. His lock ends an admin's unlock of him. Turning "Lock for members" off and on locks everyone again. While the switch is on, an admin can lock or unlock one person from his window or by the padlock after his name on the Balances page. Only an admin sees the row padlock, and only while the switch is on. Other members see nothing of the individual unlock, and nothing extra is written on his line. One press locks or unlocks that person without asking. Undo takes it back [D3264]. A member's own lock holds even if made while the switch is off, until the next switch-off, an admin unlocking him or his own Undo. While locked, only an admin can type a correction, on the Balances page or in his window. The correction stays locked for him. While the switch is on, the admin may instead unlock him by his row's padlock to retype it. No "Ask an admin" button or bell line [D3264, D3266]. A figure an admin types in a member's box locks at once for that member, reads plain and does not light his lock button. A tap names the latest admin who typed it, for example "Typed by Saber. Only an admin can change it." Untyped boxes stay open to him while unlocked. While unlocked, he may change or clear a figure he typed and has not locked [D3267]. Until he signs out, Undo lights after a member locks his figures. One press reopens them, a second takes back his last typed figure. Undo refuses where an admin has since changed that figure and says who [D3268]. Nothing unlocks by itself on 1 January. Whenever the admin chooses, turning "Lock for members" off clears every member's own lock and opens every kind, including LVE and figures an admin typed. If already off, he turns it on and off again. No new control, no question, no new words and no figure changes. The member sees his boxes open and "Lock typed balances" lit, with no note or bell line. Undo puts the switch and every lock back, refused only if another admin has since changed a lock, saying who [D3265, D3410, D3411, D3412] — [LW-LEAVE-KINDS].
 
 - **One switch for everyone, an admin's only, on the Balances page:** a switch on a desktop; the padlock on a phone, open and unlit
   when off, closed and lit cyan when on (D1488). Stored in `lw.config` as `balLock` (reads false while absent); command
@@ -12479,7 +12691,7 @@ superseded sections above). Code: `leavewar/ui/BalancesPage.tsx` (the page, `Fig
 
 **On a phone the carried line's date stands on its own line (D1520, 29 Oct 26 — his "a"):** under "incl. [n] carried fwd", in the
 same grey, so it never runs past the LVE tile (his iPhone picture: it ran into OIL); a desktop keeps the one line "incl. [n]
-carried fwd · till <date>". On a phone App bal · Pending · War bal spread across the tile, War bal ending at its right edge (the
+carried fwd · till <date>". On a phone Official bal · Pending · War bal spread across the tile, War bal ending at its right edge (the
 agent's fault fix with D1519's job — "17.5" and "−12.5" had run under OIL). `PersonWindow.tsx` (`r17-till`), `personwindow.css`;
 pinned in `e2e/leavewar.spec.ts`.
 
@@ -12489,8 +12701,11 @@ Built to `docs/mock/lw-overhaul/full-m5a-person.mjs` (round 20d's tiles: `m5a-p2
 `ui/gridfigures.test.tsx`. It REPLACES the old figures sheet (`PersonFiguresSheet`) and the breakdown sheet
 (`FigureBreakdownSheet`) — `CounterSheet.tsx` is deleted.
 - **The tiles:** the heading — his name, ✕; then BALANCES with the padlock and "Locked for members" (admin) or "Locked by admin"
-  (member) while locked. LVE (its box, "3 taken"; App bal · Pending · War bal on one line, the pending figure amber; "incl. [2]
-  carried fwd · till 31 Dec" under App bal); OIL ("0 ›", opening his OIL tracker — D1209, D1008; never a box); MED (days this year
+  (member) while locked. LVE (its box, "3 taken"; Official bal · Pending · War bal on one line, the pending figure amber — "App
+  bal" until D2810; "incl. [2] carried fwd · till 31 Dec" under Official bal; where a box is drawn, the one line "Only leave
+  after post-in is deducted." last in the tile, its own row — D2749, D2812, `pw-postin`; a kind never typed: the box empty
+  with the dashed amber edge, an amber "–" read only, War bal "Not typed" in amber, a small tile's "War bal" line "–" —
+  D2746, [LW-POSTIN-BALANCE]); OIL ("0 ›", opening his OIL tracker — D1209, D1008; never a box); MED (days this year
   up to today); then CCL, FCL, PL, EL, CL each a box and, only while its Pending is not 0, "Pending −1 / War bal 2" as a little
   list (D1253). **Every kind shows, whatever `figureHidden` says.** The boxes are the Balances page's `FigBox`, the same rules
   (`balanceProblem`, Enter or leaving, Escape, the man taken at focus, `inputMode="text"`), saved through `saveTypedFigure`; an
@@ -12585,7 +12800,7 @@ it (D1424, D1495); the groups, branches and readers: `raptor-port/docs/superpowe
 - **D1782** — OIL Earn's day button is the slider switch "No OIL earned", cyan when on; the refusal words of D845 stay.
 - **D1783** — in OIL Earn a tap on a puck that cannot earn picks nothing; the plain passing note says "Nothing changed for
   <callsign>." and the reason.
-- **D1784** — an input filed after publishing wears the waiting mark on its Unavailable row too, as on Ground Programme.
+- **D1784** — an input filed after publishing wears the waiting mark on its Unavailable row too, as on Ground Programme. Narrowed 30 Nov 26 by D3013: once [AL-LOOK] is built, after its amendment goes out the row is marked as any change of that amendment (no longer bare).
   Built (chat 13): `engine/publish.ts pendingInputIds` (the list the count reads), `ui/html.ts unavPendAtt` on the week's and the board's (`board-html.ts sbInpRow`) Unavailable name, drawn by `scheduler/04-pucks-sections.css`; pins `ui/unavmark.test.tsx`.
 - **D1785** — an unreadable week's notice and refusal words, the refusal in the grey "Blocked:" note.
   Built (chat 13): `engine/quarantine.ts weekLockReason`; the notice `ui/html.ts quarantineNote` (the week and the board); the refusal `engine/publish.ts lockedWeekNote` / `lockedDayNote`, at every door that refused a locked week; pins `engine/lockednote.test.ts`, `state/quarantine-funnel.test.ts`, `ui/html.test.ts`.

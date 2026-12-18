@@ -1,0 +1,20 @@
+// Prints a case's TIMELINE.txt without the other chats' processes (their BORN/GONE lines),
+// keeping every harness, scheduler and test-runner line. Read-only.
+import {readFileSync} from 'node:fs'
+const file = process.argv[2]
+const width = Number(process.argv[3] || 260)
+const keep = /460[\\/]+pc|ms-playwright|playwright|vitest|chrom|webkit|vite|tick\.mjs|gatelock|walk\.mjs|pc-browser|headless|npm-cli|npx-cli|preview/i
+const pids = new Set()
+const out = []
+for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
+  const born = line.match(/ BORN (\d+)</)
+  if (born) {
+    if (keep.test(line)) { pids.add(born[1]); out.push(line) }
+    continue
+  }
+  const gone = line.match(/ GONE (\d+)$/)
+  if (gone) { if (pids.has(gone[1])) out.push(line); continue }
+  if (/ SHOT[> ]/.test(line)) continue
+  out.push(line)
+}
+for (const l of out) console.log(l.length > width ? l.slice(0, width) + ' …' : l)

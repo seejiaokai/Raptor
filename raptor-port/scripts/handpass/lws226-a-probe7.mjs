@@ -1,0 +1,16 @@
+// lws226-a-probe7.mjs — walker A: what one press of Approve on the Approvals page does (the demo's own pending lines, JAN - DEC 26)
+import * as L from './lws226-a-lib.mjs'
+const S = await L.world('desktop', 'probe7')
+console.log('version: lws226-a-probe7, port', L.PORT)
+await L.signIn(S)
+const P = S.P
+await P.locator('[data-testid="lw-tab-approvals"]').click(); await L.sleep(900)
+const read = () => P.evaluate(() => ({ sub: document.querySelector('[data-testid="appr-sub"]')?.textContent, n: document.querySelectorAll('[data-testid="appr-approve"]').length, vis: [...document.querySelectorAll('[data-testid="appr-approve"]')].map(b => { const r = b.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)} "${b.textContent.trim()}"` }).slice(0, 4) }))
+L.note(S, 'before ' + JSON.stringify(await read()))
+await P.locator('[data-testid="appr-approve"]').first().click(); await L.sleep(150)
+await L.shot(S, 'after-one-approve-150ms')
+await L.sleep(1500)
+L.note(S, 'after ' + JSON.stringify(await read()))
+await L.shot(S, 'after-one-approve-settled')
+L.note(S, 'errs ' + JSON.stringify(S.errs))
+L.summary()

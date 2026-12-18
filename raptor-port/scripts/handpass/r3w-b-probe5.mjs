@@ -1,0 +1,18 @@
+/* walker B — probe 5 (W17's ground): Tuesday's lines and empty seats in Edit Schedule, arming one, the crew list's reasons */
+import { open, signIn, go, pic, freshOut } from './r3w-b-lib.mjs'
+console.log('r3w-b-probe5 v1')
+freshOut()
+const { browser, page, errors } = await open()
+await signIn(page, 'ad')
+await go(page, 'editsched')
+const f = await page.evaluate(() => { const d = window.DAYS[1]; const out = []; (d.waves || []).forEach((w, wi) => (w.formations || []).forEach((fm, fi) => out.push(`w${wi}f${fi} ${fm.cs} ${fm.msn} ${fm.to}-${fm.ld} ac:${(fm.aircraft || []).map(a => (a.p || '_') + '/' + (a.w || '_')).join(',')}`))); return d.dt + ' ' + out.join(' || ') + ' sims:' + JSON.stringify(d.sims).slice(0, 400) + ' duty:' + JSON.stringify(d.dutywaves).slice(0, 300) })
+console.log(f)
+const seats = await page.evaluate(() => [...document.querySelectorAll('#eWeek .day[data-day="1"] .seat.empty-slot[data-slot]')].slice(0, 30).map(s => s.dataset.slot + ':' + s.textContent.trim()))
+console.log('empty seats', seats.join(' '))
+const s0 = page.locator('#eWeek .day[data-day="1"] .seat.empty-slot[data-slot]').first()
+await s0.scrollIntoViewIfNeeded(); await s0.click(); await page.waitForTimeout(500)
+console.log('armed', await page.evaluate(() => JSON.stringify(window.view && window.view.ARM || null)))
+console.log('roster', await page.evaluate(() => [...document.querySelectorAll('#eRoster .rpuck[data-person]')].filter(e => e.offsetWidth > 0).map(e => e.dataset.person + '[' + e.className.replace('rpuck', '').trim() + ']' + (e.dataset.why ? '{' + e.dataset.why + '}' : '')).join(' ')))
+await pic(page, 'armed')
+console.log('errors', errors.length, errors.slice(0, 5))
+await browser.close()

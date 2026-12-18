@@ -181,14 +181,16 @@ export function lgChecks(): LgGroup<LgChk>[] {
       { id: 'scarm', sev: 'note', name: 'Arming an SC seat', line: () => 'The crew list judges each man against that shift\'s hours only.' },
     ] },
     { g: 'Leave, downchits and inputs', items: [
-      { id: 'inputcloses', sev: 'note', name: 'An input closes its hours', line: () => 'Every input closes the man for the hours it covers, from the moment it is filed. One a scheduler has taken off the programme closes nothing.' },
+      /* his D2942 (29 Nov 26, round 4 — replacing round 3's F6, D2856): "Every input…" was untrue — SANS availability
+         and an upchit make nobody busy, nor does an input once rejected, cancelled or marked Info only */
+      { id: 'inputcloses', sev: 'note', name: 'An input closes its hours', line: () => 'On the working copy, an input makes the man it is for busy for the hours it covers, from the moment it is filed. It stops once a scheduler rejects it, cancels it (CX) or marks it Info only. SANS availability and upchits never make anyone busy.' },
       { id: 'leavefly', sev: 'hard', code: 'LEAVE_FLY', line: () => 'A man on leave is planned for a flight, sim, duty or ground slot.' },
       { id: 'dnif', sev: 'hard', code: 'DNIF_FLY', line: () => 'A medically down man is planned. On ATT B he may still stand a duty, sim or ground slot, but not fly.' },
       { id: 'inputfly', sev: 'hard', code: 'INPUT_FLY', line: () => 'Any other input conflicts with a planned slot: a course, a meeting, an appointment, overseas duty.' },
       { id: 'notimes', sev: 'note', name: 'A seat with no times', line: () => 'Still checked against an absence covering the whole day; a part-day absence waits until the seat has times.' },
       { id: 'halfdays', sev: 'note', name: 'Half days', line: () => 'Leave and medical can be AM (to 12:00), PM (from 12:01) or all day, and a half day closes only its own half. A sortie counts from its step (Step before take-off), so AM leave still conflicts with a wave that steps before noon.' },
       { id: 'spare', sev: 'note', name: 'Standing SC SPARE', line: () => 'A man on local leave may still stand SC SPARE. Overseas leave or duty (OL, OD) or a medical code (HL, OML, ATT C, ATT B) may not: that is a warning. A row that flies has no such allowance.' },
-      { id: 'sansavail', sev: 'adv', code: 'SANS_AVAIL', line: () => 'A SANS man planned outside the event or the hours he filed. Filing nothing raises nothing.' },
+      { id: 'sansavail', sev: 'adv', code: 'SANS_AVAIL', line: () => 'A SANS man planned outside the event or the hours he filed, or with nothing filed.' },
       { id: 'late', sev: 'note', name: 'LATE', line: () => 'An input last changed after its cut-off (Inputs late cut-off) wears LATE: a mark, never a warning. Downchits never do.' },
     ] },
     { g: 'OIL', items: [

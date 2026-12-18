@@ -9,7 +9,7 @@
    from the backend into the whiteboard, plug the three doors in, hydrate
    the live scheduler state, then run the boot sequence exactly as before
    the seam. Nothing below bootStorage ever waits on storage. */
-import { initStore, histInit, weekStashSnap, weekDirty } from './state/store'
+import { initStore, histInit, weekStashSnap, weekDirty, notify } from './state/store'
 import { resyncSchedBaseline } from './state/sched-commit'
 import { storeBackend, HOOKS } from './engine/hooks'
 import { initStore as lwInitStore, lwHistInit } from './leavewar/state/store'
@@ -19,7 +19,7 @@ import { validate } from './engine/validate'
 import { bootStorage } from './storage/boot'
 import { BrowserBackend } from './storage/browser'
 import { idbDocStore } from './storage/docstore'
-import { docBoot } from './state/docs'
+import { docBoot, docWarning } from './state/docs'
 import { settingsAdapter, leavewarAdapter, trackerTarget } from './storage/adapters'
 import { setStorageImpl, setStorageMaker, storageUnit } from './tracker/storage.js'
 /* the Tracker's one-time conversion — the fold's last converter ([DB-READINESS] group A, phase 5b): registered by the
@@ -55,8 +55,11 @@ export async function bootApp(backend: Backend, policy: BootPolicy = DEMO_POLICY
     /* a dropped document write is rare (storage full/locked) but must not be
        silent — the file works this session but won't survive a reload */
     /* the grey refusal note, keeping its own words (owner D1667, D1668 — R4c-document-r2grey-*.png): its lead is
-       the words before the colon */
-    () => HOOKS.toast("Couldn't save that document: your browser storage may be full, so it may not be here after a reload.", 'blocked'),
+       the words before the colon; the words his (D3458, D3463 — state/docs.ts docWarning). The one Document button says
+       its own, one note for one pick (docPick); this is any other upload's */
+    () => HOOKS.toast(docWarning([]), 'blocked'),
+    /* a drawer slow to open fills the cache after start-up: the screens redraw then (state/docs.ts docBoot) */
+    notify,
   )
   /* [DB-READINESS] group A, phase 5.2 — every boot starts from the seed its policy gives it (the demo's, frozen, or none),
      reset in place BEFORE anything reads storage, so no boot inherits another's (state/seeds.ts) */

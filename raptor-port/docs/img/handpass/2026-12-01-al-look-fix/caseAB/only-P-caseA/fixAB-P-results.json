@@ -1,0 +1,42 @@
+[
+ {
+  "id": "case A Edit Schedule",
+  "res": "PASS",
+  "what": "line 1 AL1's lemon, older, no line; line 2 AL2, newest, lined",
+  "seen": [
+   {
+    "alc": "1",
+    "alo": "1",
+    "line": "none",
+    "fill": "rgb(248, 243, 55)"
+   },
+   {
+    "alc": "2",
+    "alo": null,
+    "line": "underline",
+    "fill": "rgb(255, 149, 72)"
+   }
+  ],
+  "pic": "fixAB-P-001-caseA-edit-intimes.png"
+ },
+ {
+  "id": "case A the board",
+  "res": "PASS",
+  "what": "the same on the board",
+  "seen": [
+   {
+    "alc": "1",
+    "alo": "1",
+    "line": "none",
+    "fill": "rgb(248, 243, 55)"
+   },
+   {
+    "alc": "2",
+    "alo": null,
+    "line": "underline",
+    "fill": "rgb(255, 149, 72)"
+   }
+  ],
+  "pic": "fixAB-P-002-caseA-board-intimes.png"
+ }
+]

@@ -2,6 +2,7 @@
 import { defineConfig, devices } from '@playwright/test'
 const PORT = process.env.E2E_PORT!
 export default defineConfig({
+  globalSetup: process.env.CI ? undefined : '../pc-places.mjs',
   testDir: '.',
   testMatch: new RegExp(process.env.PICS_MATCH || 'tmp-.*\\.spec\\.ts'),
   captureGitInfo: { commit: false, diff: false },

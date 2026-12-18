@@ -1,0 +1,133 @@
+<title>One Document Button</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: one reading column; questions first, then each place as today | new pairs, phone above desktop */
+:root {
+  --bg: #f4f6f8; --panel: #ffffff; --ink: #121821; --muted: #5b6675; --line: #d9dee5;
+  --accent: #1d8fb8; --new: #2f9e5b; --q: #fff6d6; --qline: #e6c650;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif; --text: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --panel: #171d24; --ink: #e8edf2; --muted: #98a3b0; --line: #2a333d;
+  --accent: #4fc3e8; --new: #57c97a; --q: #2a2512; --qline: #8a7426; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --panel: #171d24; --ink: #e8edf2; --muted: #98a3b0; --line: #2a333d;
+  --accent: #4fc3e8; --new: #57c97a; --q: #2a2512; --qline: #8a7426; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--text); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 24px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 1.9rem; margin: 0 0 6px; }
+h2 { font-size: 1.35rem; margin: 40px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.12rem; margin: 0 0 6px; }
+h4 { font: 600 .74rem/1 var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; }
+p { max-width: 70ch; margin: 6px 0; }
+.lede { color: var(--muted); }
+.qs { display: grid; gap: 12px; margin-top: 16px; }
+.q { background: var(--q); border: 1px solid var(--qline); border-radius: 10px; padding: 12px 14px; }
+.q .num { font: 700 .95rem var(--display); margin-right: 6px; }
+.q .rec { font-weight: 600; }
+.q a, .toc a { color: var(--accent); }
+ul { margin: 6px 0; padding-left: 20px; max-width: 70ch; }
+li { margin: 3px 0; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 0; font-size: .92rem; }
+.place { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 16px 0; }
+.when, .change { color: var(--ink); }
+.when b, .change b { color: var(--muted); font-weight: 600; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; align-items: start; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+figure { margin: 0; min-width: 0; }
+figure.today figcaption { color: var(--muted); }
+figure.new figcaption { color: var(--new); font-weight: 600; }
+figure.new .zoom { outline: 2px solid var(--new); outline-offset: 2px; }
+figcaption { font-size: .84rem; margin-top: 4px; }
+.zoom { display: block; width: 100%; padding: 0; border: 0; background: #0b0f13; border-radius: 6px; cursor: zoom-in; overflow: hidden; }
+.zoom img { display: block; width: 100%; height: auto; }
+.zoom:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.missing figcaption { color: var(--muted); font-style: italic; }
+#ov { position: fixed; inset: 0; z-index: 50; background: rgba(5,8,12,.92); display: flex; flex-direction: column; }
+#ov .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #e8edf2;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
+#ov .cap { font-size: .9rem; min-width: 0; }
+#ov button.close { font: 600 1rem var(--text); padding: 8px 18px; border-radius: 8px; border: 1px solid #4a5563; background: #1b232c; color: #e8edf2; cursor: pointer; }
+#ov .img { flex: 1; overflow: auto; padding: 0 max(8px, env(safe-area-inset-left, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)); }
+#ov img { display: block; margin: 0 auto; max-width: none; width: min(100%, 1100px); }
+@media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: no-preference) { .zoom img { transition: opacity .15s; } .zoom:hover img { opacity: .92; } }
+</style>
+
+<div class="wrap">
+<h1>One Document Button</h1>
+<p class="lede">Your design of 2 Dec (D3048), drawn on the real app beside how each place looks today. Every place a person attaches files gets one button of one fixed width beside Remarks: <b>Document</b> with nothing attached, lit <b>1 file</b> or <b>3 files</b> with any. A tap opens the viewer on the first file. Adding and removing happen in the viewer. Nothing is built yet: the new pictures are the real app with the change drawn into the page. Tap any picture to zoom.</p>
+
+<h2>Look at now — 4 questions</h2>
+<div class="qs">
+  <div class="q"><span class="num">Q1</span><b>The viewer’s two new buttons: “＋ Add file” and “Remove file”, or your “＋ Add” and “Remove”?</b>
+    <p><b>When:</b> Ranger opens his leave’s files on his phone to swap a wrong photo for the right one. The viewer’s bottom also holds “Edit input” and “Close”.</p>
+    <p>Fable’s point: a bare “Remove” next to “Edit input” can read as removing the leave itself. “Remove file” says it is only the file on screen.</p>
+    <p class="rec">Recommended: “＋ Add file” and “Remove file” — as drawn. <a href="#viewer">See the viewer</a></p></div>
+  <div class="q"><span class="num">Q2</span><b>On a phone, Add file and Remove file on their own row above “Edit input” and “Close”?</b>
+    <p><b>When:</b> the same — Ranger in the viewer on his phone. On a desktop they share the bottom row, at its left end, with Close at the far right.</p>
+    <p>Five buttons in one row do not fit a phone, and an own row keeps Remove file away from Close.</p>
+    <p class="rec">Recommended: their own row on a phone — as drawn. <a href="#viewer">See the viewer</a></p></div>
+  <div class="q"><span class="num">Q3</span><b>Does “Remove file” ask first?</b>
+    <p><b>When:</b> Saber removes the wrong file from Cutter’s leave. Inside an input’s window nothing is kept until Save, and Cancel brings the file back. From a list (the Inputs list’s paperclip, Approvals) a removal is kept at once.</p>
+    <p class="rec">Recommended: no question wherever Cancel or the top bar’s Undo brings the file back; where neither can, one line, “Remove this file?”, with Remove and Cancel. Which places need it is checked at the build.</p></div>
+  <div class="q"><span class="num">Q4</span><b>The paperclip at the bottom of an input’s window, beside Delete: keep it or remove it?</b>
+    <p><b>When:</b> Saber has Cutter’s leave open on the Inputs page. Today the paperclip at the bottom is a second way into the viewer. With the new button beside Remarks opening the viewer, it would do the same thing twice.</p>
+    <p class="rec">Recommended: remove it — one way in. <a href="#p1">See the window</a> (the paperclip is marked 2 in today’s pictures).</p></div>
+</div>
+
+<h2>How it behaves — proposed, not drawn</h2>
+<p>From the fresh Fable’s review of the words. Say if any is wrong:</p>
+<ul>
+  <li>With nothing attached, a tap on <b>Document</b> opens the phone’s or computer’s file picker. After picking, the button lights “1 file”. The viewer does not open by itself.</li>
+  <li>After <b>＋ Add file</b>, the viewer shows the new file, “3 of 3”.</li>
+  <li>After <b>Remove file</b>, the viewer stays open on the next file (or the one before, if it was the last). When the last file goes, it shows “No document on file for this entry” with only “＋ Add file”, and the button behind goes back to “Document”.</li>
+  <li>A person who may only look (a member looking at another man’s leave) gets the same lit button. Their viewer has no Add file or Remove file, and nothing says why.</li>
+  <li>The file’s name stays on the viewer’s second line when there are several. Only the button drops it.</li>
+  <li>On a desktop, holding the mouse over the button says “Attach a photo or PDF” (nothing attached), “View, add or remove files” (lit), or “View files” (look only).</li>
+  <li>The button is wide enough for its longest word: “Document” and “12 files” fit the same width.</li>
+</ul>
+
+<h2>Each place, today and new</h2>
+<nav class="toc">
+  <a href="#p1">Input’s window</a><a href="#p2">Medical window</a><a href="#p3">War: held by Inputs leave</a><a href="#p4">War: approved (scheduler)</a><a href="#p5">War: member’s own approved</a><a href="#p6">War: member’s own pending</a><a href="#p7">War: member looks at another</a><a href="#p8">Day’s list: request</a><a href="#p9">Day’s list: Inputs leave</a><a href="#viewer">The viewer</a><a href="#same">Kept as built</a>
+</nav>
+<!--PLACES-->
+
+<h2 id="viewer">The viewer</h2>
+<p>Opened as a scheduler, who may change every entry, so <b>＋ Add file</b> and <b>Remove file</b> show. The PDFs are blank test pages; the photo is a picture of the app.</p>
+<!--VIEWER-->
+
+<h2 id="same">Kept as built</h2>
+<p>These are marks, not places to attach files: a tap opens the same viewer, which now has Add file and Remove file for whoever may change the entry. Your ruling keeps the Medical page’s cards as they are.</p>
+<!--SAME-->
+
+<h2>Found on the way — today’s app, not changed by this design</h2>
+<ul>
+  <li>A member who taps another man’s leave placed on the Leave War gets nothing: no window opens, so he cannot see its files. A leave filed on the Inputs page does open, as in the pictures above. Whether that is meant was not checked tonight.</li>
+  <li>A Medical card with one file shows no file mark; with three it shows its page drawing and “3”.</li>
+</ul>
+</div>
+
+<div id="ov" hidden role="dialog" aria-modal="true" aria-label="Zoomed picture">
+  <div class="bar"><span class="cap" id="ovCap"></span><button class="close" type="button" id="ovClose">Close</button></div>
+  <div class="img"><img id="ovImg" alt=""></div>
+</div>
+<script>
+(function () {
+  var ov = document.getElementById('ov'), img = document.getElementById('ovImg'), cap = document.getElementById('ovCap'), last = null
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.zoom'); if (!b) return
+    var i = b.querySelector('img'); last = b
+    img.src = i.src; img.alt = i.alt; cap.textContent = i.alt; ov.hidden = false; document.getElementById('ovClose').focus()
+  })
+  function close() { ov.hidden = true; img.removeAttribute('src'); if (last) last.focus() }
+  document.getElementById('ovClose').addEventListener('click', close)
+  ov.addEventListener('click', function (e) { if (e.target === ov || e.target.classList.contains('img')) close() })
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) close() })
+})()
+</script>

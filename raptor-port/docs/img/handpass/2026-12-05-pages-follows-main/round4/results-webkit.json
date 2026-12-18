@@ -1,0 +1,290 @@
+[
+ {
+  "run": "webkit-phone",
+  "step": "1 RECORD the three boxes used",
+  "pass": null,
+  "detail": "dn:0.0, ap:0.0.prog, ap:0.0.sub · M {\"dn:0.0\":\"EP: ENGINE FIRE ON TAKE OFF\",\"ap:0.0.prog\":\"SODB\",\"ap:0.0.sub\":\"\"} · P1 {\"dn:0.0\":\"EP: ENGINE FIRE ON TAKE OFF\",\"ap:0.0.prog\":\"SODB\",\"ap:0.0.sub\":\"\"}"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 M: Undo took back only M's own edit; Redo put it again",
+  "pass": true,
+  "detail": "after Undo {\"dn:0.0\":\"EP: ENGINE FIRE ON TAKE OFF\",\"ap:0.0.prog\":\"SODB\",\"ap:0.0.sub\":\"\"} · after Redo {\"dn:0.0\":\"A-EDIT\",\"ap:0.0.prog\":\"SODB\",\"ap:0.0.sub\":\"\"} · typed \"A-EDIT\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 M never shows anything of P1's (untouched tab, after a page change, after reload)",
+  "pass": true,
+  "detail": "{\"aBack\":{\"dn:0.0\":\"A-EDIT\",\"ap:0.0.prog\":\"SODB\",\"ap:0.0.sub\":\"\"},\"aEnd\":{\"dn:0.0\":\"A-EDIT\",\"ap:0.0.prog\":\"SODB\",\"ap:0.0.sub\":\"\"}}"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 M ends with its own edit and the demo values of the other boxes",
+  "pass": true,
+  "detail": "{\"dn:0.0\":\"A-EDIT\",\"ap:0.0.prog\":\"SODB\",\"ap:0.0.sub\":\"\"}"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 M: no warning band, and no reload of its own before the reload we pressed",
+  "pass": true,
+  "detail": "band false · own navigations 0"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 raw store: P1's three edits only under space:pr-1:, M's only in M's keys",
+  "pass": true,
+  "detail": "P1 has B-NOTE in 2 keys; M has B-NOTE in 0; M has A-EDIT in 2, P1 in 0"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 P1's tab (never reloaded) still shows its own three",
+  "pass": true,
+  "detail": "{\"dn:0.0\":\"B-NOTE\",\"ap:0.0.prog\":\"BB1\",\"ap:0.0.sub\":\"BB2\"}"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 swap: A on P1 (left open) never shows M's new edits; Undo/Redo touch only its own",
+  "pass": true,
+  "detail": "{\"aP1\":{\"dn:0.0\":\"B-NOTE\",\"ap:0.0.prog\":\"BB1\",\"ap:0.0.sub\":\"BB2\"},\"aStill\":{\"dn:0.0\":\"B-NOTE\",\"ap:0.0.prog\":\"BB1\",\"ap:0.0.sub\":\"BB2\"},\"aSU\":{\"dn:0.0\":\"B-NOTE\",\"ap:0.0.prog\":\"BB1\",\"ap:0.0.sub\":\"BB2\"},\"aSR\":{\"dn:0.0\":\"B-NOTE\",\"ap:0.0.prog\":\"BB1\",\"ap:0.0.sub\":\"A-ON-P1\"},\"aSE\":{\"dn:0.0\":\"B-NOTE\",\"ap:0.0.prog\":\"BB1\",\"ap:0.0.sub\":\"A-ON-P1\"}}"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 swap: M keeps its own two edits and none of P1's",
+  "pass": true,
+  "detail": "{\"dn:0.0\":\"M-SWAP\",\"ap:0.0.prog\":\"MS1\",\"ap:0.0.sub\":\"\"}"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 swap raw store: \"A-ON-P1\" only under P1, \"M-SWAP\" only in M",
+  "pass": true,
+  "detail": "ok"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 two tabs of P1: an edit in one shows in the other after its reload",
+  "pass": true,
+  "detail": "\"TWO-P1\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 two tabs of M: an edit in one shows in the other after its reload",
+  "pass": true,
+  "detail": "\"TWO-M\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 RECORD both links agree (see the two lines above)",
+  "pass": null,
+  "detail": "two tabs of P1 and two tabs of M each carried the edit across"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 M opens without P1's note",
+  "pass": true,
+  "detail": "\"M-SWAP\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 P2 has neither note",
+  "pass": true,
+  "detail": "\"EP: ENGINE FIRE ON TAKE OFF\" (demo \"EP: ENGINE FIRE ON TAKE OFF\")"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 Back: the tab is on M",
+  "pass": true,
+  "detail": "http://localhost:4372/Raptor/"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 Back on M: its own world, never another link's",
+  "pass": true,
+  "detail": "\"LEAVE-M-NOTE\" (should be \"LEAVE-M-NOTE\")"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 Back then reload on M: still its own",
+  "pass": true,
+  "detail": "\"LEAVE-M-NOTE\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 Back: the tab is on P1",
+  "pass": true,
+  "detail": "http://localhost:4372/Raptor/pr/1/"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 Back on P1: its own world, never another link's",
+  "pass": true,
+  "detail": "\"LEAVE-P1-NOTE\" (should be \"LEAVE-P1-NOTE\")"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 Back then reload on P1: still its own",
+  "pass": true,
+  "detail": "\"LEAVE-P1-NOTE\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 Forward: the tab is on M",
+  "pass": true,
+  "detail": "http://localhost:4372/Raptor/"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 Forward on M: its own world, never another link's",
+  "pass": true,
+  "detail": "\"LEAVE-M-NOTE\" (should be \"LEAVE-M-NOTE\")"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 Forward then reload on M: still its own",
+  "pass": true,
+  "detail": "\"LEAVE-M-NOTE\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 Forward: the tab is on P2",
+  "pass": true,
+  "detail": "http://localhost:4372/Raptor/pr/2/"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 Forward on P2: its own world, never another link's",
+  "pass": true,
+  "detail": "\"EP: ENGINE FIRE ON TAKE OFF\" (should be \"EP: ENGINE FIRE ON TAKE OFF\")"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 Forward then reload on P2: still its own",
+  "pass": true,
+  "detail": "\"EP: ENGINE FIRE ON TAKE OFF\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 raw store: P1's note only under P1, M's only in M, neither under P2",
+  "pass": true,
+  "detail": "P1 note in 2 keys (M 0); M note in 2 (P1 0); P2 0"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "3 set-up: M holds the seed input",
+  "pass": true,
+  "detail": "[\"SEED\"]"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "3 set-up: P1 holds the seed input",
+  "pass": true,
+  "detail": "[\"SEED\"]"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "3 set-up: P2 holds the seed input",
+  "pass": true,
+  "detail": "[\"SEED\"]"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "3 after reloads: M keeps M-CHANGED, P1 keeps P1-CHANGED, P2 has none",
+  "pass": true,
+  "detail": "{\"M\":[\"M-CHANGED\"],\"P1\":[\"P1-CHANGED\"],\"P2\":[]}"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "3 M's unrelated edit from the old tab is kept",
+  "pass": true,
+  "detail": "\"M-UNRELATED\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "3 raw store: each version only under its own link",
+  "pass": true,
+  "detail": "M-CHANGED in 2 M keys; P1-CHANGED in 2 P1 keys"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "4 M: drag the side panel wider",
+  "pass": null,
+  "detail": "NOT RUN on the phone: the grip is not drawn at a phone's width (the column is a drawer)"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "4 M: the Inputs month opened out with its own button",
+  "pass": true,
+  "detail": "false → true"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "4 M after reload: choices kept",
+  "pass": true,
+  "detail": "expand true"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "4 P1 opens on the defaults, not M's choices",
+  "pass": true,
+  "detail": "expand false"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "4 M after P1's choices: unchanged",
+  "pass": true,
+  "detail": "expand true"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "4 raw store: each choice under its own link's keys",
+  "pass": true,
+  "detail": "M inp:calexpand:stiff=1 · P1 space:pr-1:inp:calexpand:stiff=1"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "5 set-up: P5 has data (keys, and its documents database)",
+  "pass": true,
+  "detail": "keys M 391 · P1 391 · P2 373 · P5 367 · databases [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-5:raptor-docs\"]"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "5 P5's keys are gone",
+  "pass": true,
+  "detail": "P5 keys 367 → 0"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "5 P5's documents database is gone",
+  "pass": true,
+  "detail": "before [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-5:raptor-docs\"] · after [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\"]"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "5 M's, P1's and P2's data untouched (every key and value)",
+  "pass": true,
+  "detail": "changed M none · P1 none · P2 none · counts M 391→391, P1 391→391, P2 373→373"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "5 P2 answering through a redirect: nothing removed (keys and documents database)",
+  "pass": true,
+  "detail": "P2 keys 373 → 373 · databases [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\"]"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "5 control: P2 answering a plain 404 is then removed (the clean-up does run on this run)",
+  "pass": true,
+  "detail": "P2 keys 373 → 0"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "no page error or failed download in the whole run",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "RECORD cancelled closed-preview checks (a tab moved away) — not counted",
+  "pass": null,
+  "detail": "0"
+ }
+]

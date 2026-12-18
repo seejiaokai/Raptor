@@ -1,0 +1,11 @@
+// lws226-a-probe2.mjs — walker A: the sign-out route, the login screen's doors, the stored leave periods' key (look only)
+import * as L from './lws226-a-lib.mjs'
+const S = await L.world('desktop', 'probe2')
+console.log('version: lws226-a-probe2, port', L.PORT)
+await L.signIn(S)
+L.note(S, 'keys ' + JSON.stringify(await S.P.evaluate(() => Object.keys(localStorage).filter(k => /leavewar|war/i.test(k)).slice(0, 40))))
+L.note(S, 'undo ' + JSON.stringify(await S.P.evaluate(() => { const u = document.querySelector('#undoBtn'); return u ? { dis: u.disabled, title: u.title, aria: u.getAttribute('aria-label') } : null })))
+await S.P.getByRole('button', { name: 'Logout' }).click(); await L.sleep(1200)
+await L.shot(S, 'after-logout')
+L.note(S, 'login ' + JSON.stringify(await S.P.evaluate(() => [...document.querySelectorAll('button, a, input')].filter(e => e.getBoundingClientRect().width > 0).map(e => (e.id || e.dataset.testid || e.tagName) + ':' + (e.textContent || e.placeholder || '').trim().slice(0, 40)))))
+await L.done(S)

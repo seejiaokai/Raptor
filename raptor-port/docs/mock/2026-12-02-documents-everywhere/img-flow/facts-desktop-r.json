@@ -1,0 +1,21 @@
+{
+ "pics": [
+  "r4-01-approvals-desktop.png",
+  "r4-02-window-desktop.png",
+  "r5-01-list-desktop.png",
+  "r1-01-empty-day-desktop.png",
+  "r1-02-file-held-desktop.png",
+  "r1-03-placed-desktop.png",
+  "r20-01-twenty-desktop.png"
+ ],
+ "notes": [
+  "pucks-desktop: psy:true bane:true riddler:true spaceman:true fantom:true",
+  "r-desktop: approvals order: {\"n\":4,\"order\":[\"– StaticIWLLThu 8 Jan ›1 day19W17—ApproveRefuse\",\"– GambitCLLFri 23 Jan, AM ›0.5 day17.5P27.5—ApproveRefuse\",\"– RangerIPLLThu 29 Jan, AM ›0.5 day10.5P27.5—ApproveRefuse\",\"– BladeIPLLMon 2 Feb ›1 day31.5P27—ApproveRefuse\",\"– BladeIPLLTue 3 Feb, PM ›0.5 day31.5P27.5—ApproveRefuse\",\"– DrifterAOILTue 10 Feb, AM ›0.5 dayOIL 4P27.5—ApproveRefuse\",\"– RangerIPLLThu 12 – Fri 13 Feb ›2 days10.5P27—ApproveRefuse\",\"– GambitCOILTue 24 Feb ›1 dayOIL 3.5P27—ApproveRefuse\",\"– RangerIPCCLMon 2 Mar ›1 dayCCL 2P26—ApproveRefuse\",\"– RangerIPPLMon 16 Mar, AM ›0.5 dayPL 1.5P27.5—ApproveRefuse\",\"– RangerIPCLTue 17 Mar ›1 dayCL 0P27—ApproveRefuse\",\"1 DashCLLMon 21 Dec ›1 day13W174 Dec 13:02 · by Saber2ApproveR\",\"2 DieselDLLTue 22 Dec ›1 day26P274 Dec 13:02 · by SaberApprove\",\"3 RangerIPLLMon 21 Dec ›1 day10.5P274 Dec 13:02ApproveRefuse\",\"4 RangerIPLLWed 23 Dec ›1 day10.5P274 Dec 13:023ApproveRefuse\"]}",
+  "r-desktop: approvals window {\"title\":\"Dash · LL · Dec 21\",\"sub\":\"local leave · Leave form dash 21.jpg\",\"count\":\"1 of 2\"}",
+  "r-desktop: list {\"a\":true,\"b\":true,\"words\":\"No document\"}",
+  "r-desktop: empty day window: \"RangerTue 29 Dec✕No manning row turns amber or redtill 29 DecDocumentWhole dayAMPMPick a rangeLL9.5OL9.5OIL−1CCL1FCL4PL0.5EL3CL−1CSEOD⋯\"",
+  "r-desktop: file window open after the pick: false",
+  "r-desktop: after the tap: \"RangerTue 29 Dec✕No manning row is amber or redPlaced Ranger · Fri 4 Dec, 13:03⇄MoveDeletetill 29 DecLeave form ranger 29.jpg✕AddWhole dayAMPMPick a rangeLL9.5OL9.5OIL−1CCL1FCL4PL0.5EL3CL−1CSEOD⋯\""
+ ],
+ "errs": []
+}

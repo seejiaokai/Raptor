@@ -1,5 +1,6 @@
 import { VIEW_RESET, OILWAIT } from '../state/view'
 import { DAYS } from '../engine/data'
+import { daySnapOf } from '../engine/publish'
 /* Which pop-ups are open — module state so the delegated click routing can
    open them; the components read it and re-render via the store version. */
 export let DAYPOP: number | null = null
@@ -15,10 +16,24 @@ export function setInsightsAll(on: boolean) { INSIGHTS_ALL=on }
    wave is gone, never showing another wave's traffic under this one's place. */
 export let AIRKEY: string | null = null
 export let AIRRID = ''
-export function setAirKey(k: string | null) {
+/* …AND THE VERSION ITS BUTTON WAS DRAWN IN ([TRAFFIC-FROZEN], his D3141, 3 Dec 26). A frozen face — View-only Sched's
+   issued day, a look at an older version or a saved plan on Edit Schedule — draws its Traffic button with the version it
+   shows (`data-airver`, html.ts); the window then reads THAT version's wave (engine/publish.ts daySnapOf), read only,
+   never the live working copy: a member reading the issued day was handed traffic typed for the next amendment and not
+   yet published, and a wave added in front of it in the working copy made issued "WAVE 1" open another wave's list.
+   Null for a live face (Edit Schedule's working copy, View-only's working draft, the board's live day). */
+export let AIRVER: string | null = null
+/* the wave list the window reads: the version's own when it carries one (null when that version no longer resolves —
+   an unpublish, an undo — so the window closes), else the live day's */
+export function airWaves(di: number): any[] | null {
+  if (AIRVER != null) { const s = daySnapOf(di, AIRVER); return s && s.d ? (s.d.waves || []) : null }
+  const d = DAYS[di]; return d ? (d.waves || []) : null
+}
+export function setAirKey(k: string | null, ver?: string | null) {
   AIRKEY = k
+  AIRVER = k && ver ? String(ver) : null
   const [di, gi] = k ? k.split('|') : []
-  const w = k ? DAYS[+di!]?.waves?.[+gi!] : null
+  const w = k ? airWaves(+di!)?.[+gi!] : null
   AIRRID = w && typeof w.rid === 'string' ? w.rid : ''
 }
 /* the same wave, found at another place — its id kept */
@@ -181,16 +196,17 @@ export function setBellList(open: boolean, at = '') { BELLLIST = open; BELLAT = 
    list any other way drops it with the list, so nothing is signed. */
 export let OILLIST: null | { from: string; to: string; name: string; fresh: boolean; plain?: boolean; unit?: string; hold?: { di: number; role: string; who: string; plan?: string } } = null
 export function setOilList(v: null | { from: string; to: string; name: string; fresh?: boolean; plain?: boolean; unit?: string; hold?: { di: number; role: string; who: string; plan?: string } }) { OILLIST = v ? { from: v.from, to: v.to || v.from, name: v.name || '', fresh: !!v.fresh, ...(v.plain ? { plain: true } : {}), ...(v.unit ? { unit: v.unit } : {}), ...(v.hold ? { hold: { di: v.hold.di, role: v.hold.role, who: v.hold.who, ...(v.hold.plan ? { plan: v.hold.plan } : {}) } } : {}) } : null }
-/* THE DAYS "LATER" WAS PRESSED ON AT A SIGN-OFF, each with the inputs left unanswered then (ui/oilsign.ts — "Later asks no
-   more that day", D2294): his for as long as he is signed in, cleared with the windows at the session's end. Keyed by
-   squadron and date, so another week's Saturday or another squadron's is its own. */
-export const OILSIGN_LATER = new Map<string, Set<string>>()
+/* THE BOXES A REFUSED PRESS TURNED RED ([END-TIME-GUARD], his D2853 — ui/timegap-paint.ts): keyed by squadron, date and
+   saved plan, each holding the time boxes that were missing at the press; a box leaves as its time is typed. His, in this
+   browser, for as long as he is signed in (the plan's R4), cleared with the windows at the session's end. */
+export const TIME_RED = new Map<string, Set<string>>()
 export const POPS_RESET: { name: string; reset: () => void }[] = [
   { name: 'DAYPOP', reset: () => setDayPop(null) },
   { name: 'INSIGHTS', reset: () => setInsights(false) },
   { name: 'INSIGHTS_ALL', reset: () => setInsightsAll(false) },
   { name: 'AIRKEY', reset: () => setAirKey(null) },
   { name: 'AIRRID', reset: () => setAirKey(null) },   // set and cleared with the window's wave — one setter for the pair
+  { name: 'AIRVER', reset: () => setAirKey(null) },   // …and with the version it was opened on ([TRAFFIC-FROZEN])
   { name: 'TPLEDIT', reset: () => setTplEdit(false) },
   { name: 'WAVEEDIT', reset: () => setWaveEdit(false) },
   { name: 'DAYTPLEDIT', reset: () => setDayTplEdit(false) },
@@ -207,7 +223,7 @@ export const POPS_RESET: { name: string; reset: () => void }[] = [
   { name: 'SANSSET', reset: () => setSansSet(false) },
   { name: 'INPSET', reset: () => setInpSet(false) },
   { name: 'OILLIST', reset: () => setOilList(null) },
-  { name: 'OILSIGN_LATER', reset: () => OILSIGN_LATER.clear() },
+  { name: 'TIME_RED', reset: () => TIME_RED.clear() },
   { name: 'BELLLIST', reset: () => setBellList(false) },
   { name: 'BELLAT', reset: () => setBellList(false) },   // set and cleared with the flag above — one setter for the pair
 ]

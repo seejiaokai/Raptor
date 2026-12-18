@@ -1,0 +1,557 @@
+{
+ "results": [
+  {
+   "id": "fixture",
+   "ok": true,
+   "note": "five inputs filed by Ranger: Meeting/rocky/9-12/by bane; Duty/allavail/13-14/by bane; Meeting/rocky+dj/15-16/by bane; Meeting/rocky/7-8/by bane; Meeting/rocky/17-18/by bane",
+   "pics": []
+  },
+  {
+   "id": "W10-outlaw-on bar",
+   "ok": true,
+   "note": "foot \"Only Hex, Ranger (who filed it) or an admin can change this.\" (want \"Only Hex, Ranger (who filed it) or an admin can change this.\"), Save none, Delete none, close button \"Close\"",
+   "pics": [
+    "02-W10-outlaw-on-bar.png"
+   ]
+  },
+  {
+   "id": "W10-outlaw-on day",
+   "ok": true,
+   "note": "foot \"Only Hex, Ranger (who filed it) or an admin can change this.\" (want \"Only Hex, Ranger (who filed it) or an admin can change this.\"), Save none, Delete none, close button \"Close\"",
+   "pics": [
+    "03-W10-outlaw-on-day.png"
+   ]
+  },
+  {
+   "id": "W10-outlaw-on list",
+   "ok": true,
+   "note": "foot \"Only Hex, Ranger (who filed it) or an admin can change this.\" (want \"Only Hex, Ranger (who filed it) or an admin can change this.\"), Save none, Delete none, close button \"Close\"",
+   "pics": [
+    "04-W10-outlaw-on-list.png"
+   ]
+  },
+  {
+   "id": "W10 guest",
+   "ok": null,
+   "note": "no guest view (D2239): a stranger's sign-in shows \"TALON Request access Signed in as stranger.walkb You're not on the squadron's list yet. Tell the admins who you are and they'll give you access. DISPLAYED CALLSIGN/NAME INITIALS PILOT, WSO OR PERSONNE\"; Inputs calendar reachable: false",
+   "pics": [
+    "05-W10-guest-waiting.png"
+   ]
+  },
+  {
+   "id": "W10-hex-on bar",
+   "ok": true,
+   "note": "foot \"\" (want \"\"), Save shown, Delete shown, close button \"Cancel\"",
+   "pics": [
+    "06-W10-hex-on-bar.png"
+   ]
+  },
+  {
+   "id": "W10-hex-on day",
+   "ok": true,
+   "note": "foot \"\" (want \"\"), Save shown, Delete shown, close button \"Cancel\"",
+   "pics": [
+    "07-W10-hex-on-day.png"
+   ]
+  },
+  {
+   "id": "W10-hex-on list",
+   "ok": true,
+   "note": "foot \"\" (want \"\"), Save shown, Delete shown, close button \"Cancel\"",
+   "pics": [
+    "08-W10-hex-on-list.png"
+   ]
+  },
+  {
+   "id": "W10-ranger-on bar",
+   "ok": true,
+   "note": "foot \"\" (want \"\"), Save shown, Delete shown, close button \"Cancel\"",
+   "pics": [
+    "09-W10-ranger-on-bar.png"
+   ]
+  },
+  {
+   "id": "W10-ranger-on day",
+   "ok": true,
+   "note": "foot \"\" (want \"\"), Save shown, Delete shown, close button \"Cancel\"",
+   "pics": [
+    "10-W10-ranger-on-day.png"
+   ]
+  },
+  {
+   "id": "W10-ranger-on list",
+   "ok": true,
+   "note": "foot \"\" (want \"\"), Save shown, Delete shown, close button \"Cancel\"",
+   "pics": [
+    "11-W10-ranger-on-list.png"
+   ]
+  },
+  {
+   "id": "W10-saber-on bar",
+   "ok": true,
+   "note": "foot \"\" (want \"\"), Save shown, Delete shown, close button \"Cancel\"",
+   "pics": [
+    "12-W10-saber-on-bar.png"
+   ]
+  },
+  {
+   "id": "W10-saber-on day",
+   "ok": true,
+   "note": "foot \"\" (want \"\"), Save shown, Delete shown, close button \"Cancel\"",
+   "pics": [
+    "13-W10-saber-on-day.png"
+   ]
+  },
+  {
+   "id": "W10-saber-on list",
+   "ok": true,
+   "note": "foot \"\" (want \"\"), Save shown, Delete shown, close button \"Cancel\"",
+   "pics": [
+    "14-W10-saber-on-list.png"
+   ]
+  },
+  {
+   "id": "W11 Delete (switch on)",
+   "ok": true,
+   "note": "toast \"Only Hex, Ranger (who filed it) or an admin can delete this input.\" (want \"Only Hex, Ranger (who filed it) or an admin can delete this input.\"); delete question shown: false; input still there: true",
+   "pics": [
+    "15-W11-on-Delete.png"
+   ]
+  },
+  {
+   "id": "W11 Backspace (switch on)",
+   "ok": true,
+   "note": "toast \"Only Hex, Ranger (who filed it) or an admin can delete this input.\" (want \"Only Hex, Ranger (who filed it) or an admin can delete this input.\"); delete question shown: false; input still there: true",
+   "pics": [
+    "16-W11-on-Backspace.png"
+   ]
+  },
+  {
+   "id": "W11 Delete again after tapping away",
+   "ok": true,
+   "note": "focus after tapping away: idy-open; toast \"Only Hex, Ranger (who filed it) or an admin can delete this input.\"",
+   "pics": [
+    "17-W11-on-afresh.png"
+   ]
+  },
+  {
+   "id": "W13 Delete key, ALL AVAIL",
+   "ok": false,
+   "note": "toast \"Only Ranger — who filed it — or an admin can delete this input\" (want \"Only Ranger — who filed it — or an admin can delete this for everyone\")",
+   "pics": [
+    "18-W13-key-allavail.png"
+   ]
+  },
+  {
+   "id": "W13 Delete key, Hex + Ace",
+   "ok": true,
+   "note": "toast \"Only Ranger — who filed it — or an admin can delete this for everyone\" (want \"Only Ranger — who filed it — or an admin can delete this for everyone\")",
+   "pics": [
+    "19-W13-key-several.png"
+   ]
+  },
+  {
+   "id": "W13 nothing deleted",
+   "ok": true,
+   "note": "ALL AVAIL there: true; Hex+Ace there: true",
+   "pics": []
+  },
+  {
+   "id": "W13-allavail bar",
+   "ok": true,
+   "note": "foot \"Only Ranger — who filed it — or an admin can change this for everyone.\" (want \"Only Ranger — who filed it — or an admin can change this for everyone.\"), Save none, Delete none, close button \"Close\"",
+   "pics": [
+    "20-W13-allavail-bar.png"
+   ]
+  },
+  {
+   "id": "W13-several bar",
+   "ok": true,
+   "note": "foot \"Only Ranger — who filed it — or an admin can change this for everyone.\" (want \"Only Ranger — who filed it — or an admin can change this for everyone.\"), Save none, Delete none, close button \"Close\"",
+   "pics": [
+    "21-W13-several-bar.png"
+   ]
+  },
+  {
+   "id": "W13-allavail day",
+   "ok": true,
+   "note": "foot \"Only Ranger — who filed it — or an admin can change this for everyone.\" (want \"Only Ranger — who filed it — or an admin can change this for everyone.\"), Save none, Delete none, close button \"Close\"",
+   "pics": [
+    "22-W13-allavail-day.png"
+   ]
+  },
+  {
+   "id": "W13-several day",
+   "ok": true,
+   "note": "foot \"Only Ranger — who filed it — or an admin can change this for everyone.\" (want \"Only Ranger — who filed it — or an admin can change this for everyone.\"), Save none, Delete none, close button \"Close\"",
+   "pics": [
+    "23-W13-several-day.png"
+   ]
+  },
+  {
+   "id": "W13-allavail list",
+   "ok": true,
+   "note": "foot \"Only Ranger — who filed it — or an admin can change this for everyone.\" (want \"Only Ranger — who filed it — or an admin can change this for everyone.\"), Save none, Delete none, close button \"Close\"",
+   "pics": [
+    "24-W13-allavail-list.png"
+   ]
+  },
+  {
+   "id": "W13-several list",
+   "ok": true,
+   "note": "foot \"Only Ranger — who filed it — or an admin can change this for everyone.\" (want \"Only Ranger — who filed it — or an admin can change this for everyone.\"), Save none, Delete none, close button \"Close\"",
+   "pics": [
+    "25-W13-several-list.png"
+   ]
+  },
+  {
+   "id": "W13 drag allavail slowly",
+   "ok": true,
+   "note": "chip lifted (a ghost drawn): abtn ghost; toast \"\"; a window opened: false; the input's date after: Nov 30",
+   "pics": [
+    "26-W13-drag-allavail-slow-mid.png",
+    "27-W13-drag-allavail-slow-after.png"
+   ]
+  },
+  {
+   "id": "W13 drag allavail at ordinary speed",
+   "ok": true,
+   "note": "chip lifted (a ghost drawn): abtn ghost; toast \"\"; a window opened: false; the input's date after: Nov 30",
+   "pics": [
+    "28-W13-drag-allavail-quick-mid.png",
+    "29-W13-drag-allavail-quick-after.png"
+   ]
+  },
+  {
+   "id": "W13 drag several slowly",
+   "ok": true,
+   "note": "chip lifted (a ghost drawn): abtn ghost; toast \"\"; a window opened: false; the input's date after: Nov 30",
+   "pics": [
+    "30-W13-drag-several-slow-mid.png",
+    "31-W13-drag-several-slow-after.png"
+   ]
+  },
+  {
+   "id": "W13 drag several at ordinary speed",
+   "ok": true,
+   "note": "chip lifted (a ghost drawn): abtn ghost; toast \"\"; a window opened: false; the input's date after: Nov 30",
+   "pics": [
+    "32-W13-drag-several-quick-mid.png",
+    "33-W13-drag-several-quick-after.png"
+   ]
+  },
+  {
+   "id": "W13 drag oneman slowly",
+   "ok": true,
+   "note": "chip lifted (a ghost drawn): abtn ghost; toast \"\"; a window opened: false; the input's date after: Nov 30",
+   "pics": [
+    "34-W13-drag-oneman-slow-mid.png",
+    "35-W13-drag-oneman-slow-after.png"
+   ]
+  },
+  {
+   "id": "W13 drag oneman at ordinary speed",
+   "ok": true,
+   "note": "chip lifted (a ghost drawn): abtn ghost; toast \"\"; a window opened: false; the input's date after: Nov 30",
+   "pics": [
+    "36-W13-drag-oneman-quick-mid.png",
+    "37-W13-drag-oneman-quick-after.png"
+   ]
+  },
+  {
+   "id": "switch off",
+   "ok": true,
+   "note": "Saber's gear → \"Members may file duties for others\" unticked, Save; reopened it reads unticked",
+   "pics": [
+    "38-switch-off.png"
+   ]
+  },
+  {
+   "id": "W10-outlaw-off bar",
+   "ok": true,
+   "note": "foot \"Only Hex or an admin can change this.\" (want \"Only Hex or an admin can change this.\"), Save none, Delete none, close button \"Close\"",
+   "pics": [
+    "39-W10-outlaw-off-bar.png"
+   ]
+  },
+  {
+   "id": "W10-outlaw-off day",
+   "ok": true,
+   "note": "foot \"Only Hex or an admin can change this.\" (want \"Only Hex or an admin can change this.\"), Save none, Delete none, close button \"Close\"",
+   "pics": [
+    "40-W10-outlaw-off-day.png"
+   ]
+  },
+  {
+   "id": "W10-outlaw-off list",
+   "ok": true,
+   "note": "foot \"Only Hex or an admin can change this.\" (want \"Only Hex or an admin can change this.\"), Save none, Delete none, close button \"Close\"",
+   "pics": [
+    "41-W10-outlaw-off-list.png"
+   ]
+  },
+  {
+   "id": "W10-off",
+   "ok": "NW",
+   "note": "script could not act: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#icNext')\u001b[22m\n",
+   "pics": [
+    "42-W10-off-broke.png"
+   ]
+  },
+  {
+   "id": "switch on again",
+   "ok": true,
+   "note": "reopened it reads ticked",
+   "pics": []
+  },
+  {
+   "id": "W10-outlaw-on2 day",
+   "ok": true,
+   "note": "foot \"Only Hex, Ranger (who filed it) or an admin can change this.\" (want \"Only Hex, Ranger (who filed it) or an admin can change this.\"), Save none, Delete none, close button \"Close\"",
+   "pics": [
+    "43-W10-outlaw-on2-day.png"
+   ]
+  },
+  {
+   "id": "W10-ranger-on2 day",
+   "ok": true,
+   "note": "foot \"\" (want \"\"), Save shown, Delete shown, close button \"Cancel\"",
+   "pics": [
+    "44-W10-ranger-on2-day.png"
+   ]
+  },
+  {
+   "id": "W18 Ranger edits the remark and saves",
+   "ok": true,
+   "note": "toast \"\"; remark now \"walk B edit by Ranger\"",
+   "pics": [
+    "45-W18-ranger-edit.png",
+    "46-W18-ranger-saved.png"
+   ]
+  },
+  {
+   "id": "W18 ranger: window closed by Cancel",
+   "ok": null,
+   "note": "window still open: false; a question shown: \"⠿ Mon 30 Nov ✕ + Input 5 INPUTS LATE 07:00–08:00 HexMEETING By Ranger LATE 09:00–12:00 HexMEETING walk B edit by Ranger \"; remark kept: \"walk B edit by Ranger\"; page behind before {\"month\":\"now\",\"day\":true,\"list\":\"calendar\",\"page\":\"inputs\",\"sy\":0} after {\"month\":\"now\",\"day\":true,\"list\":\"calendar\",\"page\":\"inputs\",\"sy\":0}",
+   "pics": [
+    "47-W18-ranger-close-Cancel.png"
+   ]
+  },
+  {
+   "id": "W18 ranger: window closed by ✕",
+   "ok": null,
+   "note": "window still open: true; a question shown: \"⠿ Mon 30 Nov ✕ + Input 5 INPUTS LATE 07:00–08:00 HexMEETING By Ranger LATE 09:00–12:00 HexMEETING walk B edit by Ranger  | ⠿ Hex · 30 Nov ✕ This input has unsaved changes. Close it and lose them? Discard and close Keep editing PERSON Hex Sever | This input has unsaved changes. Close it and lose them? Discard and close Keep editing | Discard and close | Keep editing\"; remark kept: \"walk B edit by Ranger\"; page behind before {\"month\":\"now\",\"day\":true,\"list\":\"calendar\",\"page\":\"inputs\",\"sy\":0} after {\"month\":\"now\",\"day\":true,\"list\":\"calendar\",\"page\":\"inputs\",\"sy\":0}",
+   "pics": [
+    "48-W18-ranger-close-x.png"
+   ]
+  },
+  {
+   "id": "W18 ranger: window closed by Escape",
+   "ok": null,
+   "note": "window still open: true; a question shown: \"⠿ Mon 30 Nov ✕ + Input 5 INPUTS LATE 07:00–08:00 HexMEETING By Ranger LATE 09:00–12:00 HexMEETING walk B edit by Ranger  | ⠿ Hex · 30 Nov ✕ This input has unsaved changes. Close it and lose them? Discard and close Keep editing PERSON Hex Sever | This input has unsaved changes. Close it and lose them? Discard and close Keep editing | Discard and close | Keep editing\"; remark kept: \"walk B edit by Ranger\"; page behind before {\"month\":\"now\",\"day\":true,\"list\":\"calendar\",\"page\":\"inputs\",\"sy\":0} after {\"month\":\"now\",\"day\":true,\"list\":\"calendar\",\"page\":\"inputs\",\"sy\":0}",
+   "pics": [
+    "49-W18-ranger-close-Escape.png"
+   ]
+  },
+  {
+   "id": "W18 ranger: window closed by outside",
+   "ok": null,
+   "note": "window still open: true; a question shown: \"⠿ Mon 30 Nov ✕ + Input 5 INPUTS LATE 07:00–08:00 HexMEETING By Ranger LATE 09:00–12:00 HexMEETING walk B edit by Ranger  | ⠿ Hex · 30 Nov ✕ PERSON Hex Several people TYPE ? LL OL OIL CCL PL FCL EL CL HL OML ATT C ATT B Upchit Training CSE Meet\"; remark kept: \"walk B edit by Ranger\"; page behind before {\"month\":\"now\",\"day\":true,\"list\":\"calendar\",\"page\":\"inputs\",\"sy\":0} after {\"month\":\"now\",\"day\":true,\"list\":\"calendar\",\"page\":\"inputs\",\"sy\":0}",
+   "pics": [
+    "50-W18-ranger-close-outside.png"
+   ]
+  },
+  {
+   "id": "W18 Saber files a Duty for Ace",
+   "ok": true,
+   "note": "filed: Duty 10-11 by stiff",
+   "pics": [
+    "51-W18-saber-filed.png"
+   ]
+  },
+  {
+   "id": "W18 Saber changes its end time and saves",
+   "ok": true,
+   "note": "end now 11.5h; toast \"\"",
+   "pics": [
+    "52-W18-saber-edit.png",
+    "53-W18-saber-saved.png"
+   ]
+  },
+  {
+   "id": "W18 saber: window closed by Cancel",
+   "ok": null,
+   "note": "window still open: false; a question shown: \"⠿ Mon 30 Nov + Note ✕ + Input 6 INPUTS LATE 07:00–08:00 HexMEETING By Ranger LATE 09:00–12:00 HexMEETING walk B edit by \"; remark kept: \"\"; page behind before {\"month\":\"now\",\"day\":true,\"list\":\"calendar\",\"page\":\"inputs\",\"sy\":0} after {\"month\":\"now\",\"day\":true,\"list\":\"calendar\",\"page\":\"inputs\",\"sy\":0}",
+   "pics": [
+    "54-W18-saber-close-Cancel.png"
+   ]
+  },
+  {
+   "id": "W18 saber: window closed by ✕",
+   "ok": null,
+   "note": "window still open: true; a question shown: \"⠿ Mon 30 Nov + Note ✕ + Input 6 INPUTS LATE 07:00–08:00 HexMEETING By Ranger LATE 09:00–12:00 HexMEETING walk B edit by  | ⠿ Ace · 30 Nov ✕ This input has unsaved changes. Close it and lose them? Discard and close Keep editing PERSON ALL AVAIL | This input has unsaved changes. Close it and lose them? Discard and close Keep editing | Discard and close | Keep editing\"; remark kept: \"\"; page behind before {\"month\":\"now\",\"day\":true,\"list\":\"calendar\",\"page\":\"inputs\",\"sy\":0} after {\"month\":\"now\",\"day\":true,\"list\":\"calendar\",\"page\":\"inputs\",\"sy\":0}",
+   "pics": [
+    "55-W18-saber-close-x.png"
+   ]
+  },
+  {
+   "id": "W18 saber: window closed by Escape",
+   "ok": null,
+   "note": "window still open: true; a question shown: \"⠿ Mon 30 Nov + Note ✕ + Input 6 INPUTS LATE 07:00–08:00 HexMEETING By Ranger LATE 09:00–12:00 HexMEETING walk B edit by  | ⠿ Ace · 30 Nov ✕ This input has unsaved changes. Close it and lose them? Discard and close Keep editing PERSON ALL AVAIL | This input has unsaved changes. Close it and lose them? Discard and close Keep editing | Discard and close | Keep editing\"; remark kept: \"\"; page behind before {\"month\":\"now\",\"day\":true,\"list\":\"calendar\",\"page\":\"inputs\",\"sy\":0} after {\"month\":\"now\",\"day\":true,\"list\":\"calendar\",\"page\":\"inputs\",\"sy\":0}",
+   "pics": [
+    "56-W18-saber-close-Escape.png"
+   ]
+  },
+  {
+   "id": "W18 saber: window closed by outside",
+   "ok": null,
+   "note": "window still open: true; a question shown: \"⠿ Mon 30 Nov + Note ✕ + Input 6 INPUTS LATE 07:00–08:00 HexMEETING By Ranger LATE 09:00–12:00 HexMEETING walk B edit by  | ⠿ Ace · 30 Nov ✕ PERSON ALL AVAIL ALL Ace Anvil Basher Blade Bolt Cinch Cinder Cobra Comet Cotter Cutter Dash Diesel Dri\"; remark kept: \"\"; page behind before {\"month\":\"now\",\"day\":true,\"list\":\"calendar\",\"page\":\"inputs\",\"sy\":0} after {\"month\":\"now\",\"day\":true,\"list\":\"calendar\",\"page\":\"inputs\",\"sy\":0}",
+   "pics": [
+    "57-W18-saber-close-outside.png"
+   ]
+  },
+  {
+   "id": "W18 the Inputs calendar shows Ranger's and Saber's inputs on 30 Nov",
+   "ok": null,
+   "note": "bars: ",
+   "pics": [
+    "58-W18-calendar.png"
+   ]
+  },
+  {
+   "id": "W18 the Inputs List shows them",
+   "ok": null,
+   "note": "Hex 30 Nov 09:00–12:00 MEETING LATEwalk B edit by RangerBy Ranger now | Ace 30 Nov 10:00–11:30 DUTY LATEBy Saber now",
+   "pics": [
+    "59-W18-list.png"
+   ]
+  },
+  {
+   "id": "W12 Saber suspends Ranger",
+   "ok": true,
+   "note": "toast \"Ranger suspended\"; Ranger's row \"Ranger us · Pilot · CAT IP MEMBER\"",
+   "pics": [
+    "60-W12-acct-accEdOnOff-before.png",
+    "61-W12-suspended.png"
+   ]
+  },
+  {
+   "id": "W12-suspended-outlaw day",
+   "ok": true,
+   "note": "foot \"Only Hex or an admin can change this.\" (want \"Only Hex or an admin can change this.\"), Save none, Delete none, close button \"Close\"",
+   "pics": [
+    "62-W12-suspended-outlaw-day.png"
+   ]
+  },
+  {
+   "id": "W12-suspended-outlaw-allavail day",
+   "ok": true,
+   "note": "foot \"Only Ranger — who filed it — or an admin can change this for everyone.\" (want \"Only Ranger — who filed it — or an admin can change this for everyone.\"), Save none, Delete none, close button \"Close\"",
+   "pics": [
+    "63-W12-suspended-outlaw-allavail-day.png"
+   ]
+  },
+  {
+   "id": "W12 Saber enables Ranger again",
+   "ok": true,
+   "note": "toast \"Ranger can sign in again\"",
+   "pics": []
+  },
+  {
+   "id": "W12-enabled-outlaw day",
+   "ok": true,
+   "note": "foot \"Only Hex, Ranger (who filed it) or an admin can change this.\" (want \"Only Hex, Ranger (who filed it) or an admin can change this.\"), Save none, Delete none, close button \"Close\"",
+   "pics": [
+    "65-W12-enabled-outlaw-day.png"
+   ]
+  },
+  {
+   "id": "W12 Saber retypes Hex's Meeting to OL",
+   "ok": false,
+   "note": "type now Meeting; by bane; window still open: true; toast \"\"",
+   "pics": [
+    "66-W12-retype-OL.png",
+    "67-W12-retyped.png"
+   ]
+  },
+  {
+   "id": "W12-retyped-outlaw day",
+   "ok": false,
+   "note": "foot \"Only Hex, Ranger (who filed it) or an admin can change this.\" (want \"Only Hex or an admin can change this.\"), Save none, Delete none, close button \"Close\"",
+   "pics": [
+    "68-W12-retyped-outlaw-day.png"
+   ]
+  },
+  {
+   "id": "W12 Ranger opens the input he filed, now OL",
+   "ok": null,
+   "note": "foot \"\", Save shown, Delete shown",
+   "pics": [
+    "69-W12-retyped-ranger.png"
+   ]
+  },
+  {
+   "id": "W12 retyped: Ranger is refused with the same line",
+   "ok": false,
+   "note": "foot \"\"",
+   "pics": []
+  },
+  {
+   "id": "W12 Saber changes the end of Hex's 17:00 Meeting",
+   "ok": true,
+   "note": "end 18.5h; by bane; modBy stiff",
+   "pics": [
+    "70-W12-admin-changed.png"
+   ]
+  },
+  {
+   "id": "W12 after an admin's own change: who is named",
+   "ok": null,
+   "note": "Outlaw's foot \"Only Hex, Ranger (who filed it) or an admin can change this.\"; Ranger's own view: foot \"\", Save shown",
+   "pics": [
+    "72-W12-adminchange-outlaw.png",
+    "71-W12-adminchange-ranger.png"
+   ]
+  },
+  {
+   "id": "W12 the foot agrees with who may (Ranger named exactly when his Save works)",
+   "ok": true,
+   "note": "Ranger Save true; Outlaw foot \"Only Hex, Ranger (who filed it) or an admin can change this.\"",
+   "pics": []
+  },
+  {
+   "id": "W12 Saber archives Ranger (posted out)",
+   "ok": true,
+   "note": "toast \"Ranger archived — his sign-in is suspended\"",
+   "pics": [
+    "73-W12-acct-accEdArchive-before.png",
+    "74-W12-archived.png"
+   ]
+  },
+  {
+   "id": "W12-archived-outlaw day",
+   "ok": true,
+   "note": "foot \"Only Hex or an admin can change this.\" (want \"Only Hex or an admin can change this.\"), Save none, Delete none, close button \"Close\"",
+   "pics": [
+    "75-W12-archived-outlaw-day.png"
+   ]
+  },
+  {
+   "id": "W12 archived: the Delete key",
+   "ok": true,
+   "note": "toast \"Only Hex or an admin can delete this input.\"",
+   "pics": [
+    "76-W12-archived-key.png"
+   ]
+  },
+  {
+   "id": "W12 archived filer: Outlaw opens the ALL AVAIL input",
+   "ok": null,
+   "note": "foot \"Only Ranger — who filed it — or an admin can change this for everyone.\"",
+   "pics": [
+    "77-W12-archived-allavail.png"
+   ]
+  }
+ ],
+ "errors": []
+}

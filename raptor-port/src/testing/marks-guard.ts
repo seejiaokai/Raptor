@@ -6,6 +6,11 @@
    A failure here throws out of validate() and fails the test that built the schedule, naming the mark. */
 import { HOOKS } from '../engine/hooks'
 import { markOrphans } from '../engine/markcheck'
+import { installFastAttrQsa } from './fast-attr-qsa'
+
+/* every test file of both suites gets the stand-in browser's faster attribute search — jsdom only, the app's code
+   unchanged ([TEST-DIET], D3905: src/testing/fast-attr-qsa.ts says why and how it is proved) */
+installFastAttrQsa()
 
 HOOKS.validated = (raw: any) => {
   const bad = markOrphans(raw)

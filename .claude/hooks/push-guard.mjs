@@ -9,9 +9,10 @@
 //     says. A push is also refused while a check run of the branch's last pushed commit is queued or running: any push
 //     restarts the whole run and cancels the one in progress (D151, [RUN-CHECK-BOTH-RUNS]). When GitHub cannot be
 //     asked (no `gh`, offline, slow), the push goes through with a note — the guard must never be what stops work.
-//  2. THE PC LOCK. A full check run — the whole unit suite, a browser-test run of more than one file, the Tracker
-//     smoke — is refused unless this chat holds the PC-wide lock; anything else that builds (a one-file browser test,
-//     a build, the probes, perf) is refused only while ANOTHER chat holds it (D228, `.claude/rules/shipping.md`
+//  2. PC BOOKINGS. Full runs, smoke, probes and perf need an exclusive.
+//     Builds and single files are refused only during another chat's
+//     exclusive. Walks hold no lock (D3994,
+//     D4000, `.claude/rules/shipping.md`
 //     §The checks). The refusal names the one command that takes the lock, runs, and always releases it:
 //     `node raptor-port/scripts/gatelock.mjs exec "<branch> — <what>" -- <command>`. A command that goes through
 //     gatelock.mjs is always let through.
@@ -20,13 +21,14 @@
 // a commit message or a pull request's text routinely NAMES a check or a push without running one (the fresh read's
 // finding 1, 17 Oct 26). Like bg-cwd-guard.mjs, anything it cannot read is let through (exit 0) — a guard that breaks
 // every command would be worse than the traps it guards. Its tests: `node --test .claude/hooks/push-guard.test.mjs`.
-import { basename, resolve, isAbsolute, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { basename, dirname, resolve, isAbsolute, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { existsSync, readFileSync } from 'node:fs';
+import { LOCK, holderGone, membership, status } from '../../raptor-port/scripts/gatelock.mjs'
+import { browserRequest } from '../../raptor-port/scripts/pc-places.mjs'
+import { npmCommand, npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
 
-const STALE_MS = 2 * 60 * 60 * 1000; // the lock script's own: a lock older than this is broken by the next `take`
 const MAIN = /^(main|master)$/;
 
 /** Git Bash writes `/c/Users/…`; node on Windows needs `C:/Users/…`. */
@@ -53,17 +55,23 @@ export function parse(cmd, tool) {
   // redirect — but `2>"err.log"`, a redirect whose file name alone is quoted, is still a redirect (the fix's read)
   const steps = []; const st = []; let words = []; let qs = []; let word = ''; let has = false; let lead = false; let subs = [];
   // `pipeIn`: the text of the steps before this one in its pipeline (`echo main | xargs git push origin`)
-  let stepStart = 0; let pipeIn = ''; let nextPipe = '';
+  let stepStart = 0; let pipeIn = ''; let nextPipe = ''; let ends = [];
   const opening = () => { if (word === '' && !has) lead = true; has = true; };
-  const endWord = () => { if (word || has) { words.push(word); qs.push(lead); } word = ''; has = false; lead = false; };
+  const endWord = (end) => {
+    if (word || has) {
+      ends.push(end)
+      words.push(word); qs.push(lead);
+    }
+    word = ''; has = false; lead = false;
+  };
   const endStep = (end, piped) => {
-    endWord(); const keep = words.map((x) => x !== '{' && x !== '}');
+    endWord(end); const keep = words.map((x) => x !== '{' && x !== '}');
     const w = words.filter((_, j) => keep[j]); const q = qs.filter((_, j) => keep[j]);
     const empty = !w.length && !subs.length;
-    if (!empty) steps.push({ w, q, sub: subs, pipeIn });
+    if (!empty) steps.push({ w, q, sub: subs, pipeIn, ends: s === cmd ? ends.filter((_,j)=>keep[j]) : null });
     // an empty step (the line break after `echo main |`) passes a pending pipe on rather than dropping it (round 2)
     nextPipe = piped ? pipeIn + s.slice(stepStart, end) + ' | ' : empty ? pipeIn : '';
-    words = []; qs = []; subs = [];
+    words = []; qs = []; subs = []; ends = [];
   };
   const newStep = (at) => { stepStart = at; pipeIn = nextPipe; };
   const recorded = () => st.some((e) => e.start >= 0);
@@ -127,8 +135,8 @@ export function parse(cmd, tool) {
       const at = i; if (s[i + 1] === c || (c === '|' && s[i + 1] === '&')) i++;   // `||`, `&&`, and bash's `|&` (a pipe)
       endStep(at, piped); newStep(i + 1); continue;
     }
-    if (c === '(' || c === ')') { endWord(); continue; }
-    if (/\s/.test(c)) { endWord(); continue; }
+    if (c === '(' || c === ')') { endWord(i); continue; }
+    if (/\s/.test(c)) { endWord(i); continue; }
     word += c;
   }
   endStep(s.length, false);
@@ -159,15 +167,17 @@ function assignment(w) {
  *  that starts another shell with a command (`bash -c "…"`, `powershell -Command "…"`) is read as that command, and the
  *  text run inside `$( … )` is read as a command of its own. */
 function steps(cmd, cwd, tool, depth = 0, vars = {}) {
-  const out = []; let here = cwd;
+  const out = []; let here = cwd, gateHolder = process.env.RAPTOR_GATE_HOLDER;
   const ps = /powershell/i.test(tool || '');
-  for (const { w, q, sub, pipeIn } of parse(cmd, tool)) {
+  for (const { w, q, sub, pipeIn, ends } of parse(cmd, tool)) {
     if (depth < 3) for (const t of sub) out.push(...steps(t, here, tool, depth + 1, vars));
     if (!w.length) continue;
     // a variable set by an earlier step is remembered, so `B=main; git push origin $B` is read as the push to main it is
     // (PowerShell's names ignore case: $b and $B are one variable — the fix's read)
     const a = assignment(w);
-    if (a) { vars[ps ? a[0].toLowerCase() : a[0]] = a[1]; continue; }
+    // A typed holder assignment must reach the refusal even as a separate export.
+    const keyed = a && a[0] === 'RAPTOR_GATE_HOLDER';
+    if (a && !keyed) { vars[ps ? a[0].toLowerCase() : a[0]] = a[1]; continue; }
     if (MOVE.test(w[0])) {
       const target = w.slice(1).find((x) => !/^-/.test(x));
       if (target && here) here = isAbsolute(nativePath(target)) ? nativePath(target) : resolve(here, target);
@@ -181,7 +191,20 @@ function steps(cmd, cwd, tool, depth = 0, vars = {}) {
       out.push(...steps(w.slice(ci + 1).join(' '), here, /^(pwsh|powershell)/i.test(basename(w[si])) ? 'PowerShell' : 'Bash', depth + 1, vars));
       continue;
     }
-    out.push({ w, q, seg: w.join(' '), cwd: here, vars: { ...vars }, ps, pipeIn: pipeIn || '' });
+    // The heavy key is inherited from `exec`, never typed (ownership plan piece 7, his D4032): a typed
+    // assignment, in either shell, is refused outright; an argument that only names it counts for nothing.
+    const member = gateHolder
+    let typedKey = !!keyed
+    if (ps) {
+      if (/^\$env:RAPTOR_GATE_HOLDER\s*=/i.test(w.join(' '))) typedKey = true
+    } else {
+      for (const arg of w[0] === 'env' ? w.slice(1) : w) {
+        if (!/^[A-Za-z_]\w*=/.test(arg)) break
+        if (arg.startsWith('RAPTOR_GATE_HOLDER=')) typedKey = true
+      }
+    }
+    out.push({ w, q, seg: w.join(' '), cwd: here, vars: { ...vars }, ps, member, typedKey, pipeIn: pipeIn || '',
+      original: depth===0 && ends ? {cmd,ends} : null });
   }
   return out;
 }
@@ -300,11 +323,14 @@ function files(w, from) {
 }
 
 /** What a step runs, for the PC lock: 'held' (needs this chat to hold it), 'free' (needs no one else to), or null. */
-export function lockNeed(all, q = []) {
+export function lockNeed(all, q = [], cwd = process.cwd(), warn = () => {}) {
   // a redirect ends the command's own words: `npx vitest run > out.log` names no test file (a quoted ">…" is a word)
   const cut = redirectAt(all, q);
   const w = cut < 0 ? all : all.slice(0, cut);
   if (w.some((x) => /^(--version|-v|-V|--help|-h|--list)$/.test(x))) return null;
+  return needAt(w,commandIndex(w),cwd,warn);
+}
+function commandIndex(w) {
   // only the word in COMMAND position counts (the third read, 17 Oct 26): `grep -rn vitest .`, `git add …/smoke.mjs` and
   // `which vitest` name a tool without running it. Words that only launch the next one are skipped first.
   let p = 0;
@@ -313,32 +339,87 @@ export function lockNeed(all, q = []) {
     if (w[p] === 'timeout') { p += 2; continue; }                         // timeout <seconds> <command>
     break;
   }
-  return needAt(w, p);
+  return p;
 }
+// Ignore quoted examples (including the disposable scripts in the tests).
+const launches = source => /\.launch(?:Server|PersistentContext)?\s*\(/.test(
+  String(source).replace(/'(?:\\.|[^'\\\r\n])*'|"(?:\\.|[^"\\\r\n])*"/g,'""'))
+// Follow local helpers too (for example itflow/capture -> lib).
+function opensBrowser(file, seen = new Set()) {
+  if (seen.has(file)) return false
+  seen.add(file)
+  let source
+  try { source = readFileSync(file, 'utf8') } catch { return false }
+  if (launches(source)) return true
+  for (const [, name] of source.matchAll(/(?:\bfrom\s*|\b(?:import|require)\s*\(?\s*)['"](\.{1,2}\/[^'"]+\.[cm]?[jt]s)['"]/g))
+    if (opensBrowser(resolve(dirname(file),name),seen)) return true
+  return false
+}
+const gapWarning = 'A command written on the spot that calls another script, a browser started outside the counter or a new or unusual option can leave browsers uncounted. If a browser test fails while this may have happened, run it again with the PC free.'
 /** The lock a command needs when its tool sits at word `p`. */
-function needAt(w, p) {
+function needAt(w, p, cwd, warn) {
+  function browserNeed(args) {
+    const job = browserRequest(args, 1)
+    if (job.unknownOption) warn()
+    return job.type === 'browser' ? 'free' : 'held'
+  }
   const t = basename(w[p] || '').toLowerCase().replace(/\.(cmd|exe)$/, '');
   if (t === 'npm' || t === 'pnpm') {
-    // skip npm's own options (and their values) before the command, and after `run` before the script
-    let k = p + 1; const skip = () => { while (k < w.length && w[k].startsWith('-')) { if (VALUED.test(w[k])) k++; k++; } };
-    skip(); let script = w[k];
-    if (script === 'run' || script === 'run-script') { k++; skip(); script = w[k]; }
-    if (script === 'exec' || script === 'x' || script === 'dlx') { k++; while (k < w.length && w[k].startsWith('-')) k++; return needAt(w, k); }
+    const job = npmCommand(w.slice(p+1))
+    if (!job.command) return null
+    if (job.command === 'ci' || job.command === 'install') return job.global ? null : 'install'
+    const script = job.script ?? job.command
+    let k = p + 1 + job.at
+    if (script === 'exec' || script === 'x' || script === 'dlx') { k++; while (k < w.length && w[k].startsWith('-')) k++; return needAt(w, k, cwd, warn); }
     const f = script ? files(w, k + 1) : [];
-    if (script === 'test' || script === 't') return f.length ? null : 'held';
-    if (script === 'test:e2e' || script === 'e2e:quick') return f.length === 1 ? 'free' : 'held';
-    if (script === 'e2e:board' || script === 'e2e:leave' || script === 'smoke:tracker') return 'held';
-    if (script === 'build' || script === 'perf' || script === 'probes:adapted') return 'free';
+    if (script === 'test' || script === 't') return f.length === 1 ? 'free' : 'held';
+    if (['test:e2e','e2e:quick','e2e:leave'].includes(script)) {
+      const args = w.slice(k+1)
+      if (args[0] === '--') args.shift()
+      if (script === 'e2e:leave') args.unshift('e2e/leavewar.spec.ts')
+      return browserNeed(args)
+    }
+    if (['e2e:board','smoke:tracker','perf','probes:adapted'].includes(script)) return 'held';
+    if (['build','build:powerapps','pc'].includes(script)) return 'free';
     return null;
   }
-  if (t === 'npx') { let k = p + 1; while (k < w.length && w[k].startsWith('-')) { if (/^(-p|--package)$/.test(w[k])) k++; k++; } return needAt(w, k); }
+  if (t === 'npx') { let k = p + 1; while (k < w.length && w[k].startsWith('-')) { if (/^(-p|--package)$/.test(w[k])) k++; k++; } return needAt(w, k, cwd, warn); }
   if (t === 'vitest') {
     const sub = w[p + 1];
-    if (sub && !sub.startsWith('-') && sub !== 'run') return files(w, p + 1).length ? null : 'held';
-    return files(w, sub === 'run' ? p + 2 : p + 1).length ? null : 'held';
+    return files(w, sub === 'run' ? p + 2 : p + 1).length === 1 ? 'free' : 'held';
   }
-  if (t === 'playwright') return w[p + 1] === 'test' ? (files(w, p + 2).length === 1 ? 'free' : 'held') : null;
-  if (t === 'node') { const a = w.slice(p + 1).find((x) => !x.startsWith('-')); return a && /(^|[\\/])tracker[\\/]smoke\.mjs$/.test(a) ? 'held' : null; }
+  if (t === 'playwright') return w[p + 1] === 'test' ? browserNeed(w.slice(p+2)) : null;
+  if (t === 'node') {
+    // Walk names after a sender or booking command are data.
+    let preload = w.slice(0,p).some(word => /^NODE_OPTIONS=.*--import[= ].*[/\\]pc-browser\.mjs(?:\s|$)/i.test(word)), a
+    for (let i = p+1; i < w.length; i++) {
+      const arg = w[i]
+      if (arg === '--') { a = w[i+1]; break }
+      if (/^(?:-e|-p|--eval|--print)(?:=|$)/.test(arg)) {
+        const source = arg.includes('=') ? arg.slice(arg.indexOf('=')+1) : w[i+1]
+        if (!preload && launches(source)) return 'walk'
+        // D4021: warn about indirect launches without following inline code.
+        if (!preload && /\b(?:import|require)\b[^;\n]*['"]\.{1,2}\//.test(source)) warn()
+        return null
+      }
+      if (arg === '--import' || arg.startsWith('--import=')) {
+        const path = arg === '--import' ? w[++i] : arg.slice(9)
+        preload ||= /(?:^|[\\/])pc-browser\.mjs$/i.test(path)
+      } else if (/^(?:-r|--require|--(?:experimental-)?loader|--env-file(?:-if-exists)?|--conditions|-C|--input-type|--title|--test-name-pattern)$/.test(arg)) i++
+      else if (!arg.startsWith('-')) { a = arg; break }
+    }
+    a = a?.replace(/\\/g,'/')
+    if (!a || /(?:^|\/)scripts\/(?:ci\/walk-send|gatelock|pc-places)\.mjs$/i.test(a)) return null
+    if (/(^|\/)(tracker\/smoke\.mjs|probes\/(perf-port|run|adapted\/run-all)\.cjs|ci\/probes-gate\.mjs)$/.test(a)) return 'held'
+    if (!preload && /(?:^|\/)scripts\/(?:handpass|drawcheck)\/.*\.[cm]?js$/i.test(a)) return 'walk'
+    if (!preload && /\.[cm]?[jt]s$/i.test(a)) {
+      try {
+        const path = resolve(cwd,nativePath(a))
+        if (opensBrowser(path)) return 'walk'
+      } catch {} // Run dynamic scripts with --import too.
+    }
+    return null
+  }
   return null;
 }
 
@@ -346,19 +427,50 @@ function needAt(w, p) {
  *  its last word before a redirect — never a PowerShell `if ($?) {` around it. */
 function runPart(all, q, tool) {
   const cut = redirectAt(all, q); const w = cut < 0 ? all : all.slice(0, cut);
-  const at = w.findIndex((x) => /^(npm|npx|pnpm|node|vitest|playwright)(\.cmd|\.exe)?$/i.test(basename(x)));
+  // A folder setting can itself end in /node or /npm.
+  const at = w.findIndex((x) => !/^[A-Za-z_]\w*=/.test(x) && /^(npm|npx|pnpm|node|vitest|playwright)(\.cmd|\.exe)?$/i.test(basename(x)));
   return w.slice(at < 0 ? 0 : at).map((x) => quoteWord(x, tool)).join(' ');
 }
 
 /** The reason to refuse a run for the PC lock, or null. */
-function lockVerdict(step, deps, tool) {
-  const need = lockNeed(step.w, step.q);
+function lockVerdict(step, deps, tool, warn) {
+  let need = lockNeed(step.w, step.q, step.cwd, warn);
   if (!need) return null;
-  const lock = deps.lock();
-  const live = lock && lock.ageMs < STALE_MS ? lock : null;
+  if (need === 'install' || need === 'walk') {
+    const npm = step.w.findIndex(x=>!/^[A-Za-z_]\w*=/.test(x) && /^p?npm(?:\.cmd|\.exe)?$/i.test(basename(x)))
+    const install = need === 'install' && npmInstall(step.w.slice(npm+1).map(nativePath),step.cwd)
+    const top = deps.top?.(install?.prefix || step.cwd) || deps.top?.(step.cwd)
+    const port = top && resolve(top, 'raptor-port')
+    if (need === 'install') {
+      if (!port || !install || !targetsPackage(step.cwd,install.prefix,port)) return null
+      if (deps.hasPC?.(port)) return 'INSTALL GUARD: from raptor-port run npm run pc -- ' +
+        install.command + ' with the same arguments to book a light place.'
+    } else if (port && deps.hasPC?.(port)) {
+      const option = '--import=' + pathToFileURL(join(port,'scripts','pc-browser.mjs')).href
+      // Splice into the original text. Reconstructing selected settings
+      // loses shell variables, unset commands, wrappers and quoting.
+      warn()
+      const p = commandIndex(step.w)
+      const at = step.original?.ends[p]
+      if (!at || !/^node(?:\.exe)?$/i.test(basename(step.w[p])) || /['&()]/.test(option))
+        return 'WALK GUARD: add '+option+' immediately after node in the original command. Keep all settings.'
+      const {cmd} = step.original
+      return 'WALK GUARD: run '+cmd.slice(0,at)+' '+option+cmd.slice(at)
+    }
+    // Older checkout: its own exclusive launcher exists even without the pc script.
+    need = 'held'
+  }
+  const { live, member, inside } = membership(deps.lock, step.member)
+  // A counted command rechecks before starting. Never send it back to
+  // wait for an owner we could not read.
+  if (member === null) return need === 'free' || inside ? null : 'LOCK GUARD: cannot verify a heavy hold.'
   const cur = deps.branch(step.cwd) || '';
   const first = live ? live.owner.split('\n')[0] : '';
-  const mine = !!(live && cur && first.split(' — ')[0].trim() === cur);
+  const session = process.env.CLAUDE_CODE_HOST_SESSION_ID || process.env.CLAUDE_CODE_SESSION_ID;
+  const owner = live && /^session: (.+)$/m.exec(live.owner)?.[1];
+  const mine = !!(member && cur && first.split(' — ')[0].trim() === cur &&
+    (!session || !owner || owner === 'unknown' || session === owner));
+  // FULL's shared lock is held like any other chat's (ownership plan piece 4, D4030).
   if (need === 'free' && (!live || mine)) return null;
   if (need === 'held' && mine) return null;
   const who = `${cur || '<branch>'} — <what>`;
@@ -368,26 +480,28 @@ function lockVerdict(step, deps, tool) {
   const lines = [`LOCK GUARD ([PUSH-LOCK-GUARD], D976): refused — ${need === 'held' ? 'a full check run needs the PC lock' : 'another chat holds the PC lock'}.`];
   if (live && !mine) lines.push(`Held by: ${first} (${Math.round(live.ageMs / 60000)} min). Two check runs at once give false failures (D86, D228).`);
   else lines.push('Several chats share this PC; two check runs at once give false failures (D86, D228).');
-  lines.push('Run it through the lock — it waits until the lock is free, takes it, runs, and always releases it:',
-    `  ${go}node "${gl}" exec "${who}" -- ${runPart(step.w, step.q, tool)}`,
-    `or, for the whole gate set: node "${gl}" run`,
-    'A full run outlasts the tool\'s default 2-minute timeout: run it in the background, or with a timeout of 600000.');
-  return lines.join('\n');
+  if (need === 'free') return lines.join(' ') + ' Retry this command after the exclusive run.';
+  return lines.join(' ') + ` Run: ${go}node "${gl}" exec "${who}" -- ${runPart(step.w, step.q, tool)}`;
 }
 
 /** The verdict for one tool call: { refuse } or { note } or null. `deps` reads git, GitHub and the lock. */
 export function verdict(input, deps = realDeps) {
   const ti = input && input.tool_input;
   const cmd = ti && typeof ti.command === 'string' ? ti.command : '';
-  if (!cmd || (!/\bpush\b/.test(cmd) && !/vitest|playwright|npm|pnpm|smoke/.test(cmd))) return null;
+  if (!cmd || (!/\bpush\b/.test(cmd) && !/vitest|playwright|npm|pnpm|smoke|probes|handpass|node/i.test(cmd))) return null;
   const cwd = (input.cwd && nativePath(input.cwd)) || process.env.CLAUDE_PROJECT_DIR || process.cwd();
   let note = null;
   for (const step of steps(cmd, cwd, input.tool_name)) {
     const p = pushOf(step);
     if (p) {
       const v = pushVerdict(p, deps); if (v && v.refuse) return v; if (v && v.note) note = v.note; continue; }
-    const l = lockVerdict(step, deps, input.tool_name);
-    if (l) return { refuse: l };
+    if (step.typedKey) return { refuse: 'LOCK GUARD ([PUSH-LOCK-GUARD], D4032): refused — RAPTOR_GATE_HOLDER is inherited from '
+      + 'gatelock exec, never typed. Run the heavy command through: node raptor-port/scripts/gatelock.mjs exec "<branch> — <what>" -- <command>' };
+    let gap = false
+    const l = lockVerdict(step, deps, input.tool_name, () => { gap = true });
+    // A comment keeps the suggested command safe to paste in either shell.
+    if (l) return { refuse: gap ? l + '\n# ' + gapWarning : l };
+    if (gap) note = gapWarning
   }
   return note ? { note } : null;
 }
@@ -399,9 +513,10 @@ const sh = (cwd, cmd, args, ms = 4000) => {
     return r.status === 0 ? String(r.stdout || '').trim() : null;
   } catch { return null; }
 };
-/** Is a process still running? (EPERM: it is, but not ours to signal.) */
-const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return !!(e && e.code === 'EPERM'); } };
 export const realDeps = {
+  hasPC: port => {
+    try { return !!JSON.parse(readFileSync(join(port,'package.json'),'utf8')).scripts?.pc } catch { return false }
+  },
   branch: (cwd) => sh(cwd, 'git', ['symbolic-ref', '--short', '-q', 'HEAD']),
   top: (cwd) => sh(cwd, 'git', ['rev-parse', '--show-toplevel']),
   config: (cwd, key) => sh(cwd, 'git', ['config', '--get', key]),
@@ -411,14 +526,8 @@ export const realDeps = {
     try { return out === null ? null : JSON.parse(out); } catch { return null; }
   },
   lock: () => {
-    const dir = process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock');
-    if (!existsSync(dir)) return null;
-    let owner = '(no owner.txt)';
-    try { owner = readFileSync(join(dir, 'owner.txt'), 'utf8').trim(); } catch {}
-    // a lock whose holding process (gatelock exec / run) has died is no lock: the next `take` breaks it
-    const hp = /^holder-pid: (\d+)$/m.exec(owner); const cp = /^child-pid: (\d+)$/m.exec(owner);
-    if (hp && !alive(Number(hp[1])) && !(cp && alive(Number(cp[1])))) return null;   // its run (and the checks it started) ended
-    try { return { owner, ageMs: Date.now() - statSync(dir).mtimeMs }; } catch { return null; }
+    const s = status(process.env.RAPTOR_GATE_LOCK || LOCK,true)
+    return holderGone(s) ? null : s
   },
 };
 

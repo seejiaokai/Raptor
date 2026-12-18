@@ -256,7 +256,7 @@ describe('2 · editing after publish: pending on the edit surfaces, frozen for t
     toggleViewWork(DI, true)
     const v = el(weekView(DI))
     expect(v.textContent).toContain('SCHEDULER WIP')
-    expect(v.querySelector('.dprev-bar.work')!.textContent)
+    expect(v.querySelector('.dprev-bar.work')!.textContent!.replace(/\s+/g, ' '))   // D3272's no-break space read as a space
       .toBe('Viewing Working draft — not issued · the issued schedule is Original')
     /* the issued clothes come off: the ✓ Published stamp and its AL chip are
        both replaced, so live-but-unissued content can never read as issued */

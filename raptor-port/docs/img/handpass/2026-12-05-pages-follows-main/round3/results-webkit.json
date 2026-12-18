@@ -1,0 +1,578 @@
+[
+ {
+  "run": "webkit-desk",
+  "step": "0 set-up: M \"MAIN NOTE\", P1 \"P1 NOTE\", P2 the demo note",
+  "pass": true,
+  "detail": "M \"MAIN NOTE\" · P1 \"P1 NOTE\" · P2 \"EP: ENGINE FIRE ON TAKE OFF\" (demo \"EP: ENGINE FIRE ON TAKE OFF\")"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "1 M: ST-02 graded DCO with the pop-up's own button",
+  "pass": true,
+  "detail": "before null · after {\"g\":\"dco\",\"d\":\"2026-12-05\"}"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "1 P1 opens on its own mark for ST-02, not M's DCO",
+  "pass": true,
+  "detail": "null"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "1 P1: ST-02 graded Marginal",
+  "pass": true,
+  "detail": "{\"g\":\"marg\",\"d\":\"2026-12-05\"}"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "1 raw store: P1's grading changed none of M's keys",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "1 raw store: M's Tracker keys unspaced, P1's under space:pr-1:",
+  "pass": true,
+  "detail": "M 18 (raptor:tracker/u142@v3:master:chart:sb2024, raptor:tracker/u142@v3:master:course:cmxak9g1945jhq4, raptor:tracker/u142@v3:sylreset) · P1 18 (space:pr-1:raptor:tracker/u142@v3:cmxak9l2n6hbafe:sb2026:m:smxak9l2wchtx90, space:pr-1:raptor:tracker/u142@v3:cmxak9l2n6hbafe:plan, space:pr-1:raptor:tracker/u142@v3:master:chart:sbagaa2026)"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "1 after reloads: M keeps DCO, P1 keeps Marginal",
+  "pass": true,
+  "detail": "M {\"g\":\"dco\",\"d\":\"2026-12-05\"} · P1 {\"g\":\"marg\",\"d\":\"2026-12-05\"}"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "1 P2 shows neither mark (the demo's own)",
+  "pass": true,
+  "detail": "null (demo null)"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "2 RECORD the stage on P1",
+  "pass": null,
+  "detail": "before \"Bidding closed\" · after the admin opened December \"Open for bidding 5 Dec – 31 Dec\""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "2 P1: the member placed an LL bid on 15 Dec",
+  "pass": true,
+  "detail": "cell \"LL\", sheet nothing"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "2 P1: the admin approved it (Approve offered)",
+  "pass": true,
+  "detail": "Approve pressed true, cell \"LL\""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "2 P1: the member's Inputs shows the approved LL on 15 Dec (the read's calibration)",
+  "pass": true,
+  "detail": "\"Ranger · LL\""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "2 M: no bid on Ranger's 15 Dec on the grid",
+  "pass": true,
+  "detail": "\"\""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "2 M: the member's Inputs shows no LL on 15 Dec",
+  "pass": true,
+  "detail": "\"\""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "2 P2: no bid on Ranger's 15 Dec on the grid",
+  "pass": true,
+  "detail": "\"\""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "2 P2: the member's Inputs shows no LL on 15 Dec",
+  "pass": true,
+  "detail": "\"\""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "2 raw store: the LL for Ranger on 15 Dec only under space:pr-1:",
+  "pass": true,
+  "detail": "P1 space:pr-1:raptor:notices/nmxakaqz41q5t, space:pr-1:raptor:settings/elog:mxakagppshi0.000001, space:pr-1:raptor:inputs/imxakaqyc2qb2a6 · M none · P2 none"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "3 the same file name attached on M and on P1",
+  "pass": true,
+  "detail": "M [\"evidence.png\"] · P1 [\"evidence.png\"] · the browser's note: Couldn't save that document: your browser storage may be full, so it may not be here after a reload."
+ },
+ {
+  "run": "webkit-desk",
+  "step": "3 each link opens its own contents — NOT RUN",
+  "pass": null,
+  "detail": "NOT RUN — this test browser keeps no file in its database (walk-scripts §7 (a)): Couldn't save that document: your browser storage may be full, so it may not be here after a reload. · M the card has no document button · P1 the card has no document button"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "3 the browser's databases: raptor-docs and space:pr-1:raptor-docs, nothing else new",
+  "pass": true,
+  "detail": "before [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\"] · after [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\"]"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "4 P1: Undo takes the typed note back, Redo puts it again",
+  "pass": true,
+  "detail": "was \"P1 NOTE\" · after Undo \"P1 NOTE\" · after Redo \"P1 UNDO NOTE\""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "4 M's note never changed (reloaded after each)",
+  "pass": true,
+  "detail": "[\"MAIN NOTE\",\"MAIN NOTE\",\"MAIN NOTE\",\"MAIN NOTE\"]"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "4 P1 ends with the typed note, kept over a reload",
+  "pass": true,
+  "detail": "\"P1 UNDO NOTE\""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "5 P1 with ?savefail: the \"Not saved\" band after an edit",
+  "pass": true,
+  "detail": "before the edit false · after true"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "5 M meanwhile saves normally: no band, its edit kept over a reload",
+  "pass": true,
+  "detail": "band false · after reload \"MAIN FIVE\""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "5 P1 without the switch: its last saved state",
+  "pass": true,
+  "detail": "\"P1 UNDO NOTE\" (last saved \"P1 UNDO NOTE\")"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "6 ?nostore: the \"Not kept\" band, the edit made",
+  "pass": true,
+  "detail": "band true · note \"P1 NOSTORE\""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "6 RECORD ?fresh=1: the edit made, its band",
+  "pass": null,
+  "detail": "note \"P1 FRESH\" · \"Not kept\" band false · \"Not saved\" band false"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "6 raw store: neither tab wrote any of M's keys",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "6 raw store: neither tab wrote any of P1's keys",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "6 raw store: no new key anywhere",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "6 P1 without the switch shows its saved state again",
+  "pass": true,
+  "detail": "\"P1 UNDO NOTE\" (saved \"P1 UNDO NOTE\")"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "7 P1: the Tracker's download blocked shows \"Couldn't open the Tracker\"",
+  "pass": true,
+  "detail": "Couldn't open the Tracker It didn't download. Check your signal, then retry. Retry"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "7 RECORD after Retry the sign-in card shows; the tab's reopen note",
+  "pass": null,
+  "detail": "{\"talon:reopen-page\":\"{\\\"page\\\":\\\"tracker\\\",\\\"at\\\":1796484337029}\"}"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "7 the same tab moved to M: M opens normally, not on the Tracker",
+  "pass": true,
+  "detail": "M opened on viewsched"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "7 RECORD back on P1, signed in: does the Tracker reopen?",
+  "pass": null,
+  "detail": "P1 opened on tracker — the Tracker reopened"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "7 RECORD and only once: P1 reloaded and signed in again opens on",
+  "pass": null,
+  "detail": "viewsched"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "8 P1: Ranger (us) suspended with the page's own Suspend",
+  "pass": true,
+  "detail": "Sign-in suspended"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "8 P1: us is refused there — \"Your access is suspended\", no week (the read's calibration)",
+  "pass": true,
+  "detail": "week days 0 · \"TALON Your access is suspended Signed in as us Ask an admin to enable it when you’re back. Sign out\""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "8 M lets us in",
+  "pass": true,
+  "detail": "week days 14 · \"142 TALON View-only Sched Inputs Quals Logic Leave War Tracker Help Sync · slow \""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "8 M's Users list unchanged (every sign-in dot, the head count)",
+  "pass": true,
+  "detail": "Ranger \"Can sign in\" · PEOPLE · 71 → PEOPLE · 71 · changed none"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "8 P1: Admin → Data \"Clear edit history…\" for today, its confirmation completed",
+  "pass": true,
+  "detail": "asked \"Tap again to clear 6 entries\" · then \"Cleared 6 entries\""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "8 raw store: M's and P2's records unchanged by P1's clear (key counts, every value)",
+  "pass": true,
+  "detail": "M 394→394 keys, changed none · P2 380→380, changed none · P1's own changed 8 (space:pr-1:raptor:settings/elog:mxakcflxxojc.000001, space:pr-1:raptor:settings/elog:mxakcflxxojc.000002, space:pr-1:raptor:settings/elog:mxakbx8powhd.000001)"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "8 M's and P2's day notes unchanged after reloads",
+  "pass": true,
+  "detail": "M \"MAIN FIVE\" (was \"MAIN FIVE\") · P2 \"EP: ENGINE FIRE ON TAKE OFF\" (was \"EP: ENGINE FIRE ON TAKE OFF\")"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "9 P1: each page opens from the top bar",
+  "pass": true,
+  "detail": "editsched, viewsched, inputs, leavewar, tracker, logic, admin"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "9 P1: no page error or failed download on the round",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "no page error or failed download in the whole run",
+  "pass": true,
+  "detail": " (the deliberately blocked Tracker download left out: 1)"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "RECORD the closed-preview check's HEADs reported aborted after their answer",
+  "pass": null,
+  "detail": "0"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "0 set-up: M \"MAIN NOTE\", P1 \"P1 NOTE\", P2 the demo note",
+  "pass": true,
+  "detail": "M \"MAIN NOTE\" · P1 \"P1 NOTE\" · P2 \"EP: ENGINE FIRE ON TAKE OFF\" (demo \"EP: ENGINE FIRE ON TAKE OFF\")"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 M: ST-02 graded DCO with the pop-up's own button",
+  "pass": true,
+  "detail": "before null · after {\"g\":\"dco\",\"d\":\"2026-12-05\"}"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 P1 opens on its own mark for ST-02, not M's DCO",
+  "pass": true,
+  "detail": "null"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 P1: ST-02 graded Marginal",
+  "pass": true,
+  "detail": "{\"g\":\"marg\",\"d\":\"2026-12-05\"}"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 raw store: P1's grading changed none of M's keys",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 raw store: M's Tracker keys unspaced, P1's under space:pr-1:",
+  "pass": true,
+  "detail": "M 18 (raptor:tracker/u142@v3:master:chart:sb2024, raptor:tracker/u142@v3:sylreset, raptor:tracker/u142@v3:cmxakg7xibhcumc:sb2026:m:smxakg7xr4u4xri) · P1 18 (space:pr-1:raptor:tracker/u142@v3:cmxakgbzxard2vq:sb2026:enr:smxakgc0596rjat, space:pr-1:raptor:tracker/u142@v3:cmxakgbzxard2vq:idmig, space:pr-1:raptor:tracker/u142@v3:master:chart:sbagaa2026)"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 after reloads: M keeps DCO, P1 keeps Marginal",
+  "pass": true,
+  "detail": "M {\"g\":\"dco\",\"d\":\"2026-12-05\"} · P1 {\"g\":\"marg\",\"d\":\"2026-12-05\"}"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 P2 shows neither mark (the demo's own)",
+  "pass": true,
+  "detail": "null (demo null)"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 RECORD the stage on P1",
+  "pass": null,
+  "detail": "before \"Bidding closed\" · after the admin opened December \"Open 5 Dec – 31 Dec\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 P1: the member placed an LL bid on 15 Dec",
+  "pass": true,
+  "detail": "cell \"LL\", sheet nothing"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 P1: the admin approved it (Approve offered)",
+  "pass": true,
+  "detail": "Approve pressed true, cell \"LL\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 P1: the member's Inputs shows the approved LL on 15 Dec (the read's calibration)",
+  "pass": true,
+  "detail": "\"Ranger\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 M: no bid on Ranger's 15 Dec on the grid",
+  "pass": true,
+  "detail": "\"\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 M: the member's Inputs shows no LL on 15 Dec",
+  "pass": true,
+  "detail": "\"\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 P2: no bid on Ranger's 15 Dec on the grid",
+  "pass": true,
+  "detail": "\"\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 P2: the member's Inputs shows no LL on 15 Dec",
+  "pass": true,
+  "detail": "\"\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 raw store: the LL for Ranger on 15 Dec only under space:pr-1:",
+  "pass": true,
+  "detail": "P1 space:pr-1:raptor:notices/nmxakh2vg1ovx, space:pr-1:raptor:settings/elog:mxakgxsnyk29.000001, space:pr-1:raptor:inputs/imxakh2usyzpxuc · M none · P2 none"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "3 the same file name attached on M and on P1",
+  "pass": true,
+  "detail": "M [\"evidence.png\"] · P1 [\"evidence.png\"] · the browser's note: Couldn't save that document: your browser storage may be full, so it may not be here after a reload."
+ },
+ {
+  "run": "webkit-phone",
+  "step": "3 each link opens its own contents — NOT RUN",
+  "pass": null,
+  "detail": "NOT RUN — this test browser keeps no file in its database (walk-scripts §7 (a)): Couldn't save that document: your browser storage may be full, so it may not be here after a reload. · M the card has no document button · P1 the card has no document button"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "3 the browser's databases: raptor-docs and space:pr-1:raptor-docs, nothing else new",
+  "pass": true,
+  "detail": "before [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\"] · after [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\"]"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "4 P1: Undo takes the typed note back, Redo puts it again",
+  "pass": true,
+  "detail": "was \"P1 NOTE\" · after Undo \"P1 NOTE\" · after Redo \"P1 UNDO NOTE\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "4 M's note never changed (reloaded after each)",
+  "pass": true,
+  "detail": "[\"MAIN NOTE\",\"MAIN NOTE\",\"MAIN NOTE\",\"MAIN NOTE\"]"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "4 P1 ends with the typed note, kept over a reload",
+  "pass": true,
+  "detail": "\"P1 UNDO NOTE\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "5 P1 with ?savefail: the \"Not saved\" band after an edit",
+  "pass": true,
+  "detail": "before the edit false · after true"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "5 M meanwhile saves normally: no band, its edit kept over a reload",
+  "pass": true,
+  "detail": "band false · after reload \"MAIN FIVE\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "5 P1 without the switch: its last saved state",
+  "pass": true,
+  "detail": "\"P1 UNDO NOTE\" (last saved \"P1 UNDO NOTE\")"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "6 ?nostore: the \"Not kept\" band, the edit made",
+  "pass": true,
+  "detail": "band true · note \"P1 NOSTORE\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "6 RECORD ?fresh=1: the edit made, its band",
+  "pass": null,
+  "detail": "note \"P1 FRESH\" · \"Not kept\" band false · \"Not saved\" band false"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "6 raw store: neither tab wrote any of M's keys",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "6 raw store: neither tab wrote any of P1's keys",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "6 raw store: no new key anywhere",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "6 P1 without the switch shows its saved state again",
+  "pass": true,
+  "detail": "\"P1 UNDO NOTE\" (saved \"P1 UNDO NOTE\")"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "7 P1: the Tracker's download blocked shows \"Couldn't open the Tracker\"",
+  "pass": true,
+  "detail": "Couldn't open the Tracker It didn't download. Check your signal, then retry. Retry"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "7 RECORD after Retry the sign-in card shows; the tab's reopen note",
+  "pass": null,
+  "detail": "{\"talon:reopen-page\":\"{\\\"page\\\":\\\"tracker\\\",\\\"at\\\":1796484625230}\"}"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "7 the same tab moved to M: M opens normally, not on the Tracker",
+  "pass": true,
+  "detail": "M opened on viewsched"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "7 RECORD back on P1, signed in: does the Tracker reopen?",
+  "pass": null,
+  "detail": "P1 opened on tracker — the Tracker reopened"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "7 RECORD and only once: P1 reloaded and signed in again opens on",
+  "pass": null,
+  "detail": "viewsched"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "8 P1: Ranger (us) suspended with the page's own Suspend",
+  "pass": true,
+  "detail": "Sign-in suspended"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "8 P1: us is refused there — \"Your access is suspended\", no week (the read's calibration)",
+  "pass": true,
+  "detail": "week days 0 · \"TALON Your access is suspended Signed in as us Ask an admin to enable it when you’re back. Sign out\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "8 M lets us in",
+  "pass": true,
+  "detail": "week days 7 · \"142 TALON Sync · slow ⋯ LEGEND — COLOURS & FLAGS Monday Jul 13 · Today DRAFT 4 X\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "8 M's Users list unchanged (every sign-in dot, the head count)",
+  "pass": true,
+  "detail": "Ranger \"Can sign in\" · PEOPLE · 71 → PEOPLE · 71 · changed none"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "8 P1: Admin → Data \"Clear edit history…\" for today, its confirmation completed",
+  "pass": true,
+  "detail": "asked \"Tap again to clear 6 entries\" · then \"Cleared 6 entries\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "8 raw store: M's and P2's records unchanged by P1's clear (key counts, every value)",
+  "pass": true,
+  "detail": "M 394→394 keys, changed none · P2 380→380, changed none · P1's own changed 8 (space:pr-1:raptor:settings/elog:mxakime7fgb4.000001, space:pr-1:raptor:settings/elog:mxakg0gnxnmn.000001, space:pr-1:raptor:settings/elog:mxaki2vxku9i.000001)"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "8 M's and P2's day notes unchanged after reloads",
+  "pass": true,
+  "detail": "M \"MAIN FIVE\" (was \"MAIN FIVE\") · P2 \"EP: ENGINE FIRE ON TAKE OFF\" (was \"EP: ENGINE FIRE ON TAKE OFF\")"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "9 P1: each page opens from the top bar",
+  "pass": true,
+  "detail": "editsched, viewsched, inputs, leavewar, tracker, logic, admin"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "9 P1: no page error or failed download on the round",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "no page error or failed download in the whole run",
+  "pass": false,
+  "detail": "download failed HEAD http://localhost:4371/Raptor/pr/2/index.html Load request cancelled (the deliberately blocked Tracker download left out: 1)"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "RECORD the closed-preview check's HEADs reported aborted after their answer",
+  "pass": null,
+  "detail": "0"
+ }
+]

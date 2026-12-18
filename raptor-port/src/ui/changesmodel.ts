@@ -25,8 +25,10 @@ import { ridKey, posKey } from '../engine/rowids'
 import { PEOPLE } from '../engine/people'
 import { INPUTS, idsOf, inpById, inpLabel, leadOf } from '../engine/inputs'
 import { namesOf } from './inputscal-model'
-import { dayApproved, approvedDays } from '../engine/publish'
+import { dayApproved, approvedDays, signShown, SIGN_ROLES, SCHED } from '../engine/publish'
 import { inVersionLook } from './html'
+import { getVersion } from '../state/store'
+import { isCommitting } from '../command'
 
 export type CLine = {
   rows: ELogRow[]; seqs: number[]; t: number; pid: string | null; who: string
@@ -52,7 +54,9 @@ type IsNew = (r: ELogRow) => boolean
 /* the lines on any of `dates`, NEWEST FIRST, a move paired into one */
 export function linesFor(dates: string[], isNew: IsNew = r => isNewToMe(r)): CLine[] {
   const want = new Set(dates)
-  const rows = ELOG.rows.filter(r => [...want].some(d => rowTouches(r, d)))      // oldest first, in number order
+  return linesOf(ELOG.rows.filter(r => [...want].some(d => rowTouches(r, d))), isNew)      // oldest first, in number order
+}
+function linesOf(rows: ELogRow[], isNew: IsNew): CLine[] {
   const out: CLine[] = []
   for (let i = 0; i < rows.length; i++) {
     const a = rows[i]!, b = rows[i + 1]
@@ -400,35 +404,217 @@ export function whoEntry(l: CLine, week: boolean, days?: string[]): Entry {
   return { ...e, title: withDay(e.title, e.date, week) }
 }
 
-/* per calendar day of the loaded week: { fresh: new to you, all: every line } — in LINES */
+/* ---- THE COUNTS READ THE NET CHANGE ([DRAFT-COUNT-AFTER-UNDO] — his D3461, D3462; D118 and D170: a move counts one, a
+   thing put back nothing). The plan: docs/superpowers/plans/2026-12-11-draft-count-after-undo.md, read by a fresh Fable
+   first (its F1–F4 taken: docs/superpowers/briefs/2026-12-11-draft-count-plan-fable-read.md). Every list in the changes
+   window still shows every line (linesFor — D338 (4)); only the COUNTS — the day's chip, the board's day line, the
+   picker's gold dots, the admin's clock number, the OG tag — read the net change:
+   1. a step undone now counts nothing, nor do the Undo and Redo lines themselves: over the whole history, oldest first,
+      an Undo's line marks the steps it names and a Redo's unmarks them (engine/editlog.ts `rv`, `steps`, `step`);
+   2. of the lines left on a day, a place whose first "from" is its last "to" changed nothing — a man moved and dragged
+      back, a time typed and typed back — and its lines drop out; only what came after the day's newest publish is netted
+      (before it, the issued version is the day's baseline: a man put on, published, then taken off is a change — F2);
+   3. what is left pairs into moves as the window's lines do, and is counted in lines.
+   What is NEW TO YOU is the same net change worked out over the lines new to you alone, so a change you have seen, then
+   put back by someone else, is still new (F3); a change and its Undo, or a move put back, made by someone else and never
+   seen in between, leaves nothing new — no "N new", no gold dot (D3462). A line kept before these marks existed (demo
+   data only, D56) counts as it always did. */
+const EMPTY = (v: string) => (v === '—' ? '' : v || '')
+/* the steps undone now */
+function undoneSteps(): Set<string> {
+  const out = new Set<string>()
+  for (const r of ELOG.rows) {
+    if (r.rv === 'undo') for (const s of r.steps || []) out.add(s)
+    else if (r.rv === 'redo') for (const s of r.steps || []) out.delete(s)
+  }
+  return out
+}
+/* a sign-off box's own line on a day of the loaded week, after the day's netting point (ui/oilsign.ts writeSign — "Signed ·
+   CUR CK · Ace", "Sign-off cleared · CUR CK"; ui/interactions.ts — "Sign-offs cleared", every box): its day, its box ('' for
+   every box) and whether it signs. Any other line, or a box the app does not know, is null — it counts as it always did */
+function signLine(r: ELogRow, wkDates: string[], cut: Map<string, number>): { di: number; role: string; signed: boolean } | null {
+  if (r.key || r.sect !== 'day' || !r.date || r.end || r.seq <= (cut.get(r.date) ?? 0)) return null
+  const di = wkDates.indexOf(r.date)
+  if (di < 0) return null
+  if (r.lbl === 'Sign-offs cleared') return { di, role: '', signed: false }
+  const signed = r.lbl.startsWith('Signed · '), cleared = r.lbl.startsWith('Sign-off cleared · ')
+  if (!signed && !cleared) return null
+  const rest = r.lbl.slice(signed ? 'Signed · '.length : 'Sign-off cleared · '.length)
+  const role = (SIGN_ROLES as any[]).find(x => (signed ? rest.startsWith(x[1] + ' · ') : rest === x[1]))
+  return role ? { di, role: role[0], signed } : null
+}
+/* a publish's own line (state/changelines.ts boundaryLines): the day's issued version starts here */
+const isPublishLine = (r: ELogRow) => !r.key && r.sect === 'day' && r.lbl.startsWith('Published — ')
+/* the version a publish line issues, and the one a withdrawal line takes back (the same writer: "Published — the
+   Original" / "Published — AL1"; "The Original withdrawn" / "AL1 withdrawn") — '' for any other line */
+const publishVer = (r: ELogRow) => (isPublishLine(r) ? r.lbl.slice('Published — '.length).toLowerCase() : '')
+const withdrawVer = (r: ELogRow) => (!r.key && r.sect === 'day' && /^(The Original|AL\d+) withdrawn$/.test(r.lbl) ? r.lbl.slice(0, -' withdrawn'.length).toLowerCase() : '')
+/* a note's public / scheduler-only switch (state/changelines.ts, sched.notePub): "<note> · view-only", public ↔ scheduler-only */
+const PUB_VALS = ['public', 'scheduler-only']
+const isPubSwitch = (r: ELogRow) => !!r.key && !isPersonKey(r.key) && r.lbl.endsWith(' · view-only') && PUB_VALS.includes(r.from) && PUB_VALS.includes(r.to)
+function netRows(dates: string[], undone: Set<string>, keep: (r: ELogRow) => boolean): ELogRow[] {
+  const rows = ELOG.rows.filter(r => dates.some(d => rowTouches(r, d)) && !r.rv && !(r.step && undone.has(r.step)) && keep(r))
+  const want = new Set(dates)
+  /* THE NETTING POINT: the day's newest publish still standing. A publish taken back by Undo is no cut — the day is not
+     published again (chat 345's walk, W2-1; Fable's M1); nor is one withdrawn by the day's Unpublish button (R1 of chat
+     346's reads — Opus 1, Fable F1: the Unpublish left the withdrawn publish as the cut, and "a man put on, four
+     sign-offs, published, unpublished" read "7 changes" where its Undo reads "1"). Oldest first, per day, a stack of the
+     publishes standing: a withdrawal takes off the newest of its own version ("The Original withdrawn" takes "Published —
+     the Original"), so a withdrawn amendment puts the cut back on the version before it. A publish and its withdrawal are
+     a thing put back (D3461): both lines count nothing (the writer's reading, put to him) */
+  const stacks = new Map<string, { ver: string; r: ELogRow }[]>(), spent = new Set<ELogRow>()
+  for (const r of ELOG.rows) {
+    if (!r.date || !want.has(r.date) || (r.step && undone.has(r.step))) continue
+    const ver = publishVer(r)
+    if (ver) { stacks.set(r.date, [...(stacks.get(r.date) || []), { ver, r }]); continue }
+    const wv = withdrawVer(r)
+    if (!wv) continue
+    const st = stacks.get(r.date) || []
+    for (let i = st.length - 1; i >= 0; i--) if (st[i]!.ver === wv) { spent.add(st[i]!.r); spent.add(r); st.splice(i, 1); break }
+  }
+  const cut = new Map<string, number>()
+  for (const [d, st] of stacks) if (st.length) cut.set(d, st[st.length - 1]!.r.seq)
+  const byPlace = new Map<string, ELogRow[]>()
+  for (const r of rows) {
+    if (!r.key || r.seq <= (cut.get(r.date || '') ?? 0)) continue
+    /* a note's words and its public / scheduler-only switch ride one key (state/changelines.ts, sched.notePub): netted
+       together, a real change of words could count nothing — so the switch nets apart (R5 of chat 346's reads) */
+    const k = `${r.date}|${r.key}${isPubSwitch(r) ? '|pub' : ''}`
+    byPlace.set(k, [...(byPlace.get(k) || []), r])
+  }
+  /* a place that changed nothing drops out; one that changed is ONE change, from its first "from" to its last "to" (its
+     last line standing for it — a man put on, moved off and dragged back on is "put on", once) */
+  const swap = new Map<ELogRow, ELogRow | null>()
+  for (const rs of byPlace.values()) {
+    const first = rs[0]!, last = rs[rs.length - 1]!
+    if (EMPTY(elogVal(first, 'from')) === EMPTY(elogVal(last, 'to'))) { rs.forEach(r => swap.set(r, null)); continue }
+    if (rs.length < 2) continue
+    rs.forEach(r => swap.set(r, null))
+    /* …but a place a man LEFT, that another man later CAME INTO, keeps its first line (him off) and its last (the other
+       on) as they are: each is half of a move whose other half stands on another place, and pairs with it below — joined
+       into one "him → the other" line, both moves fell apart and two moves read "3 changes" (W1-3 of chat 345's walk;
+       D118: a move counts one) */
+    const leftFirst = !!EMPTY(elogVal(first, 'from')) && !EMPTY(elogVal(first, 'to'))
+    const cameLast = !EMPTY(elogVal(last, 'from')) && !!EMPTY(elogVal(last, 'to'))
+    if (leftFirst && cameLast) { swap.set(first, first); swap.set(last, last); continue }
+    swap.set(last, { ...last, from: first.from })
+  }
+  /* A SIGN-OFF BOX COUNTS AS IT STANDS NOW (F4 of chat 345's walk — W2-1, W3-1.6; his D3461: a thing put back counts
+     nothing). A sign-off's line names no place, so the netting above never reaches it; and the app empties the boxes itself
+     — a publish spends them, and a publish's Undo clears them so the day is signed again before it goes out
+     (state/sched-commit.ts schedPostRestore, GU5-005) — writing no line. A day's boxes start empty after its newest
+     publish (or on a day never published), so each box's lines after that netting point are ONE change while the box is
+     signed now (its last "Signed" line standing for it) and none while it is empty: signed and cleared, or cleared by the
+     Undo of a publish, is nothing; signed by one man and re-signed by another, one. "Signed now" is what the box SHOWS
+     (engine/publish.ts signShown): a sign-off the day's content has since moved out from under reads empty and must be
+     signed again, so it counts nothing until the content is put back. Only the loaded week's boxes are read (the
+     sign-off record is that week's, the unit in view's — engine/editlog.ts keeps only its lines); a line before the
+     netting point counts as it always did. */
+  const wkDates = weekDates(CURWEEK)
+  const lastSigned = new Map<string, ELogRow>()
+  const shown = new Map<number, Record<string, string>>()
+  for (const r of rows) {
+    const s = signLine(r, wkDates, cut)
+    if (!s) continue
+    swap.set(r, null)
+    if (!s.signed) continue
+    let box = shown.get(s.di)
+    if (!box) { const b: Record<string, string> = signShown(s.di); shown.set(s.di, b); box = b }
+    if (box[s.role]) lastSigned.set(`${s.di}|${s.role}`, r)
+  }
+  for (const r of lastSigned.values()) swap.set(r, r)
+  for (const r of rows) if (spent.has(r)) swap.set(r, null)   // a publish withdrawn, and its withdrawal: nothing (above)
+  if (!swap.size) return rows
+  const out: ELogRow[] = []
+  for (const r of rows) { const s = swap.has(r) ? swap.get(r) : r; if (s) out.push(s) }
+  return out
+}
+/* the net lines on `dates` — every one, and those new to you */
+function netLines(dates: string[], isNew: IsNew, undone = undoneSteps()): { all: CLine[]; fresh: CLine[] } {
+  return {
+    all: linesOf(netRows(dates, undone, () => true), isNew),
+    fresh: linesOf(netRows(dates, undone, isNew), isNew),
+  }
+}
+
+/* per calendar day of the loaded week: { fresh: new to you, all: every change } — in LINES, the net change */
 export function dayCounts(isNew: IsNew = r => isNewToMe(r)): Record<string, { fresh: number; all: number }> {
   const out: Record<string, { fresh: number; all: number }> = {}
+  const undone = undoneSteps()
   for (const d of weekDates(CURWEEK)) {
-    const ls = linesFor([d], isNew)
-    out[d] = { fresh: ls.filter(l => l.fresh).length, all: ls.length }
+    const n = netLines([d], isNew, undone)
+    out[d] = { fresh: n.fresh.length, all: n.all.length }
   }
   return out
 }
 /* ONE DAY'S COUNTS for the day's chip (ui/html.ts dayStatHTML — drawn on every render of every day heading), memoised
    on everything that can change them: the history (its next number and its length — a sweep shortens it), the seen
-   record, the loaded week and who is looking */
+   record, the loaded week, who is looking, and the sign-off boxes AS SHOWN on the loaded week's days (the netting reads
+   them — signShown — and they empty with no line written: a publish's Undo, schedPostRestore, R10 of chat 346's reads;
+   and a box whose day's content moved out from under it, such as a ground row reordered with ▲/▼, which writes no line
+   and leaves the stored box as it was — N2 of chat 351's fix read).
+   THE BOXES AS SHOWN ARE WORKED OUT ONCE PER CHANGE OF THE STORE, not on every read of the key (S5 of chat 352's fix
+   read — a fresh Opus reader's F5): each look reads signShown → the content binding (publish.ts currentBind: digest,
+   pending comparison, OIL evidence) for all seven days, and the key is read by every day heading's chip — each in its
+   own day's read pass, which shares nothing with the next day's — and by the top bar's icon outside any pass; with a
+   week signed that was about 45% of a week's paint. The look is kept until the store's version moves (state/store.ts —
+   every change of the scheduler's store ends in a notify, the edits that write no line too: an engine edit's markEdit
+   asks HOOKS.renderStatus, which notifies, so a ground row's ▲/▼ moves it), or the history's place, the loaded week, the
+   stored boxes and their bindings, or the day objects (a preview's snapshot swap, publish.ts withDaySnap, puts another
+   object in DAYS); and it is never kept while a command is in flight — its notify is held to its end
+   (command/commit.ts deferEffect), so the version has not moved yet, and a refused one is rolled back with no notify. */
 let MEMO = { k: '', v: {} as Record<string, { fresh: number; all: number }>, week: -1 }
-const memoKey = () => `${ELOG.next}|${ELOG.rows.length}|${SEEN_VER}|${CURWEEK}|${me() || ''}`
+/* the STORED boxes, read on every look — each role's name and the binding object it signed (setSign writes a fresh one,
+   signClear and stripSign take it away), so an engine call that empties a stored box with no notify of its own
+   (publish.ts signClear — its callers wrap it in a command that notifies at its end, but it can be called bare) still
+   moves the key. Compared by value and by object, never as a JSON string: the bindings carry the pending comparison, and
+   a week's run to some 80,000 characters */
+const storedBoxes = (n: number): unknown[] => {
+  const s: any = SCHED.sign || {}, b: any = SCHED.signBind || {}, out: unknown[] = [s, b]
+  for (let di = 0; di < n; di++) { const g = s[di], x = b[di]; out.push(g, x); for (const r of SIGN_ROLES as any[]) out.push(g && g[r[0]], x && x[r[0]]) }
+  return out
+}
+const sameAll = (a: unknown[], b: unknown[]) => a.length === b.length && a.every((x, i) => x === b[i])
+let SHOWN = { ver: -1, next: -1, len: -1, wk: '' as unknown, st: [] as unknown[], days: [] as unknown[], v: '' }
+const shownBoxes = (): string => {
+  const days = weekDates(CURWEEK), ver = getVersion(), busy = isCommitting(), st = storedBoxes(days.length)
+  if (!busy && SHOWN.ver === ver && SHOWN.next === ELOG.next && SHOWN.len === ELOG.rows.length && SHOWN.wk === CURWEEK
+    && sameAll(SHOWN.st, st) && sameAll(SHOWN.days, DAYS)) return SHOWN.v
+  const v = days.map((_, di) => { const b: Record<string, string> = signShown(di); return (SIGN_ROLES as any[]).map(r => b[r[0]] || '').join(',') }).join('|')
+  if (!busy) SHOWN = { ver, next: ELOG.next, len: ELOG.rows.length, wk: CURWEEK, st, days: DAYS.slice(), v }
+  return v
+}
+const memoKey = () => `${ELOG.next}|${ELOG.rows.length}|${SEEN_VER}|${CURWEEK}|${me() || ''}|${shownBoxes()}`
 export function chgDayCounts(di: number): { fresh: number; all: number } {
   const k = memoKey()
   if (MEMO.k !== k) MEMO = { k, v: dayCounts(), week: -1 }
   const d = weekDates(CURWEEK)[+di]
   return (d && MEMO.v[d]) || { fresh: 0, all: 0 }
 }
+/* does the day hold any line of the history at all, whatever its net count — so a heading whose count went back to
+   nothing (a change and its Undo) keeps the count's room and nothing under it moves ([DRAFT-COUNT-AFTER-UNDO]: on his
+   iPhone the chip sits on a line of its own, and losing it moved the board under the person's finger at an Undo — the
+   board's own test, e2e/board-undo-land.spec.ts, D672). Before the net count, a day with lines always showed one. */
+let LINES = { k: '', v: new Set<string>() }
+export function chgDayHasLines(di: number): boolean {
+  const k = memoKey()
+  if (LINES.k !== k) {
+    const v = new Set<string>(), days = weekDates(CURWEEK)
+    for (const r of ELOG.rows) for (const d of days) if (rowTouches(r, d)) v.add(d)
+    LINES = { k, v }
+  }
+  const d = weekDates(CURWEEK)[+di]
+  return !!d && LINES.v.has(d)
+}
 
 /* the admin's icon: what is new to you across the loaded week, a line once. Read on every render of the top bar, so the
    everyday reading (who is looking now) is kept with the chips' counts (Fable's final read, F6); a test's own reading
    is worked out fresh. */
 export function weekNew(isNew?: IsNew): number {
-  if (isNew) return linesFor(weekDates(CURWEEK), isNew).filter(l => l.fresh).length
+  if (isNew) return netLines(weekDates(CURWEEK), isNew).fresh.length
   const k = memoKey()
   if (MEMO.k !== k) MEMO = { k, v: dayCounts(), week: -1 }
-  if (MEMO.week < 0) MEMO.week = linesFor(weekDates(CURWEEK)).filter(l => l.fresh).length
+  if (MEMO.week < 0) MEMO.week = netLines(weekDates(CURWEEK), r => isNewToMe(r)).fresh.length
   return MEMO.week
 }
 /* the rows of the loaded week, for the window's "Mark all as seen" and the chip's memo */
@@ -454,7 +640,8 @@ function ogSet(): Set<string> {
   const set = new Set<string>()
   if (who) {
     const days = weekDates(CURWEEK)
-    for (const l of linesFor(days)) {
+    /* the net change new to you (the counts above): a man put on and taken off again, or a change undone, wears no tag */
+    for (const l of netLines(days, r => isNewToMe(r)).fresh) {
       if (!l.fresh || !l.key || !isPersonKey(l.key) || l.date == null) continue
       const di = days.indexOf(l.date)
       if (di < 0 || dayApproved(di)) continue

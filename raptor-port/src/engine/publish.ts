@@ -8,7 +8,7 @@ import { logEdit } from './editlog'
 import { ridKey, posKey, ridWriteKey, ensureRowIds, RID_BOOK_VERSION } from './rowids'
 import { canonicalDiff, canonicalUnits, digest } from './canonical'
 import type { DeltaEntry, PendUnit } from './canonical'
-import { isOD, INPUTS, inputsOnDay, inputsOnFirstDay, inpId, inputCoversDate, inpDetailKey, frozenInputMatch, stableJson, idsOf, namedOf, goesOnProg } from './inputs'
+import { isOD, INPUTS, inputsOnDay, inputsOnFirstDay, inpId, inputCoversDate, inpDetailKey, frozenInputMatch, stableJson, idsOf, namedOf, goesOnProg, sansDayView, isSansAvail } from './inputs'
 import { CURWEEK, isStandalone } from './waves'
 import { groundOrder } from './order'
 import { dayIso, verId, parseVerId, verSeq, verSeqLabel, isValidVerId } from './verid'
@@ -18,7 +18,7 @@ import { inputProtected, weekLockReason, anyUnreadableWeek } from './quarantine'
 import { rosterIds, dayRuleVals } from './faceattrs'
 import { rosterOf, rosterToday, homeUnitOf } from './roster'
 import { UNIT } from './unitview'
-import { oilEvidence, oilEvidenceKey, oilSignKey, oilKeyNoMem, oilDecisionsKey, oilKeyBeforeStand, oilUpgradeMovedMoney, oilMovedInputsOnly, oilRuleShift, oilShiftKey, oilKeptVals, oilValsSame } from './oilev'
+import { oilEvidence, oilEvidenceKey, oilSignKey, oilKeyNoMem, oilDecisionsKey, oilKeyBeforeStand, oilUpgradeMovedMoney, oilMovedInputsOnly, oilRuleShift, oilShiftKey, oilKeptVals, oilValsSame, oilAnsKept, oilAnsAtSign } from './oilev'
 import { oilRuleValsNow } from './oil'
 
 /* the reference calls straight into the UI here; the engine routes those four
@@ -577,7 +577,9 @@ export function dayInputsFrozen(di:any):any{di=+di;
   const dt=(DAYS[di]||{}).dt, out:any={};
   if(dt==null)return out;
   /* the schedule in view's own requests only: a version of 142's day freezes no 149 filing (multi-squadron step 3) */
-  inputsOnDay(UNIT,dayIso(CURWEEK,di)).forEach((inp:any)=>{ if(inputCoversDate(inp,dt))out[inpId(inp)]=JSON.parse(JSON.stringify(inp)); });
+  /* …a SANS record as the day shows it: only its men SANS that day (Astra's read #1, chat 152 — D2341) */
+  const iso=dayIso(CURWEEK,di);
+  inputsOnDay(UNIT,iso).forEach((inp:any)=>{ if(inputCoversDate(inp,dt))out[inpId(inp)]=JSON.parse(JSON.stringify(sansDayView(inp,iso))); });
   return out;}
 /* ---- Phase 2: the FILING FINGERPRINT (P2-R3-01 / P2-R4-01) ------------------
    The publication delta has a fourth axis — input filings — that day content
@@ -663,7 +665,9 @@ function filingDelta(di:any,issuedFil:any):DeltaEntry[]{
    not merely its block. Guessing it from `acc` made a cancelled row key
    `active` on the issued side and `cx` live, which offered an amendment on a
    day the money already agreed was unchanged. */
-function oilDelta(di:any,issuedDay:any):DeltaEntry[]{
+/* `ev`: the live day's evidence to compare, where a caller reads it another way — the signature's copy of the pending
+   comparison reads the answers to questions open at signing as unanswered (pendingKeyAtSign, his D2868) */
+function oilDelta(di:any,issuedDay:any,ev?:any):DeltaEntry[]{
   const w=(issuedDay||{}).oilev;
   /* CAN THE TWO SIDES BE COMPARED ON MEMBERSHIP AT ALL ([OIL-SEATS-CAN-EARN]
      step 9b)? Only where the issued side actually recorded it. A block frozen
@@ -675,7 +679,7 @@ function oilDelta(di:any,issuedDay:any):DeltaEntry[]{
      An older EARNING block did record membership, so it is still compared on
      it — that signal is real and predates this step. */
   const mem=!!(w&&(w.mem||w.earns));
-  const now=oilEvidenceKey(oilEvidence(di),DAYS[+di],mem), was=oilEvidenceKey(w,issuedDay,mem);
+  const now=oilEvidenceKey(ev||oilEvidence(di),DAYS[+di],mem), was=oilEvidenceKey(w,issuedDay,mem);
   return (now===was?[]:[{addr:`oil:${+di}`,kind:'oil',from:was,to:now} as DeltaEntry]).concat(oilRuleDelta(di,issuedDay));}
 /* …AND THE LOGIC VALUES THE VERSION'S OIL WAS WORKED OUT FROM ([OIL-WORK-START] — owner, D592 (4), 5 Oct 26: "a published
    day keeps the OIL it went out with"). The version keeps them (oilev.ts — the block's `rv`) and its OIL goes on being
@@ -820,10 +824,20 @@ export function dayPeopleAttrs(d:any,inp?:any,iso?:any):any{const out:any={};
    flew keeps his puck"); on or after it he is taken off the working copy, and THAT seat is the one change (D109, D113 —
    one pending change, not a second "posted out" line). The ONE function the pending count (warnDelta) and the pending
    list (ui/pendlist.ts) both read, so the two always agree. */
-export function peopleAttrsNow(pa:any,iso?:any):any{const out:any={};
+/* `snap` (the version the record came from, where the caller has it): ONE ACT, ONE CHANGE (D109, D113 — the fresh Opus
+   re-read's open check, chat 154): a man on the issued day ONLY through SANS availability, whose day has since stopped
+   being SANS (his posting moved later — D2341), is hidden from that availability, and the availability's own line says
+   so; his "SANS yes → no" is that same act, so it is not compared a second time. A man named on the day keeps it. */
+export function peopleAttrsNow(pa:any,iso?:any,snap?:any):any{const out:any={};
+  let named:any=null;
+  const onlySansAvail=(id:any)=>{ if(!snap)return false;
+    if(named==null)named=dayPeopleAttrs(snap.d,null,iso); if(named[id])return false;
+    const recs=Object.values(snap.inp||{}).filter((r:any)=>r&&namedOf(r).some((e:any)=>e&&String(e.p)===String(id)));
+    return recs.length>0&&recs.every((r:any)=>isSansAvail(r.type)); };
   Object.keys(pa||{}).forEach((id:any)=>{ const p=(PEOPLE as any)[id];
     if(p&&p.deleted){ out[id]=pa[id]??null; return; }
     const a:any=attrsOf(p,iso);
+    if(a&&pa[id]&&pa[id].san===true&&a.san===false&&onlySansAvail(id))a.san=true;
     /* a crowd-only man was kept with no "posted out" (dayPeopleAttrs, D327): it is not compared for him */
     /* (the SANS tick needs no such exception since D2313: it is read on the day's own date for everyone — attrsOf — so a
        man who became SANS after the day, named on it or behind a crowd, reads as the version kept him. Fable's OIL read
@@ -856,7 +870,9 @@ export function warnMsgKey(msg:any,cs:any):string{let m=String(msg||'');
 export function warnSliceKey(w:any,cs?:any):string{
   if(!w)return '';
   const names=cs||w.cs||warnCallsigns(w);
-  const warns=((w.byDay&&w.byDay.warns)||[]).map((x:any)=>stableJson({...x,msg:warnMsgKey(x.msg,names)})).sort();
+  /* a SANS line's note words (`crewWhy`, owner D2753) are never compared: they name a posting's start while it has not
+     run and the line does not, so a posting running would read as "warnings on this day changed" (chat 208's reads) */
+  const warns=((w.byDay&&w.byDay.warns)||[]).map((x:any)=>{ const {crewWhy,...r}=x; void crewWhy; return stableJson({...r,msg:warnMsgKey(r.msg,names)}); }).sort();
   /* the next-day crew-rest / run mark is not compared — it stays live (owner, D183) */
   return stableJson({warns,sev:w.sev||{},chip:w.chip||{},dash:w.dash||{}});}
 const WKEY=new WeakMap<any,string>();
@@ -877,7 +893,7 @@ function warnDelta(di:any):DeltaEntry[]{di=+di;
   /* the PRINTED value only (D186): the version keeps every setting since D2005, but a change of one it does not print
      never reads pending by itself — the day is judged by the one it kept */
   const pa=snap.pa?stableJson(snap.pa):'', rv=cmpRv?stableJson({briefLead:snap.rv.briefLead}):'';
-  const paNow=snap.pa?stableJson(peopleAttrsNow(snap.pa,dayIso(CURWEEK,di))):'', rvNow=cmpRv?stableJson(faceRuleVals(snap.d)):'';
+  const paNow=snap.pa?stableJson(peopleAttrsNow(snap.pa,dayIso(CURWEEK,di),snap)):'', rvNow=cmpRv?stableJson(faceRuleVals(snap.d)):'';
   const was=storedWarnKey(snap.w)+'\n'+pa+'\n'+rv, k=liveWarnKey(now)+'\n'+paNow+'\n'+rvNow;
   return k===was?[]:[{addr:`warn:${di}`,kind:'warn',from:fp(was),to:fp(k)}];}
 /* ---- A WARNING HIDDEN ON A PUBLISHED DAY WAITS FOR THE NEXT AMENDMENT ([WARN-HIDE-KEPT], owner D471, 1 Oct 26 — "2. Waits")
@@ -1157,14 +1173,13 @@ export function dayVersions(di:any){di=+di;
    sequence's per-day label ('Original', 'AL1' …). Draft ('d:<id>') vers are
    relabelled by drafts.ts:draftVerLabel BEFORE they reach here. */
 export function verLabel(ver:any){return ver==='live'?'Live':verSeqLabel(verSeq(ver));}
-/* AL1 cyan · AL2 amber · AL3 bright green · AL4 white · AL5 purple · AL6 pink ·
-   AL7 orange. Every entry has to read as an ALn tag in dark ink (#08131b) on top
-   of itself, so the ramp stays light and saturated — the old AL5 magenta (#C21E93)
-   was too dark for its own tag. Orange moved 6→7 to make room for the pink; it
-   stays off green so it can never be misread as AL3, and it is the last entry,
-   which alColor() also hands to any AL past the palette.
-   Must stay in step with the [data-alc="n"]{--alc:…} rules in the stylesheet. */
-export const AL_COLORS:any[]=['','#3BC6E8','#E5C24A','#3DE86B','#FFFFFF','#B388FF','#FF7FC4','#E5872B'];
+/* HIS SEVEN ([AL-LOOK], D2619, 26 Nov 26 — the try-out's swatches he tapped in): AL1 lemon · AL2 orange · AL3 mint ·
+   AL4 lilac · AL5 green · AL6 azure · AL7 pink. AL2 stays orange though Personal Inputs shares it (D2738); AL5 stays
+   green (D2736); no colour-blind switch (D2735). Pink is the last entry, which alColor() also hands to any AL past the
+   palette: AL8 and every later one share AL7's pink (D2619, D2982 — set aside D362's "AL7's orange"). Every entry
+   still reads under dark ink (#08131b), the version tag's letters (publish.test.ts holds 4.5:1).
+   Must stay in step with the [data-alc="n"]{--alc:…} rules in the stylesheet (ui/al-colours-css.test.ts holds it). */
+export const AL_COLORS:any[]=['','#F8F337','#FF9548','#4FEBC8','#D9B3FF','#3DE86B','#19AFFE','#FF7FC4'];
 export function alColor(n:any){return AL_COLORS[n]||AL_COLORS[AL_COLORS.length-1];}
 export function pendCount(){return Object.keys(SCHED.pending).length;}
 /* alAttr runs per cell on every repaint — thousands of calls — so its
@@ -1337,6 +1352,24 @@ export function markEdit(key?:any,was?:any,now?:any){
   renderStatus();
   histPush();
 }
+/* THE VERSION ON SCREEN, for "which published marks are older" ([AL-LOOK] step 2 — his D2618, D2970, D2971; the rule
+   table: docs/superpowers/briefs/2026-12-01-al-look-step2-table-fable.md). A day's newest amendment is the sequence of
+   the version DRAWN for it, never worked out from the marks present (D2971 — an AL that marks nothing leaves every
+   earlier mark older): inside a snapshot swap (ui/html.ts withDaySnap — the issued face, a look back on the week or the
+   board) the swap's own version, which a look back draws as its newest (D2970); outside one, the day's current
+   version. The swap hands its version here, set and restored in its own try/finally: dayCurVer reads the LIVE book,
+   which the swap does not replace, so inside a look at AL1 it would answer AL3 and draw AL1's changes as older. A plan
+   ('d:<id>') or no version (a draft day) gives null, and null flags nothing. Outside a swap the lookup is remembered
+   once per day per read pass (passMemo, keyed by the day AND its day object), never once per cell — alAttr runs
+   thousands of times a paint (performance.md Part 1) — and never inside a swap, whose version is already in hand. */
+/* one version per DAY, never one slot: a face for Tuesday opened inside a look at Monday keeps Monday's look (the
+   step-2 check's note 1 — one slot made Monday's marks read the live version there) */
+let FACE:any=null;
+export function withFaceVer<T>(di:any,ver:any,fn:()=>T):T{const o=FACE;
+  FACE=Object.assign({},o,{[+di]:(typeof ver==='string'&&isValidVerId(ver))?verSeq(ver):null});
+  try{return fn();}finally{FACE=o;}}
+function faceSeq(di:any){di=+di;if(FACE&&(di in FACE))return FACE[di];
+  return passMemo('fs',di,()=>{const v=dayCurVer(di);return v==null?null:verSeq(v);});}
 /* the per-item amendment mark, emitted straight into the renderer's HTML.
    A pending edit on a PUBLISHED day is different from draft work: publishing a
    day clears its pending marks (the day goes out as it stands), so anything
@@ -1344,6 +1377,26 @@ export function markEdit(key?:any,was?:any,now?:any){
    also get data-aln — the per-day sequence they will go out as (nextSeq(di)) —
    so the edit surfaces can paint them in that AL's colour before it exists
    (owner request, Aug 26; the view page ignores the attribute). */
+/* [AL-LOOK] THE FIX LIST'S ITEM 7 (1 Dec 26; his D2975, D3011) — EVERY MARKED PLACE OF A LIST. A list of places (a row's
+   extras `….x<n>`, a sim's passengers `….pax.<n>`) is trimmed at its end when a place is emptied (slots.ts), so an
+   emptied place's mark can sit past the list's length — and not only right after it: a place before it may carry none.
+   The indices the book (the issued marks and the waiting ones) holds under the list's prefix, read off ONE index of the
+   day's book built once per day per paint (passMemo, keyed by the day on screen, so a look back reads its own book);
+   ascending. The caller asks alAttr of each, as before. Nothing at all while the book is empty. */
+export function bookTail(prefix:any):number[]{
+  if(bookEmpty())return [];
+  const di=keyDay(String(prefix)+'0');
+  const ix=passMemo('bt',di,()=>{const m=new Map<string,Set<number>>();
+    for(const src of [SCHED.changes,SCHED.pending])for(const k of Object.keys(src||{})){
+      if(keyDay(k)!==di)continue;const mm=/^(.*\D)(\d+)$/.exec(k);if(!mm)continue;
+      const s=m.get(mm[1])||new Set<number>();s.add(+mm[2]);m.set(mm[1],s);}
+    return m;});
+  const bp=ridKey(String(prefix)+'0',DAYS).replace(/0$/,'');
+  return [...(ix.get(bp)||[])].sort((a,b)=>a-b);}
+/* a published mark of ALn on a day, older or newest by the version on screen (faceSeq) — alAttr's own string, and the
+   one ui/html.ts itMarks gives an in-time line changed at an earlier amendment than its key's latest (the fix reads'
+   case A, 1 Dec 26) */
+export function alcAttr(di:any,n:any){const f=faceSeq(di);return (f!=null&&+n<f)?` data-alc="${n}" data-alo="1" title="Changed at AL${n}"`:` data-alc="${n}" title="Changed at AL${n}"`;}
 export function alAttr(key:any){
   if(!key)return '';
   /* THE OG TAG ([DRAFT-PENDING] — D172): a change new to the viewer, on a day not yet published (the hook answers
@@ -1357,7 +1410,9 @@ export function alAttr(key:any){
   if(bookEmpty())return '';
   key=ridKey(key,DAYS);
   const n=SCHED.changes[key];
-  if(n)return ` data-alc="${n}" title="Changed at AL${n}"`;
+  /* [AL-LOOK] (D2618): a mark of an amendment OLDER than the version on screen for its day gains data-alo — the line
+     is the newest's alone; a newest mark's string stays exactly as it was */
+  if(n)return alcAttr(keyDay(key),n);
   if(SCHED.pending[key]){
     /* an amendment mark only means something once the day is PUBLISHED — it says
        "this differs from the issued document". On a still-draft day nothing has
@@ -1367,10 +1422,39 @@ export function alAttr(key:any){
        (data-aln, painted in that AL's colour on the edit surfaces); draft day →
        NO mark. History still finds the cell by its own key + the edit log, not by
        this attribute, so the changes list and hover are unaffected. */
-    if(dayApproved(keyDay(key))){const x=nextSeq(keyDay(key));return ` data-alp="1" data-aln="${x}" title="Edited — goes out as AL${x}"`;}
+    /* the next amendment's number walks the whole amendment list: worked out once per day per paint, never per waiting
+       cell (the fix list's item 9, 1 Dec 26; outside a paint, fresh as before) */
+    if(dayApproved(keyDay(key))){const di=keyDay(key),x=passMemo('ns',di,()=>nextSeq(di));return ` data-alp="1" data-aln="${x}" title="Edited — goes out as AL${x}"`;}
     return '';
   }
   return '';
+}
+/* [AL-LOOK] HIS D3013 (30 Nov 26, narrows D1784): A REQUEST ONCE ITS AMENDMENT HAS GONE OUT is marked as any change of
+   that amendment. An input's change files no cell key, so the book of marks holds none for it; the amendment that
+   carried it is read from the day's issued amendments up to the version on screen — the last whose frozen record
+   (`diff`, dayDelta's entries) names the input (`inp:` its filing, `inv:` its details) — and drawn by alAttr's own older
+   rule (faceSeq: the version on screen, D2970, D2971). Nothing stored. Remembered once per day and face per read pass,
+   never walked per row (performance.md Part 1). A draft day, a plan, the Original: nothing. No title, as the waiting
+   mark has none (the name is a button whose title says what a press does). Known limit: a record a cascade replaced by
+   another of his (frozenInputMatch's `nowId`) or a man split out of a shared input (`pieces`) is named in the record by
+   the record it came from, so his new row is not marked once out.
+   A RECORD REPLACED BY AN IDENTICAL ONE since the version on screen (a Leave War move's re-file — frozenInputMatch's
+   `same`): no change, nothing waits, and the issued face draws the frozen record with its mark; the working face draws
+   the new record, so the pair carries the mark across to it. Outside a look only (a look draws the frozen records). Still
+   lost: such a re-file that a LATER amendment then froze — its record names neither id, on either face. */
+export function inpAlAttr(di:any,iid:any){
+  if(iid==null||iid===''||!(SCHED.als||[]).length)return '';
+  di=+di;const f=faceSeq(di);if(f==null||f<1)return '';
+  const look=!!(FACE&&(di in FACE));
+  const m:any=passMemo('ia'+f+(look?'l':'')+':',di,()=>{const o:any={};
+    (SCHED.als||[]).filter((a:any)=>a&&+a.di===di&&+a.seq>=1&&+a.seq<=f).sort((a:any,b:any)=>a.seq-b.seq)
+      .forEach((a:any)=>(a.diff||[]).forEach((e:any)=>{const s=String((e&&e.addr)||'');if(!/^in[pv]:/.test(s))return;
+        const id=decodeURIComponent(s.split('.').slice(1).join('.'));if(id)o[id]=+a.seq;}));
+    if(!look&&Object.keys(o).length){const v=dayCurVer(di),sn:any=v!=null?daySnapOf(di,v):null;
+      if(sn&&sn.inp)(frozenInputMatch(sn.inp,(DAYS[di]||{}).dt).same||[]).forEach(([a,b]:any)=>{if(o[a]&&!o[b])o[b]=o[a];});}
+    return o;});
+  const n=m[String(iid)];if(!n)return '';
+  return +n<f?` data-alc="${n}" data-alo="1"`:` data-alc="${n}"`;
 }
 /* which published days have changes to go out, and which of those are not
    signed right now — the ALPanel's per-day publish affordance reads these. */
@@ -1576,8 +1660,13 @@ function currentBindNow(di:any){ const d=DAYS[di];
   /* the OIL evidence is part of what a signature promises ([OIL-AUTO-REMOVE]
      §9.3 point 2): the preview, the amendment comparison, the signature binding
      and publication all call the SAME body, so they cannot disagree about what
-     is being signed. Without it an answer-only change would be publishable on a
-     signature given before the answer moved. */
+     is being signed. ONE PART OF IT IS LEFT OUT OF THE SIGNATURE ON PURPOSE: an
+     input's OIL answer (his D2800, D2801 — the names already signed stand through
+     an answer given after them; engine/oilev.ts oilSignKey). It is kept beside it
+     instead (`oa`, each input's answer as it stood at signing): an answer the names
+     were signed over that has since CHANGED clears them (his D2869), and the answer to
+     a question open at signing leaves them on a published day too (his D2868 — `pd`
+     and `orv` are read with it unanswered, signBoundOk). */
   /* THE SIGNATURE'S PROJECTION, NOT THE COMPARISON'S (D45, step 9b) — the OIL key
      below still leaves membership out, and everything else about the block still
      binds through it. BUT D45's signature half was REPLACED on 25 Sep 26 by D103
@@ -1608,7 +1697,7 @@ function currentBindNow(di:any){ const d=DAYS[di];
      equality — a Logic change that touches no record on this day leaves the four standing (D103: only a change that
      shows). Both plan challenges asked for it (Astra's finding 1, Sol's finding 1). */
   const oev=oilEvidence(di);
-  return {dg:d?digest(shown,di):'', iso:dayIso(CURWEEK,di), base:dayCurVer(di)||'', rev:(SCHED.curDraft||{})[di]||'', fil:filingKey(di), oil:oilSignKey(oev,d), gord:'', pd:pendingKey(di), orv:oev.earns?oilKeptVals(oev):null};}
+  return {dg:d?digest(shown,di):'', iso:dayIso(CURWEEK,di), base:dayCurVer(di)||'', rev:(SCHED.curDraft||{})[di]||'', fil:filingKey(di), oil:oilSignKey(oev,d), gord:'', pd:pendingKey(di), orv:oev.earns?oilKeptVals(oev):null, oa:oev.earns?oilAnsKept(oev):null};}
 /* ANY PENDING CHANGE WIPES THE SIGN-OFFS (owner, D103, 25 Sep 26 — his own idea: "why dont we just wipe the
    sign offs for any changes to the schedule?"). ONE rule: something waiting means sign again. So a signature on
    a PUBLISHED day also binds to the whole pending comparison itself — every entry of dayDelta, the same body
@@ -1625,12 +1714,50 @@ function currentBindNow(di:any){ const d=DAYS[di];
    that row's id; one naming the issued day (a delete, a hole — `was`) keeps its issued position, which never moves. A
    real re-order still clears the four (the ORDER entry, and the digest bound as shown); a legacy row with no id keeps
    its position. A binding stored before this re-signs once (demo data — D56). */
-function pendingKey(di:any):string{
+function pendingKey(di:any):string{return pendingKeyOf(di,dayDelta(di));}
+function pendingKeyOf(di:any,delta:DeltaEntry[]):string{
   const g=(DAYS[di]&&DAYS[di].ground)||[];
   const addr=(e:any)=>{ const a=String(e.addr); if(e.kind==='delete'||e.was)return a;
     const m=/^(gr?):(\d+)\.(\d+)(.*)$/.exec(a); if(!m||+m[2]!==+di)return a;
     const r=g[+m[3]]; return r&&r.rid?`${m[1]}:${di}.@${r.rid}${m[4]}`:a; };
-  return dayDelta(di).map((e:any)=>`${addr(e)}${'␟'}${e.kind}${'␟'}${e.from??''}${'␟'}${e.to??''}`).sort().join('\n');}
+  return delta.map((e:any)=>`${addr(e)}${'␟'}${e.kind}${'␟'}${e.from??''}${'␟'}${e.to??''}`).sort().join('\n');}
+/* …READ AS A SIGNATURE SAW IT, FOR AN OIL QUESTION OPEN WHEN IT WAS GIVEN (his D2868, 27 Nov 26 — "as recommended": on
+   a published day too, the answer to an OIL question that stood open when the names were signed leaves them; the day
+   still shows the change waiting). The same comparison, but the day's OIL entry worked out with the answers to the
+   questions open at that signing (`oa`, kept null) read as unanswered — so that answer, and only it, does not move this
+   copy, while every other change (the input's times, its people, a further answer to a question they DID sign over —
+   D2869, failed on its own) moves it as before. Only the OIL entry is re-read: the input details axis carries no answer
+   (inputs.ts inpDetailKey). Null where nothing is to be read back (no open-at-signing question answered since), so the
+   caller falls back to the plain comparison. */
+function pendingKeyAtSign(di:any,oa:any):string|null{di=+di;
+  if(!oa)return null;
+  /* once per repaint for the same open questions (passMemo — the roles signed together share one answer) */
+  const open=Object.keys(oa).filter((k:string)=>oa[k]==null).sort().join('␟');
+  if(!open)return null;   // no question was open at signing: nothing to read back, no evidence built (Fable's read, F4)
+  return passMemo('pka'+open+'␞',di,()=>pendingKeyAtSignNow(di,oa));}
+function pendingKeyAtSignNow(di:number,oa:any):string|null{
+  const ev=oilEvidence(di), at=oilAnsAtSign(ev,oa);
+  if(at===ev)return null;
+  if(!((SCHED.dayOK||{})[di]))return null;
+  const ver=dayCurVerIn(SCHED,di,CURWEEK), snap=ver!=null?daySnapIn(SCHED,di,ver,CURWEEK):null;
+  if(!snap||!snap.d)return null;
+  const oilAddr=`oil:${di}`;
+  return pendingKeyOf(di,dayDelta(di).filter((e:any)=>e.addr!==oilAddr).concat(oilDelta(di,snap.d,at).filter((e:any)=>e.addr===oilAddr)));}
+/* the binding's pending axis: the plain comparison, or — only where it moved — the copy above */
+function pdBoundOk(di:any,x:any,c:any):boolean{
+  if((x.pd||'')===(c.pd||''))return true;
+  const m=pendingKeyAtSign(di,x.oa);
+  return m!=null&&(x.pd||'')===m;}
+/* AN ANSWER THE NAMES WERE SIGNED OVER THAT HAS SINCE CHANGED CLEARS THEM (his D2869, 27 Nov 26 — "as recommended":
+   "nobody can change OIL after the signers saw it"; narrows D2801's "any OIL answer" to the answer of a question that
+   stood open). Each input answered at signing must read the same answer now — a different one, or none (an answer
+   taken away). An input open at signing is free (D2800). An input gone from the day is the OIL key's to judge. A binding
+   made before `oa` existed binds nothing here (demo data — D56). Putting the answer back restores the names (AM11). */
+function oilAnsBoundOk(was:any,now:any):boolean{
+  if(!was||!now)return true;
+  for(const k of Object.keys(was)){ if(was[k]==null||!Object.prototype.hasOwnProperty.call(now,k))continue;
+    if(now[k]!==was[k])return false; }
+  return true;}
 /* set a role's signer through the ONE sanctioned write path (ui/Shell.tsx). A
    truthy signer binds that role to the current content; clearing a role drops its
    binding. Tests / a legacy demo book that write signOf(di)[role] directly leave
@@ -1656,18 +1783,23 @@ function signBoundOk(di:any,role:any,cur?:any){const b=(SCHED.signBind||{})[+di]
      rides `dg`. Every new binding carries gord ''; one stored while it existed re-signs once (demo data — D56) */
   /* …and the pending comparison (D103): a binding written before it existed reads '' — which is exactly what a
      day with nothing waiting has, so it stands there and falls the moment anything is pending */
-  return x.dg===c.dg&&x.iso===c.iso&&x.base===c.base&&x.rev===c.rev&&x.fil===c.fil&&(x.gord||'')===(c.gord||'')&&(x.pd||'')===(c.pd||'')&&oilBoundOk(di,x.oil,c.oil)&&oilRvBoundOk(di,x.orv);}
+  return x.dg===c.dg&&x.iso===c.iso&&x.base===c.base&&x.rev===c.rev&&x.fil===c.fil&&(x.gord||'')===(c.gord||'')&&oilAnsBoundOk(x.oa,c.oa)&&pdBoundOk(di,x,c)&&oilBoundOk(di,x.oil,c.oil)&&oilRvBoundOk(di,x.orv,x.oa);}
 /* the day as it stands now, under the Logic values it was signed with against today's: the same question, and the same
    body, the pending comparison asks of an issued day (oilev.ts oilRuleShift) — so the two cannot disagree about what
    "this Logic change moves somebody's OIL" means. A binding with no kept values — a day that earned nothing when it was
-   signed, or one signed before this build — binds nothing here; putting the value back restores the four (AM11). */
-function oilRvBoundOk(di:any,was:any){
+   signed, or one signed before this build — binds nothing here; putting the value back restores the four (AM11).
+   …WITH THE ANSWERS AS THEY STOOD AT SIGNING (Astra's red-team read of the plan, finding 1, and the fresh Opus read's
+   F3 — 27 Nov 26): read with today's answers, a Logic change that moved nobody while a question was open "moved"
+   somebody the moment it was answered, and the names fell on the answer — what his D2800, D2801 and D2868 say an answer
+   to an open question never does. So an input open at signing reads unanswered here (`oa` — oilev.ts oilAnsAtSign); a
+   Logic change that moves OIL the names WERE signed over still clears them. */
+function oilRvBoundOk(di:any,was:any,oa?:any){
   if(!was)return true;
   /* the common case first — nothing changed since he signed — before any evidence is built: this runs for every signed
      role on every repaint (docs/performance.md Part 1) */
   const n=oilRuleValsNow();
   if(oilValsSame(was,n))return true;   // the four kept values (D2044; the flight length since D2046)
-  return oilRuleShift(DAYS[+di],{...oilEvidence(di),rv:was}).length===0;}
+  return oilRuleShift(DAYS[+di],{...oilAnsAtSign(oilEvidence(di),oa),rv:was}).length===0;}
 /* A BINDING WRITTEN BEFORE `stand` EXISTED stores the OIL key in the old
    six-part form, which can never equal today's seven-part one — so every
    signature given before this build fell off a day whose content had not moved,

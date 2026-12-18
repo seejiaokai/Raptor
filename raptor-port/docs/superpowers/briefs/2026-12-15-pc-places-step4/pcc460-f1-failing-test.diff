@@ -1,0 +1,25 @@
+diff --git a/raptor-port/scripts/pc-fixes.test.mjs b/raptor-port/scripts/pc-fixes.test.mjs
+index 93da412514..837deca4fb 100644
+--- a/raptor-port/scripts/pc-fixes.test.mjs
++++ b/raptor-port/scripts/pc-fixes.test.mjs
+@@ -2932,6 +2932,20 @@ test('P3 C10b an owner with no build is refused with "Build first" and no browse
+   await assert.rejects(launchWalk(null, counting, {}, pc), /Build first/)
+   assert.equal(launched, 0)
+ })
++// Chat 460's PC check, P1 (17 Dec 26): a walk refused with "Build first" never opened a
++// browser, yet its place and automatic port stayed booked for 15 minutes ("Cannot confirm
++// shutdown. Leaving the booking to expire."), so a heavy check could wait that long behind it.
++// The walk runs in its own process through the preload, as on the PC; the refusal comes from
++// the preview step, before any browser is launched.
++test('PCC460 F1 a walk refused with "Build first" returns its place and port at once', async t => {
++  const { pc } = fixture(t)
++  const r = runWalk(`await launchWalk(null,{launch:async()=>make()},{},pc,async()=>{throw Error('Build first: no dist/index.html in this folder. Run npm run build.')})`,
++    { preload: true, env: { WALK_BROWSERS: '1' } })
++  assert.equal(r.status, 1, r.stderr)
++  assert.match(r.stderr, /Build first/)
++  assert.equal(pc.snapshot().free, 12, r.stderr)
++  assert.deepEqual(pc.snapshot().ports, [])
++})
+ 
+ // Ownership plan (D4030), piece 3b C6: a child process sharing a walk ends cleanly. Its
+ // browsers close, the owner hears "closed" for each, and the owner is neither failed nor

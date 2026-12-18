@@ -1,0 +1,5 @@
+PASS bundle [Cq] — port 4226: served bundle assets/index-q6Qfxm3C.js (expected assets/index-q6Qfxm3C.js)
+note [Cq] kinds: ["LL=LL","OL=OL","OIL=OIL","CCL=CCL","PL=PL","FCL=FCL","EL=EL","CL=CL","HL=HL","OML=OML","ATT C=ATT C","ATT B=ATT B","Upchit=Upchit","Training=Training","CSE=CSE","Meeting=Meeting","Attach=Attach","Personal=Personal","Appointment=Appointment","Duty=Duty","Event=Event","OD=OD","Other=Other"]
+note [Cq] after Grant OIL: [{"tid":"bid-picker","text":"Ranger Wed 2 Dec Auto-approve ✕ No manning row is amber or red LL 09:00–13:00 · change it on the Inputs page till 2 Dec Document Whole day AM PM Pick a range DAYS HO · 0.5 FO · 1 Give FO","ids":"bid-approve-tick bid-cancel bid-dayline bid-dayline-calm bid-heldday bid-rmk-row bid-remarks bid-tl bid-till bid-tilldate bid-doc-row portion-full portion-am portion-pm span-range oil-why oil-given-by oil-pick-ho oil-pick-fo oil-days oil-give"}]
+
+1/1 PASS

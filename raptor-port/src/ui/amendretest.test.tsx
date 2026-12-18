@@ -553,3 +553,248 @@ describe('the view page\'s pending hint never takes a warning ring\'s place (Fab
     expect(rules.some((r) => /(^|,)\s*\.seat\[data-aln\]::after\s*\{[^]*content\s*:/.test(r)), 'the hollow ALn tag, on every surface (D93)').toBe(true)
   })
 })
+
+/* [AL-LOOK] STEP 3 — CHANGED WORDS TAKE THE COLOUR AND THE LINE (plan 2026-11-27-al-look-plan.md §3 step 3; his D2618,
+   D2619, D2977, D2981, D2982). Read off the stylesheet, since the test browser paints nothing; e2e/al-look.spec.ts
+   measures the same in a real browser. Each failed before the step for the old look: an "ALn" word after a changed
+   text or cell, an outline in the amendment's colour round a cell or a board box, a line on every published mark
+   whatever its age, and the waiting rules scoped to Edit Schedule and the board alone. */
+describe('[AL-LOOK] step 3 — the words\' mark, read off the stylesheet', () => {
+  const rules = () => readSchedulerCss().replace(/\/\*[\s\S]*?\*\//g, '').split('}').map((r) => {
+    const i = r.indexOf('{'); return { sel: r.slice(0, i).trim(), body: r.slice(i + 1) }
+  }).filter((r) => r.sel && !r.sel.startsWith('@'))
+  /* the selector's comma parts, a comma inside :is()/:not() kept whole */
+  const parts = (sel: string) => { const out: string[] = []; let d = 0, cur = ''
+    for (const ch of sel) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { out.push(cur.trim()); cur = '' } else cur += ch }
+    return [...out, cur.trim()].filter(Boolean) }
+  const marks = (p: string) => /\[data-al[cn]\]|\[data-al[cn]="/.test(p)
+
+  it('no "ALn" word is drawn after a changed thing — only a puck\'s corner is left to step 4', () => {
+    const words = rules().filter((r) => /content\s*:\s*'AL'\s*attr\(data-al[cn]\)/.test(r.body))
+    for (const r of words) for (const p of parts(r.sel)) expect(p, 'only a seat\'s corner may still say ALn').toMatch(/^\.seat\[data-al[cn]\]::after$/)
+  })
+
+  it('no outline in the amendment\'s colour round a cell, a remark, an in-time strip or a board box (D2619, D2977)', () => {
+    const boxed = rules().filter((r) => /outline\s*:[^;]*var\(--alc\)/.test(r.body) && parts(r.sel).some(marks))
+    expect(boxed.map((r) => r.sel)).toEqual([])
+  })
+
+  it('changed words take the amendment\'s colour on every surface, published and waiting', () => {
+    const coloured = rules().filter((r) => /(^|;)\s*color\s*:\s*var\(--alc\)/.test(r.body) && /-webkit-text-fill-color\s*:\s*var\(--alc\)/.test(r.body))
+    const ps = coloured.flatMap((r) => parts(r.sel))
+    for (const a of ['data-alc', 'data-aln']) {
+      const p = ps.find((x) => x.includes(`[${a}]`) && /span/.test(x) && /input/.test(x) && /textarea/.test(x))
+      expect(p, `a rule colours a ${a} word, a board time and a board remark`).toBeTruthy()
+      expect(p!, 'not scoped to one page by id (View-only Sched\'s working draft too, D2982)').not.toMatch(/#(eWeek|schedBoard|vWeek)/)
+      for (const not of ['.seat', '.verchip', '.dip-al', '.al-tag']) expect(p!, `a version label or a puck (${not}) is not a word`).toContain(`:not(${not})`)
+    }
+  })
+
+  it('the line: solid under the newest published, dotted under the waiting, none under an older one (D2618)', () => {
+    const lined = rules().filter((r) => /text-decoration\s*:[^;]*underline[^;]*var\(--alc\)/.test(r.body))
+    const solid = lined.filter((r) => /underline\s+solid/.test(r.body)).flatMap((r) => parts(r.sel).filter(marks))
+    const dotted = lined.filter((r) => /underline\s+dotted/.test(r.body)).flatMap((r) => parts(r.sel).filter(marks))
+    expect(solid.length, 'a solid line rule').toBeGreaterThan(0)
+    for (const p of solid) expect(p, 'every solid line leaves an older mark out').toContain(':not([data-alo])')
+    expect(dotted.some((p) => p.includes('[data-aln]') && !/#(eWeek|schedBoard)/.test(p) && /span/.test(p)), 'the waiting line on every surface').toBe(true)
+    for (const r of lined) {
+      expect(r.body, 'a 1px line').toMatch(/text-decoration-thickness\s*:\s*1px/)
+      expect(r.body, 'at offset 0, in the letters\' own room (the try-out\'s measure)').toMatch(/text-underline-offset\s*:\s*0(;|$|\s)/)
+    }
+  })
+
+  it('a waiting request\'s pill on the board: a dotted line under its words, never a box, its own colours kept (D2981)', () => {
+    const r = rules()
+    expect(r.some((x) => parts(x.sel).some((p) => /\.sbi-ty\[data-aln\]/.test(p)) && /underline\s+dotted\s+var\(--alc\)/.test(x.body)), 'the dotted line').toBe(true)
+    /* a selector that names the pill only to leave it out (`:not(.sbi-ty)` — the generic colour rule since D3013) does not
+       select it; one that needs an OLDER mark (`[data-alo]`, his D3060: an older pill's words take the colour) never
+       selects a waiting pill */
+    const names = (p: string) => /\.sbi-ty/.test(p.replace(/:not\([^()]*\)/g, ''))
+    const olderOnly = (p: string) => /\[data-alo\]/.test(p.replace(/:not\([^()]*\)/g, ''))
+    expect(r.some((x) => parts(x.sel).some((p) => names(p) && marks(p) && !olderOnly(p)) && /(^|;)\s*(color|background|-webkit-text-fill-color)\s*:/.test(x.body)), 'no colour of its own changed').toBe(false)
+  })
+
+  /* step 3a's check (a fresh Fable, F1): an OLDER emptied box on a read-only page drew the short line's 34px box with the
+     dot's fill — the line rule outweighed the later dot rule, and an older mark carries data-alc too */
+  it('an emptied box\'s short line is the newest\'s and the waiting\'s alone; an older one is the dot (D2975)', () => {
+    const shortLine = rules().filter((r) => /border-bottom\s*:[^;]*var\(--alc\)/.test(r.body) && /:empty/.test(r.sel))
+    expect(shortLine.length, 'the short line rule').toBeGreaterThan(0)
+    for (const r of shortLine) for (const p of parts(r.sel).filter((x) => /\[data-alc\]/.test(x))) expect(p, 'it leaves an older mark out').toContain('[data-alc]:not([data-alo])')
+  })
+
+  /* [AL-LOOK] STEP 4 — a changed puck: the number, or the small dot when older (D2619, D2974, D2737). Failed before for
+     the old "ALn" words and the missing dot rule. The number stays in the ONE `.seat[data-alc]::after` rule lift-css.test.ts
+     pins (the drag veil relies on it); the dot has its own selector, after it. */
+  it('step 4: a changed puck says its number — solid newest, hollow dotted waiting — and an older one is a 5px dot', () => {
+    const r = rules()
+    const one = (sel: string) => r.filter((x) => parts(x.sel).includes(sel))
+    expect(one('.seat[data-alc]::after').map((x) => x.body).join(';'), 'the newest: the number alone').toMatch(/content\s*:\s*attr\(data-alc\)/)
+    expect(one('.seat[data-aln]::after').map((x) => x.body).join(';'), 'the waiting: the number alone').toMatch(/content\s*:\s*attr\(data-aln\)/)
+    expect(one('.seat[data-aln]::after').map((x) => x.body).join(';'), 'hollow and dotted').toMatch(/border\s*:\s*1px dotted var\(--alc\)/)
+    const dot = one('.seat[data-alo]::after').map((x) => x.body).join(';')
+    expect(dot, 'the older dot has a rule of its own').toMatch(/content\s*:\s*''/)
+    for (const d of [/width\s*:\s*5px/, /height\s*:\s*5px/, /border-radius\s*:\s*50%/]) expect(dot).toMatch(d)
+    const css = readSchedulerCss().replace(/\/\*[\s\S]*?\*\//g, '')
+    expect(css.indexOf('.seat[data-alo]::after'), 'the dot after the number, so it wins').toBeGreaterThan(css.indexOf('.seat[data-alc]::after{'))
+  })
+
+  /* HIS D3020 (30 Nov 26): an emptied remark's box on the board keeps its grey "Remarks" hint, with the short mark under
+     where the words began — a box is a <textarea>, which draws no ::after, so the mark is the box's own background line,
+     shown only while the hint is (:placeholder-shown), the words' underline off there. Failed before: no such rule. */
+  it('D3020: the board\'s emptied remark box — the short mark under where the words began, its grey hint kept', () => {
+    const r = rules()
+    const boxRules = r.filter((x) => parts(x.sel).some((p) => /textarea/.test(p) && /:placeholder-shown/.test(p) && /rmkin|nts/.test(p)))
+    const sel = (re: RegExp, body: RegExp) => boxRules.some((x) => parts(x.sel).some((p) => re.test(p)) && body.test(x.body))
+    expect(sel(/\[data-alc\]:not\(\[data-alo\]\)/, /background-image\s*:\s*linear-gradient\(var\(--alc\)/), 'solid while the newest').toBe(true)
+    expect(sel(/\[data-aln\]/, /background-image\s*:\s*repeating-linear-gradient\([^;]*var\(--alc\)/), 'dotted while waiting').toBe(true)
+    expect(sel(/\[data-alo\]/, /background-image\s*:\s*radial-gradient\([^;]*var\(--alc\)/), 'the older dot').toBe(true)
+    expect(boxRules.some((x) => /(^|;)\s*(color|-webkit-text-fill-color)\s*:/.test(x.body)), 'the hint keeps its own grey').toBe(false)
+    for (const x of boxRules) for (const p of parts(x.sel)) if (/linear-gradient\(var\(--alc\)/.test(x.body) && !/repeating/.test(x.body)) expect(p).toContain(':not([data-alo])')
+  })
+
+  /* HIS D3020 (the box keeps its grey hint; only the short mark shows): the HINT of a marked empty box — a sim's grey
+     "EP SIM", a remark box's "Remarks" — is never underlined itself. The word-underline rules outweighed the hint's
+     `text-decoration:none`, and the browser drew the line under the hint (the fix re-walk's case A/B pictures, Chromium
+     and WebKit, 1 Dec 26; the fix reads' Fable finding 3). Every rule that draws the amendment's line is tried against
+     a hinted empty <input> and <textarea>, newest, waiting and older; none may select it — and the same box with words
+     typed must still be selected, so the check is not empty. Failed before: the two word rules selected it. */
+  it('D3020: the hint of a marked empty box is never underlined — only typed words are', () => {
+    const lined = rules().filter((x) => /text-decoration\s*:\s*underline[^;]*var\(--alc\)/.test(x.body))
+    expect(lined.length, 'the line rules').toBeGreaterThan(0)
+    const box = (tag: 'input' | 'textarea', attrs: Partial<Record<string, string>>, typed: boolean) => {
+      const e = document.createElement(tag); e.className = 'ain alhemp'; e.setAttribute('placeholder', 'EP SIM')
+      for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v)
+      if (typed) e.value = 'NEW WORDS'
+      document.body.appendChild(e); return e
+    }
+    const selects = (e: Element) => lined.flatMap((x) => parts(x.sel)).filter((p) => !/::/.test(p)).filter((p) => e.matches(p))
+    for (const tag of ['input', 'textarea'] as const) {
+      for (const attrs of [{ 'data-alc': '1' }, { 'data-aln': '1' }, { 'data-alc': '1', 'data-alo': '1' }]) {
+        const hint = box(tag, attrs, false)
+        expect(hint.matches(':placeholder-shown'), `${tag} shows its hint`).toBe(true)
+        expect(selects(hint), `${tag} ${JSON.stringify(attrs)}: no line under the hint`).toEqual([])
+        hint.remove()
+      }
+      for (const attrs of [{ 'data-alc': '1' }, { 'data-aln': '1' }]) {
+        const words = box(tag, attrs, true)
+        expect(selects(words).length, `${tag} ${JSON.stringify(attrs)}: typed words keep their line`).toBeGreaterThan(0)
+        words.remove()
+      }
+    }
+  })
+
+  /* HIS D3018 on the board: any other box an amendment emptied that has NO hint — its builder marks it `.alemp`
+     (board-html.ts alEmp) — keeps the same short mark: the box's own background line where the words were, solid while
+     the newest, dotted while waiting, the small dot once older; not while it is being typed in (:focus). A box the
+     missing-time outline marks (.tg-miss) keeps the mark INSIDE the outline, as the week does — the fix list's item 1
+     (1 Dec 26) replaced the earlier "never over the outline", which left that box with no mark at all; the browser
+     reads it back (e2e/amendbatch.spec.ts). Failed before: no such rule. */
+  it('D3018: the board\'s emptied box with no hint — the short mark, from the builder\'s .alemp', () => {
+    const r = rules()
+    const boxRules = r.filter((x) => parts(x.sel).some((p) => /\.alemp/.test(p)))
+    expect(boxRules.length, 'rules for .alemp').toBeGreaterThan(0)
+    for (const x of boxRules) for (const p of parts(x.sel)) {
+      expect(p, 'never while typed in').toContain(':not(:focus)')
+      if (/input|textarea/.test(p)) expect(p, 'the outlined empty time keeps its mark too (fix list item 1)').not.toContain(':not(.tg-miss)')
+    }
+    /* the working board's cleared area (a typed span): ONE mark, the week's — its grey "—" underlined by the word rules
+       while newest or waiting, the dot once older; no short line beside the dash (the fix list's item 8, 1 Dec 26, which
+       replaced "the short line after it": the two were drawn together) */
+    expect(boxRules.some((x) => parts(x.sel).some((p) => /^span\.alemp:empty/.test(p) && /::after$/.test(p)) && /border-bottom\s*:[^;]*var\(--alc\)/.test(x.body)), 'no short line beside the dash').toBe(false)
+    const sel = (re: RegExp, body: RegExp) => boxRules.some((x) => parts(x.sel).some((p) => re.test(p)) && body.test(x.body))
+    expect(sel(/\[data-alc\]:not\(\[data-alo\]\)/, /background-image\s*:\s*linear-gradient\(var\(--alc\)/), 'solid while the newest').toBe(true)
+    expect(sel(/\[data-aln\]/, /background-image\s*:\s*repeating-linear-gradient\([^;]*var\(--alc\)/), 'dotted while waiting').toBe(true)
+    expect(sel(/\[data-alo\]/, /background-image\s*:\s*radial-gradient\([^;]*var\(--alc\)/), 'the older dot').toBe(true)
+    for (const x of boxRules) for (const p of parts(x.sel)) if (/linear-gradient\(var\(--alc\)/.test(x.body) && !/repeating/.test(x.body)) expect(p).toContain(':not([data-alo])')
+  })
+
+  /* HIS D3013: a request once out — the week's name in the colour with the solid line while newest; the board's pill its
+     own colours with the line; neither pill nor button coloured by the generic rule */
+  it('D3013: a request once out — the week\'s name coloured and lined while newest, the board\'s pill only lined', () => {
+    const r = rules()
+    const has = (re: RegExp, body: RegExp) => r.some((x) => parts(x.sel).some((p) => re.test(p)) && body.test(x.body))
+    expect(has(/button\.ntx\.inpedit\[data-alc\]/, /(^|;)\s*color\s*:\s*var\(--alc\)/), 'the week\'s name in the colour').toBe(true)
+    expect(has(/button\.inpedit\[data-alc\]:not\(\[data-alo\]\)/, /underline\s+solid\s+var\(--alc\)/), 'its solid line while newest').toBe(true)
+    expect(has(/\.sbi-ty\[data-alc\]:not\(\[data-alo\]\)/, /underline\s+solid\s+var\(--alc\)/), 'the pill\'s solid line while newest').toBe(true)
+    const generic = r.find((x) => /-webkit-text-fill-color\s*:\s*var\(--alc\)/.test(x.body))!
+    expect(generic.sel, 'the read-only pill (a span) keeps its own colours').toContain(':not(.sbi-ty)')
+  })
+
+  /* the rules that draw a colour, tried against a real element: every comma part (not a pseudo-element's) that selects it */
+  const colours = (e: Element, prop: RegExp) => rules().filter((x) => prop.test(x.body))
+    .flatMap((x) => parts(x.sel)).filter((p) => !/::/.test(p)).filter((p) => { try { return e.matches(p) } catch { return false } })
+  const COLOUR = /(^|;)\s*(color|-webkit-text-fill-color)\s*:\s*var\(--alc\)/
+  const LINE = /text-decoration\s*:\s*underline[^;]*var\(--alc\)/
+  const make = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; document.body.appendChild(d); return d.firstElementChild as Element }
+
+  /* HIS D3063 (1 Dec 26): a late request WAITING to go out shows its words in its amendment's colour with the dotted line
+     on Edit Schedule as View-only Sched's working copy already drew it — on the Unavailable row and on a Ground Programme
+     row alike. Failed before: Edit Schedule's name is a <button>, which the word rules do not name, and its colour rule
+     named only a request once out (data-alc), so its "OL" stayed grey over the coloured dotted line. */
+  it('D3063: a waiting late request\'s words in the colour with the dotted line, on Edit Schedule as on View-only Sched', () => {
+    const edit = make('<button class="ntx inpedit" data-inpedit="i1" data-alp="1" data-aln="1">OL</button>')
+    const view = make('<span class="ntx" data-alp="1" data-aln="1">OL</span>')
+    const ground = make('<span class="ntx txed" contenteditable="true" data-txt="gr:2.2.prog" data-alp="1" data-aln="1">MEETING</span>')
+    try {
+      for (const [face, e] of [['Edit Schedule\'s Unavailable name', edit], ['View-only Sched\'s working copy', view], ['a Ground Programme row', ground]] as const) {
+        expect(colours(e, COLOUR).length, `${face}: in the amendment's colour`).toBeGreaterThan(0)
+        expect(rules().some((x) => /underline\s+dotted\s+var\(--alc\)/.test(x.body) && parts(x.sel).some((p) => !/::/.test(p) && e.matches(p))), `${face}: the dotted line`).toBe(true)
+      }
+    } finally { for (const e of [edit, view, ground]) e.parentElement!.remove() }
+  })
+
+  /* HIS D3060 (1 Dec 26, narrows D3013): on the Scheduler Board a late request whose amendment is now OLDER shows its
+     words in that amendment's colour, as on the week pages — the box keeping its own ground and edge, no line. While it
+     waits (D2981) and while its amendment is the newest (D3013) the box keeps its own colours with the line, as before.
+     Failed before: no rule coloured an older pill, so it showed nothing. */
+  it('D3060: the board\'s pill once its amendment is older — its words in the colour, the box its own, no line', () => {
+    const pills = (att: string) => [
+      make(`<button class="sbi-ty inpty ty-lv inpedit" data-inpedit="i1"${att}>OL</button>`),
+      make(`<span class="sbi-ty ty-lv"${att}>OL</span>`),   // the read-only board's pill
+    ]
+    const older = pills(' data-alc="1" data-alo="1"'), newest = pills(' data-alc="1"'), waiting = pills(' data-alp="1" data-aln="1"')
+    try {
+      for (const e of older) {
+        expect(colours(e, COLOUR).length, `${e.tagName} older: its words in the colour`).toBeGreaterThan(0)
+        expect(colours(e, LINE), `${e.tagName} older: no line`).toEqual([])
+        expect(colours(e, /(^|;)\s*(background|border)[\w-]*\s*:[^;]*var\(--alc\)/), `${e.tagName} older: the box keeps its own ground and edge`).toEqual([])
+      }
+      for (const e of [...newest, ...waiting]) expect(colours(e, COLOUR), `${e.tagName} ${e.getAttribute('data-aln') ? 'waiting' : 'newest'}: its own colours (D2981, D3013)`).toEqual([])
+    } finally { for (const e of [...older, ...newest, ...waiting]) e.parentElement!.remove() }
+  })
+
+  /* HIS D3065 (1 Dec 26): a time emptied on a published day, inside the missing-time outline, draws its dotted waiting
+     line 1.5px thick at offset 0, as the approved drawing and every other mark's line (the drawing check's difference
+     5). Failed before: 1px (the word rule's) at offset −1. */
+  it('D3065: an emptied time inside the missing-time outline — its waiting line 1.5px at offset 0', () => {
+    const miss = rules().filter((x) => parts(x.sel).some((p) => /\.tg-miss\[data-aln\]:empty$/.test(p)))
+    expect(miss.length, 'the outlined emptied time\'s rule').toBeGreaterThan(0)
+    const body = miss.map((x) => x.body).join(';')
+    expect(body, '1.5px thick').toMatch(/text-decoration-thickness\s*:\s*1\.5px/)
+    expect(body, 'at offset 0').toMatch(/text-underline-offset\s*:\s*0(\s|;|!|$)/)
+    for (const x of rules()) if (/\.tg-miss/.test(x.sel)) expect(x.body, `${x.sel}: no line pulled up into the box`).not.toMatch(/text-underline-offset\s*:\s*-/)
+  })
+
+  /* [AL-LOOK] STEP 7 (his D2976, D3014): the Traffic button is a <button>, which the word rules do not name — its own rules
+     give it the colour and the line, solid while newest, dotted while waiting, none once older. Failed before: none. */
+  it('step 7: a changed Traffic — the button\'s word in the colour, solid newest, dotted waiting', () => {
+    const r = rules()
+    const has = (re: RegExp, body: RegExp) => r.some((x) => parts(x.sel).some((p) => re.test(p)) && body.test(x.body))
+    expect(has(/\.airbtn:is\(\[data-alc\],\[data-aln\]\)/, /(^|;)\s*color\s*:\s*var\(--alc\)/), 'the colour').toBe(true)
+    expect(has(/\.airbtn\[data-alc\]:not\(\[data-alo\]\)/, /underline\s+solid\s+var\(--alc\)/), 'solid while newest').toBe(true)
+    expect(has(/\.airbtn\[data-aln\]/, /underline\s+dotted\s+var\(--alc\)/), 'dotted while waiting').toBe(true)
+  })
+
+  /* the board's sim "+" boxes now wear the emptied mark (D3011): the small place's box rule must leave them their own size */
+  it('D3011: the small empty place\'s box rule leaves the board\'s dashed "+" boxes alone', () => {
+    const box = rules().filter((x) => /width\s*:\s*min\(var\(--puck-w\)/.test(x.body) && /algone/.test(x.sel))
+    expect(box.length, 'the small place\'s box rule').toBeGreaterThan(0)
+    for (const x of box) for (const p of parts(x.sel)) expect(p, 'never a board "+" box').toContain(':not(.sb-slot)')
+  })
+
+  it('a jet whose stores changed: the chips take the colour, the cell is not boxed or coloured', () => {
+    const r = rules()
+    expect(r.some((x) => parts(x.sel).some((p) => /\.rmkcell/.test(p) && marks(p) && /\.stchip/.test(p)) && /border-color\s*:\s*var\(--alc\)/.test(x.body)), 'the chips\' edge in the colour').toBe(true)
+    expect(r.some((x) => parts(x.sel).some((p) => /\.rmkcell/.test(p) && /\[data-aln\]/.test(p) && /\.stchip/.test(p)) && /border-style\s*:\s*dotted/.test(x.body)), 'dotted while waiting').toBe(true)
+  })
+})

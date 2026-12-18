@@ -1,0 +1,195 @@
+{
+ "results": [
+  {
+   "id": "W14-fix",
+   "ok": true,
+   "note": "all four stand unanswered on a public holiday: imx1kizxoei097n:undefined imx1kj2a7me0i5h:undefined imx1kj4ml2j1w09:undefined imx1kj6xray0ivr:undefined"
+  },
+  {
+   "id": "W14-un-mode",
+   "ok": true,
+   "note": "OIL Earn is on for Friday"
+  },
+  {
+   "id": "W14-un-X-count",
+   "ok": null,
+   "note": "the count chip \"42\" — its hover: \"None of these 42 earn OIL today — tap to see each one (who is free as things stand now)\" · 03-W14-un-X-count-hover.png"
+  },
+  {
+   "id": "W14-un-X-hint",
+   "ok": true,
+   "note": "hint \"The OIL question for this Duty has not been answered yet, so by default nobody behind it earns. Tap an unlit puck to credit a man; tap a lit one to stop his credit.\" (expected \"The OIL question for this Duty has not been answered yet, so by default nobody behind it earns. Tap an unlit puck to credit a man; tap a lit one to stop his credit.\") · window \"DUTY Jul 17 · 09:00–12:00\" [\"Who’s available 42\",\"*Who earns OIL 0 of 42\"] from \"who is free as things stand now\" · 04-W14-un-X-window.png"
+  },
+  {
+   "id": "W14-un-X-puck",
+   "ok": null,
+   "note": "an unlit puck's hover in the window: \"Reaper — the OIL question for this Duty has not been answered yet; tap to credit him\" · 05-W14-un-X-unlit-puck-hover.png"
+  },
+  {
+   "id": "W14-un-X-rowname",
+   "ok": null,
+   "note": "the row's name in OIL Earn (\"DUTY\"), its hover: \"This request follows the answer of whoever filed it — tap the count to switch one person\" · 06-W14-un-X-rowname-hover.png"
+  },
+  {
+   "id": "W14-un-R",
+   "ok": null,
+   "note": "Ranger's own puck on his one-man Duty (seat oilpk off) — its hover: \"Ranger has not answered the OIL question for this Duty yet — tap to put him on it\" · 07-W14-un-R-man-puck-hover.png"
+  },
+  {
+   "id": "W14-list",
+   "ok": true,
+   "note": "a sign-off box on Friday opened the day's OIL list"
+  },
+  {
+   "id": "W14-no-fix",
+   "ok": true,
+   "note": "X, Z, R answered No (0), Y left: imx1kizxoei097n:{\"2026-07-17\":0} imx1kj2a7me0i5h:undefined imx1kj4ml2j1w09:{\"2026-07-17\":0} imx1kj6xray0ivr:{\"2026-07-17\":0}"
+  },
+  {
+   "id": "W14-no-mode",
+   "ok": true,
+   "note": "OIL Earn is on for Friday"
+  },
+  {
+   "id": "W14-no-X-count",
+   "ok": null,
+   "note": "the count chip \"42\" — its hover: \"None of these 42 earn OIL today — tap to see each one (who is free as things stand now)\" · 11-W14-no-X-count-hover.png"
+  },
+  {
+   "id": "W14-no-X-hint",
+   "ok": true,
+   "note": "hint \"The OIL answer for this Duty is No, so by default nobody behind it earns. Tap an unlit puck to credit a man; tap a lit one to stop his credit.\" (expected \"The OIL answer for this Duty is No, so by default nobody behind it earns. Tap an unlit puck to credit a man; tap a lit one to stop his credit.\") · window \"DUTY Jul 17 · 09:00–12:00\" [\"Who’s available 42\",\"*Who earns OIL 0 of 42\"] from \"who is free as things stand now\" · 12-W14-no-X-window.png"
+  },
+  {
+   "id": "W14-no-X-puck",
+   "ok": null,
+   "note": "an unlit puck's hover in the window: \"Reaper — whoever filed this Duty answered No to OIL; tap to credit him anyway\" · 13-W14-no-X-unlit-puck-hover.png"
+  },
+  {
+   "id": "W14-no-X-rowname",
+   "ok": null,
+   "note": "the row's name in OIL Earn (\"DUTY\"), its hover: \"This request follows the answer of whoever filed it — tap the count to switch one person\" · 14-W14-no-X-rowname-hover.png"
+  },
+  {
+   "id": "W14-no-Yun-count",
+   "ok": null,
+   "note": "the count chip \"40\" — its hover: \"None of these 40 earn OIL today — tap to see each one (who is free as things stand now)\" · 15-W14-no-Yun-count-hover.png"
+  },
+  {
+   "id": "W14-no-Yun-hint",
+   "ok": true,
+   "note": "hint \"The OIL question for this Duty has not been answered yet, so by default nobody behind it earns. Tap an unlit puck to credit a man; tap a lit one to stop his credit.\" (expected \"The OIL question for this Duty has not been answered yet, so by default nobody behind it earns. Tap an unlit puck to credit a man; tap a lit one to stop his credit.\") · window \"DUTY Jul 17 · 14:00–15:00\" [\"Who’s available 40\",\"*Who earns OIL 0 of 40\"] from \"who is free as things stand now\" · 16-W14-no-Yun-window.png"
+  },
+  {
+   "id": "W14-no-Yun-puck",
+   "ok": null,
+   "note": "an unlit puck's hover in the window: \"Reaper — the OIL question for this Duty has not been answered yet; tap to credit him\" · 17-W14-no-Yun-unlit-puck-hover.png"
+  },
+  {
+   "id": "W14-no-R",
+   "ok": null,
+   "note": "Ranger's own puck on his one-man Duty (seat oilpk off) — its hover: \"Ranger answered No for this Duty — tap to put him on it anyway\" · 18-W14-no-R-man-puck-hover.png"
+  },
+  {
+   "id": "W14-yes-fix",
+   "ok": true,
+   "note": "X answered Yes: {\"2026-07-17\":0.5}"
+  },
+  {
+   "id": "W14-yes-mode",
+   "ok": true,
+   "note": "OIL Earn is on for Friday"
+  },
+  {
+   "id": "W14-yes-X-count",
+   "ok": null,
+   "note": "the count chip \"All 42 earn\" — its hover: \"All 42 earn — some a full day, some half a day — tap to see each one (who is free as things stand now)\" · 21-W14-yes-X-count-hover.png"
+  },
+  {
+   "id": "W14-yes-X-hint",
+   "ok": true,
+   "note": "answered Yes — no OIL-answer hint; the hint reads \"Tap a puck to stop a man earning from this event.\" · window \"DUTY Jul 17 · 09:00–12:00\" [\"Who’s available 42\",\"*Who earns OIL 42 of 42\"] · 22-W14-yes-X-window.png"
+  },
+  {
+   "id": "W14-yes-X-puck",
+   "ok": null,
+   "note": "no unlit puck; a puck's hover: \"Reaper earns half a day — tap to take him off this event\" · 23-W14-yes-X-puck-hover.png"
+  },
+  {
+   "id": "W14-yes-Zno-count",
+   "ok": null,
+   "note": "the count chip \"43\" — its hover: \"None of these 43 earn OIL today — tap to see each one (who is free as things stand now)\" · 24-W14-yes-Zno-count-hover.png"
+  },
+  {
+   "id": "W14-yes-Zno-hint",
+   "ok": true,
+   "note": "hint \"The OIL answer for this Duty is No, so by default nobody behind it earns. Tap an unlit puck to credit a man; tap a lit one to stop his credit.\" (expected \"The OIL answer for this Duty is No, so by default nobody behind it earns. Tap an unlit puck to credit a man; tap a lit one to stop his credit.\") · window \"DUTY Jul 17 · 16:00–17:00\" [\"Who’s available 43\",\"*Who earns OIL 0 of 43\"] from \"who is free as things stand now\" · 25-W14-yes-Zno-window.png"
+  },
+  {
+   "id": "W14-yes-Zno-puck",
+   "ok": null,
+   "note": "an unlit puck's hover in the window: \"Reaper — whoever filed this Duty answered No to OIL; tap to credit him anyway\" · 26-W14-yes-Zno-unlit-puck-hover.png"
+  },
+  {
+   "id": "W18-oilwin-esc",
+   "ok": true,
+   "note": "the OIL Earn window open (1), Escape — still open: 0 · 28-W18-oilwin-after-esc.png"
+  },
+  {
+   "id": "W18-oilwin-outside",
+   "ok": null,
+   "note": "the OIL Earn window open (1), a click on the board outside it — still open: 1 (it floats over the board without blocking it, D38/D41) · 30-W18-oilwin-after-outside.png"
+  },
+  {
+   "id": "W18-oil-done",
+   "ok": true,
+   "note": "\"OIL Earn\" pressed — OIL Earn off"
+  },
+  {
+   "id": "W14-phone-world",
+   "ok": true,
+   "note": "the four inputs are in the carried world: true,true,true,true"
+  },
+  {
+   "id": "W14-phone-mode",
+   "ok": true,
+   "note": "OIL Earn on, on the phone"
+  },
+  {
+   "id": "W14-phone-Yun",
+   "ok": true,
+   "note": "phone hint \"The OIL question for this Duty has not been answered yet, so by default nobody behind it earns. Tap an unlit puck to credit a man; tap a lit one to stop his credit.\" · window \"DUTY Jul 17 · 14:00–15:00\" · 33-W14-phone-Yun-window.png"
+  },
+  {
+   "id": "W14-phone-Yun-close-x",
+   "ok": true,
+   "note": "phone: the window closed by its ✕"
+  },
+  {
+   "id": "W14-phone-Zno",
+   "ok": true,
+   "note": "phone hint \"The OIL answer for this Duty is No, so by default nobody behind it earns. Tap an unlit puck to credit a man; tap a lit one to stop his credit.\" · window \"DUTY Jul 17 · 16:00–17:00\" · 35-W14-phone-Zno-window.png"
+  },
+  {
+   "id": "W14-phone-Zno-close-x",
+   "ok": true,
+   "note": "phone: the window closed by its ✕"
+  },
+  {
+   "id": "W14-phone-Xyes",
+   "ok": true,
+   "note": "phone, answered Yes — hint \"Tap a puck to stop a man earning from this event.\" · 37-W14-phone-Xyes-window.png"
+  },
+  {
+   "id": "W14-phone-Xyes-close-x",
+   "ok": true,
+   "note": "phone: the window closed by its ✕"
+  },
+  {
+   "id": "W18-phone-oilwin-outside",
+   "ok": null,
+   "note": "phone: window open (1), a tap outside at 195,120 — still open: 1 · 39-W18-phone-oilwin-after-tap-outside.png"
+  }
+ ],
+ "errors": []
+}

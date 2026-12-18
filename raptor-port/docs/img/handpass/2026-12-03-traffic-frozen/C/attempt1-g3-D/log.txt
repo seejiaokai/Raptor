@@ -1,0 +1,13 @@
+tf-walk-c-g3 v1 D 2026-12-03T09:40:07.084Z
+A25/S31 — A PAGE TAB WITH THE WINDOW OPEN
+  View-only issued, WAVE 1: OPEN "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B] boxes=0 01-VI-open.png
+  pressed Inputs by the top bar tab → window closed; at {"page":"inputs","week":"Jul 13","board":true,"sbday":null,"mon":"Jul 13 · Today"} 02-after-inputs.png
+  back on View-only → window closed 03-back-on-view.png
+  WAVE 2's Traffic → OPEN "Traffic · WAVE 2" [ORIG TWO] boxes=0 04-VI-wave2.png
+A25/S31 — THE WEEK WITH THE WINDOW OPEN
+  window open (veil from 57); pressed where "Jul 20" sits (y -637) → window OPEN "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B] boxes=0; at {"page":"viewsched","week":"Jul 13","board":true,"sbday":null,"mon":"Jul 13 · Today"} 05-after-week-chip-press-1.png
+  pressed where the calendar button sits → window closed; opened [] 06-after-calendar-press.png
+A25 — HIDDEN AND SHOWN AGAIN
+  another tab in front (this tab: visible), 6 s, back → window OPEN "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B] boxes=0 07-after-hidden.png (the app's idle time is longer than this walk can wait — recorded only)
+A25 — THE BOARD'S DAY CONTROLS
+  board Monday WAVE 1: OPEN "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] boxes=3 08-board-open.png

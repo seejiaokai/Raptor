@@ -12,7 +12,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { App } from './App'
 import { initStore, setSession, notify } from '../state/store'
-import { VCONF, SHIFT_HARD, RULE_SPEC, RULE_STD, ruleFmt, rulesReset } from '../engine/rules'
+import { VCONF, SHIFT_HARD, RULE_SPEC, RULE_STD, ruleFmt, ruleParse, rulesOffCount, rulesReset } from '../engine/rules'
 import { WCODE, validate, lgFired } from '../engine/validate'
 import { WAVE_BUILTIN, kindNote } from '../engine/wavetpl'
 import { setLgEdit } from '../state/auth'
@@ -260,6 +260,11 @@ describe('the thresholds are editable, and only by an admin (tfin B52)', () => {
   })
 
   it('a value outside its bounds is refused', async () => {
+    if (!$('#lgEdit').hidden) await click($('#lgEdit'))
+    // Start in minutes so a mistake reading hours is caught at the 3h check itself.
+    await setField($('#lgBody input[data-lgset="crewRest"]') as HTMLInputElement, '600')
+    expect(VCONF.crewRest, 'crew rest before the refusal').toBe(600)
+    expect(ruleParse('crewRest', '3h'), '3h is exactly 180 minutes').toBe(180)
     const f = $('#lgBody input[data-lgset="crewRest"]') as HTMLInputElement
     await setField(f, '3h')
     expect(VCONF.crewRest).toBe(600)         // unchanged — refused, not written
@@ -380,11 +385,23 @@ describe('the thresholds are editable, and only by an admin (tfin B52)', () => {
   })
 
   it('reset restores the standard exactly', async () => {
+    if (!$('#lgEdit').hidden) await click($('#lgEdit'))
+    const ground = $('#lgBody input[data-lgkind="ground"]') as HTMLInputElement
+    await act(async () => {
+      ground.checked = true
+      ground.dispatchEvent(new Event('change', { bubbles: true }))
+    })
     await setField($('#lgBody input[data-lgset="crewRest"]') as HTMLInputElement, '10h')
+    // The strip ignores the In-time words, so give Reset changed words to restore too.
+    await setField($('#lgBody input[data-lgset="reportText"]') as HTMLInputElement, 'RALLY')
+    expect(SHIFT_HARD.ground, 'ground is a warning before Reset').toBe(true)
+    expect(VCONF.crewRest, 'crew rest has changed before Reset').toBe(600)
+    expect(VCONF.reportText, 'the In-time words have changed before Reset').toBe('RALLY')
     await click($('#lgReset'))
     expect(VCONF.crewRest).toBe(720)
     expect(SHIFT_HARD.ground).toBe(false)
     expect(($('#lgOff') as HTMLElement).hidden).toBe(true)
+    expect(rulesOffCount(), 'all settings are standard, including the In-time words').toBe(0)
     await click($('#lgDone'))
   })
 

@@ -12,7 +12,16 @@
    in part — its note at the top says which part). */
 const TYPES = [{ description: 'OCU Tracker file', accept: { 'application/json': ['.json'] } }];
 
+/* IN THE POWER APPS BUILD THE BROWSER'S OWN PICKERS ARE NEVER ASKED FOR ([M365-HOSTING-TRIAL], the plan's T3 (c)). The
+   Power Apps player always runs the app inside a frame of another site, and there Chrome and Edge refuse both pickers
+   ("cross origin sub frames aren't allowed to show a file picker") — the Export and Import buttons looked dead. Asking
+   anyway and falling back on the refusal could spend the click the plain file box needs, so that build goes straight to
+   what every other browser already gets: Export downloads the file, Import opens the plain file box. The Tracker export
+   is his only backup of his charts (D464). Every other build is unchanged — the test is fixed at build time and dropped
+   there (written out at each place, never through a helper, which the bundler kept: measured 6 Dec 26). Whether the
+   player's frame lets a download through at all is the trial walk's to answer. */
 export function canWriteInPlace() {
+  if (import.meta.env.MODE === 'powerapps') return false;
   return typeof window !== 'undefined' && typeof window.showSaveFilePicker === 'function';
 }
 
@@ -28,7 +37,7 @@ export async function pickSave(suggestedName) {
    did. The input's own cancel fires no reliable event everywhere, so a cancel
    is read as "no change within a beat of the dialog closing". */
 export async function pickOpen() {
-  if (typeof window !== 'undefined' && typeof window.showOpenFilePicker === 'function') {
+  if (import.meta.env.MODE !== 'powerapps' && typeof window !== 'undefined' && typeof window.showOpenFilePicker === 'function') {
     try {
       const [handle] = await window.showOpenFilePicker({ types: TYPES, multiple: false });
       const file = await handle.getFile();

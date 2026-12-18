@@ -65,12 +65,16 @@ function makeRepo(live = LIVE0) {
   if (!gate2.includes("other.md', 6000, 6000")) throw new Error('PAGE_LIMITS was not found in docsize.mjs — update this self-test')
   w('raptor-port/scripts/docsize.mjs', gate2)
   w('raptor-port/scripts/docsize-rulings.mjs', readFileSync(join(HERE, 'docsize-rulings.mjs'), 'utf8'))
+  w('raptor-port/scripts/readings.mjs', readFileSync(join(HERE, 'readings.mjs'), 'utf8'))   // the gate imports it (his D2610)
+  w('raptor-port/scripts/held-by-tests.mjs', readFileSync(join(HERE, 'held-by-tests.mjs'), 'utf8'))   // the gate imports it (D3306)
+  w('raptor-port/docs/held-by-tests.md', '# Built rules held by tests\n')   // …and fails without the register
   w('raptor-port/scripts/backlog-archive.mjs', readFileSync(MOVER, 'utf8'))
   w('raptor-port/scripts/rulecheck.mjs', RULES0)
   w('raptor-port/docs/superpowers/specs/x-behaviour-register.md', REG0)
   w('OUTSTANDING.md', live); w('OUTSTANDING-ARCHIVE.md', ARCH0); w('DECISIONS.md', DEC0); w(AREA, AREA0); w(FULL, FULL0); w('DECISIONS-ARCHIVE.md', DARCH0)
   w('HANDOFF.md', HANDOFF0)
   w('raptor-port/src/app.ts', 'export const a = 1\n')
+  w('raptor-port/docs/file-map.md', '# The file map\n\n## Rows owed\n\n## File map\n\n### `raptor-port/src/` — the app\n| file | what it does |\n|---|---|\n| `app.ts` | the app |\n')   // every code file is on it (chat 334, 335)
   w('docs/home.md', 'Where the facts of CHARLIE now live.\n')
   g('add', '-A'); g('commit', '-q', '-m', 'base')
   const base = g('rev-parse', 'HEAD').trim()
@@ -82,11 +86,12 @@ function makeRepo(live = LIVE0) {
   }
 }
 
-function scenario(name, expectFail, mutate, { mustSay, base: baseOverride } = {}) {
+function scenario(name, expectFail, mutate, { mustSay, base: baseOverride, env = {} } = {}) {
   const ctx = makeRepo(), dir = ctx.dir, base = ctx.base
   try {
     mutate(ctx)
-    const r = spawnSync(process.execPath, ['raptor-port/scripts/docsize.mjs'], { cwd: dir, encoding: 'utf8', env: { ...process.env, DOCSGUARD_BASE: baseOverride ?? base, DOCSGUARD_ALLOW: '' } })
+    // a base may be named after the repo is built (a function of it): the walk-picture cases measure from a later commit
+    const r = spawnSync(process.execPath, ['raptor-port/scripts/docsize.mjs'], { cwd: dir, encoding: 'utf8', env: { ...process.env, DOCSGUARD_BASE: typeof baseOverride === 'function' ? baseOverride(ctx) : (baseOverride ?? base), DOCSGUARD_ALLOW: '', ...env } })
     const out = r.stdout + r.stderr
     const didFail = r.status !== 0
     const said = !mustSay || out.includes(mustSay)
@@ -278,6 +283,63 @@ scenario('a full row left on a page', true, c => withPage(c, { topic: ['- Rule f
 scenario('an area page without its "From other areas" section', true, c => withPage(c, { noFrom: true }), { mustSay: 'no "## From other areas" section' })
 scenario('a statement over the cap', true, c => withPage(c, { topic: ['- Rule five holds ' + 'and holds '.repeat(70) + 'on every screen [D5].'] }), { mustSay: 'at most 600' })
 scenario('a statement written in capitals', true, c => withPage(c, { topic: ['- RULE FIVE HOLDS ON EVERY SCREEN OF THE OTHER AREA [D5].'] }), { mustSay: 'mostly in capitals' })
+/* A LOOK-ONLY DESIGN CHOICE (his D3241, D3243 — 4 Dec 26): how one screen looks is homed in its job's backlog item (and
+   plan) instead of on the page — its full row's last cell opens "Look only: [ITEM]"; the item must name the ruling while it
+   is in the backlog, and once it has left, a test must. The check moves, it does not go. */
+const lookD7 = (item = 'CHARLIE') => topOf(OTHER_FULL0, fullRow('D7', 'g', `Look only: [${item}]`))
+const withLook = (c, { item = 'CHARLIE', cite = true, test = false, full } = {}) => {
+  withPage(c, {}, { full: full ?? lookD7(item), ids: 'D7, D6, D5' })
+  if (cite) c.edit('OUTSTANDING.md', t => t.replace('### [CHARLIE] The CHARLIE item — OPEN\n', '### [CHARLIE] The CHARLIE item — OPEN\n\nHis D7: the small arrows are drawn 44 wide on this window, nowhere else.\n'))
+  if (test) c.write('raptor-port/src/look.test.ts', "it('the small arrows are 44 wide (his D7)', () => {})\n")
+}
+scenario('a look-only choice homed in its job\'s item, the item naming it: no page line owed (D3241)', false, c => withLook(c), { mustSay: 'kept off the pages by this change: D7 ([CHARLIE])' })
+scenario('…the item not naming the ruling: fails, by name', true, c => withLook(c, { cite: false }), { mustSay: 'D7 is a look-only choice homed in [CHARLIE], and that item never names D7' })
+scenario('…its item not in the backlog and no test naming it: fails (D3243)', true, c => withLook(c, { item: 'GONE', cite: false }), { mustSay: 'D7 is a look-only choice of [GONE], which is not in OUTSTANDING.md, and no test names D7' })
+scenario('…its item gone, a test naming the ruling: held by the test, passes (D3243)', false, c => withLook(c, { item: 'GONE', cite: false, test: true }))
+scenario('…the item named only in a code span of the backlog names nothing', true, c => { withLook(c, { cite: false }); c.edit('OUTSTANDING.md', t => t.replace('### [CHARLIE] The CHARLIE item — OPEN\n', '### [CHARLIE] The CHARLIE item — OPEN\n\nAn example, written `D7`, is no citation of the ruling at all.\n')) }, { mustSay: 'that item never names D7' })
+scenario('…another item naming the ruling is not its home', true, c => { withLook(c, { cite: false }); c.edit('OUTSTANDING.md', t => t.replace('### [BRAVO] The BRAVO item — OPEN\n', '### [BRAVO] The BRAVO item — OPEN\n\nHis D7 is spoken of here, in another job\'s item.\n')) }, { mustSay: 'that item never names D7' })
+/* THE REGISTER OF RULES HELD BY TESTS (his D3306, D3307 — 5 Dec 26). The function has its own tests; these hold the
+   WIRING: without them the call could leave docsize.mjs and every scenario above would stay green (the blind Opus read's
+   F4, chat A279 — confirmed by running this file with the call removed). One real row each: a title no test has fails
+   by name; the same row citing a live test passes. */
+const heldRow = title => c => {
+  c.write('raptor-port/docs/held-by-tests.md', ['# Built rules held by tests', '', '| Claim | Test file | Title |', '|---|---|---|', `| a claim | \`src/held.test.ts\` | \`${title}\` |`, ''].join('\n'))
+  c.write('raptor-port/src/held.test.ts', "it('here', () => {})\n")
+}
+scenario('the held-rules register naming a test title that does not exist fails, by name (D3306)', true, heldRow('gone'), { mustSay: 'no test titled "gone"' })
+scenario('…the same row naming a live test passes', false, heldRow('here'))
+/* the two blind reads' cases (4 Dec 26): what counts as the item NAMING the ruling */
+const intoCharlie = (c, text) => c.edit('OUTSTANDING.md', t => t.replace('### [CHARLIE] The CHARLIE item — OPEN\n', '### [CHARLIE] The CHARLIE item — OPEN\n\n' + text + '\n'))
+scenario('…an item naming only a range that spans the ruling does not name it (Opus 4)', true, c => { withLook(c, { cite: false }); intoCharlie(c, 'Rulings D5–D9 were read for this job, every one of them.') }, { mustSay: 'that item never names D7' })
+scenario('…a stray backtick earlier in the item does not hide the number (Opus 5)', false, c => { withLook(c); intoCharlie(c, 'Where: the `Arrows.tsx file, one backtick short.') })
+scenario('…a tilde-fenced example is not a look-only home (Astra 1)', true, c => { withLook(c, { cite: false }); intoCharlie(c, '~~~md\nD7\n~~~') }, { mustSay: 'that item never names D7' })
+scenario('…an HTML comment is not a look-only home (Astra 1)', true, c => { withLook(c, { cite: false }); intoCharlie(c, '<!-- D7 -->') }, { mustSay: 'that item never names D7' })
+scenario('the page repair the refusal names clears it: the rule stated on the page, "Look only" off its row (Astra 2)', false, c => withPage(c, { topic: ['- Rule five holds on every screen of the other area [D5].', '- The small arrows are drawn 44 wide on this window [D7].'] }, { full: withD7, ids: 'D7, D6, D5' }))
+scenario('"Look only" that does not open the home cell is no mark: the ruling is owed a page line as before', true, c => withLook(c, { full: topOf(OTHER_FULL0, fullRow('D7', 'g', 'filed as [CHARLIE]; Look only: [CHARLIE]')) }), { mustSay: 'D7 is a live ruling of .claude/rules/decisions/other.md, a page, and no statement states it' })
+scenario('a look-only choice that changes a ruling the page states is still cited on that line (the change marks stand)', true, c => withLook(c, { full: topOf(narrowD5(OTHER_FULL0).replace('BY D2: only on Mondays', 'BY D7: only on Mondays'), fullRow('D7', 'g', 'Look only: [CHARLIE]')) }), { mustSay: 'states D5 but does not cite D7' })
+/* A RULING HELD UNDER D3380 (his D3380, D3393 — the plan 2026-12-07-held-by-runners-plan.md §2, Part B, 8 Dec 26): a new
+   ruling that only settles how one built thing behaves leaves its page once a test holds it whole; its register entry
+   carries "Held under D3380: D<n>", and every test the entry cites must itself carry D<n> and "ask him before changing"
+   in its title or a comment inside it or just above it — the old finder (any test anywhere naming it) does not count.
+   Written red first (chat 318). */
+const ASKW = 'his ruling — ask him before changing'
+const withHeld = (c, { mark = 'Held under D3380: D7', test = `// D7 — ${ASKW}\nit('the arrows keep their place', () => {})\n`, stated = false, elsewhere = false } = {}) => {
+  withPage(c, stated ? { topic: ['- Rule five holds on every screen of the other area [D5].', '- The arrows keep their place on this window [D7].'] } : {}, { full: withD7, ids: 'D7, D6, D5' })
+  c.write('raptor-port/docs/held-by-tests.md', ['# Built rules held by tests', '', '## The other page', '', '#### Line: The arrows keep their place… [D7]', '', '> - The arrows keep their place on this window [D7].', '', ...(mark ? [mark, ''] : []), '| Claim | Test file | Title |', '|---|---|---|', '| 1 The arrows keep their place | `src/held.test.ts` | `the arrows keep their place` |', ''].join('\n'))
+  c.write('raptor-port/src/held.test.ts', test)
+  /* a test elsewhere that names D7 with the words: the old finder would take it — the mark must not */
+  if (elsewhere) c.write('raptor-port/src/other.test.ts', `it('D7 — ${ASKW}', () => {})\n`)
+}
+scenario('a ruling held under D3380, its cited test carrying its number and the words: no page line owed (D3380, D3393)', false, c => withHeld(c))
+scenario('…its cited test lacking the number fails, by name — another test naming it does not count', true, c => withHeld(c, { test: `// ${ASKW}\nit('the arrows keep their place', () => {})\n`, elsewhere: true }), { mustSay: 'D7 is marked "Held under D3380"' })
+scenario('…its cited test lacking "ask him before changing" fails, by name', true, c => withHeld(c, { test: "// D7\nit('the arrows keep their place', () => {})\n" }), { mustSay: 'the words "ask him before changing"' })
+scenario('…the number and the words only in a comment far from the test fail', true, c => withHeld(c, { test: `// D7 — ${ASKW}\n\nconst far = 1\n\nit('the arrows keep their place', () => {})\n` }), { mustSay: 'D7 is marked "Held under D3380"' })
+scenario('…marked, held, and still stated on its page as well: passes', false, c => withHeld(c, { stated: true }))
+scenario('…the same entry with no mark: the ruling is unstated, as before', true, c => withHeld(c, { mark: null }), { mustSay: 'D7 is a live ruling of .claude/rules/decisions/other.md, a page, and no statement states it' })
+scenario('…a malformed mark fails loud, by line', true, c => withHeld(c, { mark: 'Held under D3380 D7' }), { mustSay: 'Held under D3380: D' })
+/* fixes round 2, Astra 3: a mark in a list's, a heading's or a quote's shape fails loud too — even with the ruling still
+   stated on its page, so the page line cannot hide the bad mark */
+for (const bad of ['1. Held under D3380: D7', '### Held under D3380: D7', '> Held under D3380: D7']) scenario(`…a mark written "${bad}" fails loud, the ruling still stated on its page (Astra 3)`, true, c => withHeld(c, { mark: bad, stated: true }), { mustSay: 'a mark not in its one shape' })
 scenario('the map of a converted area naming a ruling its full-text file does not hold', true, c => withPage(c, {}, { ids: 'D7, D6, D5' }), { mustSay: 'does not match the files' })
 scenario('the map of a converted area missing a ruling of its full-text file', true, c => withPage(c, {}, { ids: 'D6' }), { mustSay: 'does not match the files' })
 scenario('the general area converted — loaded in every chat, it needs no Settled or From other areas section', false, c => c.write(AREA, GENERAL_PAGE))
@@ -337,6 +399,54 @@ mover('line endings kept byte for byte', true, { live: CRLF0, args: ['CHARLIE', 
   : c.read('OUTSTANDING.md') !== CRLF0.replace(cut(CRLF0, 'CHARLIE')[1], '') ? 'the rest of the backlog changed' : '' })
 mover('puts both files back when the inventory is not clean afterwards', false, { prep: c => c.edit('OUTSTANDING.md', t => cut(t, 'BRAVO')[0]), args: ['CHARLIE', '--homes', 'docs/home.md'], check: (c, r) =>
   !has(c, 'OUTSTANDING.md', '[CHARLIE]') ? 'CHARLIE was not put back' : has(c, 'OUTSTANDING-ARCHIVE.md', 'CHARLIE') ? 'the archive was not put back' : !/put back/.test(r.stderr) ? 'did not say so' : '' })
+/* the look-only choices (his D3241, D3243): the mover, the recorder and the one reading both share */
+mover('an item holding a look-only choice no test names cannot leave the backlog: put back (D3243)', false, { prep: c => { withLook(c); c.commit('a look-only choice in CHARLIE') }, args: ['CHARLIE', '--homes', 'docs/home.md'], check: (c, r) =>
+  !has(c, 'OUTSTANDING.md', '### [CHARLIE]') ? 'CHARLIE was not put back' : !/no test names D7/.test(r.stdout + r.stderr) ? 'did not say why' : '' })
+mover('…once a test names the ruling, the item leaves', true, { prep: c => { withLook(c, { test: true }); c.commit('a look-only choice in CHARLIE, held by a test') }, args: ['CHARLIE', '--homes', 'docs/home.md'], check: c => has(c, 'OUTSTANDING.md', '### [CHARLIE]') ? 'still in the backlog' : '' })
+mover('the recorder takes a look-only choice its item names, and prints the edit owed when the item does not', false, { prep: c => { withLook(c, { cite: false }); c.commit('a look-only choice its item does not name') }, args: ['--rulings'], check: (c, r) => /D7: its row says "Look only: \[CHARLIE\]", but that item never names D7/.test(r.stdout + r.stderr) ? '' : 'the edit owed was not printed' })
+mover('the recorder\'s missing-item refusal gives the complete page repair (Astra 2)', false, { prep: c => { withLook(c, { item: 'GONE', cite: false }); c.commit('a look-only choice of an item not in the backlog') }, args: ['--rulings'], check: (c, r) => /no test names D7 — name it in the test that holds it, or state the rule on .* and take "Look only" off its row/.test(r.stdout + r.stderr) ? '' : 'the repair was not complete' })
+mover('the recorder refuses a home that is only a comment (Astra 1)', false, { prep: c => { withLook(c, { cite: false }); intoCharlie(c, '<!-- D7 -->'); c.commit('a look-only choice named only in a comment') }, args: ['--rulings'], check: (c, r) => /D7: its row says "Look only: \[CHARLIE\]", but that item never names D7/.test(r.stdout + r.stderr) ? '' : 'the edit owed was not printed' })
+mover('…and with the item naming it, the recorder has nothing owed', true, { prep: c => { withLook(c); c.commit('a look-only choice its item names') }, args: ['--rulings'], check: (c, r) => /STATE ON THE PAGES/.test(r.stdout) ? 'an edit was still owed' : '' })
+/* a ruling held under D3380 (his D3380, D3393): the recorder reads the mark as the gate does */
+mover('the recorder takes a ruling held under D3380 with no page line: nothing owed', true, { prep: c => { withHeld(c); c.commit('a ruling held under D3380') }, args: ['--rulings'], check: (c, r) => /STATE ON THE PAGES/.test(r.stdout) ? 'an edit was still owed' : '' })
+mover('…and names a malformed mark, as the gate does (fixes round 1)', false, { prep: c => { withHeld(c, { mark: 'Held under D3380 D7' }); c.commit('a malformed mark') }, args: ['--rulings'], check: (c, r) => /line 9 — a mark not in its one shape/.test(r.stdout + r.stderr) ? '' : 'the malformed mark was not named' })
+mover('…and prints the edit owed when its cited test lacks the number', false, { prep: c => { withHeld(c, { test: `// ${ASKW}\nit('the arrows keep their place', () => {})\n` }); c.commit('a held ruling whose test lacks its number') }, args: ['--rulings'], check: (c, r) => /D7 is marked "Held under D3380"/.test(r.stdout + r.stderr) ? '' : 'the edit owed was not printed' })
+{ /* read directly from pageDebts — the gate's and the recorder's one reading */
+  const RLk = await import(pathToFileURL(join(HERE, 'docsize-rulings.mjs')).href)
+  const row = (d, home = 'x') => `| ${d} | 4 Dec 26 | w | **Rule ${d}.** | ${home} |`
+  const live = new Map([['D1', { line: row('D1'), area: 'trk.md' }], ['D2', { line: row('D2', 'Look only: [ARROWS], `docs/plan.md`'), area: 'trk.md' }]])
+  const page = ['---', 'paths:', '  - a/**', '---', '', '# Trk — how it works now', '', RLk.PAGE_MARK, '', '## What', '- The first rule is stated here in words [D1].', '', '## Settled — leave', '- Nothing settled here at all [D1].', '', '## From other areas', '- None.', ''].join('\n')
+  const debts = (items, named, give = true) => RLk.pageDebts([{ f: 'trk.md', text: page, homes: new Set(['trk.md']), area: 'trk.md' }], live, new Map(), id => named.includes(id), give ? id => items[id] : undefined)
+  const say = x => x.map(y => `${y.kind}:${y.d}${y.why ? ':' + y.why : ''}`).sort().join(',')
+  const backlog = '# Outstanding\n\n### [ARROWS] The arrows — OPEN\nHis D2: 44 wide.\n\n```\n### [FENCED] not an item\nD2\n```\n\n### [OTHER] Another — OPEN\nNothing.\n\n## Done\n\nD2 after the items.\n'
+  const items = RLk.itemTexts(backlog)
+  const cases = [
+    ['the item names it: nothing owed', say(debts({ ARROWS: 'His D2: 44 wide.' }, [])), ''],
+    ['the item does not name it', say(debts({ ARROWS: 'Nothing here.' }, [])), 'look:D2:item'],
+    ['the item present, a test naming it is not enough while the work is unbuilt', say(debts({ ARROWS: 'Nothing here.' }, ['D2'])), 'look:D2:item'],
+    ['a range that only spans the number names nothing (Opus 4)', say(debts({ ARROWS: 'Rulings D1–D9 were read for this job.' }, [])), 'look:D2:item'],
+    ['a range end written out names it', say(debts({ ARROWS: 'His D2–D4 hold here.' }, [])), ''],
+    ['a stray backtick lines earlier hides nothing (Opus 5)', say(debts({ ARROWS: 'Where: the `Arrows.tsx file.\nHis D2: 44 wide.\nSee `docs/plan.md`.' }, [])), ''],
+    ['a number in a code block or a comment is not in the item\'s text (Astra 1)', [...RLk.itemTexts('### [AN-ITEM] An item — OPEN\n~~~md\nD2\n~~~\n<!-- D2 -->\n<!-- a note\nD2 here\n-->\n```\nD2\n```\nPlain words.\n').values()].map(t => /D2/.test(t)).join(','), 'false'],
+    ['the item gone, no test', say(debts({}, [])), 'look:D2:gone'],
+    ['the item gone, a test names it', say(debts({}, ['D2'])), ''],
+    ['a caller that reads no backlog takes no look-only mark', say(debts({}, ['D2'], false)), 'unstated:D2'],
+    ['the mark: the cell\'s opening words only', [RLk.lookItemOf(['D2', 'd', 'w', 'm', 'Look only: [A-1], `x.md`']), RLk.lookItemOf(['D2', 'd', 'w', 'm', 'filed as [A-1]; Look only: [A-1]']), RLk.lookItemOf(['D2', 'd', 'w', 'm', 'look only: [A-1]'])].join(','), 'A-1,,'],
+    ['the backlog\'s items: each to the next heading, code blocks skipped', [[...items.keys()].join('+'), /D2/.test(items.get('ARROWS')), /D2/.test(items.get('OTHER'))].join(','), 'ARROWS+OTHER,true,false'],
+  ]
+  for (const [name, got, want] of cases) { const ok = got === want; if (!ok) failed++; console.log(`${ok ? 'PASS' : 'MISS'}  look-only: ${name} — expected [${want}], got [${got}]`) }
+  /* a ruling held under D3380 (his D3380, D3393): pageDebts's sixth argument, the register's marks, d -> { at, problems } */
+  const held = (marks, named = []) => say(RLk.pageDebts([{ f: 'trk.md', text: page.replace('- The first rule is stated here in words [D1].', '- Nothing is stated here in words at all.').replace('- Nothing settled here at all [D1].', '- Nothing settled here at all.'), homes: new Set(['trk.md']), area: 'trk.md' }],
+    new Map([['D1', { line: row('D1'), area: 'trk.md' }]]), new Map(), id => named.includes(id), undefined, marks === undefined ? undefined : id => marks[id]))
+  const heldCases = [
+    ['no reader of marks: unstated as today', held(undefined), 'unstated:D1'],
+    ['marked, every cited test carrying it: nothing owed, no page line', held({ D1: { at: 'reg line 9', problems: [] } }), ''],
+    ['marked, a cited test lacking it: owed, by name', held({ D1: { at: 'reg line 9', problems: ['x'] } }), 'held:D1'],
+    ['…and a test elsewhere naming it does not rescue it (the old finder does not count)', held({ D1: { at: 'reg line 9', problems: ['x'] } }, ['D1']), 'held:D1'],
+    ['another ruling marked: this one still unstated', held({ D9: { at: 'reg line 9', problems: [] } }), 'unstated:D1'],
+  ]
+  for (const [name, got, want] of heldCases) { const ok = got === want; if (!ok) failed++; console.log(`${ok ? 'PASS' : 'MISS'}  held under D3380: ${name} — expected [${want}], got [${got}]`) }
+}
 
 /* ---- Astra's review, 23 Sep 26: one scenario per finding, and the gaps it named ---- */
 const moveTo = (c, id, shape) => { const [rest, blk] = cut(c.read('OUTSTANDING.md'), id); c.write('OUTSTANDING.md', rest); c.edit('OUTSTANDING-ARCHIVE.md', t => t + '\n' + shape(blk)) }
@@ -568,7 +678,7 @@ scenario('skill log: a code block that never closes, already at the base, is not
 scenario('a new top-level reference doc that no map names', true, c => c.write('raptor-port/docs/newref.md', '# new\n'), { mustSay: 'no map names' })
 scenario('a new top-level reference doc on the map', false, c => { c.write('raptor-port/docs/newref.md', '# new\n'); c.write('raptor-port/CLAUDE.md', '| the new reference | `docs/newref.md` |\n') })
 scenario('a design for one task, under superpowers/ (tier 3, no map needed)', false, c => c.write('raptor-port/docs/superpowers/specs/2026-09-24-x.md', '# x\n'))
-scenario('over a ceiling says it is a tripwire, not a target (D141)', true, c => c.edit('OUTSTANDING.md', t => t + 'x\n'.repeat(3000)), { mustSay: 'TRIPWIRE' })   // 3000: well past the backlog's tripwire (2150 since 7 Oct 26, D609; at 1400, and again at 2000, this stopped crossing it when the tripwire rose — keep it well above the marker in docsize.mjs)
+scenario('over a ceiling says it is a tripwire, not a target (D141)', true, c => c.edit('OUTSTANDING.md', t => t + 'x\n'.repeat(4500)), { mustSay: 'TRIPWIRE' })   // 4500: well past the backlog's tripwire (3310 since 25 Nov 26; at 1400, 2000 and again at 3000, this stopped crossing it when the tripwire rose — keep it well above the marker in docsize.mjs)
 scenario('a new area rulings file with no paths: (it would load in every chat)', true, c => c.write(OTHER, '# Rulings — other\n'), { mustSay: 'loads in EVERY chat' })
 /* THE SEAM FILES (D1735; the rules-diet plan §2): registered with a file inside the area and one on its seam — a seam file
    loads on both, its area file no longer on the seam, and a seam file nobody registered fails */
@@ -1127,6 +1237,121 @@ reads('…and a check read loads in turn what its paths: name (the plan\'s layer
   return c.includes('.claude/rules/area-b.md') ? '' : `check loaded ${c.join(', ')}`
 })
 reads('follow stops on a cycle', () => READS.follow(['x'], [{ f: 'p', globs: ['x', 'q'] }, { f: 'q', globs: ['p'] }], []).map(x => x.f).join() === 'p,q' ? '' : 'it did not stop once each had loaded')
+
+/* WALK PICTURES STAY OUT OF THE PROJECT (his D3374, [WALK-PICS-TO-D], 7 Dec 26): a picture forced in after the change
+   fails; one from a commit made before it (no rule in that commit's .gitignore), the drawing check's records, a picture
+   taken out again and one saved beside the evidence sheet all pass. */
+const PIC_RULE = '# walk pictures\nraptor-port/docs/img/handpass/**/*.png\n!raptor-port/docs/img/handpass/**/drawcheck/**\n'
+const walkPic = (c, path, { rule = true, force = true, commit = true } = {}) => {
+  if (rule) c.write('.gitignore', PIC_RULE)
+  c.write(path, 'not really a picture')
+  c.git('add', '-A'); if (force) c.git('add', '-f', '--', path)
+  if (commit) c.git('commit', '-q', '-m', 'a walk')
+}
+const SAID = 'walk picture(s) saved into the project'
+scenario('a walk picture forced into the project after the change', true, c => walkPic(c, 'raptor-port/docs/img/handpass/2026-12-07-x/s1.png'), { mustSay: SAID })
+scenario('a walk picture forced in and only staged', true, c => walkPic(c, 'raptor-port/docs/img/handpass/2026-12-07-x/s1.PNG', { commit: false }), { mustSay: SAID })
+scenario('a walk picture saved by a commit from before the change', false, c => walkPic(c, 'raptor-port/docs/img/handpass/2026-12-01-x/s1.png', { rule: false }))
+scenario('a walk picture left to the ignore rule (git add -A skips it)', false, c => walkPic(c, 'raptor-port/docs/img/handpass/2026-12-07-x/s1.png', { force: false }))
+scenario("the drawing check's record picture", false, c => walkPic(c, 'raptor-port/docs/img/handpass/drawcheck/slug/a.png'))
+scenario('a picture kept beside the evidence sheet', false, c => walkPic(c, 'raptor-port/docs/handpass/kept/2026-12-07-x/s1.png'))
+/* the readers' cases (Astra and Opus, 7 Dec 26): a picture taken out again is still in the history; a re-drawn old one is
+   new content; a merge counts only what matches none of its parents */
+scenario('a walk picture forced in, then taken out with rm --cached (its bytes are still in the history)', true, c => { walkPic(c, 'raptor-port/docs/img/handpass/2026-12-07-x/s1.png'); c.git('rm', '-q', '--cached', '--', 'raptor-port/docs/img/handpass/2026-12-07-x/s1.png'); c.git('commit', '-q', '-m', 'taken out') }, { mustSay: SAID })
+const OLD_PIC = 'raptor-port/docs/img/handpass/2026-10-01-old/s1.png'
+scenario('an old walk picture re-drawn after the change', true, c => { walkPic(c, OLD_PIC, { rule: false }); c.write('.gitignore', PIC_RULE); c.commit('the rule'); c.write(OLD_PIC, 'drawn again'); c.git('add', '-A'); c.git('commit', '-q', '-m', 're-drawn') }, { mustSay: SAID })
+const olderBranch = c => { c.git('switch', '-q', '-c', 'older'); walkPic(c, 'raptor-port/docs/img/handpass/2026-12-01-older/s1.png', { rule: false }); c.git('switch', '-q', 'main'); c.write('.gitignore', PIC_RULE); c.commit('the rule') }
+scenario("an older branch's walk pictures brought in by a merge", false, c => { olderBranch(c); c.git('merge', '-q', '--no-edit', 'older') })
+scenario("the same merge, staged and not yet committed", false, c => { olderBranch(c); c.git('merge', '-q', '--no-commit', '--no-ff', 'older') })
+/* the second round (Fable's read, the two re-reads): a committer time decides a branch that never brought main in; the
+   base's own bytes are not new; the marker line cannot be tidied away */
+const at = (when, fn) => { process.env.GIT_COMMITTER_DATE = when; try { fn() } finally { delete process.env.GIT_COMMITTER_DATE } }
+const tipOf = c => c.git('rev-parse', 'HEAD').trim()
+const ciShape = (c, pictureWhen) => {
+  c.git('switch', '-q', '-c', 'older')
+  c.git('switch', '-q', 'main'); at('2026-12-07T10:00:00', () => { c.write('.gitignore', PIC_RULE); c.commit('the rule') }); c.mainTip = tipOf(c)
+  c.git('switch', '-q', 'older'); at(pictureWhen, () => walkPic(c, 'raptor-port/docs/img/handpass/2026-12-09-older/s1.png', { rule: false }))
+  c.git('switch', '-q', 'main'); at('2026-12-10T10:00:00', () => c.git('merge', '-q', '--no-ff', '--no-edit', 'older'))
+}
+scenario('a branch that never brought main in walks after the rule (GitHub\'s merge run)', true, c => ciShape(c, '2026-12-09T10:00:00'), { mustSay: SAID, base: c => c.mainTip })
+scenario('the same branch, its walk made before the rule', false, c => ciShape(c, '2026-12-06T10:00:00'), { base: c => c.mainTip })
+const oldOnMain = c => { walkPic(c, OLD_PIC, { rule: false }); c.write('.gitignore', PIC_RULE); c.commit('the rule'); c.mainTip = tipOf(c) }
+scenario('an old walk picture moved to another folder (no new bytes)', false, c => { oldOnMain(c); const to = 'raptor-port/docs/img/handpass/2026-10-01-moved/s1.png'; c.git('rm', '-q', '--', OLD_PIC); c.write(to, 'not really a picture'); c.git('add', '-f', '--', to); c.git('commit', '-q', '-m', 'moved') }, { base: c => c.mainTip })
+scenario('the walk-pictures line tidied out of .gitignore', true, c => { oldOnMain(c); c.write('.gitignore', '# walk pictures\n'); c.commit('tidy') }, { mustSay: 'left .gitignore', base: c => c.mainTip })
+/* the third round (Astra): a git read that fails stops the check; bytes the base's history holds are not new */
+const NOT_FINISH = 'the walk-picture check could not finish'
+scenario("the rule's history unreadable (a branch that never brought main in)", true, c => ciShape(c, '2026-12-09T10:00:00'), { mustSay: NOT_FINISH, base: c => c.mainTip, env: { DOCSGUARD_FAIL_GIT: 'log --first-parent' } })
+scenario('the staged .gitignore unreadable', true, c => walkPic(c, 'raptor-port/docs/img/handpass/2026-12-07-x/s1.png', { commit: false }), { mustSay: NOT_FINISH, env: { DOCSGUARD_FAIL_GIT: 'ls-files --stage' } })
+const deletedOnMain = c => { oldOnMain(c); c.git('rm', '-q', '--', OLD_PIC); c.git('commit', '-q', '-m', 'deleted'); c.mainTip = tipOf(c) }
+scenario('an old walk picture deleted on main, then put back unchanged', false, c => { deletedOnMain(c); c.write(OLD_PIC, 'not really a picture'); c.git('add', '-f', '--', OLD_PIC); c.git('commit', '-q', '-m', 'put back') }, { base: c => c.mainTip })
+scenario('the same picture put back changed', true, c => { deletedOnMain(c); c.write(OLD_PIC, 'drawn again'); c.git('add', '-f', '--', OLD_PIC); c.git('commit', '-q', '-m', 'put back') }, { mustSay: SAID, base: c => c.mainTip })
+/* the third round (Opus): the turn-end check, run before a push on a branch that never brought main in, reads the rule's
+   time from main too; a .gitignore left in a merge conflict is named, not "run again" */
+const ciLocal = c => {
+  c.git('switch', '-q', '-c', 'older'); c.git('switch', '-q', 'main')
+  at('2026-12-07T10:00:00', () => { c.write('.gitignore', PIC_RULE); c.commit('the rule') })
+  c.git('switch', '-q', 'older'); at('2026-12-09T10:00:00', () => walkPic(c, 'raptor-port/docs/img/handpass/2026-12-09-older/s1.png', { rule: false }))
+}
+scenario("the same branch checked before its push (no base given: its fork point has no rule)", true, ciLocal, { mustSay: SAID, base: '' })
+scenario('a .gitignore left in a merge conflict', true, c => {
+  c.git('switch', '-q', '-c', 'older'); c.write('.gitignore', 'dist-older/\n'); c.commit('older ignores')
+  c.git('switch', '-q', 'main'); c.write('.gitignore', PIC_RULE); c.commit('the rule')
+  c.git('switch', '-q', 'older'); spawnSync('git', ['merge', '--no-edit', 'main'], { cwd: c.dir })
+}, { mustSay: 'merge conflict' })
+scenario('a new picture forced in while making a merge', true, c => { olderBranch(c); c.git('merge', '-q', '--no-commit', '--no-ff', 'older'); c.write('raptor-port/docs/img/handpass/2026-12-07-x/m.png', 'new'); c.git('add', '-f', '--', 'raptor-port/docs/img/handpass/2026-12-07-x/m.png'); c.git('commit', '-q', '--no-edit') }, { mustSay: SAID })
+
+/* EVERY APP FILE ON THE FILE MAP (chat 334, 10 Dec 26 — 27 files under raptor-port/src were found named nowhere in
+   docs/file-map.md; reworked by chat 335 after Astra's and a fresh Opus's reads). A code file that is not a test has a
+   row: only the table rows under "## File map" count, each path read from its own table's folder (the folder its
+   "### `raptor-port/src/<folder>/`" heading names; `../` leaves it; a `src/…` path is read from raptor-port/), a bare
+   name only in its own folder (or the folder its row's first cell names), a pattern only with a folder and a * in its
+   last part only. A file listed under "## Rows owed" waits for its row — a list that may only shrink. The fixture's map
+   (makeRepo) has an empty "## Rows owed" and one table, `raptor-port/src/`, ending the file, so a row added at the end
+   is read from raptor-port/src/. */
+const MAPF = 'raptor-port/docs/file-map.md'
+const mapRowFor = name => c => c.edit(MAPF, t => t + '| `' + name + '` | what it does |\n')
+const mapTable = (folder, ...rows) => c => c.edit(MAPF, t => t + '\n### `' + folder + '` — a table\n| file | what it does |\n|---|---|\n' + rows.map(r => '| ' + r + ' | what it does |\n').join(''))
+const owe = (...paths) => c => c.edit(MAPF, t => t.replace('## Rows owed\n', '## Rows owed\n' + paths.map(p => '- `' + p + '`\n').join('')))
+scenario('file map: a new code file named nowhere in it', true, c => c.write('raptor-port/src/ui/newthing.ts', 'export const n = 1\n'), { mustSay: 'raptor-port/src/ui/newthing.ts' })
+scenario('file map: …a committed .tsx, .css and .d.ts, each named', true, c => { for (const f of ['ui/Panel.tsx', 'ui/panel.css', 'types.d.ts']) c.write('raptor-port/src/' + f, '\n'); c.commit('three files') }, { mustSay: '3 code file(s)', base: 'HEAD' })
+scenario('file map: a new code file with its row', false, c => { c.write('raptor-port/src/ui/newthing.ts', 'export const n = 1\n'); mapRowFor('ui/newthing.ts')(c) })
+scenario('file map: …in its own folder\'s table', false, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); mapTable('raptor-port/src/ui/', '`newthing.ts`')(c) })
+scenario('file map: …or named inside its folder\'s row', false, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); c.edit(MAPF, t => t + '| `ui/` | the screens: `newthing.ts` and the rest |\n') })
+scenario('file map: …or reached by ../ from another folder\'s table', false, c => { c.write('raptor-port/src/command/newthing.ts', '\n'); mapTable('raptor-port/src/engine/', '`../command/newthing.ts`')(c) })
+scenario('file map: a bare name in a table of another folder does not count', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); mapRowFor('newthing.ts')(c) }, { mustSay: 'raptor-port/src/ui/newthing.ts' })
+scenario('file map: …nor a path read from the wrong folder', true, c => { c.write('raptor-port/src/storage/newthing.ts', '\n'); mapTable('raptor-port/src/state/', '`storage/newthing.ts`')(c) }, { mustSay: 'raptor-port/src/storage/newthing.ts' })
+scenario('file map: a file of the same name in another folder does not count (Astra and Opus A1)', true, c => { c.write('raptor-port/src/engine/world.ts', '\n'); c.write('raptor-port/src/test-support/world.ts', '\n'); mapRowFor('test-support/world.ts')(c) }, { mustSay: 'raptor-port/src/engine/world.ts' })
+scenario('file map: a name in a dated note above the tables does not count (A1)', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); c.edit(MAPF, t => t.replace('# The file map\n', '# The file map\n\n10 Dec 26: added `ui/newthing.ts` and `raptor-port/src/ui/newthing.ts`.\n')) }, { mustSay: 'raptor-port/src/ui/newthing.ts' })
+scenario('file map: a name in prose under a table does not count', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); c.edit(MAPF, t => t + '\nAlso `ui/newthing.ts`, written beside the table.\n') }, { mustSay: 'raptor-port/src/ui/newthing.ts' })
+scenario('file map: a test file needs no row', false, c => { c.write('raptor-port/src/ui/newthing.test.ts', "it('x', () => {})\n"); c.write('raptor-port/src/ui/Panel.spec.tsx', '\n') })
+scenario('file map: …nor a test helper named .test. inside (A5)', false, c => { c.write('raptor-port/src/ui/newthing.test.helpers.ts', '\n'); c.write('raptor-port/src/ui/x.spec.kit.tsx', '\n') })
+scenario('file map: a pattern with a folder covers its files', false, c => { c.write('raptor-port/src/ui/scheduler/30-new.css', '\n'); mapRowFor('ui/scheduler/*.css')(c) })
+scenario('file map: …but not a file in another folder', true, c => { c.write('raptor-port/src/ui/other/30-new.css', '\n'); mapRowFor('ui/scheduler/*.css')(c) }, { mustSay: 'raptor-port/src/ui/other/30-new.css' })
+scenario('file map: …nor one in a deeper folder of the same name (A2)', true, c => { c.write('raptor-port/src/ui/scheduler/30-new.css', '\n'); mapRowFor('scheduler/*.css')(c) }, { mustSay: 'raptor-port/src/ui/scheduler/30-new.css' })
+scenario('file map: a ../ pattern covers its folder (Astra A3)', false, c => { c.write('raptor-port/src/command/newthing.ts', '\n'); mapTable('raptor-port/src/engine/', '`../command/*.ts`')(c) })
+scenario('file map: a pattern in a dated note covers nothing (A2)', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); c.edit(MAPF, t => t.replace('# The file map\n', '# The file map\n\n10 Dec 26: React Doctor ran over `ui/*.ts`.\n')) }, { mustSay: 'raptor-port/src/ui/newthing.ts' })
+scenario('file map: a pattern with no folder covers nothing, not even a file in the table\'s own folder (Astra\'s re-read 4)', true, c => { c.write('raptor-port/src/newthing.ts', '\n'); mapRowFor('*.ts')(c) }, { mustSay: 'raptor-port/src/newthing.ts' })
+scenario('file map: a * in a folder part is no pattern, even one ../ would fold away (Astra\'s re-read 3)', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); mapRowFor('ui/*/../*.ts')(c) }, { mustSay: 'raptor-port/src/ui/newthing.ts' })
+scenario('file map: a row\'s folder written from src/ names its files (Astra\'s re-read 1)', false, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); c.edit(MAPF, t => t + '| `src/ui/` | the screens: `newthing.ts` |\n') })
+scenario('file map: …or written from raptor-port/', false, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); c.edit(MAPF, t => t + '| `raptor-port/src/ui/` | the screens: `newthing.ts` |\n') })
+scenario('file map: a name with a space in it is read whole (Astra\'s re-read 2)', false, c => { c.write('raptor-port/src/ui/new thing.ts', '\n'); mapRowFor('ui/new thing.ts')(c) })
+scenario('file map: …and without its row fails', true, c => c.write('raptor-port/src/ui/new thing.ts', '\n'), { mustSay: 'raptor-port/src/ui/new thing.ts' })
+scenario('file map: the "## Rows owed" heading may not leave once the base has it', true, c => c.edit(MAPF, t => t.replace('## Rows owed\n', '')), { mustSay: 'lost its "## Rows owed" heading' })
+scenario('file map: a name inside a longer name does not count', true, c => { c.write('raptor-port/src/command/fake.ts', '\n'); mapRowFor('command/_fake.ts')(c) }, { mustSay: 'raptor-port/src/command/fake.ts' })
+scenario('file map: …nor a name that runs on into a longer one', true, c => { c.write('raptor-port/src/ui/lift.ts', '\n'); mapRowFor('ui/lift.tsx')(c) }, { mustSay: 'raptor-port/src/ui/lift.ts' })
+scenario('file map: …nor one with a second ending (Astra A1: newthing.ts.ts)', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); mapRowFor('ui/newthing.ts.ts')(c) }, { mustSay: 'raptor-port/src/ui/newthing.ts' })
+scenario('file map: a name outside plain letters is still read (A4), untracked', true, c => c.write('raptor-port/src/ui/café.ts', '\n'), { mustSay: 'raptor-port/src/ui/café.ts' })
+scenario('file map: …and committed', true, c => { c.write('raptor-port/src/ui/café.ts', '\n'); c.commit('a name with an accent') }, { mustSay: 'raptor-port/src/ui/café.ts' })
+scenario('file map: …and with its row, passes', false, c => { c.write('raptor-port/src/ui/café.ts', '\n'); mapRowFor('ui/café.ts')(c) })
+scenario('file map: a file gone from the disk needs no row, the other still checked (A6)', false, c => { c.write('raptor-port/src/ui/two.ts', '\n'); mapRowFor('ui/two.ts')(c); c.commit('a second file'); rmSync(join(c.dir, 'raptor-port/src/app.ts')); c.edit(MAPF, t => t.replace('| `app.ts` | the app |\n', '')) })
+scenario('file map: …while a file still there without its row fails', true, c => { c.write('raptor-port/src/ui/two.ts', '\n'); c.commit('a second file'); rmSync(join(c.dir, 'raptor-port/src/app.ts')); c.edit(MAPF, t => t.replace('| `app.ts` | the app |\n', '')) }, { mustSay: 'raptor-port/src/ui/two.ts' })
+scenario('file map: the map itself gone', true, c => c.git('rm', '-q', MAPF), { mustSay: 'raptor-port/docs/file-map.md is gone' })
+scenario('file map: the map without its "## File map" heading', true, c => c.edit(MAPF, t => t.replace('## File map\n', '')), { mustSay: 'has no "## File map" heading' })
+scenario('file map: a file owed its row, owed at the base, passes', false, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); owe('raptor-port/src/ui/newthing.ts')(c); c.commit('owed') }, { base: 'HEAD' })
+scenario('file map: a file newly added to the rows owed fails — the list only shrinks', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); owe('raptor-port/src/ui/newthing.ts')(c) }, { mustSay: 'only shrinks' })
+scenario('file map: …unless the base had no list at all', false, c => { c.edit(MAPF, t => t.replace('## Rows owed\n', '')); c.commit('no list'); c.write('raptor-port/src/ui/newthing.ts', '\n'); c.edit(MAPF, t => t.replace('## File map\n', '## Rows owed\n- `raptor-port/src/ui/newthing.ts`\n\n## File map\n')) }, { base: 'HEAD' })
+scenario('file map: a file owed that now has its row must leave the list', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); owe('raptor-port/src/ui/newthing.ts')(c); c.commit('owed'); mapRowFor('ui/newthing.ts')(c) }, { mustSay: 'has its row now', base: 'HEAD' })
+scenario('file map: a file owed that is gone must leave the list', true, c => { c.write('raptor-port/src/ui/newthing.ts', '\n'); owe('raptor-port/src/ui/newthing.ts')(c); c.commit('owed'); c.git('rm', '-q', 'raptor-port/src/ui/newthing.ts') }, { mustSay: 'is gone', base: 'HEAD' })
 
 /* THE STOP HOOK (A8) — needs bash; skipped, and said so, where there is none. */
 const HOOK = join(HERE, '..', '..', '.claude', 'hooks', 'backlog-guard.sh')

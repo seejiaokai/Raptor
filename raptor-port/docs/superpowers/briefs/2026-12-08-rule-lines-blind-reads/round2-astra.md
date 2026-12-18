@@ -1,0 +1,15 @@
+**Line 1 — VERDICT: loses or changes meaning.**
+
+- **Ambiguous question scope.** “The explanations of the questions” drops “his.” A later reader could treat explanations of any questions as Fable’s remit, rather than explanations of the user’s questions. **Needed:** retain whose questions are meant.
+- **Ambiguous call requirement.** “On his call” clearly qualifies the first clause but does not clearly govern the rule-rewording clause after the semicolon. A later reader could automatically summon a fresh Fable helper for every rewrite, without the user calling for it. **Needed:** make clear that the Fable-only assignment preserves the on-call safeguard; assigning the work to Fable does not itself authorize invoking Fable.
+
+“Reworded” correctly limits D3444 to rewrites. The unanswered question about who writes a new ruling’s initial page line must remain unanswered.
+
+**Line 2 — VERDICT: loses or changes meaning.**
+
+- **Missing mandatory blind review.** D3445 requires Astra and a fresh Opus to read each batch blind. The retained “fresh reader checks each pair” does not carry those requirements. A later reader could use one reader, disclose the writer’s reasoning, or treat pair checking as sufficient. **Needed:** state both readers, Opus’s freshness, blindness and review of every batch. The shortened page lines themselves also require that blind review before merging.
+- **Missing inventory and preservation evidence.** The record specifies identifying every affected page line, distinguishing lines already stating today’s rule, and listing each rewritten line’s surviving requirements and where they now live. A later reader could rewrite already-correct lines unnecessarily or archive an old ruling without documenting where its remaining requirements survive. **Needed:** preserve those identification, sorting and per-line accounting steps.
+- **Missing execution limits.** The record specifies batches of 20–30 lines from one page, Opus operating the job and moving rows with tools, and the riskiest pages last. A later reader could run mixed-page batches, begin with sensitive pages, or overlook the division between operational work and Fable’s wording work. **Needed:** retain those batch, role and sequencing constraints. Line 1 supplies Fable’s exclusive rewriting role, but not the remaining execution rules.
+- **Missing release safeguards.** Nothing says one page per pull request, each going live only on the user’s “merge live,” coordinated around other chats’ merges. A later reader could treat the user seeing trial figures as permission to publish a larger combined change. **Needed:** retain separate page-level pull requests, explicit live-merge authorization and merge coordination.
+
+Removing the old chains’ “his call” is justified: D3445 records that he has now called for the trial. Seeing its figures is the stated prerequisite to larger work; it does not replace live-merge authorization.

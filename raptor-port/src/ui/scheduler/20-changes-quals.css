@@ -150,6 +150,8 @@
    the count's, and the tag lay over the count's top edge. Here the tag is set on the PUCK's own corner instead — its
    right edge 3px past the puck's, as on a lone puck (pucks are --puck-w wide on every surface) — and keeps its look. */
 .seat:has(> .oilcount):is([data-og],[data-alc],[data-aln])::after{right:auto;left:calc(var(--puck-w) + 3px);transform:translateX(-100%)}
+/* …and an older amendment's dot ([AL-LOOK], D2974), set 1px past the puck's corner as on a lone puck */
+.seat:has(> .oilcount)[data-alo]::after{left:calc(var(--puck-w) + 1px)}
 
 /* THE GOLD DOT ([HIST-PHONE-HIDE], 28 Sep 26 — D339, D345: "a small gold dot on every detail with a history while History
    is on", desktop too): `data-histdot`, set after each repaint on exactly the details the history bubble answers for

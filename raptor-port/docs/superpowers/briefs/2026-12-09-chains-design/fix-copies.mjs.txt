@@ -1,0 +1,35 @@
+// Fix round 1, batch 2: the old rows' own words copied unchanged into their carriers' background (both readers).
+import fs from 'fs';
+const root = process.argv[2];
+const fp = root + '/.claude/decisions-full/design.md';
+const arch = fs.readFileSync(root + '/DECISIONS-ARCHIVE.md', 'utf8').split('\n');
+let f = fs.readFileSync(fp, 'utf8');
+const rowOf = (lines, d) => lines.find((l) => l.startsWith(`| ${d} |`));
+const grab = (d, start, end) => {
+  const r = rowOf(arch, d);
+  const i = r.indexOf(start);
+  const j = r.indexOf(end, i) + end.length;
+  if (i < 0 || j < end.length) { console.log('not found in ' + d + ': ' + start); process.exit(1); }
+  return r.slice(i, j);
+};
+const marker = 'written by a fresh Fable helper (D3450).';
+const add = (d, text) => {
+  const lines = f.split('\n');
+  const k = lines.findIndex((l) => l.startsWith(`| ${d} |`));
+  const n = lines[k].split(marker).length - 1;
+  if (n !== 1) { console.log(`marker ${n}x in ${d}`); process.exit(1); }
+  lines[k] = lines[k].replace(marker, () => marker + ' ' + text);
+  f = lines.join('\n');
+};
+add('D1628', 'From D1627\'s row, unchanged (both readers of 9 Dec 26): "' + grab('D1627', 'Questions 47 and 48 keep the two steps', 'as tapping a chip does today).') + '"');
+add('D1638', 'From D1631\'s row, unchanged (Astra\'s read of 9 Dec 26): "' + grab('D1631', 'The card copies the Tracker', 'read from the real one).') + '"');
+add('D1793', 'From D1700\'s row, unchanged, the agent\'s reading and never his rule (both readers of 9 Dec 26): "' + grab('D1700', 'any new mark a person could mistake', 'lesson 70\'s other half)') + '."');
+add('D1614', 'From D887\'s row, unchanged (both readers of 9 Dec 26): "' + grab('D887', 'Approved readings, as the wording states them', 'a new glow on a mark is his to rule.') + '"');
+add('D3228', 'D3272\'s "one row where they fit; where they do not, each sentence kept whole, the next one moving down" is not carried: version E, his pick ("E with wording B") and his approved pictures of the build, runs the words on as one sentence that wraps where the line ends (the build note of the look banner in the week\'s stylesheet) — the agent\'s reading of his pick, named by both readers of 9 Dec 26.');
+// D1611's history line: say the start-up wait is gone since D1615
+const old = 'the start-up claw keeps its 0.3 s wait (D1605)';
+const n = f.split(old).length - 1;
+if (n !== 1) { console.log(`D1611 history ${n}x`); process.exit(1); }
+f = f.replace(old, () => old + ' (none since D1615)');
+fs.writeFileSync(fp, f);
+console.log('copies added');

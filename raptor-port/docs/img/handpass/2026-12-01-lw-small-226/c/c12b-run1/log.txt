@@ -1,0 +1,8 @@
+PASS bundle [C12b] — port 4226: served bundle assets/index-q6Qfxm3C.js (expected assets/index-q6Qfxm3C.js)
+note [C12b] admin page: users controls []; heading Admin
+note [C12b] Cutter's row: null
+FAIL C12b [C12b] — NOT WALKED by script — the Delete route needs the host's recipe: null (filed 1)
+
+1/2 PASS
+FAILS:
+ C12b — NOT WALKED by script — the Delete route needs the host's recipe: null (filed 1)

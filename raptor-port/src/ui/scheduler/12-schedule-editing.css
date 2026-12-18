@@ -139,6 +139,32 @@ input.tm.sadash::placeholder{color:var(--ink-3);opacity:.55}
 .form.cx .fcell i,.form.cx .fcell b{
   text-decoration:line-through;text-decoration-color:rgba(240,85,95,.85);
   text-decoration-thickness:1px;text-decoration-skip-ink:none}
+/* …AND WHILE ITS CANCEL IS AN AMENDMENT'S MARKED CHANGE (round 3's walk, walker A's C9, 2 Dec 26): the amendment's line
+   under the words is a text-decoration too (04-pucks-sections.css), and one element draws one decoration in one colour,
+   so while the CX waited to go out, and while it was the newest amendment, the line took the strike's place and the
+   item read only as "changed". So in those two states the words carry BOTH lines of the one decoration — under and
+   through, in the amendment's colour and style (one decoration draws one colour): the strike follows every line of a
+   name broken over two, and nothing is laid over the box's own background (a first try drew the strike as a red
+   background band; the code read found it missed a broken name's lines and covered an emptied box's short mark, which
+   is a background — Astra, 2 Dec 26). A box with no words of its own (an emptied one, a hint) is left out: its mark is
+   the short one. Once the amendment is older the line goes and the red strike above is the decoration again. A
+   cancelled request's own name (`.inp-cx`, on a row that is not `.cx`) is the same. Its weight is the amendment rules'
+   own (04-pucks-sections.css), so only the line's kind is raised here. */
+:is(.cx :is(.ntx,.t,.itxt,.sub,.rmk,.areacell,.timecell,.ah-note,.nts),.form.cx .fcell :is(i,b),.inp-cx):is([data-aln],[data-alc]:not([data-alo])):not(:empty):not(:placeholder-shown){
+  text-decoration-line:underline line-through !important}
+/* …AND ON THE SCHEDULER BOARD (his D3075, 2 Dec 26, question 20): its words and times are typing boxes — text areas and
+   time inputs, which the leaf list above never named — so a cancelled item there was never struck (on main too: the red
+   edge and the lit CX showed the cancel), and under the amendment look it read only as "changed" (round 4's re-walk,
+   F1). The same two states: red with no mark or once older; under and through in the amendment's own colour and style
+   while the cancel waits or is the newest. An empty box (its hint shown) is left alone: its mark is the short one. */
+#schedBoard .cx :is(textarea,input.atm,input.tm):not(:placeholder-shown):not([data-aln]):not([data-alc]:not([data-alo])){
+  text-decoration-line:line-through;text-decoration-color:rgba(240,85,95,.85);
+  text-decoration-thickness:1px;text-decoration-skip-ink:none}
+#schedBoard .cx :is(textarea,input.atm,input.tm):is([data-aln],[data-alc]:not([data-alo])):not(:placeholder-shown){
+  text-decoration-line:underline line-through !important}
+/* …and an unmarked cancelled request's name under the mouse keeps its strike beside the click underline (D3068's click
+   hint, 14-input-editors.css, set the whole decoration and took the strike away — the same code read) */
+button.inpedit.inp-cx:not(.sbi-ty):not([data-alc]):not([data-aln]):hover{text-decoration:underline line-through;text-decoration-color:rgba(240,85,95,.85);text-underline-offset:2px}
 /* boxes keep their shape — they read as cancelled by being greyed back. The
    fade above is now opacity ONLY (no row-level grayscale), so the CREW PUCKS
    keep their pilot/RCP hue on a cancelled line (owner, 1 Sep 26 — "can I still
@@ -344,6 +370,18 @@ input.tm.badtm{border-color:var(--adv)}
    below the header instead of stacking one-per-line down a puck-wide column. */
 .rall.rpers .rpers-pucks{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}
 .rsans-row{display:flex;align-items:center;gap:6px}
+/* THE PUCK'S ENTRY SHRINKS TO ITS ROW, so a printed reason wraps inside the list (D2338's walk, 23 Nov 26 — the
+   look-ahead note "SANS from Fri 17 Jul: no availability filed. It can be filed from that day on the Inputs page's SANS
+   tab." ran on as ONE line 377px wide past a 402 phone and its crew drawer, on the board and on Edit Schedule alike).
+   Both lists give every entry `flex:0 0 auto` (.sb-roster .rpuck, .eroster .rpuck): right for a column, where the
+   basis is a HEIGHT and the width comes from the column, but in this ROW the basis is the entry's WIDTH — its
+   max-content, the reason's whole length on one line — and it could never shrink. The columns' reasons never met it;
+   the old short "SANS — no availability filed for today" fitted. Shrinkable, never below the puck's own width, or a
+   long remark would lie over the puck (the blind read of 21 Oct 26, F2). Every width: a list sized to what it holds
+   (Edit Schedule's crew panel on a desktop, width:max-content) still measures the full line, so where it fits it
+   stays one line as before — only a list held narrower than the line (the phone's drawer at 78vw, the board's 320
+   panel) now wraps it. Was the desktop board's alone (10-board-history.css, D1118). */
+.rall .rsans-row>.rpuck{flex:0 1 auto;min-width:var(--puck-w)}
 /* a SIBLING of .rpuck, never nested inside it — nesting the badge into the
    puck's own flex column re-triggers the 74×74 flex-basis trap a struck
    .rpuck.no.haswhy entry already fell into once (scheduler.css, see that
@@ -354,6 +392,32 @@ input.tm.badtm{border-color:var(--adv)}
    same clipped, muted look as .rsans-b beside it; min-width:0 is required for
    the ellipsis to actually clip inside a flex row rather than pushing it wide. */
 .rsans-r{font-size:8.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
+/* ONE COLUMN FOR THE F / O / A LETTERS (owner D2581 / D2582, 25 Nov 26 — straight after the widest reason, never at the
+   row's right edge; drawn, docs/mock/2026-11-25-sans-d2588/ scene `col`): the section is a grid of three columns — the
+   puck with its reason, the letters, the remarks — and every row takes the section's columns (subgrid), so the letters
+   start at one place on every row. The first column is as wide as the widest puck-and-reason, and still shrinks to the
+   puck's own width in a list held narrower than that line, the reason wrapping inside it as the rule above wants
+   (D2338's walk). The row gap is the section's old flex gap. */
+.rall.rsans{display:grid;grid-template-columns:minmax(var(--puck-w),max-content) auto minmax(0,1fr);column-gap:6px;row-gap:4px;align-items:center}
+.rall.rsans>.rh2{grid-column:1/-1}
+.rall.rsans>.rsans-row{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;min-width:0}
+/* justify-self:start — each man's puck is as wide as his own name and reason, never stretched to the widest reason in the
+   section: a stretched puck made the blank beside a short reason his, and a phone's tap there planted the man above him
+   (walker C's Finding 1, chat 207; e2e/sans-unfiled-wrap.spec.ts "each man's puck…"). It still shrinks in a narrow list. */
+.rall.rsans .rsans-row>.rpuck{grid-column:1;min-width:var(--puck-w);justify-self:start}
+.rall.rsans .rsans-row>.rsans-b{grid-column:2}
+.rall.rsans .rsans-row>.rsans-r{grid-column:3}
+/* HIS HOURS NEVER CUT (owner D2750 / D2751, 26 Nov 26 — approved as drawn): with a place picked the letters keep the
+   column and the hours stand on the next line under them, in the badge's own font, left-aligned with the letters; they
+   may wrap again rather than be cut (the drawing had 3px to spare on a desktop; his iPhone draws wider). */
+.rsans-b.rsans-b2{white-space:normal;overflow:visible;text-overflow:clip}
+/* …and a badge with hours under its letter spans the letters' column and the free one after it, so his hours never widen
+   the letters' column: the column is the letters' own, and the widest reason keeps its one line, as drawn (walker B's F1,
+   chat 207 — one man's "08:00–10:00" pushed the column 3px left and wrapped "…only, not AMT"; e2e/sans-unfiled-wrap.spec.ts
+   "no reason wrapped"). A row that also has remarks keeps them in their own column, the badge in the letters' alone. */
+.rall.rsans .rsans-row>.rsans-b.rsans-b2:not(:has(~ .rsans-r)){grid-column:2/-1}
+.rsans-b2>.rsans-l{display:block;white-space:nowrap}
+.rsans-b2>.rsans-h{display:block;overflow-wrap:anywhere}
 
 /* ---- SANS AVAILABILITY CARD GRID (owner rework, 14 Aug 26) ---------------
    Shared by the week's SANS group (.sec-sans, ui/html.ts's sansSectionHTML)

@@ -1,0 +1,11 @@
+PASS bundle [X4227] — port 4227: served bundle assets/index-DqXSy5nh.js (expected assets/index-DqXSy5nh.js)
+note [X4227] Ranger's Official bal typed 20 → 20
+note [X4227] before: LVE 17.5 bal {"#0":"Ranger","#1":"IP","#2":"+36","bal-LVE":"20","bal-cf":"2","#3":"2.5","bal-war":"17.5","#4":"0","#5":"›","bal-CCL":"3","bal-opd-CCL":"1","bal-FCL":"5","bal-PL":"2","bal-opd-PL":"0.5","bal-EL":"4","bal-CL":"1","bal-opd-CL":"1"}
+note [X4227] x-ranger-0800-1200: filed [LL - half=undefined allday=false] → cell TOP "LL" (first frame TOP) boxes ["LL@2/9 7.5px rgba(242, 200, 110, 0.22) TEXT-OUT"]; away "Ranger · IP · LL · 2 Dec · 1 · Approved  ⟨drawn as: Ranger IP LL 2 Dec 1 Approved⟩"; deltas {"lve":-0.5,"availp":-0.5,"ip":-0.5,"sxo":-0.5}; pics docs/img/handpass/2026-12-01-lw-small-226/c/extra-old-run1/X4227-05-x-ranger-0800-1200-cell.png docs/img/handpass/2026-12-01-lw-small-226/c/extra-old-run1/X4227-06-x-ranger-0800-1200-day.png
+note [X4227] after: LVE 17 bal {"#0":"Ranger","#1":"IP","#2":"+36","bal-LVE":"19.5","bal-cf":"1.5","#3":"2.5","bal-war":"17","#4":"0","#5":"›","bal-CCL":"3","bal-opd-CCL":"1","bal-FCL":"5","bal-PL":"2","bal-opd-PL":"0.5","bal-EL":"4","bal-CL":"1","bal-opd-CL":"1"} taken {"#0":"Ranger","#1":"IP","#2":"+36","bal-taken-LL":"5","#3":"–","#4":"–","#5":"–","#6":"–","#7":"–","#8":"–","#9":"–","#10":"–","#11":"–","#12":"–"}
+note [X4227] person window leave lines: ["LL · Wed 2 Dec, AM · 0.5 · Approved"]
+note [X4227] AWAY LINE (2 Dec, Ranger): Ranger · IP · LL · 2 Dec · 1 · Approved  ⟨drawn as: Ranger IP LL 2 Dec 1 Approved⟩
+note [X4227] day panel figures before {"reqp":"–","availp":"28","reqw":"–","availw":"18","sets":"18","ip":"16","iwso":"7","opsp":"12","opsw":"11","sxo":"12"} after {"reqp":"–","availp":"27.5","reqw":"–","availw":"18","sets":"18","ip":"15.5","iwso":"7","opsp":"12","opsw":"11","sxo":"11.5"}
+PASS X-err [X4227] — page errors: none
+
+2/2 PASS

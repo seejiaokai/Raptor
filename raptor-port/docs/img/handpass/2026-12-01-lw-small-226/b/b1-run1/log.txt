@@ -1,0 +1,29 @@
+PASS bundle [B1-desktop] — served bundle assets/index-q6Qfxm3C.js
+note [B1-desktop] bane before typing: {"#0":"Ranger","#1":"IP","#2":"+36","bal-LVE":"15","bal-cf":"2","#3":"2.5","bal-war":"12.5","#4":"0","#5":"›","bal-CCL":"3","bal-opd-CCL":"1","bal-FCL":"5","bal-PL":"2","bal-opd-PL":"0.5","bal-EL":"4","bal-CL":"1","bal-opd-CL":"1"}
+note [B1-desktop] bane: Official bal typed 20 → box reads 20
+note [B1-desktop] psy before typing: {"#0":"Cutter","#1":"C","#2":"+18","bal-LVE":"18","bal-cf":"4","#3":"–","bal-war":"18","#4":"0","#5":"›"}
+note [B1-desktop] psy: Official bal typed 20 → box reads 20
+note [B1-desktop] rocky before typing: {"#0":"Hex","#1":"C","#2":"+18","bal-LVE":"−2","bal-cf":"0","#3":"–","bal-war":"−2","#4":"›"}
+note [B1-desktop] rocky: Official bal typed 20 → box reads 20
+note [B1-desktop] Ranger at 20: bal {"#0":"Ranger","#1":"IP","#2":"+36","bal-LVE":"20","bal-cf":"2","#3":"2.5","bal-war":"17.5","#4":"0","#5":"›","bal-CCL":"3","bal-opd-CCL":"1","bal-FCL":"5","bal-PL":"2","bal-opd-PL":"0.5","bal-EL":"4","bal-CL":"1","bal-opd-CL":"1"} taken {"#0":"Ranger","#1":"IP","#2":"+36","bal-taken-LL":"5","#3":"–","#4":"–","#5":"–","#6":"–","#7":"–","#8":"–","#9":"–","#10":"–","#11":"–","#12":"–"}
+note [B1-desktop] Manning on 1 Dec before: {"sets":"18","ip":"16","iwso":"7","opsp":"12","opsw":"11","sxo":"12"}
+note [B1-desktop] SANS calendar 1 Dec before: {"aria":"Tue 1 Dec, day flying. No required figure. SANS committed: fly 0 and 0, OFT 0 and 0, AMT 0 and 0.","need":"–"}
+FAIL B1-desktop-crash [] — locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#inListBtn')[22m
+
+    at file (C:\Users\User\projects\Raptor-lwsmall\raptor-port\scripts\handpass\lws226-b-lib.mjs:152:33)
+    at async Module.kase (C:\Users\User\projects\Raptor-lwsmall\raptor-port\scripts\handpass\lws226-b-lib.mjs:224:13)
+    at async desktop (C:\Users\User\projects\Raptor-lwsmall\raptor-port\scripts\handpass\lws226-b-b1.mjs:58:38)
+    at async file:///C:/Users/User/projects/Raptor-lwsmall/raptor-port/scripts/handpass/lws226-b-b1.mjs:152:9
+
+1/2 PASS
+FAILS:
+ B1-desktop-crash — locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#inListBtn')[22m
+
+    at file (C:\Users\User\projects\Raptor-lwsmall\raptor-port\scripts\handpass\lws226-b-lib.mjs:152:33)
+    at async Module.kase (C:\Users\User\projects\Raptor-lwsmall\raptor-port\scripts\handpass\lws226-b-lib.mjs:224:13)
+    at async desktop (C:\Users\User\projects\Raptor-lwsmall\raptor-port\scripts\handpass\lws226-b-b1.mjs:58:38)
+    at async file:///C:/Users/User/projects/Raptor-lwsmall/raptor-port/scripts/handpass/lws226-b-b1.mjs:152:9

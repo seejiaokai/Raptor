@@ -21,6 +21,13 @@
  * Tried live on its own branch, 13 Nov 26 (pull request 765): the first push built; a notes-only push showed "Canceled by
  * Ignored Build Step" with the branch's preview link still serving; a push changing this file built again.
  *
+ * VERCEL BUILDS `main` ONLY — his D3355 (5 Dec 26), [PAGES-FOLLOWS-MAIN]: a push to any other branch is skipped before
+ * anything else is read, so the daily build allowance is spent on the live app alone; previews of unmerged work come
+ * from GitHub, a link per pull request (D3356, `.github/workflows/pages.yml`). The branch is VERCEL_GIT_COMMIT_REF
+ * ("the git branch of the commit the deployment was triggered by", Vercel's system environment variables page). When
+ * it is empty — a deployment not started by a push, which Vercel names no branch for — the rule above decides, as
+ * before: an unknown builds.
+ *
  * Tests: node --test raptor-port/scripts/vercel-ignore.test.mjs */
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -39,8 +46,10 @@ export function isNote(path) {
   return NOTE_PATTERNS.some(p => p.test(path))
 }
 
-/* files: the changed paths, or null when they could not be listed. Returns { build, reason }. */
-export function decide({ base, files }) {
+/* ref: the branch pushed ('' when Vercel names none); files: the changed paths, or null when they could not be listed.
+   Returns { build, reason }. */
+export function decide({ ref = '', base, files }) {
+  if (ref && ref !== 'main') return { build: false, reason: 'branch ' + ref + ' is not main — Vercel builds main only (D3355); its preview comes from GitHub — skipping the build' }
   if (!base) return { build: true, reason: 'no earlier build on this branch (its first deployment) — building' }
   if (files === null) return { build: true, reason: 'could not list what changed since ' + base.slice(0, 9) + ' — building to be safe' }
   if (files.length === 0) return { build: true, reason: 'no changed files listed since ' + base.slice(0, 9) + ' — building to be safe' }
@@ -81,8 +90,10 @@ export function changedFiles(base) {
 function main() {
   let result
   try {
+    const ref = (process.env.VERCEL_GIT_COMMIT_REF || '').trim()
     const base = (process.env.VERCEL_GIT_PREVIOUS_SHA || '').trim()
-    result = decide({ base, files: base ? changedFiles(base) : null })
+    /* a branch that is not main is skipped without reading git at all */
+    result = decide({ ref, base, files: ref && ref !== 'main' ? [] : base ? changedFiles(base) : null })
   } catch (e) {
     result = { build: true, reason: 'the check failed (' + (e && e.message) + ') — building to be safe' }
   }

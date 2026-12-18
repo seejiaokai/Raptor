@@ -1,0 +1,7 @@
+PASS bundle [R-old5] — port 4227: served bundle assets/index-DqXSy5nh.js (expected assets/index-DqXSy5nh.js)
+note [R-old5] bane Official typed 20 → 20
+note [R-old5] i5-LL0800-1100: filed [LL - half=undefined allday=false] → cell TOP "LL" (first frame TOP) boxes ["LL@2/9 7.5px rgba(242, 200, 110, 0.22) TEXT-OUT"]; away "Ranger · IP · LL · 15 Dec · 1 · Approved  ⟨drawn as: Ranger IP LL 15 Dec 1 Approved⟩"; deltas {"lve":-0.5,"availp":-0.5,"ip":-0.5,"sxo":-0.5}; pics docs/img/handpass/2026-12-01-lw-small-226/r/old5-run1/R-old5-01-i5-LL0800-1100-cell.png docs/img/handpass/2026-12-01-lw-small-226/r/old5-run1/R-old5-02-i5-LL0800-1100-day.png Official 20 → 19.5
+note [R-old5] OLD BUILD — Ranger's 08:00–11:00 Away line: "Ranger · IP · LL · 15 Dec · 1 · Approved  "; cell TOP; Official 20 → 19.5; LVE Δ -0.5; Available Δ -0.5; pictures docs/img/handpass/2026-12-01-lw-small-226/r/old5-run1/R-old5-01-i5-LL0800-1100-cell.png docs/img/handpass/2026-12-01-lw-small-226/r/old5-run1/R-old5-02-i5-LL0800-1100-day.png
+PASS old5-errors [R-old5] — page errors: none
+
+2/2 PASS

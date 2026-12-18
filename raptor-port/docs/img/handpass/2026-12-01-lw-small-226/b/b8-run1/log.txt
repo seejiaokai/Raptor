@@ -1,0 +1,14 @@
+PASS bundle [B8] — served bundle assets/index-q6Qfxm3C.js
+note [B8] b8-custom-0000-1200: filed [LL - half=am allday=false] → cell TOP "LL" (first frame TOP) boxes ["LL@2/9 7.5px rgba(242, 200, 110, 0.22) TEXT-OUT"]; away "Reaper · IR · LL · 2 Dec · 0.5 · Approved  ⟨drawn as: Reaper IR LL 2 Dec 0.5 Approved⟩"; deltas {"lve":-0.5,"availp":-0.5,"ip":-0.5,"sxo":-0.5}; pics docs/img/handpass/2026-12-01-lw-small-226/b/b8-run1/B8-01-b8-custom-0000-1200-cell.png docs/img/handpass/2026-12-01-lw-small-226/b/b8-run1/B8-02-b8-custom-0000-1200-day.png
+FAIL b8-custom-0000-1200 [B8] — typed 00:00–12:00: stored LL - half=am allday=false; list line "Reaper 2 Dec 00:00–12:00 LL LATEtill 2 DecBy Saber now No document"; window Duration am 00:00–12:00; cell TOP; LVE Δ -0.5
+note [B8] b8-custom-1201-2359: filed [LL - half=pm allday=false] → cell BOTTOM "LL" (first frame BOTTOM) boxes ["LL@12/9 7.5px rgba(242, 200, 110, 0.22) TEXT-OUT"]; away "Anvil · IP · LL · 3 Dec · 0.5 · Approved  ⟨drawn as: Anvil IP LL 3 Dec 0.5 Approved⟩"; deltas {"lve":-0.5,"availp":-0.5,"ip":-0.5,"sxo":-0.5}; pics docs/img/handpass/2026-12-01-lw-small-226/b/b8-run1/B8-04-b8-custom-1201-2359-cell.png docs/img/handpass/2026-12-01-lw-small-226/b/b8-run1/B8-05-b8-custom-1201-2359-day.png
+FAIL b8-custom-1201-2359 [B8] — typed 12:01–23:59: stored LL - half=pm allday=false; list line "Anvil 3 Dec 12:01–23:59 LL LATEtill 3 DecBy Saber now No document"; window Duration pm 12:01–23:59; cell BOTTOM; LVE Δ -0.5
+PASS b8-war-Whole day [B8] — admin's Whole day LL on snap 2026-12-07: cell WHOLE "LL"; LVE 23.5 → 22.5
+PASS b8-war-AM [B8] — admin's AM LL on mamba 2026-12-08: cell TOP "LL"; LVE 12 → 11.5
+PASS b8-war-PM [B8] — admin's PM LL on nact 2026-12-09: cell BOTTOM "LL"; LVE 13 → 12.5
+PASS B8-err [B8] — page errors: none
+
+5/7 PASS
+FAILS:
+ b8-custom-0000-1200 — typed 00:00–12:00: stored LL - half=am allday=false; list line "Reaper 2 Dec 00:00–12:00 LL LATEtill 2 DecBy Saber now No document"; window Duration am 00:00–12:00; cell TOP; LVE Δ -0.5
+ b8-custom-1201-2359 — typed 12:01–23:59: stored LL - half=pm allday=false; list line "Anvil 3 Dec 12:01–23:59 LL LATEtill 3 DecBy Saber now No document"; window Duration pm 12:01–23:59; cell BOTTOM; LVE Δ -0.5

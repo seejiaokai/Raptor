@@ -38,7 +38,9 @@ npm run test:e2e        # geometry in a real browser — builds and serves itsel
 that had silently grown to 90px passes `npm test` all day. All four run in CI,
 on pushes to `main` and on pull requests into it.
 
-UI-visible work also wants the browser path, which is **not** in CI —
+UI-visible work also wants the browser path — in CI too since 12 Dec 26, the
+`tracker (smoke)` job's step "Adapted probes and speed check", by `node scripts/ci/probes-gate.mjs --port 4173`
+after a build, which serves it itself — or by hand:
 `npx vite preview --port 4173`, then `npm run probes:adapted` (the six adapted
 probes) and `npm run perf` — which asserts the DOM ceilings and two
 behavioural checks, and PRINTS the reference-vs-port timings beside them

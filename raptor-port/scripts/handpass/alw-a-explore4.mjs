@@ -1,0 +1,26 @@
+/* [AL-LOOK] walker A — read-only look (from the saved staging week) at: the plans menu's rows, the look's bar, the board's
+   controls and the Unavailable rows on Monday. Presses only menus and the eye; nothing is changed. */
+import * as L from './alw-lib.mjs'
+L.log('alw-a-explore4 v1')
+const { b, p } = await L.world('D', process.env.ALW_STATE)
+await L.signIn(p)
+const ctl = (root) => p.evaluate(root => [...document.querySelectorAll(root + ' button, ' + root + ' select, ' + root + ' [role=button]')].filter(e => e.getBoundingClientRect().width > 0).map(e => (e.tagName === 'SELECT' ? 'SELECT(' + [...e.options].map(o => o.value + ':' + o.textContent.trim()).join('/') + ')' : e.textContent.trim().replace(/\s+/g, ' ').slice(0, 30)) + ' [' + [...e.attributes].filter(a => a.name.startsWith('data-') || a.name === 'id' || a.name === 'aria-label' || a.name === 'title').map(a => a.name + '=' + a.value.slice(0, 40)).join(',') + ']'), root)
+await L.weekDay(p, 0)
+L.log('fact', JSON.stringify(await L.dayState(p, 0)))
+L.log('unavail rows', await p.evaluate(() => [...document.querySelectorAll('#eWeek section.day[data-day="0"] [data-inprow], #eWeek section.day[data-day="0"] [data-inpedit]')].map(e => e.tagName + ' ' + [...e.attributes].map(a => a.name + '=' + a.value.slice(0, 30)).join(',') + ' :: ' + e.textContent.trim().slice(0, 40)).join('\n  ')))
+await L.pic(p, 'x4-unavail', '#eWeek section.day[data-day="0"] [data-inpedit]', 60)
+await p.locator('#eWeek [data-planmenu="0"]').first().click(); await L.wait(p, 500)
+L.log('plans menu', (await ctl('.wavemenu')).join(' || '))
+await L.pic(p, 'x4-planmenu', '.wavemenu', 20)
+await p.locator('.wavemenu [data-planpv]').filter({ hasText: /AL2/ }).first().click(); await L.wait(p, 800)
+L.log('look head', (await ctl('#eWeek section.day[data-day="0"] .dayhead, #eWeek section.day[data-day="0"] header')).join(' || '))
+L.log('look body attrs', await p.evaluate(() => { const d = document.querySelector('#eWeek section.day[data-day="0"]'); return d.className + ' ' + [...d.attributes].map(a => a.name + '=' + a.value.slice(0, 30)).join(',') }))
+L.log('page controls during look (top 40)', (await ctl('body')).filter(s => /look|live|back|close|✕|AL2|eye|preview/i.test(s)).slice(0, 40).join(' || '))
+await L.pic(p, 'x4-look-al2', L.daySel(0), 0)
+await p.locator('#eWeek [data-golive="0"]').first().click(); await L.wait(p, 600)
+/* the board */
+await L.openBoard(p, 0)
+L.log('board controls', (await ctl('#schedBoard')).slice(0, 80).join(' || '))
+await L.pic(p, 'x4-board')
+L.log('errors', p.errs)
+await b.close()

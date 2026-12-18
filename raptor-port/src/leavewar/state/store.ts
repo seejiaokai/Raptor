@@ -2214,7 +2214,13 @@ export function forgetPersonFrom(id: string, iso: string, frozen: Person | null 
     : back ? [...state.people, back] : state.people
   const kept = people.some(p => p.id === id)
   const { [id]: _dropped, ...rest } = state.postOuts
-  const postOuts = kept ? windowRecord(people, id) : had || hadPast ? rest : state.postOuts
+  /* …but the date he was to arrive is kept (Astra's read of D2328, 22 Nov 26, finding 2): with his record gone the ALL
+     AVAIL crowd found no post-in date for him and counted him on every day before his delete — days he was never ours
+     (D2328, D308). The kept record is no row on the war and nothing to run: his post-in date, no end, `gone`. */
+  const arrival = !kept && (had || hadPast)
+    ? arrivalKept(had ? dated(state.people.find(p => p.id === id)!) : withStored(frozen as Person))
+    : null
+  const postOuts = kept ? windowRecord(people, id) : arrival ? { ...rest, [id]: arrival } : had || hadPast ? rest : state.postOuts
   /* HIS OIL AWARDS FROM THE CUTOFF GO TOO — what the delete took when they were war records ([OIL-AWARD-IS-A-GRANT],
      the award plan §2.6a); his past awards stay (D299), corrections and other pools are untouched, as before. An
      archive takes nothing (D323). */
@@ -2238,6 +2244,16 @@ export function personCut(p: Person, iso: string): Person | null {
     return { ...p, from: prev.from, to: prev.to, past: past.length ? past : undefined, gone: true }
   }
   return { ...p, to: p.to !== null && p.to < last ? p.to : last, past: past.length ? past : undefined, gone: true }
+}
+
+/** WHAT A DELETE KEEPS OF A MAN WHO NEVER ARRIVED (`personCut` above gave null): the date he was to be posted in, so the
+ *  days before it stay days he was not ours (Astra's read of D2328, finding 2) — no end, no earlier stint, no posting
+ *  outcome to run, `gone`; null where he has no post-in date to keep. One body for the war loaded (`forgetPersonFrom`)
+ *  and another squadron's stored war (sync.ts deleteOnForeign). */
+export function arrivalKept(p: Person): Person | null {
+  if (p.from === null) return null
+  const { past: _p, poOutcome: _o, poDone: _d, poArchive: _a, ...rest } = stripHome(p)
+  return { ...rest, to: null, gone: true }
 }
 
 /**
@@ -2341,13 +2357,13 @@ export function restoreDateProblem(person: Person, date: string): string | null 
  *  posted out) simply starts on `date`. Refused on or before the day his stint closed (`postingProblem(…, 'restore')`
  *  says why). `identity` — the war's picture of a man it does not show right now (archived with no window, a SANS man
  *  with Show SANS off), laid on as the delete's `frozen` is. Runs inside Restore's command (leavewar/sync.ts). */
-export function openStint(id: string, date: string, identity?: Person): boolean {
+export function openStint(id: string, date: string, identity?: Person, archivedOn?: string): boolean {
   if (state.role !== 'admin') return false
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false
   const person = state.people.find(p => p.id === id) || (identity && withStored(identity))
   if (!person || person.gone) return false
   if (postingProblem(id, 'restore', date, person)) return false
-  const next = stintOpened(person, date)
+  const next = stintOpened(person, date, archivedOn)
   if (!next) return false
   const had = state.people.some(p => p.id === id)
   const people = had ? state.people.map(p => (p.id === id ? next : p)) : [...state.people, next]
@@ -2359,7 +2375,8 @@ export function openStint(id: string, date: string, identity?: Person): boolean 
 /** RESTORE'S NEXT PERSON, PURE (A3 — `openStint` above for the war loaded, leavewar/state/foreign.ts's caller for
  *  another squadron's stored war): his new stint from `date`, or null where Restore refuses (a deleted man, a date on or
  *  before the day his stint closed — `restoreDateProblem` says why). No role check: the command's gate decides. */
-export function stintOpened(person: Person, date: string): Person | null {
+export function stintOpened(person: Person, date: string, archivedOn?: string): Person | null {
+  person = stintOnArchive(person, archivedOn)
   if (person.gone || restoreDateProblem(person, date)) return null
   const clear = { poArchive: undefined, poOutcome: undefined, poDone: undefined }
   if (person.to !== null) {
@@ -2407,6 +2424,19 @@ export function stintClosed(person: Person, today: string): { next: Person; repl
     ? { ...next, poArchive: true, poOutcome: 'overseas', poDone: addDays(next.to, 1) }
     : { ...next, poArchive: undefined, poOutcome: undefined, poDone: undefined }
   return { next, replaced: pending && pending !== 'none' ? pending : null }
+}
+/** HIS STINT AS HIS ARCHIVE LEFT IT, FOR A RESTORE (Astra's read of D2338, finding 3 — 23 Nov 26): the archive closes a
+ *  stint only where the war keeps a window for him — it shows his row, or he has a past on it (leavewar/sync.ts
+ *  archivePerson, pastOnWar). A hand-ticked SANS man with "+ SANS" off and nothing filed has neither, so his stint stayed
+ *  open: while archived he is read by the archive's date (sync.ts availableFor, round 4b's F1), but Restore dropped that
+ *  date and `stintOpened` replaced his start with the post-in date — the crowd of every day he was here lost him again
+ *  (D327). Saving a closed stint at the archive would put him back on the war as a row it never showed (setPeople's
+ *  frozen-copy rule), so the close is made here instead, at the Restore, from the archive's own date (`archivedOn`, D329)
+ *  by the archive's own rules (`stintClosed`): an arrived man's stint ends the day before it and the post-in opens or
+ *  reopens beside it; a man who never arrived keeps none; a stint already closed is left as it is. PURE. */
+export function stintOnArchive(person: Person, archivedOn?: string): Person {
+  if (!archivedOn || !/^\d{4}-\d{2}-\d{2}$/.test(archivedOn) || person.to !== null || person.gone) return person
+  return stintClosed(person, archivedOn).next
 }
 /** whether a man's saved person is a posting window worth a record (`windowRecord` below — the same test) */
 export const keepsWindow = (p: Person): boolean => p.from !== null || p.to !== null || !!(p.past && p.past.length)
@@ -5192,7 +5222,7 @@ function outsideSource(wars: readonly MergedWar[]): LeaveSource {
  *  store would write count (`cellProblem` refuses the rest). null for leave that spends no balance. The sheets ask when
  *  `after` is below zero AND below `before` (`belowzero.ts goesBelow`) — a fill that spends nothing never asks, even of a
  *  man already in the red (Astra's final read, F4). */
-export function balanceAfterFill(personId: string, dates: readonly string[], code: string): { counter: CounterName; before: number; after: number } | null {
+export function balanceAfterFill(personId: string, dates: readonly string[], code: string): { counter: CounterName; before: number; after: number; notTyped?: true } | null {
   const spends = leaveCodeOf(code)?.spends
   if (!spends) return null
   const counter = spends.counter
@@ -5205,11 +5235,16 @@ export function balanceAfterFill(personId: string, dates: readonly string[], cod
   }
   const kind = BAL_KINDS.find(k => KIND_COUNTER[k] === counter)
   if (!kind) return null
-  const before = leaveFiguresOf(personId).kinds[kind].war
-  if (!writes.length) return { counter, before, after: before }
+  const now = leaveFiguresOf(personId).kinds[kind]
+  const before = now.war
+  /* A BALANCE NEVER TYPED (D2746, question 11 A): the below-zero question waits until there is a figure. The fill's figures
+     are still worked out from 0 as before (the leave buttons' "left"); `notTyped` tells the asking doors (belowzero.ts
+     goesBelow) not to ask */
+  const nt = now.notTyped ? { notTyped: true as const } : {}
+  if (!writes.length) return { counter, before, after: before, ...nt }
   const cell = parseCell(code)
   const after = leaveFiguresOf(personId, { dates: writes, code: cell?.type ?? code, portion: cell?.portion ?? 'full' }).kinds[kind].war
-  return { counter, before, after }
+  return { counter, before, after, ...nt }
 }
 
 /** WHAT A BID WOULD DO TO MANNING — the bid windows' day line (D1144, D1213; M3): each day of `dates` the store would
@@ -5496,7 +5531,9 @@ export function balancesLocked(): boolean { return state.balLock }
  *  world and Approvals' DAYS (approvals.ts ownDays) read this one list, so the two never part (the code read's 5). */
 export function peopleCountedFor(pid: string): Person[] {
   const hidden = HIDDEN_IDENTITY && !state.people.some(p => p.id === pid) ? HIDDEN_IDENTITY(pid) : null
-  return hidden ? [...state.people, hidden] : state.people
+  /* …with HIS OWN stored posting laid on (withStored): the bare projection has no post-in date, so a leave before it came
+     off a hidden man's balance (D2747 — both scenario designers of [LW-POSTIN-BALANCE], 27 Nov 26) */
+  return hidden ? [...state.people, withStored(hidden)] : state.people
 }
 function leaveWorld(pid: string): LeaveYearWorld {
   return {
@@ -5511,7 +5548,8 @@ const FIG_CACHE = new Map<string, PersonFigures>()
 let FIG_KEY: unknown[] = []
 function figKey(): unknown[] {
   const st = getState()
-  return [st.wars, absenceVersion(), state.balances, state.gradeHist, state.grades, state.ledger, state.openings, state.people, state.eventDefs, memberToday()]
+  /* …and the stored postings: a hidden man's post-in date is read from them (peopleCountedFor — D2747) */
+  return [st.wars, absenceVersion(), state.balances, state.gradeHist, state.grades, state.ledger, state.openings, state.people, state.postOuts, state.eventDefs, memberToday()]
 }
 /** EVERY FIGURE OF ONE PERSON (engine/leaveyear.ts personFigures) — the person window, the Balances page, the grid's
  *  figure beside his name, My leave, Approvals' LVE BAL and the bid windows all read this one answer. */
@@ -5568,7 +5606,9 @@ export function setTypedBalance(pid: string, kind: BalKind, amount: number, cf?:
      screens' calls stand */
   void from
   const was = leaveFiguresOf(pid).kinds[kind]
-  const note = JSON.stringify({ k: kind, from: { amount: was.app, ...(kind === 'LVE' ? { cf: was.cf } : {}) }, to: { amount, ...(lveCf !== undefined ? { cf: lveCf } : {}) } })
+  /* a balance never typed had no figure to come from (D2746 — it read "Not typed", never 0): its first figure's history line
+     reads "LVE balance → 24", the line the history already writes when there is no "from" (state/changelines.ts) */
+  const note = JSON.stringify({ k: kind, ...(was.notTyped ? {} : { from: { amount: was.app, ...(kind === 'LVE' ? { cf: was.cf } : {}) } }), to: { amount, ...(lveCf !== undefined ? { cf: lveCf } : {}) } })
   gesture('lw.balance', () => {
     state = withCurrent({ ...state, balances: { ...state.balances, [pid]: { ...state.balances[pid], [kind]: rec } } })
     persistNotify()

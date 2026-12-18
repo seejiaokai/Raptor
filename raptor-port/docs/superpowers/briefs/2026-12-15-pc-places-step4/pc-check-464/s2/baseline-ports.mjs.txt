@@ -1,0 +1,14 @@
+import {writeFileSync} from 'node:fs'
+import {R} from '../s/trial.mjs'
+import {lines,portKey,snapshot} from './support.mjs'
+
+// Only the five old previews can qualify. Never re-baseline a replacement mid-run.
+const file=R+'/PORTS-BASELINE'
+if (lines(file).some(l=>!/^\d+$/.test(l.trim()))) throw Error('Port owners already recorded')
+const old=[4370,4395,4396,4397,4461]
+const {ports}=await snapshot(Date.now())
+const owners=ports.filter(p=>old.includes(p.port))
+if (owners.some(p=>!p.createdMs)) throw Error('Cannot identify preview owner')
+const saved=[...new Set(owners.map(portKey))]
+writeFileSync(file,saved.map(l=>l+'\n').join(''))
+console.log('PORTS-BASELINE',saved)

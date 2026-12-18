@@ -97,6 +97,19 @@ export function DocViewer() {
   const [url, setUrl] = useState('')
   useEffect(() => {
     if (!doc) { setUrl(''); return }
+    /* IN THE POWER APPS BUILD THE FILE IS SHOWN FROM A data: ADDRESS ([M365-HOSTING-TRIAL], the plan's T3 (d)): the
+       player's content rules refuse a picture or a frame from a blob: address, so every document would show blank. A data:
+       address carries the file itself and is allowed for pictures; for a PDF in its frame the trial walk reports what
+       the player does. Read once a document is opened, dropped if another is opened meanwhile. Every other build keeps
+       the blob: address — this test is fixed at build time and dropped there. */
+    if (import.meta.env.MODE === 'powerapps') {
+      let live = true
+      const rd = new FileReader()
+      rd.onload = () => { if (live) setUrl(String(rd.result)) }
+      setUrl('')
+      rd.readAsDataURL(doc.blob)
+      return () => { live = false }
+    }
     const u = URL.createObjectURL(doc.blob)
     setUrl(u)
     return () => URL.revokeObjectURL(u)

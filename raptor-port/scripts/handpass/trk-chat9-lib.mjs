@@ -36,6 +36,7 @@ export async function scn(id, title, fn) {
 }
 
 /* ---------- worlds ---------- */
+globalThis[Symbol.for('raptor.walkPeak')] = 2 // Both engines, plus any higher script-specific peak.
 const browsers = {}
 export async function browserFor(engine, headless = true, bars = false) {
   const k = engine + headless + bars

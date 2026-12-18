@@ -9,8 +9,8 @@ import { rowElsewhere, isoDayWords } from '../engine/weekstash'
 import { standsOn } from '../engine/overlay'
 import { isOD, INPUTS, DATES, inpId, inpLabel, defaultAllday, isLateInput, idsOf, leadOf, inputCoversDate, listedPersonal, facesOf } from '../engine/inputs'
 import { DAYS } from '../engine/data'
-import { PEOPLE, isSpecial, whoId } from '../engine/people'
-import { hideDetail } from '../engine/warnhide'
+import { PEOPLE, isSpecial, whoId, sansOn } from '../engine/people'
+import { hideDetail, hideNote } from '../engine/warnhide'
 import { dayApproved, dayDelta, signClear, markEdit, dayCurVer, dayDiscardCount, verLabel, protectedWeek, alColor, nextSeq, daySnapOf, rowsLeftOut, unpublishBackTo } from '../engine/publish'
 import { verSeq } from '../engine/verid'
 import { posKey } from '../engine/rowids'
@@ -23,8 +23,10 @@ import { canEditSched } from '../state/auth'
 import * as view from '../state/view'
 import { notify, loadWeek, commitSetDayApproved, commitPublishALDay, writeInputsAs } from '../state/store'
 import { schedWrite, schedWriteValue, SCHED_TYPES, commitUnpublish } from '../state/sched-commit'
+import { refuseForTime } from '../state/timeguard'
+import { gapBoxesIn } from './timegap-paint'
 import { oilCreditBidAgainst, createOilPeriodFor, showPeriodOf } from '../leavewar/sync'
-import { scrollToWarnFocus, queueHold, warnWeekId, bringIntoView } from './highlights'
+import { scrollToWarnFocus, queueHold, warnWeekId, bringIntoView, bringDayIntoView } from './highlights'
 import { STORE_CFG, addStore, delStore, renameStore, moveStore, storesSave, storesText } from '../engine'
 import { logAction } from '../engine/editlog'
 import { esc } from '../state/view'
@@ -32,11 +34,12 @@ import { setDayPop, setAirKey, setDrawer, setInpEdit } from './pops'
 import { menuEscape, menuKeys, menuFirst } from './sheetfocus'
 import { oilPutBackWatch, oilNeedSaid } from './oilputback'
 import { iuParts } from '../engine/keys'
+import { rowInputOf } from '../engine/rowinput'
 import { howMany, reassignInput, rosterOptions, firstPersonalType, firstUnavailType, firstSansType, unfmt, commitInputEdit, draftOf, dryRun, oilGate, saveBatchX, inputWho, markMoved, protectedInput } from './inputedit'
 import { oilWaitThen, holdForOil } from './oilwait'
 import { openAvailWinFrom } from './availopen'
 import { withDaySnap, lateMates } from './html'
-import { openScheduler, openSchedulerByKeys, toggleSbwarn, boardTab, dayTplMenu, planMenu, switchDraft, SBWOPEN } from './board'
+import { openScheduler, openSchedulerByKeys, toggleSbwarn, boardTab, dayTplMenu, planMenu, switchDraft, noteOilPlan, takeOilPlan, SBWOPEN } from './board'
 import { findInputCell, hideHistBub, pinHistBubAt, findHistCell, findSeatRow, isSeatKey, onlyOn } from './histbubble'
 import { pickRosDay, hsSync } from './pan'
 import { isStandalone, saTyped, saFlies, CURWEEK } from '../engine/waves'
@@ -48,6 +51,8 @@ import { parseReportingLines,resolveReporting,REPORTING_LABEL } from '../engine/
 import { VCONF } from '../engine/rules'
 import { shiftWeek } from './weeknav'
 import { penSvg } from './pen'
+/* the box the count line's last tap went to ([END-TIME-GUARD], D2854 — routeClick) */
+let TG_NEXT: { di: number; key: string } | null = null
 
 /* Focus a warning clicked from somewhere that is NOT an already-open day box —
    the board's issue list, or a chip on a puck. Both have to open the box
@@ -110,6 +115,87 @@ function jumpToWarnLine(k: string, di: any) {
     else bringIntoView(root, row, warnWeekId())
     flashChange(row, di)
   }, 0)
+}
+
+/* As for Undo (boardland.ts), measure the visible part of the actual list under its bar. The board scrolls
+   its column, the phone's list or the whole board vertically, depending on layout. */
+function showPlanControl(to: HTMLElement, surface: Element, di: number) {
+  const board = surface.id === 'schedBoard'
+  let sc = document.scrollingElement
+  if (board) {
+    sc = to.parentElement
+    while (sc && sc !== surface && !/^(auto|scroll|overlay)$/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement
+  }
+  if (!sc) return
+  const bar = board ? surface.querySelector('.sb-top') : document.querySelector('.topbar')
+  const list = board ? sc.getBoundingClientRect() : null
+  const top = Math.max(list?.top ?? 0, bar?.getBoundingClientRect().bottom ?? 0)
+  // [LOOK-CLOSE-377-LEADS] (a): the week's fixed scroll bar can cover the focused control and its ring.
+  const footBar = board ? null : document.querySelector('.hscroll.on')?.getBoundingClientRect()
+  const bottom = footBar?.height ? footBar.top : Math.min(list?.bottom ?? innerHeight, innerHeight)
+  const r = to.getBoundingClientRect()
+  const zoom = sc.currentCSSZoom || 1
+  const ring = 4 * (to.currentCSSZoom || 1)  // 2px outline, 2px offset (D1646, D3990)
+  if (r.top - ring < top) sc.scrollTop += Math.floor((r.top - ring - top) / zoom)
+  else if (r.bottom + ring > bottom) sc.scrollTop += Math.ceil((r.bottom + ring - bottom) / zoom)
+
+  const box = surface.getBoundingClientRect()
+  const left = Math.max(0, box.left), right = Math.min(innerWidth, box.right)
+  const move = Math.min(0, r.left - ring - left) || Math.max(0, r.right + ring - right)
+  if (!board) {
+    // Check the ring after the vertical scroll. The arrows and folded CREW tab cover only part of each edge.
+    const live = to.getBoundingClientRect()
+    const covered = [...document.querySelectorAll('.week-nav, .ros-collapsed .ros-rail')].some(el => {
+      const edge = el.getBoundingClientRect()
+      return live.left - ring < edge.right && live.right + ring > edge.left
+        && live.top - ring < edge.bottom && live.bottom + ring > edge.top
+    })
+    // D2295: land the whole day even if its front was already in view.
+    if (move || covered) bringDayIntoView(di, { force: true })
+    return
+  }
+  // On a phone the board's day can be zoomed inside its box. Move only enough to clear the ring.
+  if (move) {
+    const pixels = move / (surface.currentCSSZoom || 1)
+    surface.scrollBy({ left: pixels < 0 ? Math.floor(pixels) : Math.ceil(pixels), behavior: 'instant' })
+  }
+}
+
+/* Arming Load puts the keys on Keep editing, the safe answer, which returns them to Load (design guide §2).
+   Closing the look or its OIL list, or refusing a switch or load, returns them to the day's plans selector
+   unless something else took focus. The board redraws after the week behind it, so wait on the surface pressed. */
+function keysAfterBanner(surface: Element | null, di: number, { button, refused, fromOilList }: {
+  button?: 'restore' | 'restcancel'
+  refused?: HTMLElement
+  fromOilList?: boolean
+} = {}) {
+  if (!surface) return
+  // A redraw drops a missing plan or version. Closing the list leaves whichever selector is already there.
+  const preview = refused && view.DPREV.get(di)
+  const face = fromOilList ? '' : preview && daySnapOf(di, preview) ? '.pv' : ':not(.pv)'
+  const sel = button ? `.dprev-bar [data-${button}="${di}"]` : `[data-planmenu="${di}"]${face}`
+  const nav = view.navGen()
+  let tries = 0
+  const look = () => {
+    if (view.navGen() !== nav || !surface.isConnected) return
+    const to = surface.querySelector<HTMLElement>(sel)
+    if (to) {
+      if (!button && document.activeElement !== document.body && document.activeElement !== refused) return
+      // The board's banner scrolls inside Live Checks. On the week the browser can't see the bars over the day.
+      if (button && surface.id === 'schedBoard') { to.focus(); return }
+      to.focus({ preventScroll: true })
+      if (document.activeElement === to) showPlanControl(to, surface, di)
+    } else if (++tries < 5) requestAnimationFrame(look)
+  }
+  requestAnimationFrame(look)
+}
+
+/* Only the list's own close actions come here. Leave keys already on the page behind it alone.
+   FloatWin gets first chance to restore its opener before the next frame's body check above. */
+export function keysAfterOilList() {
+  const back = takeOilPlan()
+  const at = document.activeElement
+  if (back && (at === document.body || at?.closest('[data-winid="oilday"]'))) keysAfterBanner(back.surface, back.di, { fromOilList: true })
 }
 
 /* THE REVERSE OF jumpToWarn (owner, 26 Aug 26 — "click a puck that has any
@@ -940,6 +1026,15 @@ export function routeOpenKey(e: KeyboardEvent) {
   if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return
   const t = e.target as HTMLElement | null
   if (!t || typeof t.closest !== 'function') return
+  /* [END-TIME-GUARD] the same press by the keys on a sign-off box that is refusing (routeClick, below) */
+  const tgs = t.closest('.sgn.tg-block') as HTMLElement | null
+  if (tgs && !protectedWeek()) {   // the quarantine keeps its own first word (the Fable-seat read, F3)
+    e.preventDefault()
+    if (!canEditSched() || view.CURPAGE !== 'editsched') return
+    const sel = tgs.querySelector('select[data-signday]') as HTMLSelectElement | null
+    if (sel) { refuseForTime(+sel.dataset.signday!, 'sign'); notify() }
+    return
+  }
   /* EDIT SCHEDULE'S DAY NAME, THE SAME WAY (owner D1646, 5 Nov 26 — the mock-up's picture 2d): a stop for the keys
      (html.ts — role="button", tabindex 0, as the date beside it), whose Enter or Space shows that day's crew in the aircrew
      panel, as a press on it does (routeClick, below). The same edit-page gate. */
@@ -965,6 +1060,11 @@ export function routeOpenKey(e: KeyboardEvent) {
    ([BOARD-KEYS-LEFT]'s roll-call, 7 Nov 26: Enter opened it on its first pick, ↓ did nothing) */
 const MENU_BTN = '[data-dwadd], [data-daytplopen], [data-daytpladd], #sbTpl, [data-planmenu], [data-stcfg], [data-wvadd], [data-rolepick]'
 export function routeMenuKey(e: KeyboardEvent) {
+  /* Enter held through a look closing now repeats on the plans selector. Only a fresh press opens it. */
+  if (e.key === 'Enter' && e.repeat && e.target instanceof Element && e.target.closest('[data-planmenu]')) {
+    e.preventDefault()
+    return
+  }
   if (e.key !== 'ArrowDown' || e.defaultPrevented || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return
   const t = e.target as HTMLElement | null
   if (!t || typeof t.closest !== 'function') return
@@ -1043,9 +1143,12 @@ export function routeClick(e: MouseEvent) {
   if (ab) {
     e.stopPropagation()
     if (!canEditSched()) { HOOKS.toast('Only a scheduler can accept inputs', 'warn'); return }
-    const di = +ab.dataset.accd!, k = ab.dataset.acck!, dest = ab.dataset.acc!
-    const inp = INPUTS.find((x: any) => inpId(x) === k)
+    const di = +ab.dataset.accd!, dest = ab.dataset.acc!
+    /* one man's Unavailable row names him (html.ts iuWhoAtt): the input it stands for NOW — his own once a change on the
+       held row cut it out, never the others' (engine/rowinput.ts; Fable's S2) — and everything below goes by ITS id */
+    const inp = rowInputOf(INPUTS.find((x: any) => inpId(x) === ab.dataset.acck!), ab.dataset.iuw)
     if (!inp) { HOOKS.toast('That input is no longer there', 'warn'); return }
+    const k = inpId(inp)
     /* A REQUEST THAT RUNS INTO A READ-ONLY WEEK is refused before anything is asked or tried, in that week's own words, in
        the grey note (D1785, D1667–D1669 — the final code read, 8 Nov 26: Sol 6.1 S3, the fresh Opus reader F3). The
        engine refuses it too (engine/slots.ts acceptInput, unacceptInput), but before any write, so the store's backstop
@@ -1245,7 +1348,8 @@ export function routeClick(e: MouseEvent) {
     e.stopPropagation()
     if (!canEditSched()) { HOOKS.toast('Only a scheduler can change the LATE marks', 'warn'); return }
     const id = ltg.getAttribute('data-lateoff')
-    const inp = INPUTS.find((x: any) => inpId(x) === id)
+    /* his own input once a change on the held row cut it out (html.ts iuWhoAtt; Fable's S11: the chip hid HEX's mark) */
+    const inp = rowInputOf(INPUTS.find((x: any) => inpId(x) === id), ltg.dataset.iuw)
     if (inp) {
       /* THE ONE ROW'S MARK IS EVERYONE'S ON IT (the plan §4.5): a shared input's chip stands for every late record of
          it (ui/html.ts lateMates), so the tap hides it — or brings it back — for all of them alike */
@@ -1347,7 +1451,7 @@ export function routeClick(e: MouseEvent) {
        anyway (sansRefusal), so seeding a non-SANS default would open a dialog
        already pointed at a refusal */
     /* (the day it acts on — the reshape plan §3.3 C6: a man who is 149's from Thursday is not seeded into 142's Friday) */
-    const pool = kind === 's' ? rosterOptions(UNIT, dayIso(String(CURWEEK), di)).filter(id => PEOPLE[id].san) : rosterOptions(UNIT, dayIso(String(CURWEEK), di))
+    const pool = kind === 's' ? rosterOptions(UNIT, dayIso(String(CURWEEK), di)).filter(id => sansOn(id, dayIso(String(CURWEEK), di)))   /* (SANS on that day — D2340) */ : rosterOptions(UNIT, dayIso(String(CURWEEK), di))
     const person = pool[0]
     if (!person) { HOOKS.toast(kind === 's' ? 'No SANS aircrew on the roster' : 'No crew on the roster to file an input for', 'warn'); return }
     const seedType = kind === 'u' ? firstUnavailType() : kind === 's' ? firstSansType() : firstPersonalType()
@@ -1384,7 +1488,10 @@ export function routeClick(e: MouseEvent) {
   if (ib) {
     e.stopPropagation()
     if (!canEditSched()) { HOOKS.toast('Only a scheduler can edit inputs from here', 'warn'); return }
-    const inp = INPUTS.find((x: any) => inpId(x) === ib.dataset.inpedit!)
+    /* his own input once a change on the held row cut it out (html.ts iuWhoAtt; Fable's S1: the label on Ranger's row
+       opened HEX's leave, and its Delete would have deleted it) — while he is still in the shared one, the whole input
+       as before (D748) */
+    const inp = rowInputOf(INPUTS.find((x: any) => inpId(x) === ib.dataset.inpedit!), ib.dataset.iuw)
     if (!inp) { HOOKS.toast('That input is no longer there', 'warn'); return }
     setInpEdit(inp)
     notify()
@@ -1497,6 +1604,38 @@ export function routeClick(e: MouseEvent) {
     view.togglePInputs(+pit.dataset.pitog!); notify(); return
   }
 
+  /* [END-TIME-GUARD] A SIGN-OFF BOX PRESSED WHILE AN ITEM ON THE DAY IS MISSING A TIME (his D2612, D2854): the box took the
+     press (its list is shut — html.ts signoffHTML), and the note says why; nothing is written. Week and board alike. */
+  /* [END-TIME-GUARD] EDIT SCHEDULE'S COUNT LINE TAPPED (his D2854 — "a tap on it going to each empty box in turn"; the
+     try-out's count tap): the next empty box of the day after the one the last tap went to, from the first again after
+     the last; a box whose time was typed since drops out of the turn. Brought into sight as a warning's jump brings its
+     puck (bringIntoView), then given the caret. */
+  const tgn = t.closest('button[data-tgnext]') as HTMLElement | null
+  if (tgn) {
+    e.preventDefault(); e.stopPropagation()
+    if (!canEditSched() || view.CURPAGE !== 'editsched') return
+    const di = +tgn.dataset.tgnext!, els = gapBoxesIn(di)
+    if (!els.length) return
+    const keys = els.map(x => x.getAttribute('data-txt') || '')
+    let at = TG_NEXT && TG_NEXT.di === di ? keys.indexOf(TG_NEXT.key) : -1
+    /* the box the last tap went to was typed since (the re-walk's N2): on from where it stands in the page, never back to
+       the first — the first empty box after it, or the first of all after the last */
+    const last = at < 0 && TG_NEXT && TG_NEXT.di === di ? document.querySelector(`#eWeek [data-txt="${TG_NEXT.key}"]`) : null
+    if (last) { const i = els.findIndex(x => !!(last.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING)); at = (i < 0 ? els.length : i) - 1 }
+    const el = els[(at + 1) % els.length]!
+    TG_NEXT = { di, key: keys[(at + 1) % els.length]! }
+    bringIntoView(el.closest('.day') || el, el, 'eWeek')
+    el.focus({ preventScroll: true })
+    return
+  }
+  const tgs = t.closest('.sgn.tg-block') as HTMLElement | null
+  if (tgs && !protectedWeek()) {   // the quarantine keeps its own first word (the Fable-seat read, F3)
+    e.preventDefault(); e.stopPropagation()
+    if (!canEditSched() || view.CURPAGE !== 'editsched') return
+    const sel = tgs.querySelector('select[data-signday]') as HTMLSelectElement | null
+    if (sel) { refuseForTime(+sel.dataset.signday!, 'sign'); notify() }
+    return
+  }
   /* per-day publish toggle — edit page only; the view page renders .dbeak.ro
      which carries no data-beak at all */
   const beak = t.closest('button[data-beak]') as HTMLElement | null
@@ -1580,14 +1719,20 @@ export function routeClick(e: MouseEvent) {
     }
     notify(); return
   }
+  /* Only a keyboard click (detail 0) remembers the surface before the redraw detaches the button.
+     A mouse or finger press passes null so it leaves focus and scrolling alone. */
+  const bannerSurface = e.detail === 0 ? t.closest('#schedBoard, #eWeek') : null
   /* Back to live copy — the home button on the version cluster (owner, 16 Aug
      26). Pure view state, like the dropdown change: it clears the preview, no
      role gate and no history step. */
   const glv = t.closest('button[data-golive]') as HTMLElement | null
   if (glv) {
     e.stopPropagation()
-    view.setDayPreview(+glv.dataset.golive!, null)
-    notify(); return
+    const di = +glv.dataset.golive!
+    view.setDayPreview(di, null)
+    notify()
+    keysAfterBanner(bannerSurface, di)
+    return
   }
   /* Keep editing — cancels an armed "Load onto working copy" confirm without
      touching the preview it is shown in. */
@@ -1595,7 +1740,9 @@ export function routeClick(e: MouseEvent) {
   if (rcx) {
     e.stopPropagation()
     view.setRestArm(null, null)
-    notify(); return
+    notify()
+    keysAfterBanner(bannerSurface, +rcx.dataset.restcancel!, { button: 'restore' })   // [BANNER-OLD-FINDS] L1: back on Load
+    return
   }
   /* Switch to this plan — from a draft preview, make that plan the live
      working copy (owner, 16 Aug 26). draftSelect stows the outgoing live day
@@ -1617,9 +1764,16 @@ export function routeClick(e: MouseEvent) {
        menu's one body, board.ts switchDraft — its sentence, its log line, its already-live refusal. The gates above stay
        here, so a frozen button is inert rather than saying the plan has gone (Fable F13); a plan that really is gone is
        told so here and only then (switchDraft's false has several reasons — Astra 10). */
-    if (!dayDrafts(di).some((x: any) => x.id === id)) { HOOKS.toast('That plan is no longer available', 'warn'); notify(); return }
-    switchDraft(di, id)
-    notify(); return
+    if (!dayDrafts(di).some((x: any) => x.id === id)) {
+      HOOKS.toast('That plan is no longer available', 'warn')
+      notify()
+      keysAfterBanner(bannerSurface, di, { refused: dgo })
+      return
+    }
+    const switched = switchDraft(di, id, bannerSurface)
+    notify()
+    if (switched) keysAfterBanner(bannerSurface, di)
+    return
   }
   /* "Load onto working copy" — a ROLLBACK: that issued version becomes the
      live working copy immediately, marks and all. Unpublished edits on the day
@@ -1660,14 +1814,18 @@ export function routeClick(e: MouseEvent) {
          the input stays pending (Fable F5; found by the host's walk, 26 Sep 26 — the load never ran, so its own
          sentence could not say it) */
       HOOKS.toast(`${DAYS[di].dow} is already at ${verLabel(ver) === 'Original' ? 'the Original' : verLabel(ver)}.` + inputsLeftSaid(di))   // (D863: sentences)
-      notify(); return
+      notify()
+      keysAfterBanner(bannerSurface, di)
+      return
     }
     /* the confirm gate: with real unpublished divergence on the day, arm on the
        first tap and wait for the second on the same version. Any navigation
        (dropdown change, Back to live) clears the arm via setDayPreview. */
     if (nd > 0 && !view.restArmed(di, rst.dataset.rver)) {
       view.setRestArm(di, rst.dataset.rver)
-      notify(); return
+      notify()
+      keysAfterBanner(bannerSurface, di, { button: 'restcancel' })   // [BANNER-OLD-FINDS] L1: on Keep editing, the safe answer
+      return
     }
     view.setRestArm(null, null)   // consume the arm before loading
     if (view.ARM && view.ARM.di === di) view.disarmSlot()   // the load may remove the armed row
@@ -1675,7 +1833,12 @@ export function routeClick(e: MouseEvent) {
     /* what the load PUTS BACK that still needs an OIL answer is read before it and told after it (owner D818, D862) —
        the one reading the plan switch shares (ui/oilputback.ts — D865) */
     const oilAfter = oilPutBackWatch(di)
-    if (!loadVersionToWorkingCopy(di, ver)) { HOOKS.toast('That version is no longer available', 'warn'); notify(); return }
+    if (!loadVersionToWorkingCopy(di, ver)) {
+      HOOKS.toast('That version is no longer available', 'warn')
+      notify()
+      keysAfterBanner(bannerSurface, di, { refused: rst })
+      return
+    }
     view.setDayPreview(di, null)
     view.afterSchedMutate()
     /* loadVersionToWorkingCopy swaps the whole day object, so nothing passes
@@ -1711,10 +1874,14 @@ export function routeClick(e: MouseEvent) {
       + inputsLeftSaid(di)
     /* …AND HOW MANY OF THE INPUTS IT PUT BACK STILL NEED AN OIL ANSWER — with the one list of them opened for the days
        that need it (owner D818, 13 Oct 26 — "B"; D862). The load is made, then says so: ui/oilputback.ts. */
-    const saidAll = said + oilNeedSaid(oilAfter())
+    const need = oilAfter()
+    if (need) noteOilPlan(bannerSurface, di)
+    const saidAll = said + oilNeedSaid(need)
     logAction(di, saidAll)
     HOOKS.toast(saidAll)
-    notify(); return
+    notify()
+    keysAfterBanner(bannerSurface, di)
+    return
   }
 
   /* the edit week's own entry into day templates (owner, 15 Aug 26) — the
@@ -1838,11 +2005,11 @@ export function routeClick(e: MouseEvent) {
   const mkp = t.closest('[data-mkperiod]') as HTMLElement | null
   if (mkp) {
     e.stopPropagation()
-    if (!canEditSched()) { HOOKS.toast('Only a scheduler can create a leave war period', 'warn'); return }
+    if (!canEditSched()) { HOOKS.toast('Only a scheduler can create a Leave War period', 'warn')   /* (the app's name — his D2521 S3) */; return }
     const yr = String(mkp.dataset.mkperiod || '')
     const made = createOilPeriodFor(yr)
     if (made === 'created') {
-      HOOKS.toast(`The ${yr} leave war period is created. Open its dates for bidding here.`, 'ok')
+      HOOKS.toast(`The ${yr} Leave War period is created. Open its dates for bidding here.`, 'ok')
       showPeriodOf(`${yr}-01-01`)
       view.setPage('leavewar'); notify()
     } else if (made === 'overlap') {
@@ -1868,9 +2035,10 @@ export function routeClick(e: MouseEvent) {
       const key = view.warnMuteKey(w), names = (w.who || []).map((id: any) => PEOPLE[id] ? PEOPLE[id].cs : id).join(', ')
       const words = `${names}${names ? ' — ' : ''}${w.msg || ''}`
       const shown = schedWriteValue(SCHED_TYPES.warnMute, () => view.toggleWarnOff(key), { key: hideDetail(!w.off, di, words) })
-      /* (owner D838 + D839, 14 Oct 26 — N15: "if the day changes" was read as "when tomorrow comes". The hide is keyed to
-         the warning's own words — engine/warnhide.ts — so it is the WARNING changing that brings it back.) */
-      HOOKS.toast(shown ? 'Warning flagged again' : 'Warning hidden: no flag, not counted. It returns if the warning changes.', 'ok')
+      /* (owner D838 + D839, 14 Oct 26 — N15: "if the day changes" was read as "when tomorrow comes".) The note says how
+         THIS hide is kept — by the warning's words, or, for a conflict or an "Overlaps standby" line, by its man and two
+         items (his D2856, D2943): engine/warnhide.ts hideNote, beside the key it describes. */
+      HOOKS.toast(shown ? 'Warning flagged again' : hideNote(w), 'ok')
       /* a mute is an undo step now (owner, Aug 26 — "when I click undo I should
          revert my hidden warning changes"): WARNOFF rides the history snapshot,
          so push one after toggling. toggleWarnOff no-ops for a non-scheduler and
@@ -1952,7 +2120,8 @@ export function routeClick(e: MouseEvent) {
 
   /* the Traffic button on a wave → the airspace popup */
   const air = t.closest('[data-air]') as HTMLElement | null
-  if (air) { setAirKey(air.dataset.air!); notify(); return }
+  /* the version a frozen face drew the button in, if any — the window reads that version, read only ([TRAFFIC-FROZEN]) */
+  if (air) { setAirKey(air.dataset.air!, air.dataset.airver || null); notify(); return }
 
   /* THE DAY NAME on the EDIT week loads that day's crew into the aircrew panel
      (owner, 15 Aug 26). The panel used to follow only the left-most scrolled

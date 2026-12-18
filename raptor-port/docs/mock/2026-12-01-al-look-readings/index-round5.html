@@ -1,0 +1,123 @@
+<title>Amendment look questions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* One short column: the open questions one line each (linked), then a small card a question, most important first:
+   example, today, one picture with its colour key, A / B. Then the "on your iPhone" list. */
+:root{--bg:#f4f6f8;--card:#ffffff;--fg:#14181d;--mute:#56606b;--line:#d9dee4;--accent:#0f7fa6;--rec:#1d6b31;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--f-head:"Space Grotesk","Inter",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1216;--card:#161b21;--fg:#e8edf2;--mute:#9aa6b2;--line:#2a323b;--accent:#4cc3e6;--rec:#8fdca4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1216;--card:#161b21;--fg:#e8edf2;--mute:#9aa6b2;--line:#2a323b;--accent:#4cc3e6;--rec:#8fdca4;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px;overflow-x:hidden}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--f-head);font-size:1.35rem;margin:0}
+.top{color:var(--mute)}
+.top b{color:var(--fg)}
+.top ol{margin:6px 0 8px;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.top a{color:var(--accent)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+h2{font-family:var(--f-head);font-size:1.05rem;margin:0;text-wrap:balance}
+.n{color:var(--accent);margin-right:6px;font-weight:700}
+img{border:1px solid var(--line);border-radius:6px;width:100%;height:auto;display:block}
+.cap{color:var(--mute);font-size:.85rem;margin-top:-4px}
+.a{color:var(--rec);font-weight:600}
+.lab{font-weight:600;color:var(--fg)}
+.sub{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+/* the day's "Changed in" line, copied in the app's own look under a picture cut below it */
+.key{background:#1b1f25;border-radius:6px;padding:7px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font:700 14px/1.3 var(--f-body);letter-spacing:.02em}
+.key .kl{color:#8b95a1;font-size:12px;letter-spacing:.12em}
+.key b{text-decoration:none}
+.key .nw{text-decoration-line:underline;text-decoration-style:solid;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.key .w{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.key .tg{color:#8b95a1;font-weight:600;font-size:12px}
+/* tap a picture: it opens full size over the page, with a Close button; the page stays where it was */
+.q img{cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:10;background:#08090b;display:none;flex-direction:column;overscroll-behavior:contain}
+.zoom.on{display:flex}
+.zoom button{align-self:flex-end;margin:max(10px,env(safe-area-inset-top,0px)) 12px 6px;font:600 15px/1 var(--f-body);color:#fff;background:#2a323b;border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+.zoom button:focus-visible{outline:2px solid #4cc3e6;outline-offset:2px}
+.zoom .sc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;padding:6px 12px 24px}
+.zoom img{width:auto;max-width:none;border:0;border-radius:0;cursor:default}
+</style>
+<div class="wrap">
+<h1>The new amendment look: your look</h1>
+<div class="top">The jumping selector you found is drawn below as two new questions. It is live today too, not caused by the amendment look. The amendment look itself is built and checked: what is left is your own look on the preview, on your iPhone and your PC.<br>
+<b>Open now:</b>
+<ol class="new">
+<li><span class="n">21</span><a href="#q21">The version selector jumps when you pick "Working draft".</a> <span class="a">Recommended: A</span>, the selector stays put, at the right on both devices (your idea, added 3 Dec), and the two extra marks get a row of their own.</li>
+<li><span class="n">22</span><a href="#q22">The "Working draft" chip says what the selector and the band below it already say.</a> <span class="a">Recommended: A</span>, remove it.</li>
+<li><a href="#iphone">Five things to look at on the preview</a>, then reply "merge live", or tell me what looks wrong.</li>
+</ol>
+<b>The preview:</b> <a href="https://seejiaokai.github.io/Raptor/">seejiaokai.github.io/Raptor</a>, signed in as ad / a. It is a copy for looking only: what you change there stays in that browser and never reaches the live app.<br>
+Answered on 2 Dec: 18 A, 19 A and 20 A (on the Scheduler Board a cancelled item's words and times are struck, as on Edit Schedule), all built.<br>
+Rounds 1 to 4's questions, all answered, have left this page; a copy is kept in the project.</div>
+
+<section class="q" id="q21"><h2><span class="n">21</span>The version selector jumps when you pick "Working draft"</h2>
+<div><span class="lab">When:</span> anyone (a member, or you) opens View-only Sched on a day already published, where a scheduler has a change waiting (here AL3). They switch between "AL2 — as issued" and "Working draft" to compare, often back and forth.</div>
+<div><span class="lab">Today:</span> picking "Working draft" adds "Not yet signed", "1 pending" and a "Working draft" chip to the day's top line. The line is full, so on your PC the selector drops a row and moves about 320 pixels left, out from under your mouse. On your iPhone the selector stays, but the AL2 tag and the ⓘ move.</div>
+<div class="lab">Your PC, "AL2 — as issued" (the selector ringed in pink):</div>
+<img src="img/q21-desk-1-issued.png" alt="Monday's day head with AL2 as issued picked: the selector at the right of the first line">
+<div class="lab">Your PC, "Working draft" picked, today:</div>
+<img src="img/q21-desk-2-now.png" alt="The selector has dropped to a second line at the left, with 1 pending, the i and a Working draft chip after it">
+<div class="lab">Your PC, "Working draft" picked, as proposed in A:</div>
+<img src="img/q21-desk-3-new.png" alt="The first line is the same as with AL2 picked; Not yet signed and 1 pending sit on a short line of their own under it">
+<div class="cap">The first line is the same in both. "Not yet signed" and "1 pending" sit on a line of their own under it, only while the working draft is shown. The things below move down one short line; nothing you press moves.</div>
+<div class="lab">Your iPhone, "Working draft" picked, today:</div>
+<img src="img/q21-phone-2-now.png" alt="iPhone today: Not yet signed pushes the AL2 tag left, 1 pending pushes the i right, the Working draft chip takes a third line">
+<div class="lab">Your iPhone as proposed in A, with your idea: the selector at the right, under a right thumb. "AL2 — as issued", then "Working draft":</div>
+<img src="img/q21-phone-6-issued-right.png" alt="iPhone as proposed, AL2 as issued: the selector at the right of the second line, the i after it">
+<img src="img/q21-phone-7-working-right.png" alt="iPhone as proposed, Working draft: the selector and the i exactly where they were; Not yet signed and 1 pending on a third line at the left">
+<div class="cap">The selector sits at the right on both devices now, as it already does on your PC, and the ⓘ after it. It is a wide button, so the left thumb still reaches it.</div>
+<div class="sub">
+<div><span class="a">A (recommended):</span> the selector, the AL2 tag and the ⓘ stay where they are; the working draft's two marks get a line of their own; on the iPhone the selector moves to the right.</div>
+<div><span class="lab">B:</span> leave it as today.</div>
+</div>
+</section>
+
+<section class="q" id="q22"><h2><span class="n">22</span>The "Working draft" chip repeats what is already on screen</h2>
+<div><span class="lab">When:</span> the same moment as 21, with "Working draft" picked.</div>
+<div><span class="lab">Today:</span> "Working draft" is said three times in a few centimetres: in the selector, on a chip beside it, and in the band "Viewing Working draft — not issued · the issued schedule is AL2" just below. The chip is not a button; it only says it again.</div>
+<img src="img/q22-desk-three.png" alt="The three places that say Working draft, each ringed in pink: the selector, the chip and the band">
+<img src="img/q22-phone-three.png" alt="iPhone: the same three places ringed">
+<div class="cap">Removing it loses no fact: the selector and the band still say it. On Edit Schedule nothing changes.</div>
+<div class="sub">
+<div><span class="a">A (recommended):</span> remove the chip from View-only Sched.</div>
+<div><span class="lab">B:</span> keep it, on the new line beside "1 pending".</div>
+</div>
+</section>
+
+<section class="q" id="iphone"><h2>On your iPhone and your PC: five things to look at</h2>
+<div>The checks ran in test browsers. Your iPhone and your PC's 125% screen draw some things their own way, so these need your eye on the preview. Tell me any that looks different.</div>
+<ul>
+<li><b>The dotted line:</b> on a day with a change waiting, "AL… waiting" and the changed words show a clear dotted line, not solid and not missing.</li>
+<li><b>A cancelled item:</b> publish a day, then CX an item on the Scheduler Board. On the Board and on Edit Schedule its words carry the dotted line under them and a dotted strike through them, in the amendment's colour; its times are struck in red.</li>
+<li><b>The line under a hint, on the Scheduler Board:</b> empty a sim row's name on a published day. You should see only the short dotted mark, and no line under the grey hint words. (Edit Schedule draws its line under the hint, as question 17's picture shows.)</li>
+<li><b>Your iPhone's own letters:</b> they are wider than a computer's. The corner numbers and the lines should sit clear of the words, nothing cut off or overlapping.</li>
+<li><b>On your PC, Edit Schedule:</b> on a published day, erase a remark. Its dotted line should look a little thicker than the line under a remark whose words you changed. A test browser could not run at your screen's 125%, so only your PC shows it.</li>
+</ul>
+</section>
+</div>
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Picture, full size"><button type="button" id="zclose">Close</button><div class="sc" id="zsc"></div></div>
+<script>
+(() => {
+  /* the overlay's picture is made here, so the page never carries an image with nothing in it */
+  const z = document.getElementById('zoom'), zi = document.createElement('img'), zc = document.getElementById('zclose')
+  document.getElementById('zsc').appendChild(zi)
+  let back = null
+  const close = () => { z.classList.remove('on'); document.body.style.overflow = ''; if (back) back.focus() }
+  document.querySelectorAll('.q img').forEach(im => {
+    im.tabIndex = 0
+    /* the pictures are made at twice their size: shown at their own size, or the screen's width if that is wider */
+    const open = () => { back = im; zi.src = im.src; zi.alt = im.alt
+      const own = im.naturalWidth / 2
+      zi.style.width = own < innerWidth - 24 ? '100%' : own + 'px'
+      z.classList.add('on'); document.body.style.overflow = 'hidden'; zc.focus() }
+    im.addEventListener('click', open)
+    im.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open() } })
+  })
+  zc.addEventListener('click', close)
+  z.addEventListener('click', e => { if (e.target === z || e.target.classList.contains('sc')) close() })
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && z.classList.contains('on')) close() })
+})()
+</script>

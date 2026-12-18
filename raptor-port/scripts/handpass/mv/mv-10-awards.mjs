@@ -134,7 +134,7 @@ await step('B1-member-open-outside-window', async () => {
     await lwOpen(page, '2026-04-20')
     const s = await tapCell(page, 'bane', '2026-04-20')
     await pic('B1-member-own-award-open-stage-outside-window')
-    R.ck('B1-read-only-sheet', readOnly(s) && /SIM/.test(s.text) && /a day/.test(s.text) && /only an admin can change it/.test(s.text),
+    R.ck('B1-read-only-sheet', readOnly(s) && /SIM/.test(s.text) && /a day/.test(s.text) && /Awarded by hand by an admin\./.test(s.text) /* his D2948 */,
       'OPEN, outside the bidding window: his tap opens the award, read only — reason, given by, days; nothing to press but ✕', { open: s.open, text: s.text, buttons: s.buttons })
     await closeSheets(page)
     /* the same tap as a person's — a finger on the phone (the trailing tap must not shut the sheet it opened, W4-1) */

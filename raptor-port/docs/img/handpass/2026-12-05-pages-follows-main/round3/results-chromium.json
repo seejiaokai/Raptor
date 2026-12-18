@@ -1,0 +1,590 @@
+[
+ {
+  "run": "chromium-desk",
+  "step": "0 set-up: M \"MAIN NOTE\", P1 \"P1 NOTE\", P2 the demo note",
+  "pass": true,
+  "detail": "M \"MAIN NOTE\" · P1 \"P1 NOTE\" · P2 \"EP: ENGINE FIRE ON TAKE OFF\" (demo \"EP: ENGINE FIRE ON TAKE OFF\")"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 M: ST-02 graded DCO with the pop-up's own button",
+  "pass": true,
+  "detail": "before null · after {\"g\":\"dco\",\"d\":\"2026-12-05\"}"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 P1 opens on its own mark for ST-02, not M's DCO",
+  "pass": true,
+  "detail": "null"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 P1: ST-02 graded Marginal",
+  "pass": true,
+  "detail": "{\"g\":\"marg\",\"d\":\"2026-12-05\"}"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 raw store: P1's grading changed none of M's keys",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 raw store: M's Tracker keys unspaced, P1's under space:pr-1:",
+  "pass": true,
+  "detail": "M 18 (raptor:tracker/u142@v3:cmxajz0tvn1x4q4:rostermig, raptor:tracker/u142@v3:cmxajz0tvn1x4q4:sb2026:m:smxajz0tz1tb2z7, raptor:tracker/u142@v3:master:chart:sb2024) · P1 18 (space:pr-1:raptor:tracker/u142@v3:cmxajz3yv8nxcq6:plan, space:pr-1:raptor:tracker/u142@v3:master:chart:sb2024, space:pr-1:raptor:tracker/u142@v3:eventinfomig)"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 after reloads: M keeps DCO, P1 keeps Marginal",
+  "pass": true,
+  "detail": "M {\"g\":\"dco\",\"d\":\"2026-12-05\"} · P1 {\"g\":\"marg\",\"d\":\"2026-12-05\"}"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 P2 shows neither mark (the demo's own)",
+  "pass": true,
+  "detail": "null (demo null)"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "2 RECORD the stage on P1",
+  "pass": null,
+  "detail": "before \"Bidding closed\" · after the admin opened December \"Open for bidding 5 Dec – 31 Dec\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "2 P1: the member placed an LL bid on 15 Dec",
+  "pass": true,
+  "detail": "cell \"LL\", sheet nothing"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "2 P1: the admin approved it (Approve offered)",
+  "pass": true,
+  "detail": "Approve pressed true, cell \"LL\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "2 P1: the member's Inputs shows the approved LL on 15 Dec (the read's calibration)",
+  "pass": true,
+  "detail": "\"Ranger · LL\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "2 M: no bid on Ranger's 15 Dec on the grid",
+  "pass": true,
+  "detail": "\"\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "2 M: the member's Inputs shows no LL on 15 Dec",
+  "pass": true,
+  "detail": "\"\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "2 P2: no bid on Ranger's 15 Dec on the grid",
+  "pass": true,
+  "detail": "\"\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "2 P2: the member's Inputs shows no LL on 15 Dec",
+  "pass": true,
+  "detail": "\"\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "2 raw store: the LL for Ranger on 15 Dec only under space:pr-1:",
+  "pass": true,
+  "detail": "P1 space:pr-1:raptor:inputs/imxajzqw56y0xz2, space:pr-1:raptor:notices/nmxajzqwh1god, space:pr-1:raptor:settings/elog:mxajzly1gsmi.000001 · M none · P2 none"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "3 the same file name attached on M and on P1",
+  "pass": true,
+  "detail": "M [\"evidence.png\"] · P1 [\"evidence.png\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "3 after a reload M opens \"MAIN\"",
+  "pass": true,
+  "detail": "evidence.png, MAIN"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "3 after a reload P1 opens \"ONE\"",
+  "pass": true,
+  "detail": "evidence.png, ONE"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "3 the browser's databases: raptor-docs and space:pr-1:raptor-docs, nothing else new",
+  "pass": true,
+  "detail": "before [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\"] · after [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "4 P1: Undo takes the typed note back, Redo puts it again",
+  "pass": true,
+  "detail": "was \"P1 NOTE\" · after Undo \"P1 NOTE\" · after Redo \"P1 UNDO NOTE\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "4 M's note never changed (reloaded after each)",
+  "pass": true,
+  "detail": "[\"MAIN NOTE\",\"MAIN NOTE\",\"MAIN NOTE\",\"MAIN NOTE\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "4 P1 ends with the typed note, kept over a reload",
+  "pass": true,
+  "detail": "\"P1 UNDO NOTE\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5 P1 with ?savefail: the \"Not saved\" band after an edit",
+  "pass": true,
+  "detail": "before the edit false · after true"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5 M meanwhile saves normally: no band, its edit kept over a reload",
+  "pass": true,
+  "detail": "band false · after reload \"MAIN FIVE\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5 P1 without the switch: its last saved state",
+  "pass": true,
+  "detail": "\"P1 UNDO NOTE\" (last saved \"P1 UNDO NOTE\")"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "6 ?nostore: the \"Not kept\" band, the edit made",
+  "pass": true,
+  "detail": "band true · note \"P1 NOSTORE\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "6 RECORD ?fresh=1: the edit made, its band",
+  "pass": null,
+  "detail": "note \"P1 FRESH\" · \"Not kept\" band false · \"Not saved\" band false"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "6 raw store: neither tab wrote any of M's keys",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "6 raw store: neither tab wrote any of P1's keys",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "6 raw store: no new key anywhere",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "6 P1 without the switch shows its saved state again",
+  "pass": true,
+  "detail": "\"P1 UNDO NOTE\" (saved \"P1 UNDO NOTE\")"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "7 P1: the Tracker's download blocked shows \"Couldn't open the Tracker\"",
+  "pass": true,
+  "detail": "Couldn't open the Tracker It didn't download. Check your signal, then retry. Retry"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "7 RECORD after Retry the sign-in card shows; the tab's reopen note",
+  "pass": null,
+  "detail": "{\"talon:reopen-page\":\"{\\\"page\\\":\\\"tracker\\\",\\\"at\\\":1796483778571}\"}"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "7 the same tab moved to M: M opens normally, not on the Tracker",
+  "pass": true,
+  "detail": "M opened on viewsched"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "7 RECORD back on P1, signed in: does the Tracker reopen?",
+  "pass": null,
+  "detail": "P1 opened on tracker — the Tracker reopened"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "7 RECORD and only once: P1 reloaded and signed in again opens on",
+  "pass": null,
+  "detail": "viewsched"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "8 P1: Ranger (us) suspended with the page's own Suspend",
+  "pass": true,
+  "detail": "Sign-in suspended"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "8 P1: us is refused there — \"Your access is suspended\", no week (the read's calibration)",
+  "pass": true,
+  "detail": "week days 0 · \"TALON Your access is suspended Signed in as us Ask an admin to enable it when you’re back. Sign out\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "8 M lets us in",
+  "pass": true,
+  "detail": "week days 14 · \"142 TALON View-only Sched Inputs Quals Logic Leave War Tracker Help Sync · slow \""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "8 M's Users list unchanged (every sign-in dot, the head count)",
+  "pass": true,
+  "detail": "Ranger \"Can sign in\" · PEOPLE · 71 → PEOPLE · 71 · changed none"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "8 P1: Admin → Data \"Clear edit history…\" for today, its confirmation completed",
+  "pass": true,
+  "detail": "asked \"Tap again to clear 6 entries\" · then \"Cleared 6 entries\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "8 raw store: M's and P2's records unchanged by P1's clear (key counts, every value)",
+  "pass": true,
+  "detail": "M 394→394 keys, changed none · P2 380→380, changed none · P1's own changed 8 (space:pr-1:raptor:settings/elog:mxak0ygk9gzj.000003, space:pr-1:raptor:settings/elog:mxajyvpzdba8.000001, space:pr-1:raptor:settings/elog:mxak0h8wd0tz.000001)"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "8 M's and P2's day notes unchanged after reloads",
+  "pass": true,
+  "detail": "M \"MAIN FIVE\" (was \"MAIN FIVE\") · P2 \"EP: ENGINE FIRE ON TAKE OFF\" (was \"EP: ENGINE FIRE ON TAKE OFF\")"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "9 P1: each page opens from the top bar",
+  "pass": true,
+  "detail": "editsched, viewsched, inputs, leavewar, tracker, logic, admin"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "9 P1: no page error or failed download on the round",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "no page error or failed download in the whole run",
+  "pass": true,
+  "detail": " (the deliberately blocked Tracker download left out: 1)"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD the closed-preview check's HEADs reported aborted after their answer",
+  "pass": null,
+  "detail": "23: http://localhost:4371/Raptor/pr/2/index.html, http://localhost:4371/Raptor/pr/1/index.html"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "0 set-up: M \"MAIN NOTE\", P1 \"P1 NOTE\", P2 the demo note",
+  "pass": true,
+  "detail": "M \"MAIN NOTE\" · P1 \"P1 NOTE\" · P2 \"EP: ENGINE FIRE ON TAKE OFF\" (demo \"EP: ENGINE FIRE ON TAKE OFF\")"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "1 M: ST-02 graded DCO with the pop-up's own button",
+  "pass": true,
+  "detail": "before null · after {\"g\":\"dco\",\"d\":\"2026-12-05\"}"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "1 P1 opens on its own mark for ST-02, not M's DCO",
+  "pass": true,
+  "detail": "null"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "1 P1: ST-02 graded Marginal",
+  "pass": true,
+  "detail": "{\"g\":\"marg\",\"d\":\"2026-12-05\"}"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "1 raw store: P1's grading changed none of M's keys",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "1 raw store: M's Tracker keys unspaced, P1's under space:pr-1:",
+  "pass": true,
+  "detail": "M 18 (raptor:tracker/u142@v3:cmxak3s2qd0zmfi:lastStudent, raptor:tracker/u142@v3:master:chart:sb2024, raptor:tracker/u142@v3:master:chart:sbagaa2026) · P1 18 (space:pr-1:raptor:tracker/u142@v3:master:chart:sb2024, space:pr-1:raptor:tracker/u142@v3:eventinfomig, space:pr-1:raptor:tracker/u142@v3:cmxak3vcuhiigr4:lastStudent)"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "1 after reloads: M keeps DCO, P1 keeps Marginal",
+  "pass": true,
+  "detail": "M {\"g\":\"dco\",\"d\":\"2026-12-05\"} · P1 {\"g\":\"marg\",\"d\":\"2026-12-05\"}"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "1 P2 shows neither mark (the demo's own)",
+  "pass": true,
+  "detail": "null (demo null)"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "2 RECORD the stage on P1",
+  "pass": null,
+  "detail": "before \"Bidding closed\" · after the admin opened December \"Open 5 Dec – 31 Dec\""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "2 P1: the member placed an LL bid on 15 Dec",
+  "pass": true,
+  "detail": "cell \"LL\", sheet nothing"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "2 P1: the admin approved it (Approve offered)",
+  "pass": true,
+  "detail": "Approve pressed true, cell \"LL\""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "2 P1: the member's Inputs shows the approved LL on 15 Dec (the read's calibration)",
+  "pass": true,
+  "detail": "\"Ranger\""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "2 M: no bid on Ranger's 15 Dec on the grid",
+  "pass": true,
+  "detail": "\"\""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "2 M: the member's Inputs shows no LL on 15 Dec",
+  "pass": true,
+  "detail": "\"\""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "2 P2: no bid on Ranger's 15 Dec on the grid",
+  "pass": true,
+  "detail": "\"\""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "2 P2: the member's Inputs shows no LL on 15 Dec",
+  "pass": true,
+  "detail": "\"\""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "2 raw store: the LL for Ranger on 15 Dec only under space:pr-1:",
+  "pass": true,
+  "detail": "P1 space:pr-1:raptor:notices/nmxak4qke10xx, space:pr-1:raptor:settings/elog:mxak4m5snouv.000001, space:pr-1:raptor:inputs/imxak4qk35t1rkd · M none · P2 none"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "3 the same file name attached on M and on P1",
+  "pass": true,
+  "detail": "M [\"evidence.png\"] · P1 [\"evidence.png\"]"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "3 after a reload M opens \"MAIN\"",
+  "pass": true,
+  "detail": "evidence.png, MAIN"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "3 after a reload P1 opens \"ONE\"",
+  "pass": true,
+  "detail": "evidence.png, ONE"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "3 the browser's databases: raptor-docs and space:pr-1:raptor-docs, nothing else new",
+  "pass": true,
+  "detail": "before [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\"] · after [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\"]"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "4 P1: Undo takes the typed note back, Redo puts it again",
+  "pass": true,
+  "detail": "was \"P1 NOTE\" · after Undo \"P1 NOTE\" · after Redo \"P1 UNDO NOTE\""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "4 M's note never changed (reloaded after each)",
+  "pass": true,
+  "detail": "[\"MAIN NOTE\",\"MAIN NOTE\",\"MAIN NOTE\",\"MAIN NOTE\"]"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "4 P1 ends with the typed note, kept over a reload",
+  "pass": true,
+  "detail": "\"P1 UNDO NOTE\""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "5 P1 with ?savefail: the \"Not saved\" band after an edit",
+  "pass": true,
+  "detail": "before the edit false · after true"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "5 M meanwhile saves normally: no band, its edit kept over a reload",
+  "pass": true,
+  "detail": "band false · after reload \"MAIN FIVE\""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "5 P1 without the switch: its last saved state",
+  "pass": true,
+  "detail": "\"P1 UNDO NOTE\" (last saved \"P1 UNDO NOTE\")"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "6 ?nostore: the \"Not kept\" band, the edit made",
+  "pass": true,
+  "detail": "band true · note \"P1 NOSTORE\""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "6 RECORD ?fresh=1: the edit made, its band",
+  "pass": null,
+  "detail": "note \"P1 FRESH\" · \"Not kept\" band false · \"Not saved\" band false"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "6 raw store: neither tab wrote any of M's keys",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "6 raw store: neither tab wrote any of P1's keys",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "6 raw store: no new key anywhere",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "6 P1 without the switch shows its saved state again",
+  "pass": true,
+  "detail": "\"P1 UNDO NOTE\" (saved \"P1 UNDO NOTE\")"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "7 P1: the Tracker's download blocked shows \"Couldn't open the Tracker\"",
+  "pass": true,
+  "detail": "Couldn't open the Tracker It didn't download. Check your signal, then retry. Retry"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "7 RECORD after Retry the sign-in card shows; the tab's reopen note",
+  "pass": null,
+  "detail": "{\"talon:reopen-page\":\"{\\\"page\\\":\\\"tracker\\\",\\\"at\\\":1796484036522}\"}"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "7 the same tab moved to M: M opens normally, not on the Tracker",
+  "pass": true,
+  "detail": "M opened on viewsched"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "7 RECORD back on P1, signed in: does the Tracker reopen?",
+  "pass": null,
+  "detail": "P1 opened on tracker — the Tracker reopened"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "7 RECORD and only once: P1 reloaded and signed in again opens on",
+  "pass": null,
+  "detail": "viewsched"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "8 P1: Ranger (us) suspended with the page's own Suspend",
+  "pass": true,
+  "detail": "Sign-in suspended"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "8 P1: us is refused there — \"Your access is suspended\", no week (the read's calibration)",
+  "pass": true,
+  "detail": "week days 0 · \"TALON Your access is suspended Signed in as us Ask an admin to enable it when you’re back. Sign out\""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "8 M lets us in",
+  "pass": true,
+  "detail": "week days 7 · \"142 TALON Sync · slow ⋯ LEGEND — COLOURS & FLAGS Monday Jul 13 · Today DRAFT 4 X\""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "8 M's Users list unchanged (every sign-in dot, the head count)",
+  "pass": true,
+  "detail": "Ranger \"Can sign in\" · PEOPLE · 71 → PEOPLE · 71 · changed none"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "8 P1: Admin → Data \"Clear edit history…\" for today, its confirmation completed",
+  "pass": true,
+  "detail": "asked \"Tap again to clear 6 entries\" · then \"Cleared 6 entries\""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "8 raw store: M's and P2's records unchanged by P1's clear (key counts, every value)",
+  "pass": true,
+  "detail": "M 394→394 keys, changed none · P2 380→380, changed none · P1's own changed 8 (space:pr-1:raptor:settings/elog:mxak6fimkfs9.000002, space:pr-1:raptor:settings/elog:mxak6fimkfs9.000001, space:pr-1:raptor:settings/elog:mxak5sgazclz.000001)"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "8 M's and P2's day notes unchanged after reloads",
+  "pass": true,
+  "detail": "M \"MAIN FIVE\" (was \"MAIN FIVE\") · P2 \"EP: ENGINE FIRE ON TAKE OFF\" (was \"EP: ENGINE FIRE ON TAKE OFF\")"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "9 P1: each page opens from the top bar",
+  "pass": true,
+  "detail": "editsched, viewsched, inputs, leavewar, tracker, logic, admin"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "9 P1: no page error or failed download on the round",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "no page error or failed download in the whole run",
+  "pass": true,
+  "detail": " (the deliberately blocked Tracker download left out: 1)"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "RECORD the closed-preview check's HEADs reported aborted after their answer",
+  "pass": null,
+  "detail": "22: http://localhost:4371/Raptor/pr/1/index.html, http://localhost:4371/Raptor/pr/2/index.html"
+ }
+]

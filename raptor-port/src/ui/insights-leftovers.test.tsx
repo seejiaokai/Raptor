@@ -169,3 +169,12 @@ it('(2) one real answer: the History line and Undo’s words name the same line 
   const said=describeEntry({type:sent.type,detail:sent.detail,forward:sent.changes} as any)
   expect(said).toBe('the mission role for VIPER 11 — Red')
 })
+
+/* ── Held-by-tests cases (chat A279, 5 Dec 26, D3306 / D3307): each holds one claim of a rulings-page line whole; docs/held-by-tests.md names them ── */
+it('D530 — a Mission wording change on a published day waits for its amendment: the day’s chip reads 1 pending',async()=>{
+  await publishedWithCue()
+  const box=()=>q('#eWeek [data-txt="ff:0.0.0.msn"]')!
+  await act(async()=>{box().focus();box().textContent='DS-2';box().blur();box().dispatchEvent(new FocusEvent('focusout',{bubbles:true}))});await settle()
+  expect(txtGet('ff:0.0.0.msn'),'set-up: the Mission change saved on the working copy').toBe('DS-2')
+  expect(chip(0)?.textContent,'the Mission change waits to go out: the day reads 1 pending').toBe('1 pending')
+})

@@ -3,7 +3,9 @@
    with the verbatim stylesheet, what the React app paints is what the
    reference paints. */
 import { beforeAll, describe, expect, it } from 'vitest'
+import { JSDOM } from 'jsdom'
 import { refWindow } from '../testing/refwin'
+import { coverSans } from '../testing/sanscover'
 import { DAYS } from '../engine/data'
 import { INPUTS, inputCoversDate, isUnavail } from '../engine/inputs'
 import { validate, CHIP_LABEL, chipText } from '../engine/validate'
@@ -13,7 +15,7 @@ import { PEOPLE, QORDER, SEATRANK } from '../engine/people'
 import { SCHED, signOf, setDayApproved, alIssue, protectedWeek } from '../engine/publish'
 import { setPreservedBlob, clearPreservedBlob } from '../engine/weekstash'
 import { CURWEEK } from '../engine/waves'
-import { dayDrafts, draftDup } from '../engine/drafts'
+import { dayDrafts, draftDup, curDraftId } from '../engine/drafts'
 import { txtSet, txtGet } from '../engine/slots'
 import { parseHM } from '../engine/time'
 import { setDayPreview, DPREV, VWORK, setPage, setRestArm } from '../state/view'
@@ -31,6 +33,7 @@ let w: any
 let REFN = 0
 beforeAll(async () => {
   w = await refWindow()          // syncs the port's seed INPUTS into the reference
+  coverSans()                    // after it, so the reference never sees them (owner D2579; testing/sanscover.ts)
   // reporting text in both engines, as this helper already does for input data.
   // Untouched-seed warning parity and all 13 new checks stay pinned in engine/parity.
   DAYS.slice(0,w.eval('DAYS.length')).forEach((d:any,di:number)=>(d.waves||[]).forEach((wave:any,gi:number)=>{
@@ -477,13 +480,19 @@ describe('view-week markup parity with the reference', () => {
      noBrief for the brief-time CELL (line ~117), and shadowing it here made
      the day-parity tests fail on an unrelated `class=""` difference. */
   const noBriefKey = (s: string) => s.replace(
-    /\n\s*<span><span class="qk"[^>]*>B<\/span>misses (?:flight|sim) brief<\/span>/g, '')
+    /\n\s*<span><span class="qk"[^>]*>B<\/span>overlap (?:flight|sim) brief<\/span>/g, '')   // "overlap" since D2615
 
   /* Personnel (ground crew, owner Aug 26): a category the reference does not
      have, so its seat swatch is port-only — excised from both sides (a no-op on
      the reference) and pinned positively just below. */
   const noPers = (s: string) => s.replace(
     /<span data-leg="pers">.*?<\/span>/, '')
+
+  /* The amber "A" swatch's words are the port's own since owner D2583 (25 Nov 26): "advisory — shift, ground or SANS
+     availability", the reference having no SANS check to name. The swatch stays (its letter compared); only its words
+     are excised from both sides, and they are pinned positively in the severity-order test just below. */
+  const noAWords = (s: string) => s.replace(
+    /(<span><span class="qk"[^>]*>A<\/span>)advisory — [^<]*(<\/span>)/, '$1$2')
 
   /* The legend's FLAGS are now ordered by severity (red hard → amber advisory →
      grey note) rather than the reference's order, and the whole legend collapses
@@ -495,14 +504,14 @@ describe('view-week markup parity with the reference', () => {
      still pin correctness, and the new order is pinned just under this. */
   it('the legend carries the reference item set, order aside', () => {
     const leaves = (s: string) => (s.match(/>([^<>]+)</g) || []).map(x => x.slice(1, -1).trim()).filter(Boolean).sort()
-    const N = (s: string) => noPers(noBriefKey(noCP(noRunKey(s))))
+    const N = (s: string) => noAWords(noPers(noBriefKey(noCP(noRunKey(s)))))
     expect(leaves(N(legendHTML()))).toEqual(leaves(N(w.eval('legendHTML()'))))
   })
 
   it('the flags read by severity — red hard, then amber advisory, then grey', () => {
     const l = legendHTML()
     const reds = ['conflict', 'crew pairing — not authorised', 'crew rest', 'days in a row', 'qual / illegal seat']
-    const ambers = ['double turn', 'tight turn', 'advisory — shift + ground', 'crew pairing — needs approval', 'misses flight debrief', 'misses sim debrief']
+    const ambers = ['double turn', 'tight turn', 'advisory — shift, ground or SANS availability', 'crew pairing — needs approval', 'overlap flight debrief', 'overlap sim debrief']
     const lastRed = Math.max(...reds.map(x => l.indexOf(x)))
     const firstAmber = Math.min(...ambers.map(x => l.indexOf(x)))
     expect(reds.every(x => l.indexOf(x) > -1) && ambers.every(x => l.indexOf(x) > -1)).toBe(true)
@@ -548,12 +557,12 @@ describe('view-week markup parity with the reference', () => {
     expect(swatch('days in a row'), 'a break day is due — a Warning').toBe('hard')
     expect(swatch('crew rest'), 'crew rest is a Warning').toBe('hard')
     expect(swatch('conflict'), 'two places at once is a Warning').toBe('hard')
-    expect(swatch('misses flight brief'), 'an eaten brief is an Advisory').toBe('adv')
-    expect(swatch('misses sim brief'), 'and so is an eaten sim brief').toBe('adv')
-    expect(swatch('misses flight debrief')).toBe('adv')
+    expect(swatch('overlap flight brief'), 'an eaten brief is an Advisory').toBe('adv')
+    expect(swatch('overlap sim brief'), 'and so is an eaten sim brief').toBe('adv')
+    expect(swatch('overlap flight debrief')).toBe('adv')
     expect(swatch('tight turn')).toBe('adv')
     expect(l, 'and the amber ones carry the dark text that goes with amber')
-      .toContain(AMBER + ';color:#12100a">B</span>misses flight brief')
+      .toContain(AMBER + ';color:#12100a">B</span>overlap flight brief')
   })
 
   /* Every chip the engine can put on a puck should be findable in the legend.
@@ -574,10 +583,10 @@ describe('view-week markup parity with the reference', () => {
   it('D2078: the Legend reads the checks\' new names, and none of the old ones', () => {
     const l = legendHTML()
     for (const row of ['>7</span>days in a row', '>Q</span>qual / illegal seat',
-      '>B</span>misses flight brief', '>B</span>misses sim brief',
-      '>D</span>misses flight debrief', '>D</span>misses sim debrief', '>L</span>long day</span>'])
+      '>B</span>overlap flight brief', '>B</span>overlap sim brief',
+      '>D</span>overlap flight debrief', '>D</span>overlap sim debrief', '>L</span>long day</span>'])
       expect(l, 'the Legend has the row ' + row).toContain(row)
-    for (const old of ['no break day', 'no flight brief', 'no sim brief', 'no flight debrief', 'no sim debrief', 'long work day'])
+    for (const old of ['misses flight brief', 'misses sim brief', 'misses flight debrief', 'misses sim debrief', 'no break day', 'no flight brief', 'no sim brief', 'no flight debrief', 'no sim debrief', 'long work day'])
       expect(l, 'the Legend no longer says ' + old).not.toContain(old)
   })
 
@@ -707,7 +716,9 @@ describe('version dropdown and preview build', () => {
     expect((head(h2).match(/class="verchip/g) || []).length).toBe(1)
     expect(h2).toContain('>AL2<')
     expect(h2).toContain('class="verchip" data-alc="2"')
-    expect(h2).not.toContain('>AL1<')
+    /* the day's tag names the current version only — read in the day HEAD, since the "Changed in" line under the Signed
+       line rightly lists AL1 and AL2 ([AL-LOOK] step 5, his D2982) */
+    expect(head(h2)).not.toContain('>AL1<')
     /* the "✓ Published" stamp is retired (owner, 15 Sep 26) */
     expect(h2).not.toContain('✓ Published')
   })
@@ -740,6 +751,39 @@ describe('version dropdown and preview build', () => {
     setDayApproved(1, 0)
   })
 
+  /* his D3272 (4 Dec 26, "Yes, every version"): every look banner sets its words as one sentence — every word inside
+     ONE .dprev-txt wrapper (no loose words as flex pieces of the bar, which spaced them 9px apart and dropped a sentence
+     whole onto its own row), each sentence its own .dprev-s (kept whole when the line is short), and a no-break space
+     before the dash so "— read-only" never starts a line. Returns the sentences' texts. */
+  const bannerSentences = (h: string): string[] => {
+    /* this file runs without a page (node), so the banner is parsed in a jsdom document of its own */
+    const host = new JSDOM('<!doctype html><div></div>').window.document.querySelector('div') as HTMLElement
+    host.innerHTML = h
+    const bar = host.querySelector('.dprev-bar') as HTMLElement
+    expect(bar, 'the banner is drawn').toBeTruthy()
+    const loose = [...bar.childNodes].filter(n => n.nodeType === 3 && (n.textContent || '').trim())
+    expect(loose.map(n => n.textContent), 'no word sits loose in the bar').toEqual([])
+    /* chat 249's walk of D3272 (4 Dec 26): the eye sat alone beside "← Back to live copy" with the words a row below it
+       on the board, and "read-only" broke at its hyphen on a phone — so the eye and the words are ONE piece of the bar
+       (.dprev-say), and "— read-only." is one unbreakable piece (.dprev-nw) */
+    expect(bar.querySelector(':scope > .pveye'), 'the eye is not a loose piece of the bar').toBeNull()
+    const say = bar.querySelectorAll(':scope > .dprev-say')
+    expect(say.length, 'one piece holds the eye and the words').toBe(1)
+    const eye = say[0].querySelector(':scope > .pveye')
+    if (eye) expect(eye.nextElementSibling?.classList.contains('dprev-txt'), 'the eye stands just before the words').toBe(true)
+    for (const s of say[0].querySelectorAll('.dprev-s')) {
+      const loose = [...s.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent || '').join('')
+      expect(loose, 'the dash and its hyphenated word never break apart').not.toMatch(/—|read-only/)
+    }
+    const txt = say[0].querySelectorAll(':scope > .dprev-txt')
+    expect(txt.length, 'one wrapper holds the words').toBe(1)
+    const strays = [...txt[0].childNodes].filter(n => !(n.nodeType === 3 && !(n.textContent || '').trim()) && !(n as Element).classList?.contains('dprev-s'))
+    expect(strays.length, 'the wrapper holds only sentences').toBe(0)
+    expect(txt[0].textContent, 'a dash never starts a line').not.toMatch(/[^ ]— /)
+    /* ordinary spaces folded, the no-break space kept — it is part of what is checked */
+    return [...txt[0].querySelectorAll('.dprev-s')].map(s => (s.textContent || '').replace(/[ \t\n]+/g, ' ').trim())
+  }
+
   it('the preview shows the frozen day, read-only, wearing its frozen marks', () => {
     txtSet('dn:0.0', 'EVEN LATER')          // live pending edit after AL1/AL2
     const origVer = SCHED.orig[0].id, al1Ver = SCHED.als.find((a: any) => +a.di === 0 && +a.seq === 1).id
@@ -748,7 +792,23 @@ describe('version dropdown and preview build', () => {
     expect(origH).not.toContain('EVEN LATER')
     expect(origH).toContain('dprev-bar')
     expect(origH).toContain('data-restore="0"')
+    /* his D3228 (4 Dec 26, "E with wording B"): the issued look reads "Viewing the issued AL1: read-only. It never
+       changes." — the colon and "read-only." one unbreakable piece, so the colon never starts a line */
+    expect(bannerSentences(origH)).toEqual(['Viewing the issued Original: read-only.', 'It never changes.'])
+    expect(origH, 'the colon rides with "read-only." in one unbreakable piece').toContain('</b><span class="dprev-nw">: read-only.</span>')
     expect(origH).not.toContain('data-slot=')  // no write surfaces
+    /* chat 249's walk (4 Dec 26): armed, "Discard … — confirm" and "Keep editing" are ONE right-aligned group, so in the
+       board's narrow column they wrap together instead of splitting — the confirm at the right, Keep editing alone at
+       the left of the row below */
+    setRestArm(0, origVer)
+    try {
+      const armedH = dayPreviewHTML(0, origVer, true)
+      const host = new JSDOM('<!doctype html><div></div>').window.document.querySelector('div') as HTMLElement
+      host.innerHTML = armedH
+      const acts = host.querySelector('.dprev-bar > .dprev-acts')
+      expect(acts, 'the armed pair is one group').toBeTruthy()
+      expect(acts!.querySelector('[data-restore]') && acts!.querySelector('[data-restcancel]'), 'both buttons inside it').toBeTruthy()
+    } finally { setRestArm(null, null) }
     /* D187 (26 Sep 26, "Q5 it should"): a look at a published version wears the warnings THAT version went out with —
        its own stored list, never today's working one (was: no warnings at all) */
     const origW = ((SCHED.orig[0] as any).w?.byDay?.warns || []).length
@@ -769,8 +829,14 @@ describe('version dropdown and preview build', () => {
     draftDup(0)                                   // legal on a published day now
     const dv = 'd:' + dayDrafts(0)[0].id
     const h = dayPreviewHTML(0, dv, true)
-    expect(h).toContain('Viewing plan')            // reworded banner (16 Aug 26)
+    expect(h).toContain('Viewing <b>')             // reworded banner (16 Aug 26); his D3174 (4 Dec 26) dropped "plan"
+    expect(h).not.toContain('Viewing plan')
     expect(h).toContain('Switch to this plan')      // edit-surface draft action
+    /* [PLAN-BANNER-IN-USE] his D3173: the edit surfaces' banner names your working copy, then the plan to switch to */
+    const said = h.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ')   // D3272's no-break space read as a space
+    const stored = dayDrafts(0)[0].name, working = dayDrafts(0).find((t: any) => t.id === curDraftId(0)).name
+    expect(said).toContain(`Viewing ${stored} — read-only. ${working} is your working copy. Switch to ${stored} to make it your working copy.`)
+    expect(bannerSentences(h)).toEqual([`Viewing ${stored} — read-only.`, `${working} is your working copy.`, `Switch to ${stored} to make it your working copy.`])
     expect(h).not.toContain('✓ Published')
     expect(h).not.toContain('class="dal')
     expect(h).toContain('A stored draft — not the issued schedule')
@@ -790,6 +856,7 @@ describe('version dropdown and preview build', () => {
     VWORK.add(0)
     const wk = dayHTML(0, false)
     expect(wk).toContain('dprev-bar work')
+    expect(bannerSentences(wk)).toEqual(['Viewing Working draft — not issued · the issued schedule is AL2'])
     expect(wk).toContain('EVEN LATER')
     expect(wk).not.toContain('✓ Published')
     expect(wk).not.toContain('class="dal')

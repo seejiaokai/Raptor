@@ -4,13 +4,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { NOTES_ONLY, notesOnly, verdict } from './checks-passed.mjs';
+import { NOTES_ONLY, EXCEPT, notesOnly, verdict } from './checks-passed.mjs';
 
 const ok = (r) => ({ result: r });
 const PR = 'pull_request';
 const needs = (code, rest) => ({ changes: { result: 'success', outputs: { code: String(code) } }, ...rest });
-const SPLIT = { pc: ok('skipped'), build: ok('success'), unit: ok('success'), geometry: ok('success'), tracker: ok('success'), 'code-check': ok('success') };
-const SKIPPED = { pc: ok('skipped'), build: ok('skipped'), unit: ok('skipped'), geometry: ok('skipped'), tracker: ok('skipped'), 'code-check': ok('skipped') };
+const SPLIT = { pc: ok('skipped'), build: ok('success'), unit: ok('success'), geometry: ok('success'), 'held-by-runners': ok('success'), tracker: ok('success'), 'code-check': ok('success') };
+const SKIPPED = { pc: ok('skipped'), build: ok('skipped'), unit: ok('skipped'), geometry: ok('skipped'), 'held-by-runners': ok('skipped'), tracker: ok('skipped'), 'code-check': ok('skipped') };
 
 test('a pull request that changes only notes is notes-only; one code file anywhere is not', () => {
   assert.equal(notesOnly(['HANDOFF.md', 'OUTSTANDING.md', '.claude/rules/decisions/oil.md', '.impeccable/config.json', 'raptor-port/docs/x.md']), true);
@@ -22,12 +22,28 @@ test('a pull request that changes only notes is notes-only; one code file anywhe
   assert.equal(notesOnly([]), false);                                         // nothing read: run the gates
 });
 
-test('the notes-only list is the same as the workflow push trigger\'s paths-ignore list', () => {
+test('a change to the register of rules held by tests runs the tests, alone or with notes ([HELD-BY-RUNNERS], F-H2)', () => {
+  assert.equal(notesOnly(['raptor-port/docs/held-by-tests.md']), false);
+  assert.equal(notesOnly(['HANDOFF.md', 'raptor-port/docs/held-by-tests.md']), false);
+  assert.equal(notesOnly(['raptor-port/docs/held-by-tests-notes.md']), true);   // only the register itself
+});
+
+test('the runner guard is a gate: skipped while code changed, or red, fails the run ([HELD-BY-RUNNERS], F-H1)', () => {
+  assert.equal(verdict(needs(true, { ...SPLIT, 'held-by-runners': ok('skipped') }), PR).ok, false);
+  assert.equal(verdict(needs(true, { ...SPLIT, 'held-by-runners': ok('failure') }), PR).ok, false);
+  assert.equal(verdict(needs(true, { ...SPLIT, 'held-by-runners': ok('cancelled') }), PR).ok, false);
+  const { 'held-by-runners': _gone, ...noGuard } = SPLIT;
+  assert.equal(verdict(needs(true, noGuard), PR).ok, false);                      // missing from needs: never a pass
+  assert.equal(verdict(needs(true, SPLIT), PR).ok, true);
+});
+
+test('the notes-only list is the same as the workflow push trigger\'s paths list: everything, less the notes, the register put back last', () => {
   const yml = readFileSync(fileURLToPath(new URL('../../../.github/workflows/deploy.yml', import.meta.url)), 'utf8');
-  const push = /\n  push:\n[\s\S]*?paths-ignore:\n((?:      - .*\n)+)/.exec(yml);
-  assert.ok(push, 'the push trigger has a paths-ignore list');
-  const listed = push[1].trim().split('\n').map((l) => l.replace(/^\s*- '?|'?\s*$/g, ''));
-  assert.deepEqual(listed, NOTES_ONLY);
+  const push = /\n  push:\n[\s\S]*?\n    paths:\n((?:      - .*\r?\n)+)/.exec(yml);
+  assert.ok(push, 'the push trigger has a paths list');
+  assert.ok(!/\n  push:\n(?:    .*\n|    #.*\n)*?    paths-ignore:/.test(yml), 'no paths-ignore beside it: GitHub refuses both on one trigger');
+  const listed = push[1].trim().split(/\r?\n/).map((l) => l.replace(/^\s*- '?|'?\s*$/g, ''));
+  assert.deepEqual(listed, ['**', ...NOTES_ONLY.map((p) => '!' + p), ...EXCEPT]);
 });
 
 test('passes a notes-only pull request, whose gates were skipped', () => {
@@ -71,4 +87,18 @@ test('fails when the first job passed but gave no answer — never read as notes
     assert.equal(verdict({ ...SKIPPED, changes }, PR).ok, false, JSON.stringify(changes));
   }
   assert.equal(verdict(needs(false, SKIPPED), PR).ok, true);
+});
+
+// [CHECKS-ON-GITHUB] stage 2 (his D3500, 12 Dec 26): the adapted probes and the speed check are steps of the tracker
+// job (measured: tracker plus them stays within the run's longest leg plus two minutes, so no new machine), so a red or
+// skipped probes run fails a code change through `tracker`, already in GATES and SPLIT. And his PC's job runs them too,
+// so going private (D3904) does not silently drop them. Each job's block is read from deploy.yml.
+test('the probes gate runs in the tracker job and in his PC job, never left out of the verdict', () => {
+  const yml = readFileSync(fileURLToPath(new URL('../../../.github/workflows/deploy.yml', import.meta.url)), 'utf8');
+  const block = (name) => { const m = yml.match(new RegExp(`^  ${name}:\\n([\\s\\S]*?)(?=^  [a-z][a-z-]*:\\n|(?![\\s\\S]))`, 'm')); return m ? m[1] : ''; };
+  for (const job of ['tracker', 'pc']) {
+    assert.match(block(job), /node scripts\/ci\/probes-gate\.mjs --port \d+/, `the ${job} job runs the probes gate`);
+  }
+  assert.equal(/^  probes:\n/m.test(yml), false, 'no probes job of its own outside the verdict lists');
+  assert.match(block('tracker'), /name: Build[\s\S]*probes-gate\.mjs/, 'the tracker job builds before the gate serves dist');
 });

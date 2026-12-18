@@ -1,0 +1,51 @@
+PASS bundle [A1] — served bundle assets/index-q6Qfxm3C.js
+PASS A1.1 [A1] — the list: + New period | JAN - DEC 26 | JAN - DEC 27
+PASS A1.2 [A1] — the closed face reads "JAN - DEC 26" (value y2026)
+PASS A1.open(✕) [A1] — "+ New period" chosen: the sheet in view at 488,337 560x513; the face reads "JAN - DEC 26"
+PASS A1.face-while-open(✕) [A1] — face while the sheet is up: "JAN - DEC 26"
+PASS A1.close(✕) [A1] — closed by ✕: sheet gone; face "JAN - DEC 26"; 3 lines; behind: {"picker":false,"list":false,"sel":0}
+PASS A1.open(Escape) [A1] — "+ New period" chosen: the sheet in view at 488,337 560x513; the face reads "JAN - DEC 26"
+PASS A1.face-while-open(Escape) [A1] — face while the sheet is up: "JAN - DEC 26"
+PASS A1.close(Escape) [A1] — closed by Escape: sheet gone; face "JAN - DEC 26"; 3 lines; behind: {"picker":false,"list":false,"sel":0}
+PASS A1.open(a press outside) [A1] — "+ New period" chosen: the sheet in view at 488,337 560x513; the face reads "JAN - DEC 26"
+PASS A1.face-while-open(a press outside) [A1] — face while the sheet is up: "JAN - DEC 26"
+note [A1] press outside at 428,518 lands on "sheetscrim"
+PASS A1.close(a press outside) [A1] — closed by a press outside: sheet gone; face "JAN - DEC 26"; 3 lines; behind: {"picker":false,"list":false,"sel":0}
+note [A1] the sheet has ONE closing button, its ✕ (named "Cancel" for a screen reader) — no separate Cancel button is drawn
+PASS A1.again [A1] — "+ New period" chosen again straight after closing: sheet opens
+note [A1] cell behind pressed: {"id":"cell-dice-2026-01-01","x":-7265,"y":582,"hit":""}
+PASS A1.behind [A1] — a press on cell-dice-2026-01-01 behind the open sheet: sheet still up; bid window not opened; day list no; marked 0; Undo greyed before/after true/true
+note [A2] the sheet's calendar opens on 2028-01
+PASS A2.name [A2] — range picked "3 Jan 28 – 31 Mar 28"; the Name filled itself: "JAN - MAR 28"
+PASS A2.created [A2] — after Create once: + New period | JAN - DEC 26 | JAN - DEC 27 | JAN - MAR 28; face "JAN - MAR 28"; grid days in view none in view
+PASS A2.choose(JAN - DEC 26) [A2] — chose "JAN - DEC 26": face "JAN - DEC 26", sheet not opened, period days 2026-02-01…2026-12-31, in view none in view; the bar: ▾ · Bidding closed · Legend
+PASS A2.choose(JAN - DEC 27) [A2] — chose "JAN - DEC 27": face "JAN - DEC 27", sheet not opened, period days 2027-01-01…2027-12-31, in view none in view; the bar: ▾ · Bidding closed · Legend
+PASS A2.choose(JAN - MAR 28) [A2] — chose "JAN - MAR 28": face "JAN - MAR 28", sheet not opened, period days 2028-01-03…2028-03-31, in view none in view; the bar: ▾ · Bidding closed · Legend
+note [A2] Undo before pressing: {"dis":false,"t":"Undo — a new Leave War period"}
+PASS A2.undo [A2] — after Undo: + New period | JAN - DEC 26 | JAN - DEC 27; face "JAN - DEC 26" (value y2026)
+PASS A2.redo [A2] — after Redo: + New period | JAN - DEC 26 | JAN - DEC 27 | JAN - MAR 28; face "JAN - MAR 28"
+PASS A3.tab [A3] — Tab from the Grid tab lands on "war-picker"
+PASS A3.up1 [A3] — ↑ from JAN - DEC 27: face "JAN - DEC 26", sheet false
+PASS A3.up2 [A3] — ↑ onto the first line: sheet opens; face "JAN - DEC 26"
+PASS A3.focusback [A3] — after Escape the focus is on "war-picker"
+note [A3] key: {"what":"Tab from the Grid tab","focus":"war-picker"}
+note [A3] key: {"what":"↑ from JAN - DEC 27","face":"JAN - DEC 26","value":"y2026","sheet":false,"focus":"war-picker"}
+note [A3] key: {"what":"↑ from JAN - DEC 26 (onto \"+ New period\")","face":"JAN - DEC 26","value":"y2026","sheet":true,"focus":"war-picker"}
+note [A3] key: {"what":"Escape closes the sheet","focus":"war-picker"}
+note [A3] key: {"what":"state after Escape","face":"JAN - DEC 26","value":"y2026","sheet":false,"focus":"war-picker"}
+note [A3] key: {"what":"↑ again while on the face (already first?)","face":"JAN - DEC 26","value":"y2026","sheet":true,"focus":"war-picker"}
+note [A3] key: {"what":"closed","focus":"war-picker"}
+note [A3] key: {"what":"Home","face":"JAN - DEC 26","value":"y2026","sheet":true,"focus":"war-picker"}
+note [A3] key: {"what":"closed","focus":"war-picker"}
+note [A3] key: {"what":"End","face":"JAN - MAR 28","value":"war-2028-01-03-2028-03-31","sheet":false,"focus":"war-picker"}
+note [A3] key: {"what":"typed \"+\"","face":"JAN - MAR 28","value":"war-2028-01-03-2028-03-31","sheet":true,"focus":"war-picker"}
+note [A3] key: {"what":"closed","focus":"war-picker"}
+note [A3] key: {"what":"wheel up on the focused list (from JAN - DEC 26)","face":"JAN - DEC 26","value":"y2026","sheet":false,"focus":"war-picker"}
+note [A3] key: {"what":"Alt+↓, ↑ to the first line, Escape","face":"JAN - DEC 26","value":"y2026","sheet":true,"focus":"war-picker"}
+note [A3] key: {"what":"closed","focus":"war-picker"}
+note [A3] key: {"what":"Alt+↓, ↑ to the first line, Enter","face":"JAN - DEC 26","value":"y2026","sheet":true,"focus":"war-picker"}
+note [A3] key: {"what":"closed","focus":"war-picker"}
+PASS A3.face [A3] — the face never left reading "+ New period" by any key
+PASS A-err [A3] — page errors: none
+
+27/27 PASS

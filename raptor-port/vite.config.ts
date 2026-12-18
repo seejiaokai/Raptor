@@ -1,24 +1,59 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite'
+import { availableParallelism } from 'node:os'
+import { createRequire } from 'node:module'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { TimedSequencer } from './src/testing/timed-sequencer'
+import { powerAppsPage } from './src/powerapps/vite-plugin'
 
-export default defineConfig({
+// D4020: reuse the enclosing build's place, or count a direct Vite invocation here.
+function countBuild(): Plugin {
+  let finish: ((ok: boolean) => void) | undefined
+  const close = (ok: boolean) => {
+    finish?.(ok)
+    finish = undefined
+  }
+  return {
+    name: 'pc-record',
+    apply: 'build',
+    async buildStart() {
+      if (process.env.VITEST || process.env.CI !== undefined) return
+      try {
+        const { startLightJob } = createRequire(import.meta.url)('./scripts/pc-places.mjs')
+        finish = await startLightJob('build')
+      } catch (error) { console.warn('Running build uncounted:', error) }
+    },
+    buildEnd(error) { if (error) close(false) },
+    closeBundle() { close(true) },
+  }
+}
+
+export default defineConfig(({ mode }) => ({
   /* relative asset paths, so the same build works served from the domain
      root (vite preview, the probes) AND from a sub-path (GitHub Pages
      serves project sites at /<repo>/) */
   base: './',
-  plugins: [react()],
+  /* the Power Apps build (`npm run build:powerapps`, [M365-HOSTING-TRIAL]) alone moves the page's inline script into a
+     file, the player's content rules refusing an inline one (src/powerapps/vite-plugin.ts) */
+  plugins: [react(), mode === 'powerapps' && powerAppsPage(), countBuild()],
   /* THE BUILD'S LIST OF ITS FILES, page-files.json beside index.html (D1633, 4 Nov 26). Retry on a page whose download
      failed fetches that page's files afresh before it reloads the app — WebKit keeps a failed file failed even across a
      reload until then (the re-walk, 4 Nov 26) — and reads their names here: each page under its source path
      (src/leavewar/LeaveWarPage.tsx, src/tracker/TrackerPage.tsx — ui/Shell.tsx names them; pagedownload.ts reads it). */
   build: { manifest: 'page-files.json' },
   test: {
+    globalSetup: './scripts/pc-record.mjs',
     /* GitHub's unit legs (`--shard=k/n`, .github/workflows/deploy.yml) split the files by their measured time, not
        vitest's equal-count hash split, which put the heavy files on one machine ([CI-UNIT-SHARE-2-6], 21 Oct 26);
        without --shard (his PC, `npm test`) it is vitest's own order. src/testing/timed-sequencer.ts. */
     sequence: { sequencer: TimedSequencer },
+    /* AT MOST TWELVE FILES AT ONCE ([TEST-DIET], his D3905, 12 Dec 26). Measured on his PC (16 processors, 48 GB) on
+       the night of 11-12 Dec 26: at vitest's own width (one fewer than the processors) free memory fell as low as
+       83 MB; at 12 it stayed above 3 GB, the slow cases moved away from the 20-second limit (cases over 10 s: 14
+       against 32-39) and the step took about 30 s longer
+       (raptor-port/docs/superpowers/briefs/2026-12-12-pc-measure.md). A smaller machine — GitHub's four — keeps
+       vitest's own width, one fewer than its processors. */
+    maxWorkers: Math.max(1, Math.min(12, availableParallelism() - 1)),
     /* TWO PROJECTS, not one include list (16 Aug 26, the Leave War merge).
        The vendored Leave War suite needs three things Raptor's suite must
        not inherit: a fixed TZ (its date maths is proven UTC-safe by running
@@ -64,4 +99,4 @@ export default defineConfig({
       },
     ],
   },
-})
+}))

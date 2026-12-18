@@ -1,0 +1,16 @@
+/* [AL-LOOK] walker A — read-only: the markup round each emptied place on Monday (week, board, View-only both faces) */
+import * as L from './alw-lib.mjs'
+L.log('alw-a-explore5 v1')
+const { b, p } = await L.world('D', process.env.ALW_STATE)
+await L.signIn(p)
+const gone = (root) => p.evaluate(root => [...document.querySelectorAll(root + ' .algone, ' + root + ' [data-alc][class*=seat], ' + root + ' .airbtn, ' + root + ' [data-air]')].map(e => { const par = e.parentElement; return e.outerHTML.slice(0, 260) + '\n     PARENT ' + (par ? par.outerHTML.slice(0, 200) : '') }).join('\n  '), root)
+await L.weekDay(p, 0)
+L.log('WEEK', await gone(L.daySel(0)))
+await L.openBoard(p, 0)
+L.log('BOARD', await gone('#schedBoard'))
+await L.closeBoard(p)
+await L.go(p, 'viewsched')
+L.log('VIEW default face', await p.evaluate(() => { const s = document.querySelector('#vWeek select[data-vwork="0"]'); return s && s.value }))
+L.log('VIEW', await gone('#vWeek section.day[data-day="0"]'))
+L.log('errors', p.errs)
+await b.close()

@@ -1,0 +1,130 @@
+/* WHICH AMENDMENT CHANGED EACH LINE OF A WAVE'S TRAFFIC — his D3278 (4 Dec 26, "Go" on the drawing; restating D3277).
+   Inside a wave's Traffic window each line an amendment changed wears that amendment's colour and underline, as a changed
+   word does anywhere on the day; a line it removed keeps its place with the short deleted mark, then the older dot, until
+   a later amendment puts a line there; on every page and look that shows the window; none on a draft day or a saved plan.
+
+   WHY IT IS WORKED OUT HERE AND NOT STORED. A wave's traffic is ONE key in the book of marks (`tr:<day>.<wave>`, the whole
+   list as its before and after), so the book can mark the Traffic button (D2976, D3014) but cannot say which line changed.
+   Nothing new is saved (D3278 point 5): each issued version keeps the whole day frozen — its waves by their hidden id
+   (`rid`) with their traffic lists — so the lines' history is read back from the day's own versions, the Original first,
+   then each amendment in order up to the version on screen, and — on the live working copy of a published day — the
+   working copy as the amendment waiting to go out.
+
+   HOW ONE STEP IS READ (D3278 points 1 and 2). The list before and the list after are lined up by the longest run of
+   lines left exactly as they were, in order. Between two such lines, the old lines no longer there and the new lines not
+   there before are paired off in order: each pair is ONE edited line (changed, its new words marked — never a removal
+   and an addition); a new line left over between two kept lines first fills a removed line's kept place there (the
+   later mark replaces the older one); at the list's end it is added after the kept places; an old line left over is
+   removed, its place kept with this step's mark.
+   A line carried over keeps the amendment that last changed it. */
+import { dayApproved, dayCurVer, daySnapOf, dayVersions, nextSeq } from './publish'
+import { verSeq } from './verid'
+
+/* one place in the list after a step: a line (its words, and the amendment that last changed it — null: as in the
+   Original) or a removed line's kept place (the amendment that removed it) */
+export type TrEntry = { text: string, seq: number | null } | { gone: true, seq: number }
+
+/* the longest run of equal lines, in order: pairs of [index in a, index in b] */
+function lcsPairs(a: string[], b: string[]): Array<[number, number]> {
+  const n = a.length, m = b.length
+  const L: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0))
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1])
+  const out: Array<[number, number]> = []
+  let i = 0, j = 0
+  while (i < n && j < m) {
+    if (a[i] === b[j]) { out.push([i, j]); i++; j++ }
+    else if (L[i + 1][j] >= L[i][j + 1]) i++
+    else j++
+  }
+  return out
+}
+
+/* one step: the entries as they stood (lines and kept places), the list after, the step's amendment number */
+export function trStep(prev: TrEntry[], next: string[], seq: number): TrEntry[] {
+  const vis = prev.map((e, k) => ('gone' in e ? -1 : k)).filter(k => k >= 0)
+  const pairs = lcsPairs(vis.map(k => (prev[k] as any).text), next)
+  const out: TrEntry[] = []
+  /* the stretches between kept lines: in `prev`, from one kept line's entry (exclusive) to the next's; in `next`, the
+     same between their matched lines */
+  let pe = 0, nb = 0
+  const bounds = pairs.map(([vi, nj]) => [vis[vi], nj] as [number, number]).concat([[prev.length, next.length]])
+  for (const [pk, nj] of bounds) {
+    const seg = prev.slice(pe, pk)
+    const news = next.slice(nb, nj)
+    const olds = seg.filter(e => !('gone' in e)).length
+    const paired = Math.min(olds, news.length)
+    const extra = news.slice(paired)
+    /* a new line fills a kept place only BETWEEN two lines left as they were — at the list's end it is added after the
+       kept places, as the window's Add row puts it (the drawing he approved, D3278: AL1's removed helo keeps its mark
+       above AL2's added trainer) */
+    const fill = pk < prev.length
+    let oi = 0, xi = 0
+    for (const e of seg) {
+      if ('gone' in e) {
+        if (fill && xi < extra.length) out.push({ text: extra[xi++], seq })   // a later line fills the kept place
+        else out.push(e)
+      } else {
+        if (oi < paired) out.push({ text: news[oi], seq })            // an edited line: changed
+        else out.push({ gone: true, seq })                            // removed: its place kept
+        oi++
+      }
+    }
+    while (xi < extra.length) out.push({ text: extra[xi++], seq })    // added after
+    if (pk < prev.length) out.push(prev[pk])                          // the kept line, its own mark unchanged
+    pe = pk + 1; nb = nj + 1
+  }
+  return out
+}
+
+/* a wave in a day as it stood: found by its hidden id, by its place only where it has none (an old test's hand-made day) */
+function waveIn(d: any, rid: any, gi: number): any {
+  const ws = ((d && d.waves) || []) as any[]
+  if (rid != null) return ws.find(w => w && w.rid === rid) || null
+  return ws[gi] || null
+}
+const linesOf = (w: any): string[] => (((w && w.traffic) || []) as any[]).map(x => String(x))
+
+export type TrRow = { line: number, attr: string } | { gone: true, attr: string }
+
+/* THE MARK STRING one entry wears — alAttr's own three forms (engine/publish.ts): waiting to go out (dotted), the
+   newest version on screen (solid), an older amendment (colour only) — D2618, D2970, D2971. "Newest" is the version on
+   screen, never the newest mark: a line of an amendment older than that version is older, whatever else changed. */
+function markOf(seq: number, newest: number, waiting: number | null): string {
+  if (waiting != null && seq === waiting) return ` data-alp="1" data-aln="${seq}" title="Edited — goes out as AL${seq}"`
+  return seq < newest ? ` data-alc="${seq}" data-alo="1" title="Changed at AL${seq}"` : ` data-alc="${seq}" title="Changed at AL${seq}"`
+}
+
+/* THE ROWS THE WINDOW DRAWS for one wave, in order: each line (its index in the list shown) with its mark, and each
+   removed line's kept place with its mark — or null where nothing is marked (a day never published, a saved plan, the
+   Original on screen, a version that cannot be read). `ver` is the version the window shows (pops.ts AIRVER): null =
+   the live working copy. `shown` is the list the window draws; the rows are drawn only if the worked-out list agrees
+   with it line for line, so a mark can never sit on the wrong line. */
+export function trafficRows(di: number, ver: string | null, rid: any, gi: number, shown: string[]): TrRow[] | null {
+  di = +di
+  if (ver != null && String(ver).slice(0, 2) === 'd:') return null                // a saved plan (D3278 point 4)
+  if (ver == null && !dayApproved(di)) return null                               // a day never published (point 4)
+  const face = ver != null ? String(ver) : dayCurVer(di)
+  if (face == null) return null
+  const newest = verSeq(String(face))
+  if (!(newest >= 0)) return null
+  /* the issued versions up to the one on screen, oldest first (dayVersions: 'live', the Original, then each AL by seq) */
+  const ids = (dayVersions(di) as any[]).filter(v => v !== 'live' && verSeq(String(v)) <= newest)
+  if (!ids.length || verSeq(String(ids[0])) !== 0) return null
+  let entries: TrEntry[] | null = null
+  for (const id of ids) {
+    const sn: any = daySnapOf(di, id)
+    if (!sn || !sn.d) return null
+    const lines = linesOf(waveIn(sn.d, rid, gi))
+    entries = entries == null ? lines.map(t => ({ text: t, seq: null })) : trStep(entries, lines, verSeq(String(id)))
+  }
+  let waiting: number | null = null
+  if (ver == null) { waiting = +nextSeq(di); entries = trStep(entries!, shown.map(x => String(x)), waiting) }
+  const vis = entries!.filter(e => !('gone' in e)) as Array<{ text: string, seq: number | null }>
+  if (vis.length !== shown.length || vis.some((e, k) => e.text !== String(shown[k]))) return null
+  if (!entries!.some(e => e.seq != null)) return null
+  let k = 0
+  return entries!.map(e => ('gone' in e)
+    ? { gone: true as const, attr: markOf(e.seq, newest, waiting) }
+    : { line: k++, attr: e.seq == null ? '' : markOf(e.seq, newest, waiting) })
+}

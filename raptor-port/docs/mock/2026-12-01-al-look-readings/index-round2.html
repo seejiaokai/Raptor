@@ -1,0 +1,107 @@
+<title>Amendment look questions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* One short column: the open questions one line each (linked), then a small card a question, most important first:
+   example, today, one picture with its colour key, A / B. Then the "on your iPhone" list. */
+:root{--bg:#f4f6f8;--card:#ffffff;--fg:#14181d;--mute:#56606b;--line:#d9dee4;--accent:#0f7fa6;--rec:#1d6b31;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--f-head:"Space Grotesk","Inter",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1216;--card:#161b21;--fg:#e8edf2;--mute:#9aa6b2;--line:#2a323b;--accent:#4cc3e6;--rec:#8fdca4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1216;--card:#161b21;--fg:#e8edf2;--mute:#9aa6b2;--line:#2a323b;--accent:#4cc3e6;--rec:#8fdca4;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px;overflow-x:hidden}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--f-head);font-size:1.35rem;margin:0}
+.top{color:var(--mute)}
+.top b{color:var(--fg)}
+.top ol{margin:6px 0 8px;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.top a{color:var(--accent)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+h2{font-family:var(--f-head);font-size:1.05rem;margin:0;text-wrap:balance}
+.n{color:var(--accent);margin-right:6px;font-weight:700}
+img{border:1px solid var(--line);border-radius:6px;width:100%;height:auto;display:block}
+.cap{color:var(--mute);font-size:.85rem;margin-top:-4px}
+.a{color:var(--rec);font-weight:600}
+.lab{font-weight:600;color:var(--fg)}
+.sub{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+/* the day's "Changed in" line, copied in the app's own look under a picture cut below it */
+.key{background:#1b1f25;border-radius:6px;padding:7px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font:700 14px/1.3 var(--f-body);letter-spacing:.02em}
+.key .kl{color:#8b95a1;font-size:12px;letter-spacing:.12em}
+.key b{text-decoration:none}
+.key .nw{text-decoration-line:underline;text-decoration-style:solid;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.key .w{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.key .tg{color:#8b95a1;font-weight:600;font-size:12px}
+/* tap a picture: it opens full size over the page, with a Close button; the page stays where it was */
+.q img{cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:10;background:#08090b;display:none;flex-direction:column;overscroll-behavior:contain}
+.zoom.on{display:flex}
+.zoom button{align-self:flex-end;margin:max(10px,env(safe-area-inset-top,0px)) 12px 6px;font:600 15px/1 var(--f-body);color:#fff;background:#2a323b;border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+.zoom button:focus-visible{outline:2px solid #4cc3e6;outline-offset:2px}
+.zoom .sc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;padding:6px 12px 24px}
+.zoom img{width:auto;max-width:none;border:0;border-radius:0;cursor:default}
+</style>
+<div class="wrap">
+<h1>The new amendment look: round 2's questions</h1>
+<div class="top">Your answers to round 1 are built, and the build was checked again on the real app. These came out of that check. Every picture is the real app, not yet live. The white rings and labels are mine, not the app's. Tap a picture to see it larger.<br>
+<b>Open now:</b>
+<ol class="new">
+<li><a href="#q14">14. The mouse over a changed request alters its line</a>: I recommend <b>A</b>, keep the line steady.</li>
+<li><a href="#q17">17. An erased remark's line is thinner than an emptied time's</a>: I recommend <b>A</b>, make them match. <b>New picture.</b></li>
+<li><a href="#iphone">On your iPhone: three things to look at</a>.</li>
+</ol>
+<b>Reply in one line, e.g. "both as recommended", or "14 A, 17 B".</b><br>
+Answered on 2 Dec: 15 and 16 were about the words a screen reader speaks aloud, and you are not building that for this app, so both stay as they are.<br>
+Round 1's questions, all answered, have left this page; a copy is kept in the project.</div>
+
+<section class="q" id="q14"><h2><span class="n">14</span>The mouse over a changed request alters its line: keep the line steady?</h2>
+<div><span class="lab">Example:</span> Wednesday is out as AL2. Ranger's (instructor pilot) OL went out in AL1, so it is lemon with no line. Saber (scheduler), at a desktop, moves the mouse over it. This happens every time the mouse passes a changed request.</div>
+<div><span class="lab">As built:</span> on Edit Schedule the mouse adds a solid lemon line, which is how the newest amendment looks. On the Scheduler Board it takes a waiting request's dotted line away.</div>
+<img src="img/r2-14-mouse.png" alt="Top: Edit Schedule, OL in lemon with no line, then with the mouse over it a solid lemon line. Bottom: Scheduler Board, OL in the request's own purple with a dotted lemon line under it, then with the mouse over it no line">
+<div class="key" aria-label="Wednesday's Changed in line: AL1, and AL2 the newest"><span class="kl">CHANGED IN</span><b style="color:#F8F337">AL1</b><b class="nw" style="color:#FF9548">AL2</b></div>
+<div class="cap">The top pictures' "Changed in" line: lemon is AL1, older; orange AL2, underlined, is the newest. In the bottom pictures AL1 was still waiting: on the board the letters keep the request's own purple, and only the dotted line under them is lemon.</div>
+<div class="a">A (recommended): the amendment's line stays exactly as it is under the mouse, so a mark never changes its meaning.</div>
+<div>B: leave it. It lasts only while the mouse is there.</div>
+</section>
+
+<section class="q" id="q17"><h2><span class="n">17</span>An erased remark's line is thinner than an emptied time's: make them match?</h2>
+<div><span class="lab">Example:</span> Wednesday is out as AL1. On Edit Schedule Saber (scheduler) erases RU's remark and empties the SDO desk's end time, both waiting for AL2. This happens every time a box is emptied on a published day.</div>
+<div><span class="lab">As built:</span> on Edit Schedule the dotted line under an erased remark, a cleared area or any other emptied box is 1 pixel thick (picture 1). Under an emptied time, inside its "time missing" outline, it is 1.5 pixels, as you ruled in round 1 (picture 2). The Scheduler Board and View-only Sched already draw 1.5 for every emptied box.</div>
+<img src="img/r2-17-lines.png" alt="1: RU's row on Edit Schedule, the grey Remarks hint ringed, a thin orange dotted line under it. 2: the SDO desk, its empty end-time box ringed, a short orange dotted mark in its bottom corner. Below: both lines blown up the same amount, the squares of 2 larger">
+<div class="key" aria-label="Wednesday's Changed in line: AL1, AL2 waiting"><span class="kl">CHANGED IN</span><b class="nw" style="color:#F8F337">AL1</b><b class="w" style="color:#FF9548">AL2</b><span class="tg">waiting</span></div>
+<div class="cap">Pictures 1 and 2 are the real day at about normal size: both lines are short and thin, so look inside the white rings. The two at the bottom are the same lines blown up the same amount: the squares in 2 are a little bigger, and that is the whole difference. Orange is AL2, waiting.</div>
+<div class="a">A (recommended): 1.5 for every emptied box on Edit Schedule, as on the other two pages.</div>
+<div>B: leave it. The difference is half a pixel.</div>
+</section>
+
+<section class="q" id="iphone"><h2>On your iPhone: three things to look at</h2>
+<div>The checks ran on a computer. Your iPhone draws some things its own way, so these three need your eye on the preview. Tell me any that looks different.</div>
+<ul>
+<li><b>The dotted line:</b> on a day with a change waiting, "AL… waiting" and the changed words show a clear dotted line, not solid and not missing.</li>
+<li><b>The line under a hint, on the Scheduler Board:</b> empty a sim row's name on a published day. You should see only the short dotted mark, and no line under the grey hint words. (Edit Schedule draws its line under the hint, as question 17's picture shows.)</li>
+<li><b>Your iPhone's own letters:</b> they are wider than a computer's. The corner numbers and the lines should sit clear of the words, nothing cut off or overlapping.</li>
+</ul>
+</section>
+</div>
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Picture, full size"><button type="button" id="zclose">Close</button><div class="sc" id="zsc"></div></div>
+<script>
+(() => {
+  /* the overlay's picture is made here, so the page never carries an image with nothing in it */
+  const z = document.getElementById('zoom'), zi = document.createElement('img'), zc = document.getElementById('zclose')
+  document.getElementById('zsc').appendChild(zi)
+  let back = null
+  const close = () => { z.classList.remove('on'); document.body.style.overflow = ''; if (back) back.focus() }
+  document.querySelectorAll('.q img').forEach(im => {
+    im.tabIndex = 0
+    /* the pictures are made at twice their size: shown at their own size, or the screen's width if that is wider */
+    const open = () => { back = im; zi.src = im.src; zi.alt = im.alt
+      const own = im.naturalWidth / 2
+      zi.style.width = own < innerWidth - 24 ? '100%' : own + 'px'
+      z.classList.add('on'); document.body.style.overflow = 'hidden'; zc.focus() }
+    im.addEventListener('click', open)
+    im.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open() } })
+  })
+  zc.addEventListener('click', close)
+  z.addEventListener('click', e => { if (e.target === z || e.target.classList.contains('sc')) close() })
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && z.classList.contains('on')) close() })
+})()
+</script>

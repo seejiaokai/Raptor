@@ -368,10 +368,23 @@ export function describeFile(obj) {
   };
 }
 
+/* The day in the name is the squadron's calendar day of the save (Singapore's — the twin of core.js's isoToday, D374's
+   reading), not savedAt's own date: savedAt is a world-clock (UTC) time, so a save at 02:46 on 9 Dec in Singapore was
+   named 8 Dec ([TRACKER-EXPORT-NAME-DATE], 9 Dec 26). savedAt inside the file is unchanged. A browser with no such
+   time zone falls back to the device's own day, as isoToday does. */
+let SG_DAY_FMT = null;
+try { SG_DAY_FMT = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) { SG_DAY_FMT = null; }
+function dayOfSave(savedAt) {
+  const t = savedAt ? new Date(savedAt) : null;
+  if (!t || isNaN(t.getTime())) return (savedAt || '').slice(0, 10);
+  try { if (SG_DAY_FMT) return SG_DAY_FMT.format(t); } catch (e) {}
+  return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+}
+
 /* The name is a safety feature: a file holding people must look different in
    File Explorer and in an email attachment list. */
 export function suggestedFileName(contains, savedAt) {
-  const day = (savedAt || '').slice(0, 10) || 'undated';
+  const day = dayOfSave(savedAt) || 'undated';
   const flag = (contains && contains.students) ? 'WITH-STUDENTS-' : '';
   return `OCU-syllabus-${flag}${day}.json`;
 }

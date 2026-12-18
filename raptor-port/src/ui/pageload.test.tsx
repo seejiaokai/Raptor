@@ -289,6 +289,44 @@ describe('Retry (D1633)', () => {
     await press()
     expect(reload).toHaveBeenCalledTimes(1)
   })
+
+  /* THE POWER APPS BUILD ([M365-HOSTING-TRIAL], the plan's T3 (a)): the player refuses the app's own fetch, so Retry
+     there skips it and goes straight to its guards, then the reload; every other build is the tests above. The build's
+     mode is fixed at build time — here it is stubbed for the call, as `vite build --mode powerapps` sets it. */
+  describe('in the Power Apps build', () => {
+    afterEach(() => { vi.unstubAllEnvs() })
+    it('fetches nothing, notes the page to reopen and reloads', async () => {
+      vi.stubEnv('MODE', 'powerapps')
+      const reload = stubReload()
+      const srv = server()
+      await failedOn()
+      await press()
+      expect(srv.calls).toEqual([])
+      expect(reload).toHaveBeenCalledTimes(1)
+      expect(JSON.parse(sessionStorage.getItem(REOPEN_KEY)!)).toMatchObject({ page: 'leavewar' })
+    })
+    it('keeps its guards: a save still waiting means no reload, no note, the card back', async () => {
+      vi.stubEnv('MODE', 'powerapps')
+      const reload = stubReload()
+      const srv = server()
+      watchSaves(saves('unsaved'))
+      await failedOn()
+      await press(); await pastMin()
+      expect(srv.calls).toEqual([])
+      expect(reload).not.toHaveBeenCalled()
+      expect(sessionStorage.getItem(REOPEN_KEY)).toBeNull()
+      expect(q('page-load-fail')).not.toBeNull()
+    })
+    it('keeps its guards: another page opened meanwhile means no reload', async () => {
+      vi.stubEnv('MODE', 'powerapps')
+      const reload = stubReload()
+      server()
+      await failedOn()
+      setPage('viewsched')
+      await press(); await pastMin()
+      expect(reload).not.toHaveBeenCalled()
+    })
+  })
 })
 
 describe("the page's files, read from the build's list", () => {

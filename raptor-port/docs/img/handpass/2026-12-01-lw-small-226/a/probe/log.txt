@@ -1,0 +1,30 @@
+PASS bundle [probe] — served bundle assets/index-q6Qfxm3C.js
+note [probe] env {"w":1536,"h":864,"dpr":1.25,"now":"Tue Dec 01 2026 09:00:02 GMT+0800 (Singapore Standard Time)"}
+note [probe] list {"opts":[{"v":"NEW","t":"+ New period"},{"v":"y2026","t":"JAN - DEC 26"},{"v":"y2027","t":"JAN - DEC 27"}],"value":"y2026","face":"JAN - DEC 26","box":{"x":481,"y":74,"w":123,"h":30}}
+note [probe] state {"period":"y2026","face":"JAN - DEC 26","firstDay":"2026-02-01","lastDay":"2026-12-31","nDays":334}
+note [probe] top ["lw-tab-grid:Grid","lw-tab-approvals:Approvals13","lw-approvals-count:13","lw-tab-balances:Balances","oil-tracker:OIL","period-label:View","war-picker:+ New periodJAN - DEC 26JAN - ","war-new:+ New period","my-leave:My leaveLVE 17.5 · OIL 0 · 0 p","my-leave-lve:LVE 17.5","my-leave-oil:OIL 0","my-leave-pending:0 pending","settings-open:"]
+note [probe] globals ["signOf","go","openWarns","lwSetRole","lwSetMemberToday","lwDayFacts","lwSetViewer","lwLoadWars","fileInput","lwSetCell","lwSetPostOut","lwTypeBalance","lwSetDayEvent","lwEventDays","lwCreateWar","lwSaveManningRule","signMissing","SIGN_ROLES","renameCallsign","findGo"]
+note [probe] errs []
+note [probe2] keys ["raptor:leavewar/u142@grade:stiff","raptor:leavewar/u142@bal:dj:LVE","raptor:leavewar/u142@grade:prism","raptor:leavewar/u142@grade:drill","raptor:leavewar/u142@opening:dirty:annual","raptor:leavewar/u142@opening:slipway:annual","raptor:leavewar/u142@grade:fantom","raptor:leavewar/u142@ledger:l6","raptor:leavewar/u142@rec:y2026:seed5","raptor:leavewar/u142@ledger:dol-8","raptor:leavewar/u142@ledger:dol-11","raptor:leavewar/u142@opening:slipway:ccl","raptor:leavewar/u149@figorder","raptor:leavewar/u142@ledger:dol-2","raptor:leavewar/u149@eventrows","raptor:leavewar/u142@bal:bapster:LVE","raptor:leavewar/u142@ledger:l5","raptor:leavewar/u142@bal:stuff:LVE","raptor:leavewar/u142@eventrows","raptor:leavewar/u142@reqnames","raptor:leavewar/u142@grade:stuff","raptor:leavewar/u142@bal:slash:LVE","raptor:leavewar/u142@ledger:l9","raptor:leavewar/u142@ledger:dol-12","raptor:leavewar/u142@grade:pike","raptor:leavewar/u142@rec:y2027:seed11","raptor:leavewar/u142@opening:prowler:oil","raptor:leavewar/u142@grade:dirty","raptor:leavewar/u142@grade:glass","raptor:leavewar/u142@rec:y2026:walk-1","raptor:leavewar/u142@groupdefs","raptor:leavewar/u142@bal:pain:LVE","raptor:leavewar/u142@bal:divot:CCL","raptor:leavewar/u142@bal:glass:CCL","raptor:leavewar/u142@bal:razer:LVE","raptor:leavewar/u142@grade:psy","raptor:leavewar/u142@ledger:dol-3","raptor:leavewar/u142@fighidden","raptor:leavewar/u142@grade:prowler","raptor:leavewar/u142@bal:wolf:CCL"]
+note [probe2] undo {"dis":true,"title":"Undo","aria":"Undo"}
+note [probe2] login ["luser:username","lpass:password","BUTTON:Sign in"]
+note [probe3] keys holding a period name: ["raptor:leavewar/u142@war:y2027 (31160 chars): {\"id\":\"y2027\",\"name\":\"JAN - DEC 27\",\"start\":\"2027-01-01\",\"end\":\"2027-12-31\",\"open\":[],\"lastClosed\":null,\"days\":[{\"date\":\"2027-01-01\",\"events\":[\"\",\"\"],\"blocked\":false,\"blockedReason\":\"\",\"ph\":false},{\"d","raptor:leavewar/u149@war:y2027 (31160 chars): {\"id\":\"y2027\",\"name\":\"JAN - DEC 27\",\"start\":\"2027-01-01\",\"end\":\"2027-12-31\",\"open\":[],\"lastClosed\":null,\"days\":[{\"date\":\"2027-01-01\",\"events\":[\"\",\"\"],\"blocked\":false,\"blockedReason\":\"\",\"ph\":false},{\"d"]
+note [probe3] idb: ["raptor-docs"]
+note [probe4] add buttons: 0
+note [probe4] add candidates: ["inMemberMode:Inputs"]
+note [probe4] add candidates: ["inMemberMode:Inputs","inNew:+ Input"]
+note [probe5] visible after menu: ["person-casper:OutlawC",":OutlawC",":Logic","drawerLogout:Logout"]
+note [probe6] leave grid: ["<button data-testid=\"bid-LL\" class=\"tchip lv k-ll s-a\" title=\"local leave\"><span class=\"lv-code\">LL</span><span class=\"lv-fig\" data-testid=\"bid-LL-left\">11.5</span></button>","<button data-testid=\"bid-OL\" class=\"tchip lv k-ol s-a\" title=\"overseas leave\"><span class=\"lv-code\">OL</span><span class=\"lv-fig\" data-testid=\"bid-OL-left\">11.5</span></button>","<button data-testid=\"bid-OIL\" class=\"tchip lv k-oilt s-a lv-dim\" title=\"off in lieu\"><span class=\"lv-code\">OIL</span><span class=\"lv-fig lv-neg\" data-testid=\"bid-OIL-left\">−1</span></button>","<button data-testid=\"bid-CCL\" class=\"tchip lv k-care s-a\" title=\"child care leave\"><span class=\"lv-code\">CCL</span><span class=\"lv-fig\" data-testid=\"bid-CCL-left\">1</span></button>"]
+
+0/0 PASS
+note [probe7] before {"sub":"11 pending","n":11,"vis":["1071,284 100x36 \"Approve\"","1071,338 100x36 \"Approve\"","1071,392 100x36 \"Approve\"","1071,446 100x36 \"Approve\""]}
+note [probe7] after {"sub":"10 pending","n":11,"vis":["1071,284 100x36 \"Approved\"","1071,338 100x36 \"Approve\"","1071,392 100x36 \"Approve\"","1071,446 100x36 \"Approve\""]}
+note [probe7] errs []
+
+0/0 PASS
+note [probe8] made [{"iid":"imx3zpku9yg0y94","type":"LL","allday":false}]
+note [probe8] elements carrying the input: ["DIV.icard red innew 8,226 386x34"]
+note [probe8] tap at {"x":278.2,"y":251.78125,"hit":"<span class=\"icard-corner\"><button type=\"button\" class=\"sd-late\" data-testid=\"inl-late\" aria-expanded=\"false\" title=\"aft"}
+note [probe8] after tap: {"win":true,"pop":true,"del":69.4375,"close":["Close Ranger · 3 Dec"]}
+
+0/0 PASS

@@ -206,6 +206,11 @@ export function useFloatWin(opts: {
          the stylesheet's corner, or 8px below the lowest bar it meets; its left edge and its size stay his. Where it has
          moved down, its foot is held on the screen by a cap — which the ResizeObserver below never records as his size. */
       n.style.top = ''
+      /* its left edge is his BEFORE the window is measured ([BANNER-OLD-FINDS], the walk's Fable W6 / Astra 20, 4 Dec 26):
+         the first placement after a corner resize found `left` still empty (the unplaced branch above had cleared it, and
+         `right` is 'auto' here), so the window was measured at the screen's left edge, met the board's full-width bar but
+         never the preview bar in the side column, and stood over Back, the confirm and Keep editing */
+      n.style.left = Math.min(Math.max(0, b.x), Math.max(0, window.innerWidth - b.w)) + 'px'
       const r0 = n.getBoundingClientRect()
       const top = clearTop(n, r0, opts.clear)
       const y0 = top || Math.round(r0.top)
@@ -240,10 +245,16 @@ export function useFloatWin(opts: {
      head goes up and away over the bar (owner D1780). A window opened with the head away rests at the stylesheet's
      corner; scrolled back, the head brought the bar down under it, over the bell, Insights and ✓ Done (D1106 — the two
      code reads of 8 Nov 26). So while a window is up, the board's own scroll places it again, in the same frame, by
-     the same rule: a window he has moved keeps his place; one he has not, or only resized, starts below the bar. */
+     the same rule: a window he has moved keeps his place; one he has not, or only resized, starts below the bar.
+     THE PREVIEW BAR MOVES WHEN ITS OWN BOX SCROLLS ([BANNER-OLD-FINDS] L8's other door — Fable's scenario design of
+     4 Dec 26, reproduced by chat 271): the board's preview bar sits inside the Live Checks box, which scrolls; a window
+     opened with the bar scrolled out of sight takes the corner, and the bar scrolled back came down under it, neither
+     replaced nor resized. So a scroll of any box that holds the bar places the window again too. */
+  const clearIn = opts.clear
   useEffect(() => {
     if (!open) return
-    const on = (e: Event) => { if ((e.target as HTMLElement | null)?.id === 'schedBoard') live.current.place() }
+    const holdsBar = (t: EventTarget | null) => { const c = clearIn ? clearIn() : null; return !!c && t instanceof Element && t.contains(c) }
+    const on = (e: Event) => { if ((e.target as HTMLElement | null)?.id === 'schedBoard' || holdsBar(e.target)) live.current.place() }
     document.addEventListener('scroll', on, { capture: true, passive: true })
     return () => document.removeEventListener('scroll', on, { capture: true })
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller's deps say when a new window opens; the rest is read live through `live`
@@ -252,14 +263,37 @@ export function useFloatWin(opts: {
      effect has placed it, so a preview started while the window is open would be measured one render late. The board
      REPLACES the panel's markup whenever the bar appears, is armed or goes, so a watch on that panel's children re-places
      the window then — whatever order the two components mount in. The ref keeps the observer calling today's place(). */
+  /* …AND THE MOMENT IT ONLY CHANGES SIZE ([BANNER-OLD-FINDS] L8, Astra's code read of 4 Dec 26, reproduced on the running
+     board by chat 271). Narrowing the board's side column by its grip, by a drag or by the keys, wraps the bar's words
+     onto more rows: the bar grows downwards without being replaced, so the watch on the panel never fired and the window
+     stayed over the bar's lower words and its buttons (Discard & load, Keep editing). So the bar the window keeps clear of
+     is watched for its SIZE too, and a bar the panel replaces is watched in its place; both watches end with the window.
+     place() keeps its own rules: a window he dragged keeps his place, one only resized keeps his size, the phone panel
+     the stylesheet's. */
   const panelOf = opts.watch
+  // eslint-disable-next-line react-doctor/effect-needs-cleanup -- both observers are disconnected by the cleanup returned on each path; the resize watch's observe() sits in track(), which the check does not follow
   useEffect(() => {
     const w = open && panelOf ? panelOf() : null
     if (!w || typeof MutationObserver === 'undefined') return
-    const mo = new MutationObserver(() => live.current.place())
+    if (!clearIn || typeof ResizeObserver === 'undefined') {
+      const mo0 = new MutationObserver(() => live.current.place())
+      mo0.observe(w, { childList: true })
+      return () => mo0.disconnect()
+    }
+    const ro = new ResizeObserver(() => live.current.place())
+    let seen: Element | null = null
+    const track = () => {
+      const c = clearIn()
+      if (c === seen) return
+      if (seen) ro.unobserve(seen)
+      seen = c
+      if (c) ro.observe(c)
+    }
+    track()
+    const mo = new MutationObserver(() => { track(); live.current.place() })
     mo.observe(w, { childList: true })
-    return () => mo.disconnect()
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller's deps say when a new window opens; the panel is found afresh each time it does
+    return () => { mo.disconnect(); ro.disconnect() }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller's deps say when a new window opens; the panel and its bar are found afresh each time it does
   }, deps)
 
   useEffect(() => {

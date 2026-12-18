@@ -1,0 +1,15 @@
+tf-walk-c-g6 v1 D 2026-12-03T09:45:18.853Z
+publish AL2 (the last change is a publication): {"published":true,"cls":"dbeak dalpub","note":["DTRelayIW","Published AL2 · 5 items on Mon only · approved by Saber"]}
+  plans menu: ["Originalread-only — look, don't change","AL1read-only — look, don't change","AL2read-only — look, don't change"]
+  Edit Schedule look at AL2: selector "AL2▾" · Monday | Jul 13 · Today |  AL2 | ▾ | AL2 · undo "Undo — publishing an amendment" 01-look-al2.png
+  SODB count pressed → ⠿ SODB RENAMED Jul 13 · 07:50–08:15 ✕ Who’s available 43 PILOTS · 27 Reaper IR Anvil IP Blade IP Cinch IP Cobr 02-look-al2-count.png
+  top bar Undo (takes back AL2's publication) → count window: closed; page: selector "Live working copy▾" · Monday | Jul 13 · Today | Templates | Live working copy | ▾ · undo "Undo — a sign-off" 03-after-undo.png
+  Redo → count window: closed; page: selector "Live working copy▾" · Monday | Jul 13 · Today | Templates | Live working copy | ▾ · undo "Undo — publishing an amendment" 04-after-redo.png
+  a fresh press of the count → ⠿ SODB RENAMED Jul 13 · 07:50–08:15 ✕ Who’s available 43 PILOTS · 27 Reaper IR Anvil IP Blade IP Cinch IP Cobr 05-fresh-count.png
+  board look at the Original, SODB count → ⠿ SODB Jul 13 · 07:45–08:15 ✕ Who’s available 43 PILOTS · 27 Reaper IR Anvil IP Blade IP Cinch IP Cobra IP Com 06-board-look-count.png
+  closed by its ✕ → window closed; board before {"sbday":0,"plan":"Original▾","top":0} after {"sbday":0,"plan":"Original▾","top":0} — the same day, look and place 07-board-after-close.png
+  opened again, Escape → window closed; board {"sbday":0,"plan":"Original▾","top":0} (board still open: true)
+  View-only issued count → ⠿ SODB RENAMED Jul 13 · 07:50–08:15 ✕ Who’s available 43 PILOTS · 27 Reaper IR Anvil IP Blade IP Cinch IP Cobr
+  pressed the Edit Schedule tab → window closed; on editsched 08-after-page-change.png
+  Unpublish is drawn only on the live working copy (a look draws "Back to live copy" and "Load onto working copy"): a frozen count window cannot be open beside it on Edit Schedule — see g1 face dumps
+errors: []

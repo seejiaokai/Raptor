@@ -1,0 +1,16 @@
+{
+ "results": [
+  {
+   "id": "W17 SANS availability never makes him busy",
+   "ok": true,
+   "note": "SANS availability filed for Marlin (stored SANS Availability cards 13-17); Marlin's lines before [\"SANS availability — not filed, or planned outside it Marlin — SANS: no availability filed for today. Planned on RU ACM (T/O 14:40)\"] after [\"SANS availability — not filed, or planned outside it Marlin — SANS: available 13:00–17:00 only. Planned on RU ACM (T/O 14:40)\"]",
+   "pics": [
+    "02-W17-sans-day.png",
+    "03-W17-sans-window.png",
+    "01-W17-sans-0-before.png",
+    "04-W17-sans-1-filed.png"
+   ]
+  }
+ ],
+ "errors": []
+}

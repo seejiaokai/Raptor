@@ -10,7 +10,7 @@ import { PEOPLE, whoId, isSpecial } from '../engine/people'
 import { isStandalone, makeStandalone, DUTY_PICK, SAWAVE } from '../engine/waves'
 import { REPORTING_LABEL, reportingIssuesForWave } from '../engine/reporting'
 import { WARN, validate, WCODE, wlbl, fltNoLenMsg } from '../engine/validate'
-import { shownWarns } from '../engine/warnhide'
+import { shownWarns, hideTitle } from '../engine/warnhide'
 import { hhmm, hm24, fmtHM, minus, parseHM } from '../engine/time'
 import { VCONF } from '../engine/rules'
 import { slotVal, txtGet, txtSet, acRef, rollCx, whoArr, unacceptInput, TIME_TXT } from '../engine/slots'
@@ -22,9 +22,9 @@ import { touchDragBusy } from './drag'
 import { shiftAircraft, shiftFormation, shiftWave, shiftKeys, keyDay, iuParts } from '../engine/keys'
 import { applyMove, sortWave, sortInTimes, sortDutyBlock, sortSims, sortGround, sortProg, sortDay } from '../engine/reorder'
 import { HIST } from '../state/history'
-import { rlFaultAtt, signoffHTML, cxText, storesView, intimesInner, areaText, atimeText, dayStatHTML, planSelectorHTML, verTagHTML, nysMarkHTML, signedLineHTML, srcInput, saRoleHTML, saBadgesHTML, availHTML, quarantineNote , mkPeriod, withDaySnap, fltNoLenShown, sbPrevDay, SB_PREVDAY, boxText } from './html'
+import { rlFaultAtt, signoffHTML, cxText, storesView, storesGone, intimesInner, itMarks, goneAttr, areaText, atimeText, dayStatHTML, planSelectorHTML, verTagHTML, nysMarkHTML, signedLineHTML, changedInHTML, srcInput, saRoleHTML, saBadgesHTML, availHTML, quarantineNote , mkPeriod, withDaySnap, fltNoLenShown, sbPrevDay, SB_PREVDAY, boxText } from './html'
 import { onInputRow, rowMark, UNMARKED } from './reqdoor'
-import { setInpField, howMany, markMoved } from './inputedit'
+import { setInpField, howMany, markMoved, rowInputOf } from './inputedit'
 import { reqRowText } from './reqrow'
 import { STORE_CFG, DUTYTPL_CFG, blockFromTpl, DAYTPL_CFG, applyDayTpl, addDayTpl, dayTplSave, dayTplSummary, secOrder, waveInsertSlot, waveKindOf, moveWave } from '../engine'
 import { DAYTPL_PUBLISHED_MSG } from '../engine/daytpl'
@@ -35,8 +35,9 @@ import { withFreshMissionRoles } from '../state/mission-roles'
 import { missionTracking } from '../engine/insights-config'
 import { resolveMissionRole } from '../engine/mission-role'
 import { dayDrafts, curDraftId, draftDup, draftSelect, ROWSLEFT, rowsLeftSentences } from '../engine/drafts'
+import { carryTimeRed } from './timegap-paint'
 import { oilPutBackWatch, oilNeedSaid } from './oilputback'
-import { setTplEdit, setDayTplEdit, setDraftsEdit, setWaveEdit } from './pops'
+import { setTplEdit, setDayTplEdit, setDraftsEdit, setWaveEdit, OILLIST } from './pops'
 import { noteOpener, menuEscape, menuKeys, locate, keysBack } from './sheetfocus'
 import { openAvailWinFrom } from './availopen'
 import { shownBuiltins, shownTemplates, waveFromTpl, kindLabel, WAVE_BUILTIN, WAVETPL_CFG } from '../engine/wavetpl'
@@ -53,7 +54,7 @@ import { shiftWeek } from './weeknav'
 import { oilModeOn, dayBarHTML, toggleOilMode, toggleOilItem, toggleOilPerson, setOilBlanket, oilBlanketOn, oilItemMasked, oilItemCellHTML, oilItemHistName, oilPersonSays, DAY_EARNS_NOTHING, inertSays, placeholderWhy } from './oilmode'
 import { rowItemKey } from '../engine/oil'
 import { oilReadPass } from '../engine/oilev'
-import { sbNotesPanel, sbProgPanel, sbSlot, sbDutyPanel, sbSimRowsPanel, sbGroundPanel, sbInputsGroupPanel, sbSansPanel, sbUnavailPanel, labelToTitle, titleToLabel, titleToKind, sbGrip, sbNudge, rowMove, sbSortBtn, boxHTML } from './board-html'
+import { sbNotesPanel, sbProgPanel, sbSlot, sbDutyPanel, sbSimRowsPanel, sbGroundPanel, sbInputsGroupPanel, sbSansPanel, sbUnavailPanel, labelToTitle, titleToLabel, titleToKind, sbGrip, sbNudge, rowMove, sbSortBtn, boxHTML, alEmp, alHemp } from './board-html'
 import { followVisible } from './vvfollow'
 import { screenBox } from './kbscroll'
 
@@ -188,7 +189,12 @@ function boardHTMLBody(di: number, pv?: boolean) {
          Traffic button opens (html.ts). Standalone lines carry none. The
          data-air click is handled globally (interactions.ts setAirKey → AirPop),
          which already reaches the board, so no board-side wiring is needed. */
-      + `${sa || mvRO ? '' : `<button class="airbtn" data-air="${di}|${gi}">Traffic</button>`}`
+      /* …wearing its wave's mark (`tr:<day>.<wave>`, his D2976); where the board draws no button — a look back, a
+         read-only board — the word "Traffic" itself where the Traffic changed, marked, a word not a button (his D3014,
+         [AL-LOOK] step 7); an untouched wave there shows nothing, as before. Not in the board's OIL view, which is
+         read-only too: it drew no Traffic before, and it marks only what it marked before (his D3019 — the fresh
+         Fable check of D3013, finding 1) */
+      + (sa ? '' : ((m: string) => mvRO ? (m && !oilm ? `<span class="airw"${m}>Traffic</span>` : '') : `<button class="airbtn" data-air="${di}|${gi}"${m}>Traffic</button>`)(alAttr(`tr:${di}.${gi}`)))
       /* no "In-time / Rally 09:40 · 4 ac" note here any more (owner D947, 16 Oct 26 — the words pass, round 1b): the
          report times are in the yellow lines right under the header, and on a phone the note took a line in every wave */
       + (mvRO ? '' : `<span class="gctl">${sbSortBtn(`w.${di}.${gi}`, mvRO)}${sa ? '' : `<button class="mbtn add" data-itadd="${di}|${gi}" title="Add an ${REPORTING_LABEL} line to this wave">+ ${REPORTING_LABEL}</button>`}<button class="mbtn add" data-gline="${di}.${gi}" title="Add a line to this wave">+ Line</button>`
@@ -199,8 +205,11 @@ function boardHTMLBody(di: number, pv?: boolean) {
        contenteditable cells. The board only showed the derived in-time number
        before; this makes the published lines themselves editable here too
        (owner, 14 Aug 26 — the board should edit everything the week can). */
-    if (w.intimes && w.intimes.length)
-      fly += `<div class="intimes${mvRO ? '' : ' iedit itdrag'}" data-warnkey="it:${di}.${gi}"${alAttr(`it:${di}.${gi}`)} ${mvRO ? '' : `data-intimes="${di}|${gi}"`}>${intimesInner(w, mvRO ? null : `${di}|${gi}`, !mvRO)}</div>`
+    /* the mark on the changed line's words alone, never the block (the walk's fault 3: html.ts itMarks) */
+    if (w.intimes && w.intimes.length) {
+      const im = itMarks(di, gi, w)
+      fly += `<div class="intimes${mvRO ? '' : ' iedit itdrag'}" data-warnkey="it:${di}.${gi}"${im.block} ${mvRO ? '' : `data-intimes="${di}|${gi}"`}>${intimesInner(w, mvRO ? null : `${di}|${gi}`, !mvRO, im.lines)}</div>`
+    }
     /* R · B · TO · LD (owner D1026, D1029, 19 Oct 26): two wrappers, R+B and TO+LD. On a desktop board they are
        display:contents, so the four headings stand in a line over four tracks; where the board puts the pucks on their
        own row (a phone, up to 820 wide, not the desktop layout) each wrapper is ONE cell, its two headings stacked over
@@ -335,14 +344,17 @@ function boardHTMLBody(di: number, pv?: boolean) {
         <div class="sb-bcell sb-rb">${
           /* every line has its rally box — a standby line too, above its B (owner D1036, D1040, 19 Oct 26), with no
              suggestion (rlSug, D1039) and no fault of its own (boxFaults is empty on a standby wave) */
-          `<input class="tm${rlSug ? ' sugbox' : ''}${dashCls}" data-bfld="${fp}.rl"${alAttr(`${fp}.rl`)}${dis}${sugAttr(rlSug)}${dashAttr}${rlFaultAtt(boxFaults, li, fp)} aria-label="Rally" value="${esc(fmtHM(f.rl))}">`}<input class="tm${brSug ? ' sugbox' : ''}${dashCls}" data-bfld="${fp}.br"${alAttr(`${fp}.br`)}${dis}${sugAttr(brSug)}${dashAttr} value="${esc(fmtHM(f.br))}"></div>
-        <div class="sb-bcell sb-tl"><input class="tm${badCls}"${badAtt} data-bfld="${fp}.to"${alAttr(`${fp}.to`)}${dis} value="${esc(fmtHM(f.to))}"><input class="tm${badCls}"${badAtt} data-bfld="${fp}.ld"${alAttr(`${fp}.ld`)}${dis} value="${esc(fmtHM(f.ld))}"></div>
+          /* …and an emptied box with no hint (no suggestion, no standby dash) says it is empty, as boxHTML's do (D3018 —
+             board-html.ts alEmp) */
+          `<input class="tm${rlSug ? ' sugbox' : ''}${dashCls}${alEmp(alAttr(`${fp}.rl`), f.rl, rlSug || sa)}${alHemp(`${fp}.rl`, f.rl, rlSug || sa)}" data-bfld="${fp}.rl"${alAttr(`${fp}.rl`)}${dis}${sugAttr(rlSug)}${dashAttr}${rlFaultAtt(boxFaults, li, fp)} aria-label="Rally" value="${esc(fmtHM(f.rl))}">`}<input class="tm${brSug ? ' sugbox' : ''}${dashCls}${alEmp(alAttr(`${fp}.br`), f.br, brSug || sa)}${alHemp(`${fp}.br`, f.br, brSug || sa)}" data-bfld="${fp}.br"${alAttr(`${fp}.br`)}${dis}${sugAttr(brSug)}${dashAttr} value="${esc(fmtHM(f.br))}"></div>
+        <div class="sb-bcell sb-tl"><input class="tm${badCls}${alEmp(alAttr(`${fp}.to`), f.to)}"${badAtt} data-bfld="${fp}.to"${alAttr(`${fp}.to`)}${dis} value="${esc(fmtHM(f.to))}"><input class="tm${badCls}${alEmp(alAttr(`${fp}.ld`), f.ld)}"${badAtt} data-bfld="${fp}.ld"${alAttr(`${fp}.ld`)}${dis} value="${esc(fmtHM(f.ld))}"></div>
         <div class="sb-seatpair">${sbSlot(di, key + '.p', 'p', a.p, stoRO)}${sbSlot(di, key + '.w', 'w', a.w, stoRO)}</div>
         <div class="sb-rcell"${alAttr(`st:${key}`)}>
           ${sa ? saBadgesHTML(key, a, !stoRO, true) : ''}
           ${boxHTML('nts', roleAccess ? `data-role-remarks="${esc(f.rid||'')}" data-role-day="${di}" readonly aria-label="Published Remarks — read only"${alAttr(`fr:${key}`)}` : `data-bfld="fr:${key}"${alAttr(`fr:${key}`)}${dis}`, a.rmks || '', 'Remarks')}
           ${sa ? '' : (stoRO
-            ? storesView(a.opts)
+            /* all taken off: the short mark where the stores were (D3015 — html.ts storesGone, the week's one body) */
+            ? (storesView(a.opts) || ((g: string) => g ? `<span class="stores">${g}</span>` : '')(storesGone(key, a.opts)))
             : `<span class="stores">`
               /* labels are user-renamable text (stores-edit.test.tsx's escape
                  regression) — esc() here, same as html.ts's identical on-chip,
@@ -350,6 +362,7 @@ function boardHTMLBody(di: number, pv?: boolean) {
                  used to before that fix. */
               + STORE_CFG.filter(([k]: any) => (a.opts || {})[k]).map(([k, lab]: any) =>
                   `<span class="stchip on" data-store="${key}.${k}" title="Remove ${esc(lab)}">${esc(lab)}</span>`).join('')
+              + storesGone(key, a.opts)
               + `<button class="stcfg" data-stcfg="${key}" title="Stores configuration">C</button>`
               + `<span class="bombs${view.stSavedOn(key) ? ' stsaved' : ''}" contenteditable="true" data-bombs="${key}">${esc((a.opts || {}).bombs || '')}</span></span>`)}
         </div>
@@ -372,10 +385,15 @@ function boardHTMLBody(di: number, pv?: boolean) {
        row-drag machine steps right over it. */
     if (!sa) {
       const areaTxt = areaText(f), timeTxt = atimeText(f)
-      if (roleAccess || !(mvRO && !areaTxt && !timeTxt))
+      /* …and read-only while an amendment's emptying of either keeps its mark (the fix list's item 4; D2975, D3018 — the
+         week's own test), never in OIL mode, which marks no emptied place (D3019) */
+      if (roleAccess || !(mvRO && !areaTxt && !timeTxt) || (!oilm && (goneAttr(`ar:${di}.${gi}.${li}`) || goneAttr(`at:${di}.${gi}.${li}`))))
         fly += `<div class="sb-area"${missionTracking()?` data-role-formation="${esc(f.rid||'')}" data-role-day="${di}"`:''}><span class="fa-lb">AREA</span>`
-          + `<span class="areacell"${alAttr(`ar:${di}.${gi}.${li}`)} ${mvRO ? '' : `contenteditable="true" spellcheck="false" data-area="${di}.${gi}.${li}"`}>${esc(areaTxt)}</span>`
-          + `<span class="timecell"${alAttr(`at:${di}.${gi}.${li}`)} ${mvRO ? '' : `contenteditable="true" spellcheck="false" data-atime="${di}.${gi}.${li}"`}>${esc(timeTxt)}</span></div>`
+          /* a cleared area on the working board is a typed box with no hint (the week's grey "—" is the edit page's
+             alone): its builder says it is empty, as the board's other boxes do (D2975, D3018 — board-html.ts alEmp);
+             read-only it is a plain empty span the stylesheet already marks */
+          + `<span class="areacell${mvRO ? '' : alEmp(alAttr(`ar:${di}.${gi}.${li}`), areaTxt)}"${alAttr(`ar:${di}.${gi}.${li}`)} ${mvRO ? '' : `contenteditable="true" spellcheck="false" data-area="${di}.${gi}.${li}"`}>${esc(areaTxt)}</span>`
+          + `<span class="timecell${mvRO ? '' : alEmp(alAttr(`at:${di}.${gi}.${li}`), timeTxt)}"${alAttr(`at:${di}.${gi}.${li}`)} ${mvRO ? '' : `contenteditable="true" spellcheck="false" data-atime="${di}.${gi}.${li}"`}>${esc(timeTxt)}</span></div>`
     } })
     fly += `</div>`
   })
@@ -449,7 +467,9 @@ function boardSignBody(di: number, pv?: boolean) {
   /* who signed the version on screen, above the sign-off boxes (D95, D102): under a preview the previewed version
      (this strip is built outside the snapshot swap, so it names it itself — Fable F8), else the published version
      the working copy sits on */
-  const signed = signedLineHTML(di, pv ? view.DPREV.get(di) : (dayApproved(di) ? dayCurVer(di) : null))
+  const shown = pv ? view.DPREV.get(di) : (dayApproved(di) ? dayCurVer(di) : null)
+  /* …and the "Changed in" key under it ([AL-LOOK] step 5, D2970): handed the same version, "waiting" only live */
+  const signed = signedLineHTML(di, shown) + changedInHTML(di, shown, !pv)
   if (pv) return `<div class="signoff board-sign" id="sbSignBar">${signed}<div class="sb-pub">${planSelectorHTML(di)}${verTagHTML(di)}</div></div>`
   /* the desktop "view all changes" entry heads this element, above the
      sign-off bar, exactly as it did when both lived at the top of #sbBoard */
@@ -543,7 +563,7 @@ export function boardWarnHTML(di: number, look = false) {
         + `<span class="wln-t">${wtext(w)}</span>`
         /* a hidden line's flag-again is the app's drawn Reset arrow, as on Edit Schedule's list (owner D1792 (d), 8 Nov 26);
            the ✕ stays typed */
-        + (canMute ? `<button class="wln-mute" data-woff="${di}.${ix}" title="${hid ? 'Flag this again' : 'Hide this warning — it flags no puck and is not counted; it comes back if the situation changes'}">${hid ? glyphSvg(RESET_INNER, 'wmuteico') : '✕'}</button>` : '')
+        + (canMute ? `<button class="wln-mute" data-woff="${di}.${ix}" title="${hid ? 'Flag this again' : esc(hideTitle(w))}">${hid ? glyphSvg(RESET_INNER, 'wmuteico') : '✕'}</button>` : '')
         /* THE WAY OUT, BESIDE THE REASON, HERE TOO (owner's ruling D19; walk
            find, 22 Sep 26). The week's list already carried this and the
            board's did not, so the surface that tells a scheduler the credit can
@@ -551,7 +571,7 @@ export function boardWarnHTML(di: number, look = false) {
            himself. Same helper as the week (mkPeriod), so the button and the
            sentence cannot name different years, and no other check grows an
            action. */
-        + (!look && !hid && mkPeriod(w, di) ? `<button class="wln-act" data-mkperiod="${esc(mkPeriod(w, di))}" title="Creates the ${esc(mkPeriod(w, di))} leave war period, with nothing open for bidding, and takes you to the Leave War to open its dates">Create the ${esc(mkPeriod(w, di))} period</button>` : '')
+        + (!look && !hid && mkPeriod(w, di) ? `<button class="wln-act" data-mkperiod="${esc(mkPeriod(w, di))}" title="Creates the ${esc(mkPeriod(w, di))} Leave War period, with nothing open for bidding, and takes you to the Leave War to open its dates">Create the ${esc(mkPeriod(w, di))} period</button>` : '')
         + `</div>`
     })
   } else wh += `<div class="wln ok">No conflicts flagged for this day ✓</div>`
@@ -1363,7 +1383,10 @@ export function boardChange(e: Event) {
     const [tail, field] = inf.dataset.ifld!.split('.')
     /* one man's row of an input that holds several names him after the id (engine/keys.ts iuParts) */
     const at = iuParts('iu:' + tail), id = at ? at.iid : tail
-    const inp = inpById(id)
+    /* …and once a change has given him an input of his own, the row — held back from repainting while the caret is in
+       it — still carries the shared input's id: the input it stands for now is his own (inputedit.tsx rowInputOf), so a
+       refused box heals to HIS times, never the others' (chat 170's night walk, W3) */
+    const inp = rowInputOf(inpById(id), at ? at.person : null)
     if (!inp) return notify()                    // deleted or undone underneath it
     const back = () => { inf.value = field === 'rmks' ? remarksTyped(inp.remarks, inp) : inpTimeText(inp, field) }
     if (RO) return back()
@@ -1373,7 +1396,20 @@ export function boardChange(e: Event) {
        (hhmm of what was typed; an emptied box, all day, reads empty) — never read back off `inp`: one man's row of an input
        that holds several saves into a record of his own, cut out of this one, so `inp` still holds the old shared time
        (the shaky-tests batch's blind read, F1, 20 Oct 26) */
-    if (setInpField(inp, field as any, inf.value, at ? at.person : null)) { notify(); if (field !== 'rmks' && inf.isConnected && document.activeElement !== inf) inf.value = fmtHM(String(inf.value).trim()) }
+    if (setInpField(inp, field as any, inf.value, at ? at.person : null)) {
+      notify(); if (field !== 'rmks' && inf.isConnected && document.activeElement !== inf) inf.value = fmtHM(String(inf.value).trim())
+      /* THE OTHER TIME BOX OF THE ROW SAYS WHAT WAS SAVED TOO (the shared-row walk, 25 Nov 26 — walker A's A3, walker B's
+         B3; red first in ui/sharedrow-walkfinds.test.tsx). One time typed can change the other: an end cleared makes the
+         input all day, a start typed on an all-day input gives it an end of 23:59 — and the row, held back from
+         repainting, went on showing the old start (09:00 on a leave saved all day) until the caret came back to it. Not
+         the box holding the caret: its own focus refresh reads the input (board.ts, the focus-in), and a rewrite under
+         the caret would lose the place being typed. */
+      if (field !== 'rmks') {
+        const other = field === 'str' ? 'end' : 'str', now = rowInputOf(inpById(id), at ? at.person : null)
+        const sib = now && [...(inf.closest('.sb-pb') || document).querySelectorAll<HTMLInputElement>('[data-ifld]')].find(b => b.dataset.ifld === `${tail}.${other}`)
+        if (sib && sib.isConnected && document.activeElement !== sib) sib.value = inpTimeText(now, other)
+      }
+    }
     else back()
     return
   }
@@ -1400,6 +1436,15 @@ export function boardChange(e: Event) {
   if (rq !== 'none') {
     f.value = boxText(p)   // a remark box holds the typed words, its date grey after it (owner D949 Q3 — html.ts reqRmkParts)
     if (rq === 'saved') notify()
+    /* …and the row's OTHER time box says what was saved too, as an Unavailable row's does (above): a request's end
+       cleared saves it all day, and the held row's start box went on reading 08:00 (the fresh Fable reader's F3,
+       25 Nov 26 — red first in ui/sharedrow-walkfinds.test.tsx). Never the box holding the caret. */
+    const tm = rq === 'saved' ? /^(.*)\.(str|end)$/.exec(p) : null
+    if (tm) {
+      const op = `${tm[1]}.${tm[2] === 'str' ? 'end' : 'str'}`
+      const sib = [...document.querySelectorAll<HTMLInputElement>('#sbBoard [data-bfld]')].find(b => b.dataset.bfld === op)
+      if (sib && sib.isConnected && document.activeElement !== sib) sib.value = boxText(op)
+    }
     return
   }
   if (txtSet(p, f.value)) {
@@ -1792,9 +1837,9 @@ export function dayTplMenu(anchor: HTMLElement, di: any) {
     e.stopPropagation()
   })
 }
-/* MAKE ANOTHER DRAFT THE LIVE DAY — the one write path both the drafts menu
-   (below) and DraftsModal.tsx share, so switching behaves identically from
-   either door. draftSelect stows the outgoing live day into its own entry
+/* MAKE ANOTHER DRAFT THE LIVE DAY — the banner, the plans menu and Manage plans share this path.
+   Only a keyboard press passes the week or board as surface so the OIL list can return focus there.
+   draftSelect stows the outgoing live day into its own entry
    first, so nothing is lost by switching away and back; the engine refuses
    the already-selected id (toasted as already-live rather than silence).
    A PUBLISHED day switches too (owner, 15 Aug 26 — the old "Reopen the day
@@ -1806,7 +1851,7 @@ export function dayTplMenu(anchor: HTMLElement, di: any) {
    restore/applyDayTpl contract draftSelect documents. Any frozen preview on
    this day is dropped: the scheduler just chose a live document, and a
    banner claiming to show a stowed copy of it would lie. */
-export function switchDraft(di: any, id: any) {
+export function switchDraft(di: any, id: any, surface: Element | null = null) {
   if (!canEditSched() || !HOOKS.editMode()) return false
   di = +di
   const d = DAYS[di]; if (!d) return false
@@ -1839,6 +1884,7 @@ export function switchDraft(di: any, id: any) {
       : ` Nothing is pending: it matches ${the(cv)}.`
   }
   const need = oilAfter()   // opens the one list where an input it put back needs an answer
+  if (need) noteOilPlan(surface, di)
   said += oilNeedSaid(need)
   /* PER-PLAN SIGN-OFFS (owner, 15 Sep 26 — item 1a): each plan owns its four
      sign-offs (draftSelect stows the outgoing plan's and loads the incoming plan's),
@@ -1851,6 +1897,22 @@ export function switchDraft(di: any, id: any) {
   if (need) notify()
   return true
 }
+
+/* A keyboard load or switch can remove its own button. Remember the day it came from, even if the
+   unanswered input is for another day (D862). Both keep that return across ✓ Done (D4004).
+   Each opening has its own list object, even when the window stays up, so a later bell or
+   sign-off list can never inherit this return. */
+const oilPlans = new WeakMap<NonNullable<typeof OILLIST>, { surface: Element; di: number; nav: number }>()
+export function noteOilPlan(surface: Element | null, di: number) {
+  if (surface && OILLIST) oilPlans.set(OILLIST, { surface, di, nav: view.navGen() })
+}
+export function takeOilPlan() {
+  if (!OILLIST) return
+  const back = oilPlans.get(OILLIST)
+  oilPlans.delete(OILLIST)
+  if (back && back.nav === view.navGen()) return back
+}
+
 /* THE PLANS MENU (owner, 15 Sep 26 — the redesign, replacing the old drafts
    menu). ONE menu, opened by the ONE selector (planSelectorHTML) on BOTH the
    week day head and the board sign strip (A5), reached through routeClick's
@@ -1916,7 +1978,11 @@ export function planMenu(anchor: HTMLElement, di: any) {
     if (e.target.closest('[data-plangolive]')) { close(); view.setDayPreview(di, null); notify(); e.stopPropagation(); return }
     if (e.target.closest('[data-plandup]')) {
       close()
+      const firstPlan = !dayDrafts(di).length
       const t = draftDup(di)
+      /* [END-TIME-GUARD] the first + Alt Plan turns the plain working copy into Plan A: its red goes with it (D2853 —
+         ui/timegap-paint.ts carryTimeRed); the copy, the new live plan, starts grey */
+      if (t && firstPlan && dayDrafts(di)[0]) carryTimeRed(di, '', String(dayDrafts(di)[0].id))
       if (t) {
         /* the new plan is now the live day, so drop any frozen preview this menu
            was opened from — otherwise the day keeps showing the old read-only
@@ -1936,7 +2002,7 @@ export function planMenu(anchor: HTMLElement, di: any) {
     if (pv) { close(); view.setDayPreview(di, pv.dataset.planpv); notify(); e.stopPropagation(); return }
     const b = e.target.closest('[data-plansel]'); if (!b) return
     close()
-    switchDraft(di, b.dataset.plansel)
+    switchDraft(di, b.dataset.plansel, e.detail === 0 ? anchor.closest('#schedBoard, #eWeek') : null)
     e.stopPropagation()
   })
 }
@@ -2097,7 +2163,10 @@ export function boardTab(n: number) {
       if (ae.dataset.bfld != null) want = boxText(ae.dataset.bfld)
       else {
         const [tail, field] = ae.dataset.ifld.split('.')
-        const inp = inpById((iuParts('iu:' + tail) || { iid: tail }).iid)
+        /* his held row is compared with HIS input once a change cut it out (rowInputOf — the fresh Opus scenario
+           designer's M4: compared with the others', an untouched box fired a change nobody typed) */
+        const at = iuParts('iu:' + tail) || { iid: tail, person: null }
+        const inp = rowInputOf(inpById(at.iid), at.person)
         if (inp) want = field === 'rmks' ? remarksTyped(inp.remarks, inp) : inpTimeText(inp, field)   // the box's typed words (D948)
       }
       /* a TIME box SHOWS fmtHM(model) — a legacy compact '0900' reads '09:00' —
@@ -2383,4 +2452,15 @@ export function takeKeysIn(): boolean { const k = KEYSIN; KEYSIN = false; return
    click and the Done/Close buttons close the board through the exact same
    path rather than two copies of "SBDAY null, park the drawer" drifting
    apart. */
-export function closeScheduler() { KEYSIN = false; view.closeBoardState(); notify() }
+export function closeScheduler() {
+  KEYSIN = false
+  // D4004: ✓ Done hides the board and counts as navigation. After a keyboard load or switch,
+  // carry the return to the week only if it still belongs to the board's current day.
+  const day = view.SBDAY
+  const back = day == null ? undefined : takeOilPlan()
+  view.closeBoardState()
+  if (back?.surface.id === 'schedBoard' && back.di === day) {
+    noteOilPlan(document.getElementById('eWeek'), back.di)
+  }
+  notify()
+}

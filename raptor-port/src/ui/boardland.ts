@@ -266,7 +266,9 @@ function roomOf(el: HTMLElement): { sc: HTMLElement | null; dy: number } {
 }
 
 /* where the passing note's top RESTS while it shows on the screen's foot — null when none does. The note is one element
-   (`#toastEl`, ui/toast.ts), made once and never removed, only faded: showing is its own inline opacity. It is read
+   (`#toastEl`, ui/toast.ts), made when first asked and, its time over, only faded: showing is its own inline opacity
+   (it is off the page only before the first note and after ui/toast.ts hushToast, which removes it at another
+   person's Sign in press — the fifth read of chat 353; no box is no note, the first test below). It is read
    from its real box, so a long note's extra lines are counted; and since it is measured in the turn it is raised, its
    rise-in still holds it a few pixels low — what its running transform says, taken back off. A note drawn at the top
    (a phone with a window up) is not on the foot: the same test as a window's above, whose 40px allowance holds the

@@ -9,7 +9,7 @@
 import { addDays, inSquadron, memberToday, type Person } from '../engine'
 import { evaluateDay, type Verdict } from '../engine/evaluate'
 import { warHolding } from '../engine/wars'
-import { isCommitCode, type Contrib, type DayView } from '../engine/dayview'
+import { isCommitCode, notation as boxNotation, type Contrib, type DayView } from '../engine/dayview'
 import { displayRoster, getState, isDayOpen } from './store'
 import type { MergedWar } from './merge'
 
@@ -48,7 +48,12 @@ const halfOf = (code: string) => (code.startsWith('*') || code.endsWith('*') ? 0
 function awayRecord(v: DayView): Contrib | null {
   return v.all.find(c => c.kind === 'absence') ?? v.all.find(c => c.kind === 'request' && c.state !== 'refused') ?? null
 }
-const notation = (c: Contrib) => (c.win[0] === 0 && c.win[1] === 720 ? `*${c.code}` : c.win[0] === 721 ? `${c.code}*` : c.code)
+/* THE HALF THE GRID'S OWN BOX READS (the fix round of pull request 875 — an old fault, Opus 6, Fable F4, Astra 3): this
+   knew a half only by the two exact preset windows, so a leave with set hours inside one half — 08:00–11:00 — read "LL … 1"
+   here while the grid drew a morning and the balance took half a day. One reading now, the engine's
+   (`dayview.ts notation`): leave, a medical and a commitment by the half their window takes; a course and an overseas duty
+   bare, as the grid prints them. */
+const notation = (c: Contrib) => boxNotation(c.code, c.win)
 
 /** The run a record belongs to: the days next to it the same person spends on the same record (an absence: the same
  *  Input; a bid: the same code and state) — stopping at the edge of the period's views. */

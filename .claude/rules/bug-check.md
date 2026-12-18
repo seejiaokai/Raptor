@@ -20,26 +20,32 @@ Then, before you execute anything:
    open them, never from memory: they change (D1735).
 2. **Answer its eight questions (§5)** against the actual change, and state the tier out loud: NONE / LOOK / WALK /
    FULL. A question you cannot answer NO with a reason you could write down is a YES.
-3. **Tell him, in one short block, what that tier means you are about to do** — the list of checks, the size of the
-   walk and why, and roughly how long (D607, D608 — step 4). He reads it; he does not have to choose it. If he wants
-   less, he will say so — his call to make, not yours to assume.
-4. **Then execute it,** in the order §5 gives: roll-call and door check → size the walk
-   (`raptor-port/docs/walk-ledger.md`) → walk → gates → the model reads → fix → re-walk what the fixes touched →
+3. **Tell him at once, in one short block, which checks apply.** If a walk is due, give a first estimate of its size
+   and time (D607, D608, D4059). He reads it. He does not have to choose it. If he wants less, he will say so — his
+   call to make, not yours to assume.
+4. **Run the steps that apply in §5 order.** Start with the roll-call and door check where required. Once all affected
+   places are listed, size the walk (`raptor-port/docs/walk-ledger.md`). Before walking, tell him the firm size, why
+   and how long it should take (D4059). Then walk → gates → the model reads → fix → re-walk what the fixes touched →
    evidence sheet → his look. Sizing never means no walk, and a test that changes the data directly never stands in
    for pressing a control on screen (the order's §7.0 — D607, D608).
 
-## A fault he finds that the walk missed (D1297)
+## A fault he finds that the walk missed (D4057)
 
-- Learn from it by yourself, the same day, without asking him: fix it red-first, write why the walk missed it as a
-  lesson in the order's §7.11, and from then on every sizing step and walker's brief checks its scenarios against that
-  list (D1297).
-- Every closing report names the lessons added, and he may strike any (D1297).
+- The same day, without asking him, show the fault in a failing test, fix it and log why the walk missed it in the
+  order's §7.11. Name the kind of gap, never just the screen; one fresh reader checks each lesson says what was missed (the agent's readings under D4057).
+- When sizing each later walk, check the scenarios against all lessons once. Give each walker only the lessons for
+  its part. Check the combined results cover every lesson. A lesson that cannot apply counts as covered once the
+  sizing step says why (D4057).
+- Every closing report names the lessons added, and he may strike any (D4057; the agent's reading).
 
 ## The three that get skipped under pressure — do not
 
+**Do everything the chosen size of check requires** (§5, D4064). NONE adds no standard checks; a check the kind of change requires (the checklist, step 8; the order, §6) applies at any size. LOOK needs the gates, one
+before-and-after picture at phone and desktop and a two-line sheet. WALK and FULL both need a walk of the running app.
+
 - **A code review plus green tests is not a bug check:** reading code cannot find a line that is not there.
-- **The roll-call comes first:** list every place the app draws the thing you touched, and give each one a written
-  *has it / must not, because… / MISSING*. No blank cells.
+- **Roll-call table first for every FULL and for WALK with a shared drawer.** List every place the app draws the thing
+  you touched and give each one a written *has it / must not, because… / MISSING*. No blank cells.
 - **A walk that left no picture did not happen:** the closing report carries the `Walk:` line from §9, and without it
   nothing may be reported as ready for "merge live".
 
@@ -48,10 +54,11 @@ Then, before you execute anything:
 - §4 of the order decides it, not habit. Its short form: scenario design first — ask them what is missing, not whether
   the code is wrong; Sol 6.1's second read of the code only on money, published records, permissions or persistence,
   and only on his call; and never another static review when what is missing is someone running the app — that one is
-  called review pile-on (D353, D590, D601, D790, D903, D1734, D1738, D1739, D1761, D1770).
+  called review pile-on (D353, D590, D601, D790, D3471, D903, D1734, D1738, D1739, D1761, D1770, D3464, D3468, D4128).
 - **Who builds and who reads is stated once,** in `.claude/rules/decisions/how-we-work.md` §Models and readers (D2460).
 - One line of it, for this check: where Fable reads code, it is a fresh, blind helper beside Astra's and the fresh Opus
-  read, never in their place (D903, D1770, D2258, D2440).
+  read, never in their place — save as the stand-in that page names, once Astra's allowance is used up on an ordinary,
+  low-risk change (D903, D1770, D3471, D2258, D2440, D3464, D3468, D4046, D4070, D4128).
 
 ## What is not a finding (D56) — read this before you spend anything
 
@@ -64,9 +71,9 @@ Then, before you execute anything:
 
 ## If you catch yourself about to skip it
 
-Say so to him, plainly, and say why. A skipped check he agreed to is a decision; a skipped check he never heard about is
-how three bugs reached him on 21 Sep 26.
+Tell him plainly which check you are about to skip and why. He decides whether to leave it out.
+A check skipped without his knowledge can let a fault reach him.
 
-## With the Claudex loop — moved whole to `raptor-port/docs/bug-check-order.md`, after §4a (D1556)
+## With the Claudex loop — see `raptor-port/docs/bug-check-order.md` §With the Claudex loop, after §4a
 
 ## The old wording of this file, its stories and worked examples with it — moved whole to `raptor-port/docs/archive/rule-files-2026-11-08.md` (D138, D1735)

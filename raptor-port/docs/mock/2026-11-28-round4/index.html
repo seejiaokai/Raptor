@@ -1,0 +1,361 @@
+<title>Rulings Check Round 4</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #eef2f6;
+    --line: #d5dce5;
+    --text: #17202b;
+    --muted: #55637a;
+    --accent: #0b7f96;
+    --accent-soft: #e2f3f6;
+    --rec: #0f6b4f;
+    --rec-soft: #e4f4ec;
+    --rec-line: #9fd3bd;
+    --accent-line: #8fcbd6;
+    --warn: #8a5a00;
+    --warn-soft: #fbf1dc;
+    --shot-bg: #0c1118;
+    --shadow: 0 1px 2px rgba(20, 30, 45, .08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1220;
+      --surface: #111a2b;
+      --surface-2: #162236;
+      --line: #25344d;
+      --text: #e8edf2;
+      --muted: #9aa9bd;
+      --accent: #3fd0e6;
+      --accent-soft: #10303c;
+      --rec: #6fdcae;
+      --rec-soft: #103227;
+      --rec-line: #1f5a45;
+      --accent-line: #1f5c6b;
+      --warn: #f0c065;
+      --warn-soft: #33280f;
+      --shot-bg: #070b12;
+      --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b1220;
+    --surface: #111a2b;
+    --surface-2: #162236;
+    --line: #25344d;
+    --text: #e8edf2;
+    --muted: #9aa9bd;
+    --accent: #3fd0e6;
+    --accent-soft: #10303c;
+    --rec: #6fdcae;
+    --rec-soft: #103227;
+    --warn: #f0c065;
+    --warn-soft: #33280f;
+    --shot-bg: #070b12;
+    --shadow: none;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, -apple-system, "SF Pro Text", "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding-block: 24px 56px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -.01em; }
+  h2 { font-size: 20px; line-height: 1.25; margin: 44px 0 12px; letter-spacing: -.005em; }
+  h3 { font-size: 18px; line-height: 1.3; margin: 0 0 4px; }
+  h4 {
+    font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); margin: 20px 0 4px; font-weight: 600;
+  }
+  p { margin: 0 0 10px; }
+  .lede { color: var(--muted); margin-bottom: 18px; }
+  .kicker {
+    font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600; margin-bottom: 6px;
+  }
+  .quote { font-style: normal; color: var(--text); background: var(--surface-2); border-radius: 4px; padding: 0 4px; }
+
+  /* What to look at now */
+  .now {
+    background: var(--surface);
+    border: 1px solid var(--accent-line);
+    border-radius: 10px;
+    padding: 16px 16px 6px;
+    box-shadow: var(--shadow);
+  }
+  .now h2 { margin: 0 0 4px; font-size: 18px; }
+  .now ol { list-style: none; margin: 10px 0 0; padding: 0; }
+  .now li { border-top: 1px solid var(--line); }
+  .now a {
+    display: grid; grid-template-columns: 28px 1fr; gap: 8px;
+    padding: 12px 0; color: inherit; text-decoration: none;
+  }
+  .now .n {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent);
+    font-weight: 700; font-size: 14px; display: grid; place-items: center; margin-top: 1px;
+  }
+  .now .q { font-weight: 600; }
+  .now .r { color: var(--rec); display: block; font-weight: 500; }
+  .how { font-size: 14px; color: var(--muted); margin: 12px 0 10px; }
+
+  /* A question */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 16px 8px;
+    margin: 0 0 18px;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 12px;
+  }
+  .card .num {
+    display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 6px;
+  }
+  .rec {
+    background: var(--rec-soft);
+    border: 1px solid var(--rec-line);
+    border-radius: 8px;
+    padding: 12px 14px 4px;
+    margin: 16px 0 14px;
+  }
+  .rec h4 { color: var(--rec); margin-top: 0; }
+  .choice { margin: 0 0 10px; padding: 0; list-style: none; }
+  .choice li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; }
+  .choice b { display: block; }
+  .cost { color: var(--warn); }
+
+  /* Pictures */
+  figure { margin: 14px 0 16px; }
+  .shot {
+    display: block; width: 100%; padding: 10px; margin: 0;
+    background: var(--shot-bg); border: 1px solid var(--line); border-radius: 8px;
+    cursor: zoom-in; text-align: center; font: inherit; color: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .shot img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 4px; }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  figcaption b { color: var(--text); font-weight: 600; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+  .pair figure { margin: 0; }
+  .pair + figcaption, .pairnote { font-size: 14px; color: var(--muted); margin: 6px 0 16px; }
+  .zoomhint { font-size: 13px; color: var(--muted); margin: -4px 0 14px; }
+
+  /* Fixes */
+  .fix { border-top: 1px solid var(--line); padding: 16px 0 4px; }
+  .fix:first-of-type { border-top: 0; padding-top: 4px; }
+  .fix p { margin-bottom: 8px; }
+  .says, .true { display: block; }
+  .tag {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    padding: 1px 7px; border-radius: 4px; margin-right: 6px; vertical-align: 1px;
+  }
+  .tag.s { background: var(--warn-soft); color: var(--warn); }
+  .tag.t { background: var(--rec-soft); color: var(--rec); }
+
+  /* Small points */
+  details {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 0 16px; box-shadow: var(--shadow);
+  }
+  summary {
+    cursor: pointer; padding: 14px 0; font-weight: 600; list-style: none;
+    display: flex; justify-content: space-between; gap: 12px; align-items: center;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "Show"; color: var(--accent); font-weight: 600; font-size: 14px; }
+  details[open] summary::after { content: "Hide"; }
+  .small { list-style: none; margin: 0; padding: 0 0 8px; counter-reset: sp; }
+  .small li {
+    counter-increment: sp; border-top: 1px solid var(--line);
+    padding: 12px 0 12px 34px; position: relative;
+  }
+  .small li::before {
+    content: counter(sp); position: absolute; left: 0; top: 12px;
+    width: 24px; text-align: right; color: var(--muted); font-weight: 600; font-size: 14px;
+  }
+  .small .r { display: block; color: var(--rec); font-weight: 500; margin-top: 2px; }
+  .small .r.change { color: var(--warn); }
+
+  .next { list-style: none; margin: 0; padding: 0; }
+  .next li { border-top: 1px solid var(--line); padding: 10px 0; }
+  .next li:first-child { border-top: 0; }
+  .foot { font-size: 14px; color: var(--muted); margin-top: 28px; }
+
+  /* Lightbox */
+  .lb {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    background: rgba(4, 8, 14, .94); overflow: auto; -webkit-overflow-scrolling: touch;
+    padding: 56px 12px 24px; cursor: zoom-out;
+  }
+  .lb.on { display: block; }
+  .lb img { display: block; margin: 0 auto; max-width: none; border-radius: 4px; }
+  .lb-close {
+    position: fixed; top: 10px; right: max(12px, env(safe-area-inset-right, 0px)); z-index: 51;
+    height: 36px; padding: 0 14px; border-radius: 18px;
+    border: 1px solid #3a4a63; background: #162236; color: #e8edf2;
+    font: 600 14px Inter, -apple-system, "Segoe UI", sans-serif; cursor: pointer;
+  }
+  .lb-close:focus-visible { outline: 2px solid #3fd0e6; outline-offset: 2px; }
+
+  @media (max-width: 380px) {
+    .pair { grid-template-columns: 1fr; }
+  }
+
+  /* Round 2 */
+  :root { --new: #fff1bf; --new-text: #5c4300; --new-line: #e2c25a; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --new: #4a3a0c; --new-text: #ffe08a; --new-line: #7a611a; }
+  }
+  :root[data-theme="dark"] { --new: #4a3a0c; --new-text: #ffe08a; --new-line: #7a611a; --rec-line: #1f5a45; --accent-line: #1f5c6b; }
+  .tagnew {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    padding: 1px 7px; border-radius: 4px; background: var(--new); color: var(--new-text); vertical-align: 1px;
+  }
+  mark { background: var(--new); color: var(--new-text); border-radius: 3px; padding: 0 2px; }
+  .card.isnew { border-color: var(--new-line); }
+  .done {
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px 6px; margin-top: 14px;
+  }
+  .done h2 { margin: 0 0 6px; font-size: 16px; }
+  .done ul { margin: 0 0 8px; padding-left: 20px; font-size: 15px; }
+  .done li { margin-bottom: 6px; }
+  .card.pts { padding-top: 4px; }
+  .card.pts .small li:first-child { border-top: 0; }
+  h2[id] { scroll-margin-top: 12px; }
+  .small.e li { padding-left: 42px; }
+  .small.e li::before { content: "E" counter(sp); width: 32px; text-align: left; }
+  .fix figure { margin-bottom: 10px; }
+  @media (max-width: 560px) { .pair.stack { grid-template-columns: 1fr; } }
+  .second { border: 1px solid var(--new-line); border-radius: 8px; padding: 12px 14px 4px; margin: 14px 0; }
+  .second h4 { margin-top: 0; color: var(--new-text); }
+  .second p:last-child { margin-bottom: 4px; }
+  .shot.tall img { max-height: 520px; width: auto; }
+  .shot.crop img { width: 100%; aspect-ratio: 1143 / 560; object-fit: cover; object-position: 0 84%; }
+  details.answered { margin-top: 28px; }
+  details.answered ul { margin: 0 0 12px; padding-left: 20px; font-size: 15px; }
+  details.answered li { margin-bottom: 6px; }
+</style>
+
+<div class="wrap">
+
+  <div class="kicker">TALON · 28 Nov 26</div>
+  <h1>Rulings check, round 4</h1>
+  <p class="lede">Three wording questions. Reply "all as recommended", or name one.</p>
+
+  <article class="card isnew" id="q1">
+    <span class="num">1</span>
+    <h3>OIL card: these one-sentence lines?</h3>
+    <p><b>Example:</b> an admin taps Anvil's (pilot) Saturday on the Leave War. Under "Where it came from" the ringed line is replaced by one of these:</p>
+    <figure>
+      <button class="shot" type="button"><img src="img/f7-proposed-phone.png" width="394" height="450" alt="On a phone. Anvil's card for Sat 18 Jul. Under Where it came from, ringed: the long line this question replaces"></button>
+      <figcaption>The line to be replaced, ringed.</figcaption>
+    </figure>
+    <ul class="choice">
+      <li>From the schedule: "Worked out by the app from the published schedule."</li>
+      <li>From a duty input: "Worked out by the app from an accepted duty input."</li>
+      <li>Given by an admin: "Awarded by hand by an admin."</li>
+      <li><b>A (recommended):</b> these three. "Manual input" would be mixed up with the Inputs pages.</li>
+      <li><b>B:</b> "Manual input" for the third.</li>
+    </ul>
+  </article>
+
+  <article class="card isnew" id="q2">
+    <span class="num">2</span>
+    <h3>Logic page: this shorter line?</h3>
+    <p><b>Example:</b> a scheduler (admin) checks why Rebel (pilot) shows busy during his meeting.</p>
+    <p><b>New line:</b> "On the working copy, an input makes the man it is for busy for the hours it covers, from the moment it is filed. It stops once a scheduler rejects it, cancels it (CX) or marks it Info only. SANS availability and upchits never make anyone busy."</p>
+    <figure>
+      <button class="shot" type="button"><img src="img/f6-proposed-phone.png" width="402" height="153" alt="On a phone. The Logic page, under An input closes its hours, ringed: On the working copy the man an input is for counts as taken for the hours it covers, as soon as it is filed. SANS availability and an upchit take nobody's hours. Once a scheduler rejects an input, cancels it (CX) or marks it Info only, it stops taking the man's hours"></button>
+      <figcaption>Where the line sits, ringed (older words shown).</figcaption>
+    </figure>
+    <ul class="choice">
+      <li><b>A (recommended):</b> the new line. Shorter, and "busy" is clearer than "taken".</li>
+      <li><b>B:</b> keep round 3's words.</li>
+    </ul>
+  </article>
+
+  <article class="card isnew" id="q3">
+    <span class="num">3</span>
+    <h3>Hidden "Overlaps standby" warning: same words as a hidden conflict?</h3>
+    <p><b>Example:</b> Rebel (pilot) is on SC AM 07:00–13:00 with a meeting at 09:00. A scheduler (admin) hides the warning.</p>
+    <figure>
+      <button class="shot" type="button"><img src="img/sb-note-proposed-desktop.png" width="752" height="79" alt="The note after hiding: Warning hidden: no flag, not counted. It stays hidden while the same man is on the same two items, even if their times change"></button>
+      <figcaption>New note, after hiding.</figcaption>
+    </figure>
+    <ul class="choice">
+      <li><b>A (recommended):</b> yes. Today's "It returns if the warning changes" is wrong here.</li>
+      <li><b>B:</b> keep today's words.</li>
+    </ul>
+  </article>
+
+</div>
+
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Picture, full size" hidden>
+  <button class="lb-close" id="lbClose" type="button">Close</button>
+</div>
+
+<script>
+(function () {
+  var lb = document.getElementById('lb');
+  var img = null;
+  var closeBtn = document.getElementById('lbClose');
+  var opener = null;
+
+  function open(btn) {
+    var src = btn.querySelector('img');
+    if (!src) return;
+    opener = btn;
+    img = document.createElement('img');
+    lb.appendChild(img);
+    img.src = src.getAttribute('src');
+    img.alt = src.getAttribute('alt') || '';
+    var nat = src.naturalWidth || parseInt(src.getAttribute('width'), 10) || 600;
+    var room = Math.max(200, window.innerWidth - 24);
+    // Full size at least; a small picture is enlarged to fill the screen's width, up to twice its size.
+    var w = Math.max(nat, Math.min(room, nat * 2));
+    img.style.width = w + 'px';
+    lb.hidden = false;
+    lb.classList.add('on');
+    lb.scrollTop = 0;
+    lb.scrollLeft = 0;
+    closeBtn.focus();
+  }
+  function close() {
+    lb.classList.remove('on');
+    lb.hidden = true;
+    if (img) { lb.removeChild(img); img = null; }
+    if (opener) { opener.focus(); opener = null; }
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.shot') : null;
+    if (btn) { open(btn); return; }
+    if (lb.classList.contains('on') && (e.target === lb || e.target === closeBtn || e.target === img)) close();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && lb.classList.contains('on')) close();
+  });
+})();
+</script>

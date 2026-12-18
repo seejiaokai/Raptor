@@ -1,0 +1,19 @@
+PASS PU.period-y2027 [PU-desktop] — View → JAN - DEC 27
+PASS PU.period-y2026 [PU-desktop] — View → JAN - DEC 26
+note [PU-desktop] start: {"cell":{"text":"","boxes":[]},"lve":"12.57.5","manning":"sets=18 ip=16 iwso=7 opsp=12 opsw=11 sxo=12","day":{"figs":"Required P – Available P 28 Required W – Available W 18 Crew sets 18 IP 16 IWSO 7 OPSP 12 OPSW 11 SXO 12","away":""},"my":"My leaveLVE 17.5 · OIL 0 · 0 pending›","person":"Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12.5 incl. carried fwd · till 31 Dec Only leave after post-in is deducted. OIL 0 › MED 0 days CCL Pending −1 War bal 2 FCL PL Pending −0.5 War bal 1.5 EL CL Pending −1 War bal 0 LEAVE 2026 and ahead LL Mon 19 – Wed 21 Jan 3 Approved LL Mon 26 – Tue 27 Jan 2 Approved LL Thu 29 Jan, AM 0.5 Pending LL Mon 2 Feb 1 Refused LL Thu 12 – Fri ","bal":"Ranger | IP | +36 | bal-LVE=15 | bal-cf=2 | 2.5 | bal-war=12.5 | 0 | › | bal-CCL=3 | bal-opd-CCL=1 | bal-FCL=5 | bal-PL=2 | bal-opd-PL=0.5 | bal-EL=4 | bal-CL=1 | bal-opd-CL=1","taken":"Ranger | IP | +36 | bal-taken-LL=5 | – | – | – | – | – | – | – | – | – | –"}
+PASS PU.created [PU-desktop] — created: + New period | JAN - DEC 26 | JAN - DEC 27 | JAN - MAR 28; face "JAN - MAR 28"
+note [PU-desktop] Open for bidding months: ["od-month-2028-01:JAN","od-month-2028-02:FEB","od-month-2028-03:MAR"]
+PASS PU.open [PU-desktop] — the bar after opening January: "Open for bidding 3 Jan – 31 Jan"
+note [PU-desktop] bid window on 2028-01-05: {"open":true,"durs":["Whole day*","AM","PM","Pick a range"]}
+note [PU-desktop] the LL button reads "?"
+FAIL PU-desktop-crash [] — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="bid-picker"] button').filter({ hasText: /^\s*LL\b/ }).first()[22m
+
+
+4/5 PASS
+FAILS:
+ PU-desktop-crash — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="bid-picker"] button').filter({ hasText: /^\s*LL\b/ }).first()[22m
+

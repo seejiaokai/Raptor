@@ -139,7 +139,9 @@ export function AccessScreen() {
   )
   const off = roleOf() === 'off'
   const req = requestByName(name)
-  const signOut = <button type="button" className="acc-out" id="accOut" onClick={() => { void logOut() }}>Sign out</button>
+  /* (none in the Power Apps build — Microsoft's player signs in and out there, powerapps/signin.ts; the suspended screen
+     keeps every word and loses only this button, his D3382) */
+  const signOut = import.meta.env.MODE === 'powerapps' ? null : <button type="button" className="acc-out" id="accOut" onClick={() => { void logOut() }}>Sign out</button>
   const who = <p className="acc-who">Signed in as <b id="accName">{name}</b></p>
 
   if (off) return screen('accessOff',

@@ -182,7 +182,7 @@ for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
       expect(await page.locator('[data-histdot]').count(), 'History off: every dot goes').toBe(0)
     })
 
-    test("an amended detail on a published day wears its AL tag AND the dot — neither hides the other", async ({ page }) => {
+    test("an amended detail on a published day wears its amendment mark AND the dot — neither hides the other", async ({ page }) => {
       await hexEditsThenSaber(page)
       /* Monday published (signed, the Original out), a jet's remarks changed and issued as AL1 — the detail now wears its
          "AL1" tag (its ::after, the tag the dot must never take — Fable F1, Astra 04) */
@@ -198,9 +198,13 @@ for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
       await expect(page.locator('.chgwin:not([hidden])')).toBeVisible()
       const cell = page.locator('#eWeek .day[data-day="0"] [data-txt="fr:0.0.0.0"]').first()
       await expect(cell).toHaveAttribute('data-histdot', '')
-      const both = await cell.evaluate(e => ({ al: getComputedStyle(e, '::after').content, dot: getComputedStyle(e, '::before').backgroundColor, alc: e.getAttribute('data-alc') }))
+      /* [AL-LOOK] (D2619): a changed detail's mark is its colour and its line now, no "AL1" words — the purpose kept: the
+         history dot never takes the amendment mark's place, nor the mark the dot's */
+      const both = await cell.evaluate(e => { const s = getComputedStyle(e); return { fill: s.webkitTextFillColor, line: s.textDecorationLine, style: s.textDecorationStyle,
+        dot: getComputedStyle(e, '::before').backgroundColor, alc: e.getAttribute('data-alc') } })
       expect(both.alc, 'the change went out as AL1').toBe('1')
-      expect(both.al, 'its AL tag still paints').toContain('AL')
+      expect(both.fill, 'its words still wear AL1\'s colour').toBe('rgb(248, 243, 55)')
+      expect([both.line, both.style], 'and its solid line').toEqual(['underline', 'solid'])
       expect(both.dot, 'and the dot paints beside it').toBe(GOLD)
     })
   })

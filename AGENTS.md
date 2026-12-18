@@ -18,7 +18,9 @@ or change anything.**
    (`scheduler.md`, `inputs.md`, `leave-war.md`, `oil.md`, `tracker.md`, `people-accounts.md`, `it-flow-guide.md`) — the `paths:`
    at the top of each says which source files it governs. Before any build: `.claude/rules/raptor-executor.md`. Before any interface work — anything
    a person sees: `.claude/rules/ui-design.md` and `raptor-port/docs/design-practices.md` (D812), and the screen-design
-   rulings, `.claude/rules/decisions/design.md` (D1554).
+   rulings, `.claude/rules/decisions/design.md` (D1554). Before changing or checking a screen, also that screen's job item
+   in `OUTSTANDING.md`, its plan, and the full rows whose last cell opens `Look only: [<that item>]`
+   (`grep -h 'Look only: \[' .claude/decisions-full/*.md`) — a look-only design choice is on no page (D3241, D3243).
 5. A ruling there is ONE line — or, in a file converted to a page (marked `<!-- shape: page -->`; D1735, D1943, D1944, D1947), a statement with its rulings cited after it. Before acting on its detail
    or asking him about it, open its full row:
    `grep -h '^| D149 |' .claude/decisions-full/*.md`.
@@ -47,9 +49,11 @@ or change anything.**
   a Vercel link to look at (`shipping.md`).
 - **Branches:** each build job gets its own branch, `codex/<short-name>`, cut from `main` unless he names another
   base.
-- **One full check at a time on his PC:** take the lock before the full unit suite, a multi-file browser run, the
-  Tracker smoke or a fanned-out walk — `node raptor-port/scripts/gatelock.mjs take "<branch> — <what>"`; release it
-  the moment the run ends (`shipping.md` §The checks).
+- **Heavy checks go to GitHub first.** On his PC run the full unit suite, several test files together, Tracker
+  smoke, speed check or probes from this checkout's `raptor-port/` through
+  `node scripts/gatelock.mjs exec "<branch> — <what>" -- <command>`. To keep the PC from the first heavy check
+  to the last, give `exec` the checks as one command. Never take the checks lock by hand. A fanned-out walk
+  books browser places and takes no lock (`shipping.md` §The checks, D3994, D4030, D4032).
 - Never edit `.claude/hooks/`, `.claude/settings*.json`, `.claude/skills/`, a reviewer's brief after its run, or
   this file's limits to get a result accepted. Never weaken a test to pass. Never delete data or history.
 - `reference/` is read-only; `src/engine/` bodies are verbatim ports — a change there is the behaviour change only.

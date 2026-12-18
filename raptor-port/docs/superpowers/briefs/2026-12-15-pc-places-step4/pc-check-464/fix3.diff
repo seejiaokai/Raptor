@@ -1,0 +1,392 @@
+Only in s2: baseline-ports.mjs
+diff -ru s2-before-fix3/case.mjs s2/case.mjs
+--- s2-before-fix3/case.mjs	2026-12-17 19:08:12.933267400 +0800
++++ s2/case.mjs	2026-12-17 19:14:25.593921900 +0800
+@@ -1,7 +1,7 @@
+ import {existsSync,mkdirSync,writeFileSync,renameSync} from 'node:fs'
+ import {setTimeout as wait} from 'node:timers/promises'
+ import * as trial from '../s/trial.mjs'
+-import {active,baseline,bounded,clean,gone,here,identity,lines,names,ps,read,registrations,
++import {active,baseline,bounded,clean,gone,here,identity,lines,names,otherPorts,ps,read,registrations,
+   release,same,snapshot,stopRoots,survivors} from './support.mjs'
+ import {timeline} from './timeline.mjs'
+ export const {R,S,COPY}=trial
+@@ -91,7 +91,7 @@
+   async function press(con,kind='c') {
+     const id=kind==='close'?con.wrapper:con.child
+     await verify(id)
+-    const file={close:'closewin2.ps1',cc:'ctrlc2.ps1',c:'../s/ctrlc.ps1',break:'../s/ctrlc.ps1'}[kind]
++    const file={close:'closewin2.ps1',cc:'ctrlc2.ps1',c:'../s/ctrlc.ps1',break:'ctrlc2.ps1'}[kind]
+     try {
+       return await act('press '+kind+' '+id,async()=>{
+         const said=await ps(file,id,...(kind==='break'?['break']:[]))
+@@ -202,7 +202,8 @@
+     const keep=names(R).filter(n=>/^(K1-|W4-c-)/.test(n)).flatMap(n=>registrations(R+'/'+n).filter(r=>r.kind==='keep'))
+     const bad=live.rows.filter(p=>p.pid!==process.pid && /raptor-work[\\/]460[\\/]pc|ms-playwright/i.test(p.cmd)
+       && !keep.some(r=>same(r,p)))
+-    if (bad.length || live.ports.length) throw Error(JSON.stringify({bad,listeners:live.ports}))
++    const listeners=otherPorts(live.ports)
++    if (name!=='Z1' && (bad.length || listeners.length)) throw Error(JSON.stringify({bad,listeners}))
+   } catch(e) {release(c);writeFileSync(dir+'/CASE-END','CASE-END '+c+' refused '+e);return refuse(e)}
+   let abort
+   const interrupted=new Promise((_,reject)=>{abort=()=>reject(Error('error host interrupt'))})
+diff -ru s2-before-fix3/census.ps1 s2/census.ps1
+--- s2-before-fix3/census.ps1	2026-12-17 19:08:12.963412800 +0800
++++ s2/census.ps1	2026-12-17 19:13:34.332566400 +0800
+@@ -23,24 +23,25 @@
+ $seen = @{}
+ do {
+   $at = NowMs
++  $listening = @(Get-NetTCPConnection -State Listen |
++    Where-Object { $_.LocalPort -eq 4173 -or ($_.LocalPort -ge 4300 -and $_.LocalPort -le 4649) } |
++    Sort-Object LocalPort,LocalAddress,OwningProcess)
++  $created = @{}
+   $rows = @(foreach ($p in Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,CreationDate,Name,CommandLine) {
+-    if (!$p.CreationDate -or $p.ProcessId -eq $PID -or ($Recorder -and $p.ParentProcessId -eq $Recorder)) { continue }
++    if (!$p.CreationDate) { continue }
+     $born = ([DateTimeOffset]$p.CreationDate).ToUnixTimeMilliseconds()
++    $created[$p.ProcessId] = $born
++    if ($p.ProcessId -eq $PID -or ($Recorder -and $p.ParentProcessId -eq $Recorder)) { continue }
+     if ($born -ge $Since) {
+       @{pid=$p.ProcessId; ppid=$p.ParentProcessId; name=$p.Name; cmd=$p.CommandLine; createdMs=$born}
+     }
+   })
+   $t = NowMs
+-  $ports = @([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() |
+-    Where-Object { $_.Port -eq 4173 -or ($_.Port -ge 4300 -and $_.Port -le 4649) } |
+-    ForEach-Object { $_.ToString() } | Sort-Object)
+-  # Host edit (chat 464): ports of old preview servers left by other chats before this check began, listed one
+-  # number per line in <run>/PORTS-BASELINE, are not this check's; they are named on the evidence sheet instead.
+-  $baseFile = Join-Path (Split-Path $PSScriptRoot -Parent) 'PORTS-BASELINE'
+-  if (Test-Path $baseFile) {
+-    $skip = @(Get-Content $baseFile | Where-Object { $_ -match '^\d+$' })
+-    $ports = @($ports | Where-Object { $skip -notcontains ($_ -replace '^.*:', '') })
+-  }
++  $ports = @(foreach ($l in $listening) {
++    $address = $l.LocalAddress
++    if ($address.Contains(':')) { $address = "[$address]" }
++    [ordered]@{endpoint="${address}:$($l.LocalPort)"; port=$l.LocalPort; pid=$l.OwningProcess; createdMs=$created[$l.OwningProcess]}
++  })
+   if (!$Dir) { @{t=$t; rows=$rows; ports=$ports} | ConvertTo-Json -Compress -Depth 5; exit }
+   Register-Roots
+   $active = @{}
+@@ -52,9 +53,11 @@
+     if ($seen["$($r.pid)"] -ne $r.createdMs) { Add-Row census ($r + @{t=$t; type='BORN'}) }
+   }
+   $seen = $active
+-  if ($null -eq $last -or $last -ne ($ports -join ',')) {
+-    $last = $ports -join ','
+-    Add-Row listen @{t=$t; ports=$ports}
++  # Keep the endpoint strings for the preview gate, and record changes of owner too.
++  $reading = ConvertTo-Json -InputObject $ports -Compress
++  if ($last -ne $reading) {
++    $last = $reading
++    Add-Row listen @{t=$t; ports=@(foreach ($l in $ports) { $l.endpoint }); owners=$ports}
+   }
+   Add-Row census @{type='TICK'; t=$t; n=$rows.Count}
+   while ((NowMs) -lt ($at+1000) -and !(Test-Path -LiteralPath "$Dir/STOP")) {
+diff -ru s2-before-fix3/cleanup.mjs s2/cleanup.mjs
+--- s2-before-fix3/cleanup.mjs	2026-12-17 19:08:12.933267400 +0800
++++ s2/cleanup.mjs	2026-12-17 19:14:47.687103500 +0800
+@@ -1,14 +1,16 @@
+ import {writeFileSync} from 'node:fs'
+ import {R} from '../s/trial.mjs'
+ import {setTimeout as wait} from 'node:timers/promises'
+-import {active,identity,read,registrations,release,snapshot,stopRoots,survivors} from './support.mjs'
++import {active,identity,names,read,registrations,release,snapshot,stopRoots,survivors} from './support.mjs'
+ const c=process.argv[2]
+ if (!/^[\w-]+-\d{6}$/.test(c) || read(active+'/case')!==c) throw Error('Expected the ACTIVE attempt name')
+ const dir=R+'/'+c, {pid,started}=JSON.parse(read(dir+'/rec/case.json'))
+ const live=await snapshot(0)
+ if (live.rows.some(p=>p.pid===pid && p.createdMs<=started)) throw Error('Case still running')
+ const registry=registrations(dir)
+-const saved=JSON.parse(read(dir+'/rec/survivors.json')||'{}')
++const rec=dir+'/rec/'
++const latest=Math.max(0,...names(rec).map(n=>Number(n.match(/^survivors-(\d+)\.json$/)?.[1]||0)))
++const saved=JSON.parse(read(rec+(latest?'survivors-'+latest+'.json':'survivors.json'))||'{}')
+ const current=()=>snapshot(started).then(s=>survivors(dir,s))
+ const first=await current()
+ console.log('Registry',registry,'Suspects',first.suspects,'Listeners',first.ports)
+@@ -22,8 +24,8 @@
+ }
+ await wait(3000)
+ const left=await current()
++writeFileSync(rec+'survivors-'+(latest+1)+'.json',JSON.stringify(left),{flag:'wx'})
+ if (!left.suspects.length && !left.ports.length) release(c)
+ else {
+-  if (!saved.suspects) writeFileSync(dir+'/rec/survivors.json',JSON.stringify(left))
+   console.log('DIRTY',left);process.exitCode=2
+ }
+diff -ru s2-before-fix3/ctrlc2.ps1 s2/ctrlc2.ps1
+--- s2-before-fix3/ctrlc2.ps1	2026-12-17 19:08:12.969418700 +0800
++++ s2/ctrlc2.ps1	2026-12-17 19:12:32.078004800 +0800
+@@ -1,4 +1,4 @@
+-# ctrlc.ps1 <pid> [break] — send Ctrl-C (or Ctrl-Break) to the console that process runs in,
++# ctrlc2.ps1 <pid> [break] — send two Ctrl-Cs (or one Ctrl-Break) to the console that process runs in,
+ # exactly as a key press in that window reaches every program attached to it. Plain file.
+ param([int]$TargetPid, [string]$Kind = 'c')
+ Add-Type -Namespace Trial -Name Con -MemberDefinition @'
+@@ -6,16 +6,24 @@
+ [DllImport("kernel32.dll", SetLastError=true)] public static extern bool AttachConsole(uint p);
+ [DllImport("kernel32.dll", SetLastError=true)] public static extern bool SetConsoleCtrlHandler(System.IntPtr h, bool add);
+ [DllImport("kernel32.dll", SetLastError=true)] public static extern bool GenerateConsoleCtrlEvent(uint e, uint g);
++// The null handler ignores Ctrl-C only. Keep the Break callback rooted while attached.
++private delegate bool Handler(uint kind);
++private static readonly Handler consumeBreak = kind => kind == 1;
++public static bool ProtectBreak() {
++  return SetConsoleCtrlHandler(Marshal.GetFunctionPointerForDelegate(consumeBreak), true);
++}
+ '@
+ $evt = if ($Kind -eq 'break') { 1 } else { 0 }
+ [Trial.Con]::FreeConsole() | Out-Null
+ if (-not [Trial.Con]::AttachConsole([uint32]$TargetPid)) { Write-Output "attach failed $([Runtime.InteropServices.Marshal]::GetLastWin32Error())"; exit 2 }
+ [Trial.Con]::SetConsoleCtrlHandler([IntPtr]::Zero, $true) | Out-Null
++if ($evt -eq 1 -and -not [Trial.Con]::ProtectBreak()) { Write-Output 'break handler failed'; exit 2 }
+ $ok = [Trial.Con]::GenerateConsoleCtrlEvent([uint32]$evt, 0)
+-# S2 edit: deliver twice on this same attachment.
+-Start-Sleep -Milliseconds 200
+-$again = [Trial.Con]::GenerateConsoleCtrlEvent([uint32]$evt, 0)
+-Write-Output "second event ok=$again"
++if ($evt -eq 0) {
++  Start-Sleep -Milliseconds 200
++  $again = [Trial.Con]::GenerateConsoleCtrlEvent([uint32]$evt, 0)
++  Write-Output "second event ok=$again"
++}
+ Start-Sleep -Milliseconds 300
+ [Trial.Con]::FreeConsole() | Out-Null
+ Write-Output "sent $Kind to console of $TargetPid ok=$ok"
+diff -ru s2-before-fix3/d1.mjs s2/d1.mjs
+--- s2-before-fix3/d1.mjs	2026-12-17 19:08:12.922137600 +0800
++++ s2/d1.mjs	2026-12-17 19:13:18.449437600 +0800
+@@ -18,7 +18,7 @@
+   }
+   await stage('drain')
+   k.walk('A','new-walk',['D','finish','2'])
+-  k.npm('A','new-build','run build')
++  k.npm('A','new-build','run build -- --outDir '+k.dir+'/out')
+   k.npm('A','new-unit',unit)
+   const waiting=/WAIT . (?:walk .+|build|unit file) waiting for pcB . stand-in heavy/
+   await Promise.all(['new-walk','new-build','new-unit'].map(t=>k.match(t,waiting,40)))
+diff -ru s2-before-fix3/f1.mjs s2/f1.mjs
+--- s2-before-fix3/f1.mjs	2026-12-17 19:08:12.964917900 +0800
++++ s2/f1.mjs	2026-12-17 19:14:33.133724000 +0800
+@@ -67,7 +67,7 @@
+     await k.event('holder START',30)
+     k.run('B','share',powershell,psArgs('hold.ps1',lock+'/owner.txt'))
+     await k.match('share',/ out LOCKED$/m,15)
+-    const three=[build(),k.npm('A','unit',unit),walk()]
++    const three=[k.npm('A','build','run build -- --outDir '+k.dir+'/out'),k.npm('A','unit',unit),walk()]
+     k.shot('owner-locked')
+     await k.match('share',/ out UNLOCKED$/m,20)
+     const cmd=k.run('A','inside','cmd.exe',['/d','/k'],{cwd:lock})
+diff -ru s2-before-fix3/interrupt.mjs s2/interrupt.mjs
+--- s2-before-fix3/interrupt.mjs	2026-12-17 19:08:12.936260000 +0800
++++ s2/interrupt.mjs	2026-12-17 19:16:23.306409100 +0800
+@@ -30,8 +30,24 @@
+   k.note((bash?'GIT BASH: (':'HOST BACKGROUND: ')+`cd ${COPY.A} && ${prefix} ${cmd} > ${log} 2>&1`+
+     (bash?`; rc=$?; echo "$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ) EXIT $rc" >> ${log})`:''))
+ }
+-export async function quiet(k,tags,sec) {
++export async function quiet(k,tags,sec,timerSec) {
++  // The stop must precede expiry. The three seconds of silence can finish later.
++  const timers=timerSec && tags.map(tag=>{
++    const start=k.events().split(/\r?\n/).find(l=>l.slice(25).startsWith(tag+' START '))
++    const pid=Number(start?.match(/ START pid=(\d+)/)?.[1])
++    if (!pid) k.fail('gate missing START '+tag)
++    return {tag,pid,deadline:Date.parse(start.split(' ')[0])+timerSec*1000}
++  })
+   await k.gate('no new ticks for 3s',()=>{
++    if (timers) {
++      const end=k.events().split(/\r?\n/).find(l=>tags.some(t=>l.slice(25).startsWith(t+' END ')))
++      if (end) k.fail('gate natural END '+end)
++      for (const t of timers) if (!t.stopped) {
++        t.stopped=k.gone(t.pid)
++        if (!(Date.now()<t.deadline)) k.fail('gate timer deadline '+t.tag)
++      }
++      if (!timers.every(t=>t.stopped)) return false
++    }
+     const last=tags.map(t=>k.ticks(t).at(-1))
+     return last.every(t=>t && Date.now()-t>=3000) && last.join(' ')
+   },sec*1000)
+diff -ru s2-before-fix3/k10.mjs s2/k10.mjs
+--- s2-before-fix3/k10.mjs	2026-12-17 19:08:12.964917900 +0800
++++ s2/k10.mjs	2026-12-17 19:13:02.775015600 +0800
+@@ -2,7 +2,7 @@
+ import {execArgs,numeric,queued} from './interrupt.mjs'
+ const v=variant('unit','pair'), pair=v==='pair', id=pair?'K11':'K10'
+ await runCase(id,v,{watchdogSec:pair?480:240,post10:true},async k=>{
+-  const cmd=pair?'npm.cmd run test:e2e -- e2e/geometry.spec.ts e2e/medical.spec.ts --workers=4':'npm.cmd test'
++  const cmd=pair?'npm.cmd run test:e2e -- e2e/geometry.spec.ts e2e/medical.spec.ts --workers=4 --output '+k.dir+'/pw-results':'npm.cmd test'
+   const con=await k.console('A','suite',process.execPath,execArgs(label('A',id),cmd))
+   if (pair) await k.match('suite',/Running \d+ tests? using \d+ workers?/,300)
+   else {
+diff -ru s2-before-fix3/k13.mjs s2/k13.mjs
+--- s2-before-fix3/k13.mjs	2026-12-17 19:08:12.920392200 +0800
++++ s2/k13.mjs	2026-12-17 19:13:10.682588600 +0800
+@@ -1,7 +1,7 @@
+ import {runCase} from './case.mjs'
+ import {bareStop} from './interrupt.mjs'
+ await runCase('K13','single',{watchdogSec:480,post10:true},async k=>{
+-  const con=await k.console('A','single','cmd.exe',['/d','/c','npm.cmd run test:e2e -- e2e/geometry.spec.ts --workers=4'])
++  const con=await k.console('A','single','cmd.exe',['/d','/c','npm.cmd run test:e2e -- e2e/geometry.spec.ts --workers=4 --output '+k.dir+'/pw-results'])
+   await k.match('single',/Running \d+ tests? using/,300)
+   await k.pause(3000)
+   await k.status('running')
+diff -ru s2-before-fix3/k14.mjs s2/k14.mjs
+--- s2-before-fix3/k14.mjs	2026-12-17 19:08:12.944274800 +0800
++++ s2/k14.mjs	2026-12-17 19:12:55.290610300 +0800
+@@ -7,7 +7,7 @@
+   await k.manualRoot('background',pid)
+   await k.gate('background ticks',()=>k.ticks('bgtick-child0').length>=2,10000)
+   k.note('HOST: stop that background task by its id now')
+-  await quiet(k,['bgtick','bgtick-child0'],180)
++  await quiet(k,['bgtick','bgtick-child0'],180,120)
+   k.mark('host stopped')
+   k.shot('host-stop')
+   await k.status('stopped')
+diff -ru s2-before-fix3/k5.mjs s2/k5.mjs
+--- s2-before-fix3/k5.mjs	2026-12-17 19:08:12.940268000 +0800
++++ s2/k5.mjs	2026-12-17 19:12:47.452297100 +0800
+@@ -21,7 +21,7 @@
+     else await k.exit(con,60)
+   } else {
+     k.note('PRESS NOW')
+-    await quiet(k,['active','active-child0','active-child1'],60)
++    await quiet(k,['active','active-child0','active-child1'],60,45)
+     k.shot('manual-press')
+   }
+   await k.aftermath()
+diff -ru s2-before-fix3/l1.mjs s2/l1.mjs
+--- s2-before-fix3/l1.mjs	2026-12-17 19:08:12.952452300 +0800
++++ s2/l1.mjs	2026-12-17 19:13:41.579223900 +0800
+@@ -15,7 +15,7 @@
+     await command('beat',['beat'])
+     await command('merge-take',['take',label('A','merge')],merge)
+     await command('merge-beat',['beat'],merge)
+-    await k.settle([k.walk('B','walk',['D','finish','2']),k.npm('B','build','run build')],150000)
++    await k.settle([k.walk('B','walk',['D','finish','2']),k.npm('B','build','run build -- --outDir '+k.dir+'/out')],150000)
+     await command('merge-held',['status'],merge)
+     await command('merge-release',['release'],merge)
+     await command('merge-after',['status'],merge)
+diff -ru s2-before-fix3/l2.mjs s2/l2.mjs
+--- s2-before-fix3/l2.mjs	2026-12-17 19:08:12.954462300 +0800
++++ s2/l2.mjs	2026-12-17 19:14:03.901936100 +0800
+@@ -30,7 +30,7 @@
+         launch(10,'unit',tag=>k.npm('A',tag,unit)),
+         launch(12,'second',tag=>k.heavy('A',tag,3)),
+         ...Array.from({length:many?13:1},(_,i)=>launch(27+i/2,'gap-build-'+i,
+-          tag=>k.npm('A',tag,'run build'+(many?' -- --outDir '+k.dir+'/out-'+i:''))))
++          tag=>k.npm('A',tag,'run build -- --outDir '+k.dir+'/out-'+i)))
+       ])
+     }
+     await k.settle(k.handles,v==='ps'?110000:240000)
+diff -ru s2-before-fix3/o1.mjs s2/o1.mjs
+--- s2-before-fix3/o1.mjs	2026-12-17 19:08:12.958475700 +0800
++++ s2/o1.mjs	2026-12-17 19:14:18.574951300 +0800
+@@ -15,7 +15,7 @@
+     k.walk('A','walk',['D','finish','2'])
+     k.npm('A','unit',unit)
+     k.npm('A','install',install)
+-    k.npm('A','build','run build')
++    k.npm('A','build','run build -- --outDir '+k.dir+'/out')
+     if (hand) k.heavy('B','new-exec',3)
+     const tags=hand?['walk','unit','install']:['walk','unit','install','build']
+     await Promise.all([...tags.map(t=>k.match(t,hand?/WAIT . .* waiting for main . old hand hold/:
+diff -ru s2-before-fix3/selftest.mjs s2/selftest.mjs
+--- s2-before-fix3/selftest.mjs	2026-12-17 19:08:12.924142000 +0800
++++ s2/selftest.mjs	2026-12-17 19:11:43.471573300 +0800
+@@ -62,3 +62,12 @@
+   const file=await k.shot('desktop')
+   if (file) k.note('S7 '+k.dir+'/shots/'+file)
+ })
++await run('S8',async k=>{
++  const con=await k.console('A','break',process.execPath,[S+'/tick.mjs','break','60','0','--tree','2'])
++  await treeReady(k,'break')
++  const said=await k.press(con,'break')
++  if (said!=='sent break to console of '+con.child+' ok=True') k.fail('gate delivery '+said)
++  k.note('S8 '+said)
++  await k.exit(con,20)
++  await quiet(k,['break','break-child0','break-child1'],10,60)
++})
+diff -ru s2-before-fix3/support.mjs s2/support.mjs
+--- s2-before-fix3/support.mjs	2026-12-17 19:08:12.964917900 +0800
++++ s2/support.mjs	2026-12-17 19:13:56.406725600 +0800
+@@ -16,6 +16,11 @@
+   return r.stdout.trim()
+ }
+ export const snapshot = async since => JSON.parse(await ps('census.ps1',since))
++export const portKey = p => [p.port,p.pid,p.createdMs].join(' ')
++export function otherPorts(ports) {
++  const original=new Set(lines(R+'/PORTS-BASELINE'))
++  return ports.filter(p=>!p.createdMs || !original.has(portKey(p)))
++}
+ export const identity = (r,action='check') => ps('identity.ps1',r.pid,r.created ?? r.createdMs,action)
+ export const same = (r,p) => r.pid===p.pid && (r.created ?? r.createdMs)===p.createdMs
+ export const gone = pid => { try { process.kill(pid,0); return false } catch(e) { return e.code==='ESRCH' } }
+@@ -57,5 +62,5 @@
+     return related(born.findLast(b=>b.pid===p.ppid && b.createdMs<=p.createdMs),seen)
+   }
+   const suspects=all.filter(p=>/raptor-work[\\/]460[\\/]pc|ms-playwright/i.test(p.cmd) || related(p))
+-  return {all,suspects,ports:live.ports}
++  return {all,suspects,ports:otherPorts(live.ports)}
+ }
+diff -ru s2-before-fix3/w1.mjs s2/w1.mjs
+--- s2-before-fix3/w1.mjs	2026-12-17 19:08:12.950430800 +0800
++++ s2/w1.mjs	2026-12-17 19:13:26.659373700 +0800
+@@ -10,7 +10,7 @@
+   k.walk('A','A3',['D','finish','20','count=3'],3)
+   await Promise.all([k.match('A3',free,30),(async()=>{
+     await k.at(start,20)
+-    k.npm('B','build','run build')
++    k.npm('B','build','run build -- --outDir '+k.dir+'/out')
+     for (const sec of [22,30]) {await k.at(start,sec);await k.status('plus-'+sec)}
+   })()])
+   await k.settle(k.handles,300000)
+diff -ru s2-before-fix3/z1.mjs s2/z1.mjs
+--- s2-before-fix3/z1.mjs	2026-12-17 19:08:12.963412800 +0800
++++ s2/z1.mjs	2026-12-17 19:15:09.291923700 +0800
+@@ -2,7 +2,7 @@
+ import {homedir} from 'node:os'
+ import {status} from '../s/trial.mjs'
+ import {runCase,R,gl,lastRefresh} from './case.mjs'
+-import {baseline,bounded,ps,read,lines,snapshot} from './support.mjs'
++import {baseline,bounded,otherPorts,ps,read,lines,snapshot} from './support.mjs'
+ 
+ function files(dir) {
+   const result=[]
+@@ -20,6 +20,8 @@
+     appendFileSync(R+'/Z1/summary.txt',text+'\n')
+   }
+   say('\n'+k.c+' '+new Date().toISOString())
++  const session=live=>JSON.stringify({...live,ports:otherPorts(live.ports)})
++  say('Pre-existing processes and listeners '+session(JSON.parse(read(k.rec+'before.json'))))
+   const attempts=k.names(R).filter(n=>/^[KDWLOFZS]\d+b?-[\w-]+-\d{6}$/.test(n) && n!==k.c)
+   for (const name of attempts) {
+     const path=R+'/'+name
+@@ -41,11 +43,6 @@
+   }
+   say('P1\n'+read(R+'/P1/real-before.txt'))
+   say('Z1 before real status\n'+await ps('listing.ps1'))
+-  const extra={RAPTOR_GATE_LOCK:null,RAPTOR_PC_RECORD:null,RAPTOR_GATE_HISTORY:null,CLAUDE_CODE_HOST_SESSION_ID:null,
+-    TRIAL_CASE:null,TRIAL_TAG:null,HP_SHOTS:null,HP_OUT:null}
+-  const [r]=await k.settle(k.node('A','real-status',[gl,'status'],{extra}),30000)
+-  say('Real status exit '+r.code+'\n'+r.out.join('\n'))
+-  k.shot('real-status')
+   const root=homedir()+'/.raptor-gates-lock'
+   const marks=[/trial-/gi,/pcB/g,/pcc/gi,/raptor-work[\\/]460[\\/]pc/gi,/main . old/gi]
+   const counts=marks.map(()=>0)
+@@ -56,7 +53,13 @@
+     } catch(e) {say('Unreadable '+file+' '+e)}
+   }
+   marks.forEach((re,i)=>say(String(re)+' occurrences '+counts[i]))
+-  say('Session processes and listeners '+JSON.stringify(await snapshot(Number(read(baseline)))))
++  const extra={RAPTOR_GATE_LOCK:null,RAPTOR_PC_RECORD:null,RAPTOR_GATE_HISTORY:null,CLAUDE_CODE_HOST_SESSION_ID:null,
++    TRIAL_CASE:null,TRIAL_TAG:null,HP_SHOTS:null,HP_OUT:null}
++  const [r]=await k.settle(k.node('A','real-status',[gl,'status'],{extra}),30000)
++  say('Real status exit '+r.code+'\n'+r.out.join('\n'))
++  k.shot('real-status')
++  say('Z1 after real status\n'+await ps('listing.ps1'))
++  say('Session processes and listeners '+session(await snapshot(Number(read(baseline)))))
+   for (const name of readdirSync(R,{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name)) {
+     if (!k.names(R+'/'+name+'/pictures').length) continue
+     for (const file of files(R+'/'+name+'/pictures').filter(f=>f.endsWith('/walk-lateness.jsonl'))) {

@@ -1,0 +1,36 @@
+tf-walk-c-g5 v1 D 2026-12-03T09:43:12.711Z
+U2 / A30 — THE ADMIN'S ROUND
+  typed WAVE 1 → "Traffic · WAVE 1" [U2 ONE | U2 ONE B] EDITOR (boxes 2, ✕ 2, Add row true, Done true) 01-U2-typed-w1.png
+  publish Original: {"published":true,"cls":"dbeak ","note":["DTRelayIW","Monday published and approved"]} 02-U2-published.png
+  changed WAVE 1's first line; Undo lit "Undo — a change to the schedule"; head "1 pending"
+  View-only issued WAVE 1 → "Traffic · WAVE 1" [U2 ONE | U2 ONE B] read list (no boxes, ✕ 0, Add row false, Done false) 03-U2-view-issued.png
+  View-only working draft WAVE 1 → "Traffic · WAVE 1" [U2 ONE CHANGED | U2 ONE B] read list (no boxes, ✕ 0, Add row false, Done false) 04-U2-view-working.png
+  Edit Schedule WAVE 1 → "Traffic · WAVE 1" [U2 ONE CHANGED | U2 ONE B] EDITOR (boxes 2, ✕ 2, Add row true, Done true) 05-U2-edit-open.png
+  row ✕ on "U2 ONE B" → "Traffic · WAVE 1" [U2 ONE CHANGED] EDITOR (boxes 1, ✕ 1, Add row true, Done true); Undo lit "Undo — a change to the schedule"; head "1 pending" 06-U2-after-row-x.png
+  top bar Undo with the window open → "Traffic · WAVE 1" [U2 ONE CHANGED | U2 ONE B] EDITOR (boxes 2, ✕ 2, Add row true, Done true) 07-U2-after-undo.png
+  top bar Redo → "Traffic · WAVE 1" [U2 ONE CHANGED] EDITOR (boxes 1, ✕ 1, Add row true, Done true) 08-U2-after-redo.png
+  Undo again → "Traffic · WAVE 1" [U2 ONE CHANGED | U2 ONE B] EDITOR (boxes 2, ✕ 2, Add row true, Done true); head "1 pending"
+  Escape → closed
+  publish AL1: {"published":true,"cls":"dbeak dalpub","note":["DTRelayIW","Published AL1 · 1 item on Mon only · approved by Saber"]}
+  View-only issued (AL1): WAVE 1's Traffic button {"data":"air=0|0,airver=2026-07-13#1,alc=1","deco":"underline solid rgb(248, 243, 55)","color":"rgb(248, 243, 55)"}; opens → "Traffic · WAVE 1" [U2 ONE CHANGED | U2 ONE B] read list (no boxes, ✕ 0, Add row false, Done false) 09-U2-view-al1.png
+  plans menu: ["Live working copy▾","Live working copy▾","Live working copy▾","Live working copy▾","Live working copy▾","Live working copy▾","Live working copy▾","Live working copy ●live now — differences from AL1 go out as AL2","Originalread-only — look, don't change","AL1read-only — look, don't change"] 10-U2-planmenu.png
+  Edit Schedule look at the Original, WAVE 1 → "Traffic · WAVE 1" [U2 ONE | U2 ONE B] read list (no boxes, ✕ 0, Add row false, Done false) 11-U3-look-traffic.png
+  U3 geometry: {"box":[508,402,1028,520],"x":[985,415,27,26],"vw":1536,"vh":864,"focusTag":"BUTTON","focusIsBox":false} (a typing box holding the keys would raise a phone's keyboard)
+  look closed by ✕; model unchanged
+  board look at the Original: Traffic words {"words":[],"buttons":0} 12-U2-board-look.png
+  bell → [".bell-list «Nothing new»"] 13-U2-bell.png
+  changes clock, All changes → ⠿ Changes · week of 13/7 23 changes this week ✕ New to you 0 All changes 23 To go out 0 Week Mon Tue Wed Thu Fri Sat Sun GROUP BY Item Who ▾ Mon · The day · 13 17:43 Published — AL1 Saber · 3/12 17:43 Signed · APPROVED BY · Saber Saber · 3/12 17:43 Signed · PLANNED BY · Saber Saber · 3/12 17:43 Signed · SKED CK · Saber Saber · 3/12 17:43 Signed · CUR CK · Saber Saber · 3/12 17:43 Undo — a change to the schedule Saber · 3/12 17:43 Redo — a change to the schedule Saber · 3/12 17:43 Undo — a change to the schedule Saber · 3/12 17:43 Published — the Original Saber · 3/12 17:43 Signed · APPROVED BY · Saber Saber · 3/12 17:43 Signed · PLANNED BY · Saber Saber · 3/12 17:43 Signed · SKED CK · Saber Saber · 3/12 17:43 Signed · CUR CK · Saber Saber · 3/12 17:43 ▾ Mon · Wave · WAVE 1 · 7 17:43 TrafficU2 ONE CHANGED · U2 ONE B → U2 ONE CHANGED Saber · 3/12 17:43 TrafficU2 ONE · U2 ONE B → U2 ONE CHA 14-U2-changes.png
+  the changes list names a look / viewing: false
+U1 — THE MEMBER'S ROUND
+  Ranger signed in on viewsched; Edit Schedule tab shown: false
+  WAVE 1 → "Traffic · WAVE 1" [U2 ONE CHANGED | U2 ONE B] read list (no boxes, ✕ 0, Add row false, Done false) 15-U1-w1.png
+  closed by ✕ → closed
+  WAVE 2 → "Traffic · WAVE 2" [U2 TWO] read list (no boxes, ✕ 0, Add row false, Done false) 16-U1-w2.png
+  closed by a press on the grey → closed 17-U1-grey.png
+  Working draft, WAVE 1 → "Traffic · WAVE 1" [U2 ONE CHANGED | U2 ONE B] read list (no boxes, ✕ 0, Add row false, Done false) 18-U1-working.png
+  back to issued, WAVE 1 → "Traffic · WAVE 1" [U2 ONE CHANGED | U2 ONE B] read list (no boxes, ✕ 0, Add row false, Done false) 19-U1-issued-again.png
+  a warning line pressed: "Conflict Saber — Conflict: OPS SHARING + NAV SYS BRIEF 17:55–18:55 & VL BFM (ste" 20-U1-warning.png
+  ⓘ → ["#dayPop.airpop.air-below «Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 AL VERSIONS COVERING MONDAY AL1 1 item WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 »"] 21-U1-dayinfo.png
+  ALL AVAIL count → [".availwin.front «⠿ SODB Jul 13 · 07:45–08:15 ✕ Who’s available 43 PILOTS · 27 Reaper IR Anvil IP Blade IP Cinch IP Cobra IP Comet IP Forg»"] 22-U1-count.png
+  after all: windows on screen [".topbar","#hscroll.hscroll.on"]
+errors: []

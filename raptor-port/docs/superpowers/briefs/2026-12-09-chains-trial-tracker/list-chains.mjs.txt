@@ -1,0 +1,42 @@
+// List lines of a rulings page citing a ruling whose full row carries a later ruling's mark
+// (NARROWED ... BY Dn / ANSWERED ... BY Dn / other "BY Dn" marks in the fourth cell).
+import fs from 'fs';
+import path from 'path';
+const [root, page] = process.argv.slice(2);
+const fullDir = path.join(root, '.claude/decisions-full');
+const rows = new Map();
+for (const f of fs.readdirSync(fullDir)) {
+  for (const line of fs.readFileSync(path.join(fullDir, f), 'utf8').split('\n')) {
+    const m = line.match(/^\| (D\d+) \|/);
+    if (m) rows.set(m[1], { file: f, line });
+  }
+}
+const marksOf = (d) => {
+  const r = rows.get(d);
+  if (!r) return null;
+  const cells = r.line.split(' | ');
+  const out = [];
+  const re = /\*\*[^*]*?(NARROWED|ANSWERED|CHANGED|AMENDED|EXTENDED|WIDENED|SUPERSEDED|REPLACED|SPENT|ENDED)[^*]*?\*\*/g;
+  let m;
+  while ((m = re.exec(r.line))) out.push(m[0].slice(0, 220));
+  return { file: r.file, marks: out };
+};
+const lines = fs.readFileSync(path.join(root, page), 'utf8').split('\n');
+let n = 0, chainLines = 0;
+const seen = new Map();
+lines.forEach((l, i) => {
+  const ds = [...new Set(l.match(/D\d+/g) || [])];
+  if (!ds.length) return;
+  const hits = [];
+  for (const d of ds) {
+    const mk = marksOf(d);
+    if (!mk) { hits.push(`${d}: NO FULL ROW`); continue; }
+    if (mk.marks.length) hits.push(`${d} (${mk.file}): ${mk.marks.join(' || ')}`);
+  }
+  if (hits.length) {
+    chainLines++;
+    console.log(`\n=== line ${i + 1}: ${l.slice(0, 160)}...`);
+    hits.forEach((h) => console.log('   ' + h));
+  }
+});
+console.log(`\nlines with a marked citation: ${chainLines}`);

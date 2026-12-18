@@ -4,6 +4,7 @@ import { MemoryBackend } from './memory'
 import { BrowserBackend } from './browser'
 import { SCHEMA_VERSION } from './reset'
 import { readSchema } from './schema'
+import { docAdd, docBoot } from '../state/docs'
 
 afterEach(() => { vi.useRealTimers() })
 
@@ -159,6 +160,28 @@ describe('guardUnload', () => {
     const e = unloadEvent()
     h.beforeunload(e)
     expect(e.preventDefault).toHaveBeenCalled()
+  })
+
+  /* the two blind reads of the document fix (10 Dec 26): a document's write is not a letter — it goes to its own
+     drawer (state/docs.ts) — so a reload while one was still unconfirmed kept the input and lost its file, unasked */
+  it('beforeunload prompts while a document write is not yet confirmed, and not once it has landed', async () => {
+    const { postman } = await bootStorage(new MemoryBackend())
+    const { win, h } = fakeWin()
+    guardUnload(postman, win)
+    let landed!: () => void
+    await docBoot({ load: () => Promise.resolve([]), put: () => new Promise<void>(res => { landed = res }) })
+    try {
+      docAdd(new Blob([new Uint8Array(4)], { type: 'image/png' }) as any)
+      const during = unloadEvent()
+      h.beforeunload(during)
+      expect(during.preventDefault).toHaveBeenCalled()
+      expect(during.returnValue).toBe('')
+      landed()
+      await new Promise(r => setTimeout(r, 0))
+      const after = unloadEvent()
+      h.beforeunload(after)
+      expect(after.preventDefault).not.toHaveBeenCalled()
+    } finally { await docBoot(null) }
   })
 })
 

@@ -1,0 +1,31 @@
+{
+ "pics": [
+  "f10-01-cutter-file1-desktop.png",
+  "f10-02-cutter-file2-desktop.png",
+  "f10-00-diesel-today-desktop.png",
+  "f10-03a-empty-diesel-onefile-desktop.png",
+  "f10-03b-count-diesel-onefile-desktop.png",
+  "f10-03c-arrows-diesel-onefile-desktop.png"
+ ],
+ "notes": [
+  "pucks-desktop: psy:true bane:true riddler:true spaceman:true fantom:true",
+  "f10-desktop: cutter 7, diesel 9 of 9",
+  "g-desktop: {\"sit\":\"A\",\"k\":7,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":161,\"boxTop\":115,\"boxH\":691,\"nextX\":831,\"nextY\":767,\"title\":\"Cutter · LL · Dec 1 → Dec 3\",\"sub\":\"local leave — Dental surgery · Leave form cutter.jpg\",\"count\":\"1 of 3\"}",
+  "f10-desktop: file 1: {\"real\":true,\"one\":\"keep\",\"label\":\"File 1 of 3\",\"fileCount\":{\"x\":713,\"w\":111},\"inputCount\":{\"x\":713,\"w\":111},\"arrows\":[657,835]}",
+  "f10-desktop: measure {\"fileTop\":123,\"fileH\":430,\"boxTop\":115,\"boxH\":691,\"nextX\":839,\"nextY\":767,\"removeY\":691}",
+  "f10-desktop: geom {\"window\":{\"w\":720,\"h\":691},\"file\":{\"top\":123,\"h\":430},\"foot\":[{\"t\":\"Remove\",\"x\":16,\"y\":576,\"w\":85,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"Edit input\",\"x\":318,\"y\":576,\"w\":85,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"＋ Add\",\"x\":619,\"y\":576,\"w\":85,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"‹\",\"x\":249,\"y\":614,\"w\":44,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"›\",\"x\":427,\"y\":614,\"w\":44,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"‹ Previous\",\"x\":204,\"y\":652,\"w\":85,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"Next ›\",\"x\":431,\"y\":652,\"w\":85,\"h\":28,\"font\":\"12px 600\"}],\"arrows\":[{\"t\":\"‹\",\"x\":249,\"y\":614,\"w\":44,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"›\",\"x\":427,\"y\":614,\"w\":44,\"h\":28,\"font\":\"12px 600\"}],\"count\":[{\"t\":\"File 1 of 3\",\"x\":305,\"y\":620,\"w\":111,\"h\":17,\"font\":\"13px 400\"},{\"t\":\"Input 7 of 9\",\"x\":305,\"y\":658,\"w\":111,\"h\":17,\"font\":\"13px 400\"}],\"close\":[{\"t\":\"✕\",\"x\":677,\"y\":13,\"w\":27,\"h\":26,\"font\":\"18px 400\"}],\"rows\":[{\"top\":576,\"bottom\":604},{\"top\":614,\"bottom\":642},{\"top\":652,\"bottom\":680}],\"gapsBetweenRows\":[10,10]}",
+  "g-desktop: {\"sit\":\"A\",\"k\":7,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":123,\"boxTop\":115,\"boxH\":691,\"nextX\":831,\"nextY\":767,\"title\":\"Cutter · LL · Dec 1 → Dec 3\",\"sub\":\"local leave — Dental surgery · Appointment slip cutter.jpg\",\"count\":\"2 of 3\"}",
+  "f10-desktop: file 2: {\"real\":true,\"one\":\"keep\",\"label\":\"File 2 of 3\",\"fileCount\":{\"x\":713,\"w\":111},\"inputCount\":{\"x\":713,\"w\":111},\"arrows\":[657,835]}",
+  "f10-desktop: measure {\"fileTop\":123,\"fileH\":430,\"boxTop\":115,\"boxH\":691,\"nextX\":839,\"nextY\":767,\"removeY\":691}",
+  "g-desktop: {\"sit\":\"A\",\"k\":9,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":161,\"boxTop\":115,\"boxH\":691,\"nextX\":831,\"nextY\":767,\"title\":\"Diesel · LL · Dec 8\",\"sub\":\"local leave — Moving house\",\"count\":\"\"}",
+  "f10-desktop: one file, keep: {\"real\":false,\"one\":\"keep\",\"label\":null,\"fileCount\":null,\"inputCount\":{\"x\":713,\"w\":111},\"arrows\":[]}",
+  "f10-desktop: measure {\"fileTop\":123,\"fileH\":430,\"boxTop\":115,\"boxH\":691,\"nextX\":839,\"nextY\":767,\"removeY\":691}",
+  "g-desktop: {\"sit\":\"A\",\"k\":9,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":161,\"boxTop\":115,\"boxH\":691,\"nextX\":831,\"nextY\":767,\"title\":\"Diesel · LL · Dec 8\",\"sub\":\"local leave — Moving house\",\"count\":\"\"}",
+  "f10-desktop: one file, count: {\"real\":false,\"one\":\"count\",\"label\":\"File 1 of 1\",\"fileCount\":{\"x\":713,\"w\":111},\"inputCount\":{\"x\":713,\"w\":111},\"arrows\":[]}",
+  "f10-desktop: measure {\"fileTop\":123,\"fileH\":430,\"boxTop\":115,\"boxH\":691,\"nextX\":839,\"nextY\":767,\"removeY\":691}",
+  "g-desktop: {\"sit\":\"A\",\"k\":9,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":161,\"boxTop\":115,\"boxH\":691,\"nextX\":831,\"nextY\":767,\"title\":\"Diesel · LL · Dec 8\",\"sub\":\"local leave — Moving house\",\"count\":\"\"}",
+  "f10-desktop: one file, arrows: {\"real\":false,\"one\":\"arrows\",\"label\":\"File 1 of 1\",\"fileCount\":{\"x\":713,\"w\":111},\"inputCount\":{\"x\":713,\"w\":111},\"arrows\":[657,835]}",
+  "f10-desktop: measure {\"fileTop\":123,\"fileH\":430,\"boxTop\":115,\"boxH\":691,\"nextX\":839,\"nextY\":767,\"removeY\":691}"
+ ],
+ "errs": []
+}

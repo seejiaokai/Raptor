@@ -1,0 +1,397 @@
+{
+ "pics": [
+  "05d-war-approved-member-own-long-phone.png",
+  "05d-war-approved-member-own-three-phone.png",
+  "05e-war-pending-member-own-long-phone.png",
+  "05e-war-pending-member-own-three-phone.png",
+  "05f-war-other-mans-leave-member-long-phone.png",
+  "05f-war-other-mans-leave-member-three-phone.png",
+  "05g-war-other-mans-warleave-member-long-nothing-opens-phone.png",
+  "05g-war-other-mans-warleave-member-three-nothing-opens-phone.png",
+  "08-war-my-leave-member-long-2026-12-14-phone.png",
+  "08-war-my-leave-member-three-2026-12-16-phone.png",
+  "08-war-my-leave-member-long-2026-12-21-phone.png",
+  "08-war-my-leave-member-three-2026-12-23-phone.png",
+  "08-war-my-leave-member-whole-phone.png"
+ ],
+ "notes": [
+  "05d-war-approved-member-own-long-phone: window: [data-testid=\"remarks-sheet\"]",
+  "05d-war-approved-member-own-three-phone: window: [data-testid=\"remarks-sheet\"]",
+  "05e-war-pending-member-own-long-phone: window: [data-testid=\"bid-picker\"]",
+  "05e-war-pending-member-own-three-phone: window: [data-testid=\"bid-picker\"]",
+  "05f-war-other-mans-leave-member-long-phone: window: [data-testid=\"raptor-sheet\"]",
+  "05f-war-other-mans-leave-member-three-phone: window: [data-testid=\"raptor-sheet\"]",
+  "05g-war-other-mans-warleave-member-long-phone: window: null",
+  "05g-war-other-mans-warleave-member-long-phone: popups visible: ",
+  "05g-war-other-mans-warleave-member-three-phone: window: null",
+  "05g-war-other-mans-warleave-member-three-phone: popups visible: ",
+  "08-war-my-leave-member-phone: clip opens: {\"open\":true,\"title\":\"Ranger · LL · Dec 16\",\"sub\":\"local leave · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"placed\":\"Placed by Saber for Ranger · 3 Dec 26, 02:30\",\"prev\":true,\"next\":true,\"img\":false,\"frame\":true}"
+ ],
+ "facts": {
+  "05d-war-approved-member-own-long-phone": {
+   "scope": "[data-testid=\"remarks-sheet\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "abtn docbtn has d1-btn rw cd-mark",
+     "text": "1",
+     "aria": "",
+     "l": 287,
+     "r": 377,
+     "w": 90,
+     "h": 30,
+     "top": 769,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -13,
+     "pastViewport": -25,
+     "row": {
+      "l": 287,
+      "r": 377,
+      "w": 90,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05d-war-approved-member-own-three-phone": {
+   "scope": "[data-testid=\"remarks-sheet\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "abtn docbtn has d1-btn rw cd-mark",
+     "text": "3",
+     "aria": "",
+     "l": 287,
+     "r": 377,
+     "w": 90,
+     "h": 30,
+     "top": 769,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -13,
+     "pastViewport": -25,
+     "row": {
+      "l": 287,
+      "r": 377,
+      "w": 90,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05e-war-pending-member-own-long-phone": {
+   "scope": "[data-testid=\"bid-picker\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "abtn docbtn has d1-btn rw cd-mark",
+     "text": "1",
+     "aria": "",
+     "l": 287,
+     "r": 377,
+     "w": 90,
+     "h": 30,
+     "top": 625,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -13,
+     "pastViewport": -25,
+     "row": {
+      "l": 287,
+      "r": 377,
+      "w": 90,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05e-war-pending-member-own-three-phone": {
+   "scope": "[data-testid=\"bid-picker\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "abtn docbtn has d1-btn rw cd-mark",
+     "text": "3",
+     "aria": "",
+     "l": 287,
+     "r": 377,
+     "w": 90,
+     "h": 30,
+     "top": 625,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -13,
+     "pastViewport": -25,
+     "row": {
+      "l": 287,
+      "r": 377,
+      "w": 90,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05f-war-other-mans-leave-member-long-phone": {
+   "scope": "[data-testid=\"raptor-sheet\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "abtn docbtn d1-btn ro has cd-mark",
+     "text": "1",
+     "aria": "",
+     "l": 115,
+     "r": 205,
+     "w": 90,
+     "h": 28,
+     "top": 819,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -185,
+     "pastViewport": -197,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05f-war-other-mans-leave-member-three-phone": {
+   "scope": "[data-testid=\"raptor-sheet\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "abtn docbtn d1-btn ro has cd-mark",
+     "text": "3",
+     "aria": "",
+     "l": 115,
+     "r": 205,
+     "w": 90,
+     "h": 28,
+     "top": 819,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -185,
+     "pastViewport": -197,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "08-war-my-leave-member-long-pw-line-2026-12-14-phone": {
+   "scope": "[data-testid=\"pw-line-2026-12-14\"]",
+   "box": {
+    "l": 31,
+    "r": 371,
+    "w": 340
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 169,
+     "r": 185,
+     "w": 16,
+     "h": 12,
+     "top": 760,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -186,
+     "pastViewport": -217,
+     "row": {
+      "l": 91,
+      "r": 284,
+      "w": 193,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Mon 14 Dec",
+       "w": 72,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  },
+  "08-war-my-leave-member-three-pw-line-2026-12-16-phone": {
+   "scope": "[data-testid=\"pw-line-2026-12-16\"]",
+   "box": {
+    "l": 31,
+    "r": 371,
+    "w": 340
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View 3 documents",
+     "l": 169,
+     "r": 185,
+     "w": 16,
+     "h": 12,
+     "top": 783,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -186,
+     "pastViewport": -217,
+     "row": {
+      "l": 91,
+      "r": 284,
+      "w": 193,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Wed 16 Dec",
+       "w": 72,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  },
+  "08-war-my-leave-member-long-pw-line-2026-12-21-phone": {
+   "scope": "[data-testid=\"pw-line-2026-12-21\"]",
+   "box": {
+    "l": 31,
+    "r": 371,
+    "w": 340
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 169,
+     "r": 185,
+     "w": 16,
+     "h": 12,
+     "top": 735,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -186,
+     "pastViewport": -217,
+     "row": {
+      "l": 91,
+      "r": 284,
+      "w": 193,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Mon 21 Dec",
+       "w": 72,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  },
+  "08-war-my-leave-member-three-pw-line-2026-12-23-phone": {
+   "scope": "[data-testid=\"pw-line-2026-12-23\"]",
+   "box": {
+    "l": 31,
+    "r": 371,
+    "w": 340
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View 3 documents",
+     "l": 169,
+     "r": 185,
+     "w": 16,
+     "h": 12,
+     "top": 769,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -186,
+     "pastViewport": -217,
+     "row": {
+      "l": 91,
+      "r": 284,
+      "w": 193,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Wed 23 Dec",
+       "w": 72,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "errs": []
+}

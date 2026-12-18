@@ -8,24 +8,28 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 
 ## "Push" and "merge live"
 
-- Push a branch freely; ask before `main`. A branch push changes nothing official — one that changes the app gives him
-  a Vercel link, a notes-only push normally skips the build (D2032) — so "push" and "merge live" are not the same thing (D60,
-  D1407, D1737, D1980).
-- Nothing reaches `main` without his explicit "merge live". The one exception: a pull request that changes only notes
-  goes live by itself once its run is green — the agent checks the file list, merges and says so in its report. A
-  rules-diet step waits for his word all the same (D60, D1407, D1737, D1980); an unattended run's notes wait for the
-  morning unless he gave "auto merge live" (D1093).
+- Push a branch freely; ask before `main`. A branch push changes nothing official — once its pull request is open, one
+  that changes the app gets its own GitHub preview link; Vercel builds `main` only (D3355, D3356, D3367) — so "push" and "merge
+  live" are not the same thing (D60, D1407, D4072, D3603, D1980, D4230).
+- Nothing reaches `main` without his explicit "merge live" or his "auto merge live" for the run, except for notes as
+  set out here (D1093, D4063). A chat's notes go with its job's next merge on his "merge live". Merge notes alone
+  only once at a notes-only chat's close or at once if he asks. Check the file list, merge once green and report it.
+  Without waiting for the chat to close, merge each rules-diet step that only rewrites or shortens his rulings as a
+  separate notes job once green and its blind reads find no meaning changed. Tell him what it rewrote or shortened
+  (D60, D1407, D4072, D3603, D1980, D4230).
+  An unattended run's notes wait till morning unless he gave "auto merge live" (D1093, D1980).
 - **Before deciding a job ships as notes only, and before merging one, open the steps** — §"Push" and "merge live" —
-  for the exact file list and the checks to run on his PC first. The rulings files, `HANDOFF.md`, `OUTSTANDING*.md`,
-  evidence sheets and the reference documents under `raptor-port/docs/` can qualify; an unscoped rule file, a working
-  guide, a hook, a setting, a skill, an agent, `.claude/launch.json`, anything under `.github/`, `AGENTS.md` and
-  `raptor-port/CLAUDE.md` cannot (D1407, D1737, D1980).
+  for the exact file list and the checks to run on his PC first. Rulings files, `HANDOFF.md`, `OUTSTANDING*.md`, evidence
+  sheets, reference documents under `raptor-port/docs/` and D3601 limit raises in `docsize.mjs` (D4072) can qualify,
+  but unscoped rule files, working guides, hooks, settings, skills, agents, `.claude/launch.json`, anything under
+  `.github/`, `AGENTS.md` and `raptor-port/CLAUDE.md` cannot (D1407, D4072, D3603, D1980, D4230).
 - **Before every merge into `main`** — on his word, a notes-only one, an "auto merge live" run — **open the steps and
   follow the four there:** take the merge lock, check the branch is level with `main`, `gh pr merge <PR> --merge`
   (never `--auto`), release the lock (D1746).
 - Parallel chats never clash in anything and two never merge at once: each merges on his word, or by itself where the
   notes rule allows, one at a time; the later one brings `main` in first and renumbers its own clashing rulings; each
-  keeps its own branch, ports and rulings range (D78, D228, D1746).
+  keeps its own branch, ports and rulings range (D78, D228, D1746, D3994, D4000, D4020, D4021, D4032, D4186). How many chats work at once is his to decide —
+  more than three or four is fine; no chat stops, refuses or flags a start for the count (the agent's reading, D3431).
 
 ## The loop, change by change
 
@@ -34,7 +38,8 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 - Finished jobs waiting on his "merge live" at once may merge as one — **open the steps first** (D822, D1930).
 - Change → its own tests green locally → commit and push to the session branch (one open pull request accumulates the
   lot) → open the pull request into `main` as soon as the job is built, so its checks run while the app is walked
-  (D1086) → once the work is ready for his look and its Vercel preview is Ready, send him the link.
+  (D1086) → once the work is ready for his look, send him its GitHub preview link, built by the pull request's own
+  run, its saved data kept till another preview opens; all links GitHub's, Vercel's on his ask (D3353, D3356, D3367).
 - The link and the pictures come whenever you need him to review something, and when the work is done — not after
   every push of unfinished work (D905, D906). Where the link is: the steps.
 - **Never push while that pull request's checks are running:** any push, even of notes, cancels the run in progress
@@ -42,24 +47,29 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   and push when it has finished ([RUN-CHECK-BOTH-RUNS], D151, D870).
 - Do not go quiet waiting on the checks or a preview: take the next change. Read the checks' results on your next turn
   and fix a red one then — never discover it at "merge live".
-- A green pull request sitting open is the intended resting state. The link never gates the merge — only his "merge
-  live" does.
-- Vercel is his surface, never your drive target: it sits behind his sign-in. Your surface is the local build and
-  preview, the same bundle; the preview is not a gate — correctness rides the gates.
+- A green pull request sitting open is the intended resting state. The link never gates the merge. Wait for his
+  "merge live" unless the notes rule above applies or his "auto merge live" covers the run (D1093, D1407, D4072, D1980, D4230, D3603, D4063).
+- Vercel is never your drive target: it sits behind his sign-in. Your surface is the local build and preview, the same
+  bundle; the GitHub links are public, so you may open them too. The preview link is not a gate — correctness rides the
+  gates.
 
-## "Done" means LIVE — and live means ON VERCEL
+## "Done" means LIVE — on the GitHub link, Vercel brought up to date
 
 - The job's closing records are pushed before his look is asked for, written to be true once it is live. On his "merge
   live", merge at once if the run on the last pushed commit is green and the branch is level with `main`; nothing is
   pushed between his word and the merge, except bringing `main` in when the branch is behind it (D1742, D78, D1746).
 - Then carry it the whole way without checking in — **open the steps for how to read each:** `main`'s own run green →
-  a READY Production deployment whose commit holds the merge → one notification, with the link. A green check is not
-  done, and a merged pull request is not done (D143).
+  the GitHub link rebuilt from the merge → a READY Vercel Production deployment holding the merge → one notification,
+  with the GitHub link. A green check or a merged pull request is not done (D143). A live build Vercel's daily limit
+  refuses (its own message says so; any other failure is chased) is not waited for: done once the GitHub link shows the
+  merge (the agent's reading), the report saying Vercel is behind; the chat brings it up to date once its limit allows,
+  by the way [VERCEL-CATCH-UP] sets — open until built, nothing pushed to `main` for it meanwhile — no Promote asked of
+  him (D2906, D3353, D3356, D3367).
 - A merge whose every changed file Vercel counts as a note — the notes-only list, and anything under
   `raptor-port/docs/`, a working guide there included (`raptor-port/scripts/vercel-ignore.mjs`) — normally starts no
   build: `main`'s own run green as above, then confirm the skip (`raptor-port/docs/gates-and-deploy.md`, "A notes-only
   push skips its build") and report it merged, without waiting for a new READY; if it builds instead, wait for READY
-  as above (D2032).
+  as above, unless its daily limit refuses it — then as above (D2032, D3353, D3356, D3367).
 - His "merge live" (or "merge now") means his own look is done — never ask him about it again (D1640). If his look
   brings a change — or bringing `main` in to settle a clash changed this branch's own app code — the fix and its
   records are pushed together and his look is asked again (D1742, D1746).
@@ -72,8 +82,8 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   (D596).
 - Come back sooner only for a red check you cannot fix, a genuine question, or a merge he told you to hold. Waiting is
   not a reason — schedule a check-in, never report "still building".
-- His look on his phone is the live look: the live app sits behind his sign-in, and the agent is never given a login
-  to it (D143).
+- His look on his phone is on the GitHub links, a job's preview then the main link; Vercel sits behind his sign-in,
+  never given to the agent (D143, D2906, D3353, D3356, D3367).
 
 ## The checks
 
@@ -81,14 +91,11 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   full check; on his PC run only the tests of what you change and the build the walk drives (D1086, D1089, D902). A
   branch with no pull request, or one based on another branch, starts no checks. GitHub's machines download the
   project without the walks' pictures, which no check reads (D1091).
-- Nothing merges until GitHub's run on the branch's last pushed commit is green and he has said "merge live" (notes
-  only: the rule above); a red run is fixed before his look is asked for (D1086, D151).
-- Once the repo is private again the full check is back on his PC and his runner restarts — read the steps first (D89,
-  D106, D1530).
-- **Before the full unit suite, a browser-test run of more than one file, the Tracker smoke or a fanned-out walk, open
-  the steps and take the checks lock.** Anything else that builds — even one browser-test file — waits until the lock
-  is free; one unit test file, a typecheck or one walk script on a build already served needs none. Held: wait, never
-  start alongside. Release a lock you took the moment the run ends, pass or fail; a stale lock: the steps (D228).
+- Nothing merges until GitHub's run on the branch's last pushed commit is green and the rules above allow the merge
+  (§"Push" and "merge live", D4063). Fix a red run before asking for his look (D1086, D151).
+- Once the repo is private again — at the handover to his IT side, not before (D3904) — the full check is back on his
+  PC and his runner restarts — read the steps first (D89, D106, D1530).
+- **His PC is shared by booked places. Open the steps before a heavy check, a walk, a browser test or an install** ([PC-PLACES], D228, D3994, D4000). Heavy checks go to GitHub first. On his PC the full unit suite, several test files together, Tracker smoke, speed check and probes run alone through `gatelock.mjs exec`, or `run` for the whole gate set. Never take the checks lock by hand. To keep the PC from the first heavy check to the last, give `exec` the checks as one command. The launcher releases the lock when its command ends, pass or fail. For a stale lock follow the steps. The merge lock is unchanged (D4030, D4032, D4081, D4184, D4224, D4225). Walks, including fanned-out walks, and single-file browser tests book places for their browsers, with room held back. Builds, one unit test file and installs count as light jobs and never queue behind a walk unless a heavy check is already waiting for it, in which case new light jobs wait or are refused until that check finishes (D4186). A typecheck alone and work needing no place are never held or counted. A finished desktop walk script goes by itself to GitHub's Windows machines if the expected wait is over about 2½ minutes or unknown, by the steps' send command (D3993). During the changeover an older branch's heavy run could overlap a walk. A browser started outside the usual routes may go uncounted (D4020, D4021).
 - A guard refuses a full run without the lock, a build while another chat holds it, a push that would land on `main`
   and a push while that branch's checks run ([PUSH-LOCK-GUARD], D976). It is a backstop, not the rule: every rule here
   is kept by hand all the same.
@@ -96,10 +103,10 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   change and what you will leave — and settle the overlap at once; answer the same when asked, and repeat what you
   promised in your own `HANDOFF.md` block (how to compare the branches and reach the other chat: the steps); the
   merge order and "merge live" stay his, and a
-  chat never merges for another (D302, D60, D78, D1746; notes only: D1407, D1737, D1980).
-- Docs-only changes skip the gates, not the Docs guard, and not his word: only a change of notes merges by itself; a
-  rule that governs the agent, a hook, a setting, a working guide or a workflow merges only on his "merge live"
-  (D1407, D1737, D1980). A pull request that mixes code and docs runs everything (D151).
+  chat never merges for another (D302, D60, D78, D1746; notes only: D1407, D4072, D3603, D1980, D4230).
+- Docs-only changes skip the gates. The Docs guard still runs. Only notes may merge by themselves, under the rule
+  above (D4230). A rule that governs the agent, a hook, a setting, a working guide or a workflow still needs his
+  "merge live" (D1407, D4072, D3603, D1980, D4230). A pull request that mixes code and docs runs everything (D151).
 
 ## Pull requests
 

@@ -32,7 +32,7 @@ import { toast } from './toast'
 import { HIST } from '../state/history'
 import { useVersion, useUndoVersion } from './useStore'
 import { ViewWeek } from './ViewWeek'
-import { legendHTML } from './html'
+import { legendHTML, timeLegendHTML } from './html'
 import { routeClick, routeOpenKey, routeMenuKey } from './interactions'
 import { routeFocusOut, routeFocusIn, routeKeyDown, routeReportingInput, enteredOnAnother } from './textedit'
 import { SCHED_MOVE_WORDS } from '../state/typing-hold'
@@ -177,19 +177,35 @@ export function Shell() {
   /* one delegated click listener, exactly as the reference wires it — plus
      the sign-off change listener and right-click-to-clear */
   useEffect(() => {
+    /* his D3297 (4 Dec 26, [BANNER-OLD-FINDS]): View-only's day drop-down — on a published day the issued / working one
+       (`data-vwork`), on a day not yet published that has plans the plans one (`data-dver`) — keeps the keys after a
+       pick made BY THE KEYS: the pick redraws the day and the drop-down with it, so the new one is given the keys and a
+       second arrow moves on. Read before the redraw. A pick by mouse or finger is left as it was — no keys put back (the
+       fix read's F2). Which drove the pick is the last press the PAGE saw: a key, or a pointer — the browser's own
+       `:focus-visible` cannot say, as Chromium counts a clicked drop-down as the keys' (measured 4 Dec 26). Its limit
+       (the second fix read's F2): presses inside the browser's OPEN list never reach the page, so the press that opened
+       it decides — opened by the mouse then picked by Down and Enter, the keys are not put back; opened by Alt+Down
+       then picked by a click, they are. */
+    let byKeys = false
+    const keyed = () => { byKeys = true }, pointed = () => { byKeys = false }
+    const keysBack = (el: HTMLSelectElement, attr: string) => {
+      if (!byKeys || document.activeElement !== el || !el.closest('#vWeek')) return () => {}
+      const key = el.getAttribute(attr)
+      return () => requestAnimationFrame(() => (document.querySelector(`#vWeek select[${attr}="${key}"]`) as HTMLElement | null)?.focus({ preventScroll: true }))
+    }
     const onChange = (e: Event) => {
       /* the per-day version dropdown lives in the same string-built day head as
          the sign-off selects, so it routes through the same document listener.
          Pure view state — no histPush: previewing is looking, not editing. */
       const dv = (e.target as HTMLElement).closest('select[data-dver]') as HTMLSelectElement | null
       if (dv) {
-        const v = dv.value
+        const v = dv.value, back = keysBack(dv, 'data-dver')
         /* every option value is now a STRING the resolver understands: a verId
            (`iso#seq`, incl the Original `iso#0`) or a 'd:<id>' draft preview.
            'live' clears the preview; everything else is kept verbatim (P2-04 —
            no numeric coercion of a verId). */
         setDayPreview(+dv.dataset.dver!, v === 'live' ? null : v)
-        notify(); return
+        notify(); back(); return
       }
       /* the view page's issued-vs-working picker on a PUBLISHED day (owner,
          15 Aug 26) — its own attribute and its own VWORK state, never DPREV,
@@ -197,8 +213,10 @@ export function Shell() {
          Same no-histPush reasoning: choosing what to look at is not an edit. */
       const vw = (e.target as HTMLElement).closest('select[data-vwork]') as HTMLSelectElement | null
       if (vw) {
+        const back = keysBack(vw, 'data-vwork')   // his D3297: see keysBack above
         toggleViewWork(+vw.dataset.vwork!, vw.value === 'working')
-        notify(); return
+        notify(); back()
+        return
       }
       const sel = (e.target as HTMLElement).closest('select[data-sign]') as HTMLSelectElement | null
       if (!sel) return
@@ -209,7 +227,9 @@ export function Shell() {
       /* THE WRITE IS ui/oilsign.ts's (moved there whole, 22 Nov 26): on a day with an input whose OIL question nobody has
          answered, a name picked here is HELD and the day's OIL list opens first (his D2294, D2299) — the box goes back
          to what is written, and the list's Save or Later writes the name by that same path */
-      if (signPick(di, sel.dataset.sign!, sel.value) === 'held') { sel.value = signNow(di, sel.dataset.sign!); notify() }
+      /* …and a name refused because an item is missing a time ([END-TIME-GUARD], D2612) goes back the same way: nothing
+         was written */
+      if (signPick(di, sel.dataset.sign!, sel.value) !== 'signed') { sel.value = signNow(di, sel.dataset.sign!); notify() }
       HOOKS.reflow()   // histPush is INSIDE the sched.sign command (ui/oilsign.ts writeSign)
     }
     /* right-click a filled slot in edit mode → clear it (reference verbatim,
@@ -260,6 +280,8 @@ export function Shell() {
     document.addEventListener('keydown', routeKeyDown)
     document.addEventListener('keydown', routeOpenKey)
     document.addEventListener('keydown', routeMenuKey)
+    document.addEventListener('keydown', keyed, true)
+    document.addEventListener('pointerdown', pointed, true)
     const dragOff = initDrag()
     const panOff = initPan()
     return () => {
@@ -273,6 +295,8 @@ export function Shell() {
       document.removeEventListener('keydown', routeOpenKey)
       document.removeEventListener('keydown', routeMenuKey)
       document.removeEventListener('focusin', routeFocusIn)
+      document.removeEventListener('keydown', keyed, true)
+      document.removeEventListener('pointerdown', pointed, true)
       dragOff()
     }
   }, [])
@@ -485,7 +509,8 @@ export function Shell() {
               page simply unmounts with the outgoing session. */}
           {/* through the ONE logout (ui/logout.ts), which asks the Tracker about
               unsaved chart edits first (D129) */}
-          <button className="abtn ghost" id="logout" onClick={() => { void logOut() }}>Logout</button>
+          {/* (none in the Power Apps build — Microsoft's player signs in and out there: powerapps/signin.ts, the plan's T2) */}
+          {import.meta.env.MODE === 'powerapps' ? null : <button className="abtn ghost" id="logout" onClick={() => { void logOut() }}>Logout</button>}
           {/* The role indicator, at the FAR RIGHT of the bar, after every other
               control (owner, 22 Aug 26), styled as one of the .abtn buttons; hidden on a
               phone (the drawer's Account row names him there). Since [ACCOUNTS]
@@ -640,7 +665,7 @@ export function Shell() {
           <ALPanel />
           <details className="legendbox" id="eLegendBox">
             <summary className="legend-sum">Legend — colours &amp; flags</summary>
-            <div className="legend" id="eLegend" dangerouslySetInnerHTML={{ __html: legendHTML() }} />
+            <div className="legend" id="eLegend" dangerouslySetInnerHTML={{ __html: legendHTML() + timeLegendHTML() }} />
           </details>
           <div className="edit-board">
             <EditWeek />

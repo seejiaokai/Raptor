@@ -454,6 +454,35 @@
 .airrow .adot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:0 0 7px}
 .airrow input{flex:1;background:var(--bg);border:1px solid var(--edge);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:12px;padding:5px 8px;border-radius:7px}
 .airrow .del{background:none;border:none;color:var(--ink-3);cursor:pointer;font-size:14px}
+/* A LINE AN AMENDMENT TOOK AWAY IS A DOT IN THE GAP IT LEFT (his D3279, 4 Dec 26 — his own idea, card G of the look page,
+   "Yes, build G"; replacing D3278's kept 34px row). Its element stays where the line stood (Modals.tsx AirPop), but takes
+   no room, so the list closes up on ✕ as any list does; its empty mark span is drawn as a 6px dot in the amendment's
+   colour, at the words' start, in the middle of the 6px gap the row above leaves (its margin-bottom) — a hollow ring
+   while the removal waits, filled once out, newest or older alike, the colour saying which. Several removed from one gap
+   stand side by side, 10px apart (his "2 dots"): each element carries its place in the run as --trk. The amendment
+   look's short deleted mark (its `:empty` ::after) and the old row's bullet are not drawn; the id outweighs those rules.
+   Look only (D3279, kept in [AL-MARK-GAPS] and the plan): the sizes, the place, the read list's row below. */
+#airBody .airrow.trgone{position:relative;height:0;min-height:0;margin:0;padding:0;overflow:visible}
+#airBody .trgone .adot{display:none}
+#airBody .airrow.trgone > span:is([data-alc],[data-aln]){position:absolute;left:calc(22px + var(--trk,0) * 10px);top:-6px;width:6px;height:6px;
+  border-radius:50%;box-sizing:border-box;text-decoration:none;pointer-events:none}
+/* the fill and the ring by the mark itself, never in the place rules: a waiting dot carries data-aln and never data-alc,
+   so no rule that fills can reach it (the walk of 5 Dec 26 found the place rules' fill outweighing the ring's
+   transparent — every waiting dot painted solid; held by traffic-gone-row-css.test.ts) */
+#airBody .trgone > span[data-alc]{background:var(--alc)}
+#airBody .trgone > span[data-aln]{background:transparent;border:1.5px solid var(--alc)}
+#airBody .trgone > span:is([data-alc],[data-aln])::after{content:none}
+/* the read list's lines have no gap — a wrapped line starts under its bullet — and nothing there is pressed, so the dot
+   has a thin 10px row of its own at the words' start; the dots after it in the same run share that row */
+#airBody .airview > .trgone{position:relative;display:block;height:10px}
+#airBody .airview > .trgone.trrun{height:0}
+#airBody .airview > .trgone > span:is([data-alc],[data-aln]){position:absolute;left:calc(15px + var(--trk,0) * 10px);top:2px;width:6px;height:6px;
+  border-radius:50%;box-sizing:border-box;text-decoration:none;pointer-events:none}
+#airBody .airview > .trgone.trrun > span:is([data-alc],[data-aln]){top:-8px}
+/* EVERY LINE REMOVED (his D3335, 5 Dec 26 — card J, look only): indented above the sentence, the dots read as "…", so
+   with no line left they start where the sentence under them starts, on both lists; the rules above weigh less */
+#airBody:not(:has(> .airrow:not(.trgone))) > .airrow.trgone > span:is([data-alc],[data-aln]){left:calc(var(--trk,0) * 10px)}
+#airBody .airview:not(:has(> div:not(.trgone))) > .trgone > span:is([data-alc],[data-aln]){left:calc(var(--trk,0) * 10px)}
 .airpop-foot{padding:10px 15px;border-top:1px solid var(--edge);display:flex;gap:8px;align-items:center}
 /* a name the slot's rules bar: still selectable, clearly not the default */
 /* ---- day details panel ---- */

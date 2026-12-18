@@ -1,0 +1,74 @@
+import {watch,writeFileSync,openSync,closeSync,readSync,statSync} from 'node:fs'
+import {basename} from 'node:path'
+import {StringDecoder} from 'node:string_decoder'
+import {setTimeout as wait} from 'node:timers/promises'
+import {run} from '../s/trial.mjs'
+import {append,read,names,bounded,psArgs} from './support.mjs'
+
+const [dir,copy,seconds]=process.argv.slice(2), c=basename(dir), rec=dir+'/rec/'
+const {started}=JSON.parse(read(rec+'case.json')), end=Date.now()+Number(seconds)*1000
+const log=(stream,row)=>append(rec+stream+'.jsonl',row)
+const error=e=>log('errors',{t:Date.now(),error:String(e)})
+const watcher=watch(dir,{recursive:false},(type,name)=>log('watch',{t:Date.now(),type,name}))
+watcher.on('error',error)
+const options={cwd:copy,quiet:true}
+const census=run('A',c,'_census','powershell.exe',psArgs('census.ps1',started,rec,process.pid,end),options)
+let finished=false
+census.then(r=>{finished=true; if(r.code!==0 || !read(rec+'STOP')) error('census exit '+r.code)})
+writeFileSync(rec+'self.json',JSON.stringify({pid:process.pid,census:census.pid,started,end}))
+const offsets=new Map()
+function tail() {
+  for (const name of names(dir+'/logs').filter(n=>n.endsWith('.txt'))) {
+    const path=dir+'/logs/'+name
+    const state=offsets.get(name) ?? {offset:0,decoder:new StringDecoder('utf8')}
+    const count=statSync(path).size-state.offset
+    if (count<=0) continue
+    const fd=openSync(path,'r')
+    try {
+      const b=Buffer.alloc(count), n=readSync(fd,b,0,count,state.offset)
+      log('tail',{t:Date.now(),name,offset:state.offset,text:state.decoder.write(b.subarray(0,n))})
+      state.offset+=n
+      offsets.set(name,state)
+    } finally {closeSync(fd)}
+  }
+}
+let tPrev=Date.now(), last, nextTail=0, nextStatus=0, reading, first=false, ready=false
+async function status(t0) {
+  const h=run('A',c,'_samples',process.execPath,['scripts/gatelock.mjs','status','--json'],options)
+  let out='',err=''
+  h.proc.stdout.setEncoding('utf8').on('data',s=>out+=s)
+  h.proc.stderr.setEncoding('utf8').on('data',s=>err+=s)
+  const {code}=await bounded(h,15000,'status timeout')
+  log('status',{t0,t1:Date.now(),code,out,err})
+  first=true
+}
+const hard=setTimeout(()=>process.exit(3),Number(seconds)*1000+20000)
+try {
+  while (Date.now()<end && !read(rec+'STOP') && !finished) {
+    const t=Date.now()
+    if (t-tPrev>275) log('gaps',{tPrev,t,ms:t-tPrev})
+    const locks=names(dir).filter(n=>n.includes('lock')).sort()
+    if (last!==JSON.stringify(locks)) {
+      log('lock',{tPrev,t,names:locks}); last=JSON.stringify(locks)
+    }
+    tPrev=t
+    if (t>=nextTail) {tail(); nextTail=t+100}
+    if (t>=nextStatus && !reading) {
+      nextStatus=t+2000
+      reading=status(t).then(()=>{reading=null},e=>{error(e);finished=true})
+    }
+    if (!ready && first && read(rec+'census.jsonl').includes('"TICK"')) {
+      writeFileSync(rec+'READY',String(t)); ready=true
+    }
+    await wait(Math.max(1,t+25-Date.now()))
+  }
+  if (!read(rec+'STOP')) error('early stop or recorder deadline')
+} catch(e) {error(e)}
+finally {
+  watcher.close()
+  writeFileSync(rec+'STOP','stop')
+  try { await bounded(Promise.all([reading,census]),16000,'recorder drain'); tail() } catch(e) {error(e)}
+  writeFileSync(rec+'END',String(Date.now()))
+  clearTimeout(hard)
+  process.exit(read(rec+'errors.jsonl') ? 3 : 0)
+}

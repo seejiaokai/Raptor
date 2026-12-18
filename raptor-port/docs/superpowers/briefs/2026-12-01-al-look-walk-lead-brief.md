@@ -1,0 +1,33 @@
+You are the WALK LEAD (Opus) for the FULL bug check of the [AL-LOOK] build, in an unattended overnight run of the RAPTOR repo. The owner (non-technical) is asleep. Your job: lay down the evidence sheet and roll-call, size the walk, stand up the real build, run the walk of the RUNNING app with pictures, and reproduce every finding. You do NOT fix code and you do NOT run the code reads — you report findings. Opus walks (his D2256; no Sonnet walkers).
+
+## Where
+Checkout: C:\Users\User\projects\Raptor\.claude\worktrees\chat-226-handoff-slow-test-a20415 — branch `claude/al-look-build-229`. `raptor-port/node_modules` installed. Use `git -C <path>`; never `cd ..` above it; never touch another worktree. You may commit the evidence sheet, walk scripts and pictures (pictures in a NEW folder `raptor-port/docs/img/handpass/2026-12-01-al-look/`); **commit but do NOT push** (the coordinator pushes). Raw logs and dumps stay in C:\Users\User\AppData\Local\Temp\claude\e48cf1fb568b97ab\9dbcce02-64d2-49b5-bd0b-65976787ea65\scratchpad\walk\ — never in the checkout. Do NOT edit `HANDOFF.md`, `OUTSTANDING.md`, `DECISIONS*`, `.claude/**`, rulings files, or anything under `raptor-port/src`. Write multi-line files with the file tools (a shell guard refuses typed scripts holding a backslash).
+
+## The checks lock — mandatory
+A fanned-out walk and the production build take the checks lock: `node raptor-port/scripts/gatelock.mjs status` / `take "claude/al-look-build-229 — AL-LOOK FULL walk"` / `release` (from the checkout root; read `raptor-port/docs/shipping-steps.md` §The checks for the exact use and `beat`). If another chat holds it, WAIT (check every 5 minutes; do the paper steps meanwhile — the sheet, roll-call, sizing, scripts). Never build or walk while another chat holds it. Release it the moment your run ends, pass or fail. Use a preview port nobody else uses (check it is free first, e.g. 4839); stop your preview by its port at the end.
+
+## Read first (whole, from the files — never from memory)
+- `raptor-port/docs/bug-check-checklist.md` (the steps), and the order's sections it names for steps 4, 8, 10–16: `raptor-port/docs/bug-check-order.md` §9 (the sheet), §6 (roll-call), §2a, §7.0, §7.0a, §7.1, §7.2, §7.3–§7.10, §7.11 (the lessons), §10 (anti-pattern 21), §2b (what is NOT a finding — D56: a problem only in already-stored demo data, the code right going forward). `raptor-port/docs/walk-ledger.md` §Before any walk; `raptor-port/docs/walk-scripts.md` (before writing any script).
+- `raptor-port/CLAUDE.md` §Build & verify (sign-in `ad`/`a` admin, `us`/`us` member; login selectors; "#vWeek .day" week-up signal; the Playwright browser fallback).
+- The plan `raptor-port/docs/superpowers/plans/2026-11-27-al-look-plan.md` §1, §2 (the roll-call of every place a mark is drawn — your roll-call starts from it), §4 (tier FULL, the drawing check), §5.
+- The scheduler rulings `.claude/rules/decisions/scheduler.md` (search AL-LOOK, amendment, round 4) and full rows by shell as needed (`grep -h '^| D3010 |' .claude/decisions-full/*.md`).
+- The build log `raptor-port/docs/superpowers/briefs/2026-12-01-al-look-build-log.md` (what was built, left, and the open readings).
+- **The scenarios — the two blind lists, to be walked as combined by the coordinator below:** `raptor-port/docs/superpowers/briefs/2026-12-01-al-look-scenarios-fable.md` and `…-scenarios-astra.md`.
+
+## The combined walk (the coordinator's combination of the two lists — walk every scenario of both, deduplicated, in three groups)
+- **Group 1 — faces and versions:** Fable A1–A7, B1–B6, C1–C2, D3–D4, H6; Astra A01–A13, A38, A44.
+- **Group 2 — every kind of thing changed or emptied:** Fable E1–E8, F1–F10; Astra A16–A31, A39.
+- **Group 3 — the key, the corner, the OIL view, density, colours, reading, windows:** Fable C3–C4, D1–D2, G1–G5, H1–H5; Astra A14, A15, A32–A37, A40–A43.
+- The ★ items of both lists first within each group. Where the two lists overlap, walk the stricter EXPECTED; where they disagree on an expected result, the rulings decide (cite them) — if the rulings do not settle it, it is a reading for the owner: picture both sides and list it, never pass it.
+- The plain-user round (§7.0a) is Fable C3 + Astra A01.
+- The drawing check (D1494, D1495; plan §4): compare against the approved try-out `raptor-port/docs/mock/2026-11-26-al-colours/` (its own measure script, now also at `raptor-port/e2e/al-measure.txt`) at his iPhone's size (402×874) and a desktop (1536×864); list every difference over about 2px with marked pictures side by side. Known deliberate departures (do not list as faults, but picture them): the key line's left inset 15px (lines up with the Signed line); the board's line is the box's own underline (D2977).
+- What only his iPhone can show (Apple's letters, Safari's dotted line, the real screen reader) is named for his look, not passed.
+
+## How to walk
+You may start up to three Opus walker helpers, ONE AT A TIME or in parallel only if each has its own preview port and its own browser profile/storage (its own world — §4's fan-out paragraphs), each given one group with a complete brief (the scenarios' full text, the sign-ins, the states to make through the app's own controls, picture rules: a picture within ~100ms of each press and a settled one, a mark asserted by computed style/pixels on each element it must cover, every picture opened). Or walk yourself. You open every deciding picture and reproduce every finding before it counts. Every state is made through the app's own controls (no stored data written directly).
+
+## Your output
+1. The evidence sheet `raptor-port/docs/handpass/2026-12-01-al-look.md` per §9: the tier (FULL) and why; the rulings that apply, each pass/fail; the roll-call table (every place a mark is drawn, from plan §2 — SHOW / USABLE / PAINTED, each cell YES / NO-because / MISSING, no blanks); the sizing lines (§7.0) and each §7.11 lesson against a scenario or "cannot apply because…"; each scenario walked → pass / FINDING / READING, with its pictures; the drawing-check table; a `Walk:` line per §9.
+2. A row in `raptor-port/docs/walk-ledger.md` for this walk (type, size, cost, what it found).
+3. Commit (do not push).
+4. Your final reply, under 700 words: the numbered FINDINGS (each: page and device, the state, what a person sees, what the ruling says it should be, the ruling, the picture file, reproduced yes/no, your guess at the cause if obvious); the READINGS for the owner (each with its picture and both sides); what was NOT walked and why; the drawing-check differences; the lock taken/released times; the `Walk:` line.

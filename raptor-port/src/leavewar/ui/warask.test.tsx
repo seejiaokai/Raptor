@@ -17,7 +17,7 @@ import { openNewPeriod } from '../sync'
 import { peekNewWarAsk, clearNewWarAsk } from './warask'
 import { Topbar } from './Chrome'
 
-/* "+ New period" is the period list's last line since D1244 — no "+ New" button on the row: choosing it opens the
+/* "+ New period" is a line of the period list since D1244 (its first since D2890) — no "+ New" button on the row: choosing it opens the
    new-period window. */
 const chooseNewPeriod = () => fireEvent.change(screen.getByTestId('war-picker'), { target: { value: '\u0000new' } })
 

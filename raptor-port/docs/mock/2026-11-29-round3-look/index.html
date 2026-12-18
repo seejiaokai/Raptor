@@ -1,0 +1,63 @@
+<title>Round 3 words — your look</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one short column — the answers line, then seven small cards (question, example, one picture, A/B). */
+:root{--bg:#f4f6f8;--card:#ffffff;--fg:#14181d;--mute:#56606b;--line:#d9dee4;--accent:#0f7fa6;--rec:#1d6b31;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--f-head:"Space Grotesk","Inter",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1216;--card:#161b21;--fg:#e8edf2;--mute:#9aa6b2;--line:#2a323b;--accent:#4cc3e6;--rec:#8fdca4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1216;--card:#161b21;--fg:#e8edf2;--mute:#9aa6b2;--line:#2a323b;--accent:#4cc3e6;--rec:#8fdca4;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--f-head);font-size:1.35rem;margin:0}
+.top{color:var(--mute)}
+.top b{color:var(--fg)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+h2{font-family:var(--f-head);font-size:1.05rem;margin:0;text-wrap:balance}
+.n{color:var(--accent);margin-right:6px}
+img{border:1px solid var(--line);border-radius:6px;width:100%;height:auto}
+.a{color:var(--rec);font-weight:600}
+q{font-style:italic}
+</style>
+<div class="wrap">
+<h1>Round 3 words — 7 questions</h1>
+<div class="top">Everything else showed as you ruled. One fault was found and fixed.<br>
+<b>Reply in one line, e.g. "all as recommended", or "Q1 A, Q2 B …".</b></div>
+
+<section class="q"><h2><span class="n">Q1</span>Stop naming a man who can no longer sign in?</h2>
+<div>Example: Saber (admin) archives Ranger (member). Outlaw (member) opens a Duty Ranger filed and still reads <q>Only Ranger — who filed it — or an admin can change this.</q></div>
+<img src="img/q1-archived-filer.png" alt="The Duty's window still names Ranger after he was archived">
+<div class="a">A (recommended): drop his name — "Only an admin can change this." It tells the member who to ask.</div>
+<div>B: keep naming him, as today.</div></section>
+
+<section class="q"><h2><span class="n">Q2</span>Same words on the member's award card?</h2>
+<div>Example: Ranger (member) taps a hand award on a closed day and reads <q>Given by an admin — only an admin can change it.</q> Saber's card says <q>Awarded by hand by an admin.</q></div>
+<img src="img/q2-member-closed.png" alt="Ranger's closed-day award card with the old line">
+<div class="a">A (recommended): use "Awarded by hand by an admin." — one award, one sentence.</div>
+<div>B: leave it.</div></section>
+
+<section class="q"><h2><span class="n">Q3</span>Fix the OIL Earn puck hover that names who answered?</h2>
+<div>Example: Saber (admin) answers No for a Duty. A puck still says <q>whoever filed this Duty answered No</q> — untrue; your rule says name nobody.</div>
+<img src="img/q3-puck-hover.png" alt="The puck's hover: whoever filed this Duty answered No to OIL">
+<div class="a">A (recommended): new words, a small job; shown to you first.</div>
+<div>B: leave it for now.</div></section>
+
+<section class="q"><h2><span class="n">Q4</span>"On 2 items" means the same two items?</h2>
+<div>Example: Saber hides Ranger's clash between a VL BFM and a Sim. Ranger is then moved to a third line that also clashes — a new warning shows.</div>
+<div class="a">A (recommended): yes, the same two — a clash with a new line is news.</div>
+<div>B: any two items — the new clash stays hidden too.</div></section>
+
+<section class="q"><h2><span class="n">Q5</span>Add "the same" to your ✕ hover?</h2>
+<div>Your words: <q>…when the same man is on 2 items…</q> → <q>…when the same man is on the same 2 items…</q> (a fresh Fable's suggestion).</div>
+<div class="a">A (recommended): add it, if Q4 is A.</div>
+<div>B: keep your words.</div></section>
+
+<section class="q"><h2><span class="n">Q6</span>A credit given by a tap in OIL Earn</h2>
+<div>Example: Saber taps Ranger's puck to credit him, then publishes. Ranger's card reads <q>Worked out by the app from an accepted duty input.</q></div>
+<div class="a">A (recommended): leave it — the OIL still comes from the published day.</div>
+<div>B: give it its own sentence, shown to you first.</div></section>
+
+<section class="q"><h2><span class="n">Q7</span>One man in two seats of one flight</h2>
+<div>Example: Ranger is put in two seats of one VL BFM by mistake. The hover says "2 items", though it is one flight.</div>
+<div class="a">A (recommended): leave it — a slip fixed in seconds.</div>
+<div>B: give it its own words.</div></section>
+</div>

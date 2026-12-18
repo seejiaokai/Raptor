@@ -123,7 +123,10 @@ const URL = process.env.PORT_URL || 'http://localhost:4173/'
       applyDrop(s, bx.left + 5, bx.top + 5)
       await new Promise(r => setTimeout(r, 60))
       const t = document.getElementById('toastEl')
-      return t && /Already in that seat/.test(t.textContent) ? 'told' : 'silent'
+      /* RE-POINTED 12 Dec 26 ([PROBES-ADAPTED-RED]) — owner D2521 (the words pass, round 4): the note names the man,
+         "Ranger — already in that seat", as the tap's does; the old "Already in that seat" is gone (ui/noteswords.test.ts) */
+      const want = `${PEOPLE[slotVal(s.dataset.slot)].cs} — already in that seat`
+      return t && t.textContent.trim() === want ? 'told' : `silent (${t ? t.textContent.trim() : 'no note'})`
     })
     T('B6 · a drop back onto the same seat reports it', told, 'told')
     await p.close(); await ctx.close()

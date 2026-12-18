@@ -352,3 +352,27 @@ describe('W26 — a "+ Wave" template mints an ordinary wave whose own kind driv
     } finally { delWaveTpl(t.id) }
   })
 })
+
+/* ── Held-by-tests cases (chat A279, 5 Dec 26, D3306 / D3307): each holds one claim of a rulings-page line whole; docs/held-by-tests.md names them ── */
+describe('W20, the cases it left out — BB standing by, B typed, a row ticked by hand (D516, D1042, D1043, D1044)', () => {
+  it('D516 — BB standing by is not flying load: a seated BB row with nothing typed counts no sortie and no formation', () => {
+    const bb: any = makeStandalone('bb'); add(TUE, bb); bb.formations[0].aircraft[0].p = 'split'
+    const I = computeInsights()
+    expect([I.sorties, I.forms], 'BB standing by is not flying load').toEqual([0, 0])
+  })
+  it('D1043 D1044 — an SC line with only its B typed flies: both seated rows count, the SPARE included, as one formation', () => {
+    const w: any = makeStandalone('sc'); add(TUE, w)
+    const am = w.formations[0]; am.aircraft[0].p = 'bane'; am.aircraft[2].p = 'stiff'
+    am.br = '06:15'
+    const I = computeInsights()
+    expect([I.sorties, I.forms], 'B typed: the line flies — two sorties, one formation').toEqual([2, 1])
+  })
+  it('D1043 — a standby row ticked "Flies" by hand counts, that row only: one sortie, one formation, the unticked MAIN beside it none', () => {
+    const w: any = makeStandalone('sc'); add(TUE, w)
+    const pm = w.formations[1]; pm.aircraft[0].p = 'bane'; pm.aircraft[2].p = 'stiff'; pm.aircraft[2].fly = true
+    const I: any = computeInsights()
+    expect([I.sorties, I.forms], 'set-up: one sortie, one formation').toEqual([1, 1])
+    /* WHO is counted (Astra 5): the totals alone stay [1, 1] if the wrong seated row counts instead */
+    expect(I.flyers.map((p: any) => [p.id, p.n]), 'the ticked row counts, and only it: its man flies once, the unticked MAIN’s man not at all').toEqual([['stiff', 1]])
+  })
+})

@@ -1,0 +1,364 @@
+/* THE GITHUB LINK'S PUBLISH STEP — his D3353, D3356, [PAGES-FOLLOWS-MAIN]. Against a throwaway bare repository standing
+ * in for GitHub: the main build and each preview land in their own place and never wipe each other, a closed pull
+ * request's folder goes, the branch stays one commit, and two publishes racing each other both survive.
+ *
+ * Run alone: node --test raptor-port/scripts/pages-publish.test.mjs */
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { tmpdir } from 'node:os'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { publish, slotDir, BRANCH, mainLinkGo } from './pages-publish.mjs'
+
+const noSleep = () => {}
+
+function world() {
+  const root = mkdtempSync(join(tmpdir(), 'pages-publish-test-'))
+  const remote = join(root, 'remote.git')
+  execFileSync('git', ['init', '-q', '--bare', remote])
+  const build = (name, files) => {
+    const d = join(root, name)
+    for (const [p, text] of Object.entries(files)) { mkdirSync(dirname(join(d, p)), { recursive: true }); writeFileSync(join(d, p), text) }
+    return d
+  }
+  const g = (...a) => execFileSync('git', ['--git-dir', remote, ...a], { encoding: 'utf8' }).trim()
+  const files = () => g('ls-tree', '-r', '--name-only', BRANCH).split('\n').filter(Boolean).sort()
+  const read = p => g('show', BRANCH + ':' + p)
+  return { root, remote, build, g, files, read, done: () => rmSync(root, { recursive: true, force: true }) }
+}
+
+test('a slot names a place on the site, nothing else', () => {
+  assert.equal(slotDir('main'), '')
+  assert.equal(slotDir('pr-912'), 'pr/912')
+  for (const bad of ['', 'pr-0', 'pr-', 'pr-01', 'pr-1/..', '../x', 'PR-1', 'pr-12345678', 'gh-pages'])
+    assert.throws(() => slotDir(bad), bad)
+})
+
+test('main at the root, previews in their own folders, none wiping another', () => {
+  const w = world()
+  try {
+    const main1 = w.build('main1', { 'index.html': 'MAIN 1', 'assets/a.js': 'a1', 'page-files.json': '{}' })
+    assert.equal(publish({ remote: w.remote, slot: 'main', dist: main1, sleep: noSleep }), 'pushed')
+    assert.deepEqual(w.files(), ['.nojekyll', 'assets/a.js', 'index.html', 'page-files.json'])
+
+    const pr5 = w.build('pr5', { 'index.html': 'PR 5', 'assets/b.js': 'b' })
+    publish({ remote: w.remote, slot: 'pr-5', dist: pr5, sleep: noSleep })
+    const pr6 = w.build('pr6', { 'index.html': 'PR 6' })
+    publish({ remote: w.remote, slot: 'pr-6', dist: pr6, sleep: noSleep })
+    assert.equal(w.read('index.html'), 'MAIN 1')
+    assert.equal(w.read('pr/5/index.html'), 'PR 5')
+    assert.equal(w.read('pr/6/index.html'), 'PR 6')
+
+    /* a new main build: old root files go, the previews stay */
+    const main2 = w.build('main2', { 'index.html': 'MAIN 2', 'assets/c.js': 'c' })
+    publish({ remote: w.remote, slot: 'main', dist: main2, sleep: noSleep })
+    assert.deepEqual(w.files(), ['.nojekyll', 'assets/c.js', 'index.html', 'pr/5/assets/b.js', 'pr/5/index.html', 'pr/6/index.html'])
+
+    /* a preview rebuilt replaces only its own folder */
+    const pr5b = w.build('pr5b', { 'index.html': 'PR 5 again' })
+    publish({ remote: w.remote, slot: 'pr-5', dist: pr5b, sleep: noSleep })
+    assert.equal(w.read('pr/5/index.html'), 'PR 5 again')
+    assert.ok(!w.files().includes('pr/5/assets/b.js'), 'its old files go')
+    assert.equal(w.read('index.html'), 'MAIN 2')
+
+    /* a closed pull request's folder goes; the last one going takes pr/ with it */
+    publish({ remote: w.remote, slot: 'pr-5', remove: true, sleep: noSleep })
+    publish({ remote: w.remote, slot: 'pr-6', remove: true, sleep: noSleep })
+    assert.deepEqual(w.files(), ['.nojekyll', 'assets/c.js', 'index.html'])
+
+    /* the branch is one commit, never a growing history */
+    assert.equal(w.g('rev-list', '--count', BRANCH), '1')
+    /* the same build again changes nothing */
+    assert.equal(publish({ remote: w.remote, slot: 'main', dist: main2, sleep: noSleep }), 'unchanged')
+  } finally { w.done() }
+})
+
+test('two publishes racing: the later push is refused and retried from the branch as it now stands', () => {
+  const w = world()
+  try {
+    publish({ remote: w.remote, slot: 'main', dist: w.build('m', { 'index.html': 'MAIN' }), sleep: noSleep })
+    const pr7 = w.build('pr7', { 'index.html': 'PR 7' })
+    const pr8 = w.build('pr8', { 'index.html': 'PR 8' })
+    /* while pr-7's publish is between its fetch and its push, pr-8's lands */
+    const r = publish({
+      remote: w.remote, slot: 'pr-7', dist: pr7, sleep: noSleep,
+      beforePush: () => publish({ remote: w.remote, slot: 'pr-8', dist: pr8, sleep: noSleep }),
+    })
+    assert.equal(r, 'pushed')
+    assert.equal(w.read('pr/7/index.html'), 'PR 7')
+    assert.equal(w.read('pr/8/index.html'), 'PR 8', 'the other publish is not lost')
+    assert.equal(w.read('index.html'), 'MAIN')
+
+    /* the lease is what saved it: with one attempt only, the racing push is refused outright, never forced over */
+    const pr9 = w.build('pr9', { 'index.html': 'PR 9' })
+    const pr10 = w.build('pr10', { 'index.html': 'PR 10' })
+    assert.throws(() => publish({
+      remote: w.remote, slot: 'pr-9', dist: pr9, attempts: 1, sleep: noSleep,
+      beforePush: () => publish({ remote: w.remote, slot: 'pr-10', dist: pr10, sleep: noSleep }),
+    }), /kept moving/)
+    assert.equal(w.read('pr/10/index.html'), 'PR 10')
+    assert.ok(!w.files().includes('pr/9/index.html'))
+  } finally { w.done() }
+})
+
+test('refuses a build with no index.html, a build holding pr/, and removing the main link', () => {
+  const w = world()
+  try {
+    assert.throws(() => publish({ remote: w.remote, slot: 'main', dist: w.build('e', { 'a.js': 'x' }), sleep: noSleep }), /index\.html/)
+    assert.throws(() => publish({ remote: w.remote, slot: 'main', dist: join(w.root, 'nowhere'), sleep: noSleep }), /no build folder/)
+    assert.throws(() => publish({ remote: w.remote, slot: 'main', dist: w.build('p', { 'index.html': 'x', 'pr/1/index.html': 'y' }), sleep: noSleep }), /keeps for itself/)
+    assert.throws(() => publish({ remote: w.remote, slot: 'main', remove: true, sleep: noSleep }), /never removed/)
+    /* nothing was pushed by any of them */
+    assert.throws(() => w.g('rev-parse', '--verify', 'refs/heads/' + BRANCH))
+  } finally { w.done() }
+})
+
+test('the preview workflow: notes-only told by the main checks\' own helper, every close runs, no preview without its own data', () => {
+  const here = dirname(fileURLToPath(import.meta.url))
+  const yml = readFileSync(join(here, '..', '..', '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
+  /* no path filter: it would skip the closing event of a notes-only pull request and leave its preview up */
+  assert.doesNotMatch(yml, /paths-ignore|paths:/)
+  assert.match(yml, /node raptor-port\/scripts\/ci\/checks-passed\.mjs changes/)
+  /* the preview is refused unless its page's own entry file carries the separation code itself (dataspace.ts's
+     installer) and its own space — never the build setting alone: Vite writes `VITE_DATA_SPACE:` into every bundle
+     built with it, wherever main.tsx passes import.meta.env whole, separation code or not (the code reads of chat 293,
+     Opus and Fable, each blind) */
+  assert.doesNotMatch(yml, /grep -q "VITE_DATA_SPACE:/)
+  assert.match(yml, /grep -q 'would not let the' "dist\/\$entry"/)
+  assert.match(yml, /grep -q "pr-\$PR" "dist\/\$entry"/)
+  /* the main link's decision is made by the one tested function (mainLinkGo, below) */
+  assert.match(yml, /pages-publish\.mjs --main-go/)
+  assert.match(yml, /repos\/\$REPO\/commits\/main/)
+})
+
+test('the main link: the checked commit, or main\'s newest when only notes came after it — never an older build, never an unchecked app change (Opus F1, Fable F1, Astra 3 and 4)', () => {
+  const A = 'a'.repeat(40), B = 'b'.repeat(40)
+  const cmp = (status, files) => ({ status, files: files.map(filename => ({ filename })) })
+  /* main's newest commit is the one whose checks passed: published */
+  assert.deepEqual(mainLinkGo({ runSha: A, tipSha: A }), { go: true, sha: A })
+  /* a notes-only merge landed while the checks ran (it starts no run of its own): main's newest is published — the
+     same app as the checked commit; before this fix the main link stayed on the build before A */
+  assert.deepEqual(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('ahead', ['HANDOFF.md', '.claude/rules/decisions/how-we-work.md']) }), { go: true, sha: B })
+  /* an app change after it: that change's own run publishes */
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('ahead', ['raptor-port/src/main.tsx']) }).go, false)
+  /* a late re-run of an older check never puts an older build back (Fable's scenario 16) */
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('behind', []) }).go, false)
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('diverged', ['HANDOFF.md']) }).go, false)
+  /* GitHub lists at most 300 files: a list that long is never taken as notes only; nothing read is never notes only */
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('ahead', Array(300).fill('HANDOFF.md')) }).go, false)
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('ahead', []) }).go, false)
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B }).go, false)
+  /* a rebuild by hand with no commit whose checks passed publishes nothing (Astra 3) */
+  assert.equal(mainLinkGo({ runSha: '', tipSha: B }).go, false)
+  /* a code file moved into a notes path is still an app change: GitHub lists a rename by its new name, its old one in
+     previous_filename — read both, as deploy.yml's --no-renames does (chat 294's re-read, Opus F2) */
+  const renamed = { status: 'ahead', files: [{ filename: '.claude/x.ts', previous_filename: 'raptor-port/src/x.ts', status: 'renamed' }] }
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: renamed }).go, false)
+  /* notes changed and then changed back: GitHub's comparison lists nothing, which alone is never read as notes only —
+     but the same contents (one tree, as git names it) is the same build: published (Astra's re-read, chat 294) */
+  const T = 'c'.repeat(40)
+  assert.deepEqual(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('ahead', []), runTree: T, tipTree: T }), { go: true, sha: B })
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('ahead', []), runTree: T, tipTree: 'd'.repeat(40) }).go, false)
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('behind', []), runTree: T, tipTree: T }).go, false)
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('ahead', []), runTree: '', tipTree: '' }).go, false)
+  /* two failed lookups leave the same error text on both sides — never "the same contents" (chat 294's second
+     re-read, Opus F1: gh prints the error body to stdout and skips its -q filter) */
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('ahead', ['raptor-port/src/main.tsx']), runTree: GH_ERR, tipTree: GH_ERR }).go, false)
+})
+
+const GH_ERR = '{"message":"Not Found","documentation_url":"https://docs.github.com/rest/git/commits#get-a-commit-object","status":"404"}'
+
+/* The main-link step's own lines, run in bash with a stand-in `gh` that answers the comparison with an app change and
+   fails both tree lookups as gh does: the step must not write go=true (chat 294's second re-read, Opus F1 — the
+   reader's test, kept). */
+test('pages.yml: the main-link step does not publish an app change when the tree lookups fail', () => {
+  const here = dirname(fileURLToPath(import.meta.url))
+  const repo = join(here, '..', '..')
+  const yml = readFileSync(join(repo, '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
+  const start = yml.indexOf('        run: |\n', yml.indexOf('id: newest')) + '        run: |\n'.length
+  const end = yml.indexOf("      - if: steps.newest.outputs.go == 'true'")
+  const body = yml.slice(start, end).split('\n').map(l => l.replace(/^ {10}/, '')).join('\n')
+  const A = 'a'.repeat(40), B = 'b'.repeat(40)
+  const dir = mkdtempSync(join(tmpdir(), 'pages-main-step-'))
+  try {
+    writeFileSync(join(dir, 'gh'), [
+      '#!/usr/bin/env bash',
+      'case "$2" in',
+      `  */commits/main) echo ${B};;`,
+      `  */compare/*) echo '{"status":"ahead","files":[{"filename":"raptor-port/src/main.tsx"}]}';;`,
+      `  */git/commits/*) echo '${GH_ERR}'; echo 'gh: Not Found (HTTP 404)' >&2; exit 1;;`,
+      `  */actions/workflows/*) echo ${A};;`,
+      'esac', ''].join('\n'), { mode: 0o755 })
+    const out = join(dir, 'out.txt'); writeFileSync(out, '')
+    const script = join(dir, 'step.sh'); writeFileSync(script, body)
+    const binDir = dir.replace(/\\/g, '/').replace(/^([A-Za-z]):/, (_, d) => '/' + d.toLowerCase())
+    execFileSync('bash', [script], {
+      cwd: repo,
+      env: { ...process.env, PATH: binDir + ':' + process.env.PATH, TOKEN: 'x', REPO: 'o/r', SHA: A, GITHUB_OUTPUT: out },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    assert.doesNotMatch(readFileSync(out, 'utf8'), /go=true/)
+    assert.match(readFileSync(out, 'utf8'), /go=false/)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+/* Run one step's own lines in bash, with a stand-in `gh` (any question about a pull request fails — none may be asked
+   since his D3367 — and a main-link world from the other answers) and, where `fakeNode`, a stand-in `node` that only records what the step
+   asked the publish step to do. Returns the step's outputs and the recorded publish calls. */
+function runStep(stepName, env, { fakeNode = true, gh = {} } = {}) {
+  const here = dirname(fileURLToPath(import.meta.url))
+  const repo = join(here, '..', '..')
+  const yml = readFileSync(join(repo, '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
+  const at = yml.indexOf('      - name: ' + stepName + '\n') >= 0 ? yml.indexOf('      - name: ' + stepName + '\n') : yml.indexOf('name: ' + stepName + '\n')
+  assert.ok(at >= 0, 'no step named ' + stepName)
+  const from = yml.indexOf('        run: |\n', at) + '        run: |\n'.length
+  const rest = yml.slice(from)
+  const stop = rest.search(/\n {6}- |\n {2}[a-z-]+:\n/)
+  const body = (stop < 0 ? rest : rest.slice(0, stop)).split('\n').map(l => l.replace(/^ {10}/, '')).join('\n')
+  const dir = mkdtempSync(join(tmpdir(), 'pages-step-'))
+  try {
+    const answers = { main: gh.main || '', compare: gh.compare || '', runs: gh.runs || '', tree: gh.tree || '' }
+    writeFileSync(join(dir, 'gh'), [
+      '#!/usr/bin/env bash',
+      'case "$2" in',
+      `  */pulls/*) echo '{"message":"no pull-request question may be asked (D3367)"}'; exit 1;;`,
+      `  */commits/main) echo '${answers.main}';;`,
+      `  */compare/*) echo '${answers.compare}';;`,
+      `  */git/commits/*) echo '${answers.tree}';;`,
+      `  */actions/workflows/*) echo '${answers.runs}';;`,
+      'esac', ''].join('\n'), { mode: 0o755 })
+    const calls = join(dir, 'calls.txt'); writeFileSync(calls, '')
+    if (fakeNode) writeFileSync(join(dir, 'node'), '#!/usr/bin/env bash\necho "$*" >> "' + calls.replace(/\\/g, '/') + '"\n', { mode: 0o755 })
+    const out = join(dir, 'out.txt'); writeFileSync(out, '')
+    const summary = join(dir, 'summary.txt'); writeFileSync(summary, '')
+    const script = join(dir, 'step.sh'); writeFileSync(script, body)
+    const binDir = dir.replace(/\\/g, '/').replace(/^([A-Za-z]):/, (_, d) => '/' + d.toLowerCase())
+    let failed = false
+    try {
+      execFileSync('bash', [script], {
+        cwd: repo,
+        env: { ...process.env, PATH: binDir + ':' + process.env.PATH, TOKEN: 'x', REPO: 'o/r', GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: summary, ...env },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      })
+    } catch { failed = true }
+    return { failed, out: readFileSync(out, 'utf8'), calls: readFileSync(calls, 'utf8') }
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+}
+
+/* Nothing in the workflow asks GitHub about a pull request any more (his D3367): every preview's folder is published,
+   taken down for a notes-only change, or removed on closing, as the event says. Run as GitHub would run the steps, with
+   a stand-in `gh` that fails any question about a pull request, so a lookup left behind would show. */
+test('pages.yml: no step asks GitHub about a pull request (D3367); each preview change does what its event says', () => {
+  const here = dirname(fileURLToPath(import.meta.url))
+  const yml = readFileSync(join(here, '..', '..', '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
+  assert.doesNotMatch(yml, /\/pulls\/|pull-requests:|--close|closed\.txt|closing note down/)
+  const S = 'e'.repeat(40)
+  /* the closing job takes the folder away, leaving nothing */
+  const closing = runStep('Remove pr/<number>/', { PR: '5' })
+  assert.ok(!closing.failed)
+  assert.match(closing.calls, /--slot pr-5 --remove/)
+  /* the preview's publish, or its notes-only take-down */
+  const name = 'Publish under pr/<number>/ (or take it down when the change is notes only)'
+  /* (the step's summary line then reads the build, which this stand-in has none of: only the call is checked) */
+  assert.match(runStep(name, { PR: '5', SHA: S, CODE: 'true' }).calls, /--slot pr-5 --dist/)
+  assert.match(runStep(name, { PR: '5', SHA: S, CODE: 'false' }).calls, /--slot pr-5 --remove/)
+})
+/* The fallback, run: an older check's run that survived the queue (its own commit says "no": an app change came after
+   it) publishes main's newest checked commit — tested by running the step, not by its words (Astra's second re-read) */
+test('pages.yml: a main-link run whose own commit says no publishes the newest checked commit', () => {
+  const A = 'a'.repeat(40), B = 'b'.repeat(40)
+  const r = runStep('The commit whose checks passed, or main\'s newest when only notes came after it',
+    { SHA: A }, { fakeNode: false, gh: { main: B, compare: '{"status":"ahead","files":[{"filename":"raptor-port/src/main.tsx"}]}', runs: B, tree: '' } })
+  assert.match(r.out, /go=true/)
+  assert.match(r.out, new RegExp('sha=' + B))
+  /* and with no newer checked commit, nothing */
+  const none = runStep('The commit whose checks passed, or main\'s newest when only notes came after it',
+    { SHA: A }, { fakeNode: false, gh: { main: B, compare: '{"status":"ahead","files":[{"filename":"raptor-port/src/main.tsx"}]}', runs: A, tree: '' } })
+  assert.doesNotMatch(none.out, /go=true/)
+})
+
+
+/* A closed pull request's folder goes whole, as a notes-only take-down's does: no note is left in its place (his D3367 —
+   nothing a preview reads about another). A later rebuild of the same number lands as any preview does. */
+test('closing or taking a preview down leaves nothing in its place; a rebuild of the same number lands as before', () => {
+  const w = world()
+  try {
+    publish({ remote: w.remote, slot: 'main', dist: w.build('m', { 'index.html': 'MAIN' }), sleep: noSleep })
+    publish({ remote: w.remote, slot: 'pr-5', dist: w.build('p5', { 'index.html': 'PR 5', 'assets/b.js': 'b' }), sleep: noSleep })
+    publish({ remote: w.remote, slot: 'pr-6', dist: w.build('p6', { 'index.html': 'PR 6' }), sleep: noSleep })
+    publish({ remote: w.remote, slot: 'pr-5', remove: true, sleep: noSleep })
+    publish({ remote: w.remote, slot: 'pr-6', remove: true, sleep: noSleep })
+    assert.deepEqual(w.files(), ['.nojekyll', 'index.html'])
+    publish({ remote: w.remote, slot: 'pr-5', dist: w.build('p5b', { 'index.html': 'PR 5 reopened' }), sleep: noSleep })
+    assert.deepEqual(w.files(), ['.nojekyll', 'index.html', 'pr/5/index.html'])
+  } finally { w.done() }
+})
+
+/* Every job that runs the publish step has fetched every file the step imports: a job fetching only
+   pages-publish.mjs stopped at once on its first import, so a closed pull request's preview (and the saved data the
+   clean-up removes only once that preview is gone) stayed for good (chat 294's re-read, Opus F1). The last checkout
+   before each run line is the one that counts — a later one replaces the files. */
+test('pages.yml: each job that runs the publish step has fetched everything that step imports', () => {
+  const here = dirname(fileURLToPath(import.meta.url))
+  const imports = new Set()
+  const walk = file => {
+    const text = readFileSync(join(here, file), 'utf8')
+    for (const m of text.matchAll(/from '\.\/([^']+)'/g)) {
+      const next = join(dirname(file), m[1]).replace(/\\/g, '/')
+      if (!imports.has(next)) { imports.add(next); walk(next) }
+    }
+  }
+  walk('pages-publish.mjs')
+  assert.ok(imports.has('ci/checks-passed.mjs'))
+  const yml = readFileSync(join(here, '..', '..', '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
+  const jobs = yml.split(/\n {2}(?=[a-z-]+:\n)/).slice(1)
+  let checked = 0
+  for (const job of jobs) {
+    const name = job.slice(0, job.indexOf(':'))
+    let fetched = null
+    for (const step of job.split(/\n {6}- /)) {
+      if (/uses: actions\/checkout/.test(step)) {
+        const list = (step.match(/sparse-checkout: \|\n((?: {12}.*\n?)+)/) || [, '/*'])[1]
+        fetched = list.split('\n').map(s => s.trim()).filter(Boolean)
+      }
+      if (/node raptor-port\/scripts\/pages-publish\.mjs/.test(step)) {
+        checked++
+        assert.ok(fetched, `${name}: runs the publish step with nothing fetched`)
+        for (const f of ['pages-publish.mjs', ...imports]) {
+          const path = '/raptor-port/scripts/' + f
+          const has = fetched.some(p => p === '/*' || p === path || (p.endsWith('/') && path.startsWith(p)))
+          assert.ok(has, `${name}: runs the publish step without ${path}`)
+        }
+      }
+    }
+  }
+  assert.ok(checked >= 4, 'every job that publishes was found')
+})
+
+/* Only one main-link run may wait; a re-run of an older check (or a rebuild by hand) queued behind it replaces it, and
+   that older commit says "no" while an app merge after it waits for its own run — which was just cancelled. So every
+   main-link run that hears "no" for its own commit asks again with the newest main commit whose checks passed: the
+   run that survives the queue publishes the best checked state (chat 294's re-read, Opus F3). */
+test('pages.yml: a main-link run that hears "no" asks again with the newest commit whose checks passed', () => {
+  const here = dirname(fileURLToPath(import.meta.url))
+  const yml = readFileSync(join(here, '..', '..', '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
+  const step = yml.slice(yml.indexOf('id: newest'), yml.indexOf("- if: steps.newest.outputs.go == 'true'"))
+  assert.doesNotMatch(step, /if \[ -z "\$SHA" \]; then\s+SHA=/)
+  assert.match(step, /grep -qx 'go=true'/)
+  assert.match(step, /actions\/workflows\/deploy\.yml\/runs\?branch=main&event=push&status=success/)
+})
+
+test('the files keep their bytes (no line-ending change on the way)', () => {
+  const w = world()
+  try {
+    const text = 'line1\r\nline2\n'
+    publish({ remote: w.remote, slot: 'main', dist: w.build('m', { 'index.html': text }), sleep: noSleep })
+    const out = mkdtempSync(join(tmpdir(), 'pages-bytes-'))
+    try {
+      const blob = execFileSync('git', ['--git-dir', w.remote, 'show', BRANCH + ':index.html'])
+      assert.equal(blob.toString('utf8'), text)
+    } finally { rmSync(out, { recursive: true, force: true }) }
+  } finally { w.done() }
+})

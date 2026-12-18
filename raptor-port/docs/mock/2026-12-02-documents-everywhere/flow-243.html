@@ -1,0 +1,405 @@
+<title>Document Button, Smaller</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: one reading column — open questions first, then each place's steps as a row of pictures, phone or desktop by a switch */
+:root {
+  --bg: #f4f6f8; --panel: #ffffff; --ink: #121821; --muted: #5b6675; --line: #d9dee5;
+  --accent: #1d8fb8; --new: #2f9e5b; --q: #fff6d6; --qline: #e6c650; --chip: #e9edf2;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif; --text: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --panel: #171d24; --ink: #e8edf2; --muted: #98a3b0; --line: #2a333d;
+  --accent: #4fc3e8; --new: #57c97a; --q: #2a2512; --qline: #8a7426; --chip: #222a33; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --panel: #171d24; --ink: #e8edf2; --muted: #98a3b0; --line: #2a333d;
+  --accent: #4fc3e8; --new: #57c97a; --q: #2a2512; --qline: #8a7426; --chip: #222a33; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--text); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 24px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 1.9rem; margin: 0 0 6px; }
+h2 { font-size: 1.35rem; margin: 40px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.1rem; margin: 0 0 4px; }
+p { max-width: 70ch; margin: 6px 0; }
+.lede { color: var(--muted); }
+ul { margin: 6px 0; padding-left: 20px; max-width: 72ch; }
+li { margin: 4px 0; }
+a { color: var(--accent); }
+.q { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+.q.fresh, .fresh { background: var(--q); border-color: var(--qline); }
+.num { font: 700 1rem var(--display); margin-right: 6px; }
+.rec { font-weight: 600; }
+.tag-new { display: inline-block; font: 700 .7rem/1 var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: var(--qline); border-radius: 4px; padding: 3px 6px; margin-right: 6px; vertical-align: 2px; }
+.now li b:first-child { font-family: var(--display); }
+/* the phone / desktop switch, sticky under the host's bar */
+.sw { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; gap: 8px; align-items: center; padding: 8px 0; background: var(--bg); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.sw button { font: 600 .95rem var(--text); padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+.sw button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.sw button:focus-visible, .zoom:focus-visible, #ov button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sw span { color: var(--muted); font-size: .88rem; }
+.flow { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 16px 0; }
+.flow .when { color: var(--muted); }
+.steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 10px; align-items: start; }
+body.dev-d .steps { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+.steps.wide-first > figure:first-child { grid-column: 1 / -1; }
+figure { margin: 0; min-width: 0; }
+figcaption { font-size: .86rem; margin-top: 6px; }
+figcaption b { font-family: var(--display); }
+.zoom { display: block; width: 100%; padding: 0; border: 0; background: #0b0f13; border-radius: 6px; cursor: zoom-in; overflow: hidden; }
+.zoom img { display: block; width: 100%; height: auto; }
+body.dev-p .d, body.dev-d .p { display: none; }
+.settled { color: var(--muted); }
+#ov { position: fixed; inset: 0; z-index: 50; background: rgba(5,8,12,.94); display: flex; flex-direction: column; }
+#ov[hidden] { display: none; }
+#ov .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #e8edf2;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
+#ov .cap { font-size: .9rem; min-width: 0; }
+#ov button { font: 600 1rem var(--text); padding: 8px 18px; border-radius: 8px; border: 1px solid #4a5563; background: #1b232c; color: #e8edf2; cursor: pointer; }
+#ov .img { flex: 1; overflow: auto; padding: 0 max(8px, env(safe-area-inset-left, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)); }
+#ov img { display: block; margin: 0 auto; max-width: none; width: min(100%, 1100px); }
+</style>
+<div class="wrap">
+<h1>The File Window, Step by Step</h1>
+<p class="lede">Drawn as G: Fable’s version of your idea F, as you asked (“assuming we are going with the G idea”). Every picture is the real app with demo people, one tap after another; G’s buttons are drawn in before each picture. Nothing is built yet. Tap any picture to zoom.</p>
+
+<div class="q now fresh">
+  <b>All five answered (4 Dec): “all as recommended”, recorded. Nothing waits here.</b>
+  <ul>
+    <li><b>U</b> A: on the Medical page, Previous and Next go through the section’s entries, card by card. <a href="#qu">U</a></li>
+    <li><b>V</b> B: “Upchit” a row of its own above the others. <a href="#qv">V</a></li>
+    <li><b>W</b> A: a bid’s file change gets the same History line as a leave’s. <a href="#qw">W</a></li>
+    <li><b>X</b> B: Edit input opens the window where that leave is changed. <a href="#qx">X</a></li>
+    <li><b>Y</b> A: the drag window keeps its Document button, as today. <a href="#qy">Y</a></li>
+  </ul>
+  <p>Next: the build plan is updated to these answers, then five short readings of your earlier words come to you before the build.</p>
+  <p class="settled">Answered before, all recorded: T (B, “File 1 of 1” with no arrows), the label’s letters (as drawn), O, P, R and S (“all as recommended”, 4 Dec: R as D on a phone and F on a desktop), N (A, with your correction that ATT C means rest in quarters) and every other question on this page; M is for later, once the file window is built. Next no longer moves: <a href="#still">see it</a>.</p>
+</div>
+
+<div class="sw" role="group" aria-label="Pictures for">
+  <button type="button" id="swP" aria-pressed="true">Phone</button>
+  <button type="button" id="swD" aria-pressed="false">Desktop</button>
+  <span>The same steps, drawn at each size</span>
+</div>
+
+<h2>Five questions before the build (answered 4 Dec: all as recommended)</h2>
+<p>Every picture is the real app with demo people; the new foot you ruled is drawn in (Remove · Edit input · ＋ Add, then “‹ File 1 of 3 ›”, then ‹ Previous · Input 1 of 3 · Next ›). Yellow numbers mark what each caption talks about. Nothing is built yet.</p>
+
+<div class="q" id="qu"><span class="num">U</span><b>The Medical page: what do Previous and Next step through?</b>
+  <p><b>When:</b> in the morning Saber (an admin) opens Inputs → Medical and taps Grit’s card under Medically Down. Grit was on ATT B for three days (one certificate), then went straight onto ATT C (three files). The page shows both entries as one card with 4 files. This happens whenever someone’s medical status changes without a break.</p>
+  <p><b>Today:</b> the card opens one window that pages through all 4 files of both entries (“2 of 4”). Your new foot steps one entry’s files in the small row, so the question is what Previous and Next do here. Your rule of 4 Dec put Previous and Next on every list and kept the Medical page for its own question.</p>
+  <div class="steps" data-s="u-00-page:Today. The Medical page: Grit’s card (1), 4 files across his two entries, and Vector’s (2).|u-01-today:Today. Grit’s card opened: one window over all four files, “2 of 4”."></div>
+  <div class="q"><span class="num">A</span><b>Through the section’s entries, card by card, as on every list.</b>
+    <p>Next goes Grit’s ATT B → Grit’s ATT C → Vector’s OML, and stops at the end of Medically Down. The small row steps the files of the entry shown.</p>
+    <div class="steps" data-s="u-a1-grit-attb:A, step 1. Grit’s ATT B, 10–12 Jul: one file, “Input 1 of 3”. Next (1) goes to his ATT C.|u-a2-grit-attc:A, step 2. Grit’s ATT C, 13–17 Jul: “File 1 of 3” (1) steps its three files; Next (2) goes on to Vector."></div></div>
+  <div class="q"><span class="num">B</span><b>Only through the one card’s entries.</b>
+    <p>Next goes Grit’s ATT B → Grit’s ATT C and stops. To see Vector, close and tap his card.</p>
+    <div class="steps" data-s="u-b-grit-attc:B. Grit’s ATT C, “Input 2 of 2”: Next (1) is grey, the card’s last entry."></div></div>
+  <div class="q"><span class="num">C</span><b>No Previous or Next here: the small row steps every file on the card.</b>
+    <p>As today’s count: the small row reads “File 2 of 4” and runs through both entries’ files; the title changes from ATT B to ATT C as it steps.</p>
+    <div class="steps" data-s="u-c-grit-attc:C. “File 2 of 4” (1) across both entries; no Previous or Next."></div></div>
+  <p class="rec">Recommended: A. It works the way you ruled for every other list, so a scheduler learns one window. Remove and Edit input always act on the entry whose dates are in the title. In C the small row mixes two entries under one count, and Remove would act on whichever entry the file happens to belong to.</p></div>
+
+<div class="q" id="qv"><span class="num">V</span><b>Where does a Pending Upchit card’s “Upchit” button go?</b>
+  <p><b>When:</b> Quill (a member) was on OML 6–9 Jul and is back at work. His card sits under Pending Upchit until he files his upchit. He taps his own card and presses “Upchit” (your rule of 27 Aug: “the user can click on their own puck and upload their document to upchit”). This happens after every medical episode.</p>
+  <p><b>Today:</b> the window’s foot reads Upchit · Edit input · Close. Your new foot’s first row is full (Remove · Edit input · ＋ Add).</p>
+  <div class="steps" data-s="v-00-card:Today. Quill’s card (1) under Pending Upchit.|v-01-today:Today. His card opened: “Upchit” (1) sits beside Edit input and Close."></div>
+  <div class="q"><span class="num">A</span><b>In Edit input’s place, on that card only.</b>
+    <p>Remove · Upchit · ＋ Add. Edit input is not in this window; he would change the entry from the Inputs page.</p>
+    <div class="steps" data-s="v-a-in-place:A. “Upchit” (1) where Edit input stands in every other file window."></div></div>
+  <div class="q"><span class="num">B</span><b>A row of its own above the others, on a Pending Upchit card only.</b>
+    <p>A wide “Upchit” on top; the rows under it are the same as in every other file window.</p>
+    <div class="steps" data-s="v-b-own-row:B. “Upchit” (1) across the top of the foot; Remove · Edit input · ＋ Add unchanged under it."></div></div>
+  <p class="rec">Recommended: B. Filing the upchit is why he opened this card, so it gets the widest button, and Edit input stays where it is everywhere else. With U as A, Previous and Next stay inside Pending Upchit, so every card he steps through there has the same row and nothing jumps.</p></div>
+
+<div class="q" id="qw"><span class="num">W</span><b>Does History record a file change on a bid not yet approved?</b>
+  <p><b>When:</b> Ranger (a member) bids for leave on the Leave War with a leave form attached. Before Saber approves it, Ranger removes that form and adds a different one.</p>
+  <p><b>Today:</b> a file added to or removed from a filed leave writes a line in History: who, when, and the count before and after. A bid still waiting for approval writes nothing. Your 4 Dec rule (“History recording each change”) was given for an approved leave.</p>
+  <div class="steps" data-s="w-01-history:Today. A file added to a filed medical entry: History reads “documents 1 document → 2 documents”, by Saber, with the time (1)."></div>
+  <div class="q"><span class="num">A</span><b>Yes: the same line for a bid.</b><p>Who changed the bid’s files, when, and the count before and after.</p></div>
+  <div class="q"><span class="num">B</span><b>No: leave it as today.</b><p>A bid’s file change writes nothing until the bid is approved.</p></div>
+  <p class="rec">Recommended: A. The approver decides on the paper he saw; the line shows if it changed before he decided, the same as your rule for an approved leave. It adds a line and nothing on screen changes.</p></div>
+
+<div class="q" id="qx"><span class="num">X</span><b>On the Leave War, which window does “Edit input” open?</b>
+  <p><b>When:</b> Saber (an admin) is on the Leave War. He taps Cutter’s name, then the paperclip on Cutter’s leave of 1–3 Dec (filed on the Inputs page, three files), and wants to change the leave’s dates. With the new foot he presses Edit input.</p>
+  <p><b>Today:</b> a file window opened on the Leave War is look-only, with no Edit input. Your two rules of 4 Dec point different ways here: from a list, Edit input opens the Inputs page’s window; from My leave, it opens the leave’s own window on the Leave War.</p>
+  <div class="steps" data-s="x-00-window:Today. Cutter’s window on the Leave War; the paperclip (1) on his leave.|x-01-today:Today. The file window there: look only, “1 of 3”, no Edit input.|x-02-edit-input:The new foot drawn in: Edit input (1). Which window should it open?"></div>
+  <div class="q"><span class="num">A</span><b>The leave’s own window on the Leave War, from every Leave War place.</b>
+    <p>The window a tap on the leave’s day in the grid opens. For a leave filed on the Inputs page, that window only shows its files and says “change it on the Inputs page”, so Saber could not change the dates there.</p>
+    <div class="steps" data-s="x-a-war-window:A. Cutter’s leave in its own Leave War window: its three files, and “change it on the Inputs page”."></div></div>
+  <div class="q"><span class="num">B</span><b>The window where that leave is changed.</b>
+    <p>The Inputs page’s window for a leave filed on the Inputs page; the Leave War’s own window for a bid or a leave placed on the Leave War. Save or Cancel brings him back to the file window, as you ruled.</p>
+    <div class="steps" data-s="x-b-inputs-window:B. The Inputs page’s window for Cutter’s leave: dates, remarks and the Document button, all changeable. (Drawn on the Inputs page; in the build it opens over the Leave War.)"></div></div>
+  <p class="rec">Recommended: B. Edit input should always open somewhere he can make the change; A sends him to a window that tells him to go elsewhere. What it changes: your rule that Edit input on My leave opens the leave’s own Leave War window would not hold for a member’s own leave filed on the Inputs page. That leave would open the Inputs page’s window, where he changes it today.</p></div>
+
+<div class="q" id="qy"><span class="num">Y</span><b>The drag window: keep its Document button?</b>
+  <p><b>When:</b> Saber drags across Ranger’s 21–23 Dec on the Leave War: two bids (21 Dec with one file, 23 Dec with three) and the day between. He drags to deal with them together.</p>
+  <p><b>Today:</b> the window has a Document button. It shows none of the four files the bids already hold. A file added there goes onto every bid and approved leave in the selection when the window closes. Nothing can be taken off there.</p>
+  <div class="steps" data-s="y-01-today:Today. Ranger’s 21–23 Dec picked by a drag; “Document” is empty although his bids hold four files."></div>
+  <div class="q"><span class="num">A</span><b>As today, with the one Document button.</b>
+    <p>A file added here goes onto every leave picked. To take a file off, open that leave’s own file window. The number counts only files added here.</p>
+    <div class="steps" data-s="y-a-file-added:A. One form added (1): it goes onto both bids when the window closes."></div></div>
+  <div class="q"><span class="num">B</span><b>No Document button in the drag window.</b>
+    <p>Files are added and removed only in each leave’s own window.</p>
+    <div class="steps" data-s="y-b-no-button:B. The same window without the Document button."></div></div>
+  <p class="rec">Recommended: A. Attaching one form to several days at once is one reason to drag. Taking a file off stays where you can see which leave it belongs to.</p></div>
+
+<div class="q" id="label"><b>The label, drawn: “‹ File 2 of 3 ›”.</b>
+  <p><b>When:</b> Saber (an admin) opens Cutter’s leave from the Inputs list. It has three files. He taps the small › to see the second.</p>
+  <p>The foot as you ruled it: Remove · Edit input · ＋ Add, then the file row (1), then ‹ Previous · Input 7 of 9 · Next ›. Switch Phone / Desktop above to see each size.</p>
+  <div class="steps" data-s="f10-01-cutter-file1:1. Cutter, the first of his three files. The row reads “File 1 of 3” (1); the small ‹ is grey because no file comes before it.|f10-02-cutter-file2:2. After the small ›. The row reads “File 2 of 3” (1); nothing else has moved."></div>
+  <ul>
+    <li><b>One thing I added, for you to see:</b> “File 2 of 3” is drawn in the same letters and the same width as “Input 7 of 9” under it, so the two counts sit one over the other as a pair. Today the small count uses the app’s typewriter letters.</li>
+    <li>That width also holds “File 10 of 12”, so the arrows never shift as the numbers grow (your earlier rule for this count).</li>
+    <li>The line under the title shows the remark, then the file’s name, as you ruled.</li>
+    <li><b>The words, read by a fresh Fable:</b> keep “File 2 of 3” and “Input 7 of 9” exactly as they are. The bare arrows sit against the word “File” and the worded buttons against “Input”, so nobody has to work out which is which.</li>
+    <li><b>Fable’s one thought, yours to take or leave:</b> the red “Remove” beside “Edit input” could be read as removing the whole leave; “Remove file” and “＋ Add file” would close that. You chose the short words on 4 Dec because the long ones do not fit a small iPhone’s row. I would keep them: the button asks “Remove this file?” before anything goes.</li>
+  </ul></div>
+
+<div class="q" id="qt"><span class="num">T</span><b>A leave with only one file: what does the file row show? Answered B, 4 Dec.</b>
+  <p><b>When:</b> Saber (an admin) presses Next from Cutter’s leave, three files, to Diesel’s, one file. Most leaves have one file, so this is how the row looks most of the time.</p>
+  <p><b>Already ruled:</b> the row keeps its place whatever the leave holds, so Remove, Next and the file never jump as he steps. The question is only what sits in that place.</p>
+  <div class="steps" data-s="f10-00-diesel-today:Today. Diesel’s leave, one file. The app shows no file count at all, and still has the Close button that goes."></div>
+  <div class="q"><span class="num">A</span><b>Nothing: the row’s place stays empty.</b>
+    <div class="steps" data-s="f10-03a-empty-diesel-onefile:A. An empty band (1) between the two rows of buttons."></div></div>
+  <div class="q"><span class="num">B</span><b>“File 1 of 1”, with no arrows.</b>
+    <div class="steps" data-s="f10-03b-count-diesel-onefile:B. “File 1 of 1” (1), sitting over “Input 9 of 9”."></div></div>
+  <div class="q"><span class="num">C</span><b>“File 1 of 1” between two grey arrows.</b>
+    <div class="steps" data-s="f10-03c-arrows-diesel-onefile:C. The same words with both small arrows shown grey (1)."></div></div>
+  <p class="rec">Recommended: B. It says “this is the only file” in the same words as every other leave, and leaves no gap. A’s empty band looks as if something failed to load; C shows two buttons that can never work. The fresh Fable picked B too, without knowing my pick.</p></div>
+
+<h2>The four questions before the build (answered 4 Dec: all as recommended)</h2>
+<div class="q" id="qo"><span class="num">O</span><b>A new leave not yet saved: are its files kept when it is first saved?</b>
+  <p><b>When:</b> Saber files Cutter’s new leave on the Inputs page and adds the leave form before pressing Save. Most days.</p>
+  <p><b>Why ask:</b> you ruled that a file added or removed is kept the moment it is done. A leave never saved does not exist yet, so there is nowhere to keep its file until the first Save.</p>
+  <p><b>Today:</b> files added in this window wait for its Save, and Cancel throws them away with everything else.</p>
+  <div class="steps" data-s="q-o-window:Cutter’s leave window. The Document button (1); Delete · Cancel · Save (2). Drawn on a phone; the desktop window is the same."></div>
+  <div class="q"><span class="num">A</span><b>Kept with the leave at its first Save; Cancel throws them away with it.</b>
+    <p>After that first Save, every file added or removed is kept at once, as everywhere else.</p></div>
+  <div class="q"><span class="num">B</span><b>No files until the leave has been saved once.</b>
+    <p>The Document button stays grey until the first Save, and the files are added after it: one more step each time. The app asks for a medical entry’s certificate while it is being filed, so it would ask for a file it cannot yet take.</p></div>
+  <p class="rec">Recommended: A. It is how the window works today, and it is the one case where a file waits.</p></div>
+
+<div class="q" id="qp"><span class="num">P</span><b>After his leave is approved, may a member still remove one of its files?</b>
+  <p><b>When:</b> Ranger’s leave on 16 Dec was approved last week with three files. Today he sees he attached the wrong form and removes it. Now and then.</p>
+  <p><b>Today he already can:</b> his own approved leave’s window on the Leave War shows each file with an ✕, even once the day is closed. The removal goes into History as a line like “Ranger · LL 16 Dec · documents: 3 documents → 2 documents”, saying who and when, but not which file. (Read in the app’s code; not tried on screen, so not pictured.)</p>
+  <div class="steps" data-s="q-p-today:Today. Ranger’s own approved leave: each file with its ✕ (1).|q-p-window:As drawn. His file window from My leave, with Remove (P)."></div>
+  <div class="q"><span class="num">A</span><b>Yes, as today: his own leave, his files; History records each removal.</b></div>
+  <div class="q"><span class="num">B</span><b>No: once it is approved, only an admin removes a file. He can still add one.</b>
+    <p>His Remove is not shown on an approved leave; on a pending one it stays.</p></div>
+  <p class="rec">Recommended: A. The approval itself lives in the official leave system, and these files are copies of it. Your earlier answers already let him change his approved leave’s Document, even on a closed day; B would add a second rule for the same button.</p></div>
+
+<div class="q" id="qr"><span class="num">R</span><b>On a leave with several files: does Next show each file, and where does the file count sit?</b>
+  <p><b>When:</b> Saber goes down the Inputs list or Approvals pressing Next. Cutter’s leave has three files. Every time he checks a run of leave.</p>
+  <p><b>As drawn:</b> Next jumps from Cutter’s first file straight to Dash’s leave. Cutter’s second and third files are reached only by the small ‹ 1 of 3 › arrows near the top. If the approval letter is the second file, Saber never sees it.</p>
+  <div class="steps" data-s="q-r-cutter1:1. Cutter, file 1 of 3. He presses Next (1).|q-r-dash:2. As drawn. Dash’s leave: Cutter’s files 2 and 3 were never shown."></div>
+  <p>Your idea, “move the 2 of 3 buttons below”, is drawn as B, and A is the version of it that goes with Next showing every file. Both are drawn on the real app; switch Phone / Desktop above to see each size.</p>
+  <div class="q"><span class="num">A</span><b>Next goes through every file; the small arrows go; both counts sit between Previous and Next.</b>
+    <p>Cutter file 1 → 2 → 3 → Dash, Previous back the same way. The count reads “Input 7 of 9 · File 1 of 3”; on a phone it takes two short lines, with room to spare. One set of arrows, all at the thumb, and the file gets the space the small row had. To jump straight to file 3: a swipe, or ← → on a computer. Two more taps on a leave with three files.</p>
+    <div class="steps" data-s="f9b-01-cutter-file1:1. Cutter, file 1 of 3: both counts (1); Next (2) shows file 2.|f9b-03-cutter-file3:2. Two Nexts later: file 3 of 3. Next (2) now goes to Dash.|f9b-04-dash-file1:3. Dash, Input 8 of 9 · File 1 of 2 (1). Next has not moved."></div></div>
+  <div class="q"><span class="num">B</span><b>Your idea: the small ‹ 1 of 3 › row moves under the file; Next still goes leave to leave.</b>
+    <p>Every arrow is in thumb reach, and the file count sits just above Next, so files 2 and 3 are harder to miss than today. Two right arrows sit close together, the small › and Next ›, and do different things; one tap on the wrong one skips files.</p>
+    <div class="steps" data-s="f9a-01-cutter-file1:1. Cutter, file 1 of 3. The small row under the file (1); Next (2) goes to Dash.|f9a-02-cutter-file2:2. After the small ›: Cutter, file 2 of 3."></div></div>
+  <div class="q"><span class="num">C</span><b>Next goes through every file; the small arrows stay at the top.</b>
+    <p>What this page first showed as A: nothing skipped, but two sets of arrows doing nearly the same job.</p>
+    <div class="steps" data-s="q-r-cutter2:C. After one Next: Cutter, file 2 of 3."></div></div>
+  <div class="q"><span class="num">D</span><b>Your second idea: the small row one row lower, just above Previous · Next; Next still goes leave to leave.</b>
+    <p>On a phone the two ways of stepping sit together at the thumb, and the foot becomes one even block of three rows, 10 points apart. The file gets back the space the row had at the top. On a desktop the foot is a single row, so the small row sits directly above it, as in B.</p>
+    <div class="steps" data-s="f9c-01-cutter-file1:1. Cutter, file 1 of 3. The small row (1) directly above Previous · Next; Next (2) goes to Dash.|f9c-02-cutter-file2:2. After the small ›: Cutter, file 2 of 3."></div>
+    <p><b>D with the small arrows wider, as you asked:</b> 44 points wide (were 30), the same 28 tall as every other button, still beside “1 of 3” in the middle, so they never line up under Next as a copy of it. On a phone the wider › reaches 4 points past Next’s left edge, one row up; the rows stay 10 apart, so the two never touch.</p>
+    <div class="steps" data-s="f9d-01-cutter-file1:1. Wider arrows (1); Next (2) goes to Dash.|f9d-02-cutter-file2:2. After the wider ›: Cutter, file 2 of 3."></div>
+    <p><b>On a desktop, your “it feels as if it’s not centralised”:</b> you are right that it looks off. Measured, Previous · Next and the file arrows sit exactly on the window’s middle, but the row has one button on the left and two on the right: 111 points from Remove to Previous, only 18 from Next to Edit input. So the middle looks pushed right. Two ways to balance it, both drawn on the real app (the same pictures show under Phone and Desktop):</p>
+    <div class="steps" data-s="f9e-02-cutter-file2:E. Desktop in the phone’s three rows, each spread edge to edge: Remove · Edit input · ＋ Add, then ‹ 2 of 3 ›, then ‹ Previous · Input 7 of 9 · Next ›.|f9f-02-cutter-file2:F. The same, with Previous · Next pulled in under the file arrows: one centred block for stepping."></div>
+    <p>Either costs the desktop’s file 28 points of height (430 instead of 458). F keeps the mouse’s trip from the file arrows to Next short; in E, Next sits out in the corner, as on the phone.</p>
+    <p class="rec">Recommended for a desktop: F. Every row is balanced, and the two ways of stepping form one block in the middle.</p></div>
+  <p>Left out: the earlier choice of only renaming the small counter “File 1 of 3”; your ideas do that job better.</p>
+  <p><b>How much of the phone’s window the file gets:</b> A 472 points tall, D 438, B 428 (of a window 699 tall).</p>
+  <p class="rec">Recommended: D with the wider arrows. Next goes straight to the next leave, one tap each, for an admin flicking through a list; the leave’s other files are one tap away just above it, and “1 of 3” there shows at a glance that there are more. (A, Next through every file, was my first pick; your point that an admin flicks quickly through several leaves changed it: in A that takes a tap for every file.)</p></div>
+
+<div class="q" id="sizes"><b>Your other question: are the buttons’ size and spacing good? My look, measured on the drawing at a phone’s size.</b>
+  <ul>
+    <li><b>Size:</b> every button in the foot is 85 × 28 points, the app’s usual button; the small ‹ › are 30 × 28; the ✕ 27 × 26. Apple’s guide for a finger is 44 × 44. They are small, and Next and the small › are the buttons pressed again and again.</li>
+    <li><b>What I would do, without changing how they look:</b> give each button a larger invisible area a finger can hit. Across, there is room for each to grow to about its third of the row; up and down only to 38 points tall, because the rows are 10 points apart and the areas must not overlap. The small ‹ › gain the most, since the space around them is empty. Your rule allows this without a change you would see, so I would build it unless you say no.</li>
+    <li><b>Spacing:</b> buttons 36 points apart across, rows 10 apart, 16 from the window’s edge. In D the foot is one even block of three rows; in B the gaps run 20, 23, 10, which reads as untidy. A has the cleanest foot, two rows.</li>
+    <li><b>If you want them truly 44 tall:</b> with the rows 16 points apart, the file would lose about 40 points of height in A and 60 in D. That changes button size, so it is your call; I don’t recommend it for this window, where the file is the thing being read.</li>
+  </ul></div>
+
+<div class="q" id="qs"><span class="num">S</span><b>With one file, does the line under the title show the file’s name too?</b>
+  <p><b>When:</b> anyone opens a leave that has a single file. Most leaves.</p>
+  <p><b>Today:</b> the file’s name shows only when a leave holds two or more files, so the line changes shape from leave to leave: Cutter’s reads “Dental surgery · Leave form cutter.jpg”, Diesel’s “Moving house” alone, Ranger’s is empty. Your answer on the medical window said the line keeps the remark and the file’s name; the drawing still leaves the name out when there is one file.</p>
+  <div class="steps" data-s="q-s-diesel:Today. Diesel, one file: the remark alone.|q-s-ranger:Today. Ranger, one file and no remark: the line is empty."></div>
+  <div class="q"><span class="num">A</span><b>Always: the remark, then the file’s name.</b>
+    <p>One shape everywhere. The line is never empty while there is a file, and a member can see which file he attached.</p>
+    <div class="steps" data-s="q-s-diesel-a:A. Diesel’s would read “Moving house ·” and then the file’s name."></div></div>
+  <div class="q"><span class="num">B</span><b>As today: the name only with two or more files.</b></div>
+  <p class="rec">Recommended: A.</p>
+  <p>Not a question: “Placed by …” shows wherever the app knows who placed the leave, by your earlier ruling. In this drawing the Inputs list lacks it, most likely because the drawing’s sample leaves were made by a shortcut that does not record who placed them. The build checks it on a leave filed the normal way.</p></div>
+
+<div class="q" id="undo"><b>No question: Undo brings back a removed file.</b>
+  <p><b>When:</b> Saber removes the wrong file from Cutter’s leave, says yes to “Remove this file?”, then sees his mistake.</p>
+  <p>Your rule for Undo is that it steps back through your own changes. A file added or removed is one of those, so the top bar’s Undo brings the file back and Redo takes it away again. Remove still asks first. The Leave War already treats a file change this way (read in the app’s code); the build makes every page the same and tries it on screen.</p>
+  <div class="steps" data-s="q-undo:The top bar. Undo (ringed), Redo beside it."></div></div>
+
+<div class="q" id="qn"><span class="num">N</span><b>A medical entry’s file window: what goes on the line under the title? Answered A, 4 Dec: as leave.</b>
+  <p><b>When:</b> Saber opens the paperclip on Zenith’s medical entry (ATT B, 15–19 Jun) from the Inputs list to check the certificate. A few times a week.</p>
+  <p><b>Today:</b> the title is words, and the line under it starts with the kind’s long description, then the remark. You already ruled, for leave, that the code becomes its coloured box and the kind’s long words go. On the grid, ATT B’s box reads just “B” and ATT C’s just “C”, so the question is whether a lone letter is enough here.</p>
+  <div class="steps" data-s="f8-attb-today:Today. Zenith’s ATT B: “medically down — no flying, may still work — Grounded — may still work”."></div>
+  <div class="q"><span class="num">A</span><b>As leave: the long words go; the line keeps only the remark and the file’s name.</b>
+    <p>The same rule as leave and as the Leave War’s day list. But when nobody typed a remark (Grit’s, below), the line is empty and the window shows only the red “C”.</p>
+    <div class="steps" data-s="f8-attb-a:1. Zenith: the remark “Grounded — may still work” says it, because whoever filed it typed it.|f8-attc-a0:2. Grit’s ATT C with no remark: only the red “C”."></div></div>
+  <div class="q"><span class="num">B</span><b>Four short words of what the person may do, then the remark.</b>
+    <p>“No flying, may still work” for B and “Cannot report to work” for C, in place of today’s eight words; “medically down —” goes. Only B and C get them, because their box is one letter; OML and HL keep their code in the box with no words, as leave does.</p>
+    <div class="steps" data-s="f8-attb-b:1. Zenith: “No flying, may still work · Grounded — may still work”.|f8-attc-b0:2. Grit with no remark: “Cannot report to work”."></div></div>
+  <p>B is an exception to your rule that a box never has the kind’s description beside it (made on the Leave War’s day list). It applies to this window only, for B and C only.</p>
+  <p class="rec">Recommended: B. Whether a man may still work is the one thing a scheduler needs from a medical entry, and a lone letter does not say it when the remark is empty.</p></div>
+
+<div class="flow" id="still">
+  <h3>Next stays put: the window keeps one height</h3>
+  <p class="when">Before, the window grew and shrank with what it held (the “‹ 1 of 3 ›” row only with two or more files, the “Placed by” line only in some places). On a phone, after Saber removed Dash’s second file, the window got shorter and Next jumped about 37 points. Now the window is always the same height; the file’s box takes up the difference, and the lines above it keep their places even when they are empty.</p>
+  <div class="steps" data-s="f1-04-dash:1. Dash’s leave with 2 files: “‹ 1 of 2 ›” shown.|f1-06-dash-after-remove:2. After the removal, 1 file: the “‹ 1 of 2 ›” row is gone, but its space is kept. The window, the file’s box and Next have not moved."></div>
+  <p>Measured on every step of every page above, on a phone and a desktop: the window, the file’s box and Next stay on exactly the same spot through each visit.</p>
+</div>
+
+<h2>Who Next goes to</h2>
+<p><b>Previous and Next go down the list you opened the window from, in that list’s own order, and only to the inputs that have a file.</b> An input with no file is skipped. “Input 8 of 9” counts only the inputs with files. The arrows at the top, “‹ 1 of 3 ›”, step through one input’s own files; Previous and Next at the bottom step to another input. Opened from one entry (its own window, a box on the grid), there is nothing to step to, so Previous and Next are not there.</p>
+
+<div class="flow" id="list">
+  <h3>A. From the Inputs list: Saber, a scheduler, checks each leave’s letter</h3>
+  <p class="when">Saber may change every input, so the window has Remove, Edit input and ＋ Add. Demo people: Cutter, Dash, Ghost and Diesel have December leave; Ghost has no file.</p>
+  <div class="steps wide-first" data-s="f1-01-list:1. The Inputs list. The yellow numbers are the order Next takes: 7 Cutter, 8 Dash, 9 Diesel. Numbers 1 to 6 are earlier entries further up the list (medical entries of Zenith, Quill, Grit, Vector and Gambit). Ghost has no file, so Next skips him.|f1-02-cutter-file1:2. He taps Cutter’s paperclip. Cutter’s leave, file 1 of 3. At the bottom, Input 7 of 9.|f1-03-cutter-file2:3. He swipes the file sideways (or taps ›): file 2 of 3, still Cutter’s leave.|f1-04-dash:4. Next ›: Dash’s leave, Input 8 of 9. Ghost was skipped.|f1-05-dash-remove-asks:5. Dash’s letter is the wrong one. He taps Remove. Nothing here has a Save, so the change is kept at once, and Remove asks first, right at the button.|f1-06-dash-after-remove:6. Removed: one file left. ＋ Add opens the phone’s or computer’s file picker for the right letter.|f1-07-dash-edit-input:7. Edit input opens Dash’s own window, its one Document button showing 1. Save or Cancel brings him back to the file window, still on Dash.|f1-08-diesel-last:8. Next › to Diesel, the last: Input 9 of 9, Next greyed. The ✕, or a tap outside the window, closes it and he is back on the list."></div>
+</div>
+
+<div class="flow" id="own">
+  <h3>B. From an input’s own window: Saber opens Cutter’s leave</h3>
+  <p class="when">Save and Cancel sit behind the file window here, so nothing needs to ask.</p>
+  <div class="steps" data-s="f3-01-window:1. Cutter’s leave on the Inputs page. The one Document button beside Remarks shows 3. The paperclip beside Delete is gone (Q4).|f3-02-files:2. He taps it: the file window with Remove on the left and ＋ Add on the right. No Previous or Next (one input) and no Edit input (he is already in it).|f3-03-after-remove:3. Remove asks nothing here. Back in the window the button shows 2. Save (2) keeps the change; Cancel (3) puts the file back."></div>
+</div>
+
+<div class="flow" id="cal">
+  <h3>C. From the Inputs calendar: one day’s inputs (J)</h3>
+  <p class="when">Opened from a day, Previous and Next go only through that day’s inputs with files.</p>
+  <div class="steps" data-s="f4-01-day:1. Thu 3 Dec opened: 1 Cutter, 2 Dash. Ghost has no file and is skipped.|f4-02-first:2. Cutter’s paperclip: Input 1 of 2.|f4-03-second:3. Next ›: Dash, Input 2 of 2, Next greyed."></div>
+</div>
+
+<div class="flow" id="appr">
+  <h3>D. From Approvals: an approver only looks</h3>
+  <p class="when">No Remove, Edit input or ＋ Add: an approver never changes a man’s files. Only Previous and Next.</p>
+  <div class="steps wide-first" data-s="f5-01-approvals:1. Approvals: four waiting leaves with files, in the page’s order: 1 Dash, 2 Diesel, 3 Ranger 21 Dec, 4 Ranger 23 Dec. Lines further up without a file are skipped.|f5-02-input1:2. Dash’s paperclip: Input 1 of 4.|f5-03-input2:3. Next ›: Diesel, Input 2 of 4.|f5-05-input4:4. On to Ranger’s 23 Dec, Input 4 of 4, Next greyed."></div>
+</div>
+
+<div class="flow" id="war">
+  <h3>E. On the Leave War: Ranger, a member, on his own leave</h3>
+  <p class="when">His own leave waiting for approval, opened from the grid: one entry, so no Previous or Next.</p>
+  <div class="steps" data-s="f6-01-window:1. Ranger taps his 23 Dec leave. The one Document button shows 3.|f6-02-files:2. He taps it: Remove and ＋ Add, as from any input’s own window. This window has no Save, so a removal here is kept at once and Remove asks first, as it does from a list."></div>
+</div>
+
+<div class="flow" id="mine">
+  <h3>F. Ranger’s My leave (J and K)</h3>
+  <p class="when">His own list: Previous and Next through his leaves that have files.</p>
+  <div class="steps" data-s="f7-01-my-leave:1. My leave: his two December leaves have files, 1 and 2. His earlier leaves have none.|f7-02-first:2. His 21 Dec leave: Input 1 of 2. They are his own leaves, so Remove, Edit input and ＋ Add are there; Edit input opens that leave’s own window on the Leave War."></div>
+</div>
+
+<h2>The questions (answered 4 Dec: all as recommended)</h2>
+<div class="q" id="qg"><span class="num">G</span><b>Build the file window as G, as steps A to F show?</b>
+  <p><b>When:</b> every time anyone opens a leave’s files, from any page.</p>
+  <ul>
+    <li>One file window everywhere. Each button is there only for whoever may use it. No Close button: the ✕ at the top, or a tap outside, closes it.</li>
+    <li>Remove on the left, ＋ Add on the right, as the input’s own window has Delete on the left and Save on the right.</li>
+    <li>On a phone, ‹ Previous · Input 8 of 9 · Next › is the bottom row, so Next never moves under your thumb. On a desktop, one row: Remove left, Previous and Next in the middle, Edit input and ＋ Add right.</li>
+    <li>The window keeps one height for the whole visit, so Next stays on the same spot from one input to the next (<a href="#still">shown above</a>).</li>
+    <li>Where a Save is behind the window (B), Save keeps a change and Cancel puts it back, and Remove asks nothing. Where there is none (A, E, F), the change is kept at once and Remove asks “Remove this file?” first.</li>
+    <li>After Edit input, Save or Cancel brings you back to the file window on the same input (A, step 7).</li>
+  </ul>
+  <p>Not yet checked: whether the top bar’s Undo brings a removed file back. The question at Remove keeps it safe either way.</p>
+  <p class="rec">Recommended: yes.</p></div>
+
+<div class="q" id="ql"><span class="num">L</span><b>One rule for keeping a change: kept at once everywhere, and Remove always asks first?</b>
+  <p><b>When:</b> Saber removes a wrong letter, sometimes from the Inputs list (<a href="#list">A, step 5</a>) and sometimes from inside Cutter’s own window (<a href="#own">B, step 3</a>). A few times a week.</p>
+  <p><b>Today’s drawing (G) has two ways that look the same:</b> from a list or the Leave War, a removal is kept at once and Remove asks first; from inside an input’s own window, Remove asks nothing and the removal waits for that window’s Save, so Cancel puts the file back. The window gives no sign which way it is working.</p>
+  <p><b>Yes, one rule:</b> a file added or removed is kept the moment you do it, wherever you are, and Remove always asks “Remove this file?” first. You never have to remember which window you came from. What changes: Cancel in an input’s own window no longer brings a removed file back (it still undoes the dates and the other boxes); the question at Remove is the safety instead. This replaces Q3 and G’s fourth point.</p>
+  <p><b>No:</b> keep G’s two ways, as drawn.</p>
+  <p class="rec">Recommended: yes, one rule.</p></div>
+
+<div class="q" id="qm"><span class="num">M</span><b>Approve and Refuse inside the file window on Approvals: now, or as a question of its own later?</b>
+  <p><b>When:</b> an approver works down 20 waiting leaves, opening each one’s letter before approving it (<a href="#appr">D</a>).</p>
+  <p>Today they open the letter, close the window, find the line again and press Approve, 20 times over. With the buttons inside, Refuse on the left and Approve on the right, Approve would move straight on to the next leave. It changes how leave gets approved, so it needs its own drawing and its own check of who may approve what.</p>
+  <p class="rec">Recommended: later, as its own question once the file window is built.</p></div>
+
+<div class="q" id="qh"><span class="num">H</span><b>Swipe sideways on a file to go to the same leave’s next file?</b>
+  <p><b>When:</b> Saber, on his phone, is on Cutter’s leave with three files (A, steps 2 and 3).</p>
+  <p>A swipe does what the arrows “‹ 1 of 3 ›” do. It stops at the last file of that leave; it never moves on to another person’s leave without you seeing it happen. Next at the bottom does that. On a computer the ← and → keys do the same (my addition).</p>
+  <p><b>One limit, checked on your iPhone at the build:</b> a photo swipes. A PDF may catch the finger itself to scroll its pages; the arrows still work there.</p>
+  <p class="rec">Recommended: yes.</p></div>
+
+<div class="q" id="qj"><span class="num">J</span><b>Previous and Next on every list, and never in a window opened from one entry?</b>
+  <p><b>When:</b> whenever someone opens a file from a list and wants the next one without closing.</p>
+  <p><b>Already ruled:</b> the Inputs list and Approvals. <b>Added by this question:</b> the Inputs calendar’s day (C), My leave (F), the window a scheduler opens by tapping a person’s name on the Leave War, and the Leave War’s day list, each through its own inputs with files. <b>Never:</b> an input’s own window (B), a leave’s own window (E), a box on the grid. Where only one input in a list has a file, Previous and Next are hidden, as today the top arrows are hidden for a single file.</p>
+  <p>The Medical page comes to you with its own question.</p>
+  <p class="rec">Recommended: yes.</p></div>
+
+<div class="q" id="qk"><span class="num">K</span><b>On My leave, a member’s own leaves carry Remove, Edit input and ＋ Add?</b>
+  <p><b>When:</b> Ranger looks through his own leaves on My leave and finds a wrong file on one (F, step 2).</p>
+  <p>He may already change his own leave’s files in its own window (E). G puts each button where the person may use it, so his own leaves get the same three buttons here, and Edit input opens that leave’s own window. Other people’s leaves, anywhere, get only Previous and Next.</p>
+  <p class="rec">Recommended: yes.</p></div>
+
+<div class="q"><span class="num">Q1, Q3, E, Q4</span>
+  <ul>
+    <li><b>Q1:</b> the buttons read “＋ Add” and “Remove” (your short words; the long ones do not fit a small iPhone’s row).</li>
+    <li><b>Q3:</b> Remove asks first only where nothing has a Save (A, E, F); inside an input’s own window it never asks (B).</li>
+    <li><b>E:</b> keep “Edit input” in the window opened from a list (A, step 7): one tap to change the input you are looking at.</li>
+    <li><b>Q4:</b> no paperclip beside Delete; the one Document button beside Remarks is the way in (B, step 1).</li>
+  </ul>
+  <p class="rec">Recommended: all four as written.</p></div>
+
+<h2>Already settled</h2>
+<p class="settled">The one Document button: “Add” with the up-arrow before any file, a green paperclip and the number once there are files, as wide as “Pick a range”. Every place that only shows files: the paperclip with the number. The file window’s top line: the person’s puck, the code as its coloured box, the dates and the number of days (“1–3 Dec · 3 days”). Previous and Next from the Inputs list and Approvals. Replaced by G and no longer on this page: D, S, F, and the A / B / C places for the two buttons; they stay in the project’s records.</p>
+<p class="lede">The sample files (“Leave form”, “Appointment slip”, “Medical certificate”) are pictures made for the drawing. The yellow numbers and dashed rings are my markers, not part of the app.</p>
+</div>
+
+<div id="ov" hidden role="dialog" aria-modal="true" aria-label="Picture">
+  <div class="bar"><span class="cap" id="ovCap"></span><button type="button" id="ovClose">Close</button></div>
+  <div class="img"><img id="ovImg" alt=""></div>
+</div>
+
+<script>
+(function () {
+  /* each flow's steps: "file:caption|file:caption"; each step drawn at both sizes, the switch shows one */
+  document.querySelectorAll('.steps[data-s]').forEach(function (box) {
+    box.getAttribute('data-s').split('|').forEach(function (part) {
+      var i = part.indexOf(':'), f = part.slice(0, i), cap = part.slice(i + 1)
+      var fig = document.createElement('figure')
+      ;['p', 'd'].forEach(function (dev) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'zoom ' + dev
+        var img = document.createElement('img'); img.loading = 'lazy'
+        img.src = 'p/fl-' + f + '-' + (dev === 'p' ? 'phone' : 'desktop') + '.png'
+        img.alt = cap; b.appendChild(img); fig.appendChild(b)
+      })
+      var fc = document.createElement('figcaption'); var dot = cap.indexOf('. ')
+      var n = document.createElement('b'); n.textContent = cap.slice(0, dot + 1) + ' '
+      fc.appendChild(n); fc.appendChild(document.createTextNode(cap.slice(dot + 2)))
+      fig.appendChild(fc); box.appendChild(fig)
+    })
+  })
+  var body = document.body, P = document.getElementById('swP'), D = document.getElementById('swD')
+  function setDev(d) {
+    body.classList.toggle('dev-p', d === 'p'); body.classList.toggle('dev-d', d === 'd')
+    P.setAttribute('aria-pressed', String(d === 'p')); D.setAttribute('aria-pressed', String(d === 'd'))
+    try { localStorage.setItem('fw-dev', d) } catch (e) {}
+  }
+  var start = 'p'; try { start = localStorage.getItem('fw-dev') || 'p' } catch (e) {}
+  setDev(start === 'd' ? 'd' : 'p')
+  P.addEventListener('click', function () { setDev('p') }); D.addEventListener('click', function () { setDev('d') })
+  var ov = document.getElementById('ov'), oi = document.getElementById('ovImg'), oc = document.getElementById('ovCap'), last = null
+  function close() { ov.hidden = true; oi.src = ''; if (last) last.focus() }
+  document.addEventListener('click', function (e) {
+    var z = e.target.closest && e.target.closest('.zoom'); if (!z) return
+    var img = z.querySelector('img'); last = z
+    oi.src = img.src; oi.alt = img.alt; oc.textContent = img.alt; ov.hidden = false; document.getElementById('ovClose').focus()
+  })
+  document.getElementById('ovClose').addEventListener('click', close)
+  ov.addEventListener('click', function (e) { if (e.target === ov || e.target.classList.contains('img')) close() })
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) close() })
+})()
+</script>

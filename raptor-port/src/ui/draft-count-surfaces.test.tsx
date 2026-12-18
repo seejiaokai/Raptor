@@ -1,0 +1,165 @@
+// @vitest-environment jsdom
+/* [DRAFT-COUNT-AFTER-UNDO] — THE SURFACES THAT DRAW THE NET COUNT (his D3461, D3462; D118, D170). The count tests
+   (draft-count-after-undo.test.tsx) read chgDayCounts / weekNew directly; nothing drew the places a person sees them, so
+   the break tests of chat 355 (scripts/handpass/breaks/draft-count-doc-words.json) left these wires green: the day
+   heading's chip and its kept room (ui/html.ts dayStatHTML — Edit Schedule, View-only Sched and the Scheduler Board all
+   draw it), the Day details panel's count and its kept room (dayInfoHTML), the changes window's day-picker gold dots
+   (ChangesWindow.tsx), and the OG "new to you" tag on a puck (engine/publish.ts alAttr → changesmodel.ts ogSet).
+   Driven through the real doors, as the count tests are: a drag's drop (ui/drag.ts applyDrop) and the top bar's Undo
+   (undo/timeline.ts globalUndo); each surface then drawn through the app's own builder. That nothing MOVES at an Undo
+   is layout, which only a browser sees (e2e/board-undo-land.spec.ts); here the kept room is held to being drawn. */
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { weekDates } from '../engine/editlog'
+import { CURWEEK } from '../engine/waves'
+import { setPage } from '../state/view'
+import { notify } from '../state/store'
+import { globalUndo } from '../undo/timeline'
+import { applyDrop, setDrag } from './drag'
+import { alAttr } from '../engine/publish'
+import { dayStatHTML, dayInfoHTML } from './html'
+import { ChangesWindow } from './ChangesWindow'
+import { openChanges, closeChanges } from './changesopen'
+import './changesmodel'
+
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => { DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0)) })
+useMsqWorld()
+
+const FRI = 4
+const fri = () => weekDates(CURWEEK)[FRI]!
+const freeRows = (): number[] => ((DAYS[FRI] as any).allhands as any[]).map((r, i) => (!r.who ? i : -1)).filter(i => i >= 0)
+const cellOn = (row: number): HTMLElement => {
+  const cell = document.createElement('div'); cell.dataset.fill = `a:${FRI}.${row}.+`
+  document.body.append(cell)
+  return cell
+}
+const fromCrewList = (pid: string, row: number) => { setDrag({ kind: 'roster', id: pid }); expect(applyDrop(cellOn(row), 0, 0), `${pid} lands on row ${row}`).toBe(true) }
+const onRow = (row: number) => JSON.stringify((DAYS[FRI] as any).allhands[row].who || '')
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched') }
+const el = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; return d }
+const hidden = (e: Element | null) => !!e && (e as HTMLElement).style.visibility === 'hidden' && e.getAttribute('aria-hidden') === 'true'
+
+/* the heading's chips a person can SEE: every .dpend that is not the kept, hidden room */
+const headingShown = () => [...el(dayStatHTML(FRI, true)).querySelectorAll('.dpend')].filter(e => !hidden(e))
+const headingRoom = () => el(dayStatHTML(FRI, true)).querySelectorAll('.dchg-room')
+/* the Day details panel's count line, and its kept room */
+const panelShown = () => [...el(dayInfoHTML(FRI)).querySelectorAll('.dip-chg, .dip-pend')].filter(e => !hidden(e))
+const panelRoom = () => [...el(dayInfoHTML(FRI)).querySelectorAll('.dip-chg')].filter(hidden)
+
+describe('[DRAFT-COUNT-AFTER-UNDO] the day heading\'s chip (dayStatHTML — Edit Schedule, View-only Sched, the Board)', () => {
+  it('a drop reads "1 change" on the heading; its Undo leaves no count shown (D3461)', () => {
+    as('saber')
+    const [x] = freeRows()
+    fromCrewList(PID.hunter, x!)
+    const before = headingShown()
+    expect(before.map(e => e.textContent), 'the drop: the heading reads "1 change"').toEqual(['1 change'])
+    expect(globalUndo().ok, 'the top bar\'s Undo').toBe(true)
+    expect(onRow(x!)).not.toContain(PID.hunter)
+    expect(headingShown().map(e => e.textContent), 'after the Undo: no count on the heading').toEqual([])
+  })
+
+  it('…and the heading keeps the count\'s room, hidden and out of reach, so nothing under it moves at the Undo', () => {
+    as('saber')
+    const [x] = freeRows()
+    expect(headingRoom().length, 'no change yet: no room kept').toBe(0)
+    fromCrewList(PID.hunter, x!)
+    expect(globalUndo().ok).toBe(true)
+    const room = headingRoom()
+    expect(room.length, 'the room is drawn').toBe(1)
+    expect(hidden(room[0]!), 'unseen, and hidden from a screen reader').toBe(true)
+    expect(room[0]!.tagName, 'not a button — nothing to tap').toBe('SPAN')
+  })
+
+  it('someone else\'s change: Saber\'s heading reads "1 new"', () => {
+    as('hunter')
+    const [x] = freeRows()
+    fromCrewList(PID.ranger, x!)
+    as('saber')
+    expect(headingShown().map(e => e.textContent), 'Saber sees Hunter\'s change as new').toEqual(['1 new'])
+  })
+
+  it('someone else\'s change and its Undo: no "N new" on the heading either (D3462)', () => {
+    as('hunter')
+    const [x] = freeRows()
+    fromCrewList(PID.ranger, x!)
+    expect(globalUndo().ok, 'Hunter\'s own Undo (the list is his: it clears when he signs out)').toBe(true)
+    as('saber')
+    expect(headingShown().map(e => e.textContent), 'after Hunter\'s Undo: nothing on Saber\'s heading').toEqual([])
+  })
+})
+
+describe('[DRAFT-COUNT-AFTER-UNDO] the Day details panel (dayInfoHTML)', () => {
+  it('a drop reads "1 change" in the panel; its Undo leaves no count there (D3461)', () => {
+    as('saber')
+    const [x] = freeRows()
+    fromCrewList(PID.hunter, x!)
+    expect(panelShown().map(e => e.textContent), 'the drop').toEqual(['1 change'])
+    expect(globalUndo().ok).toBe(true)
+    expect(panelShown().map(e => e.textContent), 'after the Undo: no count').toEqual([])
+  })
+
+  it('…and the panel keeps the count\'s room, hidden', () => {
+    as('saber')
+    const [x] = freeRows()
+    expect(panelRoom().length, 'no change yet: no room').toBe(0)
+    fromCrewList(PID.hunter, x!)
+    expect(globalUndo().ok).toBe(true)
+    expect(panelRoom().length, 'the room is drawn, hidden').toBe(1)
+  })
+})
+
+describe('[DRAFT-COUNT-AFTER-UNDO] the changes window\'s day picker — its gold dots (D3462)', () => {
+  let host: HTMLDivElement | null = null, root: Root | null = null
+  afterEach(async () => {
+    await act(async () => { closeChanges() })
+    if (root) await act(async () => { root!.unmount() })
+    host?.remove(); host = null; root = null
+  })
+  const friButton = async (): Promise<HTMLElement> => {
+    await act(async () => { openChanges('week', 'all'); notify() })
+    host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
+    await act(async () => { root!.render(<ChangesWindow />) })
+    const days = [...host.querySelectorAll<HTMLElement>('.cw-days .cw-day')]
+    expect(days.length, 'the picker: Week and the seven days').toBe(8)
+    expect(weekDates(CURWEEK)[FRI]).toBe(fri())
+    return days[1 + FRI]!
+  }
+
+  it('someone else\'s change: Saber\'s picker wears a gold dot on Friday', async () => {
+    as('hunter')
+    const [x] = freeRows()
+    fromCrewList(PID.ranger, x!)
+    as('saber')
+    expect((await friButton()).classList.contains('nd'), 'the gold dot').toBe(true)
+  })
+
+  it('someone else\'s change and its Undo: no gold dot on Friday', async () => {
+    as('hunter')
+    const [x] = freeRows()
+    fromCrewList(PID.ranger, x!)
+    expect(globalUndo().ok, 'Hunter\'s own Undo').toBe(true)
+    as('saber')
+    expect((await friButton()).classList.contains('nd'), 'no gold dot').toBe(false)
+  })
+})
+
+describe('[DRAFT-COUNT-AFTER-UNDO] the OG "new to you" tag on a puck (alAttr — D172, D3462)', () => {
+  it('someone else\'s two drops, the second undone: the one standing wears the tag, the place undone wears none', () => {
+    as('hunter')
+    const [x, y] = freeRows()
+    fromCrewList(PID.ranger, x!)
+    fromCrewList(PID.saber, y!)
+    expect(globalUndo().ok, 'Hunter undoes his second drop (his own Undo list — it clears when he signs out)').toBe(true)
+    expect(onRow(x!)).toContain(PID.ranger)
+    expect(onRow(y!)).not.toContain(PID.saber)
+    as('saber')
+    expect(alAttr(`a:${FRI}.${x}.0`), 'the change still standing keeps its tag').toContain('data-og')
+    expect(alAttr(`a:${FRI}.${y}.0`), 'the change undone wears none').not.toContain('data-og')
+  })
+})

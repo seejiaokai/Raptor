@@ -1,0 +1,14 @@
+{
+ "pics": [
+  "v-C3-list-phone375.png",
+  "v-C3-own-phone375.png"
+ ],
+ "notes": [
+  "pucks-phone375: {\"psy\":\"<span class=\\\"puck r sm\\\" data-person=\\\"psy\\\" title=\\\"Cutter · C · ops wingman\\\"><span class=\\\"nm\\\">Cutter</span><span class=\\\"role q-c\\\">C</span></span>\",\"bane\":\"<span class=\\\"puck sm\\\" data-person=\\\"bane\\\" title=\\\"Ranger · IP · instructor pilot · SXO · Conflict (two events at once)\\\"><span class=\\\"nm\\\">Ranger</span><span class=\"}",
+  "C3-list-phone375: row: {\"oneWidth\":false,\"w\":82,\"avail\":299,\"natural\":[\"Edit input 81\",\"＋Add 66\",\"Remove 73\",\"Close 59\"]}",
+  "C3-list-phone375: after: {\"widths\":[\"‹ Previous 85x28\",\"Next › 85x28\",\"Edit input 81x28\",\"＋Add 66x28\",\"Remove 73x28\",\"Close 59x28\"],\"rows\":[{\"words\":[\"‹ Previous\",\"Next ›\"],\"leftGap\":16,\"rightGap\":16,\"gaps\":[129]},{\"words\":[\"Edit input\",\"＋Add\",\"Remove\",\"Close\"],\"leftGap\":16,\"rightGap\":16,\"gaps\":[7,7,7]}],\"count\":0,\"fileArrows\":0,\"footBottomGap\":1}",
+  "C3-own-phone375: row: {\"oneWidth\":true,\"w\":73,\"avail\":299,\"natural\":[\"＋Add 73\",\"Remove 73\",\"Close 73\"]}",
+  "C3-own-phone375: after: {\"widths\":[\"＋Add 73x28\",\"Remove 73x28\",\"Close 73x28\"],\"rows\":[{\"words\":[\"＋Add\",\"Remove\",\"Close\"],\"leftGap\":16,\"rightGap\":16,\"gaps\":[40,40]}],\"count\":null,\"fileArrows\":0,\"footBottomGap\":1}"
+ ],
+ "errs": []
+}

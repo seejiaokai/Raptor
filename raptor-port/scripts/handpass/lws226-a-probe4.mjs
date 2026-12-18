@@ -1,0 +1,17 @@
+// lws226-a-probe4.mjs — walker A: the Inputs page's "+ Input" form, its controls listed (look only, nothing saved)
+import * as L from './lws226-a-lib.mjs'
+const S = await L.world('desktop', 'probe4')
+console.log('version: lws226-a-probe4, port', L.PORT)
+await L.signIn(S, 'ad', 'a', { leavewar: false })
+const P = S.P
+await P.evaluate(() => window.go('inputs')); await L.sleep(1200)
+const vis = () => P.evaluate(() => [...document.querySelectorAll('button, input, select, textarea, [role=option], [role=button]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top < innerHeight && r.bottom > 0 }).map(e => `${e.tagName}#${e.id || ''}[${e.dataset.testid || ''}]{${e.getAttribute('aria-label') || ''}} "${(e.textContent || e.value || e.placeholder || '').trim().slice(0, 30)}"`))
+await L.shot(S, 'inputs-page')
+for (const v of await vis()) if (/input|add|\+/i.test(v)) console.log('  page: ' + v)
+await P.getByRole('button', { name: 'List' }).first().click(); await L.sleep(800)
+const add = P.locator('[data-testid="in-new"]')
+L.note(S, 'add candidates: ' + JSON.stringify(await P.evaluate(() => [...document.querySelectorAll('button')].filter(b => /input/i.test(b.textContent) && b.getBoundingClientRect().width).map(b => (b.id || b.dataset.testid || b.className) + ':' + b.textContent.trim()))))
+await add.click(); await L.sleep(900)
+await L.shot(S, 'add-form')
+for (const v of await vis()) console.log('  ' + v)
+await L.done(S)

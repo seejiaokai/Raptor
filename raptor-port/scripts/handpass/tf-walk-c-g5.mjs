@@ -1,0 +1,136 @@
+/* [TRAFFIC-FROZEN] walker C, group 5 — the plain-user round (Fable U1–U3, Astra 30).
+   Admin (U2 / A30): Edit Schedule types traffic, publishes, changes a line, compares View-only's issued and working
+   draft, deletes / undoes / redoes with the window open, publishes AL1, looks back from Edit Schedule and the board,
+   opens the bell and the changes clock. Then the member Ranger (U1): View-only, every window on the day. U3 is the
+   phone run of the same look-back. Monday 13 Jul, a fresh world each run. */
+import { openWorld, go, picDir, readAir, press, pressAt, floaters, newFloaters, snap, signIn, resetLog, log } from './tf-walk-c-lib.mjs'
+import { airBtn, setTraffic, closeAir, signAndPublish, editLine } from './tf-walk-c-fix.mjs'
+const VER = 'tf-walk-c-g5 v1'
+const size = process.argv[2] || 'D'
+const dir = picDir('g5-' + size)
+const LOG = `${dir}/log.txt`
+resetLog(LOG, VER + ' ' + size + ' ' + new Date().toISOString())
+const w = await openWorld(size, 'a'); const { page } = w
+let n = 0
+const pic = async (name) => { const f = `${dir}/${String(++n).padStart(2, '0')}-${name}.png`; await page.screenshot({ path: f }); return f.split('/').pop() }
+const qpath = (name) => size === 'P' ? `${dir}/${String(++n).padStart(2, '0')}-${name}-tap.png` : null
+const air = (a) => a.open ? `"${a.title}" [${(a.readLines.length ? a.readLines : a.inputs).join(' | ')}] ${a.inputs.length ? 'EDITOR (boxes ' + a.inputs.length + ', ✕ ' + a.rowX + ', Add row ' + a.addRow + ', Done ' + a.done + ')' : 'read list (no boxes, ✕ ' + a.rowX + ', Add row ' + a.addRow + ', Done ' + a.done + ')'}` : 'closed'
+const open = async (root, gi, tag) => { const q = qpath(tag); await press(page, page.locator(`${root} [data-air="0|${gi}"]:visible`).first(), size, { shotAfter: q }); const a = await readAir(page); return air(a) + ' ' + (q ? q.split('/').pop() + ',' : '') + await pic(tag) }
+const undoT = () => page.evaluate(() => { const u = document.querySelector('#schedBoard #sbUndo') || document.getElementById('undoBtn'); return u ? (u.disabled ? 'greyed' : 'lit') + ' "' + (u.title || u.getAttribute('aria-label') || '') + '"' : 'none' })
+const pend = () => page.evaluate(() => [...document.querySelectorAll('#eWeek section.day, #vWeek section.day')].filter(s => s.getBoundingClientRect().width > 0).slice(0, 1).map(s => [...s.querySelectorAll('.dpend')].map(e => e.textContent.trim()).join(','))[0] || '')
+
+log(LOG, 'U2 / A30 — THE ADMIN\'S ROUND')
+await go(page, 'editsched')
+await press(page, await airBtn(page, 0, 0), size)
+await setTraffic(page, size, ['U2 ONE', 'U2 ONE B'])
+log(LOG, `  typed WAVE 1 → ${air(await readAir(page))} ${await pic('U2-typed-w1')}`)
+await closeAir(page, size, 'done')
+await press(page, await airBtn(page, 0, 1), size)
+await setTraffic(page, size, ['U2 TWO'])
+await closeAir(page, size, 'x')
+await press(page, page.locator('#eWeek [data-fill="a:0.0.+"]').first(), size)
+await press(page, page.locator('.puck.allavail[data-person="allavail"]:visible').first(), size)
+log(LOG, `  publish Original: ${JSON.stringify(await signAndPublish(page, 0))} ${await pic('U2-published')}`)
+await press(page, await airBtn(page, 0, 0), size)
+await editLine(page, size, 0, 'U2 ONE CHANGED')
+await closeAir(page, size, 'done')
+log(LOG, `  changed WAVE 1's first line; Undo ${await undoT()}; head "${await pend()}"`)
+await go(page, 'viewsched')
+log(LOG, `  View-only issued WAVE 1 → ${await open('#vWeek', 0, 'U2-view-issued')}`)
+await press(page, page.locator('#airClose'), size)
+await page.locator('#vWeek select[data-vwork="0"]').selectOption({ index: 1 }); await page.waitForTimeout(400)
+log(LOG, `  View-only working draft WAVE 1 → ${await open('#vWeek', 0, 'U2-view-working')}`)
+await press(page, page.locator('#airClose'), size)
+await page.locator('#vWeek select[data-vwork="0"]').selectOption({ index: 0 }); await page.waitForTimeout(400)
+// delete / undo / redo with the window open
+await go(page, 'editsched')
+log(LOG, `  Edit Schedule WAVE 1 → ${await open('#eWeek', 0, 'U2-edit-open')}`)
+await press(page, page.locator('#airBody [data-airdel="1"]'), size)
+log(LOG, `  row ✕ on "U2 ONE B" → ${air(await readAir(page))}; Undo ${await undoT()}; head "${await pend()}" ${await pic('U2-after-row-x')}`)
+await press(page, page.locator('#undoBtn'), size)
+log(LOG, `  top bar Undo with the window open → ${air(await readAir(page))} ${await pic('U2-after-undo')}`)
+await press(page, page.locator('#redoBtn'), size)
+log(LOG, `  top bar Redo → ${air(await readAir(page))} ${await pic('U2-after-redo')}`)
+await press(page, page.locator('#undoBtn'), size)
+log(LOG, `  Undo again → ${air(await readAir(page))}; head "${await pend()}"`)
+await page.keyboard.press('Escape'); await page.waitForTimeout(300)
+log(LOG, `  Escape → ${air(await readAir(page))}`)
+log(LOG, `  publish AL1: ${JSON.stringify(await signAndPublish(page, 0))}`)
+await go(page, 'viewsched')
+const btn = page.locator('#vWeek [data-air="0|0"]').first()
+const mark = await btn.evaluate(e => ({ data: Object.entries(e.dataset).map(([k, v]) => k + '=' + v).join(','), deco: getComputedStyle(e).textDecorationLine + ' ' + getComputedStyle(e).textDecorationStyle + ' ' + getComputedStyle(e).textDecorationColor, color: getComputedStyle(e).color }))
+log(LOG, `  View-only issued (AL1): WAVE 1's Traffic button ${JSON.stringify(mark)}; opens → ${await open('#vWeek', 0, 'U2-view-al1')}`)
+await press(page, page.locator('#airClose'), size)
+// look back from Edit Schedule and the board
+await go(page, 'editsched')
+await press(page, page.locator('#eWeek [data-planmenu="0"]').first(), size)
+const menuItems = await page.locator('button:visible').evaluateAll(bs => bs.map(b => b.textContent.replace(/\s+/g, ' ').trim()).filter(t => /^(Original|AL\d|Live)/.test(t)))
+log(LOG, `  plans menu: ${JSON.stringify(menuItems)} ${await pic('U2-planmenu')}`)
+await press(page, page.locator('button:visible', { hasText: /^Original/ }).first(), size)
+const s0 = await snap(page)
+log(LOG, `  Edit Schedule look at the Original, WAVE 1 → ${await open('#eWeek', 0, 'U3-look-traffic')}`)
+const geo = await page.evaluate(() => { const b = document.querySelector('.airpop-box').getBoundingClientRect(), x = document.getElementById('airClose').getBoundingClientRect(); return { box: [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)], x: [Math.round(x.left), Math.round(x.top), Math.round(x.width), Math.round(x.height)], vw: innerWidth, vh: innerHeight, focusTag: document.activeElement.tagName, focusIsBox: /INPUT|TEXTAREA/.test(document.activeElement.tagName) || document.activeElement.isContentEditable } })
+log(LOG, `  U3 geometry: ${JSON.stringify(geo)} (a typing box holding the keys would raise a phone's keyboard)`)
+await press(page, page.locator('#airClose'), size)
+log(LOG, `  look closed by ✕; model ${s0 === await snap(page) ? 'unchanged' : 'CHANGED'}`)
+const back = page.locator('#eWeek [data-golive="0"]').first(); if (await back.isVisible()) await press(page, back, size)
+await press(page, page.locator('#eWeek [data-sbday="0"]:visible').first(), size)
+await page.waitForSelector('#schedBoard'); await page.waitForTimeout(600)
+await press(page, page.locator('#schedBoard [data-planmenu="0"]:visible').first(), size)
+await press(page, page.locator('button:visible', { hasText: /^Original/ }).first(), size)
+const word = await page.evaluate(() => { const b = document.querySelector('#schedBoard'); const ws = [...b.querySelectorAll('.airw')].filter(e => e.getBoundingClientRect().width > 0); const bs = [...b.querySelectorAll('[data-air]')].filter(e => e.getBoundingClientRect().width > 0); return { words: ws.map(e => e.textContent + (e.getAttribute('style') || '') + Object.keys(e.dataset).join(',')), buttons: bs.length } })
+log(LOG, `  board look at the Original: Traffic words ${JSON.stringify(word)} ${await pic('U2-board-look')}`)
+const wd = page.locator('#schedBoard .airw:visible').first()
+if (await wd.count()) { await press(page, wd, size); log(LOG, `  pressed the word → window ${air(await readAir(page))}`) }
+const golive = page.locator('#schedBoard [data-golive], #schedBoard button:visible', { hasText: /Back to live|live copy/ }).first()
+if (await golive.count()) await press(page, golive, size)
+await press(page, page.locator('#sbDone'), size)
+// the bell and the changes clock
+await go(page, 'editsched')
+const f0 = await floaters(page)
+await press(page, page.locator('#notifyBell'), size)
+log(LOG, `  bell → ${JSON.stringify(newFloaters(f0, await floaters(page)).map(f => f.key + ' «' + f.text.slice(0, 200) + '»'))} ${await pic('U2-bell')}`)
+await page.keyboard.press('Escape'); await page.waitForTimeout(300)
+const hb = page.locator('#histBtn')
+if (await hb.isVisible()) {
+  await press(page, hb, size)
+  const all = page.locator('button:visible, [role=tab]:visible', { hasText: /^All changes/ }).first()
+  if (await all.count()) await press(page, all, size)
+  const txt = await page.evaluate(() => { const w = document.querySelector('.chgwin, #chgWin, [class*="chg"][class*="win"]'); return w ? w.innerText.replace(/\s+/g, ' ').slice(0, 900) : null })
+  log(LOG, `  changes clock, All changes → ${txt} ${await pic('U2-changes')}`)
+  log(LOG, `  the changes list names a look / viewing: ${/look|viewed|read-only|Original —/i.test(txt || '')}`)
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300)
+} else log(LOG, '  the changes clock is not in the top bar at this size')
+
+log(LOG, 'U1 — THE MEMBER\'S ROUND')
+let lo = page.locator('#logout'); if (!(await lo.isVisible())) { await press(page, page.locator('#burger'), size); lo = page.locator('button:visible, a:visible', { hasText: /^(Logout|Sign out)$/ }).first() }
+await press(page, lo, size)
+await signIn(page, 'm')
+log(LOG, `  Ranger signed in on ${await page.evaluate(() => window.CURPAGE)}; Edit Schedule tab shown: ${await page.locator('#topnav a[data-page="editsched"]').isVisible().catch(() => false)}`)
+if ((await page.evaluate(() => window.CURPAGE)) !== 'viewsched') await go(page, 'viewsched')
+log(LOG, `  WAVE 1 → ${await open('#vWeek', 0, 'U1-w1')}`)
+await press(page, page.locator('#airClose'), size)
+log(LOG, `  closed by ✕ → ${air(await readAir(page))}`)
+log(LOG, `  WAVE 2 → ${await open('#vWeek', 1, 'U1-w2')}`)
+const a2 = await readAir(page)
+await pressAt(page, 12, Math.min(a2.boxRect.b + 40, (size === 'P' ? 860 : 850)), size)
+log(LOG, `  closed by a press on the grey → ${air(await readAir(page))} ${await pic('U1-grey')}`)
+await page.locator('#vWeek select[data-vwork="0"]').selectOption({ index: 1 }); await page.waitForTimeout(400)
+log(LOG, `  Working draft, WAVE 1 → ${await open('#vWeek', 0, 'U1-working')}`)
+await press(page, page.locator('#airClose'), size)
+await page.locator('#vWeek select[data-vwork="0"]').selectOption({ index: 0 }); await page.waitForTimeout(400)
+log(LOG, `  back to issued, WAVE 1 → ${await open('#vWeek', 0, 'U1-issued-again')}`)
+await press(page, page.locator('#airClose'), size)
+const day = page.locator('#vWeek section.day').first()
+const bar = day.locator('.daywarn').first()
+if (await bar.isVisible()) { await press(page, bar, size); const li = day.locator('.witem[data-wdi]').first(); if (await li.isVisible()) { await press(page, li, size); log(LOG, `  a warning line pressed: "${(await li.innerText()).replace(/\s+/g, ' ').slice(0, 80)}" ${await pic('U1-warning')}`) } }
+const f1 = await floaters(page)
+await press(page, day.locator('[data-dayinfo="0"]').first(), size)
+log(LOG, `  ⓘ → ${JSON.stringify(newFloaters(f1, await floaters(page)).map(f => f.key + ' «' + f.text.slice(0, 160) + '»'))} ${await pic('U1-dayinfo')}`)
+await press(page, page.locator('#dayPop [aria-label="Close"]').first(), size).catch(async () => { await page.keyboard.press('Escape') })
+const f2 = await floaters(page)
+const cnt = day.locator('.oilcount[data-oilday="0"]').first()
+if (await cnt.isVisible()) { await press(page, cnt, size); log(LOG, `  ALL AVAIL count → ${JSON.stringify(newFloaters(f2, await floaters(page)).map(f => f.key + ' «' + f.text.slice(0, 120) + '»'))} ${await pic('U1-count')}`); await page.keyboard.press('Escape'); await page.waitForTimeout(300) }
+log(LOG, `  after all: windows on screen ${JSON.stringify((await floaters(page)).map(f => f.key))}`)
+log(LOG, 'errors: ' + JSON.stringify(w.errors))
+await w.browser.close()

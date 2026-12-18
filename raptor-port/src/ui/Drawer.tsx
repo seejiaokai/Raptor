@@ -112,8 +112,9 @@ export function Drawer() {
             here, under his name (the approved picture 7c); it closes the menu first, as every drawer action does */}
         {mayViewAsMember() && <div className="drawer-row"><button className="abtn" id="drawerRole"
           onClick={() => { setDrawer(false); switchRoleView() }}>{admin ? 'Switch to the member view' : 'Back to the admin view'}</button></div>}
-        <div className="drawer-row"><button className="abtn" id="drawerLogout"
-          onClick={() => { setDrawer(false); void logOut() }}>Logout</button></div>
+        {/* (no row at all in the Power Apps build — Microsoft's player signs in and out there: powerapps/signin.ts) */}
+        {import.meta.env.MODE === 'powerapps' ? null : <div className="drawer-row"><button className="abtn" id="drawerLogout"
+          onClick={() => { setDrawer(false); void logOut() }}>Logout</button></div>}
       </div>
     </div>
   )

@@ -61,6 +61,15 @@ This is D14's substance, and it applies to every doc, every commit message and e
   every rule corrected brings with it the lines that RELY on it — the steps that carry it out, the checklist that checks
   it, the brief that hands it on — found by what they do, not by its words; and a saving quoted to him is measured, the
   listed passages summed by a script and called a ceiling, any rewording's share labelled a guess.
+- Check short and full forms both ways: separate verbs, joint duties, complete lists or clearly named examples,
+  pointers by the first step needing them. Date activation by the actual event and cite the decision.
+  Tell readers the citation checks, including narrowing rulings. Try proposed fixes against the document
+  check in a permitted rehearsal before accepting them.
+- Measure one real sample before scheduling a reduction. Classify the entire set by what must stay before
+  quoting a saving. For test coverage, classify each full-row sentence as claim, limit, history or another
+  subject. Match each claim to a specific test case, expanding generated titles.
+- Scope scripted edits to one named block. Require one old match and no prior replacement there.
+  Read back the changed lines, including adjacent numbers and dates.
 - **The whole repo reads by relevance and keeps itself tidy** (owner, D140, 24 Sep 26 — *"read only what’s applicable for the job automatically and knows how to navigate … new info going into the repo will follow this structure automatically"*). A small general layer is read every session; each area’s context loads by itself; everything else is found through the map in `raptor-port/CLAUDE.md` §Where things live. Where each new fact goes, and when it leaves: `.claude/rules/doc-structure.md` (always loaded). It is woven into his workflow — the handoff between chats, parallel worktrees, the Claudex loop (D140 point 5).
 - **No line targets — is it needed HERE, organised and clear?** (owner, D141, 24 Sep 26 — *"no hard line, more of like is this info needed etc and optimised"*). A block that the sessions reading this file do not need moves, whole, to where it is read less often (D138); a file is also judged on whether a reader can find things in it. The old fixed targets (500 / 400 / 600) are withdrawn.
 - **Chat context saved into the repo is SUMMARISED, never dumped** (owner, D69, 23 Sep 26). When a
@@ -121,7 +130,9 @@ editing in an area, open its file yourself; D68). Three lines of the ripple map 
   changes an older one fails until the older one's full row is marked. **In an area converted to a page (D1735)** a
   ruling has no short line: every live ruling of it is cited on a statement of its page — a general ruling may be cited
   in an always-loaded rules file instead — a statement citing a ruling cites every live ruling marked as changing it,
-  and none cites one archived as replaced; the gate checks each. **The structure keeps
+  and none cites one archived as replaced; the gate checks each. One kind of ruling is owed no page line (D3241, D3243):
+  a look-only design choice, its full row's last cell opening `Look only: [ITEM-ID]` — the gate requires that backlog
+  item to name its number while the item is in the backlog, and a test to name it once the item has left. **The structure keeps
   itself (D137):** it fails if the map in `DECISIONS.md` disagrees with the files, if a row marked
   replaced or spent is still in an area file, if an archived row lacks its mark, or if a row is written
   in `DECISIONS.md` itself instead of its area's file.

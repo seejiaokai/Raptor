@@ -12,7 +12,7 @@
    · core's own `normalizeImport` is the module's, given the live catalogue;
    · end to end through File → Export and File → Import: a whole backup brought back into the same
      store changes no record and no id; a refused file writes nothing. */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import * as core from './app/core.js'
@@ -232,5 +232,30 @@ describe('end to end, through the File menu', () => {
     const seen = await importBack(file)
     expect(seen.join(' | ')).toMatch(/different chart than one already here/)
     expect(await snapshot()).toEqual(before)
+  })
+
+  /* [TRACKER-EXPORT-NAME-DATE] (9 Dec 26): the name File → Export offers carries the squadron's day of the save, not
+     the world-clock date savedAt holds — a save at 02:46 on 9 Dec in Singapore was offered "…2026-12-08.json"; the
+     file's own savedAt is unchanged. The clock and the device's zone are set here, never the PC's. */
+  it('File → Export at 02:46 on 9 Dec in Singapore offers a 9 Dec name, savedAt unchanged', async () => {
+    const was = process.env.TZ
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(new Date('2026-12-08T18:46:37Z')); process.env.TZ = 'Asia/Singapore'
+      for (const students of [false, true]) {
+        let name = '', text = ''
+        ;(window as any).__pickSaveForTests = async (n: string) => { name = n; return { name: n, createWritable: async () => ({ write: async (t: string) => { text = t }, close: async () => {} }) } }
+        try {
+          await C.openCopy(); C.setCopyPickAll(true); C.setCopyOpt('students', students)
+          const p = C.saveCopyClick()
+          let done = false
+          p.then(() => { done = true })
+          for (;;) { await until(() => C.dlg || done); if (!C.dlg) break; C.dlgClose(true); await tick() }
+          await p
+        } finally { delete (window as any).__pickSaveForTests }
+        expect(name).toBe(students ? 'OCU-syllabus-WITH-STUDENTS-2026-12-09.json' : 'OCU-syllabus-2026-12-09.json')
+        expect(JSON.parse(text).savedAt, 'the file keeps its world-clock time').toBe('2026-12-08T18:46:37.000Z')
+      }
+    } finally { vi.useRealTimers(); if (was === undefined) delete process.env.TZ; else process.env.TZ = was }
   })
 })

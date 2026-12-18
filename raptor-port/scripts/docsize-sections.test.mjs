@@ -1,0 +1,330 @@
+/* THE WHEN-NEEDED SORT'S TESTS — [RULES-SECTION-SORT] (chat 347, 11 Dec 26). The check (docsize-rulings.mjs
+ * sortProblems, run by docsize.mjs) fails a ruling new on the general rulings page that belongs to a section of
+ * raptor-port/docs/how-we-work-when-needed.md and is not stated there, naming the section; every run prints the room
+ * left on each rulings page (roomLine). Pure functions, so these take a second or less.
+ *
+ * Run alone: node --test raptor-port/scripts/docsize-sections.test.mjs */
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import * as RL from './docsize-rulings.mjs'
+
+const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+const real = f => readFileSync(join(REPO, f), 'utf8').replace(/\r\n/g, '\n')
+
+/* a small guide in the real one's shape: a head, then one ## section per moment */
+const GUIDE = ['# How we work — the rulings read when needed', '', 'Moved whole from the page.', '',
+  '## Overnight runs', '- He selects each night\'s jobs; a run he leaves goes on [D10, D11].', '',
+  '## Compaction', '- Every chat compacts at about 600,000 tokens, a guard holding it [D20, D21, D22].', '',
+  '## Secrets and the repo', '- The repo stays public, its secrets scan required [D30, D31].', ''].join('\n')
+/* the page: a general line, a pointer line for each section, a follow-on line */
+const PAGE = ['# How we work', '', '<!-- shape: page -->', '', '## Records',
+  '- Records state the decision, not the transcript [D1, D2].', '',
+  '## Long runs',
+  '- Before an `/overnight` run, open `raptor-port/docs/how-we-work-when-needed.md` §Overnight runs: he selects each night\'s jobs [D10, D11].',
+  '- Every chat compacts at about 600,000 tokens; before changing the set-up, open `raptor-port/docs/how-we-work-when-needed.md` §Compaction [D20, D21, D22].',
+  '- Of that section: the guard is off when he is away [D22].',
+  '- The repo stays public until he says otherwise; open `raptor-port/docs/how-we-work-when-needed.md` §Secrets and the repo [D30, D31].', ''].join('\n')
+const row = (d, meaning, home = '`.claude/rules/decisions/how-we-work.md`') => RL.cellsOf(`| ${d} | 11 Dec 26 | his words | **The rule of ${d}.** ${meaning} | ${home} |`)
+const run = (pageNow, { guide = GUIDE, guideBase = guide, pageBase = PAGE, rows = new Map(), allowed = new Set(), oldRulings = new Set() } = {}) =>
+  RL.sortProblems({ pageNow, pageBase, guideNow: guide, guideBase, rows, allowed, oldRulings })
+const add = (line, after = '## Long runs') => PAGE.replace(after, after + '\n' + line)
+const sectionsOf = probs => probs.map(p => `${p.d}:${p.sections.map(s => s.name).join('+')}`)
+
+test('nothing new on the page: no problem', () => {
+  assert.deepEqual(run(PAGE), [])
+})
+
+test('a new ruling cited on a section\'s pointer line, not stated in the guide, is failed naming that section', () => {
+  const now = PAGE.replace('§Compaction [D20, D21, D22]', '§Compaction [D20, D21, D22, D90]')
+  assert.deepEqual(sectionsOf(run(now)), ['D90:Compaction'])
+  assert.match(run(now)[0].sections[0].why, /points to §Compaction/)
+})
+
+test('the same ruling, once stated in that section of the guide, passes', () => {
+  const now = PAGE.replace('§Compaction [D20, D21, D22]', '§Compaction [D20, D21, D22, D90]')
+  const guide = GUIDE.replace('[D20, D21, D22].', '[D20, D21, D22]. A new rule of it [D90].')
+  assert.deepEqual(run(now, { guide }), [])
+})
+
+test('a follow-on line ("Of that section:") belongs to the pointer line above it', () => {
+  const now = PAGE.replace('when he is away [D22].', 'when he is away [D22]; and a new point [D91].')
+  assert.deepEqual(sectionsOf(run(now)), ['D91:Compaction'])
+})
+
+test('a new bullet citing mostly one section\'s own rulings is failed naming it', () => {
+  const now = add('- A new rule about the guard and the saved state, as before [D92, D20, D21].')
+  assert.deepEqual(sectionsOf(run(now)), ['D92:Compaction'])
+  assert.match(run(now)[0].sections[0].why, /2 of the 2 other rulings it cites/)
+})
+
+test('a new bullet citing only one of a section\'s rulings among others is not failed for it', () => {
+  const now = add('- A general rule that happens to name one, beside its own [D93, D20, D1, D2].')
+  assert.deepEqual(run(now), [])
+})
+
+test('a ruling the page cites both on a pointer line and on a general line is not a section\'s own', () => {
+  const page = PAGE.replace('not the transcript [D1, D2].', 'not the transcript [D1, D2, D20, D21].')
+  const now = page.replace('## Long runs', '## Long runs\n- Another general rule [D94, D20, D21].')
+  assert.deepEqual(run(now, { pageBase: page }), [])
+})
+
+test('a new bullet OPENING with a section\'s words fails, as "a section, likely §X" (Fable\'s review 1)', () => {
+  const now = add('- An unattended run never stops for a question [D95].')
+  const [p] = run(now)
+  assert.deepEqual(sectionsOf([p]), ['D95:Overnight runs'])
+  assert.equal(p.strong, true)
+  assert.match(RL.sortMessage(p), /belongs to a section of raptor-port\/docs\/how-we-work-when-needed\.md, likely §Overnight runs — pick it by the rule's subject \(a new line opening with "unattended"\)/)
+})
+
+test('an old line gaining a ruling is not "new", so its words stay a note', () => {
+  const page = PAGE.replace('not the transcript [D1, D2].', 'not the transcript, even on an unattended run [D1, D2].')
+  const [p] = run(page.replace('[D1, D2].', '[D1, D2, D95].'), { pageBase: page })
+  assert.equal(p.strong, false)
+})
+
+test('a section\'s words far into a new bullet are only noted, never failed, naming it', () => {
+  const now = add('- A question he sends while work is running is answered at the end of the turn, in full and plainly; on an unattended run a line is added [D95].')
+  const [p] = run(now)
+  assert.deepEqual(sectionsOf([p]), ['D95:Overnight runs'])
+  assert.equal(p.strong, false)
+  assert.match(p.sections[0].why, /speaks of "unattended"/)
+  assert.match(RL.sortMessage(p), /^D95 is new on the general rulings page \(line \d+\) and may belong to §Overnight runs/)
+  assert.doesNotMatch(RL.sortMessage(p), /Docs-guard-allow/)
+})
+
+test('words and a layout clue together fail, naming the layout clue', () => {
+  const now = PAGE.replace('§Compaction [D20, D21, D22]', '§Compaction, the overnight one too [D20, D21, D22, D90]')
+  const [p] = run(now)
+  assert.equal(p.strong, true)
+  assert.match(RL.sortMessage(p), /belongs to §Compaction of /)
+  assert.doesNotMatch(RL.sortMessage(p), /§Overnight runs/)
+})
+
+test('a ruling that had a row at the base is never new, however the page cites it (Fable\'s review 3: main archived D569)', () => {
+  const now = PAGE.replace('§Compaction [D20, D21, D22]', '§Compaction [D20, D21, D22, D90]')
+  assert.deepEqual(run(now, { oldRulings: new Set(['D90']) }), [])
+})
+
+test('a pointer written with a comma before §, and a follow-on with words before its colon, still point (Fable\'s review 7)', () => {
+  const page = PAGE.replace('`raptor-port/docs/how-we-work-when-needed.md` §Compaction', '`raptor-port/docs/how-we-work-when-needed.md`, §Compaction')
+    .replace('- Of that section: the guard', '- Also of it, for the guard: the guard')
+  assert.deepEqual(sectionsOf(run(page.replace('[D20, D21, D22].', '[D20, D21, D22, D90].'), { pageBase: page })), ['D90:Compaction'])
+  assert.deepEqual(sectionsOf(run(page.replace('away [D22].', 'away [D22, D91].'), { pageBase: page })), ['D91:Compaction'])
+})
+
+test('the page and the guide must meet: a § the guide lacks, or a section no line points to, fails (Fable\'s review 4)', () => {
+  assert.deepEqual(RL.pointerProblems(PAGE, GUIDE), [])
+  const renamed = RL.pointerProblems(PAGE, GUIDE.replace('## Compaction', '## Saving the chat'))
+  assert.equal(renamed.length, 2)
+  assert.match(renamed[0], /points to §Compaction, which is no section of/)
+  assert.match(renamed[1], /§Saving the chat of .* has no line on how-we-work\.md pointing to it/)
+  assert.deepEqual(RL.pointerProblems(real(RL.GENERAL_PAGE), real(RL.WHEN_NEEDED)), [])
+})
+
+/* Astra's read of 8667f29e5 (11 Dec 26) */
+test('a line whose words stand and only its rulings change is not a new line (Astra 2)', () => {
+  const page = PAGE.replace('Records state the decision, not the transcript', 'Answer his questions in full, even on an unattended run')
+  assert.equal(run(page.replace('[D1, D2]', '[D95]'), { pageBase: page }).some(p => p.strong), false)
+})
+
+test('a ruling that replaces an archived one of a section is tied to that section, by the base guide (Astra 1)', () => {
+  /* the old D31 is archived and gone from today's guide; the new D99 replaces it, written on a general line */
+  const now = add('- Run the scan once a week and record its result [D99].')
+  const guideNow = GUIDE.replace('[D30, D31].', '[D30].')
+  const rows = new Map([['D99', row('D99', 'Plain.')], ['D31', RL.cellsOf('| D31 | 1 Dec 26 | w | **REPLACED BY D99 (11 Dec 26).** **The old rule.** x | y |')]])
+  const got = run(now, { guide: guideNow, guideBase: GUIDE, rows })
+  assert.deepEqual(got.map(p => `${p.d}:${p.sections.filter(s => s.strong).map(s => s.name)}`), ['D99:Secrets and the repo'])
+})
+
+test('an empty guide is an error, never a pass (Astra 3)', () => {
+  assert.ok(RL.pointerProblems(PAGE, '').length)
+})
+
+test('a ruling named only in a hidden comment of the guide is not stated there (Astra 3)', () => {
+  const now = PAGE.replace('§Compaction [D20, D21, D22]', '§Compaction [D20, D21, D22, D90]')
+  assert.ok(run(now, { guide: GUIDE + '\n<!-- D90 -->\n' }).some(p => p.strong))
+})
+
+test('while main is being brought in, the room "once main comes in" is not projected (Astra 5)', () => {
+  assert.equal(RL.mainGrowth({ mainBytes: 18000, baseBytes: 17000, merging: true }), 0)
+  assert.equal(RL.mainGrowth({ mainBytes: 18000, baseBytes: 17000, merging: false }), 1000)
+})
+
+/* the fresh Opus read of 8667f29e5 (11 Dec 26) */
+test('an old line that grows a sentence with a new ruling, most of its rulings old, is not a new line (replay: D3076)', () => {
+  const page = PAGE.replace('not the transcript [D1, D2].', 'not the transcript; the graph waits [D1, D2].')
+  const now = page.replace('the graph waits [D1, D2].', 'the graph waits [D1, D2]. The M365 hosting trial starts now on his word, beside the building [D9706, D1].')
+  assert.deepEqual(run(now, { pageBase: page }).filter(p => p.strong), [])
+})
+
+test('a new line citing two older general rulings beside its new one is still a new line (round-two read: S1, S1c)', () => {
+  const page = real(RL.GENERAL_PAGE), guide = real(RL.WHEN_NEEDED)
+  for (const line of ['- Unattended runs now send his phone a Teams note at every finished job [D9990, D5, D7].',
+    '- Compaction is now held whenever a walk is running in another chat [D9991, D68, D69].']) {
+    const got = RL.sortProblems({ pageNow: page.replace('## Records\n', '## Records\n' + line + '\n'), pageBase: page, guideNow: guide, rows: new Map(), allowed: new Set() })
+    assert.ok(got.some(p => p.strong), `not failed: ${line}`)
+  }
+})
+
+test('a new line citing one older ruling beside its new one is still a new line (Opus F2)', () => {
+  const now = add('- The compaction guard stays off on weekend runs as well [D9700, D20].')
+  const got = run(now)
+  assert.equal(got.length, 1)
+  assert.equal(got[0].strong, true)
+})
+
+test('a bare §Name at the end of a general line counts for the pointer check, but does not make the line a pointer (Opus F3, then the fix read\'s 2)', () => {
+  const page = PAGE.replace('not the transcript [D1, D2].', 'not the transcript; account rota: §Compaction [D1, D2]. See also §7.0 of the order.')
+  assert.deepEqual(RL.pointerProblems(page, GUIDE.replace('## Compaction', '## Compaction')), [])
+  /* a general rule added to that general line is not failed as §Compaction's */
+  assert.deepEqual(run(page.replace('[D1, D2]', '[D1, D2, D9704]'), { pageBase: page }).filter(p => p.strong), [])
+})
+
+/* the fresh Opus read of the fix commit 50a77f6f3 (11 Dec 26) */
+test('a general line reworded with a new ruling is not a new line; a brand-new one opening the same words still fails (fix read 1)', () => {
+  const page = real(RL.GENERAL_PAGE), guide = real(RL.WHEN_NEEDED)
+  const old = page.split('\n').find(l => l.startsWith('- At the database step Admin → Data'))
+  assert.ok(old, 'the database-step line is no longer on the page in these words: update this test')
+  const reworded = old.replace('so nobody erases', 'so that nobody ever erases').replace(/\[D1752\]/, '[D1752, D9998]')
+  assert.notEqual(reworded, old)
+  const got = RL.sortProblems({ pageNow: page.replace(old, reworded), pageBase: page, guideNow: guide, rows: new Map(), allowed: new Set() })
+  assert.deepEqual(got.filter(p => p.strong), [])
+  const fresh = page.replace('## Records\n', '## Records\n- At the database step the bell sends a Teams message for every new line [D9997].\n')
+  assert.ok(RL.sortProblems({ pageNow: fresh, pageBase: page, guideNow: guide, rows: new Map(), allowed: new Set() }).some(p => p.strong))
+})
+
+test('a section name that only begins another word is not that section (Opus tidiness)', () => {
+  const page = PAGE.replace('not the transcript [D1, D2].', 'not the transcript; see §Compactions of another file [D1, D2].')
+  assert.deepEqual(run(page.replace('[D1, D2]', '[D1, D2, D9705]'), { pageBase: page }), [])
+})
+
+test('on main itself, or once main is in, the room is not projected again; a shrink is said as one (Opus F6)', () => {
+  assert.equal(RL.mainGrowth({ mainBytes: 18000, baseBytes: 17000, merging: false, hasMain: true }), 0)
+  assert.equal(RL.roomLine('.claude/rules/decisions/oil.md', 17000, 18200, -300), '  oil.md: 17000 of 18200 bytes — 1200 left; once main comes in (it took out 300 since this branch left it), 1500 left')
+})
+
+test('a ruling cited in the guide\'s opening paragraph counts as stated there', () => {
+  const now = PAGE.replace('§Compaction [D20, D21, D22]', '§Compaction [D20, D21, D22, D90]')
+  assert.deepEqual(run(now, { guide: GUIDE.replace('Moved whole from the page.', 'Moved whole from the page (D90).') }), [])
+})
+
+test('a new general bullet with no clue passes', () => {
+  assert.deepEqual(run(add('- A question he sends is answered at the turn\'s end [D96].')), [])
+})
+
+test('a new ruling whose full row narrows a section\'s own ruling is failed naming it', () => {
+  const now = add('- A rule in plain words [D97].')
+  const rows = new Map([['D97', row('D97', 'It narrows D21 for the night.')]])
+  assert.deepEqual(sectionsOf(run(now, { rows })), ['D97:Compaction'])
+  assert.match(run(now, { rows })[0].sections[0].why, /changes D21/)
+})
+
+test('an older row of a section marked as changed by the new one counts the same', () => {
+  const now = add('- A rule in plain words [D98].')
+  const rows = new Map([['D98', row('D98', 'Plain.')], ['D30', RL.cellsOf('| D30 | 1 Dec 26 | w | **NARROWED 11 Dec 26 BY D98.** **The old rule.** x | y |')]])
+  assert.deepEqual(sectionsOf(run(now, { rows })), ['D98:Secrets and the repo'])
+})
+
+test('a new ruling whose full row says it lives in a section of the guide is failed naming it', () => {
+  const now = add('- A rule in plain words [D99].')
+  const rows = new Map([['D99', row('D99', 'Plain.', '`raptor-port/docs/how-we-work-when-needed.md` §Compaction')]])
+  assert.deepEqual(sectionsOf(run(now, { rows })), ['D99:Compaction'])
+  assert.match(run(now, { rows })[0].sections[0].why, /its full row names §Compaction/)
+})
+
+test('a ruling declared as binding every chat (Docs-guard-allow: every-chat:D<n>) passes', () => {
+  const now = PAGE.replace('§Compaction [D20, D21, D22]', '§Compaction [D20, D21, D22, D90]')
+  assert.deepEqual(run(now, { allowed: new Set(['D90']) }), [])
+  assert.deepEqual([...RL.everyChatAllowed(new Set(['every-chat:D90', 'D91', 'homes']))], ['D90'])
+})
+
+test('a ruling already on the page at the base is never this check\'s (a line moved or reworded)', () => {
+  const now = PAGE.replace('- Records state the decision, not the transcript [D1, D2].', '').replace('## Long runs', '## Long runs\n- Records state the decision, not the transcript [D1, D2].')
+  assert.deepEqual(run(now), [])
+})
+
+test('a range is read as every ruling in it', () => {
+  const now = PAGE.replace('§Compaction [D20, D21, D22]', '§Compaction [D20, D21, D22, D100–D102]')
+  assert.deepEqual(sectionsOf(run(now)), ['D100:Compaction', 'D101:Compaction', 'D102:Compaction'])
+})
+
+test('the message names the section, the guide and the way out', () => {
+  const now = PAGE.replace('§Compaction [D20, D21, D22]', '§Compaction [D20, D21, D22, D90]')
+  const msg = RL.sortMessage(run(now)[0])
+  assert.match(msg, /D90 is new on the general rulings page/)
+  assert.match(msg, /§Compaction of raptor-port\/docs\/how-we-work-when-needed\.md/)
+  assert.match(msg, /Docs-guard-allow: every-chat:D90/)
+})
+
+test('every section of the real guide has its words, and no words name a section the guide lacks', () => {
+  const names = RL.guideSections(real(RL.WHEN_NEEDED)).map(s => s.name).sort()
+  assert.deepEqual(Object.keys(RL.SECTION_WORDS).sort(), names)
+})
+
+test('today\'s page, measured against itself, raises nothing', () => {
+  const page = real(RL.GENERAL_PAGE)
+  assert.deepEqual(RL.sortProblems({ pageNow: page, pageBase: page, guideNow: real(RL.WHEN_NEEDED), rows: new Map(), allowed: new Set() }), [])
+})
+
+/* The case met on 11 Dec 26 (chat 342, bringing main into the multi-squadron batch): lines written on the page before
+   the 10 Dec layout, which had to be sorted into the guide by hand. Each, added to today's page, must be failed with the
+   section it was sorted into then. Their numbers are made new here (D9001…), as they were new against main then. */
+test('the 11 Dec 26 bring-in: each line that had to be sorted by hand is named with its section', () => {
+  const page = real(RL.GENERAL_PAGE), guide = real(RL.WHEN_NEEDED)
+  /* the 30-minute rule went onto the overnight line itself, as that day's branch wrote it */
+  const night = page.replace(/he selects each night's jobs/, "he selects each night's jobs — with no reply in 30 minutes it starts on those recommended [D9001] —")
+  assert.notEqual(night, page, 'the overnight line is no longer on the page in these words: update this test')
+  const got0 = RL.sortProblems({ pageNow: night, pageBase: page, guideNow: guide, rows: new Map(), allowed: new Set() })
+  assert.deepEqual(got0.map(p => `${p.d}:${p.sections.map(s => s.name)}:${p.strong}`), ['D9001:Overnight runs:true'])
+  /* and security and access went onto the database line itself */
+  const db = page.replace('Before any work on, plan for or answer about the database step', 'Before any work on, plan for or answer about security, access [D9006], the database step')
+  assert.notEqual(db, page, 'the database line is no longer on the page in these words: update this test')
+  const got1 = RL.sortProblems({ pageNow: db, pageBase: page, guideNow: guide, rows: new Map(), allowed: new Set() })
+  assert.deepEqual(got1.map(p => `${p.d}:${p.sections.filter(s => s.strong).map(s => s.name)}`), ['D9006:The platform and the database'])
+  /* the three new multi-squadron bullets: each fails, as "likely" a section (that day they went to §Order of work) */
+  for (const line of [
+    '- The multi-squadron build is split into focused chats building at once on their own files, under a coordinator holding the plan, order, overlaps and merges into the batch [D9002, D9003].',
+    '- While only one multi-squadron chat builds, no coordinator runs: each section chat merges its own work into the batch after a clean read of four [D9004].',
+    '- Each multi-squadron section chat starts with a fresh Fable read of its own part of the plan against his answers on its page [D9007].',
+  ]) {
+    const got = RL.sortProblems({ pageNow: page.replace('## Records\n', '## Records\n' + line + '\n'), pageBase: page, guideNow: guide, rows: new Map(), allowed: new Set() })
+    assert.ok(got.length > 0 && got.every(p => p.strong), `not failed: ${line.slice(0, 60)}`)
+    for (const p of got) assert.match(RL.sortMessage(p), /likely §Multi-squadron reads and one-offs/)
+  }
+  /* and the paraphrases below are named, failed or noted */
+  const lines = [
+    ['- The multi-squadron build is split into focused chats building at once on their own files, under a coordinator holding the plan, order, overlaps and merges into the batch [D9002, D9003].', 'Multi-squadron reads and one-offs'],
+    ['- While only one multi-squadron chat builds, no coordinator runs: each section chat merges its own work into the batch after a clean read of four [D9004].', 'Multi-squadron reads and one-offs'],
+    ['- Read this section and the data model\'s permissions table before any work touching security, access or how the database step is built [D9005].', 'The platform and the database'],
+  ]
+  for (const [line, want] of lines) {
+    const now = page.replace('## Records\n', '## Records\n' + line + '\n')
+    const got = RL.sortProblems({ pageNow: now, pageBase: page, guideNow: guide, rows: new Map(), allowed: new Set() })
+    assert.ok(got.length > 0, `not caught: ${line.slice(0, 60)}`)
+    for (const p of got) assert.ok(p.sections.some(s => s.name === want), `${p.d} named ${p.sections.map(s => s.name)} — wanted ${want}`)
+  }
+})
+
+test('the lines kept on the page that day are not failed', () => {
+  const page = real(RL.GENERAL_PAGE), guide = real(RL.WHEN_NEEDED)
+  for (const line of [
+    '- A simple read or check goes to one helper, never split across several loading the same context [D9101].',
+    '- Every person named to him carries his role in brackets straight after the name, on every mention [D9102].',
+    '- Before fixing a fault, and always when one feature keeps breeding faults, ask whether a guard rail would remove them [D9103].',
+    '- A long run — GitHub\'s, a build, a suite — is read once near its measured end, never polled [D9104].',
+  ]) {
+    const now = page.replace('## Records\n', '## Records\n' + line + '\n')
+    assert.deepEqual(RL.sortProblems({ pageNow: now, pageBase: page, guideNow: guide, rows: new Map(), allowed: new Set() }), [], line)
+  }
+})
+
+test('the room left on a page is said in bytes, and a page that cannot take one more full line says so', () => {
+  assert.equal(RL.roomLine('.claude/rules/decisions/how-we-work.md', 41914, 41950), '  how-we-work.md: 41914 of 41950 bytes — 36 left; a new line of up to 600 characters may not fit: state a when-needed section\'s ruling in raptor-port/docs/how-we-work-when-needed.md, or raise the limit as the page\'s limit rule allows (D1932)')
+  assert.equal(RL.roomLine('.claude/rules/decisions/oil.md', 17000, 18200), '  oil.md: 17000 of 18200 bytes — 1200 left')
+  assert.equal(RL.roomLine('.claude/rules/decisions/oil.md', 18300, 18200), '  oil.md: 18300 of 18200 bytes — 100 OVER')
+  /* with main's growth since the fork: the overflow seen before the bring-in (Fable's review 6) */
+  assert.equal(RL.roomLine('.claude/rules/decisions/oil.md', 17000, 18200, 1500), '  oil.md: 17000 of 18200 bytes — 1200 left; once main comes in (it added 1500 since this branch left it), 300 OVER')
+})

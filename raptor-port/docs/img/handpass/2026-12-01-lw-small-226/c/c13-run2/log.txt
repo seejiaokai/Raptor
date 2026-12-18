@@ -1,0 +1,26 @@
+PASS bundle [C13d] — port 4226: served bundle assets/index-q6Qfxm3C.js (expected assets/index-q6Qfxm3C.js)
+note [C13d] Balances before: {"balancesShown":true,"official":"19.5","war":"17"}
+note [C13d] d came back on ["lw-tab-grid"]; LVE beside his name at once 16.5
+note [C13d] d 08:00–14:01: first frame {"balancesShown":true,"official":"19","war":"16.5"} settled {"balancesShown":true,"official":"19","war":"16.5"} (want Official 19) docs/img/handpass/2026-12-01-lw-small-226/c/c13-run2/C13d-02-d-back-0800-first-frame.png
+PASS C13-d-08:00 [C13d] — Saber: back on Balances after 08:00–14:01: first frame {"balancesShown":true,"official":"19","war":"16.5"}; settled {"balancesShown":true,"official":"19","war":"16.5"}
+note [C13d] d came back on ["lw-tab-grid"]; LVE beside his name at once 17
+note [C13d] d 09:00–13:00: first frame {"balancesShown":true,"official":"19.5","war":"17"} settled {"balancesShown":true,"official":"19.5","war":"17"} (want Official 19.5) docs/img/handpass/2026-12-01-lw-small-226/c/c13-run2/C13d-04-d-back-0900-first-frame.png
+PASS C13-d-09:00 [C13d] — Saber: back on Balances after 09:00–13:00: first frame {"balancesShown":true,"official":"19.5","war":"17"}; settled {"balancesShown":true,"official":"19.5","war":"17"}
+note [C13d] d My leave first frame: Saber ✕ BALANCES LVE 0 taken Official bal Pending War bal – 17.5 incl. carried fwd · till 31 Dec Only leave after post-in is deducted. OIL 0 › MED 0 days CCL FCL PL EL CL LEAVE 2026 and ahead No leave in 2026 and ahead.
+note [C13d] d period list options: ["+ New period","JAN - DEC 26","JAN - DEC 27"]
+PASS C13d-err [C13d] — page errors: none
+PASS bundle [C13p] — port 4226: served bundle assets/index-q6Qfxm3C.js (expected assets/index-q6Qfxm3C.js)
+note [C13p] phone: opening the menu (Menu) for Logout
+note [C13p] Ranger's Balances before: {"balancesShown":true,"official":"19.5","war":"17"}
+note [C13p] p came back on ["lw-tab-grid"]; LVE beside his name at once 16.5
+note [C13p] p 08:00–14:01: first frame {"balancesShown":true,"official":"19","war":"16.5"} settled {"balancesShown":true,"official":"19","war":"16.5"} (want Official 19) docs/img/handpass/2026-12-01-lw-small-226/c/c13-run2/C13p-02-p-back-0800-first-frame.png
+PASS C13-p-08:00 [C13p] — Ranger (phone): back on Balances after 08:00–14:01: first frame {"balancesShown":true,"official":"19","war":"16.5"}; settled {"balancesShown":true,"official":"19","war":"16.5"}
+note [C13p] p came back on ["lw-tab-grid"]; LVE beside his name at once 17
+note [C13p] p 09:00–13:00: first frame {"balancesShown":true,"official":"19.5","war":"17"} settled {"balancesShown":true,"official":"19.5","war":"17"} (want Official 19.5) docs/img/handpass/2026-12-01-lw-small-226/c/c13-run2/C13p-04-p-back-0900-first-frame.png
+PASS C13-p-09:00 [C13p] — Ranger (phone): back on Balances after 09:00–13:00: first frame {"balancesShown":true,"official":"19.5","war":"17"}; settled {"balancesShown":true,"official":"19.5","war":"17"}
+note [C13p] p My leave first frame: Ranger ✕ BALANCES LVE 5.5 taken Official bal Pending War bal −2.5 17 incl. carried fwd till 31 Dec Only leave after post-in is deducted. OIL 0 › MED 0 days CCL Pending −1 War bal 2 FCL PL Pending −0.5 War bal 1.5 EL CL Pending −1 War bal 0 LEAVE LL Mon 19 – Wed 21 Jan 3 Approved LL Mon 26 – Tue 27 J
+note [C13p] p period list options: ["JAN - DEC 26","JAN - DEC 27"]
+PASS C13p-no-new-period [C13p] — Ranger's period list: ["JAN - DEC 26","JAN - DEC 27"]
+PASS C13p-err [C13p] — page errors: none
+
+9/9 PASS

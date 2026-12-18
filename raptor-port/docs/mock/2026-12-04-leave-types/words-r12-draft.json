@@ -1,0 +1,40 @@
+{
+  "q4a": {
+    "leave1": "cannot be planned, but may still stand by on SC SPARE, AVALON or BB",
+    "leave2": "cannot be planned, and cannot stand by on SC SPARE, AVALON or BB",
+    "medical": "cannot be planned, and cannot stand by on SC SPARE, AVALON or BB",
+    "commit": "cannot be planned, but may still stand by on SC SPARE, AVALON or BB. Across an SC MAIN shift it is a Warning: a real commitment, not academics",
+    "local": "cannot be planned, but may still stand by on SC SPARE, AVALON or BB",
+    "odA": "cannot be planned, and cannot stand by on SC SPARE, AVALON or BB",
+    "odB": "out of reach: cannot be planned for anything, standby on SC SPARE, AVALON or BB included"
+  },
+  "q4b": {
+    "lead": "MAT + planned",
+    "line": "MAT + planned: SC AM SPARE 07:00–13:00"
+  },
+  "q4c": {
+    "typeName": "Other leave",
+    "hint": "Which leave? (needed)",
+    "refuse": "Blocked: Other leave needs its name. Type which leave it is, then save.",
+    "title": "Study leave",
+    "kind": "Other leave"
+  },
+  "q4d": {
+    "legend": "Other leave: CCL, FCL, PL, CL, EL, MRL, MAT, NPM, SPL, ADL, OTL"
+  },
+  "q4e": {
+    "hist": "CCL balance 5 → cleared"
+  },
+  "q4f": {
+    "otl": "Fri 11 – Mon 14 Dec · Study leave (OTL) approved · Saber",
+    "mat": "Mon 4 Jan – Fri 23 Apr · MAT approved · Saber"
+  },
+  "q4g": {
+    "name": "Standing by",
+    "line": "A man on leave may still stand by on SC SPARE, AVALON or BB. Overseas leave (OL), MAT, NPM, ADL, overseas duty (OD) or a medical code (HL, OML, ATT C, ATT B) may not: that is a warning. A row that flies has no such allowance."
+  },
+  "q6": {
+    "amberA": "removes its remarks and Document.",
+    "amberB": "removes its name, remarks and Document."
+  }
+}

@@ -12,23 +12,25 @@
    the MAIN checkout, and parallel chats (D86) each work in their own
    worktree. Everything here resolves from this file's own location.
 
-     HP_URL   the preview to drive (default http://localhost:4180 — this
-              chat's port under D86; the amendment chat owns 4173)
+     HP_URL or WALK_PORT   this chat's reserved preview
 */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
+import { walkPreview, watchLateness, launchWalk, walkAddress } from './walk-late.mjs'
+// End a walk with await finishWalk(code): it returns the places first (D4030).
+export { finishWalk } from './walk-late.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const ROOT = resolve(HERE, '..', '..')                     // raptor-port/
-export const SHOTS = process.env.HP_SHOTS || resolve(ROOT, 'docs/img/handpass/2026-09-23-tracker')
+const preview = walkPreview()
+export let BASE = preview
+// No default folder since his D3374 (7 Dec 26) — the old one was a walk folder the project tracks (the Opus read)
+export const SHOTS = process.env.HP_SHOTS
+  || (() => { throw new Error("HP_SHOTS is not set: a walk's pictures go to D:/raptor-work/<chat>/walks/<date>-<job>/ (his D3374, raptor-port/docs/walk-scripts.md §5)") })()
 export const OUT = process.env.HP_OUT || resolve(ROOT, 'docs/handpass/parts/tracker')   // per-script JSON results (HP_OUT: a re-walk keeps the first walk's)
-export const BASE = process.env.HP_URL || 'http://localhost:4180'
-/* this PC only — see lib.mjs ([ACCOUNTS], 26 Sep 26) */
-{ const h = new URL(BASE).hostname
-  if (!['localhost', '127.0.0.1', '[::1]', '::1'].includes(h)) throw new Error(`HP_URL must be a local build (localhost): the probe bridge the drivers read is not installed on ${h}`) }
 /* big, regenerable artefacts (exported files, whole-chart snapshots) stay OUT of
    the repo (D69 — no bloat); a re-run rebuilds them */
 export const TMP = process.env.HP_TMP || resolve(tmpdir(), 'trk-handpass')
@@ -53,20 +55,23 @@ function assertStateOrigin(state) {
 /** Open a browser at a width, sign in, land on the Tracker through its tab.
     who: 'a' admin (ad/a) or 'u' squadron member (us/us). */
 export async function open({ size = DESK, who = 'a', state = null, tracker = true, touch = false } = {}) {
+  if (state && !preview) throw Error('A saved world needs its original address. Set WALK_PORT to its reserved port.')
   if (state) assertStateOrigin(state)
   mkdirSync(SHOTS, { recursive: true }); mkdirSync(OUT, { recursive: true }); mkdirSync(TMP, { recursive: true })
-  const browser = await chromium.launch({ headless: true, ...launchOptions })
+  const browser = await launchWalk(preview, chromium, { headless: true, ...launchOptions })
   const ctx = await browser.newContext({
     viewport: size, ...(state ? { storageState: state } : {}),
     ...(touch ? { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : {}),
     acceptDownloads: true,
   })
+  await watchLateness(ctx)
   const page = await ctx.newPage()
   const errors = []
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
   page.on('pageerror', e => errors.push('PAGEERROR ' + e.message))
   page.on('response', r => { if (r.status() >= 400) errors.push('HTTP ' + r.status() + ' ' + r.url()) })
   page.on('dialog', d => { errors.push('NATIVE DIALOG ' + d.type() + ': ' + d.message()); d.dismiss().catch(() => {}) })
+  BASE = walkAddress(browser)
   await page.goto(BASE + '/')
   await page.addStyleTag({ content: '*{scroll-behavior:auto !important}' })
   await login(page, who)

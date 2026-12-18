@@ -9,7 +9,7 @@ import { DAYS } from './engine/data'
 import { posKey } from './engine/rowids'
 import { PEOPLE, isScheduler, isLead, isInstr, isInstrPilot, isOcu, isPersonnel, sanStatus, nameToId, aarNeed, aarOK, scShiftKind } from './engine/people'
 import { NOTICES } from './state/notices'
-import { INPUTS, filingOf, INPUT_TYPES, INPUT_META, TYPE_GROUPS, DATES, inpMeta, inpType, canSpare, canWork, awayAllDay, inpWin, typeGroup, isLeave, isLocalLeave, isDownchit, isOffType, isPersonal, isUnavail, isFly, isAway, isSansAvail, isUpchit, sansAvailOn, sansWindow, sansLetters, sansBadge, inputFlags, inputDormant, oilNeverEarns, oilSilent, inputCoversDate, inpLabel, isOther, restsInput, dateOrd, dateIx, baseYear, isLateInput, lateNote, inputDueISO, inputOwnDueISO, inputWeekStartISO, weekStartISO, inputStampISO } from './engine/inputs'
+import { INPUTS, filingOf, INPUT_TYPES, INPUT_META, TYPE_GROUPS, DATES, inpMeta, inpType, canSpare, canWork, awayAllDay, inpWin, typeGroup, isLeave, isLocalLeave, isDownchit, isOffType, isPersonal, isUnavail, isFly, isAway, isSansAvail, isUpchit, sansAvailOn, sansWindow, sansLetters, sansBadge, inputFlags, inputDormant, oilNeverEarns, oilSilent, inputCoversDate, inpLabel, isOther, restsInput, dateOrd, dateIx, baseYear, isLateInput, lateNote, inputDueISO, inputOwnDueISO, inputWeekStartISO, weekStartISO, inputStampISO, inputsListed } from './engine/inputs'
 import { medDownAsOf, pendingUpchits, upchitsWithin, medEpisode, upchitTrimPlan, newMedTrimPlan, ordShift, ordLabel } from './engine/medical'
 import { VCONF, SHIFT_HARD, RULE_STD, RULE_SPEC, ruleParse, rulesOffCount, rulesReset, rulesLoad, rulesSave, ruleFmt, ruleOff, kindOff, KIND_LABEL } from './engine/rules'
 import { ELOG, elogRows, elogFor, elogWhen, elogClear, elogRemap, keyLabel } from './engine/editlog'
@@ -41,12 +41,12 @@ import { resyncSchedBaseline, schedBaselineClean } from './state/sched-commit'
 import { HOOKS } from './engine/hooks'
 import * as view from './state/view'
 import { setLgEdit, setEffectiveRole as setRoleOnly, setMe, SESSION } from './state/auth'
-import { roleOf } from './state/perms'
+import { roleOf, me, pageUnit } from './state/perms'
 import { notify, loadWeek, moveSection, moveSectionTo, writeInputs } from './state/store'
 import { globalUndo, globalRedo } from './undo'
 import { secOrder, SECTIONS, secDefault, setSecDefault, moveSecDefault } from './engine/order'
 import { setMemberTodayForTests as lwSetMemberToday, landingOf as lwLandingOf, memberToday as lwMemberToday } from './leavewar/engine'
-import { setRole as lwSetRole, selectWar as lwSelectWar, loadWars as lwLoadWars, setCell as lwSetCell, setPostOut as lwSetPostOut, saveManningRule as lwSaveManningRule, getState as lwGetState, setDayEvent as lwSetDayEvent, createWar as lwCreateWar } from './leavewar/state/store'
+import { setRole as lwSetRole, selectWar as lwSelectWar, loadWars as lwLoadWars, setCell as lwSetCell, setPostOut as lwSetPostOut, saveManningRule as lwSaveManningRule, getState as lwGetState, setDayEvent as lwSetDayEvent, createWar as lwCreateWar, setTypedBalance as lwSetTypedBalance } from './leavewar/state/store'
 import { pinViewer, carryViewerPin, dayFacts as lwDayFacts, flyAnswer } from './leavewar/sync'
 import { setFlyDays, setFlyRun, setFlyRule } from './state/flyplan'
 
@@ -66,6 +66,10 @@ export function installProbeBridge() {
      asked here as well as by its one caller (main.tsx), so no future caller can install it on a
      deployed host (Fable's code read, 26 Sep 26) */
   if (!isLocalHost()) return
+  /* and never in the Power Apps build, whatever the host — Microsoft's local player runs on localhost, and the bridge can
+     set who is signed in; asked here as well as by main.tsx, so one edited line cannot let it back in (the hosting
+     trial's T2 code read, 7 Dec 26: the security reader's LOW-1, Fable F4) */
+  if (import.meta.env.MODE === 'powerapps') return
   const w = window as any
   /* the engine singletons the probes read */
   w.DAYS = DAYS; w.PEOPLE = PEOPLE; w.INPUTS = INPUTS; w.VCONF = VCONF
@@ -216,8 +220,15 @@ export function installProbeBridge() {
        war counts a course only there (D1389 — the night of 26 Oct 26's code read, F1). A row that names its own acc keeps it. */
     w.fileInput = (row: any) => writeInputs(() => { INPUTS.unshift({ remarks: '', mod: '2026-01-01', ...(!('acc' in (row || {})) && filingOf(row?.type, row?.goes) ? { acc: 'u' } : {}), ...row }) })
     w.INPUTS = INPUTS
+    /* the rows the Inputs List and month are drawn from — the page's own squadron's inputs and every input naming the
+       signed-in man (ui/InputsPage.tsx inputsPageRows, D2132, D2197): the adapted audit probe's check 12 counts the List
+       against these, not against every squadron's INPUTS ([PROBES-ADAPTED-RED], 12 Dec 26) */
+    w.inputsPageRows = () => inputsListed(pageUnit('own'), me())
     w.lwSetCell = (p: string, d: string, code: string) => lwSetCell(p, d, code)
     w.lwSetPostOut = (p: string, from: string | null) => lwSetPostOut(p, from)
+    /* a leave balance typed, as its box saves it (D1479) — a test needing a figure the demo never typed types it first (D2746:
+       a balance never typed reads "Not typed", and the below-zero question waits for a figure) */
+    w.lwTypeBalance = (p: string, kind: 'LVE' | 'CCL' | 'FCL' | 'PL' | 'EL' | 'CL', n: number) => lwSetTypedBalance(p, kind, n)
     /* a word on a day's Event line of the war on screen ("PH", "Off day") — what the calendars and Days show as a tag */
     /* …with its kind where a drawing names one ('off', 'free', 'nolv', 'work' — the Events list's drawing check, D1516) */
     w.lwSetDayEvent = (d: string, line: number, text: string, kind?: 'off' | 'free' | 'nolv' | 'work' | null) => lwSetDayEvent(d, line, text, kind ?? null)

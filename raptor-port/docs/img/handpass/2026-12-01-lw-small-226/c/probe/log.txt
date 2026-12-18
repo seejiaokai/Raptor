@@ -1,0 +1,6 @@
+PASS bundle [Cp] — port 4226: served bundle assets/index-q6Qfxm3C.js (expected assets/index-q6Qfxm3C.js)
+note [Cp] bidding: Open for bidding 1 Dec – 31 Dec
+note [Cp] 2026-12-09 {"tid":"bid-picker","text":"Ranger Wed 9 Dec Auto-approve ✕ No manning row is amber or red LL 09:00–13:00 · change it on the Inputs page till 9 Dec Document Whole day AM PM Pick a range CSE OD Grant OIL ⋯","ids":"bid-approve-tick bid-cancel bid-dayline bid-dayline-calm bid-heldday bid-rmk-row bid-remarks bid-tl bid-till bid-tilldate bid-doc-row portion-full portion-am portion-pm span-range bid-extra-row bid-file-CSE bid-file-OD bid-oil bid-more"}
+note [Cp] 2026-12-11 {"tid":"bid-picker","text":"Ranger Fri 11 Dec Auto-approve ✕ No manning row is amber or red LL Whole day · change it on the Inputs page till 11 Dec Document Whole day AM PM Pick a range CSE OD Grant OIL ⋯","ids":"bid-approve-tick bid-cancel bid-dayline bid-dayline-calm bid-heldday bid-rmk-row bid-remarks bid-tl bid-till bid-tilldate bid-doc-row portion-full portion-am portion-pm span-range bid-extra-row bid-file-CSE bid-file-OD bid-oil bid-more"}
+
+1/1 PASS

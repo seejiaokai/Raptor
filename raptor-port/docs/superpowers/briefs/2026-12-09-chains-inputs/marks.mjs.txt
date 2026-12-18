@@ -1,0 +1,9 @@
+// Marks on kept rows that name a ruling now leaving: point them at its carrier, the old number kept in brackets.
+import fs from 'fs';
+const root = process.argv[2];
+const once = (s, a, b, w) => { const n = s.split(a).length - 1; if (n !== 1) { console.log(`MATCH ${n}x ${w}`); process.exit(1); } return s.replace(a, () => b); };
+const ed = (p, a, b, w) => { const fp = root + '/' + p; fs.writeFileSync(fp, once(fs.readFileSync(fp, 'utf8'), a, b, w)); };
+ed('.claude/decisions-full/how-we-work.md', '**— ANSWERED 5 Oct 26 BY D569: ', '**— ANSWERED 5 Oct 26 BY D617 (the mark was D569\'s; D569 restated into D617, 9 Dec 26): ', 'D568');
+ed('.claude/decisions-full/leave-war.md', '**— NARROWED 8 Nov 26 BY D1787: ', '**— NARROWED 8 Nov 26 BY D1841 (the mark was D1787\'s; D1787 restated into D1841, 9 Dec 26): ', 'D1188');
+ed('.claude/decisions-full/inputs.md', '**— NARROWED 26 Oct 26 BY D1384: each input card\'s small square takes the same colour as its kind\'s bar.** (D1384 restated into D1396, 9 Dec 26.)', '**— NARROWED 26 Oct 26 BY D1396 (the mark was D1384\'s; D1384 restated into D1396, 9 Dec 26): each input card\'s small square takes the same colour as its kind\'s bar.**', 'D1304');
+console.log('marks pointed on');

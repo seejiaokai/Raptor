@@ -173,7 +173,8 @@ describe('an input time has to be a time', () => {
     const r = timed()
     expect(setInpField(r, 'str', '2570'), 'refused').toBe(false)
     expect(r.s, 'the model never moved').toBe(540)
-    expect(said.join(' ')).toMatch(/not a time/i)
+    /* round 4 (his D2521, Q4a): the schedule's own words — it names what was typed */
+    expect(said).toContain('2570 is not a time. Try 0900 or 09:00.')
   })
 
   it('refuses a minute overflow rather than rolling it an hour on', () => {
@@ -188,8 +189,19 @@ describe('an input time has to be a time', () => {
     expect(commitInputEdit(r, d)).toBe(false)
     expect(r.s).toBe(540)
     /* it used to complain that no time had been given, when one had */
-    expect(said.join(' ')).toMatch(/not a time/i)
+    expect(said).toContain('2570 is not a time. Try 0900 or 09:00.')
     expect(said.join(' ')).not.toMatch(/tick All day/i)
+  })
+
+  it('round 4 (Q4a): both boxes bad — the first is named', () => {
+    const r = timed()
+    const d: any = draftOf(r); d.allday = false; d.sTime = '2570'; d.eTime = '9999'
+    expect(commitInputEdit(r, d)).toBe(false)
+    expect(said).toContain('2570 is not a time. Try 0900 or 09:00.')
+    said.length = 0
+    const d2: any = draftOf(r); d2.allday = false; d2.sTime = '09:00'; d2.eTime = '9999'
+    expect(commitInputEdit(r, d2)).toBe(false)
+    expect(said, 'only the end bad: the end is named').toContain('9999 is not a time. Try 0900 or 09:00.')
   })
 
   it('still takes a real time, and still lets a cell be cleared to all-day', () => {
@@ -325,7 +337,8 @@ describe('a member edits and deletes only their own inputs', () => {
     setSession({ user: 'us', role: 'main' }); setMe(mine.person)
     const d: any = draftOf(other); d.remarks = 'not mine to touch'
     expect(commitInputEdit(other, d)).toBe(false)
-    expect(said.join(' ')).toMatch(/your own/i)
+    /* his D2944 (29 Nov 26): F3's line names who may, never "You can only edit your own inputs" */
+    expect(said.join(' ')).toMatch(/^Only .+ or an admin can change this\.$/)
   })
 
   it("refuses a member deleting someone else's input", () => {
@@ -334,7 +347,7 @@ describe('a member edits and deletes only their own inputs', () => {
     const n = INPUTS.length
     expect(removeInput(other)).toBe(false)
     expect(INPUTS.length, 'nothing was removed').toBe(n)
-    expect(said.join(' ')).toMatch(/your own/i)
+    expect(said.join(' ')).toMatch(/^Only .+ or an admin can delete this input\.$/)   // D2944
   })
 
   it('lets a member edit their OWN input', () => {

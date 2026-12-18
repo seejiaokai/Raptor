@@ -9,7 +9,7 @@ import { bringForward } from './winorder'
 import { frontWin, holdPageScroll } from './floatwin'
 import { placedLineOf } from './placedline'
 import { PeoplePick, PlaceholderGroup } from './PeoplePick'
-import { pickProblem } from './peoplepick-model'
+import { pickProblem, sansFor } from './peoplepick-model'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { inputUnitOf, INPUTS, TITLE_MAX, titledKind, titleOf, DATES, inpId, inpType, isSansAvail, isUpchit, isDownchit, isLeave, needsDoc, defaultAllday, baseYear, remarksTyped, tillOfISO, tillDefaultISO, shortYear, idsOf, leadOf, holds, isPlaceholderInput, isOther, isFly } from '../engine/inputs'
 import { upchitEffects, medClashes } from '../engine/medical'
@@ -17,7 +17,7 @@ import { UpchitConfirm } from './UpchitConfirm'
 import { MedClashConfirm } from './MedClashConfirm'
 import { OilConfirm } from './OilConfirm'
 import { DocConfirm } from './DocConfirm'
-import { docAdd, docGet, rowDocIds } from '../state/docs'
+import { docPick, docGet, rowDocIds } from '../state/docs'
 import { ClipIcon, PenIcon, UploadIcon } from './icons'
 import { PEOPLE, isSpecial } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
@@ -41,7 +41,7 @@ import { clickedOutside } from './outside'
 import { useSheetFocus, topSheet } from './sheetfocus'
 import { AskCard } from './AskCard'
 import { lastPressed } from './lastpress'
-import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, oilAnswered, oilUnansweredDay, oilSummary, oilDayLabel, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, inputWho, howMany, commitInput, WIN_FIELDS, draftChanges, fieldSame, fieldPart, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage } from './inputedit'
+import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, oilAnswered, oilUnansweredDay, oilSummary, oilDayLabel, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, WIN_FIELDS, draftChanges, fieldSame, fieldPart, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage } from './inputedit'
 import type { Span } from './inputedit'
 
 /* ANYTHING OF HIS IN THE WINDOW'S FIELDS NOT SAVED — the ✕'s and Escape's "Close it and lose them?" (owner D1622) and the
@@ -114,12 +114,9 @@ export function DocField({ ids, onIds, viewRow }: { ids: string[], onIds: (ids: 
         const fs = e.target.files ? [...e.target.files] : []
         e.target.value = ''
         if (!fs.length) return
-        const fresh: string[] = []
-        fs.forEach(f => {
-          const { id, why } = docAdd(f)
-          if (!id) { HOOKS.toast(why, 'warn'); return }
-          fresh.push(id)
-        })
+        /* one pick, one note: a file not kept and a file refused said together, the warning first (state/docs.ts docPick
+           — his D3457, D3463) */
+        const fresh = docPick(fs, (msg, kind) => HOOKS.toast(msg, kind))
         if (fresh.length) onIds([...have, ...fresh])
       }} />
     {have.map(id => {
@@ -902,7 +899,7 @@ export function InputEditor() {
   const span = draft ? spanOf(draft.allday, draft.half) : 'all'
   /* the roster a context-bound add offers — SANS Availability is refused for
      anyone else at commit (sansRefusal), so the list should not offer them */
-  const peopleFor = () => rosterOptions(pickUnit, firstDay).filter(id => (ctx !== 's' || PEOPLE[id].san) && (!offers || offers(id)))
+  const peopleFor = () => rosterOptions(pickUnit, firstDay).filter(id => (ctx !== 's' || sansFor(id, firstDay)) && (!offers || offers(id)))   // (SANS on the draft's first day — D2340)
 
   /* the form itself — the same fields, checks and buttons whichever chrome it stands in */
   const inner = (<>
@@ -1271,7 +1268,8 @@ export function InputEditor() {
                a scheduler has changed who is in it — D755 (3)) an admin; to the FILER, kept out by the members' switch
                alone, that the switch is off (D731 (8)). One body with every other door: `sharedRefusal`, above. */
             ? sharedRefusal([r], 'change this for everyone') + (/[.!]$/.test(sharedRefusal([r], 'change this for everyone')) ? '' : '.')
-            : `Only ${who || 'its owner'} or an admin can change this.`}</span>}
+            /* one man's: him, whoever filed it for him while he may, an admin (his D2856, D2855 — round 3's F3) */
+            : r ? oneManRefusal(r, 'change this') : `Only ${who || 'its owner'} or an admin can change this.`}</span>}
           <span style={{ flex: 1 }}></span>
           <button className="abtn ghost" id="inpEditCancel" onClick={close}>{readOnly ? 'Close' : 'Cancel'}</button>
           {!readOnly && <button className="abtn primary" id="inpEditSave" onClick={() => save(false)}>{isNew ? 'Add' : 'Save'}</button>}

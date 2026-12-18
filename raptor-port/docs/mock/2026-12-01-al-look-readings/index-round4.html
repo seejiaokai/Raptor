@@ -1,0 +1,106 @@
+<title>Amendment look questions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* One short column: the open questions one line each (linked), then a small card a question, most important first:
+   example, today, one picture with its colour key, A / B. Then the "on your iPhone" list. */
+:root{--bg:#f4f6f8;--card:#ffffff;--fg:#14181d;--mute:#56606b;--line:#d9dee4;--accent:#0f7fa6;--rec:#1d6b31;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--f-head:"Space Grotesk","Inter",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1216;--card:#161b21;--fg:#e8edf2;--mute:#9aa6b2;--line:#2a323b;--accent:#4cc3e6;--rec:#8fdca4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1216;--card:#161b21;--fg:#e8edf2;--mute:#9aa6b2;--line:#2a323b;--accent:#4cc3e6;--rec:#8fdca4;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px;overflow-x:hidden}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--f-head);font-size:1.35rem;margin:0}
+.top{color:var(--mute)}
+.top b{color:var(--fg)}
+.top ol{margin:6px 0 8px;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.top a{color:var(--accent)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+h2{font-family:var(--f-head);font-size:1.05rem;margin:0;text-wrap:balance}
+.n{color:var(--accent);margin-right:6px;font-weight:700}
+img{border:1px solid var(--line);border-radius:6px;width:100%;height:auto;display:block}
+.cap{color:var(--mute);font-size:.85rem;margin-top:-4px}
+.a{color:var(--rec);font-weight:600}
+.lab{font-weight:600;color:var(--fg)}
+.sub{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+/* the day's "Changed in" line, copied in the app's own look under a picture cut below it */
+.key{background:#1b1f25;border-radius:6px;padding:7px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font:700 14px/1.3 var(--f-body);letter-spacing:.02em}
+.key .kl{color:#8b95a1;font-size:12px;letter-spacing:.12em}
+.key b{text-decoration:none}
+.key .nw{text-decoration-line:underline;text-decoration-style:solid;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.key .w{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.key .tg{color:#8b95a1;font-weight:600;font-size:12px}
+/* tap a picture: it opens full size over the page, with a Close button; the page stays where it was */
+.q img{cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:10;background:#08090b;display:none;flex-direction:column;overscroll-behavior:contain}
+.zoom.on{display:flex}
+.zoom button{align-self:flex-end;margin:max(10px,env(safe-area-inset-top,0px)) 12px 6px;font:600 15px/1 var(--f-body);color:#fff;background:#2a323b;border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+.zoom button:focus-visible{outline:2px solid #4cc3e6;outline-offset:2px}
+.zoom .sc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;padding:6px 12px 24px}
+.zoom img{width:auto;max-width:none;border:0;border-radius:0;cursor:default}
+</style>
+<div class="wrap">
+<h1>The new amendment look: round 4's question</h1>
+<div class="top">Your answers to 18 and 19 are built and were checked again on the real app. One question came out of that check. Every picture is the real app, not yet live. Tap a picture to see it larger.<br>
+<b>Open now:</b>
+<ol class="new">
+<li><a href="#q20">20. On the Scheduler Board, a cancelled item's words have no strike</a>: I recommend <b>A</b>, strike them as Edit Schedule does. <b>New.</b></li>
+<li><a href="#iphone">On your iPhone and your PC: four things to look at</a>.</li>
+</ol>
+<b>Reply in one line, e.g. "20 A".</b><br>
+Answered on 2 Dec: 18 A (on the Board, the mouse lightens only a request's box, its letters and line keep their colours) and 19 A (a cancelled item's strike in the amendment's colour while it waits or is the newest, red once older), both built. One detail of 19: a time on a cancelled item stays struck in red, except a time changed in the same amendment as the cancel, which is struck in that amendment's colour, like the item's name.<br>
+Rounds 1 to 3's questions, all answered, have left this page; a copy is kept in the project.</div>
+
+<section class="q" id="q20"><h2><span class="n">20</span>On the Scheduler Board, a cancelled item's words have no strike: strike them as Edit Schedule does?</h2>
+<div><span class="lab">Example:</span> Monday is out. Saber (scheduler) cancels the SODB on the Common Programme with CX, on the Scheduler Board. Until the next amendment goes out, and while it is the newest, SODB carries that amendment's line. This happens every time an item is cancelled after its day went out.</div>
+<div><span class="lab">As built:</span> the Board has never struck a cancelled item's words or times. It showed a cancel by the red edge at the row's left and the CX button lit. Now that a changed item carries the amendment's line, a cancelled SODB on the Board reads as "changed in AL1", not cancelled (pictures 1 and 3). Edit Schedule and View-only Sched strike it.</div>
+<div class="lab">1. Waiting, as built: a dotted line, no strike</div>
+<img src="img/q20-waiting-built.png" alt="The Board's cancelled SODB row: SODB in lemon with a dotted line under it, the times 07:45 and 08:15 plain">
+<div class="lab">2. Waiting, as proposed: dotted, under and through; the times struck red</div>
+<img src="img/q20-waiting-proposed.png" alt="The same row: SODB in lemon with a dotted line under and through it, both times struck through in red">
+<div class="lab">3. Out as AL1, the newest, as built: a solid line, no strike</div>
+<img src="img/q20-newest-built.png" alt="The Board's cancelled SODB row: SODB in lemon with a solid line under it, the times plain">
+<div class="lab">4. Out as AL1, as proposed: solid, under and through</div>
+<img src="img/q20-newest-proposed.png" alt="The same row: SODB in lemon with a solid line under and through it, both times struck through in red">
+<div class="lab">5. Once AL2 goes out, as proposed: the red strike, no line</div>
+<img src="img/q20-older-proposed.png" alt="The same row once older: SODB in lemon struck through in red, both times struck through in red">
+<div class="key" aria-label="Lemon is AL1"><span class="kl">CHANGED IN</span><b style="color:#F8F337">AL1</b><b class="nw" style="color:#FF9548">AL2</b></div>
+<div class="cap">Lemon is AL1. In pictures 1 to 4 AL1 is waiting or the newest; in picture 5 AL2 (orange) is the newest, so AL1 is older.</div>
+<div class="a">A (recommended): the Board strikes a cancelled item's words and times as Edit Schedule does: in the amendment's colour beside its line while it waits or is the newest, red once older or with no amendment. It is the same on every line the Board can cancel.</div>
+<div>B: leave the Board as it is. The red edge and the lit CX button show the cancel.</div>
+</section>
+
+<section class="q" id="iphone"><h2>On your iPhone and your PC: four things to look at</h2>
+<div>The checks ran in test browsers. Your iPhone and your PC's 125% screen draw some things their own way, so these need your eye on the preview. Tell me any that looks different.</div>
+<ul>
+<li><b>The dotted line:</b> on a day with a change waiting, "AL… waiting" and the changed words show a clear dotted line, not solid and not missing.</li>
+<li><b>The line under a hint, on the Scheduler Board:</b> empty a sim row's name on a published day. You should see only the short dotted mark, and no line under the grey hint words. (Edit Schedule draws its line under the hint, as question 17's picture shows.)</li>
+<li><b>Your iPhone's own letters:</b> they are wider than a computer's. The corner numbers and the lines should sit clear of the words, nothing cut off or overlapping.</li>
+<li><b>On your PC, Edit Schedule:</b> on a published day, erase a remark. Its dotted line should look a little thicker than the line under a remark whose words you changed. A test browser could not run at your screen's 125%, so only your PC shows it.</li>
+</ul>
+</section>
+</div>
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Picture, full size"><button type="button" id="zclose">Close</button><div class="sc" id="zsc"></div></div>
+<script>
+(() => {
+  /* the overlay's picture is made here, so the page never carries an image with nothing in it */
+  const z = document.getElementById('zoom'), zi = document.createElement('img'), zc = document.getElementById('zclose')
+  document.getElementById('zsc').appendChild(zi)
+  let back = null
+  const close = () => { z.classList.remove('on'); document.body.style.overflow = ''; if (back) back.focus() }
+  document.querySelectorAll('.q img').forEach(im => {
+    im.tabIndex = 0
+    /* the pictures are made at twice their size: shown at their own size, or the screen's width if that is wider */
+    const open = () => { back = im; zi.src = im.src; zi.alt = im.alt
+      const own = im.naturalWidth / 2
+      zi.style.width = own < innerWidth - 24 ? '100%' : own + 'px'
+      z.classList.add('on'); document.body.style.overflow = 'hidden'; zc.focus() }
+    im.addEventListener('click', open)
+    im.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open() } })
+  })
+  zc.addEventListener('click', close)
+  z.addEventListener('click', e => { if (e.target === z || e.target.classList.contains('sc')) close() })
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && z.classList.contains('on')) close() })
+})()
+</script>

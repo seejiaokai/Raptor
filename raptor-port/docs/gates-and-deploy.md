@@ -13,9 +13,16 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
 
 **THE UNIT LEGS SPLIT BY TIME, 21 Oct 26 ([CI-UNIT-SHARE-2-6], under D1089).** vitest's own `--shard` cuts the file list into equal counts by a hash of each path, so one share drew the heavy files — `unit (raptor 2/6)` ran 5m19s to 5m28s and set the whole run's time while `unit (raptor 1/6)` ran under 2 minutes. The same six raptor and four Leave War shares now split by each file's measured time on GitHub: `src/testing/shard-plan.ts` (the heaviest first, each to the lightest share; a file not in the times goes to the share its path's hash names), wired as vitest's sequencer in `vite.config.ts` (`src/testing/timed-sequencer.ts` — it acts only on a `--shard` run, where it also starts the longest files first; his PC's `npm test` runs every file in vitest's own order). The times are `src/testing/unit-times.ts`, written by `node scripts/unit-times.mjs <green run id>…` (`--check` prints the predicted share loads without writing). **The traps:** the times go stale as files grow — when the unit legs drift apart again (`gh run view <id> --json jobs`), rewrite them from a green run; a share added to or taken from the matrix must keep each project's list `1/n` to `n/n` — `src/testing/shard-plan.test.ts` reads the matrix from `deploy.yml` and fails otherwise, and proves every unit file lands in exactly one share; the real-run proof is the sum of each project's legs' "Test Files" counts against `npx vitest list --project <p> --filesOnly` (which itself does not shard). The measured result: `docs/handpass/2026-10-21-checks.md`.
 
+**THE SCHEDULER'S BROWSER LEGS SPLIT BY TIME, AND THE TIMES REFRESHED, 11 Dec 26 ([CI-SPEED], his D3900; the measure `docs/superpowers/briefs/2026-12-11-ci-speed-measure.md`).** Playwright's `--shard` gave the four `geometry (raptor k/4)` legs equal counts of tests but 682 to 1401 s of test time; they are now `part: k/4` legs, each a list of whole files of about equal measured time (`scripts/ci/e2e-parts.mjs`, times in `scripts/ci/e2e-times.json`, written by `node scripts/e2e-times.mjs <green run id>…`; `node scripts/ci/e2e-parts.mjs show raptor 4` prints the plan). The Leave War phone set is in two shards like the desktop set, and the Tracker smoke back on one machine (about 6 minutes), so the run asks for no more machines at once than before (the free plan runs 20; the first run with the extra leg waited 3.3 minutes for one — run 48670865890, about 7.6 minutes of work in 10.8). The Leave War unit set was tried in three to free a machine instead: a share took 11.1 minutes (run 48672806906) — its heavy files each want a whole core — so it stays four. The unit times were rewritten from five runs (1,342 files). **The traps:** the browser times go stale like the unit times — refresh both when the legs drift apart; a spec file in a subfolder or with a name of other characters than letters, digits, dots, dashes and underscores turns the part's leg red before any test runs ("is not a plain file name directly in the test folder") — fix the name, never the check; a leg red with "the report does not hold exactly its files" ran other files than its plan; a part left out of the matrix is red in the build job (`e2e-parts.test.mjs`, the parts 1 to n once each); the runner guard reads a part from its report's metadata (`playwright.config.ts`, `E2E_PART`), so a part run by hand without it is refused.
+
 ## Now (24 Sep 26) — how the checks and the deploy run today
 
-- **The browser jobs run in Playwright's own image (12 Nov 26, [CI-BROWSER-DEPS-DOWNLOAD]):** the seven `geometry` and two
+- Before a wide local run state why GitHub cannot cover it. Keep required affected-area runs (D1086, D4128).
+  For notes-only classification inspect the complete diff from the merge base to the pushed tip, both paths of
+  renames included. A capped file list cannot establish eligibility. Apply shipping-steps including D4072.
+- Rehearse a guarded operation through the same approved entry point as real work. Prepare separately, invoke
+  the guarded action on its own and verify the outcome. Record what actually passed through the guard.
+- **The browser jobs run in Playwright's own image (12 Nov 26, [CI-BROWSER-DEPS-DOWNLOAD]):** the eight `geometry` (seven until 11 Dec 26, [CI-SPEED]) and two
   `tracker (smoke)` jobs on GitHub no longer run `npx playwright install --with-deps chromium`, which fetched the browser's
   system libraries and fonts from Ubuntu's package servers on every run — 8 to 16 minutes in 9 of the 20 runs before
   8 Nov 26, and on 11–12 Nov 26 `main`'s run after pull request 760 failed four times, all nine jobs stopped in that step
@@ -54,6 +61,13 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
     own pass/fail OFF — the run passes whatever it holds (read in its source, 31 Oct 26). So the script reads its JSON
     report and goes red ("could not compare", exit 2) unless the report says it compared — mode "baseline", not marked degraded, no check skipped, no file its linter dropped ("lint:partial"); never run the check by its bare
     command and believe its exit code.
+  - **Trap — "could not read origin/main's side" that is not main's side (26 Nov 26, his D2752):** React Doctor 0.9.18
+    skips its duplicate-markup check once the WHOLE tree holds more than 5,000 JS/TS files (a limit no setting raises),
+    marks the branch's own scan incomplete and so never starts the comparison — only "degraded" shows. Pull request
+    850 held 5,017, 4,763 of them walk scripts. Since D2752 the walk scripts are skipped (`doctor.config.json`'s
+    `scripts/handpass/**`), and the script names every skipped-check reason in its message. If it comes back, count the
+    tree's JS/TS files first (`git ls-files '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' | wc -l`, from `raptor-port/`,
+    less the ignored folders). Another known cause: a raw NUL byte in a file changed on both sides.
   - **Trap — a new file not yet staged is not read:** by hand, run `npm run lint:changed -- --include-untracked` and
     check the intended new files were read — its "N changed files" counts against its base, normally `origin/main`,
     not the working folder `git status` shows (11 Nov 26: a new test file's finding was met only on GitHub).
@@ -63,7 +77,7 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   - **The GitHub job** (pull requests only; on GitHub's machines whether the repo is public or private, like the Docs guard
     — a private repo bills about two minutes a pull request): the pull request's merge commit with its two parents, `main`
     taken as the first parent — exactly what the pull request lands on — the pictures, zips and pdfs under
-    `raptor-port/docs` left behind, the walk scripts laid down (React Doctor reads them, as the local run does); `main`'s
+    `raptor-port/docs` left behind. Walk scripts are excluded from React Doctor (D2752). `main`'s
     side of the changed files fetched in one go with the run's read-only token passed to those git commands alone. No
     `npm ci`: the whole check gave the same 952 findings, line for line, with and without the packages (31 Oct 26). A path
     filter skips it with the other `deploy.yml` legs on a notes-only pull request — so it must never be made a required
@@ -87,6 +101,8 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   31 Oct 26:** the ruleset "main: secrets scan", enforcement active, on the default branch, no one allowed to bypass it,
   requiring the `secrets scan` check (from GitHub Actions), and blocking the branch's deletion and force-pushes. So a pull
   request into `main` cannot merge until that scan has passed — notes-only ones too (the scan has no path filter).
+- **Switched off 12 Dec 26 (his D3988):** the workflow below is disabled on GitHub and is no longer a required check on
+  `main`; everything under this heading describes it as it runs when switched back on — how: [SECRETS-SCAN-OFF].
 - **A secrets scan joins the checks (his D1408, 27 Oct 26 — built 31 Oct 26 on `claude/secrets-scan-scorecard`, [REVIEW-LAYERS]
   step 4):** a pull request that adds a password, key or access code to any file does not merge; the whole history is
   scanned once, and a key found there is changed, not only deleted. The repo is public for now (D106).
@@ -95,8 +111,9 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
     an organisation), on every pull request into `main` and every push to it, with **no path filter**, so a notes-only
     pull request — which skips `deploy.yml` — is scanned too. It asks only to read the code.
   - **What it scans:** a pull request's own commits (base..head), each commit's added lines; a push's commits; for both,
-    what landed — each merge against its first parent, so a line only a conflict resolution adds is read too; and the
-    **whole history**, every commit of every branch, on a manual run (Actions → Secrets scan → Run workflow) and by itself
+    what landed — each merge against its first parent, so a line only a conflict resolution adds is read too; every
+    merge among the change's own commits, what its resolution added (a key a "bring main in" merge added and a later
+    commit took out); and the **whole history**, every commit of every branch and every two-parent merge's resolution (a merge of three or more branches: [SECRETS-OCTOPUS-MERGE]), on a manual run (Actions → Secrets scan → Run workflow) and by itself
     whenever a change touches the scan's own files (the workflow, `.gitleaksignore`, `raptor-port/scripts/secrets-scan.mjs`,
     `raptor-port/scripts/secrets-scan-selftest.mjs`) — so the pull request that brings it ran the one full scan D1408 asks
     for, and the push that lands it runs it again. Pictures, video and other binary files are left out of the read.
@@ -108,7 +125,7 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
     debug level (that level logs the value itself), the report is never uploaded, and the summary prints only the rule,
     file, line, commit and fingerprint. **Every scan is one command, `raptor-port/scripts/secrets-scan.mjs`**, which runs
     gitleaks, prints the summary and decides red or green itself, and is red too if gitleaks could not run, wrote no
-    report or read nothing (0 commits scanned where git shows added lines). **Before every scan a self-test runs that same
+    report, read nothing (0 commits scanned where git shows added lines) or read only part (fewer — since 12 Dec 26). **Before every scan a self-test runs that same
     code** over throwaway repositories holding clearly fake secrets made from pieces at run time: red on the planted commit
     with both rules and no eight characters of either printed, green on a clean commit, a merge-only fake found by the
     landed pass, history a warning on a pull request and red on a manual run; `node raptor-port/scripts/secrets-scan-selftest.mjs
@@ -116,6 +133,18 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
     above. **Trap (fix round 1, 31 Oct 26):** GitHub runs a `run:` step as `bash -e` — `set -uo pipefail` does not switch
     `-e` off — so a scan run in the shell ended the step at gitleaks' exit 1, before its summary; keep every scan inside the
     script.
+  - **Trap — a whole-history scan that runs past its limit: read the download step's time first** ([SECRETS-HISTORY-DOWNLOAD],
+    pull request 826, 11 Dec 26). The job's copy of the project holds no file until git needs one; twice the one-go
+    download ended in under a second having fetched nothing, and the scan then fetched every old file one at a time, past
+    45 minutes. Since 12 Dec 26 (chat 367) the download is `secrets-scan.mjs download`: it prints the files missing before
+    and after and each step's time, fetches what is left by id, and is red with the count if any remain; the scans after it
+    run with lazy fetching off, so a missed file is an instant, named error, never a crawl. A change of more than 300
+    commits is downloaded first too (one download against 6 to 15 minutes file by file), and so is any change holding a
+    merge: remaking a merge fetches files on demand, and GitHub can refuse one ("not our ref"), turning a clean change
+    red (pull request 958, 12 Dec 26). A scan that reads fewer commits
+    than git shows adding lines is red ("read only N of the M commits"). Git's own quirk, met building it: one download
+    of the branches, the tags and the test merge together can leave a tag's file behind — the fetch by id is what
+    makes it whole.
   - **How to read a red run:** open the run's summary — each finding is a rule, a file, a line, a commit and a
     fingerprint, never the value. Look at that line **on his PC** (`git show <commit>:<file>`), never in a log, a chat or a
     pull request. A real password, key or access code: it is **changed at its source first** (a new one issued, the old
@@ -142,28 +171,69 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   offered to him the same day, not asked for yet.
 - **Never two full gate runs at once, and never a full local run while his PC's runner is mid-run** (D86) — look
   first: `gh run list`.
-- **A browser-test run of even ONE file rebuilds the app's files** (7 Oct 26, the `[OIL-WORK-START]` chat): started
-  while a gate run was in flight, it took the files from under the Tracker smoke's server and that run aborted. Start
-  nothing that builds until the lock is free — "one test file needs no lock" holds for a unit test, not a browser one.
-- **Parallel chats take turns through ONE lock** (D228, 26 Sep 26): `node raptor-port/scripts/gatelock.mjs run` takes
-  the PC-wide lock `C:\Users\User\.raptor-gates-lock` (waiting while another chat holds it), runs the whole gate set in
-  order — unit, build, tfin, e2e, the Tracker smoke, rulecheck, docsize — into log files, prints one summary line per
-  gate and ALWAYS releases; `take` / `release` / `status` for a run done by hand (a fanned-out walk, one gate alone). The
-  e2e run takes its port from `E2E_PORT` (each parallel chat its own). The lock is a folder outside every checkout,
-  so every worktree on the PC shares it; the rule is `.claude/rules/shipping.md` §The checks.
+- **A browser-test run of even ONE file rebuilds the app's files** (7 Oct 26, the `[OIL-WORK-START]` chat). It
+  once took the files from under the Tracker smoke's server. The smoke now holds an exclusive booking. Keep separate
+  checkouts for concurrent builds. TypeScript writes each checkout's cache under `.local/` even with linked dependencies.
+- GitHub's Pages checkout omits `scripts/handpass/`. The build restores `walk-late.mjs`, the unit job four drivers.
+  Load those fixtures at test runtime. A fresh local cache still sees files absent on GitHub.
+- **PC bookings and the old lock** (D228, D3994, D4000, D4020). Commands in `shipping-steps.md` §The checks.
+  Only heavy runs take `~/.raptor-gates-lock`. A new heavy run waits for the jobs in
+  `~/.raptor-gates-lock.record` to finish. It gives up and releases the lock after two hours of waiting.
+  A build waits for a live holder with a fresh heartbeat until it finishes or loses that status. The build
+  has no two-hour cut-off. A fifth light job waits for a place. Older branches can miss jobs during the changeover.
+  A command carrying the running holder's process number retries an unreadable owner, then warns and uses
+  that number. A holder waiting for the PC to empty cannot admit members. Only a launcher's own process
+  number admits a job: an old hand-typed key gives nothing, and the guard refuses a typed key (D4032, [PC-PLACES]
+  step 4). If ownership stays unknown, a build warns and continues. Other jobs report the problem and stop.
+  A delayed heartbeat checks the owner before refreshing. An expired hold cannot complete handover.
+  When a writer's process number is still in use, compare its start time with the recorded start. A failed
+  enquiry is reported. Never remove a writer just because it is old. A delayed grant keeps its identity
+  through retries. An automatic port stays with that grant until its return is recorded or it expires.
+  If a browser or light job reports it is running uncounted, check access to the record and tell the other chats
+  before running a heavy check. An unreadable record stops a new heavy run. Leave it intact for diagnosis.
+  A killed driver's places can still show for 15 minutes. An idle preview's separately reserved port can last
+  12 hours. An empty old lock can mean its owner paused before writing its name. Only after confirming that
+  process ended, use `node scripts/gatelock.mjs release` here. Never force a release from an old copy.
+- **Two GitHub sends** (D3993). The sender checks what GitHub already lists. Two simultaneous sends can miss
+  each other and start a third. Check the running walks before retrying. Exit 5 holds no local places.
+- **Installs and direct launches.** Use `npm run pc -- ci` or `npm run pc -- install …`. npm calls this project's
+  preinstall too late. A bare install outside the guard goes uncounted. From `raptor-port` use
+  `node --import ./scripts/pc-browser.mjs <script>` for every walk, drawing check and scratch script. This
+  counts direct launches through this checkout's Playwright, including CommonJS. The guard cannot see every
+  indirect launch. For a child process pass the same import in `NODE_OPTIONS` with an absolute file URL
+  (`codex-guide.md`). A separate Playwright installation needs the preload from its own checkout.
+  Set `WALK_BROWSERS` to the peak including children. Start children asynchronously with the inherited environment
+  so the parent can answer them and serve the preview. The parent counts open browsers locally, including a
+  child's through a private pipe. A shared starter that retains both engines declares its peak beside the
+  launch. An explicit count overrides the default. A refused opening rules out a successful timing.
+  Closing one browser frees room only within that group. Even with none open, the script keeps its reservation
+  and automatic preview until exit. A child can request the preview from a parent that launched directly.
+  If the parent uses a separately served port the child uses it too. The group leaves that server running.
+  Shutdown waits up to three seconds for the browsers to confirm disconnection. An admitted child silent
+  for two hours triggers shutdown. A broken connection or unconfirmed stop leaves the grant to expire.
+  A browser test keeps its grant through interruption until worker teardown. A missed renewal never resets
+  the 15-minute clock. The owner checks it before and after launches. Retry the whole group on expiry.
+- **Use a literal browser filename.** A broad filter needs the heavy lock. Playwright starts its normal server
+  before global setup, so local setup serves the build on a strict port and sets the workers from the grant.
+  A file with its own launch can also keep the fixture browser alive. Allow two places per worker there.
+  A literal path such as `e2e/leavewar.spec.ts` selects one file. A bare suffix can match several files.
+  Until [LW-TESTS-SETTLE-SWEEP] this file and walks wait for each other even with places free.
 - **The push-and-lock guard enforces both by itself** (his "As recommended for all", D976, 17 Oct 26 — `[PUSH-LOCK-GUARD]`):
   a hook on every Bash and PowerShell command (`.claude/hooks/push-guard.mjs`, tests `node --test
   .claude/hooks/push-guard.test.mjs`). It refuses a `git push` that would land on `main` — named, or a bare push that
   git's `upstream` push setting sends to a tracked `main` (the D974 slip) — and a push while a run of the branch's last
   pushed commit is queued or running (D151); when GitHub cannot be asked it lets the push through with a note. It refuses
-  a full check run (the whole unit suite, a browser run of more than one file, the Tracker smoke) unless this chat holds
-  the lock (the lock's owner line names its branch), and anything else that builds while another chat holds it. The way
-  through is `gatelock.mjs exec "<branch> — <what>" -- <command>`: it waits for the lock, takes it, runs the command,
-  ALWAYS releases it and passes the command's exit code on (one quoted string after `--` goes to Windows' own shell,
+  heavy checks without the lock and builds and single files during another chat's heavy run. A walk alone
+  stops neither. Use GitHub first. For a necessary local check use
+  `gatelock.mjs exec "<branch> — <what>" -- <command>`. It waits for the PC, then releases the
+  hold and passes the command's exit code on (one quoted string after `--` goes to Windows' own shell,
   not bash: `"cmd1 > f1; cmd2 > f2"` ran something else and reported a clean exit, 31 Oct 26 — for more than one
-  command, write them to a script and pass `-- bash <script>`); an interrupt releases it too, and a run killed outright
-  (a tool timeout, a stop) leaves a `holder-pid:` line the next `take` sees is gone and breaks at once, not after two
-  hours. A full run outlasts the tool's 2-minute default — run it in the background or with a 10-minute timeout. The
+  command, write them to a script and pass `-- bash <script>`). An interrupt starts no further check, records no pass
+  and exits 130; it releases the hold only once the command is confirmed stopped — otherwise it keeps it (trap (2) of
+  "Three holds that outlast their command", below) — and a release it cannot confirm is said so, never announced as
+  done ([PC-PLACES] step 4, piece 1). A run killed outright (a tool timeout, a stop) leaves a `holder-pid:` line the
+  next `take` sees is gone and breaks at once, not after two hours — except a launcher killed between its "starting"
+  line and its command's number (trap (3) there). A full run outlasts the tool's 2-minute default — run it in the background or with a 10-minute timeout. The
   guard reads a command as a shell does (quotes, `$( … )`, heredoc bodies), so a commit message or a pull request's
   text that only NAMES a check or a push is not refused. Anything the guard cannot read is let through.
   **Since `[PUSH-GUARD-LEFTOVERS]` (17 Oct 26)** it also reads: a target held in a shell variable an earlier step set
@@ -174,9 +244,9 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   is broken only when its owner line still says what was judged — it is never set aside first and put back.
 - **Four traps met running the checks by hand (30 Sep – 1 Oct 26, `[DB-READINESS]` phases 0–6; carried here from their
   handoff blocks when those were removed):** `gatelock.mjs run`'s gate list has NO perf — run `PORT_URL=<the build's
-  address> npm run perf` under `gatelock.mjs take`; `tsc -p tsconfig.json` checks nothing here (the root config lists no
+  address> npm run perf` through `gatelock.mjs exec` (D4032). `tsc -p tsconfig.json` checks nothing here (the root config lists no
   files) — the typecheck is `npx tsc --noEmit -p tsconfig.app.json` — in a checkout with no `node_modules` (a fresh worktree)
-  `npx tsc` downloads an unrelated package named `tsc` and fails, so `npm ci` first and read no `npx` failure as the
+  `npx tsc` downloads an unrelated package named `tsc` and fails, so `npm run pc -- ci` first and read no `npx` failure as the
   project's until the tool is its own (8 Nov 26); `git worktree add` of an OLD commit fails on this repo
   (long picture names) — to serve the build before a change, `git archive <commit> raptor-port/src …` into a short path
   and junction `node_modules` (PowerShell's `New-Item -ItemType Junction -Path <copy>\node_modules -Target <checkout>\node_modules`;
@@ -186,24 +256,35 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   **(1) Read only a results folder THIS run made.** A shared scratch folder still held another chat's summary from that
   morning, and its "failed" lines were told to him as this run's. Name the folder for the branch and the time, and quote
   the log's own start line.
-  **(2) While the gate set runs, nothing else runs on the PC** — not a build, a browser or a preview, and not a read-only
-  reviewer or a research helper either: the tests that are unsteady under load do not care what kind of work takes the
-  processor. Reviewers run while the builder is fixing; the gates run alone.
-  **(3) A `gatelock.mjs run` you STOP does not release the lock** — its release lives in the process you killed. Release
-  it yourself at once (`gatelock.mjs release`).
-  **(4) A lock is stale after two hours with no sign of life, not two hours of age** ([GATELOCK-STALE-LIVE], 2 Nov 26).
-  Its sign of life is the lock folder's time stamp: `run` and `exec` refresh it every minute while their command runs, so
-  their lock never goes stale while it runs — up to 4 hours, after which they stop beating and say the command may be hung,
-  so a hung run still frees the PC 2 hours later; a lock taken BY HAND is refreshed only by `gatelock.mjs beat`, which
-  refreshes this chat's own lock and refuses another's — run it during a long run held that way, or better, run through `exec`. A waiter that finds a hand-taken lock silent for over an hour
-  says so: ask the chat that holds it (its branch is the owner file's first line, its session the `session:` line)
-  before the waiting `take` or `run` breaks it at two hours (28 Sep 26: a queued run was three minutes from breaking a
-  lock whose holder had just started its last suite). The push guard reads the same time stamp.
+  **(2) The gate set runs alone.** Code reads, an idle preview, sends to GitHub and document checks need
+  no place and may continue (D3994). Keep builds in separate checkouts.
+  **(3) Stopping the shell can leave its checks running.** Check `node scripts/gatelock.mjs status`. Once both
+  the holder and its last child have stopped, the next lock taker clears the lock without recording a success.
+  For an interrupted merge lock or an older branch's hand-held checks lock, use `release --failed` (D4032).
+  **(4) The merge lock and an older branch's hand-held checks lock go stale after two hours without a beat**
+  ([GATELOCK-STALE-LIVE], 2 Nov 26, D4032).
+  Use `gatelock.mjs beat` only on your own merge lock or an older branch's checks lock you hold by hand
+  (D4032). Ask the holder before breaking a stale lock. On 28 Sep 26
+  a queued run came within three minutes of breaking a lock whose holder had just started its last suite.
+  Prefer `exec`. It and `run` refresh the old lock every minute while the command runs. Investigate the warning
+  after four hours. Automatic refresh stops then. Two more hours without a beat makes the lock stale.
   **(5) After resolving a merge conflict by hand, run each conflicted file's own check before the long run** — the test
   file itself for a test, the type check for source. The type check does not cover the browser-test folder, and two
   tests appended at the same place share their closing lines: read the join, not only the markers.
   **(6) On this shared PC, stop only what you started, by its own id** — the harness's task id, the process id noted at
   launch, the port. Never by a program's name: `taskkill /IM codex.exe` ends every chat's reviewer.
+- **Three holds that outlast their command, from the booked places' ownership build (15 Dec 26, [PC-PLACES] step 4,
+  his D4030):**
+  **(1) A walk that exits with a browser still open keeps its places booked for up to 15 minutes.** `finishWalk(code)`
+  closes the browsers and returns the places; a plain `process.exit` returns them only when every browser is already
+  closed, and the script says so. Any uncaught error up to the exit fails the walk, including one from a step
+  still waiting when the browsers close; nothing is excused — await or catch every step (or `await page.unrouteAll({ behavior: 'ignoreErrors' })`) before
+  `finishWalk` (chat 454, the planner's judgement of the fix read round).
+  **(2) An interrupted `exec` whose command did not stop keeps the lock.** It says "the command did not stop; keeping
+  the lock" and exits 130; the lock protects the survivor until it ends.
+  **(3) A launcher killed between its "starting" line and its command's number leaves the PC held for up to two
+  hours.** Builds wait, each minute naming the hold; `release --force` clears it once three beats are missed and its
+  work has ended.
 - **Bringing `main` into an OLD worktree after the working guides changed needs two things set on his PC — both were
   set on 13 Oct 26** (met after the skills review, pull request #494, changed files under `.claude/skills/`). The app's
   own update (`sync_with_base_branch`) is the only way to bring protected guide files into a worktree, and it refused
@@ -236,7 +317,20 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   filed, keeps its own rule — D84.) A check called hung or slow: read the step times of recent runs first
   (`gh run view <id> --json jobs`) and name the slow step before setting a limit or blaming a test (8 Nov 26: a smoke
   "hung 16 minutes" was 12 of them in the browser install's download, slow in 9 runs of 20).
-- **There is no GitHub Pages site** (D59, 23 Sep 26; D343, 28 Sep 26 — D341 switched it back on for under an hour and was
+- **The GitHub links (5 Dec 26 — his D3353, D3355, D3356, [PAGES-FOLLOWS-MAIN]):** GitHub Pages serves the `gh-pages`
+  branch, written only by the "GitHub link and previews" workflow (`.github/workflows/pages.yml`, publishing through
+  `raptor-port/scripts/pages-publish.mjs`, each run touching only its own place): the main link
+  `https://seejiaokai.github.io/Raptor/` is rebuilt from `main` after main's own checks pass — main's newest commit when
+  it is the checked one or only notes came after it, never an older build; each open pull request that changes the app
+  has `…/Raptor/pr/<number>/`, built from GitHub's trial merge into `main`, refused unless its page's entry file holds
+  the separation code and its own space, taken down when it closes or its whole change becomes notes only. Each preview
+  keeps its own saved data in the browser (`data-schema.md`, "A preview link keeps every key…"). Vercel builds `main`
+  only (`vercel.json`'s `git.deploymentEnabled`, the ignore script its backstop). Traps: **GitHub Pages caches a page
+  for about ten minutes** — check the served bundle file before sending a link (`shipping-steps.md`, "Where the link
+  is"); **a pull request that clashes with `main` gets no new run, so no new preview** — its link keeps the last good
+  push; **a local build for a sub-path needs `MSYS_NO_PATHCONV=1`** in Git Bash, or `--base /Raptor/` becomes a disk
+  path (5 Dec 26); a chat never pushes `gh-pages` by hand. The bullet below is history from here (D3356 narrows D59 and D343).
+- **SUPERSEDED 5 Dec 26 by the bullet above (D3356): There is no GitHub Pages site** (D59, 23 Sep 26; D343, 28 Sep 26 — D341 switched it back on for under an hour and was
   withdrawn before anything published): the publish job is off, and every Pages trap below is history. The app is seen on VERCEL: a preview per branch (his surface — the agent's is the local `vite preview`) and the
   live app from `main`. **"Done" after "merge live" means live on Vercel** (D143): merge → `main`'s run green (on
   GitHub's machines while the repo is public, on his PC once it is private — D1086, D1530) → the Production deployment for that commit READY (`gh api repos/<owner>/<repo>/deployments?environment=Production`,
@@ -248,7 +342,8 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   browser jobs failed downloading the test browser, and a wait script printed "ready"; the committed script:
   `[CHECK-TOOLS-HARDEN]` (y)).
 - **VERCEL CAN MISS A MERGE — check that a Production deployment actually STARTED** (met 6 Oct 26, PR #482, the crew-rest
-  fix). The merge to `main` was green everywhere and Vercel started NO Production deployment for it, while every branch
+  fix). *Since D3355 (5 Dec 26) no branch has a Vercel build, so steps (1) and (2) below cannot be done; only (3) still
+  can, and under D3356 that too waits for [VERCEL-CATCH-UP] — the merge is done once the GitHub link shows it.* The merge to `main` was green everywhere and Vercel started NO Production deployment for it, while every branch
   push that day had made its preview within a minute and the previous merge had gone live in about two.
   **How to tell, a few minutes after the merge:** the newest Production deployment is still the PREVIOUS merge's commit
   (`gh api repos/<owner>/<repo>/deployments?environment=Production`), and the merge commit carries no Vercel status at
@@ -272,25 +367,42 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   one named in (1) — not merely that a deployment appeared — after he says it is done, then send the one "it is live"
   notification (D143). If it is some other commit, say so at once: the wrong thing is live.
 - **Docs-only changes skip the gates** (the list: `**.md`, `.claude/**`, `.impeccable/**`,
-  `raptor-port/scripts/docsize*.mjs`, `backlog-archive.mjs`, `records-merge*`, `docs-guard.yml`). A push to `main` skips them by the
-  trigger's `paths-ignore`; a pull request, since 8 Nov 26 ([TESTS-REQUIRED-ON-MAIN], chat 19), always starts the
+  `raptor-port/scripts/docsize*.mjs`, `backlog-archive.mjs`, `records-merge*`, `docs-guard.yml`) — but never the register
+  of rules held by tests, `raptor-port/docs/held-by-tests.md`, whose change alone runs every test and the runner guard
+  ([HELD-BY-RUNNERS], his D3392, 7 Dec 26: the job "held by the runners" reads every test leg's report and fails unless
+  each test the register names ran and passed; `checks-passed.mjs` counts it a gate). A push to `main` skips them by the
+  trigger's `paths:` list (everything, `!` the notes, the register put back last — `paths-ignore` until 7 Dec 26); a pull request, since 8 Nov 26 ([TESTS-REQUIRED-ON-MAIN], chat 19), always starts the
   workflow, and its first job, "what changed" (`raptor-port/scripts/ci/checks-passed.mjs`, a test holding its list
   equal to the push list), skips every gate job when only notes changed — so the last job, **"checks passed"**, always
   reports, and is the one check GitHub can require — required on `main` since 8 Nov 26, his click adding it to the ruleset "main: secrets scan" beside the secrets scan (a workflow `paths-ignore` skips reports nothing, and a required
   check that never reports leaves a pull request waiting for ever). "checks passed" fails if any gate failed or was
   cancelled, or if code changed and no whole gate run passed (a skipped gate reports success, so it is never taken as
-  a pass). The Docs guard (`docs-guard.yml`) still runs on every PR and every push to `main`, and runs the document check's
+  a pass). **The Docs guard's time limit** is 15 minutes since 10 Dec 26 (his D3487, a one-off; 10 before): its
+  checkout downloads the whole history, walk pictures and all — about 4 minutes, 9 on a slow day — and 4 of about 200
+  runs that week were cut off at 10 while still passing; a run cancelled at the limit is a slow download, not a fault —
+  read its steps' times, then re-run it once (`gh run rerun <run> --failed`). The Docs guard (`docs-guard.yml`) still runs on every PR and every push to `main`, and runs the document check's
   self-test — so a change to that check's own scripts runs `node raptor-port/scripts/docsize-selftest.mjs` (10 to 20
   minutes, in the background with no `timeout` around it: a limit that kills a case's child check reads as that case
   failing, and exit code 124 is the limit, not the script — 9 Nov 26) on the PC before the push, and a new rule gets self-test cases of its own (9 Nov 26: 8 cases red, met only
-  on GitHub); since D1407 (27 Oct 26) a
-  change of notes only merges by itself once its run is green, and any other docs change still waits for his "merge
-  live" (`.claude/rules/shipping.md`).
+  on GitHub); for when a notes-only pull request may merge by itself and when his "merge live" is needed, follow
+  `.claude/rules/shipping.md` §"Push" and "merge live" (D4063, D4230).
+- **Before joining branches**, check mergeability if runs are absent. Compare all new ruling numbers on
+  both sides. Commit this branch's necessary renumbering before the records merge reads the tip.
+  Check the combined size against each shared limit. Commit the merge with every limit as `main` had it.
+  Rerun the document check after the merge commit. Then raise any rulings page limit the joined lines need
+  in a separate notes-only commit (D29, D3601, D4072). Check again.
+- For code clashes resolve the hunk, never `--ours` or `--theirs` on a whole file. Compare the result
+  against both branches' intended changes.
+  Test affected files before cutting reader copies. Restage later fixes and check the staged diff and status.
 - **Bringing `main` in: the settle step for the record files** ([MERGE-ONCE-RECORDS], 8 Nov 26, his D1930). After
   `git merge --no-commit --no-ff origin/main`, clashed or not, `node raptor-port/scripts/records-merge.mjs` settles
   `HANDOFF.md` block by block, the skill log note by note (a number both sides used renumbered on this branch's side —
-  its heading only, never a citation, each citing line listed by file and line; a day heading added, removed, reworded
-  or moved on either side, or a code block that never closes, leaves the whole log), and in the walk ledger, the file
+  its heading only, never a citation, each citing line listed by file and line; a note both sides added word for word —
+  its trailing blank lines aside — kept once, under main's number, a line citing this branch's old number listed
+  ([RECORDS-MERGE-SAME-ADD], 16 Dec 26); a day heading added, removed, reworded or moved on either side, a code block
+  that never closes, such a shared note at a different place on each side or in a different order, or one note added
+  twice on one side, leaves the whole log — a log git merged with no clash is not read, so a note both sides added
+  there can still stand twice, [RECORDS-MERGE-READS-443]), and in the walk ledger, the file
   map, the backlog and the two archives the places where both sides only added text that cannot be confused — at an
   entry's boundary, no line the two share, no heading, no table head, no indented first line, whole rows, list items or
   paragraphs (rounds 3 and 4 of its reads: fewer settled, never silently wrong). It
@@ -313,6 +425,21 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   is dropped without a word.
 
 ## How the gates lie — moved whole from `HANDOFF.md` §Gate status (24 Sep 26)
+
+- Prove a new environment through the actual creator and run matching checks inside it. Confirm workflow
+  availability from the intended branch, permissions, container shell and failure exit before relying on it.
+  On Windows pass test names as single arguments and verify selected cases.
+- For timing failures inspect elapsed-time reads. Reproduce a threshold crossing with controlled time,
+  then pin only the test gesture if appropriate. Keep the real threshold.
+- For build variants compare normal output hashes to a clean baseline after each wiring change. Check
+  imports for side effects. Prove inclusion by unique content in the loaded file and a build without it.
+  Check all outputs for dummy private values. Never use real ones or expose private settings as public.
+- Before an irreversible filter derive the keep list from references. Verify retained paths independently by
+  content and inspect each intervening commit for bulk additions.
+- For external output require exact known identities and agreement with documented output. Refuse unknown
+  shapes. For a coverage list match the exact path within the entry meant to record it. Test overlapping
+  names, identical names in different folders and names appearing only in historical notes. For heuristic
+  checks replay history and current examples after every fix, recording misses and false alarms.
 
 **A simulated finger can focus an empty box without its caret (20 Oct 26, [CI-E2E-FLAKES-1020]).** On some of GitHub's
 Linux machines Playwright's `touchscreen.tap` on an EMPTY text box gave it the focus but left the typing caret in the box
@@ -343,6 +470,10 @@ place: a capitals heading in a comment ("… AS THE INPUTS / SANS / MEDICAL TABS
 both with the touched tests whenever a change adds or edits a source file, and keep a store's name out of capitals in
 prose.
 
+Also run `src/engine/inputsfor-readers.test.ts`. Search for other source scans by file reads and the changed
+subject. For changed browser tests check discovery by listing the file's tests, avoid `import.meta` there and
+verify every dependency exists in that job's actual checkout. Listing proves loading only.
+
 **The document check run in the middle of a merge reads the other side's changes as yours (13 Oct 26).** With a merge
 resolved but not committed it reported "a size marker changed in a change that also touches the app's code" — the marker
 had come in with `main`. Commit the merge, then run it.
@@ -364,8 +495,8 @@ the debts, and any question for him, come up before the work instead of at its e
 
 **Stopping a gate run's background task does not stop the run (15 Oct 26, twice).** Stopping the task that ran
 `gatelock.mjs run` ended only its shell: the `gatelock` process, vitest and its fifteen workers ran on, and the lock stayed
-held. End them by their command lines (this checkout's path in them), then `gatelock.mjs status` → `release`, and see
-`free` before anything builds.
+held. Identify this checkout's processes by their command lines. Once they stop, check `gatelock.mjs status`
+and confirm the exclusive has ended before building.
 
 **A worktree chat loads its settings, hooks and skills from the MAIN checkout (14 Oct 26).** In a worktree session the
 desktop app starts, `.claude/settings*.json`, `.claude/hooks/`, `.claude/skills/`, agents, commands and `.mcp.json` come
@@ -455,9 +586,18 @@ None of these gate a tracker- or storage-only change.
   If a printed timing ever looks wrong, the PAIRED recipe in the same file is
   still how to settle it: one reading proves nothing on this container (nine
   readings of one unchanged commit spread 1.08×–1.23×).
+- **`npm run perf` could never go red until 12 Dec 26** ([CHECKS-ON-GITHUB], found by the plan's two blind reads): the
+  file ended without an exit code, so it exited 0 whatever its tally said — a red line showed only to someone reading
+  it. Since then it exits 1 when a check fails or fewer than its four ran (proved by a planted ceiling breach and a
+  planted behaviour break, each alone: the old file exited 0 on both, the fixed one 1). A tally read from before that
+  date is the only record of how it went.
 - **`probes:adapted` and `perf` do NOT serve themselves** — start
   `npx vite preview --port 4173` first or both fail with
-  `ERR_CONNECTION_REFUSED`, which reads like a code fault and is not.
+  `ERR_CONNECTION_REFUSED`, which reads like a code fault and is not. **Or run both through the gate that serves the
+  build itself** (12 Dec 26, [CHECKS-ON-GITHUB] stage 2): `npm run build`, then
+  `node scripts/ci/probes-gate.mjs --port 4173` — it refuses a port already answering, reads both tallies, and stops its
+  server whatever happens; GitHub runs the same command as a step of the `tracker (smoke)` job (by measurement: no machine of its own — the
+  plan's Revision 1), so a red probe or speed check is a red `tracker`, which fails a code change's verdict.
 - **And that cuts the other way: if a preview is ALREADY running on 4173,
   `npm run test:e2e` reuses it and never rebuilds** (`reuseExistingServer` in
   `playwright.config.ts`, off in CI only) — so e2e silently measures whatever
@@ -522,6 +662,11 @@ None of these gate a tracker- or storage-only change.
 the Now block at the top of this file is current.*
 
 ## Deploy — the traps, all still live
+
+- **ON GITHUB'S WINDOWS MACHINE A STEP'S PROCESSES STOP WHEN THE STEP ENDS (met 13 Dec 26, [WALK-TRIAL-2]).** A server
+  started in one step was served and checked, then gone 5 s later when the next step's walk opened its first page
+  (connection refused, all six machines). Start a server and use it in the same step there (`walk-trial.yml`, "Serve and
+  walk"); and start it from PowerShell, so its process number is a real Windows one — a Git Bash `$!` is not.
 
 - **ANOTHER CHECKOUT'S PREVIEW CAN HOLD 4173, AND A BROWSER TEST THEN TESTS ITS BUILD (met 16 Oct 26, Quals' one row).**
   Locally the browser tests reuse a server already on their port, so with another worktree's `vite preview` left on
@@ -593,15 +738,13 @@ routing every look through the gated Pages deploy.
   is the deeper fix. Rejected: publishing on main without re-running the
   gates (90 s, but the owner merges before the PR gate finishes, so the main
   run is the only CI that completes before publish) and paid larger runners.
-- **Docs-only PRs and pushes skip the workflow entirely** (`paths-ignore`:
+- **Docs-only PRs and pushes skip the workflow entirely** (history: since 8 Nov 26 a pull request always starts it, and since 7 Dec 26 the push filter is a `paths:` list that puts the register of rules held by tests back — see "Docs-only changes skip the gates" above) (`paths-ignore`:
   `**.md` + `.claude/**`, added the same day — nothing under those patterns
   is imported into the bundle, verified by grep). A session-handoff commit
   therefore has NO checks to wait for — do not sit waiting for a "build" check
-  that will never appear on such a PR. **It does NOT merge itself: that is an
-  exemption from the GATES, never from the owner's explicit "merge live"**
-  (corrected 17 Sep 26; the old wording said "merges immediately", the same
-  stale exemption that got a fix merged without him on 9 Sep; narrowed 27 Oct 26 by D1407: a notes-only pull
-  request now merges itself once its run is green — `.claude/rules/shipping.md`). A mixed
+  that will never appear on such a PR. Skipping the gates gives no permission to merge (corrected 17 Sep 26; the old wording said "merges immediately", the same
+  stale exemption that got a fix merged without him on 9 Sep). For when a notes-only pull request may merge by itself,
+  follow `.claude/rules/shipping.md` §"Push" and "merge live" (D4063, D4230). A mixed
   code+docs PR still runs the full gates. **Changed 8 Nov 26 for pull requests ([TESTS-REQUIRED-ON-MAIN]):** a notes-only
   pull request now starts the workflow, which skips its gates from inside and reports "checks passed" — §Now above,
   the bullet "Docs-only changes skip the gates"; a push to `main` still skips the workflow entirely.
@@ -705,20 +848,35 @@ and ride along with the next real change or the merge; the merge itself earns on
 
 ## Vercel's daily build limit and build billing (8 Nov 26, D1794)
 
+Check the provider's current counting rule before promising savings. Verify the actual usage event after
+an authorised run. A successful skip command alone proves no saving.
+
 - **The free plan allows 100 builds a day,** over a rolling 24 hours. Past it, a build fails with "Deployment rate limited
   — retry in 24 hours" and gets through only when an older one ages out. On the morning of 8 Nov 26 the repo had made 144
-  in 24 hours, and the production build of a notes merge on `main` was refused, so the live app did not update. A merge
-  is live only when the Production deployment for its own commit is Ready: check it, never assume.
+  in 24 hours, and the production build of a notes merge on `main` was refused, so the live app did not update. Check
+  whether Vercel's Production deployment holds the merge; the shipping steps say when a merge is done, the daily-limit
+  case included (D3356).
+- **SUPERSEDED 5 Dec 26 (D3355, D3356) — history, do not follow:** Vercel builds `main` only, so a spare branch builds
+  nothing, and no Promote is asked of him; a refused live build is done once the GitHub link shows the merge, and
+  Vercel is brought up to date as [VERCEL-CATCH-UP] sets, nothing pushed to `main` for it. The old steps: **A merge the limit refused is not retried, and Vercel does not build a commit it has already tried** (26 Nov 26,
+  chat 189 — pull requests 843 and 849): a branch pushed at `main`'s own commit got no build; an EMPTY commit on that
+  branch built at once (Ready in about 3 minutes, between other chats' builds). Check its tree is `origin/main`'s, then
+  he presses Promote to Production on that build's own page (the Vercel status link on the commit), on his PC; "Ready ·
+  Production · Current" there, and a new Production deployment for that commit on GitHub, prove it.
 - **A build the Ignored Build Step cancels still counts toward that limit,** so skipping notes-only pushes that way does
   not lower the count; a branch with automatic deployments turned off (`git.deploymentEnabled`) makes no build at all.
 - **A notes-only push skips its build (13 Nov 26, D2032, [VERCEL-SKIP-NOTES]):** `vercel.json`'s `ignoreCommand` runs
   `raptor-port/scripts/vercel-ignore.mjs`, which compares the push with `VERCEL_GIT_PREVIOUS_SHA` — the branch's last
   SUCCESSFUL deployment, so a run of skipped pushes is still measured from the last real build — and skips only when
   every changed file is a note; anything else, a branch's first push, or a base outside Vercel's 10-commit clone that a
-  deeper fetch cannot reach, builds. A skipped push shows as Canceled on Vercel and on the pull request; the branch's
-  preview link keeps serving the last build, which holds the same app. It saves build minutes (Pro bills those), not
+  deeper fetch cannot reach, builds. A skipped push shows as Canceled on Vercel; `main`'s live app keeps serving the
+  last build, which holds the same app (since D3355 no other branch builds on Vercel at all). It saves build minutes (Pro bills those), not
   deployments (the count above is unchanged). To force a build of a notes-only commit: Redeploy on Vercel, unticking
   "Use project's Ignore Build Step".
+- **His Vercel plan is the free one again (5 Dec 26, D3356 narrowing D1794),** so the 100-a-day limit above applies;
+  Vercel builds `main` only (D3355), and a live build its limit refuses is brought up to date by the chat once the limit
+  allows, by the way [VERCEL-CATCH-UP] sets — open until built, nothing pushed to `main` for it meanwhile. The Pro
+  bullet below is history.
 - **Pro (from 8 Nov 26) allows 6,000 a day but bills build minutes** past its US$20 monthly usage credit: US$0.0035 per
   CPU minute, the duration rounded up to whole minutes, 2 CPUs on the Basic machine and at least 4 on Elastic, the default
   after upgrading. He spends no more than US$20 a month on it (D1794), so builds are kept inside that credit: the Basic machine, a US$1
@@ -727,12 +885,22 @@ and ride along with the next real change or the merge; the merge itself earns on
 
 ## Lean working copies — helpers' copies leave out the walk pictures (his D2290, 22 Nov 26; chats' own copies too, D2292)
 
+Derive paths from this checkout's verified root and confirm its branch before editing. Name the root in each
+helper brief. Isolate writers from shared restores, then verify their reported changes survived. Open the
+Start row of `.claude/skills/SUPERPOWERS-VENDORED.md` change 10 before using linked packages (D4121).
+
 `scripts/lean-copy.mjs` ([HELPER-COPIES-NO-PICTURES]): a NEW copy of the project made for a helper, a reviewer or a
 chat leaves out the picture files under `raptor-port/docs/img/handpass/` — 8.0 GB of the project's 8.6 GB on 22 Nov 26
 — by a git sparse checkout; every other file there (results, notes, scripts, and the drawing check's record folders
 whole) stays. A real copy measured 929 MB against 8.3 GB. The main folder is never touched. It leaves out the pictures
-of each walk folder the copy's commit holds, by name, so a new walk's folder is inside the copy and its pictures commit
-with no step. **A picture written into an OLD walk's folder is the trap** (found by all three reads, 22 Nov 26): a new
+of each walk folder the copy's commit holds, by name, so a new folder there is inside the copy. **Since his D3374
+(7 Dec 26) a new walk's pictures are not saved into the project at all:** they go to the chat's folder on D
+(`docs/walk-scripts.md` §5); `.gitignore` leaves any new picture under the pictures folder out (the drawing check's
+folders kept), and the document check fails one forced in with `git add -f`, or an old tracked one re-drawn, in any
+commit since the base, even one taken out again — it counts only a commit whose own `.gitignore` carries the rule, and
+a merge only what matches none of its parents, so older branches' walks pass when they bring `main` in by a merge
+(never a rebase, which re-makes their commits under the rule). This section is about the OLD pictures, until the talon
+switch takes them out of the history ([GITHUB-SHRINK]). **A picture written into an OLD walk's folder is the trap** (found by all three reads, 22 Nov 26): a new
 one is refused by `git add` aloud, but one written over a picture the commit holds is skipped by `git add -A`, `add .`
 and `commit -a` without a word — so git's `pre-commit` hook (put in place by `install`) stops such a commit and names
 the command, `… lean-copy.mjs get <folder>` (seconds — the copy shares the main folder's store, and fetching keeps the

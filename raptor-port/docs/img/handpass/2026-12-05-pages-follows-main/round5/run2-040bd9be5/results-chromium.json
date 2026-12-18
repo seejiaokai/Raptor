@@ -1,0 +1,458 @@
+[
+ {
+  "run": "chromium-desk",
+  "step": "1 M: MAIN-NOTE kept after a reload",
+  "pass": true,
+  "detail": "\"MAIN-NOTE\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 P5: P5-NOTE kept after a reload",
+  "pass": true,
+  "detail": "\"P5-NOTE\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · after P5 set-up",
+  "pass": null,
+  "detail": "M 367 · P1 0 · P2 0 · P5 367 · tokens [space-live:pr-5]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 P2: P2-NOTE kept after a reload",
+  "pass": true,
+  "detail": "\"P2-NOTE\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · P2 opened, 6 s after its reload (P2 opening may clear P5)",
+  "pass": null,
+  "detail": "M 367 · P1 0 · P2 367 · P5 0 · tokens [space-live:pr-2]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 RECORD did P2 opening clear P5?",
+  "pass": null,
+  "detail": "P5 keys 367 → 0; P2 keys 367"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 P2 opening left M's keys alone and P2's own note in place",
+  "pass": true,
+  "detail": "M changed keys: none"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · P1 opened, noted, 15 s",
+  "pass": null,
+  "detail": "M 367 · P1 367 · P2 0 · P5 0 · tokens [space-live:pr-1]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 P2's and P5's keys gone",
+  "pass": true,
+  "detail": "P2 367→0 · P5 0→0"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 the tokens space-live:pr-2 and space-live:pr-5 gone, P1's own kept",
+  "pass": true,
+  "detail": "space-live:pr-1"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 M's keys untouched and MAIN-NOTE still in them",
+  "pass": true,
+  "detail": "changed none"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 P1's own note kept (screen and store)",
+  "pass": true,
+  "detail": "\"P1-NOTE\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 P1 after reload 1: own note kept, never cleared itself",
+  "pass": true,
+  "detail": "\"P1-NOTE\" · M 367 · P1 367 · P2 0 · P5 0 · tokens [space-live:pr-1]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 P1 after reload 2: own note kept, never cleared itself",
+  "pass": true,
+  "detail": "\"P1-NOTE\" · M 367 · P1 367 · P2 0 · P5 0 · tokens [space-live:pr-1]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 M still shows MAIN-NOTE",
+  "pass": true,
+  "detail": "\"MAIN-NOTE\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "1 RECORD page errors / failed downloads during this scenario",
+  "pass": null,
+  "detail": "none"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · before opening P5",
+  "pass": null,
+  "detail": "M 367 · P1 367 · P2 0 · P5 0 · tokens [space-live:pr-1]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · P5 reopened",
+  "pass": null,
+  "detail": "M 367 · P1 367 · P2 0 · P5 363 · tokens [space-live:pr-1, space-live:pr-5]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "2 P5 reopens on the demo week with no P5-NOTE",
+  "pass": true,
+  "detail": "note \"EP: ENGINE FIRE ON TAKE OFF\" · days drawn 28"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "2 sign-in worked, no warning band, no page error",
+  "pass": true,
+  "detail": "band false · new errors none"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "2 P5 holds a fresh token space-live:pr-5",
+  "pass": true,
+  "detail": "space-live:pr-1, space-live:pr-5"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · P5 open 15 s",
+  "pass": null,
+  "detail": "M 367 · P1 0 · P2 0 · P5 363 · tokens [space-live:pr-5]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "2 P1's data now cleared by P5 opening",
+  "pass": true,
+  "detail": "P1 keys 367→0 · tokens space-live:pr-5"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "2 M untouched",
+  "pass": true,
+  "detail": "changed none"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "2 P5's own keys not cleared",
+  "pass": true,
+  "detail": "P5 keys 363"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "2 RECORD page errors / failed downloads during this scenario",
+  "pass": null,
+  "detail": "none"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · tab A on P5 with P5-OLD-TAB",
+  "pass": null,
+  "detail": "M 367 · P1 0 · P2 0 · P5 367 · tokens [space-live:pr-5]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "3 P5-OLD-TAB saved",
+  "pass": true,
+  "detail": "in 2 keys"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · tab B on P1, 15 s (P5 cleared while A stays open)",
+  "pass": null,
+  "detail": "M 367 · P1 363 · P2 0 · P5 0 · tokens [space-live:pr-1]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "3 P5 cleared while A stayed open",
+  "pass": true,
+  "detail": "P5 keys 367→0"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · tab A typed P5-AFTER without reloading",
+  "pass": null,
+  "detail": "M 367 · P1 363 · P2 0 · P5 0 · tokens [space-live:pr-1]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "3 A's second save is dropped: the cleared space stays empty (no half store)",
+  "pass": true,
+  "detail": "P5 keys now 0, P5-AFTER in 0 keys"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · tab A reloaded",
+  "pass": null,
+  "detail": "M 367 · P1 363 · P2 0 · P5 363 · tokens [space-live:pr-1, space-live:pr-5]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "3 P5 starts again from the demo: neither P5-OLD-TAB nor P5-AFTER, week drawn whole",
+  "pass": true,
+  "detail": "note \"EP: ENGINE FIRE ON TAKE OFF\" · ap:0.0.prog \"SODB\" · days 28"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "3 no error, no warning band",
+  "pass": true,
+  "detail": "band false · none"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "3 the raw store's P5 keys are only a fresh demo's",
+  "pass": true,
+  "detail": "P5 keys 363 (before the reload 0); tokens space-live:pr-1, space-live:pr-5"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "3 RECORD page errors / failed downloads during this scenario",
+  "pass": null,
+  "detail": "none"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · P1 and P2 both hold data (set up with the 4 s timer held)",
+  "pass": null,
+  "detail": "M 367 · P1 367 · P2 367 · P5 363 · tokens [space-live:pr-1, space-live:pr-2, space-live:pr-5]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "4 set-up: P1 and P2 each hold their notes",
+  "pass": true,
+  "detail": "M 367 · P1 367 · P2 367 · P5 363 · tokens [space-live:pr-1, space-live:pr-2, space-live:pr-5]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · M open 15 s",
+  "pass": null,
+  "detail": "M 367 · P1 367 · P2 367 · P5 363 · tokens [space-live:pr-1, space-live:pr-2, space-live:pr-5]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "4 no preview key removed",
+  "pass": true,
+  "detail": "P1 367→367 · P2 367→367 · P5 363→363"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "4 no preview token removed or changed",
+  "pass": true,
+  "detail": "before [space-live:pr-1, space-live:pr-2, space-live:pr-5] after [space-live:pr-1, space-live:pr-2, space-live:pr-5]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "4 RECORD page errors / failed downloads during this scenario",
+  "pass": null,
+  "detail": "none"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5 set-up: M filed a document",
+  "pass": true,
+  "detail": "[\"m.png\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5 set-up: P1 filed a document",
+  "pass": true,
+  "detail": "[\"p1.png\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5 set-up: P2 filed a document",
+  "pass": true,
+  "detail": "[\"p2.png\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · three previews hold documents",
+  "pass": null,
+  "detail": "M 371 · P1 371 · P2 371 · P5 363 · tokens [space-live:pr-1, space-live:pr-2, space-live:pr-5]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5 RECORD the documents databases before",
+  "pass": null,
+  "detail": "[\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-5:raptor-docs\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5 set-up: space:pr-2:raptor-docs exists",
+  "pass": true,
+  "detail": "[\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-5:raptor-docs\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · P1 open 15 s",
+  "pass": null,
+  "detail": "M 371 · P1 371 · P2 0 · P5 0 · tokens [space-live:pr-1]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5 P2's documents database is gone",
+  "pass": true,
+  "detail": "before [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-5:raptor-docs\"] · after [\"raptor-docs\",\"space:pr-1:raptor-docs\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5 M's own raptor-docs and P1's database untouched",
+  "pass": true,
+  "detail": "after [\"raptor-docs\",\"space:pr-1:raptor-docs\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5 M's plain keys untouched",
+  "pass": true,
+  "detail": "changed none"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5 RECORD page errors / failed downloads during this scenario",
+  "pass": null,
+  "detail": "none"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · P1 after the clearing, before the round",
+  "pass": null,
+  "detail": "M 371 · P1 371 · P2 0 · P5 0 · tokens [space-live:pr-1]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "6 RECORD Leave War stage",
+  "pass": null,
+  "detail": "\"Bidding closed\" → \"Open for bidding 6 Dec – 31 Dec\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "6 Edit Schedule: the day note kept after a reload",
+  "pass": true,
+  "detail": "\"S6-NOTE\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "6 Scheduler Board: the dragged width kept after a reload",
+  "pass": true,
+  "detail": "410 → 410"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "6 Inputs: the added input kept after a reload",
+  "pass": true,
+  "detail": "[\"S6-INPUT\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "6 Leave War: the stage kept after a reload",
+  "pass": true,
+  "detail": "\"Open for bidding 6 Dec – 31 Dec\" → \"Open for bidding 6 Dec – 31 Dec\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "6 no page error or failed download in the round",
+  "pass": true,
+  "detail": "none"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "6 RECORD page errors / failed downloads during this scenario",
+  "pass": null,
+  "detail": "none"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · 7 start: P5 opened alone 15 s, so only P5 holds a token",
+  "pass": null,
+  "detail": "M 371 · P1 0 · P2 0 · P5 363 · tokens [space-live:pr-5]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "7 set-up: only P5's token left",
+  "pass": true,
+  "detail": "space-live:pr-5"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "7a RECORD timing",
+  "pass": null,
+  "detail": "P1 opened at 0 s, P2 at 2.0 s, P2's note typed by 6.0 s"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · 7a both open 15 s",
+  "pass": null,
+  "detail": "M 371 · P1 0 · P2 367 · P5 0 · tokens [space-live:pr-2]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · 7a P2 reloaded",
+  "pass": null,
+  "detail": "M 371 · P1 0 · P2 367 · P5 0 · tokens [space-live:pr-2]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "7a the later-opened (a new token) keeps its note, on screen and in the store, after a reload",
+  "pass": true,
+  "detail": "\"P2-S7A\" · M 371 · P1 0 · P2 367 · P5 0 · tokens [space-live:pr-2]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "7a the first-opened P1 is cleared by it",
+  "pass": true,
+  "detail": "M 371 · P1 0 · P2 367 · P5 0 · tokens [space-live:pr-2]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "7b RECORD timing",
+  "pass": null,
+  "detail": "P1 opened at 0 s, P2 at 2.0 s, P2's note typed by 5.9 s"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · 7b both open 15 s",
+  "pass": null,
+  "detail": "M 371 · P1 0 · P2 369 · P5 0 · tokens [space-live:pr-2]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD store · 7b P2 reloaded",
+  "pass": null,
+  "detail": "M 371 · P1 0 · P2 369 · P5 0 · tokens [space-live:pr-2]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "7b the later-opened (an OLDER token) keeps its data and its new note after a reload",
+  "pass": true,
+  "detail": "\"P2-S7B\" · M 371 · P1 0 · P2 369 · P5 0 · tokens [space-live:pr-2]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "7b the first-opened P1 is cleared by it",
+  "pass": true,
+  "detail": "M 371 · P1 0 · P2 369 · P5 0 · tokens [space-live:pr-2]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "7 RECORD page errors / failed downloads during this scenario",
+  "pass": null,
+  "detail": "none"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "no page error or failed download in the whole run",
+  "pass": true,
+  "detail": ""
+ }
+]

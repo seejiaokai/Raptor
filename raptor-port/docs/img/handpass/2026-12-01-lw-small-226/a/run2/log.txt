@@ -1,0 +1,105 @@
+PASS bundle [A1] — served bundle assets/index-q6Qfxm3C.js
+PASS A1.1 [A1] — the list: + New period | JAN - DEC 26 | JAN - DEC 27
+PASS A1.2 [A1] — the closed face reads "JAN - DEC 26" (value y2026)
+PASS A1.open(✕) [A1] — "+ New period" chosen: the sheet in view at 488,337 560x513; the face reads "JAN - DEC 26"
+PASS A1.face-while-open(✕) [A1] — face while the sheet is up: "JAN - DEC 26"
+PASS A1.close(✕) [A1] — closed by ✕: sheet gone; face "JAN - DEC 26"; 3 lines; behind: {"picker":false,"list":false,"sel":0}
+PASS A1.open(Escape) [A1] — "+ New period" chosen: the sheet in view at 488,337 560x513; the face reads "JAN - DEC 26"
+PASS A1.face-while-open(Escape) [A1] — face while the sheet is up: "JAN - DEC 26"
+PASS A1.close(Escape) [A1] — closed by Escape: sheet gone; face "JAN - DEC 26"; 3 lines; behind: {"picker":false,"list":false,"sel":0}
+PASS A1.open(a press outside) [A1] — "+ New period" chosen: the sheet in view at 488,337 560x513; the face reads "JAN - DEC 26"
+PASS A1.face-while-open(a press outside) [A1] — face while the sheet is up: "JAN - DEC 26"
+note [A1] press outside at 428,518 lands on "sheetscrim"
+PASS A1.close(a press outside) [A1] — closed by a press outside: sheet gone; face "JAN - DEC 26"; 3 lines; behind: {"picker":false,"list":false,"sel":0}
+note [A1] the sheet has ONE closing button, its ✕ (named "Cancel" for a screen reader) — no separate Cancel button is drawn
+PASS A1.again [A1] — "+ New period" chosen again straight after closing: sheet opens
+note [A1] cell behind pressed: {"id":"cell-dice-2026-11-04","x":316.4000120162964,"y":582,"hit":"sheetscrim"}
+PASS A1.behind [A1] — a press on cell-dice-2026-11-04 behind the open sheet: sheet closed; bid window not opened; day list no; marked 0; Undo greyed before/after true/true
+note [A2] the sheet's calendar opens on 2028-01
+PASS A2.name [A2] — range picked "3 Jan 28 – 31 Mar 28"; the Name filled itself: "JAN - MAR 28"
+PASS A2.created [A2] — after Create once: + New period | JAN - DEC 26 | JAN - DEC 27 | JAN - MAR 28; face "JAN - MAR 28"; grid days in view 2028-01-03…2028-02-24 (53 in view)
+PASS A2.choose(JAN - DEC 26) [A2] — chose "JAN - DEC 26": face "JAN - DEC 26", sheet not opened, period days 2026-02-01…2026-12-31, in view 2026-11-06…2026-12-31 (56 in view); the bar: ▾ · Bidding closed · Legend
+PASS A2.choose(JAN - DEC 27) [A2] — chose "JAN - DEC 27": face "JAN - DEC 27", sheet not opened, period days 2027-01-01…2027-12-31, in view 2027-01-01…2027-02-22 (53 in view); the bar: ▾ · Bidding closed · Legend
+PASS A2.choose(JAN - MAR 28) [A2] — chose "JAN - MAR 28": face "JAN - MAR 28", sheet not opened, period days 2028-01-03…2028-03-31, in view 2028-01-03…2028-02-24 (53 in view); the bar: ▾ · Bidding closed · Legend
+note [A2] Undo before pressing: {"dis":false,"t":"Undo — a new Leave War period"}
+PASS A2.undo [A2] — after Undo: + New period | JAN - DEC 26 | JAN - DEC 27; face "JAN - DEC 26" (value y2026)
+PASS A2.redo [A2] — after Redo: + New period | JAN - DEC 26 | JAN - DEC 27 | JAN - MAR 28; face "JAN - MAR 28"
+PASS A3.tab [A3] — Tab from the Grid tab lands on "war-picker"
+PASS A3.up1 [A3] — ↑ from JAN - DEC 27: face "JAN - DEC 26", sheet false
+PASS A3.up2 [A3] — ↑ onto the first line: sheet opens; face "JAN - DEC 26"
+PASS A3.focusback [A3] — after Escape the focus is on "war-picker"
+note [A3] key: {"what":"Tab from the Grid tab","focus":"war-picker"}
+note [A3] key: {"what":"↑ from JAN - DEC 27","face":"JAN - DEC 26","value":"y2026","sheet":false,"focus":"war-picker"}
+note [A3] key: {"what":"↑ from JAN - DEC 26 (onto \"+ New period\")","face":"JAN - DEC 26","value":"y2026","sheet":true,"focus":"war-picker"}
+note [A3] key: {"what":"Escape closes the sheet","focus":"war-picker"}
+note [A3] key: {"what":"state after Escape","face":"JAN - DEC 26","value":"y2026","sheet":false,"focus":"war-picker"}
+note [A3] key: {"what":"↑ again while on the face (already first?)","face":"JAN - DEC 26","value":"y2026","sheet":true,"focus":"war-picker"}
+note [A3] key: {"what":"closed","focus":"war-picker"}
+note [A3] key: {"what":"Home","face":"JAN - DEC 26","value":"y2026","sheet":true,"focus":"war-picker"}
+note [A3] key: {"what":"closed","focus":"war-picker"}
+note [A3] key: {"what":"End","face":"JAN - MAR 28","value":"war-2028-01-03-2028-03-31","sheet":false,"focus":"war-picker"}
+note [A3] key: {"what":"typed \"+\"","face":"JAN - MAR 28","value":"war-2028-01-03-2028-03-31","sheet":true,"focus":"war-picker"}
+note [A3] key: {"what":"closed","focus":"war-picker"}
+note [A3] key: {"what":"wheel up on the focused list (from JAN - DEC 26)","face":"JAN - DEC 26","value":"y2026","sheet":false,"focus":"war-picker"}
+note [A3] key: {"what":"Alt+↓, ↑ to the first line, Escape","face":"JAN - DEC 26","value":"y2026","sheet":true,"focus":"war-picker"}
+note [A3] key: {"what":"closed","focus":"war-picker"}
+note [A3] key: {"what":"Alt+↓, ↑ to the first line, Enter","face":"JAN - DEC 26","value":"y2026","sheet":true,"focus":"war-picker"}
+note [A3] key: {"what":"closed","focus":"war-picker"}
+PASS A3.face [A3] — the face never left reading "+ New period" by any key
+PASS A-err [A3] — page errors: none
+PASS A6.sheet(Approvals) [A6] — from Approvals: the sheet in view 488,337 560x513, on top: true
+PASS A6.kept(Approvals) [A6] — closed: Approvals as left — before {"tab":"Approvals13","appr":"11 pending","apprRows":11,"apprPicked":["All=true","Pick dates…"],"balView":null,"balScroll":null,"winY":0,"oil":false} after {"tab":"Approvals13","appr":"11 pending","apprRows":11,"apprPicked":["All=true","Pick dates…"],"balView":null,"balScroll":null,"winY":0,"oil":false}; face "JAN - DEC 26"
+PASS A6.sheet(Balances) [A6] — from Balances: the sheet in view 488,337 560x513, on top: true
+PASS A6.kept(Balances) [A6] — closed: Balances as left — before {"tab":"Balances","appr":null,"apprRows":0,"apprPicked":["Balances=true"],"balView":"false","balScroll":300,"winY":0,"oil":false} after {"tab":"Balances","appr":null,"apprRows":0,"apprPicked":["Balances=true"],"balView":"false","balScroll":300,"winY":0,"oil":false}; face "JAN - DEC 26"
+PASS A6.sheet(Days taken) [A6] — from Days taken: the sheet in view 488,337 560x513, on top: true
+PASS A6.kept(Days taken) [A6] — closed: Days taken as left — before {"tab":"Balances","appr":null,"apprRows":0,"apprPicked":["Days taken=true"],"balView":"true","balScroll":200,"winY":0,"oil":false} after {"tab":"Balances","appr":null,"apprRows":0,"apprPicked":["Days taken=true"],"balView":"true","balScroll":200,"winY":0,"oil":false}; face "JAN - DEC 26"
+note [A6] with OIL up, View's list at its place: {"onTop":false,"hit":"oil-tools"}
+note [A6] OIL covers View's list (a person cannot reach it while OIL is up); chosen by script anyway: sheet open
+FAIL A6-crash [] — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="war-cancel"]')[22m
+[2m    - locator resolved to <button class="x" aria-label="Cancel" data-testid="war-cancel">✕</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+note [A7] Approvals' other-period lines: ["+2 pending in JAN - DEC 27 ›"]
+PASS A7b.appr [A7] — "+2 pending in JAN - DEC 27 ›" pressed: face "JAN - DEC 27"; list + New period | JAN - DEC 26 | JAN - DEC 27
+PASS A7c.y2026 [A7] — Days taken heading with JAN - DEC 26 chosen: "DAYS TAKEN IN JAN - DEC 26"
+PASS A7c.y2027 [A7] — Days taken heading with JAN - DEC 27 chosen: "DAYS TAKEN IN JAN - DEC 27"
+note [A7] set-up: a period JAN - MAR 28 made through the same store door the sheet uses (lwCreateWar), so 2028 is covered in part
+note [A7] Holidays list on 2028: "No leave period covers 1 Apr – 31 Dec 28 yet.
+Add a period for 1 Apr – 31 Dec…"
+PASS A7a.sheet [A7] — "Add a period for…" pressed: sheet in view; dates picked "1 Apr 28 – 31 Dec 28"; name "APR - DEC 28"
+PASS A7a.list [A7] — after Create: + New period | JAN - DEC 26 | JAN - DEC 27 | JAN - MAR 28 | APR - DEC 28; face "APR - DEC 28"
+PASS A7-err [A7] — page errors: none
+note [A8c-desktop] created created,created,created,created,created,created,created,created,created,created; 13 lines
+PASS A8c.order [A8c-desktop] — with 12 periods: first "+ New period", 13 lines, face "JAN - DEC 26"
+PASS A8c.fit [A8c-desktop] — the closed face beside My leave: {"sw":318,"cw":318,"w":320,"right":801,"vw":1536,"my":1192}
+PASS A8c.long [A8c-desktop] — a long name chosen "2037 LEAVE PERIOD FOR THE WHOLE SQUADRON AND DETACHMENT 2037": {"w":320,"right":801,"sw":318,"cw":318,"myLeft":1192,"topH":65}
+PASS A8c-err [A8c-desktop] — page errors: none
+note [A8c-wide] created created,created,created,created,created,created,created,created,created,created; 13 lines
+PASS A8c.order [A8c-wide] — with 12 periods: first "+ New period", 13 lines, face "JAN - DEC 26"
+PASS A8c.fit [A8c-wide] — the closed face beside My leave: {"sw":318,"cw":318,"w":320,"right":801,"vw":2560,"my":2216}
+PASS A8c.long [A8c-wide] — a long name chosen "2037 LEAVE PERIOD FOR THE WHOLE SQUADRON AND DETACHMENT 2037": {"w":320,"right":801,"sw":318,"cw":318,"myLeft":2216,"topH":65}
+PASS A8c-err [A8c-wide] — page errors: none
+note [A8ab] stored wars key(s): []
+note [A8ab] one-period plant: "no wars key"
+FAIL A8a [A8ab] — NOT WALKED — the plant did not leave one period (+ New period | JAN - DEC 26 | JAN - DEC 27)
+note [A8ab] no-period plant (lwLoadWars([])) returned false
+FAIL A8b.screen [A8ab] — no period planted but the page still draws a list: ["+ New period","JAN - DEC 26","JAN - DEC 27"]
+PASS A8ab-err [A8ab] — page errors: none
+note [A9] closed face: {"face":"JAN - DEC 26","font":"12px 600","h":30,"label":"View"}
+PASS A9.order [A9] — the options in order: + New period | JAN - DEC 26 | JAN - DEC 27 (the drawing: "+ New period" first, then the periods)
+PASS A9-err [A9] — page errors: none
+
+50/53 PASS
+FAILS:
+ A6-crash — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="war-cancel"]')[22m
+[2m    - locator resolved to <button class="x" aria-label="Cancel" data-testid="war-cancel">✕</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+ A8a — NOT WALKED — the plant did not leave one period (+ New period | JAN - DEC 26 | JAN - DEC 27)
+ A8b.screen — no period planted but the page still draws a list: ["+ New period","JAN - DEC 26","JAN - DEC 27"]

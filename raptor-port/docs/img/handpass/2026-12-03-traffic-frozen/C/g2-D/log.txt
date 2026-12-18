@@ -1,0 +1,70 @@
+tf-walk-c-g2 v2 D 2026-12-03T09:38:40.614Z
+AL2 publish: {"published":true,"cls":"dbeak dalpub","note":["DTRelayIW","Published AL2 · 5 items on Mon only · approved by Saber"]}
+world: ["WAVE 1 3 lines, first AL1 ONE","WAVE 2 13 lines, first LIVE CHANGED"]
+A27/S32 — WAYS OUT
+  VI · x: opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] veilTop=57 barBottom=0; pressed the head ✕ → window closed; page behind unchanged; model unchanged; focus → Traffic button 0|0; pics 01-VI-x.png
+  VI · grey: opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] veilTop=57 barBottom=0; pressed the grey at 12,570 → window closed; page behind unchanged; model unchanged; focus → Traffic button 0|0; pics 02-VI-grey.png
+  VI · esc: opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] veilTop=57 barBottom=0; Escape → window closed; page behind unchanged; model unchanged; focus → Traffic button 0|0; pics 03-VI-esc.png
+  VI · inside: opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] veilTop=57 barBottom=0; pressed inside the list (a line) → window STILL OPEN; page behind unchanged; model unchanged; focus → BODY.; pics 04-VI-inside.png
+  VW · x: opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] veilTop=57 barBottom=0; pressed the head ✕ → window closed; page behind unchanged; model unchanged; focus → Traffic button 0|0; pics 05-VW-x.png
+  VW · grey: opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] veilTop=57 barBottom=0; pressed the grey at 12,570 → window closed; page behind unchanged; model unchanged; focus → Traffic button 0|0; pics 06-VW-grey.png
+  VW · esc: opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] veilTop=57 barBottom=0; Escape → window closed; page behind unchanged; model unchanged; focus → Traffic button 0|0; pics 07-VW-esc.png
+  VW · inside: opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] veilTop=57 barBottom=0; pressed inside the list (a line) → window STILL OPEN; page behind unchanged; model unchanged; focus → BODY.; pics 08-VW-inside.png
+  EL · x: opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] veilTop=58 barBottom=0; pressed the head ✕ → window closed; page behind unchanged; model unchanged; focus → Traffic button 0|0; pics 09-EL-x.png
+  EL · grey: opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] veilTop=58 barBottom=0; pressed the grey at 12,612 → window closed; page behind unchanged; model unchanged; focus → Traffic button 0|0; pics 10-EL-grey.png
+  EL · esc: opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] veilTop=58 barBottom=0; Escape → window closed; page behind unchanged; model unchanged; focus → Traffic button 0|0; pics 11-EL-esc.png
+  EL · inside: opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] veilTop=58 barBottom=0; pressed inside the list (a line) → window STILL OPEN; page behind unchanged; model unchanged; focus → INPUT.; pics 12-EL-inside.png
+  EL · done: opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] veilTop=58 barBottom=0; pressed Done → window closed; page behind unchanged; model unchanged; focus → Traffic button 0|0; pics 13-EL-done.png
+  ELOOK · x: opened "Traffic · WAVE 1" [ORIG ONE | ORIG ONE B] veilTop=58 barBottom=0; pressed the head ✕ → window closed; page behind unchanged; model unchanged; focus → Traffic button 0|0; pics 14-ELOOK-x.png
+  ELOOK · grey: opened "Traffic · WAVE 1" [ORIG ONE | ORIG ONE B] veilTop=58 barBottom=0; pressed the grey at 12,560 → window closed; page behind unchanged; model unchanged; focus → Traffic button 0|0; pics 15-ELOOK-grey.png
+  ELOOK · esc: opened "Traffic · WAVE 1" [ORIG ONE | ORIG ONE B] veilTop=58 barBottom=0; Escape → window closed; page behind unchanged; model unchanged; focus → Traffic button 0|0; pics 16-ELOOK-esc.png
+  ELOOK · inside: opened "Traffic · WAVE 1" [ORIG ONE | ORIG ONE B] veilTop=58 barBottom=0; pressed inside the list (a line) → window STILL OPEN; page behind unchanged; model unchanged; focus → BODY.; pics 17-ELOOK-inside.png
+  BOARD · x: opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] veilTop=106 barBottom=106; pressed the head ✕ → window closed; page behind unchanged; model unchanged; focus → Traffic button 0|0; pics 18-BOARD-x.png
+  BOARD · grey: opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] veilTop=106 barBottom=106; pressed the grey at 12,636 → window closed; page behind unchanged; model unchanged; focus → Traffic button 0|0; pics 19-BOARD-grey.png
+  BOARD · esc: opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] veilTop=106 barBottom=106; Escape → window closed; page behind unchanged; model unchanged; focus → Traffic button 0|0; pics 20-BOARD-esc.png
+  BOARD · inside: opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] veilTop=106 barBottom=106; pressed inside the list (a line) → window STILL OPEN; page behind unchanged; model unchanged; focus → INPUT.; pics 21-BOARD-inside.png
+  BOARD · done: opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] veilTop=106 barBottom=106; pressed Done → window closed; page behind unchanged; model unchanged; focus → Traffic button 0|0; pics 22-BOARD-done.png
+  board still open after the ways out: {"page":"editsched","board":true,"sbday":0,"vwork":"AL2 — as issued","plan":"Live working copy▾","sx":0,"sy":0,"bsy":0}
+A28 — THE BAR WITH THE WINDOW OPEN
+  BOARD · undo: before "Traffic · WAVE 2" [LIVE CHANGED | <090 inbound / FL250 | LINE 3 / 1 X TANKER / AAR TRACK 3 | LINE 4 / 1 X TAN] → after press: window OPEN "Traffic · WAVE 2" [LIVE CHANGED | <090 inbound / FL250 | LINE 3 / 1 X TANKER / AAR TRACK 3 | LINE 4 / 1 X TAN]; new on screen ["#toastEl. «Undid: a change to the schedule»"]; page same; pics 23-BOARD-bar-undo.png
+    then Escape → window closed
+  BOARD · redo: before "Traffic · WAVE 2" [LIVE CHANGED | <090 inbound / FL250 | LINE 3 / 1 X TANKER / AAR TRACK 3 | LINE 4 / 1 X TAN] → after press: window OPEN "Traffic · WAVE 2" [LIVE CHANGED | <090 inbound / FL250 | LINE 3 / 1 X TANKER / AAR TRACK 3 | LINE 4 / 1 X TAN]; new on screen ["#toastEl. «Redid: a change to the schedule»"]; page same; pics 24-BOARD-bar-redo.png
+    then Escape → window closed
+  BOARD · history: before "Traffic · WAVE 2" [LIVE CHANGED | <090 inbound / FL250 | LINE 3 / 1 X TANKER / AAR TRACK 3 | LINE 4 / 1 X TAN] → after press: window closed; new on screen [".chgwin.front «⠿ Changes · Monday 13/7 Published · 1 change waiting to go out as AL3 ✕ New to y»"]; page same; pics 25-BOARD-bar-history.png
+    closed .chgwin.front by one Escape
+  BOARD · bell: before "Traffic · WAVE 2" [LIVE CHANGED | <090 inbound / FL250 | LINE 3 / 1 X TANKER / AAR TRACK 3 | LINE 4 / 1 X TAN] → after press: window closed; new on screen [".bell-list «Nothing new»"]; page same; pics 26-BOARD-bar-bell.png
+    closed .bell-list by one Escape
+  BOARD · next-day: control not shown (#sbNextDay)
+  board after next-day: {"page":"editsched","board":true,"sbday":0,"vwork":"AL2 — as issued","plan":"Live working copy▾","sx":0,"sy":0,"bsy":0}
+  BOARD · done: before "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] → after press: window closed; new on screen ["#hscroll.hscroll.on «‹ › DAY 1–2 OF 7»"]; page {"page":"editsched","board":true,"sbday":null,"vwork":"AL2 — as issued","plan":"Live working copy▾","sx":0,"sy":0,"bsy":0}; pics 27-BOARD-bar-done.png
+    closed #hscroll.hscroll.on by one Escape
+  after the board Done: {"page":"editsched","board":true,"sbday":null,"vwork":"AL2 — as issued","plan":"Live working copy▾","sx":0,"sy":0,"bsy":0}
+  EL · undo: before "Traffic · WAVE 2" [LIVE CHANGED | <090 inbound / FL250 | LINE 3 / 1 X TANKER / AAR TRACK 3 | LINE 4 / 1 X TAN] → after press: window OPEN "Traffic · WAVE 2" [LIVE CHANGED | <090 inbound / FL250 | LINE 3 / 1 X TANKER / AAR TRACK 3 | LINE 4 / 1 X TAN]; new on screen ["#toastEl. «Undid: a change to the schedule»"]; page same; pics 28-EL-bar-undo.png
+    then Escape → window closed
+  EL · redo: before "Traffic · WAVE 2" [LIVE CHANGED | <090 inbound / FL250 | LINE 3 / 1 X TANKER / AAR TRACK 3 | LINE 4 / 1 X TAN] → after press: window OPEN "Traffic · WAVE 2" [LIVE CHANGED | <090 inbound / FL250 | LINE 3 / 1 X TANKER / AAR TRACK 3 | LINE 4 / 1 X TAN]; new on screen ["#toastEl. «Redid: a change to the schedule»"]; page same; pics 29-EL-bar-redo.png
+    then Escape → window closed
+  EL · history: before "Traffic · WAVE 2" [LIVE CHANGED | <090 inbound / FL250 | LINE 3 / 1 X TANKER / AAR TRACK 3 | LINE 4 / 1 X TAN] → after press: window closed; new on screen [".chgwin.front «⠿ Changes · week of 13/7 60 changes this week ✕ New to you 0 All changes 60 To g»"]; page same; pics 30-EL-bar-history.png
+    closed .chgwin.front by one Escape
+  EL · bell: before "Traffic · WAVE 2" [LIVE CHANGED | <090 inbound / FL250 | LINE 3 / 1 X TANKER / AAR TRACK 3 | LINE 4 / 1 X TAN] → after press: window closed; new on screen [".bell-list «Nothing new»"]; page same; pics 31-EL-bar-bell.png
+    closed .bell-list by one Escape
+  EL · insights: before "Traffic · WAVE 2" [LIVE CHANGED | <090 inbound / FL250 | LINE 3 / 1 X TANKER / AAR TRACK 3 | LINE 4 / 1 X TAN] → after press: window closed; new on screen ["#insightModal.modal «Week insights · Jul 13 – Jul 19 ✕ 32 SORTIES 16 FORMATIONS 38 AIRCREW FLYING 41 »"]; page same; pics 32-EL-bar-insights.png
+    closed #insightModal.modal by one Escape
+  ELOOK · undo: before "Traffic · WAVE 2" [ORIG TWO] → after press: window OPEN "Traffic · WAVE 2" [ORIG TWO]; new on screen ["#toastEl. «Undid: a change to the schedule»"]; page same; pics 33-ELOOK-bar-undo.png
+    then Escape → window closed
+  ELOOK · bell: before "Traffic · WAVE 2" [ORIG TWO] → after press: window closed; new on screen [".bell-list «Nothing new»"]; page same; pics 34-ELOOK-bar-bell.png
+    closed .bell-list by one Escape
+  VI · undo: control not shown (#undoBtn)
+  VI · bell: before "Traffic · WAVE 2" [2 X F-15 / <090 inbound / A&B / "NORTH" | <090 inbound / FL250 | LINE 3 / 1 X TANKER / AAR] → after press: window closed; new on screen [".bell-list «Nothing new»"]; page same; pics 35-VI-bar-bell.png
+    closed .bell-list by one Escape
+  VI · insights: before "Traffic · WAVE 2" [2 X F-15 / <090 inbound / A&B / "NORTH" | <090 inbound / FL250 | LINE 3 / 1 X TANKER / AAR] → after press: window closed; new on screen ["#insightModal.modal «Week insights · Jul 13 – Jul 19 ✕ 32 SORTIES 16 FORMATIONS 38 AIRCREW FLYING 41 »"]; page same; pics 36-VI-bar-insights.png
+    closed #insightModal.modal by one Escape
+  VI · menu: control not shown (#burger)
+A29/S34 — LONG TRAFFIC
+  VI-AL2: "Traffic · WAVE 2" 13 lines — EXACTLY the 13 typed (the <, & and quotes kept); first "2 X F-15 / <090 inbound / A&B / "NORTH""; last "LAST LINE 1 X TRANSPORT / WEST HIGH / FL240 / 1300H - 1715H / RECOVERY VIA SOUTH GATE AFTER THE EXERCISE IS COMPLETE"; boxes=0 x=0 add=false done=false; measure {"bodyScroll":"309/309","boxTop":279,"boxBottom":642,"vh":864,"xHit":true,"lastShown":"629 vs body bottom 641"}; wheel over the list: list 0→0, page 703→1503, last line fully shown after: true; pics 37-VI-AL2-long.png,38-VI-AL2-long-foot.png
+  VW: "Traffic · WAVE 2" 13 lines; first "LIVE CHANGED"; last "LAST LINE 1 X TRANSPORT / WEST HIGH / FL240 / 1300H - 1715H / RECOVERY VIA SOUTH GATE AFTER THE EXERCISE IS COMPLETE"; boxes=0 x=0 add=false done=false; measure {"bodyScroll":"309/309","boxTop":279,"boxBottom":642,"vh":864,"xHit":true,"lastShown":"629 vs body bottom 641"}; wheel over the list: list 0→0, page 761→1561, last line fully shown after: true; pics 39-VW-long.png,40-VW-long-foot.png
+  EL-live: "Traffic · WAVE 2" 13 lines; first "LIVE CHANGED"; last "LAST LINE 1 X TRANSPORT / WEST HIGH / FL240 / 1300H - 1715H / RECOVERY VIA SOUTH GATE AFTER THE EXERCISE IS COMPLETE"; boxes=13 x=13 add=true done=true; measure {"bodyScroll":"440/440","boxTop":190,"boxBottom":732,"vh":864,"xHit":true,"lastShown":"664 vs body bottom 682"}; wheel over the list: list 0→0, page 1561→2361, last line fully shown after: true; pics 41-EL-live-long.png,42-EL-live-long-foot.png
+  plans menu issued items: ["Originalread-only — look, don't change","AL1read-only — look, don't change","AL2read-only — look, don't change"]
+  ELOOK-AL1: "Traffic · WAVE 2" 1 lines; first "ORIG TWO"; last "ORIG TWO"; boxes=0 x=0 add=false done=false; measure {"bodyScroll":"44/44","boxTop":412,"boxBottom":510,"vh":864,"xHit":true,"lastShown":"497 vs body bottom 509"}; wheel over the list: list 0→0, page 884→1684, last line fully shown after: true; pics 43-ELOOK-AL1-long.png,44-ELOOK-AL1-long-foot.png
+S33 — KEYS ON THE ISSUED FACE
+  Tab from the version selector reached Traffic 0|0 in 10 presses (focus look: auto rgb(16, 16, 16)); Enter → opened "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] boxes=0; Tab ×4 → SPAN(OUTSIDE window), SPAN(OUTSIDE window), SPAN(OUTSIDE window), SPAN(OUTSIDE window); Escape → window closed, keys on SPAN; pics 45-S33-focus-on-traffic.png,46-S33-after-enter.png,47-S33-after-tabs.png,48-S33-after-escape.png
+errors: []

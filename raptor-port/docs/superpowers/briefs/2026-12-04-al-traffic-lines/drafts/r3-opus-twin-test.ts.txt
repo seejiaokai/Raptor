@@ -1,0 +1,20 @@
+/* F2 (his to decide): card C's jump survives when the line under the removed one has an identical twin. Written for
+   src/engine/trafficmarks.test.ts's shape; fails on commit d8b92b327 (the dot lands at the foot), passes with the
+   prototype in tm3.ts (the edited-line option in lcsPairs worth a sliver of its likeness). Kept in the scratch folder. */
+import { describe, expect, it } from 'vitest'
+import { trStep, type TrEntry } from './trafficmarks'
+
+const base = (...l: string[]): TrEntry[] => l.map(t => ({ text: t, seq: null }))
+const show = (es: TrEntry[]) => es.map(e => ('gone' in e ? `-@${e.seq}` : `${e.text}@${e.seq ?? 'o'}`))
+
+describe('card C with two equal lines under the removed one', () => {
+  const F = '2 X FIGHTER / EAST LOW / FL100 / 0900H - 1000H', H = '1 X HELO / WEST LOW / 500FT / 1000H - 1100H'
+  const T = '1 X TANKER / WEST HIGH / FL240 / 1100H - 1200H', T2 = '1 X TANKER / WEST HIGH / FL240 / 1130H - 1230H'
+  it('the HELO removed, the first of two equal TANKER lines re-timed: the dot stays above the TANKERs', () => {
+    expect(show(trStep(base(F, H, T, T), [F, T2, T], 1))).toEqual([`${F}@o`, '-@1', `${T2}@1`, `${T}@o`])
+  })
+  it('the same with Add row\'s ready-made words twice, the first typed in', () => {
+    const R = '1 X … / … / … / …', Q = '1 X TRAINER / … / … / …'
+    expect(show(trStep(base(F, H, R, R), [F, Q, R], 1))).toEqual([`${F}@o`, '-@1', `${Q}@1`, `${R}@o`])
+  })
+})

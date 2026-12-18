@@ -1,0 +1,12 @@
+PASS bundle [B5m] — served bundle assets/index-q6Qfxm3C.js
+note [B5m] b5m-ranger-1230-1900: filed [LL - half=undefined allday=false] → cell BOTTOM "LL" (first frame BOTTOM) boxes ["LL@9/7 7.5px rgba(242, 200, 110, 0.22)"]; away "Ranger · IP · LL · 14 Dec · 1 · Approved  ⟨drawn as: Ranger IP LL 14 Dec 1 Approved⟩"; deltas {"lve":-0.5,"availp":-0.5,"ip":-0.5,"sxo":-0.5}; pics docs/img/handpass/2026-12-01-lw-small-226/b/b5m-run1/B5m-01-b5m-ranger-1230-1900-cell.png docs/img/handpass/2026-12-01-lw-small-226/b/b5m-run1/B5m-02-b5m-ranger-1230-1900-day.png
+note [B5m] bidding bar: "Open 1 Dec – 31 Dec"
+note [B5m] phone: opening the menu (Menu) for Logout
+note [B5m] Ranger's AM bid: {"w0":"Ranger Mon 14 Dec ✕ No manning row turns amber or red till 14 Dec Document AM The afternoon is LL, filed on the Inputs page — change that there. Pick a range <LL 11.5 <OL 11.5 <OIL −0.5 <CCL 1.5 <FCL 4.5 <PL 1 <EL 3.5 <CL −0.5 CSE OD ⋯","after":"BOTTOM+TOP \"LLLL\"","boxes":["LL@9/7 c k-ll s-a bot raptor","LL@2/7 c k-ll s-w top"],"pics":["docs/img/handpass/2026-12-01-lw-small-226/b/b5m-run1/B5m-08-b5m-ambid-window.png","docs/img/handpass/2026-12-01-lw-small-226/b/b5m-run1/B5m-09-b5m-ambid-dur-AM.png","docs/img/handpass/2026-12-01-lw-small-226/b/b5m-run1/B5m-10-b5m-ambid-after-press.png"]}
+note [B5m] phone: opening the menu (Menu) for Logout
+note [B5m] Approvals line: "Ranger IP LL 14 Dec AM › Approve Refuse 0.5 day 11.5 P 27 1 Dec 09:01"
+note [B5m] after Approve: "Ranger IP LL 14 Dec AM › Approved Refuse 1 Dec 09:01"
+note [B5m] Q37 (pictured, not judged) after approval: cell TOP+BOTTOM ["LL@2/7 c k-ll s-a top","LL@9/7 c k-ll s-a bot raptor"]; LVE 12.5 → (filed) 12 → (bid approved) 11.5; Available P 27.5 (before the bid) → 27; IP 15.5 → 15; Away {"bane":"Ranger · IP · LL · 14 Dec · 0.5 · Approved  ⟨drawn as: Ranger IP LL 14 Dec 0.5 Approved⟩"}; leave lines ["LL · Mon 14 Dec, PM · 0.5 · Approved","LL · Mon 14 Dec, AM · 0.5 · Approved"]; Balances {"#0":"Ranger","#1":"IP","bal-LVE":"14","bal-cf":"1","#2":"2.5","bal-war":"11.5","#3":"0","#4":"›","bal-CCL":"3","bal-opd-CCL":"1","bal-FCL":"5","bal-PL":"2","bal-opd-PL":"0.5","bal-EL":"4","bal-CL":"1","bal-opd-CL":"1"}
+PASS B5m-err [B5m] — page errors: none
+
+2/2 PASS

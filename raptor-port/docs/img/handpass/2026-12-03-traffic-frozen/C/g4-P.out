@@ -1,0 +1,19 @@
+S41 print: the print document says "Traffic": false; ORIG ONE false, AL1 ONE false, DRAFT ONE false; Monday stamp: "Monday Jul 13 Published — AL1 Wave CS / Mission Rally Brief T/O La"; picture 01-print-document.png
+  View-only Sched has a PDF button: false
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.boundingBox: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for locator('button:visible, a:visible').filter({ hasText: /^Jul 06$/ }).first()[22m
+
+    at press (C:\Users\User\projects\Raptor\raptor-port\scripts\handpass\tf-walk-c-lib.mjs:64:23)
+    at async file:///C:/Users/User/projects/Raptor/raptor-port/scripts/handpass/tf-walk-c-g4.mjs:34:1 {
+  log: [
+    "  - waiting for locator('button:visible, a:visible').filter({ hasText: /^Jul 06$/ }).first()"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.21.0

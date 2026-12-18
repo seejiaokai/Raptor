@@ -1,0 +1,137 @@
+[
+ {
+  "id": "fault 1",
+  "res": "FAIL",
+  "what": "the scenario ran to its end",
+  "seen": "locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#eWeek [data-alpub=\"0\"]').first()\u001b[22m\n",
+  "pic": ""
+ },
+ {
+  "id": "W2 Edit Schedule",
+  "res": "PASS",
+  "what": "the stores' place dotted while waiting",
+  "seen": {
+   "aln": "1",
+   "style": "dotted"
+  },
+  "pic": "fix-P-001-w2-edit-stores-waiting.png"
+ },
+ {
+  "id": "W2 / fix 8 the board",
+  "res": "PASS",
+  "what": "the cleared area: one mark, the dash underlined dotted",
+  "seen": {
+   "aln": "1",
+   "dash": "\"—\"",
+   "line": "underline",
+   "style": "dotted",
+   "after": "none"
+  },
+  "pic": "fix-P-002-w2-fix8-board-area-waiting.png"
+ },
+ {
+  "id": "W2 View-only working",
+  "res": "PASS",
+  "what": "the stores' place and the area dotted on the working draft",
+  "seen": [
+   "dotted",
+   "dotted"
+  ],
+  "pic": "fix-P-003-w2-view-working-area.png"
+ },
+ {
+  "id": "W2 out",
+  "res": "PASS",
+  "what": "once out, the newest: solid",
+  "seen": "solid",
+  "pic": "fix-P-004-w2-edit-stores-out.png"
+ },
+ {
+  "id": "W3 Edit Schedule",
+  "res": "PASS",
+  "what": "only the changed line: its words in AL1 lemon, dotted; the other line, the ✕ and the note plain",
+  "seen": {
+   "block": "none",
+   "lines": [
+    "underline dotted rgb(248, 243, 55)",
+    "none solid rgb(242, 214, 153)"
+   ],
+   "bold": "rgb(248, 243, 55)",
+   "others": [
+    "none",
+    "none",
+    "none"
+   ]
+  },
+  "pic": "fix-P-005-w3-edit-intimes.png"
+ },
+ {
+  "id": "W3 the board",
+  "res": "PASS",
+  "what": "the same on the board",
+  "seen": {
+   "block": "none",
+   "lines": [
+    "underline dotted rgb(248, 243, 55)",
+    "none solid rgb(242, 214, 153)"
+   ],
+   "bold": "rgb(248, 243, 55)",
+   "others": [
+    "none",
+    "none",
+    "none",
+    "none",
+    "none"
+   ]
+  },
+  "pic": "fix-P-006-w3-board-intimes.png"
+ },
+ {
+  "id": "W3 View-only working",
+  "res": "PASS",
+  "what": "the same on the working draft",
+  "seen": {
+   "block": "none",
+   "lines": [
+    "underline dotted rgb(248, 243, 55)",
+    "none solid rgb(242, 214, 153)"
+   ],
+   "bold": "rgb(248, 243, 55)",
+   "others": []
+  },
+  "pic": "fix-P-007-w3-view-working-intimes.png"
+ },
+ {
+  "id": "fix 1",
+  "res": "PASS",
+  "what": "the outline kept, the dotted line inside it",
+  "seen": {
+   "aln": "1",
+   "miss": true,
+   "bg": "repeating-linear-gradient(90deg, rgb(248",
+   "shadow": "rgb(138, 150, 163) 0px 0px 0px 1px inset"
+  },
+  "pic": "fix-P-008-fix1-board-empty-end-time.png"
+ },
+ {
+  "id": "fix 3",
+  "res": "PASS",
+  "what": "the emptied hinted label: its hint, and the older dot",
+  "seen": {
+   "alo": "1",
+   "shown": true,
+   "bg": "radial-gradient(circle, rgb(24"
+  },
+  "pic": "fix-P-009-fix3-board-hinted-label-older.png"
+ },
+ {
+  "id": "fix 6",
+  "res": "PASS",
+  "what": "an older stores change: the chip's words in AL1 lemon, its own edge",
+  "seen": {
+   "color": "rgb(248, 243, 55)",
+   "edge": "rgba(59, 198, 232, 0.5)"
+  },
+  "pic": "fix-P-010-fix6-edit-stores-older.png"
+ }
+]

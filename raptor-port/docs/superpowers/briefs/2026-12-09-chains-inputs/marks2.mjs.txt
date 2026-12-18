@@ -1,0 +1,23 @@
+// The three repointed marks: the note on the old number moved out of the bold mark, after it.
+import fs from 'fs';
+const root = process.argv[2];
+const once = (s, a, b, w) => { const n = s.split(a).length - 1; if (n !== 1) { console.log(`MATCH ${n}x ${w}`); process.exit(1); } return s.replace(a, () => b); };
+const fix = (p, d, old, carrier, w) => {
+  const fp = root + '/' + p;
+  let f = fs.readFileSync(fp, 'utf8');
+  const lines = f.split('\n');
+  const k = lines.findIndex((l) => l.startsWith(`| ${d} |`));
+  let row = lines[k];
+  const note = ` (the mark was ${old}'s; ${old} restated into ${carrier}, 9 Dec 26)`;
+  row = once(row, `BY ${carrier}${note}: `, `BY ${carrier}: `, w + ' note');
+  // close of that bold mark: the first "**" after "BY carrier: "
+  const i = row.indexOf(`BY ${carrier}: `);
+  const j = row.indexOf('**', i);
+  row = row.slice(0, j + 2) + ` (The mark was ${old}'s; ${old} restated into ${carrier}, 9 Dec 26.)` + row.slice(j + 2);
+  lines[k] = row;
+  fs.writeFileSync(fp, lines.join('\n'));
+};
+fix('.claude/decisions-full/how-we-work.md', 'D568', 'D569', 'D617', 'D568');
+fix('.claude/decisions-full/leave-war.md', 'D1188', 'D1787', 'D1841', 'D1188');
+fix('.claude/decisions-full/inputs.md', 'D1304', 'D1384', 'D1396', 'D1304');
+console.log('notes moved');

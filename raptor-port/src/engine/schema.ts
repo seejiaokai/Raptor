@@ -133,6 +133,11 @@ export type Person = {
   /** Each earlier stretch of SANS that has ended, `[first day, the day it ended]` — the end day is not a SANS day; a
    *  first day of '' is "from always" — state (`engine/people.ts sansStop`: a tick taken off by hand, an archive). */
   sanWas?: [string, string][]
+  /** The days a SANS POSTING had him fly with us before an archive closed his stint, `[the posting's date, the archive's
+   *  day]` (the end day not one of them) — state, written by the archive from his saved posting (leavewar/sync.ts
+   *  archivePerson); the ALL AVAIL crowd counts him on such a day when he is named and free (D327, D283, D27 — round 4b's
+   *  reads of D2328, 22 Nov 26). Kept apart from his SANS tick, which a hand change can fold or end. */
+  sanPo?: [string, string][]
   /** The squadron his Scheduler tick was given in, and the day (ISO) — state (`state/quals-write.ts` writes them with
    *  the tick; `state/units-model.ts schedTickHolds` reads them: the tick counts there until the start of his move day,
    *  D2160). Absent on a ticked man: the squadron of his first home row, from always. */
@@ -557,7 +562,11 @@ export type SignSet = { cur: string; sked: string; plan: string; appr: string }
  *  time: the canonical digest (§5.0), the schedule date, the current issued base
  *  id, and the candidate (plan/draft) revision. A signature is content-valid only
  *  while all four still match the live day; validity is recomputed, never cleared. */
-export type SignBinding = { dg: string; iso: string; base: string; rev: string; fil: string; oil?: string; gord?: string; pd?: string }   // pd: the whole pending comparison on a published day (D103)
+export type SignBinding = { dg: string; iso: string; base: string; rev: string; fil: string; oil?: string; gord?: string; pd?: string;   // pd: the whole pending comparison on a published day (D103)
+  /** the Logic values the day's OIL was worked out from at signing (D592 (4)); null on a day that earns nothing */
+  orv?: Record<string, number> | null
+  /** each input's OIL answer as it stood at signing, null for a question still open (D2800, D2868, D2869) */
+  oa?: Record<string, number | null> | null }
 /** Per-day, per-role bindings — only roles signed through `setSign` appear. */
 export type SignBindSet = Record<number, Partial<Record<keyof SignSet, SignBinding>>>
 
@@ -736,8 +745,9 @@ export type DayRmk = Record<string, string>
 export type NoticePartRec = {
   /** in / out — HE was put in or taken out · del — deleted · cx / uncx — cancelled / brought back · off / on — taken
    *  off the programme / put back · unav / unavoff — filed under Unavailable / taken out of it (D815) · when — its
-   *  day(s) or hours moved · add / rem — others put in or taken out · title — renamed · rmk — its remark changed. */
-  k: 'del' | 'in' | 'out' | 'cx' | 'uncx' | 'off' | 'on' | 'unav' | 'unavoff' | 'when' | 'add' | 'rem' | 'title' | 'rmk'
+   *  day(s) or hours moved · add / rem — others put in or taken out · kind — its kind changed (D2521: "LL changed to
+   *  OL") · title — renamed, its title's own words changed · rmk — its remark changed. */
+  k: 'del' | 'in' | 'out' | 'cx' | 'uncx' | 'off' | 'on' | 'unav' | 'unavoff' | 'when' | 'add' | 'rem' | 'kind' | 'title' | 'rmk'
     /** oilhol — a day made a public holiday after inputs stood on it ([OIL-ASK-NOTIFY], D780): the notice is about no one
      *  input (its `iid` is ''), its `name` is the holiday's ('' where it has none of its own) and `a`..`b` the run of
      *  dates as they were when it was made. It stores no count: how many inputs still need an answer is read live. */
@@ -750,12 +760,19 @@ export type NoticePartRec = {
   /** oilhol: the squadron the line was written for (the reshape plan §19 PB4 — its count, dates, name and the list it
    *  opens are that squadron's) — store. A line saved before it reads as its reader's home squadron (D56). */
   u?: string
-  /** when: its hours NOW ("10:00–11:00", "all day"), where they moved — screen. */
+  /** when: its hours NOW ("10:00–11:00", "all day"), where they moved — screen. A line saved before D2521 may hold a
+   *  half's clock times here ("00:00–12:00 am"); it reads as it always did. */
   t?: string
+  /** when: a half day NOW, in place of `t` (D2521 Q2 — "Now LL (AM)") — screen. */
+  h?: 'AM' | 'PM'
+  /** when, with `h`: its kind, where its bold name is its kind (no title) — screen. */
+  c?: string
   /** add / rem: who — PEOPLE ids, a placeholder among them — screen. */
   who?: string[]
-  /** title: what it was called before — screen. */
+  /** title: what it was called before · kind: the kind it was — screen. */
   was?: string
+  /** kind: the kind it is now — screen. */
+  now?: string
 }
 /** A LINE OF A PERSON'S BELL — someone else changed an input he is in (the one-rule build's step 7, 12 Oct 26 — owner
  *  D755 (3), D760, D769; state/notices.ts). Made inside the command that changed the input; never rewritten. */

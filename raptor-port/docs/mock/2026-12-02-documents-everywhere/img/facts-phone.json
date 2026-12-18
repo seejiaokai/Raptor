@@ -1,0 +1,2696 @@
+{
+ "pics": [
+  "01-inputs-window-long-phone.png",
+  "01b-inputs-window-foot-long-phone.png",
+  "01-inputs-window-three-phone.png",
+  "01b-inputs-window-foot-three-phone.png",
+  "04b-medical-window-long-phone.png",
+  "04b-medical-window-three-phone.png",
+  "02-inputs-list-long-phone.png",
+  "02-inputs-list-three-phone.png",
+  "02m-inputs-list-medical-long-phone.png",
+  "02m-inputs-list-medical-three-phone.png",
+  "09-viewer-long-phone.png",
+  "09-viewer-three-phone.png",
+  "09-viewer-three-page2-phone.png",
+  "03-inputs-calendar-month-long-phone.png",
+  "03-inputs-calendar-day-long-phone.png",
+  "03-inputs-calendar-month-three-phone.png",
+  "03-inputs-calendar-day-three-phone.png",
+  "04-medical-card-long-phone.png",
+  "04-medical-card-long-plain-phone.png",
+  "04-medical-card-three-phone.png",
+  "04-medical-card-three-plain-phone.png",
+  "09-viewer-from-medical-three-phone.png",
+  "05a-war-inputs-leave-long-phone.png",
+  "05a-war-inputs-leave-three-phone.png",
+  "05b-war-halfday-held-long-phone.png",
+  "05b-war-halfday-held-three-phone.png",
+  "05c-war-approved-admin-long-phone.png",
+  "05c-war-approved-admin-three-phone.png",
+  "06a-war-daylist-bid-long-phone.png",
+  "06a-war-daylist-bid-three-phone.png",
+  "06b-war-daylist-input-long-phone.png",
+  "06b-war-daylist-input-three-phone.png",
+  "07-war-approvals-long-phone.png",
+  "07-war-approvals-three-phone.png",
+  "09-viewer-from-approvals-three-phone.png",
+  "08-war-person-window-admin-long-2026-12-07-phone.png",
+  "08-war-person-window-admin-three-2026-12-09-phone.png",
+  "08-war-person-window-admin-long-2026-12-11-phone.png",
+  "08-war-person-window-admin-three-2026-12-15-phone.png",
+  "08-war-person-window-admin-long-2026-12-21-phone.png",
+  "08-war-person-window-admin-three-2026-12-23-phone.png",
+  "08-war-person-window-admin-three-2026-12-28-phone.png",
+  "08-war-person-window-admin-long-2026-12-29-phone.png",
+  "08-war-person-window-admin-long-2026-12-30-phone.png",
+  "08-war-person-window-admin-three-2026-12-31-phone.png",
+  "08-war-person-window-admin-whole-phone.png",
+  "05d-war-approved-member-own-long-phone.png",
+  "05d-war-approved-member-own-three-phone.png",
+  "05e-war-pending-member-own-long-phone.png",
+  "05e-war-pending-member-own-three-phone.png",
+  "05f-war-other-mans-leave-member-long-phone.png",
+  "05f-war-other-mans-leave-member-three-phone.png",
+  "05g-war-other-mans-warleave-member-long-nothing-opens-phone.png",
+  "05g-war-other-mans-warleave-member-three-nothing-opens-phone.png",
+  "08-war-my-leave-member-long-2026-12-14-phone.png",
+  "08-war-my-leave-member-three-2026-12-16-phone.png",
+  "08-war-my-leave-member-long-2026-12-21-phone.png",
+  "08-war-my-leave-member-three-2026-12-23-phone.png",
+  "08-war-my-leave-member-whole-phone.png"
+ ],
+ "notes": [
+  "01-long-phone: tap on chip name opens: {\"open\":true,\"title\":\"Cutter · LL · Dec 7\",\"sub\":\"local leave — Kilo one file\",\"count\":\"\",\"placed\":\"\",\"prev\":false,\"next\":false,\"img\":false,\"frame\":true}",
+  "01-three-phone: tap on chip name opens: {\"open\":true,\"title\":\"Cutter · LL · Dec 9\",\"sub\":\"local leave — Lima three files · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"placed\":\"\",\"prev\":true,\"next\":true,\"img\":false,\"frame\":true}",
+  "09-long-phone: viewer: {\"open\":true,\"title\":\"Cutter · LL · Dec 7\",\"sub\":\"local leave — Kilo one file\",\"count\":\"\",\"placed\":\"\",\"prev\":false,\"next\":false,\"img\":false,\"frame\":true}",
+  "09-three-phone: viewer: {\"open\":true,\"title\":\"Cutter · LL · Dec 9\",\"sub\":\"local leave — Lima three files · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"placed\":\"\",\"prev\":true,\"next\":true,\"img\":false,\"frame\":true}",
+  "09-three-next-phone: after the next arrow: {\"open\":true,\"title\":\"Cutter · LL · Dec 9\",\"sub\":\"local leave — Lima three files · Dental clinic appointment slip.jpg\",\"count\":\"2 of 3\",\"placed\":\"\",\"prev\":true,\"next\":true,\"img\":true,\"frame\":false}",
+  "03-day-long-phone: card paperclip opens: {\"open\":true,\"title\":\"Cutter · LL · Dec 7\",\"sub\":\"local leave — Kilo one file\",\"count\":\"\",\"placed\":\"\",\"prev\":false,\"next\":false,\"img\":false,\"frame\":true}",
+  "03-day-three-phone: card paperclip opens: {\"open\":true,\"title\":\"Cutter · LL · Dec 9\",\"sub\":\"local leave — Lima three files · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"placed\":\"\",\"prev\":true,\"next\":true,\"img\":false,\"frame\":true}",
+  "04-long-phone: card tap opens: {\"open\":true,\"title\":\"Cutter · ATT C · Jul 13 → Jul 15\",\"sub\":\"medically down — cannot report to work — Oscar one file\",\"count\":\"\",\"placed\":\"\",\"prev\":false,\"next\":false,\"img\":false,\"frame\":true}",
+  "04-three-phone: card tap opens: {\"open\":true,\"title\":\"Dash · ATT C · Jul 13 → Jul 15\",\"sub\":\"medically down — cannot report to work — Papa three files · ATT C certificate Cutter Raffles Medical 1 Dec 2026.pdf\",\"count\":\"1 of 3\",\"placed\":\"\",\"prev\":true,\"next\":true,\"img\":false,\"frame\":true}",
+  "05a-war-inputs-leave-long-phone: window: [data-testid=\"bid-picker\"]",
+  "05a-war-inputs-leave-long-phone: chip tap opens: {\"open\":true,\"title\":\"Cutter · LL · Dec 7\",\"sub\":\"local leave — Kilo one file\",\"count\":\"\",\"placed\":\"\",\"prev\":false,\"next\":false,\"img\":false,\"frame\":true}",
+  "05a-war-inputs-leave-three-phone: window: [data-testid=\"bid-picker\"]",
+  "05a-war-inputs-leave-three-phone: chip tap opens: {\"open\":true,\"title\":\"Cutter · LL · Dec 9\",\"sub\":\"local leave — Lima three files · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"placed\":\"\",\"prev\":true,\"next\":true,\"img\":false,\"frame\":true}",
+  "05b-war-halfday-held-long-phone: window: [data-testid=\"bid-picker\"]",
+  "05b-war-halfday-held-three-phone: window: [data-testid=\"bid-picker\"]",
+  "05c-war-approved-admin-long-phone: window: [data-testid=\"bid-picker\"]",
+  "05c-war-approved-admin-long-phone: chip tap opens: {\"open\":true,\"title\":\"Cutter · LL · Dec 21\",\"sub\":\"local leave\",\"count\":\"\",\"placed\":\"Placed by Saber for Cutter · 2 Dec 26, 03:29\",\"prev\":false,\"next\":false,\"img\":false,\"frame\":true}",
+  "05c-war-approved-admin-three-phone: window: [data-testid=\"bid-picker\"]",
+  "05c-war-approved-admin-three-phone: chip tap opens: {\"open\":true,\"title\":\"Cutter · LL · Dec 23\",\"sub\":\"local leave · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"placed\":\"Placed by Saber for Cutter · 2 Dec 26, 03:29\",\"prev\":true,\"next\":true,\"img\":false,\"frame\":true}",
+  "06a-war-daylist-bid-long-phone: window: [data-testid=\"daylist-sheet\"]",
+  "06a-war-daylist-bid-long-phone: chip tap opens: {\"open\":true,\"title\":\"Cutter · LL · Dec 30\",\"sub\":\"local leave\",\"count\":\"\",\"placed\":\"\",\"prev\":false,\"next\":false,\"img\":false,\"frame\":true}",
+  "06a-war-daylist-bid-three-phone: window: [data-testid=\"daylist-sheet\"]",
+  "06a-war-daylist-bid-three-phone: chip tap opens: {\"open\":true,\"title\":\"Cutter · LL · Dec 28\",\"sub\":\"local leave · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"placed\":\"\",\"prev\":true,\"next\":true,\"img\":false,\"frame\":true}",
+  "06b-war-daylist-input-long-phone: window: [data-testid=\"daylist-sheet\"]",
+  "06b-war-daylist-input-long-phone: chip tap opens: {\"open\":true,\"title\":\"Cutter · LL · Dec 29\",\"sub\":\"local leave — Quebec one file\",\"count\":\"\",\"placed\":\"\",\"prev\":false,\"next\":false,\"img\":false,\"frame\":true}",
+  "06b-war-daylist-input-three-phone: window: [data-testid=\"daylist-sheet\"]",
+  "06b-war-daylist-input-three-phone: chip tap opens: {\"open\":true,\"title\":\"Cutter · LL · Dec 31\",\"sub\":\"local leave — Romeo three files · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"placed\":\"\",\"prev\":true,\"next\":true,\"img\":false,\"frame\":true}",
+  "07-phone: 7 lines for Ranger",
+  "07-long-phone: clip opens: {\"open\":true,\"title\":\"Ranger · LL · Dec 21\",\"sub\":\"local leave\",\"count\":\"\",\"placed\":\"Placed by Ranger · 2 Dec 26, 03:30\",\"prev\":false,\"next\":false,\"img\":false,\"frame\":true}",
+  "07-three-phone: clip opens: {\"open\":true,\"title\":\"Ranger · LL · Dec 23\",\"sub\":\"local leave · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"placed\":\"Placed by Ranger · 2 Dec 26, 03:30\",\"prev\":true,\"next\":true,\"img\":false,\"frame\":true}",
+  "08-war-person-window-admin-phone: clip opens: {\"open\":true,\"title\":\"Cutter · LL · Dec 9\",\"sub\":\"local leave — Lima three files · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"placed\":\"\",\"prev\":true,\"next\":true,\"img\":false,\"frame\":true}",
+  "05d-war-approved-member-own-long-phone: window: [data-testid=\"remarks-sheet\"]",
+  "05d-war-approved-member-own-three-phone: window: [data-testid=\"remarks-sheet\"]",
+  "05e-war-pending-member-own-long-phone: window: [data-testid=\"bid-picker\"]",
+  "05e-war-pending-member-own-three-phone: window: [data-testid=\"bid-picker\"]",
+  "05f-war-other-mans-leave-member-long-phone: window: [data-testid=\"raptor-sheet\"]",
+  "05f-war-other-mans-leave-member-three-phone: window: [data-testid=\"raptor-sheet\"]",
+  "05g-war-other-mans-warleave-member-long-phone: window: null",
+  "05g-war-other-mans-warleave-member-long-phone: popups visible: ",
+  "05g-war-other-mans-warleave-member-three-phone: window: null",
+  "05g-war-other-mans-warleave-member-three-phone: popups visible: ",
+  "08-war-my-leave-member-phone: clip opens: {\"open\":true,\"title\":\"Ranger · LL · Dec 16\",\"sub\":\"local leave · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"placed\":\"Placed by Saber for Ranger · 2 Dec 26, 03:29\",\"prev\":true,\"next\":true,\"img\":false,\"frame\":true}"
+ ],
+ "facts": {
+  "01-long-phone": {
+   "scope": "[data-testid=\"win-inputedit\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "docchip",
+     "text": "Leave approval Cutter 1 Dec 2026 dental appointment.pdf",
+     "aria": "",
+     "l": 28,
+     "r": 172,
+     "w": 144,
+     "h": 22,
+     "top": 316,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -218,
+     "pastViewport": -230,
+     "row": {
+      "l": 28,
+      "r": 374,
+      "w": 346,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "abtn docbtn has",
+     "text": "Add",
+     "aria": "",
+     "l": 178,
+     "r": 249,
+     "w": 71,
+     "h": 30,
+     "top": 312,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -141,
+     "pastViewport": -153,
+     "row": {
+      "l": 28,
+      "r": 374,
+      "w": 346,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "abtn inped-doc cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 98,
+     "r": 138,
+     "w": 40,
+     "h": 28,
+     "top": 823,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -252,
+     "pastViewport": -264,
+     "row": {
+      "l": 13,
+      "r": 389,
+      "w": 376,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "01-three-phone": {
+   "scope": "[data-testid=\"win-inputedit\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "docchip",
+     "text": "Leave approval Cutter 1 Dec 2026 dental appointment.pdf",
+     "aria": "",
+     "l": 28,
+     "r": 172,
+     "w": 144,
+     "h": 22,
+     "top": 312,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -218,
+     "pastViewport": -230,
+     "row": {
+      "l": 28,
+      "r": 374,
+      "w": 346,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docchip",
+     "text": "Dental clinic appointment slip.jpg",
+     "aria": "",
+     "l": 178,
+     "r": 322,
+     "w": 144,
+     "h": 22,
+     "top": 312,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -68,
+     "pastViewport": -80,
+     "row": {
+      "l": 28,
+      "r": 374,
+      "w": 346,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docchip",
+     "text": "MC.pdf",
+     "aria": "",
+     "l": 28,
+     "r": 99,
+     "w": 71,
+     "h": 22,
+     "top": 344,
+     "cut": false,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -291,
+     "pastViewport": -303,
+     "row": {
+      "l": 28,
+      "r": 374,
+      "w": 346,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "abtn docbtn has",
+     "text": "Add",
+     "aria": "",
+     "l": 105,
+     "r": 176,
+     "w": 71,
+     "h": 30,
+     "top": 340,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -214,
+     "pastViewport": -226,
+     "row": {
+      "l": 28,
+      "r": 374,
+      "w": 346,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "abtn inped-doc cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 98,
+     "r": 138,
+     "w": 40,
+     "h": 28,
+     "top": 823,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -252,
+     "pastViewport": -264,
+     "row": {
+      "l": 13,
+      "r": 389,
+      "w": 376,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "04b-long-phone": {
+   "scope": "[data-testid=\"win-inputedit\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "docchip",
+     "text": "ATT C certificate Cutter Raffles Medical 1 Dec 2026.pdf",
+     "aria": "",
+     "l": 28,
+     "r": 172,
+     "w": 144,
+     "h": 22,
+     "top": 310,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -218,
+     "pastViewport": -230,
+     "row": {
+      "l": 28,
+      "r": 374,
+      "w": 346,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "abtn docbtn has",
+     "text": "Add",
+     "aria": "",
+     "l": 178,
+     "r": 249,
+     "w": 71,
+     "h": 30,
+     "top": 306,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -141,
+     "pastViewport": -153,
+     "row": {
+      "l": 28,
+      "r": 374,
+      "w": 346,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "abtn inped-doc",
+     "text": "",
+     "aria": "View the document",
+     "l": 98,
+     "r": 138,
+     "w": 40,
+     "h": 28,
+     "top": 823,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -252,
+     "pastViewport": -264,
+     "row": {
+      "l": 13,
+      "r": 389,
+      "w": 376,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "04b-three-phone": {
+   "scope": "[data-testid=\"win-inputedit\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "docchip",
+     "text": "ATT C certificate Cutter Raffles Medical 1 Dec 2026.pdf",
+     "aria": "",
+     "l": 28,
+     "r": 172,
+     "w": 144,
+     "h": 22,
+     "top": 305,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -218,
+     "pastViewport": -230,
+     "row": {
+      "l": 28,
+      "r": 374,
+      "w": 346,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docchip",
+     "text": "Clinic receipt.jpg",
+     "aria": "",
+     "l": 178,
+     "r": 295,
+     "w": 117,
+     "h": 22,
+     "top": 305,
+     "cut": false,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -95,
+     "pastViewport": -107,
+     "row": {
+      "l": 28,
+      "r": 374,
+      "w": 346,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docchip",
+     "text": "Follow-up note.pdf",
+     "aria": "",
+     "l": 28,
+     "r": 158,
+     "w": 130,
+     "h": 22,
+     "top": 337,
+     "cut": false,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -232,
+     "pastViewport": -244,
+     "row": {
+      "l": 28,
+      "r": 374,
+      "w": 346,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "abtn docbtn has",
+     "text": "Add",
+     "aria": "",
+     "l": 164,
+     "r": 235,
+     "w": 71,
+     "h": 30,
+     "top": 333,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -155,
+     "pastViewport": -167,
+     "row": {
+      "l": 28,
+      "r": 374,
+      "w": 346,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "abtn inped-doc",
+     "text": "",
+     "aria": "View the document",
+     "l": 98,
+     "r": 138,
+     "w": 40,
+     "h": 28,
+     "top": 823,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -252,
+     "pastViewport": -264,
+     "row": {
+      "l": 13,
+      "r": 389,
+      "w": 376,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "02-long-phone": {
+   "scope": "[data-shoot=\"L\"]",
+   "box": {
+    "l": 8,
+    "r": 394,
+    "w": 386
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "icard-doc cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 315,
+     "r": 341,
+     "w": 26,
+     "h": 22,
+     "top": 417,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -53,
+     "pastViewport": -61,
+     "row": {
+      "l": 8,
+      "r": 394,
+      "w": 386,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Kilo one file",
+       "w": 61,
+       "cls": "icard-rmk"
+      }
+     ]
+    }
+   ]
+  },
+  "02-three-phone": {
+   "scope": "[data-shoot=\"L\"]",
+   "box": {
+    "l": 8,
+    "r": 394,
+    "w": 386
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "icard-doc cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 315,
+     "r": 341,
+     "w": 26,
+     "h": 22,
+     "top": 505,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -53,
+     "pastViewport": -61,
+     "row": {
+      "l": 8,
+      "r": 394,
+      "w": 386,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Lima three files",
+       "w": 79,
+       "cls": "icard-rmk"
+      }
+     ]
+    }
+   ]
+  },
+  "02m-long-phone": {
+   "scope": "[data-shoot=\"L\"]",
+   "box": {
+    "l": 8,
+    "r": 394,
+    "w": 386
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "icard-doc cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 304,
+     "r": 330,
+     "w": 26,
+     "h": 22,
+     "top": 417,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -64,
+     "pastViewport": -72,
+     "row": {
+      "l": 8,
+      "r": 394,
+      "w": 386,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "till 15 Jul",
+       "w": 46,
+       "cls": "icard-hrs"
+      },
+      {
+       "t": "Oscar one file",
+       "w": 72,
+       "cls": "icard-rmk"
+      }
+     ]
+    }
+   ]
+  },
+  "02m-three-phone": {
+   "scope": "[data-shoot=\"L\"]",
+   "box": {
+    "l": 8,
+    "r": 394,
+    "w": 386
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "icard-doc cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 304,
+     "r": 330,
+     "w": 26,
+     "h": 22,
+     "top": 474,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -64,
+     "pastViewport": -72,
+     "row": {
+      "l": 8,
+      "r": 394,
+      "w": 386,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "till 15 Jul",
+       "w": 46,
+       "cls": "icard-hrs"
+      }
+     ]
+    }
+   ]
+  },
+  "09-long-phone": {
+   "scope": "#docViewPop .docviewbox",
+   "box": {
+    "l": 22,
+    "r": 380,
+    "w": 358
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "cd-mark",
+     "text": "Cutter · LL · Dec 7",
+     "aria": "",
+     "l": 38,
+     "r": 160,
+     "w": 122,
+     "h": 20,
+     "top": 148,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -220,
+     "pastViewport": -242,
+     "row": {
+      "l": 23,
+      "r": 379,
+      "w": 356,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docview-sub cd-mark",
+     "text": "local leave — Kilo one file",
+     "aria": "",
+     "l": 38,
+     "r": 364,
+     "w": 326,
+     "h": 16,
+     "top": 196,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -16,
+     "pastViewport": -38,
+     "row": {
+      "l": 23,
+      "r": 379,
+      "w": 356,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "09-three-phone": {
+   "scope": "#docViewPop .docviewbox",
+   "box": {
+    "l": 22,
+    "r": 380,
+    "w": 358
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "cd-mark",
+     "text": "Cutter · LL · Dec 9",
+     "aria": "",
+     "l": 38,
+     "r": 160,
+     "w": 122,
+     "h": 20,
+     "top": 128,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -220,
+     "pastViewport": -242,
+     "row": {
+      "l": 23,
+      "r": 379,
+      "w": 356,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docview-sub cd-mark",
+     "text": "local leave — Lima three files · Leave approval Cutter 1 Dec 2026 dental appointment.pdf",
+     "aria": "",
+     "l": 38,
+     "r": 364,
+     "w": 326,
+     "h": 32,
+     "top": 176,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -16,
+     "pastViewport": -38,
+     "row": {
+      "l": 23,
+      "r": 379,
+      "w": 356,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docview-fname",
+     "text": "· Leave approval Cutter 1 Dec 2026 dental appointment.pdf",
+     "aria": "",
+     "l": 38,
+     "r": 348,
+     "w": 310,
+     "h": 32,
+     "top": 176,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -32,
+     "pastViewport": -54,
+     "row": {
+      "l": 23,
+      "r": 379,
+      "w": 356,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docview-count",
+     "text": "1 of 3",
+     "aria": "",
+     "l": 175,
+     "r": 227,
+     "w": 53,
+     "h": 14,
+     "top": 225,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -153,
+     "pastViewport": -175,
+     "row": {
+      "l": 23,
+      "r": 379,
+      "w": 356,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "03-month-long-phone": {
+   "scope": "#inpCal [data-icday=\"2026-12-07\"]",
+   "box": {
+    "l": 9,
+    "r": 63,
+    "w": 54
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": []
+  },
+  "03-day-long-phone": {
+   "scope": "[data-shoot=\"C\"]",
+   "box": {
+    "l": 8,
+    "r": 394,
+    "w": 386
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "icard-doc cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 315,
+     "r": 341,
+     "w": 26,
+     "h": 22,
+     "top": 214,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -53,
+     "pastViewport": -61,
+     "row": {
+      "l": 8,
+      "r": 394,
+      "w": 386,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Kilo one file",
+       "w": 61,
+       "cls": "icard-rmk"
+      }
+     ]
+    }
+   ]
+  },
+  "03-month-three-phone": {
+   "scope": "#inpCal [data-icday=\"2026-12-09\"]",
+   "box": {
+    "l": 119,
+    "r": 173,
+    "w": 54
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": []
+  },
+  "03-day-three-phone": {
+   "scope": "[data-shoot=\"C\"]",
+   "box": {
+    "l": 8,
+    "r": 394,
+    "w": 386
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "icard-doc cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 315,
+     "r": 341,
+     "w": 26,
+     "h": 22,
+     "top": 214,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -53,
+     "pastViewport": -61,
+     "row": {
+      "l": 8,
+      "r": 394,
+      "w": 386,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Lima three files",
+       "w": 79,
+       "cls": "icard-rmk"
+      }
+     ]
+    }
+   ]
+  },
+  "04-long-phone": {
+   "scope": "[data-shoot=\"M\"]",
+   "box": {
+    "l": 17,
+    "r": 136,
+    "w": 119
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": []
+  },
+  "04-three-phone": {
+   "scope": "[data-shoot=\"M\"]",
+   "box": {
+    "l": 142,
+    "r": 260,
+    "w": 119
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "medcard-docs cd-mark",
+     "text": "3",
+     "aria": "3 documents",
+     "l": 233,
+     "r": 251,
+     "w": 18,
+     "h": 11,
+     "top": 231,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -9,
+     "pastViewport": -151,
+     "row": {
+      "l": 142,
+      "r": 260,
+      "w": 119,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "13–15 Jul",
+       "w": 47,
+       "cls": "medcard-t"
+      }
+     ]
+    }
+   ]
+  },
+  "05a-war-inputs-leave-long-phone": {
+   "scope": "[data-testid=\"bid-picker\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "docchip",
+     "text": "Leave approval Cutter 1 Dec 2026 dental appointment.pdf",
+     "aria": "",
+     "l": 247,
+     "r": 375,
+     "w": 128,
+     "h": 28,
+     "top": 686,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -15,
+     "pastViewport": -27,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Whole day",
+       "w": 54,
+       "cls": ""
+      }
+     ]
+    },
+    {
+     "cls": "abtn docbtn",
+     "text": "Document",
+     "aria": "",
+     "l": 270,
+     "r": 377,
+     "w": 107,
+     "h": 30,
+     "top": 745,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -13,
+     "pastViewport": -25,
+     "row": {
+      "l": 270,
+      "r": 377,
+      "w": 107,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05a-war-inputs-leave-three-phone": {
+   "scope": "[data-testid=\"bid-picker\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "docchip",
+     "text": "Leave approval Cutter 1 Dec 2026 dental appointment.pdf",
+     "aria": "",
+     "l": 25,
+     "r": 153,
+     "w": 128,
+     "h": 28,
+     "top": 686,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -237,
+     "pastViewport": -249,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Whole day",
+       "w": 54,
+       "cls": ""
+      }
+     ]
+    },
+    {
+     "cls": "docchip",
+     "text": "Dental clinic appointment slip.jpg",
+     "aria": "",
+     "l": 161,
+     "r": 289,
+     "w": 128,
+     "h": 28,
+     "top": 686,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -101,
+     "pastViewport": -113,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Whole day",
+       "w": 54,
+       "cls": ""
+      }
+     ]
+    },
+    {
+     "cls": "docchip",
+     "text": "MC.pdf",
+     "aria": "",
+     "l": 297,
+     "r": 352,
+     "w": 55,
+     "h": 28,
+     "top": 686,
+     "cut": false,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -38,
+     "pastViewport": -50,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Whole day",
+       "w": 54,
+       "cls": ""
+      }
+     ]
+    },
+    {
+     "cls": "abtn docbtn",
+     "text": "Document",
+     "aria": "",
+     "l": 270,
+     "r": 377,
+     "w": 107,
+     "h": 30,
+     "top": 745,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -13,
+     "pastViewport": -25,
+     "row": {
+      "l": 270,
+      "r": 377,
+      "w": 107,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05b-war-halfday-held-long-phone": {
+   "scope": "[data-testid=\"bid-picker\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "abtn docbtn",
+     "text": "Document",
+     "aria": "",
+     "l": 270,
+     "r": 377,
+     "w": 107,
+     "h": 30,
+     "top": 650,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -13,
+     "pastViewport": -25,
+     "row": {
+      "l": 270,
+      "r": 377,
+      "w": 107,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05b-war-halfday-held-three-phone": {
+   "scope": "[data-testid=\"bid-picker\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "abtn docbtn",
+     "text": "Document",
+     "aria": "",
+     "l": 270,
+     "r": 377,
+     "w": 107,
+     "h": 30,
+     "top": 650,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -13,
+     "pastViewport": -25,
+     "row": {
+      "l": 270,
+      "r": 377,
+      "w": 107,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05c-war-approved-admin-long-phone": {
+   "scope": "[data-testid=\"bid-picker\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "docchip",
+     "text": "Leave approval Cutter 1 Dec 2026 dental appointment.pdf",
+     "aria": "",
+     "l": 25,
+     "r": 169,
+     "w": 144,
+     "h": 22,
+     "top": 677,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -221,
+     "pastViewport": -233,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "abtn docbtn has",
+     "text": "Add",
+     "aria": "",
+     "l": 175,
+     "r": 246,
+     "w": 71,
+     "h": 30,
+     "top": 673,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -144,
+     "pastViewport": -156,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05c-war-approved-admin-three-phone": {
+   "scope": "[data-testid=\"bid-picker\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "docchip",
+     "text": "Leave approval Cutter 1 Dec 2026 dental appointment.pdf",
+     "aria": "",
+     "l": 25,
+     "r": 169,
+     "w": 144,
+     "h": 22,
+     "top": 645,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -221,
+     "pastViewport": -233,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docchip",
+     "text": "Dental clinic appointment slip.jpg",
+     "aria": "",
+     "l": 175,
+     "r": 319,
+     "w": 144,
+     "h": 22,
+     "top": 645,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -71,
+     "pastViewport": -83,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docchip",
+     "text": "MC.pdf",
+     "aria": "",
+     "l": 25,
+     "r": 96,
+     "w": 71,
+     "h": 22,
+     "top": 677,
+     "cut": false,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -294,
+     "pastViewport": -306,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "abtn docbtn has",
+     "text": "Add",
+     "aria": "",
+     "l": 102,
+     "r": 173,
+     "w": 71,
+     "h": 30,
+     "top": 673,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -217,
+     "pastViewport": -229,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "06a-war-daylist-bid-long-phone": {
+   "scope": "[data-testid=\"daylist-sheet\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "docchip",
+     "text": "Leave approval Cutter 1 Dec 2026 dental appointment.pdf",
+     "aria": "",
+     "l": 25,
+     "r": 169,
+     "w": 144,
+     "h": 22,
+     "top": 693,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -221,
+     "pastViewport": -233,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "abtn docbtn has",
+     "text": "Add",
+     "aria": "",
+     "l": 175,
+     "r": 246,
+     "w": 71,
+     "h": 30,
+     "top": 689,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -144,
+     "pastViewport": -156,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "06a-war-daylist-bid-three-phone": {
+   "scope": "[data-testid=\"daylist-sheet\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "docchip",
+     "text": "Leave approval Cutter 1 Dec 2026 dental appointment.pdf",
+     "aria": "",
+     "l": 25,
+     "r": 169,
+     "w": 144,
+     "h": 22,
+     "top": 661,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -221,
+     "pastViewport": -233,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docchip",
+     "text": "Dental clinic appointment slip.jpg",
+     "aria": "",
+     "l": 175,
+     "r": 319,
+     "w": 144,
+     "h": 22,
+     "top": 661,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -71,
+     "pastViewport": -83,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docchip",
+     "text": "MC.pdf",
+     "aria": "",
+     "l": 25,
+     "r": 96,
+     "w": 71,
+     "h": 22,
+     "top": 693,
+     "cut": false,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -294,
+     "pastViewport": -306,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "abtn docbtn has",
+     "text": "Add",
+     "aria": "",
+     "l": 102,
+     "r": 173,
+     "w": 71,
+     "h": 30,
+     "top": 689,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -217,
+     "pastViewport": -229,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "06b-war-daylist-input-long-phone": {
+   "scope": "[data-testid=\"daylist-sheet\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "docchip",
+     "text": "Leave approval Cutter 1 Dec 2026 dental appointment.pdf",
+     "aria": "",
+     "l": 192,
+     "r": 320,
+     "w": 128,
+     "h": 28,
+     "top": 691,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -70,
+     "pastViewport": -82,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "06b-war-daylist-input-three-phone": {
+   "scope": "[data-testid=\"daylist-sheet\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "docchip",
+     "text": "Leave approval Cutter 1 Dec 2026 dental appointment.pdf",
+     "aria": "",
+     "l": 202,
+     "r": 330,
+     "w": 128,
+     "h": 28,
+     "top": 655,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -60,
+     "pastViewport": -72,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docchip",
+     "text": "Dental clinic appointment slip.jpg",
+     "aria": "",
+     "l": 25,
+     "r": 153,
+     "w": 128,
+     "h": 28,
+     "top": 691,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -237,
+     "pastViewport": -249,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docchip",
+     "text": "MC.pdf",
+     "aria": "",
+     "l": 161,
+     "r": 216,
+     "w": 55,
+     "h": 28,
+     "top": 691,
+     "cut": false,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -174,
+     "pastViewport": -186,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "07-long-phone": {
+   "scope": "[data-shoot=\"1\"]",
+   "box": {
+    "l": 21,
+    "r": 381,
+    "w": 360
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "appr-clip cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 212,
+     "r": 248,
+     "w": 36,
+     "h": 32,
+     "top": 503,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -133,
+     "pastViewport": -154,
+     "row": {
+      "l": 21,
+      "r": 381,
+      "w": 360,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "07-three-phone": {
+   "scope": "[data-shoot=\"1\"]",
+   "box": {
+    "l": 21,
+    "r": 381,
+    "w": 360
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "appr-clip cd-mark",
+     "text": "3",
+     "aria": "View 3 documents",
+     "l": 209,
+     "r": 248,
+     "w": 39,
+     "h": 32,
+     "top": 583,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -133,
+     "pastViewport": -154,
+     "row": {
+      "l": 21,
+      "r": 381,
+      "w": 360,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "08-war-person-window-admin-long-pw-line-2026-12-07-phone": {
+   "scope": "[data-testid=\"pw-line-2026-12-07\"]",
+   "box": {
+    "l": 31,
+    "r": 371,
+    "w": 340
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 162,
+     "r": 178,
+     "w": 16,
+     "h": 12,
+     "top": 489,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -193,
+     "pastViewport": -224,
+     "row": {
+      "l": 91,
+      "r": 284,
+      "w": 193,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Mon 7 Dec",
+       "w": 65,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  },
+  "08-war-person-window-admin-three-pw-line-2026-12-09-phone": {
+   "scope": "[data-testid=\"pw-line-2026-12-09\"]",
+   "box": {
+    "l": 31,
+    "r": 371,
+    "w": 340
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View 3 documents",
+     "l": 162,
+     "r": 178,
+     "w": 16,
+     "h": 12,
+     "top": 523,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -193,
+     "pastViewport": -224,
+     "row": {
+      "l": 91,
+      "r": 284,
+      "w": 193,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Wed 9 Dec",
+       "w": 65,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  },
+  "08-war-person-window-admin-long-pw-line-2026-12-11-phone": {
+   "scope": "[data-testid=\"pw-line-2026-12-11\"]",
+   "box": {
+    "l": 31,
+    "r": 371,
+    "w": 340
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 184,
+     "r": 200,
+     "w": 16,
+     "h": 12,
+     "top": 557,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -171,
+     "pastViewport": -202,
+     "row": {
+      "l": 91,
+      "r": 274,
+      "w": 183,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "08-war-person-window-admin-three-pw-line-2026-12-15-phone": {
+   "scope": "[data-testid=\"pw-line-2026-12-15\"]",
+   "box": {
+    "l": 31,
+    "r": 371,
+    "w": 340
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View 3 documents",
+     "l": 191,
+     "r": 207,
+     "w": 16,
+     "h": 12,
+     "top": 591,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -164,
+     "pastViewport": -195,
+     "row": {
+      "l": 91,
+      "r": 274,
+      "w": 183,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "08-war-person-window-admin-long-pw-line-2026-12-21-phone": {
+   "scope": "[data-testid=\"pw-line-2026-12-21\"]",
+   "box": {
+    "l": 31,
+    "r": 371,
+    "w": 340
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 169,
+     "r": 185,
+     "w": 16,
+     "h": 12,
+     "top": 625,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -186,
+     "pastViewport": -217,
+     "row": {
+      "l": 91,
+      "r": 284,
+      "w": 193,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Mon 21 Dec",
+       "w": 72,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  },
+  "08-war-person-window-admin-three-pw-line-2026-12-23-phone": {
+   "scope": "[data-testid=\"pw-line-2026-12-23\"]",
+   "box": {
+    "l": 31,
+    "r": 371,
+    "w": 340
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View 3 documents",
+     "l": 169,
+     "r": 185,
+     "w": 16,
+     "h": 12,
+     "top": 659,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -186,
+     "pastViewport": -217,
+     "row": {
+      "l": 91,
+      "r": 284,
+      "w": 193,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Wed 23 Dec",
+       "w": 72,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  },
+  "08-war-person-window-admin-three-pw-line-2026-12-28-phone": {
+   "scope": "[data-testid=\"pw-line-2026-12-28\"]",
+   "box": {
+    "l": 31,
+    "r": 371,
+    "w": 340
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View 3 documents",
+     "l": 169,
+     "r": 185,
+     "w": 16,
+     "h": 12,
+     "top": 693,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -186,
+     "pastViewport": -217,
+     "row": {
+      "l": 91,
+      "r": 284,
+      "w": 193,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Mon 28 Dec",
+       "w": 72,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  },
+  "08-war-person-window-admin-long-pw-line-2026-12-29-phone": {
+   "scope": "[data-testid=\"pw-line-2026-12-29\"]",
+   "box": {
+    "l": 31,
+    "r": 371,
+    "w": 340
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 164,
+     "r": 180,
+     "w": 16,
+     "h": 12,
+     "top": 727,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -191,
+     "pastViewport": -222,
+     "row": {
+      "l": 91,
+      "r": 284,
+      "w": 193,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Tue 29 Dec",
+       "w": 67,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  },
+  "08-war-person-window-admin-long-pw-line-2026-12-30-phone": {
+   "scope": "[data-testid=\"pw-line-2026-12-30\"]",
+   "box": {
+    "l": 31,
+    "r": 371,
+    "w": 340
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 169,
+     "r": 185,
+     "w": 16,
+     "h": 12,
+     "top": 761,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -186,
+     "pastViewport": -217,
+     "row": {
+      "l": 91,
+      "r": 284,
+      "w": 193,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Wed 30 Dec",
+       "w": 72,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  },
+  "08-war-person-window-admin-three-pw-line-2026-12-31-phone": {
+   "scope": "[data-testid=\"pw-line-2026-12-31\"]",
+   "box": {
+    "l": 31,
+    "r": 371,
+    "w": 340
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View 3 documents",
+     "l": 164,
+     "r": 180,
+     "w": 16,
+     "h": 12,
+     "top": 795,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -191,
+     "pastViewport": -222,
+     "row": {
+      "l": 91,
+      "r": 284,
+      "w": 193,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Thu 31 Dec",
+       "w": 67,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  },
+  "05d-war-approved-member-own-long-phone": {
+   "scope": "[data-testid=\"remarks-sheet\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "docchip",
+     "text": "Leave approval Cutter 1 Dec 2026 dental appointment.pdf",
+     "aria": "",
+     "l": 25,
+     "r": 169,
+     "w": 144,
+     "h": 22,
+     "top": 821,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -221,
+     "pastViewport": -233,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "abtn docbtn has",
+     "text": "Add",
+     "aria": "",
+     "l": 175,
+     "r": 246,
+     "w": 71,
+     "h": 30,
+     "top": 817,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -144,
+     "pastViewport": -156,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05d-war-approved-member-own-three-phone": {
+   "scope": "[data-testid=\"remarks-sheet\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "docchip",
+     "text": "Leave approval Cutter 1 Dec 2026 dental appointment.pdf",
+     "aria": "",
+     "l": 25,
+     "r": 169,
+     "w": 144,
+     "h": 22,
+     "top": 789,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -221,
+     "pastViewport": -233,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docchip",
+     "text": "Dental clinic appointment slip.jpg",
+     "aria": "",
+     "l": 175,
+     "r": 319,
+     "w": 144,
+     "h": 22,
+     "top": 789,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -71,
+     "pastViewport": -83,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docchip",
+     "text": "MC.pdf",
+     "aria": "",
+     "l": 25,
+     "r": 96,
+     "w": 71,
+     "h": 22,
+     "top": 821,
+     "cut": false,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -294,
+     "pastViewport": -306,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "abtn docbtn has",
+     "text": "Add",
+     "aria": "",
+     "l": 102,
+     "r": 173,
+     "w": 71,
+     "h": 30,
+     "top": 817,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -217,
+     "pastViewport": -229,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05e-war-pending-member-own-long-phone": {
+   "scope": "[data-testid=\"bid-picker\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "docchip",
+     "text": "Leave approval Cutter 1 Dec 2026 dental appointment.pdf",
+     "aria": "",
+     "l": 25,
+     "r": 169,
+     "w": 144,
+     "h": 22,
+     "top": 677,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -221,
+     "pastViewport": -233,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "abtn docbtn has",
+     "text": "Add",
+     "aria": "",
+     "l": 175,
+     "r": 246,
+     "w": 71,
+     "h": 30,
+     "top": 673,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -144,
+     "pastViewport": -156,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05e-war-pending-member-own-three-phone": {
+   "scope": "[data-testid=\"bid-picker\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "docchip",
+     "text": "Leave approval Cutter 1 Dec 2026 dental appointment.pdf",
+     "aria": "",
+     "l": 25,
+     "r": 169,
+     "w": 144,
+     "h": 22,
+     "top": 645,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -221,
+     "pastViewport": -233,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docchip",
+     "text": "Dental clinic appointment slip.jpg",
+     "aria": "",
+     "l": 175,
+     "r": 319,
+     "w": 144,
+     "h": 22,
+     "top": 645,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -71,
+     "pastViewport": -83,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docchip",
+     "text": "MC.pdf",
+     "aria": "",
+     "l": 25,
+     "r": 96,
+     "w": 71,
+     "h": 22,
+     "top": 677,
+     "cut": false,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -294,
+     "pastViewport": -306,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "abtn docbtn has",
+     "text": "Add",
+     "aria": "",
+     "l": 102,
+     "r": 173,
+     "w": 71,
+     "h": 30,
+     "top": 673,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -217,
+     "pastViewport": -229,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05f-war-other-mans-leave-member-long-phone": {
+   "scope": "[data-testid=\"raptor-sheet\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "docchip",
+     "text": "Leave approval Cutter 1 Dec 2026 dental appointment.pdf",
+     "aria": "",
+     "l": 109,
+     "r": 237,
+     "w": 128,
+     "h": 28,
+     "top": 819,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -153,
+     "pastViewport": -165,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05f-war-other-mans-leave-member-three-phone": {
+   "scope": "[data-testid=\"raptor-sheet\"]",
+   "box": {
+    "l": 12,
+    "r": 390,
+    "w": 378
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "docchip",
+     "text": "Leave approval Cutter 1 Dec 2026 dental appointment.pdf",
+     "aria": "",
+     "l": 25,
+     "r": 153,
+     "w": 128,
+     "h": 28,
+     "top": 819,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -237,
+     "pastViewport": -249,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docchip",
+     "text": "Dental clinic appointment slip.jpg",
+     "aria": "",
+     "l": 159,
+     "r": 287,
+     "w": 128,
+     "h": 28,
+     "top": 819,
+     "cut": true,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -103,
+     "pastViewport": -115,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    },
+    {
+     "cls": "docchip",
+     "text": "MC.pdf",
+     "aria": "",
+     "l": 293,
+     "r": 348,
+     "w": 55,
+     "h": 28,
+     "top": 819,
+     "cut": false,
+     "ellipsis": "ellipsis",
+     "lines": 1,
+     "pastBox": -42,
+     "pastViewport": -54,
+     "row": {
+      "l": 25,
+      "r": 377,
+      "w": 352,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "08-war-my-leave-member-long-pw-line-2026-12-14-phone": {
+   "scope": "[data-testid=\"pw-line-2026-12-14\"]",
+   "box": {
+    "l": 31,
+    "r": 371,
+    "w": 340
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 169,
+     "r": 185,
+     "w": 16,
+     "h": 12,
+     "top": 760,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -186,
+     "pastViewport": -217,
+     "row": {
+      "l": 91,
+      "r": 284,
+      "w": 193,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Mon 14 Dec",
+       "w": 72,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  },
+  "08-war-my-leave-member-three-pw-line-2026-12-16-phone": {
+   "scope": "[data-testid=\"pw-line-2026-12-16\"]",
+   "box": {
+    "l": 31,
+    "r": 371,
+    "w": 340
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View 3 documents",
+     "l": 169,
+     "r": 185,
+     "w": 16,
+     "h": 12,
+     "top": 783,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -186,
+     "pastViewport": -217,
+     "row": {
+      "l": 91,
+      "r": 284,
+      "w": 193,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Wed 16 Dec",
+       "w": 72,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  },
+  "08-war-my-leave-member-long-pw-line-2026-12-21-phone": {
+   "scope": "[data-testid=\"pw-line-2026-12-21\"]",
+   "box": {
+    "l": 31,
+    "r": 371,
+    "w": 340
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 169,
+     "r": 185,
+     "w": 16,
+     "h": 12,
+     "top": 735,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -186,
+     "pastViewport": -217,
+     "row": {
+      "l": 91,
+      "r": 284,
+      "w": 193,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Mon 21 Dec",
+       "w": 72,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  },
+  "08-war-my-leave-member-three-pw-line-2026-12-23-phone": {
+   "scope": "[data-testid=\"pw-line-2026-12-23\"]",
+   "box": {
+    "l": 31,
+    "r": 371,
+    "w": 340
+   },
+   "boxOverflowX": false,
+   "viewport": 402,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View 3 documents",
+     "l": 169,
+     "r": 185,
+     "w": 16,
+     "h": 12,
+     "top": 769,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -186,
+     "pastViewport": -217,
+     "row": {
+      "l": 91,
+      "r": 284,
+      "w": 193,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Wed 23 Dec",
+       "w": 72,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "errs": []
+}

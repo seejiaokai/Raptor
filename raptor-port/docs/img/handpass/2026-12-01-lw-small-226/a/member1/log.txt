@@ -1,0 +1,35 @@
+PASS A5.member [A5-desktop] — Ranger (member) signed in: JAN - DEC 26 | JAN - DEC 27; face "JAN - DEC 26"
+PASS A5.member-choose [A5-desktop] — the member chooses JAN - DEC 27: period y2027, face "JAN - DEC 27"
+PASS A5.saber-in [A5-desktop] — Ranger out, Saber in (same tab): + New period | JAN - DEC 26 | JAN - DEC 27
+PASS A5.ranger-in [A5-desktop] — Saber out, Ranger in (same tab): JAN - DEC 26 | JAN - DEC 27
+note [A5-desktop] navigations in the tab: 0 → 0 (no reload between the switches)
+note [A5-desktop] the reload asked for a sign-in again
+PASS A5.reload [A5-desktop] — after a reload, signed in as "Ranger · Member": JAN - DEC 26 | JAN - DEC 27
+PASS A5.badge [A5-desktop] — Saber's badge switched to the member view (badge "Saber · Member", Approvals tab gone): JAN - DEC 26 | JAN - DEC 27
+PASS A5.badge-back [A5-desktop] — badge back to admin: + New period | JAN - DEC 26 | JAN - DEC 27
+note [A5-desktop] unknown sign-in lands on: {"form":true,"h":"Request access"}
+PASS A5.guest [A5-desktop] — a person awaiting access sees: "TALON Waiting for an admin WALKERA SEAT Pilot CAT OCU Request sent An admin approves You're on the schedule Sign out Signed in as walker226a"; Leave War links 0; period list none
+PASS A5-err [A5-desktop] — page errors: none
+PASS A5.member [A5-phone] — Ranger (member) signed in: JAN - DEC 26 | JAN - DEC 27; face "JAN - DEC 26"
+PASS A5.member-choose [A5-phone] — the member chooses JAN - DEC 27: period y2027, face "JAN - DEC 27"
+FAIL A5-phone-crash [] — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#logout')[22m
+[2m    - locator resolved to <button id="logout" class="abtn ghost">Logout</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m    - waitin
+
+11/12 PASS
+FAILS:
+ A5-phone-crash — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#logout')[22m
+[2m    - locator resolved to <button id="logout" class="abtn ghost">Logout</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m    - waitin

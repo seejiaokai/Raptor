@@ -315,9 +315,11 @@ export function oilHeldClaimHint(di: any, item: string): string {
      man — or typed one onto the row — a flat "so nobody behind it earns" contradicted the count and the lit puck
      beside it; and the instruction is the one that is right for a mixed list. */
   const how = 'Tap an unlit puck to credit a man; tap a lit one to stop his credit.'
+  /* the answer, naming nobody (his D2856, round 3's F1; D2802): "Whoever filed this … answered No" was untrue where an
+     admin answered No on the day's OIL list */
   return held.ans == null
     ? `The OIL question for this ${what} has not been answered yet, so by default nobody behind it earns. ${how}`
-    : `Whoever filed this ${what} answered No to OIL, so by default nobody behind it earns. ${how}`
+    : `The OIL answer for this ${what} is No, so by default nobody behind it earns. ${how}`
 }
 
 /** What the mode shows on ONE puck: whether it glows, and the man's figure for

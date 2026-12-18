@@ -25,6 +25,10 @@ section for each kind of work; this head, §0 and §9 are read whole for every d
 
 ## 0. What wins when two rules meet
 
+For a proposal open the Design row of `.claude/skills/SUPERPOWERS-VENDORED.md` change 10. With Impeccable,
+only setup step 1 is once per session. Name the owning playbook for each request and confirm the craft floor
+immediately before editing the interface. Planning alone skips that last read.
+
 1. **His rulings** — always. The ones that bound almost every design choice:
    - **the buttons keep their size** (D487) — nothing here makes a control bigger or smaller without his word;
    - **the Raptor look stays** (D765) — dark, dense, its colours each carrying a meaning (§4);
@@ -112,7 +116,7 @@ writes to him (D835), is a step not yet taken — stated on the How we work page
   candidate:
   1. **It says what the screen beside it already says or shows** — a hint to choose an answer beside a button that
      already waits, greyed, under the answers; a line under a heading that repeats the heading; a count the list makes
-     obvious.
+     obvious (a line not yet built: §9 lesson 100).
   2. **It explains how the app works, and he can act rightly without it** — where a credit lands, how hours are
      counted, on a question whose answers already say what each one does. Whoever needs it meets it where the result
      shows.
@@ -156,11 +160,11 @@ writes to him (D835), is a step not yet taken — stated on the How we work page
   band (D587).
   **The mark is feedback, not decoration.** It is the app's own mark, never a new one; §5's limits hold — none added on
   the week or the board's dense grid, none on something done many times a minute: there the changed thing is the
-  feedback. For a reader who asked for less motion it still shows, steady, and goes without its fade. A screen reader
-  is told the same thing in words, whether or not a note is on screen. The keyboard stays where §2 puts it — back on
-  the button that opened the window — and is not moved to the new thing.
+  feedback. For a reader who asked for less motion it still shows, steady, and goes without its fade.
+  Keep existing spoken words. Add, check, walk or test no screen-reader output (D3071). Keyboard focus
+  stays where §2 puts it — back on the button that opened the window — and is not moved to the new thing.
   **For a new action, its feedback is designed with it and drawn in its picture (D541):** what changes, where the eye
-  lands, the mark, what a screen reader is told and where the keyboard is left. Only then is a note weighed against
+  lands, the mark and where the keyboard is left. Only then is a note weighed against
   the three cases. **A note already built that none of the three cases covers is a delete candidate** (the point
   above; listed in every look, §8) — put to him with the picture of what shows the result once the note is gone, never
   deleted on this guide's word alone.
@@ -269,7 +273,7 @@ happened, what it means for you and what to do, in a sentence a person would say
 
 **When the aims pull apart, this order (approved by him — D836, 14 Oct 26, "All approved as recommended"; it narrows
 D806's "fewest words" and D726 by a word or two where speech reads better):** every fact first (§1a's
-protected list; a line added in a window: §9 lesson 97); then a sentence a person would say; then as short as those two allow. A sentence that reads like
+protected list; a line added in a window: §9 lesson 97; a reason under a struck name: lesson 100); then a sentence a person would say; then as short as those two allow. A sentence that reads like
 speech may be a word or two LONGER than the clipped one it replaces. It is taken when the cold reader (test 11) gets
 every fact in one reading; the change shows the words added as well as the words cut (§1a test 8); and a wording that
 ends longer than the one on screen today is marked "longer", with both word counts, where it is put to him — a longer
@@ -432,8 +436,7 @@ reached: tests of each step prove the steps, not the coverage.
   on an OIL answer).
 - **Something a mouse can do by hovering or dragging has a keyboard way too**, or is said plainly not to. (A drag of a
   puck: tap-to-arm is its touch way; whether a keyboard can arm one is for the keyboard sweep to say — D807.)
-- **A control drawn from a picture or a glyph has a spoken name that says what it DOES** — "Take this date off", never
-  "cross".
+- Keep existing spoken control names as built (D3071). Keyboard operation and focus rules stand.
 
 ## 3. Layout and grouping
 
@@ -479,6 +482,8 @@ and only then shorten, remove or fold the instruction (§1), each change shown t
 
 ## 4. Colour and emphasis
 
+Check what a proposed symbol or label already means across the app. Show a conflict before reusing it.
+
 *From the Apple design skill (a colour is "press me" or a status; emphasis by surface or weight; one table of what the
 status colours mean); his D765 and the rulings named in the table.*
 
@@ -509,7 +514,7 @@ pictures to him — a look does not report each instance, and nothing is recolou
 | Purple right edge | a SANS person | D651 |
 | Gold dot | this has a change history (History is on) | D339, D345 |
 | ORIG's white seal | a published day | D110, D111 |
-| An AL tag's colour | which amendment — AL8 and later share AL7's orange and the number tells them apart | D362 |
+| An AL tag's colour | which amendment — AL7 and later share pink and the number tells them apart | D2982 |
 | Green on the picked week button; the Leave War's live period | the week or period in hand | the stylesheets |
 | Yellow, amber, red wash on the SANS calendar | how many more are needed to fly | D618, D630 |
 | Green on a date | a public holiday (an Off day is light grey) | D627 |
@@ -587,6 +592,9 @@ shows no landing flash, §4), a new flag's flash, the board sliding up; a look d
 
 ## 6. Small polish — check for these
 
+- For a hairline change compare actual pixels before and after at each relevant device scale. Enlarge
+  without smoothing. Drop a proposed visual difference the browser never draws.
+
 *From `make-interfaces-feel-better`, as narrowed by the review of 2 Oct 26 (D489); the Apple design skill (three weights,
 one scale of corner); his rulings on wrapping.*
 
@@ -619,6 +627,18 @@ state nobody drew.
 
 *From both collections' review formats; the roll-call's "no blank cells" (`bug-check-order.md` §6).*
 
+- Before drafting or recommending a follow-up, reconcile carried items and helper readings against the last
+  page and newer rulings, including today's. Open the area page of every source file the fix touches.
+  On `main` and each open branch for the area, search the full rulings rows with the shell's grep for the
+  part's on-screen name, each control or gesture that reaches it, and the opposite outcome. Correct any
+  conflict with a settled ruling before asking. Record the terms and each result: answered,
+  moved (name its item), dismissed with reason, or still to ask. Keep unresolved readings visible. Recheck
+  a follow-up's recommendation and say why it changed. A builder's default settles nothing.
+- Verify claims about today, including a reviewer's premise or a presumed default. Say what was tried and
+  what was only read. For a missing item compare ordinary and filtered cases. Show the marked evidence.
+- When asked for joint design advice, share cited facts before independent proposals. Compare disagreements
+  point by point, asking each to agree, hold or propose a third way. Draw unresolved product choices both ways.
+  Keep this exercise outside blind review rounds.
 - **A table of what WAS and what was NOT looked at** — the surfaces, the sizes, the states. No blank cells.
 - **Each finding:** the place — the screen, in the app's own words (the file and line go in the evidence sheet for the
   next agent, never in what he reads) · the rule broken, by its section here · what the person meets · the exact change
@@ -647,6 +667,28 @@ the lesson wins, and that rule points here. A branch that will add lessons takes
 first, as a chat does for ruling numbers, and names it in its handoff block; where two branches still meet on a number,
 the merge renumbers only the branch's own side, by script, and the closing report tells him the old and new numbers
 (D1417).*
+
+**Lesson 179 (5 Dec 26, D3259 — "Its abit confusing that carried may mean leave on top of offical bal yeah?", then "Phone maybe can do incl carried").** On a phone the Balances page's carried-forward heading reads "INCL. CARRIED", not the bare "CARRIED": the bare word may read as days on top of the Official bal. *(The agent's readings: they are days inside it, as the desktop heading already says; the same holds wherever a figure counted inside another stands beside it under a heading of its own — the heading says "incl.". Lesson numbers 176–178 are held by `claude/docs-pictures-234`.)*
+
+**Lesson 177 (4 Dec 26, D3272 — "should the vertical space be smaller or can they fit into 1 row?", then "Yes, every version").** Every version of the look banner (a saved plan, an older issued version, the working draft) sets its words as one sentence with ordinary word spaces and takes no more rows than it needs: one row where they fit, never words set as separate pieces with gaps, each dropping onto its own row. *(The agent's readings: where it must wrap, each sentence is kept whole where it fits, the next moving down; the same holds for any short notice in a bar.)*
+**Lesson 176 (3 Dec 26, D3154 — "the previous and next buttons are like different size. Not nice. Input 7 of 10 not centralised. Add and remove buttons not equally spaced").** ‹ Previous and Next › are drawn the same size, the words between them ("Input 7 of 10") sit centred between them, and ＋ Add file and Remove file are spaced evenly. *(The agent's readings: it holds for every such pair or group of buttons in the app, not only the document viewer; "same size" means the same width, the pair taking the width its longer word needs. Lesson numbers 176–178 are held by `claude/docs-pictures-234`. Read by one fresh reader, 3 Dec 26, and worded on its notes.)*
+
+**Lesson 172 (3 Dec 26, D3132, D3129 — "the colour for the left window doesnt seem right … its actually darker", then "the window should look like this yeah. not the 2nd picture").** View-only Sched's version list opens as Edit Schedule's plans list does: the app's own darker list, never the device's lighter one. Its closed selector is the app's slim dark pill, never the grey box with the big triangle, so the two selectors match (D3129). *(The agent's reading: the same holds wherever a drop-down opens the device's own list where the app shows a list of its own nearby; the other drop-downs of that kind are named to him, never changed unasked.)*
+
+**Lesson 171 (30 Nov 26, D2977 — "Should the dotted line be so long?", then "Yes, under the words").** On the Scheduler Board an amendment's line runs only under the changed words, as on the week — never across a box's whole width. *(The agent's readings: it holds for every box on the board whose change is marked by a line — a time, an item, a remark; the box keeps its own colours; a waiting request's box takes the line too, never a dotted box, by his later D2981. It narrows D2619's board line, a line inside a typing box across its width less 12px. Lesson numbers 171–175 are held by `claude/al-look-221`. Read by one fresh reader, 30 Nov 26, and worded on its notes.)*
+
+**Lesson 170 (28 Nov 26, D2884 — "it doesnt seem intuitive to click on the LL to change the leave").** On the Leave War's day window, tapping the leave itself (its LL) to change its kind is not intuitive, so it is never the only way to change it. The agent's readings: the › that opens the same window counts as the same tap; the way to change it is a control a person can see, standing with the leave it changes. (Lesson numbers 152–169 are held by other branches; this branch takes 170.)
+
+**Lesson 151 (27 Nov 26, D2784 — "like the word change then 2 buttons that show 3 pax and another button shows the name of that person").** On the Leave War window's line for a group's leave, the verb is said once and the two choices are short buttons naming only the scope ("Change" · [3 pax] · [Cutter]), never two long buttons each repeating the verb. *(The agent's reading: the same holds wherever one action is offered for two scopes; and the choices sit on one line, side by side, so they read as a pair.)*
+**Lesson 150 (26 Nov 26, D2737 — "u want the user to focus their eyes on the newest AL and not the older one").** On a puck the newest AL's number is the mark that draws the eye: an older AL's plain tab is drawn smaller and quieter than it, never wider or bolder. *(The agent's reading: a waiting AL's number counts as the newest's, as D2737 records; the same holds wherever one mark shows the latest change and another an older one — the newest is the loudest. It narrows D2619's puck mark, to be built with [AL-LOOK]. Read by one fresh reader, 26 Nov 26, and worded on its notes.)*
+
+**Lesson 102 (25 Nov 26, D2581, D2582 — "can u align the letters F/O/A?"; then "With the note").** On the crew list, the small F / O / A letters of what each SANS man offered line up in one column down the SANS section, never sitting wherever his reason ends; the column stands with the reason words, straight after the widest reason in the SANS section, not out at the row's far edge. *(The agent's reading: it holds for any short mark repeated row by row after words of different lengths.)*
+
+**Lesson 101 (24 Nov 26, D2431 — "perhaps he could be remove via drag and dropped on an empty space or right click? Instead of this cross").** A man is taken out of an ALL AVAIL (or ALL) crowd the way a puck already comes off a seat — dragged onto empty space or right-clicked — not by a new ✕ drawn beside him; he doubted the window had room for one. *(The agent's reading: a new way to remove something is checked first against how the app already removes the same kind of thing.)*
+
+**Lesson 100 (24 Nov 26, D2420 — "if 0 available is shown. It's already understood that none is available. No need for more words").** Edit Schedule's crew list draws no reason line under a SANS man struck for having nothing filed: the "0 free" count already says none is available, and filing is usually the man's own job, so a scheduler is not told to "File it on the Inputs page's SANS tab". *(The agent's reading: it covers a man ahead of his SANS date too; it holds for any line that only repeats what a count or a strike already shows — §1's delete test 1 applied to a line not yet built; it narrows §1b's "every fact first" for a reason line under a struck name.)*
+
+**Lesson 99 (23 Nov 26, D2342 — "The wording is not clear. Could u rephrase it for the bell").** His SANS-days bell line speaks to him in a plain sentence, what is true for him and then what to do ("You're SANS from Fri 17 Jul. You're planned on Sat 18, Mon 20 Jul with nothing filed. Tap to file for availability. [D2390]"), in place of the bold label and clipped status it was built with. *(The agent's readings: the same holds for every bell line the app works out for one person; it is §1b's voice applied to the bell; lesson 89's struck form and its "taken back · <who>" stay as they are. Read by one fresh reader, 23 Nov 26, and narrowed on its word.)*
 
 **Lesson 97 (22 Nov 26, D2312 — "too much words. be concise").** A line added inside a window is concise: only what the person must know to act. *(The agent's reading: why the design asks it stays off the screen, but a warning of what a press costs, a refusal's reason and an error's remedy stay (§1); it narrows §1b's "every fact first" for such a line — round 2's "Asked now because an answer given after signing clears the sign-offs…" became "Answer before Ace signs CUR CK.")*
 

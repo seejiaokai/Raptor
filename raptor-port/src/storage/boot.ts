@@ -9,6 +9,7 @@ import { BrowserBackend } from './browser'
 import { resetEntry, wipeDue, resetPreSchema } from './reset'
 import { refuseAhead, schemaOf } from './schema'
 import { foldDue, runFold, targetFormat } from './fold'
+import { docWritesWaiting } from '../state/docs'
 
 export async function bootStorage(backend: Backend): Promise<{ wb: Whiteboard; postman: Postman }> {
   /* [ARCH-STACK-4] §22.2 — each step durable before the next.
@@ -123,7 +124,13 @@ export function chooseBackend(
    fire, so they flush too). Then, only if letters are still unsent (a backend
    that has failed, or a genuinely asynchronous one), ask the browser's "are
    you sure?" — the only UI the postman has besides the indicator. A letter
-   merely in flight after the flush is on its way and must not prompt. */
+   merely in flight after the flush is on its way and must not prompt.
+   A DOCUMENT'S WRITE IS ASKED FOR TOO (the two blind reads of the document fix,
+   10 Dec 26): a photo or PDF goes to its own drawer, not through the postman
+   (state/docs.ts), and nothing can flush it — so while one is still
+   unconfirmed the same "are you sure?" is asked, or a reload kept the input
+   and lost its file. A desktop's help only: a phone is never asked, which is
+   why an upload behind a drawer still opening is also told at once there. */
 export function guardUnload(postman: Postman, win: Window = window): void {
   const flush = () => { void postman.flush() }
   win.addEventListener('pagehide', flush)
@@ -131,7 +138,7 @@ export function guardUnload(postman: Postman, win: Window = window): void {
   win.addEventListener('beforeunload', e => {
     flush()
     const s = postman.status
-    if (s !== 'failed' && s !== 'unsaved') return
+    if (s !== 'failed' && s !== 'unsaved' && !docWritesWaiting()) return
     e.preventDefault()
     e.returnValue = ''
   })

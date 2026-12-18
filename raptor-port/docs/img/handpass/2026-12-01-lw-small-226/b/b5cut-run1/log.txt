@@ -1,0 +1,7 @@
+PASS bundle [B5c] — served bundle assets/index-q6Qfxm3C.js
+note [B5c] b5c-wholeLL: filed [LL - half=undefined allday=true] → cell WHOLE "LL" (first frame WHOLE) boxes ["LL@2/18 10px rgba(242, 200, 110, 0.22)"]; away "Quill · IW · LL · 15 Dec · 1 · Approved  ⟨drawn as: Quill IW LL 15 Dec 1 Approved⟩"; deltas {"lve":-1,"availw":-1,"sets":-1,"iwso":-1}; pics docs/img/handpass/2026-12-01-lw-small-226/b/b5cut-run1/B5c-01-b5c-wholeLL-cell.png docs/img/handpass/2026-12-01-lw-small-226/b/b5cut-run1/B5c-02-b5c-wholeLL-day.png
+note [B5c] b5c-OML-0900-1400: filed [OML - half=undefined allday=false] → cell BOTTOM+TOP "LLOML" (first frame BOTTOM+TOP) boxes ["LL@12/9 7.5px rgba(242, 200, 110, 0.22) TEXT-OUT","OML@2/9 6.5px rgba(238, 82, 82, 0.3)"]; away "Quill · IW · LL · 15 Dec · 1 · Approved  ⟨drawn as: Quill IW LL 15 Dec 1 Approved⟩"; deltas {"lve":0.5}; pics docs/img/handpass/2026-12-01-lw-small-226/b/b5cut-run1/B5c-03-b5c-OML-0900-1400-cell.png docs/img/handpass/2026-12-01-lw-small-226/b/b5cut-run1/B5c-04-b5c-OML-0900-1400-day.png
+note [B5c] Q37 (pictured, not judged) the medical cut on Quill 2026-12-15: inputs []; LL's window null; cell BOTTOM+TOP ["LL@12/9","OML@2/9"]; LVE beside name 29 → 28 → 28.5; Official 29 → 28 → 28.5; Available Δ of the OML {"lve":0.5}; Away {"nasty":"Quill · IW · LL · 15 Dec · 1 · Approved  ⟨drawn as: Quill IW LL 15 Dec 1 Approved⟩"}; person window ["LL · Tue 15 Dec, PM · 0.5 · Approved"]
+PASS B5c-err [B5c] — page errors: none
+
+2/2 PASS

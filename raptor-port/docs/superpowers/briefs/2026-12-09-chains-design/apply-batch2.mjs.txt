@@ -1,0 +1,76 @@
+// Apply batch 2 (the design page's chains): rows rewritten with Fable's sentences, old rows marked, page lines from
+// Fable's OLD/NEW pairs, other pages' citations of leaving rulings dropped (or swapped for their carrier).
+import fs from 'fs';
+const [root, batchFile] = process.argv.slice(2);
+const F = (p) => root + '/' + p;
+const once = (s, a, b, what) => {
+  const n = s.split(a).length - 1;
+  if (n !== 1) { console.log(`MATCH ${n}x: ${what}`); process.exit(1); }
+  return s.replace(a, () => b);
+};
+const batch = fs.readFileSync(batchFile, 'utf8');
+// Fable's sentences, by the line that introduces them: collect >>> <<< blocks in order of appearance per chain header
+const blocks = [...batch.matchAll(/>>>\r?\n([\s\S]*?)\r?\n<<</g)].map((m) => m[1].trim());
+// In the file's order: D1707; D1615 x2; D1611 x2; D1628 x2; D1638 x2; D1650; D1667 x2 (2nd = present, word for word);
+// D1793 x3 (3rd = present); D2056; D3228 x2; D348; D1614 (the new second).
+const order = ['D1707', 'D1615', 'D1615', 'D1611', 'D1611', 'D1628', 'D1628', 'D1638', 'D1638', 'D1650', 'D1667', 'D1667', 'D1793', 'D1793', 'D1793', 'D2056', 'D3228', 'D3228', 'D348', 'D1614'];
+if (blocks.length !== order.length) { console.log(`blocks ${blocks.length} != ${order.length}`); process.exit(1); }
+const by = {};
+order.forEach((d, i) => (by[d] ||= []).push(blocks[i]));
+const olds = { D1707: ['D1509'], D1615: ['D1591', 'D1605'], D1611: ['D1607', 'D1610'], D1628: ['D1626', 'D1627'], D1638: ['D1631', 'D1633'], D1650: ['D1649'], D1667: ['D1663', 'D1665'], D1793: ['D1700', 'D1703', 'D1704'], D2056: ['D1873'], D3228: ['D3224', 'D3272'], D348: ['D347'], D1614: ['D887'] };
+const list = (a) => a.length === 1 ? a[0] : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const fullP = '.claude/decisions-full/design.md';
+let full = fs.readFileSync(F(fullP), 'utf8');
+for (const [d, sents] of Object.entries(by)) {
+  const row = full.split('\n').find((l) => l.startsWith(`| ${d} |`));
+  const cells = row.split(' | ');
+  const what = cells[3];
+  const present = [...what.matchAll(/\*\*(.+?)\*\*/g)].find((m) => !/^—? ?(NARROWED|ANSWERED|WIDENED|REPLACED|SPENT|READING)/.test(m[1]) && !/^The agent's/.test(m[1]));
+  const presentText = present[1];
+  const o = olds[d];
+  const bg = ` It restates ${list(o)} in full (his D3244, by [RULES-CHAINS-RESTATE] on his go D3453, chat 328, 9 Dec 26), so ${o.length > 1 ? 'they leave' : 'it leaves'} for the archive; the new rule ${sents.length > 1 ? 'sentences' : 'sentence'} written by a fresh Fable helper (D3450).`;
+  let newBold;
+  const keptWord = sents.some((s) => s === presentText);
+  newBold = sents.map((s) => `**${s}**`).join(' ');
+  if (d === 'D1614') newBold = `**${presentText}** **${sents[0]}**`; // its present sentence first, the new one second
+  const tail = (keptWord || d === 'D1614') ? bg + ' Its present sentence kept word for word.' : bg + ` Its rule sentence until then: "${presentText}"`;
+  const newWhat = what.replace(present[0], () => newBold + tail);
+  if (newWhat === what) { console.log('no change ' + d); process.exit(1); }
+  cells[3] = newWhat;
+  full = once(full, row, cells.join(' | '), 'row ' + d);
+}
+// mark the old rows
+for (const [carrier, os] of Object.entries(olds)) for (const o of os) {
+  const re = new RegExp(`^\\| ${o} \\| ([^|]+?) \\| `, 'm');
+  const m = full.match(re);
+  if (!m) { console.log('old row missing ' + o); process.exit(1); }
+  full = full.replace(re, () => `| ${o} | ${m[1]} | **REPLACED BY ${carrier} (9 Dec 26).** `);
+}
+fs.writeFileSync(F(fullP), full);
+// the design page: Fable's exact OLD/NEW pairs
+const pageP = '.claude/rules/decisions/design.md';
+let page = fs.readFileSync(F(pageP), 'utf8');
+const pairs = [...batch.split('## Page lines')[1].split('## Counts')[0].matchAll(/^OLD: (.*)\r?\nNEW: (.*)$/gm)];
+for (const [, a, b] of pairs) page = once(page, a, b, 'page line ' + a.slice(0, 60));
+fs.writeFileSync(F(pageP), page);
+console.log(`rows ${Object.keys(by).length}, marked ${Object.values(olds).flat().length}, page lines ${pairs.length}`);
+// other pages: a leaving number in a line drops out; if the line lacks its carrier, the carrier takes its place
+const carrierOf = {};
+for (const [c, os] of Object.entries(olds)) os.forEach((o) => (carrierOf[o] = c));
+for (const p of ['tracker.md', 'leave-war.md', 'inputs.md', 'people-accounts.md', 'scheduler.md', 'oil.md', 'how-we-work.md', 'it-flow-guide.md']) {
+  const fp = F('.claude/rules/decisions/' + p);
+  const lines = fs.readFileSync(fp, 'utf8').split('\n');
+  let n = 0;
+  for (let i = 0; i < lines.length; i++) {
+    let l = lines[i];
+    for (const [o, c] of Object.entries(carrierOf)) {
+      if (!new RegExp(`\\b${o}\\b`).test(l)) continue;
+      const hasC = new RegExp(`\\b${c}\\b`).test(l);
+      if (hasC) l = l.replace(new RegExp(`, ${o}\\b|\\b${o}, `), '');
+      else l = l.replace(new RegExp(`\\b${o}\\b`), c);
+      if (new RegExp(`\\b${o}\\b`).test(l)) { console.log(`STILL ${o} in ${p}:${i + 1}`); }
+    }
+    if (l !== lines[i]) { n++; lines[i] = l; }
+  }
+  if (n) { fs.writeFileSync(fp, lines.join('\n')); console.log(`${p}: ${n} lines`); }
+}

@@ -1,0 +1,17 @@
+PASS A5.member [A5-phone] — Ranger (member) signed in: JAN - DEC 26 | JAN - DEC 27; face "JAN - DEC 26"
+PASS A5.member-choose [A5-phone] — the member chooses JAN - DEC 27: period y2027, face "JAN - DEC 27"
+note [A5-phone] phone: opening the menu (Menu) for Logout
+PASS A5.saber-in [A5-phone] — Ranger out, Saber in (same tab): + New period | JAN - DEC 26 | JAN - DEC 27
+note [A5-phone] phone: opening the menu (Menu) for Logout
+PASS A5.ranger-in [A5-phone] — Saber out, Ranger in (same tab): JAN - DEC 26 | JAN - DEC 27
+note [A5-phone] navigations in the tab: 0 → 0 (no reload between the switches)
+note [A5-phone] the reload asked for a sign-in again
+PASS A5.reload [A5-phone] — after a reload, signed in as "Ranger · Member": JAN - DEC 26 | JAN - DEC 27
+note [A5-phone] phone: opening the menu (Menu) for Logout
+note [A5-phone] the badge switch is walked on the desktop only (on the phone it sits in the menu)
+note [A5-phone] phone: opening the menu (Menu) for Logout
+note [A5-phone] unknown sign-in lands on: {"form":true,"h":"Request access"}
+PASS A5.guest [A5-phone] — a person awaiting access sees: "TALON Waiting for an admin WALKERA SEAT Pilot CAT OCU Request sent An admin approves You're on the schedule Sign out Signed in as walker226a"; Leave War links 0; period list none
+PASS A5-err [A5-phone] — page errors: none
+
+7/7 PASS

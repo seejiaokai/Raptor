@@ -132,8 +132,12 @@ export const touchesPM = (w: Win) => w[1] >= PM[0]
 const minutesIn = (w: Win, half: Win) => Math.max(0, Math.min(w[1], half[1]) - Math.max(w[0], half[0]) + 1)
 
 /** The notation portion a window reads as: a window touching both halves is a
- *  full day (today's round-OUT rule, `sync.ts rowPortion` — never
- *  under-report an absence). */
+ *  full day (round OUT — never under-report an absence). A medical's `win`
+ *  is already the half or whole day its length makes it, and so is that of a
+ *  leave across noon for six hours or less (`absences.ts inputWindow` — his
+ *  17 Aug 26 rule and his D2968): a 10:00–14:00 leave arrives here as a
+ *  morning. A longer leave across noon, a course, an overseas duty and a
+ *  commitment carry their typed hours here and round out. */
 export function portionOf(w: Win): Portion {
   const a = touchesAM(w), p = touchesPM(w)
   return a && p ? 'full' : a ? 'am' : 'pm'
@@ -168,13 +172,23 @@ export function levelOf(c: Contrib): number {
 const creditRank = (a: Contrib, b: Contrib): number =>
   a.kind === 'credit' && b.kind === 'credit' ? (b.auto ? 1 : 0) - (a.auto ? 1 : 0) : 0
 
+/* the minute a LEAVE really starts — its typed hours where it carries them beside the half it counts as (`wins`, his
+   D2968). Asked only between two leaves, so no other pair's order moves. */
+const leaveStart = (c: Contrib): number => (LEAVE.has(c.code) ? winsOf(c)[0]![0] : c.win[0])
+
 /** Order for the box and the tap list: the ladder, the app's own credit over
  *  an award, then a full day over a half, then the earlier start (morning
- *  before afternoon), then the id. */
+ *  before afternoon), then the id.
+ *  TWO LEAVES COUNTED IN THE SAME HALF stand in the order of their TYPED hours,
+ *  the earlier first — asked BEFORE the counted start (the fix round of pull
+ *  request 875 — Fable F3, Opus 5, Astra 2): a leave across noon counts in a
+ *  half that starts at midnight or 12:01 (D2968), so by the counted start an
+ *  OL 09:00–13:00 stood over an LL 08:00–09:00 and took the day's box. */
 export function compareContrib(a: Contrib, b: Contrib): number {
   return levelOf(a) - levelOf(b)
     || creditRank(a, b)
     || (portionOf(b.win) === 'full' ? 1 : 0) - (portionOf(a.win) === 'full' ? 1 : 0)
+    || (LEAVE.has(a.code) && LEAVE.has(b.code) && portionOf(a.win) === portionOf(b.win) ? leaveStart(a) - leaveStart(b) : 0)
     || a.win[0] - b.win[0]
     || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
 }
@@ -279,10 +293,11 @@ const EMPTY: DayView = Object.freeze({
   conflicts: [], clashTails: [], charges: [], away: 0, duty: false, earnsOil: 0, annualFull: false,
 }) as DayView
 
-/* only leave and medical come in halves in the squadron's vocabulary
+/* (exported for the day panel's Away line, state/daypanel.ts — one reading of a record's half, the grid's)
+   only leave and medical come in halves in the squadron's vocabulary
    (`codes.ts parseCell`); a course, OD or credit prints bare whatever part of
    the day it takes — its window still counts for manning and clashes */
-function notation(code: string, w: Win): string {
+export function notation(code: string, w: Win): string {
   /* …and a commitment under Unavailable, which may be half a day (D1357: "by 1 or 0.5 for a half day") */
   if (!LEAVE.has(code) && !SICK.has(code) && code !== 'ATTB' && !COMMIT.has(code)) return code
   const p = portionOf(w)
@@ -291,11 +306,16 @@ function notation(code: string, w: Win): string {
 
 /* which record pays for one half: the leave covering more of that half, a tie
    to the earlier start (owner answer D), then the filed absence over a
-   request, then the id */
-function payerFor(half: Win, cs: Contrib[]): Contrib | null {
-  const ranked = cs.filter(c => minutesIn(c.win, half) > 0).sort((x, y) =>
-    minutesIn(y.win, half) - minutesIn(x.win, half)
-    || x.win[0] - y.win[0]
+   request, then the id.
+   WHO MAY PAY is the half each leave COUNTS in (`win` — since his D2968 a leave across noon counts by its length, so
+   10:00–14:00 pays for the morning alone). WHICH of several pays is still judged on the hours each really takes of that
+   half (`wins`), as it was while every leave's `win` was its typed hours: two short leaves in one half are charged one
+   half day together, to the longer, a tie to the earlier — how they are charged together is open and put to him, kept. */
+const realIn = (c: Contrib, half: Win) => winsOf(c).reduce((n, w) => n + minutesIn(w, half), 0)
+function payerFor(half: Win, cs: Contrib[], may: (c: Contrib) => boolean = c => minutesIn(c.win, half) > 0): Contrib | null {
+  const ranked = cs.filter(may).sort((x, y) =>
+    realIn(y, half) - realIn(x, half)
+    || leaveStart(x) - leaveStart(y)
     || (x.kind === 'absence' ? 0 : 1) - (y.kind === 'absence' ? 0 : 1)
     || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0))
   return ranked[0] ?? null
@@ -322,14 +342,32 @@ export function dayView(input: readonly Contrib[]): DayView {
   const payers = shown.filter(c => LEAVE.has(c.code) &&
     (c.kind === 'absence' || (c.kind === 'request' && c.state !== 'refused')))
   const byId = new Map<string, Charge>()
-  for (const half of [AM, PM]) {
-    const p = payerFor(half, payers)
-    if (!p) continue
+  const charge = (half: Win, p: Contrib | null): boolean => {
+    if (!p) return false
     const counter = LEAVE.get(p.code)
-    if (!counter) continue
+    if (!counter) return false
     const prev = byId.get(p.id)
     if (prev) { prev.amount += 0.5; delete prev.half }
     else byId.set(p.id, { counter, amount: 0.5, code: p.code, id: p.id, half: half === AM ? 'am' : 'pm' })
+    return true
+  }
+  const paid = [AM, PM].map(half => { const p = payerFor(half, payers); charge(half, p); return !!p })
+  /* THE DAY'S LEAVES COUNTED TOGETHER BY THEIR LENGTH (READING D3031 — the host puts it to him; the fix round of pull
+     request 875, Fable F1 and Opus 2): a leave across noon counts in ONE half since his D2968, so two set-hours leaves
+     whose typed hours together cross noon and run past six hours — 06:00–10:00 beside 10:00–14:00 — left nobody to pay
+     for the other half: half a day off his balance and half a man away for eight hours of leave, where one leave of those
+     hours is a whole day and `main` charged the pair a whole day too. So: where one half has no payer, the leaves' typed
+     hours (`winsOf`) together touch both halves and run over six hours, that half is charged too — to the leave with the
+     most typed minutes in it (payerFor's own order) — and he is away for it. Nothing else moves: one leave of 10:00–14:00
+     stays half a day (four hours), two short leaves in one half stay one half day (the open case, kept), and two leaves
+     both inside one half have no typed minute in the other. */
+  let alsoAway: Win | null = null
+  if (paid[0] !== paid[1]) {
+    const free = paid[0] ? PM : AM
+    const typed = payers.flatMap(c => winsOf(c).map(w => [w[0], w[1]] as [number, number])).sort((x, y) => x[0] - y[0])
+    let run = 0, end = -1
+    for (const [s, e] of typed) { if (e > end) { run += e - Math.max(s, end); end = e } }
+    if (run > 360 && typed.some(w => minutesIn(w, free) > 0) && charge(free, payerFor(free, payers, c => realIn(c, free) > 0))) alsoAway = free
   }
 
   /* away: the halves any removing record touches. Removing = a filed absence
@@ -339,13 +377,13 @@ export function dayView(input: readonly Contrib[]): DayView {
   const removing = shown.filter(c =>
     (c.kind === 'absence' && c.code !== 'ATTB' && levelOf(c) < 8) ||
     (c.kind === 'request' && c.state !== 'refused'))
-  const amAway = removing.some(c => touchesAM(c.win))
-  const pmAway = removing.some(c => touchesPM(c.win))
+  const amAway = alsoAway === AM || removing.some(c => touchesAM(c.win))
+  const pmAway = alsoAway === PM || removing.some(c => touchesPM(c.win))
   const away = (amAway ? 0.5 : 0) + (pmAway ? 0.5 : 0)
 
   const leaves = shown.filter(c => LEAVE.has(c.code) && (c.kind === 'absence' || (c.kind === 'request' && c.state !== 'refused')))
   const annualFull = leaves.length > 0 && leaves.every(c => isAnnual(c.code)) &&
-    leaves.some(c => touchesAM(c.win)) && leaves.some(c => touchesPM(c.win))
+    (alsoAway === AM || leaves.some(c => touchesAM(c.win))) && (alsoAway === PM || leaves.some(c => touchesPM(c.win)))
 
   return {
     main,

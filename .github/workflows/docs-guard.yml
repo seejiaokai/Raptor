@@ -32,7 +32,10 @@ jobs:
     runs-on: ubuntu-latest
     # 5 -> 10, 28 Sep 26 (owner, in the same request as D391's guide step): the self-test grew to ~180 cases with real `git merge` fixtures in
     # the rulings slim-down (D390) and now takes two to three minutes here, so five left no room for a slow runner.
-    timeout-minutes: 10
+    # 10 -> 15, 10 Dec 26 (owner D3487, a one-off): the checkout below downloads the whole history, walk pictures and
+    # all (about 10 GB until [GITHUB-SHRINK]) - about 4 minutes, but 9 on a slow day; 4 of about 200 runs in the week
+    # to 10 Dec 26 were cut off at 10 minutes while still passing (gates-and-deploy.md, "The Docs guard's time limit").
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,12 +55,52 @@ jobs:
       # Here so every pull request runs them — a wrong skip would leave the live app stale.
       - name: Vercel's skip-the-build check's tests
         run: node --test raptor-port/scripts/vercel-ignore.test.mjs
+      # The GitHub link's publish step's own tests (chat 292, 5 Dec 26 — his D3353, D3356, [PAGES-FOLLOWS-MAIN]): each
+      # builds a throwaway repo standing in for GitHub (about 15 s). Here so every pull request runs them — a publish that
+      # wiped the main link or another job's preview would show nowhere else until it happened live.
+      - name: The GitHub link's publish step's tests
+        run: node --test raptor-port/scripts/pages-publish.test.mjs
       # The lean working copies' own tests (chat 134, 22 Nov 26 — his D2290, [HELPER-COPIES-NO-PICTURES]): each builds a
       # throwaway repo and makes real linked copies (about 30 s). Here so every pull request runs them — a copy that
       # silently kept the pictures, or one that lost a file, would show nowhere else.
       - name: The lean working copies' tests
         run: node --test raptor-port/scripts/lean-copy.test.mjs
+      # The readings check's own tests (chat 173, 24 Nov 26 — his D2567, D2610, [READINGS-LAPSE-FIX]): the gate below runs
+      # the check; these prove it still fails the 22 Nov 26 comment that left a reading unasked (a few seconds).
+      - name: The readings check's tests
+        run: node --test raptor-port/scripts/readings.test.mjs
+      # The held-rules check's own tests (5 Dec 26 — his D3306, D3307): the gate below reads the register of rules held
+      # by tests; these prove it still fails a test title gone or skipped (a second or less).
+      - name: The held-rules check's tests
+        run: node --test raptor-port/scripts/held-by-tests.test.mjs
+      # The runner guard's own tests ([HELD-BY-RUNNERS], his D3392, 7 Dec 26): the deploy workflow's job "held by the
+      # runners" reads the test runners' reports; these prove it still fails a named test skipped, failed, missing or
+      # inverted, a leg with no report, and a canary it cannot read (a second or less).
+      - name: The runner guard's tests
+        run: node --test raptor-port/scripts/held-by-runners.test.mjs
+      # The hosting trial's publishing script's own tests (chat 313, 7 Dec 26 — his D3366, [M365-HOSTING-TRIAL] T4): every
+      # refusal, and a fake run of each step proving nothing is sent when the account or environment is not the test
+      # one (a second or less). Here so every pull request runs them — the script itself runs only on his PC.
+      - name: The publishing script's tests
+        run: node --test raptor-port/scripts/pa-publish.test.mjs
+      # The when-needed sort's own tests ([RULES-SECTION-SORT], chat 347, 11 Dec 26): the gate below fails a ruling new on
+      # the general rulings page that belongs in a section of how-we-work-when-needed.md; these prove it still names the
+      # section, and that the page's pointers and the guide's sections still meet (a second or less).
+      - name: The when-needed sort's tests
+        run: node --test raptor-port/scripts/docsize-sections.test.mjs
+      # The rules loader's own tests (chat 373, 12 Dec 26 — his D3942, [ASTRA-RULES-LOADER]): they read the live rules
+      # files, so a page whose paths stop covering its own area, or a pattern the loader cannot read, fails here — not
+      # silently in Astra's next work order; the rest build small throwaway repos (about 20 seconds).
+      - name: The rules loader's tests
+        run: node --test raptor-port/scripts/astra-rules.test.mjs
       - name: Inventory and ceilings against the base
         env:
           DOCSGUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node raptor-port/scripts/docsize.mjs
+      # LAST, so Node 22 is set for this step alone and every step above keeps the runner's own Node. The Power Apps build
+      # check's tests (chat 329, 9 Dec 26) need Node 22.15 or later for their stand-in for Vite; no install.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The Power Apps build check's tests
+        run: node --test raptor-port/scripts/powerapps-build-check.test.mjs

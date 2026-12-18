@@ -27,6 +27,7 @@ import { applyMove } from '../engine/reorder'
 import { WARN } from '../engine/validate'
 import { HOOKS } from '../engine/hooks'
 import { ridKey } from '../engine/rowids'
+import { dayDrafts, curDraftId, draftDup } from '../engine/drafts'
 
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -2264,7 +2265,7 @@ describe('the board carries the edit week\'s publish controls (owner ask)', () =
     expect($('#sbSign .planselbtn')?.textContent || '').not.toContain('\u{1F441}')
     const bar = $('#sbWarn .dprev-bar')
     expect(bar?.querySelector('svg.pveye'), 'the board banner draws the eye').toBeTruthy()
-    expect(bar?.textContent || '').toMatch(/Viewing the issued \S+ — read-only\. This is what was sent out; it never changes\./)
+    expect((bar?.textContent || '').replace(/\s+/g, ' ')).toMatch(/Viewing the issued \S+: read-only\. It never changes\./)   // his D3228's wording B
     expect(bar?.textContent || '').not.toContain('\u{1F441}')
     expect($$('#sbSign [data-beak]').length).toBe(0)
     expect($$('#sbSign [data-alpub]').length).toBe(0)
@@ -2274,6 +2275,29 @@ describe('the board carries the edit week\'s publish controls (owner ask)', () =
       SCHED.dayOK = {}; SCHED.orig = {}; SCHED.sign = {}
       notify()
     })
+  })
+
+  /* [PLAN-BANNER-IN-USE] his D3171 / D3173 (3 Dec 26): a look at a saved plan names the working copy, on every face that
+     draws the banner — the board's too, though no button reaches it today ([PLAN-BANNER-DOOR]) */
+  it('a saved plan\'s look on the board names the working copy, then offers the switch', async () => {
+    await act(async () => { draftDup(0); notify() })
+    const stored = dayDrafts(0)[0], working = dayDrafts(0).find((t: any) => t.id === curDraftId(0))
+    await act(async () => { view.setDayPreview(0, 'd:' + stored.id); notify() })
+    const text = ($('#sbWarn .dprev-bar')?.textContent || '').replace(/\s+/g, ' ')
+    expect(text).toContain(`Viewing ${stored.name} — read-only.`)   // his D3174: no "plan" before the name
+    expect(text).not.toContain('Viewing plan')
+    expect(text).toContain(`${working.name} is your working copy.`)
+    expect(text).toContain(`Switch to ${stored.name} to make it your working copy.`)
+    expect(text).not.toContain('Switch to it')
+    /* his D3272: the board's banner sets its words as sentences in one wrapper, its buttons beside it, no loose words */
+    const bar = $('#sbWarn .dprev-bar') as HTMLElement
+    expect([...bar.childNodes].filter(n => n.nodeType === 3 && (n.textContent || '').trim()).length, 'no loose words').toBe(0)
+    /* chat 249: the eye and the words are one piece of the bar, .dprev-say, the eye just before the words */
+    expect(bar.querySelector(':scope > .dprev-say > .pveye + .dprev-txt'), 'the eye stands with its words').toBeTruthy()
+    const sentences = [...bar.querySelectorAll(':scope > .dprev-say > .dprev-txt > .dprev-s')].map(s => (s.textContent || '').replace(/\s+/g, ' ').trim())
+    expect(sentences).toEqual([`Viewing ${stored.name} — read-only.`, `${working.name} is your working copy.`, `Switch to ${stored.name} to make it your working copy.`])
+    expect(bar.querySelectorAll(':scope > button').length, 'the two buttons stay the bar\'s own pieces').toBe(2)
+    await act(async () => { view.setDayPreview(0, null); SCHED.drafts = {}; SCHED.curDraft = {}; notify() })
   })
 })
 

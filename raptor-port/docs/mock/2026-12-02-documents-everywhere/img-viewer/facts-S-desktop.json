@@ -1,0 +1,17 @@
+{
+ "pics": [
+  "v-sym-look-desktop.png",
+  "v-sym-change-desktop.png"
+ ],
+ "notes": [
+  "pucks-desktop: {\"psy\":\"<span class=\\\"puck r sm\\\" data-person=\\\"psy\\\" title=\\\"Cutter · C · ops wingman\\\"><span class=\\\"nm\\\">Cutter</span><span class=\\\"role q-c\\\">C</span></span>\",\"bane\":\"<span class=\\\"puck sm\\\" data-person=\\\"bane\\\" title=\\\"Ranger · IP · instructor pilot · SXO · Conflict (two events at once)\\\"><span class=\\\"nm\\\">Ranger</span><span class=\"}",
+  "S-look-desktop: before: {\"widths\":[\"Edit input 81x28\",\"Close 59x28\",\"‹ Previous 85x28\",\"Next › 85x28\"],\"rows\":[{\"words\":[\"Edit input\",\"‹ Previous\",\"Next ›\",\"Close\"],\"leftGap\":16,\"rightGap\":16,\"gaps\":[114,127,137]}],\"count\":0,\"fileArrows\":0,\"footBottomGap\":1}",
+  "S-look-desktop: size: [94,28]",
+  "S-look-desktop: after: {\"widths\":[\"Edit input 94x28\",\"Close 94x28\",\"‹ Previous 94x28\",\"Next › 94x28\"],\"rows\":[{\"words\":[\"Edit input\",\"‹ Previous\",\"Next ›\",\"Close\"],\"leftGap\":16,\"rightGap\":16,\"gaps\":[93,127,93]}],\"count\":0,\"fileArrows\":0,\"footBottomGap\":1}",
+  "S-change-desktop: size: [94,28]",
+  "S-change-desktop: words middle: [\"＋Add file 0\",\"Remove file 0\",\"Close 0\"]",
+  "S-change-desktop: foot children: [\"BUTTON:＋Add file\",\"BUTTON:Remove file\",\"BUTTON:Close\"]",
+  "S-change-desktop: after: {\"widths\":[\"＋Add file 94x28\",\"Remove file 94x28\",\"Close 94x28\"],\"rows\":[{\"words\":[\"＋Add file\",\"Remove file\",\"Close\"],\"leftGap\":16,\"rightGap\":16,\"gaps\":[203,203]}],\"count\":null,\"fileArrows\":0,\"remove\":0,\"footBottomGap\":1}"
+ ],
+ "errs": []
+}

@@ -1,0 +1,155 @@
+<title>Amendment look questions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* One short column: the open questions one line each (linked), then a small card a question, most important first:
+   example, today, one picture with its colour key, A / B. Then the "on your iPhone" list. */
+:root{--bg:#f4f6f8;--card:#ffffff;--fg:#14181d;--mute:#56606b;--line:#d9dee4;--accent:#0f7fa6;--rec:#1d6b31;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--f-head:"Space Grotesk","Inter",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1216;--card:#161b21;--fg:#e8edf2;--mute:#9aa6b2;--line:#2a323b;--accent:#4cc3e6;--rec:#8fdca4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1216;--card:#161b21;--fg:#e8edf2;--mute:#9aa6b2;--line:#2a323b;--accent:#4cc3e6;--rec:#8fdca4;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px;overflow-x:hidden}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--f-head);font-size:1.35rem;margin:0}
+.top{color:var(--mute)}
+.top b{color:var(--fg)}
+.top ol{margin:6px 0 8px;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.top a{color:var(--accent)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+h2{font-family:var(--f-head);font-size:1.05rem;margin:0;text-wrap:balance}
+.n{color:var(--accent);margin-right:6px;font-weight:700}
+img{border:1px solid var(--line);border-radius:6px;width:100%;height:auto;display:block}
+.cap{color:var(--mute);font-size:.85rem;margin-top:-4px}
+.a{color:var(--rec);font-weight:600}
+.lab{font-weight:600;color:var(--fg)}
+.sub{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+/* each choice a box of its own, its letter heading it, its pictures inside (his D3121) */
+.opt{border:2px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.opt.rec{border-color:var(--rec)}
+.opt h3{margin:0;font:700 1rem/1.35 var(--f-head)}
+.opt h3 .L{display:inline-block;min-width:30px;padding:1px 8px;text-align:center;border-radius:6px;background:var(--accent);color:#fff;margin-right:8px}
+.opt.rec h3 .L{background:var(--rec)}
+.fact{background:color-mix(in srgb,var(--mute) 12%,transparent);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+/* the day's "Changed in" line, copied in the app's own look under a picture cut below it */
+.key{background:#1b1f25;border-radius:6px;padding:7px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font:700 14px/1.3 var(--f-body);letter-spacing:.02em}
+.key .kl{color:#8b95a1;font-size:12px;letter-spacing:.12em}
+.key b{text-decoration:none}
+.key .nw{text-decoration-line:underline;text-decoration-style:solid;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.key .w{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.key .tg{color:#8b95a1;font-weight:600;font-size:12px}
+/* tap a picture: it opens full size over the page, with a Close button; the page stays where it was */
+.q img{cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:10;background:#08090b;display:none;flex-direction:column;overscroll-behavior:contain}
+.zoom.on{display:flex}
+.zoom button{align-self:flex-end;margin:max(10px,env(safe-area-inset-top,0px)) 12px 6px;font:600 15px/1 var(--f-body);color:#fff;background:#2a323b;border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+.zoom button:focus-visible{outline:2px solid #4cc3e6;outline-offset:2px}
+.zoom .sc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;padding:6px 12px 24px}
+.zoom img{width:auto;max-width:none;border:0;border-radius:0;cursor:default}
+</style>
+<div class="wrap">
+<h1>The new amendment look: your look</h1>
+<div class="top">Fable has designed one standard for the day's top line, and answered your questions on older versions, going back, tapping an AL and the two AL chips. Five questions below, newest first. The amendment look itself is built and checked: what is left is your own look on the preview.<br>
+<b>Open now:</b>
+<ol class="new">
+<li><span class="n">24</span><a href="#q24">One standard for the day's top line on every page and device.</a> <span class="a">Recommended: A</span>, the standard, with "1 pending" left of the selector on a phone.</li>
+<li><span class="n">25</span><a href="#q25">Let everyone open older amendments.</a> <span class="a">Recommended: A</span>, yes, read only, from the same selector.</li>
+<li><span class="n">27</span><a href="#q27">Tapping an AL to open it.</a> <span class="a">Recommended: A</span>, the selector only.</li>
+<li><a href="#iphone">Five things to look at on the preview</a>, then reply "merge live", or tell me what looks wrong.</li>
+</ol>
+<b>The preview:</b> <a href="https://seejiaokai.github.io/Raptor/">seejiaokai.github.io/Raptor</a>, signed in as ad / a. It is a copy for looking only: what you change there stays in that browser and never reaches the live app.<br>
+Answered on 2 Dec: 18 A, 19 A and 20 A (on the Scheduler Board a cancelled item's words and times are struck, as on Edit Schedule), all built.<br>
+Rounds 1 to 4's questions, all answered, have left this page; a copy is kept in the project. Questions 21 to 23 are replaced by 24, the standard. Answered on 3 Dec: 28, keep both AL chips; 26, going back stays as it is today.</div>
+
+<section class="q" id="q24"><h2><span class="n">24</span>One standard for the day's top line, on every page and device</h2>
+<div><span class="lab">When:</span> every time anyone opens a day on View-only Sched or Edit Schedule, on a PC or a phone, and every time a scheduler publishes, looks back or switches views.</div>
+<div class="fact"><div class="lab">Today, your iPhone, "Working draft" picked: the marks crowd in and the AL2 tag and ⓘ move.</div>
+<img src="img/q24-today-phone.png" alt="Today: Not yet signed beside AL2, 1 pending and i after the selector, a Working draft chip on a third line"></div>
+<div><span class="lab">In every choice:</span> the top line is the day only (name and date left, AL tag and count right); the selector and ⓘ always last, at the right; Edit Schedule's buttons on a line of their own (Templates and Unpublish left, Publish right); nothing moves when you switch or when a change starts waiting. The "Working draft" chip and the "Viewing…" bands go; the selector and the AL tag still say what they said.</div>
+
+<div class="opt rec"><h3><span class="L">A</span>Recommended: "1 pending" left of the selector on a phone</h3>
+<div class="lab">View-only Sched, your iPhone (drawn with a long two-squadron count; normally "4 X 4"):</div>
+<img src="img/q24-mix-phone.png" alt="A, iPhone: 1 pending at the left of the selector's line; Not yet signed after AL3 waiting">
+<div class="lab">View-only Sched, your PC:</div>
+<img src="img/q24-view-desk.png" alt="A, PC View-only: one top line; Changed in AL1 AL2 AL3 waiting, Not yet signed, 1 pending">
+<div class="lab">Edit Schedule, your PC:</div>
+<img src="img/q24-edit-desk.png" alt="A, PC Edit Schedule: the same top line; Templates and Unpublish left, Publish AL3 right">
+<div class="lab">Edit Schedule, your iPhone (drawn before your idea; in A, "1 pending" moves left of "Live working copy" here too):</div>
+<img src="img/q24-edit-phone.png" alt="A, iPhone Edit Schedule: day line; Live working copy and i at the right; Templates, Unpublish, Publish AL3">
+</div>
+
+<div class="opt"><h3><span class="L">B</span>Your whole idea: "Not yet signed" before the AL2 tag too</h3>
+<img src="img/q24-a2-phone.png" alt="B, iPhone: Not yet signed before AL2 on the top line, 1 pending left of the selector">
+<div class="cap">Fits every day on your iPhone (Wednesday by 2 pixels); on a smaller phone or with "Not yet published" it does not, so it would move to the line below on those days. Beside AL2 it reads "Not yet signed AL2", but AL2 is signed.</div>
+</div>
+
+<div class="opt"><h3><span class="L">C</span>Both marks on the line below, on a phone too</h3>
+<img src="img/q24-c-phone.png" alt="C, iPhone: selector and i at the right; Not yet signed and 1 pending under AL3 waiting">
+<div class="cap">One place on every device; on a phone the schedule drops one short line in the working draft.</div>
+</div>
+</section>
+
+<section class="q" id="q25"><h2><span class="n">25</span>Let everyone open older amendments</h2>
+<div><span class="lab">When:</span> Ranger, a member on his iPhone, is sure AL2 had him flying at 08:00 and AL6 doesn't. Today the list holds only the latest and the working draft.</div>
+
+<div class="opt rec"><h3><span class="L">A</span>Recommended: yes, read only, from the same selector</h3>
+<div class="lab">The list opened:</div>
+<img src="img/q25-list-phone.png" alt="A: the list with Earlier versions: AL2, AL1, Original, each replaced">
+<div class="lab">An older one open, with the way back:</div>
+<img src="img/q25-lookback-phone.png" alt="A: AL1 replaced picked; Replaced by AL3 and Back to AL3">
+<div class="cap">The day always opens on the latest; a pick is never remembered.</div>
+</div>
+
+<div class="opt"><h3><span class="L">B</span>No: as today</h3>
+<div class="cap">Only the latest and the working draft; members read the list of changes.</div>
+</div>
+</section>
+
+<section class="q" id="q27"><h2><span class="n">27</span>Tapping an AL on the "Changed in" line to open it</h2>
+<div><span class="lab">When:</span> the same moment as 25, one tap instead of two.</div>
+<div class="fact"><div class="lab">What finger-sized ALs would take on your iPhone:</div>
+<img src="img/q27-tags-phone.png" alt="The Changed in line drawn as finger-sized buttons, two rows tall"></div>
+
+<div class="opt rec"><h3><span class="L">A</span>Recommended: the selector only</h3>
+<div class="cap">As they stand the ALs are 20 by 12 pixels, seven in a row, so a thumb opens the wrong one; the Original isn't on the line; nothing says they can be pressed.</div>
+</div>
+
+<div class="opt"><h3><span class="L">B</span>On a PC only, a click on an AL opens it too</h3>
+<div class="cap">A mouse hits small words easily; the phone keeps the selector alone.</div>
+</div>
+</section>
+
+<section class="q" id="iphone"><h2>On your iPhone and your PC: five things to look at</h2>
+<div>The checks ran in test browsers. Your iPhone and your PC's 125% screen draw some things their own way, so these need your eye on the preview. Tell me any that looks different.</div>
+<ul>
+<li><b>The dotted line:</b> on a day with a change waiting, "AL… waiting" and the changed words show a clear dotted line, not solid and not missing.</li>
+<li><b>A cancelled item:</b> publish a day, then CX an item on the Scheduler Board. On the Board and on Edit Schedule its words carry the dotted line under them and a dotted strike through them, in the amendment's colour; its times are struck in red.</li>
+<li><b>The line under a hint, on the Scheduler Board:</b> empty a sim row's name on a published day. You should see only the short dotted mark, and no line under the grey hint words. (Edit Schedule draws its line under the hint, as question 17's picture shows.)</li>
+<li><b>Your iPhone's own letters:</b> they are wider than a computer's. The corner numbers and the lines should sit clear of the words, nothing cut off or overlapping.</li>
+<li><b>On your PC, Edit Schedule:</b> on a published day, erase a remark. Its dotted line should look a little thicker than the line under a remark whose words you changed. A test browser could not run at your screen's 125%, so only your PC shows it.</li>
+</ul>
+</section>
+</div>
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Picture, full size"><button type="button" id="zclose">Close</button><div class="sc" id="zsc"></div></div>
+<script>
+(() => {
+  /* the overlay's picture is made here, so the page never carries an image with nothing in it */
+  const z = document.getElementById('zoom'), zi = document.createElement('img'), zc = document.getElementById('zclose')
+  document.getElementById('zsc').appendChild(zi)
+  let back = null
+  const close = () => { z.classList.remove('on'); document.body.style.overflow = ''; if (back) back.focus() }
+  document.querySelectorAll('.q img').forEach(im => {
+    im.tabIndex = 0
+    /* the pictures are made at twice their size: shown at their own size, or the screen's width if that is wider */
+    const open = () => { back = im; zi.src = im.src; zi.alt = im.alt
+      const own = im.naturalWidth / 2
+      zi.style.width = own < innerWidth - 24 ? '100%' : own + 'px'
+      z.classList.add('on'); document.body.style.overflow = 'hidden'; zc.focus() }
+    im.addEventListener('click', open)
+    im.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open() } })
+  })
+  zc.addEventListener('click', close)
+  z.addEventListener('click', e => { if (e.target === z || e.target.classList.contains('sc')) close() })
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && z.classList.contains('on')) close() })
+})()
+</script>
