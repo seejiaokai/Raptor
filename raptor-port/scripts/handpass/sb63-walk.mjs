@@ -5,6 +5,7 @@
 console.log('sb63-walk v1')
 const { world, goPage, sleep, vis, shot, ok, note, openBoard, finish, PC, PHONE, OUT } = await import('./sb61-lib.mjs')
 const { resolve } = await import('node:path')
+import { finishWalk } from './walk-late.mjs'
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean)
 const want = id => !ONLY.length || ONLY.includes(id)
 const SIDE = { width: 874, height: 402 }
@@ -327,4 +328,4 @@ for (const [name, opts] of SIZES) {
   }
 }
 finish('walk.json')
-process.exit(0)
+await finishWalk(0)

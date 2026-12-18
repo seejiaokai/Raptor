@@ -3,6 +3,7 @@
 import path from 'node:path'
 import { mkdirSync, appendFileSync, writeFileSync } from 'node:fs'
 import { chromium, webkit, devices } from '@playwright/test'
+import { finishWalk } from './walk-late.mjs'
 
 export const PORT = process.env.PORT || 4226
 export const BASE = `http://127.0.0.1:${PORT}/`
@@ -164,6 +165,6 @@ export function summary() {
   const s = `\n${results.length - f.length}/${results.length} PASS` + (f.length ? '\nFAILS:\n' + f.map(x => ` ${x.id} — ${x.what}`).join('\n') : '')
   console.log(s); appendFileSync(logf, s + '\n')
   /* a step that crashed left its browser open: end the run here so nothing is left running */
-  setTimeout(() => process.exit(f.length ? 1 : 0), 300)
+  setTimeout(() => finishWalk(f.length ? 1 : 0), 300)
 }
 export { writeFileSync }

@@ -1,0 +1,27 @@
+
+for (const [name,input] of [
+  ['export list',call('export WALK_BROWSERS=2 RAPTOR_GATE_HOLDER=123; node --import ./scripts/pc-browser.mjs scripts/handpass/x.mjs')],
+  ['env before shell',call("env RAPTOR_GATE_HOLDER=123 bash -c 'node --import ./scripts/pc-browser.mjs scripts/handpass/x.mjs'")],
+  ['standalone export',call('export RAPTOR_GATE_HOLDER=123')],
+  ['standalone PS',ps('$env:RAPTOR_GATE_HOLDER=123')],
+]) test('A2 typed holder '+name,()=>{
+  assert.match(verdict(input,world())?.refuse||'',/never typed/)
+})
+test('A2 PS local variable does not set the environment',()=>{
+  assert.equal(verdict(ps('$RAPTOR_GATE_HOLDER=123; node --version'),world()),null)
+})
+
+test('A2 refuse unreadable owner without inheritance in both shells',()=>{
+ for (const input of [call,ps]) {
+  const deps={...world(),lock(){throw Error('read failed')}}
+  assert.match(verdict(input('npm test'),deps).refuse,/cannot verify a heavy hold/)
+  assert.match(verdict(input('npm test'),world()).refuse,/needs the PC lock/)
+ }
+})
+
+test('A2 bare holder assignment',()=>assert.match(verdict(call('RAPTOR_GATE_HOLDER=123'),world())?.refuse||'',/never typed/))
+test('A2 timed env command must refuse a typed holder',()=>{
+  const lock={owner:'other — unit\nholder-pid: '+process.pid,ageMs:1}
+  const command='timeout 60 env RAPTOR_GATE_HOLDER='+process.pid+' node --import ./scripts/pc-browser.mjs scripts/handpass/x.mjs'
+  assert.match(verdict(call(command),world({lock}))?.refuse||'',/never typed/)
+})

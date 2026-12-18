@@ -1,6 +1,7 @@
 /* [AL-LOOK] answers' walk, walker A — S5b (F6 item 4, A13): the board's OIL Earn on a published Saturday with an AL1
    (one man swapped, one place emptied) and one change waiting. ALW_SIZE=D node scripts/handpass/alw-r2a-s5b.mjs */
 import { L, counts } from './alw-r2a-lib.mjs'
+import { finishWalk } from './walk-late.mjs'
 const SIZE = process.env.ALW_SIZE || 'D'
 const SA = 5, sd = L.daySel(SA)
 const { b, p } = await L.world(SIZE)
@@ -12,7 +13,7 @@ const seats = await p.evaluate(d => [...document.querySelectorAll(d + ' .seat[da
 L.log('Saturday seats', seats.join(' '))
 const pub = await L.publishDay(p, SA); L.log('pub', JSON.stringify(pub))
 const sl = seats.map(s => s.split('='))
-if (sl.length < 3) { L.check('S5b', 'NOT WALKED', 'Saturday has fewer than 3 people', seats); process.exit(0) }
+if (sl.length < 3) { L.check('S5b', 'NOT WALKED', 'Saturday has fewer than 3 people', seats); await finishWalk(0) }
 L.log('AL1 swap', await L.takeOff(p, sl[0][0]), await L.putAny(p, `${sd} .seat[data-slot="${sl[0][0]}"]`, [sl[0][1]]))
 L.log('AL1 off', await L.takeOff(p, sl[1][0]))
 const a1 = await L.publishAL(p, SA); L.log('AL1', JSON.stringify(a1))

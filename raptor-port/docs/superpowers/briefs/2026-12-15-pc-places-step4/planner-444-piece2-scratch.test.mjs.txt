@@ -1,0 +1,72 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import cp from 'node:child_process'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+const NL = String.fromCharCode(10)
+const walkHead = `import {launchWalk} from './scripts/handpass/walk-late.mjs'
+import {createPC} from './scripts/pc-places.mjs'
+import {EventEmitter} from 'node:events'
+const pc=createPC({sample:async()=>0,busy:async()=>false})
+const make=hang=>{const b=new EventEmitter();b.close=async()=>{
+  await new Promise(r=>setTimeout(r,hang==='slow'?400:5));b.emit('disconnected')};return b}
+const open=hang=>launchWalk(null,{launch:async()=>make(hang)},{},pc,async()=>({close:async()=>{}}))
+`
+function run(body) {
+  const dir = fs.mkdtempSync(join(tmpdir(), 'pc-p2-'))
+  const env = { ...process.env, RAPTOR_GATE_LOCK: join(dir,'lock'), RAPTOR_PC_RECORD: join(dir,'record'), RAPTOR_GATE_HISTORY: join(dir,'history') }
+  for (const k of ['CI','WALK_BROWSERS','RAPTOR_GATE_HOLDER','RAPTOR_LIGHT_TICKET','RAPTOR_WALK_GROUP','NODE_OPTIONS']) delete env[k]
+  const r = cp.spawnSync(process.execPath, ['--import','./scripts/pc-browser.mjs','--input-type=module','-e',walkHead+body],{encoding:'utf8',timeout:20000,env,windowsHide:true})
+  const h = join(dir,'record','history.jsonl')
+  r.passes = fs.existsSync(h) ? fs.readFileSync(h,'utf8').trim().split(NL).filter(Boolean).map(JSON.parse).filter(e=>e.passed).length : 0
+  r.said = r.stderr.split(NL).filter(l=>!l.startsWith('    at ')).join(' | ')
+  fs.rmSync(dir,{recursive:true,force:true})
+  return r
+}
+const closed = `Error('page.click: Target page, context or browser has been closed')`
+test('X1 group ended by another route (as a lost booking does: end() with no code), then the script dies on the closed error: must not exit 0', () => {
+  const r = run(`const {endWalks}=await import('./scripts/pc-places.mjs')
+    await open('slow')
+    void endWalks()
+    await Promise.reject(${closed})
+    console.log('REACHED-END')`)
+  console.log('X1 status', r.status, 'passes', r.passes, JSON.stringify(r.said), r.stdout)
+  assert.equal(r.status, 1)
+})
+test('X2 real-shaped message, plain Error name, floating step during finishWalk(0): exit 0, one pass', () => {
+  const r = run(`const {finishWalk}=await import('./scripts/handpass/walk-late.mjs')
+    await open('slow')
+    setTimeout(()=>Promise.reject(${closed}),10)
+    await finishWalk(0)`)
+  console.log('X2 status', r.status, 'passes', r.passes)
+  assert.equal(r.status, 0); assert.equal(r.passes, 1)
+})
+test('X3 closed error BEFORE any ending: exit 1, no pass', () => {
+  const r = run(`await open('slow')
+    await Promise.reject(${closed})`)
+  console.log('X3 status', r.status, 'passes', r.passes)
+  assert.equal(r.status, 1); assert.equal(r.passes, 0)
+})
+test('X4 finishWalk(3) with a late crash', () => {
+  const r = run(`const {finishWalk}=await import('./scripts/handpass/walk-late.mjs')
+    await open('slow')
+    setTimeout(()=>{throw Error('late')},10)
+    await finishWalk(3)`)
+  console.log('X4 status', r.status, 'passes', r.passes)
+  assert.equal(r.passes, 0)
+})
+test('X5 natural end (no finishWalk) with a floating step rejected by the close', () => {
+  const r = run(`const b=await open('slow')
+    b.once('disconnected',()=>Promise.reject(${closed}))`)
+  console.log('X5 status', r.status, 'passes', r.passes, JSON.stringify(r.said))
+})
+test('X6 real error after the excused one during finishWalk(0): exit 1, no pass', () => {
+  const r = run(`const {finishWalk}=await import('./scripts/handpass/walk-late.mjs')
+    await open('slow')
+    setTimeout(()=>Promise.reject(${closed}),10)
+    setTimeout(()=>{throw Error('real')},50)
+    await finishWalk(0)`)
+  console.log('X6 status', r.status, 'passes', r.passes)
+  assert.equal(r.status, 1); assert.equal(r.passes, 0)
+})

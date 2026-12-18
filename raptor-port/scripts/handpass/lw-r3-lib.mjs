@@ -12,6 +12,7 @@ export const PORT = process.env.LW_PORT || '4341'
 export const URL = `http://localhost:${PORT}/?fresh=1`
 export const PHONE = { width: 402, height: 874 }
 export const DESK = { width: 1440, height: 900 }
+globalThis[Symbol.for('raptor.walkPeak')] = 2 // Both engines stay open across scenarios.
 let browsers = {}
 export async function getBrowser(engine = 'chromium') { return browsers[engine] ||= await (engine === 'webkit' ? webkit.launch() : chromium.launch(launchOptions)) }
 export async function closeBrowser() { for (const k of Object.keys(browsers)) { await browsers[k].close(); delete browsers[k] } }

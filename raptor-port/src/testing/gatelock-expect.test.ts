@@ -7,9 +7,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync, appendFileSync, utimesSync } from 'node:fs'
 import { createServer } from 'node:net'
+import { pathToFileURL } from 'node:url'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
-import { breakReason, expectedLeftMs, historyFile, holderGone, kindOf, noteChild, readHistory, release, releaseIfMine, status, tryTake, typicalMs } from '../../scripts/gatelock.mjs'
+import { dirname, join, resolve } from 'node:path'
+import { breakReason, expectedLeftMs, historyFile, holderGone, kindOf, noteChild, readHistory, release, releaseIfMine, STALE_MS, status, tryTake, typicalMs } from '../../scripts/gatelock.mjs'
 
 const GL = resolve(__dirname, '../../scripts/gatelock.mjs')
 const dirs: string[] = []
@@ -18,8 +19,17 @@ const fresh = () => {
   dirs.push(d)
   const lock = join(d, 'lock')
   vi.stubEnv('RAPTOR_GATE_LOCK', lock)
+  vi.stubEnv('RAPTOR_PC_RECORD', lock + '.record')
+  vi.stubEnv('NODE_OPTIONS', '--import=' + pathToFileURL(resolve('scripts/pc-test-cpu.mjs')).href)
   vi.stubEnv('RAPTOR_GATE_HISTORY', lock + '.history.jsonl')
   vi.stubEnv('CLAUDE_CODE_HOST_SESSION_ID', 'test-owner')
+  return lock
+}
+// The merge lock: the only lock still taken by hand (ownership plan piece 7, his D4032). Release rules apply
+// to it and to older branches' hand locks alike, so the release tests below use it.
+const freshMerge = () => {
+  const lock = join(dirname(fresh()), '.raptor-merge-lock')
+  vi.stubEnv('RAPTOR_GATE_LOCK', lock)
   return lock
 }
 afterEach(() => {
@@ -42,6 +52,26 @@ function checkout(lock: string, branch: string) {
 }
 
 describe('manual release', () => {
+  // Ownership plan piece 6 (D4030): a hold caught between "starting" and its command's number is never judged gone by
+  // process checks — only the two-hour age rule, or a forced release after missed beats, clears it.
+  it('P6 F4 a hold caught starting its command is never judged gone by process checks', () => {
+    const lock = fresh()
+    expect(tryTake('b — x', lock, 999999999, 'k')).toBe(true)
+    const file = join(lock, 'owner.txt')
+    appendFileSync(file, 'child-pid: starting\n')
+    const s = status(lock)!
+    expect.soft(holderGone(s)).toBe(false)
+    expect.soft(breakReason(s)).toBeNull()
+    const r = cli(lock, ['release'])
+    expect.soft(r.status, r.stdout).toBe(1)
+    expect.soft(status(lock)?.owner).toBe(s.owner)
+    const old = new Date(Date.now() - STALE_MS - 60_000)
+    utimesSync(lock, old, old)
+    expect.soft(breakReason(status(lock))).toBe('stale')
+    appendFileSync(file, 'child-pid: 999999998\n')
+    expect(holderGone(status(lock))).toBe(true)
+  })
+
   it('the last gate keeps the lock after its holder dies', () => {
     const lock = fresh()
     expect(tryTake('b — x', lock, 999999999, 'k')).toBe(true)
@@ -60,8 +90,10 @@ describe('manual release', () => {
   it('an old run cannot add a child to a retaken lock', () => {
     const lock = fresh()
     expect(tryTake('a — x', lock, process.pid)).toBe(true)
-    noteChild({ pid: 123 }, lock, process.pid)
-    expect(status(lock)?.owner).toContain('child-pid: 123')
+    // A surely-dead number: a small one like 123 can be a live system process on Linux,
+    // and the live-child refusal then keeps the lock (GitHub's run, 14 Dec 26).
+    noteChild({ pid: 999999998 }, lock, process.pid)
+    expect(status(lock)?.owner).toContain('child-pid: 999999998')
     expect(releaseIfMine(lock)).toBe(true)
     expect(tryTake('b — y', lock, 999999999)).toBe(true)
     const owner = status(lock)!.owner
@@ -90,7 +122,7 @@ describe('manual release', () => {
     ['claude/other — x', ' on another branch. Use --force only if its work has ended.'],
   ]) {
     it('a sessionless release explains the branch check for ' + who, () => {
-      const lock = fresh(), cwd = checkout(lock, 'claude/here')
+      const lock = freshMerge(), cwd = checkout(lock, 'claude/here')
       expect(cli(lock, ['take', who], {}, cwd).status).toBe(0)
       const owner = status(lock)!.owner
       expect(owner).toContain('session: test-owner')
@@ -103,7 +135,7 @@ describe('manual release', () => {
 
   for (const who of ['chat 383 — traffic walk', 'claude/x - hyphen walk']) {
     it('a sessionless release explains the owner line for ' + who, () => {
-      const lock = fresh(), cwd = checkout(lock, 'claude/x')
+      const lock = freshMerge(), cwd = checkout(lock, 'claude/x')
       expect(cli(lock, ['take', who], sessionless, cwd).status).toBe(0)
       expect(status(lock)?.owner).toContain('session: unknown')
       const r = cli(lock, ['release'], sessionless, cwd)
@@ -123,7 +155,7 @@ describe('manual release', () => {
   })
 
   it('only the same known session releases its merge lock on a shared branch', () => {
-    const lock = fresh(), cwd = checkout(lock, 'claude/here')
+    const lock = freshMerge(), cwd = checkout(lock, 'claude/here')
     expect(cli(lock, ['take', 'claude/here — merge 967'], {}, cwd).status).toBe(0)
     expect(cli(lock, ['release'], { CLAUDE_CODE_HOST_SESSION_ID: 's2' }, cwd).status).toBe(1)
     expect(existsSync(lock)).toBe(true)
@@ -277,7 +309,7 @@ describe('the lock’s expected finish', () => {
   })
 
   it('another session needs force to release a manual lock', () => {
-    const lock = fresh()
+    const lock = freshMerge()
     expect(cli(lock, ['take', 'a — x', '--kind', 'k'], { CLAUDE_CODE_HOST_SESSION_ID: 'one' }).status).toBe(0)
     const r = cli(lock, ['release'], { CLAUDE_CODE_HOST_SESSION_ID: 'two' })
     expect(r.status, r.stdout).toBe(1)
@@ -287,7 +319,7 @@ describe('the lock’s expected finish', () => {
   })
 
   it('forced release by another session records nothing', () => {
-    const lock = fresh()
+    const lock = freshMerge()
     expect(cli(lock, ['take', 'a — x', '--kind', 'k'], { CLAUDE_CODE_HOST_SESSION_ID: 'one' }).status).toBe(0)
     const r = cli(lock, ['release', '--force'], { CLAUDE_CODE_HOST_SESSION_ID: 'two' })
     expect(r.status).toBe(0)
@@ -296,7 +328,7 @@ describe('the lock’s expected finish', () => {
   })
 
   it('the same session releases and records its manual lock', () => {
-    const lock = fresh()
+    const lock = freshMerge()
     expect(cli(lock, ['take', 'a — x', '--kind', 'k'], { CLAUDE_CODE_HOST_SESSION_ID: 'one' }).status).toBe(0)
     const r = cli(lock, ['release'], { CLAUDE_CODE_HOST_SESSION_ID: 'one' })
     expect(existsSync(lock)).toBe(false)
@@ -340,7 +372,7 @@ describe('the lock’s expected finish', () => {
 
   for (const verb of ['take', 'exec']) {
     it(verb + ' reads the owner after --kind and its value', () => {
-      const lock = fresh(), args = [verb, '--kind', 'k', 'b — x']
+      const lock = verb === 'take' ? freshMerge() : fresh(), args = [verb, '--kind', 'k', 'b — x']
       if (verb === 'exec') args.push('--', 'node -e "console.log(require(\'fs\').readFileSync(process.env.RAPTOR_GATE_LOCK+\'/owner.txt\',\'utf8\'))"')
       const r = cli(lock, args)
       expect(r.status, r.stderr).toBe(0)
@@ -408,7 +440,7 @@ describe('the lock’s expected finish', () => {
     const lock = fresh()
     const env = { ...process.env, RAPTOR_GATE_LOCK: lock }
     const run = (...a: string[]) => spawnSync(process.execPath, [GL, ...a], { env, encoding: 'utf8' })
-    expect(run('status').stdout.trim()).toBe('free')
+    expect(run('status').stdout.trim()).toMatch(/^free\r?\nplaces: 0 held, 12 free, 2 held back · light: 0\/4/)
     tryTake('claude/a — walk', lock, null, 'walk')
     expect(run('status').stdout).toMatch(/finish time unknown/)
     writeFileSync(historyFile(lock), JSON.stringify(h('walk', 10 * 60_000)) + '\n')

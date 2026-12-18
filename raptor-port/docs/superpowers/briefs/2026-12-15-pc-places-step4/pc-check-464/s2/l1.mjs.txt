@@ -1,0 +1,34 @@
+import {runCase,variant,label} from './case.mjs'
+import {holder} from './interrupt.mjs'
+const v=variant('abc','d')
+await runCase('L1',v,{watchdogSec:300},async k=>{
+  const merge={RAPTOR_GATE_LOCK:k.dir+'/.raptor-merge-lock'}
+  async function command(tag,args,extra={}) {
+    await k.settle(k.gl('A',tag,args,extra),30000)
+    k.shot(tag)
+  }
+  if (v==='abc') {
+    await command('hand',['take',label('A','hand')])
+    k.note('NAMES '+k.names(k.dir))
+    await k.status('hand')
+    await command('release',['release'])
+    await command('beat',['beat'])
+    await command('merge-take',['take',label('A','merge')],merge)
+    await command('merge-beat',['beat'],merge)
+    await k.settle([k.walk('B','walk',['D','finish','2']),k.npm('B','build','run build -- --outDir '+k.dir+'/out')],150000)
+    await command('merge-held',['status'],merge)
+    await command('merge-release',['release'],merge)
+    await command('merge-after',['status'],merge)
+  } else {
+    k.heavy('B','standin',100)
+    await k.event('standin START',30)
+    const pid=holder(k.ownerCopy('standin'))
+    if (!pid) k.fail('gate holder')
+    const build=(tag,id)=>k.npm('A',tag,'run build',{extra:{RAPTOR_GATE_HOLDER:id}})
+    await k.settle(build('real',pid),60000)
+    build('one',1)
+    await k.match('one',/WAIT . build waiting for pcB . standin/,30)
+    await k.status('one')
+    await k.settle(k.handles,200000)
+  }
+})

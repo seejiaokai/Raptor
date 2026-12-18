@@ -4,6 +4,7 @@ console.log('sb64-rewalk v15')
 process.env.SB61_OUT ||= 'docs/img/handpass/2026-11-10-sched-board-small/rewalk'
 const { world, sleep, shot, ok, note, openBoard, finish, PC, PHONE, OUT } = await import('./sb61-lib.mjs')
 const { resolve } = await import('node:path')
+import { finishWalk } from './walk-late.mjs'
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean)
 const want = id => !ONLY.length || ONLY.includes(id)
 const SZ = (process.env.SIZES || 'pc,phone').split(',')
@@ -719,4 +720,4 @@ if (want('w1')) {
 
 note('errors across the whole walk', ALLERR.length ? ALLERR.join(' | ').slice(0, 900) : 'none')
 finish(process.env.ONLY || process.env.SIZES ? 'rewalk-partial.json' : 'rewalk.json')
-process.exit(0)
+await finishWalk(0)

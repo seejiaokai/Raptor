@@ -19,6 +19,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { requireExclusive } from '../pc-places.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(HERE, '..', '..')
@@ -91,6 +92,7 @@ const runNode = (file, env) => new Promise((res) => {
 })
 
 async function main(argv) {
+  requireExclusive('node scripts/ci/probes-gate.mjs')
   const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d }
   const port = Number(opt('--port', '4173'))
   const runs = Math.max(1, Number(opt('--runs', '1')))

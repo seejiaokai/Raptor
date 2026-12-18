@@ -1,0 +1,143 @@
+
+test('Seat1 adopted preview stays reserved until its group ends', async t => {
+  const { pc, root } = fixture(t)
+  process.env.CLAUDE_CODE_HOST_SESSION_ID = 'one'
+  process.env.WALK_BROWSERS = '2'
+  const { releasePort } = await import('./pc-record.mjs')
+  reserve(root, 4601, { session:'one' })
+  const a = await directFirst(pc)
+  const b = await launchWalk('http://localhost:4601', engine, {}, pc)
+  assert.equal(walkAddress(b), 'http://localhost:4601')
+  assert.equal(pc.snapshot().held.length, 1)
+  const released = releasePort(4601)
+  if (released) reserve(root,4601,{session:'two'})
+  const ports = pc.snapshot().ports.map(p => p.port).sort()
+  await b.close()
+  let wrong
+  if (released) {
+    const c = await launchWalk('http://localhost:4601',engine,{},pc)
+    wrong = walkAddress(c)
+    await c.close()
+  }
+  await a.close()
+  await pc.endWalk()
+  assert.deepEqual({released,ports,wrong}, {released:false,ports:[4600,4601],wrong:undefined})
+  assert.equal(releasePort(4601), true)
+})
+
+test('A2 adopted port cannot be released under a running walk', async t => {
+  const {pc,root}=fixture(t)
+  process.env.CLAUDE_CODE_HOST_SESSION_ID='one'
+  process.env.WALK_BROWSERS='2'
+  const {releasePort}=await import('./pc-record.mjs')
+  reserve(root,4601,{session:'one'})
+  const a=await directFirst(pc)
+  const b=await launchWalk('http://localhost:4601',engine,{},pc)
+  try {
+    assert.equal(walkAddress(b),'http://localhost:4601')
+    assert.equal(pc.snapshot().held[0].port,4600)
+    assert.equal(releasePort(4601),false)
+    assert.equal(releasePort(4601,true),false)
+  } finally {await b.close();await a.close()}
+  await pc.endWalk()
+  assert.equal(releasePort(4601),true)
+})
+
+test('A2 child cannot explicitly select the automatic number after adoption',async t=>{
+  const {pc,opts,root}=fixture(t)
+  process.env.WALK_BROWSERS='3'
+  reserve(root,4601,{session:'one'})
+  const a=await directFirst(pc)
+  const b=await launchWalk('http://localhost:4601',engine,{},pc)
+  assert.equal(pc.snapshot().held[0].port,4600)
+  let c
+  try {
+    await assert.rejects(async()=>{c=await launchWalk('http://localhost:4600',engine,{},createPC(opts))},/retry|port/i)
+  } finally {await c?.close();await b.close();await a.close()}
+})
+
+test('A2 after release and reassignment a walk must not use a different chat’s preview',async t=>{
+  const {pc,root}=fixture(t)
+  process.env.CLAUDE_CODE_HOST_SESSION_ID='one'
+  process.env.WALK_BROWSERS='2'
+  const {releasePort,givePort}=await import('./pc-record.mjs')
+  reserve(root,4601,{session:'one'})
+  const a=await directFirst(pc)
+  const base='http://localhost:4601'
+  const b=await launchWalk(base,engine,{},pc)
+  await b.close()
+  try {
+    if(!releasePort(4601)){
+      assert.ok(pc.ownsPort(4601))
+      return
+    }
+    process.env.CLAUDE_CODE_HOST_SESSION_ID='two'
+    const other=await givePort('second',async p=>p!==4601)
+    assert.equal(other.port,4601)
+    assert.equal(other.session,'two')
+    process.env.CLAUDE_CODE_HOST_SESSION_ID='one'
+    assert.equal(pc.ownsPort(4601),false)
+    await assert.rejects(async()=>{await (await launchWalk(base,engine,{},pc)).close()},/port reservation/i)
+  } finally {await a.close()}
+})
+
+test('FXR 1 a sharing blip on the port read at adoption must not fail the walk', async t => {
+  const { pc, root } = fixture(t)
+  process.env.WALK_BROWSERS = '2'
+  reserve(root, 4601, { session: 'one' })
+  const first = await directFirst(pc)
+  let blips = 1
+  patch(t, fs, 'readdirSync', orig => (path, ...args) => {
+    if (blips && String(path).endsWith('ports')) { blips--; throw sharing() }
+    return orig(path, ...args)
+  })
+  const second = await launchWalk('http://localhost:4601', engine, {}, pc)
+  assert.equal(walkAddress(second), 'http://localhost:4601')
+  assert.equal(pc.snapshot().held.length, 1)
+  await second.close()
+  await first.close()
+})
+
+test('FXR 2 a final lock removal that deletes the owner file and then throws must not leave the PC refusing walks', async t => {
+  const { pc, lock, dir } = fixture(t)
+  const inj = join(dir, 'partial-release.cjs')
+  fs.writeFileSync(inj, `
+    const fs = require('node:fs'), { join } = require('node:path'), remove = fs.rmSync
+    fs.rmSync = (path, ...args) => {
+      if (path === process.env.RAPTOR_GATE_LOCK || String(path).startsWith(process.env.RAPTOR_GATE_LOCK + '.released-')) {
+        try { fs.unlinkSync(join(path, 'owner.txt')) } catch {}
+        throw Object.assign(Error('directory not empty'), { code: 'ENOTEMPTY' })
+      }
+      return remove(path, ...args)
+    }
+    require('node:module').syncBuiltinESMExports()
+  `)
+  const r = cp.spawnSync(process.execPath, ['-r', inj, '--import', './scripts/pc-test-cpu.mjs',
+    'scripts/gatelock.mjs', 'exec', 'test — heavy', '--', 'exit 0'], { encoding: 'utf8', timeout: 15000, windowsHide: true })
+  const said = r.stdout + r.stderr
+  assert.equal(r.status, 0, said)
+  // The launcher is gone. Nothing heavy runs. A walk must be able to book.
+  const ticket = await pc.book(walk)
+  assert.ok(ticket.id, 'the walk was not booked: ' + JSON.stringify(ticket))
+  await pc.close(ticket.id, false)
+})
+
+test('PL9 a refused rename at the final release keeps the whole lock and the command result', t => {
+  const { lock, dir } = fixture(t)
+  const inj = join(dir, 'refuse-rename.cjs')
+  fs.writeFileSync(inj, `
+    const fs = require('node:fs'), rename = fs.renameSync
+    fs.renameSync = (from, ...args) => {
+      if (from === process.env.RAPTOR_GATE_LOCK) throw Object.assign(Error('removal refused'), { code: 'EPERM' })
+      return rename(from, ...args)
+    }
+    require('node:module').syncBuiltinESMExports()
+  `)
+  const r = cp.spawnSync(process.execPath, ['-r', inj, '--import', './scripts/pc-test-cpu.mjs',
+    'scripts/gatelock.mjs', 'exec', 'test — heavy', '--', 'exit 7'], { encoding: 'utf8', timeout: 15000, windowsHide: true })
+  const said = r.stdout + r.stderr
+  assert.equal(r.status, 7, said)
+  assert.match(status(lock).owner, /holder-pid/, said)
+  assert.doesNotMatch(said, /gatelock: released/)
+  assert.match(said, /gatelock: release could not be confirmed \(removal refused\) — check status/)
+})

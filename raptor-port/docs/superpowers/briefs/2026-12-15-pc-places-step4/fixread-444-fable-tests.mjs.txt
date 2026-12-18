@@ -1,0 +1,58 @@
+test('FXR 1 a sharing blip on the port read at adoption must not fail the walk', async t => {
+  const { pc, root } = fixture(t)
+  process.env.WALK_BROWSERS = '2'
+  reserve(root, 4601, { session: 'one' })
+  const first = await directFirst(pc)
+  let blips = 1
+  patch(t, fs, 'readdirSync', orig => (path, ...args) => {
+    if (blips && String(path).endsWith('ports')) { blips--; throw sharing() }
+    return orig(path, ...args)
+  })
+  const second = await launchWalk('http://localhost:4601', engine, {}, pc)
+  assert.equal(walkAddress(second), 'http://localhost:4601')
+  assert.equal(pc.snapshot().held.length, 1)
+  await second.close()
+  await first.close()
+})
+
+test('FXR 2 a final lock removal that deletes the owner file and then throws must not leave the PC refusing walks', async t => {
+  const { pc, lock, dir } = fixture(t)
+  const inj = join(dir, 'partial-release.cjs')
+  fs.writeFileSync(inj, `
+    const fs = require('node:fs'), { join } = require('node:path'), remove = fs.rmSync
+    fs.rmSync = (path, ...args) => {
+      if (path === process.env.RAPTOR_GATE_LOCK) {
+        fs.unlinkSync(join(path, 'owner.txt'))
+        throw Object.assign(Error('directory not empty'), { code: 'ENOTEMPTY' })
+      }
+      return remove(path, ...args)
+    }
+    require('node:module').syncBuiltinESMExports()
+  `)
+  const r = cp.spawnSync(process.execPath, ['-r', inj, '--import', './scripts/pc-test-cpu.mjs',
+    'scripts/gatelock.mjs', 'exec', 'test — heavy', '--', 'exit 0'], { encoding: 'utf8', timeout: 15000, windowsHide: true })
+  const said = r.stdout + r.stderr
+  assert.equal(r.status, 0, said)
+  assert.match(said, /release could not be confirmed/)
+  // The launcher is gone. Nothing heavy runs. A walk must be able to book.
+  const ticket = await pc.book(walk)
+  assert.ok(ticket.id, 'the walk was not booked: ' + JSON.stringify(ticket))
+  await pc.close(ticket.id, false)
+})
+
+test('FXR 3 a closed error landing after the group ended, while the return is retried, is still excused', t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`
+    const { finishWalk } = await import('./scripts/handpass/walk-late.mjs')
+    const { tryWriter } = await import('./scripts/pc-places.mjs')
+    await open()
+    // The record is busy for 300 ms as the walk returns its place, so the return is retried.
+    const release = tryWriter(process.env.RAPTOR_PC_RECORD, 'writer')
+    setTimeout(release, 300)
+    setTimeout(() => Promise.reject(Error('page.click: Target page, context or browser has been closed')), 100)
+    await finishWalk(0)
+  `, { preload: true })
+  assert.equal(r.status, 0, r.stdout + r.stderr)
+  assert.equal(pc.snapshot().free, 12)
+  assert.equal(passedRuns(root), 1)
+})

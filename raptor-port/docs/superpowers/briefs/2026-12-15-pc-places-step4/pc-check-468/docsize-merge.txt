@@ -1,0 +1,62 @@
+docsize — measured against f0880c31 · this change touches raptor-port/src
+
+  declared exceptions: every-chat:D4225, D4185, D4111, homes
+
+  declared every-chat: D4225 — page line 148
+  room left on the rulings pages (hard limits, D1932):
+  how-we-work.md: 55129 of 55150 bytes — 21 left; a new line of up to 600 characters may not fit: state a when-needed section's ruling in raptor-port/docs/how-we-work-when-needed.md, or raise the limit as the page's limit rule allows (D1932)
+  oil.md: 18192 of 18200 bytes — 8 left; a new line of up to 600 characters may not fit: tighten the page's wording, no rule dropped, or raise the limit as the page's limit rule allows (D1932)
+  it-flow-guide.md: 4024 of 4028 bytes — 4 left; a new line of up to 600 characters may not fit: tighten the page's wording, no rule dropped, or raise the limit as the page's limit rule allows (D1932)
+  tracker.md: 15870 of 20061 bytes — 4191 left
+  design.md: 23108 of 23300 bytes — 192 left; a new line of up to 600 characters may not fit: tighten the page's wording, no rule dropped, or raise the limit as the page's limit rule allows (D1932)
+  people-accounts.md: 28775 of 28800 bytes — 25 left; a new line of up to 600 characters may not fit: tighten the page's wording, no rule dropped, or raise the limit as the page's limit rule allows (D1932)
+  inputs.md: 32914 of 52689 bytes — 19775 left
+  scheduler.md: 139651 of 139700 bytes — 49 left; a new line of up to 600 characters may not fit: tighten the page's wording, no rule dropped, or raise the limit as the page's limit rule allows (D1932)
+  leave-war.md: 109484 of 121825 bytes — 12341 left
+  note: HANDOFF.md ## Now still has a block for claude/nice-cray-32d5b4, which is merged into main — the next handoff removes it once its open residue is filed
+  note: HANDOFF.md ## Now still has a block for claude/held-reviews-425, which is merged into main — the next handoff removes it once its open residue is filed
+  file                                   tier  lines   ceiling
+  raptor-port/CLAUDE.md                  0     306     340
+  .claude/rules/raptor-executor.md       0     110     110
+  .claude/rules/bug-check.md             0     79      85
+  .claude/rules/record-decisions.md      0     109     109
+  .claude/rules/plain-language.md        0     60      65
+  .claude/rules/doc-structure.md         0     103     106
+  .claude/rules/shipping.md              0     118     123
+  HANDOFF.md                             1     150     285
+  HANDOFF-NEXT.md                        1     5       12
+  OUTSTANDING.md                         1     3877    3830   OVER by 47 — code change: do NOT trim here (D29); deferred to its own pass
+  DECISIONS.md                           1     152     152
+
+  tier 0, always loaded: 885 lines (no target — D141)
+
+  rulings file (loaded)                        tier  bytes    ~tokens  changed  tripwire
+  .claude/rules/decisions/how-we-work.md       0     55129    ~20814   0        55150
+  .claude/rules/decisions/people-accounts.md   2     28775    ~11014   0        28800
+  .claude/rules/decisions/scheduler.md         2     139651   ~53415   0        139700
+  .claude/rules/decisions/inputs.md            2     32914    ~12515   0        52689
+  .claude/rules/decisions/oil.md               2     18192    ~7012    0        18200
+  .claude/rules/decisions/leave-war.md         2     109484   ~41626   0        121825
+  .claude/rules/decisions/tracker.md           2     15870    ~5999    0        20061
+  .claude/rules/seams/leave-war.md             2     17582    ~6875    0        19500
+  .claude/rules/seams/tracker.md               2     13100    ~5046    0        14500
+  .claude/rules/decisions/it-flow-guide.md     2     4024     ~1517    0        4028
+  .claude/rules/decisions/design.md            2     23108    ~8670    0        23300
+  ("changed": short lines a later ruling changed — read each against it at the next tidy; one it restates in full leaves, D971)
+
+  always-loaded rulings: 55129 bytes (~20814 tokens); the full text, searched: 2788206 bytes
+
+Docs: OUTSTANDING 275 items (+9 −2, −2 all in ARCHIVE) · DECISIONS D1–D4234 (new: D4016, D4017, D4018, D4019, D4020, D4021, D4023, D4030, D4031, D4032, D4081, D4184, D4186, D4187, D4188, D4223, D4224, D4225, D4228, D4229, D4230, D4231, D4232, D4233, D4234) · homes OK
+Readings open: 8 (1 not asked)
+docsize: OVER by 47, deferred (D29)
+
+FAIL — 3 problem(s):
+  - inventory: [AGENT-BROWSER-TRIAL] left OUTSTANDING.md but 1 of its 2 distinct lines did not all arrive in its archived block — truncated on the way? first: "### [AGENT-BROWSER-TRIAL] Trial Vercel's agent-browser on one short walk (his D2043, 14..."
+  - inventory: [OVERNIGHT-RETRY-TRIAL] left OUTSTANDING.md but 1 of its 7 distinct lines did not all arrive in its archived block — truncated on the way? first: "### [OVERNIGHT-RETRY-TRIAL] One /overnight run tries the setting that keeps retrying wh..."
+  - rulings: D4232 is new and changes D3603, but D3603's full row carries no mark naming D4232 — write one in it ("**— NARROWED <date> BY D4232: …**"), then: node raptor-port/scripts/backlog-archive.mjs --rulings
+
+If a record was lost, restore it from the base (git show <base>:OUTSTANDING.md) — never "fix" the check.
+If the change is deliberate, say so in the commit: Docs-guard-allow: [ITEM-ID] | archive-lines | duplicate-lines | homes | every-chat:D<n> (a ruling that binds every chat, on the general page).
+A rulings map out of step, or a replaced/spent ruling still live: node raptor-port/scripts/backlog-archive.mjs --rulings fixes both.
+A file over its ceiling on a docs-only change: this change is the trim pass. Raising a ceiling is a
+deliberate edit here, with its reason in the commit, in a commit that touches no raptor-port/src.

@@ -1,0 +1,38 @@
+import {runCase,variant,full,gl,label,unit,S,shellArgs} from './case.mjs'
+const v=variant('bash','ps','fail','real'), many=full() && v==='bash'
+const watchdogSec={bash:360,ps:150,fail:120,real:420}[v]
+await runCase('L2',many?'bash-full':v,{watchdogSec},async k=>{
+  const node='node '+S+'/tick.mjs '
+  if (v==='fail') {
+    const chain=node+'failed 8 7 && '+node+'mustnotrun 12 0'
+    await k.settle(k.gl('B','fail',['exec',label('B','fail chain'),'--',chain]),90000)
+  } else if (v==='real') {
+    const start=Date.now()
+    const h=k.gl('B','real',['exec',label('B','real pair'),'--',
+      'npm.cmd test -- src/engine/keys.test.ts src/engine/schema.test.ts && npm.cmd run build'])
+    for (const sec of [5,15]) {await k.at(start,sec);await k.status('plus-'+sec)}
+    await k.settle(h,390000)
+  } else {
+    const chain=node+'a 30 0 && '+node+'b 30 0'
+    const line=`node ${gl} exec '${label('B','two checks')}' -- '${chain}'`
+    k.run('B','chain',...shellArgs(v,line))
+    const start=Date.parse((await k.event('a START',30)).split(' ')[0])
+    if (v==='bash') {
+      const launch=async(sec,tag,fn)=>{
+        await k.at(start,sec)
+        fn(tag)
+        if (sec===27) k.shot('gap-build')
+        await k.match(tag,tag==='second'?/gatelock: waiting . held by pcB . two checks/:
+          /WAIT . .* waiting for pcB . two checks/,40)
+      }
+      await Promise.all([
+        launch(5,'walk',tag=>k.walk('A',tag,['D','finish','2'])),
+        launch(10,'unit',tag=>k.npm('A',tag,unit)),
+        launch(12,'second',tag=>k.heavy('A',tag,3)),
+        ...Array.from({length:many?13:1},(_,i)=>launch(27+i/2,'gap-build-'+i,
+          tag=>k.npm('A',tag,'run build -- --outDir '+k.dir+'/out-'+i)))
+      ])
+    }
+    await k.settle(k.handles,v==='ps'?110000:240000)
+  }
+})
