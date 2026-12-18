@@ -125,11 +125,52 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Suggested improvement:** In the session-handoff skill's opening-line step: never hard-code the next chat number; write "the next free number (check the live chat titles and that no `D:/raptor-work/<n>` folder exists; make that folder at once to claim it)". In a new chat's first steps: claim the number by making the folder before any other work, and rename the chat if it is taken.
 **Principle:** A shared counter handed out by several writers needs a claim step at the moment of use (create the marker, then proceed), not a value copied into a note hours earlier.
 
-### Observation 1548: "Skip lines an open branch is changing" needs a line-level check, not a file-level one
+### Observation 1548: The text mover cannot lift a handoff block with its markers — its end marker repeats
 
 **Status:** OPEN
 **Date:** 18 Dec 26
-**Session context:** Chat 469, [SPENT-LINES-CLEANUP] step 1 (numbered past 1547, the highest on the open branches)
+**Session context:** chat 466, [HANDOFF-TRIM] — 13 merged `## Now` blocks moved to the archive (numbered past 1547, the highest on the 60 newest branches)
+**Skill:** session-handoff
+**Type:** internal
+**Phase/Area:** Step 1, removing another chat's merged block
+
+**Issue:** `backlog-archive.mjs --move` needs `--to-line` to occur once at or after the start, and every block ends in the same `<!-- /now -->`, so a block cannot be moved marker to marker. Ending on the block's last content line leaves an orphan end marker; the mover's own check then fails the handoff's shape and puts both files back. What worked: move from the block's `###` heading to its last line (the empty marker pair keeps the shape), then delete the pair by hand and name each block's branch in the archive's head.
+**Suggested improvement:** give the mover a `--now-block <branch>` mode for `HANDOFF.md` that takes the whole block, markers included, and checks the shape after; until then, state the heading-to-last-line recipe in the skill's Step 1.
+**Principle:** A move tool anchored on unique lines needs a structural mode for blocks whose boundaries repeat by design.
+
+### Observation 1549: Two blind readers of the same leftovers found different things — and both missed what the other caught
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** chat 466, [HANDOFF-TRIM] — Astra and a fresh Fable each read 13 merged handoff blocks (95,000 characters) for open leftovers, blind to each other
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the residue check ("a long block goes to a helper with that exact brief")
+**Reference file:** `raptor-port/docs/archive/handoff-merged-blocks-2026-12-18.md` (the blocks); the two reports stay in the chat's work folder
+
+**Issue:** Both found the open question round. Only one found that whole branches of rulings never reached main and a dead launch entry; only the other separated two asked-back questions and the full list of copies awaiting deletion. Each also called some items "filed" where the only home was an unmerged branch. One reader alone would have lost real leftovers.
+**Suggested improvement:** for a residue check of more than a few blocks, brief two readers blind to each other, then have the host combine and check each against the files; tell each reader that a home on an unmerged branch is to be named as such, not counted as filed.
+**Principle:** For a "find everything" read, two independent finders beat one finder plus a checker; the checker anchors on the first list.
+
+### Observation 1550: A ruling can be lost on a branch that no pull request and no handoff block tracks
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** chat 466, [HANDOFF-TRIM]
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** "Every open pull request is accounted for"
+**Reference file:** `OUTSTANDING.md` [BRANCH-ONLY-RULINGS]
+
+**Issue:** 52 of the owner's rulings sat only on three branches — one with no pull request at all, two with pull requests open for weeks — named in passing by merged blocks. The rule accounts for open pull requests, not for records on branches without one, and nothing compared the branches' rulings with main's.
+**Suggested improvement:** at a handoff or a trim, list ruling rows and backlog ids that exist on any remote branch and nowhere on main (a short read-only script does it in seconds), and name each to the owner with its branch; consider adding it to the planned stale-lines check.
+**Principle:** Records written on a branch are not recorded until they reach the main line; check for strays, not only for open requests.
+
+### Observation 1551: "Skip lines an open branch is changing" needs a line-level check, not a file-level one
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** Chat 469, [SPENT-LINES-CLEANUP] step 1 (numbered past 1550, the highest on main after the handoff trim merged; first written as 1548 and renumbered at the merge)
 **Skill:** New skill candidate: rules clean-up round (also [STALE-LINES-CHECK]'s design)
 **Type:** open-source
 **Phase/Area:** Deciding which lines a clean-up may touch while other branches are open
@@ -138,7 +179,7 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Suggested improvement:** For any clean-up or move of shared documents, compare each target line in every unmerged branch's merge-base against the same line in its tip, not the file lists. Keep the small script (`D:/raptor-work/469/lineoverlap.sh` this time) as a reusable tool beside the document check. Count a branch as open if it is unmerged and recently active, whether or not it has a pull request.
 **Principle:** Overlap between parallel branches is a property of lines, not files: a file-level test on a shared document blocks everything once one broad branch is open.
 
-### Observation 1549: The host flagged two "additions" that were in the full rows all along
+### Observation 1552: The host flagged two "additions" that were in the full rows all along
 
 **Status:** OPEN
 **Date:** 18 Dec 26
