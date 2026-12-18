@@ -24,14 +24,13 @@ The ONE handoff is `HANDOFF.md` at the repo root (D140): `## Now` holds one bloc
 `## Next, in order` the project's order, then the standing facts. His instruction: the handoff notes go into the repo,
 so the next chat just pulls and reads. The structure every fact follows: `.claude/rules/doc-structure.md`.
 
-**The handoff is COMMITTED AND PUSHED to the chat's `claude/<name>` branch.** It reaches `main` only by
-`.claude/rules/shipping.md`'s rule: on the owner's explicit "merge live" (D60 — pushing the branch needs no
-permission) — or, where the whole pull request changes only notes (the "only notes" list of `raptor-port/docs/shipping-steps.md`), by itself once its
-run is green, the agent merging it by that document's steps — the file list checked, `npm run rulecheck` and the unit
-tests that read documents run first, under the merge lock, and said in its report (D1407, D4072). D3603 replaces
-D1737 for a diet step only rewriting or shortening his rulings once blind reads find no meaning changed. Report the
-rewrites and limit raises. Unattended notes wait unless he gave "auto merge live" (D1980). Working guides still
-need "merge live". For a ready app change awaiting his look, give its GitHub preview, Vercel only on request (D3356).
+**Commit and push the handoff to the chat's `claude/<name>` branch.** Follow `.claude/rules/shipping.md`
+§"Push" and "merge live" for when it may reach `main`, including notes-only chats, rules-diet steps and
+unattended runs (D60, D1093, D1407, D4072, D3603, D1980, D4063, D4230). Before merging notes alone, open
+`raptor-port/docs/shipping-steps.md`, check the file list, run `npm run rulecheck` and the unit tests that read
+documents, wait for the run to pass and follow the four merge steps. Report the merge, any rulings rewritten
+or shortened and any limit raised. For a ready app change awaiting his look, give its GitHub preview, Vercel
+only on request (D3356).
 So most sessions end on "pushed, PR open, awaiting merge live". Hand him the GitHub preview link and say so
 in chat. **That is the NORMAL end state, not an Unfinished item.**
 
@@ -134,7 +133,7 @@ committed after it.
 - If the push has to wait (a check run in progress, D151), the line says "not released — push waiting" and the release
   waits for the push. A queued push checks branch and tip against the intended commit and stops on any change.
   Release only in the foreground after checking success. After new work arrives check the branch before committing.
-- A notes-only pull request this chat merges by itself (D1407) is merged first, once its run is green: the release
+- Where the shipping rules allow this chat to merge a notes-only pull request by itself (D1407, D4230), merge it first once its run is green: the release
   comes after that merge — and, if `main` had to be brought in, after that push.
 - If he gives this chat more work afterwards, switch back first (`git switch claude/<name>`); if git refuses because a
   new chat now holds the branch, that work belongs to the new chat — tell him so. Work the block gave a fresh chat as
