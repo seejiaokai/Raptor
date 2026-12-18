@@ -208,7 +208,11 @@ the touched suites on his PC and GitHub's run on the last pushed commit.
 **Chat 468, outside any sandbox:** baseline on `97cdc757a8` all green (`pc-fixes` 317/317, the guard 78/78,
 `pc-places` 7, `pc-record` 29, `gatelock-beat` 9, `gatelock-expect` 41, `gatelock-port` 5); on the fix `2dea7d6d75`:
 `pc-fixes` 326/326, the guard 78/78, `pc-places` 7, `gatelock-beat` 9, `gatelock-expect` 41, `gatelock-port` 5,
-`pc-record` 28/29 once (the race above), 29/29 twice (`D:/raptor-work/468/baseline/`, `after/`).
+`pc-record` 28/29 once (the race above), 29/29 twice (`D:/raptor-work/468/baseline/`, `after/`). GitHub's full run on
+`2dea7d6d75` green (26 checks, 4 skipped as expected). Round 2 (`98f520c052`), outside any sandbox: its six new fault
+tests failing on round 1's code for their reasons, the control passing; then `pc-fixes` 329/329, the guard 78/78,
+`pc-places` 7, `pc-record` 29, `gatelock-beat` 9, `gatelock-expect` 41, `gatelock-port` 5 (`after2/`). No read round
+after round 2 (D4184 (c)) unless the re-check finds a real fault.
 
 ## The tally (D4122, D4123)
 
