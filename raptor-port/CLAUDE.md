@@ -12,8 +12,7 @@ Each area's own rules — its rulings, its settled decisions, its architecture �
 when a file of that area is opened (`../.claude/rules/decisions/`); how a change ships
 (`../.claude/rules/shipping.md`) and where each new fact goes (`../.claude/rules/doc-structure.md`)
 load in every chat. Map: §Where things live, at the end.
-**Most rules here are one line** (D391, 28 Sep 26; letter case D4066): a short form whose end names its full text, a heading of
-`docs/guide-full.md`. Open it (searched, never loaded) before acting on a rule's detail or asking him about it.
+**Most rules here are one line** (D390, letter case D4066). Each short form ends by naming its heading in `docs/guide-full.md`. Search for it and open it before acting on a rule's detail or asking him about it. Never load the whole file.
 
 ## How to work here
 
@@ -45,7 +44,7 @@ that needs his choice undone, park the choice in the run's one list, carry on wi
 - **Shipping** — follow `../.claude/rules/shipping.md` (loaded in every chat) for when his "merge live" is needed and what "done" means — live on the GitHub link, Vercel brought up to date (D143, D3356, D4063). The Pages-era wording (10 Aug – 2 Sep 26) moved 24 Sep 26, whole, to `docs/archive/raptor-claude-md-2026-09-24.md`.
 - **Models — D67, D590, D1760, D1761, D1770: Opus 5.5 plans and builds, Fable high risk, walk scenarios or his call; Fable adjusts the app's words; Astra standing, first of two if required; fresh, blind Opus code read always beside his; second: Sol 6.1 on his call, else that Opus; Codex's work, Opus reads; never the writer.** Sonnet: D588's, no haiku · full text: docs/guide-full.md §Models
 - **Always hand him the preview link** (24 Aug 26; GitHub's since D3356, Vercel's only when he asks) — now in `../.claude/rules/shipping.md`; this wording, with its superseded auto-merge clause, moved 24 Sep 26, whole, to `docs/archive/raptor-claude-md-2026-09-24.md`.
-- **Delegate frugally, by judgment:** main session plans, builds, reviews diffs; Sonnet 5.5 helpers walk the app, run checks, do doc chores and build D588's one trial fix (read by Opus), never read code for bugs; other helpers inherit Opus or name Fable (D2258, D2441); no haiku; delegates get precise specs, return diffs, conclusions, no file dumps · full text: docs/guide-full.md §Delegate frugally
+- **Delegate frugally, by judgment.** Host plans, builds, reads diffs. Sonnet 5.5 walks, checks, doc chores, no bug reads. Only small, fully specified fixes (Opus reads, D588, D3472). Others inherit Opus or name Fable (D2258, D2441). No Haiku. Exact specs in. Diffs and conclusions back, no dumps. · full text: docs/guide-full.md §Delegate frugally
 - **Token discipline:** send a long run to a file, keep its exit code, read the file; never read `reference/` or any file over ~300 lines whole — grep it or read a slice; while iterating run only the affected test file, the full gate set once per job (where it runs: D1086); prefer a fresh session per task · full text: docs/guide-full.md §Token discipline
 
 **The rules-engine robustness doctrine** (owner, 21 Aug 26): an engine change is ~95% sure to break nothing, tested and walked every time through his five gotcha families — people not following the format, missing input, user errors, deletions and edits from another page, sync between copies; prefer a `VCONF` + `RULE_SPEC` setting to a fixed number · full text: docs/guide-full.md §The rules-engine robustness doctrine
@@ -119,14 +118,13 @@ Sign in as `ad`/`a` (admin, Saber) or `us`/`us` (member, Ranger — not view-onl
 Login is `#luser` / `#lpass` / `#loginForm button[type=submit]`, same
 as `e2e/app.ts`, and `#vWeek .day` is the "week is up" signal. Watch console
 errors, page errors and 4xx responses on the way through; screenshot the
-element in question and look at it. *(Copied 24 Sep 26 from the container-era
-paragraph, now in `docs/archive/raptor-claude-md-2026-09-24.md`, which carried them.)*
+element in question and look at it.
 
 **The deployed-site check, the container-only launch recipe, Pages publishing and the two deploy channels** (7 Aug – 17 Sep 26) — overtaken by D59 (Pages gone), D89 (checks on his PC) and D143 ("done" = live on Vercel); moved 24 Sep 26, whole, to `docs/archive/raptor-claude-md-2026-09-24.md`. What is live now: `../.claude/rules/shipping.md` (loaded in every chat) and `docs/gates-and-deploy.md` (GitHub Pages back since D3356: its "The GitHub links").
 
 ## Architecture rules (apply to nearly every task)
 
-**New modules follow the one command layer, never a fourth store-pattern** (owner, 16 Sep 26): a new app, tab or module writes through the shared command layer over stable ids (until it lands: one funnel, stable ids, no bespoke undo) — never its own store, storage seam and undo; raise it in the design step (`docs/architecture-direction.md`) · full text: docs/guide-full.md §New modules follow the one command layer
+**New modules follow the one command layer, never a fourth store-pattern** (owner, 16 Sep 26). A new app, tab or module writes through the shared layer over stable ids. No separate store, storage seam or undo. Raise this at design time (`docs/architecture-direction.md`). · full text: docs/guide-full.md §New modules follow the one command layer
 
 **The store.** `notify()` bumps a version; components subscribe via
 `useVersion()` (useSyncExternalStore) and re-read the singletons.
@@ -170,8 +168,7 @@ before the AL is a net no-op, not a removal. The bare
 `markEdit()` after it remains only the render/history epilogue.
 
 **The persistence funnel — a write that ends anywhere else is lost on reload**
-(owner's 8 Sep 26 bug pass; moved here 17 Sep 26 from the §Where things live
-Storage row, where nobody scanning for rules would find it). Every mutation of
+(owner, 8 Sep 26). Every mutation of
 `DAYS`/`SCHED`/`INPUTS`/`PEOPLE`/`PLAN` must end in **`HOOKS.histPush`** (never
 the raw `histPush`), undo/redo, `loadWeek`, or an explicit `persistPeople()`.
 **A change to a week, a request, a person, the planning calendar or the
@@ -188,9 +185,9 @@ board, palette) are built by verbatim HTML-string builders and swapped via
 innerHTML with string-diffing — that is what preserves scroll, carets and
 the phone perf budget. Don't convert them to components.
 
-**The Leave War tab is a second app with a second store** — its architecture (its own store and storage seam, what it persists, the one absence record, the four seams that cross the boundary and only four) moved 24 Sep 26, whole, to `../.claude/rules/decisions/leave-war.md` §Architecture and on 7 Nov 26 to `../.claude/rules/seams/leave-war.md`, which loads with any Leave War file and with every file where it meets the rest of the app.
+**The Leave War tab is a second app with a second store** — its own store and storage seam, what it persists, the one absence record and the four seams that cross the boundary, only those four. See `../.claude/rules/seams/leave-war.md` §Architecture. It loads with any Leave War file and every file where the Leave War meets the rest of the app.
 
-**The Tracker tab is a third app with a third store** — its architecture (its own store and storage doorway, the file is a format not a store, stable ids, the three seams, the same access for everyone — D121; no standalone export any more, D1538) moved 24 Sep 26, whole, to `../.claude/rules/decisions/tracker.md` §Architecture and on 7 Nov 26 to `../.claude/rules/seams/tracker.md`, which loads with any Tracker file and with every file where it meets the rest of the app.
+**The Tracker tab is a third app with a third store** — its own store and storage doorway, a file format separate from the store, stable ids and three seams. A member has the same access as an admin except for changing flex settings (D1014). No standalone export (D1538). See `../.claude/rules/seams/tracker.md` §Architecture. It loads with any Tracker file and every file where the Tracker meets the rest of the app.
 
 ## Coding conventions
 
@@ -234,18 +231,18 @@ decision + a pointer. Owner + date establish authority; keep them.
   D2044); a changed setting reaches it from its next amendment, reading pending at once only where it would change
   the brief the day printed or that day's OIL or its worked times; once anything waits on the day, its working copy
   is checked by today's settings (D2013), and Insights' work hours follow today's (D482); the old "no rule
-  versioning" is set aside (D2005; this line corrected by D2024) · no
+  versioning" is set aside (D2005) · no
   two-person approval · no "publish all days" · OIL is LL-equivalent · sim notes
   single-line · pucks never wrap · login page stays simple · the talon logo stays
   · a clicked warning lights its crew in the warning colours, never selection blue
-  (blue is the puck-click selection only) · **no My Programme page** (built +
-  removed the same day; don't re-propose — `git revert` restores it if he asks) · **no unit designation
+  (blue is the puck-click selection only) · **no My Programme page** (don't re-propose it —
+  if he asks for it back, the tested implementation is in git history) · **no unit designation
   anywhere** (owner, 23 Sep 26): the bare squadron number is fine, but never paired with the squadron
   abbreviation, and the service abbreviation never at all — not in a title, a print header, an export, a comment
   or a doc (D58); the squadron — and he himself, where a document describes him — is "a fighter squadron" / "a
   fighter squadron scheduler", and the aircraft the bare "F-15" (D63); the Tracker's
   syllabus data is left out of these sweeps (D62), its event box's hint reading the bare type (D64).
-- **No Edit-mode toggle** (owner, 9 Aug 26 — removed after months). Being on Edit
+- **No Edit-mode toggle** (owner, 9 Aug 26). Being on Edit
   Schedule is edit mode; View-only Sched is read-only. `HOOKS.editMode()` =
   `canEditSched() && CURPAGE==='editsched'` — don't add a third term.
 
@@ -254,11 +251,11 @@ decision + a pointer. Owner + date establish authority; keep them.
 - **A control the user taps repeatedly must not move under them** (owner, 2 Sep 26): its screen position stays fixed whatever the content it changes does (`RangePicker` pads every month to six rows; pin: `rangepicker.test.tsx`) · full text: docs/guide-full.md §A control tapped repeatedly must not move
 - **The highlight menus read apart from their chips** (owner, 25 Aug 26): `.hl-gtab` is a solid raised control, `.fchip` stays flatter and fills blue only when picked; don't flatten the tabs back to the chip recipe, and don't restyle the bare `.hl-grp` — History reuses it (`scheduler.css`, `ui/hlchips.tsx`) · full text: docs/guide-full.md §The highlight menus read apart from their chips
 
-### Moved to the area files (24 Sep 26, D140)
-Each group below now loads by itself, with its area's files (`../.claude/rules/decisions/`); its old sub-heading name is
-kept, in full, in `docs/guide-full.md`, so a pointer written before the move (a code comment, a spec) still lands. Planning in an area before
-opening its code? Open its area file first — `../.claude/rules/doc-structure.md`.
-- Nine groups, each under its old name, moved 24 Sep 26, whole, to §Settled before this list of `../.claude/rules/decisions/scheduler.md` (late-input mark, Board behaviour, Waves & duties, Drag-reordering, Time format, Week navigation, Inputs & Admin, render/drag performance) or `leave-war.md` (roster & display, grid performance) · full text: docs/guide-full.md §The groups moved to the area files
+### Moved to the area files
+Each group loads with its area's files under `../.claude/rules/decisions/` (D140). Before planning in an area, open its
+area file first (`../.claude/rules/doc-structure.md`). `docs/guide-full.md` keeps the full old sub-heading names
+so existing pointers in code comments and specs still lead to them.
+- Nine groups under §Settled before this list in `scheduler.md` for the late-input mark, Board behaviour, Waves & duties, Drag-reordering, Time format, Week navigation, Inputs & Admin and render/drag performance, and in `leave-war.md` for roster & display and grid performance. · full text: docs/guide-full.md §The groups moved to the area files
 
 ## Where things live
 
@@ -267,9 +264,9 @@ opening its code? Open its area file first — `../.claude/rules/doc-structure.m
 | **The implementation-role policy** (approved-spec discipline, verification without self-approval, review integrity, the closing report) — auto-loads via `paths:` whenever `raptor-port/src`, `e2e`, `probes` or `scripts` are touched, so it is live during any build | `../.claude/rules/raptor-executor.md` |
 | **The plain-language rules, in force every session** (unscoped, so they load before any project file is read — this file's §How to work here, with its full text in `docs/guide-full.md`, stays the source of truth and the why) | `../.claude/rules/plain-language.md` |
 | **Every ruling the owner has made, and the file that carries each one** — one file per area, filed the moment he rules, before the work it implies; How we work loads every session, each other area when its files are read (D137) — and each area file carries that area's settled decisions and architecture too (D140; the Leave War's and the Tracker's architecture since 7 Nov 26 in `../.claude/rules/seams/`) | `../DECISIONS.md` (the map) → `../.claude/rules/decisions/` (one short line per ruling since D390 — or, once an area converts, a page of how it works now, its file marked `<!-- shape: page -->` — D1735, D1943, D1944, D1947) and their full rows `../.claude/decisions-full/` (searched, never loaded — open one before acting on a ruling's detail), replaced ones `../DECISIONS-ARCHIVE.md`; the rule `../.claude/rules/record-decisions.md` |
-| **The full text of this guide's one-line rules** (D391) — searched, never loaded; each short form here names its heading there, and the document check pairs the two | `docs/guide-full.md` |
+| **The full text of this guide's one-line rules** (D390) — searched, never loaded. Each short form here names its heading there, and the document check pairs the two | `docs/guide-full.md` |
 | **What kind of walk a change needs, and what past walks found** (D607) — the sizing step Opus writes before any walker starts, the types of change, one row per walk; read before starting a walk, add a row after one | `docs/walk-ledger.md` |
-| **Built rules that left a rulings page because tests hold them whole** (D3306, D3307) — each line as it stood, each claim with its test, file and assertion; searched before changing or checking a screen, never loaded; the document check fails a test title it names that is gone or skipped | `docs/held-by-tests.md` |
+| **Built rules that left a rulings page because tests hold them whole** (D3306, D3380, D3393) — each line as it stood, each claim with its test, file and assertion. Search before changing or checking a screen. Never load the whole register. The document check fails a test title it names that is gone or skipped | `docs/held-by-tests.md` |
 | **How a walk script, a walker's brief and a break-test list are written, and what each trap has cost** — read before writing one; every walker's brief names it | `docs/walk-scripts.md` |
 | **The app's words — the name on screen, what it means, its name in the code** (D491) — searched when writing to him or briefing a reviewer, never loaded in every chat; a term settled in a planning round is added the moment it is settled | `docs/word-list.md` |
 | **How to draw a proposed change on the running app** (a mock-up of a screen that exists) — read before making one | `../.claude/skills/brainstorming/mockups-on-the-real-app.md` |
@@ -289,7 +286,7 @@ opening its code? Open its area file first — `../.claude/rules/doc-structure.m
 | **Every source file and what it does** — edit it in the same change that adds, removes or renames a file | `docs/file-map.md` |
 | **How the gates and the deploy mislead; the checks on his PC** — read before trusting or re-running a red check | `docs/gates-and-deploy.md` |
 | **How a change ships** — the branch loop, "merge live", what "done" means (always loaded, the short form — D2460) | `../.claude/rules/shipping.md` |
-| **The general rulings read when needed** (D2460, D3475) — the rules diet, the platform and the database, overnight runs, compaction, the order of work, secrets and the repo, the multi-squadron reads and one-offs, the design jobs: moved whole from the general rulings page, whose line for each names its section; read by section, at that moment | `docs/how-we-work-when-needed.md` |
+| **The general rulings read when needed** (D2460) — the rules diet, the platform and the database, overnight runs, compaction, the order of work, secrets and the repo, the multi-squadron reads and one-offs, the design jobs. Open each section when the general rulings page directs you to it | `docs/how-we-work-when-needed.md` |
 | **The shipping steps** — the four merge steps, what "only notes" covers, merging jobs as one, the checks lock, where the preview link is: read by section, at the moment the short form names | `docs/shipping-steps.md` |
 | **Where each kind of new fact goes, and when it leaves** (always loaded; D140, D141) | `../.claude/rules/doc-structure.md`; the policy and tiers `docs/doc-budget.md` |
 | The history — how each past thing was found, fixed and shipped | `../HANDOFF-ARCHIVE.md` (a frozen snapshot as of 4 Sep 26; search it, never read it whole, never append to it); finished documents and passages moved out since, each unchanged: `docs/archive/` (its `README.md` lists them); then `git log` |
@@ -298,9 +295,9 @@ opening its code? Open its area file first — `../.claude/rules/doc-structure.m
 | **Every notification the app sends or should send** (D1151) — who is told, when, the words, what a tap opens, built / ruled / proposed; the agent adds a line whenever work shows a place that needs one and names it in its closing report | `docs/notifications-register.md` |
 | Skill-improvement observations captured during sessions (the one log, committed) | `../.claude/skill-observations/log.md` |
 | What changed recently | `git log --oneline` (not duplicated here) |
-| Last session's leftovers | the chat's own block under `## Now` in `../HANDOFF.md` (the old `docs/session-state.md` retired to `docs/archive/` on 24 Sep 26) |
+| Last session's leftovers | the chat's own block under `## Now` in `../HANDOFF.md` |
 | The rules engine | `src/engine/` — `validate.ts` is the heart |
 | Store / UI state / undo | `src/state/` |
 | Components + HTML builders | `src/ui/` |
-| **The Leave War tab** (vendored app: engine, store, UI, tests) | `src/leavewar/` — its own store and `leavewar:` storage keys; the rest of this row moved whole on 7 Nov 26 to `../.claude/rules/seams/leave-war.md` §The project guide's map row (with the architecture); its rulings: `../.claude/rules/decisions/leave-war.md` |
-| **The Tracker tab** (vendored OCU progress tracker: syllabus flow charts, marks, pace) | `src/tracker/` — plain JS/JSX, its own store and storage doorway; the rest of this row moved whole on 7 Nov 26 to `../.claude/rules/seams/tracker.md` §The project guide's map row (with the architecture); its rulings: `../.claude/rules/decisions/tracker.md`, a page of how the Tracker works now since 8 Nov 26 (D1735) |
+| **The Leave War tab** (vendored app — engine, store, UI, tests) | `src/leavewar/` — its own store and `leavewar:` storage keys. Architecture and full map in `../.claude/rules/seams/leave-war.md` §The project guide's map row. Rulings in `../.claude/rules/decisions/leave-war.md` |
+| **The Tracker tab** (vendored OCU progress tracker — syllabus flow charts, marks, pace) | `src/tracker/` — plain JS/JSX, its own store and storage doorway. Architecture and full map in `../.claude/rules/seams/tracker.md` §The project guide's map row. How the Tracker works now in `../.claude/rules/decisions/tracker.md` (D1735) |
