@@ -101,3 +101,6 @@ pull requests its report left for the host (863, 783, 901, 875) were all merged 
   that line's "Archive spent rulings." (the line before it says "Archive spent rulings as usual") and shortened three
   words. The general page's limit raised 54,500 -> 54,525 under D3601, named to him.
 - **Read of the fix:** one fresh, blind Opus (high), `2026-12-18-spent-rules-read-fix2-brief.md`.
+  It found none: all three points fixed, no other meaning changed, the raise not ahead
+  (`2026-12-18-spent-rules-read-fix2-opus.md`). It named the four word changes beyond the three points (listed above).
+  Readers' own finds (D4122): this read 0.
