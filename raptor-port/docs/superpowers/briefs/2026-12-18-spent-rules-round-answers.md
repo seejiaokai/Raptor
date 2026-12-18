@@ -87,3 +87,17 @@ pull requests its report left for the host (863, 783, 901, 875) were all merged 
   removed the priority lines and restored the 9 Sep story. The host left out Astra's clause "Except for D4232's rule
   steps, which wait for his 'merge live'" from the shipping rules and the shipping steps, so the one-off does not load
   in every chat; it is stated in the when-needed guide.
+
+## Fix round 2 (18 Dec 26, chat 469)
+
+- **Read of fix round 1:** a fresh, blind Opus (high), `2026-12-18-spent-rules-read-fix1-opus.md`, found three; the host
+  reproduced each. Medium: the shipping rules' "Merge each rules-diet step ... as a separate notes job" could be read
+  as letting the clean-up's rule steps merge without his word. Low: that sentence did not say "without waiting for the
+  chat's close". Low: two unclear clauses on the when-needed guide's second D4232 line.
+- **Fix:** Astra wrote all four texts (high), `2026-12-18-spent-rules-astra-fix2-brief.md` and `…-astra-fix2.md`; the
+  host applied them word for word. The general page's pointer now says this round's rule steps wait for his "merge
+  live"; the shipping rules and steps say a diet step merges without waiting for the chat to close; the when-needed
+  line names the fresh Fable in the fresh Opus seat and the open chats' branches. To fit 600 characters Astra dropped
+  that line's "Archive spent rulings." (the line before it says "Archive spent rulings as usual") and shortened three
+  words. The general page's limit raised 54,500 -> 54,525 under D3601, named to him.
+- **Read of the fix:** one fresh, blind Opus (high), `2026-12-18-spent-rules-read-fix2-brief.md`.
