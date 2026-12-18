@@ -1294,50 +1294,16 @@ windows (the phone carries the sheet; its body scrolls a covered box), drawn for
 **What:** lines on `.claude/rules/decisions/scheduler.md` still say "until [AL-LOOK] is built", though [AL-LOOK] was built and archived 3 Dec 26. **To do:** the chat that next works on the amendment look rewrites each to the rule as it stands, citing the ruling that built it (D201), read by one fresh reader.
 
 ### [SPENT-LINES-CLEANUP] The one removal round of 18 Dec 26: loaded rule lines whose moment has passed (his D4232, chat 465) — OPEN
-**His ruling:** D4232 (18 Dec 26). **What:** clean the loaded lines that two searches of 18 Dec 26 found: spent one-off
-permissions, expired trials, "until X" / "not built" / "waiting for his approval" lines where X happened, finished jobs'
-history inside live rules, and citations of rulings already archived as spent. The searches are chat 465's (summarised
-in `raptor-port/docs/superpowers/briefs/2026-12-18-spent-rules-round-answers.md`, "The round") and Astra's blind one
-(`raptor-port/docs/superpowers/briefs/2026-12-18-spent-rules-astra.md`, sections A, C and D, about 40 lines). It takes in
-[AL-LOOK-STALE-LINES]. **How (D4232):**
-- Lines that describe the app wrongly come first.
-- Re-check each line against the records before it moves; the host has confirmed only the four pull requests Astra left.
-- Tell each open chat first; it carries on. Skip any line an open branch is changing now, and clean it once that branch
-  merges. Checked 18 Dec 26: `claude/draft-count-handover-360` changes the general page near line 65 and the scheduler
-  page's amendment lines (about 454–485). `claude/pc-places-book-391` changes the general page's lines 92, 144 and 169
-  and the shipping rules' checks lock. The multi-squadron batch `claude/msq-b1-screens-135` changes nearly every page.
-- Step 1 covers the general page, the shipping rules and the project guide. Step 2 covers the area pages. Each step goes
-  live on his "merge live".
-- Astra rewrites each line. A fresh, blind Fable checks each for changed meaning in the fresh Opus seat, and a fresh Astra
-  reads too (the agent's reading). Opus hosts, checks each line against the records and records it.
-- Spent rulings are archived by the usual method; nothing is deleted. Raise a page's limit only as a line needs it (D3601).
-**Estimate told him:** steps 1 and 2, about 2–3 hours each.
+**His ruling:** D4232 (18 Dec 26). **What:** clean the loaded lines two searches of 18 Dec 26 found — spent one-off permissions, expired trials, "until X" / "not built" / "waiting for his approval" lines where X happened, finished jobs' history inside live rules, citations of rulings already archived as spent: chat 465's (`raptor-port/docs/superpowers/briefs/2026-12-18-spent-rules-round-answers.md`, "The round") and Astra's blind one (`…/2026-12-18-spent-rules-astra.md`, sections A, C and D, about 40 lines); takes in [AL-LOOK-STALE-LINES]. **How (D4232):** lines that describe the app wrongly first; each re-checked against the records before it moves (the host confirmed only the four pull requests Astra left); each open chat told first, and any line an open branch is changing skipped till it merges — checked 18 Dec 26: `claude/draft-count-handover-360` (the general page near line 65, the scheduler page's amendment lines about 454–485), `claude/pc-places-book-391` (the general page's lines 92, 144, 169; the shipping rules' checks lock), the multi-squadron batch (nearly every page); step 1 the general page, the shipping rules and the project guide, step 2 the area pages, each live on his "merge live"; Astra rewrites, a fresh blind Fable reads in the fresh Opus seat and a fresh Astra reads too (the agent's reading); Opus hosts, checks each line against the records and records it; spent rulings archived by the usual method, nothing deleted; a page's limit raised only as a line needs it (D3601). Estimate told him: 2–3 hours a step.
 
 ### [HANDOFF-TRIM] The handoff notes trimmed to what the next chat needs (his D4232, 18 Dec 26, chat 465) — OPEN, a second chat
-**What:** on 18 Dec 26, `HANDOFF.md`'s `## Now` held 17 sections and about 104,000 characters. About 13 of them,
-roughly 90,000 characters, were about work already live: the largest, about the Documents pictures, was about 46,000
-characters, live since 4 Dec. The document check already notes each merged branch's section. **To do, in a second chat
-running beside the rules clean-up (D4232):** for each section whose work is live, file every open leftover in this
-backlog, then move the section whole to the archive (`backlog-archive.mjs --move`, a pointer left where needed). Every
-section of a chat still working stays. Notes only, under the ordinary notes rule (D4230). **Estimate told him:** about
-1½–2 hours.
+**What:** on 18 Dec 26 `HANDOFF.md`'s `## Now` held 17 sections, about 104,000 characters, about 13 of them (about 90,000 characters) for work already live — the largest, the Documents pictures, about 46,000, live since 4 Dec; the document check already notes each merged branch's section. **To do (D4232), in a second chat beside the rules clean-up:** for each section whose work is live, file its open leftovers in this backlog, then move it whole to the archive (`backlog-archive.mjs --move`); every section of a chat still working stays; notes only, under the ordinary notes rule (D4230). Estimate told him: 1½–2 hours.
 
 ### [AREA-PATHS-FIX] Each file loads the rules page of the area it belongs to (his D4232, 18 Dec 26, chat 465) — OPEN
-**What:** the scheduler page's file list (`.claude/rules/decisions/scheduler.md`, its `paths:`) names
-`raptor-port/e2e/trk-scrollbars.spec.ts`, the Tracker's scroll-bar browser test. Opening it therefore loads the
-scheduler's rules, about 140,000 characters, and not the Tracker's. **To do (D4232):** move that test to the Tracker
-page's list. Check every other listing the same way, keeping every area a file truly crosses. Adjust the document check,
-which today expects each browser test to load the scheduler or Leave War page. Read by two (a script and rule-file
-change), on his "merge live". Done after the rules clean-up and together with [STALE-LINES-CHECK], since both change the
-document check.
+**What:** the scheduler page's file list (`.claude/rules/decisions/scheduler.md`, `paths:`) names `raptor-port/e2e/trk-scrollbars.spec.ts`, the Tracker's scroll-bar browser test, so opening it loads the scheduler's rules (about 140,000 characters) and not the Tracker's. **To do (D4232):** move it to the Tracker page's list; check every other listing the same way, keeping every area a file truly crosses; adjust the document check, which expects each browser test to load the scheduler or Leave War page; read by two (a script and rule-file change), on his "merge live"; after the clean-up, with [STALE-LINES-CHECK] (both change the document check).
 
 ### [STALE-LINES-CHECK] An automatic check for stale lines (his D4233, 18 Dec 26, chat 465) — OPEN, after the clean-up
-**What (D4233):** at each turn's end the document check lists two kinds of leftover: loaded rule lines tied to finished
-jobs that still say "trial", "until", "not built" or "one-off", and `HANDOFF.md` `## Now` blocks whose work is already
-live. It removes nothing. It blocks only the chat whose own job just finished; every other leftover is a warning. It
-starts after [SPENT-LINES-CLEANUP] and [HANDOFF-TRIM], from a clean slate. It extends the existing note about merged
-branches' blocks. **Open design point, the builder's:** how a line is tied to a finished job — by the ruling numbers or
-item ids it cites, checked against the archive. Read by two, on his "merge live".
+**What (D4233):** at each turn's end the document check lists loaded rule lines tied to finished jobs that still say "trial", "until", "not built" or "one-off", and `HANDOFF.md` `## Now` blocks whose work is already live; it removes nothing; it blocks only the chat whose own job just finished, every other leftover a warning; it starts after [SPENT-LINES-CLEANUP] and [HANDOFF-TRIM], from a clean slate, extending the existing note on merged branches' blocks. Open design point, the builder's: how a line is tied to a finished job — by the ruling numbers or item ids it cites, checked against the archive. Read by two, on his "merge live".
 
 ### [PLAN-AHEAD-ACTIVE] Planning a man ahead of the date he joins the active pool (his D2344, D2345, 23 Nov 26; filed 8 Dec 26, chat 322, by D3434)
 
