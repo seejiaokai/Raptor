@@ -132,7 +132,7 @@ const FILES = [
      before acting on its detail; search the full-text folder with the shell — is a live rule every session carries. */
   /* record-decisions 93 -> 95 (8 Dec 26, chat 318, on his "merge live"): one pointer to DECISIONS.md's new paragraph
      "A ruling held by tests" (D3380, D3393), beside the look-only pointer. Room, not a target (D141). */
-  ['.claude/rules/record-decisions.md',  0,   100],   // 95 -> 100 (16 Dec 26, chat 431): his D4172 (a round of questions: his words at once, the rules at the round's end) stated in the rule it narrows, the rule's own safeguards kept; 160 -> 93 (8 Nov 26): a checklist of 84 lines (D1735) - the head of the bug-check row above
+  ['.claude/rules/record-decisions.md',  0,   109],   // 100 -> 109 (18 Dec 26, chat 467): his D4229 (when an answer gets a ruling number - the two-question test) stated in the rule it narrows, where a chat applies it the moment he answers; both blind readers advised the raise over a move; 95 -> 100 (16 Dec 26, chat 431): his D4172 (a round of questions: his words at once, the rules at the round's end) stated in the rule it narrows, the rule's own safeguards kept; 160 -> 93 (8 Nov 26): a checklist of 84 lines (D1735) - the head of the bug-check row above
   /* plain-language 60 -> 70 and shipping 110 -> 115 (16 Oct 26, the documents tidy after pull request 519 went live): both
      crossed with his rulings of 15 Oct 26 on when the preview link, the pictures and the handoff prompt come (D904-D906)
      and that pictures come whenever anything on screen is talked about (D921) - live rules every chat must carry before
