@@ -9178,3 +9178,22 @@ each round, walked twice (WALK tier), merged on his "merge live" as pull request
 ### [RECORDS-MERGE-SAME-ADD] The settle step doubles a skill note both sides added word for word (found 9 Nov 26, chat 36)
 **What:** bringing `main` into the Tracker trial's branch (pull request 725), `records-merge.mjs` reported the skill log's note 905 ("Add-only" was a guess…) as "added on main's side" and again as "added on this branch", and kept both, renumbering this branch's copy to 909. The two were identical, apart from the number. The base held neither: this branch had taken the note in an earlier bring-in of `main`, and `main`'s side then carried it from chat 40's merge. Chat 36 dropped the copy by hand. **Expected:** a note added on both sides with the same text is one note (the step's own rule: "the same on both sides … that side"), whatever its place. **Fix:** in the skill log's settle, match added notes by their text without the number before renumbering, with a test of this case in `records-merge.test.mjs`. Nothing was lost; the cost is a doubled note when unchecked.
 
+
+*Moved here 2026-12-18 by backlog-archive.mjs ([AGENT-BROWSER-TRIAL]). Forward facts: `.claude/decisions-full/how-we-work.md`.*
+
+### [AGENT-BROWSER-TRIAL] Trial Vercel's agent-browser on one short walk (his D2043, 14 Nov 26, chat 77) — DROPPED 18 Dec 26 (D4231)
+**Dropped 18 Dec 26 on his word (D4231), without a trial.** Nothing for Vercel's agent-browser is installed or adopted without his word.
+**What it is:** a free browser tool for AI agents (github: vercel-labs/agent-browser) that gives every button and box a short label so the agent clicks by label, not by reading screenshots. **The job:** read it at its source (D486: good practices fused into our own guides, never installed whole without his word); time one short walk done with it against the same walk done the usual way (a Playwright script, the host's own browser), counting tokens and time; say what it would and would not replace — the deciding pictures stay either way (D1271). **Done when:** he has the difference in one short report and has said whether to use it.
+
+
+*Moved here 2026-12-18 by backlog-archive.mjs ([OVERNIGHT-RETRY-TRIAL]). Forward facts: `.claude/decisions-full/how-we-work.md`.*
+
+### [OVERNIGHT-RETRY-TRIAL] One /overnight run tries the setting that keeps retrying when the service is overloaded (his D885, 15 Oct 26) — DROPPED 18 Dec 26 (D4231)
+**Dropped 18 Dec 26 on his word (D4231), without a trial.** The instruction to ask him to type `/reload-skills` if a working guide seems missing after compaction stands (D885).
+**His yes (D885).** For that one night: before the run starts, add `"CLAUDE_CODE_RETRY_WATCHDOG": "1"` to the `env` block
+of the MAIN folder's `.claude/settings.json` (the app reads settings from there — `[MAIN-CHECKOUT-STALE]`), committed on
+the night's branch; in the morning read the run's record for any wait the setting rode out, and confirm no real failure
+was hidden (a check that failed must still read failed). Then take the setting out again unless he says keep it. Not
+known: whether the desktop app honours it — the night is the test. Optional companion, only if a wait was seen too
+short: `CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS`. The `/overnight` guide is not changed for the trial (D70).
+

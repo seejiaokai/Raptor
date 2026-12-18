@@ -13,14 +13,15 @@ lands on the short form, which names the section here. The rulings behind each l
   change is notes only has none);
   Vercel builds `main` only (D3355, D3356), so it needs no permission; `main` stays gated behind his "merge live" —
   "push" and "merge live" are not the same thing (D60, D1407, D3603, D1980).
-- Nothing reaches `main` without his explicit "merge live" (or his "auto merge live" for the run, D1093, D4063), whatever the change that touches the app — but a pull
-  request that changes only notes goes live by itself once its run is green: the agent checks the file list, merges and
-  says so in its report. A rules-diet step that only rewrites or shortens his rulings is notes too, once its blind reads find
-  no meaning changed, he told what it rewrote or shortened (D60, D1407, D3603, D1980); an unattended run's notes wait for the morning unless he gave "auto merge live" (D1093).
-  On trial 8 to 15 Dec 26 (D3430): a chat's notes-only changes do not merge by themselves — they ride with its job's
-  next merge, on his "merge live"; a chat whose whole work is notes merges them once, at its close (the agent's
-  reading); a notes change he asks to go live at once still does. At the week's end, 15 Dec 26, the agent reports the
-  catch-ups to him and he rules to keep or drop the trial (D3430).
+- Nothing reaches `main` without his explicit "merge live" or his "auto merge live" for the run, except for notes
+  under the rule below (D1093, D4063). Before merging notes alone, check the file list, run the checks below and
+  wait for the pull request's run to pass. Merge by the four steps below and say so in the report. Without waiting
+  for the chat to close, merge each rules-diet step that only rewrites or shortens his rulings as a separate notes
+  job once green and its blind reads find no meaning changed.
+  Tell him what it rewrote or shortened and any limit raised (D60, D1407, D4072, D3601, D3603, D1980).
+  A chat's notes go with its job's next merge on his "merge live". A notes-only chat merges once, at its close.
+  Notes he asks to go live at once still do (D4230). An unattended run's notes wait till morning unless he gave
+  "auto merge live" (D1093, D1980).
 - "Only notes" means every file is one of: the rulings files (`.claude/rules/decisions/`, `.claude/decisions-full/`,
   `DECISIONS*.md`), `HANDOFF.md`, `OUTSTANDING*.md`, evidence sheets and their pictures (`raptor-port/docs/handpass/`,
   the picture folders) and the other reference documents under `raptor-port/docs/` — never a working guide, and never
@@ -220,9 +221,9 @@ lands on the short form, which names the section here. The rulings behind each l
   `paths-ignore`; on a pull request the run still starts, its first job skips the gates, and its last, "checks passed",
   always reports, the one check GitHub can require — `raptor-port/docs/gates-and-deploy.md`), but the Docs guard
   (`docs-guard.yml`, two to three billed minutes) still runs on every pull request and every push to `main`.
-- That is an exemption from the gates only: a change of notes only (the "only notes" list of §"Push" and "merge live") merges by itself once its run is
-  green (a rules-diet step that only rewrites or shortens his rulings likewise, D3603; till 15 Dec 26 only with its job's next merge, D3430), and any other docs change — a rule that governs the agent, a
-  hook, a setting, a working guide, a workflow — still merges only on his "merge live" (D1407, D1980).
+- The exemption covers the gates only. For when notes may merge by themselves, including a rules-diet step that
+  only rewrites or shortens his rulings, follow §"Push" and "merge live" (D1407, D4072, D3603, D1980, D4230).
+  A rule that governs the agent, a hook, a setting, a working guide or a workflow still needs his "merge live".
 - A pull request that mixes code and docs runs everything — and GitHub judges the whole pull request, so once it
   carries code even a notes-only push re-runs every gate (D151).
 

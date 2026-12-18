@@ -333,9 +333,8 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   self-test — so a change to that check's own scripts runs `node raptor-port/scripts/docsize-selftest.mjs` (10 to 20
   minutes, in the background with no `timeout` around it: a limit that kills a case's child check reads as that case
   failing, and exit code 124 is the limit, not the script — 9 Nov 26) on the PC before the push, and a new rule gets self-test cases of its own (9 Nov 26: 8 cases red, met only
-  on GitHub); since D1407 (27 Oct 26) a
-  change of notes only merges by itself once its run is green, and any other docs change still waits for his "merge
-  live" (`.claude/rules/shipping.md`).
+  on GitHub); for when a notes-only pull request may merge by itself and when his "merge live" is needed, follow
+  `.claude/rules/shipping.md` §"Push" and "merge live" (D4063, D4230).
 - **Before joining branches**, check mergeability if runs are absent. Compare all new ruling numbers on
   both sides. Commit this branch's necessary renumbering before the records merge reads the tip.
   Check the combined size against each shared limit. Commit the merge with every limit as `main` had it.
@@ -692,11 +691,9 @@ routing every look through the gated Pages deploy.
   `**.md` + `.claude/**`, added the same day — nothing under those patterns
   is imported into the bundle, verified by grep). A session-handoff commit
   therefore has NO checks to wait for — do not sit waiting for a "build" check
-  that will never appear on such a PR. **It does NOT merge itself: that is an
-  exemption from the GATES, never from the owner's explicit "merge live"**
-  (corrected 17 Sep 26; the old wording said "merges immediately", the same
-  stale exemption that got a fix merged without him on 9 Sep; narrowed 27 Oct 26 by D1407: a notes-only pull
-  request now merges itself once its run is green — `.claude/rules/shipping.md`). A mixed
+  that will never appear on such a PR. Skipping the gates gives no permission to merge (corrected 17 Sep 26; the old wording said "merges immediately", the same
+  stale exemption that got a fix merged without him on 9 Sep). For when a notes-only pull request may merge by itself,
+  follow `.claude/rules/shipping.md` §"Push" and "merge live" (D4063, D4230). A mixed
   code+docs PR still runs the full gates. **Changed 8 Nov 26 for pull requests ([TESTS-REQUIRED-ON-MAIN]):** a notes-only
   pull request now starts the workflow, which skips its gates from inside and reports "checks passed" — §Now above,
   the bullet "Docs-only changes skip the gates"; a push to `main` still skips the workflow entirely.
