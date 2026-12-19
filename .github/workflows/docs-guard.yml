@@ -108,6 +108,7 @@ jobs:
       - name: Inventory and ceilings against the base
         id: gate
         env:
+          DOCSGUARD_STRICT: '1'
           DOCSGUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           GIT_TRACE2_EVENT: ${{ runner.temp }}/docs-guard-trace
         run: |

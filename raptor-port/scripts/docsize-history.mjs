@@ -48,6 +48,9 @@ function needed() {
     const tree = git(['ls-tree', '-r', rev, '--', ...documents])
     for (const [, id] of tree.matchAll(/^\d+ blob (\w+)\t.*(?:\.md|docsize\.mjs|\.gitignore)$/gm)) ids.add(id)
   }
+  // The readings check compares the old source with the working copy. Skip additions and submodules.
+  const source = git(['diff-tree', '-r', '--raw', '--no-abbrev', '--no-renames', base, 'HEAD', '--', 'raptor-port/src'])
+  for (const [, id] of source.matchAll(/^:(?:100\d{3}|120000) \d+ (\w+) /gm)) ids.add(id)
   // The picture rule dates back past the base. Raw pairs give both ids without a patch or rename search.
   const changes = git(['log', '--first-parent', '--diff-merges=first-parent', '--no-renames', '--raw',
     '--no-abbrev', '--format=', ...tips, '--', '.gitignore'])
@@ -90,6 +93,12 @@ function download() {
 }
 
 const absent = new Set(["path '%s' does not exist in '%.*s'", "path '%s' exists on disk, but not in '%.*s'"])
+// Git traces these warnings as errors even when the comparison finished.
+const renameLimit = new Set([
+  'exhaustive rename detection was skipped due to too many files.',
+  'only found copies from modified paths due to too many files.',
+  'you may want to set your %s variable to at least %d and retry the command.',
+])
 
 // A negative answer is normal only for these queries. A lost read can die without an error event.
 function negative(name, args) {
@@ -120,6 +129,7 @@ function prove(dir) {
       if (end.event !== 'atexit' || !Number.isInteger(end.code)) throw new Error(name + ' stopped early')
       const errors = events.filter(e => e.event === 'error')
       for (const e of errors) {
+        if (end.code === 0 && renameLimit.has(e.fmt)) continue
         if (name === 'show' && end.code === 128 && args.length === 3 && args[2].includes(':') && absent.has(e.fmt)) continue
         failures.push(name + ': ' + (e.msg || e.fmt || 'unknown error'))
       }

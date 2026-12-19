@@ -52,10 +52,9 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { join, dirname, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { execFileSync } from 'node:child_process'
 import * as RL from './docsize-rulings.mjs'
 import { checkRules, report as staleReport } from './docsize-stale.mjs'
-import { check as readingsCheck } from './readings.mjs'
+import { check as readingsCheck, readGit } from './readings.mjs'
 import { checkRegister, heldUnder } from './held-by-tests.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -503,12 +502,13 @@ const RULING_CEILING = f => f === DECISIONS || f.startsWith(RULINGS_DIR + '/')
    git command that changes anything — so a git question asked again in the same run has the same answer, and is asked
    once (the base's rulings files alone were read three times over). A failure is not kept: it is asked again. */
 const gitAsked = new Map()
-const git = (...args) => {
+const tryGit = (...args) => {
   const k = args.join('\0')
-  if (!gitAsked.has(k)) gitAsked.set(k, execFileSync('git', args, { cwd: REPO, encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'ignore'] }))
-  return gitAsked.get(k)
+  if (gitAsked.has(k)) return gitAsked.get(k)
+  const answer = readGit(REPO, args, 64 << 20)
+  if (answer !== null) gitAsked.set(k, answer)
+  return answer
 }
-const tryGit = (...args) => { try { return git(...args) } catch { return null } }
 /* THE TREE AS IT STANDS, listed once ([TURN-END-CHECK-SLOW], 24 Nov 26). The homes check and the structure check each
    asked the DISK about every listed file (`existsSync`, twice over): with 83,660 files in the tree that was about 20 of
    the Stop hook's 36 seconds, against its 20-second limit — so from 19 Nov 26 the hook was cancelled at the end of
@@ -533,7 +533,7 @@ function treeNow() {
   const goneSaid = tryGit('diff-files', '--name-only', '--diff-filter=D')
   const deleted = new Set((goneSaid || '').split('\n').filter(Boolean))
   const unwatched = new Set(lines('ls-files', '-v').filter(l => /^[a-z] /.test(l)).map(l => l.slice(2)))
-  const skipped = new Set(lines('ls-files', '-t').filter(l => l.startsWith('S ')).map(l => l.slice(2)))
+  const skipped = new Set(lines('-c', 'core.quotepath=off', 'ls-files', '-t').filter(l => l.startsWith('S ')).map(l => l.slice(2)))
   const folders = new Map()
   const inItsFolder = f => {
     const cut = f.lastIndexOf('/'), d = cut < 0 ? '' : f.slice(0, cut)
@@ -1596,18 +1596,24 @@ const atMerge = f => mergeHead ? (tryGit('show', `${mergeHead}:${f}`) || '') : '
 // Only trace incoming archives for a named, newly archived job. An uncertain origin can only warn.
 function incomingArchives() {
   if (!BASE || tryGit('show', `${BASE}:${ARCHIVE}`) === null) return null
+  // GitHub tests a pull request with the branch as the second parent of a temporary merge.
+  const branchTip = process.env.GITHUB_EVENT_NAME === 'pull_request' && isCommit('HEAD^2') ? 'HEAD^2' : 'HEAD'
+  const history = tryGit('log', '--first-parent', '--merges', '--format=%P', `${BASE}..${branchTip}`)
+  if (history === null) return null
+  const parents = new Set(splitLines(history).flatMap(row => row.split(' ').slice(1)))
+  if (branchTip !== 'HEAD') parents.add('HEAD^1')
+  const file = tryGit('rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD')?.trim()
+  if (!file) return null
   try {
-    // GitHub tests a pull request with the branch as the second parent of a temporary merge.
-    const branchTip = process.env.GITHUB_EVENT_NAME === 'pull_request' && isCommit('HEAD^2') ? 'HEAD^2' : 'HEAD'
-    const history = git('log', '--first-parent', '--merges', '--format=%P', `${BASE}..${branchTip}`)
-    const parents = new Set(splitLines(history).flatMap(row => row.split(' ').slice(1)))
-    if (branchTip !== 'HEAD') parents.add('HEAD^1')
-    const file = git('rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD').trim()
     if (existsSync(file)) for (const tip of splitLines(readFileSync(file, 'utf8'))) if (tip) parents.add(tip)
-    const incoming = new Set()
-    for (const tip of parents) for (const { id } of blocks(git('show', `${tip}:${ARCHIVE}`))) incoming.add(id)
-    return incoming
   } catch { return null }
+  const incoming = new Set()
+  for (const tip of parents) {
+    const text = tryGit('show', `${tip}:${ARCHIVE}`)
+    if (text === null) return null
+    for (const { id } of blocks(text)) incoming.add(id)
+  }
+  return incoming
 }
 
 /* D4233. Check loaded rules and merged handoff sections on every inventory run. */

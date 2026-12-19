@@ -2,7 +2,7 @@
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -14,13 +14,16 @@ const gate = 'raptor-port/scripts/docsize.mjs'
 const live = 'OUTSTANDING.md'
 const walks = 'raptor-port/docs/img/handpass/'
 const picture = walks + 'test/restored.png'
+const home = 'raptor-port/docs/café.png'
+const src = 'raptor-port/src/example.ts'
+const strict = { DOCSGUARD_STRICT: '1' }
 const beforeCut = '### [ALPHA] First\nOne\n### [BRAVO] Second\nTwo\n'
 const noLazy = { GIT_NO_LAZY_FETCH: '1' }
 let base
 
 function run(cwd, cmd, args, env = {}) {
   const r = spawnSync(cmd, args, { cwd, encoding: 'utf8', env: {
-    ...process.env, DOCSGUARD_ALLOW: '', DOCSGUARD_BASE: base || '', GITHUB_EVENT_NAME: 'pull_request',
+    ...process.env, DOCSGUARD_ALLOW: '', DOCSGUARD_BASE: base || '', DOCSGUARD_STRICT: '', GITHUB_EVENT_NAME: 'pull_request',
     GIT_TRACE2_EVENT: '', GIT_NO_LAZY_FETCH: '0', ...env,
   } })
   if (r.error) throw r.error
@@ -43,7 +46,7 @@ function clone(full = false, branch = 'topic') {
   const cwd = mkdtempSync(join(root, 'clone-'))
   git(root, 'clone', '-q', ...(full ? [] : ['--filter=blob:none']), '--no-checkout', '-b', branch, pathToFileURL(origin).href, cwd)
   git(cwd, 'config', 'maintenance.auto', 'false')
-  if (!full) git(cwd, 'sparse-checkout', 'set', '--no-cone', '/*', '!/' + walks + '**/*.png')
+  if (!full) git(cwd, 'sparse-checkout', 'set', '--no-cone', '/*', '!/raptor-port/docs/**/*.png')
   git(cwd, 'checkout', '-q', branch)
   return cwd
 }
@@ -57,6 +60,9 @@ before(() => {
   const write = (f, text) => writeFileSync(join(seed, f), text)
   mkdirSync(join(seed, 'raptor-port/scripts'), { recursive: true })
   mkdirSync(join(seed, 'raptor-port/docs'))
+  mkdirSync(join(seed, 'raptor-port/src'))
+  write(src, 'export const n = 1\n')
+  write('raptor-port/docs/file-map.md', '## File map\n### `raptor-port/src/` — the app\n| `example.ts` | example |\n')
   for (const name of ['docsize', 'docsize-stale', 'docsize-rulings', 'readings', 'held-by-tests'])
     copyFileSync(new URL('./' + name + '.mjs', import.meta.url), join(seed, 'raptor-port/scripts', name + '.mjs'))
   write('raptor-port/docs/held-by-tests.md', '# Built rules held by tests\n')
@@ -87,6 +93,13 @@ before(() => {
   git(seed, 'switch', '-qc', 'redraw')
   write(picture, 'new bytes')
   commit('change the restored picture')
+  git(seed, 'switch', '-qc', 'source', 'main')
+  write(src, 'export const n = 2\n')
+  commit('change source')
+  git(seed, 'switch', '-qc', 'home', 'main')
+  write(home, 'a drawing')
+  write('DECISIONS-ARCHIVE.md', '| D1 | 20 Sep 26 | **SPENT 21 Sep 26.** old | meaning | `' + home + '` |\n')
+  commit('a ruling with a picture for its home')
   git(root, 'clone', '-q', '--bare', seed, origin)
   git(origin, 'config', 'uploadpack.allowFilter', 'true')
   git(origin, 'config', 'uploadpack.allowAnySHA1InWant', 'true')
@@ -183,5 +196,90 @@ test('cut item with origin gone passes the gate alone but fails the proof', () =
   const cwd = clone(), dir = trace()
   offline(cwd)
   assert.match(ok(run(cwd, process.execPath, [gate], { GIT_TRACE2_EVENT: dir })), /docsize OK/)
+  red(prove(dir), /cannot be trusted/)
+})
+
+test('strict gate refuses a cut item when the old backlog cannot be fetched, even without a trace', () => {
+  const cwd = clone()
+  offline(cwd)
+  red(run(cwd, process.execPath, [gate], strict), /Git read failed.*show/i)
+})
+
+// Change PATH for just one child. Node can then report a real launch failure on Windows and Linux.
+function standIn(cwd, script, body, env = {}) {
+  const file = join(cwd, '.git', 'stand-in.cjs')
+  writeFileSync(file, "const cp = require('node:child_process')\n" + body + "\nrequire('node:module').syncBuiltinESMExports()\n")
+  return run(cwd, process.execPath, ['--require', file, ...script], env)
+}
+
+for (const command of ['show', 'diff', 'log']) {
+  test('strict gate refuses a git ' + command + ' that never started', () => {
+    const cwd = clone(true, 'source')
+    if (command === 'log') {
+      // Only a newly closed job mentioned on a rules page asks about incoming archives.
+      mkdirSync(join(cwd, '.claude/rules'), { recursive: true })
+      writeFileSync(join(cwd, '.claude/rules/bug-check.md'), '- [DONE-JOB] not built yet\n')
+      writeFileSync(join(cwd, 'OUTSTANDING-ARCHIVE.md'), '### [OLD] Finished\n### [DONE-JOB] Finished\n')
+    }
+    const result = standIn(cwd, [gate], `
+      const real = cp.execFileSync
+      cp.execFileSync = (cmd, args, options) => {
+        const match = {
+          show: args.join(' ') === 'show ' + process.env.DOCSGUARD_BASE + ':OUTSTANDING.md',
+          diff: args.includes('diff') && args.includes('-U0'),
+          log: args.join(' ').startsWith('log --first-parent --merges '),
+        }
+        if (cmd === 'git' && match[process.env.FAIL])
+          options = { ...options, env: { PATH: __dirname } }
+        return real(cmd, args, options)
+      }`, { ...strict, FAIL: command })
+    red(result, new RegExp('Git read failed.*' + command, 'i'))
+    assert.match(result.out, /ENOENT/)
+  })
+}
+
+test('source change is fetched before the strict gate, whose words match an ordinary run', () => {
+  const cwd = clone(false, 'source'), dir = trace()
+  ok(fetch(cwd))
+  const out = ok(run(cwd, process.execPath, [gate], { ...strict, GIT_TRACE2_EVENT: dir }))
+  assert.match(ok(prove(dir)), /On-demand fetches: 0\b/)
+  assert.equal(out, ok(run(cwd, process.execPath, [gate])))
+})
+
+test('a non-ASCII picture named as a ruling home counts in a full and a sparse copy', () => {
+  for (const full of [true, false]) {
+    const cwd = clone(full, 'home')
+    assert.equal(existsSync(join(cwd, home)), full)
+    assert.match(ok(run(cwd, process.execPath, [gate], { ...strict, DOCSGUARD_BASE: 'HEAD' })), /docsize OK/)
+  }
+})
+
+test('a successful fetch that supplied nothing still fails after retry', () => {
+  const result = standIn(clone(), [history, 'fetch'], `
+    const real = cp.spawnSync
+    cp.spawnSync = (cmd, args, options) =>
+      real(cmd, args.includes('fetch') ? ['--version'] : args, options)`)
+  red(result, /left some document versions missing/)
+  assert.match(result.out, /Trying the download once more/)
+})
+
+test('a non-zero exit without a recorded error fails the proof', () => {
+  const cwd = clone(true), dir = trace(), env = { GIT_TRACE2_EVENT: dir }
+  ok(run(cwd, 'git', ['show', 'HEAD:' + live], env))
+  assert.equal(run(cwd, 'git', ['diff', '--exit-code', base, 'HEAD'], env).code, 1)
+  red(prove(dir), /diff stopped with code 1/)
+})
+
+test('rename limit warnings on a successful diff are harmless, a read error beside them still fails', () => {
+  const cwd = clone(true), dir = trace(), env = { GIT_TRACE2_EVENT: dir, LC_ALL: 'C' }
+  ok(run(cwd, 'git', ['show', 'HEAD:' + live], env))
+  for (const name of ['a', 'b', 'c']) writeFileSync(join(cwd, name), 'new ' + name)
+  git(cwd, 'add', '.')
+  const diff = ['-c', 'diff.renameLimit=1', 'diff', '-M', '--cached', '--name-only']
+  assert.match(ok(run(cwd, 'git', [...diff, '-C', '--find-copies-harder'], env)), /only found copies from modified paths/)
+  git(cwd, 'rm', '-q', live, 'HANDOFF.md', 'pic.png')
+  assert.match(ok(run(cwd, 'git', diff, env)), /exhaustive rename detection was skipped/)
+  ok(prove(dir))
+  assert.notEqual(run(cwd, 'git', ['show', 'unknown-ref:' + live], env).code, 0)
   red(prove(dir), /cannot be trusted/)
 })
