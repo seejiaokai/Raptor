@@ -41,7 +41,7 @@ const rev = name => git('rev-parse', name)
 function normal(text) {
   return text.replace(/^(?:# )?[ \t]*duration_ms:?[ \t]+[\d.]+[ \t]*$/gm, '')
     .replace(/^ℹ duration_ms [\d.]+$/gm, '')
-    .replace(/ \([\d.]+ms\)$/gm, '')
+    .replace(/ \([\d.]+ms\)(?=$| #)/gm, '')
     .replaceAll(temp, '<temp>').replace(/<temp>\/[\w.-]+/g, '<temp>')
 }
 const answer = r => ({ code: r.code, stdout: normal(r.stdout), stderr: normal(r.stderr) })
