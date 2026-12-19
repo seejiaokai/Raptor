@@ -479,3 +479,29 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Suggested improvement:** add to merge step 2: "Before merging, run `git merge-tree --write-tree --name-only` of the new main against each open pull request's branch, compare with the same against main now, and message each chat that gains a clash." And to the settle step: "after bringing main in, search the result for every quoted phrase this branch's new lines point to (a bullet's opening words, a heading) and check each still exists."
 **Principle:** a merge is checked for what it does to its neighbours as well as to itself; and a reference by quoted wording can break when only the other side changed, so check every such pointer in the combined result, not in either side alone.
 - 19 Dec 26, chat 476: on his "ok", both suggestions are filed as candidate checks, not written steps (his D4235), in `OUTSTANDING.md` [CHECKS-NOT-RULES] ("Two more candidates", (a) and (b)); the review weighs the note against that item.
+
+### Observation 1571: A merge helper still checking in the background undid its own result after the commit
+
+**Status:** OPEN
+**Date:** 19 Dec 26
+**Session context:** chat 477, bringing `main` into a branch with `records-merge.mjs`
+**Skill:** using-git-worktrees (or the merge steps in `shipping-steps.md`)
+**Type:** internal
+**Phase/Area:** settling a stopped merge
+
+**Issue:** The settle script wrote a clean `HANDOFF.md`, then ran its document check. The shell's two-minute limit moved it to the background; the file looked settled, so the merge was committed. The check then failed (it compared against the branch's old starting point) and the script put the clash marks back into the working copy and the index. The commit itself was clean, and restoring the file from it settled it.
+**Suggested improvement:** The merge steps say: wait for the settle script's own exit before `git add` or a commit, and run it in the background from the start. The script could also print "still checking, do not commit" before its check, and leave the files alone if the merge has been committed meanwhile.
+**Principle:** A tool that can roll back its own output is not finished when its output looks right; commit only on its exit code.
+
+### Observation 1572: Blind readers get a copy with the writer's files physically left out
+
+**Status:** OPEN
+**Date:** 19 Dec 26
+**Session context:** chat 477, two blind reads of a rules change
+**Skill:** requesting-code-review
+**Type:** open-source
+**Phase/Area:** preparing a blind read
+
+**Issue:** In the step before, a reader told not to open the writer's report still met it in a search and had to throw its read away. This time each reader had its own exported copy, as two commits (before, after), with the writer's files and the host's handoff block left out; neither reader reported any exposure. Git's automatic housekeeping failed in the fresh copies until it was switched off there, and "open nothing under the job's folder" had to exempt the copy itself.
+**Suggested improvement:** Make the copy script a committed one (`mkcopy.sh` of this job is a start): base commit, change commit, named files left out, housekeeping off, the brief's paths filled in.
+**Principle:** Enforce blindness by what the reader can reach, not by asking it not to look.
