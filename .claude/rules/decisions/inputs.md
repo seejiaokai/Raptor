@@ -70,8 +70,8 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - Signing out while a document's save is still unconfirmed, or with its warning already up: the app waits to reload until the warning has had its normal few seconds on screen, file names included, so the person who signed out can read it; anyone else pressing Sign in takes it away at once and reloads; never carried across the reload; nothing new on screen; [DOC-WARNING-WORDS] [D3459, D3469].
 
 ## Who files an input, and who changes it
-- A member files for other people only duties and commitments — never leave, never medical, never SANS availability (a SANS man files his own; an admin files it for one SANS man or several); an input's one person changes or deletes his own, whoever filed it [D655, D658, D763, D1388, D1398, D762, D660, D682, D711, D4009].
-- A group filing is one shared input, one thing for everyone in it: its filer and a scheduler may always change or delete it, everyone else only takes himself out; a member deleting it is first warned who it removes, with a "take only me out" choice, and the scheduler is told; where it goes: the next line; its OIL answer: the scheduler's rulings [D655, D658, D763, D4009, D1388, D1398, D660, D762, D682, D711].
+- A member files for other people only duties and commitments — never leave, never medical, never SANS availability (a SANS man files his own; an admin files it for one SANS man or several); an input's one person changes or deletes his own, whoever filed it [D655, D658, D763, D1388, D1398, D762, D660, D682, D711, D4239].
+- A group filing is one shared input, one thing for everyone in it: its filer and a scheduler may always change or delete it, everyone else only takes himself out; a member deleting it is first warned who it removes, with a "take only me out" choice, and the scheduler is told; where it goes: the next line; its OIL answer: the scheduler's rulings [D655, D658, D763, D4239, D1388, D1398, D660, D762, D682, D711].
 - Once a scheduler has moved a member's input — any kind he can move: an Other, a commitment, an Event, a Personal, an Attach, a course, an overseas duty; never leave, medical, an upchit or SANS availability — only a scheduler changes where it goes; its times, dates, remarks, title, document, taking himself out and deleting stay the member's [D1388, D1398].
 - A person who is the only named person in an input that also holds ALL AVAIL or ALL reads it and may take himself out, but does not change it for everyone — whoever filed it, or a scheduler, does [D770].
 - ALL / ALL AVAIL is offered for Training, Meeting, Appointment, Duty, Event, Other and Personal, one day at a time; never for leave, medical, an Attach (the old "Fly with", renamed), an overseas duty or a course [D712, D778, D713, D711, D1373].
@@ -197,7 +197,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 
 ## From other areas (each stated on its own area's file)
 - The Leave War's Other — on the Ground Programme or under Unavailable as its filer picks on the Inputs page, straight under Unavailable when filed from the war, where it stands a scheduler's alone once he has moved it, counting him out only under Unavailable: D1356, D1365, D1388, D1357, D2954, D1398, D1390, D1381, D1372, D1374, D1393, D1389.
-- The scheduler's one rule of a row that came from an input, and its people: D755, D4009, D756, D757, D776, D2772, D2773.
+- The scheduler's one rule of a row that came from an input, and its people: D755, D4239, D756, D757, D776, D2772, D2773.
 - The schedule's one row for a shared input — its pucks, time, remark and window: D734, D735, D736, D2777, D739, D740, D742, D743, D748, D776.
 - A cancelled row's CX cancels the input: D760.
 - One row on the schedule, the changes window, the Unavailable list: D661, D2777, D662, D663, D736.
