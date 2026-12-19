@@ -1,0 +1,80 @@
+# TEMPORARY — remove with docs-guard-compare.mjs after the two downloads agree.
+name: Compare Docs guard downloads
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/docs-guard-compare.yml
+      - raptor-port/scripts/docsize-history*
+
+permissions:
+  contents: read
+
+jobs:
+  old:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run the current checks and replay the document gate
+        run: node raptor-port/scripts/docs-guard-compare.mjs old
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the Power Apps build check on Node 22
+        run: node raptor-port/scripts/docs-guard-compare.mjs old powerapps
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: old
+          path: ${{ runner.temp }}/docs-old.json
+          if-no-files-found: error
+
+  new:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          fetch-depth: 0
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/raptor-port/docs/**/*.png
+            !/raptor-port/docs/**/*.jpg
+            !/raptor-port/docs/**/*.zip
+      - name: Run the current checks and replay the document gate
+        run: node raptor-port/scripts/docs-guard-compare.mjs new
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the Power Apps build check on Node 22
+        run: node raptor-port/scripts/docs-guard-compare.mjs new powerapps
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: new
+          path: ${{ runner.temp }}/docs-new.json
+          if-no-files-found: error
+
+  compare:
+    needs: [old, new]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /raptor-port/scripts/docs-guard-compare.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}
+          merge-multiple: true
+      - name: Compare exit codes and answers
+        run: node raptor-port/scripts/docs-guard-compare.mjs compare
