@@ -21,19 +21,17 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/sans-lines-478 -->
-### CHAT 477 (after 469) — [SPENT-LINES-CLEANUP] step 2 live (pull request 1013); next, the four SANS bell lines he said yes to — written 19 Dec 26, 06:10 UTC — verify before use
-- **Where it started:** his D4232's clean-up of used-up rule lines, step 2, the area pages; then, 19 Dec 26, his "Yes, correct the four SANS lines".
-- **Shipped:** steps 1 and 2 are live (pull requests 1003 and 1013; `main`'s document check green, Vercel's build done). The record: `raptor-port/docs/superpowers/briefs/2026-12-19-spent-lines-step2-record.md`.
-- **Unfinished:** the four lines, not started; the rest of [SPENT-LINES-CLEANUP] is in its backlog item.
-- **Branch:** `claude/sans-lines-478`, from `main` after 1013; it holds only this block and the item's note; no pull request yet; released here (`git switch --detach`).
-- **Gates:** for 1013: GitHub's document check green on the branch and on `main`; on his PC, `npm run rulecheck` OK, the document-reading tests 129 and 198 passed. For this branch: `npm run docsize` only. No app change, so no probes or perf.
-- **Open questions for him:** none.
+### CHAT 478 (after 477) — the four SANS bell lines on the Scheduler page and the register's B13 corrected — written 19 Dec 26 — verify before use
+- **Where it started:** his "Yes, correct the four SANS lines" (19 Dec 26, chat 477), the last part of [SPENT-LINES-CLEANUP] outside its two searches.
+- **Done:** the four lines are five (Scheduler 106–110), each as the app stands today; the notifications register's B13 no longer counts standby lines. Astra wrote them; a fresh Astra and a fresh Fable read blind, one fix round, its fresh read, one last sentence put right in that reader's words. The record: `raptor-port/docs/superpowers/briefs/2026-12-19-sans-lines-record.md`.
+- **Branch:** `claude/sans-lines-478`, its pull request waiting on his "merge live" (if `main` holds this block, it is live); documents only, no app change, so no preview link and no Vercel build expected.
+- **Gates:** `npm run docsize`, `npm run rulecheck` and the document scripts' 198 tests passed on his PC. No app change, so no probes or perf.
+- **Open questions for him:** none now; those found are filed: [SPENT-LINES-CLEANUP] (b) and [SANS-WORDS-LEFTOVERS] (27).
 - **Running when written:** nothing.
-- **Pick up here:** scheduler page, the four lines beginning "When his SANS posting or tick changes", "The SANS reminder, once read", "The SANS reminder counts a day only" and "A SANS man's change leaving". Astra's texts are the E block of `raptor-port/docs/superpowers/briefs/2026-12-19-spent-lines-step2-astra.md`; they have been read by nobody. Check each against the source and tests named there; correct the notifications register's B13 in the same change (it still counts SC MAIN and some flying standby lines; a reference document); a fresh Fable and a fresh Astra read blind, as in step 2 — give each a copy without the writer's files: `D:/raptor-work/477/mkcopy.sh` (switch Git's housekeeping off in the copy: `gc.auto 0`, `maintenance.auto false`); Astra writes any fix; a fresh Astra reads it; then his "merge live". Page limit: scheduler 139,700 bytes. Before editing, run `node D:/raptor-work/477/overlap.mjs <repo root>`: on 19 Dec 26 no open branch changed these lines.
-- **After it:** [AREA-PATHS-FIX] with [STALE-LINES-CHECK]; the 13 skipped lines once their branches merge. `D:/raptor-work/477/` and `D:/raptor-work/469/` are deleted once the four lines are live (D3373; the reports are in the repo).
+- **Pick up here:** once he says "merge live": the four merge steps (`raptor-port/docs/shipping-steps.md`), `main`'s run green, the Vercel skip confirmed; then delete `D:/raptor-work/478/r/`, `D:/raptor-work/477/` and `D:/raptor-work/469/` (D3373; the reports are in the repo; look inside first).
+- **After it:** [AREA-PATHS-FIX] with [STALE-LINES-CHECK]; the 13 skipped lines once their branches merge. `OUTSTANDING.md` is at its line ceiling: archive a finished item before adding a new one.
 - **Merged blocks still below, not this chat's:** chats 470, 471 and 472 (pull requests 1002, 978, 1006, 1007 merged); each needs its open residue read before it is removed.
-- **Opening line:** "This is chat 478 (a hint: take the next number with no live chat and no `D:/raptor-work/<n>` folder, and make that folder). First list the live chats (`ListAgents`; where this chat has no such tool, say whose the folder is cannot be checked, and take the worktree below) and say where you are: `git branch --show-current`, `git status --short --untracked-files=no`, level with `origin/main` or not …" — given whole in the chat; then "Read `HANDOFF.md`, the `claude/sans-lines-478` block under `## Now`, and do its Pick up here."
-- **Rulings:** none (his yes is a go for these four lines, in the item) · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 478; next ruling D4238 at the lowest, D4240–D4245 held, check every branch · **Model:** Opus 5.5 hosting, medium; Astra writes and reads, high; a fresh Fable reads, high
+- **Rulings:** none · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 479; next ruling D4238 at the lowest, D4240–D4245 held, check every branch · **Model:** Opus 5.5 hosting, medium; Astra writes and reads, high; a fresh Fable read, high
 <!-- /now -->
 <!-- now:claude/friendly-knuth-8ea4f6 -->
 ### CHAT 470 — his D4235 (checks in place of by-hand steps) recorded; the wording's two blind reads, then his "merge live" — written 18 Dec 26 — verify before use
