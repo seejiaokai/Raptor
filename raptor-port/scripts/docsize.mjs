@@ -1516,7 +1516,9 @@ function walkPictures() {
   let baseBlobs = null
   const atBase = id => {
     if (!BASE) return false
-    baseBlobs ??= new Set(splitLines(need('rev-list', '--objects', '--no-object-names', BASE, '--', WALK_DIR)).filter(Boolean))
+    // Keep missing pictures' ids too, without downloading each picture to list it.
+    baseBlobs ??= new Set(splitLines(need('rev-list', '--objects', '--no-object-names', '--missing=print', BASE, '--', WALK_DIR))
+      .filter(Boolean).map(line => line.replace(/^\?/, '')))
     return baseBlobs.has(id)
   }
   try {
