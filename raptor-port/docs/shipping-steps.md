@@ -283,7 +283,7 @@ lands on the short form, which names the section here. The rulings behind each l
   scripts `raptor-port/scripts/docsize*.mjs`, `backlog-archive.mjs`, `records-merge*`, and `docs-guard.yml` — on a push to `main` by
   `paths-ignore`; on a pull request the run still starts, its first job skips the gates, and its last, "checks passed",
   always reports, the one check GitHub can require — `raptor-port/docs/gates-and-deploy.md`), but the Docs guard
-  (`docs-guard.yml`, two to three billed minutes) still runs on every pull request and every push to `main`.
+  (`docs-guard.yml`) still runs on every pull request and every push to `main`.
 - The exemption covers the gates only. For when notes may merge by themselves, including a rules-diet step that
   only rewrites or shortens his rulings, follow §"Push" and "merge live" (D1407, D4072, D3603, D1980, D4230).
   A rule that governs the agent, a hook, a setting, a working guide or a workflow still needs his "merge live".

@@ -377,10 +377,17 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   reports, and is the one check GitHub can require — required on `main` since 8 Nov 26, his click adding it to the ruleset "main: secrets scan" beside the secrets scan (a workflow `paths-ignore` skips reports nothing, and a required
   check that never reports leaves a pull request waiting for ever). "checks passed" fails if any gate failed or was
   cancelled, or if code changed and no whole gate run passed (a skipped gate reports success, so it is never taken as
-  a pass). **The Docs guard's time limit** is 15 minutes since 10 Dec 26 (his D3487, a one-off; 10 before): its
-  checkout downloads the whole history, walk pictures and all — about 4 minutes, 9 on a slow day — and 4 of about 200
-  runs that week were cut off at 10 while still passing; a run cancelled at the limit is a slow download, not a fault —
-  read its steps' times, then re-run it once (`gh run rerun <run> --failed`). The Docs guard (`docs-guard.yml`) still runs on every PR and every push to `main`, and runs the document check's
+  a pass). **The Docs guard's time limit** is 15 minutes since 10 Dec 26 (his D3487, a one-off; 10 before), set while its
+  checkout downloaded every walk picture (197 to 510 seconds on 19 Dec 26). **Since [DOCS-GUARD-SELFTEST-TIME]'s lighter
+  download (chat 482) that takes about 13 seconds:** the history without old file contents, the PNG, JPG and ZIP files under
+  `raptor-port/docs/` left off the disk, and the old document versions fetched together just before the check
+  (`docsize-history.mjs fetch`). **Trap: in such a copy a failed fetch reads as "nothing there"** — `docsize.mjs` and
+  `readings.mjs` take a failed git read for an absent file, so a destroyed record would PASS. So the job's next step,
+  "Check every history read" (`docsize-history.mjs prove`), reads git's own trace and is red if any read failed: the
+  check's answer above it then means nothing; re-run the job once (`gh run rerun <run> --failed`). Its "On-demand
+  fetches" line should read 0; a higher count means the list in `fetch` misses a document the check now reads — add it
+  there, as each one costs a download of its own. A new git command in the check that walks objects needs `--missing=print`, or it
+  downloads every old picture one at a time. The Docs guard (`docs-guard.yml`) still runs on every PR and every push to `main`, and runs the document check's
   self-test — so a change to that check's own scripts runs `node raptor-port/scripts/docsize-selftest.mjs` (10 to 20
   minutes, in the background with no `timeout` around it: a limit that kills a case's child check reads as that case
   failing, and exit code 124 is the limit, not the script — 9 Nov 26) on the PC before the push, and a new rule gets self-test cases of its own (9 Nov 26: 8 cases red, met only
