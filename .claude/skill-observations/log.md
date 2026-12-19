@@ -453,6 +453,84 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Suggested improvement:** give the merge scripts (or the recording steps in DECISIONS.md) a ready command for "these numbers against every branch": one combined pattern per branch, branches filtered by commit date to those that could hold the numbers, output as number -> branches.
 **Principle:** when checking many identifiers across many refs, search each ref once with all identifiers together and skip refs too old to hold them; a loop of loops over git objects scales badly.
 
+### Observation 1563
+
+**Status:** OPEN
+**Date:** 24 Nov 26
+**Session context:** Chat 161, building the hidden timing readout from a measuring script already written in the plan (numbered past 1044, held on another branch); first written as 1045 on pull request 840's branch, renumbered 1563 by chat 473 (18 Dec 26) when that branch's records were brought to main, where 1045 is another note
+**Skill:** New skill candidate: porting a measurement into the app
+**Type:** open-source
+**Phase/Area:** turning a working measuring script into in-app instrumentation
+
+**Issue:** The plan's script waited for the loading overlay anywhere in the document; the in-app version, rewritten from memory, looked for it inside the page's own section, where it never is. Both blind scenario designers found it by reading before any walk; unit tests written by the builder had passed because they modelled the builder's assumption.
+**Suggested improvement:** When code reimplements an existing measuring script's end condition, copy its selectors and conditions verbatim, cite the script's line, and pin the condition with a test built from the real component's DOM shape (where the overlay is actually appended), not from the builder's picture of it.
+**Principle:** An instrument rebuilt from memory of a working one silently changes what it measures; carry the proven condition over word for word and test it against the real structure.
+
+### Observation 1564: A walk's outside stopwatch started by the test runner misses the wait a busy page imposes
+
+**Status:** OPEN
+**Date:** 24 Nov 26
+**Session context:** chat 164, the walk of the hidden ?timing readout (comparing its figures against an outside stopwatch at 4x CPU slow-down); first written as 1046 on pull request 840's branch, renumbered 1564 by chat 473 (18 Dec 26) when that branch's records were brought to main, where 1046 is another note
+**Skill:** New skill candidate: walk scripts (raptor-port/docs/walk-scripts.md §5, "A response is timed from the press")
+**Type:** open-source
+**Phase/Area:** timing a response from the press
+
+**Issue:** The first outside stopwatch read performance.now() in a capture-phase pointerdown listener, then started its frame watch with a later page.evaluate. On a busy page both start late: the listener ran 0.78 s after the tap once, and the evaluate queued behind long tasks, so its end came late too. The comparison then blamed the readout for a gap that was the stopwatch's own, and hid a real fault (the readout also started at the handler, missing the same wait).
+**Suggested improvement:** In §5's "A response is timed from the press", take the start from the event's own timeStamp (the moment the browser received the press, on performance.now()'s clock), and arm the frame watch inside the page BEFORE the press, so every frame from the press on looks.
+**Principle:** Time a response from when the input arrived, not from when a busy main thread got to it, and start watching before the action, never after it returns.
+
+### Observation 1565: A Playwright-driven browser never hides a tab — walk "a tab behind another" through the browser's developer port alone
+
+**Status:** OPEN
+**Date:** 24 Nov 26
+**Session context:** chat 167, the `?timing` readout's walk, step W24 (a tab loaded or left behind another); numbered past 1050–1051 held on other open branches; first written as 1052 on pull request 840's branch, renumbered 1565 by chat 473 (18 Dec 26) when that branch's records were brought to main, where 1052 is another note
+**Skill:** New skill candidate: walk-scripts (the guide `raptor-port/docs/walk-scripts.md`)
+**Type:** open-source
+**Phase/Area:** browser set-up for visibility scenarios
+
+**Issue:** Three chats tried to walk "the tab behind another" with Playwright: headless, a real window placed off the screen, the second page opened as a real tab through the developer protocol, Playwright connected to a plainly started browser, its focus emulation switched off. Every time the page behind read `document.visibilityState === "visible"`, so the scenario never reached its premise and was recorded as passed or "never hidden". A Chromium started plainly with `--disable-backgrounding-occluded-windows` (so an off-screen window does not count as covered) and driven only through its developer port (no Playwright attached) hid the tab at once.
+**Suggested improvement:** In the walk-scripts guide: any scenario whose premise is a hidden page (tab switch, background load, visibilitychange) first asserts the page really went hidden, and is driven by a plain browser over its developer port (the pattern in `raptor-port/scripts/handpass/timing-walk-w24.mjs`), never by Playwright.
+**Principle:** An automation tool can keep pretending a page is in front; when a test's premise is a browser state, assert the premise was reached before judging the result, and drive the browser without the layer that fakes that state.
+
+### Observation 1566: The rulings merge, run on a branch thousands of commits behind, wrote the branch's old prose over main's
+
+**Status:** OPEN
+**Date:** 2026-12-18
+**Session context:** chat 473, bringing pull request 840 (about 2,400 commits behind `main`, five rulings of its own) to `main` by shipping-steps step 2
+**Skill:** New skill candidate: records-merge (bringing a stranded branch's records to main)
+**Type:** internal
+**Phase/Area:** `backlog-archive.mjs --rulings --merge` after `records-merge.mjs`
+
+**Issue:** The rulings merge reported "WRITTEN" and its map rows were right, but `DECISIONS.md`'s prose came out as the branch's 24 Nov wording (main's newer recording steps, D3244, D3241, D3399 and others, removed) and `DECISIONS-ARCHIVE.md` differed from `main`'s by 270 lines, though the branch had changed neither file's prose and the archive not at all. The script's own message asked for main's prose to be re-applied by hand, which on a three-week gap is error-prone. Its long gate list also counted main's 2,400 commits as "this branch adds", because the merge was not yet committed. Caught by diffing each rulings file against `origin/main` and against what the branch itself changed since its fork (`git diff <fork> HEAD`): five full rows and five map numbers. Fixed by rebuilding the three files from main's copies plus exactly those (`D:/raptor-work/473/rebuild-rulings.mjs`).
+**Suggested improvement:** In shipping-steps step 2 (and the [BRANCH-ONLY-RULINGS] recipe): for a branch far behind, take `main`'s rulings files whole and re-add only the branch's own rows and map numbers (`git diff <fork> HEAD -- <file>`), then run the rulings merge as a check; and in the script, keep the side with the newer prose where only one side changed it, or stop rather than write.
+**Principle:** When merging records far apart in time, start from the newer side and replay the older side's own additions; check a tool's "WRITTEN" against a diff of what each side truly changed.
+
+### Observation 1567: A whole-commit git archive in a lean copy downloads every left-out picture
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** Chat 474, pull request 840's WALK check: making Fable's blind scenario-design copy by the handoff's recipe (`git archive <commit>` piped to `tar` with the pictures excluded)
+**Skill:** New skill candidate: blind-reader copies (the bug-check order §4, "give each blind reader a separate exported copy")
+**Type:** internal
+**Phase/Area:** making a blind reader's exported copy in a chat's lean worktree
+
+**Issue:** The chat's worktree is a lean copy (the old walk pictures left out). `git archive f84d447f61 | tar -x --exclude='*.png' …` still streams every blob of the commit, so git fetched the left-out pictures from GitHub one by one: after five minutes the copy was 196 MB of an expected ~635 MB, git holding 3.3 GB of memory, and it was stopped. The `tar` exclusion drops pictures only after git has downloaded them.
+**Suggested improvement:** In the recipe for a blind copy (the handoff's "made the same way" lines, and wherever the bug-check order or `codex-guide.md` describes making an exported copy): when a blind copy of the same commit already exists, copy it (robocopy /E, seconds) and verify it — `git archive <commit> raptor-port/src raptor-port/scripts .claude/rules .claude/decisions-full | tar -x` into a scratch folder and `diff -rq` each folder against the new copy, then check the exclusions are absent; otherwise archive only the folders a reader needs, or exclude the picture paths in git's own pathspec (`':(exclude,glob)**/*.png'`) so git never fetches them.
+**Principle:** Filter before the fetch, not after: in a partial clone, any command that reads every blob of a commit downloads what the clone left out, whatever the next tool in the pipe throws away.
+
+### Observation 1568: A handoff's "worktree add the branch" fallback cannot work while the old chat's checkout still holds it
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** chat 475, carrying on pull request 840 from chat 474
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the opening line's branch steps
+
+**Issue:** Chat 474's opening line said: switch to the branch; if another checkout holds it, `git worktree add <new folder> <branch>`. The branch was held by chat 474's own (idle, clean) checkout, and git refuses to check one branch out in two worktrees, so the fallback could never run. Releasing it there (`git -C <old checkout> switch --detach`) was refused by the permission check as an action on another chat's folder. The new chat worked on a detached copy of the same commit instead, pushing to the branch by name.
+**Suggested improvement:** In session-handoff's last step, the outgoing chat releases its own branch (`git switch --detach` in its own checkout) before it ends, as doc-structure's "the outgoing chat releases its branch as its last step" already requires; and the opening line's fallback becomes `git worktree add --detach <folder> origin/<branch>`, pushing with `git push origin HEAD:refs/heads/<branch>`, never `worktree add <folder> <branch>`.
+**Principle:** A fallback step in a handoff must be one that can succeed in the very situation it is written for; release a shared resource from the side that holds it, before leaving.
+
 ### Observation 1569: bringing main in that touches app code — a size-limit raise must go in its own commit
 
 **Status:** OPEN
@@ -505,3 +583,29 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** In the step before, a reader told not to open the writer's report still met it in a search and had to throw its read away. This time each reader had its own exported copy, as two commits (before, after), with the writer's files and the host's handoff block left out; neither reader reported any exposure. Git's automatic housekeeping failed in the fresh copies until it was switched off there, and "open nothing under the job's folder" had to exempt the copy itself.
 **Suggested improvement:** Make the copy script a committed one (`mkcopy.sh` of this job is a start): base commit, change commit, named files left out, housekeeping off, the brief's paths filled in.
 **Principle:** Enforce blindness by what the reader can reach, not by asking it not to look.
+
+### Observation 1573: The rulings map cannot be rebuilt until the merge of main is committed
+
+**Status:** OPEN
+**Date:** 19 Dec 26
+**Session context:** chats 480 and 481, main brought into a branch whose only rulings clash was the map
+**Skill:** New skill candidate: bringing-main-in
+**Type:** internal
+**Phase/Area:** shipping-steps.md, the merge's settle step
+
+**Issue:** With every clash settled, `backlog-archive.mjs --rulings` refused and put every file back, over two archived items whose wording main had already accepted in its own commits. Those exceptions are read from commits, so they count only once the merge is committed; committed first, the same command ran clean. Both chats met it and had to work it out.
+**Suggested improvement:** In shipping-steps.md step 2: where git merged the rulings files cleanly and only the map clashes, take main's side of the map, commit the merge, then run `--rulings` and commit the map by itself.
+**Principle:** A check that reads accepted exceptions from history cannot pass on work that is not in history yet; say which step comes first.
+
+### Observation 1574: The log's "search every branch" command no longer fits on this PC's command line
+
+**Status:** OPEN
+**Date:** 19 Dec 26
+**Session context:** chat 481, numbering a note
+**Skill:** task-observer
+**Type:** open-source
+**Phase/Area:** How to log, step 1 — the one search of every branch
+
+**Issue:** `git grep … $(git for-each-ref …)` failed with "Argument list too long": the repository now has more remote branches than one command line holds. It prints nothing useful, so a chat in a hurry would number past its own branch only and could clash.
+**Suggested improvement:** Pass only the recently changed branches (`--sort=-committerdate --count=80`), or feed the list in batches.
+**Principle:** A check that expands to one argument per branch stops working as branches build up; bound the list or batch it.

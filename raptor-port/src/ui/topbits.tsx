@@ -11,6 +11,7 @@
    Tracker's pair can never reach the one undo, nor the one undo's OIL Earn stop the Tracker (Astra's red team 3). */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { notify } from '../state/store'
+import { SBDAY } from '../state/view'
 import { useMoreBelow } from './morebelow'
 import { BELLLIST, BELLAT } from './pops'
 import { me } from '../state/perms'
@@ -74,11 +75,25 @@ export function BellList() {
       if (t && t.closest && (t.closest('.bell-list') || t.closest('.bellbtn'))) return
       closeBellList()
     }
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') closeBellList() }
     document.addEventListener('pointerdown', down, true)
-    document.addEventListener('keydown', key)
-    return () => { document.removeEventListener('pointerdown', down, true); document.removeEventListener('keydown', key) }
+    return () => document.removeEventListener('pointerdown', down, true)
   }, [open])
+  /* Escape reached the editor or person window first (chat 481, 19 Dec 26). Listen before their menus and
+     document handlers. On the board, join only when the list opens so the board sees it open first (D2112). */
+  const listen = SBDAY == null || open
+  useEffect(() => {
+    if (!listen) return
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !BELLLIST || e.defaultPrevented || e.cancelBubble) return
+      if (e.isComposing) { e.stopImmediatePropagation(); return }
+      if (document.activeElement?.closest('.floatwin[data-bystander]')) return
+      e.stopImmediatePropagation()
+      e.preventDefault()
+      closeBellList()
+    }
+    window.addEventListener('keydown', key, true)
+    return () => window.removeEventListener('keydown', key, true)
+  }, [listen])
   /* A FINGER ON THE BELL NEVER SCROLLS THE PAGE BEHIND IT (owner D686; the fixes' M8 — the re-walk's B-F1): its lines
      scroll inside it, but a finger that began on its foot ("↓ 3 more", Mark all read) and dragged moved the page behind
      it. The one body every window holds a finger with (floatwin.ts holdPageScroll), on the whole bell, its foot included. */
