@@ -64,3 +64,22 @@ on one branch, escaped the stop; another branch's finished job could stop the wr
 ruling stopped on true lines of open work; an empty record file silenced his line for good. Astra alone: pushing again
 cleared the handoff stop; the wrong "restore" advice. Opus alone: the handoff stop fired on notes merged mid-job; four
 guards no test held; the "View as" line is history, not a leftover.
+
+**The fix reads.** Fix round 1 was read blind by a fresh Astra (both jobs), a fresh Fable (job 1) and a fresh Opus (job 2).
+
+- *Job 1:* nothing serious; no ruling's meaning changed. Two listings came out: the Leave War's main browser test off People &
+  accounts (D1973), and the shared-row test off Inputs (its rulings are the Scheduler's). Three descriptions of what loads put
+  right. The cut as it stands: a file that names one or two rulings of a page is listed only where they plainly decide what it
+  does; the Leave War's page (about 135,000 characters with its architecture) only for the permissions and notices files.
+- *Job 2:* Astra and Opus agreed on three faults — a named job silenced another sentence's own ruling; a job archived with a
+  step left on the priority list read as finished; GitHub's test merge hid the branch's own closing. Fix round 2 made the rule
+  simpler: each sentence is judged by its own job, and only the branch's own first-parent commits count as its work.
+- *Round 2* was read by another fresh Opus: all five fixes hold; two one-line side effects (a lagging base on GitHub; "Nothing
+  was lost" beside a cut guide) were fixed with a test each, as that reader had proved them.
+
+Closing each of the 281 open jobs in turn, simulated on the day's pages: 34 lines would stop their own chat, every one naming
+the job closed; 15 would be notes; no wrong stop. Known misses, stated in the script's head: an edit made inside a merge
+commit, and a branch brought in by fast-forward, whose closings look like one's own.
+
+**Finds each seat alone made (D4122):** first round — Fable 2, Opus 3, Astra 1 (job 1) and 2 (job 2); fix reads — Fable 2,
+Astra 2, Opus 2 and the last Opus 2. The host reproduced the ones it acted on by the failing tests above.
