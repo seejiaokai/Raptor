@@ -571,6 +571,18 @@ Astra (high) built them from order C; the host read every line. One part went ba
 
 Left as it is: a moved window low on an upright phone, its title still on the screen after the phone is turned, keeps its place and runs past the foot until it is dragged. Astra listed some fifty other Escape listeners that also act on a held key's repeats (`D:/raptor-work/481/fixC/report.md`); none was met doing two things at once, none was changed.
 
+### The code reads' rounds, each fix walked again by the host (chat 481, 20 Dec 26)
+
+Scripts and logs: `D:/raptor-work/481/walks/2026-12-20-rewalk/`; orders and reports: `D:/raptor-work/481/fixD` to `fixG`.
+
+| Round | What it fixed | On the running app |
+|---|---|---|
+| D (from the first two reads; 14 items) | The bell's Escape losing a typed board time (brought in by this pull request); Delete, Backspace and Undo inside the readout reaching the Tracker's chart; the last person's rows after a sign-out; a held Escape closing two things; a sideways phone starting open | Right (`host-d.mjs`, `host-d2.mjs`). The bell then closed at the first Tab, so its notices could not be reached: found by both round-D readers, reproduced (`host-e.mjs`) |
+| E (from round D's reads; 6 items) | A composing Escape told only by its older sign; the readout arriving late; a suspension keeping the old rows; a file with no answer counted; a line drawn with the keys left on the Timing button; a start-up check that could not fail | A line drawn from the window and the button, then Ctrl+Z or Delete: 4 of 4. The readout arriving after the bidding day was picked: Escape folds it alone (`host-g.mjs`). The suspension, the composing key and the unanswered file: tests only |
+| F (the bell's one closing rule, his D4258; a fresh Fable's design) | Whatever is done outside the list closes it; Tab and a moved focus do not; Escape is then the list's alone | Right on seven routes beside `main` (`host-h.mjs`). The walkers' Escape scripts again: no difference from round D except one state no mouse or Tab reaches, the list opened over Insights, where Escape closes Insights first, as on `main` |
+
+**Round F's reads found a fault that must not go live, reproduced in Chromium and the Safari stand-in (`host-i.mjs`):** with an input's Remarks focused and the list up, words that arrive with no key and no press (a menu paste, dictation) were lost; `main` keeps them. Closing the list repainted the whole app between two listeners of one event. Also reproduced: Delete and Ctrl+Z on the Tracker with the keys on the bell leave the list up (`main` too); a click with no press before it leaves it up and Escape then closes the wrong thing; a held Enter on the bell flickers (`main` too). A second fresh Fable corrected the design: closing the list repaints only the bell. That is order G.
+
 ### The fixes, and the same routes on the fixed build (chat 481, 19 Dec 26)
 
 His go, the same day, to the host's "fix first, then the four-walker walk on the fixed version": "Go". A choice of order within the job, no ruling.
@@ -937,3 +949,11 @@ WebKit and touch Chromium provide useful evidence for these cases. Neither estab
 **Status:** Independent walk stopped. Host reproduction and the Sonnet sign-off walk remain outstanding. No project files changed, committed or pushed.
 
 ## The reads
+
+Each reader fresh and blind to the others, on an exported copy with this job's conclusions withheld. Every claim was reproduced by the host before it counted (D4128).
+
+| Round | Reader | Report (`D:/raptor-work/481/reads/`) | Result |
+|---|---|---|---|
+| The whole change, `5f34463179` | Astra 1 and Astra 2 (high) | `r1.md` (15 points), `r2.md` (13) | Return for fixes: order D |
+| Fix D, `66de0ea908` | Astra 1 and 2 | `rd1.md` (6), `rd2.md` (6), five the same | Return: orders E and F |
+| Fixes E and F, `a2927be47e` | Astra 1 and 2 | `re1.md` (3), `re2.md` (3), two the same | Return: order G |
