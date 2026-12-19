@@ -2,7 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
@@ -54,8 +54,30 @@ function repo(t, { omitStaleModule = false } = {}) {
     if (status) { assert.equal(r.stdout, ''); return r.stderr }
     return r.stdout.trim()
   }
-  return { git, write, commit, move, check, stop }
+  return { git, write, commit, move, check, stop, cwd }
 }
+
+test('a job first filed and finished here stops this branch', t => {
+  const { write, commit, check } = repo(t)
+  const extra = '### [BRIEF] Short job\n'
+  write('OUTSTANDING.md', job + extra)
+  commit('file it')
+  write('OUTSTANDING.md', job)
+  write('OUTSTANDING-ARCHIVE.md', old + extra)
+  write(guide, '- [BRIEF] trial\n')
+  assert.match(check(1), /- stale: .*BRIEF/)
+})
+
+for (const open of [true, false]) test(`another topic brought the archive move, merge ${open ? 'open' : 'committed'}`, t => {
+  const { git, move, commit, check } = repo(t)
+  git('switch', '-qc', 'side')
+  move()
+  commit('side finished it')
+  git('switch', '-q', 'topic')
+  git('merge', '--no-commit', '--no-ff', 'side')
+  if (!open) commit('bring side in')
+  assert.match(check(), /note: .*NEW-JOB/)
+})
 
 test('a newly archived job blocks, then a rewrite clears it. An old job only warns', t => {
   const { move, write, check } = repo(t)
@@ -113,7 +135,7 @@ test('merged own section blocks only after tracked edits or new commits, until r
   assert.match(check(1), /- stale: .*block for topic/)
   git('add', 'other')
   const failure = stop(2)
-  assert.match(failure, /rewrite your own handoff section.*Nothing was lost/i)
+  assert.match(failure, /your own handoff block is already on main unchanged, and this branch has gone on — rewrite it for the work in hand\. Nothing was lost\./)
   assert.doesNotMatch(failure, /restore it from the base/i)
   commit('carry on')
   assert.match(check(1), /- stale: .*block for topic/)
@@ -128,6 +150,97 @@ test('merged own section blocks only after tracked edits or new commits, until r
   git('update-ref', 'refs/remotes/origin/main', 'main')
   write('HANDOFF.md', handoff.replace('Waiting for merge', 'Next job'))
   commit('update the section')
+  assert.doesNotMatch(check(), /block for topic/)
+})
+
+test('pushing the next commit does not clear the stop, even with a live job in the body', t => {
+  const { git, write, commit, check } = repo(t)
+  write('HANDOFF.md', handoff.replace('Waiting for merge', '### Done\nSee [NEW-JOB]'))
+  commit('handoff')
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+  write('next', 'work')
+  commit('next')
+  git('update-ref', 'refs/remotes/origin/topic', 'HEAD')
+  assert.match(check(1), /- stale: .*block for topic/)
+})
+
+test('bringing in newer main commits alone is not new work', t => {
+  const { git, write, commit, check } = repo(t)
+  git('update-ref', 'refs/remotes/origin/topic', 'HEAD')
+  git('switch', '-q', 'main')
+  write('new', 'main work')
+  commit('main ahead')
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+  git('switch', '-q', 'topic')
+  git('merge', '--no-ff', '--no-commit', 'main')
+  assert.match(check(), /note: .*block for topic/)
+  write(guide, 'own edit during the merge')
+  assert.match(check(1), /- stale: .*block for topic/)
+  git('restore', guide)
+  commit('sync')
+  assert.match(check(), /note: .*block for topic/)
+})
+
+test('a live job in the heading keeps the section open, including a priority-only job', t => {
+  const { git, write, commit, check } = repo(t)
+  write('HANDOFF.md', handoff.replace('Waiting for merge', '### CHAT 239 — [AL-LOOK] closed; [SEL-JUMP] being planned'))
+  commit('plan')
+  git('update-ref', 'refs/remotes/origin/topic', 'HEAD')
+  git('switch', '-q', 'main')
+  git('merge', '--no-ff', '-qm', 'notes', 'topic')
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+  git('switch', '-q', 'topic')
+  const priority = '- [SEL-JUMP] plan\n'
+  write('OUTSTANDING.md', priority + job)
+  assert.match(check(), /note: .*block for topic/)
+  write('OUTSTANDING.md', job + '### [SEL-JUMP] job\n')
+  assert.match(check(), /note: .*block for topic/)
+  write('OUTSTANDING.md', job + '~~~\n' + priority + '~~~\n- [AL-LOOK] obsolete\n')
+  assert.match(check(1), /- stale: .*block for topic/)
+})
+
+test('only the current block can stop and only with origin/main, even with two merged blocks', t => {
+  const { git, write, commit, check } = repo(t)
+  const both = handoff.replace('## Now\n', '## Now\n<!-- now:side -->\nOld\n<!-- /now -->\n')
+  write('HANDOFF.md', both)
+  commit('two blocks')
+  for (const ref of ['topic', 'side']) git('update-ref', 'refs/remotes/origin/' + ref, 'HEAD')
+  git('switch', '-q', 'main')
+  git('merge', '--no-ff', '-qm', 'notes', 'topic')
+  git('switch', '-q', 'topic')
+  write('tracked-placeholder', 'carry on')
+  commit('new work')
+  assert.match(check(), /note: .*block for topic/)
+  git('update-ref', 'refs/remotes/origin/main', 'main')
+  assert.match(check(1), /- stale: .*block for topic/)
+  write('HANDOFF.md', both.replace('Waiting for merge', 'rewritten'))
+  const out = check()
+  assert.match(out, /note: .*block for side/)
+  assert.doesNotMatch(out, /block for topic/)
+})
+
+test('the block must still exist unchanged on main today, not just at the fork', t => {
+  const { git, write, commit, check } = repo(t)
+  git('update-ref', 'refs/remotes/origin/topic', 'HEAD')
+  git('switch', '-q', 'main')
+  write('HANDOFF.md', handoff.replace('Waiting for merge', 'changed on main'))
+  commit('rewrite')
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+  git('switch', '-q', 'topic')
+  write(guide, 'next')
+  assert.match(check(), /note: .*block for topic/)
+  git('switch', '-q', 'main')
+  write('HANDOFF.md', handoff.replace(/<!-- now:topic -->[\s\S]*<!-- \/now -->\n/, ''))
+  commit('remove block')
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+  git('switch', '-q', 'topic')
+  write(guide, 'again')
+  assert.match(check(), /note: .*block for topic/)
+})
+
+test('a remote tip equal to main does not count as a merged branch note', t => {
+  const { git, check } = repo(t)
+  for (const ref of ['topic', 'main']) git('update-ref', 'refs/remotes/origin/' + ref, 'HEAD')
   assert.doesNotMatch(check(), /block for topic/)
 })
 
@@ -164,7 +277,41 @@ test('Stop sends the fix to the agent, keeps unrelated loss advice, never loops'
   assert.doesNotMatch(message, /restore it from the base|looks lost/i)
   assert.equal(stop(0, '{ "stop_hook_active" : true }'), '')
   write('OUTSTANDING-ARCHIVE.md', job)
-  assert.match(stop(2), /restore it from the base/i)
+  const mixed = stop(2)
+  assert.match(mixed, /restore it from the base/i)
+  assert.doesNotMatch(mixed, /nothing was lost/i)
+})
+
+for (const advice of ['stated nowhere in raptor-port/docs/how-we-work-when-needed.md',
+  'has no line on how-we-work.md pointing to it']) test('Stop pairs stale advice with ' + advice, t => {
+  const { write, stop } = repo(t)
+  const list = ['  - stale: rewrite the line', '  - rulings: ' + advice]
+  for (const loss of [false, true]) {
+    if (loss) list.push('  - inventory: record GONE')
+    write('raptor-port/scripts/docsize.mjs', `console.error(${JSON.stringify(['FAIL — problems:', ...list].join('\n'))});process.exit(1)`)
+    const out = stop(2)
+    assert.match(out, /rewrite the line/)
+    assert.equal(/restore it from the base/i.test(out), loss, out)
+    if (loss) assert.doesNotMatch(out, /nothing was lost/i)
+  }
+})
+
+test('Stop repairs an empty or damaged record and replaces it atomically', t => {
+  const { write, stop, cwd } = repo(t)
+  const file = '.git/claude-stale-notes'
+  write(guide, '- [AL-LOOK] one-off\n')
+  const first = stop()
+  const good = readFileSync(join(cwd, file), 'utf8')
+  for (const damage of [good.trimEnd(), '', 'broken', good + 'extra\n']) {
+    write(file, damage)
+    assert.equal(stop(), first)
+    assert.equal(stop(), '')
+  }
+  const previous = join(cwd, '.git/previous')
+  linkSync(join(cwd, file), previous)
+  write(guide, '- [AL-LOOK] trial\n')
+  assert.equal(stop(), first)
+  assert.equal(readFileSync(previous, 'utf8'), good)
 })
 
 test('Stop holds a crashed document check even without a failure list', t => {
@@ -203,14 +350,16 @@ test('Stop remembers the last shown list across a failed turn and reports a late
 })
 
 async function scan(text, options = {}) {
-  const { checkRules } = await import('./docsize-stale.mjs')
-  return checkRules({
+  const { checkRules, report } = await import('./docsize-stale.mjs')
+  const rules = checkRules({
     pages: new Map([[page, text]]),
     rows: ['| D588 | 5 Oct 26 | [LIVE] | One fix | filed as [AL-LOOK] |',
       '| D589 | 5 Oct 26 | trial | Trial | filed as [LIVE] |'],
     live: new Set(['LIVE']), archived: new Set(['LIVE', 'AL-LOOK', 'OIL-AUTO-REMOVE', 'WARN-WORDS-STANDALONE']),
-    baseLive: new Set(['AL-LOOK']), incoming: new Set(), standing: [], ...options,
+    baseArchived: new Set(['OIL-AUTO-REMOVE', 'WARN-WORDS-STANDALONE']), standing: [], ...options,
   })
+  const { fails, warns } = report(rules, { sections: [], incoming: options.incoming || new Set() })
+  return { ...rules, fails, warns }
 }
 
 test('the old project guide and Scheduler and OIL lines from the two December clean-ups', async () => {
@@ -223,7 +372,7 @@ test('the old project guide and Scheduler and OIL lines from the two December cl
     archived: new Set(['SONNET-WALKER-TRIAL', 'AL-LOOK', 'WARN-WORDS-STANDALONE', 'OIL-AUTO-REMOVE']),
     rows: ['| D588 | 5 Oct 26 | Walk, checks, chores + one trial fix | Sonnet | `OUTSTANDING.md` `[SONNET-WALKER-TRIAL]` (D588) |'],
   })
-  assert.deepEqual(lines.map(l => [l.line, l.ids, l.blocking]), [
+  assert.deepEqual(lines.map(l => [l.line, l.ids, !!l.candidates.length]), [
     [1, ['SONNET-WALKER-TRIAL'], false], [2, ['AL-LOOK'], true],
     [3, ['WARN-WORDS-STANDALONE'], false], [4, ['OIL-AUTO-REMOVE'], false],
   ])
@@ -239,12 +388,15 @@ test('build wording, wrapped statements, range and final cell only, no examples 
 })
 
 test('a live job protects the same work, not another clause. Incoming work cannot block ours', async () => {
-  const { lines } = await scan([
+  const { lines, fails, warns } = await scan([
     '- Not built [AL-LOOK] and [LIVE]', '- [LIVE] not built [D588]', '- Trial [D588, D589]',
     '- Wait until [LIVE] goes live [D588].', '- Wait until [AL-LOOK] is built; [LIVE] stays open.',
     '- [AL-LOOK] not built. [LIVE] stays open.', '- [OIL-AUTO-REMOVE] trial',
-  ].join('\n'), { incoming: new Set(['AL-LOOK']), baseLive: new Set(['AL-LOOK', 'OIL-AUTO-REMOVE']) })
-  assert.deepEqual(lines.map(l => [l.line, l.blocking]), [[5, false], [6, false], [7, true]])
+  ].join('\n'), { incoming: new Set(['AL-LOOK']), baseArchived: new Set() })
+  assert.deepEqual(lines.map(l => l.line), [5, 6, 7])
+  assert.equal(warns.length, 2)
+  assert.equal(fails.length, 1)
+  assert.match(fails[0], /line 7.*OIL-AUTO-REMOVE/)
 })
 
 test('until needs a job or its completion in that clause. Ordinary live wording stays quiet', async () => {
@@ -283,9 +435,9 @@ test('D4233 describes the words being checked, both before and after this job cl
     const { lines } = await scan(text, {
       pages: new Map([[general, text]]), standing: undefined,
       rows: ['| D4233 | 18 Dec 26 | His words | The check | filed as [STALE-LINES-CHECK] |'],
-      baseLive: new Set(['STALE-LINES-CHECK']), archived: new Set(['STALE-LINES-CHECK']),
+      archived: new Set(['STALE-LINES-CHECK']),
     })
-    assert.deepEqual(lines.map(l => [l.line, l.blocking]), [[2, true]])
+    assert.deepEqual(lines.map(l => [l.line, l.ids, l.candidates]), [[2, ['STALE-LINES-CHECK'], []]])
   }
 })
 
@@ -297,5 +449,33 @@ test('job names are not status words. An explicit item or a completion in the wa
     '- [LIVE] is open. This one-off ran already [D588].',
     '- [AL-LOOK] is done. This trial is open [D589].',
   ].join('\n'), { archived: new Set(['OLD-TRIAL', 'AL-LOOK']) })
-  assert.deepEqual(lines.map(l => l.line), [2, 3, 4, 7])
+  assert.deepEqual(lines.map(l => l.line), [2, 3, 4, 8])
+})
+
+test('a named priority item outranks the filing, an archive entry needs a live heading to stay open', async () => {
+  const text = '- A man only standing by is counted; not built — [ALL-AVAIL-STANDBY] [D2614, D1120, D2804, D2858].'
+  const options = {
+    rows: ['| D2858 | 1 Dec 26 | words | rule | filed as [ROUND3-SMALL-BUILDS] |'],
+    archived: new Set(['ROUND3-SMALL-BUILDS']),
+    priority: ['- [ALL-AVAIL-STANDBY] — waiting'],
+  }
+  assert.deepEqual((await scan(text, options)).lines, [])
+  const closed = new Set([...options.archived, 'ALL-AVAIL-STANDBY'])
+  assert.deepEqual((await scan(text, { ...options, archived: closed })).lines[0].ids, ['ALL-AVAIL-STANDBY'])
+  assert.deepEqual((await scan(text, { ...options, archived: closed, live: new Set(['ALL-AVAIL-STANDBY']) })).lines, [])
+})
+
+test('a filing alone gives a note with the job name, including a newly closed trial', async () => {
+  const { warns, fails } = await scan('- Beside the hosting trial [D588].\n- The running Model B trial [D588].')
+  assert.deepEqual(fails, [])
+  assert.equal(warns.length, 2)
+  for (const w of warns) assert.match(w, /finished work \[AL-LOOK\]/)
+})
+
+test('the old Leave War identity is historical only on its own page', async () => {
+  const seam = '.claude/rules/seams/leave-war.md'
+  const text = '| **The Leave War tab** | the SIGNED-IN person (D166 (4); the "View as" person until `[ACCOUNTS]`) |'
+  const { lines } = await scan(text, { pages: new Map([[seam, text], [guide, text]]), standing: undefined,
+    archived: new Set(['ACCOUNTS']) })
+  assert.deepEqual(lines.map(l => l.page), [guide])
 })

@@ -745,7 +745,7 @@ function inventory(allow) {
   const dRange = dNow.length ? `D${Math.min(...dNow)}–D${Math.max(...dNow)}` : 'none'
   const docsLine = `Docs: OUTSTANDING ${liveNowIds.size} items (+${added} −${left.length}${left.length ? (allInArchive ? `, −${left.length} all in ARCHIVE` : ', NOT all in ARCHIVE') : ''})` +
     ` · DECISIONS ${dRange}${dNew.length ? ` (new: ${dNew.map(n => 'D' + n).join(', ')})` : ''}`
-  return { fails, warns, docsLine, live: liveNowIds, archived: new Set(now.arch.map(b => b.id)), baseLive: baseLiveIds }
+  return { fails, warns, docsLine, live: liveNowIds, archived: new Set(now.arch.map(b => b.id)), baseArchived: archivedAtBase }
 }
 
 /* ---------- job 1b: the homes of the rulings (F6) ---------- */
@@ -1591,12 +1591,26 @@ const merging = tryGit('rev-parse', '--verify', '--quiet', 'MERGE_HEAD') !== nul
 const mainNow = ['origin/main', 'main'].map(r => tryGit('rev-parse', '--verify', '--quiet', `${r}^{commit}`)?.trim()).filter(Boolean)
 const mergeHead = merging ? [tryGit('rev-parse', 'MERGE_HEAD')?.trim()].find(h => h && mainNow.some(m => tryGit('merge-base', '--is-ancestor', h, m) !== null)) || null : null
 const atMerge = f => mergeHead ? (tryGit('show', `${mergeHead}:${f}`) || '') : ''
+// Only trace incoming archives for a named, newly archived job. An uncertain origin can only warn.
+function incomingArchives() {
+  if (!BASE || tryGit('show', `${BASE}:${ARCHIVE}`) === null) return null
+  try {
+    const history = git('log', '--first-parent', '--merges', '--format=%P', `${BASE}..HEAD`)
+    const parents = new Set(splitLines(history).flatMap(row => row.split(' ').slice(1)))
+    const file = git('rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD').trim()
+    if (existsSync(file)) for (const tip of splitLines(readFileSync(file, 'utf8'))) if (tip) parents.add(tip)
+    const incoming = new Set()
+    for (const tip of parents) for (const { id } of blocks(git('show', `${tip}:${ARCHIVE}`))) incoming.add(id)
+    return incoming
+  } catch { return null }
+}
+
 /* D4233. Check loaded rules and merged handoff sections on every inventory run. */
 function staleLines() {
   const pages = new Map(st.md.filter(f => f === GUIDE || f.startsWith('.claude/rules/')).map(f => [f, readNow(f)]))
   const rows = identityRows('now').filter(r => r.file.startsWith(FULL_DIR + '/')).map(r => r.line)
-  const incoming = new Set(blocks(atMerge(ARCHIVE)).map(b => b.id))
-  const rules = checkRules({ ...inv, pages, rows, incoming })
+  const rules = checkRules({ ...inv, pages, rows, priority: unfenced(splitLines(readNow(LIVE))) })
+  const incoming = rules.lines.some(l => l.candidates.length) ? incomingArchives() : null
 
   // Same merged remote tips as the old note, one git query for the lot. A local main can
   // support a note only. An unchanged checkout behind the merge commit is not ahead of it.
@@ -1610,14 +1624,17 @@ function staleLines() {
       if (branch && tip !== main) merged.add(branch)
     }
   }
-  const current = remote && tryGit('branch', '--show-current')?.trim()
+  // A push can move our remote tip. Compare the block itself with main as it stands today.
+  const current = tryGit('branch', '--show-current')?.trim()
+  const onMain = new Map()
   let moved = false
-  if (current && current !== 'main' && st.sections.has(current) && merged.has(current)) {
-    const fork = tryGit('merge-base', 'HEAD', 'origin/main')?.trim()
-    const head = tryGit('rev-parse', 'HEAD')?.trim()
-    if (fork && head) moved = fork !== head || !!tryGit('diff', '--name-only', 'HEAD')
+  if (remote && current && current !== 'main' && st.sections.has(current)) {
+    // While bringing main in, its staged changes alone aren't this chat's edits.
+    moved = !!tryGit('rev-list', '--no-merges', '--max-count=1', `${main}..HEAD`) ||
+      !!tryGit('diff', '--name-only', mergeHead || 'HEAD')
+    if (moved) handoffShape(tryGit('show', `${main}:${HANDOFF}`), onMain)
   }
-  return staleReport(rules, { sections: st.sections, before: st.before, merged, current, moved })
+  return staleReport(rules, { incoming, sections: st.sections, before: st.before, merged, current, moved, onMain })
 }
 const stale = staleLines()
 const mergeRows = mergeHead ? [DECISIONS, RULINGS_ARCHIVE, ...(tryGit('ls-tree', '-r', '--name-only', mergeHead, '--', RULINGS_DIR, FULL_DIR) || '').split('\n').filter(f => f.endsWith('.md'))].flatMap(f => rulingRowsIn(f, atMerge(f)).map(r => r.d)) : []
@@ -1638,7 +1655,6 @@ const grewOnMain = f => mainTip && BASE && mainTip !== BASE ? RL.mainGrowth({ ma
 console.log('  room left on the rulings pages (hard limits, D1932):')
 for (const [f, , limit] of PAGE_LIMITS) if (existsSync(join(REPO, f))) console.log(RL.roomLine(f, Buffer.byteLength(readNow(f), 'utf8'), limit, grewOnMain(f)))
 let failures = [...inv.fails.map(f => `inventory: ${f}`), ...hm.fails.map(f => `homes: ${f}`), ...rulings(allow).map(f => `rulings: ${f}`), ...sorted.filter(p => p.strong).map(p => `rulings: ${RL.sortMessage(p)}`), ...pointerFails.map(f => `rulings: ${f}`), ...st.fails.map(f => `structure: ${f}`), ...rd.fails.map(f => `readings: ${f}`), ...walkPictures().map(f => `pictures: ${f}`)]
-failures.push(...stale.fails.map(f => `stale: ${f}`))
 for (const w of [...inv.warns, ...st.warns, ...stale.warns]) console.log(`  note: ${w}`)
 /* the look-only choices this change keeps off the pages (D3241, D3243), named for whoever reads the change: the check
    cannot tell a look from a rule, so the sorting is read by a person */
@@ -1659,10 +1675,12 @@ console.log(`\n${inv.docsLine} · homes ${hm.ok ? 'OK' : 'FAIL'}`)
 console.log(rd.line)
 if (docsizeLine) console.log(docsizeLine)
 
+const onlyStale = failures.length === 0
+failures.push(...stale.fails.map(f => `stale: ${f}${onlyStale ? ' Nothing was lost.' : ''}`))
 if (failures.length) {
   console.error(`\nFAIL — ${failures.length} problem(s):`)
   for (const f of failures) console.error(`  - ${f}`)
-  if (failures.length === stale.fails.length) process.exit(1)
+  if (onlyStale) process.exit(1)
   console.error('\nIf a record was lost, restore it from the base (git show <base>:OUTSTANDING.md) — never "fix" the check.')
   console.error('If the change is deliberate, say so in the commit: Docs-guard-allow: [ITEM-ID] | archive-lines | duplicate-lines | homes | every-chat:D<n> (a ruling that binds every chat, on the general page).')
   console.error(`A rulings map out of step, or a replaced/spent ruling still live: ${MOVER_CMD} fixes both.`)

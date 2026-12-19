@@ -1,12 +1,8 @@
-/* [STALE-LINES-CHECK] D4233, D4238. One finding per loaded statement. This is a prompt to
- * read it, never permission to remove it. No match by job name, dates, branch or neighbouring
- * bullets. No "waiting for approval", "not live", plurals or other synonyms. No ordinary
- * "until", nor an implied dependency ("until then", "once X is built", "until Transfer is
- * built" without an item for Transfer). Only the explicit subjects and verbs below count.
- * Prefer the sentence or semicolon part, then the whole statement. Within each, a direct
- * item wins over indirect filings. A mixed live/finished group is ambiguous and
- * left alone. This can miss a finished job sharing a citation list with unrelated open work.
- * The check cannot tell a historical comparison or a deliberate omission from unfinished work. */
+/* [STALE-LINES-CHECK] D4233, D4238. Named jobs only if any are known in the statement,
+ * nearest part first. Filings alone only warn. Skip mixed live/finished groups. No inferred
+ * jobs from prose or nearby bullets, plurals, synonyms or ordinary "until" (only an explicit
+ * item or the completion phrases below). History and deliberate omissions need human review.
+ * Only our own archive moves or unchanged block on main can stop us. Nothing is deleted. */
 import { createHash } from 'node:crypto'
 import { cellsOf, citesIn, idOf, isRow, statementsOf } from './docsize-rulings.mjs'
 
@@ -18,6 +14,8 @@ const standingRules = [
     reason: 'D595 sets the size of future comparisons too.' },
   { page: '.claude/rules/decisions/leave-war.md', quote: 'on the live app and not on the trial',
     reason: 'D1870 and D1871 record why the pinned row stays despite the measured cost.' },
+  { page: '.claude/rules/seams/leave-war.md', quote: 'the "View as" person until `[ACCOUNTS]`',
+    reason: 'D166 (4) switched to the signed-in person. The row explains who it used to be.' },
   { page: '.claude/rules/decisions/scheduler.md', quote: 'Cross-week dragging is not built and the work is not filed',
     reason: 'D1573 rules it out. D1529 built movement within a week only.' },
   { page: '.claude/rules/decisions/scheduler.md', quote: 'N8 is not built, N33 stays removed',
@@ -29,18 +27,16 @@ const waits = /^(?:it|this|that|(?:that|this|the) (?:job|work|item|change|build|
 
 function tiedJobs(text, cites, filed, live, archived) {
   const known = s => items(s).filter(id => live.has(id) || archived.has(id))
-  const ties = (s, refs) => {
-    const direct = known(s)
-    return direct.length ? direct : [...refs].flatMap(d => filed.get(d) || [])
-  }
-  const fallback = ties(text, cites)
+  const named = known(text)
+  const via = refs => [...refs].flatMap(d => filed.get(d) || [])
+  const fallback = named.length ? named : via(cites)
   const hits = new Set()
   const consider = ids => {
     if (ids.some(id => live.has(id))) return
     for (const id of ids) if (archived.has(id)) hits.add(id)
   }
   for (const part of text.split(/[.;!?](?:\s+|$)/)) {
-    const local = ties(part, citesIn(part).all)
+    const local = named.length ? known(part) : via(citesIn(part).all)
     const jobs = local.length ? local : fallback
     if (status.test(part.replace(/\[[A-Z][A-Z0-9-]+\]/g, ''))) consider(jobs)
     for (const tail of part.split(/\buntil\s+/i).slice(1)) {
@@ -50,10 +46,15 @@ function tiedJobs(text, cites, filed, live, archived) {
       else if (waits.test(clause)) consider(jobs)
     }
   }
-  return [...hits]
+  return { ids: [...hits], named: named.length > 0 }
 }
 
-export function checkRules({ pages, rows, live, archived, baseLive, incoming, standing = standingRules }) {
+export function checkRules({ pages, rows, live: headings, priority = [], archived, baseArchived, standing = standingRules }) {
+  const live = new Set(headings)
+  for (const line of priority) {
+    const id = /^- \[([A-Z][A-Z0-9-]+)\]/.exec(line)?.[1]
+    if (id && !archived.has(id)) live.add(id)
+  }
   const filed = new Map()
   for (const row of rows) if (isRow(row))
     filed.set(idOf(row), items(cellsOf(row).at(-1)).filter(id => live.has(id) || archived.has(id)))
@@ -63,28 +64,31 @@ export function checkRules({ pages, rows, live, archived, baseLive, incoming, st
     const exceptions = standing.filter(e => e.page === page && text.includes(e.quote))
     for (const e of exceptions) dead.delete(e)
     if (exceptions.length || !(status.test(text) || /\buntil\b/i.test(text))) continue
-    const ids = tiedJobs(text, cites, filed, live, archived)
-    if (ids.length) lines.push({ page, line, text, ids, blocking: ids.some(id => baseLive.has(id) && !incoming.has(id)) })
+    const { ids, named } = tiedJobs(text, cites, filed, live, archived)
+    if (ids.length) lines.push({ page, line, text, ids, candidates: named ? ids.filter(id => !baseArchived.has(id)) : [] })
   }
-  return { lines, dead: [...dead] }
+  return { lines, dead: [...dead], live }
 }
 
-export function report({ lines, dead }, { sections, before, merged, current, moved }) {
+export function report({ lines, dead, live }, { incoming, sections, before, merged, current, moved, onMain }) {
   const fails = [], warns = [], keys = []
   for (const { page, quote } of dead) warns.push(`standing rule no longer found in ${page}: "${quote}" — review its entry in docsize-stale.mjs`)
-  for (const { page, line, text, ids, blocking } of lines) {
+  for (const { page, line, text, ids, candidates } of lines) {
     const where = `${page} line ${line} still describes finished work ${ids.map(id => '[' + id + ']').join(', ')}: ${text}`
-    if (blocking) fails.push(`${where} — rewrite the line or list it with its reason in docsize-stale.mjs. Nothing was lost.`)
+    if (incoming && candidates.some(id => !incoming.has(id))) fails.push(`${where} — rewrite the line or list it with its reason in docsize-stale.mjs.`)
     else warns.push(where)
     keys.push(JSON.stringify([page, text, ids]))
   }
   let count = 0
   for (const [branch, text] of sections) {
-    if (!merged.has(branch) || (before.has(branch) && before.get(branch) !== text)) continue
-    const what = `HANDOFF.md ## Now still has a block for ${branch}, which is merged into main`
-    if (branch === current && moved && before.has(branch))
-      fails.push(`${what} — rewrite your own handoff section for the work in hand. Nothing was lost.`)
-    else warns.push(`${what} — the next handoff removes it once its open residue is filed`)
+    const what = `HANDOFF.md ## Now still has a block for ${branch}`
+    if (branch === current && moved && onMain.get(branch) === text &&
+        !items(text.match(/^### .*/m)?.[0] || '').some(id => live.has(id))) {
+      fails.push(`${what} — your own handoff block is already on main unchanged, and this branch has gone on — rewrite it for the work in hand.`)
+    } else {
+      if (!merged.has(branch) || (before.has(branch) && before.get(branch) !== text)) continue
+      warns.push(`${what}, which is merged into main — the next handoff removes it once its open residue is filed`)
+    }
     keys.push(JSON.stringify([branch, text]))
     count++
   }
