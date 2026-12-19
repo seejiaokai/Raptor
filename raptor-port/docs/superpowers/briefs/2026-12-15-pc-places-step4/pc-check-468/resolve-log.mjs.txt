@@ -1,0 +1,25 @@
+// Settle the skill log's clash after bringing main in (chat 468): main's new notes kept where they are, this branch's
+// re-appended after them; this chat's 1547 (main also has a 1547) renumbered to 1553. Run from the repo root.
+import { readFileSync, writeFileSync, copyFileSync } from 'node:fs'
+const f = '.claude/skill-observations/log.md'
+copyFileSync(f, 'D:/raptor-work/468/log-conflicted-backup.md')
+const s = readFileSync(f, 'utf8')
+const m = /^<<<<<<< HEAD\n([\s\S]*?)^=======\n([\s\S]*?)^>>>>>>> origin\/main\n/m.exec(s)
+if (!m) throw Error('no clash found')
+let ours = m[1], theirs = m[2]
+const mine = '### Observation 1547: A fresh chat folder has no packages'
+if (!ours.includes(mine)) throw Error('this chat\'s 1547 not on our side')
+if (/### Observation 1553:/.test(s)) throw Error('1553 already taken')
+ours = ours.replace(mine, () => '### Observation 1553: A fresh chat folder has no packages')
+  .replace('(numbered past 1546, the highest on any open branch)', () => '(numbered past 1546 at first; renumbered from 1547 to 1553 at the merge of main, where another chat\'s 1547 had landed)')
+const joined = theirs.replace(/\n*$/, '\n') + '\n' + ours.replace(/^\n+/, '')
+const out = s.slice(0, m.index) + joined + s.slice(m.index + m[0].length)
+if (/^(<<<<<<<|=======|>>>>>>>)/m.test(out)) throw Error('a mark is left')
+const count = t => (t.match(/^### Observation /gm) || []).length
+const want = count(s.slice(0, m.index)) + count(m[1]) + count(m[2]) + count(s.slice(m.index + m[0].length))
+if (count(out) !== want) throw Error('heading count ' + count(out) + ' expected ' + want)
+const nums = [...out.matchAll(/^### Observation (\d+):/gm)].map(x => x[1])
+const dup = nums.filter((n, i) => nums.indexOf(n) !== i)
+if (dup.length) throw Error('duplicate numbers: ' + dup.join(','))
+writeFileSync(f, out)
+console.log('settled; headings', count(out))

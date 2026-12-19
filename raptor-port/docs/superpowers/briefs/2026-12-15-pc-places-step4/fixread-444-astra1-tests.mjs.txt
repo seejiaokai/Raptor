@@ -1,0 +1,61 @@
+test('Seat1 adopted preview stays reserved until its group ends', async t => {
+  const { pc, root } = fixture(t)
+  process.env.CLAUDE_CODE_HOST_SESSION_ID = 'one'
+  process.env.WALK_BROWSERS = '2'
+  const { releasePort } = await import('file:///D:/raptor-work/444/read-astra1/raptor-port/scripts/pc-record.mjs')
+  reserve(root, 4601, { session:'one' })
+  const a = await directFirst(pc)
+  const b = await launchWalk('http://localhost:4601', engine, {}, pc)
+  assert.equal(walkAddress(b), 'http://localhost:4601')
+  assert.equal(pc.snapshot().held.length, 1)
+  const released = releasePort(4601)
+  if (released) reserve(root,4601,{session:'two'})
+  const ports = pc.snapshot().ports.map(p => p.port).sort()
+  await b.close()
+  let wrong
+  if (released) {
+    const c = await launchWalk('http://localhost:4601',engine,{},pc)
+    wrong = walkAddress(c)
+    await c.close()
+  }
+  await a.close()
+  await pc.endWalk()
+  assert.deepEqual({released,ports,wrong}, {released:false,ports:[4600,4601],wrong:undefined})
+  assert.equal(releasePort(4601), true)
+})
+
+test('Seat1 assertion describing a closed target still fails', t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`
+    import assert from 'node:assert/strict'
+    const {finishWalk}=await import('./scripts/handpass/walk-late.mjs')
+    await open('slow')
+    setTimeout(()=>assert.deepEqual(
+      ['page.click: Target page, context or browser has been closed'], []),10)
+    await finishWalk(0)`, {preload:true})
+  assert.match(r.stderr,/AssertionError/)
+  assert.deepEqual([r.status,passedRuns(root),pc.snapshot().free],[1,0,12],r.stderr)
+})
+
+test('Seat1 an overdue group beside a clean ending is still forced', t => {
+  const { pc, root } = fixture(t)
+  const r = runWalk(`
+    const {finishWalk} = await import('./scripts/handpass/walk-late.mjs')
+    const old = globalThis.setInterval
+    let tick
+    globalThis.setInterval = fn => { tick=fn; return {unref(){}} }
+    const a = await open()
+    globalThis.setInterval = old
+    delete process.env.RAPTOR_WALK_GROUP
+    const other = createPC({sample:async()=>0,busy:async()=>false})
+    await launchWalk(null,{launch:async()=>make('slow')},{},other,
+      async()=>({close:async()=>{}}))
+    pc.now = () => Date.now()+14*60000
+    a.once('disconnected',()=>Promise.reject(
+      Error('page.click: Target page, context or browser has been closed')))
+    void tick()
+    await finishWalk(0)`, {preload:true})
+  assert.match(r.stderr,/booking expired/i)
+  assert.match(r.stderr,/page.click/)
+  assert.deepEqual([r.status,passedRuns(root),pc.snapshot().free],[1,0,12],r.stderr)
+})

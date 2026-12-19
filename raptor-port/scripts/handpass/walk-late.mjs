@@ -3,6 +3,52 @@
 // walk's log and exit status, so step 3 can compare the original logs.
 import { appendFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
+import { bookWalk, ownExclusive, endWalks, walkCrashed, servedBuild, hasWalk } from '../pc-places.mjs'
+
+// End a walk: close its browsers, return its places, then exit with the code
+// (ownership plan R3, D4030). Unlike process.exit with browsers still open,
+// nothing is left holding places, and no line after it runs.
+export async function finishWalk(code) {
+  const final = code ?? process.exitCode ?? 0
+  // A crash while the browsers close must override an earlier success.
+  try {
+    await endWalks(final)
+    // Give Node a turn to report a rejection from the last disconnect.
+    await new Promise(resolve => setImmediate(resolve))
+  } finally { process.exit(walkCrashed() ? (final || 1) : final) }
+}
+
+const addresses = new WeakMap()
+export const walkAddress = browser => addresses.get(browser)
+const rawLaunch = Symbol.for('raptor.bookedLaunch')
+
+export async function launchWalk(base, engine, options, pc, preview) {
+  const launch = engine[rawLaunch] || engine.launch
+  let ticket
+  try {
+    if (process.env.CI === undefined && (hasWalk(pc) || !ownExclusive())) {
+      const port = base ? Number(new URL(base).port) : undefined
+      if (base && !port) throw Error('Specify the reserved preview port.')
+      ticket = await bookWalk(pc, port)
+    }
+    if (!base && ticket?.inherited && process.env.RAPTOR_WALK_PREVIEW === String(ticket.port))
+      base = 'http://localhost:' + ticket.port
+    if (!base) {
+      if (!ticket) throw Error('Set WALK_PORT to the served port inside a heavy run or on GitHub.')
+      const port = ticket.port
+      // With no injected preview, the real one refuses when there is no build (D4030).
+      const server = await ticket.preview(() => preview
+        ? preview({ configFile: false, preview: { port: port || 4600, strictPort: !!port } })
+        : servedBuild(port))
+      if (ticket.port) process.env.RAPTOR_WALK_PREVIEW = String(ticket.port)
+      base = 'http://localhost:' + (server.httpServer?.address().port ?? ticket.port)
+    }
+    const browser = await launch.call(engine, options)
+    addresses.set(browser, base)
+    await ticket?.track(browser, 'disconnected')
+    return browser
+  } catch (e) { ticket?.finish(); throw e }
+}
 
 // Check at each driver's import, even when another driver already loaded
 // this shared module. A stale address can give a clean walk of the wrong build.
@@ -11,6 +57,7 @@ export function walkPreview(defaultPort) {
   const port = WALK_PORT ?? defaultPort
   const help = 'Set HP_URL to a localhost address or run "node scripts/gatelock.mjs port" and set WALK_PORT to the number it gives you (1024–65535).'
   if (HP_URL === undefined) {
+    if (port === 'auto') return null
     if (/^\d+$/.test(port) && Number(port) >= 1024 && Number(port) <= 65535) return 'http://localhost:' + Number(port)
     throw new Error(help)
   }
@@ -30,7 +77,7 @@ const contexts = new WeakSet()
 const readers = new WeakMap()
 const locatorPrototypes = new WeakSet()
 const groups = new Map()
-// M5 will set the real threshold.
+// M5 confirmed 250 ms on the driver alone.
 const limit = Number(process.env.WALK_LATE_MS)
 const limitMs = Number.isFinite(limit) && limit > 0 ? limit : 250
 
@@ -98,7 +145,7 @@ async function picture(page, options, take) {
     const sample = await readPage(page, cutoff => window.__raptorWalkTick?.(cutoff), started)
     const pageMs = sample?.pageMs ?? null, pageRecentMs = sample?.pageRecentMs ?? null
     const folder = dirname(resolve(options.path)), picture = basename(options.path)
-    // Until M5 a slow render alone is not evidence of an overloaded PC.
+    // M5: even unloaded, the page's own tick can exceed 250 ms.
     const late = nodeMs > limitMs
     const group = groups.get(folder) || { total: 0, late: 0, worst: 0 }
     group.total++

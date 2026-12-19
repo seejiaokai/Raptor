@@ -1,0 +1,54 @@
+import {writeFileSync} from 'node:fs'
+import {COPY,S,gl,dash} from './case.mjs'
+export const execArgs=(who,...cmd)=>[gl,'exec',who,'--',...cmd]
+export const holder=owner=>Number(owner.match(/^holder-pid: (\d+)\s*$/m)?.[1])
+export function numeric(k) {
+  if (!/^child-pid: \d+\s*$/m.test(k.ownerCopy('registered'))) k.fail('gate numeric child-pid')
+}
+export async function queued(k) {
+  k.light('B','queued',3)
+  await k.match('queued',/WAIT . unit file waiting for trial-A/,15)
+}
+export async function treeReady(k,name,sec=20) {
+  const tags=[name,name+'-child0',name+'-child1']
+  await Promise.all(tags.map(t=>k.event(t+' START',sec)))
+  await k.gate('ten ticks each',()=>tags.every(t=>k.ticks(t).length>=10),10000)
+}
+export async function bareStop(k,con,seconds) {
+  await k.press(con)
+  const due=Date.now()+10000
+  while (!k.exitLine(con.tag) && Date.now()<due) await k.pause(150)
+  if (!k.exitLine(con.tag)) await k.press(con)
+  await k.exit(con,seconds)
+}
+export function manual(k,bash) {
+  const vars=`RAPTOR_GATE_LOCK=${k.dir}/checks-lock RAPTOR_PC_RECORD=${k.dir}/record RAPTOR_GATE_HISTORY=${k.dir}/heavy-history.jsonl CLAUDE_CODE_HOST_SESSION_ID=trial-A TRIAL_CASE=${k.dir}`
+  const cmd=`node ${gl} exec "trial-A ${dash} ${bash?'bash active':'background'}" -- node ${S}/tick.mjs ${bash?'active 45 0 --tree 2':'bgtick 120 0 --tree 1'}`
+  if (bash) writeFileSync(k.dir+'/exports.sh','unset CI NODE_OPTIONS RAPTOR_GATE_HOLDER RAPTOR_LIGHT_TICKET RAPTOR_WALK_GROUP RAPTOR_WALK_PREVIEW WALK_PORT WALK_BROWSERS CLAUDE_CODE_SESSION_ID RAPTOR_TEST_CPU\nexport '+vars+'\n')
+  const prefix=bash?'source '+k.dir+'/exports.sh &&':vars
+  const log=k.dir+'/logs/manual.txt'
+  k.note((bash?'GIT BASH: (':'HOST BACKGROUND: ')+`cd ${COPY.A} && ${prefix} ${cmd} > ${log} 2>&1`+
+    (bash?`; rc=$?; echo "$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ) EXIT $rc" >> ${log})`:''))
+}
+export async function quiet(k,tags,sec,timerSec) {
+  // The stop must precede expiry. The three seconds of silence can finish later.
+  const timers=timerSec && tags.map(tag=>{
+    const start=k.events().split(/\r?\n/).find(l=>l.slice(25).startsWith(tag+' START '))
+    const pid=Number(start?.match(/ START pid=(\d+)/)?.[1])
+    if (!pid) k.fail('gate missing START '+tag)
+    return {tag,pid,deadline:Date.parse(start.split(' ')[0])+timerSec*1000}
+  })
+  await k.gate('no new ticks for 3s',()=>{
+    if (timers) {
+      const end=k.events().split(/\r?\n/).find(l=>tags.some(t=>l.slice(25).startsWith(t+' END ')))
+      if (end) k.fail('gate natural END '+end)
+      for (const t of timers) if (!t.stopped) {
+        t.stopped=k.gone(t.pid)
+        if (!(Date.now()<t.deadline)) k.fail('gate timer deadline '+t.tag)
+      }
+      if (!timers.every(t=>t.stopped)) return false
+    }
+    const last=tags.map(t=>k.ticks(t).at(-1))
+    return last.every(t=>t && Date.now()-t>=3000) && last.join(' ')
+  },sec*1000)
+}

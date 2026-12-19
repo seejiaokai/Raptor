@@ -1,0 +1,45 @@
+import {writeFileSync} from 'node:fs'
+import {runCase,COPY,dash,tick,drain,unit} from './case.mjs'
+await runCase('D1','staged',{watchdogSec:480,post10:true},async k=>{
+  writeFileSync(k.dir+'/heavy-history.jsonl','{"kind":"pcc-heavy","ms":60000}\n'.repeat(2))
+  k.walk('A','walk',['D','finish','60','count=2','gap=30'],2)
+  await k.event('walk OPEN first-D',90)
+  k.light('B','old-light',18)
+  await k.event('old-light LIGHT START',15)
+  k.npm('B','old-build','run build')
+  await k.pause(5000)
+  k.gl('B','heavy',['exec','pcB '+dash+' stand-in heavy','--kind','pcc-heavy','--',...tick('heavy',60)])
+  await k.match('heavy',drain,30)
+  async function stage(name) {
+    k.ownerCopy('at-'+name)
+    await k.status(name)
+    await k.settle(k.gl('A','for-walk-'+name,['status','--for-walk','1']),20000)
+    k.shot('for-walk-'+name)
+  }
+  await stage('drain')
+  k.walk('A','new-walk',['D','finish','2'])
+  k.npm('A','new-build','run build -- --outDir '+k.dir+'/out')
+  k.npm('A','new-unit',unit)
+  const waiting=/WAIT . (?:walk .+|build|unit file) waiting for pcB . stand-in heavy/
+  await Promise.all(['new-walk','new-build','new-unit'].map(t=>k.match(t,waiting,40)))
+  await k.event('walk OPEN more1-D',60)
+  k.shot('second-open')
+  await k.event('heavy START',180)
+  await stage('run')
+  const commands=['npm run build','npm test -- src/engine/keys.test.ts','node scripts/gatelock.mjs status',
+    'node scripts/gatelock.mjs exec "trial-B '+dash+' check" -- npm test']
+  for (const [i,command] of commands.entries()) {
+    const input=JSON.stringify({tool_name:'PowerShell',cwd:COPY.B,tool_input:{command}})
+    const h=k.node('B','guard-'+i,['../.claude/hooks/push-guard.mjs'])
+    h.proc.stdin.end(input)
+    const [r]=await k.settle(h,15000)
+    k.note('GUARD PowerShell '+command+' exit '+r.code+' '+r.out.join(' '))
+  }
+  await k.settle(k.run('A','git','git',['rev-parse','HEAD']),120000)
+  await k.settle(k.node('A','node',['--version']),120000)
+  await k.settle(k.run('A','tsc','cmd.exe',['/d','/c','npx.cmd tsc --noEmit -p tsconfig.app.json']),120000)
+  await k.status('after-noplace')
+  k.light('A','late-light',3)
+  await k.match('late-light',waiting,20)
+  await k.settle(k.handles,240000)
+})

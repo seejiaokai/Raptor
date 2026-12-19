@@ -1,0 +1,88 @@
+import {mkdirSync,writeFileSync} from 'node:fs'
+import {runCase,variant,full,unit,install,dash,paused,powershell} from './case.mjs'
+import {psArgs,snapshot} from './support.mjs'
+const v=variant('a','b1','b2','c','d','e','f')
+const watchdogSec={a:330,b1:330,b2:330,c:420,d:full()?420:150,e:240,f:360}[v]
+// Prepare before the recorder's first status creates the record.
+function prepare(dir) {
+  const record=dir+'/record'
+  if (v==='a') writeFileSync(record,'file')
+  if (v.startsWith('b')) {
+    mkdirSync(record)
+    writeFileSync(record+'/places.json',v==='b1'?'{"tickets": [ broken':'{"tickets":"broken"}')
+  }
+}
+await runCase('F1',v==='d'&&full()?'d-full':v,{watchdogSec,prepare},async k=>{
+  const lock=k.dir+'/checks-lock'
+  const build=()=>k.npm('A','build','run build')
+  const walk=(copy='A')=>k.walk(copy,'walk',['D','finish','2'])
+  const release=(tag,...args)=>k.settle(k.gl('A',tag,['release',...args]),20000)
+  if (v==='a' || v.startsWith('b')) {
+    if (v==='a') await k.settle(build(),120000)
+    await k.status('damaged')
+    if (v!=='a') {await k.settle(walk(),150000);await k.settle(build(),120000)}
+    await k.settle(k.heavy('A','heavy',3),50000)
+    if (v==='a') await k.settle(walk('B'),150000)
+  } else if (v==='c') {
+    mkdirSync(lock)
+    await k.pause(11000)
+    for (const start of [build,walk,()=>k.npm('A','unit',unit),()=>k.npm('A','install',install)])
+      await k.settle(start(),120000)
+    await release('empty')
+    k.note('NAMES '+k.names(k.dir))
+  } else if (v==='d') {
+    const pid=k.bg('A','paused',process.execPath,paused)
+    await k.match('paused',/TRIAL: numeric registration paused/,20)
+    await k.event('starting START',5)
+    await k.killOnly(pid,/gatelock\.mjs/)
+    const at=Date.now()
+    k.shot('launcher-stopped')
+    k.ownerCopy('starting')
+    await k.status('starting','B')
+    const waiting=k.npm('B','waiting','run build')
+    waiting.stopAtEnd=!full()
+    await k.match('waiting',/WAIT . build waiting for trial-A . starting/,20)
+    await release('plain')
+    await release('early','--force')
+    k.shot('early-force')
+    await k.event('starting END',40)
+    await k.pause(5000)
+    k.mark('timer ended')
+    await k.status('timer-ended')
+    if (full()) {
+      await k.at(at,185)
+      await release('late','--force')
+      await k.settle(waiting,180000)
+    }
+  } else if (v==='e') {
+    const used=new Set((await snapshot(0)).rows.map(p=>p.pid))
+    let id=999991
+    while (used.has(id)||used.has(id+1)) id+=2
+    mkdirSync(lock)
+    writeFileSync(lock+'/owner.txt',`pcB ${dash} dead\nstarted: ${new Date().toISOString()}\nsession: trial-B\nkind: x\nholder-pid: ${id}\nchild-pid: starting\nchild-pid: ${id+1}\n`)
+    await k.settle(walk(),150000)
+    await k.settle(k.heavy('A','next',2),60000)
+  } else {
+    const h=k.heavy('B','holder',45)
+    await k.event('holder START',30)
+    k.run('B','share',powershell,psArgs('hold.ps1',lock+'/owner.txt'))
+    await k.match('share',/ out LOCKED$/m,15)
+    const three=[k.npm('A','build','run build -- --outDir '+k.dir+'/out'),k.npm('A','unit',unit),walk()]
+    k.shot('owner-locked')
+    await k.match('share',/ out UNLOCKED$/m,20)
+    const cmd=k.run('A','inside','cmd.exe',['/d','/k'],{cwd:lock})
+    cmd.proc.stdin.write('cd\r\n')
+    await k.match('inside',/ out .*checks-lock/i,5)
+    await k.settle(h,60000)
+    k.note('NAMES '+k.names(k.dir))
+    k.ownerCopy('after-holder')
+    k.shot('after-holder')
+    await release('plain')
+    k.ownerCopy('after-release')
+    k.shot('after-release')
+    cmd.proc.stdin.end('exit\r\n')
+    await k.gate('inside gone',()=>k.gone(cmd.pid),5000)
+    await k.settle(three,180000)
+    await k.settle(k.heavy('A','next',2),60000)
+  }
+})

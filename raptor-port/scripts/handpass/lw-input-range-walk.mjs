@@ -10,6 +10,7 @@
 import path from 'node:path'
 import { mkdirSync } from 'node:fs'
 import { chromium, webkit, devices } from '@playwright/test'
+import { finishWalk } from './walk-late.mjs'
 
 const PORT = process.env.PORT || 4180
 const OUT = path.resolve(process.env.OUT || 'docs/img/handpass/2026-11-02-input-range/walk')
@@ -230,4 +231,4 @@ for (const [k, f] of [['D', walkD], ['P', walkP], ['M', walkM], ['U', walkU]]) {
 }
 const fails = results.filter(r => !r.ok)
 console.log(`\n${results.length - fails.length}/${results.length} PASS`)
-process.exit(fails.length ? 1 : 0)
+await finishWalk(fails.length ? 1 : 0)

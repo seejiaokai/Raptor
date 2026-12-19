@@ -1,0 +1,59 @@
+import {writeFileSync} from 'node:fs'
+import {read,lines,names,rows,clean} from './support.mjs'
+
+export function timeline(dir,end) {
+  const rec=dir+'/rec/', events=[], add=(t,s)=>events.push([Number(t),s])
+  const {pid}=JSON.parse(read(rec+'case.json')), recorder=JSON.parse(read(rec+'self.json')||'{}').pid
+  const life=rows(rec+'census.jsonl'), alive=new Map(), marks=[]
+  for (const line of [...lines(dir+'/logs/_steps.txt'),...lines(dir+'/events.log')]) {
+    const at=Date.parse(line.split(' ')[0])
+    if (!Number.isFinite(at)) continue // a continuation remains in the original log
+    if (line.includes(' MARK ')) marks.push({t:at,line})
+    else add(at,line.slice(25))
+  }
+  for (const row of [...life,...marks].sort((a,b)=>a.t-b.t)) {
+    const {type,t,pid:id,ppid,line}=row
+    if (line) add(t,line.slice(25)+' alive now (sample): '+[...alive.keys()].join(','))
+    if (type==='BORN') {
+      alive.set(id,row)
+      if (![pid,recorder].includes(ppid)) add(t,`BORN ${id}<${ppid} ${row.createdMs} ${row.name} ${row.cmd}`)
+    }
+    if (type==='GONE') {
+      if (![pid,recorder].includes(alive.get(id)?.ppid)) add(t,'GONE '+id)
+      alive.delete(id)
+    }
+  }
+  for (const file of names(dir+'/ticks')) {
+    const ticks=lines(dir+'/ticks/'+file).map(Number)
+    if (ticks.length) add(ticks[0],`${file} first=${ticks[0]} last=${ticks.at(-1)} count=${ticks.length} maxGap=${ticks.reduce((gap,n,i)=>Math.max(gap,n-(ticks[i-1]??n)),0)}`)
+  }
+  for (const key of ['lock','watch','listen']) for (const r of rows(rec+key+'.jsonl'))
+    if (key!=='watch'||r.type==='rename') add(r.t,key+' '+JSON.stringify(r))
+  let previous
+  for (const {t1,out,err,code} of rows(rec+'status.jsonl')) {
+    let text
+    try {
+      const {held,owner,started,breakable,free,tests,light,tickets}=JSON.parse(out)
+      text=JSON.stringify({held,owner,started,breakable,free,tests,light:light?.map(l=>l.kind),
+        tickets:tickets?.map(({numbers,port,last})=>({numbers,port,last})),err,code})
+    } catch {text=JSON.stringify({code,out,err})}
+    if (text!==previous) add(t1,'STATUS '+text)
+    previous=text
+  }
+  const partial={}
+  function emit(t,name,line) {
+    line=clean(line)
+    if (/WAIT|GRANTED|gatelock:|Heavy hold|Cannot|Retry|uncounted|WRAPPER|EXIT/.test(line))
+      add(t,name+' '+line)
+  }
+  for (const {t,name,text} of rows(rec+'tail.jsonl')) {
+    if (['_samples.txt','_steps.txt'].includes(name)) continue
+    const parts=((partial[name]?.s||'')+text).split(/\r?\n/)
+    partial[name]={s:parts.pop(),t}
+    for (const part of parts) emit(t,name,part)
+  }
+  for (const [name,{t,s}] of Object.entries(partial)) emit(t,name,s)
+  const list=events.sort(([a],[b])=>a-b).map(([t,s])=>new Date(t).toISOString()+' '+s)
+  writeFileSync(dir+'/TIMELINE.txt',[...list,'SURVIVORS '+read(rec+'survivors.json'),
+    ...lines(rec+'gaps.jsonl').map(s=>'GAP '+s),...lines(rec+'errors.jsonl'),end,''].join('\n'))
+}

@@ -320,6 +320,7 @@ jobs:
             !/raptor-port/docs/handpass/
             !/raptor-port/docs/mock/
             !/raptor-port/scripts/handpass/
+            /raptor-port/scripts/handpass/walk-late.mjs
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -353,6 +354,9 @@ jobs:
       - name: Walk trial checks
         working-directory: raptor-port
         run: node --test scripts/ci/walk-trial.test.mjs scripts/ci/walk-send.test.mjs scripts/ci/desktop-only.test.mjs
+      - name: PC bookings and push guard
+        working-directory: raptor-port
+        run: node --test scripts/pc-fixes.test.mjs ../.claude/hooks/push-guard.test.mjs
       # a PR run exists to gate, not to publish — no artifact, no deploy
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3

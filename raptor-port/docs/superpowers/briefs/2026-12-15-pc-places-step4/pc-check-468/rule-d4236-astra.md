@@ -1,0 +1,3 @@
+**For [PC-PLACES] step 4 only, accept a ninth very rare problem - if after Ctrl-C Playwright is still stuck after 60 seconds or Windows refuses to stop the check's command within 2 seconds, the PC counts itself free and another chat's check or walk can start while the first chat's check is still running - and file no fix unless he asks for one, then as a job of its own.**
+
+The agent's reading: accepting the problem means leaving the fix off the list unless he asks for it.

@@ -12,20 +12,21 @@
    the MAIN checkout, and parallel chats (D86) each work in their own
    worktree. Everything here resolves from this file's own location.
 
-     HP_URL   the preview to drive (default http://localhost:4180 — this
-              chat's port under D86; the amendment chat owns 4173)
+     HP_URL or WALK_PORT   this chat's reserved preview
 */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
-import { walkPreview, watchLateness } from './walk-late.mjs'
+import { walkPreview, watchLateness, launchWalk, walkAddress } from './walk-late.mjs'
+// End a walk with await finishWalk(code): it returns the places first (D4030).
+export { finishWalk } from './walk-late.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const ROOT = resolve(HERE, '..', '..')                     // raptor-port/
-// [PC-PLACES] step 2 (D3994, D4000). Keep the Tracker's old preview for earlier walks.
-export const BASE = walkPreview(4180)
+const preview = walkPreview()
+export let BASE = preview
 // No default folder since his D3374 (7 Dec 26) — the old one was a walk folder the project tracks (the Opus read)
 export const SHOTS = process.env.HP_SHOTS
   || (() => { throw new Error("HP_SHOTS is not set: a walk's pictures go to D:/raptor-work/<chat>/walks/<date>-<job>/ (his D3374, raptor-port/docs/walk-scripts.md §5)") })()
@@ -54,9 +55,10 @@ function assertStateOrigin(state) {
 /** Open a browser at a width, sign in, land on the Tracker through its tab.
     who: 'a' admin (ad/a) or 'u' squadron member (us/us). */
 export async function open({ size = DESK, who = 'a', state = null, tracker = true, touch = false } = {}) {
+  if (state && !preview) throw Error('A saved world needs its original address. Set WALK_PORT to its reserved port.')
   if (state) assertStateOrigin(state)
   mkdirSync(SHOTS, { recursive: true }); mkdirSync(OUT, { recursive: true }); mkdirSync(TMP, { recursive: true })
-  const browser = await chromium.launch({ headless: true, ...launchOptions })
+  const browser = await launchWalk(preview, chromium, { headless: true, ...launchOptions })
   const ctx = await browser.newContext({
     viewport: size, ...(state ? { storageState: state } : {}),
     ...(touch ? { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : {}),
@@ -69,6 +71,7 @@ export async function open({ size = DESK, who = 'a', state = null, tracker = tru
   page.on('pageerror', e => errors.push('PAGEERROR ' + e.message))
   page.on('response', r => { if (r.status() >= 400) errors.push('HTTP ' + r.status() + ' ' + r.url()) })
   page.on('dialog', d => { errors.push('NATIVE DIALOG ' + d.type() + ': ' + d.message()); d.dismiss().catch(() => {}) })
+  BASE = walkAddress(browser)
   await page.goto(BASE + '/')
   await page.addStyleTag({ content: '*{scroll-behavior:auto !important}' })
   await login(page, who)
