@@ -21,8 +21,9 @@ check before the clean-up's last 13 lines are done — spent by this job). Astra
 
 ## 2. The stale-lines check
 
-- **How a line is tied to a job:** by an item id it cites, else the item its cited rulings were filed under. The job must
-  be in the archive and not in the backlog; a mix of open and finished jobs is left alone.
+- **How a line is tied to a job:** by the item ids it names; only if it names none, by the items its cited rulings were filed
+  under. The job must be in the archive and open nowhere in the backlog, its priority list included; a mix of open and
+  finished jobs is left alone.
 - **Why not every "until":** 181 loaded statements hold one of his four words. Tying them by ruling alone flagged 34,
   nearly all ordinary rules ("stays until he presses Yes"). So "until" counts only when its own clause waits for a
   finished item, or for it to be built, live, merged or closed.
@@ -34,12 +35,14 @@ check before the clean-up's last 13 lines are done — spent by this job). Astra
 | 1013 | 23 | 11 | 12 | 0 |
 
   Not flagged: lines tied to jobs still open, ordinary "until"s, and lines naming no job. It reminds; it does not
-  replace a clean-up round. Four lines read against their rulings as standing rules are listed in the script with the
-  reason, and How we work's own D4233 line, which quotes the words; a listed quote that leaves its page is itself reported.
-- **What stops a chat:** a line about a job that same branch moved to the archive; its own handoff block, once its work
-  is merged and it works on without rewriting it. Everything else is a note.
+  replace a clean-up round. Six lines read against their rulings as standing rules or history are listed in the
+  script with the reason; a listed quote that leaves its page is itself reported. Of the 12 caught, 11 name their job and
+  would have stopped the chat closing it.
+- **What stops a chat:** a line that itself names a job this branch moved to the archive (not one a merge brought in); its
+  own handoff block, when main holds the same text, the branch has gone on with work of its own, and the block's heading
+  names no job still open. Everything else is a note, and an unsure case too.
 - **At a turn's end** he sees one line with counts, only when the list has changed in that working copy.
-- **On the day it was built:** one rule line (filed in [SPENT-LINES-CLEANUP] (b)) and six handoff blocks.
+- **On the day it was built:** no rule line and six handoff blocks, two of them removed by this job.
 - **The host's fixes to the first build:** a crash of the document check, and input the hook cannot read, had begun to
   pass in silence; both stop or check again, each held by a test.
 
