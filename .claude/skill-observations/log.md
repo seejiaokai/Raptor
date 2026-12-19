@@ -609,3 +609,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** `git grep … $(git for-each-ref …)` failed with "Argument list too long": the repository now has more remote branches than one command line holds. It prints nothing useful, so a chat in a hurry would number past its own branch only and could clash.
 **Suggested improvement:** Pass only the recently changed branches (`--sort=-committerdate --count=80`), or feed the list in batches.
 **Principle:** A check that expands to one argument per branch stops working as branches build up; bound the list or batch it.
+
+### Observation 1576: A side-by-side proof must hold a case for every kind of read, and one with the safety net off
+
+**Status:** OPEN
+**Date:** 20 Dec 26
+**Session context:** chat 482, a check's download made lighter, old and new run side by side
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** proving a replacement gives the same answers
+
+**Issue:** The first comparison matched on 39 rows and looked complete, yet none of the 12 replayed changes touched the kind of file whose contents the new way must fetch while it runs, so that path had never run for real; a blind reader saw it, the host had not. The same run's "connection lost" case showed the check passing a destroyed record, because it took a failed read for an absent file.
+**Suggested improvement:** Before such a run, list each kind of read the new way changes and name the row that exercises it; add one row with any warm-up step left out, and one with the source cut off. When a program starts reading something it may not hold, search it for every place a failed read becomes "nothing there".
+**Principle:** Matching answers prove only the paths the cases took; a replacement's proof starts from the list of what changed underneath, not from a sample of past inputs.

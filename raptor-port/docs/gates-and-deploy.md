@@ -377,10 +377,20 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   reports, and is the one check GitHub can require — required on `main` since 8 Nov 26, his click adding it to the ruleset "main: secrets scan" beside the secrets scan (a workflow `paths-ignore` skips reports nothing, and a required
   check that never reports leaves a pull request waiting for ever). "checks passed" fails if any gate failed or was
   cancelled, or if code changed and no whole gate run passed (a skipped gate reports success, so it is never taken as
-  a pass). **The Docs guard's time limit** is 15 minutes since 10 Dec 26 (his D3487, a one-off; 10 before): its
-  checkout downloads the whole history, walk pictures and all — about 4 minutes, 9 on a slow day — and 4 of about 200
-  runs that week were cut off at 10 while still passing; a run cancelled at the limit is a slow download, not a fault —
-  read its steps' times, then re-run it once (`gh run rerun <run> --failed`). The Docs guard (`docs-guard.yml`) still runs on every PR and every push to `main`, and runs the document check's
+  a pass). **The Docs guard's time limit** rose from 10 to 15 minutes on 10 Dec 26 (his D3487, a one-off).
+  The old checkout included every walk picture. It took 197 to 510 seconds on 19 Dec 26. The lighter one takes about 13 seconds
+  ([DOCS-GUARD-SELFTEST-TIME], chat 482). It keeps the history without old file contents. It leaves PNG, JPG and ZIP
+  files under `raptor-port/docs/` off the disk. Just before the check, `docsize-history.mjs fetch` downloads old
+  documents and the old versions of changed source files together.
+  The gate runs in strict mode (`DOCSGUARD_STRICT=1`). A failed Git read stops it, even if Git never started.
+  "Check every history read" (`docsize-history.mjs prove`) checks Git's own record separately. If that fails, the
+  gate's answer cannot be trusted. Re-run the job once (`gh run rerun <run> --failed`).
+  "On-demand fetches" usually reads 0, even for a source edit. When a change both deletes and adds files, Git may
+  download the deleted files once, in one batch, to look for renames. That includes pictures. For other downloads,
+  check whether `fetch` missed a file the gate now reads. Add it there. A new Git command listing old objects needs
+  `--missing=print` or it may download every old picture one at a time.
+  Adding or moving a walk picture can make the check up to 50 seconds slower, with nothing downloaded.
+  The Docs guard (`docs-guard.yml`) still runs on every PR and every push to `main`, and runs the document check's
   self-test — so a change to that check's own scripts runs `node raptor-port/scripts/docsize-selftest.mjs` (10 to 20
   minutes, in the background with no `timeout` around it: a limit that kills a case's child check reads as that case
   failing, and exit code 124 is the limit, not the script — 9 Nov 26) on the PC before the push, and a new rule gets self-test cases of its own (9 Nov 26: 8 cases red, met only
