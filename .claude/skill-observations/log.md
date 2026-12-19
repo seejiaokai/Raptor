@@ -2059,3 +2059,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The driver deletes every PNG in its output folder at the start of any run unless `SC_KEEP=1` is set — sensible when each run has its own folder, fatal when a runner points every script at one folder. The walker opened each picture as it went and reported PASSes citing about 40 pictures, but only the last script's one picture survived. The host found it only by listing the folder before writing the evidence sheet; the walk had to be re-run from its scripts to get the pictures back.
 **Suggested improvement:** In the walk brief (and walk-scripts.md §5), say: give each script its own picture folder, or set `SC_KEEP=1` when several scripts share one; the walker's report lists the picture count per folder from a directory listing taken after the last script. Better, as a default that costs nothing: change the driver to wipe only the files of the run it is starting (its own name prefix), never the whole folder.
 **Principle:** A clean-up step that deletes by folder is safe only when each run owns its folder; when callers can share it, delete by what the run itself made — and check the deliverable on disk after the run, not from memory of having seen it.
+
+### Observation 1575: A question list waiting two days was half answered already, and one question hid a filed fault
+
+**Status:** OPEN
+**Date:** 2026-12-20
+**Session context:** Chat 483 — ten waiting questions put to the owner from a handoff (numbered past 1574, the highest on any branch)
+**Skill:** brainstorming
+**Type:** open-source
+**Phase/Area:** Before putting questions to the user
+
+**Issue:** Ten drafted questions were ready to send. A fresh reader, sent only because the user asked whether one had checked them, found five already answered by standing rules. Pressing the app turned one recommendation round, and a search of the fault list showed another question's recommended answer contradicted a filed fault, which a later builder would have "fixed" the other way.
+**Suggested improvement:** Before questions go to the user, run three checks on each: is it answered by a standing rule; has the stated behaviour been pressed on the running product, the edge case included; and does the backlog hold a fault that assumes one of the answers. Send only what is left, and list the rest as "your rules already answer these".
+**Principle:** A question costs the reader more than it costs the writer; check it against the rules, the running product and the open fault list before it is asked, not after.
