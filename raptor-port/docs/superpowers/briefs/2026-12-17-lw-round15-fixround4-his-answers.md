@@ -43,3 +43,56 @@ recorded ruling. **Recorded 18 Dec 26 by chat 461 before its handoff (D4172): Q1
   - **The Refresh card (D2405, D2591): named in the handoff as the next job on `claude/msq-s1-guard-340`, after this
     round.** The agent's reading: his "both" covers this too — told to him.
 - Q3 and Q4: not yet answered.
+
+## Q3 — what he asked before answering (20 Dec 26, chat 484)
+
+- *"After these 2 questions are done what's next"* — told the steps after the two answers and the builds' likely order.
+- *"Wait so how is this approved in the first place"* — told: approved before the posting was set (the pictures' own
+  script: the leave first, then the posting), or moved there since (his D1555); the page's step 1 read the wrong way round.
+- *"Actually based on design. Did I say u shouldn't allow leave to be approved after post out delete is set?"* — told:
+  yes, D1545 ("1 yes", 31 Oct 26), an exception the agent suggested to his own D1541; offered keep with A (recommended),
+  keep with B, or drop the rule.
+- *"fable what do u think? should we drop it? and what other areas should we revert? Since some of it is built correct?"*
+  — a fresh Fable (high) asked, blind to the chat's recommendation. Its answer: drop it for a posting whose date has not
+  come, keep every refusal for a man already deleted (about 80% sure); the host checked its main points in the code and
+  changed its own recommendation to the same.
+
+### His answer to Q3
+
+- **20 Dec 26, chat 484:** *"Drop it"* — to "1. Drop it (recommended): a Delete posting works like every other posting
+  until its date comes. 2. Keep, A: the block stays, but this Undo is allowed."
+  - **As it was put to him.** Goes, for a man whose Delete date has not come: the refusal of Approve, Approve all and
+    Auto-approve ("He posts out on 18 Jul: refuse or delete it"), and of Undo and Redo ("Can't undo that — Ranger posts
+    out on 18 Jul…"). Stays: approving leave for a man already deleted is blocked, and so is bringing it back by Undo or
+    Redo; the Delete still clears his leave from its date; every other reason for refusing an approval (a locked week, a
+    medical). Told the catch: "Approve all" includes his days after the date without asking, and the Delete later clears
+    them. Told it rides in the multi-squadron work with a full check; the live app unchanged until his "merge live".
+  - **For the rule lines at the round's end (D4172):** replaces D1545; D1541's reading 1 struck; D1555 and D1447's mark
+    to follow; the page's lines on the Leave War and People & accounts. The plan's §3.6 (the Undo rule for a Delete
+    posting) is overtaken. Fable's list of places and tests to change is in its report to chat 484, the code still to
+    be read whole before the build.
+- *"So it's a job we are doing to drop it later?"* (after Q4 was put) — told: yes, only the decision is saved; the job
+  goes into the first build, finishing the Leave War Undo job, in place of the Q3 fix planned there.
+
+## Q4 — what he asked before answering (20 Dec 26, chat 484)
+
+Put to him as "A with both" (recommended: the warning stays, names the entry, his words kept in the box), "A" as drawn, or
+"B" as today.
+
+- *"Fable what do u think"* — a fresh Fable (medium) asked; not told the chat's recommendation, but it read it in this
+  file, so not blind. Its answer: the warning on the failed entry itself, under its Remarks box, as the grey "Blocked:"
+  note with its reason and next step; the words stay in the box; another entry's save never touches it; decided now, built
+  with the day window (D3027: after the batch is live), before the database step at the latest. About 85% sure of the
+  design, 70% of waiting. The host checked its main points in the code and agrees; put to him so.
+
+### His answer to Q4
+
+- **20 Dec 26, chat 484:** *"Yes later"* — to "1. Yes, later (recommended): the design above, built with the new day
+  window. 2. Yes, now: the same design, built into today's list as part of the Leave War Undo job. 3. B: leave it as today."
+  - **The design as it was put to him:** when an entry's remark can't be saved, (1) the warning sits right under that
+    entry's own Remarks box, not on one line at the foot of the list; (2) it is the grey "Blocked:" note, saying why it
+    failed and what to do next, as his Q2; (3) his words stay in the box so he can try again; (4) saving another entry's
+    remark doesn't touch it — it goes once that entry's remark saves, or he puts the box back to what it was.
+  - **When:** with the new day window (his D3027: after the multi-squadron work is live); if that window isn't ready by
+    the move to the shared database, into today's list first. A drawing shown to him before it is built either way.
+  - **Left behind:** the plan's §3.7 (stage 4, the day's list's line) is not built in round 15.
