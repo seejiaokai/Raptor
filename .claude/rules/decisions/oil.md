@@ -3,7 +3,18 @@ paths:
   - raptor-port/src/**/*Oil*
   - raptor-port/src/leavewar/**
   - raptor-port/src/**/*Avail*
-  - raptor-port/src/**/*Publish*
+  - raptor-port/src/**/*oil*
+  - raptor-port/src/engine/avail.*
+  - raptor-port/src/engine/publish.*
+  - raptor-port/src/state/published-day-logic-neighbour.test.ts
+  - raptor-port/src/ui/avail*.test.tsx
+  - raptor-port/src/ui/unavailedit.test.tsx
+  - raptor-port/src/ui/placeholder*.test.tsx
+  - raptor-port/e2e/*oil*
+  - raptor-port/e2e/geometry.spec.ts
+  - raptor-port/e2e/input-allavail.spec.ts
+  - raptor-port/e2e/lookbanner.spec.ts
+  - raptor-port/scripts/drawcheck/specs/oil-earn-board.mjs
   - raptor-port/e2e/*leavewar*
   - raptor-port/src/ui/board-html.ts
   - raptor-port/src/ui/interactions.ts

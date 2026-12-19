@@ -106,6 +106,43 @@ test('a Tracker job: exactly the general page, design, the Tracker page, the bui
   assert.deepEqual(uncovered, [])
 })
 
+test('D4232: Tracker, OIL and accounts files each bring their own live rules', () => {
+  const paths = file => live(['raptor-port/' + file]).pages.map(p => p.path)
+  const problems = []
+  for (const file of ['e2e/trk-scrollbars.spec.ts', 'e2e/trk-future.spec.ts']) {
+    const pages = paths(file)
+    for (const page of [D + 'tracker.md', S + 'tracker.md']) {
+      if (!pages.includes(page)) problems.push(`${file} misses ${page}`)
+    }
+    if (pages.includes(D + 'scheduler.md')) problems.push(`${file} loads the scheduler`)
+  }
+  for (const file of [
+    'src/engine/oil.ts', 'src/engine/oilev.ts', 'src/engine/avail.ts', 'src/engine/publish.ts',
+    'src/engine/oil.test.ts', 'src/engine/oilev.test.ts', 'src/engine/avail.test.ts', 'src/engine/publish.test.ts',
+    'src/ui/OilConfirm.tsx', 'src/ui/AvailWindow.tsx', 'src/ui/oilconfirm.test.tsx',
+    'e2e/oilwait.spec.ts', 'e2e/oilworkstart.spec.ts', 'e2e/oil-someday-cal.spec.ts', 'e2e/oil-uncancel-load.spec.ts',
+    'e2e/input-allavail.spec.ts', 'e2e/lookbanner.spec.ts', 'e2e/geometry.spec.ts',
+  ]) {
+    if (!paths(file).includes(D + 'oil.md')) problems.push(`${file} misses OIL`)
+  }
+  if (!paths('e2e/onedoor.spec.ts').includes(D + 'people-accounts.md')) problems.push('onedoor misses People & accounts')
+  assert.deepEqual(problems, [])
+})
+
+for (const file of ['app.ts', 'save-note.spec.ts']) {
+  test(`D4232: ${file} brings only Scheduler alongside design`, () => {
+    const { pages } = live(['raptor-port/e2e/' + file])
+    assert.deepEqual(pages.map(p => p.path), [GENERAL, D + 'design.md', D + 'scheduler.md', X], file)
+  })
+}
+
+test('D1973: no Leave War browser test loads Scheduler', () => {
+  const files = execFileSync('git', ['-C', ROOT, 'ls-files', 'raptor-port/e2e/*leavewar*'], { encoding: 'utf8' })
+    .split('\n').filter(f => /\.[cm]?[jt]sx?$/.test(f))
+  assert.ok(files.length > 0)
+  assert.deepEqual(files.filter(f => live([f]).pages.some(p => p.path === D + 'scheduler.md')), [])
+})
+
 test('a schedule-page job: exactly the general page, design, the scheduler page, the build policy', () => {
   const { pages, uncovered } = live(['raptor-port/src/ui/SchedBoard.tsx'])
   assert.deepEqual(pages.map(p => p.path), [GENERAL, D + 'design.md', D + 'scheduler.md', X, U])

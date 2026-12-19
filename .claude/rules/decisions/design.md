@@ -9,6 +9,7 @@ paths:
   - raptor-port/docs/img/**
   - raptor-port/docs/handpass/**
   - raptor-port/e2e/**
+  - raptor-port/scripts/drawcheck/specs/**
 ---
 
 # Screen design — how it works now

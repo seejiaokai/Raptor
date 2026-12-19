@@ -41,6 +41,21 @@ paths:
   - raptor-port/src/state/demosans.test.ts
   - raptor-port/src/state/flyplan*.ts
   - raptor-port/src/state/input*.ts
+  - raptor-port/src/leavewar/groupinput.test.ts
+  - raptor-port/src/leavewar/sans-ahead*.ts*
+  - raptor-port/src/leavewar/sans-before.test.tsx
+  - raptor-port/src/leavewar/sans-shared-cut-guard.test.tsx
+  - raptor-port/e2e/boardside.spec.ts
+  - raptor-port/e2e/consistency-heights.spec.ts
+  - raptor-port/e2e/datecal.spec.ts
+  - raptor-port/e2e/feedback-marks.spec.ts
+  - raptor-port/e2e/geometry.spec.ts
+  - raptor-port/e2e/leavewar.spec.ts
+  - raptor-port/e2e/look-keys.spec.ts
+  - raptor-port/e2e/medical.spec.ts
+  - raptor-port/e2e/sans-unfiled-wrap.spec.ts
+  - raptor-port/scripts/drawcheck/specs/inp-add-right.mjs
+  - raptor-port/scripts/drawcheck/specs/sans-before.mjs
   - raptor-port/e2e/input*.spec.ts
   - raptor-port/e2e/inputs*.spec.ts
   - raptor-port/docs/**/*input*

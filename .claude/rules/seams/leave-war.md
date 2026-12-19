@@ -10,6 +10,9 @@ paths:
   - raptor-port/docs/**/*arch-stack-4*
   - raptor-port/scripts/handpass/lw-*.mjs
   - raptor-port/scripts/handpass/seat-lw-*.mjs
+  - raptor-port/scripts/drawcheck/specs/lw*
+  - raptor-port/scripts/drawcheck/specs/appr-scroll.mjs
+  - raptor-port/scripts/drawcheck/specs/taken-back-sans.mjs
   # the seams where the Leave War meets the rest of the app (widened 24 Sep 26, the spring clean's red team):
   # its architecture below binds these files too, so a session editing them must load it
   - raptor-port/src/main.tsx

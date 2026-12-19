@@ -10,6 +10,9 @@ paths:
   - raptor-port/docs/**/*arch-stack-4*
   - raptor-port/scripts/handpass/lw-*.mjs
   - raptor-port/scripts/handpass/seat-lw-*.mjs
+  - raptor-port/scripts/drawcheck/specs/lw*
+  - raptor-port/scripts/drawcheck/specs/appr-scroll.mjs
+  - raptor-port/scripts/drawcheck/specs/taken-back-sans.mjs
 ---
 # The Leave War — how it works now
 

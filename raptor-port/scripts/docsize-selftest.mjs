@@ -710,6 +710,17 @@ scenario('a seam file that misses its own area', true, c => c.write(LW_SEAM, sea
   const ok = named === 'raptor-port/e2e/new.spec.ts raptor-port/e2e/new2.spec.tsx raptor-port/e2e/sub/leavewar.spec.ts' && !open.length; if (!ok) failed++
   console.log(`${ok ? 'PASS' : 'MISS'}  a browser test that loads no rulings page is named, and only it${ok ? '' : ` — got: ${got.join(' / ')}`}`)
 }
+{ /* D4232: only the Tracker covers the first test. Design covers only the second in this fixture. */
+  const read = f => f === '.claude/rules/decisions/tracker.md' ? seamFile('raptor-port/e2e/trk-*')
+    : f === '.claude/rules/decisions/design.md' ? seamFile('raptor-port/e2e/other.spec.ts') : ''
+  for (const [file, problem] of [['trk-chart.spec.ts', false], ['other.spec.ts', true]]) {
+    const path = 'raptor-port/e2e/' + file
+    const got = RLs.testPageProblems([path], read)
+    const ok = problem ? got.length === 1 && got[0].startsWith(path + ' ') : !got.length
+    if (!ok) failed++
+    console.log(`${ok ? 'PASS' : 'MISS'}  ${file} with only ${problem ? 'design is flagged' : 'the Tracker is covered'}${ok ? '' : ` — got: ${got.join(' / ') || 'no problem'}`}`)
+  }
+}
 scenario('a seam file whose area file still loads on the seam', true, c => { c.write(LW_SEAM, seamFile('raptor-port/src/leavewar/**', 'raptor-port/src/ui/InputsPage.tsx')); c.write(LW_AREA, seamFile('raptor-port/src/leavewar/**', 'raptor-port/src/ui/InputsPage.tsx').replace('its architecture', 'rulings')) }, { mustSay: 'still loads on raptor-port/src/ui/InputsPage.tsx' })
 scenario('a seam file nobody registered', true, c => c.write('.claude/rules/seams/other.md', seamFile('raptor-port/src/other/**')), { mustSay: 'a seam file nobody registered' })
 { /* the paths: matcher, read directly — the globs the rules files use today */

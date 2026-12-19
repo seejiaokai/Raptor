@@ -3,11 +3,15 @@ paths:
   - raptor-port/src/tracker/**
   - raptor-port/docs/tracker/**
   - raptor-port/scripts/tracker/**
+  - raptor-port/e2e/trk-*
+  - raptor-port/e2e/consistency-heights.spec.ts
+  - raptor-port/e2e/datecal.spec.ts
   - raptor-port/docs/**/*tracker*
   - raptor-port/docs/**/*tracker*/**
   - raptor-port/docs/**/*trk*
   - raptor-port/scripts/handpass/trk-*.mjs
   - raptor-port/src/ui/logout.ts
+  - raptor-port/scripts/drawcheck/specs/chat9-tracker.mjs
   # the seams where the Tracker meets the rest of the app (widened 24 Sep 26, the spring clean's red team):
   # its architecture below binds these files too, so a session editing them must load it
   - raptor-port/src/main.tsx

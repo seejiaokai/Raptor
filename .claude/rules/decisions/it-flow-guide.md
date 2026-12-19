@@ -3,7 +3,6 @@ paths:
   - raptor-port/docs/it-flow-guide/**
   - raptor-port/scripts/itflow/**
   - raptor-port/docs/**/*it-flow*
-  - raptor-port/docs/**/*itflow*
 ---
 
 # The IT flow guide — how it works now
