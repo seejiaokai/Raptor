@@ -18,8 +18,28 @@ command -v node >/dev/null 2>&1 || exit 0
 # (Astra, 23 Sep 26). Unparseable input is treated as not active.
 active=$(printf '%s' "$input" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(JSON.parse(s).stop_hook_active===true?"1":"0")}catch{process.stdout.write("0")}})')
 [ "$active" = "1" ] && exit 0
-# Silent and exit 0 whenever every record is accounted for — the common case.
-out=$(node "$script" --inventory 2>&1) && exit 0
+# D4233: check every time. Remember only the last successful list in this worktree,
+# including an empty list, so a returning finding shows again. Only counts go to him.
+if out=$(node "$script" --inventory --stop 2>&1); then
+  line=$(printf '%s\n' "$out" | grep '^stale-notes ') || exit 0
+  read -r tag fingerprint summary <<< "$line"
+  [[ "$fingerprint" =~ ^[0-9a-f]{64}$ ]] || exit 0
+  folder=$(git -C "$dir" rev-parse --absolute-git-dir 2>/dev/null) || exit 0
+  state="$folder/claude-stale-notes"
+  if [ -f "$state" ]; then
+    read -r previous < "$state" || exit 0
+    [ "$previous" = "$fingerprint" ] && exit 0
+  fi
+  printf '%s\n' "$fingerprint" > "$state" || exit 0
+  [ -z "$summary" ] || printf '%s\n' "$summary"
+  exit 0
+fi
+# Only a nonempty list entirely about finished work can omit the usual recovery advice.
+failures=$(printf '%s\n' "$out" | grep -E '^\s+- ')
+if [ -n "$failures" ] && printf '%s\n' "$out" | grep -q '^FAIL ' && ! printf '%s\n' "$failures" | grep -vq '^  - stale: '; then
+  printf '%s\n' "$failures" >&2
+  exit 2
+fi
 {
   echo "BACKLOG GUARD: a filed record in OUTSTANDING.md / OUTSTANDING-ARCHIVE.md / the rulings looks lost, damaged or misfiled — or a document sits where the structure has no place for it (.claude/rules/doc-structure.md)."
   echo "$out" | grep -E '^\s+- |^FAIL'
