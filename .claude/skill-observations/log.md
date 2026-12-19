@@ -518,3 +518,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** The first comparison matched on 39 rows and looked complete, yet none of the 12 replayed changes touched the kind of file whose contents the new way must fetch while it runs, so that path had never run for real; a blind reader saw it, the host had not. The same run's "connection lost" case showed the check passing a destroyed record, because it took a failed read for an absent file.
 **Suggested improvement:** Before such a run, list each kind of read the new way changes and name the row that exercises it; add one row with any warm-up step left out, and one with the source cut off. When a program starts reading something it may not hold, search it for every place a failed read becomes "nothing there".
 **Principle:** Matching answers prove only the paths the cases took; a replacement's proof starts from the list of what changed underneath, not from a sample of past inputs.
+
+### Observation 1577: A fix round that widens a one-line fix into new behaviour earns a new design, or none
+
+**Status:** OPEN
+**Date:** 20 Dec 26
+**Session context:** chat 482, small leftovers of a guard script
+**Skill:** receiving-code-review
+**Type:** open-source
+**Phase/Area:** deciding what to do with a reviewer's finding
+
+**Issue:** A filed fault that could only stop a good change, and had never happened, was given a one-line fix. Two readers found the fix incomplete, and the host ordered a general rewrite of how the guard finds folders. The next two readers found that the rewrite let several kinds of bad change pass that the old code stopped. It was taken out whole.
+**Suggested improvement:** Before ordering a fix for a finding, write its worst outcome beside the worst outcome of getting the fix wrong. Where the fault only stops good work and has never occurred, and the fix touches what stops bad work, leave it and file it. When a second round would widen a small fix, go back to the old code first.
+**Principle:** In a guard, a rare false alarm is cheaper than any new way past it.
