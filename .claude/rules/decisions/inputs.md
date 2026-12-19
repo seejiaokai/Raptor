@@ -56,7 +56,6 @@ paths:
   - raptor-port/e2e/datecal.spec.ts
   - raptor-port/e2e/feedback-marks.spec.ts
   - raptor-port/e2e/geometry.spec.ts
-  - raptor-port/e2e/grouprow.spec.ts
   - raptor-port/e2e/leavewar.spec.ts
   - raptor-port/e2e/look-keys.spec.ts
   - raptor-port/e2e/medical.spec.ts

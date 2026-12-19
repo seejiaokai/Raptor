@@ -9,7 +9,7 @@ check before the clean-up's last 13 lines are done — spent by this job). Astra
 - The OIL page was listed as `*Oil*`, `*Avail*`, `*Publish*`. Matching is by exact capitals, so the app's own `oil.ts`,
   `oilev.ts`, `avail.ts`, `publish.ts` and about thirty tests never loaded it. They do now.
 - The account test `onedoor` and the sign-in, permissions and last-admin files load People & accounts.
-- Measured over every tracked file: 178 files gained a page, one lost one (the Tracker test, the Scheduler's), and no
+- Measured over every tracked file: 177 files gained a page, one lost one (the Tracker test, the Scheduler's), and no
   listing matches nothing.
 - **The host's trim.** Astra's first build gave the sign-in helper every browser test opens (`app.ts`) all six areas,
   about 410,000 characters. The rule applied since: a file loads a page only where a ruling on that page decides something

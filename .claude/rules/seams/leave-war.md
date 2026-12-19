@@ -41,7 +41,7 @@ paths:
 
 Moved whole from `.claude/rules/decisions/leave-war.md` on 7 Nov 26 (the rules-diet plan §2, D1735), so it loads
 with the Leave War's own files and where it meets the rest of the app, while the Leave War's rulings
-(`.claude/rules/decisions/leave-war.md`) load only with its own files.
+(`.claude/rules/decisions/leave-war.md`) load only with the files on its own list.
 
 ## Architecture — moved from `raptor-port/CLAUDE.md` §Architecture rules (24 Sep 26)
 

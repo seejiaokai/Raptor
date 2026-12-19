@@ -51,7 +51,6 @@ paths:
   - raptor-port/src/leavewar/ui/outcomewords.ts
   - raptor-port/e2e/boardside.spec.ts
   - raptor-port/e2e/geometry.spec.ts
-  - raptor-port/e2e/leavewar.spec.ts
   - raptor-port/e2e/*posting*
   - raptor-port/e2e/onedoor.spec.ts
   - raptor-port/e2e/pinchzoom.spec.ts
