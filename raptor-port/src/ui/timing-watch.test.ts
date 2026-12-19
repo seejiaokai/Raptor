@@ -121,6 +121,10 @@ describe('the sign-in', () => {
     timingMark({ kind: 'page', page: 'leavewar', t: 1 })   // the same moment: the landing
     show('leavewar'); at(400); step(3)
     expect(rows()).toEqual(['leavewar first 400'])
+    await0()
+    at(500); timingMark({ kind: 'page', page: 'viewsched', t: 500 })
+    show('viewsched'); at(550); step(3)
+    expect(rows().at(-1)).toBe('viewsched first 50')
     at(60_000); week(); show('viewsched'); step(3)
     expect(signins()).toEqual([])
   })
@@ -297,6 +301,15 @@ describe('the code reads: a hidden tab, a new sign-in, another page\'s download'
   afterEach(() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }) })
   /* the fresh Opus read, F2: a page the app itself changes while the tab is ALREADY hidden (the role check at midnight)
      was timed across the hidden spell — a row of the time the tab stayed behind another */
+  it('returning to a finished page counts the visit without timing the hidden wait', () => {
+    section('inputs'); section('leavewar', false)
+    timingMark({ kind: 'page', page: 'leavewar', t: 0 })
+    setVis('hidden'); show('leavewar'); setVis('visible'); step(3)
+    expect(rows()).toEqual([])
+    timingMark({ kind: 'page', page: 'inputs', t: 100 }); show('inputs'); at(200); step(3)
+    timingMark({ kind: 'page', page: 'leavewar', t: 200 }); show('leavewar'); at(300); step(3)
+    expect(rows().at(-1)).toBe('leavewar again 100')
+  })
   it('a page asked for while the tab is hidden gives no row', () => {
     section('viewsched', false); section('editsched')
     setVis('hidden')

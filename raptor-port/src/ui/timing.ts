@@ -41,8 +41,9 @@ export type TimingMark =
 export type TimingEvent =
   | { kind: 'boot', t: number, behind?: true }
   | { kind: 'first', t: number, screen: 'signin' | 'week', behind?: true }
+  | { kind: 'sessionEnd' }
   | { kind: 'signin', ms: number | null }
-  | { kind: 'page', page: string, first: boolean, ms: number, downloaded: number }
+  | { kind: 'page', page: string, first: boolean, ms: number, downloaded: number | null }
 
 const browserFrame = (f: () => void): void => { if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => f()); else setTimeout(f, 16) }
 let rafFn: (f: () => void) => void = browserFrame
@@ -66,7 +67,20 @@ let pageGen = 0
 let signinGen = 0
 let signinT: number | null = null
 let landing = false
-let seen = new Set<string>(['viewsched'])
+const seen = new Set<string>()
+
+/* The page can survive sign-out while a save waits (chat 481, 20 Dec 26). */
+export function endTimingSession(): void {
+  if (!ON) return
+  pageGen++; signinGen++
+  signinT = null; landing = false; pressT = null
+  seen.clear()
+  for (let i = waiting.length - 1; i >= 0; i--) {
+    const kind = waiting[i].kind
+    if (kind !== 'boot' && kind !== 'first') waiting.splice(i, 1)
+  }
+  sink?.({ kind: 'sessionEnd' })
+}
 
 const sectionOf = (p: string) => (typeof document === 'undefined' ? null : document.getElementById('page-' + p))
 function pageState(p: string): 'shown' | 'failed' | 'waiting' {
@@ -110,16 +124,31 @@ const UNCHANGED_HEADER = 300
    first download were counted against it (chat 481, 19 Dec 26). */
 const TRACKER_FILE = /\/TrackerPage-[\w-]+\.(js|css)$/
 const LEAVE_WAR_FILE = /\/LeaveWarPage-[\w-]+\.(js|css)$/
-function downloadedBetween(page: string, t0: number, t1: number): number {
+/* One guarded reader. Failed responses and Retry's fetches are not in use (chat 481, 20 Dec 26). */
+export function timingRecords(type: 'resource'): PerformanceResourceTiming[] | null
+export function timingRecords(type: 'navigation'): PerformanceNavigationTiming[] | null
+export function timingRecords(type: 'visibility-state'): PerformanceEntry[] | null
+export function timingRecords(type: string): PerformanceEntry[] | null {
+  try {
+    const records = performance.getEntriesByType(type)
+    if (type !== 'resource') return records
+    return (records as PerformanceResourceTiming[]).filter(e => !(e.responseStatus >= 400) && e.initiatorType !== 'fetch')
+  } catch { return null }
+}
+
+function downloadedBetween(page: string, t0: number, t1: number): number | null {
   const own = page === 'tracker' ? TRACKER_FILE : page === 'leavewar' ? LEAVE_WAR_FILE : null
-  if (!own || typeof performance === 'undefined' || !performance.getEntriesByType) return 0
+  if (!own) return 0
+  const records = timingRecords('resource')
+  if (!records) return null
   let b = 0
-  for (const e of performance.getEntriesByType('resource') as PerformanceResourceTiming[]) {
+  for (const e of records) {
     if (!(e.responseEnd >= t0 && e.startTime <= t1)) continue
     let u: URL
     try { u = new URL(e.name) } catch { continue }
     if (u.origin !== location.origin || !own.test(u.pathname)) continue
-    if (e.encodedBodySize > 0 && (e.transferSize || 0) > e.encodedBodySize && e.transferSize !== UNCHANGED_HEADER) b += e.transferSize
+    if (e.transferSize == null || e.encodedBodySize == null || (!e.transferSize && !e.encodedBodySize)) return null
+    if (e.encodedBodySize > 0 && e.transferSize > e.encodedBodySize && e.transferSize !== UNCHANGED_HEADER) b += e.transferSize
   }
   return b
 }
@@ -158,18 +187,21 @@ export function timingMark(m: TimingMark): void {
   const t = fromPress(m.t)
   /* asked for while the tab is hidden (a page the app changes by itself — the role check at midnight): a hidden tab
      draws nothing, so the wait would hold the time it stays hidden — never timed (the fresh Opus read, chat 165, F2) */
-  if (tabHidden()) { pageGen++; signinGen++; if (m.kind === 'signin') seen = new Set(['viewsched']); return }
+  if (tabHidden()) { pageGen++; signinGen++; if (m.kind === 'signin') seen.clear(); return }
   if (m.kind === 'signin') {
     pageGen++                                  // a page wait from before (a sign-out's own move) ends here (F4)
     /* a new sign-in draws every page afresh (a sign-out that could not reload — a save waiting — drew the app again from
        nothing): each page's next open is a first one (the fresh Opus read, chat 165, F3) */
-    seen = new Set(['viewsched'])
+    seen.clear()
     const gen = ++signinGen
     signinT = t
     landing = true
     setTimeout(() => { landing = false }, 0)   // a page asked for in the same task is where the sign-in lands
     emit({ kind: 'signin', ms: null })
-    watch(t, weekState, () => gen === signinGen, ms => emit({ kind: 'signin', ms }))
+    watch(t, weekState, () => gen === signinGen, ms => {
+      seen.add('viewsched')
+      emit({ kind: 'signin', ms })
+    })
     return
   }
   /* a page asked for */
@@ -179,6 +211,9 @@ export function timingMark(m: TimingMark): void {
     timePage(m.page, signinT)                  // that page, from the press
     return
   }
+  /* setPage marks before switching. Even an interrupted wait can leave a page on screen (chat 481, 20 Dec 26). */
+  const leaving = typeof document !== 'undefined' && document.querySelector('section.page.on')?.id.slice(5)
+  if (leaving && leaving !== m.page && pageState(leaving) === 'shown') seen.add(leaving)
   signinGen++                                  // left before the week was drawn: the sign-in is never timed (F3)
   timePage(m.page, t)
 }
@@ -192,22 +227,20 @@ const tabHidden = (): boolean => typeof document !== 'undefined' && document.vis
    Without the browser's earlier states (Safari, Firefox) we cannot tell that it did. */
 function behindAtStart(): boolean {
   if (tabHidden()) return true
-  try {
-    if (typeof performance === 'undefined' || !performance.getEntriesByType) return false
-    return performance.getEntriesByType('visibility-state').some(e => e.name === 'hidden' && e.startTime <= performance.now())
-  } catch { return false }
+  return timingRecords('visibility-state')?.some(e => e.name === 'hidden' && e.startTime <= performance.now()) ?? false
 }
 let behindBeforeFirst = ON && behindAtStart()
 let firstDrawn = false
 let armed = false
+function visibility(): void {
+  if (!tabHidden()) return
+  pageGen++; signinGen++
+  if (!firstDrawn) behindBeforeFirst = true
+}
 function arm(): void {
   if (armed || typeof document === 'undefined') return
   armed = true
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'hidden') return
-    pageGen++; signinGen++
-    if (!firstDrawn) behindBeforeFirst = true
-  })
+  document.addEventListener('visibilitychange', visibility)
   /* first in line for every press (the capture phase, on the window), so its stamp is held before any handler marks */
   addEventListener('click', heard, true)
   addEventListener('keydown', heard, true)
@@ -222,18 +255,36 @@ if (ON) {
  *  own "long task" report — Chromium's; Safari and Firefox give none, and the window says so by name). Started as this
  *  file is read, so it sees the app's own start; `buffered` hands over any the browser kept from before. */
 export const FREEZES = { supported: false, n: 0, total: 0, max: 0, onChange: null as null | (() => void) }
+let observer: PerformanceObserver | undefined
 function watchFreezes(): void {
   const PO = typeof PerformanceObserver !== 'undefined' ? PerformanceObserver : null
   if (!PO || !(PO.supportedEntryTypes || []).includes('longtask')) return
   FREEZES.supported = true
   try {
-    new PO(list => {
+    observer = new PO(list => {
+      if (!ON) return
       for (const e of list.getEntries()) { FREEZES.n++; FREEZES.total += e.duration; FREEZES.max = Math.max(FREEZES.max, e.duration) }
       FREEZES.onChange?.()
-    }).observe({ type: 'longtask', buffered: true })
+    })
+    observer.observe({ type: 'longtask', buffered: true })
   } catch { FREEZES.supported = false }
 }
 if (ON) watchFreezes()
+
+/* No receiver will arrive after the download fails (chat 481, 20 Dec 26). */
+export function stopTiming(): void {
+  ON = false
+  pageGen++; signinGen++
+  waiting.length = 0
+  sink = null
+  observer?.disconnect()
+  FREEZES.onChange = null
+  if (!armed) return
+  document.removeEventListener('visibilitychange', visibility)
+  removeEventListener('click', heard, true)
+  removeEventListener('keydown', heard, true)
+  armed = false
+}
 
 /* ---------------------------------------------------------------------------------------------------------- for tests */
 let markTap: ((m: TimingMark) => void) | null = null
@@ -245,7 +296,7 @@ export function setTimingOnForTest(v: boolean): void {
   markTap = null
   pageGen++; signinGen++
   signinT = null; landing = false
-  seen = new Set(['viewsched'])
+  seen.clear()
   behindBeforeFirst = v && behindAtStart(); firstDrawn = false
   if (v) arm()
 }

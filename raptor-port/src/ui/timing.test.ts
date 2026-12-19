@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { setMarkTapForTest, setTimingOnForTest, timingMark, timingSink, timingSwitch, type TimingEvent, type TimingMark } from './timing'
+import { setFrameForTest, setMarkTapForTest, setTimingOnForTest, timingMark, timingSink, timingSwitch, type TimingEvent, type TimingMark } from './timing'
 import { setPage } from '../state/view'
 
 afterEach(() => { setTimingOnForTest(false); setPage('viewsched') })
@@ -49,6 +49,15 @@ describe('the marks', () => {
     setMarkTapForTest(m => got.push(m))
     setPage('editsched')
     expect(got).toEqual([])
+  })
+  it('off, a page change never reads the clock', () => {
+    setTimingOnForTest(false)
+    let reads = 0
+    setFrameForTest(null, () => ++reads)
+    try {
+      setPage('inputs')
+      expect(reads).toBe(0)
+    } finally { setFrameForTest(null, null) }
   })
 })
 

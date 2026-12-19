@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 /* Escape reached the input and the person window through the bell (chat 481, 19 Dec 26). */
+import './escape'
 import { useState } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { initStore, notify, setSession } from '../state/store'
 import { ARM, armSlot, disarmSlot, setBoardDay, setChgWin, setPage, SBDAY } from '../state/view'
 import { routeKeyDown } from './textedit'
+import { txtGet } from '../engine/slots'
 import { DAYS } from '../engine/data'
 import { HOOKS } from '../engine/hooks'
 import { ensureRowIds } from '../engine/rowids'
@@ -37,6 +39,7 @@ function ring() {
 }
 
 beforeEach(() => {
+  document.addEventListener('keydown', routeKeyDown)
   initStore()
   setSession({ user: 'a', role: 'admin' })
   initWar(memoryBackend())
@@ -44,9 +47,53 @@ beforeEach(() => {
   render(<><BellButton id="notifyBell" /><BellList /></>)
 })
 afterEach(() => {
+  document.removeEventListener('keydown', routeKeyDown)
   cleanup()
   setBellList(false); setInpEdit(null); setAvailWin(null); setChgWin(null); setOilList(null)
   setBoardDay(null); _resetFloatWins(); setSession(null)
+})
+
+it('moving on from the bell lets Escape restore take-off', () => {
+  render(<SchedBoard />)
+  act(() => openScheduler(2))
+  ring()
+  const box = find('#sbBoard input.tm[data-bfld$=".to"]') as HTMLInputElement
+  const old = box.value, saved = txtGet(box.dataset.bfld!)
+  act(() => box.focus())
+  fireEvent.input(box, { target: { value: '23:59' } })
+  esc()
+  expect(box.value).toBe(old)
+  expect(document.activeElement).not.toBe(box)
+  expect(txtGet(box.dataset.bfld!)).toBe(saved)
+  expect(list()).toBeNull()
+})
+
+it('only a new focus outside the bell and Timing closes the list', () => {
+  render(<><TypeLegend /><button className="timing-pill" /><div className="floatwin" data-bystander=""><button /></div></>)
+  fireEvent.click(find('#notifyBell')!)
+  fireEvent.focusIn(document.body)
+  find('.timing-pill')!.focus()
+  find('[data-bystander] button')!.focus()
+  expect(list()).toBeTruthy()
+  const help = find('#inTypeHelp')!
+  act(() => help.focus())
+  expect(list()).toBeNull()
+  fireEvent.click(help)
+  expect(find('#inTypePop')).toBeTruthy()
+  esc()
+  expect(find('#inTypePop')).toBeNull()
+})
+
+it('composing in board remarks keeps the words and the caret', () => {
+  render(<SchedBoard />)
+  act(() => openScheduler(2))
+  const box = find('#sbBoard [data-bfld^="fr:2."]') as HTMLTextAreaElement
+  box.focus()
+  fireEvent.input(box, { target: { value: 'Unfinished' } })
+  expect(esc(true)).toBe(true)
+  expect(fireEvent.keyDown(box, { key: 'Escape', isComposing: true, repeat: true })).toBe(true)
+  expect(box.value).toBe('Unfinished')
+  expect(document.activeElement).toBe(box)
 })
 
 function edit() {
@@ -64,7 +111,6 @@ const repeat = () => fireEvent.keyDown(document.activeElement!, { key: 'Escape',
 it.each(['Edit Schedule', 'board'])('%s keeps a picked seat under a held Escape', page => {
   render(<><SchedBoard /><ChangesWindow /></>)
   if (page === 'board') act(() => openScheduler(1))
-  document.addEventListener('keydown', routeKeyDown)
   try {
     act(() => { armSlot('d:1.0.0'); notify() })
     for (const layer of ['Changes', 'bell', 'both']) {
@@ -86,7 +132,6 @@ it.each(['Edit Schedule', 'board'])('%s keeps a picked seat under a held Escape'
     expect(ARM).toBeNull()
     expect(SBDAY).toBe(page === 'board' ? 1 : null)
   } finally {
-    document.removeEventListener('keydown', routeKeyDown)
     act(() => disarmSlot())
   }
 })
@@ -134,6 +179,10 @@ function checkOrder(selector: string) {
   expect(find(selector), 'first Escape left the older window open').toBeTruthy()
   expect(list()).toBeNull()
   expect(BELLLIST).toBe(false)
+  const allowed = repeat()
+  expect(repeat()).toBe(false)
+  expect(find(selector), 'holding Escape left the older window open').toBeTruthy()
+  expect(allowed).toBe(false)
   esc()
   expect(find(selector), 'second Escape closed the older window').toBeNull()
 }

@@ -20,6 +20,16 @@ const view = (over: Partial<TimingView> = {}): TimingView => ({
 const rowsOf = (v: TimingView) => readoutSections(v).flatMap(s => s.rows.map(r => [r.label + (r.tag ? ' ' + r.tag : ''), r.value]))
 
 describe('the figures, in words', () => {
+  it('a missing body size is not evidence the file was kept', () => {
+    expect(filesOf([{ transferSize: 5300 }])).toMatchObject({ kept: 0, asked: 0, supported: false, sized: false })
+  })
+  it('reports a visit shorter than a minute as such', () => {
+    const v = view()
+    for (const openFor of [5000, 59_999, 60_000]) {
+      v.env.openFor = openFor
+      expect(copyText(v, new Date())).toContain(openFor < 60_000 ? 'App open for: under 1 min' : 'App open for: 1 min')
+    }
+  })
   it('a time is in seconds to one place, and anything under a twentieth of a second reads "under 0.1 s"', () => {
     expect(secs(912)).toBe('0.9 s')
     expect(secs(1700)).toBe('1.7 s')

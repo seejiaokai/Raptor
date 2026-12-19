@@ -326,8 +326,10 @@ export function useFloatWin(opts: {
       const cap = parseFloat(n.style.maxHeight)
       if (b && !b.moved && cap && Math.abs(r.width - b.w) < 1 && Math.abs(r.height - cap) < 1 && b.h > cap) return
       /* a size he chose keeps whether he had moved it */
-      const y = opts.size && b?.moved ? b.y : r.top  // a shorter screen did not move his chosen top
-      live.current.setBox({ x: r.left, y, w: r.width, h: r.height, phone: false, ...(b && b.moved ? { moved: true } : {}) })
+      // A smaller screen does not change his chosen place (chat 481, 20 Dec 26).
+      const x = opts.size && b?.moved ? b.x : r.left
+      const y = opts.size && b?.moved ? b.y : r.top
+      live.current.setBox({ x, y, w: r.width, h: r.height, phone: false, ...(b && b.moved ? { moved: true } : {}) })
     })
     ro.observe(n)
     return () => ro.disconnect()

@@ -6,7 +6,11 @@
 import * as React from 'react'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { initStore as initWar, setRole } from '../leavewar/state/store'
+import { memoryBackend } from '../leavewar/state/storage'
+import { StageBar } from '../leavewar/ui/Chrome'
 import { FloatWin } from './FloatWindow'
 import { makeTimingReadout } from './TimingReadout'
 import type { TimingView } from './timingtext'
@@ -24,8 +28,8 @@ const VIEW: TimingView = {
   env: { browser: { name: 'Chrome', version: '131' }, cores: 4, memGB: 8, screen: '1366×768', window: '1366×657', scale: 1, openFor: 1 },
 }
 let host: HTMLDivElement, root: Root
-beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host) })
-afterEach(() => { act(() => root.unmount()); host.remove() })
+beforeEach(() => { host = document.createElement('div'); host.id = 'timingRoot'; document.body.appendChild(host); root = createRoot(host) })
+afterEach(() => { act(() => root.unmount()); host.remove(); cleanup(); vi.unstubAllGlobals() })
 const draw = (startOpen: boolean) => act(() => root.render(<TimingReadout read={() => VIEW} subscribe={() => () => {}} version={() => 0} startOpen={startOpen} copy={async () => true} now={() => new Date()} />))
 const win = () => document.querySelector('.floatwin.timingwin')
 const pill = () => document.querySelector('button.timing-pill') as HTMLButtonElement | null
@@ -53,6 +57,21 @@ describe('one Escape, one thing — with the keys in the readout', () => {
       act(() => bell.unmount()); bar.remove(); setBellList(false)
     }
   })
+  it('reopening Timing over bidding dates keeps the picked day on Escape', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
+    draw(false)
+    initWar(memoryBackend())
+    setRole('admin')
+    render(<StageBar />)
+    for (const id of ['open-chip', 'od-more', 'od-new-next', 'od-new-day-2026-04-10']) fireEvent.click(screen.getByTestId(id))
+    expect(screen.getByTestId('od-apply').textContent).toBe('Open 10 Apr')
+    fireEvent.click(pill()!)
+    esc(document.activeElement!)
+    expect(screen.queryByTestId('od-apply')?.textContent).toBe('Open 10 Apr')
+    expect(win()).toBeNull()
+    esc(document.activeElement!)
+    expect(screen.queryByTestId('od-apply')).toBeNull()
+  })
   it('a layer opened BEFORE the readout was reopened (OpenDatesSheet\'s calendar shape: window capture, stopPropagation only)', () => {
     draw(false)                         // folded (he folded it, or a phone)
     let calendarOpen = true
@@ -63,7 +82,7 @@ describe('one Escape, one thing — with the keys in the readout', () => {
       act(() => { pill()!.click() })   // the pill stands at z 409, over a Leave War sheet's scrim (79)
       expect(win()!.contains(document.activeElement), 'opened from the pill, the keys are in it').toBe(true)
       esc(document.activeElement!)
-      expect({ calendarOpen, readoutOpen: !!win() }, 'one press, one thing').toEqual({ calendarOpen: false, readoutOpen: true })
+      expect({ calendarOpen, readoutOpen: !!win() }, 'one press, one thing').toEqual({ calendarOpen: true, readoutOpen: false })
     } finally { window.removeEventListener('keydown', layer, true) }
   })
   it('a layer opened AFTER the readout (InputsPage range calendar / TypeLegend shape: window capture, no defaultPrevented check)', () => {

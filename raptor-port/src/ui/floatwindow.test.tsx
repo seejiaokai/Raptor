@@ -9,6 +9,7 @@
    closing; a press brings a window to the front; Escape closes the front one. It closes by its ✕, by Escape, or by the
    button that finishes it — the caller's. Days, the calendars' settings, a day opened on a calendar and the input
    editor on the Inputs page are built on it in the steps that follow; this file is the shell alone. */
+import './escape'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
@@ -267,6 +268,28 @@ describe('dragging', () => {
       parked()
       fireEvent.click(screen.getByTestId('behind'))
       parked()
+    })
+    it('a narrower screen does not replace the chosen left edge', () => {
+      let resized!: () => void
+      vi.stubGlobal('ResizeObserver', class {
+        constructor(cb: () => void) { resized = cb }
+        observe() {}
+        disconnect() {}
+      })
+      const bar = move(1366, 768, 80)
+      fireEvent.pointerDown(bar, { clientX: 50, clientY: 92, pointerId: 2 })
+      fireEvent.pointerMove(bar, { clientX: 950, clientY: 92, pointerId: 2 })
+      fireEvent.pointerUp(bar, { clientX: 950, clientY: 92, pointerId: 2 })
+      expect(win().style.left).toBe('900px')
+      const rect = win().getBoundingClientRect.bind(win())
+      win().getBoundingClientRect = () => ({ ...rect(), width: innerWidth === 800 ? 280 : 300 })
+      vi.stubGlobal('innerWidth', 800)
+      fireEvent.resize(window)
+      expect(win().style.left).toBe('520px')
+      resized()
+      vi.stubGlobal('innerWidth', 1366)
+      fireEvent.resize(window)
+      expect(win().style.left).toBe('900px')
     })
     it('a turn keeps the chosen top when the title still fits', () => {
       move(320, 568, 250)

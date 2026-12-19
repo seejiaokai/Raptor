@@ -1,8 +1,10 @@
 /* first, before any module that reads the browser's store: a preview link's own saved data (his D3356) */
 import './storage/dataspace-boot'
+import './ui/escape'  // before any other keyboard listener (chat 481, 20 Dec 26)
 /* the ?timing freeze counter starts next, before the rest of the app, and asks for any earlier freezes
    the browser kept (D2481). Without the switch it stays off. */
-import { FREEZES, timingMark, timingOn, timingSink, now as timingNow } from './ui/timing'
+import { SIDEWAYS_PHONE } from './ui/navfold'
+import { FREEZES, stopTiming, timingRecords, timingMark, timingOn, timingSink, now as timingNow } from './ui/timing'
 import * as React from 'react'
 import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -32,7 +34,7 @@ import { installRefusalCount } from './powerapps/refusals'
 function BootClawGone(): null {
   useEffect(() => {
     /* the ?timing readout's mark (D2481): the first screen is drawn — the sign-in card, or the week if none was asked */
-    timingMark({ kind: 'first', t: timingNow(), screen: document.getElementById('luser') ? 'signin' : 'week' })
+    if (timingOn()) timingMark({ kind: 'first', t: timingNow(), screen: document.getElementById('luser') ? 'signin' : 'week' })
     dismissBootClaw()
   }, [])
   return null
@@ -44,7 +46,7 @@ function BootClawGone(): null {
    src/boot.ts, in the order it always ran; then the page's own wiring, the probe bridge and the render. */
 async function boot(): Promise<void> {
   /* mark the moment the app's code has loaded and starts, before any start-up work or download (D2481) */
-  timingMark({ kind: 'boot', t: timingNow() })
+  if (timingOn()) timingMark({ kind: 'boot', t: timingNow() })
   /* THE POWER APPS BUILD ([M365-HOSTING-TRIAL]) counts whatever the player's content rules refuse, by kind, for the
      trial walk (powerapps/refusals.ts) — before any fetch here, so a refusal of the sign-in's own file, Microsoft's
      library or the ?timing readout's own file is counted too (T2's code read, 7 Dec 26: Fable F5); in every other build
@@ -63,7 +65,9 @@ async function boot(): Promise<void> {
   paBoot?.catch(() => {})
   /* give sign-in the first request. Only ?timing fetches the readout (D2481), and the app never waits for it.
      Hand it the app's own parts — importing them split the app's first download (the walk of 24 Nov 26, W1). */
-  if (timingOn()) void import('./ui/timingwindow').then(m => m.startTimingReadout({ React, FloatWin, createRoot, phoneLayout, FREEZES, timingSink })).catch(() => { /* a readout that cannot load costs the app nothing */ })
+  if (timingOn()) void import('./ui/timingwindow').then(m => m.startTimingReadout({
+    React, FloatWin, createRoot, phoneLayout, SIDEWAYS_PHONE, FREEZES, timingSink, timingRecords,
+  })).catch(stopTiming)
   setToast(toast)
   HOOKS.toastBatch = toastBatch   // one press, one message — where one press says two true notes ([AMEND-SMALL-SEEN] 1; engine/hooks.ts lists them)
   const { postman } = await bootApp(chooseBackend(), bootPolicyFrom(import.meta.env as any))

@@ -19,6 +19,7 @@ export type ReadoutProps = {
   subscribe: (f: () => void) => () => void
   /** a number that changes whenever what `read` returns may have changed */
   version: () => number
+  session?: () => number
   startOpen: boolean
   copy: (text: string, current: () => boolean) => Promise<boolean>
   now: () => Date
@@ -26,7 +27,7 @@ export type ReadoutProps = {
 
 export function makeTimingReadout({ React, FloatWin }: ReadoutParts): (p: ReadoutProps) => ReactNS.ReactElement {
   const { useEffect, useRef, useState, useSyncExternalStore, createElement: h } = React
-  return function TimingReadout({ read, subscribe, version, startOpen, copy, now: clock }: ReadoutProps) {
+  return function TimingReadout({ read, subscribe, version, session, startOpen, copy, now: clock }: ReadoutProps) {
     useSyncExternalStore(subscribe, version, version)
     const view = read()
     const [open, setOpen] = useState(startOpen)
@@ -34,6 +35,8 @@ export function makeTimingReadout({ React, FloatWin }: ReadoutParts): (p: Readou
        starts, while he types his name in the sign-in card, it is a bystander opened quietly (FloatWindow.tsx). Opened
        from the corner button, it comes forward and takes the keyboard as any window does. */
     const [quiet, setQuiet] = useState(startOpen)
+    const sitting = session?.()
+    const [copyFor, setCopyFor] = useState(sitting)
     const [copied, setCopied] = useState(false)
     /* A COPY THE BROWSER REFUSED SAYS SO under the title until the next press (his look, D2485, option C; Fable's words)
        — or until the window is folded (✕, below): READING D2485, open, not yet put to him */
@@ -56,19 +59,39 @@ export function makeTimingReadout({ React, FloatWin }: ReadoutParts): (p: Readou
       const at = document.activeElement
       if (!at || at === document.body) pill.current?.focus({ preventScroll: true })
     }, [open])
+    const panel = useRef<HTMLDivElement | null>(null)
+    const fold = React.useCallback(() => {
+      copyReq.current++
+      setCopied(false); setRefused(false)
+      foldedByPress.current = true
+      setOpen(false)
+    }, [])
+    /* Keep our place ahead of calendars opened while folded (chat 481, 20 Dec 26). */
+    useEffect(() => {
+      const key = (e: KeyboardEvent) => {
+        if (e.key !== 'Escape' || e.defaultPrevented || e.cancelBubble) return
+        if (!panel.current?.closest('.floatwin')?.contains(document.activeElement)) return
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        fold()
+      }
+      window.addEventListener('keydown', key, true)
+      return () => window.removeEventListener('keydown', key, true)
+    }, [fold])
     if (!open) {
       const last = view.pages[0]
       return h('button', { type: 'button', className: 'abtn timing-pill', ref: pill, onClick: () => { setQuiet(false); setOpen(true) } }, 'Timing' + (last ? ' ' + secs(last.ms) : ''))
     }
     const onCopy = async () => {
       const mine = ++copyReq.current
+      setCopyFor(sitting)
       setCopied(false); setRefused(false)
-      const current = () => mine === copyReq.current
+      const current = () => mine === copyReq.current && sitting === session?.()
       const ok = await copy(copyText(read(), clock()), current)
       if (!current()) return
       if (ok) setCopied(true); else setRefused(true)
     }
-    const body = h('div', { className: 'tm-body' }, readoutSections(view).map(s => h('div', { key: s.head },
+    const body = h('div', { className: 'tm-body', ref: panel }, readoutSections(view).map(s => h('div', { key: s.head },
       h('div', { className: 'tm-h' }, s.head),
       s.empty && h('div', { className: 'tm-empty' }, s.empty),
       s.rows.map(r => h('div', { key: r.key, className: 'tm-r' + (r.gap ? ' tm-gap' : '') },
@@ -76,13 +99,13 @@ export function makeTimingReadout({ React, FloatWin }: ReadoutParts): (p: Readou
         h('b', null, ' ', r.value))))))
     return h(FloatWin, {
       id: 'timing', title: 'Timing', className: 'timingwin',
-      sub: ['This computer only. Shown because the address ends in ?timing', refused && h('span', { key: 'refused', className: 'tm-refused', role: 'status' }, COPY_REFUSED)],
-      onClose: () => { copyReq.current++; setCopied(false); setRefused(false); foldedByPress.current = true; setOpen(false) },
+      sub: ['This computer only. Shown because the address ends in ?timing', copyFor === sitting && refused && h('span', { key: 'refused', className: 'tm-refused', role: 'status' }, COPY_REFUSED)],
+      onClose: fold,
       /* up all session: Escape is its own only with the keys inside it (FloatWindow.tsx bystander — the walk of 24 Nov 26,
          W19 (f), and the code reads of chat 165) */
       bystander: true,
       quietOpen: quiet,
-      tools: h('button', { type: 'button', className: 'abtn', onClick: onCopy }, copied ? 'Copied' : 'Copy all'),
+      tools: h('button', { type: 'button', className: 'abtn', onClick: onCopy }, copyFor === sitting && copied ? 'Copied' : 'Copy all'),
       children: body,
     })
   }

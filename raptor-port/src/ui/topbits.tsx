@@ -75,8 +75,18 @@ export function BellList() {
       if (t && t.closest && (t.closest('.bell-list') || t.closest('.bellbtn'))) return
       closeBellList()
     }
+    /* Only a new focus counts. Safari can leave it behind on a bell press (chat 481, 20 Dec 26). */
+    const focus = (e: FocusEvent) => {
+      const t = e.target
+      if (!(t instanceof Element) || t === document.body || t.closest('.floatwin[data-bystander], .timing-pill')) return
+      down(e)
+    }
     document.addEventListener('pointerdown', down, true)
-    return () => document.removeEventListener('pointerdown', down, true)
+    document.addEventListener('focusin', focus, true)
+    return () => {
+      document.removeEventListener('pointerdown', down, true)
+      document.removeEventListener('focusin', focus, true)
+    }
   }, [open])
   /* Escape reached the editor or person window first (chat 481, 19 Dec 26). Listen before their menus and
      document handlers. On the board, join only when the list opens so the board sees it open first (D2112). */
@@ -85,11 +95,10 @@ export function BellList() {
     if (!listen) return
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || !BELLLIST || e.defaultPrevented || e.cancelBubble) return
-      if (e.isComposing) { e.stopImmediatePropagation(); return }
       if (document.activeElement?.closest('.floatwin[data-bystander]')) return
       e.stopImmediatePropagation()
       e.preventDefault()
-      if (!e.repeat) closeBellList()  // a held Escape stays here (chat 481, 19 Dec 26)
+      closeBellList()
     }
     window.addEventListener('keydown', key, true)
     return () => window.removeEventListener('keydown', key, true)

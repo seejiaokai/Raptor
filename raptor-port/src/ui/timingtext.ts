@@ -23,7 +23,9 @@ export function filesOf(list: { transferSize?: number, encodedBodySize?: number 
   let supported = list.length > 0 && list.every(e => typeof e.transferSize === 'number')
   let bytes = 0, kept = 0, asked = 0, sized = true
   for (const e of list) {
-    const t = e.transferSize || 0, b = e.encodedBodySize || 0
+    if (e.encodedBodySize == null) { supported = false; sized = false; continue }
+    const t = e.transferSize, b = e.encodedBodySize
+    if (t == null) { bytes += b; continue }
     bytes += b
     // With neither figure we know neither the total nor how many were kept (chat 481, 19 Dec 26).
     if (t === 0 && b === 0) { supported = false; sized = false }
@@ -45,7 +47,7 @@ export type Env = {
   openFor: number
 }
 /** `id`: the row's own number, its identity in the list (the same page opened twice is two rows) */
-export type PageRow = { id?: number, name: string, first: boolean, ms: number, downloaded: number }
+export type PageRow = { id?: number, name: string, first: boolean, ms: number, downloaded: number | null }
 export type TimingView = {
   /** the site's first answer, from opening the address (ms), or null where the browser does not say */
   site: number | null
@@ -110,7 +112,7 @@ export function readoutSections(v: TimingView): Section[] {
   const pages: Row[] = v.pages.map((p, i) => ({
     key: 'p' + (p.id ?? 'n' + i),
     label: p.name,
-    tag: p.first ? 'first time' + (p.downloaded > 0 ? ' · downloaded ' + kb(p.downloaded) : '') : 'opened before',
+    tag: p.first ? 'first time' + (p.downloaded == null ? ' · download ' + notGiven(by) : p.downloaded > 0 ? ' · downloaded ' + kb(p.downloaded) : '') : 'opened before',
     value: secs(p.ms),
   }))
   const f = v.freezes
@@ -147,7 +149,7 @@ export function copyText(v: TimingView, when: Date): string {
       out.push(`  ${r.label}${r.tag ? ', ' + r.tag : ''}: ${value}`)
     }
     if (s.head === 'This computer') {
-      out.push(`  App open for: ${Math.max(1, Math.round(v.env.openFor / 60_000))} min`)
+      out.push(`  App open for: ${v.env.openFor < 60_000 ? 'under 1' : Math.round(v.env.openFor / 60_000)} min`)
       out.push(`  Browser window: ${v.env.window} page units`)
       out.push(`  Display scale: ${Math.round(v.env.scale * 100)}% (the screen's own scaling and the browser's zoom together)`)
       const [w, h] = v.env.screen.split('×').map(Number)

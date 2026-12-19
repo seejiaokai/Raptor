@@ -7,7 +7,7 @@
    Written without JSX, and importing nothing the app's first download holds (TimingReadout.tsx's head). */
 import type { createRoot as createRootT } from 'react-dom/client'
 import type { phoneLayout as phoneLayoutT } from './floatwin'
-import type { FREEZES as FREEZEST, timingSink as timingSinkT, TimingEvent } from './timing'
+import type { FREEZES as FREEZEST, timingSink as timingSinkT, timingRecords as timingRecordsT, TimingEvent } from './timing'
 import { makeTimingReadout, type ReadoutParts } from './TimingReadout'
 import { browserOf, filesOf, type Files, type PageRow, type TimingView } from './timingtext'
 
@@ -19,6 +19,8 @@ export type TimingParts = ReadoutParts & {
   phoneLayout: typeof phoneLayoutT
   FREEZES: typeof FREEZEST
   timingSink: typeof timingSinkT
+  timingRecords: typeof timingRecordsT
+  SIDEWAYS_PHONE: string
 }
 
 const PAGE_NAMES: Record<string, string> = {
@@ -38,6 +40,7 @@ const M = {
   signin: null as number | null,
   pages: [] as PageRow[],
   seq: 0,
+  session: 0,
 }
 let version = 0
 const listeners = new Set<() => void>()
@@ -51,6 +54,7 @@ let afterFirst: (() => void) | null = null
 function take(e: TimingEvent): void {
   if (e.kind === 'boot') { M.app = e.t; if (e.behind) M.behind = true }
   else if (e.kind === 'first') { M.first = { screen: e.screen, t: e.t }; if (e.behind) M.behind = true; afterFirst?.(); afterFirst = null }
+  else if (e.kind === 'sessionEnd') { M.session++; M.signin = null; M.pages = [] }
   else if (e.kind === 'signin') M.signin = e.ms
   else {
     const name = PAGE_NAMES[e.page]
@@ -62,17 +66,17 @@ function take(e: TimingEvent): void {
 
 /* ------------------------------------------------------------------------------------------------- read at drawing */
 function appFiles(): PerformanceResourceTiming[] {
-  if (typeof performance === 'undefined' || !performance.getEntriesByType) return []
-  return (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
+  return (records('resource') ?? [])
     .filter(e => { try { const u = new URL(e.name); return u.origin === location.origin && /\.(js|css)$/.test(u.pathname) && !OWN_FILES.test(u.pathname) } catch { return false } })
 }
 /* kept, asked about again, and their sizes: timingtext.ts filesOf (a file told "unchanged" is kept, its size not given) */
 const filesNow = (): Files => filesOf(appFiles())
 function siteAnswered(): number | null {
-  const nav = typeof performance !== 'undefined' && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined : undefined
+  const nav = records('navigation')?.[0]
   return nav && nav.responseStart > 0 ? nav.responseStart : null
 }
 /** the freeze counter, handed over with the rest (startTimingReadout) */
+let records: TimingParts['timingRecords']
 let F: TimingParts['FREEZES'] = { supported: false, n: 0, total: 0, max: 0, onChange: null }
 function readNow(): TimingView {
   const nav = navigator as Navigator & { deviceMemory?: number }
@@ -109,6 +113,7 @@ export async function copyOut(text: string, current: () => boolean): Promise<boo
  *  draw the window. */
 export function startTimingReadout(parts: TimingParts): void {
   const { createRoot, phoneLayout, FREEZES, timingSink } = parts
+  records = parts.timingRecords
   F = FREEZES
   timingSink(take)
   /* a freeze, a file arriving, a resize: each re-draws the window at most twice a second — never on every one, which
@@ -122,7 +127,11 @@ export function startTimingReadout(parts: TimingParts): void {
     const host = document.createElement('div')
     host.id = 'timingRoot'
     document.body.appendChild(host)
-    createRoot(host).render(parts.React.createElement(makeTimingReadout(parts), { read: readNow, subscribe, version: () => version, startOpen: !phoneLayout(), copy: copyOut, now: () => new Date() }))
+    const sideways = typeof matchMedia === 'function' && matchMedia(parts.SIDEWAYS_PHONE).matches
+    createRoot(host).render(parts.React.createElement(makeTimingReadout(parts), {
+      read: readNow, subscribe, version: () => version, session: () => M.session,
+      startOpen: !phoneLayout() && !sideways, copy: copyOut, now: () => new Date(),
+    }))
   }, 0)
   if (M.first) mount(); else afterFirst = mount
 }

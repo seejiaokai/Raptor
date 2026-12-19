@@ -221,24 +221,7 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
   }, [])
 
   useEffect(() => {
-    /* a bystander: only with the keys inside it, and then first of all (`bystander` above). It listens on the window's
-       capture, where several of the app's own layers also close one level on Escape (Leave War's exact-days calendar,
-       Inputs' range calendar, the type legend…) and mark the key used only by stopPropagation — which never stops
-       another listener on the same spot. So: a key one of them already took (`cancelBubble`) is not the readout's, and
-       a key the readout takes reaches no other listener there (stopImmediatePropagation) — one Escape, one thing (the
-       fix read of chat 167, a fresh Opus; TimingReadout-layers.test.tsx) */
-    const onBystanderKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || e.cancelBubble || e.isComposing) return
-      const n = el.current
-      if (!n || !n.contains(document.activeElement)) return
-      e.preventDefault()
-      e.stopImmediatePropagation()
-      closeRef.current()
-    }
-    if (bystander) {
-      window.addEventListener('keydown', onBystanderKey, true)
-      return () => window.removeEventListener('keydown', onBystanderKey, true)
-    }
+    if (bystander) return  // Timing listens even while folded (chat 481, 20 Dec 26).
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented || frontWin() !== id) return
       const at = document.activeElement as HTMLElement | null
@@ -247,14 +230,6 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
          back on Escape). A BUTTON behind that still holds the keys owns no Escape (F7 of the 3 Nov 26 re-check: with the
          month's arrow last pressed, Escape did nothing, the window staying up); the window in front closes. */
       if (!inWindow && at && at !== document.body && (/^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName) || at.isContentEditable)) return
-      /* A held Escape closed the next window too (chat 481, 19 Dec 26).
-         Stop repeats before the editor behind can take them. */
-      if (e.repeat) {
-        if (at?.closest('.floatwin[data-bystander]')) return
-        e.preventDefault()
-        e.stopImmediatePropagation()
-        return
-      }
       /* ONE ESCAPE, ONE WINDOW (F2 of the re-check): the key is marked used, so the window that comes to the front as
          this one goes does not take the same press and close too — the input's window behind the day closed with what
          was typed in it. Every window here asks `defaultPrevented` first. */
@@ -262,14 +237,8 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
       e.stopPropagation()
       closeRef.current()
     }
-    const onRepeat = (e: KeyboardEvent) => { if (e.repeat) onKey(e) }
-    window.addEventListener('keydown', onRepeat, true)
     window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onRepeat, true)
-      window.removeEventListener('keydown', onKey)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `el` is the window's own element, fixed for its life
+    return () => window.removeEventListener('keydown', onKey)
   }, [id, bystander])
 
   return (

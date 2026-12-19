@@ -12,7 +12,7 @@ import { signIn, sessionFor } from '../state/accounts'
 import { resetSession, notify } from '../state/store'
 import { setPage } from '../state/view'
 import { takeReopen } from './pagedownload'
-import { timingMark, now as timingNow } from './timing'
+import { timingOn, timingMark, now as timingNow } from './timing'
 import { SaveBand, useBandUp } from './SaveStatus'
 import { signInWaitsForReload } from './logout'
 import { whoKey } from '../state/docs'
@@ -29,7 +29,7 @@ export function Login() {
     const r = signIn(user, pass)
     if (r.kind === 'bad') { setErr('Incorrect username or password.'); return }
     /* the ?timing readout's mark (D2481): sign in pressed and accepted — nothing at all without the switch */
-    timingMark({ kind: 'signin', t: timingNow() })
+    if (timingOn()) timingMark({ kind: 'signin', t: timingNow() })
     setErr('')
     /* sign-out's reload still held for a warning to be read (ui/logout.ts, his D3459): the page reloads FIRST and nobody
        is let in on this one, which still holds the last person's squadron (the security read of 11 Dec 26 — R2). The
