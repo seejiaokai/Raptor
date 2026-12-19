@@ -19,13 +19,13 @@ Loads with any IT flow guide file. Each line is a rule as it stands, its rulings
 - The schedule's two editing modes and when to use each: the Scheduler Board — one day, more functions for a day — and Edit Schedule's week — the big picture, smaller edits [D416].
 - What happens by itself: for one action (one input filed, and each other that spreads the same way) every place that changes with nobody touching it, and what it shows there; screens, not the rules' arithmetic [D415, D410].
 - The Leave War's flow, in his order: the admin creates the period, opens its dates for bidding; members bid; he closes the bids, then decides them (his best order), and texts the squadron; members edit remarks at any time; later changes mainly by the member through inputs; the admin may still edit on the war, as he sees everything there at once [D413, D1177, D1225, D1208].
-- The Leave War's manning, set up and customised — where the rows come from, how an admin adds, changes or removes one, what the grid shows after — as screens, not the count's arithmetic; his "All I can think of" closed his list for now; the agent still adds what else it finds [D417, D412, D414].
+- Show how the Leave War's manning is set up and customised — where the rows come from, how an admin adds, changes or removes one and what the grid shows after. Show screens, leave out the count's arithmetic and add what else the agent finds [D417, D412, D414].
 - The Tracker in full: making a flow chart (each tool and what it does, joining events, editing an event's details), how a member updates it and what he sees, every other way to update, what it refuses (an NA cannot have fails), making students and courses, export and import, and what else the agent finds [D414].
 - Each stage, step and way drawn is checked in the running app first [D414, D415, D416]; a Leave War stage the app does differently from his description is put to him, never drawn over [D413, D1177, D1225].
 - Re-shot and rebuilt only when he says so — not after each app change, not on a schedule; a changed screen it pictures files and re-shoots nothing by itself (a closing report may say once that it shows an older screen); refreshes already filed wait for his word too [D403].
 
 ## Settled
-- The deck and PDF of 29 Sep 26 — its two-slide sample a spent one-off, not a standing rule; what changed since (the Leave War's stages among it) waits on `[ITFLOW-OIL-RESHOOT]`; re-shooting: `raptor-port/docs/it-flow-guide/README.md` §Remaking it after a screen changes [D410, D411, D403].
+- Changes since the deck and PDF of 29 Sep 26, including the Leave War's stages, wait for his word on `[ITFLOW-OIL-RESHOOT]`. See `raptor-port/docs/it-flow-guide/README.md` §Remaking it after a screen changes [D410, D411, D403].
 
 ## From other areas
 - The Leave War's (stages and open dates, a closed day's bid, Inputs-page leave, notices, full editing): D1177, D1225, D1166, D1208, D1724, D2888, D418.
