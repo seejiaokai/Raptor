@@ -475,6 +475,12 @@ Told to him by chat 475 before any walking. Every §7.11 lesson is marked APPLIE
 5. **After the walk -** Opus records actual completed cases, open cases, findings by source and unique walker, pictures inspected, time and re-checks in the ledger before the closing report. Reconsider the size after any fault or MISSING row. Include the Model B tally where still applicable. No new ledger entry has been made during this read-only assignment.
 
 
+### Looked at again after the twelve findings (chat 481, 19 Dec 26)
+
+The size stands: 51 scenarios, 49 walkable here (C25 and C26 need the Power Apps site). Two things change.
+- **When:** twelve of the 49 (C3, C4, C8, C17, C18, C20, C31, C33, C35, C39, C41, C47) cover what the fixes will change, so the host proposes fixing first and walking the fixed build once, rather than walking them twice. For his go.
+- **How long:** line 4's 4–6 hours was an estimate with no run behind it. Measured since: Astra walked 20 scenarios in about 25 minutes; the ledger's Sonnet walkers took about 40–50 minutes each. Four side by side, 10 to 15 scenarios each: about an hour, and about half an hour for the host to open the pictures and reproduce what they find.
+
 ## The combined scenario list (Astra's and Fable's, each blind)
 
 51 scenarios, C1–C51, in `../superpowers/briefs/2026-12-18-timing-readout-combined-scenarios.md` §1. Its §5 lists the statements in the two lists to correct before any walker's brief, and 12 cases neither list made explicit. A suspected fault from reading, to be walked (C47): the app turns text selection off everywhere (`src/ui/scheduler/00-foundation-login.css`) and the readout does not turn it back on (`src/ui/timing.css`), so selecting the readout's text by hand after a refused Copy may not work.
@@ -498,11 +504,32 @@ Pictures in `D:/raptor-work/475/walks/2026-12-18-timing-readout/`; the few that 
 
 ## What the walk found, and each disposition
 
-### Astra's walk (chat 475, 19 Dec 26) — not yet reproduced by the host
+### The host's reproduction of Astra's findings (chat 481, 19 Dec 26) — all twelve reproduce, and X3
+
+Astra's own routes re-run by the host on a fresh build of the branch with `main` in it (no app file differs from the build Astra walked), the figures read from each run's record and the deciding pictures opened. Scripts, pictures and logs: `D:/raptor-work/481/walks/2026-12-19-timing-repro/`; three side-by-side sheets kept in `kept/2026-12-18-timing-readout/`.
+
+| ID | What the host's own run showed | Finding? |
+|---|---|---|
+| C3 | With the bell's list open over an input being typed, Escape put up "This input has unsaved changes. Close it and lose them?" and the list stayed; the words survived. The same on the published app with the readout off | Yes — an older fault, on `main` today |
+| C4 | With the bell's list open over the Leave War person window, Escape closed the person window and the list stayed. The same on the published app | Yes — an older fault, on `main` today |
+| C8 | `?return=/help?timing` and `?return=/help?timing=1&x=2` drew the readout, desktop and phone; no switch at all stayed off | Yes |
+| C17 | Phone 390, 20 visits, signed out with a save refused: the readout started 8px from the top, over Retry; a tap at Retry's centre folded the readout, 0 save attempts. 320×568 after 6 visits: the tap landed on the title bar, 0 attempts | Yes |
+| C18 | The same on the board: band to y112, readout from y93; the tap on Retry landed on the readout's bar, 0 attempts | Yes |
+| C20 | Tab behind another from 323 ms to 3,133 ms: "App loaded at 3.3 s", "Sign-in shown at 3.4 s", as if the computer were slow | Yes |
+| C31 | Chart held back: "Tracker 3.4 s" reported over a blank chart, the chart drawn at 3,971 ms. Not held: no gap. Controlled, not met naturally | Yes, controlled — see also the claw fault below |
+| C33 | Tracker alone 120 KB; with an unrelated 100 KB script fetched during its wait, 220 KB. Controlled | Yes, controlled |
+| C35 | Files of 130 and 430 bytes read "0 KB"; 3,796 bytes beside one of unknown size read "2 · 4 KB", nothing said of the unknown. Controlled | Yes, controlled |
+| C39 | Phone: 1 March picked in Open for bidding, then a tap on the Timing button: the sheet closed, the readout did not open, the date was gone on reopening. Desktop: the date stayed | Yes |
+| C41 | 320×568 after 6 visits: the open readout covered Show All's Close and search box; the tap folded the readout, Show All and its filter stayed. Fewer rows: Close in the clear | Yes, recoverable |
+| C47 | Copy refused: a mouse drag and a phone hold-and-drag over the rows selected nothing, so "select the rows and copy them by hand" cannot be done | Yes |
+| X3 | With the browser's 250-entry list full, the Tracker's 123 KB came down and the readout said nothing of it: "14 · 691 KB" before and after | Yes, controlled |
+| Claw | `src/ui/Shell.tsx` waits for `#trk-nocourse`; the empty Tracker carries only `data-testid="trk-nocourse"` (`src/tracker/App.jsx`), and `pageload.test.tsx` repeats the wrong name. Read in the code; its walk is C31's | Yes — an older fault, on `main` today |
+
+### Astra's walk (chat 475, 19 Dec 26)
 
 Astra (high) walked its own brief (`D:/raptor-work/475/astra-walk/brief.md`): 20 of the 51 scenarios plus its own cases, in its own world (the branch's build, fresh storage per scenario, Chromium desktop 1366x768, touch 390x844 and 320x568, WebKit). Pictures: `D:/raptor-work/475/walks/2026-12-18-timing-readout/astra/pics/`. Two earlier starts were stopped by a Windows sandbox error before reading anything (no evidence; kept as `report-blocked-1.md`, `-2.md`).
 
-**Every FAIL below is Astra's until the host reproduces it (D4003).** The host has opened one deciding picture so far: C17's `astra-tall/astra-B1-20-P-108-login.png` — on the phone, after about 20 visits, the untouched readout covers the whole sign-in screen and its Retry; only the band's amber edge shows.
+**Every FAIL below was reproduced by the host on 19 Dec 26 (chat 481, above; D4003).** Chat 475 had opened one deciding picture: C17's `astra-tall/astra-B1-20-P-108-login.png` — on the phone, after about 20 visits, the untouched readout covers the whole sign-in screen and its Retry; only the band's amber edge shows.
 
 Also found, by Astra's script repair (round 3), in the app and on `main` since 3 Nov 26: the Tracker's loading claw waits for `#trk-nocourse` (`src/ui/Shell.tsx`), but the empty Tracker marks itself `data-testid="trk-nocourse"` (`src/tracker/App.jsx`), so the claw stays about 3 s over a ready "No course yet" screen, and the readout's Tracker time is about 3 s too long.
 

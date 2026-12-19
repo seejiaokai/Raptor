@@ -583,3 +583,29 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** In the step before, a reader told not to open the writer's report still met it in a search and had to throw its read away. This time each reader had its own exported copy, as two commits (before, after), with the writer's files and the host's handoff block left out; neither reader reported any exposure. Git's automatic housekeeping failed in the fresh copies until it was switched off there, and "open nothing under the job's folder" had to exempt the copy itself.
 **Suggested improvement:** Make the copy script a committed one (`mkcopy.sh` of this job is a start): base commit, change commit, named files left out, housekeeping off, the brief's paths filled in.
 **Principle:** Enforce blindness by what the reader can reach, not by asking it not to look.
+
+### Observation 1573: The rulings map cannot be rebuilt until the merge of main is committed
+
+**Status:** OPEN
+**Date:** 19 Dec 26
+**Session context:** chats 480 and 481, main brought into a branch whose only rulings clash was the map
+**Skill:** New skill candidate: bringing-main-in
+**Type:** internal
+**Phase/Area:** shipping-steps.md, the merge's settle step
+
+**Issue:** With every clash settled, `backlog-archive.mjs --rulings` refused and put every file back, over two archived items whose wording main had already accepted in its own commits. Those exceptions are read from commits, so they count only once the merge is committed; committed first, the same command ran clean. Both chats met it and had to work it out.
+**Suggested improvement:** In shipping-steps.md step 2: where git merged the rulings files cleanly and only the map clashes, take main's side of the map, commit the merge, then run `--rulings` and commit the map by itself.
+**Principle:** A check that reads accepted exceptions from history cannot pass on work that is not in history yet; say which step comes first.
+
+### Observation 1574: The log's "search every branch" command no longer fits on this PC's command line
+
+**Status:** OPEN
+**Date:** 19 Dec 26
+**Session context:** chat 481, numbering a note
+**Skill:** task-observer
+**Type:** open-source
+**Phase/Area:** How to log, step 1 — the one search of every branch
+
+**Issue:** `git grep … $(git for-each-ref …)` failed with "Argument list too long": the repository now has more remote branches than one command line holds. It prints nothing useful, so a chat in a hurry would number past its own branch only and could clash.
+**Suggested improvement:** Pass only the recently changed branches (`--sort=-committerdate --count=80`), or feed the list in batches.
+**Principle:** A check that expands to one argument per branch stops working as branches build up; bound the list or batch it.
