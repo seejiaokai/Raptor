@@ -10,6 +10,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { FloatWin } from './FloatWindow'
 import { makeTimingReadout } from './TimingReadout'
 import type { TimingView } from './timingtext'
+import { BellButton, BellList } from './topbits'
+import { BELLLIST, setBellList } from './pops'
+import { initStore } from '../state/store'
 
 const TimingReadout = makeTimingReadout({ React, FloatWin })
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -29,6 +32,27 @@ const pill = () => document.querySelector('button.timing-pill') as HTMLButtonEle
 const esc = (at: Element) => act(() => { at.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })) })
 
 describe('one Escape, one thing — with the keys in the readout', () => {
+  /* The bell must leave this Escape to the focused readout (chat 481, 19 Dec 26). */
+  it.each(['before', 'after'])('Timing mounts %s the bell opens and folds alone with the keys in it', order => {
+    initStore()
+    const bar = document.body.appendChild(document.createElement('div'))
+    const bell = createRoot(bar)
+    try {
+      if (order === 'before') draw(true)
+      act(() => bell.render(<><BellButton id="notifyBell" /><BellList /></>))
+      act(() => { bar.querySelector('button')!.click() })
+      expect(BELLLIST).toBe(true)
+      if (order === 'after') draw(true)
+      win()!.querySelector<HTMLButtonElement>('.win-x')!.focus()
+      esc(document.activeElement!)
+      expect(win()).toBeNull()
+      expect(BELLLIST).toBe(true)
+      esc(document.activeElement!)
+      expect(BELLLIST).toBe(false)
+    } finally {
+      act(() => bell.unmount()); bar.remove(); setBellList(false)
+    }
+  })
   it('a layer opened BEFORE the readout was reopened (OpenDatesSheet\'s calendar shape: window capture, stopPropagation only)', () => {
     draw(false)                         // folded (he folded it, or a phone)
     let calendarOpen = true

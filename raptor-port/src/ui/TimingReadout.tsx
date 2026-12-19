@@ -71,8 +71,8 @@ export function makeTimingReadout({ React, FloatWin }: ReadoutParts): (p: Readou
       h('div', { className: 'tm-h' }, s.head),
       s.empty && h('div', { className: 'tm-empty' }, s.empty),
       s.rows.map(r => h('div', { key: r.key, className: 'tm-r' + (r.gap ? ' tm-gap' : '') },
-        h('span', null, r.label, r.tag && h('i', null, r.tag)),
-        h('b', null, r.value))))))
+        h('span', null, r.label, r.tag && ' ', r.tag && h('i', null, r.tag)),
+        h('b', null, ' ', r.value))))))
     return h(FloatWin, {
       id: 'timing', title: 'Timing', className: 'timingwin',
       sub: ['This computer only. Shown because the address ends in ?timing', refused && h('span', { key: 'refused', className: 'tm-refused', role: 'status' }, COPY_REFUSED)],

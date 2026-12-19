@@ -41,8 +41,21 @@ describe('the window', () => {
     expect(win()!.querySelector('.win-ttl')!.textContent).toBe('TimingThis computer only. Shown because the address ends in ?timing')
     expect([...win()!.querySelectorAll('.tm-h')].map(h => h.textContent)).toEqual(['Start-up, from opening the address', 'Pages opened, newest first', 'This computer'])
     expect(win()!.textContent).toContain('Sign in pressed → week shown')
-    expect(win()!.querySelector('.tm-r.tm-gap')!.textContent).toBe('Sign in pressed → week showntook 1.7 s')
+    expect(win()!.querySelector('.tm-r.tm-gap')!.textContent).toBe('Sign in pressed → week shown took 1.7 s')
     expect(pill()).toBeNull()
+  })
+  it('a press focusing the window keeps the selected name, tag and time separated for hand copying', () => {
+    draw({ ...VIEW, pages: [{ name: 'Inputs', first: true, ms: 806, downloaded: 0 }] }, true)
+    const tag = win()!.querySelector('.tm-r i')!
+    const selection = window.getSelection()!
+    expect(document.activeElement).not.toBe(win())
+    act(() => { tag.dispatchEvent(new Event('pointerdown', { bubbles: true, cancelable: true })) })
+    expect(document.activeElement).toBe(win())
+    selection.selectAllChildren(tag.closest('.tm-r')!)
+    const before = selection.toString()
+    act(() => { tag.dispatchEvent(new Event('pointerup', { bubbles: true })) })
+    expect(selection.toString()).toBe(before)
+    expect(before).toBe('Inputs first time 0.8 s')
   })
   it('Copy all puts the plain text in hand and reads "Copied" for two seconds, then "Copy all" again', async () => {
     vi.useFakeTimers()

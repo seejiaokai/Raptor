@@ -525,6 +525,28 @@ Astra's own routes re-run by the host on a fresh build of the branch with `main`
 | X3 | With the browser's 250-entry list full, the Tracker's 123 KB came down and the readout said nothing of it: "14 · 691 KB" before and after | Yes, controlled |
 | Claw | `src/ui/Shell.tsx` waits for `#trk-nocourse`; the empty Tracker carries only `data-testid="trk-nocourse"` (`src/tracker/App.jsx`), and `pageload.test.tsx` repeats the wrong name. Read in the code; its walk is C31's | Yes — an older fault, on `main` today |
 
+### The fixes, and the same routes on the fixed build (chat 481, 19 Dec 26)
+
+His go, the same day, to the host's "fix first, then the four-walker walk on the fixed version": "Go". A choice of order within the job, no ruling.
+
+Two Astra builds (high) from the host's orders (`D:/raptor-work/481/fixA/`, `fixB/`), each diff read line by line by the host. The host then built the app and ran the same routes again (logs and pictures `f-*` and `g-copy`, the same folder as above; `kept/2026-12-18-timing-readout/fixed-four.png`).
+
+| ID | On the fixed build |
+|---|---|
+| C3, C4 | First Escape closes the bell's list alone; the second reaches the input editor's question, or closes the person window. Readout off and open alike |
+| C8 | Both false addresses leave it off; `?timing` turns it on |
+| C17, C18 | Retry in the clear and pressed, its attempts counted, at 390x844 (20 visits), 320x568, 568x320 and a desktop with 30 visits, on sign-in and on the board |
+| C20 | A start behind another tab reads "not timed…"; a start in front still gives its figures |
+| C31 | No time while the chart is blank; 3.9 s once it is drawn; the ordinary case unchanged |
+| C33, X3 | The Tracker alone, 120 KB, with the unrelated script beside it and with the browser's list full |
+| C35 | "under 1 KB"; "total size not given by Chrome" |
+| C39 | Phone: the sheet and the picked date stay, the readout opens. The open readout lies over the sheet's own buttons until it is folded — for his look card |
+| C41 | Show All's Close pressed in the clear |
+| C47 | Desktop: the rows select, each name and figure apart (a tab between), each row on its line; pasted text read by Astra in Chromium and WebKit. Phone: an emulated finger selects nothing by dragging, so this rests on a real iPhone |
+| Claw | Held by a test that draws the real empty Tracker; its look in the running app is the Sonnet walk's |
+
+**The drawing check** on the fixed build: one difference left, the phone window 4px further right than drawn (known, his choice). The page tags' 3.2px is gone. The first run could not measure the open window, because the new row style also reached the check's own text wrappers; the style now names only a row's two cells. Not in the drawing and new: the untouched window's lower height limit on a long list (60% of a phone's screen; 120px left clear above it on a desktop), to be named to him with its picture.
+
 ### Astra's walk (chat 475, 19 Dec 26)
 
 Astra (high) walked its own brief (`D:/raptor-work/475/astra-walk/brief.md`): 20 of the 51 scenarios plus its own cases, in its own world (the branch's build, fresh storage per scenario, Chromium desktop 1366x768, touch 390x844 and 320x568, WebKit). Pictures: `D:/raptor-work/475/walks/2026-12-18-timing-readout/astra/pics/`. Two earlier starts were stopped by a Windows sandbox error before reading anything (no evidence; kept as `report-blocked-1.md`, `-2.md`).

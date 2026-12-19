@@ -55,12 +55,28 @@ describe('the marks', () => {
 /* ASTRA'S CODE READ, CHAT 165, 5 (and the re-walk's W27): on a phone, with 30 pages in it, the window stood 12px below
    the screen's top — over the top bar and the failed-save band's Retry (his D1523: a window stands clear of the band).
    The top bar's live height (--topbar-h, the band in it) caps its height, and its rows scroll inside it */
-describe('a phone: the window stands under the top bar', () => {
+describe('the untouched window leaves Retry and Close clear (chat 481, 19 Dec 26)', () => {
+  const css = readFileSync(join(__dirname, 'timing.css'), 'utf8')
+  const [wide, phone] = css.split('@media (max-width:620px)')
+  const untouched = (rules: string) => rules.match(/\.floatwin\.timingwin:not\(\[data-placed\]\)\{([^}]*)\}/)?.[1]
+  it('at wider sizes the 16px foot still leaves 120px clear above the window', () => {
+    expect(untouched(wide)).toContain('bottom:16px')
+    expect(untouched(wide)).toContain('max-height:calc(100vh - 136px)')
+    expect(untouched(wide)).toContain('max-height:calc(100dvh - 136px)')
+  })
   it('its height is capped by the top bar\'s live height, both ways a browser reads it', () => {
-    const css = readFileSync(join(__dirname, 'timing.css'), 'utf8')
-    const phone = css.slice(css.indexOf('@media (max-width:620px)'))
-    expect(phone).toContain('max-height:calc(100vh - var(--topbar-h, 0px) - 20px)')
-    expect(phone).toContain('max-height:calc(100dvh - var(--topbar-h, 0px) - 20px)')
+    expect(untouched(phone)).toContain('bottom:12px')
+    expect(untouched(phone)).toContain('max-height:min(60vh, calc(100vh - var(--topbar-h, 0px) - 20px))')
+    expect(untouched(phone)).toContain('max-height:min(60dvh, calc(100dvh - var(--topbar-h, 0px) - 20px))')
+  })
+  it('only the rows opt into manual selection and the touch callout', () => {
+    const body = css.match(/\.timingwin \.tm-body\{[^}]*\}/)?.[0] ?? ''
+    expect(body).toContain('-webkit-user-select:text')
+    expect(body).toMatch(/;user-select:text/)
+    expect(body).toContain('-webkit-touch-callout:default')
+    expect(body).toContain('cursor:text')
+    expect(css.replace(body, '')).not.toMatch(/user-select:text|touch-callout:default/)
+    expect(css).toMatch(/\.timingwin \.tm-r i\{[^}]*margin-left:6px/)
   })
 })
 
