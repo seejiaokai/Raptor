@@ -1,11 +1,14 @@
 ---
 paths:
   - raptor-port/src/tracker/**
+  - raptor-port/src/state/perms.ts
   - raptor-port/docs/tracker/**
   - raptor-port/scripts/tracker/**
   - raptor-port/e2e/trk-*
   - raptor-port/e2e/consistency-heights.spec.ts
   - raptor-port/e2e/datecal.spec.ts
+  - raptor-port/e2e/geometry.spec.ts
+  - raptor-port/e2e/save-note.spec.ts
   - raptor-port/docs/**/*tracker*
   - raptor-port/docs/**/*tracker*/**
   - raptor-port/docs/**/*trk*

@@ -7,6 +7,9 @@ paths:
   - raptor-port/src/ui/sans*.ts*
   - raptor-port/src/ui/Med*.tsx
   - raptor-port/src/ui/med*.test.ts*
+  - raptor-port/src/ui/*chit*.tsx
+  - raptor-port/src/ui/Date*.tsx
+  - raptor-port/src/ui/logout.ts
   - raptor-port/src/ui/DaysWindow.tsx
   - raptor-port/src/ui/HolidaysPanel.tsx
   - raptor-port/src/ui/EveryWeekday.tsx
@@ -31,7 +34,10 @@ paths:
   - raptor-port/src/ui/scheduler/*input*.css
   - raptor-port/src/ui/scheduler/*sans*.css
   - raptor-port/src/ui/scheduler/*days*.css
+  - raptor-port/src/ui/scheduler/16-medical.css
+  - raptor-port/src/ui/scheduler/26-date-calendar.css
   - raptor-port/src/engine/input*.ts
+  - raptor-port/src/engine/medical.ts
   - raptor-port/src/engine/late*.test.ts
   - raptor-port/src/engine/sans*.test.ts
   - raptor-port/src/state/plan*.ts
@@ -50,6 +56,7 @@ paths:
   - raptor-port/e2e/datecal.spec.ts
   - raptor-port/e2e/feedback-marks.spec.ts
   - raptor-port/e2e/geometry.spec.ts
+  - raptor-port/e2e/grouprow.spec.ts
   - raptor-port/e2e/leavewar.spec.ts
   - raptor-port/e2e/look-keys.spec.ts
   - raptor-port/e2e/medical.spec.ts

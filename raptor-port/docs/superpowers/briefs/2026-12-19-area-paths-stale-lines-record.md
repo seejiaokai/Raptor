@@ -9,7 +9,7 @@ check before the clean-up's last 13 lines are done — spent by this job). Astra
 - The OIL page was listed as `*Oil*`, `*Avail*`, `*Publish*`. Matching is by exact capitals, so the app's own `oil.ts`,
   `oilev.ts`, `avail.ts`, `publish.ts` and about thirty tests never loaded it. They do now.
 - The account test `onedoor` and the sign-in, permissions and last-admin files load People & accounts.
-- Measured over every tracked file: 145 files gained a page, one lost one (the Tracker test, the Scheduler's), and no
+- Measured over every tracked file: 178 files gained a page, one lost one (the Tracker test, the Scheduler's), and no
   listing matches nothing.
 - **The host's trim.** Astra's first build gave the sign-in helper every browser test opens (`app.ts`) all six areas,
   about 410,000 characters. The rule applied since: a file loads a page only where a ruling on that page decides something
@@ -17,7 +17,7 @@ check before the clean-up's last 13 lines are done — spent by this job). Astra
   `*leavewar*` test loads the Scheduler's page (D1973), held by a test.
 - What the Tracker test lost is pointed to from the Tracker's page, §From other areas.
 - The document check counts the Tracker's page for a browser test; design alone never counts.
-- Page limits raised under D3601: OIL 18,200 to 18,700, People & accounts 28,800 to 29,550, for their listings only.
+- Page limits raised under D3601: OIL 18,200 to 19,200, People & accounts 28,800 to 29,900, for their listings only.
 
 ## 2. The stale-lines check
 
@@ -45,3 +45,19 @@ check before the clean-up's last 13 lines are done — spent by this job). Astra
 
 ## 3. The reads
 
+Every seat read an exported copy without this record, the builders' reports or each other's. Reports: `D:/raptor-work/479/`
+(`read-a1.md`, `read-a2.md`, `report*.md`; Fable's and Opus's came back as messages, summarised here).
+
+**Job 1 — a fresh Astra and a fresh Fable (D4232's seat), high.** Both: no ruling's meaning changed; the Tracker test right;
+its 28 pointer numbers right. Both found the same gap: files that carry an area's rulings without its name in their own.
+The host measured it by the ruling numbers the app's own code names (files naming three or more of a page they do not
+load: 26 before, 11 after) and 40 listings were added. Fable alone: the Leave War page's own line says OIL loads beside it,
+which nine drawing checks broke; 53 of 79 listings could be lost unseen (now none of 106). Astra alone: the Tracker
+assertions in two shared browser tests. Not taken, the host's call: the sign-in helper beyond the Scheduler; files naming
+one or two rulings of a page; git's quoting of accented names (there are none).
+
+**Job 2 — a fresh Astra and a fresh Opus, high.** Both, apart: a job with no heading in the backlog, or filed and finished
+on one branch, escaped the stop; another branch's finished job could stop the wrong chat; a tie made only through a cited
+ruling stopped on true lines of open work; an empty record file silenced his line for good. Astra alone: pushing again
+cleared the handoff stop; the wrong "restore" advice. Opus alone: the handoff stop fired on notes merged mid-job; four
+guards no test held; the "View as" line is history, not a leftover.

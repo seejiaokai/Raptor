@@ -1,6 +1,8 @@
 ---
 paths:
   - raptor-port/src/leavewar/**
+  - raptor-port/src/state/perms.ts
+  - raptor-port/src/state/notices.ts
   - raptor-port/docs/leavewar/**
   - raptor-port/e2e/*leavewar*
   - raptor-port/docs/**/*leavewar*
