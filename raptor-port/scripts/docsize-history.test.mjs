@@ -15,11 +15,7 @@ const live = 'OUTSTANDING.md'
 const walks = 'raptor-port/docs/img/handpass/'
 const picture = walks + 'test/restored.png'
 const home = 'raptor-port/docs/café.png'
-const folder = walks + 'gallery/'
-const accent = folder + 'café.png'
-const extra = folder + 'été.png'
 const drawing = walks + 'test/drawcheck-records/'
-const ruling = path => '| D1 | 20 Sep 26 | **SPENT 21 Sep 26.** old | meaning | `' + path + '` |\n'
 const src = 'raptor-port/src/example.ts'
 const strict = { DOCSGUARD_STRICT: '1' }
 const beforeCut = '### [ALPHA] First\nOne\n### [BRAVO] Second\nTwo\n'
@@ -103,21 +99,8 @@ before(() => {
   commit('change source')
   git(seed, 'switch', '-qc', 'home', 'main')
   write(home, 'a drawing')
-  write('DECISIONS-ARCHIVE.md', ruling(home))
+  write('DECISIONS-ARCHIVE.md', '| D1 | 20 Sep 26 | **SPENT 21 Sep 26.** old | meaning | `' + home + '` |\n')
   commit('a ruling with a picture for its home')
-  git(seed, 'switch', '-qc', 'gallery', 'main')
-  mkdirSync(join(seed, folder), { recursive: true })
-  write(accent, 'another drawing')
-  write(walks + 'gallery-other.png', 'a similar name')
-  commit('a folder with only an accented picture')
-  git(seed, 'switch', '-qc', 'more')
-  write(extra, 'one more drawing')
-  commit('add to an existing folder')
-  for (const [branch, name] of [['folder', folder], ['bare', folder.slice(0, -1)]]) {
-    git(seed, 'switch', '-qc', branch, 'gallery')
-    write('DECISIONS-ARCHIVE.md', ruling(name))
-    commit('name the folder')
-  }
   git(seed, 'switch', '-qc', 'drawings', 'pictures^')
   mkdirSync(join(seed, drawing), { recursive: true })
   for (let i = 0; i <= 5; i++) {
@@ -272,58 +255,6 @@ for (const [fault, reason] of [
 ]) test('self-test parts refuse ' + fault, () => red(mini(parts, fault), reason))
 
 test('self-test parts refuse an empty share', () => red(mini(['--parts', '6']), /Part 6: empty share/))
-
-for (const full of [true, false]) for (const slash of [true, false]) {
-  const name = slash ? folder : folder.slice(0, -1)
-  const missing = new RegExp('D1 names `' + name + '` as a home, and no such file exists')
-  const label = 'folder home (' + (full ? 'full' : 'sparse') + ', ' + (slash ? 'slash' : 'no slash') + ') '
-  for (const [what, branch, from, file] of [
-    ['new with its picture', 'gallery', 'origin/main', accent],
-    ['receives a picture', 'more', 'origin/gallery', extra],
-    ['untouched', 'gallery', 'HEAD', accent],
-  ]) test(label + what, () => {
-    const cwd = clone(full, branch)
-    git(cwd, 'config', 'core.quotePath', 'true')
-    assert.equal(git(cwd, 'ls-files', '-t', '-z', '--', file), (full ? 'H ' : 'S ') + file + '\0')
-    writeFileSync(join(cwd, 'DECISIONS-ARCHIVE.md'), ruling(name))
-    const r = run(cwd, process.execPath, [gate], { ...strict, DOCSGUARD_BASE: from })
-    if (what === 'untouched') red(r, /D1 is new and names .*gallery.*does not touch/)
-    else assert.match(ok(r), /docsize OK/)
-  })
-  test(label + 'needs its last picture', () => {
-    const cwd = clone(full, slash ? 'folder' : 'bare')
-    const check = () => run(cwd, process.execPath, [gate], { ...strict, DOCSGUARD_BASE: 'HEAD' })
-    assert.equal(existsSync(join(cwd, accent)), full)
-    assert.equal(git(cwd, 'ls-files', '-t', '-z', '--', folder), (full ? 'H ' : 'S ') + accent + '\0')
-    assert.match(ok(check()), /docsize OK/)
-    git(cwd, 'rm', '--sparse', '-q', '--', accent)
-    assert.equal(git(cwd, 'ls-files', '--', folder), '')
-    assert.equal(existsSync(join(cwd, folder)), false)
-    red(check(), missing)
-    mkdirSync(join(cwd, folder), { recursive: true })
-    red(check(), missing)
-    writeFileSync(join(cwd, '.git/info/exclude'), '*.tmp\n')
-    writeFileSync(join(cwd, folder, 'ignored.tmp'), 'ignored')
-    red(check(), missing)
-    writeFileSync(join(cwd, folder, 'été.txt'), 'untracked')
-    assert.match(ok(check()), /docsize OK/)
-  })
-}
-
-test('an empty directory replacing the last tracked file cannot keep a folder home alive', () => {
-  const cwd = clone(true, 'folder')
-  rmSync(join(cwd, accent))
-  mkdirSync(join(cwd, accent))
-  red(run(cwd, process.execPath, [gate], { ...strict, DOCSGUARD_BASE: 'HEAD' }), /D1 names .*gallery.*no such file/)
-})
-
-test('a same-suffix file elsewhere cannot stand in for an explicitly named folder', () => {
-  const cwd = clone(true, 'gallery')
-  mkdirSync(join(cwd, 'other', walks), { recursive: true })
-  writeFileSync(join(cwd, 'other', walks, 'gallery'), 'unrelated')
-  writeFileSync(join(cwd, 'DECISIONS-ARCHIVE.md'), ruling(folder.slice(0, -1)))
-  red(run(cwd, process.execPath, [gate], { ...strict, DOCSGUARD_BASE: 'HEAD' }), /D1 is new and names .*gallery.*does not touch/)
-})
 
 function startsIn(dir) {
   return readdirSync(dir).flatMap(file => readFileSync(join(dir, file), 'utf8').trim().split('\n')

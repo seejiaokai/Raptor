@@ -486,12 +486,15 @@ mover('a clean move', true, { args: ['CHARLIE', '--homes', 'docs/home.md'], chec
   : !has(c, 'OUTSTANDING-ARCHIVE.md', 'Line 6 of CHARLIE') ? 'not in the archive whole'
   : !has(c, 'OUTSTANDING.md', '## Done') ? 'swallowed the "## Done" heading after it'
   : !has(c, 'OUTSTANDING.md', '### [DELTA]') ? 'took the next item with it' : '' })
-mover('no --homes', false, { args: ['CHARLIE'], check: c => has(c, 'OUTSTANDING.md', '[CHARLIE]') ? '' : 'moved anyway' })
+mover('no --homes', false, { args: ['CHARLIE'], check: (c, r) =>
+  !has(c, 'OUTSTANDING.md', '[CHARLIE]') ? 'moved anyway'
+  : r.status === 1 && r.stderr.includes('backlog-archive: --homes is required:') ? '' : 'wrong refusal' })
 /* two items archived the same day to the same home — each note names its item, so the doubled-body check has
    nothing to refuse (found 24 Sep 26: the second move was refused and put back) */
 mover('two items to the same home on the same day', true, { prep: c => { c.write('raptor-port/docs/superpowers/specs/facts.md', 'Where the facts of CHARLIE and of BRAVO now live.\n'); const r = runCase(process.execPath, ['raptor-port/scripts/backlog-archive.mjs', 'CHARLIE', '--homes', 'raptor-port/docs/superpowers/specs/facts.md'], { cwd: c.dir, encoding: 'utf8' }); if (r.status !== 0) throw new Error('the first move failed: ' + r.stderr) }, args: ['BRAVO', '--homes', 'raptor-port/docs/superpowers/specs/facts.md'], check: c =>
   has(c, 'OUTSTANDING.md', '[BRAVO]') ? 'BRAVO is still in the backlog' : !has(c, 'OUTSTANDING-ARCHIVE.md', '([BRAVO]). Forward facts') ? 'the note does not name BRAVO' : '' })
-mover('a home that shows nothing was written there', false, { prep: c => { c.write('raptor-port/docs/superpowers/specs/other.md', 'unrelated\n'); c.commit('other') }, args: ['CHARLIE', '--homes', 'raptor-port/docs/superpowers/specs/other.md'] })
+mover('a home that shows nothing was written there', false, { prep: c => { c.write('raptor-port/docs/superpowers/specs/other.md', 'unrelated\n'); c.commit('other') }, args: ['CHARLIE', '--homes', 'raptor-port/docs/superpowers/specs/other.md'], check: (c, r) =>
+  r.status === 1 && r.stderr.includes('it neither mentions CHARLIE nor was changed on this branch, so nothing shows the facts were written there.') ? '' : 'wrong refusal' })
 mover('a duplicate id', false, { live: LIVE0 + '\n' + item('CHARLIE', 1).replace('Line 1 of CHARLIE', 'A second CHARLIE'), args: ['CHARLIE', '--homes', 'docs/home.md'], check: (c, r) => /heads 2 items/.test(r.stderr) ? '' : 'wrong reason' })
 mover('line endings kept byte for byte', true, { live: CRLF0, args: ['CHARLIE', '--homes', 'docs/home.md'], check: c =>
   !c.read('OUTSTANDING-ARCHIVE.md').includes('Line 6 of CHARLIE, long enough to count as a real body line for the doubling check.\r\n') ? 'the moved lines lost their CRLF'
@@ -964,6 +967,11 @@ function gitRulings(name, expectOk, build, check) {
     if (!ok) console.log((r.stdout + r.stderr).split('\n').map(l => '      ' + l).join('\n'))
   } finally { rmSync(ctx.dir, { recursive: true, force: true }) }
 }
+function fileD9(c, run, meaning) {
+  c.edit(AREA, t => topOf(t, newFull('D9', meaning)))
+  const r = run('--rulings')
+  if (r.status !== 0) throw new Error('D9 conversion failed: ' + r.stdout + r.stderr)
+}
 const mergeIn = (g, into, from) => { g('checkout', '-q', into); try { g('merge', '-q', '--no-commit', '--no-ff', from) } catch { /* stops on conflicts */ } }
 gitRulings('no merge in progress is refused', false, (c, g, run) => run('--rulings', '--merge'), (c, r) => /no MERGE_HEAD/.test(r.stderr) ? '' : 'wrong reason')
 gitRulings('another conflicted file must be resolved first', false, (c, g, run) => {
@@ -971,8 +979,8 @@ gitRulings('another conflicted file must be resolved first', false, (c, g, run) 
   g('checkout', '-q', 'main'); c.edit('OUTSTANDING.md', t => t.replace('Line 1 of ALPHA', 'Line 1 of ALPHA, main')); c.commit('main')
   mergeIn(g, 'a', 'main'); return run('--rulings', '--merge') }, (c, r) => /resolve the other conflicted files first/.test(r.stderr) ? '' : 'wrong reason')
 gitRulings('a D-number filed on both sides with different text stops', false, (c, g, run) => {
-  g('checkout', '-q', '-b', 'a'); c.edit(AREA, t => topOf(t, newFull('D9', '**Nine, from a.**'))); run('--rulings'); c.commit('a')
-  g('checkout', '-q', 'main'); c.edit(AREA, t => topOf(t, newFull('D9', '**Nine, from main.**'))); run('--rulings'); c.commit('main')
+  g('checkout', '-q', '-b', 'a'); fileD9(c, run, '**Nine, from a.**'); c.commit('a')
+  g('checkout', '-q', 'main'); fileD9(c, run, '**Nine, from main.**'); c.commit('main')
   mergeIn(g, 'a', 'main'); return run('--rulings', '--merge') }, (c, r) => /D9 was filed on both sides/.test(r.stderr) ? '' : 'it did not name the clash')
 gitRulings('a ruling moved to different areas on the two sides stops', false, (c, g, run) => {
   c.write(OTHER, OTHER_HEAD); c.write('.claude/rules/decisions/third.md', OTHER_HEAD.replace('other', 'third')); addOther(c, '—')
@@ -1060,8 +1068,8 @@ gitRulings('retired here, its short line rewritten there: the retirement stands,
   g('checkout', '-q', 'main'); c.edit(FULL, t => t.replace('| D1 | 21 Sep 26 | a |', '| D1 | 21 Sep 26 | **SPENT 22 Sep 26 — used.** a |')); run('--rulings'); c.commit('main retires D1')
   mergeIn(g, 'main', 'a'); return run('--rulings', '--merge') }, c => has(c, AREA, '| D1 |') || has(c, FULL, '| D1 |') ? 'D1 is live again' : '')
 gitRulings('the same ruling filed on both sides (a cherry-pick) stays one ruling', true, (c, g, run) => {
-  g('checkout', '-q', '-b', 'a'); c.edit(AREA, t => topOf(t, newFull('D9', '**Nine is the rule.**'))); run('--rulings'); c.commit('a files D9')
-  g('checkout', '-q', 'main'); c.edit(AREA, t => topOf(t, newFull('D9', '**Nine is the rule.**'))); run('--rulings'); c.edit(FULL, t => t.replace('**Rule b.** b |', '**Rule b.** b, on main |')); c.commit('main files the same D9')
+  g('checkout', '-q', '-b', 'a'); fileD9(c, run, '**Nine is the rule.**'); c.commit('a files D9')
+  g('checkout', '-q', 'main'); fileD9(c, run, '**Nine is the rule.**'); c.edit(FULL, t => t.replace('**Rule b.** b |', '**Rule b.** b, on main |')); c.commit('main files the same D9')
   mergeIn(g, 'main', 'a'); return run('--rulings', '--merge') }, c => c.read(FULL).split('| D9 |').length !== 2 || c.read(AREA).split('| D9 |').length !== 2 ? 'D9 is not there exactly once' : '')
 gitRulings('an edit to a map row\'s "loads by itself" cell on the other side is printed, never lost silently', true, (c, g, run) => {
   g('checkout', '-q', '-b', 'a'); c.edit('DECISIONS.md', t => t.replace(mapRow('General', AREA, 'D2, D1'), mapRow('General', AREA, 'D2, D1').replace('| always |', '| when a general file is read |'))); c.commit('a edits the map row')

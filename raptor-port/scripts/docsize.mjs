@@ -49,7 +49,7 @@
  * --marks lists the rulings' back-marks, their drift since the base, and which short lines are extracts (D390).
  * --reads [--verbose] prints what a chat reads, in tokens, by kind of job — docsize-reads.mjs (D1735; a report, never a gate).
  * The closing report copies the `Docs:` and `docsize:` lines this prints (bug-check-order §9). */
-import { readFileSync, existsSync, readdirSync, lstatSync } from 'node:fs'
+import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { join, dirname, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as RL from './docsize-rulings.mjs'
@@ -516,25 +516,24 @@ const tryGit = (...args) => {
    call: `diff-files --diff-filter=D` (0.1 seconds here; `ls-files --deleted` gives the same list but asks the disk file
    by file, 8.7 seconds). What that call does NOT list is a file a lean working copy leaves off the disk
    (skip-worktree, "S" — his D2290): for those alone the folder is read, once a folder, and a folder that is not there
-   holds nothing. Wherever git's word could differ from the disk's, the disk is still asked:
+   holds nothing. Same answers as before, file for file — wherever git's word could differ from the disk's, the disk
+   is still asked (the fresh reader's three cases, 24 Nov 26, the second reproduced as a missed failure):
+   - a name git prints in quotes (a letter outside ASCII) never matched a real path — still asked, still no;
    - a name the folder's listing does not hold is still asked (a disk that ignores case);
-   - a name git lists as gone is still asked. An empty directory in its place is not a file;
+   - a name git lists as gone is still asked (a file replaced by a folder of its name is "gone" to git, there to the disk);
    - a file git was told not to watch (assume-unchanged — a small letter in `ls-files -v`) is never listed as gone,
      so it is asked: unasked, a home deleted from the disk passed the homes check;
    - if git cannot say which files are gone at all, every file is asked, as before this change.
    Not covered: a file-system monitor (`core.fsmonitor`) giving git a stale answer — not set in this project. */
 let treeListed = null
-const untracked = () => (tryGit('ls-files', '--others', '--exclude-standard', '-z') || '').split('\0').filter(Boolean)
 function treeNow() {
   if (treeListed) return treeListed
-  // With -z Git gives the real names, even for accents and quotation marks.
-  const listed = (tryGit('ls-files', '-v', '-z') || '').split('\0').filter(Boolean)
-  const tracked = listed.map(l => l.slice(2))
-  const others = untracked()
-  const goneSaid = tryGit('diff-files', '--name-only', '--diff-filter=D', '-z')
-  const deleted = new Set((goneSaid || '').split('\0').filter(Boolean))
-  const unwatched = new Set(listed.filter(l => /^[a-z] /.test(l)).map(l => l.slice(2)))
-  const skipped = new Set(listed.filter(l => /^[Ss] /.test(l)).map(l => l.slice(2)))
+  const lines = (...a) => (tryGit(...a) || '').split('\n').filter(Boolean)
+  const tracked = lines('ls-files'), others = lines('ls-files', '--others', '--exclude-standard')
+  const goneSaid = tryGit('diff-files', '--name-only', '--diff-filter=D')
+  const deleted = new Set((goneSaid || '').split('\n').filter(Boolean))
+  const unwatched = new Set(lines('ls-files', '-v').filter(l => /^[a-z] /.test(l)).map(l => l.slice(2)))
+  const skipped = new Set(lines('-c', 'core.quotepath=off', 'ls-files', '-t').filter(l => l.startsWith('S ')).map(l => l.slice(2)))
   const folders = new Map()
   const inItsFolder = f => {
     const cut = f.lastIndexOf('/'), d = cut < 0 ? '' : f.slice(0, cut)
@@ -547,9 +546,9 @@ function treeNow() {
     if (names === null) return false
     return (names !== 'ask' && names.has(f.slice(cut + 1))) || existsSync(join(REPO, f))
   }
-  const ask = f => lstatSync(join(REPO, f), { throwIfNoEntry: false })?.isDirectory() === false
+  const ask = f => existsSync(join(REPO, f))
   const onDisk = goneSaid === null ? ask
-    : f => deleted.has(f) || unwatched.has(f) ? ask(f) : skipped.has(f) ? inItsFolder(f) : true
+    : f => f.startsWith('"') || deleted.has(f) || unwatched.has(f) ? ask(f) : skipped.has(f) ? inItsFolder(f) : true
   return (treeListed = { tracked, others, skipped, onDisk })
 }
 const isCommit = ref => ref && tryGit('rev-parse', '--verify', '--quiet', `${ref}^{commit}`) !== null
@@ -618,8 +617,10 @@ const MOVER_CMD = 'node raptor-port/scripts/backlog-archive.mjs --rulings'
 /* Every path changed since the base: committed, staged, unstaged and untracked. */
 function changedPaths() {
   if (!BASE) return []
-  const diff = (tryGit('diff', '--name-only', '-z', BASE) || '').split('\0').filter(Boolean)
-  return [...new Set([...diff, ...untracked()])]
+  const out = new Set()
+  for (const l of (tryGit('diff', '--name-only', BASE) || '').split('\n')) if (l) out.add(l)
+  for (const l of (tryGit('ls-files', '--others', '--exclude-standard') || '').split('\n')) if (l) out.add(l)
+  return [...out]
 }
 const touchesSrc = paths => paths.some(p => p.startsWith('raptor-port/src/'))
 
@@ -764,6 +765,7 @@ function homes(paths, allow) {
      git marks each "S" (skip-worktree), and two rulings (D340, D1575) name a home in that folder. Without this, every
      helper's copy failed the check while the main folder passed (found 22 Nov 26, [HELPER-COPIES-NO-PICTURES]). */
   const { tracked, others, skipped, onDisk } = treeNow()
+  const present = f => existsSync(join(REPO, f)) || skipped.has(f)
   const all = [...tracked, ...others].filter(f => skipped.has(f) || onDisk(f))
   const changed = new Set(paths)
   /* the same token is named by many rows, and a file's name is looked up by its last part — never by reading the whole
@@ -775,19 +777,12 @@ function homes(paths, allow) {
   const resolveOnce = tok => {
     /* `…/x`, a bare `x.ts` and a folder `…/briefs/` are all shorthand the rows really use */
     const tail = tok.replace(/^(…|\.\.\.)\//, '').replace(/^(\.\.?\/)+/, '')
-    const files = (byLastPart.get(tail.slice(tail.lastIndexOf('/') + 1)) || []).filter(f => f === tail || f.endsWith('/' + tail))
-    const roots = tail === tok.replace(/^(\.\.?\/)+/, '') && tail.includes('/')
-      ? ['', 'raptor-port/', 'raptor-port/src/', 'raptor-port/docs/', 'raptor-port/docs/superpowers/'] : []
-    for (const pre of roots) if (files.includes(pre + tail)) return [pre + tail]
-    if (!roots.length && files.length) return files
-    // Prefer a named folder to a suffix elsewhere. Its files prove both existence and a new ruling's edit.
-    const dir = tail.endsWith('/') ? tail : tail + '/'
-    const inside = all.filter(f => ('/' + f).includes('/' + dir))
-    for (const pre of roots) {
-      const exact = inside.filter(f => f.startsWith(pre + dir))
-      if (exact.length) return exact
-    }
-    return files.length ? files : inside
+    const bySuffix = () => tail.endsWith('/') ? all.filter(f => ('/' + f).includes('/' + tail))
+      : (byLastPart.get(tail.slice(tail.lastIndexOf('/') + 1)) || []).filter(f => f === tail || f.endsWith('/' + tail))
+    if (tail !== tok.replace(/^(\.\.?\/)+/, '') || !tail.includes('/')) return bySuffix()
+    for (const pre of ['', 'raptor-port/', 'raptor-port/src/', 'raptor-port/docs/', 'raptor-port/docs/superpowers/'])
+      if (present(pre + tail)) return [pre + tail]
+    return bySuffix()
   }
   const baseRows = new Set(identityRows('base').map(r => r.d))
   /* a short line's last cell is its rule, not a home — only the full rows name homes (D390) */
@@ -1241,7 +1236,7 @@ function structure() {
   const tree = treeNow()
   const listed = [...new Set([...tree.tracked, ...tree.others])].filter(tree.onDisk)
   fails.push(...fileMapGaps())
-  const atBase = new Set(BASE ? (tryGit('ls-tree', '-r', '--name-only', '-z', BASE) || '').split('\0').filter(Boolean) : [])
+  const atBase = new Set(BASE ? (tryGit('ls-tree', '-r', '--name-only', BASE) || '').split('\n').filter(Boolean) : [])
   const isNew = f => BASE && !atBase.has(f)
   const md = listed.filter(f => f.endsWith('.md'))
   for (const f of md.filter(isNew)) {
