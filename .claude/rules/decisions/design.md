@@ -89,7 +89,7 @@ Loads by itself with any file of screen work (the `paths:` above). Each line is 
 
 ## Settled — leave as they are
 - The just-added box, input font, two sheets' side bars and a week animation stay, unflagged [D2040, D3067].
-- Tab and Shift+Tab out of a board menu stay as built, each case in the row [D1772]; the keys batch's three details the mock-up did not draw, as built: the cyan ring on the board menus' small buttons; Enter on the calendar button with "Jump to a date" open closing and reopening it in place (a mouse click only closes it); after "Don't add" on the OIL question, the keys on "Answer OIL" in the bar [D1652].
+- Tab and Shift+Tab out of a board menu stay as built, each case in the full row [D1772]. Small buttons on board menus keep the cyan keyboard ring. With "Jump to a date" open, Enter on the calendar button closes and reopens it in place. A mouse click only closes it. After "Don't add" on the OIL question the keys go to "Answer OIL" in the bar [D1652].
 - The app's four legends: Edit Schedule's "Legend" fold, alone on its row, the Leave War's and the Tracker's Legend buttons opening the same panel, the Inputs and SANS calendars' colour key always in view [D1701, D926].
 - The claw's round (three claws drawn, held, faded, drawn again from nothing, a dark moment between; the overlapping round not built) and the start-up claw's plain 0.2 s fade where it stands, both logos briefly on screen, the glide onto the logo not built [D1617, D1618].
 - The failed-download card's words, "It didn't download. Check your signal, then retry.", though an app update since the tab opened is the other cause — Retry cures that too; "Retry to load it again" not taken [D1637].
