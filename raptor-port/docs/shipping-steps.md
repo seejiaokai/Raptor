@@ -282,7 +282,7 @@ lands on the short form, which names the section here. The rulings behind each l
 - Docs-only changes skip the gates (`deploy.yml`'s list: `**.md`, `.claude/**`, `.impeccable/**`, the document-gate
   scripts `raptor-port/scripts/docsize*.mjs`, `backlog-archive.mjs`, `records-merge*`, and `docs-guard.yml` — on a push to `main` by
   `paths-ignore`; on a pull request the run still starts, its first job skips the gates, and its last, "checks passed",
-  always reports, the one check GitHub can require — `raptor-port/docs/gates-and-deploy.md`), but the Docs guard
+  always reports, so GitHub can require it beside the Docs guard, D4270 — `raptor-port/docs/gates-and-deploy.md`), but the Docs guard
   (`docs-guard.yml`) still runs on every pull request and every push to `main`.
 - The exemption covers the gates only. For when notes may merge by themselves, including a rules-diet step that
   only rewrites or shortens his rulings, follow §"Push" and "merge live" (D1407, D4072, D3603, D1980, D4230).

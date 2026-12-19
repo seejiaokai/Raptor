@@ -27,7 +27,7 @@ concurrency:
 jobs:
   docs-guard:
     runs-on: ubuntu-latest
-    # With the lighter download the whole job took 185 to 228 seconds on 19 Dec 26.
+    # On 19 and 20 Dec 26 the whole job took 170 to 248 seconds in one process and 105 to 143 in four parts.
     # Eight minutes leaves room for a slow run. A timeout fails the check (D4259).
     timeout-minutes: 8
     steps:

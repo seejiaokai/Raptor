@@ -375,11 +375,14 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   workflow, and its first job, "what changed" (`raptor-port/scripts/ci/checks-passed.mjs`, a test holding its list
   equal to the push list), skips every gate job when only notes changed — so the last job, **"checks passed"**, always
   reports, so GitHub can require it. GitHub requires it and the document check ("docs-guard") before any merge into `main`: the document check since 20 Dec 26 (D4270), "checks passed" since 8 Nov 26, his click adding it to the ruleset "main: secrets scan" beside the secrets scan (a workflow `paths-ignore` skips reports nothing, and a required
-  check that never reports leaves a pull request waiting for ever). "checks passed" fails if any gate failed or was
+  check that never reports leaves a pull request waiting for ever, so never rename the job "docs-guard" or give its workflow a `paths:` list;
+  a job-level `if:` that skips it would count as passed). This setting stays in place until he says otherwise (D4270). To undo it, take the one entry out of
+  that ruleset (`gh api`, ruleset 26267463); nobody can merge past it. A pull request runs its own copy of the check, so a broken check can pass its own fix. "checks passed" fails if any gate failed or was
   cancelled, or if code changed and no whole gate run passed (a skipped gate reports success, so it is never taken as
   a pass).
 - **The Docs guard's time limit** is 8 minutes, down from 15 (D4259). A timeout fails the check.
-  With the lighter download the whole job took 185 to 228 seconds on 19 Dec 26, before splitting the self-test.
+  With the lighter download the whole job took 170 to 248 seconds on 19 Dec 26 in one process, and 105 to 143 in four
+  parts. Keep the four parts under this limit: on a slow day (7 Dec 26) the self-test alone took 6 to 7 minutes in one process.
   The download took about 13 seconds. It keeps the history without old file contents. It leaves PNG, JPG and ZIP
   files under `raptor-port/docs/` off the disk. Just before the check, `docsize-history.mjs fetch` downloads old
   documents and the old versions of changed source files together.
