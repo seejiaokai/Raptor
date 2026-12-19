@@ -9,12 +9,12 @@
  * of F3 must hold: over a ceiling on a docs-only change fails, over a ceiling inside a code change
  * is deferred, and a ceiling moved in a commit that touches src fails.
  *
- * Run: node scripts/docsize-selftest.mjs (CI runs it beside the gate itself). Exit 1 on any miss. */
+ * Run: node scripts/docsize-selftest.mjs [--parts 4]. Exit 1 on any miss or incomplete run. */
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, rmSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { execFileSync, spawnSync } from 'node:child_process'
+import { execFileSync, fork, spawnSync } from 'node:child_process'
 import * as READS from './docsize-reads.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -50,6 +50,93 @@ const HANDOFF0 = ['# HANDOFF', '', 'Read this first.', '', '## Now', '',
 const setMap = (c, file, ids) => c.edit('DECISIONS.md', t => t.split('\n').map(l => l.includes('`' + file + '`') ? l.replace(/\| [^|]*\|$/, '| ' + ids + ' |') : l).join('\n'))
 
 let failed = 0
+const closing = misses => misses ? `\nSELFTEST FAILED — ${misses} scenario(s) not caught as designed.` : '\nselftest OK — every scenario behaved as designed.'
+
+// Send the count separately. Even a miss that prints a whole gate run cannot look like a report.
+function runPart(part, parts) {
+  return new Promise(resolve => {
+    const child = fork(fileURLToPath(import.meta.url), ['--part', String(part), String(parts)], { silent: true })
+    const reports = []
+    let out = '', err = ''
+    child.stdout.setEncoding('utf8').on('data', chunk => { out += chunk })
+    child.stderr.setEncoding('utf8').on('data', chunk => { err += chunk })
+    child.on('message', report => reports.push(report))
+    child.on('error', e => { err += e.message + '\n' })
+    child.on('close', (code, signal) => resolve({ part, reports, code, signal, out, err }))
+  })
+}
+
+async function runParts(parts) {
+  const results = await Promise.all(Array.from({ length: parts }, (_, i) => runPart(i + 1, parts)))
+  const seen = new Set(), errors = []
+  let count, misses = 0
+  for (const { part, reports, code, signal, out, err } of results) {
+    // Write a whole part at once, including each miss's explanation.
+    process.stdout.write(out)
+    if (err) process.stdout.write(err + '\n')
+    const problem = why => errors.push(`Part ${part}: ${why}`)
+    if (signal) problem(`killed by ${signal}`)
+    else if (code !== 0) problem(`exited with code ${code}`)
+    if (reports.length !== 1) {
+      problem(reports.length ? 'more than one closing report' : 'no closing report')
+      continue
+    }
+    const { total, ran, failed } = reports[0] ?? {}
+    if (!Number.isSafeInteger(total) || total < 1 || !Array.isArray(ran) || !Number.isSafeInteger(failed) || failed < 0) {
+      problem('invalid closing report')
+      continue
+    }
+    count ??= total
+    if (total !== count) problem(`parts disagree on the count (${total} and ${count})`)
+    if (!ran.length) problem('empty share')
+    misses += failed
+    for (const id of ran) {
+      if (!Number.isSafeInteger(id) || id < 1 || id > count) problem(`invalid scenario number ${id}`)
+      else if (seen.has(id)) problem(`scenario ${id} ran twice`)
+      else seen.add(id)
+    }
+  }
+  for (let id = 1; id <= count; id++) {
+    if (!seen.has(id)) { errors.push(`Missing scenario ${id}`); break }
+  }
+  for (const why of errors) console.log(why)
+  console.log(closing(misses || errors.length))
+  // Let the pipe drain before leaving the launcher. Only the children run the cases below.
+  await new Promise(done => process.stdout.write('', done))
+  process.exit(misses || errors.length ? 1 : 0)
+}
+
+const [option, number, size] = process.argv.slice(2)
+if (option === '--parts') {
+  if (!/^[1-9]\d*$/.test(number) || !Number.isSafeInteger(+number) || size !== undefined)
+    throw new Error('Use --parts followed by a positive whole number.')
+  await runParts(+number)
+}
+const worker = option === '--part'
+if (worker && !process.send) throw new Error('Use --parts to start the whole self-test.')
+let total = 0
+const ran = []
+// Deal consecutive cases to different parts so the slow merge tests are spread out.
+// Count on entry. Record the number only when the case gives its answer.
+function take() {
+  total++
+  return !worker || (total - 1) % +size === +number - 1
+}
+function result(line) {
+  ran.push(total)
+  console.log(line)
+}
+// Some tables compute the answer as they build each row. Do that only in its own part.
+function direct(label, cases) {
+  for (const build of cases) {
+    if (!take()) continue
+    const [name, got, want] = build()
+    const ok = got === want
+    if (!ok) failed++
+    result(`${ok ? 'PASS' : 'MISS'}  ${label}: ${name} — expected [${want}], got [${got}]`)
+  }
+}
+
 /* A throwaway repo holding a tiny backlog, archive, rulings list, rule map and register. */
 function makeRepo(live = LIVE0) {
   const dir = mkdtempSync(join(tmpdir(), 'docsguard-'))
@@ -88,6 +175,7 @@ function makeRepo(live = LIVE0) {
 }
 
 function scenario(name, expectFail, mutate, { mustSay, base: baseOverride, env = {} } = {}) {
+  if (!take()) return
   const ctx = makeRepo(), dir = ctx.dir, base = ctx.base
   try {
     mutate(ctx)
@@ -98,7 +186,7 @@ function scenario(name, expectFail, mutate, { mustSay, base: baseOverride, env =
     const said = !mustSay || out.includes(mustSay)
     const ok = didFail === expectFail && said
     if (!ok) failed++
-    console.log(`${ok ? 'PASS' : 'MISS'}  ${name} — expected ${expectFail ? 'FAIL' : 'OK'}, got ${didFail ? 'FAIL' : 'OK'}${said ? '' : ` (output lacks "${mustSay}")`}`)
+    result(`${ok ? 'PASS' : 'MISS'}  ${name} — expected ${expectFail ? 'FAIL' : 'OK'}, got ${didFail ? 'FAIL' : 'OK'}${said ? '' : ` (output lacks "${mustSay}")`}`)
     if (!ok) console.log(out.split('\n').map(l => '      ' + l).join('\n'))
   } finally { rmSync(dir, { recursive: true, force: true }) }
 }
@@ -270,8 +358,9 @@ scenario('a date after a dash ("D5 – 3 Nov 26") is no range (F6)', false, c =>
 {
   const RLc = await import(pathToFileURL(join(HERE, 'docsize-rulings.mjs')).href)
   for (const [text, want] of [['D1734 – 7 Nov 26', 'D1734'], ['D1500–02', 'D1500'], ['[D5–D7]', 'D5,D6,D7'], ['D654-D656', 'D654,D655,D656']]) {
+    if (!take()) continue
     const got = [...RLc.citesIn(text).all].sort().join(), ok = got === want; if (!ok) failed++
-    console.log(`${ok ? 'PASS' : 'MISS'}  citesIn: "${text}" — expected ${want}, got ${got}`)
+    result(`${ok ? 'PASS' : 'MISS'}  citesIn: "${text}" — expected ${want}, got ${got}`)
   }
 }
 scenario('a line stating a ruling as it was, beside a separate line citing the ruling that narrowed it (D43 / D755)', true, c => withPage(c, { topic: ['- Rule five holds on every screen of the other area [D5].', '- Rule b bears on the other area on Mondays only [D2].'] }, { full: narrowD5(OTHER_FULL0) }), { mustSay: 'states D5 but does not cite D2' })
@@ -370,6 +459,7 @@ scenario('the full text deleted while the guide still points into it', true, c =
 
 /* THE MOVER (F5): it must move exactly, refuse what it cannot do exactly, and undo itself. */
 function mover(name, expectOk, { live, prep, node, args, check }) {
+  if (!take()) return
   const ctx = makeRepo(live)
   try {
     if (prep) prep(ctx)
@@ -377,7 +467,7 @@ function mover(name, expectOk, { live, prep, node, args, check }) {
     const why = check ? check(ctx, r) : ''
     const ok = (r.status === 0) === expectOk && !why
     if (!ok) failed++
-    console.log(`${ok ? 'PASS' : 'MISS'}  mover: ${name} — expected ${expectOk ? 'moved' : 'refused'}, got ${r.status === 0 ? 'moved' : 'refused'}${why ? ` (${why})` : ''}`)
+    result(`${ok ? 'PASS' : 'MISS'}  mover: ${name} — expected ${expectOk ? 'moved' : 'refused'}, got ${r.status === 0 ? 'moved' : 'refused'}${why ? ` (${why})` : ''}`)
     if (!ok) console.log((r.stdout + r.stderr).split('\n').map(l => '      ' + l).join('\n'))
   } finally { rmSync(ctx.dir, { recursive: true, force: true }) }
 }
@@ -422,31 +512,31 @@ mover('…and prints the edit owed when its cited test lacks the number', false,
   const backlog = '# Outstanding\n\n### [ARROWS] The arrows — OPEN\nHis D2: 44 wide.\n\n```\n### [FENCED] not an item\nD2\n```\n\n### [OTHER] Another — OPEN\nNothing.\n\n## Done\n\nD2 after the items.\n'
   const items = RLk.itemTexts(backlog)
   const cases = [
-    ['the item names it: nothing owed', say(debts({ ARROWS: 'His D2: 44 wide.' }, [])), ''],
-    ['the item does not name it', say(debts({ ARROWS: 'Nothing here.' }, [])), 'look:D2:item'],
-    ['the item present, a test naming it is not enough while the work is unbuilt', say(debts({ ARROWS: 'Nothing here.' }, ['D2'])), 'look:D2:item'],
-    ['a range that only spans the number names nothing (Opus 4)', say(debts({ ARROWS: 'Rulings D1–D9 were read for this job.' }, [])), 'look:D2:item'],
-    ['a range end written out names it', say(debts({ ARROWS: 'His D2–D4 hold here.' }, [])), ''],
-    ['a stray backtick lines earlier hides nothing (Opus 5)', say(debts({ ARROWS: 'Where: the `Arrows.tsx file.\nHis D2: 44 wide.\nSee `docs/plan.md`.' }, [])), ''],
-    ['a number in a code block or a comment is not in the item\'s text (Astra 1)', [...RLk.itemTexts('### [AN-ITEM] An item — OPEN\n~~~md\nD2\n~~~\n<!-- D2 -->\n<!-- a note\nD2 here\n-->\n```\nD2\n```\nPlain words.\n').values()].map(t => /D2/.test(t)).join(','), 'false'],
-    ['the item gone, no test', say(debts({}, [])), 'look:D2:gone'],
-    ['the item gone, a test names it', say(debts({}, ['D2'])), ''],
-    ['a caller that reads no backlog takes no look-only mark', say(debts({}, ['D2'], false)), 'unstated:D2'],
-    ['the mark: the cell\'s opening words only', [RLk.lookItemOf(['D2', 'd', 'w', 'm', 'Look only: [A-1], `x.md`']), RLk.lookItemOf(['D2', 'd', 'w', 'm', 'filed as [A-1]; Look only: [A-1]']), RLk.lookItemOf(['D2', 'd', 'w', 'm', 'look only: [A-1]'])].join(','), 'A-1,,'],
-    ['the backlog\'s items: each to the next heading, code blocks skipped', [[...items.keys()].join('+'), /D2/.test(items.get('ARROWS')), /D2/.test(items.get('OTHER'))].join(','), 'ARROWS+OTHER,true,false'],
+    () => ['the item names it: nothing owed', say(debts({ ARROWS: 'His D2: 44 wide.' }, [])), ''],
+    () => ['the item does not name it', say(debts({ ARROWS: 'Nothing here.' }, [])), 'look:D2:item'],
+    () => ['the item present, a test naming it is not enough while the work is unbuilt', say(debts({ ARROWS: 'Nothing here.' }, ['D2'])), 'look:D2:item'],
+    () => ['a range that only spans the number names nothing (Opus 4)', say(debts({ ARROWS: 'Rulings D1–D9 were read for this job.' }, [])), 'look:D2:item'],
+    () => ['a range end written out names it', say(debts({ ARROWS: 'His D2–D4 hold here.' }, [])), ''],
+    () => ['a stray backtick lines earlier hides nothing (Opus 5)', say(debts({ ARROWS: 'Where: the `Arrows.tsx file.\nHis D2: 44 wide.\nSee `docs/plan.md`.' }, [])), ''],
+    () => ['a number in a code block or a comment is not in the item\'s text (Astra 1)', [...RLk.itemTexts('### [AN-ITEM] An item — OPEN\n~~~md\nD2\n~~~\n<!-- D2 -->\n<!-- a note\nD2 here\n-->\n```\nD2\n```\nPlain words.\n').values()].map(t => /D2/.test(t)).join(','), 'false'],
+    () => ['the item gone, no test', say(debts({}, [])), 'look:D2:gone'],
+    () => ['the item gone, a test names it', say(debts({}, ['D2'])), ''],
+    () => ['a caller that reads no backlog takes no look-only mark', say(debts({}, ['D2'], false)), 'unstated:D2'],
+    () => ['the mark: the cell\'s opening words only', [RLk.lookItemOf(['D2', 'd', 'w', 'm', 'Look only: [A-1], `x.md`']), RLk.lookItemOf(['D2', 'd', 'w', 'm', 'filed as [A-1]; Look only: [A-1]']), RLk.lookItemOf(['D2', 'd', 'w', 'm', 'look only: [A-1]'])].join(','), 'A-1,,'],
+    () => ['the backlog\'s items: each to the next heading, code blocks skipped', [[...items.keys()].join('+'), /D2/.test(items.get('ARROWS')), /D2/.test(items.get('OTHER'))].join(','), 'ARROWS+OTHER,true,false'],
   ]
-  for (const [name, got, want] of cases) { const ok = got === want; if (!ok) failed++; console.log(`${ok ? 'PASS' : 'MISS'}  look-only: ${name} — expected [${want}], got [${got}]`) }
+  direct('look-only', cases)
   /* a ruling held under D3380 (his D3380, D3393): pageDebts's sixth argument, the register's marks, d -> { at, problems } */
   const held = (marks, named = []) => say(RLk.pageDebts([{ f: 'trk.md', text: page.replace('- The first rule is stated here in words [D1].', '- Nothing is stated here in words at all.').replace('- Nothing settled here at all [D1].', '- Nothing settled here at all.'), homes: new Set(['trk.md']), area: 'trk.md' }],
     new Map([['D1', { line: row('D1'), area: 'trk.md' }]]), new Map(), id => named.includes(id), undefined, marks === undefined ? undefined : id => marks[id]))
   const heldCases = [
-    ['no reader of marks: unstated as today', held(undefined), 'unstated:D1'],
-    ['marked, every cited test carrying it: nothing owed, no page line', held({ D1: { at: 'reg line 9', problems: [] } }), ''],
-    ['marked, a cited test lacking it: owed, by name', held({ D1: { at: 'reg line 9', problems: ['x'] } }), 'held:D1'],
-    ['…and a test elsewhere naming it does not rescue it (the old finder does not count)', held({ D1: { at: 'reg line 9', problems: ['x'] } }, ['D1']), 'held:D1'],
-    ['another ruling marked: this one still unstated', held({ D9: { at: 'reg line 9', problems: [] } }), 'unstated:D1'],
+    () => ['no reader of marks: unstated as today', held(undefined), 'unstated:D1'],
+    () => ['marked, every cited test carrying it: nothing owed, no page line', held({ D1: { at: 'reg line 9', problems: [] } }), ''],
+    () => ['marked, a cited test lacking it: owed, by name', held({ D1: { at: 'reg line 9', problems: ['x'] } }), 'held:D1'],
+    () => ['…and a test elsewhere naming it does not rescue it (the old finder does not count)', held({ D1: { at: 'reg line 9', problems: ['x'] } }, ['D1']), 'held:D1'],
+    () => ['another ruling marked: this one still unstated', held({ D9: { at: 'reg line 9', problems: [] } }), 'unstated:D1'],
   ]
-  for (const [name, got, want] of heldCases) { const ok = got === want; if (!ok) failed++; console.log(`${ok ? 'PASS' : 'MISS'}  held under D3380: ${name} — expected [${want}], got [${got}]`) }
+  direct('held under D3380', heldCases)
 }
 
 /* ---- Astra's review, 23 Sep 26: one scenario per finding, and the gaps it named ---- */
@@ -555,6 +645,7 @@ mover('--rulings refuses a page whose frontmatter is never closed', false, { pre
    the new, both ways. It starts from the new side, replays the other side's ruling changes three-way, stops on a row both
    sides changed, and prints — never writes — the other side's prose. */
 function mergeRulings(name, expectOk, { oldSide, newSide, mergeInto, check }) {
+  if (!take()) return
   const ctx = makeRepo()
   const g = (...a) => execFileSync('git', a, { cwd: ctx.dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
   const run = (...a) => spawnSync(process.execPath, ['raptor-port/scripts/backlog-archive.mjs', ...a], { cwd: ctx.dir, encoding: 'utf8' })
@@ -570,7 +661,7 @@ function mergeRulings(name, expectOk, { oldSide, newSide, mergeInto, check }) {
     const why = r.status === 0 && [AREA, FULL].some(f => /^(<{7}|>{7}|={7})/m.test(ctx.read(f))) ? 'conflict markers left' : check(ctx, r)
     const ok = (r.status === 0) === expectOk && !why
     if (!ok) failed++
-    console.log(`${ok ? 'PASS' : 'MISS'}  merge: ${name} — expected ${expectOk ? 'resolved' : 'stopped'}, got ${r.status === 0 ? 'resolved' : 'stopped'}${why ? ` (${why})` : ''}`)
+    result(`${ok ? 'PASS' : 'MISS'}  merge: ${name} — expected ${expectOk ? 'resolved' : 'stopped'}, got ${r.status === 0 ? 'resolved' : 'stopped'}${why ? ` (${why})` : ''}`)
     if (!ok) console.log((r.stdout + r.stderr).split('\n').map(l => '      ' + l).join('\n'))
   } finally { rmSync(ctx.dir, { recursive: true, force: true }) }
 }
@@ -600,6 +691,7 @@ mergeRulings('a ruling retired on the old branch stays retired', true, { oldSide
    compare the two. Replayed as a real merge graph, measured the way CI and the local run measure it — against
    the merge base with main. */
 function mergeScenario(name, expectFail, build, mustSay) {
+  if (!take()) return
   const ctx = makeRepo()
   const g = (...a) => execFileSync('git', a, { cwd: ctx.dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
   try {
@@ -608,7 +700,7 @@ function mergeScenario(name, expectFail, build, mustSay) {
     const out = r.stdout + r.stderr, didFail = r.status !== 0, said = !mustSay || out.includes(mustSay)
     const ok = didFail === expectFail && said
     if (!ok) failed++
-    console.log(`${ok ? 'PASS' : 'MISS'}  ${name} — expected ${expectFail ? 'FAIL' : 'OK'}, got ${didFail ? 'FAIL' : 'OK'}${said ? '' : ` (output lacks "${mustSay}")`}`)
+    result(`${ok ? 'PASS' : 'MISS'}  ${name} — expected ${expectFail ? 'FAIL' : 'OK'}, got ${didFail ? 'FAIL' : 'OK'}${said ? '' : ` (output lacks "${mustSay}")`}`)
     if (!ok) console.log(out.split('\n').map(l => '      ' + l).join('\n'))
   } finally { rmSync(ctx.dir, { recursive: true, force: true }) }
 }
@@ -694,14 +786,14 @@ scenario('a seam file missing one seam path the old probe did not use', true, c 
 scenario('an area file still loading on a seam path the old probe did not use', true, c => { c.write(LW_SEAM, seamFile('raptor-port/src/leavewar/**', ...LW_SEAMS)); c.write(LW_AREA, seamFile('raptor-port/src/leavewar/**', 'raptor-port/src/ui/QualsPage.tsx').replace('its architecture', 'rulings')) }, { mustSay: 'still loads on raptor-port/src/ui/QualsPage.tsx' })
 scenario('a seam file missing one of its area file\'s own paths', true, c => { c.write(LW_SEAM, seamFile('raptor-port/src/leavewar/**', ...LW_SEAMS)); c.write(LW_AREA, seamFile('raptor-port/src/leavewar/**', 'raptor-port/docs/leavewar/**').replace('its architecture', 'rulings')) }, { mustSay: 'does not load on raptor-port/docs/leavewar/**, a path of its area file' })
 scenario('a seam file gone once its area file no longer loads on its seam', true, c => c.write(LW_AREA, seamFile('raptor-port/src/leavewar/**').replace('its architecture', 'rulings')), { mustSay: '.claude/rules/seams/leave-war.md is missing' })
-{ /* …but no seam file while the area file still loads on every seam path (today) — read directly: an area file written
+if (take()) { /* …but no seam file while the area file still loads on every seam path (today) — read directly: an area file written
      into the test repo would fail the gate's other checks (its map row, its tripwire), not the seam check */
   const area = seamFile('raptor-port/src/leavewar/**', ...LW_SEAMS).replace('its architecture', 'rulings')
   const got = RLs.seamProblems([], f => (f === LW_AREA ? area : '')), ok = !got.length; if (!ok) failed++
-  console.log(`${ok ? 'PASS' : 'MISS'}  …but no seam file while the area file still loads on every seam path (today)${ok ? '' : ` — got: ${got[0]}`}`)
+  result(`${ok ? 'PASS' : 'MISS'}  …but no seam file while the area file still loads on every seam path (today)${ok ? '' : ` — got: ${got[0]}`}`)
 }
 scenario('a seam file that misses its own area', true, c => c.write(LW_SEAM, seamFile('raptor-port/src/ui/InputsPage.tsx')), { mustSay: 'a file inside its area' })
-{ /* a browser test loads a rulings page (D1973): one the scheduler's list misses is named, and only it — a listed test,
+if (take()) { /* a browser test loads a rulings page (D1973): one the scheduler's list misses is named, and only it — a listed test,
      a Leave War test (the war's own page loads) and a file outside the tests are not */
   const read = f => f === RLs.TEST_PAGES[0] ? seamFile('raptor-port/e2e/app.ts') : f === RLs.TEST_PAGES[1] ? seamFile('raptor-port/e2e/*leavewar*') : ''
   const files = ['raptor-port/e2e/app.ts', 'raptor-port/e2e/leavewar.spec.ts', 'raptor-port/e2e/new.spec.ts', 'raptor-port/e2e/new2.spec.tsx', 'raptor-port/e2e/sub/leavewar.spec.ts', 'raptor-port/src/a.ts']
@@ -709,17 +801,18 @@ scenario('a seam file that misses its own area', true, c => c.write(LW_SEAM, sea
   /* …a .tsx test and one in a sub-folder too (the war's pattern does not cross folders); a page with no paths: loads in every chat, so nothing is owed */
   const open = RLs.testPageProblems(files, f => f === RLs.TEST_PAGES[0] ? '# The scheduler\n' : read(f))
   const ok = named === 'raptor-port/e2e/new.spec.ts raptor-port/e2e/new2.spec.tsx raptor-port/e2e/sub/leavewar.spec.ts' && !open.length; if (!ok) failed++
-  console.log(`${ok ? 'PASS' : 'MISS'}  a browser test that loads no rulings page is named, and only it${ok ? '' : ` — got: ${got.join(' / ')}`}`)
+  result(`${ok ? 'PASS' : 'MISS'}  a browser test that loads no rulings page is named, and only it${ok ? '' : ` — got: ${got.join(' / ')}`}`)
 }
 { /* D4232: only the Tracker covers the first test. Design covers only the second in this fixture. */
   const read = f => f === '.claude/rules/decisions/tracker.md' ? seamFile('raptor-port/e2e/trk-*')
     : f === '.claude/rules/decisions/design.md' ? seamFile('raptor-port/e2e/other.spec.ts') : ''
   for (const [file, problem] of [['trk-chart.spec.ts', false], ['other.spec.ts', true]]) {
+    if (!take()) continue
     const path = 'raptor-port/e2e/' + file
     const got = RLs.testPageProblems([path], read)
     const ok = problem ? got.length === 1 && got[0].startsWith(path + ' ') : !got.length
     if (!ok) failed++
-    console.log(`${ok ? 'PASS' : 'MISS'}  ${file} with only ${problem ? 'design is flagged' : 'the Tracker is covered'}${ok ? '' : ` — got: ${got.join(' / ') || 'no problem'}`}`)
+    result(`${ok ? 'PASS' : 'MISS'}  ${file} with only ${problem ? 'design is flagged' : 'the Tracker is covered'}${ok ? '' : ` — got: ${got.join(' / ') || 'no problem'}`}`)
   }
 }
 scenario('a seam file whose area file still loads on the seam', true, c => { c.write(LW_SEAM, seamFile('raptor-port/src/leavewar/**', 'raptor-port/src/ui/InputsPage.tsx')); c.write(LW_AREA, seamFile('raptor-port/src/leavewar/**', 'raptor-port/src/ui/InputsPage.tsx').replace('its architecture', 'rulings')) }, { mustSay: 'still loads on raptor-port/src/ui/InputsPage.tsx' })
@@ -727,16 +820,22 @@ scenario('a seam file nobody registered', true, c => c.write('.claude/rules/seam
 { /* the paths: matcher, read directly — the globs the rules files use today */
   const RLp = await import(pathToFileURL(join(HERE, 'docsize-rulings.mjs')).href)
   const cases = [
-    ['** at the end takes any depth', ['raptor-port/src/**'], 'raptor-port/src/leavewar/ui/Matrix.tsx', true],
-    ['…but not a sibling folder', ['raptor-port/src/**'], 'raptor-port/srcx/a.ts', false],
-    ['* stays inside one name', ['raptor-port/src/ui/Input*.tsx'], 'raptor-port/src/ui/InputsPage.tsx', true],
-    ['…never across a folder', ['raptor-port/src/ui/Input*.tsx'], 'raptor-port/src/ui/Inputs/x.tsx', false],
-    ['**/ in the middle, then a name pattern, then /**', ['raptor-port/docs/**/*lw-*/**'], 'raptor-port/docs/img/handpass/2026-x-lw-a/b.png', true],
-    ['**/ matches no folder at all', ['raptor-port/src/**/*Oil*'], 'raptor-port/src/OilDayList.tsx', true],
-    ['a dot is a dot, not any letter', ['raptor-port/src/*.ts*'], 'raptor-port/src/mainxts', false],
-    ['paths: read from frontmatter, a comment line skipped', RLp.pathsOf(seamFile('a/**', '# a comment', 'b/c.ts')), 'b/c.ts', true],
+    () => ['** at the end takes any depth', ['raptor-port/src/**'], 'raptor-port/src/leavewar/ui/Matrix.tsx', true],
+    () => ['…but not a sibling folder', ['raptor-port/src/**'], 'raptor-port/srcx/a.ts', false],
+    () => ['* stays inside one name', ['raptor-port/src/ui/Input*.tsx'], 'raptor-port/src/ui/InputsPage.tsx', true],
+    () => ['…never across a folder', ['raptor-port/src/ui/Input*.tsx'], 'raptor-port/src/ui/Inputs/x.tsx', false],
+    () => ['**/ in the middle, then a name pattern, then /**', ['raptor-port/docs/**/*lw-*/**'], 'raptor-port/docs/img/handpass/2026-x-lw-a/b.png', true],
+    () => ['**/ matches no folder at all', ['raptor-port/src/**/*Oil*'], 'raptor-port/src/OilDayList.tsx', true],
+    () => ['a dot is a dot, not any letter', ['raptor-port/src/*.ts*'], 'raptor-port/src/mainxts', false],
+    () => ['paths: read from frontmatter, a comment line skipped', RLp.pathsOf(seamFile('a/**', '# a comment', 'b/c.ts')), 'b/c.ts', true],
   ]
-  for (const [name, globs, file, want] of cases) { const got = RLp.matchesPaths(globs, file), ok = got === want; if (!ok) failed++; console.log(`${ok ? 'PASS' : 'MISS'}  paths: ${name} — expected ${want}, got ${got}`) }
+  for (const build of cases) {
+    if (!take()) continue
+    const [name, globs, file, want] = build()
+    const got = RLp.matchesPaths(globs, file), ok = got === want
+    if (!ok) failed++
+    result(`${ok ? 'PASS' : 'MISS'}  paths: ${name} — expected ${want}, got ${got}`)
+  }
 }
 
 /* THE TEXT MOVER (backlog-archive.mjs --move, D138): exact, or nothing. */
@@ -829,7 +928,7 @@ mover('--move-rows out of a page: a short line made from its heading, the page l
   has(c, OTHER_FULL, '| D5 |') ? 'D5 is still in other' : !has(c, AREA, '| D5 | 21 Sep 26 | Rule e. |') || !has(c, FULL, fullRow('D5', 'e', 'this file')) ? 'the short line and the full row did not arrive in general'
   : !/MOVE ON THE PAGES[\s\S]*other\.md line \d+ \(## The rules\) states D5, now of general\.md/.test(r.stdout) ? 'the page line was not printed to move' : !/UNREAD[\s\S]*\| D5 \|/.test(r.stdout) ? 'the made short line was not listed UNREAD' : '' })
 /* Astra 4: an unusable DOCSGUARD_BASE fell back to HEAD~1 and missed a ruling dropped two commits back */
-{
+if (take()) {
   const ctx = makeRepo(), g = (...a) => execFileSync('git', a, { cwd: ctx.dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
   try {
     g('checkout', '-q', '-b', 'feature'); addBoth(ctx, 'D9', 'z'); ctx.commit('file D9')
@@ -838,12 +937,13 @@ mover('--move-rows out of a page: a short line made from its heading, the page l
     const r = spawnSync(process.execPath, ['raptor-port/scripts/docsize.mjs'], { cwd: ctx.dir, encoding: 'utf8', env: { ...process.env, DOCSGUARD_BASE: 'not-a-commit', DOCSGUARD_ALLOW: '' } })
     const ok = r.status !== 0 && (r.stdout + r.stderr).includes('D9 is GONE')
     if (!ok) failed++
-    console.log(`${ok ? 'PASS' : 'MISS'}  an unusable DOCSGUARD_BASE still catches a ruling dropped two commits back (Astra 4)`)
+    result(`${ok ? 'PASS' : 'MISS'}  an unusable DOCSGUARD_BASE still catches a ruling dropped two commits back (Astra 4)`)
   } finally { rmSync(ctx.dir, { recursive: true, force: true }) }
 }
 
 /* --merge, the code reads' cases: a general git scenario (the base in the new layout unless it says otherwise) */
 function gitRulings(name, expectOk, build, check) {
+  if (!take()) return
   const ctx = makeRepo()
   const g = (...a) => execFileSync('git', a, { cwd: ctx.dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
   const run = (...a) => spawnSync(process.execPath, ['raptor-port/scripts/backlog-archive.mjs', ...a], { cwd: ctx.dir, encoding: 'utf8' })
@@ -852,7 +952,7 @@ function gitRulings(name, expectOk, build, check) {
     const why = check(ctx, r)
     const ok = (r.status === 0) === expectOk && !why
     if (!ok) failed++
-    console.log(`${ok ? 'PASS' : 'MISS'}  merge: ${name} — expected ${expectOk ? 'resolved' : 'stopped'}, got ${r.status === 0 ? 'resolved' : 'stopped'}${why ? ` (${why})` : ''}`)
+    result(`${ok ? 'PASS' : 'MISS'}  merge: ${name} — expected ${expectOk ? 'resolved' : 'stopped'}, got ${r.status === 0 ? 'resolved' : 'stopped'}${why ? ` (${why})` : ''}`)
     if (!ok) console.log((r.stdout + r.stderr).split('\n').map(l => '      ' + l).join('\n'))
   } finally { rmSync(ctx.dir, { recursive: true, force: true }) }
 }
@@ -899,14 +999,14 @@ gitRulings('an old row this side moved and the other side marked keeps BOTH chan
   const RLx = await import(pathToFileURL(join(HERE, 'docsize-rulings.mjs')).href)
   const marks = (words, meaning) => [...RLx.marksOf(['D99', '1 Oct 26', words, meaning, 'x'])].sort().join(',')
   const cases = [
-    ['AMENDED AGAIN, dated', marks('w', '**— AMENDED AGAIN 25 Sep 26 BY D180: x.** **Rule.**'), 'D180'],
-    ['SUPERSEDED IN PART, dated, lower-case by', marks('w', '**SUPERSEDED IN PART 22 Sep 26 by D24** — y. **Rule.**'), 'D24'],
-    ['two numbers before the colon', marks('w', '**— ANSWERED 27 Sep 26 BY D310 (a) and D322 (b); BUILT with x**'), 'D310,D322'],
-    ['a mark in the ruling cell', marks('**EXTENDED BY D86 (same evening): z.** his words', '**Rule.**'), 'D86'],
-    ['"Narrows D217" names no mark', marks('w', '**Narrows D217** (26 Sep 26). **Rule.**'), ''],
-    ['SETTLED BY', marks('w', '**— SETTLED 28 Sep 26 BY D345: approved.** **Rule.**'), 'D345'],
+    () => ['AMENDED AGAIN, dated', marks('w', '**— AMENDED AGAIN 25 Sep 26 BY D180: x.** **Rule.**'), 'D180'],
+    () => ['SUPERSEDED IN PART, dated, lower-case by', marks('w', '**SUPERSEDED IN PART 22 Sep 26 by D24** — y. **Rule.**'), 'D24'],
+    () => ['two numbers before the colon', marks('w', '**— ANSWERED 27 Sep 26 BY D310 (a) and D322 (b); BUILT with x**'), 'D310,D322'],
+    () => ['a mark in the ruling cell', marks('**EXTENDED BY D86 (same evening): z.** his words', '**Rule.**'), 'D86'],
+    () => ['"Narrows D217" names no mark', marks('w', '**Narrows D217** (26 Sep 26). **Rule.**'), ''],
+    () => ['SETTLED BY', marks('w', '**— SETTLED 28 Sep 26 BY D345: approved.** **Rule.**'), 'D345'],
   ]
-  for (const [name, got, want] of cases) { const ok = got === want; if (!ok) failed++; console.log(`${ok ? 'PASS' : 'MISS'}  marks: ${name} — expected [${want}], got [${got}]`) }
+  direct('marks', cases)
 }
 { /* D1941's trial: a page carrying the trial marker may name a built ruling of its own area on its "Built, held by tests"
      line instead of stating it — only when a test names it; read directly from pageDebts, the gate's and the recorder's one reading */
@@ -918,17 +1018,17 @@ gitRulings('an old row this side moved and the other side marked keeps BOTH chan
   const debts = (text, named) => RLt.pageDebts([{ f: 'trk.md', text, homes: new Set(['trk.md']), area: 'trk.md' }], live, new Map(), id => named.includes(id))
   const say = x => x.map(y => `${y.kind}:${y.d}${y.why ? ':' + y.why : ''}`).sort().join(',')
   const cases = [
-    ['a built ruling a test names leaves the page', say(debts(page('D2, D3'), ['D2', 'D3'])), ''],
+    () => ['a built ruling a test names leaves the page', say(debts(page('D2, D3'), ['D2', 'D3'])), ''],
     /* D3, stated nowhere else on the page, is also unstated: both debts name it */
-    ['a number no test names fails, by name', say(debts(page('D2, D3'), ['D2'])), 'built:D3:untested,unstated:D3'],
-    ['another area\'s number on the line fails', say(debts(page('D2, D3, D9'), ['D2', 'D3', 'D9'])), 'built:D9:area'],
+    () => ['a number no test names fails, by name', say(debts(page('D2, D3'), ['D2'])), 'built:D3:untested,unstated:D3'],
+    () => ['another area\'s number on the line fails', say(debts(page('D2, D3, D9'), ['D2', 'D3', 'D9'])), 'built:D9:area'],
     /* three numbers, so the line's four words are fewer than two a ruling: a list, as the real line is */
-    ['without the trial marker the line states nothing', say(debts(page('D1, D2, D3', false), ['D1', 'D2', 'D3'])), 'unstated:D2:short,unstated:D3:short'],
+    () => ['without the trial marker the line states nothing', say(debts(page('D1, D2, D3', false), ['D1', 'D2', 'D3'])), 'unstated:D2:short,unstated:D3:short'],
     /* …nor with two: words enough for the ordinary rule, but a "Built, held by tests" line outside the trial states nothing */
-    ['…nor with two numbers, words enough to state by the ordinary rule', say(debts(page('D2, D3', false), ['D2', 'D3'])), 'unstated:D2:short,unstated:D3:short'],
-    ['the finder: a word, not a longer number or a drawing\'s path', [RLt.namesId('D12', 'see D12)'), RLt.namesId('D12', 'D123'), RLt.namesId('D12', 'M D12.5 3')].join(','), 'true,false,false'],
+    () => ['…nor with two numbers, words enough to state by the ordinary rule', say(debts(page('D2, D3', false), ['D2', 'D3'])), 'unstated:D2:short,unstated:D3:short'],
+    () => ['the finder: a word, not a longer number or a drawing\'s path', [RLt.namesId('D12', 'see D12)'), RLt.namesId('D12', 'D123'), RLt.namesId('D12', 'M D12.5 3')].join(','), 'true,false,false'],
   ]
-  for (const [name, got, want] of cases) { const ok = got === want; if (!ok) failed++; console.log(`${ok ? 'PASS' : 'MISS'}  trial: ${name} — expected [${want}], got [${got}]`) }
+  direct('trial', cases)
 }
 mover('a lookalike under an archived number (its own bold words, then the same tail) is refused, not dropped', false, { prep: c => c.edit(AREA, t => topOf(t, '| D0 | 20 Sep 26 | **A brand-new instruction.** z | z | `OUTSTANDING.md` |')), args: ['--rulings'], check: (c, r) => /never reused/.test(r.stderr) ? '' : 'it was not refused as a reused number' })
 mover('a stale live copy whose ruling cell opens with HIS bold words is dropped as the same ruling', true, { prep: c => {
@@ -1133,7 +1233,12 @@ gitRulings('a move onto a page is not called "changed here" because this side ma
 /* docsize --reads (owner, D1735 — the rules diet's step 1, part 3c; plan §1, §5): what a chat reads, followed through
    the rules files' paths: until nothing new loads, each file counted once, in the first column that loads it. Run on a
    small set held in memory; a report, so these cases check the arithmetic and the follow-through, never a ceiling. */
-function reads(name, fn) { const why = fn(); if (why) failed++; console.log(`${why ? 'MISS' : 'PASS'}  reads: ${name}${why ? ` (${why})` : ''}`) }
+function reads(name, fn) {
+  if (!take()) return
+  const why = fn()
+  if (why) failed++
+  result(`${why ? 'MISS' : 'PASS'}  reads: ${name}${why ? ` (${why})` : ''}`)
+}
 const RFILES = {
   '.claude/rules/always.md': '# Always\n\nLoaded in every chat.\n',
   '.claude/rules/area-a.md': '---\npaths:\n  - app/a/**\n  # a comment line, skipped\n---\n\n# Area A\n',
@@ -1369,14 +1474,15 @@ scenario('file map: a file owed that is gone must leave the list', true, c => { 
 const HOOK = join(HERE, '..', '..', '.claude', 'hooks', 'backlog-guard.sh')
 const bash = spawnSync('bash', ['--version'], { encoding: 'utf8' }).status === 0
 function hook(name, expect, { prep, input }) {
-  if (!bash) { console.log(`SKIP  hook: ${name} — no bash here`); return }
+  if (!take()) return
+  if (!bash) { result(`SKIP  hook: ${name} — no bash here`); return }
   const ctx = makeRepo()
   try {
     if (prep) prep(ctx)
     const r = spawnSync('bash', [HOOK], { input, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: ctx.dir } })
     const ok = r.status === expect
     if (!ok) failed++
-    console.log(`${ok ? 'PASS' : 'MISS'}  hook: ${name} — expected exit ${expect}, got ${r.status}`)
+    result(`${ok ? 'PASS' : 'MISS'}  hook: ${name} — expected exit ${expect}, got ${r.status}`)
     if (!ok) console.log((r.stdout + r.stderr).split('\n').map(l => '      ' + l).join('\n'))
   } finally { rmSync(ctx.dir, { recursive: true, force: true }) }
 }
@@ -1388,5 +1494,10 @@ hook('over a line ceiling never blocks a turn', 0, { prep: c => c.edit('DECISION
 hook('no gate script in the project', 0, { prep: c => rmSync(join(c.dir, 'raptor-port/scripts/docsize.mjs')), input: '{}' })
 hook('a misfiled document hands the turn back (D140)', 2, { prep: c => c.write('PLAN.md', '# a plan left at the root\n'), input: '{}' })
 
-console.log(failed ? `\nSELFTEST FAILED — ${failed} scenario(s) not caught as designed.` : '\nselftest OK — every scenario behaved as designed.')
-process.exit(failed ? 1 : 0)
+if (worker) {
+  process.exitCode = failed ? 1 : 0
+  process.send({ total, ran, failed })
+} else {
+  console.log(closing(failed))
+  process.exit(failed ? 1 : 0)
+}

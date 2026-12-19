@@ -533,7 +533,8 @@ function treeNow() {
   const goneSaid = tryGit('diff-files', '--name-only', '--diff-filter=D')
   const deleted = new Set((goneSaid || '').split('\n').filter(Boolean))
   const unwatched = new Set(lines('ls-files', '-v').filter(l => /^[a-z] /.test(l)).map(l => l.slice(2)))
-  const skipped = new Set(lines('-c', 'core.quotepath=off', 'ls-files', '-t').filter(l => l.startsWith('S ')).map(l => l.slice(2)))
+  // With -z Git gives the real names, even for accents and quotation marks.
+  const skipped = new Set((tryGit('ls-files', '-t', '-z') || '').split('\0').filter(l => l.startsWith('S ')).map(l => l.slice(2)))
   const folders = new Map()
   const inItsFolder = f => {
     const cut = f.lastIndexOf('/'), d = cut < 0 ? '' : f.slice(0, cut)
@@ -765,7 +766,19 @@ function homes(paths, allow) {
      git marks each "S" (skip-worktree), and two rulings (D340, D1575) name a home in that folder. Without this, every
      helper's copy failed the check while the main folder passed (found 22 Nov 26, [HELPER-COPIES-NO-PICTURES]). */
   const { tracked, others, skipped, onDisk } = treeNow()
-  const present = f => existsSync(join(REPO, f)) || skipped.has(f)
+  // A folder needs a file. Git may have left every picture off disk, or a deletion left an empty folder.
+  const skippedFolders = new Set()
+  for (const file of skipped) {
+    let dir = posix.dirname(file)
+    while (dir !== '.' && !skippedFolders.has(dir + '/')) {
+      skippedFolders.add(dir + '/')
+      dir = posix.dirname(dir)
+    }
+  }
+  const hasFile = dir => readdirSync(dir, { withFileTypes: true }).some(e => !e.isDirectory() || hasFile(join(dir, e.name)))
+  const present = f => f.endsWith('/')
+    ? skippedFolders.has(f) || (existsSync(join(REPO, f)) && hasFile(join(REPO, f)))
+    : existsSync(join(REPO, f)) || skipped.has(f)
   const all = [...tracked, ...others].filter(f => skipped.has(f) || onDisk(f))
   const changed = new Set(paths)
   /* the same token is named by many rows, and a file's name is looked up by its last part — never by reading the whole
@@ -1512,13 +1525,15 @@ function walkPictures() {
   }
   /* bytes the base's history already holds are not new: an old picture moved, or put back after a delete (Fable's read;
      the whole history, not the base's tree alone — Astra's third read: one deleted on main, then restored, failed).
-     Asked only once a picture is found; about a second on the full project */
+     Asked only once a picture is found. */
   let baseBlobs = null
   const atBase = id => {
     if (!BASE) return false
-    // Keep missing pictures' ids too, without downloading each picture to list it.
-    baseBlobs ??= new Set(splitLines(need('rev-list', '--objects', '--no-object-names', '--missing=print', BASE, '--', WALK_DIR))
-      .filter(Boolean).map(line => line.replace(/^\?/, '')))
+    // List file ids straight from the trees. Checking each file's availability cost up to 50 seconds.
+    // Git marks a filtered id with ~ and a missing one with ?. Both count.
+    baseBlobs ??= new Set(splitLines(need('rev-list', '--objects', '--no-object-names', '--missing=print',
+      '--filter=blob:none', '--filter-print-omitted', BASE, '--', WALK_DIR))
+      .filter(Boolean).map(line => line.replace(/^[~?]/, '')))
     return baseBlobs.has(id)
   }
   try {

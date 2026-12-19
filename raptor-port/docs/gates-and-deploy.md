@@ -377,24 +377,28 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   reports, and is the one check GitHub can require — required on `main` since 8 Nov 26, his click adding it to the ruleset "main: secrets scan" beside the secrets scan (a workflow `paths-ignore` skips reports nothing, and a required
   check that never reports leaves a pull request waiting for ever). "checks passed" fails if any gate failed or was
   cancelled, or if code changed and no whole gate run passed (a skipped gate reports success, so it is never taken as
-  a pass). **The Docs guard's time limit** rose from 10 to 15 minutes on 10 Dec 26 (his D3487, a one-off).
-  The old checkout included every walk picture. It took 197 to 510 seconds on 19 Dec 26. The lighter one takes about 13 seconds
-  ([DOCS-GUARD-SELFTEST-TIME], chat 482). It keeps the history without old file contents. It leaves PNG, JPG and ZIP
+  a pass).
+- **The Docs guard's time limit** is 8 minutes, down from 15 (D4259). A timeout fails the check.
+  With the lighter download the whole job took 185 to 228 seconds on 19 Dec 26, before splitting the self-test.
+  The download took about 13 seconds. It keeps the history without old file contents. It leaves PNG, JPG and ZIP
   files under `raptor-port/docs/` off the disk. Just before the check, `docsize-history.mjs fetch` downloads old
   documents and the old versions of changed source files together.
   The gate runs in strict mode (`DOCSGUARD_STRICT=1`). A failed Git read stops it, even if Git never started.
+  Git keeps its usual language. A translated “path missing” error also stops the gate if it cannot recognise it.
   "Check every history read" (`docsize-history.mjs prove`) checks Git's own record separately. If that fails, the
   gate's answer cannot be trusted. Re-run the job once (`gh run rerun <run> --failed`).
   "On-demand fetches" usually reads 0, even for a source edit. When a change both deletes and adds files, Git may
   download the deleted files once, in one batch, to look for renames. That includes pictures. For other downloads,
   check whether `fetch` missed a file the gate now reads. Add it there. A new Git command listing old objects needs
   `--missing=print` or it may download every old picture one at a time.
-  Adding or moving a walk picture can make the check up to 50 seconds slower, with nothing downloaded.
-  The Docs guard (`docs-guard.yml`) still runs on every PR and every push to `main`, and runs the document check's
-  self-test — so a change to that check's own scripts runs `node raptor-port/scripts/docsize-selftest.mjs` (10 to 20
-  minutes, in the background with no `timeout` around it: a limit that kills a case's child check reads as that case
-  failing, and exit code 124 is the limit, not the script — 9 Nov 26) on the PC before the push, and a new rule gets self-test cases of its own (9 Nov 26: 8 cases red, met only
-  on GitHub); for when a notes-only pull request may merge by itself and when his "merge live" is needed, follow
+  Adding or moving a walk picture used to cost up to 50 extra seconds. Git checked each old file's availability.
+  The gate now lists the ids directly from the history, including pictures deleted since.
+  GitHub runs the full self-test on every pull request and push to `main` with
+  `node raptor-port/scripts/docsize-selftest.mjs --parts 4`. Each part takes every fourth case.
+  The job fails if a part fails, reports nothing, has no cases or disagrees on the total.
+  Every case number must appear exactly once. Without `--parts` the script runs in one process.
+  Run individual cases on the PC. Give each new rule its own cases.
+  For when a notes-only pull request may merge by itself and when his "merge live" is needed, follow
   `.claude/rules/shipping.md` §"Push" and "merge live" (D4063, D4230).
 - **Before joining branches**, check mergeability if runs are absent. Compare all new ruling numbers on
   both sides. Commit this branch's necessary renumbering before the records merge reads the tip.

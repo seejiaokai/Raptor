@@ -15,6 +15,8 @@ const live = 'OUTSTANDING.md'
 const walks = 'raptor-port/docs/img/handpass/'
 const picture = walks + 'test/restored.png'
 const home = 'raptor-port/docs/café.png'
+const folder = walks + 'gallery/'
+const accent = folder + 'café.png'
 const src = 'raptor-port/src/example.ts'
 const strict = { DOCSGUARD_STRICT: '1' }
 const beforeCut = '### [ALPHA] First\nOne\n### [BRAVO] Second\nTwo\n'
@@ -100,11 +102,162 @@ before(() => {
   write(home, 'a drawing')
   write('DECISIONS-ARCHIVE.md', '| D1 | 20 Sep 26 | **SPENT 21 Sep 26.** old | meaning | `' + home + '` |\n')
   commit('a ruling with a picture for its home')
+  git(seed, 'switch', '-qc', 'folder', 'main')
+  mkdirSync(join(seed, folder), { recursive: true })
+  write(accent, 'another drawing')
+  write(walks + 'gallery-other.png', 'a similar name')
+  write('DECISIONS-ARCHIVE.md', '| D1 | 20 Sep 26 | **SPENT 21 Sep 26.** old | meaning | `' + folder + '` |\n')
+  commit('a folder with only an accented picture')
   git(root, 'clone', '-q', '--bare', seed, origin)
   git(origin, 'config', 'uploadpack.allowFilter', 'true')
   git(origin, 'config', 'uploadpack.allowAnySHA1InWant', 'true')
 })
 after(() => rmSync(root, { recursive: true, force: true, maxRetries: 3 }))
+
+// This job runs before any install. Read its indented YAML steps and keep the commands exact.
+const workflow = readFileSync(new URL('../../.github/workflows/docs-guard.yml', import.meta.url), 'utf8')
+const lines = workflow.split(/\r?\n/).filter(line => line.trim() && !line.trimStart().startsWith('#'))
+function block(lines, key) {
+  const start = lines.indexOf(key)
+  assert.notEqual(start, -1, key)
+  const indent = ' '.repeat(key.search(/\S/) + 2)
+  const body = []
+  for (const line of lines.slice(start + 1)) {
+    if (!line.startsWith(indent)) break
+    body.push(line)
+  }
+  return body
+}
+const job = block(block(lines, 'jobs:'), '  docs-guard:')
+const steps = []
+for (const line of block(job, '    steps:')) {
+  if (line.startsWith('      - ')) steps.push([line.slice(8)])
+  else steps.at(-1).push(line.slice(8))
+}
+function step(name) {
+  const hits = steps.filter(s => s[0] === 'name: ' + name)
+  assert.equal(hits.length, 1, name)
+  return hits[0]
+}
+
+test('workflow allows eight minutes and runs all four self-test parts before the gate', () => {
+  assert.ok(job.includes('    timeout-minutes: 8'), 'eight-minute limit')
+  const self = step('Self-test — the gate still catches a destroyed record')
+  assert.deepEqual(self.slice(1), ['run: node raptor-port/scripts/docsize-selftest.mjs --parts 4'])
+  assert.ok(steps.indexOf(self) < steps.indexOf(step('Inventory and ceilings against the base')))
+})
+
+test('workflow traces the strict gate and proves the same trace after success or failure', () => {
+  const gateStep = step('Inventory and ceilings against the base')
+  const proof = step('Check every history read')
+  assert.ok(steps.indexOf(gateStep) < steps.indexOf(proof))
+  assert.deepEqual(gateStep.slice(1), [
+    'id: gate', 'env:', "  DOCSGUARD_STRICT: '1'",
+    '  DOCSGUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}',
+    '  GIT_TRACE2_EVENT: ${{ runner.temp }}/docs-guard-trace',
+    'run: |', '  mkdir "$GIT_TRACE2_EVENT"', '  node raptor-port/scripts/docsize.mjs',
+  ])
+  assert.deepEqual(proof.slice(1), [
+    "if: ${{ !cancelled() && (steps.gate.outcome == 'success' || steps.gate.outcome == 'failure') }}",
+    'run: node raptor-port/scripts/docsize-history.mjs prove "$RUNNER_TEMP/docs-guard-trace"',
+  ])
+})
+
+// Keep the real launcher, reads cases and closing code. Never run the full self-test here.
+function mini(args, fault = '') {
+  const source = readFileSync(new URL('./docsize-selftest.mjs', import.meta.url), 'utf8')
+  const start = source.indexOf("scenario('unchanged backlog'")
+  const reads = source.indexOf('function reads('), end = source.indexOf('const RFILES =')
+  const last = source.lastIndexOf('\nif (worker) {')
+  assert.ok(start > 0 && reads > start && end > reads && last > end)
+  const script = join(root, 'mini.mjs')
+  for (const name of ['docsize-reads.mjs', 'docsize-rulings.mjs'])
+    copyFileSync(new URL('./' + name, import.meta.url), join(root, name))
+  writeFileSync(script, source.slice(0, start) + source.slice(reads, end) + `
+    console.log('outside the helpers')
+    for (let i = 1; i <= 4; i++) reads('case ' + i, () => '')
+    if (take()) {
+      const answer = () => {
+        if (process.env.FAULT === 'miss') {
+          failed++
+          result('MISS  fifth')
+          console.log('      first line\\n      last line')
+        } else result('SKIP  fifth')
+      }
+      if (process.env.FAULT !== 'dropped') answer()
+      if (process.env.FAULT === 'doubled') answer()
+    }
+    if (process.send && process.argv[3] === '1') {
+      const send = process.send.bind(process)
+      process.send = report => {
+        switch (process.env.FAULT) {
+          case 'disagree': report.total++; break
+          case 'no report': process.exit(0)
+          case 'killed': process.kill(process.pid, 'SIGKILL'); return
+          case 'crash': throw new Error('planted crash')
+          case 'exit': process.exitCode = 7; break
+        }
+        send(report)
+      }
+    }
+  ` + source.slice(last))
+  return run(root, process.execPath, [script, ...args], { FAULT: fault })
+}
+
+const parts = ['--parts', '4']
+test('self-test parts keep every line once, run unshared code and close like the single process', () => {
+  const single = ok(mini([])).trim().split('\n')
+  assert.deepEqual(single, ['outside the helpers', 'PASS  reads: case 1', 'PASS  reads: case 2',
+    'PASS  reads: case 3', 'PASS  reads: case 4', 'SKIP  fifth', '', 'selftest OK — every scenario behaved as designed.'])
+  const words = ok(mini(parts)).trim().split('\n')
+  assert.equal(words.filter(l => l === 'outside the helpers').length, 4)
+  assert.equal(words.at(-1), single.at(-1))
+  assert.deepEqual(words.filter(l => l !== 'outside the helpers').sort(), single.slice(1).sort())
+  const miss = mini(parts, 'miss')
+  red(miss, /MISS  fifth\n      first line\n      last line\n/)
+  assert.match(miss.out, /SELFTEST FAILED — 1 scenario\(s\) not caught as designed\.\s*$/)
+})
+
+for (const [fault, reason] of [
+  ['dropped', /missing scenario/i], ['doubled', /twice/i], ['disagree', /disagree/i],
+  ['no report', /no closing report/i], ['crash', /exited.*1/i], ['exit', /exited.*7/i],
+  ['killed', process.platform === 'win32' ? /exited with code/ : /killed by SIGKILL/],
+]) test('self-test parts refuse ' + fault, () => red(mini(parts, fault), reason))
+
+test('self-test parts refuse an empty share', () => red(mini(['--parts', '6']), /Part 6: empty share/))
+
+for (const full of [true, false]) {
+  test('folder home needs its last picture in a ' + (full ? 'full' : 'sparse') + ' copy', () => {
+    const cwd = clone(full, 'folder')
+    const check = () => run(cwd, process.execPath, [gate], { ...strict, DOCSGUARD_BASE: 'HEAD' })
+    assert.equal(existsSync(join(cwd, accent)), full)
+    assert.equal(git(cwd, 'ls-files', '-t', '-z', '--', folder), (full ? 'H ' : 'S ') + accent + '\0')
+    assert.match(ok(check()), /docsize OK/)
+    git(cwd, 'rm', '--sparse', '-q', '--', accent)
+    assert.equal(git(cwd, 'ls-files', '--', folder), '')
+    assert.equal(existsSync(join(cwd, folder)), false)
+    red(check(), /D1 names .*gallery\/.*no such file/)
+    mkdirSync(join(cwd, folder), { recursive: true })
+    red(check(), /D1 names .*gallery\/.*no such file/)
+  })
+}
+
+test('picture history lists even deleted pictures by id without probing their contents', () => {
+  const cwd = clone(false, 'pictures')
+  const env = { ...strict, DOCSGUARD_BASE: git(seed, 'rev-parse', 'pictures^') }
+  ok(fetch(cwd, env))
+  const dir = trace()
+  assert.match(ok(run(cwd, process.execPath, [gate], { ...env, GIT_TRACE2_EVENT: dir })), /docsize OK/)
+  assert.match(ok(prove(dir)), /On-demand fetches: 0\b/)
+  const commands = readdirSync(dir).flatMap(file => readFileSync(join(dir, file), 'utf8').trim().split('\n')
+    .map(line => JSON.parse(line)).filter(e => e.event === 'start').map(e => e.argv))
+  const lists = commands.filter(args => args.includes('--objects') && args.includes(walks))
+  assert.equal(lists.length, 1)
+  const args = lists[0].slice(1)
+  assert.ok(args.includes('--filter=blob:none'), 'Git still checks the availability of every picture')
+  const ids = rows => rows.split('\n').map(line => line.replace(/^[~?]/, '')).sort()
+  assert.deepEqual(ids(git(cwd, ...args)), ids(git(seed, 'rev-list', '--objects', '--no-object-names', env.DOCSGUARD_BASE, '--', walks)))
+})
 
 test('only the base, intervening backlog and earlier ignore file are missing and fetched, once', () => {
   const cwd = clone()
