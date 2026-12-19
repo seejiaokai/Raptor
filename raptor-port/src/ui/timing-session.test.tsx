@@ -5,7 +5,9 @@ import { createRoot, type Root } from 'react-dom/client'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { SESSION } from '../state/auth'
-import { initStore, resetSession } from '../state/store'
+import { initStore, notify, refreshAccess, resetSession } from '../state/store'
+import { PEOPLE } from '../engine/people'
+import { App } from './App'
 import { setPage } from '../state/view'
 import { watchSaves } from '../storage/savewait'
 import { logOut } from './logout'
@@ -129,6 +131,59 @@ it('sign-out before the download keeps only startup, cancelling even an unfinish
   expect(got).toEqual(['boot', 'first'])
 })
 
+it('a live account lapse clears the sign-in, page and pending copy, unlike a same-person refresh', async () => {
+  initStore()
+  let clock = 10
+  timing.setFrameForTest(f => frames.push(f), () => clock)
+  render(<App />)
+  fireEvent.change(find('#luser')!, { target: { value: 'hex' } })
+  fireEvent.change(find('#lpass')!, { target: { value: 'x' } })
+  fireEvent.submit(find('#loginForm')!)
+  expect(SESSION?.pid).toBe('rocky')
+  clock = 110
+  step()
+  timing.flushLandingForTest()
+  act(() => { setPage('inputs'); notify() })
+  clock = 210
+  step()
+  await start()
+  act(() => { refreshAccess({ ...SESSION }); notify() })
+  const body = () => find('.tm-body')!.textContent
+  expect(body()).toContain('took 0.1 s')
+  expect(body()).toContain('Inputs')
+  let finish!: () => void
+  writeText.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve }))
+  fireEvent.click(screen.getByText('Copy all'))
+  expect(writeText.mock.calls[0][0]).toContain('Inputs, first time')
+  const person = PEOPLE.rocky
+  const was = person.archived
+  try {
+    act(() => { person.archived = true; notify() })
+    expect(SESSION?.role).toBe('off')
+    expect(find('#accessOff')?.textContent).toMatch(/suspended/i)
+    await act(async () => finish())
+    expect.soft(body()).not.toMatch(/Inputs|took 0\.1 s/)
+    expect.soft(body()).toContain('at 0.5 s')
+    expect.soft(screen.queryByText('Copied')).toBeNull()
+    const close = find('.timingwin .win-x')!
+    close.focus()
+    fireEvent.keyDown(close, { key: 'Escape' })
+    expect(find('.timing-pill')?.textContent).toBe('Timing')
+  } finally { person.archived = was }
+})
+
+it('a replacement before the readout arrives removes the previous page and its wait', () => {
+  initStore()
+  resetSession({ user: 'ad', role: 'admin' })
+  visit('admin')
+  timing.timingMark({ kind: 'page', page: 'admin', t: 15 })
+  resetSession({ user: 'us', role: 'main', pid: 'bane' })
+  step()
+  const got: string[] = []
+  timing.timingSink(e => got.push(e.kind))
+  expect(got).toEqual(['boot', 'first'])
+})
+
 it('refused records leave startup and Tracker usable in the window and copy', async () => {
   vi.stubGlobal('performance', { now: () => 500, getEntriesByType() { throw new Error('unavailable') } })
   await start()
@@ -147,11 +202,27 @@ const script = { ...file, name: location.origin + '/assets/TrackerPage-b.js' }
 function records(entries: object[]) {
   vi.stubGlobal('performance', { now: () => 500, getEntriesByType: (type: string) => type === 'resource' ? entries : [] })
 }
-it('one missing size rules out a partial download figure', async () => {
-  records([file, { ...script, transferSize: 0, encodedBodySize: 0 }])
+const unsized = { ...script, transferSize: 0, encodedBodySize: 0, decodedBodySize: 0, responseStart: 0 }
+it.each([
+  ['no status supplied', unsized],
+  ['successful response', { ...unsized, responseStatus: 200 }],
+  ['answer timed', { ...unsized, responseStatus: 0, responseStart: 40 }],
+] as const)('one missing size rules out a partial download figure (%s)', async (_, entry) => {
+  records([file, entry])
   await start()
   visit('tracker')
-  expect(await copy()).toContain('Tracker, first time · download not given by this browser: 0.1 s')
+  const report = await copy()
+  expect(report).toContain('Tracker, first time · download not given by this browser: 0.1 s')
+  expect(report).toContain('App files used: 2 · total size not given by this browser')
+})
+it('zero status without a response leaves the good file alone in the window and copy', async () => {
+  records([file, { ...unsized, responseStatus: 0 }])
+  await start()
+  visit('tracker')
+  expect.soft(find('.tm-body')!.textContent).toContain('App files used 1 · 5 KB')
+  const report = await copy()
+  expect.soft(report).toContain('Tracker, first time · downloaded 5 KB')
+  expect(report).toContain('App files used: 1 · 5 KB')
 })
 it('failed files and Retry fetches count for neither the app nor the page', async () => {
   records([file, { ...script, responseStatus: 400 }, { ...script, responseStatus: 503 }, { ...script, initiatorType: 'fetch' }])

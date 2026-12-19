@@ -10,6 +10,7 @@
    own words and styles, and it is written without JSX, which would bring React's JSX file in (timing.test.ts pins it). */
 import type * as ReactNS from 'react'
 import type { FloatWin as FloatWinT } from './FloatWindow'
+import type { registerTimingFold } from './timing'
 import { COPY_REFUSED, copyText, readoutSections, secs, type TimingView } from './timingtext'
 import './timing.css'
 
@@ -25,7 +26,7 @@ export type ReadoutProps = {
   now: () => Date
 }
 
-export function makeTimingReadout({ React, FloatWin }: ReadoutParts): (p: ReadoutProps) => ReactNS.ReactElement {
+export function makeTimingReadout({ React, FloatWin }: ReadoutParts, registerFold?: typeof registerTimingFold): (p: ReadoutProps) => ReactNS.ReactElement {
   const { useEffect, useRef, useState, useSyncExternalStore, createElement: h } = React
   return function TimingReadout({ read, subscribe, version, session, startOpen, copy, now: clock }: ReadoutProps) {
     useSyncExternalStore(subscribe, version, version)
@@ -59,25 +60,13 @@ export function makeTimingReadout({ React, FloatWin }: ReadoutParts): (p: Readou
       const at = document.activeElement
       if (!at || at === document.body) pill.current?.focus({ preventScroll: true })
     }, [open])
-    const panel = useRef<HTMLDivElement | null>(null)
     const fold = React.useCallback(() => {
       copyReq.current++
       setCopied(false); setRefused(false)
       foldedByPress.current = true
       setOpen(false)
     }, [])
-    /* Keep our place ahead of calendars opened while folded (chat 481, 20 Dec 26). */
-    useEffect(() => {
-      const key = (e: KeyboardEvent) => {
-        if (e.key !== 'Escape' || e.defaultPrevented || e.cancelBubble) return
-        if (!panel.current?.closest('.floatwin')?.contains(document.activeElement)) return
-        e.preventDefault()
-        e.stopImmediatePropagation()
-        fold()
-      }
-      window.addEventListener('keydown', key, true)
-      return () => window.removeEventListener('keydown', key, true)
-    }, [fold])
+    React.useLayoutEffect(() => registerFold?.(fold), [fold])
     if (!open) {
       const last = view.pages[0]
       return h('button', { type: 'button', className: 'abtn timing-pill', ref: pill, onClick: () => { setQuiet(false); setOpen(true) } }, 'Timing' + (last ? ' ' + secs(last.ms) : ''))
@@ -91,7 +80,7 @@ export function makeTimingReadout({ React, FloatWin }: ReadoutParts): (p: Readou
       if (!current()) return
       if (ok) setCopied(true); else setRefused(true)
     }
-    const body = h('div', { className: 'tm-body', ref: panel }, readoutSections(view).map(s => h('div', { key: s.head },
+    const body = h('div', { className: 'tm-body' }, readoutSections(view).map(s => h('div', { key: s.head },
       h('div', { className: 'tm-h' }, s.head),
       s.empty && h('div', { className: 'tm-empty' }, s.empty),
       s.rows.map(r => h('div', { key: r.key, className: 'tm-r' + (r.gap ? ' tm-gap' : '') },

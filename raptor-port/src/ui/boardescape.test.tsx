@@ -6,7 +6,9 @@
    press; and the keyboard goes back to where it was when the board opened. Driven through the real App, the keys sent
    where the keyboard is, as windowkeys.test.tsx does. Every case but the box and the window ones is red on `main`, where
    Escape closed nothing. */
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import './escape'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { fireEvent } from '@testing-library/react'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { App } from './App'
@@ -18,6 +20,7 @@ import { boardEscapeWants } from './boardescape'
 import * as React from 'react'
 import { FloatWin } from './FloatWindow'
 import { makeTimingReadout } from './TimingReadout'
+import { registerTimingFold, setTimingOnForTest, stopTiming } from './timing'
 import type { TimingView } from './timingtext'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -42,6 +45,11 @@ const openBoard = async (di = 2) => {
   expect(view.SBDAY, 'the board is open').toBe(di)
 }
 const boardOpen = () => view.SBDAY != null && !($('#schedBoard') as any).hidden
+function timingReadout() {
+  setTimingOnForTest(true)
+  return makeTimingReadout({ React, FloatWin }, registerTimingFold)
+}
+afterEach(stopTiming)
 
 beforeAll(async () => {
   initStore()
@@ -100,6 +108,21 @@ describe('Escape with the keyboard nowhere, or on a button of the board', () => 
 })
 
 describe('Escape in one of the board\'s own boxes', () => {
+  it('Escape with only code 229 keeps unfinished remarks until a plain Escape', async () => {
+    await openBoard(2)
+    const box = $('#sbBoard [data-bfld^="fr:2."]') as HTMLTextAreaElement
+    const was = box.value
+    box.focus()
+    fireEvent.input(box, { target: { value: 'Unfinished' } })
+    box.setSelectionRange(3, 3)
+    const allowed = fireEvent.keyDown(box, { key: 'Escape', keyCode: 229, isComposing: false })
+    expect([allowed, box.value, box.selectionStart, document.activeElement === box]).toEqual([true, 'Unfinished', 3, true])
+    await key('Escape')
+    expect(($('#sbBoard [data-bfld^="fr:2."]') as HTMLTextAreaElement).value).toBe(was)
+    expect(document.activeElement === box).toBe(false)
+    expect(boardOpen()).toBe(true)
+  })
+
   it('a take-off time typed then Escape: the old time back, the box left, the board kept — the next Escape closes it', async () => {
     await openBoard(2)
     const box = $('#sbBoard input.tm[data-bfld$=".to"]') as HTMLInputElement
@@ -201,7 +224,7 @@ describe('something over the board answers first', () => {
   it('the ?timing window, up since the start: Escape closes the board first, then folds the window', async () => {
     const tHost = document.createElement('div'); document.body.appendChild(tHost)
     const tRoot = createRoot(tHost)
-    const Readout = makeTimingReadout({ React, FloatWin })
+    const Readout = timingReadout()
     const tv: TimingView = { site: 300, app: 800, first: { screen: 'signin', t: 840 }, signin: null, pages: [],
       freezes: { supported: true, n: 0, total: 0, max: 0 }, files: { supported: true, n: 1, bytes: 1, kept: 0, asked: 0 },
       env: { browser: { name: 'Chrome', version: '131' }, cores: 4, memGB: 8, screen: '1366×768', window: '1366×657', scale: 1, openFor: 1 } }
@@ -232,7 +255,7 @@ describe('something over the board answers first', () => {
   it('the ?timing window up: Escape puts a picked seat down and nothing else', async () => {
     const tHost = document.createElement('div'); document.body.appendChild(tHost)
     const tRoot = createRoot(tHost)
-    const Readout = makeTimingReadout({ React, FloatWin })
+    const Readout = timingReadout()
     const tv: TimingView = { site: 300, app: 800, first: { screen: 'signin', t: 840 }, signin: null, pages: [],
       freezes: { supported: true, n: 0, total: 0, max: 0 }, files: { supported: true, n: 1, bytes: 1, kept: 0, asked: 0 },
       env: { browser: { name: 'Chrome', version: '131' }, cores: 4, memGB: 8, screen: '1366×768', window: '1366×657', scale: 1, openFor: 1 } }
@@ -250,7 +273,7 @@ describe('something over the board answers first', () => {
   it('the keys in the ?timing window: Escape folds it, and a panel listening at the page underneath never hears it', async () => {
     const tHost = document.createElement('div'); document.body.appendChild(tHost)
     const tRoot = createRoot(tHost)
-    const Readout = makeTimingReadout({ React, FloatWin })
+    const Readout = timingReadout()
     const tv: TimingView = { site: 300, app: 800, first: { screen: 'signin', t: 840 }, signin: null, pages: [],
       freezes: { supported: true, n: 0, total: 0, max: 0 }, files: { supported: true, n: 1, bytes: 1, kept: 0, asked: 0 },
       env: { browser: { name: 'Chrome', version: '131' }, cores: 4, memGB: 8, screen: '1366×768', window: '1366×657', scale: 1, openFor: 1 } }
@@ -276,7 +299,7 @@ describe('something over the board answers first', () => {
   it('the bell\'s list opened over the ?timing window: Escape closes the list only', async () => {
     const tHost = document.createElement('div'); document.body.appendChild(tHost)
     const tRoot = createRoot(tHost)
-    const Readout = makeTimingReadout({ React, FloatWin })
+    const Readout = timingReadout()
     const tv: TimingView = { site: 300, app: 800, first: { screen: 'signin', t: 840 }, signin: null, pages: [],
       freezes: { supported: true, n: 0, total: 0, max: 0 }, files: { supported: true, n: 1, bytes: 1, kept: 0, asked: 0 },
       env: { browser: { name: 'Chrome', version: '131' }, cores: 4, memGB: 8, screen: '1366×768', window: '1366×657', scale: 1, openFor: 1 } }

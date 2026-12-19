@@ -115,7 +115,7 @@ export function startTimingReadout(parts: TimingParts): void {
   const { createRoot, phoneLayout, FREEZES, timingSink } = parts
   records = parts.timingRecords
   F = FREEZES
-  timingSink(take)
+  const registerFold = timingSink(take)
   /* a freeze, a file arriving, a resize: each re-draws the window at most twice a second — never on every one, which
      would itself cost time; so the figures it shows stay current without a page change (Astra's read, 8) */
   FREEZES.onChange = changedSoon
@@ -128,7 +128,7 @@ export function startTimingReadout(parts: TimingParts): void {
     host.id = 'timingRoot'
     document.body.appendChild(host)
     const sideways = typeof matchMedia === 'function' && matchMedia(parts.SIDEWAYS_PHONE).matches
-    createRoot(host).render(parts.React.createElement(makeTimingReadout(parts), {
+    createRoot(host).render(parts.React.createElement(makeTimingReadout(parts, registerFold), {
       read: readNow, subscribe, version: () => version, session: () => M.session,
       startOpen: !phoneLayout() && !sideways, copy: copyOut, now: () => new Date(),
     }))

@@ -8,11 +8,12 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FloatWin } from './FloatWindow'
 import { makeTimingReadout } from './TimingReadout'
+import { registerTimingFold, setTimingOnForTest, stopTiming } from './timing'
 import { copyOut } from './timingwindow'
 import { copyText, type TimingView } from './timingtext'
 
 /* handed React and the app's window, as main.tsx hands them (TimingReadout.tsx's head) */
-const TimingReadout = makeTimingReadout({ React, FloatWin })
+const TimingReadout = makeTimingReadout({ React, FloatWin }, registerTimingFold)
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -25,8 +26,11 @@ const VIEW: TimingView = {
 }
 
 let host: HTMLDivElement, root: Root
-beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host) })
-afterEach(() => { act(() => root.unmount()); host.remove(); vi.useRealTimers() })
+beforeEach(() => {
+  setTimingOnForTest(true)
+  host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
+})
+afterEach(() => { act(() => root.unmount()); stopTiming(); host.remove(); vi.useRealTimers() })
 
 function draw(view: TimingView, startOpen: boolean, copy = vi.fn(async () => true)) {
   act(() => root.render(<TimingReadout read={() => view} subscribe={() => () => {}} version={() => 0} startOpen={startOpen} copy={copy} now={() => new Date(2026, 10, 24, 14, 5)} />))

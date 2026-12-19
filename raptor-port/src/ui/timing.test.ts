@@ -115,9 +115,18 @@ describe('where the app wires it', () => {
     expect(bad).toBeGreaterThan(0)
     expect(mark).toBeGreaterThan(bad)
   })
+  function checkStartup(main: string) {
+    expect(main).toMatch(/^\s*if \(timingOn\(\)\) timingMark\(\{ kind: 'first', t: timingNow\(\)/m)
+    expect(main).toMatch(/^\s*if \(timingOn\(\)\) timingMark\(\{ kind: 'boot', t: timingNow\(\)/m)
+  }
   it('the first screen is marked where the loading claw is taken away, and the app\'s code where it starts', () => {
+    checkStartup(src('../main.tsx'))
+  })
+  it.each(['boot', 'first'])('detects the missing %s guard', kind => {
     const main = src('../main.tsx')
-    expect(main).toMatch(/timingMark\(\{ kind: 'first'/)
-    expect(main).toMatch(/timingMark\(\{ kind: 'boot'/)
+    const mark = "timingMark({ kind: '" + kind + "'"
+    const broken = main.replace('if (timingOn()) ' + mark, mark)
+    expect(broken).not.toBe(main)
+    expect(() => checkStartup(broken)).toThrow()
   })
 })

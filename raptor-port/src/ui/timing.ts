@@ -54,11 +54,12 @@ export const now = (): number => clockFn()
 const waiting: TimingEvent[] = []
 let sink: ((e: TimingEvent) => void) | null = null
 function emit(e: TimingEvent): void { if (sink) sink(e); else waiting.push(e) }
-/** The window takes the results: those waiting first, in order, then each as it comes. */
-export function timingSink(f: (e: TimingEvent) => void): void {
+/** Hand over the waiting results and the way to register the window's fold. */
+export function timingSink(f: (e: TimingEvent) => void) {
   if (!ON) return
   sink = f
   for (const e of waiting.splice(0)) f(e)
+  return registerTimingFold
 }
 
 /* ------------------------------------------------------------------------------------------------------- the stopwatch */
@@ -132,7 +133,11 @@ export function timingRecords(type: string): PerformanceEntry[] | null {
   try {
     const records = performance.getEntriesByType(type)
     if (type !== 'resource') return records
-    return (records as PerformanceResourceTiming[]).filter(e => !(e.responseStatus >= 400) && e.initiatorType !== 'fetch')
+    return (records as PerformanceResourceTiming[]).filter(e => {
+      if (e.responseStatus >= 400 || e.initiatorType === 'fetch') return false
+      // A missing status alone says nothing about failure (chat 481, 20 Dec 26).
+      return !(e.responseStatus === 0 && e.transferSize === 0 && e.encodedBodySize === 0 && !e.decodedBodySize && !e.responseStart)
+    })
   } catch { return null }
 }
 
@@ -232,6 +237,26 @@ function behindAtStart(): boolean {
 let behindBeforeFirst = ON && behindAtStart()
 let firstDrawn = false
 let armed = false
+/* A calendar can open before the readout downloads (chat 481, 20 Dec 26). */
+let foldTiming: (() => void) | null = null
+export function registerTimingFold(fold: () => void) {
+  foldTiming = fold
+  return () => { if (foldTiming === fold) foldTiming = null }
+}
+function timingEscape(e: KeyboardEvent): void {
+  if (e.key !== 'Escape' || e.defaultPrevented || e.cancelBubble || !foldTiming) return
+  if (!document.activeElement?.closest('.floatwin.timingwin')) return
+  e.preventDefault()
+  e.stopImmediatePropagation()
+  foldTiming()
+}
+// Chart presses can cancel the browser's focus move (chat 481, 20 Dec 26).
+function releaseTimingFocus(e: PointerEvent): void {
+  const active = document.activeElement
+  if (!(active instanceof HTMLElement)) return
+  const root = active.closest('#timingRoot')
+  if (root && e.target instanceof Node && !root.contains(e.target)) active.blur()
+}
 function visibility(): void {
   if (!tabHidden()) return
   pageGen++; signinGen++
@@ -244,6 +269,8 @@ function arm(): void {
   /* first in line for every press (the capture phase, on the window), so its stamp is held before any handler marks */
   addEventListener('click', heard, true)
   addEventListener('keydown', heard, true)
+  addEventListener('keydown', timingEscape, true)
+  addEventListener('pointerdown', releaseTimingFocus, true)
 }
 if (ON) {
   // After 250 records later downloads could silently disappear (chat 481, 19 Dec 26).
@@ -279,10 +306,13 @@ export function stopTiming(): void {
   sink = null
   observer?.disconnect()
   FREEZES.onChange = null
+  foldTiming = null
   if (!armed) return
   document.removeEventListener('visibilitychange', visibility)
   removeEventListener('click', heard, true)
   removeEventListener('keydown', heard, true)
+  removeEventListener('keydown', timingEscape, true)
+  removeEventListener('pointerdown', releaseTimingFocus, true)
   armed = false
 }
 
@@ -299,6 +329,7 @@ export function setTimingOnForTest(v: boolean): void {
   seen.clear()
   behindBeforeFirst = v && behindAtStart(); firstDrawn = false
   if (v) arm()
+  else stopTiming()
 }
 /** Tests only: hand-stepped frames and clock (null: the browser's own). */
 export function setFrameForTest(raf: ((f: () => void) => void) | null, clock: (() => number) | null): void {

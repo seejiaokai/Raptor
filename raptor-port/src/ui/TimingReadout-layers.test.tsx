@@ -13,12 +13,13 @@ import { memoryBackend } from '../leavewar/state/storage'
 import { StageBar } from '../leavewar/ui/Chrome'
 import { FloatWin } from './FloatWindow'
 import { makeTimingReadout } from './TimingReadout'
+import { registerTimingFold, setTimingOnForTest, stopTiming } from './timing'
 import type { TimingView } from './timingtext'
 import { BellButton, BellList } from './topbits'
 import { BELLLIST, setBellList } from './pops'
 import { initStore } from '../state/store'
 
-const TimingReadout = makeTimingReadout({ React, FloatWin })
+const TimingReadout = makeTimingReadout({ React, FloatWin }, registerTimingFold)
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 const VIEW: TimingView = {
@@ -28,8 +29,11 @@ const VIEW: TimingView = {
   env: { browser: { name: 'Chrome', version: '131' }, cores: 4, memGB: 8, screen: '1366×768', window: '1366×657', scale: 1, openFor: 1 },
 }
 let host: HTMLDivElement, root: Root
-beforeEach(() => { host = document.createElement('div'); host.id = 'timingRoot'; document.body.appendChild(host); root = createRoot(host) })
-afterEach(() => { act(() => root.unmount()); host.remove(); cleanup(); vi.unstubAllGlobals() })
+beforeEach(() => {
+  setTimingOnForTest(true)
+  host = document.createElement('div'); host.id = 'timingRoot'; document.body.appendChild(host); root = createRoot(host)
+})
+afterEach(() => { act(() => root.unmount()); stopTiming(); host.remove(); cleanup(); vi.unstubAllGlobals() })
 const draw = (startOpen: boolean) => act(() => root.render(<TimingReadout read={() => VIEW} subscribe={() => () => {}} version={() => 0} startOpen={startOpen} copy={async () => true} now={() => new Date()} />))
 const win = () => document.querySelector('.floatwin.timingwin')
 const pill = () => document.querySelector('button.timing-pill') as HTMLButtonElement | null
@@ -57,15 +61,17 @@ describe('one Escape, one thing — with the keys in the readout', () => {
       act(() => bell.unmount()); bar.remove(); setBellList(false)
     }
   })
-  it('reopening Timing over bidding dates keeps the picked day on Escape', () => {
+  it.each(['before', 'after'])('Timing mounted %s the bidding day was picked folds alone on Escape', order => {
     vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
-    draw(false)
+    if (order === 'before') draw(false)
     initWar(memoryBackend())
     setRole('admin')
     render(<StageBar />)
     for (const id of ['open-chip', 'od-more', 'od-new-next', 'od-new-day-2026-04-10']) fireEvent.click(screen.getByTestId(id))
     expect(screen.getByTestId('od-apply').textContent).toBe('Open 10 Apr')
+    if (order === 'after') draw(false)
     fireEvent.click(pill()!)
+    expect(win()!.contains(document.activeElement)).toBe(true)
     esc(document.activeElement!)
     expect(screen.queryByTestId('od-apply')?.textContent).toBe('Open 10 Apr')
     expect(win()).toBeNull()

@@ -437,10 +437,12 @@ export function resetSession(s: any) {
   /* OWNER RULING 17 Sep 26: a session ending is NOT a boundary event — only the
      shared database registering a publish is. The old discloseCurrentIssued()
      call here is gone; see state/disclosure.ts. */
+  // Login has already started its own measurement from the empty session (chat 481, 20 Dec 26).
+  const endingSession = !s || SESSION != null
   authSetSession(s)
   view.bumpNav()                  // a session change invalidates a pending day-template-apply confirm (P2-REV2-07)
   view.setPage('viewsched')
-  if (!s) endTimingSession()  // also cancel the move above (chat 481, 20 Dec 26)
+  if (endingSession) endTimingSession()  // also cancel the move above
   view.setBoardDay(null)          // also disarms a slot armed on the outgoing session's day
   view.selDrop()                  // SELID, SELSEEN, SELPREV, PFOCUS, WFOCUS, DWOPEN
   view.clearOtherHL()             // HLSET, SEARCH (and SELID again — harmless)
