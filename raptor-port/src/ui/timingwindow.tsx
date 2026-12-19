@@ -93,8 +93,10 @@ function readNow(): TimingView {
 }
 
 /** The plain text into the clipboard; where the browser refuses that, the older way. True only when it went in. */
-async function copyOut(text: string): Promise<boolean> {
+export async function copyOut(text: string, current: () => boolean): Promise<boolean> {
   try { await navigator.clipboard.writeText(text); return true } catch { /* the older way below */ }
+  /* A late refusal must not put an old report over a new one (chat 481, 19 Dec 26). */
+  if (!current()) return false
   /* the older way takes the keyboard for a moment: it is handed back where it was (Fable F8) */
   const was = document.activeElement as HTMLElement | null
   const ta = document.createElement('textarea')

@@ -89,7 +89,7 @@ export function BellList() {
       if (document.activeElement?.closest('.floatwin[data-bystander]')) return
       e.stopImmediatePropagation()
       e.preventDefault()
-      closeBellList()
+      if (!e.repeat) closeBellList()  // a held Escape stays here (chat 481, 19 Dec 26)
     }
     window.addEventListener('keydown', key, true)
     return () => window.removeEventListener('keydown', key, true)

@@ -156,6 +156,8 @@ export function useFloatWin(opts: {
   setBox: (b: FloatBox | null) => void
   deps: any[]
   closeSel?: string
+  /** FloatWin fits its content. The two resizable lists keep his size. */
+  size?: 'content' | 'rests'
   clear?: () => Element | null
   watch?: () => Element | null
 }) {
@@ -189,12 +191,26 @@ export function useFloatWin(opts: {
       return
     }
     n.style.maxHeight = ''
+    /* A title tap or resize lost the cap and Save without a redraw (chat 481, 19 Dec 26).
+       Fit on every placement, from the unlifted top even with the phone's keys up. */
+    const fit = opts.size === 'content' || (opts.size === 'rests' && !phone)
+    const gap = phone ? 6 : 8
+    /* He can park just the title on screen. Only lift the window if even that no longer fits. */
+    const lastTitleTop = window.innerHeight - 42
+    const fallbackTop = fit ? window.innerHeight - 160 - gap : lastTitleTop
+    const movedTop = Math.max(0, b.y <= lastTitleTop ? b.y : fallbackTop)
+    const setTop = (top: number) => {
+      n.style.top = top + 'px'
+      if (!fit) return
+      n.style.width = n.style.height = ''
+      n.style.maxHeight = Math.max(160, window.innerHeight - top - gap) + 'px'
+    }
     if (phone) {
       /* the phone panel is the stylesheet's — only how far he dragged it up or down is his, so only its top is
          written, clamped so the bar stays on screen */
       n.style.left = n.style.right = n.style.width = n.style.height = ''
       n.style.bottom = 'auto'
-      n.style.top = Math.min(Math.max(0, b.y), Math.max(0, window.innerHeight - 42)) + 'px'
+      setTop(movedTop)
       return
     }
     n.style.right = 'auto'; n.style.bottom = 'auto'
@@ -216,15 +232,15 @@ export function useFloatWin(opts: {
       const y0 = top || Math.round(r0.top)
       const room = Math.max(0, window.innerHeight - y0 - 12)
       n.style.maxHeight = top && b.h > room ? room + 'px' : ''
-      n.style.top = y0 + 'px'
+      setTop(y0)
       n.style.left = Math.min(Math.max(0, b.x), Math.max(0, window.innerWidth - n.getBoundingClientRect().width)) + 'px'
       return
     }
     /* measured AFTER the size is written, so the stylesheet's max-width and max-height have had their say */
     const r = n.getBoundingClientRect()
     const x = Math.min(Math.max(0, b.x), Math.max(0, window.innerWidth - r.width))
-    const y = Math.min(Math.max(0, b.y), Math.max(0, window.innerHeight - 42))
-    n.style.left = x + 'px'; n.style.top = y + 'px'
+    n.style.left = x + 'px'
+    setTop(movedTop)
   }
   useLayoutEffect(place)
   /* TODAY'S place, getBox and setBox for the three listeners below, which are armed once per window (`deps`), not once
@@ -310,7 +326,8 @@ export function useFloatWin(opts: {
       const cap = parseFloat(n.style.maxHeight)
       if (b && !b.moved && cap && Math.abs(r.width - b.w) < 1 && Math.abs(r.height - cap) < 1 && b.h > cap) return
       /* a size he chose keeps whether he had moved it */
-      live.current.setBox({ x: r.left, y: r.top, w: r.width, h: r.height, phone: false, ...(b && b.moved ? { moved: true } : {}) })
+      const y = opts.size && b?.moved ? b.y : r.top  // a shorter screen did not move his chosen top
+      live.current.setBox({ x: r.left, y, w: r.width, h: r.height, phone: false, ...(b && b.moved ? { moved: true } : {}) })
     })
     ro.observe(n)
     return () => ro.disconnect()

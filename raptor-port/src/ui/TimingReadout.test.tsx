@@ -8,6 +8,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FloatWin } from './FloatWindow'
 import { makeTimingReadout } from './TimingReadout'
+import { copyOut } from './timingwindow'
 import { copyText, type TimingView } from './timingtext'
 
 /* handed React and the app's window, as main.tsx hands them (TimingReadout.tsx's head) */
@@ -63,10 +64,46 @@ describe('the window', () => {
     const btn = () => [...win()!.querySelectorAll('.win-tools button')].find(b => /Cop/.test(b.textContent!)) as HTMLButtonElement
     expect(btn().textContent).toBe('Copy all')
     await act(async () => { btn().click() })
-    expect(copy).toHaveBeenCalledWith(copyText(VIEW, new Date(2026, 10, 24, 14, 5)))
+    expect(copy).toHaveBeenCalledWith(copyText(VIEW, new Date(2026, 10, 24, 14, 5)), expect.any(Function))
     expect(btn().textContent).toBe('Copied')
     await act(async () => { vi.advanceTimersByTime(2100) })
     expect(btn().textContent).toBe('Copy all')
+  })
+  /* A late refusal overwrote the newer report (chat 481, 19 Dec 26). */
+  it.each(['another press', 'a fold', 'nothing'])('a late refusal after %s uses the older way only for a live press', async after => {
+    let refuse!: () => void
+    let clipboard = 'untouched'
+    const writeText = vi.fn(async (text: string) => { clipboard = text })
+      .mockImplementationOnce(() => new Promise<void>((_, reject) => { refuse = () => reject(new Error('denied')) }))
+    const older = vi.fn(() => { clipboard = document.querySelector('textarea')!.value; return true })
+    const original = Object.getOwnPropertyDescriptor(document, 'execCommand')
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    Object.defineProperty(document, 'execCommand', { configurable: true, value: older })
+    try {
+      let view = VIEW
+      const now = new Date(2026, 10, 24, 14, 5)
+      act(() => root.render(<TimingReadout read={() => view} subscribe={() => () => {}} version={() => 0}
+        startOpen copy={copyOut} now={() => now} />))
+      const btn = () => win()!.querySelector<HTMLButtonElement>('.win-tools button')!
+      await act(async () => { btn().click() })
+      if (after === 'another press') {
+        view = { ...VIEW, pages: [] }
+        await act(async () => { btn().click() })
+        expect(clipboard).toBe(copyText(view, now))
+        expect(btn().textContent).toBe('Copied')
+      } else if (after === 'a fold') {
+        act(() => { win()!.querySelector<HTMLButtonElement>('.win-x')!.click() })
+        act(() => { pill()!.click() })
+      }
+      await act(async () => { refuse() })
+      expect(older).toHaveBeenCalledTimes(after === 'nothing' ? 1 : 0)
+      expect(clipboard).toBe(after === 'a fold' ? 'untouched' : copyText(view, now))
+      expect(btn().textContent).toBe(after === 'a fold' ? 'Copy all' : 'Copied')
+    } finally {
+      vi.unstubAllGlobals()
+      if (original) Object.defineProperty(document, 'execCommand', original)
+      else Reflect.deleteProperty(document, 'execCommand')
+    }
   })
   it('a copy the browser refuses does not claim "Copied"', async () => {
     const copy = draw(VIEW, true, vi.fn(async () => false))

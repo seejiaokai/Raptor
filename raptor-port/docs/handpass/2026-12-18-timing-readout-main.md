@@ -487,6 +487,17 @@ The size stands: 51 scenarios, 49 walkable here (C25 and C26 need the Power Apps
 
 ## The orders walked — what the screen said
 
+The sign-off walk, 19 Dec 26, on the fixed build (commit `d2d2cb18f9`; its files' fingerprint the same before and after): four Sonnet walkers (high) at once, each its own scenarios. Their whole reports: `D:/raptor-work/481/walks/2026-12-19-timing-walk/w1` to `w4`.
+
+| Walker | Scenarios | Result |
+|---|---|---|
+| w1 — saving, the switch, sign-in, start-up | C1–C8, C16, C20–C24, C27 | No FAIL. With the bell's list over a picked seat on the board: first Escape the list alone, second the seat, third the board; on `main` the first drops the seat too. Nothing personal in the report; no file, request or element of the readout without the switch |
+| w2 — the app's windows, every way to each page, the keyboard, the plain-user round | C9–C15, C28, C29, C42, C50 | One FAIL (C14), older, the same on `main`: F3 below. The bell's Escape right on 16 surfaces, readout off first, then open and folded; Escape from a box being typed in the same as `main` |
+| w3 — phone first: what it covers, layers, movement | C17–C19, C39–C41, C43–C46 | One FAIL (C45): F1 below. Retry clear and pressed 54 of 54 at six sizes with 7, 21 and 30 rows. C46, what the folded button covers, is for him |
+| w4 — the figures, the copied report | C30–C38, C47–C49, C51, X3, and the empty Tracker | No FAIL. Every row agreed with its own clock. The empty Tracker's cover goes at 0.33–0.35 s against 3.33–3.35 s on `main` (two copies of the builds with the demo course switched off: the app offers no other way to that screen) |
+
+**The plain-user round (C50):** an ALL AVAIL entry planned, seen on both schedules and the board, undone and redone; an input with a document filed, reopened, changed and undone; a bidding month switched and put back; the Tracker's Show All; the bell; a reload; a sign-out. Right on a desktop, a phone and both Safari stand-ins. Picture: `kept/2026-12-18-timing-readout/walk-everyday.png`.
+
 ## Cases carried by a test
 
 ## The pictures
@@ -499,6 +510,17 @@ Pictures in `D:/raptor-work/475/walks/2026-12-18-timing-readout/`; the few that 
 ## Errors seen
 
 ## What was NOT walked, and why
+
+- **Power Apps (C25, C26, part of C1):** no host to walk on.
+- **A real iPhone:** hand selection and the long-press menu, the keyboard and browser bars, what Safari does with a page left behind. WebKit and a touch Chromium stood in.
+- **The office computer (C36):** a browser slowed four times stood in. Real Firefox and browser zoom (C49): not to be had here.
+- **C2:** stopping the reload halfway through a sign-out, then signing in again — three tries, the script hung each time.
+- **C3 on a phone:** the input window covers the bell there, so the list can never be over it.
+- **C4, C42:** the bell over a sheet that blocks the page, a small menu, a calendar or the document viewer: pressing the bell closes them first. A half-drawn Tracker line; publish and withdrawal questions; the medical and OIL questions.
+- **C10–C13, C15, C28, C29:** the changes window's "To go out" tab, the OIL day list, clash and several-people cases in the input window, a change of role while a page is hidden, bell lines that lead elsewhere than an access request.
+- **C18, C19, C40, C45:** the preview bar with the warning, stacked warnings, the Leave War's Manning note, pinch and flick.
+- **C21, C23, C24, C5's slow run:** hiding the tab in the last moments of a drawing; leaving before the days appear; first-ever storage work; the preview's clean-up cost.
+- **C35 on a phone, C38's second sign-in on a phone:** the walker's script stopped; both walked on a desktop.
 
 ## The gate counts
 
@@ -524,6 +546,30 @@ Astra's own routes re-run by the host on a fresh build of the branch with `main`
 | C47 | Copy refused: a mouse drag and a phone hold-and-drag over the rows selected nothing, so "select the rows and copy them by hand" cannot be done | Yes |
 | X3 | With the browser's 250-entry list full, the Tracker's 123 KB came down and the readout said nothing of it: "14 · 691 KB" before and after | Yes, controlled |
 | Claw | `src/ui/Shell.tsx` waits for `#trk-nocourse`; the empty Tracker carries only `data-testid="trk-nocourse"` (`src/tracker/App.jsx`), and `pageload.test.tsx` repeats the wrong name. Read in the code; its walk is C31's | Yes — an older fault, on `main` today |
+
+### What the Sonnet walk found (chat 481, 19 Dec 26), each reproduced by the host
+
+| ID | What happens | Host's check | Disposition |
+|---|---|---|---|
+| F1 (w3, C45) | Phone: a movable window dragged down, then its title tapped once, takes its whole height and its foot leaves the screen | Yes, and wider than the walker said: the input window's Save goes 315px past the screen at 390x844 and 191px at 320x568, on this build and on `main` (`host-tap.mjs`; `kept/2026-12-18-timing-readout/f1-save-off-screen-main.png`). An older fault in the code every movable window shares | Fix, order C |
+| F2 (w4, C48) | Copy all pressed twice, the first refused late: the older report replaces the newer, the button still saying "Copied" | Yes: the two pastes read, and the code. Controlled, not met naturally | Fix, order C |
+| F3 (w2, C14) | A held Escape closes the window or the bell's list and also puts down the picked seat | Yes: both builds' records read, and the code — the board ignores a held key's repeats, the seat does not. An older fault | Fix, order C |
+| C46 | The folded Timing button (bottom left, as drawn) covers the Tracker's zoom buttons and the week's left arrow at the foot | Yes, pictures opened (`w3/host-corner.png`). Only with `?timing` | For him, with a picture |
+
+For his look card beside C46: the open window over the sign-in on a phone; the last person's page rows still listed when someone else signs in after a sign-out with a failed save (C38); the window over Open for bidding's foot on a phone (C39); `?timing=false` and `?timing=0` switch it on (C8).
+
+### F1, F2 and F3 fixed, and walked again by the host (chat 481, 20 Dec 26)
+
+Astra (high) built them from order C; the host read every line. One part went back (order C2, medium): it would have made a window parked at the foot of the screen jump up as he let go, which nobody asked for. Now a window stays where he put it while its title fits the screen, and is brought up only when a turn or a smaller browser leaves no room even for that. Re-walked on the rebuilt app, the walkers' own scripts (logs in `D:/raptor-work/481/walks/2026-12-20-rewalk/`):
+
+| ID | On the rebuilt app |
+|---|---|
+| F1 | The input window dragged down, then its title tapped, at 390x844 and 320x568: its foot 6px inside the screen and Save in view, before and after the tap. The readout the same at three heights on each |
+| F2 | The late refusal after a newer press: the newer report stays in the clipboard (the older one before the fix) |
+| F3 | One held Escape over a picked seat, on the board and the week, readout off and open: the changes window, the bell's list, or the bell's list of both, closes and the seat stays; with nothing over it the seat is put down |
+| Nearby | The ten shared windows opened, title tapped, moved, closed and reopened, desktop and phone, readout off: 18 of 18 records the same, word for word, as the first walk's |
+
+Left as it is: a moved window low on an upright phone, its title still on the screen after the phone is turned, keeps its place and runs past the foot until it is dragged. Astra listed some fifty other Escape listeners that also act on a held key's repeats (`D:/raptor-work/481/fixC/report.md`); none was met doing two things at once, none was changed.
 
 ### The fixes, and the same routes on the fixed build (chat 481, 19 Dec 26)
 

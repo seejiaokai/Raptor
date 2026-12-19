@@ -104,26 +104,7 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
     setBox: b => { setWinBox(id, b); placed(n => n + 1) },
     deps: [id],
     closeSel: '.win-x, .win-tools',
-  })
-  /* THE SIZE IS THE CONTENT'S. The shared body writes back the width and height a window had when it was dragged — right
-     for the two list windows he resizes by hand, wrong here: Days is a month on one tab and a list on the other. So
-     after every placement the size is handed back to the stylesheet; the place he chose stays. (Declared after the
-     hook, so it runs after the hook's own placement.) */
-  /* AND WHERE HE PUT IT, IT STILL ENDS ON THE SCREEN. A window dragged low kept its full height and ran off the foot of
-     the screen — its Save with it (found by the settings window's browser test, 8 Oct 26: dragged 140px down, the
-     button could not be pressed). A placed window is capped at the room under its top; its body scrolls. Only on a
-     desktop — a phone's panel is the stylesheet's. */
-  useLayoutEffect(() => {
-    const n = el.current
-    if (!n) return
-    n.style.width = ''; n.style.height = ''
-    const b = winBox(id)
-    if (b && !b.phone && !phoneLayout()) n.style.maxHeight = Math.max(160, window.innerHeight - n.getBoundingClientRect().top - 8) + 'px'
-    /* …AND ON A PHONE TOO, ONCE DRAGGED (F5 of the 3 Nov 26 re-check): a dragged window keeps only its top there, so it lost
-       its foot and took its whole height — the Calendar window on a 320 × 568 phone grew from 508 to 653, dragged low and
-       back, its last week under the screen's foot. It is capped at the room under its top, as a desktop's placed window
-       is; its body scrolls. Not a panel with two rest heights — its own pull sets those. */
-    else if (b && b.phone && phoneLayout() && !rests) n.style.maxHeight = Math.max(160, window.innerHeight - n.getBoundingClientRect().top - 6) + 'px'
+    size: rests ? 'rests' : 'content',
   })
 
   /* OPENED BESIDE ANOTHER WINDOW (F9 of the 3 Nov 26 re-check — winorder.ts openBeside): asked for by a door in that window,
@@ -266,6 +247,14 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
          back on Escape). A BUTTON behind that still holds the keys owns no Escape (F7 of the 3 Nov 26 re-check: with the
          month's arrow last pressed, Escape did nothing, the window staying up); the window in front closes. */
       if (!inWindow && at && at !== document.body && (/^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName) || at.isContentEditable)) return
+      /* A held Escape closed the next window too (chat 481, 19 Dec 26).
+         Stop repeats before the editor behind can take them. */
+      if (e.repeat) {
+        if (at?.closest('.floatwin[data-bystander]')) return
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        return
+      }
       /* ONE ESCAPE, ONE WINDOW (F2 of the re-check): the key is marked used, so the window that comes to the front as
          this one goes does not take the same press and close too — the input's window behind the day closed with what
          was typed in it. Every window here asks `defaultPrevented` first. */
@@ -273,8 +262,13 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
       e.stopPropagation()
       closeRef.current()
     }
+    const onRepeat = (e: KeyboardEvent) => { if (e.repeat) onKey(e) }
+    window.addEventListener('keydown', onRepeat, true)
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onRepeat, true)
+      window.removeEventListener('keydown', onKey)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `el` is the window's own element, fixed for its life
   }, [id, bystander])
 

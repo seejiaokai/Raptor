@@ -20,7 +20,7 @@ export type ReadoutProps = {
   /** a number that changes whenever what `read` returns may have changed */
   version: () => number
   startOpen: boolean
-  copy: (text: string) => Promise<boolean>
+  copy: (text: string, current: () => boolean) => Promise<boolean>
   now: () => Date
 }
 
@@ -63,8 +63,9 @@ export function makeTimingReadout({ React, FloatWin }: ReadoutParts): (p: Readou
     const onCopy = async () => {
       const mine = ++copyReq.current
       setCopied(false); setRefused(false)
-      const ok = await copy(copyText(read(), clock()))
-      if (mine !== copyReq.current) return
+      const current = () => mine === copyReq.current
+      const ok = await copy(copyText(read(), clock()), current)
+      if (!current()) return
       if (ok) setCopied(true); else setRefused(true)
     }
     const body = h('div', { className: 'tm-body' }, readoutSections(view).map(s => h('div', { key: s.head },

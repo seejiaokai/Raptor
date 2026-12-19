@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { initStore, notify, setSession } from '../state/store'
-import { setBoardDay, setChgWin, setPage, SBDAY } from '../state/view'
+import { ARM, armSlot, disarmSlot, setBoardDay, setChgWin, setPage, SBDAY } from '../state/view'
+import { routeKeyDown } from './textedit'
 import { DAYS } from '../engine/data'
 import { HOOKS } from '../engine/hooks'
 import { ensureRowIds } from '../engine/rowids'
@@ -57,6 +58,50 @@ function edit() {
   fireEvent.input(remarks, { target: { value: 'Preserve these words' } })
   ring()
 }
+
+/* A held Escape reached the seat through the list or Changes (chat 481, 19 Dec 26). */
+const repeat = () => fireEvent.keyDown(document.activeElement!, { key: 'Escape', repeat: true })
+it.each(['Edit Schedule', 'board'])('%s keeps a picked seat under a held Escape', page => {
+  render(<><SchedBoard /><ChangesWindow /></>)
+  if (page === 'board') act(() => openScheduler(1))
+  document.addEventListener('keydown', routeKeyDown)
+  try {
+    act(() => { armSlot('d:1.0.0'); notify() })
+    for (const layer of ['Changes', 'bell', 'both']) {
+      if (layer !== 'bell') act(() => openChanges('week', 'all'))
+      if (layer !== 'Changes') ring()
+      expect(ARM).toBeTruthy()
+      esc()
+      expect(list()).toBeNull()
+      repeat(); repeat()
+      expect(ARM, layer).toBeTruthy()
+      if (layer === 'both') {
+        expect(find('.chgwin:not([hidden])')).toBeTruthy()
+        esc()
+      }
+      expect(find('.chgwin:not([hidden])')).toBeNull()
+      expect(ARM).toBeTruthy()
+    }
+    esc()
+    expect(ARM).toBeNull()
+    expect(SBDAY).toBe(page === 'board' ? 1 : null)
+  } finally {
+    document.removeEventListener('keydown', routeKeyDown)
+    act(() => disarmSlot())
+  }
+})
+
+it('the bell stops repeats without closing or reaching the discard question', () => {
+  edit()
+  expect(repeat()).toBe(false)
+  expect(list()).toBeTruthy()
+  esc()
+  expect(list()).toBeNull()
+  repeat()
+  expect(screen.queryByTestId('inped-escask')).toBeNull()
+  esc()
+  expect(screen.queryByTestId('inped-escask')).toBeTruthy()
+})
 
 it('typed input: first the list, then the discard question, keeping the words', () => {
   edit()
