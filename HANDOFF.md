@@ -21,16 +21,17 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/stale-lines-479 -->
-### CHAT 479 (after 478) — each file loads its own area's rules, and the stale-lines check — written 19 Dec 26, about 17:00 — verify before use
+### CHAT 479 (after 478) — each file loads its own area's rules, and the stale-lines check — written 19 Dec 26, about 17:30 — verify before use
 - **Where it started:** [AREA-PATHS-FIX] (D4232) and [STALE-LINES-CHECK] (D4233); his "Go" (19 Dec 26) let the check be built before the clean-up's last 13 lines (D4238, spent). Both items are archived on this branch.
-- **Done:** both built by Astra, read blind by two each; job 1's fix round 1 committed. The record, reads included: `raptor-port/docs/superpowers/briefs/2026-12-19-area-paths-stale-lines-record.md`. Not app code: no preview link, no walk.
-- **In hand:** job 2's fix round 1, Astra's session writing in `D:/raptor-work/479/b` (local branch `claude/stale-lines-479-b`), its order `D:/raptor-work/479/order2c.md`, its report `report2c.md`. Next, in order: the host checks it against the nine points of the order; commit it there, merge it here; take the "View as" line out of [SPENT-LINES-CLEANUP] (b), as it is history; bring the record's §2 up to date (how a stop is decided, the new calibration); a fix read of both rounds' changes only, a fresh Astra and a fresh Fable for job 1, a fresh Astra and a fresh Opus for job 2, on new exported copies (`D:/raptor-work/479/copies.sh`); then his "merge live".
-- **Branch:** `claude/stale-lines-479`, pull request 1015, open; level with `main` when written.
-- **Gates:** GitHub's run on the first push green (26 passed, 4 skipped). On his PC, 19 Dec: the document check, its self-test (469 cases, about six minutes, run it in the background), and the six other document test files (315 tests) passed before fix round 1.
+- **Done:** both built by Astra, each read blind by two, each with its fix round 1 in. The record, reads included: `raptor-port/docs/superpowers/briefs/2026-12-19-area-paths-stale-lines-record.md`. Not app code: no preview link, no walk, no Vercel build expected.
+- **Left:** the fix read of both rounds' changes only — one fresh Astra for both jobs, a fresh Fable for job 1 (D4232's seat), a fresh Opus for job 2 — its results in the record's §3; then his "merge live" (if `main` holds this block, it is live).
+- **Branch:** `claude/stale-lines-479`, pull request 1015; level with `main` when written.
+- **Gates:** GitHub's run on the last pushed commit decides; its first run was green (26 passed, 4 skipped). The document check's self-test takes about six minutes: run it in the background.
 - **Open questions for him:** none but "merge live".
-- **After it is live:** delete `D:/raptor-work/479/r/` and `b/` (a worktree: `git worktree remove`), the local branch `claude/stale-lines-479-b`; keep the reports (D3373). Next jobs: [SPENT-LINES-CLEANUP]'s 13 skipped lines as their branches merge; `[CHECKS-NOT-RULES]` after pull request 826's chat is done.
+- **Pick up here:** on his "merge live", the four merge steps (`raptor-port/docs/shipping-steps.md`), `main`'s run green, the Vercel skip confirmed; the main folder on `main`, since a hook changed; then delete `D:/raptor-work/479/r/` and `b/` (a worktree: `git worktree remove`) and the local branch `claude/stale-lines-479-b`, keeping the reports (D3373).
+- **After it:** [SPENT-LINES-CLEANUP]'s 13 skipped lines as their branches merge; [CHECKS-NOT-RULES] after pull request 826.
 - **Also open, waiting elsewhere:** pull requests 975, 965, 884, 840, 826. Their next push needs `main` brought in, as this branch takes out the handoff blocks of chats 470 and 478 (nothing in them was left open).
-- **Rulings:** D4238 (spent) · **Walk:** none, no app change · **Reads owed:** the fix read above · **Next chat number:** 480; next ruling D4239, D4240–D4245 held, check every branch · **Model:** Opus 5.5 hosting, medium; Astra building, high
+- **Rulings:** D4238 (spent) · **Walk:** none, no app change · **Reads owed:** none once the fix read is in · **Next chat number:** 480; next ruling D4239, D4240–D4245 held, check every branch · **Model:** Opus 5.5 hosting, medium; Astra building, high
 <!-- /now -->
 <!-- now:claude/test-guard-records-472 -->
 ### CHAT 472 — [BRANCH-ONLY-RULINGS] (1) and (2): the new kinds of leave's records live (pull request 1006); 880's records brought across (this branch); 840 handed to a fresh chat — written 18 Dec 26 — verify before use
