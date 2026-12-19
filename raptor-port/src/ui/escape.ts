@@ -1,7 +1,5 @@
-/* Ask the open bell list before any window underneath it (chat 481, 20 Dec 26). One hook, the list's alone: whatever is
-   done outside the list closes it (D4258), so while it is up it opened last. The one thing that can come over it is a
-   sheet the app raises, and the list stands aside for that (topbits.tsx, topSheet). A new menu or card that can stand
-   over the list must be such a sheet, or be asked here before the list. */
+/* D4258 (chat 481, 20 Dec 26): a sheet raised after the bell list takes Escape first, then the list,
+   then older sheets. With focus inside Timing the list still stands aside. */
 let first: (() => boolean) | undefined
 export function escapeFirst(fn: () => boolean): () => void {
   first = fn

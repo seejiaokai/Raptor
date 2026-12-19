@@ -23,7 +23,7 @@ import { TalonMark } from './icons'
 import { sqnNum } from './export'
 import { holdPageScroll } from './floatwin'
 import { fixedOrigin } from './kbscroll'
-import { fastSync, toggleFastSync, bellOn, bellTap, closeBellList, openNotice, type UndoEngine } from './topstate'
+import { fastSync, toggleFastSync, bellOn, bellTap, closeBellList, openNotice, sheetsAtBellOpen, useBellVersion, type UndoEngine } from './topstate'
 
 /* ---- the squadron's mark, with the number of the schedule in view (ui/export.ts sqnNum — never a written-in "142", the
    walk of 21 Nov 26). Read again whenever the store moves, so it follows his own move at midnight with no reload: the bar
@@ -46,10 +46,14 @@ export function SyncChip({ id, lblId }: { id: string; lblId: string }) {
 
 /* D4258: moving through the page to reach a notice is not using the page (chat 481, 20 Dec 26). */
 const passiveKeys = new Set(['Tab', 'Escape', 'Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'OS', 'CapsLock', 'NumLock', 'ScrollLock', 'Fn'])
+const bell = '.bell-list, .bellbtn'
+const timing = '.floatwin[data-bystander], .timing-pill'
+const pageOrBell = (t: Element) => t === document.body || t === document.documentElement || !!t.closest(bell)
 
 /* ---- the bell (what a tap does, the list's open-state and the history of the four triggers: ui/topstate.ts) ---- */
 export function BellList() {
   useVersion()
+  useBellVersion()
   const ref = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState<{ top: number; right: number; wide: boolean } | null>(null)
   const open = BELLLIST
@@ -70,33 +74,46 @@ export function BellList() {
     window.addEventListener('resize', place)
     return () => window.removeEventListener('resize', place)
   }, [open])
-  /* An outside press, key or input closes the list before the control acts (chat 481, 20 Dec 26). */
+  /* Outside controls close the list first. On the page or bell wait to see if the app took the key (chat 481, 20 Dec 26). */
   useEffect(() => {
     if (!open) return
+    let pressedInside = false
     const down = (e: Event) => {
-      const t = e.target as HTMLElement | null
-      if (t && t.closest && (t.closest('.bell-list') || t.closest('.bellbtn'))) return
-      closeBellList()
+      pressedInside = e.target instanceof Element && !!e.target.closest(bell)
+      if (!pressedInside) closeBellList()
     }
     const used = (e: Event) => {
       const t = e.target
-      if (!(t instanceof Element) || t === document.body || t === document.documentElement) return
+      if (!(t instanceof Element) || pageOrBell(t) || t.closest(timing)) return
       if (e instanceof KeyboardEvent && passiveKeys.has(e.key)) return
-      if (t.closest('.floatwin[data-bystander], .timing-pill')) return
-      down(e)
+      closeBellList()
+    }
+    const taken = (e: KeyboardEvent) => {
+      if (!e.defaultPrevented || e.repeat || passiveKeys.has(e.key)) return
+      if (e.target instanceof Element && pageOrBell(e.target)) closeBellList()
+    }
+    const click = (e: MouseEvent) => {
+      const fromBell = pressedInside
+      pressedInside = false
+      if (fromBell || !(e.target instanceof Element)) return
+      if (!e.target.closest(`${bell}, ${timing}, a[download], input[type=file]`)) closeBellList()
     }
     const release = escapeFirst(() => {
-      if (!BELLLIST || topSheet() || document.activeElement?.closest('.floatwin[data-bystander]')) return false
+      if (!BELLLIST || topSheet(sheetsAtBellOpen) || document.activeElement?.closest('.floatwin[data-bystander]')) return false
       closeBellList()
       return true
     })
     document.addEventListener('pointerdown', down, true)
     window.addEventListener('keydown', used, true)
+    window.addEventListener('keydown', taken)
     window.addEventListener('input', used, true)
+    window.addEventListener('click', click, true)
     return () => {
       document.removeEventListener('pointerdown', down, true)
       window.removeEventListener('keydown', used, true)
+      window.removeEventListener('keydown', taken)
       window.removeEventListener('input', used, true)
+      window.removeEventListener('click', click, true)
       release()
     }
   }, [open])
@@ -159,8 +176,10 @@ export function BellButton({ id }: { id: string }) {
   /* the bell redraws itself on every change — a bar that does not redraw must not leave it lit, or saying "closed",
      after the list was read (step 7's look: it stayed lit after "Mark all read") */
   useVersion()
+  useBellVersion()
   return (
     <button className={'bellbtn' + (bellOn() ? ' on' : '')} id={id} aria-label="Notifications" title="Notifications" aria-haspopup="menu"
+      onKeyDown={e => { if (e.key === 'Enter' && e.repeat) e.preventDefault() }}
       aria-expanded={BELLLIST && (!BELLAT || BELLAT === id)} onClick={e => bellTap(e.currentTarget)}>
       <svg className="bellglyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6c0 3.5-1.2 5.4-2.2 6.5-.5.6-.1 1.5.7 1.5h15c.8 0 1.2-.9.7-1.5C19.2 13.4 18 11.5 18 8a6 6 0 0 0-6-6Zm0 20a2.6 2.6 0 0 0 2.5-2h-5a2.6 2.6 0 0 0 2.5 2Z" fill="currentColor" /></svg>
       <span className="belldot" aria-hidden="true"></span>

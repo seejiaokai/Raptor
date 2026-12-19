@@ -5,6 +5,8 @@ import { beforeAll, afterAll, afterEach, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { initStore, resetSession } from '../state/store'
 import { setTimingOnForTest, stopTiming } from '../ui/timing'
+import { BellButton, BellList } from '../ui/topbits'
+import { BELLLIST, setBellList } from '../ui/pops'
 import App from './App.jsx'
 import * as core from './app/core.js'
 
@@ -96,4 +98,44 @@ it.each(['.timing-pill', '[data-bystander] button'])('keys on %s leave a drawn l
   expect(lines()).toBe(n)
   fireEvent.keyDown(document.body, { key: 'y', ctrlKey: true })
   expect(lines()).toBe(n + 1)
+})
+
+/* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
+it.each(['Delete', 'Backspace'])('only keys the chart takes close the list — %s, Undo and Redo', key => {
+  act(() => { core.closeEdit(); core.setTool('line') })
+  const n = drawLine()
+  const bar = render(<><BellButton id="notifyBell" /><BellList /></>)
+  const bell = find('#notifyBell')
+  const list = () => bar.queryByTestId('bell-list')
+  try {
+    bell.focus()
+    fireEvent.click(bell)
+    expect(list()).toBeTruthy()
+    expect(fireEvent.keyDown(bell, { key: 'ArrowDown' })).toBe(true)
+    expect(list()).toBeTruthy()
+    const copy = find('[data-bystander] button')
+    copy.focus()
+    for (const k of [key, 'z', 'y']) {
+      fireEvent.keyDown(copy, { key: k, ctrlKey: k.length === 1 })
+      expect(lines()).toBe(n + 1)
+      expect(list()).toBeTruthy()
+    }
+    bell.focus()
+    expect(fireEvent.keyDown(bell, { key })).toBe(false)
+    expect(lines()).toBe(n)
+    expect.soft(list(), key).toBeNull()
+    bell.blur()
+    expect(document.activeElement).toBe(document.body)
+    for (const k of ['z', 'y']) {
+      if (!BELLLIST) fireEvent.click(bell)
+      expect(list()).toBeTruthy()
+      expect(fireEvent.keyDown(document.body, { key: k, ctrlKey: true })).toBe(false)
+      expect(lines()).toBe(k === 'z' ? n + 1 : n)
+      expect.soft(list(), 'Ctrl+' + k).toBeNull()
+    }
+    if (!BELLLIST) fireEvent.click(bell)
+    expect(fireEvent.keyDown(document.body, { key: 'Backspace' })).toBe(true)
+    expect(list()).toBeTruthy()
+    expect(lines()).toBe(n)
+  } finally { bar.unmount(); setBellList(false) }
 })

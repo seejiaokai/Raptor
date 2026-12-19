@@ -1,14 +1,18 @@
 // @vitest-environment jsdom
 /* Escape reached the input and the person window through the bell (chat 481, 19 Dec 26). */
 import './escape'
+import * as React from 'react'
 import { useState } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { initStore, notify, setSession } from '../state/store'
+import { getVersion, initStore, notify, setSession } from '../state/store'
+import { installGlobalUndo } from '../state/undo-wire'
+import { globalUndo } from '../undo'
+import { _resetTimeline } from '../undo/timeline'
 import { ARM, armSlot, disarmSlot, setBoardDay, setChgWin, setPage, SBDAY } from '../state/view'
 import { routeKeyDown } from './textedit'
 import { routeMenuKey } from './interactions'
-import { INPUTS, inpId } from '../engine/inputs'
+import { INPUTS, inpById, inpId } from '../engine/inputs'
 import { NOTICES } from '../state/notices'
 import { txtGet } from '../engine/slots'
 import { DAYS } from '../engine/data'
@@ -18,6 +22,10 @@ import { getState, initStore as initWar } from '../leavewar/state/store'
 import { memoryBackend } from '../leavewar/state/storage'
 import { PersonWindow } from '../leavewar/ui/PersonWindow'
 import { BellButton, BellList } from './topbits'
+import { closeBellList } from './topstate'
+import { MonthJump } from './MonthJump'
+import { FloatWin } from './FloatWindow'
+import { makeTimingReadout } from './TimingReadout'
 import { BELLLIST, INPEDIT, setAvailWin, setBellList, setInpEdit, setInsights, setOilList } from './pops'
 import { DownloadedPage } from './pageload'
 import { pageDownload, RETRY_MIN_MS } from './pagedownload'
@@ -25,8 +33,8 @@ import { InsightsModal } from './Modals'
 import { DocConfirm } from './DocConfirm'
 import { InputEditor } from './InputWindow'
 import { TypeLegend } from './TypeLegend'
-import { SchedBoard } from './SchedBoard'
-import { openScheduler } from './board'
+import { SchedBoard, SortAllDialog } from './SchedBoard'
+import { cancelSortAll, openScheduler, setSortAll } from './board'
 import { AvailWindow } from './AvailWindow'
 import { openAvailWinFrom } from './availopen'
 import { ChangesWindow } from './ChangesWindow'
@@ -69,6 +77,167 @@ function enter(button: HTMLElement, stillOpen: boolean) {
   expect(BELLLIST, 'before the click').toBe(stillOpen)
   fireEvent.click(button)
 }
+
+/* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
+it('closing either bell updates both buttons and the list without redrawing the page', () => {
+  render(<BellButton id="sbBell" />)
+  const bells = [find('#notifyBell')!, find('#sbBell')!]
+  for (const bell of bells) {
+    fireEvent.click(bell)
+    expect(list()).toBeTruthy()
+    expect(bell.getAttribute('aria-expanded')).toBe('true')
+    const version = getVersion()
+    act(closeBellList)
+    expect(list()).toBeNull()
+    expect(bells.map(b => b.getAttribute('aria-expanded'))).toEqual(['false', 'false'])
+    expect(getVersion()).toBe(version)
+  }
+})
+
+function meeting() {
+  setPage('inputs')
+  const row = INPUTS.find(r => r.type === 'Meeting' && r.remarks === 'Desk / staff work')!
+  setInpEdit(row)
+  render(<InputEditor />)
+  ring()
+  return inpId(row)
+}
+
+/* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26).
+   Give React time to repaint before the editor reads the browser's change. */
+it('a Type pick survives the gap between input and change', async () => {
+  meeting()
+  const type = find('#inpEditType') as HTMLSelectElement
+  fireEvent.input(type, { target: { value: 'Training' } })
+  await Promise.resolve()
+  fireEvent.change(type)
+  expect(type.value).toBe('Training')
+  expect(list()).toBeNull()
+})
+
+/* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
+it('a bare All day click keeps the tick until the editor reads it', async () => {
+  meeting()
+  const tick = find('#inpEditAllday') as HTMLInputElement
+  tick.addEventListener('click', e => e.stopPropagation(), { once: true })
+  fireEvent.click(tick)
+  await Promise.resolve()
+  fireEvent.change(tick)
+  expect(tick.checked).toBe(true)
+  expect(list()).toBeNull()
+  // React reads ticks on click. Deliver it without toggling the box a second time.
+  fireEvent(tick, new Event('click', { bubbles: true }))
+  expect(find('#inpEditStart')!.parentElement!.hidden).toBe(true)
+})
+
+/* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
+it('Remarks inserted without a key survive closing the list, Save and Undo', async () => {
+  _resetTimeline()
+  installGlobalUndo()
+  try {
+    const id = meeting()
+    const remarks = find('#inpEditRmk') as HTMLInputElement
+    remarks.focus()
+    remarks.addEventListener('input', e => e.stopPropagation(), { once: true })
+    fireEvent.input(remarks, { target: { value: 'Words from dictation' } })
+    await Promise.resolve()
+    fireEvent.change(remarks)
+    expect(list()).toBeNull()
+    expect(remarks.value).toBe('Words from dictation')
+    fireEvent.click(find('#inpEditSave')!)
+    expect(inpById(id)?.remarks).toBe('Words from dictation')
+    act(() => { expect(globalUndo().ok).toBe(true) })
+    expect(inpById(id)?.remarks).toBe('Desk / staff work')
+  } finally { _resetTimeline() }
+})
+
+/* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
+it('a box that stops input still closes the list', () => {
+  render(<input id="stops" onInput={e => e.stopPropagation()} />)
+  ring()
+  fireEvent.input(find('#stops')!, { target: { value: 'paste' } })
+  expect(list()).toBeNull()
+})
+
+/* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
+it.each([
+  ['.mjt', '.dcal-layer:not(.dcal-patch)'],
+  ['#inTypeHelp', '#inTypePop'],
+  ['#sbInsights', '#insightModal:not([hidden])'],
+])('a bare click on %s closes the list before the control opens', (selector, popup) => {
+  if (selector === '.mjt') render(<MonthJump className="ic-mon" y={2026} m={7} onMonth={() => {}} />)
+  else if (selector === '#inTypeHelp') render(<TypeLegend />)
+  else {
+    render(<><SchedBoard /><InsightsModal /></>)
+    act(() => openScheduler(2))
+  }
+  ring()
+  const button = find(selector)!
+  act(() => button.focus())
+  expect(list()).toBeTruthy()
+  const atTarget: boolean[] = []
+  button.addEventListener('click', () => atTarget.push(BELLLIST), { once: true })
+  fireEvent.click(button)
+  expect(atTarget).toEqual([false])
+  expect(list()).toBeNull()
+  expect(find(popup)).toBeTruthy()
+  esc()
+  expect(find(popup)).toBeNull()
+})
+
+/* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
+it.each(['.bell-list', '#notifyBell'])('a press from %s released outside excuses just that click', selector => {
+  ring()
+  fireEvent.pointerDown(find(selector)!)
+  fireEvent.pointerUp(document.body)
+  fireEvent.click(document.body)
+  expect(list()).toBeTruthy()
+  fireEvent.click(document.body)
+  expect(list()).toBeNull()
+})
+
+/* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
+it('download, file picker and folded Timing clicks leave the list open', () => {
+  render(<><a download="chart" href="#" onClick={e => e.preventDefault()} /><input type="file" /><button className="timing-pill" /></>)
+  ring()
+  for (const selector of ['a[download]', 'input[type=file]', '.timing-pill']) {
+    fireEvent.click(find(selector)!)
+    expect(list(), selector).toBeTruthy()
+  }
+})
+
+/* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
+it('Enter on Copy all in Timing leaves the list open', async () => {
+  const Timing = makeTimingReadout({ React, FloatWin })
+  render(<Timing startOpen subscribe={() => () => {}} version={() => 0} copy={async () => true} now={() => new Date()}
+    read={() => ({
+      site: null, app: null, first: null, signin: null, pages: [],
+      freezes: { supported: false, n: 0, total: 0, max: 0 },
+      files: { supported: false, n: 0, bytes: 0, kept: 0, asked: 0 },
+      env: { browser: { name: null, version: null }, cores: null, memGB: null, screen: '', window: '', scale: 1, openFor: 0 },
+    })} />)
+  ring()
+  const copy = screen.getByText('Copy all')
+  copy.focus()
+  enter(copy, true)
+  expect(await screen.findByText('Copied')).toBeTruthy()
+  expect(list()).toBeTruthy()
+})
+
+/* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
+it('holding Enter on the bell opens once, a fresh Enter closes', () => {
+  const bell = find('#notifyBell')!
+  bell.focus()
+  enter(bell, false)
+  expect(list()).toBeTruthy()
+  for (let i = 0; i < 2; i++) {
+    expect(fireEvent.keyDown(bell, { key: 'Enter', repeat: true })).toBe(false)
+    expect(list()).toBeTruthy()
+  }
+  fireEvent.keyUp(bell, { key: 'Enter' })
+  enter(bell, true)
+  expect(list()).toBeNull()
+})
 
 /* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
 it('focus can pass an outside button and reach a notice with Enter', () => {
@@ -395,6 +564,47 @@ function checkOrder(selector: string) {
   esc()
   expect(find(selector), 'second Escape closed the older window').toBeNull()
 }
+
+/* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
+it('Escape closes the list before Insights opened underneath', () => {
+  render(<InsightsModal />)
+  act(() => { setInsights(true); notify() })
+  checkOrder('#insightModal:not([hidden])')
+})
+
+/* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
+it('removing the sheet just below the list leaves an older one below it', () => {
+  render(<InsightsModal />)
+  act(() => { setInsights(true); notify() })
+  const question = render(<Question />)
+  expect(screen.getByTestId('docconf')).toBeTruthy()
+  ring()
+  question.unmount()
+  esc()
+  expect(list()).toBeNull()
+  expect(find('#insightModal:not([hidden])')).toBeTruthy()
+  esc()
+  expect(find('#insightModal:not([hidden])')).toBeNull()
+})
+
+/* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
+it('a kept-mounted Sort all dialog reopened above the list takes Escape first', () => {
+  render(<SortAllDialog />)
+  const open = () => act(() => { setSortAll(2); notify() })
+  open()
+  const box = find('#sortAllPop:not([hidden]) .airpop-box')!
+  expect(box).toBeTruthy()
+  ring()
+  act(cancelSortAll)
+  expect(box.isConnected).toBe(true)
+  open()
+  expect(find('#sortAllPop:not([hidden]) .airpop-box')).toBe(box)
+  esc()
+  expect(find('#sortAllPop')!.hidden).toBe(true)
+  expect(list()).toBeTruthy()
+  esc()
+  expect(list()).toBeNull()
+})
 
 /* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
 it('first the list, then the Leave War person window', () => {

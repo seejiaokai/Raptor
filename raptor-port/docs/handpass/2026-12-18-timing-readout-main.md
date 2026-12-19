@@ -950,7 +950,7 @@ WebKit and touch Chromium provide useful evidence for these cases. Neither estab
 
 ## The reads
 
-Each reader fresh and blind to the others, on an exported copy with this job's conclusions withheld. Every claim was reproduced by the host before it counted (D4128).
+Each reader fresh and blind to the others, on an exported copy with this job's conclusions withheld. The host reproduced the claims on the running app where a person can reach them, the rest by a test that failed before its fix (D4128).
 
 | Round | Reader | Report (`D:/raptor-work/481/reads/`) | Result |
 |---|---|---|---|

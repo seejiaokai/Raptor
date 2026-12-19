@@ -17,6 +17,42 @@ import { login, go } from './app'
 const DESK = { width: 1229, height: 584 }        // his PC: 1536 × 730 at 125%, in the page's own pixels
 const PHONE = { width: 402, height: 874 }        // his iPhone's screen
 
+/* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
+test('Remarks inserted without a key close the bell list and survive Save and reload', async ({ page }) => {
+  const allInputs = async () => {
+    await login(page)
+    await go(page, 'inputs')
+    await page.locator('#inListBtn').click()
+    await page.locator('#inRangeBtn').click()
+    await page.locator('#inRangeAll').click()
+  }
+  await page.setViewportSize(DESK)
+  await allInputs()
+  const row = page.locator('#inBody tr').filter({ hasText: 'Desk / staff work' })
+  const iid = await row.getAttribute('data-iid')
+  await row.getByTestId('in-open').click()
+  const remarks = page.locator('#inpEditRmk')
+  await expect(remarks).toHaveValue('Desk / staff work')
+  await page.locator('#notifyBell').press('Enter')
+  await remarks.focus()
+  await remarks.selectText()
+  await expect(remarks).toBeFocused()
+  const list = page.getByTestId('bell-list')
+  await expect(list).toBeVisible()
+  const words = 'Words from dictation'
+  await page.keyboard.insertText(words)
+  await expect(remarks).toHaveValue(words)
+  await expect(list).toHaveCount(0)
+  await page.locator('#inpEditSave').click()
+  const saved = page.locator(`#inBody tr[data-iid="${iid}"]`)
+  await expect(saved).toContainText(words)
+  await expect(page.locator('.topbar > .savestat')).toHaveCount(0)
+  await page.reload()
+  await allInputs()
+  await saved.getByTestId('in-open').click()
+  await expect(remarks).toHaveValue(words)
+})
+
 /* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26).
    Tab passes other controls on the week before it reaches the list. */
 test('the week: Enter on the bell, Tab through two notices, Enter on Mark all read', async ({ page }) => {
