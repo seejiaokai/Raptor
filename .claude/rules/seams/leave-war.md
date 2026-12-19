@@ -1,6 +1,8 @@
 ---
 paths:
   - raptor-port/src/leavewar/**
+  - raptor-port/src/state/perms.ts
+  - raptor-port/src/state/notices.ts
   - raptor-port/docs/leavewar/**
   - raptor-port/e2e/*leavewar*
   - raptor-port/docs/**/*leavewar*
@@ -10,6 +12,9 @@ paths:
   - raptor-port/docs/**/*arch-stack-4*
   - raptor-port/scripts/handpass/lw-*.mjs
   - raptor-port/scripts/handpass/seat-lw-*.mjs
+  - raptor-port/scripts/drawcheck/specs/lw*
+  - raptor-port/scripts/drawcheck/specs/appr-scroll.mjs
+  - raptor-port/scripts/drawcheck/specs/taken-back-sans.mjs
   # the seams where the Leave War meets the rest of the app (widened 24 Sep 26, the spring clean's red team):
   # its architecture below binds these files too, so a session editing them must load it
   - raptor-port/src/main.tsx
@@ -36,7 +41,7 @@ paths:
 
 Moved whole from `.claude/rules/decisions/leave-war.md` on 7 Nov 26 (the rules-diet plan §2, D1735), so it loads
 with the Leave War's own files and where it meets the rest of the app, while the Leave War's rulings
-(`.claude/rules/decisions/leave-war.md`) load only with its own files.
+(`.claude/rules/decisions/leave-war.md`) load only with the files on its own list.
 
 ## Architecture — moved from `raptor-port/CLAUDE.md` §Architecture rules (24 Sep 26)
 

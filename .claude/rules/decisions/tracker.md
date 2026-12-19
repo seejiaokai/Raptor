@@ -1,13 +1,20 @@
 ---
 paths:
   - raptor-port/src/tracker/**
+  - raptor-port/src/state/perms.ts
   - raptor-port/docs/tracker/**
   - raptor-port/scripts/tracker/**
+  - raptor-port/e2e/trk-*
+  - raptor-port/e2e/consistency-heights.spec.ts
+  - raptor-port/e2e/datecal.spec.ts
+  - raptor-port/e2e/geometry.spec.ts
+  - raptor-port/e2e/save-note.spec.ts
   - raptor-port/docs/**/*tracker*
   - raptor-port/docs/**/*tracker*/**
   - raptor-port/docs/**/*trk*
   - raptor-port/scripts/handpass/trk-*.mjs
   - raptor-port/src/ui/logout.ts
+  - raptor-port/scripts/drawcheck/specs/chat9-tracker.mjs
 ---
 
 # The Tracker — how it works now
@@ -98,6 +105,8 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - The Leave War's (glow, pinch, scroll, order, the day in view; the half as .5, the Tracker's ½ kept until he says): D881, D1287, D1246, D1397, D1290, D1449.
 - The scheduler's (the one calendar, names at the time, the keys, a flash): D796, D797, D800, D824, D1012, D1020, D1589, D1081, D1412, D1038.
 - The scheduler's page no longer loads through the performance guide or the ripple map, so a Tracker job that opens only the Tracker's own files does not have it (the sign-out file and a Tracker mock-up still load it): it is opened before changing what the line above governs, or how a time reads (its §Settled: every time 08:00) [D1949].
+- Also open the scheduler's two “Every screen” sections for the writing guide and “OIL earned”, the phone keyboard, windows, calendars, rings, bars and notes [D825, D833, D834, D836, D839, D2000, D1048, D1081, D1412, D997, D901, D916, D2170, D842, D828, D831, D840, D841, D860].
+- See the scheduler's “Not built yet” for separate Trackers, detachments, who follows the squadron pick and a course after transfer [D2167, D2132, D2197, D2201, D2160, D2165, D2184, D2195]. For a SANS posting set ahead see “Crew and pucks” [D2329].
 - People and accounts' (a deleted man, one database): D299, D300, D1105, D1101, D292.
 - The IT flow guide's (the Tracker in full, checked in the app): D414.
 - How we work's (privacy, the one table, React Doctor, strict checks, the lock, the graph, pinned cells, stored data, the public repo): D62, D63, D1587, D473, D1534, D1537, D228, D774, D1281, D487, D56, D106, D1530.

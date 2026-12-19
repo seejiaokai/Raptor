@@ -3,7 +3,31 @@ paths:
   - raptor-port/src/**/*Oil*
   - raptor-port/src/leavewar/**
   - raptor-port/src/**/*Avail*
-  - raptor-port/src/**/*Publish*
+  - raptor-port/src/**/*oil*
+  - raptor-port/src/engine/avail.*
+  - raptor-port/src/engine/publish.*
+  - raptor-port/src/engine/inputs.ts
+  - raptor-port/src/engine/drafts.ts
+  - raptor-port/src/engine/validate.ts
+  - raptor-port/src/state/published-day-logic-neighbour.test.ts
+  - raptor-port/src/state/perms.ts
+  - raptor-port/src/state/view.ts
+  - raptor-port/src/state/notices.ts
+  - raptor-port/src/ui/avail*.test.tsx
+  - raptor-port/src/ui/unavailedit.test.tsx
+  - raptor-port/src/ui/placeholder*.test.tsx
+  - raptor-port/src/ui/reqdoor.ts
+  - raptor-port/src/ui/pops.ts
+  - raptor-port/src/ui/board.ts
+  - raptor-port/src/ui/inputedit.tsx
+  - raptor-port/e2e/*oil*
+  - raptor-port/e2e/geometry.spec.ts
+  - raptor-port/e2e/input-allavail.spec.ts
+  - raptor-port/e2e/lookbanner.spec.ts
+  - raptor-port/scripts/drawcheck/specs/oil-earn-board.mjs
+  - raptor-port/scripts/drawcheck/specs/lw*
+  - raptor-port/scripts/drawcheck/specs/appr-scroll.mjs
+  - raptor-port/scripts/drawcheck/specs/taken-back-sans.mjs
   - raptor-port/e2e/*leavewar*
   - raptor-port/src/ui/board-html.ts
   - raptor-port/src/ui/interactions.ts

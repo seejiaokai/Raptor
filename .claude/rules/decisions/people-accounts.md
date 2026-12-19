@@ -1,8 +1,25 @@
 ---
 paths:
-  - raptor-port/src/state/auth.ts
-  - raptor-port/src/state/person-delete.ts
-  - raptor-port/src/state/quals-write.ts
+  - raptor-port/src/**/*auth*
+  - raptor-port/src/command/permissions.ts
+  - raptor-port/src/state/*last*admin*.ts
+  - raptor-port/src/state/person-delete*.ts
+  - raptor-port/src/state/quals-write*.ts
+  - raptor-port/src/state/people-settings-commit.ts
+  - raptor-port/src/state/notices.ts
+  - raptor-port/src/state/units*.ts
+  - raptor-port/src/state/sign-more.ts
+  - raptor-port/src/**/*signin*
+  - raptor-port/src/ui/logout*.ts*
+  - raptor-port/src/ui/welcomeback.test.tsx
+  - raptor-port/src/leavewar/*archive*
+  - raptor-port/src/ui/quals*.tsx
+  - raptor-port/src/ui/scheduler/*quals*.css
+  - raptor-port/src/ui/adminopen.ts
+  - raptor-port/src/ui/inputedit.tsx
+  - raptor-port/src/ui/InputWindow.tsx
+  - raptor-port/src/ui/MoveBand.tsx
+  - raptor-port/src/tracker/peoplewire.ts
   - raptor-port/src/state/view.ts
   - raptor-port/src/state/store.ts
   - raptor-port/src/ui/UsersPanel.tsx
@@ -20,6 +37,7 @@ paths:
   - raptor-port/src/**/*posting*
   - raptor-port/src/**/*postout*
   - raptor-port/src/engine/people.ts
+  - raptor-port/src/engine/publish.ts
   - raptor-port/src/engine/qualcols.ts
   - raptor-port/src/engine/slots.ts
   - raptor-port/src/engine/schema.ts
@@ -29,8 +47,15 @@ paths:
   - raptor-port/src/leavewar/state/**
   - raptor-port/src/leavewar/ui/BidPicker.tsx
   - raptor-port/src/leavewar/ui/OutcomeChips.tsx
-  - raptor-port/e2e/*accounts*
-  - raptor-port/e2e/*users*
+  - raptor-port/src/leavewar/ui/SelectSheet.tsx
+  - raptor-port/src/leavewar/ui/outcomewords.ts
+  - raptor-port/e2e/boardside.spec.ts
+  - raptor-port/e2e/geometry.spec.ts
+  - raptor-port/e2e/*posting*
+  - raptor-port/e2e/onedoor.spec.ts
+  - raptor-port/e2e/pinchzoom.spec.ts
+  - raptor-port/scripts/drawcheck/specs/postout-bell.mjs
+  - raptor-port/scripts/drawcheck/specs/taken-back-sans.mjs
   - raptor-port/docs/engine-rules.md
   - raptor-port/docs/ui-contracts.md
   - raptor-port/docs/data-model.md
