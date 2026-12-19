@@ -1599,6 +1599,7 @@ function incomingArchives() {
     const branchTip = process.env.GITHUB_EVENT_NAME === 'pull_request' && isCommit('HEAD^2') ? 'HEAD^2' : 'HEAD'
     const history = git('log', '--first-parent', '--merges', '--format=%P', `${BASE}..${branchTip}`)
     const parents = new Set(splitLines(history).flatMap(row => row.split(' ').slice(1)))
+    if (branchTip !== 'HEAD') parents.add('HEAD^1')
     const file = git('rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD').trim()
     if (existsSync(file)) for (const tip of splitLines(readFileSync(file, 'utf8'))) if (tip) parents.add(tip)
     const incoming = new Set()

@@ -64,7 +64,7 @@ fi
   if [ -z "$other" ] || printf '%s\n' "$other" | grep -v "$sorting" | grep -vq "$pointing"; then
     echo "Restore it from the base before stopping. If it is deliberate, declare it in the commit (a Docs-guard-allow: trailer)."
     echo "A rulings map out of step, a new full row not yet converted to its short line, or a replaced/spent ruling still live: node raptor-port/scripts/backlog-archive.mjs --rulings (it names any row it refuses, and the fix)"
-  else
+  elif ! printf '%s\n' "$other" | grep -q "$pointing"; then
     echo "Nothing was lost."
   fi
 } >&2
