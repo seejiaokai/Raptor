@@ -96,6 +96,24 @@ test('on a pull request the second parent is our branch, including its own archi
   assert.match(check(1, pr), /- stale: .*NEW-JOB/)
 })
 
+for (const own of [false, true]) test(`pull request with an older base, job closed on ${own ? 'topic' : 'main'}`, t => {
+  const { git, move, write, commit, check } = repo(t)
+  const pr = { GITHUB_EVENT_NAME: 'pull_request', DOCSGUARD_BASE: git('rev-parse', 'main') }
+  if (own) move()
+  else write('topic-work', 'change')
+  commit('topic work')
+  git('switch', '-qc', 'side', 'main')
+  if (own) write('side-work', 'change')
+  else move()
+  commit('side work')
+  git('switch', '-q', 'main')
+  git('merge', '--no-ff', '-qm', 'main advanced', 'side')
+  git('switch', '--detach', '-q', 'main')
+  git('merge', '--no-ff', '-qm', 'test pull request', 'topic')
+  if (own) assert.match(check(1, pr), /- stale: .*NEW-JOB/)
+  else assert.match(check(0, pr), /note: .*NEW-JOB/)
+})
+
 test('a newly archived job blocks, then a rewrite clears it. An old job only warns', t => {
   const { move, write, check } = repo(t)
   write(page, '---\npaths:\n  - example/**\n---\n- until [AL-LOOK] is built\n')
@@ -322,9 +340,24 @@ test('Stop sends the fix to the agent, keeps unrelated loss advice, never loops'
   assert.doesNotMatch(mixed, /nothing was lost/i)
 })
 
-for (const [advice, fix] of [
-  ['stated nowhere in raptor-port/docs/how-we-work-when-needed.md', /State it there and cite it on the page's line/],
-  ['has no line on how-we-work.md pointing to it', /name each section on the page exactly as the guide's heading/],
+for (const empty of [true, false]) test(`Stop never says nothing was lost for ${empty ? 'an empty guide' : 'a deleted guide section'}`, async t => {
+  const { write, stop } = repo(t)
+  const { pointerProblems, WHEN_NEEDED } = await import('./docsize-rulings.mjs')
+  const page = `- Open ${WHEN_NEEDED} §Compaction.\n- Open ${WHEN_NEEDED} §Design jobs.\n`
+  const kept = '## Compaction\nKeep this.\n'
+  assert.deepEqual(pointerProblems(page, kept + '## Design jobs\nOther guidance.\n'), [])
+  const problems = pointerProblems(page, empty ? '' : kept)
+  assert.equal(problems.length, 1)
+  const output = 'FAIL — 1 problem(s):\n  - rulings: ' + problems[0]
+  write('raptor-port/scripts/docsize.mjs', `console.error(${JSON.stringify(output)});process.exit(1)`)
+  const out = stop(2)
+  assert.match(out, empty ? /is missing or has no/ : /which is no section of/)
+  assert.doesNotMatch(out, /nothing was lost/i)
+})
+
+for (const [advice, fix, sorting] of [
+  ['stated nowhere in raptor-port/docs/how-we-work-when-needed.md', /State it there and cite it on the page's line/, true],
+  ['has no line on how-we-work.md pointing to it', /name each section on the page exactly as the guide's heading/, false],
 ]) test('Stop gives the right fix for ' + advice, t => {
   const { write, stop } = repo(t)
   for (const stale of [false, true]) for (const loss of [false, true]) {
@@ -336,7 +369,7 @@ for (const [advice, fix] of [
     assert.match(out, fix)
     if (stale) assert.match(out, /rewrite the line/)
     assert.equal(/restore it from the base/i.test(out), loss, out)
-    assert.equal(/nothing was lost/i.test(out), !loss, out)
+    assert.equal(/nothing was lost/i.test(out), sorting && !loss, out)
   }
 })
 
