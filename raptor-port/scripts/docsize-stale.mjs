@@ -1,8 +1,7 @@
-/* [STALE-LINES-CHECK] D4233, D4238. Named jobs only if any are known in the statement,
- * nearest part first. Filings alone only warn. Skip mixed live/finished groups. No inferred
- * jobs from prose or nearby bullets, plurals, synonyms or ordinary "until" (only an explicit
- * item or the completion phrases below). History and deliberate omissions need human review.
- * Only our own archive moves or unchanged block on main can stop us. Nothing is deleted. */
+/* [STALE-LINES-CHECK] D4233, D4238. Try names then filings in this part, then in the
+ * statement. Only a named job can stop us. Skip mixed live/finished groups, implied jobs,
+ * plurals, synonyms and ordinary "until". History needs human review. Nothing is deleted.
+ * Handoff misses edits inside a merge commit. Fast-forwarded closures look like ours. */
 import { createHash } from 'node:crypto'
 import { cellsOf, citesIn, idOf, isRow, statementsOf } from './docsize-rulings.mjs'
 
@@ -36,7 +35,8 @@ function tiedJobs(text, cites, filed, live, archived) {
     for (const id of ids) if (archived.has(id)) hits.add(id)
   }
   for (const part of text.split(/[.;!?](?:\s+|$)/)) {
-    const local = named.length ? known(part) : via(citesIn(part).all)
+    const direct = known(part)
+    const local = direct.length ? direct : via(citesIn(part).all)
     const jobs = local.length ? local : fallback
     if (status.test(part.replace(/\[[A-Z][A-Z0-9-]+\]/g, ''))) consider(jobs)
     for (const tail of part.split(/\buntil\s+/i).slice(1)) {
@@ -46,14 +46,17 @@ function tiedJobs(text, cites, filed, live, archived) {
       else if (waits.test(clause)) consider(jobs)
     }
   }
-  return { ids: [...hits], named: named.length > 0 }
+  return { ids: [...hits], named }
 }
 
 export function checkRules({ pages, rows, live: headings, priority = [], archived, baseArchived, standing = standingRules }) {
   const live = new Set(headings)
+  let inPriority = false
   for (const line of priority) {
+    if (!inPriority) { inPriority = /^## Priority\b/.test(line); continue }
+    if (/^## /.test(line)) break
     const id = /^- \[([A-Z][A-Z0-9-]+)\]/.exec(line)?.[1]
-    if (id && !archived.has(id)) live.add(id)
+    if (id) live.add(id)
   }
   const filed = new Map()
   for (const row of rows) if (isRow(row))
@@ -65,7 +68,7 @@ export function checkRules({ pages, rows, live: headings, priority = [], archive
     for (const e of exceptions) dead.delete(e)
     if (exceptions.length || !(status.test(text) || /\buntil\b/i.test(text))) continue
     const { ids, named } = tiedJobs(text, cites, filed, live, archived)
-    if (ids.length) lines.push({ page, line, text, ids, candidates: named ? ids.filter(id => !baseArchived.has(id)) : [] })
+    if (ids.length) lines.push({ page, line, text, ids, candidates: ids.filter(id => named.includes(id) && !baseArchived.has(id)) })
   }
   return { lines, dead: [...dead], live }
 }

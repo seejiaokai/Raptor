@@ -1595,7 +1595,9 @@ const atMerge = f => mergeHead ? (tryGit('show', `${mergeHead}:${f}`) || '') : '
 function incomingArchives() {
   if (!BASE || tryGit('show', `${BASE}:${ARCHIVE}`) === null) return null
   try {
-    const history = git('log', '--first-parent', '--merges', '--format=%P', `${BASE}..HEAD`)
+    // GitHub tests a pull request with the branch as the second parent of a temporary merge.
+    const branchTip = process.env.GITHUB_EVENT_NAME === 'pull_request' && isCommit('HEAD^2') ? 'HEAD^2' : 'HEAD'
+    const history = git('log', '--first-parent', '--merges', '--format=%P', `${BASE}..${branchTip}`)
     const parents = new Set(splitLines(history).flatMap(row => row.split(' ').slice(1)))
     const file = git('rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD').trim()
     if (existsSync(file)) for (const tip of splitLines(readFileSync(file, 'utf8'))) if (tip) parents.add(tip)
@@ -1629,9 +1631,8 @@ function staleLines() {
   const onMain = new Map()
   let moved = false
   if (remote && current && current !== 'main' && st.sections.has(current)) {
-    // While bringing main in, its staged changes alone aren't this chat's edits.
-    moved = !!tryGit('rev-list', '--no-merges', '--max-count=1', `${main}..HEAD`) ||
-      !!tryGit('diff', '--name-only', mergeHead || 'HEAD')
+    moved = !!tryGit('rev-list', '--first-parent', '--no-merges', '--max-count=1', `${main}..HEAD`) ||
+      (!merging && !!tryGit('diff', '--name-only', 'HEAD'))
     if (moved) handoffShape(tryGit('show', `${main}:${HANDOFF}`), onMain)
   }
   return staleReport(rules, { incoming, sections: st.sections, before: st.before, merged, current, moved, onMain })

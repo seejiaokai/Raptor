@@ -16,7 +16,7 @@ const handoff = '## Now\n<!-- now:topic -->\nWaiting for merge\n<!-- /now -->\n#
 function repo(t, { omitStaleModule = false } = {}) {
   const cwd = mkdtempSync(join(tmpdir(), 'stale-check-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
-  const env = { ...process.env, DOCSGUARD_BASE: '', DOCSGUARD_ALLOW: '', CLAUDE_PROJECT_DIR: cwd.replaceAll('\\', '/') }
+  const env = { ...process.env, GITHUB_EVENT_NAME: '', DOCSGUARD_BASE: '', DOCSGUARD_ALLOW: '', CLAUDE_PROJECT_DIR: cwd.replaceAll('\\', '/') }
   const git = (...a) => execFileSync('git', a, { cwd, encoding: 'utf8' }).trim()
   const write = (file, text) => {
     const dest = join(cwd, file)
@@ -42,8 +42,8 @@ function repo(t, { omitStaleModule = false } = {}) {
   commit('open')
   git('switch', '-qc', 'topic')
   const move = () => { write('OUTSTANDING.md', '# Empty\n'); write('OUTSTANDING-ARCHIVE.md', old + job) }
-  const check = (status = 0) => {
-    const r = spawnSync(process.execPath, ['raptor-port/scripts/docsize.mjs', '--inventory'], { cwd, env, encoding: 'utf8' })
+  const check = (status = 0, overrides = {}) => {
+    const r = spawnSync(process.execPath, ['raptor-port/scripts/docsize.mjs', '--inventory'], { cwd, env: { ...env, ...overrides }, encoding: 'utf8' })
     const out = r.stdout + r.stderr
     assert.equal(r.status, status, out)
     return out
@@ -77,6 +77,23 @@ for (const open of [true, false]) test(`another topic brought the archive move, 
   git('merge', '--no-commit', '--no-ff', 'side')
   if (!open) commit('bring side in')
   assert.match(check(), /note: .*NEW-JOB/)
+  if (!open) {
+    git('switch', '--detach', '-q', 'main')
+    git('merge', '--no-ff', '-qm', 'test pull request', 'topic')
+    assert.match(check(0, { GITHUB_EVENT_NAME: 'pull_request' }), /note: .*NEW-JOB/)
+  }
+})
+
+test('on a pull request the second parent is our branch, including its own archive moves', t => {
+  const { move, git, commit, check } = repo(t)
+  const pr = { GITHUB_EVENT_NAME: 'pull_request', DOCSGUARD_BASE: git('rev-parse', 'main') }
+  move()
+  commit('topic closed the job')
+  assert.match(check(1, pr), /- stale: .*NEW-JOB/) // no second parent
+  git('switch', '--detach', '-q', 'main')
+  git('merge', '--no-ff', '-qm', 'test pull request', 'topic')
+  assert.match(check(0, { ...pr, GITHUB_EVENT_NAME: 'push' }), /note: .*NEW-JOB/)
+  assert.match(check(1, pr), /- stale: .*NEW-JOB/)
 })
 
 test('a newly archived job blocks, then a rewrite clears it. An old job only warns', t => {
@@ -175,10 +192,30 @@ test('bringing in newer main commits alone is not new work', t => {
   git('merge', '--no-ff', '--no-commit', 'main')
   assert.match(check(), /note: .*block for topic/)
   write(guide, 'own edit during the merge')
-  assert.match(check(1), /- stale: .*block for topic/)
+  assert.match(check(), /note: .*block for topic/)
   git('restore', guide)
   commit('sync')
   assert.match(check(), /note: .*block for topic/)
+})
+
+for (const open of [true, false]) test(`a side branch's work is not ours, merge ${open ? 'open' : 'committed'}`, t => {
+  const { git, write, commit, check } = repo(t)
+  git('update-ref', 'refs/remotes/origin/topic', 'HEAD')
+  git('switch', '-q', 'main')
+  write('main-work', 'live')
+  commit('main moved')
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+  git('switch', '-qc', 'side', 'topic')
+  write('side-work', 'not ours')
+  commit('side moved')
+  git('switch', '-q', 'topic')
+  git('merge', '--no-commit', '--no-ff', 'side')
+  if (!open) commit('merge side')
+  assert.match(check(), /note: .*block for topic/)
+  if (!open) {
+    write(guide, 'own edit after merge')
+    assert.match(check(1), /- stale: .*block for topic/)
+  }
 })
 
 test('a live job in the heading keeps the section open, including a priority-only job', t => {
@@ -191,11 +228,14 @@ test('a live job in the heading keeps the section open, including a priority-onl
   git('update-ref', 'refs/remotes/origin/main', 'HEAD')
   git('switch', '-q', 'topic')
   const priority = '- [SEL-JUMP] plan\n'
-  write('OUTSTANDING.md', priority + job)
+  const start = '## Priority — open items only\n### Area\n'
+  write('OUTSTANDING.md', start + priority + '## Items\n' + job)
   assert.match(check(), /note: .*block for topic/)
   write('OUTSTANDING.md', job + '### [SEL-JUMP] job\n')
   assert.match(check(), /note: .*block for topic/)
-  write('OUTSTANDING.md', job + '~~~\n' + priority + '~~~\n- [AL-LOOK] obsolete\n')
+  write('OUTSTANDING.md', start + '- [AL-LOOK] step 2 left\n## Items\n' + job)
+  assert.match(check(), /note: .*block for topic/)
+  write('OUTSTANDING.md', priority + start + '~~~\n' + priority + '~~~\n## Items\n' + job + priority)
   assert.match(check(1), /- stale: .*block for topic/)
 })
 
@@ -282,17 +322,21 @@ test('Stop sends the fix to the agent, keeps unrelated loss advice, never loops'
   assert.doesNotMatch(mixed, /nothing was lost/i)
 })
 
-for (const advice of ['stated nowhere in raptor-port/docs/how-we-work-when-needed.md',
-  'has no line on how-we-work.md pointing to it']) test('Stop pairs stale advice with ' + advice, t => {
+for (const [advice, fix] of [
+  ['stated nowhere in raptor-port/docs/how-we-work-when-needed.md', /State it there and cite it on the page's line/],
+  ['has no line on how-we-work.md pointing to it', /name each section on the page exactly as the guide's heading/],
+]) test('Stop gives the right fix for ' + advice, t => {
   const { write, stop } = repo(t)
-  const list = ['  - stale: rewrite the line', '  - rulings: ' + advice]
-  for (const loss of [false, true]) {
+  for (const stale of [false, true]) for (const loss of [false, true]) {
+    const list = ['  - rulings: ' + advice]
+    if (stale) list.push('  - stale: rewrite the line')
     if (loss) list.push('  - inventory: record GONE')
     write('raptor-port/scripts/docsize.mjs', `console.error(${JSON.stringify(['FAIL — problems:', ...list].join('\n'))});process.exit(1)`)
     const out = stop(2)
-    assert.match(out, /rewrite the line/)
+    assert.match(out, fix)
+    if (stale) assert.match(out, /rewrite the line/)
     assert.equal(/restore it from the base/i.test(out), loss, out)
-    if (loss) assert.doesNotMatch(out, /nothing was lost/i)
+    assert.equal(/nothing was lost/i.test(out), !loss, out)
   }
 })
 
@@ -449,20 +493,45 @@ test('job names are not status words. An explicit item or a completion in the wa
     '- [LIVE] is open. This one-off ran already [D588].',
     '- [AL-LOOK] is done. This trial is open [D589].',
   ].join('\n'), { archived: new Set(['OLD-TRIAL', 'AL-LOOK']) })
-  assert.deepEqual(lines.map(l => l.line), [2, 3, 4, 8])
+  assert.deepEqual(lines.map(l => l.line), [2, 3, 4, 7])
 })
 
-test('a named priority item outranks the filing, an archive entry needs a live heading to stay open', async () => {
+test('a local filing wins over a name elsewhere, only the named job can stop', async () => {
+  const { lines } = await scan([
+    '- [OIL-AUTO-REMOVE] ended. Trial [D588].',
+    '- [AL-LOOK] ended. Trial [D588].',
+    '- [AL-LOOK] ended. Trial with no filing [D590].',
+    '- [AL-LOOK] trial [D589].',
+  ].join('\n'), { baseArchived: new Set() })
+  assert.deepEqual(lines.map(l => [l.line, l.ids, l.candidates]), [
+    [1, ['AL-LOOK'], []], [2, ['AL-LOOK'], ['AL-LOOK']],
+    [3, ['AL-LOOK'], ['AL-LOOK']], [4, ['AL-LOOK'], ['AL-LOOK']],
+  ])
+})
+
+test('a Priority entry keeps a job live even if a first step was archived', async () => {
   const text = '- A man only standing by is counted; not built — [ALL-AVAIL-STANDBY] [D2614, D1120, D2804, D2858].'
   const options = {
     rows: ['| D2858 | 1 Dec 26 | words | rule | filed as [ROUND3-SMALL-BUILDS] |'],
     archived: new Set(['ROUND3-SMALL-BUILDS']),
-    priority: ['- [ALL-AVAIL-STANDBY] — waiting'],
+    priority: ['## Priority', '- [ALL-AVAIL-STANDBY] — waiting', '## Items'],
   }
   assert.deepEqual((await scan(text, options)).lines, [])
   const closed = new Set([...options.archived, 'ALL-AVAIL-STANDBY'])
-  assert.deepEqual((await scan(text, { ...options, archived: closed })).lines[0].ids, ['ALL-AVAIL-STANDBY'])
+  assert.deepEqual((await scan(text, { ...options, archived: closed })).lines, [])
   assert.deepEqual((await scan(text, { ...options, archived: closed, live: new Set(['ALL-AVAIL-STANDBY']) })).lines, [])
+})
+
+test('only the Priority section can keep an archived job open', async () => {
+  const text = '- [MAIN-CHECKOUT-STALE] not built'
+  const step = '- [MAIN-CHECKOUT-STALE] — step 2 left'
+  const options = { archived: new Set(['MAIN-CHECKOUT-STALE']) }
+  const priority = ['## Priority — open items only', '### Tools', step, '## Items']
+  assert.deepEqual((await scan(text, { ...options, priority })).lines, [])
+  for (const elsewhere of [[step], [step, '## Priority', '## Items', step], ['## Priority notes', '## Else', step]]) {
+    const { lines } = await scan(text, { ...options, priority: elsewhere })
+    assert.deepEqual(lines.map(l => l.ids), [['MAIN-CHECKOUT-STALE']])
+  }
 })
 
 test('a filing alone gives a note with the job name, including a newly closed trial', async () => {
