@@ -500,6 +500,8 @@ The sign-off walk, 19 Dec 26, on the fixed build (commit `d2d2cb18f9`; its files
 
 ## Cases carried by a test
 
+Not walked; each test failed before its fix. A suspension while signed in clearing the readout (`ui/timing-session.test.tsx`); an Escape that only cancels a half-composed character, its older sign included (`tracker/keys.test.tsx`, `ui/boardescape.test.tsx`); a file that got no answer (`ui/timing-session.test.tsx`); a failed Retry giving the keys back with the bell's list up, a question raised over the list, a dialog reopened over it, a cancelled or secondary press in it (`ui/bell-escape.test.tsx`).
+
 ## The pictures
 
 Pictures in `D:/raptor-work/475/walks/2026-12-18-timing-readout/`; the few that decide something copied to
@@ -507,7 +509,11 @@ Pictures in `D:/raptor-work/475/walks/2026-12-18-timing-readout/`; the few that 
 
 ## The break tests
 
+The readers took the fixes out in memory or on paper: the two start-up guards (`ui/timing.test.ts` fails without either), the bell's click protection and its cancellation (`rj1.md`, `rj2.md`). Every fix's own test was seen failing first (the reports in `fixA` to `fixH`).
+
 ## Errors seen
+
+No page error in the host's runs on the last build (`host-h`, `host-i`, `host-k`). The walkers' scripts stopped in the same cases on every build, a covered button or a missing control the cause (`cmp3.mjs`); one browser crash (`inputedit-fold-W`) did not come back, run alone twice.
 
 ## What was NOT walked, and why
 
@@ -523,6 +529,8 @@ Pictures in `D:/raptor-work/475/walks/2026-12-18-timing-readout/`; the few that 
 - **C35 on a phone, C38's second sign-in on a phone:** the walker's script stopped; both walked on a desktop.
 
 ## The gate counts
+
+GITHUB-COUNTS
 
 ## What the walk found, and each disposition
 
@@ -582,6 +590,11 @@ Scripts and logs: `D:/raptor-work/481/walks/2026-12-20-rewalk/`; orders and repo
 | F (the bell's one closing rule, his D4258; a fresh Fable's design) | Whatever is done outside the list closes it; Tab and a moved focus do not; Escape is then the list's alone | Right on seven routes beside `main` (`host-h.mjs`). The walkers' Escape scripts again: no difference from round D except one state no mouse or Tab reaches, the list opened over Insights, where Escape closes Insights first, as on `main` |
 
 **Round F's reads found a fault that must not go live, reproduced in Chromium and the Safari stand-in (`host-i.mjs`):** with an input's Remarks focused and the list up, words that arrive with no key and no press (a menu paste, dictation) were lost; `main` keeps them. Closing the list repainted the whole app between two listeners of one event. Also reproduced: Delete and Ctrl+Z on the Tracker with the keys on the bell leave the list up (`main` too); a click with no press before it leaves it up and Escape then closes the wrong thing; a held Enter on the bell flickers (`main` too). A second fresh Fable corrected the design: closing the list repaints only the bell. That is order G.
+
+| Round | What it fixed | On the running app |
+|---|---|---|
+| G | Closing the list redraws only the bell; a key the page takes closes it; a click with no press closes it; a held Enter opens it once; the list before a sheet under it | Right beside the build before and `main` (`host-i.mjs`, `host-h.mjs`, `host-j.mjs`: pasted words, a tick and a pick kept, Chromium and the Safari stand-in). The seven long Escape scripts again (`run-g.sh`): the one change is the meant one, the list before Insights |
+| H | The bell's own press redraws only the bell; a cancelled or secondary press is forgotten | On a computer a Quals box keeps its place as the bell opens (`host-k.mjs`); on a phone the tap still moves it, as on `main`; the words are saved on every build. The long scripts not repeated: neither line touches a key or Escape |
 
 ### The fixes, and the same routes on the fixed build (chat 481, 19 Dec 26)
 
@@ -957,3 +970,12 @@ Each reader fresh and blind to the others, on an exported copy with this job's c
 | The whole change, `5f34463179` | Astra 1 and Astra 2 (high) | `r1.md` (15 points), `r2.md` (13) | Return for fixes: order D |
 | Fix D, `66de0ea908` | Astra 1 and 2 | `rd1.md` (6), `rd2.md` (6), five the same | Return: orders E and F |
 | Fixes E and F, `a2927be47e` | Astra 1 and 2 | `re1.md` (3), `re2.md` (3), two the same | Return: order G |
+| Fix G, `44da9cd4a9` | Astra 1 and 2 | `rh1.md` (4), `rh2.md` (4), three the same | Two small ends: order H; the rest older, filed [HELD-KEY-MOVES] |
+| Fix H, `6136a062d8` | Astra 1 and 2 | `rj1.md` (3), `rj2.md` (4), three the same | No new harm; older ends filed in [BELL-KEYS-INTO-LIST]; one new point left on purpose: a finger's cancelled scroll while the mouse is held down in the list closes it |
+| The last read, `6136a062d8` | a fresh Opus (high), with the six reports; the security glance | OPUS-READ |
+
+**What the readers said that is not so, tried on the app:** initials typed on Quals are not lost when the table is redrawn; Chromium and WebKit save them, on both builds. Only the place in the table goes.
+
+**His rulings:** D4258 (20 Dec 26), recorded; D2481, D2483, D2485, D2112 unchanged.
+
+`Walk: docs/handpass/2026-12-18-timing-readout-main.md · four Sonnet walkers, 49 scenarios, then each fix round by the host · MISSING: fixed or filed`

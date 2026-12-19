@@ -622,3 +622,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** The first comparison matched on 39 rows and looked complete, yet none of the 12 replayed changes touched the kind of file whose contents the new way must fetch while it runs, so that path had never run for real; a blind reader saw it, the host had not. The same run's "connection lost" case showed the check passing a destroyed record, because it took a failed read for an absent file.
 **Suggested improvement:** Before such a run, list each kind of read the new way changes and name the row that exercises it; add one row with any warm-up step left out, and one with the source cut off. When a program starts reading something it may not hold, search it for every place a failed read becomes "nothing there".
 **Principle:** Matching answers prove only the paths the cases took; a replacement's proof starts from the list of what changed underneath, not from a sample of past inputs.
+
+### Observation 1578: Words can arrive with no key and no press, and a redraw between listeners loses them
+
+**Status:** OPEN
+**Date:** 2026-12-20
+**Session context:** chat 481, the bell's list closing when something else is used (pull request 840)
+**Skill:** systematic-debugging; bug-check order §2a (orders to walk)
+**Type:** open-source
+**Phase/Area:** designing and walking a thing that closes when the person acts elsewhere
+
+**Issue:** Three fix rounds on one small list each brought in a new fault, the last one serious: closing the list from a window-level `input` listener redrew the whole app between two listeners of the same event, so words put in by a menu paste or dictation were written back to the old value. Unit tests with a synthetic event missed it (the framework's scheduled redraw never ran in between); the host's walk missed it too, because every step typed with keys. One of two blind readers found it, and the browser's own text insert proved it.
+**Suggested improvement:** In the walk's list of orders add: open by the keyboard, then use something else; and enter words with no key and no press (a browser's text insert), a tick by a bare click, a pick by value. In a design that closes something on another control's event, state what it redraws, and redraw only that thing.
+**Principle:** A listener that runs before the control has read its own event must not cause a redraw of that control.
