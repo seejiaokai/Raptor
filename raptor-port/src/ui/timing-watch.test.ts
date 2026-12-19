@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// @vitest-environment-options {"url":"http://x/"}
 /* THE STOPWATCH ITSELF (ui/timing.ts — [APP-SPEED] step 1, D2481): the faults Fable's and Astra's blind scenario designs
    of 24 Nov 26 found by reading the first build, each pinned here before its fix. The rule they share: a row that is
    never timed is better than a wrong one — the figures choose the next speed fix. Frames are stepped by hand. */
@@ -52,6 +53,20 @@ describe('a page is timed to its screen drawn — two frames after it is on and 
     claw.classList.add('gone')
     at(2000); step(); at(2020); step(); at(2040); step()
     expect(rows()).toEqual(['leavewar first 2040'])
+  })
+  /* The claw can leave after three seconds with the chart still blank (chat 481, 19 Dec 26). */
+  it.each(['chart', 'no course'])('C31: after the claw leaves, wait for the Tracker — %s', end => {
+    const tracker = section('tracker')
+    tracker.innerHTML = '<div id="board"></div>'
+    section('leavewar', false).innerHTML = '<div data-testid="trk-nocourse"></div>'
+    timingMark({ kind: 'page', page: 'tracker', t: 0 })
+    at(3400); step(3)
+    expect(rows()).toEqual([])
+    tracker.innerHTML = end === 'chart' ? '<div id="board"><svg></svg></div>' : '<div data-testid="trk-nocourse">No course yet</div>'
+    at(3600); step(2)
+    expect(rows()).toEqual([])
+    at(3640); step()
+    expect(rows()).toEqual(['tracker first 3640'])
   })
   it('F1b: a page whose download failed is not given a time — its failure card is not the page', () => {
     section('viewsched'); const lw = section('leavewar', false)
@@ -311,7 +326,8 @@ describe('the code reads: a hidden tab, a new sign-in, another page\'s download'
     const was = performance.getEntriesByType
     ;(performance as any).getEntriesByType = (t: string) => (t === 'resource' ? entries : [])
     try {
-      section('viewsched'); section('tracker', false); section('leavewar', false)
+      section('viewsched'); section('leavewar', false)
+      section('tracker', false).innerHTML = '<div id="board"><svg></svg></div>'
       at(0); timingMark({ kind: 'page', page: 'tracker', t: 0 })
       at(100); show('tracker'); step(3)
       at(200); timingMark({ kind: 'page', page: 'leavewar', t: 0 })

@@ -21,7 +21,8 @@
    D1635), that page is timed from the press, as a page, and no week time follows (F3). */
 
 export function timingSwitch(search: string): boolean {
-  return /[?&]timing(=[^&]*)?(&|$)/.test(search)
+  // A ? inside a return address is still part of its value (chat 481, 19 Dec 26).
+  return new URLSearchParams(search).has('timing')
 }
 
 let ON = typeof location !== 'undefined' && timingSwitch(location.search)
@@ -61,8 +62,6 @@ export function timingSink(f: (e: TimingEvent) => void): void {
 
 /* ------------------------------------------------------------------------------------------------------- the stopwatch */
 const GIVE_UP_MS = 120_000
-/** the pages that come as a download of their own (ui/Shell.tsx, ui/pagedownload.ts) — the only ones a "downloaded" can be */
-const OWN_DOWNLOAD = new Set(['leavewar', 'tracker'])
 let pageGen = 0
 let signinGen = 0
 let signinT: number | null = null
@@ -75,6 +74,8 @@ function pageState(p: string): 'shown' | 'failed' | 'waiting' {
   if (!s || !s.classList.contains('on')) return 'waiting'
   if (s.querySelector('[data-testid="page-load-fail"]')) return 'failed'
   if (s.hasAttribute('aria-busy') || document.querySelector(`.pgclaw[data-page="${p}"]:not(.gone)`)) return 'waiting'
+  // The claw's three seconds can end with the chart still blank (chat 481, 19 Dec 26).
+  if (p === 'tracker' && !s.querySelector('#board *, [data-testid="trk-nocourse"]')) return 'waiting'
   return 'shown'
 }
 const weekState = (): 'shown' | 'waiting' => (typeof document !== 'undefined' && document.querySelector('#page-viewsched.on #vWeek .day') ? 'shown' : 'waiting')
@@ -105,17 +106,20 @@ function watch(t0: number, state: () => 'shown' | 'failed' | 'waiting', alive: (
  *  would otherwise pass (chat 165's OPEN 7, proved by chat 167; the same rule as timingtext.ts filesOf — not imported
  *  from there, which would put the readout's words into the app's first download). */
 const UNCHANGED_HEADER = 300
-/* the OTHER page's own files (named by the bundler after the page: LeaveWarPage-…, TrackerPage-…) are never this page's:
-   the Leave War's background download still arriving as the Tracker opened was counted as the Tracker's (Astra's code
-   read, chat 165, 3) */
-const OTHER_PAGE: Record<string, RegExp> = { leavewar: /\/TrackerPage-/, tracker: /\/LeaveWarPage-/ }
+/* Only the script and style the build names for this page. Other sites' files and even a repeat of the app's
+   first download were counted against it (chat 481, 19 Dec 26). */
+const TRACKER_FILE = /\/TrackerPage-[\w-]+\.(js|css)$/
+const LEAVE_WAR_FILE = /\/LeaveWarPage-[\w-]+\.(js|css)$/
 function downloadedBetween(page: string, t0: number, t1: number): number {
-  if (typeof performance === 'undefined' || !performance.getEntriesByType) return 0
+  const own = page === 'tracker' ? TRACKER_FILE : page === 'leavewar' ? LEAVE_WAR_FILE : null
+  if (!own || typeof performance === 'undefined' || !performance.getEntriesByType) return 0
   let b = 0
   for (const e of performance.getEntriesByType('resource') as PerformanceResourceTiming[]) {
-    if (!/\.(js|css)(\?|$)/.test(e.name) || /timingwindow|TimingReadout/i.test(e.name)) continue
-    if (OTHER_PAGE[page]?.test(e.name)) continue
-    if (e.responseEnd >= t0 && e.startTime <= t1 && e.encodedBodySize > 0 && (e.transferSize || 0) > e.encodedBodySize && e.transferSize !== UNCHANGED_HEADER) b += e.transferSize
+    if (!(e.responseEnd >= t0 && e.startTime <= t1)) continue
+    let u: URL
+    try { u = new URL(e.name) } catch { continue }
+    if (u.origin !== location.origin || !own.test(u.pathname)) continue
+    if (e.encodedBodySize > 0 && (e.transferSize || 0) > e.encodedBodySize && e.transferSize !== UNCHANGED_HEADER) b += e.transferSize
   }
   return b
 }
@@ -125,7 +129,7 @@ function timePage(page: string, from: number): void {
   const first = !seen.has(page)
   watch(from, () => pageState(page), () => gen === pageGen, ms => {
     seen.add(page)
-    emit({ kind: 'page', page, first, ms, downloaded: first && OWN_DOWNLOAD.has(page) ? downloadedBetween(page, from, from + ms) : 0 })
+    emit({ kind: 'page', page, first, ms, downloaded: first ? downloadedBetween(page, from, from + ms) : 0 })
   })
 }
 
@@ -184,7 +188,16 @@ export function timingMark(m: TimingMark): void {
    tab not in front at any moment before the first screen gives the app's load and the first screen no figure; the
    site's answer (the network's) and the sign-in (pressed in the tab itself) are not delayed by it and keep theirs. */
 const tabHidden = (): boolean => typeof document !== 'undefined' && document.visibilityState === 'hidden'
-let behindBeforeFirst = tabHidden()
+/* A tab brought forward before this code arrived already waited behind another (chat 481, 19 Dec 26).
+   Without the browser's earlier states (Safari, Firefox) we cannot tell that it did. */
+function behindAtStart(): boolean {
+  if (tabHidden()) return true
+  try {
+    if (typeof performance === 'undefined' || !performance.getEntriesByType) return false
+    return performance.getEntriesByType('visibility-state').some(e => e.name === 'hidden' && e.startTime <= performance.now())
+  } catch { return false }
+}
+let behindBeforeFirst = ON && behindAtStart()
 let firstDrawn = false
 let armed = false
 function arm(): void {
@@ -199,7 +212,11 @@ function arm(): void {
   addEventListener('click', heard, true)
   addEventListener('keydown', heard, true)
 }
-if (ON) arm()
+if (ON) {
+  // After 250 records later downloads could silently disappear (chat 481, 19 Dec 26).
+  try { performance.setResourceTimingBufferSize?.(5000) } catch { /* keep the browser's limit */ }
+  arm()
+}
 
 /** BRIEF FREEZES: the moments the computer was too busy to answer for more than a twentieth of a second (the browser's
  *  own "long task" report — Chromium's; Safari and Firefox give none, and the window says so by name). Started as this
@@ -229,7 +246,7 @@ export function setTimingOnForTest(v: boolean): void {
   pageGen++; signinGen++
   signinT = null; landing = false
   seen = new Set(['viewsched'])
-  behindBeforeFirst = tabHidden(); firstDrawn = false
+  behindBeforeFirst = v && behindAtStart(); firstDrawn = false
   if (v) arm()
 }
 /** Tests only: hand-stepped frames and clock (null: the browser's own). */

@@ -138,7 +138,7 @@ describe('Copy all', () => {
     expect(rowsOf(view({ site: 12 }))[0]).toEqual(['Site answered', 'under 0.1 s'])
   })
   it('a browser that gives the files but not their size says so, never "0 KB"', () => {
-    expect(rowsOf(view({ files: { supported: false, n: 14, bytes: 0, kept: 0, asked: 0 }, env: { ...view().env, browser: { name: 'Safari', version: '15' } } })).find(x => x[0] === 'App files used')![1]).toBe('14 · size not given by Safari')
+    expect(rowsOf(view({ files: { supported: false, n: 14, bytes: 0, kept: 0, asked: 0 }, env: { ...view().env, browser: { name: 'Safari', version: '15' } } })).find(x => x[0] === 'App files used')![1]).toBe('14 · total size not given by Safari')
   })
   it('names no person: nothing in it but page names, times, sizes and the computer', () => {
     const t = copyText(view(), new Date(2026, 10, 24, 14, 5))
@@ -152,6 +152,31 @@ describe('Copy all', () => {
    ordinary status. Those files were kept; their size the browser does not give. */
 describe('the app\'s files, as the browser reports them', () => {
   const e = (transferSize: number, encodedBodySize: number) => ({ transferSize, encodedBodySize })
+  /* A tiny file and one with neither figure both gave misleading totals (chat 481, 19 Dec 26). */
+  it('C35a: tiny downloads and totals read under 1 KB in the window and Copy all', () => {
+    const v = view({ files: filesOf([e(461, 161)]), pages: [{ name: 'Tracker', first: true, ms: 600, downloaded: 461 }] })
+    expect(kb(461)).toBe('under 1 KB')
+    expect(kb(1023)).toBe('under 1 KB')
+    expect(kb(1024)).toBe('1 KB')
+    expect(kb(0)).toBe('0 KB')
+    expect(rowsOf(v)).toContainEqual(['Tracker first time · downloaded under 1 KB', '0.6 s'])
+    expect(rowsOf(v)).toContainEqual(['App files used', '1 · under 1 KB'])
+    const copy = copyText(v, new Date())
+    expect(copy).toContain('Tracker, first time · downloaded under 1 KB: 0.6 s')
+    expect(copy).toContain('App files used: 1 · under 1 KB')
+  })
+  it('C35b: one unknown file withholds both the total and the kept count', () => {
+    const v = view({ files: filesOf([e(4300, 4000), e(0, 5000), e(0, 0)]) })
+    expect(v.files.sized).toBe(false)
+    expect(v.files.supported).toBe(false)
+    expect(rowsOf(v)).toContainEqual(['App files used', '3 · total size not given by Edge'])
+    expect(rowsOf(v)).toContainEqual(['Kept from an earlier visit', 'not given by Edge'])
+    const copy = copyText(v, new Date())
+    expect(copy).toContain('App files used: 3 · total size not given by Edge')
+    expect(copy).toContain('Kept from an earlier visit: not given by Edge')
+    expect(copy).not.toContain('Asked the site again')
+    expect(filesOf([e(0, 0)])).toMatchObject({ supported: false, sized: false })
+  })
   it('a first visit: every file came down the line — none kept, the sizes added', () => {
     expect(filesOf([e(230_883, 230_583), e(7782, 7482)])).toEqual({ supported: true, n: 2, bytes: 238_065, kept: 0, asked: 0, sized: true })
   })
@@ -159,7 +184,7 @@ describe('the app\'s files, as the browser reports them', () => {
     const f = filesOf([e(300, 0), e(300, 0), e(300, 0)])
     expect(f).toEqual({ supported: true, n: 3, bytes: 0, kept: 3, asked: 3, sized: false })
     const rows = rowsOf(view({ files: f, env: { ...view().env, browser: { name: 'Chrome', version: '151' } } }))
-    expect(rows.find(x => x[0] === 'App files used')![1]).toBe('3 · size not given by Chrome')
+    expect(rows.find(x => x[0] === 'App files used')![1]).toBe('3 · total size not given by Chrome')
     expect(rows.find(x => x[0] === 'Kept from an earlier visit')![1]).toBe('3 of 3')
   })
   it('used from the browser\'s own memory without asking: kept, its size known', () => {

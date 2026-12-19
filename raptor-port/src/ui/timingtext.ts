@@ -20,12 +20,14 @@ export type Files = { supported: boolean, n: number, bytes: number, kept: number
  *  downloadedBetween keeps the same rule. */
 export const UNCHANGED_HEADER = 300
 export function filesOf(list: { transferSize?: number, encodedBodySize?: number }[]): Files {
-  const supported = list.length > 0 && list.every(e => typeof e.transferSize === 'number')
+  let supported = list.length > 0 && list.every(e => typeof e.transferSize === 'number')
   let bytes = 0, kept = 0, asked = 0, sized = true
   for (const e of list) {
     const t = e.transferSize || 0, b = e.encodedBodySize || 0
     bytes += b
-    if (t === 0 && b > 0) kept++
+    // With neither figure we know neither the total nor how many were kept (chat 481, 19 Dec 26).
+    if (t === 0 && b === 0) { supported = false; sized = false }
+    else if (t === 0 && b > 0) kept++
     else if (t > 0 && b === 0) { kept++; asked++; sized = false }
     else if (t > 0 && (t < b || t === UNCHANGED_HEADER)) { kept++; asked++ }
   }
@@ -67,6 +69,8 @@ export function secs(ms: number): string {
   return ms < 50 ? 'under 0.1 s' : (ms / 1000).toFixed(1) + ' s'
 }
 export function kb(bytes: number): string {
+  // A small download read "0 KB" (chat 481, 19 Dec 26).
+  if (bytes > 0 && bytes < 1024) return 'under 1 KB'
   const k = bytes / 1024
   return k >= 1000 ? (k / 1024).toFixed(1) + ' MB' : Math.round(k) + ' KB'
 }
@@ -116,7 +120,7 @@ export function readoutSections(v: TimingView): Section[] {
     { label: 'Brief freezes', value: !f.supported ? notGiven(by) : f.n === 0 ? 'none' : `${f.n} · ${secs(f.total)} in all` },
     { label: 'Longest freeze', value: !f.supported ? notGiven(by) : f.n === 0 ? 'none' : secs(f.max) },
     /* a size the browser does not give is said so, never "0 KB" (Astra's read, 7) */
-    { label: 'App files used', value: v.files.n === 0 ? notGiven(by) : v.files.bytes > 0 && v.files.sized !== false ? `${v.files.n} · ${kb(v.files.bytes)}` : `${v.files.n} · size ${notGiven(by)}` },
+    { label: 'App files used', value: v.files.n === 0 ? notGiven(by) : v.files.bytes > 0 && v.files.sized !== false ? `${v.files.n} · ${kb(v.files.bytes)}` : `${v.files.n} · total size ${notGiven(by)}` },
     { label: 'Kept from an earlier visit', value: !v.files.supported ? notGiven(by) : `${v.files.kept} of ${v.files.n}` },
     { label: 'Processor · memory', value: `${cores} · ${mem}` },
     { label: 'Screen · browser', value: `${v.env.screen} · ${by || 'not known'}` },
