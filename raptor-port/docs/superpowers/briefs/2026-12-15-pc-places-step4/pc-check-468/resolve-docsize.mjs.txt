@@ -1,0 +1,19 @@
+// Settle docsize.mjs's two clashes after bringing main in (chat 468): main's line and chain, the limit raised to fit the
+// merged How we work page (his D3601, named to him). Run from the repo root.
+import { readFileSync, writeFileSync } from 'node:fs'
+const f = 'raptor-port/scripts/docsize.mjs'
+const s = readFileSync(f, 'utf8')
+const size = readFileSync('.claude/rules/decisions/how-we-work.md').length
+const limit = 55150
+if (size > limit) throw Error('page is ' + size + ', over ' + limit)
+const step = `54525 -> ${limit} (18 Dec 26, chat 468, bringing main in to pull request 978): his D3601, named to him - this branch's lines (D4225, D4228, D4229, D4234; chat 460's 54600) together with main's (D4231-D4233); ${size} bytes; `
+let n = 0
+const out = s.replace(/^<<<<<<< HEAD\n[^\n]*\n=======\n([^\n]*)\n>>>>>>> origin\/main\n/gm, (_m, theirs) => {
+  n++
+  if (!theirs.includes('54525')) throw Error('main side has no 54525: ' + theirs.slice(0, 80))
+  return theirs.replace('54525', String(limit)).replace('// 54500 -> 54525', () => '// ' + step + '54500 -> 54525') + '\n'
+})
+if (n !== 2) throw Error('expected 2 clashes, settled ' + n)
+if (/^(<<<<<<<|=======|>>>>>>>)/m.test(out)) throw Error('a mark is left')
+writeFileSync(f, out)
+console.log('settled', n, 'clashes; page', size, 'limit', limit)

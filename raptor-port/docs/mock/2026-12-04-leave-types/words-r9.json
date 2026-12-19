@@ -1,0 +1,9 @@
+{
+  "newYear": "Type your 2027 CCL and FCL, then lock them.",
+  "fixed": "Locked. Only an admin can change it.",
+  "askAdmin": "Ask an admin",
+  "asked": "Admins asked.",
+  "bellAsk": "Ranger asks you to change his CCL. It is locked at 5.",
+  "byAdmin": "Typed by Saber. Only an admin can change it.",
+  "undoNo": "Your lock isn't undone here. Only an admin can unlock your balances."
+}

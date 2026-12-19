@@ -1,0 +1,13 @@
+import {runCase,paused} from './case.mjs'
+await runCase('K9','press',{watchdogSec:200},async k=>{
+  const con=await k.console('A','starting',process.execPath,paused)
+  await k.match('starting',/TRIAL: numeric registration paused/,20)
+  await k.gate('start and five ticks',()=>/ starting START /.test(k.events()) && k.ticks('starting').length>=5,5000)
+  k.ownerCopy('at-pause')
+  const build=k.npm('B','build','run build')
+  await k.match('build',/WAIT . build waiting for trial-A . starting/,10)
+  await k.press(con)
+  await k.exit(con,40)
+  await k.aftermath()
+  await k.settle(build,120000)
+})

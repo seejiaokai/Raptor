@@ -1,0 +1,48 @@
+// Scratch cases for the Opus fix read (append to .claude/hooks/push-guard.test.mjs to keep;
+// there, use its own call/ps/world/refused helpers and drop the import line below).
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { verdict } from 'file:///D:/raptor-work/444/read-opus/.claude/hooks/push-guard.mjs'
+const call = (command, cwd = '/repo') => ({ tool_name: 'Bash', cwd, tool_input: { command } })
+const ps = (command) => ({ tool_name: 'PowerShell', cwd: '/repo', tool_input: { command } })
+function world({ branch = 'claude/job', lock = null } = {}) {
+  return { branch: () => branch, config: () => null, remoteSha: () => null, runs: () => [], lock: () => lock }
+}
+const refused = (v) => !!(v && v.refuse)
+
+// Another chat's live heavy run; its launcher number is visible in `gatelock status`.
+const other = () => ({ owner: 'claude/other — unit\nholder-pid: ' + process.pid, ageMs: 60000 })
+
+test('OPUS G1 a typed key after an env option is refused', () => {
+  const key = 'RAPTOR_GATE_HOLDER=' + process.pid
+  for (const c of ['env -u FOO ' + key + ' npx vitest run', 'env -i ' + key + ' npx vitest run', 'env -- ' + key + ' npx vitest run'])
+    assert.ok(refused(verdict(call(c), world({ lock: other() }))), c)
+})
+test('OPUS G2 an export of several names, one of them the key, is refused', () => {
+  const key = 'RAPTOR_GATE_HOLDER=' + process.pid
+  for (const c of ['export A=1 ' + key + '; node node_modules/vitest/vitest.mjs run',
+    'declare -x ' + key + '; node node_modules/vitest/vitest.mjs run',
+    'export -- ' + key + '; node node_modules/vitest/vitest.mjs run'])
+    assert.ok(refused(verdict(call(c), world({ lock: other() }))), c)
+})
+test('OPUS G3 PowerShell forms that set the key are refused', () => {
+  const pid = String(process.pid)
+  for (const c of ['Set-Item Env:RAPTOR_GATE_HOLDER ' + pid + '; node node_modules/vitest/vitest.mjs run',
+    '${env:RAPTOR_GATE_HOLDER} = ' + pid + '; node node_modules/vitest/vitest.mjs run',
+    "[Environment]::SetEnvironmentVariable('RAPTOR_GATE_HOLDER','" + pid + "'); node node_modules/vitest/vitest.mjs run"])
+    assert.ok(refused(verdict(ps(c), world({ lock: other() }))), c)
+})
+// The verdict's first filter returns before any step is read unless the line names npm, node, vitest...;
+// a typed key handed to a script the guard never classifies goes straight through.
+test('OPUS G4 a typed key on a line that names no tool is still refused', () => {
+  const key = 'RAPTOR_GATE_HOLDER=' + process.pid
+  for (const c of [key + ' bash run-unit.sh', 'export ' + key + '; bash run-unit.sh', key + ' ./gates.sh'])
+    assert.ok(refused(verdict(call(c), world({ lock: other() }))), c)
+  assert.ok(refused(verdict(ps('$env:RAPTOR_GATE_HOLDER = ' + process.pid + '; ./gates.ps1'), world({ lock: other() }))))
+})
+// Control: the same unclassified runner WITHOUT a key goes through the guard (it books for itself),
+// so the typed-key refusal is the only thing between a typed key and a run inside another chat's hold.
+test('OPUS G0 control: the unclassified runner alone is let through', () => {
+  assert.equal(verdict(call('node node_modules/vitest/vitest.mjs run'), world({ lock: other() })), null)
+  assert.equal(verdict(call('env -u FOO npx vitest run'), world({ lock: other() })), null)
+})

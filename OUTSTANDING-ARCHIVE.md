@@ -9159,3 +9159,65 @@ each round, walked twice (WALK tier), merged on his "merge live" as pull request
 **Where:** `.github/workflows/walk-trial.yml`; the traffic walk scripts; a new evidence sheet `raptor-port/docs/handpass/<date>-walk-trial-2.md`.
 **Run 12–13 Dec 26 (chat 376, `claude/walk-trial-2-376`):** (1)–(4) done — the plan `raptor-port/docs/superpowers/plans/2026-12-13-walk-trial-2-plan.md`, the figures and pictures `raptor-port/docs/handpass/2026-12-13-walk-trial-2.md` (his PC all at once about 3 min, one after another 8 min 48 s, GitHub's Windows machines 4 min 43 s quiet and 5 min 38 s busy; Windows draws as his PC does, Linux does not); the job change read by Astra, five points fixed. (5) done 13 Dec 26: the rule put to him after Astra, a fresh Opus and a fresh Fable each read it blind — his "All as recommended" is D3993 and D3994, the work they imply filed as [PC-PLACES]. **Left:** the job change live on his "merge live" (pull request 967), then this item archived.
 
+
+*Moved here 2026-12-15 by backlog-archive.mjs ([UNHOBBLE-GUIDE-LEVEL]). Forward facts: `raptor-port/CLAUDE.md`, `.claude/rules/bug-check.md`, `.claude/rules/record-decisions.md`, `raptor-port/docs/bug-check-order.md`.*
+
+### [UNHOBBLE-GUIDE-LEVEL] The guides brought level with his answers to Astra's audit, D4054 and D4057–D4059 (filed 15 Dec 26) — OPEN
+
+**What:** his D4054 ("4,3,2 as recommended", 15 Dec 26 — finding 3 of Astra's read of the always-loaded rules against Anthropic's article on over-structured agent instructions, `raptor-port/docs/superpowers/briefs/2026-12-14-unhobble-audit-astra.md`): heavy builds keep the plan, the tests and the independent final reviews, with a review during the build only after a step that would be hard to undo or that the rest depends on. Still saying a review and fix loop on each task: `raptor-port/CLAUDE.md` (the line "Match the process to the risk") and `raptor-port/docs/guide-full.md` §Match the process to the risk. **Done when:** both say the rule as it now stands, citing D4054; a working-guide change — read by Astra and a fresh, blind Opus reader, merged on his "merge live".
+
+**Also, the same day:** his D4057 (the missed-fault lessons gone through once at sizing, each walker given only those for its part, the combined results checked to cover every lesson — it restates D1297) — `.claude/rules/bug-check.md` §A fault he finds that the walk missed and `raptor-port/docs/bug-check-order.md` §7.11 (and the bug-check checklist, if it says the same); his D4058 (one full re-read for missed rulings at the first closing point, then only his messages since) — `.claude/rules/record-decisions.md` §Two catches; his D4059 (the checks named at once, the walk's size and time a first guess, firmed once the places are listed, before the walk) — `.claude/rules/bug-check.md` §The trigger, steps 3 and 4. Each line rewritten by Astra (D4037); readers as D4052 leaves them.
+
+**And his D4063–D4066 (15 Dec 26, wording only):** the shipping rules the one place saying when "merge live" is needed, the project guide and the rest pointing there, the historical pointers kept (D4063); the bug-check reminders in `.claude/rules/bug-check.md`, the project guide and the general page begin "do everything the chosen size of check requires", naming which sizes need the roll-call and the walk (D4064); the screen-look rule stated once in `.claude/rules/record-decisions.md`, `.claude/rules/doc-structure.md` and the general page pointing to it (D4065); the project guide's capitals for emphasis in ordinary letters, and the plain-language rules' "the harder you run this check" replaced by what to watch for (D4066).
+
+**From the fresh reader of the D1297 → D4057 pair (15 Dec 26):** `.claude/rules/bug-check.md` and `raptor-port/docs/bug-check-order.md` §7.11 still state D1297 — cite D4057 when brought level, then mark D1297 `**REPLACED BY D4057**` in its full row and run the rulings step (the pair already checked, nothing lost); §7.11 to say a lesson that cannot apply to the change counts as covered once the sizing step notes why; and the page's D4057 line to carry "without asking him", "a failing test first" and "logged in §7.11" once the rule file no longer does (Astra rewords it, D4037).
+
+
+*Moved here 2026-12-16 by backlog-archive.mjs ([RECORDS-MERGE-SAME-ADD]). Forward facts: `raptor-port/docs/gates-and-deploy.md`.*
+
+### [RECORDS-MERGE-SAME-ADD] The settle step doubles a skill note both sides added word for word (found 9 Nov 26, chat 36)
+**What:** bringing `main` into the Tracker trial's branch (pull request 725), `records-merge.mjs` reported the skill log's note 905 ("Add-only" was a guess…) as "added on main's side" and again as "added on this branch", and kept both, renumbering this branch's copy to 909. The two were identical, apart from the number. The base held neither: this branch had taken the note in an earlier bring-in of `main`, and `main`'s side then carried it from chat 40's merge. Chat 36 dropped the copy by hand. **Expected:** a note added on both sides with the same text is one note (the step's own rule: "the same on both sides … that side"), whatever its place. **Fix:** in the skill log's settle, match added notes by their text without the number before renumbering, with a test of this case in `records-merge.test.mjs`. Nothing was lost; the cost is a doubled note when unchecked.
+
+
+*Moved here 2026-12-18 by backlog-archive.mjs ([AGENT-BROWSER-TRIAL]). Forward facts: `.claude/decisions-full/how-we-work.md`.*
+
+### [AGENT-BROWSER-TRIAL] Trial Vercel's agent-browser on one short walk (his D2043, 14 Nov 26, chat 77) — DROPPED 18 Dec 26 (D4231)
+**Dropped 18 Dec 26 on his word (D4231), without a trial.** Nothing for Vercel's agent-browser is installed or adopted without his word.
+**What it is:** a free browser tool for AI agents (github: vercel-labs/agent-browser) that gives every button and box a short label so the agent clicks by label, not by reading screenshots. **The job:** read it at its source (D486: good practices fused into our own guides, never installed whole without his word); time one short walk done with it against the same walk done the usual way (a Playwright script, the host's own browser), counting tokens and time; say what it would and would not replace — the deciding pictures stay either way (D1271). **Done when:** he has the difference in one short report and has said whether to use it.
+
+
+*Moved here 2026-12-18 by backlog-archive.mjs ([OVERNIGHT-RETRY-TRIAL]). Forward facts: `.claude/decisions-full/how-we-work.md`.*
+
+### [OVERNIGHT-RETRY-TRIAL] One /overnight run tries the setting that keeps retrying when the service is overloaded (his D885, 15 Oct 26) — DROPPED 18 Dec 26 (D4231)
+**Dropped 18 Dec 26 on his word (D4231), without a trial.** The instruction to ask him to type `/reload-skills` if a working guide seems missing after compaction stands (D885).
+**His yes (D885).** For that one night: before the run starts, add `"CLAUDE_CODE_RETRY_WATCHDOG": "1"` to the `env` block
+of the MAIN folder's `.claude/settings.json` (the app reads settings from there — `[MAIN-CHECKOUT-STALE]`), committed on
+the night's branch; in the morning read the run's record for any wait the setting rode out, and confirm no real failure
+was hidden (a check that failed must still read failed). Then take the setting out again unless he says keep it. Not
+known: whether the desktop app honours it — the night is the test. Optional companion, only if a wait was seen too
+short: `CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS`. The `/overnight` guide is not changed for the trial (D70).
+
+
+*Moved here 2026-12-18 by backlog-archive.mjs ([HANDOFF-TRIM]). Forward facts: `raptor-port/docs/archive/handoff-merged-blocks-2026-12-18.md`.*
+
+### [HANDOFF-TRIM] The handoff notes trimmed to what the next chat needs (his D4232, 18 Dec 26, chat 465) — DONE 18 Dec 26 (chat 466)
+**What:** on 18 Dec 26 `HANDOFF.md`'s `## Now` held 17 sections, about 104,000 characters, about 13 of them (about 90,000 characters) for work already live — the largest, the Documents pictures, about 46,000, live since 4 Dec; the document check already notes each merged branch's section. **To do (D4232), in a second chat beside the rules clean-up:** for each section whose work is live, file its open leftovers in this backlog, then move it whole to the archive (`backlog-archive.mjs --move`); every section of a chat still working stays; notes only, under the ordinary notes rule (D4230). Estimate told him: 1½–2 hours. **Done (chat 466, 18 Dec 26):** 13 blocks (93,578 characters) moved whole to `raptor-port/docs/archive/handoff-merged-blocks-2026-12-18.md`, its head saying how each leftover was settled; Astra and a fresh Fable read them blind, the host combined and checked, a fresh Astra read the finished change; filed [LW-QUESTIONS-PARKED] and [BRANCH-ONLY-RULINGS], and added to [GITHUB-SHRINK], [COPY-CLEANUP-STEPS], [APP-SPEED] and [DOC-ONE-BUTTON]. Left in place: chat 425's block (it tracks running and waiting chats), chat 239's [SEL-JUMP] (pull request 884 open) and chat 469's own; chats 442 and 443 left with pull request 1001.
+
+
+*Moved here 2026-12-19 by backlog-archive.mjs ([AL-LOOK-STALE-LINES]). Forward facts: `.claude/rules/decisions/scheduler.md`.*
+
+### [AL-LOOK-STALE-LINES] Scheduler-page lines still waiting on a built job (found 8 Dec 26, chat 322)
+**What:** lines on `.claude/rules/decisions/scheduler.md` still say "until [AL-LOOK] is built", though [AL-LOOK] was built and archived 3 Dec 26. **To do:** the chat that next works on the amendment look rewrites each to the rule as it stands, citing the ruling that built it (D201), read by one fresh reader.
+
+
+*Moved here 2026-12-19 by backlog-archive.mjs ([AREA-PATHS-FIX]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-19-area-paths-stale-lines-record.md`.*
+
+### [AREA-PATHS-FIX] Each file loads the rules page of the area it belongs to (his D4232, 18 Dec 26, chat 465) — DONE 19 Dec 26 (chat 479)
+**What:** the scheduler page's file list (`.claude/rules/decisions/scheduler.md`, `paths:`) names `raptor-port/e2e/trk-scrollbars.spec.ts`, the Tracker's scroll-bar browser test, so opening it loads the scheduler's rules (about 140,000 characters) and not the Tracker's. **To do (D4232):** move it to the Tracker page's list; check every other listing the same way, keeping every area a file truly crosses; adjust the document check, which expects each browser test to load the scheduler or Leave War page; read by two (a script and rule-file change), on his "merge live"; after the clean-up, with [STALE-LINES-CHECK] (both change the document check). **Done (19 Dec 26, chat 479):** the Tracker's browser tests (`trk-*`) load the Tracker's page; the app's own OIL and publishing files load the OIL page, missed before by their capitals; every listing checked, 102 app files and 43 others gaining a page and one losing one, as meant; a page is listed only where a ruling on it decides something the file checks; the document check counts the Tracker's page. The record: `raptor-port/docs/superpowers/briefs/2026-12-19-area-paths-stale-lines-record.md`.
+
+
+*Moved here 2026-12-19 by backlog-archive.mjs ([STALE-LINES-CHECK]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-19-area-paths-stale-lines-record.md`.*
+
+### [STALE-LINES-CHECK] An automatic check for stale lines (his D4233, 18 Dec 26, chat 465) — DONE 19 Dec 26 (chat 479)
+**What (D4233):** at each turn's end the document check lists loaded rule lines tied to finished jobs that still say "trial", "until", "not built" or "one-off", and `HANDOFF.md` `## Now` blocks whose work is already live; it removes nothing; it blocks only the chat whose own job just finished, every other leftover a warning; it starts after [SPENT-LINES-CLEANUP] and [HANDOFF-TRIM], from a clean slate, extending the existing note on merged branches' blocks. Open design point, the builder's: how a line is tied to a finished job — by the ruling numbers or item ids it cites, checked against the archive. Read by two, on his "merge live". **Done (19 Dec 26, chat 479, his D4238 letting it start before the last 13 lines):** `raptor-port/scripts/docsize-stale.mjs`, run by the document check; a line is tied to a job by the item ids it cites or those its rulings were filed under; an ordinary "until" is never flagged; on the two December clean-ups it caught 12 of the 33 rewritten lines holding one of the four words, no false alarm. The record: `raptor-port/docs/superpowers/briefs/2026-12-19-area-paths-stale-lines-record.md`.
+

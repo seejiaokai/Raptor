@@ -4,20 +4,19 @@
    evidence sheet has something to show. */
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
+import { walkPreview, watchLateness, launchWalk, walkAddress } from './walk-late.mjs'
+// End a walk with await finishWalk(code): it returns the places first (D4030).
+export { finishWalk } from './walk-late.mjs'
 
 const CHROMIUM = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'
 const launchOptions = existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {}
 
+const preview = walkPreview()
+export let BASE = preview
 // No default folder since his D3374 (7 Dec 26): the old default wrote into a walk folder the project tracks, so a run
 // without HP_SHOTS re-drew saved pictures (the Opus read). A walk's pictures go to its folder on D (walk-scripts.md §5).
 export const SHOTS = process.env.HP_SHOTS
   || (() => { throw new Error("HP_SHOTS is not set: a walk's pictures go to D:/raptor-work/<chat>/walks/<date>-<job>/ (his D3374, raptor-port/docs/walk-scripts.md §5)") })()
-export const BASE = process.env.HP_URL || 'http://localhost:4173'
-/* the drivers read the app's probe bridge, which exists on THIS PC only since [ACCOUNTS]
-   (26 Sep 26 — src/main.tsx): refuse a deployed URL rather than report missing
-   behaviour that is really a missing bridge (Astra R2-5) */
-{ const h = new URL(BASE).hostname
-  if (!['localhost', '127.0.0.1', '[::1]', '::1'].includes(h)) throw new Error(`HP_URL must be a local build (localhost): the probe bridge the drivers read is not installed on ${h}`) }
 
 export const STATE = process.env.HP_STATE
   || 'C:/Users/User/AppData/Local/Temp/claude/C--Users-User-projects-Raptor/f98d5224-18e3-4e42-8a4f-bd4fe1b84782/scratchpad/hp/state-sat.json'
@@ -44,15 +43,18 @@ function assertStateOrigin(state) {
 /** `state` loads a saved world (the built Saturday) so a scenario starts in
     two seconds instead of rebuilding the day for seventy. */
 export async function open({ width = 1440, height = 900, who = 'a', fresh = false, state = null } = {}) {
+  if (state && !preview) throw Error('A saved world needs its original address. Set WALK_PORT to its reserved port.')
   if (state) assertStateOrigin(state)
   mkdirSync(SHOTS, { recursive: true })
-  const browser = await chromium.launch({ headless: true, ...launchOptions })
+  const browser = await launchWalk(preview, chromium, { headless: true, ...launchOptions })
   const ctx = await browser.newContext({ viewport: { width, height }, ...(state ? { storageState: state } : {}) })
+  await watchLateness(ctx)
   const page = await ctx.newPage()
   const errors = []
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
   page.on('pageerror', e => errors.push('PAGEERROR ' + e.message))
   page.on('response', r => { if (r.status() >= 400) errors.push('HTTP ' + r.status() + ' ' + r.url()) })
+  BASE = walkAddress(browser)
   await page.goto(BASE + (fresh ? '/?fresh=1' : '/'))
   /* Smooth scrolling makes Playwright call every target "not stable"; the app's
      own scroll-behavior is a comfort setting, not a contract under test. */

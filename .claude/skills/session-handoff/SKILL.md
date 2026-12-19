@@ -16,18 +16,23 @@ The old wording of this file, its stories with it: `raptor-port/docs/archive/ses
 
 ## Step 1 — write this chat's block in `HANDOFF.md`, every time
 
+In a questions round, save his exact words in the project immediately after each answer. Astra writes the
+rules together at the round's end. Finish them before any handoff, before saving the chat to free room and
+before using an answer. After a sudden stop, the next chat finishes those rules first (D4172).
+
 The ONE handoff is `HANDOFF.md` at the repo root (D140): `## Now` holds one block per open chat's branch,
 `## Next, in order` the project's order, then the standing facts. His instruction: the handoff notes go into the repo,
 so the next chat just pulls and reads. The structure every fact follows: `.claude/rules/doc-structure.md`.
 
-**The handoff is COMMITTED AND PUSHED to the chat's `claude/<name>` branch.** It reaches `main` only by
-`.claude/rules/shipping.md`'s rule: on the owner's explicit "merge live" (D60 — pushing the branch needs no
-permission) — or, where the whole pull request changes only notes (the "only notes" list of `raptor-port/docs/shipping-steps.md`), by itself once its
-run is green, the agent merging it by that document's steps — the file list checked, `npm run rulecheck` and the unit
-tests that read documents run first, under the merge lock, and said in its report (D1407; a rules-diet step waits for
-his word all the same, D1737). So most sessions
-end on "pushed, PR open, awaiting merge live": hand him the Vercel preview link and say so in chat. **That is the
-NORMAL end state, not an Unfinished item.**
+**Commit and push the handoff to the chat's `claude/<name>` branch.** Follow `.claude/rules/shipping.md`
+§"Push" and "merge live" for when it may reach `main`, including notes-only chats, rules-diet steps and
+unattended runs (D60, D1093, D1407, D4072, D3603, D1980, D4063, D4230). Before merging notes alone, open
+`raptor-port/docs/shipping-steps.md`, check the file list, run `npm run rulecheck` and the unit tests that read
+documents, wait for the run to pass and follow the four merge steps. Report the merge, any rulings rewritten
+or shortened and any limit raised. For a ready app change awaiting his look, give its GitHub preview, Vercel
+only on request (D3356).
+So most sessions end on "pushed, PR open, awaiting merge live". Hand him the GitHub preview link and say so
+in chat. **That is the NORMAL end state, not an Unfinished item.**
 
 "Unfinished" means any of: work not yet pushed or not yet handed to the owner, a gate that is red or was never run, a
 half-applied edit, a question the owner never answered, a half-finished piece of work THIS session deliberately
@@ -72,16 +77,19 @@ stopped on, or a PR left under `subscribe_pr_activity` watch.
 itself puts the new chat on its branch, then "Read `HANDOFF.md` — the `claude/<branch>` block under `## Now` — then …".
 
 - **He picks nothing; he only pastes (D975; this wording approved, D976).** The new-chat screen has no branch or
-  worktree picker: each new chat starts in a fresh worktree on a fresh branch of its own. So the opening line does the
-  switching:
+  worktree picker: each new chat starts in a fresh worktree on a fresh branch of its own. Keep new working copies
+  in the chat's D folder (D3373). So the opening line does the switching:
   - **A NEW job:** "run `git fetch origin` and check this branch is level with `origin/main`" — never "git pull",
     which pulls nothing on a branch with no upstream; "git pull" is for a chat continuing a pushed branch.
   - **A fresh chat that continues THIS chat's branch:** "Switch this chat to the branch `claude/<name>`:
-    `git fetch origin`, `git switch claude/<name>`, `git branch -u origin/claude/<name>`, `git pull --ff-only`. If the
+    `git fetch origin && git switch claude/<name> && git branch -u origin/claude/<name> && git pull --ff-only`.
+    If git reports `index.lock`, or status lists pictures as deleted while the copy is being trimmed, wait
+    until the lock goes, then re-read status. Never delete the lock. If still busy, stop. Otherwise retry
+    the chain only when the copy is clean. If the
     switch is refused because another checkout holds the branch, release it there only if that checkout — the folder
     git names in the refusal — has no uncommitted changes (`git -C <that folder> status --porcelain` prints nothing)
     and is on the same commit as `origin/claude/<name>` (`git -C <that folder> rev-parse HEAD` equals
-    `git rev-parse origin/claude/<name>`); then `git -C <that folder> switch --detach` and switch again. Otherwise
+    `git rev-parse origin/claude/<name>`); then `git -C <that folder> switch --detach` and retry the chain. Otherwise
     stop and tell him which folder holds it and why it was left alone." The `-u` line matters: git's `push.default`
     here is `upstream`, so a branch left tracking `origin/main` pushes to main.
   - **A branch that has just merged:** never named.
@@ -89,11 +97,12 @@ itself puts the new chat on its branch, then "Read `HANDOFF.md` — the `claude/
   sentence whole, its condition and its write test with it, never the fallback alone as an order:** "First list the
   live chats (`ListAgents`; where this chat has no such tool, say whose the folder is cannot be checked, and take the
   worktree below) and say where you are: `git branch --show-current`,
-  `git status --short --untracked-files=no`, level with `origin/main` or not. If a live chat already holds this job —
+  `git status --short --untracked-files=no`, level with `origin/main` or not. Before judging changes or switching,
+  wait for initial trimming to finish and reread status. Bound the wait and stop if still busy. Never delete the lock. If a live chat already holds this job —
   the block's writer, or one opened with this same line — message it before any heavy read. If that shows changes you did not make,
   or another live chat works in this folder, do not switch branches here: a new job runs
-  `git worktree add --no-track -b claude/<new-name> C:/Users/User/projects/Raptor-<short> origin/main`, a continuing
-  one `git worktree add C:/Users/User/projects/Raptor-<short> claude/<name>` (the branch itself, never detached, so
+  `git worktree add --no-track -b claude/<new-name> D:/raptor-work/<chat>/<short> origin/main`, a continuing
+  one `git worktree add D:/raptor-work/<chat>/<short> claude/<name>` (the branch itself, never detached, so
   its commits land on it), and works only there; make one write there first, and if the file tools refuse it (a chat
   started in a worktree may not write into another), stop and tell him." The path is absolute: `../` from a worktree
   under `.claude/worktrees/` lands inside it. The walks' untracked pictures are not another chat's changes. Two chats
@@ -103,8 +112,12 @@ itself puts the new chat on its branch, then "Read `HANDOFF.md` — the `claude/
 - **A "recommend the next jobs" line:** the new chat names each open pull request first (`gh pr list --state open`),
   then opens each candidate's full item — its "to do" and "put to him" lines — before calling it free of his answers,
   and says which parts wait on him: a priority-list line says what an item is, not what it needs.
-- **A chat number in it is a hint:** "the next free number in `main`'s `HANDOFF.md` when you start (was N at <time>)",
-  checked there before use.
+- Check the job and any claimed overlap against current branch diffs, open requests and merged history by item.
+  Confirm it is still open before recommending it or repeating another chat's housekeeping. Contact active owners.
+- **A chat number in it is a hint:** "the next free number in `main`'s `HANDOFF.md` when you start (was N at <time>)".
+  Compare main's handoff, branch reservations and recent commit subjects with live titles.
+  Reserve distinct numbers when starting several chats. Recheck, title and announce each at the start (D1744, D3351).
+- Verify pending questions on the actual page. Give the link and say he answers in chat. When his answers are due, ask for them first. Across accounts, name the project source so an inaccessible page can be republished from it.
 - **Ready to paste means it goes out UNCHANGED:** never put a choice inside it as a `<a / b>` slot — he will send it
   unfilled, beside an instruction that cannot wait. Ask each open choice as its own numbered question first, or give
   one complete line per option.
@@ -118,8 +131,9 @@ once that commit is pushed, run `git switch --detach` in this checkout as the ve
 committed after it.
 
 - If the push has to wait (a check run in progress, D151), the line says "not released — push waiting" and the release
-  waits for the push.
-- A notes-only pull request this chat merges by itself (D1407) is merged first, once its run is green: the release
+  waits for the push. A queued push checks branch and tip against the intended commit and stops on any change.
+  Release only in the foreground after checking success. After new work arrives check the branch before committing.
+- Where the shipping rules allow this chat to merge a notes-only pull request by itself (D1407, D4230), merge it first once its run is green: the release
   comes after that merge — and, if `main` had to be brought in, after that push.
 - If he gives this chat more work afterwards, switch back first (`git switch claude/<name>`); if git refuses because a
   new chat now holds the branch, that work belongs to the new chat — tell him so. Work the block gave a fresh chat as
@@ -156,6 +170,10 @@ Nothing further — no broad Glob sweeps, no filesystem audit. If you did not to
 in the handoff. (Step 3's check is the one exception, and it is bounded to this session's own diff.)
 
 ## Step 3 — check the durable docs were kept true
+
+Before filing, check the backlog's measured room. Count the lines genuinely ready to archive before promising space.
+Keep long evidence in a linked brief. Check every "filed" or deferred claim against an actual open item.
+After further work refresh both the block and opening line before handing over, or name any unsent correction.
 
 `raptor-port/CLAUDE.md` §Coding conventions requires every PR to keep the records true, each fact in its one home
 (`.claude/rules/doc-structure.md`). That is easy to forget on a small change, and the document gate checks only part
@@ -274,6 +292,8 @@ Same structure every time. Write "none" rather than dropping a line — stable s
 
 **What makes the block something the next chat can act on:**
 
+- A check left failing names the symptom, reproduction and deciding picture. Label a cause unconfirmed until
+  a rerun proves it. For a partial script give the last step reached and try one size before the full matrix.
 - Every step the next chat is told to RUN names its command, and what that runs is committed (check each path with
   `git ls-files`). A list of cases to run goes into the repo as data beside its runner, not as a sentence.
 - A "to build" list that turns a ruling into code names says "the agent's reading". The ruling's own words stay the
@@ -284,6 +304,7 @@ Same structure every time. Write "none" rather than dropping a line — stable s
 - A job that resumes an unmerged branch: beside "where the branch meets `main`", list what the rulings recorded since
   the branch forked leave stale ON it (`git grep <subject> origin/<branch>`) — the chat that recorded them on `main`
   could not reach that text.
+- Reserve a separate range for each branch, even in one chat. Update both blocks when splitting a range.
 - Chats started side by side each get, in the block, a ruling-number range and an observation-number range. A chat
   joining others reads every open branch's block for claimed ranges before announcing one — a pushed block beats a
   message.

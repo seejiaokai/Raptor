@@ -25,6 +25,10 @@ section for each kind of work; this head, §0 and §9 are read whole for every d
 
 ## 0. What wins when two rules meet
 
+For a proposal open the Design row of `.claude/skills/SUPERPOWERS-VENDORED.md` change 10. With Impeccable,
+only setup step 1 is once per session. Name the owning playbook for each request and confirm the craft floor
+immediately before editing the interface. Planning alone skips that last read.
+
 1. **His rulings** — always. The ones that bound almost every design choice:
    - **the buttons keep their size** (D487) — nothing here makes a control bigger or smaller without his word;
    - **the Raptor look stays** (D765) — dark, dense, its colours each carrying a meaning (§4);
@@ -156,11 +160,11 @@ writes to him (D835), is a step not yet taken — stated on the How we work page
   band (D587).
   **The mark is feedback, not decoration.** It is the app's own mark, never a new one; §5's limits hold — none added on
   the week or the board's dense grid, none on something done many times a minute: there the changed thing is the
-  feedback. For a reader who asked for less motion it still shows, steady, and goes without its fade. A screen reader
-  is told the same thing in words, whether or not a note is on screen. The keyboard stays where §2 puts it — back on
-  the button that opened the window — and is not moved to the new thing.
+  feedback. For a reader who asked for less motion it still shows, steady, and goes without its fade.
+  Keep existing spoken words. Add, check, walk or test no screen-reader output (D3071). Keyboard focus
+  stays where §2 puts it — back on the button that opened the window — and is not moved to the new thing.
   **For a new action, its feedback is designed with it and drawn in its picture (D541):** what changes, where the eye
-  lands, the mark, what a screen reader is told and where the keyboard is left. Only then is a note weighed against
+  lands, the mark and where the keyboard is left. Only then is a note weighed against
   the three cases. **A note already built that none of the three cases covers is a delete candidate** (the point
   above; listed in every look, §8) — put to him with the picture of what shows the result once the note is gone, never
   deleted on this guide's word alone.
@@ -432,8 +436,7 @@ reached: tests of each step prove the steps, not the coverage.
   on an OIL answer).
 - **Something a mouse can do by hovering or dragging has a keyboard way too**, or is said plainly not to. (A drag of a
   puck: tap-to-arm is its touch way; whether a keyboard can arm one is for the keyboard sweep to say — D807.)
-- **A control drawn from a picture or a glyph has a spoken name that says what it DOES** — "Take this date off", never
-  "cross".
+- Keep existing spoken control names as built (D3071). Keyboard operation and focus rules stand.
 
 ## 3. Layout and grouping
 
@@ -478,6 +481,8 @@ and only then shorten, remove or fold the instruction (§1), each change shown t
 - **On a phone, a thing takes the full width or a sensible fraction — never "whatever is left over"** (D805).
 
 ## 4. Colour and emphasis
+
+Check what a proposed symbol or label already means across the app. Show a conflict before reusing it.
 
 *From the Apple design skill (a colour is "press me" or a status; emphasis by surface or weight; one table of what the
 status colours mean); his D765 and the rulings named in the table.*
@@ -587,6 +592,9 @@ shows no landing flash, §4), a new flag's flash, the board sliding up; a look d
 
 ## 6. Small polish — check for these
 
+- For a hairline change compare actual pixels before and after at each relevant device scale. Enlarge
+  without smoothing. Drop a proposed visual difference the browser never draws.
+
 *From `make-interfaces-feel-better`, as narrowed by the review of 2 Oct 26 (D489); the Apple design skill (three weights,
 one scale of corner); his rulings on wrapping.*
 
@@ -619,6 +627,18 @@ state nobody drew.
 
 *From both collections' review formats; the roll-call's "no blank cells" (`bug-check-order.md` §6).*
 
+- Before drafting or recommending a follow-up, reconcile carried items and helper readings against the last
+  page and newer rulings, including today's. Open the area page of every source file the fix touches.
+  On `main` and each open branch for the area, search the full rulings rows with the shell's grep for the
+  part's on-screen name, each control or gesture that reaches it, and the opposite outcome. Correct any
+  conflict with a settled ruling before asking. Record the terms and each result: answered,
+  moved (name its item), dismissed with reason, or still to ask. Keep unresolved readings visible. Recheck
+  a follow-up's recommendation and say why it changed. A builder's default settles nothing.
+- Verify claims about today, including a reviewer's premise or a presumed default. Say what was tried and
+  what was only read. For a missing item compare ordinary and filtered cases. Show the marked evidence.
+- When asked for joint design advice, share cited facts before independent proposals. Compare disagreements
+  point by point, asking each to agree, hold or propose a third way. Draw unresolved product choices both ways.
+  Keep this exercise outside blind review rounds.
 - **A table of what WAS and what was NOT looked at** — the surfaces, the sizes, the states. No blank cells.
 - **Each finding:** the place — the screen, in the app's own words (the file and line go in the evidence sheet for the
   next agent, never in what he reads) · the rule broken, by its section here · what the person meets · the exact change
@@ -647,6 +667,8 @@ the lesson wins, and that rule points here. A branch that will add lessons takes
 first, as a chat does for ruling numbers, and names it in its handoff block; where two branches still meet on a number,
 the merge renumbers only the branch's own side, by script, and the closing report tells him the old and new numbers
 (D1417).*
+
+**Lesson 179 (5 Dec 26, D3259 — "Its abit confusing that carried may mean leave on top of offical bal yeah?", then "Phone maybe can do incl carried").** On a phone the Balances page's carried-forward heading reads "INCL. CARRIED", not the bare "CARRIED": the bare word may read as days on top of the Official bal. *(The agent's readings: they are days inside it, as the desktop heading already says; the same holds wherever a figure counted inside another stands beside it under a heading of its own — the heading says "incl.". Lesson numbers 176–178 are held by `claude/docs-pictures-234`.)*
 
 **Lesson 177 (4 Dec 26, D3272 — "should the vertical space be smaller or can they fit into 1 row?", then "Yes, every version").** Every version of the look banner (a saved plan, an older issued version, the working draft) sets its words as one sentence with ordinary word spaces and takes no more rows than it needs: one row where they fit, never words set as separate pieces with gaps, each dropping onto its own row. *(The agent's readings: where it must wrap, each sentence is kept whole where it fits, the next moving down; the same holds for any short notice in a bar.)*
 **Lesson 176 (3 Dec 26, D3154 — "the previous and next buttons are like different size. Not nice. Input 7 of 10 not centralised. Add and remove buttons not equally spaced").** ‹ Previous and Next › are drawn the same size, the words between them ("Input 7 of 10") sit centred between them, and ＋ Add file and Remove file are spaced evenly. *(The agent's readings: it holds for every such pair or group of buttons in the app, not only the document viewer; "same size" means the same width, the pair taking the width its longer word needs. Lesson numbers 176–178 are held by `claude/docs-pictures-234`. Read by one fresh reader, 3 Dec 26, and worded on its notes.)*

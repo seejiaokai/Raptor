@@ -1,0 +1,14 @@
+import {runCase} from './case.mjs'
+import {bareStop} from './interrupt.mjs'
+await runCase('K13','single',{watchdogSec:480,post10:true},async k=>{
+  const con=await k.console('A','single','cmd.exe',['/d','/c','npm.cmd run test:e2e -- e2e/geometry.spec.ts --workers=4 --output '+k.dir+'/pw-results'])
+  await k.match('single',/Running \d+ tests? using/,300)
+  await k.pause(3000)
+  await k.status('running')
+  await bareStop(k,con,40)
+  const exit=Date.now()
+  for (const sec of [0,5,15,30]) {
+    await k.at(exit,sec)
+    await k.status('exit-plus-'+sec)
+  }
+})

@@ -129,10 +129,13 @@ test('phone arguments stay on the PC', () => {
   for (const args of ['D', 'desk', 'Desktop', 'extra DESK']) assert.deepEqual(why(args), [])
 })
 
-// The build on GitHub omits the whole handpass folder. Read those same files from its commit there.
+// The build only restores the driver. Resolve each missing fixture from the commit.
 const walkDisk = {
-  isFile: p => existsSync(p) || !existsSync('scripts/handpass'),
-  read: p => existsSync('scripts/handpass') ? readFileSync(p, 'utf8')
+  isFile: p => {
+    if (existsSync(p)) return true
+    try { execFileSync('git',['cat-file','-e','HEAD:raptor-port/'+p]); return true } catch { return false }
+  },
+  read: p => existsSync(p) ? readFileSync(p, 'utf8')
     : execFileSync('git', ['show', 'HEAD:raptor-port/' + p], { encoding: 'utf8' }),
 }
 const sizes = (scripts, args, disk = walkDisk) => sendForm({ scripts, args, port: '4196', pictures }, disk).why
@@ -238,6 +241,8 @@ test('a short wait ends when free, overdue, replaced or out of time', () => {
 function fixture(t, options = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'send-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const dispatchRoot = options.dispatchRoot ?? mkdtempSync(join(tmpdir(),'dispatch-'))
+  if (!options.dispatchRoot) t.after(()=>rmSync(dispatchRoot,{recursive:true,force:true}))
   const out = options.missing ? join(dir, 'new') : dir
   const calls = [], lines = [], sleeps = [], locks = [...(options.locks || [])]
   let clock = 0, branch, stopping = false, failures = options.failures || 0
@@ -259,7 +264,7 @@ function fixture(t, options = {}) {
     if (cmd === 'gh') {
       if (action === 'run') {
         branch = args[args.indexOf('--ref') + 1]
-        return options.dispatchError ? fail : ok('')
+        return options.rejected ? {status:1,stderr:'could not create workflow dispatch event: HTTP 422: Invalid inputs'} : options.dispatchError ? fail : ok('')
       }
       if (action === 'list' && !args.includes('--branch')) {
         if (options.listError) throw new Error('cannot list walks')
@@ -267,10 +272,12 @@ function fixture(t, options = {}) {
       }
       if (action === options.fault && failures-- > 0) throw new Error('read failed')
       if (action === 'list') {
+        if(options.reconcile) return ok(options.reconcile(args[args.indexOf('--branch')+1]))
         const match = { databaseId: 42, headBranch: branch, headSha: commit, url }
         return ok(clock < (options.appears || 0) ? [] : [...(options.wrong || []).map(run => ({ headBranch: branch, ...run })), match])
       }
       if (action === 'jobs') {
+        if(args[1].includes('/actions/runs?'))return ok(options.lookup)
         const pending = { ...job, started_at: null, status: 'queued', conclusion: null }
         if (options.late) return ok({ jobs: [{ ...pending, status: 'in_progress', started_at: '2026-12-13T00:02:01Z' }] })
         return ok({ jobs: [options.queued ? pending : job] })
@@ -281,6 +288,11 @@ function fixture(t, options = {}) {
         return ok(options.queued || options.late ? { status: 'queued' } : { ...job, conclusion: options.conclusion ?? job.conclusion })
       }
       if (action === 'download') {
+        for (const [name, text] of Object.entries(options.timing ?? {})) {
+          const folder = join(args.at(-1), 'walk-trial-windows-0', name)
+          fs.mkdirSync(folder, { recursive: true })
+          writeFileSync(join(folder, 'walk-lateness.jsonl'), text)
+        }
         for (const [i, marker] of (options.markers ?? []).entries()) {
           const folder = join(args.at(-1), options.folders?.[i] ?? 'walk-trial-windows-' + (i + 1))
           fs.mkdirSync(folder, { recursive: true })
@@ -299,6 +311,7 @@ function fixture(t, options = {}) {
   const send = (destination = out) => main(['--chat', '381', '--scripts', scripts.join(' '), '--pictures', pictures, '--out', destination,
     ...(options.args ? ['--args', options.args] : []),
     ...(options.locks ? [] : ['--anyway']), ...(options.dryRun ? ['--dry-run'] : [])], {
+    dispatchRoot,
     isFile: path => scripts.includes(path), read: () => "'D'",
     run, now: () => Date.parse(job.created_at) + clock, sleep: async ms => { sleeps.push(ms); clock += ms }, log: line => lines.push(line),
   })
@@ -684,6 +697,20 @@ test('a failed walk without a phone refusal stays a failure', async t => {
   assert.doesNotMatch(f.lines.join('\n'), /a phone part was refused/)
 })
 
+test('download reports late pictures once per affected folder, preserving success, failure and phone refusal', async t => {
+  const timing = { a: '{"late":true}\n{"late":false}\n{"late":true}\n', b: '{"late":false}\n',
+    c: 'partial\n{"late": true}\n' }
+  for (const [options, code] of [[{}, 0], [{ conclusion: 'failure' }, 1], [{ markers: ['phone'] }, 4]]) {
+    const f = fixture(t, { ...options, timing })
+    assert.equal(await f.send(), code)
+    const base = join(f.out, 'walk-trial-windows-0')
+    assert.deepEqual(f.lines.filter(l => l.startsWith('walk lateness:')).sort(), [
+      'walk lateness: 1 late picture in ' + join(base, 'c'),
+      'walk lateness: 2 late pictures in ' + join(base, 'a'),
+    ])
+  }
+})
+
 test('a failed download keeps the times and fails a green send', async t => {
   const f = fixture(t, { noPictures: true })
   assert.equal(await f.send(), 1)
@@ -692,4 +719,83 @@ test('a failed download keeps the times and fails a green send', async t => {
   assert.match(f.lines.join('\n'), /the run took 25 s/)
   assert.doesNotMatch(f.lines.join('\n'), /pictures in/)
   assert.deepEqual(f.cancels(), [])
+})
+
+test('A M3 sender bounds a hung command',async () => {
+  assert.match(readFileSync(new URL('./walk-send.mjs',import.meta.url),'utf8').split('const runCommand =')[1].split('\n')[0],/timeout: [1-9]/)
+  const { runCommand } = await import('./walk-send.mjs')
+  const r = runCommand(process.execPath,['-e','setInterval(()=>{},500)'], {timeout:100})
+  assert.equal(r.error?.code,'ETIMEDOUT')
+})
+
+test('R3 a busy PC sends once despite a legacy sender in another checkout',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'other checkout-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const path=join(dir,'raptor-port','scripts','ci')
+  fs.mkdirSync(path,{recursive:true})
+  writeFileSync(join(path,'walk-send.mjs'),'// counts remote runs alone')
+  const f=fixture(t,{locks:[{...held,leftMs:null}],worktrees:'worktree '+dir+'\0HEAD 123\0\0'})
+  assert.equal(await f.send(),0,f.lines.join('\n'))
+  assert.deepEqual(f.pushes().map(args=>args.includes('--delete')), [false,true])
+  assert.equal(f.calls.filter(c=>c[1]==='workflow' && c[2]==='run').length,1)
+  assert.ok(!f.calls.some(c=>c[1]==='worktree'))
+})
+
+test('the local check asks about every simultaneous browser, without reserving', async t => {
+  const f = fixture(t, { locks: [{ held: false }], scripts: [script, script] })
+  assert.equal(await f.send(), 5)
+  assert.deepEqual(f.calls[0].slice(-2), ['--for-walk','2'])
+  assert.deepEqual(f.pushes(), [])
+})
+
+test('S13 two simultaneous senders cannot both take the second send',async t=>{
+  const dispatchRoot=mkdtempSync(join(tmpdir(),'dispatch-'))
+  t.after(()=>rmSync(dispatchRoot,{recursive:true,force:true}))
+  const runs=[{headBranch:'walk/a',status:'in_progress'}]
+  const pair=[fixture(t,{dispatchRoot,runs}),fixture(t,{dispatchRoot,runs})]
+  assert.deepEqual((await Promise.all(pair.map(f=>f.send()))).sort(),[0,3])
+  assert.equal(pair.flatMap(f=>f.calls).filter(c=>c[1]==='workflow'&&c[2]==='run').length,1)
+})
+
+test('Fix2 13 lost reply blocks a third send until the spare branch is reconciled',async t=>{
+  const dispatchRoot=mkdtempSync(join(tmpdir(),'dispatch-'))
+  t.after(()=>rmSync(dispatchRoot,{recursive:true,force:true}))
+  const runs=[{headBranch:'walk/a',status:'in_progress'}]
+  const lost=fixture(t,{dispatchRoot,runs,dispatchError:true,appears:Infinity})
+  await assert.rejects(lost.send(),/starting the walk job/)
+  const branch=lost.calls.find(c=>c[1]==='workflow')[5]
+  for(const status of [null,'queued','completed']){
+    const next=fixture(t,{dispatchRoot,runs,reconcile:b=>b===branch
+      ? status?[{headBranch:b,headSha:commit,status}]:[]
+      : [{databaseId:42,headBranch:b,headSha:commit,url}]})
+    assert.equal(await next.send(),status==='completed'?0:3)
+    assert.ok(next.calls.some(c=>c.includes('--branch')&&c.includes(branch)))
+    assert.equal(next.calls.filter(c=>c[1]==='workflow').length,status==='completed'?1:0)
+  }
+})
+
+test('Fix4 7 two confirmed rejections leave both sends free',async t=>{
+  const dispatchRoot=mkdtempSync(join(tmpdir(),'dispatch-'))
+  t.after(()=>rmSync(dispatchRoot,{recursive:true,force:true}))
+  for(let i=0;i<2;i++)
+    await assert.rejects(fixture(t,{dispatchRoot,rejected:true,appears:Infinity}).send(),/starting the walk job/)
+  assert.equal(await fixture(t,{dispatchRoot}).send(),0)
+  assert.deepEqual(readdirSync(join(dispatchRoot,'dispatch')),[])
+})
+test('Fix4 7 reconcile missing dispatch against branch and commit before reuse',async t=>{
+  const dispatchRoot=mkdtempSync(join(tmpdir(),'dispatch-'))
+  t.after(()=>rmSync(dispatchRoot,{recursive:true,force:true}))
+  const dir=join(dispatchRoot,'dispatch'),file=join(dir,'old.pending')
+  fs.mkdirSync(dir)
+  writeFileSync(file,commit)
+  fs.utimesSync(file,1,1)
+  const runs=[{headBranch:'walk/b',status:'in_progress'}]
+  for(const total_count of [1,0]){
+    const next=fixture(t,{dispatchRoot,runs,lookup:{total_count,workflow_runs:total_count?[{status:'queued'}]:[]},
+      reconcile:b=>b==='walk/old'?[]:[{databaseId:42,headBranch:b,headSha:commit,url}]})
+    assert.equal(await next.send(),total_count?3:0)
+    assert.equal(existsSync(file),!!total_count)
+    const query=next.calls.find(c=>c[1]==='api' && c[2].includes('/actions/runs?'))?.[2]
+    assert.ok(query?.includes('branch=walk%2Fold') && query.includes('head_sha='+commit))
+  }
 })

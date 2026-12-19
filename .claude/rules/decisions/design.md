@@ -9,6 +9,7 @@ paths:
   - raptor-port/docs/img/**
   - raptor-port/docs/handpass/**
   - raptor-port/e2e/**
+  - raptor-port/scripts/drawcheck/specs/**
 ---
 
 # Screen design — how it works now
@@ -52,6 +53,7 @@ Loads by itself with any file of screen work (the `paths:` above). Each line is 
 - Every menu of actions takes the board's look, plain rows in one panel — the board's and Edit Schedule's ⋯, the Leave War window's ⋯, the Tracker's File and two pencil menus — rows 38 tall, Grant OIL keeping its green; menus of choices — the board's Templates and + Wave — stay as they are [D1706].
 - On the board its small menus, its day and week chips and Edit Schedule's day name are reached and pressed by the keyboard: a menu opened by Enter or the down arrow puts the keys on its first item, the arrows moving through it [D1646].
 - The keyboard's ring is the app's cyan focus ring; under the keys an item of the board's or the week's ⋯ menu keeps its raised row and wears the cyan ring, and the board's + Block and Templates buttons wear it in place of the browser's own — built; + Wave, the plans selector and a jet's stores wear it too, the duty role box (a text box) the boxes' cyan edge [D1646, D1771].
+- With the Scheduler Board closed by ✓ Done while the OIL list a keyboard load or a keyboard switch of plans opened is still up, pressing Later in that list by the keys puts the keys on that day's plans button (the day's plans selector) on Edit Schedule's week, with the cyan ring — the agent's readings: every keyboard close of the list the same; a mouse close moving nothing; any keyboard switch of plans on the board, he asked only of picking a plan from the day's plans list [D4004].
 - A question raised by pressing a control appears right at that control, a small card hanging from it, because the hand is already there — never at the window's foot; only these are built so, every other question staying as today: the input window's "Close it and lose them?" (its ✕ and Escape), "Open the other input and lose them?", "Delete this input for all N people?" and "Take yourself out of this input?"; the Delete key's "Delete this input for all N people?" on an input's card in the opened day; and the Leave War posting's delete [D1628].
 - The posting's delete hangs from its Delete chip, its PO from date and the Post out button in the one-day sheet and the drag sheet, its card "Delete <name>?"; a question designed from now on follows the rule (the guide's lesson 77; the agent's reading) [D1628].
 
@@ -88,7 +90,7 @@ Loads by itself with any file of screen work (the `paths:` above). Each line is 
 
 ## Settled — leave as they are
 - The just-added box, input font, two sheets' side bars and a week animation stay, unflagged [D2040, D3067].
-- Tab and Shift+Tab out of a board menu stay as built, each case in the row [D1772]; the keys batch's three details the mock-up did not draw, as built: the cyan ring on the board menus' small buttons; Enter on the calendar button with "Jump to a date" open closing and reopening it in place (a mouse click only closes it); after "Don't add" on the OIL question, the keys on "Answer OIL" in the bar [D1652].
+- Tab and Shift+Tab out of a board menu stay as built, each case in the full row [D1772]. Small buttons on board menus keep the cyan keyboard ring. With "Jump to a date" open, Enter on the calendar button closes and reopens it in place. A mouse click only closes it. After "Don't add" on the OIL question the keys go to "Answer OIL" in the bar [D1652].
 - The app's four legends: Edit Schedule's "Legend" fold, alone on its row, the Leave War's and the Tracker's Legend buttons opening the same panel, the Inputs and SANS calendars' colour key always in view [D1701, D926].
 - The claw's round (three claws drawn, held, faded, drawn again from nothing, a dark moment between; the overlapping round not built) and the start-up claw's plain 0.2 s fade where it stands, both logos briefly on screen, the glide onto the logo not built [D1617, D1618].
 - The failed-download card's words, "It didn't download. Check your signal, then retry.", though an app update since the tab opened is the other cause — Retry cures that too; "Retry to load it again" not taken [D1637].

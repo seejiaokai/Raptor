@@ -3,11 +3,11 @@
    step 1, his D3993, 13 Dec 26). Run from raptor-port/, in the chat's own checkout, with every change committed:
 
      node scripts/ci/walk-send.mjs --chat 376 --scripts "scripts/handpass/a.mjs scripts/handpass/b.mjs" \
-          --pictures docs/img/handpass/<the folder the scripts write to> --out D:/raptor-work/376/walks/<name> [--args D] [--port 4196]
+          --pictures docs/img/handpass/<the folder the scripts write to> --out D:/raptor-work/376/walks/<name> [--args D] [--port 4196] [--browsers 1–12]
           [--anyway] [--dry-run]
 
    What it does, in order, each step refusing rather than guessing:
-   1. THE PC AND LOCAL CHECKS. Unless --anyway, a free PC or a dead or stale lock means walk locally (exit 5)
+   1. THE PC AND LOCAL CHECKS. Unless --anyway, enough free places and no live heavy lock means walk locally (exit 5)
       before checking for unsaved work. A dry run checks the form and local work first, then reports the route
       without waiting, checking GitHub too if the PC is busy. To send, include D (upper case), desk or desktop (either case), and no phone or both-size
       word. Each script or its direct local imports must quote that desktop word or define it as a size key,
@@ -38,9 +38,11 @@
       the whole script back to the PC (exit 4), even if the script caught the refusal.
    Exit: 0 green with pictures (or a successful dry run); 1 a failed step or uncertain stop; 3 two sends already out;
    4 back to the PC; 5 the PC is free — walk there; 2 a wrong command. */
+import { tryWriter } from '../pc-places.mjs'
+import { LOCK } from '../gatelock.mjs'
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { mkdirSync, readFileSync, writeFileSync, statSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync, statSync, readdirSync, unlinkSync, rmdirSync, renameSync } from 'node:fs'
 import { join, dirname, posix, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkScripts, checkInputs, jobTimes, shown, checkZone, ZONE_RE } from './walk-trial.mjs'
@@ -173,16 +175,16 @@ export function walkPickedUp(jobs, deadline = null) {
 }
 
 const pause = ms => new Promise(r => setTimeout(r, ms))
-const runCommand = (cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8', windowsHide: true, ...opts })
+export const runCommand = (cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8', windowsHide: true, timeout: 90000, ...opts })
 const isFile = p => { try { return statSync(join(ROOT, p)).isFile() } catch { return false } }
 const read = p => readFileSync(join(ROOT, p), 'utf8')
 const defaults = { run: runCommand, sleep: pause, now: Date.now, log: console.log, isFile, read }
-function readLock(run) {
-  const st = run(process.execPath, [join(ROOT, 'scripts', 'gatelock.mjs'), 'status', '--json'])
+function readLock(run, places, previews) {
+  const st = run(process.execPath, [join(ROOT, 'scripts', 'gatelock.mjs'), 'status', '--json', '--previews', String(previews), '--for-walk', String(places)])
   try { return JSON.parse(st.stdout) } catch { return { held: true, leftMs: null } }
 }
 function walkLocally(log) {
-  log('The PC is free — walk it on the PC now (all groups at once). Nothing sent.')
+  log('The PC is free — start the counted scripts now (up to 12 browsers at once). Nothing sent.')
   return 5
 }
 export async function main(argv, deps = defaults) {
@@ -192,13 +194,16 @@ export async function main(argv, deps = defaults) {
   const chat = opt('--chat'), scripts = opt('--scripts'), pictures = opt('--pictures'), out = opt('--out')
   const args = opt('--args') ?? 'D', port = opt('--port') ?? '4196'
   if (!chat || !scripts || !pictures || !out) {
-    log('usage: walk-send.mjs --chat <n> --scripts "<a.mjs b.mjs>" --pictures docs/img/handpass/<the folder the scripts write to> --out <folder> [--args D] [--port 4196] [--anyway] [--dry-run]')
+    log('usage: walk-send.mjs --chat <n> --scripts "<a.mjs b.mjs>" --pictures docs/img/handpass/<the folder the scripts write to> --out <folder> [--args D] [--port 4196] [--browsers 1–12] [--anyway] [--dry-run]')
     return 2
   }
   // Local work needs neither a clean checkout nor an output claim.
   const start = deps.now()
   const checkNow = !has('--anyway') && !has('--dry-run')
-  const first = checkNow ? readLock(deps.run) : null
+  const places = Number(opt('--browsers') ?? Math.min(12, scripts.trim().split(/\s+/).length))
+  if (!Number.isInteger(places) || places < 1 || places > 12) { log('Expected 1–12 simultaneous browsers.'); return 2 }
+  const previews = Math.min(places, scripts.trim().split(/\s+/).length)
+  const first = checkNow ? readLock(deps.run, places, previews) : null
   if (checkNow && routeFor(first) === 'pc-free') return walkLocally(log)
 
   // the form's own rules, checked on the PC before a push
@@ -208,7 +213,16 @@ export async function main(argv, deps = defaults) {
   // 1. Two sends may both see an empty folder. Only one can create its marker.
   const marker = join(out, '.walk-send-claim')
   const created = mkdirSync(out, { recursive: true }) !== undefined
-  let claimed = false, attempted = false
+  let claimed = false, attempted = false, unlock
+  // Separate from PC admission. The writer covers discovery, and a
+  // branch marker survives a kill or lost reply before discovery.
+  const dispatch = join(deps.dispatchRoot ?? process.env.RAPTOR_PC_RECORD ?? LOCK + '.record','dispatch')
+  function beginDispatch() {
+    if (has('--dry-run')) return true
+    unlock = tryWriter(dispatch, 'sender')
+    return !!unlock
+  }
+  function endDispatch() { unlock?.(); unlock = undefined }
   try {
     if (readdirSync(out).length) {
       log(`REFUSED: ${out} is not empty. Choose a fresh folder for this walk.`)
@@ -221,8 +235,9 @@ export async function main(argv, deps = defaults) {
       return 1
     }
     claimed = true
-    return await sendClaimed({ chat, list, pictures, out, args, port, has, start, first }, deps, () => { attempted = true })
+    return await sendClaimed({ chat, list, pictures, out, args, port, has, start, first, places, previews, dispatch, beginDispatch, endDispatch }, deps, () => { attempted = true })
   } finally {
+    endDispatch()
     if (!attempted) {
       if (claimed) {
         try { unlinkSync(marker) } catch (e) { if (e.code !== 'ENOENT') throw e }
@@ -237,11 +252,27 @@ export async function main(argv, deps = defaults) {
   }
 }
 
-function reportRefusals(out, scripts, log) {
+// A partial download can still contain useful timing lines. Like the local
+// timer, this only reports evidence. A phone refusal still takes priority.
+function reportLateness(folder, log) {
+  let count = 0
+  try {
+    const text = readFileSync(join(folder, 'walk-lateness.jsonl'), 'utf8')
+    for (const line of text.split('\n')) {
+      if (!line.trim()) continue
+      try { if (JSON.parse(line)?.late === true) count++ } catch {}
+    }
+  } catch { return }
+  if (count) log(`walk lateness: ${count} late picture${count === 1 ? '' : 's'} in ${folder}`)
+}
+
+function reportDownload(out, scripts, log) {
   const names = new Set()
   let unnamed = false
   for (const file of readdirSync(out, { recursive: true, withFileTypes: true })) {
-    if (!file.isFile() || file.name !== 'PHONE-REFUSED.txt') continue
+    if (!file.isFile()) continue
+    if (file.name === 'walk-lateness.jsonl') reportLateness(file.parentPath, log)
+    if (file.name !== 'PHONE-REFUSED.txt') continue
     const path = join(file.parentPath, file.name)
     const marker = readFileSync(path, 'utf8')
     log(path + '\n' + marker)
@@ -260,7 +291,7 @@ function reportRefusals(out, scripts, log) {
   return true
 }
 
-async function sendClaimed({ chat, list, pictures, out, args, port, has, start, first }, { run, sleep, now, log }, onDispatch) {
+async function sendClaimed({ chat, list, pictures, out, args, port, has, start, first, places, previews, dispatch, beginDispatch, endDispatch }, { run, sleep, now, log }, onDispatch) {
   const must = (cmd, args, what) => {
     const r = run(cmd, args)
     if (r.status !== 0) throw new Error(`${what} failed: ${(r.stderr || r.stdout || '').trim().split('\n').slice(-3).join(' / ')}`)
@@ -281,7 +312,7 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
   if (local.length) { for (const w of local) log(`REFUSED: ${w}`); return 1 }
 
   // 2. Wait only after the local checks pass.
-  if (has('--dry-run') && !has('--anyway')) first = readLock(run)
+  if (has('--dry-run') && !has('--anyway')) first = readLock(run, places, previews)
   if (first) {
     let route = routeFor(first)
     if (route === 'pc-soon' && has('--dry-run')) {
@@ -289,14 +320,52 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
     } else if (route === 'pc-soon') log(`Waiting for ${first.owner} to finish on the PC.`)
     while (route === 'pc-soon' && !has('--dry-run')) {
       await sleep(Math.min(10_000, Math.max(0, start + CUTOFF_MS - now())))
-      route = nextRoute(first, readLock(run), now() - start)
+      route = nextRoute(first, readLock(run, places, previews), now() - start)
     }
     if (route === 'pc-free') return walkLocally(log)
     if (route === 'github') log(has('--dry-run') ? 'The PC is busy. Would send to GitHub’s Windows machines.' : 'The PC is busy. Sending to GitHub\'s Windows machines.')
   }
 
   // 3. the GitHub checks
+  if (!beginDispatch()) {
+    log('Another chat is starting a send. Retry when GitHub shows its run.')
+    return 3
+  }
   const runs = JSON.parse(gh(['run', 'list', '--workflow', 'walk-trial.yml', '--limit', '100', '--json', 'headBranch,status'], 'listing the walk runs'))
+  if (!has('--dry-run')) {
+    for (const name of readdirSync(dispatch).filter(n=>n.endsWith('.pending'))) {
+      const file = join(dispatch,name)
+      const prior = 'walk/' + name.slice(0,-8)
+      // A live sender can finish between enumeration and this read.
+      let sha
+      try { sha = readFileSync(file,'utf8') }
+      catch (e) { if (e.code === 'ENOENT') continue; throw e }
+      const matches = JSON.parse(gh(['run','list','--workflow','walk-trial.yml','--branch',prior,
+        '--json','headBranch,headSha,status'], 'checking '+prior))
+      if (runs.some(r=>r.headBranch===prior && r.status!=='completed')) continue
+      const found = matches.filter(r=>r.headBranch===prior && r.headSha===sha)
+      if (found.length && found.every(r=>r.status==='completed')) {
+        clearPending(file)
+        continue
+      }
+      // A sender may die just before dispatch. Age alone proves nothing.
+      // Require a second, repository-wide check on the exact branch and
+      // commit after the whole run window, including queued runs.
+      const stamp = statSync(file,{throwIfNoEntry:false})
+      if (!stamp) continue
+      if (!matches.length && now()-stamp.mtimeMs>=WHOLE_MS && /^[a-f0-9]{40}$/i.test(sha)) {
+        const query = new URLSearchParams({branch:prior,head_sha:sha})
+        const check = JSON.parse(gh(['api','repos/{owner}/{repo}/actions/runs?'+query], 'confirming absence of '+prior))
+        if (check.total_count===0 && Array.isArray(check.workflow_runs) && !check.workflow_runs.length) {
+          log('No GitHub run for '+prior+' at '+sha+'. Returning its sending place.')
+          clearPending(file)
+          continue
+        }
+      }
+      log('Counting an unconfirmed send on '+prior+'. Check that branch before retrying.')
+      runs.push({headBranch:prior,status:'pending'})
+    }
+  }
   const workflowText = must('git', ['show', `${commit}:.github/workflows/walk-trial.yml`], 'reading the walk job')
   const zone = zoneOf(new Date().getTimezoneOffset())
   const why = [...checkSend({ workflowText, active: activeSends(runs) }), ...checkZone(zone)]
@@ -370,9 +439,16 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
     return false
   }
 
-  let remote, finished, stopped = false
+  let remote, finished, stopped = false, attempted = false
+  const pending = join(dispatch,branch.slice(5)+'.pending')
+  function clearPending(file) {
+    try { unlinkSync(file) } catch (e) { if (e.code !== 'ENOENT') log('Could not clear '+file) }
+  }
   try {
+    writeFileSync(pending+'.tmp',commit,{flag:'wx'})
+    renameSync(pending+'.tmp',pending)
     onDispatch()
+    attempted = true
     gh(['workflow', 'run', 'walk-trial.yml', '--ref', branch, '-f', `scripts=${list.scripts.join(' ')}`, '-f', 'machine=windows',
       '-f', `args=${args}`, '-f', `port=${port}`, '-f', `pictures=${pictures}`, '-f', `zone=${zone}`], 'starting the walk job')
     // 5. Discovery and the first Windows job share one deadline, including the push and the plan job.
@@ -383,10 +459,12 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
     if (!remote) {
       log('No matching run appeared within 2 minutes.')
     } else {
+      endDispatch()
       log(`run ${remote.databaseId} started — ${remote.url}`)
       finished = await waitForWalk(remote.databaseId)
     }
     if (finished) {
+      clearPending(pending)
       const id = remote.databaseId
       // 6. Save and print the record first. Even a failed download must leave the times and the failed steps.
       const record = await jobsOf(id)
@@ -396,7 +474,7 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
       for (const r of rows) log(`${r.name}: ${r.conclusion}, waited ${r.waited} s for a machine, ran ${r.ran} s`)
       log(`the run took ${whole} s; from this command's push, ${Math.round((now() - t0) / 1000)} s`)
       const dl = run('gh', ['run', 'download', String(id), '-D', resolve(out)])
-      const refused = reportRefusals(out, list.scripts, log)
+      const refused = reportDownload(out, list.scripts, log)
       if (dl.status !== 0) {
         log(`no pictures came back (${(dl.stderr || '').trim().split('\n').pop()}). Check ${remote.url}`)
         return refused ? 4 : 1
@@ -407,9 +485,16 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
       log(`the walk ran and ended ${shown(finished.conclusion)}: read its logs in ${resolve(out)}`)
       return 1
     }
+  } catch (e) {
+    // Only a definite refusal, never a timeout or a lost reply.
+    if (/^starting the walk job failed: .*\bHTTP (?:400|401|403|404|405|422|429)\b/.test(e.message)) {
+      attempted = false
+      clearPending(pending)
+    }
+    throw e
   } finally {
     // GitHub may accept the dispatch before the run appears in its list, even if the reply was lost.
-    if (!remote) {
+    if (attempted && !remote) {
       for (let attempt = 0; attempt < 3 && !remote; attempt++) {
         await sleep(5000)
         remote = await findRun(1).catch(() => null)
@@ -417,6 +502,7 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
       if (!remote) log(runWarning())
     }
     if (remote && !finished) stopped = await cancel(remote)
+    if (stopped) clearPending(pending)
     const d = run('git', ['push', `--force-with-lease=${ref}:${commit}`, 'origin', '--delete', ref])
     log(d.status === 0 ? `spare branch ${branch} deleted` : `could not delete ${branch}. Check who owns it before removing it.`)
   }

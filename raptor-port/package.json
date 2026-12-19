@@ -4,8 +4,9 @@
   "version": "0.0.0",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "build:powerapps": "tsc -b && vite build --mode powerapps --outDir dist-powerapps",
+    "pc": "node scripts/pc-places.mjs",
+    "build": "node scripts/pc-places.mjs build",
+    "build:powerapps": "node scripts/pc-places.mjs build --mode powerapps --outDir dist-powerapps",
     "check:powerapps-build": "node scripts/powerapps-build-check.mjs",
     "publish:powerapps": "node scripts/pa-publish.mjs",
     "preview": "vite preview",

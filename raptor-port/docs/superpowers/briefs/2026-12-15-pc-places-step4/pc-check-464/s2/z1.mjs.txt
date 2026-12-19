@@ -1,0 +1,73 @@
+import {appendFileSync,mkdirSync,readdirSync} from 'node:fs'
+import {homedir} from 'node:os'
+import {status} from '../s/trial.mjs'
+import {runCase,R,gl,lastRefresh} from './case.mjs'
+import {baseline,bounded,otherPorts,ps,read,lines,snapshot} from './support.mjs'
+
+function files(dir) {
+  const result=[]
+  for (const item of readdirSync(dir,{withFileTypes:true})) {
+    const path=dir+'/'+item.name
+    if (item.isDirectory()) result.push(...files(path))
+    if (item.isFile()) result.push(path)
+  }
+  return result
+}
+await runCase('Z1','close',{watchdogSec:300},async k=>{
+  mkdirSync(R+'/Z1',{recursive:true})
+  const say=text=>{
+    appendFileSync(k.dir+'/summary.txt',text+'\n')
+    appendFileSync(R+'/Z1/summary.txt',text+'\n')
+  }
+  say('\n'+k.c+' '+new Date().toISOString())
+  const session=live=>JSON.stringify({...live,ports:otherPorts(live.ports)})
+  say('Pre-existing processes and listeners '+session(JSON.parse(read(k.rec+'before.json'))))
+  const attempts=k.names(R).filter(n=>/^[KDWLOFZS]\d+b?-[\w-]+-\d{6}$/.test(n) && n!==k.c)
+  for (const name of attempts) {
+    const path=R+'/'+name
+    say(read(path+'/CASE-END').trim()||name+' no CASE-END')
+    for (const line of lines(path+'/rec/gaps.jsonl')) say(name+' GAP '+line)
+  }
+  for (const name of attempts.filter(n=>/^(K1-|W4-c-)/.test(n))) {
+    const tag=name.startsWith('K1')?'after-close':'finished'
+    const log=lines(R+'/'+name+'/logs/status-'+tag+'-json.txt')
+    const last=lastRefresh(log.map(s=>s.replace(/^\S+ (out|err) /,'')).join('\n'))
+    const age=(Date.now()-last)/60000
+    say(name+' last='+last+' '+(last?age.toFixed(3)+' min'+(age<15?' EARLY - repeat Z1 later':''):'no last in final status'))
+    if (!read(R+'/'+name+'/rec/case.json')) continue
+    for (const json of [false,true]) {
+      const label=k.c+(json?'-json':'-plain')
+      say(await bounded(status('A',name,label,json),20000,'expiry '+name))
+    }
+    k.shot('expiry-'+name)
+  }
+  say('P1\n'+read(R+'/P1/real-before.txt'))
+  say('Z1 before real status\n'+await ps('listing.ps1'))
+  const root=homedir()+'/.raptor-gates-lock'
+  const marks=[/trial-/gi,/pcB/g,/pcc/gi,/raptor-work[\\/]460[\\/]pc/gi,/main . old/gi]
+  const counts=marks.map(()=>0)
+  for (const file of [...(k.names(homedir()).includes('.raptor-gates-lock.record')?files(root+'.record'):[]),root+'.history.jsonl']) {
+    try {
+      const data=read(file)
+      marks.forEach((re,i)=>counts[i]+=(data.match(re)||[]).length)
+    } catch(e) {say('Unreadable '+file+' '+e)}
+  }
+  marks.forEach((re,i)=>say(String(re)+' occurrences '+counts[i]))
+  const extra={RAPTOR_GATE_LOCK:null,RAPTOR_PC_RECORD:null,RAPTOR_GATE_HISTORY:null,CLAUDE_CODE_HOST_SESSION_ID:null,
+    TRIAL_CASE:null,TRIAL_TAG:null,HP_SHOTS:null,HP_OUT:null}
+  const [r]=await k.settle(k.node('A','real-status',[gl,'status'],{extra}),30000)
+  say('Real status exit '+r.code+'\n'+r.out.join('\n'))
+  k.shot('real-status')
+  say('Z1 after real status\n'+await ps('listing.ps1'))
+  say('Session processes and listeners '+session(await snapshot(Number(read(baseline)))))
+  for (const name of readdirSync(R,{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name)) {
+    if (!k.names(R+'/'+name+'/pictures').length) continue
+    for (const file of files(R+'/'+name+'/pictures').filter(f=>f.endsWith('/walk-lateness.jsonl'))) {
+      for (const line of lines(file)) {
+        try {if (JSON.parse(line).nodeMs>250) say(name+' '+file+' '+line)}
+        catch {say('Unreadable '+file+' '+line)}
+      }
+    }
+  }
+  k.note('Summary '+R+'/Z1/summary.txt')
+})

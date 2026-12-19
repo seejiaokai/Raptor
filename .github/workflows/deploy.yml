@@ -48,10 +48,9 @@
 # the four runs of 19 Oct 26: 8m53s to 10m04s end to end, and in EVERY leg the
 # checkout alone took 2 to 4 minutes - the repository is 4.7 GB at one commit,
 # 4.4 GB of it the walks' pictures and saved looks (raptor-port/docs/img,
-# docs/handpass, docs/mock, scripts/handpass), none of which a gate reads (checked:
-# the unit tests read only written guides in raptor-port/docs - data-model.md,
-# engine-rules.md, remarks-vocabulary.md - which stay). So every GitHub leg now
-# checks out WITHOUT those four folders (his word, D1091: "don't download the photos to save time"; a sparse checkout; actions/checkout then
+# docs/handpass, docs/mock, scripts/handpass). The unit job restores only the four walk drivers its PC record tests
+# import. The written guides in raptor-port/docs - data-model.md, engine-rules.md, remarks-vocabulary.md - stay.
+# The GitHub legs otherwise leave out those four folders (his D1091: "don't download the photos to save time"; actions/checkout then
 # fetches only the files it lays down, 79 MB), and the slow legs are split again (and on the night of 20 Oct 26 the Tracker smoke in TWO — its second half starts at its own clean slate, the helpers moved above both halves; twenty legs, and the Docs guard makes 21 against the free plan's 20 side by side, so one leg waits a minute or two for a machine):
 # the scheduler's unit set in SIX, its browser set in FOUR, the Leave War desktop
 # browser set in TWO. Nineteen legs ran at once - inside the free plan's twenty
@@ -321,6 +320,7 @@ jobs:
             !/raptor-port/docs/handpass/
             !/raptor-port/docs/mock/
             !/raptor-port/scripts/handpass/
+            /raptor-port/scripts/handpass/walk-late.mjs
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -354,6 +354,9 @@ jobs:
       - name: Walk trial checks
         working-directory: raptor-port
         run: node --test scripts/ci/walk-trial.test.mjs scripts/ci/walk-send.test.mjs scripts/ci/desktop-only.test.mjs
+      - name: PC bookings and push guard
+        working-directory: raptor-port
+        run: node --test scripts/pc-fixes.test.mjs ../.claude/hooks/push-guard.test.mjs
       # a PR run exists to gate, not to publish — no artifact, no deploy
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
@@ -422,6 +425,10 @@ jobs:
             !/raptor-port/docs/handpass/
             !/raptor-port/docs/mock/
             !/raptor-port/scripts/handpass/
+            /raptor-port/scripts/handpass/walk-late.mjs
+            /raptor-port/scripts/handpass/lib.mjs
+            /raptor-port/scripts/handpass/trk-lib.mjs
+            /raptor-port/scripts/handpass/tf-walk-c-lib.mjs
       - uses: actions/setup-node@v4
         with:
           node-version: 22

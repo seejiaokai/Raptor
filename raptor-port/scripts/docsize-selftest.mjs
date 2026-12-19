@@ -65,6 +65,7 @@ function makeRepo(live = LIVE0) {
   if (!gate2.includes("other.md', 6000, 6000")) throw new Error('PAGE_LIMITS was not found in docsize.mjs — update this self-test')
   w('raptor-port/scripts/docsize.mjs', gate2)
   w('raptor-port/scripts/docsize-rulings.mjs', readFileSync(join(HERE, 'docsize-rulings.mjs'), 'utf8'))
+  w('raptor-port/scripts/docsize-stale.mjs', readFileSync(join(HERE, 'docsize-stale.mjs'), 'utf8'))
   w('raptor-port/scripts/readings.mjs', readFileSync(join(HERE, 'readings.mjs'), 'utf8'))   // the gate imports it (his D2610)
   w('raptor-port/scripts/held-by-tests.mjs', readFileSync(join(HERE, 'held-by-tests.mjs'), 'utf8'))   // the gate imports it (D3306)
   w('raptor-port/docs/held-by-tests.md', '# Built rules held by tests\n')   // …and fails without the register
@@ -709,6 +710,17 @@ scenario('a seam file that misses its own area', true, c => c.write(LW_SEAM, sea
   const open = RLs.testPageProblems(files, f => f === RLs.TEST_PAGES[0] ? '# The scheduler\n' : read(f))
   const ok = named === 'raptor-port/e2e/new.spec.ts raptor-port/e2e/new2.spec.tsx raptor-port/e2e/sub/leavewar.spec.ts' && !open.length; if (!ok) failed++
   console.log(`${ok ? 'PASS' : 'MISS'}  a browser test that loads no rulings page is named, and only it${ok ? '' : ` — got: ${got.join(' / ')}`}`)
+}
+{ /* D4232: only the Tracker covers the first test. Design covers only the second in this fixture. */
+  const read = f => f === '.claude/rules/decisions/tracker.md' ? seamFile('raptor-port/e2e/trk-*')
+    : f === '.claude/rules/decisions/design.md' ? seamFile('raptor-port/e2e/other.spec.ts') : ''
+  for (const [file, problem] of [['trk-chart.spec.ts', false], ['other.spec.ts', true]]) {
+    const path = 'raptor-port/e2e/' + file
+    const got = RLs.testPageProblems([path], read)
+    const ok = problem ? got.length === 1 && got[0].startsWith(path + ' ') : !got.length
+    if (!ok) failed++
+    console.log(`${ok ? 'PASS' : 'MISS'}  ${file} with only ${problem ? 'design is flagged' : 'the Tracker is covered'}${ok ? '' : ` — got: ${got.join(' / ') || 'no problem'}`}`)
+  }
 }
 scenario('a seam file whose area file still loads on the seam', true, c => { c.write(LW_SEAM, seamFile('raptor-port/src/leavewar/**', 'raptor-port/src/ui/InputsPage.tsx')); c.write(LW_AREA, seamFile('raptor-port/src/leavewar/**', 'raptor-port/src/ui/InputsPage.tsx').replace('its architecture', 'rulings')) }, { mustSay: 'still loads on raptor-port/src/ui/InputsPage.tsx' })
 scenario('a seam file nobody registered', true, c => c.write('.claude/rules/seams/other.md', seamFile('raptor-port/src/other/**')), { mustSay: 'a seam file nobody registered' })

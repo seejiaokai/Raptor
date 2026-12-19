@@ -3,7 +3,31 @@ paths:
   - raptor-port/src/**/*Oil*
   - raptor-port/src/leavewar/**
   - raptor-port/src/**/*Avail*
-  - raptor-port/src/**/*Publish*
+  - raptor-port/src/**/*oil*
+  - raptor-port/src/engine/avail.*
+  - raptor-port/src/engine/publish.*
+  - raptor-port/src/engine/inputs.ts
+  - raptor-port/src/engine/drafts.ts
+  - raptor-port/src/engine/validate.ts
+  - raptor-port/src/state/published-day-logic-neighbour.test.ts
+  - raptor-port/src/state/perms.ts
+  - raptor-port/src/state/view.ts
+  - raptor-port/src/state/notices.ts
+  - raptor-port/src/ui/avail*.test.tsx
+  - raptor-port/src/ui/unavailedit.test.tsx
+  - raptor-port/src/ui/placeholder*.test.tsx
+  - raptor-port/src/ui/reqdoor.ts
+  - raptor-port/src/ui/pops.ts
+  - raptor-port/src/ui/board.ts
+  - raptor-port/src/ui/inputedit.tsx
+  - raptor-port/e2e/*oil*
+  - raptor-port/e2e/geometry.spec.ts
+  - raptor-port/e2e/input-allavail.spec.ts
+  - raptor-port/e2e/lookbanner.spec.ts
+  - raptor-port/scripts/drawcheck/specs/oil-earn-board.mjs
+  - raptor-port/scripts/drawcheck/specs/lw*
+  - raptor-port/scripts/drawcheck/specs/appr-scroll.mjs
+  - raptor-port/scripts/drawcheck/specs/taken-back-sans.mjs
   - raptor-port/e2e/*leavewar*
   - raptor-port/src/ui/board-html.ts
   - raptor-port/src/ui/interactions.ts
@@ -91,9 +115,9 @@ Loads with any OIL, Leave War, placeholder-puck or publishing file (the `paths:`
 ## Settled
 - The OIL mode's phone tap targets stay: he settles OIL on his phone easily — not re-opened, not re-filed, nothing to build; a real user's mis-tap complaint would be new evidence, a new question [D26].
 - No stored award is converted: demo data, wiped before the database — only the demo seed is rewritten in the new one kind of award, and an old-shape record must still not break a load [D401, D54, D56]. The demo award dates and a demo man still flying after his posting out stay — demo data, the two items that raised them closed [D163, D54, D56].
-- The OIL Earn mode (`[OIL-AUTO-REMOVE]` in `OUTSTANDING-ARCHIVE.md`) went live 22 Sep 26 on a spent one-off permission, his five-minute look waived: its evidence is the walk `raptor-port/docs/handpass/2026-09-22-oil-walk.md` (defects fixed red-first, not to re-do) and the gates, never his sighting — never assume he saw the walked Saturday; its design of record, §8–§9 not to relitigate: `raptor-port/docs/superpowers/specs/2026-09-21-oil-auto-remove-decisions.md`.
+- OIL Earn (`[OIL-AUTO-REMOVE]` in `OUTSTANDING-ARCHIVE.md`) — the gates and `raptor-port/docs/handpass/2026-09-22-oil-walk.md` are the evidence (defects fixed red-first, no repeat due). Never assume he saw the walked Saturday. Design of record — `raptor-port/docs/superpowers/specs/2026-09-21-oil-auto-remove-decisions.md`. Do not reopen §§8–9.
 
 ## From other areas
 - The scheduler's, on OIL (shared inputs, ALL AVAIL, OIL Earn on the board, placeholders, availability, the crowd at publication): D762, D660, D682, D753, D272, D65, D1782, D27, D33, D47, D36, D37, D38, D39, D40, D41, D51, D44, D45.
 - Two parts stated here: a person added to a shared input follows its answer, the scheduler asked on the spot only where there is none yet, a No's note saying they are not counted [D755, D4239, D776, D2772, D2773]; an answer for a day the input no longer covers stays on the record, credited for nothing, and counts again if the input moves back (that batch's viewer foot narrowed since, not an OIL matter) [D731, D762, D3156, D3252, D3218, D3240, D3242].
-- The design file's D1793; the Leave War's D265 with D260, narrowed by D3021; People & accounts' D327; How we work's D54 (leave it — the pending mark once `[OIL-SEATS-CAN-EARN]` ships) and D56.
+- Design's D1793, Leave War's D265 with D260, narrowed by D3021, People & accounts' D327 and How we work's D54 and D56. Leave "1 pending" on weekends issued before OIL counted those behind duty desk, sim seat or extras placeholders. He republishes the day once for their earned OIL. Demo data goes before the database step.
