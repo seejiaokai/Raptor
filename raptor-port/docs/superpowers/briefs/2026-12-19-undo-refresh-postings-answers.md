@@ -22,6 +22,12 @@ four readings of chat 457's block (C1–C4). Saved at once; Astra writes the rul
 
 - **19 Dec 26, chat 483:** *"C1 A and the rest as recommended"*
 
+- **19 Dec 26, chat 483, B7's open part:** *"A"* — to "can Undo remove a new squadron that already has work on it?", told
+  what Astra pressed on the frozen build (from 142 one press removes 150 and its flying wave, the note only "Undid: adding
+  a squadron", Redo straight away bringing both back), with the drawn message. **A, as put to him:** Undo refuses while 150
+  has work on it; if the work is his, "Undo your changes on 150 first."; if someone else has added work there, "150 has
+  work on it, so it can't be undone."; once 150 is empty, Undo works and says "Undid: adding 150". B was today's way.
+
 ## What "as recommended" held, as it was put to him
 
 - **C1 A:** gone from his posting date, everywhere; the crew list stops offering him; the Leave War's count stays; only
