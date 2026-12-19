@@ -24,6 +24,7 @@ import { PersonWindow } from '../leavewar/ui/PersonWindow'
 import { BellButton, BellList } from './topbits'
 import { closeBellList } from './topstate'
 import { MonthJump } from './MonthJump'
+import { QualsPage } from './QualsPage'
 import { FloatWin } from './FloatWindow'
 import { makeTimingReadout } from './TimingReadout'
 import { BELLLIST, INPEDIT, setAvailWin, setBellList, setInpEdit, setInsights, setOilList } from './pops'
@@ -91,6 +92,32 @@ it('closing either bell updates both buttons and the list without redrawing the 
     expect(list()).toBeNull()
     expect(bells.map(b => b.getAttribute('aria-expanded'))).toEqual(['false', 'false'])
     expect(getVersion()).toBe(version)
+  }
+})
+
+/* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
+it('opening and closing either bell keeps the focused Quals initials and the unfinished edit', () => {
+  setPage('quals')
+  render(<><QualsPage /><BellButton id="sbBell" /></>)
+  fireEvent.click(find('#qEdit')!)
+  const initials = () => document.querySelector<HTMLInputElement>('#qtbl input[data-init]')!
+  const cell = initials()
+  cell.focus()
+  fireEvent.input(cell, { target: { value: 'ZX' } })
+  expect(document.activeElement).toBe(cell)
+  expect(cell.value).toBe('ZX')
+  const version = getVersion()
+  const bells = [find('#notifyBell')!, find('#sbBell')!]
+  for (const bell of bells) {
+    for (const open of [true, false]) {
+      fireEvent.click(bell)
+      expect(!!list()).toBe(open)
+      for (const b of bells) expect(b.getAttribute('aria-expanded')).toBe(String(open && b === bell))
+      expect(initials().value).toBe('ZX')
+      expect(initials()).toBe(cell)
+      expect(document.activeElement).toBe(cell)
+      expect(getVersion()).toBe(version)
+    }
   }
 })
 
@@ -186,9 +213,32 @@ it.each([
 })
 
 /* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
+it.each(['cancelled', 'secondary button', 'second finger', 'released outside'])('a press (%s) cannot excuse a later click on the month title', how => {
+  render(<MonthJump className="ic-mon" y={2026} m={7} onMonth={() => {}} />)
+  ring()
+  fireEvent.pointerDown(list()!, { button: how === 'secondary button' ? 2 : 0,
+    isPrimary: how !== 'second finger', pointerType: how === 'second finger' ? 'touch' : 'mouse' })
+  if (how === 'cancelled') fireEvent.pointerCancel(list()!)
+  if (how === 'released outside') {
+    fireEvent.pointerUp(document.body, { button: 0, isPrimary: true, pointerType: 'mouse' })
+    fireEvent.click(document.body)
+  }
+  expect(list()).toBeTruthy()
+  const title = find('.mjt')!
+  const atTarget: boolean[] = []
+  title.addEventListener('click', () => atTarget.push(BELLLIST), { once: true })
+  fireEvent.click(title)
+  expect(atTarget).toEqual([false])
+  expect(list()).toBeNull()
+  expect(find('.dcal-layer:not(.dcal-patch)')).toBeTruthy()
+  esc()
+  expect(find('.dcal-layer:not(.dcal-patch)')).toBeNull()
+})
+
+/* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26). */
 it.each(['.bell-list', '#notifyBell'])('a press from %s released outside excuses just that click', selector => {
   ring()
-  fireEvent.pointerDown(find(selector)!)
+  fireEvent.pointerDown(find(selector)!, { isPrimary: true })   // a real main press always is; jsdom says no unless told
   fireEvent.pointerUp(document.body)
   fireEvent.click(document.body)
   expect(list()).toBeTruthy()

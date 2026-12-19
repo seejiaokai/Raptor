@@ -78,10 +78,12 @@ export function BellList() {
   useEffect(() => {
     if (!open) return
     let pressedInside = false
-    const down = (e: Event) => {
-      pressedInside = e.target instanceof Element && !!e.target.closest(bell)
-      if (!pressedInside) closeBellList()
+    const down = (e: PointerEvent) => {
+      const inside = e.target instanceof Element && !!e.target.closest(bell)
+      pressedInside = inside && e.button === 0 && e.isPrimary
+      if (!inside) closeBellList()
     }
+    const cancel = () => { pressedInside = false }
     const used = (e: Event) => {
       const t = e.target
       if (!(t instanceof Element) || pageOrBell(t) || t.closest(timing)) return
@@ -104,12 +106,14 @@ export function BellList() {
       return true
     })
     document.addEventListener('pointerdown', down, true)
+    document.addEventListener('pointercancel', cancel, true)
     window.addEventListener('keydown', used, true)
     window.addEventListener('keydown', taken)
     window.addEventListener('input', used, true)
     window.addEventListener('click', click, true)
     return () => {
       document.removeEventListener('pointerdown', down, true)
+      document.removeEventListener('pointercancel', cancel, true)
       window.removeEventListener('keydown', used, true)
       window.removeEventListener('keydown', taken)
       window.removeEventListener('input', used, true)

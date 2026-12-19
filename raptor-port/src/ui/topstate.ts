@@ -55,11 +55,13 @@ function subscribeBell(fn: () => void) {
 export function useBellVersion() {
   return useSyncExternalStore(subscribeBell, getBellVersion, getBellVersion)
 }
-export function closeBellList(): void {
-  if (!BELLLIST) return
-  setBellList(false)
+function updateBellList(open: boolean, at = ''): void {
+  setBellList(open, at)
   bellVersion++
   bellListeners.forEach(fn => fn())
+}
+export function closeBellList(): void {
+  if (BELLLIST) updateBellList(false)
 }
 export let sheetsAtBellOpen = 0
 export function bellOn(): boolean {
@@ -100,8 +102,7 @@ export function bellTap(from?: HTMLElement | null): void {
   /* the view's own alert, as before */
   if (bellLit()) { clearBell(); HOOKS.toast('Notifications cleared'); notify(); return }
   if (!BELLLIST) sheetsAtBellOpen = sheetVersion()
-  setBellList(!BELLLIST, from && from.id ? from.id : '')
-  notify()
+  updateBellList(!BELLLIST, from?.id)
 }
 /* a tap on a line: the input's own window — or, where it has since been deleted, the words; either way that line is read */
 export function openNotice(n: Notice): void {
