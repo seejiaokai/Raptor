@@ -27,16 +27,22 @@ if out=$(node "$script" --inventory --stop 2>&1); then
   folder=$(git -C "$dir" rev-parse --absolute-git-dir 2>/dev/null) || exit 0
   state="$folder/claude-stale-notes"
   if [ -f "$state" ]; then
-    read -r previous < "$state" || exit 0
-    [ "$previous" = "$fingerprint" ] && exit 0
+    # Compare the complete record. Only a mismatch (1) needs a rewrite. Read errors let go.
+    printf '%s\n' "$fingerprint" | cmp -s - "$state"
+    [ "$?" = 1 ] || exit 0
   fi
-  printf '%s\n' "$fingerprint" > "$state" || exit 0
+  tmp=$(mktemp "$state.XXXXXX") || exit 0
+  if ! printf '%s\n' "$fingerprint" > "$tmp" || ! mv -fT -- "$tmp" "$state"; then
+    rm -f -- "$tmp"
+    exit 0
+  fi
   [ -z "$summary" ] || printf '%s\n' "$summary"
   exit 0
 fi
 # Only a nonempty list entirely about finished work can omit the usual recovery advice.
 failures=$(printf '%s\n' "$out" | grep -E '^\s+- ')
-if [ -n "$failures" ] && printf '%s\n' "$out" | grep -q '^FAIL ' && ! printf '%s\n' "$failures" | grep -vq '^  - stale: '; then
+other=$(printf '%s\n' "$failures" | grep -v '^  - stale: ')
+if [ -n "$failures" ] && printf '%s\n' "$out" | grep -q '^FAIL ' && [ -z "$other" ]; then
   printf '%s\n' "$failures" >&2
   exit 2
 fi
@@ -48,14 +54,14 @@ fi
   # is, and give "restore it from the base" only when some other failure is there too (Astra's read, 11 Dec 26)
   sorting='stated nowhere in raptor-port/docs/how-we-work-when-needed.md'
   pointing='which is no section of raptor-port/docs/how-we-work-when-needed.md\|has no line on how-we-work.md pointing to it\|how-we-work-when-needed.md is missing or has no'
-  if printf '%s\n' "$out" | grep -q "$sorting"; then
-    echo "A ruling on the general rulings page belongs in a section of raptor-port/docs/how-we-work-when-needed.md — the line above names the section; nothing was lost. State it there and cite it on the page's line for that section, or, if it truly binds every chat, declare it in the commit: Docs-guard-allow: every-chat:D<n>."
+  if printf '%s\n' "$other" | grep -q "$sorting"; then
+    echo "A ruling on the general rulings page belongs in a section of raptor-port/docs/how-we-work-when-needed.md — the line above names the section. State it there and cite it on the page's line for that section, or, if it truly binds every chat, declare it in the commit: Docs-guard-allow: every-chat:D<n>."
   fi
-  if printf '%s\n' "$out" | grep -q "$pointing"; then
+  if printf '%s\n' "$other" | grep -q "$pointing"; then
     echo "The general rulings page's pointer lines and the sections of raptor-port/docs/how-we-work-when-needed.md no longer meet — the line above says which; name each section on the page exactly as the guide's heading has it (no trailer clears this)."
   fi
   # ... and always when neither of those two is the failure — a crash prints no "  - " line (the fix read's (c))
-  if printf '%s\n' "$out" | grep -E '^\s+- ' | grep -v "$sorting" | grep -vq "$pointing" || ! printf '%s\n' "$out" | grep -q "$sorting\|$pointing"; then
+  if [ -z "$other" ] || printf '%s\n' "$other" | grep -v "$sorting" | grep -vq "$pointing"; then
     echo "Restore it from the base before stopping. If it is deliberate, declare it in the commit (a Docs-guard-allow: trailer)."
     echo "A rulings map out of step, a new full row not yet converted to its short line, or a replaced/spent ruling still live: node raptor-port/scripts/backlog-archive.mjs --rulings (it names any row it refuses, and the fix)"
   fi
