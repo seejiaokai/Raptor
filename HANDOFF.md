@@ -24,7 +24,7 @@ the later merge keeps both (D78).
 ### CHAT 479 (after 478) — each file loads its own area's rules, and the stale-lines check — written 19 Dec 26, about 17:30 — verify before use
 - **Where it started:** [AREA-PATHS-FIX] (D4232) and [STALE-LINES-CHECK] (D4233); his "Go" (19 Dec 26) let the check be built before the clean-up's last 13 lines (D4238, spent). Both items are archived on this branch.
 - **Done:** both built by Astra, each read blind by two, each with its fix round 1 in. The record, reads included: `raptor-port/docs/superpowers/briefs/2026-12-19-area-paths-stale-lines-record.md`. Not app code: no preview link, no walk, no Vercel build expected.
-- **Left:** the fix read of both rounds' changes only — one fresh Astra for both jobs, a fresh Fable for job 1 (D4232's seat), a fresh Opus for job 2 — its results in the record's §3; then his "merge live" (if `main` holds this block, it is live).
+- **Left:** job 1 is finished (its fix read by a fresh Astra and a fresh Fable taken). Job 2: fix round 2, Astra's session in `D:/raptor-work/479/b` (branch `claude/stale-lines-479-b`), order `D:/raptor-work/479/order2d.md`, report `report2d.md`: check it against the order's five points, commit there, merge here; one fresh Opus read of that round alone; the record's §3 brought up to date; push; GitHub green; then ask his "merge live".
 - **Branch:** `claude/stale-lines-479`, pull request 1015; level with `main` when written.
 - **Gates:** GitHub's run on the last pushed commit decides; its first run was green (26 passed, 4 skipped). The document check's self-test takes about six minutes: run it in the background.
 - **Open questions for him:** none but "merge live".
