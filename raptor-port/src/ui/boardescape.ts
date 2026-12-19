@@ -9,12 +9,11 @@
    ignores it, first: a window that closes on Escape (useEscClose, ui/FloatWindow.tsx), a question sheet, the ⋯ menu, a
    date box's calendar, and since 3 Nov 26 the Traffic and day-details windows and the small menus of + Block, Templates,
    the plans selector, a jet's stores and + Wave (sheetfocus.ts escCloses, [VEILED-WINDOWS-BAR]), and since 17 Nov 26 the
-   changes and ALL AVAIL windows ([ALLAVAIL-ESCAPE], his D2112) — and the bell's list, which closes itself on the press,
-   leaves the board open too. A seat picked (ARM) is
+   changes and ALL AVAIL windows ([ALLAVAIL-ESCAPE], his D2112). The bell's list takes its Escape before the board
+   hears it (chat 481, 20 Dec 26). A seat picked (ARM) is
    put down first, as the reference's Escape always did; a drag under way is left alone.
-   WHY TWO LISTENERS. What stands over the board is read as the key goes DOWN, at the window's capture — the first thing
-   to hear it, before any window has closed itself (the bell's list closes on this very press, and a reading taken after
-   it would find nothing over the board and close that too). The board closes as the key comes back UP the tree, at the
+   WHY TWO LISTENERS. What stands over the board is read as the key goes DOWN, at the window's capture, before
+   document handlers can close it. The board closes as the key comes back UP the tree, at the
    window — the last to hear it — and only if no window, sheet, menu or box took the press on the way (a listener that
    stops it never lets it arrive; one that answers it marks it done). A held key's repeats are not a second press: a
    window closed by the first must not take the board with it on the second.

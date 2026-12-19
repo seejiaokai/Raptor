@@ -17,6 +17,38 @@ import { login, go } from './app'
 const DESK = { width: 1229, height: 584 }        // his PC: 1536 × 730 at 125%, in the page's own pixels
 const PHONE = { width: 402, height: 874 }        // his iPhone's screen
 
+/* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26).
+   Tab passes other controls on the week before it reaches the list. */
+test('the week: Enter on the bell, Tab through two notices, Enter on Mark all read', async ({ page }) => {
+  await login(page)
+  await page.evaluate(() => {
+    const notices = (window as any).NOTICES
+    for (const i of [1, 2]) notices.push({ id: 'tab-' + i, to: 'stiff', by: 'bane', at: Date.now() - i * 60000,
+      iid: '', name: 'Training', day: '2026-07-1' + i, what: [{ k: 'rmk' }] })
+  })
+  const bell = page.locator('#notifyBell')
+  await bell.press('Enter')
+  const list = page.getByTestId('bell-list')
+  const lines = list.locator('.bl-line')
+  await expect(list.locator('.bl-line.unread')).toHaveCount(2)
+  await expect(lines).toHaveCount(2)
+  for (let i = 0; i < 400; i++) {
+    await page.keyboard.press('Tab')
+    if (await page.evaluate(() => !document.querySelector('.bell-list') || document.activeElement?.closest('.bell-list') != null)) break
+  }
+  await expect(lines.first()).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(lines.last()).toBeFocused()
+  await page.keyboard.press('Tab')
+  const mark = page.getByTestId('bell-markall')
+  await expect(mark).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(mark).toHaveCount(0)
+  await expect(lines).toHaveCount(2)
+  await expect(list.locator('.bl-line.unread')).toHaveCount(0)
+  await expect(bell).not.toHaveClass(/\bon\b/)
+})
+
 /* the first wave of the day with a Traffic button, on the surface given */
 async function trafficButton(page: Page, within: string) {
   const b = page.locator(`${within} [data-air]:visible`).first()

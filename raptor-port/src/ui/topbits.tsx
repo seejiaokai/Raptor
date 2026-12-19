@@ -11,7 +11,8 @@
    Tracker's pair can never reach the one undo, nor the one undo's OIL Earn stop the Tracker (Astra's red team 3). */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { notify } from '../state/store'
-import { SBDAY } from '../state/view'
+import { escapeFirst } from './escape'
+import { topSheet } from './sheetfocus'
 import { useMoreBelow } from './morebelow'
 import { BELLLIST, BELLAT } from './pops'
 import { me } from '../state/perms'
@@ -43,6 +44,9 @@ export function SyncChip({ id, lblId }: { id: string; lblId: string }) {
   )
 }
 
+/* D4258: moving through the page to reach a notice is not using the page (chat 481, 20 Dec 26). */
+const passiveKeys = new Set(['Tab', 'Escape', 'Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'OS', 'CapsLock', 'NumLock', 'ScrollLock', 'Fn'])
+
 /* ---- the bell (what a tap does, the list's open-state and the history of the four triggers: ui/topstate.ts) ---- */
 export function BellList() {
   useVersion()
@@ -66,8 +70,7 @@ export function BellList() {
     window.addEventListener('resize', place)
     return () => window.removeEventListener('resize', place)
   }, [open])
-  /* a click-open popup closes on a press outside it (the standing rule, 4 Sep 26) — a press on the bell is the bell's
-     own to answer — and on Escape */
+  /* An outside press, key or input closes the list before the control acts (chat 481, 20 Dec 26). */
   useEffect(() => {
     if (!open) return
     const down = (e: Event) => {
@@ -75,34 +78,28 @@ export function BellList() {
       if (t && t.closest && (t.closest('.bell-list') || t.closest('.bellbtn'))) return
       closeBellList()
     }
-    /* Only a new focus counts. Safari can leave it behind on a bell press (chat 481, 20 Dec 26). */
-    const focus = (e: FocusEvent) => {
+    const used = (e: Event) => {
       const t = e.target
-      if (!(t instanceof Element) || t === document.body || t.closest('.floatwin[data-bystander], .timing-pill')) return
+      if (!(t instanceof Element) || t === document.body || t === document.documentElement) return
+      if (e instanceof KeyboardEvent && passiveKeys.has(e.key)) return
+      if (t.closest('.floatwin[data-bystander], .timing-pill')) return
       down(e)
     }
+    const release = escapeFirst(() => {
+      if (!BELLLIST || topSheet() || document.activeElement?.closest('.floatwin[data-bystander]')) return false
+      closeBellList()
+      return true
+    })
     document.addEventListener('pointerdown', down, true)
-    document.addEventListener('focusin', focus, true)
+    window.addEventListener('keydown', used, true)
+    window.addEventListener('input', used, true)
     return () => {
       document.removeEventListener('pointerdown', down, true)
-      document.removeEventListener('focusin', focus, true)
+      window.removeEventListener('keydown', used, true)
+      window.removeEventListener('input', used, true)
+      release()
     }
   }, [open])
-  /* Escape reached the editor or person window first (chat 481, 19 Dec 26). Listen before their menus and
-     document handlers. On the board, join only when the list opens so the board sees it open first (D2112). */
-  const listen = SBDAY == null || open
-  useEffect(() => {
-    if (!listen) return
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || !BELLLIST || e.defaultPrevented || e.cancelBubble) return
-      if (document.activeElement?.closest('.floatwin[data-bystander]')) return
-      e.stopImmediatePropagation()
-      e.preventDefault()
-      closeBellList()
-    }
-    window.addEventListener('keydown', key, true)
-    return () => window.removeEventListener('keydown', key, true)
-  }, [listen])
   /* A FINGER ON THE BELL NEVER SCROLLS THE PAGE BEHIND IT (owner D686; the fixes' M8 — the re-walk's B-F1): its lines
      scroll inside it, but a finger that began on its foot ("↓ 3 more", Mark all read) and dragged moved the page behind
      it. The one body every window holds a finger with (floatwin.ts holdPageScroll), on the whole bell, its foot included. */
