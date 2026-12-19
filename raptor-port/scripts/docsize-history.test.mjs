@@ -17,6 +17,9 @@ const picture = walks + 'test/restored.png'
 const home = 'raptor-port/docs/café.png'
 const folder = walks + 'gallery/'
 const accent = folder + 'café.png'
+const extra = folder + 'été.png'
+const drawing = walks + 'test/drawcheck-records/'
+const ruling = path => '| D1 | 20 Sep 26 | **SPENT 21 Sep 26.** old | meaning | `' + path + '` |\n'
 const src = 'raptor-port/src/example.ts'
 const strict = { DOCSGUARD_STRICT: '1' }
 const beforeCut = '### [ALPHA] First\nOne\n### [BRAVO] Second\nTwo\n'
@@ -100,14 +103,30 @@ before(() => {
   commit('change source')
   git(seed, 'switch', '-qc', 'home', 'main')
   write(home, 'a drawing')
-  write('DECISIONS-ARCHIVE.md', '| D1 | 20 Sep 26 | **SPENT 21 Sep 26.** old | meaning | `' + home + '` |\n')
+  write('DECISIONS-ARCHIVE.md', ruling(home))
   commit('a ruling with a picture for its home')
-  git(seed, 'switch', '-qc', 'folder', 'main')
+  git(seed, 'switch', '-qc', 'gallery', 'main')
   mkdirSync(join(seed, folder), { recursive: true })
   write(accent, 'another drawing')
   write(walks + 'gallery-other.png', 'a similar name')
-  write('DECISIONS-ARCHIVE.md', '| D1 | 20 Sep 26 | **SPENT 21 Sep 26.** old | meaning | `' + folder + '` |\n')
   commit('a folder with only an accented picture')
+  git(seed, 'switch', '-qc', 'more')
+  write(extra, 'one more drawing')
+  commit('add to an existing folder')
+  for (const [branch, name] of [['folder', folder], ['bare', folder.slice(0, -1)]]) {
+    git(seed, 'switch', '-qc', branch, 'gallery')
+    write('DECISIONS-ARCHIVE.md', ruling(name))
+    commit('name the folder')
+  }
+  git(seed, 'switch', '-qc', 'drawings', 'pictures^')
+  mkdirSync(join(seed, drawing), { recursive: true })
+  for (let i = 0; i <= 5; i++) {
+    const path = drawing + i + '.png'
+    write(path, 'drawing ' + i)
+    if (i) git(seed, 'rm', '-q', drawing + (i - 1) + '.png')
+    git(seed, 'add', '-f', path)
+    commit('drawing ' + i)
+  }
   git(root, 'clone', '-q', '--bare', seed, origin)
   git(origin, 'config', 'uploadpack.allowFilter', 'true')
   git(origin, 'config', 'uploadpack.allowAnySHA1InWant', 'true')
@@ -171,10 +190,13 @@ function mini(args, fault = '') {
   const last = source.lastIndexOf('\nif (worker) {')
   assert.ok(start > 0 && reads > start && end > reads && last > end)
   const script = join(root, 'mini.mjs')
-  for (const name of ['docsize-reads.mjs', 'docsize-rulings.mjs'])
+  for (const name of ['docsize-reads.mjs', 'docsize-rulings.mjs', 'docsize.mjs', 'docsize-stale.mjs',
+    'readings.mjs', 'held-by-tests.mjs', 'backlog-archive.mjs'])
     copyFileSync(new URL('./' + name, import.meta.url), join(root, name))
   writeFileSync(script, source.slice(0, start) + source.slice(reads, end) + `
     console.log('outside the helpers')
+    if (process.env.FAULT === 'launch')
+      scenario('expected refusal', true, c => { process.execPath = join(c.dir, 'missing-node') })
     for (let i = 1; i <= 4; i++) reads('case ' + i, () => '')
     if (take()) {
       const answer = () => {
@@ -182,7 +204,7 @@ function mini(args, fault = '') {
           failed++
           result('MISS  fifth')
           console.log('      first line\\n      last line')
-        } else result('SKIP  fifth')
+        } else result(process.env.FAULT === 'skip' ? 'SKIP  fifth' : 'PASS  fifth')
       }
       if (process.env.FAULT !== 'dropped') answer()
       if (process.env.FAULT === 'doubled') answer()
@@ -192,6 +214,11 @@ function mini(args, fault = '') {
       process.send = report => {
         switch (process.env.FAULT) {
           case 'disagree': report.total++; break
+          case 'two reports': send(report); break
+          case 'bad total': report.total = 0; break
+          case 'bad failed count': report.failed = -1; break
+          case 'bad case number': report.ran[0] = 0; break
+          case 'failure with exit zero': report.failed = 1; break
           case 'no report': process.exit(0)
           case 'killed': process.kill(process.pid, 'SIGKILL'); return
           case 'crash': throw new Error('planted crash')
@@ -208,7 +235,7 @@ const parts = ['--parts', '4']
 test('self-test parts keep every line once, run unshared code and close like the single process', () => {
   const single = ok(mini([])).trim().split('\n')
   assert.deepEqual(single, ['outside the helpers', 'PASS  reads: case 1', 'PASS  reads: case 2',
-    'PASS  reads: case 3', 'PASS  reads: case 4', 'SKIP  fifth', '', 'selftest OK — every scenario behaved as designed.'])
+    'PASS  reads: case 3', 'PASS  reads: case 4', 'PASS  fifth', '', 'selftest OK — every scenario behaved as designed.'])
   const words = ok(mini(parts)).trim().split('\n')
   assert.equal(words.filter(l => l === 'outside the helpers').length, 4)
   assert.equal(words.at(-1), single.at(-1))
@@ -218,7 +245,27 @@ test('self-test parts keep every line once, run unshared code and close like the
   assert.match(miss.out, /SELFTEST FAILED — 1 scenario\(s\) not caught as designed\.\s*$/)
 })
 
+test('a skip is announced in one process and fails by name in parts', () => {
+  assert.match(ok(mini([], 'skip')), /SKIP  fifth\n\nselftest OK/)
+  red(mini(parts, 'skip'), /SKIP  fifth[\s\S]*Missing scenario 5/)
+})
+
+test('a program that never started cannot count as an expected refusal', () => {
+  const r = mini([], 'launch')
+  red(r, /ENOENT/)
+  assert.doesNotMatch(r.out, /PASS  expected refusal/)
+})
+
+test('an unknown option cannot start the ordinary self-test', () => {
+  const r = mini(['--prats', '4'])
+  red(r, /Unknown option.*--prats/)
+  assert.doesNotMatch(r.out, /outside the helpers/)
+})
+
 for (const [fault, reason] of [
+  ['two reports', /more than one closing report/], ['bad total', /invalid closing report/],
+  ['bad failed count', /invalid closing report/], ['bad case number', /invalid scenario number 0/],
+  ['failure with exit zero', /SELFTEST FAILED — 1 scenario/],
   ['dropped', /missing scenario/i], ['doubled', /twice/i], ['disagree', /disagree/i],
   ['no report', /no closing report/i], ['crash', /exited.*1/i], ['exit', /exited.*7/i],
   ['killed', process.platform === 'win32' ? /exited with code/ : /killed by SIGKILL/],
@@ -226,9 +273,25 @@ for (const [fault, reason] of [
 
 test('self-test parts refuse an empty share', () => red(mini(['--parts', '6']), /Part 6: empty share/))
 
-for (const full of [true, false]) {
-  test('folder home needs its last picture in a ' + (full ? 'full' : 'sparse') + ' copy', () => {
-    const cwd = clone(full, 'folder')
+for (const full of [true, false]) for (const slash of [true, false]) {
+  const name = slash ? folder : folder.slice(0, -1)
+  const missing = new RegExp('D1 names `' + name + '` as a home, and no such file exists')
+  const label = 'folder home (' + (full ? 'full' : 'sparse') + ', ' + (slash ? 'slash' : 'no slash') + ') '
+  for (const [what, branch, from, file] of [
+    ['new with its picture', 'gallery', 'origin/main', accent],
+    ['receives a picture', 'more', 'origin/gallery', extra],
+    ['untouched', 'gallery', 'HEAD', accent],
+  ]) test(label + what, () => {
+    const cwd = clone(full, branch)
+    git(cwd, 'config', 'core.quotePath', 'true')
+    assert.equal(git(cwd, 'ls-files', '-t', '-z', '--', file), (full ? 'H ' : 'S ') + file + '\0')
+    writeFileSync(join(cwd, 'DECISIONS-ARCHIVE.md'), ruling(name))
+    const r = run(cwd, process.execPath, [gate], { ...strict, DOCSGUARD_BASE: from })
+    if (what === 'untouched') red(r, /D1 is new and names .*gallery.*does not touch/)
+    else assert.match(ok(r), /docsize OK/)
+  })
+  test(label + 'needs its last picture', () => {
+    const cwd = clone(full, slash ? 'folder' : 'bare')
     const check = () => run(cwd, process.execPath, [gate], { ...strict, DOCSGUARD_BASE: 'HEAD' })
     assert.equal(existsSync(join(cwd, accent)), full)
     assert.equal(git(cwd, 'ls-files', '-t', '-z', '--', folder), (full ? 'H ' : 'S ') + accent + '\0')
@@ -236,11 +299,56 @@ for (const full of [true, false]) {
     git(cwd, 'rm', '--sparse', '-q', '--', accent)
     assert.equal(git(cwd, 'ls-files', '--', folder), '')
     assert.equal(existsSync(join(cwd, folder)), false)
-    red(check(), /D1 names .*gallery\/.*no such file/)
+    red(check(), missing)
     mkdirSync(join(cwd, folder), { recursive: true })
-    red(check(), /D1 names .*gallery\/.*no such file/)
+    red(check(), missing)
+    writeFileSync(join(cwd, '.git/info/exclude'), '*.tmp\n')
+    writeFileSync(join(cwd, folder, 'ignored.tmp'), 'ignored')
+    red(check(), missing)
+    writeFileSync(join(cwd, folder, 'été.txt'), 'untracked')
+    assert.match(ok(check()), /docsize OK/)
   })
 }
+
+test('an empty directory replacing the last tracked file cannot keep a folder home alive', () => {
+  const cwd = clone(true, 'folder')
+  rmSync(join(cwd, accent))
+  mkdirSync(join(cwd, accent))
+  red(run(cwd, process.execPath, [gate], { ...strict, DOCSGUARD_BASE: 'HEAD' }), /D1 names .*gallery.*no such file/)
+})
+
+test('a same-suffix file elsewhere cannot stand in for an explicitly named folder', () => {
+  const cwd = clone(true, 'gallery')
+  mkdirSync(join(cwd, 'other', walks), { recursive: true })
+  writeFileSync(join(cwd, 'other', walks, 'gallery'), 'unrelated')
+  writeFileSync(join(cwd, 'DECISIONS-ARCHIVE.md'), ruling(folder.slice(0, -1)))
+  red(run(cwd, process.execPath, [gate], { ...strict, DOCSGUARD_BASE: 'HEAD' }), /D1 is new and names .*gallery.*does not touch/)
+})
+
+function startsIn(dir) {
+  return readdirSync(dir).flatMap(file => readFileSync(join(dir, file), 'utf8').trim().split('\n')
+    .map(line => JSON.parse(line)).filter(e => e.event === 'start'))
+}
+
+test('five replaced drawings keep the same parents without fetching pictures for each parent lookup', t => {
+  const cwd = clone(false, 'drawings'), dir = trace()
+  const env = { ...strict, DOCSGUARD_BASE: git(cwd, 'rev-parse', 'HEAD~5') }
+  git(cwd, 'config', 'diff.renames', 'true')
+  ok(fetch(cwd, env))
+  assert.match(ok(run(cwd, process.execPath, [gate], { ...env, GIT_TRACE2_EVENT: dir })), /docsize OK/)
+  const starts = startsIn(dir)
+  const parents = starts.filter(e => e.argv.includes('show') && e.argv.includes('--format=%P'))
+  assert.equal(parents.length, 5)
+  for (const { argv: args } of parents)
+    assert.equal(git(seed, ...args.slice(1)), git(seed, 'show', '-s', '--format=%P', args.at(-1)))
+  // Only the overall diff can still fetch for rename detection.
+  const proof = ok(prove(dir))
+  const downloads = starts.filter(e => e.argv.includes('fetch'))
+  const callers = starts.filter(e => downloads.some(d => d.sid.startsWith(e.sid + '/')))
+  t.diagnostic(proof.trim() + ' ' + callers.map(e => e.argv.slice(1, 3).join(' ')).join(', '))
+  assert.deepEqual(callers.filter(e => parents.includes(e)), [])
+  assert.match(proof, /On-demand fetches: [01]\b/)
+})
 
 test('picture history lists even deleted pictures by id without probing their contents', () => {
   const cwd = clone(false, 'pictures')
@@ -249,8 +357,7 @@ test('picture history lists even deleted pictures by id without probing their co
   const dir = trace()
   assert.match(ok(run(cwd, process.execPath, [gate], { ...env, GIT_TRACE2_EVENT: dir })), /docsize OK/)
   assert.match(ok(prove(dir)), /On-demand fetches: 0\b/)
-  const commands = readdirSync(dir).flatMap(file => readFileSync(join(dir, file), 'utf8').trim().split('\n')
-    .map(line => JSON.parse(line)).filter(e => e.event === 'start').map(e => e.argv))
+  const commands = startsIn(dir).map(e => e.argv)
   const lists = commands.filter(args => args.includes('--objects') && args.includes(walks))
   assert.equal(lists.length, 1)
   const args = lists[0].slice(1)

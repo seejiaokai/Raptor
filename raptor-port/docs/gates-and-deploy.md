@@ -374,7 +374,7 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   trigger's `paths:` list (everything, `!` the notes, the register put back last — `paths-ignore` until 7 Dec 26); a pull request, since 8 Nov 26 ([TESTS-REQUIRED-ON-MAIN], chat 19), always starts the
   workflow, and its first job, "what changed" (`raptor-port/scripts/ci/checks-passed.mjs`, a test holding its list
   equal to the push list), skips every gate job when only notes changed — so the last job, **"checks passed"**, always
-  reports, and is the one check GitHub can require — required on `main` since 8 Nov 26, his click adding it to the ruleset "main: secrets scan" beside the secrets scan (a workflow `paths-ignore` skips reports nothing, and a required
+  reports, so GitHub can require it. GitHub requires it and the document check ("docs-guard") before any merge into `main`: the document check since 20 Dec 26 (D4270), "checks passed" since 8 Nov 26, his click adding it to the ruleset "main: secrets scan" beside the secrets scan (a workflow `paths-ignore` skips reports nothing, and a required
   check that never reports leaves a pull request waiting for ever). "checks passed" fails if any gate failed or was
   cancelled, or if code changed and no whole gate run passed (a skipped gate reports success, so it is never taken as
   a pass).
@@ -387,17 +387,22 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   Git keeps its usual language. A translated “path missing” error also stops the gate if it cannot recognise it.
   "Check every history read" (`docsize-history.mjs prove`) checks Git's own record separately. If that fails, the
   gate's answer cannot be trusted. Re-run the job once (`gh run rerun <run> --failed`).
-  "On-demand fetches" usually reads 0, even for a source edit. When a change both deletes and adds files, Git may
-  download the deleted files once, in one batch, to look for renames. That includes pictures. For other downloads,
-  check whether `fetch` missed a file the gate now reads. Add it there. A new Git command listing old objects needs
+  "On-demand fetches" usually reads 0, even for a source edit. When a change both deletes and adds files, the
+  overall comparison may download old files, pictures included, in one batch to look for renames. Looking up
+  each commit's parents skips that search. Five drawing replacements needed one download in all, down from five.
+  For other downloads, check whether `fetch` missed a file the gate now reads. Add it there.
+  A new Git command listing old objects needs
   `--missing=print` or it may download every old picture one at a time.
   Adding or moving a walk picture used to cost up to 50 extra seconds. Git checked each old file's availability.
   The gate now lists the ids directly from the history, including pictures deleted since.
   GitHub runs the full self-test on every pull request and push to `main` with
   `node raptor-port/scripts/docsize-selftest.mjs --parts 4`. Each part takes every fourth case.
-  The job fails if a part fails, reports nothing, has no cases or disagrees on the total.
-  Every case number must appear exactly once. Without `--parts` the script runs in one process.
-  Run individual cases on the PC. Give each new rule its own cases.
+  Each part must run cases, exit cleanly and send one valid report. The totals must agree. Every case must run
+  exactly once and pass. A skip fails the job. Without `--parts` the single process announces skips and continues.
+  Give each new rule its own cases. GitHub's run proves changes to the check's own scripts.
+  On the PC the whole self-test is a heavy check. Start it through `gatelock.mjs exec` (see `shipping-steps.md`,
+  “The checks”) in the background without wrapping it in `timeout`. A limit that kills a program a case started
+  makes the run look broken. Exit code 124 comes from the time limit.
   For when a notes-only pull request may merge by itself and when his "merge live" is needed, follow
   `.claude/rules/shipping.md` §"Push" and "merge live" (D4063, D4230).
 - **Before joining branches**, check mergeability if runs are absent. Compare all new ruling numbers on

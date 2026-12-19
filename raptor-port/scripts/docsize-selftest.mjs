@@ -113,6 +113,7 @@ if (option === '--parts') {
   await runParts(+number)
 }
 const worker = option === '--part'
+if (option !== undefined && !worker) throw new Error(`Unknown option: ${option}. Use --parts or no arguments.`)
 if (worker && !process.send) throw new Error('Use --parts to start the whole self-test.')
 let total = 0
 const ran = []
@@ -123,8 +124,15 @@ function take() {
   return !worker || (total - 1) % +size === +number - 1
 }
 function result(line) {
-  ran.push(total)
   console.log(line)
+  if (!line.startsWith('SKIP ')) ran.push(total)
+}
+// Only a program that exited can have refused the change as expected.
+function runCase(...args) {
+  const r = spawnSync(...args)
+  if (r.error) throw r.error
+  if (r.signal || r.status === null) throw new Error(`${args[0]} stopped without an exit code (${r.signal ?? 'unknown cause'})`)
+  return r
 }
 // Some tables compute the answer as they build each row. Do that only in its own part.
 function direct(label, cases) {
@@ -180,7 +188,7 @@ function scenario(name, expectFail, mutate, { mustSay, base: baseOverride, env =
   try {
     mutate(ctx)
     // a base may be named after the repo is built (a function of it): the walk-picture cases measure from a later commit
-    const r = spawnSync(process.execPath, ['raptor-port/scripts/docsize.mjs'], { cwd: dir, encoding: 'utf8', env: { ...process.env, DOCSGUARD_BASE: typeof baseOverride === 'function' ? baseOverride(ctx) : (baseOverride ?? base), DOCSGUARD_ALLOW: '', ...env } })
+    const r = runCase(process.execPath, ['raptor-port/scripts/docsize.mjs'], { cwd: dir, encoding: 'utf8', env: { ...process.env, DOCSGUARD_BASE: typeof baseOverride === 'function' ? baseOverride(ctx) : (baseOverride ?? base), DOCSGUARD_ALLOW: '', ...env } })
     const out = r.stdout + r.stderr
     const didFail = r.status !== 0
     const said = !mustSay || out.includes(mustSay)
@@ -463,7 +471,7 @@ function mover(name, expectOk, { live, prep, node, args, check }) {
   const ctx = makeRepo(live)
   try {
     if (prep) prep(ctx)
-    const r = spawnSync(process.execPath, [...(node ? node(ctx) : []), 'raptor-port/scripts/backlog-archive.mjs', ...args], { cwd: ctx.dir, encoding: 'utf8' })
+    const r = runCase(process.execPath, [...(node ? node(ctx) : []), 'raptor-port/scripts/backlog-archive.mjs', ...args], { cwd: ctx.dir, encoding: 'utf8' })
     const why = check ? check(ctx, r) : ''
     const ok = (r.status === 0) === expectOk && !why
     if (!ok) failed++
@@ -481,7 +489,7 @@ mover('a clean move', true, { args: ['CHARLIE', '--homes', 'docs/home.md'], chec
 mover('no --homes', false, { args: ['CHARLIE'], check: c => has(c, 'OUTSTANDING.md', '[CHARLIE]') ? '' : 'moved anyway' })
 /* two items archived the same day to the same home — each note names its item, so the doubled-body check has
    nothing to refuse (found 24 Sep 26: the second move was refused and put back) */
-mover('two items to the same home on the same day', true, { prep: c => { c.write('raptor-port/docs/superpowers/specs/facts.md', 'Where the facts of CHARLIE and of BRAVO now live.\n'); const r = spawnSync(process.execPath, ['raptor-port/scripts/backlog-archive.mjs', 'CHARLIE', '--homes', 'raptor-port/docs/superpowers/specs/facts.md'], { cwd: c.dir, encoding: 'utf8' }); if (r.status !== 0) throw new Error('the first move failed: ' + r.stderr) }, args: ['BRAVO', '--homes', 'raptor-port/docs/superpowers/specs/facts.md'], check: c =>
+mover('two items to the same home on the same day', true, { prep: c => { c.write('raptor-port/docs/superpowers/specs/facts.md', 'Where the facts of CHARLIE and of BRAVO now live.\n'); const r = runCase(process.execPath, ['raptor-port/scripts/backlog-archive.mjs', 'CHARLIE', '--homes', 'raptor-port/docs/superpowers/specs/facts.md'], { cwd: c.dir, encoding: 'utf8' }); if (r.status !== 0) throw new Error('the first move failed: ' + r.stderr) }, args: ['BRAVO', '--homes', 'raptor-port/docs/superpowers/specs/facts.md'], check: c =>
   has(c, 'OUTSTANDING.md', '[BRAVO]') ? 'BRAVO is still in the backlog' : !has(c, 'OUTSTANDING-ARCHIVE.md', '([BRAVO]). Forward facts') ? 'the note does not name BRAVO' : '' })
 mover('a home that shows nothing was written there', false, { prep: c => { c.write('raptor-port/docs/superpowers/specs/other.md', 'unrelated\n'); c.commit('other') }, args: ['CHARLIE', '--homes', 'raptor-port/docs/superpowers/specs/other.md'] })
 mover('a duplicate id', false, { live: LIVE0 + '\n' + item('CHARLIE', 1).replace('Line 1 of CHARLIE', 'A second CHARLIE'), args: ['CHARLIE', '--homes', 'docs/home.md'], check: (c, r) => /heads 2 items/.test(r.stderr) ? '' : 'wrong reason' })
@@ -590,7 +598,7 @@ mover('--short-text gives the short line for a row whose heading cannot serve', 
   !has(c, AREA, '| D9 | 22 Sep 26 | Nine means one, two and three. |') ? 'the given line was not used' : !has(c, FULL, '**Three things:**') ? 'the full row did not arrive' : '' })
 mover('--rulings refreshes a change tail from the full row\'s marks', true, { prep: c => { c.edit(FULL, t => t.replace('| D1 | 21 Sep 26 | a | **Rule a.** a |', '| D1 | 21 Sep 26 | a | **— NARROWED 22 Sep 26 BY D2: only b.** **Rule a.** a |')) }, args: ['--rulings'], check: c =>
   !has(c, AREA, shortRow('D1', 'a', ' — changed by D2')) ? 'the tail was not written' : '' })
-mover('--rulings a second time changes nothing', true, { prep: c => { c.edit(AREA, t => topOf(t, newFull('D9', '**Nine is the rule.**'))); const r = spawnSync(process.execPath, ['raptor-port/scripts/backlog-archive.mjs', '--rulings'], { cwd: c.dir, encoding: 'utf8' }); if (r.status !== 0) throw new Error('first run failed: ' + r.stderr); c.commit('converted'); c.snap = [c.read(AREA), c.read(FULL), c.read('DECISIONS.md')] }, args: ['--rulings'], check: c =>
+mover('--rulings a second time changes nothing', true, { prep: c => { c.edit(AREA, t => topOf(t, newFull('D9', '**Nine is the rule.**'))); const r = runCase(process.execPath, ['raptor-port/scripts/backlog-archive.mjs', '--rulings'], { cwd: c.dir, encoding: 'utf8' }); if (r.status !== 0) throw new Error('first run failed: ' + r.stderr); c.commit('converted'); c.snap = [c.read(AREA), c.read(FULL), c.read('DECISIONS.md')] }, args: ['--rulings'], check: c =>
   [c.read(AREA), c.read(FULL), c.read('DECISIONS.md')].join('\0') !== c.snap.join('\0') ? 'the second run changed a file' : '' })
 mover('--rulings converts an area file still in the old layout, header and all', true, { prep: c => { c.write(AREA, AREA_OLD); rmSync(join(c.dir, FULL)); c.commit('old layout') }, args: ['--rulings'], check: c =>
   !c.read(AREA).includes('| # | Date | The rule |\n|---|---|---|\n' + shortRow('D2', 'b') + '\n' + shortRow('D1', 'a') + '\n') ? 'the area table is not the short table, in order'
@@ -648,7 +656,7 @@ function mergeRulings(name, expectOk, { oldSide, newSide, mergeInto, check }) {
   if (!take()) return
   const ctx = makeRepo()
   const g = (...a) => execFileSync('git', a, { cwd: ctx.dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
-  const run = (...a) => spawnSync(process.execPath, ['raptor-port/scripts/backlog-archive.mjs', ...a], { cwd: ctx.dir, encoding: 'utf8' })
+  const run = (...a) => runCase(process.execPath, ['raptor-port/scripts/backlog-archive.mjs', ...a], { cwd: ctx.dir, encoding: 'utf8' })
   try {
     ctx.write(AREA, AREA_OLD); rmSync(join(ctx.dir, FULL)); ctx.commit('the old layout — the merge base')
     g('checkout', '-q', '-b', 'old'); oldSide(ctx); ctx.commit('the old-layout branch')
@@ -696,7 +704,7 @@ function mergeScenario(name, expectFail, build, mustSay) {
   const g = (...a) => execFileSync('git', a, { cwd: ctx.dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
   try {
     build(ctx, g)
-    const r = spawnSync(process.execPath, ['raptor-port/scripts/docsize.mjs'], { cwd: ctx.dir, encoding: 'utf8', env: { ...process.env, DOCSGUARD_BASE: '', DOCSGUARD_ALLOW: '' } })
+    const r = runCase(process.execPath, ['raptor-port/scripts/docsize.mjs'], { cwd: ctx.dir, encoding: 'utf8', env: { ...process.env, DOCSGUARD_BASE: '', DOCSGUARD_ALLOW: '' } })
     const out = r.stdout + r.stderr, didFail = r.status !== 0, said = !mustSay || out.includes(mustSay)
     const ok = didFail === expectFail && said
     if (!ok) failed++
@@ -880,7 +888,7 @@ mover('a live copy of a retired ruling (the same text) is dropped, not archived 
   has(c, FULL, '| D0 |') || has(c, AREA, '| D0 |') ? 'the live copy stayed' : c.read('DECISIONS-ARCHIVE.md').split('| D0 |').length !== 2 ? 'D0 is in the archive other than once' : '' })
 mover('an old-layout file holding a marked row converts in ONE run — a second changes nothing (Fable F11)', true, { prep: c => { c.write(AREA, AREA_OLD.replace('| D1 | 21 Sep 26 | a |', '| D1 | 21 Sep 26 | **SPENT 22 Sep 26 — used.** a |')); rmSync(join(c.dir, FULL)); setMap(c, 'DECISIONS-ARCHIVE.md', 'D0'); c.commit('old layout, one row spent') }, args: ['--rulings'], check: c => {
   if (!c.read(AREA).includes('| # | Date | The rule |')) return 'the header was not rewritten in the first run'
-  const snap = [c.read(AREA), c.read(FULL)].join('\0'); const r = spawnSync(process.execPath, ['raptor-port/scripts/backlog-archive.mjs', '--rulings'], { cwd: c.dir, encoding: 'utf8' })
+  const snap = [c.read(AREA), c.read(FULL)].join('\0'); const r = runCase(process.execPath, ['raptor-port/scripts/backlog-archive.mjs', '--rulings'], { cwd: c.dir, encoding: 'utf8' })
   return r.status !== 0 ? 'the second run failed' : [c.read(AREA), c.read(FULL)].join('\0') !== snap ? 'the second run changed a file' : '' } })
 mover('--rulings: the SECOND write failing puts every file back and removes what it created (Astra 5)', false, { prep: c => { c.write(AREA, AREA_OLD); rmSync(join(c.dir, FULL)); c.commit('old layout'); c.snap = [c.read(AREA), c.read('DECISIONS.md')]; c.write('fail-second-rename.mjs', FAIL_SECOND_RENAME) }, node: c => ['--import', pathToFileURL(join(c.dir, 'fail-second-rename.mjs')).href], args: ['--rulings'], check: (c, r) =>
   [c.read(AREA), c.read('DECISIONS.md')].join('\0') !== c.snap.join('\0') ? 'a file was not put back' : existsSync(join(c.dir, FULL)) ? 'the full-text file it created is still there' : existsSync(join(c.dir, AREA) + '.docmove-tmp') ? 'a temporary copy was left' : !/put back/.test(r.stderr) ? 'did not say so' : '' })
@@ -934,7 +942,7 @@ if (take()) {
     g('checkout', '-q', '-b', 'feature'); addBoth(ctx, 'D9', 'z'); ctx.commit('file D9')
     ctx.edit(FULL, t => dropD(t, 'D9')); ctx.edit(AREA, t => dropD(t, 'D9')); setMap(ctx, AREA, 'D2, D1'); ctx.commit('drop D9')
     ctx.edit('docs/home.md', t => t + 'unrelated\n'); ctx.commit('unrelated')
-    const r = spawnSync(process.execPath, ['raptor-port/scripts/docsize.mjs'], { cwd: ctx.dir, encoding: 'utf8', env: { ...process.env, DOCSGUARD_BASE: 'not-a-commit', DOCSGUARD_ALLOW: '' } })
+    const r = runCase(process.execPath, ['raptor-port/scripts/docsize.mjs'], { cwd: ctx.dir, encoding: 'utf8', env: { ...process.env, DOCSGUARD_BASE: 'not-a-commit', DOCSGUARD_ALLOW: '' } })
     const ok = r.status !== 0 && (r.stdout + r.stderr).includes('D9 is GONE')
     if (!ok) failed++
     result(`${ok ? 'PASS' : 'MISS'}  an unusable DOCSGUARD_BASE still catches a ruling dropped two commits back (Astra 4)`)
@@ -946,7 +954,7 @@ function gitRulings(name, expectOk, build, check) {
   if (!take()) return
   const ctx = makeRepo()
   const g = (...a) => execFileSync('git', a, { cwd: ctx.dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
-  const run = (...a) => spawnSync(process.execPath, ['raptor-port/scripts/backlog-archive.mjs', ...a], { cwd: ctx.dir, encoding: 'utf8' })
+  const run = (...a) => runCase(process.execPath, ['raptor-port/scripts/backlog-archive.mjs', ...a], { cwd: ctx.dir, encoding: 'utf8' })
   try {
     const r = build(ctx, g, run)
     const why = check(ctx, r)
@@ -1413,7 +1421,7 @@ scenario("the same branch checked before its push (no base given: its fork point
 scenario('a .gitignore left in a merge conflict', true, c => {
   c.git('switch', '-q', '-c', 'older'); c.write('.gitignore', 'dist-older/\n'); c.commit('older ignores')
   c.git('switch', '-q', 'main'); c.write('.gitignore', PIC_RULE); c.commit('the rule')
-  c.git('switch', '-q', 'older'); spawnSync('git', ['merge', '--no-edit', 'main'], { cwd: c.dir })
+  c.git('switch', '-q', 'older'); runCase('git', ['merge', '--no-edit', 'main'], { cwd: c.dir })
 }, { mustSay: 'merge conflict' })
 scenario('a new picture forced in while making a merge', true, c => { olderBranch(c); c.git('merge', '-q', '--no-commit', '--no-ff', 'older'); c.write('raptor-port/docs/img/handpass/2026-12-07-x/m.png', 'new'); c.git('add', '-f', '--', 'raptor-port/docs/img/handpass/2026-12-07-x/m.png'); c.git('commit', '-q', '--no-edit') }, { mustSay: SAID })
 
@@ -1479,7 +1487,7 @@ function hook(name, expect, { prep, input }) {
   const ctx = makeRepo()
   try {
     if (prep) prep(ctx)
-    const r = spawnSync('bash', [HOOK], { input, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: ctx.dir } })
+    const r = runCase('bash', [HOOK], { input, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: ctx.dir } })
     const ok = r.status === expect
     if (!ok) failed++
     result(`${ok ? 'PASS' : 'MISS'}  hook: ${name} — expected exit ${expect}, got ${r.status}`)
