@@ -1,0 +1,73 @@
+// @vitest-environment jsdom
+import { expect, it, vi } from 'vitest'
+import { act, createElement } from 'react'
+import { createRoot } from 'react-dom/client'
+import { INPUTS } from '../engine/inputs'
+import { settleWorld } from '../test-support/world'
+import { OilDayList } from '../ui/OilDayList'
+import { oilOpenOn } from '../leavewar/sync'
+import { ACCT, PID, signInAs, useMsqWorld } from '../test-support/msq-world'
+import { fileStraight, holidayAdd, worldUnit } from '../leavewar/state/store'
+import { enterSquadron, notify } from '../state/store'
+import { setGrant } from '../state/units'
+import { NOTICES, noticeLive, noticeSpan } from '../state/notices'
+import { commitInput, draftOf } from '../ui/inputedit'
+import { OILLIST, setOilList } from '../ui/pops'
+import { globalUndo, globalRedo } from '../undo'
+
+useMsqWorld()
+async function press(id: string) {
+  const button = document.querySelector<HTMLButtonElement>(`[data-testid="${id}"]`)
+  expect(button, id).toBeTruthy()
+  await act(async () => { button!.click() })
+}
+
+it('D2201, D2197, D782, D804 — a 149 filing stays with 149 despite a live 142 holiday notice', async () => {
+  signInAs('saber')
+  expect(setGrant(ACCT.hunter, 'u149', 'admin', PID.hunter).ok).toBe(true)
+  INPUTS.length = 0
+  settleWorld()
+  for (const [admin, day] of [['hunter', 17], ['saber', 16]] as const) {
+    signInAs(admin)
+    enterSquadron('u142')
+    notify()
+    const date = `2026-07-${day}`
+    const holiday = (name: string) => {
+      expect(holidayAdd({ kind: 'ph', name, from: date, to: date }).ok).toBe(true)
+      setOilList(null)
+    }
+    const draft = draftOf({ person: PID.ranger, type: 'Duty', date: `Jul ${day}`, yr: 2026, allday: true, remarks: '' })
+    expect(commitInput(null, draft, [PID.ranger])).toBe(true)
+    holiday(`142 holiday ${day}`)
+    enterSquadron('u149')
+    notify()
+    expect(worldUnit()).toBe('u149')
+    holiday(`149 holiday ${day}`)
+    if (admin === 'saber') NOTICES.reverse()
+    expect(NOTICES.some(n => n.to === PID[admin] && noticeSpan(n)?.u === 'u142' && n.name === `142 holiday ${day}` && noticeLive(n))).toBe(true)
+    const people = [PID.kestrel, PID.osprey]
+    expect(fileStraight(people.map(personId => ({ personId, date })), 'CSE').done).toBe(2)
+    expect(OILLIST).toMatchObject({ from: date, to: date })
+    const ids = ['u142', 'u149'].map(unit => oilOpenOn(date, date, unit).map(o => o.iid))
+    expect(ids.map(group => group.length)).toEqual([1, 2])
+    const yes = () => ids.map(group => group.filter(id => Number(INPUTS.find(r => r.iid === id)?.oil?.[date]) > 0).length)
+    expect(yes()).toEqual([0, 0])
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+    const host = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(host)
+    try {
+      await act(async () => { root.render(createElement(OilDayList)) })
+      await press('odl-yesall')
+      await press('odl-save')
+    } finally {
+      await act(async () => root.unmount())
+      host.remove()
+      vi.unstubAllGlobals()
+    }
+    expect.soft(yes(), 'Yes answers saved in [142, 149]').toEqual([0, 2])
+    expect(globalUndo().ok).toBe(true)
+    expect(yes()).toEqual([0, 0])
+    expect(globalRedo().ok).toBe(true)
+    expect.soft(yes(), 'Yes answers restored in [142, 149]').toEqual([0, 2])
+  }
+})

@@ -4411,9 +4411,11 @@ D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`
 - **"The man himself" is an input's ONE person, with nobody and nothing beside him** (`inputs.ts onlyNamed`): the only
   named person beside ALL AVAIL does not change the input for everyone — he reads it and may take himself out
   (reading R19).
-- **The filer** changes it for everyone while every entry of its list was put in by him (`filedWhole`); once a
-  scheduler has put someone in, changing it for everyone is the scheduler's (D755 (3)) and the window says so
-  (`ui/inputedit.tsx sharedRefusal`). `byAfterLeaving` is the one body for who filed it after its filer takes himself
+- **The filer** changes it for everyone while every entry of its list was put in by him (`filedWhole`); he is to keep
+  changing and deleting it after a scheduler has put someone in, a member's delete first warning him who it removes,
+  with a "take only me out" choice, and the scheduler told (D4239, to build — until then the app keeps the old rule:
+  from then on changing it for everyone is the scheduler's, D755 (3), and the window says so,
+  `ui/inputedit.tsx sharedRefusal`). `byAfterLeaving` is the one body for who filed it after its filer takes himself
   out — it passes to whoever put in the newest entry that is not the filer's own. The only person of an input someone
   else filed may add people to it, and is its filer from then on (`takesOn`); a hand-over to another person by a
   member is refused.
