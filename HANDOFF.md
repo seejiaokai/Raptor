@@ -20,6 +20,18 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/docs-guard-light-download-482-64c7b6 -->
+### CHAT 482 — the document check's lighter download (pull request 1017) — written 20 Dec 26 — verify before use
+- **Where it started:** his ask to chat 481 on 19 Dec 26 to start the lighter download now; his "After u are done, merge live" the same evening.
+- **Built:** GitHub's document check no longer downloads old file contents or pictures: about 13 seconds instead of 197 to 510, the whole check about 3 minutes instead of 6 to 12. It refuses a failed read instead of taking it for an absent file. Old and new gave the same answers on 41 of 41 cases, 12 of them on the final check: `raptor-port/docs/superpowers/briefs/2026-12-20-docs-guard-light-download.md`. How it works: `raptor-port/docs/gates-and-deploy.md`, "The Docs guard's time limit".
+- **If the check goes red at "Check every history read" or says "Git read failed":** a download failed, not a lost record; re-run the job once.
+- **Left:** in [DOCS-GUARD-SELFTEST-TIME] (the 15-minute limit, the self-test's time, four small leftovers) and [DOCS-GUARD-REQUIRED] (his click on GitHub).
+- **Branch:** `claude/docs-guard-light-download-482-64c7b6`, done once 1017 is live. Nothing running.
+- **Gates:** GitHub's run on the pull request, the full set.
+- **Open questions for him:** none now; [DOCS-GUARD-REQUIRED] after a week.
+- **Opening line:** none — nothing to continue.
+- **Rulings:** D4246, a one-off, recorded and spent · **Walk:** none — no app change · **Reads owed:** none · **Next chat number:** 483 · **Next free ruling:** D4247 (D4242–D4244 held) · **Model:** Opus 5.5 hosting (high); Astra built (high); Astra, Fable and Opus read (high)
+<!-- /now -->
 <!-- now:claude/astra-look-back-386 -->
 ### CHAT 480 (after 389 and 479) — the Astra look-back's records brought to `main` (pull request 975); next, pull request 840's bug check — written 19 Dec 26 — verify before use
 - **Where it started:** his "Go. For job 1 & 2" (19 Dec 26): job 1 this branch, job 2 pull request 840 (the hidden `?timing` readout — its state is chat 475's block on `claude/app-speed-readout-161`).
