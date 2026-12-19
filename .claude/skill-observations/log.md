@@ -530,3 +530,56 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** Chat 474's opening line said: switch to the branch; if another checkout holds it, `git worktree add <new folder> <branch>`. The branch was held by chat 474's own (idle, clean) checkout, and git refuses to check one branch out in two worktrees, so the fallback could never run. Releasing it there (`git -C <old checkout> switch --detach`) was refused by the permission check as an action on another chat's folder. The new chat worked on a detached copy of the same commit instead, pushing to the branch by name.
 **Suggested improvement:** In session-handoff's last step, the outgoing chat releases its own branch (`git switch --detach` in its own checkout) before it ends, as doc-structure's "the outgoing chat releases its branch as its last step" already requires; and the opening line's fallback becomes `git worktree add --detach <folder> origin/<branch>`, pushing with `git push origin HEAD:refs/heads/<branch>`, never `worktree add <folder> <branch>`.
 **Principle:** A fallback step in a handoff must be one that can succeed in the very situation it is written for; release a shared resource from the side that holds it, before leaving.
+
+### Observation 1569: bringing main in that touches app code — a size-limit raise must go in its own commit
+
+**Status:** OPEN
+**Date:** 19 Dec 26
+**Session context:** chat 476 — bringing main into pull request 1002 (notes and rules only) before merging it on his "merge live"
+**Skill:** New skill candidate: bring-main-in (the records-merge and rulings-merge steps of shipping-steps.md step 2)
+**Type:** open-source
+**Phase/Area:** settling a clash in the document check's size-limit list during a merge of the main line
+
+**Issue:** both sides had raised the same page's size limit, so the merge clashed in the size-check script. Settling the clash with a new, higher limit inside the merge commit failed the document check: the merge also carried main's app-code changes, and the check refuses a size-limit change in any commit that touches app code. The fix was to take main's version of the script in the merge commit, then raise the limit in a second, documents-only commit. Nothing in the step-2 instructions or records-merge's output says this; records-merge leaves the script "yours to settle" without the hint (numbering checked past 1568 on every branch).
+**Suggested improvement:** records-merge.mjs, when it leaves the size-check script unsettled, prints: "take main's side here, then raise any limit in its own commit after the merge"; and shipping-steps.md step 2 says the same in one line.
+**Principle:** when a guard forbids mixing two kinds of change in one commit, a merge commit counts as carrying everything from the other side; settle in the merge only what is needed to merge, and make deliberate changes in a commit of their own.
+
+### Observation 1570: merging into the main line without checking what it does to the other open branches
+
+**Status:** OPEN
+**Date:** 19 Dec 26
+**Session context:** chat 476 — merging pull request 1002 (rule text and records only) after bringing main in
+**Skill:** New skill candidate: bring-main-in (with the four merge steps of shipping-steps.md)
+**Type:** open-source
+**Phase/Area:** the moment between "the branch is level with main" and the merge itself
+
+**Issue:** the four merge steps check only this branch against main. The written rule to tell any open chat whose branch changes the same files (shipping-steps.md §The checks) was not run before the merge, only afterwards when he asked. A trial merge of each open pull request against the new main showed the merge gave one live chat's pull request two new clashes (the rulings map and the handoff file) that it did not have before. Both are settled by the records scripts, so the cost was small, but the other chat learnt of them only after the fact. Separately, a blind read of the merged files found that the merge had broken a pointer in the newly added rule line: the line named a bullet by its opening words, and main had reworded that bullet. Neither side was wrong alone; only the combination was.
+**Suggested improvement:** add to merge step 2: "Before merging, run `git merge-tree --write-tree --name-only` of the new main against each open pull request's branch, compare with the same against main now, and message each chat that gains a clash." And to the settle step: "after bringing main in, search the result for every quoted phrase this branch's new lines point to (a bullet's opening words, a heading) and check each still exists."
+**Principle:** a merge is checked for what it does to its neighbours as well as to itself; and a reference by quoted wording can break when only the other side changed, so check every such pointer in the combined result, not in either side alone.
+- 19 Dec 26, chat 476: on his "ok", both suggestions are filed as candidate checks, not written steps (his D4235), in `OUTSTANDING.md` [CHECKS-NOT-RULES] ("Two more candidates", (a) and (b)); the review weighs the note against that item.
+
+### Observation 1571: A merge helper still checking in the background undid its own result after the commit
+
+**Status:** OPEN
+**Date:** 19 Dec 26
+**Session context:** chat 477, bringing `main` into a branch with `records-merge.mjs`
+**Skill:** using-git-worktrees (or the merge steps in `shipping-steps.md`)
+**Type:** internal
+**Phase/Area:** settling a stopped merge
+
+**Issue:** The settle script wrote a clean `HANDOFF.md`, then ran its document check. The shell's two-minute limit moved it to the background; the file looked settled, so the merge was committed. The check then failed (it compared against the branch's old starting point) and the script put the clash marks back into the working copy and the index. The commit itself was clean, and restoring the file from it settled it.
+**Suggested improvement:** The merge steps say: wait for the settle script's own exit before `git add` or a commit, and run it in the background from the start. The script could also print "still checking, do not commit" before its check, and leave the files alone if the merge has been committed meanwhile.
+**Principle:** A tool that can roll back its own output is not finished when its output looks right; commit only on its exit code.
+
+### Observation 1572: Blind readers get a copy with the writer's files physically left out
+
+**Status:** OPEN
+**Date:** 19 Dec 26
+**Session context:** chat 477, two blind reads of a rules change
+**Skill:** requesting-code-review
+**Type:** open-source
+**Phase/Area:** preparing a blind read
+
+**Issue:** In the step before, a reader told not to open the writer's report still met it in a search and had to throw its read away. This time each reader had its own exported copy, as two commits (before, after), with the writer's files and the host's handoff block left out; neither reader reported any exposure. Git's automatic housekeeping failed in the fresh copies until it was switched off there, and "open nothing under the job's folder" had to exempt the copy itself.
+**Suggested improvement:** Make the copy script a committed one (`mkcopy.sh` of this job is a start): base commit, change commit, named files left out, housekeeping off, the brief's paths filled in.
+**Principle:** Enforce blindness by what the reader can reach, not by asking it not to look.
