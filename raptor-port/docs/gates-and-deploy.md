@@ -389,6 +389,7 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   download the deleted files once, in one batch, to look for renames. That includes pictures. For other downloads,
   check whether `fetch` missed a file the gate now reads. Add it there. A new Git command listing old objects needs
   `--missing=print` or it may download every old picture one at a time.
+  Adding or moving a walk picture can make the check up to 50 seconds slower, with nothing downloaded.
   The Docs guard (`docs-guard.yml`) still runs on every PR and every push to `main`, and runs the document check's
   self-test — so a change to that check's own scripts runs `node raptor-port/scripts/docsize-selftest.mjs` (10 to 20
   minutes, in the background with no `timeout` around it: a limit that kills a case's child check reads as that case

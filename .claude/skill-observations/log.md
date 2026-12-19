@@ -505,3 +505,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** In the step before, a reader told not to open the writer's report still met it in a search and had to throw its read away. This time each reader had its own exported copy, as two commits (before, after), with the writer's files and the host's handoff block left out; neither reader reported any exposure. Git's automatic housekeeping failed in the fresh copies until it was switched off there, and "open nothing under the job's folder" had to exempt the copy itself.
 **Suggested improvement:** Make the copy script a committed one (`mkcopy.sh` of this job is a start): base commit, change commit, named files left out, housekeeping off, the brief's paths filled in.
 **Principle:** Enforce blindness by what the reader can reach, not by asking it not to look.
+
+### Observation 1576: A side-by-side proof must hold a case for every kind of read, and one with the safety net off
+
+**Status:** OPEN
+**Date:** 20 Dec 26
+**Session context:** chat 482, a check's download made lighter, old and new run side by side
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** proving a replacement gives the same answers
+
+**Issue:** The first comparison matched on 39 rows and looked complete, yet none of the 12 replayed changes touched the kind of file whose contents the new way must fetch while it runs, so that path had never run for real; a blind reader saw it, the host had not. The same run's "connection lost" case showed the check passing a destroyed record, because it took a failed read for an absent file.
+**Suggested improvement:** Before such a run, list each kind of read the new way changes and name the row that exercises it; add one row with any warm-up step left out, and one with the source cut off. When a program starts reading something it may not hold, search it for every place a failed read becomes "nothing there".
+**Principle:** Matching answers prove only the paths the cases took; a replacement's proof starts from the list of what changed underneath, not from a sample of past inputs.
