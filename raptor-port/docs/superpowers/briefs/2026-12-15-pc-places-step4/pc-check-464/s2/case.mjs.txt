@@ -1,0 +1,264 @@
+import {existsSync,mkdirSync,writeFileSync,renameSync} from 'node:fs'
+import {setTimeout as wait} from 'node:timers/promises'
+import * as trial from '../s/trial.mjs'
+import {active,baseline,bounded,clean,gone,here,identity,lines,names,otherPorts,ps,read,registrations,
+  release,same,snapshot,stopRoots,survivors} from './support.mjs'
+import {timeline} from './timeline.mjs'
+export const {R,S,COPY}=trial
+export const dash='\u2014', gl='scripts/gatelock.mjs', unit='test -- src/engine/keys.test.ts'
+export const install='run pc -- install --dry-run --ignore-scripts --no-audit --no-fund'
+export const tick=(tag,sec,result=0,...args)=>['node',S+'/tick.mjs',tag,String(sec),String(result),...args]
+export const paused=['--require',S+'/pause-registration.cjs',gl,'exec','trial-A '+dash+' starting','--',...tick('starting',25)]
+export function variant(...choices) {
+  const v=process.argv[2]??choices[0]
+  if (!choices.includes(v)) throw Error('Choose '+choices.join(' | '))
+  return v
+}
+export const label=(copy,what)=>(copy==='B'?'pcB':'trial-A')+' '+dash+' '+what
+export const full=()=>process.argv.includes('--full')
+export const drain=/Waiting for browsers and light jobs to finish/
+export const free=/WAIT . walk .* waiting for a free place/
+export const powershell='powershell.exe', bash='C:/Program Files/Git/bin/bash.exe'
+export const shellArgs=(v,line)=>v==='bash'?[bash,['-c',line]]:[powershell,['-NoProfile','-Command',line]]
+const fail=msg=>{throw Error(msg)}
+const ctime=()=>new Date().toISOString().slice(11,19).replaceAll(':','')
+async function poll(fn,ms,why) {
+  const until=Date.now()+ms
+  do {
+    const value=fn()
+    if (value) return value
+    await wait(Math.min(150,Math.max(0,until-Date.now())))
+  } while(Date.now()<until)
+  fail(why)
+}
+
+function tools(c,dir,note,guard) {
+  const rec=dir+'/rec/', handles=[], consoles=[], shots=[], launches=[]
+  const log=tag=>clean(read(dir+'/logs/'+tag+'.txt')), events=()=>read(dir+'/events.log')
+  const ticks=tag=>names(dir+'/ticks').filter(n=>n.startsWith(tag+'-') && /^\d+\.txt$/.test(n.slice(tag.length+1)))
+    .flatMap(n=>lines(dir+'/ticks/'+n).map(Number))
+  const register=(tag,pid,kind='root')=>{
+    if (!Number.isInteger(pid)||pid<=0) fail('error no pid for '+tag)
+    const file=rec+'root-'+launches.length
+    writeFileSync(file+'.tmp',JSON.stringify({tag,pid,kind,t:Date.now()}))
+    renameSync(file+'.tmp',file+'.json')
+    launches.push(pid)
+    note('START '+tag+' '+kind+' pid='+pid)
+    return pid
+  }
+  async function gate(name,fn,ms) {
+    const result=await poll(()=>{guard();return fn()},ms,'gate '+name)
+    note('GATE ok '+name+' | '+(typeof result==='object'?JSON.stringify(result):result))
+    return result
+  }
+  const match=(tag,re,sec)=>gate(tag+' '+re,()=>log(tag).match(re)?.[0],sec*1000)
+  const event=(text,sec)=>gate(text,()=>events().split(/\r?\n/).find(l=>l.slice(25).startsWith(text+' ')),sec*1000)
+  const exitLine=tag=>log(tag).match(/^\d{4}-\S+Z EXIT (-?\d+)/m)?.[0]
+  async function act(label,fn) {
+    guard(); note('ACT> '+label)
+    try {const result=await fn(); note('ACT< '+label+' '+result); return result}
+    catch(e) {note('ACT< '+label+' '+e);throw e}
+  }
+  function shot(label) {
+    const file=String(shots.length+1).padStart(2,'0')+'-'+label.replace(/[^\w-]/g,'-')+'.png'
+    const job=(async()=>{
+      try {
+        note('SHOT> '+file)
+        await ps('shot.ps1',dir+'/shots/'+file)
+        if (!existsSync(dir+'/shots/'+file)) fail('file absent')
+        note('SHOT '+file)
+        return file
+      } catch(e) {try {note('SHOT-FAILED '+label+' '+e.message.replace(/\s+/g,' '))} catch {}}
+    })()
+    shots.push(job)
+    return job
+  }
+  async function manualRoot(tag,pid) {
+    const job=(await snapshot(JSON.parse(read(rec+'case.json')).started)).rows.find(p=>p.pid===pid)
+    if (!job || !/gatelock\.mjs"? exec /.test(job.cmd) || !job.cmd.replaceAll('\\','/').includes(S+'/tick.mjs'))
+      fail('gate manual holder')
+    register(tag,pid)
+    const r=await registered(pid)
+    if (!same(r,job)) fail('gate manual identity')
+  }
+  const registered=pid=>gate('registered '+pid,()=>registrations(dir).findLast(r=>r.pid===pid && r.created),5000)
+  async function verify(pid,re) {
+    const r=await registered(pid)
+    const p=(await snapshot(r.created)).rows.find(x=>same(r,x))
+    if (!p || (re && !re.test(p.cmd))) fail('gate identity '+pid)
+    return r
+  }
+  async function press(con,kind='c') {
+    const id=kind==='close'?con.wrapper:con.child
+    await verify(id)
+    const file={close:'closewin2.ps1',cc:'ctrlc2.ps1',c:'../s/ctrlc.ps1',break:'ctrlc2.ps1'}[kind]
+    try {
+      return await act('press '+kind+' '+id,async()=>{
+        const said=await ps(file,id,...(kind==='break'?['break']:[]))
+        if (/ok=False/i.test(said)) fail('gate delivery '+said)
+        return said
+      })
+    } finally {shot('press-'+kind)}
+  }
+  async function killOnly(pid,re) {
+    const r=await verify(pid,re)
+    const result=await act('kill only '+pid,()=>identity(r,'single'))
+    if (['gone','changed'].includes(result)) fail('gate kill target '+result)
+    return result
+  }
+  function ownerCopy(label) {
+    guard()
+    const t0=Date.now()
+    let body
+    try {body=read(dir+'/checks-lock/owner.txt')} catch(e) {body=e.message}
+    writeFileSync(dir+'/owner-'+label+'.txt','t0='+t0+' t1='+Date.now()+'\n'+body)
+    note('OWNER '+label+' '+body.replace(/\r?\n/g,' | '))
+    return body
+  }
+  const mark=label=>note('MARK '+label)
+  async function status(label,copy='A') {
+    guard()
+    const take=json=>bounded(trial.status(copy,c,'status-'+label+(json?'-json':''),json),20000,'status '+label)
+    const plain=await take(false); guard()
+    const raw=await take(true)
+    shot(label)
+    return {plain,raw}
+  }
+  const k={c,dir,rec,manualRoot,log,events,ticks,register,registered,gate,match,event,exitLine,act,shot,press,killOnly,ownerCopy,
+    mark,status,note,handles,consoles,shots,launches,fail,gone,read,names,
+    lastStatus(){try {return JSON.parse(JSON.parse(lines(rec+'status.jsonl').at(-1)).out)} catch {}},
+    pause:async ms=>{await wait(Math.max(0,ms),undefined,{ref:false});guard()},
+    at:(start,sec)=>k.pause(start+sec*1000-Date.now()),
+    settle:(list,ms)=>bounded(Promise.all([].concat(list)),ms,'settle'),
+    gl:(copy,tag,args,extra={})=>k.node(copy,tag,[gl,...args],{extra}),
+    heavy:(copy,tag,sec)=>k.node(copy,tag,[gl,'exec',label(copy,tag),'--',...tick(tag,sec)]),
+    light:(copy,tag,sec)=>k.node(copy,tag,[S+'/light.mjs',tag,String(sec)]),
+    walk:(copy,tag,argv,peak=1)=>k.node(copy,tag,['--import','./scripts/pc-browser.mjs',S+'/walk.mjs',...argv],
+      {extra:{WALK_PORT:'auto',WALK_BROWSERS:peak}}),
+    node:(copy,tag,args,o)=>k.run(copy,tag,process.execPath,args,o),
+    npm:(copy,tag,args,o)=>k.run(copy,tag,'cmd.exe',['/d','/s','/c','npm.cmd '+args],o),
+    run(copy,tag,cmd,args,o) {
+      guard()
+      const h=trial.run(copy,c,tag,cmd,args,o)
+      h.proc.on('error',e=>note('launch '+tag+' '+e))
+      register(tag,h.pid)
+      handles.push(h)
+      return h
+    },
+    bg(copy,tag,cmd,args,kind='bg') {
+      guard()
+      return register(tag,trial.bg(copy,c,tag,cmd,args),kind)
+    },
+    async console(copy,tag,cmd,args,o) {
+      guard()
+      const con=await trial.inConsole(copy,c,tag,cmd,args,o)
+      register(tag,con.conhost,'console'); consoles.push(con)
+      if (con.wrapper) register(tag,con.wrapper,'wrapper')
+      if (!con.child || !con.wrapper) fail('gate CHILD '+tag)
+      register(tag,con.child,'child')
+      return {...con,tag}
+    },
+    exit:(con,sec)=>gate('exit '+con.tag,()=>exitLine(con.tag),sec*1000),
+    closed:(con,sec)=>gate('window gone '+con.tag,()=>gone(con.conhost),sec*1000),
+    async aftermath() {
+      k.repeatProbe=true
+      await status('after')
+      await k.settle(k.gl('A','release-probe',['release']),20000)
+    },
+    async sleeper(raw) {
+      if (!full()) return
+      const last=lastRefresh(raw)
+      if (!last) return note('No last refresh for expiry sleeper')
+      const pid=k.bg('A','expiry',process.execPath,[here+'/expiry.mjs',c,String(last)],'keep')
+      await registered(pid)
+    }
+  }
+  return k
+}
+export function lastRefresh(raw) {
+  for (const l of raw.split(/\r?\n/).reverse()) {
+    try {return Math.max(0,...JSON.parse(l).tickets.map(t=>t.last))} catch {}
+  }
+}
+
+export async function runCase(name,v,{watchdogSec,post10=false,prepare,settleMs=3000},body) {
+  const c=`${name}-${v}-${ctime()}`, dir=R+'/'+c, rec=dir+'/rec/', started=Date.now()
+  const refuse=why=>{console.log('REFUSED '+why);process.exitCode=4;return {code:4,dir}}
+  try {mkdirSync(dir)} catch(e) {return refuse(e)}
+  try {mkdirSync(active)} catch(e) {return refuse(e+' '+names(active)+' '+read(active+'/case'))}
+  writeFileSync(active+'/case',c)
+  for (const sub of ['logs','shots','rec']) mkdirSync(dir+'/'+sub)
+  writeFileSync(rec+'case.json',JSON.stringify({started,pid:process.pid,c}))
+  const note=line=>trial.note(c,String(line).replace(/\r?\n/g,' | '))
+  let invalid='',dirty='',recorder,expired=false
+  const guard=()=>{if(expired) fail('watchdog');if (read(rec+'END')) fail('recorder')}
+  const k=tools(c,dir,note,guard)
+  const problem=e=>{note('INVALID '+e);invalid ||= /^(gate |settle|watchdog|recorder)/.test(e.message)?e.message:'error '+e.message}
+  const attempt=async fn=>{try {await fn()} catch(e) {problem(e)}}
+  try {
+    if (!existsSync(baseline)) writeFileSync(baseline,String(started),{flag:'wx'})
+    const live=await snapshot(Number(read(baseline)))
+    writeFileSync(rec+'before.json',JSON.stringify(live))
+    const keep=names(R).filter(n=>/^(K1-|W4-c-)/.test(n)).flatMap(n=>registrations(R+'/'+n).filter(r=>r.kind==='keep'))
+    const bad=live.rows.filter(p=>p.pid!==process.pid && /raptor-work[\\/]460[\\/]pc|ms-playwright/i.test(p.cmd)
+      && !keep.some(r=>same(r,p)))
+    const listeners=otherPorts(live.ports)
+    if (name!=='Z1' && (bad.length || listeners.length)) throw Error(JSON.stringify({bad,listeners}))
+  } catch(e) {release(c);writeFileSync(dir+'/CASE-END','CASE-END '+c+' refused '+e);return refuse(e)}
+  let abort
+  const interrupted=new Promise((_,reject)=>{abort=()=>reject(Error('error host interrupt'))})
+  const hard=setTimeout(()=>{console.error('DIRTY: cleanup deadline '+c);process.exit(2)},(watchdogSec+180)*1000)
+  try {
+    prepare?.(dir)
+    recorder=k.bg('A','recorder',process.execPath,[here+'/recorder.mjs',dir,COPY.A,String(watchdogSec+120)],'recorder')
+    await poll(()=>read(rec+'READY'),15000,'recorder')
+    note('READY '+c)
+    process.on('SIGINT',abort)
+    process.on('SIGBREAK',abort)
+    await bounded(Promise.race([interrupted,Promise.resolve().then(()=>body(k))]),watchdogSec*1000,'watchdog')
+    guard()
+  } catch(e) {expired=true;problem(e)}
+  finally {
+    if (name!=='S7' || !k.shots.length) k.shot('end')
+    await attempt(async()=>{
+      const deadline=Date.now()+settleMs
+      if (!invalid) await k.settle(k.handles.filter(h=>!h.stopAtEnd),settleMs)
+      while (k.consoles.some(con=>!gone(con.conhost)) && Date.now()<deadline) await wait(150)
+    })
+    await attempt(()=>poll(()=>registrations(dir).length>=k.launches.length,4000,'recorder registry'))
+    await attempt(()=>stopRoots(dir,note,Date.now()+40000,k.shot))
+    if (k.repeatProbe) await attempt(async()=>{
+      await bounded(trial.status('A',c,'after-cleanup'),15000,'settle status')
+      await bounded(trial.status('A',c,'after-cleanup-json',true),15000,'settle status')
+      k.shot('after-cleanup')
+      await bounded(trial.node('A',c,'release-probe-cleanup',[gl,'release']),15000,'settle probe')
+    })
+    await wait(post10?10000:3000)
+    await attempt(()=>bounded(Promise.all(k.shots),16000,'settle pictures'))
+    if (recorder) await attempt(async()=>{
+      writeFileSync(rec+'STOP','stop')
+      await poll(()=>read(rec+'END') && gone(recorder),22000,'recorder')
+      if (read(rec+'errors.jsonl')) fail('recorder')
+    })
+    try {
+      const result=survivors(dir,await snapshot(started))
+      writeFileSync(rec+'survivors.json',JSON.stringify(result))
+      if (result.suspects.length || result.ports.length) dirty=JSON.stringify({suspects:result.suspects,listeners:result.ports})
+    } catch(e) {dirty='cannot check survivors '+e}
+    const ending=()=>`CASE-END ${c} ${dirty?'DIRTY: '+dirty:invalid?'INVALID: '+invalid:'clean'}`
+    await attempt(()=>timeline(dir,ending()))
+    writeFileSync(dir+'/CASE-END',ending()+'\n')
+    for (const h of k.handles) {
+      h.proc.unref()
+      for (const pipe of h.proc.stdio) pipe?.unref?.()
+    }
+    if (!dirty) release(c)
+    process.off('SIGINT',abort)
+    process.off('SIGBREAK',abort)
+    clearTimeout(hard)
+    console.log(ending())
+    process.exitCode=dirty?2:invalid?3:0
+    if (dirty) setTimeout(()=>process.exit(2),1000).unref()
+  }
+  return {dir,code:process.exitCode}
+}

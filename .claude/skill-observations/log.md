@@ -191,3 +191,291 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** The host compared each rewritten rule line only with the short line it replaced and sent two phrases back to the writer as unsourced additions ("for that walk", "and why"). Both were in the rulings' full rows; the short lines had left them out. The revision round cost a writer run and only confirmed the original text.
 **Suggested improvement:** Before flagging a rewritten line's phrase as new, grep the cited rulings' full rows for it (and the fuller guide's matching line). Send back only what neither the old line nor any full row says.
 **Principle:** A short form is a lossy summary: check a restatement against the source it was restated from, not only against the summary it replaces.
+
+### Observation 1392: Re-ask "is this design still worth its weight?" when fix rounds keep finding faults in the machinery itself
+
+**Status:** OPEN
+**Date:** 13 Dec 26
+**Session context:** Chat 391, [PC-PLACES] step 4: Astra's build of the booking system for sharing his PC, read blind three times and fixed three times (renumbered from 1361–1364 when chat 440 brought main in, 16 Dec 26: main's review had moved past them)
+**Skill:** claudex-loop
+**Type:** open-source
+**Phase/Area:** The review and fix loop: when to stop fixing and question the design
+
+**Issue:** A plan written before its measurements was built in full. Three blind read rounds found 46 faults, most of them in machinery that guarded against overload: a queue, leases, a process supervisor, a start-up hook and a compatibility bridge. Each fix round added more machinery, and the next read found faults in that. The measurements taken between planning and building had already shown that overload slowed the work but never spoiled a result. Nobody re-asked whether the machinery was still needed until the owner asked why the build was so complicated. A blind two-reader red team then split on keeping it.
+**Suggested improvement:** In the loop's fix step, after a second round whose findings sit mostly in the protective machinery rather than the feature, add a checkpoint. Re-read the evidence gathered since the plan was approved, and ask the readers one question beside the fault list: would a smaller design meet the requirement? Then red-team the two designs blind before a third fix round.
+**Principle:** When fixes keep generating faults in the same layer, the design is the finding: re-test it against the newest evidence before fixing again.
+
+### Observation 1393: Measuring a guard that wraps every command — run the bare load from a copy without it
+
+**Status:** OPEN
+**Date:** 13 Dec 26
+**Session context:** chat 392, [PC-PLACES] step 4's measurement (full vs simple booking system) (renumbered from 1361–1364 when chat 440 brought main in, 16 Dec 26: main's review had moved past them)
+**Skill:** New skill candidate: measuring-a-shared-guard
+**Type:** open-source
+**Phase/Area:** setting up a load measurement
+
+**Issue:** The branch under test made every build, unit run and browser test book through its own guard, and its builds wait behind the old lock the measurement itself holds. Running the loads from that branch would have measured the guard's queueing, not what the loads do to each other, and holding the lock would have stalled the build timings. The host found it only by reading the guard's code mid-preparation, which cost about 20 minutes.
+**Suggested improvement:** Before writing a load measurement for a change that wraps commands, list which commands the change intercepts and which locks it waits on; run the "what happens physically" loads from a clean copy of the main line, and time the change's own commands separately, without any lock it would wait behind. Write the rule for choosing before the figures come back.
+**Principle:** To measure what a guard protects against, take the guard out of the path; to measure what the guard costs, time it alone — never both in one run.
+
+### Observation 1394: Fix rounds that keep opening edge cases — put the requirement's scope to the owner, with a size estimate
+
+**Status:** OPEN
+**Date:** 14 Dec 26
+**Session context:** chat 392, [PC-PLACES] step 4, three Astra fix rounds on the SIMPLE booking system (renumbered from 1361–1364 when chat 440 brought main in, 16 Dec 26: main's review had moved past them)
+**Skill:** New skill candidate: bounding-a-review-loop
+**Type:** open-source
+**Phase/Area:** deciding what to do after a fix round's read finds new faults
+
+**Issue:** Each blind read closed the main faults but found new edge cases, most of them from one aim: "count every browser, however it is started". The loop only stopped converging once the host named the aim as the source, asked a fresh reviewer for its view and for a size estimate of chasing every case (4–17 hours, new cases still appearing), and put the scope to the owner; he narrowed it ("usual routes counted, the rest known gaps"), and the next round was small and clean.
+**Suggested improvement:** After a second read that finds as many new faults as it closes, group the findings by the requirement that produces them; where one requirement produces most, put its scope to the owner as a choice — the full requirement with a reviewer's size and risk estimate, or a narrower one with the gaps listed — before another fix round. Keep fixing the faults that stall or break work meanwhile.
+**Principle:** A review loop that does not converge is usually measuring an unbounded requirement, not poor fixes; bound the requirement, with the person who owns it, before spending more rounds.
+
+### Observation 1395: A read-only Codex reader's restricted shell can pass for a product fault
+
+**Status:** OPEN
+**Date:** 14 Dec 26
+**Session context:** Chat 393, [PC-PLACES] step 4 — a fresh Astra's blind read (read-only sandbox) of the SIMPLE booking system's simplification round (renumbered from 1361–1364 when chat 440 brought main in, 16 Dec 26: main's review had moved past them)
+**Skill:** New skill candidate: codex-blind-read (the project's codex-guide "When you read")
+**Type:** open-source
+**Phase/Area:** briefing a read-only reader that runs the code's own system calls
+
+**Issue:** The reader rated "critical" a failure of the Windows process-start enquiry, which its read-only sandbox runs under PowerShell's constrained language mode. The same test passed in the builder's workspace-write sandbox and on the host. The finding still pointed at a real hole (a failed identity check retried silently forever), but its severity and reproduction came from the reader's environment, not the PC's.
+**Suggested improvement:** In a read brief for code that shells out (PowerShell, process queries, file locks), tell the reader its sandbox may restrict those calls and ask it to mark any finding that reproduces only there; the host re-runs such a test in the normal session before rating it.
+**Principle:** A reviewer that executes code in a more restricted environment than production must separate "fails here" from "fails there" before calling something critical.
+
+### Observation 1396: Proving a blind read's findings — the reader's own test, verbatim, then read each failure's message
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 440, [PC-PLACES] step 4: reproducing 15 findings of two blind code reads before a planner judged them
+**Skill:** requesting-code-review (the host's step after a review returns)
+**Type:** open-source
+**Phase/Area:** acting on a reviewer's findings — reproduction before judgement
+
+**Issue:** Two readers each supplied failing tests for their findings. Appending all of them verbatim to a scratch copy of the suite file (so they share its helpers) and running them by name pattern took one run; all 15 failed. Only reading each failure's own message showed that every one failed for the reader's stated cause rather than on a harness slip. The planner then rated four of the "critical" ones very rare: their tests inject an exact interleaving or 14 minutes of continuous failure, which a red test cannot show.
+**Suggested improvement:** In the receiving step, add: run each reviewer's own test verbatim from a scratch copy of the suite, deleted after; record per test the failure message and whether it matches the claimed cause; state in the sheet that reproduction proves the path, not its frequency; hand frequency and severity to a separate judge.
+**Principle:** A red test proves a code path exists, not that it matters; check the red is the claimed red, then judge likelihood apart from it.
+
+### Observation 1397: Ruling numbers taken from a stale "next free" line clash with a branch that has not said so yet
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 440, recording his three answers on [PC-PLACES] step 4
+**Skill:** New skill candidate: records-commit (the ruling-recording steps)
+**Type:** internal
+**Phase/Area:** choosing a ruling number; renumbering after a clash
+
+**Issue:** The chat took D4185–D4187 after searching the 80 most recent remote branches; chat 439 had claimed D4185 by message to two chats and pushed it minutes later. Renumbering to D4188 then met two refusals: `backlog-archive.mjs --rulings` restores every file when a number vanishes ("D4185 is GONE"), and the document check fails until the commit carries `Docs-guard-allow: D4185`. The fix was the map edited by hand and the trailer in the commit, as chat 433 had done for D4151.
+**Suggested improvement:** In the recording steps (DECISIONS.md head), before taking a number: also ask the live chats (one ListAgents message) and take the highest of branch search and their replies; and add a "renumbering your own new ruling" step — rename the row, fix every page citation, edit the map line by hand, commit with `Docs-guard-allow: D<old>` and a sentence saying whose the old number is.
+**Principle:** A counter shared by parallel writers needs a claim step that reaches unpushed claims, and a documented undo for when two claims collide.
+
+### Observation 1535: A builder's sandbox makes some tests fail falsely — the order must say so, and the host reruns outside
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** Chat 444, [PC-PLACES] step 4 — GPT-6.3 Astra building pieces of the booking code in its workspace-write sandbox (numbered past 1532, the highest on the other branches when written)
+**Skill:** New skill candidate: astra-build-host (the codex-guide's "When you build" recipe)
+**Type:** open-source
+**Phase/Area:** the work order's checks; the host's verification after each build run
+
+**Issue:** Astra stopped twice on tests that failed only because of its sandbox: Windows refused to let it stop a child process (an interrupt test could not reach its check), and the sandbox passes the browser preload to every command through `NODE_OPTIONS`, so a test that expects to run without the preload failed. Under the stop rule it reported BLOCKED each time; the host reran the suites outside the sandbox and all passed but known, unrelated failures. Two further tests failed on every run because other chats' preview servers held the shared ports they book — failing identically on the old code. Each costs a builder round trip.
+**Suggested improvement:** In the codex-guide's build recipe, step 3 (or the order template): name the sandbox's known side effects (no process kill, inherited preload), tell the builder to report a failure of only that kind as "sandbox only" with its output rather than stop, and have the host rerun the full suites outside the sandbox after every build run, comparing any other failure against the code before the change before it counts.
+**Principle:** When a builder works in a restricted sandbox, its test results are evidence about the sandbox as well as the code; the order names the sandbox's known effects up front, and the host re-proves outside it before a failure blocks or a pass is believed.
+
+### Observation 1536: A builder told "one file per command, stop after 5 minutes waiting for the heavy lock" re-waits for every piece
+
+**Status:** OPEN
+**Date:** 17 Dec 26
+**Session context:** Chat 454, [PC-PLACES] step 4 pieces A–C, built by GPT-6.3 Astra in one run of three pieces
+**Skill:** New skill candidate: astra-work-order (the codex-guide's build recipe and the order template)
+**Type:** open-source
+**Phase/Area:** the work order's "Checks, by file" — the per-piece reruns of the small test files that wait behind another chat's heavy lock
+
+**Issue:** The order told Astra to run three single-file unit checks after each piece, and to stop any still waiting on the PC's heavy lock after 5 minutes. Another chat held the lock for most of the run, so Astra spent about 5 minutes waiting per check per piece (one check marked NOT RUN after piece A), stretching a 2-hour build. The host reran all three outside the sandbox at the end anyway, as the order said it would.
+**Suggested improvement:** In the order template: run the files that wait for the heavy lock once, after the last piece, and only when `gatelock.mjs status` shows the lock free; otherwise mark them NOT RUN at once and leave them to the host, who reruns everything outside the sandbox after each run regardless.
+**Principle:** When a later independent rerun is already guaranteed, a builder's own run of a check that can block on shared resources should be attempted once and skipped quickly, not retried per step.
+
+### Observation 1544: A long live check needs its harness read before each step runs
+
+**Status:** OPEN
+**Date:** 17 Dec 26
+**Session context:** chat 460, the [PC-PLACES] step 4 PC check on the owner's PC (numbered past 1543, the highest on any open branch)
+**Skill:** New skill candidate: live-check-harness
+**Type:** open-source
+**Phase/Area:** writing and running the throwaway scripts that drive a long live check
+
+**Issue:** The host wrote and ran its own step scripts for a two-hour live check with no second reader. Six harness mistakes reached the PC before being caught: a stand-in kept a second browser open and spoiled four rows; a process filter matched a build step and killed a launcher a second too early; a wait loop timed out and the host stopped a batch mid-run; a wildcard listing scanned the whole home folder; a label with a colon broke a folder name; a launcher's output pipe kept the step script blocked until the orphaned command ended, so the waiting behaviour it was meant to test was never observed. Each cost a re-run; the owner noticed the pattern and offered a second model.
+**Suggested improvement:** Before each step script of a live check runs, a fresh reader (another model) reads it blind against the plan's step: what it waits for, what it kills, what its filters match, and whether the observation the step exists for can actually be made. Start launchers that will be killed detached, with their output to a file, so the driver never waits on a pipe the orphan holds.
+**Principle:** A test harness is code too; on a long live check its mistakes cost real time and a reviewer's eye is cheaper than a re-run. Read the harness, not only the product.
+- Met again 17 Dec 26 (chat 464): the three remaining step scripts, read blind by Astra before any ran, were all NOT READY — 24, 20 and 21 findings, most of them false-pass risks (every wait's timeout ignored, event logs read before the jobs judged had finished, an observer frozen by a synchronous press helper, a whole step (Z1) missing). Guard proposed: a live-check step script never runs until a fresh reader's verdict is READY TO RUN; the reader's brief asks above all for false passes.
+
+### Observation 1546: A chat number can be taken by a chat whose title and branch do not show it yet
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** chat 467, taking over [PC-PLACES] step 4 from chat 464's opening line (numbered past 1545, the highest on any open branch)
+**Skill:** session-handoff
+**Type:** internal
+**Phase/Area:** the opening line's "next free number" check
+
+**Issue:** The opening line said to take the next free chat number from main's HANDOFF.md and the live chat titles. Neither showed 466: the chat that had taken it minutes earlier still had an app-made title and no handoff entry. The clash showed only because its work folder D:/raptor-work/466/ already held its files when this chat wrote there; this chat moved its own files to 467 and renamed itself.
+**Suggested improvement:** In the session-handoff skill's opening-line template, add to the number check: "and no folder D:/raptor-work/<n>/ exists yet"; a chat makes its folder as its first write, so the folder is the earliest sign a number is taken.
+**Principle:** When several agents pick ids from a shared sequence, check the place each one writes first, not only the places it announces itself later.
+
+### Observation 1553: A fresh chat folder has no packages, and a baseline run there looks like real failures
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** chat 468, taking over [PC-PLACES] step 4 from chat 467's opening line (numbered past 1546 at first; renumbered from 1547 to 1553 at the merge of main in chat 471, where another chat's 1547 had landed)
+**Skill:** session-handoff
+**Type:** internal
+**Phase/Area:** the opening line and "Pick up here" for a job whose next step runs tests
+
+**Issue:** The app started this chat in a fresh worktree on D with no `raptor-port/node_modules`. The handoff's next step needed the touched test files run, and nothing in the opening line said to install first. The baseline run failed 17 of 317 node tests ("Cannot find package 'playwright'") and every vitest file ("Could not resolve 'vite'"), which reads like real failures until the messages are opened. `npm run pc -- ci` fixed it (no link to the main folder's packages, so the junction trap did not apply).
+**Suggested improvement:** In the session-handoff skill's opening-line template, when the next step runs tests or a build: "if `raptor-port/node_modules` is missing, run `npm run pc -- ci` first (check it is not a link to another folder before any install)".
+**Principle:** Before trusting a baseline, check that the environment has what the tests need; a missing dependency fails loudly but looks like a product failure at a glance.
+
+### Observation 1554: On Windows, a Node stand-in for an orphaned grandchild dies with its Node parent
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** chat 468, [PC-PLACES] step 4's fix for "the test runner outlives the lock after Ctrl-C" (numbered past 1550 at first; renumbered from 1551 to 1554 at the merge of main in chat 471, where another chat's 1551 had landed)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** writing the failing test first — stand-in process trees
+
+**Issue:** The builder's Windows-only test modelled npm → inner shell → test runner with Node stand-ins: the middle Node process started the leaf as an ordinary (non-detached) child and then exited. On Windows, Node puts each non-detached direct child in a job object that ends it when its Node parent exits, so the leaf died with the middle and the test failed for the wrong reason ("the leaf did not survive"); it could never have passed after the fix either. In the real chain the runner is a shell's child, not a Node process's, so it survives. The builder's sandbox hid it (a timeout instead).
+**Suggested improvement:** In the skill's "watch it fail" step, add: check the failure message is the fault's own, not the setup's; and for process-tree tests on Windows, start any stand-in that must outlive its parent through a shell or detached, never as a Node process's plain child.
+**Principle:** A red test proves nothing until its failure message names the fault itself; a stand-in must reproduce the real chain's lifetime rules, not just its shape.
+
+### Observation 1555: "Each new test must fail first" needs an exception for a test that guards unchanged behaviour
+
+**Status:** OPEN
+**Date:** 18 Dec 26
+**Session context:** chat 468, Astra's work order for [PC-PLACES] step 4's fixes
+**Skill:** New skill candidate: codex-work-order (the codex guide's build orders)
+**Type:** internal
+**Phase/Area:** the work order's test-first and stop rules
+
+**Issue:** The order told Astra every new test must fail before the change and to stop if one passed. One of them guarded behaviour meant to stay the same (a detached checkout still reads "unknown"), so it passed before the fix, and Astra stopped — a round lost to the order's own wording.
+**Suggested improvement:** In the codex guide's build-order checklist: mark each new test as "fault" (must fail first, for the named reason) or "guard" (must pass before and after); the stop rule applies to the fault tests only.
+**Principle:** A test-first rule must say which tests prove the fault and which pin what must not change, or a careful builder stops on the second kind.
+
+### Observation 1556: A merge-only document-check failure can be main's own declared exception, not a fault to fix
+
+**Status:** OPEN
+**Date:** 2026-12-18
+**Session context:** chat 471, bringing main into [PC-PLACES] step 4's branch (numbered past 1555, the highest on any branch)
+**Skill:** New skill candidate: bringing main into a long-lived branch (the records-merge / backlog-archive --merge steps)
+**Type:** open-source
+**Phase/Area:** settling the merge — the document check after the rulings step
+
+**Issue:** After bringing main in, the document check failed on three things (two archived backlog items "truncated on the way", one ruling's full row missing a mark). The previous chat read them as damage and planned to restore lines and ask the chat that made them. They were main's own deliberate changes: main's commits carried `Docs-guard-allow:` trailers for exactly those three, but a merge is measured from the branch's fork point, and the check reads trailers only from the branch's own commits, so main's declarations were invisible.
+**Suggested improvement:** In the merge steps, before treating a check failure as damage: `git log <fork-point>..origin/main --format='%h %s%n%(trailers:key=Docs-guard-allow)'` and match each failure to a declared exception; re-declare matches in the merge commit's own trailer block, citing main's commit. Better still, have the check read main's trailers itself during a merge of main.
+**Principle:** A check that compares against a fork point sees the other side's deliberate changes as damage; look for the other side's own declarations before "repairing" anything.
+
+### Observation 1557: Drawing over the real app, a text search finds the other pages first
+
+**Status:** OPEN
+**Date:** 2026-12-04
+**Session context:** Chat 250, the leave-kinds questions round L4 to L7, pictures drawn over the running app with a Playwright script (numbered past 1172, the highest on any open branch)
+**Skill:** brainstorming (mockups-on-the-real-app.md)
+**Type:** internal
+**Phase/Area:** Writing the drawing script: finding the element to click or crop
+
+**Issue:** Every page of this app stays in the page with real size after it is left, so "the first visible element whose text is Anvil" found a puck on the hidden week page, not the Admin row, and a click timed out; a grid row scrolled sideways reported a left edge far off screen, so a crop measured from the row came out empty. Three reruns were spent on it.
+**Suggested improvement:** In mockups-on-the-real-app.md, a line under writing the script: find an element inside the page in front (its own container, such as the Admin list or the Leave War page), never by text across the whole document; measure a crop from the pinned name cell and the cells shown, never from a row of a grid scrolled sideways; and log the crop box once before the first screenshot.
+**Principle:** In an app that keeps every screen mounted, a search by text is not a search of what the person sees; scope every lookup to the screen in front.
+
+### Observation 1558: An inserted comment swallowed the rest of a one-line statement
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 254, drawing a mock-up picture with a Playwright script (numbered past other branches' 1180)
+**Skill:** brainstorming (mockups-on-the-real-app.md)
+**Type:** open-source
+**Phase/Area:** editing a drawing script by a find-and-replace script
+
+**Issue:** A scripted replace matched only the first half of a line holding two statements (`…className = …; c.textContent = txt`) and appended a `// comment` after it; the comment turned the second statement into a comment, every code box in the picture came out empty, and two runs were spent before the cause was seen.
+**Suggested improvement:** In the mock-up guide's script section: a scripted edit never appends a `//` comment to a line it matched partly — the comment goes on a line of its own above, or the match takes the whole line; and every redrawn picture is opened and looked at before it is used.
+**Principle:** When patching code by text, a line comment added mid-line silently disables whatever follows on that line; put comments on their own line.
+
+### Observation 1559: A drawing of the owner's idea went to him before anyone read its logic
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 262, leave kinds round 8 — the owner's own "save and lock" idea drawn on the real app and published at once (numbered past 1192, the highest on every branch)
+**Skill:** brainstorming (mockups-on-the-real-app)
+**Type:** open-source
+**Phase/Area:** before a mock-up page is put to the owner
+
+**Issue:** His idea was drawn fast with reviewed words and published as three cards. Only when he asked for a review did a fresh reader find that choice A contradicted one of his own rulings (members re-type figures each 1 Jan), left a figure-loss hole (leaving the page unsaved), hid a builder's reading in its text, and split one decision into three dependent cards. The page was redrawn the same hour.
+**Suggested improvement:** In the mock-up guide: before a page of questions about a NEW interaction goes to him, one fresh reader checks its logic against the rulings of the area (what each choice settles that he was not asked, what a real user would hit) — a words review alone does not count; and a choice's text that settles an unasked case is marked as a reading or becomes a later question.
+**Principle:** A reviewed wording on an unreviewed design gives false confidence: review what a proposal does before how it is worded.
+
+### Observation 1560: A mock-up round drawn on a slim copy with no build tools
+
+**Status:** OPEN
+**Date:** 7 Dec 26
+**Session context:** Chat 300, the leave-kinds questions, round 9 drawn on the real app from a notes-only branch 418 commits behind main, in a slim worktree with no node_modules. Numbered past 1244, the highest on the 60 newest branches, since other branches write the log too.
+**Skill:** brainstorming (mockups-on-the-real-app.md)
+**Type:** open-source
+**Phase/Area:** Drawing a mock-up on the running app
+
+**Issue:** The round's drawing scripts expect a raptor-port with its tools and a built bundle. The chat's own copy had neither and its branch was far behind main, so pictures drawn from it would show an old app. What worked: export main without pictures to the chat's own folder on D (the reading-copy recipe), link node_modules from the main folder, build, serve on a free port, and run the drawing script from there with its words and output folders passed in; draft pictures went to D first and only the chosen ones were copied into the page's folder.
+**Suggested improvement:** In mockups-on-the-real-app.md, a short "where to draw from" step: draw on the newest main, not the job's branch; from a slim or stale copy, use an exported main copy on D with linked tools; give the drawing script input and output folder settings; keep drafts outside the project.
+**Principle:** A mock-up shows the app as it is now: draw it on the newest build, wherever the notes branch happens to sit, and keep draft pictures out of the record.
+
+### Observation 1561: Parallel drawers of one questions page drew the same box two ways
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** chat 315, leave-kinds round 12 — three forked helpers drew the cards of one questions page at once on the real app (numbered past 1255, the highest on any branch).
+**Skill:** brainstorming (mockups-on-the-real-app.md)
+**Type:** open-source
+**Phase/Area:** drawing a proposed change across several pictures, split between helpers
+
+**Issue:** one helper drew Other leave's name in the input window as the window's built TITLE box; another, drawing a different card of the same page, added a new box labelled NAME in its place. The host caught it only by opening the pictures, and one helper had to redraw four pictures. Separately, the plan's drafted bell line was in a shape the built bell never uses; it was caught only because the host read the notifications register before drafting.
+**Suggested improvement:** in the mock-up guide's section on splitting a drawing job, add: before helpers start, the host lists every shared piece the cards will draw (a box, its label, its place) and which built element each copies, in the brief of every helper; and drafted app words are written in the shape of the built message they join, read from the built source first.
+**Principle:** when several hands draw one proposal, fix the shared pieces once, up front, from what is built; a later "make them match" pass costs a redraw.
+
+### Observation 1562: A ruling-number clash check looped once per number per branch and ran past ten minutes
+
+**Status:** OPEN
+**Date:** 2026-12-18
+**Session context:** chat 472, bringing a stranded branch's 46 rulings to main ([BRANCH-ONLY-RULINGS] (1)); every number had to be checked against main and every open branch (D78)
+**Skill:** New skill candidate: records-merge (bringing a stranded branch's records to main)
+**Type:** open-source
+**Phase/Area:** the number check before renumbering
+
+**Issue:** The first check ran one `git grep` per ruling number per remote branch (46 numbers x 799 branches) and was still running after the ten-minute limit. Redone as one `git grep` per branch with all 46 numbers in one pattern, and only over branches with a commit on or after the day the first number was taken, it finished in seconds and found the one clash (D3413).
+**Suggested improvement:** give the merge scripts (or the recording steps in DECISIONS.md) a ready command for "these numbers against every branch": one combined pattern per branch, branches filtered by commit date to those that could hold the numbers, output as number -> branches.
+**Principle:** when checking many identifiers across many refs, search each ref once with all identifiers together and skip refs too old to hold them; a loop of loops over git objects scales badly.
+
+### Observation 1569: bringing main in that touches app code — a size-limit raise must go in its own commit
+
+**Status:** OPEN
+**Date:** 19 Dec 26
+**Session context:** chat 476 — bringing main into pull request 1002 (notes and rules only) before merging it on his "merge live"
+**Skill:** New skill candidate: bring-main-in (the records-merge and rulings-merge steps of shipping-steps.md step 2)
+**Type:** open-source
+**Phase/Area:** settling a clash in the document check's size-limit list during a merge of the main line
+
+**Issue:** both sides had raised the same page's size limit, so the merge clashed in the size-check script. Settling the clash with a new, higher limit inside the merge commit failed the document check: the merge also carried main's app-code changes, and the check refuses a size-limit change in any commit that touches app code. The fix was to take main's version of the script in the merge commit, then raise the limit in a second, documents-only commit. Nothing in the step-2 instructions or records-merge's output says this; records-merge leaves the script "yours to settle" without the hint (numbering checked past 1568 on every branch).
+**Suggested improvement:** records-merge.mjs, when it leaves the size-check script unsettled, prints: "take main's side here, then raise any limit in its own commit after the merge"; and shipping-steps.md step 2 says the same in one line.
+**Principle:** when a guard forbids mixing two kinds of change in one commit, a merge commit counts as carrying everything from the other side; settle in the merge only what is needed to merge, and make deliberate changes in a commit of their own.
+
+### Observation 1570: merging into the main line without checking what it does to the other open branches
+
+**Status:** OPEN
+**Date:** 19 Dec 26
+**Session context:** chat 476 — merging pull request 1002 (rule text and records only) after bringing main in
+**Skill:** New skill candidate: bring-main-in (with the four merge steps of shipping-steps.md)
+**Type:** open-source
+**Phase/Area:** the moment between "the branch is level with main" and the merge itself
+
+**Issue:** the four merge steps check only this branch against main. The written rule to tell any open chat whose branch changes the same files (shipping-steps.md §The checks) was not run before the merge, only afterwards when he asked. A trial merge of each open pull request against the new main showed the merge gave one live chat's pull request two new clashes (the rulings map and the handoff file) that it did not have before. Both are settled by the records scripts, so the cost was small, but the other chat learnt of them only after the fact. Separately, a blind read of the merged files found that the merge had broken a pointer in the newly added rule line: the line named a bullet by its opening words, and main had reworded that bullet. Neither side was wrong alone; only the combination was.
+**Suggested improvement:** add to merge step 2: "Before merging, run `git merge-tree --write-tree --name-only` of the new main against each open pull request's branch, compare with the same against main now, and message each chat that gains a clash." And to the settle step: "after bringing main in, search the result for every quoted phrase this branch's new lines point to (a bullet's opening words, a heading) and check each still exists."
+**Principle:** a merge is checked for what it does to its neighbours as well as to itself; and a reference by quoted wording can break when only the other side changed, so check every such pointer in the combined result, not in either side alone.
+- 19 Dec 26, chat 476: on his "ok", both suggestions are filed as candidate checks, not written steps (his D4235), in `OUTSTANDING.md` [CHECKS-NOT-RULES] ("Two more candidates", (a) and (b)); the review weighs the note against that item.

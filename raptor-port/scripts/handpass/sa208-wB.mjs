@@ -7,6 +7,7 @@
 import './sa208-wB-env.mjs'
 import { writeFileSync, mkdirSync } from 'node:fs'
 const B = await import('./scc-w1B-lib.mjs')
+import { finishWalk } from './walk-late.mjs'
 const { Z, T, L, W5, J, sleep, OUT, path, fileS, editS, setKinds, sansDayRows, arm, unarm, readSec, rowOf, rowSay, secPic, crop, noteWatch, notesSeen, clean, asR, asS } = B
 const SZ = process.env.SZ || 'd'
 T.L.SIZES.d.opts.viewport = { width: 1536, height: 1000 }
@@ -815,4 +816,4 @@ for (const n of ALL.filter(n => !only.length || only.includes(n))) {
 mkdirSync(OUT, { recursive: true })
 writeFileSync(path.join(OUT, `results-all-${SZ}${only.length ? '-' + only.join('_') : ''}.json`), JSON.stringify(L.results, null, 1))
 console.log('DONE', SZ)
-process.exit(0)
+await finishWalk(0)

@@ -1,0 +1,19 @@
+import {runCase,variant,tick,label,drain} from './case.mjs'
+import {execArgs} from './interrupt.mjs'
+const v=variant('press','close')
+await runCase(v==='press'?'K3':'K4',v,{watchdogSec:360},async k=>{
+  const walk=k.walk('A','walk',['D','finish','35'])
+  await k.event('walk OPEN first-D',90)
+  const con=await k.console('B','draining',process.execPath,execArgs(label('B','draining'),...tick('draining',15)))
+  await k.match('draining',drain,20)
+  k.ownerCopy('at-drain')
+  await k.press(con,v==='press'?'c':'close')
+  if (v==='press') await k.exit(con,20)
+  else await k.closed(con,20)
+  k.ownerCopy('abandoned')
+  await k.status('abandoned')
+  await k.settle(walk,60000)
+  await k.settle(k.walk('A','walk2',['D','finish','2']),150000)
+  await k.settle(k.npm('A','build','run build'),120000)
+  await k.settle(k.heavy('A','next',3),60000)
+})

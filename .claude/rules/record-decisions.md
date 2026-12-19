@@ -20,10 +20,20 @@ A ruling stated mid-task can feel handled once the work is done. The lapse is mi
   next chat finishes the rules first (D4172).
   The three steps — and, for an area converted to a page, its own steps — are at the head of `DECISIONS.md`.
 - Ask it of every message he sends: the hook asks it each time, and without hooks (Codex) you ask it yourself.
-- What counts: a ruling, a product decision, a correction to how you work, a preference, a "leave it", an explicit no,
-  a supersession of an earlier ruling, an answer to a question you put to him.
-- What does not: ordinary task instructions ("run the tests", "check that file", "push it") — they die with the task
-  and belong nowhere.
+- What counts - a ruling, a product decision, a correction to how you work, a preference, a "leave it", a lasting "no",
+  a change to an earlier ruling or an answer that passes the test below.
+- What does not - ordinary task instructions and his own questions. Answer his questions in full. Ask before treating
+  a hint as a preference.
+- The test for an answer (D4229) - Will anything stay different after the job closes, including the app, a record, who
+  may do what, a fault he accepts or how agents work? Does it change or set aside a ruling or loaded rule, even once?
+  Either yes or any doubt means a ruling. Mark a one-off permission spent and archive it once used. Judge a "yes" or
+  "no" by the question it answers.
+- Two noes mean a choice within the rules for this job, with no ruling number. File work deferred in the backlog. If
+  only the order or route to the same result changes, record his choice and the date in the plan.
+- Where two noes leave a choice of how much to check, record at once (the agent's reading) the question, the risk he
+  was told about, his choice, quoting him where the exact words matter, and the date on the job's evidence sheet under
+  "what was not walked and why". Until the sheet exists, keep the note in the job's backlog item. Name the choice in the
+  closing report.
 - **Every entry names the file that will now carry it — and then you make that file carry it, with its D-number beside
   the ruling there.** The gate fails a new row whose Markdown home never mentions its number ([RULING-HOMES-AUDIT]).
 - The rulings list is an index, never the only home: a ruling recorded only there is still lost, because nobody reads

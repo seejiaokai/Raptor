@@ -1,0 +1,46 @@
+import {runCase,variant,unit,install,tick,dash} from './case.mjs'
+const v=variant('a','b','c','d')
+await runCase('O1',v,{watchdogSec:{a:420,b:300,c:240,d:300}[v]},async k=>{
+  const old='main '+dash+' old '
+  const command=(copy,tag,...args)=>k.settle(k.gl(copy,tag,args),30000)
+  if (v==='a'||v==='b') {
+    const hand=v==='a'
+    if (hand) await command('C','old-take','take',old+'hand hold')
+    else {
+      k.gl('C','oldexec',['exec',old+'exec','--',...tick('oldexec',25)])
+      await k.event('oldexec START',30)
+    }
+    k.ownerCopy('old')
+    const start=Date.now()
+    k.walk('A','walk',['D','finish','2'])
+    k.npm('A','unit',unit)
+    k.npm('A','install',install)
+    k.npm('A','build','run build -- --outDir '+k.dir+'/out')
+    if (hand) k.heavy('B','new-exec',3)
+    const tags=hand?['walk','unit','install']:['walk','unit','install','build']
+    await Promise.all([...tags.map(t=>k.match(t,hand?/WAIT . .* waiting for main . old hand hold/:
+      /WAIT . .* waiting for main . old exec/,40)),(async()=>{
+      for (const sec of hand?[1,3,6]:[1]) {await k.at(start,sec);await k.status('plus-'+sec)}
+    })()])
+    if (hand) {
+      await k.at(start,125)
+      k.mark('two minutes')
+      await k.status('plus-125')
+      await command('A','new-release','release')
+      await command('C','old-beat','beat')
+      await command('C','old-release','release')
+    }
+  } else if (v==='c') {
+    k.walk('A','walk5',['D','finish','35'])
+    await k.event('walk5 OPEN first-D',90)
+    k.gl('C','oldheavy',['exec',old+'heavy','--',...tick('oldheavy',10)])
+    await k.event('oldheavy START',30)
+    await k.status('overlap')
+  } else {
+    k.npm('C','old-build','run build')
+    await k.gate('light file',()=>k.names(k.dir+'/record/light').find(n=>n.endsWith('.json')),60000)
+    k.heavy('B','new-heavy',2)
+    await k.status('old-build')
+  }
+  await k.settle(k.handles,({a:180,b:200,c:120,d:200})[v]*1000)
+})

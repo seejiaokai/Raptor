@@ -56,7 +56,10 @@ export default defineConfig({
      Leave War grid test repeated 48 times failed 6 of 72 at 12, 1 of 96 at 10,
      0 of 48 at 8 ([LW-GRID-WINDOW-UNSTEADY]). The full browser run at 10 took
      597 s against 690 s at 8. */
+  // The local setup sees the resolved CLI worker count too. It replaces
+  // it with the grant before Playwright forms its worker groups (D4000).
   workers: process.env.CI ? 3 : 10,
+  globalSetup: process.env.CI ? undefined : './scripts/pc-places.mjs',
   reporter: process.env.CI ? 'list' : 'line',
   /* A GitHub leg split by time ([CI-SPEED], D3900 — scripts/ci/e2e-parts.mjs) names its part here, so its JSON report
      says which part it is, as `--shard` does for the others: the runner guard (scripts/held-by-runners.mjs) refuses a
@@ -64,7 +67,7 @@ export default defineConfig({
   metadata: process.env.E2E_PART ? { e2ePart: process.env.E2E_PART } : {},
   use: {
     ...devices['Desktop Chrome'],
-    baseURL: process.env.PORT_URL || `http://localhost:${PORT}/`,
+    baseURL: (process.env.CI && process.env.PORT_URL) || `http://localhost:${PORT}/`,
     launchOptions,
   },
   /* Three projects since the Leave War merge (16 Aug 26). `raptor` is the
@@ -84,10 +87,10 @@ export default defineConfig({
   ],
   /* a preview of the real production build, not the dev server: the CSS that
      carries the contracts is the built one */
-  webServer: {
+  webServer: process.env.CI ? {
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
-  },
+  } : undefined,
 })
