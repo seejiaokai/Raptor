@@ -2957,7 +2957,7 @@ back from overseas, once or twice; the scenario designers' find, 27 Nov 26). A m
 while SANS is off) is counted with his own stored posting laid on (`store.ts peopleCountedFor` → `withStored`). A leave across the date keeps its run, weekends and holidays as they fall and only its days
 before the date go; the snapshot's days are dropped by the same test, so the order of typing and approving never matters,
 nor a post-in date moved later. A day of an earlier stint still counts (a figure typed then stays right), and a day after a
-posting out is untouched (D1541). A man the count has no record of, or one with no post-in date, has nothing dropped. The
+posting out is untouched (D4242). A man the count has no record of, or one with no post-in date, has nothing dropped. The
 grid still draws the leave (D2747); Days taken and the grid's second line still count it (not ruled — filed).
 
 **The formula (spec §1.3).** *delta* for a date = what the approved leave now charges on it, less what the snapshot

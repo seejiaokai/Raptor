@@ -1927,6 +1927,21 @@ note" as the recommendation.
 **Principle:** The value of a fix is how long the fixed thing lives; check the part's lifetime before spending a
 high-risk process on it.
 
+### Observation 1395: A Codex reader briefed to investigate access control can be stopped by its service's safety filter before it reads any code
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 441, the blind code reads of a permissions review (numbered past 1389, the highest local entry, leaving room for parallel branches)
+**Skill:** claudex-loop (the Codex reader's brief)
+**Type:** open-source
+**Phase/Area:** dispatching a Codex read; the brief's wording
+
+**Issue:** Two Codex sessions got near-identical briefs about who may see and change what. One, whose main job was "trace each action by every route ... show that no route skips the gate", was stopped by the service's safety filter within a minute ("the security safeguard stopped the requested access-control investigation") and read no code. The other, framed around "the saved record after Undo, Redo and reload", ran 18M tokens and found a real gap, though it reported it had not done "vulnerability discovery or permission-bypass tests". The project's rules forbid rewording a stopped brief, so the seat became a read owed.
+**Suggested improvement:** In the Codex brief template, frame permission reads as behaviour checks of the product against its specification (what each role's screen offers, what is saved, what each person sees), never as finding bypasses or skipped gates; check the log a minute after starting for a refusal so the host learns at once.
+**Principle:** A reviewer model's safety layer judges the brief's framing; a conformance framing of the same check passes where an attack framing is refused.
+
+Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows NO service error event - the stop was the model's own reply ("I can't search for ways around access controls, map routes to another person's data, or write tests that demonstrate those bypasses"), after which it cited the project's own rule that a safeguard stop is never re-run. The reworded brief ("for each kind of person, does each screen follow his rulings"; the shared rule "applied when a change is saved", no gate/skip/bypass/another's-data wording) ran at once: it read the code and wrote failing tests within minutes. Add to the suggested improvement: before recording a "safety filter" stop, read the log's event types - a model's own decline is a framing problem the brief can fix, and is not the same as a service refusal.
+
 ### Observation 1532: A rules loader's backlog-item section carried a round's conclusions into a blind reader's order
 
 **Status:** OPEN
@@ -1940,9 +1955,10 @@ high-risk process on it.
 **Suggested improvement:** After building any order or brief for a blind reader, grep the FINAL text (not only the copy) for the withheld files' names and the round's finding ids, and stop on any hit; or have the loader take an exclusion list.
 **Principle:** Blinding a reader means checking every channel that reaches it — the copy, the brief and any generated order — not only the folder it reads.
 
-### Observation 1533: A search moved into a shared helper for a second caller — check whether its candidate order matters to the new caller
+### Observation 1537: A search moved into a shared helper for a second caller — check whether its candidate order matters to the new caller
 
 **Status:** OPEN
+**Renumbered:** was Observation 1533 on `claude/msq-s1-guard-340` (chat 450); `main` holds its own 1533 — re-numbered past every branch's highest (1536) at the bring-in of `main` into `claude/lookback-fable-441` (chat 457, 17 Dec 26).
 **Date:** 16 Dec 26
 **Session context:** Chat 450 — round 15's second fix round of the Leave War's Undo landing gaps; checking a fresh Fable design plan against the files before Astra built it.
 **Skill:** New skill candidate: checking a design plan against the files (the host's check before a build)
@@ -1978,3 +1994,94 @@ high-risk process on it.
 **Issue:** The chat reached about 75% full while Astra was building step 2 in the chat's own worktree, uncommitted. A successor chat cannot write into another session's worktree (a hook refuses it), so the handoff had to wait for the build to finish and be reviewed and committed here, spending the last of the context on that review.
 **Suggested improvement:** In the handoff skill (and the Astra build steps of the codex guide): before starting an outside builder's stage, check the context left; if one stage's review would cross about 80%, commit and hand off first, and start the stage from the successor's folder. Record the builder's thread id and folder in the handoff either way.
 **Principle:** Uncommitted work by an outside agent belongs to the folder it runs in; plan handoffs around where that work will land, not only around the chat's own steps.
+
+### Observation 1388: Test fixtures built by a helper hid the real file's shape, so the fix missed the commonest case
+
+**Status:** OPEN
+**Date:** 16 Dec 26
+**Session context:** chat 443, [RECORDS-MERGE-SAME-ADD] — the records settle step kept a skill note twice when both sides of a merge added it word for word (numbered past 1387, the highest on any open branch)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** writing the failing test first — choosing the fixture
+
+**Issue:** The host wrote the failing tests first with the test file's own note builder, which always ends a note with a blank line. The real log ends with a single line end, so its last note differs from the same note placed mid-file by one blank line. Round 1's fix compared notes byte for byte and passed every test, yet in the commonest real shape (main's newest note is the log's last; the branch took it earlier and wrote more after it) the note was still kept twice. Two later blind readers each found it by first checking how the live file actually ends; a third round and a design rethink followed.
+**Suggested improvement:** In the skill's "write the failing test" step, add: before writing the fixture, open the real data the code will meet (its ending, line endings, the first and last records) and build at least one test from that exact shape, not only from the suite's helpers; name the shape in the test title.
+**Principle:** A test helper encodes one shape of the data; a fix that passes helper-built tests may still miss the shape real data has. Write at least one fixture from the real file's actual bytes, especially its edges.
+
+### Observation 1533: A guard's blind readers escalate into sabotage cases unless the brief states the threat model
+
+**Status:** OPEN
+**Date:** 2026-12-16
+**Session context:** Chat 442, a test guard that GitHub's split run loses no leg, share or browser file ([TEST-DIET]); three read rounds (numbered past 1532, the highest on the other open branches)
+**Skill:** requesting-code-review (and the project's reader briefs for checks and guards)
+**Type:** open-source
+**Phase/Area:** writing the reviewer's brief for a guard or check
+
+**Issue:** Each read round of a guard test found new ways round it, and by the second round half were sabotage-shaped (an env-conditional ignore that only fires in one CI job, a shell variable that remaps which part is planned, an early `exit 0`). The host had to decide scope after the fact, round by round, costing a round of reads each time. Separately, the host's own repro harness treated "returned a non-empty list" as "red", which made one misread case look caught until checked by hand.
+**Suggested improvement:** In a reviewer brief for any guard, state its threat model up front — "catches an honest edit that loses X; deliberate concealment is out of scope, and why (another check or review covers it)" — and ask readers to label each finding honest-edit or sabotage. In repro harnesses, assert the specific expected outcome (refused, or the named item present), never "any non-empty result".
+**Principle:** A guard has no natural stopping point for an adversarial reader; name what it defends against before the read, not after, and make each reproduction assert the exact outcome it claims.
+
+### Observation 1538: A records branch cut from a feature branch: bring that branch in before main, not main straight in
+
+**Status:** OPEN
+**Date:** 17 Dec 26
+**Session context:** chat 457 — bringing `main` into a records-only branch that had been cut from the guard branch (which itself had brought `main` in a day earlier); numbered past 1537, the highest on any branch
+**Skill:** session-handoff (the "bring main in" step a handoff names) and the records-merge route in `raptor-port/docs/gates-and-deploy.md`
+**Type:** open-source
+**Phase/Area:** bringing `main` into a branch that is not cut from `main`
+
+**Issue:** The handoff said "bring main into the branch". Merging `main` straight in raised twelve clashes, among them two unscoped rule files whose two sides cited different newer rulings — clashes the parent branch's holder had already settled when it brought `main` in. Merging the parent branch first (four record clashes), then `main` (three record clashes) took a fraction of the work and reused the holder's decisions instead of re-deciding them.
+**Suggested improvement:** In the bring-in step, first check how far behind `main` the branch's parent is (`git rev-list --count <parent>..origin/main`); if the parent has brought `main` in more recently than this branch, merge the parent first, then `main`. The handoff line names the parent branch when the branch is not cut from `main`.
+**Principle:** A merge that someone upstream has already settled should be inherited, not redone: take the settled branch first and only the remainder from the source.
+
+### Observation 1539: Remote branch refs are shared between worktrees — a check measured "from origin/<branch>" can move under you
+
+**Status:** OPEN
+**Date:** 17 Dec 26
+**Session context:** chat 457 — measuring the document check against the branch being merged in (`DOCSGUARD_BASE=$(git rev-parse origin/<branch>)`), per the gates guide's trap note
+**Skill:** New skill candidate: bringing main into a branch (the records-merge route)
+**Type:** open-source
+**Phase/Area:** choosing the base for a check run during a merge
+
+**Issue:** Between the merge and the check, another chat pushed to the branch being merged in and some session fetched, so `origin/<branch>` named a newer commit than the one merged. The check then reported a backlog item "GONE" that the merged commit never held. Measuring from `MERGE_HEAD` gave the true picture.
+**Suggested improvement:** In the trap note, measure from `MERGE_HEAD` (or the exact commit id merged), never from a remote-tracking ref, while a merge is in progress; after the commit, from `origin/main` fetched once and pinned by id.
+**Principle:** In a repository several sessions share, a remote-tracking ref is a moving target; pin a check's base to a commit id.
+
+### Observation 1540: Questions deferred for weeks must be checked against every ruling since before they go back to him
+
+**Status:** OPEN
+**Date:** 17 Dec 26
+**Session context:** chat 457 — putting group B of the guard rail's questions (deferred on 25 Nov 26 by his D2636) back to him on 17 Dec 26
+**Skill:** brainstorming (questions pages: what is put to him is checked before he sees it)
+**Type:** open-source
+**Phase/Area:** before a deferred round of questions is redrawn
+
+**Issue:** Of the twelve deferred questions, six had been settled since: four by later rulings on unsaved typing and the Discard question, Logout's as a whole by a ruling that it goes at the move to the database, and the "five small cases" by the rule that nothing is refused at a pick. Redrawing the old page as it stood would have re-asked settled points and shown "today" pictures that are no longer true.
+**Suggested improvement:** Before redrawing deferred questions, search the full rulings rows for each question's subject (not its number) dated after the deferral, list per question "settled by D…" or "still open", and put only the open ones, with one line naming what was left off and why; every "today" fact is seen again on the current build.
+**Principle:** A deferred question is a snapshot; check it against everything decided since before spending his attention on it.
+
+### Observation 1541: A copied walk driver wipes its picture folder at each start unless a keep switch is set — a walk lost every picture but one
+
+**Status:** OPEN
+**Date:** 17 Dec 26
+**Session context:** chat 457 — the third short walk round of a permissions review; a Sonnet walker copied the project's proved walk driver (`host-lib`, itself a copy of an older `sc-lib`) and ran about 30 scripts into one picture folder
+**Skill:** New skill candidate: briefing walkers (the walk brief's driver section); `raptor-port/docs/walk-scripts.md`
+**Type:** open-source
+**Phase/Area:** the driver library's start-up; the walker's runner script
+
+**Issue:** The driver deletes every PNG in its output folder at the start of any run unless `SC_KEEP=1` is set — sensible when each run has its own folder, fatal when a runner points every script at one folder. The walker opened each picture as it went and reported PASSes citing about 40 pictures, but only the last script's one picture survived. The host found it only by listing the folder before writing the evidence sheet; the walk had to be re-run from its scripts to get the pictures back.
+**Suggested improvement:** In the walk brief (and walk-scripts.md §5), say: give each script its own picture folder, or set `SC_KEEP=1` when several scripts share one; the walker's report lists the picture count per folder from a directory listing taken after the last script. Better, as a default that costs nothing: change the driver to wipe only the files of the run it is starting (its own name prefix), never the whole folder.
+**Principle:** A clean-up step that deletes by folder is safe only when each run owns its folder; when callers can share it, delete by what the run itself made — and check the deliverable on disk after the run, not from memory of having seen it.
+
+### Observation 1575: A question list waiting two days was half answered already, and one question hid a filed fault
+
+**Status:** OPEN
+**Date:** 2026-12-20
+**Session context:** Chat 483 — ten waiting questions put to the owner from a handoff (numbered past 1574, the highest on any branch)
+**Skill:** brainstorming
+**Type:** open-source
+**Phase/Area:** Before putting questions to the user
+
+**Issue:** Ten drafted questions were ready to send. A fresh reader, sent only because the user asked whether one had checked them, found five already answered by standing rules. Pressing the app turned one recommendation round, and a search of the fault list showed another question's recommended answer contradicted a filed fault, which a later builder would have "fixed" the other way.
+**Suggested improvement:** Before questions go to the user, run three checks on each: is it answered by a standing rule; has the stated behaviour been pressed on the running product, the edge case included; and does the backlog hold a fault that assumes one of the answers. Send only what is left, and list the rest as "your rules already answer these".
+**Principle:** A question costs the reader more than it costs the writer; check it against the rules, the running product and the open fault list before it is asked, not after.

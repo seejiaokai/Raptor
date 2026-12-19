@@ -1,0 +1,102 @@
+﻿// @vitest-environment jsdom
+import { it, expect, afterEach, vi } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { useMsqWorld, signInAs, PID, ACCT } from '../test-support/msq-world'
+import { UsersPanel } from '../ui/UsersPanel'
+import { SquadronsPanel } from '../ui/SquadronsPanel'
+import { BellList } from '../ui/topbits'
+import { setBellList } from '../ui/pops'
+import { useVersion } from '../ui/useStore'
+import { pickSquadron } from '../state/pick'
+import { accountById, accountsLoad, requestAccess, requestByName, saveAccess } from '../state/accounts'
+import { unitsLoad, units, homeOn, todayIso } from '../state/units'
+import { noticesFor, NOTICES } from '../state/notices'
+import { pageUnit } from '../state/perms'
+import { commandStream } from '../command'
+import { PEOPLE, nameToId } from '../engine/people'
+import { globalUndo } from '../undo/timeline'
+import { archivePerson } from '../leavewar/sync'
+
+useMsqWorld()
+afterEach(() => { cleanup(); setBellList(false); vi.restoreAllMocks() })
+function Live() { useVersion(); return <UsersPanel shown /> }
+const $ = (sel:string) => document.querySelector<HTMLElement>(sel)!
+const click = async (s:string) => { expect($(s), s).toBeTruthy(); await act(async()=>{ fireEvent.click($(s)) }) }
+const type = async (s:string, value:string) => { await act(async()=>{ fireEvent.change($(s), {target:{value}}) }) }
+const open = async (id:string) => click('[data-testid="acc-groups"] .acc-row[data-person="'+id+'"] .acc-tap')
+const pick = async (u:string) => { await act(async()=>{ await pickSquadron(u) }); expect(pageUnit('own')).toBe(u) }
+
+import { setMaster } from '../state/accounts'
+import { on } from '../test-support/msq-world'
+import { postOut } from '../leavewar/sync'
+import { Matrix } from '../leavewar/ui/Matrix'
+import { QualsPage } from '../ui/QualsPage'
+import { HOOKS } from '../engine/hooks'
+import { _timelineEntries } from '../undo/timeline'
+const reload=()=>{unitsLoad();accountsLoad()}
+import { ELOG } from '../engine/editlog'
+const state=()=>({history:JSON.stringify(ELOG.rows),commands:commandStream().length,bell:NOTICES.length,undo:_timelineEntries().length,account:JSON.stringify(accountById(ACCT.saber))})
+const live=(id:string)=>{const el=$(id) as HTMLInputElement;return !!el && !el.disabled && !el.readOnly}
+
+it('D2205 Users offers no live changes to a master account for a home admin',async()=>{
+  signInAs('hunter')
+  const toast=vi.spyOn(HOOKS,'toast')
+  render(<Live />)
+  await open(PID.saber)
+  const wrong=['Name','OnOff','Archive','Del'].filter(id=>live('#accEd'+id))
+  const before=state()
+  if(wrong.includes('OnOff')) await click('#accEdOnOff')
+  if(wrong.includes('Archive')) await click('#accEdArchive')
+  if(wrong.includes('Del')) {await click('#accEdDel');await click('#accEdDel')}
+  if(wrong.includes('Name')) {await type('#accEdName','changed@mail'); await click('#accEdSave')}
+  expect(state()).toEqual(before)
+  expect({wrong,said:toast.mock.calls.map(a=>a[0])}).toEqual({wrong:[],said:[]})
+})
+it('D2205 Quals offers no live master callsign to a home admin',async()=>{
+  signInAs('hunter')
+  const toast=vi.spyOn(HOOKS,'toast')
+  render(<QualsPage />)
+  await click('#qViewA')
+  await click('#qEdit')
+  const sel='#qtbl [data-cs="'+PID.saber+'"]'
+  const before=state(),was=(PEOPLE as any)[PID.saber].cs
+  const offered=live(sel)
+  if(offered) await type(sel,'Cloud')
+  expect((PEOPLE as any)[PID.saber].cs).toBe(was)
+  expect(state()).toEqual(before)
+  expect({offered,said:toast.mock.calls.map(a=>a[0])}).toEqual({offered:false,said:[]})
+})
+function masterAway(post:boolean){
+  signInAs('saber')
+  expect(setMaster(ACCT.hunter,true)).toMatchObject({ok:true})
+  expect(saveAccess(ACCT.ranger,{role:'admin'})).toBeNull()
+  reload()
+  on(15,10)
+  if(post) expect(postOut(PID.hunter,todayIso(),'overseas')).toBe(true)
+  else expect(archivePerson(PID.hunter).bad).toBeFalsy()
+  reload()
+  on(15,11);signInAs('ranger');reload()
+}
+it('D2205 Users Archived offers no live Restore of a master admin by a home admin',async()=>{
+  masterAway(false)
+  render(<Live />)
+  await click('#accArchToggle')
+  await click('#accArchList [data-person="'+PID.hunter+'"] .acc-tap')
+  const before=state(),offered=live('#accArRestore')
+  if(offered) await click('#accArRestore')
+  expect(state()).toEqual(before)
+  expect(accountById(ACCT.hunter)?.on).toBe(false)
+  expect({offered,said:$('#accArErr')?.textContent}).toEqual({offered:false,said:undefined})
+})
+it('D2205 Leave War Undo post out explains the master admin restriction',async()=>{
+  masterAway(true)
+  render(<div id="page-leavewar" className="page on"><Matrix /></div>)
+  await click('[data-testid="cell-'+PID.hunter+'-2026-07-16"]')
+  const before=state()
+  await click('[data-testid=postout-undo]')
+  expect(state()).toEqual(before)
+  expect(accountById(ACCT.hunter)?.on).toBe(false)
+  expect((PEOPLE as any)[PID.hunter].archived).toBe(true)
+  expect($('[data-testid=postout-err]').textContent).toMatch(/master admin/i)
+})
+

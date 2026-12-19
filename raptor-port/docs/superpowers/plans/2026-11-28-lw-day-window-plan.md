@@ -577,7 +577,7 @@ differ). So:
      `changeOwnApproved` as a **top-level** gesture of type `lw.ownApprovedChange` — never nested in `lw.move`, or
      the command would reach the gate as `lw.move` and the backstop, the bell and Undo's name would read the wrong
      type (`store.ts` 3339).
-  9. Days from a posting with the Delete outcome (D1541, D1555): the war refuses approving leave there, so a re-bid
+  9. *[Changed 20 Dec 26 by his D4242: a Delete posting that has not run refuses nothing, so such a move goes through; this point holds only once the delete has run.]* Days from a posting with the Delete outcome (D1541, D1555): the war refuses approving leave there, so a re-bid
      landing there could never be approved — the move is refused with that reason.
   10. **A leave with set hours (10:00–15:00) is not moved or changed by its member on the war (round 2, Astra 2).**
      A bid holds only a kind and whole day / AM / PM (`engine/warrecs.ts RequestRec`), so sending such a leave back

@@ -1,0 +1,23 @@
+// @vitest-environment jsdom
+/* FABLE SEAT, chat 441 — F2 (a design note more than a hole: every press is refused, nothing is saved). His D2205: only a
+   master admin changes a master admin's account. To Hunter, a plain admin of 142, Saber's opened row on Admin → Users
+   greys the Role box (with no line saying why) but offers the sign-in box, Save, Suspend, Archive and Delete live; each
+   press is refused only afterwards ("Only a master admin can do that"; Delete arms its tap-twice question first and
+   refuses on the second tap). For the like case of a 149 admin's sign-in he chose the greyed box with its line over
+   "refused only at Save with nothing on screen" (D2998). */
+import { describe, it, expect, afterEach } from 'vitest'
+import { withThird, PID } from '../test-support/msq-world'
+import { app, settle, guardTeardown, press, $, goAdmin } from '../test-support/msq-guard-testkit'
+
+withThird()
+afterEach(guardTeardown)
+
+describe('F2 — a master admin\'s row, opened by an admin who is not one', () => {
+  it('Hunter on Saber\'s row: the controls he may not use are not offered live', async () => {
+    await app('hunter'); await goAdmin()
+    await press($(`#admUsers [data-person="${PID.saber}"]:not([data-archived]) .acc-tap`), 'Saber\'s row'); await settle()
+    expect($('#accEdRole'), 'the premise: the row is open').not.toBeNull()
+    const live = ['#accEdName', '#accEdOnOff', '#accEdArchive', '#accEdDel'].filter(s => { const el = $(s) as any; return !!el && !el.disabled })
+    expect(live, 'only a master admin changes a master admin\'s account (D2205)').toEqual([])
+  })
+})

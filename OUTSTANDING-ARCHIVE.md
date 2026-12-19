@@ -9232,3 +9232,9 @@ each round, walked twice (WALK tier), merged on his "merge live" as pull request
 
 **From the fresh reader of the D1297 → D4057 pair (15 Dec 26):** `.claude/rules/bug-check.md` and `raptor-port/docs/bug-check-order.md` §7.11 still state D1297 — cite D4057 when brought level, then mark D1297 `**REPLACED BY D4057**` in its full row and run the rulings step (the pair already checked, nothing lost); §7.11 to say a lesson that cannot apply to the change counts as covered once the sizing step notes why; and the page's D4057 line to carry "without asking him", "a failing test first" and "logged in §7.11" once the rule file no longer does (Astra rewords it, D4037).
 
+
+*Moved here 2026-12-16 by backlog-archive.mjs ([RECORDS-MERGE-SAME-ADD]). Forward facts: `raptor-port/docs/gates-and-deploy.md`.*
+
+### [RECORDS-MERGE-SAME-ADD] The settle step doubles a skill note both sides added word for word (found 9 Nov 26, chat 36)
+**What:** bringing `main` into the Tracker trial's branch (pull request 725), `records-merge.mjs` reported the skill log's note 905 ("Add-only" was a guess…) as "added on main's side" and again as "added on this branch", and kept both, renumbering this branch's copy to 909. The two were identical, apart from the number. The base held neither: this branch had taken the note in an earlier bring-in of `main`, and `main`'s side then carried it from chat 40's merge. Chat 36 dropped the copy by hand. **Expected:** a note added on both sides with the same text is one note (the step's own rule: "the same on both sides … that side"), whatever its place. **Fix:** in the skill log's settle, match added notes by their text without the number before renumbering, with a test of this case in `records-merge.test.mjs`. Nothing was lost; the cost is a doubled note when unchecked.
+

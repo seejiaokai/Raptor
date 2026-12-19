@@ -20,6 +20,15 @@ The brief's last line: `Last line of this brief: the host checks the plan agains
 - **A wider ring, 28 more files, all green:** `state/store.test.ts` 221, `m4decide` 95, `m4list` 107, `sync` 24, `undoland` 26, `undoaudit` 30, `timeline` 26, `inputgate` 54, `multi-sqn-fixread13`–`16`, `person-delete.wire`, `reqwords`, `whoplaced`, the two `scenarios`, `doubletap-more`, `doubletap-windows`, `msq-guard-discard-lw`, `oilsign` and others.
 - **Not run:** typecheck, build, lint, browser tests, the full suite. `warswitch`, the Move batch and most of the wider ring ran before my last small window edit (the window closes only on a saved command); every file that draws the drag window or the day's list was run again after it, except `warswitch`.
 
+## His answers since (chats 461 and 484, 17–20 Dec 26) — read before building; they win over the plan below
+
+- **§8 question 1 — A** (D4240): as the plan recommends; Post out and Post in wait too.
+- **§8 question 2 — not the plan's amber line** (D4241): the grey "Blocked:" note with its reason and next step, the words kept;
+  drawn and shown to him before stage 1b's part of it is built.
+- **§8 question 3 — the rule itself dropped** (D4242): §3.6 and stage 3 are overtaken. A Delete posting refuses nothing until he is
+  deleted; what goes and what stays is in the backlog item [LW-UNDO-LANDING-GAPS].
+- **§8 question 4 — later** (D4243): §3.7 and stage 4 are not built in this round — [LW-DAYLIST-WORDS-REFUSED].
+
 ## For the host first
 
 1. **Delete `src/zz-scratch-design4/` before any full run on that copy.** It holds copies of source files, which source-scanning roll-call tests count.

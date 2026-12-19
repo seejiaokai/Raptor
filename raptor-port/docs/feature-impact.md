@@ -877,7 +877,7 @@ reader of "is this day a holiday" for a squadron that may not be the loaded war'
 142's holiday becomes 149's (the flying plan's own-page answers did, and an input's OIL question — both now by the
 squadron asked for);
 (3) a new holiday names, before it is saved, its OWN squadron's published days it puts out of date
-(`sync.ts holidayOutOfDate` → `ui/oilday.ts outOfDateSaid`, his words with no squadron number — D2207; shown by
+(`sync.ts holidayOutOfDate` → `ui/oilday.ts outOfDateSaid`, his words with no squadron number — D2207, its words replaced by D4215 (to build, [HOLIDAY-WARNING-WORDS]); shown by
 `ui/HolidaysPanel.tsx`), and the OIL bell line goes to that squadron's admins of today, a plain admin holding Plan of it
 among them (`sync.ts holidayTodo` → `state/accounts.ts adminsOf`; D2195, D2202 — PB3); each line carries its squadron
 (`u`, `data-schema.md` §The bell's notices), and its count, its dates and name, the list it opens, that list's Save and
@@ -922,7 +922,7 @@ and the Tracker to the page's own squadron (seam 2). Callers: sign-in (`resetSes
 posting clock's wake at 00:00:01 and whenever the page is shown or focused on a new day (A2) — and, dormant until a
 screen gives or takes a right, a pick with no readable right behind it (`perms.ts pickStandsOn`) or a war or Tracker
 that is not the page's own squadron's (R6). It never resets the page or clears the Undo list (seam 3 keeps his old
-steps apart). **The hold and the band** (`state/typing-hold.ts`, his D2243 Q7): an open Leave War window
+steps apart). **The hold and the band** — as built; the dated Refresh card replaces them, with or without a window open (D2405, D4250, D4251, not built) — (`state/typing-hold.ts`, his D2243 Q7): an open Leave War window
 (`leavewar/ui/Sheet.tsx` counts them) holds the WAR'S step only, so nothing typed is saved into the new squadron; while
 the war or Tracker loaded is not the page's own squadron, the window or the Tracker's chart editor carries one band in
 the failed-save band's look (`ui/MoveBand.tsx`) — "You are 149's from today. This can't be saved in 142's Leave War."

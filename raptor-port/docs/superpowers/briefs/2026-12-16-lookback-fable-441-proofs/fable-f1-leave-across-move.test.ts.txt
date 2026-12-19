@@ -1,0 +1,35 @@
+// @vitest-environment jsdom
+/* FABLE SEAT, chat 441 — F1. His D2847 (27 Nov 26, narrowing D2261): leave that runs across a man's move day goes with
+   him — changed or taken off by him, the NEW squadron's admins or a master admin; the old squadron's admin no longer.
+   The build still holds D2261's rule (an admin of BOTH squadrons): Kestrel, 149's own admin, is refused Ranger's leave
+   once Ranger is 149's. The move itself is reached through the code only (state/units.ts setHome — no screen moves a
+   man yet). */
+import { afterEach, describe, expect, it } from 'vitest'
+import { useMsqWorld, signInAs, moveMan, PID, on } from '../test-support/msq-world'
+import { HOOKS } from '../engine/hooks'
+import { INPUTS } from '../engine/inputs'
+import { writeInputs, switchUnit, forgetUnitPlans, enterSquadron, notify } from '../state/store'
+import { stashClear } from '../engine/weekstash'
+import { UNIT, BOOT_UNIT } from '../engine/unitview'
+import { removeInput } from '../ui/inputedit'
+import { homeOn, todayIso } from '../state/units'
+
+useMsqWorld()
+afterEach(() => { if (UNIT !== BOOT_UNIT) switchUnit(BOOT_UNIT); forgetUnitPlans(); stashClear() })
+const said = () => (HOOKS.toast as any).mock.calls.map((c: any) => String(c[0]))
+
+describe('F1 — leave across a move is the new squadron\'s admins\' to change (D2847)', () => {
+  it('Thu 16 Jul, Ranger now 149\'s: Kestrel (149\'s own admin) takes his leave 14–17 Jul off', () => {
+    signInAs('saber')
+    expect(moveMan(PID.ranger, 'u149')).toMatchObject({ ok: true })
+    expect(writeInputs(() => { INPUTS.unshift({ person: PID.ranger, type: 'LL', allday: true, date: 'Jul 14', endDate: 'Jul 17', yr: 2026, remarks: 'f1 leave', iid: 'f1del' }) })).toBe(true)
+    on(16)
+    expect(homeOn(PID.ranger, todayIso()), 'the premise: Ranger is 149\'s today').toBe('u149')
+    signInAs('kestrel')
+    enterSquadron('u149'); notify()
+    const r = INPUTS.find((x: any) => x.iid === 'f1del')
+    expect(r, 'the premise: the leave is there').toBeTruthy()
+    const ok = removeInput(r)
+    expect({ ok, said: said() }, 'D2847: the new squadron\'s admin may take it off').toMatchObject({ ok: true })
+  })
+})

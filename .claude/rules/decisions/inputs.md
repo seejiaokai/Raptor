@@ -173,7 +173,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - A day is day flying by default, night flying, or no fly — exactly one; an NF day needs nobody, its counters 0, "NF", in step with the Leave War; public holidays (green) and off days show on the SANS and inputs calendars from one record; the sun and moon on the SANS calendar only [D638, D633, D636, D637, D665, D674].
 - The baseline is set once: no-fly days repeat — Every Thursday from a date, no end; the holidays are seen and set in one list; each date carries its own select button, no normal-week view; the required pilots and WSOs are typed on the Leave War's own columns [D638, D633, D636, D637, D665, D674].
 - On the days month a phone date carries one stepping button, a desktop date three; a weekday's heading sets repeating days; a public holiday and an off day each have two doors onto one record — the Leave War's Event row and the Holidays list; No Leave is on the Leave War only [D638].
-- It stays open when he changes page, closing only with its ✕ or Escape, opened from several places and belonging to no one page — except when his squadron changes at the midnight of his move: it closes, as do the Inputs and SANS settings, nothing saved, a short note saying so, its words drawn first [D2263].
+- The Calendar, opened from several places, stays open across page changes and closes only with ✕ or Escape unless his squadron changes. When his own move takes effect at midnight, it and the Inputs and SANS settings close without saving. The short note says so, uses “now” and gives the move date. Draw the words first [D2263, D4251].
 - "Every <weekday>"'s from date and Until's "A date" are the app's own date field opening the app's own calendar, never the phone's box; any date may be picked, the weekday standing out [D795, D796].
 - On a phone a sideways swipe anywhere on its month changes the month, on the Holidays list the year, never pressing a date; the "Every <weekday>" from box fits at any phone width [D786, D795, D796].
 - The holiday form picks its dates on the Leave War Event sheet's one-calendar picker — a tap for the start, a tap for the end; its "Add a day" form carries the short form "On grid" beside the name [D671, D652].
@@ -195,7 +195,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - Built, held by tests (each named by a test that holds it whole; the detail is in the app and its full row): D572, D675, D685, D732, D768, D773, D879, D999, D1022, D1023, D1581.
 
 ## From other areas (each stated on its own area's file)
-- People and accounts' — a pick goes through with an Input window open, closing it, and is stopped only while a change is "Not saved"; where the squadron changes without his press the app asks for a refresh, the greyed window gone: D2403, D2596, D2597, D2594, D2405, D2323, D2825, D3349, D3613, D3413, D4005.
+- People and accounts' rules let a pick close an Input window and go through unless “Not saved” shows. Without his press, a squadron change or loss of a right brings the Refresh card even with no window open. The greyed window goes. A right given never raises the card [D2403, D2596, D2597, D2594, D2405, D2323, D2825, D3349, D3613, D3413, D4005, D4249, D4250].
 - The Leave War's Other — on the Ground Programme or under Unavailable as its filer picks on the Inputs page, straight under Unavailable when filed from the war, where it stands a scheduler's alone once he has moved it, counting him out only under Unavailable: D1356, D1365, D1388, D1357, D2954, D1398, D1390, D1381, D1372, D1374, D1393, D1389.
 - The scheduler's one rule of a row that came from an input, and its people: D755, D756, D757, D776, D2772, D2773.
 - The schedule's one row for a shared input — its pucks, time, remark and window: D734, D735, D736, D2777, D739, D740, D742, D743, D748, D776.
@@ -203,7 +203,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - One row on the schedule, the changes window, the Unavailable list: D661, D2777, D662, D663, D736.
 - What an input is filed for — ALL, ALL AVAIL, Event, Personal, its title: D702, D711, D713, D714, D716, D717, D778.
 - A cancelled input's look on its card, the list and the month's bar: D767.
-- The small choices of these pages, answered "yes to all", the document viewer's foot since losing Close and keeping one height once the one file window is built: D731, D762, D2627, D2825, D3349, D3613, D3413, D4005, D3156, D3252, D3218, D3240, D3242.
+- The small choices of these pages, answered "yes to all", the document viewer's foot since losing Close and keeping one height once the one file window is built: D731, D762, D2627, D2825, D3349, D3613, D3413, D4005, D4249, D3156, D3252, D3218, D3240, D3242.
 - The scheduler's other rulings that reach these pages: D189, D660, D682, D753, D762.
 - The late mark: the scheduler's Settled section, the cut-off itself on this page.
 - OIL asked and answered on these pages: D781, D782, D783, D793, D470.
