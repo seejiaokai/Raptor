@@ -17,9 +17,10 @@ test('S1 the P3 control fails when the lists are switched off',async()=>{
   const collected=globalThis.sec492=[]
   const hook=registerHooks({load(u,c,next){
     const r=next(u,c)
-    if(u===guard.href) return {...r,source:swap(String(r.source),'\n  walk(ast)\n','\n')}
-    if(u!==proofs.href) return r
-    return {...r,source:swap(swap(String(r.source),"import test from 'node:test'\nimport assert",
+    if(u!==guard.href&&u!==proofs.href) return r
+    const source=String(r.source).replaceAll('\r\n','\n')
+    if(u===guard.href) return {...r,source:swap(source,'\n  walk(ast)\n','\n')}
+    return {...r,source:swap(swap(source,"import test from 'node:test'\nimport assert",
       'const test=(name,options,run)=>globalThis.sec492.push([name,run??options])\nimport assert'),
       "import { structure } from './limits-guard.mjs'","import { structure } from './limits-guard.mjs?sec492'")}
   }})

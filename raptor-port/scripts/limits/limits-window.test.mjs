@@ -391,5 +391,5 @@ test('W19 A closed while B opens, in the browser’s own words',{timeout:60000},
     await c.newPage().catch(error=>{wording=error.message;throw error})
   }
   await stopped(()=>run('observe','B'),'INTERNAL','B',undefined,[['INTERRUPTED','A',undefined]])
-  assert.match(wording,/has been closed/)
+  assert.match(wording,/Target page, context or browser has been closed/)
 })
