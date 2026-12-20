@@ -31,6 +31,14 @@
 > shows nothing for a change made beforehand (§4.3 — it was row 15 of the host's table). Marked **[v6 fix: Q1]** and
 > **[v6 fix: Q2]**.
 >
+> **The mend was checked by a fresh Astra the same day** (seven findings, all accepted by the host:
+> `raptor-port/docs/superpowers/briefs/2026-12-20-draft-count-design-v6-recheck-astra.md`). **The comparison was
+> NOT patched again.** Four of the findings (1, 3, 4, 5) sit in what only a passed speed trial opens: they are
+> listed, unmended, at the head of §3, "Known faults — rethink before step 3", and the mechanism text of §3–§5 is
+> left as it was, with a pointer where each fault sits. The other three (2, 6, 7) touch what is built first and
+> were answered by making the early steps smaller: §6 and `build-plan.md` are split at the trial. Marked
+> **[v6 recheck: n]**; §19 has the table.
+>
 > v6 written 20 Dec 26 by a fresh Fable helper (Fable 5.2, thinking level high) for chat 495, from the brief
 > `raptor-port/docs/superpowers/briefs/2026-12-20-draft-count-round14-design-brief.md`. Only the five files of this
 > folder were written; nothing was built or run. Branch read: `claude/draft-count-handover-360`. Checks marked
@@ -335,6 +343,32 @@ go out" (D4294).
 
 ## 3. Branch C — what a person last knew
 
+### Known faults — rethink before step 3 **[v6 recheck — new; the host's decision, 20 Dec 26]**
+
+The fresh Astra that checked the mend found four cases the comparison below still gets wrong. **None is fixed
+here**, and §3–§5 are left as they were written — each fault has a pointer where it sits — because another patch
+is the wrong tool: this is the second round of faults in the same machinery.
+
+> **Once the trial passes, a fresh Fable looks at the comparison whole, these faults and the five additions of §19
+> included, for a simpler shape first; two blind reads follow; only then step 3.**
+
+The numbers are the recheck's own (its findings 2, 6 and 7 are not here: they are answered in §6 and in the build
+plan).
+
+| # | The fault, with its case | Where it sits | Astra's fix |
+|---|---|---|---|
+| 1 | **A CAT change can disappear after an issue Saber put out herself.** She marks Monday with Ranger CAT C; Hex takes it back and makes him B; SHE publishes Monday, without pressing "Mark N as seen"; Hex takes it back again, makes him C and puts it out. The comparison starts at her earlier press — C — and gives nothing; D4306 requires "1 new", B → C | §4.3 (the base, (a)); §5.3; build step 3 | start from the later of her last press while the day was out and her own issue that listed him, then her own later edits and marks seen elsewhere; test with a reload and with the take-back by Undo |
+| 3 | **A deletion can show on its day and be missing from its week.** Saber knows Tuesday's meeting; Hex moves it to Thursday of NEXT week and then deletes it. Thursday reads the deletion (R17), but next week's number looks only at where she knew the meeting and where it is now — neither is in next week | §3.1 (the deletion bullet), §3.4 property 6, §5.4, §5.5 | take the last days covered before a deletion into the week's count, into the check for anything new and into which past versions are kept; test both weeks, a reload, Undo and Redo |
+| 4 | **Opening a quiet week can miss somebody else's change.** Ranger moves to 149 and its admin changes his CAT; nobody edits 142's published Tuesday that week. The question asked on opening — "is there any version in this week by someone else?" — can answer no before his change is read | §5.4 (opening a week); build step 4 | ask on opening what a refresh asks: every source the day's count reads — people in other squadrons, the OIL values, inputs that travel; test a week nobody has edited |
+| 5 | **The first save breaks the rule on who may write.** A record's first version also writes its "before" with no author (§5.1), and the gate refuses a version with no author from any command a person raises — so a member's first edit of an input is refused. And a SANS posting's run is said both to write a version (by nobody) and, changing no date's print, to write none | §5.1 ("When a version is written"; "Who may write a version"); §4.3 (the posting's run); build steps 4 and 4b | let the app alone supply the checked starting state beside a first edit; write no version for a SANS run that changes nothing; keep the posting's setter, and check a later change to his post-in keeps that name through a reload |
+
+**Astra on the five additions (§19), for the same rethink** — it found no simpler whole substitute, with these
+corrections: the second position per day stands only with fault 1's fix; an input's days are better derived from
+its successive saved dates; the list of owed OIL changes is mended in §6 (the recheck's finding 2) and must
+survive Undo and Redo; the posting's setter stays; the save's number must be durable — today's command numbering
+starts again on a reload, so the trial has to prove a reload keeps the number and two saves at once can never
+share one (build step 0).
+
 ### 3.1 The definition
 
 For a person P, per box:
@@ -359,7 +393,9 @@ known in P's order.
   days off the dates of her last save and so lost an earlier move by someone else (D4298 R34 — §3.2, §3.3).
 - **[v6 fix: A8] An input someone else deletes counts on the day or days it covered in its last version before the
   deletion** (D4298 R17: "the last day it covered"), read from that version — not on the days P knew it on, where
-  they differ. A day P still knows it on and it had already left reads 1 as for any move away.
+  they differ. A day P still knows it on and it had already left reads 1 as for any move away. (**[v6 recheck: 3]**
+  known fault, not mended — where that last day is in another week, the week's number, the check for anything new
+  and the keeping of versions do not reach it: "Known faults", above.)
 
 Then `new(P, day) = unitsOf(known(P, day), now, day)`. **[v4: D4194, D4195]** v3 left the whole `warnDelta` axis out
 of "new" as a reading; D4194 brings its people part in (the printed marks — §4.3). **[v5: D4208]** What is left of
@@ -566,6 +602,8 @@ from the day's issue, not from the day's content.
    whole remove 1, each person 1, when 1, what 1) if it touches the loaded week in the known state or now; day-bound
    units add up (V5: Mon–Fri 1 each, the week 1). **[v6 fix: A8]** Its "when" also counts where the days P knows it
    on differ from the days it is on (R34: Tuesday and Friday known, Friday now — the week 2 with the remark).
+   (**[v6 recheck: 3]** known fault, not mended — "touches the loaded week in the known state or now" leaves out
+   the days an input last covered before someone else deleted it: §3, "Known faults".)
 
 ## 4. What each count covers
 
@@ -797,7 +835,9 @@ whoever has it open when the date comes (**checked by the reader and here:** `le
 `runLoadedPostings`, and `runForeignPostings` for another squadron's — the pass "runs as the app itself", command
 `lw.postoutRun`). What it changes differs by outcome:
 - **A SANS posting:** its dates were already in his record's runs when it was saved, so the run changes no day's
-  print. Its version is a save by nobody, new to nobody — unchanged.
+  print. Its version is a save by nobody, new to nobody — unchanged. (**[v6 recheck: 5]** known fault, not
+  mended — a run that changes no date's print should write no version at all, by this section's own rule; the
+  text asks for both: §3, "Known faults".)
 - **A posting to an overseas squadron (or any outcome that archives him):** `archived` is set only by the run
   (`runLoadedPostings`: `body.archived = true; body.archivedBy = 'po'`), and it is an undated flag, so the
   saved-ahead command changed no date's print and wrote no version. v6 as first written made the run nobody's too,
@@ -822,6 +862,10 @@ For a published day D and a person R listed on D's issued version, and for each 
 > **known(m) = the mark as D prints it from R's record at base(m), then every later change of it that is P's own
 > or was saved by nobody.**
 > **No unit while D is a draft, or while its issue does not list R.**
+
+**[v6 recheck: 1 — a known fault, NOT mended here: §3, "Known faults — rethink before step 3"]** (a) takes no
+account of an issue P put out herself after her last press: Saber publishes Monday with Ranger CAT B without
+pressing, Hex then makes him C and puts it out again — this formula starts at her earlier press and shows nothing.
 
 **One unit `print` per person R while any mark's known ≠ now. Its line names those marks only, known → now** — as
 every line shows only what is new to the person (D4199 S8: "shows only his old and new take-off"). Marks are
@@ -1041,7 +1085,8 @@ command's own before/after (the command layer already holds each changed record'
 only keys and ops are saved today — both taken from `D:/raptor-work/433/fable/storage-fable.md`, which cites
 `docs/undo-contract.md` 110–118 and `docs/data-schema.md` 74; **I did not re-open those two lines**). A record's first
 version under this build also writes its "before" as version 0 with no person, so there is always a base (demo data
-needs no migration — D56).
+needs no migration — D56). (**[v6 recheck: 5]** known fault, not mended — this version 0 has no author and rides a
+person's command, which "Who may write a version", above, refuses: §3, "Known faults".)
 
 **Two storage shapes satisfy this; N1 picks, the code above them does not care:**
 - **S1 — the whole record after each save** (`body`). Simplest, exact by itself; a busy day's slice on every save is
@@ -1087,8 +1132,9 @@ the `seen:` row of any man whose home is his squadron (**checked by the reader a
 ownershipChecks` — `if (pid !== self && !ownsHome(pid))`, reached after the admin's early return; only a member is
 held to his own row, by the `changes.seen` branch). No screen does it, but with it one person could mark another's
 changes seen. The row is made its owner's whoever writes, asked of every actor before any role's exemption — as
-the bell's read record already is (`noticeseen:`, round 4's SEC-R4-1). This holds on either branch and is built
-before the trial's result (build step 4a).
+the bell's read record already is (`noticeseen:`, round 4's SEC-R4-1). This holds on either branch — build step
+4a, **[v6 recheck]** built after the trial's result with whichever "new" he keeps (it is not among the steps
+built first).
 
 **[v6: D4291] The seen entries — what is stored and who writes it.** One more map in the same row, beside the day
 bookmarks and the per-input entries: for a person R and a mark m, a short list of (first date, last date,
@@ -1114,7 +1160,8 @@ her last press on the day made while it was out — or, where the day's issue di
 pressed on it while it was out, the first moment after that at which it was out with him, read from the day's
 issue record — and (b) a seen entry of that mark that holds the day's date. Then, in order, each later version is
 applied where it is P's own or was saved by nobody. Still a pure function over versions already fetched; §3.4's
-properties 12, 13 and 18 and §4.3's nineteen cases are its tests.
+properties 12, 13 and 18 and §4.3's nineteen cases are its tests. (**[v6 recheck: 1]** known fault, not mended —
+her own issue is missing from the base: §3, "Known faults".)
 
 **[v6 fix: A8]** For an input the days it is on are worked out apart from its other boxes (§3.1): start from the
 days it covered at P's entry for it; for each of P's own later versions, take off the days that version took it
@@ -1129,6 +1176,9 @@ days of the last version before it.
   any version in this week, after my oldest bookmark, by someone else?" Only if yes are bodies fetched, and only for
   those records. The headings' chips have fixed places (his D3498, per `OUTSTANDING.md` line 478), so a number
   arriving a moment later moves nothing. In today's per-browser build everything is local and there is no wait.
+  (**[v6 recheck: 4, 3]** known fault, not mended — "any version in this week … by someone else" misses a change
+  saved elsewhere: another squadron's Quals save for a man this week's issue lists, the OIL values, an input that
+  travelled, a deletion whose last day was here. §3, "Known faults".)
 - **Kept between draws** per day on (newest version position, bookmark, person, squadron) — the shape of today's
   `passMemo` (**checked:** `publish.ts dayPendingItems`). **[v6 fix: A2]** "Newest version position" must take in
   everything the day's count reads, not the day's own row alone, or a number goes stale: the day, every input that
@@ -1156,7 +1206,9 @@ days of the last version before it.
   is never new on it (§4.3). This gives v5's "while any tracked week could read them" the floor it lacked: a day
   never pressed on reads from the account's start. **[v6 fix: O9]** "Any still-tracked day" means in ANY squadron:
   a man's versions are cleared only when no squadron's tracked day that lists him still needs them — never by his
-  home squadron's days alone, which would empty 142's count for a man now in 149. **[v6 fix: Q2]** The floor
+  home squadron's days alone, which would empty 142's count for a man now in 149. (**[v6 recheck: 3]** known
+  fault, not mended — an input's versions are likewise needed by the week its last day before a deletion was in:
+  §3, "Known faults".) **[v6 fix: Q2]** The floor
   holds under his Q2 rule too: a day's base for him is never earlier than the first time it went out with him.
 - **[v6: D4291] How a seen entry ages.** An entry is a position in one person's versions, so it matters only while
   some tracked day that was out with him before that position has its own bookmark behind it. Three things end
@@ -1186,6 +1238,15 @@ days of the last version before it.
 | **The clearing notice** — one history entry on each day where a Logic change cleared signatures, amendments being signed included: who changed which setting, why the boxes cleared. Written when the week is next opened if nobody had it open (R29, R30) — **[v6 fix: O5]** once, by the app, into that week's own squadron, naming who changed the setting and when ("The late entries", below) | never — it is about sign-off boxes (D4192, D4195) | no — "the clearing notice remains" |
 | **The count** — "1 new" for others on each day where what people earn differs from what the person knew; "1 pending" while an issued day's earnings differ | yes | no — "even without the fuller line" |
 | **The fuller line** — the setting, who changed it, each person's OIL before → after, "sign-offs cleared" | it is the counted line's words | yes, if it costs more than expected (D4164, D4191) |
+
+**[v6 recheck: 2, 6] What of this section is built before the speed trial's result, and what after.**
+- **Before (build step 6a part 1) — one thing:** who last changed each OIL setting and the brief setting, and
+  when, kept through the cut-off save and the reset ("What is new saved data" and "Two writers", below). No
+  history entry, no notice, no list. It changes nothing a person sees; the name and time first show on the brief
+  setting's pending line when the switch goes on (step 2b draws that line behind the switch).
+- **After (6a part 2, 6b):** every piece of history writing here — an entry per change per day, the clearing
+  notice and its lines, the list of owed OIL changes, the entry that arrives late — and the `oil` unit. Written
+  after the switch, they move no number of today's count, so they need no exemption from it.
 
 - **When the count fires:** a Logic OIL value changes and, for a day, what anyone earns differs (worked out from the
   day's OIL evidence under the old and the new values). **Not** when only signatures broke on it: v3's "or the
@@ -1239,9 +1300,11 @@ days of the last version before it.
   a master changes 149's cut-off and 149's "Hex · 09:12" would go blank. It keeps every other part of the record
   as stored. (b) "Reset to standard" stores nothing at all (`engine/rules.ts rulesReset` — `store.set('rules',
   null)`): it would change the brief setting and name nobody. It records its presser and the time for each value
-  it moves, and adds each OIL value it moves to the list below. A test for each.
+  it moves — and, once the list below exists (after the trial), adds each OIL value it moves to it. A test for
+  each.
 - **[v6 fix: O4, O5, A7] The late entries — each change of an OIL setting is kept until every week has it
-  written.** "Who last" holds one name per setting, and a closed week needs more: Hex changes "Full day of OIL"
+  written. [v6 recheck: 2] Built after the trial's result (6a part 2), with the two corrections marked below.**
+  "Who last" holds one name per setting, and a closed week needs more: Hex changes "Full day of OIL"
   6h 01m → 4h and back before anyone opens Saturday's week — two entries are owed (D4298 R31) and one name cannot
   give them; Saber changes the same setting after Hex — "who last" would name Saber for the boxes Hex's change
   cleared. So the same `rules` record keeps a short ordered **list of OIL-setting changes not yet written into
@@ -1259,15 +1322,29 @@ days of the last version before it.
     would have written it twice. So: it is an app-written entry, not the opener's command; it is filed under the
     WEEK's squadron; it carries the changer's id and the time of HIS save, never the opener's; and its id is fixed
     — the day and the change — so a second opener, or a second tab, adds nothing. The gate accepts it only where
-    that squadron's `rules` record lists that change with that name and time. It is written from the session of
-    the first person OF THAT SQUADRON to open the week, member or admin; a visitor from another squadron writes
-    nothing there and the entry waits (`open.md`, the host's table, row 24).
+    that squadron's `rules` record lists that change with that name and time. **[v6 recheck: 2 — replaces "from
+    the session of the first person OF THAT SQUADRON …; a visitor from another squadron writes nothing there and
+    the entry waits"]** The app writes it when the week is next opened **by anyone, whatever that person's
+    rights** — a member, an admin, a visitor from another squadron with View only (D4298 R29, R30: "when someone
+    next opens it"). The mend's visitor exception delayed the notice with no ruling of his behind it and is gone.
+    The entry is the app's, never the opener's, so the opener needs no right to write: the gate judges the entry
+    by what the `rules` record holds, not by who has the week on screen. How the app writes without the opener's
+    rights once the database holds the history is a platform point to find out (`open.md`, the host's table, row
+    24).
   - **Each week records the last change it has had written**, so opening it again costs nothing; a week made
     after a change starts as having it. A change leaves the list when every saved week has it. The list is a few
     lines a year (OIL settings change rarely); its size joins step 0's measurements.
-  - The late entry says what the change does to the day as it stands when the week is opened. If someone else
-    edited that week in between, it is not what the day looked like at the moment of Hex's save — recording that
-    at the save would mean reading every week on every Logic save, which D4162 rules out.
+  - **[v6 recheck: 2 — replaces "the late entry says what the change does to the day as it stands when the week
+    is opened"] An owed change is worked out against the day as it stood when the setting changed — never as it
+    stands when the week is opened.** The mend's version gave a false history: Hex lowers "Full day of OIL" while
+    Saturday has nobody earning; a five-hour input is filed afterwards, before anyone opens Saturday; playing
+    Hex's change against Saturday as it then stands invents an earnings change he never caused. Take an input
+    away instead and a real one is lost. One of two ways, chosen when 6a part 2 is built, the same entries either
+    way: (a) the evidence is kept as it stood when the setting changed; or (b) every outstanding change is worked
+    out for a day BEFORE any later change to that day is taken — a save that would alter a day's OIL evidence
+    first settles what that day is owed, in order, also when another person already has the week open — and only
+    then is the week's "last change written" moved on. Tested with an input filed, and one removed, between the
+    setting's change and the week's opening.
   This is the one place the mending adds a list; a single "who last" cannot hold two changes, and nothing smaller
   keeps R29–R32. It is still not a general history of Logic settings (D4204): OIL values only, and only until
   each day's own entry is written.
@@ -1611,7 +1688,10 @@ and the calendar notes' simpler history (§16) do not depend on "new" and stay.
 20. **[v6 fix: O4, O5, A7]** The list of owed OIL changes is new saved data that a week reads when it opens.
     Risk: an entry written twice, to the wrong squadron, or never. Mitigation: a fixed id per day and change; the
     week's own squadron; a mark on each week of the last change written; tests as a member, a visitor and two
-    people opening together (§6).
+    people opening together (§6). **[v6 recheck: 2]** A fourth way it goes wrong, found by the check of the mend:
+    an entry that is FALSE — worked out against a day that changed after the setting did. Mitigation: the owed
+    change is worked out against the day as it stood at the change (§6), tested with an input filed and one
+    removed in between; and the whole list is built after the trial's result, not before.
 21. **[v6 fix: Q2, A8]** Two small additions to what a press and a comparison keep — a second position per day
     (her last press while the day was out) and an input's days held apart from its other boxes. Risk: the two
     positions of a day, or the days and the dates of an input, are confused. Mitigation: each is used in one
@@ -1664,9 +1744,12 @@ and the calendar notes' simpler history (§16) do not depend on "new" and stay.
   "Known faults", 1.
 - **[v6 fix: A2]** Whether the new database can give every save one number in the order it lands, for the whole
   store, without slowing the save — N1 (build step 0). Nothing of branch C is safe without it.
-- **[v6 fix: O5]** Whether a member's session may write the app's late OIL entry into the change history once
-  the database holds it (the design needs the first person of that squadron to open the week to be able to) —
-  for the database step's access table; until then the app itself writes it, as it writes a posting's run.
+- **[v6 fix: O5; v6 recheck: 2]** How the app writes the late OIL entry whatever the opener's rights once the
+  database holds the history — a visitor with View only must be enough to trigger it (D4298 R29, R30), and such a
+  person can write nothing himself. For the database step's access table (D1551: not known yet whether a code app
+  can do it without a flow on the server); until then the app itself writes it, as it writes a posting's run.
+- **[v6 recheck: 2]** Which of the two ways §6 names keeps the OIL evidence true for a closed week — kept as it
+  stood at the change, or settled before any later change to the day — is chosen when 6a part 2 is built.
 - **[v6 fix: O1]** `runForeignPostings`' body and Admin → Users' commands were still not opened; that the run
   writes `archived` as the app was read in `runLoadedPostings` only (lines 3101–3176).
 - **[v6 fix: A8]** How the week's number should read for D4298 R34 — designed as 2 (the move and the remark),
@@ -1857,7 +1940,9 @@ History stays filed as [HIST-PER-PAGE]; H3 was dropped.
   to the roster and a person deleted are "Affects schedule" (the label on every puck, and who is available).
 - **"New to you" is not filtered and needs no choice:** everything that can be new is something "pending" would
   count, or a standing withdrawal — all of it affects the schedule. Held by a property test: every history line a
-  counted unit rests on is in "Affects schedule".
+  counted unit rests on is in "Affects schedule". **[v6 recheck: 6]** That test is of the NEW count and is written
+  at the switch-on (build step 5): today's count still counts a document and the LATE mark, which are "Everything"
+  only, so against today's count it cannot pass.
 - **The control:** a two-way choice inside the "All changes" tab, one Tab stop, arrow keys to switch, the chosen side
   in the filter chip's "on" look (the screen-design page's rule for a new on/off control). It is the window's own
   control, so the "page's controls one row" rule does not govern it; where it sits beside "Group by" is for the
@@ -1875,6 +1960,12 @@ History stays filed as [HIST-PER-PAGE]; H3 was dropped.
 ## 16. The Inputs calendar notes' history (D4203) — new in v5
 
 **His choice (H1 A).** Keep who changed what and when; stop the history following the note.
+
+**[v6 recheck: 6] Built after the switch-on, not before the trial's result (build step 8).** Until the switch,
+today's count still counts a calendar note's lines by the days they are listed on: listing a move on the day the
+note left would raise that day's number in the window and let that day's press clear the other day's line, and a
+rewording dated the day left would shift a count between two days. After the switch a calendar note counts in
+neither number by itself (D4193), so the listing can change with nothing to exempt.
 
 - **Kept, one line each:** a note added; its words changed; moved to another day; taken away; a person added to it
   or taken off — including one line for each note Ranger comes off because his account was deleted (D337, D710).
@@ -2055,3 +2146,33 @@ put-back, reaching a week nobody had open, each named for the person who made it
 record — the posting's setter — so a posting that takes effect later is his change. (5) The save's own number on
 each history line. Everything else replaces a rule of the same size. Asked of each: no smaller shape was found
 that keeps the ruling it serves.
+
+### What the fresh check of the mend changed — the same day **[v6 recheck]**
+
+The check: `raptor-port/docs/superpowers/briefs/2026-12-20-draft-count-design-v6-recheck-astra.md` — a fresh
+GPT-6.3 Astra, seven findings, all accepted by the host. **The table above is the mend as it was written; this
+one says what the check made of it.** The step numbers in the table above are the mend's and three have moved:
+6a's entries, notice and list are now 6a part 2; steps 8 and 4a are built after the trial's result; the "two
+exemptions" of O7 no longer exist. The comparison was not patched a second time: a second round of faults in
+the same machinery is a reason to look at its shape, not to add to it.
+
+| Recheck | What it found | What was done | Here | Build plan |
+|---|---|---|---|---|
+| 1 | a CAT change lost after an issue she put out herself | **known fault — for the rethink** | §3 "Known faults"; pointers in §4.3, §5.3 | the gate line before step 3 |
+| 2 | a closed week can get a false OIL history; the visitor exception has no ruling | **answered by moving and correcting**: all of §6's history writing waits for the trial's result; an owed change is worked out against the day as it stood; the app writes the late entry whoever opens the week | §6 | step 6a, parts 1 and 2 |
+| 3 | a deletion shows on its day and is missing from its week | **known fault — for the rethink** | §3 "Known faults"; pointers in §3.1, §3.4, §5.4, §5.5 | the gate line before step 3 |
+| 4 | opening a quiet week can miss someone else's change | **known fault — for the rethink** | §3 "Known faults"; pointer in §5.4 | the gate line before step 3 |
+| 5 | the first save fails the rule on who may write; a SANS run both writes and does not write a version | **known fault — for the rethink** | §3 "Known faults"; pointers in §5.1, §4.3 | the gate line before step 3 |
+| 6 | numbers still moved before the trial's result | **answered by moving**: the calendar notes' history (step 8) goes after the switch-on; the notice leaves 6a part 1; the three exemptions are dropped; the rule is now "no 'N pending' and no 'N new' changes before the switch"; step 7's test of counted lines moves to the switch-on | §6, §15, §16 | the rules for every step; the order of work; steps 5, 7, 8 |
+| 7 | some tests could not fail first | **answered**: the SANS case is 2 pending and is tested as a warning alone, then both; a test that passes today is marked "safeguard" beside one that fails before the change | — | the rules for every step; steps 1, 2, 2b, 5a, 6a, 7 |
+
+**Its verdicts on the first mend's findings**, for whoever does the rethink: fixed — O1, O8, O10, O12, A2, A3,
+A4, A5, A9, A10. Still broken — O2 (recheck 1), O3 (recheck 5), O5 and A7 (recheck 2), O7 (recheck 6), O9
+(recheck 4). Fixed but broke something else — O4 (recheck 2), O11 and A6 (recheck 7's test), A8 (recheck 3).
+Rightly left to the fallback — O6, A1, and the fallback halves listed in §9. So the outcomes "fixed" in the table
+above stand only as far as this list lets them.
+
+**What is built before the trial's result now** (`build-plan.md`, the order of work): steps 0, 1, 2, 6a part 1,
+2b, 7 and 5a part 1 — none of which reads or writes the shared record, the bookmark or the gate. (Step 7 does
+add a class stamp to each history line; that is its own saved data, and reviewed.) Everything in the table above
+that sits in §3–§5 waits for the rethink.

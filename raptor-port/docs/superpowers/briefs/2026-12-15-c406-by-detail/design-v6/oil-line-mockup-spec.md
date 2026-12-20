@@ -19,7 +19,10 @@
 > **Mended on 20 Dec 26 after the two blind reads of design v6** (findings O4, O5, O8, A7 — `design.md` §6, §19).
 > No picture changes. Three lines below say more exactly what the build is held to, each marked **[v6 fix]**: who
 > writes the entry that arrives late (picture 9), the put-back's own entry (picture 11), and "pending" where only a
-> worked time moved (picture 8).
+> worked time moved (picture 8). **[v6 recheck: 2, 6]** After the fresh check of the mend: nothing on this page is
+> built before the speed trial's result except the saved "who last changed"; the notice, the entries and the line
+> are all built after the switch (build step 6a part 2, 6b); a visitor opening the week is enough for the late
+> entry to be written.
 
 > **v5 supersedes v4's spec for round 13** (D4201, D4204, D4210). What changed: the button on every picture is "Mark
 > 1 as seen" at the top of "New to you", never "Mark all as seen" at the foot, and the count is the way in — a tap on
@@ -94,9 +97,11 @@ check, not two (D4191: "the one daily OIL line includes that notice").
    job's (D2054).
 9. **Written when the week is next opened.** Nobody had the week open when Hex changed the setting. Saber opens it
    the next morning: the line and the notice are there, name Hex and carry the time HE changed the setting, not the
-   time she opened the week. **[v6 fix: O5]** The app writes them, once, into that week's own squadron, whoever of
-   that squadron opens it first — a member as well as an admin; a second person opening at the same moment adds
-   nothing; a visitor from another squadron writes nothing (`design.md` §6, "The late entries"). **[v6 fix: O4]**
+   time she opened the week. **[v6 fix: O5; v6 recheck: 2]** The app writes them, once, into that week's own
+   squadron, whoever opens it first and whatever that person's rights — a member, an admin, a visitor from
+   another squadron with View only (D4298 R29, R30); a second person opening at the same moment adds nothing
+   (`design.md` §6, "The late entries"). And they say what the change did to the day as it stood when Hex changed
+   the setting: an input filed after his change and before the week was opened adds no entry for it. **[v6 fix: O4]**
    If Saber herself changed the same setting after Hex and before the week was opened, Hex's entry still names
    Hex and hers names her.
 10. **Many people.** Twelve people change at once: how the line stays short — the first few names, then "and 9 more",

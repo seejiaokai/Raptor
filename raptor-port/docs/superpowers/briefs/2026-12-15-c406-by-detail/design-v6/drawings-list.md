@@ -257,8 +257,8 @@ Round 14 added these to what a person sees; each is already on an approved pictu
 | Warnings worded alike are matched one for one (O11, A6) | `warnings`' three endings; one more line of the same kind |
 | Hex's earlier move still shows on the day it left after your own move; Friday's line opens to the remark and both moves (A8) | `move-left`, `move-in`, a line opened as on `edits` |
 | A meeting moved and then deleted reads on the last day it covered (A8) | the window's own "deleted" line |
-| An OIL setting put back leaves its own entry, with no second clearing notice (O4) | `oil-line-mockup-spec.md` picture 11 is described as showing both changes of the setting — **to be confirmed against the picture when step 6a is built; if the put-back's line needs a word the picture does not show, it is drawn and shown to him first** |
-| The late OIL entry names who changed the setting and his time (O5) | `oil-later` |
+| An OIL setting put back leaves its own entry, with no second clearing notice (O4) | `oil-line-mockup-spec.md` picture 11 is described as showing both changes of the setting — **to be confirmed against the picture when step 6a part 2 is built (**[v6 recheck]** it moved there from part 1); if the put-back's line needs a word the picture does not show, it is drawn and shown to him first** |
+| The late OIL entry names who changed the setting and his time (O5) | `oil-later` — **[v6 recheck: 2]** the same line whoever opens the week, a visitor with View only included; an input filed after the setting changed adds no line for it. Nothing new on screen |
 | A Logic change that moves a worked time and not the credit stays "1 pending" (A7) | today's line; its fuller words are another job's (D2054, [WARN-WORDS-STANDALONE]) |
 
 If the build needs a word, a mark or a state that none of these shows, it is drawn and shown to him first (D1625,

@@ -897,3 +897,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** Three fix rounds on one small list each brought in a new fault, the last one serious: closing the list from a window-level `input` listener redrew the whole app between two listeners of the same event, so words put in by a menu paste or dictation were written back to the old value. Unit tests with a synthetic event missed it (the framework's scheduled redraw never ran in between); the host's walk missed it too, because every step typed with keys. One of two blind readers found it, and the browser's own text insert proved it.
 **Suggested improvement:** In the walk's list of orders add: open by the keyboard, then use something else; and enter words with no key and no press (a browser's text insert), a tick by a bare click, a pick by value. In a design that closes something on another control's event, state what it redraws, and redraw only that thing.
 **Principle:** A listener that runs before the control has read its own event must not cause a redraw of that control.
+
+### Observation 1588: When mending a design breeds new faults in the same part, split the plan at its gate instead of patching again
+
+**Status:** OPEN
+**Date:** 2026-12-20
+**Session context:** a design read blind twice, mended, then checked by a fresh reader (chat 495)
+**Skill:** writing-plans
+**Type:** open-source
+**Phase/Area:** after a plan's review findings come back
+
+**Issue:** Two blind reads found 22 faults; a full mend closed most and a fresh check found 7 more, four of them in a part that is only built if a later trial passes. Each patch had added saved state to that part. Another patch round would have spent a third pass on work that may never be built.
+**Suggested improvement:** in writing-plans, after a review: sort the findings by which step they block and what that step waits for. Mend only what blocks the steps that can start now, preferably by making those steps smaller; list the rest as known faults with their fixes in front of the gated step, with a fresh look for a simpler shape once the gate opens.
+**Principle:** Fix what the next step needs; for work behind an undecided gate, record the faults and rethink once, when the gate opens.

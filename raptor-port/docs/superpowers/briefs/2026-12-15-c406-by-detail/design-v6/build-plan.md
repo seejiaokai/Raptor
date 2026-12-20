@@ -17,6 +17,17 @@
 > his yes before it is built** (design §9, "Known faults — mend before building H"); Branch H is not mended here.
 > New in the mend: step 4a (the seen row is its owner's alone); the store's own numbering of saves (steps 0, 3,
 > 4); who may write a version (step 4); the owed OIL changes and their one writer (step 6a); the review marks.
+>
+> **The mend was checked by a fresh Astra the same day; the host accepted all seven findings**
+> (`raptor-port/docs/superpowers/briefs/2026-12-20-draft-count-design-v6-recheck-astra.md`). The comparison was
+> not patched again. **The plan is now smaller and split at the speed trial**, marked **[v6 recheck: n]**:
+> - **Built before the trial's result, and only these: steps 0, 1, 2, 6a part 1, 2b, 7 and 5a part 1** (the order
+>   of work). 6a part 1 is cut to who last changed each OIL setting and the brief setting. Steps 8 and 4a have
+>   left the early list.
+> - **Steps 3, 4 and 4b are not to be built as written.** Four known faults sit in them (design §3, "Known faults
+>   — rethink before step 3"); the gate line stands in front of step 3. Their text below is kept as it was, for
+>   the rethink to read.
+> - A test that already passes today is marked **safeguard** and stands beside one that fails before the change.
 
 > **v5 supersedes v4's plan for round 13** (his D4200–D4210, 16–17 Dec 26; D4200 replaces D4196, D4207 replaces
 > D4189). Every step of v4's plan that round 13 leaves standing is here whole, moved from
@@ -49,6 +60,12 @@ v2's plan (`…/2026-12-15-c406-by-detail/design-v2/build-plan.md`) is kept by r
   choice and names D4295.
 
 - Tests first, red, then the change. Every step ends building and green on its own tests.
+- **[v6 recheck: 7] A test that already passes today cannot be "red first", and is not asked to be.** It is a
+  **safeguard** — it holds what must not move (the stored comparison, what a signature binds to, today's numbers
+  with the switch off, a rule the gate already keeps) — and is marked so below. Every safeguard stands beside at
+  least one test in the same step that FAILS before the change; a step whose tests would all pass before it is
+  built has not said what it changes. The marks are made for the steps built before the trial's result; the
+  later steps get theirs when the rethink rewrites them.
 - No step writes or reads the shared record of versions before the gate (after step 3). **[v6]** Step 3 itself now
   waits for the trial's result too (the order of work, below): the gate stands in front of it.
 - A step marked **review: yes** stops for a fresh blind read before the next starts (D4054, D4082); **review: no**
@@ -57,18 +74,24 @@ v2's plan (`…/2026-12-15-c406-by-detail/design-v2/build-plan.md`) is kept by r
   drawings still owed]** Everything this plan draws now has its approved drawing; `drawings-list.md` is the whole
   list and names the one each step is checked against. A new thing on screen that no drawing shows — a word, a
   mark, a state — is drawn and shown to him before it is built, as before.
-- **[v4: D4189; v5: D4207] No number a person can see changes before the gate.** Steps 1–3 are built behind the one
-  switch `UNITS_V2` (design §7), which ships OFF. With it off every number on every screen is today's. A test in
-  every step holds that. **[v5]** Steps 7 and 8 change no number and do not wait for the gate (below).
-  **[v6 fix: O7]** Three places would have moved a number before the gate and are closed, each with a test: (1)
-  the entries step 6a part 1 writes — today's "new" counts 1 for a history line that names no place
-  (the fresh Opus's finding 7 — `ui/changesmodel.ts newPlaces`, its last branch; not re-read in the mend), so
-  those entries carry a kind today's count passes over; (2)
-  step 8's move line now listed on the day the note left — today's count reads a line's earlier day
-  (`engine/editlog.ts rowTouches` reads `wdate`), so a calendar note's earlier day is listed but not counted
-  there; (3) the two-week limit — today's count has none, so no test before the gate asserts "no number after two
-  weeks": that row is in step 5a part 2. Each exemption is deleted with the old count in step 5.
-- **[v6 fix: A's answer 8] Before the gate a test asserts only that every number is today's.** The assertions
+- **[v6 recheck: 6 — replaces "no number a person can see changes before the gate" and the mend's three
+  exemptions] No "N pending" and no "N new" a person can see changes before the switch.** That is every heading's
+  count, the gold dots, Edit Schedule's top clock, the "New to you" and "To go out" tabs' numbers and lists, the
+  button that marks them seen and what a press marks. Steps 1–2b are built behind the one switch `UNITS_V2` (design §7), which
+  ships OFF; with it off each of those is today's, and a safeguard test in every early step holds that.
+  - **One number may change early, and is said here so nobody files it as a fault:** the "All changes" tab's
+    total (with the window's "N entries this week" and the phone bar's count, which follow it — design §15),
+    which from step 7 counts the lines of the view shown. That is his own ruling (D4293 T8) and is in the
+    approved drawing (DR2); it is neither "N pending" nor "N new", and no press reads it.
+  - **Nothing else is exempted.** The mend had closed three leaks with exemptions; the check showed they did not
+    hold (today's window counts unseen history lines apart from the heading, so a line newly listed on a day
+    raised that day's tab number and let that day's press clear another day's line). So the things that leaked
+    are moved instead: the entries and the notice of step 6a wait for the result (6a part 2); the calendar
+    notes' history, step 8, is built after the switch-on, where a note counts in neither number by itself; the
+    two-week limit is step 5a part 2's. No kind of line is passed over by today's count, and nothing is deleted
+    for it in step 5.
+- **[v6 fix: A's answer 8; v6 recheck: 6] Before the switch a test asserts only that every "N pending" and "N
+  new" is today's** (the one total step 7 changes aside). The assertions
   about what MAY count — the never-count list below, and "no number after two weeks" — are of the new count: they
   run with the switch on in steps 1–2b's test builds and through the doors from the joint switch, never against
   today's count, which still counts a document and the LATE mark.
@@ -97,21 +120,41 @@ if neither is fast enough he may drop "new". So the steps that stand whatever th
 | 1 | **0** — bring `main` in; the speed harness | no — its numbers are the trial's input |
 | 2 | **1** — the unit function | no — both branches and "pending" count through it |
 | 3 | **2** — "pending" able to read it, behind the switch | no — the switch stays off |
-| 4 | **6a, part 1** — who last changed each OIL setting and the brief setting; **[v6 fix: O4, O5]** the owed OIL changes and the entry each leaves on each day, the clearing notice among them | no — saved data and history entries, no count (**[v6 fix: O7]** today's count passes over them) |
+| 4 | **6a, part 1** — **[v6 recheck: 2, 6 — cut down]** who last changed each OIL setting and the brief setting, and when, kept through the cut-off save and the reset. Nothing else | no — one small part of the `rules` record; no history entry, no notice, no count |
 | 5 | **2b** — the printed day counted change by change, behind the switch (its brief line reads 6a part 1's record, which is why 6a part 1 comes first) | no |
-| 6 | **7** — "Affects schedule · Everything" | no — changes no number, reads no versions |
-| 7 | **8** — the calendar notes' history | no (**[v6 fix: O7]** the move line's earlier day is listed, not counted, until step 5) |
-| 8 | **5a, part 1** — the door rule (D4290) | no — it asks only "is anything new to you here", which today's count answers; it changes which list a tap opens, never a number. **[v6 fix: A's answer 8]** It comes after step 7 and carries the test of the doors that land on step 7's choice. **[v6 fix: O7]** Its old-week row waits for part 2 |
-| 8a | **[v6 fix: A9] 4a** — the seen row is its owner's alone | no — the same gate on either branch; no number, no screen |
+| 6 | **7** — "Affects schedule · Everything" | no — reads no versions, and changes neither "N pending" nor "N new"; the "All changes" tab's own total follows the view shown, as he ruled (D4293 T8) |
+| 7 | **5a, part 1** — the door rule (D4290) | no — it asks only "is anything new to you here", which today's count answers; it changes which list a tap opens, never a number. **[v6 fix: A's answer 8]** It comes after step 7 and carries the test of the doors that land on step 7's choice. **[v6 fix: O7]** Its old-week row waits for part 2 |
 | — | **THE TRIAL'S RESULT** | |
-| 9 if it passes | **3** the comparison engine → **4** the shared record and the bookmark → **4b** a person's printed marks and the seen entries → **5** the screens, the switch on → **5a, part 2** the button → **6a, part 2** and **6b** the OIL count and line | **yes — all of these** |
-| 9 if it fails | **[v6 fix]** first his yes and the mend of design §9's "Known faults", read blind → **Branch H** (v2's steps with design §9's changes) → the switch on → **5a, part 2** → **6a, part 2** and **6b** | **yes**; steps 3, 4 and 4b are NOT built |
-| 9 if he drops "new" | the switch on alone, in a change of its own (design §10) | yes |
+| 8 if it passes | **[v6 recheck: 1, 3, 4, 5] first the rethink:** a fresh Fable looks at the comparison whole, the four known faults and the five additions of design §19 included, for a simpler shape; two blind reads follow → only then **3** the comparison engine → **4** the shared record and the bookmark → **4a** the seen row its owner's alone → **4b** a person's printed marks and the seen entries → **5** the screens, the switch on → **5a, part 2** the button → **6a, part 2** and **6b** the OIL history, count and line → **8** the calendar notes' history | **yes — all of these**; steps 3, 4 and 4b are rewritten from the rethink, not built as written below |
+| 8 if it fails | **[v6 fix]** first his yes and the mend of design §9's "Known faults", read blind → **Branch H** (v2's steps with design §9's changes) → **4a** → the switch on → **5a, part 2** → **6a, part 2** and **6b** → **8** | **yes**; steps 3, 4 and 4b are NOT built |
+| 8 if he drops "new" | the switch on alone, in a change of its own (design §10) → **6a, part 2**'s history half (the clearing notice and the entries are history, and D4191 keeps them whether or not "new" is counted) and 6b → **8** | yes. 4a and 5a part 2 are not built — there is no press and no seen row to guard |
 | last | the checks at the end | — |
 
-Steps 0–2b, 7, 8, 5a part 1, 6a part 1 **[v6 fix]** and 4a are the same code on every outcome, so nothing built
-before the result is thrown away. **Do not start step 3 before the result** — it serves only a pass. Whether the early steps go live
-before the rest is the host's call with him at "merge live"; none of them changes a number a person sees.
+**[v6 recheck — replaces "Steps 0–2b, 7, 8, 5a part 1, 6a part 1 and 4a are the same code on every outcome"]
+The seven early steps, checked one by one — does it rest on anything after it, and is it worth having whichever
+way the trial goes?**
+
+| Step | Rests on | Worth having if the trial passes / fails / he drops "new" |
+|---|---|---|
+| 0 | nothing | it IS the trial's input, on every outcome |
+| 1 | nothing (pure functions, called by nobody yet) | yes / yes / yes — both ways of counting "new", and "pending", count through it |
+| 2 | step 1 | yes / yes / yes — "pending" switches on with whichever "new" he keeps, or alone |
+| 6a part 1 | nothing | yes / yes / yes — the brief setting's line is "pending" only (step 2b); D4191 asks for the OIL settings' "who last" whatever is counted |
+| 2b | steps 1, 2 and 6a part 1 | yes / yes / yes — the printed day's "pending" does not depend on "new" |
+| 7 | nothing of this plan (today's history lines; it adds a class stamp to each) | yes / yes / yes — design §10: the choice does not depend on "new" |
+| 5a part 1 | step 7 (the tab its clocks land on); today's count for "is anything new here" | yes / yes / **in part** — if he drops "new" there is no "New to you" to open, and only the rule's nothing-new half stays (a count opens "To go out", a clock "All changes"). Small, and not wasted |
+
+None of the seven reads or writes the shared record, the bookmark, the seen row or the gate, and none rests on
+steps 3–4b, so none is touched by the rethink. **Do not start step 3 before the result** — and not before the
+rethink and its two reads. Whether the early steps go live before the rest is the host's call with him at "merge
+live"; none of them changes an "N pending" or an "N new".
+
+**What left the early list, and why.** Step 8 (the calendar notes' history): until the switch, today's count
+still counts a note's lines by the days they are listed on, so listing a move on the day left moved a visible
+number and what a press cleared (the recheck's finding 6). Step 4a (the seen row): nothing built early needs
+it, and it is not worth having if he drops "new"; it is the same small change after the result, beside the new
+press, on either way of counting (the hole it closes exists in today's gate — no screen uses it). 6a's entries,
+notice and list: a false history in a closed week (finding 2) and a visible line before the switch (finding 6).
 
 ## Step 0 — bring `main` in; measure speed first (D4162) — review: yes, of the trial's week only **[v6 fix: A's answer 8]**
 
@@ -136,7 +179,9 @@ save at once) — a trial passed on a week too light decides the whole branch wr
    the whole store, given by the database itself, readable by a client as "I hold every save up to this number"
    (design §3.2). Measure its cost with the save. Two clients with clocks set five minutes apart, saving at once:
    the numbers follow the order the saves landed, never the clocks. If the database cannot give it, comparison is
-   not safe to build: that is a fail of the gate, and he is told.
+   not safe to build: that is a fail of the gate, and he is told. **[v6 recheck — Astra on the five additions]**
+   The number must be durable: today's command numbering starts again on a reload, so the trial also has to show
+   that a reload keeps the count and that two saves landing at once can never be given the same number.
 6. **[v6 fix]** Also sized here: the second position per day in a person's row (design §5.2) and the list of owed
    OIL changes in the `rules` record (design §6) — both expected to be a few bytes.
 
@@ -160,8 +205,8 @@ Tests first (headless, on days made by hand), each asserting the number AND the 
 - **[v4: D4197] In-time and traffic lines (§2.2a):** two lines changed = 2, each showing old → new; one line changed
   = 1; a line inserted above two unchanged lines = 1, not 3; a line removed = 1; the same lines reordered = 1; a
   rename plus one in-time line = 2; rename plus night = 1; a whole wave added = 1 whatever its lines; the same for
-  traffic. And: the stored diff still holds ONE `it:` entry for the wave (the grouping opens it; nothing stored
-  changes). **[v5: D4210 P2]** A line added and a line removed are now his rule, not a reading; in-times and traffic
+  traffic. And — **safeguard [v6 recheck: 7]**, it passes today — the stored diff still holds ONE `it:` entry for
+  the wave (the grouping opens it; nothing stored changes). **[v5: D4210 P2]** A line added and a line removed are now his rule, not a reading; in-times and traffic
   both reordered = 2, one per list — **[v6: D4293 T3]** his rule now (v5 kept it as a test to flip): Hex reorders the
   in-time list and separately reorders traffic on the same wave → 2 in both counts.
 - The invariant kept from today: the unit list is empty exactly when the diff is.
@@ -173,22 +218,24 @@ Why reviewed: hard to undo once an amendment has gone out in the new unit.
 **[v4: D4189] This step no longer changes what anyone sees.** v3 left "live now or with new" to him (its Q5); he
 chose: built now, switched on only with comparison.
 
-Tests first:
-- **Golden, must stay byte-identical before and after, switch on or off:** `dayDelta` and the signature's `pd` on a
+Tests first — **[v6 recheck: 7]** the first two, the issued-amendments test and the sign-off test are
+**safeguards** (they pass today and must go on passing); the tests that fail before the change are "Switch on",
+the search test and the when / what split:
+- **Safeguard — golden, must stay byte-identical before and after, switch on or off:** `dayDelta` and the signature's `pd` on a
   fixed set of days (each kind of change in §2.4, an input change, an OIL change, a hide, two in-time lines).
-- **Switch off (the shipped state):** every reader in design §8 gives today's number for a slipped flight (3), a
+- **Safeguard — switch off (the shipped state):** every reader in design §8 gives today's number for a slipped flight (3), a
   meeting's time and remark (1), the only person replaced plus a start (1), two in-time lines (1); an amendment
   issued stores today's unit and no `uv`.
 - **Switch on (test builds only):** through the doors (browser) the day head, "To go out" tab and list, Amendments
   panel, "Discard N edits" and the publish message each read the same new number for: a slipped flight (1), a
   meeting's time and remark (2), the only person replaced plus a start (2), the same with another staying (2), two
   in-time lines (2); a new amendment stores the new unit and `uv: 2`.
-- Issued amendments, either state: a record with stored `units` / `ukinds` reads the same number; a record with
+- Safeguard — issued amendments, either state: a record with stored `units` / `ukinds` reads the same number; a record with
   neither reads its diff's length.
 - No reader reaches the old grouping except through the switch (a search test over the readers of §8).
 - The input's when / what split: `inpWhenKey + inpWhatKey` covers exactly what `inpDetailKey` covers — less the
   documents and the LATE mark if they are in that key today (**unchecked**; they count in neither — D4195).
-- **[v4: D4192]** a sign-off box signed, cleared, re-signed: pending 0, switch on or off (today's behaviour, now
+- Safeguard — **[v4: D4192]** a sign-off box signed, cleared, re-signed: pending 0, switch on or off (today's behaviour, now
   pinned).
 
 Change: `dayPendingItemsIn` groups through `unitsOf` when `UNITS_V2` is on and through today's body when off; the
@@ -203,12 +250,15 @@ in test titles).
 **[v5]** Why its own step, and reviewed: it changes a live published count and sits on what the four signatures
 bind to. Behind the same switch; nothing a person sees changes while it is off.
 
-Tests first:
-- **Golden, byte-identical, switch on or off:** `warnDelta` still returns ONE `warn:<day>` entry with the same
+Tests first — **[v6 recheck: 7]** the golden test, "switch off" and the fallback are **safeguards** (they pass
+today); everything under "Switch on", the one-for-one matching and the brief line's name and time fail before the
+change:
+- **Safeguard — golden, byte-identical, switch on or off:** `warnDelta` still returns ONE `warn:<day>` entry with the same
   address and fingerprints, and `pd` is unchanged, on days where: one person's CAT differs; two people's; a CAT and
   SXO of one person; a named person posted out; the brief setting; a kept warning new, cleared, reworded; several
   at once. A day signed before the change keeps or loses its four boxes exactly as before.
-- **Switch off:** each of those days reads "1 pending" (today's one entry).
+- **Safeguard — switch off:** each of those days reads "1 pending" (today's one entry), and the list under it shows
+  today's rows.
 - **Switch on:** D4205's nine cases, one test each, number AND lines: (1) Ranger's CAT 1; (2) his CAT and SXO 1,
   both named on his line; (3) Ranger's and Pike's 2, a line each; (4) Ranger posted out 1, still 1 with his CAT;
   (5) the brief setting 1, the line naming all five flights; (6) a kept warning new 1; (7) cleared 1; (8) reworded
@@ -218,14 +268,20 @@ Tests first:
 - The kept exceptions, each pinned: a deleted person not compared; a crowd-only person has no "posted out"; SANS on
   the day's own date; the single-act SANS-availability rule; a rename changes no count.
 - One function feeds both: for every test day, the lines `pendlist.ts` draws are exactly the units counted.
-- The fallback: an entry whose parts name nothing still reads 1, worded as today (a made-up snapshot).
+- Safeguard — the fallback: an entry whose parts name nothing still reads 1, worded as today (a made-up snapshot).
 - **[v6 fix: O11, A6] Warnings are matched one for one, duplicates kept** (design §4.3) — each a failing test
-  first: two SANS crew on one sim carry the same availability warning and one stops being SANS → 1 pending, the
-  line "cleared" for the one that went (today's matching by code and words shows nothing); two clashes worded
-  alike, one goes → 1; both go → 2; the same warning on the same people and items, reworded → 1 "changed", never
-  2; a reworded warning beside an identical untouched one → 1; a person's CAT line and a separate warning about
-  him → 2, each its own line. And for every one of these days the entry count agrees with the stored comparison:
-  no day whose stored `warn:` entry exists reads 0.
+  first, switch on. **[v6 recheck: 7 — replaces "two SANS crew … one stops being SANS → 1 pending", which was
+  wrong: that day is 2]** The warning is tested alone first, then with the person:
+  - *the warning alone:* two clashes worded alike on one day, neither about a changed person; one goes → **1
+    pending**, the line "cleared" for the one that went (today's matching by code and words lists nothing for
+    it); both go → 2;
+  - *the person and the warning together:* two named SANS crew on one sim carry the same availability warning,
+    and one of them stops being SANS, so his warning goes → **2 pending** — one for the person ("SANS yes → no",
+    his line) and one for the warning ("cleared") — each its own line, and only the person's can be new;
+  - the same warning on the same people and items, reworded → 1 "changed", never 2; a reworded warning beside an
+    identical untouched one → 1; a person's CAT line and a separate warning about him → 2, each its own line.
+  And for every one of these days the count agrees with the stored comparison: no day whose stored `warn:` entry
+  exists reads 0.
 - **[v6 fix: A5 — replaces "the lines of a stamped issued amendment are rebuilt from the two issued snapshots
   either side of it"]** A new amendment stores the split number and its split by kind with `uv: 2`, worked out at
   the moment it is issued; nothing rebuilds an issued amendment's lines, because no screen lists them (design §7).
@@ -242,6 +298,19 @@ record step 6a part 1 saves; tests first: Hex changes 1h30 → 1h45 and the five
 line that reads "Hex · 09:12"; a setting last changed before the record existed shows the line with no name and
 no time (`brief-anon`), never a guessed one; the line is never under "New to you" (D4208). `docs/engine-rules.md`
 "The pending count's unit" in the same change.
+
+---
+
+> **[v6 recheck: 1, 3, 4, 5 — THE RETHINK, in front of step 3] Once the trial passes, a fresh Fable looks at the
+> comparison whole, these faults and the five additions of §19 included, for a simpler shape first; two blind
+> reads follow; only then step 3.**
+>
+> "These faults" are the four in design §3, "Known faults — rethink before step 3": a CAT change lost after an
+> issue she put out herself (1); a deletion missing from its week (3); a quiet week opened without reading
+> someone else's change (4); the first save refused by the rule on who may write, and a SANS run that both writes
+> and does not write a version (5). **Steps 3, 4 and 4b below are NOT to be built as written** — their text and
+> tests are kept as they stood after the mend, for the rethink to read, and are rewritten from it. Step 4a is not
+> affected. Nothing above this line waits for it.
 
 ## Step 3 — the comparison engine on versions held in memory (§3, §4) — review: yes
 
@@ -365,7 +434,7 @@ Tests first:
 - Round 11: V1 2, V2 1, V3 2, V4 Tue 1 / Thu 1, V5 1 each Mon–Fri and 1 for the week, V6 0, V7 1, V8 1 and 1.
 - The walk's lessons (§7.11 of the bug-check order) that apply — the sizing step names them.
 
-## THE GATE — nothing below starts until all four are true
+## THE GATE — nothing below starts until all five are true
 
 **[v6] His answer of 20 Dec 26 (to chat 493): *"run the speed trial first, as recommended"* — N1 goes first in the
 database test's round 1, straight after his sitting for the first look; it was in round 2. It has no date.** Step 3
@@ -380,10 +449,14 @@ what waits, is the table at the head of this plan.
    (D4292, D4293) are answered and the seven drawings approved (D4295). **[v6 fix]** Q1 and Q2 are answered too
    (D4299 and D4306).
 4. **[v6 fix: A2]** N1 has shown the store numbers saves in the order they land (step 0, item 5).
+5. **[v6 recheck: 1, 3, 4, 5]** The rethink is done and read: a fresh Fable has looked at the comparison whole,
+   the four known faults and the five additions of design §19 included, for a simpler shape first, and two blind
+   reads have followed (the line in front of step 3). Steps 3, 4 and 4b are built from what comes out of it.
 
 If N1 fails or is too slow: **[v6 fix]** first his yes for Branch H and the mend of its known faults (design §9),
 then go to **Branch H** below instead of steps 3, 4, 4b and 5. **[v5]** Steps 5a, 6, 7 and 8
-are built on either branch — **[v6]** 7, 8, 5a part 1 and 6a part 1 before the result, the rest after it.
+are built on either branch — **[v6 recheck — replaces "7, 8, 5a part 1 and 6a part 1 before the result"]** 7, 5a
+part 1 and 6a part 1 before the result; 4a, 5a part 2, 6a part 2, 6b and 8 after it.
 
 ## Step 4 — the shared record and the bookmark (§5) — review: yes
 
@@ -435,22 +508,26 @@ fix]** its second position per day; who may write and who may read a version, §
 
 ### Step 4a — the seen row is its owner's alone, on either branch (design §5.2, A9) — review: yes **[v6 fix — new]**
 
-Why its own step, and reviewed: permissions; and it is the same code whatever the trial says, so it is built
-before the result (the order of work). Open the People & accounts rulings page first. Today an admin may write
+Why its own step, and reviewed: permissions. **[v6 recheck — replaces "so it is built before the result"]** It
+is the same code whichever way "new" is counted, and it is built AFTER the trial's result, beside the new press
+— it is not among the seven early steps (the order of work), and it is not built if he drops "new". Open the
+People & accounts rulings page first. Today an admin may write
 the `seen:` row of any man whose home is his squadron (`state/perms.ts ownershipChecks`); no screen does, and
 nothing should be able to (**checked in the mend:** the one writer of a `seen:` row today is `changes.seen`,
 `state/changes.ts` 126, for the person signed in — so tightening the gate breaks no door; an account's start,
 `seenFrom`, lives on the account, not in this row).
 
 Tests first, through the commit gate and again after a reload — today's row shape, so the tests stand on Branch
-H and under comparison alike:
-- a member writes only his own row (today's rule, re-asserted);
-- **an admin writing another man's `seen:` row — same squadron, another squadron, a master — is refused**, by a
-  hand-made command and by `changes.seen` raised with another person's id; his own row passes;
+H and under comparison alike. **[v6 recheck: 7]** Two of these pass today and are safeguards; the one that fails
+before the change is the admin's refusal:
+- safeguard — a member writes only his own row (today's rule, re-asserted);
+- **fails first — an admin writing another man's `seen:` row in his own squadron is refused** (today it is
+  let through), by a hand-made command and by `changes.seen` raised with another person's id; another
+  squadron's man is refused already (safeguard); his own row passes;
 - the check runs before any role's exemption: the refusal is the same for every role;
 - a refused command leaves the row byte-for-byte as it was;
-- the Approvals and access-request read records (`apprseen:`, `reqseen:`) are NOT changed by this step — they
-  keep today's rule; a test holds that.
+- safeguard — the Approvals and access-request read records (`apprseen:`, `reqseen:`) are NOT changed by this
+  step — they keep today's rule; a test holds that.
 
 Change: `seen:<pid>` joins `noticeseen:<pid>` as its owner's alone whoever writes, asked of every actor before
 the roles' early returns. `data-model.md` §11 in the same change (D200).
@@ -541,8 +618,11 @@ clock going 3 → 0; "N pending" unchanged on each — checked against DR5's `ca
 **[v4]** Screens that must show nothing new: a sign-off box (no gold dot, no NEW on its lines); View-only Sched's
 issued face (History alone); a day past two weeks (History alone, "Mark N as seen" not offered — **[v6 fix: Q1,
 D4299]** or, where it is published with changes that never went out, "N pending" with no gold dot, its tap
-opening "To go out"). **[v6 fix: O7]** The two exemptions today's count was given before the gate (step 6a part
-1's entries; a calendar note's earlier day) are deleted here with the old count, each with its test.
+opening "To go out"). **[v6 recheck: 6 — replaces "the two exemptions today's count was given before the gate
+… are deleted here"]** There are no exemptions to delete: nothing built before this step asked today's count to
+pass over any line. **Moved here from step 7:** the property test that every history line a counted unit rests on
+is under "Affects schedule" — it is a test of the new count and is written in this step, switch on (against
+today's count, which still counts a document and the LATE mark, it cannot pass).
 The speed harness of step 0 is run again on the finished build; its numbers go in the closing report.
 
 ### Step 5a — the doors and "Mark N as seen" (design §14, D4290, D4202) — review: no (walked instead)
@@ -570,6 +650,14 @@ Tests first, through the doors, phone and desktop — **every door, with and wit
 | Edit Schedule's top clock | a number shows → the week's "New to you" | no number → the week's "All changes" on "Affects schedule" |
 | History in the Scheduler Board's bar | that day has something new → "New to you" | "All changes" on "Affects schedule"; **also** when that day reads "N pending" with nothing new; the button's look is identical in both states (a picture compare) |
 | A day whose number cannot be worked out | — | behaves as with nothing new |
+
+**[v6 recheck: 7] Which of these fail first.** Three rows change what the app does today and fail before the
+change: "N pending" with the gold dot → "New to you" (today "To go out"); Edit Schedule's top clock with nothing
+new → "All changes" (today "New to you"); the Board's History button with nothing new → "All changes" (today
+"New to you"). The rest hold today and are **safeguards**: "N new" → "New to you"; "N pending" with no dot → "To
+go out"; a day's own History clock → "All changes"; no tap writes the person's row; the Board's button and the
+top clock close the window when it is open; and — with every door pressed — each "N pending", "N new", gold dot
+and tab number is what it was before this step.
 
 **[v6 fix: O7 — the row "any clock of a week more than two weeks past → 'All changes', no number" is moved to part
 2]** It cannot pass here: today's count has no two-week limit, and building one now would change a number before
@@ -616,28 +704,49 @@ Tests first, through the doors (phone and desktop):
 Roll-call: every place design §8 lists that draws a count or opens the window — has it / must not, because /
 MISSING.
 
-## Step 6 — the OIL line (§6, D4191, D4294) — review: yes for 6a part 1 **[v6 fix: O10]**, no for the rest — its drawing approved (D4295, DR6)
+## Step 6 — the OIL line (§6, D4191, D4294) — review: yes for 6a part 1 and for 6a part 2's history writing **[v6 fix: O10; v6 recheck]**, no for the rest — its drawing approved (D4295, DR6)
 
-**[v6 fix: O10]** 6a part 1 adds saved data and history entries the app writes in a person's name: it stops for a
-fresh blind read before the next step (D4054). 6a part 2 and 6b draw and count from it and stay walk-checked.
+**[v6 fix: O10; v6 recheck: 2, 6]** 6a part 1 adds saved data to a record two other writers rewrite; 6a part 2
+writes history entries in a person's name, late, by the app. Each stops for a fresh blind read before the next
+step (D4054). The `oil` unit and 6b draw and count from them and stay walk-checked.
 
 **[v4: D4191] Split in two; only 6b can be dropped.**
 
 - **6a — the notice and the count (required). [v6] In two parts.**
-  - **Part 1 — built before the trial's result: the saved "who last changed" and the clearing notice.** The small
+  - **Part 1 — built before the trial's result. [v6 recheck: 2, 6 — cut down: "who last changed", and nothing
+    else.]** No history entry, no clearing notice, no list of owed changes: all of that is part 2's. The small
     record of design §6: for the brief setting and each value OIL reads, the person and time of the save that last
     moved it, written by `settings.rules` itself (**[v6: D4293 T7]** the brief setting is new here; D4191 for OIL).
-    Tests first: Hex saves "Full day of OIL" 6h 01m → 4h → the record names Hex and the time for that setting only;
+    Tests first — each fails before the change: Hex saves "Full day of OIL" 6h 01m → 4h → the record names Hex and the time for that setting only;
     a save that moves two settings names both; a save that changes neither leaves the record as it was; Undo puts
-    the earlier name and time back; a setting never changed since the build reads blank; a squadron's admin only
-    (the gate's existing rule, re-asserted); the `rules` record is kept while this part holds anything, though
-    every value is back at standard. Then the clearing notice on each day a Logic change cleared signatures,
-    written late if the week was closed, never NEW. `data-schema.md` and `data-model.md` in the same change.
+    the earlier name and time back; a setting never changed since the build reads blank; the `rules` record is
+    kept while this part holds anything, though every value is back at standard. **Safeguards [v6 recheck: 7]**
+    (they pass today): a squadron's admin only (the gate's existing rule, re-asserted); every Logic value reads
+    and saves as before; and no heading, tab, dot or list in the app is different after any of these saves —
+    nothing is written to the change history. `data-schema.md` and `data-model.md` in the same change.
     **[v6 fix: O8] Two writers must keep "who last changed"** — each a failing test first: a master saves 149's
-    request cut-off (`state/cutoff.ts saveCutOf`) → 149's "Hex · 09:12" on the brief setting and its owed OIL
-    changes are as they were; "Reset to standard" on the Logic page (`engine/rules.ts rulesReset`) → every value
-    it moves names its presser and the time, each OIL value it moves joins the owed list, and a value it does not
-    move keeps its earlier name.
+    request cut-off (`state/cutoff.ts saveCutOf`) → 149's "Hex · 09:12" on the brief setting is as it was;
+    "Reset to standard" on the Logic page (`engine/rules.ts rulesReset`) → every value
+    it moves names its presser and the time, and a value it does not move keeps its earlier name.
+  - **Part 2 — after the result, after the switch-on: all of the history writing, then the `oil` unit. [v6
+    recheck: 2, 6 — moved here from part 1, with finding 2's fix.]** The clearing notice and its lines; an entry
+    per change per day; the list of owed OIL changes; the entry that arrives late. Written after the switch they
+    move no number of today's count, and none is ever NEW.
+    **[v6 recheck: 2] The two corrections, each a failing test first:**
+    - **An owed change is worked out against the day as it stood when the setting changed.** Either the evidence
+      is kept as it stood at the change, or every outstanding change is worked out for a day before any later
+      change to that day is taken (design §6) — one of the two, chosen here. Tests: Hex lowers "Full day of OIL"
+      while Saturday has nobody earning; a five-hour input is filed afterwards, before anyone opens Saturday; the
+      week is opened → NO entry for Hex's change on Saturday (the mend invented one). Hex lowers it while Ranger
+      earns a half day; Ranger's input is taken away afterwards; the week is opened → Hex's entry IS there (the
+      mend lost it). The same two with another person holding the week open at the time of the later change.
+    - **The app writes the late entry when the week is next opened by anyone, whatever that person's rights**
+      (D4298 R29, R30). Tests: opened first by a member → written once, under the week's squadron; opened first
+      by a VISITOR from another squadron with View only → written just the same, under the WEEK's squadron,
+      naming the changer and his time, and the visitor sees it; the visitor's own command still cannot write
+      anything there (safeguard). The mend's rule that a visitor writes nothing is gone.
+    **[v6 fix: O8, moved with the list]** The cut-off save keeps the owed list as it was; "Reset to standard"
+    adds each OIL value it moves to it.
     **[v6 fix: O4, O5, A7] The owed OIL changes and the entries they leave** (design §6, "The late entries") —
     each a failing test first:
     - the list: a save that moves an OIL value adds one entry (setting, before, after, who, when); a save that
@@ -651,22 +760,26 @@ fresh blind read before the next step (D4054). 6a part 2 and 6b draw and count f
       opened → the same two entries, each carrying Hex's name and the time of HIS save; Saber changes the same
       setting after Hex, week closed → Hex's entry names Hex and hers names her (one "who last" would name her
       for both); the entries are worked change by change — a change and its put-back leave two, never none;
-    - the writer: opened first by a MEMBER of the squadron → written once, filed under that squadron; opened by a
-      VISITOR from 149 looking at 142's week → nothing is written anywhere, and 142's next opener writes it under
-      142; TWO people opening together, and one person in two tabs → one entry per day and change (its id is the
-      day and the change); the gate refuses the entry from a command a person raises, and refuses it where the
-      squadron's `rules` record does not list that change with that name and time;
+    - the writer: **[v6 recheck: 2 — the visitor's case is the correction above]** opened first by a member, an
+      admin or a visitor → written once, filed under the week's squadron; TWO people opening together, and one
+      person in two tabs → one entry per day and change (its id is the day and the change); the gate refuses the
+      entry from a command a person raises, and refuses it where the squadron's `rules` record does not list that
+      change with that name and time;
     - a week records the last change written into it and opening it again writes nothing; a week made after a
-      change owes nothing; a change leaves the list when every saved week has it;
-    - **[v6 fix: O7] no number moves:** with the switch off, today's "N new" and the top clock's number are the
-      same before and after every one of these entries, for the changer and for everyone else — the entries
-      carry a kind today's count passes over. None is ever NEW, on either count.
-  - **Part 2 — after the result, with the count's step: the `oil` unit.** Tests first: his example (Ranger and Pike
+      change owes nothing; a change leaves the list when every saved week has it; **[v6 recheck — Astra on the
+      five additions]** the list is the same after an Undo and a Redo of any OTHER save to the `rules` record;
+    - **[v6 recheck: 6 — replaces "no number moves … the entries carry a kind today's count passes over"]** none
+      of these entries is ever NEW and none moves a count: they are built after the switch, where a line counts
+      only if a unit rests on it. No exemption from today's count is built.
+
+    **Then the `oil` unit.** Tests first: his example (Ranger and Pike
     HO → FO, four boxes cleared) reads 1 new and, issued, 1 pending; the four boxes add nothing; the notice is
     listed and never NEW; put back before she looks → 0, both edits in "All changes", no second notice; two changes
     → two entries, 1 new; still 1 new after the day is signed and published again. **[v6 fix: O4, A7]** "Both
-    edits in 'All changes'" are part 1's two entries, and each of these cases is run twice: with the week open at
+    edits in 'All changes'" are the two entries above, and each of these cases is run twice: with the week open at
     the change, and with it closed and opened afterwards — the same count and the same entries both ways.
+    **[v6 recheck]** If he drops "new", the history writing above is still built (the notice and the entries are
+    history, D4191) and only this unit's "new" half is not.
 - **6b — the fuller line (low priority; dropped if it costs more than expected).** Each person's OIL before → after,
   the setting's old and new value, on the counted line. **[v6: D4294 — replaces v5's "if dropped, 6a's line carries
   the notice's words and 'OIL changed'" as the whole of the short form]** If dropped, the short form shortens the
@@ -684,7 +797,13 @@ fresh blind read before the next step (D4054). 6a part 2 and 6b draw and count f
 
 ## Step 7 — "Affects schedule · Everything" (design §15, D4204) — review: yes (after the stamp)
 
-**[v5]** Changes no number, reads no versions: it does not wait for the gate. **[v6: D4295]** Its drawing is
+**[v5]** Reads no versions: it does not wait for the gate. **[v6 recheck: 6 — replaces "changes no number"]** It
+changes no "N pending" and no "N new", no gold dot, no "New to you" or "To go out" list, and nothing a press
+marks. **It does change one number a person can see, and is meant to:** the "All changes" tab's total — with the
+window's "N entries this week" and the phone bar's count, which are the same lines — now counts the view shown,
+so on Edit Schedule and the Board it reads fewer than today as soon as this step is live. That is his ruling
+(D4293 T8) and it is on the approved drawing (DR2); it is the one number the rule for every step lets move
+before the switch. **[v6: D4295]** Its drawing is
 approved (DR2, `drawings-list.md` 2) and the build is checked against it. Why reviewed: a new stamp on every saved
 history line, and lines hidden by default.
 
@@ -711,9 +830,14 @@ Tests first:
   button and Edit Schedule's top clock land on this tab on "Affects schedule" is step 5a part 1's. Here: opened
   from a day's own History clock — today's door — the tab starts on the page's view.
 - Keyboard: Tab reaches the choice; the arrow keys switch it.
-- Nothing else moves: "N new", "N pending", the "New to you" list and "To go out" are identical under either view;
-  the record itself is unchanged (the same rows before and after switching).
-- A property test: every history line a counted unit rests on is in "Affects schedule".
+- **Safeguard [v6 recheck: 7]** — nothing else moves: "N new", "N pending", every gold dot, the "New to you" list
+  and its tab number, the button that marks them seen and what it marks, and "To go out" are identical under either view and
+  identical to what they were before this step; the record itself is unchanged (the same rows before and after
+  switching). The tests that fail before the change are the rows of design §15's table, the stamp's checker, the
+  starting view of each page and the tab's total following the view.
+- **[v6 recheck: 6 — moved to step 5]** ~~A property test: every history line a counted unit rests on is in
+  "Affects schedule".~~ It is a test of the new count: against today's, which still counts a document and the
+  LATE mark ("Everything" only), it fails for a reason this step cannot mend. Written at the switch-on.
 - A line with no stamp (kept before this build) is shown under "Affects schedule" unless its fields prove otherwise.
 - A member on View-only Sched sees the same choice, read only.
 
@@ -722,14 +846,19 @@ Documents in the same change: `data-schema.md` (the stamp), `file-map.md`, `docs
 ## Step 8 — the Inputs calendar notes' history (design §16, D4203) — review: yes **[v6 fix: A's answer 8]**
 
 **[v6 fix — replaces "review: no"]** Why reviewed: it changes the shape of saved history lines (the note's id on
-every line, the day a move left). **[v6 fix: O7]** And it must change no number before the gate: today's count
-reads a line's earlier day (`engine/editlog.ts rowTouches` reads `wdate`), so listing the move on the day the
-note left would raise that day's "N new". A calendar note's earlier day is therefore listed and not counted — a
-failing test first: Hex moves Monday's note to Wednesday; Monday now lists the move, and Monday's "N new", the
-week's number and every gold dot are exactly what they were before this step. (The exemption goes in step 5,
-with the old count; from the joint switch a calendar note counts nowhere — D4193.)
+every line, the day a move left).
 
-**[v5]** Changes no number; does not wait for the gate. **[v6: D4295]** Its drawing is approved (DR7,
+**[v6 recheck: 6 — replaces "changes no number; does not wait for the gate" and the mend's exemption] Built
+AFTER the switch-on (after step 5; on Branch H after its switch-on; after the switch alone if he drops "new").**
+Before the switch it cannot be built without moving a number: today's count reads a line's earlier day
+(`engine/editlog.ts rowTouches` reads `wdate`) and counts a calendar note's lines by the days they are listed
+on, so the move newly listed on Monday raised Monday's number in the window and let Monday's press clear
+Wednesday's line, and a rewording dated the day left shifted a count between the two days. The mend's exemption
+("listed, not counted") did not hold and is dropped. After the switch a calendar note counts in neither number
+by itself (D4193), so nothing needs exempting. Safeguard, run with the step: with a note reworded, moved, its
+people changed and deleted, every "N pending", "N new", gold dot and "New to you" list is as it was.
+
+**[v6: D4295]** Its drawing is approved (DR7,
 `drawings-list.md` 7). It replaces the calendar-note part of v2's listing work (v4's "Not in this build" note).
 
 Tests first:
@@ -833,7 +962,12 @@ un-ticked (O11); "Full day of OIL" changed and put back with the week closed, th
 by a visitor from another squadron and by two people together (O4, O5); Default rally changed over a published
 Saturday whose crew stays on a full day (A7); another squadron's request cut-off saved by a master and "Reset to
 standard" pressed, then the brief setting's line read (O8); an admin trying to mark another person's changes
-seen, by any route a walker can find (A9).
+seen, by any route a walker can find (A9). **[v6 recheck]** And: an OIL setting changed while a closed Saturday
+has nobody earning, a five-hour input filed on it afterwards, the week then opened — by a visitor with View only
+— and Saturday's history read (finding 2); with the early steps alone live, every heading, dot, "New to you"
+list and press read before and after each of them, and the "All changes" total read under both views (finding
+6); two named SANS crew on one sim, one un-ticked, "To go out" read for its two lines (finding 7). The walk of
+steps 3–4b is written from the rethink, not from this list.
 
 ## Not in this build
 
@@ -841,7 +975,9 @@ History-line gaps that the count no longer needs on branch C (the red box, Info 
 write no line — [DRAFT-COUNT-PREEXISTING]) stay that item's own job. Dropping "new" (design §10). **[v4]** The
 calendar notes' history listing (ids on lines, the date notes — D4193, D4199 S9) is v2's listing work and is needed
 on both branches; it no longer has any count riding on it, so it can be built and checked apart from steps 3–5 —
-**[v5: D4203]** and is now step 8, smaller: ids on lines and the move on both days, no date notes. **[v5]** Also not
+**[v5: D4203]** and is now step 8, smaller: ids on lines and the move on both days, no date notes — **[v6 recheck:
+6]** built after the switch-on, since until then today's count still counts a note's lines by the days they are
+listed on. **[v5]** Also not
 in this build: a Leave War History (H3, dropped — [HIST-PER-PAGE]); recording a member's own bid, Tracker results,
 account changes or general Logic settings (D4204); a "scrolling counts as seen" of any kind (D4202); v2's lines L7,
 L8 and L9 (D4203).
