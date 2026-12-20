@@ -137,10 +137,23 @@ jobs:
       - name: Test the test guard
         continue-on-error: true
         if: ${{ !cancelled() }}
-        run: node --test raptor-port/scripts/test-guard.test.mjs
+        run: |
+          node --test raptor-port/scripts/test-guard.test.mjs || {
+            echo "::warning::The test guard's own tests failed. Do not rely on its report."
+            echo "The test guard's own tests failed. Do not rely on its report." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
       - name: Report test changes
         continue-on-error: true
         if: ${{ !cancelled() }}
         env:
           TESTGUARD_BASE: ${{ github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' && 'HEAD^1' || 'origin/main') || github.event.pull_request.base.sha || github.event.before }}
-        run: node raptor-port/scripts/test-guard.mjs
+        run: |
+          out=$(node raptor-port/scripts/test-guard.mjs 2>&1) && code=0 || code=$?
+          printf '%s\n' "$out"
+          if ! grep -q '^Test guard' <<< "$out"; then
+            echo "::warning::Test guard could not start. Nothing was compared."
+            echo "Test guard could not start. Nothing was compared." >> "$GITHUB_STEP_SUMMARY"
+            [ "$code" -ne 0 ] || code=2
+          fi
+          exit "$code"

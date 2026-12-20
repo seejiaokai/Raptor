@@ -388,7 +388,8 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   its own merge. Give its final readers every flag and reason and remove the exception in that merge.
   For a deliberate change, put one `Test-change: <path from the repo root> — <reason>` line per flagged
   file in the last paragraph of a commit message. Copy the printed path. A new commit is enough.
-  A reason covers only matching changes and copies present at that commit. Readers judge the reasons.
+  Write the reason last, once the work is ready. If the file or its live copy changes afterwards,
+  the guard asks again. Readers judge the reasons.
   Check the file and statement counts on both sides. A manual run on main uses its first parent,
   other manual runs use main. For local edits use `--base HEAD --worktree`.
 - **The Docs guard's time limit** is 8 minutes, down from 15 (D4259). A timeout fails the check.

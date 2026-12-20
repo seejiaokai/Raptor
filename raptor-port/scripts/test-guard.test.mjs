@@ -86,7 +86,7 @@ function example(name, before, after, ...patterns) {
   })
 }
 
-function editCase(name, path, before, after, status = 1, patterns = [/Test-change:/]) {
+function editCase(name, path, before, after, status, patterns) {
   test(name, async t => {
     const r = await repo(t, { [path]: before })
     await r.commit({ [path]: after })
@@ -97,12 +97,14 @@ function editCase(name, path, before, after, status = 1, patterns = [/Test-chang
 const spec = 'raptor-port/e2e/example.spec.ts'
 const unit = 'raptor-port/src/example.test.ts'
 const nodeCase = 'raptor-port/scripts/example.test.mjs'
+const guard = 'raptor-port/scripts/test-guard.mjs'
+const workflow = readFileSync(new URL('../../.github/workflows/docs-guard.yml', import.meta.url), 'utf8').replaceAll('\r', '')
 const self = 'raptor-port/scripts/test-guard.test.mjs'
 const docs = 'raptor-port/scripts/docsize-selftest.mjs'
 const support = 'raptor-port/e2e/app.ts'
 
 // Count distinct cases that actually ran the command and checked its answer.
-after(() => assert.equal(ran.size, 125, 'Every guard case must run'))
+after(() => assert.equal(ran.size, 196, 'Every guard case must run'))
 
 suite('Test guard', { concurrency: 4 }, () => {
   example('changed answer shows enclosing statements and both values',
@@ -116,7 +118,7 @@ suite('Test guard', { concurrency: 4 }, () => {
   example('additions inside classes and switch cases',
     'class A { x() { switch (k) {case 1: one()} } }',
     'class A { y() {} x() { switch (k) {case 1: extra(); one()} } }', [4,6])
-  example('an earlier near match cannot displace an intact statement',
+  example('an incompatible earlier test leaves the original intact',
     it(), it('go()', 'new') + '\n' + it(), [2,4])
   example('report pairs identical statements before changed ones',
     it() + '\n' + it('other()'), it('other()'), /1 flag\b/, /was: .*score.*now: \(nothing\)/)
@@ -134,12 +136,12 @@ suite('Test guard', { concurrency: 4 }, () => {
     /1 flag\b/, /Import changed or removed.*was: a from 'm' → now: \(nothing\)/)
   example('a name imported from elsewhere', "import {a as b} from 'old'", "import {a as b} from 'new'",
     /1 flag\b/, /import.*old.*→.*new/i)
-  example('title alone is free, including a modifier',
+  example('changed group and test titles ask, including a modifier',
     "describe('old',()=>{test.serial('old',{},()=>{}); it('old',()=>{})})",
-    "describe('new',()=>{test.serial('new',{},()=>{}); it('new',()=>{})})", [3,3])
-  example('title exception requires a callback', "test.skip('old')", "test.skip('new')", /old.*new/)
-  example('callback and options still stand', "it('old',{timeout:1},()=>go())",
-    "it('new',{timeout:2},()=>go())", /timeout:1.*timeout:2/)
+    "describe('new',()=>{test.serial('new',{},()=>{}); it('new',()=>{})})", /3 flags/, /describe.*old.*new/, /test\.serial.*old.*new/, /was: it.*old.*new/)
+  example('changed skip argument without a callback asks', "test.skip('old')", "test.skip('new')", /old.*new/)
+  example('changed second-position timeout asks', "it('old',{timeout:1},()=>go())",
+    "it('old',{timeout:2},()=>go())", /timeout:1.*timeout:2/)
   example('deletion or move is one flag on the old file', it() + '\n' + it(),
     { [file]: null, 'new.spec.ts': it() + '\n' + it() }, /1 flag\b/, /deleted/i, /Test-change: src\/example.test.ts/)
   example('new files and stored evidence', { 'raptor-port/docs/copy.test.js': it() },
@@ -153,12 +155,12 @@ suite('Test guard', { concurrency: 4 }, () => {
   example('break leaves the added statement', it('while (ok) {go()}'), it('while (ok) {if(x) break; go()}'), /Added.*break/)
   example('continue crosses a switch', it('while (ok) {go()}'),
     it('while (ok) {switch (x) {case 1: continue} go()}'), /Added.*continue/)
-  example('named functions followed to a fixed point',
+  example('a chain of local calls with a cycle reaches a skip',
     'function a(){b()} const b=()=>c(); function c(){a(); test.skip(phone)}\n' + it(),
     'function a(){b()} const b=()=>c(); function c(){a(); test.skip(phone)}\n' + it('run(a); ' + check),
     /Added.*counts.*run\(a\)/)
   example('no extra vocabulary', it(), it('other.fail(); t.todo(); this.timeout(10); setTimeout(fn,1); ' + check), [2,6])
-  test('every listed call asks', async t => {
+  test('all 13 plain call spellings ask', async t => {
     const calls = ['x.skip', 'x.fixme', 'x.slow', 'x.setTimeout', 'x.configure', 'x.setConfig',
       'x.retryTimes', 'x.setDefaultTimeout', 'x.setDefaultNavigationTimeout', 'x.exit', 'test.fail', 'skip', 'fixme']
     const r = await repo(t)
@@ -259,6 +261,7 @@ suite('Test guard', { concurrency: 4 }, () => {
     await r.run(1, [/removed/i], [], { TESTGUARD_BASE: r.base }, clone)
   })
   for (const [name, message] of [
+    ['placeholder', 'edit\n\nTest-change: ' + file + ' — <reason>'],
     ['empty', 'edit\n\nTest-change: ' + file + ' — '],
     ['no word', 'edit\n\nTest-change: ' + file + ' - ... 123 ? !'],
     ['body', 'edit\n\n' + trailer + '\n\nsome prose at the end'],
@@ -307,8 +310,9 @@ suite('Test guard', { concurrency: 4 }, () => {
     await r.commit(it('expect(score).toBe(41); assert.ok(value)'), 'edit\n\n' + trailer)
     await r.commit(it('expect( score /* note */ ).toBe(41)') + '\n' + it('go()', 'neighbour'))
     const summary = join(r.dir, 'summary')
-    const out = await r.run(1, [/2 flags/, /Covered.*Changed or removed.*41/, /Needs a reason.*Changed or removed.*value/,
+    const out = await r.run(1, [/2 flags/, /Needs a reason.*Changed or removed.*41/, /Needs a reason.*Changed or removed.*value/,
       /includes weekends/, /Test-change: src\/example.test.ts/], [], { TESTGUARD_BASE: r.base, GITHUB_STEP_SUMMARY: summary })
+    assert.doesNotMatch(out, /Covered/)
     assert.equal(readFileSync(summary, 'utf8').trim().replace(/^    /gm, ''), out.trim())
   })
   test('reason scope: written too early', async t => {
@@ -320,6 +324,7 @@ suite('Test guard', { concurrency: 4 }, () => {
   test('reason scope: a different answer even in uncommitted work', async t => {
     const r = await repo(t)
     await r.commit(it('expect(score).toBe(41)'), 'edit\n\n' + trailer)
+    await r.run(0, [/Covered.*41/, ...inventory([2,2])], ['--worktree'])
     r.write(it('expect(score).toBe(40)'))
     await r.run(1, [/Needs a reason.*40/], ['--worktree'])
   })
@@ -329,17 +334,18 @@ suite('Test guard', { concurrency: 4 }, () => {
     await r.commit({}, 'repeat\n\n' + trailer)
     await r.commit(it(''))
     const out = await r.run(1, [/2 flags/, /Test-change: src/])
-    assert.equal(out.match(/Covered.*Changed or removed/g)?.length, 1)
-    assert.equal(out.match(/Needs a reason.*Changed or removed/g)?.length, 1)
+    assert.doesNotMatch(out, /Covered/)
+    assert.equal(out.match(/Needs a reason.*Changed or removed/g)?.length, 2)
   })
-  test('reason scope: reasons for different changes add up', async t => {
+  test('reason scope: reasons for two different versions cannot be combined', async t => {
     const r = await repo(t, it(check + '; assert.ok(value)'))
     await r.commit(it(check), 'edit\n\n' + trailer)
     await r.commit(it('assert.ok(value)'), 'other\n\nTest-change: ' + file + ' - The score no longer matters')
     await r.commit(it(''))
-    await r.run(0, [/2 flags/, /includes weekends/, /score no longer matters/, ...inventory([3,1])])
+    const out = await r.run(1, [/2 flags/, /includes weekends/, /score no longer matters/, /Test-change: src/, ...inventory([3,1])])
+    assert.doesNotMatch(out, /Covered/)
   })
-  test('reason scope: enclosing shells distinguish identical removals', async t => {
+  test('reason scope: moving a removal between different conditions asks again', async t => {
     const both = (a, b) => it('if (one) {' + a + '} if (two) {' + b + '}')
     const r = await repo(t, both(check, check))
     await r.commit(both('', check), 'edit\n\n' + trailer)
@@ -373,12 +379,12 @@ suite('Test guard', { concurrency: 4 }, () => {
     await r.commit({ [file]: null, 'other.spec.ts': it('go()', 'next') + '\n' + it('expect(score, "why").toBe( /* note */ "none" )') })
     await r.run(1, [/Needs a reason.*deleted/i, /src\/example.test.ts/])
   })
-  test('reason scope: switching off a different test with the same title', async t => {
+  test('reason scope: switching off the second of two same-titled tests asks again', async t => {
     const both = it() + '\n' + it('assert.ok(value)')
     const r = await repo(t, both)
     await r.commit(both.replace('it(', 'it.skip('), 'edit\n\n' + trailer)
     await r.commit(both.replace('\nit(', '\nit.skip('))
-    await r.run(1, [/Needs a reason.*skip.*value/])
+    await r.run(1, [/Needs a reason.*line 2.*it\.skip.*\{…\}/, /1 flag\b/])
   })
   for (const [name, first, later] of [
     ['conditional', 'if (ready) ' + check, 'if (valid) ' + check],
@@ -391,11 +397,10 @@ suite('Test guard', { concurrency: 4 }, () => {
     await r.run(1, [/Needs a reason.*(valid|60)/])
   })
 
-  test('dispatch uses first parent on main and cannot cancel pushes', async t => {
+  test('HEAD^1 works as a base and the workflow names the event, ref and manual bases', async t => {
     const r = await repo(t)
     await r.commit(it(''))
     await r.run(1, [/removed.*score/i], [], { TESTGUARD_BASE: 'HEAD^1' })
-    const workflow = readFileSync(new URL('../../.github/workflows/docs-guard.yml', import.meta.url), 'utf8')
     assert.match(workflow, /group: docs-guard-.*github\.event_name.*github\.ref/)
     assert.match(workflow, /TESTGUARD_BASE: .*workflow_dispatch.*refs\/heads\/main.*HEAD\^1.*origin\/main/)
     assert.equal(workflow.match(/continue-on-error: true/g)?.length, 3)
@@ -412,7 +417,7 @@ suite('Test guard', { concurrency: 4 }, () => {
     }
   })
 
-  test('trial counts first-parent changes to existing files once, without reading blobs', async t => {
+  test('trial counts first-parent edits, moves and deletions once and leaves missing blobs unfetched', async t => {
     const r = await repo(t)
     const live = async n => {
       await r.git('update-ref','refs/remotes/origin/main','HEAD')
@@ -447,7 +452,7 @@ suite('Test guard', { concurrency: 4 }, () => {
     assert.equal(await missing(), before)
   })
 
-  test('deleting the trial constant leaves a normal comparison', async t => {
+  test('a script copy without the trial constant still reports a loss without trial text', async t => {
     const r = await repo(t)
     await r.commit(it(''))
     const source = readFileSync(script, 'utf8')
@@ -459,7 +464,7 @@ suite('Test guard', { concurrency: 4 }, () => {
     assert.doesNotMatch(out, /trial|only reports/i)
   })
 
-  test('GitHub gets one warning and the escaped summary even with a reason or a failed comparison', async t => {
+  test('a running guard sends GitHub one warning and the escaped summary even with a reason or a failed comparison', async t => {
     const r = await repo(t)
     await r.commit(it(''))
     for (const status of [1,0,2]) {
@@ -470,14 +475,15 @@ suite('Test guard', { concurrency: 4 }, () => {
         { GITHUB_ACTIONS: 'true', GITHUB_STEP_SUMMARY: summary, TESTGUARD_BASE: status === 2 ? 'missing' : r.base })
       assert.equal(out.match(/^::warning::/gm)?.length, 1)
       const body = readFileSync(summary, 'utf8')
-      assert.match(body, /Trial: 0 of 10 changes/)
+      assert.match(body, /Trial count unknown/)
+      assert.doesNotMatch(body, /Trial: \d/)
       assert.match(body, expected)
       if (status === 0) assert.match(body, /Covered/)
       assert.doesNotMatch(body, /::/)
     }
   })
 
-  test('seeded real files: remove, wrap, swap, alter, insert', async t => {
+  test('one adjacent assertion pair in each of 12 real files: remove, wrap, swap, alter, insert', async t => {
     // Fixed sample drawn without replacement from tracked tests with seed 4302.
     const paths = ['engine/parity', 'leavewar/engine/wars', 'leavewar/engine/lockedonwar',
       'leavewar/ui/eventsheet', 'state/msq-fix2-undo-jam-plan-lost', 'engine/unagone',
@@ -528,13 +534,480 @@ suite('Test guard', { concurrency: 4 }, () => {
     await r.run(0, [/0 flags/, ...inventory([statements, statements + 12], 12,12)])
   })
 
+  // The amended design and both new reads.
+
+  const revised = it('expect(score).toBe(41)')
+  test('a reason survives notes, expires on an addition and covers an exact restoration', async t => {
+    const r = await repo(t)
+    await r.commit(revised, 'edit\n\n' + trailer)
+    await r.commit({ 'notes.md': 'x' })
+    await r.run(0, [/Covered.*41/, /includes weekends/, ...inventory([2,2])])
+    await r.commit(it('expect(score).toBe(41); expect(more).toBe(1)'))
+    const out = await r.run(1, [/Test-change: src/, /Note.*file changed after this reason.*includes weekends/i,
+      /reason.*last.*ready/i, /Needs a reason.*41/])
+    assert.doesNotMatch(out, /Covered/)
+    await r.commit(it('expect(score).toBe(40)'))
+    await r.commit(revised)
+    await r.run(0, [/Covered.*41/, ...inventory([2,2])])
+  })
+  test('a later empty commit explains an answer, a reason from live cannot', async t => {
+    const r = await repo(t)
+    await r.commit(revised)
+    await r.commit({}, 'why\n\n' + trailer)
+    await r.run(0, [/Covered.*41/, ...inventory([2,2])])
+    await r.commit(it('expect(score).toBe(40)'))
+    const out = await r.run(1, [/Test-change: src/, /41.*40/], ['--base', 'HEAD^'])
+    assert.doesNotMatch(out, /includes weekends/)
+  })
+  test('a deletion stays covered while the file stays absent', async t => {
+    const r = await repo(t)
+    await r.commit({ [file]: null }, 'drop\n\n' + trailer)
+    await r.commit({ 'notes.md': 'x' })
+    for (const args of [[], ['--worktree']])
+      await r.run(0, [/Covered.*File deleted/, ...inventory([2,0], 1,0)], args)
+  })
+  for (const change of ['neither', 'branch only', 'live only', 'both']) {
+    test('merge after the reason changes ' + change, async t => {
+      const second = '\n' + it('expect(other).toBe(1)', 'other') + '\n'
+      const third = it('expect(third).toBe(3)', 'third from live') + '\n'
+      const r = await repo(t, it() + second)
+      await r.git('switch', '-qc', 'work')
+      await r.commit(revised + second, 'edit\n\n' + trailer)
+      const live = change === 'live only' || change === 'both'
+      const branch = change === 'branch only' || change === 'both'
+      await r.git('switch', '-q', 'main')
+      await r.commit(live ? it() + second + third : { 'notes.md': 'live' })
+      await r.git('switch', '-q', 'work')
+      await r.git('merge', '-q', '--no-commit', '--no-ff', 'main')
+      if (change === 'live only') await r.git('checkout', 'work', '--', file)
+      await r.commit(change === 'branch only' ? revised + second + '\nextra()' : {}, 'merge live')
+      for (const [ref, changed] of [['HEAD^', branch], [r.base, live]])
+        assert.equal(await r.git('rev-parse', ref + ':' + file) !==
+          await r.git('rev-parse', (ref === r.base ? 'main' : 'HEAD') + ':' + file), changed)
+      const args = ['--base', 'main']
+      if (!branch && !live) await r.run(0, [/Covered.*41/, ...inventory([4,4])], args)
+      else {
+        const out = await r.run(1, [/Needs a reason.*41/, /Test-change: src/, /Note.*includes weekends/,
+          live ? /live copy changed/i : /file changed/i], args)
+        assert.doesNotMatch(out, /Covered/)
+        if (!branch) assert.match(out, /Needs a reason.*third from live/)
+        await r.commit({}, 'renew\n\nTest-change: ' + file + ' — Reviewed the merge')
+        await r.run(0, [/Covered.*41/, /Reviewed the merge/, /Note.*includes weekends/], args)
+      }
+    })
+  }
+
+  example('title alone asks', it(), it(check, 'counts weekends'), /1 flag\b/, /Changed or removed.*counts weekends/)
+  example('first-position options changed', 'test({skip:false},()=>{})', 'test({skip:true},()=>{})', /skip:false.*skip:true/)
+  example('a renamed test still lists the changed answer',
+    it('setup(); expect(score).toBe(42); expect(late).toBe(1)', 'counts the week'),
+    it('setup(); expect(score).toBe(43); expect(late).toBe(1)', 'counts the working week'),
+    /2 flags/, /was: it\('counts the week'.*\{…\}.*now: it\('counts the working week'/,
+    /was: expect\(score\)\.toBe\(42\).*now: expect\(score\)\.toBe\(43\)/)
+  const each = (rows, answer) => 'it.each(' + rows + ")('adds %s', (a, b) => { setup(); expect(add(a, b)).toBe(" + answer + ') })'
+  example('the changed table and answer are both listed', each('[[1, 2], [3, 4]]', 'a + b'), each('[[1, 2]]', 'a - b'),
+    /2 flags/, /was: it\.each\(\[\[1, 2\], \[3, 4\]\]\)\('adds %s', \(a, b\) => \{…\}\).*now: it\.each\(\[\[1, 2\]\]\)/,
+    /was: expect\(add\(a, b\)\)\.toBe\(a \+ b\).*now: expect\(add\(a, b\)\)\.toBe\(a - b\)/)
+  const long = Array.from({ length: 30 }, (_, i) => 'expect(value' + i + ').toBe(' + i + ')').join('; ')
+  example('the time limit after a long body and the change inside are both listed',
+    "it('waits', () => { " + long + ' }, 5000)',
+    "it('waits', () => { " + long.replace('toBe(7)', 'toBe(70)') + ' }, 60000)',
+    /2 flags/, /was: it\('waits', \(\) => \{…\}, 5000\).*now: it\('waits', \(\) => \{…\}, 60000\)/, /toBe\(7\).*toBe\(70\)/)
+  example('a changed condition still lists a removed check', it('if (ready) { expect(a).toBe(1); expect(b).toBe(2) }'),
+    it('if (ready && late) { expect(a).toBe(1) }'), /2 flags/, /was: if \(ready\) \{…\}.*now: if \(ready && late\) \{…\}/,
+    /was: expect\(b\)\.toBe\(2\).*now: \(nothing\)/)
+  example('different statement kinds do not pair bodies', 'if (a) { one() }', 'while (a) { two() }',
+    /1 flag\b/, /was: if .*one.*now: while .*two/)
+  example('unequal body counts do not pair', 'if (a) { one() }', 'if (a) { two() } else { three() }',
+    /1 flag\b/, /was: if .*one.*now: if .*two.*three/)
+  example('a second copy of the same test is free', it(), it() + '\n' + it(), [2,4])
+  for (const [name, block] of [['same title', it], ['same untitled blocks', body => '{ ' + body + ' }']]) {
+    example('a lost check is listed once with ' + name, block(check) + '\n' + block(check),
+      block('') + '\n' + block(check), /1 flag\b/, /was: expect\(score\).*now: \(nothing\)/)
+    example('ordered extensions still fit with ' + name, block('a()') + '\n' + block('b()'),
+      block('b()') + '\n' + block('a(); extra()') + '\n' + block('b(); extra()'), [4,8])
+  }
+
+  const approval = extra => "test('approval', async () => { " + extra + 'expect(saved).toBe(true) })'
+  for (const call of ['test.skip!', '(test.skip as any)', '(test.skip)', 'test.skip?.', 'test[`skip`]',
+    '(skip as any)', 'test!.fail', '(test?.skip)', '(test.skip satisfies any)', '(<any>test.skip)', '(test.skip<string>)!']) {
+    example('listed call through ' + call, approval(''), approval(call + "(true, 'x'); "), /Added .*approval.*true, 'x'/)
+  }
+  example('a skip in a new step asks', approval(''), approval("await test.step('part', async () => { test.skip() }); "), /Added \.skip/)
+  example('a step without a skip passes', approval(''), approval("await test.step('part', async () => { await go() }); "), [2,4])
+  const group = hook => "test.describe('group', () => { " + hook + approval('') + ' })'
+  example('a titled hook is not a new test', group(''),
+    group("test.beforeEach('phone only', async () => { test.skip(!isPhone()) }); "), /Added \.skip.*beforeEach/)
+  example('a new modified group owns its callback', it(),
+    it() + "\ntest.describe.parallel('g',()=>{test.skip()}); it.each(rows)('x',()=>{test.slow()})", [2,6])
+  example('a similar new test above cannot hide a skip in the old one', "test('existing', () => { " + check + ' })',
+    "test('new', () => { expect(score).toBe(42); expect(more).toBe(1) })\ntest('existing', () => { test.skip(); " + check + ' })',
+    /Added \.skip.*existing/)
+  for (const helper of ['function desktopOnly(x = test.skip(isPhone())) {}', 'const desktopOnly = (x = test.skip(isPhone())) => {}'])
+    example('default argument of ' + helper, helper + '\n' + approval(''),
+      helper + '\n' + approval('desktopOnly(); '), /Added desktopOnly.*approval/)
+  example('a name made type-only by the statement', "import { a } from './x'\n" + it(),
+    "import type { a } from './x'\n" + it(), /1 flag\b/, /Import changed or removed.*a.*now: type a/)
+  example('a name made type-only beside a value', "import { a, b } from './x'", "import { type a, b } from './x'",
+    /1 flag\b/, /Import changed or removed.*a.*now: type a/)
+  example('the last running import of a source made type-only', "import { type A } from './setup'\n" + it(),
+    "import type { A } from './setup'\n" + it(), /Import changed or removed.*setup/)
+  example('a type-only name joins a running import', "import type { A } from './x'\n" + it(),
+    "import { type A, b } from './x'\n" + it(), [3,3])
+  example('two imports of one source merge', "import { a } from './x'\nimport { b } from './x'\n" + it(),
+    "import { a, b } from './x'\n" + it(), [4,3])
+  example('added import names and sources', "import { a } from './x'\n" + it(),
+    "import { a, c } from './x'\nimport './y'\n" + it(), [3,4])
+  example('one removed import is one flag', "import { a } from './x'\n" + it(), it(), /1 flag\b/, /Import changed or removed/)
+  example('squeeze only code spacing', "expect( fold('0800  0900') )\n   .toBe('08:00  09:00')",
+    "expect(fold('0800  0900')).toBe('08:00 09:00')", /was: expect\( fold\('0800  0900'\) \) \.toBe\('08:00  09:00'\)/,
+    /now: expect\(fold\('0800  0900'\)\)\.toBe\('08:00 09:00'\)/)
+  example('preserve template spaces, tabs and line breaks', 'expect(x).toBe(`a  ${x}\tb\nc`)',
+    'expect(x).toBe(`a ${x}\tb\nc`)', /was: .*a  \$\{x\}\\tb\\nc.*now: .*a \$\{x\}\\tb\\nc/)
+  test('the date can end the trial even with no live branch', async t => {
+    const r = await repo(t)
+    await r.commit(it(''))
+    const out = await r.run(1, [/Trial count unknown.*missing/i, /Changed or removed/, /trial is over/i], [],
+      { TESTGUARD_BASE: r.base, TESTGUARD_TODAY: '2026-12-27' })
+    assert.doesNotMatch(out, /Trial: \d/)
+  })
+
+  // Run the actual commands in a temporary checkout. The real guard resolves
+  // its parser from this installation, even when imported by the fixture.
+  async function step(t, r, name, status, warning) {
+    const section = workflow.split('      - name: ' + name + '\n')[1]?.split(/^      - /m)[0]
+    assert.ok(section, name)
+    const [, run, rest] = section.match(/^        run: (.*)\n([\s\S]*)$/m)
+    const command = run === '|' ? rest.replace(/^          /gm, '') : run
+    const env = { ...process.env, GITHUB_ACTIONS: 'true', GITHUB_STEP_SUMMARY: 'summary', TESTGUARD_BASE: r.base }
+    delete env.NODE_TEST_CONTEXT
+    r.write({ summary: '' })
+    const result = await execute('bash', ['-e', '-c', command], { cwd: r.dir, env, encoding: 'utf8' }).catch(e => e)
+    const out = result.stdout + result.stderr
+    const summary = readFileSync(join(r.dir, 'summary'), 'utf8')
+    assert.equal(result.code ?? 0, status, out)
+    assert.equal(out.match(/^::warning::/gm)?.length ?? 0, warning ? 1 : 0, out)
+    if (warning) assert.match(out, warning)
+    ran.add(t.name)
+    return { out, summary }
+  }
+  const report = 'Report test changes'
+  for (const [fault, source, code] of [['cannot start', 'const TRIAL = {', 1], ['missing', null, 1],
+    ['silent success', '', 2], ['silent failure', 'process.exit(7)', 7]]) {
+    test('workflow warns when the guard gives no report: ' + fault, async t => {
+      const r = await repo(t, source === null ? {} : { [guard]: source })
+      const result = await step(t, r, report, code, /::warning::Test guard could not start/)
+      assert.match(result.summary, /Test guard could not start/)
+    })
+  }
+  test('workflow warns on failed self-tests and stays quiet on success', async t => {
+    const r = await repo(t, {})
+    for (const source of [null, 'const bad = {', "import test from 'node:test'; test('fails', () => { throw Error('oops') })"]) {
+      if (source !== null) r.write({ [self]: source })
+      const result = await step(t, r, 'Test the test guard', 1, /::warning::.*own tests failed/)
+      assert.match(result.summary, /own tests failed.*Do not rely/)
+    }
+    r.write({ [self]: "import test from 'node:test'; test('passes', () => {})" })
+    const result = await step(t, r, 'Test the test guard', 0)
+    assert.equal(result.summary, '')
+  })
+  test('workflow passes through a flag, a clean comparison and a comparison error', async t => {
+    const r = await repo(t, { [guard]: 'import ' + JSON.stringify(pathToFileURL(script).href), [file]: it() })
+    await r.commit(revised)
+    const flagged = await step(t, r, report, 1, /::warning::Test changes flagged/)
+    assert.match(flagged.out, /^Test guard — 1 flag in 1 file/m)
+    assert.match(flagged.summary, /Changed or removed.*42.*41/)
+    await r.commit(it())
+    const clean = await step(t, r, report, 0)
+    assert.match(clean.out, /^Test guard — 0 flags/m)
+    assert.match(clean.summary, /Test guard — 0 flags/)
+    await r.commit('it(')
+    const error = await step(t, r, report, 2, /::warning::Test guard could not check/)
+    assert.match(error.summary, /could not check.*parse/i)
+  })
+
+  test('an options object cannot replace a title and skip the test', async t => {
+    const before =
+      "import test from 'node:test'\n" +
+      "import assert from 'node:assert/strict'\n" +
+      "test('counts', () => { assert.equal(score, 42) })"
+    const after = before.replace("'counts'", '{ skip: true }')
+    const r = await repo(t, { [nodeCase]: before })
+    await r.commit({ [nodeCase]: after })
+    await r.run(1, [
+      /Changed or removed/,
+      /skip: true/,
+      /Test-change: raptor-port\/scripts\/example.test.mjs/
+    ])
+  })
+
+  test('a reason stays with the test that lost the assertion', async t => {
+    const source = (invalid, duplicate) => `
+      it('refuses a name with no letter or number', () => {
+        expect(addStore('///')).toBe('A store needs a letter or a number in its name')
+        ${invalid}
+      })
+      it('refuses a duplicate key', () => {
+        expect(addStore('NAV')).toBe('NAV is already on the list')
+        ${duplicate}
+      })`
+    const length = 'expect(STORE_CFG.length).toBe(6)'
+    const r = await repo(t, source(length, length))
+
+    await r.commit(source('', length),
+      'invalid name\n\nTest-change: ' + file +
+      ' — The invalid name now has separate coverage')
+    await r.run(0, [
+      /1 flag\b/, /invalid name now has separate coverage/,
+      ...inventory([6,5])
+    ])
+
+    await r.commit(source(length, ''))
+    await r.run(1, [
+      /Needs a reason.*duplicate key/,
+      /Test-change: src\/example.test.ts/
+    ])
+  })
+
+  test('a reason for returning after checks cannot excuse returning before them', async t => {
+    const checks = check + ';\nexpect(saved).toBe(true)'
+    const r = await repo(t, it(checks))
+
+    await r.commit(it(checks + ';\nreturn'),
+      'finish\n\nTest-change: ' + file +
+      ' — Explicit return after both checks')
+    await r.run(0, [
+      /1 flag\b/, /Explicit return after both checks/,
+      ...inventory([3,4])
+    ])
+
+    await r.commit(it('return;\n' + checks))
+    await r.run(1, [
+      /Needs a reason.*Added return/,
+      /Test-change: src\/example.test.ts/
+    ])
+  })
+
+  test('an earlier similar test cannot hide a skip in the existing test', async t => {
+    const assertion =
+      "await expect(page.locator('#save')).toBeVisible()"
+    const existing = extra =>
+      "test('existing', async ({ page }) => { " +
+      extra + assertion + " })"
+    const added =
+      "test('another screen', async ({ page }) => { " +
+      "await page.goto('/another'); " + assertion + " })\n"
+    const r = await repo(t, { [spec]: existing('') })
+
+    await r.commit({
+      [spec]: added + existing("test.skip(isPhone(), 'desktop only'); ")
+    })
+    await r.run(1, [
+      /Added.*skip.*existing/i,
+      /Test-change: raptor-port\/e2e\/example.spec.ts/
+    ])
+  })
+
+  test('a newly inserted test owns its own skip', async t => {
+    const existing =
+      "test('existing', async ({ page }) => { " +
+      "await expect(page.locator('#save')).toBeVisible() })"
+    const added =
+      "test('another screen', async ({ page }) => { " +
+      "test.skip(isPhone(), 'desktop only'); " +
+      "await expect(page.locator('#save')).toBeVisible() })\n"
+    const r = await repo(t, { [spec]: existing })
+
+    await r.commit({ [spec]: added + existing })
+    await r.run(0, [/0 flags/, ...inventory([2,5])])
+  })
+
+  example('a runtime side-effect import cannot become type-only',
+    "import './escape'\n" + it(),
+    "import type {} from './escape'\n" + it(),
+    /Import changed or removed/,
+    /escape/)
+
+  test('a valid comparison cannot certify a truncated trial history', async t => {
+    const r = await repo(t, { [guard]: '', [file]: it() })
+
+    await r.commit(it('expect(score).toBe(43)'))
+    await r.commit(it('expect(score).toBe(44)'))
+    await r.commit({ 'notes.md': 'notes only' })
+
+    const clone = join(r.dir, 'short-history')
+    await r.git('clone', '-q', '--depth=2',
+      pathToFileURL(r.dir).href, clone)
+
+    const out = await r.run(0, [
+      /0 flags/, ...inventory([0,0], 0, 0), /Trial count unknown.*(shallow|cut short)/i
+    ], ['--base', 'HEAD^1'], {
+      TESTGUARD_TODAY: '2026-12-26'
+    }, clone)
+
+    assert.doesNotMatch(out, /Trial: \d/)
+  })
+
+  test('the report preserves a changed space in the expected answer', async t => {
+    const before =
+      "expect(intimeFold('0800  0900')).toBe('08:00  09:00')"
+    const after =
+      "expect(intimeFold('0800  0900')).toBe('08:00 09:00')"
+    const r = await repo(t, before)
+    await r.commit(after)
+    const out = await r.run(1, [/1 flag\b/, /Changed or removed/])
+
+    assert.ok(out.includes("toBe('08:00  09:00')"), out)
+    assert.ok(out.includes("toBe('08:00 09:00')"), out)
+  })
+
+  test('a Node options object cannot replace a title and skip the test',
+    async t => {
+      const before = `
+        import test from 'node:test'
+        test('nothing new on the page: no problem', () => {
+          assert.deepEqual(run(PAGE), [])
+        })`
+      const after = before.replace(
+        "'nothing new on the page: no problem'",
+        '{ skip: true }'
+      )
+      const r = await repo(t, { [nodeCase]: before })
+      await r.commit({ [nodeCase]: after })
+      await r.run(1, [
+        /Changed or removed/,
+        /skip:\s*true/,
+        /Test-change: raptor-port\/scripts\/example.test.mjs/,
+        ...inventory([3,3])
+      ])
+    })
+
+  test('a reason cannot follow the same skip into another test',
+    async t => {
+      const skip =
+        "test.skip(!isPhone(), 'the overlay is a phone-only creature')"
+      const source = (a, b) => `
+        test('first', async ({ page }) => {
+          ${a}
+          await expect(first).toBeVisible()
+        })
+        test('second', async ({ page }) => {
+          ${b}
+          await expect(second).toBeVisible()
+        })`
+      const r = await repo(t, { [spec]: source('', '') })
+
+      await r.commit(
+        { [spec]: source(skip, '') },
+        'first\n\nTest-change: ' + spec +
+        ' — The first overlay is phone only'
+      )
+      await r.run(0, [
+        /Covered.*first/,
+        /The first overlay is phone only/,
+        ...inventory([4,5])
+      ])
+
+      await r.commit({ [spec]: source('', skip) })
+      const out = await r.run(1, [
+        /Needs a reason.*second/,
+        /Test-change: raptor-port\/e2e\/example.spec.ts/,
+        ...inventory([4,5])
+      ])
+      assert.doesNotMatch(out, /Covered.*second/)
+    })
+
+  editCase('a TypeScript non-null assertion cannot hide a direct skip',
+    spec,
+    "test('counts', () => { expect(score).toBe(42) })",
+    "test('counts', () => { test.skip!(true, 'temporarily unavailable'); expect(score).toBe(42) })",
+    1,
+    [/Added.*skip/, /temporarily unavailable/, /Test-change:/,
+     ...inventory([2,3])])
+
+  test('a local skip helper includes its default arguments', async t => {
+    const helper =
+      "function desktopOnly(unused = test.skip(isPhone(), 'desktop only')) {}\n"
+    const before =
+      helper + "test('counts', () => { expect(score).toBe(42) })"
+    const after =
+      helper + "test('counts', () => { desktopOnly(); expect(score).toBe(42) })"
+
+    const r = await repo(t, { [spec]: before })
+    await r.commit({ [spec]: after })
+    await r.run(1, [
+      /Added.*desktopOnly/,
+      /counts/,
+      /Test-change:/,
+      ...inventory([3,4])
+    ])
+  })
+
+  example('a new test with a skip cannot displace an intact older test',
+    "test('existing', () => { expect(score).toBe(42) })",
+    "test('new phone case', () => { test.skip(!isPhone(), 'phone only'); expect(score).toBe(42) })\n" +
+    "test('existing', () => { expect(score).toBe(42) })",
+    [2,5])
+
+  test('a readable comparison cannot turn missing live history into zero',
+    async t => {
+      const r = await repo(t)
+      await r.commit({ 'raptor-port/scripts/test-guard.mjs': '' })
+      await r.commit(it('expect(score).toBe(43)'))
+
+      const out = await r.run(1, [
+        /Changed or removed/,
+        ...inventory([2,2])
+      ], ['--base', 'HEAD^'], {})
+
+      assert.doesNotMatch(out, /Trial: \d/)
+      assert.match(out, /Trial count unknown/i)
+    })
+
+  test('a shallow copy cannot manufacture a later trial start',
+    async t => {
+      const r = await repo(t)
+      await r.commit({ 'raptor-port/scripts/test-guard.mjs': '' })
+
+      for (let i = 1; i <= 10; i++)
+        await r.commit(it('expect(score).toBe(' + i + ')'))
+
+      await r.git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+      await r.run(1, [
+        /Trial: 10 of 10 changes/,
+        /trial is over/i,
+        ...inventory([2,2])
+      ], ['--base', 'HEAD^'], { TESTGUARD_TODAY: '2026-12-26' })
+
+      const clone = join(r.dir, 'short-history')
+      await r.git('clone', '-q', '--depth=2',
+        pathToFileURL(r.dir).href, clone)
+
+      const out = await r.run(1, [
+        /Changed or removed/,
+        ...inventory([2,2])
+      ], ['--base', 'HEAD^'],
+         { TESTGUARD_TODAY: '2026-12-26' }, clone)
+
+      assert.doesNotMatch(out, /Trial: \d/)
+      assert.match(out, /Trial count unknown/i)
+    })
+
+  example('an expected double space remains visible in the report',
+    "expect(intimeFold('0800  0900')).toBe('08:00  09:00')",
+    "expect(intimeFold('0800  0900')).toBe('08:00 09:00')",
+    /Changed or removed/,
+    /was: .*toBe\('08:00  09:00'\)/,
+    /now: .*toBe\('08:00 09:00'\)/)
+
   // Reader 1
   const skipHelper =
     "const desktopOnly = () => test.skip(isPhone(), 'mouse drag-select / desktop-only path')\n"
 
   editCase('1 skip through an existing helper', spec,
     skipHelper + "test('approval', async () => { expect(saved).toBe(true) })",
-    skipHelper + "test('approval', async () => { desktopOnly(); expect(saved).toBe(true) })")
+    skipHelper + "test('approval', async () => { desktopOnly(); expect(saved).toBe(true) })",
+    1, [/Test-change:/, /Added desktopOnly.*approval/])
 
   const permissions = condition => `
     it('refusals', () => {
@@ -548,11 +1021,13 @@ suite('Test guard', { concurrency: 4 }, () => {
 
   editCase('2 broadened continue', unit,
     permissions("role === 'pending' && t === 'access.request'"),
-    permissions("role === 'pending'"))
+    permissions("role === 'pending'"),
+    1, [/Test-change:/, /Changed or removed.*continue.*pending/])
 
   editCase('2b new break before an assertion', unit,
     it('for (const row of rows) { expect(row.ok).toBe(true) }'),
-    it('for (const row of rows) { if (stop) break; expect(row.ok).toBe(true) }'))
+    it('for (const row of rows) { if (stop) break; expect(row.ok).toBe(true) }'),
+    1, [/Test-change:/, /Added break.*stop/])
 
   const accounts = second => `
     test('accounts', () => {
@@ -563,19 +1038,23 @@ suite('Test guard', { concurrency: 4 }, () => {
 
   editCase('3 lost direct helper call', nodeCase,
     accounts('refused({ signedIn: false })'),
-    accounts(''))
+    accounts(''),
+    1, [/Test-change:/, /Changed or removed.*signedIn.*nothing/])
 
   editCase('3b conditional second helper call', nodeCase,
     accounts('refused({ signedIn: false })'),
-    accounts('if (ready) refused({ signedIn: false })'))
+    accounts('if (ready) refused({ signedIn: false })'),
+    1, [/Test-change:/, /Changed or removed.*signedIn.*ready/])
 
   editCase('4 guard loses its expected output', self,
     "test('suffixes', async t => { await r.run(1, [/8 flags/]) })",
-    "test('suffixes', async t => { await r.run(1) })")
+    "test('suffixes', async t => { await r.run(1) })",
+    1, [/Test-change:/, /Changed or removed.*8 flags/])
 
   editCase('4b guard weakens its expected matcher', self,
     "example('changed matcher', it(), it('expect(score).not.toEqual(42)'), /changed.*not.toEqual/i)",
-    "example('changed matcher', it(), it('expect(score).not.toEqual(42)'), /changed/i)")
+    "example('changed matcher', it(), it('expect(score).not.toEqual(42)'), /changed/i)",
+    1, [/Test-change:/, /Changed or removed.*not\.toEqual.*changed/])
 
   test('5 reason cannot transfer between conditional copies', async t => {
     const a = 'if (m.alc == null) expect(m.alo).toBeNull()'
@@ -609,14 +1088,16 @@ suite('Test guard', { concurrency: 4 }, () => {
     `const ok = r.status !== 0 && (r.stdout + r.stderr).includes('D9 is GONE')
      if (!ok) failed++`,
     `const ok = r.status !== 0
-     if (!ok) failed++`)
+     if (!ok) failed++`,
+    1, [/Test-change:/, /Changed or removed.*D9 is GONE/])
 
   editCase('7b drawing self-test loses its answer comparison',
     'raptor-port/scripts/drawcheck/selftest.mjs',
     `const ok = want.length === got.length && want.every(w => got.includes(w))
      if (!ok) bad++`,
     `const ok = want.length === got.length
-     if (!ok) bad++`)
+     if (!ok) bad++`,
+    1, [/Test-change:/, /Changed or removed.*want\.every/])
 
   editCase('7c smoke runner stops counting failures',
     'raptor-port/scripts/tracker/smoke.mjs',
@@ -625,19 +1106,23 @@ suite('Test guard', { concurrency: 4 }, () => {
      ok('saved', saved)`,
     `let pass = 0, fail = 0
      const ok = (name, cond) => { pass++ }
-     ok('saved', saved)`)
+     ok('saved', saved)`,
+    1, [/Test-change:/, /Changed or removed.*fail\+\+/])
 
   editCase('8 missing browser await', spec,
     "test('sheet', async () => { await expect(sheet).toBeVisible() })",
-    "test('sheet', async () => { expect(sheet).toBeVisible() })")
+    "test('sheet', async () => { expect(sheet).toBeVisible() })",
+    1, [/Test-change:/, /Changed or removed.*await.*sheet/])
 
   editCase('8b missing node await', nodeCase,
     "test('refusal', async () => { await assert.rejects(open(), /refused/) })",
-    "test('refusal', async () => { assert.rejects(open(), /refused/) })")
+    "test('refusal', async () => { assert.rejects(open(), /refused/) })",
+    1, [/Test-change:/, /Changed or removed.*await.*rejects/])
 
   editCase('9 slow modifier', spec,
     "test('figures', async () => { await readFigures() })",
-    "test('figures', async () => { test.slow(); await readFigures() })")
+    "test('figures', async () => { test.slow(); await readFigures() })",
+    1, [/Test-change:/, /Added \.slow.*figures/])
 
   editCase('9b raised shared browser timeout',
     'raptor-port/e2e/app.ts',
@@ -646,7 +1131,8 @@ suite('Test guard', { concurrency: 4 }, () => {
      }`,
     `export async function openTracker(page) {
        await page.waitForSelector('#flowSvg .ball', { timeout: 60000 })
-     }`)
+     }`,
+    1, [/Test-change:/, /Changed or removed.*20000.*60000/])
 
   test('10 manual run refuses an empty comparison', async t => {
     const r = await repo(t)

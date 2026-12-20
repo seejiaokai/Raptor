@@ -1,15 +1,19 @@
 // D4302. node scripts/test-guard.mjs [--base ref] [--head ref] [--worktree]
 // Does each existing statement still stand in order, in the same place? If a
 // statement changed or disappeared, say why. Readers judge the reason.
-// New files, tests and checks pass freely. So do added imports, test and group
-// title edits, comments and formatting. In existing files we also ask about
-// added ways out, calls listed below and names of local functions making them.
+// New files, tests, checks, added imports, comments and formatting pass freely.
+// In existing files we also ask about added ways out, the calls below and
+// names of local functions making them. A reason covers the file only while
+// both it and its live copy match the versions at the commit giving the reason.
 //
 // Blind spots: other additions (mocks, spies, reassignment, shadowing, sleeps,
 // extra setup or beforeEach), skips, jumps or limits through imported helpers,
 // methods or passed-in callbacks, other runners' words (this.timeout, t.todo),
-// misleading titles, comment pragmas and anything outside the watched paths
-// (app code, package scripts, workflows and data). Parse tests, never run them.
+// names built at run time (test['sk' + 'ip']), comment pragmas and anything
+// outside the watched paths (app code, package scripts, workflows and data).
+// Same-titled tests or same-shaped blocks can put a flag on the other copy.
+// Shallow history can hide the common base and cannot give a trial count.
+// Parse tests, never run them.
 // TESTGUARD_TODAY (YYYY-MM-DD) sets the Singapore date only in the tests.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -70,20 +74,13 @@ function blobs(ids) {
   }
   return result
 }
-// Adjacent reason commits usually share most of the test tree. Keep just
-// the last parsed version per path on each side.
-const baseFiles = new Map(), headFiles = new Map()
 function changes(base, head, worktree) {
   const fields = git(['diff','--no-ext-diff','--no-renames','--raw','--no-abbrev','-z',base,
     ...(worktree ? [] : [head]), '--']).split('\0')
   const old = new Map(), next = new Map(), ids = new Set()
-  function include(files, cache, path, id) {
-    const cached = cache.get(path)
-    if (id && cached?.id === id) files.set(path, cached)
-    else {
-      if (id) ids.add(id)
-      files.set(path, { id })
-    }
+  function include(files, path, id) {
+    if (id) ids.add(id)
+    files.set(path, { id })
   }
   for (let i = 0; i < fields.length - 1; i += 2) {
     const path = fields[i + 1]
@@ -91,21 +88,19 @@ function changes(base, head, worktree) {
     const [oldMode, newMode, before, after, status] = fields[i].slice(1).split(' ')
     if (!['A','M','D'].includes(status) || ![oldMode,newMode].every(mode => ['000000','100644','100755'].includes(mode)))
       throw Error('Cannot check an unresolved or non-regular test file ' + path)
-    if (status !== 'A') include(old, baseFiles, path, before)
-    if (status !== 'D') include(next, headFiles, path, worktree ? null : after)
+    if (status !== 'A') include(old, path, before)
+    if (status !== 'D') include(next, path, worktree ? null : after)
   }
   const contents = blobs([...ids])
-  function read(files, cache, side) {
+  function read(files, side) {
     for (const [path, version] of files) {
-      if (version.tree) continue
       const file = join(root, path)
       if (!version.id && !lstatSync(file).isFile()) throw Error('Cannot read ' + path)
       version.tree = tree(parse(path, version.id ? contents.get(version.id) : readFileSync(file), side))
-      if (version.id) cache.set(path, version)
     }
   }
-  read(old, baseFiles, 'base')
-  read(next, headFiles, 'head')
+  read(old, 'base')
+  read(next, 'head')
   return [old, next]
 }
 
@@ -121,19 +116,31 @@ function parse(path, bytes, side) {
 }
 
 const fn = node => ['ArrowFunctionExpression','FunctionExpression','FunctionDeclaration'].includes(node?.type)
-const keyOf = node => node.name ?? node.value
+const keyOf = node => node.name ?? node.value ??
+  (node.type === 'TemplateLiteral' && !node.expressions.length ? node.quasis[0].value.cooked : undefined)
 const digest = value => createHash('sha256').update(value).digest('base64')
 
-// Only the title of it/test/describe[.modifier](title, …, function) is free.
-// A modifier may itself take arguments, as in it.each(rows)('name', fn).
+const wrappers = new Set(['TSNonNullExpression','TSAsExpression','TSSatisfiesExpression','TSTypeAssertion',
+  'TSInstantiationExpression','ParenthesizedExpression','ChainExpression'])
+function peel(node) {
+  while (node && wrappers.has(node.type)) node = node.expression
+  return node
+}
+// Only a new test or group owns its callback. Steps and hooks can skip
+// an existing test. Some modifiers take arguments, as in it.each(rows).
+const modifiers = new Set(['each','for','skip','only','todo','fails','fail','fixme','skipIf','runIf',
+  'concurrent','sequential','serial','parallel','describe'])
 function declaration(call) {
   if (call.type !== 'CallExpression' || fn(call.arguments[0]) || !call.arguments.slice(1).some(fn)) return false
-  let node = call.callee
-  while (node.type === 'MemberExpression' || node.type === 'CallExpression')
-    node = node.object ?? node.callee
+  let node = peel(call.callee)
+  while (node.type === 'MemberExpression' || node.type === 'CallExpression') {
+    if (node.type === 'MemberExpression' && !modifiers.has(keyOf(node.property))) return false
+    node = peel(node.object ?? node.callee)
+  }
   return node.type === 'Identifier' && ['it','test','describe'].includes(node.name)
 }
 
+const blocks = new Set(['BlockStatement','ClassBody','StaticBlock','TSModuleBlock'])
 function tree({ source, program }) {
   const imports = new Map(), body = []
   let count = 0
@@ -143,27 +150,27 @@ function tree({ source, program }) {
       continue
     }
     count++
-    // Include the local name, original name and source. A side-effect import
-    // stands on its source alone.
-    for (const spec of stmt.specifiers.length ? stmt.specifiers : [null]) {
+    // A type-only name is distinct. Unless the whole import is erased,
+    // its source also runs, even if every named specifier is type-only.
+    const erased = stmt.importKind === 'type'
+    for (const spec of [...(erased ? [] : [null]), ...stmt.specifiers]) {
       const local = spec?.local.name
       const name = spec?.imported ? keyOf(spec.imported) : spec?.type
-      imports.set(JSON.stringify([stmt.source.value, name, local]), { local, stmt, spec })
+      const typeOnly = erased || spec?.importKind === 'type'
+      imports.set(JSON.stringify([stmt.source.value, name, local, typeOnly]), { local, stmt, spec })
     }
   }
   return { imports, body, count, source, program }
 
   // Leave a slot in the shell for each nested list, even an empty one.
-  // Keep compact keys because a reason can replay the whole comparison.
   function statement(stmt) {
     count++
     const lists = []
     const shell = digest(JSON.stringify(stmt, function (key, value) {
       if (key === 'start' || key === 'end' || key === 'raw' && this.type === 'Literal') return
       if (typeof value === 'bigint') return String(value)
-      if (key === 'arguments' && declaration(this)) return [null, ...value.slice(1)]
       if (key === 'consequent' && this.type === 'SwitchCase' ||
-          key === 'body' && ['BlockStatement','ClassBody','StaticBlock','TSModuleBlock'].includes(this.type)) {
+          key === 'body' && blocks.has(this.type)) {
         lists.push(value.map(statement))
         return []
       }
@@ -231,6 +238,7 @@ function differences(old, next, where, lost, added) {
       const from = i, to = j
       for (const [a,b] of pairs(old.slice(i, endOld), next.slice(j, endNext), same)) {
         gap(from + a, to + b, rest)
+        if (old[i].shell !== next[j].shell) lost(old[i], [next[j]], where, true)
         descend(old[i++], next[j++])
       }
       return gap(endOld, endNext, rest)
@@ -239,7 +247,10 @@ function differences(old, next, where, lost, added) {
     for (; i < endOld; i++) lost(old[i], now, where)
     for (; j < endNext; j++) added(next[j], where)
   }
-  gap(old.length, next.length, [(a,b) => a.deep === b.deep, fits, (a,b) => a.shell === b.shell])
+  // A renamed test or changed condition still needs its own flag. Pair
+  // similar containers last so losses inside them are listed separately.
+  gap(old.length, next.length, [(a,b) => a.deep === b.deep, fits, (a,b) => a.shell === b.shell,
+    (a,b) => a.lists.length > 0 && a.lists.length === b.lists.length && a.stmt.type === b.stmt.type])
 }
 
 // Only these additions ask. A jump caught inside the new statement does
@@ -275,10 +286,10 @@ function listedCall(node, names) {
     return
   }
   if (node.type === 'CallExpression') {
-    const c = node.callee
+    const c = peel(node.callee)
     if (c.type === 'MemberExpression') {
       const word = keyOf(c.property)
-      if (methods.has(word) || word === 'fail' && c.object.name === 'test') return '.' + word
+      if (methods.has(word) || word === 'fail' && peel(c.object).name === 'test') return '.' + word
     } else if (c.name === 'skip' || c.name === 'fixme') return c.name
   }
   for (const child of children(node)) {
@@ -292,23 +303,22 @@ function listedCall(node, names) {
 function localNames(program) {
   const definitions = [], names = new Set()
   function collect(node) {
-    if (node.type === 'FunctionDeclaration' && node.id) definitions.push([node.id.name, node.body])
+    if (node.type === 'FunctionDeclaration' && node.id) definitions.push([node.id.name, node])
     if (node.type === 'VariableDeclarator' && fn(node.init) && node.id.type === 'Identifier')
-      definitions.push([node.id.name, node.init.body])
+      definitions.push([node.id.name, node.init])
     for (const child of children(node)) collect(child)
   }
   collect(program)
   let size
   do {
     size = names.size
-    for (const [name, body] of definitions)
-      if (!names.has(name) && listedCall(body, names)) names.add(name)
+    for (const [name, def] of definitions)
+      if (!names.has(name) && [...def.params, def.body].some(part => listedCall(part, names))) names.add(name)
   } while (size !== names.size)
   return names
 }
 
-function flag(kind, where, before, after, place, was, now) {
-  const key = JSON.stringify([kind, where.map(a => a.shell), before, after])
+function flag(kind, place, was, now) {
   const priority = /\b(?:expect|assert)/.test(was + ' ' + now)
   // Keep the change in view even when a long call ends in an option.
   let first = 0
@@ -320,39 +330,59 @@ function flag(kind, where, before, after, place, was, now) {
     return (start ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '')
   }
   const text = kind + ' — ' + place + ' — was: ' + short(was) + ' → now: ' + short(now)
-  return { key, priority, text, reasons: [] }
+  return { priority, text }
 }
-function snippet(file, stmt, limit = Infinity) {
-  const text = file.source.slice(stmt.start, stmt.end).replace(/\s+/g,' ')
-  return text.length > limit ? text.slice(0, limit - 1) + '…' : text
+
+// Only squeeze whitespace between tokens. For a paired container, show
+// its own change here and list the changes inside its bodies separately.
+function snippet(file, stmt, own = false) {
+  const spans = []
+  function collect(node) {
+    if (own && blocks.has(node.type)) spans.push([node.start, node.end, '{…}'])
+    else if (own && node.type === 'SwitchCase' && node.consequent.length)
+      spans.push([node.consequent[0].start, node.end, '{…}'])
+    else if (node.type === 'Literal' || node.type === 'TemplateElement')
+      spans.push([node.start, node.end, file.source.slice(node.start, node.end).replace(/\r?\n/g,'\\n').replace(/\t/g,'\\t')])
+    else for (const child of children(node)) collect(child)
+  }
+  collect(stmt)
+  let text = '', at = stmt.start
+  for (const [start, end, shown] of spans.sort((a,b) => a[0] - b[0])) {
+    text += file.source.slice(at, start).replace(/\s+/g,' ') + shown
+    at = end
+  }
+  return text + file.source.slice(at, stmt.end).replace(/\s+/g,' ')
 }
 
 function compare(path, old, next) {
-  if (!next) return [flag('File deleted', [], [Array.from(old.imports.keys()), old.body.map(a => a.deep)],
-    [], 'whole file', path, '(nothing)')]
+  if (!next) return [flag('File deleted', 'whole file', path, '(nothing)')]
   const flags = []
   const place = (file, stmt, where) => {
     const line = file.source.slice(0, stmt.start).split('\n').length
-    return 'line ' + line + (where.length ? ' in ' + where.map(a => snippet(old, a.stmt, 45)).join(' › ') : '')
+    return 'line ' + line + (where.length ? ' in ' + where.map(a => snippet(old, a.stmt).slice(0, 45)).join(' › ') : '')
   }
   function importText(file, { stmt, spec }) {
-    return spec ? snippet(file, spec) + ' from ' + snippet(file, stmt.source) : snippet(file, stmt)
+    if (!spec) return snippet(file, stmt)
+    const prefix = stmt.importKind === 'type' ? 'type ' : ''
+    return prefix + snippet(file, spec) + ' from ' + snippet(file, stmt.source)
   }
-  for (const [key, entry] of old.imports) {
-    if (next.imports.has(key)) continue
-    const replacement = entry.local && [...next.imports].find(([, other]) => other.local === entry.local)
-    flags.push(flag('Import changed or removed', [], key, replacement?.[0], place(old, entry.stmt, []),
-      importText(old, entry), replacement ? importText(next, replacement[1]) : '(nothing)'))
+  const gone = [...old.imports].filter(([key]) => !next.imports.has(key)).map(([, entry]) => entry)
+  const removedNames = new Set(gone.filter(entry => entry.spec).map(entry => entry.stmt))
+  for (const entry of gone) {
+    // Don't flag a removed name twice for taking its source with it.
+    if (!entry.spec && removedNames.has(entry.stmt)) continue
+    const replacement = entry.local && [...next.imports.values()].find(other => other.local === entry.local)
+    flags.push(flag('Import changed or removed', place(old, entry.stmt, []),
+      importText(old, entry), replacement ? importText(next, replacement) : '(nothing)'))
   }
-  function lost(a, now, where) {
-    const replacement = now.map(b => snippet(next, b.stmt)).join(' ⏎ ')
-    flags.push(flag('Changed or removed', where, a.deep, now.map(b => b.deep), place(old, a.stmt, where),
-      snippet(old, a.stmt), replacement || '(nothing)'))
+  function lost(a, now, where, own) {
+    const replacement = now.map(b => snippet(next, b.stmt, own)).join(' ⏎ ')
+    flags.push(flag('Changed or removed', place(old, a.stmt, where), snippet(old, a.stmt, own), replacement || '(nothing)'))
   }
   let names
   function added(b, where) {
     const why = jump(b.stmt) ?? listedCall(b.stmt, names ??= localNames(next.program))
-    if (why) flags.push(flag('Added ' + why, where, null, [b.deep], place(next, b.stmt, where),
+    if (why) flags.push(flag('Added ' + why, place(next, b.stmt, where),
       '(nothing)', snippet(next, b.stmt)))
   }
   differences(old.body, next.body, [], lost, added)
@@ -365,30 +395,25 @@ function describe(side, files, ref) {
     count + (count === 1 ? ' statement' : ' statements') + ' (' + ref + ')'
 }
 
-function snapshot(base, commit, worktree = false) {
-  let ancestor
-  try { ancestor = git(['merge-base', base, commit]).trim() }
+function commonBase(base, commit) {
+  try { return git(['merge-base', base, commit]).trim() }
   catch { throw Error('Cannot find a common base. Fetch the full history of both branches.') }
-  if (!worktree && ancestor === commit) throw Error('Empty comparison. The common base and head are the same commit.')
-  const [old, next] = changes(ancestor, commit, worktree)
-  const flags = new Map()
-  for (const [path, version] of old) {
-    const list = compare(path, version.tree, next.get(path)?.tree)
-    if (list.length) flags.set(path, list)
-  }
-  return { flags, inventory: [describe('Base', old, ancestor), describe('Head', next, worktree ? 'working tree' : commit)] }
 }
 
-function reasons(base, head, flags, worktree) {
+function contentAt(commit, path) {
+  // No entry means the file was absent, including a deletion we explained.
+  return git(['--literal-pathspecs','ls-tree','-z',commit,'--',path]).split(/[ \t]/)[2]
+}
+
+function reasons(base, head, flags) {
   // Include merge results but never inherit a reason from the supplied base.
   const log = git(['log', '-z', base + '..' + head, '--format=%H%n%(trailers:key=Test-change,valueonly,unfold)'])
   const paths = [...flags.keys()].sort((a,b) => b.length - a.length)
   const separator = /^(?:\s+[-—]\s+|\s*:\s*)/
-  const explained = new Set(), notes = []
+  const notes = []
   for (const entry of log.split('\0')) {
     const [commit, ...lines] = entry.split(/\r?\n/)
-    // One net comparison for all trailers here. A working edit never belongs to HEAD.
-    let then = commit === head && !worktree ? flags : undefined
+    let live
     for (const line of lines.filter(Boolean)) {
       const path = paths.find(p => line.startsWith(p) && separator.test(line.slice(p.length)))
       if (!path) {
@@ -396,27 +421,27 @@ function reasons(base, head, flags, worktree) {
         continue
       }
       const reason = line.slice(path.length).replace(separator, '').trim()
-      if (!/\p{L}/u.test(reason)) {
-        notes.push('Note — reason has no word for ' + path)
+      if (!/\p{L}/u.test(reason) || reason === '<reason>') {
+        notes.push('Note — give a reason in your own words for ' + path)
         continue
       }
-      explained.add(path)
-      then ??= snapshot(base, commit).flags
-      // Always pair from the first copy. Repeating a reason cannot add
-      // permission for more copies than stood together at any one commit.
-      const stood = (then.get(path) ?? []).map(item => item.key)
-      let covered = 0
-      for (const item of flags.get(path)) {
-        const index = stood.indexOf(item.key)
-        if (index === -1) continue
-        stood.splice(index, 1)
-        item.reasons.push(reason)
-        covered++
+      // The same two file versions give the same comparison, even after
+      // a merge. Keeping our file alone could silently drop a new live test.
+      const file = flags.get(path)
+      live ??= commonBase(base, commit)
+      // Only a working file has a null id. A deleted file has no id.
+      const after = file.after === null ? git(['hash-object','--',path]).trim() : file.after
+      const changed = contentAt(commit, path) !== after
+      const liveChanged = contentAt(live, path) !== file.before
+      if (!changed && !liveChanged) file.reasons.add(reason)
+      else {
+        file.stale = true
+        const what = changed && liveChanged ? 'Both the file and its live copy' : changed ? 'The file' : 'The live copy'
+        notes.push('Note — ' + what + ' changed after this reason. It no longer counts: ' + line)
       }
-      if (!covered) notes.push('Note — no current flag matches this earlier reason for ' + line)
     }
   }
-  return { explained, notes }
+  return notes
 }
 
 function print(lines) {
@@ -433,7 +458,7 @@ function print(lines) {
 // history query needs any file contents in a blobless checkout.
 function trialCount() {
   const live = git(['for-each-ref','--format=%(objectname)','refs/remotes/origin/main']).trim()
-  if (!live) return 0
+  if (!live || git(['rev-parse','--is-shallow-repository']).trim() === 'true') return null
   const log = ['log','--first-parent','--no-renames']
   const start = git([...log, '--diff-filter=A','--format=%H',live,'--','raptor-port/scripts/test-guard.mjs'])
     .trim().split('\n').at(-1)
@@ -447,7 +472,9 @@ function trialReport() {
   const today = process.env.NODE_TEST_CONTEXT && process.env.TESTGUARD_TODAY ||
     new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Singapore' })
   const n = trialCount()
-  const lines = ['The test guard only reports. Trial: ' + n + ' of ' + TRIAL.changes + ' changes.']
+  const lines = ['The test guard only reports. ' + (n === null
+    ? 'Trial count unknown. The live history is missing or cut short here.'
+    : 'Trial: ' + n + ' of ' + TRIAL.changes + ' changes.')]
   if (today >= TRIAL.end || n >= TRIAL.changes) lines.unshift('The trial is over and needs his decision.')
   return lines
 }
@@ -457,10 +484,20 @@ function main(values) {
   const head = resolveRef(values.head ?? 'HEAD', 'head')
   if (values.worktree && values.head && head !== resolveRef('HEAD','head'))
     throw Error('--worktree needs the checked-out head.')
-  const { flags, inventory } = snapshot(base, head, values.worktree)
-  const { explained, notes } = reasons(base, head, flags, values.worktree)
-  const needs = [...flags.keys()].filter(path => flags.get(path).some(item => !item.reasons.length))
-  const entries = [...flags].flatMap(([path, list]) => list.map(item => ({ path, item })))
+  const ancestor = commonBase(base, head)
+  if (!values.worktree && ancestor === head) throw Error('Empty comparison. The common base and head are the same commit.')
+  const [old, next] = changes(ancestor, head, values.worktree)
+  const inventory = [describe('Base', old, ancestor), describe('Head', next, values.worktree ? 'working tree' : head)]
+  const flags = new Map()
+  for (const [path, version] of old) {
+    const current = next.get(path)
+    const list = compare(path, version.tree, current?.tree)
+    if (!list.length) continue
+    flags.set(path, { list, before: version.id, after: current?.id, reasons: new Set() })
+  }
+  const notes = reasons(base, head, flags)
+  const needs = [...flags.keys()].filter(path => !flags.get(path).reasons.size)
+  const entries = [...flags].flatMap(([path, file]) => file.list.map(item => ({ path, item })))
   const count = entries.length
   const lines = ['Test guard — ' + count + (count === 1 ? ' flag' : ' flags') +
     ' in ' + flags.size + (flags.size === 1 ? ' file' : ' files') +
@@ -469,12 +506,14 @@ function main(values) {
   for (const { path, item } of entries.sort((a,b) => b.item.priority - a.item.priority)) {
     if (path !== last) lines.push(path)
     last = path
-    const label = item.reasons.length ? 'Covered — ' : explained.has(path) ? 'Needs a reason — ' : ''
+    const file = flags.get(path)
+    const label = file.reasons.size ? 'Covered — ' : file.stale ? 'Needs a reason — ' : ''
     lines.push('  ' + label + item.text)
-    for (const why of item.reasons) lines.push('    Reason — ' + why)
+    for (const why of file.reasons) lines.push('    Reason — ' + why)
   }
   lines.push(...notes)
   if (needs.length) lines.push('If intentional, add these lines in the last paragraph of a commit message.',
+    'Write the reason last, once the work is ready. A later change to the file or its live copy asks again.',
     'A new commit is enough. Replace <reason> with a reason with a word in it.',
     ...needs.map(path => 'Test-change: ' + path + ' — <reason>'))
   return { lines, count, status: needs.length ? 1 : 0 }
