@@ -32,7 +32,10 @@ import { OilTracker } from '../leavewar/ui/OilTracker'
 import { EventSheet } from '../leavewar/ui/EventSheet'
 import { setBands } from '../state/typing-hold'
 import { pickBand } from '../state/typing-hold'
-import { withThird } from '../test-support/msq-world'
+import { withThird, PID, signInAs } from '../test-support/msq-world'
+import { app, doing, goLeaveWar, guardTeardown, press } from '../test-support/msq-guard-testkit'
+import { canBidOn, closeDates, setBidState } from '../leavewar/state/store'
+import { setPage } from '../state/store'
 import { notify as raptorNotify, writeInputs } from '../state/store'
 import { INPUTS } from '../engine/inputs'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -974,4 +977,50 @@ describe('G1-fix5 item 3 — the day list: another line\'s Delete or "OK, seen" 
     await settle()
     keptAsTyped(id)
   })
+})
+
+it('D3349 D3613 a member closing a refused bid on closed days is asked before losing the remark and till', async () => {
+  const pid = PID.ranger, monday = '2026-07-20', tuesday = '2026-07-21'
+  const original = document.elementFromPoint
+  try {
+    await app('hunter')
+    await goLeaveWar()
+    await doing(() => {
+      expect(setCell(pid, monday, 'LL', { remarks: 'Trip' })).toBe(true)
+      setBidState(pid, monday, 'refused')
+      closeDates(monday, tuesday)
+    })
+    await doing(() => signInAs('ranger'))
+    await doing(() => setPage('leavewar'))
+    expect(getState().role).toBe('member')
+    expect(canBidOn(pid, monday)).toBe(false)
+    const saved = () => recordsAt(pid, monday)
+    expect(saved()).toMatchObject([{ state: 'refused', remarks: 'Trip' }])
+    const before = structuredClone(saved())
+    const start = tid('cell-' + pid + '-' + monday)!
+    document.elementFromPoint = () => tid('cell-' + pid + '-' + tuesday)
+    await act(async () => {
+      const p = { bubbles: true, pointerId: 1, pointerType: 'mouse', clientX: 5, clientY: 5, button: 0 }
+      start.dispatchEvent(new PointerEvent('pointerdown', p))
+      window.dispatchEvent(new PointerEvent('pointermove', { ...p, clientX: 40 }))
+      window.dispatchEvent(new PointerEvent('pointerup', p))
+    })
+    await settle()
+    document.elementFromPoint = original
+    await type('sel-remarks', 'Private')
+    await press(tid('sel-till'), 'till')
+    await press(tid('sel-cancel'), '✕')
+    expect(card()).not.toBeNull()
+    expect(tid('select-sheet')).not.toBeNull()
+    await press(tid('discard-stay'), 'Keep editing')
+    expect(tid('sel-remarks')).toHaveProperty('value', 'Private')
+    expect(tid('sel-till')).toHaveProperty('checked', false)
+    await press(tid('sel-cancel'), '✕')
+    await press(tid('discard-go'), 'Discard')
+    expect(tid('select-sheet')).toBeNull()
+    expect(saved()).toEqual(before)
+  } finally {
+    document.elementFromPoint = original
+    await guardTeardown()
+  }
 })

@@ -332,6 +332,28 @@ describe('words in a drag window that stays open', () => {
     expect(shown()).toBe(true)
   })
 
+  it('D953 Approve after a partial fill keeps till turned back on beside a hidden date, through Undo, Redo and reload', () => {
+    expect(placeApproved(cells(['2026-07-19']), 'LL', { remarks: 'Trip', till: false }).approved).toBe(1)
+    const monday = firstTwo[0]!
+    expect(setCell(personId, monday, 'LL', { remarks: 'Trip' })).toBe(true)
+    live(firstTwo)
+    tick(false)
+    click('till')
+    click('LL')
+    expect(bid(monday).till).toBe(false)
+    click('till')
+    click('approve')
+    const read = () => leaveInputsAt(personId, monday).map(tillShown)
+    const saved = read()
+    cleanup()
+    expect(globalUndo().ok).toBe(true)
+    expect(bid(monday).till).toBe(false)
+    expect(globalRedo().ok).toBe(true)
+    const again = read()
+    reload()
+    expect([saved, again, read()]).toEqual([[true], [true], [true]])
+  })
+
   it('D953 an untouched bid with till off stays off without a step', () => {
     expect(setCell(personId, dates[0]!, 'LL', { remarks: 'Trip', till: false })).toBe(true)
     const { flushRef } = live(firstTwo)
