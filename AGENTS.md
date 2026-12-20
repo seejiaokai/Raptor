@@ -58,8 +58,9 @@ or change anything.**
   this file's limits to get a result accepted. Never weaken a test to pass. Giving a reason never excuses it.
   Restore any accidental loss. For a justified change that GitHub's test guard flags, give one
   `Test-change: <file> — <reason>` line per flagged test file in a commit. Readers judge each reason.
-  During the guard's trial, every closing report must answer every flag and give the trial count
-  before anyone asks for "merge live". See [TEST-WEAKEN-GUARD] for the trial and what follows (D4302, D4300). Never delete data or history.
+  During the trial the guard only reports. Every closing report must answer every flag and give the trial count
+  before anyone asks for "merge live". Both duties continue until the guard blocks or he drops it
+  (the agent's reading). See [TEST-WEAKEN-GUARD] for the trial and what follows (D4302). Never delete data or history.
 - `reference/` is read-only; `src/engine/` bodies are verbatim ports — a change there is the behaviour change only.
 - A change inside `raptor-port/src` never trims a document (D29).
 
