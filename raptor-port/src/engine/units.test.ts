@@ -35,7 +35,10 @@ const order = (addr: string, from: string[], to = [...from].reverse()) =>
 const check = (a: Day, b: Day, ...expected: ReturnType<typeof line>[]) => {
   const result = unitsOf(a, b, 2)
   expect(result).toHaveLength(expected.length)
-  expect(result.map(({ aspect, boxes }) => ({ aspect, boxes }))).toEqual(expect.arrayContaining(expected))
+  // Compare as a multiset. arrayContaining alone could reuse one identical line twice.
+  const byBoxes = (a: ReturnType<typeof line>, b: ReturnType<typeof line>) =>
+    JSON.stringify(a).localeCompare(JSON.stringify(b))
+  expect(result.map(({ aspect, boxes }) => ({ aspect, boxes })).sort(byBoxes)).toEqual(expected.sort(byBoxes))
   return result
 }
 
@@ -45,13 +48,15 @@ it('D4165 slipped flight keeps all three times together', () => {
   const [unit] = check(day(), b, line('when',
     box('ff:2.0.0.to', '08:00', '09:00'), box('ff:2.0.0.ld', '09:00', '10:00'), box('ff:2.0.0.br', '06:00', '07:00')))
   expect(unit.jump).toEqual(['ff:2.0.0.to', 'ff:2.0.0.ld', 'ff:2.0.0.br'])
+  expect(unit.item).toBe('ff:2.w.wf.cs')
   expect(unit.keys).toEqual(['ff:2.w.wf.to', 'ff:2.w.wf.ld', 'ff:2.w.wf.br'])
 })
 
 it('D4197 two formations change in-time on one wave', () => {
   const b = day()
   b.waves[0].intimes = ['A1', 'B1']
-  check(day(), b, line('line', box('it:2.0', 'A', 'A1')), line('line', box('it:2.0', 'B', 'B1')))
+  const units = check(day(), b, line('line', box('it:2.0', 'A', 'A1')), line('line', box('it:2.0', 'B', 'B1')))
+  for (const u of units) expect(u).toMatchObject({ item: 'wl:2.w', jump: ['it:2.0'], keys: ['it:2.w'] })
 })
 
 it('safeguard D4197 D4207 stored comparison keeps one in-time entry and the current count stays one', () => {
@@ -65,7 +70,8 @@ it('safeguard D4197 D4207 stored comparison keeps one in-time entry and the curr
 it('D4165 written notes swapped count once', () => {
   const b = day()
   b.notes.reverse()
-  check(day(), b, order('dn:2', ['n', 'm']))
+  const [unit] = check(day(), b, order('dn:2', ['n', 'm']))
+  expect(unit).toMatchObject({ item: 'dn:2', jump: [], keys: ['dn:2.0', 'dn:2.1'] })
 })
 
 const start = box('gr:2.0.str', '08:00', '08:30')
@@ -108,7 +114,8 @@ it('D4165 two seats filled in stages', () => {
 it('D4166 swap within a list', () => {
   const b = day()
   b.allhands[0].who = ['slash', 'bane']
-  check(day(), b, order('a:2.0.L', ['bane', 'slash']))
+  const [unit] = check(day(), b, order('a:2.0.L', ['bane', 'slash']))
+  expect(unit).toMatchObject({ item: 'a:2.a.L', jump: ['a:2.0.0', 'ap:2.0.prog'], keys: ['a:2.a.0', 'a:2.a.1'] })
 })
 
 it('D109 D4166 swap between seats counts both moves', () => {
@@ -129,22 +136,28 @@ const rename = box('wl:2.0', 'AM␟0␟␟0␟0', 'PM␟1␟␟0␟0')
 it('D4197 wave renamed and made night', () => {
   const b = day()
   Object.assign(b.waves[0], { label: 'PM', night: true })
-  check(day(), b, line('what', rename))
+  const [unit] = check(day(), b, line('what', rename))
+  expect(unit).toMatchObject({ item: 'wl:2.w', jump: ['wl:2.0'], keys: ['wl:2.w'] })
 })
 
 // Structural changes include every value in the subtree, including empty boxes.
 function whole(a: Day, b: Day, owns: RegExp) {
   const boxes = [...canonicalContent(b, 2)].filter(([k]) => owns.test(k))
   expect(boxes.length).toBeGreaterThan(1)
-  check(a, b, line('add', ...boxes.map(([k, v]) => box(k, null, v))))
-  check(b, a, line('remove', ...boxes.map(([k, v]) => earlier(k, v))))
+  const [add] = check(a, b, line('add', ...boxes.map(([k, v]) => box(k, null, v))))
+  const [remove] = check(b, a, line('remove', ...boxes.map(([k, v]) => earlier(k, v))))
+  return { add, remove }
 }
 
 it('D4165 meeting for four added or removed', () => {
   const a = day(), b = day()
   a.ground = []
   b.ground[0].more = ['slash', 'pike', 'hex']
-  whole(a, b, /^gr?:/)
+  const { add, remove } = whole(a, b, /^gr?:/)
+  const item = 'gr:2.g.prog'
+  const keys = [item, 'gr:2.g.str', 'gr:2.g.end', 'gr:2.g.rmks', 'g:2.g', 'g:2.g.x0', 'g:2.g.x1', 'g:2.g.x2']
+  expect(add).toMatchObject({ item, keys, jump: ['gr:2.0.prog'] })
+  expect(remove).toMatchObject({ item, keys, jump: [] })
 })
 
 it('D4167 plan switch changes six rooms', () => {
@@ -180,11 +193,11 @@ it('D4167 a move to a sim kind absent on the earlier day still counts once', () 
   b.sims.oft = structuredClone(a.sims.amt)
   expect(canonicalDiff(a, b, 2)).toEqual([{ kind: 'move', addr: 'mov:2.sim' }])
   const [unit] = check(a, b, order('mov:2.sim', [], ['s1', 's2']))
-  expect(unit.item).toBe('mov:2.sim.oft')
+  expect(unit).toMatchObject({ item: 'mov:2.sim.oft', jump: [], keys: [] })
   expect(check(b, a, order('mov:2.sim', [], ['s1', 's2']))[0].item).toBe('mov:2.sim.amt')
 })
 
-it('D4207 safeguard: splitting two sim rows leaves no list of two, recombining them does', () => {
+it('D4207 splitting two sim rows leaves no list of two, recombining them does', () => {
   const a = day(), b = day()
   a.sims.amt = [sim('s1'), sim('s2')]
   b.sims = { amt: [sim('s1')], oft: [sim('s2')] }
@@ -228,28 +241,32 @@ it('D4166 one seat replacement', () => {
   check(a, b, line('who', box(seat, 'bane', 'pike')))
 })
 
-it('D4166 replacements pair across places on one item', () => {
+it('D4166 D4308 different seats on one flight are two places, on the same jet or across jets', () => {
   const a = day(), b = day()
   firstJet(a).p = 'bane'
   firstJet(b).w = 'pike'
-  check(a, b, line('who', box(seat, 'bane', ''), box(back, '', 'pike')))
+  check(a, b, line('who', box(seat, 'bane', '')), line('who', box(back, '', 'pike')))
+  firstJet(b).w = ''
+  b.waves[0].formations[0].aircraft[1].w = 'pike'
+  check(a, b, line('who', box(seat, 'bane', '')), line('who', box('2.0.0.1.w', '', 'pike')))
 })
 
 it('D4166 one out and one in on a list, then two out and one in', () => {
   const b = day()
   b.allhands[0].who = ['pike', 'slash']
   const replacement = line('who', box('a:2.0.0', 'bane', 'pike'))
-  check(day(), b, replacement)
+  const [unit] = check(day(), b, replacement)
+  expect(unit).toMatchObject({ item: 'ap:2.a.prog', jump: ['a:2.0.0', 'ap:2.0.prog'], keys: ['a:2.a.0', 'a:2.a.1'] })
   b.allhands[0].who = ['pike']
-  check(day(), b, replacement, line('who', box('a:2.0.1', 'slash', '')))
+  check(day(), b, replacement, line('who', earlier('a:2.0.1', 'slash', '')))
 })
 
 it('D109 D4166 a move pairs before replacements even when the list closes up', () => {
   const b = day()
   b.allhands[0].who = ['pike']
   firstJet(b).p = 'bane'
-  check(day(), b, line('who', box('a:2.0.0', 'bane', ''), box(seat, '', 'bane')),
-    line('who', box('a:2.0.0', 'slash', 'pike')))
+  check(day(), b, line('who', earlier('a:2.0.0', 'bane', ''), box(seat, '', 'bane')),
+    line('who', earlier('a:2.0.1', 'slash', ''), box('a:2.0.0', '', 'pike')))
 })
 
 it('D109 D4166 swapping the sole meeting member out to a jet keeps both moves', () => {
@@ -259,7 +276,7 @@ it('D109 D4166 swapping the sole meeting member out to a jet keeps both moves', 
   const b = structuredClone(a)
   firstJet(b).p = 'bane'
   b.ground[0].who = 'pike'
-  check(a, b, line('who', box('g:2.0', 'bane', ''), box(seat, '', 'bane')),
+  check(a, b, line('who', earlier('g:2.0', 'bane', ''), box(seat, '', 'bane')),
     line('who', box(seat, 'pike', ''), box('g:2.0', '', 'pike')))
 })
 
@@ -267,18 +284,18 @@ it('D4165 repeated placeholders survive closing up, a separate reorder still cou
   const a = day(), b = day()
   a.allhands[0].who = ['bane', 'all', 'slash', 'all']
   b.allhands[0].who = ['all', 'slash', 'all']
-  const off = line('who', box('a:2.0.0', 'bane', ''))
+  const off = line('who', earlier('a:2.0.0', 'bane', ''))
   check(a, b, off)
   b.allhands[0].who = ['all', 'all', 'slash']
   check(a, b, off, order('a:2.0.L', a.allhands[0].who, b.allhands[0].who))
   check(b, a, line('who', box('a:2.0.0', '', 'bane')), order('a:2.0.L', b.allhands[0].who, a.allhands[0].who))
 })
 
-it.each(['departure', 'arrival'])('D278 D4165 the first of two ALLs changes, no reorder on %s', direction => {
+it.each(['departure', 'arrival'])('D4165 the first of two ALLs changes, no reorder on %s', direction => {
   const a = day(), b = day()
   a.allhands[0].who = ['all', 'bane', 'all']
   b.allhands[0].who = ['bane', 'all']
-  if (direction === 'departure') check(a, b, line('who', box('a:2.0.0', 'all', '')))
+  if (direction === 'departure') check(a, b, line('who', earlier('a:2.0.0', 'all', '')))
   else check(b, a, line('who', box('a:2.0.0', '', 'all')))
 })
 
@@ -290,11 +307,20 @@ it('D4165 matching repeated placeholders can skip an occurrence on each side', (
   check(b, a, line('who', box('a:2.0.0', 'allavail', 'all')))
 })
 
-it('D4165 a lost list cell on a surviving row uses its new row number without an earlier-day mark', () => {
+it('D4165 repeated placeholders outside the ordered match still keep their own cell', () => {
+  const a = day(), b = day()
+  const old = ['all', '', 'all', 'bane', 'slash'], live = ['bane', 'slash', 'all']
+  a.allhands[0].who = old
+  b.allhands[0].who = live
+  check(a, b, order('a:2.0.L', old, live), line('who', earlier('a:2.0.0', 'all', '')))
+  check(b, a, order('a:2.0.L', live, old), line('who', box('a:2.0.0', '', 'all')))
+})
+
+it('D4165 a list departure uses the earlier row and cell even when the row survives', () => {
   const a = busy(), b = busy()
   b.allhands.reverse()
   b.allhands[1].who = ['bane']
-  check(a, b, order('mov:2.programme', ['a', 'b']), line('who', box('a:2.1.1', 'slash', '')))
+  check(a, b, order('mov:2.programme', ['a', 'b']), line('who', earlier('a:2.0.1', 'slash', '')))
 })
 
 it('D4165 written notes reworded, inserted or removed by identity', () => {
@@ -307,8 +333,9 @@ it('D4165 written notes reworded, inserted or removed by identity', () => {
   // editlog keeps the stable place separately from the bubble's positional key.
   expect(units.find(u => u.aspect === 'what')).toMatchObject({ item: 'note:m', jump: ['dn:2.2'], keys: ['dn:2.2'] })
   b.notes[2].t = 'Last'
-  check(day(), b, added)
-  check(b, day(), line('remove', earlier('dn:2.0', 'Before')))
+  expect(check(day(), b, added)[0]).toMatchObject({ item: 'note:new', jump: ['dn:2.0'], keys: ['dn:2.0'] })
+  expect(check(b, day(), line('remove', earlier('dn:2.0', 'Before')))[0])
+    .toMatchObject({ item: 'note:new', jump: [], keys: [] })
 })
 
 it('D4165 only notes without ids on both sides pair by position', () => {
@@ -401,6 +428,42 @@ for (const field of ['intimes', 'traffic'] as const) {
     return b
   }
   const change = (from: string | null, to: string | null) => line('line', box(addr, from, to))
+  it.each([
+    [['08:10', '08:20'], ['08:20', '08:20'], [['08:10', '08:20']]],
+    [['A', 'B'], ['B', 'C'], [['A', null], [null, 'C']]],
+    [['A', 'B'], ['B', 'A2'], [['A', null], [null, 'A2']]],
+    [['A', 'B', 'C'], ['A', 'B', 'B', 'A'], [['C', 'B'], [null, 'A']]],
+  ] as [string[], string[], [string | null, string | null][]][])(
+    'D4210 ' + field + ' longest match, fewest edits, then same position %j to %j', (a, b, edits) => {
+      check(edit(...a), edit(...b), ...edits.map(([x, y]) => change(x, y)))
+      check(edit(...b), edit(...a), ...edits.map(([x, y]) => change(y, x)))
+    })
+  it.each([
+    [['A', 'C', 'B'], ['B', 'C', 'X'], [['A', 'X']]],
+    [['A', 'B'], ['B', 'A', 'C'], [[null, 'C']]],
+    [['A', 'B', 'C'], ['C', 'X', 'B'], [['A', 'X']]],
+    [['V', 'R', 'S'], ['S', 'V', 'R2'], [['R', 'R2']]],
+    [['A', 'A', 'B'], ['A', 'B', 'A', ''], [[null, '']]],
+    // The second A stayed in place. The first A is the one that changed.
+    [['A', 'T', 'A', 'C', 'D'], ['X', 'C', 'A', 'D', 'Y'], [['A', 'X'], ['T', 'Y']]],
+    // Pair Y in its own position before pairing X and Z in order.
+    [['X', 'A', 'Y', 'B', 'Z', 'C'], ['B', 'A', 'y', 'x', 'C', 'z'], [['Y', 'y'], ['X', 'x'], ['Z', 'z']]],
+  ] as [string[], string[], [string | null, string | null][]][])(
+    'D4309 ' + field + ' reordered with edits %j to %j', (a, b, edits) => {
+      check(edit(...a), edit(...b), order(addr, a, b), ...edits.map(([x, y]) => change(x, y)))
+      check(edit(...b), edit(...a), order(addr, b, a), ...edits.map(([x, y]) => change(y, x)))
+    })
+  it('D4309 ' + field + ' order, retimed line and wave rename each keep their own values and target', () => {
+    const a = ['V', 'RU 07:00', 'S'], b = ['S', 'V', 'RU 06:50']
+    const after = edit(...b)
+    after.waves[0].label = 'PM'
+    const units = check(edit(...a), after, order(addr, a, b), change('RU 07:00', 'RU 06:50'),
+      line('what', box('wl:2.0', rename.from, 'PM␟0␟␟0␟0')))
+    const key = field === 'intimes' ? 'it:2.w' : 'tr:2.w'
+    expect(units.find(u => u.aspect === 'order')).toMatchObject({ item: key, jump: [addr], keys: [key] })
+    expect(units.find(u => u.aspect === 'line')).toMatchObject({ item: 'wl:2.w', jump: [addr], keys: [key] })
+    expect(units.find(u => u.aspect === 'what')).toMatchObject({ item: 'wl:2.w', jump: ['wl:2.0'], keys: ['wl:2.w'] })
+  })
   it('D4197 one or two changed lines of ' + field, () => {
     check(day(), edit(x, '2'), change(y, '2'))
     check(day(), edit('1', '2'), change(x, '1'), change(y, '2'))
@@ -426,7 +489,329 @@ it('D4293 in-times and traffic reordered independently', () => {
   b.waves[0].intimes.reverse()
   b.waves[0].traffic.reverse()
   const result = check(day(), b, order('it:2.0', ['A', 'B']), order('tr:2.0', ['X', 'Y']))
-  expect(result[0].item).not.toBe(result[1].item)
+  expect(result).toMatchObject([
+    { item: 'it:2.w', jump: ['it:2.0'], keys: ['it:2.w'] },
+    { item: 'tr:2.w', jump: ['tr:2.0'], keys: ['tr:2.w'] },
+  ])
+})
+
+// Try every ordered pairing of identical lines, charging each gap separately.
+// Independently cross off copies regardless of order to detect a reshuffle.
+function directLineCount(a: string[], b: string[]) {
+  const unused = [...b]
+  for (const word of a) {
+    const index = unused.indexOf(word)
+    if (index >= 0) unused.splice(index, 1)
+  }
+  const common = b.length - unused.length
+  let longest = 0, fewest = Infinity
+  function search(i: number, j: number, kept: number, edits: number) {
+    const total = edits + Math.max(a.length - i, b.length - j)
+    if (kept > longest) { longest = kept; fewest = total }
+    else if (kept === longest) fewest = Math.min(fewest, total)
+    for (let x = i; x < a.length; x++) {
+      for (let y = j; y < b.length; y++) {
+        if (a[x] === b[y]) search(x + 1, y + 1, kept + 1, edits + Math.max(x - i, y - j))
+      }
+    }
+  }
+  search(0, 0, 0, 0)
+  const reordered = longest < common
+  return { reordered, count: reordered ? 1 + Math.max(a.length, b.length) - common : fewest }
+}
+
+it('D4309 both wave lists agree with a direct count both ways up to four lines over four words', () => {
+  const words = ['A', 'B', 'C', 'D']
+  const lists: string[][] = [[]]
+  for (const list of lists) {
+    if (list.length < 4) for (const word of words) lists.push([...list, word])
+  }
+  expect(new Set(lists.map(list => list.join(''))).size).toBe(341)
+  const days = lists.map(lines => ({
+    ...crews([], []), waves: [{ ...wave('w'), formations: [], intimes: lines, traffic: lines }],
+  }))
+  // The full product includes the reverse of each pair and equal lists.
+  let pairs = 0
+  lists.forEach((a, i) => lists.forEach((b, j) => {
+    const { count, reordered } = directLineCount(a, b)
+    const units = unitsOf(days[i], days[j], 2)
+    for (const addr of ['it:2.0', 'tr:2.0']) {
+      const changes = units.filter(u => u.boxes[0].addr === addr)
+      const orders = changes.filter(u => u.aspect === 'order').length
+      if (changes.length !== count || orders !== Number(reordered)) {
+        expect({ count: changes.length, orders }, JSON.stringify({ a, b, addr }))
+          .toEqual({ count, orders: Number(reordered) })
+      }
+    }
+    pairs++
+  }))
+  expect(pairs).toBe(116281)
+})
+
+const lists: [string, (d: Day, who: string[]) => void][] = [
+  ['a:2.0.', (d, who) => { d.allhands[0].who = who }],
+  ['d:2.0.0.x', (d, who) => { d.dutywaves[0].rows[0].more = who }],
+  ['g:2.0.x', (d, who) => { delete d.ground[0].src; d.ground[0].more = who }],
+  ['s:2.amt.0.pax.', (d, who) => { d.sims.amt[0].pax = who }],
+  ['s:2.amt.0.x', (d, who) => { d.sims.amt[0].more = who }],
+]
+for (const [prefix, set] of lists) {
+  const cells = (...who: string[]) => {
+    const d = busy()
+    set(d, who)
+    return d
+  }
+  const first = prefix + '0', second = prefix + '1', third = prefix + '2'
+  it('D4165 keep the ALL in its own cell on ' + prefix, () => {
+    const a = cells('all', 'all'), b = cells('', 'all')
+    check(a, b, line('who', earlier(first, 'all', '')))
+    check(b, a, line('who', box(first, '', 'all')))
+  })
+  it('D4166 replace in the same cell first on ' + prefix, () => {
+    const a = cells('bane', 'slash'), b = cells('', 'pike')
+    check(a, b, line('who', earlier(first, 'bane', '')), line('who', box(second, 'slash', 'pike')))
+    check(b, a, line('who', box(first, '', 'bane')), line('who', box(second, 'pike', 'slash')))
+  })
+  it('D4166 one replacement in two different cells on ' + prefix, () => {
+    const a = cells('bane', 'slash'), b = cells('', 'slash', 'pike')
+    check(a, b, line('who', earlier(first, 'bane', ''), box(third, '', 'pike')))
+    check(b, a, line('who', earlier(third, 'pike', ''), box(first, '', 'bane')))
+  })
+}
+
+it('D4166 D4308 desk holder and extras are separate places, a move still counts once', () => {
+  const a = busy(), b = busy()
+  const holder = 'd:2.0.0', extra = holder + '.x0'
+  const row = b.dutywaves[0].rows[0]
+  row.id = 'pike'
+  check(a, b, line('who', box(holder, 'holder', 'pike')))
+  row.id = ''
+  row.more = ['holder', 'e', 'f']
+  check(a, b, line('who', box(holder, 'holder', ''), box(extra, '', 'holder')))
+  row.more[0] = 'pike'
+  check(a, b, line('who', box(holder, 'holder', '')), line('who', box(extra, '', 'pike')))
+  row.more.shift()
+  firstJet(b).p = 'holder'
+  const [move] = check(a, b, line('who', box(holder, 'holder', ''), box(seat, '', 'holder')))
+  expect(move).toMatchObject({ item: 'ff:2.w.wf.cs', jump: [seat], keys: ['d:2.d.da', '2.w.wf.wfa.p'] })
+})
+
+it('D4166 sim seat replacement and move, passenger out and a different extra in', () => {
+  const a = busy(), b = busy()
+  const row = b.sims.amt[0]
+  const pilot = 's:2.amt.0.p', extra = 's:2.amt.0.x2'
+  row.p = 'pike'
+  check(a, b, line('who', box(pilot, 'pilot', 'pike')))
+  row.p = ''
+  row.more!.push('pilot')
+  check(a, b, line('who', box(pilot, 'pilot', ''), box(extra, '', 'pilot')))
+  a.sims.amt[0].pax = ['bane']
+  row.pax = []
+  row.more![2] = 'pike'
+  check(a, b, line('who', earlier('s:2.amt.0.pax.0', 'bane', '')), line('who', box(extra, '', 'pike')))
+})
+
+it('D4165 an input keeps one list when the next person takes the name box', () => {
+  const a = day(), b = day()
+  Object.assign(b.ground[0], { who: 'slash', more: [] })
+  check(a, b, line('who', earlier('g:2.0', 'bane', '')))
+  check(b, a, line('who', box('g:2.0', '', 'bane')))
+  delete b.ground[0].src
+  // The source itself is part of the row's words. The people still share
+  // one list when only one side has a source.
+  const row = 'Meeting␟0␟0␟0␟␟'
+  check(a, b, line('what', box('gr:2.0.prog', row + 'ginput', row)), line('who', earlier('g:2.0', 'bane', '')))
+  check(b, a, line('what', box('gr:2.0.prog', row, row + 'ginput')), line('who', box('g:2.0', '', 'bane')))
+})
+
+it('D4165 a blank cell added to a list still counts', () => {
+  const b = day()
+  b.allhands[0].who = ['bane', 'slash', '']
+  check(day(), b, order('a:2.0.L', ['bane', 'slash'], b.allhands[0].who))
+})
+
+it('D4165 a whole duty block includes both desks and their people', () => {
+  const b = day()
+  b.dutywaves.push(block('d'))
+  whole(day(), b, /^(?:dl|dr|d):/)
+})
+
+it('D4195 four section notes reworded', () => {
+  const a = day(), b = day()
+  Object.assign(a, { prognotes: 'P', grndnotes: 'G', dutynotes: 'D' })
+  Object.assign(b, { prognotes: 'P2', grndnotes: 'G2', dutynotes: 'D2', simnotes: 'S2' })
+  check(a, b, line('what', box('pn:2', 'P', 'P2')), line('what', box('gn:2', 'G', 'G2')),
+    line('what', box('dtn:2', 'D', 'D2')), line('what', box('sn:2', 'Private', 'S2')))
+})
+
+it('D4165 retyping the first note with another id adds nothing to the last edit', () => {
+  const b = day()
+  b.notes[0].rid = 'retyped'
+  b.notes[1].t = 'Last2'
+  check(day(), b, line('what', box('dn:2.1', 'Last', 'Last2')))
+  check(b, day(), line('what', box('dn:2.1', 'Last2', 'Last')))
+  b.notes[1].t = 'Last'
+  b.notes.reverse()
+  expect(unitsOf(day(), b, 2).map(u => u.aspect)).toEqual(['order'])
+})
+
+it('D4165 equal words swapped add nothing beside a real note edit', () => {
+  const a = day()
+  a.notes[1].t = 'First'
+  a.notes.push({ rid: 'last', t: 'Last' })
+  const b = structuredClone(a)
+  b.notes = [b.notes[1], b.notes[0], { rid: 'last', t: 'Last2' }]
+  check(a, b, line('what', box('dn:2.2', 'Last', 'Last2')))
+  check(b, a, line('what', box('dn:2.2', 'Last2', 'Last')))
+  b.notes[0].rid = 'new1'
+  b.notes[1].rid = 'new2'
+  check(a, b, line('what', box('dn:2.2', 'Last', 'Last2')))
+})
+
+it.each([true, false])('D4165 retiming past a neighbour in automatic Ground order, input = %s', input => {
+  const a = busy()
+  delete a.gman
+  if (!input) delete a.ground[0].src
+  const b = structuredClone(a)
+  b.ground[0].str = '10:00'
+  expect(canonicalDiff(a, b, 2)).toContainEqual({ kind: 'move', addr: 'mov:2.ground' })
+  check(a, b, line('when', box('gr:2.0.str', '08:00', '10:00')))
+  check(b, a, line('when', box('gr:2.0.str', '10:00', '08:00')))
+  a.gman = true
+  check(a, b, line('when', box('gr:2.0.str', '08:00', '10:00')), order('mov:2.ground', ['g', 'h']))
+  check(b, a, line('when', box('gr:2.0.str', '10:00', '08:00')), order('mov:2.ground', ['h', 'g']))
+})
+
+it('D4167 Ground order still counts with unchanged starts or an independent swap beside a retiming', () => {
+  const a = busy()
+  a.gman = false
+  a.ground.push(meeting('k'))
+  const b = structuredClone(a)
+  b.ground.reverse()
+  check(a, b, order('mov:2.ground', ['g', 'h', 'k']))
+  b.ground[2].str = '10:00'
+  check(a, b, order('mov:2.ground', ['g', 'h', 'k']), line('when', box('gr:2.2.str', '08:00', '10:00')))
+})
+
+function crews(ids: string[], rows: string[][]): Day {
+  return { ...day(), waves: [], ground: [], notes: [], allhands: rows.map((who, i) => ({ ...programme(ids[i]), who })) }
+}
+
+it('D109 the same person on removed and added rows makes no move', () => {
+  const a = crews(['old'], [['bane']]), b = crews(['new'], [['bane']])
+  for (const [from, to] of [[a, b], [b, a]]) {
+    expect(unitsOf(from, to, 2).map(u => u.aspect).sort()).toEqual(['add', 'remove'])
+  }
+  // Force people to be compared as well, even though the two heads cover Ranger.
+  a.allhands.push({ ...programme('keep'), who: ['slash'] })
+  b.allhands.push({ ...programme('keep'), who: [] })
+  const result = unitsOf(a, b, 2)
+  expect(result.map(u => u.aspect).sort()).toEqual(['add', 'remove', 'who'])
+  expect(result.find(u => u.aspect === 'who')?.boxes).toEqual([earlier('a:2.1.0', 'slash', '')])
+})
+
+it('D109 two surviving rows take priority over an added and a removed row', () => {
+  const a = crews(['old', 'f', 'g'], [['all'], ['all'], []])
+  const b = crews(['new', 'f', 'g'], [['all'], [], ['all']])
+  const result = unitsOf(a, b, 2)
+  expect(result.map(u => u.aspect).sort()).toEqual(['add', 'remove', 'who'])
+  expect(result.find(u => u.aspect === 'who')?.boxes)
+    .toEqual([earlier('a:2.1.0', 'all', ''), box('a:2.2.0', '', 'all')])
+})
+
+it.each(['abc', 'zba'])('D109 equal moves leave the fewest lines, then use day order, ids %s', ids => {
+  const a = crews([...ids], [['all'], ['all'], []])
+  const b = crews([...ids], [['bane'], [], ['all']])
+  check(a, b, line('who', earlier('a:2.1.0', 'all', ''), box('a:2.2.0', '', 'all')),
+    line('who', box('a:2.0.0', 'all', 'bane')))
+  check(b, a, line('who', earlier('a:2.2.0', 'all', ''), box('a:2.1.0', '', 'all')),
+    line('who', box('a:2.0.0', 'bane', 'all')))
+  b.allhands[0].who = []
+  check(a, b, line('who', earlier('a:2.0.0', 'all', ''), box('a:2.2.0', '', 'all')),
+    line('who', earlier('a:2.1.0', 'all', '')))
+  check(b, a, line('who', earlier('a:2.2.0', 'all', ''), box('a:2.0.0', '', 'all')),
+    line('who', box('a:2.1.0', '', 'all')))
+  b.allhands[0].who = ['bane']
+  b.allhands[1].who = ['slash']
+  check(a, b, line('who', earlier('a:2.0.0', 'all', ''), box('a:2.2.0', '', 'all')),
+    line('who', box('a:2.0.0', '', 'bane')), line('who', box('a:2.1.0', 'all', 'slash')))
+  check(b, a, line('who', earlier('a:2.2.0', 'all', ''), box('a:2.0.0', '', 'all')),
+    line('who', earlier('a:2.0.0', 'bane', '')), line('who', box('a:2.1.0', 'slash', 'all')))
+})
+
+// Independent exhaustive search on surviving rows. Cancel stays, try every
+// possible move or no move, then count unpaired people by row. These fixtures
+// have no internal reorders.
+function minimum(a: string[][], b: string[][]) {
+  const minus = (left: string[][], right: string[][]) => left.flatMap((row, i) => {
+    const same = [...right[i]]
+    return row.filter(t => {
+      if (!same.includes(t)) return true
+      same.splice(same.indexOf(t), 1)
+      return false
+    }).map(token => ({ token, i }))
+  })
+  const off = minus(a, b), on = minus(b, a)
+  let mostMoves = -1, fewest = Infinity
+  const left = a.map(() => 0)
+  function search(n: number, remaining: typeof on, moves: number) {
+    if (n === off.length) {
+      const lines = moves + left.reduce((sum, count, i) =>
+        sum + Math.max(count, remaining.filter(p => p.i === i).length), 0)
+      if (moves > mostMoves) { mostMoves = moves; fewest = lines }
+      else if (moves === mostMoves) fewest = Math.min(fewest, lines)
+      return
+    }
+    const { token, i } = off[n]
+    left[i]++
+    search(n + 1, remaining, moves)
+    left[i]--
+    remaining.forEach((p, j) => {
+      if (p.token === token) search(n + 1, remaining.filter((_, k) => j !== k), moves + 1)
+    })
+  }
+  search(0, on, 0)
+  return fewest
+}
+
+it('D4166 matches the brute-force minimum on small days with shuffled row ids', () => {
+  const choices = [[], ['all'], ['allavail'], ['all', 'allavail']]
+  const days = choices.flatMap(x => choices.flatMap(y => choices.map(z => [x, y, z])))
+  for (const ids of ['abc', 'cab']) {
+    const fixtures = days.map(rows => crews([...ids], rows))
+    days.forEach((a, i) => days.forEach((b, j) => {
+      const n = minimum(a, b)
+      const got = unitsOf(fixtures[i], fixtures[j], 2).length
+      expect(got, JSON.stringify({ ids, a, b })).toBe(n)
+    }))
+  }
+})
+
+it('D4166 two kinds of placeholder competing for one replacement still leave the minimum', () => {
+  const a = [[], ['allavail'], ['all'], ['allavail', 'all']]
+  const b = [['all', 'allavail'], [], ['bane'], ['slash']]
+  expect(minimum(a, b)).toBe(4)
+  for (const ids of ['abcd', 'zyxw']) {
+    const from = crews([...ids], a), to = crews([...ids], b)
+    expect(unitsOf(from, to, 2)).toHaveLength(4)
+    expect(unitsOf(to, from, 2)).toHaveLength(4)
+  }
+})
+
+it('D4165 D4210 seeded ties across lines and several rows count the same both ways', () => {
+  let state = 501
+  const pick = (size: number) => ((state = (Math.imul(state, 1664525) + 1013904223) >>> 0) >>> 12) % size
+  for (let i = 0; i < 80; i++) {
+    const sample = () => {
+      const d = crews(['r', 'a', 'c', 'b'], Array.from({ length: 4 }, () =>
+        Array.from({ length: 1 + pick(2) }, () => ['all', 'allavail', ''][pick(3)])))
+      const words = () => Array.from({ length: 2 + pick(4) }, () => ['A', 'B', 'C'][pick(3)])
+      d.waves = [{ ...wave('w'), intimes: words(), traffic: words() }]
+      return d
+    }
+    const a = sample(), b = sample()
+    expect(compareDays(a, b), 'sample ' + i).toHaveLength(compareDays(b, a).length)
+  }
 })
 
 function filled() {
@@ -472,9 +857,51 @@ it('D4165 D4197 D4199 every real address has one explicit item and aspect, inclu
   for (const other of [empty, partial]) {
     for (const e of [...canonicalDiff(a, other, 2), ...canonicalDiff(other, a, 2)]) addresses.add(e.addr)
   }
-  for (const addr of addresses) {
-    expect(aspectOf(addr), addr).toEqual({ item: expect.stringMatching(/.+/), aspect: expect.stringMatching(/^(when|what|who|line|order)$/) })
+  // §2.2, written independently of the classifier and both key enumerators.
+  const expected = new Map<string, { item: string, aspect: string }>()
+  function put(item: string, aspect: string, ...addresses: string[]) {
+    for (const addr of addresses) expected.set(addr, { item, aspect })
   }
+  for (const addr of ['sn:2', 'pn:2', 'gn:2', 'dtn:2']) put(addr, 'what', addr)
+  for (const list of ['wave', 'programme', 'ground', 'dutyblock', 'sim', 'formation', 'aircraft', 'duty']) {
+    put('mov:2.' + list, 'order', 'mov:2.' + list)
+  }
+  for (const i of ['2.0', '2.1']) {
+    put('dn:' + i, 'what', 'dn:' + i)
+    put('wl:' + i, 'what', 'wl:' + i)
+    put('wl:' + i, 'line', 'it:' + i, 'tr:' + i)
+    put('dl:' + i, 'what', 'dl:' + i)
+    const prog = 'ap:' + i, ground = 'gr:' + i
+    put(prog + '.prog', 'what', prog + '.prog', prog + '.sub', prog + '.rmks')
+    put(prog + '.prog', 'when', prog + '.str', prog + '.end')
+    put(prog + '.prog', 'who', 'a:' + i + '.0', 'a:' + i + '.1')
+    put(ground + '.prog', 'what', ground + '.prog', ground + '.rmks')
+    put(ground + '.prog', 'when', ground + '.str', ground + '.end')
+    put(ground + '.prog', 'who', 'g:' + i, 'g:' + i + '.x0')
+    for (const j of [i + '.0', i + '.1']) {
+      const ff = 'ff:' + j, dr = 'dr:' + j
+      put(ff + '.cs', 'what', ff + '.cs', ff + '.msn', 'ar:' + j, 'fa:' + j)
+      put(ff + '.cs', 'when', ff + '.br', ff + '.rl', ff + '.to', ff + '.ld', 'at:' + j, 'ft:' + j)
+      put(dr + '.role', 'what', dr + '.role', dr + '.rmks')
+      put(dr + '.role', 'when', dr + '.str', dr + '.end')
+      put(dr + '.role', 'who', 'd:' + j, 'd:' + j + '.x0', 'd:' + j + '.x1')
+      for (const k of [j + '.0', j + '.1']) {
+        put(ff + '.cs', 'what', 'fr:' + k, 'st:' + k, 'aa:' + k)
+        put(ff + '.cs', 'when', 'au:' + k)
+        put(ff + '.cs', 'who', k + '.p', k + '.w')
+      }
+    }
+  }
+  for (const i of ['2.amt.0', '2.amt.1', '2.oft.0', '2.oft.1']) {
+    const sr = 'sr:' + i, s = 's:' + i
+    put(sr + '.label', 'what', sr + '.label', sr + '.rmks')
+    put(sr + '.label', 'when', sr + '.str', sr + '.end')
+    put(sr + '.label', 'who', s + '.x0', s + '.x1')
+    if (i === '2.amt.0') put(sr + '.label', 'who', s + '.pax.0', s + '.pax.1')
+    else put(sr + '.label', 'who', s + '.p', s + '.w')
+  }
+  expect(addresses).toEqual(new Set(expected.keys()))
+  for (const [addr, value] of expected) expect(aspectOf(addr), addr).toEqual(value)
   expect(aspectOf('ff:2.0.0.future')).toEqual({ item: aspectOf('ff:2.0.0.cs').item, aspect: 'what', unknown: true })
   expect(aspectOf('g:2.0.future').unknown).toBe(true)
 })
@@ -561,7 +988,7 @@ it.each(['edits', 'sim kinds', 'placeholders'])('D4165 D4207 seeded %s: no units
         const b = structuredClone(a)
         b.allhands[0].who = who.filter((_, i) => i !== first)
         const addr = 'a:2.0.' + first
-        expect(compareDays(a, b).map(u => u.boxes)).toEqual([[box(addr, token, '')]])
+        expect(compareDays(a, b).map(u => u.boxes)).toEqual([[earlier(addr, token, '')]])
         expect(compareDays(b, a).map(u => u.boxes)).toEqual([[box(addr, '', token)]])
         continue
       }
@@ -578,20 +1005,20 @@ it.each(['edits', 'sim kinds', 'placeholders'])('D4165 D4207 seeded %s: no units
 
 // These records live outside Day. Pin the comparison boundary even on a wider
 // object. The later steps check the actual records and the counts on screen.
-it('safeguard D4192 four signatures, clearing and signing again add no day boxes', () => {
+it("D4192 day's record boundary only: four signatures, clearing and signing again add no day boxes", () => {
   const signed = { ...day(), sign: { cur: 'a', sked: 'b', plan: 'c', appr: 'd' } }
   check(day(), signed)
   check(signed, day())
   check(signed, { ...day(), ...{ sign: { ...signed.sign, appr: 'e' } } })
 })
-it('safeguard D4195 document and LATE mark add no day boxes', () => {
+it("D4195 day's record boundary only: document and LATE mark add no day boxes", () => {
   const a = day(), b = day()
   Object.assign(b.ground[0], { docId: 'file' })
   check(a, b)
   Object.assign(b.ground[0], { mod: 'now' })
   check(a, b)
 })
-it('safeguard D4193 D4203 calendar notes and day titles add no schedule boxes', () => {
+it("D4193 D4203 day's record boundary only: calendar notes and day titles add no schedule boxes", () => {
   const calendar = (date: string, t: string) => ({ ...day(), calendar: [{ date, t }] })
   const a = calendar('2026-07-15', 'Text')
   check(a, calendar('2026-07-15', 'Edited'))

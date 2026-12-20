@@ -1,7 +1,7 @@
 /* [DRAFT-COUNT-HANDOVER] v6 §2. The comparison stays the published record.
    This is a projection over two days, independent of the issuing and history paths. */
 import {
-  canonicalContent, canonicalDiff, entryJump, inputRowIds, peopleOf, placeJump,
+  canonicalContent, canonicalDiff, entryJump, inputRowIds, isList, peopleOf, placeJump,
   type DeltaEntry,
 } from './canonical'
 import { onCommon } from './grouprows'
@@ -12,7 +12,8 @@ import type { Day } from './schema'
 
 type Field = 'when' | 'what' | 'who' | 'line' | 'order'
 type Address = { item: string, aspect: Field, unknown?: true }
-// Only an address on a row missing from the live day needs the earlier day.
+// was means both row and cell are on the earlier day. Lists can close up
+// after a departure. A seat keeps its live address unless its row is gone.
 type Box = { addr: string, from: string | null, to: string | null, was?: true }
 export interface Unit {
   item: string
@@ -70,54 +71,109 @@ export function aspectOf(addr: string): Address {
   }
 }
 
-// Match a longest common subsequence, retaining the actual cell indices.
-function matchInOrder(a: string[], b: string[], match: (i: number, j: number) => void) {
-  const lengths = Array.from({ length: a.length + 1 }, () => new Uint32Array(b.length + 1))
-  for (let i = a.length - 1; i >= 0; i--) {
-    for (let j = b.length - 1; j >= 0; j--) {
-      lengths[i][j] = a[i] === b[j] ? 1 + lengths[i + 1][j + 1] : Math.max(lengths[i + 1][j], lengths[i][j + 1])
+// Longest ordered match first. For lines, skipping either side or both
+// costs one edit, so a gap costs max(old length, new length). For people
+// leave the gaps to the day-wide moves. Last tie goes to unchanged cells.
+function matchInOrder(a: string[], b: string[], match: (i: number, j: number) => void,
+  sameCell?: (i: number, j: number) => boolean) {
+  // Each priority outweighs every possible gain from the lower ones.
+  const positions = Math.min(a.length, b.length) + 1
+  const edit = sameCell ? 0 : positions
+  const keep = positions + (a.length + b.length) * edit
+  const score = Array.from({ length: a.length + 1 }, () => new Float64Array(b.length + 1))
+  const diagonal = (i: number, j: number) => score[i + 1][j + 1] +
+    (a[i] === b[j] ? keep + Number(sameCell ? sameCell(i, j) : i === j) : -edit)
+  for (let i = a.length; i >= 0; i--) {
+    for (let j = b.length; j >= 0; j--) {
+      if (i === a.length || j === b.length) score[i][j] = -(a.length - i + b.length - j) * edit
+      else score[i][j] = Math.max(diagonal(i, j), Math.max(score[i + 1][j], score[i][j + 1]) - edit)
     }
   }
   let i = 0, j = 0
   while (i < a.length && j < b.length) {
-    if (a[i] === b[j]) match(i++, j++)
-    else if (lengths[i + 1][j] >= lengths[i][j + 1]) i++
+    if (score[i][j] === diagonal(i, j)) {
+      if (a[i] === b[j]) match(i, j)
+      i++
+      j++
+    } else if (score[i + 1][j] >= score[i][j + 1]) i++
     else j++
   }
 }
 
-// D4197, D4210, D4293. Match unchanged lines in order, then zip each
-// unmatched gap separately. An absent line (null) differs from a blank one.
+// Subtract one copy at a time. Keep identical lines in their own positions
+// first so a repeated line that stayed put never appears as an edit.
+function onlyIn(lines: string[], other: string[]): Set<number> {
+  const copies = new Map<string, number>()
+  other.forEach((word, i) => {
+    if (word !== lines[i]) copies.set(word, (copies.get(word) ?? 0) + 1)
+  })
+  const indices = new Set<number>()
+  lines.forEach((word, i) => {
+    if (word === other[i]) return
+    const n = copies.get(word) ?? 0
+    if (n) copies.set(word, n - 1)
+    else indices.add(i)
+  })
+  return indices
+}
+
+// D4197, D4210, D4293, D4309. If the longest ordered match misses any
+// common copies, count one reorder for this list. Pair the remaining lines
+// at the same position first, then in order. Otherwise keep each gap separate.
 function waveLines(e: DeltaEntry, item: string, jump: string[], keys: string[]): Unit[] {
   const { addr } = e
   const a: string[] = JSON.parse(e.from!)
   const b: string[] = JSON.parse(e.to!)
-  if (JSON.stringify([...a].sort()) === JSON.stringify([...b].sort())) {
-    return [{ item: keys[0], aspect: 'order', boxes: [orderBox(addr, a, b)], jump, keys }]
-  }
+  const before = onlyIn(a, b), after = onlyIn(b, a)
+  const common = a.length - before.size
+  const matches: [number, number][] = []
+  // The record already says the lists differ. A pure reorder needs no search.
+  if (before.size || after.size) matchInOrder(a, b, (i, j) => matches.push([i, j]))
   const result: Unit[] = []
+  const change = (from: string | null, to: string | null) => {
+    result.push({ item, aspect: 'line', boxes: [{ addr, from, to }], jump, keys })
+  }
+  if (matches.length < common) {
+    result.push({ item: keys[0], aspect: 'order', boxes: [orderBox(addr, a, b)], jump, keys })
+    for (const i of before) {
+      if (!after.delete(i)) continue
+      before.delete(i)
+      change(a[i], b[i])
+    }
+    const old = [...before], live = [...after]
+    for (let i = 0; i < Math.max(old.length, live.length); i++) {
+      // An absent line (null) differs from a blank one.
+      change(a[old[i]] ?? null, b[live[i]] ?? null)
+    }
+    return result
+  }
   let left = 0, right = 0
   const gap = (i: number, j: number) => {
     while (left < i || right < j) {
       const from = left < i ? a[left++] : null
       const to = right < j ? b[right++] : null
-      result.push({ item, aspect: 'line', boxes: [{ addr, from, to }], jump, keys })
+      change(from, to)
     }
     left = i + 1
     right = j + 1
   }
-  matchInOrder(a, b, gap)
+  for (const [i, j] of matches) gap(i, j)
   gap(a.length, b.length)
   return result
 }
 
-// Unlike the stored comparison, pair written notes by identity. A legacy
-// positional key can only meet another positional key at the same index.
+// Keep surviving identities first. Among the rest, a note retyped with
+// identical words takes its earlier identity for this comparison only.
 function writtenNotes(base: Day, now: Day, di: number): Unit[] {
   const prefix = 'dn:' + di
   const notes = (d: Day) => new Map((d.notes || []).map((n, i) =>
     [n.rid || '#' + i, { addr: prefix + '.' + i, text: noteText(n), rid: n.rid }] as const))
-  const a = notes(base), b = notes(now)
+  const a = notes(base), current = notes(now)
+  const missing = [...a.keys()].filter(id => !current.has(id))
+  const b = new Map([...current].map(([id, note]) => {
+    const i = a.has(id) ? -1 : missing.findIndex(old => a.get(old)!.text === note.text)
+    return [i < 0 ? id : missing.splice(i, 1)[0], note] as const
+  }))
   const result: Unit[] = []
   for (const id of unique([...a.keys(), ...b.keys()])) {
     const old = a.get(id), live = b.get(id)
@@ -131,7 +187,10 @@ function writtenNotes(base: Day, now: Day, di: number): Unit[] {
   }
   const before = [...a.keys()].filter(id => b.has(id))
   const after = [...b.keys()].filter(id => a.has(id))
-  if (before.some((id, i) => id !== after[i])) {
+  // Compare the two orders with the words held fixed. If either day's
+  // words make the switch invisible, the edits alone describe it.
+  const changedOrder = (notes: typeof a) => before.some((id, i) => notes.get(id)!.text !== notes.get(after[i])!.text)
+  if (changedOrder(a) && changedOrder(b)) {
     result.push({ item: prefix, aspect: 'order', boxes: [orderBox(prefix, before, after)],
       jump: [], keys: after.map(id => b.get(id)!.addr) })
   }
@@ -140,7 +199,7 @@ function writtenNotes(base: Day, now: Day, di: number): Unit[] {
 
 // mov: names only the kind. Recover the particular lists in the same order
 // and with the same survivor test as canonicalDiff's movIf.
-function listOrders(base: Day, now: Day, di: number, moves: DeltaEntry[]): Unit[] {
+function listOrders(base: Day, now: Day, di: number, moves: DeltaEntry[], retimed: Set<string>): Unit[] {
   type Row = { rid?: string }
   const idsOf = (d: Day) => new Set(rowsOf(d).map(r => r.rid).filter(Boolean))
   const was = idsOf(base), live = idsOf(now)
@@ -160,7 +219,19 @@ function listOrders(base: Day, now: Day, di: number, moves: DeltaEntry[]): Unit[
   compare('wave', base.waves, now.waves)
   compare('programme', base.allhands, now.allhands)
   compare('dutyblock', base.dutywaves, now.dutywaves)
-  compare('ground', ground(base), ground(now))
+  const beforeGround = ground(base), afterGround = ground(now)
+  compare('ground', beforeGround, afterGround)
+  // D4165. Only starts already counted in a "when" unit can explain an
+  // automatic move. Keep a separate reshuffle of the other surviving rows.
+  if (!base.gman && !now.gman && retimed.size) {
+    const old = survivors(beforeGround, live), ids = survivors(afterGround, was)
+    const still = new Set(ids)
+    const moved = new Set(old.filter(id => retimed.has(id) && still.has(id)))
+    const others = (list: string[]) => list.filter(id => !moved.has(id))
+    if (moved.size && JSON.stringify(others(old)) === JSON.stringify(others(ids))) {
+      moves = moves.filter(e => e.addr !== 'mov:' + di + '.ground')
+    }
+  }
   // An absent sim kind is an empty list. A missing parent, in contrast,
   // owns its whole subtree. Only compare children under the same parent.
   const sims: Record<string, Row[]> = base.sims || {}
@@ -224,6 +295,72 @@ type Person = {
   used: boolean
 }
 
+// After the moves, only max(0, kept departures - all arrivals) of a
+// token can still leave a surviving row, and likewise for arrivals. Which
+// copies stay matters: several tokens can compete for the same replacement.
+// Find the most replacements at once by sending one unit per pair through
+// departure token -> shared place -> arrival token, within those limits.
+// A reverse edge lets a later pair displace an earlier choice.
+function reserveReplacements(off: Person[], on: Person[]): Set<Person> {
+  const surplus = (side: Person[], other: Person[]) => {
+    const counts = new Map<string, number>()
+    for (const p of side) if (p.kept) counts.set(p.token, (counts.get(p.token) ?? 0) + 1)
+    for (const p of other) counts.set(p.token, (counts.get(p.token) ?? 0) - 1)
+    return counts
+  }
+  const left = surplus(off, on), right = surplus(on, off)
+  const reserved = new Set<Person>()
+  // Without an ambiguous move the ordinary same-cell pass suffices.
+  if (!on.some(p => left.get(p.token)! > 0) && !off.some(p => right.get(p.token)! > 0)) return reserved
+
+  type Edge = { to: Node, capacity: number, reverse: Edge }
+  type Node = Edge[]
+  const source: Node = [], sink: Node = []
+  function connect(from: Node, to: Node, capacity: number) {
+    const edge = { to, capacity } as Edge
+    edge.reverse = { to: from, capacity: 0, reverse: edge }
+    from.push(edge)
+    to.push(edge.reverse)
+    return edge
+  }
+  const places = new Map<string, Node>()
+  const cells = new Map<Person, Edge>()
+  function side(events: Person[], counts: Map<string, number>, leaving: boolean) {
+    const tokens = new Map<string, Node>()
+    // Reserve later rows first, so earlier rows move first on a tie.
+    for (const p of [...events].reverse()) {
+      const limit = counts.get(p.token) ?? 0
+      if (!p.kept || limit <= 0) continue
+      let token = tokens.get(p.token)
+      if (!token) {
+        token = []
+        tokens.set(p.token, token)
+        if (leaving) connect(source, token, limit)
+        else connect(token, sink, limit)
+      }
+      const place = places.get(p.place) ?? []
+      places.set(p.place, place)
+      cells.set(p, leaving ? connect(token, place, 1) : connect(place, token, 1))
+    }
+  }
+  side(off, left, true)
+  side(on, right, false)
+  function augment(node: Node, seen: Set<Node>): boolean {
+    if (node === sink) return true
+    seen.add(node)
+    for (const edge of node) {
+      if (!edge.capacity || seen.has(edge.to) || !augment(edge.to, seen)) continue
+      edge.capacity--
+      edge.reverse.capacity++
+      return true
+    }
+    return false
+  }
+  while (augment(source, new Set())) { /* one more replacement */ }
+  for (const [p, edge] of cells) if (!edge.capacity) reserved.add(p)
+  return reserved
+}
+
 // A person on a place is one box. A swap thus has two separate lines,
 // each carrying just that person's departure and arrival (D109).
 function people(before: Day[], after: Day[], di: number): Unit[] {
@@ -232,22 +369,32 @@ function people(before: Day[], after: Day[], di: number): Unit[] {
   const result: Unit[] = []
   const off: Person[] = [], on: Person[] = []
   const keysOf = (pl: string) => unique([...(a.get(pl)?.keys() || []), ...(b.get(pl)?.keys() || [])])
-  for (const place of unique([...a.keys(), ...b.keys()]).sort()) {
+  for (const place of unique([...a.keys(), ...b.keys()])) {
     const old = [...(a.get(place) || [])], live = [...(b.get(place) || [])]
     if (old.length === live.length && old.every(([k, v], i) => live[i][0] === k && live[i][1] === v)) continue
     const key = (live[0] ?? old[0])[0]
     const kept = !!posKey(key, before) && !!posKey(key, after)
     const item = aspectOf(key).item
     const event = (key: string, token: string): Person => ({ key, token, place, item, kept, used: false })
-    // D278: identical placeholders are interchangeable. Match as many
-    // survivors in order as possible. Only a further pair proves a reorder.
+    // Preserve the original cell keys across gaps. Only a further pair
+    // after the longest ordered match proves a reorder.
     const prior = old.filter(([, token]) => token), current = live.filter(([, token]) => token)
     const stayed = new Set<number>(), matched = new Set<number>()
     matchInOrder(prior.map(x => x[1]), current.map(x => x[1]), (i, j) => {
       stayed.add(i)
       matched.add(j)
-    })
+    }, (i, j) => prior[i][0] === current[j][0])
     let reordered = false, changed = false
+    // People crossing the ordered match can include identical tokens.
+    // Keep an untouched cell before pairing the rest of that reorder.
+    prior.forEach(([key, token], i) => {
+      if (stayed.has(i)) return
+      const j = current.findIndex(([k, t], j) => k === key && t === token && !matched.has(j))
+      if (j < 0) return
+      stayed.add(i)
+      matched.add(j)
+      reordered = true
+    })
     prior.forEach(([k, token], i) => {
       if (stayed.has(i)) return
       const index = current.findIndex(([, t], j) => token === t && !matched.has(j))
@@ -279,8 +426,8 @@ function people(before: Day[], after: Day[], di: number): Unit[] {
     if (left) {
       left.used = true
       keys.push(...keysOf(left.place))
-      if (left.place !== came?.place) {
-        const addr = posKey(left.key, after)
+      if (left.key !== came?.key) {
+        const addr = !isList(left.place) && posKey(left.key, after)
         boxes.push(addr ? { addr, from: left.token, to: '' }
           : { addr: posKey(left.key, before)!, from: left.token, to: '', was: true })
       }
@@ -288,7 +435,7 @@ function people(before: Day[], after: Day[], di: number): Unit[] {
     if (came) {
       came.used = true
       keys.push(...keysOf(came.place))
-      boxes.push({ addr: posKey(came.key, after)!, from: left?.place === came.place ? left.token : '', to: came.token })
+      boxes.push({ addr: posKey(came.key, after)!, from: left?.key === came.key ? left.token : '', to: came.token })
     }
     result.push({ item: target.item, aspect: 'who', boxes, jump: placeJump(target.place, after), keys: unique(keys) })
   }
@@ -299,12 +446,18 @@ function people(before: Day[], after: Day[], di: number): Unit[] {
       if (y) emit(x, y)
     }
   }
-  // As in canonicalUnits, a move needs at least one surviving end. Prefer
-  // two survivors. Only then pair replacements on the same item (D4166).
-  pair((x, y) => x.token === y.token && x.kept && y.kept)
-  pair((x, y) => x.token === y.token && (x.kept || y.kept))
+  // Departures already follow the earlier day. Arrivals follow the later
+  // day, including its new rows. Hidden ids never settle equal moves.
+  const position = new Map([...b.keys()].map((place, i) => [place, i]))
+  on.sort((x, y) => position.get(x.place)! - position.get(y.place)!)
+  const reserved = reserveReplacements(off, on)
+  const move = (x: Person, y: Person) => x.token === y.token && !reserved.has(x) && !reserved.has(y)
+  pair((x, y) => move(x, y) && x.kept && y.kept)
+  pair((x, y) => move(x, y) && (x.kept || y.kept))
+  // D4166, D4308. One seat or one list. One person out of one place and
+  // another into a different one are two changes, even on one flight.
+  pair((x, y) => x.kept && y.kept && x.key === y.key)
   pair((x, y) => x.kept && y.kept && x.place === y.place)
-  pair((x, y) => x.kept && y.kept && x.item === y.item)
   for (const x of off) if (x.kept && !x.used) emit(x)
   for (const y of on) if (y.kept && !y.used) emit(undefined, y)
   return result
@@ -319,6 +472,7 @@ export function unitsOf(base: Day, now: Day, di: number): Unit[] {
   const result: Unit[] = []
   const added: DeltaEntry[] = [], removed: DeltaEntry[] = [], moves: DeltaEntry[] = []
   const groups = new Map<string, Unit>()
+  const retimed = new Set<string>()
   let notes = false, crew = false
   for (const e of diff) {
     const { addr } = e
@@ -337,6 +491,10 @@ export function unitsOf(base: Day, now: Day, di: number): Unit[] {
       continue
     }
     // D4165. An unrecognised field also reaches this path, as "what".
+    if (aspect === 'when' && addr.startsWith('gr:') && addr.endsWith('.str')) {
+      const rid = now.ground[Number(addr.split('.')[1])]?.rid
+      if (rid) retimed.add(rid)
+    }
     const group = aspect + ':' + id
     let unit = groups.get(group)
     if (!unit) {
@@ -350,7 +508,7 @@ export function unitsOf(base: Day, now: Day, di: number): Unit[] {
   }
   result.push(...wholeRows(added, after, di), ...wholeRows(removed, before, di))
   if (notes) result.push(...writtenNotes(base, now, di))
-  if (moves.length) result.push(...listOrders(base, now, di, moves))
+  if (moves.length) result.push(...listOrders(base, now, di, moves, retimed))
   if (crew) result.push(...people(before, after, di))
   return result
 }
