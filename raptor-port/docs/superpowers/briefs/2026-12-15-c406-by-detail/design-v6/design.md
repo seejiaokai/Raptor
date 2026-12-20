@@ -16,6 +16,21 @@
 > **Restated on 20 Dec 26, after this text was written, with no change of meaning (chat 495):** D4139 and D4130 now stand
 > as D4296, D3466 and D4074 as D4297, D4150 as D4298. Where a passage here cites an old number, read the new one.
 >
+> **Mended on 20 Dec 26 after its two blind reads** — a fresh Opus (findings O1–O12) and GPT-6.3 Astra (A1–A10), each
+> blind to the other: `raptor-port/docs/superpowers/briefs/2026-12-20-draft-count-design-v6-read-opus.md` and
+> `…-read-astra.md`. Mended by a second fresh Fable helper (Fable 5.2, thinking level high) from
+> `…/2026-12-20-draft-count-design-v6-fix-brief.md`; nothing was built or run. Each change is marked **[v6 fix: O…]**
+> or **[v6 fix: A…]** and replaces what it overturns; §19 lists every finding and where it went. **Branch H is not
+> mended** — the host's decision: it is mended only if the speed trial fails, and its faults are listed in §9,
+> "Known faults — mend before building H". **Two answers of his came while it was mended ("Yes as recommended", 20
+> Dec 26 — word for word in `raptor-port/docs/superpowers/briefs/2026-12-20-draft-count-q1-q2-answers.md`), and are
+> written here as his rules:** Q1 A, D4299 — a published day more than two weeks past its week keeps "N
+> pending", with no gold dot, and its tap opens "To go out"; only "new" stops (§8, §14). Q2 A, D4306 — a day
+> that went out with a person on it, was marked seen, was taken back, had his printed marks changed and was put out
+> again shows "1 new" for him; while it is a draft nothing is new for the CAT; a day that never went out with him
+> shows nothing for a change made beforehand (§4.3 — it was row 15 of the host's table). Marked **[v6 fix: Q1]** and
+> **[v6 fix: Q2]**.
+>
 > v6 written 20 Dec 26 by a fresh Fable helper (Fable 5.2, thinking level high) for chat 495, from the brief
 > `raptor-port/docs/superpowers/briefs/2026-12-20-draft-count-round14-design-brief.md`. Only the five files of this
 > folder were written; nothing was built or run. Branch read: `claude/draft-count-handover-360`. Checks marked
@@ -138,7 +153,9 @@ So nothing is "new only" any more except the base itself — **[v5: D4200] with 
 withdrawal of the original or amendment you last marked seen, while it still stands, is "1 new" (§4.2).** A history
 line on its own is otherwise never a reason to count (D4195). **[v5: D4208]** The test is a limit on "new" and runs
 one way only: two things "pending" counts are never "new" — the printed brief time the app suggests and the warnings
-kept with the issue (§4.3).
+kept with the issue (§4.3). **[v6 fix: A7]** And a third, which today's count already holds: a Logic change that
+moves a person's worked times on an issued day without moving what he earns reads "1 pending" and nothing new (§6;
+D2044, D2054, D4210 P7).
 
 Two branches, by his D4161–D4163:
 - **Branch C (comparison)** — §2–§8. Only after try N1 of [DB-LIMITS-TEST] passes and its save and open times are
@@ -333,6 +350,16 @@ known in P's order.
 - P has changed nothing since the bookmark → known = the state at the bookmark.
 - A save made with nobody signed in (a boot or reconciler change) is applied to everyone's known state — as today
   such a history line is new to nobody (**checked:** `state/changes.ts isNewToMe`, `!r.pid`).
+- **[v6 fix: A8] The days an input is on are boxes of their own, one per day — "is this meeting on this day?"** A
+  save that moves an input changes those boxes only for the days it took the input off and the days it put it on,
+  and P's own move settles those days and no others (D4163: your edit settles only the box you change). So the days
+  P knows an input on are the days it covered at P's bookmark for it, less every day one of P's own later saves
+  took it off, plus every day one of P's own later saves put it on — never simply "the dates of P's last save". The
+  times a day PRINTS of the input (start, end, "till") stay ordinary boxes, as before. v6 as first written read the
+  days off the dates of her last save and so lost an earlier move by someone else (D4298 R34 — §3.2, §3.3).
+- **[v6 fix: A8] An input someone else deletes counts on the day or days it covered in its last version before the
+  deletion** (D4298 R17: "the last day it covered"), read from that version — not on the days P knew it on, where
+  they differ. A day P still knows it on and it had already left reads 1 as for any move away.
 
 Then `new(P, day) = unitsOf(known(P, day), now, day)`. **[v4: D4194, D4195]** v3 left the whole `warnDelta` axis out
 of "new" as a reading; D4194 brings its people part in (the printed marks — §4.3). **[v5: D4208]** What is left of
@@ -349,9 +376,24 @@ from the day's issue, not from the day's content.
   This is what the button does today (**checked, v4:** `state/changes.ts markSeen` marks only the lines the window
   listed). **[v5: D4202]** Nothing else ever moves a bookmark: not opening a day or the week, not reading, pausing
   or scrolling, not a difference going away by itself (D4163), not a week passing its two-week limit (D4198).
+- **[v6 fix: A2] A position is the store's own order of saves — never a clock time.** v6 as first written ordered
+  versions by the history's `(at, id)`, which is the saving client's clock (**checked by the reader and here:**
+  `engine/editlog.ts posCmp` — time first, then the line's id). A save by Hex whose clock read a moment earlier but
+  which reached the store AFTER Saber's list was drawn would sort before her bookmark and be marked seen without
+  ever having been on her screen. So every save is given, by the store, the next number of ONE running count for
+  the whole store, at the moment it lands (the command layer already numbers each save and each record's revision —
+  `docs/undo-contract.md` §1.4, `seq` and `revs`; at the database step the number must be the database's own). A
+  version's `pos` is that number; the clock time is kept beside it only to show "when". Each list the client draws
+  carries **the highest number up to which the client holds every save, with no gap** — a whole saved state at one
+  point, not "everything timed before now" — and that number is the X the press writes. A save that lands later
+  has a later number whatever its clock says, and stays new. Whether the new database can hand out such a number
+  without slowing a save is part of try N1 (build step 0); if it cannot, comparison is not safe to build and he is
+  told before anything else (D4162). An account's start (`seenFrom`, a time and a line id today — `state/accounts.ts
+  newAccountStamp`) is kept as the store's number at the moment the account is made, for the same reason.
 - **[v4: D4198] A day is tracked until two weeks after its week ends.** For a week ending Sunday 19 July, "new" works
   through Sunday 2 August; from Monday 3 August every day of that week shows the History button and no number,
-  however recently it was edited or marked. The end of tracking is not a press of "Mark N as seen" — no bookmark
+  however recently it was edited or marked — **[v6 fix: Q1, D4299]** no "N new", that is: a published day of
+  that week with changes that never went out still reads "N pending", with no gold dot (§8). The end of tracking is not a press of "Mark N as seen" — no bookmark
   moves; the change history and what is waiting to go out are untouched. Both branches.
 - One bookmark **per person, per squadron, per day (date)**: the position of that person's last "Mark all as
   seen" that covered the day (a day's window marks that day; the week's window marks its seven). It replaces
@@ -390,7 +432,22 @@ from the day's issue, not from the day's content.
   already does this (it writes `item[iid] = X` for every input that covers D at X); branch H's side is §9 item 10.
 - **[v5: D4206] An input P deletes** is known gone; nothing on it can be new to P afterwards, and its entry leaves P's
   row at the next press. Hex's deletion of a meeting Saber had marked seen still counts for her on the last day it
-  covered (D4149–D4150, unchanged).
+  covered (D4149–D4150, unchanged). **[v6 fix: A8]** "The last day it covered" is read from the input's last version
+  before the deletion (§3.1): Hex moves her Tuesday meeting to Thursday and then deletes it, and she missed both —
+  Thursday 1 (the deletion) and Tuesday 1 (gone from the day she knew it on); had she marked the move seen, Thursday
+  1 only. v6 as first written put it on Tuesday alone (`open.md`, the host's table, row 23, for the first case).
+- **[v6 fix: A8] An earlier move by someone else survives your own move (D4298 R34, D4147).** Hex adds a remark and
+  moves Ranger's meeting Tuesday → Thursday; Saber, before looking, moves it on to Friday. Her save took it off
+  Thursday and put it on Friday and never touched Tuesday (§3.1), so she knows it on Tuesday and on Friday, and it
+  is on Friday: **Tuesday "1 new" (gone), Friday "1 new" (the remark — opened, it shows the remark and both moves),
+  Thursday nothing**, its list showing only her own move and the History button following the list. This stands
+  beside D4163 — she settled the two days she changed, not the one Hex changed. **One variant does not stand
+  beside it and is named, not picked silently (`open.md`, the host's table, row 23):** had Hex moved the meeting
+  with NO remark, Friday reads nothing here — she put it there herself and nothing on it differs from what she
+  knows — where D4147's words have Hex's move "counting on Tuesday and Friday". Tuesday still reads 1. Making
+  Friday count would mean treating her own move as unknown to her, and then Hex taking the meeting off Friday
+  again would show her nothing there, against D4297 ("the day differs from how she left it"). One test is named
+  so, easy to flip.
 - **[v5: D4200] The day's issue** — which original or amendment is out — has no bookmark of its own: it is read at
   the day's bookmark (§4.2).
 - **[v6: D4291 — replaces v5's bullet "a person's printed marks have no bookmark of their own either" and its
@@ -402,6 +459,10 @@ from the day's issue, not from the day's content.
   on his line — a day that merely lists him is not enough — and it holds only on days that print the same new value
   of that mark. A day that shows more about him keeps its dot. The reach in time is the meeting's: a save that
   never reached her screen is after X and stays new. Branch H's side is §9 item 12.
+- **[v6 fix: Q2, O2, A3] What a day prints of a person is compared from P's last press made while that day was
+  out** — his rule now (Q2 A, D4306). A press on the day while it is a draft moves the day's bookmark for its
+  content, as always, but not this second position — a draft shows no line for a printed mark (D4210 P4), so that
+  press showed her nothing about him. The rule and its cases are in §4.3.
 - A leave the Leave War re-files under a new id on a move (**checked** in v2's head: `changelines.ts warInputLines`
   writes `iids`, the new id first) must carry its old id on the new record's first version, so the item is one item
   through the move. Without it a moved leave reads "one removed, one added" — the same numbers per day, but two for
@@ -448,6 +509,15 @@ from the day's issue, not from the day's content.
 | **[v6: D4292]** Saber issued AL1 herself; Hex withdraws it and leaves it (T5) | AL1 — an issue she put out is known to her | ORIG | **1 new — the withdrawal** |
 | **[v6: D4292]** Saber marked Hex's three edits seen while they waited; he puts them out as AL1 — nothing is new, so there is no button to press — then withdraws it (T4) | ORIG — no press was made while AL1 was out | ORIG | **nothing**: "3 pending", no dot. Only the heading's change from AL1 to ORIG and "All changes" show it |
 | **[v6: D4292]** Saber marked AL2 seen; Hex withdraws AL2, then AL1 (T6) | AL2 | ORIG | **1**, never 2 — "AL2 withdrawn" opens to both withdrawals |
+| **[v6 fix: A10]** Saber has never pressed on the day; she issues AL1 herself; Hex withdraws it and leaves it (T5 with no bookmark) | AL1 — her own issue is known without a press | ORIG | **1 new — the withdrawal.** With no press and no issue of her own, a withdrawal is never new |
+| **[v6 fix: A8]** Hex adds a remark and moves Ranger's meeting Tue → Thu; Saber moves it on to Friday before looking (D4298 R34) | on Tuesday and on Friday (her save took it off Thursday only), no remark | on Friday, remark | **Tue 1** (gone), **Fri 1** (the remark; opened: the remark and both moves), Thu nothing. The week 2 — its "when" and its "what" (§3.4 property 6) |
+| **[v6 fix: A8]** Hex moves the Tuesday meeting Saber had marked seen to Thursday, then deletes it; she missed both (D4298 R17) | on Tuesday | deleted; last on Thursday | **Thu 1** (the deletion, on the last day it covered) and **Tue 1** (gone). Had she marked the move seen: Thu 1 only. The week 1 |
+| **[v6 fix: Q2 — his rule, D4306]** Monday is out printing Ranger CAT C and Saber marks it seen; Hex takes Monday back, makes him CAT B and puts it out again | CAT C — her last press while Monday was out | CAT B | **1 new**, "CAT C → B" — as a changed start is (D4292). While Monday is a draft: nothing for the CAT (D4210 P4) |
+| **[v6 fix: A3, by Q2]** Hex changes the CAT while Monday is out; takes Monday back; Saber marks an unrelated edit on the draft; Hex puts Monday out again | CAT C — the press on the draft did not move the point his marks are compared from | CAT B | **1 new** — the same rule as the row above |
+| **[v6 fix: Q2]** Hex makes Ranger CAT B while Thursday is still a draft, then publishes Thursday; Saber has never pressed on it | CAT B — what Thursday printed of him when it first went out | CAT B | **nothing** — Thursday never went out with anything else about him (D4194, D4210 P4) |
+| **[v6 fix: A2]** Hex's save is timed 09:00:00 by his clock and lands in the store after Saber's list, drawn at 09:00:05, was worked out; she presses | everything up to her list's number | Hex's save has a later number | **still new** — the press never clears a save her list did not hold, whatever the clocks say |
+| **[v6 fix: O1]** On Monday Hex posts Ranger out to an overseas squadron from Thursday; published Friday names him; on Thursday the posting takes effect | Ranger not posted out | posted out | **Fri 1 new** for everyone but Hex — "posted out", in Hex's name; "1 pending". A SANS posting taking effect changes no day's print and is new to nobody |
+| **[v6 fix: Q1 — his rule, D4299]** Monday 13 July went out; Hex made three changes that never went out; in mid-August Saber opens that Monday | — ("new" stopped two weeks after the week ended) | three changes still differ from the issue | **"3 pending", no gold dot, nothing new**; the tap opens "To go out" |
 
 ### 3.4 Properties the build must hold as tests
 
@@ -458,7 +528,9 @@ from the day's issue, not from the day's content.
 5. `new` and `pending` over the same base and the same day give the same list (one function). **[v4: D4195]** Test:
    for any day and any two states A and B, `unitsOf(A, B)` used as "new" equals `unitsOf(A, B)` used as "pending".
    **[v5]** Two named exceptions sit outside `unitsOf`, each with its own tests: new-only, the standing withdrawal
-   (D4200, §4.2); pending-only, the `brief` and `kept` units (D4208, §4.3). Nothing else may differ.
+   (D4200, §4.2); pending-only, the `brief` and `kept` units (D4208, §4.3). **[v6 fix: A7]** And one more
+   pending-only case, today's own: the day's Logic-values entry where a person's worked times moved and nobody's
+   earnings did (§6). Nothing else may differ.
 7. **[v4]** A sign-off box signed, cleared or re-signed, a publish, a withdrawal, an Undo or Redo of a publish, a
    calendar note, an input's document, the LATE mark: none can change any number (D4192, D4193, D4195, D4196) — one
    test each, through the doors. **[v5: D4200]** For a withdrawal the test is now three: of an issue the person never
@@ -480,9 +552,20 @@ from the day's issue, not from the day's content.
     before and after on every day.
 14. **[v6: D4290]** No count and no clock opens on an empty "New to you": for every door of §14 and every state of
     the day or week, the tab that opens is the one §14's table names.
+15. **[v6 fix: A2]** A press never clears a save that landed in the store after the pressed list's number — a
+    property test over two people's saves with their clocks set apart by minutes either way, and with saves
+    delivered to the pressing client late and out of order. And a press merges: after any two presses by one
+    person, in either order of arrival, every entry of the row holds the later of the two positions.
+16. **[v6 fix: A8]** P's own move of an input never clears someone else's unseen move of it off another day; and
+    someone else's deletion of an input P knew is counted on the days of its last version.
+17. **[v6 fix: O3, A9]** No command can leave a version whose author is not the person signed in, nor a seen row
+    changed that is not that person's own — whatever their role — save the two app-written cases §5.1 names.
+18. **[v6 fix: Q2 — D4306]** A press made while a day is not out never changes what is new about a person
+    that day prints; and no change to his marks made before a day first went out with him is ever new on it.
 6. The week's number is not a sum of days: an item that can change day is compared once as an item (whole add 1,
    whole remove 1, each person 1, when 1, what 1) if it touches the loaded week in the known state or now; day-bound
-   units add up (V5: Mon–Fri 1 each, the week 1).
+   units add up (V5: Mon–Fri 1 each, the week 1). **[v6 fix: A8]** Its "when" also counts where the days P knows it
+   on differ from the days it is on (R34: Tuesday and Friday known, Friday now — the week 2 with the remark).
 
 ## 4. What each count covers
 
@@ -501,6 +584,8 @@ published. On a draft day the same test runs without giving the day a pending co
 - **Pending only: [v5: D4208] two things, by ruling — the brief setting where it changes a printed suggested brief
   (1 for the day) and each kept warning appearing, disappearing or reworded (1 each).** Neither is ever "new", even
   after the amendment that carries them is out (§4.3). v4 kept them pending-only as a reading; S13 settled it.
+  **[v6 fix: A7]** A third, as the app counts today: on an issued day, a Logic OIL value that moves a person's
+  worked times and leaves what he earns as it was — "1 pending" (D2044, D2054), nothing new (D4210 P7; §6).
 - **Neither (history only, never NEW, no place in "New to you"):**
   - every sign-off box, on every plan — signed, cleared by hand or by a change under it, re-signed by someone else,
     used by a publish or not (D4192);
@@ -558,7 +643,11 @@ draft). For person P and day D:
 > applied in order.**
 > **One unit `withdrawn` while rank(out now) < seenIssue(P, D).**
 
-- No bookmark for the day (never pressed, or a seeded account): seenIssue = −1 — a withdrawal can never be new.
+- **[v6 fix: A10 — replaces "No bookmark for the day …: seenIssue = −1 — a withdrawal can never be new", which
+  contradicted T5]** No bookmark for the day (never pressed, or a seeded account): start from −1, no known issue —
+  and then, as always, apply P's own publishes and withdrawals. So a withdrawal of an issue she neither pressed on
+  nor put out is never new; one she issued herself, with no press at all, is known to her and its withdrawal by
+  someone else is 1 new (T5).
 - Saber marked AL1 seen; Hex withdraws it: 0 < 1 → 1 new. He puts AL1 out again, changed or not: 1 ≥ 1 → the unit is
   gone; a changed start is counted by the ordinary comparison ("count only what changed").
 - Saber marked ORIG seen; Hex issues AL1 and withdraws it: 0 ≥ 0 → nothing for the withdrawal; his unseen edits
@@ -639,9 +728,18 @@ one for the brief lead).
   edit worth one that raises three kept warnings is "4 pending".
 - **A kept warning** is one the published day goes on showing as it went out. Qualification and currency warnings
   show today's position and are in neither count (D185, D4208; `LIVE_ON_FACE`).
-- **"The same warning, reworded"** — D4205 leaves how to recognise it to the design. Use the pairing the list
-  already has (**checked, v5:** `faceWords`): a warning gone and a warning new with the same code and the same
-  people (callsigns folded to ids, so a rename is not a change) are one warning changed.
+- **"The same warning, reworded"** — D4205 leaves how to recognise it to the design. **[v6 fix: O11, A6 — replaces
+  "use the pairing the list already has (`faceWords`)"]** The list's own matching must NOT be copied: it holds each
+  side as a SET keyed by code and words (**checked:** `ui/pendlist.ts faceWords`, `new Set(was.map(…))`), so two
+  warnings worded alike are one to it — two SANS crew on one sim carry the same availability warning, one of them
+  stops being SANS, and the warning that remains hides the one that went. The stored entry does tell them apart
+  (**checked:** `publish.ts warnSliceKey` compares the whole warning — its people, the items it is about, its
+  kind — and `validate.ts add` keeps two clashes worded alike as two warnings, D2001). So `faceParts` matches
+  **one for one, duplicates kept**, in three passes: (1) a kept warning and a warning now that are the same in
+  every compared part cancel, one against one; (2) of what is left, a warning gone and a warning new with the same
+  code, the same people (callsigns folded to ids, so a rename is not a change) and the same items are ONE warning
+  changed; (3) the rest are each "cleared" or "new". A person's CAT or SANS line never stands in for a warning:
+  the two are counted and listed apart.
 - **Kept exceptions, unchanged:** a deleted person is never compared; someone only in the ALL AVAIL crowd has no
   "posted out"; SANS is read on the day's own date; a man on the day only through a SANS availability whose day
   stopped being SANS is said once, by the availability's line; a callsign rename updates the label at once and is no
@@ -654,9 +752,11 @@ engine function, `faceParts(di)`, returns the three lists — people, brief, kep
 and today's judgement; `unitsOf` turns each element into a unit, and `pendlist.ts` writes its rows from the same
 function, so the count and the list cannot disagree. (A fresh Fable's table suggested separate stored entries per
 person, brief and warning; this design does not take that — it would re-bind signatures on days already signed.)
-If the entry exists but `faceParts` finds nothing to name (it should not happen: rings and flags follow their
-warnings), the day keeps ONE unit worded as today's fallback, "What this day shows · changed" — the day is pending
-by the stored diff and must never read 0 (`open.md`, the host's table).
+If the entry exists but `faceParts` finds nothing to name, the day keeps ONE unit worded as today's fallback, "What
+this day shows · changed" — the day is pending by the stored diff and must never read 0. **[v6 fix: host row 5 —
+replaces "it should not happen"]** Both blind readers judged the one stored entry safe for signatures and neither
+found a live way to reach the fallback; neither would call it unreachable, because the stored comparison is finer
+than the naming. With one-for-one matching above the known gap is closed; the fallback stays as a defence.
 
 **[v5: D4208] Which of these can be "new".** Only the people units. The brief setting and the kept warnings are
 never new — not while pending, not after the amendment that carries them is out. A brief someone types on a flight
@@ -687,32 +787,71 @@ day it is made — the comment on `sansOnP`; `state/quals-write.ts` itself **not
 restore and delete, and the Leave War's posting command (`lw.postout`: setting a posting, moving it, taking it
 back, changing its outcome). The last is the one writer that changes a printed mark without changing the person's
 own record — a SANS posting saved for a date ahead sits only in the Leave War's saved postings until it runs — so
-the posting command writes the person's version itself. The posting's own run on its date (`leavewar/sync.ts
-runPoOutcomes` — named in the comment on `sansOnP`; **the function itself not opened**) must be written as a save by
-nobody, applied to everyone's known state (§3.1): it is the posting's act, already said by the posting's own line,
-whoever happens to have the app open when its date comes (**unchecked:** whose name that save carries today). For
-SANS it changes no day's print at all, which is why the record keeps the runs and not the tick.
+the posting command writes the person's version itself — and writes none where no date's print changes (a posting
+saved with no outcome, or one that only tells people, moves none of the six marks: the checker of build step 4b
+asks `attrsOf` for every date before and after, never "was a posting saved").
+
+**[v6 fix: O1, A4 — replaces "the posting's own run on its date … must be written as a save by nobody"] A posting
+that takes effect on its date counts as the change of the person who set it.** The run is made by the app itself,
+whoever has it open when the date comes (**checked by the reader and here:** `leavewar/sync.ts runPoOutcomes` →
+`runLoadedPostings`, and `runForeignPostings` for another squadron's — the pass "runs as the app itself", command
+`lw.postoutRun`). What it changes differs by outcome:
+- **A SANS posting:** its dates were already in his record's runs when it was saved, so the run changes no day's
+  print. Its version is a save by nobody, new to nobody — unchanged.
+- **A posting to an overseas squadron (or any outcome that archives him):** `archived` is set only by the run
+  (`runLoadedPostings`: `body.archived = true; body.archivedBy = 'po'`), and it is an undated flag, so the
+  saved-ahead command changed no date's print and wrote no version. v6 as first written made the run nobody's too,
+  so "posted out" went pending on every published day that names him (D321) and was never new to anyone — against
+  D4194 and D4205's case 4. Fix: the posting's saved record keeps **who last set or changed it** (one small field,
+  written by `lw.postout`; `data-schema.md` and `data-model.md` in the same change), and the run writes the
+  `archived` version **in that person's name**, at the run's own position. Hex sets it on Monday for Thursday;
+  from Thursday, published Friday reads "1 pending" and, for everyone but Hex, "1 new — posted out". A posting dated
+  today runs inside Hex's own command, as now, and counts the same way. A take-back or a restore is the command of
+  whoever presses it.
+The gate lets the app write a version in a person's name in this one case only, and only the name the posting's
+record holds (§5.1, "Who may write a version").
 
 For a published day D and a person R listed on D's issued version, and for each mark m that D compares for him:
 
-> **known(m) = the mark as D prints it from R's record at the later of P's bookmark for D and P's seen entry for
-> (R, m) on D's date ("Marking across days", below) — then every later change of it that is P's own, or was saved
-> by nobody, or was saved while D was not out with R on its issue.**
+> **[v6 fix: Q2, O2, A3 — replaces v6's first formula, whose base was the day's bookmark and whose last clause read
+> "or was saved while D was not out with R on its issue"]**
+> **base(m) = the later of two positions: (a) P's last press for D made while D was out — or, where D's issue did
+> not list R at that press, or P has never pressed on D while it was out, the first moment after it (and after P's
+> account began) at which D was out with R on its issue; (b) P's seen entry for (R, m) on D's date ("Marking across
+> days", below).**
+> **known(m) = the mark as D prints it from R's record at base(m), then every later change of it that is P's own
+> or was saved by nobody.**
+> **No unit while D is a draft, or while its issue does not list R.**
 
 **One unit `print` per person R while any mark's known ≠ now. Its line names those marks only, known → now** — as
 every line shows only what is new to the person (D4199 S8: "shows only his old and new take-off"). Marks are
 compared as the day would print them (`attrsOf(record, D's date)`, through the same exceptions as
 `peopleAttrsNow`).
 
-**[v6 — a gap in v5's formula, found while taking D4291; not a round-14 ruling — `open.md`, the host's table, row
-15]** "…or was saved while D was not out with R on its issue" is new. v5 read the known marks at the day's
-bookmark alone, so a day first published after a CAT change — or a day of a week Saber has never pressed on, whose
-base is her account's start — would list every Quals change since then as new, though that day never printed
-anything different. D4194 counts a Quals change "only where a published day prints something different", and D4210
-P4 says a draft simply shows today's CAT. So a change made while the day was a draft, or while its issue did not
-list him, is part of what the day first printed of him and is never new on it; a change made while the day was out
-with him on it stays new through a return to draft and a reissue. To tell the two apart, each version of the day's
-issue (§5.1, record 5) also carries the ids of the people that issue lists. So:
+**[v6 fix: Q2 — his rule, "Yes as recommended", 20 Dec 26, D4306; replaces v6's paragraph "a gap in v5's
+formula … row 15", which the two readers split on]** Three things follow from where the base sits, and he has
+ruled each:
+- **A day that never went out with him shows nothing for a change made beforehand.** v5 read the known marks at
+  the day's bookmark alone, so a day first published after a CAT change — or a day of a week Saber has never
+  pressed on, whose base was her account's start — would list every Quals change since then as new, though that
+  day never printed anything different. D4194 counts a Quals change "only where a published day prints something
+  different". Hex upgrades Ranger to CAT B on Monday while Thursday is a draft and publishes Thursday on
+  Wednesday: Thursday shows nothing new for his CAT, to anyone. The same where an amendment first adds him to a
+  day: his marks are what the day first printed of him; the seat he took is the one change.
+- **While the day is a draft, nothing is new for the CAT** (D4210 P4 — the draft shows today's CAT).
+- **A day that went out with him, that you marked seen, that was taken back, on which his printed marks changed,
+  and that was put out again, shows "1 new" for him.** Monday is out showing Ranger as CAT C and Saber marks it
+  seen. Hex takes Monday back, upgrades Ranger to CAT B and puts Monday out again: "1 new", "CAT C → B" — Monday
+  said C when she last marked it and now says B, as a changed start reads after a day is taken back and put out
+  again (D4292). v6 as first written dropped every change made while the day was not out, and so gave nothing here
+  (the fresh Opus's finding 2).
+- **So a press made while the day is a draft never moves the point his marks are compared from** (Astra's finding
+  3). Hex changes the CAT while Monday is out, takes Monday back, Saber marks an unrelated edit on the draft, Hex
+  puts Monday out again: still "1 new" for the CAT — her press on the draft showed her no line about him (a draft
+  has none), and D4291 clears a person's change only where the list showed it. That is what (a) above is for: one
+  more position per day in her own row — her last press made while that day was out (§5.2).
+To tell whether a day was out with him at a position, each version of the day's issue (§5.1, record 5) carries
+the ids of the people that issue lists. So:
 - CAT changed and changed back before she looks: nothing (D4163).
 - Saber changes the CAT herself: nothing new to her; still pending.
 - A day that prints nothing of Ranger, and every draft day: nothing (D4194; D4210 P4 — Hex changes the CAT and
@@ -733,7 +872,9 @@ issue (§5.1, record 5) also carries the ids of the people that issue lists. So:
   written for it). So the small record §6 needs for the OIL settings (D4191) holds the brief setting too: for each
   of those settings, who last changed it and when, written by that same command for every one of them a save moves
   (§6, "What is new saved data"). It is "who last", never a list — D4204 still adds no general history of Logic
-  settings — and the line stays "pending" only (D4208).
+  settings — and the line stays "pending" only (D4208). (**[v6 fix: O4]** For the OIL values alone, §6 also keeps
+  the changes still owed to closed weeks; the brief setting needs none — its line is "pending" only and reads the
+  one name.)
 
 **Marking across days (D4291) — [v6: replaces v5's "each day's press clears that day only" and its `open.md` O2].**
 His rule: mark a person's printed change seen on one published day and it clears for you on every day that prints
@@ -751,8 +892,9 @@ value print it, up to X.*
 Nothing is written for a mark the line did not name, nor for a person the list showed no line for (D4291: "For a
 person the list must show the change" — narrower than a meeting, which clears by cover alone, D4209).
 
-*What another day reads.* The known rule above: on day E the base for mark m is the later of E's own bookmark and a
-seen entry of (R, m) that holds E's date. So E's line loses exactly the marks she has been shown and keeps the
+*What another day reads.* The known rule above: on day E the base for mark m is the later of E's own position —
+**[v6 fix: Q2]** her last press on E made while E was out, (a) above — and a seen entry of (R, m) that holds E's
+date. So E's line loses exactly the marks she has been shown and keeps the
 rest. If nothing is left, the unit and the dot go; if anything is left, the day keeps its dot. Nothing is cleared
 that the marked line did not show — an entry holds only where E prints the same new value of the same mark, and
 only up to X — and "N pending" is not touched (it compares with the issue, never with what anyone has seen).
@@ -781,18 +923,26 @@ mark whose value differs by date, and its entry is by date for that reason.
 | 12 | Saber changes Ranger's CAT herself | nothing new on any day (her own change is known everywhere); still pending on each |
 | 13 | The week's press from Edit Schedule's clock | an entry for every mark on every `print` line the week's list showed |
 | 14 | A draft day, or a published day that does not list Ranger | no line, nothing to clear, nothing written |
+| 15 | **[v6 fix: Q2]** Monday out with CAT C, marked seen; taken back; CAT made B; put out again | **1 new**, "CAT C → B"; nothing while it was a draft |
+| 16 | **[v6 fix: A3]** The CAT changed while Monday was out; Monday taken back; she presses on the draft for another edit; Monday put out again | **1 new** — the draft's press wrote no seen entry and did not move Monday's own position |
+| 17 | **[v6 fix: Q2]** The CAT changed while Thursday was a draft, or before an amendment first added him to it; she has never pressed there | nothing, to anyone |
+| 18 | **[v6 fix: Q2]** As 15, then she presses "Mark 1 as seen" on Monday | cleared there and on every other day that prints CAT B (case 1) |
+| 19 | **[v6 fix: O1]** A posting to an overseas squadron, set by Hex on Monday for Thursday, takes effect; published Friday names him and Saturday has him only in the ALL AVAIL crowd | **Friday 1 new** for everyone but Hex — "posted out"; Saturday nothing (a crowd-only man has no "posted out") |
 
-*One reading, named — `open.md`, the host's table, row 14.* The brief for this pass says a day that shows more
-keeps "the whole line" new. It is built per mark: such a day keeps its dot and its count, and its line then names
-only what she has not been shown (case 2). All-or-nothing was tried and not taken: after case 4 it would read "CAT
-C → A" on Wednesday beside "CAT B → A" on Tuesday — a change she had marked, listed again — and in case 10 Thursday
-would keep a dot for two marks she has read on two other days. The count is the same either way, one per person
-per day; one test is named so, easy to flip.
+*One reading, named — it stands. **[v6 fix: host row 14]*** The brief for the round-14 pass said a day that shows
+more keeps "the whole line" new. It is built per mark: such a day keeps its dot and its count, and its line then
+names only what she has not been shown (case 2). All-or-nothing was tried and not taken: after case 4 it would read
+"CAT C → A" on Wednesday beside "CAT B → A" on Tuesday — a change she had marked, listed again — and in case 10
+Thursday would keep a dot for two marks she has read on two other days. The count is the same either way, one per
+person per day. Both blind readers support the per-mark reading (D4291 clears "the same listed change"; D4199 S8
+shows only what is new), so it is no longer an open row; its one test keeps its name.
 
 What is saved, who writes it and how it ages: §5.2 and §5.5.
 
 **New (branch H) — [v6: D4291; replaces v5's rule, which counted every such line on every published day listing R
-and so cleared every day blindly].** A history line about person R counts toward R's one unit on published day D
+and so cleared every day blindly].** **[v6 fix — NOT mended after the blind reads: the faults found in this rule
+(A1, O1, O2, A3, A4, O9) are listed in §9, "Known faults — mend before building H", and wait for the speed trial.]**
+A history line about person R counts toward R's one unit on published day D
 when all four hold:
 
 1. it is a Quals line whose `fld` is one of the six printed marks (**checked, v5:** `changelines.ts personLines`
@@ -838,24 +988,51 @@ fewer and smaller than v3's — **[v5: D4200]** and a fifth, the day's issue:
    holds whichever that function returns.**]**
 4. **A person's printed marks** — for §4.3 (D4194; **[v5: D4205]** compared person by person). **[v6: D4291]** Its
    body is the five undated values and the list of his SANS date runs (§4.3); the Leave War's posting command writes
-   it too.
+   it too. **[v6 fix: O9]** It is keyed by the person, filed under the squadron that is his home when it is saved,
+   and **readable by any squadron whose issued day lists him** — Ranger is on 142's published Tuesday, moves to
+   149, and 149 changes his CAT: Tuesday goes pending for 142 and its "new" must be able to read that version.
+   `data-model.md` §11 says so in the change that adds the record; who may WRITE one is below.
 5. **[v5: D4200] The day's issue** — one number per day (nothing out, the original, AL n), written by a publish, a
    withdrawal and the Undo or Redo of either, with who — for §4.2. Tiny, and separate from record 1 on purpose: the
    day's content slice still leaves `cv` out, so a publish can never read as a content change. **[v6]** Each version
    also carries the ids of the people that issue lists (the keys of its `pa`), so §4.3 can tell whether the day was
-   out with a person on it when his marks changed.
+   out with a person on it at a position. **[v6 fix: A4]** Each id carries whether he is named on the issue or is
+   only one of a crowd, so "posted out" is judged at a past position as it is now — never for a crowd-only man.
 
 **[v6] New saved data that is not a version:** in each person's own row, the seen entries for people's printed
 marks (D4291 — §5.2, §5.5); beside the Logic values, who last changed the brief setting and each OIL value, and
 when (D4293 T7, D4191 — §6). `data-schema.md` and `data-model.md` take both in the change that adds them.
+**[v6 fix]** Added by the mending, each small and each named where it is used: in each person's own row, per day,
+the position of their last press made while that day was out (Q2 — §4.3, §5.2); in the squadron's `rules` record,
+the list of OIL-setting changes not yet written into every week (O4, O5, A7 — §6); on a posting's record, who last
+set or changed it (O1 — §4.3); on each history line, the number of the save that wrote it (A2 — below).
+
+**[v6 fix: O3, A9] Who may write a version — the commit gate refuses the rest.** v6 as first written tested
+ownership for the seen row only. A version with the wrong author hides a change from that person; one with no
+author hides it from everybody. So the gate (`state/perms.ts`, with `data-model.md` §11, changed together — D200)
+refuses a command unless every version it writes passes all four:
+1. its record is one that command itself changed — no version of a record the command did not touch. For a
+   person's printed marks that means his own record or a posting of HIS that the command changed (a SANS posting
+   saved ahead changes his print and no field of his record — §4.3);
+2. its author is the person signed in — a member's own input or own Quals row, an admin's edit, an Undo or Redo by
+   whoever pressed it;
+3. it is filed under the record's own squadron (for a person, his home when it is saved);
+4. a version with NO author, or in another person's name, is accepted only from the app's own commands, and only
+   these: a boot or reconciler change and a SANS posting's run (nobody's); a posting's run that archives him, in
+   the name its saved record holds (§4.3). Never from a command a person raises.
+The same gate holds the seen row to its owner before any role is looked at (§5.2).
 
 Gone from v3's list: a calendar note and the day's title (D4193, D4195). A calendar note's HISTORY lines still carry
 the note's own id (**[v5: D4203]** "linked by the note's own identifier" — §16; the lines no longer travel with the
 note, so v2 §6.3's "Note was on…" for a calendar note is not built); that is history, not a version.
 
 Each version row: `{ record, squadron, week, pos, pid, cmd, body | changes, dg }`.
-`pos` is the history's own ordering (`at`, id — **checked:** `changes.ts LinePos`), so a bookmark and a version compare
-directly. `cmd` names the command (a plan switched in, a template, a version loaded, Sort all, an Undo) so the list can
+**[v6 fix: A2 — replaces "`pos` is the history's own ordering (`at`, id)"]** `pos` is the number the store gave the
+save when it landed — one running count for the whole store, never a clock time (§3.2) — so a bookmark and a
+version compare directly and a save that arrives late can never sort early. The save's clock time rides beside it
+for showing "when". Every history line written by that save carries the same number (one more small stamp on the
+history row, beside §15's), so a line and a bookmark compare the same way and a line wears NEW exactly where its
+unit counts. `cmd` names the command (a plan switched in, a template, a version loaded, Sort all, an Undo) so the list can
 group lines "under the switch" (D4167). `dg` is a digest of the content after the save (`canonical.ts digest` exists
 for the day — **checked**), used to prove a rebuilt state is exact.
 
@@ -885,10 +1062,33 @@ in the store. With it, for each input that covers the day or has a line in its l
 **[v5: D4209]** "covers the day" is enough — the day's list need not have shown a line for it). **[v6: D4291]** And,
 for each `print` line the list showed, one seen entry for each mark that line named — never for a person or a mark
 the list did not show (§4.3).
-Nothing else is written; no copy is taken (D4161). Hex's save that reached the store a moment before the press but
+Nothing else is written (**[v6 fix: Q2]** save the day's second position, below); no copy is taken (D4161). Hex's save that reached the store a moment before the press but
 not Saber's screen is after her bookmark and still counts. The client therefore keeps, with each list it draws, the
 position it was drawn from, and the command carries that position; the store refuses a position newer than its own
-newest (a guard against a wrong clock, not a rule he asked for).
+newest. **[v6 fix: A2]** "The position it was drawn from" is the store's number up to which the client holds every
+save with no gap (§3.2) — never a time, and never the number of the newest save the client happens to hold if an
+earlier one is still on its way.
+
+**[v6 fix: A2] The press merges; it never overwrites.** Today the press writes the person's whole row from the
+copy in memory (**checked:** `state/changes.ts` 126 — `store.set(SEEN_PFX + pid, { units: all })`). Instead
+`changes.seen` carries only what this press adds — the
+days it covers, its position, its input entries and seen entries — and the store folds that into the row as it
+stands there: for each day bookmark, each input's entry and each seen entry, the later position is kept. A press
+from a tab left open since morning, or from her phone while her PC holds a newer row, can therefore never take a
+newer entry back, and two presses that cross give the same row in either order (§3.4 properties 8, 12 and 15).
+
+**[v6 fix: Q2] One more position per day: her last press made while that day was out.** The same press writes it,
+for each day it covers that is out (an original or an amendment) at the list's position; a day that is a draft at
+that position keeps the value it had. It is what a day's printed marks are compared from (§4.3, (a)); the day's
+ordinary bookmark still moves on every press and governs everything else.
+
+**[v6 fix: A9, O3] The seen row is its owner's alone — asked before any role.** Today the gate lets an admin write
+the `seen:` row of any man whose home is his squadron (**checked by the reader and here:** `state/perms.ts
+ownershipChecks` — `if (pid !== self && !ownsHome(pid))`, reached after the admin's early return; only a member is
+held to his own row, by the `changes.seen` branch). No screen does it, but with it one person could mark another's
+changes seen. The row is made its owner's whoever writes, asked of every actor before any role's exemption — as
+the bell's read record already is (`noticeseen:`, round 4's SEC-R4-1). This holds on either branch and is built
+before the trial's result (build step 4a).
 
 **[v6: D4291] The seen entries — what is stored and who writes it.** One more map in the same row, beside the day
 bookmarks and the per-input entries: for a person R and a mark m, a short list of (first date, last date,
@@ -909,11 +1109,17 @@ changed against the version before it (and rows it added, removed, reordered) is
 P's inside a row the known state does not have (Hex added it, unseen) is skipped — the row stays "added", 1. Pure
 function, `knownState(base, versions, pid)`; §3.4's properties are its tests.
 
-**[v6: D4291]** For a person's printed marks the base is taken mark by mark (§4.3): the later of the day's bookmark
-and a seen entry of that mark that holds the day's date. Then, in order, each later version is applied where it is
-P's own, was saved by nobody, or was saved while the day was not out with him on its issue (read from the day's
-issue record). Still a pure function over versions already fetched; §3.4's properties 12 and 13 and §4.3's
-fourteen cases are its tests.
+**[v6: D4291; v6 fix: Q2]** For a person's printed marks the base is taken mark by mark (§4.3): the later of (a)
+her last press on the day made while it was out — or, where the day's issue did not list him then, or she never
+pressed on it while it was out, the first moment after that at which it was out with him, read from the day's
+issue record — and (b) a seen entry of that mark that holds the day's date. Then, in order, each later version is
+applied where it is P's own or was saved by nobody. Still a pure function over versions already fetched; §3.4's
+properties 12, 13 and 18 and §4.3's nineteen cases are its tests.
+
+**[v6 fix: A8]** For an input the days it is on are worked out apart from its other boxes (§3.1): start from the
+days it covered at P's entry for it; for each of P's own later versions, take off the days that version took it
+off and add the days it put it on, each against the version before it. Someone else's deletion is placed on the
+days of the last version before it.
 
 ### 5.4 Speed (D4162) — the design rules
 
@@ -924,7 +1130,13 @@ fourteen cases are its tests.
   those records. The headings' chips have fixed places (his D3498, per `OUTSTANDING.md` line 478), so a number
   arriving a moment later moves nothing. In today's per-browser build everything is local and there is no wait.
 - **Kept between draws** per day on (newest version position, bookmark, person, squadron) — the shape of today's
-  `passMemo` (**checked:** `publish.ts dayPendingItems`).
+  `passMemo` (**checked:** `publish.ts dayPendingItems`). **[v6 fix: A2]** "Newest version position" must take in
+  everything the day's count reads, not the day's own row alone, or a number goes stale: the day, every input that
+  covers it or covered it in the known state (an input moved in from another week included), the printed marks of
+  every person its issue lists (they may be saved by another squadron), the Logic values, the day's issue — and
+  "bookmark" means the whole of her row as it stands, so a press made on ANOTHER day (a meeting's entry, a seen
+  entry for a person's mark) refreshes this day too. One test per source: change it, and the day's number moves
+  without a reload.
 - **Measured first** (build plan, step 0), in the app as it is and in N1: time per save and to open a week, with and
   without. If either is slower, he is told before any build (D4162).
 
@@ -933,15 +1145,19 @@ fourteen cases are its tests.
 - A version is needed while any live bookmark is at or before it. So for each record: keep every version after the
   oldest live bookmark of its day, and the one version at or before that bookmark; the rest may go.
 - **[v4: D4198] Tracking ends two weeks after the week ends** (v3 proposed four; he chose two). From the Monday two
-  weeks after the week's Sunday, every day of that week shows the History button and no number, and the week's day
-  versions may be cleared whole. An input's versions are kept while any week it covers is still tracked; a person's
+  weeks after the week's Sunday, every day of that week shows the History button and no number (**[v6 fix: Q1]**
+  or "N pending" where changes still wait to go out — pending compares with the issue and needs no version), and
+  the week's day versions may be cleared whole. An input's versions are kept while any week it covers is still tracked; a person's
   printed marks and the Logic OIL values while any tracked week could read them. The rule is by the calendar, the
   same for everyone — not by when the day was last edited or marked. It changes neither what is waiting to go out
   nor how long the change history is kept (the 2,000-line limit is a separate thing — D4198).
 - **[v6] A person's versions** are kept from the earliest moment any still-tracked day first went out with him on
   its issue, plus the one version at or before it; older ones may go — a change made before a day ever printed him
   is never new on it (§4.3). This gives v5's "while any tracked week could read them" the floor it lacked: a day
-  never pressed on reads from the account's start.
+  never pressed on reads from the account's start. **[v6 fix: O9]** "Any still-tracked day" means in ANY squadron:
+  a man's versions are cleared only when no squadron's tracked day that lists him still needs them — never by his
+  home squadron's days alone, which would empty 142's count for a man now in 149. **[v6 fix: Q2]** The floor
+  holds under his Q2 rule too: a day's base for him is never earlier than the first time it went out with him.
 - **[v6: D4291] How a seen entry ages.** An entry is a position in one person's versions, so it matters only while
   some tracked day that was out with him before that position has its own bookmark behind it. Three things end
   that; the row itself is trimmed at its owner's next press, since only the owner writes it:
@@ -967,7 +1183,7 @@ fourteen cases are its tests.
 
 | Part | Counts? | Droppable? |
 |---|---|---|
-| **The clearing notice** — one history entry on each day where a Logic change cleared signatures, amendments being signed included: who changed which setting, why the boxes cleared. Written when the week is next opened if nobody had it open (R29, R30) | never — it is about sign-off boxes (D4192, D4195) | no — "the clearing notice remains" |
+| **The clearing notice** — one history entry on each day where a Logic change cleared signatures, amendments being signed included: who changed which setting, why the boxes cleared. Written when the week is next opened if nobody had it open (R29, R30) — **[v6 fix: O5]** once, by the app, into that week's own squadron, naming who changed the setting and when ("The late entries", below) | never — it is about sign-off boxes (D4192, D4195) | no — "the clearing notice remains" |
 | **The count** — "1 new" for others on each day where what people earn differs from what the person knew; "1 pending" while an issued day's earnings differ | yes | no — "even without the fuller line" |
 | **The fuller line** — the setting, who changed it, each person's OIL before → after, "sign-offs cleared" | it is the counted line's words | yes, if it costs more than expected (D4164, D4191) |
 
@@ -981,13 +1197,28 @@ fourteen cases are its tests.
 - **Put back before she looks (D4191 — replaced D4134, narrows R31):** Hex lowers "Full day of OIL" 6h 01m → 4h,
   Ranger's five hours earn a full day, four signatures clear; Hex restores it. Known earnings = earnings now →
   **nothing new.** Both edits of the setting stay in "All changes". The names coming back writes no second notice.
-  The notice of the clearing itself stays in history and is not NEW.
+  The notice of the clearing itself stays in history and is not NEW. **[v6 fix: O4]** "Both edits stay" needs a
+  writer, and v6 as first written had none — a Logic change wrote no line, and the put-back clears nothing, so it
+  left no entry. Now each change of an OIL setting writes ONE entry on each day where it moves what anyone earns
+  or clears a box: the first edit's is the clearing notice (carrying the earnings change); the put-back's is the
+  earnings change alone — "OIL changed", who changed which setting — with no clearing notice, the same line a day
+  nobody had signed gets (D4294). Neither is NEW once earnings match what she knew. The approved DR6 is described
+  as showing both changes of the setting with the one clearing notice (`oil-line-mockup-spec.md`, pictures 11 and
+  7 — the pictures were not opened in this pass); if the put-back's line needs a word they do not show, it goes
+  to him first (D1625, D2441).
 - **Pending:** 1 on an issued day where earnings differ from the issue: this entry already exists (**checked** by v3:
   `dayPendingItemsIn`, the `oilrv:` entries — "never folded: it is nobody's input, and its own act"); the line gains
   its words. **[v6 — checked:** `ui/pendlist.ts` 562 — under that one entry "To go out" already lists a row for
   each man whose OIL record would move, was → now.**]**
 - **The boxes it cleared add nothing** (D4192). **[v5: D4210 P7]** Hex changes an OIL setting, the boxes clear, and
-  nobody's earned OIL changes: the notice is kept in history; nothing is new and nothing is pending for it.
+  nobody's earned OIL changes: the notice is kept in history and nothing is new. **[v6 fix: A7 — replaces "and
+  nothing is pending for it"]** "Pending" is left exactly as the app counts it today: the day's Logic-values entry
+  stands wherever a person's OIL record would be written differently, and that record holds his worked times as
+  well as his credit (**checked by the reader and here:** `engine/oilev.ts oilRuleShift` compares the whole record
+  of each person under the kept and the new values). So Default rally changed on the Logic page moves a crew's
+  start 10:00 → 10:30 on a published Saturday: still a full day of OIL, and the day reads "1 pending" as it does
+  now (D2044, D2054) — with nothing new, since nobody's earnings moved (P7 rules "new", not "pending"). Where no
+  record moves at all, nothing is pending either.
 - **What is new saved data — [v6: D4293 T7; replaces v5's "(the Logic page's record today — unchecked)"]:** who last
   changed each OIL value **and the brief setting**, and when. **Checked, v6:** the Logic page saves every value in
   the squadron's ONE `rules` record — the values that differ from the standard and the hard/soft switches, nothing
@@ -996,11 +1227,50 @@ fourteen cases are its tests.
   line. So the build adds a small "last changed by" part to that same record: for `briefLead` and each value
   `oilRuleValsNow` reads, the person and the time of the save that last moved it, written by `settings.rules`
   itself from the values that save changed. Missing — never changed since the build — reads blank on the line. An
-  Undo puts the whole record back, its earlier name and time with it. The record must now be kept while that part
+  Undo puts the values and this part back, the earlier name and time with them (**[v6 fix: O4]** but not the list
+  of owed OIL changes below — the Undo is added to that). The record must now be kept while that part
   holds anything (today it is dropped when every value is standard). Under branch C the Logic OIL values are also a
   versioned record (§5.1) for the earnings comparison; the "last changed by" part is needed on either branch, since
   versions are cleared. D4191 requires it for OIL ("remember who last changed each OIL setting and when"), D4293
   for the brief setting; D4204 still adds no general history of Logic settings.
+- **[v6 fix: O8] Two writers that would wipe "who last changed" — both must carry it through.** (a) Saving
+  another squadron's request cut-off rewrites that squadron's WHOLE `rules` record from its values and switches
+  alone (**checked by the reader and here:** `state/cutoff.ts saveCutOf` — `store.set(…, { v: rec.v, s: rec.s })`):
+  a master changes 149's cut-off and 149's "Hex · 09:12" would go blank. It keeps every other part of the record
+  as stored. (b) "Reset to standard" stores nothing at all (`engine/rules.ts rulesReset` — `store.set('rules',
+  null)`): it would change the brief setting and name nobody. It records its presser and the time for each value
+  it moves, and adds each OIL value it moves to the list below. A test for each.
+- **[v6 fix: O4, O5, A7] The late entries — each change of an OIL setting is kept until every week has it
+  written.** "Who last" holds one name per setting, and a closed week needs more: Hex changes "Full day of OIL"
+  6h 01m → 4h and back before anyone opens Saturday's week — two entries are owed (D4298 R31) and one name cannot
+  give them; Saber changes the same setting after Hex — "who last" would name Saber for the boxes Hex's change
+  cleared. So the same `rules` record keeps a short ordered **list of OIL-setting changes not yet written into
+  every week**: for each, the setting, its value before and after, who made it and when. `settings.rules` adds to
+  it for every OIL value a save moves; an Undo or Redo of such a save ADDS the reversing change in the name of
+  whoever pressed it and never takes an entry off (the put-back is an edit in its own right).
+  - **Written at once** for the week that is open when the setting is saved, as now.
+  - **Written late** for every other week, when it is next opened: the app plays the owed changes in order against
+    each day — earnings and boxes under the values before and after EACH change, not the first value against the
+    last — and writes that day's entry for each change that moves what anyone earns or clears a box. Hex's change
+    and his put-back leave two entries on Saturday; the earnings end where they began, so nothing is new.
+  - **By the app, once, to the right squadron.** v6 as first written did not say who writes it, and a history
+    line is filed under its giver's own squadron (**checked by the reader:** `engine/editlog.ts push`) — a 149
+    visitor opening 142's week would have filed 142's notice in 149's history, and two people opening together
+    would have written it twice. So: it is an app-written entry, not the opener's command; it is filed under the
+    WEEK's squadron; it carries the changer's id and the time of HIS save, never the opener's; and its id is fixed
+    — the day and the change — so a second opener, or a second tab, adds nothing. The gate accepts it only where
+    that squadron's `rules` record lists that change with that name and time. It is written from the session of
+    the first person OF THAT SQUADRON to open the week, member or admin; a visitor from another squadron writes
+    nothing there and the entry waits (`open.md`, the host's table, row 24).
+  - **Each week records the last change it has had written**, so opening it again costs nothing; a week made
+    after a change starts as having it. A change leaves the list when every saved week has it. The list is a few
+    lines a year (OIL settings change rarely); its size joins step 0's measurements.
+  - The late entry says what the change does to the day as it stands when the week is opened. If someone else
+    edited that week in between, it is not what the day looked like at the moment of Hex's save — recording that
+    at the save would mean reading every week on every Logic save, which D4162 rules out.
+  This is the one place the mending adds a list; a single "who last" cannot hold two changes, and nothing smaller
+  keeps R29–R32. It is still not a general history of Logic settings (D4204): OIL values only, and only until
+  each day's own entry is written.
 - **If the fuller line is dropped ([v6: D4294 — replaces v5's wording of D4210 P6, which shortened every list alike]):
   the short form shortens the notice only.** In "New to you" and "All changes", "OIL changed" is added to the
   clearing notice, with who changed which setting and why the signatures cleared, and no list of people. **"To go
@@ -1055,11 +1325,19 @@ Must not move:
 - **Issued amendments keep the counts they went out with (D4165).** `alCount` reads the record's stored `units`,
   else the diff's length (**checked:** `publish.ts alCount`, line 172), and `ukinds` its split. Nothing recomputes
   them. New amendments store the new unit and a stamp `uv: 2`; a record without it is the old unit. **If any screen
-  re-derives an issued amendment's LINES from its diff (unchecked — `ALPanel.tsx`, `pendlist.ts`), it must use the old
+  re-derives an issued amendment's LINES from its diff (**[v6 fix: A5] checked — none does today; only the split by
+  kind of a record with no stored split is worked from its diff, by today's `diffCounts`**), it must use the old
   grouping for a record without the stamp**, so its lines and its number agree: the old grouping is kept as a frozen
-  function for that one use. **[v5: D4205]** For a stamped amendment the printed-day lines cannot be read back from
-  the one stored entry (it holds two fingerprints); they are rebuilt from the two issued snapshots either side of
-  it (`pa`, `w`, `rv` are kept on each — **checked, v5:** `publish.ts retiredEntry`, `freezeWarn`).
+  function for that one use. **[v6 fix: A5 — replaces v5's "for a stamped amendment the printed-day lines … are
+  rebuilt from the two issued snapshots either side of it"]** That rebuild is dropped: it would lose evidence
+  (Ranger's CAT changes and his seat is then removed before AL1 goes out — AL1's snapshot no longer lists him, so
+  the two snapshots cannot give his CAT line back), and nothing needs it. **Checked in this pass:** no screen lists
+  an issued amendment's lines — the Amendments panel and the day head draw its total (`alCount`) and its split by
+  kind (`ui/ALPanel.tsx` 72–74: `a.ukinds`, else `diffCounts(a.diff)`; `ui/html.ts` 2952), and the one other
+  reader of a stored diff takes only its input addresses (`engine/publish.ts` 1451). So an amendment goes on
+  storing its number and its split, worked out at the moment it is issued, and that is all. If a later screen ever
+  wants an issued amendment's lines, the counted breakdown is to be frozen beside the total at issue, outside what
+  is signed — never rebuilt afterwards.
 - **What earns OIL, what clears sign-offs, what goes out.** Untouched.
 
 ## 8. Every place the app draws either count
@@ -1090,7 +1368,7 @@ Must not move:
 |---|---|
 | Any heading, when pending and new both exist | one count only: "N pending" first, gold dot when some of it is new; "New to you" goes on listing every unseen eligible change, issued or not (D4196, D3501) |
 | View-only Sched's issued face of a published day | the History button alone, never a number; it opens the full history, members included (D4196, D3501) |
-| Any day of a week past tracking (two weeks after it ends) | the History button alone, no number, no gold dot, "Mark N as seen" not offered for it; "N pending" on such a day is untouched (D4198) |
+| Any day of a week past tracking (two weeks after it ends) | the History button alone, no number, no gold dot, "Mark N as seen" not offered for it; "N pending" on such a day is untouched (D4198) — **[v6 fix: Q1, D4299]** so a published day there with changes waiting shows "N pending" in the History button's place, with no gold dot (the round-14 table below) |
 | Changes window: "All changes" | signing, clearing, re-signing, "Sign-offs cleared", a publish, a withdrawal (**[v5: D4200]** except a standing one the person had marked seen — the round-13 table below), an Undo or Redo of a publish, calendar-note entries, a document, the LATE mark, the clearing notice: listed, never NEW (D4192, D4193, D4195, D4196, D4191). The rule in the table above already gives this — a line wears NEW only where a counted unit rests on it — and these rest on none |
 | Changes window: a calendar note's entries | **[v5: D4203 — replaced; see the round-13 table below]** ~~follow the note to its current day, "Note was on Mon 13 Jul" under earlier entries; the day it left lists only its move away~~; Undo and Redo beside their change; an unmatched old demo entry stays on its old day with no date note (D4193, D4199 S9) |
 | History bubble for a moved meeting | "Planning was on Tue 14 Jul" under the filing and the remark, never under the move; a phone shows the last three entries; a deleted meeting keeps the name each entry had when written (D4199 S9) |
@@ -1123,7 +1401,8 @@ Must not move:
 |---|---|
 | A day's "N new" — the tap | opens "New to you", always (D4290) |
 | A day's "N pending" — the tap | with the gold dot: "New to you". Without it: "To go out", as today (**checked, v6:** `ui/interactions.ts` 1113). After "Mark N as seen" the dot is gone, "N pending" stays, and the next tap opens "To go out" (D4290) |
-| A day's own History clock | always "All changes". It stands on a heading only when nothing is pending and nothing is new, on a day whose number cannot be worked out, on a week past its two weeks, and on View-only Sched's issued face — there starting on "Everything" (D4290) |
+| A day's own History clock | always "All changes". It stands on a heading only when nothing is pending and nothing is new, on a day whose number cannot be worked out, on a week past its two weeks **[v6 fix: Q1]** where nothing is waiting to go out, and on View-only Sched's issued face — there starting on "Everything" (D4290) |
+| **[v6 fix: Q1 — his rule, "Yes as recommended", 20 Dec 26, D4299]** A published day more than two weeks past its week, with changes that never went out | still "N pending" — the crew's copy is the old version. No gold dot, ever (nothing there can be new); the tap opens "To go out". Only "new" stops after two weeks. Monday 13 July went out and Hex made three changes that never did: in mid-August it reads "3 pending". This settles what the notes disagreed on (D4198 "changes neither what is waiting to go out"; "History alone" on D3501's mark) |
 | Edit Schedule's top clock (the week) | anything new to you in the loaded week: the number shows and it opens "New to you". Nothing new: no number, and it opens "All changes" on "Affects schedule". Today it always opens "New to you" (**checked, v6:** `ui/Shell.tsx` 457) (D4290) |
 | History in the Scheduler Board's bar (the day) | anything new to you on that day: "New to you". Else "All changes" on "Affects schedule" — also when the day reads "N pending" with nothing new. The button looks the same either way. Today it always opens "New to you" (**checked, v6:** `ui/SchedBoard.tsx` 789) (D4290, D4293 T1) |
 | Any clock, a week more than two weeks past its end | "All changes", no number (D4290, D4210 P8) |
@@ -1146,6 +1425,9 @@ calendar note it is replaced by §16: nothing follows the note. It no longer dec
 
 v2 stands (its §1–§9), with these changes; D4073's "history lines only, nothing saved", D4074 ("only Mark N as seen
 clears"), a hand put-back counting, and v2 §3.5's Undo rules all stay.
+
+**[v6 fix] Read "Known faults — mend before building H", at the end of this section, first.** This branch was
+not mended after the blind reads; seven faults wait there, and his yes is needed before it is built.
 
 **[v5: D4207 — replaces v4's "the pending count stays today's"] On this branch the new "pending" grouping switches on
 together with the grouped history count.** `UNITS_V2` is turned on in the change that turns branch H's "new" on. A
@@ -1203,7 +1485,8 @@ way on either branch.
     line of his keeps its dot, and nothing is saved for it beyond the marked lines themselves. The week's clock
     adds the days (D4293 T2).
 13. **[v4: D4198] Two weeks.** A line on a day whose week ended more than two weeks ago is never NEW; the day shows
-    the History button.
+    the History button — **[v6 fix: Q1, D4299]** or "N pending", with no gold dot, where it is published and
+    changes still wait to go out (§8; the same on either branch).
 14. **[v5: D4200] A standing withdrawal.** The newest "AL n withdrawn" (or "The Original withdrawn") line of a day,
     made by someone else, is NEW — and counts 1 — when the person had marked that issue seen and no publish line of
     that rank or higher follows it. "Had marked it seen" cannot be read from the lines alone: in his own example Hex
@@ -1214,7 +1497,9 @@ way on either branch.
     withdrawals applied (§4.2). **[v6: D4292]** As on branch C: an issue she put out herself counts as seen; a
     publish taken back by Undo and left is the same standing withdrawal, its line the Undo's own entry; two issues
     withdrawn are one unit; an issue she looked at with nothing to press was never marked. It is one small field in a row only she writes; whether that is inside D4073's
-    "read history alone" is the host's call (`open.md`, the host's table).
+    "read history alone" is the host's call (`open.md`, the host's table) — **[v6 fix]** since decided: it is not,
+    and his yes is needed before this branch is built ("Known faults", below, which also finds this item wrong for
+    an Undo or Redo).
 15. **[v5: D4206] Your own deletion settles the input.** A NEW line of an input stops being NEW to P once a later
     line by P removes that input (its "deleted" or "taken away" line). Both lines stay under "All changes" with the
     names they were written with. P editing a different box of an input that stays changes nothing here (D4074).
@@ -1225,6 +1510,34 @@ way on either branch.
 19. **[v6: D4290]** The doors are §14's on this branch too: which tab opens depends on whether anything is new to
     the person, not on how "new" is counted.
 20. **[v6: D4293 T7]** The brief setting's who and when come from the same small record on either branch (§6).
+
+### Known faults — mend before building H **[v6 fix — new; the host's decision, 20 Dec 26]**
+
+Branch H is mended only if the speed trial fails. The two blind reads found the faults below in the branch as it
+stands above and in §4.3's branch H rule; **none is fixed here**, and items 1–20 are left as they were written so
+the reader of a later mend sees what was read. If the trial fails, a fresh Fable helper mends these first and the
+mend is read blind again before H is built.
+
+**H as it stands reads more than D4073's "history alone", so his yes is needed before H is built.** Its tests 3
+and 4 (§4.3) read the issued version — who it lists, whether he is named or only in a crowd, when it went out —
+and its item 14 saves a record of each press. D4073 and D4297 say "read only the changes window's lines; never
+read the live schedule or save extra details". Both readers found the count cannot be made right from the lines
+alone (faults 1 and 7), so the choice is his: let this branch read the issue and save one record per press, or
+accept the wrong counts below.
+
+| # | Fault | Source | The reader's mend |
+|---|---|---|---|
+| 1 | **History cannot say who was printed when a change happened.** Ranger is not on AL1 when Hex changes his CAT; withdrawing AL1 puts back an Original that lists Ranger; the CAT must not become new on that day. The publish line records the issue's label without its people (`changelines.ts boundaryLines`); an issue stores no time it went out (`publish.ts alIssue`); Withdraw keeps the snapshot, with the time it was withdrawn (`publish.ts retiredEntry`), but an Undo can remove the issue itself. The four tests of §4.3 cannot be answered from history | A1 | record, on every publish and every reversal, the issue in effect, who it lists and how — branch C's record 5 — or his yes as above |
+| 2 | **A posting line counts at the wrong time and on the wrong days.** A posting to an overseas squadron set ahead counts as soon as its line is saved, before any day prints anything different; and never on the earlier published days that name him, though "posted out" is undated and those days go pending (D321). One `fld` serves posting in, posting out, a move and a take-back (`changelines.ts postoutLines`), and a posting with no outcome moves none of the six marks yet would count | O1, A4 | count the line once he is archived, on every issue that names him; compare the marks each date prints before and after, and tie the change to the posting that caused it; keep the named, crowd-only and SANS-availability exceptions |
+| 3 | **Test 4 drops what his Q2 rule keeps.** "D was out with R on its issue when the line was written" gives nothing for a day she marked, taken back, his CAT changed, put out again — his rule (D4306) is "1 new". For a press made while the day is a draft, Astra reads history as leaving the unlisted CAT line unseen, which is the right result; whether `markSeen`'s fold of marked lines into `upto` can pass such a line was not checked | O2, A3 | test 4 becomes "the day had already gone out with R before the line was written"; a test that a press on a draft never marks an unlisted line of a printed mark |
+| 4 | **An earlier move is lost behind a later one.** D4298 R34 (Hex moves Tuesday's meeting to Thursday with a remark, Saber moves it on to Friday: Tuesday and Friday each "1 new") and R17 (a deletion counts on the last day covered) are not tested on this branch, and item 1's one address per input for "when" nets the two moves into the last | A8 | keep the day each move left and the days last covered apart from the final dates; test both examples |
+| 5 | **An Undo or a Redo of a publish is miscounted.** Item 14 looks for an "AL n withdrawn" line and for a publish line after it; an Undo or Redo writes neither (`changelines.ts boundaryLines` runs only on a person's command; `logReversed` writes one line, which may stand for several neighbouring days). After Hex's Redo no publish line follows, so "1 new" stays; build step 3's Undo cases (b) and (c) fail | O6 | replay the issued versions step by step, as today's count already does (`ui/changesmodel.ts newPlaces` — its `ver` place, `verPush` and `verPop`) |
+| 6 | **A man now in another squadron is not seen.** Ranger is on 142's published Tuesday, moves to 149, and 149 changes his CAT: the Quals line is filed under his home squadron (`engine/editlog.ts push`) and only the history of the squadron in view is loaded | O9 | load those lines for the people an issue lists, or state the limit to him |
+| 7 | **Row 4h's cheaper way fails — keep a saved record of each press.** Putting a day's issue and withdrawal lines into the seen set does not work: `markSeen` folds marked lines into `upto`; Hex's signatures and publishes are never NEW and so never marked. If the fold stops at them, every person's row fills with ids up to the 2,000-line limit; if it passes them, AL1 out on Tuesday and never pressed on, a press on Wednesday, and Hex's withdrawal gives a false "1 new" (against T4). An AL1 issued before the account existed fails the same way through `seenFrom`, and a publish line can drop off the history altogether | both readers, answer 2 | keep, per day, a record of the press WITH the version that was out at it — not the position alone |
+
+Not in either reader's list for this branch, but the same root as A2: this branch's "lines newer than the position
+the list was drawn from" orders lines by the saving client's clock. The save's own number on each history line
+(§5.1) is what mends it, on this branch too.
 
 Branch H needs v2's step 1 (every change writes a history line) — branch C does not need it for the count.
 
@@ -1279,17 +1592,36 @@ and the calendar notes' simpler history (§16) do not depend on "new" and stay.
     number; a test per door, with and without something new.
 16. **[v6: D4291]** The seen entries are a third thing a press writes. Risk: an entry clears something the list
     never showed, or a change she had marked comes back as new. Mitigation: written per mark and per run of dates,
-    only from lines the list showed, only up to the list's position, and only ever forward; §4.3's fourteen cases
-    and §3.4's properties 12 and 13 are tests written first.
+    only from lines the list showed, only up to the list's position, and only ever forward; §4.3's nineteen cases
+    and §3.4's properties 12, 13 and 18 are tests written first.
 17. **[v6: D4291]** The Leave War's posting command must now write a version of a person's printed marks, though a
     SANS posting saved ahead changes no field of the person. Risk: a posting door that skips it leaves a day's SANS
     change showing in "pending" and never in "new". Mitigation: step 4b's checker over every registered command
     asserts a version wherever `sansOnP` answers differently for any date before and after the command.
+18. **[v6 fix: A2]** Every bookmark now rests on the store numbering saves in the order they land. Risk: the new
+    database cannot give one such number cheaply, or a client believes it holds every save up to a number when
+    one is still on its way. Mitigation: N1 measures it before anything is built on it; property 15 (§3.4) is
+    tested with clocks set apart and saves delivered late; where the client cannot be sure it has no gap, the day
+    shows no number rather than a wrong one (§5.5).
+19. **[v6 fix: O3, A9, O1]** Authorship is now what "new" rests on, and three things write for someone other than
+    the person at the keyboard: the app with nobody's name, the app in a posting's setter's name, and the late OIL
+    entry in the changer's name. Risk: one of them becomes a way to write in another person's name. Mitigation:
+    each is accepted only from the app's own command and only where a saved record (the posting, the `rules`
+    record's list) already holds that name; refusal tests for each, as a member, an admin and a visitor.
+20. **[v6 fix: O4, O5, A7]** The list of owed OIL changes is new saved data that a week reads when it opens.
+    Risk: an entry written twice, to the wrong squadron, or never. Mitigation: a fixed id per day and change; the
+    week's own squadron; a mark on each week of the last change written; tests as a member, a visitor and two
+    people opening together (§6).
+21. **[v6 fix: Q2, A8]** Two small additions to what a press and a comparison keep — a second position per day
+    (her last press while the day was out) and an input's days held apart from its other boxes. Risk: the two
+    positions of a day, or the days and the dates of an input, are confused. Mitigation: each is used in one
+    place only (§4.3 (a); §3.1), with §3.3's rows and properties 16 and 18 as tests written first.
 
 ## 12. What I did not settle
 
 - The size of a busy day's slice and so S1 against S2 — N1.
-- Whether an issued amendment's lines are re-derived anywhere (§7).
+- ~~Whether an issued amendment's lines are re-derived anywhere (§7)~~ — **[v6 fix: A5] checked:** nowhere; only
+  its total and its split by kind are drawn (§7).
 - ~~How the Logic page saves an OIL value (§6)~~ — **[v6] checked:** one `rules` record, values only, by the one
   command `settings.rules`; no name, no time, no history line (§6).
 - Whether every Leave War move that re-files a leave links the old id (§3.2).
@@ -1325,9 +1657,20 @@ and the calendar notes' simpler history (§16) do not depend on "new" and stay.
 - **[v5]** Whether View-only Sched's working draft draws the same heading chip (v4's unchecked, still so).
 - ~~**[v5]** The look of everything in `drawings-list.md` — none of it is approved yet~~ — **[v6: D4295]** all
   seven are approved as drawn.
-- **[v6]** Whether an issued version keeps the time it went out, and whether a withdrawn issue's snapshot is still
-  held (§4.3 — the design avoids needing either on branch C by putting the listed ids on the day's issue record;
-  branch H's test 4 needs one of them).
+- ~~**[v6]** Whether an issued version keeps the time it went out, and whether a withdrawn issue's snapshot is still
+  held~~ — **[v6 fix] answered by the readers:** an issue stores no time it went out (`publish.ts alIssue` —
+  Astra); a withdrawn issue's snapshot is kept whole, with the time it was withdrawn (`publish.ts retiredEntry` —
+  the fresh Opus). Branch C needs neither (the listed ids ride on the day's issue record); for branch H see §9,
+  "Known faults", 1.
+- **[v6 fix: A2]** Whether the new database can give every save one number in the order it lands, for the whole
+  store, without slowing the save — N1 (build step 0). Nothing of branch C is safe without it.
+- **[v6 fix: O5]** Whether a member's session may write the app's late OIL entry into the change history once
+  the database holds it (the design needs the first person of that squadron to open the week to be able to) —
+  for the database step's access table; until then the app itself writes it, as it writes a posting's run.
+- **[v6 fix: O1]** `runForeignPostings`' body and Admin → Users' commands were still not opened; that the run
+  writes `archived` as the app was read in `runLoadedPostings` only (lines 3101–3176).
+- **[v6 fix: A8]** How the week's number should read for D4298 R34 — designed as 2 (the move and the remark),
+  from §3.4 property 6; his ruling speaks of the days, not the week's clock.
 - **[v6]** Whether the hand-ticked SANS line's own date is always the day the tick counts from (the comment on
   `sansOnP` says so; `quals-write.ts` not opened) — branch H's test 3 rests on it.
 - **[v6]** The exact words of the brief setting's "Hex · 09:12" part and of the two-list reorder lines, beyond what
@@ -1382,6 +1725,7 @@ to you".** He chose O1 A and O4 A:
 | History in the Scheduler Board's bar — that day | "New to you" | "All changes" on "Affects schedule"; the button looks the same either way |
 | View-only Sched's issued face — the clock alone | — | "All changes" on "Everything" |
 | Any clock, two weeks after the week ended | — | "All changes", no number |
+| **[v6 fix: Q1, D4299]** A published day's "N pending", two weeks after its week ended | — (nothing there can be new; no gold dot) | "To go out" |
 
 Saber has twelve changes waiting on published Monday, two of them new to her: the gold dot shows, the tap opens
 "New to you", and the button reads "Mark 2 as seen". She presses it: her two NEW marks and the dot go, "12 pending"
@@ -1407,16 +1751,21 @@ number on the clock tells you which list will open; on the Board the History but
   to this person there — and is the only place a first tab is chosen. Its callers are today's doors (**checked,
   v6:** the two chips, `ui/interactions.ts` 1113 — `data-pendlist` → `out`, `data-chgtab="new"` → `new`, else `all`;
   the Board's button, `ui/SchedBoard.tsx` 789 → that day, `new`; the top clock, `ui/Shell.tsx` 457 → `'week'`,
-  `new`). "N pending" keeps `out` while the day's "new" is 0 and takes `new` when it is not; each clock takes `new`
-  when its day or week has anything new and `all` when not. Where a number cannot be worked out (§5.5) a door
-  behaves as with nothing new. The Board's button and the top clock still close the window when it is open
+  `new`). "N pending" keeps `out` while the day's "new" is 0 and takes `new` when it is not; **[v6 fix: A10 —
+  replaces "each clock takes `new` when its day or week has anything new", which read as every clock]** the two
+  clocks that stand for more than one heading — Edit Schedule's top clock and History in the Scheduler Board's
+  bar — take `new` when their week or day has anything new and `all` when not; **a day's own History clock always
+  takes `all`**, as the table says, and so does the clock on View-only Sched's issued face. Where a number cannot
+  be worked out (§5.5) a door behaves as with nothing new. The Board's button and the top clock still close the window when it is open
   (`ui/changesopen.ts toggleChanges`, unchanged).
 - The button moves from `win-foot` to the head of the list on the "New to you" tab and takes its number from the
   same list it sits on. It does not scroll away with a long list (D4047's reason: "people might not have time to
   see all the changes" — the press must be reachable without reading to the end; **[v6: D4293 T12]** his rule:
   "Mark 14 as seen" stays at the top while all 14 changes scroll). It is drawn only while N > 0; at 0 the tab shows
   its empty line ("Nothing new to you on Tuesday.") and no button (**[v6: D4293 T10]** his rule — and since D4290
-  no count or clock opens on that empty tab; a person reaches it only by tapping the tab).
+  no count or clock opens on that empty tab. **[v6 fix: O12 — replaces "a person reaches it only by tapping the
+  tab"]** A person still sees the empty line three ways: by tapping the tab, straight after pressing "Mark N as
+  seen" while the window stays open, and by picking another day in the window's day picker).
 - Its reach: the lines the list showed, up to the position it was drawn from (§5.2), plus the meeting exception
   (§3.2, D4209) **[v6: D4291]** and a person's printed change on the other days that print it (§4.3). The button
   names this list's number even where the press also settles a meeting, or a person's change, on another day.
@@ -1426,9 +1775,11 @@ number on the clock tells you which list will open; on the Board the History but
   confirmation (the app adds no "Marked seen · Undo" note; none is ruled).
 - Members: the same door and the same button, for their own view (D170's reading, unchanged). View-only Sched's
   issued face has the History clock alone, so no count to tap there (D4200).
-- A day past its two weeks: no count, so the door is the History clock — **[v6: D4290 — replaces v5's "'New to
+- A day past its two weeks: no "N new", so the door is the History clock — **[v6: D4290 — replaces v5's "'New to
   you' is empty and shows no button" as what the door shows]** it opens "All changes", on "Affects schedule" on
-  Edit Schedule and the Board (D4198; drawing `old`).
+  Edit Schedule and the Board (D4198; drawing `old`). **[v6 fix: Q1, D4299]** Where such a day is published
+  and changes still wait to go out, "N pending" stands there instead, with no gold dot, and its tap opens "To go
+  out" — `doorTab` needs nothing new for it: with nothing new, "N pending" already opens `out`.
 
 **What it narrows — [v6: D4290; replaces v5's paragraph and its `open.md` O1].** D4047 and D170 on the button's
 words and place. D99 and D100 only while the gold dot shows — then "N pending" opens "New to you" first; without
@@ -1660,3 +2011,47 @@ The older rows, on top of §13 and §17:
 | D4210 P6 | the short OIL line | shortens the notice only; "To go out" keeps the people (D4294) |
 | D4204 | "Affects schedule · Everything" | the view holds until the window closes and its number counts the view; three more kinds named (D4293 T8, T9) |
 | D4203 | the calendar notes' simpler history | one save that rewords and moves; the moved line's dates (D4293 T11, T14) |
+
+## 19. What the two blind reads changed — the mend of 20 Dec 26 (new)
+
+The reads: `raptor-port/docs/superpowers/briefs/2026-12-20-draft-count-design-v6-read-opus.md` (O1–O12) and
+`…-read-astra.md` (A1–A10). "Left to H" means listed, unmended, in §9's "Known faults". No finding was judged
+wrong. The host confirmed O1, O5, O6, O8, O9, O11, A6, A7 and A9 in the code; what this pass re-read is marked
+"checked by the reader and here" where it stands.
+
+| Finding | What it was | Outcome | Here | Build plan |
+|---|---|---|---|---|
+| O1 | a posting to an overseas squadron set ahead never becomes "new" | fixed for comparison — the run counts as the setter's change; H half left to H | §4.3, §5.1 | step 4b |
+| O2 | row 15's rule too wide: a day marked, taken back, changed, put out again read nothing | fixed — and now his rule (Q2 A, D4306); H half left to H | §4.3, §3.2, §3.3, §5.2, §5.3 | steps 3, 4, 4b |
+| O3 | nothing says who may write the shared record | fixed — four tests at the gate | §5.1, §3.4 property 17 | steps 4, 4a |
+| O4 | "both edits stay in All changes" had no writer | fixed — an entry per change per day; the list of owed changes | §6 | step 6a |
+| O5 | the late notice had no defined writer | fixed — the app, once, to the week's squadron, in the changer's name | §6 | step 6a part 1 |
+| O6 | branch H miscounts an Undo or Redo of a publish | left to H | §9 | Branch H |
+| O7 | numbers did change before the gate | fixed — the two exemptions; the old-week row moved to part 2 | — | the order of work; steps 5a, 6a, 8 |
+| O8 | the cut-off save and the reset erase "who last changed" | fixed — both carry it through | §6 | step 6a part 1 |
+| O9 | a man now in another squadron | fixed for comparison — readable where an issue lists him, cleared only when no squadron needs it; H half left to H | §5.1, §5.5 | step 4b |
+| O10 | review marks | fixed | — | steps 5, 6a part 1, Branch H |
+| O11 | `faceParts` must not copy `faceWords`' matching | fixed — one for one, duplicates kept | §4.3 | step 2b |
+| O12 | how a person reaches the empty "New to you" | fixed | §14 | step 5a part 2 |
+| A1 | history cannot say who was printed when a change happened | left to H (comparison already keeps the day's issue with its people) | §9 | Branch H |
+| A2 | a press could clear a save the list never held | fixed — the store's own numbering; the press merges; the refresh reads every source | §3.2, §5.1, §5.2, §5.4 | steps 0, 3, 4 |
+| A3 | an unrelated press on a draft could swallow an unseen CAT | fixed by Q2's rule — a second position per day; H half left to H | §4.3, §5.2 | steps 3, 4b |
+| A4 | posting lines are not enough | comparison half fixed (the setter's name; named or crowd on the day's issue; a version only where a date's print changes); H half left to H | §4.3, §5.1 | step 4b |
+| A5 | rebuilding an issued amendment's lines from two snapshots loses evidence | fixed by dropping it — no screen lists those lines | §7 | step 2b |
+| A6 | identical warning words can hide a changed warning | fixed with O11 | §4.3 | step 2b |
+| A7 | closed weeks lose OIL changes; step 6b's blanket "0 pending" | fixed with O4 and O5; "pending" for changed worked times left as today | §6, §0, §4 | steps 6a, 6b |
+| A8 | comparison loses an earlier move | fixed — an input's days are boxes of their own; a deletion on the last days covered; H half left to H | §3.1, §3.2, §3.3, §5.3 | step 3 |
+| A9 | the seen row's owner must be enforced on both branches | fixed — before any role, on either branch | §5.2 | step 4a |
+| A10 | "no bookmark means zero" against T5; every clock sent to "New to you" | fixed | §4.2, §14 | steps 3, 5a |
+| Rows 14, 5 | per-mark clearing; the one stored entry | stand — both readers; moved out of the open table | §4.3 | — |
+| Row 15 | → Q2 | his rule (D4306) | §4.3 | step 3 |
+| Row 4h | the cheaper way to know the issue last marked | fails — both readers; left to H | §9 | Branch H |
+| Q1 | an old published day with changes that never went out | his rule (D4299) — "N pending" stays | §8, §14 | step 5a part 2 |
+
+**Where the design grew, and what each addition buys.** (1) A second position per day in the person's row — it
+is what makes his Q2 rule hold when she presses on a draft in between. (2) An input's days held as boxes of their
+own — his R34 and R17 beside D4163. (3) The list of owed OIL changes in the `rules` record — two changes, or a
+put-back, reaching a week nobody had open, each named for the person who made it. (4) One field on a posting's
+record — the posting's setter — so a posting that takes effect later is his change. (5) The save's own number on
+each history line. Everything else replaces a rule of the same size. Asked of each: no smaller shape was found
+that keeps the ruling it serves.

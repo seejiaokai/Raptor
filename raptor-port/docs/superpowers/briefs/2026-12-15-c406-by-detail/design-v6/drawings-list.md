@@ -26,6 +26,11 @@
 > (**checked, v6**, by reading `index.html`); the pictures themselves were not opened one by one in this pass.
 > Sections cited are `design.md`'s. The case tables below are v5's lists of what each drawing had to show, kept
 > whole; a row round 14 changed is marked **[v6]**.
+>
+> **Mended on 20 Dec 26 after the two blind reads of design v6, and for his answers Q1 A and Q2 A of the same day
+> (D4299 and D4306).** Nothing the mend adds puts a new PART on screen: each case it adds uses a heading or
+> a line already on an approved picture, and the last section says which. Rows changed are marked **[v6 fix]**.
+> The pictures were not opened in the mend either.
 
 ## Rules for every drawing
 
@@ -72,7 +77,7 @@ changes"; the button's words, number and place; no button in the window's foot.
 | i | A meeting that covers two days | Tuesday lists only SODB's start: "Mark 1 as seen". After the press Tuesday's and Wednesday's headings are both clear; another change on Wednesday keeps its dot |
 | j | Phone fit | The bottom panel with its rows — the title bar, the "History on" hint, the tabs, the day picker, "Group by", the button — at the narrowest phone, with one line of the list still in sight |
 | k | A member | View-only Sched's working draft: the same door and button. Its issued face: the History clock alone, nothing to tap but History |
-| l | A week more than two weeks old | The History clock alone — **[v6: D4290 — replaces "'New to you' empty, no button"]** it opens "All changes" on "Affects schedule" (`old`) |
+| l | A week more than two weeks old | The History clock alone — **[v6: D4290 — replaces "'New to you' empty, no button"]** it opens "All changes" on "Affects schedule" (`old`). **[v6 fix: Q1, D4299]** Where such a day is published and changes never went out, the heading reads "N pending" instead — no gold dot — and its tap opens "To go out": the heading and door of (e), `own-a`; no new part |
 | m | Scrolling marks nothing | Tuesday scrolled past, the window opened and closed without pressing: "2 new" and both gold dots still there |
 
 Must not show: a separate read button or a lone tick beside the count; any button in the window's foot; a message
@@ -128,7 +133,7 @@ What is new: one line per change instead of one per edit; lines that open; rows 
 | f | A wave's lines | Two in-time lines changed (2 lines); one added; one removed; the same lines reordered (1 line) |
 | g | A moved meeting | The day left ("moved to Thu") and the day reached (the move and Hex's remark), with "Planning was on Tue 14 Jul" under the earlier entries |
 | h | "N pending" in front | Heading "2 pending" with the gold dot; "New to you" 3 lines; "Mark 3 as seen" |
-| i | No number | A day whose number cannot be worked out, and a day more than two weeks old: the History clock alone — never a guessed number |
+| i | No number | A day whose number cannot be worked out, and a day more than two weeks old: the History clock alone — never a guessed number (**[v6 fix: Q1]** "N pending" still stands on such a day where changes never went out; it is not a guessed number) |
 | j | "Group by: Item / Who" | The same list both ways |
 
 ## 4. An amendment withdrawn after you had marked it seen (D4292; design §4.2) — approved, DR4
@@ -181,6 +186,7 @@ counts above 1 for one day.
 | i2 | **[v6: D4291]** A day that shows more — words only on the page, no picture | Thursday also shows Ranger's SXO, or a SANS posting that starts that day: Thursday keeps its gold dot after Tuesday's press. Its line is drawing (c)'s line (`sxo`) with the marks still new to you; no new part |
 | j | After the amendment goes out, unseen | "1 new" for the CAT; nothing for the brief time or the warnings |
 | k | Back to a draft | Hex returns Tuesday to draft before you look: nothing for the CAT |
+| k2 | **[v6 fix: Q2, D4306]** Put out again — words only, no picture | You had marked the day seen with Ranger as CAT C; Hex takes it back, makes him CAT B and puts it out again: "1 new" for the CAT, the heading and line of (j) (`cat-after`); no new part. A day that never went out with him shows nothing for a change made beforehand |
 | l | Who changed the brief time (**[v6: D4293 T7]** his rule) | The line with "Hex · 09:12" beside it (`brief-by`) — what is built; and without a name or time (`brief-anon`) — what shows where who and when are not known |
 
 Must not show: a gold dot, NEW or a "New to you" line for the brief time or a kept warning; a count for a ring or a
@@ -240,6 +246,20 @@ Round 14 added these to what a person sees; each is already on an approved pictu
 | No button when nothing is new; the button in sight on a long list (D4293 T10, T12) | `draft-quiet`, `pub-clear`, `long` |
 | A moved note's dates; one save that rewords and moves (D4293 T14, T11) | `note-mon`, `note-wed` |
 | The short OIL form keeps "To go out" (D4294) | `short-out` — approved |
+
+**[v6 fix] And what the mend after the blind reads added — each on an approved picture's own parts:**
+
+| The mend | Why no new drawing |
+|---|---|
+| An old published day keeps "N pending", no dot, opening "To go out" (Q1, D4299) | the heading and door of `own-a` |
+| A day marked seen, taken back, a CAT changed, put out again: "1 new" (Q2, D4306) | the heading and line of `cat-after` |
+| A posting that takes effect later reads "posted out" in its setter's name (O1) | `posted`'s line, with the who-and-when row every line has |
+| Warnings worded alike are matched one for one (O11, A6) | `warnings`' three endings; one more line of the same kind |
+| Hex's earlier move still shows on the day it left after your own move; Friday's line opens to the remark and both moves (A8) | `move-left`, `move-in`, a line opened as on `edits` |
+| A meeting moved and then deleted reads on the last day it covered (A8) | the window's own "deleted" line |
+| An OIL setting put back leaves its own entry, with no second clearing notice (O4) | `oil-line-mockup-spec.md` picture 11 is described as showing both changes of the setting — **to be confirmed against the picture when step 6a is built; if the put-back's line needs a word the picture does not show, it is drawn and shown to him first** |
+| The late OIL entry names who changed the setting and his time (O5) | `oil-later` |
+| A Logic change that moves a worked time and not the credit stays "1 pending" (A7) | today's line; its fuller words are another job's (D2054, [WARN-WORDS-STANDALONE]) |
 
 If the build needs a word, a mark or a state that none of these shows, it is drawn and shown to him first (D1625,
 D2441). The pictures the fresh Fable's review asked to be corrected before he answered (`meet-other`, `scroll`,

@@ -16,6 +16,11 @@
 > `short-draft`, `short-unsigned`, `short-pub`, `short-out` (matched to the numbered cases below by the page's
 > captions — **checked, v6**, in `index.html`; the pictures were not opened one by one in this pass).
 
+> **Mended on 20 Dec 26 after the two blind reads of design v6** (findings O4, O5, O8, A7 — `design.md` §6, §19).
+> No picture changes. Three lines below say more exactly what the build is held to, each marked **[v6 fix]**: who
+> writes the entry that arrives late (picture 9), the put-back's own entry (picture 11), and "pending" where only a
+> worked time moved (picture 8).
+
 > **v5 supersedes v4's spec for round 13** (D4201, D4204, D4210). What changed: the button on every picture is "Mark
 > 1 as seen" at the top of "New to you", never "Mark all as seen" at the foot, and the count is the way in — a tap on
 > "1 new" or "1 pending" opens "New to you" (D4201); the short form is now his rule for the case where the fuller
@@ -83,16 +88,28 @@ check, not two (D4191: "the one daily OIL line includes that notice").
 8. **Sign-offs cleared, nobody's OIL changed.** A Logic change that blanks the boxes of a day where what people earn
    stays the same: the clearing notice alone under "All changes", not NEW; the heading shows no count for it (the
    History button, or whatever else the day has). **[v5: D4210 P7]** Now his rule, no longer a smaller point.
+   **[v6 fix: A7]** "No count for it" is of "new". On a published day the app goes on counting "1 pending", as it
+   does today, where the change moved a person's worked times though not what he earns (Default rally: a crew's
+   start 10:00 → 10:30, still a full day — D2044, D2054); the fuller words of that pending line are another
+   job's (D2054).
 9. **Written when the week is next opened.** Nobody had the week open when Hex changed the setting. Saber opens it
    the next morning: the line and the notice are there, name Hex and carry the time HE changed the setting, not the
-   time she opened the week.
+   time she opened the week. **[v6 fix: O5]** The app writes them, once, into that week's own squadron, whoever of
+   that squadron opens it first — a member as well as an admin; a second person opening at the same moment adds
+   nothing; a visitor from another squadron writes nothing (`design.md` §6, "The late entries"). **[v6 fix: O4]**
+   If Saber herself changed the same setting after Hex and before the week was opened, Hex's entry still names
+   Hex and hers names her.
 10. **Many people.** Twelve people change at once: how the line stays short — the first few names, then "and 9 more",
     opening to all twelve. On a phone the opened list scrolls inside the window; nothing is cut off without a way to
     reach it.
 11. **Put back before she looks — settled: nothing new.** Hex lowers the setting, then restores it before Saber
     looks. Ranger's and Pike's OIL and the four names are as she saw them. The heading shows no count for it. "All
     changes" shows both changes of the setting and the one clearing notice from the first — none NEW; the names
-    coming back writes no second notice. (v3 drew this only "if he picks B"; he picked A.)
+    coming back writes no second notice. (v3 drew this only "if he picks B"; he picked A.) **[v6 fix: O4]** The
+    second change needs an entry of its own to be shown at all: the put-back's is the earnings change alone, with
+    no clearing notice — picture 7's line. The same two entries appear, in Hex's name and at his times, when the
+    week was closed for both changes and is opened afterwards. If the approved picture's second line reads
+    otherwise, the picture wins and the difference is named to him (D1424).
 12. **If the fuller line is dropped — [v6: D4294; replaces v5's picture 12, whose short form had no list of people
     anywhere].** The short form shortens the notice only:
     - **"New to you" and "All changes"** (`short-draft`, `short-pub`): the count is the same — "1 new", "1 pending"
@@ -152,7 +169,8 @@ so:
 ## Checks — made by the ordering chat before he saw it; now what the build is checked against (v6)
 
 - Every number on the page against `design.md` §6 and §4.1: 1 new, never 5; 1 pending only on a day that has gone
-  out and only where what people earn changed; 0 after a put-back; 0 where only boxes cleared.
+  out and only where what people earn changed; 0 after a put-back; 0 where only boxes cleared. **[v6 fix: A7]**
+  Those are this page's cases; outside them "pending" also stays 1, as today, where only a worked time moved.
 - No picture anywhere shows a sign-off box counted, dotted or marked NEW.
 - **[v5: D4201]** Every button on the page reads "Mark 1 as seen" and sits above the list; every way into the window
   on the page is a tap on the count or on the History clock.
