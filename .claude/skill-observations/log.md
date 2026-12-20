@@ -3731,3 +3731,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** The builder ran seven related files, all green. The host's full run then found an older test that could not load, because it cuts a block out of the source by its exact text and new lines now stood inside that block. The small fix order then told the builder exactly where to put the moved check; that place asked each window too late and lost a case the first version had caught. The host found it only by reading the change, since every named test passed.
 **Suggested improvement:** In an order that edits code other tests read as text, have the builder search the tests for text cut out of each function it changes and run those files too. In a fix order that moves working code, state what must still hold (here: a trip during another window's close is reported) and let the builder choose the place, with a test for that property first.
 **Principle:** Order the property, not the line. A precise placement instruction carries the author's mistake straight into green tests.
+
+### Observation 1590: a test run whose name filter matched nothing reported a pass
+
+**Status:** OPEN
+**Date:** 20 Dec 2026
+**Session context:** [DB-LIMITS-TEST] fix round 5, the host's browser runs (chat 497); numbered past every branch's highest
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** running a chosen part of a test file, and reading its result
+
+**Issue:** The host split a slow browser test file into four groups by a name pattern. A quoting layer ate the pattern's backslash in two groups, so they matched no test; the runner still printed "pass 1, fail 0" (the file itself) and exited 0. Twelve of the 24 tests had not run. Only the half-second duration gave it away.
+**Suggested improvement:** Add to the gate: when tests are chosen by a filter, count the named tests that ran and compare with the number expected; a group that ran none is a failure. Put the check in the script, not in the reader's eye, and keep the pattern free of characters a shell can eat.
+**Principle:** "Nothing failed" is not "it passed". A check must prove it ran something before its result counts.
