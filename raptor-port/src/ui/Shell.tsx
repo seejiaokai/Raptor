@@ -723,7 +723,7 @@ export function Shell() {
       <section className={'page' + (page === 'tracker' ? ' on' : trEver ? ' doze' : '')} id="page-tracker">
         {/* the same claw while the Tracker's download arrives and its chart is first drawn — its engine draws the chart
             just after the page appears, so the claw waits for the chart, or the page's "no course yet" (D1611, ui/pageclaw.ts) */}
-        {(page === 'tracker' || trEver) && <DownloadedPage page="tracker" name="the Tracker" download={TrackerPage} active={page === 'tracker'} until="#page-tracker #board *, #trk-nocourse" />}
+        {(page === 'tracker' || trEver) && <DownloadedPage page="tracker" name="the Tracker" download={TrackerPage} active={page === 'tracker'} until='#page-tracker #board *, #page-tracker [data-testid="trk-nocourse"]' />}
       </section>
       <section className={'page' + (page === 'help' ? ' on' : '')} id="page-help">
         {page === 'help' && <HelpPage />}

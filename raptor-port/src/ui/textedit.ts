@@ -595,7 +595,9 @@ export function routeKeyDown(e: KeyboardEvent) {
      global escape hatch (ref 4201), lost in the port. Inside a text field
      Escape keeps its restore-the-text meaning below. */
   if (!tx) {
-    if (e.key === 'Escape' && view.ARM) { view.disarmSlot(); notify() }
+    if (e.key === 'Escape' && view.ARM) {
+      view.disarmSlot(); notify()
+    }
     return
   }
   /* Enter commits a one-line text field instead of inserting a line break;

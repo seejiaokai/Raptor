@@ -9,6 +9,7 @@ import { bellLit, clearBell, INPVIEW, setInpView, setInpMode, setCalMonth, askSa
 import { HOOKS } from '../engine/hooks'
 import { globalUndo, globalRedo, undoState } from '../undo'
 import { editingText } from './textedit'
+import { sheetVersion } from './sheetfocus'
 import { oilUndoBoundary } from './oilmode'
 import { accessAlert, waitingCount } from '../state/accounts'
 import { bugAlert, unseenReports } from '../state/reports'
@@ -43,7 +44,26 @@ export function toggleFastSync(): void { FASTSYNC = !FASTSYNC; notify() }
 /* (open or not, and under which bell: ui/pops.ts BELLLIST / BELLAT — with every other window's flag, so a sign-out
    closes it) */
 export const bellListOpen = (): boolean => BELLLIST
-export function closeBellList(): void { if (BELLLIST) { setBellList(false); notify() } }
+/* A page redraw can put the old value back before the editor reads it (chat 481, 20 Dec 26). */
+let bellVersion = 0
+const bellListeners = new Set<() => void>()
+const getBellVersion = () => bellVersion
+function subscribeBell(fn: () => void) {
+  bellListeners.add(fn)
+  return () => { bellListeners.delete(fn) }
+}
+export function useBellVersion() {
+  return useSyncExternalStore(subscribeBell, getBellVersion, getBellVersion)
+}
+function updateBellList(open: boolean, at = ''): void {
+  setBellList(open, at)
+  bellVersion++
+  bellListeners.forEach(fn => fn())
+}
+export function closeBellList(): void {
+  if (BELLLIST) updateBellList(false)
+}
+export let sheetsAtBellOpen = 0
 export function bellOn(): boolean {
   const mine = me()
   return bellLit() || bugAlert() || (mine ? oilPendingFor(mine).length > 0 || unreadFor(mine) > 0 : false) || accessAlert()
@@ -81,8 +101,8 @@ export function bellTap(from?: HTMLElement | null): void {
   }
   /* the view's own alert, as before */
   if (bellLit()) { clearBell(); HOOKS.toast('Notifications cleared'); notify(); return }
-  setBellList(!BELLLIST, from && from.id ? from.id : '')
-  notify()
+  if (!BELLLIST) sheetsAtBellOpen = sheetVersion()
+  updateBellList(!BELLLIST, from?.id)
 }
 /* a tap on a line: the input's own window — or, where it has since been deleted, the words; either way that line is read */
 export function openNotice(n: Notice): void {
