@@ -936,3 +936,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** The order listed every case and an invariant, and the builder met them all, yet two blind readers then broke copies of the function about 65 ways and some 39 passed every test: the coverage test asked that each address have an answer, never the right one, and where a line points was hardly asserted. Three more faults came from ties (equal choices settled by hidden ids or by walk order), which no listed case named. Making the readers' four copies also took over two minutes, because each carried thousands of old walk scripts no reader needed.
 **Suggested improvement:** In the order for a function others will count on, add: a hand-written table of expected answers; every returned field asserted once per kind of result; a list of deliberate breaks the builder must show are caught; for each "choose one of several equal" step, the rule for the tie and a test that the answer is the same both ways and under shuffled ids. For blind copies, leave out folders of old scripts and pictures.
 **Principle:** A test suite is judged by what it catches when the code is wrong; ask for that proof in the order, not in the review.
+
+### Observation 1592: Fixes that set tie rules case by case bring the fault back; ask for the property, not the cases
+
+**Status:** OPEN
+**Date:** 2026-12-21
+**Session context:** [DRAFT-COUNT-HANDOVER] step 1, the fix round (chat 504); numbered past the open branches' logs
+**Skill:** writing-plans
+**Type:** open-source
+**Phase/Area:** a fix order for a function that pairs equal things
+
+**Issue:** The fix order answered each read's example with its own tie rule (prefer the same cell, then the same place, then the earliest row). The builder met every example, 110 deliberate breaks were caught and 13,000 random days agreed on the number, yet three blind readers each found the same faults one step further out: the number was right and the line named a place nobody had touched. The host's random check compared only the number, never whether a named place had changed.
+**Suggested improvement:** In a fix order for matching code, state the properties first (fewest results; same both ways; no hidden id; no result names an unchanged place) and make each one a random test before any example; give the examples second. A host's random probe checks every property, not the count alone.
+**Principle:** When several answers tie, test what must be true of every answer; examples only show the ties someone already met.
