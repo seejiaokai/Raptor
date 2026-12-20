@@ -204,6 +204,8 @@ Tests first:
 
 ## THE GATE — nothing below starts until all three are true
 
+**[20 Dec 26] HIS ANSWER (20 Dec 26, to chat 493): *"run the speed trial first, as recommended"* — N1 goes first in round 1, straight after his sitting for the first look; it was in round 2.** Step 3 serves only the branch where N1 passes: do not start it before N1's result.
+
 1. Try N1 has passed and its storage shape (S1 or S2, §5.1) is chosen from its numbers. **[v4: D4198]** The clearing
    time is his: two weeks after the week ends.
 2. He has been told N1's save and open times and has not dropped "new" (D4162).
