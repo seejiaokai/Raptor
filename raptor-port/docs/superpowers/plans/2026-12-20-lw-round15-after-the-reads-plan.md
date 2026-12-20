@@ -18,6 +18,13 @@
 > beside the posting tests, stage 1, and `dragwords-keeper.test.tsx`, stage 2). With it `routes` 8/8, `dragwords-guard` 4/4, `dragblocked` 46/47 (N16 `press`).
 > **(c) read file by file; the design holds.** Put right while building: `postingSame` and `wordsMayGoOn` go ABOVE the doc comments of `setPostOut` and
 > `setRemarksOn`, which the trial cut off from their functions; the comments naming `dragwords-rollcall.test.tsx` name `dragwords-keeper.test.tsx`.
+> **STAGE 4 TAKES ONE MORE CASE (from chat 488's walk, 20 Dec 26; the host read the code, no test yet).** On the Leave War open a person's window, open the bell, press
+> "N inputs need an OIL answer": the OIL list opens over the person's window, and Escape closes the person's window, the OLDER one. `escAbove` as planned does not cover it:
+> `ui/FloatWindow.tsx` keeps an Escape listener of its own and is in neither the Escape list nor `topSheet()`. So the rule needs a fourth reason: a floating window opened or
+> brought forward AFTER this sheet. The order must be what opened last (D2112, D4258), so section 10's item 6 (the Calendar opened BEFORE the drag window: "the floating window
+> first") is wrong as written and is put right by the same test: there the drag window goes first. Red first, both ways round, with the keys in the sheet and in neither; a home
+> in `ui/bell-escape.test.tsx` or `ui/escwindows.test.tsx`; both cases into G1-75 at phone and desktop width. Proof of the fault: `D:/raptor-work/488/w/p/p8c.mjs` part 2,
+> pictures `p8chost/j1b-after.png`, `j1b-esc1.png`. If `FloatWindow.tsx` or `floatwin.ts` must change, tell chat 488 first. The host reads this design before Astra builds it.
 > **His to answer before the stage that needs it** (section 8): question 4 decides stage 7. Questions 2 and 3 are built as recommended, as readings of D4240 and
 > D4276, and put to him with pictures. Question 1's grey button needs his look first (D1625). Question 5 is a job of its own.
 > **`ui/inputedit.tsx` stays untouched;** chat 488 changes it. The trial copy and its diff: `D:/r500-design` (`trial.diff`, `trial-out/`).
