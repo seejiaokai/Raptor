@@ -29,6 +29,11 @@
 > stage 7 is built; question 5 D4332, a job of its own, filed as [LW-GIVE-ASKS-FIRST]. The next paragraph is how it stood before.
 > **His to answer before the stage that needs it** (section 8): question 4 decides stage 7. Questions 2 and 3 are built as recommended, as readings of D4240 and
 > D4276, and put to him with pictures. Question 1's grey button needs his look first (D1625). Question 5 is a job of its own.
+> **STAGES 1 AND 2 ARE BUILT (chat 505, 21 Dec 26), each read whole by the host.** Section 5.2's "11 presses" are 13 with both posting buttons.
+> **STAGE 4'S DESIGN, READ AND CORRECTED BY THE HOST (chat 505; it wins over 3.5 and section 10's item 6).** The sheet also steps aside for a floating window that opened or came forward after it,
+> known by a turn number kept in `ui/winorder.ts`; one already up and not pressed since is under the sheet, and so is anything of the Escape list already up as the sheet opened. What the sheet remembers
+> is taken once for its life. **The trap:** `ui/FloatWindow.tsx` ignores Escape while the keys are in a box outside every floating window, so with the caret in the sheet's Remarks box the sheet would step
+> aside and nothing would close: a box inside a Leave War sheet (`.bidsheet`) must not count as one. After every press exactly one thing has closed, never none. Chat 488 told of both files.
 > **`ui/inputedit.tsx` stays untouched;** chat 488 changes it. The trial copy and its diff: `D:/r500-design` (`trial.diff`, `trial-out/`).
 
 Fresh Fable helper, designer and planner. **Model: Fable 5.2 (claude-fable-5-2). Thinking: extra**, as the host set it.
