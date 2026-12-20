@@ -1,5 +1,13 @@
 # The file map — where each source file lives and what it does
 
+20 Dec 26 on `claude/db-limits-test-398` (chat 492 — [DB-LIMITS-TEST], first look, fix round 4, part A).
+
+| File in `scripts/limits/` | What it does |
+|---|---|
+| `limits-approved.mjs` | Holds the approved fingerprints for both files that control the browser. Each part of `createGuard` has its own entry. |
+| `limits-approved.test.mjs` | Counts the parts independently and checks the text, order, line endings and refusals in both files. |
+| `astra1-fix3-456.test.mjs` | Checks that the live file's tests work with Windows line endings. |
+
 17 Dec 26 on `claude/db-limits-test-398` (chat 456 — [DB-LIMITS-TEST], first look, fix round 3). **New tests in `scripts/limits/`** — `limits-approved.test.mjs` checks each declaration against its approved text and tests the existing lists separately. `limits-window.test.mjs` checks which window closed during sign-in and what was saved. The four readers' proofs cover member account checks and indirect calls (`astra1-fix2-436.test.mjs`), the admin window closing during a member's sign-in (`astra-fix2-436.test.mjs`), indirect calls and sign-in retries (`fable-fix2-436.test.mjs`), and changes that could redirect a press (`security-fix2-436.test.mjs`). `index.js` runs all six.
 
 12 Dec 26 on `claude/checks-on-github-364` (chat 369 — [CHECKS-ON-GITHUB] stage 1, his D3500; plan `docs/superpowers/plans/2026-12-12-checks-on-github-plan.md` Revision 1). **New:** `../.github/workflows/breaks.yml` (the break tests, started by hand, across up to eight machines), `../.github/workflows/walk-trial.yml` (stage 3: one walk script run on GitHub, by hand), `scripts/ci/breaks-plan.mjs` + `.test.mjs` (the break tests dealt across GitHub's machines, and the one judge of a catch). **Changed:** `scripts/handpass/breaks.mjs` (the guard tests run unbroken first; a catch read from vitest's JSON report; `--json`, `--machine`), `../.github/workflows/deploy.yml` (the planner's tests in `build`).

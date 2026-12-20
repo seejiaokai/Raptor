@@ -313,7 +313,7 @@ ways — `LT_HOSTING_APP_ID` and the hosting config's own — which must agree).
 
 ### 2.4 The browser guard — `limits-guard` (A4)
 
-**Fix round 4, his D4245 (18 Dec 26):** the run-time guard (`createGuard`) and `keepProfile` may be opened in fix round 4 only, and only so the guard records once that it tripped and why and each window says whether it is still open — after both limits files are under approved text, with no change to what decides whether a request may pass, four readers and the real-browser tests (design: `D:/raptor-work/462/round4-design.md`).
+**Fix round 4, his D4245 (18 Dec 26):** the run-time guard (`createGuard`) and `keepProfile` may be opened in fix round 4 only, and only so the guard records once that it tripped and why and each window says whether it is still open — after part A has checked both limits files and every part of `createGuard`, with no change to what decides whether a request may pass, four readers and the real-browser tests (design: `raptor-port/docs/superpowers/plans/2026-12-17-db-limits-round4-design.md`).
 
 The only door to Microsoft's pages for all three profiles. Profiles run on Playwright's own Chromium with service
 workers blocked — **never an installed Edge or Chrome channel**, which can sign in silently with a Windows account (his

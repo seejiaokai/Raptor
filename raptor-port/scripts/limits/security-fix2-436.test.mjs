@@ -48,5 +48,5 @@ for(const [owner,line] of [
   ['observe','    {const run=p.maker.'+swatch+';await run.check()}'],
 ]) test('security-fix2-436 control refused in '+owner+': '+line.trim(),()=>{
   const {line:n,text}=plant(owner,line)
-  assert.ok(structure(file,text).includes(n))
+  assert.ok(structure(file,text,null).includes(n))
 })

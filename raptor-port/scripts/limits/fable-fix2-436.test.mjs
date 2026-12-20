@@ -62,7 +62,7 @@ for(const planted of ['await (0,observePages)(io,letter)','await (letter?observe
   const at=source.indexOf('\n',start)
   const line=source.slice(0,at).split('\n').length+1
   assert.deepEqual(structure(file,source),[],'control: the real file passes')
-  assert.ok(structure(file,source.slice(0,at)+'\n    await observePages(io,letter)'+source.slice(at)).includes(line),
+  assert.ok(structure(file,source.slice(0,at)+'\n    await observePages(io,letter)'+source.slice(at),null).includes(line),
     'control: the bare call is refused')
   assert.ok(structure(file,source.slice(0,at)+'\n    '+planted+source.slice(at)).includes(line),
     'a helper outside the ten named ones was called inside sessionLook and passed the structure check')
@@ -193,7 +193,7 @@ test('fable-fix2-436 V6 structure refuses these other spellings',()=>{
     const start=source.indexOf('async function '+owner+'(')
     const at=source.indexOf('\n',start)
     const line=source.slice(0,at).split('\n').length+1
-    if(!structure(file,source.slice(0,at)+'\n    '+planted+source.slice(at)).includes(line)) passed.push(owner+': '+planted)
+    if(!structure(file,source.slice(0,at)+'\n    '+planted+source.slice(at),null).includes(line)) passed.push(owner+': '+planted)
   }
   assert.deepEqual(passed,[])
 })

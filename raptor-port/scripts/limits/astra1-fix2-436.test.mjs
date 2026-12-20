@@ -77,7 +77,7 @@ for(const planted of ['await (0,helper)(page)','await new helper(page)','await h
   assert.ok(start>=0)
   const at=source.indexOf('\n',start)
   const line=source.slice(0,at).split('\n').length+1
-  assert.ok(structure(live,source.slice(0,at)+'\n    await helper(page)'+source.slice(at)).includes(line),
+  assert.ok(structure(live,source.slice(0,at)+'\n    await helper(page)'+source.slice(at),null).includes(line),
     'control: the direct call is refused')
   assert.ok(structure(live,source.slice(0,at)+'\n    '+planted+source.slice(at)).includes(line),planted+' passes')
 })
