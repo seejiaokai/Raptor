@@ -933,6 +933,44 @@ notes (filed, not fixed — D489): `decisionTells`' pairing check is dense and k
 name and the comments above `keepWords`, `fileDuty`, `requestLanding` and `_carriedDays` are stale; `BidPicker.tsx`
 cites D2031 beside D2030 for the same line.
 
+## The fourth fix round's and the join's four blind reads (D4128): what each found (chat 500, 20 Dec 26)
+
+**The seats (all four: refusals, a guard, and faults that came back):** two separate GPT-6.3 Astra sessions (Astra 1 the saved record; Astra 2 every
+route and every refusal), a fresh Fable (safety, lost work, the design) and a fresh Opus (who may act, his rulings, weakened tests: the security read),
+all at high thinking, each blind, on its own copy of `8bb369604b` (the app's code is the same at `cc2d8199e8`), fix rounds `c527339a29..3ca25fe61b`
+and the join with `049576c396`. Each gave its open read first, then read the host's list of past misses. GitHub's full run was green throughout on
+`cc2d8199e8` before they started. The host ran the 271 affected unit files once for the two Astras (280 matched, 6,574 passed, 0 failed), as their
+sandbox cannot take the PC's heavy turn. Every row below was reproduced by the host: the reader's failing test run on the branch. Briefs, reports,
+logs, and the list as it grew: `D:/raptor-work/500/` (`findings.md`, `reads/`, `t/`).
+
+**Verdicts:** both Astras HOLD; Opus: no access fault, no test weakened without a ruling; Fable: the core right, "forget the first press" and "kept by the
+close" wrong in shape.
+
+| # | Fault | Found by | Rulings |
+|---|---|---|---|
+| 1 | In a week whose saved copy cannot be read, the Inputs save refuses an approved leave's words and the drag window takes it as saved: ✕ closes and loses them, Move starts, Give FO and Refuse save half with a false "Nothing was saved" (filed before as [LW-DRAG-WINDOW-LEFTOVERS] (7), read only) | Astra 1, Astra 2, Opus | D4276, D4273, D4240, D4241, D4271 |
+| 2 | Auto-approve over days already bid, none approved: the words save all the same, with an Undo step | Astra 1, Astra 2 | D4240 |
+| 3 | The same Post in or Post out pressed again, nothing changed: the words save | Astra 1, Astra 2 | D4240 |
+| 4 | A posting gone through, then its words refused twice: the words can no longer be seen or copied | Astra 1, Astra 2 | D4276 |
+| 5 | ✕ or Escape with two other boxes filled and the words refused never closes (the roll-call's find 1) | chat 499, Astra 2, Fable | D4276 |
+| 6 | A member's remark and till over his refused bid on closed days go at ✕ with nothing saved, asked or said (older than fix round 4, by two readers' comparison) | Opus, Astra 2, Fable | D3349, D3613 |
+| 7 | Changes leaves out the remark, till and document lines of an approved leave that an approval extends | Astra 1 only | D263, D4240 |
+| 8 | A till date turned back on is lost when the approval joins a neighbour whose date is hidden | Astra 1 only | D953, D4240 |
+| 9 | Escape on the Tracker's question, over the bell's list, over a drag window: the window closes and saves; the question stays | Astra 2 only | D4258 |
+| 10 | Escape with the squadron list open over a drag window: both close and the words save | Astra 2 only | D4258 |
+| 11 | A file picked, the press refused, the drag replaced: the file stays stored with nothing pointing to it ([DOC-ONE-BUTTON]'s) | Astra 1 only | D3249, D3250 |
+| 12 | Copying the refused words: a click in the Remarks box cancels the first ✕, so it takes a third | Fable only | D4276 |
+
+Rows 1 to 12 all fail on this branch before the join too (`3ca25fe61b`): **the join brought in none of them.** Whether rows 1 to 5 and 7 to 10 are older
+than fix round 4 was not settled: the tests do not load on `c527339a29`.
+
+**His to decide, not faults:** ✕ and Escape pressed in turn never close (the note names the right press each time); a refused Logout after his other forms have
+closed; Delete beside a leave filed on Inputs. **Second passes:** nothing new from Astra 1, Astra 2 or Opus; the day's list's shared "could not be saved" line
+is still open on purpose (D4243).
+
+**Why no patch:** "a refused press saves nothing" and "no typed words are lost" have come back for the third round, so under D4128 a fresh Fable (extra
+thinking) rethinks the design before Astra fixes rows 1 to 10 and 12.
+
 ## Before the build — the faults found during it (for the record)
 
 - **Astra's HIGH (the blind Astra read of 1a–1c and fix B1, chat 413):** a group leave moved onto a day where two men
