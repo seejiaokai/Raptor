@@ -3718,3 +3718,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** The helper-starting tool's own description says to set the effort only when instructions ask, so a host that does not think of it gets the default level silently. The owner noticed ("we dont use fable on high usually?"), the helper was restarted, and he ruled that every helper's level is chosen per job (D4227). A Codex default can sit above the intended ceiling, so an unset run can also go too high.
 **Suggested improvement:** In the skill's "how to start a helper" step, add: set the thinking level on every call, chosen by the job's difficulty and risk, and name it in the brief; for Codex pass the reasoning effort on every run, resume included.
 **Principle:** A setting that defaults silently should be set explicitly every time; a default chosen by the tool is not a decision.
+
+### Observation 1584: a builder's own focused tests miss the older tests that cut source text; the order should have it search for them
+
+**Status:** OPEN
+**Date:** 20 Dec 2026
+**Session context:** [DB-LIMITS-TEST] fix round 4, part B (chat 492); numbered past every branch's highest
+**Skill:** writing-plans
+**Type:** open-source
+**Phase/Area:** the work order's test list and its exact-placement instructions
+
+**Issue:** The builder ran seven related files, all green. The host's full run then found an older test that could not load, because it cuts a block out of the source by its exact text and new lines now stood inside that block. The small fix order then told the builder exactly where to put the moved check; that place asked each window too late and lost a case the first version had caught. The host found it only by reading the change, since every named test passed.
+**Suggested improvement:** In an order that edits code other tests read as text, have the builder search the tests for text cut out of each function it changes and run those files too. In a fix order that moves working code, state what must still hold (here: a trip during another window's close is reported) and let the builder choose the place, with a test for that property first.
+**Principle:** Order the property, not the line. A precise placement instruction carries the author's mistake straight into green tests.

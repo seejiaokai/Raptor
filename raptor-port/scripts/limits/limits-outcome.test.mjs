@@ -298,3 +298,29 @@ test('Case 5 a new trip while closing follows DONE and sets exit 1, an earlier t
     assert.deepEqual([lines,process.exitCode],timing==='never'?[[done],0]:[timing==='before'?[failed]:[done,failed],1])
   }
 })
+
+for(const [closing,tripped] of [['A','B'],['B','A']])
+test('Case 5 '+tripped+' trips while '+closing+' closes',async()=>{
+  const src=readFileSync(new URL('./limits-live.mjs',import.meta.url),'utf8')
+  const body=src.slice(src.indexOf('async function command(argv)'),src.indexOf('// 6b records'))
+    .replaceAll('await import(','await fixture(').replace('if(import.meta.main)','if(true)')
+    .replace('Promise.resolve().then(()=>command','return Promise.resolve().then(()=>command')
+  const lines=[],process={argv:['node','test','signin','A']},noop=()=>{}
+  const io={signinOption:noop,profileIO:noop},codes={},closes=[]
+  await runInNewContext('(async()=>{'+body+'})()',{
+    process,need,Refusal,after,outcome,log:line=>lines.push(line),personalSteps:['signin'],visits:['signin'],
+    practiceStore:()=>({get:noop}),diskInputs:noop,liveIO:(_,profiles)=>Object.assign(io,{profiles}),
+    profileAt:(_,a)=>io.profiles.get(a),profileFolder:noop,localRemoval:()=>({}),waitForOwner:noop,
+    fixture:()=>({openProfile:(_,letter)=>({letter,failed:()=>codes[letter],async close(){
+      await Promise.resolve()
+      if(letter===closing) codes[tripped]='UNROUTED'
+      closes.push(letter)
+    }})}),
+    async visit(_,profiles,op,a,open) {
+      await open('A')
+      await open('B')
+    }
+  })
+  assert.deepEqual(closes,['A','B'])
+  assert.deepEqual([lines,process.exitCode],[['DONE OK A 0 results/','FAILED UNROUTED '+tripped+' 0 results/'],1])
+})

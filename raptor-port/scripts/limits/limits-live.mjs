@@ -940,11 +940,18 @@ async function command(argv) {
   io.closeFailures=closeFailures
   const close=async(final=false)=>{
     const first=closeFailures.length
-    for(const a of ['A','B','C']) {
+    const letters=['A','B','C']
+    // Any guard can trip while another window closes, even after its own window closed.
+    const sound=final?letters.map(a=>profileAt(io,a)).filter(handle=>handle&&!handle.failed?.()):[]
+    for(const a of letters) {
       const handle=profileAt(io,a)
       if(!handle) continue
       await after(()=>handle.close(),a,closeFailures)
       profiles.delete(a)
+    }
+    for(const handle of sound) {
+      const code=handle.failed?.()
+      if(code) closeFailures.push(Object.assign(new Refusal(code,handle.letter),{status:'FAILED'}))
     }
     // Removal can proceed only once every open profile has closed.
     if(!final&&closeFailures.length>first) throw closeFailures.splice(first,1).at(0)
@@ -1086,11 +1093,7 @@ async function command(argv) {
     }
     throw error
   } finally {
-    // A guard that trips while its own window closes can be asked at no later moment.
-    const sound=[...profiles.values()].filter(handle=>!handle.failed?.())
     await close(true)
-    for(const handle of sound) if(handle.failed?.())
-      closeFailures.push(Object.assign(new Refusal(handle.failed?.(),handle.letter),{status:'FAILED'}))
     if(closeFailures.length) {
       if(typeof refused==='object') refused.later.push(...closeFailures)
       else if(refused) {
