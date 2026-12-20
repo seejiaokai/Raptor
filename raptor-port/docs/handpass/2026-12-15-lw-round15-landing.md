@@ -187,6 +187,371 @@ THE THING: a refused bid that new leave replaces (and the leave that replaces it
 13. **The bell's "refused" line opens a day now showing the new leave.** This matches D4098; noted for the walk's eye only.
 
 
+## The roll-call, part two: fix rounds 3 and 4, and the join with main (chat 499, 20 Dec 26)
+
+The job's rulings since the first list: D4240, D4241, D4242, D4271 to D4276; main's D4258 meets them at the join.
+**The host's check:** find 1 PROVED by a failing test (✕ and Escape, four rounds each, never close; a tap on another day
+closes on the second press, as ruled). Find 3 PROVED as built for Move, ruled by nothing: a question for him. The causes
+given for finds 2 and 5 agree with the code, not yet run. Every other line is the helper's reading. The proof:
+`D:/raptor-work/499/mk-proof.mjs`.
+
+> Host's note (chat 499, 20 Dec 26): drafted by a fresh Opus helper, reading only; "chat 497" below means chat 499. The host has read the code behind finds 1, 2 and 5 and agrees with the cause given; none is yet run.
+
+### Roll-call additions, chat 497, HEAD 4d1a60d7a3 (working tree: only the two test files are modified)
+
+**Basis**
+- Reading only. No build, test, browser or server was run, and no find below is reproduced.
+- Every file and the main functions named below were checked to exist at HEAD.
+- Paths are under `raptor-port/src/` unless they start with `e2e/`.
+- NOT read:
+  - fix round 4 plan: the end of section 5, and sections 6 to 8
+  - the full diffs of the round 3 and round 4 commits (I read the resulting files)
+  - D4242 tests: I listed the files, not their bodies
+
+**Short names**
+- SS = `leavewar/ui/SelectSheet.tsx` (the drag window); BP = `leavewar/ui/BidPicker.tsx` (one-day window); DL = `leavewar/ui/DayList.tsx`; CN = `leavewar/ui/ClosedNoteSheet.tsx`; AP = `leavewar/ui/ApprovalsPage.tsx`
+- "words" = remark, till tick and added files together
+- "boxes" = what the Discard card counts
+
+**The three that matter most** (detail in part 5)
+1. With two or more other boxes filled AND the save of his words refused, ✕ and Escape look as if they can never close the drag window.
+2. The one-day window and the closed-day window lose refused words with nothing said.
+3. A finishing press or Move in the drag window drops a half-filled Grant OIL or Duration with no question.
+
+---
+
+### 0. Corrections to the existing sheet, by row
+
+| Row | What changed | Corrected cell |
+|---|---|---|
+| 2 (one-day window) | D4242 | The "kept pending" reason no longer says "He posted out on ..." for a posting that has not RUN. `leavewar/sync.ts postingOutWhy` returns null until he is a deleted man. |
+| 3 (drag window) | Sheet says "Not marked closeOnSignOut" | Now marked: `<Sheet testid="select-sheet" ... closeMayStay modal={false} count lost goesAt="restore" closeOnSignOut>`. Also painted there: grey note `sel-blocked`, Delete's question `sel-note`. |
+| 5 (day's list) | A clearing step was added | Its LEAVE_WORDS_REFUSED line now clears when the same words save (DL, `LeaveWords onSaved`). Still one line for the whole list, not one per entry. |
+| 6, 23, doors "Auto-approve", "Approved back", "Undo/Redo" | D4242 | A dated Delete posting that has not run blocks none of them. Once run, it blocks from its date only (`approveWhy`; `state/person-delete.ts deletedRestoreProblem`, `replaysApproval`). |
+| 10, 11 (bell, Changes) | Move carries its own days | Both read `leavewar/state/moved.ts movedIn`, filled by `sync.ts doorMoveApproved` through `noteLeaveMoved`. |
+| 17 (Undo's question) | A second count was added | Undo counts by SS `lost()`: remark, till and files each add one, on top of the door's count. `[LW-DRAG-UNDO-DROPS-WORDS]` looks closed by this; run its two-box case before archiving it. |
+| Doors row 76 ("Delete posting") | Words | Reword to "a Delete posting that HAS RUN". |
+| Section 2h | "closeWarBidsOnSignOut reaches only BidPicker" | Out of date. It reaches BP and SS, and stops at the first that stays (`state/guard.ts`). DL and CN are still not marked. |
+| Doubt 7 | Partly closed | Drag window done. Day's list and closed-day window still open. |
+
+---
+
+### 1. Main roll-call rows
+
+#### 1a. The grey "Blocked:" note, each place it stands in the drag window
+
+| Surface | SHOWS the result | Gesture USABLE | What else is PAINTED there |
+|---|---|---|---|
+| Above the title (refused close) | YES, SS `closeKeeping` -> `sayBlocked('head')` | YES by all seven ways, except ✕ / Escape with 2+ boxes: MISSING (find 1) | Title strip. It is drawn before the sticky `.bidsheet-hd`, so it scrolls away on a full-height sheet; `holdRow` keeps the row still. |
+| Above Approve / Refuse / Move / Delete | YES, SS `blockedRow('acts')` | YES | Delete's question uses the same place. `sayBlocked` clears the question first, so never both. |
+| Above the leave buttons (leave, CSE, OD, Attach, Other) | YES, SS `sayBlocked('leave')` | YES | Amber refused-bid line above Duration; DayLine. |
+| Above Days (Give FO / HO) | YES, SS `giveOil` -> `sayBlocked('oil')` | YES | `oilErr` ("Type how many days") is cleared by `begin` and by `sayBlocked`. |
+| Above Post out / Post in's foot | YES, SS `postNow`, `finishPosting` | YES | The posting's own amber refusal at the foot ("end"); never both from one press. |
+| Posting done, nothing left to hold the words | YES, above the remarks row, "Copy it before closing." (`finishPosting`, `canRetry` false) | YES: the words stay in the box | The leave window is back with the draft. |
+| Passing note: squadron pick, new drag, Event or Required drag, Move from another window | YES, SS `flushWords` -> `HOOKS.toast(..., 'blocked')` | NO-because the window goes; this is the only notice | `ui/toast.ts` |
+| Passing note as well as the window's own | YES, `closeKeeping`, when the Leave War is off screen or the way is Create | YES, the window stays | Create: the "New leave war" window is in front of the note's place. |
+| Midnight band's Close | Passing note only: no way name, so `closeKeeping` takes the `!way` branch (`leavewar/ui/Sheet.tsx useMoveBand`) | NO-because it closes on the first press (find 6) | The band |
+| Phone | YES, same code; room kept above the sheet by `leavewar/ui/cellinsight.ts keepCellAboveSheet({room})` | YES | `releaseCellRoom` on close. The one-day and posting windows get no such room (filed, `[LW-DRAG-WINDOW-LEFTOVERS]` 8). |
+| Desktop | YES; the grid scrolls only when the note or question makes the window cover the first picked day | YES | Row beside the window: no scroll (test D1290 "beside"). |
+| Spoken to a screen reader | NO-because his D3071 / D3162 strike new screen-reader words | NO-because same | - |
+
+**When the note goes** (D4271, test N14)
+
+| It goes at | It stays through |
+|---|---|
+| a new press; leaving the Leave War page; close | typing; a Duration tap; the Auto-approve switch; a till tick |
+
+#### 1b. Delete's question
+
+| Surface | SHOWS | USABLE | Also painted |
+|---|---|---|---|
+| Drag window, first tap | YES, "Tap Delete again", above the row (SS `del`, `noteAt==='sel'`) | YES. A second tap under 500 ms does nothing (`leavewar/ui/secondtap.ts`); a held Enter is ignored (`SheetActions.tsx DeleteChip`). | Shares the place with the grey note. |
+| Drag window, refused | YES: question gone, note in its place, plain "Delete" at the grown height (`held`) | YES, needs two taps again | - |
+| Question left up after a Duration tap or typing | The question stays, armed | UNSETTLED whether he wants it disarmed; no ruling found | Settle with one picture. |
+| One-day window | Asks only where an award goes; no half-second wait (BP) | YES | NO-because D4272 names the drag window only. |
+| Day's list / closed-day window | No question: one tap (DL, CN) | YES, with Undo | NO-because same. |
+| Phone / desktop | Same code. The button grows upward (D1387). | YES | Pinned by `e2e/leavewar-blocked.spec.ts` at both sizes. |
+
+#### 1c. Open for bidding with the drag window open
+
+| Surface | SHOWS | USABLE | Also painted |
+|---|---|---|---|
+| Admin, nothing refused | YES: closes as the cross, words saved, then opens (`leavewar/ui/Chrome.tsx` -> `sheetask.ts askPicked`) | YES | The Required panel closes too. |
+| Admin, 2+ boxes | Discard card at the chip | YES | The card hangs outside the panel, so find 1 does not apply (test N17 N19 covers it). |
+| Admin, words refused | Note "Tap Open for bidding again" | YES, second tap | On a phone, is the chip still in reach behind the window? UNSETTLED: one phone walk step. |
+| Member | Window stays, dates window opens over it | YES | NO-because D4274's reading. |
+
+#### 1d. Other presses from the drag window
+
+"One step" = the press and his words go together, one Undo.
+
+| Press | Words with it | Refused | Other filled boxes when it succeeds |
+|---|---|---|---|
+| Leave, Clear | YES, one step (`warPress`) | Note 'leave', window stays | Dropped, no question (find 3) |
+| CSE, OD, Attach, Other | YES, one step (`fileDuty`, `lw.file`) | Same place as leave | Same |
+| Approve / Refuse | YES (`decide`) | Note 'acts' | Same |
+| Delete | YES (`del`) | Note 'acts' | Same |
+| Grant OIL | YES (`giveOil`, `lw.award`) | Note 'oil' | Duration dropped |
+| Move | Words saved FIRST as their own step (`saveWords`); the Move lands later | Refused words: note 'acts', Move not started | Same. If he then cancels the move, the words stay saved with their own Undo; D4240 says only "one Undo where Undo applies". UNSETTLED, a small reading. |
+| Move that lands badly | Banner words (`Matrix.tsx moveReason`), not the grey note | Window already gone | UNSETTLED: what the banner says when the LAST step refuses. D4241 lists Move among the presses that keep the window open; by the code it cannot. Refuse `lw.move` in the browser and read the banner. |
+| Post out | Posting first, then words as a second step | Posting refused: grey note if the last step, amber if a rule. Words refused: "<who> was posted out from <date>. Your remark wasn't saved. Tap ✕ to try saving it." | Outcome and date no longer count afterwards (`savedPosting`). |
+| Post in | Same, via `warPress('lw.edit')` | Same | Same |
+
+#### 1e. The same gestures in the other windows
+
+| Gesture | Drag window | One-day window | Day's list | Closed-day window | Approvals |
+|---|---|---|---|---|---|
+| Refused press saves nothing | YES (D4240) | NO-because BP `flushWords` saves words first as their own step; ruled for the drag window only | Each box saves by itself | Each box saves by itself | No words there |
+| Grey note in place | YES | NO-because D4241 / D4271 name the drag window; amber or nothing | NO-because D4243 is drawn first, not built | MISSING or unruled: amber for a file, nothing for words | NO-because per-line red words `appr-why`; D4241's note leaves them |
+| Last save step refused, what he reads | Why, and what to do | The window may simply close (find 2) | "Couldn't change that", or the door's sentence | Nothing (find 2) | "Couldn't decide that — the week is locked, or something else refused it" (`store.ts decideRequests`) |
+| First refused close waits | YES (D4276) | MISSING by effect; his to rule, filed (`[LW-DRAG-WINDOW-LEFTOVERS]` 4) | Not settled (D4243 says so) | MISSING, unruled, NOT filed | No words |
+| Damaged week named | YES (`blockedwords.ts unreadableWeekOf`) | "this week's" (filed, 6) | same | same | same |
+| "That posting date was not taken." | Replaced where the last step refuses | Still said (filed, 5) | n/a | n/a | n/a |
+| Saved at Logout | YES, can hold Logout | YES, but a refusal is silent | MISSING, not marked `closeOnSignOut` | MISSING, not marked | n/a |
+
+#### 1f. What a Delete posting now lets through (D4242, D4275)
+
+| Surface | Posting dated, NOT run | Posting RUN |
+|---|---|---|
+| Approvals: Approve, Approve all | Lets through every day, including days after the date, no question (`decideRequests` -> `approveWhy`) | Days before the date approve. From it: "He posted out on <date>: refuse or delete it". Other lines in Approve all still go. |
+| Approvals' line under his name | "posting out <date>" | "posted out <date>" |
+| One-day window, Auto-approve | Approved as placed | Kept pending, with the reason |
+| Drag window, Approve, Auto-approve | Same | Amber reasons, one per man; never grey, as it is a rule and not a last-step refusal |
+| Day's list Approve | Same door (`approveWhy`) | Same |
+| Undo / Redo of an approval | Lets through (`refusedFrom` null) | Refused from the date, by half of the day (`replaysApproval`) |
+| Undo / Redo of a Move | Lets through | Follows Move (agent's reading in D4242) |
+| Move onto days after the date | Lets through | Lets through: `doorMoveApproved` asks no posting question. Ruled. |
+| Man deleted on Admin -> Users | n/a | Every day refused (`refusedWhole`), unchanged |
+| Last admin whose Delete waits past its date | Lets through: the test is "deleted", not the date | - |
+| Wrong sentence on a refused Undo | n/a | Says "A later change touches the same thing..." (filed, `[LW-DRAG-WINDOW-LEFTOVERS]` 3) |
+| Phone / desktop | Same code | Same code |
+
+#### 1g. After a Move of approved leave
+
+| Surface | SHOWS | USABLE | Also painted |
+|---|---|---|---|
+| His bell line | YES, one "moved" line a run, from and to, code with its half (`store.ts decisionTells`, type `lw.move`) | Tap goes to the NEW days (`ui/topstate.ts` -> `openWarAt`) | A refused bid cleared by the landing has a line of its own. |
+| A move overlapping its old days (9-11 to 10-12) | YES: `movedIn` pairs, not lost / gained days | YES | - |
+| Two kinds moved at once | YES, one line a kind | YES | Bell groups by code and half, Changes by leave type (`state/changelines.ts warInputLines`). One move of LL (AM) + LL (PM) may be two bell lines and one Changes line; by design in `moved.ts`. |
+| Changes line | YES, "<who> · <type> moved on the Leave War · <from> → <to>" | Points at the record holding the landing days | A remark or file changed in the same step keeps its own line (D263). |
+| A pending bid moved | Bell: not traced. Changes: `warInputLines` reads only approved leave, so a different line writer answers. | UNSETTLED | Move one pending LL and read both. |
+| Refused Move | NO-because `noteLeaveMoved` is keyed to the command, so nothing carries to the next one | - | - |
+| Undo of the Move | Bell line taken back with the step | - | UNSETTLED: the words Changes shows for the undone move; read once on screen. |
+| Phone | Same lines; the list is full width | YES | - |
+
+---
+
+### 2. Every way out of the drag window
+
+**How to read the table**
+- The "words" columns assume one man whose days hold a bid or war-approved leave.
+- If his days hold nothing, the words have nowhere to go: remark and till each count as a box, a file always asks, and nothing is saved.
+- "Asks at 2" = the Discard card comes up at two or more lost boxes. One box is dropped quietly, as ruled.
+- A remark box he EMPTIED is never saved and is treated as nothing to save, on every way (`carried()`).
+
+| Way out | Words, save goes through | Words, save REFUSED | Duration | Grant OIL's boxes | Posting outcome and dates |
+|---|---|---|---|---|---|
+| ✕ | Saved | Stays, head note; second press closes. With 2+ boxes: NEVER closes (find 1) | Asks at 2 | Asks at 2 | Asks at 2 |
+| Escape | Saved | Same; "Press Escape again". A new way, so it does not spend ✕'s first press. Same fault with 2+ boxes. | Asks at 2 | Asks at 2 | Asks at 2 |
+| Tap a day on the grid | Saved, day opens | Stays; the day does not open. Second tap opens. | Asks at 2 (card at the day) | same | same |
+| Another period in View | Saved, then switch | Stays, "Choose that period again" | Asks at 2 | same | same |
+| Create a new period | Saved, then made | Stays, nothing made; note and passing note | Asks at 2 | same | same |
+| Open for bidding, admin | Saved | Stays; second tap | Asks at 2 | same | same |
+| Open for bidding, member | Window stays | n/a | Kept | n/a | n/a |
+| Logout | Saved while still signed in | Stays signed in; second Logout goes. Phone: menu opened again. | Asks at 2 | same | same |
+| Bell line, Approvals link, clash line, schedule's button, to ANOTHER period | Saved | Stays, "Tap it again to go there"; the bell line stays unread | Asks at 2 | same | same |
+| The same, to the SAME period | Window stays | n/a | Kept | Kept | Kept |
+| Another page of the app | Window kept; note, question and first press forgotten | n/a | Kept | Kept | Kept |
+| Squadron picked or changed | Saved | Passing note, closes, never waits (tested) | Asks at 2 | same | same |
+| New drag on the grid | Saved (`flushWords`) | Passing note, words LOST | Dropped, no question (filed) | same | same |
+| Event-row or Required-row drag | Saved | Same | Dropped, no question (filed) | same | same |
+| Move started from the day's list or another window | Saved (`closeSel`) | Passing note, words LOST | Dropped, no question | same | same |
+| Midnight band's Close | Saved if the gate allows | Passing note, closes at once | Dropped, no question | same | same |
+| Undo / Redo that applies | Not saved. Asks at 2 by `lost()`; a file always asks. | n/a | Counted with the words | same | same |
+| Open dates or period change without his press | Dropped in silence (`Matrix.tsx` effect on `openSig, period.id, histEpoch`); ruled D3413 / D4005 | n/a | Dropped | Dropped | Dropped |
+| A finishing press that went through | Saved with it | Press refused, window stays | Dropped, no question (find 3) | Dropped unless it is Grant OIL | Dropped |
+| A press that did only some days | Saved with it, window stays | - | Kept | Kept | Kept |
+| Move chip | Saved first | Note 'acts', no Move | Dropped, no question (find 3) | same | same |
+| Post out / Post in went through | Saved after | Note, stays; ✕ retries | No longer the posting's | - | Counted as saved |
+| Browser reload or tab closed | UNSETTLED: no leave-page guard for this window was looked for. Settle by reloading with words typed. | - | - | - | - |
+
+---
+
+### 3. Section 6 rows by kind of change
+
+| Kind | Row | Cell |
+|---|---|---|
+| Floating surface | Grey note and question in the sheet's flow | YES, `position: static` (`bidpicker.css .bp-blocked.in-sheet`); wraps, no cut |
+| | Passing note over a raised window or behind a sheet | UNSETTLED for Create and for a board or Timing window in front. Look at both sizes. |
+| | Bell list open when a bell line is refused | UNSETTLED (doubt 8): list is fixed, z 500; the sheet is z 80. |
+| Wording, one writer | All drag-window notes | YES, `leavewar/ui/blockedwords.ts` only; drawn by `BlockedNote.tsx` |
+| | Same refusal in BP, DL, CN, AP | NO-because D4241 limits it; three other sentences stay (1e) |
+| | "Tap the day again to open it" after tapping an Event, Required or Available cell | MISSING (small): `again.day` has one sentence for all four kinds of cell |
+| Navigating action | View, link, Create, Open, Logout, bell | YES: nothing moves until the window has closed (`keepPicked`, `askWarSwitch`) |
+| | Logout, words refused, other forms open | MISSING (find 5) |
+| | Keep editing at an Undo pressed on another page | Leaves him there (filed, 2) |
+| Skipped call | `told` reset on every non-✕ click in the panel | MISSING exception: the Discard card's own button (find 1) |
+| | Bell signal after a direct `setBellList(false)` | Doubt 12 |
+| Dry-run save | `warPress` rolls back a press that did nothing, both stores | YES, only when it owns the command |
+| | Wait mark and "Saving..." for a rolled-back press | UNSETTLED: look at the sync dot after a nothing-done press |
+| Writer's "nothing happened" | `setRemarksOn` returns 0; `setLeaveRemarks` refuses | MISSING: SS `keepWords` reads neither (find 4) |
+| | `giveOil` with no reason text | YES, note 'oil' with the fallback words |
+| Listener above its component | SS click capture on `.bidsheet`; keydown on document | Removed on unmount: YES. Catches things drawn INSIDE the panel (the Discard card): the cause of find 1. |
+| | `ui/escape.ts` on window, imported first in `main.tsx` | YES; swallows a held Escape for the whole app. Any other hold-Escape use: UNSETTLED, none met. |
+| | `useGridDayClose`, capture on `.mx-wrap` | YES; stops the day opening when the window stays |
+| Second home | A file added in the window, saved once, then retried | YES, `kept` ref stops a second write |
+| | Same facts for bell and Changes after a Move | YES, one home (`moved.ts`) |
+| Replaced record address | `doorMoveApproved` re-files leave with a new id | Changes points at the landing record: YES. A viewer or My leave row holding the old id: UNSETTLED; move with My leave open. |
+| Waiting across actors and orders | Window waiting for a second press while another person changes the days | UNSETTLED in this build (one browser). Nearest test: apply an Undo between the presses. |
+| | Posting runs at midnight while the drag window is open on him | UNSETTLED: `onPostOut` goes undefined, so `posting` is null and the window turns back to leave with its date boxes still counted. Pass midnight with Post out open. |
+| | Admin loses his right between the presses | YES for Open and Logout (`still`); the Refresh card takes the rest (`closeWarWork`) |
+| Removed control | The old amber "This change could not be saved." and "Tap Delete again" at the foot | YES, gone from the drag window; bare sentence remains elsewhere by ruling |
+| Second answer to a question already answered | "May this leave be approved?" | One answer, `approveWhy`, for AP, BP, DL, SS; Undo / Redo share `refusedFrom` |
+| | "Would this window lose anything?" | TWO counts on purpose: `count` for doors, `lost()` for Undo |
+| | "What is on top for Escape?" | THREE answers: `sheetfocus.ts topSheet`, `boardescape.ts overBoard`, BellList's `questions()`. Leave War sheets are in none of them (they use their own check in Sheet.tsx). |
+
+---
+
+### 4. The join
+
+#### 4a. Hand-settled app files
+
+| File | This branch's side | main's side | Where they meet |
+|---|---|---|---|
+| `leavewar/ui/Sheet.tsx` | Tap outside goes through `leave()` and asks first | `#timingRoot` exempt from the shield | Timing window over a Leave War window on a phone |
+| `main.tsx` | Branch boot lines | `ui/escape.ts` imported first | Escape order everywhere |
+| `state/store.ts` | `resetSession` resets the branch's move and landing marks | `endTimingSession()` | Every Logout |
+| `state/view.ts` | Page door `checkPageChange`, pass | Timing's page mark | Every page change. Does a REFUSED change leave a mark? UNSETTLED, developer-only. |
+| `tracker/App.jsx` | No keys while `locked` | One `shortcut` handler; Escape, then nothing for keys in `#timingRoot` | Member view over held chart edits, where `tracker/TrackerPage.tsx` answers Escape with Stay: YES |
+| `ui/FloatWindow.tsx` | `asks` at ✕ / Escape | `bystander`, `quietOpen` | A form window beside Timing |
+| `ui/Login.tsx` | Held sign-in (HELD_WAITING, KEPT_SAVED) | Timing 'signin' mark in `enter()` | Mark is made before the gate can refuse; the same on main; developer-only |
+| `ui/Shell.tsx` | Branch pages | Claw lifts at `trk-nocourse` too | Selector matches `tracker/App.jsx` at HEAD: YES |
+| `ui/boardescape.ts` | `.bell-list:not(.bl-preview)` | `.floatwin:not([data-bystander])` | Board + bell + Timing |
+| `ui/msq-guard-discard-bell.test.tsx` | Test only | Test only | Holds Escape for both questions over the open list |
+| `ui/sheetfocus.ts` | `useEscRow` and others | `sheetVersion`, `topSheet(after)` | A sheet raised after the bell opened |
+| `ui/topbits.tsx` | Show buttons, Discard card in the list | `escapeFirst`, closes on outside press or typing | `questions()` added by the join |
+| `ui/topstate.ts` | Direct `setBellList(false)` at each door | `updateBellList` and its own signal | Doubt 12 |
+
+#### 4b. Pairs that can be open together
+
+| Pair | Escape closes | Press on an answer | Press off it |
+|---|---|---|---|
+| Bell list + Discard card hung from its line | The card = Keep editing, and the list with it (`DiscardCard.tsx keepEditing`; BellList `questions()` steps aside) | Keep editing: list closes, line unread. Discard: goes on; the landing closes the list. | Outside the list: list closes and card = Keep editing. Inside the list, off the card: Keep editing only (`AskCard.tsx`). |
+| Bell list + Tracker's question | The question = Stay, in one press; the list stays | Stay / Save / Discard: the press is outside the list, so the list closes first (doubt 7) | On the shade: Stay; list closes too |
+| Tracker's question, member view over his held edits | Stay, by `TrackerPage.tsx` | As above | As above |
+| Bell list + squadron list | Cannot both stay: a press on either closes the other (`topbits.tsx`, `SquadronMenu.tsx`) | - | By keys: `used` / focus leaving closes one. UNSETTLED whether Tab alone leaves both up for an instant. |
+| Squadron list + Discard card | The card; both use `escCloses`, newest first | Keep editing / Discard | Keep editing |
+| Discard card + drag window (✕) | The card = Keep editing; Sheet steps aside for `.askcard` | Discard: find 1 when words are refused | Keep editing, window stays |
+| Bell list + drag window | The list, window untouched (D4258) | A line press: see part 2 | Press in the window closes the list and does its work |
+| Bell list + half-typed or held sign-in | Cannot meet: no bell on the sign-in screen | - | - |
+| Held sign-in + `?timing` | Keys in Timing: Timing only. Otherwise nothing. | Sign in is held as before | - |
+| Board + bell list | List first, then the board (`overBoard` includes BELLLIST) | Line press runs, board closes by its own door | List closes, board stays |
+| Board + raised window | The window (`overBoard`, OVER) | - | Window stays, board works |
+| Board + Timing | The board. Timing only when the keys are in it (`ui/timing.ts timingEscape`). | Timing's buttons work | Board works |
+| Raised window + bell list | The list first, unless the keys are in a bystander window | - | List closes |
+| Raised window + Timing | The front window; Timing only with keys in it | - | - |
+| Drag window + Timing | Keys in Timing: Timing. Else the drag window. | - | A press in Timing does not close the drag window (Sheet exempts `#timingRoot`). |
+| Timing folded to its pill | The app gets Escape | - | - |
+| Two question cards | The newest | - | Closes as its Cancel (D3292 order) |
+| Input window's own card + bell | The card. `.inped-xask` is NOT in `questions()`, but pressing its window closes the list first, so they should not stand together. | - | UNSETTLED; one key-only try |
+
+---
+
+### 5. Every MISSING, UNSETTLED and doubt, most serious first
+
+"Filed" = already in OUTSTANDING.
+
+**1. MISSING, strong by reading: ✕ and Escape never close the drag window.**
+- When: two or more other boxes would be lost AND his words are refused.
+- He sees: ✕, "Discard what you typed?", Discard, the note "Tap ✕ again to close without saving it." He does exactly that, presses Discard again, and gets the same note every time.
+- Cause: the card is drawn INSIDE `.bidsheet` (`ui/AskCard.tsx` FRAME). SS's click-capture listener (`pressed`) forgets the first press for any click not on `[data-sheet-x]`, so pressing Discard wipes `told`, and `closeKeeping` tries the save again.
+- Ways out today: tap a day, View, Create, Open for bidding, Logout (card hangs outside the panel), or undo one box.
+- Coverage: "after Discard" is tested for the day, Open, View, Create and a bell line, not ✕ or Escape. N15 / N17 in `dragblocked.test.tsx` press no Discard.
+- Shortest proof: in `ui/msq-guard-discard-lw-grid.test.tsx`, add ✕ to the N17 N19 table (remark, AM, Grant OIL reason, refuse `lw.reqmeta`). Press ✕ then Discard twice, 600 ms apart, and expect the window closed and one save attempt. Repeat with Escape.
+
+**2. MISSING: refused words lost in silence in the sibling windows.**
+- One-day window: BP `closeKeeping` ignores the save's answer at ✕, outside tap, unmount and Logout. A one-day leave whose final save is refused also closes as if done. The close is filed (4); the leave press is NOT.
+- Closed-day window: CN `closeKeeping` ignores `setRequestWords`' answer; its Delete ignores the answer too. NOT filed.
+- He sees: remark typed, window closed, remark gone next time he opens the day.
+- Proof: refuse `lw.reqmeta` (or the leave's command) in each window's test, close, expect a message. Whether they wait as D4276 does is his to rule; losing words silently needs no ruling to file.
+
+**3. MISSING or a reading: a finishing press or Move drops other filled boxes with no question.**
+- Example: "Night duty" typed as Grant OIL's reason and a giver, then Approve (or Move) tapped. The window closes and both are gone.
+- Where: SS `onDone(true)` after each press; the Move chip calls `onClose()` with no count asked. D3349 asks at doors; whether a finishing press is one is not stated. NOT filed.
+- Proof: `dragpress.test.tsx`, two OIL boxes, Move, expect the card or a ruling.
+
+**4. MISSING: an approved leave's refused words counted as saved.**
+- SS `keepWords` ignores `setLeaveRemarks`' answer, so the window closes as if the remark was kept.
+- Filed (7). Proof: a leave the Inputs page's own check refuses, type a remark, ✕, reopen.
+
+**5. MISSING: Logout refused after other work is already thrown away.**
+- With two forms open and the words refused, `ui/logout.ts signOut` closes the other forms he agreed to discard, then stays signed in. With no card, the Tracker's question is answered (edits saved or discarded) before the refusal.
+- He sees: still signed in, the note up, the other form empty or the chart edits gone. NOT filed.
+- Proof: `msq-guard-logout.test.tsx`, Help form typed + refused drag words.
+
+**6. Doubt: the midnight band's Close.**
+- Closes on the first press with only a passing note, though it is his own press (`Sheet.tsx useMoveBand` gives no way name). Not among D4276's seven ways. NOT filed.
+- Proof: raise the band in a test, refuse the words, press Close.
+
+**7. Doubt: an answer to the Tracker's question closes the bell list.**
+- D2627 A11 says a stopped line stays unread with its list open; D4258 (later) closes the list at a press elsewhere. Line stays unread either way.
+- Settle: decide by D90 that the later one wins, and write it down.
+
+**8. UNSETTLED: head note hidden under the open bell list.**
+- Press a Leave War bell line to another period with words refused: the list stays open (z 500) and the note is at the top of the window under it.
+- Proof: one picture at each size.
+
+**9. UNSETTLED: Move refused at its last step.**
+- The window is already gone, so D4241's "keep the window open" cannot hold for the landing; the banner has only `moveReason`'s words.
+- Proof: refuse `lw.move`, read the banner, both sizes.
+
+**10. Filed, still open:**
+- new drag drops boxes unasked
+- Keep editing leaves him on the other page
+- wrong sentence for a deleted man's Undo
+- other posting doors' sentence
+- "this week's" elsewhere
+- last row on a phone
+- day's list words (D4243)
+
+**11. MISSING, small words: "Tap the day again to open it" after an Event, Required or Available cell.**
+- `blockedwords.ts again.day`; the grid's `gridDay` matches all four. NOT filed.
+- Proof: refuse words, tap an Event cell.
+
+**12. Doubt: bell list closed without its own signal.**
+- `topstate.ts` calls `setBellList(false)` directly at 109, 116, 171, 344, 365, 378, 389, 402 and 412. main's BellList redraws on its own signal, so each relies on a following `notify()`. I saw one after 116 and 344; not traced for every road.
+- He would see a list still drawn after the page moved. Proof: one test per kind of line, "list gone".
+
+**13. UNSETTLED: Post out's form open as midnight runs his posting.**
+- The form closes by itself while its date boxes still count. Proof: fake clock over midnight.
+
+**14. UNSETTLED: an emptied remark.**
+- Clearing the box and closing keeps the old remark, with nothing said. Looks deliberate ("An empty box leaves the remarks alone"), but he would think it was cleared. Find the ruling, or ask.
+
+**15. Small, unsettled or developer-only:**
+- pending bid's Move lines
+- Undo of a Move in Changes
+- reload with words typed
+- Delete's question staying through a Duration tap
+- "Saving..." after a rolled-back press
+- My leave holding a moved leave's old id
+- words saved when a Move is cancelled
+- Open chip within reach on a phone
+- passing note behind Create
+- timing marks at a refused page change or sign-in
+
+**16. For the walk's design, not a fault:**
+- No one can reach a last-step refusal by ordinary presses. A walker needs `lwRefuseNext(type)` / `lwRefuseOff()` (`probe-bridge.ts`, developer's PC only, not on the GitHub link).
+- `lwRefuseNext` refuses ONE command by default, so a retry succeeds. To walk find 1, pass a count: `lwRefuseNext('lw.reqmeta', 9)`.
+
+**17. Records, not the app:**
+- The Leave War page still says "Not built" on D4240, D4241 / D4271, D4272, D4273, D4274, D4276, and "not built" on the Delete question in the look-over line. The branch builds them. HANDOFF names only the last.
+
+**Plan against code**
+- The plan's "Press Post out again" is not in the code, rightly; it says to tap ✕.
+- The screen-reader words were struck.
+- The plan's table of ways out has no row for the midnight band's Close (find 6).
+
 ## The five sizing lines (§7.0)
 
 Written by the host (chat 434, Opus) on 16 Dec 26, after the roll-call and before any walker starts.
