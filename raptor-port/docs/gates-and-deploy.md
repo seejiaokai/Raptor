@@ -390,8 +390,13 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   file in the last paragraph of a commit message. Copy the printed path. A new commit is enough.
   Write the reason last, once the work is ready. If the file or its live copy changes afterwards,
   the guard asks again. Readers judge the reasons.
-  Check the file and statement counts on both sides. A manual run on main uses its first parent,
-  other manual runs use main. For local edits use `--base HEAD --worktree`.
+  Check the file and statement counts on both sides. A partial report warns in the log and summary.
+  A removed test shows its old checks together under one flag. Additions use the new title and losses
+  use the old one. The guard keeps literal spellings where values can lose detail. A harmless respelling
+  can therefore ask for a reason. Changing just the quotes is free.
+  A manual run on main uses its first parent. Other manual runs use main. For local edits use
+  `--base HEAD --worktree`. To include committed changes and files recreated since deletion, use
+  `--base origin/main --worktree`. A file still on disk is compared even if Git lists it as deleted.
 - **The Docs guard's time limit** is 8 minutes, down from 15 (D4259). A timeout fails the check.
   With the lighter download the whole job took 170 to 248 seconds on 19 Dec 26 in one process, and 105 to 143 in four
   parts. Keep the four parts under this limit: on a slow day (7 Dec 26) the self-test alone took 6 to 7 minutes in one process.

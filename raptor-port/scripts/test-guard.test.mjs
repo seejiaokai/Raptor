@@ -76,7 +76,13 @@ function inventory([before, after], base = 1, head = 1) {
   return [line('Base', base, before), line('Head', head, after)]
 }
 
+// Share one comparison for independent refusals that only inspect their own
+// lines. Keep inventories, totals, named paths and history cases isolated.
+const refusals = []
 function example(name, before, after, ...patterns) {
+  if (typeof before === 'string' && typeof after === 'string' && patterns.length &&
+      patterns.every(p => p instanceof RegExp && !/flag/.test(p.source)))
+    return refusals.push({ name, path: file, before, after, patterns })
   test(name, async t => {
     const r = await repo(t, before)
     await r.commit(after)
@@ -87,6 +93,8 @@ function example(name, before, after, ...patterns) {
 }
 
 function editCase(name, path, before, after, status, patterns) {
+  if (status === 1 && /\.(test|spec)\./.test(path) && !patterns.some(p => /Base:|Head:/.test(p.source)))
+    return refusals.push({ name, path, before, after, patterns })
   test(name, async t => {
     const r = await repo(t, { [path]: before })
     await r.commit({ [path]: after })
@@ -104,7 +112,7 @@ const docs = 'raptor-port/scripts/docsize-selftest.mjs'
 const support = 'raptor-port/e2e/app.ts'
 
 // Count distinct cases that actually ran the command and checked its answer.
-after(() => assert.equal(ran.size, 196, 'Every guard case must run'))
+after(() => assert.equal(ran.size, 209, 'Every guard case must run'))
 
 suite('Test guard', { concurrency: 4 }, () => {
   example('changed answer shows enclosing statements and both values',
@@ -128,6 +136,8 @@ suite('Test guard', { concurrency: 4 }, () => {
   example('print checks first without filtering other changes',
     'go(1); expect(x).toBe(2); assert(y)', 'go(3)', /3 flags/, /was: expect.*\n.*was: assert.*\n.*was: go/)
   example('comments, spelling and positions are free', "run('x', 1000, 1n)", '\r\n/*note*/run( "x", 1_000, 1n );', [1,1])
+  example('comments inside calls, a trailing comma and changing quotes alone are free',
+    "run(a, 'don\\'t')", 'run(a, /*why*/ "don\'t",\n);', [1,1])
   example('a regexp flag is part of the parsed value', 'find(/x/i)', 'find(/x/g)', /\/x\/i.*\/x\/g/)
   example('added, reordered and split imports',
     "import {a,b} from 'm'; import 'side'; one()",
@@ -534,6 +544,83 @@ suite('Test guard', { concurrency: 4 }, () => {
     await r.run(0, [/0 flags/, ...inventory([statements, statements + 12], 12,12)])
   })
 
+  test('seeded real tests distinguish one-token edits from formatting, comments and quotes', async t => {
+    const { parseSync } = await import('rolldown/experimental')
+    let seed = 4302
+    const pick = list => list.splice((seed = seed * 16807 % 2147483647) % list.length, 1)[0]
+    const paths = (await execute('git', ['ls-files', '-z', 'src', 'scripts', 'e2e'], { cwd: application }))
+      .stdout.split('\0').filter(p => /\.(test|spec)\.(tsx?|mjs)$/.test(p)).sort()
+    const base = {}, head = {}, expected = [], counts = {}
+    let sampled = 0, rejected = 0
+    const operators = new Map([['===','!=='],['!==','==='],['==','!='],['&&','||'],['||','&&'],
+      ['+','-'],['-','+'],['<','>'],['>','<'],['<=','>='],['>=','<='],['??','||']])
+    while (paths.length && sampled < 60) {
+      const path = pick(paths)
+      const source = readFileSync(join(application, path), 'utf8')
+      if (source.length > 12000) continue
+      const { program, errors } = parseSync(path, source)
+      assert.deepEqual(errors, [], path)
+      const edits = new Map()
+      function offer(kind, span, replacement) {
+        if (!edits.has(kind)) edits.set(kind, [])
+        edits.get(kind).push([span.start, span.end, replacement])
+      }
+      function visit(n) {
+        if (!n?.type) return
+        if (n.type === 'Literal') {
+          if (n.value === null) offer('literal', n, '1e400')
+          else if (typeof n.value === 'number') offer('literal', n, '987654321')
+          else if (/^'[^'\\]*'$/.test(n.raw) && !n.raw.includes('"')) {
+            offer('quotes', n, '"' + n.raw.slice(1,-1) + '"')
+            offer('literal', n, "'changed answer'")
+          }
+          if (typeof n.value === 'boolean') offer('keyword', n, String(!n.value))
+        }
+        if (n.type === 'VariableDeclaration' && source.slice(n.start, n.start + 5) === 'const')
+          offer('keyword', { start: n.start, end: n.start + 5 }, 'let')
+        if (n.type === 'Identifier' && source.slice(n.start, n.end) === n.name) offer('name', n, n.name + 'Edited')
+        if (operators.has(n.operator) && n.left && n.right) {
+          const gap = source.slice(n.left.end, n.right.start)
+          const start = n.left.end + gap.indexOf(n.operator)
+          if (gap.trim() === n.operator) offer('operator', { start, end: start + n.operator.length }, operators.get(n.operator))
+        }
+        if (n.type === 'CallExpression' && n.arguments.length === 1) offer('argument', n.arguments[0], '')
+        if (n.type === 'ExpressionStatement') {
+          offer('formatting', { start: n.start, end: n.start }, '   ')
+          offer('comment', { start: n.start, end: n.start }, '/* explanation */')
+        }
+        for (const child of Object.values(n).flat()) visit(child)
+      }
+      visit(program)
+      sampled++
+      for (const [kind, options] of edits) {
+        // Include the readers' failure wherever the sample has a null.
+        const [start,end,value] = options.find(([, , edit]) => edit === '1e400') ?? pick(options)
+        const changed = source.slice(0,start) + value + source.slice(end)
+        assert.notEqual(changed, source)
+        if (parseSync(path, changed).errors.length) {
+          rejected++
+          t.diagnostic('Did not parse: ' + kind + ' ' + path)
+          continue
+        }
+        const copy = kind + '/' + path
+        base[copy] = source
+        head[copy] = changed
+        counts[kind] = (counts[kind] ?? 0) + 1
+        if (!['formatting','comment','quotes'].includes(kind)) expected.push(copy)
+      }
+    }
+    assert.equal(sampled, 60)
+    for (const kind of ['literal','name','operator','keyword','argument','formatting','comment','quotes'])
+      assert.ok(counts[kind] > 5, kind)
+    t.diagnostic(JSON.stringify({ seed: 4302, sampled, counts, rejected }))
+    const r = await repo(t, base)
+    await r.commit(head)
+    const total = Object.keys(base).length
+    const out = await r.run(1, [new RegExp('Base: ' + total + ' files'), new RegExp('Head: ' + total + ' files')])
+    assert.deepEqual([...out.matchAll(/^Test-change: (.+) —/gm)].map(m => m[1]).sort(), expected.sort())
+  })
+
   // The amended design and both new reads.
 
   const revised = it('expect(score).toBe(41)')
@@ -692,6 +779,136 @@ suite('Test guard', { concurrency: 4 }, () => {
     return { out, summary }
   }
   const report = 'Report test changes'
+  test('incomplete reports warn in both places and keep a failing status', async t => {
+    const r = await repo(t, {})
+    const count = 'Test guard — 0 flags in 0 files.'
+    const base = 'Base: 0 files, 0 statements (' + r.base + ')'
+    const head = base.replace('Base:', 'Head:')
+    for (const [code, ...lines] of [[7, 'Test guard starting'], [0, 'Test guard starting'],
+      [0, count], [1, count, base], [0, count, head], [0, base, head], [0, count, 'Base:', 'Head:'],
+      [7, count, base, head], [0, 'Test guard could not check later']]) {
+      r.write({ [guard]: 'console.log(' + JSON.stringify(lines.join('\n')) + '); process.exitCode=' + code })
+      const result = await step(t, r, report, code || 2, /::warning::Test guard could not/)
+      assert.match(result.summary, /Test guard could not/)
+    }
+  })
+  test('only the exact live branch can supply the trial count and default comparison', async t => {
+    const r = await repo(t, { [guard]: '', [file]: it() })
+    await r.commit(revised)
+    await r.git('update-ref', 'refs/remotes/origin/main/archive', 'HEAD')
+    const out = await r.run(1, [/Changed or removed/, /Trial count unknown/i, ...inventory([2,2])],
+      ['--base', 'HEAD^'], {})
+    assert.doesNotMatch(out, /Trial: \d/)
+    await r.git('tag', 'origin/main', r.base)
+    await r.run(2, [/Cannot read the base/], [], {})
+  })
+  test('a recreated working file cannot reuse a deletion reason', async t => {
+    const r = await repo(t)
+    await r.commit({ [file]: null }, 'drop\n\n' + trailer)
+    await r.run(0, [/Covered.*File deleted/, ...inventory([2,0], 1,0)], ['--worktree'])
+    for (const value of [0, 41]) {
+      r.write(it('expect(score).toBe(' + value + ')'))
+      assert.equal(await r.git('ls-files', '--others', '--exclude-standard'), file)
+      const out = await r.run(1, [/Needs a reason.*Changed or removed/, new RegExp('42.*' + value),
+        /includes weekends/, /Test-change: src/, ...inventory([2,2])], ['--worktree'])
+      assert.doesNotMatch(out, /Covered|File deleted/)
+    }
+    r.write(it())
+    await r.run(0, [/0 flags/, ...inventory([2,2])], ['--worktree'])
+    r.write({ [file]: null })
+    mkdirSync(join(r.dir, file))
+    await r.run(2, [/Cannot read|non-regular/], ['--worktree'])
+  })
+  test('deleted and rewrapped tests show the full old checks once per flag', async t => {
+    const checks = ["'GND'", "''", 'undefined', "'XYZ'"].map(x => 'expect(catsFor(' + x + ')).toEqual([])')
+    const title = 'personnel, a blank seat and a made-up one hold NO CAT (26 Aug 26) — ' +
+      'the list is empty, so a CAT picked for a pilot cannot ride through Personnel (Astra read #2)'
+    const path = 'src/undo/derive.test.ts'
+    const source = readFileSync(join(application, path), 'utf8').replaceAll('\r', '')
+    const start = source.indexOf("it('reads the week from every scheduler-week key shape'")
+    const end = source.indexOf('\n  })', start)
+    const testBody = source.slice(start, end + 5)
+    const lost = "expect(weekOf('inputs', 'i1')).toBeNull()"
+    assert.ok(start >= 0 && end > start && testBody.indexOf(lost) > 160)
+    const r = await repo(t, { [file]: it(checks.join('; '), title) + '\n' + it(), [path]: testBody })
+    await r.commit({ [file]: it(), [path]: 'if (enabled) {\n' + testBody.replace(lost, '') + '\n}' })
+    const summary = join(r.dir, 'summary')
+    await r.run(1, [/2 flags in 2 files/, /if \(enabled\)/], [], { TESTGUARD_BASE: r.base, GITHUB_STEP_SUMMARY: summary })
+    const body = readFileSync(summary, 'utf8')
+    for (const line of [...checks, lost]) assert.ok(body.includes(line), line)
+    await r.commit({ [file]: null, [path]: testBody })
+    const deleted = await r.run(1, [/1 flag in 1 file/, /File deleted/])
+    for (const line of checks) assert.ok(deleted.includes(line), line)
+  })
+  test('added skips use the new title and lost checks use the old title', async t => {
+    const before = "test('desktop approval', () => { expect(saved).toBe(true) })"
+    const after = "test('phone approval', () => { test.skip(!isPhone(), 'phone only'); expect(saved).toBe(true) })"
+    const r = await repo(t, { [spec]: before })
+    await r.commit({ [spec]: after })
+    const out = await r.run(1, [/2 flags/, /Changed or removed.*desktop approval.*phone approval/,
+      /Added \.skip.*phone approval/, ...inventory([2,3])])
+    assert.doesNotMatch(out, /Added \.skip.*desktop approval/)
+    await r.commit({ [spec]: after.replace('expect(saved).toBe(true)', '') })
+    await r.run(1, [/3 flags/, /Changed or removed.*desktop approval.*was: expect\(saved\)/, /Added \.skip.*phone approval/])
+  })
+  test('safe output keeps command text distinct in the log and summary', async t => {
+    const pairs = [['::', ': :'], ['##[', '# #['], ['::', '%3A:'], ['###[]', '## []'], ['\t', '\\t']]
+    const css = side => pairs.map(([a,b], i) => i === 0
+      ? 'expect(css).not.toMatch(/\\.rk-till' + (side ? b : a) + 'after/)'
+      : "expect(css).toBe('" + (side ? b : a) + "')").join('\nseparator()\n')
+    const r = await repo(t, css(0))
+    await r.commit(css(1))
+    const summary = join(r.dir, 'summary')
+    const out = await r.run(1, [/5 flags/], [], { TESTGUARD_BASE: r.base, GITHUB_STEP_SUMMARY: summary })
+    for (const text of [out, readFileSync(summary, 'utf8')]) {
+      const changes = [...text.matchAll(/was: (.*?) → now: ([^\r\n]+)/g)]
+      assert.equal(changes.length, pairs.length)
+      for (const [,a,b] of changes) assert.notEqual(a, b)
+      assert.doesNotMatch(text, /::|##\[/)
+    }
+  })
+  const wrapped = 'const desktopOnly = (() => test.skip(true)) as () => void\n'
+  example('a call to a wrapped local helper asks', wrapped + it(), wrapped + it('desktopOnly(); ' + check),
+    /Added desktopOnly.*counts/)
+  example('a wrapped definition alone stays free', it(), wrapped + it(), [2,3])
+
+  test('import kinds, empty types, phases and attributes stay distinct', async t => {
+    const pairs = [
+      ["import * as view from './m'", "import { ImportNamespaceSpecifier as view } from './m'"],
+      ["import view from './m'", "import { ImportDefaultSpecifier as view } from './m'"],
+      ["import type {} from './m'", ''],
+      ["import * as view from './m'", "import defer * as view from './m'"],
+      ["import data from './m' with { type: 'json' }", "import data from './m' with { type: 'text' }"],
+      ["import './m' assert { type: 'json' }", "import './m' with { type: 'json' }"],
+    ]
+    const files = side => Object.fromEntries(pairs.map((pair, i) => [i + '.test.ts', pair[side]]))
+    const r = await repo(t, files(0))
+    await r.commit(files(1))
+    const out = await r.run(1, [/Import changed or removed/])
+    for (const path of Object.keys(files(0))) assert.ok(out.includes('Test-change: ' + path + ' —'), path)
+    assert.match(out, /json.*→.*text/)
+  })
+  test('literal spelling survives rounding, escapes, missing values and omitted syntax', async t => {
+    const { parseSync } = await import('rolldown/experimental')
+    const values = parseSync(file, 'check(null,1e400,1e999)').program.body[0].expression.arguments
+    assert.deepEqual(values.map(v => v.value), [null, Infinity, Infinity])
+    assert.equal(JSON.stringify(values[0].value), JSON.stringify(values[1].value))
+    const pairs = [
+      ['null', '1e400'], ['null', '1e999'], ['1e400', '1e999'], ['0', '1e-999'],
+      ['9007199254740992', '9007199254740993'], ['-0', '0'], ['0xffn', '255n'], ['1n', "'1'"],
+      ['true', 'false'], ["'\\uD800'", "'\\uD801'"], ["'\\uD800'", "'�'"], ["'\\x61'", "'a'"],
+      ['/x/ig', '/x/gi'], ['/x/i', '/y/i'], ['tag`\\xZ`', 'tag`\\xY`'], ['`a  b`', '`a b`'],
+      ['[,,]', '[null,]'], ['f()', 'f(undefined)'], ['a?.b', 'a.b'], ['new Foo()', 'new Foo'],
+      ['{start: 1, end: 2, raw: 3}', '{start: 2, end: 1, raw: 4}'],
+    ]
+    const files = side => Object.fromEntries(pairs.map((pair, i) =>
+      [i + '.test.ts', it('expect(AIRKEY).not.toBe(' + pair[side] + ')')]))
+    const r = await repo(t, files(0))
+    await r.commit(files(1))
+    const out = await r.run(1, [/Changed or removed/])
+    assert.deepEqual(pairs.filter((_, i) => !out.includes('Test-change: ' + i + '.test.ts —')), [])
+    for (const n of ['1e400', '1e999']) assert.ok(out.includes('was: expect(AIRKEY).not.toBe(null) → now: expect(AIRKEY).not.toBe(' + n + ')'))
+  })
   for (const [fault, source, code] of [['cannot start', 'const TRIAL = {', 1], ['missing', null, 1],
     ['silent success', '', 2], ['silent failure', 'process.exit(7)', 7]]) {
     test('workflow warns when the guard gives no report: ' + fault, async t => {
@@ -1637,4 +1854,26 @@ suite('Test guard', { concurrency: 4 }, () => {
     openDates + openMonths,
     openMonths + openDates,
     1, [/Changed or removed.*open/])
+
+  test('independent refusals in one comparison', async t => {
+    const paths = refusals.map(({ path }, i) => 'case-' + i + '/' + path)
+    const files = side => Object.fromEntries(paths.map((path, i) => [path, refusals[i][side]]))
+    const r = await repo(t, files('before'))
+    await r.commit(files('after'))
+    const lines = (await r.run(1, [/Test-change:/])).split('\n')
+    const flags = new Map(paths.map(path => [path, []]))
+    let current
+    for (const line of lines) {
+      if (!line.startsWith('  ')) current = flags.get(line)
+      else current?.push(line)
+    }
+    for (const [i, { name, patterns }] of refusals.entries()) await t.test(name, () => {
+      const path = paths[i], why = 'Test-change: ' + path + ' — <reason>'
+      assert.ok(lines.includes(why), path)
+      const own = flags.get(path)
+      assert.ok(own.length, path)
+      for (const pattern of patterns) assert.match([path, ...own, why].join('\n'), pattern)
+      ran.add(name)
+    })
+  })
 })

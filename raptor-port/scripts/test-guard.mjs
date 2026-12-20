@@ -89,14 +89,18 @@ function changes(base, head, worktree) {
     if (!['A','M','D'].includes(status) || ![oldMode,newMode].every(mode => ['000000','100644','100755'].includes(mode)))
       throw Error('Cannot check an unresolved or non-regular test file ' + path)
     if (status !== 'A') include(old, path, before)
-    if (status !== 'D') include(next, path, worktree ? null : after)
+    // Git can still say deleted after the path has been recreated untracked.
+    if (status !== 'D' || worktree && lstatSync(join(root, path), { throwIfNoEntry: false }))
+      include(next, path, worktree ? null : after)
   }
   const contents = blobs([...ids])
   function read(files, side) {
     for (const [path, version] of files) {
       const file = join(root, path)
       if (!version.id && !lstatSync(file).isFile()) throw Error('Cannot read ' + path)
-      version.tree = tree(parse(path, version.id ? contents.get(version.id) : readFileSync(file), side))
+      const bytes = version.id ? contents.get(version.id) : readFileSync(file)
+      if (!version.id) version.bytes = bytes
+      version.tree = tree(parse(path, bytes, side))
     }
   }
   read(old, 'base')
@@ -107,9 +111,9 @@ function changes(base, head, worktree) {
 function parse(path, bytes, side) {
   try {
     const source = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
-    const { program, errors } = parseSync(path, source)
+    const { program, errors, comments } = parseSync(path, source)
     if (errors.length) throw Error(errors[0].message)
-    return { path, source, program }
+    return { source, program, comments }
   } catch (e) {
     throw Error('Cannot parse ' + path + ' at the ' + side + '. ' + e.message)
   }
@@ -141,8 +145,31 @@ function declaration(call) {
 }
 
 const blocks = new Set(['BlockStatement','ClassBody','StaticBlock','TSModuleBlock'])
-function tree({ source, program }) {
+function tree({ source, program, comments }) {
   const imports = new Map(), body = []
+  // Keep offsets usable while ignoring comments. Only the parser knows which
+  // slashes are comments and which belong to strings, templates or regexps.
+  let code = '', at = 0
+  for (const { start, end } of comments) {
+    code += source.slice(at, start) + ' '.repeat(end - start)
+    at = end
+  }
+  code += source.slice(at)
+
+  // JSON alone drops undefined, writes Infinity as null and a regexp as {}.
+  // Keep the spelling too, even for finite numbers (rounding and underflow).
+  // Only node offsets are metadata. A template's raw and cooked text both count.
+  function field(key, value) {
+    if ((key === 'start' || key === 'end') && this.type && typeof value === 'number') return
+    if (key === 'raw' && this.type === 'Literal') {
+      const raw = source.slice(this.start, this.end)
+      if (/^['"]/.test(raw)) return ['quoted', raw.slice(1, -1).replace(/\\(['"])/g, '$1')]
+      return /^\d|^\./.test(raw) ? raw.replaceAll('_', '') : raw
+    }
+    if (value === undefined) return { undefined: true }
+    if (typeof value === 'bigint') return { bigint: String(value) }
+    return value
+  }
   let count = 0
   for (const stmt of program.body) {
     if (stmt.type !== 'ImportDeclaration') {
@@ -153,11 +180,13 @@ function tree({ source, program }) {
     // A type-only name is distinct. Unless the whole import is erased,
     // its source also runs, even if every named specifier is type-only.
     const erased = stmt.importKind === 'type'
-    for (const spec of [...(erased ? [] : [null]), ...stmt.specifiers]) {
+    const clause = code.slice(stmt.source.end, stmt.attributes[0]?.start ?? stmt.end).match(/\w+/)?.[0]
+    for (const spec of [...(erased && stmt.specifiers.length ? [] : [null]), ...stmt.specifiers]) {
       const local = spec?.local.name
-      const name = spec?.imported ? keyOf(spec.imported) : spec?.type
       const typeOnly = erased || spec?.importKind === 'type'
-      imports.set(JSON.stringify([stmt.source.value, name, local, typeOnly]), { local, stmt, spec })
+      const key = JSON.stringify([stmt.source, stmt.phase, clause, stmt.attributes,
+        spec?.type, spec?.imported, local, typeOnly], field)
+      imports.set(key, { local, stmt, spec, clause })
     }
   }
   return { imports, body, count, source, program }
@@ -165,17 +194,28 @@ function tree({ source, program }) {
   // Leave a slot in the shell for each nested list, even an empty one.
   function statement(stmt) {
     count++
-    const lists = []
-    const shell = digest(JSON.stringify(stmt, function (key, value) {
-      if (key === 'start' || key === 'end' || key === 'raw' && this.type === 'Literal') return
-      if (typeof value === 'bigint') return String(value)
+    const lists = [], spans = []
+    const parsed = JSON.stringify(stmt, function (key, value) {
       if (key === 'consequent' && this.type === 'SwitchCase' ||
           key === 'body' && blocks.has(this.type)) {
         lists.push(value.map(statement))
+        if (value.length) spans.push([value[0].start, value.at(-1).end])
         return []
       }
-      return value
-    }))
+      if (value?.type === 'Literal' || value?.type === 'TemplateElement' || value?.type === 'JSXText')
+        spans.push([value.start, value.end, '@'])
+      return field.call(this, key, value)
+    })
+    // Retain syntax omitted by the tree (e.g. new F vs new F()). Exclude
+    // child lists and literal text already represented above. The parsed
+    // structure still distinguishes token boundaries, array holes and ASI.
+    let syntax = '', pos = stmt.start
+    for (const [start, end, token = ''] of spans.sort((a,b) => a[0] - b[0])) {
+      syntax += code.slice(pos, start) + token
+      pos = Math.max(pos, end)
+    }
+    syntax += code.slice(pos, stmt.end)
+    const shell = digest(JSON.stringify([parsed, syntax.replace(/[\s;]/g, '').replace(/,(?=[)}\]])/g, '')]))
     const deep = digest(shell + JSON.stringify(lists.map(list => list.map(s => s.deep))))
     return { stmt, shell, lists, deep }
   }
@@ -219,7 +259,7 @@ function pairs(old, next, same) {
 function differences(old, next, where, lost, added) {
   function descend(a, b) {
     if (a.deep === b.deep) return
-    a.lists.forEach((list, i) => differences(list, b.lists[i], [...where, a], lost, added))
+    a.lists.forEach((list, i) => differences(list, b.lists[i], [...where, { old: a, next: b }], lost, added))
   }
   let i = 0, j = 0
   if (stands(old, next)) {
@@ -274,7 +314,7 @@ function jump(node, outerBreak = true, outerContinue = true, labels = []) {
 }
 
 function listedCall(node, names) {
-  if (node.type === 'FunctionDeclaration' || node.type === 'VariableDeclarator' && fn(node.init)) return
+  if (node.type === 'FunctionDeclaration' || node.type === 'VariableDeclarator' && fn(peel(node.init))) return
   if (node.type === 'Identifier' && names.has(node.name)) return node.name
   if (declaration(node)) {
     for (const arg of [node.callee, ...node.arguments]) {
@@ -304,8 +344,8 @@ function localNames(program) {
   const definitions = [], names = new Set()
   function collect(node) {
     if (node.type === 'FunctionDeclaration' && node.id) definitions.push([node.id.name, node])
-    if (node.type === 'VariableDeclarator' && fn(node.init) && node.id.type === 'Identifier')
-      definitions.push([node.id.name, node.init])
+    if (node.type === 'VariableDeclarator' && node.id.type === 'Identifier' && fn(peel(node.init)))
+      definitions.push([node.id.name, peel(node.init)])
     for (const child of children(node)) collect(child)
   }
   collect(program)
@@ -318,7 +358,7 @@ function localNames(program) {
   return names
 }
 
-function flag(kind, place, was, now) {
+function flag(kind, place, was, now, complete = false) {
   const priority = /\b(?:expect|assert)/.test(was + ' ' + now)
   // Keep the change in view even when a long call ends in an option.
   let first = 0
@@ -329,7 +369,7 @@ function flag(kind, place, was, now) {
     const end = start + 158
     return (start ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '')
   }
-  const text = kind + ' — ' + place + ' — was: ' + short(was) + ' → now: ' + short(now)
+  const text = kind + ' — ' + place + ' — was: ' + (complete ? was : short(was)) + ' → now: ' + short(now)
   return { priority, text }
 }
 
@@ -341,8 +381,9 @@ function snippet(file, stmt, own = false) {
     if (own && blocks.has(node.type)) spans.push([node.start, node.end, '{…}'])
     else if (own && node.type === 'SwitchCase' && node.consequent.length)
       spans.push([node.consequent[0].start, node.end, '{…}'])
-    else if (node.type === 'Literal' || node.type === 'TemplateElement')
-      spans.push([node.start, node.end, file.source.slice(node.start, node.end).replace(/\r?\n/g,'\\n').replace(/\t/g,'\\t')])
+    else if (node.type === 'Literal' || node.type === 'TemplateElement' || node.type === 'JSXText')
+      spans.push([node.start, node.end, file.source.slice(node.start, node.end)
+        .replace(/\\(?=[\\rnt\r\n\t])/g,'\\\\').replace(/\r/g,'\\r').replace(/\n/g,'\\n').replace(/\t/g,'\\t')])
     else for (const child of children(node)) collect(child)
   }
   collect(stmt)
@@ -355,14 +396,15 @@ function snippet(file, stmt, own = false) {
 }
 
 function compare(path, old, next) {
-  if (!next) return [flag('File deleted', 'whole file', path, '(nothing)')]
+  if (!next) return [flag('File deleted', 'whole file', snippet(old, old.program) || path, '(nothing)', true)]
   const flags = []
   const place = (file, stmt, where) => {
     const line = file.source.slice(0, stmt.start).split('\n').length
-    return 'line ' + line + (where.length ? ' in ' + where.map(a => snippet(old, a.stmt).slice(0, 45)).join(' › ') : '')
+    const parents = where.map(pair => snippet(file, (file === old ? pair.old : pair.next).stmt, true))
+    return 'line ' + line + (parents.length ? ' in ' + parents.join(' › ') : '')
   }
-  function importText(file, { stmt, spec }) {
-    if (!spec) return snippet(file, stmt)
+  function importText(file, { stmt, spec, clause }) {
+    if (!spec || stmt.phase || clause) return snippet(file, stmt)
     const prefix = stmt.importKind === 'type' ? 'type ' : ''
     return prefix + snippet(file, spec) + ' from ' + snippet(file, stmt.source)
   }
@@ -377,7 +419,8 @@ function compare(path, old, next) {
   }
   function lost(a, now, where, own) {
     const replacement = now.map(b => snippet(next, b.stmt, own)).join(' ⏎ ')
-    flags.push(flag('Changed or removed', place(old, a.stmt, where), snippet(old, a.stmt, own), replacement || '(nothing)'))
+    flags.push(flag('Changed or removed', place(old, a.stmt, where), snippet(old, a.stmt, own),
+      replacement || '(nothing)', !own))
   }
   let names
   function added(b, where) {
@@ -430,7 +473,7 @@ function reasons(base, head, flags) {
       const file = flags.get(path)
       live ??= commonBase(base, commit)
       // Only a working file has a null id. A deleted file has no id.
-      const after = file.after === null ? git(['hash-object','--',path]).trim() : file.after
+      const after = file.after === null ? git(['hash-object','--stdin'], file.bytes).trim() : file.after
       const changed = contentAt(commit, path) !== after
       const liveChanged = contentAt(live, path) !== file.before
       if (!changed && !liveChanged) file.reasons.add(reason)
@@ -446,18 +489,24 @@ function reasons(base, head, flags) {
 
 function print(lines) {
   // GitHub also understands the older ##[ ... ] syntax anywhere on a line.
-  const safe = lines.map(line => line.replace(/[\x00-\x1f\x7f\u2028\u2029]/g,' ')
-    .replace(/:{2,}/g, run => [...run].join(' ')).replace(/##\[/g,'# #['))
+  // Escape literal percent codes too, leaving ordinary text like %s alone.
+  const safe = lines.map(line => line.replace(/%(?=[0-9A-F]{2})|:(?=:)|#(?=#\[)|[\x00-\x1f\x7f\u2028\u2029]/g, encodeURIComponent))
   console.log(safe.join('\n'))
   if (process.env.GITHUB_STEP_SUMMARY)
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, '\n' + safe.map(l => '    ' + l).join('\n') + '\n')
 }
 
+// A prefix can also name a descendant, and a shorthand can resolve to a tag.
+// Use the same exact remote branch for the trial and the default comparison.
+function liveBranch() {
+  return git(['for-each-ref','--format=%(refname) %(objectname)','refs/remotes/origin/main'])
+    .match(/^refs\/remotes\/origin\/main ([0-9a-f]+)$/m)?.[1]
+}
+
 // Follow the live branch, even for a comparison against another base.
 // With renames off, a move includes the old path as a deletion. Neither
 // history query needs any file contents in a blobless checkout.
-function trialCount() {
-  const live = git(['for-each-ref','--format=%(objectname)','refs/remotes/origin/main']).trim()
+function trialCount(live) {
   if (!live || git(['rev-parse','--is-shallow-repository']).trim() === 'true') return null
   const log = ['log','--first-parent','--no-renames']
   const start = git([...log, '--diff-filter=A','--format=%H',live,'--','raptor-port/scripts/test-guard.mjs'])
@@ -467,11 +516,11 @@ function trialCount() {
   return changes.split('\0\0').filter(entry => entry.slice(entry.indexOf('\n') + 1).split('\0').some(watched)).length
 }
 
-function trialReport() {
+function trialReport(live) {
   if (typeof TRIAL === 'undefined') return []
   const today = process.env.NODE_TEST_CONTEXT && process.env.TESTGUARD_TODAY ||
     new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Singapore' })
-  const n = trialCount()
+  const n = trialCount(live)
   const lines = ['The test guard only reports. ' + (n === null
     ? 'Trial count unknown. The live history is missing or cut short here.'
     : 'Trial: ' + n + ' of ' + TRIAL.changes + ' changes.')]
@@ -479,8 +528,9 @@ function trialReport() {
   return lines
 }
 
-function main(values) {
-  const base = resolveRef(values.base ?? process.env.TESTGUARD_BASE ?? 'origin/main', 'base')
+function main(values, live) {
+  const ref = values.base ?? process.env.TESTGUARD_BASE ?? 'origin/main'
+  const base = resolveRef(ref === 'origin/main' || ref === 'refs/remotes/origin/main' ? live : ref, 'base')
   const head = resolveRef(values.head ?? 'HEAD', 'head')
   if (values.worktree && values.head && head !== resolveRef('HEAD','head'))
     throw Error('--worktree needs the checked-out head.')
@@ -493,7 +543,7 @@ function main(values) {
     const current = next.get(path)
     const list = compare(path, version.tree, current?.tree)
     if (!list.length) continue
-    flags.set(path, { list, before: version.id, after: current?.id, reasons: new Set() })
+    flags.set(path, { list, before: version.id, after: current?.id, bytes: current?.bytes, reasons: new Set() })
   }
   const notes = reasons(base, head, flags)
   const needs = [...flags.keys()].filter(path => !flags.get(path).reasons.size)
@@ -522,13 +572,14 @@ function main(values) {
 let trial = [], values = {}
 try {
   root = git(['rev-parse','--show-toplevel']).trimEnd()
-  trial = trialReport()
+  const live = liveBranch()
+  trial = trialReport(live)
   values = parseArgs({ options: {
     base: { type: 'string' }, head: { type: 'string' }, worktree: { type: 'boolean' },
   } }).values
   const parser = await import('rolldown/experimental')
   parseSync = parser.parseSync
-  const result = main(values)
+  const result = main(values, live)
   print([...trial, ...result.lines])
   if (result.count && process.env.GITHUB_ACTIONS === 'true')
     console.log('::warning::Test changes flagged. See the job summary for flags and reasons.')
