@@ -96,7 +96,7 @@ Plain, concise English — the owner is non-technical (CLAUDE.md's plain-languag
 full). Edit files with tools; never print proposed code and call the task done. Give a one-line
 progress note at each milestone, at a blocker, and whenever a long stretch of work has passed without one.
 
-Finish an implementation task with:
+Finish an implementation task with this report for the host. The host gives the full closing report.
 
 ```
 Status: READY FOR INDEPENDENT REVIEW | BLOCKED | INCOMPLETE

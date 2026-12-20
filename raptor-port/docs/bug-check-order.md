@@ -1372,7 +1372,7 @@ Before signing off, tally passes, failures and notes from raw results. Account f
 match row ids to what showed, worked and was painted, with scenarios and pictures. Use the Finish row of
 `.claude/skills/SUPERPOWERS-VENDORED.md` change 10.
 
-**The closing report must carry both lines (D4301):**
+**The closing report must carry both lines. D4301 requires the `Not checked:` line.**
 
 `Walk: docs/handpass/<file> · <n> pictures · <k> surfaces · <m> orders · MISSING: <fixed/ruled/filed>`
 
