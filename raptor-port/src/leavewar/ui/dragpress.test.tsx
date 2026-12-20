@@ -22,6 +22,7 @@ import { SCHEMA_VERSION } from '../../storage/reset'
 import { makeSchema } from '../../storage/schema'
 import { Whiteboard } from '../../storage/whiteboard'
 import { boxValue, pickDate } from '../../ui/datecal-testkit'
+import { discardStanding } from '../../ui/discard'
 import { commitInput, spanFields } from '../../ui/inputedit'
 import { globalRedo, globalUndo } from '../../undo'
 import { _resetTimeline, _timelineEntries } from '../../undo/timeline'
@@ -255,7 +256,7 @@ it.each(['delete', 'overseas', 'in'] as const)('today’s posting (%s) checks th
 
 // D4240. A posting owns its own step even when it runs the Delete before returning.
 const since = (n: number) => _timelineEntries().slice(n).map(e => e.type)
-function postingDraft(today: string, outcome: 'delete' | 'overseas' | 'in' = 'delete', from = today) {
+function postingDraft(today: string, outcome: 'delete' | 'overseas' | 'sans' | 'in' = 'delete', from = today) {
   vi.setSystemTime(new Date(today + 'T12:00:00Z'))
   setMemberTodayForTests(today)
   expect(placeApproved(cells, 'LL*', { remarks: 'Trip' }).approved).toBe(2)
@@ -272,7 +273,7 @@ function postingDraft(today: string, outcome: 'delete' | 'overseas' | 'in' = 'de
   click('more')
   const form = outcome === 'in' ? 'pi' : 'po'
   click(outcome === 'in' ? 'postin' : 'postout')
-  if (outcome === 'delete') click('po-delete')
+  if (outcome === 'delete' || outcome === 'sans') click('po-' + outcome)
   if (from !== a) pickDate(el(form + '-date'), from)
   expect(boxValue(el(form + '-date'))).toBe(from)
   const confirm = () => {
@@ -359,7 +360,34 @@ it('D4240 Delete due today removes every picked day, closes without an error and
   expect(readRows()).toEqual(saved)
 })
 
-it.each(['overseas', 'in'] as const)('D4240 a successful posting (%s) followed by refused words leaves the posting form open', outcome => {
+it.each([a, b])('D4240 a Delete from %s offers retry only while a selected entry survives', async from => {
+  const { n, done, confirm } = postingDraft(from)
+  const original = pickedLeave()
+  setConflictChecker(() => activeEnvelope()?.type === 'lw.reqmeta' ? 'conflict' : null)
+  confirm()
+  setConflictChecker(null)
+  expect(done).not.toHaveBeenCalled()
+  expect(since(n)).toEqual(['lw.postout'])
+  expect(pickedLeave()[1]).toEqual(removed)
+  expect(pickedLeave()[0]).toEqual(from === a ? removed : original[0])
+  expect(el('blocked').textContent).toContain(from === a ? 'Copy it before closing.' : 'Tap ✕ to try saving them.')
+  if (from === a) expect(el('remarks')).toHaveProperty('value', 'Private')
+  click('cancel')
+  if (from === a) {
+    // With nowhere to put the draft, the file and edited boxes still need his answer.
+    expect(discardStanding()?.at).toBe(el('cancel'))
+    await act(async () => { discardStanding()!.answer(true) })
+  }
+  expect(discardStanding()).toBeNull()
+  expect(screen.queryByTestId('select-sheet')).toBeNull()
+  expect(since(n)).toEqual(from === a ? ['lw.postout'] : ['lw.postout', 'lw.reqmeta'])
+  expect(pickedLeave()).toEqual([from === a ? removed : revised, removed])
+  const saved = readRows()
+  reload()
+  expect(readRows()).toEqual(saved)
+})
+
+it.each(['overseas', 'sans', 'in'] as const)('D4240 a successful posting (%s) followed by refused words leaves the posting form open', outcome => {
   const { n, done, confirm } = postingDraft(a, outcome)
   const profile = () => db.read('profile:' + personId)
   const before = profile()
@@ -379,7 +407,8 @@ it.each(['overseas', 'in'] as const)('D4240 a successful posting (%s) followed b
   expect(el('po-title').textContent).toContain(title)
   expect(boxValue(el(form + '-date'))).toBe(a)
   expect(el(form + '-confirm').textContent).toBe(title)
-  expect(el('blocked').textContent).toContain('went through')
+  expect(el('blocked').textContent).toContain('was posted ' + (outcome === 'in' ? 'in' : 'out') + ' from 20 Jul.')
+  expect(el('blocked').textContent).toContain('Tap ✕ to try saving them.')
   expect(el('blocked').textContent).toContain('changes here')
   expect(screen.queryByTestId('sel-remarks')).toBeNull()
   click('cancel')

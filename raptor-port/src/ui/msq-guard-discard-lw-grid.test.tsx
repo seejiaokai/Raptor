@@ -14,7 +14,8 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { DiscardCard } from './DiscardCard'
 import { discardStanding, askDiscard } from './discard'
 import { wireMove } from '../leavewar/ui/select'
-import { setRole, getState } from '../leavewar/state/store'
+import { StageBar } from '../leavewar/ui/Chrome'
+import { setCell, recordsAt, setRole, getState } from '../leavewar/state/store'
 import { ReqPanel } from '../leavewar/ui/ReqPanel'
 import { SelectSheet } from '../leavewar/ui/SelectSheet'
 import { withThird } from '../test-support/msq-world'
@@ -137,15 +138,73 @@ describe('G1-6a (1) — the Required panel, a click on another day (the second c
 describe('G1-6a (1) — "Selected days", a click on another day (the second check\'s F3)', () => {
   const P = 'dusk', D1 = '2026-02-10', D2 = '2026-02-11'
   let closed = 0
-  function selected() {
+  function selected(withChip = false) {
     opened = []; closed = 0
-    render(<><Grid /><Held panel={close => <SelectSheet sel={{ people: [P], from: D1, to: D2, cells: [{ personId: P, date: D1 }, { personId: P, date: D2 }] } as any}
-      people={() => 'Dusk'} role="admin" canDecide={false} onDone={() => {}} onMove={() => {}} onClose={() => { closed++; close() }} />} /><DiscardCard /></>)
+    render(<>{withChip && <StageBar />}<Grid /><Held panel={close => <SelectSheet sel={{ people: [P], from: D1, to: D2, cells: [{ personId: P, date: D1 }, { personId: P, date: D2 }] } as any}
+      people={() => 'Dusk'} role={getState().role} canDecide={false} onDone={() => {}} onMove={() => {}} onClose={() => { closed++; close() }} />} /><DiscardCard /></>)
   }
   async function twoBoxes() {
     await type('sel-remarks', 'Family trip')
     await click(tid('sel-portion-am'), 'AM')
   }
+  const chip = () => click(tid('open-chip'), 'Open for bidding')
+  it('T-B11 D4274 saves to the bid and closes once before opening bidding', async () => {
+    expect(setCell(P, D1, 'LL')).toBe(true)
+    selected(true)
+    await twoBoxes()
+    await chip()
+    expect(card()).toBeNull()
+    expect(closed).toBe(1)
+    expect(recordsAt(P, D1)).toContainEqual(expect.objectContaining({ kind: 'request', remarks: 'Family trip' }))
+    expect(tid('open-dates')).not.toBeNull()
+  })
+  it('T-B11 D4274 asks at the chip, Keep editing stays and Discard goes', async () => {
+    selected(true)
+    const before = stored()
+    await twoBoxes()
+    await chip()
+    expect(discardStanding()?.at).toBe(tid('open-chip'))
+    expect(card()?.querySelector('.askcard-sub')?.textContent).toBe('Selected days')
+    expect(tid('open-dates')).toBeNull()
+    await click(tid('discard-stay'), 'Keep editing')
+    expect(closed).toBe(0)
+    expect(tid('sel-remarks')).toHaveProperty('value', 'Family trip')
+    expect(tid('open-dates')).toBeNull()
+    await chip()
+    await click(tid('discard-go'), 'Discard')
+    expect(closed).toBe(1)
+    expect(tid('open-dates')).not.toBeNull()
+    expect(stored()).toBe(before)
+  })
+  it('T-B11 D4274 a lost admin right cancels Discard before closing', async () => {
+    selected(true)
+    await twoBoxes()
+    await chip()
+    expect(card()).not.toBeNull()
+    act(() => setRole('member'))
+    await click(tid('discard-go'), 'Discard')
+    expect(closed).toBe(0)
+    expect(tid('sel-remarks')).toHaveProperty('value', 'Family trip')
+    expect(tid('open-dates')).toBeNull()
+  })
+  it('T-B11 D4274 one lost box closes without a card', async () => {
+    selected(true)
+    await type('sel-remarks', 'Trip')
+    await chip()
+    expect(card()).toBeNull()
+    expect(closed).toBe(1)
+    expect(tid('open-dates')).not.toBeNull()
+  })
+  it('T-B11 D4274 a member reads the dates without closing Selected days', async () => {
+    setRole('member')
+    selected(true)
+    await twoBoxes()
+    await chip()
+    expect(card()).toBeNull()
+    expect(closed).toBe(0)
+    expect(tid('sel-remarks')).toHaveProperty('value', 'Family trip')
+    expect(tid('open-dates')).not.toBeNull()
+  })
   it('two boxes over empty days ("Family trip", AM): the card from the day, named "Selected days"', async () => {
     selected()
     await twoBoxes()

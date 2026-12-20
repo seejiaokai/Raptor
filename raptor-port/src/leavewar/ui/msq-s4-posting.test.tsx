@@ -250,7 +250,7 @@ describe('PT8 — an existing posting\'s sheet, the drag sheet\'s posting: the s
     expect(screen.getByTestId('sel-po-confirm').className).toMatch(/\bpo-main\b/)
     pickDate(screen.getByTestId('sel-po-date'), '2026-12-16')
     fireEvent.click(screen.getByTestId('sel-po-confirm'))
-    expect(posted).toEqual([[PID.cinch, '2026-12-16', 'overseas']])
+    expect(posted).toEqual([[PID.cinch, '2026-12-16', 'overseas', expect.any(Function)]])
     unmount()
     render(<SelectSheet sel={sel as any} people={() => 'Cinch'} role="admin" canDecide onDone={() => {}} onMove={() => {}} onClose={() => {}}
       onPostOut={() => undefined} onPostIn={() => undefined} />)

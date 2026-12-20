@@ -48,7 +48,7 @@ import { ClosedNoteSheet } from './ClosedNoteSheet'
 
 import { availRowNames, availVerdictAt, bidDayLine, dayFacts, docGet, flyMonth, leaveInputAt, openInputDocs, rowDocIds, openDays, postOut, postOutProblem, postingRunsBy, undoPostOut, undoPostOutProblem, warIdentityIfHidden, type DayAnswer } from '../sync'
 import { DayPanelHost } from './DayPanel'
-import { dayPanelDate, openDayPanel, subscribeDayPanel } from './daypanelopen'
+import { openDayPanel, subscribeDayPanel } from './daypanelopen'
 import { columnInView } from './inview'
 import { useVersion } from './useStore'
 import { DayListSheet } from './DayList'
@@ -61,7 +61,7 @@ import { warInputs, type WarInput } from '../absences'
 import { ReorderIcon } from '../../ui/icons'
 import { landingScroll, leftTheLanding, reanchorPlan } from './reanchor'
 import { warBand } from '../../state/typing-hold'
-import { keepCellAboveSheet } from './cellinsight'
+import { keepCellAboveSheet, releaseCellRoom } from './cellinsight'
 import './matrix.css'
 
 /* THE BID WINDOW HELD UNDER THE MIDNIGHT BAND (his D2243 Q7: "His typed words stay visible"; the reshape plan §3.2 A-iv).
@@ -1840,7 +1840,7 @@ export function Matrix() {
   }, [folded, focusSeq, focusDate])
   // Both foot panels can need extra room for a landing at the end of the grid.
   useEffect(() => subscribeDayPanel(() => {
-    if (!dayPanelDate() && mxOuterRef.current && !document.querySelector('[data-testid="req-panel"]')) mxOuterRef.current.style.paddingBottom = ''
+    releaseCellRoom()
   }), [])
   const toggleFold = (g: string) => setFolded(prev => {
     const next = new Set(prev)

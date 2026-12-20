@@ -19,7 +19,7 @@ import { askApprRing, askLw, isOilUp, lwNavVersion, subscribeLwNav, apprMode, se
 import { pendingCount } from '../approvals'
 import { fig, myLeaveOf } from './myleave'
 import { clashWhat } from './clashwhat'
-import { askWarSwitch } from './sheetask'
+import { askPicked, askWarSwitch } from './sheetask'
 import { closeWarWork } from '../../state/guard'
 import { GearIcon, TicketIcon } from '../../ui/icons'
 import './chrome.css'
@@ -513,7 +513,10 @@ export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen
         aria-haspopup="dialog"
         aria-expanded={picking}
         title={role === 'admin' ? 'Choose the dates open for bidding' : 'The dates open for bidding'}
-        onClick={() => setPicking(true)}
+        onClick={e => {
+          if (role === 'admin') askPicked({ at: e.currentTarget, still: () => getState().role === 'admin' }, () => setPicking(true))
+          else setPicking(true)
+        }}
       >
         {openNow.length ? (
           <>

@@ -1,5 +1,13 @@
 # The file map — where each source file lives and what it does
 
+20 Dec 26 on `claude/msq-guard-490` (chat 490, [LW-UNDO-LANDING-GAPS], D4271–4, D4276).
+In `src/leavewar/`, `inputgate.ts` supplies clash facts to `ui/blockedwords.ts`. `ui/SelectSheet.tsx` checks which
+entries survived a posting, holds the pressed row through `ui/keepbelow.ts` and shares last-row scroll room with
+`ui/Matrix.tsx` and `ui/ReqPanel.tsx` through `ui/cellinsight.ts`. `ui/Chrome.tsx` uses `ui/sheetask.ts` to close
+Selected days on an admin’s Open for bidding. Tests in `ui/blockedwords.test.ts`, `ui/dragblocked.test.tsx`,
+`ui/dragpress.test.tsx`, the guard’s grid and roll-call tests and `e2e/leavewar-blocked.spec.ts` (positions at both
+sizes, including a short screen, and the waiting close for stage C).
+
 20 Dec 26 on `claude/msq-guard-485` (chat 485, [LW-DRAG-UNDO-DROPS-WORDS], D3413, D4005, D4240).
 `src/state/guard.ts`, `src/ui/guard.ts` and `src/leavewar/ui/Sheet.tsx` let Undo and Redo ask about edits
 that Selected days would lose. `SelectSheet.tsx` remembers what each press saved and keeps drafts at Logout.

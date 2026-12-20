@@ -9,7 +9,7 @@ import { UNREADABLE_WEEK_NOTE } from '../../engine/publish'
 import { stashDrop, stashPut } from '../../engine/weekstash'
 import { INPUTS } from '../../engine/inputs'
 import { accountsLoad, sessionFor, signIn } from '../../state/accounts'
-import { initStore as initApp, notify, resetSession } from '../../state/store'
+import { initStore as initApp, notify, resetSession, writeInputs } from '../../state/store'
 import { _resetTimeline, _timelineEntries } from '../../undo/timeline'
 import { setMemberTodayForTests } from '../engine/opendates'
 import { projectPeople } from '../state/raptorRoster'
@@ -19,6 +19,11 @@ import { getState, initStore, lwHistInit, recordsAt, setBidStates, setCell, setP
 import { postOut, wireLeaveWarSync } from '../sync'
 import { SelectSheet } from './SelectSheet'
 import { useVersion } from './useStore'
+import { openDayPanel, closeDayPanel } from './daypanelopen'
+import { releaseCellRoom } from './cellinsight'
+import { PHONE_QUERY } from './phone'
+import { blockedWords, hearing } from './blockedwords'
+import { cs } from '../inputgate'
 import { tapClock } from './secondtap'
 
 const pid = 'bane', from = '2026-07-20', to = '2026-07-21'
@@ -62,6 +67,7 @@ afterEach(() => {
   setMemberTodayForTests(null)
   storeBackend.impl = backend
   INPUTS.splice(0, INPUTS.length, ...structuredClone(inputs))
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
   vi.useRealTimers()
 })
@@ -213,8 +219,9 @@ it.each(['out', 'in'])('N12 D4240 Post %s went through before a refused edit', d
   block('lw.reqmeta')
   click(direction === 'out' ? 'po-confirm' : 'pi-confirm')
   const text = checkNote('.po-foot')
-  expect(text).toContain('posting ' + direction)
-  expect(text).toContain('20 Jul went through')
+  expect(text).toContain('Hex was posted ' + direction + ' from 20 Jul.')
+  expect(text).toContain('Your remark wasn’t saved. Tap ✕ to try saving it.')
+  expect(text).not.toContain('Press Post')
   expect(text).not.toContain('Nothing was saved')
   expect(text).toContain('remark')
 })
@@ -245,4 +252,84 @@ it('N14 D4271 typing and Duration keep the note, a new press and leaving the pag
   checkNote(acts)
   act(() => lwLeft())
   expect(screen.queryByTestId('sel-blocked')).toBeNull()
+})
+
+it.each(['ATT C', 'OL'])('D4271 takes %s facts from the real clash while the ordinary warning stays intact', type => {
+  const add = (kind: string, times: object) => writeInputs(() => {
+    INPUTS.unshift({ iid: 'clash-' + kind, person: pid, type: kind, date: 'Jul 20', yr: 2026, remarks: '', mod: '2026-07-15', ...times })
+  })
+  expect(add(type, { s: 480, e: 600 })).toBe(true)
+  const toast = vi.spyOn(HOOKS, 'toast').mockImplementation(() => {})
+  const h = hearing(() => add('LL', { allday: true }))
+  expect(h.out).toBe(false)
+  const who = cs(pid)
+  const msg = type === 'OL'
+    ? who + " already has OL on 20 Jul (08:00–10:00) — LL can't overlap it"
+    : who + " is on ATT C on 20 Jul (08:00–10:00) — leave can't go over a medical"
+  h.say()
+  expect(toast.mock.calls.map(args => args.slice(0, 2))).toEqual([[msg, 'warn']])
+  const reason = type === 'OL'
+    ? who + '’s LL overlaps OL on 20 Jul (08:00–10:00).'
+    : who + ' is on ATT C on 20 Jul (08:00–10:00). Leave can’t overlap it.'
+  const r = { reason: 'refused', message: msg, heard: h.heard }
+  const f = { span: '20 Jul', several: false }
+  expect.soft(blockedWords(r, { ...f, canPickDay: true })).toBe('Blocked: ' + reason + ' Nothing was saved. Pick another day.')
+  expect.soft(blockedWords(r, f)).toBe('Blocked: ' + reason + ' Nothing was saved. Check the entries for that day.')
+})
+
+it.each(['approve', 'delete', 'FCL', 'file-CSE', 'oil-give', 'po-confirm'])('D2030 at full height compensates the movement of %s', id => {
+  open()
+  if (id === 'oil-give') click('oil')
+  if (id === 'po-confirm') { click('more'); click('postout') }
+  const sheet = screen.getByTestId('select-sheet')
+  const row = el(id).closest<HTMLElement>('.bp-acts, .oil-amount, .po-foot, [aria-label="Which leave"], .bp-extra')!
+  const measure = () => new DOMRect(0, 250 - sheet.scrollTop + (screen.queryByTestId('sel-blocked') ? 64 : screen.queryByTestId('sel-note') ? 32 : 0), 200, 40)
+  vi.spyOn(row, 'getBoundingClientRect').mockImplementation(measure)
+  sheet.scrollTop = 14
+  const before = measure().bottom
+  setConflictChecker(() => 'conflict')
+  click(id)
+  if (id === 'delete') {
+    expect.soft(measure().bottom).toBe(before)
+    now += 600
+    click(id)
+  }
+  expect(el('blocked')).toBeTruthy()
+  expect(measure().bottom).toBe(before)
+})
+
+it.each(['none', 'day', 'required', 'beside', 'phone'])('D1290 D672 keeps the picked row in sight and shares room with %s', other => {
+  const outer = document.createElement('div')
+  outer.id = 'page-leavewar'
+  outer.innerHTML = '<div class="mx-outer"><div data-testid="cell-bane-2026-07-20"></div></div>'
+  document.body.appendChild(outer)
+  const grid = outer.firstElementChild as HTMLElement
+  const scroll = vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
+  vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(window.innerHeight + 10)
+  try {
+    open()
+    const sheet = screen.getByTestId('select-sheet')
+    vi.spyOn(sheet, 'getBoundingClientRect').mockReturnValue(new DOMRect(200, 370, 300, 300))
+    vi.spyOn(grid.firstElementChild!, 'getBoundingClientRect').mockReturnValue(new DOMRect(other === 'beside' ? 170 : 230, 380, 30, 30))
+    if (other === 'phone') vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q === PHONE_QUERY, addEventListener() {}, removeEventListener() {},
+    }))
+    if (other === 'phone') click('delete')
+    else { block('lw.decide'); click('approve') }
+    if (other === 'beside') { expect(scroll).not.toHaveBeenCalled(); expect(grid.style.paddingBottom).toBe(''); return }
+    expect(scroll).toHaveBeenCalledWith(0, 48)
+    expect(grid.style.paddingBottom).toBe('38px')
+    // A different panel leaving first cannot take this space away.
+    releaseCellRoom()
+    expect(grid.style.paddingBottom).toBe('38px')
+    if (other === 'day') openDayPanel(from)
+    if (other === 'required') grid.dataset.testid = 'req-panel'
+    click('cancel')
+    expect(screen.queryByTestId('select-sheet')).toBeNull()
+    expect(grid.style.paddingBottom).toBe(other === 'day' || other === 'required' ? '38px' : '')
+    closeDayPanel()
+    delete grid.dataset.testid
+    releaseCellRoom()
+    expect(grid.style.paddingBottom).toBe('')
+  } finally { closeDayPanel(); outer.remove() }
 })

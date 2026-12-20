@@ -10,7 +10,7 @@ import { flushSync } from 'react-dom'
 import { askDiscard } from '../../ui/discard'
 import { sheetFormName } from '../../ui/discard-names'
 import { guardRow, countAsks, closeAsADoor, closeNamedForm, pageLostIds } from '../../ui/guard'
-import { askDiscardAt, warSheetCounts, warSheetKeyOf, closeWarAll, closeWarPicked, type FormCount, type GuardOpts } from '../../state/guard'
+import { askDiscardAt, warSheetCounts, warSheetKeyOf, warSheetGoesAt, closeWarAll, closeWarPicked, type FormCount, type GuardOpts } from '../../state/guard'
 
 /** a Leave War window's count asks (two boxes, or a file picked — the guard's own threshold for its `lwsheet` row) */
 export function sheetCountAsks(c: FormCount | null | undefined): boolean {
@@ -98,6 +98,22 @@ export function askWarSwitch(o: WarSwitchAsk, go: (pass: GuardOpts) => void): vo
   })
 }
 
+function sheetForm(c: FormCount) {
+  const p = warSheetKeyOf(c)
+  const el = p instanceof HTMLElement ? p : null
+  return { name: sheetFormName(el, c.name), open: () => !!el?.isConnected, el: () => (c.sel ? el?.querySelector<HTMLElement>(c.sel) : null) ?? el }
+}
+
+// D4274. Only the picked panels close. Judge the admin right again before acting on Discard.
+export function askPicked(o: DoorAsk & { at: HTMLElement }, go: () => void): void {
+  if (!stands(o.still)) return
+  const risk = warSheetCounts().filter(c => warSheetGoesAt(c) === 'restore' && sheetCountAsks(c))
+  const leave = () => { keepPicked(); go() }
+  if (!risk.length) { leave(); return }
+  const forms = risk.map(sheetForm)
+  void askDiscard({ forms, at: o.at }).then(ok => { if (ok && stands(o.still)) leave() })
+}
+
 /* THE OTHER LEAVE WAR WINDOWS, FROM ONE OF THEM (G1-fix3 item 4 — the third reads' Opus F1, Fable F2, Astra's claim; his
    D3349): the new-period window's Create puts the new period on screen, which drops "Selected days" and the Required panel,
    so before anything is made it asks about every OTHER Leave War window that would lose two boxes — its own count left out,
@@ -113,11 +129,7 @@ export function askOtherSheets(o: DoorAsk & { own: Element | null; at: HTMLEleme
     keepPicked()
     return null
   }
-  const forms = risk.map(c => {
-    const p = warSheetKeyOf(c)
-    const el = p instanceof HTMLElement ? p : null
-    return { name: sheetFormName(el, c.name), open: () => !!el?.isConnected, el: () => (c.sel ? el?.querySelector<HTMLElement>(c.sel) : null) ?? el }
-  })
+  const forms = risk.map(sheetForm)
   return askDiscard({ forms, at }).then(go => {
     if (!go || !stands(still)) return false
     closeAsADoor(() => { closeWarAll(flushSync, own ?? undefined) })
