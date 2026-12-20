@@ -976,6 +976,8 @@ Each reader fresh and blind to the others, on an exported copy with this job's c
 
 **What the readers said that is not so, tried on the app:** initials typed on Quals are not lost when the table is redrawn; Chromium and WebKit save them, on both builds. Only the place in the table goes.
 
-**His rulings:** D4258 (20 Dec 26), recorded; D2481, D2483, D2485, D2112 unchanged.
+**His rulings:** D4258 and D4260 (20 Dec 26), recorded; D2481, D2483, D2485, D2112 unchanged. D4260 is his answer on two small looks, left as built: the folded button over the week's left arrow and some Tracker zoom buttons, and the failed-copy line going when the window is folded.
+
+**Live 20 Dec 26**, pull request 840, tried on the live site with and without `?timing`, desktop and phone. This closed [BRANCH-ONLY-RULINGS] (3).
 
 `Walk: docs/handpass/2026-12-18-timing-readout-main.md · four Sonnet walkers, 49 scenarios, then each fix round by the host · MISSING: fixed or filed`
