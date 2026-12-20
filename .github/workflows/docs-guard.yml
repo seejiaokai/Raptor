@@ -5,6 +5,8 @@
 # Keep every commit and tree. Skip PNG, JPG and ZIP files under docs, keeping the evidence
 # sheets beside pictures. Fetch old documents together just before the gate.
 # Check Git's own record afterwards, including any extra reads the download list missed.
+# A manual run on main checks the selected commit against its first parent.
+# Keep it separate so it can never cancel a push comparing the whole pushed range.
 name: Docs guard
 
 on:
@@ -21,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: docs-guard-${{ github.event.pull_request.number || github.ref }}
+  group: docs-guard-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -136,5 +138,5 @@ jobs:
       - name: Check for softened tests
         if: ${{ !cancelled() }}
         env:
-          TESTGUARD_BASE: ${{ github.event_name == 'workflow_dispatch' && 'origin/main' || github.event.pull_request.base.sha || github.event.before }}
+          TESTGUARD_BASE: ${{ github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' && 'HEAD^1' || 'origin/main') || github.event.pull_request.base.sha || github.event.before }}
         run: node raptor-port/scripts/test-guard.mjs
