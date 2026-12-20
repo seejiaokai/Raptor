@@ -96,3 +96,38 @@ Put to him as "A with both" (recommended: the warning stays, names the entry, hi
   - **When:** with the new day window (his D3027: after the multi-squadron work is live); if that window isn't ready by
     the move to the shared database, into today's list first. A drawing shown to him before it is built either way.
   - **Left behind:** the plan's §3.7 (stage 4, the day's list's line) is not built in round 15.
+
+## Chat 485 — the "Blocked:" note's drawing, Open for bidding, the last admin (20 Dec 26)
+
+The pages: https://claude.ai/artifact/Tpt1qPYfhdQg8NjYutKHE7 (Q1, Q2) and https://claude.ai/artifact/A8ZRq7nJxkgaTbGs6CRWYf (Q4, Q5);
+Q3 and "when" were put in the chat. What he asked before answering:
+
+- *"will delete sure button change position when the notes appear?"* — told: no, under A or B; under A the first tap only grows it upwards.
+- *"What situation does a week can't be read"* — told: the saved copy of one schedule week is damaged, for example a save cut off
+  half way; it led to Q3.
+- *"Do u know that we have also built a leave war that changes the pop up window of the leave war format quite a lot? That one is
+  done with the mockups. Awaiting for the multi sqn job to be done before that can start. I understand our notes warning may
+  affect where these actually goes. What do u recommend we do? Build now then combine both designs together and build it again? But
+  we settle the notes now. Or we build together with that future copy?"* — told: that design changes the one-day window; in the drag
+  window it only moves the Approve · Refuse · Move · Delete row down, and the note goes with its row.
+- *"fable what do u think on the recommendation"* — a fresh Fable agreed with all six and added the pause on Delete's second tap;
+  its points were put to him.
+- *"Q5 did we mentioned that he can still taking leave and approve? Even when it's post out?"* — told: yes, D1541 and "Drop it"; Q5 is
+  only the last admin whose delete waits past its date.
+
+### His answer to all six
+
+- **20 Dec 26, chat 485:** *"All as recommended"* — to the six as last put to him:
+  1. **When:** build the note now, not with the new window design.
+  2. **Q1 A:** the note appears directly above the row he pressed (leave buttons, CSE and the rest of that row: above the leave buttons;
+     Give FO / HO: above Days), so the button pressed never moves.
+  3. **Q2 A, with Fable's pause:** Delete's "Tap Delete again" question stands above the buttons from the first tap and the note takes its
+     place there; the second tap only counts after about half a second. Told too, "unless you say otherwise": after a blocked Delete the
+     button goes back to plain "Delete". Told that it changes his 14 Nov "leave it" on this question (D2037).
+  4. **Q3 yes:** on the Leave War the note about a damaged week names the week ("the saved copy of the week of 9 Feb could not be read…"),
+     the rest of the approved words unchanged.
+  5. **Q4 A:** when an admin taps "Open for bidding", the drag window closes as its ✕ does and the remark is saved; "Discard what you
+     typed?" comes first, at that button, only where two or more boxes can't be saved. Told the catch: it closes even if he only
+     wanted to look.
+  6. **Q5 A:** a last admin whose Delete waits past its date can have his leave approved until the delete has run, which then clears it.
+     Told the case for B: the app already counts him as gone from his posting date.
