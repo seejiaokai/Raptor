@@ -552,6 +552,8 @@ closing the list with a refused draft tries the save again silently: the build n
 
 ### [LW-UNDO-LANDING-GAPS] Where an Undo on the Leave War lands — the gaps the D672 row fix left (filed 13 Dec 26, chat 376) — OPEN
 
+**The fix round after the four blind reads (chat 500, 20 Dec 26) — PLANNED, not built:** `raptor-port/docs/superpowers/plans/2026-12-20-lw-round15-after-the-reads-plan.md` (seven stages, Astra builds; stage 7 only on his yes); the faults: the evidence sheet `raptor-port/docs/handpass/2026-12-15-lw-round15-landing.md`, "The fourth fix round's and the join's four blind reads".
+
 **His "All as recommended" (20 Dec 26, chat 485), still to build in round 15's fix round 4:** the grey "Blocked:" note directly above the row pressed (D4271); Delete's question above the buttons, its second tap counting after about half a second, plain "Delete" again after a blocked one (D4272); a damaged week named in the note (D4273); "Open for bidding" closing the drag window by its own close, the words saved (D4274). Built: a waiting last admin's leave approves until the delete has run (D4275, with D4242). The drawing: https://claude.ai/artifact/Tpt1qPYfhdQg8NjYutKHE7, its source `D:/raptor-work/485/page/`.
 
 **His D4276 (20 Dec 26, chat 489, "keep the window open, as recommended"), to build with the note:** when the app refuses to save his words as the drag window closes (✕, Escape, a tap on a day, another period, Create, "Open for bidding", Logout), the window stays with his words and the note just above its title; a second press goes ahead without them. Pictures: https://claude.ai/artifact/KbjUG44CR5oZsB5JbUZvGM, source `D:/raptor-work/489/close/`.
