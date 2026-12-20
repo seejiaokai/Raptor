@@ -174,3 +174,14 @@ done, the grey "Blocked:" note names the week, his words stay in the box; B Tues
   changing the same days first is a second cause, the note giving that reason.
 - **His answer, 21 Dec 26:** *"A"*.
   - **Told with it:** to refuse Tuesday he clears the remark and presses Refuse again, or drags Tuesday alone (both checked); the catch is that one more step.
+
+### Question 3 — the note says "Tap ✕ again to close without saving it", and he taps AM first: does the next ✕ close the window?
+
+Put to him as: Saber (admin) types "Private" on Ranger's (member) approved leave in a damaged week and taps ✕; the window stays with the note; he taps AM out of habit, the words
+unchanged, then taps ✕. A (recommended) the window closes without saving, as the note says; B the app tries to save once more, and a third ✕ is needed. Told first that the
+first ✕ waiting and the second closing is already ruled (D4276).
+
+- **His answer, 21 Dec 26:** *"q3 a"* — A.
+  - **Told with it:** a click in the Remarks box, to copy his words before leaving, costs no extra ✕ either; editing the words themselves still makes the app try to save them
+    again; the catch is that a week that became readable in those seconds would not be noticed, and his words would be lost.
+  - **Left behind:** the test N16 `press` in `dragblocked.test.tsx` pins the opposite (a tap on the Duration tries the save again); it turns over in stage 3, allowed by this answer.
