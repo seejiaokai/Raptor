@@ -23,6 +23,10 @@ Four questions (O1–O4), fourteen smaller points (T1–T14), seven drawings (DR
    O4 A, T1–T14 as written on the page, DR1–DR7 approved as drawn (the agent's reading for the drawings; told to him).
    **The round is closed.**
 
+The rules, written by Astra (D4037, `2026-12-20-draft-count-round14-rules-draft.md`; five wording faults a fresh Opus found
+mended by Astra after it), recorded on the scheduler page, §History and undo: O1 and O4 D4290 (restates D4201); O2 D4291;
+O3 with T4, T5 and T6 D4292 (restates D4200); T1–T3, T7–T12 and T14 D4293; DR6's short form D4294; DR1–DR7 D4295 (look only).
+
 ## What each point said, as he saw it
 
 The page's own words, copied from version 1797756422-53b1:

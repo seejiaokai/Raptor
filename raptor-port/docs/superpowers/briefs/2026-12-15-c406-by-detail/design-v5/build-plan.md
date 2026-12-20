@@ -18,6 +18,8 @@ v2's plan (`…/2026-12-15-c406-by-detail/design-v2/build-plan.md`) is kept by r
 
 ## Rules for every step
 
+- **[round 14, 20 Dec 26] His D4290–D4295 stand over any text below that differs** (`../../2026-12-17-draft-count-round14-answers.md`): O1–O4 are answered A, so no step waits for `open.md` any more; **D4295** approves the seven drawings — the build is checked against them, phone and PC.
+
 - Tests first, red, then the change. Every step ends building and green on its own tests.
 - No step writes or reads the shared record of versions before the gate (after step 3).
 - A step marked **review: yes** stops for a fresh blind read before the next starts (D4054, D4082); **review: no**
