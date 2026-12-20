@@ -40,7 +40,7 @@ export function makeTimingReadout({ React, FloatWin }: ReadoutParts, registerFol
     const [copyFor, setCopyFor] = useState(sitting)
     const [copied, setCopied] = useState(false)
     /* A COPY THE BROWSER REFUSED SAYS SO under the title until the next press (his look, D2485, option C; Fable's words)
-       — or until the window is folded (✕, below): READING D2485, open, not yet put to him */
+       — or until the window is folded (✕, below): his word, D4260 */
     const [refused, setRefused] = useState(false)
     useEffect(() => {
       if (!copied) return
