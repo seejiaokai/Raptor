@@ -370,7 +370,7 @@ export function SelectSheet({
     if (code && approving) {
       const parts: string[] = []
       if (r.skipped) parts.push(skipNote('written', r.written, r.skipped).replace(/\.$/, ''))
-      /* the door's own reason where it gave one ("He posts out on 1 Mar: refuse or delete it" — the fixes' round 2, R2-4),
+      /* the door's own reason where it gave one ("He posted out on 1 Mar: refuse or delete it" — the fixes' round 2, R2-4),
          over several men each named before his (round 3, R3-4) */
       if (r.pending.length) parts.push(`${r.pending.length} day${r.pending.length === 1 ? '' : 's'} kept pending — ${r.why.length ? reasons(r.why, r.whyBy) : 'not approved (a locked week, or leave or a medical already there)'}`)
       setNote(parts.join('. ') + '.')
@@ -478,7 +478,7 @@ export function SelectSheet({
 
   /* THE RULES' REASONS, EACH A SENTENCE OF ITS OWN (the fixes' round 3, R3-4): run together they read as one; and the door's
      words were written for an Approvals line, which already names the man — so over several men each is named first
-     ("Ranger: He posts out on 11 Feb: refuse or delete it. Rocky: …") */
+     ("Ranger: He posted out on 11 Feb: refuse or delete it. Rocky: …") */
   const reasons = (why: readonly string[], by: readonly WhyOf[]): string =>
     sel.people.length > 1 && by.length ? by.map(w => `${people(w.personId)}: ${w.why}`).join('. ') : why.join('. ')
 
@@ -495,7 +495,7 @@ export function SelectSheet({
     if (result.saved && !skipped && !already) return onDone(true)
     /* an already-approved leave is said as such, never counted as a decision (AB7) */
     const was = already ? ` ${already} already approved.` : ''
-    /* …the days the rules refused, with their reason — "He posts out on 1 Mar: refuse or delete it" — as Approvals says it
+    /* …the days the rules refused, with their reason — "He posted out on 1 Mar: refuse or delete it" — as Approvals says it
        (the fixes' M5, D1436); and the rest, skipped for having no bid to decide, counted apart (round 2, R2-5: the reason
        stood against every skipped day, an empty one too) */
     /* (a Refuse or a send-back the rules stopped is "not changed" — he asked for no approval: round 3, R3-3) */

@@ -292,7 +292,7 @@ describe('PO5 — kept underneath, gone from every list; his callsign free; his 
    Undo takes roster and settings steps ([UNDO-ROSTER-SETTINGS]), an older step whose image holds him un-deleted, or an
    accounts list holding his account, would put him back; a delete of a man the war does not hold writes no posting record,
    so nothing else would keep it dead (Fable's red team 10 — built BEFORE the cutover). */
-describe('D1545 D4069 — days carried by one move of approved leave', () => {
+describe('D4242 D4069 — days carried by one move of approved leave', () => {
   const july = (...days: number[]) => new Set(days.map(day => '2026-07-' + day))
 
   it('20, 21, 23 to 21, 22, 24 carries all three days', () => {
@@ -323,6 +323,19 @@ describe('D1545 D4069 — days carried by one move of approved leave', () => {
 })
 
 describe('B4 — undo and redo never put a deleted man, or his account, back', () => {
+  it('T-A8 D4242 — taking a bid off beside a remark restores no approved hours, adding a half does', () => {
+    expect(deletePerson(HIM)).toBeNull()
+    const bid = { op: 'delete', collection: 'lw.cell', id: `war:${HIM}:2026-07-13`,
+      before: [{ kind: 'request', id: 'bid', state: 'pending', code: '*LL' }] }
+    const before = { iid: 'leave', person: HIM, lw: 'war', type: 'LL', date: 'Jul 13', yr: 2026, half: 'pm', remarks: 'Wedding' }
+    const restore = (allday: boolean) => deletedRestoreProblem([bid, {
+      op: 'put', collection: 'inputs', id: before.iid, before,
+      after: { ...before, remarks: 'Trip', allday, half: allday ? undefined : 'pm' },
+    }], 'undo', 'lw', 'lw.edit')
+    expect(restore(false)).toBeNull()
+    expect(restore(true)).toBe("Hex has been deleted — that change can't be undone")
+  })
+
   /* one row per account since [DB-READINESS] group A, phase 4.4: a step holds a change per account ROW */
   const rowsOf = (list: any[]) => list.map(a => ({ op: 'put', collection: 'settings', id: `account:${a.id}`, after: clone(a) }))
   it('a roster image of him un-deleted, and an account row of his, are refused; his deleted image is not', () => {

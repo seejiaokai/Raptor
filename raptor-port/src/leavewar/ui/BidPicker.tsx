@@ -407,7 +407,7 @@ export function BidPicker({
     const again = !span && decide?.state === bid
     if (again) bid = 'pending'
     /* ON "ALL" THE WHOLE LEAVE IS ONE LINE (D1461): Approvals' own writer decides it — one command, one Undo; a refusal by
-       the rules ("He posts out on 11 Feb: refuse or delete it", a locked week) leaves every day as it was and says why */
+       the rules ("He posted out on 11 Feb: refuse or delete it", a locked week) leaves every day as it was and says why */
     const w = wholeNow()
     if (w) {
       const [o] = decideRequests([{ personId, parts: w.parts, to: bid as DecideTo }])
@@ -419,7 +419,7 @@ export function BidPicker({
     /* (a leave that is no longer several days — joined or split under the window — is decided as the one day it now is) */
     const { decided, why } = setBidStates(cellsOf(null), bid)
     if (decided > 0) return onClose()
-    /* the rules' own reason where they gave one — "He posts out on 1 Mar: refuse or delete it" — as Approvals says it (the
+    /* the rules' own reason where they gave one — "He posted out on 1 Mar: refuse or delete it" — as Approvals says it (the
        fixes' M5, D1436) */
     setMoveErr(why[0] ? why[0] : span
       ? 'None of those days holds a bid this screen can decide.'
@@ -738,7 +738,7 @@ export function BidPicker({
       if (!r.pending.length && !r.skipped) return onClose()
       const parts: string[] = []
       if (r.skipped) parts.push(`${r.skipped} day${r.skipped === 1 ? '' : 's'} not written: ${skipWhy('written', getState().role)}`)
-      /* the door's own reason where it gave one ("He posts out on 1 Mar: refuse or delete it" — the fixes' round 2, R2-4),
+      /* the door's own reason where it gave one ("He posted out on 1 Mar: refuse or delete it" — the fixes' round 2, R2-4),
          several each a sentence of its own (round 3, R3-4) */
       if (r.pending.length) parts.push(`${r.pending.map(p => shortDate(p.date)).join(', ')} kept pending — ${r.why.length ? r.why.join('. ') : 'not approved (a locked week, or leave or a medical already there)'}`)
       const said = parts.join('. ') + '.'
@@ -774,7 +774,7 @@ export function BidPicker({
       else onWrote?.(code)
       return onClose()
     }
-    // A range that crosses a locked day, a Raptor cell or a posting-out date
+    // A range that crosses a locked day, a Raptor cell or a completed Delete's date
     // writes what it may and says what it did not. Refusing the whole range
     // would make a fortnight that happens to include one such day impossible
     // to ask for at all.

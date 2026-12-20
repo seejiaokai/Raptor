@@ -306,11 +306,8 @@ export function Matrix() {
      from the Inputs page, which takes any date. The man's own tap on his own such day still opens the bid sheet, as
      before — D2727 speaks of the posting sheets, which are the admin's (D328). The cell it remembered went with it. */
   const openKey = open ? `${open.id}|${open.date}` : ''
-  /* WHAT THE ONE-DAY WINDOW WAS SAYING WHEN THE DAY'S LIST TOOK ITS PLACE (the fixes' round 3b — the rounds 2–3 walk's G3):
-     leave placed with "Approve what I enter" on a day from a man's posting-out date is kept pending — and the day, now
-     holding leave outside his time in the squadron, opens the day's list in the window's place, so the reason ("He posts
-     out on 7 Jan: refuse or delete it") went with the window and nothing on screen said why. Kept by CELL, handed to the
-     list that opens there, gone once another cell (or none) is open. */
+  /* D4242. A locked week can still leave a bid pending. If the day's list
+     replaces the window, keep the reason on that cell until it closes (R3c-2). */
   const [keptNote, setKeptNote] = useState<{ key: string; text: string } | null>(null)
   useEffect(() => { setKeptNote(k => (k && k.key === openKey ? k : null)) }, [openKey])
   /* THE DAY'S LIST KEPT WHILE ITS AWARD EDITOR HAS BEEN DRAWN (G1-fix5 item 3 — the fifth reads' Opus F3, Fable F1; his

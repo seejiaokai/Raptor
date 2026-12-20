@@ -575,7 +575,7 @@ describe('the leave behind an Approvals line', () => {
     expect(reqs('bane', TUE)[0]?.state).toBe('pending')
   })
 
-  it('D4013 D1545 — a blocked approval leaves the Undo outline until a decision succeeds', () => {
+  it('D4013 D4242 — once Delete has run, a blocked approval leaves the Undo outline until a decision succeeds', () => {
     bid('LL')
     setMemberTodayForTests('2026-01-20')
     try {
@@ -947,7 +947,7 @@ describe('the Approvals page’s rows', () => {
 describe('the day’s list (a day with two entries) says who placed each (the scenario designer’s 18; D1315)', () => {
   /* THE FIXES' M5 (the re-walk's A-F3 = B-F2): the day's window refused Approve on a posted-out man's leave saying
      "Couldn’t approve — something else is on that time" — untrue; Approvals said the posting. One reason in every door. */
-  it('M5 the day’s window gives Approvals’ posting-out reason', () => {
+  it('M5 the day’s window gives Approvals’ posting-out reason once Delete has run', () => {
     ranger(); expect(setCell('bane', TUE, 'LL')).toBe(true); saber()
     setMemberTodayForTests('2026-01-20')
     try {
@@ -978,7 +978,7 @@ describe('the day’s list (a day with two entries) says who placed each (the sc
        for that refusal on a day the window can open, to pin that the window prints whatever reason the door gives) */
     it('R2-4 the one-day window, "Approve what I enter" refused by the door: kept pending with the door’s reason', () => {
       const door = absenceDoor()!
-      const why = 'He posts out on 11 Feb: refuse or delete it'
+      const why = 'He posted out on 11 Feb: refuse or delete it'
       setAbsenceDoor({ ...door, approve: items => ({ done: 0, skipped: items.length, why: items.map(() => why) }) })
       try {
         render(<Matrix />)
@@ -987,7 +987,7 @@ describe('the day’s list (a day with two entries) says who placed each (the sc
         fireEvent.click(screen.getByTestId('bid-LL'))
         fireEvent.click(screen.getByTestId('bid-LL'))          // his balance goes below zero: the same leave again goes ahead
         expect(reqs('bane', THU).map(r => r.state)).toEqual(['pending'])
-        expect(screen.getByText(/kept pending — He posts out on 11 Feb: refuse or delete it/)).toBeTruthy()
+        expect(screen.getByText(/kept pending — He posted out on 11 Feb: refuse or delete it/)).toBeTruthy()
         expect(screen.queryByText(/a locked week, or leave or a medical already there/)).toBeNull()
       } finally { setAbsenceDoor(door) }
     })
@@ -1054,13 +1054,13 @@ describe('the day’s list (a day with two entries) says who placed each (the sc
         checkUndoRedo()
       } finally { lock.mockRestore() }
     })
-    it('D4090 R2-4 the drag window, "Approve what I enter" over his days after the date: kept pending with the door’s reason', () => {
+    it('D4090 R2-4 the drag window, "Approve what I enter" once Delete has run: kept pending with the door’s reason', () => {
       const checkUndoRedo = refuseOL()
       expect(setPostOut('bane', WED, 'delete')).toBe(true)
       render(<SelectSheet sel={sel([THU, FRI])} people={() => 'Ranger'} role="admin" canDecide onDone={noop} onMove={noop} onClose={noop} />)
       expect(screen.getByTestId('sel-approve-tick').getAttribute('aria-checked')).toBe('true')
       fireEvent.click(screen.getByTestId('sel-LL'))
-      expect(screen.getByTestId('sel-note').textContent).toMatch(/kept pending — He post(s|ed) out on 11 Feb: refuse or delete it/)   // a Delete posting since D1541; the tense follows the app's clock
+      expect(screen.getByTestId('sel-note').textContent).toMatch(/kept pending — He posted out on 11 Feb: refuse or delete it/)
       expect(screen.getByTestId('sel-note').textContent).not.toContain('a locked week')
       expect(reqs('bane', THU).map(r => [r.code, r.state])).toEqual([['LL', 'pending']])
       checkUndoRedo()
@@ -1078,7 +1078,7 @@ describe('the day’s list (a day with two entries) says who placed each (the sc
       } finally { setAbsenceDoor(door) }
     })
     /* ROUND 3, R3-4: several reasons ran together, and over several men "He" named nobody */
-    it('R3-4 a two-man drag names each man before his reason, the reasons apart', () => {
+    it('R3-4 once both Deletes have run, a two-man drag names each man before his reason, the reasons apart', () => {
       for (const p of ['bane', 'rocky']) expect(setCell(p, THU, 'LL')).toBe(true)
       expect(setPostOut('bane', WED, 'delete')).toBe(true)
       expect(setPostOut('rocky', THU, 'delete')).toBe(true)
@@ -1086,9 +1086,9 @@ describe('the day’s list (a day with two entries) says who placed each (the sc
       render(<SelectSheet sel={two} people={id => (id === 'bane' ? 'Ranger' : 'Rocky')} role="admin" canDecide onDone={noop} onMove={noop} onClose={noop} />)
       fireEvent.click(screen.getByTestId('sel-approve'))
       const note = screen.getByTestId('sel-note').textContent!
-      expect(note).toMatch(/Ranger: He post(s|ed) out on 11 Feb: refuse or delete it\. Rocky: He post(s|ed) out on 12 Feb: refuse or delete it\./)
+      expect(note).toMatch(/Ranger: He posted out on 11 Feb: refuse or delete it\. Rocky: He posted out on 12 Feb: refuse or delete it\./)
     })
-    it('R2-5 the drag window counts the days the rules refused apart from a day with nothing to decide', () => {
+    it('R2-5 once Delete has run the drag window counts the days the rules refused apart from a day with nothing to decide', () => {
       expect(setCell('bane', TUE, 'LL')).toBe(true); expect(setCell('bane', THU, 'LL')).toBe(true)
       expect(setPostOut('bane', WED, 'delete')).toBe(true)
       render(<SelectSheet sel={sel([TUE, WED, THU, FRI].filter(d => d !== WED))} people={() => 'Ranger'} role="admin" canDecide onDone={noop} onMove={noop} onClose={noop} />)

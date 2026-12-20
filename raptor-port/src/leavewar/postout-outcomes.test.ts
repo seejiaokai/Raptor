@@ -19,14 +19,21 @@ import { Whiteboard } from '../storage/whiteboard'
 import { wirePersist } from '../state/persist'
 import { setStoredRowProbe, setStoredRowsWhole } from '../state/perms'
 import { schedWrite, SCHED_TYPES } from '../state/sched-commit'
-import { accountsLoad, accountByName, signIn, sessionFor, updateAccount, addAccount, setMaster } from '../state/accounts'
+import { installGlobalUndo } from '../state/undo-wire'
+import { globalUndo, globalRedo } from '../undo'
+import { _resetTimeline } from '../undo/timeline'
+import { accountsLoad, addPersonAndAccount, accountByName, signIn, sessionFor, updateAccount, addAccount, setMaster } from '../state/accounts'
 import { BACKPROMPT } from '../state/view'
 import { commit, commandStream } from '../command'
-import { getState, initStore as lwInitStore, lwStore, postingBlocked, setPeople, setPostIn, setPostOut, setRole, setShowSans } from './state/store'
+import {
+  decideRequests, getState, initStore as lwInitStore, lwHistInit, lwStore, postedOutBy, postingBlocked,
+  recordsAt, setCell, setPeople, setPostIn, setPostOut, setRole, setShowSans,
+} from './state/store'
+import { setMemberTodayForTests } from './engine/opendates'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
 import {
-  availableFor, postOut, postOutProblem, postingHeldNote, restoreArchivedAs, restoreArchivedPerson, runPoOutcomes, undoPostOut, undoPostOutProblem, wireLeaveWarSync,
+  availableFor, leaveInputAt, postOut, postOutProblem, postingHeldNote, restoreArchivedAs, restoreArchivedPerson, runPoOutcomes, undoPostOut, undoPostOutProblem, wireLeaveWarSync,
 } from './sync'
 import { updatePersonField } from '../state/quals-write'
 import { stashPut, stashDrop } from '../engine/weekstash'
@@ -164,6 +171,70 @@ describe('PO2 / PO4 — the last admin who can sign in is never suspended or del
     expect(P('stiff').deleted).toBeFalsy()
     expect(war('stiff')!.to).toBeNull()
   })
+  // READING D4242 — a last admin’s leave can still be approved while his Delete waits past its date.
+  it.each(['Undo', 'Redo'])('T-A5 READING D4242 — the last admin’s held Delete allows Approve, Undo and Redo, then blocks Approve and %s', direction => {
+    expect(updateAccount('acad2', { role: 'admin' })).toBeNull()
+    expect(addAccount('heron@mail', 'her9', 'admin')).toBeNull()
+    expect(setMaster(accountByName('heron@mail')!.id, true).ok).toBe(true)
+    signInAs('heron@mail')
+    expect(updateAccount('acad', { on: false })).toBeNull()
+    const personId = 'prowler'
+    const date = '2026-07-13'
+    expect(setCell(personId, date, 'LL')).toBe(true)
+    expect(postOut(personId, '2026-07-12', 'delete')).toBe(true)
+    runPoOutcomes()
+    expect(postingHeldNote(personId)).toMatch(/142's last admin/)
+    expect(P(personId).deleted).toBeFalsy()
+    const pending = () => {
+      expect(leaveInputAt(personId, date)).toBeNull()
+      expect(recordsAt(personId, date)).toMatchObject([{ kind: 'request', code: 'LL', state: 'pending' }])
+    }
+    const approved = () => {
+      expect(leaveInputAt(personId, date)).toBeTruthy()
+      expect(recordsAt(personId, date)).toEqual([])
+    }
+    const approve = () => decideRequests([{ personId, to: 'approved', parts: [
+      { date, recId: recordsAt(personId, date)[0]!.id, code: 'LL', state: 'pending' },
+    ] }])[0]
+    _resetTimeline()
+    lwHistInit()
+    installGlobalUndo()
+    try {
+      setMemberTodayForTests(TODAY)
+      expect(postedOutBy(personId)).toBe('2026-07-11')
+      pending()
+      const first = approve()
+      expect(first?.kind, JSON.stringify(first)).toBe('done')
+      if (first?.kind !== 'done') throw Error('Approval failed')
+      approved()
+      expect(globalUndo().ok).toBe(true)
+      pending()
+      expect(globalRedo().ok).toBe(true)
+      approved()
+      if (direction === 'Undo') {
+        expect(decideRequests([{ personId, to: 'pending', parts: first.parts }])[0]?.kind).toBe('done')
+      } else expect(globalUndo().ok).toBe(true)
+      pending()
+      expect(P(personId).deleted).toBeFalsy()
+      expect(addPersonAndAccount('mako', { cs: 'Mako', ini: 'MKO', seat: 'FCP', cat: 'IP' }, 'admin', TODAY, 'u142')).toBeNull()
+      expect(signIn('mako', 'x').kind).toBe('ok')
+      runPoOutcomes()
+      raptorNotify()
+      expect(P(personId).deleted).toBe(true)
+      expect(P(personId).deletedFrom).toBe(TODAY)
+      pending()
+      expect(approve()).toEqual({ kind: 'refused', why: 'He posted out on 12 Jul: refuse or delete it' })
+      pending()
+      const result = direction === 'Undo' ? globalUndo() : globalRedo()
+      expect(result.ok).toBe(false)
+      expect(result.reason).toMatch(/Hunter has been deleted|A later change touches the same thing and can’t be undone/)
+      pending()
+    } finally {
+      setMemberTodayForTests(null)
+      _resetTimeline()
+    }
+  })
+
   it('delete: the last admin of his squadron is not deleted, and said (a posting made with no one signed in — the pass is nobody acting)', () => {
     /* Hunter (ad2) is 142's one admin who can sign in once Saber's account is suspended by hand (Kestrel is 149's): worded per
        squadron (the fix read, 18 Nov 26 — Opus 5) */

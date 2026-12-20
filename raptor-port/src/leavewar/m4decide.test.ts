@@ -222,7 +222,7 @@ describe('Approvals’ one writer (8.3, 8.5)', () => {
   /* HIS D1541 (31 Oct 26 — replacing D1436): the current squadron approves a man's leave on days from his posting-out date as
      on any other day — "he just needs to inform the superior on his own. The next sqn can still reject it" — so he can plan
      ahead and see what is left. For a posting out as Overseas Sqn, Transfer or with no outcome, before or after it runs, in
-     every door; a posting with the Delete outcome keeps its refusal from its date (the agent's reading — below). */
+     every door. A Delete posting refuses his leave from its date only once it has run (D4242). */
   describe('his D1541: a posting out refuses no leave on days from its date', () => {
     for (const outcome of ['none', 'overseas'] as const) {
       it(`a posting still to come (${outcome}): Approvals approves his days from the date, and the leave is written`, () => {
@@ -257,12 +257,11 @@ describe('Approvals’ one writer (8.3, 8.5)', () => {
       expect(globalRedo().ok, 'the Redo of the approval goes back, as Approve now would').toBe(true)
       expect(leaveOf('bane')).toHaveLength(1)
     })
-    it('a posting with the Delete outcome keeps its refusal from its date (he leaves flying for good — D287)', () => {
+    it('D4242 — a Delete posting refuses leave from its date once it has run', () => {
       setMemberTodayForTests('2026-01-20')
       for (const d of DAYS) setCell('bane', d, 'LL')
       expect(setPostOut('bane', DAYS[1]!, 'delete')).toBe(true)
-      /* (the tense follows the app's clock, July in this file, so a February Delete posting reads as run) */
-      expect(decideRequests([lineOf('bane', [DAYS[2]!], 'approved')])[0]).toMatchObject({ kind: 'refused', why: expect.stringMatching(/^He post(s|ed) out on 4 Feb: refuse or delete it$/) })
+      expect(decideRequests([lineOf('bane', [DAYS[2]!], 'approved')])[0]).toMatchObject({ kind: 'refused', why: expect.stringMatching(/^He posted out on 4 Feb: refuse or delete it$/) })
       expect(decideRequests([lineOf('bane', [DAYS[0]!], 'approved')])[0]!.kind, 'the day before approves').toBe('done')
     })
   })
@@ -338,8 +337,7 @@ describe('Approvals’ one writer (8.3, 8.5)', () => {
       expect(setBidStates([{ personId: 'bane', date: DAYS[1]! }], 'approved').decided, 'the bid windows').toBe(1)
     })
     /* THE FIXES' ROUND 2, R2-4: "Approve what I enter" (placeApproved) kept a refused day pending with a guessed reason —
-       since D1541 a posting with no Delete outcome refuses nothing, so here it lands approved; the kept-pending case (a
-       Delete posting) is held by R2-4's one-day and drag-window tests in m4page.test.tsx and the browser's R3b */
+       under D4242 only a completed Delete blocks approval. R3c-2 checks the pending note on a locked week. */
     it('"Approve what I enter" on his days from a posting that is no Delete: placed approved, nothing pending (R2-4, D1541)', () => {
       setMemberTodayForTests('2026-01-20')
       expect(setPostOut('bane', DAYS[1]!, 'none')).toBe(true)

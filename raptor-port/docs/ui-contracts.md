@@ -7340,8 +7340,8 @@ card's Delete is the Leave War's dashed grey Delete (`.abtn.po-del`, D2732 Q4, D
 "Delete Cinch now?" (the date's question) wears it too, Cancel staying blue (his D2744). A press on the day under an open posting
 closes it, the next opens the day afresh (Q3). "Place leave or OIL here instead…" is gone from both posting sheets (his
 D2727): an admin's tap on a BARE day outside a man's time opens the posting sheet only; a gone day that already holds an
-entry opens what that day opens on any other day (D1722, D1725 — the door the three restored browser tests of
-`e2e/leavewar.spec.ts` R3b, D1541's and R3c-2 take); a day before his post-in date that holds an entry opens that entry's
+entry opens what that day opens on any other day (D1722, D1725). In `e2e/leavewar.spec.ts`, R3b and D1541's case
+approve before the posting runs (D4242), while R3c-2 shows the locked week's reason once. A day before his post-in date that holds an entry opens that entry's
 own window the same way, an empty one the Post in sheet (his D2743 — the code reads' F1 / A); a member's own tap on his own such day
 still opens the bid sheet. While a posting is open its window is named for it to a screen reader ("Post out" / "Post
 in"), the keys go to its first control when the menu item pressed left the screen, and on a phone the day it was opened

@@ -4107,7 +4107,7 @@ function warEditable(personId: string, date: string): boolean {
  *  rule: closed days, posted out, occupied); then exactly the requests it left of that code on those days go through the
  *  absence door's approve, as a Decide's Approve does. A day the approval refuses (a locked week, leave or a medical
  *  already there) keeps its bid, pending, and is returned in `pending` for the window to name — never a whole failure. */
-/* `why` — the door's reasons for the days kept pending ("He posts out on 1 Mar: refuse or delete it"), so the windows say
+/* `why` — the door's reasons for the days kept pending ("He posted out on 1 Mar: refuse or delete it"), so the windows say
    what Approvals says, never a guess (the fixes' round 2, R2-4) */
 export function placeApproved(cells: { personId: string; date: string }[], code: string, words?: ReqWords): { written: number; skipped: number; approved: number; pending: Array<{ personId: string; date: string }>; why: string[]; whyBy: WhyOf[] } {
   const clean = code.trim().toUpperCase()
@@ -4186,7 +4186,7 @@ export function fileStraight(cells: { personId: string; date: string }[], code: 
   return out
 }
 
-/* `why` — the rules' reasons for what the door skipped ("He posts out on 1 Mar: refuse or delete it"), so a bid window says
+/* `why` — the rules' reasons for what the door skipped ("He posted out on 1 Mar: refuse or delete it"), so a bid window says
    what Approvals says (the fixes' M5); `refused` — how many of the skipped days the rules refused with a reason, apart from
    the days with nothing to decide (round 2, R2-5: the drag window put the reason against every skipped day) */
 export function setBidStates(cells: { personId: string; date: string }[], bid: BidState): { decided: number; skipped: number; already: number; why: string[]; refused: number; whyBy: WhyOf[] } {
@@ -4254,7 +4254,7 @@ export function setBidState(personId: string, date: string, bid: BidState): void
 export function decideRequestById(personId: string, date: string, recId: string, bid: BidState): boolean | string {
   if (!canDecide(state.role)) return false
   if (bid === 'approved') {
-    /* an Approve the rules refuse answers with their reason — "He posts out on 1 Mar: refuse or delete it", a locked week —
+    /* an Approve the rules refuse answers with their reason — "He posted out on 1 Mar: refuse or delete it", a locked week —
        so the day's list says what Approvals says, never a guess (the fixes' M5, D1436) */
     return gesture('lw.decide', () => {
       if (!DOOR) return false
@@ -4276,7 +4276,7 @@ export function decideRequestById(personId: string, date: string, recId: string,
    two faults the list cannot live with (the survey, §3): a record not found is skipped in silence, and a refusal the
    inner Inputs write meets rolls back the WHOLE outer command — one bad line sank every other.
    So every line is checked FIRST — the state it was drawn from (B8: "Already refused by Hex", "No longer there"), the
-   clash rules, the locked week, a day from his posting-out date (D1436) or a man deleted — and only lines that pass are
+   clash rules, the locked week or a deletion (D4242) — and only lines that pass are
    written, in one command; a
    line that fails says why and is left exactly as it was. A decision reaches the war that holds each date (`listAt`), so
    a request in another period is decided in its own war. Each line answers with the parts it now has: approving turns a
@@ -4302,10 +4302,8 @@ const shortDay = (iso: string): string => {
   const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
   return `${DOW[new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10))).getUTCDay()]} ${+iso.slice(8, 10)} ${MON[+iso.slice(5, 7) - 1]}`
 }
-/** has this man's posting out RUN (his last day before today) — or was he deleted? His line's tag reads "posted out <date>"
- *  then, and the refusal of his days from that date speaks in the past tense (sync.ts postingOutWhy). Since the fixes'
- *  round 2 (D1436's full row, the host's reading of 28 Oct 26) a run posting no longer refuses every request of his — only
- *  his days from the posting-out date, as before it runs. */
+/** The tag reads "posted out" when the date comes. D4242 keeps that date
+ *  separate from the deletion that stops approval (sync.ts postingOutWhy). */
 export function postedOutBy(personId: string): string | null {
   const w = state.postOuts[personId] || state.people.find(p => p.id === personId)
   if (!w) return null
@@ -4485,8 +4483,7 @@ export function decideWhy(line: DecideLine): string | null {
   for (const p of line.parts) {
     if (p.state === to) continue
     if (to === 'approved') {
-      /* (a day from his posting-out date — one date rule, whether the posting has run or not, D1436 — and a deleted man are
-         refused by that one body, as in every door: sync.ts approveWhy) */
+      /* D4242. Every approval uses the same check for a completed Delete. */
       const why = DOOR?.approveWhy?.({ personId, date: p.date, recId: p.recId! })
       if (why) return why
       continue

@@ -23,7 +23,7 @@ import { seedAccounts, levelIn, accountById, ACCOUNT_PFX, signedInAccount, admin
 import { unitRows, homeOn, unitRowsBefore, unitRowsAfter, unitById, madeAdminsNow, grantRowHolds } from './units'
 import { setDescribeUnits } from '../undo/describe'
 import { store } from '../engine/hooks'
-import { deletedRestoreProblem, postingRestoreProblem } from './person-delete'
+import { deletedRestoreProblem } from './person-delete'
 import {
   installUndo, registerUndoStore, setCutoverModules, setUndoHooks, setDescribeNames,
 } from '../undo'
@@ -1136,9 +1136,6 @@ export function installGlobalUndo(): void {
     /* the war's own rules on what a restore may put back — a bid over a medical filed since (W3-F8) */
     /* …and B5 (the change-recording re-test): what a roster or settings restore must re-check — one callsign on the
        roster, the accounts' guards, a man still named somewhere (state/roster-restore.ts) */
-    /* …and [LW-DELETE-POSTING-RESTORE]: an approval of his leave from the date of a Delete posting not yet run, refused live
-       (D1545) — asked fresh each time, since a posting moves, is taken back or changes its outcome (person-delete.ts
-       postingRestoreProblem) */
     /* …and A7 (the reshape plan §6.2): an entry put back on a man's day now another squadron's says war's sentence before
        anything is written — a removal, of one entry of two or of the last, still passes (leavewar/sync.ts warDayRefusal) */
     /* …and A1 / A4 (the fix reads): no right left on a master admin's account, refused naming who made him one (D148) */
@@ -1146,7 +1143,7 @@ export function installGlobalUndo(): void {
       || masterRightRefusal(changes as any)
       /* …and U2's R3 (b): a Plan given or ended by one who may not, asked here too so the gate path agrees */
       || (PLAN_CHECKS && entry && planRestoreStuck(entry, dir) ? outOfBandWords('', () => false) : null)
-      || postingRestoreProblem(changes as any, dir, entry?.scope?.module, entry?.type) || warDayRefusal(changes as any),
+      || warDayRefusal(changes as any),
     /* [POST-OUT-OUTCOMES]: a step that would put a deleted man back is passed over, never taken (person-delete.ts) */
     /* the direction and the step's module: a war step's Redo is judged by the leave it adds (person-delete.ts) */
     deadRefusal: (changes, dir, entry) => deletedRestoreProblem(changes as any, dir, entry?.scope?.module, entry?.type),

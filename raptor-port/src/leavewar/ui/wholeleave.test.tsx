@@ -235,9 +235,8 @@ describe('what Approve, Refuse, Move and Delete act on', () => {
     expect(screen.queryByTestId('bid-picker')).toBeNull()
     expect(DAYS.map(d => reqs(d)[0]!.id)).toEqual(before)
   })
-  /* WAS "a posting-out date inside the leave". HIS D1541 (31 Oct 26, replacing D1436): a posting out refuses no leave (the
-     test after this one). The rule still refusing a day of the leave here is a locked week — given by the war's door, as
-     m4decide.test.ts gives it — since the refusal on All is what this test is about, not which rule makes it */
+  /* D4242. A posting alone allows approval. A locked week still refuses one
+     day, so it tests that Approve on All leaves the whole leave alone. */
   it('an Approve the rules refuse (a locked week inside the leave) writes nothing and says nothing was decided, and why', () => {
     fourBid()
     const door = absenceDoor()!
