@@ -160,3 +160,223 @@ test('W8 an unrelated prompt error reaches the caller unchanged',async t=>{
   assert.equal(store.get('pins'),undefined)
   assert.equal(store.get('lookAddress'),address)
 })
+
+// Round 4. Only the fixture changes for these windows. Hold a picture on the local server,
+// expire a particular identity read and let a prompt action finish before returning.
+import {mkdtempSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {privateStore} from './limits-local.mjs'
+import {maker,fixtures} from './limits-live-standin.mjs'
+import {approve,id} from './fixtures.mjs'
+import {visit} from './limits-live.mjs'
+
+const windowsFile=new URL('./fable-fixread-408.test.mjs?windows492',import.meta.url)
+const windowsHook=registerHooks({load(u,c,next){
+  const result=next(u,c)
+  if(u!==windowsFile.href) return result
+  let source=String(result.source)
+  function insert(anchor,replacement) {
+    assert.equal(source.split(anchor).length,2,anchor)
+    source=source.replace(anchor,()=>replacement)
+  }
+  insert("import test from 'node:test'",'const test=()=>{}')
+  insert('open.admin=()=>admin','open.admin=()=>admin;open.context=a=>contexts.get(a)')
+  insert('arrivals.push([actor, req.method, address])',
+    'arrivals.push([actor, req.method, address]);if(address===options.picture) return options.hold(res)')
+  insert('if (options.expired && name === options.expired)',
+    'if (options.expire?.(actor,name) || options.expired && name === options.expired)')
+  insert('const handle=keepProfile(src,a,c,g)','optionsForRun.opened?.(a,g);const handle=keepProfile(src,a,c,g)')
+  insert('await new Promise(r => setTimeout(r, 600))',
+    "await new Promise(r => setTimeout(r, 600));await options.prompt?.(letter)")
+  return {...result,source:source+'\nexport {chain,revise,fullFields}'}
+}})
+const windowsFixture=import(windowsFile.href).finally(()=>windowsHook.deregister())
+
+async function setupWindows(t,member) {
+  const {chain,revise,fullFields}=await windowsFixture
+  const options={},s=await chain(t,false,options),{w,run}=s
+  const folder=mkdtempSync(join(tmpdir(),'limits-windows-'))
+  t.after(()=>rmSync(folder,{recursive:true,force:true}))
+  const reopen=()=>privateStore(folder),disk=reopen(),{store}=w,{get,put}=store
+  const names=['signins','observations','pins','lookAddress','cBefore']
+  store.get=k=>names.includes(k)?disk.get(k):get(k)
+  store.put=(k,v)=>{if(names.includes(k)) disk.put(k,v);put(k,v)}
+  if(member) {
+    await run('signin')
+    await run('first-look')
+    await run('signin-data')
+    const users=w.replies.more.value
+    w.replies.more.value=[]
+    await run('before-record')
+    w.replies.more.value=users
+    await run('signin',member)
+    await run('signin-data',member)
+  }
+  function retire(a) {
+    const stamps=store.get('signins')
+    assert.ok(stamps[a].data)
+    delete stamps[a].data
+    store.put('signins',stamps)
+  }
+  // Read every expected record through a new store, even on an unexpected success.
+  async function stopped(command,code,letter,status,later=[],retiring) {
+    const expected=names.map(k=>store.get(k))
+    if(retiring) delete expected[0][retiring].data
+    const error=await command().catch(e=>e)
+    const saved=reopen()
+    assert.deepEqual(names.map(k=>saved.get(k)),expected)
+    assert.ok(error instanceof Refusal,error?.message)
+    assert.deepEqual([error.code,error.letter,error.status,(error.later??[]).map(x=>[x.code,x.letter,x.status])],
+      [code,letter,status,later])
+    return error
+  }
+  async function bind() {
+    await approve(w)
+    revise(w,'hosts',list=>{list.fields=fullFields})
+    assert.ok(reopen().get('pins'))
+  }
+  return {...s,options,retire,stopped,bind}
+}
+
+function tripAdmin(open) {
+  const {g,context}=open.admin()
+  assert.throws(()=>context.browser,{code:'UNROUTED'})
+  assert.equal(g.reason(),'UNROUTED')
+}
+
+for(const busy of [false,true])
+test('W9 A trips at its own sign-in prompt, load in flight='+busy,{timeout:60000},async t=>{
+  const {open,io,options,stopped}=await setupWindows(t)
+  let reached=false
+  async function prompt() {
+    const {page}=open.admin()
+    await page.waitForLoadState('networkidle')
+    let response
+    if(busy) {
+      const held=Promise.withResolvers()
+      options.picture=maker+'/made-up.png'
+      options.hold=held.resolve
+      await page.evaluate(address=>{new Image().src=address},options.picture)
+      response=await held.promise
+    }
+    const closed=page.waitForEvent('close')
+    try {
+      tripAdmin(open)
+      await closed
+      reached=true
+    } finally {response?.end()}
+  }
+  await stopped(()=>visit(io,new Map(),'signin','A',open,prompt),'UNROUTED','A','FAILED')
+  assert.ok(reached)
+})
+
+for(const [number,code] of [[10,'UNROUTED'],[11,'UNROUTED'],[14,'REQUEST_UNCERTAIN'],[15,'UNROUTED']])
+test('W'+number+' A during B’s assisted sign-in',{timeout:60000},async t=>{
+  const {open,options,run,retire,stopped}=await setupWindows(t,'B')
+  retire('B')
+  let acted
+  options.interactive=true
+  options.prompt=async a=>{
+    assert.equal(a,'B')
+    const {page,context}=open.admin()
+    if(number===10) {
+      const closed=page.waitForEvent('close')
+      tripAdmin(open)
+      await (acted=Promise.all([closed,open.context('B').close()]))
+    } else if(number===15) {
+      page.once('request',()=>{acted=context.close()})
+    } else {
+      options.holdWho=reply=>{
+        if(number===11) {
+          tripAdmin(open)
+          acted=Promise.resolve()
+          reply()
+        } else acted=context.close().then(reply)
+      }
+    }
+  }
+  await stopped(()=>run('observe','B'),code,'A','FAILED',number===10?[['INTERRUPTED','B',undefined]]:[])
+  assert.ok(acted,'the chosen point after B signed in was reached')
+  await acted
+})
+
+// In the bound case the first prompt earns a new sign-in. Expire the second WhoAmI,
+// inside the maker check, before that stamp can be saved.
+for(const [which,member,closed] of [['a','B','A'],['b','B','B'],['c','B','A'],['c','C','A']])
+test('W12'+which+' closing '+closed+' during '+member+' renewal',{timeout:60000},async t=>{
+  const {options,run,open,arrivals,retire,stopped,bind}=await setupWindows(t,member)
+  const bound=which==='c'
+  if(bound) {await bind();retire(member)}
+  const target=bound?2:1
+  let reads=0,prompts=0,acted=false
+  arrivals.length=0
+  options.interactive=true
+  options.expire=(a,name)=>a===member&&name==='WhoAmI'&&++reads===target
+  options.prompt=async a=>{
+    assert.equal(a,member)
+    if(++prompts!==target) return
+    await open.context(closed).close()
+    acted=true
+  }
+  await stopped(()=>run('observe',member),'INTERRUPTED',closed,undefined,[],member)
+  assert.deepEqual([acted,prompts,reads],[true,target,target])
+  assert.equal(arrivals.filter(([a,,address])=>a===member&&address===fixtures.WhoAmI.url).length,target)
+})
+
+test('W13 a trip after the last sign-in step prevents the stamp',async t=>{
+  const {open,io,options,stopped}=await setupWindows(t)
+  let tripped=false
+  options.opened=(_,g)=>{
+    const leave=g.leave
+    g.leave=async page=>{await leave(page);tripAdmin(open);tripped=true}
+  }
+  await stopped(()=>visit(io,new Map(),'signin','A',open,async()=>{}),'UNROUTED','A','FAILED')
+  assert.ok(tripped)
+})
+
+// The member drains after the second inventory, before the admin compares the two.
+for(const mode of ['trip','closed','open'])
+test((mode==='trip'?'W16':'W17')+' A at B’s last drain, '+mode,{timeout:60000},async t=>{
+  const {open,io,options,stopped,run}=await setupWindows(t,'B')
+  const inventory=io.inventoryNow
+  let reads=0,drained=false
+  io.inventoryNow=async partial=>{
+    const value=await inventory(partial)
+    if(++reads===2&&mode!=='trip') value.table.push({id:id(88),name:'Extra'})
+    return value
+  }
+  options.opened=(a,g)=>{
+    if(a!=='B') return
+    const drain=g.readStates
+    g.readStates=async()=>{
+      const result=await drain()
+      if(reads===2) {
+        if(mode==='trip') tripAdmin(open)
+        if(mode==='closed') await open.admin().context.close()
+        drained=true
+      }
+      return result
+    }
+  }
+  const observe=()=>run('observe','B')
+  if(mode==='trip') await stopped(observe,'UNROUTED','A','FAILED')
+  else await stopped(observe,'UNEXPLAINED_DIFFERENCE','A',undefined,mode==='closed'?[['INTERRUPTED','A',undefined]]:[])
+  assert.ok(drained)
+})
+
+for(const wording of ['page.goto: Target page, context or browser has been closed',
+  'page.goto: net::ERR_ABORTED; maybe frame was detached?'])
+test('W18 quiet close mid-command with '+wording,{timeout:60000},async t=>{
+  const {open,io,stopped,run}=await setupWindows(t,'B')
+  // Close the real window at a quiet point. Supply the two observed messages deterministically.
+  const failure=Error(wording)
+  io.inventoryNow=async()=>{
+    const {page,context}=open.admin()
+    await page.waitForLoadState('networkidle')
+    await context.close()
+    throw failure
+  }
+  const error=await stopped(()=>run('observe','B'),'INTERRUPTED','A')
+  assert.equal(error.cause,failure)
+})

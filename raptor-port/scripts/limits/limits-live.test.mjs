@@ -671,7 +671,8 @@ test('6a5 sign-in failure leaves the earlier maker and database record intact',a
   w.store.put('signins',saved)
   const {keepProfile}=await import('./limits-guard-live.mjs')
   w.policy=readPolicy(w,'A')
-  const open=letter=>keepProfile(w,letter,{pages:()=>[{goto:async()=>{}}]},{hisClick(){}})
+  const page={goto:async()=>{}}
+  const open=letter=>keepProfile(w,letter,{pages:()=>[page]},{hisClick(){},failed(){}})
   await assert.rejects(visit(w,new Map(),'signin','A',open,letter=>{
     assert.equal(letter,'A')
     throw Error('cancelled')

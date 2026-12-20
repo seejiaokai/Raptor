@@ -203,6 +203,13 @@ function accountIndex(letter) {
   need(index===0||index===1||index===2,'ACCOUNT')
   return index
 }
+// Keep this synchronous with the save. A closed window alone does not revoke a result.
+function unfailed(io) {
+  for(const a of users) {
+    const code=profileAt(io,a)?.failed()
+    if(code) throw Object.assign(new Refusal(code,a),{status:'FAILED'})
+  }
+}
 export function liveReads(source) {
   const {store}=source
   need(typeof source.ask==='function'&&typeof source.details==='function','IO_INCOMPLETE')
@@ -244,6 +251,7 @@ export function liveReads(source) {
     source.confirm?.(letter,v.LT_ORG_URL)
     if(addressOnly) {
       need(letter==='A','ACCOUNT',letter)
+      unfailed(io)
       store.put('lookAddress',addressKey(io))
       return
     }
@@ -342,6 +350,7 @@ export function liveReads(source) {
       need(!people.some(p=>p.directory===v.LT_C_OBJECT_ID.toLowerCase()||
         p.signin?.toLowerCase()===v.LT_C_SIGNIN.toLowerCase()||p.email?.toLowerCase()===v.LT_C_MAIL.toLowerCase()),'C_BEFORE_RECORD','C')
       sameSettings(v)
+      unfailed(io)
       store.put('cBefore',{settings:beforeKey(v),added:false})
     })
   }
@@ -549,6 +558,7 @@ export function liveIO(disk,profiles) {
     if(!entry) return
     const maker=recordMaker(entry)
     if(back) {
+      unfailed(disk)
       stamps[letter]={maker,data:held.get(p)}
       held.delete(p)
     } else {
@@ -756,6 +766,57 @@ import {liveFlow,waitConnections,flowCodec,encodeFlow} from './limits-flows.mjs'
 const personalSteps=['signin','signin-data','observe']
 const visits=[...personalSteps,'first-look','before-record','bind']
 export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
+  const handles=new Map()
+  // Ask each window once per check. Keep opening order within each group.
+  function windows() {
+    const trips=[],shut=[]
+    for(const handle of handles.values()) {
+      const code=handle.failed()
+      if(code) trips.push(Object.assign(new Refusal(code,handle.letter),{status:'FAILED'}))
+      else if(!handle.open()) shut.push(new Refusal('INTERRUPTED',handle.letter))
+    }
+    return {trips,shut}
+  }
+  let promptStopped=false
+  const prompt=wait&&(async a=>{
+    await wait(a)
+    const {trips,shut}=windows()
+    const [stop]=[...trips,...shut]
+    if(stop) {
+      promptStopped=true
+      throw stop
+    }
+  })
+  function line({trips,shut},error) {
+    // An account check can rename a prompt stop. Only an independent refusal adds a reason.
+    const refusal=error instanceof Refusal
+    const found=refusal&&!promptStopped&&error.code!=='INTERNAL'?[error]:[]
+    const carried=refusal?error.later??[]:[]
+    const seen=new Set()
+    const [first,...later]=[...trips,...found,...carried,...shut].filter(x=>{
+      const key=x.code+' '+x.letter
+      if(seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+    const stop=withLater(first,[])
+    stop.later=later
+    stop.cause=error
+    return stop
+  }
+  let result
+  try {result=await visiting(io,handles,op,letter,open,prompt,flags)}
+  catch(error) {
+    const state=windows()
+    if(!state.trips.length&&!state.shut.length) throw error
+    throw line(state,error)
+  }
+  // A trip can follow the last save, while its lock is being released.
+  const state=windows()
+  if(state.trips.length) throw line(state)
+  return result
+}
+async function visiting(io,handles,op,letter,open,wait,flags) {
   need(!flags.length||flags.length===1&&flags.at(0)==='--signin','ARGUMENTS')
   io.signinOption?.(flags.length?wait:undefined)
   const {store:visitStore}=io
@@ -775,27 +836,9 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
   }
   // An assisted sign-in and the command it resumes share one window
   // per profile. A member's checks also use the admin's window.
-  const handles=new Map()
   const once=async a=>{
     if(!handles.has(a)) handles.set(a,await open(a,options))
     return handles.get(a)
-  }
-  // A prompt can outlive either window. Attribute a browser close to the
-  // window being used, without reopening it or replacing an earlier refusal.
-  const inWindow=async(handle,step)=>{
-    try {return await step()}
-    catch(error) {
-      if(error instanceof Refusal||typeof error?.message!=='string'||
-        !error.message.includes('Target page, context or browser has been closed')) throw error
-      // Only these two reasons record the guard itself failing.
-      const reason=handle.reason()
-      if(reason==='UNROUTED'||reason==='REQUEST_UNCERTAIN') {
-        const failure=new Refusal(reason,handle.letter)
-        failure.status='FAILED'
-        throw failure
-      }
-      throw new Refusal('INTERRUPTED',handle.letter)
-    }
   }
   const sign=async(a,database)=>{
     accountIndex(a)
@@ -810,11 +853,12 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
       visitStore.put('signins',prior)
     }
     p.hisClick(database?'signin-data':'signin')
-    await inWindow(p,()=>signPage(io,a,database,wait))
+    await signPage(io,a,database,wait)
     await finishSign(io,a,bound)
     if(database) {
       if(a!=='A') {
-        await inWindow(await once('A'),()=>openWork(io,'A',false))
+        await once('A')
+        await openWork(io,'A',false)
         await io.session('A')
       }
       if(!bound&&a==='A') await io.firstLook()
@@ -822,6 +866,7 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
       if(bound) await checkMaker(io,a)
     }
     prior[a]=database?{maker:recordMaker(prior[a]),data:stamp(a)}:{maker:stamp(a)}
+    unfailed(io)
     visitStore.put('signins',prior)
   }
   if(op==='signin'||data) return sign(letter,data)
@@ -851,7 +896,7 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
       await once(a)
       await openWork(io,a)
     }
-    return bindAccounts(io,await bind(io,await establish(io)),{approve:io.approveBindings})
+    return bindAccounts(io,await bind(io,await establish(io)),{approve:io.approveBindings,before:()=>unfailed(io)})
   }
   need(op==='observe','ARGUMENTS')
   await ready(letter)
@@ -870,6 +915,7 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
   const difference=await admin.compareInventory(before,observedInventory,evidence)
   const observations=visitStore.get('observations')??{}
   observations[letter]={difference,unreadable:Object.keys(observedInventory).filter(k=>observedInventory[k]==='not yet readable')}
+  unfailed(io)
   visitStore.put('observations',observations)
   return {difference,inventory:observedInventory}
 }
@@ -1040,7 +1086,11 @@ async function command(argv) {
     }
     throw error
   } finally {
+    // A guard that trips while its own window closes can be asked at no later moment.
+    const sound=[...profiles.values()].filter(handle=>!handle.failed?.())
     await close(true)
+    for(const handle of sound) if(handle.failed?.())
+      closeFailures.push(Object.assign(new Refusal(handle.failed?.(),handle.letter),{status:'FAILED'}))
     if(closeFailures.length) {
       if(typeof refused==='object') refused.later.push(...closeFailures)
       else if(refused) {

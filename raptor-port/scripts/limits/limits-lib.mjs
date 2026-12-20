@@ -189,12 +189,14 @@ async function observe(io,binding) {
   return pins
 }
 
-async function approveSet(io,binding,approve,replace) {
+async function approveSet(io,binding,approve,replace,before) {
   return io.store.lock(async () => {
     const previous = io.store.get('pins')
     const proposed = await observe(io,binding)
     if (previous && !replace) need(equal(previous,proposed),mismatch)
     if(io.liveReads) need(approve===io.approveBindings,'NOT_APPROVED')
+    // Check inside the lock, before spending approval and again after the last identity read.
+    before?.()
     need(typeof approve === 'function' && await approve(structuredClone(proposed)) === true,'NOT_APPROVED')
     // Approval belongs to the records presented, not to a later lookup.
     need(equal(proposed,await observe(io,binding)),mismatch)
@@ -210,11 +212,12 @@ async function approveSet(io,binding,approve,replace) {
         io.store.put('state',stage)
       }
     }
+    before?.()
     if (!previous || replace) io.store.put('pins',proposed)
     return proposed
   })
 }
-export const bindAccounts = (io,binding,{ approve } = {}) => approveSet(io,binding,approve,false)
+export const bindAccounts = (io,binding,{ approve,before } = {}) => approveSet(io,binding,approve,false,before)
 export async function rebind(io,{ replace,approve } = {}) {
   need(replace === true && io.store.get('pins'),'NOT_APPROVED')
   return approveSet(io,await bind(io,await establish(io)),approve,true)

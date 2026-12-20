@@ -7,6 +7,10 @@
 | `limits-approved.mjs` | Holds the approved fingerprints for both files that control the browser. Each part of `createGuard` has its own entry. |
 | `limits-approved.test.mjs` | Counts the parts independently and checks the text, order, line endings and refusals in both files. |
 | `astra1-fix3-456.test.mjs` | Checks that the live file's tests work with Windows line endings. |
+| `limits-outcome.test.mjs` | Checks which window stopped, why, and what the command reports if several things went wrong. |
+| `limits-saves.test.mjs` | Reopens temporary records to check what a trip prevented and whether an approval was spent. |
+| `fable-fix3-456.test.mjs` | Checks interrupted sign-ins, an unreadable box, and the guard's approved text and order. |
+| `security-fix3-456.test.mjs` | Checks that a later socket refusal cannot hide a trip and that swapped declarations are refused. |
 
 17 Dec 26 on `claude/db-limits-test-398` (chat 456 — [DB-LIMITS-TEST], first look, fix round 3). **New tests in `scripts/limits/`** — `limits-approved.test.mjs` checks each declaration against its approved text and tests the existing lists separately. `limits-window.test.mjs` checks which window closed during sign-in and what was saved. The four readers' proofs cover member account checks and indirect calls (`astra1-fix2-436.test.mjs`), the admin window closing during a member's sign-in (`astra-fix2-436.test.mjs`), indirect calls and sign-in retries (`fable-fix2-436.test.mjs`), and changes that could redirect a press (`security-fix2-436.test.mjs`). `index.js` runs all six.
 

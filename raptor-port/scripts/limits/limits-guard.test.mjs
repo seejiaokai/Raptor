@@ -1096,7 +1096,7 @@ test('6a9 walk both guard exports with a real Chromium profile, only data and cl
     assert.ok([Object.prototype,Array.prototype,null].includes(Object.getPrototypeOf(value)),'non-data result')
     for(const key of Reflect.ownKeys(value)) data(value[key])
   }
-  const methods=['close','hisClick','readStates','compareInventory','reason']
+  const methods=['close','hisClick','readStates','compareInventory','reason','failed','open']
   assert.deepEqual(Object.keys(handle).sort(),['letter',...methods].sort())
   assert.equal(handle.letter,'A')
   assert.ok(Object.isFrozen(handle))

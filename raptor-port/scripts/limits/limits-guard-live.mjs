@@ -650,6 +650,9 @@ export function keepProfile(io,letter,context,guard) {
   need(maker,'NO_SHAPE',letter)
   const handle=Object.freeze({letter,hisClick:guard.hisClick,readStates:guard.readStates,
     compareInventory:guard.compareInventory,reason:guard.reason,
+    // The window's own word for the outcome line: the code its guard closed it with, and
+    // whether its first page is still there. Neither asks the browser anything.
+    failed:guard.failed,open:()=>context.pages().includes(maker),
     async close(){
       try {await context.close()}
       finally {if(table.get(letter)?.handle===handle) table.delete(letter)}

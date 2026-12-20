@@ -442,6 +442,8 @@ function createGuard(io,letter,policy) {
   const attempts=[],events=new WeakMap()
   let readingOnly=false,interrupted=false,renewals=0
   let context,checked,active,reason,message,personal=false,hops=0,epoch=0,closed=false
+  // The code this guard closed its window with. Set once, with the close, never by a refusal.
+  let failure
   const routed=new WeakSet(),pending=new Set(),pages=new WeakSet()
   // A full check revokes permission to act while it checks again. A real
   // interruption also invalidates the maker page's reading.
@@ -461,6 +463,7 @@ function createGuard(io,letter,policy) {
   function fail() {
     if(closed) return
     closed=true
+    failure??='UNROUTED'
     interrupt()
     reason='UNROUTED'
     message='An unchecked request left the browser. Stop and tell the owner.'
@@ -1263,6 +1266,7 @@ function createGuard(io,letter,policy) {
     while([...pending].some(req=>events.get(req)!==active?.checking)&&Date.now()<until)
       await new Promise(resolve=>setTimeout(resolve,10))
     if([...pending].some(req=>events.get(req)!==active?.checking)) {
+      failure??='REQUEST_UNCERTAIN'
       fail()
       reason='REQUEST_UNCERTAIN'
       const error=new Refusal(reason,letter)
@@ -1274,7 +1278,7 @@ function createGuard(io,letter,policy) {
   }
   function requestStates() {
     try {return states(attempts,letter)}
-    catch(e) {fail();reason=e.code;throw e}
+    catch(e) {failure??=e?.code;fail();reason=e.code;throw e}
   }
   async function compareInventory(before,after,evidence) {
     await readStates()
@@ -1292,7 +1296,7 @@ function createGuard(io,letter,policy) {
   return {busy,attach,check,verifyPage:check,leave,finishPersonal,inventory:tracked(inventory),readings,
     act:tracked(act),operate:tracked(operate),readAction:tracked(readAction),capture:tracked(capture),
     approveConnection,hisClick,requestStates,readStates,compareInventory,
-    reason:()=>reason,message:()=>message,checkedHops:()=>hops}
+    reason:()=>reason,message:()=>message,checkedHops:()=>hops,failed:()=>failure}
 }
 
 // Delete by immutable identity, never by a prefix. Re-read before each step:
