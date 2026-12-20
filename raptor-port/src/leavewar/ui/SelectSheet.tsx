@@ -34,7 +34,11 @@ import { OutcomeChips, PostAct, PostField, PostLine, PostWarn, usePostingFocus }
 import { isPhoneWidth, keepCellAboveSheet } from './cellinsight'
 import { outcomeLine } from './outcomewords'
 import '../../ui/postout.css'
-import { grantOilDays, MAX_GIVEN_BY, MAX_REASON, awardsIn, clearCells, decidableIn, deletableIn, fileStraight, movableCells, placeApproved, postingBlocked, setBidStates, setCells, setRemarksOn, inOneWarCommand } from '../state/store'
+import {
+  grantOilDays, MAX_GIVEN_BY, MAX_REASON, awardsIn, clearCells, clearCommandOf, decidableIn, deletableIn,
+  fileStraight, movableCells, placeApproved, postingBlocked, setBidStates, setCells, setRemarksOn,
+  inOneWarCommand, warPress, type WarPressType, type WarPressed,
+} from '../state/store'
 import { ApproveSwitch, MoreButton, useApproveMemory } from './BidBits'
 import { compactSpan } from './bidhelpers'
 import { DecideMark, DeleteChip, MoveChip } from './SheetActions'
@@ -57,10 +61,10 @@ import { DutyButtons, GrantOilButton, LeaveButtons } from './LeaveButtons'
 import { OilAmount } from './OilAmount'
 import { oilAmountText, oilNumber, type OilPick } from './oilamountwords'
 import { ReqWordsRows } from './ReqWords'
-import { emptyDraft, wordsOf, type ReqDraft } from './reqdraft'
+import { emptyDraft, TILL_DEFAULT, wordsOf, type ReqDraft } from './reqdraft'
 import { getState, recordsAt, reqRunKey, type WhyOf } from '../state/store'
 import { addDays } from '../engine'
-import { leaveInputsAt, rowDocIds } from '../sync'
+import { leaveInputsAt, postingRunsBy, rowDocIds } from '../sync'
 import { remarksTyped, tillShown } from '../../engine/inputs'
 import { setLeaveRemarks } from '../../ui/inputedit'
 import { placedFacts, type PlacedFacts } from './placedfacts'
@@ -171,11 +175,13 @@ export function SelectSheet({
   /* the posting itself — from Post out, or from the Delete of its question */
   const postNow = (o: PostOutcome) => {
     /* a refused posting keeps the sheet and says why (AB5) — it used to report done whatever the store said */
-    keepWords()   // the typed words go with the press (D1339; the code read's F2)
+    // D4240 is blocked for a Delete due now. Keep its previous order pending a ruling:
+    // the posting removes the selected bids and leave before returning (D299).
+    if (o === 'delete' && postingRunsBy(poDate)) keepWords()
     const why = onPostOut ? onPostOut(sel.people[0], poDate, o) : undefined
     setDelArmed(false)
     if (why) { setNoteAt('end'); setNote(why); return }
-    doneOut(true)
+    if (saveWords()) onDone(true)
   }
   /* a "Tap again to delete" left armed is taken back when the Leave War leaves the screen — the page is kept mounted, so
      this sheet can wait open across a page switch for a tap from someone who no longer knows it was the second (the
@@ -196,18 +202,27 @@ export function SelectSheet({
   const [oilNote, setOilNote] = useState('')
   const [oilGiven, setOilGiven] = useState('')
   const [oilErr, setOilErr] = useState('')
+  // D4241 [LW-UNDO-LANDING-GAPS]. This stand-in must not ship. The grey note awaits its drawing.
+  const sayRefused = (oil = false) => {
+    const message = 'This change could not be saved.'
+    if (oil) setOilErr(message)
+    else setNote(message)
+  }
   /* the amount the app picked as Grant OIL opened (G1-1: an auto-filled box is not counted until he changes it) */
   const [oilAt, setOilAt] = useState<OilPick>('1')
   const openOil = () => { const at: OilPick = portion === 'full' ? '1' : '0.5'; setOilPick(at); setOilAt(at); setOilOther(''); setOilErr(''); confirming.current = null; setOilOpen(true) }
   const giveOil = () => {
     const raw = oilAmountText(oilPick, oilOther), n = raw.trim() ? oilNumber(raw) : 1
     if (!Number.isFinite(n)) { setOilErr('Type how many days'); return }
-    const problem = inOneWarCommand('lw.award', () => {
+    const result = press('lw.award', () => {
       keepWords()
       return grantOilDays(sel.cells, n, { note: oilNote, givenBy: oilGiven })
-    })
-    if (problem) { setOilErr(problem); return }
-    doneOut(true)
+    }, problem => !problem)
+    if (!result.saved) {
+      if (result.why === 'refused' || !result.out) return sayRefused(true)
+      return setOilErr(result.out)
+    }
+    onDone(true)
   }
   /* THE ENTRIES THE DRAG COVERS AND THEIR REMARKS (his D1347, D1362 — "A grey line each", 25 Oct 26; drawn in
      docs/img/handpass/2026-10-25-lw-drawings/drag-remarks/): over one man's days, each separate entry — a run of bids
@@ -248,7 +263,25 @@ export function SelectSheet({
      words. After that, typing the opening words again is itself an edit. */
   const [opened] = useState(() => ({ words, poDate, piDate }))
   const wroteOwn = useRef(false)
+  const wroteTill = useRef(false)
   const ownNow = () => wroteOwn.current || words.remarks.trim() !== opened.words.remarks.trim()
+  const tillOf = (draft: ReqDraft) => draft.till ?? TILL_DEFAULT
+  const ownTill = () => wroteTill.current || tillOf(words) !== tillOf(opened.words)
+  const carried = () => ({
+    t: nPeople === 1 && ownNow() ? words.remarks.trim() : '',
+    till: nPeople === 1 && ownTill() ? tillOf(words) : undefined,
+  })
+  // D4240. A refused press cannot make the opening values count as later edits.
+  const remember = (c: ReturnType<typeof carried>) => {
+    if (c.t) wroteOwn.current = true
+    if (c.till !== undefined) wroteTill.current = true
+  }
+  const press = <T,>(type: WarPressType, run: () => T, did: (out: T) => boolean): WarPressed<T> => {
+    const c = carried()
+    const result = warPress(type, run, out => !did(out))
+    if (result.saved) remember(c)
+    return result
+  }
   /* D1362, D1346, D4097 — only a single live entry can lend its remark to a stretch. Look again at
      the press, since an earlier press in this same window may have refused or replaced that entry. */
   const fillWords = () => {
@@ -324,31 +357,34 @@ export function SelectSheet({
       return
     }
     confirming.current = null
-    /* D1341 — closing after a fill can also change the other half of each day. One Undo takes
-       those edits back with the leave, whether it was placed pending or approved. */
-    if (!code) return writeFill(code)
-    inOneWarCommand(approving ? 'lw.placeApproved' : 'lw.edit', () => writeFill(code))
-  }
-
-  const writeFill = (code: string) => {
+    // D1341, D4240. Even a partial fill carries the edits on the other half in the same step.
+    const own = ownNow()
+    const type = !code ? clearCommandOf(sel.cells) : approving ? 'lw.placeApproved' : 'lw.edit'
+    const result = press(type, () => {
+      const out = writeFill(code)
+      if (out.written > 0) keepWords()
+      return out
+    }, out => out.written > 0)
+    if (!result.saved && result.why === 'refused') return sayRefused()
+    const r = result.out
+    if (result.saved && code && own) wroteOwn.current = true
+    if (result.saved && !r.skipped && !r.pending.length) return onDone(true)
     if (code && approving) {
-      const r = placeApproved(sel.cells, code, nPeople === 1 ? wordsOf(fillWords()) : undefined)
-      if (r.written > 0 && ownNow()) wroteOwn.current = true
-      if (!r.skipped && !r.pending.length) return doneOut(r.written > 0)
       const parts: string[] = []
       if (r.skipped) parts.push(skipNote('written', r.written, r.skipped).replace(/\.$/, ''))
       /* the door's own reason where it gave one ("He posts out on 1 Mar: refuse or delete it" — the fixes' round 2, R2-4),
          over several men each named before his (round 3, R3-4) */
       if (r.pending.length) parts.push(`${r.pending.length} day${r.pending.length === 1 ? '' : 's'} kept pending — ${r.why.length ? reasons(r.why, r.whyBy) : 'not approved (a locked week, or leave or a medical already there)'}`)
       setNote(parts.join('. ') + '.')
-      if (r.written > 0) doneOut(true, true)
-      return
-    }
-    const { written, skipped } = code ? setCells(sel.cells, code, nPeople === 1 ? wordsOf(fillWords()) : undefined) : clearCells(sel.cells)
-    if (code && written > 0 && ownNow()) wroteOwn.current = true
-    if (skipped === 0) return doneOut(written > 0)
-    setNote(skipNote(code ? 'written' : 'cleared', written, skipped))
-    if (written > 0) doneOut(true, true) // refresh counts but keep the sheet to show the note
+    } else setNote(skipNote(code ? 'written' : 'cleared', r.written, r.skipped))
+    if (result.saved) onDone(true, true)
+  }
+
+  const writeFill = (code: string) => {
+    const draft = code && nPeople === 1 ? wordsOf(fillWords()) : undefined
+    if (code && approving) return placeApproved(sel.cells, code, draft)
+    const counts = code ? setCells(sel.cells, code, draft) : clearCells(sel.cells)
+    return { ...counts, pending: [], why: [], whyBy: [] }
   }
 
   /* ROUND 2 (his D1318, D1324): a course, an overseas duty or the unforeseen absence filed straight on every day of every man
@@ -359,13 +395,15 @@ export function SelectSheet({
        The ONE entry's words the box opened with (D1362) are that entry's, not a new filing's (the M3 code read's Q6 — a
        leave's "Wedding" was filed onto a course over the same drag). Only his own words go with it (D1341). */
     const own = ownNow() ? words : { ...words, remarks: '' }
-    const r = inOneWarCommand('lw.file', () => {
+    const result = press('lw.file', () => {
       keepWords()
       return fileStraight(sel.cells, code, nPeople === 1 ? wordsOf(own) : undefined, code === 'OTH' || code === 'ATCH' ? portion : 'full')
-    })
-    if (!r.skipped) return doneOut(r.done > 0)
+    }, out => out.done > 0)
+    if (!result.saved && result.why === 'refused') return sayRefused()
+    const r = result.out
+    if (result.saved && !r.skipped) return onDone(true)
     setNote(r.why[0] ?? skipNote('written', r.done, r.skipped))
-    if (r.done > 0) doneOut(true, true)
+    if (result.saved) onDone(true, true)
   }
 
 
@@ -379,25 +417,30 @@ export function SelectSheet({
       setNote(`Delete ${nDays === 1 ? 'this day' : `${nDays} days`} for ${who}${incl}? Tap Delete again.`)
       return
     }
-    const { written, skipped } = clearCells(sel.cells, delAwardIds.current)
-    if (skipped === 0) return doneOut(written > 0)
+    const ids = delAwardIds.current
+    const result = press(clearCommandOf(sel.cells, ids), () => {
+      const out = clearCells(sel.cells, ids)
+      if (out.written > 0) keepWords()
+      return out
+    }, out => out.written > 0)
+    if (!result.saved && result.why === 'refused') return sayRefused()
+    const { written, skipped } = result.out
+    if (result.saved && !skipped) return onDone(true)
     setNote(skipNote('deleted', written, skipped))
-    if (written > 0) doneOut(true, true)
+    if (result.saved) onDone(true, true)
   }
 
   /* D1339, D1341, D3249, D953 — on one man's drag every bid and war-approved leave on those days takes his typed
      remark, added files and choice of till. An empty box leaves the remarks alone. Keep them before a decision,
      filing or grant so one Undo takes the press and its edits back together. A leave press carries its own words
-     first, then the other entries still on those days take their changes as the window closes. */
+     first, then the other entries still on those days take their changes in the same command (D4240). */
   const keepWords = () => {
     if (nPeople !== 1) return
     /* Adding a file (D3249) or choosing till (D953) saves that change on its own. Neither makes the opening
        remark his to write onto a replacement bid (D4097). */
-    const t = ownNow() ? words.remarks.trim() : ''
+    const { t, till } = carried()
     const docs = words.docIds
-    const till = typeof words.till === 'boolean' ? words.till : undefined
     if (!t && !docs.length && till === undefined) return
-    if (t) wroteOwn.current = true
     const pid = sel.people[0]!
     inOneWarCommand('lw.reqmeta', () => {
       setRemarksOn(sel.cells, { ...(t ? { remarks: t } : {}), ...(docs.length ? { docIds: docs } : {}), ...(till !== undefined ? { till } : {}) })
@@ -416,18 +459,23 @@ export function SelectSheet({
       }
     })
   }
-  if (flushRef) flushRef.current = keepWords
-
-  /* D1339 — keep the words on the way out, whether he closes the window himself, starts a Move or finishes
-     a press. A partial write leaves the box open. Entries that already took the words need no second save. */
-  const closeKeeping = () => {
-    keepWords()
-    onClose()
+  // D4240. Postings have their own history. Save the words separately after a successful posting,
+  // or on the way out when there is no other press to carry them.
+  const saveWords = () => {
+    const c = carried()
+    if (!c.t && c.till === undefined && !words.docIds.length) return true
+    const result = warPress('lw.reqmeta', keepWords)
+    if (result.saved) remember(c)
+    else {
+      setNoteAt('end')
+      sayRefused()
+    }
+    return result.saved
   }
-  const doneOut = (changed: boolean, stay?: boolean) => {
-    if (!stay) keepWords()
-    if (stay === undefined) onDone(changed)
-    else onDone(changed, stay)
+  if (flushRef) flushRef.current = saveWords
+  const closeKeeping = () => {
+    saveWords()
+    onClose()
   }
 
   /* THE RULES' REASONS, EACH A SENTENCE OF ITS OWN (the fixes' round 3, R3-4): run together they read as one; and the door's
@@ -439,12 +487,14 @@ export function SelectSheet({
   const decide = (bid: BidState) => {
     confirming.current = null
     setNoteAt('end')
-    /* the words and the decision in ONE command, one Undo (the night's code read, R1) */
-    /* the counts kept outside the command, so a refusal thrown inside it leaves the window its note (the narrow read, N3) */
-    let res: { decided: number; skipped: number; already: number; why: string[]; refused: number; whyBy: WhyOf[] } = { decided: 0, skipped: 0, already: 0, why: [], refused: 0, whyBy: [] }
-    inOneWarCommand('lw.decide', () => { keepWords(); res = setBidStates(sel.cells, bid) })
+    const result = press('lw.decide', () => {
+      keepWords()
+      return setBidStates(sel.cells, bid)
+    }, out => out.decided > 0)
+    if (!result.saved && result.why === 'refused') return sayRefused()
+    const res = result.out
     const { decided, skipped, already, why, refused } = res
-    if (skipped === 0 && !already) return doneOut(decided > 0)
+    if (result.saved && !skipped && !already) return onDone(true)
     /* an already-approved leave is said as such, never counted as a decision (AB7) */
     const was = already ? ` ${already} already approved.` : ''
     /* …the days the rules refused, with their reason — "He posts out on 1 Mar: refuse or delete it" — as Approvals says it
@@ -457,7 +507,7 @@ export function SelectSheet({
     setNote(decided === 0
       ? (skipped ? (refused ? [ruled, other].filter(Boolean).join(' ') : 'None of those could be decided — a decision needs a bid, not a leave filed on the Inputs page.') + was : `Nothing to decide —${was}`)
       : [`${decided} decided.${was}`, ruled, other].filter(Boolean).join(' '))
-    if (decided > 0) doneOut(true, true)
+    if (result.saved) onDone(true, true)
   }
 
   /* everyone fills: a member's fill writes his open days from today and counts the rest skipped (D1177, D1211) */
@@ -550,7 +600,8 @@ export function SelectSheet({
           {decideHere && <button className="dchip dec approve" data-testid="sel-approve" onClick={() => decide('approved')}><DecideMark kind="approve" />Approve</button>}
           {decideHere && <button className="dchip dec refuse" data-testid="sel-refuse" onClick={() => decide('refused')}><DecideMark kind="refuse" />Refuse</button>}
           {hasBids && <MoveChip testid="sel-move" onClick={() => {
-            closeKeeping()
+            if (!saveWords()) return
+            onClose()
             onMove(sel)
           }} />}
           {canDelete && <DeleteChip testid="sel-delete" armed={confirmDel} onClick={del} />}
@@ -656,12 +707,13 @@ export function SelectSheet({
           <div className="po-foot">
             <button className="dchip po-main" data-testid="sel-pi-confirm" disabled={!piDate}
               onClick={() => {
-                /* a refused posting keeps the window and says why, as Post out's does (AB5) */
-                /* the words typed in the box go with the press, as the one-day window's flushWords (D1339; the code read's F2) */
-                keepWords()
-                const why = onPostIn(sel.people[0], piDate)
-                if (why) { setNoteAt('end'); setNote(why); return }
-                doneOut(true)
+                // D4240. Post in normally returns true even when its lw.edit rolls back.
+                // Own that command here so the words wait for the final answer.
+                setNoteAt('end')
+                const posting = warPress('lw.edit', () => onPostIn(sel.people[0], piDate))
+                if (!posting.saved) return sayRefused()
+                if (posting.out) return setNote(posting.out)
+                if (saveWords()) onDone(true)
               }}>
               Post in
             </button>

@@ -198,7 +198,7 @@ import {
   definePermission as cmdDefinePermission, anyone as cmdAnyone, registerRecord as cmdRegisterRecord,
   commitProjection as cmdCommitProjection, isInReducer as cmdIsInReducer,
   registerGuardedStore as cmdRegisterGuardedStore, registerEffectContext as cmdRegisterEffectContext,
-  isQueued, isOk, onCommit as cmdOnCommit,
+  CmdRefused, type CommitResult, isQueued, isOk, onCommit as cmdOnCommit,
 } from '../../command'
 import type { EnlistableStore as CmdEnlistableStore, RecordEntry as CmdRecordEntry, Scope as CmdScope } from '../../command'
 
@@ -3380,9 +3380,16 @@ function tellOpenings(before: State): void {
   if (tells.length) TELL.openings(tells)
 }
 
-function gesture<T>(type: string, fn: () => T, opts: { warId?: string; note?: string } = {}): T {
+type Refusal = Pick<Extract<CommitResult, { ok: false }>, 'reason' | 'message'>
+type GestureAnswer<T> = { saved: true; out: T } | ({ saved: false; out: T } & Refusal)
+
+function gesture<T>(type: string, fn: () => T, opts?: { warId?: string; note?: string }): T {
+  return gestureAnswer(type, fn, opts).out
+}
+
+function gestureAnswer<T>(type: string, fn: () => T, opts: { warId?: string; note?: string } = {}): GestureAnswer<T> {
   if (PLACING.has(type)) actSeq++
-  if (cmdIsCommitting() || !LW_READY || LW_RESTORING) return fn()
+  if (cmdIsCommitting() || !LW_READY || LW_RESTORING) return { out: fn(), saved: true }
   let out!: T
   const r = cmdCommit({
     /* `warId` — the period the gesture writes, where that is not the one on screen (an Undo then returns to IT);
@@ -3404,8 +3411,12 @@ function gesture<T>(type: string, fn: () => T, opts: { warId?: string; note?: st
       cmdDeferEffect(() => rawPersist())
     },
   })
-  if ('ok' in r && r.ok === false) { REFUSED?.(); rawNotify() }
-  return out
+  if ('ok' in r && r.ok === false) {
+    REFUSED?.()
+    rawNotify()
+    return { out, saved: false, reason: r.reason, message: r.message }
+  }
+  return { out, saved: true }
 }
 /* what a refused gesture must re-derive before its repaint (the absence index,
    installed by sync.ts — Codex AS4-R2-001) */
@@ -3792,7 +3803,8 @@ export function setRemarksOn(cells: { personId: string; date: string }[], patch:
         const p: ReqWordsPatch = {}
         if (t && (r.remarks ?? '') !== t) p.remarks = t
         if (docs.length) { const ids = [...new Set([...(r.docIds ?? []), ...docs])]; if (ids.length !== (r.docIds ?? []).length) p.docIds = ids }
-        if (till !== undefined && r.till !== till) p.till = till
+        // D953. Restoring the default must not split a run with an explicit true.
+        if (till !== undefined && (r.till ?? true) !== till) p.till = till ? null : false
         if (Object.keys(p).length && setRequestWords(personId, date, r.id, p)) n++
       }
     }
@@ -3804,6 +3816,29 @@ export function setRemarksOn(cells: { personId: string; date: string }[], patch:
  *  remarks replaced). The nested commands run inside it (`gesture` runs a call made while committing inline). */
 export function inOneWarCommand<T>(type: 'lw.reqmeta' | 'lw.decide' | 'lw.file' | 'lw.award' | 'lw.edit' | 'lw.placeApproved', fn: () => T): T {
   return gesture(type, fn)
+}
+
+export type WarPressType = 'lw.reqmeta' | 'lw.decide' | 'lw.file' | 'lw.award' | 'lw.edit' | 'lw.placeApproved' | 'lw.clear'
+export type WarPressed<T> =
+  | { saved: true; out: T }
+  | { saved: false; why: 'nothing'; out: T }
+  | ({ saved: false; why: 'refused' } & Refusal)
+
+/* D4240. When no day took the press, roll back its accompanying edits in both stores.
+   Keep the work's own explanation in that case. A final refusal instead carries the
+   command's reason (D4241). Only the owner of the command may cancel it. */
+export function warPress<T>(type: WarPressType, fn: () => T, nothing: (out: T) => boolean = () => false): WarPressed<T> {
+  const own = !cmdIsCommitting() && LW_READY && !LW_RESTORING
+  let none = false
+  let out!: T
+  const answer = gestureAnswer(type, () => {
+    out = fn()
+    none = nothing(out)
+    if (none && own) throw new CmdRefused('lw: the press did nothing — taken back whole')
+  })
+  if (none) return { saved: false, why: 'nothing', out }
+  if (!answer.saved) return { saved: false, why: 'refused', reason: answer.reason, message: answer.message }
+  return { saved: true, out }
 }
 
 /** What a range write did. `skipped` counts days it was not allowed to touch,
@@ -3866,6 +3901,15 @@ export function setCells(cells: { personId: string; date: string }[], code: stri
   return writeMany(cells, code, undefined, words)
 }
 
+/** D260. The outer command needs the very same award check as the Delete it wraps. */
+export function clearCommandOf(cells: { personId: string; date: string }[], awardIds?: readonly string[]): 'lw.clear' | 'lw.edit' {
+  const prevOnly = CLEAR_ONLY
+  if (awardIds) CLEAR_ONLY = new Set(awardIds)
+  try {
+    return cells.some(c => awardIdsAt(c.personId, c.date).length > 0) ? 'lw.clear' : 'lw.edit'
+  } finally { CLEAR_ONLY = prevOnly }
+}
+
 /** Clear a set of cells — the empty-code path of `setCells`, named so the
  *  caller (and the tests) read as delete, not "write nothing". Approved leave
  *  in the selection is REMOVED through the absence door (design §5.2
@@ -3878,9 +3922,8 @@ export function clearCells(cells: { personId: string; date: string }[], awardIds
      list (a caller that named none) takes the days' awards as they stand. */
   const prevOnly = CLEAR_ONLY
   if (awardIds) CLEAR_ONLY = new Set(awardIds)
-  const takesAward = cells.some(c => awardIdsAt(c.personId, c.date).length > 0)
   try {
-  gesture(takesAward ? 'lw.clear' : 'lw.edit', () => {
+  gesture(clearCommandOf(cells), () => {
     const approved: Array<{ personId: string; date: string; iid: string }> = []
     const rest: { personId: string; date: string }[] = []
     for (const c of cells) {
