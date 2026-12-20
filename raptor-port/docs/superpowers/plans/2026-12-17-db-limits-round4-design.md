@@ -1,3 +1,5 @@
+> Part B below is revised: `2026-12-20-db-limits-round4-partB-revision.md` replaces its `visit`, its outcome rules and tests M3 and M4 (chat 492, after two blind challenges, `../briefs/2026-12-20-db-limits-round4-challenge-astra.md` and `-opus.md`). Part A and the guard edits stand.
+
 # Round 4 rethink — fresh Fable (Fable 5.2, extra), chat 462, 17 Dec 26. Saved by script from its hand-back.
 
 I ran on Fable 5.2 (claude-fable-5-2), thinking level extra. I changed nothing in the project or in any reader's copy (`git status` in Raptor-trial329 is clean). All work is in `D:/raptor-work/462/rethink/`. No browser was opened; I ran one text-only or stand-in test file at a time, packages through a plain `hook.mjs`. No real host name, no encoded loader.
