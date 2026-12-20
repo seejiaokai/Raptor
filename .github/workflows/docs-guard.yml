@@ -129,13 +129,16 @@ jobs:
         run: node --test raptor-port/scripts/powerapps-build-check.test.mjs
       # D4303. Keep reporting even if another check has failed. Remove these three
       # continue-on-error lines only on his separate "merge live" to start blocking.
+      # The time limits keep a hung step from using up the job's own limit and failing it.
       - name: Install the locked parser without running package scripts
         continue-on-error: true
+        timeout-minutes: 1
         if: ${{ !cancelled() }}
         working-directory: raptor-port
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Test the test guard
         continue-on-error: true
+        timeout-minutes: 1
         if: ${{ !cancelled() }}
         run: |
           node --test raptor-port/scripts/test-guard.test.mjs || {
@@ -145,6 +148,7 @@ jobs:
           }
       - name: Report test changes
         continue-on-error: true
+        timeout-minutes: 1
         if: ${{ !cancelled() }}
         env:
           TESTGUARD_BASE: ${{ github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' && 'HEAD^1' || 'origin/main') || github.event.pull_request.base.sha || github.event.before }}
