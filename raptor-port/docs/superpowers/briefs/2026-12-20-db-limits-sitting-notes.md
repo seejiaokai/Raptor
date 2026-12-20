@@ -33,11 +33,11 @@ complete a step and press Enter is not one.)
 - `INTERRUPTED` alone can hide a browser closing sentence met in another, open window; a repeat shows a real fault by itself.
 - A `FAILED` line can stand beside work that was saved. Read the record before any repeat.
 
-## The smaller faults he is shown before the sitting (D4310)
+## The two small faults left, by his word (D4310, D4320)
 
 All six faults of round 4's reads are fixed. What is left, none of it changing what he does:
 1. In a rare case the second line names the wrong window (a window fails to open, then the safety stop trips while the others close). He stops
    and tells either way; nothing is saved.
 2. If he closes one window just as another, still open, has trouble of its own, only his close is shown. Running the command again shows the
    other trouble if it is real.
-He may ask for either to be fixed.
+**He was shown both on 20 Dec 26 and said "leave both" (D4320).** They are looked at again before anything is made or deleted (D4310).
