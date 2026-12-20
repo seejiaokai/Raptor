@@ -2085,3 +2085,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** Ten drafted questions were ready to send. A fresh reader, sent only because the user asked whether one had checked them, found five already answered by standing rules. Pressing the app turned one recommendation round, and a search of the fault list showed another question's recommended answer contradicted a filed fault, which a later builder would have "fixed" the other way.
 **Suggested improvement:** Before questions go to the user, run three checks on each: is it answered by a standing rule; has the stated behaviour been pressed on the running product, the edge case included; and does the backlog hold a fault that assumes one of the answers. Send only what is left, and list the rest as "your rules already answer these".
 **Principle:** A question costs the reader more than it costs the writer; check it against the rules, the running product and the open fault list before it is asked, not after.
+
+### Observation 1579: A retry instruction must be checked against what its button does now
+
+**Status:** OPEN
+**Date:** 20 Dec 26
+**Session context:** Chat 489, the plan for a note shown when a two-part action half succeeds
+**Skill:** writing-plans
+**Type:** open-source
+**Phase/Area:** the words a plan gives for partial failures
+
+**Issue:** A plan's note after a half-successful action (the first save went through, the second was refused) told the person to press the same button again. That button repeats the first part, so following the words would have done it twice. A separate reader of the words caught it; the tests pinned the sentence and passed.
+**Suggested improvement:** Where a plan words a partial failure, add a check: for every "press X again", name what X does in the state the person is now in.
+**Principle:** A retry instruction is safe only if the named control retries just the part that failed.

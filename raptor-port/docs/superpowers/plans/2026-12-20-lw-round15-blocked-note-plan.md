@@ -4,6 +4,13 @@ Model: Fable 5.2, fresh helper. Thinking level: the one the host set at launch (
 
 Written against `089b3bc471` (branch `claude/msq-guard-489`). Item 8 is designed as answer A, as the coordinator relayed; I did not read his own typed line. It has no ruling number yet, so I cite it below as "answer A".
 
+## The host's notes (chat 489, 20 Dec 26) — they win over the plan below
+
+- "Answer A" is his **D4276**, recorded.
+- **Struck: every line about a screen reader** (`sayToReader` in §1 and §2, walk row 15): his D3071 and D3162 allow no such work.
+- **The words of §4** are replaced by a fresh Astra's table with the host's decisions: `D:/raptor-work/489/report-words.md`, `words-host.md`. Above all, never "Press Post out again" after a posting that went through: it would post him a second time.
+- **Steps 1 to 4 are built** (`d85df2de78`); steps 5 and 6, then 7 and 8, are the next two orders. `shortDate` carries the year: `compactSpan(date, date)` is used. The style rules already stand inside `#page-leavewar`.
+
 ## 0. For the host first
 
 1. **No store change is needed.** `warPress` already hands back `reason` and `message`. All the work is in the window, one new words file, one small hook, and (for item 8) five callers of the window's close.
