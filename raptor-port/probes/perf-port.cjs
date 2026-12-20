@@ -64,6 +64,7 @@
 
    PERF_TRIALS (default 3) sets the trial count; every trial is printed, so a
    wide spread stays visible instead of being averaged away. */
+require('../scripts/pc-places.mjs').requireExclusive('npm run perf')
 const { chromium } = require('playwright')
 const path = require('path')
 // a surface not found, or a week that never left Monday, is no pass (fix round 2, Astra 7 — see the file)

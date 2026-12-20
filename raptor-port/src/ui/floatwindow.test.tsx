@@ -9,6 +9,7 @@
    closing; a press brings a window to the front; Escape closes the front one. It closes by its ✕, by Escape, or by the
    button that finishes it — the caller's. Days, the calendars' settings, a day opened on a calendar and the input
    editor on the Inputs page are built on it in the steps that follow; this file is the shell alone. */
+import './escape'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
@@ -132,6 +133,20 @@ describe('two windows', () => {
     )
     return <div>{w('days')}{w('other')}{w('third')}</div>
   }
+  it('a held Escape closes only one window and its repeats stop there', () => {
+    render(<Three />)
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    expect(frontWin()).toBe('other')
+    const behind = vi.fn()
+    document.addEventListener('keydown', behind)
+    try {
+      expect(fireEvent.keyDown(document.body, { key: 'Escape', repeat: true })).toBe(false)
+      expect(frontWin()).toBe('other')
+      expect(behind).not.toHaveBeenCalled()
+    } finally { document.removeEventListener('keydown', behind) }
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    expect(frontWin()).toBe('days')
+  })
   it('when the front one closes, the one left is in front: it wears the mark and the next Escape closes it', () => {
     render(<Three />)
     expect(frontWin()).toBe('third')
@@ -221,6 +236,106 @@ describe('dragging', () => {
     fireEvent.pointerDown(screen.getByTestId('win-days-x'), { clientX: 100, clientY: 100, pointerId: 1 })
     fireEvent.pointerMove(win().querySelector('.win-bar')!, { clientX: 160, clientY: 140, pointerId: 1 })
     expect(win().style.left).toBe('')
+  })
+
+  /* A tap or a turn lost the cap without a redraw (chat 481, 19 Dec 26). */
+  describe('after a drag', () => {
+    afterEach(() => vi.unstubAllGlobals())
+    function move(width: number, height: number, top: number) {
+      vi.stubGlobal('innerWidth', width)
+      vi.stubGlobal('innerHeight', height)
+      vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(max-width:620px)' && innerWidth <= 620 }))
+      layOut()
+      render(<Page />); open()
+      const bar = win().querySelector('.win-bar')!
+      fireEvent.pointerDown(bar, { clientX: 50, clientY: 12, pointerId: 1 })
+      fireEvent.pointerMove(bar, { clientX: 50, clientY: top + 12, pointerId: 1 })
+      fireEvent.pointerUp(bar, { clientX: 50, clientY: top + 12, pointerId: 1 })
+      expect(win().style.top).toBe(top + 'px')
+      return bar
+    }
+    it.each([[390, 844], [1366, 768]])('stays parked after a drop, title tap and redraw at %i × %i', (width, height) => {
+      const top = height - 42
+      const bar = move(width, height, top)
+      const parked = () => {
+        expect(win().style.top).toBe(top + 'px')
+        expect(win().style.maxHeight).toBe('160px')
+      }
+      parked()
+      const tap = { clientX: 50, clientY: top + 12, pointerId: 2 }
+      fireEvent.pointerDown(bar, tap)
+      fireEvent.pointerUp(bar, tap)
+      parked()
+      fireEvent.click(screen.getByTestId('behind'))
+      parked()
+    })
+    it('a narrower screen does not replace the chosen left edge', () => {
+      let resized!: () => void
+      vi.stubGlobal('ResizeObserver', class {
+        constructor(cb: () => void) { resized = cb }
+        observe() {}
+        disconnect() {}
+      })
+      const bar = move(1366, 768, 80)
+      fireEvent.pointerDown(bar, { clientX: 50, clientY: 92, pointerId: 2 })
+      fireEvent.pointerMove(bar, { clientX: 950, clientY: 92, pointerId: 2 })
+      fireEvent.pointerUp(bar, { clientX: 950, clientY: 92, pointerId: 2 })
+      expect(win().style.left).toBe('900px')
+      const rect = win().getBoundingClientRect.bind(win())
+      win().getBoundingClientRect = () => ({ ...rect(), width: innerWidth === 800 ? 280 : 300 })
+      vi.stubGlobal('innerWidth', 800)
+      fireEvent.resize(window)
+      expect(win().style.left).toBe('520px')
+      resized()
+      vi.stubGlobal('innerWidth', 1366)
+      fireEvent.resize(window)
+      expect(win().style.left).toBe('900px')
+    })
+    it('a turn keeps the chosen top when the title still fits', () => {
+      move(320, 568, 250)
+      vi.stubGlobal('innerWidth', 568)
+      vi.stubGlobal('innerHeight', 320)
+      fireEvent.resize(window)
+      expect(win().style.top).toBe('250px')
+      expect(win().style.maxHeight).toBe('160px')
+    })
+    it.each([
+      [390, 844, 660, '178px'],
+      [320, 568, 380, '182px'],
+      [1366, 768, 580, '180px'],
+    ] as const)('a title tap keeps the cap and releases the size at %i × %i', (width, height, top, cap) => {
+      const bar = move(width, height, top)
+      expect(win().style.maxHeight).toBe(cap)
+      const tap = { clientX: 50, clientY: top + 12, pointerId: 2 }
+      fireEvent.pointerDown(bar, tap)
+      fireEvent.pointerUp(bar, tap)
+      expect(win().style.maxHeight).toBe(cap)
+      expect([win().style.width, win().style.height]).toEqual(['', ''])
+    })
+    it.each([
+      [320, 568, 568, 320, 130, '184px'],
+      [1366, 768, 1366, 600, 410, '182px'],
+    ] as const)('a shorter screen refits the window at %i × %i', (width, height, nextWidth, nextHeight, top, cap) => {
+      move(width, height, top)
+      vi.stubGlobal('innerWidth', nextWidth)
+      vi.stubGlobal('innerHeight', nextHeight)
+      fireEvent.resize(window)
+      expect(win().style.maxHeight).toBe(cap)
+      expect([win().style.width, win().style.height]).toEqual(['', ''])
+    })
+    it('a turn leaves room for the minimum height, then restores the chosen top', () => {
+      move(320, 568, 380)
+      vi.stubGlobal('innerWidth', 568)
+      vi.stubGlobal('innerHeight', 320)
+      fireEvent.resize(window)
+      expect(win().style.top).toBe('154px')
+      expect(win().style.maxHeight).toBe('160px')
+      vi.stubGlobal('innerWidth', 320)
+      vi.stubGlobal('innerHeight', 568)
+      fireEvent.resize(window)
+      expect(win().style.top).toBe('380px')
+      expect(win().style.maxHeight).toBe('182px')
+    })
   })
 })
 

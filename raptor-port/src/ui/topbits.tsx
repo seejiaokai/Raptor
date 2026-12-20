@@ -11,6 +11,8 @@
    Tracker's pair can never reach the one undo, nor the one undo's OIL Earn stop the Tracker (Astra's red team 3). */
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { notify } from '../state/store'
+import { escapeFirst } from './escape'
+import { topSheet } from './sheetfocus'
 import { useMoreBelow } from './morebelow'
 import { BELLLIST, BELLAT } from './pops'
 import { me } from '../state/perms'
@@ -24,7 +26,7 @@ import { SquadronMenu } from './SquadronMenu'
 import { sqnNum } from './export'
 import { holdPageScroll } from './floatwin'
 import { fixedOrigin } from './kbscroll'
-import { fastSync, toggleFastSync, bellOn, bellTap, closeBellList, openNotice, type UndoEngine } from './topstate'
+import { fastSync, toggleFastSync, bellOn, bellTap, closeBellList, openNotice, sheetsAtBellOpen, useBellVersion, type UndoEngine } from './topstate'
 
 /* ---- the squadron's mark, with the number of the schedule in view (ui/export.ts sqnNum — never a written-in "142", the
    walk of 21 Nov 26). Read again whenever the store moves, so it follows his own move at midnight with no reload: the bar
@@ -46,9 +48,16 @@ export function SyncChip({ id, lblId }: { id: string; lblId: string }) {
   )
 }
 
+/* D4258: moving through the page to reach a notice is not using the page (chat 481, 20 Dec 26). */
+const passiveKeys = new Set(['Tab', 'Escape', 'Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'OS', 'CapsLock', 'NumLock', 'ScrollLock', 'Fn'])
+const bell = '.bell-list, .bellbtn'
+const timing = '.floatwin[data-bystander], .timing-pill'
+const pageOrBell = (t: Element) => t === document.body || t === document.documentElement || !!t.closest(bell)
+
 /* ---- the bell (what a tap does, the list's open-state and the history of the four triggers: ui/topstate.ts) ---- */
 export function BellList() {
   useVersion()
+  useBellVersion()
   const ref = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState<{ top: number; right: number; wide: boolean } | null>(null)
   const open = BELLLIST
@@ -69,19 +78,60 @@ export function BellList() {
     window.addEventListener('resize', place)
     return () => window.removeEventListener('resize', place)
   }, [open])
-  /* a click-open popup closes on a press outside it (the standing rule, 4 Sep 26) — a press on the bell is the bell's
-     own to answer — and on Escape */
+  /* Outside controls close the list first. On the page or bell wait to see if the app took the key (chat 481, 20 Dec 26). */
   useEffect(() => {
     if (!open) return
-    const down = (e: Event) => {
-      const t = e.target as HTMLElement | null
-      if (t && t.closest && (t.closest('.bell-list') || t.closest('.bellbtn'))) return
+    let pressedInside = false
+    const down = (e: PointerEvent) => {
+      const inside = e.target instanceof Element && !!e.target.closest(bell)
+      pressedInside = inside && e.button === 0 && e.isPrimary
+      if (!inside) closeBellList()
+    }
+    const cancel = () => { pressedInside = false }
+    const used = (e: Event) => {
+      const t = e.target
+      if (!(t instanceof Element) || pageOrBell(t) || t.closest(timing)) return
+      if (e instanceof KeyboardEvent && passiveKeys.has(e.key)) return
       closeBellList()
     }
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') closeBellList() }
+    const taken = (e: KeyboardEvent) => {
+      if (!e.defaultPrevented || e.repeat || passiveKeys.has(e.key)) return
+      if (e.target instanceof Element && pageOrBell(e.target)) closeBellList()
+    }
+    const click = (e: MouseEvent) => {
+      const fromBell = pressedInside
+      pressedInside = false
+      if (fromBell || !(e.target instanceof Element)) return
+      if (!e.target.closest(`${bell}, ${timing}, a[download], input[type=file]`)) closeBellList()
+    }
+    /* A QUESTION RAISED OVER THE OPEN LIST IS THE NEWER THING, SO THE ESCAPE IS ITS OWN (D4258; the bring-in of main, chat
+       496, 20 Dec 26): a line pressed over typed boxes hangs "Discard what you typed?" inside this list, and one pressed
+       over unsaved chart edits raises the Tracker's question. Neither is a sheet (ui/sheetfocus.ts topSheet), so the list
+       took their Escape and went, the Discard card's own place with it, the question left unanswered off the page. One
+       already up as the list opened is the older, and the list goes first, as before. */
+    const questions = () => [...document.querySelectorAll('.askcard, #dlgModal')]
+    const askedBefore = new Set(questions())
+    const release = escapeFirst(() => {
+      if (!BELLLIST || topSheet(sheetsAtBellOpen) || document.activeElement?.closest('.floatwin[data-bystander]')) return false
+      if (questions().some(q => !askedBefore.has(q))) return false
+      closeBellList()
+      return true
+    })
     document.addEventListener('pointerdown', down, true)
-    document.addEventListener('keydown', key)
-    return () => { document.removeEventListener('pointerdown', down, true); document.removeEventListener('keydown', key) }
+    document.addEventListener('pointercancel', cancel, true)
+    window.addEventListener('keydown', used, true)
+    window.addEventListener('keydown', taken)
+    window.addEventListener('input', used, true)
+    window.addEventListener('click', click, true)
+    return () => {
+      document.removeEventListener('pointerdown', down, true)
+      document.removeEventListener('pointercancel', cancel, true)
+      window.removeEventListener('keydown', used, true)
+      window.removeEventListener('keydown', taken)
+      window.removeEventListener('input', used, true)
+      window.removeEventListener('click', click, true)
+      release()
+    }
   }, [open])
   /* A FINGER ON THE BELL NEVER SCROLLS THE PAGE BEHIND IT (owner D686; the fixes' M8 — the re-walk's B-F1): its lines
      scroll inside it, but a finger that began on its foot ("↓ 3 more", Mark all read) and dragged moved the page behind
@@ -273,8 +323,10 @@ export function BellButton({ id }: { id: string }) {
   /* the bell redraws itself on every change — a bar that does not redraw must not leave it lit, or saying "closed",
      after the list was read (step 7's look: it stayed lit after "Mark all read") */
   useVersion()
+  useBellVersion()
   return (
     <button className={'bellbtn' + (bellOn() ? ' on' : '')} id={id} aria-label="Notifications" title="Notifications" aria-haspopup="menu"
+      onKeyDown={e => { if (e.key === 'Enter' && e.repeat) e.preventDefault() }}
       aria-expanded={BELLLIST && (!BELLAT || BELLAT === id)} onClick={e => bellTap(e.currentTarget)}>
       <svg className="bellglyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6c0 3.5-1.2 5.4-2.2 6.5-.5.6-.1 1.5.7 1.5h15c.8 0 1.2-.9.7-1.5C19.2 13.4 18 11.5 18 8a6 6 0 0 0-6-6Zm0 20a2.6 2.6 0 0 0 2.5-2h-5a2.6 2.6 0 0 0 2.5 2Z" fill="currentColor" /></svg>
       <span className="belldot" aria-hidden="true"></span>

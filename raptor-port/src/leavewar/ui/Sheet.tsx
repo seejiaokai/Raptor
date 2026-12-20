@@ -207,7 +207,8 @@ function useGridPan(movedRef: { current: boolean }, tapRef: { current: (t: Event
          them over it while it is up) — so a tap there is a tap on it, as the mouse's scrim, lying under it, already makes it.
          Shielded, the viewer's Close, its ✕ and its own dark surround were eaten and the window BEHIND closed instead; the
          viewer went only on a second tap (his find on his iPhone, 2 Nov 26 — docviewer-sheet.test.tsx). */
-      if (el?.closest('.airpop')) return
+      /* Timing sits outside the sheet too. Its tap lost the picked bidding date (chat 481, 19 Dec 26). */
+      if (el?.closest('.airpop, #timingRoot')) return
       e.stopPropagation()
       if (e.type === 'mousedown') e.preventDefault()
       /* the tap closes the sheet — by its way out that asks first (G1-6a: the tap handed on, for the control it landed on) */

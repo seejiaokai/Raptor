@@ -1,0 +1,84 @@
+{
+ "state": "phone-folded",
+ "drawing": {
+  "script": "docs/mock/2026-11-24-timing-readout/replay.mjs",
+  "shot": "phone-folded",
+  "words": {
+   "name": {
+    "text": "Timing",
+    "x": 13,
+    "y": 7,
+    "w": 39.125,
+    "h": 14
+   },
+   "duration": {
+    "text": "0.9 s",
+    "x": 55.4375,
+    "y": 7,
+    "w": 26.703125,
+    "h": 14
+   },
+   "offset": 0
+  }
+ },
+ "recorded": "2026-12-18T15:41:49.236Z",
+ "drawnOn": "Reconstruction on main at 4d2dcf32c9; original revision unknown",
+ "checkout": "2d83b2acf9",
+ "viewport": {
+  "w": 390,
+  "h": 844
+ },
+ "dpr": 3,
+ "scroll": {
+  "x": 0,
+  "y": 0
+ },
+ "parts": {
+  "pill": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 12,
+    "y": 804,
+    "w": 95.1,
+    "h": 28
+   },
+   "ink": {
+    "x": 25,
+    "y": 811,
+    "w": 69.1,
+    "h": 14
+   },
+   "text": "Timing 0.9 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn"
+  }
+ },
+ "approved": {
+  "picture": "phone-folded.png",
+  "identical": true
+ }
+}

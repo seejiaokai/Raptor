@@ -9,6 +9,7 @@ import './swd-w13-env.mjs'
 import { writeFileSync } from 'node:fs'
 import path from 'node:path'
 const M = await import('./swd-w13-lib.mjs')
+import { finishWalk } from './walk-late.mjs'
 const { K, X, T, L, RANGER, HEX, ISO, need, asR, asS, post, tick, seen, scene, sleep, plan } = M
 console.log('VERSION swd-w13 2 · size', process.env.SZ || 'd', '· run', process.env.W13_RUN || 'run1', '· only', process.env.ONLY || 'all')
 const SZ = process.env.SZ || 'd'
@@ -640,4 +641,4 @@ for (const n of ONLY) {
 }
 const c = k => L.results.filter(r => r.ok === k).length
 console.log(`DONE ${SZ}: ${L.results.length} rows · PASS ${c(true)} · FAIL ${c(false)} · RECORDED ${c('REC')} · NOT WALKED ${c('NW')}`)
-process.exit(0)
+await finishWalk(0)

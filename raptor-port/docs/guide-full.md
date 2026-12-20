@@ -304,9 +304,12 @@ older text below says otherwise, these win.
   code-writing on sonnet — stands only if he later reopens cheaper helpers.
   *(1 Oct 26, D476: he has opened ONE trial — a Sonnet 5.5 walker beside the Opus ones on the next walk; nothing
   else moves until he rules on its result.)*
-  *(5 Oct 26, D588: he has reopened cheaper helpers in part — Sonnet 5.5 walks the app, runs the check set and does
-  documents-only chores, and builds ONE small low-risk fix as a trial, read by Opus. Reading code to find bugs,
-  every other build, and haiku stay as the 17 Sep 26 rule has them.)*
+  *(D588, D595, D3472, D4037) Sonnet 5.5 walks the app, runs the checks and does document chores. The host checks
+  the results. Sonnet may build a small, fully specified fix — a rename, a test's title or a correction to a figure,
+  date, pointer or list — and Opus reads the result. The job's own required reads still apply. No other build or fix,
+  no plan, no wording of a ruling or working rule, no roll-call, no reading code for bugs or deciding whether a
+  finding is real. Nothing touching OIL, permissions, sign-in, the published record, saved data or the rules engine.
+  Haiku stays closed.*
   Whoever is delegated to is handed a precise spec (files, expected
   shape, which tests to run) so it never explores. Agents return diffs
   and conclusions, never file dumps. Small precise work stays inline —
@@ -587,17 +590,14 @@ exactly, so `AD`/`a` works and `ad`/`A` is rejected.
 
 ### New modules follow the one command layer
 
-**NEW modules follow the ONE command layer, never a fourth store-pattern** (owner,
-16 Sep 26). The app is deliberately being unified onto a single write/command layer
-over stable ids — every change a recorded, worded command that undo, persistence,
-sync and the database all consume ([ARCH-STACK] step 2,
-`docs/superpowers/specs/2026-09-16-arch-stack-2-command-layer-design.md`;
-`docs/architecture-direction.md`). Do NOT build a new app/tab/module with its own
-store/notify + own storage seam + own undo the way Scheduler / Leave War / Tracker
-each did — that "one pattern built three times" is the root cause the stack is
-undoing. Any new module routes writes through the shared command layer (or, until
-step 2 lands, is built so it can adopt it with no rework: writes through one funnel,
-stable ids, no bespoke undo). Raise this in the design step, not after.
+**New modules follow the one command layer, never a fourth store-pattern** (owner,
+16 Sep 26). The shared command layer uses stable ids. Every change is a recorded,
+worded command for undo, persistence, sync and the database ([ARCH-STACK] step 2,
+`docs/superpowers/specs/2026-09-16-arch-stack-2-command-layer-design.md`,
+`docs/architecture-direction.md`). A new app, tab or module routes all writes
+through that layer. Never give it its own store and notification system, storage
+seam and undo. Repeating that pattern across the scheduler, Leave War and Tracker
+is the problem the shared layer addresses. Raise this in the design step.
 
 ### The slot-key grammar and row ids
 

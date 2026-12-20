@@ -1,0 +1,18 @@
+import {runCase,free} from './case.mjs'
+await runCase('W1','pair',{watchdogSec:480,post10:true},async k=>{
+  const start=Date.now()
+  k.walk('A','A5',['D','finish','90','count=5'],5)
+  k.walk('B','B5',['P','finish','90','count=5'],5)
+  await Promise.all(['A5','B5'].map(t=>k.match(t,/GRANTED 5 places, port \d+/,60)))
+  await k.at(start,10)
+  await k.status('plus-10')
+  await k.at(start,15)
+  k.walk('A','A3',['D','finish','20','count=3'],3)
+  await Promise.all([k.match('A3',free,30),(async()=>{
+    await k.at(start,20)
+    k.npm('B','build','run build -- --outDir '+k.dir+'/out')
+    for (const sec of [22,30]) {await k.at(start,sec);await k.status('plus-'+sec)}
+  })()])
+  await k.settle(k.handles,300000)
+  await k.status('finished')
+})

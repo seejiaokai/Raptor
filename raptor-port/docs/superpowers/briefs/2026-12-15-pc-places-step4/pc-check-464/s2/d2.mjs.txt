@@ -1,0 +1,13 @@
+import {runCase,variant,drain} from './case.mjs'
+const v=variant('second','reuse')
+await runCase('D2',v,{watchdogSec:240},async k=>{
+  k.walk('A','walk',['D',v,'12'],v==='second'?null:1)
+  await k.event('walk OPEN first-D',90)
+  await k.pause(4000)
+  k.heavy('B','heavy',5)
+  await k.match('heavy',drain,30)
+  if (/ walk REQUEST (?:second|replacement) /.test(k.events())) k.fail('gate second request already made')
+  k.shot('drain')
+  await k.settle(k.handles,120000)
+  await k.status('finished')
+})

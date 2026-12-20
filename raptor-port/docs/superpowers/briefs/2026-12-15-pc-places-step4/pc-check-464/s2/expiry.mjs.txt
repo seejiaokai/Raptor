@@ -1,0 +1,14 @@
+import {setTimeout as wait} from 'node:timers/promises'
+import {R,status,note} from '../s/trial.mjs'
+import {bounded,ps} from './support.mjs'
+const [c,stamp]=process.argv.slice(2), last=Number(stamp)
+if (!/^K1-full-\d{6}$/.test(c) || !Number.isFinite(last)) throw Error('Expected K1 attempt and last refresh')
+const hard=setTimeout(()=>process.exit(3),1000000)
+for (const [sec,label] of [[840,'14m'],[920,'15m20']]) {
+  await wait(Math.max(0,last+sec*1000-Date.now()))
+  note(c,'expiry '+label+' since last '+(Date.now()-last))
+  await bounded(status('A',c,'expiry-'+label,true),20000,'expiry status')
+  try {await ps('shot.ps1',R+'/'+c+'/shots/'+(sec===840?'90':'91')+'-'+label+'.png')}
+  catch(e) {note(c,'SHOT-FAILED '+label+' '+e.message)}
+}
+clearTimeout(hard)

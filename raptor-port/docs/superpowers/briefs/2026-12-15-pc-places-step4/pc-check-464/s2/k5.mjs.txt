@@ -1,0 +1,29 @@
+import {runCase,variant,label,tick} from './case.mjs'
+import {execArgs,holder,manual,numeric,queued,quiet,treeReady} from './interrupt.mjs'
+const v=variant('plain','stubborn','twice','break','close','bash')
+const id={plain:'K5',stubborn:'K6',twice:'K7',break:'K7b',close:'K8',bash:'K5'}[v]
+await runCase(id,v,{watchdogSec:v==='bash'?360:180},async k=>{
+  let con
+  if (v==='bash') manual(k,true)
+  else con=await k.console('A','active',process.execPath,
+    execArgs(label('A',v+' active'),...tick('active',45,0,'--tree','2',...(v==='stubborn'?['--stubborn']:[]))))
+  await treeReady(k,'active',con?20:180)
+  await k.pause(500)
+  numeric(k)
+  if (!con) {
+    const pid=holder(k.read(k.dir+'/owner-registered.txt'))
+    await k.manualRoot('manual',pid)
+  }
+  await queued(k)
+  if (con) {
+    await k.press(con,({twice:'cc',break:'break',close:'close'})[v]||'c')
+    if (v==='close') {await k.closed(con,30); k.note('Window exit code and prompt not observable')}
+    else await k.exit(con,60)
+  } else {
+    k.note('PRESS NOW')
+    await quiet(k,['active','active-child0','active-child1'],60,45)
+    k.shot('manual-press')
+  }
+  await k.aftermath()
+  await k.settle(k.handles,60000)
+})

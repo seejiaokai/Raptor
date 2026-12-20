@@ -76,12 +76,13 @@ import { askDiscard } from './discard'
 /* how far the bar must be dragged for the panel to go to its other height — less is a wobble, and it stays put */
 const PULL = 40
 
-export function FloatWin({ id, title, sub, onClose, testid, className, rests, tallFirst, tools, mark, foot, asks, children }: {
+export function FloatWin({ id, title, sub, onClose, testid, className, rests, tallFirst, tools, mark, foot, asks, bystander, quietOpen, children }: {
   /** which window this is — its remembered place and its turn in front are kept by it; one window per id at a time */
   id: string
   title: string
-  /** a small second line under the title (who may use it, what it is showing) */
-  sub?: string
+  /** a small second line under the title (who may use it, what it is showing) — words, or words and a line of their own
+   *  (the ?timing readout's refused copy, D2485) */
+  sub?: ReactNode
   /** ✕ and Escape call this; the caller unmounts the window */
   onClose: () => void
   testid?: string
@@ -100,6 +101,17 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
   foot?: ReactNode
   /** the guard's rows of the counted forms its ✕ and Escape lose: they ask "Discard what you typed?" first (see the head) */
   asks?: readonly GuardRowId[]
+  /** A BYSTANDER — a window up all session by itself, for the developer: the ?timing readout (owner D2481, D2483).
+   *  Whatever a person opens after it is the newer, so Escape is that thing's (his D2112: Escape closes what opened
+   *  last, one press one thing). So it answers Escape ONLY WITH THE KEYS INSIDE IT — and then first of all, at the
+   *  window's capture, before a sheet or panel underneath that listens at the page (the Leave War's, the Tracker's);
+   *  the scheduler board does not count it as over the board (ui/boardescape.ts). (The walk of 24 Nov 26, chat 164,
+   *  W19 (f) — the board needed two Escapes; the code reads of chat 165 — a seat put down, the bell's list closed, a
+   *  Leave War or Tracker panel closed, each with the readout on the same press.) */
+  bystander?: boolean
+  /** with `bystander`: opened by itself, not by a press — it does not come forward or take the keyboard as it opens
+   *  (another window in front, or the caret in the sign-in card, stays where it is) */
+  quietOpen?: boolean
   children: ReactNode
 }) {
   useVersion()                                         // which window is in front is said through the app's own signal
@@ -111,26 +123,7 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
     setBox: b => { setWinBox(id, b); placed(n => n + 1) },
     deps: [id],
     closeSel: '.win-x, .win-tools',
-  })
-  /* THE SIZE IS THE CONTENT'S. The shared body writes back the width and height a window had when it was dragged — right
-     for the two list windows he resizes by hand, wrong here: Days is a month on one tab and a list on the other. So
-     after every placement the size is handed back to the stylesheet; the place he chose stays. (Declared after the
-     hook, so it runs after the hook's own placement.) */
-  /* AND WHERE HE PUT IT, IT STILL ENDS ON THE SCREEN. A window dragged low kept its full height and ran off the foot of
-     the screen — its Save with it (found by the settings window's browser test, 8 Oct 26: dragged 140px down, the
-     button could not be pressed). A placed window is capped at the room under its top; its body scrolls. Only on a
-     desktop — a phone's panel is the stylesheet's. */
-  useLayoutEffect(() => {
-    const n = el.current
-    if (!n) return
-    n.style.width = ''; n.style.height = ''
-    const b = winBox(id)
-    if (b && !b.phone && !phoneLayout()) n.style.maxHeight = Math.max(160, window.innerHeight - n.getBoundingClientRect().top - 8) + 'px'
-    /* …AND ON A PHONE TOO, ONCE DRAGGED (F5 of the 3 Nov 26 re-check): a dragged window keeps only its top there, so it lost
-       its foot and took its whole height — the Calendar window on a 320 × 568 phone grew from 508 to 653, dragged low and
-       back, its last week under the screen's foot. It is capped at the room under its top, as a desktop's placed window
-       is; its body scrolls. Not a panel with two rest heights — its own pull sets those. */
-    else if (b && b.phone && phoneLayout() && !rests) n.style.maxHeight = Math.max(160, window.innerHeight - n.getBoundingClientRect().top - 6) + 'px'
+    size: rests ? 'rests' : 'content',
   })
 
   /* OPENED BESIDE ANOTHER WINDOW (F9 of the 3 Nov 26 re-check — winorder.ts openBeside): asked for by a door in that window,
@@ -225,8 +218,11 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
   useLayoutEffect(() => {
     const opener = document.activeElement as HTMLElement | null
     const n = el.current
-    if (forward(id)) notify()
-    if (n && !n.contains(document.activeElement)) n.focus({ preventScroll: true })
+    /* a bystander never joins the windows' order (it stands behind the app's own windows — the re-walk of chat 165,
+       W19 (c2): in front of the order yet answering Escape only with the keys in it, it left ALL AVAIL deaf); opened by
+       itself (`quietOpen`) it does not take the keys either */
+    if (!bystander && forward(id)) notify()
+    if (!quietOpen && n && !n.contains(document.activeElement)) n.focus({ preventScroll: true })
     /* a passing note already on screen moves clear of the buttons this window has just put at the foot of a phone's
        screen (D731 (1) — ui/toast.ts placeToast) */
     placeToast()
@@ -258,6 +254,7 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
   }, [])
 
   useEffect(() => {
+    if (bystander) return  // Timing listens even while folded (chat 481, 20 Dec 26).
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented || frontWin() !== id) return
       const at = document.activeElement as HTMLElement | null
@@ -278,12 +275,13 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [id])
+  }, [id, bystander])
 
   return (
     <div
       className={'floatwin' + (className ? ' ' + className : '') + (rests ? ' rests' : '') + (sheet && tall ? ' is-tall' : '') + (frontWin() === id ? ' front' : '')}
       ref={el}
+      data-bystander={bystander ? '' : undefined}
       /* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the app's own stacking order, with its own backdrop, focus and Escape rules; these windows leave the page behind them working (D641, aria-modal false), stand one over another in the order they were pressed, and close on Escape front-first through this module's own order — layered on purpose */
       role="dialog"
       aria-modal="false"
@@ -294,7 +292,12 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
       /* a press ON this window brings it forward — not one on something it draws inside ANOTHER window (a question hanging
          from a card of the opened day, ui/AskCard.tsx portal): React hands that press to this window too, and it jumped
          over the very card the question hangs from (the walk of 4 Nov 26, S3 on a phone) */
-      onPointerDownCapture={e => { if (!(e.currentTarget as HTMLElement).contains(e.target as Node)) return; if (forward(id)) notify() }}
+      onPointerDownCapture={e => {
+        if (!(e.currentTarget as HTMLElement).contains(e.target as Node)) return
+        /* a bystander: the press puts the keys in it (its Escape is then its own), the order untouched */
+        if (bystander) { const n = el.current; if (n && !n.contains(document.activeElement)) n.focus({ preventScroll: true }); return }
+        if (forward(id)) notify()
+      }}
     >
       <div className={'win-bar' + (mark ? ' has-mark' : '')} {...bar}>
         {/* the app's own six-dot grip, "drag me" (D40) */}

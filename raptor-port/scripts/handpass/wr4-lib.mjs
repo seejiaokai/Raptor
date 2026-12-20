@@ -15,6 +15,7 @@ if (!OUT || !NEW_DIR || !existsSync(join(NEW_DIR, 'index.html'))) throw new Erro
 mkdirSync(OUT, { recursive: true })
 export const URL = 'http://localhost:4731/'
 const CHROMIUM = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'
+globalThis[Symbol.for('raptor.walkPeak')] = 2 // Chromium stays open when WebKit starts.
 export const browser = await chromium.launch(existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {})
 let WK = null
 export const wkBrowser = async () => (WK ||= await webkit.launch())
