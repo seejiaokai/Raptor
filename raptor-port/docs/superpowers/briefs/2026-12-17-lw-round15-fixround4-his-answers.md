@@ -131,3 +131,17 @@ Q3 and "when" were put in the chat. What he asked before answering:
      wanted to look.
   6. **Q5 A:** a last admin whose Delete waits past its date can have his leave approved until the delete has run, which then clears it.
      Told the case for B: the app already counts him as gone from his posting date.
+
+## Chat 489 — the drag window closed while its words can't be saved (20 Dec 26)
+
+The page: https://claude.ai/artifact/KbjUG44CR5oZsB5JbUZvGM (its Question 1; pictures `D:/raptor-work/489/close/`). Put to him as: Saber (admin)
+changes Hex's (member) 10–11 Feb remark from "Trip" to "Family trip" and taps ✕; Hex changed the same days first, so the app can't
+save it. A (recommended) the window stays with his words and the grey "Blocked:" note above its title, a second tap on ✕ closes it
+without saving; B it closes and a short grey note says the remark wasn't saved; C it closes with no warning, as today.
+
+### His answer
+
+- **20 Dec 26, chat 489:** *"keep the window open, as recommended"* — A.
+  - **Told with it:** the other ways out work the same (Escape, tapping a day, another period in View, creating a period, "Open for
+    bidding", Logout): the first press waits, the second goes ahead; on the phone he opens the menu again for the second Logout. It
+    happens rarely, and only once everyone shares the same records.

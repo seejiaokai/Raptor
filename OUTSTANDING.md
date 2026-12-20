@@ -529,6 +529,8 @@ closing the list with a refused draft tries the save again silently: the build n
 
 **His "All as recommended" (20 Dec 26, chat 485), still to build in round 15's fix round 4:** the grey "Blocked:" note directly above the row pressed (D4271); Delete's question above the buttons, its second tap counting after about half a second, plain "Delete" again after a blocked one (D4272); a damaged week named in the note (D4273); "Open for bidding" closing the drag window by its own close, the words saved (D4274). Built: a waiting last admin's leave approves until the delete has run (D4275, with D4242). The drawing: https://claude.ai/artifact/Tpt1qPYfhdQg8NjYutKHE7, its source `D:/raptor-work/485/page/`.
 
+**His D4276 (20 Dec 26, chat 489, "keep the window open, as recommended"), to build with the note:** when the app refuses to save his words as the drag window closes (✕, Escape, a tap on a day, another period, Create, "Open for bidding", Logout), the window stays with his words and the note just above its title; a second press goes ahead without them. Pictures: https://claude.ai/artifact/KbjUG44CR5oZsB5JbUZvGM, source `D:/raptor-work/489/close/`.
+
 **His D4242 (20 Dec 26, chat 484, "Drop it") — to build in fix round 4, in place of the plan's §3.6 (stage 3):** a posting
 out with the Delete outcome refuses none of his leave until its date comes and he is deleted. Goes, for a man not yet deleted:
 the refusal of Approve, Approve all and Auto-approve ("He posts out on 18 Jul: refuse or delete it") and of Undo and Redo
