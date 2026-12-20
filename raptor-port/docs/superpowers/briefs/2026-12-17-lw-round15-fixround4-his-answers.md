@@ -196,3 +196,16 @@ signed in, his report gone.
 - **His answer, 21 Dec 26:** *"Q4 A"*.
   - **Told with it, on the page:** to leave without saving, he presses Logout and chooses Discard again.
   - **What it decides:** stage 7 of the plan is built (`ui/logout.ts`, the host reading it).
+
+### Question 5 — Give FO would lose the remark and file he added: should the app ask first?
+
+Put to him as: Saber (admin) drags Ranger's (member) empty 22 and 23 Jul, types "Family trip", adds a file, then presses Give FO; today both days get FO and the remark and file go
+with nothing said. A (recommended) the app asks "Discard what you typed?" first, on the card it already has at the ✕, hanging from the button pressed: Discard gives the FO and drops them,
+Keep editing gives nothing yet; B as today.
+
+- **His answer, 21 Dec 26:** *"Q5 as recommended, ask before discarding but is discard what? should it be clearer"* — A, the words to be clearer.
+  - **Told with it:** one box alone still goes unasked, as at the ✕; it covers the other presses that close the window and lose what he typed, such as Move; a job of its own,
+    after this one.
+  - **OPEN, the words:** he is right that "Discard" at Give FO can be read as discarding the OIL. Put to him in the chat, his yes awaited: "Give FO without the remark and file?", under it
+    "“Family trip” and Leave.png won't be saved, because there's no leave on these days.", the buttons "Give FO" and "Keep editing". Only at a press that does something; the
+    card at the ✕ keeps the words he ruled (D3613, D3413). To be drawn for him before it is built (D1625).
