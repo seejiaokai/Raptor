@@ -347,7 +347,7 @@ function placeRow(pl: string): string {
   return String(a[2])                                       // d: (block, row) · s: (kind, row)
 }
 /* a place's own cell, then its row's head — the jump's fall-backs, positional in `arr` */
-function placeJump(pl: string, arr: any[]): string[] {
+export function placeJump(pl: string, arr: any[]): string[] {
   const c = pl.indexOf(':'), p = c < 0 ? '' : pl.slice(0, c), a = (c < 0 ? pl : pl.slice(c + 1)).split('.')
   const L = isList(pl)
   const cand = !p ? [pl]
@@ -359,12 +359,12 @@ function placeJump(pl: string, arr: any[]): string[] {
   return cand.map(k => posKey(k, arr)).filter((k: any): k is string => !!k)
 }
 /* per place, its cells (rid key → value) on one day */
-const inputRowIds = (...days: any[]): Set<string> => {
+export const inputRowIds = (...days: any[]): Set<string> => {
   const s = new Set<string>()
   for (const d of days) for (const g of ((d && d.ground) || []) as any[]) if (g && g.src && !g.kept && g.rid) s.add(String(g.rid))
   return s
 }
-function peopleOf(d: any, di: number, inputRows?: Set<string>): Map<string, Map<string, string>> {
+export function peopleOf(d: any, di: number, inputRows?: Set<string>): Map<string, Map<string, string>> {
   const arr: any[] = []; arr[di] = d
   const out = new Map<string, Map<string, string>>()
   dayKeys(d, di).forEach((v: any, k: any) => {
@@ -378,7 +378,7 @@ function peopleOf(d: any, di: number, inputRows?: Set<string>): Map<string, Map<
 /* the jump address of a record entry that is not a person cell: the cell itself, the
    area strip for the decomposed area / area-time addresses, nothing for the entries
    that have no cell left (a removal, a reorder, a filing, the OIL block) */
-function entryJump(e: DeltaEntry): string[] {
+export function entryJump(e: DeltaEntry): string[] {
   if (e.kind === 'delete' || e.kind === 'move' || e.kind === 'input' || e.kind === 'oil') return []
   const a = String(e.addr), c = a.indexOf(':'), p = c < 0 ? '' : a.slice(0, c), r = a.slice(c + 1).split('.')
   if (p === 'fa' || p === 'aa') return [`ar:${r[0]}.${r[1]}.${r[2]}`]
