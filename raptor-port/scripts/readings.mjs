@@ -271,7 +271,6 @@ export function readGit(repo, args, maxBuffer = 1 << 28) {
   try {
     return execFileSync('git', args, {
       cwd: repo, encoding: 'utf8', maxBuffer, stdio: ['ignore', 'pipe', strict ? 'pipe' : 'ignore'],
-      env: strict ? { ...process.env, LC_ALL: 'C' } : process.env,
     })
   } catch (e) {
     if (!strict) return null
@@ -282,6 +281,7 @@ export function readGit(repo, args, maxBuffer = 1 << 28) {
       if (name === 'merge-base' && rest.includes('--is-ancestor')) return null
       if (name === 'grep' && rest.includes('-l')) return null
     }
+    // Keep Git's usual language for searches. An unfamiliar error, even a translation, stops the check.
     if (!e.code && !e.signal && e.status === 128 && name === 'show' && rest.length === 1) {
       const split = rest[0].indexOf(':')
       const rev = rest[0].slice(0, split), path = rest[0].slice(split + 1)

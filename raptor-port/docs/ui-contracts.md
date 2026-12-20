@@ -1753,8 +1753,8 @@ the box (D1011, `textedit.ts routeKeyDown`), the board staying — the next Esca
 left. A window, sheet or menu over the board (`windowOverSchedule`, the topmost sheet, the changes and ALL AVAIL windows,
 the bell's list, the OIL list, `.wavemenu` menus, the ⋯ menu, a date box's calendar, any `.floatwin` or veiled
 `.airpop`), a picked seat (`ARM`, put down first) or a drag under way answers first or keeps the board. What stands over
-the board is read as the key goes DOWN (the window's capture phase, before any window closes itself on the same press —
-the bell's list does) and the board closes as it comes back UP at the window, only if no listener stopped or answered it;
+the board is read as the key goes DOWN (the window's capture phase, before any window closes itself on the same press; the
+bell's list takes its Escape before the board hears it, `ui/escape.ts`, D4258) and the board closes as it comes back UP at the window, only if no listener stopped or answered it;
 a held key's repeats are not a press. When the board closes by any way out, the keyboard goes back to where it was when
 the board opened (`sheetfocus.ts locate`), or off the board's hidden buttons. Pinned by `ui/boardescape.test.tsx` and
 `e2e/board-escape-traffic.spec.ts`.
@@ -5245,8 +5245,11 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   OIL question, a view's own alert) — and now an UNREAD notice addressed to the person signed in.
 - **What a tap does (D769):** an access request, then a bug report, then an OIL question, then the view's own alert —
   each exactly as before, opening no list; **only otherwise** the list opens (the tap that used to say "No new
-  notifications for this view"). A second tap closes it; so does a press outside it (a press on a bell is the bell's
-  own) and Escape — the standing rule for a click-open popup.
+  notifications for this view"). A second tap closes it; so does anything done outside it (D4258, 20 Dec 26): a press, a
+  key that acts (typing, a button, an arrow, copying), words entered, a click with no press. Tab alone, a moved focus and
+  the keys in the `?timing` readout leave it. Escape goes to a sheet the app raised after the list, then the list, then
+  what is underneath. Closing or opening it redraws only the list and the bells (`topstate.ts`): an app-wide redraw would
+  put back words, a tick or a pick being made. Pinned by `ui/bell-escape.test.tsx`.
 - **The list** hangs under whichever bell is on screen (the top bar's, or the Scheduler Board's — one open-state for
   both, drawn once by the Shell, never inside a bar); on a phone it is a panel as wide as the screen under the bar. The
   newest thirty, newest first. **A line:** a dot while unread · the input in BOLD and its date · under it what happened

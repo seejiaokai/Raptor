@@ -530,7 +530,7 @@ No page error in the host's runs on the last build (`host-h`, `host-i`, `host-k`
 
 ## The gate counts
 
-GITHUB-COUNTS
+GitHub, on the final app code `6136a062d8` (run 50555373632, 20 Dec 26): all 24 jobs that run passed — the build, the code check, ten unit shares, the browser tests on the desktop and phone sets, the Tracker smoke; the PC-only job skipped, as meant. The Docs guard and the preview link green on it too. On the PC, one file at a time: `ui/bell-escape.test.tsx` 48, `tracker/keys.test.tsx` 11, `ui/boardescape.test.tsx` 20, `ui/timing-session.test.tsx` 12, `ui/timing.test.ts` 15; the browser file `board-escape-traffic.spec.ts` 13. After it only records and `main`'s document check came in; GitHub's run on that last commit is the one the merge waits for.
 
 ## What the walk found, and each disposition
 
@@ -972,7 +972,7 @@ Each reader fresh and blind to the others, on an exported copy with this job's c
 | Fixes E and F, `a2927be47e` | Astra 1 and 2 | `re1.md` (3), `re2.md` (3), two the same | Return: order G |
 | Fix G, `44da9cd4a9` | Astra 1 and 2 | `rh1.md` (4), `rh2.md` (4), three the same | Two small ends: order H; the rest older, filed [HELD-KEY-MOVES] |
 | Fix H, `6136a062d8` | Astra 1 and 2 | `rj1.md` (3), `rj2.md` (4), three the same | No new harm; older ends filed in [BELL-KEYS-INTO-LIST]; one new point left on purpose: a finger's cancelled scroll while the mouse is held down in the list closes it |
-| The last read, `6136a062d8` | a fresh Opus (high), with the six reports; the security glance | OPUS-READ |
+| The last read, `6136a062d8` | a fresh Opus (high), with the six reports; the security glance | **GO LIVE.** No high or medium fault, no security finding, no test weakened (the host's `isPrimary: true` sound); three low points of wording, put right in `ui-contracts.md` and the backlog. It names one order new with this build: a Tracker question raised over the list gets the second Escape ([HELD-KEY-MOVES] 4) |
 
 **What the readers said that is not so, tried on the app:** initials typed on Quals are not lost when the table is redrawn; Chromium and WebKit save them, on both builds. Only the place in the table goes.
 

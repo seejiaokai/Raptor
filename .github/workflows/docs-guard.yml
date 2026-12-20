@@ -27,9 +27,9 @@ concurrency:
 jobs:
   docs-guard:
     runs-on: ubuntu-latest
-    # Measured 19 Dec 26, the old checkout took 197–510 seconds and the self-test 86–134 seconds.
-    # Keep the 15-minute limit (D3487) until the new times are known.
-    timeout-minutes: 15
+    # On 19 and 20 Dec 26 the whole job took 170 to 248 seconds in one process and 105 to 143 in four parts.
+    # Eight minutes leaves room for a slow run. A timeout fails the check (D4259).
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,7 +42,7 @@ jobs:
             !/raptor-port/docs/**/*.jpg
             !/raptor-port/docs/**/*.zip
       - name: Self-test — the gate still catches a destroyed record
-        run: node raptor-port/scripts/docsize-selftest.mjs
+        run: node raptor-port/scripts/docsize-selftest.mjs --parts 4
       # The "checks passed" script's own tests (chat 27, 8 Nov 26 — the Opus read): among them, its notes-only list
       # held equal to deploy.yml's push list. Here because this job runs on every pull request, notes-only ones too.
       - name: The "checks passed" script's tests

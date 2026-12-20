@@ -49,3 +49,23 @@ In run 1 the last case PASSED the check alone and only the proof refused it: the
 ## Not proved
 
 A slow day on GitHub's network; git in another language than English (the job sets its own).
+
+# Pull request 1018 — the faster self-test, the 8-minute limit, "docs-guard" required (20 Dec 26)
+
+His "Let's do the things filed for later" (D4259) and "Yes, make the document check a must" (D4270). Tier: NONE, no walk (nothing in the app changed); the code reads of a medium-risk change.
+
+| On GitHub | One process (`main`, run 50512628511) | Four parts (50546011351 · the fix rounds' 108 s · 50551991586) |
+|---|---|---|
+| The self-test | 123 s | 51 s · 32 s · 32 s |
+| The whole job | 207 s | 143 s · 108 s · 105 s |
+
+**The proof:** every PASS line of the 469 cases is the same, word for word, in `main`'s one-process run and in each of the three four-part runs; none missed, skipped or doubled.
+
+**The reads (two fresh Astras, blind, each round; then a fresh Opus with their reports; Fable on his call).**
+- Round 0. Both: a skipped case counted as run — fixed; a hand-kept list of case names — declined ([TEST-WEAKEN-GUARD] is the job for a deleted case); a new folder home refused in the lighter copy — see round 1. Astra 1 only: one download per commit for replaced pictures — fixed. Astra 2 only: a program that never started passed for a refusal — fixed; the parent's untested refusals — tests added.
+- Round 1. Both: the folder-home rewrite let bad changes pass that `main` stops — taken out whole, not patched. Astra 2 only: two refusal cases and four merge preparations that a killed program could pass — fixed.
+- Round 2. Both: clean. Astra 2 only: nine older preparations unchecked, the same on `main` — filed. They are: a ruling moved to different areas on the two sides (both moves); moved on one side and marked on the other (the conversion and the move); moved on the other side alone (one move); retired against an edited row, and against a rewritten short line (both retirements); the refused heading and the merge that needs hand work (both conversions).
+- Last. Opus: the code is sound, no fault to fix before the merge; D4270 had been archived as spent though it lasts — put back live; two guide lines were out of date — corrected; two of the nine unchecked preparations pass even when never run, and the older gaps in the ruling checks were filed nowhere — filed.
+- **The decisions, read by a fresh Fable on his ask ("Fable could u review what was decided so far makes sense"):** all seven sound, nothing in the code to change before the merge. Its finds: the cost of "a must" told to him was incomplete (a limit met, or a fault in the check itself, now stops every merge, notes too, and the fix waits for his "merge live"; an old pass still counts; on GitHub Free it stops binding once the project is private); the talon plan's ruleset line was out of date; the older weaknesses were not filed — all put right in this change or told to him.
+
+**Not proved:** a real hung part on GitHub (a killed part is refused in the small test, on Windows and on GitHub's Linux); pull request 826's own check with the four parts and the 8-minute limit (it passed both download comparisons of 19 Dec).

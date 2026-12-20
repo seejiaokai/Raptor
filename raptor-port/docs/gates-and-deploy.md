@@ -374,27 +374,39 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   trigger's `paths:` list (everything, `!` the notes, the register put back last — `paths-ignore` until 7 Dec 26); a pull request, since 8 Nov 26 ([TESTS-REQUIRED-ON-MAIN], chat 19), always starts the
   workflow, and its first job, "what changed" (`raptor-port/scripts/ci/checks-passed.mjs`, a test holding its list
   equal to the push list), skips every gate job when only notes changed — so the last job, **"checks passed"**, always
-  reports, and is the one check GitHub can require — required on `main` since 8 Nov 26, his click adding it to the ruleset "main: secrets scan" beside the secrets scan (a workflow `paths-ignore` skips reports nothing, and a required
-  check that never reports leaves a pull request waiting for ever). "checks passed" fails if any gate failed or was
+  reports, so GitHub can require it. GitHub requires it and the document check ("docs-guard") before any merge into `main`: the document check since 20 Dec 26 (D4270), "checks passed" since 8 Nov 26, his click adding it to the ruleset "main: secrets scan" beside the secrets scan (a workflow `paths-ignore` skips reports nothing, and a required
+  check that never reports leaves a pull request waiting for ever, so never rename the job "docs-guard" or give its workflow a `paths:` list;
+  a job-level `if:` that skips it would count as passed). This setting stays in place until he says otherwise (D4270). To undo it, take the one entry out of
+  that ruleset (`gh api`, ruleset 26267463); nobody can merge past it. A pull request runs its own copy of the check, so a broken check can pass its own fix. "checks passed" fails if any gate failed or was
   cancelled, or if code changed and no whole gate run passed (a skipped gate reports success, so it is never taken as
-  a pass). **The Docs guard's time limit** rose from 10 to 15 minutes on 10 Dec 26 (his D3487, a one-off).
-  The old checkout included every walk picture. It took 197 to 510 seconds on 19 Dec 26. The lighter one takes about 13 seconds
-  ([DOCS-GUARD-SELFTEST-TIME], chat 482). It keeps the history without old file contents. It leaves PNG, JPG and ZIP
+  a pass).
+- **The Docs guard's time limit** is 8 minutes, down from 15 (D4259). A timeout fails the check.
+  With the lighter download the whole job took 170 to 248 seconds on 19 Dec 26 in one process, and 105 to 143 in four
+  parts. Keep the four parts under this limit: on a slow day (7 Dec 26) the self-test alone took 6 to 7 minutes in one process.
+  The download took about 13 seconds. It keeps the history without old file contents. It leaves PNG, JPG and ZIP
   files under `raptor-port/docs/` off the disk. Just before the check, `docsize-history.mjs fetch` downloads old
   documents and the old versions of changed source files together.
   The gate runs in strict mode (`DOCSGUARD_STRICT=1`). A failed Git read stops it, even if Git never started.
+  Git keeps its usual language. A translated “path missing” error also stops the gate if it cannot recognise it.
   "Check every history read" (`docsize-history.mjs prove`) checks Git's own record separately. If that fails, the
   gate's answer cannot be trusted. Re-run the job once (`gh run rerun <run> --failed`).
-  "On-demand fetches" usually reads 0, even for a source edit. When a change both deletes and adds files, Git may
-  download the deleted files once, in one batch, to look for renames. That includes pictures. For other downloads,
-  check whether `fetch` missed a file the gate now reads. Add it there. A new Git command listing old objects needs
+  "On-demand fetches" usually reads 0, even for a source edit. When a change both deletes and adds files, the
+  overall comparison may download old files, pictures included, in one batch to look for renames. Looking up
+  each commit's parents skips that search. Five drawing replacements needed one download in all, down from five.
+  For other downloads, check whether `fetch` missed a file the gate now reads. Add it there.
+  A new Git command listing old objects needs
   `--missing=print` or it may download every old picture one at a time.
-  Adding or moving a walk picture can make the check up to 50 seconds slower, with nothing downloaded.
-  The Docs guard (`docs-guard.yml`) still runs on every PR and every push to `main`, and runs the document check's
-  self-test — so a change to that check's own scripts runs `node raptor-port/scripts/docsize-selftest.mjs` (10 to 20
-  minutes, in the background with no `timeout` around it: a limit that kills a case's child check reads as that case
-  failing, and exit code 124 is the limit, not the script — 9 Nov 26) on the PC before the push, and a new rule gets self-test cases of its own (9 Nov 26: 8 cases red, met only
-  on GitHub); for when a notes-only pull request may merge by itself and when his "merge live" is needed, follow
+  Adding or moving a walk picture used to cost up to 50 extra seconds. Git checked each old file's availability.
+  The gate now lists the ids directly from the history, including pictures deleted since.
+  GitHub runs the full self-test on every pull request and push to `main` with
+  `node raptor-port/scripts/docsize-selftest.mjs --parts 4`. Each part takes every fourth case.
+  Each part must run cases, exit cleanly and send one valid report. The totals must agree. Every case must run
+  exactly once and pass. A skip fails the job. Without `--parts` the single process announces skips and continues.
+  Give each new rule its own cases. GitHub's run proves changes to the check's own scripts.
+  On the PC the whole self-test is a heavy check. Start it through `gatelock.mjs exec` (see `shipping-steps.md`,
+  “The checks”) in the background without wrapping it in `timeout`. A limit that kills a program a case started
+  makes the run look broken. Exit code 124 comes from the time limit.
+  For when a notes-only pull request may merge by itself and when his "merge live" is needed, follow
   `.claude/rules/shipping.md` §"Push" and "merge live" (D4063, D4230).
 - **Before joining branches**, check mergeability if runs are absent. Compare all new ruling numbers on
   both sides. Commit this branch's necessary renumbering before the records merge reads the tip.

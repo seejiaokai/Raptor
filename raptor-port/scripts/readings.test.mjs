@@ -12,9 +12,32 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'nod
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
-import { execFileSync } from 'node:child_process'
+import childProcess, { execFileSync } from 'node:child_process'
+import { syncBuiltinESMExports } from 'node:module'
 import { unmarkedComments, marksIn, badMarks, tagsIn, tagsWithoutMark, addedLines, check, summary, unrecordedIn, rowWarnings,
-  answeredIn, answersIn, listing } from './readings.mjs'
+  answeredIn, answersIn, listing, readGit } from './readings.mjs'
+
+test('strict reads keep the caller’s language and refuse a translated Git error', t => {
+  const { DOCSGUARD_STRICT, LC_ALL } = process.env
+  t.after(() => {
+    t.mock.restoreAll()
+    syncBuiltinESMExports()
+    for (const [key, value] of Object.entries({ DOCSGUARD_STRICT, LC_ALL }))
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+  })
+  process.env.DOCSGUARD_STRICT = '1'
+  process.env.LC_ALL = 'fr_FR.UTF-8'
+  t.mock.method(childProcess, 'execFileSync', (command, args, options) => {
+    assert.equal(command, 'git')
+    const language = (options.env ?? process.env).LC_ALL
+    const stderr = language === 'fr_FR.UTF-8' ? "fatal : chemin 'x' absent de 'HEAD'\n"
+      : "fatal: path 'x' does not exist in 'HEAD'\n"
+    throw Object.assign(new Error(), { status: 128, stderr })
+  })
+  syncBuiltinESMExports()
+  assert.throws(() => readGit('.', ['show', 'HEAD:x']), /Git read failed.*chemin/)
+})
 
 /* The comment exactly as commit 62a898654 added it — not a word changed. */
 const NOV22 = `/* HIS SANS DAYS WITH NOTHING FILED — THE LINE HIS OWN BELL WORKS OUT (owner D2338, 22 Nov 26 — "Should we tell the user
