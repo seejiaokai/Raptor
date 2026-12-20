@@ -127,15 +127,19 @@ jobs:
           node-version: 22
       - name: The Power Apps build check's tests
         run: node --test raptor-port/scripts/powerapps-build-check.test.mjs
-      # D4300. Keep reporting test changes even if another check has failed.
+      # D4302. Keep reporting even if another check has failed. Remove these three
+      # continue-on-error lines only on his separate "merge live" to start blocking.
       - name: Install the locked parser without running package scripts
+        continue-on-error: true
         if: ${{ !cancelled() }}
         working-directory: raptor-port
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Test the test guard
+        continue-on-error: true
         if: ${{ !cancelled() }}
         run: node --test raptor-port/scripts/test-guard.test.mjs
-      - name: Check for softened tests
+      - name: Report test changes
+        continue-on-error: true
         if: ${{ !cancelled() }}
         env:
           TESTGUARD_BASE: ${{ github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' && 'HEAD^1' || 'origin/main') || github.event.pull_request.base.sha || github.event.before }}
