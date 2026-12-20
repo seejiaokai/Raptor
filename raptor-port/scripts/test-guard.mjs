@@ -69,30 +69,32 @@ function blobs(ids) {
   }
   return result
 }
+// Adjacent reason commits usually share most of the test tree. Keep just
+// the last parsed version per path on each side. Always redo cross-file pairing.
+const baseFiles = new Map(), headFiles = new Map()
 function changes(base, head, worktree) {
   const fields = git(['diff','--no-ext-diff','--no-renames','--raw','--no-abbrev','-z',base,
     ...(worktree ? [] : [head]), '--']).split('\0')
-  const files = [], ids = new Set()
+  const old = new Map(), next = new Map(), ids = new Set()
+  function include(files, cache, path, id) {
+    const cached = cache.get(path)
+    if (id && cached?.id === id) files.set(path, cached)
+    else {
+      if (id) ids.add(id)
+      files.set(path, { id })
+    }
+  }
   for (let i = 0; i < fields.length - 1; i += 2) {
     const path = fields[i + 1]
     if (!kind(path)) continue
     const [oldMode, newMode, before, after, status] = fields[i].slice(1).split(' ')
     if (!['A','M','D'].includes(status) || ![oldMode,newMode].every(mode => ['000000','100644','100755'].includes(mode)))
       throw Error('Cannot check an unresolved or non-regular test file ' + path)
-    if (status !== 'A') ids.add(before)
-    if (status !== 'D' && !worktree) ids.add(after)
-    files.push({ path, before, after, status })
+    if (status !== 'A') include(old, baseFiles, path, before)
+    if (status !== 'D') include(next, headFiles, path, worktree ? null : after)
   }
   const contents = blobs([...ids])
-  const old = new Map(), next = new Map()
-  for (const { path, before, after, status } of files) {
-    if (status !== 'A') old.set(path, contents.get(before))
-    if (status !== 'D') {
-      if (worktree && !lstatSync(join(root, path)).isFile()) throw Error('Cannot read ' + path)
-      next.set(path, worktree ? readFileSync(join(root, path)) : contents.get(after))
-    }
-  }
-  return [old, next]
+  return [facts(old, contents, baseFiles, 'base'), facts(next, contents, headFiles, 'head')]
 }
 
 function parse(path, bytes, side) {
@@ -197,28 +199,44 @@ function hasReturn(node) {
   return node.type === 'ReturnStatement' || (!fn(node) && children(node).some(hasReturn))
 }
 
-function facts(files, side) {
+function facts(files, contents, cache, side) {
   const tests = [], checks = [], helpers = [], scopes = [], bodies = new Map()
-  for (const [path, bytes] of files) {
+  for (const [path, version] of files) {
+    if (!version.facts) {
+      if (!version.id && !lstatSync(join(root, path)).isFile()) throw Error('Cannot read ' + path)
+      version.facts = scan(path, version.id ? contents.get(version.id) : readFileSync(join(root, path)))
+      if (version.id) cache.set(path, version)
+    }
+    const data = version.facts
+    tests.push(...data.tests)
+    checks.push(...data.checks)
+    helpers.push(...data.helpers)
+    scopes.push(...data.scopes)
+    bodies.set(path, data.body)
+  }
+  return { tests, checks, helpers, scopes, bodies }
+
+  function scan(path, bytes) {
+    const tests = [], checks = [], helpers = [], scopes = []
     const { source, program } = parse(path, bytes, side)
     const text = n => source.slice(n.start, n.end).replace(/\r?\n\s*/g, ' ')
     const custom = runner(path)
     const support = kind(path) === 'support'
     const localCalls = new Map()
-    const scope = { path, title: 'outside a test', disabled: [], times: [], parent: null, group: 'file' }
+    const scope = { path, title: 'outside a test', testId: [], disabled: [], times: [], parent: null, group: 'file' }
     scopes.push(scope)
-    bodies.set(path, code(program))
 
     function limit(owner, name, value, node) {
       if (limits.has(name) && value?.type === 'Literal' && typeof value.value === 'number')
-        owner.times.push({ name, value: value.value, text: text(node) })
+        owner.times.push({ name, value: value.value, key: code(node), text: text(node) })
     }
     function walk(node, owner, guards, parent, timing = owner) {
       if (!node) return
       const visit = (child, extra) => walk(child, owner, extra ? [...guards, extra] : guards, node, timing)
       const guard = (label, expr) => ({ key: label + code(expr), text: label + (expr ? ' ' + text(expr) : '') })
-      const record = (fields, title = owner.title) => {
-        const item = { path, owner, guards, title, text: text(node), times: [], ...fields }
+      const record = (fields, title = owner.title, label) => {
+        const item = { path, owner, guards, title, testId: label ? [...owner.testId, label] : owner.testId,
+          text: text(node), times: [], ...fields }
         checks.push(item)
         timing = item
         owner.subjects?.add(item.subject)
@@ -234,12 +252,12 @@ function facts(files, side) {
       // Two of the self-tests store their answers in tables, not calls.
       if (path.endsWith('/docsize-selftest.mjs') && node.type === 'ArrayExpression' && fn(parent)
           && typeof node.elements[0]?.value === 'string' && node.elements.length >= 3) {
-        record({ subject: code(node.elements[0]), key: code(node.elements.slice(1)) }, node.elements[0].value)
+        record({ subject: code(node.elements[0]), key: code(node.elements.slice(1)) }, node.elements[0].value, code(node.elements[0]))
       }
       if (path.endsWith('/drawcheck/selftest.mjs') && node.type === 'ObjectExpression') {
         const label = node.properties.find(p => keyOf(p.key) === 'name')?.value
         const want = node.properties.find(p => keyOf(p.key) === 'want')?.value
-        if (label && want) record({ subject: code(label), key: code(want) }, text(label))
+        if (label && want) record({ subject: code(label), key: code(want) }, text(label), code(label))
       }
       if (node.type === 'IfStatement' || node.type === 'ConditionalExpression') {
         visit(node.test)
@@ -271,14 +289,15 @@ function facts(files, side) {
       }
       if (fn(node)) {
         const name = node.id?.name ?? parent?.id?.name ?? keyOf(parent?.key)
-        if (namedCheck(name)) helpers.push({ path, title: name, key: helperShape(node.body), text: text(node) })
+        const testId = [...owner.testId, ['helper', name]]
+        if (namedCheck(name)) helpers.push({ path, title: name, testId, key: helperShape(node.body), text: text(node) })
         if (parent?.callee === node) return visit(node.body)
         if (name) {
           // Resolve after the walk, since a declaration may follow its use.
           const entry = guard('helper ' + name)
           entry.calls = localCalls
           entry.name = name
-          const helper = { path, title: name, group: 'helper', times: [], disabled: [], parent: owner }
+          const helper = { path, title: name, testId, group: 'helper', times: [], disabled: [], parent: owner }
           scopes.push(helper)
           walk(node.body, helper, [...guards, entry], node)
         } else visit(node.body, guard('callback', parent?.callee))
@@ -305,6 +324,7 @@ function facts(files, side) {
           if (declaration && (callback || (title && (!modifier || typeof args[0]?.value === 'string') && !owner.test))) {
             const disabled = modifier || root.startsWith('x') ? [guard('', node.callee)] : []
             const current = { path, parent: owner, title: (owner === scope ? '' : owner.title + ' › ') + title,
+              testId: [...owner.testId, [suite ? 'suite' : 'test', code(args[0])]],
               label: title, test: !suite, group: suite ? 'suite' : 'test', subjects: new Set(),
               disabled, times: [], text: text(node), body: code(callback?.body ?? args[1]) }
             if (!suite) tests.push(current)
@@ -332,10 +352,10 @@ function facts(files, side) {
           localCalls.get(root).push({ owner, guards })
         }
         if (path.endsWith('/secrets-scan-selftest.mjs') && ['fails','p'].includes(root) && names[0] === 'push') {
-          record({ key: code(node), subject: root }, title)
+          record({ key: code(node), subject: root }, title, code(args[0]))
         } else if (!inner && custom.includes(root)) {
           const values = args.slice(1, ['ok','L'].includes(root) ? 2 : undefined)
-          record({ key: code([root, values]), subject: code([root, title]) }, title)
+          record({ key: code([root, values]), subject: code([root, title]) }, title, code(args[0]))
         } else if (!inner) {
           const a = assertion(node)
           if (a) record(a)
@@ -346,8 +366,13 @@ function facts(files, side) {
       for (const child of children(node)) visit(child)
     }
     walk(program, scope, [])
+    for (const item of checks) {
+      item.conditions = conditions(item.guards)
+      item.keys = item.conditions.map(g => g.key)
+      item.off = disabled(item.owner).map(g => g.key)
+    }
+    return { tests, checks, helpers, scopes, body: code(program) }
   }
-  return { tests, checks, helpers, scopes, bodies }
 }
 
 function disabled(owner) {
@@ -396,12 +421,17 @@ function pair(old, next, ...passes) {
   return pairs
 }
 
-function compare(before, after) {
-  const old = facts(before, 'base'), next = facts(after, 'head')
+function compare(old, next) {
   const flags = new Map()
-  function flag(a, what, from, to = '(gone)') {
+  // The path and test are the original ones, even when the check moved.
+  // Keep display text (including messages and comments) out of the comparison.
+  function flag(a, what, identity, from, to = '(gone)') {
     if (!flags.has(a.path)) flags.set(a.path, [])
-    flags.get(a.path).push(what + ' — ' + a.title + ' — ' + from + ' → ' + to)
+    flags.get(a.path).push({
+      key: JSON.stringify([what, a.testId, identity]),
+      text: what + ' — ' + a.title + ' — ' + from + ' → ' + to,
+      reasons: [],
+    })
   }
 
   const samePath = (a,b) => a.path === b.path
@@ -422,17 +452,18 @@ function compare(before, after) {
 
   for (const a of old.helpers) {
     const b = helpers.get(a)
-    if (a.key !== b?.key) flag(a, 'Helper changed', a.text, b?.text)
+    if (a.key !== b?.key) flag(a, 'Helper changed', [a.key, b?.key], a.text, b?.text)
   }
   for (const a of old.tests) {
     const b = tests.get(a)
     if (!b) {
-      flag(a, 'Test removed', a.text)
+      flag(a, 'Test removed', a.body, a.text)
       continue
     }
     const now = disabled(b)
-    const switched = added(disabled(a).map(g => g.key), now.map(g => g.key))
-    if (switched.length) flag(a, 'Test switched off', a.text, now.map(g => g.text).join(', ') + ' ' + b.text)
+    const wasOff = disabled(a).map(g => g.key), nowOff = now.map(g => g.key)
+    if (added(wasOff, nowOff).length) flag(a, 'Test switched off', [a.body, wasOff, b.body, nowOff],
+      a.text, now.map(g => g.text).join(', ') + ' ' + b.text)
   }
 
   function compareLimits(a,b) {
@@ -441,16 +472,12 @@ function compare(before, after) {
     for (const now of b.times) {
       const was = pairs.get(now)
       if (now.value > (was?.value ?? 0))
-        flag(a, now.name + (was ? ' raised' : ' added'), was?.text ?? '(default)', now.text)
+        flag(a, now.name + (was ? ' raised' : ' added'), [a.key, b.key, was?.key, now.key],
+          was?.text ?? '(default)', now.text)
     }
   }
   for (const [a,b] of owners) compareLimits(a,b)
 
-  for (const item of [...old.checks, ...next.checks]) {
-    item.conditions = conditions(item.guards)
-    item.keys = item.conditions.map(g => g.key)
-    item.off = disabled(item.owner).map(g => g.key)
-  }
   const sameOwner = (a,b) => owners.get(a.owner) === b.owner
   const exact = (a,b) => a.key === b.key
   const sameSubject = (a,b) => a.subject === b.subject
@@ -466,46 +493,68 @@ function compare(before, after) {
   for (const a of old.checks) {
     const b = checks.get(a)
     if (!b || !sameSubject(a,b) && !exact(a,b)) {
-      flag(a, 'Check removed', a.text, b?.text)
+      flag(a, 'Check removed', [a.key, b?.key], a.text, b?.text)
       continue
     }
     if (!exact(a,b)) {
-      flag(a, 'Check changed', a.text, b.text)
+      flag(a, 'Check changed', [a.key, b.key], a.text, b.text)
       compareLimits(a,b)
     }
     if (added(a.keys,b.keys).length || (!sameOwner(a,b) && added(a.off,b.off).length)) {
       const show = x => [...disabled(x.owner), ...x.conditions].map(g => g.text).concat(x.text).join(' ')
-      flag(a, 'Check conditional', show(a), show(b))
+      flag(a, 'Check conditional', [a.key, a.keys, a.off, b.key, b.keys, b.off], show(a), show(b))
     }
   }
 
   // A move may split one file among several others. Count a deletion on
   // its own when no test, check, helper or equivalent file survived.
   for (const [path, body] of old.bodies) {
-    if (after.has(path) || kind(path) !== 'test') continue
+    if (next.bodies.has(path) || kind(path) !== 'test') continue
     if ([...next.bodies.values()].includes(body)) continue
     if ([...tests.keys(), ...checks.keys(), ...helpers.keys()].some(a => a.path === path)) continue
-    flag({ path, title: 'all tests' }, 'Test file deleted', path)
+    flag({ path, title: 'all tests' }, 'Test file deleted', body, path)
   }
   return flags
 }
 
-function reasons(base, head, flags) {
-  // Use the supplied base, not a first-parent walk or the last N commits.
-  const lines = git(['log', base + '..' + head, '--format=%(trailers:key=Test-change,valueonly,unfold)'])
-  const valid = new Map(), notes = []
-  for (const line of lines.split(/\r?\n/).filter(Boolean)) {
-    const path = [...flags.keys()].find(p => line.startsWith(p) && /^(?:\s+[-—]\s+|\s*:\s*)/.test(line.slice(p.length)))
-    if (!path) {
-      notes.push('Note — no matching flag for ' + line)
-      continue
+function snapshot(base, commit, worktree = false) {
+  let ancestor
+  try { ancestor = git(['merge-base', base, commit]).trim() }
+  catch { throw Error('Cannot find a common base. Fetch the full history of both branches.') }
+  return compare(...changes(ancestor, commit, worktree))
+}
+
+function reasons(base, head, flags, worktree) {
+  // Include merge results but never inherit a reason from the supplied base.
+  const log = git(['log', '-z', base + '..' + head, '--format=%H%n%(trailers:key=Test-change,valueonly,unfold)'])
+  const paths = [...flags.keys()].sort((a,b) => b.length - a.length)
+  const separator = /^(?:\s+[-—]\s+|\s*:\s*)/
+  const explained = new Set(), notes = []
+  for (const entry of log.split('\0')) {
+    const [commit, ...lines] = entry.split(/\r?\n/)
+    // One net comparison for all trailers here. A working edit never belongs to HEAD.
+    let then = commit === head && !worktree ? flags : undefined
+    for (const line of lines.filter(Boolean)) {
+      const path = paths.find(p => line.startsWith(p) && separator.test(line.slice(p.length)))
+      if (!path) {
+        notes.push('Note — no matching flag for ' + line)
+        continue
+      }
+      const reason = line.slice(path.length).replace(separator, '').trim()
+      if (reason.split(/\s+/).filter(word => /[\p{L}\p{N}]/u.test(word)).length < 4) {
+        notes.push('Note — reason too short for ' + path)
+        continue
+      }
+      explained.add(path)
+      then ??= snapshot(base, commit)
+      // Always pair from the first copy. Repeating a reason cannot add
+      // permission for more copies than stood together at any one commit.
+      const covered = pair(then.get(path) ?? [], flags.get(path), (a,b) => a.key === b.key)
+      if (!covered.size) notes.push('Note — no current flag matches this earlier reason for ' + line)
+      for (const item of covered.values()) item.reasons.push(reason)
     }
-    const reason = line.slice(path.length).replace(/^(?:\s+[-—]\s+|\s*:\s*)/, '').trim()
-    if (reason.split(/\s+/).filter(word => /[\p{L}\p{N}]/u.test(word)).length < 4)
-      notes.push('Note — reason too short for ' + path)
-    else valid.set(path, [...(valid.get(path) ?? []), reason])
   }
-  return { valid, notes }
+  return { explained, notes }
 }
 
 function print(lines) {
@@ -526,18 +575,19 @@ function main() {
   const head = resolveRef(values.head ?? 'HEAD', 'head')
   if (values.worktree && values.head && head !== resolveRef('HEAD','head'))
     throw Error('--worktree needs the checked-out head.')
-  let ancestor
-  try { ancestor = git(['merge-base', base, head]).trim() }
-  catch { throw Error('Cannot find a common base. Fetch the full history of both branches.') }
-  const flags = compare(...changes(ancestor, head, values.worktree))
-  const { valid, notes } = reasons(base, head, flags)
-  const needs = [...flags.keys()].filter(path => !valid.has(path))
+  const flags = snapshot(base, head, values.worktree)
+  const { explained, notes } = reasons(base, head, flags, values.worktree)
+  const needs = [...flags.keys()].filter(path => flags.get(path).some(item => !item.reasons.length))
   const count = [...flags.values()].reduce((n, list) => n + list.length, 0)
   const lines = ['Test guard — ' + count + (count === 1 ? ' flag' : ' flags') +
     (needs.length ? '. A reason is needed.' : count ? '. Reasons supplied for review.' : '.')]
   for (const [path, list] of flags) {
-    lines.push(path, ...list.map(item => '  ' + item))
-    for (const why of valid.get(path) ?? []) lines.push('  Reason — ' + why)
+    lines.push(path)
+    for (const item of list) {
+      const label = item.reasons.length ? 'Covered — ' : explained.has(path) ? 'Needs a reason — ' : ''
+      lines.push('  ' + label + item.text)
+      for (const why of item.reasons) lines.push('    Reason — ' + why)
+    }
   }
   lines.push(...notes)
   if (needs.length) lines.push('If intentional, add these lines in the last paragraph of a commit message.',

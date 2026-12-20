@@ -384,6 +384,10 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   For a deliberate change, put one line per flagged file in the last paragraph of a commit message.
   A new commit is enough. Copy the path exactly as printed, including the old path for a move or deletion.
   Use `Test-change: <path from the repo root> — <reason>` with at least four words of explanation.
+  A reason covers only the changes the guard could see at that commit, including a merge, compared
+  with the common base at that point. Reasons brought in from the base do not count.
+  If the same file changes again, read “Covered” and “Needs a reason”. A different change or
+  another lost copy needs a fresh reason. Repeating the old explanation in advance cannot cover it.
   Reviewers judge the reason. A missing base or unreadable test needs fixing before the guard can compare.
 - **The Docs guard's time limit** is 8 minutes, down from 15 (D4259). A timeout fails the check.
   With the lighter download the whole job took 170 to 248 seconds on 19 Dec 26 in one process, and 105 to 143 in four
