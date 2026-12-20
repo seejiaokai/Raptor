@@ -145,3 +145,20 @@ without saving; B it closes and a short grey note says the remark wasn't saved; 
   - **Told with it:** the other ways out work the same (Escape, tapping a day, another period in View, creating a period, "Open for
     bidding", Logout): the first press waits, the second goes ahead; on the phone he opens the menu again for the second Logout. It
     happens rarely, and only once everyone shares the same records.
+
+## Chat 503 — the five questions of the fix round after the four blind reads (20 Dec 26)
+
+One page, one question at a time: https://claude.ai/artifact/FS66sQ4cCnaVbBASpajSy4 (pictures `D:/raptor-work/503/q/`). The rule lines are written together at the
+round's end (D4172).
+
+### Question 1 — Post out pressed again, nothing changed: what should he see?
+
+Put to him as: Saber (admin) has already posted Ranger (member) out from Mon 20 Jul to Overseas Sqn; he drags Ranger's 20–21 Jul, types "Family trip", opens Post out, the form
+shows that very posting, and he presses Post out. A (recommended) the button is dimmed until he changes the date or the choice; B it stays lit and an amber line after the
+press reads "Ranger is already posted out from 20 Jul."; C nothing is shown.
+
+- He asked: *"why he cant post out when hes on this day"* — told: he can; nothing about the day, or leave on it, stops a posting; only a posting already saved, with nothing changed, dims it.
+- He asked: *"but dim means cant press right"* — told: yes, and only while the form shows exactly what is saved; lit for a man with no posting, for another date, for another
+  choice, and where the posting's day has come but the app has not run it yet (pressing then runs it); "Undo post out" stays as it is.
+- **His answer, 20 Dec 26:** *"Q1 as recommended"* — A.
+  - **Told with it:** his remark stays in the box and is saved by the window's close or by a change that goes through; Post in works the same way; no words are added.
