@@ -300,3 +300,30 @@ Rulings: none made.
    its own. Nothing here depends on it: he keeps his sign-in until another admin can sign in.
 5. **The six files in `raptor-port/src/lookback/`** are the host's copies. They are moved to their permanent homes in the build and
    the folder goes.
+
+## After the fresh read of Revision 2 (Astra, `raptor-port/docs/superpowers/briefs/2026-12-20-msq-faults-486-plan-read2-astra.md`)
+
+Each was checked in the code by the host. No further read of the plan: the finished code is read blind by four.
+
+6. **Task 3, his own one-man input on his list: accepted.** `mayAnswerOil` also passes a sole-person input of the reader's own whose
+   who-rule result is `own`, since the save lets that answer-only change through (`inputBreach`). The list keeps its own admin check.
+   Test: Hunter, 142's admin moving to 149 on the 16th, a duty naming only him 15-17 Jul filed by someone else, the 15th a 142
+   holiday: his 142 list offers Wednesday, the save takes it, Friday is untouched. In the member view `mayEditInput` stays asked.
+7. **Task 3b, which list opens by itself: accepted.** `tellHoliday` writes every notice as today, then opens the first run with
+   something its maker may answer, and none where there is none. Record: where nobody in one squadron may answer a shared duty, the
+   publish note can be the only reminder.
+8. **Task 3b, the count:** the kept number has separate keys for a reader's own count and the squadron's. Giving Plan back restores
+   the question, not an old notice that left his bell; test the two apart.
+9. **Task 9, who the question is priced for: accepted.** `oilGate` prices the people the save will leave, in their saved order. The
+   default, for a saved input whose people are not being changed, is the saved people. `InputWindow` 817 hands it the window's people;
+   `reqdoor` 280 hands it the joined or swapped list; `reassignInput` the replaced one. A new sole person is asked afresh, as today.
+   Tests: Ranger removed from a duty shared with Rocky, a 149 holiday: nothing asked; someone added; two different thresholds.
+10. **Task 7, questions with no day: they keep today's answer exactly** (the loaded war's waiting posting, no home check). Only a
+    question about a day changes. This replaces Revision 2's "judged on the posting's own first day". A man who leaves and comes back
+    around a SANS posting, and filing for another squadron's man, stay as today and are filed.
+11. **Task 5 is reviewed with Task 4** (Task 6 rests on both).
+12. **Files added to the list:** `src/ui/InputWindow.tsx` (the people handed to `oilGate`, nothing else), `src/ui/reqdoor.ts`
+    (the same), `src/ui/msq-guard-rollcall.test.ts` (its two written copies of `oilTap`'s retry call follow the new call; no
+    assertion loosened).
+13. **Filed, not built:** a second tap on the bell for a duty whose window is still open may ask nothing (claimed, not reproduced);
+    the list's foot naming other schedulers' bells where none of them may answer; a held sign-off lost when the list empties behind it.
