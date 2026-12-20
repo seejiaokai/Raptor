@@ -57,7 +57,7 @@ A ruling stated mid-task can feel handled once the work is done. The lapse is mi
    session, then at each later checkpoint only his messages since the last check. List each ruling. Check its area's
    rulings file **and** its real home for it. Check that rulings it replaced or restated in full (D971, D3244) and one-off
    permissions it spent are marked and archived (`DECISIONS.md` step 2, no fresh reader for a spent one-off, D3398).
-2. **The report line.** Every closing report carries, beside Status / Changes / Checks / Walk:
+2. **The report line.** Every closing report carries, beside Status / Changes / Checks / Walk / `Not checked:` (D4301):
    `Rulings: <n> recorded → <area file(s)> (D<x>–D<y>)` — or `Rulings: none this session`. A field that cannot be
    filled without doing the thing makes a miss visible to him, not just to you — the same shape as the `Walk:` line.
 

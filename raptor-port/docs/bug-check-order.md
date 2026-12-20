@@ -1372,13 +1372,17 @@ Before signing off, tally passes, failures and notes from raw results. Account f
 match row ids to what showed, worked and was painted, with scenarios and pictures. Use the Finish row of
 `.claude/skills/SUPERPOWERS-VENDORED.md` change 10.
 
-**The closing report gains one mandatory line:**
+**The closing report must carry both lines. D4301 requires the `Not checked:` line.**
 
 `Walk: docs/handpass/<file> · <n> pictures · <k> surfaces · <m> orders · MISSING: <fixed/ruled/filed>`
 
 or, in those words, `Walk: NOT DONE — <reason>`. A WALK or FULL change with no Walk line **cannot**
 be reported as ready for "merge live". Silence is not an option the format allows. The `Walk:` line
 counts only the surfaces and orders actually walked; results carried by a test are listed apart (§7.0).
+
+`Not checked:` Say plainly what a person could meet that was not tested or looked at, and why.
+If nothing is left, say so and name what was covered. Keep every claim in the report within
+what was checked (the agent's reading, D4301).
 
 **And two lines about the documents, copied from the output of `npm run docsize`, never retyped**
 ([DOCS-GUARD], Fable F3/F8, 23 Sep 26). The first says whether every filed record survived the

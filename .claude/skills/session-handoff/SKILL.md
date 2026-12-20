@@ -286,7 +286,7 @@ Same structure every time. Write "none" rather than dropping a line — stable s
 - **Running when written:** <helper / served build / lock / background run — who receives its report, who releases it> (or "none")
 - **Pick up here:** <1-2 sentences: the single most likely next action; a plan file that drove the session first>
 - **Opening line:** <the exact line he was given for the fresh chat — the next chat compares its first message with it, and the model it runs on with **Model**, naming any difference in its first report>
-- **Rulings:** <the numbers recorded this chat, or "none"> · **Walk:** <the closing report's line, or "none", and why> · **Reads owed:** <each read a job went without, or "none"> · **Next chat number:** <the next free number, checked against `main`'s `HANDOFF.md` and every open block when this block is written> (D1744) · **Model:** <the model and thinking level recommended to him for the next chat>
+- **Rulings:** <the numbers recorded this chat, or "none"> · **Walk:** <the closing report's line, or "none", and why> · **Not checked:** <the closing report's line, D4301> · **Reads owed:** <each read a job went without, or "none"> · **Next chat number:** <the next free number, checked against `main`'s `HANDOFF.md` and every open block when this block is written> (D1744) · **Model:** <the model and thinking level recommended to him for the next chat>
 <!-- /now -->
 ```
 
