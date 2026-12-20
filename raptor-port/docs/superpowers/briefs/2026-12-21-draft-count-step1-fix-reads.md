@@ -455,7 +455,71 @@ Rulings: none this session.
 
 ## Fable — safety and the design
 
-(not in yet)
+READ REPORT — [DRAFT-COUNT-HANDOVER] step 1, fix round 1 — fresh blind reader (Fable)
+
+Copy read: D:/raptor-work/504/read-fable (export of 0efc48bbb5885df048e93c94550acd91d101ff34, base 255e898b17).
+Brief's first heading: "Read brief — [DRAFT-COUNT-HANDOVER] step 1, fix round 1 (chat 504, 21 Dec 26)". Last heading: "Your copy".
+Withheld material seen: none. I saw the file names at the copy's root (HANDOFF.md among them) but opened none of them. I opened only: units.ts, units.test.ts, canonical.ts, restore.ts, rowids.ts, order.ts, grouprows.ts, note.ts, parts of reorder.ts and slots.ts, design.md §2 and §7, build-plan.md §"Rules for every step" and §Step 1, and the full rows of D109, D4165, D4166, D4167, D4197, D4199, D4210, D4293, D4308, D4309.
+Files changed in the copy: none. My throwaway files (src/engine/zz-*.ts) are removed again; copies and every output are in scratch-fable/. units.test.ts still passes 120 of 120 after I finished.
+
+SHORT ANSWER
+I found no fault in the code that gives a wrong number on a day the app can make. All of F1 to F7 are fixed. F8 is fixed in the main, with five places where the tests do not hold what the code does (finding 1). The rest are small edges and cautions for the steps that follow.
+
+F1 TO F8
+F1 — fixed. Ran every example in the brief. Also checked 5,897 random pairs of lists up to nine lines against my own separate count: no difference, same number both ways.
+F2 — fixed. All five kinds of list, both directions, plus an input's row. One edge left: finding 3.
+F3 — fixed. Seat to a different seat, holder to extras, and an input's row as one list all read as the brief says.
+F4 — fixed. Checked 30,000 random pairs of small days (four lists and four seats, placeholders and names repeated, blanks) against my own exhaustive fewest-lines count: no difference. Renaming every row id so their sort order flips changed nothing on 5,407 mixed days and those 30,000.
+F5 — fixed. Both examples run.
+F6 — fixed. One narrow case stays folded into the retime: finding 2, where I advise leaving the code as it is.
+F7 — fixed. `[V,R,S]` to `[S,V,R2]` = 2, `[A,B]` to `[B,C]` = 2, `[A,B]` to `[B,A2]` = 2. The order line never costs more than the no-order reading (by reasoning, and by the random run).
+F8 — fixed, with gaps. Item, aspect, jump and keys are held: 19 of the 24 deliberate breaks I made in a copy were caught. Five were not (finding 1).
+
+FINDINGS, WORST FIRST
+
+1. Five breaks the tests do not notice (units.test.ts). The code is right in all five; the tests would let a later change undo it. Sure; all run in a broken copy against a copy of the tests (120 of 120 passed each time), except where said.
+   a. The weight that makes F1 true. In `matchInOrder`, change `const edit = sameCell ? 0 : positions` to `: 1`. All tests pass. Yet in-time lines `[A,A,A,B,A,A]` to `[A,A,B,A,B,A,B]` then read 3 one way and 2 the other (lines one way: A removed, B added, B added). Asked: 2 both ways (design §2.2a step 6). The real code gives 2 both ways (B added; A to B). Cause: the direct-count test stops at four lines, and the fault needs five or more. Fix: add that pair, and `[A,B,A,B,A,B,A]` to `[B,A,B,B,A,B,B,B,B]` = 4, to the "longest match, fewest edits" table; or raise the direct-count test to seven lines over two words (my 5,897 pairs took a third of a second).
+   b. Written notes, an order hidden by the words. In `writtenNotes`, change `changedOrder(a) && changedOrder(b)` to `||`. All tests pass. Days: notes [n "A", m "A2"] to [m "A", n "A"] (swapped, then m retyped). The real code gives 1 (the note that read A2 now reads A), which is right by §2.2b "an order unit is for a different order of words". The broken copy would give 2 (by reading; I did not run this pair on the broken copy). Fix: add this pair as a test, both ways, expecting 1.
+   c. Arrivals in the later day's order. Remove the `on.sort(...)` line in `people`. All tests pass. Days: programme rows X [ALL], Y [Ranger], Z [Blade] to rows in the order Z [Blade, ALL], Y [Ranger, ALL], X []. Real code: ALL moves from X to Z's second cell (a:2.0.1, the first row of the later day), and ALL is added on Y. Broken copy: the move goes to Y instead. Same number, 3; different lines. This is F4's "the rows' place on the day" for arrivals, held by no test. Fix: add this day, asserting the boxes.
+   d. "Then same position" for wave lines. In `matchInOrder`, drop the `i === j` bonus. All tests pass, though one test's title names it. Only which lines pair can change, never the number. Fix: add a case where it decides the lines, or drop the words from the title.
+   e. In `reserveReplacements`, counting people on removed rows in `surplus` (drop `if (p.kept)`). All tests pass. By my reasoning the number stays the same and only which copy is called the move changes ("a move between two surviving rows comes first"). Low. Fix: one test with a placeholder on a removed row, a surviving row and a newcomer in the surviving row's place.
+
+2. A hand order among equal start times is folded into a retime. Ran it; sure of the behaviour, less sure it matters.
+   Days, Ground list in its own time order on both: earlier G 08:00, H 09:00 (reads G, H). Later G is 09:00 and H has been put above it (drag H up, then Auto sort — reads H, G). It gives 1: G's time 08:00 to 09:00. Had only the time changed, the list would still read G, H, so the new order is not the retime's; by §2.2b ("an order set by hand still counts 1") it could be read as 2. Cause: `listOrders` drops the ground order whenever every row that changed place was retimed.
+   I tried the exact mend in a copy (replay the earlier list with the later starts and drop the order only if that gives the later list). All 120 copied tests passed, but it reads 2 one way and 1 the other, so it breaks "the same number both ways". My advice: leave the code, and say in §2.2b that a retime explains any move of the retimed row. No person loses a change he cannot see on the line for G.
+
+3. A seat that disappears while its row stays. Ran it. Probably cannot happen in the app: I found no control that turns a sim row's two seats into a passenger list.
+   Days: a sim row with front and back seats to the same row with a passenger list. The departure box names s:2.amt.0.p as a live cell with no `was`, though that cell is not on the later day. With both seats blank it gives two "order" units on a seat (from [""] to []). The number equals today's (3 and 2). Cause: `people`/`emit` tests whether the row is gone, not whether the cell is. Fix if wanted: mark `was` when the cell's key is absent from the later day's place. Low.
+
+4. For the steps that follow, not a fault here. One unit can hold two boxes with the same address, one marked `was` and one live. Ran: Pike leaves a removed programme row for the first cell of a kept row gives boxes a:2.0.0 (was) and a:2.0.0 (live). Any later screen that paints or looks up by `addr` alone will redo F2's fault on the screen side. Step 2's tests should assert that nothing is painted or jumped to from a `was` box, and that boxes are told apart by address and `was` together.
+
+THERE BEFORE THIS FIX, NOT WORSENED (one line each)
+- An input's row leaving the Common Programme for the Ground list (ALL taken off its people) reads as a new Ground order one way (2) and not the other (1); the stored comparison does this, today's count is the same. It caused all 35 direction differences in my 5,407 mixed days.
+- An input's people stored in a new order count 1 "order" though the row draws them A to Z and nothing visible changes; today's count is also 1.
+- Splitting two sim rows across kinds reads 0 and recombining reads 1 (the tests say so on purpose).
+- A list whose only difference is a blank cell counts 1 and is called "order"; today the same.
+- A note without an id beside one with an id at the same place reads remove plus add (2); data already stored only.
+
+CHECKED AND FOUND SOUND
+- Never an empty list while the stored comparison has an entry: 0 failures in 35,407 random pairs, and by reading each path (notes, lines, people, the dropped ground order always leaves the time unit).
+- No crash on days without row ids, with missing lists, or deep-frozen.
+- Past misses 1 to 9: boxes, jump and keys follow a row that moved as well as changed (ran a seat replaced on a jet whose jet, line and wave all moved); two lists on one address keep separate items; closing up is not a reorder and a true reorder beside a departure is kept; a move into an added row or out of a removed one counts once beside the row's own line, as today; holder and extras are separate places.
+- Speed. On a day far fuller than the app holds (8 waves of 6 lines of 4 jets, 12 programme rows of 120 people, 60 ground rows, 30 desks, 24 sim rows, 30 notes, everything reversed and re-crewed, 2,500 stored differences): stored comparison 33 ms, today's grouping 68 ms, the new function 61 ms each way. One seat changed: 21 ms, nearly all of it the stored comparison. Placeholders shuffled across every row: 38 ms against today's 26. No search is cut short.
+
+THE DESIGN — my main job
+- The shape is right. Every number is defined as a fewest-lines count (moves first, then replacements within one place, then the longest ordered match), so a tie can only change which cell or line is named, never the number. I could not make the number depend on a row id, on direction (outside the stored comparison's own one-sided cases) or on which match is met first.
+- A person can predict it with one sentence: "the fewest changes that explain the difference, and a move is always a move". Two places where that sentence fails, both by his rulings: a person who arrives from a removed row into a cell someone else left reads 3, not 2 (D109, D4308 "if neither moves elsewhere"); and written notes pair by a hidden id, so two notes whose words are exchanged by retyping read 2 while the same result by dragging reads 1, and a swap plus two edits that leaves one line different reads 3 against one stored difference (ran both). The second is worth one line in §2.2b or a question to him; it over-counts, it never hides a change.
+- Where could a person miss a change or sign for one not shown? Only finding 2, and there the line for G's time is still shown.
+- It suits the later steps: pure, no state, same answer for "pending" and "new". Cautions: finding 4; each "who" unit's keys are every cell of both places, as today, so "the edits behind it" will list the whole list's history; the function works out the stored comparison again inside, so step 2 should not call both.
+
+WHERE THE SPECIFICATION IS UNCLEAR OR DISAGREES WITH ITSELF
+- build-plan.md §Step 1 still says "one out + one in on one item = 1"; design §2.1 and D4308 say per place. The plan line is stale.
+- build-plan.md §Step 1 says "§2.4's fourteen worked numbers"; §2.4's first paragraph now has sixteen.
+- Design §2.3 gives a box as addr, from, to; §2.2b adds `was`. §2.3 should carry it.
+- §2.2b on the Ground list is silent on an earlier day ordered by hand and a later day in time order with a retime (the code reads 2), and on equal start times (finding 2).
+- "The same number both ways" cannot hold where the stored comparison is one-sided (sim kinds, the Common Programme); the design should say the stored comparison wins there.
+- "The rows' place on the day" (F4, §2.2b) is the stored order, not the order shown (the Ground list shows by time, sections can be re-arranged). It only decides which of two equal lines is named; the design should say which is meant.
+- A list that differs only by a blank cell has no name in §2.1; the code calls it "order".
 
 ## Opus — security, the rulings, the tests
 

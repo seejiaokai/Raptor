@@ -16,10 +16,16 @@ Host: 221 tests with two probes, build and code check clean, 13,099 random pairs
 | 3 | two Ground rows tied on their start, swapped, both retimed alike | 2 | 3: two times, one order | Astra 1 |
 | 4 | equal moves of a placeholder: which row is named hangs on an unrelated departure | right number | a stated rule | Astra 1, Astra 2 |
 | 5 | an input's Ground row with no hidden id | 3 | 1 | Astra 1, Astra 2 |
-| 6 | the tests let a wrong item, jump or key through on desks and sims; 32 of 102 broken copies pass, 11 of them changing the number | — | caught | all three |
+| 6 | the tests let a wrong item, jump or key through on desks and sims; 32 of 102 broken copies pass, 11 of them changing the number | — | caught | all four |
 | 7 | an order box for notes names an identity the later day does not hold | — | each day's own | Astra 1, Astra 2 |
-Held by all three: the stored comparison and everything saved are untouched; the function changes neither day; no count of zero beside
+| 8 | a seat whose cell is gone though its row stays is not marked as the earlier day's (not reachable in the app, Fable thinks) | no mark | marked | Fable; not reproduced by the host |
+Held by all: the stored comparison and everything saved are untouched; the function changes neither day; no count of zero beside
 a stored change; F1, F3 (bar row 5), F6 (bar row 3) and F7 of the brief are fixed; no existing test was loosened; the security read is clean.
+
+**Fable disagrees in part.** It marks F1 to F7 fixed and calls the shape right: every number is a fewest-lines count, so a tie can change only which cell
+or line is named. It did not meet rows 1 to 5; the host reproduced them, so they stand. Its view narrows the rethink: keep the count, mend the
+naming and the special cases. Its second finding is Opus's third (the Ground rule below). The host broke copies three of its five ways (the
+edit weight, the notes' order test, the arrivals' order): all 120 tests passed on each.
 
 ## The host's decisions
 - **No third patch (D4128).** Rows 1, 2 and 4 are faults that came back after a fix meant to close them, and rows 3 and 5 came from the fix. A
@@ -32,6 +38,7 @@ a stored change; F1, F3 (bar row 5), F6 (bar row 3) and F7 of the brief are fixe
   named where he stood on the earlier day, marked so (design §2.2b; no ruling of his, the host's decision).
 
 ## The count of readers (D4122) — finds reproduced / found alone / tokens
-Astra 1: 7 / 1 (row 3), output 17k. Astra 2: 6 / 0, output 22k. Opus: 3 / 0 as faults, and 11 number-changing breaks alone, 303k.
-Fable: see its section in the reads; counted when it is in. The host's probes: 0. Builds: Astra's output 25k and 11k.
+Astra 1: 7 / 1 (row 3), output 17k. Astra 2: 6 / 0, output 22k. Opus: 3 / 0 as faults, and 11 number-changing breaks (Fable met two of them too;
+the host has run only those two), 303k.
+Fable: 4 / 1 (test gaps; alone, the arrivals' order), 344k. The host's probes: 0. Builds: Astra's output 25k and 11k.
 Cause (D4123): rows 1, 2, 3 and 4 are the order's, chats 501's and 504's, which set tie rules case by case; row 5 the build's; row 6 both.
