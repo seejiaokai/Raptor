@@ -245,6 +245,10 @@ a frozen function. Update `docs/engine-rules.md` "The pending count's unit" (bot
 with the switch off; each gets a twin for "on", its ruling named (the builder greps `D109`, `D113`, `D736`, `D178`
 in test titles).
 
+**[step 1's reads, chat 504] What step 2 must also carry:** today's fold of the Ground Programme's order into an input's own
+item; a who unit may want a `kind` (move, replacement, in, out); one pairing body for people with and without a row, or
+the two can disagree; the units of one list of lines share their history keys.
+
 ### Step 2b — the printed day, counted change by change (design §4.3, D4205, D4208) — review: yes
 
 **[v5]** Why its own step, and reviewed: it changes a live published count and sits on what the four signatures
@@ -433,6 +437,10 @@ Tests first:
   store → that save still counts.
 - Round 11: V1 2, V2 1, V3 2, V4 Tue 1 / Thu 1, V5 1 each Mon–Fri and 1 for the week, V6 0, V7 1, V8 1 and 1.
 - The walk's lessons (§7.11 of the bug-check order) that apply — the sizing step names them.
+
+**[step 1's reads, chat 504] What step 3 must also carry:** the caller guarantees the same date and squadron on both days
+and may pass in a comparison already made, for speed (D4162). Any caller that shows units to people who may not see the
+working copy drops the scheduler-only notes itself: the boxes hold their full words.
 
 ## THE GATE — nothing below starts until all five are true
 

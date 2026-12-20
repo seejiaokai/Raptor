@@ -217,9 +217,11 @@ grouped into lines.
    today).
 3. **On an item kept:**
    - **who** — each person or placeholder put in, taken out or moved counts 1. A move between two places of the same
-     day is 1 (the `reseat` pairing, unchanged). **After moves are paired, what is left on one item pairs one-for-one:
-     one person out and one in on the same item is ONE replacement, both names on the line** — count
-     `max(left, came)` per item, in a seat or a list alike, whoever else stays (D4166). Two people swapping two
+     day is 1 (the `reseat` pairing, unchanged). **After moves are paired, what is left on one PLACE pairs one-for-one:
+     one person out and one in on the same seat, or on the same list, is ONE replacement, both names on the line** — count
+     `max(left, came)` per place, whoever else stays (D4166). **[step 1, D4308 — replaces "per item"]** Out of one place and
+     another person into a different one on the same item (two seats of a flight; a desk's holder and its extras) is 2. The
+     people on an input's row are one list. Two people swapping two
      different seats are 2 (two moves, unchanged). The same people in a different order in one list is rule 2.
    - **when** — all of the item's changed time boxes together: 1.
    - **what** — all of the item's changed words and marks together: 1.
@@ -276,6 +278,12 @@ way (§7); only the grouping opens the two values and pairs their lines:
    **changed line: 1**, showing old → new.
 3. What is left over is a line **added: 1** or **removed: 1**.
 4. The same lines in a different order and nothing else: the list's order, 1 (rule 2).
+5. **[step 1, D4309]** A new order BESIDE changed lines: the lines both lists have in common, duplicates included, are
+   compared first. If they stand in another order, the order counts 1 for that list, and what is left over pairs one for one
+   (the same position first, then in order): each line changed, added or removed counts 1 more. `[V,R,S]` → `[S,V,R2]` = 2.
+   If they stand in the same order, steps 1 to 3 hold and there is no order unit: `[A,B]` → `[B,C]` = 2.
+6. **[step 1's reads]** Where step 1 can match in several equally long ways, the way that leaves the fewest lines is taken, so
+   the number is the same both ways: `[08:10,08:20]` → `[08:20,08:20]` = 1.
 
 "Two in-times for two formations, each changed" is 2 by step 2. **[v5: D4210 P2]** Steps 3 and 4 are now his rule: a
 line added or removed counts once in both counts, and the same lines in another order, nothing else changed, count
@@ -299,6 +307,18 @@ back the unit of a man swapped out to a seat ELSEWHERE (the `back` units; its te
 `state/inputcount.test.ts`) must be kept in the general branch — a man dragged from a jet onto a meeting's only
 person is still two changes (the meeting's replacement, the jet's seat).
 
+### 2.2b Rules the step 1 reads settled (chat 504)
+
+- **Cells on a list.** Each line names the cell the person left and the cell he took. A departure from a list is named by its
+  cell in the EARLIER day and marked `was`, since the list may have closed up over it; a seat keeps its live address unless
+  its row is gone. Survivors match the same name in the same cell first.
+- **The same placeholder on several rows.** A move between two surviving rows comes first; among equal ones the choice is the
+  one leaving the fewest lines, then the rows' place on the day — never a hidden row id.
+- **Written notes.** Retyped in the same words, a note is the same note and counts nothing; an order unit is for a
+  different order of words.
+- **The Ground Programme in its own time order.** A row retimed past its neighbour is its times, 1: nobody reordered anything
+  (D4165). An order set by hand still counts 1.
+
 ### 2.3 What a unit carries
 
 `{ item, aspect: 'add'|'remove'|'order'|'who'|'when'|'what'|'line'|'oil'|'hide'|'print'|'brief'|'kept'|'withdrawn', boxes: [{addr, from, to}],
@@ -313,7 +333,8 @@ in sight"). `keys` are the row-id addresses, as `PendUnit.keys` today, which is 
 
 Flight slipped (brief, take-off, landing) 1 · start and end of a row 1 · a meeting's time and remark 2 · Pike replaces
 Ranger and the start moves 2, Blade staying or not · Pike added and start moved 2 · two seats filled in stages 2 ·
-swap inside one list 1 · swap between two seats 2 · name and red box 1 · two written notes swapped 1 · wave renamed and
+swap inside one list 1 · swap between two seats 2 · **[step 1]** one person out of a front seat and another into a
+different jet's rear seat 2 (D4308) · an in-time line dragged to the top and another retimed 2 (D4309) · name and red box 1 · two written notes swapped 1 · wave renamed and
 made night 1 · new meeting for four 1 · plan switched in with six differing rows 6 · Sort all reordering three lists 3.
 
 **[v4]** Added by round 12: two formations' in-time lines changed in one wave 2 · two traffic lines changed 2 · a wave
@@ -1519,7 +1540,7 @@ way on either branch.
    extended, its words to him first).
 2. **People by net result, not by chained legs.** Per item and person, the lines' legs are netted per place: seat 1
    Ranger on, Ranger off, Pike on → Pike on; seat 2 Ranger on → two units (V1 = 2). One out and one in left on the
-   same item pair as one replacement (D4166), in a list as in a seat (v2 row 18's "twice" ends).
+   same seat or the same list pair as one replacement (D4166, D4308), in a list as in a seat (v2 row 18's "twice" ends).
 3. **A swap inside one list is the list's order: 1** (V2) — two person lines of one step on one list naming the same
    people write, or are read as, that list's `order:` detail.
 4. **A leave's last day moved writes a line on each day whose printed end date changed** (V5) — a new line; its words
