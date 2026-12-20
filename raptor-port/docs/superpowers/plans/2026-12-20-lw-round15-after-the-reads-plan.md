@@ -7,6 +7,17 @@
 > reads the row as drawn (`dated(shown).from`), though its comment says it never does: compare it with what `setPostIn` itself calls unchanged, with a
 > future, a past and a taken-back posting; (b) the same Post out pressed again where the posting has come due and not run (a last admin's Delete waiting):
 > nothing real may be swallowed (Astra 1's finding 5, its repair 2); (c) the rest of the diff, file by file.
+> **THE THREE ARE DONE (chat 503, 20 Dec 26); these change the plan:**
+> **(a) holds.** `dated()` lays the saved posting over the row, so Post in is judged from the record, as its comment says. Twelve states pressed through the
+> real doors (none, future, past, today, taken back, with a post-out, SANS run and shown or hidden, restored, rejoined): wherever it answers "the same", no
+> date, outcome, sign-in, bell line or input changes. (With SANS shown, the saved posting's copy of his Quals details is refreshed; no posting changes.)
+> **(b) FAILS as planned, fixed in the trial: stage 1 and 2 take this.** Post out pressed on a posting whose day has come and which has not run yet (the page
+> left open past midnight) RUNS it today; the plan's early return swallowed that press. New `sync.ts postingWouldRun(id)`: due now, and not in flight, not
+> refused this session, not away from home, not held. `postNow` returns early only where `postingSame(…) && !postingWouldRun(pid)`. A posting held by the last
+> admin, one ahead and one that has run still do nothing. The proof: `D:/r500-design/raptor-port/src/zz-host-503/posting.test.tsx` (17 cases; its lasting home is
+> beside the posting tests, stage 1, and `dragwords-keeper.test.tsx`, stage 2). With it `routes` 8/8, `dragwords-guard` 4/4, `dragblocked` 46/47 (N16 `press`).
+> **(c) read file by file; the design holds.** Put right while building: `postingSame` and `wordsMayGoOn` go ABOVE the doc comments of `setPostOut` and
+> `setRemarksOn`, which the trial cut off from their functions; the comments naming `dragwords-rollcall.test.tsx` name `dragwords-keeper.test.tsx`.
 > **His to answer before the stage that needs it** (section 8): question 4 decides stage 7. Questions 2 and 3 are built as recommended, as readings of D4240 and
 > D4276, and put to him with pictures. Question 1's grey button needs his look first (D1625). Question 5 is a job of its own.
 > **`ui/inputedit.tsx` stays untouched;** chat 488 changes it. The trial copy and its diff: `D:/r500-design` (`trial.diff`, `trial-out/`).
