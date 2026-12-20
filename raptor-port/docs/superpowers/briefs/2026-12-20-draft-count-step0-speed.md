@@ -4,7 +4,7 @@ The measurement the build plan's step 0 asks for (`2026-12-15-c406-by-detail/des
 for trial N1. Harness: `raptor-port/scripts/handpass/draft-count-speed.mjs` (its week and arithmetic in
 `draft-count-speed-lib.mjs`), built by Astra (high), hosted by Opus. No app code is touched.
 
-**State: the sizes are in; NO TIMES YET.** Hand nothing to N1 but the sizes until the table "Times" below is filled.
+**State: done for the app’s own side — sizes and times below; one figure open (S1 on a phone, opening a week).**
 
 ## The busy week
 The host's figures, not his: nobody has given a real count of jets, saves or editors (his own figure is about 60
@@ -40,10 +40,41 @@ keeps about 35 times as much as S2. The design recommends S1 "if N1's save time 
 most likely to fail, so N1 must try both shapes.
 "Largest" totals in the script's output suppose every save is a whole-day switch: a bound, not a forecast.
 
-## Times
-NOT MEASURED. The one-minute run of 20 Dec 26 spent the minute setting up (the week 15 s to build; each of four pages
-6–7 s to prepare) and gave no complete round; it said so and gave no verdict. An earlier run of the first version was
-stopped, its figures not used. **Owed, fix round 2:**
-1. build the week once and keep it in a file, so a run starts from it (`buildWorld`'s result is plain JSON: shown);
-2. the PC and the phone as two separate runs, each with its own time, set-up not counted against the rounds;
-3. the per-edit sizes keep the last day's (Sunday's) row — take the weekdays' middle figure.
+## Times (thousandths of a second; the app's own side only — the browser's store, not the new database)
+Added by the extra row, against the middle of two no-change controls; the stand-in's own parsing taken out. The store's
+block is what a save is judged on (ceilings: 4 on a PC, 16 on a phone — the host's).
+
+| The save | PC: S1 / S2 added (6 rounds) | Phone, slowed 4 times: S1 / S2 added (2 rounds) |
+|---|---:|---:|
+| a flying time | 1.2 / 1.2 | 6.7 / 9.7 |
+| a person in a seat | 0.8 / 1.0 | 6.8 / 7.3 |
+| a ground remark | 0.8 / 0.9 | 5.7 / 6.5 |
+| an input moved a day | 0.1 / 0.1 | 1.1 / 0.6 |
+| a person in a shared input | 0.0 / 0.0 | 0.5 / 0.7 |
+| a time on an amended day | 0.7 / 1.0 | 4.6 / 4.8 |
+| a whole plan switched | 1.1 / 1.0 | 6.3 / 5.2 |
+| an amendment published | 0.2 / 0.1 | 0.7 / 0.9 |
+
+**A save: under the ceiling in every kind, both shapes, both devices.** It is measurable (the store's block itself is
+0.1–0.7 on the PC), so "no measurable added wait" (D4162's pass mark in the plan) is met only as "none a person could
+notice". The phone's column rests on two rounds and its controls differ by more than a tenth: read it as a size, not a
+figure. The press-to-screen times swing by 10–60 on the PC and by hundreds on the phone; on the PC three kinds read
+outside the two controls' gap (S1's plan switch +90, the shared input +35 and +60, S1's amended day +30) though the
+store's block added about 1: not explained, and not claimed to be nothing.
+
+**Opening a week.** PC, 6 rounds: S1 +1, S2 −26, the controls 26 apart: no added wait. Phone, opening alone, 6 rounds
+(`D:/raptor-work/498/open-only.mjs`; about 1,800 to open): S2 +7, the controls 70 apart: none. **S1 +372: OPEN.** No
+save runs during an opening (counted: none in any arm) and the harness adds no work to it, but single readings of one
+arm run from 1,534 to 2,765, so six rounds neither show it nor clear it. A guess, unchecked: S1's stand-in keeps about
+3 MB of whole days in the same browser store.
+
+**After the week is on screen,** reading the index and one working day's 340 versions: PC S1 12.6, S2 1.1; phone S1 78,
+S2 6.0.
+
+## What goes to N1
+- Try both shapes. S2 keeps about a 35th of S1, reads back about 12 times faster and is the one with a clear opening;
+  the design prefers S1 "if N1's save time and growth pass". N1 decides; nothing here picks for it.
+- Not shown here, N1's alone: the database's own time for a save and an opening with the extra row; the store-wide
+  number for saves in the order they land, durable over a reload, never given twice (10 saves a second over two
+  squadrons, 20 as stress); the size of rows and indexes as the database stores them.
+- If S1 is still wanted after N1, its opening on a phone is measured again first, on a quiet PC with more rounds.

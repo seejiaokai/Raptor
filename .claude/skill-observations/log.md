@@ -910,3 +910,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** Two blind reads found 22 faults; a full mend closed most and a fresh check found 7 more, four of them in a part that is only built if a later trial passes. Each patch had added saved state to that part. Another patch round would have spent a third pass on work that may never be built.
 **Suggested improvement:** in writing-plans, after a review: sort the findings by which step they block and what that step waits for. Mend only what blocks the steps that can start now, preferably by making those steps smaller; list the rest as known faults with their fixes in front of the gated step, with a fresh look for a simpler shape once the gate opens.
 **Principle:** Fix what the next step needs; for work behind an undecided gate, record the faults and rethink once, when the gate opens.
+
+### Observation 1589: A trial measurement's stand-in must ride the real path, and a superseded run is stopped at once
+
+**Status:** OPEN
+**Date:** 2026-12-20
+**Session context:** [DRAFT-COUNT-HANDOVER] step 0, the speed harness (chat 498); numbered past every open branch's log
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** planning a measurement that decides whether something is built
+
+**Issue:** The first harness wrote its extra record beside the app's save, not inside it, and stood a cheap checksum in for the real digest, so the cost would have read low and a slow design could have passed. A fresh reader of the workload found it before any figure was used. The first run was left holding the shared PC for 17 minutes after its figures were already known to be unusable, until another chat asked. The next run spent its whole one-minute limit setting up.
+**Suggested improvement:** Add a short "measurements" check: the stand-in goes through the same path, at the same moment, with the real costly function; two no-change controls give the noise; setup is kept and timed apart from the rounds; a fresh reader judges the workload before the first long run; a run whose figures will not be used is stopped at once.
+**Principle:** A measurement is read for what would make it flattering before it is run, and a run nobody will use is not left running.
