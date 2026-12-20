@@ -2700,3 +2700,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The handoff said to raise the limits in a commit of their own, the join was committed with the raises in it, and the document check (7 minutes) refused it; the join had to be rewritten and pushed again.
 **Suggested improvement:** `records-merge.mjs` settles `docsize.mjs`'s limit rows itself, each from the side whose limit is higher, and prints the raises to make in a notes-only commit after the join.
 **Principle:** When a rule says which commit a change belongs in, the tool that makes the commit should enforce it, not a check minutes later.
+
+### Observation 1590: A host's own one-line expectation, written at the sizing step, made two correct behaviours look like faults
+
+**Status:** OPEN
+**Date:** 2026-12-20
+**Session context:** Chat 488, sizing and running a six-walker check after a join; the host added three steps of its own for what the join brought in
+**Skill:** New skill candidate: walk briefs (the project's walk-scripts guide, §2)
+**Type:** open-source
+**Phase/Area:** the sizing step and the walker's brief
+
+**Issue:** The host summarised two behaviours from memory of the rules ("it asks before dropping them", "the question takes the key first") without the rule's own limits (it asks only with two or more boxes changed; answering that way also closes the list it came from). Both walkers met the built behaviour, one reported a FAIL and the other a judgment call, and the host spent a repeat run and two lookups to find that a test already asserted the built behaviour.
+**Suggested improvement:** In the walk guide's brief section: each step the host adds at sizing names the ruling AND the test that already pins it, its limits copied from them, before the brief leaves; a step with neither is marked RECORD.
+**Principle:** An expectation written from memory tests the writer's memory; copy it from the rule and from the test that holds it.
