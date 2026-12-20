@@ -1,5 +1,14 @@
 # The file map — where each source file lives and what it does
 
+20 Dec 26 on `claude/db-limits-test-398` (chat 497 — [DB-LIMITS-TEST], first look, fix round 5). The four readers’ tests run through `index.js`.
+
+| File in `scripts/limits/` | What it does |
+|---|---|
+| `astra1-fix4-492.test.mjs` | Checks that a trip during close cancels retry advice and that the order test moves whole declarations on Windows. |
+| `astra-fix4-492.test.mjs` | Checks the retry advice with a real guard and that closing A cannot hide a failure opening C. |
+| `security-fix4-492.test.mjs` | Checks the lists independently, a failed save after a window closes, and the guard’s approved text. |
+| `fable-fix4-492.test.mjs` | Checks the order of closing failures, the status of each interruption, and the guard’s response to changes. |
+
 20 Dec 26 on `claude/db-limits-test-398` (chat 492 — [DB-LIMITS-TEST], first look, fix round 4, part A).
 
 | File in `scripts/limits/` | What it does |

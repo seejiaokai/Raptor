@@ -767,6 +767,14 @@ const personalSteps=['signin','signin-data','observe']
 const visits=[...personalSteps,'first-look','before-record','bind']
 export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
   const handles=new Map()
+  // A window that fails to open leaves no handle to answer for it. Remember whose opening it was.
+  let opening
+  const watched=async(a,options)=>{
+    opening=a
+    const handle=await open(a,options)
+    opening=undefined
+    return handle
+  }
   // Ask each window once per check. Keep opening order within each group.
   function windows() {
     const trips=[],shut=[]
@@ -787,13 +795,24 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
       throw stop
     }
   })
-  function line({trips,shut},error) {
+  // The browser's own two sentences for a window that closed, also inside a failure that wrapped one.
+  function closedWording(error) {
+    for(let depth=0;depth<9&&error instanceof Refusal&&error.code==='INTERNAL';depth++) error=error.cause
+    return !(error instanceof Refusal)&&typeof error?.message==='string'&&
+      /Target page, context or browser has been closed|maybe frame was detached\?/.test(error.message)
+  }
+  function line({trips,shut},error,met=true) {
     // An account check can rename a prompt stop. Only an independent refusal adds a reason.
     const refusal=error instanceof Refusal
-    const found=refusal&&!promptStopped&&error.code!=='INTERNAL'?[error]:[]
+    const coded=refusal&&error.code!=='INTERNAL'
+    const found=coded&&!promptStopped?[error]:[]
     const carried=refusal?error.later??[]:[]
+    // A stop with no code of its own stays on the line as INTERNAL. Only the browser's own sentences
+    // for a closed window are left to the windows, and never for a window that failed to open.
+    const unknown=!met||coded||promptStopped||!opening&&closedWording(error)?[]:
+      [new Refusal('INTERNAL',opening??(refusal&&error.letter||letter))]
     const seen=new Set()
-    const [first,...later]=[...trips,...found,...carried,...shut].filter(x=>{
+    const [first,...later]=[...trips,...found,...carried,...unknown,...shut].filter(x=>{
       const key=x.code+' '+x.letter
       if(seen.has(key)) return false
       seen.add(key)
@@ -805,7 +824,7 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
     return stop
   }
   let result
-  try {result=await visiting(io,handles,op,letter,open,prompt,flags)}
+  try {result=await visiting(io,handles,op,letter,watched,prompt,flags)}
   catch(error) {
     const state=windows()
     if(!state.trips.length&&!state.shut.length) throw error
@@ -813,7 +832,7 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
   }
   // A trip can follow the last save, while its lock is being released.
   const state=windows()
-  if(state.trips.length) throw line(state)
+  if(state.trips.length) throw line(state,undefined,false)
   return result
 }
 async function visiting(io,handles,op,letter,open,wait,flags) {
@@ -931,7 +950,7 @@ async function command(argv) {
   need([...visits,'remove','readings','send','kit','round'].includes(op)&&
     (personalSteps.includes(op)?args.length===1&&['A','B','C'].includes(args.at(0)):
       ['send','kit'].includes(op)?args.length>0:args.length===0),'ARGUMENTS')
-  let completed,refused=false
+  let completed,refused=false,stop
   const profiles=new Map()
   const io=liveIO(diskInputs(store),profiles)
   io.signinOption(flags.length?waitForOwner:undefined)
@@ -1080,6 +1099,7 @@ async function command(argv) {
     return completed
   } catch(error) {
     refused=true
+    stop=error
     if(op==='round') {
       // Keep the startup outcome first, without trusting an unexpected error's fields.
       if(!(error instanceof Refusal)) error=new Refusal('INTERNAL','A')
@@ -1096,7 +1116,11 @@ async function command(argv) {
     await close(true)
     if(closeFailures.length) {
       if(typeof refused==='object') refused.later.push(...closeFailures)
-      else if(refused) {
+      else if(refused&&stop&&typeof stop==='object') {
+        // The stop stays the caller's exception. The printer puts these lines before it.
+        command.completions??=new WeakMap()
+        command.completions.set(stop,{closeFailures})
+      } else if(refused) {
         for(const error of closeFailures) log(outcome('FAILED',error.code,error.letter,0,true))
       } else {
         // Direct callers still receive the original exception. Keep the
@@ -1121,18 +1145,24 @@ if(import.meta.main) {
     process.exitCode=result.status==='DONE'?0:1
   }
   Promise.resolve().then(()=>command(process.argv.slice(2))).then(print).catch(e=>{
-    const completion=command.completions?.get(e)
-    if(completion) {
-      print(completion.completed)
-      for(const error of completion.closeFailures)
-        log(outcome('FAILED',error.code,error.letter,completion.completed.count,true))
+    // One list, printed here only. What closing found leads a stop and follows a finished command.
+    const completion=command.completions?.get(e),done=completion?.completed
+    const later=e instanceof Refusal&&e.later||[]
+    const code=e instanceof Refusal?e.code:'INTERNAL'
+    // Only a line that stands alone may carry an instruction to retry.
+    const alone=!completion&&!later.length
+    if(done) print(done)
+    for(const error of completion?.closeFailures??[]) log(outcome('FAILED',error.code,error.letter,done?.count,true))
+    if(!done) {
+      if(process.argv.at(2)==='remove'&&e.code==='NO_BINDING') log('STOPPED NO_BINDING. Use abandon-local for the test profiles only.')
+      else if(e instanceof Refusal&&e.code==='ROUTE_CLOSED'&&e.line) log('STOPPED '+e.line)
+      else log(outcome(e.status==='FAILED'?'FAILED':'STOPPED',code,e.letter??account,undefined,!alone&&code==='DATA_SIGNIN_NEEDED'))
     }
-    else if(process.argv.at(2)==='remove'&&e.code==='NO_BINDING') log('STOPPED NO_BINDING. Use abandon-local for the test profiles only.')
-    else if(e instanceof Refusal&&e.code==='ROUTE_CLOSED'&&e.line) log('STOPPED '+e.line)
-    else log(outcome(e.status==='FAILED'?'FAILED':'STOPPED',e instanceof Refusal?e.code:'INTERNAL',e.letter??account))
     if(e instanceof Refusal){
       if(e.connectionUnconfirmed) log('The connection could not be confirmed. Stop and tell the owner.')
-      for(const error of e.later??[]) log(outcome('FAILED',error.code,error.letter,0,true))
+      // In the commands that only read, each further line keeps its own status.
+      const reads=visits.includes(process.argv.at(2))
+      for(const error of later) log(outcome(reads&&error.status!=='FAILED'?'STOPPED':'FAILED',error.code,error.letter,0,true))
     }
     process.exitCode=1
   })

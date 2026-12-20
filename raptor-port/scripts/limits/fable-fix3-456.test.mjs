@@ -156,7 +156,7 @@ test('fable-fix3-456 P2b B closed during its own database sign-in with one load 
     'his closed window is reported as the guard\'s failure')
 })
 
-// C1 (holds) — the same close for another member: B closed during C's prompt in bind is met at B's next look.
+// C1 (holds) — the same close for another member: B closed during C's prompt in bind is caught when the prompt returns.
 test('fable-fix3-456 C1 B closed during the prompt for C still gets a refusal naming B, nothing bound',{timeout:120000},async t=>{
   const s=await retired(t,'C')
   const error=await atPrompt(s,()=>s.run('bind'),()=>s.open.context('B').close())
@@ -261,7 +261,7 @@ for(const planted of ['{const swatch='+swatch+';await swatch[`check`]()}',
 ]) test('fable-fix3-456 P3 structure refuses in the guard\'s leave: '+planted,()=>{
   assert.deepEqual(structure(guardFile,guardSource),[],'control: the real file passes')
   const direct=plantGuard('leave','    await '+swatch+'.check()')
-  assert.ok(structure(guardFile,direct.text).includes(direct.line),'control: the plain press is refused')
+  assert.ok(structure(guardFile,direct.text,null).includes(direct.line),'control: the plain press is refused')
   const {line,text}=plantGuard('leave','    '+planted)
   assert.ok(structure(guardFile,text).includes(line),'round 2\'s spelling passed the structure check one file over')
 })

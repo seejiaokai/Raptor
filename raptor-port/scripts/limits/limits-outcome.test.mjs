@@ -7,7 +7,7 @@ import {runInNewContext} from 'node:vm'
 import {world,approve,pair,url,app} from './fixtures.mjs'
 import {maker,home,prepare,sample} from './limits-live-standin.mjs'
 import {guard} from './limits-guard.mjs'
-import {after,need,Refusal,fingerprint} from './limits-lib.mjs'
+import {after,followedBy,need,Refusal,fingerprint,withLater} from './limits-lib.mjs'
 import {addressKey,beforeKey,complete,keepProfile,readPolicy} from './limits-guard-live.mjs'
 import {visit} from './limits-live.mjs'
 import {outcome} from './limits-privacy.mjs'
@@ -147,7 +147,7 @@ test('V2 a prompt error is preserved, even when a window closes',async()=>{
   const failure=Error('cancelled'),open=signin(),gone=signin(),refused=signin()
   assert.equal(await open.run(()=>{throw failure}),failure)
   const error=await gone.run(()=>{gone.shut();throw failure})
-  check(error,'INTERRUPTED')
+  check(error,'INTERNAL','A',undefined,['INTERRUPTED A'])
   assert.equal(error.cause,failure)
   const stop=await refused.run(()=>{refused.shut();throw new Refusal('HIS_CLICK')})
   assert.deepEqual([stop.code,stop.letter,stop.status,stop.later.map(x=>x.code+' '+x.letter)],
@@ -181,20 +181,49 @@ test('V4 a renewal prompt stop survives translation inside the account check',as
   check(await control.run(),'ACCOUNT','B')
 })
 
-test('V5 a close needs no particular browser wording, even inside INTERNAL',async()=>{
-  for(const failure of [Error(closed),Error(detached),Error('other'),new Refusal('INTERNAL','A')]) {
+// Only the browser's own two sentences are a closed window's word. Anything else with no code of
+// its own stays on the line as INTERNAL, before the closed window.
+const wrap=error=>withLater(error,[],'A')
+test('V5 the browser’s two closing sentences are left to the closed window, also inside INTERNAL',async()=>{
+  for(const failure of [Error(closed),Error(detached),wrap(Error(closed)),wrap(wrap(Error(detached)))]) {
     const s=signin()
     s.leave=()=>{s.shut();throw failure}
     const error=await s.run()
     check(error,'INTERRUPTED')
     assert.equal(error.cause,failure)
+    const tripped=signin()
+    tripped.leave=()=>{tripped.shut();tripped.trip();throw failure}
+    check(await tripped.run(),'UNROUTED','A','FAILED')
+  }
+})
+test('V5b any other wording, or none, keeps INTERNAL on the line',async()=>{
+  for(const failure of [Error('other'),new Refusal('INTERNAL','A'),wrap(Error('other')),'text',undefined,
+    Object.assign(new Refusal('INTERNAL','A'),{message:closed})]) {
+    const s=signin()
+    s.leave=()=>{s.shut();throw failure}
+    const error=await s.run()
+    check(error,'INTERNAL','A',undefined,['INTERRUPTED A'])
+    assert.equal(error.cause,failure)
+    assert.deepEqual(s.store.get('signins'),s.saved)
+    const tripped=signin()
+    tripped.leave=()=>{tripped.shut();tripped.trip();throw failure}
+    check(await tripped.run(),'UNROUTED','A','FAILED',['INTERNAL A'])
   }
 })
 
-test('V6 a failure carried by INTERNAL appears once',async()=>{
-  const s=signin(),later=[Object.assign(new Refusal('REQUEST_UNCERTAIN','A'),{status:'FAILED'})]
-  s.leave=()=>{s.shut();s.trip('REQUEST_UNCERTAIN');throw Object.assign(new Refusal('INTERNAL','A'),{later})}
-  check(await s.run(),'REQUEST_UNCERTAIN','A','FAILED')
+// Build the failure as limits-guard-live.mjs · ask does: a read that threw, then a drain that failed too.
+const uncertain=()=>{throw Object.assign(new Refusal('REQUEST_UNCERTAIN','A'),{status:'FAILED'})}
+test('V6 a drain failure after a closed read appears once, another wording keeps INTERNAL',async()=>{
+  for(const [wording,later] of [[closed,[]],[detached,[]],['other',['INTERNAL A']]]) {
+    const s=signin(),failure=await followedBy(()=>{throw Error(wording)},uncertain,'A').catch(e=>e)
+    assert.deepEqual([failure.code,failure.later.map(x=>x.code)],['INTERNAL',['REQUEST_UNCERTAIN']])
+    s.leave=()=>{s.shut();s.trip('REQUEST_UNCERTAIN');throw failure}
+    check(await s.run(),'REQUEST_UNCERTAIN','A','FAILED',later)
+  }
+  // A failed status the stop carried is never lost to the plain INTERNAL of the same letter.
+  const s=signin(),failure=await followedBy(()=>{throw Error('other')},()=>{throw Error('drain')},'A').catch(e=>e)
+  s.leave=()=>{s.shut();throw failure}
+  check(await s.run(),'INTERNAL','A','FAILED',['INTERRUPTED A'])
 })
 
 test('V7 first trip, then the command failure, then its other failures',async()=>{
@@ -262,6 +291,120 @@ test('V11 after a prompt a mismatch survives, each closed window has its own let
   check(await two(null,({A,B})=>{A.shut();B.shut();throw Error(closed)}),'INTERRUPTED','A',undefined,['INTERRUPTED B'])
   check(await two(null,({B})=>{B.shut();throw Error(closed)}),'INTERRUPTED','B')
   check(await two(null,({A,B})=>{A.shut();B.trip();mismatch()}),'UNROUTED','B','FAILED',['BINDING_MISMATCH B','INTERRUPTED A'])
+})
+
+test('V12 a save the disk refuses is still named when the window was closed too',async()=>{
+  for(const gone of [false,true]) {
+    const s=signin(),put=s.store.put,failure=Error('EPERM: rename')
+    s.store.put=(key,value)=>{if(key==='signins') throw failure;put(key,value)}
+    s.leave=()=>{if(gone) s.shut()}
+    const error=await s.run()
+    if(gone) {
+      check(error,'INTERNAL','A',undefined,['INTERRUPTED A'])
+      assert.equal(error.cause,failure)
+    } else assert.equal(error,failure)
+    assert.deepEqual(s.store.get('signins'),s.saved)
+  }
+})
+
+// As `two`, but B's window fails to open for its assisted sign-in. No handle exists to answer for it.
+async function opening(failure,act) {
+  const w=prepare(sample()),key=addressKey(w),windows={}
+  const stamp=a=>fingerprint([key,a,pair(a).directory,undefined])
+  const prior={A:{maker:stamp('A'),data:stamp('A')},B:{maker:stamp('B')}}
+  w.store.put('signins',prior)
+  w.store.put('lookAddress',key)
+  w.store.put('cBefore',{settings:beforeKey(complete(w)),added:false})
+  let tried=0
+  const open=(a,options)=>{
+    if(a==='A') return (windows.A=windowFor(w,a,options,[])).handle
+    tried++
+    act?.(windows.A)
+    throw failure
+  }
+  const error=await visit(w,new Map(),'observe','B',open,()=>assert.fail('prompted'),['--signin']).catch(e=>e)
+  assert.equal(tried,1)
+  assert.deepEqual(w.store.get('signins'),prior)
+  return error
+}
+test('V13 a window that fails to open is named under its own letter, whatever the wording',async()=>{
+  const raw=Error('browserContext.route: Target page, context or browser has been closed')
+  assert.equal(await opening(raw),raw,'control: with A sound the very same error comes out')
+  for(const failure of [raw,Error('other'),new Refusal('INTERNAL')]) {
+    check(await opening(failure,A=>A.shut()),'INTERNAL','B',undefined,['INTERRUPTED A'])
+    check(await opening(failure,A=>A.trip()),'UNROUTED','A','FAILED',['INTERNAL B'])
+  }
+  const tripped=Object.assign(new Refusal('UNROUTED','B'),{status:'FAILED'})
+  check(await opening(tripped,A=>A.shut()),'UNROUTED','B','FAILED',['INTERRUPTED A'])
+})
+
+// The real process entry and printer, cut from the file as 6a10 cuts them. A visit command opens A
+// and throws `stop`. Any other command opens A and meets `stop` at its first account check.
+// `closing` runs while the command closes A: it returns a guard's code or throws a close error.
+async function printed(stop,closing,words=['signin','A']) {
+  const src=readFileSync(new URL('./limits-live.mjs',import.meta.url),'utf8')
+  const body=src.slice(src.indexOf('async function command(argv)'),src.indexOf('// 6b records'))
+    .replaceAll('await import(','await fixture(').replace('if(import.meta.main)','if(true)')
+    .replace('Promise.resolve().then(()=>command','return Promise.resolve().then(()=>command')
+  const lines=[],process={argv:['node','test',...words]},noop=()=>{}
+  let code
+  const io={signinOption:noop,profileIO:noop,session(){throw stop}}
+  const handle={letter:'A',failed:()=>code,async close(){
+    await Promise.resolve()
+    code=closing?.()
+  }}
+  await runInNewContext('(async()=>{'+body+'})()',{
+    process,need,Refusal,after,outcome,log:line=>lines.push(line),personalSteps:['signin'],visits:['signin'],
+    practiceStore:()=>({get:noop}),diskInputs:noop,liveIO:(_,profiles)=>Object.assign(io,{profiles}),
+    profileAt:(_,a)=>io.profiles.get(a),profileFolder:noop,localRemoval:()=>({}),waitForOwner:noop,
+    current:noop,openWork:noop,fixture:()=>({openProfile:()=>handle}),
+    async visit(_,profiles,op,a,open) {
+      await open(a)
+      if(stop) throw stop
+    }
+  })
+  return [...lines,process.exitCode]
+}
+const row=(status,code,letter='A')=>status+' '+code+' '+letter+' 0 results/'
+const retry='STOPPED DATA_SIGNIN_NEEDED A — run the same command with --signin.'
+const needsData=()=>Object.assign(new Refusal('DATA_SIGNIN_NEEDED','A'),{status:'STOPPED'})
+const shutWindow=a=>new Refusal('INTERRUPTED',a)
+
+test('P1 an instruction to retry is printed only on a line that stands alone',async()=>{
+  assert.deepEqual(await printed(needsData()),[retry,1],'control: alone, it is printed')
+  const beside=[row('FAILED','UNROUTED'),row('STOPPED','DATA_SIGNIN_NEEDED'),1]
+  assert.deepEqual(await printed(needsData(),()=>'UNROUTED'),beside)
+  assert.deepEqual(await printed(Object.freeze(needsData()),()=>'UNROUTED'),beside)
+  assert.deepEqual(await printed(needsData(),()=>{throw Error('private')}),
+    [row('FAILED','INTERNAL'),row('STOPPED','DATA_SIGNIN_NEEDED'),1])
+  assert.deepEqual(await printed(Object.assign(needsData(),{later:[shutWindow('B')]})),
+    [row('STOPPED','DATA_SIGNIN_NEEDED'),row('STOPPED','INTERRUPTED','B'),1])
+  assert.deepEqual(await printed(new Refusal('LOOK_BOX','A'),()=>'UNROUTED'),
+    [row('FAILED','UNROUTED'),row('STOPPED','LOOK_BOX'),1],'a plain stop keeps its own line after what closing found')
+})
+
+test('P2 in the commands that only read, each further line keeps its own status',async()=>{
+  assert.deepEqual(await printed(Object.assign(shutWindow('A'),{later:[shutWindow('B')]})),
+    [row('STOPPED','INTERRUPTED'),row('STOPPED','INTERRUPTED','B'),1])
+  assert.deepEqual(await printed(Object.assign(new Refusal('UNEXPLAINED_DIFFERENCE','A'),{later:[shutWindow('A')]})),
+    [row('STOPPED','UNEXPLAINED_DIFFERENCE'),row('STOPPED','INTERRUPTED'),1])
+  const failed=(code,a)=>Object.assign(new Refusal(code,a),{status:'FAILED'})
+  assert.deepEqual(await printed(Object.assign(failed('UNROUTED','A'),
+    {later:[new Refusal('UNEXPLAINED_DIFFERENCE','A'),failed('INTERNAL','A'),shutWindow('B')]})),
+    [row('FAILED','UNROUTED'),row('STOPPED','UNEXPLAINED_DIFFERENCE'),row('FAILED','INTERNAL'),row('STOPPED','INTERRUPTED','B'),1])
+  // The line of V13, as he would read it.
+  const stop=await opening(Error(closed),A=>A.shut())
+  assert.deepEqual(await printed(stop,null,['signin','B']),[row('STOPPED','INTERNAL','B'),row('STOPPED','INTERRUPTED'),1])
+})
+
+test('P3 the commands that act keep FAILED on every further line and lose only the retry beside another line',async()=>{
+  const act=['readings']
+  assert.deepEqual(await printed(Object.assign(new Refusal('TARGET','A'),{later:[shutWindow('B'),new Refusal('ROW','A')]}),null,act),
+    [row('STOPPED','TARGET'),row('FAILED','INTERRUPTED','B'),row('FAILED','ROW'),1])
+  assert.deepEqual(await printed(needsData(),null,act),[retry,1])
+  assert.deepEqual(await printed(needsData(),()=>'UNROUTED',act),[row('FAILED','UNROUTED'),row('STOPPED','DATA_SIGNIN_NEEDED'),1])
+  assert.deepEqual(await printed(Object.assign(needsData(),{later:[new Refusal('ROW','A')]}),null,act),
+    [row('STOPPED','DATA_SIGNIN_NEEDED'),row('FAILED','ROW'),1])
 })
 
 // Use the real process entry and printer, with the same isolation as 6a10.

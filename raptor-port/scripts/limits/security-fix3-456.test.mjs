@@ -6,6 +6,7 @@ import {registerHooks} from 'node:module'
 import {url} from './fixtures.mjs'
 import {Refusal} from './limits-lib.mjs'
 import {structure} from './limits-guard.mjs'
+import {approvedTexts} from './limits-approved.mjs'
 
 // --- X1 (low). limits-live.mjs · visit · inWindow reads the guard's LAST reason. After the guard
 // fails (reason UNROUTED, its window closing), a WebSocket the page opens before the close lands
@@ -80,11 +81,11 @@ test('X1 a guard failure on A stays a failure when the page opens a socket befor
     'the guard failed and closed A itself, but the stop reads '+error.code+' (the guard\'s reason became '+after+')')
 })
 
-// --- X2 (low, a test gap). limits-guard.mjs · approvedParts refuses a declaration out of the table's
-// order or repeated (`index<=lastIndex`). Nothing in the suite holds that rule: with it reduced to
-// `index<0`, limits-approved and every reader proof stay green. This test holds it.
+// X2 isolates the order check. Both declarations keep their approved text, so the swap
+// must fail with the original table and pass when the table follows the same order.
 test('X2 two whole declarations swapped keep their fingerprints and are still refused',()=>{
-  const source=readFileSync(new URL('./limits-guard-live.mjs',import.meta.url),'utf8')
+  // LF first: on a Windows checkout a cut after `}` would otherwise split a line ending and change a fingerprint.
+  const source=readFileSync(new URL('./limits-guard-live.mjs',import.meta.url),'utf8').replaceAll('\r\n','\n')
   const a=source.indexOf('\nconst sessions=new WeakMap()'),b=source.indexOf('\nfunction profile(io,letter)')
   const c=source.indexOf('\nexport function profileAt(')
   assert.ok(a>0&&b>a&&c>b)
@@ -94,4 +95,10 @@ test('X2 two whole declarations swapped keep their fingerprints and are still re
   assert.equal(swapped.length,source.length)
   assert.deepEqual(structure('limits-guard-live.mjs',swapped,null),[],'control: the lists alone pass the swap')
   assert.notDeepEqual(structure('limits-guard-live.mjs',swapped),[],'a reordered file passed the approved table')
+  // Control: only the order refuses it. The same table with just these two entries exchanged accepts the swap.
+  const table=approvedTexts['limits-guard-live.mjs'],keys=Object.keys(table),at=keys.indexOf('sessions')
+  assert.deepEqual(keys.slice(at,at+2),['sessions','profile'])
+  keys.splice(at,2,'profile','sessions')
+  assert.deepEqual(structure('limits-guard-live.mjs',swapped,Object.fromEntries(keys.map(k=>[k,table[k]]))),[],
+    'control: with the two entries exchanged the swapped file passes')
 })

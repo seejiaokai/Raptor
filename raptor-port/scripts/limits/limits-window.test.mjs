@@ -186,7 +186,7 @@ const windowsHook=registerHooks({load(u,c,next){
     'arrivals.push([actor, req.method, address]);if(address===options.picture) return options.hold(res)')
   insert('if (options.expired && name === options.expired)',
     'if (options.expire?.(actor,name) || options.expired && name === options.expired)')
-  insert('const handle=keepProfile(src,a,c,g)','optionsForRun.opened?.(a,g);const handle=keepProfile(src,a,c,g)')
+  insert('const handle=keepProfile(src,a,c,g)','await optionsForRun.opened?.(a,g,c);const handle=keepProfile(src,a,c,g)')
   insert('await new Promise(r => setTimeout(r, 600))',
     "await new Promise(r => setTimeout(r, 600));await options.prompt?.(letter)")
   return {...result,source:source+'\nexport {chain,revise,fullFields}'}
@@ -379,4 +379,17 @@ test('W18 quiet close mid-command with '+wording,{timeout:60000},async t=>{
   }
   const error=await stopped(()=>run('observe','B'),'INTERRUPTED','A')
   assert.equal(error.cause,failure)
+})
+
+test('W19 A closed while B opens, in the browser’s own words',{timeout:60000},async t=>{
+  const {open,options,stopped,run}=await setupWindows(t,'B')
+  let wording
+  options.opened=async(a,g,c)=>{
+    if(a!=='B') return
+    await open.admin().context.close()
+    await c.close()
+    await c.newPage().catch(error=>{wording=error.message;throw error})
+  }
+  await stopped(()=>run('observe','B'),'INTERNAL','B',undefined,[['INTERRUPTED','A',undefined]])
+  assert.match(wording,/has been closed/)
 })
