@@ -2856,6 +2856,12 @@ under them: the pinned row would show its first columns' dates over the wrong co
 its own showing step (it moves nothing). **To do:** see it on screen first (reduce motion on, a wide grid, scroll
 sideways, then down until the row pins); if it shows, exempt the two sideways-follow animations the same way — they
 move the row with the finger, which is not the motion the setting is for. **Place:** with the Leave War's next batch.
+**SEEN ON SCREEN, 20 Dec 26 (chat 491), on the Leave War:** in desktop Chromium, scrolled to February with the row pinned,
+the column of Tue 10 Feb stands under "FRI 23" (January) with reduce motion on and under "TUE 10" with it off; at a phone's
+402 width it stands under "TUE 06" with it on and "TUE 10" with it off. A person bidding there would pick a day by the wrong
+date, though the window that opens names the right one. `main` holds the same rules, so it is live. Quals' heading carries
+the same code and is not yet looked at. The fix stays as above. Any browser test that sets reduced motion
+(`e2e/leavewar-blocked.spec.ts` does) takes its pictures with the wrong dates until then.
 
 ### [TOPBAR-BAND-ANCHOR] On a scrolled desktop page the "Not saved" band covers the page's first 36px (8 Nov 26)
 

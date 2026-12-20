@@ -2111,3 +2111,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The phone drawing had been made where the system letters were missing, so it fell back to another font; the desktop drawing had not. The build then read 4 to 10 pixels off on the phone alone. The first guess (the test's phone emulation) was wrong and cost a run; forcing the drawing's font on made every box land within 2 pixels.
 **Suggested improvement:** In the mock-up guide, have each drawing's measurements file record the font actually drawn (name and device set-up), and have the drawing check compare in that font, with movement checks kept in the device's own.
 **Principle:** A measurement is only comparable with another taken under the same conditions, so record the conditions beside the numbers.
+
+### Observation 1581: A builder told to run every test that touches a shared file spent most of its hour testing
+
+**Status:** OPEN
+**Date:** 20 Dec 26
+**Session context:** Chat 491, a small change to a window's shared close, built by another model from a work order
+**Skill:** writing-plans
+**Type:** open-source
+**Phase/Area:** the checks a work order asks the builder to run
+
+**Issue:** The order asked for every changed test and "every other test that closes a window or reaches" two shared files, one file a process, two at a time. The code was done in 30 minutes; the sweep took another 75, over 230 files, and found one red that an earlier stage had made. The full run that follows repeats all of it.
+**Suggested improvement:** In a work order, name the changed tests and the few that decide the risk, and leave the wide sweep to the full run. If the full run cannot come soon, say so and let the host run the sweep, split across several processes.
+**Principle:** Ask a builder for the tests that could change its next step; leave the proof that nothing else broke to the one run that covers everything.
