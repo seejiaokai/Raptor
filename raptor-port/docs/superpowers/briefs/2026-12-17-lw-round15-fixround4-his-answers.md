@@ -162,3 +162,15 @@ press reads "Ranger is already posted out from 20 Jul."; C nothing is shown.
   choice, and where the posting's day has come but the app has not run it yet (pressing then runs it); "Undo post out" stays as it is.
 - **His answer, 20 Dec 26:** *"Q1 as recommended"* — A.
   - **Told with it:** his remark stays in the box and is saved by the window's close or by a change that goes through; Post in works the same way; no words are added.
+
+### Question 2 — Refuse is pressed, but the remark can't be saved on one of the days: do half, or nothing?
+
+Put to him as: Ranger (member) has approved LL on Mon 20 Jul and a pending LL on Tue 21 Jul; the saved copy of the week of 20 Jul is damaged; Saber (admin) drags both days,
+types "Private" and presses Refuse. Today Tuesday is refused with "Private", Monday gets nothing and a passing note wrongly says "Nothing was saved". A (recommended) nothing is
+done, the grey "Blocked:" note names the week, his words stay in the box; B Tuesday is refused with the remark and a line says Monday's was not saved.
+
+- He asked: *"Q2 blocked was due to?"* — told: the app could not read its saved copy of that week (a save cut off half way; very rare; damaged on purpose for the pictures);
+  Monday is approved leave, on the Inputs page and the schedule too, so the app changes nothing there; Tuesday is only a bid, kept in the Leave War alone; later, someone else
+  changing the same days first is a second cause, the note giving that reason.
+- **His answer, 21 Dec 26:** *"A"*.
+  - **Told with it:** to refuse Tuesday he clears the remark and presses Refuse again, or drags Tuesday alone (both checked); the catch is that one more step.
