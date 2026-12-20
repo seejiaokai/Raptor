@@ -7332,7 +7332,7 @@ placed it, the actions row, Remarks and Document, Duration, the leave buttons, t
 Auto-approve), and the head names the act, "Cinch  Post out" / "Cinch  Post in" (`.po-act`), the day only in its date
 box (D1462 narrowed for these sheets; lesson 105). Order down the sheet: the chips (equal; one row at a desk, two to a
 line at ≤520px), "PO from" (label over box, the box half the width — the other half is the Transfer step's "To
-squadron"), the one line on a strip (`.po-line`), an amber line (the last admin, D306, just above the button), the
+squadron"), the one line on a strip (`.po-line`), an amber line (the last admin, D4280, just above the button), the
 button — "Post out" / "Post in" in the app's main-button blue (`.dchip.po-main`; his 18 Aug 26 grey hatched chip set
 aside, D2653 b), a refusal's reason under it. An existing posting's foot holds "Undo post out" / "Undo post in" alone,
 design A (D2732 Q1): Move's grey chip with the top bar's Undo arrow in teal, "(PO)"/"(PI)" dropped. The "Delete Cinch?"
@@ -7406,7 +7406,7 @@ the accounts — and carries every action on him** (D309, D310). Blocks, top to 
     him — the add form's roster picker is gone);
   - then **Archive** `#accEdArchive` — ONE tap (D322): archived, his sign-in suspended, his welcome note cleared; on the
     Leave War "posted out from today", his past kept (D323 — `leavewar/sync.ts archivePerson`); refused for yourself, a
-    placeholder, a deleted man, or the last admin who can sign in (D306's rule), with the reason; the message says "his
+    placeholder, a deleted man, or the last admin who can sign in (D4280's rule), with the reason; the message says "his
     sign-in is suspended" only when he has one (Fable 4.7) and names a posting it replaced ("…his posting out on 14 Oct
     (Delete) is replaced");
   - **Delete** `#accEdDel` — two taps, "Tap again to delete <cs>", the line "Goes: his account, his Quals row, every day
