@@ -27,7 +27,8 @@ import { EventSheet } from '../leavewar/ui/EventSheet'
 import { ManningSheet } from '../leavewar/ui/ManningSheet'
 import { OpenDatesSheet } from '../leavewar/ui/OpenDatesSheet'
 import { ReqNameForm } from '../leavewar/ui/ReqNameForm'
-import { globalUndo, globalRedo } from '../undo/timeline'
+import { _timelineEntries, globalUndo, globalRedo } from '../undo/timeline'
+import { rowDocIds } from '../state/docs'
 import type { UndoEntry } from '../undo/types'
 import { _snapView } from '../state/undo-wire'
 import { commitSetDayApproved } from '../state/sched-commit'
@@ -41,7 +42,8 @@ import { roleOf } from '../state/perms'
 import { PEOPLE } from '../engine/people'
 import { homeOn, todayIso } from '../state/units'
 import { setWarSheetsProbe, UNSAID, warSheetCounts } from '../state/guard'
-import { setConflictChecker } from '../command'
+import { tapClock } from '../leavewar/ui/secondtap'
+import { activeEnvelope, setConflictChecker } from '../command'
 import { getState as lwState, createWar, loadWars, rawState, grantOil, grantTo, awardsOnDay, setBidState, setBidStates, setCell, setTypedBalance, holidayAdd, selectWar } from '../leavewar/state/store'
 import { dayFacts, holidaysIn } from '../leavewar/sync'
 import { makeWar } from '../leavewar/engine'
@@ -767,7 +769,7 @@ describe('Undo landing in another period with a form open (D3413)', () => {
     expect([panel(), hasAward(), war()]).toEqual([null, false, 'y2027'])
   })
 
-  it('D4005 Selected days closes by the restore without writing draft remarks into an existing bid', async () => {
+  it('D4005 Selected days asks before the restore closes it without writing draft remarks into an existing bid', async () => {
     await app('hunter')
     await goLeaveWar()
     const pid = man()
@@ -776,9 +778,16 @@ describe('Undo landing in another period with a form open (D3413)', () => {
     await pickDays(pid)
     await twoBoxes(false)
     await press(tid('sel-portion-am'))
-    // Only Duration counts. The panel's own close would save the remark to the bid.
+    // D4005. Its own close keeps the remark. Undo would lose it as well as Duration.
     expect(warSheetCounts().map(c => c.boxes)).toEqual([1])
+    const n = _timelineEntries().length
     await press($('#undoBtn'))
+    asked($('#undoBtn'))
+    await press(tid('discard-stay'))
+    expect([war(), hasAward(), remarks()?.value]).toEqual(['y2026', true, 'Family trip'])
+    await press($('#undoBtn'))
+    await press(tid('discard-go'))
+    expect(_timelineEntries()).toHaveLength(n)
     expect([card(), panel(), war(), hasAward()]).toEqual([null, null, 'y2027', false])
     const bid = rawState().wars.find(w => w.period.id === 'y2026')!.recs[pid]?.['2026-07-20']?.find(r => r.kind === 'request')
     expect(bid?.kind).toBe('request')
@@ -905,6 +914,128 @@ describe('G1-fix2 item 7 — a bell line about the other war of his own squadron
     const n = line(PID.hunter, 'u142', { k: 'lw', c: 'LL', a: '2026-08-03', b: '2026-08-03', d: 'approved' }, { name: 'Your leave', day: '2026-08-03' })
     await tapLine(n)
     expect([card(), war()]).toEqual([null, 'y2026'])
+  })
+})
+
+describe('D4240 Selected days keeps the words before leaving the period', () => {
+  it('N18 D4276 a replacement drag gives one passing note and no stale draft', async () => {
+    await openGrid()
+    const pid = man()
+    await doing(() => { expect(setCell(pid, '2026-07-20', 'LL', { remarks: 'Old' })).toBe(true) })
+    await pickDays(pid)
+    await twoBoxes(false)
+    const notes = toastCount(), n = _timelineEntries().length
+    setConflictChecker(() => activeEnvelope()?.type === 'lw.reqmeta' ? 'conflict' : null)
+    try { await pickDays(pid, '2026-07-22', '2026-07-23') } finally { setConflictChecker(null) }
+    expect(toastsSince(notes)).toEqual([expect.stringMatching(/^Blocked: .*Your remark wasn’t saved\.$/)])
+    expect(remarks()?.value).toBe('')
+    expect(tid('sel-blocked')).toBeNull()
+    expect(_timelineEntries()).toHaveLength(n)
+    expect(rawState().wars.find(w => w.period.id === 'y2026')!.recs[pid]?.['2026-07-20']?.find(r => r.kind === 'request')?.remarks).toBe('Old')
+  })
+
+  it('D4276 a bell link cannot spend a View refusal, even after Discard', async () => {
+    await openGrid()
+    const pid = man()
+    await doing(() => { expect(setCell(pid, '2026-07-20', 'LL', { remarks: 'Old' })).toBe(true) })
+    await pickDays(pid)
+    await twoBoxes(false)
+    await press(panel()!.querySelector('.bp-grant'))
+    await typeIn('[data-testid="sel-oil-why"]', 'Extra shift')
+    await typeIn('[data-testid="sel-oil-given-by"]', 'Duty lead')
+    const clock = vi.spyOn(tapClock, 'now').mockReturnValue(0)
+    const notice = otherWarLine()
+    const n = _timelineEntries().length
+    let attempts = 0
+    setConflictChecker(() => {
+      if (activeEnvelope()?.type !== 'lw.reqmeta') return null
+      attempts++
+      return 'conflict'
+    })
+    try {
+      await pickPeriod('y2027')
+      await press(tid('discard-go'))
+      expect(war()).toBe('y2026')
+      expect(tid('sel-blocked')?.textContent).toContain('Choose that period again')
+      clock.mockReturnValue(600)
+      await tapLine(notice)
+      await press(tid('discard-go'))
+      expect([war(), remarks()?.value, isUnread(notice)]).toEqual(['y2026', 'Family trip', true])
+      expect(tid('sel-blocked')?.textContent).toContain('Tap it again to go there without saving it.')
+      clock.mockReturnValue(1200)
+      await tapLine(notice)
+      await press(tid('discard-go'))
+      expect([war(), panel(), isUnread(notice)]).toEqual(['y2027', null, false])
+      expect(attempts).toBe(2)
+      expect(_timelineEntries()).toHaveLength(n)
+    } finally { clock.mockRestore(); setConflictChecker(null) }
+  })
+
+  it.each([
+    ['T-B8 View', false, false, false],
+    ['T-B9 Create', true, false, false],
+    ['D4276 View when the final save refuses', false, true, false],
+    ['D4276 Create when the final save refuses', true, true, false],
+    ['D4276 Create after Discard when the final save refuses', true, true, true],
+  ] as const)('%s', async (_, create, refuse, ask) => {
+    await openGrid()
+    const pid = man()
+    const day = '2026-07-20'
+    await doing(() => { expect(setCell(pid, day, 'LL', { remarks: 'Old' })).toBe(true) })
+    await pickDays(pid)
+    await twoBoxes(false)
+    await press(tid('sel-till'))
+    expect(warSheetCounts().map(c => c.boxes)).toEqual([0])
+    if (ask) {
+      await press(panel()!.querySelector('.bp-grant'))
+      await typeIn('[data-testid="sel-oil-why"]', 'Extra shift')
+      await typeIn('[data-testid="sel-oil-given-by"]', 'Duty lead')
+    }
+    if (create) {
+      await act(async () => { askNewWar({ from: '2028-01-01', to: '2028-12-31' }) })
+      await settle()
+    }
+    const n = _timelineEntries().length
+    const notes = toastCount()
+    let refused = 0
+    if (refuse) setConflictChecker(() => {
+      if (activeEnvelope()?.type !== 'lw.reqmeta') return null
+      refused++
+      return 'Words changed elsewhere'
+    })
+    const clock = vi.spyOn(tapClock, 'now').mockReturnValue(0)
+    const leave = async () => {
+      if (create) await press(tid('war-create'))
+      else await pickPeriod('y2027')
+      if (ask) await press(tid('discard-go'))
+    }
+    try {
+      await leave()
+      if (refuse) {
+        expect([war(), remarks()?.value, !!tid('war-sheet')]).toEqual(['y2026', 'Family trip', create])
+        expect(tid('sel-till')).toHaveProperty('checked', false)
+        expect(_timelineEntries()).toHaveLength(n)
+        expect(rawState().wars.some(w => w.period.start === '2028-01-01')).toBe(false)
+        const note = tid('sel-blocked')!.textContent!
+        expect(note).toContain(create ? 'Press Create again to create the period' : 'Choose that period again to leave')
+        expect(toastsSince(notes)).toEqual(create ? [note] : [])
+        clock.mockReturnValue(600)
+        await leave()
+      }
+    } finally { clock.mockRestore(); setConflictChecker(null) }
+    expect([card(), panel(), tid('war-sheet')]).toEqual([null, null, null])
+    expect(lwState().period.start).toBe(create ? '2028-01-01' : '2027-01-01')
+    const bid = rawState().wars.find(w => w.period.id === 'y2026')!.recs[pid]?.[day]?.find(r => r.kind === 'request')!
+    expect([bid.remarks, bid.till, rowDocIds(bid)]).toEqual(refuse ? ['Old', undefined, []] : ['Family trip', false, []])
+    expect(refused).toBe(Number(refuse))
+    expect(_timelineEntries().slice(n).map(e => e.type)).toEqual([
+      ...refuse ? [] : ['lw.reqmeta'],
+      ...create ? ['lw.edit'] : [],
+    ])
+    if (refuse) {
+      expect(tid('sel-note')).toBeNull()
+      expect(toastsSince(notes)).toEqual(create ? [expect.stringContaining('Press Create again')] : [])
+    }
   })
 })
 
@@ -1497,6 +1628,33 @@ describe('G1-fix3 item 3 — a bell line about the other war, tapped from anothe
     expect(card(), 'one press, one question').toBeNull()
     expect([CURPAGE, war(), remarks()?.value, !!$('#inLookWeeks'), isUnread(n)]).toEqual(['inputs', 'y2026', 'Family trip', true, true])
   })
+  it('D4240 Discard for the page alone keeps the hidden bid edits before the bell changes period', async () => {
+    await openGrid(julyPeriods())
+    const pid = man()
+    const day = '2026-07-20'
+    await doing(() => { expect(setCell(pid, day, 'LL', { remarks: 'Old' })).toBe(true) })
+    await pickDays(pid)
+    await twoBoxes(false)
+    await press(tid('sel-till'))
+    await openAddForm()
+    await typeIn('#accAddCs', 'Bandit')
+    await typeIn('#accAddIni', 'BK')
+    const n = _timelineEntries().length
+    const notice = otherWarLine()
+    await tapLine(notice)
+    expect(cardSub()).toBe('Add a person')
+    await press(tid('discard-stay'))
+    expect([war(), remarks()?.value, addCs()]).toEqual(['y2026', 'Family trip', 'Bandit'])
+    expect(_timelineEntries()).toHaveLength(n)
+    await tapLine(notice)
+    await press(tid('discard-go'))
+    await settle()
+    expect([card(), CURPAGE, war(), panel(), addCs()]).toEqual([null, 'leavewar', 'y2027', null, null])
+    const bid = rawState().wars.find(w => w.period.id === 'y2026')!.recs[pid]?.[day]?.find(r => r.kind === 'request')!
+    expect([bid.remarks, bid.till, rowDocIds(bid)]).toEqual(['Family trip', false, []])
+    expect(_timelineEntries().slice(n).map(e => e.type)).toEqual(['lw.reqmeta'])
+  })
+
   it('PIN — only the page\'s form at two boxes (the panel at one): one card naming "Add a person"; Discard — JAN – DEC 27, the panel gone as one box always went', async () => {
     await typedPanel(false, julyPeriods())
     await openAddForm()

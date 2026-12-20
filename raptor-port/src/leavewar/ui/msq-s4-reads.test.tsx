@@ -7,6 +7,8 @@ import type { ReactNode } from 'react'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getState, grantOilDays, setCell, setPostIn, setPostOut } from '../state/store'
+import { stashDrop, stashPut } from '../../engine/weekstash'
+import { leaveInputAt } from '../sync'
 import { Matrix } from './Matrix'
 import { PostInSheet, PostOutSheet } from './BidPicker'
 import { SelectSheet } from './SelectSheet'
@@ -36,7 +38,7 @@ const postOutVia = (outcome: 'delete' | 'overseas') => {
 /* ── the doors the three cut browser tests' state is still reached by (the coordinator's question): an admin's tap on a gone
    day that already holds an entry opens the one-day window, Auto-approve and all (D1722, D1725) ── */
 describe('the cut tests\' state is still reachable (Opus proof 1, Fable B)', () => {
-  it('R3b: a Delete posting, an award on the day after: the one-day window opens with Auto-approve, LL is kept pending with the reason', () => {
+  it('R3b: a Delete posting, an award on the day after: the one-day window opens with Auto-approve, LL lands approved before Delete runs (D4242)', () => {
     signInAs('hunter')
     expect(setPostOut(PID.cinch, PO, 'delete')).toBe(true)
     expect(grantOilDays([{ personId: PID.cinch, date: AFTER }], 1, { note: 'x' })).toBeNull()
@@ -45,7 +47,9 @@ describe('the cut tests\' state is still reachable (Opus proof 1, Fable B)', () 
     expect(screen.queryByTestId('postout-sheet'), 'not the posting sheet').toBeNull()
     expect(screen.getByTestId('bid-approve-tick').getAttribute('aria-checked')).toBe('true')
     tapLL()
-    expect(document.body.textContent).toMatch(/kept pending — He posts out on 14 Dec: refuse or delete it/)
+    expect(document.body.textContent).not.toMatch(/kept pending/)
+    expect(reqsOn(PID.cinch, AFTER)).toEqual([])
+    expect(leaveInputAt(PID.cinch, AFTER, 'LL')).toBeTruthy()
   })
   it('D1541: an Overseas posting, an award on the day after: LL lands approved, nothing kept pending', () => {
     signInAs('hunter')
@@ -67,7 +71,7 @@ describe('the cut tests\' state is still reachable (Opus proof 1, Fable B)', () 
     expect(screen.getByTestId('bid-picker')).toBeTruthy()
     expect(screen.getByTestId('bid-actions')).toBeTruthy()
   })
-  it('R3b and R3c-2 by a bid already there: Delete posting ahead, Auto-approve on, the lit leave pressed — kept pending, said; closed and opened again, not said again', () => {
+  it('R3b and R3c-2 by a bid already there: Delete posting ahead, Auto-approve on, the lit leave pressed — approved with no pending note, even on reopening (D4242)', () => {
     signInAs('hunter')
     expect(setCell(PID.cinch, AFTER2, 'LL')).toBe(true)
     render(<Matrix />)
@@ -78,9 +82,10 @@ describe('the cut tests\' state is still reachable (Opus proof 1, Fable B)', () 
     if (tick.getAttribute('aria-checked') !== 'true') fireEvent.click(tick)
     fireEvent.click(within(s).getByTestId('bid-LL'))
     if (screen.queryByText(/Tap the same leave again/)) fireEvent.click(within(s).getByTestId('bid-LL'))
-    expect(screen.getByText(/kept pending — He posts out on 14 Dec: refuse or delete it/)).toBeTruthy()
-    expect(screen.getByTestId('bid-picker'), 'the window stays').toBeTruthy()
-    fireEvent.click(screen.getByTestId('bid-cancel'))
+    expect(screen.queryByText(/kept pending/)).toBeNull()
+    expect(reqsOn(PID.cinch, AFTER2)).toEqual([])
+    expect(leaveInputAt(PID.cinch, AFTER2, 'LL')).toBeTruthy()
+    expect(screen.queryByTestId('bid-picker'), 'the approval closes the window').toBeNull()
     fireEvent.click(screen.getByTestId(`cell-${PID.cinch}-${AFTER2}`))
     expect(screen.getByTestId('bid-picker')).toBeTruthy()
     expect(screen.queryByText(/kept pending/)).toBeNull()
@@ -139,7 +144,7 @@ describe('drag window: a leave note does not stand on the posting', () => {
     expect(screen.getByTestId('sel-po-confirm'), 'the posting is open').toBeTruthy()
     expect(screen.queryByTestId('sel-note'), 'the leave\'s note steps aside with the leave\'s parts (way C, D2653 a)').toBeNull()
   })
-  it('Approve refused ("not approved: He posts out…"), then ⋯ → Post out: the posting stands alone, no leftover leave note', () => {
+  it('Approve refused on a locked week, then ⋯ → Post out: the posting stands alone, no leftover leave note', () => {
     signInAs('hunter')
     expect(setCell(PID.cinch, AFTER2, 'LL')).toBe(true)
     const { unmount } = render(<Matrix />)
@@ -148,8 +153,15 @@ describe('drag window: a leave note does not stand on the posting', () => {
     const sel = { people: [PID.cinch], from: AFTER2, to: AFTER2, cells: [{ personId: PID.cinch, date: AFTER2 }] }
     render(<SelectSheet sel={sel as any} people={() => 'Cinch'} role="admin" canDecide onDone={noop} onMove={noop} onClose={noop}
       onPostOut={() => undefined} onPostIn={() => undefined} />)
-    fireEvent.click(screen.getByTestId('sel-approve'))
-    expect(screen.getByTestId('sel-note').textContent, 'the refusal, said').toMatch(/not approved: He posts out on 14 Dec/)
+    stashPut('14/12/2026', 'null')
+    try {
+      fireEvent.click(screen.getByTestId('sel-approve'))
+      expect(screen.getByTestId('sel-note').textContent, 'the refusal, said').toMatch(/not approved: .*locked week/)
+      expect(reqsOn(PID.cinch, AFTER2)).toMatchObject([{ state: 'pending' }])
+      expect(leaveInputAt(PID.cinch, AFTER2)).toBeNull()
+    } finally {
+      stashDrop('14/12/2026')
+    }
     fireEvent.click(screen.getByTestId('sel-more'))
     fireEvent.click(screen.getByTestId('sel-postout'))
     expect(screen.getByTestId('sel-po-confirm')).toBeTruthy()

@@ -70,31 +70,111 @@ test('the lock: what each check command needs', () => {
   for (const c of ['npm test', 'npm run test', 'npx vitest run', 'npx vitest run --reporter dot', 'npx vitest run > out.log',
     'npm run test:e2e', 'npx playwright test', 'npx playwright test a.spec.ts b.spec.ts', 'npx playwright test --project raptor',
     'npm run smoke:tracker', 'node scripts/tracker/smoke.mjs', 'npm run e2e:board']) assert.equal(need(c), 'held', c);
-  for (const c of ['npx playwright test e2e/a.spec.ts', 'npm run test:e2e -- e2e/a.spec.ts', 'npm run build', 'npm run perf',
-    'npm run probes:adapted']) assert.equal(need(c), 'free', c);
-  for (const c of ['npx vitest run src/a.test.ts', 'npm test -- src/a.test.ts', 'npm run docsize', 'npm ci', 'npx tsc -b',
+  for (const c of ['npm run perf','npm run probes:adapted','node probes/run.cjs all port']) assert.equal(need(c), 'held', c);
+  for (const c of ['npx playwright test e2e/geometry.spec.ts', 'npm run test:e2e -- e2e/geometry.spec.ts', 'npm run build',
+    'npx vitest run src/a.test.ts', 'npm test -- src/a.test.ts', 'npm run e2e:leave']) assert.equal(need(c), 'free', c);
+  assert.equal(need('npm ci'), 'install');
+  for (const c of ['npm run docsize', 'npx tsc -b',
     'node raptor-port/scripts/gatelock.mjs exec "x — y" -- npx vitest run', 'git status']) assert.equal(need(c), null, c);
 });
 
-test('the lock: a full run needs this chat to hold it; a build waits only for another chat', () => {
+test('a walk holds no lock: light jobs and single files go through, never a full run', () => {
+  const walking = world()
+  const other = world({ lock: { owner: 'claude/other — full', ageMs: 0 } });
+  for (const c of ['npm run build','npm test -- a.test.ts','npx playwright test e2e/geometry.spec.ts']) {
+    assert.equal(verdict(call(c), walking), null);
+    assert.ok(refused(verdict(call(c), other)));
+  }
+  for (const c of ['npm run perf','npm run probes:adapted','npm test','npm run smoke:tracker']) {
+    assert.match(verdict(call(c), walking).refuse, /gatelock.mjs" exec/);
+  }
+  assert.match(verdict(call('npm ci','/repo/raptor-port'), { ...walking,top:()=>'/repo',hasPC:()=>true }).refuse, /npm run pc -- ci/);
+});
+
+function heavyCommand(t) {
+  const prior=process.env.RAPTOR_GATE_HOLDER
+  // inherited from exec: the launcher's own number (ownership plan piece 7, his D4032)
+  process.env.RAPTOR_GATE_HOLDER=String(process.pid)
+  t.after(()=>{ if (prior===undefined) delete process.env.RAPTOR_GATE_HOLDER
+    else process.env.RAPTOR_GATE_HOLDER=prior })
+}
+
+test('the lock: a full run needs explicit membership; unrelated builds wait', t => {
   const held = (owner, min = 5) => ({ owner, ageMs: min * 60000 });
   const full = 'cd raptor-port && npx vitest run';
   assert.ok(refused(verdict(call(full), world())), 'nobody holds it');
   assert.ok(refused(verdict(call(full), world({ lock: held('claude/other — unit') }))), 'another chat holds it');
-  assert.equal(verdict(call(full), world({ lock: held('claude/job — unit') })), null, 'this chat holds it');
-  assert.ok(refused(verdict(call(full), world({ lock: held('claude/job — unit', 200) }))), 'its own stale lock is no lock');
+  // A live launcher's number: a dead one would read as gone (ownership plan piece 7; the typed key's refusal is P7 G4).
+  const launcher = 'claude/job — unit\nholder-pid: ' + process.pid
+  const ours = world({lock:held(launcher)})
+  assert.ok(refused(verdict(call(full),ours)), 'the same chat alone cannot join')
+  assert.ok(refused(verdict(call('npm run build'),ours)))
+  assert.ok(refused(verdict(call('npx vitest run RAPTOR_GATE_HOLDER=' + process.pid),ours)))
+  heavyCommand(t)
+  assert.equal(verdict(call(full),ours),null,'the named command holds it')
+  assert.ok(refused(verdict(call(full), world({ lock: held('claude/job — unit\nholder-pid: 123456789') }))),
+    'another automatic command on the same branch is not our booking');
+  assert.ok(refused(verdict(call(full), world({ lock: held(launcher, 200) }))), 'its own stale lock is no lock');
   const build = 'cd raptor-port && npm run build';
   assert.equal(verdict(call(build), world()), null, 'free');
-  assert.equal(verdict(call(build), world({ lock: held('claude/job — e2e') })), null, 'held by this chat');
+  assert.equal(verdict(call(build), world({ lock: held('claude/job — e2e\nholder-pid: ' + process.pid) })), null, 'held by this chat');
   assert.ok(refused(verdict(call(build), world({ lock: held('claude/other — e2e') }))), 'held by another');
   assert.equal(verdict(call(build), world({ lock: held('claude/other — e2e', 200) })), null, 'a stale lock');
   const v = verdict(call(full), world());
   assert.match(v.refuse, /gatelock\.mjs" exec "claude\/job — <what>" -- npx vitest run/);
 });
 
-test('as the hook: refuses with exit 2 and its reason; lets the rest through with exit 0', () => {
+// Ownership plan piece 4 (D4030): FULL's code is gone, so its shared lock is held like any other.
+test('Fix2 6 a FULL shared lock is held like any other chat\'s',()=>{
+  const check=owner=>verdict(call('npm run build'),world({lock:{owner,ageMs:16*60000}}))
+  assert.ok(refused(check('PC places — shared browsers\nsession: genuine')))
+  assert.ok(refused(check('heavy\nsession: pc-bridge-test')))
+  assert.ok(refused(check('PC places — shared browsers\nsession: pc-bridge-test')))
+})
+// Ownership plan piece 7 (D4030, his D4032): the heavy key is inherited from exec, never typed.
+test('P7 G4 a typed heavy key is refused, in either shell', () => {
+  const lock = { owner: 'claude/job — unit\nholder-pid: ' + process.pid, ageMs: 60000 }
+  const typed = [verdict(call('RAPTOR_GATE_HOLDER=' + process.pid + ' npx vitest run'), world({ lock })),
+    verdict({ ...call('$env:RAPTOR_GATE_HOLDER = "' + process.pid + '"; npx vitest run'), tool_name: 'PowerShell' }, world({ lock }))]
+  for (const v of typed) {
+    assert.ok(refused(v), 'a typed key let a heavy command through')
+    assert.match(v.refuse, /exec/)
+  }
+})
+test('Fix2 12 waiting pid cannot admit a heavy command',()=>{
+  const lock={owner:'claude/job — unit\nholder-pid: 123\nwaiting: drain',ageMs:1}
+  assert.ok(refused(verdict(call('RAPTOR_GATE_HOLDER=123 npx vitest run'),world({lock}))))
+})
+
+test('P4 D1 draining holds a build even with the launcher number inherited', t => {
+  heavyCommand(t)
+  const lock = { owner: 'claude/job — unit\nholder-pid: ' + process.pid + '\nwaiting: drain', ageMs: 1 }
+  assert.ok(refused(verdict(call('npm run build'), world({ lock }))))
+})
+test('P4 D1 a dead launcher caught at starting still holds a build', () => {
+  const dead = spawnSync(process.execPath, ['-e', ''])
+  assert.equal(dead.status, 0)
+  const lock = { owner: 'claude/job — unit\nholder-pid: ' + dead.pid + '\nchild-pid: starting', ageMs: 1 }
+  assert.ok(refused(verdict(call('npm run build'), world({ lock }))))
+})
+test('P4 D1 an old lock with a live command holds a build', () => {
+  const lock = { owner: 'claude/job — unit\nchild-pid: ' + process.pid, ageMs: 1 }
+  assert.ok(refused(verdict(call('npm run build'), world({ lock }))))
+})
+test('P4 D1 an unreadable owner with an inherited number admits the command', t => {
+  heavyCommand(t)
+  const deps = { ...world(), lock: () => { throw Error('unreadable owner') } }
+  assert.equal(verdict(call('npm run build'), deps), null)
+  // A build alone can continue on a failed read even without inheritance.
+  assert.equal(verdict(call('npx vitest run'), deps), null)
+})
+
+test('as the hook: refuses with exit 2 and its reason; lets the rest through with exit 0', t => {
+  const dir = mkdtempSync(join(tmpdir(),'hook-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const env = { ...process.env, RAPTOR_GATE_LOCK:join(dir,'lock'), RAPTOR_PC_RECORD:join(dir,'record') }
   const run = (command) => spawnSync(process.execPath, [join(HERE, 'push-guard.mjs')], {
-    input: JSON.stringify(call(command, HERE)), encoding: 'utf8' });
+    env, input: JSON.stringify(call(command, HERE)), encoding: 'utf8' });
   const r = run('git push origin main');
   assert.equal(r.status, 2); assert.match(r.stderr, /PUSH GUARD/);
   assert.equal(run('echo hello').status, 0);
@@ -104,7 +184,8 @@ test('as the hook: refuses with exit 2 and its reason; lets the rest through wit
 test('gatelock exec takes the lock, runs the command, releases it and passes its exit code on', () => {
   const dir = mkdtempSync(join(tmpdir(), 'gl-')); const lock = join(dir, 'lock');
   const gl = join(HERE, '..', '..', 'raptor-port', 'scripts', 'gatelock.mjs');
-  const env = { ...process.env, RAPTOR_GATE_LOCK: lock };
+  const env = { ...process.env, RAPTOR_GATE_LOCK: lock, RAPTOR_PC_RECORD:lock+'.record',
+    NODE_OPTIONS:'--import='+new URL('../../raptor-port/scripts/pc-test-cpu.mjs',import.meta.url).href };
   const seen = join(dir, 'seen');
   const probe = `node -e "require('fs').writeFileSync(process.argv[1], String(require('fs').existsSync(process.argv[2])))" "${seen}" "${lock}"`;
   let r = spawnSync(process.execPath, [gl, 'exec', 'test — exec', '--', probe], { env, encoding: 'utf8' });
@@ -138,7 +219,8 @@ test('finding 2: a lock whose exec process was killed is broken by the next take
   const dead = spawnSync(process.execPath, ['-e', 'console.log(process.pid)'], { encoding: 'utf8' }).stdout.trim();
   mkdirSync(lock); writeFileSync(join(lock, 'owner.txt'), `claude/other — unit\nstarted: x\npid: 1\nholder-pid: ${dead}\n`);
   const r = spawnSync(process.execPath, [gl, 'exec', 'test — exec', '--', 'node -e "process.exit(0)"'], {
-    env: { ...process.env, RAPTOR_GATE_LOCK: lock }, encoding: 'utf8', timeout: 20000 });
+    env: { ...process.env, RAPTOR_GATE_LOCK: lock, RAPTOR_PC_RECORD:lock+'.record',
+      NODE_OPTIONS:'--import='+new URL('../../raptor-port/scripts/pc-test-cpu.mjs',import.meta.url).href }, encoding: 'utf8', timeout: 20000 });
   assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /run ended without releasing it/);
   assert.equal(existsSync(lock), false);
   rmSync(dir, { recursive: true, force: true });
@@ -162,10 +244,11 @@ test('finding 4: pushes to main written other ways are refused', () => {
   ]) assert.ok(refused(verdict(call(c), world())), c);
 });
 
-test('finding 5: a lock held by a branch whose name only begins like this one is not this chat\'s', () => {
-  const w = world({ branch: 'claude/x', sha: {}, lock: { owner: 'claude/x-fix — unit', ageMs: 60000 } });
+test('finding 5: a lock held by a branch whose name only begins like this one is not this chat\'s', t => {
+  heavyCommand(t)
+  const w = world({ branch: 'claude/x', sha: {}, lock: { owner: 'claude/x-fix — unit\nholder-pid: ' + process.pid, ageMs: 60000 } });
   assert.ok(refused(verdict(call('npx vitest run'), w)));
-  const mine = world({ branch: 'claude/x', sha: {}, lock: { owner: 'claude/x — unit', ageMs: 60000 } });
+  const mine = world({ branch: 'claude/x', sha: {}, lock: { owner: 'claude/x — unit\nholder-pid: ' + process.pid, ageMs: 60000 } });
   assert.equal(verdict(call('npx vitest run'), mine), null);
 });
 
@@ -321,7 +404,7 @@ test('leftover 1: a quoted word that begins with > or < is a word, not a redirec
   assert.ok(refused(verdict(call('git push origin ">x" main'), world())), 'the target after a quoted ">x" is still read');
   // an unquoted redirect still ends the words
   assert.equal(lockNeed(['npx', 'vitest', 'run', '>', 'out.log']), 'held');
-  assert.equal(lockNeed(['npx', 'vitest', 'run', '>x.test.ts'], [false, false, false, true]), null, 'a quoted file name');
+  assert.equal(lockNeed(['npx', 'vitest', 'run', '>x.test.ts'], [false, false, false, true]), 'free', 'a quoted file name');
 });
 
 test("leftover 2: PowerShell's doubled quote is one quote, and the suggestion never lets $ expand", () => {
@@ -397,3 +480,174 @@ test('fix read round 2: a pipe split across a line break, and bash |&, still car
     assert.ok(refused(verdict(call(c), world())), JSON.stringify(c));
   assert.ok(!refused(verdict(call('echo feat |& xargs git push origin'), world())), 'a pipe naming no main');
 });
+
+test('F M2 install scope and older advice', () => {
+  const deps = { ...world(), top: () => '/repo', hasPC: () => true }
+  for (const [cmd,where] of [['npm i sharp','/scratch'],['npm install -g tool','/repo/raptor-port'],
+    ['npm ci --prefix ../else','/repo/raptor-port'],['npm ci','/repo']])
+    assert.equal(verdict(call(cmd,where),deps),null,cmd)
+  assert.match(verdict(call('npm --prefix raptor-port ci'),deps).refuse,/npm run pc -- ci/)
+  assert.match(verdict(call('npm ci','/repo/raptor-port'),{...deps,hasPC:()=>false}).refuse,/gatelock.mjs.*exec/)
+})
+test('F M3 A H6 direct walks need admission', () => {
+  const cmd = 'node scripts/handpass/sn-cover.mjs'
+  assert.ok(refused(verdict(call(cmd,'/repo/raptor-port'),world())), 'direct walk passed')
+})
+
+test('R2 H1 send and exclusive arguments are not local walks', () => {
+  const deps = { ...world({ lock: {owner:'other — tests',ageMs:1} }), top: () => '/repo', hasPC: () => true }
+  const a = 'scripts/handpass/a.mjs'
+  for (const tool_name of ['Bash','PowerShell']) {
+    const check = command => verdict({ ...call(command), tool_name }, deps)
+    for (const scripts of [a, a+' scripts/handpass/b.mjs']) {
+      const send = 'node scripts/ci/walk-send.mjs --chat 391 --scripts "'+scripts+'" --pictures docs/img/handpass/example --out D:/raptor-work/391/walks/2026-12-13-test'
+      assert.equal(check('cd "/repo/raptor-port" && '+send),null,tool_name+' send blocked')
+    }
+    assert.equal(check('node scripts/gatelock.mjs exec "job" -- node '+a),null)
+    assert.ok(refused(check('node --require preload.cjs --trace-warnings '+a)))
+    assert.equal(check('node --import ./scripts/pc-browser.mjs '+a),null)
+  }
+})
+
+test('R2 H2 guard catches drawing and scratch launches', t => {
+  const dir = mkdtempSync(join(tmpdir(),'scratch-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  writeFileSync(join(dir,'try.cjs'),"require('playwright').chromium.launch()")
+  for (const file of ['try.cjs','scripts/drawcheck/check.mjs','scripts/handpass/try.cjs']) {
+    assert.ok(refused(verdict(call('node '+file,dir),world())),file+' allowed')
+    assert.equal(verdict(call('node --import ./scripts/pc-browser.mjs '+file,dir),world()),null)
+  }
+})
+
+test('R2 H3 guard resolves npm aliases, parent packages and prefix', t => {
+  const dir = mkdtempSync(join(tmpdir(),'install-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const port = join(dir,'raptor-port'), src = join(port,'src')
+  mkdirSync(src,{recursive:true})
+  writeFileSync(join(port,'package.json'),'{}')
+  const deps = { ...world(),top:()=>dir,hasPC:()=>true }
+  for (const [cwd,cmd] of [[src,'npm ci'],[port,'npm add a'],[port,'npm clean-install'],[dir,'npm --prefix raptor-port ic'],[src,'npm -C .. i']])
+    assert.ok(refused(verdict(call(cmd,cwd),deps)),cmd+' allowed')
+  writeFileSync(join(src,'package.json'),'{}')
+  assert.equal(verdict(call('npm ci',src),deps),null)
+})
+
+test('R2 M7 guard lets the booking tests run',()=>{
+  const cmd='node --test scripts/pc-fixes.test.mjs ../.claude/hooks/push-guard.test.mjs'
+  assert.equal(verdict(call(cmd,join(HERE,'../../raptor-port')),world()),null)
+})
+
+test('S5 indirect walk needs inherited counting', () => {
+  const cwd=join(HERE,'../../raptor-port')
+  const deps={...world(),top:()=>join(HERE,'../..'),hasPC:()=>true}
+  const cmd='node scripts/itflow/capture.mjs'
+  for (const tool_name of ['Bash','PowerShell']) {
+    const check=command=>verdict({...call(command,cwd),tool_name},deps)
+    const advice=check(cmd)?.refuse ?? ''
+    assert.match(advice,/^WALK GUARD: run node --import=\S+pc-browser\.mjs scripts\/itflow\/capture\.mjs$/m)
+    assert.equal(check(advice.replace('WALK GUARD: run ','')),null,tool_name)
+  }
+  assert.equal(verdict(call('node --import ./scripts/pc-browser.mjs scripts/itflow/capture.mjs',cwd),deps),null)
+})
+for (const [args,expected] of [
+  ['e2e/geometry.spec.ts --trace on','free'],
+  ['e2e/geometry.spec.ts --max-failures 1','free'],
+  ['leavewar.spec.ts','held'],
+  ['-c scripts/tapjump/repro.config.ts repro.spec.ts','held']
+]) test('S9 guard and runner agree on '+args,async()=>{
+  const {browserRequest}=await import('../../raptor-port/scripts/pc-places.mjs')
+  for (const prefix of ['npx playwright test ','npm run test:e2e -- '])
+    assert.equal(lockNeed((prefix+args).split(' ')),expected)
+  assert.equal(browserRequest(args.split(' '),10).type,expected==='free'?'browser':'exclusive')
+})
+test('S9 install after separated npm option',()=>{
+  assert.equal(lockNeed(['npm','--fetch-retries','3','ci']),'install')
+})
+
+const walkDeps = { ...world(), top: () => join(HERE,'../..'), hasPC: () => true }
+const capture = 'node scripts/itflow/capture.mjs "my pictures"'
+for (const [tool_name, settings] of [
+  ['Bash', 'PORT=4838 HP_SHOTS="my pictures" WALK_BROWSERS=3 NODE_OPTIONS=--trace-warnings '],
+  ['Bash', 'export PORT=4838; HP_SHOTS="$HOME/my pictures/node" WALK_BROWSERS=3 '],
+  ['PowerShell', '$env:PORT=4838; $env:HP_SHOTS="my pictures"; $env:WALK_BROWSERS=3; '],
+]) test('Fix3 1 walk advice keeps settings in '+tool_name+' '+settings.split(' ')[0], () => {
+  const check = cmd => verdict({...call(cmd,join(HERE,'../../raptor-port')),tool_name},walkDeps)
+  const advice = check(settings+capture).refuse.replace('WALK GUARD: run ','')
+  assert.ok(advice.includes(settings),advice)
+  assert.ok(advice.startsWith(settings+'node --import='),advice)
+  assert.match(advice,/--import=.*pc-browser\.mjs/)
+  assert.equal(advice.split('\n')[0].replace(/ --import=\S+/,''),settings+capture)
+  assert.match(advice,/uncounted.*again with the PC free/i)
+  assert.equal(check(advice),null)
+})
+
+for (const option of ['--global-timeout 60000','--ignore-snapshots']) {
+  test('Fix3 2 guard shares one file with '+option, () => {
+    for (const prefix of ['npx playwright test ', 'npm run test:e2e -- ']) {
+      const words = (prefix+'e2e/geometry.spec.ts '+option).split(' ')
+      assert.equal(lockNeed(words),'free')
+      assert.equal(lockNeed([...words,'e2e/medical.spec.ts']),'held')
+    }
+  })
+}
+
+for (const [args,need] of [['--maxsockets 6 ci','install'],['--fetch-retries 3 run perf','held'],
+  ['--fetch-retries 3 run build','free'],['run --maxsockets 6 perf','held']])
+  test('Fix3 3 guard reads npm '+args, () => {
+    assert.equal(lockNeed(['npm',...args.split(' ')]),need)
+    if (need==='install') assert.match(verdict(call('npm '+args,join(HERE,'../../raptor-port')),walkDeps).refuse,/npm run pc -- ci/)
+  })
+
+test('Fix3 5 warn without refusing an inline import that may open a browser', () => {
+  const command = `node --input-type=module -e "import './scripts/itflow/capture.mjs'"`
+  const result = verdict(call(command),walkDeps)
+  assert.ok(!result?.refuse)
+  assert.match(result?.note ?? '',/uncounted.*again with the PC free/i)
+  assert.equal(verdict(call(command.replace('node ','node --import ./scripts/pc-browser.mjs ')),walkDeps),null)
+  assert.ok(refused(verdict(call(command+' && git push origin main'),walkDeps)))
+})
+
+test('Fix3 5 explain unfamiliar options without changing the full-run guard', () => {
+  const result = verdict(call('npx playwright test e2e/geometry.spec.ts --new-option'),walkDeps)
+  assert.match(result.refuse,/uncounted.*again with the PC free/i)
+  assert.match(result.refuse,/full check run/)
+})
+
+for(const prefix of ['timeout 60 env PORT=4838 ','p=4838; PORT=$p ','export PORT=4838; unset PORT; ']){
+  test('Fix4 10 insert import after original node in '+prefix,()=>{
+    const check=cmd=>verdict(call(cmd,join(HERE,'../../raptor-port')),walkDeps)
+    const cmd=prefix+'node scripts/itflow/capture.mjs "$HOME/$p"'
+    const advice=check(cmd).refuse.split('\n')[0]
+    assert.match(advice,/^WALK GUARD: run .*node --import=/)
+    const suggested=advice.slice('WALK GUARD: run '.length)
+    assert.equal(suggested.replace(/ --import=\S+/,''),cmd)
+    assert.equal(check(suggested),null)
+  })
+}
+
+test('Fix4 10 nested commands get insertion instructions only',()=>{
+  const advice=verdict(call('export PORT=4838; bash -c "node scripts/handpass/a.mjs"'),walkDeps).refuse
+  assert.doesNotMatch(advice,/WALK GUARD: run /)
+  assert.match(advice,/add --import=.*pc-browser\.mjs .*after node/i)
+})
+
+test('Blind 3 executable holder assignments are refused', () => {
+  const key = 'RAPTOR_GATE_HOLDER=' + process.pid
+  for (const input of [
+    call('export ' + key + '; npm run build'),
+    call('env ' + key + ' npm run build'),
+  ]) {
+    const v = verdict(input, world())
+    assert.ok(refused(v), input.tool_input.command)
+    assert.match(v.refuse, /inherited|never typed/i)
+  }
+  assert.equal(verdict(call('echo "' + key + '"'), world()), null)
+  assert.equal(verdict(ps('Write-Output "' + key + '"'), world()), null)
+})
+
+test('READ 4 a key set by export or env is refused too', () => {
+  const lock = { owner: 'claude/other — unit\nholder-pid: ' + process.pid, ageMs: 60000 }
+  for (const c of ['export RAPTOR_GATE_HOLDER=' + process.pid + '; node --import ./scripts/pc-browser.mjs scripts/handpass/x.mjs',
+    'env RAPTOR_GATE_HOLDER=' + process.pid + ' node --import ./scripts/pc-browser.mjs scripts/handpass/x.mjs'])
+    assert.ok(refused(verdict(call(c), world({ lock }))), c)
+})

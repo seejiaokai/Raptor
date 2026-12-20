@@ -664,43 +664,15 @@ function postingOutFrom(personId: string): string | null {
   if (!w || !w.to || outcomeOf(w) === 'sans') return null
   return addDays(w.to, 1)
 }
-/* HIS D1541 (31 Oct 26 — replacing D1436): the posting date refuses no leave — "he just needs to inform the superior on his
-   own. The next sqn can still reject it" — so a posting out as Overseas Sqn, Transfer or with no outcome approves his days
-   from the date in every door that asks this (Approvals, the day's list, the bid windows, Auto-approve), and Undo / Redo
-   agree by having nothing to refuse. Only a posting with the Delete outcome keeps the refusal from its date: he leaves flying
-   for good (D287) and has no next squadron — D1541's reading 1, confirmed by his D1545 (31 Oct 26). */
+/* D4242. Only a Delete that ran stops approval from the posting date.
+   Ruled D4275: while a last admin’s Delete waits past its date, his leave can still be approved. */
 function postingOutWhy(personId: string, date: string): string | null {
+  if (!deletedMan(personId)) return null
   const w = getState().postOuts[personId] || getState().people.find(p => p.id === personId)
   if (!w || outcomeOf(w) !== 'delete') return null
   const from = postingOutFrom(personId)
   if (!from || date < from) return null
-  const on = dayMon(from)
-  return postedOutBy(personId) ? `He posted out on ${on}: refuse or delete it` : `He posts out on ${on}: refuse or delete it`
-}
-/** FROM WHICH DAY A DELETE POSTING REFUSES HIS LEAVE, FOR A MAN NOT YET DELETED ([LW-DELETE-POSTING-RESTORE], 1 Nov 26): the
- *  day the live door refuses from (`postingOutWhy` — his D1545: a posting out with the Delete outcome keeps refusing his
- *  leave from its date), so Undo and Redo never put back an approval Approve now refuses (D754). Null for every other
- *  posting, which refuses nothing (D1541), where none is set, and for a man deleted — once the Delete posting has run, his
- *  refusal is `refusedFrom`'s, decided once and kept (a delete is final). A posting can move, be taken back or change its
- *  outcome, so the restore check that reads this (state/person-delete.ts postingRestoreProblem) is asked fresh on every Undo
- *  and Redo. (Built first for every posting as [LW-POSTED-OUT-RESTORE], 057ca75ab, reverted when D1541 took that refusal
- *  away; its one kept case is the Delete posting's.) */
-export function postingRefusedFrom(personId: string): string | null {
-  if (deletedMan(personId)) return null
-  const w = getState().postOuts[personId] || getState().people.find(p => p.id === personId)
-  return w && outcomeOf(w) === 'delete' ? postingOutFrom(personId) : null
-}
-/** the men a posting out may refuse: every man on the war with a posting window, and every posting record kept */
-export function postingOutIds(): string[] {
-  const s = getState()
-  return [...new Set([...s.people.filter(p => !!p.to).map(p => p.id), ...Object.keys(s.postOuts)])]
-}
-/** the restore's refusal, in the live door's terms (`postingOutWhy` — "He posts out on 18 Jul: refuse or delete it") */
-export function postingRestoreWhy(personId: string, dir: 'undo' | 'redo'): string | null {
-  const from = postingRefusedFrom(personId)
-  if (!from) return null
-  const cs = rosterCallsign(personId) ?? getState().people.find(p => p.id === personId)?.callsign ?? personId
-  return `Can’t ${dir} that — ${cs} ${postedOutBy(personId) ? 'posted' : 'posts'} out on ${dayMon(from)}, so leave from that day can’t be approved`
+  return `He posted out on ${dayMon(from)}: refuse or delete it`
 }
 /* WHY `doorDecideApproved` WOULD SKIP ONE ITEM (the same one body, M4 8.3) */
 function decideApprovedWhy(it: { personId: string; date: string; iid: string }, prot: Set<string> = lockedDates()): string | null {
@@ -4444,7 +4416,7 @@ function retractPostingLines(lines: readonly Notice[]): string[] {
    by the presser, and every other due posting waits for its own command — runLoadedPostings, POSTOUT_SAVING; U2L, the
    orchestrator's decision 7. Held for the command's whole body, so a command queued behind another and run later still
    names him) */
-function takeBack(id: string, write: () => boolean, keep: { archive?: boolean; suspend?: boolean; sans?: boolean } = {}, retract = false, saves = false): boolean {
+function takeBack(id: string, write: () => boolean, keep: { archive?: boolean; suspend?: boolean; sans?: boolean } = {}, retract = false, saves = false, refused?: (r: { reason: string; message?: string }) => void): boolean {
   const body = rosterBody(id)
   let ok = false
   let forget: string[] = []
@@ -4483,6 +4455,7 @@ function takeBack(id: string, write: () => boolean, keep: { archive?: boolean; s
   }
   /* the command LANDED — never only its body run: a commit refused after the body put every store back, his read record
      included (the fixes' read 2, as restoreBody already asks) */
+  if (r && 'ok' in r && r.ok === false) refused?.({ reason: r.reason, message: r.message })
   const landed = ok && !(r && 'ok' in r && r.ok === false)
   if (landed && forget.length) forgetRead(forget)
   if (landed) raptorNotify()
@@ -4538,7 +4511,7 @@ function postingKeeps(from: string, outcome: PostOutcome): { archive: boolean; s
   const due = effectiveToday() > addDays(from, -1)
   return { archive: due && outcome === 'overseas', suspend: due && outcome === 'overseas', sans: due && outcome === 'sans' }
 }
-export function postOut(id: string, from: string, archive: boolean | PostOutcome = true): boolean {
+export function postOut(id: string, from: string, archive: boolean | PostOutcome = true, refused?: (r: { reason: string; message?: string }) => void): boolean {
   const body = rosterBody(id)
   /* a DELETED man's posting is final ([POST-OUT-OUTCOMES], D287 — Fable F3) */
   if (body && body.deleted) return false
@@ -4569,7 +4542,7 @@ export function postOut(id: string, from: string, archive: boolean | PostOutcome
      `postingLinesOf`'s. Saved unchanged, nothing is taken back. */
   const w = getState().postOuts[id]
   const changed = !!w && !!w.to && !(addDays(w.to, 1) === from && outcomeOf(w) === outcome)
-  return takeBack(id, () => setPostOut(id, from, outcome), keep, changed, true)
+  return takeBack(id, () => setPostOut(id, from, outcome), keep, changed, true, refused)
 }
 
 /* ---- wiring -------------------------------------------------------------- */

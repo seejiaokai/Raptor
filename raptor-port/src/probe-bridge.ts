@@ -36,7 +36,7 @@ import { keyDay, shiftKeys, shiftAircraft, shiftFormation, shiftWave, uniqDays, 
 import { applyMove, moveWave, waveInsertSlot, waveDefault, waveDefaultView, setWaveDefault, moveWaveDefault } from './engine/reorder'
 import { hhmm, parseHM, hmOK, minus, overlap, hm24 } from './engine/time'
 import { HIST, histSnap } from './state/history'
-import { commandStream } from './command'
+import { activeEnvelope, commandStream, setConflictChecker } from './command'
 import { resyncSchedBaseline, schedBaselineClean } from './state/sched-commit'
 import { HOOKS } from './engine/hooks'
 import * as view from './state/view'
@@ -163,6 +163,9 @@ export function installProbeBridge() {
      needs mid-test member↔admin switches that no click path reaches since
      the standalone app's on-screen toggle was removed at the merge. */
   w.lwSetRole = (r: 'admin' | 'member') => lwSetRole(r)
+  w.lwRefuseNext = (type: string, n = 1) => setConflictChecker(() =>
+    activeEnvelope()?.type === type && n-- > 0 ? 'refused for a test' : null)
+  w.lwRefuseOff = () => setConflictChecker(null)
   /* A MEMBER'S TODAY, PINNED FOR A BROWSER TEST (D1211 — he never bids before today): the demo's open dates are 1 Jan –
      31 Mar 26, which the real calendar has passed. Pinned, the page is put on the period the boot would pick for that
      day (`landingOf`), as a load would. Developer's PC only, like the rest of this bridge. */

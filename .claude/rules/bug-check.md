@@ -73,9 +73,9 @@ before-and-after picture at phone and desktop and a two-line sheet. WALK and FUL
 
 ## If you catch yourself about to skip it
 
-Say so to him, plainly, and say why. A skipped check he agreed to is a decision; a skipped check he never heard about is
-how three bugs reached him on 21 Sep 26.
+Tell him plainly which check you are about to skip and why. He decides whether to leave it out.
+A check skipped without his knowledge can let a fault reach him.
 
-## With the Claudex loop — moved whole to `raptor-port/docs/bug-check-order.md`, after §4a (D1556)
+## With the Claudex loop — see `raptor-port/docs/bug-check-order.md` §With the Claudex loop, after §4a
 
 ## The old wording of this file, its stories and worked examples with it — moved whole to `raptor-port/docs/archive/rule-files-2026-11-08.md` (D138, D1735)

@@ -1,0 +1,15 @@
+import {runCase,drain} from './case.mjs'
+await runCase('D1b','walk-first',{watchdogSec:260},async k=>{
+  k.walk('A','walk',['D','finish','15'])
+  await k.event('walk OPEN first-D',90)
+  k.light('B','light',40)
+  await k.event('light LIGHT START',15)
+  k.heavy('B','heavy',12)
+  await k.match('heavy',drain,30)
+  await k.status('both')
+  await k.event('walk CLOSED',60)
+  await k.status('light-only')
+  k.walk('A','new-walk',['D','finish','2'])
+  await k.match('new-walk',/WAIT . walk .* waiting for pcB . heavy/,40)
+  await k.settle(k.handles,180000)
+})

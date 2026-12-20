@@ -29,19 +29,29 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   browser, as §8 does — no port and no server to start, and several walkers share one build. **Every new walk library
   takes its build folder, expected bundle name and picture folder from the round's settings.** Never hard-code
   a bundle name. On mismatch print both names and stop. Re-run unchanged into a fresh picture folder (3 Nov 26).
-- **A walk served by a real server takes the port given out, never one it picks** ([PC-PLACES] step 2, D3994; a build
-  served from inside the test browser, §8, needs none): `node scripts/gatelock.mjs port --who "<branch> — <walk>"`
-  prints a free port from 4600–4649, held for this chat until freed, 12 hours at most; serve the build there
-  (`npx vite preview --port <p> --strictPort`), run the script with `WALK_PORT=<p>`, then stop the server by its port
-  and free it, `node scripts/gatelock.mjs port --release <p>`. `HP_URL`, where set, wins over `WALK_PORT`. A saved
-  world loads only on the port it was saved on: save and walk it under one port, or save it again. The traffic walk's
-  driver stops without one of the two; `lib.mjs` and `trk-lib.mjs` still fall back to 4173 and 4180, which two chats
-  can share by mistake, so give them `WALK_PORT` too.
+- **Book each local browser** ([PC-PLACES] D3994, D4000). From `raptor-port`, build, set `HP_SHOTS`, clear
+  `HP_URL`, set `WALK_PORT=auto` and use `node --import ./scripts/pc-browser.mjs scripts/handpass/<script>.mjs`.
+  The shared drivers (`lib.mjs`, `trk-lib.mjs`, `tf-walk-c-lib.mjs`) use `launchWalk`. Each open books one place.
+  Overlapping opens in one script share the preview until the last closes. In auto mode read `BASE` after opening.
+  A direct Playwright launch needs that same preload to book each browser or an exclusive run. It still needs
+  its own build address (or §8's in-browser serving). Close every browser. Never choose a fixed port.
+- **End every walk script with `await finishWalk(code)`.** Exiting with a browser still open keeps the places booked for up to 15 minutes (D4030). Any uncaught error up to the exit fails the walk, including one from a step still waiting when the browsers close — await or catch every step (or `await page.unrouteAll({ behavior: 'ignoreErrors' })`) before `finishWalk`.
+- **Saved world or address needed before opening** — reserve with `node scripts/gatelock.mjs port --who "<branch> — <walk>"`,
+  serve with `npx vite preview --port <p> --strictPort` and set `WALK_PORT=<p>`. Keep the same port for saving and
+  loading. An explicit `HP_URL` must agree. Afterwards stop the server and run `node scripts/gatelock.mjs port --release <p>`.
+  A reservation expires 12 hours after it was made, but a booked walk using it (a booking renewed in the last 15
+  minutes) keeps it until the walk ends. While that walk runs the port cannot be released, and a script whose
+  `WALK_PORT` (4600–4649) this chat did not reserve is refused. A walk inside a heavy check or running uncounted gets
+  neither. There is no default port.
+- **Multiple browsers and live walks** (D4020) — set `WALK_BROWSERS` to the peak simultaneous count before
+  the first open, even if the second opens later. One script takes the whole group together. Live walks refresh
+  like scripted ones. A stopped driver's booking expires after 15 minutes. For a finished desktop walk use the
+  send command first (shipping steps, §The checks). Exit 5 means launch locally, with the same import as above.
 - **A picture taken while the PC ran late is re-taken** ([PC-PLACES] step 2): a picture saved through a shared driver's
   own page — its `shot()`, a page screenshot or a locator's — gets one line in `walk-lateness.jsonl` in its folder,
   saying how late the walk's own clock ran just before it; a picture on a page a script opened itself gets none. At its
   end the walk prints a `walk lateness:` line on the error output, never in its log, for each folder with a picture past
-  the limit (`WALK_LATE_MS`, 250 ms until step 3 measures it); its exit code does not change, so look for the line —
+  the limit (`WALK_LATE_MS`, 250 ms on the driver's clock); its exit code does not change, so look for the line —
   after a send, the send command prints it. The scripts wait fixed times, so a late PC takes pictures too early:
   re-run that group before trusting its pictures; a group late again on a quiet PC is reported with its lines, not
   re-run a third time.

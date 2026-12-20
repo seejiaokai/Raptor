@@ -85,8 +85,7 @@ export interface UndoHooks {
      filed on — a war record beside an Inputs record, no shared key — stood on the sick day. The module that owns a
      rule answers here: the sentence that refuses the restore, or null. Asked BEFORE the view snaps, so a refusal moves
      nothing. */
-  /* (`entry` — the step itself, as deadRefusal has it: a posting out's refusal tells a war step's approval by its module —
-     state/person-delete.ts postingRestoreProblem) */
+  /* The Plan check needs the step itself to check who may give or end Plan. */
   restoreRefusal?(changes: Change[], dir: 'undo' | 'redo', entry?: UndoEntry): string | null
   leaveConflict?(changes: Change[], since: number, actor?: string): LeaveConflict | null
   squadronRefusal?(entry: UndoEntry, dir: 'undo' | 'redo'): string | null

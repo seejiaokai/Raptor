@@ -19,7 +19,8 @@ import { NOTICES } from '../../state/notices'
 import { noticeSeenLoad } from '../../state/noticeseen'
 import { docAdd, docGet, rowDocIds } from '../../state/docs'
 import { discardStanding } from '../../ui/discard'
-import { initStore as lwInitStore, lwHistInit, recordsAt, setBidStates, setCell, setCellRange, setPeople, setPostIn, setPostOut, setTypedBalance } from '../state/store'
+import { stashDrop, stashPut } from '../../engine/weekstash'
+import { initStore as lwInitStore, lwHistInit, recordsAt, setBidStates, setCell, setCellRange, setPeople, setPostIn, setTypedBalance } from '../state/store'
 import { refusedToClear } from '../state/refusednote'
 import { setMemberTodayForTests } from '../engine'
 import { memoryBackend } from '../state/storage'
@@ -198,14 +199,19 @@ describe('the note shows, before he taps a leave, when a tap would replace a ref
     expect(note()).toBe("Placing leave replaces Ranger's refused LL")
   })
 
-  it('D4090 — a Delete posting’s day, where the new bid really lands pending: the note shows, and after the tap the refused bid is gone', () => {
+  it('D4090 — a locked week, where the new bid really lands pending: the note shows, and after the tap the refused bid is gone', () => {
     refuse('OL', [THU])
     saber()
-    expect(setPostOut(R, WED, 'delete')).toBe(true)
-    open(THU)
-    expect(note()).toBe("Placing leave replaces Ranger's refused OL")
-    press('bid-LL')
-    expect(reqs(R, THU).map(r => [r.code, r.state])).toEqual([['LL', 'pending']])
+    stashPut('09/02/2026', 'null')
+    try {
+      open(THU)
+      expect(note()).toBe("Placing leave replaces Ranger's refused OL")
+      press('bid-LL')
+      expect(reqs(R, THU).map(r => [r.code, r.state])).toEqual([['LL', 'pending']])
+      expect(screen.getByText(/kept pending .*locked week/)).toBeTruthy()
+    } finally {
+      stashDrop('09/02/2026')
+    }
   })
 })
 

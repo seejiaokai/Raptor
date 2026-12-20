@@ -48,7 +48,7 @@ import { ClosedNoteSheet } from './ClosedNoteSheet'
 
 import { availRowNames, availVerdictAt, bidDayLine, dayFacts, docGet, flyMonth, leaveInputAt, openInputDocs, rowDocIds, openDays, postOut, postOutProblem, postingRunsBy, undoPostOut, undoPostOutProblem, warIdentityIfHidden, type DayAnswer } from '../sync'
 import { DayPanelHost } from './DayPanel'
-import { dayPanelDate, openDayPanel, subscribeDayPanel } from './daypanelopen'
+import { openDayPanel, subscribeDayPanel } from './daypanelopen'
 import { columnInView } from './inview'
 import { useVersion } from './useStore'
 import { DayListSheet } from './DayList'
@@ -61,7 +61,7 @@ import { warInputs, type WarInput } from '../absences'
 import { ReorderIcon } from '../../ui/icons'
 import { landingScroll, leftTheLanding, reanchorPlan } from './reanchor'
 import { warBand } from '../../state/typing-hold'
-import { keepCellAboveSheet } from './cellinsight'
+import { keepCellAboveSheet, releaseCellRoom } from './cellinsight'
 import './matrix.css'
 
 /* THE BID WINDOW HELD UNDER THE MIDNIGHT BAND (his D2243 Q7: "His typed words stay visible"; the reshape plan §3.2 A-iv).
@@ -82,13 +82,13 @@ const yearAt = (iso: string) => iso.slice(0, 4)
 /** A posting through the store, or the sentence saying why it was refused (the absence-record re-test, AB5, 26 Sep
  *  26): every posting door — the bid sheet's PI / PO, the two posting sheets, the drag-selection's PO — shows it and
  *  stays open, where each used to close (or snap back) with nothing said. */
-function postOutOr(id: string, from: string, archive?: boolean | PostOutcome): string | undefined {
+function postOutOr(id: string, from: string, archive?: boolean | PostOutcome, refused?: Parameters<typeof postOut>[3]): string | undefined {
   /* never Delete oneself (the posting door's own refusal — sync.ts postOutProblem) */
   const outcome: PostOutcome = typeof archive === 'string' ? archive : (archive === false ? 'none' : 'overseas')
   const self = postOutProblem(id, outcome)
   if (self) return self
   /* through the bridge, so a Post out's own archive follows the new date and switch (Astra's final read, finding 2) */
-  return postOut(id, from, archive) ? undefined : (postingProblem(id, 'out', from) || 'That posting date was not taken.')
+  return postOut(id, from, archive, refused) ? undefined : (postingProblem(id, 'out', from) || 'That posting date was not taken.')
 }
 function postInOr(id: string, from: string): string | undefined {
   return setPostIn(id, from) ? undefined : (postingProblem(id, 'in', from) || 'That posting date was not taken.')
@@ -306,11 +306,8 @@ export function Matrix() {
      from the Inputs page, which takes any date. The man's own tap on his own such day still opens the bid sheet, as
      before — D2727 speaks of the posting sheets, which are the admin's (D328). The cell it remembered went with it. */
   const openKey = open ? `${open.id}|${open.date}` : ''
-  /* WHAT THE ONE-DAY WINDOW WAS SAYING WHEN THE DAY'S LIST TOOK ITS PLACE (the fixes' round 3b — the rounds 2–3 walk's G3):
-     leave placed with "Approve what I enter" on a day from a man's posting-out date is kept pending — and the day, now
-     holding leave outside his time in the squadron, opens the day's list in the window's place, so the reason ("He posts
-     out on 7 Jan: refuse or delete it") went with the window and nothing on screen said why. Kept by CELL, handed to the
-     list that opens there, gone once another cell (or none) is open. */
+  /* D4242. A locked week can still leave a bid pending. If the day's list
+     replaces the window, keep the reason on that cell until it closes (R3c-2). */
   const [keptNote, setKeptNote] = useState<{ key: string; text: string } | null>(null)
   useEffect(() => { setKeptNote(k => (k && k.key === openKey ? k : null)) }, [openKey])
   /* THE DAY'S LIST KEPT WHILE ITS AWARD EDITOR HAS BEEN DRAWN (G1-fix5 item 3 — the fifth reads' Opus F3, Fable F1; his
@@ -672,8 +669,9 @@ export function Matrix() {
   /* keyed on the OPEN DATES since the stages went (D1177): opening or closing days under an open panel ends it, as a stage
      move did — a panel built on days since closed must not act on them (the scenario designer's S29) */
   const openSig = period.open.map(s => `${s.from}~${s.to}`).join(',')
-  /* This exit cannot keep the words. After a restore, a period switch or a change of open dates
-     the panel's old selection can no longer safely write to the days now on screen. */
+  /* D3413, D4005. A restore asks first where needed and must never write the draft afterwards.
+     A period picked by hand keeps the words before switching (D4240). This effect can also run
+     when open dates change or a period changes without his press. The old selection cannot write here. */
   useEffect(() => { setSel(null); setMoveSel(null); setMovePreview(null); setMoveErr(''); setEventMoveSel(null); setEventMovePreview(null); setEventMoveErr('') }, [openSig, period.id, histEpoch])
   /* ...and a WAR change closes the sheet open on the old war (the absence-record re-test, W5-F3, 26 Sep 26): left open,
      its controls still wrote to the day it was opened on — in the war no longer on screen. The Sheet now holds the
@@ -1842,7 +1840,7 @@ export function Matrix() {
   }, [folded, focusSeq, focusDate])
   // Both foot panels can need extra room for a landing at the end of the grid.
   useEffect(() => subscribeDayPanel(() => {
-    if (!dayPanelDate() && mxOuterRef.current && !document.querySelector('[data-testid="req-panel"]')) mxOuterRef.current.style.paddingBottom = ''
+    releaseCellRoom()
   }), [])
   const toggleFold = (g: string) => setFolded(prev => {
     const next = new Set(prev)
@@ -4606,7 +4604,7 @@ export function Matrix() {
           role={role}
           canDecide={canDecide(role)}
           /* never on a deleted man (his posting is final — [POST-OUT-OUTCOMES], Fable F3) */
-          onPostOut={role === 'admin' && !sel.people.some(id => people.find(p => p.id === id)?.gone || postingLocked(id)) ? (pid, from, outcome) => postOutOr(pid, from, outcome) : undefined}
+          onPostOut={role === 'admin' && !sel.people.some(id => people.find(p => p.id === id)?.gone || postingLocked(id)) ? postOutOr : undefined}
           /* …and Post in, its twin, on the same terms as the one-day window's ([LW-DRAG-MORE-MENU], his D1326) */
           onPostIn={role === 'admin' && !sel.people.some(id => people.find(p => p.id === id)?.gone || postingLocked(id)) ? (pid, from) => postInOr(pid, from) : undefined}
           hasAccount={hasAccount}

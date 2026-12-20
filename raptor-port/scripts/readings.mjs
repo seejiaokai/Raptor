@@ -265,7 +265,33 @@ export function tagsWithoutMark(tags, marks, answered = []) {
 export const summary = marks => `Readings open: ${marks.length} (${marks.filter(m => m.state === 'not asked').length} not asked)`
 
 /* ---------- reading the repo ---------- */
-const gitIn = (repo, ...a) => { try { return execFileSync('git', a, { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }) } catch { return null } }
+// Both checks must catch a lost read even when Git never started or wrote a trace.
+export function readGit(repo, args, maxBuffer = 1 << 28) {
+  const strict = process.env.DOCSGUARD_STRICT === '1'
+  try {
+    return execFileSync('git', args, {
+      cwd: repo, encoding: 'utf8', maxBuffer, stdio: ['ignore', 'pipe', strict ? 'pipe' : 'ignore'],
+    })
+  } catch (e) {
+    if (!strict) return null
+    const [name, ...rest] = args[0] === '-c' ? args.slice(2) : args
+    const message = e.stderr?.replace(/\r?\n$/, '')
+    if (!e.code && !e.signal && e.status === 1 && !message) {
+      if (name === 'rev-parse' && rest.includes('--verify') && rest.includes('--quiet')) return null
+      if (name === 'merge-base' && rest.includes('--is-ancestor')) return null
+      if (name === 'grep' && rest.includes('-l')) return null
+    }
+    // Keep Git's usual language for searches. An unfamiliar error, even a translation, stops the check.
+    if (!e.code && !e.signal && e.status === 128 && name === 'show' && rest.length === 1) {
+      const split = rest[0].indexOf(':')
+      const rev = rest[0].slice(0, split), path = rest[0].slice(split + 1)
+      if (split > 0 && (message === `fatal: path '${path}' does not exist in '${rev}'` ||
+        message === `fatal: path '${path}' exists on disk, but not in '${rev}'`)) return null
+    }
+    throw new Error(`Git read failed (git ${name}): ${e.code || e.signal || message || e.message}`)
+  }
+}
+const gitIn = (repo, ...args) => readGit(repo, args)
 const listed = (repo, ...a) => (gitIn(repo, ...a) || '').split('\n').filter(Boolean)
 const read = (repo, f) => existsSync(join(repo, f)) ? readFileSync(join(repo, f), 'utf8').replace(/\r\n/g, '\n') : ''
 const readAt = (repo, base, f) => (gitIn(repo, 'show', `${base}:${f}`) || '').replace(/\r\n/g, '\n')

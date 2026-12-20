@@ -28,6 +28,7 @@ import { BOOT_WEEK, CURWEEK } from './waves'
 import { stashClear, stashPut, setPreservedBlob, clearPreservedBlob } from './weekstash'
 import { weekBundle } from './weeks-data'
 import { weekLockReason, anyUnreadableWeek } from './quarantine'
+import { unreadableWeekWhy } from './publish'
 import { LOCKED_WEEK_NOTE, UNREADABLE_WEEK_NOTE, SCHED, lockedDayNote, lockedWeekNote, protectedWeek, publishALDay, resetSched, setDayApproved, signOf, dayApproved } from './publish'
 
 const SRC = join(__dirname, '..')
@@ -49,6 +50,9 @@ const home = () => {
 }
 
 describe('the words (D1785, D837 in D1667’s "Blocked:" form)', () => {
+  it('N4 D4273 names the damaged week away from the schedule', () => {
+    expect(unreadableWeekWhy('9 Feb')).toBe('the saved copy of the week of 9 Feb could not be read, so it can’t be edited')
+  })
   it('a week whose saved copy will not read', () => {
     expect(UNREADABLE_WEEK_NOTE).toBe('Blocked: this week’s saved copy could not be read, so it can’t be edited. Nothing was saved. Report it with “Report a problem” on the Help page.')
   })
@@ -178,7 +182,7 @@ describe('every door reads the one source', () => {
     for (const p of files(SRC)) {
       readFileSync(p, 'utf8').split('\n').forEach((line, i) => {
         /* the day's sentence, the older week's, the unreadable refusal and the unreadable notice */
-        if (/is locked\b.*published by an older version|this week was published by an older version|saved copy could not be read, so it can’t be (edited|shown)/.test(line))
+        if (/is locked\b.*published by an older version|this week was published by an older version|saved copy(?:'\})? could not be read, so it can’t be (edited|shown)/.test(line))
           typed.push(`${relative(SRC, p).replace(/\\/g, '/')}:${i + 1}`)
       })
     }

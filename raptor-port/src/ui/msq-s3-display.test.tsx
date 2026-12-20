@@ -28,6 +28,7 @@ import { colourOf, savedColours, lightRange, boxContrast, hexOfHsl, hslOfHex, CO
 import { saveSquadronColour, resetSquadronColour, displaySquadrons, displayHasSection } from '../state/displaycolours'
 import { SETTINGS_ROW_PREFIXES } from '../state/people-settings-commit'
 import { ownershipViolation } from '../state/perms'
+import { notify } from '../state/store'
 import { deriveActor } from '../command'
 import { globalUndo } from '../undo'
 import { setBellList } from './pops'
@@ -318,11 +319,12 @@ describe('V47 — the guard\'s note for a bell line finds the real bell, never t
   it('Saber on Display with his bell open: one line of that name in the page, inside the bell; the note stands there', () => {
     signInAs('saber')
     const n = line(PID.saber, 'u142', { k: 'po', who: PID.ranger, o: 'overseas', acct: true })
-    setBellList(true)
     const page = render(<><AdminPage /><BellList /></>)
     const entry = $$(page.container, 'button.adm-cat').find(b => /Display/.test(b.textContent || ''))!
     act(() => { fireEvent.click(entry) })
     expect(page.container.querySelector('[data-testid="display-preview"]'), 'the preview is drawn').toBeTruthy()
+    /* the bell opened last: a press anywhere outside its open list closes it (his D4258, in with main on 20 Dec 26) */
+    act(() => { setBellList(true); notify() })
     const named = document.querySelectorAll(`[data-testid="bell-line-${n.id}"]`)
     expect(named.length, 'one line of that name — the bell\'s').toBe(1)
     expect(named[0]!.closest('[data-testid="bell-list"]'), 'inside the real bell').toBeTruthy()

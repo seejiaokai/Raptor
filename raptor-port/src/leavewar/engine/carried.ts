@@ -1,7 +1,7 @@
 import { addDays } from './period'
 
-/* D1545 — a date held before and after can be a landing. The posting guard tries the first missing
-   day's possible landings in the order given, taking the first shift that explains all missing days. */
+/* D4242. A day held before and after a move can be a landing. After deletion
+   try the first missing day's landings in order until one shift explains all missing days. */
 export function carriedShift(before: ReadonlySet<string>, after: ReadonlySet<string>): Map<string, string> {
   if (before.size !== after.size) return new Map()
   const gone = [...before].filter(day => !after.has(day)).sort()

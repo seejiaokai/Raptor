@@ -1,7 +1,8 @@
 /* G1-1 — HOW MANY OF A LEAVE WAR SHEET'S BOXES A DOOR WOULD LOSE (the guard rail; his D3349, D3613 Q-A: "a Leave War sheet
    that loses its words" is a form; the KR plan docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md §16.3). A
    sheet that loses boxes when it closes hands the sheet's `count` prop, `{ boxes: changedBoxes(now, opened) }` (Sheet.tsx), which
-   the guard reads (state/guard.ts warSheetCounts). Which sheets, and which of their boxes: the survey
+   the guard reads (state/guard.ts warSheetCounts). Selected days also reports what a restore would drop
+   through Sheet's lost callback (D3413, D4005). Which sheets, and which of their boxes: the survey
    docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md. */
 
 /** the war's one settings record, as the change stream names it (state/store.ts lwDecompose: `lw.config/all` holds the

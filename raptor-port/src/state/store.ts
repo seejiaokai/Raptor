@@ -45,6 +45,7 @@ import { baseReset, baseSnapshot, rederive } from './holderbase'
 import { stashRows, joinWeek } from './weekrows'
 import { afterSchedMutate } from './view'
 import * as view from './view'
+import { endTimingSession } from '../ui/timing'
 import { histPush, histInit, histSnap, histRestore, schedFields } from './history'
 import { setSession as authSetSession, canEditSched, SESSION, setMe, DEFAULT_ME, setLgEdit } from './auth'
 import { me, roleOf, isAdmin, mayViewAsMember, maySwitchViewHere, switchRoleInForce, pageUnit, lwUnitNow, trkUnitNow, pickStandsOn, maySchedEditPage, trackerCoverKind, pageOffered, myUnit, heldByMemberView } from './perms'
@@ -819,10 +820,13 @@ export function resetSession(s: any) {
   /* OWNER RULING 17 Sep 26: a session ending is NOT a boundary event — only the
      shared database registering a publish is. The old discloseCurrentIssued()
      call here is gone; see state/disclosure.ts. */
+  // Login has already started its own measurement from the empty session (chat 481, 20 Dec 26).
+  const endingSession = !s || SESSION != null
   authSetSession(s)
   view.bumpNav()                  // a session change invalidates a pending day-template-apply confirm (P2-REV2-07)
   view.setPage('viewsched', APP_MOVE.session)
   LANDED = { unit: '', page: '' } // the landing's last page and squadron are the person's who signed in (Fable's read, 23 Nov 26)
+  if (endingSession) endTimingSession()  // also cancel the move above
   view.setBoardDay(null)          // also disarms a slot armed on the outgoing session's day
   view.selDrop()                  // SELID, SELSEEN, SELPREV, PFOCUS, WFOCUS, DWOPEN
   view.clearOtherHL()             // HLSET, SEARCH (and SELID again — harmless)

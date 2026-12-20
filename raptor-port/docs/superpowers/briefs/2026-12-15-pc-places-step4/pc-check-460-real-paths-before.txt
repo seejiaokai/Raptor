@@ -1,0 +1,12 @@
+C:\Users\User\.raptor-gates-lock.record 1 2026-12-17T09:13:19.9762886+08:00
+  C:\Users\User\.raptor-gates-lock.record\light 1 2026-12-17T06:38:14.4542972+08:00
+  C:\Users\User\.raptor-gates-lock.record\ports 1 2026-12-17T03:17:35.1442497+08:00
+  C:\Users\User\.raptor-gates-lock.record\bookings.json.retired-38cf9805-e3bf-4a43-aa8a-613ffa11d730 36 2026-12-13T23:17:22.2715268+08:00
+  C:\Users\User\.raptor-gates-lock.record\history.jsonl 7285 2026-12-13T23:17:22.2632315+08:00
+  C:\Users\User\.raptor-gates-lock.record\light-history.jsonl 280050 2026-12-17T06:38:14.4552933+08:00
+  C:\Users\User\.raptor-gates-lock.record\places.json 14 2026-12-17T01:40:37.3295029+08:00
+  C:\Users\User\.raptor-gates-lock.record\writer.sqlite 0 2026-12-14T03:31:33.5562009+08:00
+C:\Users\User\.raptor-gates-lock.history.jsonl 25710 2026-12-17T06:38:31.6958263+08:00
+
+free
+places: 0 held, 12 free, 2 held back · light: 0/4 · browser tests: 0/8

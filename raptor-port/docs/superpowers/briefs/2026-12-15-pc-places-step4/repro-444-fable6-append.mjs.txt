@@ -1,0 +1,29 @@
+// Chat 444 — the host's proof of Fable 6 (the planner's rewrite, piece 7 step 1), appended to a scratch copy of
+// scripts/pc-fixes.test.mjs and run alone. Not kept in the suite (the rewrite says so).
+// Fable 6: a walk's last record write could not remove its writer entry (Windows refused the delete), so the removal
+// waits on a timer; the script then exits with every browser closed. At exit closeNow meets this process's OWN entry,
+// reads it as a live writer, gives up after 500 ms ("Could not return place") and the places stay booked 15 minutes.
+// The first assertion states the behaviour wanted (free at once); it is expected to FAIL today.
+test('FABLE6 an own stuck writer entry blocks the release at exit', async t => {
+  const { pc, root, advance } = fixture(t)
+  const r = runWalk(`import fs from 'node:fs'
+    import {syncBuiltinESMExports} from 'node:module'
+    import {atomic} from './scripts/pc-places.mjs'
+    const a=await open();await a.close()
+    // From here Windows refuses every delete inside the writer area until exit.
+    const rmdir=fs.rmdirSync
+    fs.rmdirSync=(p,...o)=>{if(/writer\\.lock/.test(String(p)))throw Object.assign(Error('EPERM: operation not permitted, rmdir'),{code:'EPERM'});return rmdir(p,...o)}
+    syncBuiltinESMExports()
+    // One ordinary record write: it publishes, then cannot remove its entry, so the removal is left to a timer.
+    atomic(process.env.RAPTOR_PC_RECORD,()=>0)
+    process.exit(0)`)
+  console.log('child exit ' + r.status + '\nchild stderr:\n' + r.stderr)
+  const free = pc.snapshot().free
+  console.log('free straight after: ' + free)
+  advance(16 * 60_000)
+  console.log('free after 16 minutes: ' + pc.snapshot().free)
+  assert.match(r.stderr, /Could not return place/)
+  assert.equal(pc.snapshot().free, 12)
+  // The behaviour wanted — expected to fail today:
+  assert.equal(free, 12, 'the place was not returned at exit')
+})

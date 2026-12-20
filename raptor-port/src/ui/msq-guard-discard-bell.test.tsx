@@ -29,7 +29,7 @@ import { pageUnit, isAdmin } from '../state/perms'
 import { BELLLIST, INPEDIT, OILLIST, setBellList } from './pops'
 import { discardStanding } from './discard'
 import {
-  $, tid, app, press, settle, typeIn, doing, guardTeardown, openAddForm, topPick, goTracker, chartEdit, C, answeringSaver, note,
+  $, tid, app, press, settle, typeIn, doing, guardTeardown, openAddForm, topPick, goTracker, chartEdit, C, answeringSaver, note, escape,
 } from '../test-support/msq-guard-testkit'
 import { of, inputLine, sansReminder, tapLine, bellOpen, askAccess, holidayLine, fileFor, keyPress } from '../test-support/msq-guard-drops-kit'
 import { rawRole } from '../test-support/raw-entry'
@@ -119,6 +119,37 @@ describe('G1-2b (a) — a bell line about another squadron asks first (his D3349
     expect(document.activeElement?.id, 'the caret back in Initials').toBe('accAddIni')
     expect(bandit()).toBe(false)
     expect(note(), 'nothing said').toBe('')
+  })
+  /* THE BRING-IN OF MAIN, 20 DEC 26 (chat 496): main's bell list takes Escape before anything under it (his D4258), and it
+     took it from a question raised OVER it too — the list went, its card with it, the question left unanswered off the page */
+  it('Escape on the card over the open list is Keep editing (D3442), never the list\'s own (D4258: what opened last)', async () => {
+    await app('hunter')
+    await addPersonTwo()
+    const n = line149()
+    await pressLine(n)
+    expect(card()?.closest('.bell-list'), 'the premise: the card stands in the open list').not.toBeNull()
+    await escape()
+    expect(discardStanding(), 'the question is answered').toBeNull()
+    expect(card()).toBeNull()
+    expect(BELLLIST, 'Keep editing closes the list it was asked from').toBe(false)
+    expect(isUnread(n), 'the line still unread').toBe(true)
+    expect(UNIT).toBe('u142')
+    expect(addForm()).toEqual({ cs: 'Bandit', ini: 'BK' })
+    expect(document.activeElement?.id, 'the caret back in Initials').toBe('accAddIni')
+  })
+  it('Escape on the Tracker\'s question over the open list is Stay, in one press (D4258: what opened last)', async () => {
+    await app('hunter')
+    await goTracker()
+    await chartEdit()
+    const n = line149()
+    await pressLine(n)
+    await vi.waitFor(() => expect(C.dlg?.msg, 'the premise: the Tracker asks').toContain('Save them before switching'), { timeout: 5000, interval: 10 })
+    expect(BELLLIST, 'the premise: the list still open under it').toBe(true)
+    await escape()
+    expect(C.dlg ?? null, 'answered Stay').toBeNull()
+    expect(UNIT).toBe('u142')
+    expect(isUnread(n), 'the line still unread').toBe(true)
+    expect(C.sylDirty, 'the chart edit kept').toBe(true)
   })
   it('Discard: 149\'s Inputs, the input\'s window open, the line read — exactly one card (F1)', async () => {
     await app('hunter')

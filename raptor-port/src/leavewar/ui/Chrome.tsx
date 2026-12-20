@@ -19,7 +19,7 @@ import { askApprRing, askLw, isOilUp, lwNavVersion, subscribeLwNav, apprMode, se
 import { pendingCount } from '../approvals'
 import { fig, myLeaveOf } from './myleave'
 import { clashWhat } from './clashwhat'
-import { askWarSwitch } from './sheetask'
+import { askPicked, askWarSwitch } from './sheetask'
 import { closeWarWork } from '../../state/guard'
 import { GearIcon, TicketIcon } from '../../ui/icons'
 import './chrome.css'
@@ -232,7 +232,7 @@ export function Topbar() {
         onChange={e => {
           const to = e.target.value
           if (to === NEW_PERIOD) setMaking(true)
-          else askWarSwitch({ differs: to !== period.id, at: e.currentTarget, still: () => getState().wars.some(w => w.period.id === to) }, () => {
+          else askWarSwitch({ differs: to !== period.id, way: 'period', at: e.currentTarget, still: () => getState().wars.some(w => w.period.id === to) }, () => {
             // A quiet switch must retire the old dates too, just like Undo (D4005).
             if (to !== getState().period.id && closeWarWork()) selectWar(to)
           })
@@ -513,7 +513,10 @@ export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen
         aria-haspopup="dialog"
         aria-expanded={picking}
         title={role === 'admin' ? 'Choose the dates open for bidding' : 'The dates open for bidding'}
-        onClick={() => setPicking(true)}
+        onClick={e => {
+          if (role === 'admin') askPicked({ at: e.currentTarget, still: () => getState().role === 'admin' }, () => setPicking(true))
+          else setPicking(true)
+        }}
       >
         {openNow.length ? (
           <>

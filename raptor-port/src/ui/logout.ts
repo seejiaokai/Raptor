@@ -2,8 +2,8 @@
    come here, so a question that must come first cannot be missed by one of
    them. The Tracker is asked first (owner, 23 Sep 26 — D129): unsaved chart
    edits get Save / Discard / Stay, over the Tracker tab, before the session
-   ends. resetSession stays the one session-change path (state/store.ts).
-   Resolves true when the person was logged out, false when they chose to stay.
+   ends, after any Discard card. resetSession stays the one session-change path (state/store.ts).
+   Resolves false on Stay or when Selected days is waiting after a refused save (D4276).
 
    SIGN-OUT RELOADS THE PAGE (multi-squadron batch 1, step 2 — plan §3.4). With two units the memory holds more than one
    person's world: the unit in view's week and settings, the other units' saved weeks and planning calendars kept this
@@ -20,7 +20,7 @@ import { flushSaves, saveSending, saveWaitingOrSending, onSavesLanded, onlyDocWr
 import { SESSION } from '../state/auth'
 import { pageOffered } from '../state/perms'
 import { noteKeptName } from './signinhold'
-import { askDiscardAt, closeWarBidsOnSignOut } from '../state/guard'
+import { askDiscardAt, closeWarBidsOnSignOut, warPickedOpen, whileLeavingBy } from '../state/guard'
 import { guardRow, formsAtRisk, closeNamedForm, closeAsADoor, GUARD_ROWS } from './guard'
 import { toastLeftMs, toastShowing, keepToast, hushToast } from './toast'
 import { docWarning, whoKey } from '../state/docs'
@@ -109,7 +109,7 @@ async function signOut(o: LogOutOpts): Promise<boolean> {
   const discard = asked?.named
   /* (closed as a door closes — the box holding the keys left first, in the closing mode — so a box refusing its value as it is
      left drops it silently, never a sentence said while he signs out: the fix round's item 8, Fable's F6) */
-  closeAsADoor(() => {
+  whileLeavingBy('logout', () => closeAsADoor(() => {
     for (const id of discard ?? []) closeNamedForm(id)
     closeUnchangedInput()
     /* …AND, HIS DISCARD GIVEN, EVERY OTHER OPEN FORM, BELOW THE ASKING COUNT TOO (G1-fix2 item 10 — the second reads' Astra 4;
@@ -117,8 +117,13 @@ async function signOut(o: LogOutOpts): Promise<boolean> {
        leaves him signed in on the Tracker with what he discarded gone). Closed by each form's own quiet closer, in the same
        closing mode. Only here: an Undo still closes only what its step closes, and a Logout that asked nothing closes
        nothing before the Tracker's question, as before */
-    if (asked) for (const row of GUARD_ROWS) if (row.form && row.open()) closeNamedForm(row.id)
-  })
+    // D4276. The form named above may deliberately still be open. Never try it twice.
+    if (asked) for (const row of GUARD_ROWS) {
+      if (row.id === 'lwsheet' && discard?.includes(row.id)) continue
+      if (row.form && row.open()) closeNamedForm(row.id)
+    }
+  }))
+  if (asked && warPickedOpen()) return false
   /* the Tracker tab comes forward for its question only where it is offered: in the member view over a draft held on
      another squadron, opening it would count as opening one of his own pages and move the Tracker off that draft
      (state/store.ts landOnOfferedPage); the question is then asked over the page he is on (core.js) */
@@ -127,7 +132,7 @@ async function signOut(o: LogOutOpts): Promise<boolean> {
   try { go = await trackerMayLogOut(() => { ASKING = show; show() }) } finally { ASKING = null }
   if (!go) return false
   // A bid saves its held edits on close. Do that while its author is still signed in.
-  closeWarBidsOnSignOut()
+  if (!whileLeavingBy('logout', closeWarBidsOnSignOut)) return false
   /* EACH SIGN-OUT STARTS THE GATE'S STATE AFRESH (T1, T5 of chat 352's third read): the reload not yet asked, its
      re-ask wait back at its first length, no note's wait and no owed reload left from an earlier sign-out on this page
      (this one sets its own, below) — and WHO signed out, read before the session ends, with nobody else yet known to

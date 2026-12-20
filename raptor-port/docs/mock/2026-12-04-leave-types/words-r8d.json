@@ -1,0 +1,12 @@
+{
+  "btn": "Lock typed balances",
+  "btnPhone": "Lock balances",
+  "cfFirst": "Nothing locked yet. Type carried forward, or 0 if none.",
+  "q": "Lock LVE 24 (incl. 0 carried) and CCL 5?",
+  "sub": "Only an admin can change them after.",
+  "yes": "Lock",
+  "no": "Don't lock",
+  "fixed": "Locked. Only an admin can change it.",
+  "rowLock": "Lock for Ranger",
+  "rowUnlock": "Unlock for Ranger"
+}

@@ -69,8 +69,13 @@ const typeLabel = (code: string) => (code === 'ATTC' ? 'ATT C' : code === 'ATTB'
  *  claim, so it is not re-judged. */
 const claimKey = (r: WarInput) => JSON.stringify([idsOf(r).join('+'), r.type, r.date, r.endDate ?? null, r.yr ?? null, !!r.allday, r.half ?? null, r.s ?? null, r.e ?? null])
 
-function refuse(msg: string): never {
-  HOOKS.toast(msg, 'warn')
+export type InputClash = {
+  who: string; entry: string; existing: string; day: string; hours: string; medical: boolean
+}
+
+function refuse(msg: string, clash: InputClash): never {
+  // The passing note still reads the first two arguments. Leave its optional third (a link) empty.
+  HOOKS.toast(msg, 'warn', undefined, clash)
   throw new CmdRefused(msg)
 }
 
@@ -234,9 +239,14 @@ function vet(persons: ReadonlySet<string>, changedIds: ReadonlySet<string>, with
              would misdescribe what is in the way (owner, 20 Sep 26) */
           const realWins = winsOf(other)
           const at = realWins.length === 1 ? winText(realWins[0]!) : ''
-          if (isSickCode(other.code) && isLeaveCode(mine.code))
-            refuse(`${cs(p)} is on ${typeLabel(other.code)} on ${dm(d)}${at ? ` (${at})` : ''} — leave can't go over a medical`)
-          refuse(`${cs(p)} already has ${typeLabel(other.code)} on ${dm(d)}${at ? ` (${at})` : ''} — ${typeLabel(mine.code)} can't overlap it`)
+          const clash = {
+            who: cs(p), entry: typeLabel(mine.code), existing: typeLabel(other.code), day: dm(d), hours: at,
+            medical: isSickCode(other.code) && isLeaveCode(mine.code),
+          }
+          const when = clash.day + (at ? ` (${at})` : '')
+          if (clash.medical)
+            refuse(`${clash.who} is on ${clash.existing} on ${when} — leave can't go over a medical`, clash)
+          refuse(`${clash.who} already has ${clash.existing} on ${when} — ${clash.entry} can't overlap it`, clash)
         }
       }
       if (!withWork) continue

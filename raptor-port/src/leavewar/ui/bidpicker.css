@@ -196,6 +196,18 @@
   color: var(--ink-2);
 }
 
+/* D4271. The figure box's grey note, in the row flow. Already inside #page-leavewar. */
+.bidsheet .bp-err.bp-blocked.in-sheet {
+  position: static;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  flex: 0 0 100%;
+  line-height: 16px;
+}
+.bidsheet .bp-err.bp-blocked.in-sheet .bk-words { min-width: 0; overflow-wrap: anywhere; }
+.bidsheet .bp-err.bp-blocked.in-sheet .bk-rest { color: var(--ink-2); font-weight: 500; }
+
 .bidsheet-row {
   display: flex;
   align-items: center;
@@ -1432,9 +1444,12 @@
    over them, so the armed Delete keeps the height walked; and its `white-space: normal` weighed with `:where()`, so it
    still loses to the window rows' `nowrap` (`.bp-acts > .dchip`, `.dl-acts.bp-acts .dchip`) as it did outside the
    wrapper, the two halves still breaking at their own block spans */
-.bidsheet .dchip.del.armed { line-height: 1.15; }
+.bidsheet .dchip.del.armed, .bidsheet .dchip.del.held { line-height: 1.15; }
 :where(.bidsheet .dchip.del.armed) { white-space: normal; }
-.bidsheet .dchip.del.armed .del-l { display: block; }
+.bidsheet .dchip.del.armed .del-l, .bidsheet .dchip.del.held .del-l { display: block; }
+.bidsheet .dchip.del.held { display: grid; place-items: center; }
+.bidsheet .dchip.del.held > * { grid-area: 1 / 1; }
+.bidsheet .dchip.del.held .del-ghost { visibility: hidden; }
 
 /* the list's Delete keeps the one dashed Delete look (D332) — the grey list chip above would otherwise draw it solid */
 .bidsheet .dl-acts .dchip.del {

@@ -1,0 +1,66 @@
+import {execFile} from 'node:child_process'
+import {promisify, stripVTControlCharacters} from 'node:util'
+import {appendFileSync, existsSync, readFileSync, readdirSync, unlinkSync, rmdirSync} from 'node:fs'
+import {setTimeout as wait} from 'node:timers/promises'
+import {R} from '../s/trial.mjs'
+export const here = R+'/s2', active = R+'/ACTIVE', baseline = R+'/SESSION-BASELINE'
+export const read = path => existsSync(path) ? readFileSync(path,'utf8') : ''
+export const names = path => existsSync(path) ? readdirSync(path) : []
+export const lines = path => read(path).split(/\r?\n/).filter(Boolean)
+export const rows = path => lines(path).map(l=>JSON.parse(l))
+export const append = (path,row) => appendFileSync(path, JSON.stringify(row)+'\n')
+export const clean = stripVTControlCharacters
+export const psArgs = (file,...args) => ['-NoProfile','-ExecutionPolicy','Bypass','-File',here+'/'+file,...args.map(String)]
+export async function ps(file,...args) {
+  const r = await promisify(execFile)('powershell.exe',psArgs(file,...args),{timeout:15000,windowsHide:true,maxBuffer:2**26})
+  return r.stdout.trim()
+}
+export const snapshot = async since => JSON.parse(await ps('census.ps1',since))
+export const portKey = p => [p.port,p.pid,p.createdMs].join(' ')
+export function otherPorts(ports) {
+  const original=new Set(lines(R+'/PORTS-BASELINE'))
+  return ports.filter(p=>!p.createdMs || !original.has(portKey(p)))
+}
+export const identity = (r,action='check') => ps('identity.ps1',r.pid,r.created ?? r.createdMs,action)
+export const same = (r,p) => r.pid===p.pid && (r.created ?? r.createdMs)===p.createdMs
+export const gone = pid => { try { process.kill(pid,0); return false } catch(e) { return e.code==='ESRCH' } }
+export async function bounded(p,ms,reason) {
+  let timer
+  try { return await Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(reason)),ms)})]) }
+  finally { clearTimeout(timer) }
+}
+export const registrations = dir => rows(dir+'/rec/registry.jsonl')
+export function release(name) {
+  if (read(active+'/case')!==name) throw Error('ACTIVE does not name '+name)
+  unlinkSync(active+'/case')
+  rmdirSync(active)
+}
+export async function stopRoots(dir,report,deadline=Date.now()+90000,shot) {
+  const registry=registrations(dir)
+  for (const r of registry.filter(r=>['root','console','bg'].includes(r.kind) && r.created && !gone(r.pid))) {
+    if (Date.now()>deadline) throw Error('settle cleanup')
+    try {
+      if (r.kind==='console') {
+        const w=registry.find(x=>x.kind==='wrapper' && x.tag===r.tag)
+        if (w?.created && await identity(w)==='verified') {
+          try { report(await ps('closewin2.ps1',w.pid)); shot?.('cleanup-close-'+r.tag); await wait(1500) } catch(e) { report(String(e)) }
+        }
+      }
+      report('STOP '+r.tag+' '+await identity(r,'tree'))
+    } catch(e) { report('STOP '+r.tag+' '+e.message) }
+  }
+}
+export function survivors(dir,live) {
+  const registry=registrations(dir), {pid,started}=JSON.parse(read(dir+'/rec/case.json'))
+  const born=rows(dir+'/rec/census.jsonl').filter(p=>p.type==='BORN')
+  const all=live.rows.filter(p=>p.createdMs>=started && p.pid!==process.pid &&
+    !(p.pid===pid && p.createdMs<=started) && !registry.some(r=>r.kind==='keep' && same(r,p)))
+  function related(p,seen=new Set()) {
+    if (!p || seen.has(p.pid)) return false
+    seen.add(p.pid)
+    if (p.ppid===pid || registry.some(r=>same(r,p) || (r.pid===p.ppid && (r.created ?? r.t)<=p.createdMs))) return true
+    return related(born.findLast(b=>b.pid===p.ppid && b.createdMs<=p.createdMs),seen)
+  }
+  const suspects=all.filter(p=>/raptor-work[\\/]460[\\/]pc|ms-playwright/i.test(p.cmd) || related(p))
+  return {all,suspects,ports:otherPorts(live.ports)}
+}

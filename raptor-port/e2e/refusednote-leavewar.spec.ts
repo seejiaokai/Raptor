@@ -109,14 +109,52 @@ test('D4185, D2031 — the note stands on its own amber line directly above Dura
   expect((await places(page, 'bid-picker', 'portion-full', 'bid-LL')).leave).toEqual(at.leave)
 })
 
-test('D4185 — a note long enough to take two lines on a phone still moves nothing below it', async ({ page }) => {
+/* GitHub's narrower letters can fit both messages on two lines even at 320.
+   Try the real widths first, then give just the words less room at 320.
+   Measure hidden copies so the first change of Duration is the tap we check. */
+async function fitNote(page: Page, longer: string) {
+  const row = page.locator(T('bid-refnote-row'))
+  await row.waitFor()
+  for (let width = 402; width >= 320; width--) {
+    await page.setViewportSize({ width, height: 874 })
+    const inset = await row.evaluate((el, { longer, narrow }) => {
+      const copy = el.cloneNode(true) as HTMLElement
+      const box = el.getBoundingClientRect()
+      Object.assign(copy.style, { position: 'fixed', visibility: 'hidden', width: box.width + 'px', top: '0' })
+      const note = copy.querySelector<HTMLElement>('.note')!
+      const shorter = note.textContent
+      el.after(copy)
+      try {
+        for (let pad = 0; pad <= (narrow ? box.width / 2 : 0); pad++) {
+          note.style.paddingRight = pad + 'px'
+          note.textContent = shorter
+          const before = copy.getBoundingClientRect().height
+          note.textContent = longer
+          if (copy.getBoundingClientRect().height > before + 4) return pad
+        }
+        return null
+      } finally {
+        copy.remove()
+      }
+    }, { longer, narrow: width === 320 })
+    if (inset !== null) {
+      if (inset) await page.addStyleTag({ content: '.bp-refnote .note { padding-right: ' + inset + 'px }' })
+      return
+    }
+  }
+  throw new Error('The AM note never gained a line, even with half the text space at 320 px.')
+}
+
+test('D4185 — a note that gains a line on a phone still moves nothing below it', async ({ page }) => {
   await refuse(page, 'LL', P, 'Wedding')
   await openDay(page)
+  const longer = "Placing AM leave replaces Drifter's refused LL for the whole day. Its remarks won't carry over."
+  if (isPhone()) await fitNote(page, longer)
   const at = await places(page, 'bid-picker', 'portion-full', 'bid-LL')
   await expect(page.locator(T('bid-refused-note'))).toHaveText("Placing leave replaces Drifter's refused LL. Its remarks won't carry over.")
   const one = (await page.locator(T('bid-refnote-row')).boundingBox())!.height
   await press(page.locator(T('portion-am')))
-  await expect(page.locator(T('bid-refused-note'))).toHaveText("Placing AM leave replaces Drifter's refused LL for the whole day. Its remarks won't carry over.")
+  await expect(page.locator(T('bid-refused-note'))).toHaveText(longer)
   if (isPhone()) expect((await page.locator(T('bid-refnote-row')).boundingBox())!.height).toBeGreaterThan(one + 4)
   expect(await places(page, 'bid-picker', 'portion-full', 'bid-LL')).toEqual(at)
 })
@@ -167,7 +205,6 @@ test('D4113, D4114, D4119, D4115 — the Placed line starts with its leave\'s bo
 
 test('D4185 — a window already at its full height on a phone: the note appearing scrolls the contents up inside it, the Duration row and the leave buttons unmoved', async ({ page }) => {
   test.skip(!isPhone(), 'a phone\'s full-height window')
-  /* a shorter phone than his, so the window with its range calendar open is surely at its full height */
   await page.setViewportSize({ width: 402, height: 780 })
   /* his iPhone's browser does not hold a scrolled box's contents still by itself, as this one does ("scroll anchoring"):
      switched off here, so what is measured is the app's own keeping (ui/keepbelow.ts) */
@@ -178,12 +215,22 @@ test('D4185 — a window already at its full height on a phone: the note appeari
   await expect(page.locator(T('bid-refused-note'))).toHaveCount(0)
   await press(page.locator(T('span-range')))
   const sheet = page.locator(T('bid-picker'))
-  /* the window's contents slid to their foot, as he would to reach the Duration row and the leave buttons */
-  await sheet.evaluate(s => { s.scrollTop = s.scrollHeight })
-  const full = await sheet.evaluate(s => {
-    const head = s.querySelector('.bidsheet-hd')!.getBoundingClientRect(), dur = s.querySelector('.bp-dur')!.getBoundingClientRect()
-    return { over: s.scrollHeight - s.clientHeight, top: s.scrollTop, height: s.getBoundingClientRect().height, durClear: dur.top >= head.bottom - 0.5 }
-  })
+  /* With narrower letters even 780 can leave room to grow. At each height
+     scroll to the foot as he would, before the tap that brings the note back. */
+  let full
+  for (let height = 780; height >= 402; height--) {
+    await page.setViewportSize({ width: 402, height })
+    const measured = await sheet.evaluate(s => {
+      s.scrollTop = s.scrollHeight
+      const head = s.querySelector('.bidsheet-hd')!.getBoundingClientRect(), dur = s.querySelector('.bp-dur')!.getBoundingClientRect()
+      return { over: s.scrollHeight - s.clientHeight, top: s.scrollTop, height: s.getBoundingClientRect().height, durClear: dur.top >= head.bottom - 0.5 }
+    })
+    if (measured.over > 0 && measured.durClear) {
+      full = measured
+      break
+    }
+  }
+  if (!full) throw new Error('No phone height from 780 to 402 px made the window scroll with Duration clear of the heading.')
   expect(full.over, 'the window is at its full height, its contents scrolling inside it').toBeGreaterThan(0)
   expect(full.durClear, 'the Duration row is in view under the window\'s heading').toBe(true)
   const at = await places(page, 'bid-picker', 'portion-full', 'bid-LL')

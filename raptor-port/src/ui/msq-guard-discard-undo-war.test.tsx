@@ -22,15 +22,19 @@ import { act, fireEvent } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { withThird, PID } from '../test-support/msq-world'
-import { INPUTS } from '../engine/inputs'
+import { INPUTS, tillShown } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
 import { homeOn, todayIso } from '../state/units'
 import { _timelineEntries, undoState, globalUndo } from '../undo/timeline'
 import { notify } from '../state/store'
 import { _squadronRefusal, undoPress } from '../state/undo-wire'
 import { warSheetCounts } from '../state/guard'
+import { placeApproved, recordsAt, setCell } from '../leavewar/state/store'
+import { docGet, rowDocIds } from '../state/docs'
+import { setPage } from '../state/view'
+import { leaveInputsAt } from '../leavewar/sync'
 import { discardStanding } from './discard'
-import { $, tid, app, press, settle, guardTeardown, goLeaveWar } from '../test-support/msq-guard-testkit'
+import { $, tid, app, doing, typeIn, press, settle, guardTeardown, goLeaveWar } from '../test-support/msq-guard-testkit'
 import { fileFor, storedAnywhere } from '../test-support/msq-guard-drops-kit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -80,6 +84,138 @@ async function warWithStep(): Promise<any> {
   await goLeaveWar()
   return x
 }
+
+// D3413, D3613. The ordinary close keeps these edits. A restore cannot write them.
+async function overBid(edit: 'both' | 'remark' | 'file' = 'both', redo = false) {
+  await app('hunter')
+  await goLeaveWar()
+  const pid = man()
+  const day = '2026-07-20'
+  await doing(() => { expect(setCell(pid, day, 'LL', { remarks: 'Old' })).toBe(true) })
+  const x = await fileFor(PID.ranger, 'LL', '2026-07-27')
+  const n = _timelineEntries().length
+  if (redo) await pressUndo()
+  expect(hasInput(x)).toBe(!redo)
+  await pickDays(pid)
+  if (edit === 'file') {
+    const input = tid('sel-doc-row')!.querySelector('input[type=file]')!
+    await doing(() => { fireEvent.change(input, { target: { files: [new File(['pdf'], 'trip.pdf', { type: 'application/pdf' })] } }) })
+  } else {
+    await typeIn('[data-testid="sel-remarks"]', 'Family trip')
+    if (edit === 'both') await press(tid('sel-till'))
+  }
+  expect(warSheetCounts().map(c => c.boxes)).toEqual([0])
+  function check(open: boolean, filed: boolean, savedFile = false) {
+    const bid = recordsAt(pid, day).find(r => r.kind === 'request')!
+    expect([bid.remarks, bid.till, rowDocIds(bid).map(id => docGet(id)?.name)]).toEqual(['Old', undefined, savedFile ? ['trip.pdf'] : []])
+    expect([!!panel(), hasInput(x), _timelineEntries().slice(n).map(e => e.type)]).toEqual([open, filed, savedFile ? ['lw.reqmeta'] : []])
+    expect(_timelineEntries()).toHaveLength(n + Number(savedFile))
+  }
+  check(true, !redo)
+  return check
+}
+
+it('T-B1 Undo counts the remark and till it would drop over a bid', async () => {
+  const check = await overBid()
+  await pressUndo()
+  expect(cardSub()).toBe('Selected days')
+  expect(discardStanding()?.at).toBe($('#undoBtn'))
+  check(true, true)
+})
+
+it('T-B2 Keep editing preserves both edits, Discard restores without writing and leaves Redo', async () => {
+  const check = await overBid()
+  await pressUndo()
+  await press(tid('discard-stay'), 'Keep editing')
+  expect([card(), reason(), (tid('sel-till') as HTMLInputElement).checked]).toEqual([null, 'Family trip', false])
+  check(true, true)
+  await pressUndo()
+  await press(tid('discard-go'), 'Discard')
+  check(false, false)
+  expect(storedAnywhere('Family trip')).toEqual([])
+  expect(undoState().canRedo).toBe(true)
+  await pressRedo()
+  check(false, true)
+})
+
+it('T-B3 Redo also asks before dropping the remark and till', async () => {
+  const check = await overBid('both', true)
+  await pressRedo()
+  expect(cardSub()).toBe('Selected days')
+  check(true, false)
+  await press(tid('discard-go'))
+  check(false, true)
+  expect(storedAnywhere('Family trip')).toEqual([])
+})
+
+it('T-B4 D3613 a remark alone goes quietly with the restore', async () => {
+  const check = await overBid('remark')
+  await pressUndo()
+  expect(card()).toBeNull()
+  check(false, false)
+  expect(storedAnywhere('Family trip')).toEqual([])
+  expect(undoState().canRedo).toBe(true)
+})
+
+it('T-B5 a file alone asks at Undo, Keep editing then close saves it once', async () => {
+  const check = await overBid('file')
+  await pressUndo()
+  expect(cardSub()).toBe('Selected days')
+  await press(tid('discard-stay'))
+  check(true, true)
+  await press(tid('sel-cancel'))
+  expect(card()).toBeNull()
+  check(false, true, true)
+})
+
+it('T-B6 Undo from Inputs asks about the hidden panel too', async () => {
+  const check = await overBid()
+  await doing(() => { setPage('inputs') })
+  await pressUndo()
+  expect(cardSub()).toBe('Selected days')
+  check(true, true)
+  await press(tid('discard-go'))
+  check(false, false)
+  expect(storedAnywhere('Family trip')).toEqual([])
+})
+
+it('D4240 Undo of the partial fill asks only about edits made after that fill', async () => {
+  await app('hunter')
+  await goLeaveWar()
+  const pid = man()
+  const day = '2026-07-20'
+  await doing(() => { expect(placeApproved([{ personId: pid, date: day }], 'LL', { remarks: 'Old' }).approved).toBe(1) })
+  await pickDays(pid)
+  await typeIn('[data-testid="sel-remarks"]', 'Family trip')
+  await press(tid('sel-till'))
+  if (tid('sel-approve-tick')?.getAttribute('aria-checked') === 'true') await press(tid('sel-approve-tick'))
+  const n = _timelineEntries().length
+  await doing(() => { fireEvent.click(tid('sel-OL')!) })
+  const saved = () => {
+    const leave = leaveInputsAt(pid, day).find(r => r.lw)!
+    const bid = recordsAt(pid, '2026-07-21').find(r => r.kind === 'request')
+    return [leave.remarks, tillShown(leave), rowDocIds(leave), bid?.remarks, bid?.till, rowDocIds(bid)]
+  }
+  const filled = ['Family trip', false, [], 'Family trip', false, []]
+  expect(saved()).toEqual(filled)
+  expect(panel()).not.toBeNull()
+  await typeIn('[data-testid="sel-remarks"]', 'Changed again')
+  await press(tid('sel-till'))
+  await pressUndo()
+  expect(cardSub()).toBe('Selected days')
+  await press(tid('discard-stay'))
+  expect(reason()).toBe('Changed again')
+  expect(saved()).toEqual(filled)
+  await typeIn('[data-testid="sel-remarks"]', 'Family trip')
+  await press(tid('sel-till'))
+  await pressUndo()
+  expect([card(), panel()]).toEqual([null, null])
+  expect(saved()).toEqual(['Old', true, [], undefined, undefined, []])
+  await pressRedo()
+  expect(saved()).toEqual(filled)
+  expect(_timelineEntries().slice(n).map(e => e.type)).toEqual(['lw.edit'])
+})
+
 const hasInput = (x: any) => INPUTS.some((r: any) => r.iid === x.iid)
 
 describe('G1-4 (c) — the panel for picked days at Undo and Redo (his rule, card 154 part 1; D3413 137 A)', () => {

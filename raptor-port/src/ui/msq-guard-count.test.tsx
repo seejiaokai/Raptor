@@ -15,6 +15,7 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { act, fireEvent } from '@testing-library/react'
 import { withThird } from '../test-support/msq-world'
 import { formCount, formsAtRisk, GUARD_ROWS, type GuardRowId } from './guard'
+import { askDiscardAt, setWarSheetsProbe, warSheetLostAtRestore } from '../state/guard'
 import { pickDate } from './datecal-testkit'
 import {
   $, app, asSaber, goAdmin, guardTeardown, press, settle, typeIn, tid,
@@ -41,6 +42,25 @@ const otherOption = (sel: string): string => {
   expect(o, `${sel} offers another choice`).toBeTruthy()
   return o!.value
 }
+
+it('T-B13 a failed restore count asks even with one box, leaving the ordinary count alone', async () => {
+  await app('hunter')
+  const count = { boxes: 1 }
+  const previous = setWarSheetsProbe(() => [{
+    showOnly: false, close: () => {}, count: () => count, goesAt: 'restore',
+    lost: () => { throw new Error('cannot read the edits') },
+  }])
+  try {
+    expect(asks('lwsheet')).toBe(false)
+    await act(async () => {
+      expect(askDiscardAt({}, { step: { changes: [], restores: true } })?.named).toEqual(['lwsheet'])
+    })
+    expect(tid('discard-card')).not.toBeNull()
+    await press(tid('discard-stay'))
+    expect(warSheetLostAtRestore(count)).toEqual({ boxes: 1, always: true })
+    expect(count).toEqual({ boxes: 1 })
+  } finally { setWarSheetsProbe(previous) }
+})
 
 /* ================= the table's two new columns ================= */
 describe('G1-1 — the table: which rows are forms (his Q-A answer, D3613) and which a page change loses', () => {

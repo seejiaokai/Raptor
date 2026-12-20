@@ -674,6 +674,18 @@ function doorSrcFiles(dir: string = SRC, out: string[] = []): string[] {
 const relOf = (abs: string) => abs.slice(SRC.length + 1).split('\\').join('/')
 /* comments blanked, line breaks kept (a call in a comment is not a call) */
 const uncomment = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1')
+it('T-B12 every Sheet dropped by a restore counts lost edits and closes at sign-out', () => {
+  const sheets = srcFiles(SRC).flatMap(file =>
+    [...uncomment(readFileSync(file, 'utf8')).matchAll(/<Sheet\s(?:[^>{]|\{[^}]*\})*>/g)]
+      .filter(([tag]) => /\bgoesAt="restore"/.test(tag))
+      .map(([tag]) => ({ file, tag })))
+  expect(sheets.length).toBeGreaterThan(0)
+  for (const { file, tag } of sheets) {
+    expect(tag, file).toMatch(/\blost=\{/)
+    expect(tag, file).toMatch(/\bcloseOnSignOut(?=\s|>)/)
+  }
+})
+
 /* the module an import names, as a path under src/ with no extension */
 function importsOf(rel: string, src: string): { names: string[]; ns: string | null; mod: string }[] {
   const out: { names: string[]; ns: string | null; mod: string }[] = []
@@ -1556,6 +1568,7 @@ const STILL_ROLL: StillCell[] = [
   { file: 'leavewar/ui/DayList.tsx', helper: 'askEditorThen', at: 'moveStill(id)', cell: 'has it', name: 'moveStill', calls: 'movableRecords', why: 'Move: the record still one this role may move — the store\'s own rule, which reads the role (G1-fix5 item 2)' },
   { file: 'leavewar/ui/DayList.tsx', helper: 'askSheet', at: 'askSheet(panel, btn, count)', cell: 'hands on', holds: 'if (go && still()) then()', why: 'askEditorThen\'s own ask: its caller\'s `still` judged after his answer, before the press runs (its three callers above)' },
   { file: 'leavewar/ui/sheetask.ts', helper: 'askDiscardAt', at: "askDiscardAt(pass, alsoPage ? ['lwsheet'", cell: 'hands on', holds: 'if (!stands(still)) { refused?.(); return }', why: 'askWarSwitch\'s own ask: its caller\'s `still` judged after his answer, before the windows close (its callers above)' },
+  { file: 'leavewar/ui/sheetask.ts', helper: 'askDiscard', at: 'void askDiscard({ forms, at: o.at }).then(', cell: 'hands on', holds: 'if (ok && stands(o.still)) leave()', why: 'Open for bidding checks the admin right again before closing the picked days' },
   { file: 'leavewar/ui/sheetask.ts', helper: 'askDiscard', at: 'return askDiscard({ forms, at }).then(', cell: 'hands on', holds: 'if (!go || !stands(still)) return false', why: 'askOtherSheets\' own ask: its caller\'s `still` judged after his answer, before the windows close (its caller above)' },
   { file: 'leavewar/ui/sheetask.ts', helper: 'askDiscard', at: 'return askDiscard({ forms, at })', whole: true, cell: 'must not', why: 'askSheet\'s own body: it only asks and closes nothing — each of its callers is on this roll' },
   { file: 'ui/guard.ts', helper: 'askDiscard', at: 'go: askDiscard({ forms, at: where })', cell: 'must not', why: 'the guard\'s askDiscardAt\'s own body: it only asks and closes nothing — each caller of askDiscardAt is on this roll' },

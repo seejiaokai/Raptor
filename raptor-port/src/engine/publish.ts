@@ -138,7 +138,9 @@ export function protectedWeek(){return amFormatOf(SCHED,CURWEEK)==='unsupported'
    says so — the older-version words were not what happened there — and every refusal of one change opens with
    "Blocked:" and ends "Nothing was saved." in the grey note (D1667–D1669, the toast's 'blocked' face): the week's
    sentence the later D1667 form of D837's reason. Why a week is read-only: engine/quarantine.ts weekLockReason. */
-export const UNREADABLE_WEEK_NOTE='Blocked: this week’s saved copy could not be read, so it can’t be edited. Nothing was saved. Report it with “Report a problem” on the Help page.';
+export const unreadableWeekWhy=(week?:string)=>`${week?`the saved copy of the week of ${week}`:'this week’s saved copy'} could not be read, so it can’t be edited`;
+export const WEEK_REPORT='Report it with “Report a problem” on the Help page.';
+export const UNREADABLE_WEEK_NOTE=`Blocked: ${unreadableWeekWhy()}. Nothing was saved. ${WEEK_REPORT}`;
 export const LOCKED_WEEK_NOTE='Blocked: this week was published by an older version of the app, so it can’t be edited. Nothing was saved.';
 /* the words every door says, in the grey note: the unreadable ones whenever ANY week is unreadable — a refusal only comes
    from a read-only week, and the one case it can misname (an unreadable week elsewhere, the change touching only an

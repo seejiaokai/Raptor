@@ -7,7 +7,8 @@
    Refuse or Move pressed, they went nowhere (round 3's Q3 picture, `q3-today-typed-*.png`). Red first. */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { INPUTS } from '../../engine/inputs'
+import { tapClock } from './secondtap'
+import { INPUTS, tillShown } from '../../engine/inputs'
 import { ELOG, elogClear, elogFlush, elogLoad } from '../../engine/editlog'
 import { closeDates, initStore, lwHistInit, placeApproved, recordsAt, setBidState, setCell, setPeople, setRemarksOn, setRole, setViewer } from '../state/store'
 import { awardsOnDay, movableRecords, moveRecords, setPostIn } from '../state/store'
@@ -79,9 +80,8 @@ describe('the drag window\'s typed words are kept, replacing the days\' own (D13
     }
   })
 
-  /* POST IN AND POST OUT KEEP THEM TOO (the night of 26 Oct 26 — the code read's F2): the window closed on the posting
-     before its words were written; the one-day window writes them first (BidPicker flushWords) */
-  it('Post in and Post out: the typed words are saved on every dragged bid before the posting', () => {
+  /* D4240 keeps the words on every dragged bid once the posting succeeds. */
+  it('Post in and Post out keep the typed words on every dragged bid on success', () => {
     for (const [press, confirm] of [['sel-postin', 'sel-pi-confirm'], ['sel-postout', 'sel-po-confirm']] as const) {
       twoBids()
       const done = render(<SelectSheet sel={sel as any} people={() => 'Dusk'} role="admin" canDecide
@@ -293,6 +293,53 @@ describe('words in a drag window that stays open', () => {
     render(<Live />)
     return { done, flushRef }
   }
+  it('D953 toggling till twice before saving changes nothing', () => {
+    expect(setCell(personId, dates[0]!, 'LL', { remarks: 'Trip' })).toBe(true)
+    live(firstTwo)
+    const n = _timelineEntries().length
+    click('till')
+    click('till')
+    escape()
+    expect(bid(dates[0]!).till).toBeUndefined()
+    expect(_timelineEntries()).toHaveLength(n)
+  })
+
+  it('D953 D1339 ticking till again after a partial Refuse restores the bid’s default', () => {
+    expect(setCell(personId, dates[0]!, 'LL', { remarks: 'Trip' })).toBe(true)
+    live(firstTwo)
+    click('till')
+    expect(screen.getByTestId('sel-till')).toHaveProperty('checked', false)
+    click('refuse')
+    expect(screen.getByTestId('select-sheet')).toBeTruthy()
+    expect(bid(dates[0]!)).toMatchObject({ state: 'refused', till: false })
+    click('till')
+    expect(screen.getByTestId('sel-till')).toHaveProperty('checked', true)
+    escape()
+    expect(bid(dates[0]!).till ?? true).toBe(true)
+    expect(bid(dates[0]!).till).toBeUndefined()
+  })
+
+  it('D953 the till put back reaches an approved leave too', () => {
+    expect(placeApproved(cells(firstTwo), 'LL', { remarks: 'Trip' }).approved).toBe(2)
+    const { flushRef } = live(firstTwo)
+    const shown = () => tillShown(leaveInputsAt(personId, dates[0]!)[0]!)
+    expect(shown()).toBe(true)
+    click('till')
+    act(() => flushRef.current!())
+    expect(shown()).toBe(false)
+    click('till')
+    act(() => flushRef.current!())
+    expect(shown()).toBe(true)
+  })
+
+  it('D953 an untouched bid with till off stays off without a step', () => {
+    expect(setCell(personId, dates[0]!, 'LL', { remarks: 'Trip', till: false })).toBe(true)
+    const { flushRef } = live(firstTwo)
+    const n = _timelineEntries().length
+    act(() => flushRef.current!())
+    expect([bid(dates[0]!).till, _timelineEntries().length - n]).toEqual([false, 0])
+  })
+
   function approveMornings() {
     const { done } = live(firstTwo)
     tick(true)
@@ -526,8 +573,10 @@ describe('words in a drag window that stays open', () => {
     live(firstTwo)
     editAll()
     const n = _timelineEntries().length
+    const clock = vi.spyOn(tapClock, 'now').mockReturnValueOnce(0).mockReturnValueOnce(600)
     click('delete')
     click('delete')
+    clock.mockRestore()
     expect(_timelineEntries()).toHaveLength(n + 1)
     expect(bids(dates[0]!)).toEqual([])
   })

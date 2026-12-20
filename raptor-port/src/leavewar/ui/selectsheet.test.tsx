@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { boxValue, pickDate } from '../../ui/datecal-testkit'
 import { setLwOnScreen } from '../state/screen'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { tapClock } from './secondtap'
 import { closeDates, getState, initStore, setCell, setRole } from '../state/store'
 import { memoryBackend } from '../state/storage'
 import { SelectSheet } from './SelectSheet'
@@ -80,10 +81,12 @@ describe('the selection sheet', () => {
     setCell('ramp', '2026-01-07', 'LL')
     const onDone = vi.fn()
     mount(rampTwo, { onDone })
+    const clock = vi.spyOn(tapClock, 'now').mockReturnValueOnce(0).mockReturnValueOnce(600)
     fireEvent.click(screen.getByTestId('sel-delete'))
     expect(screen.getByTestId('sel-delete').textContent).toContain('sure')
     expect(getState().grid.ramp['2026-01-06']).toBe('LL') // not yet
     fireEvent.click(screen.getByTestId('sel-delete'))
+    clock.mockRestore()
     expect(getState().grid.ramp?.['2026-01-06']).toBeUndefined()
     expect(onDone).toHaveBeenCalled()
   })
@@ -210,7 +213,7 @@ describe('a refused post-out on the selection sheet', () => {
     pickDate(screen.getByTestId('sel-po-date'), '2026-01-05')
     expect(boxValue(screen.getByTestId('sel-po-date'))).toBe('2026-01-05')
     fireEvent.click(screen.getByTestId('sel-po-confirm'))
-    expect(onPostOut).toHaveBeenCalledWith('ramp', '2026-01-05', expect.anything())
+    expect(onPostOut).toHaveBeenCalledWith('ramp', '2026-01-05', 'overseas', expect.any(Function))
     expect(onDone).not.toHaveBeenCalled()
     expect(screen.getByTestId('sel-note').textContent).toMatch(/the post-out has to be after that day/)
   })

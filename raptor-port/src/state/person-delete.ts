@@ -71,7 +71,7 @@ import { deleteAccountProblem, dropAccountOfPid, accountsAfter, accountOfPid } f
 import { tellMovesFirst, accessWas, tellAccess } from './acctlines'
 import { saidOf } from './roster-add'
 import { stampChanged, stampWho } from './inputstamp'
-import { deletePersonOnWar, postingOutIds, postingRefusedFrom, postingRestoreWhy, refusedFrom, warIdentityIfHidden } from '../leavewar/sync'
+import { deletePersonOnWar, refusedFrom, warIdentityIfHidden } from '../leavewar/sync'
 import { inputDates, takenWindow } from '../leavewar/absences'
 import { overlaps, type Win } from '../leavewar/engine/dayview'
 import { requestWin, type RequestRec } from '../leavewar/engine/warrecs'
@@ -327,11 +327,8 @@ export function _carriedDays(lost: ReadonlySet<string>, gained: ReadonlySet<stri
   return new Set(carriedShift(lost, gained).values())
 }
 
-/* DOES THIS STEP REPLAY A WAR APPROVAL OF HIS LEAVE, FROM `from` ON — the one body both restore refusals ask: a deleted
-   man's (below, decided once and kept) and a man whose Delete posting has not yet run ([LW-DELETE-POSTING-RESTORE],
-   `postingRestoreProblem`, asked fresh). Moved here whole from `deletedRestoreProblem` (1 Nov 26); what counts as an approval is as its comment says:
-   a war step's Redo that adds war-approved days for him overall AND from `from`; an Undo that takes a request of his off the
-   war from `from` and writes war-approved leave for him there (the Undo of a send-back). */
+/* D4242. After deletion, Undo and Redo must not put back an approval
+   the live door refuses. A Delete posting alone stops neither. */
 function replaysApproval(changes: any[], dir: 'undo' | 'redo' | undefined, module: string | undefined, id: string, from: string, type?: string): boolean {
   const lwDays = (row: any): number => (row && row.lw && inInput(row, id) ? inputDates(row).filter(d => d >= from).length : 0)
   /* THE DAYS FROM `from` A REQUEST OF HIS IS TAKEN OFF BY THE STEP — gone from the step altogether, never carried to another
@@ -382,6 +379,27 @@ function replaysApproval(changes: any[], dir: 'undo' | 'redo' | undefined, modul
     return new Set(removed.filter(({ day, bid }) => bid.state !== 'refused' ||
       !carried.get(day)?.some(w => overlaps(w, requestWin(bid.code)))).map(r => r.day))
   }
+  /* his war-approved leave's time on each day (minutes, its half or the whole day), before the step and after it */
+  const winsOn = (side: 'before' | 'after'): Map<string, Array<readonly [number, number]>> => {
+    const out = new Map<string, Array<readonly [number, number]>>()
+    for (const ch of changes || []) if (ch && ch.collection === 'inputs') {
+      const row = side === 'after' ? (ch.op === 'delete' ? null : ch.after) : ch.before
+      if (!row || !row.lw || !inInput(row, id)) continue
+      const win = takenWindow(row)
+      for (const d of inputDates(row)) out.set(d, [...(out.get(d) ?? []), [win[0], win[1]] as const])
+    }
+    return out
+  }
+  /* is [a, b] wholly inside what `list` covers (a morning 0–720 and an afternoon 721–1439 together cover the day) */
+  const covered = (list: ReadonlyArray<readonly [number, number]>, a: number, b: number): boolean => {
+    let at = a
+    for (const [x, y] of [...list].sort((p, q) => p[0] - q[0])) {
+      if (x > at) break
+      if (y >= at) at = y + 1
+      if (at > b) return true
+    }
+    return at > b
+  }
   if (dir === 'redo') {
     if (module !== 'lw') return false
     const all = (row: any): number => (row && row.lw && inInput(row, id) ? inputDates(row).length : 0)
@@ -406,50 +424,15 @@ function replaysApproval(changes: any[], dir: 'undo' | 'redo' | undefined, modul
        the inputs door's swap of a bid for a notice is an Inputs-page step, never `lw` (finding B, above). */
     const taken = takenDays()
     if (!taken.size) return false
-    /* his war-approved leave's time on each day (minutes, its half or the whole day), before the step and after it */
-    const winsOn = (side: 'before' | 'after'): Map<string, Array<readonly [number, number]>> => {
-      const out = new Map<string, Array<readonly [number, number]>>()
-      for (const ch of changes || []) if (ch && ch.collection === 'inputs') {
-        const row = side === 'after' ? (ch.op === 'delete' ? null : ch.after) : ch.before
-        if (!row || !row.lw || !inInput(row, id)) continue
-        const win = takenWindow(row)
-        for (const d of inputDates(row)) out.set(d, [...(out.get(d) ?? []), [win[0], win[1]] as const])
-      }
-      return out
-    }
-    /* is [a, b] wholly inside what `list` covers (a morning 0–720 and an afternoon 721–1439 together cover the day) */
-    const covered = (list: ReadonlyArray<readonly [number, number]>, a: number, b: number): boolean => {
-      let at = a
-      for (const [x, y] of [...list].sort((p, q) => p[0] - q[0])) {
-        if (x > at) break
-        if (y >= at) at = y + 1
-        if (at > b) return true
-      }
-      return at > b
-    }
     const had = winsOn('before'), has = winsOn('after')
     return [...taken].some(d => (has.get(d) ?? []).some(([a, b]) => !covered(had.get(d) ?? [], a, b)))
   }
   if (!takenDays().size) return false
-  return (changes || []).some(ch => !!ch && ch.collection === 'inputs' && ch.op === 'put' && lwDays(ch.after) > 0)
-}
-
-/* ---- A DELETE POSTING NOT YET RUN ([LW-DELETE-POSTING-RESTORE], found 31 Oct 26, built 1 Nov 26) ----
-   Undo and Redo never put back an approval of his leave on a day from his posting-out date, which the live Approve refuses
-   (his D1545: a posting out with the Delete outcome keeps refusing his leave from its date — the two doors agree, D754).
-   Every other posting refuses nothing (D1541), and once the Delete posting has run he is deleted and `deletedRestoreProblem`
-   answers. Asked by the timeline's restoreRefusal — fresh on every Undo and Redo, never kept with the step as a delete's is
-   — because a posting can be moved, taken back ("Undo post out") or given another outcome, and the same Redo must then go
-   back. The days are the live door's (leavewar/sync.ts postingRefusedFrom); what counts as an approval is
-   `replaysApproval`'s, the deleted man's own body: a move, a shortening, a delete or an Inputs-page edit of his leave is no
-   approval and passes. (First built for every posting as [LW-POSTED-OUT-RESTORE], 057ca75ab, and reverted under D1541.) */
-export function postingRestoreProblem(changes: any[], dir: 'undo' | 'redo', module?: string, type?: string): string | null {
-  for (const id of postingOutIds()) {
-    const from = postingRefusedFrom(id)
-    if (!from) continue
-    if (replaysApproval(changes, dir, module, id, from, type)) return postingRestoreWhy(id, dir)
-  }
-  return null
+  if (!(changes || []).some(ch => !!ch && ch.collection === 'inputs' && ch.op === 'put' && lwDays(ch.after) > 0)) return false
+  /* D4242. Undo can remove a bid and restore the other half's remark in one press.
+     Only newly approved time on a refused day puts an approval back. */
+  const had = winsOn('before'), has = winsOn('after')
+  return [...has].some(([d, list]) => d >= from && list.some(([a, b]) => !covered(had.get(d) ?? [], a, b)))
 }
 
 const holds = (v: any, id: string): boolean => { try { return JSON.stringify(v ?? null).includes(`"${id}"`) } catch (_e) { return false } }

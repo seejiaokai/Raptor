@@ -10,6 +10,7 @@
    opens that cell's own sheet and closes the panel. Every OTHER Leave War window keeps blocking
    (`[LW-WINDOWS-NONBLOCKING]`) — pinned here too, so the new form cannot leak. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { tapClock } from './secondtap'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { storeBackend } from '../../engine/hooks'
 import { initStore as raptorInitStore, notify, resetSession, writeInputs } from '../../state/store'
@@ -145,6 +146,7 @@ describe('the panel for a picked block of people’s days stays up, and the grid
     render(<Matrix />)
     await drag(cell(a!, '2026-01-06'), cell(a!, '2026-01-07'))
     const before = screen.getByTestId('sel-span').textContent
+    const clock = vi.spyOn(tapClock, 'now').mockReturnValueOnce(0).mockReturnValueOnce(600)
     fireEvent.click(screen.getByTestId('sel-delete'))                   // armed: "Tap Delete again"
     expect(screen.getByTestId('sel-note').textContent).toMatch(/Tap Delete again/)
     await drag(cell(b!, '2026-01-13'), cell(b!, '2026-01-14'))
@@ -152,6 +154,8 @@ describe('the panel for a picked block of people’s days stays up, and the grid
     expect(screen.getByTestId('sel-span').textContent).not.toBe(before)
     expect(screen.queryByTestId('sel-note')).toBeNull()
     fireEvent.click(screen.getByTestId('sel-delete'))                   // the FIRST tap for the new block: it asks, it does not delete
+    clock.mockRestore()
+    expect(screen.getByTestId('sel-note').textContent).toMatch(/Tap Delete again/)
     expect(getState().grid[b!]?.['2026-01-13']).toBe('LL')
     expect(getState().grid[a!]?.['2026-01-06']).toBe('LL')
   })

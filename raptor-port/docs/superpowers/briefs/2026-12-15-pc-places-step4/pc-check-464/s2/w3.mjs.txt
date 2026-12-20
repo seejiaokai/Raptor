@@ -1,0 +1,40 @@
+import {runCase,variant,unit,full,free,dash} from './case.mjs'
+import {lines} from './support.mjs'
+const v=variant('a','b13','b0','c')
+await runCase('W3',v==='a'&&full()?'a-full':v,{watchdogSec:v==='a'?360:v==='c'?330:120},async k=>{
+  if (v.startsWith('b')) {
+    await k.settle(k.walk('A','edge',['D','finish','2'],Number(v.slice(1))),60000)
+  } else if (v==='c') {
+    k.walk('A','walk',['D','finish','100'])
+    await k.event('walk OPEN first-D',90)
+    const secs=[75,80,85,90]
+    for (const n of secs) k.light('B','light'+n,n)
+    await Promise.all(secs.map(n=>k.event('light'+n+' LIGHT START',20)))
+    await k.status('four')
+    k.npm('B','fifth',unit)
+    await k.match('fifth',/WAIT . unit file waiting for /,30)
+    k.shot('fifth-waiting')
+    await k.settle(k.handles,200000)
+  } else {
+    k.walk('A','w12',['D','finish','45'],12)
+    await Promise.all([k.match('w12',/GRANTED 12 places/,90),k.event('w12 OPEN first-D',90)])
+    await k.status('twelve')
+    k.walk('B','small',['P','finish','5'])
+    await k.match('small',free,30)
+    k.npm('B','build','run build')
+    k.npm('B','unit',unit)
+    let port
+    if (full()) {
+      const [p]=await k.settle(k.gl('A','port',['port','--who','trial-A '+dash+' sn-cover']),20000)
+      port=p.out.find(s=>/^46[0-4]\d$/.test(s.trim()))?.trim()
+      if (!port) k.fail('gate preview port')
+      k.bg('A','preview','cmd.exe',['/d','/s','/c','npx.cmd vite preview --port '+port+' --strictPort'])
+      await k.gate('preview listening',()=>JSON.parse(lines(k.rec+'listen.jsonl').at(-1)).ports.find(s=>s.endsWith(':'+port)),30000)
+      const extra={WALK_PORT:port,HP_URL:'http://localhost:'+port,WALK_BROWSERS:1,SN_ONLY:'desk-1440'}
+      k.node('A','sn-cover',['--import','./scripts/pc-browser.mjs','scripts/handpass/sn-cover.mjs'],{extra,quiet:true})
+    }
+    k.shot('at-capacity')
+    await k.settle(k.handles,240000)
+    if (port) await k.settle(k.gl('A','return-port',['port','--release',port]),20000)
+  }
+})

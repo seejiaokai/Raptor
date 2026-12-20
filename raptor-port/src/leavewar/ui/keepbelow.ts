@@ -13,6 +13,29 @@
    window is followed, so it is never undone. */
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 
+// D2030. Sample the pressed row before the handler changes state. Its foot excludes a
+// note inside the leave group. The sheet's own foot follows a dragged window.
+export function useKeepRowStill(change: unknown) {
+  const held = useRef<{ row: HTMLElement; sheet: HTMLElement; gap: number } | null>(null)
+  const seen = useRef(change)
+  useLayoutEffect(() => {
+    const before = held.current
+    held.current = null
+    const changed = seen.current !== change
+    seen.current = change
+    if (!changed || !before?.row.isConnected) return
+    const { row, sheet, gap } = before
+    const delta = gap - (sheet.getBoundingClientRect().bottom - row.getBoundingClientRect().bottom)
+    if (Math.abs(delta) > 0.5) sheet.scrollTop += delta
+  })
+  return (row: HTMLElement | null) => {
+    const sheet = row?.closest<HTMLElement>('.bidsheet')
+    held.current = row && sheet
+      ? { row, sheet, gap: sheet.getBoundingClientRect().bottom - row.getBoundingClientRect().bottom }
+      : null
+  }
+}
+
 /** `row`: the first row that must not move (the Duration row). `line`: what stands in the line above it ('' for none). */
 export function useKeepBelowStill(row: RefObject<HTMLElement | null>, line: string): void {
   const at = useRef<{ line: string; fromFoot: number } | null>(null)

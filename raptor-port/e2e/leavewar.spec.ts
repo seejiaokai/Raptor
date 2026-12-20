@@ -8691,18 +8691,15 @@ test('with "Pick dates…" open, a tap on the empty card beside or under the cal
    day opens on any other day, the one-day window, Auto-approve and all. So the entry comes first: a bid placed on the day
    after the posting date while he is still in his time (Auto-approve off, so it waits), then the posting out, then the
    tap on that day, Auto-approve on, its lit leave pressed again.
-   In the one-day window, "Approve what I enter" on, leave on a day from a man's posting-out date is rightly kept pending
-   under a Delete posting — and the reason ("He posts out on …: refuse or delete it") must be seen (round 3b, lesson 3 of
-   the order's §7.11: what tells the person it happened). His D1541 (31 Oct 26): an Overseas posting refuses no leave —
-   only a Delete one keeps its refusal from its date. Dated 20 days on so the posting is still to run (the man is not
-   deleted under the test) — on the browser's pinned today, `PIN_T0` (4 Nov 26), so 24 Nov 26, his leave on 25 Nov
+   D4242. Neither posting stops Auto-approve before it runs. A locked week still leaves
+   his bid pending, and the reason must appear only on the press that left it pending.
+   Both postings are dated 20 days ahead — on the browser's pinned today, `PIN_T0` (4 Nov 26), so 24 Nov 26, his leave on 25 Nov
    ([E2E-POSTING-DATES-PIN]). */
 const PO_DATE = '2026-11-24', PO_NEXT = '2026-11-25'
 /* the pin holds: the page's today is PIN_T0's day, whatever the real date */
 async function pinnedToday(page: Page) {
   expect(await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }), 'the browser runs on the pinned today').toBe('2026-11-04')
 }
-const dmOf = (iso: string) => `${+iso.slice(8, 10)} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+iso.slice(5, 7) - 1]}`
 /* the tick set as asked, then LL pressed — the same leave again where his balance would go below zero (the window's ask) */
 async function tickAndLL(page: Page, on: boolean) {
   const tick = page.getByTestId('bid-approve-tick')
@@ -8735,16 +8732,18 @@ async function bidThenPostOutThenOpen(page: Page, outcome: 'delete' | 'overseas'
   await expect(page.getByTestId('bid-picker'), 'the day opens its usual window (D1722)').toBeVisible()
   await expect(page.getByTestId('postout-sheet')).toHaveCount(0)
 }
-test('one-day window, "Approve what I enter" on a day after his posting-out date: the reason it stays pending is on screen (R3b)', { tag: PINNED }, async ({ page }) => {
+test('one-day window, "Approve what I enter" after a future Delete posting: the leave lands approved (R3b, D4242)', { tag: PINNED }, async ({ page }) => {
   await lwRole(page, 'admin')
   if (isPhone()) await page.setViewportSize({ width: 402, height: 874 })
   await pinnedToday(page)
   await bidThenPostOutThenOpen(page, 'delete')
   await tickAndLL(page, true)
-  const said = new RegExp(`kept pending — He posts out on ${dmOf(PO_DATE)}: refuse or delete it`)
-  await expect(page.getByText(said), 'the reason stands where he looks after the press').toBeVisible()
+  const approved = page.getByTestId(`cell-slipway-${PO_NEXT}`).locator('.c.s-a')
+  await expect(approved).toHaveText('LL')
+  await expect(page.getByText(/kept pending/)).toHaveCount(0)
   await page.waitForTimeout(500)
-  await expect(page.getByText(said), '…and stays, settled').toBeVisible()
+  await expect(approved, 'the approved leave stays, settled').toBeVisible()
+  await expect(page.getByText(/kept pending/)).toHaveCount(0)
 })
 
 /* …AND D1541'S OWN CASE: an Overseas posting refuses nothing — the bid on a day after it, Auto-approve on, lands approved,
@@ -8766,9 +8765,17 @@ test('the "kept pending" note is said once: the same day closed and opened again
   await lwRole(page, 'admin')
   if (isPhone()) await page.setViewportSize({ width: 402, height: 874 })
   await pinnedToday(page)
-  await bidThenPostOutThenOpen(page, 'delete')                    // D1541: a Delete posting is the one that still refuses
+  await bidThenPostOutThenOpen(page, 'delete')
+  // D4242. An older publication book on the bid's week still stops approval.
+  await page.evaluate(() => {
+    const w = window as any
+    w.loadWeek('23/11/2026')
+    w.SCHED.orig = { 0: { d: w.DAYS[0], c: {} } }
+    delete w.SCHED.amV
+  })
   await tickAndLL(page, true)
-  await expect(page.getByText(new RegExp(`kept pending — He posts out on ${dmOf(PO_DATE)}`)), 'said once, after the press (R3b)').toBeVisible()
+  await expect(page.getByText(/kept pending — .*locked week/), 'said once, after the press').toBeVisible()
+  await expect(page.getByTestId(`cell-slipway-${PO_NEXT}`).locator('.c.s-w')).toHaveText('LL')
   await expect(page.getByTestId('bid-picker'), 'the window stays, as on any other day').toBeVisible()
   await page.getByTestId('bid-cancel').click()
   await page.locator(`[data-testid="cell-slipway-${PO_NEXT}"]`).click()

@@ -3,24 +3,28 @@
  *
  * Several chats work in parallel worktrees on his one PC, and two full check runs at once give false failures
  * (D86 — measured: one run held the processor at 86–97%). So every chat takes ONE lock before a heavy run: the
- * full unit suite, a browser-test run of more than one file, the Tracker smoke, a fanned-out walk. The lock is a
+ * full unit suite, a browser-test run of more than one file, the Tracker smoke or a speed check. The lock is a
  * FOLDER outside every checkout (so every worktree shares it): making it fails if it exists, which is the atomic
  * "is anyone running?" test on every file system. Inside, owner.txt says who and since when.
  *
  *   node raptor-port/scripts/gatelock.mjs status               who holds it, if anyone
  *   node raptor-port/scripts/gatelock.mjs port [--who "<branch — what>"] | port --release <port> [--force]
- *   node raptor-port/scripts/gatelock.mjs take "<branch — what>"  wait until free (checks every 30 s), then take it
- *   node raptor-port/scripts/gatelock.mjs release [--failed] [--force]   force another chat's manual hold or a holder past three missed beats, never a live child
+ *   node raptor-port/scripts/gatelock.mjs take "<branch — what>"  the merge lock only (RAPTOR_GATE_LOCK naming .raptor-merge-lock):
+ *        wait until free (checks every 30 s), then take it. The checks lock is never taken by hand (his D4032): heavy work
+ *        runs through `exec` or `run`, several steps as one command.
+ *   node raptor-port/scripts/gatelock.mjs release [--failed] [--force]   force another chat's manual hold (the merge lock, or an older branch's) or a holder past three missed beats, never a live child
  *   node raptor-port/scripts/gatelock.mjs run [--from raptor-port] [--logs <dir>]
- *        take it, run the whole gate set in order into log files, print one line per gate, ALWAYS release.
+ *        take it, run the whole gate set in order into log files, print one line per gate, release once the command
+ *        has ended. On interrupt, wait for the command to exit and the chosen browser ports to go quiet.
  *        The browser tests use E2E_PORT from the environment (each parallel chat its own port); with none set, a port
  *        found free at that moment is used and printed, and a set one that is already answering is refused
  *        ([GATELOCK-STALE-PORT]) — the Tracker smoke's SMOKE_PORT the same.
  *   node raptor-port/scripts/gatelock.mjs exec "<who — what>" -- <command …>
  *        take it (waiting while another chat holds it), run that one command in this folder with its output shown,
- *        ALWAYS release, and exit with the command's code. The push-and-lock guard ([PUSH-LOCK-GUARD], D976) points
+ *        release once the command has ended, and exit with the command's code. On interrupt, wait as for run.
+ *        The push-and-lock guard ([PUSH-LOCK-GUARD], D976) points
  *        here when it refuses a full check run made without the lock.
- *   node raptor-port/scripts/gatelock.mjs beat                 refresh a lock taken by hand while its long run goes on
+ *   node raptor-port/scripts/gatelock.mjs beat                 refresh a lock taken by hand (the merge lock, or an older branch's) while its work goes on
  *
  * Stale: a lock with no sign of life for 2 hours is broken by `take` with a line saying so (a run that died without
  * releasing). Its sign of life is the lock folder's own time stamp — the HEARTBEAT ([GATELOCK-STALE-LIVE], 2 Nov 26):
@@ -28,10 +32,12 @@
  * it, age alone decided, and a waiting run came within three minutes of breaking a hand-taken lock whose Tracker smoke
  * was still running (28 Sep 26). The push guard (.claude/hooks/push-guard.mjs) reads the same time stamp, so the two
  * agree on what is stale without either changing its two hours.
- * RAPTOR_GATE_LOCK overrides the folder (the tests use a temporary one); GATELOCK_BEAT_MS the heartbeat (the tests'). */
+ * RAPTOR_GATE_LOCK overrides the folder. Tests use GATELOCK_BEAT_MS for the heartbeat and GATELOCK_QUIET_MS
+ * for the browser port wait. After 60 s by default the launcher gives up and the PC can count itself free. */
 import { mkdirSync, rmdirSync, rmSync, writeFileSync, readFileSync, existsSync, statSync, createWriteStream, renameSync, appendFileSync, utimesSync, openSync, closeSync, constants } from 'node:fs'
+import { randomUUID } from 'node:crypto'
 import { spawn, spawnSync } from 'node:child_process'
-import { join, resolve, dirname } from 'node:path'
+import { join, resolve, dirname, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir, tmpdir } from 'node:os'
 import { createServer, connect } from 'node:net'
@@ -39,56 +45,120 @@ import { createServer, connect } from 'node:net'
 export const LOCK = process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock')
 export const STALE_MS = 2 * 60 * 60 * 1000
 export const BEAT_MS = Number(process.env.GATELOCK_BEAT_MS) || 60_000
+const QUIET_MS = Number(process.env.GATELOCK_QUIET_MS) || 60_000
 /* how long a holder goes on beating: past it the lock is left to go stale as before, so a command that HANGS (a web server
    that never comes up, a prompt nobody answers) frees the PC 2 h later instead of never (the fresh read, 2 Nov 26) — the
    longest honest run, the whole gate set or a fanned-out walk, is well inside it */
 export const MAX_BEAT_MS = Number(process.env.GATELOCK_MAX_BEAT_MS) || 4 * 60 * 60 * 1000
 
-export function status(lock = LOCK) {
-  if (!existsSync(lock)) return null
-  let owner = ''
-  try { owner = readFileSync(join(lock, 'owner.txt'), 'utf8').trim() } catch { owner = '(no owner.txt)' }
-  const since = statSync(lock).mtimeMs
+export function status(lock = LOCK, strict = false) {
+  const folder = statSync(lock,{throwIfNoEntry:false})
+  if (!folder) return null
+  let owner
+  try { owner = readFileSync(join(lock, 'owner.txt'), 'utf8').trim() }
+  catch (e) {
+    if (strict) throw e
+    owner = '(no owner.txt)'
+  }
+  const since = folder.mtimeMs
   return { owner, since, ageMs: Date.now() - since }
 }
+// A missed read is not evidence that this command is outside its own
+// heavy run. All entry points (including the guard) use this decision.
+function retryOwner(operation) {
+  for (let i = 0; ; i++) {
+    try { return operation() }
+    catch (e) {
+      if (i === 2) throw e
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,4)
+    }
+  }
+}
+export function membership(read = () => status(process.env.RAPTOR_GATE_LOCK || LOCK,true),
+  key = process.env.RAPTOR_GATE_HOLDER, warn = console.error) {
+  let s
+  try { s = retryOwner(read) }
+  catch (e) {
+    const inherited = !!key && /^\d+$/.test(key)
+    warn('Cannot read heavy owner. ' + (inherited ? 'Continuing under the supplied key. ' : '') + e.message)
+    return { member:null, inside:inherited, live:null }
+  }
+  const reason = breakReason(s)
+  if (reason) warn('Heavy hold is '+reason+'. Ignoring it.')
+  if (!s || reason) return { member:false, inside:false, live:null }
+  // Only a launcher's own number admits (ownership plan piece 7, D4032): an old manual key gives nothing.
+  const holder = /^holder-pid: (\d+)$/m.exec(s.owner)?.[1]
+  const member = !!key && key === holder && !/^waiting: drain$/m.test(s.owner)
+  return { member, inside:member, live:s }
+}
+
 /* Is a process still running? (EPERM: it is, but not ours to signal.) */
 const alive = pid => { try { process.kill(pid, 0); return true } catch (e) { return !!(e && e.code === 'EPERM') } }
-function childAlive(owner) {
+export function childAlive(owner) {
   // run appends once per gate. Earlier process numbers can already have been reused.
   const child = [...owner.matchAll(/^child-pid: (\d+)$/gm)].at(-1)
   return !!child && alive(Number(child[1]))
 }
 /* The holder that went away (D976, the guard's fresh read): `exec` and `run` write `holder-pid:` — their own process, which
  * lives as long as the run — so a lock whose run was killed (a tool timeout, a stop, a tree kill that no signal handler
- * sees) is known to be dead at once, not only after two hours. A lock taken by hand with `take` has no holder-pid. */
+ * sees) is known to be dead at once, not only after two hours. A lock taken by hand with `take` has no holder-pid.
+ * Before each command starts, its launcher writes `child-pid: starting`; while that is the last child line the hold is
+ * never judged gone by process checks (ownership plan piece 6). */
 export function holderGone(s) {
   const m = s && /^holder-pid: (\d+)$/m.exec(s.owner)
   // the run is over only when both are gone: a holder killed without its tree leaves the checks still running
-  return !!(m && !alive(Number(m[1])) && !childAlive(s.owner))
+  if (!m) return false
+  // Protection is written before the command starts (ownership plan piece 6, D4030): a hold
+  // caught between "starting" and the command's number is never judged gone by process
+  // checks — only the two-hour age rule, or a forced release, clears it.
+  if ([...s.owner.matchAll(/^child-pid: (\S+)$/gm)].at(-1)?.[1] === 'starting') return false
+  const pid = Number(m[1]), since = startedOf(s)
+  const reused = pid === process.pid && since != null && since < Math.floor(performance.timeOrigin)
+  return (reused || !alive(pid)) && !childAlive(s.owner)
 }
 /* Check and append through the same open file. A retake between the two must never
    send this child to the next holder or recreate a missing owner file. */
 export function noteChild(p, lock = LOCK, holderPid = process.pid) {
   if (!p?.pid) return
-  let fd
   try {
-    fd = openSync(join(lock, 'owner.txt'), constants.O_RDWR | constants.O_APPEND)
-    const holder = /^holder-pid: (\d+)$/m.exec(readFileSync(fd, 'utf8'))
-    if (holder && Number(holder[1]) === holderPid) appendFileSync(fd, `child-pid: ${p.pid}\n`)
-  } catch {} finally { if (fd !== undefined) closeSync(fd) }
+    return retryOwner(() => {
+      const fd = openSync(join(lock, 'owner.txt'), constants.O_RDWR | constants.O_APPEND)
+      try {
+        const owner = readFileSync(fd, 'utf8')
+        const holder = /^holder-pid: (\d+)$/m.exec(owner)
+        if (holder?.[1] !== String(holderPid) || /^waiting: drain$/m.test(owner)) return false
+        appendFileSync(fd, 'child-pid: ' + p.pid + '\n')
+        return true
+      } finally { closeSync(fd) }
+    })
+  } catch (e) { console.error('Cannot record the heavy command: '+e.message); return false }
 }
 /* one attempt: true when this caller now holds it. The owner file names the chat — its branch in the first line, and the
    app's own number for the session that took it — never the take command's process, which is gone the moment a lock is
    taken by hand and so told a waiter nothing ([GATELOCK-STALE-LIVE]). */
 /** @param {string} who @param {string} [lock] @param {number | null} [holderPid] @param {string | null} [kind] */
-export function tryTake(who, lock = LOCK, holderPid = null, kind = null) {
-  try { mkdirSync(lock) } catch (e) { if (e && e.code === 'EEXIST') return false; throw e }
+export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session = mySession(), waiting = false) {
+  if (existsSync(lock)) return false
+  const stage = lock + '.taking-' + randomUUID()
   // Both fields must stay on one line: the guard reads process numbers with a multiline match.
   const oneLine = value => String(value).replace(/[\r\n\u2028\u2029\u0085]+/g, ' ').trim()
   who = oneLine(who)
   const k = kind ? oneLine(kind) : ''
-  writeFileSync(join(lock, 'owner.txt'), `${who}\nstarted: ${new Date().toISOString()}\nsession: ${mySession()}\n${k ? `kind: ${k}\n` : ''}${holderPid ? `holder-pid: ${holderPid}\n` : 'taken by hand: refresh it with `gatelock.mjs beat` while its run goes on\n'}`)
-  return true
+  try {
+    mkdirSync(stage)
+    writeFileSync(join(stage, 'owner.txt'), `${who}\nstarted: ${new Date().toISOString()}\nsession: ${oneLine(session)}\n${k ? `kind: ${k}\n` : ''}${holderPid ? `holder-pid: ${holderPid}\n` : 'taken by hand: refresh it with `gatelock.mjs beat` while its run goes on\n'}`)
+    if (waiting) appendFileSync(join(stage,'owner.txt'), 'waiting: drain\n')
+    renameSync(stage, lock)
+    return true
+  } catch (e) {
+    if (existsSync(lock)) return false
+    if (['EPERM','EACCES'].includes(e.code)) {
+      throw Error('Cannot take the PC lock here. Use GitHub or have the host run this command.')
+    }
+    throw e
+  } finally {
+    if (existsSync(stage)) rmSync(stage, { recursive: true, force: true })
+  }
 }
 /* THE EXPECTED FINISH ([PC-PLACES] step 1, his D3993, 13 Dec 26). A chat finding the lock held must judge whether the
  * PC will be free within about 2½ minutes — under it, it waits; past it, or unknown, a finished desktop walk script goes
@@ -128,9 +198,9 @@ function recordHold(lock, s, now = Date.now()) {
    its lock broken as stale and taken by another chat; when it finally ends, a plain release would delete THAT chat's lock
    and let a third run start beside it. So `run`, `exec` and their signal path release only a lock whose owner file still
    names their own process. A successor chat can clear a stopped run by hand, but only the run knows it succeeded. */
-export function release(lock = LOCK, record = true, pid = null, { force = false, refuse = () => false } = {}) {
+export function release(lock = LOCK, record = true, pid = null, { force = false, refuse = () => false, ended = false } = {}) {
   let owner = ''
-  try { owner = readFileSync(join(lock, 'owner.txt'), 'utf8') } catch (e) {
+  try { owner = retryOwner(()=>readFileSync(join(lock, 'owner.txt'), 'utf8')) } catch (e) {
     if (pid != null) return false
     if (e.code !== 'ENOENT') throw e
     const folder = statSync(lock, { throwIfNoEntry: false })
@@ -146,6 +216,7 @@ export function release(lock = LOCK, record = true, pid = null, { force = false,
   }
   const handTaken = !/^holder-pid:/m.test(owner)
   if (pid != null) {
+    if (!ended && childAlive(owner)) return false
     if (!new RegExp(`^holder-pid: ${pid}$`, 'm').test(owner)) return false
   } else if (childAlive(owner)) {
     return refuse('still running — ' + owner.split('\n')[0])
@@ -174,7 +245,11 @@ export function release(lock = LOCK, record = true, pid = null, { force = false,
     if (byBranch && status(lock)?.owner !== owner.trim()) return refuse('the lock changed. Check its owner.')
   }
   // No more file work before removal: a waiter could have taken over a stale lock during a history write.
-  rmSync(lock, { recursive: true, force: true })
+  // Free the name in one step. A failed cleanup must never leave a lock
+  // with no owner to tell the next walk whether it can start.
+  const aside = `${lock}.released-${process.pid}-${Date.now()}`
+  renameSync(lock, aside)
+  try { rmSync(aside, { recursive: true, force: true }) } catch {}
   if (record) recordHold(lock, { owner })
   return true
 }
@@ -189,13 +264,19 @@ export function beat(lock = LOCK) {
 /* a holder's heartbeat for as long as its command runs, up to MAX_BEAT_MS; returns the stop, called before the lock is released */
 export function keepBeating(lock = LOCK, everyMs = BEAT_MS, maxMs = MAX_BEAT_MS, log = console.log) {
   const t0 = Date.now()
+  // A run can append a new child between beats. Its own identity stays fixed.
+  const identity = () => currentOwner(lock)?.split('\nchild-pid:')[0]
+  const owner = identity()
   const t = setInterval(() => {
     if (Date.now() - t0 > maxMs) {
       clearInterval(t)
       log(`gatelock: stopped refreshing the lock after ${Math.round(maxMs / 60000)} min — the command may be hung; the lock goes stale 2 h from now`)
       return
     }
-    beat(lock)
+    try {
+      if (!owner || identity() !== owner) return clearInterval(t)
+      beat(lock)
+    } catch (e) { log('Cannot verify the owner for this heartbeat. '+e.message) }
   }, everyMs)
   return () => clearInterval(t)
 }
@@ -248,16 +329,60 @@ export function breakLock(lock, judged) {
   return true
 }
 let child = null                                                           // the command a run or an exec is running
+let stopping = false, ended = false, stopBeat
+let chosenPorts = [], waitingForPorts
+let exitedChild
+const commandExited = p => p === exitedChild || p.exitCode != null || p.signalCode != null
 const sleep = ms => new Promise(r => setTimeout(r, ms))
-export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.log, holderPid = null, kind = null } = {}) {
+
+// The waiting command owns the lock until the drain succeeds. Stage the
+// handover inside that same folder: a retake loses the unique source file,
+// so the final rename cannot overwrite another taker's owner.txt.
+const currentOwner = lock => retryOwner(() => status(lock,true)?.owner)
+// The drain is over: only the waiting line goes; the launcher's own number stays the holder (no key, piece 7).
+function handOver(lock, owner) {
+  const staged = join(lock, randomUUID())
+  writeFileSync(staged, owner.replace(/\nwaiting: drain$/, '') + '\n', {flag:'wx'})
+  try {
+    if (currentOwner(lock) !== owner) throw Error('PC lock changed during handover.')
+    renameSync(staged, join(lock,'owner.txt'))
+  } finally { rmSync(staged, {force:true}) }
+}
+
+export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.log, holderPid = null, kind = null, pc } = {}) {
   let said = false, warned = false
+  const merge = basename(lock) === '.raptor-merge-lock'
+  // Heavy work runs only through its owning launcher (ownership plan piece 7, his D4032).
+  if (!merge && !holderPid) throw Error('The checks lock is no longer taken by hand (D4032). Run the heavy command through: '
+    + 'node scripts/gatelock.mjs exec "<branch> — <what>" -- <command>')
+  const waitingPid = holderPid
+  const deadline = Date.now() + STALE_MS
   for (;;) {
-    if (tryTake(who, lock, holderPid, kind)) return true
+    if (tryTake(who, lock, waitingPid, kind, mySession(), !merge)) {
+      if (merge) return true
+      let owner, stop
+      try {
+        owner = currentOwner(lock)
+        stop = keepBeating(lock)
+        const { createPC } = await import('./pc-places.mjs')
+        await (pc ?? createPC({ lock, log })).drain()
+        const active = retryOwner(()=>status(lock,true))
+        if (!owner || active?.owner !== owner) throw Error('PC lock changed while waiting. Retry the command.')
+        if (active.ageMs > STALE_MS) throw Error('Waiting lock expired. Retry the command.')
+        handOver(lock,owner)
+        return true
+      } catch (e) {
+        // If the count is unknown a heavy run cannot safely start.
+        if (!owner || status(lock)?.owner === owner) release(lock, false, waitingPid)
+        throw e
+      } finally { stop?.() }
+    }
     const s = status(lock)
     // a lock that cannot be broken (a folder still in use) is waited on like any other — never retried without a pause
     const why = breakReason(s)
     if (why === 'gone' && breakLock(lock, s)) { log(`gatelock: broke a lock whose run ended without releasing it — ${s.owner.split('\n')[0]}`); continue }
     if (why === 'stale' && breakLock(lock, s)) { log(`gatelock: broke a stale lock (no sign of life for ${Math.round(s.ageMs / 60000)} min) — ${s.owner.split('\n')[0]}`); continue }
+    if (!merge && Date.now() >= deadline) throw Error('PC lock still held. Retry the command.')
     if (!said && s) {
       log(`gatelock: waiting — held by ${s.owner.split('\n')[0]} (last sign of life ${Math.round(s.ageMs / 60000)} min ago)`)
       said = true
@@ -289,7 +414,8 @@ export function portListenable(port) {
   })
 }
 export async function portBusy(port) {
-  return (await portAnswering(port)) || (await portAnswering(port, '::1')) || !(await portListenable(port))
+  const answers = await Promise.all([portAnswering(port), portAnswering(port,'::1')])
+  return answers.some(Boolean) || !(await portListenable(port))
 }
 export async function freePort(from = 4300, to = 4399, busy = portBusy) {
   for (let p = from; p <= to; p++) if (!(await busy(p))) return p
@@ -308,7 +434,7 @@ export async function browserPorts(env, busy = portBusy) {
   return { env: out, said: said.join(', ') }
 }
 /* a command that serves the bundle for browser tests */
-export const runsBrowser = cmd => /playwright\s+test|test:e2e|smoke:tracker|smoke\.mjs/.test(cmd)
+export const runsBrowser = cmd => /playwright\s+test|test:e2e|\be2e:(?:board|quick|leave)\b|smoke:tracker|smoke\.mjs/.test(cmd)
 
 /* the gate set, in the order raptor-port/CLAUDE.md §Build & verify gives */
 const GATES = [
@@ -322,12 +448,44 @@ const GATES = [
 ]
 // Builds and unit runs inside this hold are its own work, not competition.
 const childEnv = env => ({ ...env, RAPTOR_GATE_HOLDER: String(process.pid) })
+// Stop a command and everything it started (Windows: the whole tree).
+function stopTree(p) {
+  try {
+    if (p?.pid && p.exitCode === null && p.signalCode === null) {
+      if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(p.pid), '/T', '/F'], { windowsHide: true })
+      // Elsewhere the command leads its own process group (see GROUP): the shell and everything under it stop
+      // together — signalling the shell alone left the command running on Linux (GitHub's run, 15 Dec 26).
+      else { try { process.kill(-p.pid, 'SIGTERM') } catch { p.kill('SIGTERM') } }
+    }
+  } catch {}
+}
+// A heavy command starts only once its protection is written, and never runs
+// unprotected (ownership plan piece 6): no "starting" line, nothing starts; no
+// number line, the command is stopped and its end awaited before failing.
+let unprotected = false
+function startProtected(start) {
+  if (stopping) return null
+  if (noteChild({ pid: 'starting' }, LOCK, process.pid) === false) {
+    unprotected = true
+    return null
+  }
+  const p = child = start()
+  if (noteChild(p, LOCK, process.pid) === false) {
+    unprotected = true
+    console.error('gatelock: could not record the heavy command; stopping it')
+    stopTree(p)
+  }
+  return p
+}
 function runOne(cmd, args, cwd, file, env = process.env) {
   return new Promise(res => {
+    if (stopping) return res(1)
     const out = createWriteStream(file)
-    const p = child = spawn(cmd, args, { cwd, shell: process.platform === 'win32', env: childEnv(env) }); noteChild(p, LOCK, process.pid)
+    // GROUP: off Windows the command leads its own process group, so stopTree reaches all of it.
+    const p = startProtected(() => spawn(cmd, args, { cwd, shell: process.platform === 'win32', env: childEnv(env), detached: process.platform !== 'win32' }))
+    if (!p) { out.end('gatelock: could not protect the heavy command; nothing ran\n'); return res(1) }
     p.stdout.pipe(out); p.stderr.pipe(out)
-    p.on('close', code => { out.end(); res(code ?? 1) })
+    p.on('close', code => { out.end(); res(unprotected ? 1 : code ?? 1) })
     p.on('error', () => { out.end(); res(1) })
   })
 }
@@ -336,33 +494,95 @@ async function runAll(from, logs) {
   const who = `${process.env.GATELOCK_WHO || branchName(from)} — the full gate set`
   await take(who, { holderPid: process.pid, kind: 'the full gate set' })
   releaseOnSignal()
-  const stopBeat = keepBeating()
+  stopBeat = keepBeating()
   let bad = 0, passed = false
   try {
     /* the port is chosen once the lock is ours, not before a wait behind another chat (the night's blind read, L2) */
     const ports = await browserPorts(process.env)
+    chosenPorts = [Number(ports.env.E2E_PORT), Number(ports.env.SMOKE_PORT)]
     console.log(`gatelock: the browser runs on ${ports.said}`)
     for (const [name, cmd, args] of GATES) {
+      if (stopping) break
       const t = Date.now(), file = join(logs, `gate-${name}.log`)
       const code = await runOne(cmd, args, from, file, ports.env)
       if (code !== 0) bad++
       console.log(`${code === 0 ? 'PASS' : 'FAIL'} ${name} (${Math.round((Date.now() - t) / 1000)} s) → ${file}`)
+      // An unprotected gate stops the run: no later gate starts (ownership plan piece 6).
+      if (unprotected) break
     }
     passed = bad === 0
-  } finally { stopBeat(); releaseIfMine(LOCK, process.pid, passed) }
+  } finally {
+    if (!stopping || await quietPorts()) endHold(passed)
+  }
   return bad
+}
+// On Ctrl-C npm kills its inner shell, leaving the runner beyond the
+// tree stop's reach. The runner holds its port until teardown. Both ways
+// out must share one wait and one decision while the lock keeps beating.
+function quietPorts() {
+  if (!chosenPorts.length) return true
+  return waitingForPorts ??= wait()
+  async function wait() {
+    const deadline = performance.now() + QUIET_MS
+    let said = false
+    for (;;) {
+      const busy = await Promise.all(chosenPorts.map(port => portBusy(port)))
+      const index = busy.indexOf(true)
+      if (index < 0) return true
+      const left = deadline - performance.now()
+      if (left <= 0) {
+        console.error(`gatelock: the browser test run is still running on port ${chosenPorts[index]} after ${QUIET_MS / 1000} s. Giving up — the PC now counts itself free while it finishes`)
+        return false
+      }
+      if (!said) {
+        console.error(`gatelock: waiting for the browser test run to stop (up to ${QUIET_MS / 1000} s)`)
+        said = true
+      }
+      await sleep(Math.min(250, left))
+    }
+  }
+}
+// The command can finish while the interrupt waits for it. Whichever path gets
+// here first ends the hold, and an interrupted run never counts as a success.
+function endHold(passed, note = '') {
+  if (ended) return
+  ended = true
+  stopBeat()
+  try {
+    // Windows can give the shell's number to another program during the
+    // port wait. Trust an exit we witnessed over a second check of that number.
+    const options = waitingForPorts && child?.pid && commandExited(child) ? { ended: true } : undefined
+    const released = release(LOCK, passed && !stopping, process.pid, options)
+    if (!released) console.error(`gatelock: not released${note} — check: node scripts/gatelock.mjs status`)
+    else if (note) console.log(`gatelock: released${note}`)
+  } catch (e) {
+    console.error(`gatelock: release could not be confirmed (${e.message}) — check status`)
+  }
 }
 /* an interrupt (Ctrl-C, a stop) stops the command it is running, THEN releases — a run must never go on after the lock is
  * free; a hard kill of this process is caught by holder-pid instead */
 function releaseOnSignal() {
-  const stop = () => {
+  const stop = async () => {
+    if (stopping) return
     try {
-      if (child && child.exitCode === null && child.pid) {
-        if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true })
-        else child.kill('SIGTERM')
+      stopping = true
+      const p = child
+      // A runner orphaned by npm can keep run's output pipes open long
+      // after the shell exits. Its port tells us when the runner stops.
+      let closed = false
+      const stopped = () => !p?.pid || closed || commandExited(p)
+      if (!stopped()) {
+        p.once('exit', () => { exitedChild = p })
+        p.once('close', () => { closed = true })
       }
-    } catch {}
-    try { releaseIfMine(LOCK, process.pid, false) } finally { process.exit(130) }
+      stopTree(p)
+      // Windows can spend the old timeout inside taskkill. Give Node time
+      // after it returns to collect the child and report its exit.
+      const deadline = performance.now() + 2000
+      while (!stopped() && performance.now() < deadline) await sleep(25)
+      if (!stopped()) console.error('gatelock: the command did not stop; keeping the lock')
+      else if (await quietPorts()) endHold(false)
+    } finally { process.exit(130) }
   }
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) { try { process.on(sig, stop) } catch {} }
 }
@@ -372,9 +592,7 @@ export function branchName(from, fallback = 'a chat', timeout = 0) {
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))
-// [PC-PLACES] step 2 (D3994, D4000). Only the two reporting and port
-// commands need the record. Let the module finish loading before they
-// import it back for the lock helpers. Taking the lock stays independent.
+// Load record helpers after this module has exported the old lock functions.
 if (isMain) main().catch(e => { console.error(e.message); process.exitCode = 1 })
 async function main() {
   const [verb, ...rest] = process.argv.slice(2)
@@ -383,15 +601,36 @@ async function main() {
   const opt = n => { const i = ours.indexOf(n); return i >= 0 ? ours[i + 1] : null }
   const who = ours.find((word, i) => !word.startsWith('--') && ours[i - 1] !== '--kind')
   if (verb === 'status') {
-    const { liveLight, livePorts } = await import('./pc-record.mjs')
-    const light = liveLight(), ports = livePorts()
+    const { livePorts } = await import('./pc-record.mjs')
+    const { createPC, processorPercent } = await import('./pc-places.mjs')
+    const pc = createPC()
     const s = status()
     const left = s ? expectedLeftMs(s, readHistory()) : null
-    if (ours.includes('--json')) return console.log(JSON.stringify({ held: !!s, owner: s ? s.owner.split('\n')[0] : null, started: startedOf(s), kind: kindOf(s), ageMs: s ? s.ageMs : null, leftMs: left, breakable: s ? breakReason(s) : null, light, ports }))
+    if (opt('--for-walk')) {
+      const n = Number(opt('--for-walk'))
+      if (!Number.isInteger(n) || n < 1 || n > 12) throw Error('Expected 1–12 browsers')
+      if (s && !breakReason(s)) return console.log(JSON.stringify({
+        held: true, owner: s.owner.split('\n')[0], started: startedOf(s), leftMs: left }))
+      const previews = Number(opt('--previews') ?? 1)
+      if (!Number.isInteger(previews) || previews < 1 || previews > n) throw Error('Invalid preview count')
+      const leftMs = await processorPercent() > 90 ? null : await pc.estimate(n, previews)
+      return console.log(JSON.stringify({ held: leftMs !== 0, leftMs, owner: 'the browser places' }))
+    }
+    let state
+    try { state = pc.snapshot() }
+    catch (e) { console.error('Cannot read PC bookings: ' + e.message) }
+    const light = state?.light ?? [], ports = state?.ports ?? livePorts()
+    if (ours.includes('--json')) return console.log(JSON.stringify({ held: !!s, owner: s ? s.owner.split('\n')[0] : null,
+      started: startedOf(s), kind: kindOf(s), ageMs: s ? s.ageMs : null, leftMs: left, breakable: s ? breakReason(s) : null,
+      light, ports, free: state?.free ?? null, reserve: 2, tickets: state?.held, tests: state?.tests, testLimit: 8, lightLimit: 4 }))
     else if (!s) console.log('free')
     else {
       const when = left == null ? 'finish time unknown' : left < 0 ? `overdue by about ${Math.round(-left / 60000)} min (finish time unknown)` : `expected to finish in about ${Math.round(left / 60000)} min`
       console.log(`held by ${s.owner.replace(/\n/g, ' · ')} (${Math.round(s.ageMs / 60000)} min) — ${when}`)
+    }
+    if (state) {
+      console.log(`places: ${12-state.free} held, ${state.free} free, 2 held back · light: ${light.length}/4 · browser tests: ${state.tests}/8`)
+      for (const t of state.held) console.log(`${t.numbers.join(',') || 'light'} — ${t.branch} (${t.session}) ${t.kind} · port ${t.port || '-'}`)
     }
     if (light.length) console.log(`light work now: ${light.length} — ` + light.map(t => `${t.kind} (${t.branch})`).join(', '))
     if (ports.length) console.log('ports given out: ' + ports.map(t => `${t.port} (${t.who})`).join(', '))
@@ -424,7 +663,9 @@ async function main() {
   else if (verb === 'run') {
     const from = resolve(opt('--from') || join(dirname(fileURLToPath(import.meta.url)), '..'))
     const logs = resolve(opt('--logs') || join(tmpdir(), 'raptor-gates'))
-    try { process.exitCode = (await runAll(from, logs)) ? 1 : 0 } catch (e) { console.log(String(e && e.message || e)); process.exitCode = 1 }
+    let code = 1
+    try { code = (await runAll(from, logs)) ? 1 : 0 } catch (e) { console.log(String(e && e.message || e)) }
+    process.exitCode = stopping ? 130 : code
   } else if (verb === 'exec' && who && dash > 0 && rest.length > dash + 1) {
     // one word after "--" is a whole command line, run as written; several are words, each kept whole
     const parts = rest.slice(rest.indexOf('--') + 1)
@@ -432,21 +673,32 @@ async function main() {
     // its kind, for the expected finish: named with --kind, else the command line itself (the same command, the same kind)
     await take(who, { holderPid: process.pid, kind: opt('--kind') || cmd })
     releaseOnSignal()
-    const stopBeat = keepBeating()
+    stopBeat = keepBeating()
     let code = 1
     try {
       /* the port is chosen once the lock is ours (the night's blind read, L2); a refusal still releases it (finally) */
       let env = process.env
       if (runsBrowser(cmd)) {
-        try { const ports = await browserPorts(process.env); env = ports.env; console.log(`gatelock: the browser runs on ${ports.said}`) }
+        try {
+          const ports = await browserPorts(process.env)
+          env = ports.env
+          chosenPorts = [Number(env.E2E_PORT), Number(env.SMOKE_PORT)]
+          console.log(`gatelock: the browser runs on ${ports.said}`)
+        }
         catch (e) { console.log(String(e && e.message || e)); env = null }
       }
       if (env) code = await new Promise(res => {
-        const p = child = spawn(cmd, { shell: true, stdio: 'inherit', env: childEnv(env) }); noteChild(p, LOCK, process.pid)
-        p.on('close', c => res(c ?? 1)); p.on('error', () => res(1))
+        // GROUP (as runOne): off Windows the shell and its command form one process group for stopTree.
+        const p = startProtected(() => spawn(cmd, { shell: true, stdio: 'inherit', env: childEnv(env), detached: process.platform !== 'win32' }))
+        if (!p) {
+          console.error('gatelock: could not protect the heavy command; nothing ran')
+          return res(1)
+        }
+        p.on('close', c => res(unprotected ? 1 : c ?? 1)); p.on('error', () => res(1))
       })
-    } finally { stopBeat(); releaseIfMine(LOCK, process.pid, code === 0) }
-    console.log(`gatelock: released (the command exited ${code})`)
-    process.exitCode = code
+    } finally {
+      if (!stopping || await quietPorts()) endHold(code === 0, ` (the command exited ${code})`)
+    }
+    process.exitCode = stopping ? 130 : code
   } else { console.log('usage: gatelock.mjs status [--json] | port [--who "<who>"] | port --release <port> [--force] | take "<who — what>" [--kind <k>] | release [--failed] [--force] | beat | run [--from raptor-port] [--logs dir] | exec "<who — what>" [--kind <k>] -- <command>'); process.exitCode = 2 }
 }

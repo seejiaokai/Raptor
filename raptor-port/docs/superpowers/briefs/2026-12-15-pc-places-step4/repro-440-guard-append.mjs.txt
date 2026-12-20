@@ -1,0 +1,25 @@
+
+// ===== Chat 440: the two blind reads' guard tests, verbatim, appended to a scratch copy of push-guard.test.mjs =====
+test('Blind 3 executable holder assignments are refused', () => {
+  const key = 'RAPTOR_GATE_HOLDER=' + process.pid
+  for (const input of [
+    call(key),
+    call('export ' + key),
+    call('export ' + key + '; npm run build'),
+    call('env ' + key + ' npm run build'),
+    ps('$env:RAPTOR_GATE_HOLDER = "' + process.pid + '"')
+  ]) {
+    const v = verdict(input, world())
+    assert.ok(refused(v), input.tool_input.command)
+    assert.match(v.refuse, /inherited|never typed/i)
+  }
+  assert.equal(verdict(call('echo "' + key + '"'), world()), null)
+  assert.equal(verdict(ps('Write-Output "' + key + '"'), world()), null)
+})
+
+test('READ 4 a key set by export or env is refused too', () => {
+  const lock = { owner: 'claude/other — unit\nholder-pid: ' + process.pid, ageMs: 60000 }
+  for (const c of ['export RAPTOR_GATE_HOLDER=' + process.pid + '; node --import ./scripts/pc-browser.mjs scripts/handpass/x.mjs',
+    'env RAPTOR_GATE_HOLDER=' + process.pid + ' node --import ./scripts/pc-browser.mjs scripts/handpass/x.mjs'])
+    assert.ok(refused(verdict(call(c), world({ lock }))), c)
+})

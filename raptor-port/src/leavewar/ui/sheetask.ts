@@ -5,12 +5,12 @@
    (OilTracker.tsx) share — each asks through the app's one helper (ui/discard.ts askDiscard), which counts nothing and
    closes nothing: the caller asks at its own way out, never inside the window's close (the first check's F3 — that close is
    also its Cancel's, its Save's and the doors' own). */
-// eslint-disable-next-line react-doctor/no-flush-sync -- the box left first must be saved by its own blur and the window's count read after it, inside the one press, before anything is asked (the box left first); no View Transition runs over a box losing the caret
+// eslint-disable-next-line react-doctor/no-flush-sync -- commit blur before counting and the close before a day can open or be pressed again. Neither action runs a View Transition.
 import { flushSync } from 'react-dom'
 import { askDiscard } from '../../ui/discard'
 import { sheetFormName } from '../../ui/discard-names'
 import { guardRow, countAsks, closeAsADoor, closeNamedForm, pageLostIds } from '../../ui/guard'
-import { askDiscardAt, warSheetCounts, warSheetKeyOf, closeWarAll, type FormCount, type GuardOpts } from '../../state/guard'
+import { askDiscardAt, warSheetCounts, warSheetKeyOf, warSheetGoesAt, closeWarAll, closeWarPicked, warPickedOpen, whileLeavingBy, type WayOut, type FormCount, type GuardOpts } from '../../state/guard'
 
 /** a Leave War window's count asks (two boxes, or a file picked — the guard's own threshold for its `lwsheet` row) */
 export function sheetCountAsks(c: FormCount | null | undefined): boolean {
@@ -33,6 +33,14 @@ export function askSheet(panel: HTMLElement, at: HTMLElement | null, count?: For
   return askDiscard({ forms, at })
 }
 
+// D4240. Finish the panel's own close while its original dates still belong to this period.
+const keepPicked = (way: WayOut): boolean => closeAsADoor(() => whileLeavingBy(way, () => closeWarPicked(flushSync)))
+
+/** D4276. Commit before the day's handler or the document's bubble listener can see the panel again. */
+export function closeForDay(close: () => boolean | void): boolean {
+  return flushSync(() => whileLeavingBy('day', close)) !== false
+}
+
 /* A WAR SWITCH ASKS FIRST (G1-fix2 item 7 — the second reads' Opus F2): "Selected days" and the Required panel leave the grid
    and the page's bar working (D641, D642), and a press that puts another war on screen drops them, the page's own grid
    reading the war (Matrix.tsx). A bell line about the other war of his own squadron (sync.ts openWarAt — his D3349 names a
@@ -46,8 +54,8 @@ export function askSheet(panel: HTMLElement, at: HTMLElement | null, count?: For
    that page change loses are named on this same card beside the Leave War windows, so the page door, finding them in his
    answer (`a.named`, carried), asks nothing more and its closing closes them. Asked separately, the first card's Discard had
    already closed "Selected days" when the page door's second card was answered Keep editing — the press never made, the
-   panel gone. Keep editing: nothing closed, nothing moved. The Leave War windows are closed here only where the card named
-   them; a page's form alone at risk leaves them to the war switch, as one box always was */
+   panel gone. Keep editing leaves both forms alone. When only the page's form asks, Discard still
+   closes Selected days before changing periods, as it would if neither form asked. */
 /* THE PRESS JUDGED BEFORE ANYTHING CLOSES (G1-fix4 item 1 — the fourth reads' security S2, Fable F1, Opus F1, and all three
    tidiness notes; his D3349: "Discard closes the form … and the press goes through"). Three rounds of reads found doors whose
    rights or validity check sat inside `go`, after the windows had already closed, so a Discard dropped the typing for a step
@@ -65,6 +73,8 @@ export type DoorAsk = {
   still?: () => boolean
 }
 export type WarSwitchAsk = DoorAsk & {
+  /** Only View chooses from a list. The bell, clash, Approvals and schedule use the link wording. */
+  way?: 'period' | 'link'
   /** whether the press changes the war on screen — none, it goes at once */
   differs: boolean
   /** the press's own opts, carried to `go` with his answer */
@@ -78,16 +88,39 @@ export type WarSwitchAsk = DoorAsk & {
 }
 const stands = (still?: () => boolean): boolean => !still || still()
 export function askWarSwitch(o: WarSwitchAsk, go: (pass: GuardOpts) => void): void {
-  const { differs, at = null, pass = {}, alsoPage = false, still, refused } = o
+  const { differs, at = null, pass = {}, alsoPage = false, still, refused, way = 'link' } = o
   if (!stands(still)) return
   const a = differs ? askDiscardAt(pass, alsoPage ? ['lwsheet', ...pageLostIds()] : ['lwsheet'], at ?? undefined) : null
-  if (!a) { go(pass); return }
+  if (!a) {
+    if (differs && !keepPicked(way)) return
+    go(pass)
+    return
+  }
   void a.go.then(ok => {
     if (!ok) return
     if (!stands(still)) { refused?.(); return }
-    if (a.named.includes('lwsheet')) closeAsADoor(() => closeNamedForm('lwsheet'))
+    if (a.named.includes('lwsheet')) {
+      whileLeavingBy(way, () => closeAsADoor(() => closeNamedForm('lwsheet')))
+      if (warPickedOpen()) return
+    } else if (!keepPicked(way)) return
     go({ ...pass, discard: [...(pass.discard ?? []), ...a.named] })
   })
+}
+
+function sheetForm(c: FormCount) {
+  const p = warSheetKeyOf(c)
+  const el = p instanceof HTMLElement ? p : null
+  return { name: sheetFormName(el, c.name), open: () => !!el?.isConnected, el: () => (c.sel ? el?.querySelector<HTMLElement>(c.sel) : null) ?? el }
+}
+
+// D4274. Only the picked panels close. Judge the admin right again before acting on Discard.
+export function askPicked(o: DoorAsk & { at: HTMLElement }, go: () => void): void {
+  if (!stands(o.still)) return
+  const risk = warSheetCounts().filter(c => warSheetGoesAt(c) === 'restore' && sheetCountAsks(c))
+  const leave = () => { if (keepPicked('open')) go() }
+  if (!risk.length) { leave(); return }
+  const forms = risk.map(sheetForm)
+  void askDiscard({ forms, at: o.at }).then(ok => { if (ok && stands(o.still)) leave() })
 }
 
 /* THE OTHER LEAVE WAR WINDOWS, FROM ONE OF THEM (G1-fix3 item 4 — the third reads' Opus F1, Fable F2, Astra's claim; his
@@ -101,16 +134,11 @@ export function askOtherSheets(o: DoorAsk & { own: Element | null; at: HTMLEleme
   const { own, at, still } = o
   if (!stands(still)) return Promise.resolve(false)
   const risk = warSheetCounts().filter(c => warSheetKeyOf(c) !== own && sheetCountAsks(c))
-  if (!risk.length) return null
-  const forms = risk.map(c => {
-    const p = warSheetKeyOf(c)
-    const el = p instanceof HTMLElement ? p : null
-    return { name: sheetFormName(el, c.name), open: () => !!el?.isConnected, el: () => (c.sel ? el?.querySelector<HTMLElement>(c.sel) : null) ?? el }
-  })
+  if (!risk.length) return keepPicked('create') ? null : Promise.resolve(false)
+  const forms = risk.map(sheetForm)
   return askDiscard({ forms, at }).then(go => {
     if (!go || !stands(still)) return false
-    closeAsADoor(() => { closeWarAll(flushSync, own ?? undefined) })
-    return true
+    return whileLeavingBy('create', () => closeAsADoor(() => closeWarAll(flushSync, own ?? undefined))) && !warPickedOpen()
   })
 }
 

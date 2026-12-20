@@ -10,7 +10,7 @@ function perms<T>(a: T[]): T[][] {
 
 const july = (...days: number[]) => new Set(days.map(iso))
 
-describe('D1545 D4069 — a move pairs each carried day with its landing', () => {
+describe('D4242 D4069 — a move pairs each carried day with its landing', () => {
   it('follows the overlapping pair and the day after the gap', () => {
     expect(carriedShift(july(20, 21, 23), july(21, 22, 24))).toEqual(new Map([
       [iso(20), iso(21)], [iso(21), iso(22)], [iso(23), iso(24)],
@@ -134,7 +134,7 @@ function oldCarried(lost: ReadonlySet<string>, gained: ReadonlySet<string>): Set
   return new Set()
 }
 
-describe('D1545 — the posting guard across New Year', () => {
+describe('D4242 — the guard after deletion across New Year', () => {
   const days = Array.from({ length: 9 }, (_, i) => addDays('2026-12-27', i))
   const subsets = Array.from({ length: 1 << days.length }, (_, mask) => days.filter((_, i) => mask & (1 << i)))
   const small = subsets.filter(set => set.length <= 5)
