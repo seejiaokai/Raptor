@@ -7,6 +7,7 @@
    Refuse or Move pressed, they went nowhere (round 3's Q3 picture, `q3-today-typed-*.png`). Red first. */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { tapClock } from './secondtap'
 import { INPUTS, tillShown } from '../../engine/inputs'
 import { ELOG, elogClear, elogFlush, elogLoad } from '../../engine/editlog'
 import { closeDates, initStore, lwHistInit, placeApproved, recordsAt, setBidState, setCell, setPeople, setRemarksOn, setRole, setViewer } from '../state/store'
@@ -572,8 +573,10 @@ describe('words in a drag window that stays open', () => {
     live(firstTwo)
     editAll()
     const n = _timelineEntries().length
+    const clock = vi.spyOn(tapClock, 'now').mockReturnValueOnce(0).mockReturnValueOnce(600)
     click('delete')
     click('delete')
+    clock.mockRestore()
     expect(_timelineEntries()).toHaveLength(n + 1)
     expect(bids(dates[0]!)).toEqual([])
   })

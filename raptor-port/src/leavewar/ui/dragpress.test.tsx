@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 /* D4240, D4241. A drag press gets one answer, after both stores have been checked.
    Close as the grid does so a premature dismissal actually loses the box in these tests. */
+import { readFileSync } from 'node:fs'
 import { useState, type ComponentProps } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { tapClock } from './secondtap'
 import { activeEnvelope, setConflictChecker } from '../../command'
 import { storeBackend } from '../../engine/hooks'
 import { holds, INPUTS, tillShown } from '../../engine/inputs'
@@ -136,10 +138,14 @@ function seed(date = a, code = 'LL') {
   expect(setCell(personId, date, code, { remarks: 'Trip' })).toBe(true)
 }
 function press(button: string) {
+  if (button === 'delete') {
+    const clock = vi.spyOn(tapClock, 'now').mockReturnValueOnce(0).mockReturnValueOnce(600)
+    try { click('delete'); click('delete') } finally { clock.mockRestore() }
+    return
+  }
   if (button === 'file-ATCH' || button === 'file-OTH') click('more')
   click(button === 'pending' || button === 'approved' ? 'OL' : button)
   if (button === 'oil') click('oil-give')
-  if (button === 'delete') click('delete')
 }
 function waits(done: ReturnType<typeof vi.fn>, n: number) {
   expect([done.mock.calls, bid()?.remarks, bid()?.till, steps() - n]).toEqual([[], 'Trip', undefined, 0])
@@ -179,7 +185,7 @@ it.each(['in', 'overseas', 'delete'] as const)('D4240 a final conflict on a futu
   const before = profile()
   const { done } = open({
     onPostIn: (pid, from) => setPostIn(pid, from) ? undefined : 'That posting date was not taken.',
-    onPostOut: (pid, from, choice) => postOut(pid, from, choice) ? undefined : 'That posting date was not taken.',
+    onPostOut: (pid, from, choice, refused) => postOut(pid, from, choice, refused) ? undefined : 'That posting date was not taken.',
   })
   edit(true)
   click('more')
@@ -200,8 +206,8 @@ it.each(['in', 'overseas', 'delete'] as const)('D4240 a final conflict on a futu
   expect(conflicts).toBe(1)
   expect(profile()).toEqual(before)
   expect([done.mock.calls, bid()?.remarks, bid()?.till, rowDocIds(bid()!).length, steps() - n]).toEqual([[], 'Trip', undefined, 0, 0])
-  expect(el('note').textContent).toBeTruthy()
-  if (outcome !== 'in') expect(el('note').textContent).toBe('That posting date was not taken.')
+  expect(el('blocked').textContent).toContain('20–21 Jul')
+  expect(el('blocked').textContent).toContain('changed')
   confirm()
   expect(done).toHaveBeenCalledWith(true)
   expect(profile()).not.toEqual(before)
@@ -259,7 +265,7 @@ function postingDraft(today: string, outcome: 'delete' | 'overseas' | 'in' = 'de
   const { done } = open({
     hasAccount,
     onPostIn: (pid, date) => setPostIn(pid, date) ? undefined : 'That posting date was not taken.',
-    onPostOut: (pid, from, choice) => postOut(pid, from, choice) ? undefined : 'That posting date was not taken.',
+    onPostOut: (pid, from, choice, refused) => postOut(pid, from, choice, refused) ? undefined : 'That posting date was not taken.',
   })
   edit(true)
   expect(el('doc-row').textContent).toContain('trip.pdf')
@@ -324,7 +330,7 @@ it('D4240 refused Delete due today keeps the draft until close and changes no re
   setConflictChecker(null)
   expect(done).not.toHaveBeenCalled()
   expect(screen.getByTestId('select-sheet')).toBeTruthy()
-  expect(el('note').textContent).toBe('That posting date was not taken.')
+  expect(el('blocked').textContent).toContain('changed')
   expect(db.read('profile:' + personId)).toEqual(profile)
   expect(postedOutBy(personId)).toBeNull()
   expect(since(n)).toEqual([])
@@ -373,7 +379,8 @@ it.each(['overseas', 'in'] as const)('D4240 a successful posting (%s) followed b
   expect(el('po-title').textContent).toContain(title)
   expect(boxValue(el(form + '-date'))).toBe(a)
   expect(el(form + '-confirm').textContent).toBe(title)
-  expect(el('note').textContent).toBeTruthy()
+  expect(el('blocked').textContent).toContain('went through')
+  expect(el('blocked').textContent).toContain('changes here')
   expect(screen.queryByTestId('sel-remarks')).toBeNull()
   click('cancel')
   expect(screen.queryByTestId('select-sheet')).toBeNull()
@@ -438,9 +445,8 @@ it.each(finalPresses)('D4241 final gate refuses %s, the next press works', (butt
   expect(days.map(bids)).toEqual(before)
   expect(JSON.stringify(INPUTS)).toBe(inputs)
   expect(awardsOnDay(personId, a)).toHaveLength(0)
-  expect(el(button === 'oil' ? 'oil-err' : 'note').textContent).toBeTruthy()
+  expect(el('blocked').textContent).toContain('changed')
   if (button === 'oil') click('oil-give')
-  else if (button === 'delete') click('delete')
   else press(button)
   if (button === 'move') expect(move).toHaveBeenCalledOnce()
   else expect(done).toHaveBeenCalledWith(true)
@@ -455,7 +461,7 @@ it.each(finalPresses)('D4241 final gate refuses %s, the next press works', (butt
   expect(awardsOnDay(personId, a)).toHaveLength(0)
 })
 
-it('D4241 stand-in only, the temporary refusal sentence must not ship', () => {
+it('D4271 the conflict replaces the temporary sentence throughout the drag window', () => {
   seed()
   const { done } = open()
   edit()
@@ -463,7 +469,9 @@ it('D4241 stand-in only, the temporary refusal sentence must not ship', () => {
   setConflictChecker(() => 'Someone changed this first')
   click('approve')
   waits(done, n)
-  expect(el('note').textContent).toBe('This change could not be saved.')
+  expect(el('blocked').textContent).toContain('20–21 Jul')
+  expect(el('blocked').textContent).toContain('changed')
+  expect(readFileSync('src/leavewar/ui/SelectSheet.tsx', 'utf8')).not.toContain('This change could not be saved.')
 })
 
 function refuseCourse() {
@@ -745,7 +753,8 @@ it('a refused Delete including an award takes neither the leave nor the award', 
   setConflictChecker(null)
   waits(done, n)
   expect(awardsOnDay(personId, a)).toHaveLength(1)
-  click('delete')
+  expect(el('blocked').textContent).toContain('changed')
+  press('delete')
   expect(steps() - n).toBe(1)
   expect(awardsOnDay(personId, a)).toHaveLength(0)
 })

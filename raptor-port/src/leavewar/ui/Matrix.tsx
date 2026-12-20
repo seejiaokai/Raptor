@@ -82,13 +82,13 @@ const yearAt = (iso: string) => iso.slice(0, 4)
 /** A posting through the store, or the sentence saying why it was refused (the absence-record re-test, AB5, 26 Sep
  *  26): every posting door — the bid sheet's PI / PO, the two posting sheets, the drag-selection's PO — shows it and
  *  stays open, where each used to close (or snap back) with nothing said. */
-function postOutOr(id: string, from: string, archive?: boolean | PostOutcome): string | undefined {
+function postOutOr(id: string, from: string, archive?: boolean | PostOutcome, refused?: Parameters<typeof postOut>[3]): string | undefined {
   /* never Delete oneself (the posting door's own refusal — sync.ts postOutProblem) */
   const outcome: PostOutcome = typeof archive === 'string' ? archive : (archive === false ? 'none' : 'overseas')
   const self = postOutProblem(id, outcome)
   if (self) return self
   /* through the bridge, so a Post out's own archive follows the new date and switch (Astra's final read, finding 2) */
-  return postOut(id, from, archive) ? undefined : (postingProblem(id, 'out', from) || 'That posting date was not taken.')
+  return postOut(id, from, archive, refused) ? undefined : (postingProblem(id, 'out', from) || 'That posting date was not taken.')
 }
 function postInOr(id: string, from: string): string | undefined {
   return setPostIn(id, from) ? undefined : (postingProblem(id, 'in', from) || 'That posting date was not taken.')
@@ -4604,7 +4604,7 @@ export function Matrix() {
           role={role}
           canDecide={canDecide(role)}
           /* never on a deleted man (his posting is final — [POST-OUT-OUTCOMES], Fable F3) */
-          onPostOut={role === 'admin' && !sel.people.some(id => people.find(p => p.id === id)?.gone || postingLocked(id)) ? (pid, from, outcome) => postOutOr(pid, from, outcome) : undefined}
+          onPostOut={role === 'admin' && !sel.people.some(id => people.find(p => p.id === id)?.gone || postingLocked(id)) ? postOutOr : undefined}
           /* …and Post in, its twin, on the same terms as the one-day window's ([LW-DRAG-MORE-MENU], his D1326) */
           onPostIn={role === 'admin' && !sel.people.some(id => people.find(p => p.id === id)?.gone || postingLocked(id)) ? (pid, from) => postInOr(pid, from) : undefined}
           hasAccount={hasAccount}

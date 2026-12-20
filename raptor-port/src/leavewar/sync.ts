@@ -4376,7 +4376,7 @@ function retractPostingLines(lines: readonly Notice[]): string[] {
    by the presser, and every other due posting waits for its own command — runLoadedPostings, POSTOUT_SAVING; U2L, the
    orchestrator's decision 7. Held for the command's whole body, so a command queued behind another and run later still
    names him) */
-function takeBack(id: string, write: () => boolean, keep: { archive?: boolean; suspend?: boolean; sans?: boolean } = {}, retract = false, saves = false): boolean {
+function takeBack(id: string, write: () => boolean, keep: { archive?: boolean; suspend?: boolean; sans?: boolean } = {}, retract = false, saves = false, refused?: (r: { reason: string; message?: string }) => void): boolean {
   const body = rosterBody(id)
   let ok = false
   let forget: string[] = []
@@ -4415,6 +4415,7 @@ function takeBack(id: string, write: () => boolean, keep: { archive?: boolean; s
   }
   /* the command LANDED — never only its body run: a commit refused after the body put every store back, his read record
      included (the fixes' read 2, as restoreBody already asks) */
+  if (r && 'ok' in r && r.ok === false) refused?.({ reason: r.reason, message: r.message })
   const landed = ok && !(r && 'ok' in r && r.ok === false)
   if (landed && forget.length) forgetRead(forget)
   if (landed) raptorNotify()
@@ -4470,7 +4471,7 @@ function postingKeeps(from: string, outcome: PostOutcome): { archive: boolean; s
   const due = effectiveToday() > addDays(from, -1)
   return { archive: due && outcome === 'overseas', suspend: due && outcome === 'overseas', sans: due && outcome === 'sans' }
 }
-export function postOut(id: string, from: string, archive: boolean | PostOutcome = true): boolean {
+export function postOut(id: string, from: string, archive: boolean | PostOutcome = true, refused?: (r: { reason: string; message?: string }) => void): boolean {
   const body = rosterBody(id)
   /* a DELETED man's posting is final ([POST-OUT-OUTCOMES], D287 — Fable F3) */
   if (body && body.deleted) return false
@@ -4501,7 +4502,7 @@ export function postOut(id: string, from: string, archive: boolean | PostOutcome
      `postingLinesOf`'s. Saved unchanged, nothing is taken back. */
   const w = getState().postOuts[id]
   const changed = !!w && !!w.to && !(addDays(w.to, 1) === from && outcomeOf(w) === outcome)
-  return takeBack(id, () => setPostOut(id, from, outcome), keep, changed, true)
+  return takeBack(id, () => setPostOut(id, from, outcome), keep, changed, true, refused)
 }
 
 /* ---- wiring -------------------------------------------------------------- */
