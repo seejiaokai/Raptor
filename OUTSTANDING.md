@@ -4407,7 +4407,7 @@ line's rows side by side and only amber or red (design lesson 50 names the bubbl
 with those in place before it is asked again (D1301's step 4). **Place:** after [LW-ROUND3-BUILD].
 
 ### [LW-NEW-SQN-EMPTY] A newly added squadron's Leave War is empty from the second visit (the walk, 20 Dec 26, chat 488) — OPEN, to fix
-**What:** add a squadron on Admin → Squadrons, put people in it, open its Leave War (they are there), go to another page and come back: no section, no man, Available P and W 0 on every day, until a reload. 142 and 149 are fine. Older than the join of 20 Dec; cause not found.
+**What:** add a squadron on Admin → Squadrons, put people in it, open its Leave War (they are there), go to another page and come back: no section, no man, Available P and W 0 on every day, until a reload. 142 and 149 are fine. Older than the join of 20 Dec. **Cause found 21 Dec:** leaving the page on a desktop throws the grid's sideways place back (July to February) in every squadron, and a new squadron's people have no row in February; nothing saved is wrong (`raptor-port/docs/superpowers/briefs/2026-12-21-lw-new-sqn-empty-cause-fable.md`).
 **To do:** a fresh Fable finds the cause, Astra fixes it, red first, in claude/msq-faults-486's fix round; tell the chat on claude/msq-guard-496 which files first.
 **Where:** the Leave War; the proof `D:/raptor-work/488/w/host/h-150.mjs`, written up as O-F1 in `raptor-port/docs/handpass/2026-12-20-msq-faults-486.md`.
 
