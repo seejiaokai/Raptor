@@ -97,7 +97,7 @@ const FILES = [
   /* 108 -> 110, 25 Nov 26 (chat 173, his D2610, [READINGS-LAPSE-FIX] plan C2): the builder's stop now names a reading
      of his words, and the closing report gains a Readings line — a rule the builder must have in hand while building,
      so it belongs in this loaded file. A tripwire, not a target (D141). */
-  ['.claude/rules/raptor-executor.md',   0,  110],
+  ['.claude/rules/raptor-executor.md',   0,  111],   // 110 -> 111 (20 Dec 26, chat 494 - a rule file: on his "merge live"): D4301's line in the closing report's template
   /* 63 -> 76, 23 Sep 26 (owner, D56): data-only problems are not findings, in the always-loaded
      copy so it is in force before the order is opened. */
   /* 76 -> 78, 7 Oct 26 (owner, D608): the approved walk-sizing wording adds two lines to step 4 - sizing never
