@@ -1,11 +1,35 @@
-# Drawings owed before the build — every new thing a person will see (D1625)
+# The drawings — approved (D4295); what the build is checked against, and what still needs one
 
-New in v5 (17 Dec 26, a fresh Fable helper for chat 459). For the chat that orders the mock-ups: Astra draws them on
-the app's own parts (D4071, D1496); the ordering chat checks every picture and line against his rulings before he
-sees it. Nothing below is approved yet, and nothing it shows may be built before he approves it (D1625). Sections
-cited are `design.md`'s.
+> **v6 (20 Dec 26, a fresh Fable helper for chat 495) — replaces v5's "Drawings owed before the build … nothing
+> below is approved yet".** All seven were drawn, shown to him on the round-14 questions page, corrected after a
+> fresh Fable's review, and **approved as drawn — "all as recommended", 20 Dec 26, D4295** (look only: D3241, D3243;
+> the line he was offered named "DR1–DR7 approved" and his shorter answer was taken as the whole of it — the agent's
+> reading, told to him).
+>
+> **Where they are.** The page: https://claude.ai/artifact/3roSmva8cqsg3GUZPWnak9, version 1797756422-53b1, with A on
+> O1–O4. Its kept copy: `D:/raptor-work/493/page/` (`index.html`; the pictures in `img/r14/`, each at 402 wide —
+> iPhone — and 1229 wide — PC; `narrow`, the 320-wide phone, is one picture). His words and the page's text:
+> `raptor-port/docs/superpowers/briefs/2026-12-17-draft-count-round14-answers.md`. D:\ copies are swept two weeks
+> after merge live (D3391): **the build's first step copies the deciding pictures into the project** — the "A"
+> picture of each question and one picture per case below — so the drawing check has them for as long as the job
+> runs.
+>
+> **How they are used.** The build is checked against them as it proceeds and after every fix, phone and PC
+> (D1424, D1494): the drawing check lists every difference over about 2px in place, size, colour and text
+> alignment, with marked pictures side by side; each is fixed or put to him to keep. A departure made on purpose is
+> named to him with its picture and its reason. Each look-only choice is held by a test that names D4295.
+>
+> **What still needs a drawing: nothing** — the last section says why for each thing round 14 added. Anything new
+> a later fix would put on screen is still drawn and shown first (D1625).
+>
+> The picture names under each drawing are the page's own, matched to the cases by the page's markup and captions
+> (**checked, v6**, by reading `index.html`); the pictures themselves were not opened one by one in this pass.
+> Sections cited are `design.md`'s. The case tables below are v5's lists of what each drawing had to show, kept
+> whole; a row round 14 changed is marked **[v6]**.
 
 ## Rules for every drawing
+
+**[v6]** The seven drawings below were made to these rules; they are kept for any drawing a later fix needs.
 
 - **Two sizes each:** phone at his iPhone's width and desktop at 125% display scaling (the round-13 drawings used
   402 and 1229 wide). The device his question was about comes first (D1951).
@@ -23,10 +47,16 @@ cited are `design.md`'s.
 - **A window's own controls** are not under the "page's controls one row" rule, but on the narrowest phone every
   control keeps its size; where words do not fit, shorter words are drawn for him to choose.
 
-## 1. The one door — "New to you" with "Mark N as seen" at the top (D4201, D4202; design §14)
+## 1. The doors and the button — "Mark N as seen" at the top of "New to you" (D4290, D4202; design §14) — approved, DR1
 
-What is new: a tap on "N pending" now opens "New to you"; the button's words, number and place; no button in the
-window's foot.
+Pictures (`img/r14/`): `draft-now`, `draft-new`, `draft-quiet`, `scroll`, `new-pub`, `pub-clear`, `own-now`, `own-a`
+(O1 A — the approved door), `own-b` (O1 B — not chosen), `long`, `edits`, `week`, `narrow`, `meet`, `meet-clear`,
+`meet-other`, `view-now`, `view`, `issued`, `old`; and for O4 `clock-now`, `clock-a` (the approved door), `clock-b`
+(not chosen).
+
+What is new: **[v6: D4290 — replaces "a tap on 'N pending' now opens 'New to you'"]** a tap on "N pending" opens
+"New to you" only while the gold dot shows, and "To go out" without it; a clock with nothing new opens "All
+changes"; the button's words, number and place; no button in the window's foot.
 
 | # | Case | What the picture shows |
 |---|---|---|
@@ -34,23 +64,28 @@ window's foot.
 | b | A draft day, something new | Tuesday "2 new" tapped → the window on "New to you": "Mark 2 as seen" above two lines; tabs "New to you 2 · All changes" |
 | c | A published day, some of it new | Monday "12 pending" with the gold dot tapped → "New to you": two lines, "Mark 2 as seen"; the "To go out · AL2 12" tab beside it. The dot is still beside "12 pending" |
 | d | After the press | From (c): "12 pending", no dot; "New to you" reads "Nothing new to you on Monday." and has no button. From (b): the History clock alone on the heading |
-| e | A published day, nothing new — **his question O1** | Monday "12 pending", no dot, tapped. Choice A: opens "To go out". Choice B: opens "New to you", empty, "To go out" one tap away. Side by side |
+| e | A published day, nothing new — **[v6: D4290] answered, O1 A** | Monday "12 pending", no dot, tapped: opens "To go out" (`own-a`). Choice B (`own-b`) was not chosen and is not built |
+| e2 | **[v6: D4290] A clock when nothing is new — O4 A** | Edit Schedule's top clock with no number opens "All changes" on "Affects schedule" (`clock-a`); with a number it opens "New to you" (`week`). The Board's History button does the same for its day and looks the same either way (`hist-board`, drawing 2) |
 | f | A long list | 14 new: the lines scroll, "Mark 14 as seen" stays in place at the top |
 | g | One change, several edits behind it | "Mark 1 as seen"; the line opened to show Hex's three edits of the same start |
 | h | The week, from the clock at the top of Edit Schedule | "Mark 5 as seen" above the week's list; the day picker with its gold dots |
 | i | A meeting that covers two days | Tuesday lists only SODB's start: "Mark 1 as seen". After the press Tuesday's and Wednesday's headings are both clear; another change on Wednesday keeps its dot |
 | j | Phone fit | The bottom panel with its rows — the title bar, the "History on" hint, the tabs, the day picker, "Group by", the button — at the narrowest phone, with one line of the list still in sight |
 | k | A member | View-only Sched's working draft: the same door and button. Its issued face: the History clock alone, nothing to tap but History |
-| l | A week more than two weeks old | The History clock alone; "New to you" empty, no button |
+| l | A week more than two weeks old | The History clock alone — **[v6: D4290 — replaces "'New to you' empty, no button"]** it opens "All changes" on "Affects schedule" (`old`) |
 | m | Scrolling marks nothing | Tuesday scrolled past, the window opened and closed without pressing: "2 new" and both gold dots still there |
 
 Must not show: a separate read button or a lone tick beside the count; any button in the window's foot; a message
 after the press ("Marked seen · Undo" is not ruled); the gold dot moved off "N pending"; a greyed button when nothing
-is new.
+is new. **[v6: D4290]** Nor any count or clock opening on "Nothing new to you…".
 
 Words: "Mark N as seen" is his. "Nothing new to you on Monday." is the app's own line today.
 
-## 2. "Affects schedule · Everything" inside "All changes" (D4204; design §15)
+## 2. "Affects schedule · Everything" inside "All changes" (D4204, D4293 T1, T8, T9; design §15) — approved, DR2
+
+Pictures: `busy-now`, `hist-edit`, `hist-every`, `hist-board`, `hist-view`, `hist-oil`, `hist-empty`, `narrow`.
+**[v6: D4293]** The number on the "All changes" tab counts the lines of the view shown (T8); a rename, a roster
+addition and a deleted person sit under "Affects schedule" (T9).
 
 What is new: a two-way choice in the "All changes" tab; fewer lines by default on Edit Schedule and the Scheduler
 Board.
@@ -72,11 +107,15 @@ Must not show: a fourth tab; a second window; the choice on "New to you" or "To 
 "N pending" changing when the view is switched; a line missing from "Everything".
 
 Words: "Affects schedule" and "Everything" are his (a fresh Fable's wording, agreed). The empty line of (h) is new:
-drafted and reviewed before he sees it. The chosen side takes the filter chip's "on" look.
+drafted and reviewed before he sees it — **[v6: D4295]** approved as drawn (`hist-empty`). The chosen side takes the
+filter chip's "on" look.
 
-## 3. The "New to you" list as a list of differences (D4163, D4165–D4167, D4197, D4201, D4210; design §2, §8)
+## 3. The "New to you" list as a list of differences (D4163, D4165–D4167, D4197, D4290, D4210; design §2, §8) — approved, DR3
 
-Carried from v3 and v4, still not approved (v3 drew it on his five-decision page as "Would read · not built").
+Pictures: `draft-now`, `edits`, `flight-new`, `flight-out`, `replace`, `plan`, `sort`, `wave`, `order`, `move-left`,
+`move-in`, `group-item`, `group-who`, `unknown`, `old`. **[v6: D4295 — replaces "carried from v3 and v4, still not
+approved"]** Approved as drawn. **[v6: D4293 T3]** `order` shows one list reordered; both lists reordered on one
+wave is that line twice, one per list — no new part.
 What is new: one line per change instead of one per edit; lines that open; rows under a plan switch.
 
 | # | Case | What the picture shows |
@@ -92,7 +131,10 @@ What is new: one line per change instead of one per edit; lines that open; rows 
 | i | No number | A day whose number cannot be worked out, and a day more than two weeks old: the History clock alone — never a guessed number |
 | j | "Group by: Item / Who" | The same list both ways |
 
-## 4. An amendment withdrawn after you had marked it seen (D4200; design §4.2)
+## 4. An amendment withdrawn after you had marked it seen (D4292; design §4.2) — approved, DR4
+
+Pictures: `withdraw-now`, `withdraw-new`, `withdraw-out`, `unseen`, `unseen-history`, `orig`, `same`, `reissue`,
+`twice`, `issued`; and for O3 `undo-now`, `undo-a` (the approved answer), `undo-b` (not chosen).
 
 What is new: "AL1 withdrawn" as a line under "New to you", wearing NEW; a gold dot beside "N pending" for it.
 
@@ -105,17 +147,22 @@ What is new: "AL1 withdrawn" as a line under "New to you", wearing NEW; a gold d
 | e | The original taken back | You had marked it seen: the day is a draft, heading "1 new"; the line "The Original withdrawn" |
 | f | Withdrawn and put out again unchanged | Nothing on the heading; "All changes" lists the withdrawal and the publish, neither NEW |
 | g | Withdrawn, a time changed, put out again | "1 new": SODB 07:45 → 07:40 only |
-| h | Two withdrawn (smaller point 6) | You marked AL2: "AL2 withdrawn" one line, opened to both withdrawals; "Mark 1 as seen" |
+| h | Two withdrawn (**[v6: D4292 T6]** his rule) | You marked AL2: "AL2 withdrawn" one line, opened to both withdrawals; "Mark 1 as seen" (`twice`) |
 | i | A member's issued face | View-only Sched: the History clock alone |
-| j | Taken back with Undo instead of the Withdraw button (smaller point 13) | The same heading and count as (b); the line is the Undo's own entry |
+| j | Taken back with Undo instead of the Withdraw button (**[v6: D4292, O3 A]** his rule) | The same heading and count as (b): "1 pending" with the gold dot, "New to you" one line "AL1 withdrawn"; opened, it shows how Hex took it back (`undo-a`) |
+| k | **[v6: D4292 T4, T5]** — words only on the page, no picture | You looked at AL1 with nothing to press, Hex withdraws it: "3 pending" with no gold dot. You issued AL1 yourself, Hex withdraws it: "1 pending" with the dot. Both use the heading and the line of (b) and (d); no new part |
 
-Must not show: a count for a publish, a reissue, or an Undo or Redo of a publish; the withdrawal under "To go out";
-"2 new" for one withdrawal.
+Must not show: a count for a publish, a reissue, or an Undo or Redo of a publish **[v6: D4292]** — other than the
+one standing withdrawal it leaves; the withdrawal under "To go out"; "2 new" for one withdrawal.
 
 Words: "AL1 withdrawn" and "The Original withdrawn" are the history's own words today; shown under "New to you"
-they are in a new place, so they go to him on this drawing.
+they are in a new place, so they go to him on this drawing — **[v6: D4295]** approved as drawn.
 
-## 5. A published day's printed changes, line by line (D4205, D4208, D4210 P4; design §4.3)
+## 5. A published day's printed changes, line by line (D4205, D4208, D4210 P4, D4291, D4293 T7; design §4.3) — approved, DR5
+
+Pictures: `cat-tue`, `two-now`, `two-people`, `two-out`, `cat-new`, `cat-out`, `sxo`, `posted`, `cat-now`,
+`cat-before`, `cat-a` (O2 A — the approved answer), `cat-b` (not chosen), `brief-by`, `brief-anon`, `brief-long`,
+`warnings`, `brief-empty`, `both`, `cat-after`, `cat-draft`.
 
 What is new: several lines where today there is one ("What this day shows"); the brief line naming its flights;
 counts above 1 for one day.
@@ -130,24 +177,33 @@ counts above 1 for one day.
 | f | The brief time | Hex changes it 1h30 → 1h45; five flights print a different brief: "1 pending" with NO gold dot; one line under "To go out" naming the five flights; nothing under "New to you". With twelve flights: how the line stays short and opens to all twelve |
 | g | Kept warnings | One new, one cleared, one reworded: three lines under "To go out" ("new", "cleared", "changed"); no gold dot; nothing under "New to you" |
 | h | Both kinds together | Ranger's CAT also raises a kept warning: "2 pending" with the gold dot; "New to you" 1 (the CAT), "Mark 1 as seen" |
-| i | Three published days — **his question O2** | Tue, Wed, Thu each "1 pending" with the dot. After "Mark 1 as seen" on Tuesday: choice A (all three dots gone) beside choice B (Wednesday and Thursday keep theirs) |
+| i | Three published days — **[v6: D4291] answered, O2 A** | Tue, Wed, Thu each "1 pending" with the dot (`cat-before`). After "Mark 1 as seen" on Tuesday all three dots are gone and each still reads "1 pending" (`cat-a`). Choice B (`cat-b`) was not chosen and is not built |
+| i2 | **[v6: D4291]** A day that shows more — words only on the page, no picture | Thursday also shows Ranger's SXO, or a SANS posting that starts that day: Thursday keeps its gold dot after Tuesday's press. Its line is drawing (c)'s line (`sxo`) with the marks still new to you; no new part |
 | j | After the amendment goes out, unseen | "1 new" for the CAT; nothing for the brief time or the warnings |
 | k | Back to a draft | Hex returns Tuesday to draft before you look: nothing for the CAT |
-| l | Who changed the brief time (smaller point 7) | The line with "Hex · when" beside it, and without |
+| l | Who changed the brief time (**[v6: D4293 T7]** his rule) | The line with "Hex · 09:12" beside it (`brief-by`) — what is built; and without a name or time (`brief-anon`) — what shows where who and when are not known |
 
 Must not show: a gold dot, NEW or a "New to you" line for the brief time or a kept warning; a count for a ring or a
 flag; a qualification or currency warning in either list; two lines for one reworded warning.
 
 Words: the brief line (naming flights) and the three warning endings are new on screen — drafted and reviewed
-before he sees them.
+before he sees them — **[v6: D4295]** approved as drawn (`brief-by`, `brief-long`, `warnings`).
 
-## 6. The OIL line and the clearing notice (D4164, D4191, D4192, D4210 P6–P7; design §6)
+## 6. The OIL line and the clearing notice (D4164, D4191, D4192, D4210 P6–P7, D4294; design §6) — approved, DR6
 
-Its twelve pictures, its "must not" list and its checks are `oil-line-mockup-spec.md` beside this file, updated for
-round 13: the button on every picture is "Mark 1 as seen" at the top; the short form ("OIL changed" on the clearing
-notice) is drawn as his rule for the case where the fuller line is dropped.
+Pictures: `oil-now`, `oil-draft`, `oil-history`, `oil-second`, `oil-pub`, `oil-out`, `oil-reissued`, `oil-unsigned`,
+`sign-only`, `oil-later`, `many-fold`, `many-open`, `oil-reset`; and the short form `short-draft`, `short-unsigned`,
+`short-pub`, `short-out`.
 
-## 7. A calendar note's history after a move (D4203; design §16)
+Its pictures, its "must not" list and its checks are `oil-line-mockup-spec.md` beside this file, updated for
+round 14: both forms are approved; **[v6: D4294]** the short form leaves the people out of the notice only — "New
+to you" and "All changes" — and "To go out" keeps each person's own row under the day's one change (`short-out`).
+
+## 7. A calendar note's history after a move (D4203, D4293 T11, T14; design §16) — approved, DR7
+
+Pictures: `note-now`, `note-wed-now`, `note-mon`, `note-wed`, `note-order`, `meeting`. **[v6: D4293 T14]** The moved
+line's dates read "Mon 13 Jul → Wed 15 Jul" — today's picture (`note-wed-now`) shows the stored form. **[v6: D4293
+T11]** One save that rewords and moves a note lists the same lines on the same days as (b) and (c).
 
 What is new: small — the same lines as today, listed on different days.
 
@@ -167,7 +223,24 @@ What is new: small — the same lines as today, listed on different days.
 - A CAT difference dropping on return to draft (D4210 P4): shown as 5k, no new part.
 - The database test's speed result: a short table of times, not a drawing.
 
-## Order suggested
+## What still needs a drawing — nothing (v6; replaces v5's "Order suggested")
 
-1 and 3 together (one window, one page) → 4 and 5 (both are new lines in that window) → 2 → 6 → 7. O1 rides on
-drawing 1, O2 on drawing 5; the thirteen smaller points of `open.md` go at the foot of the first page he sees.
+Round 14 added these to what a person sees; each is already on an approved picture or adds no new part:
+
+| Round 14 | Why no new drawing |
+|---|---|
+| "N pending" without the dot opens "To go out"; a clock with nothing new opens "All changes" (D4290) | `own-a`, `clock-a`, `hist-board`, `old` — approved |
+| One press clears a person's printed change on every day that prints it (D4291) | `cat-before`, `cat-a` — approved |
+| A day that shows more about him keeps its dot (D4291) | the page said so in words; the line is `sxo`'s shape with fewer marks on it — no new part. The walk pictures it |
+| An Undo left standing counts like Withdraw (D4292) | `undo-a` — approved |
+| An issue you put out yourself; one you saw with nothing to press (D4292 T5, T4) | words on the page; the heading and line of `withdraw-new` and `unseen` — no new part |
+| Who last changed the brief setting, and when (D4293 T7) | `brief-by`, `brief-anon` — approved |
+| Both lists of a wave reordered (D4293 T3) | `order`'s line, twice |
+| The view's number; the three kinds under "Affects schedule" (D4293 T8, T9) | `hist-edit`, `hist-every` |
+| No button when nothing is new; the button in sight on a long list (D4293 T10, T12) | `draft-quiet`, `pub-clear`, `long` |
+| A moved note's dates; one save that rewords and moves (D4293 T14, T11) | `note-mon`, `note-wed` |
+| The short OIL form keeps "To go out" (D4294) | `short-out` — approved |
+
+If the build needs a word, a mark or a state that none of these shows, it is drawn and shown to him first (D1625,
+D2441). The pictures the fresh Fable's review asked to be corrected before he answered (`meet-other`, `scroll`,
+`old`, `same`, `undo-b`, `short-out`, `short-pub`, `oil-draft`) are the corrected ones on version 1797756422-53b1.

@@ -1,4 +1,20 @@
-# The OIL line and the clearing notice — what the mock-up must show (his D4164, D4191, D4192, D4201, D4210; D1625: shown before any build)
+# The OIL line and the clearing notice — the approved drawing and what the build is held to (his D4164, D4191, D4192, D4210, D4290, D4294, D4295)
+
+> **v6 supersedes v5's spec for round 14** (D4294, D4295, D4290; D4290 restates D4201 — where a line below cites
+> D4201 the rule stands as D4290). **Both forms are approved as drawn** — DR6 of the corrected round-14 page,
+> version 1797756422-53b1, kept in `D:/raptor-work/493/page/` (`img/r14/`); the build is checked against the
+> pictures as it proceeds and after each fix, phone and PC (D1424, D1494). What changed: the short form (picture
+> 12) shortens the NOTICE only — in "New to you" and "All changes" — and **"To go out" keeps each person's own row
+> under the day's one change** (D4294; v5's picture 12 dropped the people everywhere); a day nobody had signed shows
+> the earnings change with no clearing notice; a tap on "1 pending" opens "New to you" because the gold dot shows —
+> without the dot it would open "To go out" (D4290). This file is no longer a list of pictures still to draw: it
+> says which approved picture shows each case and what the build must not do. Each changed line is marked
+> **[v6: D…]**. This spec is drawing 6 of `drawings-list.md`.
+>
+> The pictures, in the page's order: `oil-now`, `oil-draft`, `oil-history`, `oil-second`, `oil-pub`, `oil-out`,
+> `oil-reissued`, `oil-unsigned`, `sign-only`, `oil-later`, `many-fold`, `many-open`, `oil-reset`; the short form
+> `short-draft`, `short-unsigned`, `short-pub`, `short-out` (matched to the numbered cases below by the page's
+> captions — **checked, v6**, in `index.html`; the pictures were not opened one by one in this pass).
 
 > **v5 supersedes v4's spec for round 13** (D4201, D4204, D4210). What changed: the button on every picture is "Mark
 > 1 as seen" at the top of "New to you", never "Mark all as seen" at the foot, and the count is the way in — a tap on
@@ -16,7 +32,8 @@
 For the chat that orders the mock-up (Astra draws it on the app's own parts, D4071; the ordering chat checks every
 picture and line against his rulings first). Words on it are drafts: Opus drafts, a fresh Fable reviews and adjusts
 before he sees them (D2441). Plain words on the page, no ruling numbers (D2164). Phone at his iPhone's width, desktop
-at 125% display scaling. Design: `design.md` §6, §4.1.
+at 125% display scaling. Design: `design.md` §6, §4.1. **[v6: D4295]** That is how it was made; the words and both
+forms are now approved as drawn, and the numbered cases below say what each approved picture shows.
 
 ## The example, the same on every picture
 
@@ -55,7 +72,9 @@ check, not two (D4191: "the one daily OIL line includes that notice").
 5. **A day that has gone out.** Saturday published as ORIG, then the setting changes: heading "1 pending" with its
    gold dot (also new to Saber); "To go out" lists the same line — what each person earns before → after; "New to
    you" lists it too. One line in each list, the same shape. **[v5: D4201]** A tap on "1 pending" opens "New to
-   you" — the line with "Mark 1 as seen" above it; "To go out" is the next tab.
+   you" — the line with "Mark 1 as seen" above it; "To go out" is the next tab. **[v6: D4290]** That is because the
+   gold dot shows; once she has marked it seen the dot goes, "1 pending" stays, and the same tap opens "To go out"
+   (`oil-pub`, `oil-out`).
 6. **Signed again and published again, still unseen.** Hex signs the four boxes again and puts the day out. Saber
    has not looked: the heading reads "1 new" — the OIL line — until she marks it seen. The new signatures and the
    publish add nothing.
@@ -74,12 +93,22 @@ check, not two (D4191: "the one daily OIL line includes that notice").
     looks. Ranger's and Pike's OIL and the four names are as she saw them. The heading shows no count for it. "All
     changes" shows both changes of the setting and the one clearing notice from the first — none NEW; the names
     coming back writes no second notice. (v3 drew this only "if he picks B"; he picked A.)
-12. **If the fuller line is dropped ([v5: D4210 P6] — his rule for that case).** The same pictures 2, 3 and 5 with
-    the short form: the count is the same — "1 new", "1 pending" — and the line reads as the clearing notice with
-    "OIL changed" added, no list of people and no before → after. Draft: "OIL changed · sign-offs cleared · Hex
-    changed 'Full day of OIL' on the Logic page". On a day with no sign-offs to clear (picture 7) the short form has
-    no notice to ride on; draft: "OIL changed · Hex changed 'Full day of OIL' on the Logic page". Drawn so he can
-    see what dropping it costs him; he sees the words first either way.
+12. **If the fuller line is dropped — [v6: D4294; replaces v5's picture 12, whose short form had no list of people
+    anywhere].** The short form shortens the notice only:
+    - **"New to you" and "All changes"** (`short-draft`, `short-pub`): the count is the same — "1 new", "1 pending"
+      — and the line reads as the clearing notice with "OIL changed" added: who changed which setting and why the
+      signatures cleared; no list of people and no before → after. The words are the pictures'; v5's draft of them
+      read "OIL changed · sign-offs cleared · Hex changed 'Full day of OIL' on the Logic page".
+    - **Nobody had signed** (`short-unsigned`): there is no clearing notice to carry it, so the earnings change is
+      shown by itself, with no clearing notice (v5's draft: "OIL changed · Hex changed 'Full day of OIL' on the
+      Logic page").
+    - **"To go out"** (`short-out`): still one change for the day — "1 pending" — **with Ranger HO → FO and Pike
+      HO → FO each on a row of its own under it**, as the app lists them today (**checked, v6:** `ui/pendlist.ts`
+      562). The short form takes away nothing that is built.
+    - The counts are the full form's in every case: at most "1 new" a day for changed earnings, even after signing
+      and publishing again, until marked seen; "1 pending" while issued earnings differ; the notice and the
+      cleared boxes add nothing; only the boxes cleared — the notice in history, nothing new; put back before she
+      looks — both edits in history, no second notice, nothing new.
 
 ## What each picture must make plain without a caption
 
@@ -105,14 +134,22 @@ check, not two (D4191: "the one daily OIL line includes that notice").
   count.
 - **[v5: D4208]** Borrow this line's look for the brief setting or a kept warning: those are "To go out" only and
   are drawn on drawing 5.
+- **[v6: D4294]** In the short form, drop Ranger's and Pike's rows from "To go out", or list the people in the
+  notice; write a clearing notice on a day nobody had signed.
+- **[v6: D4290]** Open "New to you" from a count with no gold dot, or from a clock when nothing is new.
 
-## Open on the mock-up itself (for the page's questions, one decision each)
+## Open on the mock-up itself — answered (v6: D4295; replaces v5's three open questions)
 
-1. The line's words (A: the draft above as reviewed; B: a shorter form with the people under it only when opened).
-2. Whether the people show at once or only when the line is opened, on a phone.
-3. The clearing notice's words (he asked to see them first).
+He approved DR6 as drawn, with the page's note: "On a phone, I'd show both names at once. Check the wording of the
+OIL line and the clearing notice, and say if you'd prefer to open the line for the names." He asked for no change,
+so:
 
-## Checks the ordering chat makes before he sees it
+1. The line's words: as drawn (`oil-draft`, `oil-history`).
+2. The people show at once, on a phone too; twelve people fold to three names and "9 more" that opens
+   (`many-fold`, `many-open`).
+3. The clearing notice's words: as drawn (`sign-only`, `oil-history`).
+
+## Checks — made by the ordering chat before he saw it; now what the build is checked against (v6)
 
 - Every number on the page against `design.md` §6 and §4.1: 1 new, never 5; 1 pending only on a day that has gone
   out and only where what people earn changed; 0 after a put-back; 0 where only boxes cleared.
@@ -120,5 +157,11 @@ check, not two (D4191: "the one daily OIL line includes that notice").
 - **[v5: D4201]** Every button on the page reads "Mark 1 as seen" and sits above the list; every way into the window
   on the page is a tap on the count or on the History clock.
 - The example's hours and thresholds against the Logic page's real setting names and values in the running app
-  (**the Logic page's code was not opened by v3 or v4 — unchecked**).
+  (**the Logic page's code was not opened by v3 or v4 — unchecked**). **[v6 — checked:** the page names the setting
+  "Full day of OIL" (`ui/logic-html.ts` 74; its stored key is `oilFullMin`, standard 6h 01m — `engine/rules.ts` 73);
+  every Logic value is saved in the squadron's one `rules` record by the command `settings.rules`, which keeps no
+  name and no time today, so "Hex · 09:12" on these pictures rests on the small record design §6 adds.**]**
+- **[v6: D4294]** In the short form: the notice has no people; "To go out" has a row for each person; an unsigned
+  day has no clearing notice.
+- **[v6: D4295]** The drawing check (D1494) on every picture above, phone and PC, each difference listed.
 - Each "In the app" picture is today's app, untouched; each proposed one says it is not built.
