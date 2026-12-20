@@ -30,7 +30,7 @@ or change anything.**
 
 - **Record his rulings the moment he makes them, BEFORE the work they imply** — the three steps at the head of
   `DECISIONS.md` (for a file converted to a page, the steps for a converted area just below them), then `node raptor-port/scripts/backlog-archive.mjs --rulings`. Ask yourself on EVERY message of his:
-  is this a decision, a preference, a correction, a "leave it", a no? Every closing report carries a `Rulings:` line.
+  is this a decision, a preference, a correction, a "leave it", a no? Every closing report carries a `Rulings:` line and a `Not checked:` line (D4301).
   **Take the next free number after checking the live rulings, the archived numbers and the ranges held by parallel
   branches.** A number named in `HANDOFF.md` is a hint to verify, never permission to reuse one.
 - **Run the document check before you end any turn that changed a document:** `cd raptor-port && npm run docsize`.
@@ -55,7 +55,19 @@ or change anything.**
   to the last, give `exec` the checks as one command. Never take the checks lock by hand. A fanned-out walk
   books browser places and takes no lock (`shipping.md` §The checks, D3994, D4030, D4032).
 - Never edit `.claude/hooks/`, `.claude/settings*.json`, `.claude/skills/`, a reviewer's brief after its run, or
-  this file's limits to get a result accepted. Never weaken a test to pass. Never delete data or history.
+  this file's limits to get a result accepted. Never weaken a test to pass. Giving a reason never excuses it. Restore any accidental loss.
+  For a justified change that GitHub's test guard flags, give one
+  `Test-change: <file> — <reason>` line per flagged test file in a commit. Readers judge each reason
+  and compare the guard's list with the closing report. During the trial the guard only reports.
+  Make no fixes to the guard. The trial ends once 10 changes touching existing tests have gone
+  through or on 27 Dec 26, whichever comes first. The first chat that finds it over starts both
+  fresh readers at once, without waiting for him (the agent's reading). Follow [TEST-WEAKEN-GUARD].
+  Every closing report must answer every flag and give the trial count before anyone asks for
+  "merge live". Both duties continue until the guard blocks or he drops it. Neither extends
+  the trial (the agent's reading).
+  Whatever happens to the guard, if a test now expects the opposite of before, say plainly in the
+  closing report what it used to expect and what it expects now. Name his decision that allowed
+  the change. If there is none, ask him before the change goes live (D4303). Never delete data or history.
 - `reference/` is read-only; `src/engine/` bodies are verbatim ports — a change there is the behaviour change only.
 - A change inside `raptor-port/src` never trims a document (D29).
 
