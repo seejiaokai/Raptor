@@ -107,6 +107,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [SANS-PREVIOUS-REPORT-OFFER] — a previous evening's availability is not combined with the day's — his rule first; with caps and ops limits.
 - [HOLIDAY-FORM-AFTER-UNDO] — the "Change a holiday" form stays open on old values after the top bar's Undo; its Save refuses safely, nothing lost — close or refresh it, for his look (G1's walk, 9 Dec 26).
 
+- [LW-NEW-SQN-EMPTY] — a newly added squadron's Leave War is empty from the second visit until a reload (a fault, to fix in the multi-squadron faults job).
 - [ROUND3-SMALL-BUILDS] — five small builds from round 3's small points (his D2858): the export's draft words, the day's figures, the crew list by the day, the SANS counts by the day, an offer's window.
 
 **OIL**
@@ -4404,6 +4405,11 @@ Put to him on https://claude.ai/artifact/CaQkNnknq7J57JvDKMj5Gg as Q3 (drawn by 
 recommended red when any row turns red, a row a line, before → after. Not answered. Since then his D1313 / D1314 put the day
 line's rows side by side and only amber or red (design lesson 50 names the bubble as a place it would apply), so it is redrawn
 with those in place before it is asked again (D1301's step 4). **Place:** after [LW-ROUND3-BUILD].
+
+### [LW-NEW-SQN-EMPTY] A newly added squadron's Leave War is empty from the second visit (the walk, 20 Dec 26, chat 488) — OPEN, to fix
+**What:** add a squadron on Admin → Squadrons, put people in it, open its Leave War (they are there), go to another page and come back: no section, no man, Available P and W 0 on every day, until a reload. 142 and 149 are fine. Older than the join of 20 Dec; cause not found.
+**To do:** a fresh Fable finds the cause, Astra fixes it, red first, in claude/msq-faults-486's fix round; tell the chat on claude/msq-guard-496 which files first.
+**Where:** the Leave War; the proof `D:/raptor-work/488/w/host/h-150.mjs`, written up as O-F1 in `raptor-port/docs/handpass/2026-12-20-msq-faults-486.md`.
 
 ### [ROUND3-SMALL-BUILDS] Five small builds from round 3's small points (his D2858, 26 Nov 26 — chat 202)
 **To build, each with a failing test first:** (2) the schedule export stamps a day signed but not published "Working draft — not yet published", when the export work resumes (on hold on his word); (9) the day's "Aircrew tasked" figure reads a man only standing by as free, as the crew list does (`engine/avail.ts` dayTasked — the Leave War stays as it is; narrows D1120); (11) a man archived later in a week is offered in that week's earlier crew lists, read by the day as the ALL AVAIL count is (met again by Astra's walk, 20 Dec 26, chat 488: an Overseas posting running on Friday takes the man off Thursday's crew list on Edit Schedule and the Board, his Thursday job still standing, and off Thursday's CUR CK too, which D2858 does not name: settle CUR CK with it; `D:/raptor-work/488/w/r/repeat.mjs`); (17) the Inputs calendar's people groups and the Leave War's Available pilot and WSO counts read SANS by the day (D2313), the Leave War's row staying where D-September put it; (19) an offer's window leaves out a man on a day he is not SANS (his 23 Nov ruling), drawn for him first. **Place:** small, by area — (9), (11) with the scheduler's next batch; (17), (19) with the SANS work; (2) with the export.
