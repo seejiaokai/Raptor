@@ -2,6 +2,7 @@
 // side by side, each in its own copy of it. READS only: no line here is a verdict on the app.
 import * as L from './m-more.mjs'
 import { addPerson, tickOn } from './m-world.mjs'
+import { finishWalk } from '../../walk-late.mjs'
 const { say, J, shot, sleep } = L
 say('m-probe2 v1')
 const t0 = Date.now(), secs = () => Math.round((Date.now() - t0) / 1000) + 's'
@@ -65,3 +66,4 @@ await Promise.all([
   }),
 ])
 await L.closeAll(); await L.closeFinger(); say('done', secs())
+await finishWalk(0)
