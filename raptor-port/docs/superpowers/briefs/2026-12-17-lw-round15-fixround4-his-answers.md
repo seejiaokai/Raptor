@@ -209,3 +209,6 @@ Keep editing gives nothing yet; B as today.
   - **OPEN, the words:** he is right that "Discard" at Give FO can be read as discarding the OIL. Put to him in the chat, his yes awaited: "Give FO without the remark and file?", under it
     "“Family trip” and Leave.png won't be saved, because there's no leave on these days.", the buttons "Give FO" and "Keep editing". Only at a press that does something; the
     card at the ✕ keeps the words he ruled (D3613, D3413). To be drawn for him before it is built (D1625).
+  - **THE WORDS, CLOSED. His answer, 21 Dec 26, chat 505:** *"Yes"* — to "Question 5: are you happy with those words, yes or no?", the card as just above. **Told with it:** "Give FO"
+    gives the two days and drops the remark and file; "Keep editing" gives nothing yet and everything he typed stays; the card at the ✕ keeps its approved words; a separate job
+    after this one, drawn for him before it is built. **The round of five is over: the rules are written next, together (D4172).**
