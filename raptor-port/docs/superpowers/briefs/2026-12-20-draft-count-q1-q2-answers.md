@@ -14,3 +14,12 @@ marked it seen. While you're away, Hex takes Monday back, upgrades Ranger to CAT
 this way for a changed start time. B: no, the CAT changed while Monday was only a draft. He was told the two readers disagreed
 whether his rulings settled it. Told earlier the same day, not asked: on a day that had never gone out with that person on it, a
 CAT changed beforehand is not new there. **A.**
+
+## Q3 — D4307, the same day (20 Dec 26, to chat 495)
+
+As told, in words: "Hex moves Ranger's meeting from Tuesday to Thursday and changes nothing else. Before you look at what's new,
+you move it on to Friday yourself. Tuesday shows '1 new', because the meeting left it. That stays either way. Does Friday show
+'1 new' too?" A (recommended): no, you put it on Friday yourself, and Tuesday already tells you Hex moved it. B: yes, as he
+agreed on 16 December (D4147). Either way, if Hex also added a remark, Friday shows "1 new" for the remark.
+
+**His answer:** *"Q3 A"*. **The round is closed.**
