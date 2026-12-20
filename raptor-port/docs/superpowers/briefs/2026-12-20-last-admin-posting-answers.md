@@ -28,6 +28,18 @@ rule until then, and no reading below is his.
   B post out on 2 dec, he inputs this on 29 nov, Person C post out on 1st dec, he inputs this on 30 nov. Who will get the last
   admin? Seems like by right its person A. But person A would have set the post out without a take over. Fable how do u solve
   this"*
+- **HIS ANSWER (20 Dec 26): "1 yes. 2 wouldnt be an issue already right?"**
+
+**What "1" held, as it was last put to him:** "The guard rail: any save that would leave a squadron with no admin on a future date must
+pick a replacement first. He becomes an admin straight away, and the other admins are told. The only master admin follows the same
+rule. It's a separate job, drawn for you first." Told with it: the app forecasts by date over every posting already saved, so whoever's
+save creates the gap is asked, whoever leaves last; the list offers only people who cover every future date; the replacement can be
+changed at any time on Admin → Users, the new admin first; a cancelled posting leaves one extra admin; nobody else with a sign-in,
+one must be given first; the same check on an earlier date, make a member, suspend, archive, delete, a squadron move and an Undo;
+today's waiting kept underneath as a hidden safety net; an admin posted as SANS still counts; a Plan holder does not while the
+squadron has an admin of its own.
+
+**"2" is a question, not an answer yet.**
 
 What it settles, as the agent reads it (to be told to him): a squadron hands over by itself, so 1A, which needs a master admin to
-step in, is out. Open, by his own words: what a master admin is for. Still unanswered: question 2 (2A or 2B).
+step in, is out; "1 yes" makes the guard rail the rule (D306 and D4247 change with it). Open, by his own words: what a master admin is for. Still unanswered: question 2 (2A or 2B).
