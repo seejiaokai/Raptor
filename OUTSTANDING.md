@@ -129,6 +129,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 **Leave War**
 - [LW-RETURN-KEEPS-SEARCH] — his D3610 (restating D3605, D3606): within one squadron Balances keeps its words and view until he picks another squadron or signs out, back from another war tab or another page; back from another page the war reopens on Balances if he left from it; built, his round 3 answered, the Q9 build walked; then join into the batch.
 - [LW-UNDO-LANDING-GAPS] — the cases the D672 Undo row fix leaves (X8, X9, a weekday rule off screen, several days' classes, the foot note, the OIL tracker) and his Q1/Q2 on an Undo in another period — readings for his call, with pictures.
+- [LW-GIVE-ASKS-FIRST] — the drag window asks before Give FO, Move and the like would lose the remark and file he put in, the words approved (D4332, 21 Dec 26); drawn first, after round 15 of [LW-UNDO-LANDING-GAPS].
 - [LW-DRAG-UNDO-DROPS-WORDS] — over days holding a bid, words typed in the drag window plus its till tick turned (two boxes), then an applied Undo: nothing asks, the window closes and both are dropped, against D3413 and D3613 (found 17 Dec 26 by round 15's third-round designer; reproduced by chat 455).
 - [LW-DRAG-WINDOW-LEFTOVERS] — three small faults by the Leave War's drag window: a new drag drops a half-filled window with no question; "Keep editing" from another page leaves the window out of sight; a refused Undo for a deleted man gives the wrong reason (found 20 Dec 26, chat 485).
 - [LW-DAYLIST-WORDS-REFUSED] — his D4243: a remark that can't be saved keeps its words in its own box with the grey "Blocked:" note right under it; built with the new day window, or into today's list before the database step.
@@ -538,6 +539,21 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 **What:** (1) a new drag on the grid, or one on the Events or Required row, replaces the drag window with no question, even where two boxes with nowhere to go are lost; reads against D3349. (2) "Keep editing" at an Undo pressed from another page leaves him on that page, the window out of sight on the Leave War; D3413 (its card 142 A) says it scrolls the form back into view. (3) An Undo rightly refused for a deleted man says "A later change touches the same thing and can't be undone.", the older step's sentence, not the delete's. Each shown by a run on the code of 20 Dec 26; none reproduced by the host yet. **Where:** `raptor-port/src/leavewar/ui/Matrix.tsx`, `raptor-port/src/ui/guard.ts`, `raptor-port/src/undo/timeline.ts`; the plan `raptor-port/docs/superpowers/plans/2026-12-20-lw-round15-fixround4-d4242-and-lost-words-plan.md` §5. **When:** after round 15, with the Leave War's next small batch.
 
 **More of the same, found by the note's plan (the plan's §10, chat 489, 20 Dec 26; read in the code, none reproduced yet):** (4) the one-day window's close drops words the app refuses to save with nothing said, the fault D4276 settles for the drag window only: his to answer for that window. (5) The other posting doors still say "That posting date was not taken." when the last save step refuses. (6) The one-day window, the day's list and Approvals still say "this week's" for a damaged week (D4273 names the week; built in the drag window only). (7) An approved leave whose words the Inputs page's own check refuses is counted as saved by the drag window — REPRODUCED 20 Dec 26 (chat 500) and worse than this: ✕ closes and loses them, and Move, Grant OIL and Refuse go on; taken into round 15's fix round, with the rest of the evidence sheet's "four blind reads" table (`raptor-port/docs/handpass/2026-12-15-lw-round15-landing.md`). (8) On a phone the one-day and posting windows give no scroll room for a man on the last row (D1290).
+
+### [LW-GIVE-ASKS-FIRST] The drag window asks before a press would lose the remark and file (his D4332, 21 Dec 26, chat 505) — OPEN
+
+**What:** on the Leave War, Saber (admin) drags Ranger's (member) empty 22 and 23 Jul, types "Family trip", adds Leave.png, then presses Give FO. Both days get FO, the
+window closes, and the remark and the file go with nothing said: there is no leave on those days to keep them on.
+**To build (his "Q5 as recommended, ask before discarding but is discard what? should it be clearer", then "Yes" to these words):** the card the app already has at the ✕ hangs from
+the button pressed, before anything is given:
+- its question: "Give FO without the remark and file?" — Give HO, Move and the others name their own act, and only what is there (the remark, the file, or both);
+- under it: "“Family trip” and Leave.png won't be saved, because there's no leave on these days.";
+- its buttons: "Give FO" (gives both days, the remark and file dropped) and "Keep editing" (gives nothing yet, everything he typed stays).
+Only at a press that would do something. One box alone goes unasked, as at the ✕ (D3613). The card at the ✕ keeps "Discard what you typed?" (D3613, D3413).
+**First:** the other presses that close the window and lose what he typed are listed from the code, each with its words; all are drawn for him before any is built (D1625).
+**When:** a job of its own, after round 15 of [LW-UNDO-LANDING-GAPS]. Medium risk. The plan's section 8, question 5:
+`raptor-port/docs/superpowers/plans/2026-12-20-lw-round15-after-the-reads-plan.md`; his answer: `raptor-port/docs/superpowers/briefs/2026-12-17-lw-round15-fixround4-his-answers.md`,
+its chat 503 section; the page he saw: https://claude.ai/artifact/FS66sQ4cCnaVbBASpajSy4.
 
 ### [LW-DAYLIST-WORDS-REFUSED] A remark that can't be saved: the "Blocked:" note under its own box, the words kept (his D4243, 20 Dec 26, chat 484) — OPEN
 

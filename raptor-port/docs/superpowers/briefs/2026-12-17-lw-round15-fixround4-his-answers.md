@@ -211,4 +211,4 @@ Keep editing gives nothing yet; B as today.
     card at the ✕ keeps the words he ruled (D3613, D3413). To be drawn for him before it is built (D1625).
   - **THE WORDS, CLOSED. His answer, 21 Dec 26, chat 505:** *"Yes"* — to "Question 5: are you happy with those words, yes or no?", the card as just above. **Told with it:** "Give FO"
     gives the two days and drops the remark and file; "Keep editing" gives nothing yet and everything he typed stays; the card at the ✕ keeps its approved words; a separate job
-    after this one, drawn for him before it is built. **The round of five is over: the rules are written next, together (D4172).**
+    after this one, drawn for him before it is built. **The round of five is over. RECORDED, 21 Dec 26, chat 505: question 1 as D4278, 2 as D4279, 3 as D4330, 4 as D4331, 5 as D4332 (D4172).**

@@ -25,6 +25,8 @@
 > first") is wrong as written and is put right by the same test: there the drag window goes first. Red first, both ways round, with the keys in the sheet and in neither; a home
 > in `ui/bell-escape.test.tsx` or `ui/escwindows.test.tsx`; both cases into G1-75 at phone and desktop width. Proof of the fault: `D:/raptor-work/488/w/p/p8c.mjs` part 2,
 > pictures `p8chost/j1b-after.png`, `j1b-esc1.png`. If `FloatWindow.tsx` or `floatwin.ts` must change, tell chat 488 first. The host reads this design before Astra builds it.
+> **HIS FIVE ANSWERS ARE RECORDED (chat 505, 21 Dec 26), all as recommended:** question 1 D4278, the button dimmed, built in stage 2; question 2 D4279; question 3 D4330; question 4 D4331, so
+> stage 7 is built; question 5 D4332, a job of its own, filed as [LW-GIVE-ASKS-FIRST]. The next paragraph is how it stood before.
 > **His to answer before the stage that needs it** (section 8): question 4 decides stage 7. Questions 2 and 3 are built as recommended, as readings of D4240 and
 > D4276, and put to him with pictures. Question 1's grey button needs his look first (D1625). Question 5 is a job of its own.
 > **`ui/inputedit.tsx` stays untouched;** chat 488 changes it. The trial copy and its diff: `D:/r500-design` (`trial.diff`, `trial-out/`).
