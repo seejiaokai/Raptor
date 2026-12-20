@@ -39,7 +39,12 @@ one must be given first; the same check on an earlier date, make a member, suspe
 today's waiting kept underneath as a hidden safety net; an admin posted as SANS still counts; a Plan holder does not while the
 squadron has an admin of its own.
 
-**"2" is a question, not an answer yet.**
+**"2" was a question.** Told: mostly solved, one part left, nothing to do with the last admin. The example put to him: today is Wed 15
+Jul; Saber, a master admin with the Scheduler tick, is posted overseas from Fri 17 Jul; SKED CK, PLANNED BY and APPROVED BY would still
+offer him for Sat 18 Jul; the same for a man with Plan of the squadron, and for a master admin who has not joined yet. Recommended: all
+four boxes offer nobody on a day he is not with his squadron; names already signed stay.
+
+- **HIS ANSWER (20 Dec 26): "yes fix the sign-off boxes too"**
 
 What it settles, as the agent reads it (to be told to him): a squadron hands over by itself, so 1A, which needs a master admin to
-step in, is out; "1 yes" makes the guard rail the rule (D306 and D4247 change with it). Open, by his own words: what a master admin is for. Still unanswered: question 2 (2A or 2B).
+step in, is out; "1 yes" makes the guard rail the rule (D306 and D4247 change with it). Open, by his own words: what a master admin is for. Question 2 is answered: 2A.
