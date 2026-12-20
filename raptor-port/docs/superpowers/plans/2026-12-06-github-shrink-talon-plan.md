@@ -868,7 +868,7 @@ the pictures again. Old copies are left as they are; new ones are made from talo
   hour the old project stays writable and its link stays up is an hour a push can be stranded there or the stale app
   can write to his phone's saved data. Each changes the archive's settings, not its contents, and is undone by a
   click.
-- [ ] 8.4 The closing report: Status / Changes / Checks / Walk (the look of 6.3, its pictures) / Rulings /
+- [ ] 8.4 The closing report: Status / Changes / Checks / Walk (the look of 6.3, its pictures) / Not checked (D4301) / Rulings /
   reads done and owed; `OUTSTANDING.md` item closed with its homes; a row in the walk ledger for the look.
 
 ## Risks, worst first

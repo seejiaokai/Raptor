@@ -41,7 +41,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   (D1086) → once the work is ready for his look, send him its GitHub preview link, built by the pull request's own
   run, its saved data kept till another preview opens; all links GitHub's, Vercel's on his ask (D3353, D3356, D3367).
 - The link and the pictures come whenever you need him to review something, and when the work is done — not after
-  every push of unfinished work (D905, D906). Where the link is: the steps.
+  every push of unfinished work (D905, D906, D4301). Where the link is: the steps.
 - **Never push while that pull request's checks are running:** any push, even of notes, cancels the run in progress
   and restarts it. Look first — the command is in the steps, and a push starts two runs, so read them all — then batch,
   and push when it has finished ([RUN-CHECK-BOTH-RUNS], D151, D870).

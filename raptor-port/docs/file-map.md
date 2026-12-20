@@ -1343,6 +1343,7 @@ Empty since 10 Dec 26 (chat 339): every one of the 172 has its row. The heading 
 ### Tooling
 | file | what it does |
 |---|---|
+| `scripts/test-guard.mjs` + `scripts/test-guard.test.mjs` | GitHub's test guard (D4303) compares existing statements, including titles, literal spellings and import kinds, and checks certain additions in tests, helpers, runners and settings. Its tests edit copies of real tests in temporary Git repositories and run the reporting steps under Bash. |
 | `probes/run.cjs` | Runs any reference probe against the reference build or the port. |
 | `probes/perf-port.cjs` | The perf gate (`npm run perf`) — measures BOTH builds at once, round for round. Asserts a DOM ceiling per surface plus two behavioural checks; PRINTS the per-node timings without asserting them (10 Aug 26 — see §The gates, and how they lie). Exits 1 when a check fails or fewer than its four ran (12 Dec 26; before then it exited 0 whatever failed). |
 | `probes/perf-verdicts.cjs` | The speed check's two verdicts a missing or unmoved page could fake ([CHECKS-ON-GITHUB] fix round 2, Astra 7, 12 Dec 26): a surface not found or drawn empty is no pass under its ceiling, and the scroll is "held" only if the week first left Monday. Tested in `scripts/ci/probes-gate.test.mjs` (the `build` job). |
