@@ -185,3 +185,14 @@ first ✕ waiting and the second closing is already ruled (D4276).
   - **Told with it:** a click in the Remarks box, to copy his words before leaving, costs no extra ✕ either; editing the words themselves still makes the app try to save them
     again; the catch is that a week that became readable in those seconds would not be noticed, and his words would be lost.
   - **Left behind:** the test N16 `press` in `dragblocked.test.tsx` pins the opposite (a tap on the Duration tries the save again); it turns over in stage 3, allowed by this answer.
+
+### Question 4 — Logout is stopped by a remark that can't be saved: should his Help report be lost too?
+
+Put to him on the page alone (he answered from it, before the question was put in the chat): Saber (admin) has "Private" typed in the Leave War's window over Ranger's (member)
+approved leave in a damaged week, and a half-typed report on Help; he presses Logout, the question names only the report, he chooses Discard. A (recommended) the remark is
+checked before the report is discarded: if it won't save, he stays signed in and the report stays just as he typed it; B the report is discarded straight away and he is still
+signed in, his report gone.
+
+- **His answer, 21 Dec 26:** *"Q4 A"*.
+  - **Told with it, on the page:** to leave without saving, he presses Logout and chooses Discard again.
+  - **What it decides:** stage 7 of the plan is built (`ui/logout.ts`, the host reading it).
