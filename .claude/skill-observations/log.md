@@ -2098,3 +2098,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** A plan's note after a half-successful action (the first save went through, the second was refused) told the person to press the same button again. That button repeats the first part, so following the words would have done it twice. A separate reader of the words caught it; the tests pinned the sentence and passed.
 **Suggested improvement:** Where a plan words a partial failure, add a check: for every "press X again", name what X does in the state the person is now in.
 **Principle:** A retry instruction is safe only if the named control retries just the part that failed.
+
+### Observation 1580: A drawing's measured boxes need the letters they were measured in
+
+**Status:** OPEN
+**Date:** 20 Dec 26
+**Session context:** Chat 490, a built window measured against its approved drawings at two sizes
+**Skill:** brainstorming
+**Type:** open-source
+**Phase/Area:** mock-ups on the real app, the measured boxes handed to the builder
+
+**Issue:** The phone drawing had been made where the system letters were missing, so it fell back to another font; the desktop drawing had not. The build then read 4 to 10 pixels off on the phone alone. The first guess (the test's phone emulation) was wrong and cost a run; forcing the drawing's font on made every box land within 2 pixels.
+**Suggested improvement:** In the mock-up guide, have each drawing's measurements file record the font actually drawn (name and device set-up), and have the drawing check compare in that font, with movement checks kept in the device's own.
+**Principle:** A measurement is only comparable with another taken under the same conditions, so record the conditions beside the numbers.
