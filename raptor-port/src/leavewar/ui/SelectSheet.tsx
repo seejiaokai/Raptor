@@ -64,7 +64,7 @@ import { ReqWordsRows } from './ReqWords'
 import { emptyDraft, TILL_DEFAULT, wordsOf, type ReqDraft } from './reqdraft'
 import { getState, recordsAt, reqRunKey, type WhyOf } from '../state/store'
 import { addDays } from '../engine'
-import { leaveInputsAt, postingRunsBy, rowDocIds } from '../sync'
+import { leaveInputsAt, rowDocIds } from '../sync'
 import { remarksTyped, tillShown } from '../../engine/inputs'
 import { setLeaveRemarks } from '../../ui/inputedit'
 import { placedFacts, type PlacedFacts } from './placedfacts'
@@ -175,9 +175,7 @@ export function SelectSheet({
   /* the posting itself — from Post out, or from the Delete of its question */
   const postNow = (o: PostOutcome) => {
     /* a refused posting keeps the sheet and says why (AB5) — it used to report done whatever the store said */
-    // D4240 is blocked for a Delete due now. Keep its previous order pending a ruling:
-    // the posting removes the selected bids and leave before returning (D299).
-    if (o === 'delete' && postingRunsBy(poDate)) keepWords()
+    // D4240. Even a Delete due now goes first. Only entries it leaves can take the words.
     const why = onPostOut ? onPostOut(sel.people[0], poDate, o) : undefined
     setDelArmed(false)
     if (why) { setNoteAt('end'); setNote(why); return }

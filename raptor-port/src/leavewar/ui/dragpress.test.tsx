@@ -9,7 +9,7 @@ import { storeBackend } from '../../engine/hooks'
 import { holds, INPUTS, tillShown } from '../../engine/inputs'
 import { indexCallsigns, PEOPLE } from '../../engine/people'
 import { accountsLoad, sessionFor, signIn } from '../../state/accounts'
-import { rowDocIds } from '../../state/docs'
+import { docGet, rowDocIds } from '../../state/docs'
 import { closeWarAll } from '../../state/guard'
 import { NOTICES, noticesFor, noticeWords } from '../../state/notices'
 import { hydrate, wireRows, writeSeedRows } from '../../state/persist'
@@ -18,6 +18,7 @@ import { installGlobalUndo } from '../../state/undo-wire'
 import { SCHEMA_VERSION } from '../../storage/reset'
 import { makeSchema } from '../../storage/schema'
 import { Whiteboard } from '../../storage/whiteboard'
+import { boxValue, pickDate } from '../../ui/datecal-testkit'
 import { commitInput, spanFields } from '../../ui/inputedit'
 import { globalRedo, globalUndo } from '../../undo'
 import { _resetTimeline, _timelineEntries } from '../../undo/timeline'
@@ -26,8 +27,8 @@ import { setMemberTodayForTests } from '../engine/opendates'
 import { projectPeople } from '../state/raptorRoster'
 import { memoryBackend } from '../state/storage'
 import {
-  awardsOnDay, fileStraight, getState, initStore, lwHistInit, movableRecords, moveRecords, openDates,
-  placeApproved, recordsAt, setCell, setDayAward, setPeople, setPostIn,
+  awardsOnDay, fileStraight, getState, hasAccount, initStore, lwHistInit, movableRecords, moveRecords, openDates,
+  placeApproved, postedOutBy, recordsAt, setCell, setDayAward, setPeople, setPostIn,
 } from '../state/store'
 import { leaveInputsAt, postOut, wireLeaveWarSync } from '../sync'
 import { fileAbsence } from '../testkit'
@@ -113,7 +114,7 @@ function reload() {
   start()
 }
 
-type Posting = Pick<ComponentProps<typeof SelectSheet>, 'onPostOut' | 'onPostIn'>
+type Posting = Pick<ComponentProps<typeof SelectSheet>, 'onPostOut' | 'onPostIn' | 'hasAccount'>
 function open(posting: Posting = {}, picked = cells) {
   const selection = { people: [personId], from: picked[0]!.date, to: picked[picked.length - 1]!.date, cells: picked }
   const done = vi.fn()
@@ -243,6 +244,168 @@ it.each(['delete', 'overseas', 'in'] as const)('today’s posting (%s) checks th
   expect(_timelineEntries().at(-1)?.type).toBe('lw.reqmeta')
   expect(globalUndo().ok).toBe(true)
   expect([bid()?.remarks, remarks(a)]).toEqual(['Trip', ['Trip']])
+})
+
+// D4240. A posting owns its own step even when it runs the Delete before returning.
+const since = (n: number) => _timelineEntries().slice(n).map(e => e.type)
+function postingDraft(today: string, outcome: 'delete' | 'overseas' | 'in' = 'delete', from = today) {
+  vi.setSystemTime(new Date(today + 'T12:00:00Z'))
+  setMemberTodayForTests(today)
+  expect(placeApproved(cells, 'LL*', { remarks: 'Trip' }).approved).toBe(2)
+  for (const day of days) seed(day, '*OL')
+  const before = readRows()
+  const n = steps()
+  const { done } = open({
+    hasAccount,
+    onPostIn: (pid, date) => setPostIn(pid, date) ? undefined : 'That posting date was not taken.',
+    onPostOut: (pid, from, choice) => postOut(pid, from, choice) ? undefined : 'That posting date was not taken.',
+  })
+  edit(true)
+  expect(el('doc-row').textContent).toContain('trip.pdf')
+  click('more')
+  const form = outcome === 'in' ? 'pi' : 'po'
+  click(outcome === 'in' ? 'postin' : 'postout')
+  if (outcome === 'delete') click('po-delete')
+  if (from !== a) pickDate(el(form + '-date'), from)
+  expect(boxValue(el(form + '-date'))).toBe(from)
+  const confirm = () => {
+    click(form + '-confirm')
+    if (outcome === 'delete') click('po-delete-go')
+  }
+  return { before, n, done, confirm }
+}
+
+function pickedLeave() {
+  const files = (r: unknown) => rowDocIds(r).map(id => docGet(id)?.name)
+  return days.map(day => ({
+    bids: bids(day).map(r => [r.code, r.state, r.remarks, r.till ?? true, files(r)]),
+    leaves: leaves(day).map(r => [r.type, r.half, r.remarks, tillShown(r), files(r)]),
+  }))
+}
+const revised = {
+  bids: [['*OL', 'pending', 'Private', false, ['trip.pdf']]],
+  leaves: [['LL', 'pm', 'Private', false, ['trip.pdf']]],
+}
+const removed = { bids: [], leaves: [] }
+
+// D304. A backdated Delete also keeps yesterday. The cutoff is the calendar day it runs.
+it.each([b, a])('D4240 Delete dated %s on 21 July keeps the earlier day’s words and Undo and Redo never restore today', from => {
+  const { n, done, confirm } = postingDraft(b, 'delete', from)
+  const original = pickedLeave()
+  const past = structuredClone(leaves(a)[0])
+  confirm()
+  expect(done.mock.calls).toEqual([[true]])
+  expect(screen.queryByTestId('select-sheet')).toBeNull()
+  expect(postedOutBy(personId)).toBe('gone')
+  expect(pickedLeave()).toEqual([revised, removed])
+  expect(leaves(a)[0]).toMatchObject({ iid: past.iid, ord: past.ord })
+  expect(rowDocIds(bid(a))).toEqual(rowDocIds(leaves(a)[0]))
+  expect(since(n)).toEqual(['lw.postout', 'lw.reqmeta'])
+  const saved = readRows()
+  expect(globalUndo().ok).toBe(true)
+  expect(postedOutBy(personId)).toBe('gone')
+  expect(pickedLeave()).toEqual([original[0], removed])
+  expect(readRows().raw).toHaveLength(1)
+  expect(globalRedo().ok).toBe(true)
+  expect(postedOutBy(personId)).toBe('gone')
+  expect(since(n)).toEqual(['lw.postout', 'lw.reqmeta'])
+  expect(screen.queryByTestId('select-sheet')).toBeNull()
+  expect(readRows()).toEqual(saved)
+  reload()
+  expect(readRows()).toEqual(saved)
+})
+
+it('D4240 refused Delete due today keeps the draft until close and changes no records or steps', () => {
+  const { before, n, done, confirm } = postingDraft(a)
+  const profile = db.read('profile:' + personId)
+  setConflictChecker(() => activeEnvelope()?.type === 'lw.postout' ? 'Posting changed elsewhere' : null)
+  confirm()
+  setConflictChecker(null)
+  expect(done).not.toHaveBeenCalled()
+  expect(screen.getByTestId('select-sheet')).toBeTruthy()
+  expect(el('note').textContent).toBe('That posting date was not taken.')
+  expect(db.read('profile:' + personId)).toEqual(profile)
+  expect(postedOutBy(personId)).toBeNull()
+  expect(since(n)).toEqual([])
+  expect(readRows()).toEqual(before)
+  // The posting form hides the boxes. Closing it proves all three draft values survived.
+  click('cancel')
+  expect(screen.queryByTestId('select-sheet')).toBeNull()
+  expect(since(n)).toEqual(['lw.reqmeta'])
+  expect(pickedLeave()).toEqual([revised, revised])
+  const saved = readRows()
+  reload()
+  expect(readRows()).toEqual(saved)
+})
+
+it('D4240 Delete due today removes every picked day, closes without an error and makes no words step', () => {
+  const { n, done, confirm } = postingDraft(a)
+  confirm()
+  expect(done.mock.calls).toEqual([[true]])
+  expect(screen.queryByTestId('select-sheet')).toBeNull()
+  expect(screen.queryByTestId('sel-note')).toBeNull()
+  expect(postedOutBy(personId)).toBe('gone')
+  expect(pickedLeave()).toEqual([removed, removed])
+  expect(since(n)).toEqual(['lw.postout'])
+  const saved = readRows()
+  reload()
+  expect(readRows()).toEqual(saved)
+})
+
+it.each(['overseas', 'in'] as const)('D4240 a successful posting (%s) followed by refused words leaves the posting form open', outcome => {
+  const { n, done, confirm } = postingDraft(a, outcome)
+  const profile = () => db.read('profile:' + personId)
+  const before = profile()
+  const old = pickedLeave()
+  setConflictChecker(() => activeEnvelope()?.type === 'lw.reqmeta' ? 'Words changed elsewhere' : null)
+  confirm()
+  setConflictChecker(null)
+  expect(done).not.toHaveBeenCalled()
+  const posted = profile()
+  expect(posted).not.toEqual(before)
+  const command = outcome === 'in' ? 'lw.edit' : 'lw.postout'
+  expect(since(n)).toEqual([command])
+  expect(pickedLeave()).toEqual(old)
+  expect(screen.getByTestId('select-sheet')).toBeTruthy()
+  const form = outcome === 'in' ? 'pi' : 'po'
+  const title = outcome === 'in' ? 'Post in' : 'Post out'
+  expect(el('po-title').textContent).toContain(title)
+  expect(boxValue(el(form + '-date'))).toBe(a)
+  expect(el(form + '-confirm').textContent).toBe(title)
+  expect(el('note').textContent).toBeTruthy()
+  expect(screen.queryByTestId('sel-remarks')).toBeNull()
+  click('cancel')
+  expect(screen.queryByTestId('select-sheet')).toBeNull()
+  expect(since(n)).toEqual([command, 'lw.reqmeta'])
+  expect(profile()).toEqual(posted)
+  expect(pickedLeave()).toEqual([revised, revised])
+  const saved = readRows()
+  reload()
+  expect(readRows()).toEqual(saved)
+  expect(profile()).toEqual(posted)
+})
+
+it('D4240 a partial fill with a file saves once even when closed', () => {
+  expect(placeApproved(cells.slice(0, 1), 'LL', { remarks: 'Trip' }).approved).toBe(1)
+  const { done } = open()
+  edit(true)
+  tick(false)
+  const n = steps()
+  click('OL')
+  expect(done.mock.calls).toEqual([[true, true]])
+  expect(el('note').textContent).toContain('skipped')
+  expect(since(n)).toEqual(['lw.edit'])
+  expect(pickedLeave()).toEqual([
+    { bids: [], leaves: [['LL', undefined, 'Private', false, ['trip.pdf']]] },
+    { bids: [['OL', 'pending', 'Private', false, ['trip.pdf']]], leaves: [] },
+  ])
+  const saved = readRows()
+  click('cancel')
+  expect(screen.queryByTestId('select-sheet')).toBeNull()
+  expect(since(n)).toEqual(['lw.edit'])
+  expect(readRows()).toEqual(saved)
+  reload()
+  expect(readRows()).toEqual(saved)
 })
 
 const finalPresses = [
