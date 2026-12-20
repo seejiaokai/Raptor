@@ -254,7 +254,7 @@ and checked, so a short night leaves that pull request as its checked jobs.
      Check recommendations against full rulings and lead with cases reachable today. For others name what must
      exist first, verified against the walk setup.
   4. the allowance used (the weekly figure at the start and now), how full this chat is, and whether it compacted;
-  5. the lines `Walk:` (per job, from its evidence sheet) and `Rulings:`;
+  5. `Walk:` (per job, from its evidence sheet), `Not checked:` (per job, what went unchecked and why, D4301) and `Rulings:`;
   6. **"What you do now"**, numbered: his look on his iPhone at what needs it, his answers, "merge live" when he is
      happy, and whether the next job wants a fresh chat (with its ready-to-paste opening line, which itself switches the
      new chat to the branch — he picks nothing, D975).

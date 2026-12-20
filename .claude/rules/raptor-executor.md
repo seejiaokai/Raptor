@@ -102,6 +102,7 @@ Finish an implementation task with:
 Status: READY FOR INDEPENDENT REVIEW | BLOCKED | INCOMPLETE
 Changes: files changed and a brief description
 Checks: exact commands, working directory, and PASS / FAIL / NOT RUN
+Not checked: what went unchecked and why (D4301)
 Open items: unresolved issues, blockers, or none
 Readings: each open reading met or found, with its ruling — or none
 ```

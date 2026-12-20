@@ -95,6 +95,7 @@ on failure and Finish before reporting. Use the project rules for roles and appr
 18. **Fix, then re-walk what the fixes touched** (§5: the re-walk, a fix is new code, the touched suite between rounds).
 19. **The gates green on the last pushed commit** (§5; `.claude/rules/shipping.md` §The checks).
 20. **The evidence sheet, closed** (**§9**): the closing report carries the `Walk:` line (or `Walk: NOT DONE — <reason>`),
+    `Not checked:` (what went unchecked and why, D4301),
     and the `Docs:` and `docsize:` lines copied from `npm run docsize`. No `Walk:` line, no "ready for merge live".
 21. **Before calling it bug-checked** — open **§12** and tick every box; nothing stands in for an unticked one.
 22. **His look** (**§11**): last, a "look here" card of three to five lines in the app's own words.

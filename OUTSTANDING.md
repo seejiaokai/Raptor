@@ -308,7 +308,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [ASK-PAGE-CHECK] — a script run on a mock-up or questions page before it is published to him: codes, ruling numbers and record words, and one "look at now" list — small, no look from him.
 - [READER-COMPACT-HANDOFF] — a blind reader that compacts is pasted the host's handoff — a hook change, his word.
 - [READERS-RECHECK-APP] — once 30 more app-code jobs have both reads, compare again whether one reader is enough there (D2042).
-- [TEST-WEAKEN-GUARD] — a guard that flags an edit taking a check out of an existing test, or switching one off, and asks its reason; low priority (D3090).
+- [TEST-WEAKEN-GUARD] — GitHub flags a test that lost, softened or switched off a check, until a reason is given; being built by chat 494 (D4300).
 - [WALK-COST] — make a walk cost fewer tokens — a proposal; his word starts it.
 - [CODE-TIDY-AUDIT] — tests that no longer apply and the skipped browser tests — his to confirm; one leftover for the database step, one put to him only if a later feature needs it.
 - [RULING-HOME-HOOK] — only if a chat is seen acting on a ruling's short line alone.
