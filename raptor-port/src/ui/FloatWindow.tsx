@@ -76,6 +76,7 @@ import { askDiscard } from './discard'
 /* how far the bar must be dragged for the panel to go to its other height — less is a wobble, and it stays put */
 const PULL = 40
 
+// eslint-disable-next-line react-doctor/no-high-complexity-react-function -- the one chassis every floating window shares: the bring-in of main (20 Dec 26, chat 496) put the "Discard what you typed?" way out (`asks`) beside the ?timing readout's `bystander` and `quietOpen`, each a branch on the same Escape, focus and press; split, those rules would live in two places that must agree
 export function FloatWin({ id, title, sub, onClose, testid, className, rests, tallFirst, tools, mark, foot, asks, bystander, quietOpen, children }: {
   /** which window this is — its remembered place and its turn in front are kept by it; one window per id at a time */
   id: string
