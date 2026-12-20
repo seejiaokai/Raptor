@@ -1,13 +1,12 @@
-<!-- Chat 486: design and build plan by a fresh Fable, 20 Dec 26, as handed back; the host's decisions follow at the end -->
+<!-- Chat 486: the plan as it stands — Fable's Revision 2 (20 Dec 26) after two blind reads, with the parts of revision 1 it did
+not replace. Revision 1 whole: 2026-12-20-msq-faults-486-plan-r1.md -->
 
-# Design and build plan: R1-2, R3-1, R3-5, R6-4 and the crew lists (D4247)
+# The plan: R1-2, R3-1, R3-5, R6-4, the crew lists (D4247), and two faults found by the plan's reads
 
-No file changed, nothing committed, no server or browser. I ran four of the five tests, one file at a time, and all four are red as described below. I did not run R1-2.
+Read in this order: the causes, Revision 2 (the design, the build order, the tests), revision 1's roll-calls as Revision 2 changes
+them, the risks, the host's decisions. Where two parts differ, the later revision wins, and the host's decisions win over both.
 
-Your addition is followed:
-- **Lines 550–710 of `leavewar/sync.ts`:** nothing is planned there. My edits sit at about 908–933, 1481–1515, 2194–2356 and 4630–4640.
-- **Chat 485's files:** none needs a change. The plan only reads `getState`, `windowFor` and `worldUnit` from `leavewar/state/store.ts`, through imports `sync.ts` already has.
-- **D4242:** no shared helper with "has the Delete run", and no change to when a Delete posting refuses leave.
+# Part 1 — from revision 1
 
 ## 1. Causes
 
@@ -25,81 +24,172 @@ What the runs showed:
 - **R6-4:** 12 failures, all on 16 Jul (three men × CUR CK, Available all day, both crew lists). 17 Jul and ALL AVAIL pass.
 - **R6-3:** fails only on the held-state assertions D4247 overturned (pilots 4 not 5; 3 not 4). After the posting runs, the count is the same as while held.
 
+# Part 2 — Revision 2, as handed back
+
+# Revision 2 (chat 486 plan, after the two blind reads)
+
+Read only: no file changed, nothing committed, no test run this round (the host's repro file was read, not run). The revise brief and both reads were read whole, then the code each find touches. Chat 485's boundary is kept: nothing in `sync.ts` 550–710, none of their files edited.
+
+**Three places I differ from the host, with the code**
+1. **Astra 5:** `oilOpenOn` must stay the squadron's fact. `holidayTodo` (who is told of a holiday) and `oilUnansweredLine` (the publish note) read it. The reader's cut goes in a new `oilMineOn`. The host's repro line `oilOpenOn(FRI, FRI, 'u142')` is re-pointed to it; same expectation.
+2. **Item 7:** neither moves (reasons under Task 6).
+3. **Item 2:** I state the posting as "his home squadron's on the day judged". For every man a schedule list walks that is the schedule's squadron (`rosterOf(UNIT, iso)`), and the hook can answer without knowing what is in view.
+
 ## 2. The design
 
-**One body for "is he with us on this day".** A new `withUsOn(unit, iso)` in `leavewar/sync.ts` returns a per-man test. It is the membership part of `availableFor`, moved whole:
-- gone from his delete date;
-- an archived man with no war row is gone from his archive date;
-- otherwise read from his saved posting laid the one way (`windowFor(posting, true)`): post-in date, earlier stints, posting-out date;
-- a SANS posting, run or still ahead, closes no window;
-- the SANS-flown-before-archive stretch (`sanPo`) still counts.
+**One posting.** `postingsOf(unit)` in `leavewar/sync.ts`: the loaded war's `postOuts` where `!WORLD_DOOR || unit === worldUnit()`, else `storedPostings(unit)`. It feeds both answers.
 
-It does not ask home (the roster walk did), ground crew, "SANS only when planned", inputs or busy hours. Those stay in `availableFor`.
+**One body, `withUsOn(unit, iso)`** in `sync.ts`, returning per man `{ ours, sans }`. Where each condition of `availableFor` now lives:
 
-**How it reaches the engine.** `engine/roster.ts` gets `setWithUs(fn)` and `crewOf(unit, iso)`, which is `rosterOf` cut by the installed test; placeholders are always kept. `wireLeaveWarSync` installs it beside `setSansAhead`. With nothing installed, `crewOf` equals `rosterOf`, so engine-only tests and the reference harness are unchanged. Three readers switch from `rosterOf` to `crewOf`: `rosOn`, `rosterIds`, `signPeople`'s own-people line.
+| Condition | Home |
+|---|---|
+| Deleted by date; archived with no war row by archive date | body |
+| `sansAhead` (SANS posting not yet run, day past its date), from the one posting | body |
+| `sansDay = sansOnP(p, iso) \|\| sansAhead` | body, handed back as `sans` |
+| Window laid by `windowFor(posting, true)`; opened (`to: null`) on `sansAhead` | body |
+| A `sanPo` day counts only where `sansDay`, and not for `p.archived && !p.archivedOn` | body, exact |
+| "Named that day" (`engaged.has(id)`) | `availableFor` only, its early skip |
+| Ground crew, placeholders, `keptOut`, busy hours | `availableFor` |
 
-**Speed.** The factory is called once per list. Each man costs one map look-up and one small window check. The map of war rows is kept by the identity of `getState().people`. No roster walk sits inside the walk.
+Dropping "named" from the body changes nothing for `availableFor`: a man reaching the `sanPo` line with `sansDay` true has already passed the named skip. The crew lists need it dropped, since a SANS man is offered before he is named.
 
-**When the loaded war is not the schedule's squadron (n).** The body reads that squadron's stored postings (`storedPostings(unit)`) and never the loaded war's rows. Home comes from the roster walk, so a moved man's old stints cannot drop him. "Has a war row" for an archived man is read as "his stored posting has an end date", which is `setPeople`'s keep rule.
+**War row.** Loaded war: `getState().people`, as today (exact move, `home` stints included). Another squadron: no rows exist, so "archived with no row" is `p.archived && !(posting && posting.to)`, which is `setPeople`'s keep rule; the window is the posting alone, home coming from the roster walk. A test proves the two rules agree on every loaded world in the table.
 
-**Decision for you:** because `availableFor` reads the same body, its answer in this case changes from wrong to right. That is the posting half of R6-5. It cannot be held back without a second answer. Where the loaded war is the schedule's, `availableFor`'s result is unchanged.
+**The SANS-ahead hook.** `SANS_AHEAD(p, iso?)`. `sansAheadOf` keeps one list of waiting SANS postings across all squadrons, `[id, unit, firstDay]`: the loaded war's for `worldUnit()`, `storedPostings(u)` for the others. A posting counts only where his home on the day asked (`homeOn(id, iso ?? firstDay)`) is that posting's squadron; with no world door there is no home check. That matches the runner, which skips a posting whose man is at home elsewhere (`awayFrom`).
 
-**The bell.**
-- R3-1: `filedByHim` also requires that the commit gate's own who-rule would accept his answer (`inputWhoProblemNow(row, row with that day answered)`). His own one-man input is not asked this, so a moved man keeps his question.
-- R3-5: a holiday line diverts the tap only when that line's own list holds the input (`oilOpenOn(span.a, span.b, span.u)` includes it).
+Callers with no day are judged on the posting's own first day:
+- `sansFiler`, `sansOpenFrom`, `sansAheadDate`, the `sansSig` walk (line 303): unchanged for a man of the loaded squadron. Newly true for another squadron's man whose own squadron saved one. Newly false for a moved man's stale old-squadron posting.
+- `sansOnP` and `sansAheadFrom` (so `engine/avail.ts` 375) pass their day. Engine diff: two call tokens and the hook's type.
 
-**R1-2.** `askFiledOil` names the war the filing was made on. Optionally, `listUnit` stops guessing from notices.
+**Cost.** Per call: today's identity check plus one counter compare, then the same short walk of waiting postings; `homeOn` runs only on a body match. The list is rebuilt once per change of the loaded postings or of any stored posting (a counter bumped where `FX_POSTS` is cleared, lines 3588 and 3686); the rebuild reads each other squadron's cached postings, about 60 small rows parsed on first read. No roster walk.
 
-**Rejected alternative:** putting the post-in and posting cut inside `rosterOf`. One line, and every list would follow. But about thirty readers ask `rosterOf` other questions: Quals and Admin → Users (his place stays, D4247; access before post-in, D308), the filing pickers, the Medical tab, the gate. The Leave War's own roster is also built on homes, so it would feed itself.
+**Left out, as today:** a SANS posting set ahead in the old squadron with his move dated after it reads ordinary in the new squadron until the posting runs. A squadron whose war was never opened on that browser has no stored postings.
 
-## 3. Build plan, in order
+**Crew lists.** `engine/roster.ts` gets `setWithUs` and `crewOf(unit, iso)` (`rosterOf` cut by `ours`; placeholders kept; nothing installed = `rosterOf`). `rosOn`, `rosterIds` and `signPeople`'s own-people line switch.
 
-Each task starts from its test, red, in its permanent home (section 5). Only Task 4 gets a mid-build review (D4054, D4082): it is an OIL-bearing move the rest depends on.
+**One "may he answer" test.** `mayAnswerOil(row)` in `state/perms.ts`: `inputWhoProblemNow(row, row with one unanswered day set to 0) === null`, with a factory that derives the actor and rows once per list. The who-rule judges every squadron the input touches on any of its days, so one input has one answer. An `own` result is not a pass: his own input reaches him by his own bell and window.
+- Bell: `oilPendingFor` keeps `ownOf(row)` unasked (D2621) and adds the test to `filedByHim`, asked last.
+- List, save, openers: `oilMineOn(from, to, unit)` = `oilOpenOn` filtered by the test. Read by `OilDayList`, `saveOilDay`, `signAsks`, `oilputback`'s `openNow`.
+- Notice: `HOL_LEFT` is handed the line's addressee. His own line counts `oilMineOn`; a line asked about by someone else (`holidayLineAny`) counts the squadron's, as today. The cache key gains the reader.
 
-**Task 1 — R1-2** (`leavewar/sync.ts`, `ui/OilDayList.tsx`, `ui/topstate.ts`)
-- 1a. In `askFiledOil`, take `const unit = WORLD_DOOR ? worldUnit() : pageUnit('own')` before the deferred effect and pass `unit` to `setOilList`. Leave the `open` computation as it is. Do not touch the `from`/`to` arguments on line 908: that is R1-6, another chat's.
-- 1b. Recommended, yours to skip: `listUnit` returns `o.unit`, else the page's own squadron; the notice loop goes. No app opener relies on it once 1a and 1c are in.
-- 1c. In `openNotice`, the fallback span hands `unit: hol.u ?? n.u`.
-- 1d. A source-reading test: every `setOilList({` outside tests carries `unit`.
+**What the count does:** "N inputs need an OIL answer" counts what that reader may answer. At 0 his line hides (`noticeLive`). No right is widened.
+**Who still answers a shared duty no one-squadron admin may:** an admin of every squadron it touches, which is a master admin or an admin holding Plan of the other squadron. If the filer is neither, only those. It stands on their list and bell line; the publish note still names it.
 
-**Task 2 — R3-5** (`state/notices.ts`, `ui/topstate.ts`)
-- `holidayLineOn(pid, iso, holds?)`: a line counts only where `holds` is absent or `holds(span)` is true. It keeps looking past a line that fails.
-- `bellTap` passes `s => oilOpenOn(s.a, s.b, s.u || null).some(o => o.iid === h.iid)`.
+**Rejected alternative:** cutting inside `rosterOf` (unchanged reasons). Also rejected: making `oilOpenOn` itself reader-aware, since two of its readers need the fact.
 
-**Task 3 — R3-1** (`leavewar/sync.ts oilPendingFor`)
-- After a row's pending day is found, for a row that is not his own one-man input, skip it unless `inputWhoProblemNow(row, { ...row, oil: { ...row.oil, [hit.iso]: 0 } })` is null.
-- Ask it last, so it costs nothing unless he has an unanswered input filed for others.
-- Fix the stale note in `state/inputsqn.ts` (N9) saying no bell road opens such an input.
+## 3. Build plan, in build order (task numbers kept)
 
-**Task 4 — the body, no behaviour change** (`leavewar/sync.ts`) — review after
-- First write a characterisation test, green before the move: `availableFor` over a table of worlds (see section 5).
-- Add `withUsOn` as in section 2, plus a one-line `sansPostingAhead(posting, iso)` used by both it and `availableFor`.
-- `availableFor` keeps its ground-crew skip, SANS-planned check, inputs and busy checks, and replaces its two membership blocks with `if (!ours(id)) continue`.
-- Every existing crowd test passes unchanged: `allavail-sans-posted`, `d2328-read`, `d2328-astra`, `d2328-r4b`, `onedoor`, `sans-from-date`, `sans-ahead`, `sans-unfiled`, `sans-planned-r5`, and the engine's `oil*` files.
+**Task 1, R1-2.** Review: no; small, own tests, nothing depends on it.
+- 1a first, proved alone: `askFiledOil` takes `unit = WORLD_DOOR ? worldUnit() : pageUnit('own')` before the deferred effect. The test asserts `OILLIST.unit === 'u149'` straight after the filing, then changes the page before the list opens.
+- 1b only after 1a is green: `listUnit` drops the notice loop.
+- 1c: `openNotice`'s fallback span carries `u: hol.u || n.u`; the list already reads `span.u`.
+- 1d: source test over production files only; `test-support/` and tests left out.
 
-**Task 5 — the hook** (`engine/roster.ts`, `leavewar/sync.ts wireLeaveWarSync`)
-- `setWithUs` and `crewOf` as in section 2, installed with `setWithUs(withUsOn)`.
-- Test: nothing installed gives `rosterOf`; installed, it is cut; placeholders are kept.
+**Task 3, the shared test (R3-1 and Astra 5).** Review: yes; permissions, and Task 2 and the list's save rest on it.
+- 3a: `mayAnswerOil` and the bell. Fix the stale note in `state/inputsqn.ts` (N9).
+- 3b: `oilMineOn`, its four readers, the notice count. Builder checks an access change invalidates the count's cache (test: Plan withdrawn, nothing else touched).
 
-**Task 6 — R6-4 and D4247** (`ui/palette-html.ts`, `engine/faceattrs.ts`, `engine/publish.ts`)
-- `rosOn`, `rosterIds` and `signPeople`'s first line read `crewOf(UNIT, iso)`. Engine diffs are that one token and the import, nothing tidied.
-- Unchanged: the `keep` line, `SIGN_MORE`, the `!archived` filters, `slotBar`.
-- Update the comments in `engine/avail.ts` and `engine/validate.ts`; no code change there.
+**Task 2, R3-5.** Review: no; rides on Task 3's reader.
+- `holidayLineOn(pid, iso, holds?)` keeps looking past a line that fails.
+- `bellTap` passes `s => oilMineOn(s.a, s.b, s.u).some(o => o.iid === h.iid && o.days.includes(h.iso))`.
+- `oilTap(iid, iso, …)`: `oilStill` also needs `oilPendingFor` to return that same day for the input, and no holiday line to hold it now. After a wait, a changed day or a new cover opens nothing; the next tap decides afresh.
 
-**Task 7 — the other-squadron case** — its test (section 5), if you accept R6-5's half closing here.
+**Task 9, Astra 4 (new).** Review: no; one line in one body, a caller table in the tests.
+- In `oilGate`, where `prevRow && holds(prevRow, draft.person)`, the plan is asked of `{ ...prevRow, date, endDate, yr, allday, s, e }` from the draft, so people, stamp and filer are the saved input's. Otherwise as today.
+- Callers that keep today's answer: every caller for a one-person input, a new input, or a changed person (`inputedit` 1967, `reqdoor` 280 swap). Callers that get the bell's answer for a saved input of several people or a placeholder: `InputWindow` 413 (bell hand-off), 817, 883, 1331, 1347; `InputsPage reviseOil`; `askOilIfPending`; `inputedit` 1934; `caldrag` 182; `interactions` 1301; `reqdoor` 383, 417.
+- Known limit: the several-people save judges the saved people, not ones being added in the window; the bell picks up any new day after the save.
 
-**Task 8 — records**
-- `docs/engine-rules.md`, `ui-contracts.md`, `feature-impact.md` (the seam: crew list, free all day, CUR CK and ALL AVAIL on one body), `file-map.md`.
-- The backlog: (r), item 1 of [UNDO-REFRESH-ANSWERS], the four faults, R6-5's note.
-- The "(not built)" wording on the People & accounts page is Astra's to rewrite (D4037).
+**Task 7, one posting (moved up).** Review: yes; changes who earns OIL in the other-squadron case, and Task 4 moves this code.
+- Red first: Astra's examples A and B, each with and without a named commitment, comparing crowd, `sansOn`, the published record and the pending count.
+- `availableFor` reads `postingsOf(UNIT)` and the row rule above; the hook takes the day.
+- Loaded war equal to the schedule's, and no world door: answers unchanged (table test, written green before this task).
 
-**What each reader of `rosterIds` does, before and after:**
+**Task 4, the body, pure move.** Review: yes; OIL-bearing, Tasks 5 and 6 depend on it.
+- `withUsOn` as in section 2; `availableFor` calls it.
+- (m) is not fixed; its `it.fails` stays. Recorded in [FABLE-READ-FAULTS] (m): a restored man's ordinary days between a hand untick and his archive are now also missing from the crew lists, free all day and CUR CK.
 
-| Reader | Before | After |
+**Task 5, the hook.** Review: no; fallback tested both ways, trivially undone.
+- Prove `crewOf === rosterOf` with nothing installed first; then the installed cut fails behaviourally before `wireLeaveWarSync` installs it.
+
+**Task 6, the three readers (R6-4, D4247).** Review: no; three one-token switches; the final reads and the walk cover them.
+- "N SANS offering" and the SANS cards: **neither moves.** The count is the cards' pointer (`availHTML`'s own comment), and the cards are filings filtered by `sansFaceShown`, which asks no posting date. Moving the count alone leaves a card under "0 SANS offering". Moving the cards hides a filing for a cause D2341 does not name (he is still SANS that day), and an issued face keeps its frozen cards (`sansFaceShown`'s note, D44), so it needs its own exemption and tests. File both halves (before post-in, after posting-out) with the SANS calendar's counts as one job. Cost meanwhile: on such a day the panel counts him and shows his card while the crew list leaves him out; a card opens the input and is not a drag source.
+
+**Task 6b, only if he says 2A.** Review: no; one filter, own tests.
+- In `signPeople`'s `SIGN_MORE` filter, keep a candidate only where he is with his own squadron that day (`withUsOn(homeUnitOf(id, iso), iso)`). The `keep` line is untouched, so a name already signed stays.
+
+**Task 10, the held sign-off (Astra 6).** Review: no. Decided as the host leans:
+- `holdStands` also needs the held name to be among `signPeople(sch, undefined, hold.di)`, never passed as `keep`. A hold that fails writes no name on Save or Later; the answers still save; the foot already hides. No new words.
+
+**Task 8, records.** Review: no; Astra's rule lines have their own readers. As before, plus (m)'s note, the filed SANS-cards job, and the "OIL?" sign (below).
+
+## 5. Tests
+
+**Permanent homes**
+- R1-2 → `src/ui/msq-oil-list-filed-sqn.test.tsx`
+- R3-1, R3-5, Astra 4, Astra 5 → `src/ui/msq-bell-oil-own-sqn.test.ts` (Astra 4's mounted-window case in a `.tsx` beside it)
+- R6-4, re-pointed R6-3, held sign-off, 6b → `src/ui/crew-with-us.test.ts`
+- Task 7 and the table → `src/leavewar/with-us-one-posting.test.ts`
+
+**By task**
+- **1:** squadron asserted at the filing; page changed before opening; answers through Undo and Redo; a member's single filing; one shared war.
+- **3:** Plan lost before and after the holiday; Plan cut to View; Plan given back (question and count return); master admin mark taken off; member view; an allowed and a refused duty in one list, "Yes to all" saves the allowed one. Positive cases so silence cannot pass: a shared duty he may answer still rings; N2 (filer keeps his right, a man in it moves: his bell silent, a master admin's list holds it). Astra 8: Ranger's unanswered 142 duty on 15 Jul, moved from 16 Jul, answered from 149 with no right in 142; the answer saves and the question goes. The existing later-duty case stays.
+- **2:** Opus M2 and Astra 3, both orders of the notices, each day answered first; a day answered during the "Discard what you typed?" card opens nothing.
+- **9:** the host's two orders; an ALL AVAIL filing; a mounted window: press the bell, see the date, answer, read the saved answer; a two-day duty with one answer kept.
+- **7:** as listed; no world door (a posted-out man still dropped).
+- **4, the table** (loaded war): demo world; each day of two weeks; "+ SANS" on and off; archive, delete, restore, SANS posting run and ahead, move; **SANS posting run, tick off by hand, archived** (today's answer, marked (m)); **the same, then restored**; the row-rule agreement.
+- **6:** R6-4 plus an armed seat, Personnel, a day in the following week, ground crew, a posting set ahead (Overseas, Delete, no outcome), "Undo post out", the date moved. R6-3 re-pointed: the crew list, CUR CK and "free all day" assertions are proved red on their own first (pilots −1 and ALL AVAIL already pass today); it keeps "the posting still waits, also after signing in again" and repeats the crew checks after release.
+- **Published days, three separate cases:** (a) only the live crew list corrected: issued list frozen, no pending; (b) a man archived who was only behind ALL AVAIL earlier: crowd kept, no pending; (c) a real change behind a placeholder, or archiving a man named on the programme: pending stays. Plus a signature already given on a day with no other reason to go pending.
+- **10:** departure moved to Friday behind the open list, then Save, then Later; a completed signature stays.
+- **6b:** held last admin who is a master admin; master admin with a posting ahead; one with post-in to come; a Plan holder likewise; a signed name stays.
+
+**Existing tests that change:** `src/lookback/R6-3.test.ts` (D4247); `msq-holidays-own-sqn.test.tsx` "the list the bell's tap opens" (re-pointed through `openNotice`); `astra-plan-4-5.test.ts`'s one line to `oilMineOn`; demo-world counts not listed one by one.
+
+## Roll-call rows changed or added
+
+| Roll-call | Row | Now |
 |---|---|---|
-| Working copy, "Available crew" and the day panel's free all day | Counts a man before his post-in date and after a posting date not yet run | Leaves him out on those days |
-| `snap.ros`, frozen at publishing | Stored once; drawn on the published face; never compared | Versions already published keep their list. A day published after this build freezes the corrected one. Nothing reads pending either way. |
-| `validate.ts issuedRoster` (about line 2131, Insights) | Published days use `snap.ros`; draft days use `rosterIds` | Published days unchanged; draft days follow the corrected list |
+| A | `openNotice` fallback | MISSING `u` → 1c |
+| A | The single question, from the bell | MISSING for a shared or placeholder input (asks nothing) → Task 9 |
+| B | Filer keeps his right, a man in his input moves | Bell silent (Task 3); a master admin or Plan-of-both holder answers |
+| B | Holiday list rows, "Yes to all", Save | MISSING the who-rule → Task 3b |
+| B | Holiday line's count | Squadron's total → the reader's own (3b) |
+| B | Sign-off press, put-back opener | Ask `oilMineOn`, so no empty list opens |
+| B | Inputs List "OIL?" sign (`oilSignDay`, `mayEditInput`) | Weaker test; not changed; filed (a press can still end in the save's refusal) |
+| B | Publish note, who is told of a holiday | Must not: the squadron's fact |
+| C | Held sign-off (`holdStands`) | MISSING → Task 10 |
+| C | `SIGN_MORE` half | Open; Task 6b on his 2A |
+| C | "N SANS offering" and SANS cards, both halves | MISSING; not changed; filed as one job |
+| C | SANS-ahead reader (`sansAheadOf`) | Read the loaded war → home squadron's posting (Task 7) |
+| C | Archived then restored, hand untick inside the SANS stretch | Shares (m); not fixed |
+
+## New readings of his words (each a reading)
+
+- D783 (6) "how many inputs are left to answer": left for that reader to answer.
+- D782 "every input of that day that needs an answer" on one list: every one its reader may answer.
+- D4247 "every screen that plans or counts people" is not applied in this build to the SANS cards and their count.
+- D2329 "whenever that day is looked at": by whichever squadron's schedule, the same answer.
+
+## Files changed (complete)
+
+- `src/leavewar/sync.ts`: `askFiledOil`; `oilPendingFor`; new `oilMineOn`; `holidayLeft`; `availableFor` and new `withUsOn`; new `postingsOf` and the counter beside `storedPostings`; `sansAheadOf`; `wireLeaveWarSync`
+- `src/state/perms.ts` (`mayAnswerOil` beside `inputWhoProblemNow`), `src/state/notices.ts`, `src/state/inputsqn.ts` (note only)
+- `src/ui/topstate.ts`, `OilDayList.tsx`, `oilday.ts`, `oilsign.ts`, `oilputback.ts`, `inputedit.tsx`, `palette-html.ts`
+- `src/engine/people.ts`, `roster.ts`, `faceattrs.ts`, `publish.ts`; comments only in `avail.ts`, `validate.ts`
+- Tests: the four new homes; `msq-holidays-own-sqn.test.tsx`; the six `src/lookback/` files moved out
+- Records: `docs/engine-rules.md`, `ui-contracts.md`, `feature-impact.md`, `file-map.md`, `OUTSTANDING.md`; the People & accounts line is Astra's
+
+## Questions only he can settle
+
+1. Already with him: the three scheduler boxes (Task 6b). All three of Opus W5's cases ride on the one answer.
+2. Already waiting: (m), which changes what the Leave War draws.
+3. New, for later, not blocking: on a day a SANS man is not with us (before his post-in, or after a posting-out date), should his filed availability card and the "SANS offering" count leave the schedule, and is he told?
+4. Standing from revision 1: a drop or typed name on a day he is not with us.
+
+Not checked this round: no browser; `oilputback` and `OilDayList`'s empty-list behaviour read only in part; whether an access change bumps one of the four versions the count's cache reads.
+
+Rulings: none made.
+
+# Part 3 — from revision 1, as changed by Revision 2
 
 ## 4. Roll-calls
 
@@ -160,42 +250,6 @@ Other ways the bell lights or a question opens:
 | Quals, Admin → Users | Home today | D4247 "his sign-in and place on Quals stay"; D308 | Must not |
 | Filing pickers, Medical tab, SANS calendar, SANS reminder, Tracker | Home on their own day | — | Different questions; listed for you, none changed |
 
-## 5. Tests
-
-**Permanent homes.** All stay in the same test project they were proven red in; titles keep their rulings.
-- R1-2 → `src/ui/msq-oil-list-filed-sqn.test.tsx`
-- R3-1 and R3-5 → `src/ui/msq-bell-oil-own-sqn.test.ts`
-- R6-4 and the re-pointed R6-3 → `src/ui/crew-with-us.test.ts`
-
-**R6-3 re-pointed.** New title: "D4247 (narrowing D306), D2328 — a held last-admin posting takes him off every list that plans or counts people from its date; his sign-in and Quals place wait". While held it expects:
-- sign-in works; he is on Quals' roster and not archived;
-- pilots are `before − 1`; ALL AVAIL leaves him out;
-- no puck in either crew list for today or later, and one on Tue 14 Jul;
-- not in CUR CK or free all day.
-
-After another admin can sign in, it keeps its present assertions. Both outcomes stay.
-
-**Further cases worth a test:**
-- His own case: joins ahead, offered on the join day and on a day in the following week.
-- A posting set ahead (Overseas, Delete, and one with no outcome): by the day; then "Undo post out"; then the date moved.
-- A restored man: listed in his first stint, out in the gap, in from post-in.
-- An archived man: on no crew list on any day, while ALL AVAIL keeps him before the archive (D327). Pin the difference so nobody "aligns" it.
-- Ground crew with a post-in ahead.
-- The "+ SANS" switch changes none of the four places.
-- A signature by a man since posted out stays shown and offered; a published day gains no pending count and its issued "free all day" is unchanged.
-- Agreement: on an empty day, every unarchived aircrew man who is not SANS is in `crewOf` exactly when he is in `availableFor`.
-- The other-squadron case: 142's war loaded with 149's schedule in view matches what 149's own admin sees.
-- A count of roster walks per paint.
-- Bell: Plan taken while a "Discard what you typed?" card stands, then Discard opens nothing; made a member; master admin mark taken off; a moved filer; the member view; an ALL AVAIL input's filer; both squadrons' lines at once.
-- R1-2 extras: a member's single filing still opens his own question; one shared war (no world door).
-
-**Characterisation table for Task 4:** the demo world (Torch posted out in January); each day of two weeks; "+ SANS" on and off; after an archive, a delete, a restore, a SANS posting run and ahead, and a move.
-
-**Existing tests whose expectation changes:**
-- `src/lookback/R6-3.test.ts`: allowed by D4247.
-- `src/leavewar/msq-holidays-own-sqn.test.tsx`, "the list the bell's tap opens (its dates only…)": only if 1b is taken. Re-point it through `openNotice`, same result. Allowed by D2195 and D2622; it pinned a build detail, not a ruling.
-- Browser and probe counts on the demo world: not identified one by one. Allowed by D2328 and D4247; demo data, D56 and D163.
-
 ## 6. Risks, what I did not check, readings
 
 **Risks**
@@ -234,22 +288,15 @@ I recommend B as a follow-up job; this build leaves A. The same answer would cov
 
 Rulings: none made.
 
----
+# The host's decisions (chat 486, 20 Dec 26) — they win over anything above
 
-# The host's decisions on this plan (chat 486, 20 Dec 26)
-
-Checked in the code by the host: `listUnit`'s notice loop, `openNotice`'s fallback span, `inputWhoProblemNow`, `windowFor`,
-and the holiday test that 1b re-points.
-
-1. **Task 1b: taken.** A list never guesses its squadron from a notice. The one test pinned to the guess is re-pointed through
-   `openNotice`, same result.
-2. **The posting half of R6-5 closes here (Task 7): accepted.** One answer to "is he with us on this day"; holding it back would
-   need a second. [C389-MSQ-FAULTS] says so when built; R6-5's other parts stay open.
-3. **SANS availability panel and "N SANS offering" before a post-in date:** filed, not built. Hiding a filing must tell him (D2341).
-4. **Drops and typed names on a day he is not with us:** not built. It needs new words, drawn first (D1625). To put to him later.
-5. **A held last admin who is a master admin, or holds Plan, in SKED CK, PLANNED BY, APPROVED BY (`SIGN_MORE`):** OPEN, put to him
-   20 Dec 26 (D2245's "a master admin always" is the agent's reading; D4247 is newer). Until he answers, `SIGN_MORE` is untouched.
-   The squadron's own-people half follows D4247 in this build.
-6. **Whether a last admin keeps his sign-in at all:** he asked on 20 Dec 26; a fresh Fable's opinion is
-   `raptor-port/docs/superpowers/briefs/2026-12-20-last-admin-posting-fable-view.md`. A job of its own if he changes D306 / D4247.
-   Nothing in this build depends on it.
+1. **Revision 2 is accepted**, its three differences from the host included: `oilOpenOn` stays the squadron's fact (the host checked
+   its readers `holidayTodo` and `oilUnansweredLine`); the SANS cards and their count do not move here; the posting is his home
+   squadron's on the day judged.
+2. **Filed, not built:** the SANS cards with "N SANS offering" and the SANS calendar's counts on a day he is not with us, both
+   halves; the "OIL?" sign on the Inputs List, whose press can still end in the save's refusal; drops and typed names (§7); (m).
+3. **Task 6b waits for the owner's answer (2A or 2B).** Without it, build everything else and leave `SIGN_MORE` untouched.
+4. **A last admin's handover** (his words: `raptor-port/docs/superpowers/briefs/2026-12-20-last-admin-posting-answers.md`) is a job of
+   its own. Nothing here depends on it: he keeps his sign-in until another admin can sign in.
+5. **The six files in `raptor-port/src/lookback/`** are the host's copies. They are moved to their permanent homes in the build and
+   the folder goes.
