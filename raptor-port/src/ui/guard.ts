@@ -32,7 +32,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 // eslint-disable-next-line react-doctor/no-flush-sync -- a Leave War sheet a door closes must be off the page, its unmount savers run into its own squadron's war, before the next sheet is closed and the war swaps (the plan's §5 6c): committed at once on purpose, and no View Transition runs over a sheet closing
 import { flushSync } from 'react-dom'
-import { setGuardAsk, setGuardClose, setGuardCloseOpen, setDiscardAsk, setWarSwitchClose, whileClosingForDoor, warSheetOpen, warShowOpen, closeWarShown, closeWarAll, warSheetCounts, warSheetKeyOf, warSheetGoesAt, type GuardOpts, type GuardRefusal, type FormCount, type DiscardWhich, type DiscardStep, type StepChange } from '../state/guard'
+import { setGuardAsk, setGuardClose, setGuardCloseOpen, setDiscardAsk, setWarSwitchClose, whileClosingForDoor, warSheetOpen, warShowOpen, closeWarShown, closeWarAll, warSheetCounts, warSheetKeyOf, warSheetGoesAt, warSheetLostAtRestore, type GuardOpts, type GuardRefusal, type FormCount, type DiscardWhich, type DiscardStep, type StepChange } from '../state/guard'
 import { localOf } from '../storage/unitid'
 import { PEOPLE } from '../engine/people'
 import { ACCESS_REQS, REQ_PFX } from '../state/accounts'
@@ -555,13 +555,18 @@ export const countAsks = (row: GuardRow, c: FormCount): boolean => !!row.form &&
 export type FormAtRisk = { row: GuardRow; count: FormCount }
 /** every open form whose count asks, in GUARD_ORDER, one entry a form (each Leave War sheet its own); `skip` names the
  *  rows a door leaves out, `which` the rows its press would lose (G1-3's page door: those a page change loses) */
-export function formsAtRisk(skip: readonly string[] = [], which: (row: GuardRow) => boolean = () => true): FormAtRisk[] {
+export function formsAtRisk(
+  skip: readonly string[] = [],
+  which: (row: GuardRow) => boolean = () => true,
+  weigh: (row: GuardRow, count: FormCount) => FormCount = (_, c) => c,
+): FormAtRisk[] {
   const out: FormAtRisk[] = []
   for (const id of GUARD_ORDER) {
     if (skip.includes(id)) continue
     const row = BY_ID.get(id)!
     if (!row.form || !which(row)) continue
-    for (const c of countsOf(row)) if (countAsks(row, c)) out.push({ row, count: c })
+    // Keep the original count so the card and Keep editing can find the same sheet.
+    for (const c of countsOf(row)) if (countAsks(row, weigh(row, c))) out.push({ row, count: c })
   }
   return out
 }
@@ -740,7 +745,7 @@ function removedBy(changes: readonly StepChange[], rec: FormCount['record']): bo
    the second alone (the second Fable check's F2) */
 function stepAtRisk(skip: readonly string[], w: DiscardStep): { risk: FormAtRisk[]; after: string[] } {
   const risk: FormAtRisk[] = [], after = new Set<string>()
-  for (const f of formsAtRisk(skip)) {
+  for (const f of formsAtRisk(skip, undefined, (row, c) => row.id === 'lwsheet' ? warSheetLostAtRestore(c) : c)) {
     if (w.page && f.row.form?.page) { risk.push(f); continue }
     if (f.row.id === 'lwsheet') { if (w.warSwitch || (w.step.restores && warSheetGoesAt(f.count) === 'restore')) risk.push(f); continue }
     if ((CLOSES_ON_REMOVAL.has(f.row.id) && removedBy(w.step.changes, f.count.record)) || judgedClosedBy(f.row.id, w.step.changes)) {

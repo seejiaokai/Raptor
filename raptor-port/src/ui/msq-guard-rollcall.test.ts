@@ -674,6 +674,18 @@ function doorSrcFiles(dir: string = SRC, out: string[] = []): string[] {
 const relOf = (abs: string) => abs.slice(SRC.length + 1).split('\\').join('/')
 /* comments blanked, line breaks kept (a call in a comment is not a call) */
 const uncomment = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1')
+it('T-B12 every Sheet dropped by a restore counts lost edits and closes at sign-out', () => {
+  const sheets = srcFiles(SRC).flatMap(file =>
+    [...uncomment(readFileSync(file, 'utf8')).matchAll(/<Sheet\s(?:[^>{]|\{[^}]*\})*>/g)]
+      .filter(([tag]) => /\bgoesAt="restore"/.test(tag))
+      .map(([tag]) => ({ file, tag })))
+  expect(sheets.length).toBeGreaterThan(0)
+  for (const { file, tag } of sheets) {
+    expect(tag, file).toMatch(/\blost=\{/)
+    expect(tag, file).toMatch(/\bcloseOnSignOut(?=\s|>)/)
+  }
+})
+
 /* the module an import names, as a path under src/ with no extension */
 function importsOf(rel: string, src: string): { names: string[]; ns: string | null; mod: string }[] {
   const out: { names: string[]; ns: string | null; mod: string }[] = []

@@ -669,8 +669,9 @@ export function Matrix() {
   /* keyed on the OPEN DATES since the stages went (D1177): opening or closing days under an open panel ends it, as a stage
      move did — a panel built on days since closed must not act on them (the scenario designer's S29) */
   const openSig = period.open.map(s => `${s.from}~${s.to}`).join(',')
-  /* This exit cannot keep the words. After a restore, a period switch or a change of open dates
-     the panel's old selection can no longer safely write to the days now on screen. */
+  /* D3413, D4005. A restore asks first where needed and must never write the draft afterwards.
+     A period picked by hand keeps the words before switching (D4240). This effect can also run
+     when open dates change or a period changes without his press. The old selection cannot write here. */
   useEffect(() => { setSel(null); setMoveSel(null); setMovePreview(null); setMoveErr(''); setEventMoveSel(null); setEventMovePreview(null); setEventMoveErr('') }, [openSig, period.id, histEpoch])
   /* ...and a WAR change closes the sheet open on the old war (the absence-record re-test, W5-F3, 26 Sep 26): left open,
      its controls still wrote to the day it was opened on — in the war no longer on screen. The Sheet now holds the

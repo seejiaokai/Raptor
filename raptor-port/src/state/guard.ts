@@ -221,7 +221,7 @@ export function rawOnPurpose(): void { installed.checker?.raw() }
    every applied Undo or Redo closes (the panel for a block of picked days: the step's own signal drops the selection), so an
    Undo or Redo asks about it; none — a step leaves it open, or no press of the Undo reaches it while it is up (it blocks the
    page). Never read from the sheet's record: the war's settings record is coarse, and would ask where the sheet stays open */
-export type WarSheet = { showOnly: boolean; close: () => void; key?: object; count?: () => FormCount | null; goesAt?: 'restore'; closeOnSignOut?: boolean }
+export type WarSheet = { showOnly: boolean; close: () => void; key?: object; count?: () => FormCount | null; lost?: () => FormCount | null; goesAt?: 'restore'; closeOnSignOut?: boolean }
 /* HOW MUCH A FORM HOLDS THAT A DOOR WOULD LOSE (G1-1 — ui/guard.ts useGuardCount says what a count is): its boxes filled
    or changed, `always` for a sheet read in or a file picked, and the record it edits where it has one. Here so the war's
    list can carry one with no import of a screen */
@@ -258,13 +258,29 @@ const sheetOf = (c: FormCount): WarSheet | undefined =>
 export const warSheetKeyOf = (c: FormCount): object | undefined => sheetOf(c)?.key
 /** the mark of the open sheet whose count is this very one: whether every applied Undo or Redo closes it (G1-4) */
 export const warSheetGoesAt = (c: FormCount): 'restore' | undefined => sheetOf(c)?.goesAt
+
+/** D3413, D4005. A restore drops Selected days without the save its own close would make.
+ *  If that second count fails, ask before risking the edits. */
+export function warSheetLostAtRestore(c: FormCount): FormCount {
+  const sheet = sheetOf(c)
+  if (sheet?.goesAt !== 'restore') return c
+  try { return sheet.lost?.() ?? c }
+  catch { return { boxes: c.boxes, always: true } }
+}
+
+/** D4240. Before changing periods, let Selected days save into the period still on screen. */
+export function closeWarPicked(commit: (fn: () => void) => void = fn => fn()): boolean {
+  for (const sheet of sheetsNow().filter(s => s.goesAt === 'restore')) commit(() => sheet.close())
+  return !sheetsNow().some(s => s.goesAt === 'restore')
+}
+
 /** The View picker's close, after the step's own question has cleared (D4005). */
 type WarSwitchClose = (keep?: object) => boolean
 let closeForPeriod: WarSwitchClose | undefined
 export function setWarSwitchClose(close: WarSwitchClose): void { closeForPeriod = close }
 export function closeWarWork(): boolean {
-  // Even an untouched panel holds the old period's dates. Selected days goes
-  // with the restore instead, since calling its own close would write the draft.
+  // D4005. Only a restore should still find Selected days here. Its signal drops
+  // the panel without writing. A period picked by hand has already kept the edits.
   const sheets = sheetsNow()
   if (sheets.every(s => s.goesAt === 'restore')) return true
   return closeForPeriod?.(sheets.find(s => s.goesAt === 'restore')?.key) ?? false

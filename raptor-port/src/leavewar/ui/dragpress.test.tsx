@@ -10,7 +10,8 @@ import { holds, INPUTS, tillShown } from '../../engine/inputs'
 import { indexCallsigns, PEOPLE } from '../../engine/people'
 import { accountsLoad, sessionFor, signIn } from '../../state/accounts'
 import { docGet, rowDocIds } from '../../state/docs'
-import { closeWarAll } from '../../state/guard'
+import { closeWarAll, warSheetCounts, warSheetLostAtRestore } from '../../state/guard'
+import { sheetCountAsks } from './sheetask'
 import { NOTICES, noticesFor, noticeWords } from '../../state/notices'
 import { hydrate, wireRows, writeSeedRows } from '../../state/persist'
 import { initStore as initApp, notify, resetSession } from '../../state/store'
@@ -623,6 +624,63 @@ it('an invalid grant rolls back the approved leave’s words on Inputs too', () 
   expect(steps() - n).toBe(1)
   expect(globalUndo().ok).toBe(true)
   expect(read()).toEqual([['Trip'], true, 0])
+})
+
+it('T-B7 D4240 a partial fill keeps its words and file until another edit differs', () => {
+  expect(placeApproved(cells.slice(0, 1), 'LL', { remarks: 'Trip' }).approved).toBe(1)
+  open()
+  const door = () => warSheetCounts()[0]!
+  const lost = () => warSheetLostAtRestore(door())
+  edit(true)
+  expect(door()).toEqual({ boxes: 0 })
+  expect(lost()).toEqual({ boxes: 3, always: true })
+  tick(false)
+  const n = steps()
+  click('OL')
+  expect(screen.queryByTestId('select-sheet')).not.toBeNull()
+  expect(since(n)).toEqual(['lw.edit'])
+  const saved = [
+    { bids: [], leaves: [['LL', undefined, 'Private', false, ['trip.pdf']]] },
+    { bids: [['OL', 'pending', 'Private', false, ['trip.pdf']]], leaves: [] },
+  ]
+  expect(pickedLeave()).toEqual(saved)
+  expect(lost()).toBe(door())
+  type('remarks', 'Trip')
+  click('till')
+  expect(lost()).toEqual({ boxes: door().boxes + 2 })
+  type('remarks', 'Private')
+  click('till')
+  expect(lost()).toBe(door())
+  expect(sheetCountAsks(lost())).toBe(false)
+  click('cancel')
+  expect(screen.queryByTestId('select-sheet')).toBeNull()
+  expect(since(n)).toEqual(['lw.edit'])
+  expect(globalUndo().ok).toBe(true)
+  expect(pickedLeave()).toEqual([
+    { bids: [], leaves: [['LL', undefined, 'Trip', true, []]] },
+    { bids: [], leaves: [] },
+  ])
+  expect(globalRedo().ok).toBe(true)
+  expect(pickedLeave()).toEqual(saved)
+})
+
+it.each([false, true])('D3613 only the ordinary count asks on empty days or a group (group %s)', group => {
+  if (group) seed()
+  const people = group ? [personId, 'hunter'] : [personId]
+  const sel = { people, from: a, to: b, cells: people.flatMap(id => days.map(date => ({ personId: id, date }))) }
+  const n = steps()
+  render(<SelectSheet sel={sel} people={id => id} role="admin" canDecide onDone={vi.fn()} onClose={vi.fn()} onMove={vi.fn()} />)
+  if (group) {
+    click('oil')
+    type('oil-why', 'Extra shift')
+    type('oil-given-by', 'Duty lead')
+  } else edit()
+  const count = warSheetCounts()[0]!
+  expect(count.boxes).toBe(2)
+  expect(warSheetLostAtRestore(count)).toBe(count)
+  expect(sheetCountAsks(count)).toBe(true)
+  expect(steps()).toBe(n)
+  expect(bid()?.remarks).toBe(group ? 'Trip' : undefined)
 })
 
 it('a partial fill carries the words onto the skipped leave in the same step', () => {

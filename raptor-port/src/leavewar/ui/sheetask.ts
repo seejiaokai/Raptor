@@ -10,7 +10,7 @@ import { flushSync } from 'react-dom'
 import { askDiscard } from '../../ui/discard'
 import { sheetFormName } from '../../ui/discard-names'
 import { guardRow, countAsks, closeAsADoor, closeNamedForm, pageLostIds } from '../../ui/guard'
-import { askDiscardAt, warSheetCounts, warSheetKeyOf, closeWarAll, type FormCount, type GuardOpts } from '../../state/guard'
+import { askDiscardAt, warSheetCounts, warSheetKeyOf, closeWarAll, closeWarPicked, type FormCount, type GuardOpts } from '../../state/guard'
 
 /** a Leave War window's count asks (two boxes, or a file picked — the guard's own threshold for its `lwsheet` row) */
 export function sheetCountAsks(c: FormCount | null | undefined): boolean {
@@ -33,6 +33,9 @@ export function askSheet(panel: HTMLElement, at: HTMLElement | null, count?: For
   return askDiscard({ forms, at })
 }
 
+// D4240. Finish the panel's own close while its original dates still belong to this period.
+const keepPicked = (): void => { closeAsADoor(() => { closeWarPicked(flushSync) }) }
+
 /* A WAR SWITCH ASKS FIRST (G1-fix2 item 7 — the second reads' Opus F2): "Selected days" and the Required panel leave the grid
    and the page's bar working (D641, D642), and a press that puts another war on screen drops them, the page's own grid
    reading the war (Matrix.tsx). A bell line about the other war of his own squadron (sync.ts openWarAt — his D3349 names a
@@ -46,8 +49,8 @@ export function askSheet(panel: HTMLElement, at: HTMLElement | null, count?: For
    that page change loses are named on this same card beside the Leave War windows, so the page door, finding them in his
    answer (`a.named`, carried), asks nothing more and its closing closes them. Asked separately, the first card's Discard had
    already closed "Selected days" when the page door's second card was answered Keep editing — the press never made, the
-   panel gone. Keep editing: nothing closed, nothing moved. The Leave War windows are closed here only where the card named
-   them; a page's form alone at risk leaves them to the war switch, as one box always was */
+   panel gone. Keep editing leaves both forms alone. When only the page's form asks, Discard still
+   closes Selected days before changing periods, as it would if neither form asked. */
 /* THE PRESS JUDGED BEFORE ANYTHING CLOSES (G1-fix4 item 1 — the fourth reads' security S2, Fable F1, Opus F1, and all three
    tidiness notes; his D3349: "Discard closes the form … and the press goes through"). Three rounds of reads found doors whose
    rights or validity check sat inside `go`, after the windows had already closed, so a Discard dropped the typing for a step
@@ -81,11 +84,16 @@ export function askWarSwitch(o: WarSwitchAsk, go: (pass: GuardOpts) => void): vo
   const { differs, at = null, pass = {}, alsoPage = false, still, refused } = o
   if (!stands(still)) return
   const a = differs ? askDiscardAt(pass, alsoPage ? ['lwsheet', ...pageLostIds()] : ['lwsheet'], at ?? undefined) : null
-  if (!a) { go(pass); return }
+  if (!a) {
+    if (differs) keepPicked()
+    go(pass)
+    return
+  }
   void a.go.then(ok => {
     if (!ok) return
     if (!stands(still)) { refused?.(); return }
     if (a.named.includes('lwsheet')) closeAsADoor(() => closeNamedForm('lwsheet'))
+    else keepPicked()
     go({ ...pass, discard: [...(pass.discard ?? []), ...a.named] })
   })
 }
@@ -101,7 +109,10 @@ export function askOtherSheets(o: DoorAsk & { own: Element | null; at: HTMLEleme
   const { own, at, still } = o
   if (!stands(still)) return Promise.resolve(false)
   const risk = warSheetCounts().filter(c => warSheetKeyOf(c) !== own && sheetCountAsks(c))
-  if (!risk.length) return null
+  if (!risk.length) {
+    keepPicked()
+    return null
+  }
   const forms = risk.map(c => {
     const p = warSheetKeyOf(c)
     const el = p instanceof HTMLElement ? p : null

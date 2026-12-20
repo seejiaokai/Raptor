@@ -491,6 +491,7 @@ export function Sheet({
   page = false,
   showOnly = false,
   count = null,
+  lost,
   goesAt,
   closeOnSignOut,
   children,
@@ -534,6 +535,8 @@ export function Sheet({
    *  boxes filled or changed since it opened, from the sheet's own state, given on every draw; none (the default) for a
    *  sheet that holds nothing a close drops — it only shows, or saves as it changes or as it closes (Q-G). */
   count?: FormCount | null
+  /** D3413. Ask at Undo or Redo about edits an ordinary close would keep. */
+  lost?: () => FormCount | null
   /** EVERY APPLIED UNDO OR REDO CLOSES IT (G1-4 — his D3413, an Undo or Redo that would close the form asks first, drawn for
    *  this panel on card 154 part 1; the G1-4 brief's second Fable check F1): the panel
    *  for a block of picked days, whose selection the step's own signal drops — so the Undo's question asks about it
@@ -554,6 +557,8 @@ export function Sheet({
   /* (its count as of its last draw, read by the guard when asked — G1-1) */
   const countRef = useRef<FormCount | null>(count)
   useLayoutEffect(() => { countRef.current = count })
+  const lostRef = useRef(lost)
+  useLayoutEffect(() => { lostRef.current = lost })
   const phone = usePhone()
   const asPage = page && phone
   const panelRef = useSheetDrag(!full && !asPage)
@@ -594,7 +599,10 @@ export function Sheet({
   useLayoutEffect(() => {
     const n = panelRef.current
     if (!n) return
-    MARK.set(n, { showOnly, close: () => closeRef.current(), count: () => countRef.current, closeOnSignOut, ...(goesAt ? { goesAt } : {}) })
+    MARK.set(n, {
+      showOnly, close: () => closeRef.current(), count: () => countRef.current,
+      lost: () => lostRef.current?.() ?? null, closeOnSignOut, ...(goesAt ? { goesAt } : {}),
+    })
     return () => { MARK.delete(n) }
   }, [panelRef, showOnly, goesAt, closeOnSignOut])
   const moveBand = useMoveBand(panelRef, () => closeRef.current())

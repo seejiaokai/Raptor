@@ -262,17 +262,24 @@ export function SelectSheet({
   const [opened] = useState(() => ({ words, poDate, piDate }))
   const wroteOwn = useRef(false)
   const wroteTill = useRef(false)
+  const kept = useRef<{ t: string; till: boolean | undefined; docs: ReadonlySet<string> }>({ t: '', till: undefined, docs: new Set() })
   const ownNow = () => wroteOwn.current || words.remarks.trim() !== opened.words.remarks.trim()
   const tillOf = (draft: ReqDraft) => draft.till ?? TILL_DEFAULT
   const ownTill = () => wroteTill.current || tillOf(words) !== tillOf(opened.words)
   const carried = () => ({
     t: nPeople === 1 && ownNow() ? words.remarks.trim() : '',
     till: nPeople === 1 && ownTill() ? tillOf(words) : undefined,
+    docs: nPeople === 1 ? words.docIds : [],
   })
   // D4240. A refused press cannot make the opening values count as later edits.
   const remember = (c: ReturnType<typeof carried>) => {
     if (c.t) wroteOwn.current = true
     if (c.till !== undefined) wroteTill.current = true
+    kept.current = {
+      t: c.t || kept.current.t,
+      till: c.till ?? kept.current.till,
+      docs: new Set([...kept.current.docs, ...c.docs]),
+    }
   }
   const press = <T,>(type: WarPressType, run: () => T, did: (out: T) => boolean): WarPressed<T> => {
     const c = carried()
@@ -436,8 +443,7 @@ export function SelectSheet({
     if (nPeople !== 1) return
     /* Adding a file (D3249) or choosing till (D953) saves that change on its own. Neither makes the opening
        remark his to write onto a replacement bid (D4097). */
-    const { t, till } = carried()
-    const docs = words.docIds
+    const { t, till, docs } = carried()
     if (!t && !docs.length && till === undefined) return
     const pid = sel.people[0]!
     inOneWarCommand('lw.reqmeta', () => {
@@ -566,11 +572,23 @@ export function SelectSheet({
     ...(lostWords.docIds.length ? { always: true } : {}),
   }
 
+  // D3413, D3613. A restore cannot save on close. Count only the edits still waiting
+  // when Undo or Redo asks. A press already on the Undo list carries its own words (D4240).
+  const lost = (): FormCount | null => {
+    if (nPeople !== 1 || !wordsKeptOn(sel.cells)) return null
+    const c = carried()
+    const docs = c.docs.some(id => !kept.current.docs.has(id))
+    const remark = c.t && c.t !== kept.current.t
+    const till = c.till !== undefined && c.till !== kept.current.till
+    const extra = (remark ? 1 : 0) + (till ? 1 : 0) + (docs ? 1 : 0)
+    return extra ? { boxes: count.boxes + extra, ...(docs || count.always ? { always: true } : {}) } : null
+  }
+
   return (
     /* its spoken name follows what it is — "Post out" / "Post in" while a posting (chat 197, the fresh Opus read's 4) */
     /* (`goesAt`: every applied Undo or Redo drops the picked days, so the Undo's question asks about this panel — G1-4, his
        D3413: an Undo or Redo that would close the form asks first; drawn for this panel on card 154 part 1) */
-    <Sheet testid="select-sheet" label={posting ?? 'Selected days'} onClose={closeKeeping} modal={false} count={count} goesAt="restore">
+    <Sheet testid="select-sheet" label={posting ?? 'Selected days'} onClose={closeKeeping} modal={false} count={count} lost={lost} goesAt="restore" closeOnSignOut>
       <div className="bidsheet-hd">
         <span className="who" data-testid="sel-who">{who}</span>
         {posting ? <PostAct act={posting} testid="sel-po-title" />
