@@ -1,4 +1,4 @@
-// D4302. Exercise the public command, including Git's own trailer parser and object store.
+// D4303. Exercise the public command, including Git's own trailer parser and object store.
 import { after, suite, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'

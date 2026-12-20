@@ -1,4 +1,4 @@
-// D4302. node scripts/test-guard.mjs [--base ref] [--head ref] [--worktree]
+// D4303. node scripts/test-guard.mjs [--base ref] [--head ref] [--worktree]
 // Does each existing statement still stand in order, in the same place? If a
 // statement changed or disappeared, say why. Readers judge the reason.
 // New files, tests, checks, added imports, comments and formatting pass freely.
@@ -12,6 +12,9 @@
 // names built at run time (test['sk' + 'ip']), comment pragmas and anything
 // outside the watched paths (app code, package scripts, workflows and data).
 // Same-titled tests or same-shaped blocks can put a flag on the other copy.
+// Swapping two existing imports can go unseen.
+// With --worktree, the guard can miss edits to a file Git has been told
+// to assume unchanged.
 // Shallow history can hide the common base and cannot give a trial count.
 // Parse tests, never run them.
 // TESTGUARD_TODAY (YYYY-MM-DD) sets the Singapore date only in the tests.

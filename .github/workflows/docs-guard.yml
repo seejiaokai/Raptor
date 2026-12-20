@@ -127,7 +127,7 @@ jobs:
           node-version: 22
       - name: The Power Apps build check's tests
         run: node --test raptor-port/scripts/powerapps-build-check.test.mjs
-      # D4302. Keep reporting even if another check has failed. Remove these three
+      # D4303. Keep reporting even if another check has failed. Remove these three
       # continue-on-error lines only on his separate "merge live" to start blocking.
       - name: Install the locked parser without running package scripts
         continue-on-error: true

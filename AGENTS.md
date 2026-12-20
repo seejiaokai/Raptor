@@ -55,12 +55,16 @@ or change anything.**
   to the last, give `exec` the checks as one command. Never take the checks lock by hand. A fanned-out walk
   books browser places and takes no lock (`shipping.md` §The checks, D3994, D4030, D4032).
 - Never edit `.claude/hooks/`, `.claude/settings*.json`, `.claude/skills/`, a reviewer's brief after its run, or
-  this file's limits to get a result accepted. Never weaken a test to pass. Giving a reason never excuses it.
-  Restore any accidental loss. For a justified change that GitHub's test guard flags, give one
-  `Test-change: <file> — <reason>` line per flagged test file in a commit. Readers judge each reason.
-  During the trial the guard only reports. Every closing report must answer every flag and give the trial count
-  before anyone asks for "merge live". Both duties continue until the guard blocks or he drops it
-  (the agent's reading). See [TEST-WEAKEN-GUARD] for the trial and what follows (D4302). Never delete data or history.
+  this file's limits to get a result accepted. Never weaken a test to pass. Giving a reason never excuses it. Restore any accidental loss.
+  For a justified change that GitHub's test guard flags, give one
+  `Test-change: <file> — <reason>` line per flagged test file in a commit. Readers judge each reason
+  and compare the guard's list with the closing report. During the trial the guard only reports.
+  Leave it as built. Every closing report must answer every flag and give the trial count before
+  anyone asks for "merge live". Both duties continue until the guard blocks or he drops it
+  (the agent's reading). See [TEST-WEAKEN-GUARD] for the trial and what follows.
+  Whatever happens to the guard, if a test now expects the opposite of before, say plainly in the
+  closing report what it used to expect and what it expects now. Name his decision that allowed
+  the change. If there is none, ask him before the change goes live (D4303, D4302). Never delete data or history.
 - `reference/` is read-only; `src/engine/` bodies are verbatim ports — a change there is the behaviour change only.
 - A change inside `raptor-port/src` never trims a document (D29).
 
