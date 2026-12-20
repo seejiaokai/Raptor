@@ -943,7 +943,11 @@ export function oilGate(draft: any, prevRow: any, force = false, people?: readon
   // D2195, D762. Any named person's holiday can ask. The first sets the threshold.
   // The window keeps survivors in saved order and appends additions. A swap replaces in place.
   const have = prevRow ? idsOf(prevRow).map(String) : []
-  const next = people && !swap ? have.filter(id => people.includes(id)).concat(people.filter(id => !have.includes(id))) : people
+  const next = people && !swap ? (() => {
+    const selected = new Set(people)
+    const saved = new Set(have)
+    return have.filter(id => selected.has(id)).concat(people.filter(id => !saved.has(id)))
+  })() : people
   const same = prevRow && holds(prevRow, draft.person) && !(next?.length === 1 && !holds(prevRow, next[0]))
   const row = next ? draftImage(prevRow, draft, next) : same ? prevRow : { person: draft.person }
   const plan = oilAskPlan({ ...row, date: n.date, endDate: n.endDate, yr: baseYear(), allday: !!draft.allday, s: n.s, e: n.e })
