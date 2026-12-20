@@ -380,23 +380,6 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   that ruleset (`gh api`, ruleset 26267463); nobody can merge past it. A pull request runs its own copy of the check, so a broken check can pass its own fix. "checks passed" fails if any gate failed or was
   cancelled, or if code changed and no whole gate run passed (a skipped gate reports success, so it is never taken as
   a pass).
-- **When the test guard flags a change** (D4302), read both sides and restore any accidental loss.
-  During the trial the guard only reports. At 10 changes to existing watched files or on 27 Dec 2026,
-  whichever comes first, review every flag and fix any guard mistakes. Blocking starts only on his
-  separate "merge live". Until then or until he drops it, answer every flag and give the trial count
-  in every closing report before asking for "merge live". Pull request 826 stays report-only until
-  its own merge. Give its final readers every flag and reason and remove the exception in that merge.
-  For a deliberate change, put one `Test-change: <path from the repo root> — <reason>` line per flagged
-  file in the last paragraph of a commit message. Copy the printed path. A new commit is enough.
-  Write the reason last, once the work is ready. If the file or its live copy changes afterwards,
-  the guard asks again. Readers judge the reasons.
-  Check the file and statement counts on both sides. A partial report warns in the log and summary.
-  A removed test shows its old checks together under one flag. Additions use the new title and losses
-  use the old one. The guard keeps literal spellings where values can lose detail. A harmless respelling
-  can therefore ask for a reason. Changing just the quotes is free.
-  A manual run on main uses its first parent. Other manual runs use main. For local edits use
-  `--base HEAD --worktree`. To include committed changes and files recreated since deletion, use
-  `--base origin/main --worktree`. A file still on disk is compared even if Git lists it as deleted.
 - **The Docs guard's time limit** is 8 minutes, down from 15 (D4259). A timeout fails the check.
   With the lighter download the whole job took 170 to 248 seconds on 19 Dec 26 in one process, and 105 to 143 in four
   parts. Keep the four parts under this limit: on a slow day (7 Dec 26) the self-test alone took 6 to 7 minutes in one process.

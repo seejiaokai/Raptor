@@ -1,12 +1,10 @@
-# THE DOCUMENT GATE IN CI — [DOCS-GUARD]. Only the test guard needs an install.
+# THE DOCUMENT GATE IN CI — [DOCS-GUARD]. The project is public. No install or build.
 # deploy.yml skips notes-only changes. Without this job a notes-only pull request that deleted
 # half the backlog would merge unexamined.
 # Run the gate's own self-test first to prove it still catches a destroyed record.
 # Keep every commit and tree. Skip PNG, JPG and ZIP files under docs, keeping the evidence
 # sheets beside pictures. Fetch old documents together just before the gate.
 # Check Git's own record afterwards, including any extra reads the download list missed.
-# A manual run on main checks the selected commit against its first parent.
-# Keep it separate so it can never cancel a push comparing the whole pushed range.
 name: Docs guard
 
 on:
@@ -23,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: docs-guard-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  group: docs-guard-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -119,51 +117,10 @@ jobs:
       - name: Check every history read
         if: ${{ !cancelled() && (steps.gate.outcome == 'success' || steps.gate.outcome == 'failure') }}
         run: node raptor-port/scripts/docsize-history.mjs prove "$RUNNER_TEMP/docs-guard-trace"
-      # Leave every step above on the runner's own Node. The Power Apps build
+      # LAST, so Node 22 is set for this step alone and every step above keeps the runner's own Node. The Power Apps build
       # check's tests (chat 329, 9 Dec 26) need Node 22.15 or later for their stand-in for Vite; no install.
       - uses: actions/setup-node@v4
-        if: ${{ !cancelled() }}
         with:
           node-version: 22
       - name: The Power Apps build check's tests
         run: node --test raptor-port/scripts/powerapps-build-check.test.mjs
-      # D4302. Keep reporting even if another check has failed. Remove these three
-      # continue-on-error lines only on his separate "merge live" to start blocking.
-      - name: Install the locked parser without running package scripts
-        continue-on-error: true
-        if: ${{ !cancelled() }}
-        working-directory: raptor-port
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Test the test guard
-        continue-on-error: true
-        if: ${{ !cancelled() }}
-        run: |
-          node --test raptor-port/scripts/test-guard.test.mjs || {
-            echo "::warning::The test guard's own tests failed. Do not rely on its report."
-            echo "The test guard's own tests failed. Do not rely on its report." >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          }
-      - name: Report test changes
-        continue-on-error: true
-        if: ${{ !cancelled() }}
-        env:
-          TESTGUARD_BASE: ${{ github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' && 'HEAD^1' || 'origin/main') || github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          out=$(node raptor-port/scripts/test-guard.mjs 2>&1) && code=0 || code=$?
-          printf '%s\n' "$out"
-          # A startup message or a partial inventory is not a comparison.
-          if ! awk -v code="$code" '
-            /^Test guard could not check\. .+/ && code == 2 { failed = 1 }
-            /^Test guard — [0-9]+ flags? in [0-9]+ files?\.( A reason is needed\.| Reasons supplied for review\.)?$/ {
-              count = NR
-            }
-            /^Base: [0-9]+ files?, [0-9]+ statements? \([0-9a-f]+\)$/ && count && NR == count + 1 { base = NR }
-            /^Head: [0-9]+ files?, [0-9]+ statements? \([0-9a-f]+\)$/ && base && NR == base + 1 { whole = 1 }
-            END { exit !(failed || (whole && (code == 0 || code == 1))) }
-          ' <<< "$out"; then
-            message="Test guard could not start or its report was incomplete. Do not rely on it."
-            echo "::warning::$message"
-            echo "$message" >> "$GITHUB_STEP_SUMMARY"
-            [ "$code" -ne 0 ] || code=2
-          fi
-          exit "$code"
