@@ -919,11 +919,13 @@ function askFiledOil(iids: string[], from: string, to: string): void {
   const mine = new Set(iids)
   // Keep the filing's squadron even if the page changes before the list opens (D2195).
   const unit = WORLD_DOOR ? worldUnit() : pageUnit('own')
-  const open = oilOpenOn(from, to, unit).filter(o => mine.has(o.iid))
+  // D804, D2195. A course can cross a move. Only the list belongs to the filing squadron.
+  const open = oilOpenOn(from, to).filter(o => mine.has(o.iid))
   if (!open.length) return
+  const listed = open.length > 1 ? oilMineOn(from, to, unit).filter(o => mine.has(o.iid)) : []
   const raise = () => {
-    if (open.length > 1 && canEditOwn()) {
-      const days = open.flatMap(o => o.days).sort()
+    if (listed.length > 1 && canEditOwn()) {
+      const days = listed.flatMap(o => o.days).sort()
       setOilList({ from: days[0]!, to: days[days.length - 1]!, name: '', plain: true, unit })
     } else {
       const row = warInputs().find(x => String(x.iid) === open[0]!.iid)

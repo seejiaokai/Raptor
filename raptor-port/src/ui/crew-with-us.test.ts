@@ -2,10 +2,14 @@
 import { expect, it } from 'vitest'
 import { ACCT, PID, SIGN, signInAs, useMsqWorld } from '../test-support/msq-world'
 import { accountByName, addPersonAndAccount, signIn, updateAccount } from '../state/accounts'
-import { notify, switchUnit, loadWeek } from '../state/store'
+import { notify, switchUnit, loadWeek, enterSquadron } from '../state/store'
+import { setGrant } from '../state/units'
+import '../state/sign-more'
+import { isScheduler } from '../engine/people'
+import { setWithUs } from '../engine/roster'
 import { commandStream } from '../command'
-import { getState, setPostOut, worldUnit } from '../leavewar/state/store'
-import { availableFor, dayFacts, postOut, postingHeldNote, runPoOutcomes, archivePerson, restoreArchivedPerson, undoPostOut } from '../leavewar/sync'
+import { getState, setPostIn, setPostOut, worldUnit } from '../leavewar/state/store'
+import { availableFor, dayFacts, postOut, postingHeldNote, runPoOutcomes, archivePerson, restoreArchivedPerson, undoPostOut, withUsOn } from '../leavewar/sync'
 
 import { updatePersonField } from '../state/quals-write'
 import { armSlot, disarmSlot, afterSchedMutate } from '../state/view'
@@ -19,12 +23,12 @@ import { OILLIST, setOilList } from './pops'
 import { INPUTS } from '../engine/inputs'
 import { draftOf, commitInput } from './inputedit'
 import { holdSave, holdLater, holdStands, signPick } from './oilsign'
-import { SCHED, resetSched, signOf, signShown, signPeople, dayPendingItems } from '../engine/publish'
+import { SCHED, SIGN_ROLES, resetSched, signOf, signShown, signPeople, dayPendingItems } from '../engine/publish'
 import { paletteHTML } from '../ui/palette-html'
 
 useMsqWorld()
 
-it('D4247 — a held posting takes him out while sign-in stays open', () => {
+it('D4280 — a held posting takes him out while sign-in stays open', () => {
   const today = '2026-07-15'
   // Kestrel hands over to Osprey, who is then the last admin for the second case.
   for (const [who, outcome] of [['kestrel', 'overseas'], ['osprey', 'delete']] as const) {
@@ -38,7 +42,7 @@ it('D4247 — a held posting takes him out while sign-in stays open', () => {
       included: availableFor(today, [600, 660]).includes(pid),
       done: getState().postOuts[pid]?.poDone,
     })
-    // D4247. Remove other assignments so only the posting can take him out of the free list.
+    // D4280. Remove other assignments so only the posting can take him out of the free list.
     const empty = { ...DAYS[2], waves: [], ground: [], allhands: [], dutywaves: [], sims: {}, notes: [] }
     expect(availByWave(empty).anyWave).toContain(pid)
     const crew = () => {
@@ -83,7 +87,7 @@ it('D4247 — a held posting takes him out while sign-in stays open', () => {
 })
 
 
-it('D308 D2328 D2243 D2245 — live crew, availability and fresh CUR CK choices start on the joining day', () => {
+it('D308 D2328 D2243 D4281 — live crew, availability and fresh CUR CK choices start on the joining day', () => {
   signInAs('saber')
   const join = '2026-07-17'
   const add = (cs: string, ini: string, date = join) => {
@@ -148,7 +152,7 @@ it('D2328 — an armed seat, Personnel and the following week follow the joining
     expect(signPeople(false, null, 1)).toContain(pilot)
   } finally { loadWeek('13/07/2026') }
 })
-it.each(['overseas', 'delete', 'none'] as const)('D4247 — changing and undoing a future %s posting', outcome => {
+it.each(['overseas', 'delete', 'none'] as const)('D4280 — changing and undoing a future %s posting', outcome => {
   signInAs('saber')
   const id = 'rocky'
   const days = () => [3, 4, 5].map(di => puck(id, di))
@@ -161,6 +165,116 @@ it.each(['overseas', 'delete', 'none'] as const)('D4247 — changing and undoing
   expect.soft(days()).toEqual([true, true, false])
   expect(undoPostOut(id)).toBe(true)
   expect(days()).toEqual([true, true, true])
+})
+
+// D4281. Read each box with its own Scheduler requirement, including the own-only CUR CK.
+function offers(id: string, di: number, scheduler: boolean, cur: boolean) {
+  expect(SIGN_ROLES.map(r => r[0])).toEqual(['cur', 'sked', 'plan', 'appr'])
+  for (const [role, label, tick] of SIGN_ROLES) {
+    expect.soft(signPeople(tick, undefined, di).includes(id), label + ' on ' + di).toBe(role === 'cur' ? cur : scheduler)
+  }
+}
+
+it('D4281 — Saber leaves 142 on Friday and cannot sign for either squadron from then', () => {
+  signInAs('saber')
+  expect(isScheduler(PID.saber)).toBe(true)
+  expect(postOut(PID.saber, fri, 'overseas')).toBe(true)
+  for (const unit of ['u142', 'u149']) {
+    enterSquadron(unit)
+    expect(worldUnit()).toBe(unit)
+    offers(PID.saber, 3, true, unit === 'u142')
+    offers(PID.saber, 5, false, false)
+  }
+  // D4281. The engine alone has no posting reader and keeps the old choices.
+  setWithUs(null)
+  try { offers(PID.saber, 5, true, false) } finally { setWithUs(withUsOn) }
+})
+
+it('D4280, D4281 — a last admin whose posting still waits is no longer offered', () => {
+  signInAs('saber')
+  expect(updateAccount(ACCT.hunter, { on: false })).toBeNull()
+  expect(postOut(PID.saber, '2026-07-14', 'overseas')).toBe(true)
+  expect(postingHeldNote(PID.saber)).toMatch(/last admin/)
+  offers(PID.saber, 2, false, false)
+  enterSquadron('u149')
+  offers(PID.saber, 0, true, false)
+  offers(PID.saber, 2, false, false)
+})
+
+it('D4281 — 149 offers a master admin only from his post-in to 142', () => {
+  signInAs('saber')
+  expect(setPostIn(PID.saber, fri)).toBe(true)
+  notify()
+  enterSquadron('u149')
+  offers(PID.saber, 3, false, false)
+  offers(PID.saber, 4, true, false)
+})
+
+it('D4281 — Hunter keeps Plan of 149 but cannot sign after leaving 142', () => {
+  signInAs('saber')
+  expect(setGrant(ACCT.hunter, 'u149', 'admin', PID.hunter).ok).toBe(true)
+  if (!isScheduler(PID.hunter)) expect(updatePersonField(PID.hunter, { tick: 'sched' })).toBeNull()
+  expect(postOut(PID.hunter, fri, 'overseas')).toBe(true)
+  enterSquadron('u149')
+  offers(PID.hunter, 3, true, false)
+  offers(PID.hunter, 5, false, false)
+})
+
+it('D4281 — a posting as SANS keeps him on both schedules for Saturday', () => {
+  signInAs('saber')
+  expect(postOut(PID.saber, fri, 'sans')).toBe(true)
+  offers(PID.saber, 5, true, true)
+  enterSquadron('u149')
+  offers(PID.saber, 5, true, false)
+})
+
+function saturday149() {
+  signInAs('saber')
+  enterSquadron('u149')
+  resetSched()
+  Object.assign(DAYS[5], { waves: [], sims: {}, dutywaves: [], ground: [], notes: [], allhands: [] })
+  afterSchedMutate()
+  offers(PID.saber, 5, true, false)
+}
+
+function leave142() {
+  enterSquadron('u142')
+  expect(postOut(PID.saber, fri, 'overseas')).toBe(true)
+  enterSquadron('u149')
+}
+
+it('D4281 — a signature already given on 149 stays shown and offered after departure', () => {
+  saturday149()
+  for (const role of ['sked', 'plan', 'appr']) expect(signPick(5, role, PID.saber)).toBe('signed')
+  leave142()
+  offers(PID.saber, 5, false, false)
+  for (const role of ['sked', 'plan', 'appr']) {
+    expect(signShown(5)[role]).toBe(PID.saber)
+    expect(signPeople(true, signShown(5)[role], 5)).toContain(PID.saber)
+  }
+})
+
+it.each(['sked', 'plan', 'appr'])('D4281 — a held %s on 149 cannot sign after departure', role => {
+  for (const press of ['Save', 'Later']) {
+    saturday149()
+    const title = 'Saturday duty ' + press
+    const d = draftOf({ person: PID.osprey, type: 'Duty', title, date: 'Jul 18', yr: 2026, allday: true, remarks: '' })
+    expect(commitInput(null, d, [PID.osprey])).toBe(true)
+    const iid = INPUTS.find(r => r.title === title)!.iid
+    expect(signPick(5, role, PID.saber)).toBe('held')
+    const hold = OILLIST!.hold!
+    expect(holdStands(hold, sat, 'u149')).toBe(true)
+    leave142()
+    expect(OILLIST?.hold).toEqual(hold)
+    expect.soft(holdStands(hold, sat, 'u149')).toBe(false)
+    if (press === 'Save') expect(holdSave(hold, sat, 'u149', { [iid]: 'y' })).toBe(true)
+    else holdLater(hold, sat, 'u149')
+    expect(INPUTS.find(r => r.iid === iid)?.oil?.[sat]).toBe(press === 'Save' ? 1 : undefined)
+    expect.soft(signOf(5)[role] || '', press).toBe('')
+    setOilList(null)
+    enterSquadron('u142')
+    expect(undoPostOut(PID.saber)).toBe(true)
+  }
 })
 
 function publish(di: number, all: boolean) {

@@ -16,7 +16,7 @@ import { isPreservedWeek, rowElsewhere } from './weekstash'
 import { standsOn } from './overlay'   // functions only both ways
 import { inputProtected, weekLockReason, anyUnreadableWeek } from './quarantine'   // functions only both ways, so the import loop is safe
 import { rosterIds, dayRuleVals } from './faceattrs'
-import { crewOf, rosterToday, homeUnitOf } from './roster'
+import { crewOf, rosterToday, homeUnitOf, withOwnSquadron } from './roster'
 import { UNIT } from './unitview'
 import { oilEvidence, oilEvidenceKey, oilSignKey, oilKeyNoMem, oilDecisionsKey, oilKeyBeforeStand, oilUpgradeMovedMoney, oilMovedInputsOnly, oilRuleShift, oilShiftKey, oilKeptVals, oilValsSame, oilAnsKept, oilAnsAtSign } from './oilev'
 import { oilRuleValsNow } from './oil'
@@ -1892,8 +1892,7 @@ export function signWords(id:any,di:any){const p=PEOPLE[id]; if(!p)return '';
   const h=homeUnitOf(id,dayIso(CURWEEK,+di)), n=h&&h!==UNIT?SIGN_NUM(h):null;
   return n?p.cs+' · '+n:p.cs;}
 export function signNames(di:any){const g=signAt(di),o:any={};SIGN_ROLES.forEach((r:any)=>{o[r[0]]=signWords(g[r[0]],di);});return o;}
-/* (the reshape plan §19b R8 — D2245: who else a scheduler's box offers, after the day's own people — a Plan holder of the
-   squadron that day and a master admin; handed in by state/sign-more.ts, the engine reading no accounts; unset, none) */
+/* D4281. Accounts supply possible signers from other squadrons. Their own posting dates still apply. */
 let SIGN_MORE:((unit:string,iso:string)=>string[])|null=null;
 export function setSignMore(fn:((unit:string,iso:string)=>string[])|null){SIGN_MORE=fn;}
 /* (core line 4, 22 Nov 26 — his D2160, the transfer: "his … Scheduler tick in the old squadron end[s] on the date". The
@@ -1914,11 +1913,10 @@ export function signPeople(schedOnly:any,keep?:any,di?:any){
   if(keep&&PEOPLE[keep]&&!ids.includes(keep))ids.push(keep);
   const byCs=(a:any,b:any)=>PEOPLE[a].cs.localeCompare(PEOPLE[b].cs);
   ids.sort(byCs);
-  /* …then, in the three boxes needing the Scheduler tick, a Plan holder of the squadron while his Plan holds that day and
-     a master admin, each carrying the tick (D2245) — after the day's own, never in CUR CK */
+  /* D4281. Plan holders and master admins must have the tick and be with their own squadron that day. */
   if(schedOnly&&SIGN_MORE){const own=new Set(ids);
-    /* (each carrying the tick where it was given — his own squadron of that day) */
-    ids.push(...SIGN_MORE(UNIT,iso).filter((id:any)=>!own.has(id)&&PEOPLE[id]&&!PEOPLE[id].special&&!PEOPLE[id].archived&&!PEOPLE[id].deleted&&tickAt(id,homeUnitOf(id,iso),iso))
+    ids.push(...SIGN_MORE(UNIT,iso).filter((id:any)=>!own.has(id)&&PEOPLE[id]&&!PEOPLE[id].special&&!PEOPLE[id].archived&&!PEOPLE[id].deleted)
+      .filter((id:any)=>{const home=homeUnitOf(id,iso);return tickAt(id,home,iso)&&withOwnSquadron(id,home,iso);})
       .filter((id:any,i:number,a:any[])=>a.indexOf(id)===i).sort(byCs));}
   return ids;
 }

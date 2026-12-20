@@ -1,10 +1,10 @@
-/* WHO ELSE THE SCHEDULER'S SIGN-OFF BOXES OFFER (the reshape plan §19b R8 — his D2245, 21 Nov 26: "As recommended").
+/* WHO ELSE THE SCHEDULER'S SIGN-OFF BOXES OFFER (D4281).
    SKED CK, PLANNED BY and APPROVED BY — the three boxes that need the Scheduler tick — offer, AFTER that day's own people
    (engine/publish.ts signPeople, D2243 Q2), an admin holding Plan of the squadron while his Plan holds that day, and a
    master admin, each carrying the Scheduler tick. Plan gives full access as the squadron's own admins have, its
    schedule and publishing included (D2201, D2211), so a Plan holder who plans and publishes 149's day can sign it; a
-   master admin acts as an admin of every squadron (D2191) — offered always (the agent's reading of D2245). CUR CK stays
-   the day's own people. A View holder is never offered.
+   master admin acts as an admin of every squadron (D2191). Both must be with their own squadron on the day signed.
+   CUR CK stays the day's own people. A View holder is never offered.
 
    The engine does not read accounts, so the answer is handed to it here, as this module loads (the way state/units.ts
    hands it the home handle): every person this module names, the engine keeps only those carrying the Scheduler tick,

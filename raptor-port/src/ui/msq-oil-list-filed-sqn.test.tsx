@@ -7,13 +7,13 @@ import { idsOf, INPUTS } from '../engine/inputs'
 import { settleWorld } from '../test-support/world'
 import { OilDayList } from '../ui/OilDayList'
 import { oilOpenOn, setWarWorldDoor } from '../leavewar/sync'
-import { ACCT, PID, signInAs, useMsqWorld } from '../test-support/msq-world'
+import { ACCT, PID, acrossMove, on, signInAs, useMsqWorld } from '../test-support/msq-world'
 import { fileStraight, holidayAdd, worldUnit } from '../leavewar/state/store'
 import { enterSquadron, notify } from '../state/store'
 import { setGrant } from '../state/units'
 import { NOTICES, noticeLive, noticeSpan } from '../state/notices'
 import { commitInput, draftOf } from '../ui/inputedit'
-import { OILLIST, OILASK, setOilList } from '../ui/pops'
+import { OILLIST, OILASK, INPEDIT, setOilAsk, setOilList } from '../ui/pops'
 import { globalUndo, globalRedo } from '../undo'
 
 useMsqWorld()
@@ -45,6 +45,27 @@ it('D782 — with one shared war a group filing names the page, a member gets hi
   expect(OILASK).toBe(INPUTS.find(r => idsOf(r).includes(PID.ranger))?.iid)
   expect(OILASK).toBeTruthy()
   expect(OILLIST).toBeNull()
+})
+
+it('D804, D2195 — a course filed across a move asks about the new squadron’s Saturday', () => {
+  on(17)
+  signInAs('saber')
+  // D2243. Separate wars split a filing at the move. A shared war files the whole course.
+  setWarWorldDoor(null)
+  INPUTS.length = 0
+  settleWorld()
+  const personId = PID.ranger
+  const { before, moveDay } = acrossMove(personId, 'u142', 'u149')
+  setOilList(null)
+  setOilAsk(null)
+  expect(fileStraight([before, moveDay].map(date => ({ personId, date })), 'CSE').done).toBe(2)
+  expect(INPUTS).toHaveLength(1)
+  const iid = INPUTS[0]!.iid
+  expect(oilOpenOn(before, moveDay, 'u142')).toEqual([])
+  expect(oilOpenOn(before, moveDay, 'u149')).toMatchObject([{ iid, days: [moveDay] }])
+  expect(OILLIST).toBeNull()
+  expect.soft(OILASK).toBe(iid)
+  expect(INPEDIT).toMatchObject({ iid })
 })
 
 async function press(id: string) {
