@@ -55,8 +55,10 @@ or change anything.**
   to the last, give `exec` the checks as one command. Never take the checks lock by hand. A fanned-out walk
   books browser places and takes no lock (`shipping.md` §The checks, D3994, D4030, D4032).
 - Never edit `.claude/hooks/`, `.claude/settings*.json`, `.claude/skills/`, a reviewer's brief after its run, or
-  this file's limits to get a result accepted. Never weaken a test to pass. If you remove or soften a check on purpose,
-  give the reason in a `Test-change:` line in the commit (D4300). Never delete data or history.
+  this file's limits to get a result accepted. Never weaken a test to pass. Restore any accidental loss. For a deliberate change,
+  give one `Test-change: <file> — <reason>` line per flagged test file in a commit.
+  During the trial answer every flag and give the trial count in the closing report
+  before asking for "merge live" (D4302, D4300). Never delete data or history.
 - `reference/` is read-only; `src/engine/` bodies are verbatim ports — a change there is the behaviour change only.
 - A change inside `raptor-port/src` never trims a document (D29).
 
