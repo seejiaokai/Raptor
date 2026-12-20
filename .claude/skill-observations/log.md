@@ -923,3 +923,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** The first harness wrote its extra record beside the app's save, not inside it, and stood a cheap checksum in for the real digest, so the cost would have read low and a slow design could have passed. A fresh reader of the workload found it before any figure was used. The first run was left holding the shared PC for 17 minutes after its figures were already known to be unusable, until another chat asked. The next run spent its whole one-minute limit setting up.
 **Suggested improvement:** Add a short "measurements" check: the stand-in goes through the same path, at the same moment, with the real costly function; two no-change controls give the noise; setup is kept and timed apart from the rounds; a fresh reader judges the workload before the first long run; a run whose figures will not be used is stopped at once.
 **Principle:** A measurement is read for what would make it flattering before it is run, and a run nobody will use is not left running.
+
+### Observation 1591: A work order for a pure function asks for deliberate breaks, not only for cases
+
+**Status:** OPEN
+**Date:** 2026-12-20
+**Session context:** [DRAFT-COUNT-HANDOVER] step 1, the unit function (chat 501); numbered past every open branch's log
+**Skill:** writing-plans
+**Type:** open-source
+**Phase/Area:** the tests a work order asks for, and preparing copies for blind readers
+
+**Issue:** The order listed every case and an invariant, and the builder met them all, yet two blind readers then broke copies of the function about 65 ways and some 39 passed every test: the coverage test asked that each address have an answer, never the right one, and where a line points was hardly asserted. Three more faults came from ties (equal choices settled by hidden ids or by walk order), which no listed case named. Making the readers' four copies also took over two minutes, because each carried thousands of old walk scripts no reader needed.
+**Suggested improvement:** In the order for a function others will count on, add: a hand-written table of expected answers; every returned field asserted once per kind of result; a list of deliberate breaks the builder must show are caught; for each "choose one of several equal" step, the rule for the tie and a test that the answer is the same both ways and under shuffled ids. For blind copies, leave out folders of old scripts and pictures.
+**Principle:** A test suite is judged by what it catches when the code is wrong; ask for that proof in the order, not in the review.
