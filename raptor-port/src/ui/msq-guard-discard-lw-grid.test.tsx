@@ -8,7 +8,9 @@
    on another day … asks, right under … the day". The card hangs from the day (the `td`, never the box inside it — F4).
    Keep editing: nothing closes, nothing opens. Discard: the panel closed by its own close, then the day pressed as that click
    would have — its window opens, as today (F3: "Discard does what that click does today" — the builder's choice, put to him in the G1-6a report). */
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { activeEnvelope, setConflictChecker } from '../command'
+import { tapClock } from '../leavewar/ui/secondtap'
 import { useState, type ReactNode } from 'react'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { DiscardCard } from './DiscardCard'
@@ -148,6 +150,43 @@ describe('G1-6a (1) — "Selected days", a click on another day (the second chec
     await click(tid('sel-portion-am'), 'AM')
   }
   const chip = () => click(tid('open-chip'), 'Open for bidding')
+  it.each(['day', 'day after Discard', 'Open for bidding', 'Open for bidding after Discard'])(
+    'N17 N19 D4276 %s opens only on the second press', async way => {
+      const grid = way.startsWith('day'), ask = way.endsWith('Discard')
+      expect(setCell(P, D1, 'LL')).toBe(true)
+      selected(true)
+      await twoBoxes()
+      if (ask) {
+        await click(tid('select-sheet')!.querySelector('.bp-grant'), 'Grant OIL')
+        await type('sel-oil-why', 'Extra shift')
+      }
+      const before = stored()
+      let attempts = 0
+      setConflictChecker(() => {
+        if (activeEnvelope()?.type !== 'lw.reqmeta') return null
+        attempts++
+        return 'conflict'
+      })
+      const clock = vi.spyOn(tapClock, 'now').mockReturnValue(0)
+      const go = async () => {
+        if (grid) await click(day().firstElementChild, 'the day')
+        else await chip()
+        if (ask) await click(tid('discard-go'), 'Discard')
+      }
+      try {
+        await go()
+        expect([closed, opened, !!tid('open-dates')]).toEqual([0, [], false])
+        expect(tid('sel-blocked')?.textContent).toContain(grid ? 'Tap the day again' : 'Tap Open for bidding again')
+        expect(tid('sel-remarks')).toHaveProperty('value', 'Family trip')
+        expect(attempts).toBe(1)
+        clock.mockReturnValue(600)
+        await go()
+        expect([closed, opened, !!tid('open-dates')]).toEqual([1, grid ? ['ranger-16'] : [], !grid])
+        expect(attempts).toBe(1)
+        expect(stored()).toBe(before)
+      } finally { clock.mockRestore(); setConflictChecker(null) }
+    })
+
   it('T-B11 D4274 saves to the bid and closes once before opening bidding', async () => {
     expect(setCell(P, D1, 'LL')).toBe(true)
     selected(true)

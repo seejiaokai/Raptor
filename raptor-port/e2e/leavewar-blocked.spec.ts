@@ -1,4 +1,4 @@
-// D4271–4, D4276. The host runs both Leave War projects. The cross cases require stage C.
+// D4271–4, D4276. The host runs both Leave War projects.
 import { existsSync } from 'node:fs'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { gridAtRest } from './app'
@@ -205,6 +205,7 @@ for (const short of [false, true]) for (const [id, command, picture] of routes) 
     }
     if (id === 'cancel') {
       await expect(control(page, 'remarks')).toHaveValue('Family trip')
+      await page.clock.fastForward(600)
       await button.click()
       await expect(sheet(page)).toBeHidden()
       await pick(page, person)
@@ -212,6 +213,24 @@ for (const short of [false, true]) for (const [id, command, picture] of routes) 
     }
   })
 }
+
+test('D4276 Escape keeps refused words until a second press', async ({ page, isMobile }) => {
+  await start(page, isMobile ? 'phone' : 'desktop')
+  const person = 'rocky'
+  await page.evaluate(p => (window as unknown as Bridge).lwTypeBalance(p, 'LVE', 20), person)
+  await pick(page, person)
+  await pending(page, person)
+  await control(page, 'remarks').fill('Family trip')
+  await page.evaluate(() => (window as unknown as Bridge).lwRefuseNext('lw.reqmeta'))
+  await page.keyboard.press('Escape')
+  await expect(control(page, 'blocked')).toContainText('Press Escape again to close without saving it.')
+  await expect(control(page, 'remarks')).toHaveValue('Family trip')
+  await page.clock.fastForward(600)
+  await page.keyboard.press('Escape')
+  await expect(sheet(page)).toBeHidden()
+  await pick(page, person)
+  await expect(control(page, 'remarks')).toHaveValue('Trip')
+})
 
 test('last picked row gains only the missing scroll room and releases it on close', async ({ page, isMobile }) => {
   await start(page, isMobile ? 'phone' : 'desktop')

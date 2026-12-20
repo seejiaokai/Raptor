@@ -1,5 +1,13 @@
 # The file map — where each source file lives and what it does
 
+20 Dec 26 on `claude/msq-guard-491` (chat 491, [LW-UNDO-LANDING-GAPS], D4276).
+`src/state/guard.ts` names the exit for one close. In `src/leavewar/ui/`, `SelectSheet.tsx` remembers the refusal
+and times a second press with `secondtap.ts`. It shows `blockedwords.ts`’s reason in `BlockedNote.tsx` or as a
+passing note when the window goes. `Sheet.tsx` checks the answer before a day opens. `Chrome.tsx` identifies
+View for `sheetask.ts`, which also handles links, Create and Open for bidding. `src/ui/logout.ts` stops before
+ending the session. Tests in `dragblocked.test.tsx`, `msq-guard-discard-lw-grid.test.tsx`,
+`msq-guard-discard-warswitch.test.tsx`, `msq-guard-logout.test.tsx` and `e2e/leavewar-blocked.spec.ts`.
+
 20 Dec 26 on `claude/msq-guard-490` (chat 490, [LW-UNDO-LANDING-GAPS], D4271–4, D4276).
 In `src/leavewar/`, `inputgate.ts` supplies clash facts to `ui/blockedwords.ts`. `ui/SelectSheet.tsx` checks which
 entries survived a posting, holds the pressed row through `ui/keepbelow.ts` and shares last-row scroll room with

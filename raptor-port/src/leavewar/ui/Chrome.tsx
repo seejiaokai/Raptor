@@ -232,7 +232,7 @@ export function Topbar() {
         onChange={e => {
           const to = e.target.value
           if (to === NEW_PERIOD) setMaking(true)
-          else askWarSwitch({ differs: to !== period.id, at: e.currentTarget, still: () => getState().wars.some(w => w.period.id === to) }, () => {
+          else askWarSwitch({ differs: to !== period.id, way: 'period', at: e.currentTarget, still: () => getState().wars.some(w => w.period.id === to) }, () => {
             // A quiet switch must retire the old dates too, just like Undo (D4005).
             if (to !== getState().period.id && closeWarWork()) selectWar(to)
           })

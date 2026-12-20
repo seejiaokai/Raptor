@@ -13062,6 +13062,21 @@ Its open day is its own listener set — opening, stepping, or a bid placed with
 - **The drag window's remarks (D1347, D1362):** over one man's separate entries with different remarks, a grey line each
   ("“Wedding” · 9–10 Feb") above an empty box; an entry with none is not listed; over one entry the box opens with its
   words. `dragremarks.test.tsx`.
+- **Selected days, a refused press (D4271–4, D4276).** A final refusal leaves the draft in the window.
+  One grey “Blocked:” note stands just above the row pressed. It names the week if its saved copy could
+  not be read. Delete asks above its buttons and takes a second press only after half a second. A blocked
+  Delete goes back to plain Delete. A posting that went through stands even if its separate remark did
+  not save. The note says to try ✕ if an entry remains, or to copy the words before closing if none does.
+- **When saving on close is refused (D4240, D4276).** The note stands above the title. The window keeps
+  the words and says which press will go ahead without them. ✕, Escape, a day, a change of period, Create,
+  an admin’s Open for bidding and Logout all wait. View names the period choice. The bell, Approvals, a
+  clash and the schedule name a link instead. A second press of the same exit after half a second goes
+  ahead without another save. Holding a key does not count. Editing, another press inside the window or
+  leaving the page cancels that second press. Another exit tries the save itself.
+  When the grid is hidden or Create is in front, a passing note also gives the instruction. Logout stops
+  before ending the session or sending queued saves. The usual Discard question for other work still
+  comes before the Tracker’s question. A squadron switch, member view or replacement drag goes ahead
+  at once with one passing warning if the words could not be saved.
 - **The Inputs window (D1368, D1369, D1373):** an Other asks "Goes to" — Ground Programme (amber) or Unavailable (red),
   the picked one solid with dark words, ordinary letters, 36 tall, a grey line under it; an Attach asks "To". A course and
   an Attach are filed under Unavailable by themselves (D1372, D1374). On the schedule every commitment offers "→ Ground ·

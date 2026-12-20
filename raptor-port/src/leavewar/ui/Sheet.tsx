@@ -12,11 +12,11 @@
 // the grid, and the manning counts behind an open sheet are exactly what
 // somebody is reading while they decide.
 
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { createPortal, flushSync } from 'react-dom'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import './bidpicker.css'
 import { setWarWindowsProbe, warWindowGone, subscribeBands, warBand } from '../../state/typing-hold'
-import { setWarSheetsProbe, type FormCount, type WarSheet } from '../../state/guard'
+import { setWarSheetsProbe, whileLeavingBy, type FormCount, type WarSheet } from '../../state/guard'
 import { MoveBandView } from '../../ui/MoveBand'
 import { holdReadOnly } from '../../ui/heldro'
 import { followVisible } from '../../ui/vvfollow'
@@ -24,7 +24,7 @@ import { holdPageScroll } from '../../ui/floatwin'
 import { screenBox } from '../../ui/kbscroll'
 import { topSheet } from '../../ui/sheetfocus'
 import { usePhone } from './phone'
-import { askSheet, blurIn, gridDay, pressAgain, sheetCountAsks, tappedControl } from './sheetask'
+import { askSheet, blurIn, closeForDay, gridDay, pressAgain, sheetCountAsks, tappedControl } from './sheetask'
 
 /* THE PAGE STAYS FULLY SCROLLABLE UNDER A SHEET (owner, 28 Aug 26 — "enable
    me to still scroll up and down when this window is opened … on the desktop
@@ -480,6 +480,42 @@ export function SheetX({ testid, label, glyph = '✕' }: { testid: string; label
   )
 }
 
+// D3613, D4276. Catch a day on the grid itself, after the document has swallowed
+// a drag's trailing click but before the day's own handler can open anything.
+function useGridDayClose(
+  modal: boolean, closeMayStay: boolean, panelRef: RefObject<HTMLElement | null>,
+  countRef: RefObject<FormCount | null>, closeRef: RefObject<WarSheet['close']>,
+) {
+  useLayoutEffect(() => {
+    if (modal) return
+    const grid = document.querySelector<HTMLElement>('.mx-wrap')
+    if (!grid) return
+    /* (the day pressed again after Discard passes untouched, whatever the close left on the page) */
+    let passing = false
+    const onClick = (e: MouseEvent) => {
+      const day = gridDay(e.target)
+      const panel = panelRef.current
+      if (passing || !day || !panel) return
+      blurIn(panel)
+      // Required keeps its usual bubble listener below the question threshold.
+      if (!sheetCountAsks(countRef.current)) {
+        if (closeMayStay && !closeForDay(closeRef.current)) { e.stopPropagation(); e.preventDefault() }
+        return
+      }
+      e.stopPropagation()
+      e.preventDefault()
+      void askSheet(panel, day, countRef.current).then(go => {
+        if (!go || !closeForDay(closeRef.current)) return
+        /* (the one helper the OIL tracker's click-away shares — G1-fix2 item 4, sheetask.ts pressAgain: a day is pressed
+           itself, as before, and nothing once it has left the page) */
+        pressAgain(day, on => { passing = on })
+      })
+    }
+    grid.addEventListener('click', onClick, true)
+    return () => grid.removeEventListener('click', onClick, true)
+  }, [modal, panelRef, closeMayStay, countRef, closeRef])
+}
+
 export function Sheet({
   testid,
   label,
@@ -494,11 +530,14 @@ export function Sheet({
   lost,
   goesAt,
   closeOnSignOut,
+  closeMayStay = false,
   children,
 }: {
   testid: string
   label: string
-  onClose: () => void
+  onClose: WarSheet['close']
+  /** D4276. Only Selected days can answer false and keep the day behind it shut. */
+  closeMayStay?: boolean
   /** A read-only info sheet (a figure breakdown, a person's figures) — drawn
    *  narrower and tighter, since its rows are read, not tapped (owner,
    *  28 Aug 26: "make all the window smaller … theres alot of empty space"). */
@@ -565,7 +604,8 @@ export function Sheet({
   /* LEAVING BY A WAY OUT THAT ASKS (G1-6a, above): `how` the way, `at` the control the card hangs from (none: the window's
      own ✕), `close` what Discard runs — the window's own close of the moment. The box holding the keys left first at a
      press, never at Escape; then the count, as that left it */
-  const leave = (how: 'x' | 'tap' | 'esc', at: HTMLElement | null, close: () => void = () => closeRef.current()) => {
+  const leave = (how: 'x' | 'tap' | 'esc', at: HTMLElement | null, close: () => void = () =>
+    whileLeavingBy(how === 'esc' ? 'esc' : 'x', () => closeRef.current())) => {
     const panel = panelRef.current
     if (how !== 'esc') blurIn(panel)
     if (!panel || !sheetCountAsks(countRef.current)) { close(); return }
@@ -668,6 +708,7 @@ export function Sheet({
          would ask again and the card jump to the ✕. The card answers it (Keep editing) */
       if (document.querySelector('.askcard')) return
       e.stopPropagation()
+      if (closeMayStay && e.repeat) return
       /* Escape asks as the ✕ does (his D3413 140 A), the card from the ✕ — where it hangs at a key that
          presses no control is not in his words (READING D1628; told to him on card 154 part 1) — and leaves no box
          first: Escape abandons (the first check's F1) */
@@ -675,7 +716,7 @@ export function Sheet({
     }
     document.addEventListener('keydown', esc, true)
     return () => document.removeEventListener('keydown', esc, true)
-  }, [panelRef])
+  }, [panelRef, closeMayStay])
   /* TAB STAYS IN THE SHEET (the absence-record re-test, W5-F3, 26 Sep 26 — found by the orders walker). The scrim
      keeps a MOUSE off the war behind an open sheet; the keyboard was never held — Tab walked out to the Period picker,
      Stage advance and the rest, and a war switched there left this sheet open and live, its next bid landing in the war
@@ -725,40 +766,7 @@ export function Sheet({
      AND OVER THE WAR'S OWN NON-BLOCKING PANEL (M1's walk, S29): with a drag-selected block's panel up, the "Open for
      bidding" window (a blocking sheet, opened from the chip above the grid) came up at the panel's own layer, under it,
      unseen - the chip seemed to do nothing, and the panel took the presses meant for the window's months. */
-  /* A WINDOW THAT DOES NOT BLOCK, AND A CLICK ON A GRID DAY (G1-6a — the second check's F3; his D3613 121 A; card 154 part 1,
-     "a tap on another day … asks, right under … the day"). The panel for picked days and the Required panel leave the grid
-     working (D641), and a plain click on a day closes them and opens that day (gridclick.ts — a listener on the document's
-     way back up, after the day has already opened). Where the panel's count asks, the click is asked on its way DOWN, on the
-     grid's own element (below the document, so a drag's own trailing click, swallowed at the document — select.ts — never
-     reaches it): the click held, the card from the day. Keep editing: nothing closes, nothing opens. Discard: the panel
-     closed by its own close, committed at once, then the day pressed as that click would have — its window opens, as today.
-     Fewer boxes: nothing held, the bubble listener closes it as today. A layout effect: gone in the same commit as the panel,
-     so the day pressed after Discard is never caught here again */
-  useLayoutEffect(() => {
-    if (modal) return
-    const grid = document.querySelector<HTMLElement>('.mx-wrap')
-    if (!grid) return
-    /* (the day pressed again after Discard passes untouched, whatever the close left on the page) */
-    let passing = false
-    const onClick = (e: MouseEvent) => {
-      const day = gridDay(e.target)
-      const panel = panelRef.current
-      if (passing || !day || !panel) return
-      blurIn(panel)
-      if (!sheetCountAsks(countRef.current)) return
-      e.stopPropagation()
-      e.preventDefault()
-      void askSheet(panel, day, countRef.current).then(go => {
-        if (!go) return
-        flushSync(() => closeRef.current())
-        /* (the one helper the OIL tracker's click-away shares — G1-fix2 item 4, sheetask.ts pressAgain: a day is pressed
-           itself, as before, and nothing once it has left the page) */
-        pressAgain(day, on => { passing = on })
-      })
-    }
-    grid.addEventListener('click', onClick, true)
-    return () => grid.removeEventListener('click', onClick, true)
-  }, [modal, panelRef])
+  useGridDayClose(modal, closeMayStay, panelRef, countRef, closeRef)
   const over = raised || (modal && typeof document !== 'undefined' && !!document.querySelector('.floatwin, .bidsheet.nonmodal'))
   return (
     <>

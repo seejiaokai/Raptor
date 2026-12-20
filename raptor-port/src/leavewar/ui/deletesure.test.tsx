@@ -24,6 +24,7 @@ describe('the asking Delete (D1395 C)', () => {
     // Inside #page-leavewar's wrapper since [LW-BIDPICKER-CSS-INSIDE] (14 Nov 26): the wrap is lowered with :where() so
     // the nowrap of `.bp-acts > .dchip` still wins where it did before the move — the same look, the same rule.
     expect(css).toMatch(/:where\(\.bidsheet \.dchip\.del\.armed\) \{[^}]*white-space: normal/)
-    expect(css).toMatch(/\.bidsheet \.dchip\.del\.armed \.del-l \{ display: block; \}/)
+    // (the rule may be shared: since D4272 the several-days window's held Delete stands beside it, in the one list)
+    expect(css).toMatch(/\n\.bidsheet \.dchip\.del\.armed \.del-l(?:, [^{}]+)? \{ display: block; \}/)
   })
 })

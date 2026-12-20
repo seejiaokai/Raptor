@@ -23,8 +23,8 @@
 // IT DOES NOT BLOCK THE GRID (owner, D642, 7 Oct 26 — brought into line with D641's windows): `Sheet`'s
 // `modal={false}` form. No veil, a press outside does not close it, the grid behind it works. While it is up a NEW
 // drag on the grid replaces what it acts on (Matrix keys this sheet by its selection, so it starts afresh); a plain
-// click on a cell opens that cell's own sheet and closes this one (`useCloseOnCellClick`); its ✕ and Escape close
-// it. Move is unchanged: it closes the sheet and hands the block to the grid's move mode, where an empty tap outside
+// click on a cell closes this panel before opening the day. As at ✕ and Escape, a refused save now waits
+// for a second press (D4276). Move hands the block to the grid's move mode, where an empty tap outside
 // still cancels the MOVE (D262) — that is the move, not this panel. The war's other windows keep blocking
 // (`OUTSTANDING.md` `[LW-WINDOWS-NONBLOCKING]`).
 
@@ -46,7 +46,8 @@ import { awardsClause } from './awardwords'
 import { skipWhy } from './bidskip'
 import { belowZeroAsk, goesBelow, type BalanceAfter, type BelowZero } from './belowzero'
 import { Sheet, SheetX } from './Sheet'
-import type { FormCount } from '../../state/guard'
+import { leavingBy, whileLeavingBy, type FormCount, type WayOut } from '../../state/guard'
+import { HOOKS } from '../../engine/hooks'
 import { changedBoxes } from './sheetcount'
 import { DateBox } from '../../ui/DateBox'
 import { AskCard } from '../../ui/AskCard'
@@ -76,7 +77,7 @@ import { SECOND_TAP_MS, tapClock } from './secondtap'
 import { BlockedNote } from './BlockedNote'
 import { blockedWords, hearing, unreadableWeekOf, type BlockedFacts, type Refusal } from './blockedwords'
 
-type Slot = 'acts' | 'leave' | 'oil' | 'post'
+type Slot = 'head' | 'acts' | 'leave' | 'oil' | 'post'
 const pressedRows = {
   acts: '.bp-acts', leave: '[aria-label="Which leave"]', extra: '.bp-extra', oil: '.oil-amount', post: '.po-foot',
 }
@@ -207,7 +208,8 @@ export function SelectSheet({
   /* [LW-ARMS-PAGE-LEAVE-REST] (27 Oct 26): every armed second tap here is taken back when the Leave War leaves the screen — the
        page is kept mounted, so the question could wait across a page switch for a tap from someone who no longer knows it
        was the second (the reason the posting doors' asks are taken back too, D1102) */
-  useEffect(() => subLwScreen(() => { if (!isLwOnScreen()) { setBlocked(null); setDelArmed(false); setConfirmDel(false); confirming.current = null; setNote('') } }), [])   /* the words too (the code read's F2) */
+  const told = useRef<{ way: WayOut; key: string; at: number } | null>(null)
+  useEffect(() => subLwScreen(() => { if (!isLwOnScreen()) { told.current = null; setBlocked(null); setDelArmed(false); setConfirmDel(false); confirming.current = null; setNote('') } }), [])
   /* POST IN, dated from the drag's first day as Post out is ([LW-DRAG-MORE-MENU], his report of 26 Oct 26) */
   const [piOpen, setPiOpen] = useState(false)
   const [piDate, setPiDate] = useState(sel.from)
@@ -222,25 +224,49 @@ export function SelectSheet({
   const [oilErr, setOilErr] = useState('')
   const [blocked, setBlocked] = useState<{ at: Slot; text: string; held: boolean } | null>(null)
   const head = useRef<HTMLDivElement>(null)
+  // D4276. An intervening press cancels the second press, even on controls that
+  // leave the note in place. Holding Enter on a button is still the first press.
+  useEffect(() => {
+    const panel = head.current?.closest('.bidsheet')
+    const pressed = (event: Event) => {
+      if (event.target instanceof Element && !event.target.closest('[data-sheet-x]')) told.current = null
+    }
+    const held = (event: KeyboardEvent) => {
+      if (told.current && event.repeat && event.key === 'Enter' && event.target instanceof Element && event.target.closest('button')) {
+        event.preventDefault()
+      }
+    }
+    panel?.addEventListener('click', pressed, true)
+    document.addEventListener('keydown', held, true)
+    return () => {
+      panel?.removeEventListener('click', pressed, true)
+      document.removeEventListener('keydown', held, true)
+    }
+  }, [])
   const begin = (at?: keyof typeof pressedRows) => {
+    told.current = null
     holdRow(at ? head.current?.closest('.bidsheet')?.querySelector<HTMLElement>(pressedRows[at]) ?? null : null)
     setBlocked(null)
     setOilErr('')
     setNote('')
     setConfirmDel(false)
   }
+  const refusalText = (at: Slot, refusal: Refusal, more: Partial<BlockedFacts>) => {
+    const week = refusal.heard.some(([, kind]) => kind === 'blocked')
+      ? unreadableWeekOf(sel.cells.map(c => c.date)) : null
+    return blockedWords(refusal, {
+      span, several: nPeople > 1, admin: role === 'admin', canPickDay: at === 'leave',
+      week: week && compactSpan(week, week), ...more,
+    })
+  }
   const sayBlocked = (at: Slot, refusal: Refusal, more: Partial<BlockedFacts> = {}, held = false) => {
     confirming.current = null
     setConfirmDel(false)
     setNote('')
     setOilErr('')
-    const week = refusal.heard.some(([, kind]) => kind === 'blocked')
-      ? unreadableWeekOf(sel.cells.map(c => c.date)) : null
-    const text = blockedWords(refusal, {
-      span, several: nPeople > 1, admin: role === 'admin', canPickDay: at === 'leave',
-      week: week && compactSpan(week, week), ...more,
-    })
+    const text = refusalText(at, refusal, more)
     setBlocked({ at, text, held })
+    return text
   }
   const blockedAt = (at: Slot) => blocked?.at === at && <BlockedNote text={blocked.text} testid="sel-blocked" />
   const blockedRow = (at: Slot) => blocked?.at === at && <div className="bidsheet-row">{blockedAt(at)}</div>
@@ -337,7 +363,7 @@ export function SelectSheet({
     return { ...words, remarks: now.length === 1 && !now[0]!.refused ? now[0]!.remark : '' }
   }
   /* a tap on a grid day closes it — keeping the typed words, as ✕ and Escape do (`closeKeeping`, below) */
-  useCloseOnCellClick(() => closeKeeping())
+  useCloseOnCellClick(() => whileLeavingBy('day', closeKeeping))
 
   const nPeople = sel.people.length
   const nDays = new Set(sel.cells.map(c => c.date)).size
@@ -519,26 +545,53 @@ export function SelectSheet({
     remember(c)
     return { saved: true }
   }
+  const unsaved = () => {
+    const c = carried()
+    return c.till === undefined && !c.docs.length ? 'remark' : 'changes'
+  }
   const finishPosting = (direction: 'in' | 'out', date: string) => {
     const w = saveWords()
     if (w.saved) return onDone(true)
     // D3613. The posting itself is already saved. Its date and outcome must not
     // ask him to discard them when he follows the instruction to retry the words.
     setSavedPosting(prev => direction === 'in' ? { ...prev, piDate: date } : { ...prev, poDate: date, poOutcome })
-    const c = carried()
     // Re-read after the posting and the failed metadata command's rollback. A Delete
     // may leave just the earlier days, or none. Show the draft itself if he must copy it.
     const canRetry = wordsKeptOn(sel.cells)
     if (!canRetry) { setPoOpen(false); setPiOpen(false) }
     sayBlocked('post', w, {
-      remark: c.till === undefined && !c.docs.length ? 'remark' : 'changes',
+      remark: unsaved(),
       posting: { who, direction, date: compactSpan(date, date), canRetry },
     })
   }
-  if (flushRef) flushRef.current = saveWords
-  const closeKeeping = () => {
-    saveWords()
+  // A new drag or a squadron change cannot wait. The command's own warning was
+  // held by asked(), so give its reason once where it can still be seen.
+  const flushWords = () => {
+    told.current = null
+    const w = saveWords()
+    if (!w.saved) HOOKS.toast(refusalText('head', w, { remark: unsaved() }), 'blocked')
+  }
+  if (flushRef) flushRef.current = flushWords
+  const closeKeeping = (): boolean => {
+    const way = leavingBy()
+    if (!way) { flushWords(); onClose(); return true }
+    const key = JSON.stringify(carried())
+    const last = told.current
+    if (last && last.way === way && last.key === key) {
+      if (tapClock.now() - last.at < SECOND_TAP_MS) return false
+    } else {
+      const w = saveWords()
+      if (!w.saved) {
+        holdRow(head.current)
+        told.current = { way, key, at: tapClock.now() }
+        const text = sayBlocked('head', w, { remark: unsaved(), again: way })
+        if (!isLwOnScreen() || way === 'create') HOOKS.toast(text, 'blocked')
+        return false
+      }
+    }
+    told.current = null
     onClose()
+    return true
   }
 
   /* THE RULES' REASONS, EACH A SENTENCE OF ITS OWN (the fixes' round 3, R3-4): run together they read as one; and the door's
@@ -652,7 +705,8 @@ export function SelectSheet({
     /* its spoken name follows what it is — "Post out" / "Post in" while a posting (chat 197, the fresh Opus read's 4) */
     /* (`goesAt`: every applied Undo or Redo drops the picked days, so the Undo's question asks about this panel — G1-4, his
        D3413: an Undo or Redo that would close the form asks first; drawn for this panel on card 154 part 1) */
-    <Sheet testid="select-sheet" label={posting ?? 'Selected days'} onClose={closeKeeping} modal={false} count={count} lost={lost} goesAt="restore" closeOnSignOut>
+    <Sheet testid="select-sheet" label={posting ?? 'Selected days'} onClose={closeKeeping} closeMayStay modal={false} count={count} lost={lost} goesAt="restore" closeOnSignOut>
+      {blockedRow('head')}
       <div className="bidsheet-hd" ref={head}>
         <span className="who" data-testid="sel-who">{who}</span>
         {posting ? <PostAct act={posting} testid="sel-po-title" />
@@ -702,7 +756,7 @@ export function SelectSheet({
           )}
           {/* Matrix also retires the posting controls when the person has gone. */}
           {blockedRow('post')}
-          {nPeople === 1 && <ReqWordsRows compact value={words} onChange={w => setWords(w)} start={sel.from} end={sel.to} testPrefix="sel" who={{ personId: sel.people[0]! }} />}
+          {nPeople === 1 && <ReqWordsRows compact value={words} onChange={w => { told.current = null; setWords(w) }} start={sel.from} end={sel.to} testPrefix="sel" who={{ personId: sel.people[0]! }} />}
           {/* the note's line, directly above the Duration row (D4185) — no room kept for it, no `aria-live` (D3071) */}
           {topLine && (
             <div className="bidsheet-row bp-refnote" data-testid="sel-refnote-row">

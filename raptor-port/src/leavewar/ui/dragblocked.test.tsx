@@ -8,6 +8,8 @@ import { HOOKS, storeBackend } from '../../engine/hooks'
 import { UNREADABLE_WEEK_NOTE } from '../../engine/publish'
 import { stashDrop, stashPut } from '../../engine/weekstash'
 import { INPUTS } from '../../engine/inputs'
+import { indexCallsigns, PEOPLE } from '../../engine/people'
+import { installGlobalUndo } from '../../state/undo-wire'
 import { accountsLoad, sessionFor, signIn } from '../../state/accounts'
 import { initStore as initApp, notify, resetSession, writeInputs } from '../../state/store'
 import { _resetTimeline, _timelineEntries } from '../../undo/timeline'
@@ -18,6 +20,7 @@ import { memoryBackend } from '../state/storage'
 import { getState, initStore, lwHistInit, recordsAt, setBidStates, setCell, setPeople, setPostIn } from '../state/store'
 import { postOut, wireLeaveWarSync } from '../sync'
 import { SelectSheet } from './SelectSheet'
+import { PostInSheet, PostOutSheet } from './BidPicker'
 import { useVersion } from './useStore'
 import { openDayPanel, closeDayPanel } from './daypanelopen'
 import { releaseCellRoom } from './cellinsight'
@@ -25,6 +28,9 @@ import { PHONE_QUERY } from './phone'
 import { blockedWords, hearing } from './blockedwords'
 import { cs } from '../inputgate'
 import { tapClock } from './secondtap'
+import { closeOpen, warSheetCounts } from '../../state/guard'
+import { discardStanding } from '../../ui/discard'
+import '../../ui/guard'
 
 const pid = 'bane', from = '2026-07-20', to = '2026-07-21'
 const cells = [from, to].map(date => ({ personId: pid, date }))
@@ -36,6 +42,7 @@ const bids = () => cells.map(c => recordsAt(pid, c.date))
 const history = () => _timelineEntries().map(e => e.type)
 const backend = storeBackend.impl
 const inputs = structuredClone(INPUTS)
+const people = structuredClone(PEOPLE)
 let now = 0
 
 beforeEach(() => {
@@ -56,6 +63,7 @@ beforeEach(() => {
   setLwOnScreen(true)
   _resetTimeline()
   lwHistInit()
+  installGlobalUndo()
 })
 
 afterEach(() => {
@@ -67,6 +75,9 @@ afterEach(() => {
   setMemberTodayForTests(null)
   storeBackend.impl = backend
   INPUTS.splice(0, INPUTS.length, ...structuredClone(inputs))
+  for (const id of Object.keys(PEOPLE)) Reflect.deleteProperty(PEOPLE, id)
+  Object.assign(PEOPLE, structuredClone(people))
+  indexCallsigns()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
   vi.useRealTimers()
@@ -252,6 +263,138 @@ it('N14 D4271 typing and Duration keep the note, a new press and leaving the pag
   checkNote(acts)
   act(() => lwLeft())
   expect(screen.queryByTestId('sel-blocked')).toBeNull()
+})
+
+const cross = () => click('cancel')
+const headRow = '.bidsheet-hd'
+const windowUp = () => !!screen.queryByTestId('select-sheet')
+
+it.each(['in', 'out'])('D4276 an ordinary Post %s sheet closes on one ✕ without changing the posting', direction => {
+  const onClose = vi.fn(), onChange = vi.fn(), onUndo = vi.fn()
+  const props = { callsign: 'Hex', date: from, onClose, onChange, onUndo }
+  render(direction === 'in' ? <PostInSheet {...props} piFrom={from} /> : <PostOutSheet {...props} poFrom={from} outcome="overseas" />)
+  fireEvent.click(screen.getByTestId('post' + direction + '-cancel'))
+  expect(onClose).toHaveBeenCalledTimes(1)
+  expect(onChange).not.toHaveBeenCalled()
+  expect(onUndo).not.toHaveBeenCalled()
+  expect(discardStanding()).toBeNull()
+})
+
+it('N15 D4276 ✕ waits, ignores a double tap and held Enter, then loses only the unsaved words', () => {
+  open()
+  const before = structuredClone([bids(), history()])
+  const toast = vi.spyOn(HOOKS, 'toast').mockImplementation(() => {})
+  block('lw.reqmeta')
+  cross()
+  expect(windowUp()).toBe(true)
+  expect(checkNote(headRow)).toContain('Your remark wasn’t saved. Tap ✕ again to close without saving it.')
+  expect(el('remarks')).toHaveProperty('value', 'Private')
+  setConflictChecker(null)
+  now += 100
+  cross()
+  expect(windowUp()).toBe(true)
+  now += 500
+  if (fireEvent.keyDown(el('cancel'), { key: 'Enter', repeat: true })) cross()
+  expect(windowUp()).toBe(true)
+  cross()
+  expect(windowUp()).toBe(false)
+  expect(toast).not.toHaveBeenCalled()
+  expect([bids(), history()]).toEqual(before)
+})
+
+it.each(['edit', 'edit back', 'press', 'leave page'])('N16 D4276 %s cancels the previous ✕', change => {
+  open()
+  block('lw.reqmeta')
+  cross()
+  expect(windowUp()).toBe(true)
+  setConflictChecker(null)
+  if (change.startsWith('edit')) type('Revised')
+  if (change === 'edit back') type('Private')
+  if (change === 'press') click('portion-am')
+  if (change === 'leave page') act(() => { lwLeft(); setLwOnScreen(true) })
+  now += 600
+  cross()
+  expect(windowUp()).toBe(false)
+  expect(bids().map(rows => rows.find(r => r.kind === 'request')?.remarks))
+    .toEqual(Array(2).fill(change === 'edit' ? 'Revised' : 'Private'))
+  expect(history().at(-1)).toBe('lw.reqmeta')
+})
+
+it('N17 D4276 Escape is a new way out, holding it never counts twice', () => {
+  open()
+  const before = structuredClone([bids(), history()])
+  block('lw.reqmeta')
+  cross()
+  now += 600
+  const escape = (repeat = false) => fireEvent.keyDown(document, { key: 'Escape', repeat })
+  escape()
+  expect(windowUp()).toBe(true)
+  expect(checkNote(headRow)).toContain('Press Escape again to close without saving it.')
+  now += 600
+  escape(true)
+  expect(windowUp()).toBe(true)
+  escape()
+  expect(windowUp()).toBe(false)
+  expect([bids(), history()]).toEqual(before)
+})
+
+it('D4276 a squadron door never waits and gives one passing warning', () => {
+  open()
+  block('lw.reqmeta')
+  const before = structuredClone([bids(), history()])
+  const toast = vi.spyOn(HOOKS, 'toast').mockImplementation(() => {})
+  act(() => { expect(closeOpen()).toBe(true) })
+  expect(windowUp()).toBe(false)
+  expect(toast.mock.calls).toEqual([[expect.stringMatching(/^Blocked: .*Your remark wasn’t saved\.$/), 'blocked']])
+  expect([bids(), history()]).toEqual(before)
+})
+
+it('D4276 ✕ retries after a saved posting, waits on refusal and never repeats the posting', () => {
+  open()
+  click('more')
+  click('postout')
+  let attempts = 0
+  setConflictChecker(() => {
+    if (activeEnvelope()?.type !== 'lw.reqmeta') return null
+    attempts++
+    return 'conflict'
+  })
+  click('po-confirm')
+  expect(checkNote('.po-foot')).toContain('Tap ✕ to try saving it.')
+  const before = structuredClone([bids(), history()])
+  cross()
+  expect(windowUp()).toBe(true)
+  expect(checkNote(headRow)).toContain('Tap ✕ again')
+  expect(discardStanding()).toBeNull()
+  now += 600
+  cross()
+  expect(windowUp()).toBe(false)
+  expect(attempts).toBe(2)
+  expect([bids(), history()]).toEqual(before)
+})
+
+it('D4276 Delete left nothing to edit, the draft is shown to copy before ✕ closes', () => {
+  vi.setSystemTime(new Date(from + 'T12:00:00Z'))
+  setMemberTodayForTests(from)
+  open()
+  click('more')
+  click('postout')
+  click('po-delete')
+  block('lw.reqmeta')
+  click('po-confirm')
+  click('po-delete-go')
+  expect(bids()).toEqual([[], []])
+  expect(el('blocked').textContent).toContain('Copy it before closing.')
+  expect(el('remarks')).toHaveProperty('value', 'Private')
+  expect(warSheetCounts().map(c => c.boxes)).toEqual([1])
+  const before = history()
+  cross()
+  expect(discardStanding()).toBeNull()
+  expect(checkNote(headRow)).toContain('Tap ✕ again')
+  now += 600
+  cross()
+  expect(windowUp()).toBe(false)
+  expect(history()).toEqual(before)
 })
 
 it.each(['ATT C', 'OL'])('D4271 takes %s facts from the real clash while the ordinary warning stays intact', type => {

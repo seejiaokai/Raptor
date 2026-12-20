@@ -221,7 +221,7 @@ export function rawOnPurpose(): void { installed.checker?.raw() }
    every applied Undo or Redo closes (the panel for a block of picked days: the step's own signal drops the selection), so an
    Undo or Redo asks about it; none — a step leaves it open, or no press of the Undo reaches it while it is up (it blocks the
    page). Never read from the sheet's record: the war's settings record is coarse, and would ask where the sheet stays open */
-export type WarSheet = { showOnly: boolean; close: () => void; key?: object; count?: () => FormCount | null; lost?: () => FormCount | null; goesAt?: 'restore'; closeOnSignOut?: boolean }
+export type WarSheet = { showOnly: boolean; close: () => void | boolean; key?: object; count?: () => FormCount | null; lost?: () => FormCount | null; goesAt?: 'restore'; closeOnSignOut?: boolean }
 /* HOW MUCH A FORM HOLDS THAT A DOOR WOULD LOSE (G1-1 — ui/guard.ts useGuardCount says what a count is): its boxes filled
    or changed, `always` for a sheet read in or a file picked, and the record it edits where it has one. Here so the war's
    list can carry one with no import of a screen */
@@ -268,10 +268,22 @@ export function warSheetLostAtRestore(c: FormCount): FormCount {
   catch { return { boxes: c.boxes, always: true } }
 }
 
+// D4276. Name only the synchronous close, after any question. An ordinary squadron
+// switch has no name here and must never wait for a second press.
+export type WayOut = 'x' | 'esc' | 'day' | 'period' | 'link' | 'create' | 'open' | 'logout'
+let leaving: WayOut | null = null
+export const leavingBy = (): WayOut | null => leaving
+export function whileLeavingBy<T>(way: WayOut, fn: () => T): T {
+  const was = leaving
+  leaving = way
+  try { return fn() } finally { leaving = was }
+}
+export const warPickedOpen = (): boolean => sheetsNow().some(s => s.goesAt === 'restore')
+
 /** D4240. Before changing periods, let Selected days save into the period still on screen. */
 export function closeWarPicked(commit: (fn: () => void) => void = fn => fn()): boolean {
   for (const sheet of sheetsNow().filter(s => s.goesAt === 'restore')) commit(() => sheet.close())
-  return !sheetsNow().some(s => s.goesAt === 'restore')
+  return !warPickedOpen()
 }
 
 /** The View picker's close, after the step's own question has cleared (D4005). */
@@ -287,7 +299,10 @@ export function closeWarWork(): boolean {
 }
 /** closes every show-only Leave War sheet by its own closer, the unmarked ones left as they are */
 export function closeWarShown(): void { for (const s of [...sheetsNow()]) if (s.showOnly) s.close() }
-export function closeWarBidsOnSignOut(): void { for (const s of sheetsNow()) if (s.closeOnSignOut) s.close() }
+export function closeWarBidsOnSignOut(): boolean {
+  for (const s of sheetsNow()) if (s.closeOnSignOut && s.close() === false) return false
+  return true
+}
 /* EVERY OPEN SHEET OF THE WAR CLOSED, IN A LOOP (step KR — his D2825; the plan docs/superpowers/plans/
    2026-11-27-msq-s1-kr-no-blocks-plan.md §3's `lwsheet` row, §5 step 6c). A door that goes through closes what is open, and a
    sheet of the war is closed by its own close as he can press it today — so what that close keeps (a held bid's words, the
@@ -296,8 +311,8 @@ export function closeWarBidsOnSignOut(): void { for (const s of sheetsNow()) if 
    React's flushSync, which this file may not import), so the sheet is gone from the page and its unmount savers have run
    before the list is read again; a close may bring up the sheet under it (the presets' ‹ goes back to the event), which
    the next turn closes. THE LIST STAYS HONEST: a sheet leaves it only as it unmounts (leavewar/ui/Sheet.tsx), never because
-   it was asked to close. A close that leaves its sheet in the list is a fault, never a wait: the loop stops and says so
-   (false), and the door must not enter. No door calls it yet (KR-2's closing step will, with closingForDoor() set). */
+   it was asked to close. A sheet still in the list stops the loop and the press (false). Only Selected days may
+   deliberately stay, at a named exit after a refused save (D4276). */
 /* `keep` — one sheet's own panel (its `key`) left open, every other closed as above: the new-period window's Create, which
    asks about the other windows a new period on screen would drop and must not close itself (G1-fix3 item 4 — WarSheet.tsx) */
 export function closeWarAll(commit: (fn: () => void) => void = fn => fn(), keep?: object): boolean {

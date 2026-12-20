@@ -24,7 +24,7 @@ import { activeEnvelope, onCommit, setConflictChecker } from '../command'
 import { recordsAt, setCell } from '../leavewar/state/store'
 import { rowDocIds } from '../state/docs'
 import { _timelineEntries } from '../undo/timeline'
-import { storedAnywhere } from '../test-support/msq-guard-drops-kit'
+import { storedAnywhere, toastCount, toastsSince } from '../test-support/msq-guard-drops-kit'
 import { PEOPLE } from '../engine/people'
 import { SESSION } from '../state/auth'
 import { CURPAGE, setPage as viewSetPage } from '../state/view'
@@ -41,6 +41,11 @@ import { discardStanding } from './discard'
 import { setReloadSeam, reloadHeldForNote, signInWaitsForReload, freshPageSeam } from './logout'
 import { toast, clearToast, toastShowing } from './toast'
 import { watchSaves } from '../storage/savewait'
+import { MemoryBackend } from '../storage/memory'
+import { Postman } from '../storage/postman'
+import { Whiteboard } from '../storage/whiteboard'
+import { tapClock } from '../leavewar/ui/secondtap'
+import * as tracker from '../tracker/role.js'
 import {
   $, tid, app, press, settle, typeIn, doing, guardTeardown, openAddForm, OPEN, goLeaveWar, goTracker, chartEdit, C,
 } from '../test-support/msq-guard-testkit'
@@ -93,10 +98,13 @@ const untilTrackerAsks = () => vi.waitFor(() => expect(C.dlg, 'the Tracker\'s qu
 
 describe('D4240 Selected days at Logout', () => {
   it.each([
-    ['T-B10 Logout keeps the words while their author is signed in', false, false],
-    ['Discard drops two other boxes but keeps the words', true, false],
-    ['Logout when the final save refuses', false, true],
-  ] as const)('%s', async (_, other, refuse) => {
+    ['T-B10 Logout keeps the words while their author is signed in', false, false, 'bar'],
+    ['Discard drops two other boxes but keeps the words', true, false, 'bar'],
+    ['D4276 Logout when the final save refuses', false, true, 'bar'],
+    ['D4276 Logout after Discard stops before asking the Tracker', true, true, 'bar'],
+    ['D4276 Logout on another page', false, true, 'away'],
+    ['D4276 Logout in the phone menu', false, true, 'menu'],
+  ] as const)('%s', async (_, other, refuse, route) => {
     await app('hunter')
     await goLeaveWar()
     const pid = PID.ranger
@@ -123,6 +131,19 @@ describe('D4240 Selected days at Logout', () => {
     await press(tid('sel-till'))
     expect(tid('sel-till')).toHaveProperty('checked', false)
     const bid = () => recordsAt(pid, day).find(r => r.kind === 'request')!
+    if (route === 'away') { await goTracker(); await chartEdit() }
+    const logout = route === 'menu' ? menuLogout : barLogout
+    const clock = vi.spyOn(tapClock, 'now').mockReturnValue(0)
+    const trackerAsk = vi.spyOn(tracker, 'trackerMayLogOut')
+    const notes = toastCount()
+    const wb = new Whiteboard(), db = new MemoryBackend()
+    const sent = vi.spyOn(db, 'putMany')
+    const queue = new Postman(db, { coalesceMs: 60000 })
+    if (refuse) {
+      queue.attach(wb)
+      watchSaves(queue)
+      wb.set('inputs', 'held', 'still queued')
+    }
     const signedIn = SESSION
     const n = _timelineEntries().length
     const saves: unknown[] = []
@@ -136,7 +157,15 @@ describe('D4240 Selected days at Logout', () => {
       return 'Words changed elsewhere'
     })
     try {
-      await barLogout()
+      await logout()
+      if (route === 'away') {
+        await untilTrackerAsks()
+        expect(C.dlg.msg).toContain('Save them before logging out?')
+        expect(refused).toBe(0)
+        await doing(() => C.dlgClose('__alt__')) // Discard the chart edits, still signed in.
+        expect(C.dlg).toBeFalsy()
+        expect(C.sylDirty).toBe(false)
+      }
       if (other) {
         expect(cardWords()?.sub).toBe('Selected days')
         expect(SESSION).toBe(signedIn)
@@ -147,6 +176,26 @@ describe('D4240 Selected days at Logout', () => {
         expect(storedAnywhere('Duty lead')).toEqual([])
       }
       expect(card()).toBeNull()
+      if (refuse) {
+        expect(SESSION === signedIn).toBe(true)
+        expect([reloads, DRAWER, refused]).toEqual([0, false, 1])
+        expect(tid('sel-remarks')).toHaveProperty('value', 'Family trip')
+        expect(tid('sel-till')).toHaveProperty('checked', false)
+        const note = tid('sel-blocked')!.textContent!
+        expect(note).toContain('Press Logout again to leave without saving them.')
+        expect(toastsSince(notes)).toEqual(route === 'away' ? [note] : [])
+        expect([bid().remarks, bid().till, rowDocIds(bid())]).toEqual(['Old', undefined, []])
+        expect(_timelineEntries()).toHaveLength(n)
+        expect(trackerAsk).toHaveBeenCalledTimes(other ? 0 : 1)
+        expect(queue.status).toBe('unsaved')
+        expect(sent).not.toHaveBeenCalled()
+        clock.mockReturnValue(600)
+        await logout()
+        if (other) await press(tid('discard-go'))
+        expect(trackerAsk).toHaveBeenCalledTimes(other ? 1 : 2)
+        expect(sent).toHaveBeenCalledTimes(1)
+        expect(sent.mock.calls[0]![0]).toContainEqual(expect.objectContaining({ id: 'held', value: 'still queued' }))
+      }
       await vi.waitFor(() => expect(SESSION).toBeNull())
       expect([tid('select-sheet'), reloads]).toEqual([null, 1])
       expect([bid().remarks, bid().till, rowDocIds(bid())]).toEqual(refuse ? ['Old', undefined, []] : ['Family trip', false, []])
@@ -157,6 +206,11 @@ describe('D4240 Selected days at Logout', () => {
     } finally {
       stop()
       setConflictChecker(null)
+      clock.mockRestore()
+      trackerAsk.mockRestore()
+      queue.detach()
+      await queue.flush()
+      watchSaves(null)
     }
   })
 })
