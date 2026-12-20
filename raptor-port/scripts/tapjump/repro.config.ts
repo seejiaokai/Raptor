@@ -2,6 +2,7 @@
 import { defineConfig, devices } from '@playwright/test'
 const PORT = process.env.REPRO_PORT || '4190'
 export default defineConfig({
+  globalSetup: process.env.CI ? undefined : '../pc-places.mjs',
   testDir: '.',
   testMatch: /repro\.spec\.ts/,
   grep: process.env.REPRO_GREP ? new RegExp(process.env.REPRO_GREP) : undefined,

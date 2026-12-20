@@ -25,12 +25,15 @@
 import { useEffect, type RefObject } from 'react'
 import { TIME_TXT } from '../engine/slots'
 
-const sheets: HTMLElement[] = []
+/* Reopening the same box gives it a new place above the bell (chat 481, 20 Dec 26). */
+let lastJoined = 0
+export const sheetVersion = () => lastJoined
+const sheets: { el: HTMLElement; joined: number }[] = []
 const STOPS = 'button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])'
 function keepKeys(e: KeyboardEvent): void {
   if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return
-  const el = sheets[sheets.length - 1]
-  if (!el || !el.isConnected) return
+  const el = topSheet()
+  if (!el) return
   const stops = [...el.querySelectorAll<HTMLElement>(STOPS)].filter(n => !(n as HTMLButtonElement).disabled && !n.closest('[hidden]'))
   const at = document.activeElement as HTMLElement | null
   /* the order the keys go round in: the sheet's own, with the head's ✕ moved to the end */
@@ -64,9 +67,10 @@ export function useSheetFocus(box: RefObject<HTMLElement | null>, open = true, f
     const back = opener; opener = null
     if (!el.contains(before)) ((first && first(el)) || el).focus({ preventScroll: true })
     if (!sheets.length) document.addEventListener('keydown', keepKeys, true)
-    sheets.push(el)
+    const sheet = { el, joined: ++lastJoined }
+    sheets.push(sheet)
     return () => {
-      const i = sheets.lastIndexOf(el)
+      const i = sheets.indexOf(sheet)
       if (i >= 0) sheets.splice(i, 1)
       if (!sheets.length) document.removeEventListener('keydown', keepKeys, true)
       const now = document.activeElement
@@ -346,9 +350,9 @@ export function menuFirst(box: HTMLElement): HTMLElement | null {
 }
 
 /* the topmost sheet holding the keyboard, if any — a window with its own Escape asks it before closing under one */
-export function topSheet(): HTMLElement | null {
-  const el = sheets[sheets.length - 1]
-  return el && el.isConnected ? el : null
+export function topSheet(after = 0): HTMLElement | null {
+  const top = sheets[sheets.length - 1]
+  return top && top.joined > after && top.el.isConnected ? top.el : null
 }
 
 /* ESCAPE CLOSES THE WINDOW (the design guide §2 — Escape closes what opened last; [BOARD-MODALS-ESCAPE]). Heard on the
@@ -360,7 +364,7 @@ export function useEscClose(box: RefObject<HTMLElement | null>, open: boolean, c
     const esc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return
       const el = box.current
-      if (!el || sheets[sheets.length - 1] !== el) return
+      if (!el || topSheet() !== el) return
       e.stopPropagation(); e.preventDefault()
       close()
     }

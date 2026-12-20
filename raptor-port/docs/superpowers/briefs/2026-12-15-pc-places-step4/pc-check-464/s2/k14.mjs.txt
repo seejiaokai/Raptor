@@ -1,0 +1,15 @@
+import {runCase} from './case.mjs'
+import {manual,holder,quiet} from './interrupt.mjs'
+await runCase('K14','host',{watchdogSec:600},async k=>{
+  manual(k,false)
+  await k.event('bgtick START',180)
+  const pid=holder(k.ownerCopy('background'))
+  await k.manualRoot('background',pid)
+  await k.gate('background ticks',()=>k.ticks('bgtick-child0').length>=2,10000)
+  k.note('HOST: stop that background task by its id now')
+  await quiet(k,['bgtick','bgtick-child0'],180,120)
+  k.mark('host stopped')
+  k.shot('host-stop')
+  await k.status('stopped')
+  await k.settle(k.heavy('A','next',2),60000)
+})

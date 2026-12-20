@@ -62,8 +62,21 @@ describe("a shared store's first admin walks every page", () => {
     await open('leavewar')
     expect(host.querySelector('#page-leavewar [data-testid="lw-empty"]')!.textContent).toMatch(/no leave period yet/i)
     expect(host.querySelector('#page-leavewar [data-testid="lw-first-war"]'), 'an admin gets the way in').toBeTruthy()
+    /* The real claw waited its whole three seconds over "No course yet" (chat 481, 19 Dec 26). */
+    const claw = '.pgclaw[data-page="tracker"]'
+    let raised = false
+    const observer = new MutationObserver(records => {
+      for (const record of records) for (const node of record.addedNodes) {
+        if (node instanceof Element && node.matches(claw)) raised = true
+      }
+    })
+    observer.observe(document.body, { childList: true })
     await open('tracker')
+    observer.disconnect()
     expect(host.querySelector('#page-tracker [data-testid="trk-nocourse"]')!.textContent).toMatch(/no course yet/i)
+    expect(raised, 'the Tracker raised its claw').toBe(true)
+    expect(document.querySelector(claw + ':not(.gone)'), 'claw still over No course yet').toBeNull()
+    expect(host.querySelector('#page-tracker[aria-busy]')).toBeNull()
     /* he is the one person, the one account */
     expect(Object.keys(PEOPLE).filter(id => !PEOPLE[id].special).map(id => PEOPLE[id].cs)).toEqual(['Boss'])
     expect(ACCOUNTS_LIST.map(a => a.name)).toEqual(['boss@unit.example'])

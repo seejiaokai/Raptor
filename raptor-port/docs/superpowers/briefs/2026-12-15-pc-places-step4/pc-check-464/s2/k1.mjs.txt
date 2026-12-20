@@ -1,0 +1,14 @@
+import {runCase,S,full} from './case.mjs'
+await runCase('K1',full()?'full':'lean',{watchdogSec:240,post10:true},async k=>{
+  const con=await k.console('A','hang',process.execPath,
+    ['--import','./scripts/pc-browser.mjs',S+'/walk.mjs','P','hang','1'],
+    {extra:{WALK_PORT:'auto',WALK_BROWSERS:1}})
+  await k.event('hang HANG',120)
+  await k.status('before')
+  await k.press(con,'close')
+  await k.closed(con,20)
+  await k.pause(4000)
+  k.mark('after close')
+  const {raw}=await k.status('after-close')
+  await k.sleeper(raw)
+})

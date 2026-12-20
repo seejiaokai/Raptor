@@ -106,6 +106,135 @@ test('a Tracker job: exactly the general page, design, the Tracker page, the bui
   assert.deepEqual(uncovered, [])
 })
 
+test('D4232: each added listing brings its rules to a file that needs them', () => {
+  const inputs = D + 'inputs.md', oil = D + 'oil.md', people = D + 'people-accounts.md'
+  const scheduler = D + 'scheduler.md', design = D + 'design.md'
+  const tracker = [D + 'tracker.md', S + 'tracker.md']
+  const leaveWar = [D + 'leave-war.md', S + 'leave-war.md', oil]
+  // Each row names a file and the pages it must load. A shared file must meet every listed area.
+  const cases = [
+    ['src/engine/avail.ts', oil],
+    ['src/engine/avail.test.ts', oil],
+    ['src/engine/drafts.ts', oil],
+    ['src/engine/inputs.ts', oil],
+    ['src/engine/medical.ts', inputs],
+    ['src/engine/oil.ts', oil],
+    ['src/engine/oil.test.ts', oil],
+    ['src/engine/oilev.ts', oil],
+    ['src/engine/oilev.test.ts', oil],
+    ['src/engine/publish.ts', oil, people],
+    ['src/engine/publish.test.ts', oil],
+    ['src/engine/validate.ts', oil],
+    ['src/command/command-auth.test.ts', people],
+    ['src/command/permissions.ts', people],
+    ['src/leavewar/groupinput.test.ts', inputs],
+    ['src/leavewar/sans-ahead.test.ts', inputs],
+    ['src/leavewar/sans-before.test.tsx', inputs],
+    ['src/leavewar/sans-shared-cut-guard.test.tsx', inputs],
+    ['src/leavewar/groups-after-archive.test.ts', people],
+    ['src/leavewar/ui/SelectSheet.tsx', people],
+    ['src/leavewar/ui/outcomewords.ts', people],
+    ['src/state/lastadmin.ts', people],
+    ['src/state/notices.ts', people, ...leaveWar],
+    ['src/state/people-settings-commit.ts', people],
+    ['src/state/perms.ts', people, ...leaveWar, ...tracker],
+    ['src/state/person-delete.test.ts', people],
+    ['src/state/published-day-logic-neighbour.test.ts', oil],
+    ['src/state/quals-write.test.ts', people],
+    ['src/state/sign-more.ts', people],
+    ['src/state/signin-kinds-gate.test.ts', people],
+    ['src/state/units.ts', people],
+    ['src/state/units-model.ts', people],
+    ['src/state/view.ts', oil],
+    ['src/tracker/peoplewire.ts', people],
+    ['src/ui/AvailWindow.tsx', oil],
+    ['src/ui/DateBox.tsx', inputs],
+    ['src/ui/DateCal.tsx', inputs],
+    ['src/ui/InputWindow.tsx', people],
+    ['src/ui/MoveBand.tsx', people],
+    ['src/ui/OilConfirm.tsx', oil],
+    ['src/ui/UpchitConfirm.tsx', inputs],
+    ['src/ui/adminopen.ts', people],
+    ['src/ui/availopenrow.test.tsx', oil],
+    ['src/ui/board.ts', oil],
+    ['src/ui/inputedit.tsx', oil, people],
+    ['src/ui/logout.ts', inputs, people],
+    ['src/ui/oilconfirm.test.tsx', oil],
+    ['src/ui/placeholderdoors.test.tsx', oil],
+    ['src/ui/pops.ts', oil],
+    ['src/ui/quals.test.tsx', people],
+    ['src/ui/reqdoor.ts', oil],
+    ['src/ui/unavailedit.test.tsx', oil],
+    ['src/ui/upchitcuts.test.tsx', inputs],
+    ['src/ui/upchitdelete.test.tsx', inputs],
+    ['src/ui/welcomeback.test.tsx', people],
+    ['src/ui/scheduler/05-quals.css', people],
+    ['src/ui/scheduler/16-medical.css', inputs],
+    ['src/ui/scheduler/26-date-calendar.css', inputs],
+    ['scripts/drawcheck/specs/access-wait.mjs', design],
+    ['scripts/drawcheck/specs/appr-scroll.mjs', ...leaveWar],
+    ['scripts/drawcheck/specs/chat9-tracker.mjs', ...tracker],
+    ['scripts/drawcheck/specs/inp-add-right.mjs', inputs],
+    ['scripts/drawcheck/specs/lw-bal-b.mjs', ...leaveWar],
+    ['scripts/drawcheck/specs/oil-earn-board.mjs', scheduler, oil],
+    ['scripts/drawcheck/specs/postout-bell.mjs', people],
+    ['scripts/drawcheck/specs/sans-before.mjs', inputs],
+    ['scripts/drawcheck/specs/sans-col.mjs', scheduler],
+    ['scripts/drawcheck/specs/sched-marks.mjs', scheduler],
+    ['scripts/drawcheck/specs/taken-back-sans.mjs', people, ...leaveWar],
+    ['e2e/boardside.spec.ts', inputs, people],
+    ['e2e/consistency-heights.spec.ts', inputs, ...tracker],
+    ['e2e/datecal.spec.ts', inputs, ...tracker],
+    ['e2e/feedback-marks.spec.ts', inputs],
+    ['e2e/geometry.spec.ts', inputs, people, oil, ...tracker],
+    ['e2e/input-allavail.spec.ts', oil],
+    ['e2e/leavewar.spec.ts', inputs, ...leaveWar],
+    ['e2e/look-keys.spec.ts', inputs],
+    ['e2e/lookbanner.spec.ts', oil],
+    ['e2e/medical.spec.ts', inputs],
+    ['e2e/msq-s4-posting-leavewar.spec.ts', people],
+    ['e2e/oilwait.spec.ts', oil],
+    ['e2e/oilworkstart.spec.ts', oil],
+    ['e2e/oil-someday-cal.spec.ts', oil],
+    ['e2e/oil-uncancel-load.spec.ts', oil],
+    ['e2e/onedoor.spec.ts', people],
+    ['e2e/pinchzoom.spec.ts', people],
+    ['e2e/sans-unfiled-wrap.spec.ts', inputs],
+    ['e2e/save-note.spec.ts', ...tracker],
+    ['e2e/trk-scrollbars.spec.ts', ...tracker],
+    ['e2e/trk-future.spec.ts', ...tracker],
+  ]
+  const problems = []
+  for (const [file, ...required] of cases) {
+    if (file !== 'e2e/trk-future.spec.ts') assert.ok(existsSync(join(ROOT, 'raptor-port', file)), file)
+    const pages = live(['raptor-port/' + file]).pages.map(p => p.path)
+    for (const page of required) if (!pages.includes(page)) problems.push(`${file} misses ${page}`)
+    if (file.startsWith('e2e/trk-') && pages.includes(scheduler)) problems.push(`${file} loads Scheduler`)
+  }
+  assert.deepEqual(problems, [])
+})
+
+for (const file of ['app.ts', 'insights.spec.ts']) {
+  test(`D4232: ${file} brings only Scheduler alongside design`, () => {
+    const { pages } = live(['raptor-port/e2e/' + file])
+    assert.deepEqual(pages.map(p => p.path), [GENERAL, D + 'design.md', D + 'scheduler.md', X], file)
+  })
+}
+
+test('D4232: the save warning also tests the Tracker’s folded tools', () => {
+  const { pages } = live(['raptor-port/e2e/save-note.spec.ts'])
+  assert.deepEqual(pages.map(p => p.path), [GENERAL, D + 'design.md', D + 'scheduler.md', D + 'tracker.md', X, S + 'tracker.md'])
+})
+
+for (const [area, pattern] of [['Leave War', '*leavewar*'], ['Tracker', 'trk-*']]) {
+  test(`D1973, D4232: no ${area} browser test loads Scheduler`, () => {
+    const files = execFileSync('git', ['-C', ROOT, 'ls-files', 'raptor-port/e2e/' + pattern], { encoding: 'utf8' })
+      .split('\n').filter(f => /\.[cm]?[jt]sx?$/.test(f))
+    assert.ok(files.length > 0)
+    assert.deepEqual(files.filter(f => live([f]).pages.some(p => p.path === D + 'scheduler.md')), [])
+  })
+}
+
 test('a schedule-page job: exactly the general page, design, the scheduler page, the build policy', () => {
   const { pages, uncovered } = live(['raptor-port/src/ui/SchedBoard.tsx'])
   assert.deepEqual(pages.map(p => p.path), [GENERAL, D + 'design.md', D + 'scheduler.md', X, U])

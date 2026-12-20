@@ -1777,8 +1777,8 @@ the box (D1011, `textedit.ts routeKeyDown`), the board staying — the next Esca
 left. A window, sheet or menu over the board (`windowOverSchedule`, the topmost sheet, the changes and ALL AVAIL windows,
 the bell's list, the OIL list, `.wavemenu` menus, the ⋯ menu, a date box's calendar, any `.floatwin` or veiled
 `.airpop`), a picked seat (`ARM`, put down first) or a drag under way answers first or keeps the board. What stands over
-the board is read as the key goes DOWN (the window's capture phase, before any window closes itself on the same press —
-the bell's list does) and the board closes as it comes back UP at the window, only if no listener stopped or answered it;
+the board is read as the key goes DOWN (the window's capture phase, before any window closes itself on the same press; the
+bell's list takes its Escape before the board hears it, `ui/escape.ts`, D4258) and the board closes as it comes back UP at the window, only if no listener stopped or answered it;
 a held key's repeats are not a press. When the board closes by any way out, the keyboard goes back to where it was when
 the board opened (`sheetfocus.ts locate`), or off the board's hidden buttons. Pinned by `ui/boardescape.test.tsx` and
 `e2e/board-escape-traffic.spec.ts`.
@@ -5269,8 +5269,11 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   OIL question, a view's own alert) — and now an UNREAD notice addressed to the person signed in.
 - **What a tap does (D769):** an access request, then a bug report, then an OIL question, then the view's own alert —
   each exactly as before, opening no list; **only otherwise** the list opens (the tap that used to say "No new
-  notifications for this view"). A second tap closes it; so does a press outside it (a press on a bell is the bell's
-  own) and Escape — the standing rule for a click-open popup.
+  notifications for this view"). A second tap closes it; so does anything done outside it (D4258, 20 Dec 26): a press, a
+  key that acts (typing, a button, an arrow, copying), words entered, a click with no press. Tab alone, a moved focus and
+  the keys in the `?timing` readout leave it. Escape goes to a sheet the app raised after the list, then the list, then
+  what is underneath. Closing or opening it redraws only the list and the bells (`topstate.ts`): an app-wide redraw would
+  put back words, a tick or a pick being made. Pinned by `ui/bell-escape.test.tsx`.
 - **The list** hangs under whichever bell is on screen (the top bar's, or the Scheduler Board's — one open-state for
   both, drawn once by the Shell, never inside a bar); on a phone it is a panel as wide as the screen under the bar. The
   newest thirty, newest first. **A line:** a dot while unread · the input in BOLD and its date · under it what happened
@@ -9377,8 +9380,10 @@ above with these — it is left as written:*
 - *Whose an input is — `state/perms.ts mayEditInput(record)` / `mayDeleteInput(record)`, both `mayChangeInput`: an
   admin; the input's ONLY person, with nobody and no ALL AVAIL / ALL beside him (`engine/inputs.ts onlyNamed`),
   whoever filed it; or its FILER (`filedForOther`) — the members' switch on, a kind a member may file for others, and
-  everyone else in it put in by him (`allPutBy`). Once a scheduler has put someone in beside others, changing it for
-  everyone is the scheduler's (D755 (3)). An input for several people, or for ALL AVAIL, is nobody's own.*
+  everyone else in it put in by him (`allPutBy`). Its filer is to keep changing and deleting it after a scheduler has
+  put someone in beside others, a member's delete first warning him who it removes, with a "take only me out" choice,
+  and the scheduler told (D4239, to build — until then the app keeps the old rule: from then on changing it for
+  everyone is the scheduler's, D755 (3)). An input for several people, or for ALL AVAIL, is nobody's own.*
 - *Someone who is in it but may not change it — he did not file it, or he is the only named person beside ALL AVAIL /
   ALL (D770) — reads it and has ONE thing of his own: "Take me out" (`ui/inputedit.tsx`, `inped-takeout` — a
   `commitInput` with himself left off the list, which that writer lets through for him alone). He adds nobody
@@ -12631,7 +12636,8 @@ superseded sections above). Code: `leavewar/ui/BalancesPage.tsx` (the page, `Fig
   marked/q16-final-*.png`) — no other instruction, no fold, and no line naming where or when a figure was typed (D2812). A kind
   never typed (`KindFigures.notTyped` — no typed row and no old opening) stands EMPTY in its box with "No grade"'s dashed amber
   edge (`.bp-bx.nt`; any figure typed there saves, a 0 too), read only it is an amber "–", and War bal reads "Not typed" in
-  amber (`.bp-nt`), never 0 or a figure below it (D2746, drawn `marked/q11-balances.png`); carried forward typed before any
+  amber (`.bp-nt`), never 0 or a figure below it (D2746, drawn `marked/q11-balances.png`; narrowed 4 Dec 26 by D3205 to LVE
+  alone — an untyped CCL, FCL, PL, EL or CL becomes a plain empty box, not built: [LW-LEAVE-KINDS]); carried forward typed before any
   Official bal is refused at its box, "Type the Official bal first" (`balancefigs.ts CF_FIRST`); the below-zero question waits
   for a figure (`belowzero.ts goesBelow`). The grid's figure beside the name, My leave, Approvals' LVE BAL and the leave
   buttons' "left" still show the figure counted from 0 — to be drawn first (D1625), filed under the item.
@@ -12684,7 +12690,7 @@ superseded sections above). Code: `leavewar/ui/BalancesPage.tsx` (the page, `Fig
   leaving it; two grades not deleted cannot share a name (the store's `gradeNameProblem`, its words at the box). "+ Grade" at the
   foot. The starting list: Senior pilot +36, Junior pilot +33, Senior WSO +21, Junior WSO +18, Ops A +14 (D1229; the engine reads it
   while `lw.config` holds no list).
-- **"+ days" counts from the next 1 Jan (D1490, `setGradeDays`):** the days a 1 Jan already added stay as they were.
+- **"+ days" counts from the next 1 Jan (D1490, `setGradeDays`):** the days a 1 Jan already added stay as they were. **Ruled 7 Dec 26, NOT BUILT (his D3269):** a PERSON's grade changed during the year adds the difference to his Official bal at once (+33 to +36: 3 days); lowered, takes it off; a first grade, "+ days" changed or a grade deleted wait for the next 1 Jan; the history line under the grade line "Official bal 24 → 27 (+3 with grade)", lowered "… (−3 with grade)", none where nothing moved (his D4237, narrowing D3412's "Official bal +3"); a typed figure's line reads "Official bal 32.5 → 33", not "LVE balance" (his D3414); Undo takes grade and days together (his D3412) — [LW-LEAVE-KINDS].
 - **A drag by the grip shows ONE landing line a gap (D890** — the grid's rule: over the lower half of a row, the line on the top
   of the row below); the grip's arrow keys move a grade one place.
 - **Delete** of a grade people hold asks first, naming how many ("3 people hold Junior WSO: they become No grade"); they become
@@ -12694,6 +12700,9 @@ superseded sections above). Code: `leavewar/ui/BalancesPage.tsx` (the page, `Fig
   D1490), stored as `grade:<pid>` (`lw.grade`, an admin's).
 
 ## Lock for members (the overhaul's M5a — D1220, D1247, D1488; BUILT 29 Oct 26)
+
+- **Ruled 5 Dec 26, NOT BUILT (his D3260):** while the switch is on, the admin can unlock one person's balances alone (a new member joins), the one switch staying; and from a padlock on every row of the Balances page too (his D3262) — [LW-LEAVE-KINDS].
+- **Ruled 7 Dec 26, NOT BUILT (card E1 A)** — A member locks his own typed figures with "Lock typed balances" on the Balances page and in his person window. Each figure is kept and counted as he leaves its box. The button lights while any figure he typed is unlocked. Carried forward stays empty and amber until typed, never filled with 0 by itself. Pressed while it is empty, nothing locks and a tag says why. Otherwise the question names only the figures this press locks, including 0 carried, with "Lock" and "Don't lock". Untyped FCL, PL, EL and CL stay open. A figure he locked reads plain, and a tap says why it does not open. His lock ends an admin's unlock of him. Turning "Lock for members" off and on locks everyone again. While the switch is on, an admin can lock or unlock one person from his window or by the padlock after his name on the Balances page. Only an admin sees the row padlock, and only while the switch is on. Other members see nothing of the individual unlock, and nothing extra is written on his line. One press locks or unlocks that person without asking. Undo takes it back [D3264]. A member's own lock holds even if made while the switch is off, until the next switch-off, an admin unlocking him or his own Undo. While locked, only an admin can type a correction, on the Balances page or in his window. The correction stays locked for him. While the switch is on, the admin may instead unlock him by his row's padlock to retype it. No "Ask an admin" button or bell line [D3264, D3266]. A figure an admin types in a member's box locks at once for that member, reads plain and does not light his lock button. A tap names the latest admin who typed it, for example "Typed by Saber. Only an admin can change it." Untyped boxes stay open to him while unlocked. While unlocked, he may change or clear a figure he typed and has not locked [D3267]. Until he signs out, Undo lights after a member locks his figures. One press reopens them, a second takes back his last typed figure. Undo refuses where an admin has since changed that figure and says who [D3268]. Nothing unlocks by itself on 1 January. Whenever the admin chooses, turning "Lock for members" off clears every member's own lock and opens every kind, including LVE and figures an admin typed. If already off, he turns it on and off again. No new control, no question, no new words and no figure changes. The member sees his boxes open and "Lock typed balances" lit, with no note or bell line. Undo puts the switch and every lock back, refused only if another admin has since changed a lock, saying who [D3265, D3410, D3411, D3412] — [LW-LEAVE-KINDS].
 
 - **One switch for everyone, an admin's only, on the Balances page:** a switch on a desktop; the padlock on a phone, open and unlit
   when off, closed and lit cyan when on (D1488). Stored in `lw.config` as `balLock` (reads false while absent); command

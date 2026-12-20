@@ -9,6 +9,7 @@ paths:
   - raptor-port/docs/img/**
   - raptor-port/docs/handpass/**
   - raptor-port/e2e/**
+  - raptor-port/scripts/drawcheck/specs/**
 ---
 
 # Screen design — how it works now
@@ -27,6 +28,7 @@ Loads by itself with any file of screen work (the `paths:` above). Each line is 
 - The board covers the top bar, so its own bar carries the same group laid out as Edit Schedule's — Undo · Redo · History · Sync · the bell — then one way out, ✓ Done, no ✕ Close; Done raises no "Schedule updated" note, nothing in its place; on a desktop Sort all stays a button, before Undo, and Insights stands beside the bell; on a phone Sort all, the Phone / Desktop layout switch and Insights sit behind one ⋯ button in the bar's second row, beside the highlighter [D349, D854, D481].
 - The page names, Edit Schedule to Admin, stand on the top bar's first row beside TALON wherever they all fit, the bar's buttons after them or on a row of their own to the right; where they do not all fit they go into the side menu, unchanged, and the bar is one row, as the mock-up of 4 Nov 26 draws them [D1642, D1643].
 - On a phone held sideways the names always go into the side menu and the bar is one row, for everyone, even where a member's fewer names would fit [D1643, D1642].
+- On the agent's reading, typing, pressing a button, using the arrow keys or copying text elsewhere by keyboard closes the bell's list at once. Timing stays open. Tab alone leaves the list open, as do keys used in Timing or on its folded button. After typing elsewhere, Escape cancels only what was typed. With the list still open, Escape closes only the list, leaving an input being edited or a person's Leave War window alone. A question or sheet the app raises over the list takes Escape first. Mouse and phone use stay as they are [D4258].
 
 ## Icons and marks — one drawn icon, one thing
 - One thing has one icon throughout the app — one pencil, one gear, one calendar — each drawn by the app in its button's colour so every device shows it alike, never the emoji his iPhone would draw for ✏, ⚙ or 📅 [D1134, D1707, D1508].
@@ -89,7 +91,7 @@ Loads by itself with any file of screen work (the `paths:` above). Each line is 
 
 ## Settled — leave as they are
 - The just-added box, input font, two sheets' side bars and a week animation stay, unflagged [D2040, D3067].
-- Tab and Shift+Tab out of a board menu stay as built, each case in the row [D1772]; the keys batch's three details the mock-up did not draw, as built: the cyan ring on the board menus' small buttons; Enter on the calendar button with "Jump to a date" open closing and reopening it in place (a mouse click only closes it); after "Don't add" on the OIL question, the keys on "Answer OIL" in the bar [D1652].
+- Tab and Shift+Tab out of a board menu stay as built, each case in the full row [D1772]. Small buttons on board menus keep the cyan keyboard ring. With "Jump to a date" open, Enter on the calendar button closes and reopens it in place. A mouse click only closes it. After "Don't add" on the OIL question the keys go to "Answer OIL" in the bar [D1652].
 - The app's four legends: Edit Schedule's "Legend" fold, alone on its row, the Leave War's and the Tracker's Legend buttons opening the same panel, the Inputs and SANS calendars' colour key always in view [D1701, D926].
 - The claw's round (three claws drawn, held, faded, drawn again from nothing, a dark moment between; the overlapping round not built) and the start-up claw's plain 0.2 s fade where it stands, both logos briefly on screen, the glide onto the logo not built [D1617, D1618].
 - The failed-download card's words, "It didn't download. Check your signal, then retry.", though an app update since the tab opened is the other cause — Retry cures that too; "Retry to load it again" not taken [D1637].

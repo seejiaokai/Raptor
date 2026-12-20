@@ -355,7 +355,7 @@ describe('the claw over a failed page', () => {
     const root2 = createRoot(host2)
     const { load } = loader(1)
     setPage('tracker')
-    await act(async () => { root2.render(<DownloadedPage page="tracker" name="the Tracker" download={pageDownload(load, 'src/tracker/TrackerPage.tsx')} active until="#page-tracker #board *, #trk-nocourse" />) })
+    await act(async () => { root2.render(<DownloadedPage page="tracker" name="the Tracker" download={pageDownload(load, 'src/tracker/TrackerPage.tsx')} active until='#page-tracker #board *, #page-tracker [data-testid="trk-nocourse"]' />) })
     await flush()
     expect(q('page-load-fail')).not.toBeNull()
     const claw = document.querySelector('.pgclaw')

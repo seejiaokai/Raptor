@@ -1,0 +1,3805 @@
+{
+ "state": "phone-open",
+ "drawing": {
+  "script": "docs/mock/2026-11-24-timing-readout/replay.mjs",
+  "shot": "phone-open"
+ },
+ "recorded": "2026-12-18T15:41:48.730Z",
+ "drawnOn": "Reconstruction on main at 4d2dcf32c9; original revision unknown",
+ "checkout": "2d83b2acf9",
+ "viewport": {
+  "w": 390,
+  "h": 844
+ },
+ "dpr": 3,
+ "scroll": {
+  "x": 0,
+  "y": 0
+ },
+ "parts": {
+  "window": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 8,
+    "y": 369,
+    "w": 366,
+    "h": 463
+   },
+   "ink": {
+    "x": 19,
+    "y": 376,
+    "w": 342,
+    "h": 440
+   },
+   "text": "⠿ Timing This computer only. Shown because the address ends in ?timing Copy all ✕ Start-up, from opening the address Site answered at 0.3 s App loaded at 0.8 s Sign-in shown at 0.8 s Sign in pressed → week shown took 1.7 s Pages opened, newest first View-only Sched opened before 0.9 s Leave War first time · downloaded 137 KB 1.1 s Edit Schedule first time 0.8 s This computer Brief freezes 14 · 3.2 s in all Longest freeze 0.6 s App files used 14 · 812 KB Kept from an earlier visit 0 of 14 Processor · memory 4 cores · 8 GB or more Screen · browser 1366×768 · Edge",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(20, 24, 29)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)"
+    ],
+    "corners": [
+     "10px",
+     "10px",
+     "10px",
+     "10px"
+    ],
+    "shadow": "rgba(0, 0, 0, 0.62) 0px 18px 44px 0px",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.floatwin"
+  },
+  "bar": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 9,
+    "y": 370,
+    "w": 364,
+    "h": 58
+   },
+   "ink": {
+    "x": 19,
+    "y": 376,
+    "w": 331.7,
+    "h": 45
+   },
+   "text": "⠿ Timing This computer only. Shown because the address ends in ?timing Copy all ✕",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.win-bar"
+  },
+  "bar-line": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 9,
+    "y": 370,
+    "w": 364,
+    "h": 58
+   },
+   "ink": {
+    "x": 19,
+    "y": 376,
+    "w": 331.7,
+    "h": 45
+   },
+   "text": "⠿ Timing This computer only. Shown because the address ends in ?timing Copy all ✕",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.win-bar"
+  },
+  "grip": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 19,
+    "y": 390.5,
+    "w": 12,
+    "h": 16
+   },
+   "ink": {
+    "x": 19,
+    "y": 387.5,
+    "w": 12,
+    "h": 21
+   },
+   "text": "⠿",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 16px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span.win-grip"
+  },
+  "title-block": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 38,
+    "y": 376,
+    "w": 198.3,
+    "h": 45
+   },
+   "ink": {
+    "x": 38,
+    "y": 376,
+    "w": 186,
+    "h": 45
+   },
+   "text": "Timing This computer only. Shown because the address ends in ?timing",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span.win-ttl"
+  },
+  "title": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 38,
+    "y": 376,
+    "w": 44.7,
+    "h": 17
+   },
+   "ink": {
+    "x": 38,
+    "y": 376,
+    "w": 44.7,
+    "h": 17
+   },
+   "text": "Timing",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span"
+  },
+  "subtitle": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 38,
+    "y": 393,
+    "w": 198.3,
+    "h": 28
+   },
+   "ink": {
+    "x": 38,
+    "y": 393,
+    "w": 186,
+    "h": 28
+   },
+   "text": "This computer only. Shown because the address ends in ?timing",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "500 10.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "small"
+  },
+  "copy": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 243.3,
+    "y": 384.5,
+    "w": 72.7,
+    "h": 28
+   },
+   "ink": {
+    "x": 256.3,
+    "y": 391.5,
+    "w": 46.7,
+    "h": 14
+   },
+   "text": "Copy all",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn"
+  },
+  "copy-words": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 243.3,
+    "y": 384.5,
+    "w": 72.7,
+    "h": 28
+   },
+   "ink": {
+    "x": 256.3,
+    "y": 391.5,
+    "w": 46.7,
+    "h": 14
+   },
+   "text": "Copy all",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn"
+  },
+  "close": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 323,
+    "y": 376.5,
+    "w": 44,
+    "h": 44
+   },
+   "ink": {
+    "x": 339.3,
+    "y": 390.5,
+    "w": 11.4,
+    "h": 16
+   },
+   "text": "✕",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)"
+    ],
+    "corners": [
+     "5px",
+     "5px",
+     "5px",
+     "5px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "center",
+    "justify": "normal",
+    "font": "400 14px",
+    "spacing": "normal"
+   },
+   "tag": "button.win-x"
+  },
+  "close-mark": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 323,
+    "y": 376.5,
+    "w": 44,
+    "h": 44
+   },
+   "ink": {
+    "x": 339.3,
+    "y": 390.5,
+    "w": 11.4,
+    "h": 16
+   },
+   "text": "✕",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)"
+    ],
+    "corners": [
+     "5px",
+     "5px",
+     "5px",
+     "5px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "center",
+    "justify": "normal",
+    "font": "400 14px",
+    "spacing": "normal"
+   },
+   "tag": "button.win-x"
+  },
+  "scroll-body": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 9,
+    "y": 428,
+    "w": 364,
+    "h": 403
+   },
+   "ink": {
+    "x": 21,
+    "y": 438,
+    "w": 340,
+    "h": 378
+   },
+   "text": "Start-up, from opening the address Site answered at 0.3 s App loaded at 0.8 s Sign-in shown at 0.8 s Sign in pressed → week shown took 1.7 s Pages opened, newest first View-only Sched opened before 0.9 s Leave War first time · downloaded 137 KB 1.1 s Edit Schedule first time 0.8 s This computer Brief freezes 14 · 3.2 s in all Longest freeze 0.6 s App files used 14 · 812 KB Kept from an earlier visit 0 of 14 Processor · memory 4 cores · 8 GB or more Screen · browser 1366×768 · Edge",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.win-body"
+  },
+  "list": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 438,
+    "w": 340,
+    "h": 381
+   },
+   "ink": {
+    "x": 21,
+    "y": 438,
+    "w": 340,
+    "h": 378
+   },
+   "text": "Start-up, from opening the address Site answered at 0.3 s App loaded at 0.8 s Sign-in shown at 0.8 s Sign in pressed → week shown took 1.7 s Pages opened, newest first View-only Sched opened before 0.9 s Leave War first time · downloaded 137 KB 1.1 s Edit Schedule first time 0.8 s This computer Brief freezes 14 · 3.2 s in all Longest freeze 0.6 s App files used 14 · 812 KB Kept from an earlier visit 0 of 14 Processor · memory 4 cores · 8 GB or more Screen · browser 1366×768 · Edge",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div"
+  },
+  "startup": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 438,
+    "w": 340,
+    "h": 118
+   },
+   "ink": {
+    "x": 21,
+    "y": 438,
+    "w": 340,
+    "h": 115
+   },
+   "text": "Start-up, from opening the address Site answered at 0.3 s App loaded at 0.8 s Sign-in shown at 0.8 s Sign in pressed → week shown took 1.7 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div"
+  },
+  "startup-heading": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 438,
+    "w": 340,
+    "h": 14
+   },
+   "ink": {
+    "x": 21,
+    "y": 438,
+    "w": 239.8,
+    "h": 14
+   },
+   "text": "Start-up, from opening the address",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 10.5px",
+    "spacing": "0.63px"
+   },
+   "tag": "div.heading"
+  },
+  "site-row": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 456,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 460,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Site answered at 0.3 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "site-line": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 456,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 460,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Site answered at 0.3 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "site-label": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 460,
+    "w": 72.5,
+    "h": 16
+   },
+   "ink": {
+    "x": 21,
+    "y": 460,
+    "w": 72.5,
+    "h": 16
+   },
+   "text": "Site answered",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span"
+  },
+  "site-value": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 321.4,
+    "y": 460,
+    "w": 39.6,
+    "h": 16
+   },
+   "ink": {
+    "x": 321.4,
+    "y": 460,
+    "w": 39.6,
+    "h": 16
+   },
+   "text": "at 0.3 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "site-baseline": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 321.4,
+    "y": 460,
+    "w": 39.6,
+    "h": 16
+   },
+   "ink": {
+    "x": 321.4,
+    "y": 460,
+    "w": 39.6,
+    "h": 16
+   },
+   "text": "at 0.3 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "app-row": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 479,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 483,
+    "w": 340,
+    "h": 16
+   },
+   "text": "App loaded at 0.8 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "app-line": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 479,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 483,
+    "w": 340,
+    "h": 16
+   },
+   "text": "App loaded at 0.8 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "app-label": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 483,
+    "w": 61,
+    "h": 16
+   },
+   "ink": {
+    "x": 21,
+    "y": 483,
+    "w": 61,
+    "h": 16
+   },
+   "text": "App loaded",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span"
+  },
+  "app-value": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 321.4,
+    "y": 483,
+    "w": 39.6,
+    "h": 16
+   },
+   "ink": {
+    "x": 321.4,
+    "y": 483,
+    "w": 39.6,
+    "h": 16
+   },
+   "text": "at 0.8 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "app-baseline": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 321.4,
+    "y": 483,
+    "w": 39.6,
+    "h": 16
+   },
+   "ink": {
+    "x": 321.4,
+    "y": 483,
+    "w": 39.6,
+    "h": 16
+   },
+   "text": "at 0.8 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "signin-shown-row": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 502,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 506,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Sign-in shown at 0.8 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "signin-shown-line": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 502,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 506,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Sign-in shown at 0.8 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "signin-shown-label": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 506,
+    "w": 74.5,
+    "h": 16
+   },
+   "ink": {
+    "x": 21,
+    "y": 506,
+    "w": 74.5,
+    "h": 16
+   },
+   "text": "Sign-in shown",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span"
+  },
+  "signin-shown-value": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 321.4,
+    "y": 506,
+    "w": 39.6,
+    "h": 16
+   },
+   "ink": {
+    "x": 321.4,
+    "y": 506,
+    "w": 39.6,
+    "h": 16
+   },
+   "text": "at 0.8 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "signin-shown-baseline": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 321.4,
+    "y": 506,
+    "w": 39.6,
+    "h": 16
+   },
+   "ink": {
+    "x": 321.4,
+    "y": 506,
+    "w": 39.6,
+    "h": 16
+   },
+   "text": "at 0.8 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "week-row": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 533,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 537,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Sign in pressed → week shown took 1.7 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px dashed rgb(57, 66, 77)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "week-line": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 533,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 537,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Sign in pressed → week shown took 1.7 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px dashed rgb(57, 66, 77)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "week-label": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 537,
+    "w": 160.4,
+    "h": 16
+   },
+   "ink": {
+    "x": 21,
+    "y": 537,
+    "w": 160.4,
+    "h": 16
+   },
+   "text": "Sign in pressed → week shown",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span"
+  },
+  "week-value": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 306.7,
+    "y": 537,
+    "w": 54.3,
+    "h": 16
+   },
+   "ink": {
+    "x": 306.7,
+    "y": 537,
+    "w": 54.3,
+    "h": 16
+   },
+   "text": "took 1.7 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "week-baseline": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 306.7,
+    "y": 537,
+    "w": 54.3,
+    "h": 16
+   },
+   "ink": {
+    "x": 306.7,
+    "y": 537,
+    "w": 54.3,
+    "h": 16
+   },
+   "text": "took 1.7 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "pages": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 566,
+    "w": 340,
+    "h": 87
+   },
+   "ink": {
+    "x": 21,
+    "y": 566,
+    "w": 340,
+    "h": 84
+   },
+   "text": "Pages opened, newest first View-only Sched opened before 0.9 s Leave War first time · downloaded 137 KB 1.1 s Edit Schedule first time 0.8 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div"
+  },
+  "pages-heading": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 566,
+    "w": 340,
+    "h": 14
+   },
+   "ink": {
+    "x": 21,
+    "y": 566,
+    "w": 178.7,
+    "h": 14
+   },
+   "text": "Pages opened, newest first",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 10.5px",
+    "spacing": "0.63px"
+   },
+   "tag": "div.heading"
+  },
+  "view-row": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 584,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 588,
+    "w": 340,
+    "h": 16
+   },
+   "text": "View-only Sched opened before 0.9 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "view-line": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 584,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 588,
+    "w": 340,
+    "h": 16
+   },
+   "text": "View-only Sched opened before 0.9 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "view-label": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 588,
+    "w": 90.2,
+    "h": 16
+   },
+   "ink": {
+    "x": 21,
+    "y": 588,
+    "w": 90.2,
+    "h": 16
+   },
+   "text": "View-only Sched",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span"
+  },
+  "view-value": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 335.7,
+    "y": 588,
+    "w": 25.3,
+    "h": 16
+   },
+   "ink": {
+    "x": 335.7,
+    "y": 588,
+    "w": 25.3,
+    "h": 16
+   },
+   "text": "0.9 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "view-baseline": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 335.7,
+    "y": 588,
+    "w": 25.3,
+    "h": 16
+   },
+   "ink": {
+    "x": 335.7,
+    "y": 588,
+    "w": 25.3,
+    "h": 16
+   },
+   "text": "0.9 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "view-tag": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 117.2,
+    "y": 588,
+    "w": 77.5,
+    "h": 16
+   },
+   "ink": {
+    "x": 117.2,
+    "y": 588,
+    "w": 77.5,
+    "h": 16
+   },
+   "text": "opened before",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "i"
+  },
+  "view-tag-line": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 117.2,
+    "y": 588,
+    "w": 77.5,
+    "h": 16
+   },
+   "ink": {
+    "x": 117.2,
+    "y": 588,
+    "w": 77.5,
+    "h": 16
+   },
+   "text": "opened before",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "i"
+  },
+  "leave-row": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 607,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 611,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Leave War first time · downloaded 137 KB 1.1 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "leave-line": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 607,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 611,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Leave War first time · downloaded 137 KB 1.1 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "leave-label": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 611,
+    "w": 57,
+    "h": 16
+   },
+   "ink": {
+    "x": 21,
+    "y": 611,
+    "w": 57,
+    "h": 16
+   },
+   "text": "Leave War",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span"
+  },
+  "leave-value": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 335.7,
+    "y": 611,
+    "w": 25.3,
+    "h": 16
+   },
+   "ink": {
+    "x": 335.7,
+    "y": 611,
+    "w": 25.3,
+    "h": 16
+   },
+   "text": "1.1 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "leave-baseline": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 335.7,
+    "y": 611,
+    "w": 25.3,
+    "h": 16
+   },
+   "ink": {
+    "x": 335.7,
+    "y": 611,
+    "w": 25.3,
+    "h": 16
+   },
+   "text": "1.1 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "leave-tag": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 84,
+    "y": 611,
+    "w": 159.9,
+    "h": 16
+   },
+   "ink": {
+    "x": 84,
+    "y": 611,
+    "w": 159.9,
+    "h": 16
+   },
+   "text": "first time · downloaded 137 KB",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "i"
+  },
+  "leave-tag-line": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 84,
+    "y": 611,
+    "w": 159.9,
+    "h": 16
+   },
+   "ink": {
+    "x": 84,
+    "y": 611,
+    "w": 159.9,
+    "h": 16
+   },
+   "text": "first time · downloaded 137 KB",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "i"
+  },
+  "edit-row": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 630,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 634,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Edit Schedule first time 0.8 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "edit-line": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 630,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 634,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Edit Schedule first time 0.8 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "edit-label": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 634,
+    "w": 73.8,
+    "h": 16
+   },
+   "ink": {
+    "x": 21,
+    "y": 634,
+    "w": 73.8,
+    "h": 16
+   },
+   "text": "Edit Schedule",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span"
+  },
+  "edit-value": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 335.7,
+    "y": 634,
+    "w": 25.3,
+    "h": 16
+   },
+   "ink": {
+    "x": 335.7,
+    "y": 634,
+    "w": 25.3,
+    "h": 16
+   },
+   "text": "0.8 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "edit-baseline": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 335.7,
+    "y": 634,
+    "w": 25.3,
+    "h": 16
+   },
+   "ink": {
+    "x": 335.7,
+    "y": 634,
+    "w": 25.3,
+    "h": 16
+   },
+   "text": "0.8 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "edit-tag": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 100.8,
+    "y": 634,
+    "w": 46.2,
+    "h": 16
+   },
+   "ink": {
+    "x": 100.8,
+    "y": 634,
+    "w": 46.2,
+    "h": 16
+   },
+   "text": "first time",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "i"
+  },
+  "edit-tag-line": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 100.8,
+    "y": 634,
+    "w": 46.2,
+    "h": 16
+   },
+   "ink": {
+    "x": 100.8,
+    "y": 634,
+    "w": 46.2,
+    "h": 16
+   },
+   "text": "first time",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "i"
+  },
+  "computer": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 663,
+    "w": 340,
+    "h": 156
+   },
+   "ink": {
+    "x": 21,
+    "y": 663,
+    "w": 340,
+    "h": 153
+   },
+   "text": "This computer Brief freezes 14 · 3.2 s in all Longest freeze 0.6 s App files used 14 · 812 KB Kept from an earlier visit 0 of 14 Processor · memory 4 cores · 8 GB or more Screen · browser 1366×768 · Edge",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div"
+  },
+  "computer-heading": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 663,
+    "w": 340,
+    "h": 14
+   },
+   "ink": {
+    "x": 21,
+    "y": 663,
+    "w": 95.2,
+    "h": 14
+   },
+   "text": "This computer",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 10.5px",
+    "spacing": "0.63px"
+   },
+   "tag": "div.heading"
+  },
+  "freezes-row": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 681,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 685,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Brief freezes 14 · 3.2 s in all",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "freezes-line": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 681,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 685,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Brief freezes 14 · 3.2 s in all",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "freezes-label": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 685,
+    "w": 63.7,
+    "h": 16
+   },
+   "ink": {
+    "x": 21,
+    "y": 685,
+    "w": 63.7,
+    "h": 16
+   },
+   "text": "Brief freezes",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span"
+  },
+  "freezes-value": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 282.2,
+    "y": 685,
+    "w": 78.8,
+    "h": 16
+   },
+   "ink": {
+    "x": 282.2,
+    "y": 685,
+    "w": 78.8,
+    "h": 16
+   },
+   "text": "14 · 3.2 s in all",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "freezes-baseline": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 282.2,
+    "y": 685,
+    "w": 78.8,
+    "h": 16
+   },
+   "ink": {
+    "x": 282.2,
+    "y": 685,
+    "w": 78.8,
+    "h": 16
+   },
+   "text": "14 · 3.2 s in all",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "longest-row": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 704,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 708,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Longest freeze 0.6 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "longest-line": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 704,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 708,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Longest freeze 0.6 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "longest-label": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 708,
+    "w": 76.5,
+    "h": 16
+   },
+   "ink": {
+    "x": 21,
+    "y": 708,
+    "w": 76.5,
+    "h": 16
+   },
+   "text": "Longest freeze",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span"
+  },
+  "longest-value": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 335.7,
+    "y": 708,
+    "w": 25.3,
+    "h": 16
+   },
+   "ink": {
+    "x": 335.7,
+    "y": 708,
+    "w": 25.3,
+    "h": 16
+   },
+   "text": "0.6 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "longest-baseline": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 335.7,
+    "y": 708,
+    "w": 25.3,
+    "h": 16
+   },
+   "ink": {
+    "x": 335.7,
+    "y": 708,
+    "w": 25.3,
+    "h": 16
+   },
+   "text": "0.6 s",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "files-row": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 727,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 731,
+    "w": 340,
+    "h": 16
+   },
+   "text": "App files used 14 · 812 KB",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "files-line": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 727,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 731,
+    "w": 340,
+    "h": 16
+   },
+   "text": "App files used 14 · 812 KB",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "files-label": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 731,
+    "w": 73.7,
+    "h": 16
+   },
+   "ink": {
+    "x": 21,
+    "y": 731,
+    "w": 73.7,
+    "h": 16
+   },
+   "text": "App files used",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span"
+  },
+  "files-value": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 298.5,
+    "y": 731,
+    "w": 62.5,
+    "h": 16
+   },
+   "ink": {
+    "x": 298.5,
+    "y": 731,
+    "w": 62.5,
+    "h": 16
+   },
+   "text": "14 · 812 KB",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "files-baseline": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 298.5,
+    "y": 731,
+    "w": 62.5,
+    "h": 16
+   },
+   "ink": {
+    "x": 298.5,
+    "y": 731,
+    "w": 62.5,
+    "h": 16
+   },
+   "text": "14 · 812 KB",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "kept-row": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 750,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 754,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Kept from an earlier visit 0 of 14",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "kept-line": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 750,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 754,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Kept from an earlier visit 0 of 14",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "kept-label": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 754,
+    "w": 127.4,
+    "h": 16
+   },
+   "ink": {
+    "x": 21,
+    "y": 754,
+    "w": 127.4,
+    "h": 16
+   },
+   "text": "Kept from an earlier visit",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span"
+  },
+  "kept-value": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 322.4,
+    "y": 754,
+    "w": 38.6,
+    "h": 16
+   },
+   "ink": {
+    "x": 322.4,
+    "y": 754,
+    "w": 38.6,
+    "h": 16
+   },
+   "text": "0 of 14",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "kept-baseline": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 322.4,
+    "y": 754,
+    "w": 38.6,
+    "h": 16
+   },
+   "ink": {
+    "x": 322.4,
+    "y": 754,
+    "w": 38.6,
+    "h": 16
+   },
+   "text": "0 of 14",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "processor-row": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 773,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 777,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Processor · memory 4 cores · 8 GB or more",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "processor-line": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 773,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 777,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Processor · memory 4 cores · 8 GB or more",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "processor-label": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 777,
+    "w": 103.1,
+    "h": 16
+   },
+   "ink": {
+    "x": 21,
+    "y": 777,
+    "w": 103.1,
+    "h": 16
+   },
+   "text": "Processor · memory",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span"
+  },
+  "processor-value": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 238,
+    "y": 777,
+    "w": 123,
+    "h": 16
+   },
+   "ink": {
+    "x": 238,
+    "y": 777,
+    "w": 123,
+    "h": 16
+   },
+   "text": "4 cores · 8 GB or more",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "processor-baseline": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 238,
+    "y": 777,
+    "w": 123,
+    "h": 16
+   },
+   "ink": {
+    "x": 238,
+    "y": 777,
+    "w": 123,
+    "h": 16
+   },
+   "text": "4 cores · 8 GB or more",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "screen-row": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 796,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 800,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Screen · browser 1366×768 · Edge",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "screen-line": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 796,
+    "w": 340,
+    "h": 23
+   },
+   "ink": {
+    "x": 21,
+    "y": 800,
+    "w": 340,
+    "h": 16
+   },
+   "text": "Screen · browser 1366×768 · Edge",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "space-between",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.reading"
+  },
+  "screen-label": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 21,
+    "y": 800,
+    "w": 86,
+    "h": 16
+   },
+   "ink": {
+    "x": 21,
+    "y": 800,
+    "w": 86,
+    "h": 16
+   },
+   "text": "Screen · browser",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span"
+  },
+  "screen-value": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 267.6,
+    "y": 800,
+    "w": 93.4,
+    "h": 16
+   },
+   "ink": {
+    "x": 267.6,
+    "y": 800,
+    "w": 93.4,
+    "h": 16
+   },
+   "text": "1366×768 · Edge",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  },
+  "screen-baseline": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 267.6,
+    "y": 800,
+    "w": 93.4,
+    "h": 16
+   },
+   "ink": {
+    "x": 267.6,
+    "y": 800,
+    "w": 93.4,
+    "h": 16
+   },
+   "text": "1366×768 · Edge",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "right",
+    "justify": "normal",
+    "font": "700 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "b"
+  }
+ },
+ "approved": {
+  "picture": "phone-open.png",
+  "identical": true
+ }
+}

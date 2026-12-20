@@ -13,14 +13,15 @@ lands on the short form, which names the section here. The rulings behind each l
   change is notes only has none);
   Vercel builds `main` only (D3355, D3356), so it needs no permission; `main` stays gated behind his "merge live" —
   "push" and "merge live" are not the same thing (D60, D1407, D3603, D1980).
-- Nothing reaches `main` without his explicit "merge live" (or his "auto merge live" for the run, D1093, D4063), whatever the change that touches the app — but a pull
-  request that changes only notes goes live by itself once its run is green: the agent checks the file list, merges and
-  says so in its report. A rules-diet step that only rewrites or shortens his rulings is notes too, once its blind reads find
-  no meaning changed, he told what it rewrote or shortened (D60, D1407, D3603, D1980); an unattended run's notes wait for the morning unless he gave "auto merge live" (D1093).
-  On trial 8 to 15 Dec 26 (D3430): a chat's notes-only changes do not merge by themselves — they ride with its job's
-  next merge, on his "merge live"; a chat whose whole work is notes merges them once, at its close (the agent's
-  reading); a notes change he asks to go live at once still does. At the week's end, 15 Dec 26, the agent reports the
-  catch-ups to him and he rules to keep or drop the trial (D3430).
+- Nothing reaches `main` without his explicit "merge live" or his "auto merge live" for the run, except for notes
+  under the rule below (D1093, D4063). Before merging notes alone, check the file list, run the checks below and
+  wait for the pull request's run to pass. Merge by the four steps below and say so in the report. Without waiting
+  for the chat to close, merge each rules-diet step that only rewrites or shortens his rulings as a separate notes
+  job once green and its blind reads find no meaning changed.
+  Tell him what it rewrote or shortened and any limit raised (D60, D1407, D4072, D3601, D3603, D1980).
+  A chat's notes go with its job's next merge on his "merge live". A notes-only chat merges once, at its close.
+  Notes he asks to go live at once still do (D4230). An unattended run's notes wait till morning unless he gave
+  "auto merge live" (D1093, D1980).
 - "Only notes" means every file is one of: the rulings files (`.claude/rules/decisions/`, `.claude/decisions-full/`,
   `DECISIONS*.md`), `HANDOFF.md`, `OUTSTANDING*.md`, evidence sheets and their pictures (`raptor-port/docs/handpass/`,
   the picture folders) and the other reference documents under `raptor-port/docs/` — never a working guide, and never
@@ -36,7 +37,7 @@ lands on the short form, which names the section here. The rulings behind each l
   and level check below; the later one merges `main` in first and renumbers its own clashing rulings (D78, D1746).
 - Every merge into `main` — on his word, a notes-only pull request merging by itself (D1407, D3603, D1980), an "auto merge
   live" run (D1093) — is made in the Bash tool from the repo root, each command whole on one line (split, it runs without the
-  folder setting and takes the checks lock), in four steps (D1746):
+  folder setting and aims at the checks lock, which `take` refuses), in four steps (D1746):
   1. Take the merge lock — the Bash call's timeout 600000 — and go on only once it prints `gatelock: taken`:
      `RAPTOR_GATE_LOCK='C:/Users/User/.raptor-merge-lock' node raptor-port/scripts/gatelock.mjs take "<branch> — merge <PR>"`
   2. `git fetch origin main <branch>`, then `git merge-base --is-ancestor origin/main origin/<branch> && echo level || echo behind`.
@@ -162,53 +163,116 @@ lands on the short form, which names the section here. The rulings behind each l
   his PC's runner stays stopped. Once it is private again (D106 ended — D1530, D3904 keep it public until everything is built and handed to his IT side),
   the runner starts again and the full check is back on his PC; read first how they then run, moved whole to
   `raptor-port/docs/gates-and-deploy.md` §The checks run on HIS PC (D89, D106, D1530, D1556).
-- Parallel chats' full checks take turns through one lock on his PC, the checks lock (merges have the merge lock of
-  their own, §"Push" and "merge live"); each parallel chat keeps its own branch, ports and rulings range (D228, D1746).
-- Before the full unit suite, any browser-test run of more than one file, the Tracker smoke or a fanned-out walk, take
-  the lock: `node raptor-port/scripts/gatelock.mjs take "<branch> — <what>" --kind "<kind of run>"` (or by hand: make
-  the folder `C:\Users\User\.raptor-gates-lock` — it fails if it exists — and write `owner.txt`). Name the kind the
-  same way each time ("traffic walk, six groups"): the expected end is worked out from how long that kind's earlier
-  runs took, so with no kind, or a kind with no passed run yet, it is unknown, and a finished desktop walk script
-  finding the lock held goes straight to GitHub. If it is held, wait — check every few minutes, never start
-  alongside; a finished desktop walk script goes by the send command instead, below (D3993). Release it the moment the
-  run ends, pass or fail: `… gatelock.mjs release` after a run that passed, `… gatelock.mjs release --failed` after
-  one that failed or stopped early — its length is then not recorded, so it cannot shorten the next chat's expected
-  wait — or delete the folder, which records nothing either (D228). A hand `release` refuses a lock whose `run` or
-  `exec` is still going, `--force` or not, and refuses a lock another chat took by hand unless `--force` — given only
-  once its holder says its work has ended (D302).
-- A finished desktop walk that would wait for the lock — a fanned-out walk (D3993; one walk script needs no lock, D228):
-  run the send command BEFORE `take`, which waits as long as the lock is held. Commit every change, name an `--out`
+- **PC bookings** (D228, D3994, D4000). Keep each chat's branch, ports and rulings range separate. Merges still have
+  their own lock (§"Push" and "merge live", D1746). Run the commands below from this checkout's `raptor-port/`.
+  Reading code, git, document checks, sending to GitHub and waiting there, and an idle preview take no place.
+- Run `npm run build`, `npm test -- src/…/one.test.ts`, `npm run pc -- ci` or `npm run pc -- install <package>`.
+  Four light jobs can run together, even beside a walk. A fifth waits for a place and reports the holders
+  and their last refresh each minute.
+  Both `npm run build` and `npm run build:powerapps` count once from before typechecking through bundling.
+  A build waits while another heavy run is confirmed live, naming it every minute, even past two hours.
+  If the lock's owner file stays unreadable after brief retries, a build warns and continues. Other jobs
+  report the problem and stop. On an older branch's hand-held lock with no live command, a unit file or
+  install waits and a build warns and runs, counted. If a booking stalls for a minute and cannot be confirmed,
+  a unit file or install stops with "Retry the command." Run it again. A build continues uncounted (D4030).
+  Use the install commands here even without hooks.
+- **Heavy checks go to GitHub first.** The full unit suite, several test files together, Tracker smoke, speed check
+  and probes need the PC to themselves. For a needed local run use
+  `node scripts/gatelock.mjs exec "<branch> — <what>" -- <command>` (D976). `run` runs the whole gate set.
+  They take the old lock, blocking new starts, then wait for all browsers and light jobs to finish. They keep
+  the lock while their child is still running. Builds and browsers inside that command are part of its hold.
+  Never take the checks lock by hand. To keep the PC from the first heavy check to the last, give `exec`
+  one quoted command after `--`, joining the checks with `&&`. If the next check depends on the result,
+  give the PC back between checks. The next waits its turn or goes to GitHub (D4032).
+  Before starting, the launcher records "starting", then records the command's process number (D4030).
+  "Could not protect the heavy command" means nothing ran. "Could not record the heavy command" means
+  the launcher stopped it. In either case run it again.
+  An interrupted `exec` releases only once its command has closed. If the command did not stop, `exec`
+  keeps the lock and exits 130. A launcher killed between "starting" and the number leaves the PC held
+  for up to two hours. Check `status`. Use `release --force` only after three missed beats and once the
+  work has ended.
+- **Browsers share 12 numbered places.** Two more stay free for his use. A walk or browser test waits for the old
+  lock to clear and for processor use to fall to 90% or less over three seconds. It retries until it fits.
+  For one browser file use `npm run test:e2e -- e2e/geometry.spec.ts` with the actual path. It builds first,
+  then sets its workers from the places granted together. Across all chats at most eight places go to tests,
+  one per worker plus one if that file launches a second browser. Until [LW-TESTS-SETTLE-SWEEP],
+  `e2e/leavewar.spec.ts` waits for all walks to finish and new walks wait for it.
+- **Walks on the PC.** Build first. Set `HP_SHOTS` to the walk's own folder, clear `HP_URL`, set `WALK_PORT=auto`
+  for a shared driver and run `node --import ./scripts/pc-browser.mjs scripts/handpass/<script>.mjs`.
+  Use that import for every local script opening a browser, even a scratch script. Astra gets it through
+  `NODE_OPTIONS` in `codex-guide.md`. Set `WALK_BROWSERS` to the peak including children. Known multi-browser
+  scripts and shared starters have their own defaults, otherwise one. The script books the whole group at first launch. Close each
+  browser to reuse its place. The script keeps all its places and its automatic preview until it ends.
+  End every walk with `await finishWalk(code)` from `walk-late.mjs` or the shared driver (`lib.mjs`,
+  `trk-lib.mjs` or `tf-walk-c-lib.mjs`). It closes the browsers, returns the places and exits (D4030).
+  Any uncaught error up to the exit fails the walk, including one from a step still waiting when the browsers
+  close; nothing is excused — await or catch every step before `finishWalk`.
+  A plain `process.exit` returns the places only if every browser is already closed. Otherwise the script
+  warns that the places stay booked for up to 15 minutes. With the preload, a crash closes the browsers
+  and returns the places before exiting 1. A child sharing the group ends the same way.
+  Without a build in this folder the automatic preview refuses with "Build first".
+  Start children asynchronously. The owner serves their preview on request and waits for their browsers to
+  disconnect before returning places. An extra launch waits briefly for reuse. A refused launch fails the
+  group even if the script catches it. Rerun with the combined peak or split the group.
+  For saved worlds and scripts needing the address before launch, reserve it with `node scripts/gatelock.mjs port`,
+  serve with `npx vite preview --port <number> --strictPort` and set `WALK_PORT` to that number (4600–4649).
+  Stop that server and run `node scripts/gatelock.mjs port --release <number>` when done; while a booked walk uses the
+  port it cannot be released or expire, and a script naming a number this chat did not reserve is refused (not
+  inside a heavy check or when running uncounted).
+  Repeat any group marked late (over 250 ms on the driver's clock).
+- **Known gaps in the browser count (D4021).** The shared walk starters, the test runner's settings and the
+  counter loaded into Node scripts count browsers. A command written on the spot that calls another script,
+  a browser started outside the counter or a new or unusual command option can leave a browser uncounted.
+  The guard warns when it can spot a gap. Some gaps pass silently.
+  **Advice for checking a failure.** A browser test that fails while such a gap may have been open is run again
+  with the PC free before the failure is accepted.
+- **Check who is running** with `node scripts/gatelock.mjs status`. It shows the lock, its holder and expected finish,
+  numbered places, test and light counts and ports. A walk or test gets a booking only if the record confirmed
+  it less than a minute ago. Otherwise it stops with "Delayed booking could not be confirmed in time."
+  Run the command again. Later browsers in a walk ask the group for a place without reading the lock (D4030).
+  Jobs refresh every minute. After 15 minutes without a refresh the next check frees the places and automatic
+  port. Counted browsers stop a minute before expiry if refreshes keep failing. A paused script cannot reopen
+  on expired places. If shutdown is uncertain, leave the places to expire. A busy writer is retried.
+  If recording still fails, light work and browser launches warn and run uncounted within any readable limits.
+  This does not override a refused booking. Check the record before relying on the totals (`gates-and-deploy.md`).
+- **Before launching a finished desktop script** (D3993), use the send command. Commit every change, name an `--out`
   folder that is new or empty, and run it IN THE BACKGROUND — a send waits up to 40 minutes, and a command killed in
   the foreground leaves its GitHub run and spare branch behind — moving in by the full path, since a background
   command starts in the chat's first folder: `cd "<this checkout>/raptor-port" && node scripts/ci/walk-send.mjs --chat <n> --scripts
   "scripts/handpass/<a>.mjs …" --pictures docs/img/handpass/<the folder the scripts write to> --out
-  D:/raptor-work/<chat>/walks/<date>-<job>`. It reads the lock's expected end: within about 2½ minutes it looks again
-  every 10 seconds; it sends when the end is later, unknown or overdue, when the lock changes hands, or when the PC is
-  still busy 2½ minutes after its first look. Its exit: 5 the PC is free — take the lock and walk it there now; 4
+  D:/raptor-work/<chat>/walks/<date>-<job>`. The first local wave defaults to one browser per script up to 12.
+  Use `--browsers <1–12>` for a different simultaneous count. A wait over 2½ minutes or unknown sends the walk
+  to GitHub, subject to the walk form's limits. Read the exit code. 5 means launch locally as above. No places are
+  held until launch, so another chat may have taken them. Run the command again for remaining groups.
+  A dry run sends nothing. 4 means
   GitHub started no walk machine within 2 minutes and the run was stopped, or a phone part of a script was refused
   there (D3993) — walk on the PC every script sent, or after a refusal each script the command names, whole, into a
-  fresh folder (the pictures in `--out` may be partial), taking the lock first (waiting if it is held) and a port from
-  `gatelock.mjs port` (`docs/walk-scripts.md` §1); 3 two sends are already out — wait for one, or walk on the PC as for 4; 0 walked green, the
+  fresh folder (the pictures in `--out` may be partial), using the PC walk steps above.
+  3 means two sends are already out. Wait for one to finish or walk on the PC as for 4. 0 means walked green, the
   pictures in `--out` (or a `--dry-run` passed); 1 it refused the send, a step or the walk failed, or a run may still
   be going — read what it printed and the run's page before walking it anywhere else; 2 a wrong command or a form it
   refused (a phone walk, a bad script or pictures folder). A send never takes or holds the lock. Not for a walk still
   being written or fixed, a live walk or a phone walk: those stay on the PC.
-- `… gatelock.mjs run` takes it, runs the whole gate set in order and releases when it ends; stopped with Ctrl-C it
-  releases too, but killed outright (a tool's time limit) it does not: once its checks have stopped, release it
-  yourself at once with `release --failed`. `… gatelock.mjs exec "<branch> — <what>" [--kind "<kind of run>"] --
-  <command>` takes it, runs that one command and always releases it; without `--kind` the command itself is its kind
-  (D228, D976).
-- A lock with no sign of life for 2 hours is stale: `run` and `exec` refresh its time stamp every minute while they
-  run, and a lock taken by hand is refreshed with `… gatelock.mjs beat` during a long run ([GATELOCK-STALE-LIVE]).
-  Break a stale one and say so — ask its holder first while a chat that could hold it is open (D228).
-- One unit test file, a typecheck or one walk script on a build already served needs no lock; anything that builds — a
-  browser-test run of even one file — waits until the lock is free. The folder sits outside every checkout, so every
-  worktree on the PC shares it (D228).
-- A guard enforces the lock and the push rules ([PUSH-LOCK-GUARD], D976): it refuses a full run without the lock,
-  anything that builds while another chat holds it, a push that would land on `main`, and a push while that branch's
-  checks run — its refusal says what to run instead (`raptor-port/docs/gates-and-deploy.md`). The guard is a backstop,
-  not the rule: it lets a push through when it cannot reach GitHub, and Codex has no hooks — so every rule above is
-  kept by hand all the same.
+- **Hand holds and changeover** (D228, D4032). Never take the checks lock by hand. `take` refuses and names
+  `exec`. The merge lock is unchanged. Use `take`, `beat` and `release` with `RAPTOR_GATE_LOCK` naming
+  `.raptor-merge-lock` each time (§"Push" and "merge live", D1746).
+  Respect an older branch's hand-held checks lock (D4020, D4030). New walks, browser tests, unit files and
+  installs wait. Use the send command first for a finished desktop walk (D3993). A new build warns and runs,
+  counted, unless a heavy command is confirmed live.
+  For either hand hold, refresh your own with `beat` during long work ([GATELOCK-STALE-LIVE]). Release at
+  once with `release` on success or `release --failed` on failure or early stop so the time is excluded.
+  Two hours without a beat is stale. Ask the holder before breaking a stale lock and report it.
+  Use `release --force` only after the holder confirms the work ended (D302). Never remove the folder.
+- **Changeover** (D4020). An older branch sees the heavy lock but misses its new "starting" protection (D4030).
+  Its build records itself under step 2, its walks follow the old rules and its heavy run can start beside a
+  new walk. New walks always wait for the lock.
+  Each open chat brings in the new script or uses GitHub before a heavy run. Repeat any failed heavy run from
+  an older branch once before accepting the failure. Report the date the last open branch has the new script.
+- The guard ([PUSH-LOCK-GUARD], D976) refuses unbooked full runs, builds and single files during another chat's
+  exclusive, pushes landing on `main` and pushes during the branch's checks. In Bash and PowerShell it also
+  refuses a command that sets `RAPTOR_GATE_HOLDER` by hand. The command inherits it from the launcher
+  (D4030, D4032). When GitHub cannot be reached it lets a push through with a note. Keep these rules even
+  without hooks.
 - Parallel chats talk to each other so they never clash in anything: before changing a file or function another open
   chat's branch also changes (compare the branches: `git diff --name-only $(git merge-base origin/main <branch>) <branch>`),
   message that chat (`ListAgents`, then `SendMessage`) — what you will change there and what you will leave; answer
@@ -218,11 +282,11 @@ lands on the short form, which names the section here. The rulings behind each l
 - Docs-only changes skip the gates (`deploy.yml`'s list: `**.md`, `.claude/**`, `.impeccable/**`, the document-gate
   scripts `raptor-port/scripts/docsize*.mjs`, `backlog-archive.mjs`, `records-merge*`, and `docs-guard.yml` — on a push to `main` by
   `paths-ignore`; on a pull request the run still starts, its first job skips the gates, and its last, "checks passed",
-  always reports, the one check GitHub can require — `raptor-port/docs/gates-and-deploy.md`), but the Docs guard
-  (`docs-guard.yml`, two to three billed minutes) still runs on every pull request and every push to `main`.
-- That is an exemption from the gates only: a change of notes only (the "only notes" list of §"Push" and "merge live") merges by itself once its run is
-  green (a rules-diet step that only rewrites or shortens his rulings likewise, D3603; till 15 Dec 26 only with its job's next merge, D3430), and any other docs change — a rule that governs the agent, a
-  hook, a setting, a working guide, a workflow — still merges only on his "merge live" (D1407, D1980).
+  always reports, so GitHub can require it beside the Docs guard, D4270 — `raptor-port/docs/gates-and-deploy.md`), but the Docs guard
+  (`docs-guard.yml`) still runs on every pull request and every push to `main`.
+- The exemption covers the gates only. For when notes may merge by themselves, including a rules-diet step that
+  only rewrites or shortens his rulings, follow §"Push" and "merge live" (D1407, D4072, D3603, D1980, D4230).
+  A rule that governs the agent, a hook, a setting, a working guide or a workflow still needs his "merge live".
 - A pull request that mixes code and docs runs everything — and GitHub judges the whole pull request, so once it
   carries code even a notes-only push re-runs every gate (D151).
 

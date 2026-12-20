@@ -10,8 +10,8 @@ tiers: `raptor-port/docs/doc-budget.md`; this file is its short, always-loaded f
 - **Already loaded:** the rule files under `.claude/rules/` without `paths:` (this one, `shipping.md`,
   `plain-language.md`, `bug-check.md`, `record-decisions.md`) and the general rulings `decisions/how-we-work.md`.
   `raptor-port/CLAUDE.md` — the project guide and its map, §Where things live — loads once any file under
-  `raptor-port/` is opened; most of its rules are one line, each naming its full text in
-  `raptor-port/docs/guide-full.md` (D391).
+  `raptor-port/` is opened. Most of its rules are one line, each naming its full text in
+  `raptor-port/docs/guide-full.md` (D390, D1735).
 - **At the start of a chat:** `HANDOFF.md` — where things stand (`## Now`, a block per chat) and what is next.
 - **By itself, per area:** `.claude/rules/decisions/scheduler.md`, `leave-war.md`, `oil.md`, `tracker.md`,
   `people-accounts.md`, `it-flow-guide.md`, `inputs.md` (the Inputs pages — D802), `design.md` (the screen-design
@@ -42,7 +42,7 @@ tiers: `raptor-port/docs/doc-budget.md`; this file is its short, always-loaded f
 | an open job, a found-not-fixed, a deferral, a question to put to him later | an `OUTSTANDING.md` item — the one backlog — and a line in its priority list |
 | how a rule or a surface behaves (a contract) | `engine-rules.md`, `ui-contracts.md`, `feature-impact.md`, `performance.md`, `data-schema.md` (in `raptor-port/docs/`) |
 | a rule every task needs, whatever the area | an unscoped file under `.claude/rules/` (a general ruling: `decisions/how-we-work.md`) — `raptor-port/CLAUDE.md` loads only once a `raptor-port/` file is opened, so it carries the project-side copy or pointer, never the only one |
-| a project rule every task under `raptor-port/` needs (how to build, verify, code) | one line in `raptor-port/CLAUDE.md` — at most 350 characters when it names a full text; if it outgrows the line, its detail goes under its own `###` heading in `raptor-port/docs/guide-full.md`, named by the line's ending pointer, one heading per short form (D391; the gate pairs them) |
+| a project rule every task under `raptor-port/` needs (how to build, verify, code) | one line in `raptor-port/CLAUDE.md` — at most 350 characters when it names a full text. If it outgrows the line, its detail goes under its own `###` heading in `raptor-port/docs/guide-full.md`, named by the line's ending pointer. One heading per short form. The gate pairs them (D390, D1735) |
 | a rule or piece of architecture one area needs | that area's file under `.claude/rules/decisions/` |
 | where things stand, what this chat left, what is next | this chat's own block under `## Now` in `HANDOFF.md`, rewritten at each handoff |
 | a gate count | `HANDOFF.md` §Gate baseline — only a count from a run you watched |
@@ -82,8 +82,8 @@ tiers: `raptor-port/docs/doc-budget.md`; this file is its short, always-loaded f
   releases its branch as its last step and the opening line switches the new chat to it, with what to do if the switch
   is refused — a new job: level with `main`; an unmerged branch continuing: that `claude/<name>` branch; a just-merged
   branch: never (D975). Compaction, if it happens, is the same: persist first.
-- **Unattended runs** — when he leaves a job to run while he is asleep or away: moved whole to
-  `raptor-port/docs/doc-budget.md` §5 (D596, D667, D766, D1556); the overnight guide carries the same rulings.
+- **Unattended runs** — when he leaves a job to run while he is asleep or away, see
+  `raptor-port/docs/doc-budget.md` §5 (D596, D667, D766). The overnight guide carries the same rulings.
 - **Parallel chats** each touch only their own `## Now` block, their own backlog items and their own D-number range;
   they never clash in anything and never merge at once — each merge under the merge lock, after a level check
   (`shipping.md`) — and the later merge brings `main` in first (D78, D1746).

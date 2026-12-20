@@ -9,6 +9,7 @@ import './swd-w14d-env.mjs'
 import { writeFileSync } from 'node:fs'
 import path from 'node:path'
 const Z = await import('./swd-w14d-lib.mjs')
+import { finishWalk } from './walk-late.mjs'
 const { K, X, T, L, M, RANGER, HEX, I, md, recIs, WORDS: Wd, lineIs, bell, say, sayB, need, asR, asS, asH, scene, sleep, remDays, J,
   tickOf, seatOn, fileMe, topBar, tbSay, postAny, moveTo, tapAndRead, tapSay, barLook, run, editDates, addState, sayAdd, noFly,
   fileIn, editIn, notes, recOf, OUT } = Z
@@ -601,4 +602,4 @@ for (const n of ONLY) {
 }
 const c = k => L.results.filter(r => r.ok === k).length
 console.log(`DONE ${SZ}: ${L.results.length} rows · PASS ${c(true)} · FAIL ${c(false)} · RECORDED ${c('REC')} · NOT WALKED ${c('NW')}`)
-process.exit(0)
+await finishWalk(0)

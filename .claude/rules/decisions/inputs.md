@@ -7,6 +7,9 @@ paths:
   - raptor-port/src/ui/sans*.ts*
   - raptor-port/src/ui/Med*.tsx
   - raptor-port/src/ui/med*.test.ts*
+  - raptor-port/src/ui/*chit*.tsx
+  - raptor-port/src/ui/Date*.tsx
+  - raptor-port/src/ui/logout.ts
   - raptor-port/src/ui/DaysWindow.tsx
   - raptor-port/src/ui/HolidaysPanel.tsx
   - raptor-port/src/ui/EveryWeekday.tsx
@@ -31,7 +34,10 @@ paths:
   - raptor-port/src/ui/scheduler/*input*.css
   - raptor-port/src/ui/scheduler/*sans*.css
   - raptor-port/src/ui/scheduler/*days*.css
+  - raptor-port/src/ui/scheduler/16-medical.css
+  - raptor-port/src/ui/scheduler/26-date-calendar.css
   - raptor-port/src/engine/input*.ts
+  - raptor-port/src/engine/medical.ts
   - raptor-port/src/engine/late*.test.ts
   - raptor-port/src/engine/sans*.test.ts
   - raptor-port/src/state/plan*.ts
@@ -41,6 +47,21 @@ paths:
   - raptor-port/src/state/demosans.test.ts
   - raptor-port/src/state/flyplan*.ts
   - raptor-port/src/state/input*.ts
+  - raptor-port/src/leavewar/groupinput.test.ts
+  - raptor-port/src/leavewar/sans-ahead*.ts*
+  - raptor-port/src/leavewar/sans-before.test.tsx
+  - raptor-port/src/leavewar/sans-shared-cut-guard.test.tsx
+  - raptor-port/e2e/boardside.spec.ts
+  - raptor-port/e2e/consistency-heights.spec.ts
+  - raptor-port/e2e/datecal.spec.ts
+  - raptor-port/e2e/feedback-marks.spec.ts
+  - raptor-port/e2e/geometry.spec.ts
+  - raptor-port/e2e/leavewar.spec.ts
+  - raptor-port/e2e/look-keys.spec.ts
+  - raptor-port/e2e/medical.spec.ts
+  - raptor-port/e2e/sans-unfiled-wrap.spec.ts
+  - raptor-port/scripts/drawcheck/specs/inp-add-right.mjs
+  - raptor-port/scripts/drawcheck/specs/sans-before.mjs
   - raptor-port/e2e/input*.spec.ts
   - raptor-port/e2e/inputs*.spec.ts
   - raptor-port/docs/**/*input*
@@ -61,7 +82,7 @@ Loads by itself with a file of the Inputs pages (the `paths:` above): the Inputs
 His words, the agent's readings (never stated here as his rule) and the history are in the full rows, `.claude/decisions-full/inputs.md`: open the row before acting on a rule's detail or asking him about it. The map: `DECISIONS.md`. A ruling that governs both an Inputs page and the schedule lives in `scheduler.md`, which loads with nearly every file this page loads with: this page points to it (the last section), never the other way round.
 
 ## What it keeps
-- This page is the rules diet's trial on the Inputs rulings, in the shape he approved for the Tracker: it keeps his standing rules, likes and what a fresh model would get wrong; a built ruling leaves for the "Built, held by tests" line only when a test holds it whole; the documents check eased for this page only; no other area changes until he says, one at a time [D1943, D1942, D1941].
+- This page keeps his standing rules, likes and what a fresh model would get wrong untold. Keep the full rows whole. The "Built, held by tests" line takes only this area's rulings, each named and held whole by a test. His go for Inputs eases the documents check for this page only [D1943, D1942, D1941].
 - Where the detail lives: how each surface draws and edits — `raptor-port/docs/ui-contracts.md` (§The Inputs month calendar, §Days — the month, §The SANS calendar); what a change touches — `feature-impact.md`; what is stored — `data-schema.md`; the files — `file-map.md` (all in `raptor-port/docs/`).
 - Every input and every SANS commitment shows who placed it and when; on an input's card only "By Saber", and only where someone other than its own person placed it — always on a card for several people, even where the filer is one of them — with the day and time left to the input's own window and the change history; the desktop list the same, for several people too; the Medical tab's cards carry no placed line [D720, D724, D1841, D977].
 - Wherever the app prints a date with its year the year is two digits — "15 Feb 27", "till 15 Feb 27" — the Inputs list's date column, its phone day headings, the LATE mark's note and any other place; a till date in the loaded week's own year carries no year; every date the app keeps keeps its full year [D1096].
@@ -70,7 +91,8 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - Signing out while a document's save is still unconfirmed, or with its warning already up: the app waits to reload until the warning has had its normal few seconds on screen, file names included, so the person who signed out can read it; anyone else pressing Sign in takes it away at once and reloads; never carried across the reload; nothing new on screen; [DOC-WARNING-WORDS] [D3459, D3469].
 
 ## Who files an input, and who changes it
-- A member files for other people only duties and commitments — never leave, never medical, never SANS availability (a SANS man files his own; an admin files it for one SANS man or several); a group filing is one shared input, one thing for everyone in it, the man himself, its filer and an admin changing or deleting it — but who is in it is changed only by its filer or a scheduler, each man free to take himself out; where it goes, once a scheduler has moved it, is the next line's; its OIL answer: the scheduler's rulings [D655, D658, D763, D1388, D1398, D660, D762, D682, D711].
+- A member files for other people only duties and commitments — never leave, never medical, never SANS availability (a SANS man files his own; an admin files it for one SANS man or several); an input's one person changes or deletes his own, whoever filed it [D655, D658, D763, D1388, D1398, D762, D660, D682, D711, D4239].
+- A group filing is one shared input, one thing for everyone in it: its filer and a scheduler may always change or delete it, everyone else only takes himself out; a member deleting it is first warned who it removes, with a "take only me out" choice, and the scheduler is told; where it goes: the next line; its OIL answer: the scheduler's rulings [D655, D658, D763, D4239, D1388, D1398, D660, D762, D682, D711].
 - Once a scheduler has moved a member's input — any kind he can move: an Other, a commitment, an Event, a Personal, an Attach, a course, an overseas duty; never leave, medical, an upchit or SANS availability — only a scheduler changes where it goes; its times, dates, remarks, title, document, taking himself out and deleting stay the member's [D1388, D1398].
 - A person who is the only named person in an input that also holds ALL AVAIL or ALL reads it and may take himself out, but does not change it for everyone — whoever filed it, or a scheduler, does [D770].
 - ALL / ALL AVAIL is offered for Training, Meeting, Appointment, Duty, Event, Other and Personal, one day at a time; never for leave, medical, an Attach (the old "Fly with", renamed), an overseas duty or a course [D712, D778, D713, D711, D1373].
@@ -157,8 +179,8 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - One person from an A-to-Z list by default; a switch for several shows the pucks in groups — Pilots, WSOs, SANS (a SANS man under SANS only), each A to Z, drawn compact — and a fourth, "Personnel", for ground crew, only where the roster holds ground crew [D659].
 
 ### The SANS calendar
-- A run of SANS availability days that starts before his SANS date saves from that date on, the earlier days left out with a short note saying why — drawn for him first; a run with no SANS day of his is still refused; not built [D2388, D2340].
-- The SANS calendar's words, settled: "Thu 16 Jul was left out because Ranger is SANS from Fri 17 Jul."; on his own days before his SANS date the greyed "+ Commitment" says "You're SANS from Fri 17 Jul." (no admin version: an admin's is never grey); a shared offer's refusal says "Take him out of this offer to add earlier days."; not built [D2394, D2420, D2421, D2560, D2564, D2576, D2577, D2578, D2584].
+- One man's run of SANS availability starting before his SANS date saves from that date on as one filing. The earlier days are left out with a short note saying why. A run with no SANS day of his is refused (the agent's reading) [D2388, D2340].
+- The SANS calendar says "Saved Fri 17 – Sat 18 Jul. Thu 16 Jul was left out because Ranger is SANS from Fri 17 Jul." For his own filing it says "because you're SANS from Fri 17 Jul." Before his date the greyed "+ Commitment" says "You're SANS from Fri 17 Jul." An admin's button is never grey. A shared offer's refusal reads "Hex is SANS from Fri 24 Jul. Take him out of this offer to add earlier days." [D2394, D2420, D2421, D2560, D2564, D2576, D2577, D2578, D2584].
 - On the SANS calendar a man posted out as SANS from a date ahead sees his own days before that date faded — the colour wash off, the figures dimmed, never the posting-out stripes — beside the guardrail that refuses them; his view only, gone from that date; built as drawn (look A), the drawing check green [D2346, D2340].
 - The SANS flying calendar he asked for: demand from the Leave War, three colours, each man counted once with his hours, the counts for flying only; members see the day's commitments and add their own with custom times; a commitment's remarks box shows no faded placeholder words [D617, D570, D572, D618].
 - Each date shows two things, each as pilots / WSOs: how many more are still needed to fly — the Leave War's PAX required, less those it shows available, less the SANS committed to fly — and how many SANS have committed to each of F, O and A; the requirement and shortage colours are for flying only [D617, D570].
@@ -196,7 +218,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 
 ## From other areas (each stated on its own area's file)
 - The Leave War's Other — on the Ground Programme or under Unavailable as its filer picks on the Inputs page, straight under Unavailable when filed from the war, where it stands a scheduler's alone once he has moved it, counting him out only under Unavailable: D1356, D1365, D1388, D1357, D2954, D1398, D1390, D1381, D1372, D1374, D1393, D1389.
-- The scheduler's one rule of a row that came from an input, and its people: D755, D756, D757, D776, D2772, D2773.
+- The scheduler's one rule of a row that came from an input, and its people: D755, D4239, D756, D757, D776, D2772, D2773.
 - The schedule's one row for a shared input — its pucks, time, remark and window: D734, D735, D4165, D2777, D739, D740, D742, D743, D748, D776.
 - A cancelled row's CX cancels the input: D760.
 - One row on the schedule, the changes window, the Unavailable list: D661, D2777, D662, D663, D4165, D4166.

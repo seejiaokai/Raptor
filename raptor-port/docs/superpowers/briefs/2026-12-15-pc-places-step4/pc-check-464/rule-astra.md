@@ -1,0 +1,3 @@
+For [PC-PLACES] step 4 only, run the shorter check on his PC, leaving out only the seven repeats listed under "PROPOSALS" in section 3 of Fable's chat 464 design - all other requirements of D4081 stand.
+
+For [PC-PLACES] step 4 only, use the shorter list for his PC check, with the seven cuts in section 3 of Fable's chat 464 design, keeping all six checks named in D4081 and all its other requirements [D4228]

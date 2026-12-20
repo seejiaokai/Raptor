@@ -1,0 +1,11 @@
+// node s2/block.mjs "k1" "k2" "k3 press" ...
+import {bounded} from './support.mjs'
+const list=process.argv.slice(2)
+for (const [i,line] of list.entries()) {
+  const [name,...args]=line.trim().split(/\s+/)
+  if (!/^(?:k[1-9]\d*|d1b?|d2|w[134]|l[12]|o1|f1|z1)$/.test(name)) throw Error(line)
+  process.argv=[process.execPath,name+'.mjs',...args]
+  console.log('BLOCK',line)
+  await bounded(import('./'+name+'.mjs?case='+i),820000,'block deadline')
+  if (process.exitCode) break
+}
