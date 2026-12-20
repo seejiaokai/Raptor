@@ -1,4 +1,4 @@
-# THE DOCUMENT GATE IN CI — [DOCS-GUARD]. The project is public. No install or build.
+# THE DOCUMENT GATE IN CI — [DOCS-GUARD]. Only the test guard needs an install.
 # deploy.yml skips notes-only changes. Without this job a notes-only pull request that deleted
 # half the backlog would merge unexamined.
 # Run the gate's own self-test first to prove it still catches a destroyed record.
@@ -117,10 +117,24 @@ jobs:
       - name: Check every history read
         if: ${{ !cancelled() && (steps.gate.outcome == 'success' || steps.gate.outcome == 'failure') }}
         run: node raptor-port/scripts/docsize-history.mjs prove "$RUNNER_TEMP/docs-guard-trace"
-      # LAST, so Node 22 is set for this step alone and every step above keeps the runner's own Node. The Power Apps build
+      # Leave every step above on the runner's own Node. The Power Apps build
       # check's tests (chat 329, 9 Dec 26) need Node 22.15 or later for their stand-in for Vite; no install.
       - uses: actions/setup-node@v4
+        if: ${{ !cancelled() }}
         with:
           node-version: 22
       - name: The Power Apps build check's tests
         run: node --test raptor-port/scripts/powerapps-build-check.test.mjs
+      # D4300. Keep reporting test changes even if another check has failed.
+      - name: Install the locked parser without running package scripts
+        if: ${{ !cancelled() }}
+        working-directory: raptor-port
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Test the test guard
+        if: ${{ !cancelled() }}
+        run: node --test raptor-port/scripts/test-guard.test.mjs
+      - name: Check for softened tests
+        if: ${{ !cancelled() }}
+        env:
+          TESTGUARD_BASE: ${{ github.event_name == 'workflow_dispatch' && 'origin/main' || github.event.pull_request.base.sha || github.event.before }}
+        run: node raptor-port/scripts/test-guard.mjs

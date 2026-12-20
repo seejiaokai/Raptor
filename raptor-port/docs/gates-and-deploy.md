@@ -380,6 +380,11 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   that ruleset (`gh api`, ruleset 26267463); nobody can merge past it. A pull request runs its own copy of the check, so a broken check can pass its own fix. "checks passed" fails if any gate failed or was
   cancelled, or if code changed and no whole gate run passed (a skipped gate reports success, so it is never taken as
   a pass).
+- **If the test guard fails** (D4300), read the old and new checks. Restore any accidental loss.
+  For a deliberate change, put one line per flagged file in the last paragraph of a commit message.
+  A new commit is enough. Copy the path exactly as printed, including the old path for a move or deletion.
+  Use `Test-change: <path from the repo root> — <reason>` with at least four words of explanation.
+  Reviewers judge the reason. A missing base or unreadable test needs fixing before the guard can compare.
 - **The Docs guard's time limit** is 8 minutes, down from 15 (D4259). A timeout fails the check.
   With the lighter download the whole job took 170 to 248 seconds on 19 Dec 26 in one process, and 105 to 143 in four
   parts. Keep the four parts under this limit: on a slow day (7 Dec 26) the self-test alone took 6 to 7 minutes in one process.
