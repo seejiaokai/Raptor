@@ -704,8 +704,11 @@ function approvedBy(iid: string): string | null {
 /** approve: requests → Inputs (design §5.2 `lw.approve`, §18 OA3-002). Groups
  *  each person's selected requests into runs of consecutive days with the same
  *  code and the same carried remark; one Input per run; the requests go. */
-function doorApprove(items: Array<{ personId: string; date: string; recId: string }>): { done: number; skipped: number; why: string[]; whyOf: Array<{ personId: string; why: string }> } {
+function doorApprove(items: Array<{ personId: string; date: string; recId: string }>, chose?: { till?: boolean }): { done: number; skipped: number; why: string[]; whyOf: Array<{ personId: string; why: string }> } {
   const why: string[] = []
+  // D953, D1226. Turning the tick back on clears the stored choice. Keep this press's
+  // choice for each new leave until we know which neighbours it can join.
+  const chosen = new Map<WarInput, boolean>()
   /* …and whose each reason is, so a window over several men names each (the fixes' round 3, R3-4) */
   const whyOf: Array<{ personId: string; why: string }> = []
   const prot = new Set(protectedDates().map(d => labelToISO(d)).filter(Boolean) as string[])
@@ -764,7 +767,10 @@ function doorApprove(items: Array<{ personId: string; date: string; recId: strin
     stampPlaced(row)
     /* …and written with its list, as every input is since the one-rule build: a leave the war approves is an input of
        one person (the plan §4.6) */
-    return toPeople(row)
+    const made = toPeople(row)
+    const tick = typeof first.rec.till === 'boolean' ? first.rec.till : chose?.till
+    if (typeof tick === 'boolean') chosen.set(made, tick)
+    return made
   })
   let ok = false
   doorWrite(() => {
@@ -782,7 +788,7 @@ function doorApprove(items: Array<{ personId: string; date: string; recId: strin
         /* …and only leave of the SAME squadron's war (W2-F2): 149's approval never joins leave 142's war approved */
         (!r.lwU || (x.lwU ?? unstampedUnit(x)) === r.lwU) &&
         /* A request without its own till choice still takes its neighbour's (D953). */
-        (typeof r.till !== 'boolean' || tillShown(x) === r.till) &&
+        (!chosen.has(r) || tillShown(x) === chosen.get(r)) &&
         rowDocIds(x).sort().join('|') === documents
       const before = warInputs().find(x => same(x) && addDays(inputDates(x).slice(-1)[0] ?? '', 1) === start)
       /* …and a day that would BRIDGE a leave whose till date is unticked and one whose is not joins the one before only:
@@ -3095,6 +3101,15 @@ type PoDue = { id: string; poDate: string; outcome: PostOutcome; key: string }
 function poDueNow(id: string, today: string): PoDue | null {
   return poDueOf(id, getState().postOuts[id], today)
 }
+
+/** D4278. An unchanged posting can fall due while the form stays open overnight.
+ *  The drag window starts asking this in stage 2. */
+export function postingWouldRun(id: string): boolean {
+  const today = effectiveToday()
+  const d = poDueNow(id, today)
+  return !!d && !PO_INFLIGHT.has(d.key) && !PO_REFUSED.has(d.key) && !awayFrom(id, worldUnit(), today) && !poHeldReason(id, d.outcome, d.poDate)
+}
+
 /* …the same test of any posting record — the loaded war's, or another squadron's as its stored war holds it (A5, A6) */
 function poDueOf(id: string, rec: Person | null | undefined, today: string): PoDue | null {
   if (!rec || rec.to === null) return null

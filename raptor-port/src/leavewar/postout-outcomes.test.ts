@@ -22,18 +22,19 @@ import { schedWrite, SCHED_TYPES } from '../state/sched-commit'
 import { installGlobalUndo } from '../state/undo-wire'
 import { globalUndo, globalRedo } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
-import { accountsLoad, addPersonAndAccount, accountByName, signIn, sessionFor, updateAccount, addAccount, setMaster } from '../state/accounts'
+import { ACCOUNTS_LIST, accountsLoad, addPersonAndAccount, accountByName, signIn, sessionFor, updateAccount, addAccount, setMaster } from '../state/accounts'
+import { NOTICES } from '../state/notices'
 import { BACKPROMPT } from '../state/view'
 import { commit, commandStream } from '../command'
 import {
-  decideRequests, getState, initStore as lwInitStore, lwHistInit, lwStore, postedOutBy, postingBlocked,
+  decideRequests, getState, initStore as lwInitStore, lwHistInit, lwStore, postedOutBy, postingBlocked, postingSame,
   recordsAt, setCell, setPeople, setPostIn, setPostOut, setRole, setShowSans,
 } from './state/store'
 import { setMemberTodayForTests } from './engine/opendates'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
 import {
-  availableFor, leaveInputAt, postOut, postOutProblem, postingHeldNote, restoreArchivedAs, restoreArchivedPerson, runPoOutcomes, undoPostOut, undoPostOutProblem, wireLeaveWarSync,
+  availableFor, leaveInputAt, postOut, postOutProblem, postingHeldNote, postingWouldRun, restoreArchivedAs, restoreArchivedPerson, runPoOutcomes, undoPostOut, undoPostOutProblem, wireLeaveWarSync,
 } from './sync'
 import { updatePersonField } from '../state/quals-write'
 import { stashPut, stashDrop } from '../engine/weekstash'
@@ -560,5 +561,90 @@ describe('the words a door says across two squadrons', () => {
     /* a member keeps his own rule's words */
     signInAs('us', 'us')
     expect(updatePersonField('osp9', { callsign: 'OSPREYX' })).toBe('You can only edit your own row')
+  })
+})
+
+describe('D4278 — matching a posting and running it are separate questions', () => {
+  const id = 'bane'
+  const past = '2026-03-02', left = '2026-07-10', ahead = '2026-07-20', later = '2026-09-01'
+  function snapshot(pid: string) {
+    // A save refreshes the posting’s copy of Quals. Compare the actual roster and the posting’s own facts.
+    const p = getState().postOuts[pid]
+    const posting = p && { from: p.from, to: p.to, past: p.past, poArchive: p.poArchive, poOutcome: p.poOutcome, poDone: p.poDone }
+    return structuredClone({ posting, row: war(pid), roster: PEOPLE[pid], accounts: ACCOUNTS_LIST, notices: NOTICES, inputs: INPUTS })
+  }
+  const arrive = (date: string | null) => expect(setPostIn(id, date)).toBe(true)
+  const leave = (date: string, outcome: 'sans' | 'overseas' = 'overseas') => expect(postOut(id, date, outcome)).toBe(true)
+  function sans(shown: boolean) {
+    arrive(past)
+    leave(left, 'sans')
+    expect(getState().postOuts[id]?.poDone).toBe(left)
+    expect(setShowSans(shown)).toBe(true)
+  }
+  const cases: Array<[string, string, () => void, boolean]> = [
+    ['no posting', ahead, () => {}, false],
+    ['same future date', ahead, () => arrive(ahead), true],
+    ['different future date', '2026-07-21', () => arrive(ahead), false],
+    ['past', past, () => arrive(past), true],
+    ['today', TODAY, () => arrive(TODAY), true],
+    ['taken back', ahead, () => { arrive(ahead); arrive(null) }, false],
+    ['with a future post-out', ahead, () => { arrive(ahead); leave(later) }, true],
+    ['post-out taken back', ahead, () => { arrive(ahead); leave(later); expect(undoPostOut(id)).toBe(true) }, true],
+    ['SANS shown', past, () => sans(true), true],
+    ['SANS hidden', past, () => sans(false), true],
+    ['restored', ahead, () => { leave(left); expect(restoreArchivedPerson(id, ahead)).toBe(true) }, true],
+    ['rejoined on the day he left', left, () => { arrive(past); leave(left); expect(restoreArchivedPerson(id, left)).toBe(true) }, false],
+  ]
+  it.each(cases)('Post in — %s', (_, date, prepare, same) => {
+    prepare()
+    const before = snapshot(id)
+    expect(postingSame(id, 'in', date)).toBe(same)
+    arrive(date)
+    expect(getState().postOuts[id]?.from).toBe(date)
+    const after = snapshot(id)
+    if (same) expect(after).toEqual(before)
+    else expect(after.posting).not.toEqual(before.posting)
+  })
+
+  it('Post out — no posting, a different date or a different outcome is not a match', () => {
+    expect(postingSame(id, 'out', ahead, 'overseas')).toBe(false)
+    leave(ahead)
+    expect(postingSame(id, 'out', later, 'overseas')).toBe(false)
+    expect(postingSame(id, 'out', ahead, 'sans')).toBe(false)
+  })
+
+  it('nothing would run without a posting', () => {
+    expect(postingWouldRun(id)).toBe(false)
+  })
+
+  it.each([
+    ['ahead', id, ahead],
+    ['already run', id, left],
+    ['held for the last admin', 'stiff', TODAY],
+  ])('Post out — repeating one %s changes nothing', (_, pid, date) => {
+    expect(postOut(pid, date, 'overseas')).toBe(true)
+    if (pid === 'stiff') expect(postingHeldNote(pid)).toContain('last admin')
+    expect(getState().postOuts[pid]?.poDone).toBe(date === left ? left : undefined)
+    const before = snapshot(pid)
+    expect(postingSame(pid, 'out', date, 'overseas')).toBe(true)
+    expect(postingWouldRun(pid)).toBe(false)
+    expect(postOut(pid, date, 'overseas')).toBe(true)
+    expect(snapshot(pid)).toEqual(before)
+  })
+
+  it('Post out — when the date arrives the same press runs once', () => {
+    leave(ahead)
+    vi.setSystemTime(new Date(2026, 6, 20, 9))
+    const before = snapshot(id)
+    expect(postingWouldRun(id)).toBe(true)
+    expect(postingSame(id, 'out', ahead, 'overseas')).toBe(true)
+    expect(snapshot(id)).toEqual(before)
+    expect(PEOPLE[id].archived).toBeFalsy()
+    expect(accountByName('us')!.on).toBe(true)
+    leave(ahead)
+    expect(getState().postOuts[id]?.poDone).toBe(ahead)
+    expect(PEOPLE[id].archived).toBe(true)
+    expect(accountByName('us')!.on).toBe(false)
+    expect(postingWouldRun(id)).toBe(false)
   })
 })

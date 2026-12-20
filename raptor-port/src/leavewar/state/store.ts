@@ -2055,6 +2055,17 @@ function updateWar(id: string, fn: (war: LeaveWar) => LeaveWar): void {
    sheet — is GONE: D460, D461, 30 Sep 26. A man's seat, band and SXO change only
    on Quals; the war shows what the projection says.) */
 
+/** D4278. Compare the saved posting even when showing SANS hides its end date.
+ *  A matching posting may still be due to run. */
+export function postingSame(id: string, kind: 'in' | 'out', date: string, outcome?: PostOutcome): boolean {
+  if (kind === 'out') {
+    const rec = state.postOuts[id]
+    return !!date && !!rec && rec.to === addDays(date, -1) && outcomeOf(rec) === outcome
+  }
+  const shown = state.people.find(p => p.id === id)
+  return !!shown && dated(shown).from === date
+}
+
 /**
  * Post a person OUT from a date, or clear it (owner, 18 Aug 26 — "PO… they are
  * not counted in the manpower… grey with diagonal stripe through the boxes").
@@ -2109,7 +2120,7 @@ export function setPostOut(id: string, fromDate: string | null, archive: boolean
      no end date (windowFor), so a re-save of the same posting read as a change, ran again and told every admin twice (the
      [PO-CHANGE-RETRACT] fix's own read, 3, 5 Nov 26) */
   const rec = state.postOuts[id]
-  const same = !!fromDate && !!rec && rec.to === to && outcomeOf(rec) === outcome
+  const same = !!fromDate && postingSame(id, 'out', fromDate, outcome)
   const people = state.people.map(p =>
     (p.id === id ? {
       ...p, to,
@@ -3022,8 +3033,9 @@ export function setViewer(next: string | null): void {
 /** What the absence door does, installed by sync.ts (the one Raptor seam). Each
  *  runs INSIDE the caller's gesture (one envelope) and reports per item. */
 export interface AbsenceDoor {
-  /** turn requests into Inputs (design §5.2 `lw.approve`) */
-  approve(items: Array<{ personId: string; date: string; recId: string }>): { done: number; skipped: number; why: string[]; whyOf?: WhyOf[] }
+  /** Turn requests into Inputs (design §5.2 `lw.approve`). Carry this press's till choice
+   *  even when the bid no longer stores it because it matches the default (D953). */
+  approve(items: Array<{ personId: string; date: string; recId: string }>, chose?: { till?: boolean }): { done: number; skipped: number; why: string[]; whyOf?: WhyOf[] }
   /** un-approve approved leave back into a request of `to` (`lw.decideApproved`) */
   decideApproved(items: Array<{ personId: string; date: string; iid: string }>, to: RequestState): { done: number; skipped: number; why: string[]; whyOf?: WhyOf[] }
   /** delete approved leave days (`lw.removeApproved`) */
@@ -3771,6 +3783,19 @@ export function setRequestWords(personId: string, date: string, recId: string, p
   return !!now && key(now) === want
 }
 
+/** Can the drag window save its words on this bid? The whole run takes the change. */
+export function wordsMayGoOn(personId: string, date: string, r: RequestRec): boolean {
+  if (!canEditRow(state.role, state.viewer, personId)) return false
+  if (canDecide(state.role) || r.state === 'pending') return true
+  /* any day of its run, not only the one dragged: the run is written whole (the narrow read, N1) */
+  const k = reqRunKey(r)
+  const twin = (d: string) => listAt(personId, d).some(q => q.kind === 'request' && reqRunKey(q as RequestRec) === k)
+  let open = dayWritable(date)
+  for (let d = addDays(date, -1); open && twin(d); d = addDays(d, -1)) open = dayWritable(d)
+  for (let d = addDays(date, 1); open && twin(d); d = addDays(d, 1)) open = dayWritable(d)
+  return open
+}
+
 /** THE DRAG WINDOW'S TYPED WORDS ON THE DAYS DRAGGED (his D1339, D1341 — 25 Oct 26: "1 remarks will apply to all that 3
  *  days"; "Replace them all"). Written on every bid of every dragged day the person may change — each bid's whole run takes
  *  them (`setRequestWords`: one entry, one remark) — in ONE command: the remark REPLACES what each held; a document ADDS to
@@ -3784,22 +3809,11 @@ export function setRemarksOn(cells: { personId: string; date: string }[], patch:
   const docs = (patch.docIds ?? []).map(String).filter(Boolean)
   const till = typeof patch.till === 'boolean' ? patch.till : undefined
   if (!t && !docs.length && till === undefined) return 0
-  const admin = canDecide(state.role)
   let n = 0
   gesture('lw.reqmeta', () => {
     for (const { personId, date } of cells) {
-      if (!canEditRow(state.role, state.viewer, personId)) continue
       for (const r of listAt(personId, date)) {
-        if (r.kind !== 'request') continue
-        /* any day of its run, not only the one dragged: the run is written whole (the narrow read, N1) */
-        if (!admin && r.state !== 'pending') {
-          const k = reqRunKey(r)
-          const twin = (d: string) => listAt(personId, d).some(q => q.kind === 'request' && reqRunKey(q as RequestRec) === k)
-          let open = dayWritable(date)
-          for (let d = addDays(date, -1); open && twin(d); d = addDays(d, -1)) open = dayWritable(d)
-          for (let d = addDays(date, 1); open && twin(d); d = addDays(d, 1)) open = dayWritable(d)
-          if (!open) continue
-        }
+        if (r.kind !== 'request' || !wordsMayGoOn(personId, date, r)) continue
         const p: ReqWordsPatch = {}
         if (t && (r.remarks ?? '') !== t) p.remarks = t
         if (docs.length) { const ids = [...new Set([...(r.docIds ?? []), ...docs])]; if (ids.length !== (r.docIds ?? []).length) p.docIds = ids }
@@ -4109,10 +4123,11 @@ function warEditable(personId: string, date: string): boolean {
  *  already there) keeps its bid, pending, and is returned in `pending` for the window to name — never a whole failure. */
 /* `why` — the door's reasons for the days kept pending ("He posted out on 1 Mar: refuse or delete it"), so the windows say
    what Approvals says, never a guess (the fixes' round 2, R2-4) */
-export function placeApproved(cells: { personId: string; date: string }[], code: string, words?: ReqWords): { written: number; skipped: number; approved: number; pending: Array<{ personId: string; date: string }>; why: string[]; whyBy: WhyOf[] } {
+/* D4240. `placed` counts bids this press wrote. `written` also counts matching pending bids already there. */
+export function placeApproved(cells: { personId: string; date: string }[], code: string, words?: ReqWords): { written: number; placed: number; skipped: number; approved: number; pending: Array<{ personId: string; date: string }>; why: string[]; whyBy: WhyOf[] } {
   const clean = code.trim().toUpperCase()
-  if (!canDecide(state.role) || !clean) return { written: 0, skipped: cells.length, approved: 0, pending: [], why: [], whyBy: [] }
-  let written = 0, skipped = 0, approved = 0
+  if (!canDecide(state.role) || !clean) return { written: 0, placed: 0, skipped: cells.length, approved: 0, pending: [], why: [], whyBy: [] }
+  let written = 0, placed = 0, skipped = 0, approved = 0
   let why: string[] = []
   let whyBy: WhyOf[] = []
   const pending: Array<{ personId: string; date: string }> = []
@@ -4122,7 +4137,8 @@ export function placeApproved(cells: { personId: string; date: string }[], code:
        is not "not written" — it is approved with the rest, and carries the window's words */
     const held = cells.filter(c => liveRequestsOn(listAt(c.personId, c.date), portion).some(r => r.code === clean && r.state === 'pending'))
     const w = writeMany(cells, clean, undefined, words)
-    written = w.written + held.length; skipped = Math.max(0, w.skipped - held.length)
+    placed = w.written
+    written = placed + held.length; skipped = Math.max(0, w.skipped - held.length)
     if (words) for (const c of held) {
       const r = liveRequestsOn(listAt(c.personId, c.date), portion).find(x => x.code === clean && x.state === 'pending')
       if (r) setRequestWords(c.personId, c.date, r.id, { ...(words.remarks ? { remarks: words.remarks } : {}), ...(typeof words.till === 'boolean' ? { till: words.till } : {}), ...(words.docIds?.length ? { docIds: [...new Set([...(r.docIds ?? []), ...words.docIds])] } : {}) })
@@ -4134,7 +4150,8 @@ export function placeApproved(cells: { personId: string; date: string }[], code:
       }
     }
     if (!toApprove.length) return
-    const r = DOOR ? DOOR.approve(toApprove) : { done: 0, skipped: toApprove.length, why: [] as string[] }
+    const chose = typeof words?.till === 'boolean' ? { till: words.till } : undefined
+    const r = DOOR ? DOOR.approve(toApprove, chose) : { done: 0, skipped: toApprove.length, why: [] as string[] }
     approved = r.done
     why = [...new Set(r.why)]
     whyBy = whyByMan(('whyOf' in r && r.whyOf) || [])
@@ -4142,7 +4159,7 @@ export function placeApproved(cells: { personId: string; date: string }[], code:
       if (liveRequestsOn(listAt(a.personId, a.date), portion).some(x => x.id === a.recId)) pending.push({ personId: a.personId, date: a.date })
     }
   })
-  return { written, skipped, approved, pending, why, whyBy }
+  return { written, placed, skipped, approved, pending, why, whyBy }
 }
 
 /** FILED STRAIGHT (his D1318 — "OD and course doesnt need an approval, its directly approved like an input. it can go
@@ -4189,7 +4206,7 @@ export function fileStraight(cells: { personId: string; date: string }[], code: 
 /* `why` — the rules' reasons for what the door skipped ("He posted out on 1 Mar: refuse or delete it"), so a bid window says
    what Approvals says (the fixes' M5); `refused` — how many of the skipped days the rules refused with a reason, apart from
    the days with nothing to decide (round 2, R2-5: the drag window put the reason against every skipped day) */
-export function setBidStates(cells: { personId: string; date: string }[], bid: BidState): { decided: number; skipped: number; already: number; why: string[]; refused: number; whyBy: WhyOf[] } {
+export function setBidStates(cells: { personId: string; date: string }[], bid: BidState, chose?: { till?: boolean }): { decided: number; skipped: number; already: number; why: string[]; refused: number; whyBy: WhyOf[] } {
   if (!canDecide(state.role)) return { decided: 0, skipped: cells.length, already: 0, why: [], refused: 0, whyBy: [] }
   const why: string[] = []
   const whyOf: WhyOf[] = []
@@ -4232,7 +4249,7 @@ export function setBidStates(cells: { personId: string; date: string }[], bid: B
     }
     if (wrote && !quiet) persistNotify()
     if (toApprove.length) {
-      const r = DOOR ? DOOR.approve(toApprove) : { done: 0, skipped: toApprove.length, why: [] }
+      const r = DOOR ? DOOR.approve(toApprove, chose) : { done: 0, skipped: toApprove.length, why: [] }
       decided += r.done; skipped += r.skipped; why.push(...r.why); whyOf.push(...(('whyOf' in r && r.whyOf) || []))
     }
     if (toUnapprove.length) {
