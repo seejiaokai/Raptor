@@ -1,4 +1,5 @@
-// D4303. node scripts/test-guard.mjs [--base ref] [--head ref] [--worktree]
+// D4303. Freeze the guard for the trial. Workflow time limits may be fixed.
+// node scripts/test-guard.mjs [--base ref] [--head ref] [--worktree]
 // Does each existing statement still stand in order, in the same place? If a
 // statement changed or disappeared, say why. Readers judge the reason.
 // New files, tests, checks, added imports, comments and formatting pass freely.

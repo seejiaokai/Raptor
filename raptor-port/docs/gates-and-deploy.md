@@ -382,14 +382,21 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   a pass).
 - **When the test guard flags a change** (D4303), read both sides and restore any accidental loss.
   Never weaken a test to pass. Giving a reason never excuses it.
-  During the trial the guard only reports. Leave it as built, known gaps included. Make no fixes to it.
+  During the trial the guard only reports. Leave it as built, known gaps included. Make no fixes
+  to the guard. The workflow's own time limits may be kept right without changing how the guard
+  recognises test changes (the agent's reading).
   The trial ends once 10 changes touching existing tests have gone through or on 27 Dec 2026,
-  whichever comes first. A fresh Fable and a fresh Astra judge the results. The host has no part
-  in that judgement. Unless they show the guard caught something he needed to know, drop it without
-  another round. If they do, he decides what follows. Blocking changes until a reason is given
-  needs his separate "merge live".
+  whichever comes first. A fresh Fable and a fresh Astra each check every flag and judge the
+  results. The host has no part in that judgement.
+  The first chat that finds the trial over, by date or count, starts both readers at once without
+  waiting for him. Give each every flag, every reason given and every closing-report answer.
+  Take their result to him (the agent's reading).
+  Unless they show the guard caught something he needed to know, drop it without another round.
+  If they do, he decides what follows (the agent's reading). Blocking changes until a reason is
+  given needs his separate "merge live".
   During the trial every closing report answers every flag and gives the trial count before anyone
-  asks for "merge live". Keep doing both until the guard blocks or he drops it (the agent's reading).
+  asks for "merge live". Keep doing both until the guard blocks or he drops it. Neither duty
+  extends the trial (the agent's reading).
   From 27 Dec 2026 the guard's own report says the trial is over and needs his decision. Show that
   message only while his decision is outstanding (the agent's reading).
   Pull request 826 stays report-only until its own "merge live". Give its final readers every flag

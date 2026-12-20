@@ -59,12 +59,15 @@ or change anything.**
   For a justified change that GitHub's test guard flags, give one
   `Test-change: <file> — <reason>` line per flagged test file in a commit. Readers judge each reason
   and compare the guard's list with the closing report. During the trial the guard only reports.
-  Leave it as built. Every closing report must answer every flag and give the trial count before
-  anyone asks for "merge live". Both duties continue until the guard blocks or he drops it
-  (the agent's reading). See [TEST-WEAKEN-GUARD] for the trial and what follows.
+  Make no fixes to the guard. The trial ends once 10 changes touching existing tests have gone
+  through or on 27 Dec 26, whichever comes first. The first chat that finds it over starts both
+  fresh readers at once, without waiting for him (the agent's reading). Follow [TEST-WEAKEN-GUARD].
+  Every closing report must answer every flag and give the trial count before anyone asks for
+  "merge live". Both duties continue until the guard blocks or he drops it. Neither extends
+  the trial (the agent's reading).
   Whatever happens to the guard, if a test now expects the opposite of before, say plainly in the
   closing report what it used to expect and what it expects now. Name his decision that allowed
-  the change. If there is none, ask him before the change goes live (D4303, D4302). Never delete data or history.
+  the change. If there is none, ask him before the change goes live (D4303). Never delete data or history.
 - `reference/` is read-only; `src/engine/` bodies are verbatim ports — a change there is the behaviour change only.
 - A change inside `raptor-port/src` never trims a document (D29).
 
