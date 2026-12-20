@@ -91,6 +91,15 @@ export function rosterOf(unit: string, iso: string): string[] {
   return Object.keys(PEOPLE).filter(id => isSentinel(id) || homeOnDay(id, iso) === unit)
 }
 
+/* D2328, D4247. Only live crew choices ask about posting windows. */
+type WithUs=(unit:string,iso:string)=>(id:string)=>{ours:boolean}
+let WITH_US:WithUs|null=null;
+export function setWithUs(fn:WithUs|null){WITH_US=fn;}
+export function crewOf(unit:string,iso:string):string[]{
+  const ids=rosterOf(unit,iso); if(!WITH_US)return ids;
+  const present=WITH_US(unit,iso); return ids.filter(id=>isSentinel(id)||present(id).ours);
+}
+
 /** the same roster as a people record (id → the person, the very objects PEOPLE holds) — for a model that takes a
     record to read (ui/sanscal-model.ts sansRoster, sansDayGroups) */
 export function unitPeople(unit: string, iso: string): Record<string, any> {

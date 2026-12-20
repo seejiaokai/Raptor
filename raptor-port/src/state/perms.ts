@@ -1968,6 +1968,17 @@ export function inputWhoProblem(a: Actor, rows: UnitRows, before: any, after: an
 export const inputWhoProblemNow = (before: any, after: any): InputWho | null =>
   inputWhoProblem(deriveActor(), unitRowsBefore([]), before, after)
 
+// D2310, D2621, D762. Price one answer-only change against the same people as the save.
+// A sole owner can answer even when he no longer administers every day of the input.
+export function mayAnswerOil() {
+  const actor = deriveActor()
+  const rows = unitRowsBefore([])
+  return (row: any, iso: string): boolean => {
+    const problem = inputWhoProblem(actor, rows, row, { ...row, oil: { ...row.oil, [iso]: 0 } })
+    return !problem || !!problem.own
+  }
+}
+
 function inputUnitViolation(env: CommitEnvelope): string | null {
   const a = env.actor
   if (!a || a.role === 'system') return null

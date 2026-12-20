@@ -708,8 +708,8 @@ export function noticeHoliday(to: readonly string[], by: string | null, name: st
    scheduler-only test): nothing is left. */
 /* (`unit` — the squadron the line was written for: its inputs are what it counts — the Plan audit's PB4; before, each
    admin counted his own home's, so Hunter's line of 149's holiday read 0 and was hidden) */
-let HOL_LEFT: ((a: string, b: string, unit: string) => number) | null = null
-export function setHolidayLeft(fn: ((a: string, b: string, unit: string) => number) | null): void { HOL_LEFT = fn }
+let HOL_LEFT: ((a: string, b: string, unit: string, to: string) => number) | null = null
+export function setHolidayLeft(fn: ((a: string, b: string, unit: string, to: string) => number) | null): void { HOL_LEFT = fn }
 /* a holiday line's dates and squadron as stored — its `u` (PB4); a line stored before it was carried (D56) reads its
    reader's home today, the squadron such a line was always counted for */
 const holOf = (n: Notice): { a: string; b: string; u: string } | null => {
@@ -737,7 +737,10 @@ export function noticeSpan(n: Notice): HolidaySpan | null {
   return s ? { ...s, u: h.u } : null
 }
 /** how many inputs a holiday's notice still counts — its own squadron's (0 for any other notice) */
-export function noticeLeft(n: Notice): number { const s = noticeSpan(n); return s && HOL_LEFT ? HOL_LEFT(s.a, s.b, s.u ?? '') : 0 }
+export function noticeLeft(n: Notice): number {
+  const s = noticeSpan(n)
+  return s && HOL_LEFT ? HOL_LEFT(s.a, s.b, s.u ?? '', n.to) : 0
+}
 
 /* ---- a man who moves squadron leaves his old squadron's lines behind (his D2218) ----------------------------------- */
 /* the date a moment falls on, as the app's today is read (state/units.ts todayIso — the viewer's own calendar); the commit
@@ -978,9 +981,12 @@ export function noticeLive(n: Notice): boolean {
   return true
 }
 /** the holiday line that covers this date for this person, if one is live — the bell's tap asks it (ui/topstate.ts bellTap) */
-export function holidayLineOn(pid: string | null | undefined, iso: string): Notice | null {
+export function holidayLineOn(pid: string | null | undefined, iso: string, holds?: (s: HolidaySpan) => boolean): Notice | null {
   if (!pid) return null
-  for (const n of NOTICES) { const s = n.to === pid ? noticeSpan(n) : null; if (s && s.a <= iso && iso <= s.b && noticeLive(n)) return n }
+  for (const n of NOTICES) {
+    const s = n.to === pid ? noticeSpan(n) : null
+    if (s && s.a <= iso && iso <= s.b && noticeLive(n) && (!holds || holds(s))) return n
+  }
   return null
 }
 

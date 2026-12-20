@@ -276,8 +276,12 @@ export function rowPut(key: any, id: any, seat?: SeatTake, oil?: Oil): RowAnswer
   return gated({
     kind: swap ? 'swap' : 'add', oil, make, iid,
     lead: swap ? (seat ? `Swapping ${csOf(pid)} and ${csOf(at)}` : `Putting ${csOf(pid)} in place of ${csOf(at)}`) : `Adding ${csOf(pid)} to ${inpLabel(p.inp)}`,
-    /* a replacement is asked of the NEW holder — the first man's answer was his own; a join of the input as it stands */
-    gate: () => { const q = here(); return q ? oilGate(swap ? { ...draftOf(q.inp), person: pid } : draftOf(q.inp), q.inp) : null },
+    // D762, D2195. Ask for the people who will share this answer after the drop.
+    gate: () => {
+      const q = here()
+      if (!q) return null
+      return oilGate(swap ? { ...draftOf(q.inp), person: pid } : draftOf(q.inp), q.inp, false, swap ? [pid] : [...people(q.inp), pid])
+    },
     ...(swap ? {} : { who: () => { const q = here(); return inputWho({ people: [...(q ? people(q.inp) : ids), pid].map(x => ({ p: x })) }) } }),
     /* the puck dropped on (a "+ add": the row's own name box), and the seat he was dragged from */
     places: [ridWriteKey(`g:${p.di}.${p.ri}${at ? p.rest : ''}`, DAYS), ...(F ? [F] : [])],

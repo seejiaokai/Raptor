@@ -931,7 +931,7 @@ export function docGate(draft: any, except: any): 'ok' | 'ask' {
    applicable day with the standing answers pre-loaded; everything else —
    the normalize, the toast on a refused draft, the plan — is the same
    body, so a revise can never price a day differently than a save. */
-export function oilGate(draft: any, prevRow: any, force = false):
+export function oilGate(draft: any, prevRow: any, force = false, people?: readonly string[], swap = false):
   { kind: 'none' } | { kind: 'refused' } |
   { kind: 'ask', who: string, typeLabel: string, plan: { iso: string, amt: 0.5 | 1 }[], prev: Record<string, number> } {
   if (!draft || !oilAsks(draft.type)) return { kind: 'none' }
@@ -940,7 +940,13 @@ export function oilGate(draft: any, prevRow: any, force = false):
   if (oilNeverEarns(prevRow)) return { kind: 'none' }
   const n = normalizeInputDraft(draft, prevRow)
   if (!n) return { kind: 'refused' }
-  const plan = oilAskPlan({ person: draft.person, date: n.date, endDate: n.endDate, yr: baseYear(), allday: !!draft.allday, s: n.s, e: n.e })
+  // D2195, D762. Any named person's holiday can ask. The first sets the threshold.
+  // The window keeps survivors in saved order and appends additions. A swap replaces in place.
+  const have = prevRow ? idsOf(prevRow).map(String) : []
+  const next = people && !swap ? have.filter(id => people.includes(id)).concat(people.filter(id => !have.includes(id))) : people
+  const same = prevRow && holds(prevRow, draft.person) && !(next?.length === 1 && !holds(prevRow, next[0]))
+  const row = next ? draftImage(prevRow, draft, next) : same ? prevRow : { person: draft.person }
+  const plan = oilAskPlan({ ...row, date: n.date, endDate: n.endDate, yr: baseYear(), allday: !!draft.allday, s: n.s, e: n.e })
   if (!plan.length) return { kind: 'none' }
   /* THE ANSWERS BELONG TO A MAN, NOT TO THE REQUEST (hand pass finding 1,
      21 Sep 26; both red teams 22 Sep). Pricing a NEW holder's plan against the
@@ -953,7 +959,7 @@ export function oilGate(draft: any, prevRow: any, force = false):
      the request handed to Ace, Ace's published Saturday blank and Talisman's
      back. A person change is therefore ALWAYS stale, and the sheet opens with
      NO ticks pre-loaded — the new holder answers for himself. */
-  const prev = (prevRow && holds(prevRow, draft.person) && prevRow.oil) || {}
+  const prev = (same && prevRow.oil) || {}
   const stale = plan.some(p => prev[p.iso] == null || (prev[p.iso] !== 0 && prev[p.iso] !== p.amt))
   if (!force && prevRow && !stale) return { kind: 'none' }
   return {
@@ -1931,7 +1937,7 @@ export function reassignInput(iid: any, personId: any): boolean {
         HOOKS.toast(isPersonal(x.type) && x.acc !== 'u' ? `${PEOPLE[personId].cs} is on ${inpLabel(x)} instead of ${was}` : `${PEOPLE[personId].cs} is now unavailable instead of ${was}`, 'ok')
         return true
       },
-      gate: x => oilGate(draftOf(x), x),
+      gate: x => oilGate(draftOf(x), x, false, idsOf(x).map(String).map(p => p === String(from) ? personId : p), true),
       /* headed for everyone the one answer is written for — the people it will hold, the newcomer in his place (D762,
          [OIL-ASK-HEAD-SEVERAL]; the same list the row's door builds, ui/reqdoor.ts) */
       who: x => inputWho({ people: idsOf(x).map(String).map(p => p === String(from) ? personId : p).map(p => ({ p })) }),
@@ -1964,7 +1970,7 @@ export function reassignInput(iid: any, personId: any): boolean {
       HOOKS.toast(`${PEOPLE[personId].cs} is now unavailable instead of ${was}`, 'ok')
       return true
     },
-    gate: x => oilGate({ ...draftOf(x), person: personId }, x),
+    gate: x => oilGate({ ...draftOf(x), person: personId }, x, false, [personId]),
     places: [`sel:[data-inpseat="${String(iid)}"]`],
     again: () => !!reassignInput(iid, personId),
   })

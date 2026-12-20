@@ -1,5 +1,16 @@
 # The file map — where each source file lives and what it does
 
+20 Dec 26, chat 486 — [C389-MSQ-FAULTS]. In `src/leavewar/sync.ts`, `oilOpenOn` lists the squadron’s unanswered
+inputs and `oilMineOn` checks which the reader can answer through `src/state/perms.ts` (`mayAnswerOil`).
+`src/ui/topstate.ts` matches the input and day to the holiday list. `src/ui/inputedit.tsx` checks the people who will
+be on the saved input. Tests in `src/ui/` cover the filing squadron (`msq-oil-list-filed-sqn.test.tsx`), permissions,
+notices and the holiday question (`msq-bell-oil-own-sqn.test.ts` and `msq-bell-oil-own-sqn.test.tsx`).
+
+`src/leavewar/sync.ts` reads the postings for a squadron in `postingsOf` and checks each person’s dates in `withUsOn`.
+ALL AVAIL and `src/engine/roster.ts` (`crewOf`) share that check. `src/ui/oilsign.ts` checks a held name again before
+signing. Tests in `src/leavewar/with-us-one-posting.test.ts` compare the crowd and published day across squadrons.
+`src/ui/crew-with-us.test.ts` covers crew lists, availability, CUR CK and held signatures.
+
 16 Dec 26 on `claude/msq-s1-guard-340` (chat 426's step-5 helper — [LW-UNDO-LANDING-GAPS] round 15, step 5: the bid
 windows' note about a refused bid a leave would replace, his D4185–D4116, D4119, D4120). **New:**
 `src/leavewar/state/refusednote.ts` (`refusedToClear` — the one store question the note is drawn from: the days a leave

@@ -3,7 +3,7 @@
    D783: the list as drawn — docs/mock/2026-10-12-oil-notify/*-hol-3-list.png; the plan
    docs/superpowers/plans/2026-10-12-oil-ask-notify-plan.md §3.2).
 
-   WHAT THE LIST HOLDS is worked out live, never stored (leavewar/sync.ts oilOpenOn): every input on the programme whose
+   WHAT THE LIST HOLDS is worked out live, never stored (leavewar/sync.ts oilMineOn): every input on the programme whose
    OIL question has no answer for a day of the run. The window (ui/OilDayList.tsx) keeps only what was picked.
 
    THE SAVE writes the picked answers in ONE command — one Undo step for the lot. For each input, each of its
@@ -18,7 +18,7 @@ import { INPUTS } from '../engine/inputs'
 import { pageUnit, adminOfUnit } from '../state/perms'
 import { todayIso } from '../state/units'
 import { stampChanged } from '../state/inputstamp'
-import { oilOpenOn } from '../leavewar/sync'
+import { oilMineOn } from '../leavewar/sync'
 import { saveBatchX } from './inputedit'
 import { sayDate } from './daysfmt'
 
@@ -41,7 +41,7 @@ export function saveOilDay(from: string, to: string, picks: Readonly<Record<stri
   /* (THE LIST'S OWN SQUADRON — R3: it saved only the reader's home squadron's answers, so the master admin answering 149's
      list from his 142 page wrote nothing; its door now asks "an admin of that squadron", the role in force) */
   if (!adminOfList(unit)) { HOOKS.toast('Only a scheduler can answer from this list', 'warn')   /* (its family's words — his D2521 Q4c) */; return -1 }
-  const todo = oilOpenOn(from, to, unit).filter(o => picks[o.iid] === 'y' || picks[o.iid] === 'n')
+  const todo = oilMineOn(from, to, unit).filter(o => picks[o.iid] === 'y' || picks[o.iid] === 'n')
   if (!todo.length) return 0
   let n = 0
   const out = saveBatchX(() => {

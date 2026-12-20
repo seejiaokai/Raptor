@@ -814,7 +814,7 @@ export function InputEditor() {
       /* ONE QUESTION, ONE ANSWER, FOR THE INPUT (owner D762): asked of the one record against the new hours. Someone
          ADDED follows the answer the input carries — nothing is asked for him where it is answered (D755 (1)). */
       const rec = rows[0] || null
-      const g = oilGate({ ...draft, person: rec ? leadOf(rec) : ppl[0] }, rec)
+      const g = oilGate({ ...draft, person: rec ? leadOf(rec) : ppl[0] }, rec, false, ppl)
       if (g.kind === 'refused') return
       if (g.kind === 'ask') { setOilConf(g); return }
       doSave([])

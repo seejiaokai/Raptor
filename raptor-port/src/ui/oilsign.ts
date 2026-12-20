@@ -25,13 +25,13 @@ import { curDraftId } from '../engine/drafts'
 import { logAction } from '../engine/editlog'
 import { HOOKS } from '../engine/hooks'
 import { PEOPLE } from '../engine/people'
-import { setSign, signShown, signRoleOk, currentBind, daySigned, dayApproved, dayHasChanges, SIGN_ROLES, protectedWeek, signWords } from '../engine/publish'
+import { setSign, signShown, signPeople, signRoleOk, currentBind, daySigned, dayApproved, dayHasChanges, SIGN_ROLES, protectedWeek, signWords } from '../engine/publish'
 import { UNIT } from '../engine/unitview'
 import { dayIso } from '../engine/verid'
 import { CURWEEK } from '../engine/waves'
 import { schedWrite, SCHED_TYPES } from '../state/sched-commit'
 import { refuseForTime, timeRefusal } from '../state/timeguard'
-import { oilOpenOn, unitDayFacts, holidayOwnNameOf } from '../leavewar/sync'
+import { oilMineOn, unitDayFacts, holidayOwnNameOf } from '../leavewar/sync'
 import { adminOfList, saveOilDay, type OilPick } from './oilday'
 import { setOilList } from './pops'
 
@@ -92,7 +92,7 @@ function signAsks(di: number): { iso: string; unit: string } | null {
   if (!DAYS[di]) return null
   const iso = dayIso(String(CURWEEK), di), unit = UNIT
   if (!iso || !adminOfList(unit)) return null
-  return oilOpenOn(iso, iso, unit).length ? { iso, unit } : null
+  return oilMineOn(iso, iso, unit).length ? { iso, unit } : null
 }
 
 /** IS THE HELD SIGN-OFF STILL THE DAY'S? — the list stays up while he works behind it (D641), so the week or the squadron
@@ -103,7 +103,9 @@ function signAsks(di: number): { iso: string; unit: string } | null {
  *  the next press on the plan now live asks again. */
 const planOf = (di: number): string => String(curDraftId(di) ?? '')
 export const holdStands = (hold: SignHold, iso: string, unit: string): boolean =>
-  unit === UNIT && !!DAYS[hold.di] && dayIso(String(CURWEEK), hold.di) === iso && (hold.plan ?? '') === planOf(hold.di)
+  unit === UNIT && !!DAYS[hold.di] && dayIso(String(CURWEEK), hold.di) === iso && (hold.plan ?? '') === planOf(hold.di) &&
+  // D4281. A held name is still a new choice, so never pass it as an existing signature.
+  signPeople(!!SIGN_ROLES.find(r => r[0] === hold.role)?.[2], undefined, hold.di).includes(hold.who)
 
 /** LATER, with a sign-off held: the name is written, with no answer, and the next press of any box asks again (his
  *  D2800). An input still unanswered when the day is published earns nobody on it OIL, and the publish note says so

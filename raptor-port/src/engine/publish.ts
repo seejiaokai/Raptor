@@ -16,7 +16,7 @@ import { isPreservedWeek, rowElsewhere } from './weekstash'
 import { standsOn } from './overlay'   // functions only both ways
 import { inputProtected, weekLockReason, anyUnreadableWeek } from './quarantine'   // functions only both ways, so the import loop is safe
 import { rosterIds, dayRuleVals } from './faceattrs'
-import { rosterOf, rosterToday, homeUnitOf } from './roster'
+import { crewOf, rosterToday, homeUnitOf } from './roster'
 import { UNIT } from './unitview'
 import { oilEvidence, oilEvidenceKey, oilSignKey, oilKeyNoMem, oilDecisionsKey, oilKeyBeforeStand, oilUpgradeMovedMoney, oilMovedInputsOnly, oilRuleShift, oilShiftKey, oilKeptVals, oilValsSame, oilAnsKept, oilAnsAtSign } from './oilev'
 import { oilRuleValsNow } from './oil'
@@ -1907,7 +1907,7 @@ export function signPeople(schedOnly:any,keep?:any,di?:any){
   /* the schedule in view's own people ON THE DAY SIGNED sign it (multi-squadron step 3 — engine/roster.ts; the reshape plan
      §12 Q2, D2243: the day's people, as the crew list beside them — a man 149's from Thu 16 Jul signs no 142 Friday) */
   const iso=di==null||di===''?rosterToday():dayIso(CURWEEK,+di);
-  const ids=rosterOf(UNIT,iso).filter((id:any)=>!PEOPLE[id].special&&!PEOPLE[id].archived
+  const ids=crewOf(UNIT,iso).filter((id:any)=>!PEOPLE[id].special&&!PEOPLE[id].archived
       &&(!schedOnly||tickAt(id,UNIT,iso)));
   /* a name already signed stays offered even if the appointment was since
      withdrawn, so an existing signature never silently blanks itself */

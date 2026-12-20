@@ -13,7 +13,7 @@
    for by anyone else it draws nothing and is not left asked for (the settings windows' own rule). Mounted once
    (ui/App.tsx), opened by ui/pops.ts OILLIST.
 
-   WHAT IT LISTS IS READ LIVE (leavewar/sync.ts oilOpenOn), on every draw: an input answered in its own window while
+   WHAT IT LISTS IS READ LIVE (leavewar/sync.ts oilMineOn), on every draw: an input answered in its own window while
    the list is up leaves it, a new one filed on the day joins it, and the count is of what stands NOW. What is PICKED is
    this window's own, until Save; Later, ✕ and Escape throw the picks away and write nothing — what is left stays on the
    schedulers' bells. Save writes the picks as one command (ui/oilday.ts) and closes. */
@@ -21,12 +21,12 @@ import { useEffect, useState } from 'react'
 import { INPUTS, inpById } from '../engine/inputs'
 import { enterForLine, tapLoses } from '../state/belltap'
 import { inputSqn } from '../state/inputsqn'
-import { me, pageUnit } from '../state/perms'
-import { NOTICES, noticeRun, noticeSpan, noticeLive, holidayLineAny } from '../state/notices'
+import { pageUnit } from '../state/perms'
+import { noticeRun, holidayLineAny } from '../state/notices'
 import { notify } from '../state/store'
 import { openInputOnPage } from './topstate'
 import { todayIso } from '../state/units'
-import { oilOpenOn, useWarFacts } from '../leavewar/sync'
+import { oilMineOn, useWarFacts } from '../leavewar/sync'
 import { FloatWin } from './FloatWindow'
 import { keysAfterOilList } from './interactions'
 import { InputCard } from './InputCard'
@@ -37,18 +37,9 @@ import { holdCanSign, holdIsLast, holdLater, holdSave, holdSaid, holdStands, typ
 import { OILLIST, setOilList } from './pops'
 import { useVersion } from './useStore'
 
-/* THE SQUADRON THE LIST IS FOR (the Plan audit's PB4, the blind read's R3 — the reshape plan §19, §19b): as it was opened
-   (a holiday just saved names its own squadron — leavewar/sync.ts tellHoliday); else the reader's own live holiday line for
-   exactly these dates, whose squadron it carries (the bell's tap — ui/topstate.ts openNotice hands over only the dates);
-   else the page's own squadron, as before (a published version loaded back, a put-back) */
-function listUnit(o: { from: string; to: string; unit?: string }): string {
-  if (o.unit) return o.unit
-  const m = me()
-  for (const n of NOTICES) {
-    const s = m != null && n.to === m ? noticeSpan(n) : null
-    if (s && s.u && s.a === o.from && s.b === o.to && noticeLive(n)) return s.u
-  }
-  return pageUnit('own', todayIso())
+// Two squadrons can have holidays on the same dates. Only the opener knows whose list it is (D2195).
+function listUnit(o: { unit?: string }): string {
+  return o.unit || pageUnit('own', todayIso())
 }
 
 export function OilDayList() {
@@ -105,7 +96,7 @@ function Body({ from, to, unit, name, fresh, plain, hold }: { from: string; to: 
   const [picks, setPicks] = useState<Record<string, OilPick | undefined>>({})
   /* the squadron it lists' inputs only (D2195 — each squadron answers for its own; PB4: the line's squadron, never the
      reader's home) */
-  const open = oilOpenOn(from, to, unit)
+  const open = oilMineOn(from, to, unit)
   /* IN THE DAY'S OWN ORDER — the order the opened day lists the same inputs in (ui/inputscal-model.ts monthItems:
      absences first, all-day before timed, then by start), so the list and the day behind it read alike, as drawn */
   const found = open.map(o => ({ o, r: INPUTS.find((x: any) => String(x.iid) === o.iid) as any })).filter(x => x.r)

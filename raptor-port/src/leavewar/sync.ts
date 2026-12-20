@@ -25,11 +25,11 @@ import { inputProtected, protectedDates } from '../engine/quarantine'
 import { shortDate } from './ui/dates'
 import { mayManageRoster, viewerId, me, mayEditInput, setLwDayOpenProbe, setLwBalanceProbe, setLwUnitProbe, setLwPostingProbe, setPostingFailedProbe, setFollowUpsProbe, setWarLinesOwed, setHolidayLinesOwed, pageUnit } from '../state/perms'
 import { openWinFor } from '../state/cutoff'
-import { rosterOf, homeUnitOf, unitPeople } from '../engine/roster'
+import { rosterOf, setWithUs, homeUnitOf, unitPeople } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { qualify } from '../storage/unitid'
 import { balancesLocked, setHiddenIdentityLookup, snapshotNow, setWarHomeProbe, readStoredPost, samePosting } from './state/store'
-import { setLwClosedBaseProbe, setLwManDayProbe, setLwLeaveAddsProbe, setLwxPostingProbe } from '../state/perms'
+import { mayAnswerOil, setLwClosedBaseProbe, setLwManDayProbe, setLwLeaveAddsProbe, setLwxPostingProbe } from '../state/perms'
 import { PROFILE } from './state/rows'
 import { UNIT_ROW_PREFIXES } from '../state/units-model'
 import { onCommit as cmdOnCommit } from '../command'
@@ -917,12 +917,14 @@ function doorFile(items: Array<{ personId: string; date: string }>, code: string
  *  Raised once the filing has gone through (a deferred effect), never for one refused. */
 function askFiledOil(iids: string[], from: string, to: string): void {
   const mine = new Set(iids)
-  const open = oilOpenOn(from, to).filter(o => mine.has(o.iid))
+  // Keep the filing's squadron even if the page changes before the list opens (D2195).
+  const unit = WORLD_DOOR ? worldUnit() : pageUnit('own')
+  const open = oilOpenOn(from, to, unit).filter(o => mine.has(o.iid))
   if (!open.length) return
   const raise = () => {
     if (open.length > 1 && canEditOwn()) {
       const days = open.flatMap(o => o.days).sort()
-      setOilList({ from: days[0]!, to: days[days.length - 1]!, name: '', plain: true })
+      setOilList({ from: days[0]!, to: days[days.length - 1]!, name: '', plain: true, unit })
     } else {
       const row = warInputs().find(x => String(x.iid) === open[0]!.iid)
       if (!row) return
@@ -1503,13 +1505,14 @@ export function oilPendingFor(personId: string | null | undefined): { iid: strin
   const filedByHim = (row: WarInput) => (idsOf(row).length > 1 || isPlaceholderInput(row)) && row.by != null && String(row.by) === String(personId)
     && (session == null || String(session) === String(personId)) && mayEditInput(row)
   const ownOf = (row: WarInput) => idsOf(row).length === 1 && onlyNamed(row) === personId
+  const mayAnswer = mayAnswerOil()
   /* the RECORDS, not the per-person lines (engine/inputs.ts): this asks who ANSWERS for an input — its own man, or
      whoever filed it for ALL AVAIL, an input that has no line at all — and hands back the input's id for the editor */
   for (const row of warInputs()) {
     if ((!ownOf(row) && !filedByHim(row)) || !oilAsks(row.type) || oilSilent(row)) continue
     const answered = (row.oil ?? {}) as Record<string, number>
     const hit = oilAskPlan(row).find(p => answered[p.iso] == null && !isoProt(p.iso))
-    if (hit && row.iid) out.push({ iid: row.iid, iso: hit.iso })
+    if (hit && row.iid && (ownOf(row) || mayAnswer(row, hit.iso))) out.push({ iid: row.iid, iso: hit.iso })
   }
   return out
 }
@@ -1554,6 +1557,14 @@ export function oilOpenOn(from: string, to?: string | null, unit?: string | null
   }
   return out
 }
+// D2310, D762. A shared duty must be answerable for everyone, even when only one day is listed.
+export function oilMineOn(from: string, to?: string | null, unit?: string | null): OilOpen[] {
+  const mayAnswer = mayAnswerOil()
+  return oilOpenOn(from, to, unit).filter(o => {
+    const row = inputById(o.iid)
+    return row && mayAnswer(row, o.days[0]!)
+  })
+}
 /* how many are left on a run — the bell's holiday line asks at every draw of both bells, so the answer is kept until
    something it was read from has moved: the scheduler's store (every change there ends in a notify), the war's facts,
    the list's own length (Fable's read of the plan, A9) */
@@ -1562,12 +1573,17 @@ let LEFT: { v: number; wf: number; n: number; sv: number; m: Map<string, number>
    squadron's (D2195), so its line counts that squadron's inputs, whoever reads it; it counted the reader's home, so a 149
    line on the bell of Hunter, 142's admin holding Plan of 149, read 0 and was hidden. Another squadron's days are read
    from its door, so what is kept is dropped with the stored worlds too — STORED_VER) */
-function holidayLeft(a: string, b: string, unit: string): number {
+function holidayLeft(a: string, b: string, unit: string, to: string): number {
   const v = raptorVersion(), wf = warFactsVersion(), n = warInputs().length, sv = STORED_VER
   if (LEFT.v !== v || LEFT.wf !== wf || LEFT.n !== n || LEFT.sv !== sv) LEFT = { v, wf, n, sv, m: new Map() }
-  const key = `${a}|${b}|${unit}`
+  // D2195, D2310. Only his own line counts what he can answer. Other lines report the squadron total.
+  const own = to === me()
+  const key = `${a}|${b}|${unit}|${own ? to : ''}`
   let c = LEFT.m.get(key)
-  if (c == null) { c = oilOpenOn(a, b, unit || null).length; LEFT.m.set(key, c) }
+  if (c == null) {
+    c = (own ? oilMineOn : oilOpenOn)(a, b, unit || null).length
+    LEFT.m.set(key, c)
+  }
   return c
 }
 /* the days of a run of dates that are a holiday NOW — its first and last weekday that does not work (a weekend inside it
@@ -1625,7 +1641,9 @@ function tellHoliday(runs: HolidayRun[]): void {
      squadron's alone, and every run here has something of that squadron's to answer, so the first run's list opens on it,
      carried on the list (ui/pops.ts OILLIST) to what it lists and what its Save answers — never the reader's home, which
      for an admin holding Plan of it is another squadron (it read myUnit) */
-  const first = todo[0]!
+  // D783, D2310. Still tell every scheduler, but open only a list the maker can answer.
+  const first = todo.find(h => oilMineOn(h.from, h.to, h.unit).length)
+  if (!first) return
   cmdDeferEffect(() => { setOilList({ from: first.from, to: first.to, name: first.name, fresh: true, unit: first.unit }); raptorNotify() })
 }
 /* (each holiday the runs make, as its line names it, and whom it tells — tellHoliday's own working, shared with the gate's
@@ -2151,6 +2169,128 @@ export function acctNoticesReversed(changes: ReadonlyArray<{ collection: string;
   return wrote
 }
 
+// D2328, D327. Read a man's posting once for the day. Only the crowd asks whether he is also named.
+export function withUsOn(unit: string, iso: string) {
+  /* the Leave War body, for the posting window (bug pass, 28 Aug 26): a
+     person posted out WITHOUT the archive switch — or not yet posted in —
+     still holds a Raptor body, and expanding them under an ALL puck would
+     mint a credit the matrix hides behind its not-yet-arrived blank. The
+     same inSquadron read the manning counts make. */
+  const lwById = !WORLD_DOOR || unit === worldUnit() ? new Map(getState().people.map(p => [p.id, p])) : null
+  const postings = postingsOf(unit)
+  return (id: string) => {
+    const p = rosterBody(id)
+    if (!p) return { ours: false, sans: false }
+    /* a DELETED man is read by DATE ([POST-OUT-OUTCOMES], D297 — Fable F1): on a day before his cutoff he is
+       available exactly as he was, so the crowd a day he flew froze at publication compares equal and that day never
+       reads pending for the delete; on or after it he is out. An ARCHIVED man is read by his STINTS (D327, 28 Sep 26 —
+       "shouldnt all avail crowd remain the same as per how that was published?"): in the crowd on a day he was here,
+       out from his archive on — the `inSquadron` read just below. With NO war row he is read by his archive's DATE
+       (Fable's round-4b read F1, 22 Nov 26): the archive closes a stint only for a man the war shows or one with a past
+       on it, so a hand-ticked SANS man with "+ SANS" off and nothing filed has no row — and was dropped from EVERY day,
+       a published day he was named on reading pending, the display switch at the archive deciding who is owed OIL
+       (D327, D25). Before his archive he falls through as any man with no row; no archive date kept → out everywhere.
+       …AND A DELETE AFTER THAT ARCHIVE KEEPS ITS DATE (Astra's re-read of chat 147, R2): the delete read only its own
+       cutoff, so a no-row man archived on Friday and deleted on Monday, never restored, came back into Saturday's crowd —
+       the delete read as his return (D323: archived is "posted out from today"; D327: the gap stays a gap). A deleted man
+       with no war row is out from his archive's date as well (the delete keeps `archivedOn`; a Restore clears it, so one
+       still there is the archive the delete found him in); a deleted man never archived first has no such date and is
+       read by his cutoff alone, as before. */
+    // D327. Away from the loaded war, setPeople would keep an archived row only with a closing date.
+    const noRowArchive = p.archived && !(lwById ? lwById.has(id) : postings[id]?.to)
+    if (p.deleted ? (iso >= String(p.deletedFrom || '') || (noRowArchive && !!p.archivedOn && iso >= String(p.archivedOn)))
+      : (noRowArchive && (!p.archivedOn || iso >= String(p.archivedOn)))) return { ours: false, sans: false }
+    /* …AND A MAN A POSTING MADE SANS IS SANS FROM ITS DATE, NOT BEFORE (D283: "on the posting-out date he becomes SANS";
+       D327, D297, D44, D45 — the crowd of a day already published stays as it went out; Fable's OIL read F1, 22 Nov 26).
+       This read today's tick on every date, so the published holiday a regular attended behind ALL AVAIL read pending the
+       moment his SANS posting ran, lost its sign-offs, and its next amendment — a remark — published without him and took
+       the day's OIL from him (D142). Read by date, as the deleted and the archived man just above: on a day before the
+       posting's date he is the regular he was.
+       AND SO IS A TICK MADE BY HAND (owner D2313, 22 Nov 26 — "a SANS tick made by hand counts from the day it is made, so
+       earlier published days keep their crowd"): every SANS tick keeps its dates on the person (engine/people.ts sansOn),
+       put on or taken off, by a posting or by hand, and this asks by the day being measured. */
+    const posting = postings[id]
+    /* …AND A SANS POSTING SET AHEAD IS READ BY THE DAY, WHENEVER THAT DAY IS LOOKED AT (owner D2329, 22 Nov 26 — "on 15 jul
+       hex is put to post out on 17 jul. on 18 jul … if hes planned like briefing, hes going to be counted in the all
+       avail. assuming that the timing is deconflicted"; "whenever that day is looked at" the agent's reading, told to him).
+       His SANS tick starts only when the posting RUNS on its date, so a day past the date, looked at before then, read him
+       as an ordinary man posted out: out though named, and a Saturday published on Wednesday with him named then read
+       pending, and lost him its OIL, the moment Friday came. So a day on or after a SANS posting's date that has not run
+       yet is a SANS day here already: in only if named on our programme that day, and his posting closes no window
+       (as one that has run closes none — windowFor). A day before the date is the ordinary man's, as before. */
+    const sansAhead = !!posting && outcomeOf(posting) === 'sans' && posting.to !== null
+      && posting.poDone !== addDays(posting.to, 1) && iso > posting.to
+    const sansDay = sansOnP(p, iso) || sansAhead
+    /* WHETHER HE IS STILL OURS THAT DAY IS READ FROM HIS SAVED POSTING, NEVER FROM THE ROW "+ SANS" SHAPES
+       ([FABLE-READ-FAULTS] (i), Astra's code read #1, 22 Nov 26). The war's display row carries the posting window as the
+       "+ SANS" switch lays it (store.ts windowFor, D283): off — the window stands, his old place, "posted out"; on — a SANS
+       posting that has run lays none. This asked that row, so with the switch off a man posted out as SANS and named on
+       our programme passed the SANS check above and was then dropped here as departed: the crowd a published day froze
+       lacked him and so did its OIL (a nine-hour Saturday credited him his briefing's half day), and turning the switch on
+       afterwards made that published day read pending. A SANS posting is not a departure — he still flies with us (D283,
+       D27) — and a display switch never changes who is owed OIL (D25). So his saved posting is laid here the one way,
+       as the war lays it with SANS shown: a SANS posting that has run closes no window. Every other posting is a
+       departure from its date as before, and the post-in date, his earlier stints, his squadron stints and the archive,
+       delete and clash checks are all read as they were. */
+    /* …AND IT IS READ WHETHER OR NOT THE WAR SHOWS HIM A ROW (owner D2328, 22 Nov 26 — "they should only reflect their
+       actual status on the day itself", said of a posting in as of a posting out). With "+ SANS" off an ordinary SANS
+       man has no row on the war, and with no row nothing was asked of him: a man ticked SANS counted on days before his
+       POST-IN date — and, on a day before his tick, he counted with the switch off and not with it on. His saved posting
+       holds the post-in date either way. */
+    const lw0 = lwById?.get(id)
+    const laid = posting ? { ...(lw0 || posting), ...windowFor(posting, true) } : lw0
+    const lw = laid && sansAhead ? { ...laid, to: null } : laid
+    /* AND ON A DAY HE IS SANS AND NAMED ON OUR PROGRAMME HE IS OURS, WHATEVER HIS POSTING WINDOW ON THE WAR SAYS (the fresh
+       Opus reader's F1 and F2 of this fix, 22 Nov 26; his [ALL-AVAIL-REDEF] at this function's head: "only SANS that are
+       planned on the programmed on that day with us should be included"). With "+ SANS" off — how the squadron works
+       (D1215) — an ordinary SANS man has no war row and so no window was ever asked of him; with it on he had one, and a
+       post-in date still to come dropped him: the switch changed the crowd again (F2). And an archive rewrites a SANS
+       posting that had run as an Overseas one (store.ts stintClosed), closing his window from the posting's date — so
+       archiving him took him out of the crowd of every day between the posting and the archive, and a published one of
+       those read pending and lost him his OIL (F1; D327: in the crowd on every day before his archive). So for a SANS
+       man named that day two parts of the window WERE not asked — a post-in date still to come, and the END an archive
+       wrote (the post-in date is asked again since his D2328, the same day — below; only the archive's END is still set
+       aside): his archive ends it BY ITS DATE instead (an archive with no date kept falls back to the window). His squadron
+       stints still are asked, his delete is read by date above — AND SO IS A REAL DEPARTURE: a posting with no
+       chip, or an Overseas Sqn or Delete posting still to come, closes it from its date for a SANS man as for anyone (the
+       narrow read of this fix, 22 Nov 26: with the whole window set aside he counted past such a date until the posting
+       ran, and a day published meanwhile then read pending). A SANS posting that has run is no end at all (`lw.to` is
+       null — above). Everyone else — a man not SANS that day, a SANS posting still to come — is read by the posting
+       window as before. */
+    /* AND HIS POST-IN DATE IS ASKED OF HIM AS OF ANYONE (owner D2328, 22 Nov 26, to this case shown to him — a new man
+       ticked SANS and named the day before his post-in date: "the sans should left out until he becomes a SANS"). So of
+       the two parts set aside above only ONE still is: the END an archive wrote, replaced by the archive's own date. The
+       start of his window — and his earlier stints — are read as for everyone, by the one rule, `inSquadron`. */
+    const sansWithUs = sansDay && !(p.archived && !p.archivedOn)
+    /* …AND THE SAME WRITTEN END, ONCE HE IS RESTORED, SITS ON AN EARLIER STINT (the fresh Opus reader's R1 of the D2328
+       change, 22 Nov 26 — proved by d2328-read.test.ts R1a, R1b). Posted out as SANS, archived, then restored with a
+       post-in date: his record is a closed stint ending the day before the SANS posting, then the new one. The days he
+       flew with us as SANS — from the posting to the archive — fall in the gap between the two, and asking the stints
+       alone took him out of them: a published one read pending on its OIL (D283, D27, D327; D44, D45). His SANS days by
+       date tell the two gaps apart: the archive ENDED the posting's SANS stretch (sansStop), and that stretch began the
+       day after the stint's written end. On a day inside such a stretch he was ours. A real gap has no SANS day in it,
+       and a tick an admin made on the Quals page is never ended by an archive, so neither is read this way. */
+    /* …AND WHILE HE IS STILL ARCHIVED THE SAME STRETCH FOLLOWS HIS CURRENT STINT'S WRITTEN END, AND ONLY A POSTING'S STRETCH
+       COUNTS (Astra's read of the D2328 change, 22 Nov 26, findings 1 and 3 — d2328-astra.test.ts). The archive's END used
+       to be replaced by the archive's own date for any SANS man named that day; that also filled a real gap — a man posted
+       Overseas, restored to return later, ticked SANS by hand and archived again before his return counted on the days he
+       was away (D320, D323). And a stretch a hand tick made, begun the day his Overseas posting ran and later taken off,
+       has the same shape as a posting's. So the one rule now: a day between a SANS POSTING's date and the archive that
+       closed his stint, as that archive kept it, is a day he flew with us — whether he is still archived or restored. */
+    /* …AND SINCE ROUND 4B'S READS (22 Nov 26 — d2328-r4b.test.ts) THOSE DAYS ARE KEPT ON HIM BY THE ARCHIVE ITSELF, from
+       his saved posting (`sanPo`, archivePerson), never worked out from his SANS tick's stretches: a tick he held by hand
+       when the posting ran, or unticked and put back, or ticked again after a restore, left no posting's stretch, and he
+       lost those days again. */
+    const flewAsSans = (): boolean => {
+      if (!sansWithUs) return false
+      const po: unknown[] = Array.isArray(p.sanPo) ? p.sanPo : []
+      return po.some(s => Array.isArray(s) && iso >= String(s[0] || '') && iso < String(s[1] || ''))
+    }
+    const ours = !lw || inSquadron(lw, iso) || flewAsSans()
+    return { ours, sans: sansDay }
+  }
+}
+
 /* WHO AN ALL / ALL AVAIL PUCK STANDS FOR ([ALL-AVAIL-REDEF], owner 21 Sep 26 —
    "ALL Avail and ALL pucks should not consist of ground crew by default. only
    SANS that are planned on the programmed on that day with us should be
@@ -2194,13 +2334,7 @@ export function acctNoticesReversed(changes: ReadonlyArray<{ collection: string;
 export function availableFor(iso: string, win: [number, number], day?: Day): string[] {
   const out: string[] = []
   const isoOrd = +iso.replace(/-/g, '')
-  /* the Leave War body, for the posting window (bug pass, 28 Aug 26): a
-     person posted out WITHOUT the archive switch — or not yet posted in —
-     still holds a Raptor body, and expanding them under an ALL puck would
-     mint a credit the matrix hides behind its not-yet-arrived blank. The
-     same inSquadron read the manning counts make. */
-  const lwById = new Map(getState().people.map(p => [p.id, p]))
-  const postings = getState().postOuts
+  const present = withUsOn(UNIT, iso)
   /* computed ONCE for the whole walk, not per person: dayEngaged is a full pass
      over the day, and this loop runs sixty times per sentinel window. */
   const engaged = day ? dayEngaged(day) : null
@@ -2240,116 +2374,8 @@ export function availableFor(iso: string, win: [number, number], day?: Day): str
   for (const id of rosterOf(UNIT, iso)) {
     const p = rosterBody(id)
     if (!p || p.special || p.pers) continue
-    /* a DELETED man is read by DATE ([POST-OUT-OUTCOMES], D297 — Fable F1): on a day before his cutoff he is
-       available exactly as he was, so the crowd a day he flew froze at publication compares equal and that day never
-       reads pending for the delete; on or after it he is out. An ARCHIVED man is read by his STINTS (D327, 28 Sep 26 —
-       "shouldnt all avail crowd remain the same as per how that was published?"): in the crowd on a day he was here,
-       out from his archive on — the `inSquadron` read just below. With NO war row he is read by his archive's DATE
-       (Fable's round-4b read F1, 22 Nov 26): the archive closes a stint only for a man the war shows or one with a past
-       on it, so a hand-ticked SANS man with "+ SANS" off and nothing filed has no row — and was dropped from EVERY day,
-       a published day he was named on reading pending, the display switch at the archive deciding who is owed OIL
-       (D327, D25). Before his archive he falls through as any man with no row; no archive date kept → out everywhere.
-       …AND A DELETE AFTER THAT ARCHIVE KEEPS ITS DATE (Astra's re-read of chat 147, R2): the delete read only its own
-       cutoff, so a no-row man archived on Friday and deleted on Monday, never restored, came back into Saturday's crowd —
-       the delete read as his return (D323: archived is "posted out from today"; D327: the gap stays a gap). A deleted man
-       with no war row is out from his archive's date as well (the delete keeps `archivedOn`; a Restore clears it, so one
-       still there is the archive the delete found him in); a deleted man never archived first has no such date and is
-       read by his cutoff alone, as before. */
-    const noRowArchive = p.archived && !lwById.get(id)
-    if (p.deleted ? (iso >= String(p.deletedFrom || '') || (noRowArchive && !!p.archivedOn && iso >= String(p.archivedOn)))
-      : (noRowArchive && (!p.archivedOn || iso >= String(p.archivedOn)))) continue
-    /* SANS are another squadron's men until they are on our programme for the
-       day. With no day blob to read (a caller that cannot supply one) they stay
-       out, which is the pre-[ALL-AVAIL-REDEF] answer — fail closed. */
-    /* …AND A MAN A POSTING MADE SANS IS SANS FROM ITS DATE, NOT BEFORE (D283: "on the posting-out date he becomes SANS";
-       D327, D297, D44, D45 — the crowd of a day already published stays as it went out; Fable's OIL read F1, 22 Nov 26).
-       This read today's tick on every date, so the published holiday a regular attended behind ALL AVAIL read pending the
-       moment his SANS posting ran, lost its sign-offs, and its next amendment — a remark — published without him and took
-       the day's OIL from him (D142). Read by date, as the deleted and the archived man just above: on a day before the
-       posting's date he is the regular he was.
-       AND SO IS A TICK MADE BY HAND (owner D2313, 22 Nov 26 — "a SANS tick made by hand counts from the day it is made, so
-       earlier published days keep their crowd"): every SANS tick keeps its dates on the person (engine/people.ts sansOn),
-       put on or taken off, by a posting or by hand, and this asks by the day being measured. */
-    const posting = postings[id]
-    /* …AND A SANS POSTING SET AHEAD IS READ BY THE DAY, WHENEVER THAT DAY IS LOOKED AT (owner D2329, 22 Nov 26 — "on 15 jul
-       hex is put to post out on 17 jul. on 18 jul … if hes planned like briefing, hes going to be counted in the all
-       avail. assuming that the timing is deconflicted"; "whenever that day is looked at" the agent's reading, told to him).
-       His SANS tick starts only when the posting RUNS on its date, so a day past the date, looked at before then, read him
-       as an ordinary man posted out: out though named, and a Saturday published on Wednesday with him named then read
-       pending, and lost him its OIL, the moment Friday came. So a day on or after a SANS posting's date that has not run
-       yet is a SANS day here already: in only if named on our programme that day, and his posting closes no window
-       (as one that has run closes none — windowFor). A day before the date is the ordinary man's, as before. */
-    const sansAhead = !!posting && outcomeOf(posting) === 'sans' && posting.to !== null
-      && posting.poDone !== addDays(posting.to, 1) && iso > posting.to
-    const sansDay = sansOnP(p, iso) || sansAhead
-    if (sansDay && !(engaged && engaged.has(id))) continue
-    /* WHETHER HE IS STILL OURS THAT DAY IS READ FROM HIS SAVED POSTING, NEVER FROM THE ROW "+ SANS" SHAPES
-       ([FABLE-READ-FAULTS] (i), Astra's code read #1, 22 Nov 26). The war's display row carries the posting window as the
-       "+ SANS" switch lays it (store.ts windowFor, D283): off — the window stands, his old place, "posted out"; on — a SANS
-       posting that has run lays none. This asked that row, so with the switch off a man posted out as SANS and named on
-       our programme passed the SANS check above and was then dropped here as departed: the crowd a published day froze
-       lacked him and so did its OIL (a nine-hour Saturday credited him his briefing's half day), and turning the switch on
-       afterwards made that published day read pending. A SANS posting is not a departure — he still flies with us (D283,
-       D27) — and a display switch never changes who is owed OIL (D25). So his saved posting is laid here the one way,
-       as the war lays it with SANS shown: a SANS posting that has run closes no window. Every other posting is a
-       departure from its date as before, and the post-in date, his earlier stints, his squadron stints and the archive,
-       delete and clash checks are all read as they were. */
-    /* …AND IT IS READ WHETHER OR NOT THE WAR SHOWS HIM A ROW (owner D2328, 22 Nov 26 — "they should only reflect their
-       actual status on the day itself", said of a posting in as of a posting out). With "+ SANS" off an ordinary SANS
-       man has no row on the war, and with no row nothing was asked of him: a man ticked SANS counted on days before his
-       POST-IN date — and, on a day before his tick, he counted with the switch off and not with it on. His saved posting
-       holds the post-in date either way. */
-    const lw0 = lwById.get(id)
-    const laid = posting ? { ...(lw0 || posting), ...windowFor(posting, true) } : lw0
-    const lw = laid && sansAhead ? { ...laid, to: null } : laid
-    /* AND ON A DAY HE IS SANS AND NAMED ON OUR PROGRAMME HE IS OURS, WHATEVER HIS POSTING WINDOW ON THE WAR SAYS (the fresh
-       Opus reader's F1 and F2 of this fix, 22 Nov 26; his [ALL-AVAIL-REDEF] at this function's head: "only SANS that are
-       planned on the programmed on that day with us should be included"). With "+ SANS" off — how the squadron works
-       (D1215) — an ordinary SANS man has no war row and so no window was ever asked of him; with it on he had one, and a
-       post-in date still to come dropped him: the switch changed the crowd again (F2). And an archive rewrites a SANS
-       posting that had run as an Overseas one (store.ts stintClosed), closing his window from the posting's date — so
-       archiving him took him out of the crowd of every day between the posting and the archive, and a published one of
-       those read pending and lost him his OIL (F1; D327: in the crowd on every day before his archive). So for a SANS
-       man named that day two parts of the window WERE not asked — a post-in date still to come, and the END an archive
-       wrote (the post-in date is asked again since his D2328, the same day — below; only the archive's END is still set
-       aside): his archive ends it BY ITS DATE instead (an archive with no date kept falls back to the window). His squadron
-       stints still are asked, his delete is read by date above — AND SO IS A REAL DEPARTURE: a posting with no
-       chip, or an Overseas Sqn or Delete posting still to come, closes it from its date for a SANS man as for anyone (the
-       narrow read of this fix, 22 Nov 26: with the whole window set aside he counted past such a date until the posting
-       ran, and a day published meanwhile then read pending). A SANS posting that has run is no end at all (`lw.to` is
-       null — above). Everyone else — a man not SANS that day, a SANS posting still to come — is read by the posting
-       window as before. */
-    /* AND HIS POST-IN DATE IS ASKED OF HIM AS OF ANYONE (owner D2328, 22 Nov 26, to this case shown to him — a new man
-       ticked SANS and named the day before his post-in date: "the sans should left out until he becomes a SANS"). So of
-       the two parts set aside above only ONE still is: the END an archive wrote, replaced by the archive's own date. The
-       start of his window — and his earlier stints — are read as for everyone, by the one rule, `inSquadron`. */
-    const sansWithUs = sansDay && !!engaged && engaged.has(id) && !(p.archived && !p.archivedOn)
-    /* …AND THE SAME WRITTEN END, ONCE HE IS RESTORED, SITS ON AN EARLIER STINT (the fresh Opus reader's R1 of the D2328
-       change, 22 Nov 26 — proved by d2328-read.test.ts R1a, R1b). Posted out as SANS, archived, then restored with a
-       post-in date: his record is a closed stint ending the day before the SANS posting, then the new one. The days he
-       flew with us as SANS — from the posting to the archive — fall in the gap between the two, and asking the stints
-       alone took him out of them: a published one read pending on its OIL (D283, D27, D327; D44, D45). His SANS days by
-       date tell the two gaps apart: the archive ENDED the posting's SANS stretch (sansStop), and that stretch began the
-       day after the stint's written end. On a day inside such a stretch he was ours. A real gap has no SANS day in it,
-       and a tick an admin made on the Quals page is never ended by an archive, so neither is read this way. */
-    /* …AND WHILE HE IS STILL ARCHIVED THE SAME STRETCH FOLLOWS HIS CURRENT STINT'S WRITTEN END, AND ONLY A POSTING'S STRETCH
-       COUNTS (Astra's read of the D2328 change, 22 Nov 26, findings 1 and 3 — d2328-astra.test.ts). The archive's END used
-       to be replaced by the archive's own date for any SANS man named that day; that also filled a real gap — a man posted
-       Overseas, restored to return later, ticked SANS by hand and archived again before his return counted on the days he
-       was away (D320, D323). And a stretch a hand tick made, begun the day his Overseas posting ran and later taken off,
-       has the same shape as a posting's. So the one rule now: a day between a SANS POSTING's date and the archive that
-       closed his stint, as that archive kept it, is a day he flew with us — whether he is still archived or restored. */
-    /* …AND SINCE ROUND 4B'S READS (22 Nov 26 — d2328-r4b.test.ts) THOSE DAYS ARE KEPT ON HIM BY THE ARCHIVE ITSELF, from
-       his saved posting (`sanPo`, archivePerson), never worked out from his SANS tick's stretches: a tick he held by hand
-       when the posting ran, or unticked and put back, or ticked again after a restore, left no posting's stretch, and he
-       lost those days again. */
-    const flewAsSans = (): boolean => {
-      if (!sansWithUs) return false
-      const po: unknown[] = Array.isArray(p.sanPo) ? p.sanPo : []
-      return po.some(s => Array.isArray(s) && iso >= String(s[0] || '') && iso < String(s[1] || ''))
-    }
-    const ours = !lw || inSquadron(lw, iso) || flewAsSans()
-    if (!ours) continue
+    const { ours, sans } = present(id)
+    if (!ours || (sans && !engaged?.has(id))) continue
     if (keptOut.has(id)) continue
     if (engaged && personBusy(day, id).some((w: [number, number]) => w[0] < win[1] && win[0] < w[1])) continue
     out.push(id)
@@ -3566,6 +3592,10 @@ const FX_INFLIGHT = new Set<string>()
 /* each squadron's postings as its stored war holds them (the profile rows' windows only), read once until something could
    have moved them — dropped with the stored worlds and after every command that writes a posting */
 const FX_POSTS = new Map<string, Record<string, Person>>()
+let postingVersion = 0
+function postingsOf(unit: string): Record<string, Person> {
+  return !WORLD_DOOR || unit === worldUnit() ? getState().postOuts : storedPostings(unit)
+}
 function storedPostings(unit: string): Record<string, Person> {
   let m = FX_POSTS.get(unit)
   if (m) return m
@@ -3585,7 +3615,11 @@ function storedPostings(unit: string): Record<string, Person> {
   return m
 }
 /* the stored worlds were dropped, or a command wrote something a posting run reads */
-function fxMoved(): void { FX_POSTS.clear(); FX_DIRTY = true }
+function fxMoved(): void {
+  FX_POSTS.clear()
+  postingVersion++
+  FX_DIRTY = true
+}
 /* WHAT WAKES THE RUN (step 5): accounts, people, homes and rights, and any squadron's postings */
 const fxWakes = (c: { collection: string; id: string }): boolean =>
   c.collection === 'people' || c.collection === 'lw.postouts' || c.collection.startsWith('lwx.')
@@ -3683,7 +3717,11 @@ function runForeignPosting(d: FxDue): void {
     FX_REFUSED.add(d.fxKey)                                                            // then given up for the session
     tellPostingFailed(d, d.unit)                                                       // …and his squadron's admins told (§7 item 7)
   }
-  const landed = (): void => { FX_INFLIGHT.delete(d.fxKey); FX_POSTS.delete(d.unit) }
+  const landed = (): void => {
+    FX_INFLIGHT.delete(d.fxKey)
+    FX_POSTS.delete(d.unit)
+    postingVersion++
+  }
   if (res && isQueued(res)) { res.done.then(r => { landed(); if (!isOk(r)) refusedNow() }, () => { landed(); refusedNow() }); return }
   landed()
   if (res && !isOk(res)) { refusedNow(); return }
@@ -4611,19 +4649,30 @@ function savedSansRun(w: Person | null): string | null {
   return w && !w.gone && outcomeOf(w) === 'sans' && w.to !== null && w.poDone === addDays(w.to, 1) ? addDays(w.to, 1) : null
 }
 let AHEAD_SRC: unknown = null
-let AHEAD: Array<[string, string]> = []
-function sansAheadOf(p: unknown): string | null {
+let aheadVersion = -1
+let AHEAD: Array<[string, string, string]> = []
+function sansAheadOf(p: unknown, iso?: string): string | null {
   let po: Record<string, Person>
   try { po = getState().postOuts } catch { return null }
-  if (po !== AHEAD_SRC) {
+  const here = worldUnit()
+  if (po !== AHEAD_SRC || aheadVersion !== postingVersion) {
     AHEAD_SRC = po
+    aheadVersion = postingVersion
     AHEAD = []
-    for (const id of Object.keys(po)) {
-      const w = po[id]
-      if (w && !w.gone && outcomeOf(w) === 'sans' && w.to !== null && w.poDone !== addDays(w.to, 1)) AHEAD.push([id, addDays(w.to, 1)])
+    const units = WORLD_DOOR ? [here, ...unitList().map(u => u.id).filter(u => u !== here)] : [here]
+    for (const unit of units) {
+      const posts = postingsOf(unit)
+      for (const [id, w] of Object.entries(posts)) {
+        if (!w.gone && outcomeOf(w) === 'sans' && w.to !== null && w.poDone !== addDays(w.to, 1)) {
+          AHEAD.push([id, unit, addDays(w.to, 1)])
+        }
+      }
     }
   }
-  for (const [id, from] of AHEAD) if (rosterBody(id) === p) return from
+  // D2329, D2136. A dated question follows his home that day. Filing without a day keeps the loaded war.
+  for (const [id, unit, from] of AHEAD) {
+    if (rosterBody(id) === p && (!WORLD_DOOR || (iso ? homeOn(id, iso) : here) === unit)) return from
+  }
   return null
 }
 
@@ -4636,6 +4685,7 @@ export function wireLeaveWarSync(): void {
   PO_AFTER_MOVE.clear()
   setTellMovesFirst(account => runMoveLines(account))
   setSansAhead(sansAheadOf)
+  setWithUs(withUsOn)
   /* the days each man's SANS-days line named when a command began — what its struck line must keep (sansunfiled.ts) */
   wireSansBackBefore()
   /* [POST-OUT-OUTCOMES]: the posting's one line names his account only when he has one — the answer installed here, at

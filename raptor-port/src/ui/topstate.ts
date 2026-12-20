@@ -15,12 +15,12 @@ import { homeOn, todayIso } from '../state/units'
 import { bugAlert, unseenReports } from '../state/reports'
 import { openAdminUsers } from './adminopen'
 import { hasUsersRow } from './userslist-model'
-import { oilPendingFor, openWarAt } from '../leavewar/sync'
+import { oilMineOn, oilPendingFor, openWarAt } from '../leavewar/sync'
 import { inpById } from '../engine/inputs'
 import { setOilAsk, setInpEdit, BELLLIST, setBellList, setOilList } from './pops'
 import { me, pageUnit } from '../state/perms'
 import { inputSqn } from '../state/inputsqn'
-import { holidayLineOn, noticeSpan, isWarNotice, postOf, isAcctNotice, noticeLive, sansDueOf, type Notice } from '../state/notices'
+import { holidayLineOn, noticeSpan, isWarNotice, postOf, isAcctNotice, noticeLive, sansDueOf, type HolidaySpan, type Notice } from '../state/notices'
 import { PEOPLE } from '../engine/people'
 import { unreadFor, markNoticeRead } from '../state/noticeseen'
 import { trackerUndoApi, onTrackerUndo, trackerUndoVersion } from '../tracker/undo-bridge.js'
@@ -77,6 +77,11 @@ export function bellOn(): boolean {
   const mine = me()
   return bellLit() || bugAlert() || (mine ? oilPendingFor(mine).length > 0 || unreadFor(mine) > 0 : false) || bellAccessAlert()
 }
+// D769, D2195. A duty crossing a move can be on both lists for different days.
+function listedOil(pid: string, iid: string, iso: string) {
+  return holidayLineOn(pid, iso, s => oilMineOn(s.a, s.b, s.u).some(o => o.iid === iid && o.days.includes(iso)))
+}
+
 /*  `carried` — his "Discard" answer at this tap, when its door runs it again (G1-2b — the Fable check F1) */
 export function bellTap(from?: HTMLElement | null, carried?: readonly string[]): void {
   /* AN ACCESS REQUEST (§15 D3, his D2325 — picture f9): the newest unseen one of the squadrons switched on in his bell, its
@@ -116,8 +121,11 @@ export function bellTap(from?: HTMLElement | null, carried?: readonly string[]):
   /* (a member has no such line, and neither has the admin's own member view while it is on: a holiday's line is live
      for a scheduler only — state/notices.ts noticeLive, the one body; the break tests of 13 Oct 26 showed a second
      test of it here decided nothing) */
-  const oilHit = mine ? oilPendingFor(mine).find(h => !holidayLineOn(mine, h.iso)) || null : null
-  if (oilHit && inpById(oilHit.iid)) { oilTap(oilHit.iid, mine, carried, true); return }
+  const oilHit = mine ? oilPendingFor(mine).find(h => !listedOil(mine, h.iid, h.iso)) || null : null
+  if (oilHit && inpById(oilHit.iid)) {
+    oilTap(oilHit.iid, oilHit.iso, mine, carried, true)
+    return
+  }
   /* the view's own alert, as before */
   if (bellLit()) { clearBell(); HOOKS.toast('Notifications cleared'); notify(); return }
   setBellList(!BELLLIST, from && from.id ? from.id : '')
@@ -130,8 +138,12 @@ export function bellTap(from?: HTMLElement | null, carried?: readonly string[]):
    the card stood, Discard took whatever the bell found next — a request for access that had come in, another input's
    question — under the same answer, Help's report gone for a thing he never pressed. Gone on a run again: nothing opens,
    nothing is said, he stays where he was (as the access request: the bell pressed again would open something else) */
-function oilTap(iid: string, who: ReturnType<typeof me>, carried: readonly string[] | undefined, first: boolean): void {
-  const oilStill = () => { const m = me(); return !!m && m === who && !!inpById(iid) && oilPendingFor(m).some(h => h.iid === iid) }
+function oilTap(iid: string, iso: string, who: ReturnType<typeof me>, carried: readonly string[] | undefined, first: boolean): void {
+  const oilStill = () => {
+    const m = me()
+    return !!m && m === who && !!inpById(iid) &&
+      oilPendingFor(m).some(h => h.iid === iid && h.iso === iso) && !listedOil(m, iid, iso)
+  }
   const row = inpById(iid)
   if (!row || (!first && !oilStill())) { notify(); return }
   /* (…and still his to answer once a question it waited for is answered — openInputOnPage, below). THE BELL'S OIL TAP
@@ -144,7 +156,7 @@ function oilTap(iid: string, who: ReturnType<typeof me>, carried: readonly strin
      squadron (a moved man's old input), the window opens where he is (D2621).
      (the whole tap judged after the Tracker's answer, before it saves or drops the chart: the input still there and its
      OIL question still his — G1-fix5 item 9, Astra's finding 3) */
-  const w = enterForLine(inputSqn(row, pageUnit('own')), c => oilTap(iid, who, c ?? carried, false), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'), oilStill)
+  const w = enterForLine(inputSqn(row, pageUnit('own')), c => oilTap(iid, iso, who, c ?? carried, false), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'), oilStill)
   if (w === 'asked' || w === 'refused') return
   /* (the page change asks "Discard what you typed?" first, the card from the bell, carrying any answer the entry took —
      his D3446, card 156 part 1; named for his look in the G1-5 report: R1, R13. The bell's list closed first: the Fable check F4) */
@@ -318,7 +330,7 @@ export function openNotice(n: Notice, carried?: readonly string[]): void {
     if (ownSquadronRefused('line', o, again)) return
     /* (for the days that are a holiday NOW — a holiday shortened since its notice was made opens the list for what is
        left of it: state/notices.ts noticeSpan) */
-    const span = noticeSpan(n) || { a: String(hol.a), b: String(hol.b || hol.a) }
+    const span: HolidaySpan = noticeSpan(n) || { a: String(hol.a), b: String(hol.b || hol.a), u: hol.u || n.u }
     ownSquadronFirst({ door: 'line', ...o }, () => {
       read()
       setBellList(false)
