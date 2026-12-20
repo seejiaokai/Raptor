@@ -2674,3 +2674,29 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The order asked for every changed test and "every other test that closes a window or reaches" two shared files, one file a process, two at a time. The code was done in 30 minutes; the sweep took another 75, over 230 files, and found one red that an earlier stage had made. The full run that follows repeats all of it.
 **Suggested improvement:** In a work order, name the changed tests and the few that decide the risk, and leave the wide sweep to the full run. If the full run cannot come soon, say so and let the host run the sweep, split across several processes.
 **Principle:** Ask a builder for the tests that could change its next step; leave the proof that nothing else broke to the one run that covers everything.
+
+### Observation 1588: A join with no clash in a file can still break it — two sides' "answers first" rules met in code git joined silently
+
+**Status:** OPEN
+**Date:** 2026-12-20
+**Session context:** bringing the main branch into a long feature branch (chat 496)
+**Skill:** New skill candidate: bringing the main branch into a long branch
+**Type:** open-source
+**Phase/Area:** after the marked clashes are settled, before the first test run
+
+**Issue:** One side had made a list take the Escape key before everything else; the other had hung a question card inside that list. Neither file clashed, both sides' own tests stayed green, and the card lost its Escape. It was found only because an earlier note named the pair to look at.
+**Suggested improvement:** After settling a join, list what each side made go first, last or exclusively (key handlers, layers, guards, gates) and ask of each whether the other side added something it now pre-empts; write a failing test for each yes before any fix.
+**Principle:** Git joins lines, not priorities: where two sides each claimed first place for one event, read the pair by hand even when nothing clashed.
+
+### Observation 1589: A size limit raised inside a join that also touches code fails the records check
+
+**Status:** OPEN
+**Date:** 2026-12-20
+**Session context:** bringing the main branch into a long feature branch (chat 496)
+**Skill:** New skill candidate: bringing the main branch into a long branch
+**Type:** internal
+**Phase/Area:** the page limits in `raptor-port/scripts/docsize.mjs`
+
+**Issue:** The handoff said to raise the limits in a commit of their own, the join was committed with the raises in it, and the document check (7 minutes) refused it; the join had to be rewritten and pushed again.
+**Suggested improvement:** `records-merge.mjs` settles `docsize.mjs`'s limit rows itself, each from the side whose limit is higher, and prints the raises to make in a notes-only commit after the join.
+**Principle:** When a rule says which commit a change belongs in, the tool that makes the commit should enforce it, not a check minutes later.
