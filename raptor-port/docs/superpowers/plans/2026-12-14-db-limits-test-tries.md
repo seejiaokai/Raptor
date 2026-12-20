@@ -130,7 +130,7 @@ Priority: **must** (shapes the tables or a feature), **should**, **could**. Hour
 | F4 | Two squadrons edit one shared line | A:F4 | must | 1 |
 | F5 | A Tracker import interrupted halfway; the first saved chart order while another adds a chart | A:F5 | must | 1.5 |
 | F6 | Medical documents kept in the database: an 8 MB photo and a PDF opened on another account and the iPhone | A:F6, F:X2 | must | 3 |
-| N1 | **Round 2, added 16 Dec 26 for chat 433 (his D4161–D4163).** A versions table for "N new" — one shared record of each item's past versions, a bookmark per person: each version saved in the same save as the change (all or nothing); a day or week rebuilt as it stood at a person's bookmark, at a realistic size (a busy week, repeated edits, every scheduler and member holding a bookmark); how fast the rows grow, and clearing old versions no live bookmark needs; whether occasional whole-day copies are needed. **Pass mark (D4162):** the time per save and to open a week with the versions table, beside the same actions without it — if it would slow either, he is told before any build. C3 and V1 answer part; W4 covers the database's own change record. Background: `D:/raptor-work/433/fable/review.md`, `storage-fable.md`, `storage-astra.md` | chat 433 | must | 4 |
+| N1 | **First in round 1 (his D4305, 20 Dec 26); added 16 Dec 26 for chat 433 (his D4161–D4163).** A versions table for "N new" — one shared record of each item's past versions, a bookmark per person: each version saved in the same save as the change (all or nothing); a day or week rebuilt as it stood at a person's bookmark, at a realistic size (a busy week, repeated edits, every scheduler and member holding a bookmark); how fast the rows grow, and clearing old versions no live bookmark needs; whether occasional whole-day copies are needed. **Pass mark (D4162):** the time per save and to open a week with the versions table, beside the same actions without it — if it would slow either, he is told before any build. C3 and V1 answer part; W4 covers the database's own change record. Background: `D:/raptor-work/433/fable/review.md`, `storage-fable.md`, `storage-astra.md` | chat 433 | must | 4 |
 
 ### Table shape (Fable's)
 
@@ -143,10 +143,12 @@ own guess for its list was about 40 hours in all.
 
 ## The order — two rounds (his yes, D4033, 14 Dec 26)
 
-**Round 1 (decides how saving works and the table shapes; about 57 hours by the higher guess):** G1, C1, C2, C3, C4,
+Since 20 Dec 2026, N1, the speed trial, runs first in round 1 instead of in round 2, straight after his sitting for the test's first look [D4305].
+
+**Round 1 (decides how saving works and the table shapes; about 57 hours by the higher guess, 61 with N1):** N1 (D4305), G1, C1, C2, C3, C4,
 K1, P2, U2, W1, E1, V1, T1, M1 — then a short report to him, the feature designs not yet built checked against it.
-**Round 2:** the rest, in the order above; a try made pointless by round 1 is dropped and named. N1 (added 16 Dec 26,
-his D4161–D4163) and E3 (added 16 Dec 26, the account change in one window) are round 2's; round 1 is unchanged.
+**Round 2:** the rest, in the order above; a try made pointless by round 1 is dropped and named. E3 (added 16 Dec 26,
+the account change in one window) is round 2's; N1 (added 16 Dec 26, his D4161–D4163) was, until D4305.
 
 ## What a pass on his test account cannot prove — questions for the IT side later (nothing goes to them now, D3402)
 

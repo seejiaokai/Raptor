@@ -133,12 +133,12 @@ and a fresh Astra session (D4003); results — the host reproduces every claimed
   If the player's call cannot be caught, C4 says "only 'never sent' could be tried".
 - **Each claimed limit is run again, fresh**, before it is written down.
 
-## 6. Round 1 — 13 tries (D4033), in this order
+## 6. Round 1 — 14 tries (D4033; N1 first, D4305), in this order
 
 **First milestone (Astra):** B and C signed in independently; one save verified; one refusal verified; one wrong
 destination refused by the stops. Then:
 
-G1 (incl. whether C4's interception works) → C2 → C1 → C3 → C4 → K1 → P2 → U2 → W1 → T1 → V1 (boundary sizes) → M1 (on
+**N1 (D4305; not yet designed in steps or built, 20 Dec 26)** → G1 (incl. whether C4's interception works) → C2 → C1 → C3 → C4 → K1 → P2 → U2 → W1 → T1 → V1 (boundary sizes) → M1 (on
 Teams on the web first, then his iPhone if he chooses) → **E1 last**, once the sign-in change has spread.
 
 Each ends **works as today / works with a named workaround / not possible / not tested**, with three verdicts where an
