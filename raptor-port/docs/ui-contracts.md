@@ -10298,6 +10298,8 @@ The contract, in the order a reader meets it:
   the whole year / never prune" contract; the reveal cost is the reason. The
   on-screen signal is `leavewar/state/screen.ts` — a plain listener set, NOT the
   store, so flipping it never re-renders the grid.
+  On leaving and returning, the placeholders take their widths before the grid
+  or its rows measure anything, so the browser cannot scroll back to an earlier month.
 - **The desktop pre-warms after login** (owner, 5 Sep 26 — "load it while I type
   my password so there's no wait"). Once the user pauses after login, `Shell.tsx`
   mounts the tab HIDDEN (desktop only): that pulls its separate download and draws

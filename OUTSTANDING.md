@@ -107,7 +107,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [SANS-PREVIOUS-REPORT-OFFER] — a previous evening's availability is not combined with the day's — his rule first; with caps and ops limits.
 - [HOLIDAY-FORM-AFTER-UNDO] — the "Change a holiday" form stays open on old values after the top bar's Undo; its Save refuses safely, nothing lost — close or refresh it, for his look (G1's walk, 9 Dec 26).
 
-- [LW-NEW-SQN-EMPTY] — a newly added squadron's Leave War is empty from the second visit until a reload (a fault, to fix in the multi-squadron faults job).
+- [LW-NEW-SQN-EMPTY] — a newly added squadron's Leave War is empty from the second visit until a reload (a fault, FIXED 21 Dec in the multi-squadron faults job, not live).
 - [ROUND3-SMALL-BUILDS] — five small builds from round 3's small points (his D2858): the export's draft words, the day's figures, the crew list by the day, the SANS counts by the day, an offer's window.
 
 **OIL**
@@ -4406,9 +4406,9 @@ recommended red when any row turns red, a row a line, before → after. Not answ
 line's rows side by side and only amber or red (design lesson 50 names the bubble as a place it would apply), so it is redrawn
 with those in place before it is asked again (D1301's step 4). **Place:** after [LW-ROUND3-BUILD].
 
-### [LW-NEW-SQN-EMPTY] A newly added squadron's Leave War is empty from the second visit (the walk, 20 Dec 26, chat 488) — OPEN, to fix
+### [LW-NEW-SQN-EMPTY] A newly added squadron's Leave War is empty from the second visit (the walk, 20 Dec 26, chat 488) — FIXED 21 Dec on claude/msq-faults-486, not live; archive at merge
 **What:** add a squadron on Admin → Squadrons, put people in it, open its Leave War (they are there), go to another page and come back: no section, no man, Available P and W 0 on every day, until a reload. 142 and 149 are fine. Older than the join of 20 Dec. **Cause found 21 Dec:** leaving the page on a desktop throws the grid's sideways place back (July to February) in every squadron, and a new squadron's people have no row in February; nothing saved is wrong (`raptor-port/docs/superpowers/briefs/2026-12-21-lw-new-sqn-empty-cause-fable.md`).
-**To do:** a fresh Fable finds the cause, Astra fixes it, red first, in claude/msq-faults-486's fix round; tell the chat on claude/msq-guard-496 which files first.
+**Done 21 Dec:** Astra's fix in `src/leavewar/ui/Matrix.tsx`; held by `src/leavewar/msq-new-sqn-second-visit.test.tsx` and four tests in `e2e/leavewar.spec.ts` ("Returning from Inputs after pressing…"). **Left:** the four blind reads of the finished code.
 **Where:** the Leave War; the proof `D:/raptor-work/488/w/host/h-150.mjs`, written up as O-F1 in `raptor-port/docs/handpass/2026-12-20-msq-faults-486.md`.
 
 ### [ROUND3-SMALL-BUILDS] Five small builds from round 3's small points (his D2858, 26 Nov 26 — chat 202)

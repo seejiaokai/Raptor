@@ -7700,6 +7700,57 @@ test('a tab switch keeps the grid alive: the same node returns, shrinks-and-rebu
   expect(errors, 'no page error across the tab switch').toEqual([])
 })
 
+// [LW-NEW-SQN-EMPTY] At 600px even the shrunken grid could keep its place.
+// At year end, record the first date and lit month where the grid stops after pressing DEC.
+// At 1440×900 both folded cases pass without the fix and stay as guards. The unit test covers the folded cause.
+async function firstDateAtEdge(page: Page) {
+  return page.locator('#page-leavewar .mx-wrap .mxhead').evaluate(head => {
+    const edge = head.querySelector('th.bal')!.getBoundingClientRect().right
+    for (const day of head.querySelectorAll<HTMLElement>('th[data-testid^="head-"]')) {
+      const box = day.getBoundingClientRect()
+      if (box.right > edge + 2) return { date: day.dataset.testid!.slice(5), offset: box.left - edge }
+    }
+    throw new Error('No date shows past the frozen columns')
+  })
+}
+
+for (const [month, label, first] of [['July', 'JUL', '2026-07-01'], ['December', 'DEC', '2026-12-01']] as const) {
+  for (const rows of ['open', 'folded']) {
+    const expected = month === 'July' ? '1 July first and July lit' : 'the same first date and lit month'
+    test(`Returning from Inputs after pressing ${label} keeps ${expected} and restores the grid position within 2px with Manning ${rows}`, async ({ page }) => {
+      test.skip(test.info().project.name !== 'lw-desktop', 'Only the desktop shrinks the grid on leaving')
+      const manning = page.getByTestId('counts-toggle')
+      if (rows === 'folded') await manning.click()
+      await expect(manning).toHaveAttribute('aria-expanded', String(rows === 'open'))
+      await expect.poll(() => monthsDrawnCount(page), { timeout: 9000 }).toBe(12)
+      await page.getByTestId(`month-${label}`).click()
+      await gridAtRest(page, first)
+      const before = await firstDateAtEdge(page)
+      const lit = await litMonths(page)
+      expect(before.offset).toBeLessThanOrEqual(2)
+      if (label === 'JUL') {
+        expect(lit).toEqual([label])
+        expect(before.date).toBe(first)
+      } else {
+        expect(lit).toHaveLength(1)
+        await expect(page.getByTestId(`head-${first}`)).toBeInViewport()
+      }
+
+      await page.locator('#topnav a[data-page="inputs"]').click()
+      await expect(page.locator('#page-inputs .inputs-tabs')).toBeVisible()
+      await expect.poll(() => monthsDrawnCount(page)).toBeLessThan(12)
+      await page.locator('#topnav a[data-page="leavewar"]').click()
+      await expect(manning).toBeVisible()
+      await expect.poll(() => monthsDrawnCount(page), { timeout: 9000 }).toBe(12)
+      await gridAtRest(page, before.date)
+      const after = await firstDateAtEdge(page)
+      expect(after.date).toBe(before.date)
+      expect(Math.abs(after.offset - before.offset)).toBeLessThanOrEqual(2)
+      expect(await litMonths(page)).toEqual(lit)
+    })
+  }
+}
+
 // The open-bidding box (owner, 1 Sep 26): a glowing deep-faded-green rectangle
 // around the columns open for bidding, so it is obvious which dates are open.
 // jsdom cannot see it (it is measured from real rects), so the pin is here.

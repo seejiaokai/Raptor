@@ -1,5 +1,7 @@
 # The file map — where each source file lives and what it does
 
+21 Dec 26, chat 488 — [LW-NEW-SQN-EMPTY]. `src/leavewar/msq-new-sqn-second-visit.test.tsx` checks late joiners’ rows and that the grid sizes missing months before measuring on leaving and returning.
+
 20 Dec 26, chat 486 — [C389-MSQ-FAULTS]. In `src/leavewar/sync.ts`, `oilOpenOn` lists the squadron’s unanswered
 inputs and `oilMineOn` checks which the reader can answer through `src/state/perms.ts` (`mayAnswerOil`).
 `src/ui/topstate.ts` matches the input and day to the holiday list. `src/ui/inputedit.tsx` checks the people who will

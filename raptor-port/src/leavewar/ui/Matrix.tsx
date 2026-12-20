@@ -257,6 +257,10 @@ export function Matrix() {
   // (Task E) — sheet closed, waiting for a drop. Both cleared on a stage/war
   // change so a stale block cannot act on the wrong screen.
   const [sel, setSel] = useState<Selection | null>(null)
+  /* Size the placeholders before the first box read here or in a child's onArchiveChange.
+     On leaving the page a read at zero width clamps the grid's sideways scroll for good. */
+  const sizePhRef = useRef<() => void>(() => {})
+  useLayoutEffect(() => { sizePhRef.current() })
   /* the selection as it now stands, for the select machine wired once; and the drag window's way to keep its typed words
      when a NEW drag replaces it (the night's code read, R4) */
   const selRef = useRef<Selection | null>(null)
@@ -1894,6 +1898,7 @@ export function Matrix() {
   const measureBidBoxRef = useRef<() => void>(() => {})
   const onArchiveChange = useCallback(() => {
     widthGenRef.current = {}
+    sizePhRef.current()
     remeasureRef.current()
     repinRef.current()
     measureBidBoxRef.current()
@@ -2825,6 +2830,8 @@ export function Matrix() {
     if (next.l !== prev.l) for (const el of phCellsRef.current.l) setPhWidth(el, next.l)
     if (next.r !== prev.r) for (const el of phCellsRef.current.r) setPhWidth(el, next.r)
   }
+  // eslint-disable-next-line react-doctor/no-ref-current-in-render -- written during render on purpose: the rows call onArchiveChange from their own layout effects, before this component's
+  sizePhRef.current = applyPlaceholders
 
   // The hot path: no DOM search, no rect read, no forced layout — one
   // scrollLeft read and a walk over twelve cached numbers. React still bails
