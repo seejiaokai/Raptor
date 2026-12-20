@@ -1,6 +1,8 @@
 // DRAFT-COUNT-HANDOVER, step 0. Run under gatelock exec with HP_URL (local production preview)
-// and DC_OUT (JSON). Only the app's digest is bundled. The database trial separately checks simultaneous writers.
-import { existsSync, writeFileSync, mkdtempSync, readFileSync, unlinkSync, rmdirSync } from 'node:fs'
+// and DC_OUT (JSON). DC_SETTING=pc or phone. DC_SECONDS sets the rounds budget. Both settings
+// can share DC_WORLD (JSON). The database trial separately checks simultaneous writers.
+import { existsSync, writeFileSync, mkdtempSync, readFileSync, unlinkSync, rmdirSync, writeSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -34,6 +36,52 @@ const pc = { device: 'pc', width: 1536, height: 864, rate: 1 }
 const phone = { device: 'phone', width: 390, height: 844, rate: 4 }
 const arms = ['OFF-1', 'OFF-2', 'S1', 'S2']
 const seed = 0x9e3779b9
+
+export function runOptions({ DC_SETTING, DC_SECONDS, DC_ROUNDS }) {
+  const setting = DC_SETTING === 'pc' ? pc : DC_SETTING === 'phone' ? phone : null
+  if (!setting) throw Error('Set DC_SETTING to pc or phone.')
+  const seconds = Number(DC_SECONDS ?? (setting === pc ? 60 : 120))
+  if (!Number.isFinite(seconds) || seconds <= 0) throw Error('DC_SECONDS must be a positive number.')
+  const override = DC_ROUNDS === undefined ? undefined : Number(DC_ROUNDS)
+  if (override !== undefined && (!Number.isSafeInteger(override) || override < 1)) throw Error('DC_ROUNDS must be a positive integer.')
+  return { setting, seconds, override }
+}
+
+const hash = data => createHash('sha256').update(data).digest('hex')
+export async function worldKey(url) {
+  // Use the build actually served. A different preview can be running from the local dist.
+  const response = await fetch(url, { redirect: 'error' })
+  const html = await response.text()
+  const mainScript = html.match(/<script\b[^>]*\btype=["']module["'][^>]*\bsrc=["'][^"']*\/(index-[\w-]+\.js)["']/i)?.[1]
+  if (!response.ok || !mainScript) throw Error('Cannot identify the main script. Serve the production build.')
+  // Include the recipe's helpers and constants, and automatically version every harness change.
+  return { recipeHash: hash(readFileSync(new URL('./draft-count-speed-lib.mjs', import.meta.url))),
+    harnessVersion: hash(readFileSync(new URL(import.meta.url))), mainScript }
+}
+
+export async function keptWorld(file, key, origin, build) {
+  if (!file) return build()
+  if (existsSync(file)) {
+    let saved
+    try { saved = JSON.parse(readFileSync(file, 'utf8')) }
+    catch (e) { if (!(e instanceof SyntaxError)) throw e }
+    const mismatch = Object.keys(key).filter(k => saved?.[k] !== key[k])
+    const world = saved?.world
+    if (!mismatch.length && world?.storageState?.origins?.length === 1 &&
+        saved.worldHash === hash(JSON.stringify(world))) {
+      // A port belongs to a run. Playwright restores local storage only at the named origin.
+      world.storageState.origins[0].origin = origin
+      console.log('Using kept week for ' + key.mainScript)
+      return world
+    }
+    console.log('Rebuilding kept week. Mismatch in ' + (mismatch.join(', ') || 'saved contents') + '.')
+  }
+  const world = await build()
+  writeFileSync(file, JSON.stringify({ ...key, worldHash: hash(JSON.stringify(world)), world }))
+  console.log('Kept the new week for ' + key.mainScript)
+  return world
+}
+
 function randomSource(s) {
   return () => {
     s = (s + 0x6D2B79F5) | 0
@@ -43,13 +91,15 @@ function randomSource(s) {
   }
 }
 
-async function open(browser, { width, height, timed = false }, storageState) {
+async function open(browser, { width, height, timed = false, mainScript }, storageState) {
   const page = await browser.newPage({ viewport: { width, height }, storageState })
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()) })
   await page.addInitScript({ content: `Math.random = (${randomSource})(${seed}); window.dcSign = ${signDay}; window.dcInstall = digest => (${install})((${versionTools})(digest), ${timed})` })
   await page.goto(process.env.HP_URL)
+  if (mainScript && !await page.evaluate(name => [...document.scripts].some(s =>
+    s.type === 'module' && s.src.endsWith('/' + name)), mainScript)) throw Error('The preview changed during setup. Run again.')
   await page.fill('#luser', 'ad')
   await page.fill('#lpass', 'a')
   await page.click('#loginForm button[type=submit]')
@@ -156,8 +206,8 @@ function signDay(i) {
   }
 }
 
-export async function buildWorld(browser) {
-  const { page, errors } = await open(browser, pc)
+export async function buildWorld(browser, mainScript) {
+  const { page, errors } = await open(browser, { ...pc, mainScript })
   const plan = recipe(await page.evaluate(roster), await page.evaluate(() => window.makeStandalone('sc')))
   await page.evaluate(({ inputs, days }) => {
     const w = window
@@ -445,13 +495,28 @@ export async function prepare(browser, world, setting, arm) {
       dc.active = true
     }
   }, info)
-  return { page, errors }
+  const cdp = setting.rate > 1 ? await page.context().newCDPSession(page) : null
+  const rate = value => cdp?.send('Emulation.setCPUThrottlingRate', { rate: value })
+  // The round starts on the other week. Stage all four isolated tabs together at native
+  // speed, then restore the requested processor rate on every tab before any timing.
+  async function stage(again) {
+    if (again) await rate(1)
+    await page.evaluate(async again => {
+      if (again) await window.dc.restore()
+      if (!window.dayCurVer(2)?.endsWith('#1') || window.signMissing(2).length) throw Error('Wednesday is not ready for AL2')
+      window.loadWeek('07/09/2026')
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    }, again)
+    await rate(setting.rate)
+    if (errors.length) throw Error(arm + ': ' + errors.join('\n'))
+  }
+  return { page, errors, stage }
 }
 
-async function round(page, deadline) {
-  return page.evaluate(async ({ week, deadline }) => {
+export async function round(page, deadline, timed = true) {
+  return page.evaluate(async ({ week, deadline, timed }) => {
     const w = window, dc = w.dc
-    const now = () => performance.now()
+    const now = timed ? () => performance.now() : () => 0
     const frame = () => new Promise(resolve => requestAnimationFrame(() => resolve(now())))
     const measures = {}
     const draw = async (name, action) => {
@@ -462,12 +527,9 @@ async function round(page, deadline) {
       measures[name] = second - start
       measures[name + '.frames'] = [first - start, second - first]
     }
-    w.loadWeek('07/09/2026')
-    await frame()
-    await frame()
     const drawn = () => w.DAYS.every((d, i) =>
       document.querySelector('#eWeek .day[data-day="' + i + '"] .dt')?.textContent.includes(d.dt.replace(/ \d{2}(\d{2})$/, ' $1')))
-    if (w.CURWEEK === week || !drawn()) throw Error('Did not leave the busy week')
+    if (w.CURWEEK !== '07/09/2026' || !drawn()) throw Error('Did not leave the busy week')
     if (Date.now() >= deadline) return null
     await draw('open', () => w.loadWeek(week))
     if (w.CURWEEK !== week || !drawn()) throw Error('Busy week missing at the second frame')
@@ -489,7 +551,7 @@ async function round(page, deadline) {
       measures[kind + '.parse'] = dc.parse
     }
     return measures
-  }, { week: WEEK, deadline })
+  }, { week: WEEK, deadline, timed })
 }
 
 function shuffled(random) {
@@ -501,71 +563,74 @@ function shuffled(random) {
   return order
 }
 
-async function runSetting(browser, world, setting, override, deadline) {
-  const stop = override ? Infinity : deadline
-  const budget = setting === pc ? Date.now() + (stop - Date.now()) / 3 : stop
-  const incomplete = { setting, rounds: 0, reason: 'Time limit reached before a complete comparison. No verdict.' }
-  if (Date.now() >= stop) return incomplete
+export async function compareRounds({ setting, seconds, override }, measure, restage) {
   const random = randomSource(seed)
-  const pages = {}
   const samples = Object.fromEntries(arms.map(a => [a, []]))
   const order = []
   const checks = []
   const limit = override ?? 2 * trialLength
+  const start = Date.now()
+  const stop = start + seconds * 1000
+  let summary, stagingMs = 0
+  // Only commit an entire four-way comparison, including at the last save of the last tab.
+  rounds: for (let i = 0; i <= limit && Date.now() < stop; i++) {
+    if (i) {
+      const before = Date.now()
+      await restage()
+      stagingMs += Date.now() - before
+    }
+    const sequence = shuffled(random)
+    const pending = {}
+    for (const arm of sequence) {
+      if (Date.now() >= stop) break rounds
+      const sample = await measure(arm, stop)
+      if (!sample || Date.now() >= stop) break rounds
+      pending[arm] = sample
+    }
+    order.push(sequence)
+    for (const arm of arms) {
+      if (i === 1) samples[arm].pop() // drop warm-up only once there is a replacement
+      samples[arm].push(pending[arm])
+    }
+    summary = summarize(samples, setting.device)
+    checks.push({ rounds: samples.S1.length, warmup: !i, unstable: summary.unstable })
+  }
+  const reason = !order.length ? 'Time limit reached before a complete comparison. No verdict.'
+    : order.length <= limit ? 'Time limit reached. Only complete rounds included.' : 'Round target reached.'
+  return { setting, rounds: samples.S1.length, coldOnly: order.length === 1, reason, order, checks, samples,
+    budgetSeconds: seconds, roundsSeconds: (Date.now() - start) / 1000, stagingSeconds: stagingMs / 1000, ...summary }
+}
+
+async function runSetting(browser, world, options, mainScript) {
+  const pages = {}
+  const stage = again => Promise.all(arms.map(arm => pages[arm].stage(again)))
   try {
     await Promise.all(arms.map(async arm => {
-      const prepared = pages[arm] = await prepare(browser, world, { ...setting, timed: true }, arm)
-      if (setting.rate > 1) {
-        const cdp = await prepared.page.context().newCDPSession(prepared.page)
-        await cdp.send('Emulation.setCPUThrottlingRate', { rate: setting.rate })
-      }
+      pages[arm] = await prepare(browser, world, { ...options.setting, timed: true, mainScript }, arm)
     }))
-    let summary, reason
-    // Keep only balanced sets, including when the minute runs out mid-round.
-    // The PC uses a third of the remaining time to decide when to leave room for the phone.
-    for (let i = 0; i <= limit; i++) {
-      const start = Date.now()
-      if (i) await Promise.all(arms.map(arm => pages[arm].page.evaluate(() => window.dc.restore())))
-      const sequence = shuffled(random)
-      const pending = {}
-      for (const arm of sequence) {
-        const { page, errors } = pages[arm]
-        if (Date.now() >= stop) break
-        const sample = await round(page, stop)
-        if (errors.length) throw Error(arm + ': ' + errors.join('\n'))
-        if (!sample) break
-        pending[arm] = sample
-      }
-      if (Object.keys(pending).length < arms.length) {
-        if (!i) return incomplete
-        reason = 'Time limit reached. The incomplete round was excluded.'
-        break
-      }
-      order.push(sequence)
-      for (const arm of arms) {
-        if (i === 1) samples[arm].pop() // drop warm-up only once there is a replacement
-        samples[arm].push(pending[arm])
-      }
-      const end = Date.now()
-      summary = summarize(samples, setting.device)
-      const { unstable } = summary
-      checks.push({ rounds: samples.S1.length, warmup: !i, unstable })
-      if (end + (end - start) > budget) reason = 'Another complete round would exceed the time budget.'
-      else if (i === limit) reason = 'Round limit reached.'
-      else if (!override && i && !(i % trialLength) && !unstable.length) reason = 'OFF medians within 10%.'
-      if (reason) break
-    }
-    return { setting, rounds: samples.S1.length, coldOnly: order.length === 1, reason, order, checks, samples, ...summary }
+    await stage(false)
+    const setupSeconds = process.uptime()
+    console.log('Setup took ' + setupSeconds.toFixed(2) + ' s. Starting rounds with a ' + options.seconds + ' s limit.')
+    const result = await compareRounds(options, async (arm, stop) => {
+      const { page, errors } = pages[arm]
+      const sample = await round(page, stop)
+      if (errors.length) throw Error(arm + ': ' + errors.join('\n'))
+      return sample
+    }, () => stage(true))
+    return { ...result, setupSeconds }
   } finally {
     await Promise.all(Object.values(pages).map(({ page }) => page.close()))
   }
 }
 
-function printSetting({ setting, rounds, coldOnly, reason, metrics, unstable }) {
-  console.log(setting.width + 'px, ' + rounds + ' rounds per arm, ms. ' + reason)
+function printSetting({ setting, rounds, coldOnly, reason, metrics, unstable, roundsSeconds, budgetSeconds, stagingSeconds }) {
+  console.log(setting.device + ' rounds took ' + roundsSeconds + ' s (budget ' + budgetSeconds +
+    ' s, including ' + stagingSeconds + ' s between rounds).')
+  console.log(setting.width + 'px, ' + rounds + ' complete rounds per arm used, ms. ' + reason)
   if (!rounds) return
   if (coldOnly) console.log('Only the cold round fit. No warmed measurements.')
-  if (rounds <= trialLength) console.log('One trial only. No between-trial spread can be inferred.')
+  else if (rounds < 2 * trialLength) console.log('Fewer than two complete trials.')
+  if (rounds <= trialLength) console.log('No between-trial spread can be inferred.')
   if (unstable.length) console.log('Unresolved OFF differences over 10% for ' + unstable.join(', '))
   const readings = []
   const comparisons = []
@@ -590,16 +655,18 @@ function printSetting({ setting, rounds, coldOnly, reason, metrics, unstable }) 
 
 async function main() {
   requireExclusive('node scripts/handpass/draft-count-speed.mjs')
-  const { HP_URL, DC_OUT, DC_ROUNDS, CHROMIUM_PATH } = process.env
+  const options = runOptions(process.env)
+  const { setting, seconds, override } = options
+  const { HP_URL, DC_OUT, DC_WORLD, CHROMIUM_PATH } = process.env
   if (!HP_URL || !DC_OUT) throw Error('Set HP_URL to the local production preview and DC_OUT to a JSON file.')
   if (!['localhost', '127.0.0.1', '[::1]'].includes(new URL(HP_URL).hostname)) throw Error('Use a local preview.')
-  const override = DC_ROUNDS === undefined ? undefined : Number(DC_ROUNDS)
-  if (override !== undefined && (!Number.isSafeInteger(override) || override < 1)) throw Error('DC_ROUNDS must be a positive integer.')
-  const start = Date.now()
+  if (DC_WORLD && resolve(DC_WORLD) === resolve(DC_OUT)) throw Error('Use separate files for DC_WORLD and DC_OUT.')
+  console.log(setting.device + ' setup. Rounds budget ' + seconds + ' s. Five-minute limit including setup and shutdown.')
+  const key = await worldKey(HP_URL)
   const chromiumPath = CHROMIUM_PATH || '/opt/pw-browsers/chromium'
   const browser = await chromium.launch({ headless: true, ...(existsSync(chromiumPath) ? { executablePath: chromiumPath } : {}) })
   try {
-    const world = await buildWorld(browser)
+    const world = await keptWorld(DC_WORLD, key, new URL(HP_URL).origin, () => buildWorld(browser, key.mainScript))
     const { counts } = world.snapshot
     console.table(counts.days)
     console.table(counts.byWeek)
@@ -611,23 +678,19 @@ async function main() {
       'Read runs after the week is on screen. Read the index, fetch and parse ' + BUSY.daySaves + ' day and ' + BUSY.inputSaves + ' input versions since yesterday. OFF times the empty clock pair.',
       'Added ms = arm minus OFF mean, deducting journal parsing per sample. Measured figures include that parsing. Inside noise when absolute added time is at most the OFF gap, before rounding. Zero may be below clock resolution.',
       'Shuffled sequential rounds. Exclude order[0] as warm-up unless only the cold round fits. Median, lowest trial median and spread of trial medians in ms. Trials of ' + trialLength + ' rounds, last may be shorter.',
-      override ? 'DC_ROUNDS overrides the budget.' :
-        'Aim for one minute including setup. Stop after a stable trial, two trials or when another balanced round would exceed the budget. Keep the 10% OFF limit throughout.',
+      setting.device + ': aim for ' + (override ?? 2 * trialLength) + ' rounds after warm-up within ' + seconds +
+        ' seconds after setup. Keep the 10% OFF limit throughout. Five minutes maximum in all.',
+      'Between rounds, restore Wednesday and draw the other week together on all tabs at normal speed. All finish and resume the selected speed before the next measured open.',
       'Database trial only, no concurrency timed here. Peak ' + BUSY.peak + ' saves per second across ' + BUSY.squadrons + ' squadrons (' + BUSY.editors + ' editors and ' + BUSY.members + ' members each), stress ' + BUSY.stress + '.',
     ]
     console.log(method.join('\n'))
     console.log('Sizes in bytes', JSON.stringify(sizes, null, 2))
-    const deadline = start + 60000
-    const desktop = await runSetting(browser, world, pc, override, deadline)
-    const mobile = await runSetting(browser, world, phone, override, deadline)
-    const seconds = (Date.now() - start) / 1000
-    let duration = seconds + ' seconds including setup.'
-    if (seconds > 60) duration += override ? ' DC_ROUNDS set the length.' :
-      ' Setup and finishing the current operation ran past the budget.'
-    writeFileSync(DC_OUT, JSON.stringify({ method, seed, override, workload: BUSY, counts, sizes, desktop, mobile, duration }, null, 2) + '\n')
-    if (!desktop.rounds || !mobile.rounds) process.exitCode = 1
-    printSetting(desktop)
-    printSetting(mobile)
+    const result = await runSetting(browser, world, options, key.mainScript)
+    const duration = process.uptime().toFixed(2) + ' seconds including setup.'
+    writeFileSync(DC_OUT, JSON.stringify({ method, seed, override, workload: BUSY, counts, sizes,
+      [setting === pc ? 'desktop' : 'mobile']: result, duration }, null, 2) + '\n')
+    if (!result.rounds) process.exitCode = 1
+    printSetting(result)
     console.log(duration)
   } finally {
     await browser.close()
@@ -635,6 +698,12 @@ async function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  // The rounds deadline cannot interrupt a hung Playwright call. Keep this independent
+  // stop armed through browser.close and finishWalk, counting startup too.
+  setTimeout(() => {
+    writeSync(2, 'Five-minute total limit reached. Stopping the speed harness.\n')
+    process.exit(1)
+  }, Math.max(0, 300000 - process.uptime() * 1000))
   try { await main() }
   catch (e) { console.error(e); process.exitCode = 1 }
   await finishWalk()

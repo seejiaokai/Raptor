@@ -1,6 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { runInNewContext } from 'node:vm'
+import { mkdtempSync, readFileSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import * as harness from './draft-count-speed.mjs'
 import { install } from './draft-count-speed.mjs'
 import { BUSY, measureSizes, recipe, versionTools, applyChanges, retained, bytes, stats, comparison, summarize, priorDay } from './draft-count-speed-lib.mjs'
 
@@ -216,6 +220,94 @@ for (const arm of ['S1', 'S2']) {
     assert.ok(rows.every(r => arm === 'S1' ? r.body : r.changes.length))
   })
 }
+test('an S1 edit holds at least a weekday day, even when Sunday is last', () => {
+  const sizes = measureSizes({ ...world, week: '2026-09-14', people, issues: [],
+    inputs: world.inputs.map((r, i) => ({ ...r, iid: 'i' + i })) }, world.pilots, () => 'sorted')
+  const smallest = Math.min(...world.days.slice(0, 5).map(d => bytes({ d })))
+  for (const kind of ['time', 'seat', 'remark', 'amended', 'plan']) {
+    assert.ok(sizes.S1.edits[kind] >= smallest, kind + ' is smaller than a weekday')
+  }
+})
+test('each edit has its own weekday median, including the middle pair and Tuesday alone', () => {
+  const sizes = lengths => measureSizes({
+    week: '2026-09-14', people, inputs: [], issues: [],
+    days: lengths.map(n => ({ ...day, notes: [{ t: 'x'.repeat(n) }] })),
+  }, ['pump'], () => 'sorted').S1.edits
+  const base = sizes([0, 0, 0, 0, 0, 0, 0])
+  const actual = sizes([80, 500, 40, 60, 20, 0, 0])
+  assert.deepEqual(Object.fromEntries(Object.keys(base).map(k => [k, actual[k] - base[k]])),
+    { time: 50, seat: 60, remark: 60, amended: 500, plan: 60, person: 0 })
+})
+test('kept weeks survive a new preview port, never a different recipe, harness, build or damaged file', async t => {
+  const folder = mkdtempSync(join(tmpdir(), 'dc-week-'))
+  const file = join(folder, 'week.json')
+  t.after(() => {
+    try { unlinkSync(file) } catch (e) { if (e.code !== 'ENOENT') throw e }
+    rmdirSync(folder)
+  })
+  const key = { recipeHash: 'recipe', harnessVersion: 'version', mainScript: 'index-A.js' }
+  let builds = 0
+  const build = async () => ({ snapshot: { n: ++builds }, pilots: ['p'],
+    storageState: { origins: [{ origin: 'http://localhost:4601', localStorage: [{ name: 'day', value: 'saved' }] }] } })
+  const get = (origin = 'http://localhost:4601') => harness.keptWorld(file, key, origin, build)
+  const first = await get()
+  assert.equal(first.snapshot.n, 1)
+  const saved = JSON.parse(readFileSync(file, 'utf8'))
+  for (const k of Object.keys(key)) assert.equal(saved[k], key[k])
+  const next = await get('http://localhost:4602')
+  assert.equal(builds, 1)
+  assert.deepEqual(next.storageState.origins, [{ ...first.storageState.origins[0], origin: 'http://localhost:4602' }])
+  for (const k of Object.keys(key)) {
+    key[k] += '2'
+    const n = builds
+    assert.equal((await get()).snapshot.n, n + 1)
+    assert.equal((await get()).snapshot.n, n + 1)
+  }
+  writeFileSync(file, '{')
+  assert.equal((await get()).snapshot.n, 5)
+  const changed = JSON.parse(readFileSync(file, 'utf8'))
+  changed.world.snapshot.n = 0
+  writeFileSync(file, JSON.stringify(changed))
+  assert.equal((await get()).snapshot.n, 6)
+})
+test('one setting is required and only a positive finite duration overrides its rounds budget', () => {
+  for (const DC_SETTING of [undefined, '', 'both', 'mobile']) {
+    assert.throws(() => harness.runOptions({ DC_SETTING }), /DC_SETTING/)
+  }
+  assert.equal(harness.runOptions({ DC_SETTING: 'pc' }).seconds, 60)
+  assert.equal(harness.runOptions({ DC_SETTING: 'phone' }).seconds, 120)
+  assert.equal(harness.runOptions({ DC_SETTING: 'phone', DC_SECONDS: '0.2' }).seconds, 0.2)
+  for (const DC_SECONDS of ['', '0', '-2', 'Infinity', 'bad']) {
+    assert.throws(() => harness.runOptions({ DC_SETTING: 'pc', DC_SECONDS }), /DC_SECONDS/)
+  }
+})
+test('even stable controls get two full trials, balanced and sequential after warm-up', async () => {
+  let active = false, calls = 0
+  const result = await harness.compareRounds(harness.runOptions({ DC_SETTING: 'pc' }), async () => {
+    assert.equal(active, false)
+    active = true
+    await Promise.resolve()
+    active = false
+    return { open: ++calls <= 4 ? 99 : 1 }
+  }, async () => assert.equal(active, false))
+  assert.equal(calls, 28)
+  assert.equal(result.rounds, 6)
+  assert.deepEqual(result.unstable, [])
+  for (const arm of Object.values(result.metrics.open.arms)) assert.deepEqual(arm.trials, [1, 1])
+})
+test('a limit midway through an arm drops that entire comparison, keeping the last complete rounds', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1000 })
+  let calls = 0
+  const result = await harness.compareRounds(harness.runOptions({ DC_SETTING: 'phone', DC_SECONDS: '1' }), async () => {
+    calls++
+    if (calls === 12) t.mock.timers.tick(1001)
+    return { open: calls > 8 ? 999 : 20 }
+  }, async () => {})
+  assert.equal(calls, 12)
+  assert.equal(result.rounds, 1)
+  assert.equal(result.coldOnly, false)
+  for (const rows of Object.values(result.samples)) assert.deepEqual(rows, [{ open: 20 }])
+})
 test('sizing shows both rates and a multi-person change, plan switch and advance filing', () => {
   const snapshot = { ...world, week: '2026-09-14', people, oilFullMin: 360,
     inputs: world.inputs.map((r, i) => ({ ...r, iid: 'i' + i })), issues: [{ day: 1, issue: 0, named: { p0: true } }] }

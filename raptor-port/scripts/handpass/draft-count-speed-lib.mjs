@@ -264,9 +264,10 @@ export function measureSizes({ days, inputs, people, issues, week, oilFullMin },
     const record = (kind === 'filing' ? 'input' : kind) + '/' + id
     const meta = { record, squadron: 'u142', week: monday, pos, pid: author, at, cmd }
     for (const [arm, rows] of Object.entries(samples)) {
-      const row = version(arm, meta, before, after)
-      edits[arm][edit] = bytes(row)
-      ;(rows[kind] ??= []).push(bytes(row))
+      const size = bytes(version(arm, meta, before, after))
+      ;(rows[kind] ??= []).push(size)
+      // Keep weekend rows in the overall distribution, never as examples of a working-day edit.
+      if (edit) (edits[arm][edit] ??= []).push(size)
     }
   }
   for (const [i, d] of days.entries()) {
@@ -279,7 +280,7 @@ export function measureSizes({ days, inputs, people, issues, week, oilFullMin },
     })) {
       const next = structuredClone(old)
       edit(next)
-      add('day', week + '#' + i, old, next, 'sched.mutate', editor(i), week, kind)
+      add('day', week + '#' + i, old, next, 'sched.mutate', editor(i), week, i < BUSY.workdays ? kind : null)
     }
   }
   const calendar = new Map(dates.map((date, i) => [label(date), i]))
@@ -308,7 +309,8 @@ export function measureSizes({ days, inputs, people, issues, week, oilFullMin },
     const perVersion = {}
     for (const [k, sizes] of Object.entries(data)) perVersion[k] = { median: median(sizes), largest: Math.max(...sizes) }
     const estimate = (key, rate) => retained(Object.fromEntries(Object.entries(perVersion).map(([k, v]) => [k, v[key]])), rate)
-    arms[arm] = { perVersion, edits: edits[arm], atMedian: estimate('median'), atLargest: estimate('largest'),
+    const perEdit = Object.fromEntries(Object.entries(edits[arm]).map(([k, sizes]) => [k, median(sizes)]))
+    arms[arm] = { perVersion, edits: perEdit, atMedian: estimate('median'), atLargest: estimate('largest'),
       low: { daySaves: BUSY.lowDaySaves, atMedian: estimate('median', BUSY.lowDaySaves), atLargest: estimate('largest', BUSY.lowDaySaves) } }
   }
   const positions = Object.fromEntries(dates.map(d => [d, pos]))
@@ -325,6 +327,6 @@ export function measureSizes({ days, inputs, people, issues, week, oilFullMin },
   return {
     ...arms, issuesPerWeek: BUSY.workdays * BUSY.issuesPerDay, bookmark: { first, secondPosition: second - first, seen: bytes(bookmark) - second, total: bytes(bookmark) },
     owedOil: bytes(owed),
-    basis: 'UTF-8 JSON values only, one squadron over five weeks plus 100 initial input filings up to six months ahead. 300 scheduler and 40 member saves per weekday plus 15 issues per week. Low case 120 scheduler saves. Peak second across two squadrons: three editors and two members each, then twice that load. One person version per person. Edit sizes are example rows, including a three-list plan switch. Bookmark covers 35 days, 300 inputs and six marks each. Excludes indexes, keys and database overhead.',
+    basis: 'UTF-8 JSON values only, one squadron over five weeks plus 100 initial input filings up to six months ahead. 300 scheduler and 40 member saves per weekday plus 15 issues per week. Low case 120 scheduler saves. Peak second across two squadrons: three editors and two members each, then twice that load. One person version per person. Edit sizes are medians by edit, using only the weekdays carrying each schedule edit, including a three-list plan switch. Bookmark covers 35 days, 300 inputs and six marks each. Excludes indexes, keys and database overhead.',
   }
 }
