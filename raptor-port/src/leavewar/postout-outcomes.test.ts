@@ -171,8 +171,8 @@ describe('PO2 / PO4 — the last admin who can sign in is never suspended or del
     expect(P('stiff').deleted).toBeFalsy()
     expect(war('stiff')!.to).toBeNull()
   })
-  // READING D4242 — a last admin’s leave can still be approved while his Delete waits past its date.
-  it.each(['Undo', 'Redo'])('T-A5 READING D4242 — the last admin’s held Delete allows Approve, Undo and Redo, then blocks Approve and %s', direction => {
+  // His ruling D4275 — ask him before changing: a last admin’s leave can still be approved while his Delete waits past its date.
+  it.each(['Undo', 'Redo'])('T-A5 D4275 — the last admin’s held Delete allows Approve, Undo and Redo, then blocks Approve and %s', direction => {
     expect(updateAccount('acad2', { role: 'admin' })).toBeNull()
     expect(addAccount('heron@mail', 'her9', 'admin')).toBeNull()
     expect(setMaster(accountByName('heron@mail')!.id, true).ok).toBe(true)

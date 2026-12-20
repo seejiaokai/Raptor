@@ -665,7 +665,7 @@ function postingOutFrom(personId: string): string | null {
   return addDays(w.to, 1)
 }
 /* D4242. Only a Delete that ran stops approval from the posting date.
-   READING D4242 — while a last admin’s Delete waits past its date, his leave can still be approved. */
+   Ruled D4275: while a last admin’s Delete waits past its date, his leave can still be approved. */
 function postingOutWhy(personId: string, date: string): string | null {
   if (!deletedMan(personId)) return null
   const w = getState().postOuts[personId] || getState().people.find(p => p.id === personId)
