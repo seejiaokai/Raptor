@@ -554,6 +554,26 @@ given for finds 2 and 5 agree with the code, not yet run. Every other line is th
 
 ## The five sizing lines (§7.0)
 
+**Sized again by the host (chat 499, Opus, 20 Dec 26), after the roll-call's part two. These lines rule; the first walk's, below, are its record.**
+
+1. **The type of change:** G (saved data and Undo: what a refused press, a way out, a Move and a Delete posting leave saved), C (the
+   second press, Delete's half second), B (the grey note), D (one refusal told by several windows), H (who may approve around a Delete
+   posting), E (Escape and presses where main's bell rule meets this branch's cards).
+2. **What only a walk could find here:** whether the note is in sight and the button stays under the finger at both sizes; every way out
+   pressed for real, twice; what stands over what when the bell's list, a card, the Tracker's question, a Leave War window and `?timing`
+   are open together; every other screen telling the same story after Undo, Redo and a reload. Nothing of fix rounds 1 to 4 has been walked.
+3. **What the ledger says:** D found a fault every time (10 of 10), C 8 of 15, G 4 of 7, H 2 of 2. This job's earlier walks have no row of their own,
+   so their cost is not measured; the nearest, the `?timing` walk of 19–20 Dec 26, took about 5 minutes a scenario.
+4. **The walk chosen:** `docs/superpowers/briefs/2026-12-20-lw-round15-the-walk.md`: 117 rows, 752 sub-cases. Ten Sonnet walkers, each its own world and
+   port, in two waves of five (1, 2, 3, 4, 7: this round and the join; then 5, 6, 8, 9, 10: rounds 1 to 3), Sonnet signing off (D3362); an Astra walker beside them
+   on 20 rows, saved data, permissions and Undo (D4001). Phone 402 x 874 in WebKit, desktop 1440 x 900 in Chromium, one desktop pass started at 125%. **One saving taken:** the rows that differ
+   only in what is saved (G1-20 to 22, 25 to 28, 30, 38, 39, 41 to 45, 66, 67) run every sub-case at one size, and the first and the deciding one at the other: the same buttons in
+   the same window, the repeats held by `dragpress.test.tsx` and `refusednote.test.tsx`. Never for the refused presses, Delete, the notes or the join. **Estimate: about
+   4 hours of walking**, the host's opening of pictures, fixes and re-walks on top and not measured. The lessons of §7.11 are placed in the list's Part D (c).
+5. **After the walk:** its row in `docs/walk-ledger.md`, with its measured time, before the closing report.
+
+**The first walk's lines (chat 434):**
+
 Written by the host (chat 434, Opus) on 16 Dec 26, after the roll-call and before any walker starts.
 
 1. **The type of change:** G (saved data and Undo — refused bids removed in the same step as the leave, restored by one

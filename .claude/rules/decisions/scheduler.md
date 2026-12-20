@@ -13,7 +13,11 @@ paths:
   - raptor-port/e2e/amendbatch.spec.ts
   - raptor-port/e2e/users-fit.spec.ts
   - raptor-port/e2e/cslong-users-fit.spec.ts
-  - raptor-port/e2e/msq-*.spec.ts
+  - raptor-port/e2e/msq-guard-discard.spec.ts
+  - raptor-port/e2e/msq-guard-discard-rows.spec.ts
+  - raptor-port/e2e/msq-job2.spec.ts
+  - raptor-port/e2e/msq-s2-*.spec.ts
+  - raptor-port/e2e/msq-s3-*.spec.ts
   - raptor-port/e2e/sched-right-edge.spec.ts
   - raptor-port/e2e/app.ts
   - raptor-port/e2e/availwin.spec.ts
