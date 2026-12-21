@@ -118,11 +118,11 @@ the later merge keeps both (D78).
 
 ## Next, in order
 
-**THE MODEL B TRIAL (his D3941, 12–26 Dec 26):** every chat that finishes a job that builds or fixes something in these
-two weeks — a Claude-built job as well as Astra's — adds its row to the trial's tally, so it reads the usage figures at
-the job's START as well as its end; a fault he finds in such a job's change goes in it too. What to record, and when:
-`raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md` §Who writes what, and when — open it before
-starting the job. No Astra build of the trial starts until the rules loader is live (his D3942, `[ASTRA-RULES-LOADER]`).
+**MODEL C (his D4340 to D4345, 22 Dec 26):** who builds, reads, walks and writes is on the general rulings page, §Models and
+readers; the Model B trial is over. Every chat that finishes a job that builds or fixes something still adds its row to the
+tally (each reader's and the walk's own finds, D4122; who shaped the plan, D4123), so it reads the usage figures at the job's
+START as well as its end: `raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md` §Who writes what, and when.
+The next suitable new medium-risk job is built twice, by Opus 5.6 and by Astra (D4124): the chat that meets it says so.
 
 **HIS ORDER OF WORK (D2086, 16 Nov 26, changed 17 Nov 26 by D2186–D2188):** the multi-squadron and detachment design (answered whole, chat 104) → its BUILD now, in batches, before the database step, each batch's agreed design and mock-up shown to him first (`[MULTI-SQN-DESIGN]`; D2187, D2188) → the Tracker expansion with the Tracker's small fixes. Caps and ops limits (`[CAPS-OPS-LIMITS]`) PAUSED until he calls for it (D2186).
 

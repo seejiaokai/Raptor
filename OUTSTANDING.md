@@ -316,9 +316,9 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [NO-ASTRA-LIST] — the jobs that went ahead without a ChatGPT reader, and walks without Fable's scenario design (D2444) — put to him to call or drop (D761).
 - [OPUS-SECOND-READ-GUIDE] — the checking guide's line on when a second, blind Opus read is run: decided (D595), not written — it waits for Astra's and Sol's reads (D70) when ChatGPT is back, then his approval; and whether it still earns its place then.
 - [MODEL-MIX-SCORE] — his D4125: a running score of the best model mix per kind of job, from history, kept on the Model B tally; retested when new models come out
-- [ASTRA-BLIND-TEST] — the blind test done (Astra 31.5, Opus's first builds 27.5); his D3941 ("ok B"): a two-week Model B trial from 12 Dec 26 — Astra builds the ordinary and medium jobs; its tally sheet set up (chat 373), the count runs to 26 Dec 26 (chat 363, 12 Dec 26).
+- [ASTRA-BLIND-TEST] — the blind test done (Astra 31.5, Opus's first builds 27.5); the Model B trial that followed ended 22 Dec 26 by his Model C (D4340); ready to archive once Model C is live, its end totals not drawn up.
 - [ASTRA-RULES-LOADER] — a script puts the right rules pages into every work order for Astra; built before the Model B trial's first Astra job (his D3942, 12 Dec 26). Built by chat 373; the reads, then his "merge live".
-- [HIGH-RISK-ASTRA-GUIDES] — his D4070 (Astra builds high-risk work from Fable's design and plan): the working guides that still say high-risk building is Fable's are reworded, each change read blind by Astra and a fresh Opus, then his "merge live" (chat 404, 15 Dec 26).
+- [HIGH-RISK-ASTRA-GUIDES] — overtaken 22 Dec 26 by Model C (D4340: Opus builds at every risk), whose change brought the guides level; ready to archive once it is live.
 
 **Documents and guides**
 - [RULE-FILE-LESSONS] — six lessons for the rule files and the steps for recording a ruling — his word.
@@ -410,7 +410,9 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 
 ### [MODEL-MIX-SCORE] A running score of which model mix works best for each kind of job (his D4125, 15 Dec 26, chat 412) — OPEN
 
-**What:** his D4125: from the history — the Model B trial's rows, the blind test, the limits test's reader comparison (chat 412) and chat 413's Opus-against-Astra read — score which model or mix does each kind of job best, write what worked, adjust, and test again when new models come out; until then Astra wherever it can do the work. **Where:** the Model B tally page, §Model mix by kind of job (its first row from chat 412). **Next:** each chat that closes a job adds its evidence to the row for that kind of job; at the trial's end (26 Dec 26) the score goes to him with the trial's totals. **Model C (22 Dec 26):** Opus 5.6 and Sonnet 5.6 are out and he is changing the mix; his exact words, the draft and what waits on his yes: `raptor-port/docs/superpowers/plans/2026-12-22-model-c.md`.
+**The next retest:** the twin build, Opus 5.6 against Astra, on the next suitable new medium-risk job (D4124, D4340), and a look at the Claude cost after 4 Jan 27.
+
+**What:** his D4125: from the history — the Model B trial's rows, the blind test, the limits test's reader comparison (chat 412) and chat 413's Opus-against-Astra read — score which model or mix does each kind of job best, write what worked, adjust, and test again when new models come out; until then Astra wherever it can do the work. **Where:** the Model B tally page, §Model mix by kind of job (its first row from chat 412). **Next:** each chat that closes a job adds its evidence to the row for that kind of job; at the trial's end (26 Dec 26) the score goes to him with the trial's totals. **Model C (22 Dec 26, D4340 to D4345):** Opus 5.6 and Sonnet 5.6 came out and he changed the mix; his exact words and the draft he approved: `raptor-port/docs/superpowers/plans/2026-12-22-model-c.md`.
 
 ### [ASTRA-BLIND-TEST] Astra 6.3 redoes four finished jobs blind before any decision on Model B (his D3940, now D3941 — the Model B trial; 12 Dec 26, chat 363) — OPEN
 
@@ -1384,6 +1386,8 @@ windows (the phone carries the sheet; its body scrolls a covered box), drawn for
 ### [MODEL-RULES-RIPPLE] The rule files and guides brought level with his model rulings of 10 Dec 26 (filed by chat 333, D201)
 
 **What:** D3471 (an ordinary, low-risk change's code read is Astra's alone), D3472 (Sonnet may build a small, fully specified fix), D3473 (who writes a rule line) and D3474 (Sonnet may draw a simple mock-up redraw) are stated on the general rulings page, which is the one statement of who builds and who reads (D2460). Still saying the earlier rule: `AGENTS.md` (its first paragraph: a fresh, blind Opus read of finished code always beside Astra's), `.claude/rules/bug-check.md` §When to call in Fable and Codex, the bug-check order's §4, `raptor-port/CLAUDE.md`'s MODELS line and the guide's full text §Models, the Codex guide — none opened by chat 333 beyond the first two. **To do:** correct each or point it at the page; these govern the agent, so the change is read by Astra and a fresh Opus, each blind, and goes live only on his "merge live" (D1407, D1738). His own personal instructions file is his to change (D2254): tell him the lines that differ.
+
+**22 Dec 26, Model C (D4340 to D4345, D4344 on D4053):** `AGENTS.md`, the bug-check rule file, the project guide's Models and Delegate lines, the bug-check order's §4, §4a and §5, its checklist, the Codex guide, the design guide, the overnight, handoff and mock-up guides were brought level in Model C's own change. Left: the older staffing history inside the order's §4 and the guide's full text, marked as history, to be moved to an archive whole.
 
 **Also his D4053 (15 Dec 26):** the job covers the Model B trial (D3941, D3942, D3991, D4001, D4003) and D4037 (Astra writes the rule lines) too — wording only, read by two before it goes live. Astra's read of the always-loaded rules (`raptor-port/docs/superpowers/briefs/2026-12-14-unhobble-audit-astra.md`, finding 2) named three project-guide lines still on the old rule: "Opus 5.5 PLANS and BUILDS", the fresh Opus code read "always beside his", and "D588's ONE trial fix".
 

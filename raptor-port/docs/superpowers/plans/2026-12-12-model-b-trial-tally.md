@@ -1,5 +1,9 @@
 # The Model B trial's tally — every job of 12–26 Dec 26, Model A's and Model B's side by side (his D3941)
 
+**The trial ended 22 Dec 26 by his Model C (D4340); its end totals were not drawn up.** The sheet goes on: each job still adds its
+row, with each reader's and the walk's own finds (D4122) and who shaped the plan (D4123). In the Builder column, C is a
+Model C build by Opus 5.6.
+
 **What it is for:** his D3941 ("ok B", 12 Dec 26) — for two weeks from 12 Dec 26 GPT-6.3 Astra builds the ordinary and
 medium-risk jobs (Model B), a Claude chat running each, and Fable keeps high-risk work; the faults he finds after each
 change and each job's Claude allowance are counted against Model A, and he decides at the end. This sheet is that count.

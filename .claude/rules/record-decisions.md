@@ -8,14 +8,14 @@ check on every message he sends.
 
 A ruling stated mid-task can feel handled once the work is done. The lapse is mistaking the work for the record
 (D13, D137). In a round of questions save his exact words at once and write the rules together at the round's end
-(D4172). The examples are in `raptor-port/docs/guide-full.md` §Write his rulings down at the moment.
+(D4172, D4344). The examples are in `raptor-port/docs/guide-full.md` §Write his rulings down at the moment.
 
 ## The rule
 
 - **Except during a round of questions, the moment he states something that outlives the current task, add it to its
   area’s rulings file before doing the work it implies** — not after the work, not at the end of the session, not "once I
   see where it lands" (D13, D137, D4172). During a round of questions, save his exact words in the project at once after
-  each answer. At the round’s end Astra writes all the rules together. Finish recording them before handing over to a
+  each answer. At the round’s end Opus writes all the rules together and Astra checks them (D4344). Finish recording them before handing over to a
   new chat, before saving the chat to free room (about 80% full) and before using any answer. After a sudden stop, the
   next chat finishes the rules first (D4172).
   The three steps — and, for an area converted to a page, its own steps — are at the head of `DECISIONS.md`.

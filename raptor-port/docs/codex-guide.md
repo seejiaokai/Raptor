@@ -7,16 +7,16 @@ when you review, and when you build. **Read this file before any review or build
 root.
 
 **Who does what now.** Use How we work §Models and readers, including exceptions and stand-ins
-(D4070, D4128). Codex builds only on his authority. Opus hosts. No session reviews its own work.
+(D4340, D4341). Codex builds only on his authority. Opus hosts. No session reviews its own work.
 Keep the independent reads of important plans and guide changes (D1761, D1770). The October arrangement
 remains in `raptor-port/docs/archive/codex-arrangement-2026-10-07.md`.
 
 ## When you review
 
-- Read the brief's live sources whole. Keep other reports out except for medium-risk Opus (D4128).
+- Read the brief's live sources whole. Keep other reports out (D4341).
 - A claim is a finding only with a concrete failure, its cause and its exact fix (D489). A problem that lives only in
   data already stored is not a finding (D56).
-- Read-only: change no file. Never judge your own work. A separate fresh Astra session may read an Astra build (D4128).
+- Read-only: change no file. Never judge your own work. A separate fresh Astra session may read an Astra build (D4341).
 
 ## Reading a commit that is not the branch head
 
@@ -38,8 +38,7 @@ named commits and check its paths against their changes. Never include working e
    report, evidence sheet, builder brief or summary revealing conclusions the reader must not see, including
    the reviser's account. Preserve required sources separately. Resolve any conflict with the host first.
    Verify the exclusions. Stop on a missing expected block, a remaining one or any leak. Start the brief with
-   the exclusions because startup reads reach the handoff first. Give medium-risk Opus the two completed
-   Astra reports separately (D4128).
+   the exclusions because startup reads reach the handoff first.
 3. **Make the copy a repo** — every git command here names the copy, never the checkout: `git -C <copy> init -q`,
    `git -C <copy> -c core.longpaths=true add -A`, `git -C <copy> -c core.hooksPath=/dev/null commit -qm copy`, each
    only if the one before succeeded; then `git -C <copy> rev-parse --show-toplevel` must name the copy and
@@ -63,12 +62,11 @@ named commits and check its paths against their changes. Never include working e
 
 ## When you build — only on his word
 
-- **The Model B trial (D3941, 12–26 Dec 26):** Astra builds ordinary and medium-risk jobs. For high risk
-  Opus hosts and Astra builds from a fresh Fable design and plan (D4070). Keep the rules loader (D3942),
-  the required fresh readers by risk (D4128) and both scenario designers (D4056). The chat keeps the bug check, records and
-  questions to him (as he was told), and the trial's count of the faults he finds and each job's allowance: before the
-  build starts it opens `raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md` §Who writes what, and
-  when. The agent's readings, for a trial build only: the chat's work order is his word for it; Astra builds in the
+- **Since 22 Dec 26 Opus builds (Model C, D4340); the Model B trial is over.** Astra builds only a twin build (D4124),
+  a piece handed to it before that day, or on his word. Keep the rules loader (D3942), the fresh readers by risk
+  (D4341) and both scenario designers (D4056, D4345). The chat keeps the bug check, records, questions to him and the
+  tally: before the build starts it opens `raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md` §Who
+  writes what, and when. The agent's readings, for such a build: the chat's work order is his word for it; Astra builds in the
   chat's working folder, on its branch, writes no `HANDOFF.md` block and commits nothing — its last message says what
   it changed, what it checked and any read still owed; the chat reads the diff, commits and pushes. For any other
   build `AGENTS.md`'s `codex/` branch and "When you stop", and the bug check, the questions and the `OWED` line in the
@@ -115,7 +113,7 @@ named commits and check its paths against their changes. Never include working e
      any. Those pages, and what the chat's search of the rulings finds for each such file, go into the reader's
      brief and back to Astra, to check its build against (the agent's readings).
 
-  The assigned readers check the rulings under D4128. A build order without its
+  The assigned readers check the rulings under D4341. A build order without its
   "The rules for this job" section: stop and say so before you change anything (the agent's reading).
 - Take the assigned tasks only. Follow the independent review rules above. Two Opus reads cannot substitute for
   different required readers. Outside the trial name the branch and every read owed in the handoff and evidence

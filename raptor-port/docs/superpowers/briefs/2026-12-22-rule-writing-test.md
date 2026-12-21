@@ -2,7 +2,8 @@
 
 His ask: *"Rules we can test to see opus or Astra writes better? And judge it?"*, then *"Have a fresh opus, Astra and fable
 to score it"*. The method is the one behind D4037, with a use test added. Work files: `D:/raptor-work/506-writing-test/`.
-**These texts are test pieces, not rulings: nothing here is in force.**
+**These texts are test pieces, not rulings: nothing here is in force.** What he ruled on it: Opus writes the rules and
+Astra checks each one (D4344).
 
 ## How it ran
 - One brief with eight pieces; a fresh Opus 5.6 and a fresh Astra 6.3, both on high, wrote all eight, each blind to the other.
