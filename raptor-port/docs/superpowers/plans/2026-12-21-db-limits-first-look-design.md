@@ -1,6 +1,6 @@
-# The database limits test: the first look, the simple way (21 Dec 26, D4323, D4325) — [DB-LIMITS-TEST]
+# The database limits test: the first look, the simple way (21 Dec 26, D4323, D4326) — [DB-LIMITS-TEST]
 
-Two parts: **the corrections, which rule**, then a fresh Fable's design they correct. Approved for the build by his D4325. Astra builds from this file alone. The files under `D:/raptor-work/502/` it names are private or scratch; no real Microsoft server name is in this file.
+Two parts: **the corrections, which rule**, then a fresh Fable's design they correct. Approved for the build by his D4326 (it replaces D4325): **Opus 5.6 builds, not Astra** - read "Astra" as "the builder" wherever the text below names who builds. The builder works from this file alone. The files under `D:/raptor-work/502/` it names are private or scratch; no real Microsoft server name is in this file.
 
 # Corrections to redesign3.md (host, from Astra's last check, 21 Dec 26). Where the two differ, this file rules.
 
