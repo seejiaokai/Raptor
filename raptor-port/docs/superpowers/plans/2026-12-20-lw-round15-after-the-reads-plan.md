@@ -37,6 +37,11 @@
 > **STAGE 3 IS BUILT (chat 509, 22 Dec 26, Opus under Model C).** Two things section 3.4 and the trial missed: `ReqWords.tsx` hands back a fresh draft as the Remarks box is left or Enter is pressed, changed or
 > not, so the window keeps the draft it has where nothing changed; and opening Grant OIL or a posting form leaves a waiting note standing (table 4.2 says it does not forget; the trial cleared it). Delete tapped once
 > puts its question in the note's place, so it forgets: not on table 4.2's lists.
+> **STAGE 4 IS BUILT (chat 512, 22 Dec 26, Opus under Model C).** Where it differs from its order: (1) what of the Escape list was already up as a sheet opens is left out, as the order allows: its menus close on a press
+> elsewhere or as the keys leave them (`SquadronMenu.tsx`), ALL AVAIL and Changes on a page change (`state/view.ts setPage`). (2) The sheet asks only whether the floating window IN FRONT would take the press, by the very test
+> `FloatWindow.tsx` uses (`winorder.ts frontWinTakesEscape`, `keysInPageBox`), so a press never falls between the two; with the keys in a box on the page behind both, the sheet answers, as before. (3) The Tracker's question
+> counts only where it is on screen: left up on its page behind another tab, it would have made Escape dead on every Leave War window. (4) The two App-level rows and the window cases share one file, `ui/msq-escape-over-lw.test.tsx`,
+> not `msq-sqnlist-escape-over-lw` and `escwindows`. **Not looked at yet:** the order's Tab question (does Tab leave a floating window for the sheet behind it?).
 > **`ui/inputedit.tsx` stays untouched;** chat 488 changes it. The trial copy and its diff: `D:/r500-design` (`trial.diff`, `trial-out/`).
 
 Fresh Fable helper, designer and planner. **Model: Fable 5.2 (claude-fable-5-2). Thinking: extra**, as the host set it.

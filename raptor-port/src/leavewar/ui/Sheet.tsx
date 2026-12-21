@@ -22,7 +22,8 @@ import { holdReadOnly } from '../../ui/heldro'
 import { followVisible } from '../../ui/vvfollow'
 import { holdPageScroll } from '../../ui/floatwin'
 import { screenBox } from '../../ui/kbscroll'
-import { topSheet } from '../../ui/sheetfocus'
+import { escAbove, topSheet } from '../../ui/sheetfocus'
+import { frontWinTakesEscape, winTurn } from '../../ui/winorder'
 import { usePhone } from './phone'
 import { askSheet, blurIn, closeForDay, gridDay, pressAgain, sheetCountAsks, tappedControl } from './sheetask'
 
@@ -681,13 +682,16 @@ export function Sheet({
      keyboard-holding windows (ui/sheetfocus.ts — the "No document" question and the rest), are not Leave War sheets, so
      the topmost-sheet guard below never saw them: one Escape closed the viewer AND the person window under it, this
      listener being heard first on the same document. While such a window opened AFTER this sheet stands, Escape is left
-     to it; one that was already up when this sheet opened is under it, and changes nothing. */
+     to it; one that was already up when this sheet opened is under it, and changes nothing.
+     WHAT WAS UP AS IT OPENED is remembered once, for the sheet's life: a changed prop makes the listeners below again, and
+     what is up by then may have opened over it. */
+  const under = useRef<{ sheet: HTMLElement | null; turn: number } | null>(null)
+  useEffect(() => { under.current ??= { sheet: topSheet(), turn: winTurn() } }, [])
   useEffect(() => {
-    const under = topSheet()
     const esc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       const top = topSheet()
-      if (top && top !== under && !panelRef.current?.contains(top)) return
+      if (top && top !== under.current?.sheet && !panelRef.current?.contains(top)) return
       /* KEPT-MOUNTED guard (bug-hunt fix, 1 Sep 26): since the Leave War tab
          stays mounted behind a tab switch (LeaveWarPage), a sheet left open
          when the reader switched away keeps this capture listener alive on a
@@ -707,8 +711,11 @@ export function Sheet({
       /* …ANYWHERE on the page (G1-6a — the second check's F10): "Discard what you typed?" asked at a tap outside hangs from
          the control tapped, outside this window, and this listener, added before the card's, hears the key first — it
          would ask again and the card jump to the ✕. The card answers it (Keep editing) */
-      if (document.querySelector('.askcard')) return
-      e.stopPropagation()
+      /* …AND SO DOES WHATEVER ELSE OPENED OVER IT (D2112, D4258: one Escape, one thing, what opened last): the Tracker's
+         question, the squadron list and any menu (ui/sheetfocus.ts escAbove), and a floating window opened or pressed since
+         this sheet opened (ui/winorder.ts). Answered here, the press is marked, so nothing after this listener takes it too. */
+      if (escAbove(panelRef.current, e) || frontWinTakesEscape(under.current?.turn ?? 0)) return
+      e.stopPropagation(); e.preventDefault()
       if (closeMayStay && e.repeat) return
       /* Escape asks as the ✕ does (his D3413 140 A), the card from the ✕ — where it hangs at a key that
          presses no control is not in his words (READING D1628; told to him on card 154 part 1) — and leaves no box
@@ -729,11 +736,10 @@ export function Sheet({
      that one button — its ✕ and ‹ never reached. One already up when this sheet opened is under it, and changes nothing. */
   useEffect(() => {
     if (!modal) return          // a window that does not block the page does not hold the keyboard either (D641)
-    const under = topSheet()
     const trap = (e: KeyboardEvent) => {
       if (e.key !== 'Tab') return
       const top = topSheet()
-      if (top && top !== under && !panelRef.current?.contains(top)) return
+      if (top && top !== under.current?.sheet && !panelRef.current?.contains(top)) return
       const pg = document.getElementById('page-leavewar')
       if (pg && !pg.classList.contains('on')) return
       const panel = panelRef.current

@@ -65,7 +65,7 @@
    question (his D1622, D3413 141 A), and the windows that only show things — closes as before. */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { frontWin, holdPageScroll, phoneLayout, useFloatWin } from './floatwin'
-import { forward, gone, winBox, setWinBox, takeBeside } from './winorder'
+import { forward, gone, keysInPageBox, winBox, setWinBox, takeBeside } from './winorder'
 import { putBack, refit } from './kbscroll'
 import { useVersion } from './useStore'
 import { notify } from '../state/store'
@@ -258,12 +258,12 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
     if (bystander) return  // Timing listens even while folded (chat 481, 20 Dec 26).
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented || frontWin() !== id) return
-      const at = document.activeElement as HTMLElement | null
-      const inWindow = !!(at && typeof at.closest === 'function' && at.closest('.floatwin'))
       /* in a box on the page behind, Escape is that box's own — a box he types in (a cell being edited puts its text
          back on Escape). A BUTTON behind that still holds the keys owns no Escape (F7 of the 3 Nov 26 re-check: with the
-         month's arrow last pressed, Escape did nothing, the window staying up); the window in front closes. */
-      if (!inWindow && at && at !== document.body && (/^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName) || at.isContentEditable)) return
+         month's arrow last pressed, Escape did nothing, the window staying up); the window in front closes. A box in a
+         Leave War sheet is not the page's: Escape comes this far from there only when the sheet stood aside for this window
+         (D4258; winorder.ts keysInPageBox, asked by the sheet too). */
+      if (keysInPageBox()) return
       /* ONE ESCAPE, ONE WINDOW (F2 of the re-check): the key is marked used, so the window that comes to the front as
          this one goes does not take the same press and close too — the input's window behind the day closed with what
          was typed in it. Every window here asks `defaultPrevented` first. */

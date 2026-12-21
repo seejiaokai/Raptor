@@ -230,6 +230,22 @@ export function escListTop(): HTMLElement | null {
   }
   return null
 }
+/** D2112, D4258: IS THIS ESCAPE SOMETHING ELSE'S BEFORE THE SHEET `own` MAY TAKE IT? The Leave War's sheets
+    (leavewar/ui/Sheet.tsx) hear Escape beside this list and before most of the app, so they ask this one question instead of
+    each keeping its own list of what may stand over them: the squadron menu and the Tracker's question were each missing
+    from it, and one press closed two things, or the older one. True where a listener before has answered this very press; a
+    question stands (always the newest thing, and Escape is its safe answer); or something of this list is up outside `own`.
+    What of the list was already up as the sheet opened is not asked: nothing there stays up while a sheet opens. The menus
+    close on a press elsewhere or as the keys leave them, ALL AVAIL and Changes on leaving the schedule (state/view.ts
+    setPage). A floating window keeps an order of its own: ui/winorder.ts frontWinTakesEscape.
+    The Tracker's question counts only where it is on screen, on its own page or asked over another. Left up on its page
+    behind another tab, nobody would answer the press, and every Leave War window would be deaf to Escape. */
+const ESC_QUESTIONS = '.askcard, .inped-xask, .page.on #dlgModal, .trk-askonly #dlgModal'
+export function escAbove(own: HTMLElement | null, e?: KeyboardEvent): boolean {
+  if (e?.defaultPrevented || document.querySelector(ESC_QUESTIONS)) return true
+  const top = escListTop()
+  return !!top && !own?.contains(top)
+}
 /** The window named `id`, opened again or pressed, answers the next Escape first — "Escape closes what opened last"
     (the design guide §2) read as the one he last brought forward, as the two floating windows stand one over the other
     by the press (ui/floatwin.ts raiseWin, which calls this) */

@@ -663,6 +663,25 @@ it('first the list, then the Leave War person window', () => {
   checkOrder('[data-testid="person-window"]')
 })
 
+/* D2112, D4258: "N inputs need an OIL answer" pressed in the bell opens the movable OIL list over a person's window. Escape
+   closed the person's window behind it and left the OIL list up (chat 488's walk, 20 Dec 26). */
+it.each(['the person window', 'neither'])('the OIL list opened from the bell closes before the person window, the keys in %s', where => {
+  setPage('leavewar')
+  render(<><Person /><OilDayList /></>)
+  ring()
+  act(() => { closeBellList(); setOilList({ from: '2026-07-14', to: '2026-07-14', name: 'Test Day' }); notify() })
+  const up = () => [!!find('[data-testid="win-oilday"]'), !!find('[data-testid="person-window"]')]
+  expect(up()).toEqual([true, true])
+  act(() => {
+    (document.activeElement as HTMLElement).blur()
+    if (where !== 'neither') find('[data-testid="person-window"] button')!.focus()
+  })
+  esc()
+  expect(up()).toEqual([false, true])
+  esc()
+  expect(up()).toEqual([false, false])
+})
+
 /* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26).
    The board never hears the list's Escape. Check the press stops before any later window listener. */
 it('first the list, then the board', () => {

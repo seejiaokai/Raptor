@@ -346,8 +346,8 @@ const between: [string, 'closes unsaved' | 'saves and closes', () => void, strin
   ['Delete tapped once', 'saves and closes', () => click('delete')],
   ['the page left and opened again', 'saves and closes', () => act(() => { lwLeft(); setLwOnScreen(true) })],
 ]
-const table = (Object.keys(waysOut) as (keyof typeof waysOut)[]).flatMap(way => between.map(row => [way, ...row] as const))
-it.each(table)('D4330 %s waits; then %s: the next one %s', (way, _what, result, doIt, words = 'Private') => {
+const table = (Object.keys(waysOut) as (keyof typeof waysOut)[]).flatMap(way => between.map(([what, result, doIt, words = 'Private']) => [way, what, result, doIt, words] as const))
+it.each(table)('D4330 %s waits; then %s: the next one %s', (way, _what, result, doIt, words) => {
   open()
   const before = structuredClone([bids(), history()])
   block('lw.reqmeta')
