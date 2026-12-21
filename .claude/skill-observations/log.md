@@ -949,3 +949,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** The fix order answered each read's example with its own tie rule (prefer the same cell, then the same place, then the earliest row). The builder met every example, 110 deliberate breaks were caught and 13,000 random days agreed on the number, yet three blind readers each found the same faults one step further out: the number was right and the line named a place nobody had touched. The host's random check compared only the number, never whether a named place had changed.
 **Suggested improvement:** In a fix order for matching code, state the properties first (fewest results; same both ways; no hidden id; no result names an unchanged place) and make each one a random test before any example; give the examples second. A host's random probe checks every property, not the count alone.
 **Principle:** When several answers tie, test what must be true of every answer; examples only show the ties someone already met.
+
+### Observation 1593: Random tests that repeat themselves pass as proof
+
+**Status:** OPEN
+**Date:** 22 Dec 26
+**Session context:** two rounds of fixes, two redesigns and the host's own check of one matching function were all "proved" on tens of thousands of random cases
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** evidence from generated tests
+
+**Issue:** a home-made random generator overflowed the language's exact whole numbers and fell into a short cycle: 12,005 cases held 324 different ones. It was copied from script to script through several chats, and every report quoted the large count. Two fresh readers found it, by counting the different cases.
+**Suggested improvement:** add to the evidence rules: a random test prints how many DIFFERENT cases it ran, and fails below a stated share; use a known generator with whole-number multiplication, never one typed from memory.
+**Principle:** a count of runs is not a count of cases; state the number of distinct inputs before calling random testing evidence.
