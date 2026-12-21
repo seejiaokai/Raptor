@@ -329,6 +329,13 @@ work account is registered on this PC, D4051).
   **read**: the guard checks the next address by the same rules and makes that request itself (a page navigation is
   ended and the checked address opened as a new, routed one); five hops at most; an unlisted or unbound hop is aborted
   and receives nothing.
+- **The first look has its own stricter rule (D4323, D4326, built 22 Dec 26):** in its one window only a fixed order passes - the
+  database's front address, Microsoft's sign-in, one post to the one extra Microsoft server he approved by exact name, one post
+  to the database, its front address once more - then three exact reads (who is signed in, which organisation, the user list) from
+  a separate tab. It ends by itself; no Power Apps page, no Enter, no account check before the database's own answers, no pass
+  saved. Neither the sign-in mode nor the limited check below applies to it (`raptor-port/docs/superpowers/plans/2026-12-21-db-limits-first-look-design.md`). On the real store `signin`,
+  `signin-data`, `before-record`, `bind` and `observe` stop `AWAITS_DESIGN` until each has its own design; what this
+  section says of them is the design they start from, not what runs today.
 - **Sign-in mode**, the one exception, entered only for a step that is his (a sign-in, one of his clicks) and left by
   a full account check: the browser handles Microsoft's sign-in hosts itself; the guard makes no `operate` call, passes
   no change to any other host and records nothing (§3). Leaving it needs a listed host, the bound environment and the
@@ -1176,7 +1183,11 @@ least, in practice the next day. The agent names every page and what it shows ne
 
 **Part one — he signs in; the agent only looks.**
 
-1. He signs in to the test admin's browser profile. *(The agent: **the first look** (§13.4, B1) — the maker page,
+1. He signs in to the test admin's browser profile. **[As it now runs (D4323, D4326): the agent first runs
+   `limits-approved.test.mjs`, then `first-look`. A window opens at his database's address, he signs in there as the test admin and
+   presses nothing else; it prints one line. The agent clears the test folder's sign-in after every try. After `DONE` he may do steps 2
+   and 3. **Step 4 onward waits:** the third user is not added to the environment, and the environment is not opened as that user or as
+   the member, until the next step has its own design. What stands below in this step is history.]** *(The agent: **the first look** (§13.4, B1) — the maker page,
    then the database's address confirmed, then the identity reads; reads from the first-look list only, on the
    limited settings check — the third user's values are not needed yet (§2.1). It takes no before-record. If the
    maker page asks for the environment's record in another form than the one approved **[changed by D4323: see §13.4 step 2]**, the first look stops
@@ -1739,6 +1750,10 @@ label;** a part that mixes kinds takes the widest reader set.
 Not findings, as in §9: stored demo data (D56); a scheduler who is not an admin (D785).
 
 ### 13.8 What is his
+
+- **For the first look (D4323, D4326):** three values typed into his private file before the sitting - the database's address as shown
+  beside Instance url, without its last slash; the published trial app's id; the member account's sign-in name - and one sign-in as
+  the test admin in the window that opens. The third user's lines stay out of the file altogether until step 4 (an empty line is refused).
 
 - **The sitting in two parts** (§11), the second some hours after the first at the least.
 - **Signing a profile, or the publishing tool, in again** if a sign-in lapses between or during the parts.
