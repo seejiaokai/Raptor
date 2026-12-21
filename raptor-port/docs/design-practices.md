@@ -97,8 +97,8 @@ wording (D809), the whole-app words pass (D808), every note, label, hint and que
 writes to him (D835), is a step not yet taken — stated on the How we work page, §Design; until then
 `../../.claude/rules/plain-language.md` governs every message to him as it stands.
 
-- **Who writes it (his D2441, 24 Nov 26):** the builder drafts every new or changed notification, bell message, note,
-  hint, warning and rule text (Opus; on work Fable builds, Fable, the agent's reading); then one fresh Fable helper, never
+- **Who writes it (his D2441, 24 Nov 26, and D4345, 22 Dec 26):** the builder drafts every new or changed notification, bell message, note,
+  hint, warning and rule text (Opus); then one fresh Opus helper, never
   the draft's writer, reads the job's words together and adjusts them by this guide before they reach him. It never
   changes what a text means, what the app does or a wording he has ruled: a fact it doubts goes back to the builder. The
   adjusted wording, not the draft, takes §1a test 9's cold read wherever §1b test 11 asks for one.

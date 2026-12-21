@@ -17,7 +17,7 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
 
 ## Now (24 Sep 26) — how the checks and the deploy run today
 
-- Before a wide local run state why GitHub cannot cover it. Keep required affected-area runs (D1086, D4128).
+- Before a wide local run state why GitHub cannot cover it. Keep required affected-area runs (D1086, D4341).
   For notes-only classification inspect the complete diff from the merge base to the pushed tip, both paths of
   renames included. A capped file list cannot establish eligibility. Apply shipping-steps including D4072.
 - Rehearse a guarded operation through the same approved entry point as real work. Prepare separately, invoke

@@ -2,7 +2,7 @@
 
 [DRAFT-COUNT-HANDOVER] step 1. `raptor-port/src/engine/units.ts` groups the stored comparison of two versions of a day into the changes a
 person counts. Nothing calls it yet. Two rounds of fixes set tie rules case by case, and faults came back, so no third patch is
-written (D4128). You design; Astra builds from your design; you write no code in `src`.
+written (D4340, once D4128). You find the cause and design; Opus builds from your design; you write no code in `src`.
 
 ## Read first
 `units.ts` and `units.test.ts` whole; `2026-12-21-draft-count-step1-fix-record.md` (the faults, the host's decisions);
@@ -37,5 +37,5 @@ them; what is deleted from `units.ts`; what stays. Try your rules in a throwaway
 days against a brute-force minimum, both ways, ids shuffled. End with what you are least sure of.
 
 ## After it
-The host checks the table by running it. Astra then builds, tests first. Both Astras read the build fresh and blind; as it is the last
-round, Fable and Opus too. Then step 1 is closed and step 2 begins.
+The host checks the table by running it. Astra and a fresh Opus, blind to each other, challenge the design once (D4340, the host's reading: it
+is high-risk design). Opus then builds, tests first. Two Astras and a fresh Opus read the build fresh and blind (D4341). Then step 1 is closed and step 2 begins.

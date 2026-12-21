@@ -29,7 +29,7 @@ edit weight, the notes' order test, the arrivals' order): all 120 tests passed o
 
 ## The host's decisions
 - **No third patch (D4128).** Rows 1, 2 and 4 are faults that came back after a fix meant to close them, and rows 3 and 5 came from the fix. A
-  fresh Fable rethinks the matching; Astra builds it. The order for that rethink, complete and NOT started:
+  fresh Fable rethinks the matching; Opus builds it (Model C, D4340, live 22 Dec 26; it was to be Astra). The order for that rethink, complete and NOT started:
   `2026-12-21-draft-count-step1-rethink-brief.md`.
 - **Row 3 and Opus's third finding** are one rule: with no hand order on either day, an order line stands only where two surviving rows
   changed places though their starts were equal on BOTH days. Where the starts differ on either day, the times explain it.

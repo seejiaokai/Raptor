@@ -60,7 +60,7 @@ minutes without one (D3008).
 5. **Size each job, and the night.** For each job (or batch of related jobs on one branch — checked once at the
    riskiest tier, D485): its branch (below); its bug-check tier and walk size (`raptor-port/docs/bug-check-order.md` §5
    and §7.0 — read it, not from memory), its required builders, walkers and readers by risk (How we work,
-   Models and readers, D4070, D4128), and a rough time from `raptor-port/docs/walk-ledger.md`
+   Models and readers, D4340 to D4342), and a rough time from `raptor-port/docs/walk-ledger.md`
    or marked a guess. Add the times in the recommended order and mark where his hours run out — keeping the last hour
    for the report — so the list shows how many jobs fit (D867). The allowance can shorten it too. Order them so the
    most valuable finished job does not depend on the last one finishing.
@@ -129,7 +129,7 @@ minutes without one (D3008).
    new decision in his reply (a "yes, build it", a "Opus alone reads it", a correction) is recorded as a ruling by the
    three steps at the head of `DECISIONS.md`; his selection itself is not — the command's ruling is its standing
    permission. List missed reads under How we work, Models and readers, in `[NO-ASTRA-LIST]` in the same change,
-   respecting stand-ins and exceptions (D761, D1770, D3464, D3468, D4128).
+   respecting stand-ins and exceptions (D761, D1770, D3464, D3468, D4341).
 8. **Write the night into the repo BEFORE the first job, and push it:** this chat's block in `HANDOFF.md` opens with
    "THE NIGHT OF <date>", and its first line reads: "After a compaction: re-read this block, the overnight guide and the
    files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`)." Then: his selection in order (or the recommended jobs, started with no reply — step 6a), each job's branch, check, reads and rough time, his answers (or each recommendation taken, marked as step 6a says), Low or Medium, and
@@ -148,11 +148,11 @@ and checked, so a short night leaves that pull request as its checked jobs.
 
 ## Part 2 — through the night
 
-- Low and Medium keep both blind scenario designers on every walk (D4056), every required walker (D4001)
+- Low and Medium keep both blind scenario designers on every walk (D4056), every required walker (D4342)
   and the same reviews. Choose scheduling and extra help only. At sizing record lock or booking needs under
   shipping. Under the lock a single script on a served build needs none (D228, D3994).
 - **Each selected job, or batch, runs the bug-check order in full** — roll-call, sized walk with pictures (the walkers
-  Sonnet 5.5, D3362), the checks as `.claude/rules/shipping.md` §The checks sets them (D1086, D228), the model reads, fixes, re-walk, evidence sheet. Unattended is not a
+  Sonnet 5.6, a fresh Opus too on medium and high risk, D4342), the checks as `.claude/rules/shipping.md` §The checks sets them (D1086, D228), the model reads, fixes, re-walk, evidence sheet. Unattended is not a
   reason for a smaller check; if the night runs short, the LAST job is left, not a check.
 - **Each job is handed to one fresh helper** (the Agent tool, in the background), one job at a time — never two builders
   in this one checkout. Medium allows parallel help within the job. Give the helper the job's actual role under
@@ -162,7 +162,7 @@ and checked, so a short night leaves that pull request as its checked jobs.
   and the deciding pictures plus one everything-day picture per walk in `raptor-port/docs/handpass/kept/<date>-<job>/`,
   all other pictures on D (D3391). Read `git show --stat` before the first push. Stop for the pull request once built.
   No helper edits `HANDOFF.md`. Keep independent walkers and readers. Return work to the warm helper under Low
-  only within its assigned role (D1104, D4070, D4128). The
+  only within its assigned role (D1104, D4340, D4341). The
   coordinator then commits and pushes the block, opens the pull request (D1086), and sends the same helper on to the
   walk, the reads and the fixes. The night's chat only coordinates: while a helper runs it writes nothing
   into the tree (records are drafted in the scratch folder and committed between jobs); it switches Auto-fix off itself
@@ -178,8 +178,7 @@ and checked, so a short night leaves that pull request as its checked jobs.
 - **A helper's report** (reader, walker, scenario designer) is its final reply — the tool refuses a background
   helper's write of a file it calls a report — and is saved into the repo, its brief's folder or the evidence sheet,
   the moment it arrives, before anything is done about it — except that each reader's report and every copy or summary
-  stay in the job's scratch folder away from blind readers, including those yet to start. Give medium-risk Opus
-  both completed Astra reports as required (D4128). A report recovered from the transcript is taken from the named
+  stay in the job's scratch folder away from blind readers, including those yet to start. Every code reader reads blind (D4341). A report recovered from the transcript is taken from the named
   helper's final reply, never from a request or a tool message — a token the brief asked it to open with is checked
   inside that reply, for a token alone is found in the brief first — and the saved file's size is read before it is
   cited. Before it is accepted, each reader the
@@ -282,7 +281,7 @@ and checked, so a short night leaves that pull request as its checked jobs.
 
 - [ ] Every pull request's checks read, both runs; none described as green that was not seen green.
 - [ ] Every job has its evidence sheet with a `Walk:` line, or is reported as not checked.
-- [ ] All owed reads listed by the Part 1 rule, including missing required code seats (D4128).
+- [ ] All owed reads listed by the Part 1 rule, including missing required code seats (D4341).
 - [ ] Every new ruling is recorded; the `Rulings:` line is filled.
 - [ ] One notification sent, no more. Nothing merged, unless he gave "auto merge live" for the night (D1093, D1980);
       nothing pushed to `main`.

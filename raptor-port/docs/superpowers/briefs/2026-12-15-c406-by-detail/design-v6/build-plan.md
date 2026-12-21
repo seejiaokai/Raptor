@@ -45,6 +45,10 @@ From `design.md` beside this file (sections cited as §n). High risk: the publis
 data. Astra builds; a fresh Fable finds causes; Opus hosts and checks every result against the files.
 v2's plan (`…/2026-12-15-c406-by-detail/design-v2/build-plan.md`) is kept by reference only where a step says so.
 
+> **[22 Dec 26, chat 504] Model C (D4340 to D4345) wins over every line below that names a model.** Opus builds each step. A step marked
+> review: yes is read blind by two Astras and a fresh Opus. A fault that is still there after its fix, or comes back, goes to a fresh
+> Fable for its cause and a redesign. A walk's test list is Astra's and a fresh Opus's; Sonnet walks and signs off, a fresh Opus beside it.
+
 ## Rules for every step
 
 - **[v6 — replaces the host's holding note of 20 Dec 26] His D4290–D4295 are taken into every step below**
