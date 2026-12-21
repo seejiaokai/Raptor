@@ -34,6 +34,9 @@
 > known by a turn number kept in `ui/winorder.ts`; one already up and not pressed since is under the sheet, and so is anything of the Escape list already up as the sheet opened. What the sheet remembers
 > is taken once for its life. **The trap:** `ui/FloatWindow.tsx` ignores Escape while the keys are in a box outside every floating window, so with the caret in the sheet's Remarks box the sheet would step
 > aside and nothing would close: a box inside a Leave War sheet (`.bidsheet`) must not count as one. After every press exactly one thing has closed, never none. Chat 488 told of both files.
+> **STAGE 3 IS BUILT (chat 509, 22 Dec 26, Opus under Model C).** Two things section 3.4 and the trial missed: `ReqWords.tsx` hands back a fresh draft as the Remarks box is left or Enter is pressed, changed or
+> not, so the window keeps the draft it has where nothing changed; and opening Grant OIL or a posting form leaves a waiting note standing (table 4.2 says it does not forget; the trial cleared it). Delete tapped once
+> puts its question in the note's place, so it forgets: not on table 4.2's lists.
 > **`ui/inputedit.tsx` stays untouched;** chat 488 changes it. The trial copy and its diff: `D:/r500-design` (`trial.diff`, `trial-out/`).
 
 Fresh Fable helper, designer and planner. **Model: Fable 5.2 (claude-fable-5-2). Thinking: extra**, as the host set it.
