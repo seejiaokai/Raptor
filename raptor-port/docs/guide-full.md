@@ -243,6 +243,10 @@ barely more than one.
 
 ### Models
 
+- **SUPERSEDED 22 Dec 26 by Model C (D4340 to D4345), stated in `../.claude/rules/decisions/how-we-work.md` §Models and readers:**
+  Opus 5.6 plans, builds and fixes at every risk; Sonnet 5.6 walks, a fresh Opus too on medium and high risk; Astra reads
+  code at every risk, with fresh Opus readers by risk; a fresh Fable is called when a fix fails once or a design is wrong.
+  The bullets below are history where they differ.
 - **NARROWED since — who is called now (D1734, 7 Nov 26; D1760, D1761 and D1770, 8 Nov 26):** Astra is the standing
   reviewer again, with no end date — each job's code read, a plan's red team, a working-guide change, a scenario design
   (every walk's beside a fresh, blind Fable's, whatever the risk — D2443);
@@ -292,8 +296,8 @@ barely more than one.
 
 ### Delegate frugally
 
-**Model choice now follows D2258, D2440 and D2441:** Fable the high-risk work, Opus medium, a cheaper model low; Opus
-drafts the app's words and a fresh Fable helper adjusts them. A Fable helper is started with its model named. Where the
+**Model choice now follows Model C (D4340, D4345):** Opus at every risk, Sonnet for walks, checks, chores and small fixes; Opus
+drafts the app's words and a different fresh Opus helper adjusts them. A Fable helper is started with its model named. Where the
 older text below says otherwise, these win.
 
 - **Delegate frugally, by judgment.** The main session plans, reviews
@@ -304,7 +308,7 @@ older text below says otherwise, these win.
   code-writing on sonnet — stands only if he later reopens cheaper helpers.
   *(1 Oct 26, D476: he has opened ONE trial — a Sonnet 5.5 walker beside the Opus ones on the next walk; nothing
   else moves until he rules on its result.)*
-  *(D588, D595, D3472, D4037) Sonnet 5.5 walks the app, runs the checks and does document chores. The host checks
+  *(D588, D595, D3472, D4342) Sonnet 5.6 walks the app, runs the checks and does document chores. The host checks
   the results. Sonnet may build a small, fully specified fix — a rename, a test's title or a correction to a figure,
   date, pointer or list — and Opus reads the result. The job's own required reads still apply. No other build or fix,
   no plan, no wording of a ruling or working rule, no roll-call, no reading code for bugs or deciding whether a
