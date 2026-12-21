@@ -372,7 +372,7 @@ and host check (automation filed as `[CHECK-TOOLS-HARDEN]` (g)).
   promise cover, so a reading nobody listed is found — and every file the plan treats by its shape (add-only, one owner, never edited) as a claim the
   red team breaks with a named commit from that file's own history (8 Nov 26: four "add-only" record files were
   disproved in minutes). Where the plan under review IS a test plan (a re-test, a walk), its red team and the scenario
-  design are one round, with one brief — sent to Astra and a fresh, blind Fable, each blind to the other, as every
+  design are one round, with one brief — sent to Astra and a fresh, blind Opus (D4345), each blind to the other, as every
   walk's scenario design is (D2443), and, for an important plan, to the red team's second reader as well (Sol 6.1 on
   his call, otherwise a fresh, blind Opus reader — D353, D1760, D1770); never a second scenarios-only run.
 - Offer a reader only the checks its sandbox can perform. One that cannot run anything is told so, and asked to name
@@ -413,8 +413,9 @@ A saved report's head — who read, blind to what, which commit, how long, why a
 the brief, the run command and the run log, opened at that moment; a claim not found there is left out (7 Nov 26: two
 heads written from memory were wrong on exactly the facts the reads were later compared by).
 
-**Opus sizes the coverage for this change (§7.0; owner, D607, 7 Oct 26). A short walk may be run by the host or
-by one helper; if the chosen pass is long, D16 requires parallel helpers, as below.**
+**Opus sizes the coverage for this change (§7.0; owner, D607, 7 Oct 26). A short low-risk walk may be run by the
+host or by one Sonnet helper; medium and high risk always take a Sonnet walker and a fresh Opus walker (D4342); if the
+chosen pass is long, D16 requires parallel helpers, as below.**
 **A long walk is FANNED OUT across parallel helpers, not walked serially (owner, D16, 21 Sep 26).** The
 helpers are Sonnet 5.6 walkers, with a fresh Opus walker too on medium and high risk (D588, D4342 — the paragraph at the end of this block), and each walks its own WORLD — its own port, its own fresh browser context, its own
 copy of the demo data — so no two share a fixture; each is handed the fixture recipe rather than left to
@@ -635,8 +636,8 @@ on top of the window it used to hide behind) is walked again with a fresh premis
 in How we work §Models and readers (D4341). Ask "is each fix right and complete, and what did it break beside it?"
 Repeat on each round's fixes for at most about three rounds (the agent's cap). The sheet says which round
 was last and what carries the rest. At that point record what must be fixed, what can be filed and what
-must stay unchanged until proved. Keep every required final read. A recurring fault or any reader's design
-objection stops patching immediately for a fresh Fable rethink (D4340). "All
+must stay unchanged until proved. Keep every required final read. A fault still there after its fix, one that comes back, or any
+reader's design objection stops patching immediately for a fresh Fable rethink (D4340). "All
 findings fixed" is a claim about the findings, not about the fixes. **A fix that turns a refusal into a skip, a block
 or a lasting state** lists every twin path (undo AND redo, add AND remove) and every step that can sit behind the blocked
 one and still pick it, each with a test, before it is called complete (22 Oct 26: the read's fix unjammed Undo; the
@@ -786,7 +787,8 @@ why and how long it should take. The tier block gives a first estimate (§0a, st
 Check later rulings against earlier fixtures and expected results. Strike invalid coverage and give walkers
 the changed cases, including any setup helper whose name no longer describes its result.
 
-- **What can be chosen:** who walks — the host, one helper, or several (a long pass is fanned out, §4, D16); how
+- **What can be chosen:** who walks at low risk — the host or a Sonnet helper; at any risk how many walkers (a long pass is
+  fanned out, §4, D16), medium and high risk always with a Sonnet walker and a fresh Opus one (D4342); how
   many scenarios; which sizes are useful BEYOND the required ones (phone and desktop width always, §7.2's short screen
   where it applies, and — for a layout change to a page that fits the screen or scrolls inside itself — the narrowest
   desktop width just above the phone split and a mid width, its sideways scroll walked at the narrow one: 13 Nov 26,
@@ -1325,7 +1327,7 @@ Verify inclusion in the pipeline type check. Name any file it skips.
    turns the test red at the assertion that matters, not at the set-up (9 Nov 26: a test that "hoped" its box landed
    low on the screen skipped whenever the demo data moved it; 17 Nov 26: two browser tests kept their check inside
    "if the row is found", no row was ever found, and they stayed green on every machine).
-5. **The other model designs the scenarios.** The builder's tests encode the builder's picture of
+5. **Astra and a fresh Opus design the scenarios, neither the builder (D4345).** The builder's tests encode the builder's picture of
    the feature and share its blind spots.
 6. **Reviewers are handed the roll-call and asked for absences**, not only for errors — and, of the tests, for every
    condition or early return around an assertion (point 4).

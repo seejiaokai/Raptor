@@ -57,7 +57,7 @@ before-and-after picture at phone and desktop and a two-line sheet. WALK and FUL
   called review pile-on (D353, D590, D601, D790, D3471, D903, D1734, D1738, D1739, D1761, D1770, D3464, D3468, D4341).
 - **Who builds and who reads is stated once,** in `.claude/rules/decisions/how-we-work.md` §Models and readers (D2460).
 - One line of it, for this check: Fable reads code only in the multi-squadron build and the database limits test, or as
-  a stand-in that page names, always a fresh, blind helper. When a fix fails once or a reader says the design is wrong,
+  a stand-in that page names, otherwise on his call, always a fresh, blind helper. When a fix fails once or a reader says the design is wrong,
   stop patching and call a fresh Fable for the cause and the redesign (D4340, D4341, D903, D1770, D3471, D3464, D3468).
 
 ## What is not a finding (D56) — read this before you spend anything

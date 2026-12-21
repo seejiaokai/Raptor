@@ -116,7 +116,7 @@ named commits and check its paths against their changes. Never include working e
   The assigned readers check the rulings under D4341. A build order without its
   "The rules for this job" section: stop and say so before you change anything (the agent's reading).
 - Take the assigned tasks only. Follow the independent review rules above. Two Opus reads cannot substitute for
-  different required readers. Outside the trial name the branch and every read owed in the handoff and evidence
+  different required readers. Outside a twin build or a piece handed over before 22 Dec 26, name the branch and every read owed in the handoff and evidence
   sheet, including `OWED: Claude's read` when due.
 - The bug-check order (`raptor-port/docs/bug-check-order.md`) is yours to run in full EXCEPT those reads: state the
   tier, the roll-call, the sizing step (§7.0), the walk of the RUNNING app with pictures, the gates, the evidence

@@ -14,7 +14,8 @@ A ruling stated mid-task can feel handled once the work is done. The lapse is mi
 
 - **Except during a round of questions, the moment he states something that outlives the current task, add it to its
   area’s rulings file before doing the work it implies** — not after the work, not at the end of the session, not "once I
-  see where it lands" (D13, D137, D4172). During a round of questions, save his exact words in the project at once after
+  see where it lands" (D13, D137, D4172). Save his exact words at once; Opus writes the rule line and Astra checks it
+  before it is recorded (D4344). During a round of questions, save his exact words in the project at once after
   each answer. At the round’s end Opus writes all the rules together and Astra checks them (D4344). Finish recording them before handing over to a
   new chat, before saving the chat to free room (about 80% full) and before using any answer. After a sudden stop, the
   next chat finishes the rules first (D4172).
