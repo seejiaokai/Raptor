@@ -1,0 +1,189 @@
+// The delete question on a shared input (his D4239) — today's screens, then the proposal drawn on them.
+// Run from a built raptor-port folder:  node --import ./scripts/pc-browser.mjs <this file> desktop|phone [today|five|rest]
+// The build is served inside the test browser (no server). BUILD and OUT may be given in the environment.
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { readFileSync, existsSync, mkdirSync } from 'node:fs'
+import { join, extname } from 'node:path'
+const APP = process.env.APP || 'D:/raptor-work/511/app/raptor-port'
+const { chromium, webkit } = createRequire(APP + '/package.json')('playwright')
+const BUILD = APP + '/dist', ORIGIN = 'http://localhost:4511'
+const device = process.argv[2] || 'desktop', phone = device === 'phone'
+const part = process.argv[3] || 'all', does = n => part === 'all' || part === n          // today | five | rest, each a world of its own
+const OUT = process.env.OUT || 'D:/raptor-work/511/shots'
+mkdirSync(OUT, { recursive: true })
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' }
+const WIN = '[data-testid="win-inputedit"]', ISO = '2026-07-15', TITLE = 'Range safety brief'
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+const browser = await (phone ? webkit : chromium).launch()
+
+async function world() {
+  const context = await browser.newContext(phone
+    ? { viewport: { width: 402, height: 874 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
+    : { viewport: { width: 1229, height: 584 }, deviceScaleFactor: 2.5 })              // his PC, 1536 x 730 at 125%
+  await context.clock.setFixedTime(new Date('2026-07-06T09:00:00+08:00'))
+  await context.route(ORIGIN + '/**', async route => {
+    const p = decodeURIComponent(new URL(route.request().url()).pathname)
+    let f = join(BUILD, p)
+    if (p === '/' || !existsSync(f) || !extname(p)) f = join(BUILD, 'index.html')
+    await route.fulfill({ status: 200, body: readFileSync(f), contentType: TYPES[extname(f)] || 'application/octet-stream' })
+  })
+  const page = await context.newPage()
+  page.on('pageerror', e => console.log('PAGEERROR', e.message))
+  const press = async sel => { const l = (typeof sel === 'string' ? page.locator(sel) : sel).filter({ visible: true }).first(); await (phone ? l.tap() : l.click()) }
+  return { context, page, press }
+}
+async function sign({ page, press }, name, pass) {
+  await page.goto(ORIGIN + '/')
+  await page.locator('#luser').waitFor()
+  await page.fill('#luser', name); await page.fill('#lpass', pass)
+  await press('#loginForm button[type=submit]')
+  await page.waitForSelector('#vWeek .day', { state: 'attached' })
+}
+async function inputs({ page, press }) {
+  const top = page.locator('#topnav a[data-page=inputs]:visible')
+  if (await top.count()) await press(top)
+  else { await press('#burger'); await press('#drawerNav a[data-page=inputs]') }
+  await page.locator('#inNew:visible, #inListBtn:visible').first().waitFor()
+  if (await page.locator('#inListBtn[aria-pressed="false"]').count()) await press('#inListBtn')
+}
+const idsOf = (page, names) => page.evaluate(ns => ns.map(cs => Object.keys(window.PEOPLE).find(id => window.PEOPLE[id].cs === cs)), names)
+async function pick(w, names) {
+  const { page, press } = w, ids = await idsOf(page, names)
+  assert.ok(ids.every(Boolean), 'every name is on the roster: ' + names)
+  for (const id of ids) if (await page.locator(`${WIN} [data-pp="${id}"]`).getAttribute('aria-pressed') !== 'true') await press(`${WIN} [data-pp="${id}"]`)
+  const on = await page.evaluate(s => [...document.querySelectorAll(`${s} [data-pp][aria-pressed="true"]`)].map(b => b.getAttribute('data-pp')), WIN)
+  for (const id of on) if (!ids.includes(id)) await press(`${WIN} [data-pp="${id}"]`)
+}
+async function file(w, names) {
+  const { page, press } = w
+  await inputs(w); await press('#inNew'); await page.locator(WIN).waitFor()
+  await page.selectOption('#inpEditType', 'Meeting')
+  await press(`${WIN} [data-testid="pp-several"]`)
+  await pick(w, names)
+  for (let i = 0; i < 24 && !(await page.locator(`#inpEdCal [data-iso="${ISO}"]`).count()); i++) await press('#inpEdCal button[aria-label="Next month"]')
+  await press(`#inpEdCal [data-iso="${ISO}"]`); await press(`#inpEdCal [data-iso="${ISO}"]`)
+  if (await page.locator('#inpEditAllday').count() && await page.locator('#inpEditAllday').isChecked()) await press('#inpEditAllday')
+  await page.fill('#inpEditStart', '14:00'); await page.fill('#inpEditEnd', '15:00'); await page.fill('#inpEditOwnTitle', TITLE)
+  await press('#inpEditSave'); await page.locator(WIN).waitFor({ state: 'detached' })
+  await saved(page)
+}
+const rec = page => page.evaluate(t => { const r = window.INPUTS.find(x => x.title === t); return r && { by: window.PEOPLE[r.by]?.cs, people: r.people.map(e => window.PEOPLE[e.p]?.cs) } }, TITLE)
+const saved = async page => { await sleep(900); await page.waitForFunction(() => !/Saving…|Not saved/.test(document.body.innerText), null, { timeout: 15000 }) }
+async function open(w) {
+  const { page, press } = w
+  await inputs(w)
+  await press(page.getByText(TITLE, { exact: true }))
+  await page.locator(WIN).waitFor(); await sleep(400)
+}
+async function shot(page, name, sel) {
+  await page.evaluate(() => document.querySelectorAll('.toast,#toast,.toasts').forEach(e => { e.style.visibility = 'hidden' }))
+  const o = { path: `${OUT}/${device}-${name}.png` }
+  if (sel) { const b = await page.locator(sel).filter({ visible: true }).first().boundingBox(); o.clip = clip(page, b) }
+  await page.screenshot(o); console.log('pictured', name)
+}
+async function shotAsk(page, name) {
+  const b = await page.evaluate(w => {
+    const win = document.querySelector(w).getBoundingClientRect(), foot = document.querySelector(w + ' .airpop-foot').getBoundingClientRect()
+    const c = [...document.querySelectorAll('.askcard')].find(e => e.getBoundingClientRect().width > 0)
+    const top = c ? c.getBoundingClientRect().top - 26 : foot.top - 90
+    return { x: win.left, y: top, width: win.width, height: win.bottom - top }
+  }, WIN)
+  await page.evaluate(() => document.querySelectorAll('.toast,#toast,.toasts').forEach(e => { e.style.visibility = 'hidden' }))
+  await page.screenshot({ path: `${OUT}/${device}-${name}.png`, clip: clip(page, b, 0) }); console.log('pictured', name)
+}
+const clip = (page, b, m = 10) => { const v = page.viewportSize(), x = Math.max(0, b.x - m), y = Math.max(0, b.y - m); return { x, y, width: Math.min(v.width - x, b.width + 2 * m), height: Math.min(v.height - y, b.height + 2 * m) } }
+
+/* THE PROPOSAL, on the app's own card: its own second line (.askcard-sub, as other cards use) names everyone; "Take only
+   me out" is the app's own plain button beside Delete and Keep. Nothing of the card is restyled. */
+async function propose(page, card, { names, me }) {
+  await page.evaluate(({ card, names, me }) => {
+    const c = document.querySelector(`[data-testid="${card}"]`)
+    if (!c) throw new Error('no card ' + card)
+    const q = c.querySelector('.askcard-q'), row = c.querySelector('.askcard-btns')
+    if (!q || !row) throw new Error('the card is not as expected: ' + c.outerHTML)
+    const sub = document.createElement('div'); sub.className = 'askcard-sub mk-new'; sub.textContent = names
+    q.after(sub)
+    if (me) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'abtn mk-new'; b.textContent = 'Take only me out'
+      row.querySelector('.danger').after(b)
+    }
+    window.dispatchEvent(new Event('resize'))
+  }, { card, names, me })
+  await sleep(250)
+  const m = await page.evaluate(card => {
+    const c = document.querySelector(`[data-testid="${card}"]`), r = c.getBoundingClientRect(), bs = [...c.querySelectorAll('button')].map(b => { const x = b.getBoundingClientRect(); return { t: b.textContent, l: x.left, r: x.right, top: x.top } })
+    return { card: [r.left, r.top, r.right, r.bottom].map(Math.round), inside: bs.every(b => b.l >= r.left && b.r <= r.right), oneRow: new Set(bs.map(b => Math.round(b.top))).size === 1, screen: [innerWidth, innerHeight], onScreen: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, sub: c.querySelector('.askcard-sub')?.textContent }
+  }, card)
+  console.log('  measured', JSON.stringify(m)); assert.ok(m.inside && m.onScreen, 'the card holds its buttons and stays on the screen')
+}
+
+const t0 = Date.now()
+try {
+  /* 1 — today: Ranger files for himself and three, a scheduler adds Outlaw */
+  if (does('today')) {
+  const a = await world(); await sign(a, 'us', 'us'); await file(a, ['Drifter', 'Hex', 'Ranger', 'Tally'])
+  console.log('filed', JSON.stringify(await rec(a.page)))
+  await open(a); await a.press('#inpEditDel'); await a.page.locator('[data-testid=inped-delall]').waitFor(); await sleep(250)
+  console.log('today, his own four:', await a.page.locator('[data-testid=inped-delall]').innerText())
+  await shotAsk(a.page, 'today-count')
+  await sign(a, 'ad', 'a'); await open(a); await pick(a, ['Drifter', 'Hex', 'Outlaw', 'Ranger', 'Tally'])
+  await a.press('#inpEditSave'); await a.page.locator(WIN).waitFor({ state: 'detached' }); await saved(a.page)
+  console.log('a scheduler added one', JSON.stringify(await rec(a.page)))
+  await open(a); await a.press('#inpEditDel'); await a.page.locator('[data-testid=inped-delall]').waitFor(); await sleep(250)
+  await shotAsk(a.page, 'today-scheduler')
+  await propose(a.page, 'inped-delall', { names: 'Drifter, Hex, Outlaw, Ranger and Tally', me: false })
+  await shotAsk(a.page, 'new-scheduler')
+  await sign(a, 'us', 'us'); await open(a)
+  console.log('today, once added to: Delete buttons', await a.page.locator('#inpEditDel').count(), '|', await a.page.locator('[data-testid=inped-ro]').innerText())
+  await shotAsk(a.page, 'today-locked')
+  await a.context.close()
+  }
+
+  /* 2 — the window as it will stand once he may delete it again: the same five, filed by him */
+  if (does('five')) {
+  const b = await world(); await sign(b, 'us', 'us'); await file(b, ['Drifter', 'Hex', 'Outlaw', 'Ranger', 'Tally'])
+  await open(b); await b.press('#inpEditDel'); await b.page.locator('[data-testid=inped-delall]').waitFor(); await sleep(250)
+  await propose(b.page, 'inped-delall', { names: 'Drifter, Hex, Outlaw, Tally and you', me: true })
+  await shotAsk(b.page, 'new-five'); await shot(b.page, 'new-five-full')
+  /* the bells: his real delete, what Hex is told today, what a scheduler is told today */
+  await b.page.reload(); await sign(b, 'us', 'us'); await open(b); await b.press('#inpEditDel'); await b.press('[data-testid=inped-delall-yes]')
+  await b.page.locator(WIN).waitFor({ state: 'detached' }); await saved(b.page); assert.equal(await rec(b.page), undefined)
+  await sign(b, 'hex', 'x'); await b.press('.bellbtn'); await b.page.locator('[data-testid=bell-list]').waitFor(); await sleep(300)
+  const lines = b.page.locator('[data-testid=bell-list] .bl-line'); console.log("Hex's bell:", JSON.stringify(await lines.allInnerTexts()))
+  const html = await lines.first().evaluate(e => e.outerHTML)
+  await shot(b.page, 'today-bell-hex', '[data-testid=bell-list]')
+  await sign(b, 'ad', 'a'); await b.press('.bellbtn'); await b.page.locator('[data-testid=bell-list]').waitFor(); await sleep(300)
+  console.log("Saber's bell today:", JSON.stringify(await b.page.locator('[data-testid=bell-list]').innerText()))
+  await shot(b.page, 'today-bell-scheduler', '[data-testid=bell-list]')
+  await b.page.evaluate(h => {
+    const s = document.querySelector('[data-testid=bell-list] .bl-scroll'), t = document.createElement('div'); t.innerHTML = h
+    const line = t.firstElementChild, w = line.querySelector('.bl-what'); w.textContent = w.textContent.replace(/^Deleted/, 'Deleted for all 5 people')
+    const none = s.querySelector('[data-testid=bell-empty]'); if (none) none.style.display = 'none'
+    s.prepend(line)
+  }, html)
+  await sleep(200); await shot(b.page, 'new-bell-scheduler', '[data-testid=bell-list]')
+  await b.context.close()
+  }
+
+  /* 3 — he filed it but is not in it; and a long list */
+  if (does('rest')) for (const [name, who, me, words] of [
+    ['new-notin', ['Drifter', 'Hex', 'Tally'], false, 'Drifter, Hex and Tally'],
+    ['new-many', null, true, null]]) {
+    const c = await world(); await sign(c, 'us', 'us')
+    let list = who
+    if (!list) {                                   // him and the eleven longest callsigns the window itself offers
+      await inputs(c); await c.press('#inNew'); await c.page.locator(WIN).waitFor()
+      await c.page.selectOption('#inpEditType', 'Meeting'); await c.press(`${WIN} [data-testid="pp-several"]`)
+      list = await c.page.evaluate(s => ['Ranger', ...[...document.querySelectorAll(s + ' [data-pp]')].map(b => window.PEOPLE[b.getAttribute('data-pp')])
+        .filter(p => p && !p.special && p.cs !== 'Ranger').map(p => p.cs).sort((x, y) => y.length - x.length).slice(0, 11)], WIN)
+      await sign(c, 'us', 'us')
+    }
+    await file(c, list); const r = await rec(c.page)
+    const others = r.people.filter(n => n !== 'Ranger').sort((x, y) => x.localeCompare(y))
+    await open(c); await c.press('#inpEditDel'); await c.page.locator('[data-testid=inped-delall]').waitFor(); await sleep(250)
+    await propose(c.page, 'inped-delall', { names: words || `${others.join(', ')} and you`, me })
+    await shotAsk(c.page, name); await c.context.close()
+  }
+} catch (e) { console.log('STOPPED', e.message.slice(0, 900)); process.exitCode = 1 }
+await browser.close(); console.log('done in', Math.round((Date.now() - t0) / 1000), 's')
