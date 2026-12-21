@@ -1,5 +1,33 @@
 # The first read's fixes — design and build plan (chat 507, 22 Dec 26)
 
+> **CHALLENGED 22 DEC 26: NOT TO BE BUILT AS WRITTEN.** Two blind readers, Astra (`../briefs/2026-12-22-msq-faults-486-fix-design-read-astra.md`) and
+> a fresh Opus (`../briefs/2026-12-22-msq-faults-486-fix-design-read-opus.md`), each say A must change (Astra: wrong) and E is wrong. So a **fresh Fable
+> redesigns** (D4340), with both reports in hand; Opus builds. C is sound to both.
+>
+> **What the redesign must answer, the host's list after checking each against the code by reading:**
+> 1. **A: one saved answer, two holiday lists.** Whoever's squadron has the holiday first answers for both, and the other squadron's later holiday asks nobody
+>    (both readers). At the least: the exception holds only where the input stands in exactly ONE squadron that day.
+> 2. **A: the test of "an answer only"** must be strict: a real date in the span, a day that asks, 0 or the amount due, the true editor, the stamp's squadron
+>    counted, homes before the command, an unknown holiday list never widening the right. `mayAnswerOil` tries a 0, so a day already answered No passes for anybody.
+> 3. **Who is told is not who may answer** (Astra 3): the squadron's fact decides the count, the bell and the sign-off's hold; the reader's right decides the buttons.
+>    A row with no Yes or No is new on screen: drawn for him first (D1625).
+> 4. **The day must travel** from the bell through the window to the save, which writes only that day and merges it over the others (Astra 2, Opus 3). Row 17 joins this.
+> 5. **B, simpler (Opus 9): an answer is Yes or No;** it goes stale only when the HOURS change what the day is worth, never when the people do; no amount rewritten
+>    when people change. It ends both readers' "a member can no longer take himself out" and "a Yes lost before the repricing runs". `people` required, the one
+>    window helper, `rowMove`, the heading and "nobody of the old input remains" stay. More doors change people than the list had: `reassignInput` of several,
+>    `ownPartSave`, `person-delete.ts`, both ends of a row move.
+> 6. **E, simpler (Opus 5): no names.** A day belongs to the newest line of that squadron, to that reader, that holds it; a line's days are its stored days still
+>    off, less those a newer line holds; none left, hidden. Test it on both readers' six sequences; Astra's first (two different holidays imported side by side, one
+>    line made) is about making the line, not reading it.
+> 7. **The put-back across a move** (Astra 4) and **a pick that gains a day before Save** (Astra 14).
+> 8. **THE SIZE, the host's recommendation:** D2262's own row says "Not built: at the Transfer step, as no screen moves a man yet". Say which parts this job must fix
+>    now (all a person can meet today, and any harm this job itself added), and which go whole to the Transfer step as a written condition of it. Do not grow this job
+>    into the Transfer build.
+>
+> **For him, one card, still to be drawn and reworded by Astra:** who answers when a day belongs to two squadrons: an admin of either, only an admin of both, or an
+> admin of the squadron it was filed on (D2265 keeps a meeting naming a moved man there); and whether the first squadron's answer stands when the other makes the
+> same day a holiday later.
+
 Written by the host (Opus 5.6, high) under Model C (D4340, D4341). High risk: permissions, OIL, saved data. Challenged blind by
 Astra and a fresh Opus before any code. The findings, numbered as here: `../briefs/2026-12-22-msq-faults-486-read1-findings.md`.
 The job's plan is `2026-12-20-msq-faults-486-plan.md`; where this page differs from its host decisions 1 to 13, this page says so.
