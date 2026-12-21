@@ -331,3 +331,23 @@ After every stop that comes once the window has opened, the agent runs `abandon-
 8. How many requests the real user list takes.
 9. Whether the extra server's private name fits the name rule. The host can settle this today, before the work order.
 10. What the next design does with the five parked commands, and with the admin's kept sign-in.
+
+---
+
+# As built (chat 506, 22 Dec 26, Opus 5.6)
+
+Steps 1 to 5 are built, tests first. The approved table changed on exactly the ten named entries. The rules file
+`structure` is untouched. Where the text above left room, or two parts of it differed, the build does this. The
+readers judge each.
+
+1. **The limit running out is `SIGNIN_NEEDED` at every stage** (correction 3 over part 2's `FORM` for a relay page that never posts on). The note's stage says where it stood.
+2. **A page opened again is tracked by its own token**, handed out by the route as it opens it (`reopened`), not by a mark set in `reply`. Two redirects in a row make the first page fail too; one shared mark would have read that as a lost answer.
+3. **The first page load is tracked the same way**, so a first page that never starts is `NO_REPLY` at once.
+4. **A lost answer in a window he has closed is `INTERRUPTED`**, not `NO_REPLY`.
+5. **Closed while a page still loads**, the guard may add its own old line `FAILED UNROUTED` before `STOPPED INTERRUPTED`. That detection is unchanged by the design. During a read, closing gives `FAILED REQUEST_UNCERTAIN`, as in every other command.
+6. **A read that gets no answer** prints `FAILED REQUEST_UNCERTAIN` and then `STOPPED NO_REPLY`.
+7. **The proving policy keeps the address and the server list it started with**, and compares the whole approval and every setting before each send. A change found later, on an answer or a redirect, still prints as the change.
+8. **The database must name the extra server's exact root** as the one reply address. A page of that server is `HOST`.
+9. **The three reads:** a read answered after the two minutes never reaches the tab. One read can overrun by the guard's own 30 seconds before it is refused.
+10. **The note's root class** is also kept for a root that stopped the step (`404`, `no address`, `elsewhere`).
+11. **The extra server's name rule** (part 2, "Host, before the work order"): the visit's finding says it is in his database's own region, and its name has the database form. The list writer checks it on the real values.

@@ -292,6 +292,12 @@ export async function waitForOwner() {
   },()=>input.pause())
 }
 export const log=line=>process.stdout.write(line+'\n')
+// D4323. The first look carries on by itself. He is told what to do and nothing is read here.
+export function tellOwner() {
+  log("A window has opened on your database's address. Sign in there as the test admin. "+
+    'If Microsoft refuses a try, try again there or choose another way to sign in. '+
+    'Press nothing here: this carries on by itself once the sign-in is through, and gives up after 15 minutes.')
+}
 export async function discover(address) {
   need(typeof address==='string'&&/^https:\/\/login\.microsoftonline\.com\/[a-z0-9.-]+\/v2\.0\/\.well-known\/openid-configuration$/.test(address),'DISCOVERY')
   const result=await fetch(address,{redirect:'error',credentials:'omit',signal:AbortSignal.timeout(20000)})

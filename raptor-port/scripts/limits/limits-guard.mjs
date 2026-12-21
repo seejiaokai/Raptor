@@ -594,8 +594,12 @@ function createGuard(io,letter,policy) {
   async function leave(page) {
     need(policy?.mode==='observe'&&personal&&!closed&&pages.has(page)&&!io.store.get('pins'),'INTERRUPTED')
     const version=epoch
-    const s=await io.details(letter)
-    limitedLeave(io,letter,page.url(),s)
+    // D4323. The first look's own step is left on the kept answer, never on a Power Apps page.
+    if(personal==='prove') policy.proved()
+    else {
+      const s=await io.details(letter)
+      limitedLeave(io,letter,page.url(),s)
+    }
     need(version===epoch&&!closed,'INTERRUPTED')
     personal=false
     interrupted=false
@@ -891,7 +895,8 @@ function createGuard(io,letter,policy) {
           address(next)
           navigations.set(page,count+1)
           await handler.abort()
-          void page.goto(next).catch(()=>{})
+          const token=policy.reopened?.(page)
+          void page.goto(next).catch(()=>{policy.lost?.(page,token)})
           return
         }
         if(req.isNavigationRequest()) navigations.delete(req.frame().page())
@@ -978,6 +983,7 @@ function createGuard(io,letter,policy) {
       await handler.fulfill({response:reply})
     } catch(e) {
       reason=e instanceof Refusal?e.code:'REQUEST'
+      policy?.refused?.(req,reason,Boolean(event?.fetched&&!event.reply))
       if(task) {
         if(task.sent&&task.action?.name&&reason==='ROUTE_NO_SWITCH'&&!task.error) task.refused=true
         task.error=reason

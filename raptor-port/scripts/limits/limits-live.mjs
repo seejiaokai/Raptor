@@ -533,7 +533,22 @@ export function liveReads(source) {
     }
     return records
   }
-  return Object.assign(io,{confirmAddress:()=>session('A',true,true),firstLook:()=>session('A',true),session:l=>session(l),beforeRecord,databaseUsers,read,
+  // D4323. The database's own answers are the proof. No box, no renewal, nothing saved.
+  async function proveDatabase() {
+    const v=firstSettings(io),same=(a,b)=>a.toLowerCase()===b.toLowerCase()
+    const who=await requestPages('A','WhoAmI',v,{})
+    const {Detail:d}=await requestPages('A','RetrieveCurrentOrganization',v,{})
+    need(same(d.TenantId,v.PA_TENANT_ID),'BINDING_MISMATCH','A')
+    need(same(d.EnvironmentId,v.PA_ENVIRONMENT_ID),'ENVIRONMENT','A')
+    need(same(d.OrganizationId,who.OrganizationId),'ORGANISATION','A')
+    const people=await requestPages('A','systemusers',v,{})
+    const [mine,...others]=people.filter(x=>x.azureactivedirectoryobjectid&&same(x.azureactivedirectoryobjectid,v.PA_ADMIN_OBJECT_ID))
+    const detail=!mine?'absent':others.length||people.filter(x=>same(x.systemuserid,mine.systemuserid)).length>1?'doubled':
+      mine.isdisabled?'disabled':same(mine.systemuserid,who.UserId)?undefined:'other'
+    if(detail) throw Object.assign(new Refusal('ACCOUNT','A'),{detail})
+    sameSettings(v)
+  }
+  return Object.assign(io,{proveDatabase,confirmAddress:()=>session('A',true,true),firstLook:()=>session('A',true),session:l=>session(l),beforeRecord,databaseUsers,read,
     async identityAtPage(letter,reading) {
       const identityPins=current(io)
       const details=reading??await source.details(letter)
@@ -754,15 +769,17 @@ export async function documentedRequest(io,name,t,view,wire) {
 
 import {checkTablesMade,requireSend,removalReady} from './limits-acting.mjs'
 import {openWork,play,pageStep,signPage,observePages,addressKey,profileAt,
-  finishSign,checkMaker,makerReadings,makerAction,reviewedRequest} from './limits-guard-live.mjs'
+  finishSign,checkMaker,makerReadings,makerAction,reviewedRequest,proofHosts,proveNote} from './limits-guard-live.mjs'
 import {establish,bind,bindAccounts,checkPairing} from './limits-lib.mjs'
 import {outcome} from './limits-privacy.mjs'
 import {windowsPresent} from './limits-kit-files.mjs'
-import {loadTries,waitForOwner} from './limits-local.mjs'
+import {loadTries,waitForOwner,tellOwner} from './limits-local.mjs'
 import {practiceDriver,practicePage} from './limits-acting.mjs'
 import {observedValue,connectionStep} from './limits-guard-live.mjs'
 import {liveFlow,waitConnections,flowCodec,encodeFlow} from './limits-flows.mjs'
 
+// D4323. These wait for their own design. On the real store the command refuses them by name.
+const parked=['signin','signin-data','before-record','bind','observe']
 const personalSteps=['signin','signin-data','observe']
 const visits=[...personalSteps,'first-look','before-record','bind']
 export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
@@ -786,7 +803,8 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
     return {trips,shut}
   }
   let promptStopped=false
-  const prompt=wait&&(async a=>{
+  // The first look only tells him. Its own step names a closed window after the policy's reason.
+  const prompt=op==='prove'?wait:wait&&(async a=>{
     await wait(a)
     const {trips,shut}=windows()
     const [stop]=[...trips,...shut]
@@ -835,8 +853,36 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
   if(state.trips.length) throw line(state,undefined,false)
   return result
 }
+// D4323. The first look: the database's address, his sign-in there and the database's own answers,
+// in one window. A pass is saved nowhere. Only a note of fixed words is kept.
+async function proveFirst(io,handles,letter,open,wait,flags) {
+  need(!flags.length&&letter==='A','ARGUMENTS')
+  need(!io.store.get('pins'),'NO_BINDING')
+  // Nothing an earlier first look saved may outlive a new one, even one that stops before its window.
+  if(io.store.get('lookAddress')!=null) io.store.put('lookAddress',null)
+  const approvals=proofHosts(io)
+  const handle=await open('A',{first:true,mode:'observe',prove:true})
+  handles.set('A',handle)
+  try {
+    handle.hisClick('prove')
+    await signPage(io,'A','prove',wait)
+    await finishSign(io,'A',false)
+    await handle.readStates()
+    await io.proveDatabase()
+    let now
+    try {now=proofHosts(io)} catch(error) {throw translated(error,'FIRST_LOOK_CHANGED','A')}
+    need(now===approvals,'FIRST_LOOK_CHANGED','A')
+    unfailed(io)
+    proveNote(io,'A','OK')
+  } catch(error) {
+    const later=[]
+    after(()=>proveNote(io,'A',error instanceof Refusal?error.code:'INTERNAL',error?.detail),'A',later)
+    throw later.length?withLater(error,later,'A'):error
+  }
+}
 async function visiting(io,handles,op,letter,open,wait,flags) {
   need(!flags.length||flags.length===1&&flags.at(0)==='--signin','ARGUMENTS')
+  if(op==='prove') return proveFirst(io,handles,letter,open,wait,flags)
   io.signinOption?.(flags.length?wait:undefined)
   const {store:visitStore}=io
   const bound=!!visitStore.get('pins')
@@ -944,8 +990,9 @@ async function visiting(io,handles,op,letter,open,wait,flags) {
 async function command(argv) {
   const flags=argv.at(-1)==='--signin'?['--signin']:[]
   const [op,...args]=flags.length?argv.slice(0,-1):argv
-  need(!args.includes('--signin')&&(!flags.length||!['signin','first-look','abandon-local'].includes(op)),'ARGUMENTS')
   const store=practiceStore()
+  need(!store.disk||!parked.includes(op),'AWAITS_DESIGN',['A','B','C'].find(a=>args.includes(a))??'A')
+  need(!args.includes('--signin')&&(!flags.length||!['signin','first-look','abandon-local'].includes(op)),'ARGUMENTS')
   if(op==='abandon-local'&&!args.length) return abandonLocal(diskInputs(store))
   need([...visits,'remove','readings','send','kit','round'].includes(op)&&
     (personalSteps.includes(op)?args.length===1&&['A','B','C'].includes(args.at(0)):
@@ -1055,7 +1102,8 @@ async function command(argv) {
   }
   const perform=async()=>{
     if(visits.includes(op)) {
-      await visit(io,profiles,op,args.at(0)??'A',create,waitForOwner,flags)
+      const first=op==='first-look'
+      await visit(io,profiles,first?'prove':op,args.at(0)??'A',create,first?tellOwner:waitForOwner,flags)
       return {status:'DONE',code:'OK',letter:personalSteps.includes(op)?args.at(0):'A'}
     }
     const localOnly=op==='remove'&&store.get('removal')?.hostingChecked&&

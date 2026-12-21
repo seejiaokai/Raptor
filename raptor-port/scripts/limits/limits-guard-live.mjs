@@ -17,7 +17,7 @@ export function requirePolicy(io,letter) {
   need(owner&&owner.store===io.store&&owner.letter===letter,'NO_SHAPE',letter)
   return policy
 }
-const kinds=['maker','api','data','assets','content','player','signin']
+const kinds=['maker','api','data','assets','content','player','signin','relay']
 const personalHost=host=>/(^|\.)(live\.com|passport\.net|gfx\.ms)$/.test(host)
 const accounts=v=>({A:v.PA_ADMIN_OBJECT_ID,B:v.PA_MEMBER_OBJECT_ID,C:v.LT_C_OBJECT_ID})
 const approved=(mark,value)=>mark?.by==='Opus'&&Boolean(mark.date)&&mark.digest===fingerprint(value)
@@ -29,7 +29,8 @@ export function approvedList(io,first=true) {
   need(approved(marks?.vocabulary,vocabulary),'NOT_APPROVED')
   if(first) {
     need(equal(list.reads,firstReads)&&!Object.hasOwn(list,'initial')&&
-      list.hosts.every(x=>['maker','api','data','signin','assets'].includes(x.kind))&&
+      list.hosts.every(x=>['maker','api','data','signin','assets','relay'].includes(x.kind))&&
+      list.hosts.filter(x=>x.kind==='relay').length<2&&
       ['maker','api','data'].every(k=>list.hosts.filter(x=>x.kind===k).length===1),code)
     checkLook(list.fields?.look)
     need(equal(list.fields,{look:list.fields.look}),code)
@@ -54,7 +55,7 @@ export function checkClass(catalog,host,entry,first,change) {
   const has=key=>catalog[key].some(x=>x.startsWith('*.')?host.endsWith(x.slice(1)):host===x)
   need(!has('never'),'HOST')
   const {kind}=entry
-  if(kind==='data') {
+  if(['data','relay'].includes(kind)) {
     const parts=host.split('.')
     need(parts.length===4&&/^crm[0-9]*$/.test(parts[1])&&catalog.data.includes(parts.slice(2).join('.')),'HOST')
   } else if(kind==='maker') need(has('maker')||!first&&has('automation'),'HOST')
@@ -83,7 +84,12 @@ export function hostKind(io,address,change=false,first=true,personal=false) {
   }
   const v=firstSettings(io)
   if(kind==='data') need(u.origin===v.LT_ORG_URL,'BINDING_MISMATCH')
-  if(kind==='signin') need(['signin','signin-data'].includes(personal)&&!change,'INTERRUPTED')
+  if(kind==='signin') need(['signin','signin-data','prove'].includes(personal)&&!change,'INTERRUPTED')
+  if(kind==='relay') {
+    // D4323. The one extra sign-in server has the database's own name with another first label.
+    const [label,...zone]=host.split('.'),[database,...home]=new URL(v.LT_ORG_URL).hostname.split('.')
+    need(first&&personal==='prove'&&!change&&label!==database&&zone.join('.')===home.join('.'),'HOST')
+  }
   if(change) need(!first&&entry.changes===true&&['data','maker','api'].includes(kind),'HOST')
   const env=v.PA_ENVIRONMENT_ID.toLowerCase()
   const short=env.replaceAll('-','')
@@ -98,6 +104,22 @@ export function hostKind(io,address,change=false,first=true,personal=false) {
       !first&&(entry.format==='guid'&&token===env||entry.format==='compact'&&token===short),'ENVIRONMENT')
   if(entry.format==='split') need(host.startsWith(split+'.'),'ENVIRONMENT')
   return kind
+}
+// D4323. Before any window: the file's address is the approved one, and the one extra sign-in
+// server carries his own mark for its exact name. The answer stands for all that was approved.
+export function proofHosts(io) {
+  const v=firstSettings(io),list=approvedList(io),marks=io.store.get('lists')
+  const database=list.hosts.find(x=>x.kind==='data').origin
+  need(database===v.LT_ORG_URL,'ADDRESS')
+  const named=(origin,kind,personal,code)=>{
+    try {need(hostKind(io,origin+'/',false,true,personal)===kind,code)}
+    catch(e) {throw e.code==='HOSTS_CHANGED'?e:translated(e,code)}
+  }
+  named(database,'data',false,'ADDRESS')
+  const relays=list.hosts.filter(x=>x.kind==='relay'),mark=marks.relay
+  need(relays.length===1&&mark?.by==='owner'&&Boolean(mark.date)&&mark.digest===fingerprint(relays[0].origin),'NOT_APPROVED')
+  named(relays[0].origin,'relay','prove','NOT_APPROVED')
+  return fingerprint([list,mark,addressKey(io)])
 }
 
 const known=new Set(vocabulary)
@@ -240,9 +262,9 @@ function clickIds(io,url,body) {
   }
 }
 const profileCheck=need
-export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={}) {
+export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,prove=false}={}) {
   const need=(ok,code)=>profileCheck(ok,code,letter)
-  need(['observe','act'].includes(mode)&&(!first||mode==='observe'),'OBSERVE_ONLY')
+  need(['observe','act'].includes(mode)&&(!first||mode==='observe')&&(!prove||first),'OBSERVE_ONLY')
   let pending,identityRequest,confirmed,silent=true,capture,dataPage,replySeen=false
   let click,makerPage,sentAt,skewMs,signinOK=false
   const pass=fingerprint([Date.now(),Math.random(),letter])
@@ -258,7 +280,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
       (p.guard.busy?p.guard.busy()===false:mode==='observe')
   }
   function lookStart(page,actor,step) {
-    need(actor===letter&&!looking&&permitted(page),'NO_SHAPE')
+    need(!prove&&actor===letter&&!looking&&permitted(page),'NO_SHAPE')
     kept=undefined
     beforeRequired(io,letter)
     const list=approvedList(io)
@@ -309,7 +331,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
   function record(r,kind,page) {
     // Sockets come straight here. HTTP refusals count even without a stored shape.
     if(r.method==='WS') refusals++
-    if(silent||kind==='signin') return
+    if(prove||silent||kind==='signin') return
     const host=new URL(r.url).hostname
     const list=approvedList(io,first)
     if(list.hosts.some(x=>x.kind==='signin'&&new URL(x.origin).hostname===host)||
@@ -323,7 +345,139 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
     pages.set(records.at(-1),page)
     io.store.put('shapes:'+pass,records)
   }
+  // D4323. A proving policy has no other rule, from its first request to its last: the ordered
+  // sign-in exchange in the one tab, then the three identity reads in the one read tab.
+  // Each stage is taken here, before the fetch, and moved on only by its own answer.
+  // The address and the list are the ones approved at the start. unchanged() holds every send to them.
+  const settings=prove&&fingerprint(firstSettings(io)),approvals=prove&&proofHosts(io)
+  const database=prove&&firstSettings(io).LT_ORG_URL,servers=prove&&approvedList(io).hosts
+  const answers={}
+  let tab,stage='idle',stuck,awaiting,proving,reading,readUntil,asking,denied,userPages=0
+  const listed=(kind,origin)=>servers.some(x=>x.kind===kind&&x.origin===origin)
+  const shut=target=>target.isClosed()
+  // The first reason stays. Nothing passes after it, a late answer included. An answer lost
+  // because he closed the window can be noticed before the closing is.
+  function stop(code) {
+    stuck??=code
+    return new Refusal(stuck==='NO_REPLY'&&shut(tab)?'INTERRUPTED':stuck,letter)
+  }
+  function unchanged() {
+    try {
+      need(fingerprint(firstSettings(io))===settings,'BINDING_MISMATCH')
+      let now
+      try {now=proofHosts(io)} catch(e) {throw translated(e,'FIRST_LOOK_CHANGED')}
+      need(now===approvals,'FIRST_LOOK_CHANGED')
+    } catch(e) {throw stop(e instanceof Refusal?e.code:'INTERNAL')}
+  }
+  function proveCheck(req,personal) {
+    let fatal
+    try {
+      need(tab,'NO_SHAPE')
+      if(stuck) throw stop(stuck)
+      unchanged()
+      const raw=req.url(),frame=req.frame(),page=frame.page(),plain=req.method()==='GET'&&req.postData()==null
+      const top=page===tab&&frame===tab.mainFrame(),nav=top&&req.isNavigationRequest()
+      if(nav) awaiting=undefined
+      // Only a refused page of the tab itself ends the step, and only before the last answer.
+      if(nav&&stage!=='done') fatal='HOST'
+      const kind=hostKind(io,raw,false,true,personal)
+      need(['signin','relay','data'].includes(kind),'HOST')
+      if(fatal) fatal='FORM'
+      let sender
+      try {sender=new URL(page.url()).origin} catch { /* a blank page sends nothing */ }
+      const {origin,'content-type':type}=req.headers(),body=req.postData()
+      const form=kind=>nav&&req.method()==='POST'&&typeof body==='string'&&body.length>0&&
+        /^application\/x-www-form-urlencoded(?:;|$)/i.test(type)&&listed(kind,sender)&&origin===sender
+      if(kind==='signin') {
+        need(stage==='signin'&&top&&(nav||listed('signin',sender)),'HIS_CLICK')
+        return {signin:true}
+      }
+      if(kind==='relay') {
+        need(stage==='signin'&&raw===new URL(raw).origin+'/'&&form('signin'),'HIS_CLICK')
+        stage='relay'
+        return {relay:true}
+      }
+      if(stage==='done') {
+        need(!personal&&proving&&reading&&frame===reading.mainFrame()&&plain&&pending&&!pending.seen&&
+          pending.url===raw,'NOT_ON_READ_LIST')
+        need(equal(wireOf(req),pending),'REQUEST')
+        pending.seen=true
+        return {data:true}
+      }
+      need(personal==='prove'&&nav&&raw===database+'/','DEST_NOT_CONFIRMED')
+      if(plain) {
+        need(stage==='start'||stage==='again','HIS_CLICK')
+        stage=stage==='start'?'root':'last'
+      } else {
+        need(stage==='relayed'&&form('relay'),'HIS_CLICK')
+        stage='post'
+      }
+      return {signin:true,root:true}
+    } catch(e) {
+      refusals++
+      if(fatal) stop(fatal)
+      throw e
+    }
+  }
+  function proveReply(info,response) {
+    if(stuck) throw stop(stuck)
+    const status=response.status()
+    if(info.data) {
+      if(Date.now()>readUntil) throw stop('FORM')
+      const redirect=status>=300&&status<400
+      if(redirect||status===401||status===403) {
+        denied={detail:redirect?'redirect':String(status),read:asking}
+        return true
+      }
+      pending.answered=true
+      return
+    }
+    if(info.relay) {
+      if(status!==200) throw stop('FORM')
+      stage='relayed'
+      return
+    }
+    // The sign-in server's own answers are the route's to hand on or re-open.
+    if(!info.root) return
+    // One present, usable address, or none. A joined pair would read as a path of the first.
+    let next
+    if([302,303].includes(status)) {
+      const found=response.headersArray().filter(x=>x.name.toLowerCase()==='location')
+      try {
+        need(found.length===1&&found[0].value.trim(),'FORM')
+        next=new URL(found[0].value,database+'/')
+        if(next.username||next.password) next=undefined
+      } catch { /* no usable address */ }
+    }
+    const went=!next?[302,303].includes(status)?'no address':String(status):next.href===database+'/'?'root':
+      next.origin===database?'self':listed('signin',next.origin)?'signin':'elsewhere'
+    if(stage==='root') {
+      answers.root=went
+      // A kept database sign-in goes straight to the reads.
+      if(['root','self'].includes(went)) {
+        stage='done'
+        return true
+      }
+      if(went!=='signin') throw stop('ADDRESS')
+      const named=[...next.searchParams].filter(([key])=>/^(?:redirect_uri|wreply|reply_url|reply_address)$/i.test(key))
+      let reply
+      try {reply=named.length===1&&new URL(named[0][1])} catch { /* not an address */ }
+      if(!reply||!listed('relay',reply.origin)||reply.href!==reply.origin+'/') throw stop('HOST')
+      stage='signin'
+      return false
+    }
+    if(stage==='post') {
+      answers.post=went
+      stage=went==='root'?'again':'done'
+      return stage==='done'
+    }
+    if(stage!=='last') throw stop('FORM')
+    answers.again=went
+    stage='done'
+    return true
+  }
   function check(req,personal) {
+    if(prove) return proveCheck(req,personal)
     if(personal) silent=true
     beforeRequired(io,letter)
     const raw=req.url(),plain=req.method()==='GET'&&req.postData()==null
@@ -407,6 +561,52 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
     silence(){expire();silent=true;confirmed=undefined;dataPage=makerPage=undefined;replySeen=false;signinOK=false;click=undefined},
     connection(page){need(page&&mode==='act'&&!first&&!click,'HIS_CLICK');click={page,spent:false}},
     endConnection(){click=undefined},
+    // The answer names this page's first load, for lost().
+    proveStart(page) {
+      need(prove&&!tab&&page,'NO_SHAPE')
+      tab=page
+      stage='start'
+      return awaiting={}
+    },
+    settled:()=>Boolean(stuck)||stage==='done',
+    stopped() {if(stuck) throw stop(stuck)},
+    timeUp() {if(stage!=='done') stop('SIGNIN_NEEDED')},
+    proved() {
+      need(prove&&tab,'NO_SHAPE')
+      if(stuck) throw stop(stuck)
+      need(stage==='done',stage==='signin'?'SIGNIN_NEEDED':stage==='relayed'?'FORM':'NO_REPLY')
+      proving=database
+    },
+    // The route's word on a request that failed after it passed, or was never answered.
+    refused(req,code,unanswered) {
+      if(!prove||!tab||stuck||code==='UNROUTED') return
+      // He closed the window. That is not a lost answer.
+      if(shut(tab)&&(unanswered||code==='REQUEST')) return
+      if(stage==='done') {
+        if(unanswered&&pending?.seen&&pending.url===req.url()&&!shut(reading)) pending.unanswered=true
+        return
+      }
+      let nav=false
+      try {nav=req.isNavigationRequest()&&req.frame()===tab.mainFrame()} catch { /* a page with no frame yet */ }
+      if(!nav) return
+      // A changed setting or approval also fails the route's own checks. Name the change.
+      try {unchanged()} catch {return}
+      stop(unanswered?'NO_REPLY':['HOST','ENVIRONMENT','INTERRUPTED','HOSTS_CHANGED'].includes(code)?'HOST':'FORM')
+    },
+    // Each page the route opens again has its own token. The one it replaces also fails, and must not count.
+    reopened(page) {
+      if(prove&&page===tab) return awaiting={}
+    },
+    lost(page,token) {
+      if(prove&&token&&page===tab&&token===awaiting&&!shut(tab)) stop('NO_REPLY')
+    },
+    // The one record of a first look: fixed words only.
+    note(code,detail) {
+      need(prove&&/^[A-Z_]+$/.test(code)&&['absent','disabled','doubled','other',undefined].includes(detail),'NO_SHAPE')
+      const {root=null,post=null,again=null}=answers
+      io.store.put('looks:'+pass,[{letter,stage,code,detail:detail??denied?.detail??null,read:denied?.read??null,
+        root,post,again,refused:refusals}])
+    },
     signedIn:()=>signinOK,
     completed:()=>signinOK&&replySeen,
     endData(maker){
@@ -417,6 +617,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
     skew:()=>skewMs,
     outlines:()=>io.store.get('outlines:'+pass)?.length??0,
     dataSignin(page,address) {
+      need(!prove,'NO_SHAPE')
       need(silent&&address===firstSettings(io).LT_ORG_URL&&io.store.get('lookAddress')===addressKey(io),
         'DEST_NOT_CONFIRMED')
       dataPage=page
@@ -424,12 +625,13 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
     },
     resume(){silent=false},
     async outline(page) {
-      if(silent||mode!=='observe') return
+      if(prove||silent||mode!=='observe') return
       const controls=await page.locator('[role]').evaluateAll(all=>all.map(x=>({
         role:x.getAttribute('role'),label:x.getAttribute('aria-label')??x.textContent})))
       if(!silent) io.store.put('outlines:'+pass,[...(io.store.get('outlines:'+pass)??[]),outline(controls)])
     },
     async reply(info,response) {
+      if(prove) return proveReply(info,response)
       const status=response.status()
       const redirect=status>=300&&status<400
       if(info.root||info.data) {
@@ -473,19 +675,29 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
       const list=approvedList(io,first)
       need(Object.hasOwn(rows,name)&&rows[name].method==='GET'&&rows[name].host==='data'&&
         list.reads.includes(name)&&(!first||firstReads.includes(name)),'NOT_ON_READ_LIST')
-      need(confirmed,'DEST_NOT_CONFIRMED')
-      const exact=shape(name,{...slots,url:confirmed})
+      const base=prove?proving:confirmed
+      need(base,'DEST_NOT_CONFIRMED')
+      if(prove) {
+        reading??=page
+        need(page===reading,'DEST_NOT_CONFIRMED')
+        // The reads have their own end: two minutes in all, and twenty further pages of the user list.
+        readUntil??=Date.now()+(io.store.disk?120000:io.proveReadLimit??120000)
+        if(name==='systemusers') userPages++
+        need(Date.now()<=readUntil&&userPages<=21,'FORM')
+        asking=name
+      }
+      const exact=shape(name,{...slots,url:base})
       if(request.url!==exact.url) {
         const prefix=exact.url+(exact.url.includes('?')?'&':'?')+'$skiptoken='
         need(request.url.startsWith(prefix)&&/^(?:[A-Za-z0-9._~+-]|%[a-f0-9]{2})+$/i.test(request.url.slice(prefix.length)),'NOT_ON_READ_LIST')
         exact.url=request.url
       }
       need(equal(exact,request),'NOT_ON_READ_LIST')
-      need(!pending&&confirmed&&new URL(request.url).origin===confirmed&&request.method==='GET','DEST_NOT_CONFIRMED')
+      need(!pending&&new URL(request.url).origin===base&&request.method==='GET','DEST_NOT_CONFIRMED')
       pending=structuredClone(request)
       if(name==='WhoAmI') identityRequest=pending
       try {
-        if(new URL(page.url()).origin!==confirmed) {
+        if(new URL(page.url()).origin!==base) {
           need(page.url()==='about:blank'&&name==='WhoAmI','DEST_NOT_CONFIRMED')
           const response=await page.goto(request.url)
           need(pending.seen&&response?.status()===200,'FORM')
@@ -504,9 +716,16 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false}={
         },request.url)
         need(pending.seen&&answer&&(answer!==403||name==='practiceOne'),'FORM')
         return answer
+      } catch(e) {
+        if(!prove||e instanceof Refusal||shut(page)) throw e
+        need(!pending.unanswered,'NO_REPLY')
+        need(!pending.answered,'FORM')
+        throw e
       } finally {
         const expired=pending.expired
         pending=identityRequest=undefined
+        if(stuck) throw stop(stuck)
+        need(!denied,'ACCOUNT')
         if(expired) {
           const error=new Refusal('DATA_SIGNIN_NEEDED')
           error.status='STOPPED'
@@ -809,6 +1028,22 @@ const homeOf=io=>approvedList(io).hosts.find(h=>h.kind==='maker').origin+
   '/environments/'+firstSettings(io).PA_ENVIRONMENT_ID+'/home'
 export async function signPage(io,letter,data,wait) {
   const p=profile(io,letter)
+  if(data==='prove') {
+    // D4323. The step ends by itself: on the kept answer, the first refused page, a closed window or the limit.
+    const until=Date.now()+(io.store.disk?900000:io.proveLimit??900000)
+    const first=p.policy.proveStart(p.maker)
+    await p.maker.goto(firstSettings(io).LT_ORG_URL+'/').catch(()=>{p.policy.lost(p.maker,first)})
+    await wait?.(letter)
+    while(!p.policy.settled()&&p.handle.open()&&!p.guard.failed()&&Date.now()<until)
+      await new Promise(resolve=>setTimeout(resolve,100))
+    // The policy's own reason comes before anything a closed window says.
+    p.policy.stopped()
+    const tripped=p.guard.failed()
+    if(tripped) throw Object.assign(new Refusal(tripped,letter),{status:'FAILED'})
+    need(p.policy.settled()||p.handle.open(),'INTERRUPTED',letter)
+    p.policy.timeUp()
+    return p.policy.stopped()
+  }
   if(data) {
     const origin=firstSettings(io).LT_ORG_URL
     if(p.data) await p.data.close()
@@ -909,6 +1144,9 @@ export async function connectionStep(io,letter,name) {
 export function finishSign(io,letter,bound) {
   const p=profile(io,letter)
   return bound?p.guard.finishPersonal(p.maker):p.guard.leave(p.maker)
+}
+export function proveNote(io,letter,code,detail) {
+  profile(io,letter).policy.note(code,detail)
 }
 export function checkMaker(io,letter) {
   const p=profile(io,letter)

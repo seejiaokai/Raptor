@@ -16,6 +16,8 @@
 | `limits-approved.mjs` | Holds the approved fingerprints for both files that control the browser. Each part of `createGuard` has its own entry. |
 | `limits-approved.test.mjs` | Counts the parts independently and checks the text, order, line endings and refusals in both files. |
 | `astra1-fix3-456.test.mjs` | Checks that the live file's tests work with Windows line endings. |
+| `limits-first-look.test.mjs` | Checks the first look's rules without a browser: names and approvals, the order of the sign-in, every way it stops, the three reads and the note. |
+| `limits-first-look-window.test.mjs` | Runs the whole first look in a real browser against local stand-in servers and checks what arrived at each. |
 | `limits-outcome.test.mjs` | Checks which window stopped, why, and what the command reports if several things went wrong. |
 | `limits-saves.test.mjs` | Reopens temporary records to check what a trip prevented and whether an approval was spent. |
 | `fable-fix3-456.test.mjs` | Checks interrupted sign-ins, an unreadable box, and the guard's approved text and order. |
