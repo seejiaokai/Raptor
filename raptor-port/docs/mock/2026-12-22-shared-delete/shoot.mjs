@@ -199,6 +199,27 @@ try {
     await d.context.close()
   }
 
+  /* the rest of the app beside look A: the ✕ card (a copy of its own, .inped-xask) today and in look A, and a large question window */
+  if (does('app')) {
+    const e = await world(); await sign(e, 'us', 'us'); await file(e, ['Drifter', 'Hex', 'Outlaw', 'Ranger', 'Tally'])
+    await open(e); await e.page.fill('#inpEditOwnTitle', TITLE + ' 2')
+    await e.page.keyboard.press('Escape'); await e.page.locator('[data-testid=inped-escask]').waitFor(); await sleep(250)
+    const card = async n => { const b = await e.page.locator('[data-testid=inped-escask]').boundingBox(); await e.page.screenshot({ path: OUT + '/' + device + '-' + n + '.png', clip: clip(e.page, b, 14) }); console.log('pictured', n) }
+    await card('xcard-today')
+    await e.page.addStyleTag({ content: (ROOM + LOOKS.A).replaceAll('.askcard', '.inped-xask') }); await sleep(200)
+    console.log('  xcard', JSON.stringify(await e.page.evaluate(() => { const c = document.querySelector('.inped-xask').getBoundingClientRect(); return [...document.querySelectorAll('.inped-xask button')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.left - c.left), Math.round(r.width), Math.round(c.right - r.right), b.scrollWidth <= b.clientWidth] }) })))
+    await card('xcard-A')
+    await e.page.reload(); await sign(e, 'us', 'us'); await inputs(e); await e.press('#inNew'); await e.page.locator(WIN).waitFor()
+    await e.page.selectOption('#inpEditType', 'Meeting')
+    for (let i = 0; i < 24 && !(await e.page.locator('#inpEdCal [data-iso="2026-07-18"]').count()); i++) await e.press('#inpEdCal button[aria-label="Next month"]')
+    await e.press('#inpEdCal [data-iso="2026-07-18"]'); await e.press('#inpEdCal [data-iso="2026-07-18"]')
+    if (await e.page.locator('#inpEditAllday').count() && await e.page.locator('#inpEditAllday').isChecked()) await e.press('#inpEditAllday')
+    await e.page.fill('#inpEditStart', '14:00'); await e.page.fill('#inpEditEnd', '15:00'); await e.page.fill('#inpEditOwnTitle', TITLE)
+    await e.press('#inpEditSave'); await e.page.locator('[data-testid=oilconf-save]').waitFor(); await sleep(300)
+    await shot(e.page, 'oil-window', '.upconf-box')
+    await e.context.close()
+  }
+
   /* 3 — he filed it but is not in it; and a long list */
   if (does('rest')) for (const [name, who, me, words] of [
     ['new-notin', ['Drifter', 'Hex', 'Tally'], false, 'Drifter, Hex and Tally'],
