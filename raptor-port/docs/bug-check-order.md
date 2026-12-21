@@ -372,7 +372,7 @@ and host check (automation filed as `[CHECK-TOOLS-HARDEN]` (g)).
   promise cover, so a reading nobody listed is found — and every file the plan treats by its shape (add-only, one owner, never edited) as a claim the
   red team breaks with a named commit from that file's own history (8 Nov 26: four "add-only" record files were
   disproved in minutes). Where the plan under review IS a test plan (a re-test, a walk), its red team and the scenario
-  design are one round, with one brief — sent to Astra and a fresh, blind Opus (D4345), each blind to the other, as every
+  design are one round, with one brief — sent to Astra and one fresh, blind Opus (D4345; the same Opus does both, the agent's reading), each blind to the other, as every
   walk's scenario design is (D2443), and, for an important plan, to the red team's second reader as well (Sol 6.1 on
   his call, otherwise a fresh, blind Opus reader — D353, D1760, D1770); never a second scenarios-only run.
 - Offer a reader only the checks its sandbox can perform. One that cannot run anything is told so, and asked to name
@@ -413,9 +413,9 @@ A saved report's head — who read, blind to what, which commit, how long, why a
 the brief, the run command and the run log, opened at that moment; a claim not found there is left out (7 Nov 26: two
 heads written from memory were wrong on exactly the facts the reads were later compared by).
 
-**Opus sizes the coverage for this change (§7.0; owner, D607, 7 Oct 26). A short low-risk walk may be run by the
-host or by one Sonnet helper; medium and high risk always take a Sonnet walker and a fresh Opus walker (D4342); if the
-chosen pass is long, D16 requires parallel helpers, as below.**
+**Opus sizes the coverage for this change (§7.0; owner, D607, 7 Oct 26). The host may take a short look. Sonnet 5.6
+walks and alone signs off, a fresh Opus that did not build the change walking too at medium and high risk, re-walks
+included (D4342). If the chosen pass is long, D16 requires parallel helpers, as below.**
 **A long walk is FANNED OUT across parallel helpers, not walked serially (owner, D16, 21 Sep 26).** The
 helpers are Sonnet 5.6 walkers, with a fresh Opus walker too on medium and high risk (D588, D4342 — the paragraph at the end of this block), and each walks its own WORLD — its own port, its own fresh browser context, its own
 copy of the demo data — so no two share a fixture; each is handed the fixture recipe rather than left to
@@ -787,8 +787,8 @@ why and how long it should take. The tier block gives a first estimate (§0a, st
 Check later rulings against earlier fixtures and expected results. Strike invalid coverage and give walkers
 the changed cases, including any setup helper whose name no longer describes its result.
 
-- **What can be chosen:** who walks at low risk — the host or a Sonnet helper; at any risk how many walkers (a long pass is
-  fanned out, §4, D16), medium and high risk always with a Sonnet walker and a fresh Opus one (D4342); how
+- **What can be chosen:** how many walkers (a long pass is fanned out, §4, D16; who walks is D4342's: Sonnet always, a
+  fresh Opus too at medium and high risk; the host may take a short look); how
   many scenarios; which sizes are useful BEYOND the required ones (phone and desktop width always, §7.2's short screen
   where it applies, and — for a layout change to a page that fits the screen or scrolls inside itself — the narrowest
   desktop width just above the phone split and a mid width, its sideways scroll walked at the narrow one: 13 Nov 26,
