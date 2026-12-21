@@ -81,7 +81,12 @@ type Slot = 'head' | 'acts' | 'leave' | 'oil' | 'post'
 const pressedRows = {
   acts: '.bp-acts', leave: '[aria-label="Which leave"]', extra: '.bp-extra', oil: '.oil-amount', post: '.po-foot',
 }
-
+/** the first press of a way out his words were refused at (D4276), kept in the note that told him: see `setBlocked` */
+type Told = { way: WayOut; draft: ReqDraft; at: number }
+type Blocked = { at: Slot; text: string; held: boolean; told?: Told }
+/** The words row hands back a fresh object as its box is left or Enter is pressed, changed or not. Copying his words is no edit. */
+const sameDraft = (a: ReqDraft, b: ReqDraft) =>
+  a.remarks === b.remarks && a.till === b.till && a.docIds.length === b.docIds.length && a.docIds.every((id, i) => id === b.docIds[i])
 
 const PORTIONS: { portion: Portion; label: string; testid: string }[] = [
   { portion: 'full', label: 'Whole day', testid: 'sel-portion-full' },
@@ -197,8 +202,7 @@ export function SelectSheet({
   /* [LW-ARMS-PAGE-LEAVE-REST] (27 Oct 26): every armed second tap here is taken back when the Leave War leaves the screen — the
        page is kept mounted, so the question could wait across a page switch for a tap from someone who no longer knows it
        was the second (the reason the posting doors' asks are taken back too, D1102) */
-  const told = useRef<{ way: WayOut; key: string; at: number } | null>(null)
-  useEffect(() => subLwScreen(() => { if (!isLwOnScreen()) { told.current = null; setBlocked(null); setDelArmed(false); setConfirmDel(false); confirming.current = null; setNote('') } }), [])
+  useEffect(() => subLwScreen(() => { if (!isLwOnScreen()) { setBlocked(null); setDelArmed(false); setConfirmDel(false); confirming.current = null; setNote('') } }), [])
   /* POST IN, dated from the drag's first day as Post out is ([LW-DRAG-MORE-MENU], his report of 26 Oct 26) */
   const [piOpen, setPiOpen] = useState(false)
   const [piDate, setPiDate] = useState(sel.from)
@@ -219,31 +223,34 @@ export function SelectSheet({
   const [oilNote, setOilNote] = useState('')
   const [oilGiven, setOilGiven] = useState('')
   const [oilErr, setOilErr] = useState('')
-  const [blocked, setBlocked] = useState<{ at: Slot; text: string; held: boolean } | null>(null)
+  /* THE NOTE OWNS THE FIRST PRESS (D4276, D4330). "Tap ✕ again to close without saving it" is true exactly while that note
+     stands, so the press it speaks of lives in it, set and cleared by `setBlocked` alone. What takes the note away (a press
+     that runs, another note, the Leave War leaving the screen, the window going) takes the press with it; what leaves the
+     note standing (the Duration, a click in the Remarks box to copy his words, the "Discard what you typed?" card) leaves it.
+     Edited words are another `draft`, the object itself and never its text, so words typed and typed back are saved again.
+     A listener on the window's clicks once did the forgetting: it took the card's own Discard for a change of mind, and the
+     window could not be closed at all. */
+  const [blocked, setBlockedNote] = useState<Blocked | null>(null)
+  const waiting = useRef<Told | null>(null)
+  const setBlocked = (next: Blocked | null) => {
+    waiting.current = next?.told ?? null
+    setBlockedNote(next)
+  }
   const head = useRef<HTMLDivElement>(null)
-  // D4276. An intervening press cancels the second press, even on controls that
-  // leave the note in place. Holding Enter on a button is still the first press.
+  // D4276. Holding Enter on a button is still the first press.
   useEffect(() => {
-    const panel = head.current?.closest('.bidsheet')
-    const pressed = (event: Event) => {
-      if (event.target instanceof Element && !event.target.closest('[data-sheet-x]')) told.current = null
-    }
     const held = (event: KeyboardEvent) => {
-      if (told.current && event.repeat && event.key === 'Enter' && event.target instanceof Element && event.target.closest('button')) {
+      if (waiting.current && event.repeat && event.key === 'Enter' && event.target instanceof Element && event.target.closest('button')) {
         event.preventDefault()
       }
     }
-    panel?.addEventListener('click', pressed, true)
     document.addEventListener('keydown', held, true)
-    return () => {
-      panel?.removeEventListener('click', pressed, true)
-      document.removeEventListener('keydown', held, true)
-    }
+    return () => document.removeEventListener('keydown', held, true)
   }, [])
   const begin = (at?: keyof typeof pressedRows) => {
-    told.current = null
     holdRow(at ? head.current?.closest('.bidsheet')?.querySelector<HTMLElement>(pressedRows[at]) ?? null : null)
-    setBlocked(null)
+    // D4330. Without a row it is only a form being opened: his words are unchanged, so a waiting way out still stands.
+    if (at || !waiting.current) setBlocked(null)
     setOilErr('')
     setNote('')
     setConfirmDel(false)
@@ -258,13 +265,13 @@ export function SelectSheet({
       week: week && compactSpan(week, week), ...more,
     })
   }
-  const sayBlocked = (at: Slot, refusal: Refusal, more: Partial<BlockedFacts> = {}, held = false) => {
+  const sayBlocked = (at: Slot, refusal: Refusal, more: Partial<BlockedFacts> = {}, held = false, told?: Told) => {
     confirming.current = null
     setConfirmDel(false)
     setNote('')
     setOilErr('')
     const text = refusalText(at, refusal, more)
-    setBlocked({ at, text, held })
+    setBlocked({ at, text, held, ...(told ? { told } : {}) })
     return text
   }
   const blockedAt = (at: Slot) => blocked?.at === at && <BlockedNote text={blocked.text} testid="sel-blocked" />
@@ -532,7 +539,6 @@ export function SelectSheet({
   // A new drag or a squadron change cannot wait. The command's own warning was
   // held with the press, so give its reason once where it can still be seen.
   const flushWords = () => {
-    told.current = null
     const w = saveWords()
     if (w.kept === 'refused') HOOKS.toast(refusalText('head', w.refusal, { remark: unsaved() }), 'blocked')
   }
@@ -540,21 +546,23 @@ export function SelectSheet({
   const closeKeeping = (): boolean => {
     const way = leavingBy()
     if (!way) { flushWords(); onClose(); return true }
-    const key = JSON.stringify(carried())
-    const last = told.current
-    if (last && last.way === way && last.key === key) {
+    const last = waiting.current
+    if (last && last.way === way && last.draft === words) {
       if (tapClock.now() - last.at < SECOND_TAP_MS) return false
     } else {
       const w = saveWords()
       if (w.kept === 'refused') {
         holdRow(head.current)
-        told.current = { way, key, at: tapClock.now() }
-        const text = sayBlocked('head', w.refusal, { remark: unsaved(), again: way })
+        /* D4276, "He can copy his words before leaving": an open posting form steps aside, so the Remarks box stands in sight
+           under the note. What he picked in the form is kept for when he opens it again. */
+        setPoOpen(false)
+        setPiOpen(false)
+        setDelArmed(false)
+        const text = sayBlocked('head', w.refusal, { remark: unsaved(), again: way }, false, { way, draft: words, at: tapClock.now() })
         if (!isLwOnScreen() || way === 'create') HOOKS.toast(text, 'blocked')
         return false
       }
     }
-    told.current = null
     onClose()
     return true
   }
@@ -721,7 +729,7 @@ export function SelectSheet({
           )}
           {/* Matrix also retires the posting controls when the person has gone. */}
           {blockedRow('post')}
-          {nPeople === 1 && <ReqWordsRows compact value={words} onChange={w => { told.current = null; setWords(w) }} start={sel.from} end={sel.to} testPrefix="sel" who={{ personId: sel.people[0]! }} />}
+          {nPeople === 1 && <ReqWordsRows compact value={words} onChange={w => setWords(was => sameDraft(was, w) ? was : w)} start={sel.from} end={sel.to} testPrefix="sel" who={{ personId: sel.people[0]! }} />}
           {/* the note's line, directly above the Duration row (D4185) — no room kept for it, no `aria-live` (D3071) */}
           {topLine && (
             <div className="bidsheet-row bp-refnote" data-testid="sel-refnote-row">

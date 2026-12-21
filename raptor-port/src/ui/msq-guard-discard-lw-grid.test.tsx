@@ -187,6 +187,58 @@ describe('G1-6a (1) — "Selected days", a click on another day (the second chec
       } finally { clock.mockRestore(); setConflictChecker(null) }
     })
 
+  /* D4276, D4330: the app's own card over a waiting close, answered each of its ways. It once read as "he did something
+     else", so ✕ then Discard never closed the window however often he pressed. */
+  it.each(['✕', 'Escape'].flatMap(way => ['Discard', 'Keep editing', 'Escape', 'a press off the card'].map(answer => [way, answer] as const)))(
+    'D4276 D4330 %s refused, then its card answered by %s: the first press still counts', async (way, answer) => {
+      expect(setCell(P, D1, 'LL')).toBe(true)
+      selected()
+      await twoBoxes()
+      await click(tid('select-sheet')!.querySelector('.bp-grant'), 'Grant OIL')
+      await type('sel-oil-why', 'Extra shift')
+      const before = stored()
+      let attempts = 0
+      setConflictChecker(() => {
+        if (activeEnvelope()?.type !== 'lw.reqmeta') return null
+        attempts++
+        return 'conflict'
+      })
+      const clock = vi.spyOn(tapClock, 'now').mockReturnValue(0)
+      const escape = async () => { await act(async () => { fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' }) }); await settle() }
+      const go = async () => {
+        if (way === '✕') await click(tid('sel-cancel'), 'the ✕')
+        else await escape()
+        expect(card(), 'the card asks first').not.toBeNull()
+      }
+      try {
+        await go()
+        await click(tid('discard-go'), 'Discard')
+        expect([closed, attempts]).toEqual([0, 1])
+        expect(tid('sel-blocked')?.textContent).toContain('again to close without saving it.')
+        clock.mockReturnValue(600)
+        await go()
+        if (answer !== 'Discard') {
+          if (answer === 'Keep editing') await click(tid('discard-stay'), 'Keep editing')
+          else if (answer === 'Escape') await escape()
+          else {
+            /* a whole press, down to its click, which the card keeps to itself; then the next press begins, as a real one does */
+            const point = (kind: string, pointerId: number) => document.body.dispatchEvent(new PointerEvent(kind, { bubbles: true, cancelable: true, pointerId, pointerType: 'mouse', isPrimary: true }))
+            await act(async () => { point('pointerdown', 5); point('pointerup', 5); fireEvent.click(document.body, { detail: 1 }) })
+            await settle()
+            await act(async () => { point('pointerdown', 6) })
+          }
+          expect([card(), closed, attempts], 'the card gone, the window as it was').toEqual([null, 0, 1])
+          expect(tid('sel-remarks')).toHaveProperty('value', 'Family trip')
+          expect(tid('sel-blocked')?.textContent).toContain('again to close without saving it.')
+          clock.mockReturnValue(1200)
+          await go()
+        }
+        await click(tid('discard-go'), 'Discard')
+        expect([closed, attempts]).toEqual([1, 1])
+        expect(stored()).toBe(before)
+      } finally { clock.mockRestore(); setConflictChecker(null) }
+    })
+
   it('T-B11 D4274 saves to the bid and closes once before opening bidding', async () => {
     expect(setCell(P, D1, 'LL')).toBe(true)
     selected(true)

@@ -302,7 +302,7 @@ it('N15 D4276 ✕ waits, ignores a double tap and held Enter, then loses only th
   expect([bids(), history()]).toEqual(before)
 })
 
-it.each(['edit', 'edit back', 'press', 'leave page'])('N16 D4276 %s cancels the previous ✕', change => {
+it.each(['edit', 'edit back', 'leave page'])('N16 D4276 %s cancels the previous ✕', change => {
   open()
   block('lw.reqmeta')
   cross()
@@ -310,7 +310,6 @@ it.each(['edit', 'edit back', 'press', 'leave page'])('N16 D4276 %s cancels the 
   setConflictChecker(null)
   if (change.startsWith('edit')) type('Revised')
   if (change === 'edit back') type('Private')
-  if (change === 'press') click('portion-am')
   if (change === 'leave page') act(() => { lwLeft(); setLwOnScreen(true) })
   now += 600
   cross()
@@ -318,6 +317,73 @@ it.each(['edit', 'edit back', 'press', 'leave page'])('N16 D4276 %s cancels the 
   expect(bids().map(rows => rows.find(r => r.kind === 'request')?.remarks))
     .toEqual(Array(2).fill(change === 'edit' ? 'Revised' : 'Private'))
   expect(history().at(-1)).toBe('lw.reqmeta')
+})
+
+/* D4276, D4330: ONE TABLE of what he may do between the two presses of a way out. The note says the next press closes
+   without saving. Whatever leaves his words unchanged and that note standing costs no extra press; edited words, a press of
+   its own and leaving the page make the app try the save again. */
+const waysOut = {
+  '✕': () => cross(),
+  Escape: () => { fireEvent.keyDown(document, { key: 'Escape' }) },
+}
+const leaveBox = () => act(() => { el('remarks').focus(); el('cancel').focus() })
+const between: [string, 'closes unsaved' | 'saves and closes', () => void, string?][] = [
+  ['nothing', 'closes unsaved', () => {}],
+  // N16's old "press" case pinned the opposite, a fresh try at the save. His D4330 turned it over.
+  ['AM tapped by habit', 'closes unsaved', () => click('portion-am')],
+  ['the Remarks box clicked', 'closes unsaved', () => click('remarks')],
+  ['the Remarks box entered and left', 'closes unsaved', leaveBox],
+  ['his words selected and copied', 'closes unsaved', () => { fireEvent.select(el('remarks')); fireEvent.copy(el('remarks')); leaveBox() }],
+  ['Enter pressed in the Remarks box', 'closes unsaved', () => { fireEvent.keyDown(el('remarks'), { key: 'Enter' }) }],
+  ['Auto-approve switched', 'closes unsaved', () => click('approve-tick')],
+  ['Grant OIL opened', 'closes unsaved', () => click('oil')],
+  ['the ⋯ menu opened and shut', 'closes unsaved', () => { click('more'); click('more') }],
+  ['Post out opened', 'closes unsaved', () => { click('more'); click('postout') }],
+  ['Post in opened', 'closes unsaved', () => { click('more'); click('postin') }],
+  ['other words typed', 'saves and closes', () => type('Revised'), 'Revised'],
+  ['other words typed, then his own back', 'saves and closes', () => { type('Revised'); type('Private') }],
+  ['the till date turned off', 'saves and closes', () => click('till')],
+  ['Delete tapped once', 'saves and closes', () => click('delete')],
+  ['the page left and opened again', 'saves and closes', () => act(() => { lwLeft(); setLwOnScreen(true) })],
+]
+const table = (Object.keys(waysOut) as (keyof typeof waysOut)[]).flatMap(way => between.map(row => [way, ...row] as const))
+it.each(table)('D4330 %s waits; then %s: the next one %s', (way, _what, result, doIt, words = 'Private') => {
+  open()
+  const before = structuredClone([bids(), history()])
+  block('lw.reqmeta')
+  waysOut[way]()
+  expect(checkNote(headRow)).toContain('again to close without saving it.')
+  // From here the save would go through, so only the window's own memory decides.
+  setConflictChecker(null)
+  now += 600
+  doIt()
+  if (result === 'closes unsaved') expect(el('blocked').textContent).toContain('again to close without saving it.')
+  now += 600
+  waysOut[way]()
+  expect(windowUp()).toBe(false)
+  if (result === 'closes unsaved') return expect([bids(), history()]).toEqual(before)
+  expect(bids().map(rows => rows.find(r => r.kind === 'request')?.remarks)).toEqual([words, words])
+  expect(history().at(-1)).toBe('lw.reqmeta')
+})
+
+const postings = (['out', 'in'] as const).flatMap(dir => (Object.keys(waysOut) as (keyof typeof waysOut)[]).flatMap(way => [[dir, way, 'pressed'], [dir, way, 'only opened']] as const))
+it.each(postings)('D4276 Post %s, then a refused %s with the posting %s: the words stand in sight to copy', (dir, way, how) => {
+  open()
+  click('more')
+  click('post' + dir)
+  block('lw.reqmeta')
+  if (how === 'pressed') click(dir === 'out' ? 'po-confirm' : 'pi-confirm')
+  expect(screen.queryByTestId('sel-remarks')).toBeNull()
+  const before = structuredClone([bids(), history()])
+  waysOut[way]()
+  expect(checkNote(headRow)).toContain('again to close without saving it.')
+  expect(el('remarks')).toHaveProperty('value', 'Private')
+  expect(screen.queryByTestId('sel-po-title')).toBeNull()
+  now += 600
+  leaveBox()
+  waysOut[way]()
+  expect(windowUp()).toBe(false)
+  expect([bids(), history()]).toEqual(before)
 })
 
 it('N17 D4276 Escape is a new way out, holding it never counts twice', () => {
