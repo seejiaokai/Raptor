@@ -104,6 +104,8 @@ const LOOKS = {
   B: ROOM + '.askcard-btns{justify-content:flex-start}',
   C: ROOM + '.askcard-btns{flex-direction:column}',
 }
+const DARK = '.askcard{background:var(--panel,#14181d);border-color:var(--edge-2,#39424d);box-shadow:0 10px 28px rgba(0,0,0,.5)}.askcard::before{border-color:var(--edge-2,#39424d)!important}.askcard-q{font-size:13px}.askcard-sub{font-size:12px;color:var(--ink-3,#8a96a3)}'
+LOOKS.final = DARK + LOOKS.A                                                                    // his pick, 22 Dec 26 (D4346)
 async function look(page, card, l) {
   await page.evaluate(css => {
     let e = document.getElementById('mk-look'); if (!e) { e = document.createElement('style'); e.id = 'mk-look'; document.head.append(e) }
@@ -237,6 +239,35 @@ try {
     const w = await h.page.evaluate(() => { const r = document.querySelector('.sset-foot').closest('.floatwin').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height } })
     console.log('sans settings buttons', JSON.stringify(await h.page.locator('.sset-foot button').allInnerTexts()))
     await h.page.screenshot({ path: OUT + '/' + device + '-sans-settings.png', clip: clip(h.page, w, 4) }); await h.context.close()
+  }
+
+  /* THE DRAWING OF RECORD (D4346, D4347): every case in the picked look */
+  if (does('final')) {
+    const ask = async (w, name) => { await look(w.page, 'inped-delall', 'final'); await shotAsk(w.page, 'final-' + name) }
+    const many = ['Ranger', 'Diesel', 'Drifter', 'Gambit', 'Hunter', 'Outlaw', 'Piston', 'Ratchet', 'Sidewinder', 'Talisman', 'Trident', 'Wildcard']
+    await Promise.all([
+      ['member', ['Drifter', 'Hex', 'Outlaw', 'Ranger', 'Tally'], 'Drifter, Hex, Outlaw, Tally and you', true],
+      ['member-not-in-it', ['Drifter', 'Hex', 'Tally'], 'Drifter, Hex and Tally', false],
+      ['twelve', many, many.slice(1).join(', ') + ' and you', true],
+    ].map(async ([name, who, names, me]) => {
+      const w = await world(); await sign(w, 'us', 'us'); await file(w, who); await open(w)
+      await w.press('#inpEditDel'); await w.page.locator('[data-testid=inped-delall]').waitFor(); await sleep(250)
+      await propose(w.page, 'inped-delall', { names, me }); await ask(w, name)
+      if (name === 'member') {
+        await sign(w, 'ad', 'a'); await open(w); await w.press('#inpEditDel'); await w.page.locator('[data-testid=inped-delall]').waitFor(); await sleep(250)
+        await propose(w.page, 'inped-delall', { names: 'Drifter, Hex, Outlaw, Ranger and Tally', me: false }); await ask(w, 'scheduler')
+        await sign(w, 'hex', 'x'); await open(w); await w.press(w.page.locator(WIN + ' button', { hasText: 'Take me out' }))
+        await w.page.locator('[data-testid=inped-takeout-ask]').waitFor(); await sleep(250)
+        await look(w.page, 'inped-takeout-ask', 'final'); await shotAsk(w.page, 'final-take-out')
+      }
+      if (name === 'member') {                          // the ✕ card, on an input he is in (his list shows no other after a sign-in)
+        await w.page.reload(); await sign(w, 'us', 'us'); await open(w); await w.page.fill('#inpEditOwnTitle', TITLE + ' 2'); await w.page.keyboard.press('Escape')
+        await w.page.locator('[data-testid=inped-escask]').waitFor(); await w.page.addStyleTag({ content: LOOKS.final.replaceAll('.askcard', '.inped-xask') }); await sleep(250)
+        const b = await w.page.locator('[data-testid=inped-escask]').boundingBox()
+        await w.page.screenshot({ path: OUT + '/' + device + '-final-close.png', clip: clip(w.page, b, 14) }); console.log('pictured final-close')
+      }
+      await w.context.close()
+    }))
   }
 
   /* 3 — he filed it but is not in it; and a long list */
