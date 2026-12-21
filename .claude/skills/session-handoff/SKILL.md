@@ -16,8 +16,8 @@ The old wording of this file, its stories with it: `raptor-port/docs/archive/ses
 
 ## Step 1 — write this chat's block in `HANDOFF.md`, every time
 
-In a questions round, save his exact words in the project immediately after each answer. Astra writes the
-rules together at the round's end. Finish them before any handoff, before saving the chat to free room and
+In a questions round, save his exact words in the project immediately after each answer. Opus writes the
+rules together at the round's end and Astra checks them (D4344). Finish them before any handoff, before saving the chat to free room and
 before using an answer. After a sudden stop, the next chat finishes those rules first (D4172).
 
 The ONE handoff is `HANDOFF.md` at the repo root (D140): `## Now` holds one block per open chat's branch,

@@ -20,6 +20,16 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/silly-driscoll-8366f4 -->
+### CHAT 507 — MODEL C, the new model mix (D4340 to D4345), recorded and the guides brought level — written 22 Dec 26 — verify before use
+- **Where it started:** Opus 5.6 and Sonnet 5.6 came out and he asked what the mix should be. His words, the table he approved and the readings: `raptor-port/docs/superpowers/plans/2026-12-22-model-c.md`. His "Merge live and inform all chats" is his yes to the table and his "merge live" for this change.
+- **Done:** a blind rule-writing test, Opus 5.6 against Astra, a near tie (`raptor-port/docs/superpowers/briefs/2026-12-22-rule-writing-test.md`); six rulings; eleven replaced ones archived; the general page, the bug-check order and its checklist, the Codex, design, overnight, handoff and mock-up guides, `AGENTS.md` and the project guide brought level; his personal instructions file on his PC too (the old copy: `D:/raptor-work/506-writing-test/personal-claude-before.md`). Read blind by Astra and a fresh Opus, their findings fixed. Notes, rules and guides only, no app file.
+- **Told:** chats 488, 502, 504 and 505, before the merge. They were asked to leave D4340 to D4349 and the Models section alone until it is live.
+- **Left:** the twin build on the next suitable new medium-risk job (D4124); the Claude cost after 4 Jan 27; [ASTRA-BLIND-TEST] and [HIGH-RISK-ASTRA-GUIDES] to archive; the old staffing history in the order's §4 and the guide's full text to an archive ([MODEL-RULES-RIPPLE]). The Model B trial's end totals were not drawn up.
+- **For the open branches:** each brings `main` in to get Model C. Where a branch's own text still names the old mix, D4340 to D4345 win (D90).
+- **Opening line:** none — nothing to continue once it is live.
+- **Rulings:** D4340 to D4345 (How we work); D4346 to D4349 free once this merges · **Walk:** none — no app change · **Not checked:** Opus 5.6 as a builder here; whether each open chat acts on the message · **Reads owed:** none · **Next chat number:** 508 (506 was promised to two openings: check the titles) · **Model:** Opus 5.6 hosting
+<!-- /now -->
 <!-- now:claude/lucid-hertz-043843 -->
 ### CHAT 494 — the test guard on GitHub, kept for a trial, reporting only (D4303, restating D4302), and the "Not checked:" report line (D4301): pull request 1020 open, not live — written 20 Dec 26, late evening — verify before use
 - **Where it started:** he sent a Reddit comment and a newsletter (an AI hiding its faults) and asked what to improve and whether Claude had ever changed tests to pass. Found: no hidden case; three softened tests, over a dozen that could never fail, reports that claimed too much. His "go, start on the GitHub test guard and report line".
@@ -118,11 +128,11 @@ the later merge keeps both (D78).
 
 ## Next, in order
 
-**THE MODEL B TRIAL (his D3941, 12–26 Dec 26):** every chat that finishes a job that builds or fixes something in these
-two weeks — a Claude-built job as well as Astra's — adds its row to the trial's tally, so it reads the usage figures at
-the job's START as well as its end; a fault he finds in such a job's change goes in it too. What to record, and when:
-`raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md` §Who writes what, and when — open it before
-starting the job. No Astra build of the trial starts until the rules loader is live (his D3942, `[ASTRA-RULES-LOADER]`).
+**MODEL C (his D4340 to D4345, 22 Dec 26):** who builds, reads, walks and writes is on the general rulings page, §Models and
+readers; the Model B trial is over. Every chat that finishes a job that builds or fixes something still adds its row to the
+tally (each reader's and the walk's own finds, D4122; who shaped the plan, D4123), so it reads the usage figures at the job's
+START as well as its end: `raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md` §Who writes what, and when.
+The next suitable new medium-risk job is built twice, by Opus 5.6 and by Astra (D4124): the chat that meets it says so.
 
 **HIS ORDER OF WORK (D2086, 16 Nov 26, changed 17 Nov 26 by D2186–D2188):** the multi-squadron and detachment design (answered whole, chat 104) → its BUILD now, in batches, before the database step, each batch's agreed design and mock-up shown to him first (`[MULTI-SQN-DESIGN]`; D2187, D2188) → the Tracker expansion with the Tracker's small fixes. Caps and ops limits (`[CAPS-OPS-LIMITS]`) PAUSED until he calls for it (D2186).
 
