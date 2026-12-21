@@ -43,7 +43,7 @@ import { CURWEEK } from '../engine/waves'
 import { PEOPLE } from '../engine/people'
 import { homeUnitOf, rosterToday } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
-import { isOD, dateOrd, INPUTS, inpLabel, inpKindTag, isFly, isLeave, titleOf, toOf, isSansAvail, sansLetters, idsOf, leadOf, namedOf, placeholderOf, remarksTyped, tillShown, tillTurned } from '../engine/inputs'
+import { isOD, dateOrd, inputUnitOf, INPUTS, inpLabel, inpKindTag, isFly, isLeave, titleOf, toOf, isSansAvail, sansLetters, idsOf, leadOf, namedOf, placeholderOf, remarksTyped, tillShown, tillTurned } from '../engine/inputs'
 import { parseVerId, dayIso } from '../engine/verid'
 import { qualColsOf } from '../engine/qualcols'
 import { actorIsAdmin, lwUnitNow } from './perms'
@@ -134,7 +134,12 @@ function inputLines(c: Change, env: CommitEnvelope, warCmd: boolean, wordsOnly =
   /* …and, for one record of a SHARED input, its group id: the changes window files the men of one filing under one
      item (D663) — a line each is still written, "To go out" finding a line by its man */
   const grp = (a || b || {}).grp
-  const at = (extra: any = {}) => ({ iid, sect: 'abs', sub: String(leadOf(a || b || {}) || ''), itype: String((a || b || {}).type || ''), ...(inpKindTag(a || b) ? { iname: inpLabel(a || b) } : {}), ...(grp ? { grp: String(grp) } : {}), ...extra })
+  /* WHOSE HISTORY IT IS, where the input names no person (ALL AVAIL, ALL): the input's own squadron (inputUnitOf). The
+     history's writer files a line by its man's home, and a placeholder has none, so it answered 142 for every one: 149's
+     ALL AVAIL duty, its OIL answer, their Undo and Redo were told in 142's history and missing from 149's. A line about one
+     person put in or taken out (its own `sub`) stays with that person's squadron. */
+  const nobody = !namedOf(a || b).length ? inputUnitOf(a || b) : null
+  const at = (extra: any = {}) => ({ iid, sect: 'abs', sub: String(leadOf(a || b || {}) || ''), itype: String((a || b || {}).type || ''), ...(inpKindTag(a || b) ? { iname: inpLabel(a || b) } : {}), ...(grp ? { grp: String(grp) } : {}), ...(nobody && !extra.sub ? { unit: nobody } : {}), ...extra })
   /* whether it is on the programme is read as the week on screen now shows it: since [DB-READINESS] phase 6 (c) a request's
      row is worked out AFTER its command (state/holderbase.ts, phase 8), so its `acc` in the envelope is the one it had
      before — this line is written at phase 9, after the working-out (Fable's round-3 F4.3) */
