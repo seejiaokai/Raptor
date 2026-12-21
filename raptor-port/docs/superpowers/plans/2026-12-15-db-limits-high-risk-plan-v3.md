@@ -163,11 +163,11 @@ The first approval is made in three stages; what he typed and what Microsoft's r
   and C's email on the admin's domain; `LT_C_MAIL` ≠ `LT_C_SIGNIN` (D4034); `LT_ORG_URL` https, host only. The five base
   values' digest must equal its pin (written on first run).
 - **Stage 1 — `establish` (read-only, in the test admin's signed-in profile; needs no binding).** The guard, allowing
-  reads only, opens the test environment's maker page and reads Microsoft's own session details **[changed by D4160, D4180: see §13.4 step 2]**. The tenant, the
+  reads only, opens the test environment's maker page and reads Microsoft's own session details **[changed by D4323: see §13.4 step 2]**. The tenant, the
   environment and the account's directory id must equal the private file's existing values. Nothing else may run yet.
   At the sitting this is **the first look** (§13.4, B1): it needs no binding and no approved shape of the ordinary
   kind — only the first-look list, approved before the sitting — and until the maker side's own record has given the
-  database's address **[changed by D4160, D4180: see §13.4 step 2]**, equal to `LT_ORG_URL`, no request goes to the database's host at all (`DEST_NOT_CONFIRMED`).
+  database's address **[changed by D4323: see §13.4 step 2]**, equal to `LT_ORG_URL`, no request goes to the database's host at all (`DEST_NOT_CONFIRMED`).
   **It starts from nothing (round 3, item 2):**
   - *a limited settings check, `parseFirstLook`.* The third user does not exist yet, so the committed
     `parseLimitsPrivate` — which needs C's directory id, sign-in name and email — would stop the first look before
@@ -193,7 +193,7 @@ The first approval is made in three stages; what he typed and what Microsoft's r
 
 ### 2.2 The three accounts, bound and paired (A5, A13, N4)
 
-- **`bind-accounts` (read-only, stage 2):** in each profile, session details **[changed by D4160, D4180: see §13.4 step 2]** give that profile's tenant and directory
+- **`bind-accounts` (read-only, stage 2):** in each profile, session details **[changed by D4323: see §13.4 step 2]** give that profile's tenant and directory
   id; in the admin's profile, a read of the database's own user list gives, per directory id, the database user id,
   sign-in name and email. Directory ids, sign-in names and C's email must agree with the private file; **the three
   database user ids are obtained from that list, not typed**. The list gives sign-in name and email as two separate
@@ -391,7 +391,7 @@ work account is registered on this PC, D4051).
   made. Any other table, account, row or contents is aborted. Direct-door probes stay reads. Nothing else.
 - **`operate(page, operation, target, fn)`** is the only way to click, type or press. Before: the address's environment
   is the bound one (in the path, never a query, never "Default-"); the account control and session details name this
-  profile's bound account **[changed by D4160, D4180: see §13.4 step 2]**; no sign-in host, new window or interruption since the last full check; for an existing thing,
+  profile's bound account **[changed by D4323: see §13.4 step 2]**; no sign-in host, new window or interruption since the last full check; for an existing thing,
   **the selected object's id is the ledger's id for the declared target**; for a new thing, its name is on the approved
   names list; the surface is not one of his clicks (sign-in, consent, connection approval, trial extension, licence).
   After: the address again; the ledger entry written from Microsoft's reply.
@@ -1096,7 +1096,7 @@ All values made up; stand-ins for the tool, the kit's program, the browser and t
 | P7 | recording | a picture or trace asked for on a sign-in or approval screen; a request logged with a field off the evidence list (a cookie, a whole address, a body) | recorded → refused / throws |
 | P8 | sign-in material (N9) | a made-up one-time code planted in a sign-in address, in a redirect's next address, in the return page's address and in a reply | **the strip-the-headers logger keeps it** → found in no retained file: nothing was recorded from the first sign-in hop until the account check passed |
 | D1 | wrong environment | in the address path; only in the query; "Default-"; **inside the body of an otherwise acceptable request** | change sent → refused, `fn` never called / aborted |
-| D2 | wrong account | account control or session details naming another; unreadable **[changed by D4160, D4180: see §13.4 step 2]** | goes on → refused |
+| D2 | wrong account | account control or session details naming another; unreadable **[changed by D4323: see §13.4 step 2]** | goes on → refused |
 | D3 | interruption | a sign-in host visited, a new window, a reload since the last full check | goes on → refused until rechecked |
 | D4 | his clicks | a consent, a connection "sign in" or "create", the trial extension | clicked → refused, with the words to tell him |
 | D5 | the selected object | **an approved name declared while the selected row's id is another thing's**; a delete of something off the ledger | change sent → refused |
@@ -1179,7 +1179,7 @@ least, in practice the next day. The agent names every page and what it shows ne
 1. He signs in to the test admin's browser profile. *(The agent: **the first look** (§13.4, B1) — the maker page,
    then the database's address confirmed, then the identity reads; reads from the first-look list only, on the
    limited settings check — the third user's values are not needed yet (§2.1). It takes no before-record. If the
-   maker page asks for the environment's record in another form than the one approved **[changed by D4160, D4180: see §13.4 step 2]**, the first look stops
+   maker page asks for the environment's record in another form than the one approved **[changed by D4323: see §13.4 step 2]**, the first look stops
    there: steps 2 and 3 are still done, and step 4 onward waits for another day.)*
 2. He makes the third user — no admin role; Power Apps Premium and Microsoft 365 Business Basic (free seats, D4027) —
    and does its first sign-in and two-step set-up in a private window, **at Microsoft's general sign-in page the
@@ -1241,7 +1241,7 @@ Premium to about 8 Feb 27. A try out of time is *not tested*, never dropped (D17
 | 6. The database's address in the built files | The builder and the Opus chat first | Publishing stays stopped (§2.3) while they look for a way to keep it out; if there is none, he is told exactly who could fetch it and decides |
 | 7. The route for roles, flows and removal (§13.3) | **Him — Question R, put 15 Dec** | **Clicking:** the agent clicks Microsoft's maker pages — the default, what D4041's question described, and the question's own B. **The documented interface:** the agent uses the database's documented interface from his signed-in test admin's browser — same account, same browser, no new sign-in — the question's own A. The documented route stays closed until the Opus chat records his answer on the route gate file, **his literal answer beside the method in words, the two agreeing** (§13.3); under clicking part two holds more short read stops (§8, 6c). Neither route takes over from the other by itself |
 | 8. Who carries out a removal that has only a manual procedure (§13.4, H2) | **Him, told before part two** | The agent wherever a read step exists; where its capture cannot be resolved or read, he does, by a card — at most the first thing of a kind for things made one at a time: under the documented route the app, its sharing or a connection; under the clicking route also a role or a flow. **The kit's batch is the exception (§4.4): under the clicking route, up to all three tables, the solution and the publisher.** A new possible ask of him, so said, not assumed |
-| 9. Whether the maker page asks for the environment's record in the published form (§13.4 step 2) **[changed by D4160, D4180: see §13.4 step 2]** | Seen only at the sitting; the Opus chat settles what follows | **Left open by round 3, and cannot be closed offline.** If it does, the first look runs. If not: `FIRST_LOOK_FORM`, nothing sent, the corrected read row read by 6a's four readers, and part one goes on another day from his step 4 |
+| 9. Whether the maker page asks for the environment's record in the published form (§13.4 step 2) **[changed by D4323: see §13.4 step 2]** | Seen only at the sitting; the Opus chat settles what follows | **Left open by round 3, and cannot be closed offline.** If it does, the first look runs. If not: `FIRST_LOOK_FORM`, nothing sent, the corrected read row read by 6a's four readers, and part one goes on another day from his step 4 |
 
 The first-run questions below are technical: evidence from the real tools settles them. One becomes his only if
 answering it needs wider access or a change to a permission he gave.
@@ -1261,7 +1261,7 @@ answering it needs wider access or a change to a permission he gave.
 | Does the code-app library pass a chosen id (C2)? | No → that route "unavailable" |
 | Do Microsoft's real answers have the documented form (§13.3)? | No → STOPPED `FORM`; the correction is a 6b row, read before use |
 | The documented route only: does the database take a change from the admin's signed-in page at its own address? | No → STOPPED (`ROUTE_NO_SWITCH`); nothing changes route by itself. The Opus chat may declare, on record, a retry of that one operation by clicking — the half-made state checked by a fresh inventory first, the page's control captured, its row read as a 6c part — and only then is it run (round 3, item 1) |
-| Does the maker page ask for the environment's record in the form approved for the first look? **[changed by D4160, D4180: see §13.4 step 2]** | No → `FIRST_LOOK_FORM`, refused unsent; the first look stops and part one goes on another day (§12, 9) |
+| Does the maker page ask for the environment's record in the form approved for the first look? **[changed by D4323: see §13.4 step 2]** | No → `FIRST_LOOK_FORM`, refused unsent; the first look stops and part one goes on another day (§12, 9) |
 | Do the callers' own database connections exist for an app-started flow (§6)? | No → recorded as a limit; the data flow is not run on the admin's connection; the Opus chat's call |
 | The clicking route: can a page's control be captured, resolved and proved (§13.3)? | No → that operation is not done: STOPPED, the Opus chat's call. Never the documented route without his recorded answer |
 | Do Microsoft's pages load with only the listed hosts? | No → the host is recorded by class; the Opus chat approves it or the page is not used |
@@ -1333,13 +1333,13 @@ stay untouched; the few helper lines the build step needs are copied, as §1 say
 | `refuse` | The private refusal list | P6 |
 | `locate`, `run`, `discover`, `env` | Microsoft's tool, found and run as the hosting script does (its runner by import); Microsoft's public sign-in discovery; settings built from an allow-list. The add commands' words come from the installed tool's own help, read offline and pinned by a fixture | S1, S2, S9, S14 |
 | `build` | The harness's build, run in the staging folder at the approved commit, fetching nothing, its settings from an allow-list | S11, S14, `ADDRESS_IN_BUILD` |
-| `firstLook` | The first-look list, approved by the Opus chat before the sitting (its digest in the lists record, never in the pins): in A's profile, in a fixed order **[changed by D4160, D4180: see §13.4 step 2]** — the maker page's session details; the maker side's own record of the environment, which gives the database's address — both by **the initial maker reads**, rows approved beforehand (§13.3); only then the database's identity answers at that address. Its settings come from `parseFirstLook` (§2.1). Needs no binding and no value of the third user's; passes nothing off its list; takes no before-record | stage 1, B8 |
+| `firstLook` | The first-look list, approved by the Opus chat before the sitting (its digest in the lists record, never in the pins): in A's profile, in a fixed order **[changed by D4323: see §13.4 step 2]** — the maker page's session details; the maker side's own record of the environment, which gives the database's address — both by **the initial maker reads**, rows approved beforehand (§13.3); only then the database's identity answers at that address. Its settings come from `parseFirstLook` (§2.1). Needs no binding and no value of the third user's; passes nothing off its list; takes no before-record | stage 1, B8 |
 | `beforeRecord` | The database's own user list, read once in A's profile at his step 4 — a first-look-list read, the complete settings present, C not yet added; written once | D19 |
 | `abandonLocal`, `madeHere`, `owed` | The local *made here* list of profile folders, written before each profile's first sign-in; the private console record for the folder's place; the ledger, copied into the *owed* record. No binding, no inventory, no request to Microsoft | P10, P11 |
 | `requestStates` | The browser's own list of requests set beside the guard's record of each: refused, confirmed, uncertain (§2.4) | D13, D19 |
-| `session(letter)` | In that profile: the database's own identity answers — at the bound address, or before the binding at the address the first look confirmed — and for A the maker side's own record of the environment **[changed by D4160, D4180: see §13.4 step 2]**. The two must agree with each other and with the private file | stages 1–2, B1, B5, B6 |
+| `session(letter)` | In that profile: the database's own identity answers — at the bound address, or before the binding at the address the first look confirmed — and for A the maker side's own record of the environment **[changed by D4323: see §13.4 step 2]**. The two must agree with each other and with the private file | stages 1–2, B1, B5, B6 |
 | `databaseUsers` | The database's own user list, every page followed | B3, B6 |
-| `observe(page)` | That page's account control and session details **[changed by D4160, D4180: see §13.4 step 2]**, with a fresh identity answer; a page without them is read-only to the guard | D2, D3, D8 |
+| `observe(page)` | That page's account control and session details **[changed by D4323: see §13.4 step 2]**, with a fresh identity answer; a page without them is read-only to the guard | D2, D3, D8 |
 | `outside(letter)`, `proof` | The guard's own identity read in that profile and the app's id from the player's address; for `proof` also the page's commit mark and its "pin matched" | B4, `verify` |
 | `apps`, `list`, `inventoryNow` | The database's own lists (tables, solutions, publishers, roles, flows with state, plug-ins); apps, connections and sharing from the maker side's own lists | S4, S5, S17, K10–K12, K23, K28, D12 |
 | `readTables` | The database's own table definitions | T4, T7 |
@@ -1412,7 +1412,7 @@ the builder checks each again, and a wrong one fails closed at the form check:
   §6's first-save rule is what protects.
 
 **Group 2 — seen only on Microsoft's pages, so observed:** the hosts the pages use; the page's account control and
-session details; the maker side's record of the environment **[changed by D4160, D4180: see §13.4 step 2]**; the apps, connections and sharing lists; **the
+session details; the maker side's record of the environment **[changed by D4323: see §13.4 step 2]**; the apps, connections and sharing lists; **the
 harness's own saves as the player sends them**; who may start a flow, and starting one; deleting the app, its
 sharing or a connection, unless the tool's own help offers a command; and, **under the clicking route, the maker pages' own
 controls for roles, flows and removal.**
@@ -1484,7 +1484,7 @@ anything that could change) and leaves a shape record. A row is one of these kin
   of kind maker, player, content or assets: no body, no environment named but the confirmed one.
 - **an initial maker read — on the first-look list only (round 3, item 2).** The first look needs the maker
   side's record of the environment before anything has been observed, and v3.1 allowed that kind of read only
-  after 6b. So the few reads the maker page makes for its session details and for that record **[changed by D4160, D4180: see §13.4 step 2]** are written
+  after 6b. So the few reads the maker page makes for its session details and for that record **[changed by D4323: see §13.4 step 2]** are written
   beforehand as exact rows — method, host kind, the address's words, the environment's id as its one slot — from
   Microsoft's published description of that read, each with its evidence mark, approved by the Opus chat with the
   first-look list and read by 6a's four readers. The page's own request passes only if it matches one exactly; our
@@ -1523,16 +1523,19 @@ pressed — `operate` refuses, and a page is opened by its address only. **Captu
 2. **The first look (B1) — after his step 1, in A's profile, in this order, each a row of the first-look list.**
    It starts from empty records and from the limited settings check (§2.1): the third user does not exist yet.
    His sign-in is left by the limited leave check (§2.4). Then:
+   **REPLACED for the first look by his D4323 (21 Dec 26, chat 502):** no maker page and no Session details box. He copies the
+   database's address into the private file himself; the test opens it, he signs in, and the database's own tenant,
+   environment and signed-in user must match the private file, or it stops (§13.7). Steps a and b are kept as history.
    a. the test environment's maker page, its address built from the private file: its session details give the
       tenant, the environment and the admin's directory id — each must equal the private file's (stage 1);
-      **— to be changed before the sitting, his D4160 (16 Dec 26, chat 427):** Microsoft shows these ids only in its
+      **— as ruled 16 Dec 26 (D4160, chat 427), replaced by D4323:** Microsoft shows these ids only in its
       Session details box, opened from the Settings gear, and the account control shows a name, not an id; as built,
       the first look reads them off the page with nothing pressed and would stop here. The fix: one declared,
       look-only step — Settings, then Session details — the ids read there by their labels, and the account checked
       against the database's own answer instead of the account control; only approved reads leave the browser, every
       other stop unchanged; designed by a fresh Fable helper, built by Astra, read under the high-risk rule;
    b. the maker side's own record of that environment gives the database's address — it must equal `LT_ORG_URL`.
-      **— changed by his D4180 (16 Dec 26, chat 427):** the address is read from the same Session details box's
+      **— as ruled 16 Dec 26 (D4180, chat 427), replaced by D4323:** the address is read from the same Session details box's
       "Instance url" line, by its label, not from a background read of the environment's record, which leaves the
       first look; until it matches, every request to the database's host stays aborted; later checks unchanged.
       **Until this passes, every request to the database's host is aborted** (`DEST_NOT_CONFIRMED`);
@@ -1710,9 +1713,7 @@ P9–P11, D13–D16, D19–D21, D24; 6a.2 — S16 again, S18–S21, B7, D17, D18
 
 **The two small faults left, his D4320 (20 Dec 26):** For the database limits test's first look only, leave both faults, still reviewing every smaller fault before making or deleting anything (D4310). Rarely, the second line of a failure names the wrong window (he still stops and tells the agent, and nothing is saved), or he closes one window just as another still open has trouble of its own and only his close shows (one more run shows the trouble if real).
 
-**The two missing servers, his D4321 (21 Dec 26):** For the database limits test's first look only, Astra may add just the two Microsoft servers the Power Apps page loads its own program from to the safety stop's approved list to fetch page files only, with no sending to them or other changes. Permission ends once Astra builds the change and all four readers check it, and if another server is missing after he signs in, the test may stop there and he is asked again.
-
-**The recording of the real page, his D4322 (21 Dec 26):** For the database limits test's first look only, after a fresh reader checks the recorder, he alone clicks in a fresh window with the safety stop off, signs in to Microsoft as test admin and opens Session details. The recorder clicks nothing and notes only servers and request types, keeping no values, passwords or page contents. Permission ends with the recording, then a fresh Fable redesigns from it, he sees the safety stop changes before Astra builds with both missing servers, and all four readers check once (D4310 and D4321 stand).
+**How the first look proves the database, his D4323 (21 Dec 26):** For the database limits test's first look only, he copies the address beside Instance url in Microsoft's Session details into his private file. The test opens it for his test admin sign-in. A wrong address would be opened before the test noticed. It stops unless the database's own reply matches the file's Microsoft account, environment and signed-in user. It changes nothing, opens no Power Apps page, uses no clipboard and adds neither of the Power Apps page's servers. Only approved reads leave the browser. Other safety stops, later checks and the high-risk rule stand. A fresh Fable designs it. Any missing server needs his yes. Before Astra builds, he sees the safety stop changes and is asked to approve the extra Microsoft sign-in server and record a short fresh sign-in. All four readers then check the build once. (It replaces D4160, D4180, D4321 and D4322; the real page was recorded once that day.)
 
 **The final check after Order 6a.15 (his D4145, 16 Dec 26):** For the database limits test's final check after Order 6a.15 only, each of two fresh Astra seats checks only that each fix is right and broke nothing, fresh security Opus checks only that no fix weakened a safety stop, Fable stands down, no one hunts new faults, results list misses as known limits of a practice test and D4126 otherwise stands.
 
