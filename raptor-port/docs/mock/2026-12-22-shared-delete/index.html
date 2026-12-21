@@ -24,6 +24,8 @@ article p{margin-top:10px;color:#dae3ed}
 section{margin-top:16px;padding:14px 12px;border:1px solid #414c58;border-radius:12px;background:#11171e}
 section.a{background:#10242c;border-color:#377986}
 h3{font-size:1.06rem}
+.also{margin-top:24px}
+article.new{border-color:#66daf2}
 .tag{display:inline-block;margin-bottom:8px;padding:2px 10px;border-radius:99px;font-size:.84rem;font-weight:650;background:#66daf2;color:#0b1b24}
 .tag.no{background:#2b3540;color:var(--sub)}
 figure{margin:14px auto 0;max-width:440px}
@@ -43,7 +45,7 @@ dialog img{margin:auto;max-width:100%;height:auto}
 </style></head><body><main>
 <h1>Deleting a shared input</h1>
 <nav aria-label="Look at now"><h2>Look at now</h2>
-<a href="#q1"><b>1</b> · Is this the warning you want? <em>I’d build it as shown.</em></a>
+<a href="#q1"><b>1 · New</b> · Which layout for the warning? <em>I’d pick A · Buttons fill the row.</em></a>
 <a href="#q2"><b>2</b> · Which schedulers should the bell tell? <em>I’d pick A · Every scheduler in the squadron.</em></a>
 <a href="#q3"><b>3</b> · Should a scheduler see the names too? <em>I’d pick A · Yes.</em></a>
 </nav>
@@ -55,19 +57,29 @@ dialog img{margin:auto;max-width:100%;height:auto}
 <figure><button class="pic" type="button"><img src="img/phone-today-locked.png" width="1134" height="504" alt="The window's foot today: Take me out, a line saying to ask an admin, Close. There is no Delete."></button><figcaption>Today, after Saber adds Outlaw: Ranger has no Delete and is told to ask an admin.</figcaption></figure>
 </div></article>
 
-<article id="q1"><h2><span>Question 1 ·</span> Is this the warning you want?</h2>
-<p>The brief is called off. Ranger presses Delete after Saber has added Outlaw.</p>
-<section class="a"><span class="tag">Will build</span><h3>The warning names everyone it takes out</h3>
-<figure><button class="pic" type="button"><img src="img/phone-new-five.png" width="1134" height="576" alt="The new card: Delete this input for all 5 people? Drifter, Hex, Outlaw, Tally and you. Delete, Take only me out, Keep"></button><figcaption>On your phone.</figcaption></figure>
-<ul><li>New: the line of names, and the “Take only me out” button.</li>
-<li>Ranger can delete the input again, even after Saber has added someone.</li>
-<li>“Take only me out” leaves the brief in place for the other four.</li></ul>
+<article id="q1" class="new"><h2><span>Question 1 · New ·</span> Which layout for the warning?</h2>
+<p>The brief is called off. Ranger presses Delete after Saber has added Outlaw. You said everything looked pushed too far right, so here are three new layouts. The words and the buttons’ jobs are the same in all three.</p>
+<figure><button class="pic" type="button"><img src="img/phone-new-five.png" width="1134" height="576" alt="The first drawing: the words start at the left and the three buttons sit against the right"></button><figcaption>The first drawing: the words start at the left, but the buttons are pushed to the right.</figcaption></figure>
+<section class="a"><span class="tag">Will build</span><h3>A · Buttons fill the row (recommended)</h3>
+<p>The words and buttons start at the same left edge, and the buttons fill the row to the right edge. Three buttons get a little wider. Two buttons share the row equally, so they get much wider. None get taller.</p>
+<figure><button class="pic" type="button"><img src="img/phone-look-A.png" width="1134" height="594" alt="Layout A on a phone: Delete, Take only me out and Keep fill the row under the words"></button><figcaption>On your phone.</figcaption></figure>
 <div class="pair">
-<figure><button class="pic" type="button"><img src="img/phone-new-notin.png" width="1134" height="576" alt="Delete this input for all 3 people? Drifter, Hex and Tally. Delete, Keep"></button><figcaption>If Ranger filed it for others and isn’t in it, there’s no “Take only me out”.</figcaption></figure>
-<figure><button class="pic" type="button"><img src="img/phone-new-many.png" width="1134" height="669" alt="Delete this input for all 12 people? with eleven callsigns and you, on three lines"></button><figcaption>Twelve names still fit on a phone.</figcaption></figure>
-<figure><button class="pic" type="button"><img src="img/desktop-new-five.png" width="1075" height="460" alt="The same new card on a desktop"></button><figcaption>The same warning on your PC.</figcaption></figure>
+<figure><button class="pic" type="button"><img src="img/desktop-look-A.png" width="1075" height="475" alt="Layout A on a PC"></button><figcaption>On your PC.</figcaption></figure>
+<figure><button class="pic" type="button"><img src="img/phone-new-many.png" width="1134" height="639" alt="Layout A with twelve names on two lines"></button><figcaption>With twelve names.</figcaption></figure>
+<figure><button class="pic" type="button"><img src="img/phone-new-notin.png" width="1134" height="594" alt="Layout A with two buttons: Delete and Keep, the same width"></button><figcaption>If Ranger filed it for others and isn’t in it, there’s no “Take only me out”.</figcaption></figure>
 </div></section>
-<p><b>Answer:</b> yes, or tell me what to change.</p></article>
+<section><span class="tag no">Not built</span><h3>B · Buttons start at the left</h3>
+<p>The buttons keep today’s size. The empty space moves to the right.</p>
+<figure><button class="pic" type="button"><img src="img/phone-look-B.png" width="1134" height="594" alt="Layout B: the three buttons start under the words, with a gap at the right"></button></figure></section>
+<section><span class="tag no">Not built</span><h3>C · One button on each line</h3>
+<p>The widest buttons to tap, but the card is nearly twice as tall and covers more of what’s underneath.</p>
+<figure><button class="pic" type="button"><img src="img/phone-look-C.png" width="1134" height="906" alt="Layout C: Delete, Take only me out and Keep, each on its own line"></button></figure></section>
+<h3 class="also">The app’s other small question cards would use whichever layout you choose</h3>
+<p>Their buttons are also pushed to the right today. Here’s how layout A would look when Hex takes themselves out of the brief:</p>
+<div class="pair">
+<figure><button class="pic" type="button"><img src="img/phone-other-today.png" width="1134" height="645" alt="Today: Take yourself out of this input? Take me out and Stay in sit against the right"></button><figcaption>Today.</figcaption></figure>
+<figure><button class="pic" type="button"><img src="img/phone-other-A.png" width="1134" height="666" alt="With layout A: Take me out and Stay in fill the row, the same width"></button><figcaption>With layout A.</figcaption></figure>
+</div></article>
 
 <article id="q2"><h2><span>Question 2 ·</span> Which schedulers should the bell tell?</h2>
 <p>Ranger has just pressed Delete, and the brief is gone for all five people. Today the other four are told. A scheduler hears nothing unless they are in the input or filed it.</p>
@@ -82,7 +94,7 @@ dialog img{margin:auto;max-width:100%;height:auto}
 <p>The brief is called off, but this time Saber presses Delete instead of Ranger. Saber isn’t one of the five.</p>
 <section class="a"><span class="tag">Will build</span><h3>A · Yes, show the names (recommended)</h3>
 <p>Saber sees who loses the brief before deleting it.</p>
-<figure><button class="pic" type="button"><img src="img/phone-new-scheduler.png" width="1134" height="576" alt="Saber's card: Delete this input for all 5 people? Drifter, Hex, Outlaw, Ranger and Tally. Delete, Keep"></button></figure></section>
+<figure><button class="pic" type="button"><img src="img/phone-new-scheduler.png" width="1134" height="594" alt="Saber's card: Delete this input for all 5 people? Drifter, Hex, Outlaw, Ranger and Tally. Delete, Keep"></button></figure></section>
 <section><span class="tag no">Not built</span><h3>B · No, only the number, as today</h3>
 <figure><button class="pic" type="button"><img src="img/phone-today-scheduler.png" width="1134" height="510" alt="Saber's card today: Delete this input for all 5 people? Delete, Keep"></button></figure></section></article>
 

@@ -96,6 +96,27 @@ const clip = (page, b, m = 10) => { const v = page.viewportSize(), x = Math.max(
 
 /* THE PROPOSAL, on the app's own card: its own second line (.askcard-sub, as other cards use) names everyone; "Take only
    me out" is the app's own plain button beside Delete and Keep. Nothing of the card is restyled. */
+/* THE LOOKS (his 22 Dec 26: "seems like everything is pushed too far right"): the words and the buttons share both edges (A),
+   the buttons start under the words at their size today (B), or one answer a line (C). */
+const ROOM = '.askcard{width:min(320px,calc(100vw - 16px));padding:14px;gap:13px}.askcard-sub{margin-top:-8px}'
+const LOOKS = {
+  A: ROOM + '.askcard-btns .abtn{flex:1 1 auto;padding-inline:10px}.askcard-btns:not(:has(> :nth-child(3))) .abtn{flex-basis:0}',
+  B: ROOM + '.askcard-btns{justify-content:flex-start}',
+  C: ROOM + '.askcard-btns{flex-direction:column}',
+}
+async function look(page, card, l) {
+  await page.evaluate(css => {
+    let e = document.getElementById('mk-look'); if (!e) { e = document.createElement('style'); e.id = 'mk-look'; document.head.append(e) }
+    e.textContent = css; window.dispatchEvent(new Event('resize'))
+  }, LOOKS[l])
+  await sleep(250)
+  const m = await page.evaluate(c => {
+    const k = document.querySelector('[data-testid="' + c + '"]'), r = k.getBoundingClientRect(), q = k.querySelector('.askcard-q').getBoundingClientRect()
+    const b = [...k.querySelectorAll('button')].map(x => x.getBoundingClientRect())
+    return { words: Math.round(q.left - r.left), first: Math.round(b[0].left - r.left), right: Math.round(r.right - b.at(-1).right), sizes: b.map(x => Math.round(x.width) + 'x' + Math.round(x.height)), card: Math.round(r.width) + 'x' + Math.round(r.height), on: r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, fits: b.every(x => x.right <= r.right - 8) }
+  }, card)
+  console.log('  look', l, JSON.stringify(m)); assert.ok(m.on && m.fits, 'the look holds its buttons on the screen')
+}
 async function propose(page, card, { names, me }) {
   await page.evaluate(({ card, names, me }) => {
     const c = document.querySelector(`[data-testid="${card}"]`)
@@ -133,7 +154,7 @@ try {
   await open(a); await a.press('#inpEditDel'); await a.page.locator('[data-testid=inped-delall]').waitFor(); await sleep(250)
   await shotAsk(a.page, 'today-scheduler')
   await propose(a.page, 'inped-delall', { names: 'Drifter, Hex, Outlaw, Ranger and Tally', me: false })
-  await shotAsk(a.page, 'new-scheduler')
+  await look(a.page, 'inped-delall', 'A'); await shotAsk(a.page, 'new-scheduler'); await a.page.evaluate(() => document.getElementById('mk-look').remove())
   await sign(a, 'us', 'us'); await open(a)
   console.log('today, once added to: Delete buttons', await a.page.locator('#inpEditDel').count(), '|', await a.page.locator('[data-testid=inped-ro]').innerText())
   await shotAsk(a.page, 'today-locked')
@@ -166,6 +187,18 @@ try {
   await b.context.close()
   }
 
+  /* the looks side by side, and another of the app's questions in look A */
+  if (does('looks')) {
+    const d = await world(); await sign(d, 'us', 'us'); await file(d, ['Drifter', 'Hex', 'Outlaw', 'Ranger', 'Tally'])
+    await open(d); await d.press('#inpEditDel'); await d.page.locator('[data-testid=inped-delall]').waitFor(); await sleep(250)
+    await propose(d.page, 'inped-delall', { names: 'Drifter, Hex, Outlaw, Tally and you', me: true })
+    for (const l of ['A', 'B', 'C']) { await look(d.page, 'inped-delall', l); await shotAsk(d.page, 'look-' + l) }
+    await d.page.reload(); await sign(d, 'hex', 'x'); await open(d)
+    await d.press(d.page.locator(WIN + ' button', { hasText: 'Take me out' })); await d.page.locator('[data-testid=inped-takeout-ask]').waitFor(); await sleep(250)
+    await shotAsk(d.page, 'other-today'); await look(d.page, 'inped-takeout-ask', 'A'); await shotAsk(d.page, 'other-A')
+    await d.context.close()
+  }
+
   /* 3 — he filed it but is not in it; and a long list */
   if (does('rest')) for (const [name, who, me, words] of [
     ['new-notin', ['Drifter', 'Hex', 'Tally'], false, 'Drifter, Hex and Tally'],
@@ -183,7 +216,7 @@ try {
     const others = r.people.filter(n => n !== 'Ranger').sort((x, y) => x.localeCompare(y))
     await open(c); await c.press('#inpEditDel'); await c.page.locator('[data-testid=inped-delall]').waitFor(); await sleep(250)
     await propose(c.page, 'inped-delall', { names: words || `${others.join(', ')} and you`, me })
-    await shotAsk(c.page, name); await c.context.close()
+    await look(c.page, 'inped-delall', 'A'); await shotAsk(c.page, name); await c.context.close()
   }
 } catch (e) { console.log('STOPPED', e.message.slice(0, 900)); process.exitCode = 1 }
 await browser.close(); console.log('done in', Math.round((Date.now() - t0) / 1000), 's')
