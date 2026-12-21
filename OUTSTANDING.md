@@ -410,7 +410,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 
 ### [MODEL-MIX-SCORE] A running score of which model mix works best for each kind of job (his D4125, 15 Dec 26, chat 412) — OPEN
 
-**What:** his D4125: from the history — the Model B trial's rows, the blind test, the limits test's reader comparison (chat 412) and chat 413's Opus-against-Astra read — score which model or mix does each kind of job best, write what worked, adjust, and test again when new models come out; until then Astra wherever it can do the work. **Where:** the Model B tally page, §Model mix by kind of job (its first row from chat 412). **Next:** each chat that closes a job adds its evidence to the row for that kind of job; at the trial's end (26 Dec 26) the score goes to him with the trial's totals.
+**What:** his D4125: from the history — the Model B trial's rows, the blind test, the limits test's reader comparison (chat 412) and chat 413's Opus-against-Astra read — score which model or mix does each kind of job best, write what worked, adjust, and test again when new models come out; until then Astra wherever it can do the work. **Where:** the Model B tally page, §Model mix by kind of job (its first row from chat 412). **Next:** each chat that closes a job adds its evidence to the row for that kind of job; at the trial's end (26 Dec 26) the score goes to him with the trial's totals. **Model C (22 Dec 26):** Opus 5.6 and Sonnet 5.6 are out and he is changing the mix; his exact words, the draft and what waits on his yes: `raptor-port/docs/superpowers/plans/2026-12-22-model-c.md`.
 
 ### [ASTRA-BLIND-TEST] Astra 6.3 redoes four finished jobs blind before any decision on Model B (his D3940, now D3941 — the Model B trial; 12 Dec 26, chat 363) — OPEN
 
