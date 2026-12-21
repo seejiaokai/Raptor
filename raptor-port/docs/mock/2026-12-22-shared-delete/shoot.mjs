@@ -220,6 +220,25 @@ try {
     await e.context.close()
   }
 
+  /* the look he already picked for every question card (D3614, 5 Dec 26: Panel, buttons unchanged — the build's own .ac-panel), and
+     the same with look A's buttons; and a window whose two big buttons are live today */
+  if (does('panel')) {
+    for (const [n, who, names, me] of [['three', ['Drifter', 'Hex', 'Tally'], 'Drifter, Hex and Tally', false], ['five', ['Drifter', 'Hex', 'Outlaw', 'Ranger', 'Tally'], 'Drifter, Hex, Outlaw, Tally and you', true]]) {
+      const g = await world(); await sign(g, 'us', 'us'); await file(g, who); await open(g)
+      await g.press('#inpEditDel'); await g.page.locator('[data-testid=inped-delall]').waitFor(); await sleep(250)
+      await propose(g.page, 'inped-delall', { names, me })
+      await g.page.evaluate(() => document.querySelector('[data-testid=inped-delall]').classList.add('ac-panel')); await sleep(150)
+      await shotAsk(g.page, 'agreed-' + n)
+      await look(g.page, 'inped-delall', 'A'); await shotAsk(g.page, 'panel-A-' + n); await g.context.close()
+    }
+    const h = await world(); await sign(h, 'ad', 'a'); await inputs(h)
+    await h.press(h.page.getByRole('button', { name: /^SANS/ }).or(h.page.getByRole('tab', { name: /^SANS/ })))
+    await h.press('.sc-gear'); await h.page.locator('.sset-foot').waitFor(); await sleep(300)
+    const w = await h.page.evaluate(() => { const r = document.querySelector('.sset-foot').closest('.floatwin').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height } })
+    console.log('sans settings buttons', JSON.stringify(await h.page.locator('.sset-foot button').allInnerTexts()))
+    await h.page.screenshot({ path: OUT + '/' + device + '-sans-settings.png', clip: clip(h.page, w, 4) }); await h.context.close()
+  }
+
   /* 3 — he filed it but is not in it; and a long list */
   if (does('rest')) for (const [name, who, me, words] of [
     ['new-notin', ['Drifter', 'Hex', 'Tally'], false, 'Drifter, Hex and Tally'],
