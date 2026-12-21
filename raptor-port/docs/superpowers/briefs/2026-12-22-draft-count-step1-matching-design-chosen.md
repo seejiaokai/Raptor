@@ -59,7 +59,7 @@ Every other case is as O's §3 table gives it. Only O's P-, S-, M-, Q-, N- and G
 | Check | Result |
 |---|---|
 | Against a count written apart from the code, both ways, ids renamed, naming, adding up (seeds 510, 2212) | 47,890 pairs of days, 0 faults |
-| The number beside F's own code, on F's random days (seeds 510, 901) | 11,387 pairs: differs on 1,519, every one the Ground row leaving or joining the list, where F is one-sided; 0 faults |
+| The number beside F's own code, on F's random days (seeds 510, 901) | 11,387 pairs, 0 faults; the numbers differ on 1,519, all on the Ground order. With "rows drawn on both days" given to F's copy too: 10,423 pairs, no number differs |
 | The earlier hosts' probes (chats 501 and 504) | 11,039 pairs, 0 faults; every fault in the record reads as it should |
 | O's 65 cases | 59 as O froze them; the 6 others are the choices above (M5, L8, L9, L11, G4, G6) |
 | Rule left out: "fewer lines" · the set-off | caught 494 times · only 3 times in 20 s, so it needs its own named tests |
