@@ -27,10 +27,11 @@ the later merge keeps both (D78).
 - **Drawn, no app code changed:** `raptor-port/docs/mock/2026-12-22-shared-delete/` — `index.html` (the page), `shoot.mjs` (real steps on the build of `claude/msq-faults-486`, desktop and iPhone), `img/`. A fresh Opus reviewed the app's words (one change: "Deleted for all 5 people"). Astra reviewed the questions once and its findings are in.
 - **Proved in the running app:** once a scheduler adds someone, the filer has no Delete; a scheduler's bell gets no line when a member deletes a shared input.
 - **Open questions for him (the page):** 1 the warning as drawn; 2 which schedulers the bell tells (A, every one, recommended); 3 whether a scheduler's own delete names people too (A, yes, recommended); and the readings under "How I've read the rest".
-- **Pick up here:** (1) Astra's second read, only of question 2's choice B and "How I've read the rest", changed after its first (`D:/raptor-work/511/astra-order2.md`); its first try hit a time limit; (2) publish the page if no link is given below; (3) his answers: save his exact words, Opus writes the rules, Astra checks them (D4344), then the build waits with the accounts job.
+- **The page he has:** https://claude.ai/artifact/C6h2w7LGAUSfCs4xdKm4MD (put up 22 Dec 26). Astra's second read is done: its heading for question 2's B taken; its other change not taken (it would name the people behind ALL AVAIL, which is worked out live).
+- **Pick up here:** his answers: save his exact words, Opus writes the rules, Astra checks them (D4344), then the build waits with the accounts job.
 - **Found, not filed:** on a desktop a SANS puck's purple edge shows over the foot of the input window with Several people on (`img/desktop-new-five.png` is cropped by it; the pinned foot and `.puck.san::after`). Not checked on `main`.
 - **Clean up when the job closes:** `D:/raptor-work/511/app` is a worktree whose `raptor-port/node_modules` is a JUNCTION to this chat's folder: `cmd /c rmdir` the link first.
-- **Rulings:** none · **Walk:** none, no app change · **Reads owed:** Astra's second read above · **Next chat number:** 512 (check the live titles) · **Model:** Opus 5.6, high.
+- **Rulings:** none · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 512 (check the live titles) · **Model:** Opus 5.6, high.
 <!-- /now -->
 <!-- now:claude/silly-driscoll-8366f4 -->
 ### CHAT 508 — MODEL C, the new model mix (D4340 to D4345): LIVE since 22 Dec 26, pull request 1023; nothing left to build — written 22 Dec 26 — verify before use
