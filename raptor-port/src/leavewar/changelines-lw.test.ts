@@ -3,7 +3,7 @@
    files its Input in the same command, and the two must not read as two changes). Runs in the Leave War project (fixed
    TZ), over the full wired sync, the way causal-envelope.test.ts does. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { INPUTS, holds } from '../engine/inputs'
+import { INPUTS, holds, tillShown } from '../engine/inputs'
 import { ELOG, elogClear, elogFlush, elogLoad, rowTouches } from '../engine/editlog'
 import { hydrate, wireRows, writeSeedRows } from '../state/persist'
 import { Whiteboard } from '../storage/whiteboard'
@@ -28,7 +28,9 @@ import { changeLinesFor } from '../state/changelines'
 import { lwHistInit, movableRecords, placeApproved, recordsAt, worldUnit } from './state/store'
 import { PEOPLE } from '../engine/people'
 import { commitInput } from '../ui/inputedit'
-import { setCellRange, openDates } from './state/store'
+import { setBidStates, setCellRange, openDates } from './state/store'
+import { rowDocIds } from '../state/docs'
+import { pressWithWords } from './ui/wordskeeper'
 /* [LW-SPARE-MOVE-DOORS] (28 Sep 26): the old one-bid mover `shiftBid` is RETIRED — every move goes through the one door,
    `moveRecords`, which the grid, the one-day sheet and the day's list all use. These tests keep what they pinned by asking
    that door the way a drag of the day does (`moveCells`, the store's kept cell adapter over it) and answering in the old
@@ -155,6 +157,61 @@ describe('D263 — the days a Move actually carried', () => {
     expect(moved).toHaveLength(1)
     expect(moved.map(r => [r.wdate, r.wend ?? r.wdate, r.date, r.end ?? r.date, r.days]))
       .toEqual([[mon, mon, '2026-07-23', '2026-07-23', undefined]])
+  })
+})
+
+/* D263: "a remark, a document or the till date changed beside the decision keeps its own line". One approval may make a
+   leave longer whose words change in the same press. The war's line says its days, and it took the words' lines with it
+   (the four blind reads of round 15, their row 7). */
+describe('D263 — the words changed in the press that approves the next day', () => {
+  const personId = 'bane', mon = '2026-07-20', tue = '2026-07-21'
+  const both = [mon, tue].map(date => ({ personId, date }))
+  type Words = { t: string; till: boolean | undefined; docs: string[] }
+  const words: Words = { t: 'Private', till: false, docs: ['doc-trip'] }
+  const his = () => leaveInputsAt(personId, mon).map(r => [r.remarks, tillShown(r), rowDocIds(r)])
+  const said = () => war().filter(r => !r.rv).map(r => [r.lbl, r.from, r.to])
+  const line = (end: RegExp) => said().filter(r => end.test(r[0]!)).map(r => r.slice(1))
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 6, 10, 8))
+    accountsLoad()
+    resetSession(sessionFor(signIn('ad', 'a')))
+    notify()
+    _resetTimeline()
+    lwHistInit()
+    installGlobalUndo()
+    expect(placeApproved([both[0]!], 'LL', { remarks: 'Trip' }).approved).toBe(1)
+    openDates(tue, tue)
+    expect(setCell(personId, tue, 'LL')).toBe(true)
+    elogClear()
+  })
+  afterEach(() => { _resetTimeline(); resetSession(null); vi.useRealTimers() })
+  const approve = (w: Words) => pressWithWords({
+    type: 'lw.decide', cells: both, words: w, order: 'words first',
+    act: () => setBidStates(both, 'approved', w.till === undefined ? undefined : { till: w.till }), did: out => out.decided > 0,
+  })
+
+  it('remark, till date and documents each keep a line beside the approval', () => {
+    expect(approve(words)).toMatchObject({ went: true, words: 'saved' })
+    expect(his()).toEqual([['Private', false, ['doc-trip']]])
+    const first = said()
+    expect(line(/ approved on the Leave War · 21 Jul$/)).toHaveLength(1)
+    expect(line(/ · remarks$/)).toEqual([['Trip', 'Private']])
+    expect(line(/ · till date$/)).toEqual([['shown', 'hidden']])
+    expect(line(/ · documents$/)).toEqual([['none', '1 document']])
+    /* the war has said its days: no second line for them, and nothing is told twice */
+    expect(first).toHaveLength(4)
+    /* one step: Undo takes back the words with the approval, and no old line is lost or written again */
+    expect(globalUndo().ok).toBe(true)
+    expect(his()).toEqual([['Trip', true, []]])
+    expect(globalRedo().ok).toBe(true)
+    expect(his()).toEqual([['Private', false, ['doc-trip']]])
+    expect(said()).toEqual(first)
+  })
+
+  it('an approval with no words changed still writes its one line', () => {
+    expect(approve({ t: '', till: undefined, docs: [] })).toMatchObject({ went: true, words: 'none' })
+    expect(said().map(r => r[0])).toEqual([expect.stringMatching(/ approved on the Leave War · 21 Jul$/)])
   })
 })
 

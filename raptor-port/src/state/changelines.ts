@@ -121,9 +121,11 @@ const offerWords = (inp: any) => (inp && isSansAvail(inp.type) ? sansLetters(inp
 const FILED_ON_WAR = new Set(['CSE', 'OD'])
 /* …and an Other or an Attach filed from the war (the code read's F4) — only a leave is ever the war's decision */
 const warsOwn = (x: any): boolean => !!x && isLeave(x.type) && !FILED_ON_WAR.has(String(x.type))
-function inputLines(c: Change, env: CommitEnvelope, warCmd: boolean): void {
+function inputLines(c: Change, env: CommitEnvelope, warCmd: boolean, wordsOnly = false): void {
   const war = warCmd && warsOwn(c.after || c.before)
   const b: any = c.before, a: any = c.after, iid = String(c.id)
+  /* (`wordsOnly`: the war's own line has said this record's coming, going or days. HIS WORDS, below) */
+  if (wordsOnly && (!a || !b)) return
   const why = REASONS.get(iid)
   const tail = why ? ` — ${why}` : ''
   const sa = spanOf(a), sb = spanOf(b)
@@ -160,6 +162,18 @@ function inputLines(c: Change, env: CommitEnvelope, warCmd: boolean): void {
      `itype`, and a change of kind has its own line below */
   const who = whoOf(a), what = inpLabel(a)
   const base = (x: any) => at({ date: sa && sa.date, end: sa && sa.end, wdate: sb && sb.date, wend: sb && sb.end, ...x })
+  /* HIS WORDS: the typed remark (D948: one saved with its date in it before the build, re-saved without, is no change of
+     remarks), the till-date tick and the documents. One line each, written from here in both uses of this body. */
+  const remarksLine = () => { if (!same(remarksTyped(b.remarks, b), remarksTyped(a.remarks, a))) logAction(null, `${who} · ${what} ${spanWords(sa)} · remarks`, base({ from: remarksTyped(b.remarks, b) || '—', to: remarksTyped(a.remarks, a) || '—' })) }
+  const tillLine = () => { if (tillTurned(b, a)) logAction(null, `${who} · ${what} ${spanWords(sa)} · till date`, base({ from: tillShown(b) ? 'shown' : 'hidden', to: tillShown(a) ? 'shown' : 'hidden' })) }
+  const docsLine = () => {
+    const db = rowDocIds(b), da = rowDocIds(a)
+    if (!same(db, da)) logAction(null, `${who} · ${what} ${spanWords(sa)} · documents`, base({ from: docsWords(db.length), to: docsWords(da.length) }))
+  }
+  /* A LEAVE WHOSE DAYS THE WAR'S DECISION CHANGED TOO (D263: a remark, document or till date changed beside the decision keeps
+     its own line): one press approves the next day and changes the words. The war's line stands in for this record's dates
+     line, and it used to take the words' lines with it. */
+  if (wordsOnly) { remarksLine(); tillLine(); docsLine(); return }
   /* WHO IS IN IT. One person replaced by another in an input of one is the hand-over it always was — "whose: Ranger →
      Tally". Otherwise ONE LINE A PERSON put in or taken out, each filed under that person (`sub`), so the changes
      window and History find his line (the one-rule build, step 2 (c) — owner D755; the plan §4.4: "one line of the
@@ -186,19 +200,17 @@ function inputLines(c: Change, env: CommitEnvelope, warCmd: boolean): void {
   if (!same(titleOf(b.type, b.title), titleOf(a.type, a.title))) logAction(null, `${who} · ${spanWords(sa)} · title`, base({ from: inpLabel(b), to: inpLabel(a) }))
   /* where an Attach is to (D1373 — the code read's F3: a To changed wrote no line, as every change to an input does — D263) */
   if (isFly(a.type) && toOf(b.to) !== toOf(a.to)) logAction(null, `${who} · ${spanWords(sa)} · to`, base({ from: toOf(b.to) || '—', to: toOf(a.to) || '—' }))
-  /* the typed words (D948): a remark saved with its date in it before the build, re-saved without, is no change of remarks */
-  if (!same(remarksTyped(b.remarks, b), remarksTyped(a.remarks, a))) logAction(null, `${who} · ${what} ${spanWords(sa)} · remarks`, base({ from: remarksTyped(b.remarks, b) || '—', to: remarksTyped(a.remarks, a) || '—' }))
+  remarksLine()
   /* its till-date tick (owner D953; D263 — every change to an input is a line): ticked or unticked by hand. A date or kind
      change that flips the default says so in its own line (dates, type), so the tick's line is written where the default
      held, or where the save turned it against the new default as well (stretched AND unticked in one save — the
      scenario designer's 3) — never a second line for what the dates alone did. */
-  if (tillTurned(b, a)) logAction(null, `${who} · ${what} ${spanWords(sa)} · till date`, base({ from: tillShown(b) ? 'shown' : 'hidden', to: tillShown(a) ? 'shown' : 'hidden' }))
+  tillLine()
   if (!same(b.acc || '', accNow(a) || '')) logAction(null, `${who} · ${what} ${spanWords(sa)} · filed`, base({ from: filWords(filOf(b, b.acc)), to: filWords(filOf(a, accNow(a))) }))
   if (!same(b.oil, a.oil)) logAction(null, `${who} · ${what} ${spanWords(sa)} · OIL`, base({ from: oilWords(b.oil), to: oilWords(a.oil) }))
   /* its documents (a medical request's photos and PDFs — [BLOCK-NO-HISTORY-LINE], the group-A walk, 30 Sep 26): one added
      to or removed from a request already filed wrote no line; the pair is read only through rowDocIds (state/docs.ts) */
-  { const db = rowDocIds(b), da = rowDocIds(a)
-    if (!same(db, da)) logAction(null, `${who} · ${what} ${spanWords(sa)} · documents`, base({ from: docsWords(db.length), to: docsWords(da.length) })) }
+  docsLine()
   /* THE SCHEDULER'S MARKS, THE INPUT'S OWN since step 4 of the one-rule build (owner D760: "a CX the scheduler puts on a
      row that came from an input cancels the input itself"; the red box and "information only" go with it). Until then
      the board logged a sentence against the DAY ("CX — WX — this item"); the change is the input's now, so its line is
@@ -888,7 +900,8 @@ export function changeLinesFor(env: CommitEnvelope): void {
         const side=(value:any)=>roleSideWord(value?.side)??'Unresolved'
         logAction(null,`${name} · mission role · ${origin}`,{date:role.dayISO,sect:'day',sub:role.formationRid,fld:'mission-role',from:side(c.before),to:side(c.after)})
       }
-      if (c.collection === 'inputs' && c.id !== '__order') { if (!wi.said.has(c)) inputLines(c, env, war) }
+      /* (a record the war's own line has spoken for still says its words' lines: `wordsOnly`) */
+      if (c.collection === 'inputs' && c.id !== '__order') inputLines(c, env, war, wi.said.has(c))
       else if (c.collection === 'lw.ledger') ledgerLines(c)
       else if (c.collection === 'lwx.ledger') ledgerLines(c, split(String(c.id)).unit || undefined)
       else if (c.collection === 'lw.postouts') postoutLines(c, env)
