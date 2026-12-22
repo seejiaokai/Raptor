@@ -5,13 +5,12 @@
 
      node scripts/ci/tests-form.mjs run     (GitHub: runs the files named in the commit checked out, ends as vitest ended) */
 import { spawnSync } from 'node:child_process'
-import { readFileSync, rmSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const TEST_FILE = /^src\/(?:[\w@-][\w.@-]*\/)*[\w@-][\w.@-]*\.test\.tsx?$/
-export const REPORT = 'results/tests.json'
 
 export const messageOf = (id, files) => `Chosen tests ${id}\n\n${files.join('\n')}\n`
 export const filesOf = message => String(message).split(/\r?\n/).filter(l => TEST_FILE.test(l))
@@ -29,14 +28,15 @@ export function minutesFor(files, times) {
 }
 
 /* A share of 1/1 starts the longest files first (src/testing/timed-sequencer.ts). */
-export const vitestArgs = files => ['vitest', 'run', ...files, '--shard=1/1', '--reporter=default', '--reporter=json', `--outputFile.json=${REPORT}`]
-export function runHere(run = spawnSync) {
+const vitestArgs = (files, report) => ['vitest', 'run', ...files, '--shard=1/1', '--reporter=default', '--reporter=json', `--outputFile.json=${report}`]
+/* The report goes to GitHub's own temporary folder, never into the checkout, where one could have come with the commit. */
+export function runHere(run = spawnSync, temp = process.env.RUNNER_TEMP) {
   const message = run('git', ['log', '-1', '--format=%B'], { cwd: ROOT, encoding: 'utf8' })
   const files = message.status === 0 ? filesOf(message.stdout) : []
   // vitest with no file named runs every test there is
   if (!files.length) { console.log('No test file is named in this commit.'); return 1 }
-  rmSync(join(ROOT, REPORT), { force: true })   // one that came with the commit is not this run's
-  return run('npx', vitestArgs(files), { cwd: ROOT, stdio: 'inherit' }).status ?? 1
+  if (!temp) { console.log('No RUNNER_TEMP: this runs on GitHub only.'); return 1 }
+  return run('npx', vitestArgs(files, `${temp}/tests-report/tests.json`), { cwd: ROOT, stdio: 'inherit' }).status ?? 1
 }
 
 /* The verdict, from GitHub's report and the job's own conclusion. FAILED: an asked file was seen to fail. PASSED: every

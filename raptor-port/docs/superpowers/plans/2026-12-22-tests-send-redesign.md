@@ -159,3 +159,9 @@ Replace from "**Several unit test files, saved or not:**" to "…the pull reques
 4. The guide, both `file-map.md` rows, `deploy.yml`'s comment. `pc-record.mjs` stays as it is.
 5. Two real sends that finish: `set1.txt`, and one failing on purpose. Then one killed after its push, to see the leftover cleared.
 
+## Changed since, by a fresh Fable (22 Dec 26, late), where it differs from the above
+
+Two small fixes failed their re-read, so the cause was asked for instead of a third patch (D4340).
+- **The report** goes to GitHub's own temporary folder and is uploaded from there. In the checkout it shared a path with a file the commit could bring, and only the order of the steps kept them apart. Nothing is deleted before a run any more.
+- **The spare branch** is `tests/<chat>-<time>-<commit>`, the commit's whole number. A leftover is cleared only when it still holds the commit it is named after; one that does not is named with the command to delete it, never deleted, never counted. The message's first line keeps the random number.
+- **Left as they are (the host):** skipped tests are listed beside a PASSED only, which is where the proof needs them; a run started again by hand during a send can be stopped by that send.

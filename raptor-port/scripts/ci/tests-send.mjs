@@ -9,7 +9,7 @@
    1. THE SNAPSHOT: this checkout as it is on disk, unsaved work too, built in a copy of the index, so nothing in the
       checkout changes. Its parent is the last commit shared with main, already public: never HEAD, which would publish
       every unpushed commit. Its name is neutral. The random ending of its number makes the commit this send's alone.
-   2. ITS OWN: the branch refs/heads/tests/<number> at exactly that commit, and the one run of tests-send.yml for both.
+   2. ITS OWN: the branch refs/heads/tests/<chat>-<time>-<commit> at exactly that commit, and the one run of tests-send.yml for both.
       Nothing else is read, stopped or deleted — but for a branch of this tool's own making over an hour old, a killed
       send's (a send lives about 40 minutes at most).
    3. THE VERDICT (tests-form.mjs judge), said by the first word of the last line and by the exit code:
@@ -33,7 +33,7 @@ const PICKUP_MS = 15 * MINUTE               // of 1,304 jobs measured, none wait
 const WHOLE_MS = 22 * MINUTE                // the job's own limit is 20
 const DEAD_MS = 60 * MINUTE
 const CODE = /^raptor-port\/(?:src|scripts)\/.*\.(?:tsx?|mts|cts|jsx?|mjs|cjs|css)$/
-const OURS = /^refs\/heads\/tests\/\d+-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-[0-9a-f]{8}$/
+const OURS = /^refs\/heads\/tests\/\d+-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-([0-9a-f]{8}|[0-9a-f]{40})$/
 
 class Wrong extends Error {}
 const refuse = why => { throw new Wrong(why) }
@@ -103,8 +103,10 @@ async function send({ chat, files, dry }, { run, log, sleep, now, snapshot, time
   const none = tally => ({ word: 'NO RESULT', tally })
   const minutes = minutesFor(files, times())
   if (minutes > TOO_WIDE) refuse(`about ${Math.round(minutes)} minutes on one machine: split it in two`)
-  const id = sendId(chat, now()), ref = 'refs/heads/tests/' + id
+  const id = sendId(chat, now())
   const { commit, left, unsaved, top, branch } = snapshot(run, own, files, id, now())
+  // it ends in its own commit's number: work put on it later has another, and is never taken for this tool's
+  const ref = 'refs/heads/tests/' + id.slice(0, -8) + commit
   log(`SNAPSHOT TAKEN: you may edit now. ${files.length} test files from ${top} (${branch}).`)
   log(unsaved.length ? 'Unsaved work sent too:\n  ' + unsaved.join('\n  ') : 'No unsaved work.')
   const leftOut = left.length ? 'New files LEFT OUT (git add one to send it):\n  ' + left.join('\n  ') : ''
@@ -113,16 +115,13 @@ async function send({ chat, files, dry }, { run, log, sleep, now, snapshot, time
 
   const listing = run('git', ['ls-remote', 'origin', 'refs/heads/tests/*'])
   if (listing.status !== 0) return none('GitHub cannot be reached')
-  const oursAt = (sha, was) => {              // somebody may have put work of their own on it since
-    const r = run('gh', ['api', 'repos/{owner}/{repo}/commits/' + sha], { timeout: 30_000 })
-    try { return JSON.parse(r.stdout).commit.message.startsWith(`Chosen tests ${was}\n`) } catch { return false }
-  }
   let out = 0
   for (const line of listing.stdout.split('\n').filter(Boolean)) {
     const [sha, name] = line.trim().split(/\s+/), m = OURS.exec(name)
     if (!m) continue
-    if (now() - Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5], m[6]) < DEAD_MS) out++
-    else if (oursAt(sha, name.slice(17)) && run('git', ['push', `--force-with-lease=${name}:${sha}`, 'origin', '--delete', name]).status === 0) log('Cleared a killed send: ' + name.slice(11))
+    if (m[7] !== sha) log(`${name.slice(11)} holds other work, or an older send's: left alone. If nobody needs it: git push origin --delete ${name}`)
+    else if (now() - Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5], m[6]) < DEAD_MS) out++
+    else if (run('git', ['push', `--force-with-lease=${name}:${sha}`, 'origin', '--delete', name]).status === 0) log('Cleared a killed send: ' + name.slice(11))
   }
   if (out >= MAX_SENDS) return none(`${out} sends are out already, the most at once: wait for one`)
 
@@ -152,7 +151,7 @@ async function send({ chat, files, dry }, { run, log, sleep, now, snapshot, time
     if (started ? now() - started > WHOLE_MS : now() - pushed > PICKUP_MS) return none(started ? 'the machine did not finish in 22 minutes' : 'no machine started in 15 minutes')
     await sleep(started ? 10_000 : 5000)
     if (!mine) {
-      mine = ask(`runs?head_sha=${commit}`)?.workflow_runs?.find(r => r.head_sha === commit && r.head_branch === 'tests/' + id && r.path === JOB)
+      mine = ask(`runs?head_sha=${commit}`)?.workflow_runs?.find(r => r.head_sha === commit && r.head_branch === ref.slice(11) && r.path === JOB)
       if (!mine) continue
       log('On GitHub: ' + mine.html_url)
     }
