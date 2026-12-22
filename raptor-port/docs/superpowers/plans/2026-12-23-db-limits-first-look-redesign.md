@@ -894,4 +894,4 @@ Four holds were given up after five minutes with nothing started, behind other c
 3. A frame of another site, a worker and a pop-up are named from the browser's design, not from a run of mine (2.3).
 4. Whether Microsoft's real page ever makes the browser send anything: in this window it cannot. If the alarm is ever heard at a sitting, the window's own rules failed, and the note holds `UNROUTED` with nothing to tell this alarm from the old one. The accepted design's 10 item 7 (a word in the note) would tell them apart; still not designed.
 5. The plain GET that cuts in (3.1) is counted against the rule's letter, on the strict side. If he wants it free, it needs the address compared, with the risk named there.
-6. "A lost line never passes" holds but for one case, as built: the first tab closed during the rea
+6. "A lost line never passes" holds but for one case, as built: the first tab closed during the reads (2.3). To close it to the letter, such a run would have to stop where it ends `DONE` today. Not designed: it changes what closing that tab does, and the line never covered the read tab.
