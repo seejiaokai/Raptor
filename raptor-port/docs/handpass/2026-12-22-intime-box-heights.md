@@ -53,7 +53,7 @@ Every reader goes through `reporting.ts parseReportingLines` or `intimeTime`, ev
 
 41 breaks, one for each part of the reading (`scripts/handpass/breaks/intime-heights-526.json`), on eight machines. **35 CAUGHT, 6 NOT CAUGHT.** The six had
 no test; each now has one in `engine/intimeheights.test.ts`. Run again on 6096491032 with the new tests, the six and a new one for MHZ:
-**7 of 7 CAUGHT** (run 51009913016). **OWED: the whole list, now 45 (chat 527: three added, four rewritten for the changed lines), again on the last code commit.**
+**7 of 7 CAUGHT** (run 51009913016). **The seven new or rewritten by chat 527: 7 of 7 CAUGHT (run 51015682537). OWED: the whole list, now 47 (two more for find 9), on the last code commit.**
 
 | Break | Reading of it | The test written |
 |---|---|---|
@@ -87,7 +87,7 @@ Designed blind by a fresh Opus (high): `../superpowers/briefs/2026-12-22-intime-
 
 | # | Find | By | The host's reading | Disposition |
 |---|---|---|---|---|
-| 9 | Two lines put into one box (Shift+Enter, or a paste) are glued: `500 FT` and `FL 240 IN TIME 0900` are saved `05:00 FTFL 02:40 IN TIME 09:00`, in at 05:00; `FL 240` and `0900 IN TIME` lose the 09:00 | walker 2, 28 | right by the code: `textedit.ts` reads the box by `textContent`, which drops the break; an ordinary pair is glued too, so it is older, but it breaks D4315 | a failing test, then the fix: a break is a space (`D:/raptor-work/527/fix2.mjs`); the host's own repeat owed (`D:/raptor-work/527/walks/host/two-lines.mjs`) |
+| 9 | Two lines put into one box (Shift+Enter, or a paste) are glued: `500 FT` and `FL 240 IN TIME 0900` are saved `05:00 FTFL 02:40 IN TIME 09:00`, in at 05:00; `FL 240` and `0900 IN TIME` lose the 09:00 | walker 2, 28 | right by the code: `textedit.ts` reads the box by `textContent`, which drops the break; an ordinary pair is glued too, so it is older, but it breaks D4315 | **FIXED by chat 527, its test failing first:** a break is read as a space (`textedit.ts itText`), saved and in the note while typing. Re-walked by the host on `index-D5n2k6b6.js`, week and board, Shift+Enter and paste: `500 FT FL 240 IN TIME 09:00`; the short run again 63 PASS, no console error (`D:/raptor-work/527/walks/host3/`). An ordinary pair is now one line naming both, `VL IN TIME 09:00 RU IN TIME 10:00`, so both are in at its first time, 09:00 |
 | 10 | A flying wave made SC, its R and B empty: crew rest still reads its old in-time line, OIL does not | walker 2, 25 | right by the code (`events.ts seatIntime` falls through to the typed lines); against D2064 and `engine-rules.md` ("a standalone wave reads no reporting line"); the same with an ordinary line, so not this job's | filed [SC-OLD-INTIME-LINE] |
 | 11 | A changed line typed back on a published day: nothing pending, yet every line of the wave stays underlined, dotted | walker 1, 1 and 8 | the same with an ordinary line; `html.ts itMarks`, which this change does not touch: the wave's key keeps its mark, and where no line differs every line is given it | filed [INTIME-PUTBACK-MARK]; the host's own repeat owed |
 | 12 | View-only Sched's working copy: a tap on a changed In-time line in "1 pending" says "That detail is not shown on this page", the line being drawn there (find 8) | walker 1, 10 | the same with an ordinary line and an MSN box; the read-only drawing carries no address for the jump | filed [VIEWONLY-CHANGE-JUMP]; the host's own repeat owed |
@@ -115,7 +115,8 @@ whether the changed line on a published day wears its dotted amendment line on t
 
 ## What was not walked, and why
 
-Everything blank above.
+The next-week peek on the phone (walker 1 found no way to it there); his iPhone's own keyboard and paste, and Safari (only his phone shows them); BB from a flying wave (the wave's title list offers SC and AVALON only);
+the week's day arrow and the board's next-week button with a line half typed, on the phone; a rear seat for the SANS check. The roll-call's cells are still to be filled from the two walkers' rows (their reports, and the walk plan's numbers).
 
 ## The gates
 
