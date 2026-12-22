@@ -1,0 +1,2968 @@
+
+===== G1-61-appr | W11 walk script | 2026-12-22T23:29:30.050Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="lw-tab-approvals"] "Approvals14"
+  pic G1-61-appr-D-01-appr-tab-0.png
+  pic G1-61-appr-D-02-appr-tab.png
+  D Approvals tab: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="appr-elsewhere"] "+2 pending in JAN - DEC 27 ›"
+  pic G1-61-appr-D-03-appr-1st-0.png
+  pic G1-61-appr-D-04-appr-1st.png
+  D elsewhere 1st: {"up":[],"warn":[],"toast":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap it again to go there without saving them.","who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said ["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap it again to go there without saving them."]
+  press [data-testid="appr-elsewhere"] "+2 pending in JAN - DEC 27 ›"
+  pic G1-61-appr-D-05-appr-2nd-0.png
+  pic G1-61-appr-D-06-appr-2nd.png
+  D elsewhere 2nd: {"up":[],"warn":[],"toast":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap it again to go there without saving them.","who":"","docs":"","war":"JAN - DEC 27","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said ["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap it again to go there without saving them."]
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-61-appr | W11 walk script | 2026-12-22T23:33:16.333Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  PRESS not in reach: [data-testid="cell-snap-2026-02-24"] {"x":598.6171875,"y":377.796875,"top":false,"w":21,"h":18,"over":null,"text":""}
+  PRESS not drawn: [data-testid="bid-LL"]
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  no words on screen: ^Pick a range
+  no words on screen: ^11$
+  press [data-testid="bid-remarks"] "Trip"
+  press [data-testid="bid-till"] ""
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="lw-tab-approvals"] "Approvals14"
+  pic G1-61-appr-P-01-appr-tab-0.png
+  pic G1-61-appr-P-02-appr-tab.png
+  P Approvals tab: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="lw-tab-approvals"] "Approvals14"
+  pic G1-61-appr-P-03-appr-tab2-0.png
+  pic G1-61-appr-P-04-appr-tab2.png
+  P Approvals tab 2nd: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="appr-elsewhere"] "+2 in JAN - DEC 27 ›"
+  pic G1-61-appr-P-05-appr-1st-0.png
+  pic G1-61-appr-P-06-appr-1st.png
+  P elsewhere 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="appr-elsewhere"] "+12 in JAN - DEC 26 ›"
+  pic G1-61-appr-P-07-appr-2nd-0.png
+  pic G1-61-appr-P-08-appr-2nd.png
+  P elsewhere 2nd: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:1 ; 02-11 LL pending "Family trip" till:false files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-61-appr | W11 walk script | 2026-12-22T23:43:28.700Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  finger drag [data-testid="cell-bane-2026-02-10"] [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="lw-tab-approvals"] "Approvals14"
+  pic G1-61-appr-C-01-appr-tab-0.png
+  pic G1-61-appr-C-02-appr-tab.png
+  C Approvals tab: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="appr-elsewhere"] "+2 in JAN - DEC 27 ›"
+  pic G1-61-appr-C-03-appr-1st-0.png
+  pic G1-61-appr-C-04-appr-1st.png
+  C elsewhere 1st: {"up":[],"warn":[],"toast":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap it again to go there without saving them.","who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said ["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap it again to go there without saving them."]
+  press [data-testid="appr-elsewhere"] "+2 in JAN - DEC 27 ›"
+  pic G1-61-appr-C-05-appr-2nd-0.png
+  pic G1-61-appr-C-06-appr-2nd.png
+  C elsewhere 2nd: {"up":[],"warn":[],"toast":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap it again to go there without saving them.","who":"","docs":"","war":"JAN - DEC 27","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said ["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap it again to go there without saving them."]
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-61-bell | W11 walk script | 2026-12-22T23:31:21.448Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="month-APR"] "APR"
+  press [data-testid="cell-bane-2027-04-20"] ""
+  press [data-testid="bid-LL"] "LL9.5"
+  press [data-testid="month-APR"] "APR"
+  press [data-testid="cell-bane-2027-04-27"] ""
+  press [data-testid="bid-LL"] "LL8.5"
+  press [data-testid="month-MAR"] "MAR"
+  press [data-testid="cell-bane-2026-03-24"] ""
+  press [data-testid="bid-LL"] "LL7.5"
+  press #logout "Logout"
+  press #loginForm button[type=submit] "Sign in"
+  signed in as us
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press #bell, #bellBtn, .bellbtn ""
+  pic G1-61-bell-D-01-bell-list-0.png
+  pic G1-61-bell-D-02-bell-list.png
+  lines ["bell-line-nmk0gepss3m03 | bl-line unread | Your leaveTue 24 Mar LL added and approved Saber now","bell-line-nmk0gem3b26v4 | bl-line unread | Your leaveTue 27 Apr LL added and approved Saber now","bell-line-nmk0geizd1j1c | bl-line unread | Your leaveTue 20 Apr LL added and approved Saber now"]
+  far bell-line-nmk0geizd1j1c far2 bell-line-nmk0gem3b26v4 near bell-line-nmk0gepss3m03
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  press .bellbtn ""
+  pic G1-61-bell-D-03-same-period-bell-0.png
+  pic G1-61-bell-D-04-same-period-bell.png
+  press [data-testid="bell-line-nmk0gepss3m03"] "Your leaveTue 24 MarLL added and approved · Sabernow"
+  pic G1-61-bell-D-05-same-period-0.png
+  pic G1-61-bell-D-06-same-period.png
+  D same-period: {"up":["select-sheet"],"warn":[],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  list open false line 
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press .bellbtn ""
+  pic G1-61-bell-D-07-far-1st-bell-0.png
+  pic G1-61-bell-D-08-far-1st-bell.png
+  press [data-testid="bell-line-nmk0geizd1j1c"] "Your leaveTue 20 AprLL added and approved · Sabernow"
+  pic G1-61-bell-D-09-far-1st-0.png
+  pic G1-61-bell-D-10-far-1st.png
+  D far-1st: {"up":["select-sheet"],"warn":["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap it again to go there without saving them."],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  list open true line bell-line-nmk0geizd1j1c | bl-line unread | Your leaveTue 20 Apr LL added and approved Saber now
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press [data-testid="bell-line-nmk0gem3b26v4"] "Your leaveTue 27 AprLL added and approved · Sabernow"
+  pic G1-61-bell-D-11-other-line-0.png
+  pic G1-61-bell-D-12-other-line.png
+  D other-line: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  list open false line 
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press .bellbtn ""
+  pic G1-61-bell-D-13-far-again-bell-0.png
+  pic G1-61-bell-D-14-far-again-bell.png
+  press [data-testid="bell-line-nmk0geizd1j1c"] "Your leaveTue 20 AprLL added and approved · Sabernow"
+  pic G1-61-bell-D-15-far-again-0.png
+  pic G1-61-bell-D-16-far-again.png
+  D far-again: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  list open false line 
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-61-bell | W11 walk script | 2026-12-22T23:32:34.524Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="month-APR"] "APR"
+  press [data-testid="cell-bane-2027-04-20"] ""
+  press [data-testid="bid-LL"] "LL9.5"
+  press [data-testid="month-APR"] "APR"
+  press [data-testid="cell-bane-2027-04-27"] ""
+  press [data-testid="bid-LL"] "LL8.5"
+  press [data-testid="month-MAR"] "MAR"
+  press [data-testid="cell-bane-2026-03-24"] ""
+  press [data-testid="bid-LL"] "LL7.5"
+  press #logout "Logout"
+  press #loginForm button[type=submit] "Sign in"
+  signed in as us
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press #bell, #bellBtn, .bellbtn ""
+  pic G1-61-bell-D-01-bell-list-0.png
+  pic G1-61-bell-D-02-bell-list.png
+  lines ["bell-line-nmk0gepmk3exf | bl-line unread | Your leaveTue 24 Mar LL added and approved Saber now","bell-line-nmk0gelud2z4o | bl-line unread | Your leaveTue 27 Apr LL added and approved Saber now","bell-line-nmk0geiqa1jd6 | bl-line unread | Your leaveTue 20 Apr LL added and approved Saber now"]
+  far bell-line-nmk0geiqa1jd6 far2 bell-line-nmk0gelud2z4o near bell-line-nmk0gepmk3exf
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  press .bellbtn ""
+  pic G1-61-bell-D-03-same-period-bell-0.png
+  pic G1-61-bell-D-04-same-period-bell.png
+  press [data-testid="bell-line-nmk0gepmk3exf"] "Your leaveTue 24 MarLL added and approved · Sabernow"
+  pic G1-61-bell-D-05-same-period-0.png
+  pic G1-61-bell-D-06-same-period.png
+  D same-period: {"up":["select-sheet"],"warn":[],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  list open false line 
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press .bellbtn ""
+  pic G1-61-bell-D-07-far-1st-bell-0.png
+  pic G1-61-bell-D-08-far-1st-bell.png
+  press [data-testid="bell-line-nmk0geiqa1jd6"] "Your leaveTue 20 AprLL added and approved · Sabernow"
+  pic G1-61-bell-D-09-far-1st-0.png
+  pic G1-61-bell-D-10-far-1st.png
+  D far-1st: {"up":["select-sheet"],"warn":["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap it again to go there without saving them."],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  list open true line bell-line-nmk0geiqa1jd6 | bl-line unread | Your leaveTue 20 Apr LL added and approved Saber now
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press [data-testid="sel-remarks"] "Family trip"
+  pic G1-61-bell-D-11-copy-words-0.png
+  pic G1-61-bell-D-12-copy-words.png
+  D clicked into the window: {"up":["select-sheet"],"warn":["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap it again to go there without saving them."],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  press .bellbtn ""
+  pic G1-61-bell-D-13-far-after-copy-bell-0.png
+  pic G1-61-bell-D-14-far-after-copy-bell.png
+  press [data-testid="bell-line-nmk0geiqa1jd6"] "Your leaveTue 20 AprLL added and approved · Sabernow"
+  pic G1-61-bell-D-15-far-after-copy-0.png
+  pic G1-61-bell-D-16-far-after-copy.png
+  D far-after-copy: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  list open false line 
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-61-bell | W11 walk script | 2026-12-22T23:33:16.262Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="month-APR"] "APR"
+  PRESS not in reach: [data-testid="cell-bane-2027-04-20"] {"x":514.5546875,"y":412.984375,"top":false,"w":21,"h":18,"over":null,"text":""}
+  PRESS not drawn: [data-testid="bid-LL"]
+  press [data-testid="month-APR"] "APR"
+  PRESS not in reach: [data-testid="cell-bane-2027-04-27"] {"x":636.484375,"y":412.984375,"top":false,"w":19,"h":18,"over":null,"text":""}
+  PRESS not drawn: [data-testid="bid-LL"]
+  press [data-testid="month-MAR"] "MAR"
+  PRESS not in reach: [data-testid="cell-bane-2026-03-24"] {"x":582.765625,"y":413.3125,"top":false,"w":19,"h":18,"over":null,"text":""}
+  PRESS not drawn: [data-testid="bid-LL"]
+  press #burger ""
+  press #drawerLogout "Logout"
+  press #loginForm button[type=submit] "Sign in"
+  signed in as us
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press #bell, #bellBtn, .bellbtn ""
+  pic G1-61-bell-P-01-bell-list-0.png
+  pic G1-61-bell-P-02-bell-list.png
+  lines []
+  far  far2  near 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  no words on screen: ^Pick a range
+  no words on screen: ^11$
+  press [data-testid="bid-remarks"] "Trip"
+  press [data-testid="bid-till"] ""
+  bridge: refuse lw.reqmeta 9
+  press .bellbtn ""
+  pic G1-61-bell-P-03-same-period-bell-0.png
+  pic G1-61-bell-P-04-same-period-bell.png
+  PRESS not drawn: [data-testid="undefined"]
+  P same-period: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  list open false line 
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:1 ; 02-11 LL pending "Family trip" till:false files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  no words on screen: ^Pick a range
+  no words on screen: ^11$
+  press [data-testid="bid-remarks"] "Family trip"
+  press [data-testid="bid-till"] ""
+  press .bellbtn ""
+  pic G1-61-bell-P-05-far-1st-bell-0.png
+  pic G1-61-bell-P-06-far-1st-bell.png
+  PRESS not drawn: [data-testid="undefined"]
+  P far-1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  list open false line 
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:1 ; 02-11 LL pending "Family trip" till:false files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-61-bell | W11 walk script | 2026-12-22T23:34:20.710Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="month-APR"] "APR"
+  press [data-testid="cell-bane-2027-04-05"] ""
+  press [data-testid="bid-LL"] "LL9.5"
+  press [data-testid="month-APR"] "APR"
+  press [data-testid="cell-bane-2027-04-08"] ""
+  press [data-testid="bid-LL"] "LL8.5"
+  press [data-testid="month-MAR"] "MAR"
+  press [data-testid="cell-bane-2026-03-05"] ""
+  press [data-testid="bid-LL"] "LL7.5"
+  press #burger ""
+  press #drawerLogout "Logout"
+  press #loginForm button[type=submit] "Sign in"
+  signed in as us
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press #bell, #bellBtn, .bellbtn ""
+  pic G1-61-bell-P-01-bell-list-0.png
+  pic G1-61-bell-P-02-bell-list.png
+  lines ["bell-line-nmk0gf1cf35h3 | bl-line unread | Your leaveThu 5 Mar LL added and approved Saber now","bell-line-nmk0get0w2mx0 | bl-line unread | Your leaveThu 8 Apr LL added and approved Saber now","bell-line-nmk0geq231yca | bl-line unread | Your leaveMon 5 Apr LL added and approved Saber now"]
+  far bell-line-nmk0geq231yca far2 bell-line-nmk0get0w2mx0 near bell-line-nmk0gf1cf35h3
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  no words on screen: ^Pick a range
+  no words on screen: ^11$
+  press [data-testid="bid-remarks"] "Trip"
+  press [data-testid="bid-till"] ""
+  bridge: refuse lw.reqmeta 9
+  press .bellbtn ""
+  pic G1-61-bell-P-03-same-period-bell-0.png
+  pic G1-61-bell-P-04-same-period-bell.png
+  PRESS not drawn: [data-testid="bell-line-nmk0gf1cf35h3"]
+  P same-period: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  list open false line 
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:1 ; 02-11 LL pending "Family trip" till:false files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  no words on screen: ^Pick a range
+  no words on screen: ^11$
+  press [data-testid="bid-remarks"] "Family trip"
+  press [data-testid="bid-till"] ""
+  press .bellbtn ""
+  pic G1-61-bell-P-05-far-1st-bell-0.png
+  pic G1-61-bell-P-06-far-1st-bell.png
+  PRESS not drawn: [data-testid="bell-line-nmk0geq231yca"]
+  P far-1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  list open false line 
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:1 ; 02-11 LL pending "Family trip" till:false files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-61-bell | W11 walk script | 2026-12-22T23:43:28.746Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="month-APR"] "APR"
+  press [data-testid="cell-bane-2027-04-05"] ""
+  press [data-testid="bid-LL"] "LL9.5"
+  press [data-testid="month-APR"] "APR"
+  press [data-testid="cell-bane-2027-04-08"] ""
+  press [data-testid="bid-LL"] "LL8.5"
+  press [data-testid="month-MAR"] "MAR"
+  press [data-testid="cell-bane-2026-03-05"] ""
+  press [data-testid="bid-LL"] "LL7.5"
+  press #burger ""
+  press #drawerLogout "Logout"
+  press #loginForm button[type=submit] "Sign in"
+  signed in as us
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press #bell, #bellBtn, .bellbtn ""
+  pic G1-61-bell-C-01-bell-list-0.png
+  pic G1-61-bell-C-02-bell-list.png
+  lines ["bell-line-nmk0geoqj3muv | bl-line unread | Your leaveThu 5 Mar LL added and approved Saber now","bell-line-nmk0gelpk2kqc | bl-line unread | Your leaveThu 8 Apr LL added and approved Saber now","bell-line-nmk0geitc1gsi | bl-line unread | Your leaveMon 5 Apr LL added and approved Saber now"]
+  far bell-line-nmk0geitc1gsi far2 bell-line-nmk0gelpk2kqc near bell-line-nmk0geoqj3muv
+  finger drag [data-testid="cell-bane-2026-02-10"] [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  press .bellbtn ""
+  pic G1-61-bell-C-03-same-period-bell-0.png
+  pic G1-61-bell-C-04-same-period-bell.png
+  press [data-testid="bell-line-nmk0geoqj3muv"] "Your leaveThu 5 MarLL added and approved · Sabernow"
+  pic G1-61-bell-C-05-same-period-0.png
+  pic G1-61-bell-C-06-same-period.png
+  C same-period: {"up":["select-sheet"],"warn":[],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  list open false line 
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press .bellbtn ""
+  pic G1-61-bell-C-07-far-1st-bell-0.png
+  pic G1-61-bell-C-08-far-1st-bell.png
+  press [data-testid="bell-line-nmk0geitc1gsi"] "Your leaveMon 5 AprLL added and approved · Sabernow"
+  pic G1-61-bell-C-09-far-1st-0.png
+  pic G1-61-bell-C-10-far-1st.png
+  C far-1st: {"up":["select-sheet"],"warn":["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap it again to go there without saving them."],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  list open true line bell-line-nmk0geitc1gsi | bl-line unread | Your leaveMon 5 Apr LL added and approved Saber now
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press [data-testid="sel-remarks"] "Family trip"
+  pic G1-61-bell-C-11-copy-words-0.png
+  pic G1-61-bell-C-12-copy-words.png
+  C clicked into the window: {"up":["select-sheet"],"warn":["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap it again to go there without saving them."],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  press .bellbtn ""
+  pic G1-61-bell-C-13-far-after-copy-bell-0.png
+  pic G1-61-bell-C-14-far-after-copy-bell.png
+  press [data-testid="bell-line-nmk0geitc1gsi"] "Your leaveMon 5 AprLL added and approved · Sabernow"
+  pic G1-61-bell-C-15-far-after-copy-0.png
+  pic G1-61-bell-C-16-far-after-copy.png
+  C far-after-copy: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  list open false line 
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-61-boxes | W11 walk script | 2026-12-22T23:29:29.946Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  PRESS not drawn: [data-testid="sel-am"]
+  press [data-w11="1"] "AM"
+  press [data-testid="sel-oil"] "Grant OIL"
+  pic G1-61-boxes-D-01-boxes-grant.png
+  D grant open: {"up":["select-sheet"],"warn":[],"remark":"Trip","till":true,"who":"Ranger 10–11 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="sel-oil-why"] ""
+  view box in reach true null
+  pic G1-61-boxes-D-02-boxes-ask-0.png
+  pic G1-61-boxes-D-03-boxes-ask.png
+  D boxes: asked: {"up":["select-sheet","discard-card"],"warn":[],"remark":"Trip","till":true,"who":"Ranger 10–11 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  D keys while it stands: {"up":["select-sheet","discard-card"],"warn":[],"remark":"Trip","till":true,"who":"Ranger 10–11 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="discard-stay"] "Keep editing"
+  pic G1-61-boxes-D-04-boxes-keep-0.png
+  pic G1-61-boxes-D-05-boxes-keep.png
+  D Keep editing: {"up":["select-sheet"],"warn":[],"remark":"Trip","till":true,"who":"Ranger 10–11 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  typed Night duty
+  view box in reach true null
+  pic G1-61-boxes-D-06-boxes-ask2-0.png
+  pic G1-61-boxes-D-07-boxes-ask2.png
+  pic G1-61-boxes-D-08-boxes-discard.png
+  D Discard, double tap: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-61-boxes | W11 walk script | 2026-12-22T23:33:16.317Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  PRESS not in reach: [data-testid="cell-snap-2026-02-24"] {"x":598.6171875,"y":377.796875,"top":false,"w":21,"h":18,"over":null,"text":""}
+  PRESS not drawn: [data-testid="bid-LL"]
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  no words on screen: ^Pick a range
+  PRESS not in reach: [data-w11="1"] {"x":-553.609375,"y":834.984375,"top":false,"w":35,"h":18,"over":null,"text":"11"}
+  PRESS not drawn: [data-testid="bid-am"]
+  press [data-w11="1"] "AM"
+  press [data-testid="bid-oil"] "Grant OIL"
+  pic G1-61-boxes-P-01-boxes-grant.png
+  P grant open: {"up":["bid-picker"],"warn":[],"remark":"Trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="oil-why"] ""
+  view box in reach true null
+  pic G1-61-boxes-P-02-boxes-ask-0.png
+  pic G1-61-boxes-P-03-boxes-ask.png
+  P boxes: asked: {"up":["bid-picker","discard-card"],"warn":[],"remark":"Trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  P keys while it stands: {"up":["bid-picker","discard-card"],"warn":[],"remark":"Trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="discard-stay"] "Keep editing"
+  pic G1-61-boxes-P-04-boxes-keep-0.png
+  pic G1-61-boxes-P-05-boxes-keep.png
+  P Keep editing: {"up":["bid-picker"],"warn":[],"remark":"Trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  typed Night duty
+  view box in reach true null
+  pic G1-61-boxes-P-06-boxes-ask2-0.png
+  pic G1-61-boxes-P-07-boxes-ask2.png
+  pic G1-61-boxes-P-08-boxes-discard.png
+  P Discard, double tap: {"up":["win-lwday"],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-61-boxes | W11 walk script | 2026-12-22T23:34:20.738Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  no words on screen: ^Pick a range
+  no words on screen: ^11$
+  PRESS not drawn: [data-testid="bid-am"]
+  press [data-w11="1"] "AM"
+  press [data-testid="bid-oil"] "Grant OIL"
+  pic G1-61-boxes-P-01-boxes-grant.png
+  P grant open: {"up":["bid-picker"],"warn":[],"remark":"Trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="oil-why"] ""
+  pic G1-61-boxes-P-02-boxes-ask-before.png
+  now {"up":["bid-picker"],"warn":["MON 09","TUE 10","WED 11","THU 12","FRI 13","SAT 14","Exercise week"],"remark":"Trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false}
+  view box in reach true null
+  pic G1-61-boxes-P-03-boxes-ask-0.png
+  pic G1-61-boxes-P-04-boxes-ask.png
+  P boxes: asked: {"up":["bid-picker","discard-card"],"warn":[],"remark":"Trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  P keys while it stands: {"up":["bid-picker","discard-card"],"warn":[],"remark":"Trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="discard-stay"] "Keep editing"
+  pic G1-61-boxes-P-05-boxes-keep-0.png
+  pic G1-61-boxes-P-06-boxes-keep.png
+  P Keep editing: {"up":["bid-picker"],"warn":[],"remark":"Trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  typed Night duty
+  pic G1-61-boxes-P-07-boxes-ask2-before.png
+  now {"up":["bid-picker"],"warn":["MON 09","TUE 10","WED 11","THU 12","FRI 13","SAT 14","Exercise week"],"remark":"Trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false}
+  view box in reach true null
+  pic G1-61-boxes-P-08-boxes-ask2-0.png
+  pic G1-61-boxes-P-09-boxes-ask2.png
+  pic G1-61-boxes-P-10-boxes-discard.png
+  P Discard, double tap: {"up":["win-lwday"],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-61-boxes | W11 walk script | 2026-12-22T23:43:47.817Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  finger drag [data-testid="cell-bane-2026-02-10"] [data-testid="cell-bane-2026-02-11"]
+  PRESS not drawn: [data-testid="sel-am"]
+  press [data-w11="1"] "AM"
+  press [data-testid="sel-oil"] "Grant OIL"
+  pic G1-61-boxes-C-01-boxes-grant.png
+  C grant open: {"up":["select-sheet"],"warn":[],"remark":"Trip","till":true,"who":"Ranger 10–11 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="sel-oil-why"] ""
+  pic G1-61-boxes-C-02-boxes-ask-before.png
+  now {"up":["select-sheet"],"warn":["MON 09","TUE 10","WED 11","THU 12","FRI 13","SAT 14","Exercise week"],"remark":"Trip","till":true,"who":"Ranger 10–11 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false}
+  view box in reach true null
+  pic G1-61-boxes-C-03-boxes-ask-0.png
+  pic G1-61-boxes-C-04-boxes-ask.png
+  C boxes: asked: {"up":["select-sheet","discard-card"],"warn":[],"remark":"Trip","till":true,"who":"Ranger 10–11 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  C keys while it stands: {"up":["select-sheet","discard-card"],"warn":[],"remark":"Trip","till":true,"who":"Ranger 10–11 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="discard-stay"] "Keep editing"
+  pic G1-61-boxes-C-05-boxes-keep-0.png
+  pic G1-61-boxes-C-06-boxes-keep.png
+  C Keep editing: {"up":["select-sheet"],"warn":[],"remark":"Trip","till":true,"who":"Ranger 10–11 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  typed Night duty
+  pic G1-61-boxes-C-07-boxes-ask2-before.png
+  now {"up":["select-sheet"],"warn":["MON 09","TUE 10","WED 11","THU 12","FRI 13","SAT 14","Exercise week"],"remark":"Trip","till":true,"who":"Ranger 10–11 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false}
+  view box in reach true null
+  pic G1-61-boxes-C-08-boxes-ask2-0.png
+  pic G1-61-boxes-C-09-boxes-ask2.png
+  pic G1-61-boxes-C-10-boxes-discard.png
+  C Discard, double tap: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-61-clash | W11 walk script | 2026-12-22T23:31:21.507Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  pic G1-61-clash-D-01-clash-0.png
+  D clash planted: {"up":[],"warn":[],"toast":"This replaces Trident's LL bid on 13 Apr on the Leave War","who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — Trident’s LL","off:Redo"],"page":"leavewar","login":false} said ["This replaces Trident's LL bid on 13 Apr on the Leave War"]
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  strip null null
+  PRESS not drawn: [data-testid="clash-go-0"]
+  D clash 1st: {"up":["select-sheet"],"warn":[],"toast":"This replaces Trident's LL bid on 13 Apr on the Leave War","remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — Trident’s LL","off:Redo"],"page":"leavewar","login":false} said ["This replaces Trident's LL bid on 13 Apr on the Leave War","This replaces Trident's LL bid on 13 Apr on the Leave War","This replaces Trident's LL bid on 13 Apr on the Leave War","This replaces Trident's LL bid on 13 Apr on the Leave War"]
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  PRESS not drawn: [data-testid="clash-go-0"]
+  D clash 2nd: {"up":["select-sheet"],"warn":[],"toast":"This replaces Trident's LL bid on 13 Apr on the Leave War","remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — Trident’s LL","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-61-clash | W11 walk script | 2026-12-22T23:32:34.511Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  planted true
+  press [data-testid="month-FEB"] "FEB"
+  pic G1-61-clash-D-01-clash-0.png
+  D clash planted: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — Fable’s bid","off:Redo"],"page":"leavewar","login":false} said ["Saturday published and approved","Saturday published and approved"]
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  strip 1 clash with the schedule Fable · Sat 9 Jan 27 · Weekend/PH work earns HO* (AM), but the day holds LL. Decide the bid › {"x":1026.640625,"y":169,"top":true,"w":91,"h":15,"over":null,"text":"Decide the bid ›"}
+  press [data-testid="clash-go-0"] "Decide the bid ›"
+  pic G1-61-clash-D-02-clash-1st-0.png
+  pic G1-61-clash-D-03-clash-1st.png
+  D clash 1st: {"up":["select-sheet"],"warn":["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap it again to go there without saving them."],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — Fable’s bid","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  (page moved back to its top)
+  press [data-testid="clash-go-0"] "Decide the bid ›"
+  pic G1-61-clash-D-04-clash-2nd-0.png
+  pic G1-61-clash-D-05-clash-2nd.png
+  D clash 2nd: {"up":["daylist-sheet","daylist"],"warn":["Two of these can’t both stand on the same time — an admin needs to change one."],"who":"","docs":"Document","war":"JAN - DEC 27","undo":["on:Undo — Fable’s bid","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-61-clash | W11 walk script | 2026-12-22T23:43:28.837Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  planted true
+  press [data-testid="month-FEB"] "FEB"
+  pic G1-61-clash-C-01-clash-0.png
+  C clash planted: {"up":[],"warn":[],"toast":"Saturday published and approved","who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — Fable’s bid","off:Redo"],"page":"leavewar","login":false} said ["Saturday published and approved","Saturday published and approved"]
+  finger drag [data-testid="cell-bane-2026-02-10"] [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  strip ⚠ 1 clash with the schedule Hide Fable Sat 9 Jan 27 Decide the bid › Weekend/PH work earns HO* (AM), but the day holds LL {"x":201,"y":208.296875,"top":true,"w":380,"h":30,"over":null,"text":"⚠ 1 clash with the schedule Hide"}
+  press [data-testid="clash-row-0"] "FableSat 9 Jan 27Decide the bid ›Weekend/PH work earns HO* ("
+  pic G1-61-clash-C-02-clash-1st-0.png
+  pic G1-61-clash-C-03-clash-1st.png
+  C clash 1st: {"up":["select-sheet"],"warn":["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap it again to go there without saving them."],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — Fable’s bid","off:Redo"],"page":"leavewar","login":false} said ["Saturday published and approved"]
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  (page moved back to its top)
+  press [data-testid="clash-row-0"] "FableSat 9 Jan 27Decide the bid ›Weekend/PH work earns HO* ("
+  pic G1-61-clash-C-04-clash-2nd-0.png
+  pic G1-61-clash-C-05-clash-2nd.png
+  C clash 2nd: {"up":["daylist-sheet","daylist"],"warn":["Two of these can’t both stand on the same time — an admin needs to change one."],"who":"","docs":"Document","war":"JAN - DEC 27","undo":["on:Undo — Fable’s bid","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-61-create | W11 walk script | 2026-12-22T23:31:21.526Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  press .nav a[data-page="editsched"] "Edit Schedule"
+  (scrolled to it)
+  press #eWeek [data-daywarn="5"] "⚠ 1 issue▼"
+  pic G1-61-create-D-01-create-day.png
+  D schedule: {"up":["select-sheet"],"warn":[],"remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":["on:Undo — Drifter’s Duty","off:Redo"],"page":"editsched","login":false} said []
+  press #eWeek [data-mkperiod] "Create the 2028 period"
+  pic G1-61-create-D-02-create-1st-0.png
+  pic G1-61-create-D-03-create-1st.png
+  D create 1st: {"up":["select-sheet"],"warn":[],"toast":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap it again to go there without saving them.","remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":["on:Undo — Drifter’s Duty","off:Redo"],"page":"editsched","login":false} said ["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap it again to go there without saving them."]
+  periods ["war:y2027","war:y2026"]
+  press #eWeek [data-mkperiod] "Create the 2028 period"
+  pic G1-61-create-D-04-create-2nd-0.png
+  pic G1-61-create-D-05-create-2nd.png
+  D create 2nd: {"up":[],"warn":[],"toast":"The 2028 Leave War period is created. Open its dates for bidding here.","who":"","docs":"","war":"2028","undo":["on:Undo — a new Leave War period","off:Redo"],"page":"leavewar","login":false} said ["The 2028 Leave War period is created. Open its dates for bidding here."]
+  periods ["war:y2027","war:war-2028-01-01-2028-12-31","war:y2026"] record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-61-schedule | W11 walk script | 2026-12-22T23:29:29.957Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  press .nav a[data-page="editsched"] "Edit Schedule"
+  pic G1-61-schedule-D-01-sched-0.png
+  pic G1-61-schedule-D-02-sched.png
+  D to the schedule: {"up":["select-sheet"],"warn":["DT Echo IW","DT Relay IW","L Static IW"],"remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"editsched","login":false} said []
+  press .nav a[data-page="editsched"] "Edit Schedule"
+  pic G1-61-schedule-D-03-sched2-0.png
+  pic G1-61-schedule-D-04-sched2.png
+  D again: {"up":["select-sheet"],"warn":["DT Echo IW","DT Relay IW","L Static IW"],"remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"editsched","login":false} said []
+
+===== G1-61-view | W11 walk script | 2026-12-22T23:29:29.945Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  pic G1-61-view-D-01-view-open.png
+  D open: {"up":["select-sheet"],"warn":[],"remark":"Trip","till":true,"who":"Ranger 10–11 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  before 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  bridge: refuse lw.reqmeta 9
+  view box in reach true null
+  pic G1-61-view-D-02-view-1st-0.png
+  pic G1-61-view-D-03-view-1st.png
+  D View, refused 1st: {"up":["select-sheet"],"warn":["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Choose that period again to leave without saving them."],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  view box in reach false null
+  pic G1-61-view-D-04-view-2nd-0.png
+  pic G1-61-view-D-05-view-2nd.png
+  D View, 2nd: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  view box in reach false null
+  pic G1-61-view-D-06-view-back-0.png
+  pic G1-61-view-D-07-view-back.png
+  PRESS not in reach: [data-testid="month-FEB"] {"x":95.625,"y":17,"top":false,"w":39,"h":20,"over":"k","text":"FEB"}
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  D opened again: {"up":["select-sheet"],"warn":[],"remark":"Trip","till":true,"who":"Ranger 10–11 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  view box in reach false null
+  pic G1-61-view-D-08-view-unrefused-0.png
+  pic G1-61-view-D-09-view-unrefused.png
+  D View, unrefused: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:2 ; 02-11 LL pending "Family trip" till:false files:2 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #undoBtn "↶ Undo"
+  pic G1-61-view-D-10-view-undo-0.png
+  pic G1-61-view-D-11-view-undo.png
+  D Undo: {"up":[],"warn":[],"toast":"Undid: a leave request’s remarks or documents","who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","on:Redo — a leave request’s remarks or documents"],"page":"leavewar","login":false} said ["Undid: a leave request’s remarks or documents"]
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #redoBtn "↷ Redo"
+  pic G1-61-view-D-12-view-redo-0.png
+  pic G1-61-view-D-13-view-redo.png
+  record after redo 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:2 ; 02-11 LL pending "Family trip" till:false files:2 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  record after reload 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:2 ; 02-11 LL pending "Family trip" till:false files:2 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0 true
+
+===== G1-61-view | W11 walk script | 2026-12-22T23:33:16.255Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  PRESS not in reach: [data-testid="cell-snap-2026-02-24"] {"x":598.6171875,"y":377.796875,"top":false,"w":21,"h":18,"over":null,"text":""}
+  PRESS not drawn: [data-testid="bid-LL"]
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  no words on screen: ^Pick a range
+  PRESS not in reach: [data-w11="1"] {"x":-553.609375,"y":834.984375,"top":false,"w":35,"h":18,"over":null,"text":"11"}
+  pic G1-61-view-P-01-view-open.png
+  P open: {"up":["bid-picker"],"warn":[],"remark":"Trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="bid-remarks"] "Trip"
+  press [data-testid="bid-till"] ""
+  before 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  bridge: refuse lw.reqmeta 9
+  view box in reach true null
+P view ERR locator.selectOption: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="war-picker"]')
+    - locator resolved to <select class="wk on warpick" data-testid="war-picker" aria-label="View — which leave period">…</select>
+  - attempting select option action
+    - waiting for element to be visible and enabled
+
+    at pickWar (/tmp/w11/g61.mjs:6:41)
+    at async Object.view (/tmp/w11/g61.mjs:11:38)
+    at async Module.run (/tmp/w11/w.mjs:41:48)
+    at async file:///tmp/w11/g61.
+
+===== G1-61-view | W11 walk script | 2026-12-22T23:34:20.664Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  no words on screen: ^Pick a range
+  no words on screen: ^11$
+  pic G1-61-view-P-01-view-open.png
+  P open: {"up":["bid-picker"],"warn":[],"remark":"Trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="bid-remarks"] "Trip"
+  press [data-testid="bid-till"] ""
+  before 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:1 ; 02-11 LL pending "Family trip" till:false files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  bridge: refuse lw.reqmeta 9
+  pic G1-61-view-P-02-view-1st-before.png
+  now {"up":["bid-picker"],"warn":["MON 09","TUE 10","WED 11","THU 12","FRI 13","SAT 14","Exercise week"],"remark":"Family trip","till":false,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false}
+  view box in reach true null
+  pic G1-61-view-P-03-view-1st-0.png
+  pic G1-61-view-P-04-view-1st.png
+  P View, refused 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:1 ; 02-11 LL pending "Family trip" till:false files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  pic G1-61-view-P-05-view-2nd-before.png
+  now {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false}
+  view box in reach true null
+  pic G1-61-view-P-06-view-2nd-0.png
+  pic G1-61-view-P-07-view-2nd.png
+  P View, 2nd: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:1 ; 02-11 LL pending "Family trip" till:false files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  pic G1-61-view-P-08-view-back-before.png
+  now {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false}
+  view box in reach true null
+  pic G1-61-view-P-09-view-back-0.png
+  pic G1-61-view-P-10-view-back.png
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  no words on screen: ^Pick a range
+  no words on screen: ^11$
+  P opened again: {"up":["bid-picker"],"warn":[],"remark":"Family trip","till":false,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="bid-remarks"] "Family trip"
+  press [data-testid="bid-till"] ""
+  pic G1-61-view-P-11-view-unrefused-before.png
+  now {"up":["bid-picker"],"warn":["MON 09","TUE 10","WED 11","THU 12","FRI 13","SAT 14","Exercise week"],"remark":"Family trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false}
+  view box in reach true null
+  pic G1-61-view-P-12-view-unrefused-0.png
+  pic G1-61-view-P-13-view-unrefused.png
+  P View, unrefused: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" files:1 ; 02-11 LL pending "Family trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #undoBtn "↶ Undo"
+  pic G1-61-view-P-14-view-undo-0.png
+  pic G1-61-view-P-15-view-undo.png
+  P Undo: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","on:Redo — a leave request’s remarks or documents"],"page":"leavewar","login":false} said ["Undid: a leave request’s remarks or documents"]
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:1 ; 02-11 LL pending "Family trip" till:false files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #redoBtn "↷ Redo"
+  pic G1-61-view-P-16-view-redo-0.png
+  pic G1-61-view-P-17-view-redo.png
+  record after redo 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" files:1 ; 02-11 LL pending "Family trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  record after reload 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" files:1 ; 02-11 LL pending "Family trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0 true
+
+===== G1-61-view | W11 walk script | 2026-12-22T23:43:28.747Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  finger drag [data-testid="cell-bane-2026-02-10"] [data-testid="cell-bane-2026-02-11"]
+  pic G1-61-view-C-01-view-open.png
+  C open: {"up":["select-sheet"],"warn":[],"remark":"Trip","till":true,"who":"Ranger 10–11 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  before 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  bridge: refuse lw.reqmeta 9
+  pic G1-61-view-C-02-view-1st-before.png
+  now {"up":["select-sheet"],"warn":["MON 09","TUE 10","WED 11","THU 12","FRI 13","SAT 14","Exercise week"],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false}
+  view box in reach true null
+  pic G1-61-view-C-03-view-1st-0.png
+  pic G1-61-view-C-04-view-1st.png
+  C View, refused 1st: {"up":["select-sheet"],"warn":["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Choose that period again to leave without saving them."],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  pic G1-61-view-C-05-view-2nd-before.png
+  now {"up":["select-sheet"],"warn":["MON 09","TUE 10","WED 11","THU 12","FRI 13","SAT 14","Exercise week","Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Choose that period again to leave without saving them."],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false}
+  view box in reach true null
+  pic G1-61-view-C-06-view-2nd-0.png
+  pic G1-61-view-C-07-view-2nd.png
+  C View, 2nd: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  pic G1-61-view-C-08-view-back-before.png
+  now {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false}
+  view box in reach true null
+  pic G1-61-view-C-09-view-back-0.png
+  pic G1-61-view-C-10-view-back.png
+  press [data-testid="month-FEB"] "FEB"
+  finger drag [data-testid="cell-bane-2026-02-10"] [data-testid="cell-bane-2026-02-11"]
+  C opened again: {"up":["select-sheet"],"warn":[],"remark":"Trip","till":true,"who":"Ranger 10–11 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  pic G1-61-view-C-11-view-unrefused-before.png
+  now {"up":["select-sheet"],"warn":["MON 09","TUE 10","WED 11","THU 12","FRI 13","SAT 14","Exercise week"],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false}
+  view box in reach true null
+  pic G1-61-view-C-12-view-unrefused-0.png
+  pic G1-61-view-C-13-view-unrefused.png
+  C View, unrefused: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:2 ; 02-11 LL pending "Family trip" till:false files:2 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #undoBtn "↶ Undo"
+  pic G1-61-view-C-14-view-undo-0.png
+  pic G1-61-view-C-15-view-undo.png
+  C Undo: {"up":[],"warn":[],"toast":"Undid: a leave request’s remarks or documents","who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","on:Redo — a leave request’s remarks or documents"],"page":"leavewar","login":false} said ["Undid: a leave request’s remarks or documents"]
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #redoBtn "↷ Redo"
+  pic G1-61-view-C-16-view-redo-0.png
+  pic G1-61-view-C-17-view-redo.png
+  record after redo 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:2 ; 02-11 LL pending "Family trip" till:false files:2 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  record after reload 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:2 ; 02-11 LL pending "Family trip" till:false files:2 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0 true
+
+===== G1-61p-appr | W11 walk script | 2026-12-22T23:35:46.200Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  no words on screen: ^Pick a range
+  no words on screen: ^11$
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="bid-remarks"] "Trip"
+  press [data-testid="lw-tab-approvals"] "Approvals14"
+  pic G1-61p-appr-P-01-appr-tab-0.png
+  pic G1-61p-appr-P-02-appr-tab.png
+  P Approvals tab: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  PRESS not drawn: [data-testid="appr-elsewhere"]
+  P elsewhere 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  PRESS not drawn: [data-testid="appr-elsewhere"]
+  P elsewhere 2nd: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-61p-bell | W11 walk script | 2026-12-22T23:35:46.214Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="month-APR"] "APR"
+  press [data-testid="cell-bane-2027-04-05"] ""
+  press [data-testid="bid-LL"] "LL9.5"
+  press #burger ""
+  press #drawerLogout "Logout"
+  press #loginForm button[type=submit] "Sign in"
+  signed in as us
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  no words on screen: ^Pick a range
+  no words on screen: ^11$
+  press .bellbtn ""
+  pic G1-61p-bell-P-01-bell-clean-0.png
+  pic G1-61p-bell-P-02-bell-clean.png
+  P bell with nothing typed: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  list false bellbtn on
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  no words on screen: ^Pick a range
+  no words on screen: ^11$
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="bid-remarks"] "Trip"
+  press .bellbtn ""
+  pic G1-61p-bell-P-03-bell-open-1st-0.png
+  pic G1-61p-bell-P-04-bell-open-1st.png
+  P bell opened 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  list false
+  PRESS not drawn: [data-testid^="bell-line-"]
+  P line 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press .bellbtn ""
+  pic G1-61p-bell-P-05-bell-open-2nd-0.png
+  pic G1-61p-bell-P-06-bell-open-2nd.png
+  P bell opened 2nd: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  list true
+  press [data-testid^="bell-line-"] "Your leaveMon 5 AprLL added and approved · Sabernow"
+  pic G1-61p-bell-P-07-line-2nd-0.png
+  pic G1-61p-bell-P-08-line-2nd.png
+  P line 2nd: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press .bellbtn ""
+  pic G1-61p-bell-P-09-bell-open-3rd-0.png
+  pic G1-61p-bell-P-10-bell-open-3rd.png
+  P bell opened 3rd: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  list true
+  press [data-testid^="bell-line-"] "Your leaveMon 5 AprLL added and approved · Sabernow"
+  pic G1-61p-bell-P-11-line-3rd-0.png
+  pic G1-61p-bell-P-12-line-3rd.png
+  P line 3rd: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-61p-twin | W11 walk script | 2026-12-22T23:35:46.200Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  PRESS not drawn: [data-testid="month-FEB"]
+  PRESS not drawn: [data-testid="cell-bane-2026-02-10"]
+  no words on screen: ^Pick a range
+  no words on screen: ^11$
+  no words on screen: ^AM$
+  PRESS not drawn: [data-testid="bid-oil"]
+  PRESS not drawn: [data-testid="oil-why"]
+P ERR TypeError: Cannot read properties of null (reading 'x')
+    at Object.twin (file:///tmp/w11/g61p.mjs:36:91)
+    at async Module.run (file:///tmp/w11/w.mjs:41:48)
+    at async file:///tmp/w11/g61p.mjs:42:1
+
+===== G1-61p-view | W11 walk script | 2026-12-22T23:35:46.264Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  no words on screen: ^Pick a range
+  no words on screen: ^11$
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="bid-remarks"] "Trip"
+  pic G1-61p-view-P-01-typed.png
+  P typed, box still active: {"up":["bid-picker"],"warn":[],"remark":"Family trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  select failed
+  pic G1-61p-view-P-02-view-1st-0.png
+  pic G1-61p-view-P-03-view-1st.png
+  P View 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  pic G1-61p-view-P-04-view-2nd-0.png
+  pic G1-61p-view-P-05-view-2nd.png
+  P View 2nd: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 27","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-62-a | W11 walk script | 2026-12-22T23:41:06.225Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  chip in reach {"top":true,"y":162,"over":null}
+  press [data-testid="open-chip"] "Open for bidding 5 Jan – 31 Mar"
+  pic G1-62-a-D-01-a-1st-0.png
+  pic G1-62-a-D-02-a-1st.png
+  D chip 1st: {"up":["select-sheet"],"warn":["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap Open for bidding again to continue without saving them."],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  chip in reach {"top":false,"y":-25,"over":null}
+  (page moved back to its top)
+  press [data-testid="open-chip"] "Open for bidding 5 Jan – 31 Mar"
+  pic G1-62-a-D-03-a-2nd-0.png
+  pic G1-62-a-D-04-a-2nd.png
+  D chip 2nd: {"up":["open-dates"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0 dates [{"from":"2026-01-01","to":"2026-03-31"}]
+
+===== G1-62-a | W11 walk script | 2026-12-22T23:41:48.879Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  no words on screen: ^Pick a range
+  no words on screen: ^11$
+  press [data-testid="bid-remarks"] "Trip"
+  press [data-testid="bid-till"] ""
+  bridge: refuse lw.reqmeta 9
+  chip in reach {"top":true,"y":172,"over":null}
+  press [data-testid="open-chip"] "Open 5 Jan – 31 Mar"
+  pic G1-62-a-P-01-a-1st-0.png
+  pic G1-62-a-P-02-a-1st.png
+  P chip 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:1 ; 02-11 LL pending "Family trip" till:false files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  chip in reach {"top":true,"y":172,"over":null}
+  press [data-testid="open-chip"] "Open 5 Jan – 31 Mar"
+  pic G1-62-a-P-03-a-2nd-0.png
+  pic G1-62-a-P-04-a-2nd.png
+  P chip 2nd: {"up":["open-dates"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:1 ; 02-11 LL pending "Family trip" till:false files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0 dates [{"from":"2026-01-01","to":"2026-03-31"}]
+
+===== G1-62-a | W11 walk script | 2026-12-22T23:42:42.243Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  finger drag [data-testid="cell-bane-2026-02-10"] [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  chip in reach {"top":true,"y":172,"over":null}
+  press [data-testid="open-chip"] "Open 5 Jan – 31 Mar"
+  pic G1-62-a-C-01-a-1st-0.png
+  pic G1-62-a-C-02-a-1st.png
+  C chip 1st: {"up":["select-sheet"],"warn":["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap Open for bidding again to continue without saving them."],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  chip in reach {"top":true,"y":172,"over":null}
+  press [data-testid="open-chip"] "Open 5 Jan – 31 Mar"
+  pic G1-62-a-C-03-a-2nd-0.png
+  pic G1-62-a-C-04-a-2nd.png
+  C chip 2nd: {"up":["open-dates"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0 dates [{"from":"2026-01-01","to":"2026-03-31"}]
+
+===== G1-62-b | W11 walk script | 2026-12-22T23:41:06.227Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  dates before [{"from":"2026-01-01","to":"2026-03-31"}]
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  chip in reach {"top":true,"y":162,"over":null}
+  press [data-testid="open-chip"] "Open for bidding 5 Jan – 31 Mar"
+  pic G1-62-b-D-01-b-look-0.png
+  pic G1-62-b-D-02-b-look.png
+  D chip, not refused: {"up":["open-dates"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:2 ; 02-11 LL pending "Family trip" till:false files:2 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press [data-testid="open-dates-close"] "✕"
+  pic G1-62-b-D-03-b-shut-0.png
+  pic G1-62-b-D-04-b-shut.png
+  D dates window shut: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  steps made 1 dates after [{"from":"2026-01-01","to":"2026-03-31"}]
+  press #undoBtn "↶ Undo"
+  pic G1-62-b-D-05-b-undo-0.png
+  pic G1-62-b-D-06-b-undo.png
+  D Undo: {"up":[],"warn":[],"toast":"Undid: a leave request’s remarks or documents","who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","on:Redo — a leave request’s remarks or documents"],"page":"leavewar","login":false} said ["Undid: a leave request’s remarks or documents"]
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-62-b | W11 walk script | 2026-12-22T23:41:48.874Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  dates before [{"from":"2026-01-01","to":"2026-03-31"}]
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  no words on screen: ^Pick a range
+  no words on screen: ^11$
+  press [data-testid="bid-remarks"] "Trip"
+  press [data-testid="bid-till"] ""
+  chip in reach {"top":true,"y":172,"over":null}
+  press [data-testid="open-chip"] "Open 5 Jan – 31 Mar"
+  pic G1-62-b-P-01-b-look-0.png
+  pic G1-62-b-P-02-b-look.png
+  P chip, not refused: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:1 ; 02-11 LL pending "Family trip" till:false files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  PRESS not drawn: [data-testid="open-dates-close"]
+  P dates window shut: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  steps made 0 dates after [{"from":"2026-01-01","to":"2026-03-31"}]
+  press #undoBtn "↶ Undo"
+  pic G1-62-b-P-03-b-undo-0.png
+  pic G1-62-b-P-04-b-undo.png
+  P Undo: {"up":[],"warn":[],"toast":"Undid: a leave request’s remarks or documents","who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","on:Redo — a leave request’s remarks or documents"],"page":"leavewar","login":false} said ["Undid: a leave request’s remarks or documents"]
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" files:1 ; 02-11 LL pending "Family trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-62-c | W11 walk script | 2026-12-22T23:41:06.228Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-24"] -> [data-testid="cell-bane-2026-02-25"]
+  press [data-w11="1"] "AM"
+  press [data-testid="sel-oil"] "Grant OIL"
+  press [data-testid="sel-oil-why"] ""
+  chip in reach {"top":true,"y":162,"over":null}
+  press [data-testid="open-chip"] "Open for bidding 5 Jan – 31 Mar"
+  pic G1-62-c-D-01-c-ask-0.png
+  pic G1-62-c-D-02-c-ask.png
+  D two boxes: {"up":["select-sheet","discard-card"],"warn":[],"remark":"","till":true,"who":"Ranger 24–25 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  card Discard what you typed? Selected days Discard Keep editing
+  press [data-testid="discard-stay"] "Keep editing"
+  pic G1-62-c-D-03-c-keep-0.png
+  pic G1-62-c-D-04-c-keep.png
+  D Keep editing: {"up":["select-sheet"],"warn":[],"remark":"","till":true,"who":"Ranger 24–25 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  typed Night duty
+  chip in reach {"top":true,"y":162,"over":null}
+  press [data-testid="open-chip"] "Open for bidding 5 Jan – 31 Mar"
+  pic G1-62-c-D-05-c-ask2-0.png
+  pic G1-62-c-D-06-c-ask2.png
+  press [data-testid="discard-go"] "Discard"
+  pic G1-62-c-D-07-c-discard-0.png
+  pic G1-62-c-D-08-c-discard.png
+  D Discard: {"up":["open-dates"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+
+===== G1-62-c | W11 walk script | 2026-12-22T23:41:48.922Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-04"] ""
+  press [data-w11="1"] "Pick a range"
+  press [data-w11="1"] "6"
+  press [data-w11="1"] "AM"
+  press [data-testid="bid-oil"] "Grant OIL"
+  press [data-testid="oil-why"] ""
+  chip in reach {"top":false,"y":172,"over":"bid-picker"}
+  PRESS not in reach: [data-testid="open-chip"] {"x":162.2109375,"y":172.296875,"top":false,"w":119,"h":23,"over":"bid-picker","text":"Open 5 Jan – 31 Mar"}
+  P two boxes: {"up":["bid-picker"],"warn":[],"remark":"","till":true,"who":"","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  card null
+  PRESS not drawn: [data-testid="discard-stay"]
+  P Keep editing: {"up":["bid-picker"],"warn":[],"remark":"","till":true,"who":"","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  typed Night duty
+  chip in reach {"top":false,"y":172,"over":"bid-picker"}
+  PRESS not in reach: [data-testid="open-chip"] {"x":162.2109375,"y":172.296875,"top":false,"w":119,"h":23,"over":"bid-picker","text":"Open 5 Jan – 31 Mar"}
+  PRESS not drawn: [data-testid="discard-go"]
+  P Discard: {"up":["bid-picker"],"warn":[],"remark":"","till":true,"who":"","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+
+===== G1-62-c | W11 walk script | 2026-12-22T23:42:42.274Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  finger drag [data-testid="cell-bane-2026-02-04"] [data-testid="cell-bane-2026-02-06"]
+  press [data-w11="1"] "AM"
+  press [data-testid="sel-oil"] "Grant OIL"
+  press [data-testid="sel-oil-why"] ""
+  chip in reach {"top":true,"y":172,"over":null}
+  press [data-testid="open-chip"] "Open 5 Jan – 31 Mar"
+  pic G1-62-c-C-01-c-ask-0.png
+  pic G1-62-c-C-02-c-ask.png
+  C two boxes: {"up":["select-sheet","discard-card"],"warn":[],"remark":"","till":true,"who":"Ranger 4–6 Feb · 3 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  card Discard what you typed? Selected days Discard Keep editing
+  press [data-testid="discard-stay"] "Keep editing"
+  pic G1-62-c-C-03-c-keep-0.png
+  pic G1-62-c-C-04-c-keep.png
+  C Keep editing: {"up":["select-sheet"],"warn":[],"remark":"","till":true,"who":"Ranger 4–6 Feb · 3 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  typed Night duty
+  chip in reach {"top":true,"y":172,"over":null}
+  press [data-testid="open-chip"] "Open 5 Jan – 31 Mar"
+  pic G1-62-c-C-05-c-ask2-0.png
+  pic G1-62-c-C-06-c-ask2.png
+  press [data-testid="discard-go"] "Discard"
+  pic G1-62-c-C-07-c-discard-0.png
+  pic G1-62-c-C-08-c-discard.png
+  C Discard: {"up":["open-dates"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+
+===== G1-62-d | W11 walk script | 2026-12-22T23:41:06.271Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-24"] -> [data-testid="cell-bane-2026-02-25"]
+  press [data-testid="sel-oil"] "Grant OIL"
+  press [data-testid="sel-oil-why"] ""
+  chip in reach {"top":true,"y":162,"over":null}
+  press [data-testid="open-chip"] "Open for bidding 5 Jan – 31 Mar"
+  pic G1-62-d-D-01-d-0.png
+  pic G1-62-d-D-02-d.png
+  D one box: {"up":["open-dates"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+
+===== G1-62-d | W11 walk script | 2026-12-22T23:41:48.873Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  PRESS not drawn: [data-testid="month-FEB"]
+  PRESS not drawn: [data-testid="cell-snap-2026-02-05"]
+  PRESS not drawn: [data-testid="bid-LL"]
+  Cinch 24 Feb 
+  PRESS not in reach: [data-testid="cell-bane-2026-02-04"] {"x":743.1328125,"y":413.3125,"top":false,"w":21,"h":18,"over":null,"text":""}
+  no words on screen: ^Pick a range
+  no words on screen: ^6$
+  PRESS not drawn: [data-testid="bid-oil"]
+  PRESS not drawn: [data-testid="oil-why"]
+  chip in reach {"top":true,"y":172,"over":null}
+  press [data-testid="open-chip"] "Open 5 Jan – 31 Mar"
+  pic G1-62-d-P-01-d-0.png
+  pic G1-62-d-P-02-d.png
+  P one box: {"up":["open-dates"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+
+===== G1-62-e | W11 walk script | 2026-12-22T23:41:21.358Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="req-p-2026-02-10"] -> [data-testid="req-w-2026-02-12"]
+  pic G1-62-e-D-01-e-panel-0.png
+  pic G1-62-e-D-02-e-panel.png
+  D Required: {"up":["req-panel"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="req-panel-num"] ""
+  press [data-testid="req-panel-run"] "From 10 Feb on"
+  chip in reach {"top":true,"y":162,"over":null}
+  press [data-testid="open-chip"] "Open for bidding 5 Jan – 31 Mar"
+  pic G1-62-e-D-03-e-ask-0.png
+  pic G1-62-e-D-04-e-ask.png
+  D Required panel, two boxes: {"up":["open-dates","req-panel"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  card null
+
+===== G1-62-e | W11 walk script | 2026-12-22T23:42:03.887Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="counts-toggle"] "▸ Manning"
+  press [data-testid="req-p-2026-02-10"] "–"
+  pic G1-62-e-P-01-e-tap-0.png
+  pic G1-62-e-P-02-e-tap.png
+  P Required: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  no panel
+
+===== G1-62-e | W11 walk script | 2026-12-22T23:42:42.252Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="counts-toggle"] "▸ Manning"
+  finger drag [data-testid="req-p-2026-02-10"] [data-testid="req-w-2026-02-12"]
+  pic G1-62-e-C-01-e-panel-0.png
+  pic G1-62-e-C-02-e-panel.png
+  C Required: {"up":["req-panel"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="req-panel-num"] ""
+  press [data-testid="req-panel-run"] "From 10 Feb on"
+  chip in reach {"top":true,"y":172,"over":null}
+  press [data-testid="open-chip"] "Open 5 Jan – 31 Mar"
+  pic G1-62-e-C-03-e-ask-0.png
+  pic G1-62-e-C-04-e-ask.png
+  C Required panel, two boxes: {"up":["open-dates","req-panel"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  card null
+
+===== G1-62-f | W11 walk script | 2026-12-22T23:41:23.759Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  chip in reach {"top":true,"y":162,"over":null}
+  press [data-testid="open-chip"] "Open for bidding 5 Jan – 31 Mar"
+  pic G1-62-f-D-01-f-open-0.png
+  pic G1-62-f-D-02-f-open.png
+  press .od-line-go "1 Jan – 31 Mar90 days"
+  press [data-w11="1"] "12"
+  press [data-w11="1"] "17"
+  pic G1-62-f-D-03-f-chosen.png
+  press [data-testid="od-cancel"] "Cancel"
+  pic G1-62-f-D-04-f-cancel-0.png
+  pic G1-62-f-D-05-f-cancel.png
+  after cancel [{"from":"2026-01-01","to":"2026-03-31"}]
+  D cancelled: {"up":["open-dates"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  press .od-line-go "1 Jan – 31 Mar90 days"
+  press [data-w11="1"] "12"
+  press [data-w11="1"] "17"
+  press [data-testid="od-apply"] "Save 12 Jan – 17 Jan"
+  pic G1-62-f-D-06-f-apply-0.png
+  pic G1-62-f-D-07-f-apply.png
+  after apply [{"from":"2026-01-12","to":"2026-01-17"}]
+  D applied: {"up":["open-dates"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — closing bidding 1 Jan – 11 Jan and 18 Jan – 31 Mar","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="open-dates-close"] "✕"
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:2 ; 02-11 LL pending "Family trip" till:false files:2 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #undoBtn "↶ Undo"
+  pic G1-62-f-D-08-f-undo-0.png
+  pic G1-62-f-D-09-f-undo.png
+  after Undo [{"from":"2026-01-01","to":"2026-03-31"}] 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:2 ; 02-11 LL pending "Family trip" till:false files:2 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #undoBtn "↶ Undo"
+  pic G1-62-f-D-10-f-undo2-0.png
+  pic G1-62-f-D-11-f-undo2.png
+  after 2nd Undo [{"from":"2026-01-01","to":"2026-03-31"}] 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-62-g | W11 walk script | 2026-12-22T23:41:24.747Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as us
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  chip in reach {"top":true,"y":162,"over":null}
+  press [data-testid="open-chip"] "Open for bidding 5 Jan – 31 Mar"
+  pic G1-62-g-D-01-g-look-0.png
+  pic G1-62-g-D-02-g-look.png
+  D R: dates window: {"up":["open-dates","select-sheet"],"warn":[],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="open-dates-close"] "✕"
+  pic G1-62-g-D-03-g-shut-0.png
+  pic G1-62-g-D-04-g-shut.png
+  D R: shut: {"up":["select-sheet"],"warn":[],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press [data-testid="sel-cancel"] "✕"
+  pic G1-62-g-D-05-g-x-0.png
+  pic G1-62-g-D-06-g-x.png
+  D R: x: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:2 ; 02-11 LL pending "Family trip" till:false files:2 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-62-g | W11 walk script | 2026-12-22T23:42:09.014Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as us
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  no words on screen: ^Pick a range
+  no words on screen: ^11$
+  press [data-testid="bid-remarks"] "Trip"
+  press [data-testid="bid-till"] ""
+  chip in reach {"top":true,"y":174,"over":null}
+  press [data-testid="open-chip"] "Open 5 Jan – 31 Mar"
+  pic G1-62-g-P-01-g-look-0.png
+  pic G1-62-g-P-02-g-look.png
+  P R: dates window: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  PRESS not drawn: [data-testid="open-dates-close"]
+  P R: shut: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:1 ; 02-11 LL pending "Family trip" till:false files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-62-g | W11 walk script | 2026-12-22T23:42:42.243Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as us
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  finger drag [data-testid="cell-bane-2026-02-10"] [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  chip in reach {"top":true,"y":175,"over":null}
+  press [data-testid="open-chip"] "Open 5 Jan – 31 Mar"
+  pic G1-62-g-C-01-g-look-0.png
+  pic G1-62-g-C-02-g-look.png
+  C R: dates window: {"up":["open-dates","select-sheet"],"warn":[],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-testid="open-dates-close"] "✕"
+  pic G1-62-g-C-03-g-shut-0.png
+  pic G1-62-g-C-04-g-shut.png
+  C R: shut: {"up":["select-sheet"],"warn":[],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press [data-testid="sel-cancel"] "✕"
+  pic G1-62-g-C-05-g-x-0.png
+  pic G1-62-g-C-06-g-x.png
+  C R: x: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:2 ; 02-11 LL pending "Family trip" till:false files:2 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-62-h | W11 walk script | 2026-12-22T23:41:25.318Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  last row gizmo
+  drag [data-testid="cell-gizmo-2026-02-04"] -> [data-testid="cell-gizmo-2026-02-05"]
+  pic G1-62-h-D-01-h-open-0.png
+  pic G1-62-h-D-02-h-open.png
+  press [data-testid="sel-approve-tick"] "Auto-approve"
+  press [data-testid="sel-remarks"] ""
+  press [data-testid="sel-LL"] "LL26.5"
+  pic G1-62-h-D-03-h-placed-0.png
+  pic G1-62-h-D-04-h-placed.png
+  record 02-04 LL pending "First" files:0 ; 02-05 LL pending "First" files:0
+  drag [data-testid="cell-gizmo-2026-02-04"] -> [data-testid="cell-gizmo-2026-02-05"]
+  pic G1-62-h-D-05-h-again-0.png
+  pic G1-62-h-D-06-h-again.png
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="sel-remarks"] "First"
+  pic G1-62-h-D-07-h-typed.png
+  chip in reach {"top":false,"y":-1078,"over":null}
+  (page moved back to its top)
+  press [data-testid="open-chip"] "Open for bidding 5 Jan – 31 Mar"
+  pic G1-62-h-D-08-h-1st-0.png
+  pic G1-62-h-D-09-h-1st.png
+  D h chip 1st: {"up":["select-sheet"],"warn":["Blocked: the entries for 4–5 Feb changed. Your remark wasn’t saved. Tap Open for bidding again to continue without saving it."],"remark":"A long remark that runs on and on, told so that the box grows a line at a time until it is as tall as it can be, and then some more words after that so that it is really at the limit of two hundred","till":true,"who":"Widget 4–5 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — Widget’s bid","off:Redo"],"page":"leavewar","login":false} said []
+  chip now {"x":228.828125,"y":161.5,"top":true,"w":209,"h":29,"over":null,"text":"Open for bidding 5 Jan – 31 Mar"}
+  chip in reach {"top":true,"y":162,"over":null}
+  press [data-testid="open-chip"] "Open for bidding 5 Jan – 31 Mar"
+  pic G1-62-h-D-10-h-2nd-0.png
+  pic G1-62-h-D-11-h-2nd.png
+  D h chip 2nd: {"up":["open-dates"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — Widget’s bid","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-04 LL pending "First" files:0 ; 02-05 LL pending "First" files:0
+
+===== G1-62-h | W11 walk script | 2026-12-22T23:42:58.248Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  last row gizmo
+  finger drag [data-testid="cell-gizmo-2026-02-04"] [data-testid="cell-gizmo-2026-02-05"]
+  pic G1-62-h-C-01-h-open-0.png
+  pic G1-62-h-C-02-h-open.png
+  press [data-testid="sel-approve-tick"] "Auto-approve"
+  press [data-testid="sel-remarks"] ""
+  press [data-testid="sel-LL"] "LL26.5"
+  pic G1-62-h-C-03-h-placed-0.png
+  pic G1-62-h-C-04-h-placed.png
+  record 02-04 LL pending "First" files:0 ; 02-05 LL pending "First" files:0
+  finger drag [data-testid="cell-gizmo-2026-02-04"] [data-testid="cell-gizmo-2026-02-05"]
+  pic G1-62-h-C-05-h-again-0.png
+  pic G1-62-h-C-06-h-again.png
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="sel-remarks"] "First"
+  pic G1-62-h-C-07-h-typed.png
+  chip in reach {"top":false,"y":-635,"over":null}
+  (page moved back to its top)
+  press [data-testid="open-chip"] "Open 5 Jan – 31 Mar"
+  pic G1-62-h-C-08-h-1st-0.png
+  pic G1-62-h-C-09-h-1st.png
+  C h chip 1st: {"up":["select-sheet"],"warn":["Blocked: the entries for 4–5 Feb changed. Your remark wasn’t saved. Tap Open for bidding again to continue without saving it."],"remark":"A long remark that runs on and on, told so that the box grows a line at a time until it is as tall as it can be, and then some more words after that so that it is really at the limit of two hundred","till":true,"who":"Widget 4–5 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — Widget’s bid","off:Redo"],"page":"leavewar","login":false} said []
+  chip now {"x":161.3203125,"y":-845.203125,"top":false,"w":119,"h":23,"over":null,"text":"Open 5 Jan – 31 Mar"}
+  chip in reach {"top":false,"y":-845,"over":null}
+  (page moved back to its top)
+  press [data-testid="open-chip"] "Open 5 Jan – 31 Mar"
+  pic G1-62-h-C-10-h-2nd-0.png
+  pic G1-62-h-C-11-h-2nd.png
+  C h chip 2nd: {"up":["open-dates"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — Widget’s bid","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-04 LL pending "First" files:0 ; 02-05 LL pending "First" files:0
+
+===== G1-63-a | W11 walk script | 2026-12-22T23:44:44.343Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  press #logout "Logout"
+  pic G1-63-a-D-01-a-0.png
+  pic G1-63-a-D-02-a.png
+  D Logout, not refused: {"up":[],"warn":[],"who":"","docs":"","undo":[],"page":"viewsched","login":true} said []
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:2 ; 02-11 LL pending "Family trip" till:false files:2 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  pic G1-63-a-D-03-a-again.png
+  D opened after signing in again: {"up":["select-sheet"],"warn":[],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+
+===== G1-63-a | W11 walk script | 2026-12-22T23:46:44.708Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  finger drag [data-testid="cell-bane-2026-02-10"] [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  press #burger ""
+  pic G1-63-a-C-01-a-menu-0.png
+  pic G1-63-a-C-02-a-menu.png
+  press #drawerLogout "Logout"
+  pic G1-63-a-C-03-a-0.png
+  pic G1-63-a-C-04-a.png
+  C Logout, not refused: {"up":[],"warn":[],"who":"","docs":"","undo":[],"page":"viewsched","login":true} said []
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:2 ; 02-11 LL pending "Family trip" till:false files:2 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  finger drag [data-testid="cell-bane-2026-02-10"] [data-testid="cell-bane-2026-02-11"]
+  pic G1-63-a-C-05-a-again.png
+  C opened after signing in again: {"up":["select-sheet"],"warn":[],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+
+===== G1-63-b | W11 walk script | 2026-12-22T23:44:44.346Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  press #logout "Logout"
+  pic G1-63-b-D-01-b1-0.png
+  pic G1-63-b-D-02-b1.png
+  D Logout 1st: {"up":["select-sheet"],"warn":["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them."],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  press #logout "Logout"
+  pic G1-63-b-D-03-b2-0.png
+  pic G1-63-b-D-04-b2.png
+  D Logout 2nd: {"up":[],"warn":[],"who":"","docs":"","undo":[],"page":"viewsched","login":true} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-63-b | W11 walk script | 2026-12-22T23:46:44.679Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  finger drag [data-testid="cell-bane-2026-02-10"] [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  press #burger ""
+  pic G1-63-b-C-01-b1-menu-0.png
+  pic G1-63-b-C-02-b1-menu.png
+  press #drawerLogout "Logout"
+  pic G1-63-b-C-03-b1-0.png
+  pic G1-63-b-C-04-b1.png
+  C Logout 1st: {"up":["select-sheet"],"warn":["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them."],"remark":"Family trip","till":false,"who":"Ranger 10–11 Feb · 2 days","docs":"B.pdf ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  press #burger ""
+  pic G1-63-b-C-05-b2-menu-0.png
+  pic G1-63-b-C-06-b2-menu.png
+  press #drawerLogout "Logout"
+  pic G1-63-b-C-07-b2-0.png
+  pic G1-63-b-C-08-b2.png
+  C Logout 2nd: {"up":[],"warn":[],"who":"","docs":"","undo":[],"page":"viewsched","login":true} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-63-d | W11 walk script | 2026-12-22T23:44:44.366Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  press .nav a[data-page="inputs"] "Inputs"
+  press #logout "Logout"
+  pic G1-63-d-D-01-d1-0.png
+  pic G1-63-d-D-02-d1.png
+  D from Inputs, 1st: {"up":["select-sheet"],"warn":[],"toast":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them.","remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"inputs","login":false} said ["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them."]
+  press #logout "Logout"
+  pic G1-63-d-D-03-d2-0.png
+  pic G1-63-d-D-04-d2.png
+  D from Inputs, 2nd: {"up":[],"warn":[],"who":"","docs":"","undo":[],"page":"viewsched","login":true} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-63-d | W11 walk script | 2026-12-22T23:46:44.674Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  finger drag [data-testid="cell-bane-2026-02-10"] [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  press #burger ""
+  press #drawerNav a[data-page="inputs"] "Inputs"
+  press #burger ""
+  pic G1-63-d-C-01-d1-menu-0.png
+  pic G1-63-d-C-02-d1-menu.png
+  press #drawerLogout "Logout"
+  pic G1-63-d-C-03-d1-0.png
+  pic G1-63-d-C-04-d1.png
+  C from Inputs, 1st: {"up":["select-sheet"],"warn":[],"toast":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them.","remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"inputs","login":false} said ["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them."]
+  press #burger ""
+  pic G1-63-d-C-05-d2-menu-0.png
+  pic G1-63-d-C-06-d2-menu.png
+  press #drawerLogout "Logout"
+  pic G1-63-d-C-07-d2-0.png
+  pic G1-63-d-C-08-d2.png
+  C from Inputs, 2nd: {"up":[],"warn":[],"who":"","docs":"","undo":[],"page":"viewsched","login":true} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-63-ds | W11 walk script | 2026-12-22T23:45:35.442Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  press .nav a[data-page="tracker"] "Tracker"
+  press .nav a[data-page="help"] "Help"
+  press #bugText ""
+  press #logout "Logout"
+  pic G1-63-ds-D-01-ds1-0.png
+  pic G1-63-ds-D-02-ds1.png
+  card Discard what you typed? Report a problem Discard Keep editing | tracker null | other ["Discard what you typed? Report a problem Discard Keep editing"]
+  press [data-testid="discard-go"] "Discard"
+  pic G1-63-ds-D-03-ds-discard-0.png
+  pic G1-63-ds-D-04-ds-discard.png
+  card null | tracker You have unsaved chart edits on “2026”. Save them before logging out? Stay Discard them Save them | other []
+  press #dlgCancel "Stay"
+  pic G1-63-ds-D-05-ds-stay-0.png
+  pic G1-63-ds-D-06-ds-stay.png
+  D Discard then Stay: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":[],"page":"tracker","login":false} said []
+  help null chart true T-W11 on chart: true
+
+===== G1-63-ds | W11 walk script | 2026-12-22T23:46:21.651Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  press .nav a[data-page="tracker"] "Tracker"
+  press .nav a[data-page="help"] "Help"
+  press #bugText ""
+  press #logout "Logout"
+  pic G1-63-ds-D-01-ds1-0.png
+  pic G1-63-ds-D-02-ds1.png
+  card Discard what you typed? Report a problem Discard Keep editing | tracker null | other ["Discard what you typed? Report a problem Discard Keep editing"]
+  press [data-testid="discard-go"] "Discard"
+  pic G1-63-ds-D-03-ds-discard-0.png
+  pic G1-63-ds-D-04-ds-discard.png
+  card null | tracker You have unsaved chart edits on “2026”. Save them before logging out? Stay Discard them Save them | other []
+  press #dlgCancel "Stay"
+  pic G1-63-ds-D-05-ds-stay-0.png
+  pic G1-63-ds-D-06-ds-stay.png
+  D Discard then Stay: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":[],"page":"tracker","login":false} said []
+  chart true T-W11 on chart: true
+  press .nav a[data-page="help"] "Help"
+  help [0,""]
+
+===== G1-63-e | W11 walk script | 2026-12-22T23:44:44.371Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  press .nav a[data-page="help"] "Help"
+  press #bugText ""
+  press #logout "Logout"
+  pic G1-63-e-D-01-e1-0.png
+  pic G1-63-e-D-02-e1.png
+  D Help, 2 boxes: {"up":["select-sheet","discard-card"],"warn":[],"remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":[],"page":"help","login":false} said []
+  card Discard what you typed? Report a problem Discard Keep editing | tracker null | other ["Discard what you typed? Report a problem Discard Keep editing"]
+  press [data-testid="discard-stay"] "Keep editing"
+  pic G1-63-e-D-03-e-keep-0.png
+  pic G1-63-e-D-04-e-keep.png
+  help [1,"The bell is late"]
+  D Keep editing: {"up":["select-sheet"],"warn":[],"remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":[],"page":"help","login":false} said []
+  press #logout "Logout"
+  pic G1-63-e-D-05-e2-0.png
+  pic G1-63-e-D-06-e2.png
+  press [data-testid="discard-go"] "Discard"
+  pic G1-63-e-D-07-e-discard-0.png
+  pic G1-63-e-D-08-e-discard.png
+  D Discard, words refused: {"up":["select-sheet"],"warn":[],"toast":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them.","remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":[],"page":"help","login":false} said ["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them."]
+  help [1,"The bell is late"] record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #logout "Logout"
+  pic G1-63-e-D-09-e3-0.png
+  pic G1-63-e-D-10-e3.png
+  D Logout after: {"up":["select-sheet","discard-card"],"warn":[],"toast":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them.","remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":[],"page":"help","login":false} said ["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them."]
+  card Discard what you typed? Report a problem Discard Keep editing | tracker null | other ["Discard what you typed? Report a problem Discard Keep editing"]
+
+===== G1-63-e | W11 walk script | 2026-12-22T23:46:44.634Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  finger drag [data-testid="cell-bane-2026-02-10"] [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  press #burger ""
+  press #drawerNav a[data-page="help"] "Help"
+  press #bugText ""
+  press #burger ""
+  pic G1-63-e-C-01-e1-menu-0.png
+  pic G1-63-e-C-02-e1-menu.png
+  press #drawerLogout "Logout"
+  pic G1-63-e-C-03-e1-0.png
+  pic G1-63-e-C-04-e1.png
+  C Help, 2 boxes: {"up":["select-sheet","discard-card"],"warn":[],"remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":[],"page":"help","login":false} said []
+  card Discard what you typed? Report a problem Discard Keep editing | tracker null | other ["Discard what you typed? Report a problem Discard Keep editing"]
+  press [data-testid="discard-stay"] "Keep editing"
+  pic G1-63-e-C-05-e-keep-0.png
+  pic G1-63-e-C-06-e-keep.png
+  help [1,"The bell is late"]
+  C Keep editing: {"up":["select-sheet"],"warn":[],"remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":[],"page":"help","login":false} said []
+  press #burger ""
+  pic G1-63-e-C-07-e2-menu-0.png
+  pic G1-63-e-C-08-e2-menu.png
+  press #drawerLogout "Logout"
+  pic G1-63-e-C-09-e2-0.png
+  pic G1-63-e-C-10-e2.png
+  press [data-testid="discard-go"] "Discard"
+  pic G1-63-e-C-11-e-discard-0.png
+  pic G1-63-e-C-12-e-discard.png
+  C Discard, words refused: {"up":["select-sheet"],"warn":[],"toast":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them.","remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":[],"page":"help","login":false} said ["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them."]
+  help [1,"The bell is late"] record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #burger ""
+  pic G1-63-e-C-13-e3-menu-0.png
+  pic G1-63-e-C-14-e3-menu.png
+  press #drawerLogout "Logout"
+  pic G1-63-e-C-15-e3-0.png
+  pic G1-63-e-C-16-e3.png
+  C Logout after: {"up":["select-sheet","discard-card"],"warn":[],"toast":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them.","remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":[],"page":"help","login":false} said ["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them.","Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them."]
+  card Discard what you typed? Report a problem Discard Keep editing | tracker null | other ["Discard what you typed? Report a problem Discard Keep editing"]
+
+===== G1-63-f | W11 walk script | 2026-12-22T23:45:03.474Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-04"] -> [data-testid="cell-bane-2026-02-05"]
+  press [data-testid="sel-oil"] "Grant OIL"
+  press [data-testid="sel-oil-why"] ""
+  press .nav a[data-page="help"] "Help"
+  press #bugText ""
+  press #logout "Logout"
+  pic G1-63-f-D-01-f1-0.png
+  pic G1-63-f-D-02-f1.png
+  D two forms, a box each: {"up":[],"warn":[],"who":"","docs":"","undo":[],"page":"viewsched","login":true} said []
+  card null | tracker null | other []
+
+===== G1-63-gdisc | W11 walk script | 2026-12-22T23:45:35.383Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  press .nav a[data-page="tracker"] "Tracker"
+  press #logout "Logout"
+  pic G1-63-gdisc-D-01-gd1-0.png
+  pic G1-63-gdisc-D-02-gd1.png
+  press #dlgAlt "Discard them"
+  pic G1-63-gdisc-D-03-gd-disc-0.png
+  pic G1-63-gdisc-D-04-gd-disc.png
+  D Discard: {"up":[],"warn":[],"who":"","docs":"","undo":[],"page":"viewsched","login":true} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:2 ; 02-11 LL pending "Family trip" till:false files:2 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="tracker"] "Tracker"
+  after false T-W11 on chart: false
+
+===== G1-63-gr | W11 walk script | 2026-12-22T23:45:05.179Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  press .nav a[data-page="tracker"] "Tracker"
+  chart unsaved true T-W11 on chart: true
+  press #logout "Logout"
+  pic G1-63-gr-D-01-gr1-0.png
+  pic G1-63-gr-D-02-gr1.png
+  D Tracker edits, words refused, 1st: {"up":["select-sheet"],"warn":[],"toast":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them.","remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":[],"page":"tracker","login":false} said ["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them."]
+  card null | tracker null | other []
+  chart unsaved true T-W11 on chart: true
+  press #logout "Logout"
+  pic G1-63-gr-D-03-gr2-0.png
+  pic G1-63-gr-D-04-gr2.png
+  card null | tracker You have unsaved chart edits on “2026”. Save them before logging out? Stay Discard them Save them | other []
+  press #dlgCancel "Stay"
+  pic G1-63-gr-D-05-gr-stay-0.png
+  pic G1-63-gr-D-06-gr-stay.png
+  D Stay: {"up":[],"warn":[],"toast":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them.","who":"","docs":"","war":"JAN - DEC 26","undo":[],"page":"tracker","login":false} said ["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them.","Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them."]
+  chart unsaved true T-W11 on chart: true record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-63-gr | W11 walk script | 2026-12-22T23:47:04.474Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  finger drag [data-testid="cell-bane-2026-02-10"] [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  press #burger ""
+  press #drawerNav a[data-page="tracker"] "Tracker"
+  chart unsaved true T-W11 on chart: true
+  press #burger ""
+  pic G1-63-gr-C-01-gr1-menu-0.png
+  pic G1-63-gr-C-02-gr1-menu.png
+  press #drawerLogout "Logout"
+  pic G1-63-gr-C-03-gr1-0.png
+  pic G1-63-gr-C-04-gr1.png
+  C Tracker edits, words refused, 1st: {"up":["select-sheet"],"warn":[],"toast":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them.","remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":[],"page":"tracker","login":false} said ["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them."]
+  card null | tracker null | other []
+  chart unsaved true T-W11 on chart: true
+  press #burger ""
+  pic G1-63-gr-C-05-gr2-menu-0.png
+  pic G1-63-gr-C-06-gr2-menu.png
+  press #drawerLogout "Logout"
+  pic G1-63-gr-C-07-gr2-0.png
+  pic G1-63-gr-C-08-gr2.png
+  card null | tracker You have unsaved chart edits on “2026”. Save them before logging out? Stay Discard them Save them | other []
+  press #dlgCancel "Stay"
+  pic G1-63-gr-C-09-gr-stay-0.png
+  pic G1-63-gr-C-10-gr-stay.png
+  C Stay: {"up":[],"warn":[],"toast":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them.","who":"","docs":"","war":"JAN - DEC 26","undo":[],"page":"tracker","login":false} said ["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them.","Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them.","Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them."]
+  chart unsaved true T-W11 on chart: true record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-63-gsave | W11 walk script | 2026-12-22T23:45:35.489Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  press .nav a[data-page="tracker"] "Tracker"
+  press #logout "Logout"
+  pic G1-63-gsave-D-01-gv1-0.png
+  pic G1-63-gsave-D-02-gv1.png
+  press #dlgOk "Save them"
+  pic G1-63-gsave-D-03-gv-save-0.png
+  pic G1-63-gsave-D-04-gv-save.png
+  D Save: {"up":[],"warn":[],"who":"","docs":"","undo":[],"page":"viewsched","login":true} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:2 ; 02-11 LL pending "Family trip" till:false files:2 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="tracker"] "Tracker"
+  after false T-W11 on chart: true
+
+===== G1-63-gstay | W11 walk script | 2026-12-22T23:45:07.791Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  press .nav a[data-page="tracker"] "Tracker"
+  press #logout "Logout"
+  pic G1-63-gstay-D-01-gs1-0.png
+  pic G1-63-gstay-D-02-gs1.png
+  card null | tracker You have unsaved chart edits on “2026”. Save them before logging out? Stay Discard them Save them | other []
+  D asked: {"up":["dlgModal"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":[],"page":"tracker","login":false} said []
+  press #dlgCancel "Stay"
+  pic G1-63-gstay-D-03-gs-stay-0.png
+  pic G1-63-gstay-D-04-gs-stay.png
+  D Stay, words save: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":[],"page":"tracker","login":false} said []
+  chart unsaved true T-W11 on chart: true record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" till:false files:2 ; 02-11 LL pending "Family trip" till:false files:2 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press .nav a[data-page="leavewar"] "Leave War"
+  pic G1-63-gstay-D-05-gs-lw.png
+  D back on the Leave War: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+
+===== G1-63-h | W11 walk script | 2026-12-22T23:45:08.024Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  press .nav a[data-page="inputs"] "Inputs"
+  PRESS not drawn: #inNew
+  no remarks box
+  pic G1-63-h-D-01-h-input.png
+  press #logout "Logout"
+  pic G1-63-h-D-02-h1-0.png
+  pic G1-63-h-D-03-h1.png
+  D changed Input window, 1st: {"up":["select-sheet"],"warn":[],"toast":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them.","remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"inputs","login":false} said ["Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Logout again to leave without saving them."]
+  card null | tracker null | other []
+  input window false null
+  press #logout "Logout"
+  pic G1-63-h-D-04-h2-0.png
+  pic G1-63-h-D-05-h2.png
+  D 2nd: {"up":[],"warn":[],"who":"","docs":"","undo":[],"page":"viewsched","login":true} said []
+  card null | tracker null | other []
+
+===== G1-63-h | W11 walk script | 2026-12-22T23:46:21.634Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  press .nav a[data-page="inputs"] "Inputs"
+  press #inListBtn "List"
+  press #inNew "+ Input"
+  pic G1-63-h-D-01-h-input.png
+  press #logout "Logout"
+  pic G1-63-h-D-02-h1-0.png
+  pic G1-63-h-D-03-h1.png
+  D changed Input window, 1st: {"up":["select-sheet","win-inputedit","discard-card"],"warn":[],"remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"inputs","login":false} said []
+  card Discard what you typed? New input Discard Keep editing | tracker null | other ["Discard what you typed? New input Discard Keep editing"]
+  input window true Overseas leave
+  press #logout "Logout"
+  pic G1-63-h-D-04-h2-0.png
+  pic G1-63-h-D-05-h2.png
+  D 2nd: {"up":["select-sheet","win-inputedit"],"warn":[],"remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"inputs","login":false} said []
+  card null | tracker null | other []
+
+===== G1-63-h | W11 walk script | 2026-12-22T23:47:05.759Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  finger drag [data-testid="cell-bane-2026-02-10"] [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-remarks"] "Trip"
+  press [data-testid="sel-till"] ""
+  press [data-docb="1"] "Document"
+  PDF B true
+  bridge: refuse lw.reqmeta 9
+  press #burger ""
+  press #drawerNav a[data-page="inputs"] "Inputs"
+  press #inListBtn "List"
+  press #inNew "+ Input"
+  pic G1-63-h-C-01-h-input.png
+  (something is over it: win-bar - pressed all the same, as a person would)
+  press #burger ""
+  pic G1-63-h-C-02-h1-menu-0.png
+  pic G1-63-h-C-03-h1-menu.png
+  PRESS not drawn: #drawerLogout
+  C changed Input window, 1st: {"up":["select-sheet","win-inputedit"],"warn":[],"remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"inputs","login":false} said []
+  card null | tracker null | other []
+  input window true Overseas leave
+  (something is over it: win-bar - pressed all the same, as a person would)
+  press #burger ""
+  pic G1-63-h-C-04-h2-menu-0.png
+  pic G1-63-h-C-05-h2-menu.png
+  PRESS not drawn: #drawerLogout
+  C 2nd: {"up":["select-sheet","win-inputedit"],"warn":[],"remark":"Family trip","till":false,"who":" ","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"inputs","login":false} said []
+  card null | tracker null | other []
+
+===== G1-63-i | W11 walk script | 2026-12-22T23:45:35.395Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  press [data-testid="bid-oil"] "Grant OIL"
+  press [data-testid="oil-why"] ""
+  press [data-w11="1"] "AM"
+  (something is over it: sheet-scrim - pressed all the same, as a person would)
+  press #logout "Logout"
+  pic G1-63-i-D-01-i1-0.png
+  pic G1-63-i-D-02-i1.png
+  D one-day window, two boxes: {"up":["bid-picker","discard-card"],"warn":[],"remark":"Trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  card Discard what you typed? Ranger, 10–11 Feb Discard Keep editing | tracker null | other ["Discard what you typed? Ranger, 10 11 Feb Discard Keep editing"]
+  press [data-testid="discard-stay"] "Keep editing"
+  pic G1-63-i-D-03-i-keep-0.png
+  pic G1-63-i-D-04-i-keep.png
+  D after: {"up":["bid-picker"],"warn":[],"remark":"Trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  (something is over it: sheet-scrim - pressed all the same, as a person would)
+  press #logout "Logout"
+  pic G1-63-i-D-05-i2-0.png
+  pic G1-63-i-D-06-i2.png
+  D Logout again: {"up":["bid-picker","discard-card"],"warn":[],"remark":"Trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+
+===== G1-63-j | W11 walk script | 2026-12-22T23:45:54.271Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-10"] -> [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-move"] "⇄Move"
+  pic G1-63-j-D-01-j-move-0.png
+  pic G1-63-j-D-02-j-move.png
+  D a Move picked up: {"up":["move-banner"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  banner Tap a day to move 2 entries Cancel
+  press #logout "Logout"
+  pic G1-63-j-D-03-j1-0.png
+  pic G1-63-j-D-04-j1.png
+  D Logout: {"up":[],"warn":[],"who":"","docs":"","undo":[],"page":"viewsched","login":true} said []
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  pic G1-63-j-D-05-j-again.png
+  D signed in again: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  banner null rings 1 record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-63-j | W11 walk script | 2026-12-22T23:47:08.685Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  finger drag [data-testid="cell-bane-2026-02-10"] [data-testid="cell-bane-2026-02-11"]
+  press [data-testid="sel-move"] "⇄Move"
+  pic G1-63-j-C-01-j-move-0.png
+  pic G1-63-j-C-02-j-move.png
+  C a Move picked up: {"up":["move-banner"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  banner Tap a day to move 2 entries Cancel
+  press #burger ""
+  pic G1-63-j-C-03-j1-menu-0.png
+  pic G1-63-j-C-04-j1-menu.png
+  press #drawerLogout "Logout"
+  pic G1-63-j-C-05-j1-0.png
+  pic G1-63-j-C-06-j1.png
+  C Logout: {"up":[],"warn":[],"who":"","docs":"","undo":[],"page":"viewsched","login":true} said []
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  pic G1-63-j-C-07-j-again.png
+  C signed in again: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  banner null rings 1 record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-68-closed | W11 walk script | 2026-12-22T23:37:46.613Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="open-chip"] "Open 5 Jan – 31 Mar"
+  pic G1-68-closed-P-01-od-0.png
+  pic G1-68-closed-P-02-od.png
+  od Open for bidding JAN - DEC 26 JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC 1 Jan 31 Mar 90 days + Open more dates
+  no words on screen: March|^Mar
+  no words on screen: February|^Feb
+  PRESS not drawn: [data-testid="od-apply"]
+  no words on screen: ^(Apply|Close)$
+  P February closed: {"up":["open-dates"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  PRESS not in reach: #burger {"x":30,"y":24,"top":false,"w":32,"h":30,"over":"who","text":""}
+  PRESS not drawn: #drawerLogout
+  signOut: no sign-in card
+P ERR page.waitForSelector: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('#luser') to be visible
+
+    at Module.signIn (/tmp/w11/lib.mjs:67:16)
+    at Object.closed (/tmp/w11/g68.mjs:35:33)
+    at async Module.run (/tmp/w11/w.mjs:41:48)
+    at async file:///tmp/w11/g68.mjs:44:1
+
+===== G1-68-closed | W11 walk script | 2026-12-22T23:38:21.426Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="open-chip"] "Open for bidding 5 Jan – 31 Mar"
+  pic G1-68-closed-D-01-od-0.png
+  pic G1-68-closed-D-02-od.png
+  od Open for bidding JAN - DEC 26 JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC 1 Jan 31 Mar 90 days + Open more dates
+  no words on screen: March|^Mar
+  no words on screen: February|^Feb
+  PRESS not drawn: [data-testid="od-apply"]
+  no words on screen: ^(Apply|Close)$
+  D February closed: {"up":["open-dates"],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  PRESS not in reach: #logout {"x":1236.734375,"y":28,"top":false,"w":67,"h":28,"over":"sheet-scrim","text":"Logout"}
+  signOut: no sign-in card
+D ERR page.waitForSelector: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('#luser') to be visible
+
+    at Module.signIn (/tmp/w11/lib.mjs:67:16)
+    at Object.closed (/tmp/w11/g68.mjs:35:33)
+    at async Module.run (/tmp/w11/w.mjs:41:48)
+    at async file:///tmp/w11/g68.mjs:44:1
+
+===== G1-68-closed | W11 walk script | 2026-12-22T23:39:34.659Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="open-chip"] "Open for bidding 5 Jan – 31 Mar"
+  press [data-testid="od-month-2026-02"] "FEB"
+  pic G1-68-closed-D-01-od-feb-0.png
+  pic G1-68-closed-D-02-od-feb.png
+  press [data-testid="open-dates-close"] "✕"
+  D February closed: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — closing bidding 1 Feb – 28 Feb","off:Redo"],"page":"leavewar","login":false} said []
+  press #logout "Logout"
+  press #loginForm button[type=submit] "Sign in"
+  signed in as us
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  pic G1-68-closed-D-03-closed-window-0.png
+  pic G1-68-closed-D-04-closed-window.png
+  D R on a closed day: {"up":["closed-note"],"warn":[],"remark":"Trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  words Ranger Tue 10 Feb ✕ YOUR BID LL · pending Your bid is pending a decision. Delete it if you no longer want it. till 11 Feb document ✕ Add SELECTED Delete CSE OD ⋯
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="closed-remarks"] "Trip"
+  press [data-testid="closed-note-close"] "✕"
+  pic G1-68-closed-D-05-closed-x-0.png
+  pic G1-68-closed-D-06-closed-x.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-closed-D-07-closed-x-settled.png
+  D closed: x refused: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  pic G1-68-closed-D-08-closed-again-0.png
+  pic G1-68-closed-D-09-closed-again.png
+  box now Trip
+  bridge: refuse lw.edit 9
+  press [data-testid="closed-delete"] "Delete"
+  pic G1-68-closed-D-10-closed-del-0.png
+  pic G1-68-closed-D-11-closed-del.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-closed-D-12-closed-del-settled.png
+  D closed: Delete refused: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-68-closed | W11 walk script | 2026-12-22T23:39:59.145Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="open-chip"] "Open 5 Jan – 31 Mar"
+  press [data-testid="od-month-2026-02"] "FEB"
+  pic G1-68-closed-P-01-od-feb-0.png
+  pic G1-68-closed-P-02-od-feb.png
+  press [data-testid="open-dates-close"] "✕"
+  P February closed: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — closing bidding 1 Feb – 28 Feb","off:Redo"],"page":"leavewar","login":false} said []
+  press #burger ""
+  press #drawerLogout "Logout"
+  press #loginForm button[type=submit] "Sign in"
+  signed in as us
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  pic G1-68-closed-P-03-closed-window-0.png
+  pic G1-68-closed-P-04-closed-window.png
+  P R on a closed day: {"up":["closed-note"],"warn":[],"remark":"Trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  words Ranger Tue 10 Feb ✕ YOUR BID LL · pending Your bid is pending a decision. Delete it if you no longer want it. till 11 Feb document ✕ Add SELECTED Delete CSE OD ⋯
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="closed-remarks"] "Trip"
+  press [data-testid="closed-note-close"] "✕"
+  pic G1-68-closed-P-05-closed-x-0.png
+  pic G1-68-closed-P-06-closed-x.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-closed-P-07-closed-x-settled.png
+  P closed: x refused: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  pic G1-68-closed-P-08-closed-again-0.png
+  pic G1-68-closed-P-09-closed-again.png
+  box now Trip
+  bridge: refuse lw.edit 9
+  press [data-testid="closed-delete"] "Delete"
+  pic G1-68-closed-P-10-closed-del-0.png
+  pic G1-68-closed-P-11-closed-del.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-closed-P-12-closed-del-settled.png
+  P closed: Delete refused: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["off:Undo","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-68-esc-ok | W11 walk script | 2026-12-22T23:38:21.418Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  refused: 0 way: escape
+  press [data-testid="bid-remarks"] "Trip"
+  pic G1-68-esc-ok-D-01-typed.png
+  active box bid-remarks
+  pic G1-68-esc-ok-D-02-escape-0.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-esc-ok-D-03-escape-settled.png
+  D escape 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" files:1 ; 02-11 LL pending "Family trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-68-esc-r | W11 walk script | 2026-12-22T23:37:06.229Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  refused: 1 way: escape
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="bid-remarks"] "Trip"
+  pic G1-68-esc-r-D-01-typed.png
+  active box bid-remarks
+  pic G1-68-esc-r-D-02-escape-0.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-esc-r-D-03-escape-settled.png
+  D escape 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-68-leave | W11 walk script | 2026-12-22T23:37:46.583Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-04"] ""
+  auto-approve now true
+  press [data-testid$="approve-tick"] "Auto-approve"
+  press [data-testid="bid-remarks"] ""
+  bridge: refuse lw.edit 1
+  press [data-testid="bid-OL"] "OL9.5"
+  pic G1-68-leave-P-01-leave-0-0.png
+  pic G1-68-leave-P-02-leave-0.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-leave-P-03-leave-settled-0.png
+  P leave refused, auto 0: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-04"] ""
+  auto-approve now true
+  press [data-testid="bid-remarks"] ""
+  bridge: refuse lw.placeApproved 1
+  press [data-testid="bid-OL"] "OL9.5"
+  pic G1-68-leave-P-04-leave-1-0.png
+  pic G1-68-leave-P-05-leave-1.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-leave-P-06-leave-settled-1.png
+  P leave refused, auto 1: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-68-leave | W11 walk script | 2026-12-22T23:38:21.410Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-24"] ""
+  auto-approve now true
+  press [data-testid$="approve-tick"] "Auto-approve"
+  press [data-testid="bid-remarks"] ""
+  bridge: refuse lw.edit 1
+  press [data-testid="bid-OL"] "OL9.5"
+  pic G1-68-leave-D-01-leave-0-0.png
+  pic G1-68-leave-D-02-leave-0.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-leave-D-03-leave-settled-0.png
+  D leave refused, auto 0: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-24"] ""
+  auto-approve now true
+  press [data-testid="bid-remarks"] ""
+  bridge: refuse lw.placeApproved 1
+  press [data-testid="bid-OL"] "OL9.5"
+  pic G1-68-leave-D-04-leave-1-0.png
+  pic G1-68-leave-D-05-leave-1.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-leave-D-06-leave-settled-1.png
+  D leave refused, auto 1: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-68-list | W11 walk script | 2026-12-22T23:39:34.612Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-24"] ""
+  press [data-testid$="approve-tick"] "Auto-approve"
+  press [data-w11="1"] "AM"
+  press [data-testid="bid-LL"] "<LL10"
+  press [data-testid="cell-bane-2026-02-24"] "LL"
+  D day with one half: {"up":["bid-picker"],"warn":[],"remark":"","till":true,"who":"","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — Ranger’s bid","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-w11="1"] "PM"
+  press [data-testid="bid-OL"] "OL>9.5"
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0 ; 02-24 *LL pending files:0 ; 02-24 OL* pending files:0
+  press [data-testid="cell-bane-2026-02-24"] "LLOL"
+  pic G1-68-list-D-01-list.png
+  D the day list: {"up":["daylist-sheet","daylist"],"warn":[],"who":"","docs":"Document|Document","war":"JAN - DEC 26","undo":["on:Undo — Ranger’s bid","off:Redo"],"page":"leavewar","login":false} said []
+  parts ["dl-r-rmk0gejhw2wt1g","dl-placed-r-rmk0gejhw2wt1g","dl-approve-rmk0gejhw2wt1g","dl-refuse-rmk0gejhw2wt1g","dl-move-rmk0gejhw2wt1g","dl-clear-rmk0gejhw2wt1g","dl-rmk0gejhw2wt1g-rmk-row","dl-rmk0gejhw2wt1g-remarks","dl-rmk0gejhw2wt1g-tl","dl-rmk0gejhw2wt1g-till","dl-rmk0gejhw2wt1g-tilldate","dl-rmk0gejhw2wt1g-doc-row","dl-r-rmk0gelrl3pd99","dl-placed-r-rmk0gelrl3pd99","dl-approve-rmk0gelrl3pd99","dl-refuse-rmk0gelrl3pd99","dl-move-rmk0gelrl3pd99","dl-clear-rmk0gelrl3pd99","dl-rmk0gelrl3pd99-rmk-row","dl-rmk0gelrl3pd99-remarks","dl-rmk0gelrl3pd99-tl","dl-rmk0gelrl3pd99-till","dl-rmk0gelrl3pd99-tilldate","dl-rmk0gelrl3pd99-doc-row"]
+  bridge: refuse lw.reqmeta 1
+  press [data-testid="daylist"] textarea ""
+  pic G1-68-list-D-02-list-blur-0.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-list-D-03-list-blur.png
+  D list: blur refused: {"up":["daylist-sheet","daylist"],"warn":["Couldn’t change that"],"who":"","docs":"Document|Document","war":"JAN - DEC 26","undo":["on:Undo — Ranger’s bid","off:Redo"],"page":"leavewar","login":false} said []
+  box  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0 ; 02-24 *LL pending files:0 ; 02-24 OL* pending files:0
+  press [data-testid="daylist"] textarea ""
+   notes seen over 0.7 s: [null]
+  pic G1-68-list-D-04-list-again.png
+  D list: same words again: {"up":["daylist-sheet","daylist"],"warn":[],"who":"","docs":"Document|Document","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  box Family trip record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0 ; 02-24 *LL pending "Family trip" files:0 ; 02-24 OL* pending files:0
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="daylist"] textarea "Family trip"
+  (something is over it: sheet-scrim - pressed all the same, as a person would)
+  press #logout "Logout"
+  pic G1-68-list-D-05-logout-0.png
+  pic G1-68-list-D-06-logout.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-list-D-07-list-logout.png
+  D list: Logout, box active: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0 ; 02-24 *LL pending "Family trip" files:0 ; 02-24 OL* pending files:0
+  press #logout "Logout"
+  pic G1-68-list-D-08-logout-0.png
+  pic G1-68-list-D-09-logout.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-list-D-10-list-logout2.png
+  D list: Logout again: {"up":[],"warn":[],"who":"","docs":"","undo":[],"page":"viewsched","login":true} said []
+
+===== G1-68-list | W11 walk script | 2026-12-22T23:39:59.189Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-04"] ""
+  press [data-testid$="approve-tick"] "Auto-approve"
+  press [data-w11="1"] "AM"
+  press [data-testid="bid-LL"] "<LL10"
+  press [data-testid="cell-bane-2026-02-04"] "LL"
+  P day with one half: {"up":["bid-picker"],"warn":[],"remark":"","till":true,"who":"","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — Ranger’s bid","off:Redo"],"page":"leavewar","login":false} said []
+  press [data-w11="1"] "PM"
+  press [data-testid="bid-OL"] "OL>9.5"
+  record 02-02 LL refused files:0 ; 02-04 *LL pending files:0 ; 02-04 OL* pending files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press [data-testid="cell-bane-2026-02-04"] "LLOL"
+  pic G1-68-list-P-01-list.png
+  P the day list: {"up":["daylist-sheet","daylist"],"warn":[],"who":"","docs":"Document|Document","war":"JAN - DEC 26","undo":["on:Undo — Ranger’s bid","off:Redo"],"page":"leavewar","login":false} said []
+  parts ["dl-r-rmk0gejst2ycz1","dl-placed-r-rmk0gejst2ycz1","dl-approve-rmk0gejst2ycz1","dl-refuse-rmk0gejst2ycz1","dl-move-rmk0gejst2ycz1","dl-clear-rmk0gejst2ycz1","dl-rmk0gejst2ycz1-rmk-row","dl-rmk0gejst2ycz1-remarks","dl-rmk0gejst2ycz1-tl","dl-rmk0gejst2ycz1-till","dl-rmk0gejst2ycz1-tilldate","dl-rmk0gejst2ycz1-doc-row","dl-r-rmk0gelyn3oaci","dl-placed-r-rmk0gelyn3oaci","dl-approve-rmk0gelyn3oaci","dl-refuse-rmk0gelyn3oaci","dl-move-rmk0gelyn3oaci","dl-clear-rmk0gelyn3oaci","dl-rmk0gelyn3oaci-rmk-row","dl-rmk0gelyn3oaci-remarks","dl-rmk0gelyn3oaci-tl","dl-rmk0gelyn3oaci-till","dl-rmk0gelyn3oaci-tilldate","dl-rmk0gelyn3oaci-doc-row"]
+  bridge: refuse lw.reqmeta 1
+  press [data-testid="daylist"] textarea ""
+  pic G1-68-list-P-02-list-blur-0.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-list-P-03-list-blur.png
+  P list: blur refused: {"up":["daylist-sheet","daylist"],"warn":["Couldn’t change that"],"who":"","docs":"Document|Document","war":"JAN - DEC 26","undo":["on:Undo — Ranger’s bid","off:Redo"],"page":"leavewar","login":false} said []
+  box  record 02-02 LL refused files:0 ; 02-04 *LL pending files:0 ; 02-04 OL* pending files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press [data-testid="daylist"] textarea ""
+   notes seen over 0.7 s: [null]
+  pic G1-68-list-P-04-list-again.png
+  P list: same words again: {"up":["daylist-sheet","daylist"],"warn":[],"who":"","docs":"Document|Document","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  box Family trip record 02-02 LL refused files:0 ; 02-04 *LL pending "Family trip" files:0 ; 02-04 OL* pending files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="daylist"] textarea "Family trip"
+  press #burger ""
+  pic G1-68-list-P-05-burger-0.png
+  pic G1-68-list-P-06-burger.png
+  PRESS not drawn: #drawerLogout
+   notes seen over 0.7 s: [null]
+  pic G1-68-list-P-07-list-logout.png
+  P list: Logout, box active: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-04 *LL pending "Family trip" files:0 ; 02-04 OL* pending files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #burger ""
+  pic G1-68-list-P-08-burger-0.png
+  pic G1-68-list-P-09-burger.png
+  press #drawerLogout "Logout"
+  pic G1-68-list-P-10-logout-0.png
+  pic G1-68-list-P-11-logout.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-list-P-12-list-logout2.png
+  P list: Logout again: {"up":[],"warn":[],"who":"","docs":"","undo":[],"page":"viewsched","login":true} said []
+
+===== G1-68-log-ok | W11 walk script | 2026-12-22T23:37:46.674Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  refused: 0 way: logout
+  press [data-testid="bid-remarks"] "Trip"
+  pic G1-68-log-ok-P-01-typed.png
+  active box bid-remarks
+  press #burger ""
+  pic G1-68-log-ok-P-02-burger-0.png
+  pic G1-68-log-ok-P-03-burger.png
+  PRESS not drawn: #drawerLogout
+   notes seen over 0.7 s: [null]
+  pic G1-68-log-ok-P-04-logout-settled.png
+  P logout 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" files:1 ; 02-11 LL pending "Family trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #burger ""
+  pic G1-68-log-ok-P-05-burger-0.png
+  pic G1-68-log-ok-P-06-burger.png
+  press #drawerLogout "Logout"
+  pic G1-68-log-ok-P-07-logout-0.png
+  pic G1-68-log-ok-P-08-logout.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-log-ok-P-09-logout-2nd.png
+  P logout 2nd: {"up":[],"warn":[],"who":"","docs":"","undo":[],"page":"viewsched","login":true} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" files:1 ; 02-11 LL pending "Family trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-68-log-r | W11 walk script | 2026-12-22T23:37:06.163Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  refused: 1 way: logout
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="bid-remarks"] "Trip"
+  pic G1-68-log-r-D-01-typed.png
+  active box bid-remarks
+  PRESS not in reach: #logout {"x":1236.734375,"y":28,"top":false,"w":67,"h":28,"over":"sheet-scrim","text":"Logout"}
+   notes seen over 0.7 s: [null]
+  pic G1-68-log-r-D-02-logout-settled.png
+  D logout 1st: {"up":["bid-picker"],"warn":[],"remark":"Family trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  PRESS not in reach: #logout {"x":1236.734375,"y":28,"top":false,"w":67,"h":28,"over":"sheet-scrim","text":"Logout"}
+   notes seen over 0.7 s: [null]
+  pic G1-68-log-r-D-03-logout-2nd.png
+  D logout 2nd: {"up":["bid-picker"],"warn":[],"remark":"Family trip","till":true,"who":"","docs":"document ✕ Add","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-68-log-r | W11 walk script | 2026-12-22T23:37:21.734Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  refused: 1 way: logout
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="bid-remarks"] "Trip"
+  pic G1-68-log-r-P-01-typed.png
+  active box bid-remarks
+  press #burger ""
+  pic G1-68-log-r-P-02-burger-0.png
+  pic G1-68-log-r-P-03-burger.png
+  PRESS not drawn: #drawerLogout
+   notes seen over 0.7 s: [null]
+  pic G1-68-log-r-P-04-logout-settled.png
+  P logout 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #burger ""
+  pic G1-68-log-r-P-05-burger-0.png
+  pic G1-68-log-r-P-06-burger.png
+  press #drawerLogout "Logout"
+  pic G1-68-log-r-P-07-logout-0.png
+  pic G1-68-log-r-P-08-logout.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-log-r-P-09-logout-2nd.png
+  P logout 2nd: {"up":[],"warn":[],"who":"","docs":"","undo":[],"page":"viewsched","login":true} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-68-log-r | W11 walk script | 2026-12-22T23:40:23.814Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  refused: 1 way: logout
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="bid-remarks"] "Trip"
+  pic G1-68-log-r-D-01-typed.png
+  active box bid-remarks
+  (something is over it: sheet-scrim - pressed all the same, as a person would)
+  press #logout "Logout"
+  pic G1-68-log-r-D-02-logout-0.png
+  pic G1-68-log-r-D-03-logout.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-log-r-D-04-logout-settled.png
+  D logout 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #logout "Logout"
+  pic G1-68-log-r-D-05-logout-0.png
+  pic G1-68-log-r-D-06-logout.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-log-r-D-07-logout-2nd.png
+  D logout 2nd: {"up":[],"warn":[],"who":"","docs":"","undo":[],"page":"viewsched","login":true} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-68-out-ok | W11 walk script | 2026-12-22T23:37:46.505Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  refused: 0 way: outside
+  press [data-testid="bid-remarks"] "Trip"
+  pic G1-68-out-ok-P-01-typed.png
+  active box bid-remarks
+  pic G1-68-out-ok-P-02-outside-0.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-out-ok-P-03-outside-settled.png
+  P outside 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" files:1 ; 02-11 LL pending "Family trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-68-out-ok | W11 walk script | 2026-12-22T23:38:21.404Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  refused: 0 way: outside
+  press [data-testid="bid-remarks"] "Trip"
+  pic G1-68-out-ok-D-01-typed.png
+  active box bid-remarks
+  pic G1-68-out-ok-D-02-outside-0.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-out-ok-D-03-outside-settled.png
+  D outside 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" files:1 ; 02-11 LL pending "Family trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-68-out-r | W11 walk script | 2026-12-22T23:37:06.232Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  refused: 1 way: outside
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="bid-remarks"] "Trip"
+  pic G1-68-out-r-D-01-typed.png
+  active box bid-remarks
+  pic G1-68-out-r-D-02-outside-0.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-out-r-D-03-outside-settled.png
+  D outside 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-68-out-r | W11 walk script | 2026-12-22T23:37:21.681Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  refused: 1 way: outside
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="bid-remarks"] "Trip"
+  pic G1-68-out-r-P-01-typed.png
+  active box bid-remarks
+  pic G1-68-out-r-P-02-outside-0.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-out-r-P-03-outside-settled.png
+  P outside 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-68-side | W11 walk script | 2026-12-22T23:39:34.628Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-24"] -> [data-testid="cell-bane-2026-02-25"]
+  press [data-testid="sel-approve-tick"] "Auto-approve"
+  press [data-testid="sel-remarks"] ""
+  bridge: refuse lw.edit 1
+  press [data-testid="sel-OL"] "OL8.5"
+  pic G1-68-side-D-01-side-0-0.png
+  pic G1-68-side-D-02-side-0.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-side-D-03-side-settled-0.png
+  D drag window leave refused, auto 0: {"up":["select-sheet"],"warn":["Blocked: the entries for 24–25 Feb changed. Nothing was saved. Check with the people affected."],"remark":"Family trip","till":true,"who":"Ranger 24–25 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  drag [data-testid="cell-bane-2026-02-24"] -> [data-testid="cell-bane-2026-02-25"]
+  press [data-testid="sel-remarks"] ""
+  bridge: refuse lw.placeApproved 1
+  press [data-testid="sel-OL"] "OL8.5"
+  pic G1-68-side-D-04-side-1-0.png
+  pic G1-68-side-D-05-side-1.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-side-D-06-side-settled-1.png
+  D drag window leave refused, auto 1: {"up":["select-sheet"],"warn":["Blocked: the entries for 24–25 Feb changed. Nothing was saved. Check with the people affected."],"remark":"Family trip","till":true,"who":"Ranger 24–25 Feb · 2 days","docs":"Document","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-68-x-ok | W11 walk script | 2026-12-22T23:37:21.787Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  refused: 0 way: x
+  press [data-testid="bid-remarks"] "Trip"
+  pic G1-68-x-ok-P-01-typed.png
+  active box bid-remarks
+  press [data-testid="bid-cancel"] "✕"
+  pic G1-68-x-ok-P-02-x-0.png
+  pic G1-68-x-ok-P-03-x.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-x-ok-P-04-x-settled.png
+  P x 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — a leave request’s remarks or documents","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Family trip" files:1 ; 02-11 LL pending "Family trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-68-x-r | W11 walk script | 2026-12-22T23:37:06.170Z | node v22.24.0 =====
+browser Chrome 159.0.8154.112
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press .nav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-24"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  refused: 1 way: x
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="bid-remarks"] "Trip"
+  pic G1-68-x-r-D-01-typed.png
+  active box bid-remarks
+  press [data-testid="bid-cancel"] "✕"
+  pic G1-68-x-r-D-02-x-0.png
+  pic G1-68-x-r-D-03-x.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-x-r-D-04-x-settled.png
+  D x 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
+
+===== G1-68-x-r | W11 walk script | 2026-12-22T23:37:21.710Z | node v22.24.0 =====
+browser WebKit 26.5
+  press #loginForm button[type=submit] "Sign in"
+  signed in as ad
+  press #burger ""
+  press #drawerNav a[data-page="leavewar"] "Leave War"
+  press [data-testid="month-FEB"] "FEB"
+  press [data-testid="cell-snap-2026-02-05"] ""
+  press [data-testid="bid-LL"] "LL22.5"
+  Cinch 24 Feb 
+  press [data-testid="cell-bane-2026-02-10"] "LL"
+  refused: 1 way: x
+  bridge: refuse lw.reqmeta 9
+  press [data-testid="bid-remarks"] "Trip"
+  pic G1-68-x-r-P-01-typed.png
+  active box bid-remarks
+  press [data-testid="bid-cancel"] "✕"
+  pic G1-68-x-r-P-02-x-0.png
+  pic G1-68-x-r-P-03-x.png
+   notes seen over 0.7 s: [null]
+  pic G1-68-x-r-P-04-x-settled.png
+  P x 1st: {"up":[],"warn":[],"who":"","docs":"","war":"JAN - DEC 26","undo":["on:Undo — placing and approving leave","off:Redo"],"page":"leavewar","login":false} said []
+  record 02-02 LL refused files:0 ; 02-10 LL pending "Trip" files:1 ; 02-11 LL pending "Trip" files:1 ; 02-12 LL pending files:0 ; 02-13 LL pending files:0
