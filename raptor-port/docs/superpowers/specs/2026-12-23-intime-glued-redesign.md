@@ -236,7 +236,7 @@ New on this branch, so nothing live is weakened, but the guard will ask:
 - Not the export or print. The week step only as step 2b.
 - No code and no document changed by me.
 
-## Added by the host: the browser facts of §13, measured (23 Dec 26, about 2:50 am)
+## Added by the host: the browser facts of §13, measured (23 Dec 26, about 2:33 am)
 
 A plain page with a typed box, an input and a button (`D:/raptor-work/538/probe-c.mjs`, output `probe/way-c.txt`): Chromium by mouse and by finger, WebKit by mouse and as an iPhone (Playwright's, not a real iPhone).
 - The mousedown prevented on a button: the caret stays in the box, the click still fires once, the box is left inside the click, then the button acts. The same in all four.
