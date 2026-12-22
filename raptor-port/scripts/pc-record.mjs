@@ -93,6 +93,9 @@ export default async function setup(project, pc) {
     const single = hits ? hits.length === 1 : filters.length === 1 && /\.test\.tsx?$/.test(filters[0])
     kind = single ? 'unit file' : 'unit files'
   }
+  // Said at the moment a chat would take the whole PC ([TESTS-SEND]); on stderr, so a caller reading the output is not disturbed.
+  if (kind === 'unit files') console.error('Several test files hold the whole PC. GitHub can run them instead: ' +
+    'node scripts/ci/tests-send.mjs --chat <n> --files "<the files>" (docs/shipping-steps.md, "Heavy checks go to GitHub first").')
   const finish = kind === 'unit file' ? await startLightJob(kind, pc) : await startHeavy(kind, pc)
   return () => finish?.(!process.exitCode && !vitest.getTestModules?.().some(m => m.state() === 'failed'))
 }
