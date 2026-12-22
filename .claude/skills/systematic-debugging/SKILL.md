@@ -290,7 +290,7 @@ You MUST complete each phase before proceeding to the next.
 
 4. **If the Fix Doesn't Work: Stop After One**
    - A fix has failed when a test, a reader or the walk finds the fault still
-     there, or the fault comes back later. Stop patching then (D4340): a second
+     there, or the fault comes back later (the agent's reading). Stop patching then (D4340): a second
      try on a cause nobody has found usually moves the fault
    - Gather the evidence. Re-run the finder's own script on the fixed build
      before trusting a new test: a test that takes another route (it scrolled
@@ -299,7 +299,8 @@ You MUST complete each phase before proceeding to the next.
      involved, with their values — rather than re-reasoning the cause
    - Hand it to a fresh Fable, at high thinking, extra when a reader called the
      design wrong, the job is very hard and high-risk, the last Fable's work came
-     back thin or wrong, or the fault has come back again, never max (D4227): the symptom,
+     back thin or wrong, or the fault has come back again, never max
+     (the agent's reading of D4227): the symptom,
      how to reproduce it, what was tried and what the evidence shows. It finds
      the cause and redesigns; Opus builds the redesign
    - A helper that cannot start one stops and reports this evidence to the chat
@@ -317,8 +318,8 @@ You MUST complete each phase before proceeding to the next.
    - Are we "sticking with it through sheer inertia"?
    - Should we refactor architecture vs. continue fixing symptoms?
 
-   Anything the redesign changes that your human partner will see goes to them
-   first (D1625). If the redesign fails too, stop and tell them plainly what was
+   Anything new a person will see in the redesign goes to your human partner
+   first, as a mock-up (D1625). If the redesign fails too, stop and tell them plainly what was
    tried and what you recommend.
 
    **On a device you cannot run, a second miss means the stand-in is wrong.** When

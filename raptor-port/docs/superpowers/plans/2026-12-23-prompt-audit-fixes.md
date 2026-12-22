@@ -54,6 +54,35 @@ Working guides, unscoped rules and the project guide are changed, so it is not n
 working guides (Astra first, then a fresh Opus), a fresh Opus for each rule line, then his "merge live". Items 1 and 7 in
 his personal instructions, and item 15, are edits on his PC outside the project, covered by his yes; tell him when made.
 
+## Built, 23 Dec 26, by chat 537
+
+All 15 are made. Items 1 (his personal line), 7 and 15 are edits on his PC, outside the project. The draft for items 9 to 14
+applied cleanly and was then corrected where the reads found it wrong.
+
+**The reads** (`raptor-port/docs/superpowers/briefs/2026-12-23-prompt-audit-reads/`): the working guides by Astra (change needed) and a fresh
+Opus (pass with fixes), blind to each other; every rule line by another fresh Opus (pass with fixes); the lines reworded after
+those reads by a third and a fourth. One round for the guides (D4171), save one section: three reads running found the same kind
+of gap in the subagent guide's fix loop, so patching stopped and a fresh Fable found the cause and redesigned it (D4340,
+`redesign-fable.md`); Opus wrote it in and a fresh Opus read the result (`read-opus-redesign.md`).
+
+**What the reads changed, beyond wording:**
+- The draft's two architecture notes had kept rules that were themselves replaced: the Leave War's cycle stages (gone since
+  D1177), one missing way its role is set, and the Tracker's old rule against using Raptor's own screen parts (ended by D1538).
+- The subagent guide told the one-fix rule in about ten places, each a partial copy. One table now sets each finding's next step,
+  the ledger keeps each finding's own history, and every other place points to the table.
+- A design's written spec and plan follow the project guide's risk test, in brainstorming and in the project guide alike.
+- A question about a screen carries its picture even when he declines the browser companion (D853).
+- The new-copy guide names his D folder and books its install and tests.
+
+**The agent's readings, marked in the guides:** a task review during the build is a fresh Opus; new breakage in a fix gets one
+fix of its own; five rounds for a task and five for the final review; at the final review a serious finding is never parked; a change meant to be kept is a fix even if it is later taken back, and only one planned to be taken back is an
+experiment.
+
+**Smaller wording fixes not on the list he was sent:** the design skill's opening lines ("go all out", "dream big and bold") said
+plainly, and dated examples taken out of the handoff guide. He is told in the closing report.
+
+**Left as it is:** `using-superpowers` still says "Let's build X → brainstorming first"; he has that guide switched off.
+
 ## The list exactly as sent to him, 23 Dec 26
 
 **Needs your yes: two instructions disagree**

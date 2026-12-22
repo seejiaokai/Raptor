@@ -182,7 +182,7 @@ for the detail and the jobs that keep their own readers. In short:
 - **Implementers and fixers:** a fresh Opus, at every risk (D4340). Sonnet may build only a small, fully specified fix
   (a rename, a test's title, a records fix), and Opus reads it. It never touches OIL, permissions, sign-in, the
   published record, saved data or the rules engine (D588, D3472). A line stating a ruling or a working rule is
-  Opus's to write (D4349).
+  Opus's to write, and a fresh Opus checks it before it is recorded (D4349).
 - **The Fable step** (when it is due is set in **4. The fix loop** and nowhere else): a fresh Fable finds the cause
   and redesigns, and a fresh Opus builds it (D4340).
 - **A task review during the build, and its re-reviews:** a fresh Opus that did not write the code (the agent's reading).
@@ -255,7 +255,7 @@ Implementer subagents report one of four statuses. Handle each appropriately:
 
 **DONE:** Check the implementer's test results. A task sent to fix a fault, whose test still shows that fault, has a finding whichever way the plan marks it: handle it by **4. The fix loop**. Otherwise follow the plan's review decision (D4054, D4082).
 
-- **No:** Read the report's RED and GREEN evidence (the command, the failing output before, the passing output after); never complete a task on the summary line alone. If any is missing or a test fails, resume the implementer to finish it. Once the tests pass, go to **5. Complete the task**.
+- **No:** Read the report's RED and GREEN evidence (the command, the failing output before, the passing output after); never complete a task on the summary line alone. If any is missing, resume the implementer to supply it. A test still failing in a finished report is a finding: `fix due` in **4. The fix loop**. Once the tests pass, go to **5. Complete the task**.
 - **Yes:** Generate the review package (`scripts/review-package PLAN_FILE BASE HEAD`, from this skill's directory). It prints the unique file path it wrote. BASE is the commit you recorded before dispatching the implementer — never `HEAD~1`, which silently drops all but the last commit of a multi-commit task. Dispatch the task reviewer with the printed path.
 
 **DONE_WITH_CONCERNS:** Read the concerns before proceeding. Address concerns about correctness or scope. Note observations (e.g., "this file is getting large"). If a concern names a requirement the implementer left undone ("beyond the brief — their call"), resume the implementer to finish and test it. Then follow **DONE** above. For a marked task, review the combined diff (D4054, D4082). An implementer whose measured value disagrees with a number in the brief reports it here; neither the code nor the test is bent to match silently. You settle it: check the measured value against the fixture, correct the brief and the plan, and ledger it — a number is yours to verify, never a question for your human partner.
@@ -327,14 +327,17 @@ Template: [task-reviewer-prompt.md](task-reviewer-prompt.md)
 ### 4. The fix loop
 
 A finding is a spec ❌ gap, a Critical or Important issue, a ⚠️ item you confirmed
-as a real gap, or a fault still there after a builder was sent to fix it.
+as a real gap, a test still failing in a finished report, or a fault still there
+after a builder was sent to fix it.
 
-Two kinds are settled before any mark:
+Three kinds are settled before any mark:
 
 - Minor findings go in the ledger as you meet them
   (`Task <N>: minor (deferred): <one-liner>`), and the final review is pointed at
   that list to say which must be fixed before merge. A roll-up nobody reads is a
   silent discard. Minors never open or extend a round (see "What rides along").
+- At the final review, reproduce each finding first (D4341). One that does not
+  reproduce is `closed — not reproduced: <evidence>`.
 - A finding that conflicts with what the plan's text requires is your human
   partner's decision: present the finding and the plan text, ask which governs,
   and mark it `with human`; if the finding governs, it then takes its first
@@ -370,11 +373,12 @@ model and thinking level (D4227).
 
 **The first mark** depends on the fault's history, so look for the same fault in
 the whole ledger, other tasks included. A closed finding that comes back is
-marked the same way. Take the first that fits:
+entered as a new finding of the task in hand, its line naming the one it
+continues. Take the first that fits:
 
 1. it has a `redesign sent` line: `ruling due`;
 2. it has a `fix sent` line, or fixing it was a task's own job: `Fable due` (a
-   fault that comes back later is a fix that failed, D4340);
+   fault that comes back later is a fix that failed: the agent's reading of D4340);
 3. a reader says the design itself is wrong: `Fable due`, with no fix first;
 4. otherwise `fix due`. New Critical or Important breakage in a fix or redesign
    diff is a new finding and starts here, with one fix of its own (the agent's
@@ -399,12 +403,12 @@ moves the fault instead of curing it.
    fix's diff if there is one and the finding lines: at high thinking, extra when
    a reader called the design wrong, the job is very hard and high-risk, the last
    Fable's work came back thin or wrong, or the fault has come back again, never
-   max (D4227). It finds the cause and returns a redesign for the `Fable due`
-   findings, not code.
+   max (the agent's reading of D4227). It finds the cause and returns a redesign for
+   the `Fable due` findings, not code. If it finds no fault, mark `ruling due`.
 2. Save the redesign beside the task's report and name its path on the finding's
    line, so a resumed chat goes on from step 3. A part that changes a choice the
-   plan records as your human partner's, or anything they will see, goes to them
-   first (D1625): `with human`.
+   plan records as your human partner's goes to them first, and so does anything
+   new a person will see, as a mock-up (D1625): `with human`.
 3. Dispatch a fresh Opus builder with the redesign, the brief path and the
    report-file path. It also makes the first fix of any `fix due` finding, since
    a redesign often replaces the code the breakage sits in.
@@ -422,9 +426,11 @@ the command, the output) to the same report file. Then one of:
   verdicts each ADDRESSED or NOT ADDRESSED and flags new breakage in the fix diff
   only; out-of-scope observations become deferred minors.
 - **Unmarked task: the fault's own test** in that fix report, failing before and
-  passing after, read by you. No re-review (D4082).
-- **A builder's BLOCKED, or a test or the walk still showing the fault,** is
-  already the verdict: still there.
+  passing after, read by you. No re-review (the agent's reading of D4082).
+- **A builder's BLOCKED saying its fix failed, or a test or the walk still showing
+  the fault,** is already the verdict for the findings it names: still there. The
+  others get theirs as above. A builder that made no fix keeps the mark `sent`:
+  handle its blocker by **2. Handle the report**.
 
 **The ruling.** You hold the plan and the cross-task context the reviewer lacks:
 
@@ -525,7 +531,7 @@ Ship it by `.claude/rules/shipping.md`.
 | Excuse | Reality |
 |--------|---------|
 | "Close enough on spec compliance" | A spec gap is a finding. It ends addressed, or ruled on once it is `ruling due` (the table in 4). |
-| "I'll fix it myself, dispatching is overhead" | Controller fixes pollute your context and skip review. Resume the implementer. |
+| "I'll fix it myself, dispatching is overhead" | Controller fixes pollute your context and skip review. Do the step its mark names. |
 | "One more patch will do it" | A finding gets one fix. After that the table in 4 names its step (D4340). |
 | "The reviewer will just find something new anyway" | Scoped re-reviews verify fixes; they cannot wander. New findings on untouched code go to the ledger, not the loop. |
 | "This finding is obviously wrong, I'll drop it" | You rule only on a `ruling due` finding, and every ruling is a ledger line. Silent discards are forbidden. |
