@@ -44,6 +44,8 @@ const HEIGHTS = [
   '500FT-1000FT', '500 FT/1000 FT', '10,000-15,000 FT', '1,500 - 2,500 FT', '500-1,000 FT', '500-10000 FT',
   'FL100-250', 'FL 100-250', 'FL100 - 250', 'FL100/250', 'FL100 TO 250', 'FL100\u2013250', 'FL 100-FL 250', 'FL50-120', 'A100-250', 'A100/250', 'A22-250', 'a80-120',
   '121.500', '121.5', '243.0', '300.25', '121.500MHZ', '121.5mhz',
+  /* a frequency beside a height: neither may take the other's figures (22 Dec 26, the walk's designer) */
+  '121.500/1000 FT', '121.5-500 FT', '1000 FT/121.500', '121.500 / 1000 FT', 'FL240/121.500',
 ]
 
 describe('D4315 a height is no in-time, wherever it stands in the line', () => {
@@ -113,7 +115,7 @@ describe('D4315 a number that could be a time is still one', () => {
       }
     }
     expect(lines).toBeGreaterThan(900_000)
-    expect(lost).toEqual({ four: 258, three: 1740 })   // 1000-1500 FT and its like; 900-1500 FT, FL240-530, A22-100
+    expect(lost).toEqual({ four: 258, three: 1830 })   // 1000-1500 FT and its like; 900-1500 FT, FL240-530, A22-100
   }, 60_000)
 
   it('a line with no FT, FL, A-number or decimal is read, folded and drawn as before, letter for letter', () => {
@@ -162,6 +164,11 @@ describe('D4315 what crew rest, OIL, the wave and the sort read', () => {
       expect(inAt(wave([text, '13:00 IN TIME'], ['VL', 'FT']), 1), text).toBe(want)
     for (const [text, want] of [['FL 530 IN TIME', '05:30'], ['FL 530 IN TIME, BRIEF 1030', '05:30']] as const)
       expect(inAt(wave([text, '13:00 IN TIME'], ['VL', 'Fl']), 1), text).toBe(want)
+    /* the name stands apart from the figures, as any callsign does (D500): a mark joined to them can only be a height's */
+    for (const [text, cs] of [['FL100-250 IN TIME 0900', 'FL'], ['FL240 IN TIME 0900', 'FL'], ['500-1000FT IN TIME 0900', 'FT'], ['1200ft IN TIME 0900', 'FT']] as const) {
+      const w = wave([text], ['VL', cs])
+      expect([inAt(w, 0), inAt(w, 1)], text).toEqual(['09:00', '09:00'])
+    }
     /* the other mark still marks: a wave with FT in it knows FL 240 for a level */
     expect(inAt(wave(['FL 240 FT IN TIME 0900'], ['VL', 'FT']), 1)).toBe('09:00')
     /* and with no such formation it is a height */

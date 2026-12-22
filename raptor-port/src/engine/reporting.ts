@@ -29,7 +29,8 @@ export function scReport(f:any,toM:number,lead?:number|null){
    pattern takes the spaces after it, and a fold would then wipe the height out of the line.
    A NUMBER THAT COULD HONESTLY BE A TIME IS LEFT ALONE, since a lost in-time is silent and a misread height is not: so a
    range climbs, a level is at most 600, 0900 FT is a time, and so is the 1030 of 1030-1500 FT. css: the wave's callsigns —
-   where a formation is called FT or FL the word is its name (D500). Each choice, and the few losses taken, with examples:
+   where a formation is called FT or FL the word standing by itself is its name (D500), though never one joined to its
+   figures: FL100-250 is a height in any wave. Each choice, and the few losses taken, with examples:
    docs/superpowers/specs/2026-12-22-intime-box-heights-design.md §3; held against the old reader by intimeheights.test.ts. */
 const EDGE='(^|[^A-Za-z0-9:]|(?:^|\\D):)', JOIN='(\\s*[-\\u2013\\u2014]\\s*|\\/|\\s+TO\\s+)', NUM='(\\d{1,2},\\d{3}|\\d{2,5})';
 const LEVEL='(\\d{2,3})(?![A-Za-z0-9]|:\\d|\\s*[HL](?![A-Za-z0-9]))';
@@ -39,20 +40,21 @@ const RADIO=/(^|[^A-Za-z0-9.])([1-3]\d{2}\.\d{1,3})(?=MHZ(?![A-Za-z0-9])|(?![A-Z
 const xs=(s:string)=>'x'.repeat(s.length), feet=(n:string)=>+n.replace(',','');
 export function withoutHeights(s:any,css:string[]=[]):string{
   const named=(w:string)=>css.some(c=>c.trim().toUpperCase()===w);
-  let t=String(s==null?'':s);
-  if(!named('FT'))t=t.replace(FEET,(all,edge,from,join,to)=>{
-    if(/^0\d{3}$/.test(to))return all;
+  const ft=named('FT'), fl=named('FL');
+  /* a frequency first, or the feet after its slash take its decimals ("121.500/1000 FT") and leave 121 to be read as 01:21 */
+  let t=String(s==null?'':s).replace(RADIO,(_,edge,n)=>edge+xs(n));
+  t=t.replace(FEET,(all,edge,from,join,to)=>{
+    if(/^0\d{3}$/.test(to)||(ft&&/\sFT$/i.test(all)))return all;
     const range=from!=null&&feet(from)<feet(to)&&/[05]0$/.test(from)&&!/^0/.test(from)&&!(/^\d{4}$/.test(from)&&/\s/.test(join));
     const keep=edge+(from==null||range?'':from+join);
     return keep+xs(all.slice(keep.length));
   });
-  t=t.replace(LEVELS,(all,edge,mark,from,join,to)=>{
-    if(+from>600||(/^FL/i.test(mark)&&named('FL')))return all;
+  return t.replace(LEVELS,(all,edge,mark,from,join,to)=>{
+    if(+from>600||(fl&&/^FL\s/i.test(mark)))return all;
     const range=to!=null&&+to>+from&&+to<=600&&/[05]$/.test(to);
     const over=edge.length+mark.length+from.length;
     return edge+(to==null||range?xs(all.slice(edge.length)):xs(all.slice(edge.length,over))+all.slice(over));
   });
-  return t.replace(RADIO,(_,edge,n)=>edge+xs(n));
 }
 /* the first clock standing in a text that has been through withoutHeights */
 function firstClock(t:string):number|null{
