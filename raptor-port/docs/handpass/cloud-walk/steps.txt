@@ -1,0 +1,1934 @@
+
+=== explore · w3 lib v1 · 2026-12-22T22:26:14.747Z
+browser 159.0.8154.112 date Tue Jul 14 2026 09:00:01 UTC+08:00
+["B#sqnMenuBtn[]Squadron 142 — pick a squadron","A#[]Edit Schedule","A#[]View-only Sched","A#[]Inputs","A#[]Quals","A#[]Logic","A#[]Leave War","A#[]Tracker","A#[]Help","A#[]Admin","B#fastSync[]Sync · slow","B#notifyBell[]Notifications","B#insightBtn[]Insights","B#logout[]Logout","B#roleBadge[]Saber · Admin","B#[]Jump to a date","B#[]Jul 06","B#[]Jul 13","B#[]Jul 20","B#[]Jul 27","B#[]CAT","B#[]Type","B#[]Quals","I#se …
+["raptor:leavewar/u142@grade:stiff","raptor:leavewar/u142@bal:dj:LVE","raptor:leavewar/u142@grade:prism","raptor:leavewar/u142@grade:drill","raptor:leavewar/u142@opening:dirty:annual","raptor:leavewar/u142@opening:slipway:annual","raptor:inputs/imrjy27dyvrtoit","raptor:leavewar/u142@grade:fantom","raptor:people/spanner","raptor:leavewar/u142@ledger:l6","raptor:leavewar/u142@rec:y2026:seed5","raptor:people/vinci","rap …
+["B#sqnMenuBtn[]Squadron 142 — pick a squadron","A#[]Edit Schedule","A#[]View-only Sched","A#[]Inputs","A#[]Quals","A#[]Logic","A#[]Leave War","A#[]Tracker","A#[]Help","A#[]Admin","B#undoBtn[]Undo","B#redoBtn[]Redo","B#fastSync[]Sync · slow","B#notifyBell[]Notifications","B#insightBtn[]Insights","B#logout[]Logout","B#roleBadge[]Saber · Admin","B#inMemberMode[]Inputs","B#inSansMode[]SANS","B#inMedBtn[]Medical21","B#ic …
+   day {"page":"inputs","wins":["win-inputsday:⠿Wed 8 Jul+ Note✕+ Input1 inputtill 9 Ju"],"focus":"win-inputsday<DIV","undo":"off","redo":"off","toast":null}
+   add {"page":"inputs","wins":["win-inputsday:⠿Wed 8 Jul+ Note✕+ Input1 inputtill 9 Ju","win-inputedit:⠿New input · Jul 8✕PersonAceAnvilBasherB","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"win-inputedit<DIV","undo":"off","redo":"off","toast":null}
+["B#[win-inputedit-x]Close New input · Jul 8","S#inpEditPerson[]Person","B#[pp-several]Several people","B#inTypeHelp[]?","S#inpEditType[]Type","B#[]All day","B#[]AM","B#[]PM","B#[]Custom","B#[]Document","I#inpEditRmk[]Remarks","I#inpEditTill[]on","B#[inpEdCal-title]July 2026 — choose the month a","B#[inpEdCal-today]Go to today","B#[inpEdCal-prev]Previous month","B#[inpEdCal-next]Next month","B#[inpEdCal-day-2026-07-0 …
+["B#[]UsersSign-in and roster›","B#[]People 61","B#[]From other squadrons 0","B#[]SquadronsPlaces›","B#[]Squadron configDuty, day & wav","B#[]DataStorage & cleanup›","B#[]DisplaySquadron colours›","I#accFind[]Find a callsign or sign-in","B#accFilter[]Filter","B#accAddOpen[]+ Add a person","B#[]Aceno sign-in · Pilot · CAT A","B#[]Anvilno sign-in · Pilot · CAT ","B#[]Basherno sign-in · WSO · CAT I","B#[]Bladeno sign-in …
+  press: COVERED by inpEditPop at #topnav a[data-page="leavewar"]
+[]
+ERR Error: Retry the whole walk with a higher WALK_BROWSERS or split the group.
+
+=== explore2 · w3 lib v1 · 2026-12-22T22:26:44.355Z
+["B#[lw-tab-grid]Grid","B#[lw-tab-approvals]Approvals13","B#[lw-tab-balances]Balances","B#[oil-tracker]OIL","S#[war-picker]View — which leave period","B#[my-leave]My leaveLVE 17.5 · OIL 0 · 0 p","B#[settings-open]Settings","B#[counts-toggle]▾ Manning","B#[open-chip]Bidding closed","B#[legend-open]Legend","B#[month-JAN]JAN","B#[month-FEB]FEB","B#[month-MAR]MAR","B#[month-APR]APR","B#[month-MAY]MAY","B#[month-JUN]JUN", …
+webkit 26.5
+["B#burger[]Menu","B#sqnMenuBtn[]Squadron 142 — pick a squadron","B#undoBtn[]Undo","B#redoBtn[]Redo","B#fastSync[]Sync · slow","B#notifyBell[]Notifications","B#inMemberMode[]Inputs","B#inSansMode[]SANS","B#inMedBtn[]Medical21","B#icPrev[]Previous month","B#[ic-mon]July 2026 — choose the month a","B#icNext[]Next month","B#icToday[]Today","B#inCalBtn[]Calendar","B#inListBtn[]List","B#inFiltersBtn[]Filters","B#inGear[in …
+["B#[]UsersSign-in and roster›","B#[]People 61","B#[]From other squadrons 0","B#[]SquadronsPlaces›","B#[]Squadron configDuty, day & wav","B#[]DataStorage & cleanup›","B#[]DisplaySquadron colours›","B#[]142","B#[]149","B#[]142","B#[]149"]
+
+=== E07-P-ad · w3 lib v1 · 2026-12-22T22:28:02.366Z
+
+=== E07-D-ad · w3 lib v1 · 2026-12-22T22:28:02.372Z
+  unrelated write: 
+   day open {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th"],"focus":"win-inputsday<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  unrelated write: 
+  overlap day/input {"area":"430x212","front":"[data-testid=\"win-inputedit\"]"}
+  lists true
+   month list {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026▾13JulyAugustSeptemberOctoberNo"],"focus":"inpEdCal-title<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+   day open {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th"],"focus":"win-inputsday<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [esc1] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   esc1 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inpEdCal-title<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [esc2] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   esc2 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [esc3] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   esc3 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"in-cal<BODY","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  overlap day/input {"area":"378x850","front":"[data-testid=\"win-inputedit\"]"}
+  [esc4] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   esc4 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [x2] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   x2 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  lists true
+   month list {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026▾13JulyAugustSeptemberOctoberNo"],"focus":"inpEdCal-title<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Control+z] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   Control+z {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Control+y] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   Control+y {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [title tapped] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   title tapped {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inpEdCal-title<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Control+Shift+z] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   Control+Shift+z {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [x1] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   x1 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Close answer, double tap] list=false cal=true ask=false win=true day=true rmk= span=ALL DAY
+   Close answer, double tap {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"win-inputedit<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [keep1] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   keep1 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"in-cal<BODY","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  nothing saved so far: true {}
+  press: COVERED by airpop-body inped-body at #icPopAdd
+  [x2] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   x2 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Close answer, double tap] list=false cal=true ask=false win=true day=true rmk= span=ALL DAY
+   Close answer, double tap {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"win-inputedit<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  nothing saved so far: true {}
+  press: COVERED by inpEditPerson at #icPopAdd
+  [ask again] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   ask again {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Keep editing double tap] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   Keep editing double tap {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"win-inputedit<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [ask again] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   ask again {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Add pressed] list=false cal=true ask=false win=true day=true rmk=Wedding span=AM
+   Add pressed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"airpop-box upconf-box<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  SAVED diff {}
+  [Keep editing double tap] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   Keep editing double tap {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕People1 pickedSevera","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"pp-several<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  (off screen, scrolled to) #inpEditRmk
+  after Undo same as before: true []
+  after Redo same as saved true []
+   undo/redo {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"airpop-box upconf-box<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  day window words: ⠿ Tue 21 Jul + Note ✕ + Input No inputs on this day. Tap + Input to add one.
+  press: COVERED by airpop upconf-pop docconf-pop at [data-testid="win-inputsday-x"]
+  [Add pressed] list=false cal=true ask=false win=true day=true rmk=Wedding span=AM
+   Add pressed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕People1 pickedSevera","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"airpop-box upconf-box<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  calendar bars ["Ranger · Appointment"]
+  SAVED diff {}
+  day window words: ⠿ Tue 21 Jul + Note ✕ + Input No inputs on this day. Tap + Input to add one.
+  press: COVERED by airpop upconf-pop docconf-pop at [data-testid="win-inputsday-x"]
+  calendar bars ["Ranger"]
+  after reload bars ["Ranger · Appointment"]
+  list []
+  after reload bars ["Ranger"]
+  day again: ⠿ Tue 21 Jul + Note ✕ + Input No inputs on this day. Tap + Input to add one.
+  list []
+  day again: ⠿ Tue 21 Jul + Note ✕ + Input No inputs on this day. Tap + Input to add one.
+
+=== E07b-D-ad · w3 lib v1 · 2026-12-22T22:29:08.143Z
+
+=== E07b-P-ad · w3 lib v1 · 2026-12-22T22:29:08.163Z
+
+=== E07-D-ad · w3 lib v1 · 2026-12-22T22:29:08.223Z
+
+=== E07-P-ad · w3 lib v1 · 2026-12-22T22:29:08.239Z
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+   day open {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th"],"focus":"win-inputsday<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+   day open {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th"],"focus":"win-inputsday<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  overlap day/input {"area":"378x850","front":"[data-testid=\"win-inputedit\"]"}
+  unrelated write: 
+  lists true
+   month list {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026▾13JulyAugustSeptemberOctoberNo"],"focus":"inpEdCal-title<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  overlap day/input {"area":"430x212","front":"[data-testid=\"win-inputedit\"]"}
+  [title tapped] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   title tapped {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inpEdCal-title<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [? open] help=true pick=false note=null title= ask=false win=true day=true saved-same=true
+   ? open {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inTypeHelp<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  overlap {"area":"398x637","front":"#inTypePop"}
+  lists true
+   month list {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026▾13JulyAugustSeptemberOctoberNo"],"focus":"inpEdCal-title<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [x1] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   x1 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [esc1] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   esc1 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inpEdCal-title<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [? closed] help=false pick=false note=null title= ask=false win=true day=true saved-same=true
+   ? closed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inTypeHelp<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [esc2] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   esc2 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [keep1] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   keep1 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"in-cal<BODY","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [esc3] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   esc3 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"in-cal<BODY","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [x2] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   x2 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Escape again -> asks] help=false pick=false note=null title= ask=true win=true day=true saved-same=true
+   Escape again -> asks {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [? open] help=true pick=false note=null title= ask=false win=true day=true saved-same=true
+   ? open {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inTypeHelp<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  overlap {"area":"346x686","front":"#inTypePop"}
+  [esc4] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   esc4 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [x2] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   x2 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Control+z] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   Control+z {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Close answer, double tap] list=false cal=true ask=false win=true day=true rmk= span=ALL DAY
+   Close answer, double tap {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"win-inputedit<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Control+y] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   Control+y {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [discarded] help=false pick=false note=null title= ask=false win=false day=true saved-same=true
+   discarded {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th"],"focus":"icPopAdd<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Control+Shift+z] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   Control+Shift+z {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  nothing saved so far: true {}
+  press: COVERED by inpEditPerson at #icPopAdd
+  [? closed] help=false pick=false note=null title= ask=false win=true day=true saved-same=true
+   ? closed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inTypeHelp<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Close answer, double tap] list=false cal=true ask=false win=true day=true rmk= span=ALL DAY
+   Close answer, double tap {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"win-inputedit<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [note typed] help=false pick=false note=Half a note title= ask=false win=false day=true saved-same=true
+   note typed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input+ peopleNo inpu"],"focus":"New planning note<INPUT","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  nothing saved so far: true {}
+  press: COVERED by airpop-body inped-body at #icPopAdd
+  [discarded] help=false pick=false note=null title= ask=false win=false day=true saved-same=true
+   discarded {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th"],"focus":"icPopAdd<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [ask again] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   ask again {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [picker open] help=false pick=true note=null title= ask=false win=false day=true saved-same=true
+   picker open {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","ic-pick:Add people0 picked✕For the note: Half a "],"focus":"Add people<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  overlap picker/day {"overlap":"none","A":[901,772,964,801],"B":[994,96,1424,308]}
+  [Keep editing double tap] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   Keep editing double tap {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕People1 pickedSevera","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"pp-several<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  (off screen, scrolled to) #inpEditRmk
+  [ask again] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   ask again {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [note typed] help=false pick=false note=Half a note title= ask=false win=false day=true saved-same=true
+   note typed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input+ peopleNo inpu"],"focus":"New planning note<INPUT","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [picker closed] help=false pick=false note=null title= ask=false win=false day=true saved-same=false
+   picker closed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input⠿Half a note+✕N"],"focus":"in-cal<BODY","undo":"Undo — a note on the calendar","redo":"off","toast":null}
+  the note box is gone after the picker
+  [Keep editing double tap] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   Keep editing double tap {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"win-inputedit<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Add pressed] list=false cal=true ask=false win=true day=true rmk=Wedding span=AM
+   Add pressed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕People1 pickedSevera","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"airpop-box upconf-box<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [picker open] help=false pick=false note=Half a note title= ask=false win=false day=true saved-same=true
+   picker open {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input+ peopleNo inpu"],"focus":"New planning note<INPUT","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  overlap picker/day {"a":false,"b":true}
+  press: NOT DRAWN #icPickClose
+  [note half written] help=false pick=false note=Half a note title= ask=false win=false day=true saved-same=false
+   note half written {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input⠿Half a note+✕+"],"focus":"New planning note<INPUT","undo":"Undo — a note on the calendar","redo":"off","toast":null}
+  SAVED diff {}
+  day window words: ⠿ Tue 21 Jul + Note ✕ + Input No inputs on this day. Tap + Input to add one.
+  press: COVERED by airpop upconf-pop docconf-pop at [data-testid="win-inputsday-x"]
+  [Add pressed] list=false cal=true ask=false win=true day=true rmk=Wedding span=AM
+   Add pressed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"airpop-box upconf-box<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [picker closed] help=false pick=false note=Half a note title= ask=false win=false day=true saved-same=true
+   picker closed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input+ peopleNo inpu"],"focus":"New planning note<INPUT","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  calendar bars ["Ranger"]
+  SAVED diff {}
+  [note half written] help=false pick=false note=Half a note title= ask=false win=false day=true saved-same=true
+   note half written {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input+ peopleNo inpu"],"focus":"New planning note<INPUT","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Escape over the note] help=false pick=false note=null title= ask=false win=false day=true saved-same=false
+   Escape over the note {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input⠿Half a note+✕N"],"focus":"in-cal<BODY","undo":"Undo — a note on the calendar","redo":"off","toast":null}
+  after Undo same as before: true []
+  [title half typed] help=false pick=false note=null title=Half title ask=false win=false day=true saved-same=false
+   title half typed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input⠿Half a note+✕N"],"focus":"icRmkEdit<INPUT","undo":"Undo — a note on the calendar","redo":"off","toast":null}
+  [phone: day closed by its cross with a half note] help=false pick=false note=null title=null ask=false win=false day=false saved-same=false
+   phone: day closed by its cross with a half note {"page":"inputs","wins":[],"focus":"in-cal<BODY","undo":"Undo — a note on the calendar","redo":"off","toast":null}
+  after Redo same as saved true []
+   undo/redo {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"airpop-box upconf-box<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  day window words: ⠿ Tue 21 Jul + Note ✕ + Input No inputs on this day. Tap + Input to add one.
+  press: COVERED by airpop upconf-pop docconf-pop at [data-testid="win-inputsday-x"]
+  calendar bars ["Ranger · Appointment"]
+  [Escape over the title] help=false pick=false note=null title= ask=false win=false day=true saved-same=false
+   Escape over the title {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input⠿Half a note+✕N"],"focus":"in-cal<BODY","undo":"Undo — a note on the calendar","redo":"off","toast":null}
+  [title half typed] help=false pick=false note=null title=Half title ask=false win=false day=true saved-same=false
+   title half typed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input⠿Half a note+✕N"],"focus":"icRmkEdit<INPUT","undo":"Undo — a note on the calendar","redo":"off","toast":null}
+  [Escape: the day] help=false pick=false note=null title=null ask=false win=false day=false saved-same=false
+   Escape: the day {"page":"inputs","wins":[],"focus":"Tue 21 Jul, no inputs<DIV","undo":"Undo — a note on the calendar","redo":"off","toast":null}
+  saved diff at the end {"raptor:settings/elog:mrjy27i6zk3q.000001":["∅","{\"t\":1783990817022,\"who\":\"Saber\",\"pid\":\"stiff\",\"di\":null,\"date\":\"2026-07-21\",\"key\":\"\",\"lbl\":\"Note “Half a note” · added\",\"from\":\"\",\"to\":\"\",\"sect\":\"day\",\"u\":\"u142\",\"lineId\":\"mrjy27i6zk3q.000001\",\"step\":\"mrjy27i6zk3q.s2\"}"],"raptor:changes/cmrjy27ocmt36m7-2":["∅","{\"type\":\"inputs.write\",\"seqs\" …
+  after reload bars ["Ranger"]
+  [phone: day closed by its cross with a half title] help=false pick=false note=null title=null ask=false win=false day=false saved-same=false
+   phone: day closed by its cross with a half title {"page":"inputs","wins":[],"focus":"in-cal<BODY","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  list []
+  saved diff at the end {"raptor:settings/elog:mrjy27qv3acu.000001":["∅","{\"t\":1783990821365,\"who\":\"Saber\",\"pid\":\"stiff\",\"di\":null,\"date\":\"2026-07-21\",\"key\":\"\",\"lbl\":\"Note “Half a note” · added\",\"from\":\"\",\"to\":\"\",\"sect\":\"day\",\"u\":\"u142\",\"lineId\":\"mrjy27qv3acu.000001\",\"step\":\"mrjy27qv3acu.s2\"}"],"raptor:plan/u142@dm:2026-07-21":["∅","\"Half title\""],"raptor:changes/cmrj …
+  day again: ⠿ Tue 21 Jul + Note ✕ + Input No inputs on this day. Tap + Input to add one.
+  after reload bars ["Ranger · Appointment"]
+  list []
+  day again: ⠿ Tue 21 Jul + Note ✕ + Input No inputs on this day. Tap + Input to add one.
+  after reload {"raptor:settings/elog:mrjy27i6zk3q.000001":["∅","{\"t\":1783990817022,\"who\":\"Saber\",\"pid\":\"stiff\",\"di\":null,\"date\":\"2026-07-21\",\"key\":\"\",\"lbl\":\"Note “Half a note” · added\",\"from\":\"\",\"to\":\"\",\"sect\":\"day\",\"u\":\"u142\",\"lineId\":\"mrjy27i6zk3q.000001\",\"step\":\"mrjy27i6zk3q.s2\"}"],"raptor:changes/cmrjy27ocmt36m7-2":["∅","{\"type\":\"inputs.write\",\"seqs\":[2],\"ac …
+  after reload {"raptor:settings/elog:mrjy27qv3acu.000001":["∅","{\"t\":1783990821365,\"who\":\"Saber\",\"pid\":\"stiff\",\"di\":null,\"date\":\"2026-07-21\",\"key\":\"\",\"lbl\":\"Note “Half a note” · added\",\"from\":\"\",\"to\":\"\",\"sect\":\"day\",\"u\":\"u142\",\"lineId\":\"mrjy27qv3acu.000001\",\"step\":\"mrjy27qv3acu.s2\"}"],"raptor:plan/u142@dm:2026-07-21":["∅","\"Half title\""],"raptor:changes/cmrjy283bgprp …
+
+=== E07-P-us · w3 lib v1 · 2026-12-22T22:30:08.247Z
+
+=== E07-D-ad · w3 lib v1 · 2026-12-22T22:30:08.257Z
+
+=== E07-P-ad · w3 lib v1 · 2026-12-22T22:30:08.259Z
+   day open {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul✕+ InputNo inputs on this day"],"focus":"win-inputsday<DIV","undo":"off","redo":"off","toast":null}
+  unrelated write: 
+  overlap day/input {"area":"378x850","front":"[data-testid=\"win-inputedit\"]"}
+   day open {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th"],"focus":"win-inputsday<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  lists true
+   month list {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul✕+ InputNo inputs on this day","win-inputedit:⠿New input · Jul 21✕PersonRangerType?LLO","inpEdCal:July 2026▾13JulyAugustSeptemberOctoberNo"],"focus":"inpEdCal-title<BUTTON","undo":"off","redo":"off","toast":null}
+  unrelated write: 
+  [title tapped] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   title tapped {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul✕+ InputNo inputs on this day","win-inputedit:⠿New input · Jul 21✕PersonRangerType?LLO","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inpEdCal-title<BUTTON","undo":"off","redo":"off","toast":null}
+  overlap day/input {"area":"430x212","front":"[data-testid=\"win-inputedit\"]"}
+  [x1] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   x1 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul✕+ InputNo inputs on this day","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"off","redo":"off","toast":null}
+  lists true
+   month list {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026▾13JulyAugustSeptemberOctoberNo"],"focus":"inpEdCal-title<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+   day open {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th"],"focus":"win-inputsday<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [keep1] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   keep1 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul✕+ InputNo inputs on this day","win-inputedit:⠿New input · Jul 21✕PersonRangerType?LLO","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"in-cal<BODY","undo":"off","redo":"off","toast":null}
+  [esc1] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   esc1 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inpEdCal-title<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [x2] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   x2 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul✕+ InputNo inputs on this day","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"off","redo":"off","toast":null}
+  [esc2] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   esc2 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [esc3] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   esc3 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"in-cal<BODY","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Discard answered] list=false cal=false ask=false win=false day=true rmk=null span=null
+   Discard answered {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul✕+ InputNo inputs on this day"],"focus":"icPopAdd<BUTTON","undo":"off","redo":"off","toast":null}
+  overlap day/input {"area":"378x850","front":"[data-testid=\"win-inputedit\"]"}
+  [esc4] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   esc4 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [x2] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   x2 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  nothing saved so far: true {}
+  lists true
+   month list {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026▾13JulyAugustSeptemberOctoberNo"],"focus":"inpEdCal-title<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Control+z] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   Control+z {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Control+y] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   Control+y {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [title tapped] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   title tapped {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inpEdCal-title<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Control+Shift+z] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   Control+Shift+z {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [x1] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   x1 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Discard answered] list=false cal=false ask=false win=false day=true rmk=null span=null
+   Discard answered {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th"],"focus":"icPopAdd<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [ask again] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   ask again {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul✕+ InputNo inputs on this day","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"off","redo":"off","toast":null}
+  [keep1] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   keep1 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"in-cal<BODY","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  nothing saved so far: true {}
+  [Keep editing pressed] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   Keep editing pressed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul✕+ InputNo inputs on this day","win-inputedit:⠿New input · Jul 21✕PersonRangerType?LLO","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"in-cal<BODY","undo":"off","redo":"off","toast":null}
+  [x2] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   x2 {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Discard answered] list=false cal=false ask=false win=false day=true rmk=null span=null
+   Discard answered {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th"],"focus":"icPopAdd<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Add pressed] list=false cal=true ask=false win=true day=true rmk=Wedding span=AM
+   Add pressed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul✕+ InputNo inputs on this day","win-inputedit:⠿New input · Jul 21✕PersonRangerType?LLO","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"airpop-box upconf-box<DIV","undo":"off","redo":"off","toast":null}
+  question: No document — Ranger, LL ✕ Attach the approval from the leave app now, or file it and attach it later. No document Upload
+  nothing saved so far: true {}
+  [ask again] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   ask again {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [No document answered] list=false cal=false ask=false win=false day=true rmk=null span=null
+   No document answered {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul✕+ Input1 inputLATENo documen"],"focus":"icPopAdd<BUTTON","undo":"Undo — Ranger’s LL","redo":"off","toast":null}
+  [Keep editing pressed] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   Keep editing pressed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"in-cal<BODY","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  SAVED diff {"raptor:inputs/imrjy2kb1njm5pc":["∅","{\"people\":[{\"p\":\"bane\",\"by\":\"bane\",\"at\":1783990817101}],\"type\":\"LL\",\"allday\":false,\"s\":0,\"e\":720,\"date\":\"Jul 21\",\"yr\":2026,\"remarks\":\"Wedding\",\"mod\":\"2026-07-14\",\"half\":\"am\",\"iid\":\"imrjy2kb1njm5pc\",\"by\":\"bane\",\"modBy\":\"bane\",\"at\":1783990817101,\"modAt\":1783990817101,\"ord\":0}"],"raptor:settings/elog:mrjy27m6duj …
+  day window words: ⠿ Tue 21 Jul ✕ + Input 1 INPUT LATE No document AM RangerLL Wedding
+  calendar bars ["Ranger","Ranger"]
+  [ask again] list=false cal=true ask=true meets=true "This input has unsaved changes. Close it and lose them?Discard and closeKeep edi" win=true day=true rmk=Weding span=AM
+   ask again {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕This input has unsav","inped-escask:This input has unsaved changes. Close it","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inped-escask-stay<BUTTON","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [Add pressed] list=false cal=true ask=false win=true day=true rmk=Wedding span=AM
+   Add pressed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"airpop-box upconf-box<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  question: No document — Ranger, LL ✕ Attach the approval from the leave app now, or file it and attach it later. No document Upload
+  [Keep editing pressed] list=false cal=true ask=false win=true day=true rmk=Weding span=AM
+   Keep editing pressed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"in-cal<BODY","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  [No document answered] list=false cal=false ask=false win=false day=true rmk=null span=null
+   No document answered {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input1 inputLATENo d"],"focus":"icPopAdd<BUTTON","undo":"Undo — Ranger’s LL","redo":"off","toast":null}
+  SAVED diff {"raptor:inputs/imrjy2me918wvso":["∅","{\"people\":[{\"p\":\"bane\",\"by\":\"stiff\",\"at\":1783990819809}],\"type\":\"LL\",\"allday\":false,\"s\":0,\"e\":720,\"date\":\"Jul 21\",\"yr\":2026,\"remarks\":\"Wedding\",\"mod\":\"2026-07-14\",\"half\":\"am\",\"iid\":\"imrjy2me918wvso\",\"by\":\"stiff\",\"modBy\":\"stiff\",\"at\":1783990819809,\"modAt\":1783990819809,\"ord\":0}"],"raptor:settings/elog:mrjy27d6 …
+  [Add pressed] list=false cal=true ask=false win=true day=true rmk=Wedding span=AM
+   Add pressed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ InputNo inputs on th","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"airpop-box upconf-box<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  question: No document — Ranger, LL ✕ Attach the approval from the leave app now, or file it and attach it later. No document Upload
+  after Undo same as before: false ["raptor:inputs/imrjy2me918wvso","raptor:settings/elog:mrjy27d63gfb.000001","raptor:changes/cmrjy27i95lxlmi-2","raptor:notices/nmrjy2mes2uss"]
+  [No document answered] list=false cal=false ask=false win=false day=true rmk=null span=null
+   No document answered {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input1 inputLATENo d"],"focus":"icPopAdd<BUTTON","undo":"Undo — Ranger’s LL","redo":"off","toast":null}
+  after Redo same as saved true []
+   undo/redo {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input1 inputLATENo d"],"focus":"icPopAdd<BUTTON","undo":"Undo — Ranger’s LL","redo":"off","toast":null}
+  day window words: ⠿ Tue 21 Jul + Note ✕ + Input 1 INPUT LATE No document AM RangerLL Wedding By Saber
+  SAVED diff {"raptor:changes/cmrjy27yk2gtetg-2":["∅","{\"type\":\"inputs.batch\",\"seqs\":[2],\"actorId\":\"acad\",\"at\":\"2026-07-14T01:00:22.267Z\",\"items\":[{\"table\":\"Input\",\"key\":\"inputs/imrjy2o8ln3x1ru\",\"op\":\"put\"},{\"table\":\"Notice\",\"key\":\"notices/nmrjy2oa32ah8\",\"op\":\"put\"},{\"table\":\"EditLog\",\"key\":\"settings/elog:mrjy27nrrbva.000001\",\"op\":\"put\"}]}"],"raptor:inputs/imrjy2o8l …
+  day window words: ⠿ Tue 21 Jul + Note ✕ + Input 1 INPUT LATE No document AM RangerLL Wedding By Saber
+  after reload bars ["Ranger","Ranger"]
+  calendar bars ["Ranger","Ranger"]
+  calendar bars ["Ranger · Appointment","Ranger · LL"]
+  list ["LATE No document AM RangerLL Wedding"]
+  day again: ⠿ Tue 21 Jul ✕ + Input 1 INPUT LATE No document AM RangerLL Wedding
+  after reload bars ["Ranger · Appointment","Ranger · LL"]
+  list ["Ranger 21 Jul 00:00–12:00 LL LATEWedding till 21 JulBy Saber now No document"]
+  after reload bars ["Ranger","Ranger"]
+  list ["LATE No document AM RangerLL Wedding By Saber"]
+  day again: ⠿ Tue 21 Jul + Note ✕ + Input 1 INPUT LATE No document AM RangerLL Wedding By Saber
+  day again: ⠿ Tue 21 Jul + Note ✕ + Input 1 INPUT LATE No document AM RangerLL Wedding By Saber
+
+=== E07c-F · w3 lib v1 · 2026-12-22T22:30:44.117Z
+
+=== E07c-P · w3 lib v1 · 2026-12-22T22:30:44.126Z
+
+=== E07c-D · w3 lib v1 · 2026-12-22T22:30:44.127Z
+  events ["pointerdown:icNewNotePpl","pointerup:icNewNotePpl","click:icNewNotePpl"] picker true
+  events ["pointerdown:icNewNotePpl","pointerup:icNewNotePpl","click:icNewNotePpl"] picker true
+   picker closed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input⠿Half a note+✕N"],"focus":"in-cal<BODY","undo":"Undo — a note on the calendar","redo":"off","toast":null}
+  day ⠿ Tue 21 Jul + Note ✕ + Input ⠿ Half a note + ✕ No inputs on this day. Tap + Input to add one.
+   picker closed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input⠿Half a note+✕N"],"focus":"in-cal<BODY","undo":"Undo — a note on the calendar","redo":"off","toast":null}
+  day ⠿ Tue 21 Jul + Note ✕ + Input ⠿ Half a note + ✕ No inputs on this day. Tap + Input to add one.
+  events ["pointerdown:icNewNotePpl","pointerup:icNewNotePpl"] picker false
+  double tap discard: events ["pointerdown:abtn danger","pointerup:abtn danger","click:abtn danger","pointerdown:icPopAdd","pointerup:icPopAdd","click:icPopAdd"]
+  window ⠿ New input · Jul 21 ✕ PERSON Ace Anvil Basher Blade Bolt Cinch Cinder Cobra Comet Cotter Cutter Dash Diesel Drifter Echo Fable Forge Gambit Ghost Grit Havoc Hex Hunter Jester Kraken Ledger Marlin Nomad Otter Outlaw Piston Pixel Quill Ranger Ratchet Reaper Rebel Recon Relay Ridge Rune Ryder Saber Saint Scope Scribe Sidewinder Static Talisman Tally Torch Trident Vandal Vapor Vector Warden Widget Wildcard Wisp …
+   discard {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input⠿Half a note+✕N","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"win-inputedit<DIV","undo":"Undo — a note on the calendar","redo":"off","toast":null}
+  double tap discard: events ["pointerdown:abtn danger","pointerup:abtn danger","click:abtn danger","pointerdown:icPopAdd","pointerup:icPopAdd","click:icPopAdd"]
+  window ⠿ New input · Jul 21 ✕ PERSON Ace Anvil Basher Blade Bolt Cinch Cinder Cobra Comet Cotter Cutter Dash Diesel Drifter Echo Fable Forge Gambit Ghost Grit Havoc Hex Hunter Jester Kraken Ledger Marlin Nomad Otter Outlaw Piston Pixel Quill Ranger Ratchet Reaper Rebel Recon Relay Ridge Rune Ryder Saber Saint Scope Scribe Sidewinder Static Talisman Tally Torch Trident Vandal Vapor Vector Warden Widget Wildcard Wisp …
+   discard {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input⠿Half a note+✕N","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"win-inputedit<DIV","undo":"Undo — a note on the calendar","redo":"off","toast":null}
+  double tap discard: events ["pointerdown:abtn danger","pointerup:abtn danger","click:abtn danger","pointerdown:icPopAdd","pointerup:icPopAdd","click:icPopAdd"]
+  window ⠿ New input · Jul 21 ✕ PERSON Several people TYPE ? DURATION ALL DAY AM PM CUSTOM DOCUMENT Document REMARKS till 21 Jul DATES July 2026 › 13 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 Jul 21 Cancel Add rmk  several on pp-sw
+   discard {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input⠿Half a note+✕N","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"win-inputedit<DIV","undo":"Undo — a note on the calendar","redo":"off","toast":null}
+  double tap keep: events ["pointerdown:abtn primary","pointerup:abtn primary","click:abtn primary","pointerdown:inped-kh","pointerup:inped-kh","click:inped-kh"]
+  window ⠿ New input · Jul 21 ✕ PERSON Ace Anvil Basher Blade Bolt Cinch Cinder Cobra Comet Cotter Cutter Dash Diesel Drifter Echo Fable Forge Gambit Ghost Grit Havoc Hex Hunter Jester Kraken Ledger Marlin Nomad Otter Outlaw Piston Pixel Quill Ranger Ratchet Reaper Rebel Recon Relay Ridge Rune Ryder Saber Saint Scope Scribe Sidewinder Static Talisman Tally Torch Trident Vandal Vapor Vector Warden Widget Wildcard Wisp …
+   keep {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input⠿Half a note+✕N","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"win-inputedit<DIV","undo":"Undo — a note on the calendar","redo":"off","toast":null}
+  double tap keep: events ["pointerdown:abtn primary","pointerup:abtn primary","click:abtn primary","pointerdown:inped-kh","pointerup:inped-kh","click:inped-kh"]
+  window ⠿ New input · Jul 21 ✕ PERSON Ace Anvil Basher Blade Bolt Cinch Cinder Cobra Comet Cotter Cutter Dash Diesel Drifter Echo Fable Forge Gambit Ghost Grit Havoc Hex Hunter Jester Kraken Ledger Marlin Nomad Otter Outlaw Piston Pixel Quill Ranger Ratchet Reaper Rebel Recon Relay Ridge Rune Ryder Saber Saint Scope Scribe Sidewinder Static Talisman Tally Torch Trident Vandal Vapor Vector Warden Widget Wildcard Wisp …
+   keep {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input⠿Half a note+✕N","win-inputedit:⠿New input · Jul 21✕PersonAceAnvilBasher","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"win-inputedit<DIV","undo":"Undo — a note on the calendar","redo":"off","toast":null}
+  double tap keep: events ["pointerdown:abtn primary","pointerup:abtn primary","click:abtn primary","pointerdown:airpop-body inped-body","pointerup:airpop-body inped-body","click:pp-sw"]
+  window ⠿ New input · Jul 21 ✕ PEOPLE 1 picked Several people WHOEVER IS FREE THAT DAY ALL AVAIL ALL ALL AVAIL is for Training, Meeting, Personal, Appointment, Duty, Event and Other PILOTS All Ace A Anvil IP Blade IP Cinch IP Cobra IP Comet IP Diesel D Drifter A Forge IP Gambit C Havoc IP Hunter IP Nomad C Outlaw C Piston IP Ranger IP Reaper IR Recon O Ridge C Saber IP Saint B Sidewinder IP Talisman O Torch C Triden …
+   keep {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input⠿Half a note+✕N","win-inputedit:⠿New input · Jul 21✕People1 pickedSevera","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"pp-several<BUTTON","undo":"Undo — a note on the calendar","redo":"off","toast":null}
+
+=== E07d-P · w3 lib v1 · 2026-12-22T22:31:18.289Z
+
+=== E07d-D · w3 lib v1 · 2026-12-22T22:31:18.291Z
+  unrelated write: 
+  unrelated write: 
+   filed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input1 inputLATENo d"],"focus":"icPopAdd<BUTTON","undo":"Undo — Ranger’s LL","redo":"off","toast":null}
+  inputs before/after 54 55 title "Unrelated"
+  Ctrl+Z: inputs 55 title "Unrelated"
+   ctrl z {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input1 inputLATENo d"],"focus":"icPopAdd<BUTTON","undo":"Undo — Ranger’s LL","redo":"off","toast":null}
+   filed {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input1 inputLATENo d"],"focus":"icPopAdd<BUTTON","undo":"Undo — Ranger’s LL","redo":"off","toast":null}
+  inputs before/after 54 55 title "Unrelated"
+  Ctrl+Y: inputs 55 only new keys []
+   ctrl y {"page":"inputs","wins":["win-inputsday:⠿Tue 21 Jul+ Note✕+ Input1 inputLATENo d"],"focus":"icPopAdd<BUTTON","undo":"Undo — Ranger’s LL","redo":"off","toast":null}
+  Undo button: inputs 54 title "Unrelated"
+   undo {"page":"inputs","wins":[],"focus":"undoBtn<BUTTON","undo":"Undo — a day title on the calendar","redo":"Redo — Ranger’s LL","toast":"Undid: Ranger’s LL"}
+  Undo button: inputs 54 title "Unrelated"
+   undo {"page":"inputs","wins":[],"focus":"undoBtn<BUTTON","undo":"Undo — a day title on the calendar","redo":"Redo — Ranger’s LL","toast":"Undid: Ranger’s LL"}
+  Redo button: inputs 55 title "Unrelated"
+   redo {"page":"inputs","wins":[],"focus":"in-cal<BODY","undo":"Undo — Ranger’s LL","redo":"off","toast":"Redid: Ranger’s LL"}
+  Redo button: inputs 55 title "Unrelated"
+   redo {"page":"inputs","wins":[],"focus":"in-cal<BODY","undo":"Undo — Ranger’s LL","redo":"off","toast":"Redid: Ranger’s LL"}
+  change buttons ["histBtn|Changes — every change this week, and who made it|Changes"]
+  change buttons ["histBtn|Changes — every change this week, and who made it|Changes"]
+   hist {"page":"editsched","wins":["chgwin front:⠿Changes · week of 13/70 changes this we"],"focus":"histBtn<BUTTON","undo":"off","redo":"off","toast":null}
+  words []
+   hist {"page":"editsched","wins":["chgwin front:⠿Changes · week of 13/70 changes this we"],"focus":"histBtn<BUTTON","undo":"off","redo":"off","toast":null}
+  words []
+  all []
+  all []
+
+=== explore3 · w3 lib v1 · 2026-12-22T22:31:56.642Z
+["B#[lw-tab-grid]Grid","B#[lw-tab-approvals]Approvals13","B#[lw-tab-balances]Balances","B#[oil-tracker]OIL","S#[war-picker]View — which leave period","B#[my-leave]My leaveLVE 17.5 · OIL 0 · 0 p","B#[settings-open]Settings","B#[bal-view-bal]Balances","B#[bal-view-taken]Days taken","I#[bal-search]Find a person","B#[bal-grades]Grades…","B#[bal-lock]Lock for members","B#[bal-name-dice]Reaper: open his leave","B#[bal-grad …
+["B#sqnMenuBtn[]Squadron 142 — pick a squadron","A#[]Edit Schedule","A#[]View-only Sched","A#[]Inputs","A#[]Quals","A#[]Logic","A#[]Leave War","A#[]Tracker","A#[]Help","A#[]Admin","B#undoBtn[]Undo","B#redoBtn[]Redo","B#fastSync[]Sync · slow","B#notifyBell[]Notifications","B#insightBtn[]Insights","B#logout[]Logout","B#roleBadge[]Saber · Admin","B#[lw-tab-grid]Grid","B#[lw-tab-approvals]Approvals13","B#[lw-tab-balances …
+   calendar {"page":"leavewar","wins":["win-days:⠿Calendaradmins only✕MonthHolidays‹July "],"focus":"win-days<DIV","undo":"off","redo":"off","toast":null}
+["S#activeSel[]STUDENT ASTUDENT B","S#courseSel[]26ABSG","B#courseMenuBtn[]","S#sylSel[]20242026Tx 2026A/G - A/A 2026","B#sylMenuBtn[]","B#detailsBtn[]","B#showAllBtn[]Show All","B#legendBtn[trk-legend-open]Legend","B#fileMenuBtn[]File ▾","I#hSearch[]Find event","B#hSearchClear[]Clear the search","B#flexBtn[trk-flex-open]Flex settings","B#barHideBtn[]","B#fzOut[]−","B#fzIn[]+","B#fzReset[]reset","B#ordCrew[]Reorder", …
+["B#inMemberMode[]Inputs","B#inSansMode[]SANS","B#inMedBtn[]Medical21","B#inCalBtn[]Calendar","B#inListBtn[]List","S#inFPerson[]Person","S#inFType[]Type","I#inFSearch[]Search inputs","B#inGear[in-gear]Inputs calendar settings","B#inRangeBtn[]14 Jul → 28 Jul","B#inNew[in-new]+ Input","B#[in-open]Grit","B#[]View the document","B#[in-open]Quill","B#[in-open]Wisp","B#[in-open]Saint","B#[in-open]Cobra","B#[in-open]Nomad", …
+["I#lgSearch[]Search the rules","B#lgFilterBtn[]Filter","B#lgEdit[]Edit"]
+
+=== explore4 · w3 lib v1 · 2026-12-22T22:32:25.989Z
+   grades {"page":"leavewar","wins":["grades-sheet:Grades✕GRADEHOLDSAUTO + LVE ON 1 JAN⠿16 "],"focus":"grade-grip-sp<BUTTON","undo":"off","redo":"off","toast":null}
+["B#[bal-name-taipan]Cobra: open his leave","B#[bal-grade-taipan]Grade: Senior pilot, +36","I#[bal-LVE-taipan]Cobra LVE Official bal","I#[bal-cf-taipan]Cobra LVE carried forward","B#[bal-oil-taipan]Cobra OIL 0: open his OIL","I#[bal-CCL-taipan]Cobra CCL","I#[bal-FCL-taipan]Cobra FCL","I#[bal-PL-taipan]Cobra PL","I#[bal-EL-taipan]Cobra EL","I#[bal-CL-taipan]Cobra CL","B#[bal-grade-beams]Grade: Senior pilot, +36","I#[b …
+   man {"page":"leavewar","wins":["person-window:Ranger✕BalancesLVE5 takenOfficial balPen"],"focus":"person-window<DIV","undo":"off","redo":"off","toast":null}
+["I#[bal-FCL-slash]Blade FCL","I#[bal-PL-slash]Blade PL","I#[bal-EL-slash]Blade EL","I#[bal-CL-slash]Blade CL","B#[bal-name-taipan]Cobra: open his leave","B#[bal-grade-taipan]Grade: Senior pilot, +36","I#[bal-LVE-taipan]Cobra LVE Official bal","I#[bal-cf-taipan]Cobra LVE carried forward","B#[bal-oil-taipan]Cobra OIL 0: open his OIL","I#[bal-CCL-taipan]Cobra CCL","I#[bal-FCL-taipan]Cobra FCL","I#[bal-PL-taipan]Cobra P …
+["B#[month-JUL]JUL","B#[month-AUG]AUG","B#[month-SEP]SEP","B#[month-OCT]OCT","B#[month-NOV]NOV","B#[month-DEC]DEC","B#[manning-info-sets]Crew sets","B#[manning-info-ip]IP","B#[manning-info-iwso]IWSO","B#[manning-info-opsp]OPSP","B#[manning-info-opsw]OPSW","B#[manning-info-sxo]SXO","B#[fly-name-req-p]Required PReq P","B#[fly-name-req-w]Required WReq W","B#[fly-name-avail-p]Available PAvail P","B#[fly-name-avail-w]Avai …
+cell {"x":733.953125,"y":670.5,"l":721.953125,"t":659,"w":24,"h":23,"on":true,"meets":true,"top":" act","txt":"","n":1}
+   one day {"page":"leavewar","wins":["bid-picker:RangerTue 21 JulAuto-approve✕No manning "],"focus":"BODY<BODY","undo":"off","redo":"off","toast":null}
+["B#[manning-info-sxo]SXO","B#[fly-name-req-p]Required PReq P","B#[fly-name-req-w]Required WReq W","B#[fly-name-avail-p]Available PAvail P","B#[fly-name-avail-w]Available WAvail W","B#[person-dice]ReaperIR","B#[person-shaft]AnvilIP","B#[person-snap]CinchIP","B#[person-pump]PistonIP","B#[person-bane]RangerIP","B#[person-stiff]SaberIP","B#[person-mamba]SidewinderIP","B#[person-nact]WardenIP","B#[person-slipway]DrifterA …
+   drag {"page":"leavewar","wins":["select-sheet:Ranger21–22 Jul · 2 daysAuto-approve✕No "],"focus":"BODY<BODY","undo":"off","redo":"off","toast":null}
+["B#[manning-info-opsw]OPSW","B#[manning-info-sxo]SXO","B#[fly-name-req-p]Required PReq P","B#[fly-name-req-w]Required WReq W","B#[fly-name-avail-p]Available PAvail P","B#[fly-name-avail-w]Available WAvail W","B#[person-dice]ReaperIR","B#[person-shaft]AnvilIP","B#[person-snap]CinchIP","B#[person-pump]PistonIP","B#[person-bane]RangerIP","B#[person-stiff]SaberIP","B#[person-mamba]SidewinderIP","B#[person-nact]WardenIP" …
+   req {"page":"leavewar","wins":["req-name-form:Required P✕NameSaveCancel"],"focus":"fly-name-req-p<BUTTON","undo":"off","redo":"off","toast":null}
+["B#[month-NOV]NOV","B#[month-DEC]DEC","B#[manning-info-sets]Crew sets","B#[manning-info-ip]IP","B#[manning-info-iwso]IWSO","B#[manning-info-opsp]OPSP","B#[manning-info-opsw]OPSW","B#[manning-info-sxo]SXO","B#[fly-name-req-p]Required PReq P","B#[fly-name-req-w]Required WReq W","B#[fly-name-avail-p]Available PAvail P","B#[fly-name-avail-w]Available WAvail W","B#[person-dice]ReaperIR","B#[person-shaft]AnvilIP","B#[pers …
+  press: COVERED by sheetscrim at #topnav a[data-page="editsched"]
+editable ["INPUT||","DIV|txt=dn:0.0|EP: ENGINE FIRE ON TAKE OFF","DIV|txt=dn:0.1|ORDERS: FLYING ORDERS SECTION 2","SPAN|txt=ap:0.0.prog|SODB","SPAN|txt=ap:0.0.sub|","SPAN|txt=ap:0.0.str|07:45","SPAN|txt=ap:0.0.end|08:15","SPAN|txt=ap:0.0.rmks|","SPAN|txt=ap:0.1.prog|MET + NOTAM BRIEF","SPAN|txt=ap:0.1.sub|","SPAN|txt=ap:0.1.str|08:15","SPAN|txt=ap:0.1.end|08:30","SPAN|txt=ap:0.1.rmks|","SPAN|txt=ap:0.2.prog|FLIGHT SA …
+
+=== E13-grades · w3 lib v1 · 2026-12-22T22:33:12.936Z
+
+=== E13-bal2 · w3 lib v1 · 2026-12-22T22:33:12.937Z
+
+=== E13-bal · w3 lib v1 · 2026-12-22T22:33:12.941Z
+  press: NOT DRAWN [data-testid="sheet-settings"] [aria-label="Close"], [data-testid="settings-close"]
+  press: NOT DRAWN [data-testid="sheet-settings"] [aria-label="Close"], [data-testid="settings-close"]
+  press: COVERED by days-tab at [data-testid="bal-grades"]
+  press: NOT DRAWN [data-testid="sheet-settings"] [aria-label="Close"], [data-testid="settings-close"]
+  press: NOT DRAWN [data-testid="grade-name-sp"]
+  NOT REACHED grade
+  press: COVERED by days-tab lit at [data-testid="bal-grades"]
+  find | typed, Calendar opened first | box="Sab" (was "") calendar=true window=- keys=bal-search saved=[]
+  figure | typed, Calendar opened first | box="25" (was "22") calendar=true window=- keys=bal-LVE-dice saved=[]
+  press: NOT DRAWN [data-testid="grade-add"]
+  new grade: box null keys days-tab-holidays
+  find | Escape 1 | box="Sab" (was "") calendar=false window=- keys=bal-search saved=[]
+  figure | Escape 1 | box="22" (was "22") calendar=true window=- keys=bal-LVE-dice saved=[]
+  new grade Escape 1: draft=null sheet=false calendar=false saved=[]
+  find | Escape 2 | box="" (was "") calendar=false window=- keys=bal-search saved=[]
+  figure | Escape 2 | box="22" (was "22") calendar=false window=- keys=bal-LVE-dice saved=[]
+  find | Escape 3 | box="" (was "") calendar=false window=- keys=bal-search saved=[]
+  new grade Escape 2: draft=null sheet=false calendar=false saved=[]
+  figure | Escape 3 | box="22" (was "22") calendar=false window=- keys=bal-LVE-dice saved=[]
+  new grade Escape 3: draft=null sheet=false calendar=false saved=[]
+  press: NOT DRAWN [data-testid="sheet-settings"] [aria-label="Close"], [data-testid="settings-close"]
+  figure | typed BEFORE the Calendar, Calendar now open | box="26" calendar=true keys=win-days saved=["u142@bal:dice:LVE: {\"amount\":22,\"cf\":1,\"day\":\"2026-01-10\",\"by\":\"dice\",\"snap\":[] → {\"amount\":26,\"cf\":1,\"day\":\"2026-07-14\",\"by\":\"stiff\",\"snap\":["]
+  Tab: keys landed ["bal-LVE-shaft","bal-cf-shaft","bal-oil-shaft","bal-CCL-shaft","bal-FCL-shaft"] saved ["u142@bal:shaft:LVE: {\"amount\":19,\"cf\":2,\"day\":\"2026-01-10\",\"by\":\"shaft\",\"snap\":[ → {\"amount\":20,\"cf\":3,\"day\":\"2026-07-14\",\"by\":\"stiff\",\"snap\":["] history lines 2 commands 2
+  figure | Escape | box="26" calendar=false keys=BODY saved=["u142@bal:dice:LVE: {\"amount\":22,\"cf\":1,\"day\":\"2026-01-10\",\"by\":\"dice\",\"snap\":[] → {\"amount\":26,\"cf\":1,\"day\":\"2026-07-14\",\"by\":\"stiff\",\"snap\":["]
+  press: NOT DRAWN [data-testid="sheet-settings"] [aria-label="Close"], [data-testid="settings-close"]
+  press: NOT DRAWN [data-testid="sheet-settings"] [aria-label="Close"], [data-testid="settings-close"]
+  man | typed, Calendar opened first | box="9" (was "null") calendar=true window=true keys=pw-CCL saved=[]
+  figure | saved with Enter | box="27" calendar=true keys=bal-LVE-dice saved=["u142@bal:dice:LVE: {\"amount\":26,\"cf\":1,\"day\":\"2026-07-14\",\"by\":\"stiff\",\"snap\":[ → {\"amount\":27,\"cf\":1,\"day\":\"2026-07-14\",\"by\":\"stiff\",\"snap\":["]
+  man | Escape 1 | box="2" (was "null") calendar=true window=true keys=pw-CCL saved=[]
+  after reload grades ["Senior pilot","Junior pilot","Senior WSO","Junior WSO","Ops A"] saved []
+  figure | Escape after Enter | box="27" calendar=false keys=bal-LVE-dice saved=["u142@bal:dice:LVE: {\"amount\":26,\"cf\":1,\"day\":\"2026-07-14\",\"by\":\"stiff\",\"snap\":[ → {\"amount\":27,\"cf\":1,\"day\":\"2026-07-14\",\"by\":\"stiff\",\"snap\":["]
+  man | Escape 2 | box="null" (was "null") calendar=true window=false keys=bal-name-shaft saved=[]
+  press: NOT DRAWN [data-testid="sheet-settings"] [aria-label="Close"], [data-testid="settings-close"]
+  man | Escape 3 | box="null" (was "null") calendar=false window=false keys=bal-name-shaft saved=[]
+  press: COVERED by days-key c-day lit at .bp-row .sep, [data-testid="balances-page"]
+  figure | saved by a press elsewhere | box="28" calendar=true keys=days-d-2026-07-14 saved=["u142@bal:dice:LVE: {\"amount\":27,\"cf\":1,\"day\":\"2026-07-14\",\"by\":\"stiff\",\"snap\":[ → {\"amount\":28,\"cf\":1,\"day\":\"2026-07-14\",\"by\":\"stiff\",\"snap\":["]
+  figure | Escape after it | box="28" calendar=false keys=BODY saved=["u142@bal:dice:LVE: {\"amount\":27,\"cf\":1,\"day\":\"2026-07-14\",\"by\":\"stiff\",\"snap\":[ → {\"amount\":28,\"cf\":1,\"day\":\"2026-07-14\",\"by\":\"stiff\",\"snap\":["]
+  press: NOT DRAWN [data-testid="sheet-settings"] [aria-label="Close"], [data-testid="settings-close"]
+  figure | put back by hand | box="28" calendar=true keys=bal-LVE-dice saved=[]
+  figure | Escape after it | box="28" calendar=true keys=bal-LVE-dice saved=[]
+  press: NOT DRAWN [data-testid="sheet-settings"] [aria-label="Close"], [data-testid="settings-close"]
+  figure | refused figure: Type a whole number or a half, like 17 or 17.5 | box="28" calendar=true keys=bal-LVE-dice saved=[]
+  figure | Escape | box="28" calendar=true keys=bal-LVE-dice saved=[]
+  figure | typed again: Type a whole number or a half, like 17 or 17.5 | box="28" calendar=true keys=bal-LVE-dice saved=[]
+  figure | after two Escapes | box="28" calendar=false keys=bal-LVE-dice saved=[]
+  after reload box 28 changed since []
+
+=== E13h · w3 lib v1 · 2026-12-22T22:34:17.445Z
+
+=== E13-grades · w3 lib v1 · 2026-12-22T22:34:17.450Z
+  grade | typed, Calendar opened first | box="Elder pilot" (was "null") calendar=true window=true keys=grade-name-sp saved=[]
+  grade | Escape 1 | box="Senior pilot" (was "null") calendar=true window=true keys=grade-name-sp saved=[]
+  figure: was "22", typed to "227"
+  figure | put back by hand | box=22 keys=bal-LVE-dice dirty=1 calendar=true grades=false man=false saved=
+  grade | Escape 2 | box="null" (was "null") calendar=true window=false keys=bal-grades saved=[]
+  grade | Escape 3 | box="null" (was "null") calendar=false window=false keys=bal-grades saved=[]
+  figure | Escape 1 | box=22 keys=bal-LVE-dice dirty=null calendar=true grades=false man=false saved=
+  figure | Escape 2 | box=22 keys=bal-LVE-dice dirty=null calendar=false grades=false man=false saved=
+  figure | Escape 3 | box=22 keys=bal-LVE-dice dirty=null calendar=false grades=false man=false saved=
+  new grade: box Half grade keys grade-draft-name
+  new grade Escape 1: draft=null sheet=true calendar=true saved=[]
+  new grade Escape 2: draft=null sheet=false calendar=true saved=[]
+  new grade Escape 3: draft=null sheet=false calendar=false saved=[]
+  cf: was "1", typed to "17"
+  cf | put back by hand | box=1 keys=bal-cf-dice dirty=1 calendar=true grades=false man=false saved=
+  cf | Escape 1 | box=1 keys=bal-cf-dice dirty=null calendar=true grades=false man=false saved=
+  cf | Escape 2 | box=1 keys=bal-cf-dice dirty=null calendar=false grades=false man=false saved=
+  cf | Escape 3 | box=1 keys=bal-cf-dice dirty=null calendar=false grades=false man=false saved=
+  after reload grades ["Senior pilot","Junior pilot","Senior WSO","Junior WSO","Ops A"] saved []
+  grade: was "Senior pilot", typed to "Senior pilots"
+  grade | put back by hand | box=Senior pilot keys=grade-name-sp dirty=1 calendar=true grades=true man=false saved=
+  grade | Escape 1 | box=Senior pilot keys=grade-name-sp dirty=null calendar=true grades=true man=false saved=
+  grade | Escape 2 | box=null keys=bal-grades dirty=null calendar=true grades=false man=false saved=
+  grade | Escape 3 | box=null keys=bal-grades dirty=null calendar=false grades=false man=false saved=
+  gradeday: was "+36", typed to "+365"
+  gradeday | put back by hand | box=+36 keys=grade-days-sp dirty=1 calendar=true grades=true man=false saved=
+  gradeday | Escape 1 | box=+36 keys=grade-days-sp dirty=null calendar=true grades=true man=false saved=
+  gradeday | Escape 2 | box=null keys=bal-grades dirty=null calendar=true grades=false man=false saved=
+  gradeday | Escape 3 | box=null keys=bal-grades dirty=null calendar=false grades=false man=false saved=
+  man: was "3", typed to "35"
+  man | put back by hand | box=3 keys=pw-CCL dirty=1 calendar=true grades=false man=true saved=
+  man | Escape 1 | box=3 keys=pw-CCL dirty=null calendar=true grades=false man=true saved=
+  man | Escape 2 | box=null keys=bal-name-bane dirty=null calendar=true grades=false man=false saved=
+  man | Escape 3 | box=null keys=bal-name-bane dirty=null calendar=false grades=false man=false saved=
+
+=== E13b-trk · w3 lib v1 · 2026-12-22T22:35:45.278Z
+
+=== E13b-inp · w3 lib v1 · 2026-12-22T22:35:45.283Z
+
+=== E13b-time · w3 lib v1 · 2026-12-22T22:35:45.283Z
+
+=== E13b-lw · w3 lib v1 · 2026-12-22T22:35:45.288Z
+  Calendar still up on Edit Schedule: true
+  Calendar still up on the Tracker: true
+  daytitle | Calendar first | typed | box="Half title" (was "") calendar=true its window=true keys=icRmkEdit saved=[]
+  required cells ["req-p-2026-07-01","req-p-2026-07-02","req-p-2026-07-03"] box true
+  tracker find Escape 1: box="" calendar=true keys=BODY
+  daytitle | Calendar first | Escape 1 | box="" (was "") calendar=true its window=true keys=BODY saved=[]
+  tracker find Escape 2: box="" calendar=false keys=BODY
+  required | Calendar first | typed | box="9" (was "") calendar=true its window=- keys=fly-edit-input saved=[]
+  tracker find Escape 3: box="" calendar=false keys=BODY
+  schedule time | typed | Escape 1: box="07:45" calendar=true keys=BODY saved=
+  daytitle | Calendar first | Escape 2 | box="" (was "") calendar=true its window=false keys=DIV saved=[]
+  required | Calendar first | Escape 1 | box="" (was "") calendar=true its window=- keys=BODY saved=[]
+  daytitle | Calendar first | Escape 3 | box="" (was "") calendar=false its window=false keys=DIV saved=[]
+  schedule time | typed | Escape 2: box="07:45" calendar=false keys=BODY saved=
+  required | Calendar first | Escape 2 | box="" (was "") calendar=false its window=- keys=BODY saved=[]
+  required cells ["req-p-2026-07-01","req-p-2026-07-02","req-p-2026-07-03"] box true
+  daytitle | typed first | typed | box="Half title" (was "") calendar=true its window=true keys=in-gear saved=["u142@dm:2026-07-08: ∅ → \"Half title\""]
+  required | typed first | typed | box="" (was "") calendar=true its window=- keys=win-days saved=["u142@flyday:2026-07-02: ∅ → {\"p\":9}"]
+  daytitle | typed first | Escape 1 | box="Half title" (was "") calendar=false its window=true keys=in-gear saved=["u142@dm:2026-07-08: ∅ → \"Half title\""]
+  required | typed first | Escape 1 | box="" (was "") calendar=false its window=- keys=BODY saved=["u142@flyday:2026-07-02: ∅ → {\"p\":9}"]
+  daytitle | typed first | Escape 2 | box="" (was "") calendar=false its window=false keys=in-gear saved=["u142@dm:2026-07-08: ∅ → \"Half title\""]
+  schedule time | typed and put back by hand | Escape 1: box="07:45" calendar=false keys=ap:0.0.str saved=
+   holiday form {"page":"inputs","wins":["win-days:⠿Calendaradmins only✕MonthHolidaysHolida","win-holiday:⠿Add a holiday✕KindOff days stay each sq","holcal:July 2026›14‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"win-holiday<DIV","undo":"Undo — a day title on the calendar","redo":"off","toast":null}
+  oneday | Calendar first | typed | box="Half words" (was "") calendar=true its window=true keys=bid-remarks saved=[]
+  oneday | Calendar first | Escape 1 | box="" (was "") calendar=true its window=false keys=BODY saved=[]
+  holiday Escape 1: name=null form=false calendar=true question=null keys=hol-add saved=
+  oneday | Calendar first | Escape 2 | box="" (was "") calendar=false its window=false keys=BODY saved=[]
+  holiday Escape 2: name=null form=false calendar=false question=null keys=BODY saved=
+  holiday Escape 3: name=null form=false calendar=false question=null keys=BODY saved=
+  press: COVERED by sheetscrim at [data-testid="settings-open"]
+  press: NOT DRAWN {"t":"Calendar…"}
+  dragWin: none win-days
+  holiday Escape 4: name=null form=false calendar=false question=null keys=BODY saved=
+  oneday | typed first | typed | box="" (was "") calendar=false its window=false keys=BODY saved=[]
+  oneday | typed first | Escape 1 | box="" (was "") calendar=false its window=false keys=BODY saved=[]
+  seldays | Calendar first | typed | box="Half words" (was "") calendar=true its window=true keys=sel-remarks saved=[]
+  seldays | Calendar first | Escape 1 | box="" (was "") calendar=true its window=false keys=BODY saved=[]
+  seldays | Calendar first | Escape 2 | box="" (was "") calendar=false its window=false keys=BODY saved=[]
+  seldays | typed first | typed | box="Half words" (was "") calendar=true its window=true keys=win-days saved=[]
+  seldays | typed first | Escape 1 | box="Half words" (was "") calendar=false its window=true keys=BODY saved=[]
+  seldays | typed first | Escape 2 | box="" (was "") calendar=false its window=false keys=BODY saved=[]
+
+=== E13c-tab · w3 lib v1 · 2026-12-22T22:37:01.334Z
+
+=== E13c-before · w3 lib v1 · 2026-12-22T22:37:01.336Z
+
+=== E13c-P · w3 lib v1 · 2026-12-22T22:37:01.337Z
+
+=== E13c-us · w3 lib v1 · 2026-12-22T22:37:01.341Z
+  Ranger sees ["B#[bal-view-bal]Balances","B#[bal-view-taken]Days taken","I#[bal-search]Find a person","B#[bal-name-dice]Reaper: open his leave","B#[bal-oil-dice]Reaper OIL 0: open his OIL","B#[bal-name-shaft]Anvil: open his leave","B#[bal-oil-shaft]Anvil OIL 0: open his OIL","B#[bal-name-snap]Cinch: open his leave","B#[bal-oil-snap]Cinch OIL 0: open his OIL","B#[bal-name-pump]Piston: open his leave","B#[bal-oil-pump …
+  Ranger | typed | box="19" keys=bal-LVE-bane err=null saved=[]
+  phone boxes ["B#[bal-view-bal]Balances","B#[bal-view-taken]Days taken","B#[bal-search-open]Find a person","B#[bal-grades]Grades","B#[bal-lock]Lock for members: off","B#[bal-name-dice]Reaper: open his leave","B#[bal-grade-dice]Grade: Senior pilot, +36","I#[bal-LVE-dice]Reaper LVE Official bal","I#[bal-cf-dice]Reaper LVE carried forward","B#[bal-oil-dice]Reaper OIL 0: open his OIL","I#[bal-CCL-dice]Reaper CCL","I#[ba …
+  Ranger | Escape | box="15" keys=bal-LVE-bane err=null saved=[]
+  find | typed first | Calendar open | box="Sab" calendar=true window=- keys=win-days saved=[]
+  Tab along four boxes: keys bal-LVE-shaft > bal-cf-shaft > bal-oil-shaft > bal-CCL-shaft > bal-FCL-shaft > bal-PL-shaft
+  saved ["u142@bal:shaft:LVE amount:19→20 cf:2→3 day:\"2026-01-10\"→\"2026-07-14\" by:\"shaft\"→\"stiff\"","u142@bal:shaft:CCL amount:2→4 day:\"2026-01-10\"→\"2026-07-14\" by:\"shaft\"→\"stiff\"","u142@bal:shaft:FCL ∅→{\"amount\":5,\"day\":\"2026-07-14\",\"by\":\"stiff\",\"snap\":[]}"] history lines ["Leave War · Anvil · LVE balance","Leave War · Anvil · CCL balance","Leave War · Anvil · FCL balance →","Leave War · A …
+  Ranger | Enter | box="18" keys=bal-LVE-bane err=null saved=["u142@bal:bane:LVE amount:17→18 cf:4→2 day:\"2026-01-05\"→\"2026-07-14\""]
+  figure typed, then Settings tapped: box 25 ["u142@bal:dice:LVE amount:22→25 day:\"2026-01-10\"→\"2026-07-14\" by:\"dice\"→\"stiff\""]
+  find | typed first | Escape 1 | box="Sab" calendar=false window=- keys=BODY saved=[]
+   phone calendar {"page":"leavewar","wins":["win-days:⠿Calendaradmins only✕MonthHolidays‹Janua"],"focus":"win-days<DIV","undo":"Undo — LVE balance 22 → 25","redo":"off","toast":null}
+  Ranger | Escape after Enter | box="18" keys=bal-LVE-bane err=null saved=["u142@bal:bane:LVE amount:17→18 cf:4→2 day:\"2026-01-05\"→\"2026-07-14\""]
+  find | typed first | Escape 2 | box="Sab" calendar=false window=- keys=BODY saved=[]
+   phone calendar closed {"page":"leavewar","wins":[],"focus":"lw-bal-on<BODY","undo":"Undo — LVE balance 22 → 25","redo":"off","toast":null}
+  Ranger | refused | box="18" keys=bal-LVE-bane err=Type a whole number or a half, like 17 or 17.5 saved=["u142@bal:bane:LVE amount:17→18 cf:4→2 day:\"2026-01-05\"→\"2026-07-14\""]
+  find | typed first | Escape 3 | box="Sab" calendar=false window=- keys=BODY saved=[]
+  Ranger | Escape | box="18" keys=bal-LVE-bane err=null saved=["u142@bal:bane:LVE amount:17→18 cf:4→2 day:\"2026-01-05\"→\"2026-07-14\""]
+  grade typed, closed by its cross: ["u142@bal:dice:LVE amount:22→25 day:\"2026-01-10\"→\"2026-07-14\" by:\"dice\"→\"stiff\"","u142@grades ∅→[{\"id\":\"sp\",\"name\":\"Elder\",\"order\":0,\"days\":[{\"n\":36,\"from\":\"0001-01-01\"}]},{\"id\":\"jp\",\"na"]
+  Ranger | typed again | box="18" keys=bal-LVE-bane err=Type a whole number or a half, like 17 or 17.5 saved=["u142@bal:bane:LVE amount:17→18 cf:4→2 day:\"2026-01-05\"→\"2026-07-14\""]
+  after reload 20 3 4 5
+   phone undo {"page":"leavewar","wins":[],"focus":"undoBtn<BUTTON","undo":"Undo — LVE balance 22 → 25","redo":"Redo — the grades list","toast":"Undid: the grades list"}
+  Find after Escape 
+  after Undo ["u142@bal:dice:LVE amount:22→25 day:\"2026-01-10\"→\"2026-07-14\" by:\"dice\"→\"stiff\""]
+  grade | typed first | Calendar open | box="Elder pilot" calendar=true window=true keys=win-days saved=["u142@grades ∅→[{\"id\":\"sp\",\"name\":\"Elder pilot\",\"order\":0,\"days\":[{\"n\":36,\"from\":\"0001-01-01\"}]},{\"id\":\"j"]
+  grade | typed first | Escape 1 | box="Elder pilot" calendar=false window=true keys=BODY saved=["u142@grades ∅→[{\"id\":\"sp\",\"name\":\"Elder pilot\",\"order\":0,\"days\":[{\"n\":36,\"from\":\"0001-01-01\"}]},{\"id\":\"j"]
+  grade | typed first | Escape 2 | box="null" calendar=false window=false keys=bal-grades saved=["u142@grades ∅→[{\"id\":\"sp\",\"name\":\"Elder pilot\",\"order\":0,\"days\":[{\"n\":36,\"from\":\"0001-01-01\"}]},{\"id\":\"j"]
+  grade | typed first | Escape 3 | box="null" calendar=false window=false keys=bal-grades saved=["u142@grades ∅→[{\"id\":\"sp\",\"name\":\"Elder pilot\",\"order\":0,\"days\":[{\"n\":36,\"from\":\"0001-01-01\"}]},{\"id\":\"j"]
+  Ranger | after a reload | box="18" keys=lw-tab-balances err=null saved=["u142@bal:bane:LVE amount:17→18 cf:4→2 day:\"2026-01-05\"→\"2026-07-14\""]
+  newgrade | typed first | Calendar open | box="null" calendar=true window=true keys=win-days saved=["u142@grades [{\"id\":\"sp\",\"name\":\"Elder pilot\",\"order\"→[{\"id\":\"sp\",\"name\":\"Elder pilot\",\"order\":0,\"days\":[{\"n\":36,\"from\":\"0001-01-01\"}]},{\"id\":\"j"]
+  newgrade | typed first | Escape 1 | box="null" calendar=false window=true keys=BODY saved=["u142@grades [{\"id\":\"sp\",\"name\":\"Elder pilot\",\"order\"→[{\"id\":\"sp\",\"name\":\"Elder pilot\",\"order\":0,\"days\":[{\"n\":36,\"from\":\"0001-01-01\"}]},{\"id\":\"j"]
+  newgrade | typed first | Escape 2 | box="null" calendar=false window=false keys=bal-grades saved=["u142@grades [{\"id\":\"sp\",\"name\":\"Elder pilot\",\"order\"→[{\"id\":\"sp\",\"name\":\"Elder pilot\",\"order\":0,\"days\":[{\"n\":36,\"from\":\"0001-01-01\"}]},{\"id\":\"j"]
+  newgrade | typed first | Escape 3 | box="null" calendar=false window=false keys=bal-grades saved=["u142@grades [{\"id\":\"sp\",\"name\":\"Elder pilot\",\"order\"→[{\"id\":\"sp\",\"name\":\"Elder pilot\",\"order\":0,\"days\":[{\"n\":36,\"from\":\"0001-01-01\"}]},{\"id\":\"j"]
+  man | typed first | Calendar open | box="9" calendar=true window=true keys=win-days saved=["u142@bal:bane:CCL amount:3→9 day:\"2026-01-05\"→\"2026-07-14\" by:\"bane\"→\"stiff\""]
+  man | typed first | Escape 1 | box="9" calendar=false window=true keys=BODY saved=["u142@bal:bane:CCL amount:3→9 day:\"2026-01-05\"→\"2026-07-14\" by:\"bane\"→\"stiff\""]
+  man | typed first | Escape 2 | box="null" calendar=false window=false keys=bal-name-bane saved=["u142@bal:bane:CCL amount:3→9 day:\"2026-01-05\"→\"2026-07-14\" by:\"bane\"→\"stiff\""]
+  man | typed first | Escape 3 | box="null" calendar=false window=false keys=bal-name-bane saved=["u142@bal:bane:CCL amount:3→9 day:\"2026-01-05\"→\"2026-07-14\" by:\"bane\"→\"stiff\""]
+  tracker: no door to the Calendar on the Tracker page; the find box typed after only. box CFT
+
+=== E16-1-ad · w3 lib v1 · 2026-12-22T22:38:18.047Z
+
+=== E16-5-ad · w3 lib v1 · 2026-12-22T22:38:18.048Z
+
+=== E16-2-ad · w3 lib v1 · 2026-12-22T22:38:18.064Z
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  Tabs to the dates button 25
+  window first | up: win | rmk=With a file keys={"id":"win-inputedit","t":"⠿Ranger · 21 Jul✕PersonA","inside":"input window","seen":true}
+  dates open | up: dates | rmk=null keys={"id":"inRangeBtn","t":"14 Jul → 28 Jul","inside":"page","seen":true}
+  Tabs to the row 17
+  Tabs to the dates button from the window 48
+  window over the dates | up: dates, win | rmk=With a file keys={"id":"win-inputedit","t":"⠿Ranger · 21 Jul✕PersonA","inside":"input window","seen":true}
+  row opened | up: dates, win | rmk=With a file keys={"id":"win-inputedit","t":"⠿Ranger · 21 Jul✕PersonA","inside":"input window","seen":true}
+  dates second | up: dates, win | rmk=With a file keys={"id":"inRangeBtn","t":"14 Jul → 28 Jul","inside":"page","seen":true}
+  overlap {"overlap":"none","A":[12,171,354,639],"B":[994,96,1424,876]}
+  overlap {"overlap":"none","A":[12,171,354,639],"B":[994,96,1424,876]}
+  Tabs to Remarks 13
+  Tabs back to a duration 6
+  ? opened | up: dates, win, help | rmk=With a file keys={"id":"inTypeHelp","t":"?","inside":"input window","seen":true}
+  two boxes changed | up: dates, win | rmk= more keys={"id":"spanbtn on","t":"AM","inside":"input window","seen":true}
+  Escape 1 | up: win | rmk=With a file keys={"id":"inRangeBtn","t":"14 Jul → 28 Jul","inside":"page","seen":true}
+  Escape | up: dates, win | rmk=With a file keys={"id":"inTypeHelp","t":"?","inside":"input window","seen":true}
+  Tabs to the document 17
+  Escape 1 | up: dates, win, ask | rmk= more keys={"id":"inped-escask-stay","t":"Keep editing","inside":"question","seen":true}
+  Escape 2 | up: nothing | rmk=null keys={"id":"inRangeBtn","t":"14 Jul → 28 Jul","inside":"page","seen":true}
+   Tab {"id":"inped-escask-go","t":"Discard and close","inside":"question","seen":true}
+  viewer opened | up: dates, win, doc | rmk=With a file keys={"id":"airpop-box docviewbox","t":"Ranger · LL · Jul 21✕loc","inside":"other window","seen":true}
+  overlap viewer/window {"area":"430x780","front":"#docViewPop"} viewer/dates {"area":"342x468","front":"#docViewPop"}
+  dates open | up: dates | rmk=null keys={"id":"inRangeBtn","t":"14 Jul → 28 Jul","inside":"page","seen":true}
+   Tab {"id":"inped-escask-stay","t":"Keep editing","inside":"question","seen":true}
+  Escape | up: dates, win | rmk=With a file keys={"id":"inped-docview","t":"","inside":"input window","seen":true}
+   Tab {"id":"inped-escask-go","t":"Discard and close","inside":"question","seen":true}
+  sqn opened | up: dates, sqn | rmk=null keys={"id":"sb-moreitem sqm-row","t":"142Your squadron","inside":"page","seen":true}
+  Escape | up: dates | rmk=null keys={"id":"in-open","t":"Ranger","inside":"page","seen":false}
+   Tab {"id":"inped-escask-stay","t":"Keep editing","inside":"question","seen":true}
+  Escape 1 | up: dates | rmk=null keys={"id":"sqnMenuBtn","t":"142TALON","inside":"page","seen":true}
+  Escape | up: nothing | rmk=null keys={"id":"in-open","t":"Ranger","inside":"page","seen":true}
+   Shift+Tab {"id":"inped-escask-go","t":"Discard and close","inside":"question","seen":true}
+  Escape 2 | up: nothing | rmk=null keys={"id":"sqnMenuBtn","t":"142TALON","inside":"page","seen":true}
+   Shift+Tab {"id":"inped-escask-stay","t":"Keep editing","inside":"question","seen":true}
+  dates left open | up: dates | rmk=null keys={"id":"inRangeBtn","t":"14 Jul → 28 Jul","inside":"page","seen":true}
+  Escape 3 | up: nothing | rmk=null keys={"id":"sqnMenuBtn","t":"142TALON","inside":"page","seen":true}
+   Shift+Tab {"id":"inped-escask-go","t":"Discard and close","inside":"question","seen":true}
+  calendar tab | up: nothing | rmk=null keys={"id":"in-cal","t":"142TALONEdit ScheduleVie","inside":"page","seen":true}
+   Shift+Tab {"id":"inped-escask-stay","t":"Keep editing","inside":"question","seen":true}
+  dates open | up: dates | rmk=null keys={"id":"inRangeBtn","t":"14 Jul → 28 Jul","inside":"page","seen":true}
+  gear | up: dates | rmk=null keys={"id":"win-inputsset","t":"⠿Inputs calendar setting","inside":"other window","seen":true}
+  Tabs to Calendar… 2
+  a day opened | up: day | rmk=null keys={"id":"win-inputsday","t":"⠿Tue 21 Jul+ Note✕+ Inpu","inside":"other window","seen":true}
+  Escape 2 | up: dates, win | rmk= more keys={"id":"BODY","t":"142TALONEdit ScheduleVie","inside":"page","seen":true}
+  Escape once | up: nothing | rmk=null keys={"id":"Tue 21 Jul, 1 input","t":"","inside":"page","seen":true}
+  cal opened | up: dates, cal | rmk=null keys={"id":"win-days","t":"⠿Calendaradmins only✕Mon","inside":"other window","seen":true}
+  Escape 3 | up: dates, win, ask | rmk= more keys={"id":"inped-escask-stay","t":"Keep editing","inside":"question","seen":true}
+  on Close | up: dates, win, ask | rmk= more keys={"id":"inped-escask-go","t":"Discard and close","inside":"question","seen":true}
+  Escape 1 | up: dates | rmk=null keys={"id":"iset-days","t":"Calendar…","inside":"other window","seen":true}
+  back on the list | up: dates | rmk=null keys={"id":"BODY","t":"142TALONEdit ScheduleVie","inside":"page","seen":true}
+  answered | up: dates | rmk=null keys={"id":"in-open","t":"Ranger","inside":"page","seen":false}
+  Escape 2 | up: dates | rmk=null keys={"id":"in-gear","t":"","inside":"page","seen":true}
+  Escape 4 | up: nothing | rmk=null keys={"id":"in-open","t":"Ranger","inside":"page","seen":true}
+  saved diff []
+  Escape 3 | up: nothing | rmk=null keys={"id":"in-gear","t":"","inside":"page","seen":true}
+  Escape 5 | up: nothing | rmk=null keys={"id":"in-open","t":"Ranger","inside":"page","seen":true}
+  saved diff []
+  saved diff []
+  after a reload [] files [["Jul 27",null,"No file",null],["Jul 21",null,"With a file",null]]
+  after a reload [] files [["Jul 27",null,"No file",null],["Jul 21",null,"With a file",null]]
+  after a reload [] files [["Jul 27",null,"No file",null],["Jul 21",null,"With a file",null]]
+
+=== E16-1-us · w3 lib v1 · 2026-12-22T22:39:08.438Z
+
+=== E16b-ad · w3 lib v1 · 2026-12-22T22:39:08.480Z
+
+=== E16b-us · w3 lib v1 · 2026-12-22T22:39:08.538Z
+  press: COVERED by dcal-hd at {"css":"[data-testid=\"in-open\"]","re":"^Ranger"}
+  dragWin: none win-inputedit
+  dates first, window second, dragged over: {"a":true,"b":false} dates=true window=false question=false rmk=null
+  press: NOT DRAWN #inpEditRmk
+  Escape 1 dates=false window=false question=false rmk=null question met at its own place  BODY#
+    
+    142T outside it
+  Escape 2 (Keep editing) dates=false window=false question=false rmk=null keys: BODY#
+    
+    142T outside it
+  the next Tab goes to BUTTON#in-new outside it
+  and then TH#Name outside it
+  Escape 3 dates=false window=false question=false rmk=null
+  press: NOT DRAWN [data-testid="inped-escask-go"]
+  Discard dates=false window=false question=false rmk=null
+  Escape 4 dates=false window=false question=false rmk=null
+  dates button free to press? true
+  press: COVERED by inRangeCal at {"css":"[data-testid=\"in-open\"]","re":"^Ranger"}
+  window first, dates second: {"area":"154x423","front":"#inRangePop"} dates=true window=true question=false rmk=Medical / PHA
+  dragWin: none win-inputedit
+  dates first, window second, dragged over: {"a":true,"b":false} dates=true window=false question=false rmk=null
+  press: NOT DRAWN #inpEditRmk
+  Escape 1 dates=false window=true question=false rmk=Medical / PHA
+  Escape 1 dates=false window=false question=false rmk=null question met at its own place  BODY#
+    
+    142T outside it
+  Escape 2 dates=false window=false question=false rmk=null
+  Escape 2 (Keep editing) dates=false window=false question=false rmk=null keys: BODY#
+    
+    142T outside it
+  the next Tab goes to BUTTON#in-new outside it
+  and then TH#Name outside it
+  Escape 3 dates=false window=false question=false rmk=null
+  press: NOT DRAWN [data-testid="inped-escask-go"]
+  Discard dates=false window=false question=false rmk=null
+  Escape 4 dates=false window=false question=false rmk=null
+  dates button free to press? true
+  window first, dates second: {"area":"154x468","front":"#inRangePop"} dates=true window=true question=false rmk=Medical / PHA
+  Escape 1 dates=false window=true question=false rmk=Medical / PHA
+  Escape 2 dates=false window=false question=false rmk=null
+  Tabs to the dates button 21
+  dates open | up: dates | rmk=null keys={"id":"inRangeBtn","t":"14 Jul → 28 Jul","inside":"page","seen":true}
+  Tabs to the row 16
+  row opened | up: dates, win | rmk=With a file keys={"id":"win-inputedit","t":"⠿Ranger · 21 Jul✕PersonR","inside":"input window","seen":true}
+  overlap {"overlap":"none","A":[12,223,354,646],"B":[994,96,1424,876]}
+  Tabs to Remarks 11
+  Tabs back to a duration 6
+  two boxes changed | up: dates, win | rmk= more keys={"id":"spanbtn on","t":"AM","inside":"input window","seen":true}
+  Escape 1 | up: dates, win, ask | rmk= more keys={"id":"inped-escask-stay","t":"Keep editing","inside":"question","seen":true}
+   Tab {"id":"inped-escask-go","t":"Discard and close","inside":"question","seen":true}
+   Tab {"id":"inped-escask-stay","t":"Keep editing","inside":"question","seen":true}
+   Tab {"id":"inped-escask-go","t":"Discard and close","inside":"question","seen":true}
+   Tab {"id":"inped-escask-stay","t":"Keep editing","inside":"question","seen":true}
+   Shift+Tab {"id":"inped-escask-go","t":"Discard and close","inside":"question","seen":true}
+   Shift+Tab {"id":"inped-escask-stay","t":"Keep editing","inside":"question","seen":true}
+   Shift+Tab {"id":"inped-escask-go","t":"Discard and close","inside":"question","seen":true}
+   Shift+Tab {"id":"inped-escask-stay","t":"Keep editing","inside":"question","seen":true}
+  Escape 2 | up: dates, win | rmk= more keys={"id":"BODY","t":"142TALONEdit ScheduleVie","inside":"page","seen":true}
+  Escape 3 | up: dates, win, ask | rmk= more keys={"id":"inped-escask-stay","t":"Keep editing","inside":"question","seen":true}
+  on Close | up: dates, win, ask | rmk= more keys={"id":"inped-escask-go","t":"Discard and close","inside":"question","seen":true}
+  answered | up: dates | rmk=null keys={"id":"in-open","t":"Ranger","inside":"page","seen":false}
+  Escape 4 | up: nothing | rmk=null keys={"id":"in-open","t":"Ranger","inside":"page","seen":true}
+  Escape 5 | up: nothing | rmk=null keys={"id":"in-open","t":"Ranger","inside":"page","seen":true}
+  saved diff []
+  after a reload [] files [["Jul 27",null,"No file",null],["Jul 21",null,"With a file",null]]
+
+=== E16b-us · w3 lib v1 · 2026-12-22T22:39:45.043Z
+
+=== E16b-ad · w3 lib v1 · 2026-12-22T22:39:45.088Z
+  dates first, window second, dragged over: {"a":false,"b":true} dates=false window=true question=false rmk=Medical / PHA
+  Escape 1 dates=false window=true question=true rmk=typed question met at its own place true BUTTON#inped-escask-stay in the input window
+  Escape 2 (Keep editing) dates=false window=true question=false rmk=typed keys: BODY#
+    
+    142T outside it
+  the next Tab goes to SELECT#inpEditPerson in the input window
+  and then BUTTON#pp-several in the input window
+  Escape 3 dates=false window=true question=true rmk=typed
+  dates first, window second, dragged over: {"a":false,"b":true} dates=false window=true question=false rmk=Medical / PHA
+  Discard dates=false window=false question=false rmk=null
+  Escape 4 dates=false window=false question=false rmk=null
+  Escape 1 dates=false window=true question=true rmk=typed question met at its own place true BUTTON#inped-escask-stay in the input window
+  Escape 2 (Keep editing) dates=false window=true question=false rmk=typed keys: BODY#
+    
+    142T outside it
+  the next Tab goes to BUTTON#pp-several in the input window
+  and then BUTTON#inTypeHelp in the input window
+  dates button free to press? true
+  Escape 3 dates=false window=true question=true rmk=typed
+  window first, dates second: {"area":"154x468","front":"#inRangePop"} dates=true window=true question=false rmk=Medical / PHA
+  Escape 1 dates=false window=true question=false rmk=Medical / PHA
+  Discard dates=false window=false question=false rmk=null
+  Escape 4 dates=false window=false question=false rmk=null
+  Escape 2 dates=false window=false question=false rmk=null
+  dates button free to press? true
+  window first, dates second: {"area":"154x423","front":"#inRangePop"} dates=true window=true question=false rmk=Medical / PHA
+  Escape 1 dates=false window=true question=false rmk=Medical / PHA
+  Escape 2 dates=false window=false question=false rmk=null
+
+=== E17-cal · w3 lib v1 · 2026-12-22T22:40:43.756Z
+
+=== E17-notes · w3 lib v1 · 2026-12-22T22:40:43.765Z
+
+=== E17-cal2 · w3 lib v1 · 2026-12-22T22:40:43.807Z
+
+=== E17-sched · w3 lib v1 · 2026-12-22T22:40:43.856Z
+  pucks ["WardenIP","CRangerIP","TridentIP","CPistonIP"]
+  an empty place {"x":339.65625,"y":498.5,"k":"a:0.0.+"}
+  puck | held | up: nothing (before: nothing) in hand: abtn ghost rmk=null toast=null saved=
+  puck | Escape, still holding | up: nothing (before: nothing) in hand: abtn ghost rmk=null toast=null saved=
+  empty note: day+newnote
+  unrelated write: 
+  puck | let go | up: nothing (before: nothing) in hand: abtn ghost rmk=null toast=null saved=raptor:weeks/u142@13-07-2026,raptor:weeks/u142@13-07-2026#0
+  unrelated write: 
+  Escape: day same true
+  a press never carried: [] Undo — a change to the schedule
+  words, Escape: day same true
+  puck-control | held | up: nothing (before: nothing) in hand: abtn ghost rmk=null toast=null saved=
+  world day+input
+  world day+input
+  picker of an empty note: day+picker
+  a press never carried, Escape while down: day+input+QUESTION
+  puck-control | let go | up: nothing (before: nothing) in hand: abtn ghost rmk=null toast=null saved=
+  Escape 1: day same true
+  Escape 2: nothing
+  control saved keys 0 undo Undo — a change to the schedule
+  let go: day+input same true
+  bar | held | up: day+input (before: day+input) in hand: abtn ghost,abtn ghost,ib-bar amb duty timed ic-ghost rmk=Kept words toast=null saved=
+  undone Undid: a change to the schedule
+  bar | Escape, still holding | up: day+input (before: day+input) in hand: abtn ghost,abtn ghost rmk=Kept words toast=null saved=
+  picker of a saved note: day+picker
+  a run picked by the keys: run
+  bar | let go | up: day+input (before: day+input) in hand: abtn ghost,abtn ghost rmk=Kept words toast=null saved=
+  Escape 1: day same true
+  the Calendar opened over it: calendar+run
+  barend | held | up: day+input (before: day+input) in hand: abtn ghost,abtn ghost,ib-bar red kd k-med ic-ghost l rmk=Kept words toast=null saved=
+  Escape 1: run
+  Escape 2: nothing same true
+  Escape 2: nothing
+  barend | Escape, still holding | up: day+input (before: day+input) in hand: abtn ghost,abtn ghost rmk=Kept words toast=null saved=
+  barend | let go | up: day+input (before: day+input) in hand: abtn ghost,abtn ghost rmk=Kept words toast=null saved=
+  NOT REACHED note false true
+  after-run | held | up: nothing (before: nothing) in hand: abtn ghost,ib-bar amb duty timed ic-ghost rmk=null toast=null saved=
+  after-run | Escape, still holding | up: nothing (before: nothing) in hand: abtn ghost rmk=null toast=null saved=
+  satduty | held | up: day+input (before: day+input) in hand: abtn ghost,abtn ghost,ib-bar amb duty ic-ghost lift rmk=Kept words toast=null saved=
+  after-run | let go | up: nothing (before: nothing) in hand: abtn ghost rmk=null toast=null saved=
+  satduty | Escape, still holding | up: day+input (before: day+input) in hand: abtn ghost,abtn ghost rmk=Kept words toast=null saved=
+  satduty | let go | up: day+input (before: day+input) in hand: abtn ghost,abtn ghost rmk=Kept words toast=null saved=
+  control | held | up: nothing (before: nothing) in hand: abtn ghost,ib-bar amb duty timed ic-ghost rmk=null toast=null saved=
+  control | let go | up: nothing (before: nothing) in hand: abtn ghost rmk=null toast=Moved to 21 Jul saved=raptor:inputs/imrjy27hccp6uye,raptor:notices/nmrjy2pey1e4w
+  puck | held | up: day+input (before: day+input) in hand: abtn ghost,abtn ghost rmk=Kept words toast=null saved=
+  puck | Escape, still holding | up: input (before: day+input) in hand: abtn ghost,abtn ghost rmk=Kept words toast=null saved=
+  satcontrol | held | up: nothing (before: nothing) in hand: abtn ghost,ib-bar amb duty ic-ghost lift rmk=null toast=Moved to 21 Jul saved=
+  puck | let go | up: input (before: day+input) in hand: abtn ghost,abtn ghost rmk=Kept words toast=null saved=
+  NOT REACHED handle false false
+  satcontrol | let go | up: QUESTION (before: nothing) in hand: abtn ghost,abtn ghost rmk=null toast=null saved=
+  question OIL: Cinder, Duty ✕ Moving Duty to 11 Jul This input falls on Sat 11 Jul, a non-working day (weekend/PH). Does it deserve FO, a full day of OIL? Yes: credit FO No OIL Don’t move Move
+  all together saved nothing: true
+  Escape on it: nothing {"x":1124.2734375,"y":252,"meets":true,"top":"ib-bar amb duty"}
+  saved by the control ["raptor:inputs/imrjy27hccp6uye Jul 21","raptor:notices/nmrjy2pey1e4w "]
+  after reload same: true
+
+=== E17-sans · w3 lib v1 · 2026-12-22T22:41:22.641Z
+  SANS controls ["B#inMemberMode[]Inputs","B#inSansMode[]SANS","B#inMedBtn[]Medical21","B#[sc-prev]Previous month","B#[sc-month]July 2026 — choose the month a","B#[sc-next]Next month","B#[sc-today]Today","B#[sc-hl]Highlight","B#[sc-gear]SANS calendar settings","B#[sc-how]How this works"]
+   add {"page":"inputs","wins":["win-sansday:⠿Wed 22 JulDay flying✕FigurePilotsWSOsRe","win-inputedit:⠿New input · Jul 22✕PersonBoltJesterKrak","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"win-inputedit<DIV","undo":"off","redo":"off","toast":null}
+["B#[win-inputedit-x]Close New input · Jul 22","S#inpEditPerson[]Person","B#[pp-several]Several people","I#[]on","I#[]on","I#[]on","B#[]All day","B#[]AM","B#[]PM","B#[]Custom","B#[]Document","I#inpEditRmk[]Remarks","B#[inpEdCal-title]July 2026 — choose the month a","B#[inpEdCal-today]Go to today","B#[inpEdCal-prev]Previous month","B#[inpEdCal-next]Next month","B#[inpEdCal-day-2026-07-01]Wed 1 Jul 2026","B#[inpEdCal-d …
+  letters []
+   filed {"page":"inputs","wins":["win-sansday:⠿Wed 22 JulDay flying✕FigurePilotsWSOsRe","win-inputedit:⠿New input · Jul 22✕PersonBoltJesterKrak","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inpEditSave<BUTTON","undo":"off","redo":"off","toast":"Tick at least one of Fly / OFT / AMT"}
+  drag marks on the SANS calendar 0
+  Highlight list input+sansday+highlight
+  Escape: input+sansday
+  NOT REACHED commit false true
+  day window after input+sansday
+
+=== E17b-note · w3 lib v1 · 2026-12-22T22:42:14.952Z
+
+=== E17b-sans · w3 lib v1 · 2026-12-22T22:42:14.957Z
+
+=== E17b-sched · w3 lib v1 · 2026-12-22T22:42:14.958Z
+
+=== E17b-sched2 · w3 lib v1 · 2026-12-22T22:42:14.964Z
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+   filed {"page":"inputs","wins":["win-sansday:⠿Wed 22 JulDay flying✕FigurePilotsWSOsRe","win-inputedit:⠿New input · Jul 22✕PersonBoltJesterKrak","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inpEditSave<BUTTON","undo":"off","redo":"off","toast":"Tick at least one of Fly / OFT / AMT"}
+  day ⠿ Wed 22 Jul Day flying ✕ FIGURE PILOTS WSOS Required to fly – – Available 28 18 SANS committed to fly 0 0 Still needed – – + Commitment Calendar… No commitments yet.
+  NOT REACHED commitment null {"x":357.1328125,"y":533.5,"l":288.703125,"t":463.203125,"w":136.859375,"h":140.59375,"on":true,"meets":true,"top":"sc-dash","txt":"15–F20O01A00","n":1}
+  NOT REACHED board null null
+  highlight on Bolt windows ["win-sansday","win-inputedit"]
+  NOT REACHED commitment-lit null {"x":357.1328125,"y":533.5,"l":288.703125,"t":463.203125,"w":136.859375,"h":140.59375,"on":true,"meets":true,"top":"sc-dash","txt":"15–F20O01A00","n":1}
+  on the Inputs calendar ["Zenith · Meeting"]
+  week-control | from "CRangerIP" to "a:0.1.+" | page's mark while held: tdrag mdrag dnd | after Escape: tdrag mdrag dnd windows [] | let go: windows [] saved ["raptor:weeks/u142@13-07-2026","raptor:weeks/u142@13-07-2026#0"] undo "Undo — a change to the schedule" keys heard []
+  week | from "WardenIP" to "a:0.1.+" | page's mark while held: tdrag mdrag dnd | after Escape: tdrag mdrag dnd windows [] | let go: windows [] saved ["raptor:weeks/u142@13-07-2026","raptor:weeks/u142@13-07-2026#0"] undo "Undo — a change to the schedule" keys heard ["Escape"]
+  note | from "Second" to 760 | page's mark while held: in-cal ic-dragging | after Escape: in-cal windows ["win-inputsday"] | let go: windows ["win-inputsday"] saved [] undo "Undo — a note on the calendar" keys heard ["Escape"]
+  notepeople | from "ReaperAnvil" to 760 | page's mark while held: in-cal ic-dragging | after Escape: in-cal windows ["win-inputsday"] | let go: windows ["win-inputsday"] saved [] undo "Undo — a note on the calendar" keys heard ["Escape","Escape"]
+  man | from "ReaperIR" to 760 | page's mark while held: in-cal ic-dragging | after Escape: in-cal windows ["win-inputsday"] | let go: windows ["win-inputsday"] saved [] undo "Undo — a note on the calendar" keys heard ["Escape","Escape","Escape"]
+  week-again | from "TridentIP" to "a:0.1.+" | page's mark while held: tdrag mdrag dnd | after Escape: tdrag mdrag dnd windows [] | let go: windows [] saved ["raptor:weeks/u142@13-07-2026#0"] undo "Undo — a change to the schedule" keys heard ["Escape"]
+  swap | from "ReaperIR" to "AnvilIP" | page's mark while held: in-cal ic-dragging | after Escape: in-cal windows ["win-inputsday"] | let go: windows ["win-inputsday"] saved [] undo "Undo — a note on the calendar" keys heard ["Escape","Escape","Escape","Escape"]
+  handle | from "⠿" to "⠿" | page's mark while held: in-cal | after Escape: in-cal windows ["win-inputsday"] | let go: windows ["win-inputsday"] saved [] undo "Undo — a note on the calendar" keys heard ["Escape","Escape","Escape","Escape","Escape"]
+  note-under-input | from "Second" to 760 | page's mark while held: in-cal ic-dragging | after Escape: in-cal windows ["win-inputsday","win-inputedit"] | let go: windows ["win-inputsday","win-inputedit"] saved [] undo "Undo — a note on the calendar" keys heard ["Escape","Escape","Escape","Escape","Escape","Escape"]
+  words kept: Kept words
+  man-with-input | from "ReaperIR" to 760 | page's mark while held: in-cal | after Escape: in-cal windows ["win-inputedit"] | let go: windows ["win-inputedit"] saved [] undo "Undo — a note on the calendar" keys heard ["Escape","Escape","Escape","Escape","Escape","Escape","Escape"]
+  words kept: Kept words
+
+=== E17c-under · w3 lib v1 · 2026-12-22T22:43:26.354Z
+
+=== E17c-finger · w3 lib v1 · 2026-12-22T22:43:26.355Z
+
+=== E17c-sans · w3 lib v1 · 2026-12-22T22:43:26.356Z
+
+=== E17c-schedfinger · w3 lib v1 · 2026-12-22T22:43:26.363Z
+  from {"x":241,"y":491.5,"t":"WardenIP"} to {"x":240,"y":442.5,"t":"+ add"}
+  unrelated write: 
+  mark tdrag dnd
+   filed {"page":"inputs","wins":["win-sansday:⠿Wed 22 JulDay flying✕FigurePilotsWSOsRe","win-inputedit:⠿New input · Jul 22✕PersonBoltJesterKrak","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inpEditSave<BUTTON","undo":"off","redo":"off","toast":"Tick at least one of Fly / OFT / AMT"}
+  day No commitments yet.
+  Escape then lifted: saved ["raptor:weeks/u142@13-07-2026","raptor:weeks/u142@13-07-2026#0"]
+  Highlight open, Escape: list false day true
+  row null
+  the day's window behind, a man carried off his note, first go: "ReaperIR" mark in-cal saved  undo Undo — a note on the calendar
+  bars on Inputs ["Zenith · Meeting","Bolt · Appointment"]
+  bar | "Vapor" | mark held: in-cal ic-dragging | after Escape: in-cal | let go: windows [] saved [] toast null
+  the day's window behind, a man carried off his note, second go: "ReaperIR" mark in-cal ic-dragging saved raptor:plan/u142@pp:ppmrjy2bdg51ynbu undo Undo — a note on the calendar
+  note | "Carry me" | mark held: in-cal ic-dragging | after Escape: in-cal | let go: windows [] saved [] toast null
+  bar-flick | "Vapor" | mark held: in-cal | after Escape: in-cal | let go: windows [] saved [] toast null
+ERR page.evaluate: TypeError: Cannot read properties of undefined (reading 'getBoundingClientRect')
+
+=== E17c-sans · w3 lib v1 · 2026-12-22T22:44:08.858Z
+
+=== E17c-finger · w3 lib v1 · 2026-12-22T22:44:08.882Z
+  unrelated write: 
+   filed {"page":"inputs","wins":["win-sansday:⠿Wed 22 JulDay flying✕FigurePilotsWSOsRe","win-inputedit:⠿New input · Jul 22✕PersonBoltJesterKrak","inpEdCal:July 2026›13‹›MONTUEWEDTHUFRISATSUN12345"],"focus":"inpEditSave<BUTTON","undo":"off","redo":"off","toast":"Tick at least one of Fly / OFT / AMT"}
+  day No commitments yet.
+  Highlight open, Escape: list false day true
+  bar | "Vapor" | mark held: in-cal ic-dragging | after Escape: in-cal | let go: windows [] saved [] toast null
+  row null
+  bars on Inputs ["Zenith · Meeting","Bolt · Appointment"]
+  note | "Carry me" | mark held: in-cal ic-dragging | after Escape: in-cal | let go: windows [] saved [] toast null
+  bar-control | "Vapor" | mark held: in-cal ic-dragging | after Escape: in-cal ic-dragging | let go: windows [] saved ["raptor:inputs/imrjy27a0etj7gu","raptor:notices/nmrjy2js91njy"] toast Moved to 21 Jul
+  after a reload the same true {"x":91,"y":632,"t":"Vapor"}
+
+=== explore5 · w3 lib v1 · 2026-12-22T22:44:43.653Z
+  press 1 {"x":1017.5,"y":301,"l":1010,"t":293.5,"w":15,"h":15,"on":true,"meets":true,"top":"INPUT","txt":"","n":3} [false,false,false] ["pointerdown:INPUT","mousedown:INPUT","click:INPUT","change:INPUT"]
+  press 2 {"x":1017.5,"y":301,"l":1010,"t":293.5,"w":15,"h":15,"on":true,"meets":true,"top":"INPUT","txt":"","n":3} [true,false,false] ["pointerdown:INPUT","mousedown:INPUT","click:INPUT","change:INPUT"]
+  press 3 {"x":1017.5,"y":301,"l":1010,"t":293.5,"w":15,"h":15,"on":true,"meets":true,"top":"INPUT","txt":"","n":3} [false,false,false] ["pointerdown:INPUT","mousedown:INPUT","click:INPUT","change:INPUT"]
+label {"x":1028.359375,"y":301,"l":1010,"t":293.5,"w":36.71875,"h":15,"on":true,"meets":true,"top":"sanspick-ck","txt":"Fly","n":3}
+
+=== lead-firsttick-P · w3 lib v1 · 2026-12-22T22:45:03.143Z
+
+=== lead-firsttick-D · w3 lib v1 · 2026-12-22T22:45:03.146Z
+  tick Fly 0.5 s after opening: [false,false,false]
+  pressed again: [true,false,false]
+  tick Fly 0.5 s after opening: [false,false,false]
+  pressed again: [true,false,false]
+  tick Fly 3 s after opening: [false,false,false]
+  tick Fly 3 s after opening: [false,false,false]
+  tick OFT first: [true,true,false]
+  then Fly: [false,true,false]
+  tick OFT first: [true,true,false]
+  then Fly: [false,true,false]
+  AM first: AM
+  then Fly: [false,false,false]
+  Fly by the Space key first: [false,false,false]
+  AM first: AM
+  then Fly: [false,false,false]
+  Inputs calendar, AM pressed first: AM
+  till tick true → false
+  Inputs calendar, AM pressed first: AM
+  till tick true → false
+
+=== E18-med-D · w3 lib v1 · 2026-12-22T22:46:16.669Z
+
+=== E17c-sans · w3 lib v1 · 2026-12-22T22:46:16.670Z
+
+=== E18-up-D · w3 lib v1 · 2026-12-22T22:46:16.691Z
+
+=== E18-sat-D · w3 lib v1 · 2026-12-22T22:46:16.694Z
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  press: COVERED by ib-bar red kd k-ol at [data-icday="2026-07-15"]
+   filed {"page":"inputs","wins":["win-sansday:⠿Wed 22 JulDay flying✕FigurePilotsWSOsRe"],"focus":"sd-add<BUTTON","undo":"Undo — Zenith’s SANS Availability","redo":"off","toast":"Input added"}
+  day PILOTS · 1 TO FLY Zenith C F LATE All day Saber for Zenith · 14 Jul, 09:00
+  press: NOT DRAWN #icPopAdd
+   the document question No medical document — Vector, Upchit ✕ THIS UPCHIT HAS NO CERTIFICATE ATTACHED. Attach one now, or file it without — for when the record genuinely isn’t available yet. No document Upload
+  updoc: "No medical document — Vector, Upchit ✕ THIS UPCHIT HAS NO CERTIFICATE ATTACHED. Attach one now, or file it without — for when the record genuinely isn’t available yet. No document Upload"
+   over the window? {"overlap":"none","A":[500,363,940,538],"B":[994,96,1424,876]} questions=[docconf] window=true day=false rmk=Overseas leave — off island keys=airpop-box upconf-box<DIV
+  Highlight open, Escape: list false day true
+  oil: "OIL: Hex, Duty ✕ This input falls on Sat 18 Jul, a non-working day (weekend/PH). Does it deserve FO, a full day of OIL? Yes: credit FO No OIL Back Add"
+   over the window? {"overlap":"none","A":[500,353,940,547],"B":[994,96,1424,876]} questions=[oilconf] window=true day=true rmk=Gate keys=oil-yes<BUTTON
+  row {"x":1209,"y":408.7578125,"t":"ZenithCFLATEAll daySaber for Z"}
+  doc: "No medical document — Blade, OML ✕ THIS OML HAS NO CERTIFICATE ATTACHED. Attach one now, or file it without — for when the record genuinely isn’t available yet. No document Upload"
+   over the window? {"overlap":"none","A":[500,363,940,538],"B":[994,96,1424,876]} questions=[docconf] window=true day=true rmk=Fever keys=airpop-box upconf-box<DIV
+  held mark in-cal
+   Undo and Redo keys while it stands: questions=[docconf] window=true day=false rmk=Overseas leave — off island keys=airpop-box upconf-box<DIV saved []
+   Undo and Redo keys while it stands: questions=[oilconf] window=true day=true rmk=Gate keys=oil-yes<BUTTON saved []
+   Escape: questions=[] window=true day=false rmk=Overseas leave — off island keys=inpEditSave<BUTTON saved []
+   Undo and Redo keys while it stands: questions=[docconf] window=true day=true rmk=Fever keys=airpop-box upconf-box<DIV saved []
+  let go windows [] highlight Bolt saved []
+   Save again: questions=[docconf] window=true day=false rmk=Overseas leave — off island keys=airpop-box upconf-box<DIV
+   Escape: questions=[] window=true day=true rmk=Gate keys=inpEditSave<BUTTON saved []
+   Escape: questions=[] window=true day=true rmk=Fever keys=inpEditSave<BUTTON saved []
+  bars on Inputs ["Zenith · Meeting","Bolt · Appointment"]
+   Save again: questions=[oilconf] window=true day=true rmk=Gate keys=oil-yes<BUTTON
+   Save again: questions=[docconf] window=true day=true rmk=Fever keys=airpop-box upconf-box<DIV
+   its shade pressed: questions=[] window=true day=false rmk=Overseas leave — off island keys=inpEditSave<BUTTON saved []
+   its shade pressed: questions=[] window=true day=true rmk=Gate keys=inpEditSave<BUTTON saved []
+   its shade pressed: questions=[] window=true day=true rmk=Fever keys=inpEditSave<BUTTON saved []
+   its cross: questions=[] window=true day=false rmk=Overseas leave — off island keys=inpEditSave<BUTTON saved []
+   Save again: questions=[docconf] window=true day=false rmk=Overseas leave — off island keys=airpop-box upconf-box<DIV
+   its cross: questions=[] window=true day=true rmk=Gate keys=inpEditSave<BUTTON saved []
+   its cross: questions=[] window=true day=true rmk=Fever keys=inpEditSave<BUTTON saved []
+   Save again: questions=[oilconf] window=true day=true rmk=Gate keys=oil-yes<BUTTON
+   Save again: questions=[docconf] window=true day=true rmk=Fever keys=airpop-box upconf-box<DIV
+  upchit: "Upchit — Vector, Jul 15 ✕ SAVING THIS UPCHIT WILL Close the pending medical-down period — no current entry needs shortening. Fit for full duty from Jul 15. Cancel Save upchit"
+   over the window? {"overlap":"none","A":[500,344,940,556],"B":[994,96,1424,876]} questions=[upconf] window=true day=false rmk=Overseas leave — off island keys=airpop-box upconf-box<DIV
+   Yes double tapped: questions=[oilconf] window=true day=true rmk=Gate keys=oil-yes<BUTTON Save lit? true picked ["Yes: credit FO"]
+   Back double tapped: questions=[] window=true day=true rmk=Gate keys=Sun 19 Jul, no inputs<DIV span null saved []
+   No document, double tapped: questions=[] window=false day=true rmk=null keys=Sat 18 Jul, no inputs<DIV saved ["imrjy2jwuywcuqv OML Jul 28 slash oil=null rmk=Fever"]
+   Undo and Redo keys while it stands: questions=[upconf] window=true day=false rmk=Overseas leave — off island keys=airpop-box upconf-box<DIV saved []
+   the answer picked before is []
+   Escape: questions=[] window=true day=false rmk=Overseas leave — off island keys=inpEditSave<BUTTON saved []
+   Save again: questions=[docconf] window=true day=false rmk=Overseas leave — off island keys=airpop-box upconf-box<DIV
+   answered, double tapped: questions=[] window=false day=true rmk=null keys=Sun 19 Jul, no inputs<DIV saved ["imrjy2m8alpfn7u Duty Jul 18 rocky oil={\"2026-07-18\":1} rmk=Gate"] undo Undo — Hex’s Duty
+   its shade pressed: questions=[] window=true day=false rmk=Overseas leave — off island keys=inpEditSave<BUTTON saved []
+  press: NOT DRAWN [data-testid="upconf"] .x
+   its cross: questions=[docconf] window=true day=false rmk=Overseas leave — off island keys=airpop-box upconf-box<DIV saved []
+  press: COVERED by airpop upconf-pop docconf-pop at #inpEditSave
+   Save again: questions=[] window=true day=false rmk=Overseas leave — off island keys=inpEditSave<BUTTON
+   buttons ["B#sqnMenuBtn[]Squadron 142 — pick a squadron","A#[]Edit Schedule","A#[]View-only Sched","A#[]Inputs","A#[]Quals","A#[]Logic","A#[]Leave War","A#[]Tracker","A#[]Help","A#[]Admin","B#undoBtn[]Undo","B#redoBtn[]Redo","B#fastSync[]Sync · slow","B#notifyBell[]Notifications","B#insightBtn[]Insights","B#logout[]Logout","B#roleBadge[]Saber · Admin","B#inMemberMode[]Inputs","B#inSansMode[]SANS","B#inMedBtn[]Medic …
+ERR page.evaluate: TypeError: Cannot read properties of null (reading 'disabled')
+   the document question first
+   after a reload ["imrjy2m8alpfn7u Duty Jul 18 rocky oil={\"2026-07-18\":1} rmk=Gate"]
+   no clash question questions=[] window=false day=true rmk=null keys=icPopAdd<BUTTON ["raptor:inputs/imrjy2nktz88fag ∅","imrjy2r78w212y8 OML Jul 21 pump oil=null rmk=Flu"]
+   OIL tracker, Hex: ["Hex C −2 LL ","Hex C 1 + 1 +1 carried in opening figure 1 left "]
+
+=== explore7 · w3 lib v1 · 2026-12-22T22:47:13.667Z
+  unrelated write: 
+  press: COVERED by ib-bar red kd k-oilt at [data-icday="2026-07-16"]
+  press: NOT DRAWN #icPopAdd
+  press: NOT DRAWN [data-testid="win-inputsday-x"]
+  press: COVERED by ib-bar amb duty innew at [data-icday="2026-07-16"]
+  press: NOT DRAWN #icPopAdd
+  press: NOT DRAWN [data-testid="win-inputsday-x"]
+   holiday saved {"page":"inputs","wins":["win-days:⠿Calendaradmins only✕MonthHolidaysHolida","win-oilday:⠿OIL — Thu 16 JulPublic holiday · Harves"],"focus":"win-oilday<DIV","undo":"Undo — a public holiday on 16 Jul","redo":"off","toast":null}
+   world {"page":"inputs","wins":[],"focus":"in-cal<BODY","undo":"Undo — a public holiday on 16 Jul","redo":"off","toast":null}
+ground ["{\"inpseat\":\"imrjy279tejqwxz\"}CVectorC","{\"inpseat\":\"imrjy279t06xqsj\"}CGritC","{\"inpseat\":\"imrjy279ta18do3\"}QuillIW","{\"inpseat\":\"imrjy279ti58cqr\"}WispC","{\"inpseat\":\"imrjy279t06xqsj\"}GritC","{\"inpseat\":\"imrjy279t2d2lb6\"}CobraIP","{\"inpseat\":\"imrjy279t06xqsj\"}GritC","{\"inpseat\":\"imrjy279ttmv7yz\"}CNomadC","{\"acc\":\"x\",\"accd\":\"2\",\"acck\":\"imrjy279ttmv7yz\"}Reject","{\"in …
+palette []
+
+=== E18bar-D · w3 lib v1 · 2026-12-22T22:48:04.694Z
+
+=== E18-up-D · w3 lib v1 · 2026-12-22T22:48:04.709Z
+
+=== E18bar-P · w3 lib v1 · 2026-12-22T22:48:04.712Z
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+   the document question No medical document — Vector, Upchit ✕ THIS UPCHIT HAS NO CERTIFICATE ATTACHED. Attach one now, or file it without — for when the record genuinely isn’t available yet. No document Upload
+  updoc: "No medical document — Vector, Upchit ✕ THIS UPCHIT HAS NO CERTIFICATE ATTACHED. Attach one now, or file it without — for when the record genuinely isn’t available yet. No document Upload"
+   over the window? {"overlap":"none","A":[500,363,940,538],"B":[994,96,1424,850]} questions=[docconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV
+   Undo and Redo keys while it stands: questions=[docconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV saved []
+   Escape: questions=[] window=true day=true rmk= keys=inpEditSave<BUTTON saved []
+   Save again: questions=[docconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV
+   its shade pressed: questions=[] window=true day=true rmk= keys=inpEditSave<BUTTON saved []
+  press: COVERED by abtn at [data-testid="win-inputsset-x"]
+   its cross: questions=[] window=true day=true rmk= keys=inpEditSave<BUTTON saved []
+   Save again: questions=[docconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV
+   holiday saved {"page":"inputs","wins":["win-days:⠿Calendaradmins only✕MonthHolidaysHolida","win-oilday:⠿OIL — Thu 16 JulPublic holiday · Harves"],"focus":"win-oilday<DIV","undo":"Undo — a public holiday on 16 Jul","redo":"off","toast":null}
+  upchit: "Upchit — Vector, Jul 15 ✕ SAVING THIS UPCHIT WILL Close the pending medical-down period — no current entry needs shortening. Fit for full duty from Jul 15. Cancel Save upchit"
+   over the window? {"overlap":"none","A":[500,344,940,556],"B":[994,96,1424,850]} questions=[upconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV
+   holiday saved {"page":"inputs","wins":["win-days:⠿Calendaradmins only✕MonthHolidaysHolida","win-inputsset:⠿Inputs calendar settingsadmins only✕Cal","win-oilday:⠿OIL — Thu 16 JulPublic holiday · Harves"],"focus":"win-oilday<DIV","undo":"Undo — a public holiday on 16 Jul","redo":"off","toast":null}
+   Undo and Redo keys while it stands: questions=[upconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV saved []
+  Ranger's row g:3.2 another row g:3.0
+   Escape: questions=[] window=true day=true rmk= keys=inpEditSave<BUTTON saved []
+   Save again: questions=[docconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV
+   seat pressed {"bar":null,"seat":0,"changes":false,"question":false,"keys":"BODY"}
+  press: NOT DRAWN {"css":".puck[data-person]","re":"^Hunter","in":"#crewPanel,.crewpanel,#palette,.palette,.avpanel,[class*=\"crew\"],[class*=\"pal\"]"}
+   Hunter pressed {"bar":null,"seat":0,"changes":false,"question":false,"keys":"BODY"}
+  Ranger's row g:3.2 another row g:3.0
+  question: null
+   its shade pressed: questions=[] window=true day=true rmk= keys=inpEditSave<BUTTON saved []
+  press: NOT DRAWN [data-testid="upconf"] .x
+  (off screen, scrolled to) [data-fill="g:3.2.+"] .addp, [data-fill="g:3.2.+"] .add, [data-fill="g:3.2.+"]
+  left unanswered: {"bar":null,"seat":0,"changes":false,"question":false,"keys":"BODY"} saved []
+   its cross: questions=[docconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV saved []
+  press: COVERED by airpop upconf-pop docconf-pop at #inpEditSave
+   Save again: questions=[] window=true day=true rmk= keys=inpEditSave<BUTTON
+   buttons ["B#sqnMenuBtn[]Squadron 142 — pick a squadron","A#[]Edit Schedule","A#[]View-only Sched","A#[]Inputs","A#[]Quals","A#[]Logic","A#[]Leave War","A#[]Tracker","A#[]Help","A#[]Admin","B#undoBtn[]Undo","B#redoBtn[]Redo","B#fastSync[]Sync · slow","B#notifyBell[]Notifications","B#insightBtn[]Insights","B#logout[]Logout","B#roleBadge[]Saber · Admin","B#inMemberMode[]Inputs","B#inSansMode[]SANS","B#inMedBtn[]Medic …
+ERR page.evaluate: TypeError: Cannot read properties of null (reading 'disabled')
+  a seat picked with the bar up: {"bar":null,"seat":0,"changes":false,"question":false,"keys":"BODY"}
+   seat pressed {"bar":null,"seat":0,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+  press: NOT DRAWN {"css":".puck[data-person]","re":"^Hunter","in":"#crewPanel,.crewpanel,#palette,.palette,.avpanel,[class*=\"crew\"],[class*=\"pal\"]"}
+  keys elsewhere, Escape: {"bar":null,"seat":0,"changes":false,"question":false,"keys":"BODY"}
+   Hunter pressed {"bar":null,"seat":0,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+  question: null
+  press: NOT DRAWN [data-testid="oilconf-cancel"]
+  Escape again: {"bar":null,"seat":0,"changes":false,"question":false,"keys":"BODY"}
+  left unanswered: {"bar":null,"seat":0,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"} saved []
+   seat pressed {"bar":null,"seat":0,"changes":false,"question":false,"keys":"BODY"}
+  press: NOT DRAWN {"css":".puck[data-person]","re":"^Hunter","in":"#crewPanel,.crewpanel,#palette,.palette,.avpanel,[class*=\"crew\"],[class*=\"pal\"]"}
+   Hunter pressed {"bar":null,"seat":0,"changes":false,"question":false,"keys":"BODY"}
+  a seat picked with the bar up: {"bar":null,"seat":0,"changes":false,"question":false,"keys":"puck sm oilbar oilbar-ho sel"}
+  seat again {"bar":null,"seat":0,"changes":false,"question":false,"keys":"BODY"}
+ERR page.evaluate: TypeError: Cannot read properties of null (reading 'previousElementSibling')
+   seat pressed {"bar":null,"seat":0,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+  press: NOT DRAWN {"css":".puck[data-person]","re":"^Hunter","in":"#crewPanel,.crewpanel,#palette,.palette,.avpanel,[class*=\"crew\"],[class*=\"pal\"]"}
+   Hunter pressed {"bar":null,"seat":0,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+  press: NOT DRAWN [data-testid="oilconf-cancel"]
+  press: NOT DRAWN [data-testid="oilbar-answer"]
+  Answer OIL: {"bar":null,"seat":0,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+  press: NOT DRAWN [data-testid="oilconf-cancel"]
+  put away: {"bar":null,"seat":0,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"} saved []
+  press: NOT DRAWN [data-testid="oilbar-answer"]
+  press: NOT DRAWN [data-testid="oil-yes"]
+  press: NOT DRAWN [data-testid="oilconf-save"]
+  answered: {"bar":null,"seat":0,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"} saved [] Undo — a public holiday on 16 Jul
+  Blade's row g:3.4
+  press: NOT DRAWN {"css":".puck[data-person]","re":"^Cinch","in":"#crewPanel,.crewpanel,#palette,.palette,.avpanel,[class*=\"crew\"],[class*=\"pal\"]"}
+  Blade's: {"bar":null,"seat":0,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+  bar: {"bar":null,"seat":0,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+  press: NOT DRAWN {"re":"^Jul 20"}
+  another week with the bar up: {"bar":null,"seat":0,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+  after a reload the same true []
+  still to answer on the list ["OIL? till 17 Jul NomadOD Overseas duty — exercise, off island","LATE OIL? 06:00–18:00 BladeTRAINING Tower By Saber","LATE OIL? 06:00–18:00 HexTRAINING Range By Saber","OIL? 17:00–18:30 RangerAPPOINTMENT Medical / PHA"]
+  OIL tracker: ["Cinch IP 23.5","Ranger IP 12.5 7.5","Blade IP 31.5 1.5 OIL OIL OIL ","Hunter IP 20.5","Cinch IP 23.5","Ranger IP 12.5 7.5","Blade IP 31.5 1.5","Hunter IP 20.5","Cinch IP 0","Ranger IP 0","Blade IP 3 + 7 − 4 +6 carried in opening figure −1 20 May −1 1 Jun −1 2 Jun −1 3 Jun 2 left +1 9 May FLT + SIM 1 left −1 20 May Correction: double credit · correction","Hunter IP 2.5 + 5.5 − 3 2 +1 4 Jan Weekend rec …
+
+=== E18-up-P · w3 lib v1 · 2026-12-22T22:49:11.519Z
+
+=== E18bar-D · w3 lib v1 · 2026-12-22T22:49:11.522Z
+
+=== E18bar-P · w3 lib v1 · 2026-12-22T22:49:11.523Z
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+   the document question No medical document — Vector, Upchit ✕ THIS UPCHIT HAS NO CERTIFICATE ATTACHED. Attach one now, or file it without — for when the record genuinely isn’t available yet. No document Upload
+  updoc: "No medical document — Vector, Upchit ✕ THIS UPCHIT HAS NO CERTIFICATE ATTACHED. Attach one now, or file it without — for when the record genuinely isn’t available yet. No document Upload"
+   over the window? {"area":"358x179","front":"[data-testid=\"docconf\"] .airpop-box"} questions=[docconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV
+   its shade pressed: questions=[] window=true day=true rmk= keys=inpEditSave<BUTTON saved []
+   its cross: questions=[] window=true day=true rmk= keys=inpEditSave<BUTTON saved []
+  press: COVERED by abtn at [data-testid="win-inputsset-x"]
+   Save again: questions=[docconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV
+  upchit: "Upchit — Vector, Jul 15 ✕ SAVING THIS UPCHIT WILL Close the pending medical-down period — no current entry needs shortening. Fit for full duty from Jul 15. Cancel Save upchit"
+   over the window? {"area":"358x216","front":"[data-testid=\"upconf\"] .airpop-box"} questions=[upconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV
+   holiday saved {"page":"inputs","wins":["win-days:⠿Calendaradmins only✕MonthHolidaysHolida","win-oilday:⠿OIL — Thu 16 JulPublic holiday · Harves"],"focus":"win-oilday<DIV","undo":"Undo — a public holiday on 16 Jul","redo":"off","toast":null}
+   its shade pressed: questions=[] window=true day=true rmk= keys=inpEditSave<BUTTON saved []
+  press: NOT DRAWN [data-testid="upconf"] .x
+   its cross: questions=[docconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV saved []
+  press: COVERED by airpop upconf-pop docconf-pop at #inpEditSave
+   holiday saved {"page":"inputs","wins":["win-days:⠿Calendaradmins only✕MonthHolidaysHolida","win-inputsset:⠿Inputs calendar settingsadmins only✕Cal","win-oilday:⠿OIL — Thu 16 JulPublic holiday · Harves"],"focus":"win-oilday<DIV","undo":"Undo — a public holiday on 16 Jul","redo":"off","toast":null}
+   Save again: questions=[] window=true day=true rmk= keys=inpEditSave<BUTTON
+   buttons ["B#burger[]Menu","B#sqnMenuBtn[]Squadron 142 — pick a squadron","B#undoBtn[]Undo","B#redoBtn[]Redo","B#fastSync[]Sync · slow","B#notifyBell[]Notifications","B#inMemberMode[]Inputs","B#inSansMode[]SANS","B#inMedBtn[]Medical21","B#icPrev[]Previous month","B#[ic-mon]July 2026 — choose the month a","B#icNext[]Next month","B#icToday[]Today","B#inCalBtn[]Calendar","B#inListBtn[]List","B#inFiltersBtn[]Filters"," …
+ERR page.evaluate: TypeError: null is not an object (evaluating 'document.querySelector('[data-testid="upconf-save"]').disabled')
+  Ranger's row g:3.2 another row g:3.0
+   seat pressed {"bar":null,"seat":null,"changes":false,"question":false,"keys":"BODY"}
+  Ranger's row g:3.2 another row g:3.0
+   Hunter pressed {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm sel"}
+  question: null
+  left unanswered: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm sel"} saved []
+   seat pressed {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+  (off screen, scrolled to) {"css":".rpuck[data-person]","re":"^Hunter"}
+  press: COVERED by null at {"css":".rpuck[data-person]","re":"^Hunter"}
+  a seat picked with the bar up: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"BODY"}
+   Hunter pressed {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+  question: null
+  press: NOT DRAWN [data-testid="oilconf-cancel"]
+  keys elsewhere, Escape: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"BODY"}
+  Escape again: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"BODY"}
+  left unanswered: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"} saved []
+   seat pressed {"bar":null,"seat":null,"changes":false,"question":false,"keys":"BODY"}
+  a seat picked with the bar up: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm oilbar oilbar-ho sel"}
+   Hunter pressed {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm"}
+   seat pressed {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+  (off screen, scrolled to) {"css":".rpuck[data-person]","re":"^Hunter"}
+  seat again {"bar":null,"seat":null,"changes":false,"question":false,"keys":"BODY"}
+ERR page.evaluate: TypeError: Cannot read properties of null (reading 'previousElementSibling')
+  press: COVERED by null at {"css":".rpuck[data-person]","re":"^Hunter"}
+   Hunter pressed {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+  press: NOT DRAWN [data-testid="oilconf-cancel"]
+  press: NOT DRAWN [data-testid="oilbar-answer"]
+  Answer OIL: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+  press: NOT DRAWN [data-testid="oilconf-cancel"]
+  put away: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"} saved []
+  press: NOT DRAWN [data-testid="oilbar-answer"]
+  press: NOT DRAWN [data-testid="oil-yes"]
+  press: NOT DRAWN [data-testid="oilconf-save"]
+  answered: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"} saved [] Undo — a public holiday on 16 Jul
+  Blade's row g:3.4
+  (off screen, scrolled to) {"css":".rpuck[data-person]","re":"^Cinch"}
+  press: COVERED by null at {"css":".rpuck[data-person]","re":"^Cinch"}
+  Blade's: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+  bar: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+  press: NOT DRAWN {"re":"^Jul 20"}
+  another week with the bar up: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+  after a reload the same true []
+  still to answer on the list ["OIL? till 17 Jul NomadOD Overseas duty — exercise, off island","LATE OIL? 06:00–18:00 BladeTRAINING Tower By Saber","LATE OIL? 06:00–18:00 HexTRAINING Range By Saber","OIL? 17:00–18:30 RangerAPPOINTMENT Medical / PHA"]
+  OIL tracker: ["Cinch IP 23.5","Ranger IP 12.5 7.5","Blade IP 31.5 1.5 OIL OIL OIL ","Hunter IP 20.5","Cinch IP 23.5","Ranger IP 12.5 7.5","Blade IP 31.5 1.5","Hunter IP 20.5","Cinch IP 0","Ranger IP 0","Blade IP 3 + 7 − 4 +6 carried in opening figure −1 20 May −1 1 Jun −1 2 Jun −1 3 Jun 2 left +1 9 May FLT + SIM 1 left −1 20 May Correction: double credit · correction","Hunter IP 2.5 + 5.5 − 3 2 +1 4 Jan Weekend rec …
+
+=== E18-up-D · w3 lib v1 · 2026-12-22T22:50:23.448Z
+
+=== E18bar-P · w3 lib v1 · 2026-12-22T22:50:23.455Z
+
+=== E18-med-D · w3 lib v1 · 2026-12-22T22:50:23.457Z
+
+=== E18bar-D · w3 lib v1 · 2026-12-22T22:50:23.484Z
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+   the document question No medical document — Vector, Upchit ✕ THIS UPCHIT HAS NO CERTIFICATE ATTACHED. Attach one now, or file it without — for when the record genuinely isn’t available yet. No document Upload
+  updoc: "No medical document — Vector, Upchit ✕ THIS UPCHIT HAS NO CERTIFICATE ATTACHED. Attach one now, or file it without — for when the record genuinely isn’t available yet. No document Upload"
+   over the window? {"overlap":"none","A":[500,363,940,538],"B":[994,96,1424,850]} questions=[docconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV
+  doc: "No medical document — Blade, OML ✕ THIS OML HAS NO CERTIFICATE ATTACHED. Attach one now, or file it without — for when the record genuinely isn’t available yet. No document Upload"
+   over the window? {"overlap":"none","A":[500,363,940,538],"B":[994,96,1424,876]} questions=[docconf] window=true day=true rmk=Fever keys=airpop-box upconf-box<DIV
+   Undo and Redo keys while it stands: questions=[docconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV saved []
+   Undo and Redo keys while it stands: questions=[docconf] window=true day=true rmk=Fever keys=airpop-box upconf-box<DIV saved []
+   Escape: questions=[] window=true day=true rmk= keys=inpEditSave<BUTTON saved []
+   Escape: questions=[] window=true day=true rmk=Fever keys=inpEditSave<BUTTON saved []
+   Save again: questions=[docconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV
+   Save again: questions=[docconf] window=true day=true rmk=Fever keys=airpop-box upconf-box<DIV
+   its shade pressed: questions=[] window=true day=true rmk= keys=inpEditSave<BUTTON saved []
+   its shade pressed: questions=[] window=true day=true rmk=Fever keys=inpEditSave<BUTTON saved []
+  press: COVERED by abtn at [data-testid="win-inputsset-x"]
+   its cross: questions=[] window=true day=true rmk= keys=inpEditSave<BUTTON saved []
+   its cross: questions=[] window=true day=true rmk=Fever keys=inpEditSave<BUTTON saved []
+   Save again: questions=[docconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV
+   Save again: questions=[docconf] window=true day=true rmk=Fever keys=airpop-box upconf-box<DIV
+   holiday saved {"page":"inputs","wins":["win-days:⠿Calendaradmins only✕MonthHolidaysHolida","win-oilday:⠿OIL — Thu 16 JulPublic holiday · Harves"],"focus":"win-oilday<DIV","undo":"Undo — a public holiday on 16 Jul","redo":"off","toast":null}
+  upchit: "Upchit — Vector, Jul 15 ✕ SAVING THIS UPCHIT WILL Close the pending medical-down period — no current entry needs shortening. Fit for full duty from Jul 15. Cancel Save upchit"
+   over the window? {"overlap":"none","A":[500,344,940,556],"B":[994,96,1424,850]} questions=[upconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV
+   No document, double tapped: questions=[] window=false day=true rmk=null keys=Sat 18 Jul, no inputs<DIV saved ["imrjy2k8ah4ekzd OML Jul 28 slash oil=null rmk=Fever"]
+   holiday saved {"page":"inputs","wins":["win-days:⠿Calendaradmins only✕MonthHolidaysHolida","win-inputsset:⠿Inputs calendar settingsadmins only✕Cal","win-oilday:⠿OIL — Thu 16 JulPublic holiday · Harves"],"focus":"win-oilday<DIV","undo":"Undo — a public holiday on 16 Jul","redo":"off","toast":null}
+   Undo and Redo keys while it stands: questions=[upconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV saved []
+  Ranger's row g:3.2 another row g:3.0
+   Escape: questions=[] window=true day=true rmk= keys=inpEditSave<BUTTON saved []
+   Hunter picked {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm sel"}
+   Save again: questions=[upconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV
+  Ranger's row g:3.2 another row g:3.0
+   the row pressed {"bar":null,"seat":null,"changes":false,"question":false,"keys":"BODY"}
+  question: null
+   its shade pressed: questions=[] window=true day=true rmk= keys=inpEditSave<BUTTON saved []
+   Hunter picked {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm sel"}
+  left unanswered: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"BODY"} saved []
+   the row pressed {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck r sm sel"}
+   empty seat a:3.0.+
+  question: null
+  press: NOT DRAWN [data-testid="oilconf-cancel"]
+  a seat picked with the bar up: {"bar":null,"seat":"Planning Programme   SODB","changes":false,"question":false,"keys":"arming"}
+   the document question first
+   its cross: questions=[] window=true day=true rmk= keys=inpEditSave<BUTTON saved []
+  left unanswered: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck r sm sel"} saved []
+  keys elsewhere, Escape: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"BODY"}
+  Escape again: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"BODY"}
+  press: COVERED by rcols at [data-fill="a:3.0.+"]
+   Save again: questions=[upconf] window=true day=true rmk= keys=airpop-box upconf-box<DIV
+   Hunter picked {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm"}
+   empty seat a:3.0.+
+   no clash question questions=[] window=false day=true rmk=null keys=icPopAdd<BUTTON ["raptor:inputs/imrjy2o0tz0woet ∅","imrjy2rom9ytuc9 OML Jul 21 pump oil=null rmk=Flu"] Piston's LL on 21 Jul is cut for the OML — that leave goes back to the balance · Input added
+  a seat picked with the bar up: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+   the row pressed {"bar":null,"seat":null,"changes":false,"question":false,"keys":"BODY"}
+  (off screen, scrolled to) {"css":".rpuck[data-person]","re":"^Hunter"}
+  press: COVERED by null at {"css":".rpuck[data-person]","re":"^Hunter"}
+   Hunter picked {"bar":null,"seat":null,"changes":false,"question":false,"keys":"BODY"}
+   answered: questions=[] window=false day=true rmk=null keys=in-cal<BODY saved ["imrjy2srl7sbkvr Upchit Jul 15 divot oil=null rmk="]
+   empty seat a:3.0.+
+  seat again {"bar":null,"seat":"Planning Programme   SODB","changes":false,"question":false,"keys":"arming"}
+ERR page.evaluate: TypeError: Cannot read properties of null (reading 'previousElementSibling')
+   the row pressed {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+  press: NOT DRAWN [data-testid="oilconf-cancel"]
+  press: NOT DRAWN [data-testid="oilbar-answer"]
+  Answer OIL: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"}
+  press: NOT DRAWN [data-testid="oilconf-cancel"]
+  put away: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"} saved []
+  press: NOT DRAWN [data-testid="oilbar-answer"]
+  press: NOT DRAWN [data-testid="oil-yes"]
+  press: NOT DRAWN [data-testid="oilconf-save"]
+  the small card up: questions=[unsaved?] window=true day=true rmk=Cold keys=inped-escask-stay<BUTTON
+  answered: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm warn hard boxred sel"} saved [] Undo — a public holiday on 16 Jul
+  Blade's row g:3.4
+  clash: "ATT B — Piston, 21 Jul ✕ A DAY HOLDS ONE STATUS: CHOOSE WHO HOLDS THESE DAYS OML 21 Jul · both cover 21 Jul ATT B replaces Cancel Save"
+   over the window? {"overlap":"none","A":[500,345,940,555],"B":[994,96,1424,876]} questions=[medclash] window=true day=true rmk=Bug keys=airpop-box upconf-box<DIV
+   Cinch picked {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck sm sel"}
+  RECORD Tab with the small card up goes only to ["inped-escask-go<BUTTON","inped-escask-stay<BUTT"]
+  Add free to press with the small card up? true inpEditSave
+   the row pressed {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck r sm sel"}
+  Blade's: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck r sm sel"}
+  bar: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck r sm sel"}
+  press: NOT DRAWN {"re":"^Jul 20"}
+   Undo and Redo keys while it stands: questions=[medclash] window=true day=true rmk=Bug keys=airpop-box upconf-box<DIV saved []
+  another week with the bar up: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"puck r sm sel"}
+  Add pressed with the small card up: questions=[] window=true day=true rmk=Cold keys=in-cal<BODY
+   Escape: questions=[] window=true day=true rmk=Bug keys=inpEditSave<BUTTON saved []
+   Save again: questions=[medclash] window=true day=true rmk=Bug keys=airpop-box upconf-box<DIV
+   its shade pressed: questions=[] window=true day=true rmk=Bug keys=inpEditSave<BUTTON saved []
+  after a reload the same true []
+   its cross: questions=[] window=true day=true rmk=Bug keys=inpEditSave<BUTTON saved []
+   Save again: questions=[medclash] window=true day=true rmk=Bug keys=airpop-box upconf-box<DIV
+   save lit true
+  still to answer on the list ["OIL? till 17 Jul NomadOD Overseas duty — exercise, off island","LATE OIL? 06:00–18:00 BladeTRAINING Tower By Saber","LATE OIL? 06:00–18:00 HexTRAINING Range By Saber","OIL? 17:00–18:30 RangerAPPOINTMENT Medical / PHA"]
+   answered: questions=[] window=false day=true rmk=null keys=in-cal<BODY saved ["raptor:inputs/imrjy2rom9ytuc9 ∅","imrjy34d4nfvisf ATT B Jul 21 pump oil=null rmk=Bug"]
+  OIL tracker: ["Cinch IP 23.5","Ranger IP 12.5 7.5","Blade IP 31.5 1.5 OIL OIL OIL ","Hunter IP 20.5","Cinch IP 23.5","Ranger IP 12.5 7.5","Blade IP 31.5 1.5","Hunter IP 20.5","Cinch IP 0","Ranger IP 0","Blade IP 3 + 7 − 4 +6 carried in opening figure −1 20 May −1 1 Jun −1 2 Jun −1 3 Jun 2 left +1 9 May FLT + SIM 1 left −1 20 May Correction: double credit · correction","Hunter IP 2.5 + 5.5 − 3 2 +1 4 Jan Weekend rec …
+
+=== E18bar-D · w3 lib v1 · 2026-12-22T22:51:27.947Z
+
+=== E18-med-P · w3 lib v1 · 2026-12-22T22:51:27.962Z
+
+=== E18-sat-P · w3 lib v1 · 2026-12-22T22:51:27.965Z
+
+=== E18bar-F · w3 lib v1 · 2026-12-22T22:51:27.987Z
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  press: COVERED by abtn at [data-testid="win-inputsset-x"]
+  doc: "No medical document — Blade, OML ✕ THIS OML HAS NO CERTIFICATE ATTACHED. Attach one now, or file it without — for when the record genuinely isn’t available yet. No document Upload"
+   over the window? {"area":"358x179","front":"[data-testid=\"docconf\"] .airpop-box"} questions=[docconf] window=true day=true rmk=Fever keys=airpop-box upconf-box<DIV
+  oil: "OIL: Hex, Duty ✕ This input falls on Sat 18 Jul, a non-working day (weekend/PH). Does it deserve FO, a full day of OIL? Yes: credit FO No OIL Back Add"
+   over the window? {"area":"358x197","front":"[data-testid=\"oilconf\"] .airpop-box"} questions=[oilconf] window=true day=true rmk=Gate keys=oil-yes<BUTTON
+   its shade pressed: questions=[] window=true day=true rmk=Fever keys=inpEditSave<BUTTON saved []
+   its shade pressed: questions=[] window=true day=true rmk=Gate keys=inpEditSave<BUTTON saved []
+   its cross: questions=[] window=true day=true rmk=Fever keys=inpEditSave<BUTTON saved []
+   holiday saved {"page":"inputs","wins":["win-days:⠿Calendaradmins only✕MonthHolidaysHolida","win-inputsset:⠿Inputs calendar settingsadmins only✕Cal","win-oilday:⠿OIL — Thu 16 JulPublic holiday · Harves"],"focus":"win-oilday<DIV","undo":"Undo — a public holiday on 16 Jul","redo":"off","toast":null}
+   its cross: questions=[] window=true day=true rmk=Gate keys=inpEditSave<BUTTON saved []
+   Save again: questions=[docconf] window=true day=true rmk=Fever keys=airpop-box upconf-box<DIV
+   Save again: questions=[oilconf] window=true day=true rmk=Gate keys=oil-yes<BUTTON
+   Yes double tapped: questions=[oilconf] window=true day=true rmk=Gate keys=oil-yes<BUTTON Save lit? true picked ["Yes: credit FO"]
+   No document, double tapped: questions=[] window=false day=true rmk=null keys=win-inputsday<DIV saved ["imrjy2in7ej8sav OML Jul 28 slash oil=null rmk=Fever"]
+   Back double tapped: questions=[] window=true day=true rmk=Gate keys=win-inputedit<DIV span null saved []
+   holiday saved {"page":"inputs","wins":["win-days:⠿Calendaradmins only✕MonthHolidaysHolida","win-oilday:⠿OIL — Thu 16 JulPublic holiday · Harves"],"focus":"win-oilday<DIV","undo":"Undo — a public holiday on 16 Jul","redo":"off","toast":null}
+  Ranger's row g:3.2 another row g:3.0
+   the answer picked before is []
+  Ranger's row g:3.2 another row g:3.0
+   answered, double tapped: questions=[] window=false day=true rmk=null keys=win-inputsday<DIV saved ["imrjy2ld86pbmqz Duty Jul 18 rocky oil={\"2026-07-18\":1} rmk=Gate"] undo Undo — Hex’s Duty
+   DieselD carried onto CRangerIP: {"bar":null,"seat":null,"changes":false,"question":true,"keys":"oil-yes"}
+  question: OIL: Diesel, Appointment ✕ Swapping Diesel and Ranger This input falls on Thu 16 Jul, a non-working day (weekend/PH). Does it deserve HO, half a day of OIL? Yes: credit HO No OIL Don’t swap Swap
+  left unanswered: {"bar":"Not swapped — OIL not answered Answer OIL OK","seat":null,"changes":false,"question":false,"keys":"on the bar: Answer OIL"} saved []
+   HunterIP carried onto CRangerIP+ add: {"bar":null,"seat":null,"changes":false,"question":true,"keys":"oil-yes"}
+  question: OIL: Hunter +1, Appointment ✕ Adding Hunter to Appointment This input falls on Thu 16 Jul, a non-working day (weekend/PH). Does it deserve HO, half a day of OIL? Yes: credit HO No OIL Don’t add Add
+   empty seat a:3.0.+
+   the document question first
+  a seat picked with the bar up: {"bar":"Not swapped — OIL not answered Answer OIL OK","seat":"Planning Programme   SODB","changes":false,"question":false,"keys":"ros-open arming"}
+  press: COVERED by ros-body at [data-testid="oilbar-answer"]
+  Answer OIL: {"bar":"Not swapped — OIL not answered Answer OIL OK","seat":null,"changes":false,"question":false,"keys":"ros-open"}
+  press: NOT DRAWN [data-testid="oilconf-cancel"]
+  left unanswered: {"bar":"Not added — OIL not answered Answer OIL OK","seat":null,"changes":false,"question":false,"keys":"on the bar: Answer OIL"} saved []
+   after a reload ["imrjy2ld86pbmqz Duty Jul 18 rocky oil={\"2026-07-18\":1} rmk=Gate"]
+  put away: {"bar":"Not swapped — OIL not answered Answer OIL OK","seat":null,"changes":false,"question":false,"keys":"ros-open"} saved []
+  press: COVERED by rpuck at [data-testid="oilbar-answer"]
+   no clash question questions=[] window=false day=true rmk=null keys=icPopAdd<BUTTON ["raptor:inputs/imrjy2m9g27r4n9 ∅","imrjy2psw9qau8l OML Jul 21 pump oil=null rmk=Flu"] Piston's LL on 21 Jul is cut for the OML — that leave goes back to the balance · Input added
+  press: NOT DRAWN [data-testid="oil-yes"]
+  press: NOT DRAWN [data-testid="oilconf-save"]
+   empty seat a:3.0.+
+  a seat picked with the bar up: {"bar":"Not added — OIL not answered Answer OIL OK","seat":"Planning Programme   SODB","changes":false,"question":false,"keys":"arming"}
+  answered: {"bar":"Not swapped — OIL not answered Answer OIL OK","seat":null,"changes":false,"question":false,"keys":"ros-open"} saved [] Undo — a public holiday on 16 Jul
+  Blade's row g:3.4
+  keys elsewhere, Escape: {"bar":"Not added — OIL not answered Answer OIL OK","seat":null,"changes":false,"question":false,"keys":"BODY"}
+  Escape again: {"bar":"Not added — OIL not answered Answer OIL OK","seat":null,"changes":false,"question":false,"keys":"BODY"}
+   empty seat a:3.0.+
+  seat again {"bar":"Not added — OIL not answered Answer OIL OK","seat":"Planning Programme   SODB","changes":false,"question":false,"keys":"arming"}
+  Tab along the bar {"bar":"Not added — OIL not answered Answer OIL OK","seat":"Planning Programme   SODB","changes":false,"question":false,"keys":"on the bar: OK"}
+   OIL tracker, Hex: ["Hex C −2","Hex C −2"]
+   DieselD carried onto CBladeIP: {"bar":null,"seat":null,"changes":false,"question":true,"keys":"oil-yes"}
+  Blade's: {"bar":null,"seat":null,"changes":false,"question":true,"keys":"oil-yes"}
+  keys on the bar, Escape: {"bar":null,"seat":"Planning Programme   SODB","changes":false,"question":false,"keys":"arming"}
+  bar: {"bar":"Not swapped — OIL not answered Answer OIL OK","seat":null,"changes":false,"question":false,"keys":"on the bar: Answer OIL"}
+  press: NOT DRAWN {"re":"^Jul 20"}
+  another week with the bar up: {"bar":"Not swapped — OIL not answered Answer OIL OK","seat":null,"changes":false,"question":false,"keys":"on the bar: Answer OIL"}
+  Escape again: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"BODY"}
+  Answer OIL from there: {"bar":null,"seat":null,"changes":false,"question":true,"keys":"oil-yes"} OIL: Diesel, Training ✕ Putting Diesel in place of Blade This input falls on Thu 16 Jul, a non-working day (weekend/PH). Does it deserve FO, a full day of OIL? Yes: credit FO No OIL Don’t swap Swap
+  clash: "ATT B — Piston, 21 Jul ✕ A DAY HOLDS ONE STATUS: CHOOSE WHO HOLDS THESE DAYS OML 21 Jul · both cover 21 Jul ATT B replaces Cancel Save"
+   over the window? {"area":"358x227","front":"[data-testid=\"medclash\"] .airpop-box"} questions=[medclash] window=true day=true rmk=Bug keys=airpop-box upconf-box<DIV
+   HunterIP carried onto CRangerIP+ add: {"bar":null,"seat":null,"changes":false,"question":true,"keys":"oil-yes"}
+  OK: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"BODY"}
+   its shade pressed: questions=[] window=true day=true rmk=Bug keys=inpEditSave<BUTTON saved []
+  Changes opened after the bar: {"bar":"Not added — OIL not answered Answer OIL OK","seat":null,"changes":true,"question":false,"keys":"histBtn"}
+  Escape: {"bar":"Not added — OIL not answered Answer OIL OK","seat":null,"changes":false,"question":false,"keys":"histBtn"}
+  OK: {"bar":null,"seat":null,"changes":true,"question":false,"keys":"BODY"}
+   its cross: questions=[] window=true day=true rmk=Bug keys=inpEditSave<BUTTON saved []
+   Save again: questions=[medclash] window=true day=true rmk=Bug keys=airpop-box upconf-box<DIV
+   save lit true
+   HunterIP carried onto CRangerIP+ add: {"bar":null,"seat":null,"changes":true,"question":false,"keys":"BODY"}
+  Changes open before the bar: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"histBtn"}
+  Escape: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"histBtn"}
+  after a reload the same true []
+   answered: questions=[] window=false day=true rmk=null keys=in-cal<BODY saved ["raptor:inputs/imrjy2psw9qau8l ∅","imrjy2yxts5o16y ATT B Jul 21 pump oil=null rmk=Bug"]
+   HunterIP carried onto CRangerIP+ add: {"bar":null,"seat":null,"changes":false,"question":true,"keys":"oil-yes"}
+  still to answer on the list ["OIL? till 17 Jul NomadOD Overseas duty — exercise, off island","LATE OIL? 06:00–18:00 BladeTRAINING Tower By Saber","LATE OIL? 06:00–18:00 HexTRAINING Range By Saber","OIL? 17:00–18:30 RangerAPPOINTMENT Medical / PHA"]
+  Answer OIL: {"bar":null,"seat":null,"changes":false,"question":true,"keys":"oil-yes"}
+  put away: {"bar":"Not added — OIL not answered Answer OIL OK","seat":null,"changes":false,"question":false,"keys":"on the bar: Answer OIL"} saved []
+  OIL tracker: ["Cinch IP 23.5 ","Ranger IP 12.5 7.5 ","Blade IP 31.5 1.5 OIL OIL OIL ","Hunter IP 20.5 ","Cinch IP 23.5","Ranger IP 12.5 7.5","Blade IP 31.5 1.5","Hunter IP 20.5","Cinch IP 0 ","Ranger IP 0 ","Blade IP 3 + 7 − 4 +6 carried in opening figure −1 20 May −1 1 Jun −1 2 Jun −1 3 Jun 2 left +1 9 May FLT + SIM 1 left −1 20 May Correction: double credit · correction ","Hunter IP 2.5 + 5.5 − 3 2 +1 4 Jan Weeke …
+  answered: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"BODY"} saved ["imrjy27egwyx0k7 Appointment bane,prowler oil={\"2026-07-16\":0.5}"] Undo — Appointment for 2 people
+  Blade's row g:3.4
+   CinchIP carried onto CBladeIP+ add: {"bar":null,"seat":null,"changes":false,"question":true,"keys":"oil-yes"}
+  Blade's: {"bar":null,"seat":null,"changes":false,"question":true,"keys":"oil-yes"}
+  bar: {"bar":"Not added — OIL not answered Answer OIL OK","seat":null,"changes":false,"question":false,"keys":"on the bar: Answer OIL"}
+  (off screen, scrolled to) {"re":"^Jul 20"}
+  another week with the bar up: {"bar":null,"seat":null,"changes":false,"question":false,"keys":"wk on"}
+  after a reload the same true ["imrjy27egwyx0k7 Appointment bane,prowler oil={\"2026-07-16\":0.5}"]
+  still to answer on the list ["Nomad 15 Jul 17 Jul OD Overseas duty — exercise, off island till 17 Jul 18 Jun 26 OIL?","Blade 16 Jul 06:00–18:00 TRAINING LATETowerBy Saber now OIL?","Hex 16 Jul 06:00–18:00 TRAINING LATERangeBy Saber now OIL?"]
+  OIL tracker: ["Cinch IP 23.5 ","Ranger IP 12.5 7.5 LL LL LL LL LL LL LL LL LL CCL PL CL ","Blade IP 31.5 1.5 LL LL FO OIL OIL OIL ","Hunter IP 20.5 FO FO OIL FO OIL FO OIL ","Cinch IP 0 ","Ranger IP 0 ","Blade IP 3 + 7 − 4 +6 carried in opening figure −1 20 May −1 1 Jun −1 2 Jun −1 3 Jun 2 left +1 9 May FLT + SIM 1 left −1 20 May Correction: double credit · correction ","Hunter IP 2.5 + 5.5 − 3 2 +1 4 Jan Weekend r …
+
+=== E18c-pop · w3 lib v1 · 2026-12-22T22:52:57.995Z
+
+=== E18c-view · w3 lib v1 · 2026-12-22T22:52:58.005Z
+
+=== E18c-chg · w3 lib v1 · 2026-12-22T22:52:58.014Z
+
+=== E18c-trk · w3 lib v1 · 2026-12-22T22:52:58.073Z
+  unrelated write: 
+  Quill's medical open true
+  unrelated write: 
+  unrelated write: 
+  Hex before ["Hex C −2 LL","Hex C 1 + 1 +1 carried in opening figure 1 left"]
+  press: COVERED by bidsheet-hd at #topnav a[data-page="inputs"]
+  viewer popup+viewer keys=DIV {"area":"430x780","front":"#docViewPop"}
+  Escape: popup keys=inped-docview Typed
+ERR TypeError: Cannot read properties of null (reading 'l')
+  its cross: popup keys=inped-docview Typed
+  Escape: popup+small keys=inped-escask-stay
+  doors ["{\"inpedit\":\"imrjy27fqoxwoqr\"}CPTallyOFPM","{\"inpedit\":\"imrjy27fq8mufo2\"}OML","{\"inpedit\":\"imrjy27fqvuezgp\"}ATT C","{\"inpedit\":\"imrjy27fqc40dyw\"}ZuluOF/O/Aall day"]
+  row <div class="pl-row" data-inprow="imrjy2copqb13wi"><span class="nm"><button class="ntx inpedit" data-inpedit="imrjy2copqb13wi" title="Edit this input — times, type, remarks or delete">LL</button></span><span class="t t-s txed inpt" contenteditable="true" spellcheck="false" data-inp="imrjy2copqb13wi.str" data-ph="all day"></span><span class="t t-e txed inpt" contenteditable="true" spellcheck="false" data-inp="imr …
+   holiday saved {"page":"inputs","wins":["win-days:⠿Calendaradmins only✕MonthHolidaysHolida","win-oilday:⠿OIL — Thu 16 JulPublic holiday · Harves"],"focus":"win-oilday<DIV","undo":"Undo — a public holiday on 16 Jul","redo":"off","toast":null}
+  Changes first, then a man carried: changes+oil keys=oil-yes
+  Escape on the question: bar+changes keys=oilbar-answer
+  keys elsewhere, Escape: bar keys=histBtn
+  Escape: bar keys=histBtn
+
+=== E20-logic · w3 lib v1 · 2026-12-22T22:57:22.430Z
+
+=== E19-users-D · w3 lib v1 · 2026-12-22T22:57:22.438Z
+
+=== E19-disp-D · w3 lib v1 · 2026-12-22T22:57:22.451Z
+
+=== E20-med · w3 lib v1 · 2026-12-22T22:57:22.475Z
+  unrelated write: 
+  medical: [] keys=BODY lit=0 page=inputs ["B#medCalBtn[]as of 13 Jul","B#medNew[]+ Medical","B#[]GritCATT C13–17 Jul","B#[]VectorCOML13 Jul","B#[]QuillIWOML6–9 Jul","B#[]ZenithC20 Jun2"]
+  dates: [medical dates] keys=medCalBtn lit=0 page=inputs
+  press: COVERED by med-cal-scrim at #sqnMenuBtn
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  squadron list: [] keys=BODY lit=0 page=inputs
+  dates then list · Escape 1: [] keys=BODY lit=0 page=inputs
+  dates then list · Escape 2: [] keys=BODY lit=0 page=inputs
+  press: COVERED by med-cal-scrim at #topnav a[data-page="inputs"]
+  the Inputs tab pressed again: [] keys=BODY lit=0 page=inputs
+  colours ["rgb(242, 140, 40)","rgb(212, 175, 55)"]
+  filter: [logic filter] keys=lgmi on lit=0 page=logic
+  Filter: [filter] keys=accFilter
+   gear not here: ["B#sqnMenuBtn[]Squadron 142 — pick a squadron","A#[]Edit Schedule","A#[]View-only Sched","A#[]Inputs","A#[]Quals","A#[]Logic","A#[]Leave War","A#[]Tracker","A#[]Help","A#[]Admin","B#undoBtn[]Undo","B#redoBtn[]Redo","B#fastSync[]Sync · slow","B#notifyBell[]Notifications","B#insightBtn[]Insights","B#logout[]Logout","B#roleBadge[]Saber · Admin","B#inMemberMode[]Inputs","B#inSansMode[]SANS","B#inMedBtn …
+  slid: [colour row display-row-149] keys=display-hue ["rgb(242, 140, 40)","rgb(168, 137, 230)"]
+  another tab: [] keys=on lit=0 page=inputs
+  then a row: [person row + give-access form] keys=BODY
+   its boxes ["I#accGiveName[]name@mail","S#accGiveRole[]Role","B#[]None","B#[]View","B#[]Plan","B#accGive[]Give sign-in","B#accEdArchive[]Archive","B#accEdDel[]Delete","B#accEdCancel[]Cancel"]
+  saved nothing? true Undo — a day title on the calendar
+  Escape: [] keys=acc-main acc-tap
+  Escape: [] keys=acc-main acc-tap
+  Escape, keys on the slider: [] keys=dsp-rowbtn ["rgb(242, 140, 40)","rgb(212, 175, 55)"] []
+  Calendar: [Calendar] keys=in-gear lit=0 page=inputs
+  a row, then Filter: [person row + give-access form + filter] keys=accFilter
+  hidden filter · Escape 1: [] keys=in-gear lit=0 page=inputs
+  Escape: [person row + give-access form] keys=accFilter
+  keys carried by Tab: [colour row display-row-149] keys=display-save
+  Escape: [] keys=accFilter
+  RECORD back on Logic: [] keys=on lit=0 page=logic
+  Escape: [] keys=dsp-rowbtn ["rgb(242, 140, 40)","rgb(212, 175, 55)"]
+  back on Logic · Escape 1: [] keys=on lit=0 page=logic
+  keys on another button (Users): [colour row display-row-149] keys=adm-cat
+  filter by the keys: [logic filter] keys=lgmi on lit=0 page=logic
+  another tab by the keys: [] keys=on lit=0 page=inputs
+  Escape: [] keys=dsp-rowbtn ["rgb(242, 140, 40)","rgb(212, 175, 55)"] saved []
+  by the keys · Escape 1: [] keys=in-gear lit=0 page=inputs
+  a row, then the Calendar: [Calendar] keys=on {"a":true,"b":false}
+  back: [] keys=on lit=0 page=logic
+  Escape: [] keys=on
+  back · Escape 1: [] keys=on lit=0 page=logic
+  Escape: [] keys=on
+  press: COVERED by days-num at {"css":"button.adm-cat","re":"^Display"}
+  press: NOT DRAWN [data-testid="display-row-149"] .dsp-rowbtn
+  Calendar first, then the row: [Calendar] keys=win-days
+  Escape: [] keys=BODY
+  press: NOT DRAWN [data-testid="display-row-149"] .dsp-rowbtn
+ERR TypeError: Cannot read properties of null (reading 'x')
+  Calendar, then the filter: [logic filter + Calendar] keys=lgmi on lit=0 page=logic
+  newest first · Escape 1: [Calendar] keys=lgFilterBtn lit=0 page=logic
+  newest first · Escape 2: [] keys=lgFilterBtn lit=0 page=logic
+  Filter, then the Calendar: [Calendar] keys=on {"area":"584x468","front":"[data-testid=\"win-days\"]"}
+  Escape: [] keys=on
+  saved nothing? true Undo — a day title on the calendar
+  Escape: [] keys=on
+  press: COVERED by days-top at {"css":".acc-row .acc-tap","re":"^Cinch"}
+  the Calendar, then a row: [Calendar] keys=win-days
+  Escape: [] keys=BODY
+  Escape: [] keys=BODY saved []
+
+=== E20-hl2 · w3 lib v1 · 2026-12-22T22:57:55.112Z
+
+=== E20-hl · w3 lib v1 · 2026-12-22T22:57:55.115Z
+
+=== E20-pick · w3 lib v1 · 2026-12-22T22:57:55.120Z
+
+=== E20-med2 · w3 lib v1 · 2026-12-22T22:57:55.125Z
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  highlight list: [highlight list] keys=sc-hl lit=1 page=inputs
+  then its settings: [SANS settings] keys=win-sansset lit=0 page=inputs
+  Calendar up: [Calendar] keys=sc-gear lit=0 page=inputs
+  list, settings · Escape 1: [] keys=sc-gear lit=0 page=inputs
+  Calendar, medical: [Calendar] keys=BODY lit=0 page=inputs
+  press: NOT DRAWN #icPopAdd
+  list, settings · Escape 2: [] keys=sc-gear lit=0 page=inputs
+  then the dates: [medical dates + Calendar] keys=medCalBtn lit=0 page=inputs
+  then the list: [highlight list + Calendar] keys=sc-hl lit=1 page=inputs
+  newest first · Escape 1: [Calendar] keys=sc-hl lit=0 page=inputs
+  newest first · Escape 1: [Calendar] keys=medCalBtn lit=0 page=inputs
+  settings, then the list: [highlight list + SANS settings] keys=sc-hl lit=1 page=inputs
+  settings, list · Escape 1: [SANS settings] keys=sc-hl lit=0 page=inputs
+  settings, list · Escape 2: [] keys=sc-hl lit=0 page=inputs
+  the Calendar dragged over dates: [medical dates + Calendar] keys=med-cal-d lit=0 page=inputs {"area":"292x114","front":".med-cal"}
+  the Calendar dragged over highlight: [Calendar] keys=sc-hl lit=0 page=inputs {"a":true,"b":false}
+  men ["No highlight","BoltC","JesterB","KrakenD","MarlinA","OtterD","PixelD","RebelB"]
+  Calendar over the dates · Escape 1: [Calendar] keys=BODY lit=0 page=inputs
+  Calendar over the list · Escape 1: [] keys=sc-hl lit=0 page=inputs
+  Calendar over the dates · Escape 2: [] keys=BODY lit=0 page=inputs
+  Calendar over the list · Escape 2: [] keys=sc-hl lit=0 page=inputs
+  a man highlighted: [] keys=in-cal lit=1 page=inputs Bolt abtn sc-hl lit
+  a man left on · Escape 1: [] keys=in-cal lit=1 page=inputs
+  button now Bolt abtn sc-hl lit
+  button now Bolt abtn sc-hl lit
+  saved nothing? true Undo — a day title on the calendar
+  saved nothing? true Undo — a day title on the calendar
+  nothing open but the highlight · Escape 1: [] keys=in-cal lit=1 page=inputs
+  button now Bolt abtn sc-hl lit
+  saved nothing? true Undo — a day title on the calendar
+ERR locator.selectOption: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#inpEditType')[22m
+
+
+=== E19-give-D · w3 lib v1 · 2026-12-22T22:58:38.682Z
+
+=== E19-ask-D · w3 lib v1 · 2026-12-22T22:58:38.688Z
+
+=== E19-sq-D · w3 lib v1 · 2026-12-22T22:58:38.689Z
+
+=== E19-phone-P · w3 lib v1 · 2026-12-22T22:58:38.696Z
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  (off screen, scrolled to) {"css":".acc-row .acc-tap","re":"^Hunter"}
+   ["B#[]UsersSign-in and roster›","B#[]People 61","B#[]From other squadrons 0","B#[]SquadronsPlaces›","B#[]Squadron configDuty, day & wav","B#[]DataStorage & cleanup›","B#[]DisplaySquadron colours›","B#[]142Home base · 60 people","B#[]149Home base · 10 people","B#sqNew[]+ New squadron","B#[]Home base142 · 149 · <place> · G"]
+  people ["Ace no sign-in · Pilot · CAT A","Anvil no sign-in · Pilot · CAT IP","Basher no sign-in · WSO · CAT IW","Blade no sign-in · Pilot · CAT IP","Bolt no sign-in · Pilot · CAT C","Cinch no sign-in · Pilot · CAT IP","Cinder no sign-in · WSO · CAT B","Cobra no sign-in · Pilot · CAT IP","Comet no sign-in · Pilot · CAT IP","Cotter no sign-in · Personnel","Cutter no sign-in · WSO · CAT C","Dash no sign-in · WSO · CAT …
+  a person with no sign-in: Anvil ["I#accGiveName[]name@mail","S#accGiveRole[]Role","B#[]None","B#[]View","B#[]Plan","B#accGive[]Give sign-in","B#accEdArchive[]Archive","B#accEdDel[]Delete","B#accEdCancel[]Cancel"]
+  a squadron row: [squadron row] keys=acc-main acc-tap
+  boxes ["I#accEdName[]name@mail","S#accEdRole[]Role","B#[]None","B#[]View","B#[]Plan","B#accEdSave[]Save","B#accEdOnOff[]Suspend","B#accEdArchive[]Archive","B#accEdDel[]Delete","B#accEdCancel[]Cancel"]
+  roles ["main","admin*","master"]
+  one box changed: [person row] keys=BODY
+  RECORD Give access pressed: [person row + give-access form] keys=accGive ["I#accGiveName[]name@mail","S#accGiveRole[]Role","B#[]None","B#[]View","B#[]Plan","B#accGive[]Give sign-in","B#accEdArchive[]Archive","B#accEdDel[]Delete","B#accEdCancel[]Cancel"] Type the sign-in name (the defence mail address)
+  the list over it: [squadron row + squadron list] keys=sqnMenuBtn
+  Escape: [squadron row] keys=sqnMenuBtn
+  Escape: [] keys=acc-main acc-tap
+  Escape: [] keys=acc-main acc-tap saved []
+  Escape: [] keys=sqnMenuBtn
+  Filter: [filter] keys=accFilter
+  (off screen, scrolled to) {"css":".acc-row .acc-tap","re":"^Hunter"}
+  a place row: [place row] keys=acc-main acc-tap
+  Escape: [] keys=acc-main acc-tap saved []
+  two boxes changed: [person row] keys=accEdName ["main","ad2x"]
+  the list over it: [place row + squadron list] keys=sqnMenuBtn
+  a row: [person row] keys=BODY
+  Escape: [place row] keys=sqnMenuBtn
+  Escape: [person row + QUESTION] keys=discard-stay Discard what you typed? Hunter Discard Keep editing
+   the card at [845,533,1145,644] the row at [549,485,1153,779]
+  Escape: [] keys=sqnMenuBtn
+  a name typed: [person row + give-access form] keys=accGiveName
+  Undo and Redo keys: [person row + QUESTION] keys=discard-stay ["main","ad2x"]
+  two boxes, its own name tapped: [person row + QUESTION] keys=discard-stay
+   card {"x":187,"y":592.3671875,"l":37,"t":532.5,"w":300,"h":119.734375,"on":true,"meets":true,"top":"askcard ac-below ac-over ac-panel","txt":"Discard what you typed?HunterDiscardKeep editing","n":1}
+  Escape: [] keys=acc-main acc-tap
+  a squadron row, then a place row: [place row] keys=acc-main acc-tap
+  Keep editing: [person row] keys=accEdName ad2x
+  Escape: [] keys=acc-main acc-tap
+  Tab three times: [person row + QUESTION] keys=discard-go
+  Escape: [] keys=acc-main acc-tap
+  Cancel: [] keys=BODY
+  Discard, double tapped: [] keys=BODY
+  Escape on the question: [person row] keys=accEdName ["main","ad2x"]
+  Filter tapped again: [filter] keys=accFilter
+  (off screen, scrolled to) {"css":"button.adm-back,.adm-back"}
+  Keep editing, double tapped: [person row] keys=accEdName ["main","ad2x"]
+  its own name pressed: [person row + QUESTION] keys=discard-stay ["main","ad2x"]
+  (off screen, scrolled to) {"css":".acc-row .acc-tap","re":"^Cinch"}
+  a colour row: [colour row display-row-149] keys=dsp-rowbtn
+  the Calendar over it: [Calendar] keys=on
+  another row pressed: [person row + QUESTION] keys=discard-stay ["main","ad2x"]
+  Escape: [] keys=on
+  tapped again: [] keys=dsp-rowbtn
+  Escape: [] keys=on
+  its Cancel: [] keys=acc-main acc-tap
+  saved []
+  a squadron row, then the Calendar: [Calendar] keys=on
+  Escape: [] keys=on
+  a squadron row: [squadron row] keys=acc-main acc-tap
+  Escape: [] keys=on
+  the list over it: [squadron row + squadron list] keys=sqnMenuBtn
+  the squadron list over it: [person row + squadron list] keys=sqnMenuBtn
+  Escape: [person row] keys=sqnMenuBtn
+  a tap outside: [squadron row + squadron list] keys=BODY saved []
+  press: NOT DRAWN #inGear
+  press: NOT DRAWN [data-testid="iset-days"]
+  went to Inputs with two boxes changed and opened the Calendar: [person row + QUESTION] keys=discard-stay
+  back on Admin: [person row] keys=on ["main","ad2x"]
+  press: NOT DRAWN {"css":".sq-places button,#sqPlaces","n":0}
+  press: NOT DRAWN {"css":"[data-place] .acc-tap,[data-place] .acc-main","n":0}
+  the Calendar, then a place row: [Calendar] keys=on
+  Escape: [] keys=on
+  Discard, double tapped: [] keys=acc-main acc-tap
+  Escape: [] keys=on saved []
+  press: NOT DRAWN {"css":".sq-places button,#sqPlaces","n":0}
+  press: NOT DRAWN {"css":"[data-place] .acc-tap,[data-place] .acc-main","n":0}
+  press: NOT DRAWN #sqNew
+  + New squadron: [] keys=on
+  press: NOT DRAWN #sqNewNum
+  number typed, Escape: [] keys=on
+  saved []
+  after a reload saved []
+
+=== E18d-view-D · w3 lib v1 · 2026-12-22T22:59:10.914Z
+
+=== E18d-pop2-D · w3 lib v1 · 2026-12-22T22:59:10.914Z
+
+=== E18d-trk-D · w3 lib v1 · 2026-12-22T22:59:10.917Z
+
+=== E18d-pop-D · w3 lib v1 · 2026-12-22T22:59:10.930Z
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  question: [doc+window] rmk=Fever keys=airpop-box upconf-box page=inputs ["B#[]Close","B#[docconf-nodoc]No document","B#[docconf-upload]Upload"]
+  the pop-up on the schedule: [window] rmk=Bug keys=airpop-box inpedbox page=editsched
+  Hex after the credit ["Hex C −2 LL","Hex C 1 + 1 +1 carried in opening figure 1 left"]
+  its controls ["B#inpEditClose[]Close","S#inpEditPerson[]Person","S#inpEditType[]Type","B#[]All day","B#[]AM","B#[]PM","B#[]Custom","B#[]Document","I#inpEditRmk[]Remarks","I#inpEditTill[]on","B#inpEditDel[]Delete","B#inpEditCancel[]Cancel","B#inpEditSave[]Save"]
+  row ["imrjy27jckwxah0CPTallyOFPM","imrjy27jc9mt3qjOML","imrjy27jcetamqpATT C","imrjy27jciiqswoZuluOF/O/Aall day","imrjy27jc161dbjRebelBFall day","imrjy27jcm618mfLL","imrjy27jcyzygx5OIL","imrjy27jcetamqpATT C","imrjy27jclckazbScribeDOAM","imrjy27jc07fwbtZenithCFall day","imrjy27jcu300o6CPKrakenDFall day","imrjy2csq18ejl0OML","imrjy27jc9ohlx6OL","imrjy27jcetamqpATT C","imrjy27jc1i8wu6OD","imrjy27l9hvpy7qOIL","imrjy27 …
+  press: NOT DRAWN #eWeek [data-inpedit="imrjy27jckwxah0CPTallyOFPM,imrjy27jc9mt3qjOML,imrjy27jcetamqpATT C,imrjy27jciiqswoZuluOF/O/Aall day,imrjy27jc161dbjRebelBFall day,imrjy27jcm618mfLL,imrjy27jcyzygx5OIL,imrjy27jcetamqpATT C,imrjy27jclckazbScribeDOAM,imrjy27jc07fwbtZenithCFall day,imrjy27jcu300o6CPKrakenDFall day,imrjy2csq18ejl0OML,imrjy27jc9ohlx6OL,imrjy27jcetamqpATT C,imrjy27jc1i8wu6OD,imrjy27l9hvpy7qOIL,imrjy2 …
+  the pop-up: [] rmk=undefined keys=on page=editsched
+ERR page.waitForEvent: Timeout 6000ms exceeded while waiting for event "filechooser"
+=========================== logs ===========================
+waiting for event "filechooser"
+============================================================
+ERR locator.selectOption: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#inpEditType')[22m
+[2m    - locator resolved to <select id="inpEditType" aria-label="Type">…</select>[22m
+[2m  - attempting select option action[22m
+[2m    2 × waiting for element to be visible and enabled[22m
+[2m      - did not find some options[22m
+[2m    - retrying select option action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible and enabled[22m
+[2m      - did not find some options[22m
+[2m    - retrying select option action[22m
+[2m      - waiting 100ms[22
+ERR locator.selectOption: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#inpEditType')[22m
+
+
+=== E18d-up-P · w3 lib v1 · 2026-12-22T22:59:58.479Z
+  unrelated write: 
+  summary: [upchit+window] rmk= keys=airpop-box upconf-box page=inputs Upchit — Vector, Jul 15 ✕ SAVING THIS UPCHIT WILL Close the pending medical-down period — no current entry needs shortening. Fit for full duty from Jul 15. Cancel Save upchit
+  its cross: [window] rmk= keys=inpEditSave page=inputs []
+  answered: [] rmk=undefined keys=in-cal page=inputs ["Upchit Jul 15 oil=null rmk= files=0"]
+
+=== E19b-sq-D · w3 lib v1 · 2026-12-22T23:02:15.845Z
+
+=== E19b-disp-D · w3 lib v1 · 2026-12-22T23:02:15.850Z
+
+=== E19b-give-D · w3 lib v1 · 2026-12-22T23:02:15.850Z
+
+=== E19b-users-D · w3 lib v1 · 2026-12-22T23:02:15.913Z
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  Calendar, then a row: [person row + Calendar] keys=BODY
+  row newest · Escape 1: [Calendar] keys=acc-main acc-tap
+  the Calendar dragged over the person row: [person row + Calendar] keys=BODY {"area":"584x163","front":"[data-testid=\"win-days\"]"}
+  Calendar over it · Escape 1: [person row] keys=BODY
+  Calendar, then a squadron row: [squadron row + Calendar] keys=acc-main acc-tap
+  Calendar over it · Escape 2: [] keys=acc-main acc-tap
+  Calendar, then the row slid: [colour row + Calendar] keys=display-hue
+  row newest · Escape 1: [Calendar] keys=acc-main acc-tap
+  row newest · Escape 1: [Calendar] keys=dsp-rowbtn
+  the Calendar dragged over the squadron row: [squadron row + Calendar] keys=acc-main acc-tap {"area":"54x28","front":"[data-testid=\"win-days\"]"}
+  Calendar over it · Escape 1: [squadron row] keys=acc-main acc-tap
+  the Calendar dragged over the colour row: [colour row + Calendar] keys=display-hue {"area":"224x198","front":"[data-testid=\"win-days\"]"}
+  Calendar over it · Escape 2: [] keys=acc-main acc-tap
+  Calendar over it · Escape 1: [colour row] keys=display-hue
+  Calendar over it · Escape 2: [] keys=dsp-rowbtn
+  colours ["rgb(242, 140, 40)","rgb(212, 175, 55)"] []
+  Calendar, then Filter: [filter + Calendar] keys=accFilter
+  the squadron list over it: [colour row + squadron list] keys=sqnMenuBtn
+  Filter newest · Escape 1: [Calendar] keys=accFilter
+  list · Escape 1: [colour row] keys=sqnMenuBtn
+  list · Escape 2: [] keys=dsp-rowbtn
+  the Calendar dragged over the filter: [Calendar] keys=accFilter {"area":"583x468","front":"[data-testid=\"win-days\"]"}
+  Calendar over Filter · Escape 1: [] keys=accFilter
+  Calendar over Filter · Escape 2: [] keys=accFilter
+  Calendar, then a place row: [place row + Calendar] keys=acc-main acc-tap
+  place newest · Escape 1: [Calendar] keys=acc-main acc-tap
+  Save: [colour row] keys=display-hue ["rgb(242, 140, 40)","rgb(168, 137, 230)"] ["settings/sqncol:stiff: ∅ → {\"u149\":\"#A889E6\"}"] Undo — a day title on the calendar
+  after Save · Escape 1: [] keys=dsp-rowbtn
+  the Calendar dragged over the place row: [place row + Calendar] keys=acc-main acc-tap {"area":"54x28","front":"[data-testid=\"win-days\"]"}
+  Calendar over it · Escape 1: [place row] keys=acc-main acc-tap
+  Calendar over it · Escape 2: [] keys=acc-main acc-tap
+  a place name typed: [place row] keys=plName
+  one box typed · Escape 1: [] keys=acc-main acc-tap
+  + New squadron: [new squadron form] keys=sqNewNum []
+  number typed · Escape 1: [] keys=sqNew
+  end [] keys=sqNew []
+  after a reload ["rgb(242, 140, 40)","rgb(168, 137, 230)"] ["settings/sqncol:stiff: ∅ → {\"u149\":\"#A889E6\"}"]
+  the Calendar dragged over the typed row: [person row + Calendar] keys=accEdName {"area":"584x188","front":"[data-testid=\"win-days\"]"}
+  typed row under the Calendar · Escape 1: [person row] keys=accEdName
+  typed row under the Calendar · Escape 2: [person row + QUESTION] keys=discard-stay
+  boxes main ad2x
+  two boxes typed · Escape 1: [new squadron form] keys=sqNewAdmin
+   null
+  end [new squadron form] keys=sqNewAdmin []
+  Discard double tapped: [] keys=acc-main acc-tap []
+ERR locator.selectOption: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#accGiveRole')[22m
+[2m    - locator resolved to <select id="accGiveRole" aria-label="Role">…</select>[22m
+[2m  - attempting select option action[22m
+[2m    2 × waiting for element to be visible and enabled[22m
+[2m      - option being selected is not enabled[22m
+[2m    - retrying select option action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible and enabled[22m
+[2m      - option being selected is not enabled[22m
+[2m    - retrying select option action[22m
+[2m   
+
+=== E20b-hl · w3 lib v1 · 2026-12-22T23:02:57.597Z
+
+=== E20b-med · w3 lib v1 · 2026-12-22T23:02:57.597Z
+
+=== E20b-med2 · w3 lib v1 · 2026-12-22T23:02:57.597Z
+
+=== E20b-pick · w3 lib v1 · 2026-12-22T23:02:57.602Z
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  dates; back-Tabs to the squadron button 17
+  Tab to the gear 13
+  list still open: [highlight list] keys=sc-gear
+  the squadron list by the keys: [medical dates + squadron list] keys=sb-moreitem sqm-row {"overlap":"none","A":[25,98,283,136],"B":[12,183,352,414]}
+  settings by the keys: [highlight list + SANS settings] keys=win-sansset {"area":"246x420","front":"[data-testid=\"win-sansset\"]"}
+  dates, then list · Escape 1: [medical dates] keys=sqnMenuBtn
+  list, settings · Escape 1: [highlight list] keys=sc-gear
+   ["B#[win-inputedit-x]Close New input · Jul 21","B#[pp-several]Several people","B#[]ALL AVAIL","B#[]ALL","B#[pp-all-pilots]All","B#[]Ace","B#[]Anvil","B#[]Blade","B#[]Cinch","B#[]Cobra","B#[]Comet","B#[]Diesel","B#[]Drifter","B#[]Forge","B#[]Gambit","B#[]Havoc","B#[]Hunter","B#[]Nomad","B#[]Outlaw","B#[]Piston","B#[]Ranger","B#[]Reaper","B#[]Recon","B#[]Ridge","B#[]Saber","B#[]Saint","B#[]Sidewinder","B#[]Talisman" …
+  dates, then list · Escape 2: [] keys=sqnMenuBtn
+  list, settings · Escape 2: [] keys=sc-hl
+  picker: [input window + day window] keys=pp-several ["win-inputsday","win-inputedit"]
+  Tab to the page gear 50
+  still open: ["win-inputsday","win-inputedit"]
+  saved nothing? true
+  try "slow": the press meets med-cal-scrim; the Calendar moved 0 px; [medical dates + Calendar] keys=med-cal-scrim
+  Tab to its Calendar button ["win-sansset-x✕","sset-daysCalendar…","sset-mode-daysDays before","sset-mode-wdA weekday","sset-cancelCancel","sset-saveSave"]
+  saved nothing? true
+  the Calendar by the keys: [highlight list + SANS settings + Calendar] keys=win-days {"overlap":"none","A":[132,96,1012,698],"B":[1178,119,1428,539]}
+  try "corner": the press meets med-cal-grid; the Calendar moved 0 px; [medical dates + Calendar] keys=BODY
+  dragged across the list: [SANS settings + Calendar] keys=win-days {"a":true,"b":false}
+  try "its foot": the press meets med-cal-scrim; the Calendar moved 0 px; [Calendar] keys=BODY
+  Calendar over the list · Escape 1: [SANS settings] keys=sset-days
+  Tabs into the Calendar 44
+  Calendar over the list · Escape 2: [] keys=sc-gear
+  keys in the Calendar: [medical dates + Calendar] keys=days-tab-month {"area":"292x114","front":".med-cal"}
+  Calendar over the list · Escape 3: [] keys=sc-gear
+  keys in the Calendar · Escape 1: [Calendar] keys=days-tab-month
+  saved nothing? true
+  keys in the Calendar · Escape 2: [] keys=BODY
+  saved nothing? true
+
+=== E18e-trk · w3 lib v1 · 2026-12-22T23:03:15.130Z
+
+=== E18e-oil · w3 lib v1 · 2026-12-22T23:03:15.130Z
+
+=== E18e-med · w3 lib v1 · 2026-12-22T23:03:15.135Z
+
+=== E18e-view · w3 lib v1 · 2026-12-22T23:03:15.137Z
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+   ["B#[]Close","B#[oil-yes]Yes: credit FO","B#[oil-no]No OIL","B#[oilconf-cancel]Back","B#[oilconf-save]Add"]
+  filed [] rmk=undefined keys=in-cal
+  filed [] rmk=undefined keys=icPopAdd
+  its row on the schedule: false
+  its row on the schedule: false
+   ["<select data-sign=\"cur\" data-signday=\"0\" aria-label=\"CUR CK — Monday\"><option value=\"\">— name —</option><option value=\"dj\">Ace</option><option value=\"shaft\">Anvil</option><option value=\"glass\">Basher<","<select data-sign=\"sked\" data-signday=\"0\" aria-label=\"SKED CK — Monday\"><option value=\"\">— name —</option><option value=\"shaft\">Anvil</option><option value=\"glass\">Basher</option><option …
+  its row on the schedule: true
+  Upload pressed: [window] rmk=Fever keys=inpEditSave chooser false ["B#sqnMenuBtn[]Squadron 142 — pick a squadron","A#[]Edit Schedule","A#[]View-only Sched","A#[]Inputs","A#[]Quals","A#[]Logic","A#[]Leave War","A#[]Tracker","A#[]Help","A#[]Admin","B#undoBtn[]Undo","B#redoBtn[]Redo","B#fastSync[]Sync · slow","B#notifyBell[]Notifications","B#insightBtn[]Insights","B#logout[]Logout","B#roleBadge[]Saber · Admin","B#inMe …
+  win-inputedit ["B#[win-inputedit-x]Close New input · Jul 28","S#inpEditPerson[]Person","B#inTypeHelp[]?","S#inpEditType[]Type","B#[]All day","B#[]AM","B#[]PM","B#[]Custom","B#[]Document","I#inpEditRmk[]Remarks","I#inpEditTill[]on","B#[inpEdCal-title]July 2026 — choose the month a","B#[inpEdCal-today]Go to today","B#[inpEdCal-prev]Previous month","B#[inpEdCal-next]Next month","B#[inpEdCal-day-2026-07-01]Wed 1 Jul 20 …
+  the pop-up: [window] rmk=Flu keys=airpop-box inpedbox ["HL","OML*","ATT C","ATT B"]
+  Monday 20 Jul, Hex: ["Hex C −2 LL","Hex C 1 + 1 +1 carried in opening figure 1 left"]
+  Save: [] rmk=undefined keys=BODY ["ATT B Jul 15 oil=null rmk=Changed"]
+  end: [] rmk=undefined keys=BODY ["ATT B Jul 15 oil=null rmk=Changed"]
+
+=== E19-phone-P · w3 lib v1 · 2026-12-22T23:03:36.242Z
+
+=== E19-sq-D · w3 lib v1 · 2026-12-22T23:03:36.243Z
+
+=== E19b-phone-P · w3 lib v1 · 2026-12-22T23:03:36.252Z
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+   ["B#[]UsersSign-in and roster›","B#[]People 61","B#[]From other squadrons 0","B#[]SquadronsPlaces›","B#[]Squadron configDuty, day & wav","B#[]DataStorage & cleanup›","B#[]DisplaySquadron colours›","B#[]142Home base · 60 people","B#[]149Home base · 10 people","B#sqNew[]+ New squadron","B#[]Home base142 · 149 · <place> · G"]
+  a squadron row: [squadron row] keys=acc-main acc-tap
+  the list over it: [squadron row + squadron list] keys=sqnMenuBtn
+  a tap outside at 200,820: [squadron list] keys=in-cal ["pointerdown:sqm-dim","pointerup:sqm-dim","click:sqm-dim"]
+  Escape: [squadron row] keys=sqnMenuBtn
+  Escape: [] keys=sqnMenuBtn
+  a tap outside at 200,500: [squadron list] keys=in-cal ["pointerdown:sqm-dim","pointerup:sqm-dim","click:sqm-dim"]
+  Filter: [filter] keys=accFilter
+  (off screen, scrolled to) {"css":".acc-row .acc-tap","re":"^Hunter"}
+  a place row: [place row] keys=acc-main acc-tap
+  the list over it: [place row + squadron list] keys=sqnMenuBtn
+  a tap outside at 330,700: [squadron list] keys=in-cal ["pointerdown:sqm-dim","pointerup:sqm-dim","click:sqm-dim"]
+  a row: [person row] keys=BODY
+  Escape: [place row] keys=sqnMenuBtn
+  Escape: [] keys=sqnMenuBtn
+   [] keys=BODY
+  two boxes, its own name tapped: [person row + QUESTION] keys=discard-stay
+   card {"x":187,"y":592.3671875,"l":37,"t":532.5,"w":300,"h":119.734375,"on":true,"meets":true,"top":"askcard ac-below ac-over ac-panel","txt":"Discard what you typed?HunterDiscardKeep editing","n":1}
+  a squadron row, then a place row: [place row] keys=acc-main acc-tap
+  Keep editing: [person row] keys=accEdName ad2x
+  Escape: [] keys=acc-main acc-tap
+  Escape: [] keys=acc-main acc-tap
+  Cancel: [] keys=BODY
+  Discard, double tapped: [] keys=BODY
+  Filter tapped again: [filter] keys=accFilter
+  (off screen, scrolled to) {"css":"button.adm-back,.adm-back"}
+  a colour row: [colour row display-row-149] keys=dsp-rowbtn
+  tapped again: [] keys=dsp-rowbtn
+  a squadron row, then the Calendar: [Calendar] keys=on
+  Escape: [] keys=on
+  a squadron row: [squadron row] keys=acc-main acc-tap
+  Escape: [] keys=on
+  the list over it: [squadron row + squadron list] keys=sqnMenuBtn
+  a tap outside: [squadron row + squadron list] keys=BODY saved []
+  press: NOT DRAWN {"css":".sq-places button,#sqPlaces","n":0}
+  press: NOT DRAWN {"css":"[data-place] .acc-tap,[data-place] .acc-main","n":0}
+  the Calendar, then a place row: [Calendar] keys=on
+  Escape: [] keys=on
+  Escape: [] keys=on saved []
+  press: NOT DRAWN {"css":".sq-places button,#sqPlaces","n":0}
+  press: NOT DRAWN {"css":"[data-place] .acc-tap,[data-place] .acc-main","n":0}
+  press: NOT DRAWN #sqNew
+  + New squadron: [] keys=on
+  press: NOT DRAWN #sqNewNum
+  number typed, Escape: [] keys=on
+  saved []
+
+=== E07e-chg · w3 lib v1 · 2026-12-22T23:05:10.870Z
+
+=== E19c-new · w3 lib v1 · 2026-12-22T23:05:10.870Z
+
+=== E18f-oil · w3 lib v1 · 2026-12-22T23:05:10.871Z
+
+=== E18f-doc · w3 lib v1 · 2026-12-22T23:05:10.884Z
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  (off screen, scrolled to) #eWeek [data-inpedit="imrjy27hifuy38s"]
+  two boxes 4 [new squadron] rmk=undefined keys=sqNewNum
+  Escape: [question+new squadron] rmk=undefined keys=discard-stay Discard what you typed? New squadron Discard Keep editing
+   card [845,305,300,112]
+  Escape = Keep editing: [new squadron] rmk=undefined keys=sqNewNum 7
+   OMLCVectorCMedical leave 13 Jultill 13 Jul · Save: [] rmk=undefined keys=BODY
+  Discard: [] rmk=undefined keys=sqNew []
+   ATT CCGritCMedically downtill 17 Jul · Save: [] rmk=undefined keys=BODY
+  (off screen, scrolled to) #eWeek [data-inpedit="imrjy27hic7xobn"]
+   LLQuillIWLATELocal leavetill 14 Jul · Save: [] rmk=undefined keys=BODY
+  (off screen, scrolled to) #eWeek [data-inpedit="imrjy27hiqy1in1"]
+   ["B#[]Close","B#[]New to you 0","B#[]All changes 0","B#[]Week","B#[]Mon","B#[]Tue","B#[]Wed","B#[]Thu","B#[]Fri","B#[]Sat","B#[]Sun","B#[]Item","B#[]Who","B#[]✓ Mark all as seen"]
+  Changes, week of 20 Jul: 
+  all: 
+   ATT CGritCMedically downtill 17 Jul · Save: [] rmk=undefined keys=ntx inpedit
+  (off screen, scrolled to) #eWeek [data-inpedit="imrjy27hjm1r862"]
+   holiday saved {"page":"inputs","wins":["win-days:⠿Calendaradmins only✕MonthHolidaysHolida","win-oilday:⠿OIL — Thu 16 JulPublic holiday · Harves"],"focus":"win-oilday<DIV","undo":"Undo — a public holiday on 16 Jul","redo":"off","toast":null}
+   ScribeDOAMZenithCFall dayCPKrakenDFall day · Save: [] rmk=undefined keys=BODY
+  saved ["LL Jul 14 oil=null rmk=Typed here","ATT C Jul 13 oil=null rmk=Typed here","SANS Availability Jul 15 oil=null rmk=Typed here","OML Jul 13 oil=null rmk=Typed here"]
+  doors ["CPTallyOFPM","OMLCVectorCMedical leave 13 Jultill 13 Jul","ATT CCGritCMedically downtill 17 Jul","ZuluOF/O/Aall dayRebelBFall day","ZuluOF/O/Aall dayRebelBFall day","LLQuillIWLATELocal leavetill 14 Jul","OILWispCLATEOIL — CO approved, post-detachmenttill 14 Jul","ATT CGritCMedically downtill 17 Jul","ScribeDOAMZenithCFall dayCPKrakenDFall day","ScribeDOAMZenithCFall dayCPKrakenDFall day","ScribeDOAMZenithCF …
+
+=== E19c-give · w3 lib v1 · 2026-12-22T23:05:35.196Z
+
+=== E19c-list · w3 lib v1 · 2026-12-22T23:05:35.207Z
+
+=== E20c-hl · w3 lib v1 · 2026-12-22T23:05:35.211Z
+
+=== E20c-pick · w3 lib v1 · 2026-12-22T23:05:35.214Z
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  unrelated write: 
+  a tap on the dimmed page at 200,820: [squadron list] rmk=undefined keys=in-cal
+  1100 wide, list then settings then the Calendar, all by the keys: [Calendar+highlight+settings] rmk=undefined keys=win-days {"area":"50x420","front":"[data-testid=\"win-days\"]"}
+  Escape 1: [highlight+settings] rmk=undefined keys=sset-days
+  a tap on the dimmed page at 200,500: [squadron list] rmk=undefined keys=in-cal
+  roles free ["admin"]
+  two changed [person row] rmk=undefined keys=accGiveName
+  Escape 2: [highlight] rmk=undefined keys=sc-gear
+  its own button: [] rmk=undefined keys=sqnMenuBtn
+  Escape 3: [] rmk=undefined keys=sc-hl
+  Escape: [question+person row] rmk=undefined keys=discard-stay Discard what you typed? Anvil Discard Keep editing
+  Escape 4: [] rmk=undefined keys=sc-hl
+  Keep editing: [person row] rmk=undefined keys=accGiveName demo1
+  the gear with the picker open: [window+day] rmk=Words keys=win-inputsset
+  Discard: [] rmk=undefined keys=acc-main acc-tap []
+  the Calendar dragged across the people picker: [window+day+Calendar] rmk=Words keys=in-gear {"area":"430x602","front":"[data-testid=\"win-days\"]"}
+  Escape 1: [window+day] rmk=Words keys=in-gear ["Several peop","BladeIP","SaberIP","HexC","21"]
+  Escape 2: [small+window+day] rmk=Words keys=inped-escask-stay ["Several peop","BladeIP","SaberIP","HexC","21"]
+  Escape 3: [window+day] rmk=Words keys=in-cal ["Several peop","BladeIP","SaberIP","HexC","21"]
+  saved []
+  RECORD Give sign-in with a name typed: [] rmk=undefined keys=BODY Anvil can sign in now undo: Undo — giving a sign-in ["B#sqnMenuBtn[]Squadron 142 — pick a squadron","A#[]Edit Schedule","A#[]View-only Sched","A#[]Inputs","A#[]Quals","A#[]Logic","A#[]Leave War","A#[]Tracker","A#[]Help","A#[]Admin","B#undoBtn[]Undo","B#redoBtn[]Redo","B#fastSync[]Sync · slow","B#notifyBell[]Notifications","B#insightBtn[]Insights","B# …
+  Escape: [] rmk=undefined keys=BODY
+
+=== E18f-oil · w3 lib v1 · 2026-12-22T23:06:00.109Z
+  unrelated write: 
+   holiday saved {"page":"inputs","wins":["win-days:⠿Calendaradmins only✕MonthHolidaysHolida","win-oilday:⠿OIL — Thu 16 JulPublic holiday · Harves"],"focus":"win-oilday<DIV","undo":"Undo — a public holiday on 16 Jul","redo":"off","toast":null}
+  doors ["CPTallyOFPM","OMLCVectorCMedical leave 13 Jultill 13 Jul","ATT CCGritCMedically downtill 17 Jul","ZuluOF/O/Aall dayRebelBFall day","ZuluOF/O/Aall dayRebelBFall day","LLQuillIWLATELocal leavetill 14 Jul","OILWispCLATEOIL — CO approved, post-detachmenttill 14 Jul","ATT CGritCMedically downtill 17 Jul","ScribeDOAMZenithCFall dayCPKrakenDFall day","ScribeDOAMZenithCFall dayCPKrakenDFall day","ScribeDOAMZenithCF …
+  (off screen, scrolled to) #eWeek [data-inpedit="imrjy278ljtvdqd"]
+  opened ODCNomadCOverseas duty — exercise, off islandtill 17 JulReje [window] rmk=Overseas duty — exercise, off island keys=airpop-box inpedbox
+  Save: [oil+window] rmk=Typed here keys=oil-yes
+  oil: "OIL: Nomad, OD ✕ This input falls on Thu 16 Jul, a non-working day (weekend/PH). Does it deserve FO, a full day of OIL? Yes: credit FO No OIL Back Save" [oil+window] rmk=Typed here keys=oil-yes {"area":"440x194","front":"[data-testid=\"oilconf\"] .airpop-box"}
+   Escape: [window] rmk=Typed here keys=inpEditSave []
+   its shade: [window] rmk=Typed here keys=inpEditSave []
+   its cross: [window] rmk=Typed here keys=inpEditSave []
+  answered: [] rmk=undefined keys=BODY ["OD Jul 15 oil={\"2026-07-16\":1} rmk=Typed here"]
+
+=== E07e-chg · w3 lib v1 · 2026-12-22T23:06:40.033Z
+  unrelated write: 
+   ["B#[]Close","B#[]New to you 0","B#[]All changes 0","B#[]Week","B#[]Mon","B#[]Tue","B#[]Wed","B#[]Thu","B#[]Fri","B#[]Sat","B#[]Sun","B#[]Item","B#[]Who","B#[]✓ Mark all as seen"]
+  Changes, week of 20 Jul: ⠿ Changes · week of 20/7 1 change this week ✕ New to you 0 All changes 1 Week Mon Tue Wed Thu Fri Sat Sun GROUP BY Item Who Nothing new to you this week. ✓ Mark all as seen
+  all: ⠿ Changes · week of 20/7 1 change this week ✕ New to you 0 All changes 1 Week Mon Tue Wed Thu Fri Sat Sun GROUP BY Item Who Tue · Input · Ranger · LL Saber · 14/7 09:00 LL added · 21 Jul Tap a change to go to it — the window stays open.
