@@ -493,7 +493,7 @@ export function InputsPage() {
      row.oil alone — one batch, one undo step. The sync pass reads the new
      answers off the notify like any other write. */
   const reviseOil = (r: any) => {
-    const g = oilGate(draftOf(r), r, true)
+    const g = oilGate(draftOf(r), r, idsOf(r).map(String), { force: true })
     if (g.kind !== 'ask') return
     setOilConf({
       ...g,

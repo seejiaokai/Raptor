@@ -410,7 +410,8 @@ export function InputEditor() {
          (the day stopped asking): the dialog is not left standing open for no reason. */
       const one = OILOWN
       setOilAsk(null)
-      const g = oilGate(draftOf(r), r)
+      /* (the record's own draft and people, handed over plainly: the window's state is still the last window's here) */
+      const g = oilGate(draftOf(r), r, idsOf(r).map(String))
       /* the bell's question to a man about his OWN record inside a shared input he did not file: his answer alone */
       /* (the question is the INPUT's — one answer, given by whoever may change it: owner D762. Nobody in it has an
          answer of his own any more.) */
@@ -813,8 +814,7 @@ export function InputEditor() {
       }
       /* ONE QUESTION, ONE ANSWER, FOR THE INPUT (owner D762): asked of the one record against the new hours. Someone
          ADDED follows the answer the input carries — nothing is asked for him where it is answered (D755 (1)). */
-      const rec = rows[0] || null
-      const g = oilGate({ ...draft, person: rec ? leadOf(rec) : ppl[0] }, rec, false, ppl)
+      const g = askOil()
       if (g.kind === 'refused') return
       if (g.kind === 'ask') { setOilConf(g); return }
       doSave([])
@@ -880,7 +880,7 @@ export function InputEditor() {
        skipped — silently (owner, 28 Aug 26): the OIL ask runs before the
        write, and its decisions ride doSave's batch. Disjoint from the two
        medical branches by type, so at most one sheet ever gates a save. */
-    const g = oilGate(draft, isNew ? null : r)
+    const g = askOil()
     if (g.kind === 'refused') return
     if (g.kind === 'ask') { setOilConf(g); return }
     doSave([])
@@ -1017,6 +1017,15 @@ export function InputEditor() {
   /* the draft as the save hands it on — a new one with the squadron its window files on (saveNow) — so the Person list,
      the save door and the save judge one image (ui/inputedit.tsx draftImage; the fix round of 22 Nov 26) */
   const doorDraft = () => (isNew && draft ? { ...draft, u: pickUnit } : draft)
+  /* THE OIL QUESTION, FOR WHOEVER THIS WINDOW'S SAVE LEAVES, from its Save, "Answer…" and "Change…" alike (chat 507's rows 4
+     and 15). The two buttons handed over nobody, so a man just added or taken out was priced, and asked, by the list as it
+     was saved. `whoFor`, never `ppl`: off the Inputs page the Person box changes the draft alone, and `ppl` still names
+     the man replaced. */
+  const askOil = (opts?: Parameters<typeof oilGate>[3]): ReturnType<typeof oilGate> => {
+    if (!draft) return { kind: 'none' }
+    const who = whoFor()
+    return oilGate({ ...doorDraft(), person: who.includes(String(draft.person)) ? draft.person : who[0] }, isNew ? null : r, who, opts)
+  }
   const offers = draft && !readOnly ? offersFor(isNew ? null : r, doorDraft(), whoFor(), picker && several) : undefined
   /* a save that would change nothing just closes (saveNow, below) — so the door above asks nothing of it */
   const unchangedSave = (): boolean => {
@@ -1328,7 +1337,7 @@ export function InputEditor() {
             <div className="inped-oil">
               <span className="inped-oilsum">{oilSummary(r)}</span>
               {!readOnly && <button type="button" className="abtn ghost" data-testid="oil-revise"
-                onClick={() => { const g = oilGate(draft, r, true); if (g.kind === 'ask') setOilConf(g) }}>Change…</button>}
+                onClick={() => { const g = askOil({ force: true }); if (g.kind === 'ask') setOilConf(g) }}>Change…</button>}
             </div>
           </div>}
           {/* …AND THE QUESTION NOBODY HAS ANSWERED YET (the plan docs/superpowers/plans/2026-10-10-input-card-plan.md
@@ -1344,7 +1353,7 @@ export function InputEditor() {
             <div className="inped-oil">
               <span className="inped-oilsum">Not answered yet — {oilDayLabel(unansweredDay)}</span>
               {!readOnly && !anyAnswered && <button type="button" className="abtn ghost" data-testid="oil-answer"
-                onClick={() => { const g = oilGate(draft, r, true); if (g.kind === 'ask') setOilConf(g) }}>Answer…</button>}
+                onClick={() => { const g = askOil({ force: true }); if (g.kind === 'ask') setOilConf(g) }}>Answer…</button>}
             </div>
           </div>}
           {/* who placed this input and when, and its last change — the editor's small print (owner D629; the one line

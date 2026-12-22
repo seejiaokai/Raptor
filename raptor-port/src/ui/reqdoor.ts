@@ -280,7 +280,7 @@ export function rowPut(key: any, id: any, seat?: SeatTake, oil?: Oil): RowAnswer
     gate: () => {
       const q = here()
       if (!q) return null
-      return oilGate(swap ? { ...draftOf(q.inp), person: pid } : draftOf(q.inp), q.inp, false, swap ? [pid] : [...people(q.inp), pid])
+      return oilGate(swap ? { ...draftOf(q.inp), person: pid } : draftOf(q.inp), q.inp, swap ? [pid] : [...people(q.inp), pid])
     },
     ...(swap ? {} : { who: () => { const q = here(); return inputWho({ people: [...(q ? people(q.inp) : ids), pid].map(x => ({ p: x })) }) } }),
     /* the puck dropped on (a "+ add": the row's own name box), and the seat he was dragged from */
@@ -384,7 +384,9 @@ export function rowMove(fromKey: any, toKey: any, oil?: Oil): RowAnswer {
   return gated({
     kind: 'move', oil, make, iid: bi,
     lead: `Moving ${csOf(pid)} to ${inpLabel(b.inp)}`,
-    gate: () => { const e = ends(); return e ? oilGate(draftOf(e[1].inp), e[1].inp) : null },
+    /* asked for the people the row he joins will hold, him among them (chat 507's row 6: his own squadron's holiday was
+       never asked, and no bell rang for it) */
+    gate: () => { const e = ends(); return e ? oilGate(draftOf(e[1].inp), e[1].inp, [...people(e[1].inp), pid]) : null },
     who: () => { const e = ends(); return inputWho({ people: [...people(e ? e[1].inp : b.inp), pid].map(x => ({ p: x })) }) },
     places: [A, ridWriteKey(`g:${b.di}.${b.ri}${bat ? b.rest : ''}`, DAYS)],
     again: () => { const ka = posKey(A, DAYS), kb = posKey(B, DAYS); return !ka || !kb || !ends() ? 'none' : rowMove(ka, kb) },
@@ -418,7 +420,7 @@ export function rowMark(key: any, what: 'cx' | 'flag' | 'info', on: boolean, rea
   if (!on && (what === 'cx' || what === 'info') && inp[what]) {
     const iid = String(inp.iid), mark = what
     const find = (): any => INPUTS.find((x: any) => String(x.iid) === iid)
-    const gateOf = (x: any) => { const as = { ...x, [mark]: false }; return quietGate(() => oilGate(draftOf(as), as)) }
+    const gateOf = (x: any) => { const as = { ...x, [mark]: false }; return quietGate(() => oilGate(draftOf(as), as, people(as))) }
     const g = gateOf(inp)
     if (g && g.kind === 'ask') {
       TRYING = true
