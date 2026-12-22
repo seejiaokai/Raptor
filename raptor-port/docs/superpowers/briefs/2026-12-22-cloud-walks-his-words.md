@@ -33,4 +33,4 @@ With it he was told:
 
 8. *"if i want the walk to be done by astra, it can only be done on my PC? or cloud is possible?"* — answered: on his PC only for now.
 9. (recorded as D4365) *"Anyway im using opus instead because of the increase in usage for opus, ill let u know when to revert to sonnet"* — after being told the cloud start cannot choose Sonnet, and asked whether chats may create one-time cloud tasks to run walks. He did not answer that question; with Opus walking, the app's own start is enough and no such task is created.
-10. *"instead of astra, can ask fable to see if the plan is sound"* — for this plan: Fable challenges it in the place Astra had; a one-off for this job (the agent's reading).
+10. (recorded as D4366, spent the same evening) *"instead of astra, can ask fable to see if the plan is sound"* — for this plan: Fable challenges it in the place Astra had; a one-off for this job (the agent's reading).

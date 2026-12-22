@@ -3,6 +3,38 @@
 His yes: "Set it up", 22 Dec 26; his words and the list he agreed: `raptor-port/docs/superpowers/briefs/2026-12-22-cloud-walks-his-words.md`.
 What was tested, with its figures and limits: `OUTSTANDING.md` [CLOUD-WALKS-2]. Not built yet; read as an important plan first.
 
+**Read 22 Dec 26 by a fresh Fable and a fresh Opus, blind: both "sound with changes"** (`raptor-port/docs/superpowers/briefs/2026-12-22-cloud-walks-plan-reads.md`).
+Where the next section and the rest differ, the next section wins. Put to him before anything is built.
+
+## After the reads — the plan as it now stands
+1. **Heavy checks first.** 262 of them held the PC about 300 minutes on 22 Dec, just over a minute each, though D3994 sends
+   them to GitHub first. Find which could have gone there and why they did not; make the launcher say so. Both readers
+   expect this to free the PC more than cloud walks, at no cost.
+2. **Then a small trial, not a standing rule:** one ruling that narrows D4008, D4009, D1797, D3993 and D3997 for five walks;
+   they are restated only at "keep". One section in `walk-scripts.md` holds the table, the order and the checks below; a
+   pointer at the sizing step (`bug-check-order.md` §7.0 and the checklist), where walkers are assigned; one line on the
+   general page. The two guide readers and his "merge live" as usual. The other documents wait for "keep".
+3. **Only from a chat open on his screen, not driven from another device.** First test a start from a chat off screen. Refused
+   starts are counted by cause and walk on the PC; only a start accepted and then failed counts against the trial. Whether
+   chats may use one-time cloud tasks is asked again only if the trial shows cloud walks are worth it.
+4. **Waited, not guessed:** a walk waits on the PC and goes to the cloud once it has waited 5 minutes. No "unknown goes to the
+   cloud". The hint prints once, about the fifth minute, never at the first second, and tells a walker to tell its host.
+5. **One cloud walk a chat** (two when both walkers of a medium- or high-risk walk go there), in place of three across all
+   chats, which nothing can count.
+6. **Every picture comes back**, with the step log, on the throwaway branch: D3391 stands whole. The host copies them to D,
+   checks the count, then deletes the walker's branch and any spare branch, never the job's own.
+7. **The order names** the full commit, the environment "raptor", the clock offset UTC+08:00, the scenarios and files it needs,
+   and always builds. The host accepts a report only with the commit, bundle name, app date, browser version, model and
+   thinking level, every scenario PASS / FAIL / NOT DONE, an end line and a matching picture count. Otherwise: NOT WALKED.
+8. **Fit, wrapping and exact looks** are marked at sizing, reported NOT DONE by a cloud walker, and done on the PC before the
+   `Walk:` line. A find that will not reproduce on the PC is written "cloud only", never dropped.
+9. **The host sets a timed check** that reads the cloud chat; no report within 60 minutes is NOT WALKED.
+10. **The first Opus signs off wherever it walks; the second never does** (D4365). When he goes back to Sonnet, ordinary walks
+    stay on the PC until a cloud chat is shown to start on Sonnet.
+11. **The trial stops** on any fault later found, by anyone, in something a cloud walker passed. Before the first real walk:
+    check whether such a chat carries his connectors.
+12. Also owed: the open chats told; the four test branches deleted (pictures on D); full tests to GitHub stays his rule.
+
 ## The aim
 Several chats share his one PC. A heavy check keeps every walk out, and walks wait. He wants more running side by side, free.
 Not the aim: moving chats, Astra, builds or tests; nothing in the app changes.
