@@ -215,6 +215,8 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [SANS-SCHED-BELL] — the schedulers' bell line when a SANS man's change leaves a flying seat or sim he is planned on uncovered, approved as drawn (D2751); not built.
 - [FABLE-READ-FAULTS] — seven of eight fixed, OIL F2 built (D2294, D2299), walked and re-walked on `claude/fable-read-faults-4104f0` (pull request 820, chats 133–139) — LIVE 22 Nov 26. His answers of 22 Nov 26 (chat 139): D2313 (SANS from its date everywhere — closes (e) and (b)) and D2314 (the publish note's names) BUILT 22 Nov 26 on `claude/sans-from-date-139` (chat 140, pull request 824) — LIVE 22 Nov 26, his "merge live", D2327; (i) ALL AVAIL leaving out a man posted out as SANS — FIXED 22 Nov 26 on `claude/allavail-sans-postout-141` (chat 141, pull request 825), its bug check (FULL) in hand, his look and "merge live" owed; (g), (h), (j), (k), (l) open; D2315 (Leave War F2 waits for the database step), D2316 (the held name kept) as built.
 - [C389-MSQ-FAULTS] — the Astra look-back's 15 confirmed faults in the batch's own code (R1-2, R3-1, R6-4 high), after [LW-UNDO-LANDING-GAPS].
+- [MSQ-OIL-TWO-SQUADRONS] — eleven conditions the Transfer step must meet before one input's men may stand in two squadrons on one day: who may answer its OIL, what the list shows, the put-back across a move.
+- [HOL-LINE-SECOND-NAME] — two different holidays entered side by side give one bell line with the first one's name only; nobody is untold.
 - [MSQ-MIDNIGHT-CLOCK] — at the Transfer step, a roll-call of every window and page open at a man's midnight swap (band, close with a note, or refresh), and at the database step, which clock decides "today" (each device's own today; a detachment abroad meets it first).
 - [NOTICE-UNDO-RETRACT] — every bell line retracted by the undo of what made it: unread goes, read becomes "… taken back · <who>" (his D1693, 5 Nov 26) — step 1 (the posting line) LIVE 5 Nov 26; step 2 (the input lines, the holiday's OIL line) open, his to place. — the posting line first, on `claude/postout-bell-look`; draw the new words first (D1625).
 - [TOPBAR-BAND-ANCHOR] — on a scrolled desktop page the "Not saved" band covers the page's first 36px (the old build too; not on his iPhone).
@@ -318,8 +320,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [LOGIC-SWITCH-RING] — the Logic page's own switches wear the browser's keyboard ring, where the board's "No OIL earned" now wears the app's cyan one — to match, his look first.
 
 **Look, words and the phone (the whole app)**
-- [QCARD-REDESIGN] — his D3361, D3614: every question card that hangs from a pressed control takes look A, Panel; ready to build, a job of its own, with the Tab fault found while drawing.
-- [QCARD-BIG-BUTTONS] — his D4346: every small question card dark, with big buttons that fill the row — ready to build once the multi-squadron batch is in, one job with that branch's own item for the dark card.
+- [QCARD-BIG-BUTTONS] — his D4346: every small question card dark, with big buttons that fill the row — ready to build once the multi-squadron batch is in, with the Tab fault found while drawing.
 - [SANS-EDGE-OVER-FOOT] — on a desktop a SANS puck's purple edge shows through the Input window's bottom bar — small; check it on main first.
 - [VEILED-WINDOWS-BAR] — both parts BUILT and live: the Escape part 3 Nov 26, the bar part (his D1645, D1647) 6 Nov 26 (pull request 636). Left: on a PC an input's own window opens below the bar, which stays pressable, where D1645 says that window keeps the bar covered (seen 8 Nov 26, chat 28's walk) — to check against D1645, then fix or put to him (low).
 - [SCHED-CTRL-Z] — the schedule pages have no Ctrl+Z (only the Tracker has one): a question for him, not put until he says (D994).
@@ -488,7 +489,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 
 ### [QCARD-BIG-BUTTONS] Every small question card: the dark card with big buttons (his D4346, 22 Dec 26, chat 511) — OPEN, ready to build
 **What:** the card a question hangs in from the control pressed (`raptor-port/src/ui/AskCard.tsx`, `27-ask-card.css`) and the Input window's own copy (`.inped-xask`, `25-inputs-calendar.css`, "Close it and lose them?") take the menus' dark surface and edge, and buttons that fill the row. **Drawing of record:** `raptor-port/docs/mock/2026-12-22-shared-delete/img/`, the pictures named phone-final and desktop-final; every rule used is `LOOKS.final` in `raptor-port/docs/mock/2026-12-22-shared-delete/shoot.mjs` (its part "final" draws them again). **Every card it reaches:** the Input window's "Delete this input for all N people?", "Take yourself out of this input?", "Open the other input and lose them?" and "Close it and lose them?"; the Delete key's card in the calendar's opened day; the Leave War posting's delete cards (`BidPicker.tsx` twice, `SelectSheet.tsx`; their dashed grey Delete stays, D2732; not drawn, so drawn first); "Discard what you typed?" on the multi-squadron batch.
-**Join first:** the multi-squadron branches hold his earlier pick (D3614, 5 Dec 26: the dark card, buttons unchanged) with a backlog item of its own for the build, and a fault to fix with it (on a desktop Tab leaves "Close it and lose them?" into the form behind). When they meet main: one item, D3614 marked replaced by D4346 after a fresh reader's check, their page line restated. **Held by:** a test naming D4346; the drawing check against the pictures. **A small nicety:** with twelve names "you" falls alone on the last line; balance the lines.
+**Joined 22 Dec 26 (chat 515)** with [QCARD-REDESIGN], the item of his earlier pick of 5 Dec 26 (the dark card, buttons unchanged; replaced by D4346), now in the archive. What it still asks: fold the input window's own copy into the one card or style both alike; look at the Leave War posting's card (`.askcard` in `.bidsheet`, `bidpicker.css`) first, it was not drawn; repoint the comments that name the old pick (`AskCard.tsx`, `DiscardCard.tsx`, `trackerdiscard.ts`, `27-ask-card.css`, `msq-guard-discard.test.tsx`, all under `raptor-port/src/ui/`): the Discard card already has the dark surface and edge, with the old buttons. **A fault to fix with it:** on a desktop Tab leaves the input window's "Close it and lose them?" card into the form behind it (four Tabs from Keep editing reached Person, "several", Type help, Type: `raptor-port/docs/mock/2026-12-05-qcard-redesign/measures.json`, `today-close-desktop.tabWalk`); maybe the same as the handoff's 5 Dec Leave War Tab-trap note. **Held by:** a test naming D4346; the drawing check against the pictures. **A small nicety:** with twelve names "you" falls alone on the last line; balance the lines.
 
 ### [SANS-EDGE-OVER-FOOT] A SANS puck's purple edge shows through the Input window's bottom bar (found 22 Dec 26, chat 511) — OPEN
 **What:** on a desktop, an input with "Several people" on: a small purple piece, the edge of a SANS person's puck, shows between Delete and Cancel over the bar pinned at the window's foot, against his rule that nothing pinned leaks (D1518). **Seen** on a build of `claude/msq-faults-486` (`raptor-port/docs/mock/2026-12-22-shared-delete/img/desktop-look-A.png`); not checked on main, the cause not confirmed (likely `.puck.san::after`, `04-pucks-sections.css`, painting above `.inped-win > .airpop-foot`). **To do:** see it on main, a failing browser test, the fix; look at the app's other pinned feet with pucks under them.
@@ -4580,6 +4581,30 @@ is, which days are past, the input's filing date that decides LATE — `src/engi
 recommended to him: each squadron's or detachment's pages judge by that place's own time zone read from a trusted time —
 and the database step for the trusted time itself — his D2264 (22 Nov 26): the server's time, read at sign-in, never each
 device's clock. **Next:** the place time zone put to him with the detachments batch's design.
+
+### [MSQ-OIL-TWO-SQUADRONS] One input whose men stand in two squadrons: what the Transfer step must meet for OIL (filed 22 Dec 26, chat 515) — OPEN, held for the Transfer step
+
+**What:** today no screen can make an input that names men of two squadrons on one day (read by three readers, not run), so the right to answer its
+OIL question is left as it is. Once a man can move, it can be made. **The eleven conditions,** T1 to T11, whole in
+`raptor-port/docs/superpowers/plans/2026-12-22-msq-faults-486-fix-design-2.md` ("The size", and "A2" for the rule to build; the host's corrections at
+its head win). In short: T1 the right is judged day by day, by the squadrons of the men named that day; T2 his two answers first (below); T3 a row the
+reader may not answer is shown, says who can, and one such row picked by hand never stops the rest of the list; T4 the window's "Answer…" and
+"Change…" follow the same right; T5 the put-back across a move sends each day to its own squadron (D862, D865); T7 two squadrons with different
+"Full day of OIL" hours, published in each; T8 the change history's "FO" and "HO" words say the worked-out one; T9 a named man with no squadron that
+day never passes through an empty list; T10 no question opens ahead of a save that will be refused; T11 one holiday entered by both squadrons over a
+shared duty, both orders. T6 (a pick keeps the days it was made for) is built with this branch.
+**His two answers, needed first:** (1) a day that belongs to two squadrons: who may answer it, an admin of either, only an admin of both, or an admin
+of the squadron it was filed on; (2) one squadron answered and the other later makes the day a holiday: does the answer stand, or is it asked again.
+**Tests kept:** `raptor-port/docs/superpowers/briefs/2026-12-22-msq-oil-two-squadrons-tests.md`. **Also a condition of the database step:** a name
+picked in the sign-off box while another person's change arrives (row 2 of
+`raptor-port/docs/superpowers/briefs/2026-12-22-msq-faults-486-read1-findings.md`).
+**Place:** the Transfer step (batch 4 of `raptor-port/docs/superpowers/plans/2026-11-17-multi-sqn-build-batches.md`).
+
+### [HOL-LINE-SECOND-NAME] Two holidays side by side give one bell line, with the first one's name (filed 22 Dec 26, chat 515) — OPEN, small
+
+**What:** two different holidays entered on days that touch make one holiday line in the bell, named by the first alone; every day is on it and nobody
+is untold. To name both, `holidayTodo` would split the run at each change of holiday. **Test that would turn:** the sequence "Astra 1" in
+`raptor-port/src/leavewar/msq-holiday-lines.test.ts`. **Place:** the bell, with the area's next batch.
 
 ### [ALL-AVAIL-WINDOW-FLAGS] The ALL AVAIL window shows flags that have nothing to do with the event's time (his D2331, 22 Nov 26, chat 141)
 
