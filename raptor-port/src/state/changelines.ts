@@ -121,25 +121,34 @@ const offerWords = (inp: any) => (inp && isSansAvail(inp.type) ? sansLetters(inp
 const FILED_ON_WAR = new Set(['CSE', 'OD'])
 /* …and an Other or an Attach filed from the war (the code read's F4) — only a leave is ever the war's decision */
 const warsOwn = (x: any): boolean => !!x && isLeave(x.type) && !FILED_ON_WAR.has(String(x.type))
-function inputLines(c: Change, env: CommitEnvelope, warCmd: boolean, wordsOnly = false): void {
+/* (`into`: this leave went because the war's decision joined it to another - the record that now holds its days) */
+function inputLines(c: Change, env: CommitEnvelope, warCmd: boolean, wordsOnly = false, into?: Change): void {
   const war = warCmd && warsOwn(c.after || c.before)
-  const b: any = c.before, a: any = c.after, iid = String(c.id)
+  const b: any = c.before, a: any = into ? into.after : c.after, iid = String(into ? into.id : c.id)
   /* (`wordsOnly`: the war's own line has said this record's coming, going or days. HIS WORDS, below) */
   if (wordsOnly && (!a || !b)) return
   const why = REASONS.get(iid)
   const tail = why ? ` — ${why}` : ''
-  const sa = spanOf(a), sb = spanOf(b)
+  /* a joined leave speaks of ITS days: the days it was joined to never held its old words */
+  const sb = spanOf(b), sa = into ? sb : spanOf(a)
   /* every absence line keeps WHOSE it is, by id (`sub` — Fable's read of the fixes, FF4): "To go out" finds its line by it
      when the input it was about has since been re-filed under another id (a move on the war) */
   /* …and, for one record of a SHARED input, its group id: the changes window files the men of one filing under one
      item (D663) — a line each is still written, "To go out" finding a line by its man */
   const grp = (a || b || {}).grp
-  /* WHOSE HISTORY IT IS, where the input names no person (ALL AVAIL, ALL): the input's own squadron (inputUnitOf). The
+  /* WHOSE HISTORY IT IS, where the line is about a placeholder (ALL AVAIL, ALL): the input's own squadron (inputUnitOf). The
      history's writer files a line by its man's home, and a placeholder has none, so it answered 142 for every one: 149's
-     ALL AVAIL duty, its OIL answer, their Undo and Redo were told in 142's history and missing from 149's. A line about one
-     person put in or taken out (its own `sub`) stays with that person's squadron. */
-  const nobody = !namedOf(a || b).length ? inputUnitOf(a || b) : null
-  const at = (extra: any = {}) => ({ iid, sect: 'abs', sub: String(leadOf(a || b || {}) || ''), itype: String((a || b || {}).type || ''), ...(inpKindTag(a || b) ? { iname: inpLabel(a || b) } : {}), ...(grp ? { grp: String(grp) } : {}), ...(nobody && !extra.sub ? { unit: nobody } : {}), ...extra })
+     ALL AVAIL duty, its OIL answer, their Undo and Redo were told in 142's history and missing from 149's. It goes by who THE
+     LINE is about, never by who else is in the input: ALL AVAIL first in the list with a man beside it, or put in or taken
+     out by itself, is a line about a placeholder too. A line about a person stays with that person's squadron. */
+  const unitFor = (sub: string): string | null => {
+    const r = [a, b].find(x => x && String(placeholderOf(x)?.p ?? '') === sub)
+    return r ? inputUnitOf(r) : null
+  }
+  const at = (extra: any = {}) => {
+    const sub = String(extra.sub ?? leadOf(a || b || {}) ?? ''), unit = unitFor(sub)
+    return { iid, sect: 'abs', sub, itype: String((a || b || {}).type || ''), ...(inpKindTag(a || b) ? { iname: inpLabel(a || b) } : {}), ...(grp ? { grp: String(grp) } : {}), ...(unit ? { unit } : {}), ...extra }
+  }
   /* whether it is on the programme is read as the week on screen now shows it: since [DB-READINESS] phase 6 (c) a request's
      row is worked out AFTER its command (state/holderbase.ts, phase 8), so its `acc` in the envelope is the one it had
      before — this line is written at phase 9, after the working-out (Fable's round-3 F4.3) */
@@ -168,12 +177,14 @@ function inputLines(c: Change, env: CommitEnvelope, warCmd: boolean, wordsOnly =
   const who = whoOf(a), what = inpLabel(a)
   const base = (x: any) => at({ date: sa && sa.date, end: sa && sa.end, wdate: sb && sb.date, wend: sb && sb.end, ...x })
   /* HIS WORDS: the typed remark (D948: one saved with its date in it before the build, re-saved without, is no change of
-     remarks), the till-date tick and the documents. One line each, written from here in both uses of this body. */
-  const remarksLine = () => { if (!same(remarksTyped(b.remarks, b), remarksTyped(a.remarks, a))) logAction(null, `${who} · ${what} ${spanWords(sa)} · remarks`, base({ from: remarksTyped(b.remarks, b) || '—', to: remarksTyped(a.remarks, a) || '—' })) }
-  const tillLine = () => { if (tillTurned(b, a)) logAction(null, `${who} · ${what} ${spanWords(sa)} · till date`, base({ from: tillShown(b) ? 'shown' : 'hidden', to: tillShown(a) ? 'shown' : 'hidden' })) }
+     remarks), the till-date tick and the documents. One line each, written from here in both uses of this body. Two leaves
+     joined into one that held the same old words changed them once: the one that stays says it (`stays`, as it was). */
+  const stays: any = into?.before
+  const remarksLine = () => { if (!same(remarksTyped(b.remarks, b), remarksTyped(a.remarks, a)) && !(stays && same(remarksTyped(b.remarks, b), remarksTyped(stays.remarks, stays)))) logAction(null, `${who} · ${what} ${spanWords(sa)} · remarks`, base({ from: remarksTyped(b.remarks, b) || '—', to: remarksTyped(a.remarks, a) || '—' })) }
+  const tillLine = () => { if (tillTurned(b, a) && !(stays && tillShown(stays) === tillShown(b))) logAction(null, `${who} · ${what} ${spanWords(sa)} · till date`, base({ from: tillShown(b) ? 'shown' : 'hidden', to: tillShown(a) ? 'shown' : 'hidden' })) }
   const docsLine = () => {
     const db = rowDocIds(b), da = rowDocIds(a)
-    if (!same(db, da)) logAction(null, `${who} · ${what} ${spanWords(sa)} · documents`, base({ from: docsWords(db.length), to: docsWords(da.length) }))
+    if (!same(db, da) && !(stays && same(rowDocIds(stays), db))) logAction(null, `${who} · ${what} ${spanWords(sa)} · documents`, base({ from: docsWords(db.length), to: docsWords(da.length) }))
   }
   /* A LEAVE WHOSE DAYS THE WAR'S DECISION CHANGED TOO (D263: a remark, document or till date changed beside the decision keeps
      its own line): one press approves the next day and changes the words. The war's line stands in for this record's dates
@@ -403,7 +414,8 @@ function crossLines(env: CommitEnvelope, replaced: Set<string>): void {
    Compare each person's leave of each kind by half-days (D1145, D1146). A morning can
    move or be approved while the same kind of leave stays in the afternoon. Move itself
    knows all the days it carried, even those covered both before and after. */
-type WarInputs = { said: Set<Change>; approvedFor: Set<string>; backToBid: Set<string> }
+/* `joined`: a leave that went because the decision joined it to another → the change of the leave that now holds its days */
+type WarInputs = { said: Set<Change>; approvedFor: Set<string>; backToBid: Set<string>; joined: Map<Change, Change> }
 function runsWords(ds: string[]): string {
   const out: string[] = []
   let a = ds[0]!, b = a
@@ -446,7 +458,7 @@ function lostOnly(days: Set<string>, before: Set<string>, after: Set<string>): s
 }
 
 function warInputLines(env: CommitEnvelope): WarInputs {
-  const res: WarInputs = { said: new Set(), approvedFor: new Set(), backToBid: new Set() }
+  const res: WarInputs = { said: new Set(), approvedFor: new Set(), backToBid: new Set(), joined: new Map() }
   const came = new Map<string, string>()
   for (const c of env.changes) {
     if (c.collection !== 'lw.cell') continue
@@ -462,7 +474,7 @@ function warInputLines(env: CommitEnvelope): WarInputs {
     now: Set<string>
     wasH: Set<string>
     nowH: Set<string>
-    changes: Array<{ c: Change; b: string[]; a: string[]; same: boolean }>
+    changes: Array<{ c: Change; b: string[]; a: string[]; same: boolean; wasH: Set<string>; nowH: Set<string> }>
   }
   const groups = new Map<string, Group>()
   const daysOf = (halves: Set<string>) => [...new Set([...halves].map(h => h.slice(0, 10)))]
@@ -485,7 +497,7 @@ function warInputLines(env: CommitEnvelope): WarInputs {
     const wasH = halvesOf(before, man), nowH = halvesOf(after, man)
     const b = daysOf(wasH), a = daysOf(nowH)
     const same = wasH.size === nowH.size && [...wasH].every(h => nowH.has(h))
-    g.changes.push({ c, b, a, same })
+    g.changes.push({ c, b, a, same, wasH, nowH })
     for (const day of b) g.was.add(day)
     for (const day of a) g.now.add(day)
     for (const h of wasH) g.wasH.add(h)
@@ -503,7 +515,14 @@ function warInputLines(env: CommitEnvelope): WarInputs {
        own line. Point the decision at the record holding the landing days (R3-01),
        and keep the other records of the decision with it (R3-02). */
     const changed = g.changes.filter(x => !x.same)
-    for (const x of changed) res.said.add(x.c)
+    for (const x of changed) {
+      res.said.add(x.c)
+      /* by half-days: a morning moved beside the same leave's afternoon is no join. Never in a Move, which changes no words
+         and files what it moves afresh: another leave landing on this one's old day did not take it in */
+      if (env.type === 'lw.move' || !x.c.before || x.c.after) continue
+      const into = g.changes.find(y => [...x.wasH].some(h => y.nowH.has(h)))
+      if (into) res.joined.set(x.c, into.c)
+    }
     const holds = (side: 'a' | 'b', ds: string[]) => {
       const want = new Set(ds)
       const matches = (x: Group['changes'][number]) => x[side].some(d => want.has(d))
@@ -889,7 +908,7 @@ export function changeLinesFor(env: CommitEnvelope): void {
     /* in a Leave War decision the approvals are read by the halves they cover (warInputLines) — which is also what tells
        the war's own side which request left because it was approved, and which came back because an approval was taken
        back, so neither is said twice */
-    const wi: WarInputs = war ? warInputLines(env) : { said: new Set(), approvedFor: new Set(), backToBid: new Set() }
+    const wi: WarInputs = war ? warInputLines(env) : { said: new Set(), approvedFor: new Set(), backToBid: new Set(), joined: new Map() }
     for (const c of env.changes) {
       if (c.collection === 'insights.role') {
         const role=decodeRoleId(c.id)
@@ -906,7 +925,7 @@ export function changeLinesFor(env: CommitEnvelope): void {
         logAction(null,`${name} · mission role · ${origin}`,{date:role.dayISO,sect:'day',sub:role.formationRid,fld:'mission-role',from:side(c.before),to:side(c.after)})
       }
       /* (a record the war's own line has spoken for still says its words' lines: `wordsOnly`) */
-      if (c.collection === 'inputs' && c.id !== '__order') inputLines(c, env, war, wi.said.has(c))
+      if (c.collection === 'inputs' && c.id !== '__order') inputLines(c, env, war, wi.said.has(c), wi.joined.get(c))
       else if (c.collection === 'lw.ledger') ledgerLines(c)
       else if (c.collection === 'lwx.ledger') ledgerLines(c, split(String(c.id)).unit || undefined)
       else if (c.collection === 'lw.postouts') postoutLines(c, env)

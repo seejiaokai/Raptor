@@ -215,6 +215,96 @@ describe('D263 — the words changed in the press that approves the next day', (
   })
 })
 
+/* The same promise where the approval JOINS two approved leaves (row 5 of round 15's seven reads): the later leave goes, its days
+   now held by the earlier one, and its words' lines went with it: "Trip" became "Private" and Changes never said so. */
+describe('D263 — the words changed in the press that joins two approved leaves', () => {
+  const personId = 'bane', sun = '2026-07-19', mon = '2026-07-20', tue = '2026-07-21'
+  const cell = (date: string) => ({ personId, date })
+  type Words = { t: string; till: boolean | undefined; docs: string[] }
+  const said = () => war().filter(r => !r.rv).map(r => [r.lbl, r.from, r.to])
+  const line = (end: RegExp) => said().filter(r => end.test(r[0]!)).map(r => r.slice(1))
+  const held = () => [sun, mon, tue].map(d => leaveInputsAt(personId, d).map(r => String(r.iid)))
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 6, 10, 8))
+    accountsLoad()
+    resetSession(sessionFor(signIn('ad', 'a')))
+    notify()
+    _resetTimeline()
+    lwHistInit()
+    installGlobalUndo()
+  })
+  afterEach(() => { _resetTimeline(); resetSession(null); vi.useRealTimers() })
+  /* Sunday and Tuesday approved, Monday a bid between them */
+  const world = (sunday: object, tuesday: object) => {
+    expect(placeApproved([cell(sun)], 'LL', sunday).approved).toBe(1)
+    expect(placeApproved([cell(tue)], 'LL', tuesday).approved).toBe(1)
+    openDates(mon, mon)
+    expect(setCell(personId, mon, 'LL')).toBe(true)
+    expect(held().map(x => x.length)).toEqual([1, 0, 1])
+    elogClear()
+  }
+  const approve = (days: string[], w: Words) => pressWithWords({
+    type: 'lw.decide', cells: days.map(cell), words: w, order: 'words first',
+    act: () => setBidStates(days.map(cell), 'approved', w.till === undefined ? undefined : { till: w.till }), did: out => out.decided > 0,
+  })
+  const joined = () => { const [a, b, c] = held(); expect(a).toHaveLength(1); expect([b, c]).toEqual([a, a]) }
+
+  it('the leave that was joined keeps its remark and till date lines, once each, through Undo and Redo', () => {
+    world({ remarks: 'Private', till: false }, { remarks: 'Trip' })
+    expect(approve([mon, tue], { t: 'Private', till: false, docs: [] })).toMatchObject({ went: true, words: 'saved' })
+    joined()
+    const first = said()
+    expect(line(/ approved on the Leave War · 20 Jul$/)).toHaveLength(1)
+    expect(line(/ · remarks$/)).toEqual([['Trip', 'Private']])
+    expect(line(/ · till date$/)).toEqual([['shown', 'hidden']])
+    expect(first).toHaveLength(3)
+    /* said of the days that leave held: Sunday's words never changed, so no line may say they did */
+    for (const r of war().filter(x => !x.rv && / · (remarks|till date)$/.test(x.lbl))) expect([r.lbl, ...[sun, mon, tue].map(d => rowTouches(r, d))]).toEqual([expect.stringContaining('LL 21 Jul · '), false, false, true])
+    expect(globalUndo().ok).toBe(true)
+    expect(held().map(x => x.length)).toEqual([1, 0, 1])
+    expect(globalRedo().ok).toBe(true)
+    joined()
+    expect(said()).toEqual(first)
+  })
+
+  it('each leave whose remark changed says its own old words', () => {
+    world({ remarks: 'Dentist' }, { remarks: 'Trip' })
+    expect(approve([sun, mon, tue], { t: 'Private', till: undefined, docs: [] })).toMatchObject({ went: true, words: 'saved' })
+    joined()
+    expect(line(/ · remarks$/).sort()).toEqual([['Dentist', 'Private'], ['Trip', 'Private']])
+  })
+
+  it('two leaves with the same old words, or the same new file, say the change once', () => {
+    world({ remarks: 'Trip' }, { remarks: 'Trip' })
+    expect(approve([sun, mon, tue], { t: 'Private', till: false, docs: ['doc-trip'] })).toMatchObject({ went: true, words: 'saved' })
+    joined()
+    expect(line(/ · remarks$/)).toEqual([['Trip', 'Private']])
+    expect(line(/ · till date$/)).toEqual([['shown', 'hidden']])
+    expect(line(/ · documents$/)).toEqual([['none', '1 document']])
+  })
+
+  it('two leaves moved together, one landing on the other\'s old day, say no remark changed; nor does the Undo', () => {
+    const wed = '2026-07-22'
+    expect(placeApproved([cell(mon)], 'LL', { remarks: 'Wedding' }).approved).toBe(1)
+    expect(placeApproved([cell(wed)], 'LL', { remarks: 'Dentist' }).approved).toBe(1)
+    elogClear()
+    expect(moveRecords(movableRecords([cell(mon), cell(wed)]), 2)).toBe('moved')
+    expect(leaveInputsAt(personId, wed).map(r => r.remarks)).toEqual(['Wedding'])
+    expect(leaveInputsAt(personId, '2026-07-24').map(r => r.remarks)).toEqual(['Dentist'])
+    expect(line(/ · remarks$/)).toEqual([])
+    expect(globalUndo().ok).toBe(true)
+    expect(war().filter(r => / · remarks$/.test(r.lbl))).toEqual([])
+  })
+
+  it('a join that changes nobody\'s words adds no line for them', () => {
+    world({ remarks: 'Trip' }, { remarks: 'Trip' })
+    expect(approve([mon], { t: 'Trip', till: undefined, docs: [] })).toMatchObject({ went: true })
+    joined()
+    expect(said().map(r => r[0])).toEqual([expect.stringMatching(/ approved on the Leave War · 20 Jul$/)])
+  })
+})
+
 describe('D4098 — Changes names each replaced day once', () => {
   const days = ['2026-02-10', '2026-02-11', '2026-02-12']
   const start = days[0]!, end = days[2]!
