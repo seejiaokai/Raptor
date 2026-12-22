@@ -1,0 +1,968 @@
+/* [DRAFT-COUNT-HANDOVER] step 1: every worked case of the matching design
+   (docs/superpowers/briefs/2026-12-22-draft-count-step1-matching-design-chosen.md and the one it stands on), both ways.
+   EACH LINE IS COMPARED WHOLE, its item, kind, boxes, jump and keys in one string, and only whole lines are sorted: an
+   earlier check sorted them apart from each other, and two lines with their jumps exchanged passed it. */
+import { expect, it } from 'vitest'
+import { canonicalDiff } from './canonical'
+import type { Day } from './schema'
+import { unitsOf } from './units'
+
+/* ids from people.ts: bane = Ranger, slash = Blade, pike = Pike */
+const R = 'bane', B = 'slash', K = 'pike', ALL = 'all', AA = 'allavail'
+const day = (o: any = {}): any => ({ dow: 'Wed', dt: 'Jul 15', wc: '', simnotes: '', notes: [], allhands: [], ground: [],
+  dutywaves: [], sims: { amt: [], oft: [] }, waves: [], ...o })
+const P = (rid: string, ...who: string[]) => ({ rid, prog: rid, str: '08:00', end: '09:00', who, rmks: '' })
+const prog = (...rows: any[]) => day({ allhands: rows })
+const one = (...who: string[]) => prog(P('a', ...who))
+const notes = (...x: string[]) => day({ notes: x.map(s => { const [rid, t] = s.split(':'); return { rid, t } }) })
+const wave = (intimes: string[], traffic: string[] = []) =>
+  day({ waves: [{ rid: 'w', label: 'AM', night: false, intimes, traffic, formations: [] }] })
+const G = (rid: string, str: string, o: any = {}) => ({ rid, prog: 'g', str, end: '12:00', who: K, more: [], rmks: '', ...o })
+const ground = (rows: any[], o: any = {}) => day({ ground: rows, ...o })
+/* one input's row, Ranger and Blade on it; `swap` is the same two in the other order */
+const I = (o: any = {}) => ground([G('g', '08:00', { src: 's', who: R, more: [B], ...o })])
+const swap = { who: B, more: [R] }
+const beside = (o: any, ...rest: any[]) => ground([G('g', '08:00', { src: 's', who: R, more: [B], ...o }), ...rest])
+/* the first Ground row without its hidden id */
+const bare = (d: any) => { delete d.ground[0].rid; return d }
+const S = (rid: string, o: any) => ({ rid, label: 'S', str: '', end: '', more: [], rmks: '', ...o })
+const sim = (o: any) => day({ sims: { amt: [S('s', o)], oft: [] } })
+const sims = (...x: [string, string][]) => day({ sims: { amt: x.map(([rid, p]) => S(rid, { p, w: '' })), oft: [] } })
+const desks = (...x: [string, string, ...string[]][]) => ({ dutywaves: [{ rid: 'b', label: 'D',
+  rows: x.map(([rid, id, ...more]) => ({ rid, role: 'S', str: '', end: '', id, more, rmks: '' })) }] })
+const desk = (id: string, ...more: string[]) => day(desks(['d', id, ...more]))
+const jets = (front: string, rear: string) => {
+  const jet = (rid: string, p: string, w: string) => ({ rid, p, w, rmks: '', opts: {} })
+  return day({ waves: [{ rid: 'w', label: 'AM', night: false, intimes: [], traffic: [], formations: [{ rid: 'f', cs: 'VL', msn: 'BFM',
+    to: '08:00', ld: '', br: '', rl: '', area: '', atime: '', aircraft: [jet('j1', front, ''), jet('j2', '', rear)] }] }] })
+}
+
+/* a line as one string: aspect, a person's kind, item | each box | jump | keys. `*` a cell of the earlier day, `∅` nothing there. */
+const text = ({ item, aspect, kind, boxes, jump, keys, ...rest }: ReturnType<typeof unitsOf>[number]) => {
+  expect(rest).toEqual({})
+  const cells = boxes.map(({ addr, from, to, was, ...more }) => {
+    expect(more).toEqual({})
+    return `${addr}${was ? '*' : ''} ${from ?? '∅'}>${to ?? '∅'}`
+  })
+  return [`${aspect}${kind ? '/' + kind : ''} ${item}`, cells.join(' + '), jump.join(' '), keys.join(' ')].join(' | ')
+}
+const lines = (a: Day, b: Day) => {
+  const units = unitsOf(a, b, 2)
+  expect(units.length > 0, 'something said exactly when something is stored').toBe(canonicalDiff(a, b, 2).length > 0)
+  return units.map(text).sort()
+}
+/* a programme row added or removed: one line with everything on it, at its place on the day that has it */
+const whole = (aspect: 'add' | 'remove', rid: string, at: number, ...who: string[]) => {
+  const cells: [string, string][] = [['ap .prog', rid + '␟0␟␟0␟0'], ['ap .sub', ''], ['ap .str', '08:00'], ['ap .end', '09:00'],
+    ['ap .rmks', ''], ...who.map((w, i): [string, string] => ['a .' + i, w])]
+  const name = (cell: string, row: string | number) => cell.replace(' ', ':2.' + row)
+  return [`${aspect} ap:2.${rid}.prog`,
+    cells.map(([c, w]) => name(c, at) + (aspect === 'add' ? ` ∅>${w}` : `* ${w}>∅`)).join(' + '),
+    aspect === 'add' ? name('ap .prog', at) : '', cells.map(([c]) => name(c, rid)).join(' ')].join(' | ')
+}
+
+/* Backwards is the same number and the same lines turned round. X1 is the one exception: the stored comparison is itself
+   one-sided where rows are split between two kinds of sim, and it wins. L4, L5, T2 and N8 are readings told to him: lines
+   have no name of their own, so one retimed past another reads as one removed and one added. */
+const cases: [string, Day, Day, string[], string[]][] = [
+  ['D4165 D4166 P1 list reordered, ALL twice', one(ALL, AA, ALL, R), one(B, R, ALL, AA),
+  [
+    'order a:2.a.L | a:2.0.L ["all","allavail","all","bane"]>["slash","bane","all","allavail"] | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+    'who/replace ap:2.a.prog | a:2.0.0 all>slash | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+  ], [
+    'order a:2.a.L | a:2.0.L ["slash","bane","all","allavail"]>["all","allavail","all","bane"] | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+    'who/replace ap:2.a.prog | a:2.0.0 slash>all | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+  ]],
+  ['D4165 D4166 P2 first ALL off, two swapped', one(ALL, R, ALL, B), one('', B, ALL, R),
+  [
+    'order a:2.a.L | a:2.0.L ["all","bane","all","slash"]>["","slash","all","bane"] | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+    'who/out ap:2.a.prog | a:2.0.0* all> | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+  ], [
+    'order a:2.a.L | a:2.0.L ["","slash","all","bane"]>["all","bane","all","slash"] | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+    'who/in ap:2.a.prog | a:2.0.0 >all | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+  ]],
+  ['D4165 D4166 P3 the same with ALL AVAIL', one(AA, R, AA, B), one('', B, AA, R),
+  [
+    'order a:2.a.L | a:2.0.L ["allavail","bane","allavail","slash"]>["","slash","allavail","bane"] | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+    'who/out ap:2.a.prog | a:2.0.0* allavail> | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+  ], [
+    'order a:2.a.L | a:2.0.L ["","slash","allavail","bane"]>["allavail","bane","allavail","slash"] | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+    'who/in ap:2.a.prog | a:2.0.0 >allavail | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+  ]],
+  ['D4165 D4166 P4 Blade takes the first ALL, Ranger dragged to the end', one(ALL, R, ALL), one(B, '', ALL, R),
+  [
+    'who/replace ap:2.a.prog | a:2.0.0 all>slash | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+  ], [
+    'who/replace ap:2.a.prog | a:2.0.0 slash>all | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+  ]],
+  ['D4165 D4166 P5 reordered and a second ALL', one(B, ALL, K), one(K, ALL, B, ALL),
+  [
+    'order a:2.a.L | a:2.0.L ["slash","all","pike"]>["pike","all","slash","all"] | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+    'who/in ap:2.a.prog | a:2.0.3 >all | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+  ], [
+    'order a:2.a.L | a:2.0.L ["pike","all","slash","all"]>["slash","all","pike"] | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+    'who/out ap:2.a.prog | a:2.0.3* all> | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+  ]],
+  ['D4165 D4166 P6 two more ALLs, no new order', one(B, ALL), one(ALL, ALL, B, ALL),
+  [
+    'who/in ap:2.a.prog | a:2.0.0 >all | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+    'who/in ap:2.a.prog | a:2.0.3 >all | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+  ], [
+    'who/out ap:2.a.prog | a:2.0.0* all> | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+    'who/out ap:2.a.prog | a:2.0.3* all> | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+  ]],
+  ['D4165 D4166 P7 closing up over an ALL that reads the same', one(K, ALL, R, ALL), one(R, ALL),
+  [
+    'who/out ap:2.a.prog | a:2.0.0* pike> | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+    'who/out ap:2.a.prog | a:2.0.3* all> | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+  ], [
+    'who/in ap:2.a.prog | a:2.0.0 >pike | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+    'who/in ap:2.a.prog | a:2.0.3 >all | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+  ]],
+  ['D4165 D4166 P8 only an empty box differs', one(R, '', B), one(R, B),
+  [
+    'order a:2.a.L | a:2.0.L ["bane","","slash"]>["bane","slash"] | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2',
+  ], [
+    'order a:2.a.L | a:2.0.L ["bane","slash"]>["bane","","slash"] | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2',
+  ]],
+  ['D4166 P9 out of one box, in at another', one(R, B), one('', B, K),
+  [
+    'who/replace ap:2.a.prog | a:2.0.0* bane> + a:2.0.2 >pike | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2',
+  ], [
+    'who/replace ap:2.a.prog | a:2.0.2* pike> + a:2.0.0 >bane | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2',
+  ]],
+  ['D4165 D4166 P10 two swapped', one(R, B), one(B, R),
+  [
+    'order a:2.a.L | a:2.0.L ["bane","slash"]>["slash","bane"] | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1',
+  ], [
+    'order a:2.a.L | a:2.0.L ["slash","bane"]>["bane","slash"] | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1',
+  ]],
+  ['D4165 D4166 P11 a list swapped on a row that also moved', prog(P('a', R, B), P('b', K)), prog(P('b', K), P('a', B, R)),
+  [
+    'order a:2.a.L | a:2.1.L ["bane","slash"]>["slash","bane"] | a:2.1.0 ap:2.1.prog | a:2.a.0 a:2.a.1',
+    'order mov:2.programme | mov:2.programme ["a","b"]>["b","a"] |  | ',
+  ], [
+    'order a:2.a.L | a:2.0.L ["slash","bane"]>["bane","slash"] | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1',
+    'order mov:2.programme | mov:2.programme ["b","a"]>["a","b"] |  | ',
+  ]],
+  ['D4308 S1 seat to a different seat', jets(R, ''), jets('', K),
+  [
+    'who/in ff:2.w.f.cs | 2.0.0.1.w >pike | 2.0.0.1.w | 2.w.f.j2.w',
+    'who/out ff:2.w.f.cs | 2.0.0.0.p bane> | 2.0.0.0.p | 2.w.f.j1.p',
+  ], [
+    'who/in ff:2.w.f.cs | 2.0.0.0.p >bane | 2.0.0.0.p | 2.w.f.j1.p',
+    'who/out ff:2.w.f.cs | 2.0.0.1.w pike> | 2.0.0.1.w | 2.w.f.j2.w',
+  ]],
+  ['D4308 S2 holder off, another on the extras', desk(R, B), desk('', B, K),
+  [
+    'who/in dr:2.b.d.role | d:2.0.0.x1 >pike | d:2.0.0.x0 d:2.0.0 dr:2.0.0.role | d:2.b.d.x0 d:2.b.d.x1',
+    'who/out dr:2.b.d.role | d:2.0.0 bane> | d:2.0.0 dr:2.0.0.role | d:2.b.d',
+  ], [
+    'who/in dr:2.b.d.role | d:2.0.0 >bane | d:2.0.0 dr:2.0.0.role | d:2.b.d',
+    'who/out dr:2.b.d.role | d:2.0.0.x1* pike> | d:2.0.0.x0 d:2.0.0 dr:2.0.0.role | d:2.b.d.x0 d:2.b.d.x1',
+  ]],
+  ['D4166 S3 sim seats become a passenger list', sim({ p: R, w: '' }), sim({ pax: [B] }),
+  [
+    'order s:2.amt.s.w | s:2.amt.0.w [""]>[] | s:2.amt.0.w sr:2.amt.0.label | s:2.amt.s.w',
+    'who/in sr:2.amt.s.label | s:2.amt.0.pax.0 >slash | s:2.amt.0.pax.0 sr:2.amt.0.label | s:2.amt.s.pax.0',
+    'who/out sr:2.amt.s.label | s:2.amt.0.p* bane> | s:2.amt.0.p sr:2.amt.0.label | s:2.amt.s.p',
+  ], [
+    'order s:2.amt.s.w | s:2.amt.0.w []>[""] | s:2.amt.0.w sr:2.amt.0.label | s:2.amt.s.w',
+    'who/in sr:2.amt.s.label | s:2.amt.0.p >bane | s:2.amt.0.p sr:2.amt.0.label | s:2.amt.s.p',
+    'who/out sr:2.amt.s.label | s:2.amt.0.pax.0* slash> | s:2.amt.0.pax.0 sr:2.amt.0.label | s:2.amt.s.pax.0',
+  ]],
+  ['D4166 I1 input row with no id', bare(ground([G('g', '08:00', { who: R, more: [B], src: 's' })])), bare(ground([G('g', '08:00', { who: B, more: [K], src: 's' })])),
+  [
+    'who/replace gr:2.0.prog | g:2.0* bane> + g:2.0.x0 >pike | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0',
+  ], [
+    'who/replace gr:2.0.prog | g:2.0.x0* pike> + g:2.0 >bane | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0',
+  ]],
+  ['D4166 I2 the same with an id', ground([G('g', '08:00', { who: R, more: [B], src: 's' })]), ground([G('g', '08:00', { who: B, more: [K], src: 's' })]),
+  [
+    'who/replace gr:2.g.prog | g:2.0* bane> + g:2.0.x0 >pike | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0',
+  ], [
+    'who/replace gr:2.g.prog | g:2.0.x0* pike> + g:2.0 >bane | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0',
+  ]],
+  ['D109 D4166 M1 equal moves, D changes too', prog(P('a', R), P('b', B), P('c', ALL), P('d', R)), prog(P('a', ALL), P('b', ALL), P('c'), P('d')),
+  [
+    'who/move ap:2.b.prog | a:2.2.0* all> + a:2.1.0 >all | a:2.1.0 ap:2.1.prog | a:2.c.0 a:2.b.0',
+    'who/out ap:2.b.prog | a:2.1.0* slash> | a:2.1.0 ap:2.1.prog | a:2.b.0',
+    'who/out ap:2.d.prog | a:2.3.0* bane> | a:2.3.0 ap:2.3.prog | a:2.d.0',
+    'who/replace ap:2.a.prog | a:2.0.0 bane>all | a:2.0.0 ap:2.0.prog | a:2.a.0',
+  ], [
+    'who/in ap:2.a.prog | a:2.0.0 >bane | a:2.0.0 ap:2.0.prog | a:2.a.0',
+    'who/in ap:2.d.prog | a:2.3.0 >bane | a:2.3.0 ap:2.3.prog | a:2.d.0',
+    'who/move ap:2.c.prog | a:2.0.0* all> + a:2.2.0 >all | a:2.2.0 ap:2.2.prog | a:2.a.0 a:2.c.0',
+    'who/replace ap:2.b.prog | a:2.1.0 all>slash | a:2.1.0 ap:2.1.prog | a:2.b.0',
+  ]],
+  ['D109 D4166 M2 the same, D unchanged', prog(P('a', R), P('b', B), P('c', ALL), P('d', R)), prog(P('a', ALL), P('b', ALL), P('c'), P('d', R)),
+  [
+    'who/move ap:2.a.prog | a:2.2.0* all> + a:2.0.0 >all | a:2.0.0 ap:2.0.prog | a:2.c.0 a:2.a.0',
+    'who/out ap:2.a.prog | a:2.0.0* bane> | a:2.0.0 ap:2.0.prog | a:2.a.0',
+    'who/replace ap:2.b.prog | a:2.1.0 slash>all | a:2.1.0 ap:2.1.prog | a:2.b.0',
+  ], [
+    'who/in ap:2.a.prog | a:2.0.0 >bane | a:2.0.0 ap:2.0.prog | a:2.a.0',
+    'who/move ap:2.c.prog | a:2.0.0* all> + a:2.2.0 >all | a:2.2.0 ap:2.2.prog | a:2.a.0 a:2.c.0',
+    'who/replace ap:2.b.prog | a:2.1.0 all>slash | a:2.1.0 ap:2.1.prog | a:2.b.0',
+  ]],
+  ['D109 D4166 M3 two placeholders compete', prog(P('a', ALL), P('b', AA), P('c', AA, ALL), P('d')), prog(P('a', R), P('b', B), P('c', K), P('d', ALL, AA)),
+  [
+    'who/in ap:2.b.prog | a:2.1.0 >slash | a:2.1.0 ap:2.1.prog | a:2.b.0',
+    'who/move ap:2.d.prog | a:2.1.0* allavail> + a:2.3.1 >allavail | a:2.3.0 ap:2.3.prog | a:2.b.0 a:2.d.0 a:2.d.1',
+    'who/move ap:2.d.prog | a:2.2.1* all> + a:2.3.0 >all | a:2.3.0 ap:2.3.prog | a:2.c.0 a:2.c.1 a:2.d.0 a:2.d.1',
+    'who/replace ap:2.a.prog | a:2.0.0 all>bane | a:2.0.0 ap:2.0.prog | a:2.a.0',
+    'who/replace ap:2.c.prog | a:2.2.0 allavail>pike | a:2.2.0 ap:2.2.prog | a:2.c.0 a:2.c.1',
+  ], [
+    'who/move ap:2.a.prog | a:2.3.0* all> + a:2.0.0 >all | a:2.0.0 ap:2.0.prog | a:2.d.0 a:2.d.1 a:2.a.0',
+    'who/move ap:2.c.prog | a:2.3.1* allavail> + a:2.2.0 >allavail | a:2.2.0 ap:2.2.prog | a:2.d.0 a:2.d.1 a:2.c.0 a:2.c.1',
+    'who/out ap:2.a.prog | a:2.0.0* bane> | a:2.0.0 ap:2.0.prog | a:2.a.0',
+    'who/replace ap:2.b.prog | a:2.1.0 slash>allavail | a:2.1.0 ap:2.1.prog | a:2.b.0',
+    'who/replace ap:2.c.prog | a:2.2.0* pike> + a:2.2.1 >all | a:2.2.0 ap:2.2.prog | a:2.c.0 a:2.c.1',
+  ]],
+  ['D109 D4166 M4 arrivals in the later order', prog(P('x', ALL), P('y', R), P('z', B)), prog(P('z', B, ALL), P('y', R, ALL), P('x')),
+  [
+    'order mov:2.programme | mov:2.programme ["x","y","z"]>["z","y","x"] |  | ',
+    'who/in ap:2.y.prog | a:2.1.1 >all | a:2.1.0 ap:2.1.prog | a:2.y.0 a:2.y.1',
+    'who/move ap:2.z.prog | a:2.0.0* all> + a:2.0.1 >all | a:2.0.0 ap:2.0.prog | a:2.x.0 a:2.z.0 a:2.z.1',
+  ], [
+    'order mov:2.programme | mov:2.programme ["z","y","x"]>["x","y","z"] |  | ',
+    'who/move ap:2.x.prog | a:2.0.1* all> + a:2.0.0 >all | a:2.0.0 ap:2.0.prog | a:2.z.0 a:2.z.1 a:2.x.0',
+    'who/out ap:2.y.prog | a:2.1.1* all> | a:2.1.0 ap:2.1.prog | a:2.y.0 a:2.y.1',
+  ]],
+  ['D109 D4166 M5 copies beside an added row', prog(P('b', ALL, '', ALL), P('c', '', ALL, R)), prog(P('b', ALL, B, AA), P('a', '', ALL, B)),
+  [
+    whole('add', 'a', 1, '', 'all', 'slash'),
+    whole('remove', 'c', 1, '', 'all', 'bane'),
+    'who/in ap:2.b.prog | a:2.0.1 >slash | a:2.0.0 ap:2.0.prog | a:2.b.0 a:2.b.1 a:2.b.2',
+    'who/in ap:2.b.prog | a:2.0.2 >allavail | a:2.0.0 ap:2.0.prog | a:2.b.0 a:2.b.1 a:2.b.2',
+    'who/move ap:2.a.prog | a:2.0.2* all> + a:2.1.1 >all | a:2.1.0 ap:2.1.prog | a:2.b.0 a:2.b.1 a:2.b.2 a:2.a.0 a:2.a.1 a:2.a.2',
+  ], [
+    whole('add', 'c', 1, '', 'all', 'bane'),
+    whole('remove', 'a', 1, '', 'all', 'slash'),
+    'who/move ap:2.b.prog | a:2.1.1* all> + a:2.0.2 >all | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.b.0 a:2.b.1 a:2.b.2',
+    'who/out ap:2.b.prog | a:2.0.1* slash> | a:2.0.0 ap:2.0.prog | a:2.b.0 a:2.b.1 a:2.b.2',
+    'who/out ap:2.b.prog | a:2.0.2* allavail> | a:2.0.0 ap:2.0.prog | a:2.b.0 a:2.b.1 a:2.b.2',
+  ]],
+  ['D109 D4166 M6 several stay per placeholder', prog(P('a', ALL), P('b', AA, B, ALL), P('c', B), P('d', AA, B), P('e', AA, R)), prog(P('b', ALL), P('c', '', AA), P('d', R, ALL), P('e', '', '', ALL), P('a', R, ALL)),
+  [
+    'order mov:2.programme | mov:2.programme ["a","b","c","d","e"]>["b","c","d","e","a"] |  | ',
+    'who/move ap:2.a.prog | a:2.4.1* bane> + a:2.4.0 >bane | a:2.4.0 ap:2.4.prog | a:2.e.0 a:2.e.1 a:2.e.2 a:2.a.0 a:2.a.1',
+    'who/move ap:2.c.prog | a:2.1.0* allavail> + a:2.1.1 >allavail | a:2.1.0 ap:2.1.prog | a:2.b.0 a:2.b.1 a:2.b.2 a:2.c.0 a:2.c.1',
+    'who/out ap:2.b.prog | a:2.1.1* slash> | a:2.0.0 ap:2.0.prog | a:2.b.0 a:2.b.1 a:2.b.2',
+    'who/out ap:2.c.prog | a:2.2.0* slash> | a:2.1.0 ap:2.1.prog | a:2.c.0 a:2.c.1',
+    'who/replace ap:2.d.prog | a:2.2.0 allavail>bane | a:2.2.0 ap:2.2.prog | a:2.d.0 a:2.d.1',
+    'who/replace ap:2.d.prog | a:2.2.1 slash>all | a:2.2.0 ap:2.2.prog | a:2.d.0 a:2.d.1',
+    'who/replace ap:2.e.prog | a:2.4.0* allavail> + a:2.3.2 >all | a:2.3.0 ap:2.3.prog | a:2.e.0 a:2.e.1 a:2.e.2',
+  ], [
+    'order mov:2.programme | mov:2.programme ["b","c","d","e","a"]>["a","b","c","d","e"] |  | ',
+    'who/in ap:2.b.prog | a:2.1.1 >slash | a:2.1.0 ap:2.1.prog | a:2.b.0 a:2.b.1 a:2.b.2',
+    'who/in ap:2.c.prog | a:2.2.0 >slash | a:2.2.0 ap:2.2.prog | a:2.c.0 a:2.c.1',
+    'who/move ap:2.b.prog | a:2.1.1* allavail> + a:2.1.0 >allavail | a:2.1.0 ap:2.1.prog | a:2.c.0 a:2.c.1 a:2.b.0 a:2.b.1 a:2.b.2',
+    'who/move ap:2.e.prog | a:2.4.0* bane> + a:2.4.1 >bane | a:2.4.0 ap:2.4.prog | a:2.a.0 a:2.a.1 a:2.e.0 a:2.e.1 a:2.e.2',
+    'who/replace ap:2.d.prog | a:2.3.0 bane>allavail | a:2.3.0 ap:2.3.prog | a:2.d.0 a:2.d.1',
+    'who/replace ap:2.d.prog | a:2.3.1 all>slash | a:2.3.0 ap:2.3.prog | a:2.d.0 a:2.d.1',
+    'who/replace ap:2.e.prog | a:2.3.2* all> + a:2.4.0 >allavail | a:2.4.0 ap:2.4.prog | a:2.e.0 a:2.e.1 a:2.e.2',
+  ]],
+  ['D109 D4166 M7 two boxes with one address', prog(P('x'), P('y', K), P('a', '')), prog(P('x'), P('a', K)),
+  [
+    whole('remove', 'y', 1, 'pike'),
+    'who/move ap:2.a.prog | a:2.1.0* pike> + a:2.1.0 >pike | a:2.1.0 ap:2.1.prog | a:2.y.0 a:2.a.0',
+  ], [
+    whole('add', 'y', 1, 'pike'),
+    'who/move ap:2.y.prog | a:2.1.0* pike> + a:2.1.0 >pike | a:2.1.0 ap:2.1.prog | a:2.a.0 a:2.y.0',
+  ]],
+  ['D109 D4166 M8 from a removed row into a cell just left', prog(P('x', K), P('a', R)), prog(P('a', K)),
+  [
+    whole('remove', 'x', 0, 'pike'),
+    'who/move ap:2.a.prog | a:2.0.0* pike> + a:2.0.0 >pike | a:2.0.0 ap:2.0.prog | a:2.x.0 a:2.a.0',
+    'who/out ap:2.a.prog | a:2.1.0* bane> | a:2.0.0 ap:2.0.prog | a:2.a.0',
+  ], [
+    whole('add', 'x', 0, 'pike'),
+    'who/in ap:2.a.prog | a:2.1.0 >bane | a:2.1.0 ap:2.1.prog | a:2.a.0',
+    'who/move ap:2.x.prog | a:2.0.0* pike> + a:2.0.0 >pike | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.x.0',
+  ]],
+  ['D109 D4166 M9 two of three arrivals stay', prog(P('a', R), P('b', B), P('c', K), P('d', ALL)), prog(P('a', ALL), P('b', ALL), P('c', ALL, K), P('d')),
+  [
+    'who/move ap:2.c.prog | a:2.3.0* all> + a:2.2.0 >all | a:2.2.0 ap:2.2.prog | a:2.d.0 a:2.c.0 a:2.c.1',
+    'who/replace ap:2.a.prog | a:2.0.0 bane>all | a:2.0.0 ap:2.0.prog | a:2.a.0',
+    'who/replace ap:2.b.prog | a:2.1.0 slash>all | a:2.1.0 ap:2.1.prog | a:2.b.0',
+  ], [
+    'who/move ap:2.d.prog | a:2.2.0* all> + a:2.3.0 >all | a:2.3.0 ap:2.3.prog | a:2.c.0 a:2.c.1 a:2.d.0',
+    'who/replace ap:2.a.prog | a:2.0.0 all>bane | a:2.0.0 ap:2.0.prog | a:2.a.0',
+    'who/replace ap:2.b.prog | a:2.1.0 all>slash | a:2.1.0 ap:2.1.prog | a:2.b.0',
+  ]],
+  ['D109 D4166 M10 kept rows before an added and a removed one', prog(P('old', ALL), P('f', ALL), P('g')), prog(P('new', ALL), P('f'), P('g', ALL)),
+  [
+    whole('add', 'new', 0, 'all'),
+    whole('remove', 'old', 0, 'all'),
+    'who/move ap:2.g.prog | a:2.1.0* all> + a:2.2.0 >all | a:2.2.0 ap:2.2.prog | a:2.f.0 a:2.g.0',
+  ], [
+    whole('add', 'old', 0, 'all'),
+    whole('remove', 'new', 0, 'all'),
+    'who/move ap:2.f.prog | a:2.2.0* all> + a:2.1.0 >all | a:2.1.0 ap:2.1.prog | a:2.g.0 a:2.f.0',
+  ]],
+  ['D4166 Q1 sim seat replaced, its row moved', sims(['s', R], ['t', B]), sims(['t', B], ['s', K]),
+  [
+    'order mov:2.sim.amt | mov:2.sim ["s","t"]>["t","s"] |  | ',
+    'who/replace sr:2.amt.s.label | s:2.amt.1.p bane>pike | s:2.amt.1.p sr:2.amt.1.label | s:2.amt.s.p',
+  ], [
+    'order mov:2.sim.amt | mov:2.sim ["t","s"]>["s","t"] |  | ',
+    'who/replace sr:2.amt.s.label | s:2.amt.0.p pike>bane | s:2.amt.0.p sr:2.amt.0.label | s:2.amt.s.p',
+  ]],
+  ['D109 Q2 a move from a desk to a sim, both rows moved', { ...sims(['s', ''], ['t', B]), ...desks(['d', R], ['e', K]) }, { ...sims(['t', B], ['s', R]), ...desks(['e', K], ['d', '']) },
+  [
+    'order mov:2.duty.b | mov:2.duty ["d","e"]>["e","d"] |  | ',
+    'order mov:2.sim.amt | mov:2.sim ["s","t"]>["t","s"] |  | ',
+    'who/move sr:2.amt.s.label | d:2.0.1 bane> + s:2.amt.1.p >bane | s:2.amt.1.p sr:2.amt.1.label | d:2.b.d s:2.amt.s.p',
+  ], [
+    'order mov:2.duty.b | mov:2.duty ["e","d"]>["d","e"] |  | ',
+    'order mov:2.sim.amt | mov:2.sim ["t","s"]>["s","t"] |  | ',
+    'who/move dr:2.b.d.role | s:2.amt.0.p bane> + d:2.0.0 >bane | d:2.0.0 dr:2.0.0.role | s:2.amt.s.p d:2.b.d',
+  ]],
+  ['D4210 L1 one line becomes its neighbour', wave(['08:10', '08:20']), wave(['08:20', '08:20']),
+  [
+    'line wl:2.w | it:2.0 08:10>08:20 | it:2.0 | it:2.w',
+  ], [
+    'line wl:2.w | it:2.0 08:20>08:10 | it:2.0 | it:2.w',
+  ]],
+  ['D4309 L2 his D4309 example', wave(['V', 'RU 07:00', 'S']), wave(['S', 'V', 'RU 06:50']),
+  [
+    'line wl:2.w | it:2.0 RU 07:00>RU 06:50 | it:2.0 | it:2.w',
+    'order it:2.w | it:2.0 ["V","RU 07:00","S"]>["S","V","RU 06:50"] | it:2.0 | it:2.w',
+  ], [
+    'line wl:2.w | it:2.0 RU 06:50>RU 07:00 | it:2.0 | it:2.w',
+    'order it:2.w | it:2.0 ["S","V","RU 06:50"]>["V","RU 07:00","S"] | it:2.0 | it:2.w',
+  ]],
+  ['D4309 L3 A,C,B to B,C,X', wave(['A', 'C', 'B']), wave(['B', 'C', 'X']),
+  [
+    'line wl:2.w | it:2.0 A>X | it:2.0 | it:2.w',
+    'order it:2.w | it:2.0 ["A","C","B"]>["B","C","X"] | it:2.0 | it:2.w',
+  ], [
+    'line wl:2.w | it:2.0 X>A | it:2.0 | it:2.w',
+    'order it:2.w | it:2.0 ["B","C","X"]>["A","C","B"] | it:2.0 | it:2.w',
+  ]],
+  ['D4210 L4 A,B to B,C', wave(['A', 'B']), wave(['B', 'C']),
+  [
+    'line wl:2.w | it:2.0 A>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>C | it:2.0 | it:2.w',
+  ], [
+    'line wl:2.w | it:2.0 C>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>A | it:2.0 | it:2.w',
+  ]],
+  ['D4210 L5 two lines: dragged and retimed', wave(['V', 'RU 07:00']), wave(['RU 06:50', 'V']),
+  [
+    'line wl:2.w | it:2.0 RU 07:00>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>RU 06:50 | it:2.0 | it:2.w',
+  ], [
+    'line wl:2.w | it:2.0 RU 06:50>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>RU 07:00 | it:2.0 | it:2.w',
+  ]],
+  ['D4210 L6 longest first, then fewest', wave(['A', 'A', 'A', 'B', 'A', 'A']), wave(['A', 'A', 'B', 'A', 'B', 'A', 'B']),
+  [
+    'line wl:2.w | it:2.0 A>B | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>B | it:2.0 | it:2.w',
+  ], [
+    'line wl:2.w | it:2.0 B>A | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 B>∅ | it:2.0 | it:2.w',
+  ]],
+  ['D4210 L7 seven to nine lines', wave(['A', 'B', 'A', 'B', 'A', 'B', 'A']), wave(['B', 'A', 'B', 'B', 'A', 'B', 'B', 'B', 'B']),
+  [
+    'line wl:2.w | it:2.0 A>B | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 A>B | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>B | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>B | it:2.0 | it:2.w',
+  ], [
+    'line wl:2.w | it:2.0 B>A | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 B>A | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 B>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 B>∅ | it:2.0 | it:2.w',
+  ]],
+  ['D4210 L8 A,B,B,C,A to B,B,D,B', wave(['A', 'B', 'B', 'C', 'A']), wave(['B', 'B', 'D', 'B']),
+  [
+    'line wl:2.w | it:2.0 A>B | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 A>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 C>D | it:2.0 | it:2.w',
+  ], [
+    'line wl:2.w | it:2.0 B>A | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 D>C | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>A | it:2.0 | it:2.w',
+  ]],
+  ['D4210 L9 B,C,C,D,C to A,B,C,A', wave(['B', 'C', 'C', 'D', 'C']), wave(['A', 'B', 'C', 'A']),
+  [
+    'line wl:2.w | it:2.0 C>A | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 C>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 D>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>A | it:2.0 | it:2.w',
+  ], [
+    'line wl:2.w | it:2.0 A>C | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 A>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>C | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>D | it:2.0 | it:2.w',
+  ]],
+  ['D4210 L11 longest first though more lines', wave(['P', 'Q', 'K']), wave(['K', 'X', 'Y']),
+  [
+    'line wl:2.w | it:2.0 P>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 Q>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>X | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>Y | it:2.0 | it:2.w',
+  ], [
+    'line wl:2.w | it:2.0 X>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 Y>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>P | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>Q | it:2.0 | it:2.w',
+  ]],
+  ['D4293 L10 in-times and traffic both reordered', wave(['A', 'B'], ['X', 'Y']), wave(['B', 'A'], ['Y', 'X']),
+  [
+    'order it:2.w | it:2.0 ["A","B"]>["B","A"] | it:2.0 | it:2.w',
+    'order tr:2.w | tr:2.0 ["X","Y"]>["Y","X"] | tr:2.0 | tr:2.w',
+  ], [
+    'order it:2.w | it:2.0 ["B","A"]>["A","B"] | it:2.0 | it:2.w',
+    'order tr:2.w | tr:2.0 ["Y","X"]>["X","Y"] | tr:2.0 | tr:2.w',
+  ]],
+  ['D4165 N1 one removed, its twin retyped', notes('x:First', 'y:Last', 'z:First'), notes('y:Last', 'n:First'),
+  [
+    'remove note:x | dn:2.0* First>∅ |  | ',
+  ], [
+    'add note:x | dn:2.0 ∅>First | dn:2.0 | dn:2.0',
+  ]],
+  ['D4165 N2 swapped, one retyped', notes('x:First', 'y:Last'), notes('y:Last', 't:First'),
+  [
+    'order dn:2 | dn:2 ["First","Last"]>["Last","First"] |  | dn:2.0 dn:2.1',
+  ], [
+    'order dn:2 | dn:2 ["Last","First"]>["First","Last"] |  | dn:2.0 dn:2.1',
+  ]],
+  ['D4165 N3 swapped, then one retyped to match', notes('n:A', 'm:A2'), notes('m:A', 'n:A'),
+  [
+    'what note:n | dn:2.1 A2>A | dn:2.1 | dn:2.1',
+  ], [
+    'what note:m | dn:2.1 A>A2 | dn:2.1 | dn:2.1',
+  ]],
+  ['D4165 N4 words exchanged by typing', notes('n:A', 'm:B'), notes('n:B', 'm:A'),
+  [
+    'order dn:2 | dn:2 ["A","B"]>["B","A"] |  | dn:2.0 dn:2.1',
+  ], [
+    'order dn:2 | dn:2 ["B","A"]>["A","B"] |  | dn:2.0 dn:2.1',
+  ]],
+  ['D4165 N5 the first removed, or the last removed and the first retyped', notes('n0:B', 'n1:A'), notes('n0:A'),
+  [
+    'remove note:n0 | dn:2.0* B>∅ |  | ',
+  ], [
+    'add note:n0 | dn:2.0 ∅>B | dn:2.0 | dn:2.0',
+  ]],
+  ['D4165 N6 C,C to A,C', notes('n0:C', 'n1:C'), notes('n1:A', 'n0:C'),
+  [
+    'what note:n1 | dn:2.0 C>A | dn:2.0 | dn:2.0',
+  ], [
+    'what note:n0 | dn:2.0 A>C | dn:2.0 | dn:2.0',
+  ]],
+  ['D4165 N7 A,B to B,B', notes('n0:A', 'n1:B'), notes('n1:B', 'n0:B'),
+  [
+    'what note:n1 | dn:2.0 A>B | dn:2.0 | dn:2.0',
+  ], [
+    'what note:n0 | dn:2.0 B>A | dn:2.0 | dn:2.0',
+  ]],
+  ['D4165 N8 one note deleted, another typed in its place', notes('n:First'), notes('m:Other'),
+  [
+    'what note:m | dn:2.0 First>Other | dn:2.0 | dn:2.0',
+  ], [
+    'what note:n | dn:2.0 Other>First | dn:2.0 | dn:2.0',
+  ]],
+  ['D4165 N9 the first deleted, the second reworded', notes('x:Drop', 'n:Old'), notes('n:New'),
+  [
+    'remove note:x | dn:2.0* Drop>∅ |  | ',
+    'what note:n | dn:2.0 Old>New | dn:2.0 | dn:2.0',
+  ], [
+    'add note:x | dn:2.0 ∅>Drop | dn:2.0 | dn:2.0',
+    'what note:n | dn:2.1 New>Old | dn:2.1 | dn:2.1',
+  ]],
+  ['D4165 N10 closing up over a note that reads the same', notes('p:P', 'x:X', 'q:Q', 'y:X'), notes('q:Q', 'y:X'),
+  [
+    'remove note:p | dn:2.0* P>∅ |  | ',
+    'remove note:y | dn:2.3* X>∅ |  | ',
+  ], [
+    'add note:p | dn:2.0 ∅>P | dn:2.0 | dn:2.0',
+    'add note:y | dn:2.3 ∅>X | dn:2.3 | dn:2.3',
+  ]],
+  ['D4165 N11 two blank notes, one gone, one retyped', notes('x:', 'n:B', 'y:'), notes('n:B', 'z:'),
+  [
+    'remove note:x | dn:2.0* >∅ |  | ',
+  ], [
+    'add note:x | dn:2.0 ∅> | dn:2.0 | dn:2.0',
+  ]],
+  ['D4165 G1 tied, swapped, both retimed alike', ground([G('a', '08:00'), G('b', '08:00')]), ground([G('b', '09:00'), G('a', '09:00')]),
+  [
+    'order mov:2.ground | mov:2.ground ["a","b"]>["b","a"] |  | ',
+    'when gr:2.a.prog | gr:2.1.str 08:00>09:00 | gr:2.1.str | gr:2.a.str',
+    'when gr:2.b.prog | gr:2.0.str 08:00>09:00 | gr:2.0.str | gr:2.b.str',
+  ], [
+    'order mov:2.ground | mov:2.ground ["b","a"]>["a","b"] |  | ',
+    'when gr:2.a.prog | gr:2.0.str 09:00>08:00 | gr:2.0.str | gr:2.a.str',
+    'when gr:2.b.prog | gr:2.1.str 09:00>08:00 | gr:2.1.str | gr:2.b.str',
+  ]],
+  ['D4165 G2 retimed past its neighbour', ground([G('g', '08:00'), G('h', '10:00')]), ground([G('g', '11:00'), G('h', '10:00')]),
+  [
+    'when gr:2.g.prog | gr:2.0.str 08:00>11:00 | gr:2.0.str | gr:2.g.str',
+  ], [
+    'when gr:2.g.prog | gr:2.0.str 11:00>08:00 | gr:2.0.str | gr:2.g.str',
+  ]],
+  ['D4165 G3 retimed to a tie, dragged below, Sort pressed', ground([G('g', '08:00'), G('h', '09:00')]), ground([G('h', '09:00'), G('g', '09:00')]),
+  [
+    'when gr:2.g.prog | gr:2.1.str 08:00>09:00 | gr:2.1.str | gr:2.g.str',
+  ], [
+    'when gr:2.g.prog | gr:2.0.str 09:00>08:00 | gr:2.0.str | gr:2.g.str',
+  ]],
+  ['D4165 G4 the same before Sort (by hand)', ground([G('g', '08:00'), G('h', '09:00')]), ground([G('h', '09:00'), G('g', '09:00')], { gman: true }),
+  [
+    'when gr:2.g.prog | gr:2.1.str 08:00>09:00 | gr:2.1.str | gr:2.g.str',
+  ], [
+    'when gr:2.g.prog | gr:2.0.str 09:00>08:00 | gr:2.0.str | gr:2.g.str',
+  ]],
+  ['D4165 G5 tied, dragged, Sort, unchanged times', ground([G('g', '08:00'), G('h', '08:00')]), ground([G('h', '08:00'), G('g', '08:00')]),
+  [
+    'order mov:2.ground | mov:2.ground ["g","h"]>["h","g"] |  | ',
+  ], [
+    'order mov:2.ground | mov:2.ground ["h","g"]>["g","h"] |  | ',
+  ]],
+  ['D4165 G6 by hand before, retimed, sorted', ground([G('g', '08:00'), G('h', '09:00')], { gman: true }), ground([G('g', '10:00'), G('h', '09:00')]),
+  [
+    'when gr:2.g.prog | gr:2.0.str 08:00>10:00 | gr:2.0.str | gr:2.g.str',
+  ], [
+    'when gr:2.g.prog | gr:2.0.str 10:00>08:00 | gr:2.0.str | gr:2.g.str',
+  ]],
+  ['D4165 G7 tied, swapped, one END changed', ground([G('g', '08:00'), G('h', '08:00')]), ground([G('h', '08:00', { end: '13:00' }), G('g', '08:00')]),
+  [
+    'order mov:2.ground | mov:2.ground ["g","h"]>["h","g"] |  | ',
+    'when gr:2.h.prog | gr:2.0.end 12:00>13:00 | gr:2.0.end | gr:2.h.end',
+  ], [
+    'order mov:2.ground | mov:2.ground ["h","g"]>["g","h"] |  | ',
+    'when gr:2.h.prog | gr:2.1.end 13:00>12:00 | gr:2.1.end | gr:2.h.end',
+  ]],
+  ['D4165 G8 a row removed above the retimed one', ground([G('x', '07:00'), G('g', '08:00'), G('h', '09:00')]), ground([G('g', '10:00'), G('h', '09:00')]),
+  [
+    'remove gr:2.x.prog | gr:2.0.prog* g␟0␟0␟0␟␟>∅ + gr:2.0.str* 07:00>∅ + gr:2.0.end* 12:00>∅ + gr:2.0.rmks* >∅ + g:2.0* pike>∅ |  | gr:2.x.prog gr:2.x.str gr:2.x.end gr:2.x.rmks g:2.x',
+    'when gr:2.g.prog | gr:2.0.str 08:00>10:00 | gr:2.0.str | gr:2.g.str',
+  ], [
+    'add gr:2.x.prog | gr:2.0.prog ∅>g␟0␟0␟0␟␟ + gr:2.0.str ∅>07:00 + gr:2.0.end ∅>12:00 + gr:2.0.rmks ∅> + g:2.0 ∅>pike | gr:2.0.prog | gr:2.x.prog gr:2.x.str gr:2.x.end gr:2.x.rmks g:2.x',
+    'when gr:2.g.prog | gr:2.1.str 10:00>08:00 | gr:2.1.str | gr:2.g.str',
+  ]],
+  ['D4165 G9 retimed past a neighbour, programme reordered', { ...ground([G('g', '08:00'), G('h', '10:00')]), allhands: [P('a', R), P('b', B)] }, { ...ground([G('g', '11:00'), G('h', '10:00')]), allhands: [P('b', B), P('a', R)] },
+  [
+    'order mov:2.programme | mov:2.programme ["a","b"]>["b","a"] |  | ',
+    'when gr:2.g.prog | gr:2.0.str 08:00>11:00 | gr:2.0.str | gr:2.g.str',
+  ], [
+    'order mov:2.programme | mov:2.programme ["b","a"]>["a","b"] |  | ',
+    'when gr:2.g.prog | gr:2.0.str 11:00>08:00 | gr:2.0.str | gr:2.g.str',
+  ]],
+  ['D4165 G10 an input row becomes ALL AVAIL (three rows)', ground([G('g', '08:00', { src: 's' }), G('h', '09:00'), G('k', '10:00')]), ground([G('g', '08:00', { src: 's', who: AA }), G('h', '09:00'), G('k', '10:00')]),
+  [
+    'who/replace gr:2.g.prog | g:2.0 pike>allavail | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g',
+  ], [
+    'who/replace gr:2.g.prog | g:2.0 allavail>pike | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g',
+  ]],
+  ['D4165 G11 the same with two rows', ground([G('g', '08:00', { src: 's' }), G('h', '09:00')]), ground([G('g', '08:00', { src: 's', who: AA }), G('h', '09:00')]),
+  [
+    'who/replace gr:2.g.prog | g:2.0 pike>allavail | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g',
+  ], [
+    'who/replace gr:2.g.prog | g:2.0 allavail>pike | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g',
+  ]],
+  ['D4165 G12 the same and retimed', ground([G('g', '08:00', { src: 's' }), G('h', '09:00')]), ground([G('g', '10:00', { src: 's', who: AA }), G('h', '09:00')]),
+  [
+    'when gr:2.g.prog | gr:2.0.str 08:00>10:00 | gr:2.0.str | gr:2.g.str',
+    'who/replace gr:2.g.prog | g:2.0 pike>allavail | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g',
+  ], [
+    'when gr:2.g.prog | gr:2.0.str 10:00>08:00 | gr:2.0.str | gr:2.g.str',
+    'who/replace gr:2.g.prog | g:2.0 allavail>pike | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g',
+  ]],
+  ['D4165 G14 ALL AVAIL row beside a hand swap', ground([G('g', '08:00', { src: 's' }), G('h', '09:00'), G('k', '09:00')]), ground([G('g', '08:00', { src: 's', who: AA }), G('k', '09:00'), G('h', '09:00')]),
+  [
+    'order mov:2.ground | mov:2.ground ["h","k"]>["k","h"] |  | ',
+    'who/replace gr:2.g.prog | g:2.0 pike>allavail | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g',
+  ], [
+    'order mov:2.ground | mov:2.ground ["k","h"]>["h","k"] |  | ',
+    'who/replace gr:2.g.prog | g:2.0 allavail>pike | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g',
+  ]],
+  ['D4165 G13 no start on either, swapped', ground([G('g', ''), G('h', '')]), ground([G('h', ''), G('g', '')]),
+  [
+    'order mov:2.ground | mov:2.ground ["g","h"]>["h","g"] |  | ',
+  ], [
+    'order mov:2.ground | mov:2.ground ["h","g"]>["g","h"] |  | ',
+  ]],
+  ['D4207 X1 two sim rows split between kinds', day({ sims: { amt: [{ rid: 's1' }, { rid: 's2' }], oft: [] } }), day({ sims: { amt: [{ rid: 's1' }], oft: [{ rid: 's2' }] } }),
+  [], [
+    'order mov:2.sim.amt | mov:2.sim ["s1"]>["s1","s2"] |  | ',
+  ]],
+  ['D109 D4166 M11 the plain rules give one more', prog(P('a', ALL, R), P('b', K), P('c'), P('d', ALL), P('e', R, AA)), prog(P('a', K), P('b'), P('c', ALL, R), P('d', K, K), P('e')),
+  [
+    'who/move ap:2.c.prog | a:2.0.0* all> + a:2.2.0 >all | a:2.2.0 ap:2.2.prog | a:2.a.0 a:2.a.1 a:2.c.0 a:2.c.1',
+    'who/move ap:2.c.prog | a:2.4.0* bane> + a:2.2.1 >bane | a:2.2.0 ap:2.2.prog | a:2.e.0 a:2.e.1 a:2.c.0 a:2.c.1',
+    'who/move ap:2.d.prog | a:2.1.0* pike> + a:2.3.0 >pike | a:2.3.0 ap:2.3.prog | a:2.b.0 a:2.d.0 a:2.d.1',
+    'who/out ap:2.e.prog | a:2.4.1* allavail> | a:2.4.0 ap:2.4.prog | a:2.e.0 a:2.e.1',
+    'who/replace ap:2.a.prog | a:2.0.1* bane> + a:2.0.0 >pike | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1',
+    'who/replace ap:2.d.prog | a:2.3.0* all> + a:2.3.1 >pike | a:2.3.0 ap:2.3.prog | a:2.d.0 a:2.d.1',
+  ], [
+    'who/in ap:2.e.prog | a:2.4.1 >allavail | a:2.4.0 ap:2.4.prog | a:2.e.0 a:2.e.1',
+    'who/move ap:2.a.prog | a:2.2.0* all> + a:2.0.0 >all | a:2.0.0 ap:2.0.prog | a:2.c.0 a:2.c.1 a:2.a.0 a:2.a.1',
+    'who/move ap:2.b.prog | a:2.3.0* pike> + a:2.1.0 >pike | a:2.1.0 ap:2.1.prog | a:2.d.0 a:2.d.1 a:2.b.0',
+    'who/move ap:2.e.prog | a:2.2.1* bane> + a:2.4.0 >bane | a:2.4.0 ap:2.4.prog | a:2.c.0 a:2.c.1 a:2.e.0 a:2.e.1',
+    'who/replace ap:2.a.prog | a:2.0.0* pike> + a:2.0.1 >bane | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1',
+    'who/replace ap:2.d.prog | a:2.3.1* pike> + a:2.3.0 >all | a:2.3.0 ap:2.3.prog | a:2.d.0 a:2.d.1',
+  ]],
+  ['D4166 C1 longest run first, crew', one(R, B, K), one(K, ALL, AA),
+  [
+    'who/replace ap:2.a.prog | a:2.0.0* bane> + a:2.0.2 >allavail | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2',
+    'who/replace ap:2.a.prog | a:2.0.1 slash>all | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2',
+  ], [
+    'who/replace ap:2.a.prog | a:2.0.1 all>slash | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2',
+    'who/replace ap:2.a.prog | a:2.0.2* allavail> + a:2.0.0 >bane | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2',
+  ]],
+  ['D109 D4308 C2 a row deleted, a row added, replaced between', prog(P('mass', R), P('sodb', R)), prog(P('sodb', K), P('safety', R)),
+  [
+    whole('add', 'safety', 1, 'bane'),
+    whole('remove', 'mass', 0, 'bane'),
+    'who/in ap:2.sodb.prog | a:2.0.0 >pike | a:2.0.0 ap:2.0.prog | a:2.sodb.0',
+    'who/move ap:2.safety.prog | a:2.1.0* bane> + a:2.1.0 >bane | a:2.1.0 ap:2.1.prog | a:2.sodb.0 a:2.safety.0',
+  ], [
+    whole('add', 'mass', 0, 'bane'),
+    whole('remove', 'safety', 1, 'bane'),
+    'who/move ap:2.sodb.prog | a:2.1.0* bane> + a:2.1.0 >bane | a:2.1.0 ap:2.1.prog | a:2.safety.0 a:2.sodb.0',
+    'who/out ap:2.sodb.prog | a:2.0.0* pike> | a:2.1.0 ap:2.1.prog | a:2.sodb.0',
+  ]],
+  ['D109 D4308 C3 the same with placeholders', prog(P('mass', ALL), P('sodb', ALL)), prog(P('sodb', AA), P('safety', ALL)),
+  [
+    whole('add', 'safety', 1, 'all'),
+    whole('remove', 'mass', 0, 'all'),
+    'who/in ap:2.sodb.prog | a:2.0.0 >allavail | a:2.0.0 ap:2.0.prog | a:2.sodb.0',
+    'who/move ap:2.safety.prog | a:2.1.0* all> + a:2.1.0 >all | a:2.1.0 ap:2.1.prog | a:2.sodb.0 a:2.safety.0',
+  ], [
+    whole('add', 'mass', 0, 'all'),
+    whole('remove', 'safety', 1, 'all'),
+    'who/move ap:2.sodb.prog | a:2.1.0* all> + a:2.1.0 >all | a:2.1.0 ap:2.1.prog | a:2.safety.0 a:2.sodb.0',
+    'who/out ap:2.sodb.prog | a:2.0.0* allavail> | a:2.1.0 ap:2.1.prog | a:2.sodb.0',
+  ]],
+  ['D109 D4308 C4 the same, nobody put in', prog(P('mass', R), P('sodb', R)), prog(P('sodb'), P('safety', R)),
+  [
+    whole('add', 'safety', 1, 'bane'),
+    whole('remove', 'mass', 0, 'bane'),
+    'who/move ap:2.safety.prog | a:2.1.0* bane> + a:2.1.0 >bane | a:2.1.0 ap:2.1.prog | a:2.sodb.0 a:2.safety.0',
+  ], [
+    whole('add', 'mass', 0, 'bane'),
+    whole('remove', 'safety', 1, 'bane'),
+    'who/move ap:2.sodb.prog | a:2.1.0* bane> + a:2.1.0 >bane | a:2.1.0 ap:2.1.prog | a:2.safety.0 a:2.sodb.0',
+  ]],
+  ['D4210 T1 two deleted at the top, two typed at the foot', wave(['VL', 'RU', 'SP']), wave(['SP', 'BM', 'HK']),
+  [
+    'line wl:2.w | it:2.0 RU>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 VL>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>BM | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>HK | it:2.0 | it:2.w',
+  ], [
+    'line wl:2.w | it:2.0 BM>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 HK>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>RU | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>VL | it:2.0 | it:2.w',
+  ]],
+  ['D4309 D4210 T2 last dragged to the top, both others retimed', wave(['VL 0600', 'RU 0700', 'ST 0800']), wave(['ST 0800', 'VL 0610', 'RU 0650']),
+  [
+    'line wl:2.w | it:2.0 RU 0700>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 VL 0600>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>RU 0650 | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>VL 0610 | it:2.0 | it:2.w',
+  ], [
+    'line wl:2.w | it:2.0 RU 0650>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 VL 0610>∅ | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>RU 0700 | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 ∅>VL 0600 | it:2.0 | it:2.w',
+  ]],
+  ['D3283 T3 HELO removed, TANKER retimed', wave([], ['HELO 0800', 'TANKER 0900']), wave([], ['TANKER 0910']),
+  [
+    'line wl:2.w | tr:2.0 HELO 0800>∅ | tr:2.0 | tr:2.w',
+    'line wl:2.w | tr:2.0 TANKER 0900>TANKER 0910 | tr:2.0 | tr:2.w',
+  ], [
+    'line wl:2.w | tr:2.0 TANKER 0910>TANKER 0900 | tr:2.0 | tr:2.w',
+    'line wl:2.w | tr:2.0 ∅>HELO 0800 | tr:2.0 | tr:2.w',
+  ]],
+  ['D4210 T4 two off the top, two at the foot, traffic', wave([], ['HELO', 'TANKER', 'TRAINER', 'JET']), wave([], ['TRAINER', 'JET', 'RESCUE', 'VIP']),
+  [
+    'line wl:2.w | tr:2.0 HELO>∅ | tr:2.0 | tr:2.w',
+    'line wl:2.w | tr:2.0 TANKER>∅ | tr:2.0 | tr:2.w',
+    'line wl:2.w | tr:2.0 ∅>RESCUE | tr:2.0 | tr:2.w',
+    'line wl:2.w | tr:2.0 ∅>VIP | tr:2.0 | tr:2.w',
+  ], [
+    'line wl:2.w | tr:2.0 RESCUE>∅ | tr:2.0 | tr:2.w',
+    'line wl:2.w | tr:2.0 VIP>∅ | tr:2.0 | tr:2.w',
+    'line wl:2.w | tr:2.0 ∅>HELO | tr:2.0 | tr:2.w',
+    'line wl:2.w | tr:2.0 ∅>TANKER | tr:2.0 | tr:2.w',
+  ]],
+  // Either TANKER could be the one that stood. The marks keep their dot where the HELO was, so the count says the same.
+  // Backwards the number is the same and the lines are not a mirror, in the marks too: a line is typed in at the foot, so
+  // the TANKER in its own place stood and the one above it was typed over.
+  ['D3336 T5 HELO removed, the first of two equal TANKERs retimed',
+    wave([], ['HELO 1000', 'TANKER 1100', 'TANKER 1100']), wave([], ['TANKER 1130', 'TANKER 1100']),
+  [
+    'line wl:2.w | tr:2.0 HELO 1000>∅ | tr:2.0 | tr:2.w',
+    'line wl:2.w | tr:2.0 TANKER 1100>TANKER 1130 | tr:2.0 | tr:2.w',
+  ], [
+    'line wl:2.w | tr:2.0 TANKER 1130>HELO 1000 | tr:2.0 | tr:2.w',
+    'line wl:2.w | tr:2.0 ∅>TANKER 1100 | tr:2.0 | tr:2.w',
+  ]],
+  ['D4165 W1 Low cloud deleted, Crew bus reworded', notes('a:Low cloud', 'b:Crew bus 0700'), notes('b:Crew bus 0710'),
+  [
+    'remove note:a | dn:2.0* Low cloud>∅ |  | ',
+    'what note:b | dn:2.0 Crew bus 0700>Crew bus 0710 | dn:2.0 | dn:2.0',
+  ], [
+    'add note:a | dn:2.0 ∅>Low cloud | dn:2.0 | dn:2.0',
+    'what note:b | dn:2.1 Crew bus 0710>Crew bus 0700 | dn:2.1 | dn:2.1',
+  ]],
+  ['D3283 W2 the same, Crew bus deleted and typed again', notes('a:Low cloud', 'b:Crew bus 0700'), notes('c:Crew bus 0710'),
+  [
+    'remove note:a | dn:2.0* Low cloud>∅ |  | ',
+    'what note:c | dn:2.0 Crew bus 0700>Crew bus 0710 | dn:2.0 | dn:2.0',
+  ], [
+    'add note:a | dn:2.0 ∅>Low cloud | dn:2.0 | dn:2.0',
+    'what note:b | dn:2.1 Crew bus 0710>Crew bus 0700 | dn:2.1 | dn:2.1',
+  ]],
+  ['D4165 W3 the same id before the most alike', notes('a:Crew bus 0700', 'b:Low cloud'), notes('b:Crew bus 0710'),
+  [
+    'remove note:a | dn:2.0* Crew bus 0700>∅ |  | ',
+    'what note:b | dn:2.0 Low cloud>Crew bus 0710 | dn:2.0 | dn:2.0',
+  ], [
+    'add note:a | dn:2.0 ∅>Crew bus 0700 | dn:2.0 | dn:2.0',
+    'what note:b | dn:2.1 Crew bus 0710>Low cloud | dn:2.1 | dn:2.1',
+  ]],
+  ['D4165 W4 A,B,C to C,D,E', notes('a:A', 'b:B', 'c:C'), notes('c:C', 'd:D', 'e:E'),
+  [
+    'add note:d | dn:2.1 ∅>D | dn:2.1 | dn:2.1',
+    'add note:e | dn:2.2 ∅>E | dn:2.2 | dn:2.2',
+    'remove note:a | dn:2.0* A>∅ |  | ',
+    'remove note:b | dn:2.1* B>∅ |  | ',
+  ], [
+    'add note:a | dn:2.0 ∅>A | dn:2.0 | dn:2.0',
+    'add note:b | dn:2.1 ∅>B | dn:2.1 | dn:2.1',
+    'remove note:d | dn:2.1* D>∅ |  | ',
+    'remove note:e | dn:2.2* E>∅ |  | ',
+  ]],
+  ['D4165 E1 against its own times, then level', ground([G('h', '09:00'), G('g', '08:00')], { gman: true }), ground([G('g', '09:00'), G('h', '09:00')]),
+  [
+    'order mov:2.ground | mov:2.ground ["h","g"]>["g","h"] |  | ',
+    'when gr:2.g.prog | gr:2.0.str 08:00>09:00 | gr:2.0.str | gr:2.g.str',
+  ], [
+    'order mov:2.ground | mov:2.ground ["g","h"]>["h","g"] |  | ',
+    'when gr:2.g.prog | gr:2.1.str 09:00>08:00 | gr:2.1.str | gr:2.g.str',
+  ]],
+  ['D109 E2 retimed past, dragged away and put back', ground([G('g', '08:00'), G('h', '09:00')]), ground([G('h', '09:00'), G('g', '10:00')], { gman: true }),
+  [
+    'when gr:2.g.prog | gr:2.1.str 08:00>10:00 | gr:2.1.str | gr:2.g.str',
+  ], [
+    'when gr:2.g.prog | gr:2.0.str 10:00>08:00 | gr:2.0.str | gr:2.g.str',
+  ]],
+  ['D109 E3 dragged away and put back, nothing else', ground([G('g', '08:00'), G('h', '09:00')]), ground([G('g', '08:00'), G('h', '09:00')], { gman: true }),
+  [], []],
+  ['D4165 E4 dragged against its times', ground([G('g', '08:00'), G('h', '09:00')]), ground([G('h', '09:00'), G('g', '08:00')], { gman: true }),
+  [
+    'order mov:2.ground | mov:2.ground ["g","h"]>["h","g"] |  | ',
+  ], [
+    'order mov:2.ground | mov:2.ground ["h","g"]>["g","h"] |  | ',
+  ]],
+  ['D4165 E5 0800 is 08:00', ground([G('g', '08:00'), G('h', '0800')]), ground([G('h', '08:00'), G('g', '0800')]),
+  [
+    'order mov:2.ground | mov:2.ground ["g","h"]>["h","g"] |  | ',
+  ], [
+    'order mov:2.ground | mov:2.ground ["h","g"]>["g","h"] |  | ',
+  ]],
+  ['D4165 E6 a start taken off sinks the row', ground([G('g', '08:00'), G('h', '09:00')]), ground([G('g', ''), G('h', '09:00')]),
+  [
+    'when gr:2.g.prog | gr:2.0.str 08:00> | gr:2.0.str | gr:2.g.str',
+  ], [
+    'when gr:2.g.prog | gr:2.0.str >08:00 | gr:2.0.str | gr:2.g.str',
+  ]],
+  // An input's row, on either day. Its people are drawn A to Z, so their order is said only where nobody left or came and
+  // the row has no line of its own. F2 is one because gaining or losing the input it came from is itself such a line.
+  ['D4165 F1 the row becomes kept, Pike joins', I(), I({ who: B, more: [R, K], kept: true }),
+  [
+    'who/in gr:2.g.prog | g:2.0.x1 >pike | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0 g:2.g.x1',
+  ], [
+    'who/out gr:2.g.prog | g:2.0.x1* pike> | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0 g:2.g.x1',
+  ]],
+  ['D4165 F1n the row becomes kept, Pike joins, no id', bare(I()), bare(I({ who: B, more: [R, K], kept: true })),
+  [
+    'who/in gr:2.0.prog | g:2.0.x1 >pike | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0 g:2.0.x1',
+  ], [
+    'who/out gr:2.0.prog | g:2.0.x1* pike> | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0 g:2.0.x1',
+  ]],
+  ['D4165 F2 the row gains its source, reordered', I({ src: undefined }), I(swap),
+  [
+    'what gr:2.g.prog | gr:2.0.prog g␟0␟0␟0␟␟>g␟0␟0␟0␟␟s | gr:2.0.prog | gr:2.g.prog',
+  ], [
+    'what gr:2.g.prog | gr:2.0.prog g␟0␟0␟0␟␟s>g␟0␟0␟0␟␟ | gr:2.0.prog | gr:2.g.prog',
+  ]],
+  ['D4165 F2n the row gains its source, reordered, no id', bare(I({ src: undefined })), bare(I(swap)),
+  [
+    'what gr:2.0.prog | gr:2.0.prog g␟0␟0␟0␟␟>g␟0␟0␟0␟␟s | gr:2.0.prog | gr:2.0.prog',
+  ], [
+    'what gr:2.0.prog | gr:2.0.prog g␟0␟0␟0␟␟s>g␟0␟0␟0␟␟ | gr:2.0.prog | gr:2.0.prog',
+  ]],
+  ['D4165 F3 reordered and retimed', I(), I({ ...swap, str: '09:00' }),
+  [
+    'when gr:2.g.prog | gr:2.0.str 08:00>09:00 | gr:2.0.str | gr:2.g.str',
+  ], [
+    'when gr:2.g.prog | gr:2.0.str 09:00>08:00 | gr:2.0.str | gr:2.g.str',
+  ]],
+  ['D4165 F3n reordered and retimed, no id', bare(I()), bare(I({ ...swap, str: '09:00' })),
+  [
+    'when gr:2.0.prog | gr:2.0.str 08:00>09:00 | gr:2.0.str | gr:2.0.str',
+  ], [
+    'when gr:2.0.prog | gr:2.0.str 09:00>08:00 | gr:2.0.str | gr:2.0.str',
+  ]],
+  ['D4165 F4 reordered and a new end', I(), I({ ...swap, end: '13:00' }),
+  [
+    'when gr:2.g.prog | gr:2.0.end 12:00>13:00 | gr:2.0.end | gr:2.g.end',
+  ], [
+    'when gr:2.g.prog | gr:2.0.end 13:00>12:00 | gr:2.0.end | gr:2.g.end',
+  ]],
+  ['D4165 F4n reordered and a new end, no id', bare(I()), bare(I({ ...swap, end: '13:00' })),
+  [
+    'when gr:2.0.prog | gr:2.0.end 12:00>13:00 | gr:2.0.end | gr:2.0.end',
+  ], [
+    'when gr:2.0.prog | gr:2.0.end 13:00>12:00 | gr:2.0.end | gr:2.0.end',
+  ]],
+  ['D4165 F5 reordered and a new remark', I(), I({ ...swap, rmks: 'Hall' }),
+  [
+    'what gr:2.g.prog | gr:2.0.rmks >Hall | gr:2.0.rmks | gr:2.g.rmks',
+  ], [
+    'what gr:2.g.prog | gr:2.0.rmks Hall> | gr:2.0.rmks | gr:2.g.rmks',
+  ]],
+  ['D4165 F5n reordered and a new remark, no id', bare(I()), bare(I({ ...swap, rmks: 'Hall' })),
+  [
+    'what gr:2.0.prog | gr:2.0.rmks >Hall | gr:2.0.rmks | gr:2.0.rmks',
+  ], [
+    'what gr:2.0.prog | gr:2.0.rmks Hall> | gr:2.0.rmks | gr:2.0.rmks',
+  ]],
+  ['D4165 F6 reordered and nothing else', I(), I(swap),
+  [
+    'order g:2.g.L | g:2.0.L ["bane","slash"]>["slash","bane"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0',
+  ], [
+    'order g:2.g.L | g:2.0.L ["slash","bane"]>["bane","slash"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0',
+  ]],
+  ['D4165 F6n reordered and nothing else, no id', bare(I()), bare(I(swap)),
+  [
+    'order g:2.0.L | g:2.0.L ["bane","slash"]>["slash","bane"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0',
+  ], [
+    'order g:2.0.L | g:2.0.L ["slash","bane"]>["bane","slash"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0',
+  ]],
+  ['D4165 F7 reordered, and the row becomes kept', I(), I({ ...swap, kept: true }),
+  [
+    'order g:2.g.L | g:2.0.L ["bane","slash"]>["slash","bane"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0',
+  ], [
+    'order g:2.g.L | g:2.0.L ["slash","bane"]>["bane","slash"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0',
+  ]],
+  ['D4165 F7n reordered, and the row becomes kept, no id', bare(I()), bare(I({ ...swap, kept: true })),
+  [
+    'order g:2.0.L | g:2.0.L ["bane","slash"]>["slash","bane"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0',
+  ], [
+    'order g:2.0.L | g:2.0.L ["slash","bane"]>["bane","slash"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0',
+  ]],
+  ['D4165 F8 off, back, and one more', I(), I({ who: B, more: [R, K] }),
+  [
+    'who/in gr:2.g.prog | g:2.0.x1 >pike | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0 g:2.g.x1',
+  ], [
+    'who/out gr:2.g.prog | g:2.0.x1* pike> | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0 g:2.g.x1',
+  ]],
+  ['D4165 F8n off, back, and one more, no id', bare(I()), bare(I({ who: B, more: [R, K] })),
+  [
+    'who/in gr:2.0.prog | g:2.0.x1 >pike | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0 g:2.0.x1',
+  ], [
+    'who/out gr:2.0.prog | g:2.0.x1* pike> | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0 g:2.0.x1',
+  ]],
+  ['D4165 F9 reordered beside two other rows dragged', beside({}, G('h', '09:00'), G('k', '09:00')), beside(swap, G('k', '09:00'), G('h', '09:00')),
+  [
+    'order g:2.g.L | g:2.0.L ["bane","slash"]>["slash","bane"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0',
+    'order mov:2.ground | mov:2.ground ["g","h","k"]>["g","k","h"] |  | ',
+  ], [
+    'order g:2.g.L | g:2.0.L ["slash","bane"]>["bane","slash"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0',
+    'order mov:2.ground | mov:2.ground ["g","k","h"]>["g","h","k"] |  | ',
+  ]],
+  ['D4165 F9n reordered beside two other rows dragged, no id', bare(beside({}, G('h', '09:00'), G('k', '09:00'))), bare(beside(swap, G('k', '09:00'), G('h', '09:00'))),
+  [
+    'order g:2.0.L | g:2.0.L ["bane","slash"]>["slash","bane"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0',
+    'order mov:2.ground | mov:2.ground ["h","k"]>["k","h"] |  | ',
+  ], [
+    'order g:2.0.L | g:2.0.L ["slash","bane"]>["bane","slash"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0',
+    'order mov:2.ground | mov:2.ground ["k","h"]>["h","k"] |  | ',
+  ]],
+  ['D4165 F10 reordered beside a row retimed past its neighbour', beside({}, G('h', '09:00'), G('k', '10:00')), beside(swap, G('h', '11:00'), G('k', '10:00')),
+  [
+    'order g:2.g.L | g:2.0.L ["bane","slash"]>["slash","bane"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0',
+    'when gr:2.h.prog | gr:2.1.str 09:00>11:00 | gr:2.1.str | gr:2.h.str',
+  ], [
+    'order g:2.g.L | g:2.0.L ["slash","bane"]>["bane","slash"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0',
+    'when gr:2.h.prog | gr:2.1.str 11:00>09:00 | gr:2.1.str | gr:2.h.str',
+  ]],
+  ['D4165 F10n reordered beside a row retimed past its neighbour, no id', bare(beside({}, G('h', '09:00'), G('k', '10:00'))), bare(beside(swap, G('h', '11:00'), G('k', '10:00'))),
+  [
+    'order g:2.0.L | g:2.0.L ["bane","slash"]>["slash","bane"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0',
+    'when gr:2.h.prog | gr:2.1.str 09:00>11:00 | gr:2.1.str | gr:2.h.str',
+  ], [
+    'order g:2.0.L | g:2.0.L ["slash","bane"]>["bane","slash"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0',
+    'when gr:2.h.prog | gr:2.1.str 11:00>09:00 | gr:2.1.str | gr:2.h.str',
+  ]],
+  ['D4165 F11 not an input: extras reordered and retimed', I({ src: undefined, more: [B, K] }), I({ src: undefined, more: [K, B], str: '09:00' }),
+  [
+    'order g:2.g.L | g:2.0.L ["slash","pike"]>["pike","slash"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g.x0 g:2.g.x1',
+    'when gr:2.g.prog | gr:2.0.str 08:00>09:00 | gr:2.0.str | gr:2.g.str',
+  ], [
+    'order g:2.g.L | g:2.0.L ["pike","slash"]>["slash","pike"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g.x0 g:2.g.x1',
+    'when gr:2.g.prog | gr:2.0.str 09:00>08:00 | gr:2.0.str | gr:2.g.str',
+  ]],
+  ['D4165 F11n not an input: extras reordered and retimed, no id', bare(I({ src: undefined, more: [B, K] })), bare(I({ src: undefined, more: [K, B], str: '09:00' })),
+  [
+    'order g:2.0.L | g:2.0.L ["slash","pike"]>["pike","slash"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0.x0 g:2.0.x1',
+    'when gr:2.0.prog | gr:2.0.str 08:00>09:00 | gr:2.0.str | gr:2.0.str',
+  ], [
+    'order g:2.0.L | g:2.0.L ["pike","slash"]>["slash","pike"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0.x0 g:2.0.x1',
+    'when gr:2.0.prog | gr:2.0.str 09:00>08:00 | gr:2.0.str | gr:2.0.str',
+  ]],
+  ['D4165 F12 kept on both days: extras reordered and retimed', I({ kept: true, more: [B, K] }), I({ kept: true, more: [K, B], str: '09:00' }),
+  [
+    'order g:2.g.L | g:2.0.L ["slash","pike"]>["pike","slash"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g.x0 g:2.g.x1',
+    'when gr:2.g.prog | gr:2.0.str 08:00>09:00 | gr:2.0.str | gr:2.g.str',
+  ], [
+    'order g:2.g.L | g:2.0.L ["pike","slash"]>["slash","pike"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g.x0 g:2.g.x1',
+    'when gr:2.g.prog | gr:2.0.str 09:00>08:00 | gr:2.0.str | gr:2.g.str',
+  ]],
+  ['D4165 F12n kept on both days: extras reordered and retimed, no id', bare(I({ kept: true, more: [B, K] })), bare(I({ kept: true, more: [K, B], str: '09:00' })),
+  [
+    'order g:2.0.L | g:2.0.L ["slash","pike"]>["pike","slash"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0.x0 g:2.0.x1',
+    'when gr:2.0.prog | gr:2.0.str 08:00>09:00 | gr:2.0.str | gr:2.0.str',
+  ], [
+    'order g:2.0.L | g:2.0.L ["pike","slash"]>["slash","pike"] | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0.x0 g:2.0.x1',
+    'when gr:2.0.prog | gr:2.0.str 09:00>08:00 | gr:2.0.str | gr:2.0.str',
+  ]],
+]
+
+it.each(cases)('%s', (_name, a, b, forward, back) => {
+  expect(lines(a, b)).toEqual([...forward].sort())
+  expect(lines(b, a), 'backwards').toEqual([...back].sort())
+})
+
+it('D109 D4166 D4308 a person line says which it is: a move, a replacement, one in or one out', () => {
+  const kinds = (a: Day, b: Day) => unitsOf(a, b, 2).map(u => [u.aspect, u.kind])
+  // One name in two places, whether both rows stay or one is new.
+  expect(kinds(prog(P('a', R), P('b')), prog(P('a'), P('b', R)))).toEqual([['who', 'move']])
+  expect(kinds(prog(P('a', R)), prog(P('a'), P('b', R)))).toEqual([['add', undefined], ['who', 'move']])
+  // Two names in one place, in one cell or in two.
+  expect(kinds(one(R), one(K))).toEqual([['who', 'replace']])
+  expect(kinds(one(R, B), one('', B, K))).toEqual([['who', 'replace']])
+  // Two names in two places are one out and one in, never a replacement.
+  expect(kinds(jets(R, ''), jets('', K)).sort()).toEqual([['who', 'in'], ['who', 'out']])
+  expect(kinds(one(R), one())).toEqual([['who', 'out']])
+  expect(kinds(one(), one(R))).toEqual([['who', 'in']])
+  // Only a person line has one.
+  expect(kinds(one(R, B), one(B, R))).toEqual([['order', undefined]])
+})
+
+it('D4199 a whole wave added names each history key once', () => {
+  const [unit, ...more] = unitsOf(day(), jets(R, K), 2)
+  expect(more).toEqual([])
+  expect(unit.aspect).toBe('add')
+  expect(new Set(unit.keys).size).toBe(unit.keys.length)
+})

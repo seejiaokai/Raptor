@@ -70,7 +70,7 @@ it('safeguard D4197 D4207 stored comparison keeps one in-time entry and the curr
 it('D4165 written notes swapped count once', () => {
   const b = day()
   b.notes.reverse()
-  const [unit] = check(day(), b, order('dn:2', ['n', 'm']))
+  const [unit] = check(day(), b, order('dn:2', ['First', 'Last']))
   expect(unit).toMatchObject({ item: 'dn:2', jump: [], keys: ['dn:2.0', 'dn:2.1'] })
 })
 
@@ -338,16 +338,15 @@ it('D4165 written notes reworded, inserted or removed by identity', () => {
     .toMatchObject({ item: 'note:new', jump: [], keys: [] })
 })
 
-it('D4165 only notes without ids on both sides pair by position', () => {
+it('D4165 a note in the place of another is one changed line, with or without ids', () => {
   const a = day(), b = day()
   a.notes = [{ t: 'First' }]
   b.notes = [{ t: 'Other' }]
   check(a, b, line('what', box('dn:2.0', 'First', 'Other')))
   b.notes[0].rid = 'named'
-  const changes = [line('remove', earlier('dn:2.0', 'First')), line('add', box('dn:2.0', null, 'Other'))]
-  check(a, b, ...changes)
+  check(a, b, line('what', box('dn:2.0', 'First', 'Other')))
   a.notes[0].rid = 'different'
-  check(a, b, ...changes)
+  check(a, b, line('what', box('dn:2.0', 'First', 'Other')))
 })
 
 it('D4195 scheduler-only note reworded', () => {
@@ -446,8 +445,8 @@ for (const field of ['intimes', 'traffic'] as const) {
     [['A', 'A', 'B'], ['A', 'B', 'A', ''], [[null, '']]],
     // The second A stayed in place. The first A is the one that changed.
     [['A', 'T', 'A', 'C', 'D'], ['X', 'C', 'A', 'D', 'Y'], [['A', 'X'], ['T', 'Y']]],
-    // Pair Y in its own position before pairing X and Z in order.
-    [['X', 'A', 'Y', 'B', 'Z', 'C'], ['B', 'A', 'y', 'x', 'C', 'z'], [['Y', 'y'], ['X', 'x'], ['Z', 'z']]],
+    // None is more alike than another, so they pair in order.
+    [['X', 'A', 'Y', 'B', 'Z', 'C'], ['B', 'A', 'y', 'x', 'C', 'z'], [['X', 'y'], ['Y', 'x'], ['Z', 'z']]],
   ] as [string[], string[], [string | null, string | null][]][])(
     'D4309 ' + field + ' reordered with edits %j to %j', (a, b, edits) => {
       check(edit(...a), edit(...b), order(addr, a, b), ...edits.map(([x, y]) => change(x, y)))
@@ -677,9 +676,10 @@ it.each([true, false])('D4165 retiming past a neighbour in automatic Ground orde
   expect(canonicalDiff(a, b, 2)).toContainEqual({ kind: 'move', addr: 'mov:2.ground' })
   check(a, b, line('when', box('gr:2.0.str', '08:00', '10:00')))
   check(b, a, line('when', box('gr:2.0.str', '10:00', '08:00')))
+  // Arranged by hand on the earlier day, the same picture: the flag is not read (D109).
   a.gman = true
-  check(a, b, line('when', box('gr:2.0.str', '08:00', '10:00')), order('mov:2.ground', ['g', 'h']))
-  check(b, a, line('when', box('gr:2.0.str', '10:00', '08:00')), order('mov:2.ground', ['h', 'g']))
+  check(a, b, line('when', box('gr:2.0.str', '08:00', '10:00')))
+  check(b, a, line('when', box('gr:2.0.str', '10:00', '08:00')))
 })
 
 it('D4167 Ground order still counts with unchanged starts or an independent swap beside a retiming', () => {

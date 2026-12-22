@@ -1,0 +1,380 @@
+/* [DRAFT-COUNT-HANDOVER] step 1: random small days against a count written apart from the code. Everything down to
+   `the run` works from the rulings alone and takes nothing from units.ts, listmatch.ts or lineup.ts: a count that
+   copied the code's own rule is how the earlier wrong numbers passed. The seed and the number of days are fixed. */
+import { expect, it } from 'vitest'
+import { canonicalDiff } from './canonical'
+import type { Day } from './schema'
+import { trStep } from './trafficmarks'
+import { unitsOf } from './units'
+
+type Row = any
+type Unit = ReturnType<typeof unitsOf>[number]
+
+/* ---------- the days ----------
+   Math.imul keeps every step inside 32 bits. A plain multiplication overflows and falls into a short cycle: an earlier
+   version of this check ran 12,005 pairs of which only 324 were different, so the test states how many it saw. */
+function source(seed: number) {
+  let state = seed
+  const rnd = (n: number) => {
+    state = (state + 0x6D2B79F5) | 0
+    let t = Math.imul(state ^ (state >>> 15), 1 | state)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) % n
+  }
+  const pick = <T,>(xs: T[]) => xs[rnd(xs.length)]
+  const crew = () => pick(['bane', 'slash', 'all', 'all', 'allavail', ''])
+  const list = (n: number) => Array.from({ length: rnd(n + 1) }, crew)
+  const words = (n: number) => Array.from({ length: rnd(n + 1) }, () => pick(['A', 'B', 'C', 'D', '']))
+  /* most of the rows, now and then in another order */
+  const some = (ids: string[]) => {
+    const xs = ids.filter(() => rnd(5) > 0)
+    for (let i = xs.length - 1; i > 0; i--) if (rnd(4) === 0) {
+      const j = rnd(i + 1);
+      [xs[i], xs[j]] = [xs[j], xs[i]]
+    }
+    return xs
+  }
+  const time = () => pick(['07:00', '08:00', '0800', '09:00', ''])
+  const ground = (rid: string): Row => ({
+    rid, prog: 'G', str: time(), end: pick(['12:00', '12:00', '13:00']), rmks: pick(['', '', '', 'Hall']),
+    who: crew(), more: list(2),
+    /* an input's row, one brought back without its input (kept), or an ordinary one, afresh on each day */
+    ...(rnd(2) && { src: 'in', ...(rnd(4) === 0 && { kept: true }) }),
+  })
+  const day = (mode: string): any => {
+    const d: any = { dow: 'Wed', dt: 'Jul 15', wc: '', simnotes: '', notes: [], allhands: [], ground: [], dutywaves: [],
+      sims: { amt: [], oft: [] }, waves: [] }
+    const all = mode === 'everything', people = all || mode === 'people'
+    if (people) {
+      d.allhands = some(all ? ['a1', 'a2'] : ['a1', 'a2', 'a3']).map(rid =>
+        ({ rid, prog: 'P', str: '08:00', end: '09:00', who: list(3), rmks: '' }))
+      d.dutywaves = [{ rid: 'b', label: 'D', rows: some(['d1']).map(rid =>
+        ({ rid, role: 'S', str: '', end: '', id: crew(), more: list(1), rmks: '' })) }]
+      d.sims.amt = some(['s1']).map(rid => ({ rid, label: 'S', str: '', end: '', more: list(1), rmks: '',
+        ...(rnd(3) ? { p: crew(), w: crew() } : { pax: list(2) }) }))
+    }
+    if (people || mode === 'lines') {
+      d.waves = [{ rid: 'w', label: 'W', night: false, formations: [],
+        intimes: mode === 'people' ? [] : words(all ? 3 : 6), traffic: mode === 'people' ? [] : words(all ? 3 : 6) }]
+    }
+    if (people) {
+      d.waves[0].formations = [{ rid: 'f', cs: 'VL', msn: '', to: '', ld: '', br: '', rl: '', aircraft: some(['j1', 'j2']).map(rid =>
+        ({ rid, p: rnd(2) ? crew() : '', w: rnd(2) ? crew() : '', rmks: '', opts: {} })) }]
+    }
+    if (all || mode === 'notes') {
+      d.notes = some(['n1', 'n2', 'n3', 'n4', 'n5']).slice(0, all ? 3 : 5).map(rid =>
+        ({ rid: rnd(4) ? rid : rid + 'x' + rnd(99), t: pick(['A', 'B', 'C', '']) }))
+    }
+    if (all || mode.startsWith('ground')) {
+      d.ground = some(all ? ['g1', 'g2'] : ['g1', 'g2', 'g3', 'g4']).map(ground)
+      if (rnd(4) === 0) d.gman = true
+      if (mode === 'ground, no ids') for (const r of d.ground) delete r.rid
+    }
+    return d
+  }
+  /* half the time the later day is the earlier one with one or two things changed */
+  const pair = (mode: string): [any, any] => {
+    const a = day(mode)
+    if (rnd(2)) return [a, day(mode)]
+    const b = structuredClone(a), other = day(mode)
+    const keys = Object.keys(b).filter(k => Array.isArray(b[k]))
+    for (let i = 0; i <= rnd(2); i++) { const k = pick(keys); b[k] = other[k] }
+    for (const r of b.ground) if (rnd(3) === 0) {
+      const people = [r.who, ...r.more].reverse()
+      r.who = people[0]
+      r.more = people.slice(1)
+    }
+    return [a, b]
+  }
+  return { rnd, pick, pair }
+}
+
+/* ---------- the count ---------- */
+const minutes = (s: string) => { const m = /^(\d\d):?(\d\d)$/.exec(s); return m ? +m[1] * 60 + +m[2] : null }
+/* what the first list holds and the second does not, copy by copy */
+function minus(a: string[], b: string[]) {
+  const rest = [...b]
+  return a.filter(x => { const i = rest.indexOf(x); if (i < 0) return true; rest.splice(i, 1); return false })
+}
+/* every way to match the same words in order: the longest, and of those the fewest lines with each gap paired off */
+function inOrder(a: string[], b: string[]) {
+  let longest = -1, lines = 0
+  const go = (i: number, j: number, n: number, cost: number) => {
+    const total = cost + Math.max(a.length - i, b.length - j)
+    if (n > longest || (n === longest && total < lines)) { longest = n; lines = total }
+    for (let x = i; x < a.length; x++) for (let y = j; y < b.length; y++) {
+      if (a[x] === b[y]) go(x + 1, y + 1, n + 1, cost + Math.max(x - i, y - j))
+    }
+  }
+  go(0, 0, 0, 0)
+  return { lines, reordered: longest < a.length - minus(a, b).length }
+}
+function lineCount(a: string[], b: string[]) {
+  if (JSON.stringify(a) === JSON.stringify(b)) return 0
+  const { lines, reordered } = inOrder(a, b)
+  return reordered ? 1 + Math.max(minus(a, b).length, minus(b, a).length) : lines
+}
+
+const idOf = (r: Row, i: number): string => r.rid ?? '#' + i
+const jetsOf = (d: any): Row[] => d.waves[0]?.formations[0]?.aircraft ?? []
+/* the Ground rows that are an input's on either day: its people are one list on both */
+function inputsOf(a: any, b: any) {
+  const ids = new Set<string>()
+  for (const d of [a, b]) d.ground.forEach((r: Row, i: number) => { if (r.src && !r.kept) ids.add(idOf(r, i)) })
+  return ids
+}
+type Place = { row: string, cells: string[] }
+function placesOf(d: any, inputs: Set<string>) {
+  const places = new Map<string, Place>()
+  const add = (name: string, row: string, cells: string[]) => places.set(name + ' ' + row, { row, cells })
+  d.allhands.forEach((r: Row) => add('list', r.rid, r.who))
+  d.dutywaves.forEach((b: Row) => b.rows.forEach((r: Row) => { add('seat', r.rid, [r.id]); add('list', r.rid, r.more) }))
+  d.sims.amt.forEach((r: Row) => {
+    if (r.pax) add('passengers', r.rid, r.pax)
+    else { add('front', r.rid, [r.p]); add('rear', r.rid, [r.w]) }
+    add('list', r.rid, r.more)
+  })
+  jetsOf(d).forEach(r => { add('front', r.rid, [r.p]); add('rear', r.rid, [r.w]) })
+  d.ground.forEach((r: Row, i: number) => {
+    const id = idOf(r, i)
+    if (inputs.has(id)) add('list', id, [r.who, ...r.more])
+    else { add('seat', id, [r.who]); add('list', id, r.more) }
+  })
+  return places
+}
+/* what a Ground row's own lines say, apart from its people: its times, and its words with the input it came from */
+const ownLines = (x: Row, y: Row) => Number(minutes(x.str) !== minutes(y.str) || minutes(x.end) !== minutes(y.end)) +
+  Number((x.src ?? '') !== (y.src ?? '') || (x.rmks ?? '') !== (y.rmks ?? ''))
+
+function peopleCount(a: any, b: any): number | null {
+  const inputs = inputsOf(a, b), was = placesOf(a, inputs), is = placesOf(b, inputs)
+  type Event = { who: string, place: string, stays: boolean }
+  const off: Event[] = [], on: Event[] = []
+  const wasRows = new Set([...was.values()].map(p => p.row)), isRows = new Set([...is.values()].map(p => p.row))
+  let orders = 0
+  for (const place of new Set([...was.keys(), ...is.keys()])) {
+    const x = was.get(place)?.cells ?? [], y = is.get(place)?.cells ?? []
+    const { row } = (was.get(place) ?? is.get(place))!
+    const stays = wasRows.has(row) && isRows.has(row)
+    const p = x.filter(Boolean), q = y.filter(Boolean)
+    const left = minus(p, q), came = minus(q, p)
+    off.push(...left.map(who => ({ who, place, stays })))
+    on.push(...came.map(who => ({ who, place, stays })))
+    if (!stays || JSON.stringify(x) === JSON.stringify(y)) continue
+    const same = !left.length && !came.length
+    if (inputs.has(row)) {
+      /* an input's people are drawn A to Z, so their order is said only where nothing else about the row is */
+      const at = (d: any) => d.ground.find((r: Row, i: number) => idOf(r, i) === row)
+      if (same && !ownLines(at(a), at(b))) orders++
+    } else if (same || inOrder(p, q).reordered) orders++
+  }
+  if (off.length > 6 || on.length > 7) return null
+  /* every set of moves: the most between rows that stay, then the most at all, then the fewest lines */
+  let best = [-1, -1, 0]
+  const taken = new Set<number>()
+  const go = (i: number, staying: number, other: number, left: Event[]) => {
+    if (i < off.length) {
+      const x = off[i]
+      on.forEach((y, j) => {
+        if (taken.has(j) || y.who !== x.who || !(x.stays || y.stays)) return
+        taken.add(j)
+        go(i + 1, staying + Number(x.stays && y.stays), other + Number(x.stays !== y.stays), left)
+        taken.delete(j)
+      })
+      go(i + 1, staying, other, x.stays ? [...left, x] : left)
+      return
+    }
+    const came = on.filter((y, j) => !taken.has(j) && y.stays)
+    let lines = staying + other
+    for (const place of new Set([...left, ...came].map(x => x.place))) {
+      lines += Math.max(left.filter(x => x.place === place).length, came.filter(x => x.place === place).length)
+    }
+    if (staying > best[0] || (staying === best[0] && (other > best[1] || (other === best[1] && lines < best[2])))) {
+      best = [staying, other, lines]
+    }
+  }
+  go(0, 0, 0, [])
+  return orders + best[2]
+}
+
+function rowCount(a: any, b: any) {
+  const rows = (d: any) => new Map<string, Row>([...d.allhands, ...d.dutywaves.flatMap((x: Row) => x.rows), ...d.sims.amt, ...jetsOf(d)]
+    .map((r: Row): [string, Row] => [r.rid, r]).concat(d.ground.map((r: Row, i: number): [string, Row] => [idOf(r, i), r])))
+  const was = rows(a), is = rows(b)
+  let n = 0
+  for (const id of new Set([...was.keys(), ...is.keys()])) {
+    const x = was.get(id), y = is.get(id)
+    n += !x || !y ? 1 : 'str' in x ? ownLines(x, y) : 0
+  }
+  const moved = (x: Row[], y: Row[]) => {
+    const p = x.map(r => r.rid), q = y.map(r => r.rid)
+    return Number(p.filter(r => q.includes(r)).join() !== q.filter(r => p.includes(r)).join())
+  }
+  n += moved(a.allhands, b.allhands) + moved(jetsOf(a), jetsOf(b))
+  /* the Ground list as drawn: by start, a row without one last, ties as stored; by hand, as stored. An input for ALL or
+     ALL AVAIL is drawn on the Common Programme instead. */
+  const at = (r: Row) => minutes(r.str) ?? 9999
+  const drawn = (d: any): Row[] => {
+    const shown = d.ground.filter((r: Row) => r.rid && !(r.src && [r.who, ...r.more].some(w => w === 'all' || w === 'allavail')))
+    return d.gman ? shown : [...shown].sort((x: Row, y: Row) => at(x) - at(y))
+  }
+  const x = drawn(a), y = drawn(b)
+  const both = x.filter(r => y.some(s => s.rid === r.rid)).map(r => {
+    const later = y.findIndex(s => s.rid === r.rid)
+    return { was: at(r), is: at(y[later]), later }
+  })
+  /* the times say that one row now stands below another only if it started no later, starts no earlier, and the two were
+     not level on both days */
+  const said = (p: typeof both[number], q: typeof both[number]) =>
+    p.was <= q.was && p.is >= q.is && !(p.was === q.was && p.is === q.is)
+  return n + Number(both.some((p, i) => both.slice(i + 1).some(q => p.later > q.later && !said(p, q))))
+}
+
+const texts = (d: any): string[] => d.notes.map((n: Row) => n.t)
+function countOf(a: any, b: any): number | null {
+  const people = peopleCount(a, b)
+  if (people === null) return null
+  let n = people + rowCount(a, b) + lineCount(texts(a), texts(b))
+  if (a.waves[0]) for (const f of ['intimes', 'traffic']) n += lineCount(a.waves[0][f], b.waves[0][f])
+  return n
+}
+
+/* ---------- what every line must say ---------- */
+/* the row and the cell an address names on a day, and the place it belongs to */
+function cellAt(d: any, addr: string, inputs: Set<string>) {
+  const c = addr.indexOf(':'), p = c < 0 ? '' : addr.slice(0, c), k = addr.slice(c + 1).split('.')
+  const rows: Row[] = p === 'a' ? d.allhands : p === 'g' ? d.ground : p === 'd' ? d.dutywaves[0].rows : p === 's' ? d.sims.amt : jetsOf(d)
+  const i = +k[p === 'a' || p === 'g' ? 1 : p ? 2 : 3], id = idOf(rows[i], i)
+  const cell = p === 'a' ? k[2] : p === 'g' ? k[2] : p ? k[3] : k[4]
+  const read = (r: Row | undefined): string => {
+    const found = !r ? '' : p === 'a' ? r.who[+cell] : cell?.[0] === 'x' ? r.more[+cell.slice(1)]
+      : cell === 'pax' ? r.pax?.[+k[4]] : p === 'g' ? r.who : p === 'd' ? r.id : r.pax ? '' : r[cell]
+    return found ?? ''
+  }
+  const name = p === 'a' || cell?.[0] === 'x' || (p === 'g' && inputs.has(id)) ? 'list'
+    : cell === 'pax' ? 'passengers' : cell === 'p' ? 'front' : cell === 'w' ? 'rear' : 'seat'
+  return { id, read, row: rows[i], place: name + ' ' + id }
+}
+function faultIn(a: any, b: any, units: Unit[]): string | null {
+  const inputs = inputsOf(a, b), was = placesOf(a, inputs), is = placesOf(b, inputs)
+  const bag = (words: (string | null)[]) => JSON.stringify([...words].sort())
+  const moved = new Map<string, { left: string[], came: string[] }>()
+  const at = (place: string) => moved.get(place) ?? moved.set(place, { left: [], came: [] }).get(place)!
+  const seen = new Set<string>()
+  const twice = (key: string) => seen.has(key) || !seen.add(key)
+  for (const { aspect, kind, boxes } of units) {
+    if (aspect !== 'who') { if (kind) return 'a line that is not about a person has a kind'; continue }
+    const left = boxes.map(x => x.from).filter(Boolean), came = boxes.map(x => x.to).filter(Boolean)
+    if (left.length > 1 || came.length > 1) return 'more than one person each way'
+    if (kind !== (left[0] && came[0] ? left[0] === came[0] ? 'move' : 'replace' : came[0] ? 'in' : 'out')) return 'the wrong kind: ' + kind
+    for (const x of boxes) {
+      const here = cellAt(x.was ? a : b, x.addr, inputs), other: any = x.was ? b : a
+      const word = here.read(here.row)
+      const rows: Row[] = x.addr.startsWith('a:') ? other.allhands : x.addr.startsWith('g:') ? other.ground
+        : x.addr.startsWith('d:') ? other.dutywaves[0].rows : x.addr.startsWith('s:') ? other.sims.amt : jetsOf(other)
+      const there = here.read(rows.find((r, i) => idOf(r, i) === here.id))
+      if (word === there) return 'names a cell that reads the same on both days: ' + JSON.stringify(x)
+      if (x.was ? word !== x.from || x.to !== '' : x.from && x.from !== there) return 'not who stood there: ' + JSON.stringify(x)
+      if (x.to && x.to !== word) return 'not who stands there: ' + JSON.stringify(x)
+      if ((x.from && twice(`off ${x.was} ${x.addr}`)) || (x.to && twice('on ' + x.addr))) return 'one cell used twice'
+      if (x.from) at(here.place).left.push(x.from)
+      if (x.to) at(here.place).came.push(x.to)
+    }
+  }
+  /* each list's lines add up to its difference */
+  for (const [place, { cells }] of was) {
+    const live = is.get(place)?.cells
+    if (!live) continue
+    const { left, came } = at(place), p = cells.filter(Boolean), q = live.filter(Boolean)
+    if (bag(left) !== bag(minus(p, q)) || bag(came) !== bag(minus(q, p))) return place + ' does not add up'
+  }
+  const adds = (prefix: string, x: string[], y: string[]) => {
+    const boxes = units.filter(u => u.aspect !== 'order').map(u => u.boxes[0]).filter(q => q.addr.startsWith(prefix))
+    return bag(boxes.map(q => q.from).filter(w => w !== null)) === bag(minus(x, y)) &&
+      bag(boxes.map(q => q.to).filter(w => w !== null)) === bag(minus(y, x))
+  }
+  if (!adds('dn:', texts(a), texts(b))) return 'the notes do not add up'
+  if (a.waves[0]) for (const [prefix, f] of [['it:', 'intimes'], ['tr:', 'traffic']]) {
+    if (!adds(prefix, a.waves[0][f], b.waves[0][f])) return f + ' do not add up'
+  }
+  for (const { aspect, boxes: [x] } of units) {
+    if (aspect === 'order' || !x.addr.startsWith('dn:')) continue
+    const i = +x.addr.split('.')[1], old = texts(a)[i], live = texts(b)[i]
+    if (old === live || (x.was ? x.from !== old : x.to !== live)) return 'names the wrong note: ' + JSON.stringify(x)
+  }
+  return null
+}
+
+/* every hidden id replaced by one that sorts the other way round */
+function renamed(d: any) {
+  const copy = structuredClone(d)
+  const go = (o: any) => {
+    if (!o || typeof o !== 'object') return
+    if (o.rid) o.rid = 'z' + [...o.rid].map(c => String.fromCharCode(170 - c.charCodeAt(0))).join('')
+    Object.values(o).forEach(go)
+  }
+  go(copy)
+  return copy
+}
+/* a line without its ids: a new order of rows is said by their ids, so it is left out */
+const plain = (units: Unit[]) => units.filter(u => !u.boxes[0].addr.startsWith('mov:'))
+  .map(({ aspect, kind, boxes, jump }) => JSON.stringify({ aspect, kind, boxes, jump }))
+
+/* ---------- the run ---------- */
+it.each([
+  ['people', 1500, 1500],
+  ['ground', 3000, 2998],
+  ['ground, no ids', 2000, 1999],
+  ['lines', 1500, 1473],
+  ['notes', 2000, 1997],
+  ['everything', 1200, 1200],
+] as [string, number, number][])(
+  'D109 D4165 D4210 D4308 random days agree with a count written apart, both ways: %s', (mode, pairs, different) => {
+    const { pair } = source(2212 + mode.length)
+    const seen = new Set<string>()
+    for (let done = 0; done < pairs;) {
+      const [a, b] = pair(mode)
+      const count = countOf(a, b)
+      if (count === null) continue                        // too many people moved to try every set of moves
+      done++
+      const days = JSON.stringify([a, b])
+      seen.add(days)
+      const units = unitsOf(a as Day, b as Day, 2), back = unitsOf(b as Day, a as Day, 2)
+      const fault = units.length !== count ? `${units.length} lines, the count is ${count}`
+        : back.length !== count ? `${back.length} lines backwards, ${count} forwards`
+          : (units.length > 0) !== (canonicalDiff(a, b, 2).length > 0) ? 'nothing said beside a stored change, or the reverse'
+            : faultIn(a, b, units) ?? faultIn(b, a, back)
+      if (fault) expect.fail(`${fault}\n${JSON.stringify(units)}\n${days}`)
+      if (mode !== 'ground, no ids') expect(plain(unitsOf(renamed(a), renamed(b), 2)), days).toEqual(plain(units))
+      const retyped = { ...b, notes: b.notes.map((n: Row, i: number) => ({ ...n, rid: 'fresh' + i })) }
+      if (b.notes.length) expect(unitsOf(a, retyped, 2), days).toHaveLength(count)
+      if (JSON.stringify([a, b]) !== days) expect.fail('a day was changed: ' + days)
+    }
+    expect(seen.size).toBe(different)
+  })
+
+it('D3283 D3336 D4210 the traffic lines say what the traffic marks beside them say', () => {
+  const { rnd, pick } = source(9)
+  const words = ['HELO 0800', 'HELO 0810', 'TANKER 0900', 'TANKER 0910', 'JET 1000', 'JET 1005', 'VIP']
+  const day = (traffic: string[]): any => ({ dow: 'Wed', dt: 'Jul 15', wc: '', simnotes: '', notes: [], allhands: [], ground: [],
+    dutywaves: [], sims: { amt: [], oft: [] }, waves: [{ rid: 'w', label: 'W', night: false, intimes: [], traffic, formations: [] }] })
+  const list = () => Array.from({ length: rnd(5) }, () => pick(words))
+  const seen = new Set<string>()
+  let orders = 0
+  for (let k = 0; k < 12000; k++) {
+    const a = list(), b = list(), name = JSON.stringify([a, b])
+    if (seen.has(name)) continue
+    seen.add(name)
+    const units = unitsOf(day(a), day(b), 2)
+    /* the marks have no word for a new order, so only lists that kept theirs can be set side by side */
+    const reordered = inOrder(a, b).reordered
+    if (units.some(u => u.aspect === 'order') !== reordered) expect.fail('a new order said or missed: ' + name)
+    if (reordered) { orders++; continue }
+    const marks = trStep(a.map(text => ({ text, seq: null })), b, 1).filter(m => m.seq === 1)
+    const boxes = units.map(u => u.boxes[0])
+    const said = { gone: boxes.filter(x => x.to === null).length, now: boxes.flatMap(x => x.to ?? []).sort() }
+    const drawn = { gone: marks.filter(m => 'gone' in m).length, now: marks.flatMap(m => 'gone' in m ? [] : m.text).sort() }
+    if (JSON.stringify(said) !== JSON.stringify(drawn)) expect(said, name).toEqual(drawn)
+  }
+  expect({ lists: seen.size, orders }).toEqual({ lists: 8115, orders: 419 })
+})
