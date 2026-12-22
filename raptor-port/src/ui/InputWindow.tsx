@@ -356,6 +356,11 @@ export function InputEditor() {
      build — owner D750, D753). NOT where the saved input is filed: one under Unavailable that takes a placeholder goes
      back onto the programme at the save (commitInputEdit, commitInput), as it always has. */
   const phWhy = (id: string) => (draft ? placeholderWhy({ ...draft, person: id }) : '')
+  /* THE DRAFT AS IT IS WEIGHED AGAINST THE RECORD. In an input of several, `person` is nobody's choice: it follows the picker
+     down to the last one left, so a man taken out and put back read as a change — "Input updated", or "Close it and lose
+     them?", for nothing (22 Dec 26). With everyone back as they were (`was`), it is not counted. */
+  const samePpl = (was: readonly string[]) => { const s = new Set(was); return ppl.length === s.size && ppl.every(id => s.has(String(id))) }
+  const weighed = (saved: any, was: readonly string[]) => (was.length > 1 && samePpl(was) ? { ...draft, person: saved?.person } : draft)
   /* re-seed whenever a different row is opened, never on a repaint — a
      re-seed mid-edit would throw away what has been typed. The bell's
      hand-off (pops.OILASK) is consumed HERE: opened on the flagged row, the
@@ -379,7 +384,7 @@ export function InputEditor() {
        a word when another input was opened. Compared as a set - picked and un-picked again is no change. */
     const hadPpl = new Set(basePpl.current)
     const pplTouched = ppl.length !== hadPpl.size || ppl.some(id => !hadPpl.has(id))
-    if (win && other && !swapOk.current && draft && base.current && (pplTouched || unsavedFields(draft, base.current))) {
+    if (win && other && !swapOk.current && draft && base.current && (pplTouched || unsavedFields(weighed(base.current, basePpl.current), base.current))) {
       /* hung from the other input as a whole — its bar, its list row — where the press landed inside one */
       { const p = lastPressed(); swapAt.current = (p?.closest('[data-iid]') as HTMLElement | null) || p }
       swapOn.current = pageSqn
@@ -580,18 +585,15 @@ export function InputEditor() {
   /* anything of his not saved: a field of the window, or who it is for (the swap's own test, above) */
   const unsavedNow = () => {
     if (!draft || !base.current) return false
-    const had = new Set(basePpl.current)
-    const pplTouched = ppl.length !== had.size || ppl.some(id => !had.has(id))
-    return pplTouched || unsavedFields(draft, base.current)
+    return !samePpl(basePpl.current) || unsavedFields(weighed(base.current, basePpl.current), base.current)
   }
   /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349; D3413 141 A: in the Input window one change is enough): one box a field
      the ✕'s question counts (draftChanges — every window field, an Attach's "To", an Other's "Goes to"; the documents one
      field, a file picked counted there — his D3613 Q-B2) and one for who it is for; the record its Save would write. Under
      the row of the shape it is drawn in — the window on the Inputs page, the dialog everywhere else (ui/guard.ts) */
-  const hadPpl = new Set(basePpl.current)
-  const pplNow = open && draft && base.current ? ppl.length !== hadPpl.size || ppl.some(id => !hadPpl.has(id)) : false
+  const pplNow = open && draft && base.current ? !samePpl(basePpl.current) : false
   useGuardCount(win ? 'inputedit' : 'inputdlg', open && draft && base.current
-    ? { boxes: draftChanges(draft, base.current).length + (pplNow ? 1 : 0), ...(!isNew && r?.iid ? { record: { coll: 'inputs', id: String(r.iid) } } : {}) }
+    ? { boxes: draftChanges(weighed(base.current, basePpl.current), base.current).length + (pplNow ? 1 : 0), ...(!isNew && r?.iid ? { record: { coll: 'inputs', id: String(r.iid) } } : {}) }
     : null)
   /* THE WINDOW'S ✕ ASKS AS ESCAPE DOES (owner D1622, 3 Nov 26): with anything of his not saved, ✕ puts up the same
      "Close it and lose them?" question — a ✕ is easy to hit by mistake; with nothing typed it closes at once. Cancel keeps
@@ -662,10 +664,11 @@ export function InputEditor() {
       const had = new Set(INPUTS.map((x: any) => x.iid))
       const rec = isNew ? null : r
       /* F1 for an input of several too (the code read of 3 Nov 26): every field, its "To" and "Goes to", and who is in it
-         as the record has them, no OIL answer or removal riding along — the window just closes, saying nothing */
-      if (rec && !oilDec && !removals.length) {
-        const saved = draftOf(rec), inIt = new Set(idsOf(rec).map(String))
-        if (!draftChanges(draft, saved).length && ppl.length === inIt.size && ppl.every(id => inIt.has(String(id)))) { close(); return }
+         as the record has them, no removal riding along, nor an OIL answer that says anything new (oilStands) — the
+         window just closes, saying nothing */
+      if (rec && !removals.length && (!oilDec || oilStands(rec, oilDec))) {
+        const saved = draftOf(rec), inIt = idsOf(rec).map(String)
+        if (samePpl(inIt) && !draftChanges(weighed(saved, inIt), saved).length) { close(); return }
       }
       if (commitInput(rec, isNew ? { ...draft, u: pickUnit } : draft, ppl, oilDec ? { oil: oilDec } : undefined)) {
         const row = (rec && INPUTS.indexOf(rec) >= 0 ? rec : null) || INPUTS.find((x: any) => !had.has(x.iid))
@@ -1049,9 +1052,8 @@ export function InputEditor() {
   /* a save that would change nothing just closes (saveNow, below) — so the door above asks nothing of it */
   const unchangedSave = (): boolean => {
     if (isNew || !r || !draft) return false
-    const saved = draftOf(r), inIt = new Set(idsOf(r).map(String)), who = whoFor()
-    return WIN_FIELDS.every(f => fieldSame(f, draft, saved)) && String(draft.to ?? '') === String(saved.to ?? '')
-      && (!('goes' in draft) || draft.goes === saved.goes) && who.length === inIt.size && who.every(id => inIt.has(id))
+    const saved = draftOf(r), ids = idsOf(r).map(String), inIt = new Set(ids), who = whoFor()
+    return !draftChanges(picker ? weighed(saved, ids) : draft, saved).length && who.length === inIt.size && who.every(id => inIt.has(id))
   }
   const archivedHere = win && (!isNew || ctx === 'i') && canEditOwn() && ctx !== 's' && !(draft && isSansAvail(draft.type)) ? archivedOptions(pickUnit, firstDay).filter(id => !offers || offers(id)) : []
   /* the first day whose OIL question nobody has answered, for the line that says so (below); '' where there is none */

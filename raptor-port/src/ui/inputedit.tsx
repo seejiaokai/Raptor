@@ -924,14 +924,20 @@ function stayThenJoin(have: readonly string[], want: readonly string[]): string[
 /** AN ANSWER IS WRITTEN OVER THE ONES THAT STAND, NEVER IN THEIR PLACE (chat 507's row 8, 22 Dec 26 — D762, D731, D2869):
  *  a question may be about some of an input's days, and the days it did not ask keep what they say — with the names
  *  signed over them, and an answer for a day the input no longer covers. Every save that writes a given answer goes
- *  through it; where nobody the input held remains the old ones are taken off first, so it never brings one back. */
+ *  through it; where nobody the input held remains the old ones are taken off first, so it never brings one back.
+ *  Answers that all say what stands leave the record's own as they are (oilStands); where any of them turns, every one given
+ *  is written at the amount its question showed, so the history never sets half a day beside a full one for two Yeses. */
 export function mergeOil(r: any, answers: Readonly<Record<string, number>>): Record<string, number> {
-  return { ...(r && r.oil), ...answers }
+  return oilStands(r, answers) ? { ...(r && r.oil) } : { ...(r && r.oil), ...answers }
 }
 /** …and an answer that says only what the record says already is NO CHANGE: nothing is written, nobody is stamped, and no Undo
- *  step is taken for it (22 Dec 26) — by the window, the List and an input of several alike. */
+ *  step is taken for it (22 Dec 26) — by the window, the List and an input of several alike. AN ANSWER IS YES OR NO: a Yes
+ *  given again after the "Full day of OIL" line moved is the same Yes, whatever half or full day it was stored at — the
+ *  hours give the amount wherever OIL is counted (engine/oilev.ts claimDefault; the read by four of 22 Dec 26). A Yes the
+ *  input's new hours no longer price has been dropped by then (engine/oil.ts voidedOil), so it is written afresh. */
 export function oilStands(r: any, answers: Readonly<Record<string, number>>): boolean {
-  return JSON.stringify((r && r.oil) || {}) === JSON.stringify(mergeOil(r, answers))
+  const said = (v: any) => (v == null ? null : Number(v) > 0)
+  return Object.keys(answers).every(k => said(r?.oil?.[k]) === said(answers[k]))
 }
 
 /* THE OIL ASK GATE (owner, 28 Aug 26) — one decision body for every save

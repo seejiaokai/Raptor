@@ -508,8 +508,12 @@ export function InputsPage() {
       commit: (dec: Record<string, number>) => {
         /* an answer alone is a change to the record: who gave it, and when (D629). `mod` — the date the late rule
            reads — is NOT moved by it, as before */
-        if (oilStands(r, dec)) return                  // the answer that stands, given again
-        if (saveBatch(() => { r.oil = mergeOil(r, dec); stampChanged(r) })) HOOKS.toast('OIL decision updated', 'ok')
+        /* …to the input AS IT IS NOW: an Undo while the question stood puts it back as a new object, and the answer went onto
+           the old one, "OIL decision updated" said and nothing saved (22 Dec 26) */
+        const live = INPUTS.indexOf(r) >= 0 ? r : r.iid != null && INPUTS.find((x: any) => x.iid === r.iid)
+        if (!live) { HOOKS.toast('That input is no longer there — nothing was saved', 'warn'); return }
+        if (oilStands(live, dec)) return               // the answer that stands, given again
+        if (saveBatch(() => { live.oil = mergeOil(live, dec); stampChanged(live) })) HOOKS.toast('OIL decision updated', 'ok')
       },
     })
   }
