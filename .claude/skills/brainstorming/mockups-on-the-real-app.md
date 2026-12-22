@@ -117,7 +117,7 @@ Before driving use the intended checkout's absolute build path and match the ser
 The order for the redraw says this, whoever draws it (his D4374, 23 Dec 26):
 
 - Change what he asked for, and anything that has to change because of it. List each of those.
-- Leave everything else as it was. What a later ruling requires still goes in.
+- Leave everything else as it was. What a later ruling requires still goes in, named and shown beside it.
 - Say where two pictures disagree — his drawing and the app, or two drawings.
 
 The chat that ordered it then tells him each extra change (a bigger Delete no longer fits beside Cancel, so Cancel moved

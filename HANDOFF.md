@@ -20,6 +20,16 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/ecstatic-bell-f9f3a0 -->
+### FIND YOUR WAY — where to click, by area, every route pressed by a check (D4372); round 2 written, NOT YET RUN — written 23 Dec 26 — verify before use
+- **His words:** `raptor-port/docs/superpowers/briefs/2026-12-23-find-your-way-his-words.md`. Pull request 1037. No app code changed. Backlog: [FIND-YOUR-WAY].
+- **Round 1 (34 routes)** passed on his PC and on GitHub. Astra and a fresh Opus, blind, then found wrong advice in it (a hard conflict does not stop publishing, D509; a member may file for others, D655) and checks that could pass wrongly. Both reads whole: `raptor-port/docs/superpowers/briefs/2026-12-23-find-your-way-reads.md`.
+- **Round 2 (39 routes) is written and committed, none of it run:** new routes `fly-person`, `undo`, `publish-al`, `refuse-leave`, `duty-templates`; the date held at 9 December 2026; proofs of the right outcome; any app error fails a route; the page compared in the Docs guard; the `Guide:` line in the bug-check order.
+- **Next, in order:** (1) `npx playwright test e2e/find-your-way.spec.ts` from `raptor-port/` (his PC was held by chat 528; build first). These were written from the code, not the screen, so expect some to need correcting: the seat `4.0.0.0.p`, the note's box `dn:4.2`, medical's opening type `ATT C`, the dates' words `Dec 10`, Tracker's second student `data-wi="1"`, `#tplModal`, `Plan B`, whether a change clears the four names (`publish-al`). Correct routes.mjs from the running app, then `node scripts/find-your-way/page.mjs`. (2) Break one selector and one proof, see red, restore. (3) A fresh Opus and Astra read the fixes only. (4) Push; read GitHub's run and the time the file adds; tell him the figure. (5) Ask for his "merge live" (working guides and a workflow change, so not notes only).
+- **To tell him then:** size limits raised, How we work 56,950 to 58,350 bytes and the backlog 3,965 to 3,970 lines (D3601). The branch claude/intelligent-snyder-3db234 changes some of the same files (rulings D4390 on); whoever merges second keeps both sides and sets the limit to fit.
+- **Clean up at the close:** `D:/raptor-work/fyw-a` and `fyw-o` (readers' copies, no links inside); `D:/raptor-work/find-your-way` holds the scripts and logs.
+- **Rulings:** D4372 to D4374 · **Walk:** none, no app change · **Reads owed:** none yet; the fixes' read is step 3 · **Next chat number:** 536 (check the live titles) · **Model:** Opus 5.6, high.
+<!-- /now -->
 <!-- now:claude/cloud-walks-notes-2026-12-23 -->
 ### CLOUD WALKS AND HEAVY CHECKS — sending test sets to GitHub is LIVE; the walk split by length (D4370) is LIVE — written 23 Dec 26, about 0:45 am — verify before use
 - **Live, 23 Dec:** [TESTS-SEND], several unit test files on GitHub (pull request 1034; how: `raptor-port/docs/shipping-steps.md`, "Several unit test files"); the open chats 515, 518, 528, 530 and 534 told.

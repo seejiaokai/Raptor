@@ -21,6 +21,9 @@ otherwise the app is what broke.
 - **Many controls are drawn twice**, a desktop copy and a phone copy, one of them hidden. A script takes the visible one:
   `page.locator(sel).filter({ visible: true }).first()`.
 - **Which size:** a step marked *desktop* or *phone* is for that one only; the rest are the same on both.
+- **The date.** The check holds the date at 9 December 2026. The demo's own records are in 2026: the schedule and its
+  inputs in July, the Leave War in JAN - DEC 26. From 1 January 2027 choose that period in **VIEW** before a Leave War
+  route, and open bidding on a month not yet over.
 - **A person in a selector** is his hidden id, not his callsign (`slash` is Blade, `ammo` is Cinder, `dj` is Ace).
 
 ## Getting around
@@ -46,7 +49,7 @@ From **View-only Sched**, as an admin. Route `member-view`.
 2. *phone:* Press **Switch to the member view** — `#drawerRole`
 3. *phone:* Press **☰** again to see it — `#burger`
 
-**Shows:** **Edit Schedule** and **Admin** leave the page names — `[data-page="editsched"]` gone
+**Shows:** **Edit Schedule** and **Admin** leave the page names — `#topnav [data-page="editsched"]` gone
 
 **On a phone:** **Member** beside your name, and those two pages gone from the menu — `#drawerAcct`
 
@@ -60,7 +63,7 @@ From **View-only Sched**. Route `bell`.
 
 **Shows:** The **Notifications** list — `[data-testid="bell-list"]`
 
-**Trap:** The scheduler board covers the top bar and has a bell of its own.
+**Trap:** For an admin the bell first goes to what waits on him: a request for access opens Admin → Users, a new report opens Help, an unanswered OIL question opens its own window. The scheduler board covers the top bar and has a bell of its own.
 
 ### Sign out
 
@@ -101,9 +104,11 @@ From **Edit Schedule**, as an admin. Route `board-next-day`.
 
 1. Press the day's **date** in its heading (here **Jul 17**, Friday) — `#eWeek [data-sbday="4"]`
 2. *desktop:* Press the day in the row at the top (**Wed 15**) — `#schedBoard [data-sbtab="2"]`
-2. *phone:* Press **‹** or **›**, one day a press — `#sbPrevDay`
+2. *phone:* Press **‹** for the day before, **›** for the day after — `#sbPrevDay`
 
-**Shows:** The other day's name and date in the board's bar — `#schedBoard [data-beak="4"]` gone
+**Shows:** The board on that day (its **Publish day** is now Wednesday's) — `#schedBoard [data-beak="2"]`
+
+**On a phone:** The board on the day before, Thursday — `#schedBoard [data-beak="3"]`
 
 ### Close the scheduler board
 
@@ -116,25 +121,45 @@ From **Edit Schedule**, as an admin. Route `close-board`.
 
 **Trap:** While the board is open it covers the page names, so no other page can be reached until it is closed.
 
-### Put a person on a line of the schedule
+### Put a person on the Common Programme, a duty or a ground event
 
 From **Edit Schedule**, as an admin. Route `place-person`.
 
 1. Press the day's **date** in its heading (here **Jul 17**, Friday) — `#eWeek [data-sbday="4"]`
-2. Press the empty dotted box on the line (under **PEOPLE** on a desktop) — `#sbBoard [data-fill="a:4.0.+"]`
+2. Press the empty dotted box on the line (here the first line of COMMON PROGRAMME; under **PEOPLE** on a desktop) — `#sbBoard [data-fill="a:4.0.+"]`
 3. Press the person in the crew list (on a phone the list slides in by itself) — `#sbRoster [data-person="slash"]`
 
 **Shows:** His puck in the box — `#sbBoard [data-move="mv:p.4.0"]`
 
-### Add a note to a day, and take the last change back
+### Put a pilot or a WSO in a flying seat
+
+From **Edit Schedule**, as an admin, once you have done **Add a flying wave** (`add-wave`). Route `fly-person`.
+
+1. Press **+ FCP** (the pilot's seat) or **+ RCP** (the WSO's) on the aircraft's line — `#sbBoard [data-slot="4.0.0.0.p"]`
+2. Press the person in the crew list (on a phone the list slides in by itself) — `#sbRoster [data-person="slash"]`
+
+**Shows:** His puck in the seat — `#sbBoard [data-slot="4.0.0.0.p"]`
+
+### Add a note to a day
 
 From **Edit Schedule**, as an admin. Route `add-note`.
 
 1. Press the day's **date** in its heading (here **Jul 17**, Friday) — `#eWeek [data-sbday="4"]`
 2. Press **+ Note** beside OVERALL NOTES — `#sbBoard [data-nadd="4"]`
+3. Type it on the new line — `#sbBoard [data-bfld="dn:4.2"]`
+4. Press **✓ Done** to see it on the week — `#sbDone`
+
+**Shows:** The note at the top of that day — `#eWeek .day[data-day="4"]`
+
+### Take the last change back
+
+From **Edit Schedule**, as an admin. Route `undo`.
+
+1. Press the day's **date** in its heading (here **Jul 17**, Friday) — `#eWeek [data-sbday="4"]`
+2. Make a change (here **+ Note**, an empty line) — `#sbBoard [data-nadd="4"]`
 3. Press **Undo** (the arrow bending left) in the board's bar — `#sbUndo`
 
-**Shows:** The new note line gone again — `#sbBoard [data-ndel="4.2"]` gone
+**Shows:** The change gone again — `#sbBoard [data-ndel="4.2"]` gone
 
 **Trap:** The board has its own Undo and Redo. The top bar's pair is behind it.
 
@@ -163,7 +188,23 @@ From **Edit Schedule**, as an admin. Route `publish-day`.
 
 **Shows:** **ORIG** where DRAFT was — `#schedBoard .verchip`
 
-**Trap:** **Publish day** stays locked until all four are signed, and a day with a hard conflict cannot go out. In the demo week Friday is the one weekday with none.
+**Trap:** **Publish day** stays locked until all four are signed, and no name is taken while an item is missing a time. Warnings do not stop a day going out, red ones included: read them first. A day with an unanswered OIL question opens its list before it goes out.
+
+### Publish a change to a day already out (an amendment)
+
+From **Edit Schedule**, as an admin, once you have done **Sign and publish a day** (`publish-day`). Route `publish-al`.
+
+1. Make the change (here a person on the first line of COMMON PROGRAMME: press the empty box) — `#sbBoard [data-fill="a:4.0.+"]`
+2. Press the person — `#sbRoster [data-person="slash"]`
+3. Sign again: **CUR CK** — `#schedBoard [data-sign="cur"]`
+4. **SKED CK** — `#schedBoard [data-sign="sked"]`
+5. **PLANNED BY** — `#schedBoard [data-sign="plan"]`
+6. **APPROVED BY** — `#schedBoard [data-sign="appr"]`
+7. Press **Publish AL1** — `#schedBoard [data-alpub="4"]`
+
+**Shows:** **AL1** where ORIG was — `#schedBoard .verchip`
+
+**Trap:** That button is there only once something has changed, and the change clears the four names: sign again.
 
 ### Make a second plan for a day
 
@@ -175,13 +216,15 @@ From **Edit Schedule**, as an admin. Route `alt-plan`.
 
 **Shows:** The new plan's name on that button — `#schedBoard [data-planmenu="4"]`
 
-### See a day's versions and who signed them
+### See a day's details and its versions
 
 From **View-only Sched**. Route `day-details`.
 
-1. Press the small **i** in the day's heading — `#vWeek [data-dayinfo="0"]`
+1. Press the small **i** in the day's heading — `#vWeek button.dinfobtn[data-dayinfo="0"]`
 
 **Shows:** The day's window, with its versions — `#dayPop`
+
+**Trap:** Who signed a published day is not in that window: it stands under the day's heading.
 
 ### See what changed on the schedule, and who changed it
 
@@ -218,25 +261,25 @@ From **Inputs**, as an admin. Route `file-input`.
 6. Press the last date — `[data-testid="inpEdCal-day-2026-07-23"]`
 7. Press **Add** — `#inpEditSave`
 
-**Shows:** The window closes and the input is in the list — `#intbl [data-iid], #inList .icard`
+**Shows:** The window closes and the input is in the list — `#intbl [data-iid]:has-text("Blade"):has-text("CSE"), #inList .icard:has-text("Blade"):has-text("CSE")`
 
-**Trap:** **+ Input** is only on **List**. On **Calendar** press a date first (next route). A member has no Person box: his inputs are his own.
+**Trap:** The example is a course (**CSE**). Leave or a medical type asks for its document after **Add**: **Upload** it or press **No document**, or nothing is filed. **+ Input** is only on **List**; on **Calendar** press a date first (next route). A member gets the choice of person only for duties and commitments, never for leave or medical.
 
-### File an input from the calendar
+### Start an input from a date on the calendar
 
 From **Inputs**. Route `input-from-date`.
 
 1. Press **Calendar** (on a phone, the calendar icon), if List is showing — `#inCalBtn`
-2. Press the date — `#inpCal .ib-day:not(.is-out)`
+2. Press the date — `#inpCal [data-icday="2026-12-10"]`
 3. Press **+ Input** in the day's window — `#icPopAdd`
 
-**Shows:** The **New input** window, that date picked — `#inpEditPop`
+**Shows:** The **New input** window, that date picked. Then as in the route above, from the type on — `#inpEditPop .rc-read`
 
 **Trap:** The calendar opens on the real month, the schedule on the demo week of July 2026.
 
 ### List every input, whatever its date
 
-From **Inputs**. Route `all-inputs`.
+From **Inputs**, as an admin. Route `all-inputs`.
 
 1. Press **List** (on a phone, the list icon) — `#inListBtn`
 2. Press the button showing the dates — `#inRangeBtn`
@@ -244,26 +287,26 @@ From **Inputs**. Route `all-inputs`.
 
 **Shows:** The filed inputs — `#intbl [data-iid], #inList .icard`
 
-**Trap:** The list opens on two weeks from the real today, so the demo's July inputs look missing.
+**Trap:** The list opens on two weeks from the real today, so the demo's July inputs look missing. A member's list also opens on his own inputs: choose **Everyone** in **Person** (on a phone, under **Filters**).
 
-### File a medical input
+### Start a medical input
 
 From **Inputs**, as an admin. Route `medical`.
 
 1. Press **Medical** — `#inMedBtn`
 2. Press **+ Medical** — `#medNew`
 
-**Shows:** The **New input** window, on a medical type — `#inpEditPop`
+**Shows:** The **New input** window, on a medical type. Then as in the first route here, from the person on — `#inpEditType`
 
-### Add a SANS commitment
+### Start a SANS commitment
 
 From **Inputs**, as an admin. Route `sans`.
 
 1. Press **SANS** — `#inSansMode`
-2. Press the date — `#sansCal [data-testid^="sc-day-"]`
+2. Press the date — `[data-testid="sc-day-2026-12-10"]`
 3. Press **+ Commitment** — `[data-testid="sd-add"]`
 
-**Shows:** The window for the commitment — `#inpEditPop`
+**Shows:** The window for the commitment, that date picked: choose the person and press **Add** — `#inpEditPop .rc-read`
 
 ## The Leave War and OIL
 
@@ -279,16 +322,27 @@ From **Leave War**, as an admin. Route `place-leave`.
 
 **Trap:** Pressing the kind of leave files it at once: there is no Save. For an admin **Auto-approve** starts on, so it goes in approved. A kind that wants a document asks first. A member can bid only on his own row, on days that are open for bidding and not over; an admin can use any day.
 
-### Approve or refuse leave that is waiting
+### Approve leave that is waiting
 
 From **Leave War**, as an admin. Route `approve-leave`.
 
 1. Press **Approvals** — `[data-testid="lw-tab-approvals"]`
-2. Press **Approve** (or **Refuse**) on the line — `[data-testid="appr-approve"]`
+2. Press **Approve** on the line — `[data-testid="appr-approve"]`
 
-**Shows:** One fewer pending — `[data-testid="appr-sub"]`
+**Shows:** The button lit and reading **Approved**, the line staying where it was — `[data-testid="appr-approve"][aria-pressed="true"]`
 
 **Trap:** The page lists the leave period chosen in **VIEW**. Leave waiting in another period is only counted, at the top.
+
+### Refuse leave that is waiting
+
+From **Leave War**, as an admin. Route `refuse-leave`.
+
+1. Press **Approvals** — `[data-testid="lw-tab-approvals"]`
+2. Press **Refuse** on the line — `[data-testid="appr-refuse"]`
+
+**Shows:** The button lit and reading **Refused** — `[data-testid="appr-refuse"][aria-pressed="true"]`
+
+**Trap:** Pressing the lit button again puts the leave back to waiting.
 
 ### See or change everyone's leave balances
 
@@ -331,12 +385,13 @@ From **Leave War**, as an admin. Route `open-bidding`.
 
 From **Tracker**. Route `mark-event`.
 
-1. Press the event's ball on the chart — `#flowSvg [data-id="ST-01"]`
-2. Press **DCO** — `#pop [data-g="dco"]`
+1. Choose the student in the first box — `#activeSel`
+2. Press the middle of the event's ball on the chart — `#flowSvg [data-id="ST-01"]`
+3. Press **DCO** — `#pop [data-g="dco"]`
 
-**Shows:** The window closes and his half of the ball is filled in — `#flowSvg [data-id="ST-01"] .wedge[data-wi="0"]:not([fill="#ffffff"])`
+**Shows:** The window closes and his part of the ball turns black — `#flowSvg [data-id="ST-01"] .wedge[data-wi="1"][fill="#000000"]`
 
-**Trap:** Check **CREW** at the top left first: the mark goes to the student named there. A member may mark events too.
+**Trap:** The mark goes to the student chosen in that box, and pressing another student's part of a ball changes the choice: check the name in the window before **DCO**. A member may mark events too.
 
 ### See a student's progress and next events
 
@@ -388,14 +443,23 @@ From **Logic**, as an admin. Route `change-rule`.
 
 **Trap:** A published day keeps the values it went out with until its next amendment.
 
-### Change the wave or duty templates
+### Change the wave templates
 
 From **Admin**, as an admin. Route `templates`.
 
 1. Press **Squadron config** — `.adm-cat:has-text("Squadron config")`
-2. Press **Wave templates…** (or **Duty templates…**) — `#admWaveTpl`
+2. Press **Wave templates…** — `#admWaveTpl`
 
 **Shows:** The templates' window — `#waveTplModal`
+
+### Change the duty templates
+
+From **Admin**, as an admin. Route `duty-templates`.
+
+1. Press **Squadron config** — `.adm-cat:has-text("Squadron config")`
+2. Press **Duty templates…** — `#admDutyTpl`
+
+**Shows:** The templates' window — `#tplModal`
 
 ### Report a problem with the app
 
@@ -405,3 +469,5 @@ From **Help**. Route `report`.
 2. Press **Send report** — `#bugSend`
 
 **Shows:** Your report in the list — `#bugMine`
+
+**Trap:** An admin sees everyone's reports, in a list further down, not this one.

@@ -1390,6 +1390,9 @@ counts only the surfaces and orders actually walked; results carried by a test a
 If nothing is left, say so and name what was covered. Keep every claim in the report within
 what was checked (the agent's reading, D4301).
 
+`Guide:` On a change people see, at any size of check, name the routes added to or corrected in
+`docs/find-your-way.md`, or say why none was needed (D4372).
+
 **And two lines about the documents, copied from the output of `npm run docsize`, never retyped**
 ([DOCS-GUARD], Fable F3/F8, 23 Sep 26). The first says whether every filed record survived the
 change, measured line by line against the base — a heading count cannot see a body that was cut or

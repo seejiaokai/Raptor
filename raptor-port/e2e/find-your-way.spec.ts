@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
+import { gridAtRest, slowMachine } from './app'
 // @ts-expect-error plain data, shared with the script that writes the page
 import { PAGES, ROUTES } from '../scripts/find-your-way/routes.mjs'
 
@@ -11,9 +12,15 @@ import { PAGES, ROUTES } from '../scripts/find-your-way/routes.mjs'
    A RED ONE: find out why. The change was meant → correct the route in scripts/find-your-way/routes.mjs and write the
    page again (`node scripts/find-your-way/page.mjs`). It was not → the app is what broke; fix the app. */
 
-type Step = { say: string; only?: 'desk' | 'phone'; tap?: string; type?: string; text?: string; pick?: string; option?: string | number }
-type Proof = { say: string; see?: string; gone?: string; text?: string }
-type Route = { id: string; area: string; task: string; who: 'admin' | 'member'; start: string; steps: Step[]; shows: Proof & { phone?: Proof } }
+type Step = { say: string; only?: 'desk' | 'phone'; tap?: string; type?: string; text?: string; pick?: string; option?: string | number; rest?: string }
+type One = { see?: string; gone?: string; text?: string; chosen?: string }
+type Proof = One & { say: string; also?: One[] }
+type Route = { id: string; area: string; task: string; who: 'admin' | 'member'; start: string; after?: string; steps: Step[]; shows: Proof & { phone?: Proof } }
+
+/* THE DATE IS HELD, or a route passes in one month and fails in the next: the Inputs pages open on today, the Leave War on
+   today's period. A day in the demo's own year, away from its July records and from a month's or a year's end. The page
+   says so to its reader (page.mjs, "The date"). The clock runs on from there. */
+const NOW = new Date('2026-12-09T09:00:00')
 
 const SIZES = [
   { size: 'desk', name: 'desktop 1440', use: { viewport: { width: 1440, height: 900 } } },
@@ -33,43 +40,66 @@ for (const { size, name, use } of SIZES) {
     test.use(use)
     const press = (page: Page, sel: string) => (size === 'phone' ? seen(page, sel).tap() : seen(page, sel).click())
 
+    async function doStep(page: Page, s: Step) {
+      if (s.tap) await press(page, s.tap)
+      else if (s.type) await seen(page, s.type).fill(s.text!)
+      else if (s.pick) await seen(page, s.pick).selectOption(typeof s.option === 'number' ? { index: s.option } : { label: s.option! })
+      else throw new Error(`the step "${s.say}" presses nothing`)
+      /* a month jump on the Leave War is still correcting itself after the press; a day pressed then can be the wrong one */
+      if (s.rest) await gridAtRest(page, s.rest)
+    }
+
+    /* what the screen says for one proof, waited for; `not` asks the opposite, for the moment before the last step */
+    async function holds(page: Page, p: One, not = false) {
+      if (p.chosen) {
+        const read = expect.poll(() => page.locator(p.see!).filter({ visible: true }).evaluateAll(els => els.map(e => { const b = e as HTMLSelectElement; return b.options[b.selectedIndex]?.text ?? '' })), { timeout: 10000 })
+        return not ? read.not.toContain(p.chosen) : read.toContain(p.chosen)
+      }
+      const shown = page.locator((p.see ?? p.gone)!).filter({ visible: true, hasText: p.text })
+      return !!p.gone === not ? expect(shown.first()).toBeVisible({ timeout: 10000 }) : expect(shown).toHaveCount(0, { timeout: 10000 })
+    }
+
     for (const r of ROUTES as Route[]) {
       test(`${r.id}: ${r.task}`, async ({ page }) => {
-        /* a wrong route fails in seconds, naming its step, rather than at the test's own limit */
-        page.setDefaultTimeout(8000)
+        const errors: string[] = []
+        page.on('pageerror', e => errors.push(e.message))
+        await page.clock.install({ time: NOW })
         await page.goto('/')
+        await slowMachine(page)
         await page.waitForSelector('#luser')
-        /* the Leave War's "today" held in the demo's own period, or its days are over and nobody may bid (e2e/app.ts, LW_TODAY) */
-        await page.evaluate(() => (window as any).lwSetMemberToday('2026-01-05'))
+        /* a wrong route fails in seconds, naming its step, rather than at the test's own limit; the first load, the
+           sign-in and a page's first opening are given longer */
+        page.setDefaultTimeout(10000)
         if (r.start !== 'signin') {
           await test.step('sign in', async () => {
             await page.fill('#luser', r.who === 'admin' ? 'ad' : 'us')
             await page.fill('#lpass', r.who === 'admin' ? 'a' : 'us')
             await press(page, '#loginForm button[type=submit]')
-            await expect(seen(page, '#vWeek .day')).toBeVisible()
+            await expect(seen(page, '#vWeek .day')).toBeVisible({ timeout: 20000 })
           })
           if (r.start !== 'viewsched') await test.step(`open ${PAGES[r.start]}`, async () => {
             if (size === 'phone') await press(page, '#burger')
             await press(page, `${size === 'phone' ? '#drawer' : '#topnav'} [data-page="${r.start}"]`)
-            await expect(page.locator(`#page-${r.start}.on`)).toBeVisible()
+            await expect(page.locator(`#page-${r.start}.on`)).toBeVisible({ timeout: 20000 })
+            if (r.start === 'tracker') await page.waitForSelector('#flowSvg .ball', { timeout: 20000 })
           })
         }
+        const mine = (steps: Step[]) => steps.filter(s => !s.only || s.only === size)
+        if (r.after) await test.step(`first: ${r.after}`, async () => {
+          for (const s of mine((ROUTES as Route[]).find(x => x.id === r.after)!.steps)) await doStep(page, s)
+        })
         const proof: Proof = (size === 'phone' && r.shows.phone) || r.shows
-        const shown = page.locator((proof.see ?? proof.gone)!).filter({ visible: true, hasText: proof.text })
-        const steps = r.steps.filter(s => !s.only || s.only === size)
+        const steps = mine(r.steps)
         for (const s of steps) {
           /* a proof already true before the last press proves nothing — a route could then pass with its last step broken */
-          if (s === steps.at(-1)) await test.step('not so yet', () => (proof.gone ? expect(shown.first()).toBeVisible() : expect(shown).toHaveCount(0)))
-          await test.step(s.say, async () => {
-            if (s.tap) await press(page, s.tap)
-            else if (s.type) await seen(page, s.type).fill(s.text!)
-            else if (s.pick) {
-              const box = seen(page, s.pick)
-              await box.selectOption(typeof s.option === 'number' ? { index: s.option } : { label: s.option! })
-            } else throw new Error(`the step "${s.say}" presses nothing`)
-          })
+          if (s === steps.at(-1)) await test.step('not so yet', () => holds(page, proof, true))
+          await test.step(s.say, () => doStep(page, s))
         }
-        await test.step(`shows: ${proof.say}`, () => (proof.gone ? expect(shown).toHaveCount(0) : expect(shown.first()).toBeVisible()))
+        await test.step(`shows: ${proof.say}`, async () => {
+          await holds(page, proof)
+          for (const p of proof.also ?? []) await holds(page, p)
+        })
+        expect(errors, 'the app raised no error on the way').toEqual([])
       })
     }
   })

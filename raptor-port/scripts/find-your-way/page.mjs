@@ -5,7 +5,8 @@
      node scripts/find-your-way/page.mjs           write the page
      node scripts/find-your-way/page.mjs --check   write nothing; red when the page is not what the routes say
 
-   e2e/find-your-way.spec.ts runs the same comparison on every GitHub run. */
+   The Docs guard (.github/workflows/docs-guard.yml) runs the same comparison on every pull request, a notes-only one
+   included; e2e/find-your-way.spec.ts runs it beside the routes. */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { AREAS, PAGES, ROUTES } from './routes.mjs'
@@ -35,6 +36,9 @@ otherwise the app is what broke.
 - **Many controls are drawn twice**, a desktop copy and a phone copy, one of them hidden. A script takes the visible one:
   \`page.locator(sel).filter({ visible: true }).first()\`.
 - **Which size:** a step marked *desktop* or *phone* is for that one only; the rest are the same on both.
+- **The date.** The check holds the date at 9 December 2026. The demo's own records are in 2026: the schedule and its
+  inputs in July, the Leave War in JAN - DEC 26. From 1 January 2027 choose that period in **VIEW** before a Leave War
+  route, and open bidding on a month not yet over.
 - **A person in a selector** is his hidden id, not his callsign (\`slash\` is Blade, \`ammo\` is Cinder, \`dj\` is Ace).
 `
 
@@ -59,7 +63,7 @@ export function page() {
     for (const r of ROUTES.filter(r => r.area === id)) {
       const from = r.start === 'signin' ? 'the sign-in card' : PAGES[r.start]
       out.push(`### ${r.task}\n`)
-      out.push(`From **${from}**${r.who === 'admin' ? ', as an admin' : ''}. Route \`${r.id}\`.\n`)
+      out.push(`From **${from}**${r.who === 'admin' ? ', as an admin' : ''}${r.after ? `, once you have done **${ROUTES.find(x => x.id === r.after).task}** (\`${r.after}\`)` : ''}. Route \`${r.id}\`.\n`)
       out.push(numbered(r.steps).join('\n') + '\n')
       const proof = p => `${p.say} — ${p.see ? ctl(p.see) : `${ctl(p.gone)} gone`}`
       out.push(`**Shows:** ${proof(r.shows)}${r.shows.phone ? `\n\n**On a phone:** ${proof(r.shows.phone)}` : ''}${r.trap ? `\n\n**Trap:** ${r.trap}` : ''}\n`)
@@ -76,6 +80,7 @@ export function faults() {
     ids.add(r.id)
     if (!AREAS.some(a => a[0] === r.area)) bad.push(`${r.id}: no area "${r.area}"`)
     if (r.start !== 'signin' && !PAGES[r.start]) bad.push(`${r.id}: no page "${r.start}"`)
+    if (r.after && (!ROUTES.some(x => x.id === r.after && x.start === r.start && x.who === r.who && !x.after))) bad.push(`${r.id}: "after" names no route of the same page and person`)
     if (!r.steps.length || !r.shows?.say || !(r.shows.see || r.shows.gone)) bad.push(`${r.id}: needs its steps and what shows`)
     for (const s of r.steps) if (!s.say || [s.tap, s.type, s.pick].filter(Boolean).length !== 1) bad.push(`${r.id}: a step needs its words and exactly one of tap, type or pick`)
   }

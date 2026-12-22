@@ -10,14 +10,18 @@
      task    what a person sets out to do, in his words
      who     'admin' or 'member' — who the check signs in as; everyone may do a 'member' route
      start   the page it starts on (PAGES), or 'signin'
+     after   another route's id, done first on the same screen (its steps are not repeated on the page)
      steps   in order (below)
      shows   what proves it worked: { say, see | gone, text? } — it must NOT be so already before the last step, or it
-             proves nothing (the check refuses it); `phone` in it holds a phone's own proof where it differs
+             proves nothing (the check refuses it); `chosen` is what a list box must read; `also` holds further proofs of the
+             same kind; `phone` holds a phone's own proof where it differs. Prove the RIGHT outcome: a window that merely
+             opened, or something merely gone, also passes when the wrong thing happened
      trap    what misleads a newcomer, if anything
    A STEP is one press or one entry. `say` is the page's words for it, `**…**` round a control's own label:
      { tap: selector }              press it
      { type: selector, text }       type into it
      { pick: selector, option }     choose from a list (a number is the option's place, 0 the first)
+     rest: 'YYYY-MM-DD'             after it, wait until the Leave War's grid stands still at that date
      only: 'desk' | 'phone'         a step only that size has
    A drag or a swipe is not a step: gestures are walked by hand.
    A selector names the first VISIBLE match, as several controls are drawn twice (a desktop copy and a phone copy).
@@ -65,8 +69,12 @@ export const ROUTES = [
       { tap: '#burger', only: 'phone', say: 'Press **☰** again to see it' },
     ],
     shows: {
-      gone: '[data-page="editsched"]', say: '**Edit Schedule** and **Admin** leave the page names',
-      phone: { see: '#drawerAcct', text: 'Member', say: '**Member** beside your name, and those two pages gone from the menu' },
+      gone: '#topnav [data-page="editsched"]', say: '**Edit Schedule** and **Admin** leave the page names',
+      also: [{ gone: '#topnav [data-page="admin"]' }, { see: '#topnav [data-page="viewsched"]' }],
+      phone: {
+        see: '#drawerAcct', text: 'Member', say: '**Member** beside your name, and those two pages gone from the menu',
+        also: [{ gone: '#drawer [data-page="editsched"]' }, { gone: '#drawer [data-page="admin"]' }, { see: '#drawer [data-page="viewsched"]' }],
+      },
     },
     trap: 'That name is a switch, not a menu. Pressed by accident it hides every admin control on every page, which reads as controls missing. Press it again to go back.',
   },
@@ -74,7 +82,7 @@ export const ROUTES = [
     id: 'bell', area: 'around', task: 'Read your notifications', who: 'member', start: 'viewsched',
     steps: [{ tap: '#notifyBell', say: 'Press the **bell** in the top bar' }],
     shows: { see: T('bell-list'), say: 'The **Notifications** list' },
-    trap: 'The scheduler board covers the top bar and has a bell of its own.',
+    trap: 'For an admin the bell first goes to what waits on him: a request for access opens Admin → Users, a new report opens Help, an unanswered OIL question opens its own window. The scheduler board covers the top bar and has a bell of its own.',
   },
   {
     id: 'sign-out', area: 'around', task: 'Sign out', who: 'member', start: 'viewsched',
@@ -107,33 +115,54 @@ export const ROUTES = [
     steps: [
       openBoard,
       { tap: '#schedBoard [data-sbtab="2"]', only: 'desk', say: 'Press the day in the row at the top (**Wed 15**)' },
-      { tap: '#sbPrevDay', only: 'phone', say: 'Press **‹** or **›**, one day a press' },
+      { tap: '#sbPrevDay', only: 'phone', say: 'Press **‹** for the day before, **›** for the day after' },
     ],
-    shows: { gone: '#schedBoard [data-beak="4"]', say: 'The other day\'s name and date in the board\'s bar' },
+    shows: {
+      see: '#schedBoard [data-beak="2"]', say: 'The board on that day (its **Publish day** is now Wednesday\'s)',
+      phone: { see: '#schedBoard [data-beak="3"]', say: 'The board on the day before, Thursday' },
+    },
   },
   {
     id: 'close-board', area: 'schedule', task: 'Close the scheduler board', who: 'admin', start: 'editsched',
     steps: [openBoard, { tap: '#sbDone', say: 'Press **✓ Done** (on a phone, the blue **✓**)' }],
-    shows: { gone: '#sbBoard', say: 'Edit Schedule\'s week again' },
+    shows: { gone: '#sbBoard', say: 'Edit Schedule\'s week again', also: [{ see: '#eWeek [data-sbday="4"]' }] },
     trap: 'While the board is open it covers the page names, so no other page can be reached until it is closed.',
   },
   {
-    id: 'place-person', area: 'schedule', task: 'Put a person on a line of the schedule', who: 'admin', start: 'editsched',
+    id: 'place-person', area: 'schedule', task: 'Put a person on the Common Programme, a duty or a ground event', who: 'admin', start: 'editsched',
     steps: [
       openBoard,
-      { tap: '#sbBoard [data-fill="a:4.0.+"]', say: 'Press the empty dotted box on the line (under **PEOPLE** on a desktop)' },
+      { tap: '#sbBoard [data-fill="a:4.0.+"]', say: 'Press the empty dotted box on the line (here the first line of COMMON PROGRAMME; under **PEOPLE** on a desktop)' },
       { tap: '#sbRoster [data-person="slash"]', say: 'Press the person in the crew list (on a phone the list slides in by itself)' },
     ],
     shows: { see: '#sbBoard [data-move="mv:p.4.0"]', text: 'Blade', say: 'His puck in the box' },
   },
   {
-    id: 'add-note', area: 'schedule', task: 'Add a note to a day, and take the last change back', who: 'admin', start: 'editsched',
+    id: 'fly-person', area: 'schedule', task: 'Put a pilot or a WSO in a flying seat', who: 'admin', start: 'editsched', after: 'add-wave',
+    steps: [
+      { tap: '#sbBoard [data-slot="4.0.0.0.p"]', say: 'Press **+ FCP** (the pilot\'s seat) or **+ RCP** (the WSO\'s) on the aircraft\'s line' },
+      { tap: '#sbRoster [data-person="slash"]', say: 'Press the person in the crew list (on a phone the list slides in by itself)' },
+    ],
+    shows: { see: '#sbBoard [data-slot="4.0.0.0.p"]', text: 'Blade', say: 'His puck in the seat' },
+  },
+  {
+    id: 'add-note', area: 'schedule', task: 'Add a note to a day', who: 'admin', start: 'editsched',
     steps: [
       openBoard,
       { tap: '#sbBoard [data-nadd="4"]', say: 'Press **+ Note** beside OVERALL NOTES' },
+      { type: '#sbBoard [data-bfld="dn:4.2"]', text: 'Runway works', say: 'Type it on the new line' },
+      { tap: '#sbDone', say: 'Press **✓ Done** to see it on the week' },
+    ],
+    shows: { see: '#eWeek .day[data-day="4"]', text: 'Runway works', say: 'The note at the top of that day' },
+  },
+  {
+    id: 'undo', area: 'schedule', task: 'Take the last change back', who: 'admin', start: 'editsched',
+    steps: [
+      openBoard,
+      { tap: '#sbBoard [data-nadd="4"]', say: 'Make a change (here **+ Note**, an empty line)' },
       { tap: '#sbUndo', say: 'Press **Undo** (the arrow bending left) in the board\'s bar' },
     ],
-    shows: { gone: '#sbBoard [data-ndel="4.2"]', say: 'The new note line gone again' },
+    shows: { gone: '#sbBoard [data-ndel="4.2"]', say: 'The change gone again', also: [{ see: '#sbBoard [data-ndel="4.1"]' }] },
     trap: 'The board has its own Undo and Redo. The top bar\'s pair is behind it.',
   },
   {
@@ -157,7 +186,21 @@ export const ROUTES = [
       { tap: '#schedBoard [data-beak="4"]', say: 'Press **Publish day**' },
     ],
     shows: { see: '#schedBoard .verchip', text: 'ORIG', say: '**ORIG** where DRAFT was' },
-    trap: '**Publish day** stays locked until all four are signed, and a day with a hard conflict cannot go out. In the demo week Friday is the one weekday with none.',
+    trap: '**Publish day** stays locked until all four are signed, and no name is taken while an item is missing a time. Warnings do not stop a day going out, red ones included: read them first. A day with an unanswered OIL question opens its list before it goes out.',
+  },
+  {
+    id: 'publish-al', area: 'schedule', task: 'Publish a change to a day already out (an amendment)', who: 'admin', start: 'editsched', after: 'publish-day',
+    steps: [
+      { tap: '#sbBoard [data-fill="a:4.0.+"]', say: 'Make the change (here a person on the first line of COMMON PROGRAMME: press the empty box)' },
+      { tap: '#sbRoster [data-person="slash"]', say: 'Press the person' },
+      { pick: '#schedBoard [data-sign="cur"]', option: 1, say: 'Sign again: **CUR CK**' },
+      { pick: '#schedBoard [data-sign="sked"]', option: 1, say: '**SKED CK**' },
+      { pick: '#schedBoard [data-sign="plan"]', option: 1, say: '**PLANNED BY**' },
+      { pick: '#schedBoard [data-sign="appr"]', option: 1, say: '**APPROVED BY**' },
+      { tap: '#schedBoard [data-alpub="4"]', say: 'Press **Publish AL1**' },
+    ],
+    shows: { see: '#schedBoard .verchip', text: 'AL1', say: '**AL1** where ORIG was' },
+    trap: 'That button is there only once something has changed, and the change clears the four names: sign again.',
   },
   {
     id: 'alt-plan', area: 'schedule', task: 'Make a second plan for a day', who: 'admin', start: 'editsched',
@@ -166,12 +209,13 @@ export const ROUTES = [
       { tap: '#schedBoard [data-planmenu="4"]', say: 'Press **Live working copy ▾**' },
       { tap: '[data-plandup]', say: 'Press **+ Alt Plan**' },
     ],
-    shows: { see: '#schedBoard [data-planmenu="4"]', text: 'Plan', say: 'The new plan\'s name on that button' },
+    shows: { see: '#schedBoard [data-planmenu="4"]', text: 'Plan B', say: 'The new plan\'s name on that button' },
   },
   {
-    id: 'day-details', area: 'schedule', task: 'See a day\'s versions and who signed them', who: 'member', start: 'viewsched',
-    steps: [{ tap: '#vWeek [data-dayinfo="0"]', say: 'Press the small **i** in the day\'s heading' }],
+    id: 'day-details', area: 'schedule', task: 'See a day\'s details and its versions', who: 'member', start: 'viewsched',
+    steps: [{ tap: '#vWeek button.dinfobtn[data-dayinfo="0"]', say: 'Press the small **i** in the day\'s heading' }],
     shows: { see: '#dayPop', text: 'AL VERSIONS', say: 'The day\'s window, with its versions' },
+    trap: 'Who signed a published day is not in that window: it stands under the day\'s heading.',
   },
   {
     id: 'changes', area: 'schedule', task: 'See what changed on the schedule, and who changed it', who: 'admin', start: 'editsched',
@@ -204,52 +248,52 @@ export const ROUTES = [
       { tap: T('inpEdCal-day-2026-07-23'), say: 'Press the last date' },
       { tap: '#inpEditSave', say: 'Press **Add**' },
     ],
-    shows: { see: '#intbl [data-iid], #inList .icard', text: 'Blade', say: 'The window closes and the input is in the list' },
-    trap: '**+ Input** is only on **List**. On **Calendar** press a date first (next route). A member has no Person box: his inputs are his own.',
+    shows: { see: '#intbl [data-iid]:has-text("Blade"):has-text("CSE"), #inList .icard:has-text("Blade"):has-text("CSE")', say: 'The window closes and the input is in the list', also: [{ gone: '#inpEditPop' }] },
+    trap: 'The example is a course (**CSE**). Leave or a medical type asks for its document after **Add**: **Upload** it or press **No document**, or nothing is filed. **+ Input** is only on **List**; on **Calendar** press a date first (next route). A member gets the choice of person only for duties and commitments, never for leave or medical.',
   },
   {
-    id: 'input-from-date', area: 'inputs', task: 'File an input from the calendar', who: 'member', start: 'inputs',
+    id: 'input-from-date', area: 'inputs', task: 'Start an input from a date on the calendar', who: 'member', start: 'inputs',
     steps: [
       { tap: '#inCalBtn', say: 'Press **Calendar** (on a phone, the calendar icon), if List is showing' },
-      { tap: '#inpCal .ib-day:not(.is-out)', say: 'Press the date' },
+      { tap: '#inpCal [data-icday="2026-12-10"]', say: 'Press the date' },
       { tap: '#icPopAdd', say: 'Press **+ Input** in the day\'s window' },
     ],
-    shows: { see: '#inpEditPop', say: 'The **New input** window, that date picked' },
+    shows: { see: '#inpEditPop .rc-read', text: 'Dec 10', say: 'The **New input** window, that date picked. Then as in the route above, from the type on' },
     trap: 'The calendar opens on the real month, the schedule on the demo week of July 2026.',
   },
   {
-    id: 'all-inputs', area: 'inputs', task: 'List every input, whatever its date', who: 'member', start: 'inputs',
+    id: 'all-inputs', area: 'inputs', task: 'List every input, whatever its date', who: 'admin', start: 'inputs',
     steps: [
       { tap: '#inListBtn', say: 'Press **List** (on a phone, the list icon)' },
       { tap: '#inRangeBtn', say: 'Press the button showing the dates' },
       { tap: '#inRangeAll', say: 'Press **All dates**' },
     ],
     shows: { see: '#intbl [data-iid], #inList .icard', say: 'The filed inputs' },
-    trap: 'The list opens on two weeks from the real today, so the demo\'s July inputs look missing.',
+    trap: 'The list opens on two weeks from the real today, so the demo\'s July inputs look missing. A member\'s list also opens on his own inputs: choose **Everyone** in **Person** (on a phone, under **Filters**).',
   },
   {
-    id: 'medical', area: 'inputs', task: 'File a medical input', who: 'admin', start: 'inputs',
+    id: 'medical', area: 'inputs', task: 'Start a medical input', who: 'admin', start: 'inputs',
     steps: [
       { tap: '#inMedBtn', say: 'Press **Medical**' },
       { tap: '#medNew', say: 'Press **+ Medical**' },
     ],
-    shows: { see: '#inpEditPop', say: 'The **New input** window, on a medical type' },
+    shows: { see: '#inpEditType', chosen: 'ATT C', say: 'The **New input** window, on a medical type. Then as in the first route here, from the person on' },
   },
   {
-    id: 'sans', area: 'inputs', task: 'Add a SANS commitment', who: 'admin', start: 'inputs',
+    id: 'sans', area: 'inputs', task: 'Start a SANS commitment', who: 'admin', start: 'inputs',
     steps: [
       { tap: '#inSansMode', say: 'Press **SANS**' },
-      { tap: '#sansCal [data-testid^="sc-day-"]', say: 'Press the date' },
+      { tap: T('sc-day-2026-12-10'), say: 'Press the date' },
       { tap: T('sd-add'), say: 'Press **+ Commitment**' },
     ],
-    shows: { see: '#inpEditPop', say: 'The window for the commitment' },
+    shows: { see: '#inpEditPop .rc-read', text: 'Dec 10', say: 'The window for the commitment, that date picked: choose the person and press **Add**' },
   },
 
   /* ---------- the Leave War ---------- */
   {
     id: 'place-leave', area: 'leave', task: 'Put leave on a person\'s day', who: 'admin', start: 'leavewar',
     steps: [
-      { tap: T('month-FEB'), say: 'Press the month' },
+      { tap: T('month-FEB'), rest: '2026-02-11', say: 'Press the month' },
       { tap: T('cell-ammo-2026-02-11'), say: 'Press the day on the person\'s row (here Cinder, 11 Feb)' },
       { tap: T('bid-LL'), say: 'Press the kind of leave (**LL**)' },
     ],
@@ -257,13 +301,22 @@ export const ROUTES = [
     trap: 'Pressing the kind of leave files it at once: there is no Save. For an admin **Auto-approve** starts on, so it goes in approved. A kind that wants a document asks first. A member can bid only on his own row, on days that are open for bidding and not over; an admin can use any day.',
   },
   {
-    id: 'approve-leave', area: 'leave', task: 'Approve or refuse leave that is waiting', who: 'admin', start: 'leavewar',
+    id: 'approve-leave', area: 'leave', task: 'Approve leave that is waiting', who: 'admin', start: 'leavewar',
     steps: [
       { tap: T('lw-tab-approvals'), say: 'Press **Approvals**' },
-      { tap: T('appr-approve'), say: 'Press **Approve** (or **Refuse**) on the line' },
+      { tap: T('appr-approve'), say: 'Press **Approve** on the line' },
     ],
-    shows: { see: T('appr-sub'), text: '10 pending', say: 'One fewer pending' },
+    shows: { see: `${T('appr-approve')}[aria-pressed="true"]`, text: 'Approved', say: 'The button lit and reading **Approved**, the line staying where it was' },
     trap: 'The page lists the leave period chosen in **VIEW**. Leave waiting in another period is only counted, at the top.',
+  },
+  {
+    id: 'refuse-leave', area: 'leave', task: 'Refuse leave that is waiting', who: 'admin', start: 'leavewar',
+    steps: [
+      { tap: T('lw-tab-approvals'), say: 'Press **Approvals**' },
+      { tap: T('appr-refuse'), say: 'Press **Refuse** on the line' },
+    ],
+    shows: { see: `${T('appr-refuse')}[aria-pressed="true"]`, text: 'Refused', say: 'The button lit and reading **Refused**' },
+    trap: 'Pressing the lit button again puts the leave back to waiting.',
   },
   {
     id: 'balances', area: 'leave', task: 'See or change everyone\'s leave balances', who: 'admin', start: 'leavewar',
@@ -294,11 +347,12 @@ export const ROUTES = [
   {
     id: 'mark-event', area: 'tracker', task: 'Mark a student\'s event done', who: 'member', start: 'tracker',
     steps: [
-      { tap: '#flowSvg [data-id="ST-01"]', say: 'Press the event\'s ball on the chart' },
+      { pick: '#activeSel', option: 'STUDENT B', say: 'Choose the student in the first box' },
+      { tap: '#flowSvg [data-id="ST-01"]', say: 'Press the middle of the event\'s ball on the chart' },
       { tap: '#pop [data-g="dco"]', say: 'Press **DCO**' },
     ],
-    shows: { see: '#flowSvg [data-id="ST-01"] .wedge[data-wi="0"]:not([fill="#ffffff"])', say: 'The window closes and his half of the ball is filled in' },
-    trap: 'Check **CREW** at the top left first: the mark goes to the student named there. A member may mark events too.',
+    shows: { see: '#flowSvg [data-id="ST-01"] .wedge[data-wi="1"][fill="#000000"]', say: 'The window closes and his part of the ball turns black', also: [{ gone: '#pop' }] },
+    trap: 'The mark goes to the student chosen in that box, and pressing another student\'s part of a ball changes the choice: check the name in the window before **DCO**. A member may mark events too.',
   },
   {
     id: 'student-progress', area: 'tracker', task: 'See a student\'s progress and next events', who: 'member', start: 'tracker',
@@ -344,12 +398,20 @@ export const ROUTES = [
     trap: 'A published day keeps the values it went out with until its next amendment.',
   },
   {
-    id: 'templates', area: 'people', task: 'Change the wave or duty templates', who: 'admin', start: 'admin',
+    id: 'templates', area: 'people', task: 'Change the wave templates', who: 'admin', start: 'admin',
     steps: [
       { tap: '.adm-cat:has-text("Squadron config")', say: 'Press **Squadron config**' },
-      { tap: '#admWaveTpl', say: 'Press **Wave templates…** (or **Duty templates…**)' },
+      { tap: '#admWaveTpl', say: 'Press **Wave templates…**' },
     ],
     shows: { see: '#waveTplModal', say: 'The templates\' window' },
+  },
+  {
+    id: 'duty-templates', area: 'people', task: 'Change the duty templates', who: 'admin', start: 'admin',
+    steps: [
+      { tap: '.adm-cat:has-text("Squadron config")', say: 'Press **Squadron config**' },
+      { tap: '#admDutyTpl', say: 'Press **Duty templates…**' },
+    ],
+    shows: { see: '#tplModal', say: 'The templates\' window' },
   },
   {
     id: 'report', area: 'people', task: 'Report a problem with the app', who: 'member', start: 'help',
@@ -358,5 +420,6 @@ export const ROUTES = [
       { tap: '#bugSend', say: 'Press **Send report**' },
     ],
     shows: { see: '#bugMine', text: 'The page did not open.', say: 'Your report in the list' },
+    trap: 'An admin sees everyone\'s reports, in a list further down, not this one.',
   },
 ]
