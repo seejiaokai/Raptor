@@ -102,7 +102,9 @@ export function GradesSheet({ anchor, onClose }: { anchor: HTMLElement | null; o
     return true
   }
   const drafting = !!draft
-  useLayoutEffect(() => (drafting ? lwEscCloses(() => document.querySelector<HTMLElement>('[data-testid="grade-draft"]'), () => { setDraft(null); addBtn.current?.focus() }) : undefined), [drafting])
+  /* put away by Escape: its row is still on the page when the keys go back to "+ Grade", and leaving the row adds the grade */
+  const putAway = useRef(false)
+  useLayoutEffect(() => (drafting ? lwEscCloses(() => document.querySelector<HTMLElement>('[data-testid="grade-draft"]'), () => { putAway.current = true; setDraft(null); addBtn.current?.focus() }) : undefined), [drafting])
 
   /* after a move by the keys, the keyboard stays on the grip it moved */
   useEffect(() => {
@@ -238,7 +240,7 @@ export function GradesSheet({ anchor, onClose }: { anchor: HTMLElement | null; o
         <div
           className="gw-r gw-draft"
           data-testid="grade-draft"
-          onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) addDraft() }}
+          onBlur={e => { if (!putAway.current && !e.currentTarget.contains(e.relatedTarget as Node | null)) addDraft() }}
         >
           <span className="gp" />
           <span className={`gw-nmw${draft.err ? ' bad' : ''}`}>
@@ -273,7 +275,7 @@ export function GradesSheet({ anchor, onClose }: { anchor: HTMLElement | null; o
         </div>
       )}
       <div className="gw-add">
-        <button type="button" ref={addBtn} className="gw-ad" data-testid="grade-add" onClick={() => { if (draft) addDraft(); else setDraft({ name: '', days: '+0', err: null }) }}>+ Grade</button>
+        <button type="button" ref={addBtn} className="gw-ad" data-testid="grade-add" onClick={() => { if (draft) addDraft(); else { putAway.current = false; setDraft({ name: '', days: '+0', err: null }) } }}>+ Grade</button>
       </div>
     </Sheet>
   )

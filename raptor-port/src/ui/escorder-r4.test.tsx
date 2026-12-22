@@ -164,8 +164,16 @@ describe('a window puts back what he typed first, and only while it is the one i
     await press(tid('grade-add'), 'a new grade')
     await act(async () => { tid('grade-draft-name')!.focus() })
     await typeIn('[data-testid="grade-draft-name"]', 'Cadet')
+    const had = W.liveGrades().map(g => g.name)
     await escape()
     expect([!!tid('grade-draft'), !!tid('grades-sheet')]).toEqual([false, true])
+    // put away, not added: the keys leaving the row used to save what he had just cancelled
+    expect(W.liveGrades().map(g => g.name)).toEqual(had)
+    // and the next new grade is still added as he leaves its row
+    await press(tid('grade-add'), 'a new grade')
+    await typeIn('[data-testid="grade-draft-name"]', 'Cadet')
+    await act(async () => { tid('grade-draft-name')!.focus(); tid('grade-add')!.focus() })
+    expect(W.liveGrades().map(g => g.name)).toEqual([...had, 'Cadet'])
     await escape()
     expect(!!tid('grades-sheet')).toBe(false)
   })
