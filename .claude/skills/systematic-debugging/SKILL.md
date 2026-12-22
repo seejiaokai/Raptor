@@ -7,17 +7,10 @@ description: Use when encountering any bug, test failure, or unexpected behavior
 
 ## Overview
 
-**Core principle:** ALWAYS find root cause before attempting fixes. Symptom fixes are failure.
+**Core principle:** find the root cause before fixing. A fix aimed at the symptom leaves the fault in place and hides
+it from the next person.
 
-**Violating the letter of this process is violating the spirit of debugging.**
-
-## The Iron Law
-
-```
-NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST
-```
-
-If you haven't completed Phase 1, you cannot propose fixes.
+Finish Phase 1 before proposing a fix.
 
 ## When to Use
 
@@ -239,7 +232,8 @@ You MUST complete each phase before proceeding to the next.
 
 3. **Verify Before Continuing**
    - Did it work? Yes → Phase 4
-   - Didn't work? Form NEW hypothesis
+   - Didn't work? Take the change back and form a NEW hypothesis. An experiment
+     that only tests a hypothesis, and is taken back, is not a failed fix
    - DON'T add more fixes on top
    - An intermittent failure: a run of passes proves nothing until the old
      rate would almost surely have shown in it — at one failure in five, 8
@@ -292,40 +286,41 @@ You MUST complete each phase before proceeding to the next.
    - Issue actually resolved?
    - Use the `verification-before-completion` skill before claiming success
 
-4. **If Fix Doesn't Work**
-   - STOP
-   - Count: How many fixes have you tried?
-   - Re-run the finder's own script on the fixed build before trusting a new
-     test: a test that takes another route (it scrolled the box to the
-     centre first) can pass a fix that does not cure
-   - Before a second guess, instrument the events — every pointer, focus and
-     change event on the elements involved, with their values — rather than
-     re-reasoning the cause
-   - If < 3: Return to Phase 1, re-analyze with new information — on a
-     device you cannot run, two misses already stop you (step 5)
-   - **If ≥ 3: STOP and question the architecture (step 5 below)**
-   - DON'T attempt Fix #4 without architectural discussion
+4. **If the Fix Doesn't Work: Stop After One**
+   - A fix has failed when a test, a reader or the walk finds the fault still
+     there, or the fault comes back later. Stop patching then (D4340): a second
+     try on a cause nobody has found usually moves the fault
+   - Gather the evidence. Re-run the finder's own script on the fixed build
+     before trusting a new test: a test that takes another route (it scrolled
+     the box to the centre first) can pass a fix that does not cure. Instrument
+     the events — every pointer, focus and change event on the elements
+     involved, with their values — rather than re-reasoning the cause
+   - Hand it to a fresh Fable, at high thinking or above (D4227): the symptom,
+     how to reproduce it, what was tried and what the evidence shows. It finds
+     the cause and redesigns; Opus builds the redesign
+   - A helper that cannot start one stops and reports this evidence to the chat
+     that started it
 
-5. **If 3+ Fixes Failed: Question Architecture**
+5. **What the Redesign Has to Question**
 
-   **Pattern indicating architectural problem:**
+   **Signs that the design is wrong, not the line** — name any you saw in the hand-over:
    - Each fix reveals new shared state/coupling/problem in different place
    - Fixes require "massive refactoring" to implement
    - Each fix creates new symptoms elsewhere
 
-   **STOP and question fundamentals:**
+   **Questions for the redesign:**
    - Is this pattern fundamentally sound?
    - Are we "sticking with it through sheer inertia"?
    - Should we refactor architecture vs. continue fixing symptoms?
 
-   **Discuss with your human partner before attempting more fixes**
+   Anything the redesign changes that your human partner will see goes to them
+   first (D1625). If the redesign fails too, stop and tell them plainly what was
+   tried and what you recommend.
 
-   This is NOT a failed hypothesis - this is a wrong architecture.
-
-   **On a device you cannot run, two misses are enough.** Two fixes that
-   pass a stand-in (an emulated phone, a model of its keyboard) and fail on
-   the real device mean the stand-in is wrong, not the last fix. Stop before
-   another round and put three options to your human partner: go back to the
+   **On a device you cannot run, a second miss means the stand-in is wrong.** When
+   the fix and then the redesign both pass a stand-in (an emulated phone, a
+   model of its keyboard) and fail on the real device, stop before another round
+   and put three options to your human partner: go back to the
    last build they called better; a guardrail that hides the symptom
    whatever the platform does; or a fresh model or reader — and say plainly
    that the stand-in has not predicted the device.
@@ -346,12 +341,12 @@ If you catch yourself thinking:
   identical before and after a change — either the change did nothing or the
   run never exercised it. Run the one check that tells them apart (the build
   time, the bundle actually served, a reused server) before saying either
-- **"One more fix attempt" (when already tried 2+)**
+- **"One more fix attempt" (when one has already failed)**
 - **Each fix reveals new problem in different place**
 
 **ALL of these mean: STOP. Return to Phase 1.**
 
-**If 3+ fixes failed:** Question the architecture (see Phase 4.5)
+**If a fix has already failed once:** stop patching and go to Phase 4, step 4.
 
 ## your human partner's Signals You're Doing It Wrong
 
@@ -375,7 +370,7 @@ If you catch yourself thinking:
 | "Multiple fixes at once saves time" | Can't isolate what worked. Causes new bugs. |
 | "Reference too long, I'll adapt the pattern" | Partial understanding guarantees bugs. Read it completely. |
 | "I see the problem, let me fix it" | Seeing symptoms ≠ understanding root cause. |
-| "One more fix attempt" (after 2+ failures) | 3+ failures = architectural problem. Question pattern, don't fix again. |
+| "One more fix attempt" (after one has failed) | The cause is not known yet. A fresh Fable finds it and redesigns (Phase 4, step 4). |
 
 ## Quick Reference
 

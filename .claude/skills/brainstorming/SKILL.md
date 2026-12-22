@@ -1,32 +1,40 @@
 ---
 name: brainstorming
-description: "You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores user intent, requirements and design before implementation."
+description: "Use when a job is big or its shape is unclear: a new feature, screen or behaviour whose design is not settled, or an ask that could mean different things. Explores user intent, requirements and design before implementation. A small, clear ask goes straight to building, with anything new the user will see still drawn and shown first."
 ---
 
 # Brainstorming Ideas Into Designs
 
 Help turn ideas into fully formed designs and specs through natural collaborative dialogue.
 
-Start by understanding the current project context, then ask questions one at a time to refine the idea. Once you understand what you're building, present the design and get user approval.
+Start by understanding the current project context, then ask questions in small rounds to refine the idea. Once you understand what you're building, present the design and get user approval.
 
-<HARD-GATE>
-Do NOT invoke any implementation skill, write any code, scaffold any project, or take any implementation action until you have presented a design and the user has approved it. This applies to EVERY project regardless of perceived simplicity.
-</HARD-GATE>
+## When his approval comes first
 
-## Anti-Pattern: "This Is Too Simple To Need A Design"
+When the job is big or its shape is unclear, present a design and get his approval before writing code or starting an implementation skill (D4390). Building on an unapproved shape is how work gets thrown away.
 
-Every project goes through this process. A todo list, a single-function utility, a config change — all of them. "Simple" projects are where unexamined assumptions cause the most wasted work. The design can be short (a few sentences for truly simple projects), but you MUST present it and get approval.
+A small, clear ask goes to building without that approval. At any size:
+
+- Anything new he will see, or any visual change, is drawn and shown to him before it is built (D1625, D541).
+- If the ask could mean two different things, ask him first.
+- Every plan, read or approval another ruling requires still stands.
+
+How much process a job gets, a written spec and plan included, is set by risk in `raptor-port/CLAUDE.md` §How to work here, "Match the process to the risk". "Small" here does not replace that test.
+
+## A Small Ask Still Gets a Look
+
+Simple asks are where an unexamined assumption costs the most. Before building one, check what it touches and what you are assuming. If that turns up a choice that is his, the ask is not clear yet: put the choice to him.
 
 ## Checklist
 
-You MUST create a task for each of these items and complete them in order:
+For a job that needs a design approved first, create a task for each of these items and complete them in order:
 
 1. **Explore project context** — check files, docs, recent commits
 2. **Offer the visual companion just-in-time** — NOT upfront. The first time a question would genuinely be clearer shown than described, offer it then (its own message); on approval its browser tab opens for you. If no visual question ever arises, never offer it. When the choice itself is about layout, size or placement, the first round of options is visual — options described in words get answered with a sketch. See the Visual Companion section below.
-3. **Ask clarifying questions** — one at a time, understand purpose/constraints/success criteria
+3. **Ask clarifying questions** — in small rounds, each with your recommendation and, about a screen, a picture (D541, D853); understand purpose/constraints/success criteria
 4. **Propose 2-3 approaches** — with trade-offs and your recommendation
 5. **Present design** — in sections scaled to their complexity, get user approval after each section
-6. **Write design doc** — save to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` and commit
+6. **Write design doc** — save to `raptor-port/docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` and commit
 7. **Spec self-review** — quick inline check for placeholders, contradictions, ambiguity, scope (see below)
 8. **User reviews written spec** — ask user to review the spec file before proceeding
 9. **Transition to implementation** — invoke writing-plans skill to create implementation plan
@@ -36,6 +44,8 @@ You MUST create a task for each of these items and complete them in order:
 ```dot
 digraph brainstorming {
     "Explore project context" [shape=box];
+    "Big, or shape unclear?" [shape=diamond];
+    "Build it (anything new he will see is drawn and shown first)" [shape=doublecircle];
     "Ask clarifying questions" [shape=box];
     "Propose 2-3 approaches" [shape=box];
     "Present design sections" [shape=box];
@@ -45,7 +55,9 @@ digraph brainstorming {
     "User reviews spec?" [shape=diamond];
     "Invoke writing-plans skill" [shape=doublecircle];
 
-    "Explore project context" -> "Ask clarifying questions";
+    "Explore project context" -> "Big, or shape unclear?";
+    "Big, or shape unclear?" -> "Build it (anything new he will see is drawn and shown first)" [label="no"];
+    "Big, or shape unclear?" -> "Ask clarifying questions" [label="yes"];
     "Ask clarifying questions" -> "Propose 2-3 approaches";
     "Propose 2-3 approaches" -> "Present design sections";
     "Present design sections" -> "User approves design?";
@@ -67,9 +79,9 @@ digraph brainstorming {
 - Check out the current project state first (files, docs, recent commits)
 - Before asking detailed questions, assess scope: if the request describes multiple independent subsystems (e.g., "build a platform with chat, file storage, billing, and analytics"), flag this immediately. Don't spend questions refining details of a project that needs to be decomposed first.
 - If the project is too large for a single spec, help the user decompose into sub-projects: what are the independent pieces, how do they relate, what order should they be built? Then brainstorm the first sub-project through the normal design flow. Each sub-project gets its own spec → plan → implementation cycle.
-- For appropriately-scoped projects, ask questions one at a time to refine the idea
+- For appropriately-scoped projects, ask questions in small rounds to refine the idea (D541)
 - Prefer multiple choice questions when possible, but open-ended is fine too
-- Only one question per message - if a topic needs more exploration, break it into multiple questions
+- Each question is one decision, numbered, with your recommendation and, about a screen, a picture with the place marked (D541, D853, D2920). Hold a question back until the answer it depends on is in
 - Focus on understanding: purpose, constraints, success criteria
 - An ask that says "every", "all" or "everywhere" is a list you have not written yet: enumerate it in the exploration first, and put the count and the list into the scope question
 - A rule that arrives as corrections to what you built is usually one simpler rule the person already holds. After the second correction to the same rule, stop patching and restate the WHOLE rule as a small decision table (what counts, both sides of the boundary, what is exempt) for one confirmation. A list of rules they are "just reinforcing" is an audit before it is a build: for each, where it is enforced, whether a user can actually reach it, and the test that pins it — then build only what is missing or unreachable
@@ -109,7 +121,7 @@ digraph brainstorming {
 
 **Documentation:**
 
-- Write the validated design (spec) to `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
+- Write the validated design (spec) to `raptor-port/docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`
   - (User preferences for spec location override this default)
 - Use elements-of-style:writing-clearly-and-concisely skill if available
 - Commit the design document to git
@@ -163,4 +175,4 @@ A browser-based companion for showing mockups, diagrams, and visual options duri
 A question about a UI topic is not automatically a visual question. "What does personality mean in this context?" is a conceptual question — use the terminal. "Which wizard layout works better?" is a visual question — use the browser.
 
 If they agree to the companion, read the detailed guide before proceeding:
-`skills/brainstorming/visual-companion.md`
+`visual-companion.md` in this directory

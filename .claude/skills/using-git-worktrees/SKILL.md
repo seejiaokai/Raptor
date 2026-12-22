@@ -11,8 +11,6 @@ Ensure work happens in an isolated workspace. Prefer your platform's native work
 
 **Core principle:** Detect existing isolation first. Then use native tools. Then fall back to git. Never fight the harness.
 
-**Announce at start:** "I'm using the using-git-worktrees skill to set up an isolated workspace."
-
 ## Step 0: Detect Existing Isolation
 
 **Before creating anything, check if you are already in an isolated workspace.**
@@ -64,7 +62,7 @@ Only proceed to Step 1b if you have no native worktree tool available.
 
 Follow this priority order. Explicit user preference always beats observed filesystem state.
 
-1. **Check your instructions for a declared worktree directory preference.** If the user has already specified one, use it without asking.
+1. **Check your instructions for a declared worktree directory preference.** If the user has already specified one, use it without asking. This project's is `D:/raptor-work/<chat>/` (D3373).
 
 2. **Check for an existing project-local worktree directory:**
    ```bash
@@ -101,22 +99,8 @@ cd "$path"
 
 ## Step 2: Project Setup
 
-Auto-detect and run appropriate setup:
-
-```bash
-# Node.js
-if [ -f package.json ]; then npm install; fi
-
-# Rust
-if [ -f Cargo.toml ]; then cargo build; fi
-
-# Python
-if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-if [ -f pyproject.toml ]; then poetry install; fi
-
-# Go
-if [ -f go.mod ]; then go mod download; fi
-```
+This project's packages belong to `raptor-port/`, not the repo root. Install there only after
+checking that `raptor-port/node_modules` is a real folder and not a link to another checkout's.
 
 **If you share dependencies into the worktree with a symlink instead** (to
 skip a slow install), that link is now something you did not author for the
@@ -132,12 +116,8 @@ link can overwrite the real dependency folder in every checkout that merges it.
 
 ## Step 3: Verify Clean Baseline
 
-Run tests to ensure workspace starts clean:
-
-```bash
-# Use project-appropriate command
-npm test / cargo test / pytest / go test ./...
-```
+Run only the test files for the code you are about to change. The full suite is GitHub's run, or
+goes through the booking command on his PC (`.claude/rules/shipping.md` §The checks).
 
 **If tests fail:** Report failures, ask whether to proceed or investigate.
 
@@ -166,7 +146,6 @@ Ready to implement <feature-name>
 | Directory not ignored | Add to .gitignore + commit |
 | Permission error on create | Sandbox fallback, work in place |
 | Tests fail during baseline | Report failures + ask |
-| No package.json/Cargo.toml | Skip dependency install |
 
 ## Common Rationalizations
 

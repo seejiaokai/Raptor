@@ -43,8 +43,7 @@ section are relative to `raptor-port/` (as they were in that file).
 
 **The Tracker tab is a THIRD app with a THIRD store** (vendored 7 Sep 26,
 `src/tracker/`, from `seejiaokai/Tracker` — plain JavaScript/JSX, `allowJs`,
-bodies are verbatim ports like `src/engine/` *[no longer since D1534 and D1538, 31 Oct 26: the Tracker lives in Raptor
-for good and its code is ordinary app code, cleaned to the code check's rules]*). Its state is module `let`s in
+ordinary app code held to the code check's rules, D1534, D1538). Its state is module `let`s in
 `tracker/app/core.js` with its own subscribe/notify; its storage goes through
 ONE doorway, `tracker/storage.js` (inside Raptor it goes through the whiteboard
 under `raptor:tracker/…`; legacy `ocu:` keys are imported once by the browser
@@ -141,22 +140,17 @@ COURSE names keep the refusal. A student name is a label and may carry one. The
 pencil on each Students-card chip renames that
 label (`core.js:renameStudent`, 10 Sep 26 — everyone may, like + Add and
 Remove; refuses a name another enrolment on the course already holds; the id
-and every id-keyed record are untouched). **The Tracker will be
-exported back out as a standalone app** (owner, 9 Sep 26), where students are
-typed and nothing feeds the bridge — so every Raptor-fed feature degrades to the
-old behaviour when the bridge is empty (`+ Add` with no roster IS the old
-prompt, pinned), and Raptor-specific code stays in `people.js` /
-`peoplewire.ts` / `TrackerPage.tsx` plus the one `people.length` branch. *[REPLACED 31 Oct 26 by D1538: the Tracker
-will NOT be exported any more — it lives in Raptor for good. A change no longer has to keep a standalone Tracker working;
-the code kept only for one is filed as [TRK-STANDALONE-LEFTOVERS], to go with the Tracker's next batch.]* Design:
+and every id-keyed record are untouched). **The Tracker lives in Raptor for good (D1538):** no change has to
+keep a standalone Tracker working, and code kept only for one is filed as [TRK-STANDALONE-LEFTOVERS].
+Raptor-specific code stays in `people.js` / `peoplewire.ts` / `TrackerPage.tsx`. Design:
 `docs/superpowers/specs/2026-09-09-schema-hardening-design.md`; the target
 model for the database step: `docs/data-model.md`. **Everyone
 does everything — marking, charts, students, courses, syllabi AND the File menu
-(Import / Export): admin and member have the same access** (owner, D121,
-23 Sep 26, superseding the 7 Sep "file portion is the admin's"); the Tracker
-reads no role, so never add an admin gate to it *(NARROWED 18 Oct 26 by D1014: the flex settings, opened from a settings icon in its top bar, are an admin's alone — the Tracker's one admin gate — BUILT the night of 18 Oct 26: `role.js trackerIsAdmin`, wired by `peoplewire.ts` to the sign-in, and the command gate (`state/perms.ts` `trk.flex`) refusing a member)*. CSS is scoped under
+(Import / Export): admin and member have the same access** (owner, D121), except the
+flex settings, an admin's alone (D1014: `role.js trackerIsAdmin`, wired by `peoplewire.ts` to the sign-in, and
+the command gate `state/perms.ts` `trk.flex`). Add no other admin gate to it. CSS is scoped under
 `#page-tracker` with five Raptor collisions reset at the top of the wrapper.
-*[Since 13 Oct 26 (D801) two Tracker components — `components/DateBox.jsx`, `components/Pop.jsx` — draw Raptor's own date box (`ui/DateBox.tsx`, `ui/DateCal.tsx`, `ui/scheduler/26-date-calendar.css`): a standalone export carries those with it — `docs/tracker/known-gaps.md`, last sections.]*
+Two Tracker components — `components/DateBox.jsx`, `components/Pop.jsx` — draw Raptor's own date box (`ui/DateBox.tsx`, `ui/DateCal.tsx`, `ui/scheduler/26-date-calendar.css`; D801).
 Gaps and the carried-over traps: `docs/tracker/known-gaps.md`; the working loop
 with the owner's chart file: `scripts/tracker/bake-user-charts.mjs`.
 

@@ -69,14 +69,9 @@ four: `main.tsx` boots it once *[since 30 Sep 26 through `src/boot.ts`, the boot
 hands it the boot policy — on a shared store no demo world and no seed war; a store may then hold NO war, and the page
 says "No leave period yet" (`[DB-READINESS]` group A phase 5)]* (`lwInitStore` → `installDemoWorld` →
 `wireLeaveWarSync` → a `histInit` re-baseline, in that order), `resetSession`
-derives its role from the Raptor login (`store.ts:toggleRole` — the admin's
-view-as-member flip, 27 Aug 26 — is the only other production writer, riding
-this same seam so the war always reads the session's EFFECTIVE role; on the
-Leave War itself, moving the cycle stage forward became admin-only the same
-day — members still bid) *[AMENDED 26 Sep 26 by `[ACCOUNTS]` (D166 (3)): the toggle is gone — `resetSession` was then the ONE production writer
-of the war's role. AMENDED AGAIN 27 Sep 26 by D292, built with `[POST-OUT-OUTCOMES]`: the admin's member view is back —
-TWO production writers now, `resetSession` (every sign-in starts as admin) and the switch (`state/store.ts
-switchRoleView`), both on this same seam]*, `probe-bridge.ts`
+derives its role from the Raptor login, and the admin's member-view switch (`state/store.ts switchRoleView`, D292)
+is the only other production writer, riding this same seam so the war always reads the session's EFFECTIVE role;
+moving the cycle stage forward is admin-only, members still bid; `probe-bridge.ts`
 exposes `w.lwSetRole` for its e2e suite *[the whole bridge on the developer's PC only since `[ACCOUNTS]`]*, and **`src/leavewar/sync.ts`** — the
 sync wires (17 Aug 26; this seam also mirrors Raptor's "View as" person *[since `[ACCOUNTS]`, 26 Sep 26 — D166 (4): the
 SIGNED-IN person, `state/perms.ts viewerId()`; '' (no row) for someone signed in without access]* into
@@ -96,11 +91,9 @@ on the war writes the Input inside the same command (the absence door in
 The owner's clash rules run at ONE seat inside the Raptor inputs door
 (`leavewar/inputgate.ts` via `state/inputgate-hook.ts`: sick cuts leave, no
 overlapping leave / leave over a medical / leave over recorded work, a
-clashing input replaces an undecided bid with a notice) — and on undo/redo, and
-publishing a weekend/PH day replaces a clashing bid inside the publish command. *(SUPERSEDED 20–21 Sep 26 — marked
-24 Sep 26 by the amendment re-test, per D90: "keep the bid and flag the day, both ways" — publishing KEEPS a clashing
-undecided bid and flags the day; `leavewar/sync.ts` `publishFlagsBids`, pinned by `leavewar/publishdoor.test.ts`;
-register AM48c.)*
+clashing input replaces an undecided bid with a notice) — and on undo/redo. Publishing a weekend/PH day KEEPS a
+clashing undecided bid and flags the day (`leavewar/sync.ts publishFlagsBids`, pinned by
+`leavewar/publishdoor.test.ts`; register AM48c).
 Rules of record: `docs/superpowers/specs/2026-09-20-arch-stack-4-clash-check.md`.
 Weekend/holiday WORK — the
 PUBLISHED schedule plus acknowledged Duty-&-commitments input claims

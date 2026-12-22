@@ -11,10 +11,10 @@ Dispatch a fresh implementer subagent to build and test each task. Dispatch a ta
 
 **Core principle:** Fresh implementer and tests per task + review of marked tasks (spec + quality) + broad final review (D4054, D4082).
 
-**Narration:** between tool calls, narrate at most one short line — the
-ledger and the tool results carry the record.
+**Updates:** say in a sentence what is starting when a task begins, and give a short update when a task ends, a fix
+round opens, the plan changes or something slow is launched. The ledger holds the detail.
 
-**Continuous execution:** Do not pause to check in with your human partner between tasks. Execute all tasks from the plan without stopping. The only reasons to stop are: BLOCKED status you cannot resolve, ambiguity that genuinely prevents progress, or all tasks complete. "Should I continue?" prompts and progress summaries waste their time — they asked you to execute the plan, so execute it.
+**Continuous execution:** Run every task in the plan without asking whether to continue. Stop only for a BLOCKED status you cannot resolve, ambiguity that genuinely prevents progress, or the end of the plan.
 
 ## When to Use
 
@@ -61,10 +61,12 @@ digraph process {
         "Does that plan text record a decision (a chosen behaviour or trade-off)?" [shape=diamond];
         "Ask human partner which governs" [shape=box];
         "Rule for the stated intent; fix corrects plan/spec text; ledger the evidence" [shape=box];
-        "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer, more capable model" [shape=box];
+        "Any open finding already had its one fix, or design called wrong?" [shape=diamond]; // (D4340)
+        "Fix round: resume the implementer" [shape=box];
+        "Fresh Fable finds the cause and redesigns; fresh Opus builds it" [shape=box];
         "Dispatch scoped re-review (./re-review-prompt.md)" [shape=box];
         "All findings addressed?" [shape=diamond];
-        "R = 5?" [shape=diamond];
+        "Redesign already built for an open finding, or 5 rounds used?" [shape=diamond];
         "Adjudicate each open finding" [shape=box];
         "Any load-bearing finding?" [shape=diamond];
         "STOP: report BLOCKED to human partner" [shape=box];
@@ -75,9 +77,9 @@ digraph process {
     "Setup: worktree, ledger check, read plan, pre-flight review" [shape=box];
     "More tasks remain?" [shape=diamond];
     "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" [shape=box];
-    "Final findings? ONE fix dispatch, one scoped re-review, adjudicate residuals" [shape=box];
+    "Final findings? ONE fix dispatch, one scoped re-review; still open: the Fable step, then adjudicate residuals" [shape=box];
     "Final review clean: delete this plan's workspace" [shape=box];
-    "Use finishing-a-development-branch" [shape=box style=filled fillcolor=lightgreen];
+    "Ship by .claude/rules/shipping.md" [shape=box style=filled fillcolor=lightgreen];
 
     "Setup: worktree, ledger check, read plan, pre-flight review" -> "Dispatch implementer subagent (./implementer-prompt.md)";
     "Dispatch implementer subagent (./implementer-prompt.md)" -> "Implementer asks questions?";
@@ -93,15 +95,18 @@ digraph process {
     "Finding conflicts with plan text?" -> "Does that plan text record a decision (a chosen behaviour or trade-off)?" [label="yes"];
     "Does that plan text record a decision (a chosen behaviour or trade-off)?" -> "Ask human partner which governs" [label="yes"];
     "Does that plan text record a decision (a chosen behaviour or trade-off)?" -> "Rule for the stated intent; fix corrects plan/spec text; ledger the evidence" [label="no - a technical premise the finding disproves"];
-    "Ask human partner which governs" -> "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer, more capable model";
-    "Rule for the stated intent; fix corrects plan/spec text; ledger the evidence" -> "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer, more capable model";
-    "Finding conflicts with plan text?" -> "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer, more capable model" [label="no"];
-    "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer, more capable model" -> "Dispatch scoped re-review (./re-review-prompt.md)";
+    "Ask human partner which governs" -> "Any open finding already had its one fix, or design called wrong?";
+    "Rule for the stated intent; fix corrects plan/spec text; ledger the evidence" -> "Any open finding already had its one fix, or design called wrong?";
+    "Finding conflicts with plan text?" -> "Any open finding already had its one fix, or design called wrong?" [label="no"];
+    "Any open finding already had its one fix, or design called wrong?" -> "Fix round: resume the implementer" [label="no"];
+    "Any open finding already had its one fix, or design called wrong?" -> "Fresh Fable finds the cause and redesigns; fresh Opus builds it" [label="yes"];
+    "Fix round: resume the implementer" -> "Dispatch scoped re-review (./re-review-prompt.md)";
+    "Fresh Fable finds the cause and redesigns; fresh Opus builds it" -> "Dispatch scoped re-review (./re-review-prompt.md)";
     "Dispatch scoped re-review (./re-review-prompt.md)" -> "All findings addressed?";
     "All findings addressed?" -> "Append completion to ledger, mark todo complete" [label="yes"];
-    "All findings addressed?" -> "R = 5?" [label="no"];
-    "R = 5?" -> "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer, more capable model" [label="no - next round"];
-    "R = 5?" -> "Adjudicate each open finding" [label="yes - breaker trips"];
+    "All findings addressed?" -> "Redesign already built for an open finding, or 5 rounds used?" [label="no"];
+    "Redesign already built for an open finding, or 5 rounds used?" -> "Any open finding already had its one fix, or design called wrong?" [label="no - next round"];
+    "Redesign already built for an open finding, or 5 rounds used?" -> "Adjudicate each open finding" [label="yes - breaker trips"];
     "Adjudicate each open finding" -> "Any load-bearing finding?";
     "Any load-bearing finding?" -> "STOP: report BLOCKED to human partner" [label="yes"];
     "Any load-bearing finding?" -> "Park findings in ledger with rulings" [label="no"];
@@ -109,9 +114,9 @@ digraph process {
     "Append completion to ledger, mark todo complete" -> "More tasks remain?";
     "More tasks remain?" -> "Dispatch implementer subagent (./implementer-prompt.md)" [label="yes"];
     "More tasks remain?" -> "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" [label="no"];
-    "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" -> "Final findings? ONE fix dispatch, one scoped re-review, adjudicate residuals";
-    "Final findings? ONE fix dispatch, one scoped re-review, adjudicate residuals" -> "Final review clean: delete this plan's workspace";
-    "Final review clean: delete this plan's workspace" -> "Use finishing-a-development-branch";
+    "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" -> "Final findings? ONE fix dispatch, one scoped re-review; still open: the Fable step, then adjudicate residuals";
+    "Final findings? ONE fix dispatch, one scoped re-review; still open: the Fable step, then adjudicate residuals" -> "Final review clean: delete this plan's workspace";
+    "Final review clean: delete this plan's workspace" -> "Ship by .claude/rules/shipping.md";
 }
 ```
 
@@ -183,40 +188,24 @@ conflicts that only emerge from implementation.
 
 ## Model Selection
 
-Use the least powerful model that can handle each role to conserve cost and increase speed.
+Who builds and who reads follows Model C, stated in `.claude/rules/decisions/how-we-work.md` §Models and readers. Open it
+for the detail and the jobs that keep their own readers. In short:
 
-**Mechanical implementation tasks** (isolated functions, clear specs, 1-2 files): use a fast, cheap model. Most implementation tasks are mechanical when the plan is well-specified.
+- **Implementers and fixers:** a fresh Opus, at every risk (D4340). Sonnet may build only a small, fully specified fix
+  (a rename, a test's title, a records fix), and Opus reads it. It never touches OIL, permissions, sign-in, the
+  published record, saved data or the rules engine (D588, D3472). A line stating a ruling or a working rule is
+  Opus's to write (D4349).
+- **A finding still open after one fix, or a design a reader calls wrong:** a fresh Fable finds the cause and redesigns,
+  and Opus builds it (D4340).
+- **A task review during the build, and its re-reviews:** a fresh Opus that did not write the code.
+- **The final whole-branch review, and the re-review of its fixes:** this is the job's code read, so the number of
+  readers and who they are follow the job's risk (D4341).
 
-**Integration and judgment tasks** (multi-file coordination, pattern matching, debugging): use a standard model.
+Choose by the work, not by the price of a model. A cheaper model often takes two or three times the turns on multi-step
+work and costs more overall.
 
-**Architecture and design tasks**: use the most capable available model.
-The final whole-branch review is one of these — dispatch it on the most
-capable available model, not the session default.
-
-**Review tasks**: choose the model with the same judgment, scaled to the
-diff's size, complexity, and risk. A small mechanical diff does not need the
-most capable model; a subtle concurrency change does. Scoped re-reviews of
-small fix diffs take a cheap-to-mid tier.
-
-**Fix-loop escalation (rounds 4-5)**: use a model at least one tier above
-the implementer that got stuck.
-
-**Always specify the model explicitly when dispatching a subagent.** An
-omitted model inherits your session's model — often the most capable and
-most expensive — which silently defeats this section.
-
-**Turn count beats token price.** Wall-clock and context cost scale with how
-many turns a subagent takes, and the cheapest models routinely take 2-3× the
-turns on multi-step work — costing more overall. Use a mid-tier model as the
-floor for reviewers and for implementers working from prose descriptions.
-When the task's plan text contains the complete code to write, the
-implementation is transcription plus testing: use the cheapest tier for
-that implementer. Single-file mechanical fixes also take the cheapest tier.
-
-**Task complexity signals (implementation tasks):**
-- Touches 1-2 files with a complete spec → cheap model
-- Touches multiple files with integration concerns → standard model
-- Requires design judgment or broad codebase understanding → most capable model
+**Name the model and the thinking level in every dispatch** (D4227). A helper started without them inherits the
+session's model and runs at the default level, whether or not that suits the job.
 
 ## The Task Loop
 
@@ -263,7 +252,7 @@ and fix-round diffs need it.
 - If an earlier task parked a finding in the area this task touches, carry
   a pointer to that ledger entry in the dispatch.
 - Record the implementer's agent identity from the dispatch result —
-  fix-loop rounds 1-3 resume this agent.
+  a fix round resumes this agent.
 - Never dispatch multiple implementation subagents in parallel on
   overlapping files (conflicts). What is safe: a read-only reviewer beside the
   next implementer, always; a second implementer only on a provably separate
@@ -287,7 +276,7 @@ Implementer subagents report one of four statuses. Handle each appropriately:
 
 **BLOCKED:** The implementer cannot complete the task. Assess the blocker:
 1. If it's a context problem, provide more context and re-dispatch with the same model
-2. If the task requires more reasoning, re-dispatch with a more capable model
+2. If the task requires more reasoning, re-dispatch a fresh Opus at a higher thinking level (D4227)
 3. If the task is too large, break it into smaller pieces
 4. If the plan itself is wrong, escalate to the human
 
@@ -369,20 +358,29 @@ Before the loop starts, two routes leave it immediately:
   evidence. A question your human partner cannot answer in their own terms is
   not their decision.
 Everything else enters the loop. A fix round is one fix dispatch plus one
-scoped re-review. Five rounds maximum per task:
+scoped re-review.
 
-**Rounds 1-3 — resume the original implementer.** Send it the open findings
+**A finding gets one fix: resume the original implementer.** Send it the open findings
 verbatim. Its context is intact: it knows the task, the code, and its own
 choices. If your harness cannot send another message to a live subagent,
 dispatch a fresh implementer carrying the brief path, the report-file path,
 and the findings — the report file is the persistent memory either way.
 
-**Rounds 4-5 — dispatch a fresh implementer on a more capable model** (per
-Model Selection), with the brief path, the report-file path, the open
-findings, and this framing: "A prior implementer attempted this task
-[N] times; you own it now. Read the report file for what was tried." A loop
-that survives three resumes usually means the implementer cannot see its
-own problem — fresh eyes and a capability bump in one move.
+**A finding still open after its fix: stop patching (D4340).** It is still open
+when the re-review says NOT ADDRESSED, a test or the walk still shows the
+fault, or the fault comes back later. A reader who says the design itself is
+wrong brings you here at once, with no fix first. A second patch on a cause
+nobody has found usually moves the fault instead of curing it.
+1. Dispatch a fresh Fable at high thinking or above (D4227) with the brief path, the
+   report-file path, the fix diff and every open finding. It finds the cause and
+   returns a redesign, not code.
+2. If the redesign changes a choice the plan records as your human partner's, or
+   anything they will see, that part goes to them first (D1625).
+3. Save the redesign beside the task's report and dispatch a fresh Opus implementer
+   with it, the brief path and the report-file path. A scoped re-review follows.
+
+**New breakage in a fix diff is a new finding,** with one fix of its own. When a
+round leaves an old finding open and new breakage too, the Fable gets both.
 
 **Every round, either way:** the implementer fixes, re-runs the tests
 covering the amended code, appends its fix report to the same report file,
@@ -431,8 +429,9 @@ minors — they never extend the loop.
 Never fix findings yourself in the controller session — your context stays
 clean for coordination, and controller fixes skip review.
 
-**The breaker.** When round 5's re-review still leaves findings open, stop
-dispatching. Adjudicate each open finding yourself — you hold the plan and
+**The breaker (the cap).** Stop dispatching when a finding is still open after its
+redesign was built and re-reviewed, or when the task has used five rounds in all.
+Adjudicate each open finding yourself — you hold the plan and
 the cross-task context the reviewer lacks:
 
 - **The reviewer is wrong, or the point is contestable:** park it —
@@ -473,7 +472,7 @@ The final whole-branch review gets a package too: run
 branch started from, e.g. `git merge-base main HEAD`) and include the
 printed path in the final review dispatch, so the final reviewer reads
 one file instead of re-deriving the branch diff with git commands. Dispatch
-on the most capable available model (see Model Selection), using
+the readers the job's risk sets (see Model Selection), using
 requesting-code-review's
 [code-reviewer.md](../requesting-code-review/code-reviewer.md). Point it at
 the ledger's deferred-minor and parked lines so it can triage which must be
@@ -493,10 +492,12 @@ session's final-review fix wave cost more than all its tasks combined.
 Then run exactly one scoped re-review of the fix wave
 (`scripts/review-package PLAN_FILE FIX_BASE HEAD` over the fix range,
 [re-review-prompt.md](re-review-prompt.md)).
-Adjudicate any residual findings as in the task loop's breaker: park with
-rulings, or stop on load-bearing ones. There is no second fix wave —
-residual load-bearing findings surface to your human partner when
-finishing-a-development-branch presents the options.
+A finding still open after that re-review has had its one fix: a fresh Fable
+finds the cause and redesigns, Opus builds it, and one more scoped re-review
+follows (D4340). Adjudicate what is left as in the task loop's breaker: park with
+rulings, or stop on load-bearing ones. There is no second round of patches —
+residual load-bearing findings surface to your human partner before
+the work is called ready.
 
 ## Finish
 
@@ -505,7 +506,7 @@ delete this plan's workspace (`rm -rf <workspace>`) — the git history is
 the record now. Sibling directories belong to other plans; leave them
 alone.
 
-Use finishing-a-development-branch.
+Ship it by `.claude/rules/shipping.md`.
 
 ## Common Rationalizations
 
@@ -513,7 +514,7 @@ Use finishing-a-development-branch.
 |--------|---------|
 | "Close enough on spec compliance" | Reviewer found spec gaps = not done. Fix or hit the cap and adjudicate — those are the only exits. |
 | "I'll fix it myself, dispatching is overhead" | Controller fixes pollute your context and skip review. Resume the implementer. |
-| "One more round will converge" | Past the cap, rounds don't converge — the failure is structural. Adjudicate and route. |
+| "One more patch will do it" | A finding that survived its fix has a cause nobody has found yet. A fresh Fable finds it (D4340). Past the cap, adjudicate and route. |
 | "The reviewer will just find something new anyway" | Scoped re-reviews verify fixes; they cannot wander. New findings on untouched code go to the ledger, not the loop. |
 | "This finding is obviously wrong, I'll drop it" | You adjudicate only at the cap, and every ruling is a ledger entry. Silent discards are forbidden. |
 | "The fix was small, skip the re-review" | Unreviewed fixes are how regressions land. Every round ends with a scoped re-review. |
@@ -583,10 +584,10 @@ Re-reviewer: Missing progress reporting — ADDRESSED (src/recovery.js:41).
 ...
 
 [After all tasks]
-[Run review-package PLAN_FILE MERGE_BASE HEAD; dispatch final code-reviewer, most capable model]
+[Run review-package PLAN_FILE MERGE_BASE HEAD; dispatch the final readers the job's risk sets]
 Final reviewer: All requirements met. Deferred minors triaged: none block merge.
 
 [Delete this plan's workspace — the record now lives in git]
 
-Done! Using finishing-a-development-branch.
+Done! Shipping by .claude/rules/shipping.md.
 ```
