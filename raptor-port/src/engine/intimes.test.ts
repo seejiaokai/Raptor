@@ -18,8 +18,8 @@
        untouched where data exercises it. */
 import { describe, expect, it } from 'vitest'
 import { intimeTime, intimeFold, waveInTime } from './events'
-import { resolveReporting } from './reporting'
-import { parseHM } from './time'
+import { reportingIssuesForWave, resolveReporting } from './reporting'
+import { hhmm, parseHM } from './time'
 const intimeMap=(w:any)=>Object.fromEntries((w.formations||[]).map((f:any)=>[f.cs,resolveReporting(w,f,parseHM(f.to)!).report]).filter(([,t]:any)=>t!=null))
 import { DAYS } from './data'
 
@@ -170,6 +170,62 @@ describe('intimeFold — the colon appears, the words stay', () => {
 /* W5 (the Codex stack check, 5 Oct 26): a wave with a reporting line and no take-off yet. The day's checks already
    read the typed clock (buildDay → seatIntime keeps it on its own day); the wave header and the Available-crew band
    read waveInTime, which skipped every formation without a take-off and answered nothing — two readings of one line. */
+/* his words, 22 Dec 26: "if VL IN TIME0900. it should still count 0900 timing … or VL IN TIME09:00" (D4317) */
+describe('D4317 a time typed straight against IN TIME is still the in-time', () => {
+  it.each([
+    ['VL IN TIME0900', '09:00', 'VL IN TIME09:00'], ['VL IN TIME09:00', '09:00', 'VL IN TIME09:00'], ['VL IN TIME900', '09:00', 'VL IN TIME09:00'], ['VL IN TIME9:00', '09:00', 'VL IN TIME09:00'],
+    ['vl in time0900h', '09:00', 'vl in time09:00h'], ['VL IN-TIME0900L + WX', '09:00', 'VL IN-TIME09:00L + WX'], ['INTIME0900', '09:00', 'INTIME09:00'], ['VL IN\u00a0TIME0900', '09:00', 'VL IN\u00a0TIME09:00'],
+    ['VL IN TIME0900, BRIEF 1020', '09:00', 'VL IN TIME09:00, BRIEF 10:20'], ['0800 VL IN TIME0900', '08:00', '08:00 VL IN TIME09:00'],
+  ])('%s is in at %s, and the box keeps %s', (line, at, saved) => {
+    expect(hhmm(intimeTime(line)!)).toBe(at)
+    expect(intimeFold(line)).toBe(saved)
+    expect(intimeFold(saved)).toBe(saved)
+    expect(hhmm(intimeTime(saved)!)).toBe(at)
+  })
+  it('it is its formation\'s own in-time, and the wave\'s where it names none', () => {
+    const w = { formations: [{ cs: 'VL', to: '14:00', aircraft: [] }, { cs: 'RU', to: '14:00', aircraft: [] }], intimes: ['VL IN TIME0900', 'IN TIME10:00'] }
+    expect(w.formations.map(f => hhmm(resolveReporting(w, f, 840).report!))).toEqual(['09:00', '10:00'])
+  })
+  it('a clock nobody can read there is told, as it is after a space', () => {
+    const told = (line: string) => reportingIssuesForWave({ formations: [{ cs: 'VL', to: '14:00', aircraft: [] }], intimes: [line] }).map((i: any) => i.msg)
+    for (const s of ['VL IN TIME2590', 'VL IN TIME25:90', 'VL IN TIME8h00', 'VL IN TIME0900X']) {
+      expect(intimeTime(s), s).toBeNull()
+      expect(intimeFold(s), s).toBe(s)
+      expect(told(s), s).toEqual(['VL: reporting line 1 has no recognised clock. Check the time.'])
+    }
+    expect(told('VL IN TIME0900')).toEqual([])
+  })
+  it('no other word gives its figures away: they stay part of it, as before', () => {
+    for (const s of ['SHOWTIME0900', 'VL TIME0900', 'WITHIN TIME0900', 'VL SHOW0900', 'FL240', 'VL IN TIMES0900', 'VL IN TIME 2 SHIPS', 'VL IN TIME09000']) {
+      expect(intimeTime(s), s).toBeNull()
+      expect(intimeFold(s), s).toBe(s)
+    }
+  })
+  it('every line without it reads and folds exactly as it did', () => {
+    const oldTime = (s: string) => {
+      for (const m of s.matchAll(/(?:^|[^A-Za-z0-9])(?:(\d{1,2}):(\d{2})|(\d{3,4}))\s*[HL]?(?![A-Za-z0-9])/gi)) {
+        const h = m[1] != null ? +m[1] : +m[3]!.slice(0, -2), mi = m[1] != null ? +m[2]! : +m[3]!.slice(-2)
+        if (h < 24 && mi < 60) return h * 60 + mi
+      }
+      return null
+    }
+    const oldFold = (s: string) => s.replace(/(^|[^A-Za-z0-9])(?:(\d{1,2}):(\d{2})|(\d{3,4}))(\s*[HLhl]?)(?![A-Za-z0-9])/g, (all, lead, ch, cm, d4, suf) => {
+      const h = ch != null ? +ch : +d4.slice(0, -2), mi = ch != null ? +cm : +d4.slice(-2)
+      return h < 24 && mi < 60 ? lead + String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0') + suf : all
+    })
+    const bits = ['VL', 'IN', 'TIME', 'IN TIME', 'IN-TIME', 'INTIME', '0900', '09:00', '2590', '900', '12', 'H', 'L', ':', '-', '/', '.', ',', ' ', '  ', 'SHOW', 'FL240', '500 FT', '8h00']
+    let n = 7, count = 0
+    for (let k = 0; k < 60_000; k++) {
+      let s = ''
+      for (let j = 0; j < 2 + (k % 6); j++) { n = (n * 48271) % 2147483647; s += bits[n % bits.length] }
+      if (/IN[\s-]*TIME\d/i.test(s)) continue
+      count++
+      if (intimeTime(s) !== oldTime(s) || intimeFold(s) !== oldFold(s)) expect.fail(JSON.stringify(s))
+    }
+    expect(count).toBeGreaterThan(45_000)
+  })
+})
+
 describe('W5 waveInTime — a reporting line on a wave with no take-off yet', () => {
   const blank = (cs = '') => ({ cs, msn: '', to: '', ld: '', br: '', aircraft: [] as any[] })
   it("reads the line's clock, as the day's checks do", () => {

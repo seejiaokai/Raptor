@@ -1,0 +1,142 @@
+[
+ {
+  "n": 1,
+  "name": "D4317: a time against IN TIME counts",
+  "file": "src/engine/reporting.ts",
+  "find": "|(?:^|[^A-Za-z0-9])IN[\\\\s-]*TIME)'",
+  "put": ")'",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 2,
+  "name": "D4317: only the whole word IN",
+  "file": "src/engine/reporting.ts",
+  "find": "|(?:^|[^A-Za-z0-9])IN[\\\\s-]*TIME)'",
+  "put": "|IN[\\\\s-]*TIME)'",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 3,
+  "name": "D4317: no other word gives its figures away",
+  "file": "src/engine/reporting.ts",
+  "find": "IN[\\\\s-]*TIME)",
+  "put": "[A-Z]+)",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 4,
+  "name": "D4317: IN and TIME with a dash, a hard space or nothing between",
+  "file": "src/engine/reporting.ts",
+  "find": "IN[\\\\s-]*TIME)",
+  "put": "IN TIME)",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 5,
+  "name": "D4317: the fold gives the time there its colon",
+  "file": "src/engine/reporting.ts",
+  "find": "return String(s==null?'':s).replace(CLOCK,",
+  "put": "return String(s==null?'':s).replace(/(^|[^A-Za-z0-9])(?:(\\d{1,2}):(\\d{2})|(\\d{3,4}))(\\s*[HL]?)(?![A-Za-z0-9])/gi,",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 6,
+  "name": "D4317: an impossible clock there is told",
+  "file": "src/engine/reporting.ts",
+  "find": "const ATTEMPTS=[new RegExp(LEAD+'",
+  "put": "const ATTEMPTS=[new RegExp('(?:^|[^A-Za-z0-9])",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 7,
+  "name": "D4317: a clock in another spelling there is told",
+  "file": "src/engine/reporting.ts",
+  "find": "  new RegExp(LEAD+'(?:\\\\d{1,2}[.H]",
+  "put": "  new RegExp('(?:^|[^A-Za-z0-9])(?:\\\\d{1,2}[.H]",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 8,
+  "name": "D4317: small letters count",
+  "file": "src/engine/reporting.ts",
+  "find": "(?![A-Za-z0-9])','gi');",
+  "put": "(?![A-Za-z0-9])','g');",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 9,
+  "name": "D4317: a break in the box is a space when saved",
+  "file": "src/ui/textedit.ts",
+  "find": "intimeFold(itText(il))",
+  "put": "intimeFold((il.textContent || '').trim())",
+  "tests": [
+   "src/ui/intimesadd.test.tsx"
+  ]
+ },
+ {
+  "n": 10,
+  "name": "D4317: a break in the box is a space in the note while typing",
+  "file": "src/ui/textedit.ts",
+  "find": "intimes[ix]=itText(line);",
+  "put": "intimes[ix]=line.textContent||'';",
+  "tests": [
+   "src/ui/intimesadd.test.tsx"
+  ]
+ },
+ {
+  "n": 11,
+  "name": "D4317: Shift+Enter is a break",
+  "file": "src/ui/textedit.ts",
+  "find": "n.nodeName === 'BR' ? '\\n'",
+  "put": "n.nodeName === 'BR' ? ''",
+  "tests": [
+   "src/ui/intimesadd.test.tsx"
+  ]
+ },
+ {
+  "n": 12,
+  "name": "D4317: a pasted cell stands apart",
+  "file": "src/ui/textedit.ts",
+  "find": "|TD|TH|",
+  "put": "|TH|",
+  "tests": [
+   "src/ui/intimesadd.test.tsx"
+  ]
+ },
+ {
+  "n": 13,
+  "name": "D4317: a pasted list line stands apart",
+  "file": "src/ui/textedit.ts",
+  "find": "|LI|",
+  "put": "|",
+  "tests": [
+   "src/ui/intimesadd.test.tsx"
+  ]
+ },
+ {
+  "n": 14,
+  "name": "D4317: a pasted heading stands apart",
+  "file": "src/ui/textedit.ts",
+  "find": "H[1-6]|",
+  "put": "",
+  "tests": [
+   "src/ui/intimesadd.test.tsx"
+  ]
+ }
+]

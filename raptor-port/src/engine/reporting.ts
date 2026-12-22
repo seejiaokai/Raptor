@@ -22,19 +22,21 @@ export function scReport(f:any,toM:number,lead?:number|null){
   const c=[scIntime(f&&f.br,toM,lead),scIntime(f&&f.rl,toM,lead)].filter((v):v is number=>v!=null);
   return c.length?Math.min(...c):null;
 }
+/* WHAT MAY STAND BEFORE A CLOCK: the line's start, a space or a mark — or the whole words IN TIME themselves (owner D4317,
+   22 Dec 26: "if VL IN TIME0900. it should still count 0900 timing … or VL IN TIME09:00"). Against any other word the figures
+   are part of it (FL240, SHOWTIME0900). One piece for the reader, the fold and the "attempted clock" tests, so they cannot differ. */
+const LEAD='(^|[^A-Za-z0-9]|(?:^|[^A-Za-z0-9])IN[\\s-]*TIME)';
+const CLOCK=new RegExp(LEAD+'(?:(\\d{1,2}):(\\d{2})|(\\d{3,4}))(\\s*[HL]?)(?![A-Za-z0-9])','gi');
 export function intimeTime(s:any){
-  const re=/(?:^|[^A-Za-z0-9])(?:(\d{1,2}):(\d{2})|(\d{3,4}))\s*[HL]?(?![A-Za-z0-9])/gi;
-  let m:any;
-  while((m=re.exec(String(s||'')))){
-    const h=m[1]!=null?+m[1]:+m[3].slice(0,m[3].length-2);
-    const mi=m[1]!=null?+m[2]:+m[3].slice(-2);
+  for(const m of String(s||'').matchAll(CLOCK) as any){
+    const h=m[2]!=null?+m[2]:+m[4].slice(0,m[4].length-2);
+    const mi=m[2]!=null?+m[3]:+m[4].slice(-2);
     if(h<24&&mi<60)return h*60+mi;
   }
   return null;
 }
 export function intimeFold(s:any){
-  return String(s==null?'':s).replace(
-    /(^|[^A-Za-z0-9])(?:(\d{1,2}):(\d{2})|(\d{3,4}))(\s*[HLhl]?)(?![A-Za-z0-9])/g,
+  return String(s==null?'':s).replace(CLOCK,
     (all,lead,ch,cm,d4,suf)=>{
       const h=ch!=null?+ch:+d4.slice(0,d4.length-2);
       const mi=ch!=null?+cm:+d4.slice(-2);
@@ -65,6 +67,9 @@ export interface ReportingIssue {
 const bounded=(term:string)=>new RegExp(`(^|[^A-Za-z0-9])${term}([^A-Za-z0-9]|$)`,'i');
 const inWord=bounded('IN(?:[ \\t-]+TIME|TIME)');
 const rallyWord=bounded('RALLY');
+/* W19 (5 Oct 26): a clock ATTEMPTED in a spelling the reader does not take */
+const ATTEMPTS=[new RegExp(LEAD+'(?:\\d{1,2}:\\d{2}|\\d{3,4})\\s*[HL]?(?![A-Za-z0-9])','i'),
+  new RegExp(LEAD+'(?:\\d{1,2}[.H]\\d{2}(?![A-Za-z0-9])|\\d{3,4}(?=[A-Z])(?![HL](?![A-Za-z0-9])))','i')];
 const immediateWord=bounded('RALLY[ \\t]+AFTER[ \\t]+IN(?:[ \\t-]+TIME|TIME)?');
 export function parseReportingLines(w:any):ReportingLine[]{
   const css=[...new Set<string>((w.formations||[]).map((f:any)=>String(f.cs??'').trim()).filter(Boolean))];
@@ -83,8 +88,7 @@ export function parseReportingLines(w:any):ReportingLine[]{
     const targets=css.filter(cs=>bounded(cs.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(text));
     /* W19 (5 Oct 26): a clock ATTEMPTED in a spelling the reader does not take — 8h00, 8.00, 0800IN — gets the same
        "no recognised clock" line as 25:90; digits that are plainly not a clock (FL240, 2 SHIPS, 2.5 HRS) do not. */
-    const malformed=clock==null&&(/(?:^|[^A-Za-z0-9])(?:\d{1,2}:\d{2}|\d{3,4})\s*[HL]?(?![A-Za-z0-9])/i.test(text)
-      ||/(?:^|[^A-Za-z0-9])(?:\d{1,2}[.hH]\d{2}(?![A-Za-z0-9])|\d{3,4}(?=[A-Za-z])(?![HLhl](?![A-Za-z0-9])))/.test(text));
+    const malformed=clock==null&&ATTEMPTS.some(re=>re.test(text));
     return {index,text,clock,activities,targets,immediate,malformed};
   });
 }

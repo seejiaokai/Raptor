@@ -335,6 +335,33 @@ describe('adding and removing in-time lines', () => {
     expect(hits).toEqual([])
   })
 
+  it('D4317 a time against IN TIME counts, and a break or a pasted cell never glues a time to its neighbour', async () => {
+    const w = W0(), keep = w.intimes.slice()
+    const line = () => $(`#eWeek [data-itline="0|0|0"]`)
+    try {
+      for (const [html, saved] of [
+        ['VL IN TIME0900', 'VL IN TIME09:00'], ['VL IN TIME09:00', 'VL IN TIME09:00'],
+        ['VL IN TIME 0900<br>RU IN TIME 1000', 'VL IN TIME 09:00 RU IN TIME 10:00'], ['VL IN TIME 0900<div>RU IN TIME 1000</div>', 'VL IN TIME 09:00 RU IN TIME 10:00'],
+        ['0900<br>IN TIME', '09:00 IN TIME'], ['IN TIME 0900<br><br>WX', 'IN TIME 09:00 WX'], ['<b>09:00</b>: VL<br>', '09:00: VL'],
+        ['<table><tbody><tr><td>VL IN TIME</td><td>0900</td></tr></tbody></table>', 'VL IN TIME 09:00'], ['<table><tbody><tr><td>0900</td><td>IN TIME</td></tr></tbody></table>', '09:00 IN TIME'],
+        ['<ul><li>VL IN TIME</li><li>0900</li></ul>', 'VL IN TIME 09:00'], ['<h3>VL IN TIME</h3><h3>0900</h3>', 'VL IN TIME 09:00'],
+      ] as const) {
+        await act(async () => {
+          line().dispatchEvent(new Event('focusin', { bubbles: true }))
+          line().innerHTML = html
+          line().dispatchEvent(new Event('input', { bubbles: true }))
+        })
+        expect(line().closest('.intimes')!.querySelector('[data-reporting-feedback]')!.textContent, html + ', while typing').toBe('')
+        await act(async () => { line().dispatchEvent(new Event('focusout', { bubbles: true })) }); await drain()
+        expect(w.intimes[0], html).toBe(saved)
+        expect(line().textContent, html + ', drawn').toBe(saved)
+      }
+    } finally {
+      w.intimes = keep.slice()
+      await act(async () => { notify() })
+    }
+  })
+
   it('a member is refused at routeClick, even with a hand-made button', async () => {
     await act(async () => { setSession({ user: 'm', role: 'main' }); notify() })
     const w = W0()
