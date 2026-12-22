@@ -64,7 +64,7 @@ Chat 515: this plan touches `leavewar/sync.ts` only in `doorApprove`, and none o
 
 ## After the build
 
-The full unit suite and the browser parts on GitHub; the type-check and the code check; then the seven fresh readers (D4341: a redesign takes the seven); then the FULL walk, re-sized, with real keys on every page that has a
+The full unit suite and the browser parts on GitHub; the type-check and the code check; then the seven fresh readers (D4341: a redesign takes the seven; Fable's read is owed and may come after the other six, once its allowance is back, D4335); then the FULL walk, re-sized, with real keys on every page that has a
 floating window (Inputs, SANS, Edit Schedule, Balances, Approvals, Admin → Users), and pictures of what stands in front (the Legend and the red list over each Leave War window, on a desktop and a phone).
 
 ## For the backlog (older, not this round's)
