@@ -7,7 +7,7 @@ import '../ui/escape'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent } from '@testing-library/react'
 import { withThird } from '../test-support/msq-world'
-import { $, tid, app, avail, C, chartEdit, doing, escape, goInputsCal, goLeaveWar, goTracker, guardTeardown, openBoard, openTrkAsk, OPEN, press, settle, topPick, trkDo, typeIn } from '../test-support/msq-guard-testkit'
+import { $, tid, app, avail, C, chartEdit, doing, escape, goInputsCal, goLeaveWar, goTracker, guardTeardown, openBoard, openTrkAsk, OPEN, press, settle, tap, topPick, trkDo, typeIn } from '../test-support/msq-guard-testkit'
 import { keyPress } from '../test-support/msq-guard-drops-kit'
 import { DAYSWIN, setDaysWin } from './pops'
 import { standsAt } from './layers'
@@ -65,7 +65,7 @@ describe('the Tracker with the Calendar left open over it', () => {
   it('words typed in its search: the words alone, then the Calendar', async () => {
     await app(); await calendar(); await goTracker()
     const box = () => $('#hSearch') as HTMLInputElement
-    await act(async () => { box().focus(); fireEvent.change(box(), { target: { value: 'AVI' } }) }); await settle()
+    await act(async () => { box().focus(); fireEvent.input(box(), { target: { value: 'AVI' } }) }); await settle()
     await escape()
     expect([box().value, !!DAYSWIN]).toEqual(['', true])
     await escape()
@@ -171,7 +171,7 @@ describe('the Input window\'s "Close it and lose them?"', () => {
 
 describe('a figure on Balances, and a grade\'s name, with the Calendar open', () => {
   const figure = () => tid('balances-page')!.querySelector<HTMLInputElement>('input.bp-bx')!
-  const type = async (b: HTMLInputElement, value: string) => { await act(async () => { b.focus() }); await act(async () => { fireEvent.change(b, { target: { value } }) }) }
+  const type = async (b: HTMLInputElement, value: string) => { await act(async () => { b.focus() }); await act(async () => { fireEvent.input(b, { target: { value } }) }) }
   const balances = async () => { await app(); await goLeaveWar(); await press(tid('lw-tab-balances'), 'Balances') }
   it('a figure saved with Enter, the keys still in its box: the next Escape is the Calendar\'s, and the figure stays', async () => {
     await balances(); await calendar()
@@ -180,6 +180,26 @@ describe('a figure on Balances, and a grade\'s name, with the Calendar open', ()
     expect([figure().value, document.activeElement === figure()], 'the premise: saved, the keys in it').toEqual(['7', true])
     await escape()
     expect([!!DAYSWIN, figure().value]).toEqual([false, '7'])
+  })
+  it.each(['a figure', 'a grade\'s name', 'a grade\'s days', 'a figure in a man\'s window'])('%s typed over, and the old one put back by hand: nothing to put back, so the first Escape is the Calendar\'s', async what => {
+    await balances()
+    if (what.startsWith('a grade')) await press(tid('bal-grades'), 'Grades…')
+    if (what.endsWith('window')) await press(tid('balances-page')!.querySelector('[data-testid^="bal-name-"]'), 'a man\'s name')
+    await calendar()
+    const inner = what.startsWith('a grade') ? tid('grades-sheet')! : what.endsWith('window') ? $('[data-testid="person-window"]')! : tid('balances-page')!
+    const box = inner.querySelector<HTMLInputElement>(what.endsWith('name') ? 'input.gw-nm' : 'input.bp-bx')!, was = box.value
+    await type(box, was + '1'); await type(box, was)
+    await escape()
+    expect([!!DAYSWIN, box.value]).toEqual([false, was])
+  })
+  it('a name typed in the search on a desktop: emptied first, then the Calendar', async () => {
+    await balances(); await calendar()
+    const find = () => tid('bal-search') as HTMLInputElement
+    await type(find(), 'ra')
+    await escape()
+    expect([!!DAYSWIN, find().value]).toEqual([true, ''])
+    await escape()
+    expect(!!DAYSWIN).toBe(false)
   })
   it('a figure typed and not saved goes back first, wherever it was typed; then the Calendar', async () => {
     await balances(); await calendar()
@@ -201,6 +221,19 @@ describe('a figure on Balances, and a grade\'s name, with the Calendar open', ()
     expect([!!DAYSWIN, !!tid('grades-sheet')]).toEqual([false, true])
     await escape()
     expect(!!tid('grades-sheet')).toBe(false)
+  })
+})
+
+describe('the title of a day opened on the Inputs calendar (D732, D1011)', () => {
+  const box = () => $('#icRmkEdit') as HTMLInputElement
+  it.each([['at once', false], ['after a press in the same box to move the caret', true]])('typed, Escape %s: the title goes back and the day stays', async (_n, again) => {
+    await app(); await goInputsCal('member')
+    await tap($('[data-icday="2026-07-15"]'), 'the 15th')
+    await act(async () => { fireEvent.pointerDown(box()); box().focus() })
+    await act(async () => { fireEvent.input(box(), { target: { value: 'Sports day' } }) })
+    if (again) await act(async () => { fireEvent.pointerDown(box()); fireEvent.mouseDown(box()); fireEvent.mouseUp(box()); fireEvent.click(box()) })
+    await escape()
+    expect([!!tid('win-inputsday'), box()?.value]).toEqual([true, ''])
   })
 })
 

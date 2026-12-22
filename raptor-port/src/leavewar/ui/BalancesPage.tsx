@@ -227,9 +227,9 @@ export function FigBox({ value, sm, label, testid, save, plus, cls, fit, blank }
     if (why) HOOKS.toast(why === BLOCKED ? `${BLOCKED}: ${labelNow.current}.` : `${BLOCKED}: ${labelNow.current}. ${why.endsWith('.') ? why : `${why}.`}`, 'blocked')
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, as the box leaves the screen: what it saves comes from the refs set as he types (held, typed), never from this render's figures
   }, [])
-  /* ESCAPE PUTS THE OLD FIGURE BACK: the app's one list tells the box to with `lw-revert`, wherever it stands, and only while it says
-     it holds one not saved (`data-dirty`, below). Saved with Enter, the keys still here, it says so no more and the press goes on to what is in
-     front (ui/sheetfocus.ts) */
+  /* ESCAPE PUTS THE OLD FIGURE BACK: the app's one list tells the box to with `lw-revert`, wherever it stands, and only while what is in
+     it differs from the figure that stands (`data-stands`, below) or was refused. Saved with Enter, or the old figure typed back by hand, the
+     press goes on to what is in front (ui/sheetfocus.ts) */
   const boxRef = useRef<HTMLInputElement | null>(null)
   useEffect(() => {
     const el = boxRef.current
@@ -262,8 +262,7 @@ export function FigBox({ value, sm, label, testid, save, plus, cls, fit, blank }
         style={fitW ? { width: fitW } : undefined}
         data-testid={testid}
         ref={boxRef}
-        data-says-dirty=""
-        data-dirty={text !== null || err ? '1' : undefined}
+        data-stands={shown}
         type="text"
         inputMode="text"
         autoComplete="off"

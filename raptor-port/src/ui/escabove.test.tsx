@@ -5,7 +5,7 @@
    The third redesign (22 Dec 26): nothing waits for anything outside the list, since nothing is outside it, and the layer is the list's own
    order for every kind of thing. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { escCloses, escRedraw, escToTop, layerOf, nextTurn } from './sheetfocus'
+import { escCloses, escHeld, escRedraw, escToTop, layerOf, nextTurn } from './sheetfocus'
 import { frontWin } from './floatwin'
 import { _resetFloatWins, forward } from './winorder'
 
@@ -169,13 +169,51 @@ describe('the keys in a box', () => {
     press(); expect([shut, b.value]).toEqual([['days'], 'typed'])
     press(); expect(b.value).toBe('')
   })
-  it('a box that says it holds a figure not saved is told to put it back, over everything it was typed since; saved, it owns nothing', () => {
-    const w = win('days'), page = put('<div><input data-says-dirty data-dirty="1"></div>'), b = box(page)
-    b.addEventListener('lw-revert', () => { delete b.dataset.dirty })
+  it('a box that says what stands in it is told to put it back, over everything it was typed since; with that in it again, it owns nothing', () => {
+    const w = win('days'), page = put('<div><input data-stands="17" value="17"></div>'), b = box(page)
+    b.addEventListener('lw-revert', () => { b.value = b.dataset.stands! })
     typed(b)
-    press(); expect([shut, b.dataset.dirty]).toEqual([[], undefined])
+    press(); expect([shut, b.value]).toEqual([[], '17'])
     press(); expect(shut).toEqual(['days'])
     expect(w.isConnected).toBe(false)
+  })
+  it.each<[string, string, (b: HTMLInputElement) => void]>([
+    ['saved with Enter (the browser says `change`)', '', b => { b.dispatchEvent(new Event('change', { bubbles: true })) }],
+    ['the old words put back by hand', '', b => { b.value = ''; b.dispatchEvent(new Event('input', { bubbles: true })) }],
+    ['the old figure put back by hand, in a box that says what stands', 'data-stands=""', b => { b.value = ''; b.dispatchEvent(new Event('input', { bubbles: true })) }],
+    ['saved by its own way, in a box that says what stands', 'data-stands=""', b => { b.dataset.stands = b.value }],
+  ])('typed, then %s: nothing is unsaved, and the first press is the front thing\'s', (_n, attr, settle) => {
+    const page = put(`<div><input ${attr}></div>`), b = box(page), taken = vi.fn((e: Event) => e.preventDefault())
+    b.addEventListener('keydown', taken); b.addEventListener('lw-revert', taken)
+    win('days'); typed(b); settle(b)
+    press(); expect([shut, taken.mock.calls.length]).toEqual([['days'], 0])
+  })
+  it('saved, then typed in again: it is asked first again', () => {
+    const page = put('<div><input></div>'), b = box(page)
+    win('days'); typed(b); b.dispatchEvent(new Event('change', { bubbles: true }))
+    b.addEventListener('keydown', e => { b.value = 'typed'; e.preventDefault() })
+    b.value = 'typed more'; b.dispatchEvent(new Event('input', { bubbles: true }))
+    press(); expect([shut, b.value]).toEqual([[], 'typed'])
+  })
+  it('typed in inside a window, which a press in that same box then brings forward: the words go first, the window stays', () => {
+    const w = win('days'), b = box(w)
+    typed(b); b.addEventListener('keydown', () => { b.value = '' })
+    forward('days')
+    press(); expect([shut, b.value]).toEqual([[], ''])
+    press(); expect(shut).toEqual(['days'])
+  })
+  it('typed in, then something is taken in the hand: Escape puts back what is carried, and the words wait', () => {
+    const page = put('<div><input></div>'), b = box(page)
+    typed(b); b.addEventListener('keydown', () => { b.value = '' })
+    const off = escHeld(() => { shut.push('carried'); off() }); offs.push(off)
+    press(); expect([shut, b.value]).toEqual([['carried'], 'typed'])
+  })
+  it('words in a search box, a window in front: the words go first, as the browser empties one by itself; then the window', () => {
+    win('days')
+    const b = box(put('<div><input type="search"></div>')), heard = vi.fn()
+    typed(b); b.addEventListener('input', heard)
+    press(); expect([shut, b.value, heard.mock.calls.length]).toEqual([[], '', 1])
+    press(); expect(shut).toEqual(['days'])
   })
 })
 

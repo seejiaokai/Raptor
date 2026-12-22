@@ -190,10 +190,12 @@ export function locate(el: HTMLElement): () => HTMLElement | null {
    - THE NEWEST IN SIGHT ANSWERS. Newest: opened, or brought forward by a press, last. What hangs inside a thing goes before it.
    - OUT OF SIGHT IS PASSED OVER, NOT FORGOTTEN: a window left up behind another tab answers again when he comes back to it.
    - WORDS HE HAS TYPED AND NOT SAVED ARE A THING TOO, as new as the typing: the keys in such a box, typed in since the newest thing
-     opened, Escape puts the words back. A box that says itself when it is unsaved (`data-says-dirty`: then `data-dirty` is there or it
-     is not) is told to (`lw-revert`); any other is offered
+     opened, or inside that thing whenever it came forward (a press in his own box to move the caret brings its window forward), Escape
+     puts the words back. TYPED IN MEANS ONE THING FOR EVERY BOX: its words differ from what stands (`standsAs`). Saved, by Enter or by
+     leaving it, or the old words put back by hand, it owns nothing, and the first Escape is what is in front's.
+     A box that keeps its own unsaved words says what stands (`data-stands`) and is told to put it back (`lw-revert`); any other is offered
      the press, and WHAT HAPPENED says whether it took it: its words changed, the keys left it, or it marked the press. If none did,
-     the newest thing closes, so a press is never lost. A box he has typed nothing in, or has saved, owns nothing.
+     the newest thing closes, so a press is never lost.
    - A held key's repeats are not a press (ui/escape.ts). */
 export interface EscMore {
   /** names what a press brings forward (escToTop) */
@@ -236,15 +238,29 @@ function front(): { entry: EscEntry; box: HTMLElement } | null {
   return best
 }
 
-/* WHAT A BOX SAID AS THE KEYS CAME TO IT, and when he began to type in it */
+/* WHAT STANDS IN THE BOX THE KEYS ARE IN, and when he began to type over it: its words as the keys came, then as each save left them
+   (`change`, the browser's own word that what is in a box is settled: Enter in a one-line box, or leaving it, which is when the Scheduler
+   Board saves). A box that saves by a way of its own says what stands instead (`data-stands`: the Leave War's figures and grade names) */
 const TICKS = /^(button|checkbox|color|file|image|radio|range|reset|submit)$/
 const typingBox = (n: HTMLElement): boolean => n.tagName === 'TEXTAREA' || n.isContentEditable || n.matches('[contenteditable=""],[contenteditable="true"]')
   || (n.tagName === 'INPUT' && !TICKS.test((n as HTMLInputElement).type))
+const isSearch = (n: HTMLElement): n is HTMLInputElement => n.tagName === 'INPUT' && (n as HTMLInputElement).type === 'search'
 const wordsOf = (n: HTMLElement): string => (n.tagName === 'INPUT' || n.tagName === 'TEXTAREA' ? (n as HTMLInputElement).value : n.textContent ?? '')
 let came: { box: HTMLElement; words: string | null; since: number } | null = null
-/* not seen arriving: taken as typed in, just now, since the press is only offered to it */
-const typedIn = (n: HTMLElement): boolean => n.dataset.dirty === '1' || (n.dataset.saysDirty === undefined && typingBox(n) && (came?.box !== n || came.words !== wordsOf(n)))
+/* null, not seen arriving: taken as typed in, just now, since the press is only offered to it */
+const standsAs = (n: HTMLElement): string | null => n.dataset.stands ?? (came?.box === n ? came.words : null)
+/** HAS HE TYPED IN IT, AND NOT SAVED? The one rule, for every box. (A figure refused, its words still beside the box, is not done with; an
+    empty search box holds nothing to put back.) Asked by the Scheduler Board too, the ground under everything (ui/boardescape.ts) */
+export const typedIn = (n: HTMLElement): boolean => typingBox(n) && !(isSearch(n) && !n.value)
+  && (standsAs(n) !== wordsOf(n) || (n.dataset.stands !== undefined && n.getAttribute('aria-invalid') === 'true'))
 const typedAt = (n: HTMLElement): number => (came?.box === n && came.since ? came.since : Infinity)
+/* a search box is emptied by Escape, as the browser does it by itself where nothing is up: here, since the press goes no further */
+function emptied(n: HTMLElement): boolean {
+  if (!isSearch(n) || !n.value) return false
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(n, '')
+  n.dispatchEvent(new Event('input', { bubbles: true }))
+  return true
+}
 
 let offered: { e: KeyboardEvent; entry: EscEntry; at: HTMLElement; words: string; held: boolean } | null = null
 /* the box the press was made in: a browser sends it to the one that has the keys */
@@ -265,8 +281,10 @@ function escTop(e: KeyboardEvent): void {
   /* the Timing readout is no window of his work: with the keys in it the press is its own (ui/timing.ts) */
   if (at?.closest('[data-bystander]')) return
   const f = front()
-  const typed = !!at && typedIn(at) && !(f && (f.entry.from?.contains(at) || typedAt(at) < f.entry.at))
-  if (typed && at.dataset.dirty === '1') { take(e); at.dispatchEvent(new Event('lw-revert')); return }
+  /* (what is carried in the hand stands on the whole page, and is newer than any words in it) */
+  const inside = !!f && f.box !== document.body && f.box.contains(at)
+  const typed = !!at && typedIn(at) && !(f && !inside && (f.entry.from?.contains(at) || typedAt(at) < f.entry.at))
+  if (typed && at.dataset.stands !== undefined) { take(e); at.dispatchEvent(new Event('lw-revert')); return }
   if (!f) return
   if (typed) { offered = { e, entry: f.entry, at, words: wordsOf(at), held: document.activeElement === at }; return }
   take(e)
@@ -277,7 +295,7 @@ function escLate(e: KeyboardEvent): void {
   const was = offered
   offered = null
   if (!was || was.e !== e) return
-  const used = e.defaultPrevented || (was.held && document.activeElement !== was.at) || wordsOf(was.at) !== was.words
+  const used = e.defaultPrevented || (was.held && document.activeElement !== was.at) || wordsOf(was.at) !== was.words || emptied(was.at)
   /* (the first listener on the window: nothing after it takes the same press for its own) */
   e.preventDefault(); e.stopImmediatePropagation()
   if (!used) was.entry.close()
@@ -288,8 +306,13 @@ if (typeof document !== 'undefined') {
     const n = e.target
     if (!(n instanceof HTMLElement) || !typingBox(n)) return
     if (came?.box !== n) came = { box: n, words: null, since: 0 }
-    if (!came.since) came.since = nextTurn()
+    if (standsAs(n) === wordsOf(n)) came.since = 0
+    else if (!came.since) came.since = nextTurn()
   }, true)
+  /* heard last, once whoever saves it has: what it left in the box is what stands */
+  window.addEventListener('change', e => {
+    if (came?.since && came.box === e.target) came = { box: came.box, words: wordsOf(came.box), since: 0 }
+  })
   window.addEventListener('keydown', escTop, true)
   document.addEventListener('keydown', keepKeys, true)
   window.addEventListener('keydown', escLate)

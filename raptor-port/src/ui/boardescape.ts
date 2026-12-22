@@ -1,9 +1,11 @@
 /* ESCAPE CLOSES THE SCHEDULER BOARD, AS ✓ DONE DOES ([BOARD-ESCAPE-CLOSE], found by the walk of 24 Oct 26; built 30 Oct 26).
    The design guide §2 (D812): Escape closes what opened last — and with nothing open over it, the board is what opened
    last. D349's reading (a), told to him with "✓ Done only", was that Escape still closes the board; it never did.
-   ONLY WITH THE KEYBOARD NOWHERE, OR ON A BUTTON. In one of the board's own boxes Escape is that box's: it puts the old
+   NEVER OVER WORDS HE HAS TYPED. In one of the board's own boxes, changed and not saved, Escape is that box's: it puts the old
    time or words back and leaves the box (D1011, ui/textedit.ts routeKeyDown) and the board stays — the next Escape
-   closes it. The board's search box has nothing to put back, so Escape there only leaves it (its words, and the
+   closes it. In a box he has typed nothing in, or has saved with Enter, it closes the board at once: the one rule for every
+   box (ui/sheetfocus.ts typedIn; walk W1's E-02, 23 Dec 26 — a time saved with Enter took the next Escape for itself). The
+   board's search box has nothing to put back, so Escape there only leaves it (its words, and the
    highlight they make, stay).
    AND ONLY WITH NOTHING OVER THE BOARD. Every window, sheet and menu that can lie over it answers its own Escape, or
    ignores it, first: a window that closes on Escape (ui/sheetfocus.ts), a question sheet, the ⋯ menu, a
@@ -21,7 +23,7 @@
    where it was when the board opened, if that is still on the page (SchedBoard.tsx). */
 import { SBDAY, CURPAGE } from '../state/view'
 import { windowOverSchedule } from './pops'
-import { escUp, inNewer, topSheet } from './sheetfocus'
+import { escUp, inNewer, topSheet, typedIn } from './sheetfocus'
 import { closeScheduler } from './board'
 
 const TYPING = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]'
@@ -42,7 +44,8 @@ export function boardEscapeWants(target: EventTarget | null): Want {
   if (t && t.nodeType === 1 && typeof t.closest === 'function') {
     if (t.closest('.floatwin')) return ''        // the keys inside a movable window: its Escape (the code read of chat 165)
     if (t.id === 'searchB' && t.closest('#schedBoard')) return 'leave'
-    if (t.closest(TYPING) || t.isContentEditable) return ''
+    const box = t.closest<HTMLElement>(TYPING) ?? (t.isContentEditable ? t : null)
+    if (box) return box.tagName === 'SELECT' || typedIn(box) ? '' : 'close'
   }
   return 'close'
 }
@@ -78,7 +81,13 @@ export function keepTabOnBoard(e: KeyboardEvent): void {
 
 export function wireBoardEscape(): () => void {
   let want: Want = ''
-  const down = (e: KeyboardEvent) => { want = e.key === 'Escape' && !e.repeat && !e.isComposing ? boardEscapeWants(e.target) : '' }
+  const down = (e: KeyboardEvent) => {
+    want = e.key === 'Escape' && !e.repeat && !e.isComposing && !e.defaultPrevented ? boardEscapeWants(e.target) : ''
+    /* in a box with nothing unsaved the board takes the press here: the box would take it for its own, and only let the keys go */
+    if (want !== 'close' || !(e.target as Element).closest?.(TYPING)) return
+    want = ''; e.stopPropagation(); e.preventDefault()
+    closeScheduler()
+  }
   const up = (e: KeyboardEvent) => {
     const w = want; want = ''
     if (e.key !== 'Escape' || !w || e.defaultPrevented) return

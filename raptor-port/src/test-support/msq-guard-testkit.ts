@@ -224,9 +224,13 @@ export async function medicalClash() {
 export const saver = { status: 'idle' as string }
 
 /* ---- K1b's openers: a box typed in, Admin's sections, the Inputs list's OIL question, a holiday sheet read in ---- */
+/* TYPING SENDS `input`, AND ONLY `input`, AS A BROWSER DOES (the Escape list's reader, 23 Dec 26): it sent `change`, which a browser sends when
+   what was typed is settled, so "typed and not saved" never ran in a test that typed by this kit, and words lost there turned nothing red. A
+   list to pick from has no typing: its pick is a `change` */
 export async function typeIn(sel: string, value: string) {
-  expect($(sel), `${sel} is drawn`).not.toBeNull()
-  await act(async () => { fireEvent.change($(sel)!, { target: { value } }) })
+  const box = $(sel)
+  expect(box, `${sel} is drawn`).not.toBeNull()
+  await act(async () => { (box!.tagName === 'SELECT' ? fireEvent.change : fireEvent.input)(box!, { target: { value } }) })
   await settle()
 }
 /* a man of the page's squadron with a sign-in, never the one signed in (his own row does not open) */

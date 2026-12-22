@@ -197,7 +197,9 @@ function useGridPan(movedRef: { current: boolean }, tapRef: { current: (t: Event
       // A reachable Undo or Redo owns the question and must resume that step on Discard (D4005).
       if (el?.closest('#undoBtn:enabled, #redoBtn:enabled')) return
       /* Timing sits outside the sheet too, and outside the list. Its tap lost the picked bidding date (chat 481, 19 Dec 26). */
-      if (el?.closest('#timingRoot')) return
+      /* nor is the date calendar's see-through patch, which nobody opens: it takes the second half of the tap that opened the calendar or
+         picked a date (ui/DateBox.tsx), and a tap let past it closed the window he was typing in (the read of 23 Dec 26) */
+      if (el?.closest('#timingRoot, .dcal-patch')) return
       e.stopPropagation()
       if (e.type === 'mousedown') e.preventDefault()
       /* the tap closes the sheet — by its way out that asks first (G1-6a: the tap handed on, for the control it landed on) */

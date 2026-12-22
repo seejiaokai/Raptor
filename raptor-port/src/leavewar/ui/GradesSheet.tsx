@@ -51,8 +51,7 @@ function NameBox({ id, name, testid, onSave }: { id: string; name: string; testi
         ref={ref}
         className="gw-nm"
         data-testid={testid}
-        data-says-dirty=""
-        data-dirty={text !== null ? '1' : undefined}
+        data-stands={name}
         type="text"
         aria-label={`Grade name: ${name}`}
         aria-invalid={err ? true : undefined}
@@ -92,7 +91,7 @@ export function GradesSheet({ anchor, onClose }: { anchor: HTMLElement | null; o
     // eslint-disable-next-line react-hooks/exhaustive-deps -- placed and focused as it opens and when the screen changes size class; re-run on a new anchor it would take the keyboard back to the first grip mid-edit
   }, [phone])
 
-  /* ESCAPE IN A BOX PUTS ITS OLD VALUE BACK FIRST, and only the next closes the window: the app's one list does it (`data-dirty`,
+  /* ESCAPE IN A BOX PUTS ITS OLD VALUE BACK FIRST, and only the next closes the window: the app's one list does it (`data-stands`,
      `lw-revert`). A new grade's row is put away in a place of its own in the list: it opened last. */
   const drafting = !!draft
   /* put away by Escape: its row is still on the page when the keys go back to "+ Grade", and leaving the row adds the grade */

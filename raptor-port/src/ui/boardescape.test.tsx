@@ -15,6 +15,7 @@ import { App } from './App'
 import { initStore, setSession, notify } from '../state/store'
 import * as view from '../state/view'
 import { DAYS } from '../engine/data'
+import { txtGet, txtSet } from '../engine/slots'
 import { setAirKey } from './pops'
 import { boardEscapeWants } from './boardescape'
 import * as React from 'react'
@@ -137,6 +138,26 @@ describe('Escape in one of the board\'s own boxes', () => {
     expect(now.contains(document.activeElement), 'the box is left').toBe(false)
     await key('Escape')
     expect(boardOpen(), 'the second Escape closes the board').toBe(false)
+  })
+
+  /* walk W1's E-02 (23 Dec 26): saved, the box still took the next Escape for itself, and only let the keys go */
+  it.each(['take-off', 'landing', 'brief', 'a duty\'s start'])('a time saved with Enter (%s), the keys still in its box: the next Escape is the board\'s, and the time stays saved', async which => {
+    await openBoard(2)
+    const box = $(`#sbBoard input.tm[data-bfld$="${{ 'take-off': '.to', landing: '.land', brief: '.brief' }[which] ?? '.str'}"]`) as HTMLInputElement
+    expect(box, 'the box is on the board').toBeTruthy()
+    const p = box.dataset.bfld!, was = txtGet(p)
+    await act(async () => { box.focus() })
+    await act(async () => { fireEvent.input(box, { target: { value: '05:35' } }); fireEvent.change(box) })
+    expect([txtGet(p), document.activeElement === box], 'the premise: saved, the keys in it').toEqual(['05:35', true])
+    await key('Escape')
+    expect([boardOpen(), txtGet(p)]).toEqual([false, '05:35'])
+    txtSet(p, was); await act(async () => { notify() })
+  })
+  it('a box with the keys in it and nothing typed: the one rule for every box, the Escape is the board\'s', async () => {
+    await openBoard(2)
+    await act(async () => { $('#sbBoard input.tm[data-bfld$=".to"]').focus() })
+    await key('Escape')
+    expect(boardOpen()).toBe(false)
   })
 
   it('the board\'s search box: Escape leaves it, its words kept, the board open — the next Escape closes it', async () => {
