@@ -93,6 +93,32 @@ Both walkers walked 399724f101 (index-BwtqKuoX.js), Opus 5.6. **Walker 1** (his 
 **Round 1, 23 Dec 26 (chat 535), on 475e44a98d:** Astra 1 (the saved record), Astra 2 (every press), a fresh Opus (the security read), each 6.3 or 5.6 on high, blind. All three: changes needed. About 20 finds, every one reproduced by the host (32 of its tests fail on this code; the SC one read in the code); the list, what the live app does today and the reports whole: `docs/superpowers/briefs/2026-12-23-intime-glued-reads.md`. No find lets anyone act who may not. Found by one reader alone: Opus the warning's ✕, the switched window, the pasted ✕; Astra 1 the tab, TIME2, the joining of `8h00`, the missing marks; Astra 2 the closed board, the double delete, the hard space. By all three: the lost history line, the read-only copy. **The walk missed them** because no scenario closed the board in mid press, pasted words with a figure in colour, or typed a number and a colon before the time.
 Astra 2 calls the press rescue's design wrong, so a fresh Fable redesigns (D4340): the order, `docs/superpowers/briefs/2026-12-23-intime-glued-redesign-order.md`.
 
+## The redesign (chat 538, 23 Dec 26): what changed, and its walk
+
+**Why:** round 1's reads (above) called the press rescue's design wrong. A fresh Fable redesigned it, a fresh Fable and a fresh Opus read that blind (his D4403), a fresh Opus checked the host's mend; Opus built it, each fault's test failing first. The design, the reads and the check: `docs/superpowers/specs/2026-12-23-intime-glued-redesign.md`, `…/briefs/2026-12-23-intime-redesign-reads.md`.
+
+1. **A press on any button with the caret in a changed schedule box** leaves the caret in; the click leaves the box (its save) and the same click then does the button's job, in one turn, before anything is redrawn. The stand-in click and its guesses are gone. Left alone: Undo, Redo, the bell (D4258), the Blue/Red question.
+2. **A warning's ✕** names its warning by its key. 3. **A paste** brings plain words only. 4. **One scan** finds a line's times; a colon that would make another time is not written; a half-typed time stands alone with the red note (D4405); `09:000` is no clock and gets the note. 5. **Another window** looked at half way through a line leaves the words and the caret.
+
+**Step 0, the browser facts on the built app** (`scripts/handpass/itr-oneturn.mjs`; `D:/raptor-work/538/build/step0.txt`): Chromium and WebKit, mouse and tap, seven controls each: one click, no redraw between save and button, menus at their buttons. Not re-run after the bell and the store chip were changed.
+
+**GitHub's run of the first build (78f728aa97)** found what no reader had: the bell took the caret away (three of D4258's tests), mended at once.
+
+**The rows to walk again** (the roll-call above stands: nothing new is drawn): every control of both pages pressed with a changed box is a new route, so the walk's R1 to R7 and Q1 to Q10 cover the pages, and the list test in `ui/intimepress.test.tsx` names each click place the rule does not reach.
+
+### The sizing (§7.0)
+1. **Type:** C (every button pressed with the caret in a box), A (the time reader), G (publish, Undo, a reload, another window).
+2. **Only a walk finds:** the real order of press, save, redraw and act on each surface; native lists; real windows; a finger. The tests carry the spellings, the paste shapes and every button beside every box in jsdom.
+3. **The ledger:** the walk above passed 19 of 20 rows and the reads then found about 20 faults: it closed no board in mid press, pasted no coloured figure, hid no warning. All three are rows now (R3, R8, Q4).
+4. **Chosen:** 20 scenarios, `docs/superpowers/briefs/2026-12-23-intime-redesign-walk.md`, from both designers' lists (Astra 18, Opus 18, every one placed): walker 1, ten, signs off; walker 2, ten. Both in Claude's cloud (each over 15 minutes, D4370), desktop and phone. About 45 to 75 minutes each, side by side.
+5. **After:** its row in the ledger.
+
+**The lessons (D4057), checked once:** 1, 25, 32: Q8, R9. 2, 20, 26, 30: R2, R3, R4. 3, 27, 28: R1, R5. 4, 12, 17, 19, 23: Q3, R10. 5, 15, 22, 23b, 24, 31: R1, R10. 6, 14, 21: R4, R8, and his iPhone. 10: Q7. 16, 33: R7, R9, Q2. Cannot apply: 7, 13 (no scrolling or pinch), 8 (the bold's drawing is not built), 9 (no table changed), 11 (nothing depends on what fits), 18 (no print or download changed), 29 (nothing reads today's date).
+
+### Tests that now expect the opposite (D4303), for him before it goes live
+- `timeguard-screens.test.tsx`, the second N4 (live): a press slid off a button used to leave the time saved and no caret; now the caret is still in the box and nothing is saved until it is left. **His M4, asked, not answered.** N3 and the first N4 are one test in the new order, same outcome.
+- On this branch only: `intimepress.test.tsx`, "a press dragged off", the same; `intimes.test.ts`, the old colon expected only where no time changes (`WAVE 1:0900`: his M3, asked); a line with `09:000` left out of "reads as it did".
+
 ## What was not walked, and why
 
 A real iPhone: its keyboard's second row, a paste from Notes or WhatsApp, a tap that leaves the caret in the box (his look). ✕ Wave and Traffic with the caret in a line; Publish AL1 with the caret in.
