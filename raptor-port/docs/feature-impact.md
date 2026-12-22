@@ -1679,7 +1679,10 @@ Medical card, the document viewer; a new place that lists an input calls it, nev
 NOT appear on a month cell, the board, the week or an export (D629; `ui/placedshown.test.tsx`). (2) **The editor as a
 window.** On the Inputs page the editor does not block, so its record can change behind it: it saves only the fields
 its user changed, lists a field changed both ways (`ui/editorwindow.test.tsx`), and follows his own Undo without asking (D4359) — a new field in the editor must
-join that comparison, and the names in `ui/undofollow.ts`, or it will be saved over what someone else just set.
+have its row in `ui/inputparts.ts PARTS`, the one table of the window's parts (`ui/inputparts.test.ts` and `ui/inputafter.test.tsx` fail without it), or it
+will be saved over what someone else just set. A new rule of what the SAVE makes of an input goes into `ui/inputedit.tsx inputAfter` too (its place on the
+schedule is already one body, `placeAfter`), or the window says one thing and saves another. A new screen that puts the OIL question draws `ui/OilConfirm.tsx`,
+which asks for the gate again (`ui/oilkey.ts`).
 
 ## One input filed for several people — the surfaces that make it ONE thing (step 5, 8 Oct 26)
 

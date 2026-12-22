@@ -22,7 +22,8 @@ import { hhmm } from '../engine/time'
 import { HOOKS } from '../engine/hooks'
 import { LOOK_MAX, LOOK_MIN, lookaheadParse, lookaheadLabel, lookaheadSavedNote, lookaheadRange, lookaheadOf, setLookaheadFor, type Lookahead } from '../engine/lookahead'
 import { canEditOwn } from '../state/auth'
-import { me, isAdmin, mayEditInput, pageUnit } from '../state/perms'
+import { me, isAdmin, mayEditInput, mayAnswerOil, pageUnit } from '../state/perms'
+import { askKey, askQuietly, OIL_CHANGED } from './oilkey'
 import { listReach } from '../state/inputsqn'
 import { todayIso } from '../engine/editlog'
 import { openWinFor } from '../state/cutoff'
@@ -39,13 +40,12 @@ import { InputsCal } from './InputsCal'
 import { SansCal } from './SansCal'
 /* the draft shape, the OIL question and the new input's seed are the input window's own — see ui/inputedit.tsx */
 import {
-  fmtDay, fmtDMY, unfmt, typeOptions, draftOf, saveBatch, oilGate, mergeOil, oilSaid, oilStands, oilAnswered, oilUnansweredWords, oilSignDay, oilSignWords, inputWho,
+  fmtDay, fmtDMY, unfmt, typeOptions, draftOf, saveBatch, oilGate, mergeOil, oilStands, oilAnswered, oilUnansweredWords, oilSignDay, oilSignWords, inputWho,
   rosterOptions as people, archivedOptions, inputTone, newInputSeed,
 } from './inputedit'
 import { docHas, rowDocIds } from '../state/docs'
 import { stampChanged } from '../state/inputstamp'
 import { PlaceholderGroup } from './PeoplePick'
-import { samePeople } from './peoplepick-model'
 import { EVERYONE, personFilterId, personFilterValue, inputPassesPerson, inputMatchesSearch, namesOf } from './inputscal-model'
 import { useVersion } from './useStore'
 import { RangeCal } from './RangeCal'
@@ -500,33 +500,39 @@ export function InputsPage() {
      still unanswered and leaves the others as they stand (chat 507's row 8,
      D762); "OIL" is the revise, over the whole input. */
   const reviseOil = (r: any, open = false) => {
-    const asked = idsOf(r).map(String), stood = oilSaid(r)
-    const g = oilGate(draftOf(r), r, asked, open ? { days: 'open' } : { force: true })
+    /* what the row's button puts, of the input as it is handed: `all` over every day, else over the days still unanswered */
+    const ask = (x: any, all = !open) => oilGate(draftOf(x), x, idsOf(x).map(String), all ? { force: true } : { days: 'open' })
+    /* …AND THE INPUT AS IT IS NOW: an Undo while the question stands puts it back as a new object, and the answer went onto
+       the old one, "OIL decision updated" said and nothing saved (22 Dec 26) */
+    const liveOf = (): any => (INPUTS.indexOf(r) >= 0 ? r : (r.iid != null && INPUTS.find((x: any) => x.iid === r.iid)) || null)
+    const g = ask(r)
     if (g.kind !== 'ask') return
     setOilConf({
       ...g,
-      /* another question for other people, other days or other answers, never this one with its choice still made in it */
-      key: [r.iid, ...asked, ...g.plan.map(p => p.iso), stood].join(' '),
+      /* another question for other people, days, amounts or answers, never this one with its choice still made in it */
+      key: [r.iid, askKey(g)].join(' '),
+      again: () => { const live = liveOf(); return live ? ask(live) : null },
       /* headed for EVERYONE the one answer is written for (D762) — the words of the input's own window ("Ace +1"),
          as every other door of the question says it (ui/inputedit.tsx inputWho); the row's "OIL?" button for an
          input of several is new with D777, and headed it with the one man the record leads with (the second
          re-walk, RX2-2) */
       who: inputWho(r) || g.who,
-      commit: (dec: Record<string, number>) => {
+      commit: (dec: Record<string, number>, same: boolean) => {
         /* an answer alone is a change to the record, which keeps who last changed it and when (D629) — never who answered
            (D2802). `mod` — the date the late rule reads — is NOT moved by it, as before */
-        /* …to the input AS IT IS NOW: an Undo while the question stood puts it back as a new object, and the answer went onto
-           the old one, "OIL decision updated" said and nothing saved (22 Dec 26) */
-        const live = INPUTS.indexOf(r) >= 0 ? r : r.iid != null && INPUTS.find((x: any) => x.iid === r.iid)
+        const live = liveOf()
         if (!live) { HOOKS.toast('That input is no longer there — nothing was saved', 'warn'); return }
-        /* …AND FOR THE PEOPLE AND THE ANSWERS IT WAS ASKED OVER (D762, D783, D4356; 22 Dec 26): a hand-over undone behind it left
-           the answer for Cinder to be written over Hex's own, and "OIL?" for the unanswered days wrote over an answer that
-           had come back. Nothing is written, and it is put again for the input as it is now — where this reader may still
-           answer and its row would still ask; where not, he is told */
-        if (!samePeople(idsOf(live), asked) || oilSaid(live) !== stood) {
-          const tag = oilTag(live)
-          if (tag === 'open' || (tag && !open)) reviseOil(live, tag === 'open')
-          else HOOKS.toast('That input changed while the question was open — nothing was saved', 'warn')
+        /* …THE SAME QUESTION, OR NOTHING (D762, D783, D4356; ui/oilkey.ts): the people and the answers were compared here by hand,
+           and not the days, the hours that price them or the kind, so "OIL?" for Sunday wrote Sunday's Yes onto a duty an
+           Undo had put back on Saturday. Nothing is written, and it is put again for the input as it is now — where its row
+           would still ask, and EVERY day of it is this reader's to answer (his D2262; state/perms.ts mayAnswerOil, the rule the
+           save is held to: asked again of a man of a squadron he may only view, he was then told "Blocked: nothing was kept").
+           Where not, he is told */
+        if (!same) {
+          const tag = oilTag(live), may = mayAnswerOil()
+          const next = tag === 'open' || (tag && !open) ? askQuietly(() => ask(live, tag === 'all')) : null
+          if (next?.kind === 'ask' && next.plan.every(p => may(live, p.iso))) reviseOil(live, tag === 'open')
+          else HOOKS.toast(OIL_CHANGED, 'warn')
           return
         }
         if (oilStands(live, dec)) return               // the answer that stands, given again
@@ -1093,9 +1099,9 @@ export function InputsPage() {
       {/* the OIL ask (owner, 28 Aug 26) — the desktop row's OIL chip: Save runs the
           stashed commit with the day decisions, Cancel writes nothing */}
       {oilConf && <OilConfirm key={oilConf.key} who={oilConf.who} typeLabel={oilConf.typeLabel}
-        plan={oilConf.plan} total={oilConf.total} prev={oilConf.prev}
+        plan={oilConf.plan} total={oilConf.total} prev={oilConf.prev} asked={oilConf} again={oilConf.again}
         onCancel={() => setOilConf(null)}
-        onSave={dec => { const c = oilConf.commit; setOilConf(null); c(dec) }} />}
+        onSave={(dec, same) => { const c = oilConf.commit; setOilConf(null); c(dec, same) }} />}
     </div>
   )
 }

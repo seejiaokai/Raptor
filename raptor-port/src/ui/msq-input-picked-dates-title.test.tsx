@@ -89,12 +89,14 @@ describe('a SANS offer left to one man by his Undo, dates picked in it', () => {
     await undo()
     const old = [[HEX], 'Jul 24', 'Jul 25'], saved = [[HEX], 'Jul 24', 'Jul 27']
     expect(read()).toEqual(old)
-    const shown = tid('win-inputedit')?.textContent
+    const shown = tid('win-inputedit')?.textContent, title = heading()
     await pressSave()
     expect(read()).toEqual(saved)
     await undo(); expect(read()).toEqual(old)
     await redo(); expect(read()).toEqual(saved)
     await reload(); expect(read()).toEqual(saved)
+    /* both ends as saved: the title said the 23rd, the day the Save leaves out (D2388) */
+    expect(title).toContain('24 Jul → 27 Jul')
     expect(shown).toMatch(/27 Jul|Jul 27/)
     expect(shown).not.toContain('To change its dates')
   })

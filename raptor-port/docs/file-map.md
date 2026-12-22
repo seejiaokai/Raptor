@@ -5,6 +5,10 @@
 20 Dec 26, chat 486 — [C389-MSQ-FAULTS]. In `src/leavewar/sync.ts`, `oilOpenOn` lists the squadron’s unanswered
 inputs: the OIL list, its count, the hold before a sign-off and the put-back note all read it. Who may answer one is
 `src/state/perms.ts` (`mayAnswerOil`), asked by the filer's own bell and by "Yes to all" (22 Dec 26, chat 515).
+23 Dec 26, chat 536 — the sixth redesign of the input window. **New**, in `src/ui/`: `inputparts.ts` (the window's parts, one table) with `inputparts.test.ts`;
+`oilkey.ts` (what an OIL question is about, and the one check before its answer is written) with `oilkey.test.ts`; `inputafter.test.tsx` (what the window says before a
+save, held to the save itself); `msq-input-only-real-changes` (a change is what Save would write), `msq-input-shows-where-it-lands` ("Goes to" on a retyped rejected
+input), `msq-oil-same-question` (every door of the OIL question), `msq-input-window-draws-now` (a holiday behind the window; ALL AVAIL still named).
 New tests of chat 515, the window and its answers (`src/ui/`): `msq-input-window-people`, `msq-input-window-people-stored` (after a reload), `msq-oil-list-question-people`, `follow-people.test.ts` (who an input's window is for); `msq-oil-answer-open-days` (D4356); `oildaywords.test.ts`, `msq-oil-days-named` (D4357); `msq-input-window-undo`, `undofollow.test.tsx` and `src/undo/restore-mark.test.ts` (D4359); `msq-input-hidden-parts` (a part the form does not draw is worth what is saved), `msq-input-picked-dates-title` (dates picked are always in sight), `msq-input-member-who-for` (a member's window on the schedule), `msq-oil-answer-stays-with-people` (an OIL answer belongs to the people and answers it was asked over), `msq-oil-lines-follow-draft` (the window's OIL lines). Others: `src/ui/msq-oil-list-fact.test.tsx` (that list, A1), `oil-list-picks.test.tsx` (a pick keeps its days; a
 signed answer is Yes or No), `oil-list-holiday-gone.test.tsx`, `peek-sans-key.test.ts` (the next-week preview's SANS by day);
 `src/leavewar/msq-holiday-lines.test.ts` and `msq-holiday-line-moves.test.ts` (each day of a holiday on one bell line);

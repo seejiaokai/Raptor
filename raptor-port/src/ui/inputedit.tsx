@@ -53,6 +53,7 @@ import { OILWAIT, type OilWaitKind } from '../state/view'
 import { holdForOil } from './oilwait'
 import { RangeCal } from './RangeCal'
 import { toastIsReceipt } from './toast'
+import { changedParts } from './inputparts'
 /* The Leave War seam (sync.ts is the one crossing point, .claude/rules/seams/leave-war.md
    §Architecture): retracting a synced row's war cells when it is edited or deleted
    here — not a new seam, a Raptor-side caller of the existing one. */
@@ -402,12 +403,21 @@ function sansCut(draft: any, except: any): SansCut | null {
   const note = `Saved ${noticeRun(t.from, draft.end)}. ${out} ${t.left.length === 1 ? 'was' : 'were'} left out because ${subject} SANS from ${noticeDay(t.from)}.`
   return { draft: { ...draft, start: t.from, end: t.from === draft.end ? '' : draft.end }, note }
 }
+/** THE DRAFT A SAVE REALLY WRITES, with what it says of the difference — where the save tidies it by looking at the record and the
+ *  people, which no compare of two drafts can know. One rule today: one man's SANS run cut to his date (above). `people`:
+ *  whom the save leaves in it. ONE BODY (23 Dec 26, the sixth redesign of the open window) for the window's two saves
+ *  (commitInput, commitInputEdit), for what is said before them (inputAfter) and for "has anything changed?" (ui/InputWindow.tsx
+ *  typedOver): a day picked that the cut takes off again was a change of nothing, and the ✕ asked about it. */
+export function draftSaved(rec: any | null, draft: any, people: readonly any[]): { draft: any; note?: string } {
+  const cut = draft && people.length === 1 ? sansCut({ ...draft, person: people[0] }, rec) : null
+  return cut ? { draft: { ...cut.draft, person: draft.person }, note: cut.note } : { draft }
+}
 /* THE NOTE IS SAID ONCE THE SAVE HAS LANDED, never before: inside a larger save (saveBatchX) that can still be refused it
    waits for that save's answer, and is dropped with it. In the input's window it stands alone: the window's own "Input
    added" would only repeat it (ui/toast.ts toastIsReceipt). */
 let SAVE_DEPTH = 0
 let CUT_NOTE: string | null = null
-function sayCut(note: string): void {
+export function sayCut(note: string): void {
   if (SAVE_DEPTH > 0) { CUT_NOTE = note; return }
   HOOKS.toast(note, 'warn')
   toastIsReceipt(note)
@@ -770,6 +780,16 @@ function ownPartSave(inp: any, who: any, save: (own: any) => boolean): boolean {
 export { rowInputOf }
 
 
+/** THE HOURS A DRAFT'S SAVE WRITES — all day, or its two times in minutes, and the half-day label they make. Null while a time is
+ *  missing, is no time, or both are the same: the save refuses those (normalizeInputDraft), and says which. One body for the
+ *  save and for what its window says it would leave (inputAfter). */
+export function hoursOf(draft: any): { allday: boolean; s: number; e: number; half: string } | null {
+  if (draft.allday) return { allday: true, s: 0, e: 1439, half: '' }
+  const s = parseHM(draft.sTime), e = parseHM(draft.eTime)
+  if (s == null || e == null || !hmOK(draft.sTime) || !hmOK(draft.eTime) || s === e) return null
+  return { allday: false, s, e, half: hasHalf(draft.type) ? halfOf(s, e) : '' }
+}
+
 /* The refusals and the derivations EVERY input write shares — the edit dialog
    (commitInputEdit) and the board's + Add (commitNewInput). Kept in one place
    so a second creation path can never quietly disagree with the editor about,
@@ -884,8 +904,8 @@ export function normalizeInputDraft(draft: any, except: any, several = false):
   /* Derived once, here, because the Leave-War check reads the input's PORTION
      and the label write near the end of commitInputEdit reads the same value —
      deriving it twice is how the two would drift (see the note at that write). */
-  const half = (!draft.allday && hasHalf(draft.type) && s != null && e != null) ? halfOf(s as number, e as number) : ''
-  return { s: s as number, e: e as number, date, endDate, half }
+  const h = hoursOf(draft)!                       // whole by now: every refusal of the hours is above
+  return { s: h.s, e: h.e, date, endDate, half: h.half }
 }
 
 /* THE MEDICAL-DOCUMENT GATE (owner, [SYNC-INTEG]) — the withOilAsk doctrine's
@@ -950,10 +970,93 @@ export const oilSaid = (r: any): string => JSON.stringify(Object.entries(r?.oil 
 /** what the bell's tap says as the question it goes to opens (D769) — by the input's window, never where nothing is asked */
 export const OIL_BELL_SAID = 'Weekend/PH work — confirm your OIL'
 
-/* the record a save of this draft leaves, with the days and the hours it was found to have: what the gate below prices, and what
-   the window's OIL lines speak for (`oilAfter`) */
-const imageOn = (rec: any, draft: any, people: readonly string[], n: { date: string; endDate?: string; allday: boolean; s: any; e: any }): any =>
-  ({ ...draftImage(rec, draft, people), date: n.date, endDate: n.endDate, yr: baseYear(), allday: n.allday, s: n.s, e: n.e })
+/** WHERE A SAVE LEAVES AN INPUT ON THE SCHEDULE — its `acc` ('u' under Unavailable, 'r' rejected, none: the programme) and an overseas
+ *  duty's `odGround` — from where it stood (`was`; null: a new input), whether that place is a scheduler's alone (`held`:
+ *  state/perms.ts mayMovePlace said no), its new kind, the "Goes to" picked (undefined: the draft states none) and whom the
+ *  save leaves in it. `moved`: the save moved it, and a scheduler's is marked (markMoved).
+ *  ONE BODY (23 Dec 26, the sixth redesign of the open window): the save writes what this says (saveInputEdit, whose own
+ *  rules these are, moved here whole, each with its ruling), and the window draws "Goes to" and its OIL lines by it
+ *  (inputAfter). It had read the draft's own "Goes to", so a rejected duty a scheduler made an Other said "Rejected by a
+ *  scheduler" and was saved onto the Ground Programme (D1399). */
+export function placeAfter(was: { type: any; acc?: any; odGround?: any } | null, held: boolean, type: any, goes: any, people: readonly string[]): { acc?: string; odGround?: any; moved: boolean } {
+  const ph = people.some(p => isSpecial(p))
+  /* a new input is filed under Unavailable by its kind (a course, an Attach — D1372, D1374) or its filer's "Goes to" (an Other —
+     D1356); never one for ALL AVAIL / ALL (engine/inputs.ts placeholderProblem) */
+  if (!was) return filingOf(type, goes) && !ph ? { acc: 'u', moved: false } : { moved: false }
+  const wasType = was.type, retyped = type !== wasType, x: any = { type, acc: was.acc, odGround: was.odGround }
+  /* A DORMANT record whose TYPE changes COUNTS AGAIN (26 Aug 26 bug pass).
+     Dormancy marks "the scheduler removed THIS commitment"; retype it and it
+     is a different commitment, so it fails CLOSED — it flags — rather than
+     inheriting the old removal. Without this, retyping a removed Meeting to
+     LL minted a permanently-dormant absence: the validator said nothing while
+     the crew picker still barred the man (the forbidden two-voice drift), and
+     because LL is not a Personal-Inputs type there was no Accept button left
+     to wake it. Time/remark edits on a dormant record still keep it parked —
+     only Accept (or a retype) revives it, per the owner's removal rule. */
+  if (was.acc === 'r' && retyped) delete x.acc
+  /* 'u' (filed under Unavailable) is a scheduler's filing DECISION on the request, not a landing — it survives an edit
+     (P2-REV2-06: an edit off the loaded week used to turn it into a fresh, flagging input). Except a retype to a kind that
+     is never filed there — a leave, a medical, an overseas duty (acceptInput refuses those): then the request is simply
+     that kind, as the loaded week's relink always left it. One rule on and off the loaded week now (P2-QREV/Fable-9 had
+     the off-week edit re-derive on any type change). */
+  if (x.acc === 'u' && retyped && isUnavail(type)) delete x.acc
+  /* an overseas duty's way out of Unavailable (D1393, engine/inputs.ts odOut) is its own: retyped into or out of one, the
+     new kind stands where it stands by itself — no row kept on the programme by an old mark */
+  if (retyped && (isOD(wasType) || isOD(type))) { delete x.odGround; if (isOD(type) && x.acc === 'g') delete x.acc }
+  /* WHERE IT IS FILED FOLLOWS ITS KIND AND ITS "GOES TO" (his D1356, D1372, D1374): a retype INTO a kind that lands
+     under Unavailable by itself files it there; a retype OUT of one takes it off again (to where its new kind lands —
+     the programme, worked out on read), unless it became an Other whose filer picked Unavailable; and an Other's
+     "Goes to" changed in the window moves it. A scheduler's own filing of any other kind is left as it is (D1357). */
+  {
+    const goesWas = goesOf(x), stated = goes !== undefined
+    /* a scheduler's Reject stands until a scheduler changes it (G5): a member's edit never moves a rejected Other, as his
+       edit of a rejected request's time never revives it */
+    /* …nor, since his D1388, one a scheduler has moved: where it stands is then the scheduler's (`held`) */
+    const goesNow = stated && !held ? goes : goesWas
+    if (retyped && landsUnavail(type)) x.acc = 'u'
+    else if (retyped && landsUnavail(wasType) && x.acc === 'u' && !(isOther(type) && goesNow === 'u')) delete x.acc
+    else if (isOther(type) && stated && goesNow !== goesWas) { if (goesNow === 'u') x.acc = 'u'; else if (goesNow === 'g') delete x.acc }
+    else if (retyped && isOther(type) && goesNow === 'u') x.acc = 'u'
+    /* an Other its filer had under Unavailable, retyped to another commitment, lands where that kind lands — the Ground
+       Programme until a scheduler moves it (D1357; the scenario designer's G4) */
+    else if (retyped && isOther(wasType) && !isOther(type) && x.acc === 'u') delete x.acc
+  }
+  /* …and except an input turned into a PLACEHOLDER's ([INPUT-ALL-AVAIL]; Astra's read of the code, 9 Oct 26): an input
+     filed for ALL AVAIL / ALL is never under Unavailable (engine/inputs.ts placeholderProblem) — it goes back onto
+     the programme, where its row, its crowd and its OIL are (state/holderbase.ts lands it after this command). */
+  /* …asked of whom the save LEAVES: ALL AVAIL taken out by it is no reason to put a course back on the programme (D1372) */
+  if (x.acc === 'u' && ph) delete x.acc
+  /* WHERE A SCHEDULER PUT IT, A MEMBER'S SAVE LEAVES IT (his D1388, D1398): whatever the rules above did with his retype — an
+     Attach sent under Unavailable by itself, a rejected one revived by its new kind, one taken off Unavailable as another
+     commitment — it goes back where it stood (a kind that cannot stand there was refused before the write). A
+     scheduler's own save that moves it marks it moved. */
+  const moved = placeOf(x) !== placeOf(was)
+  if (moved && held) { x.acc = was.acc; x.odGround = was.odGround }
+  return { ...(x.acc != null ? { acc: x.acc } : {}), ...(x.odGround ? { odGround: x.odGround } : {}), moved: moved && !held }
+}
+
+/** THE INPUT AS A SAVE OF THIS DRAFT WOULD LEAVE IT (23 Dec 26, the sixth redesign of the open window) — ONE body for everything that
+ *  speaks of the input before it is saved: the OIL question's gate (below), the window's OIL lines and their buttons (D4356,
+ *  D4357), its "Goes to", and the dates in its title where no calendar is drawn. Each had worked it out for itself, a part of
+ *  the save copied by hand, and every round of fixes found one that had fallen behind the save.
+ *  What it carries: the kind; WHO is in it, in the record's own order (stayThenJoin; `opts.swap`: `people` is in that order
+ *  already); the DAYS the save writes (draftSaved: one man's SANS run cut to his date, D2388); the HOURS (hoursOf — a time half
+ *  typed is worth the saved hours until it is whole); who filed it and its squadron stamp (draftImage); WHERE IT STANDS
+ *  (placeAfter); and of its OIL answers those the save leaves standing (engine/oil.ts voidedOil). Not its title, remarks,
+ *  documents and ticks: nothing asks them of it (what of those a draft changes: ui/inputparts.ts changedParts).
+ *  Asked on every draw, so it refuses nothing and says nothing. ui/inputafter.test.tsx holds it to the save itself. */
+export function inputAfter(rec: any | null, draft: any, people: readonly string[], opts: { swap?: boolean } = {}): any {
+  const next = opts.swap ? people.map(String) : stayThenJoin(rec ? idsOf(rec).map(String) : [], people)
+  const d = draftSaved(rec, draft, next).draft
+  const h = hoursOf(d) ?? (rec ? { allday: !!rec.allday, s: rec.s, e: rec.e } : { allday: !!d.allday, s: undefined, e: undefined })
+  const after: any = { ...draftImage(rec, d, next), date: d.start ? fmt(d.start) : '', endDate: d.end && d.end !== d.start ? fmt(d.end) : undefined, yr: baseYear(), allday: h.allday, s: h.s, e: h.e }
+  const pl = placeAfter(rec, !!rec && !mayMovePlace(rec), d.type, d.goes, next)
+  if (pl.acc != null) after.acc = pl.acc; else delete after.acc
+  if (pl.odGround) after.odGround = pl.odGround; else delete after.odGround
+  const oil = rec ? voidedOil(rec, after) : undefined
+  if (oil) after.oil = oil; else delete after.oil
+  return after
+}
 
 /* THE OIL ASK GATE (owner, 28 Aug 26) — one decision body for every save
    path that can write a duty-&-commitments input, so the predicate cannot
@@ -987,20 +1090,21 @@ const imageOn = (rec: any, draft: any, people: readonly string[], n: { date: str
    the days it always asked, and its save merges (mergeOil, above).
    `prev` — the answers that STAND in this draft, which "Only some days…"
    starts from: a Yes the new hours made stale is not ticked for him.
+   `type`, `ids` — the kind it is asked of and whom the save leaves in it:
+   with the days, the amounts and `prev` they are what the question is about,
+   and ui/oilkey.ts asks this gate again by them before an answer is written.
    `total` — how many days the input covers, narrowed or not: the sheet's
    sentence says that, never the count it happens to be asking. */
 export function oilGate(draft: any, prevRow: any, people: readonly string[], opts: { force?: boolean, swap?: boolean, days?: 'open' | readonly string[] } = {}):
   { kind: 'none' } | { kind: 'refused' } |
-  { kind: 'ask', who: string, typeLabel: string, plan: { iso: string, amt: 0.5 | 1 }[], total: number, prev: Record<string, number> } {
+  { kind: 'ask', who: string, typeLabel: string, plan: { iso: string, amt: 0.5 | 1 }[], total: number, prev: Record<string, number>, type: string, ids: string[] } {
   if (!draft || !oilAsks(draft.type)) return { kind: 'none' }
   /* a cancelled or information-only input can earn nothing, so no door asks for it — the save, the put-back, the
      filing, the revise button (owner D814; engine/inputs.ts oilNeverEarns) */
   if (oilNeverEarns(prevRow)) return { kind: 'none' }
-  const n = normalizeInputDraft(draft, prevRow)
-  if (!n) return { kind: 'refused' }
+  if (!normalizeInputDraft(draft, prevRow)) return { kind: 'refused' }
   // D2195, D762. Any named person's holiday can ask. The first sets the threshold.
-  const next = opts.swap ? people : stayThenJoin(prevRow ? idsOf(prevRow).map(String) : [], people)
-  const after = imageOn(prevRow, draft, next, { ...n, allday: !!draft.allday })
+  const after = inputAfter(prevRow, draft, people, opts), next = idsOf(after).map(String)
   const plan = oilAskPlan(after)
   if (!plan.length) return { kind: 'none' }
   /* THE ANSWERS BELONG TO A MAN, NOT TO THE REQUEST (hand pass finding 1,
@@ -1017,7 +1121,7 @@ export function oilGate(draft: any, prevRow: any, people: readonly string[], opt
      it held remains — engine/inputs.ts noneRemain: one man replaced, or all
      of several, chat 507's row 16. While somebody stays, the input's one
      answer is still his, D762.) */
-  const stands = (prevRow && voidedOil(prevRow, after)) || {}
+  const stands: Record<string, number> = after.oil || {}
   const open = plan.filter(p => stands[p.iso] == null), days = opts.days
   if (!opts.force && prevRow && !open.length) return { kind: 'none' }
   const carried = days && days !== 'open' ? new Set(days) : null
@@ -1031,28 +1135,14 @@ export function oilGate(draft: any, prevRow: any, people: readonly string[], opt
     /* named as every screen names it — its own title where it has one ([INPUT-OWN-TITLE]); the question itself is
        asked, and priced, by its KIND and hours */
     typeLabel: titleOf(draft.type, draft.title) || String(draft.type || ''), plan: asked, total: plan.length, prev: stands,
+    type: String(draft.type), ids: next,
   }
-}
-
-/** AN INPUT AS THE WINDOW'S SAVE WOULD LEAVE IT, FOR THE LINES THAT SAY WHERE ITS OIL STANDS (22 Dec 26 — D4356, D4357): its kind, days,
- *  hours and people from the draft, and of its answers those the save would leave standing. The lines were read off the
- *  saved input while their buttons asked about the draft, so with a leave picked "Not answered yet: 19 Jul" stayed and its
- *  "Answer…" did nothing. Asked on every draw, so it refuses nothing and says nothing: a time half typed is worth the saved
- *  hours until it is whole. */
-export function oilAfter(rec: any, draft: any, people: readonly string[]): any {
-  const s = parseHM(draft.sTime), e = parseHM(draft.eTime)
-  const hours = draft.allday ? { allday: true, s: 0, e: 1439 }
-    : hmOK(draft.sTime) && hmOK(draft.eTime) && s !== e ? { allday: false, s, e } : { allday: !!rec.allday, s: rec.s, e: rec.e }
-  const after = imageOn(rec, draft, stayThenJoin(idsOf(rec).map(String), people), { ...hours, date: fmt(draft.start), endDate: draft.end && draft.end !== draft.start ? fmt(draft.end) : undefined })
-  /* (one a scheduler rejected asks nothing while it stands so: a new kind, or a "Goes to" picked, takes it out — saveInputEdit) */
-  if (rec.acc === 'r' && mayMovePlace(rec) && (draft.type !== rec.type || draft.goes !== 'r')) delete after.acc
-  return { ...after, oil: voidedOil(rec, after) }
 }
 
 /* WHETHER THE REVISE BUTTON SHOWS (owner, 29 Aug 26 — the button follows the
    question: it appears exactly where an OIL decision exists to change), of the
    row it is handed: the saved one on the List, the one its Save would leave in
-   the input's window (`oilAfter`, above). Read raw the way oilPendingFor reads
+   the input's window (`inputAfter`, above). Read raw the way oilPendingFor reads
    rows — NEVER through normalizeInputDraft, which toasts on a refused draft and
    this runs per render. Unanswered days alone are "Answer…" and the "OIL?":
    this affordance only ever REVISES. */
@@ -1438,9 +1528,9 @@ const stampOf = (): { by?: string; at?: number } => { const t: any = stampPlaced
 export function commitInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?: InputSaveOpts) {
   /* (a SANS run stretched back before his date, in the input's window, saves from his date and says so — D2388; commitInput has
      cut its own already, for the man it leaves: cut here again, it went by the date of the man taken out) */
-  const cut = opts && (opts.moved || opts.sched || opts.peopleAfter) ? null : sansCut(draft, r)
-  const ok = saveInputEdit(r, cut ? cut.draft : draft, keepTail, entryEnd, opts)
-  if (ok && cut) sayCut(cut.note)
+  const as = opts && (opts.moved || opts.sched || opts.peopleAfter) ? { draft, note: undefined } : draftSaved(r, draft, [draft?.person])
+  const ok = saveInputEdit(r, as.draft, keepTail, entryEnd, opts)
+  if (ok && as.note) sayCut(as.note)
   return ok
 }
 function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?: InputSaveOpts) {
@@ -1534,7 +1624,9 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
   /* A DOCUMENT ADDED OR TAKEN OFF IS NOT A CHANGE TO WHAT WAS FILED (the M3 fresh read's 3; D1150 — "they can apply first but
      upload after"): the late mark measures the input's last change (`mod`), and a file attached after the cut-off made an
      on-time leave read LATE. Where the draft differs from the record by its documents alone, its time is left as it was. */
-  const docsOnly = (() => { try { return JSON.stringify({ ...draftOf(r), docIds: [] }) === JSON.stringify({ ...draft, docIds: [] }) } catch { return false } })()
+  /* (judged on what the save would write — ui/inputparts.ts changedParts, 23 Dec 26: a time left under "all day" beside a new
+     document was a change too, and an on-time leave read LATE) */
+  const docsOnly = changedParts(draft, draftOf(r)).every(k => k === 'docs')
   /* the squadron of whoever is first named after the WHOLE save prices its hours: a man taken out in the same save would still
      have priced them, read off the record */
   const priceUnit = after ? inputUnitOf({ ...draftImage(r, draft, after), date, endDate, yr: baseYear() }) : null
@@ -1576,11 +1668,11 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
        filing: a 'taken off' record retyped counts again (below), and one filed under Unavailable stays filed unless it is
        retyped to a kind never filed there. */
     /* captured for the filing rules below — the writes overwrite r.type */
-    const wasDormant = r.acc === 'r', wasType = r.type, wasPerson = leadOf(r)
+    const wasType = r.type, wasPerson = leadOf(r)
     /* …and for the OIL answers (below): who it held and the hours they were given for */
     const oilWas = { people: idsOf(r).map(p => ({ p })), allday: r.allday, s: r.s, e: r.e, oil: r.oil }
-    /* …and where it stood, for the scheduler's move (his D1388, below the filing rules) */
-    const accWas = r.acc, odWas = r.odGround, placeWas = placeOf(r)
+    /* …and where it stood (placeAfter, below) */
+    const stood = { type: r.type, acc: r.acc, odGround: r.odGround }
     /* WHO IT IS FOR — its one person, replaced (a hand-over). A record that carries its people is written in its list
        (engine/inputown.ts swapPerson: the entry replaced, the holding moved on); one in the old shape, in `person`, as
        always. An input of SEVERAL is never re-pointed here: who is in it is changed by commitInput, below. */
@@ -1712,62 +1804,19 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
        stays — hours cannot change a No. Gate saves are unaffected: they
        write their fresh decisions after this commit, in the same batch. */
     /* (applied above, with the retype / hand-over rule: voidedOil) */
-    /* A DORMANT record whose TYPE changes COUNTS AGAIN (26 Aug 26 bug pass).
-       Dormancy marks "the scheduler removed THIS commitment"; retype it and it
-       is a different commitment, so it fails CLOSED — it flags — rather than
-       inheriting the old removal. Without this, retyping a removed Meeting to
-       LL minted a permanently-dormant absence: the validator said nothing while
-       the crew picker still barred the man (the forbidden two-voice drift), and
-       because LL is not a Personal-Inputs type there was no Accept button left
-       to wake it. Time/remark edits on a dormant record still keep it parked —
-       only Accept (or a retype) revives it, per the owner's removal rule. */
-    if (wasDormant && r.type !== wasType && r.acc === 'r') delete r.acc
     /* an EDIT restates the span, so the same medical rules run against the
        person's other rows — the row itself is excluded (except-style). The plan
        was computed + preflighted above, before the batch (P2-QREV-01). */
     if (medPlan) applyMedPlan(medPlan)
-    /* 'u' (filed under Unavailable) is a scheduler's filing DECISION on the request, not a landing — it survives an edit
-       (P2-REV2-06: an edit off the loaded week used to turn it into a fresh, flagging input). Except a retype to a kind that
-       is never filed there — a leave, a medical, an overseas duty (acceptInput refuses those): then the request is simply
-       that kind, as the loaded week's relink always left it. One rule on and off the loaded week now (P2-QREV/Fable-9 had
-       the off-week edit re-derive on any type change). */
-    if (r.acc === 'u' && r.type !== wasType && isUnavail(r.type)) delete r.acc
-    /* an overseas duty's way out of Unavailable (D1393, engine/inputs.ts odOut) is its own: retyped into or out of one, the
-       new kind stands where it stands by itself — no row kept on the programme by an old mark */
-    if (r.type !== wasType && (isOD(wasType) || isOD(r.type))) { delete r.odGround; if (isOD(r.type) && r.acc === 'g') delete r.acc }
-    /* WHERE IT IS FILED FOLLOWS ITS KIND AND ITS "GOES TO" (his D1356, D1372, D1374): a retype INTO a kind that lands
-       under Unavailable by itself files it there; a retype OUT of one takes it off again (to where its new kind lands —
-       the programme, worked out on read), unless it became an Other whose filer picked Unavailable; and an Other's
-       "Goes to" changed in the window moves it. A scheduler's own filing of any other kind is left as it is (D1357). */
-    {
-      const goesWas = goesOf(r)
-      /* a scheduler's Reject stands until a scheduler changes it (G5): a member's edit never moves a rejected Other, as his
-         edit of a rejected request's time never revives it */
-      /* …nor, since his D1388, one a scheduler has moved: where it stands is then the scheduler's (held, above) */
-      const goesNow = 'goes' in draft && !held ? draft.goes : goesWas
-      if (r.type !== wasType && landsUnavail(r.type)) r.acc = 'u'
-      else if (r.type !== wasType && landsUnavail(wasType) && r.acc === 'u' && !(isOther(r.type) && goesNow === 'u')) delete r.acc
-      else if (isOther(r.type) && 'goes' in draft && goesNow !== goesWas) { if (goesNow === 'u') r.acc = 'u'; else if (goesNow === 'g') delete r.acc }
-      else if (r.type !== wasType && isOther(r.type) && goesNow === 'u') r.acc = 'u'
-      /* an Other its filer had under Unavailable, retyped to another commitment, lands where that kind lands — the Ground
-         Programme until a scheduler moves it (D1357; the scenario designer's G4) */
-      else if (r.type !== wasType && isOther(wasType) && !isOther(r.type) && r.acc === 'u') delete r.acc
-    }
-    /* …and except an input turned into a PLACEHOLDER's ([INPUT-ALL-AVAIL]; Astra's read of the code, 9 Oct 26): an input
-       filed for ALL AVAIL / ALL is never under Unavailable (engine/inputs.ts placeholderProblem) — it goes back onto
-       the programme, where its row, its crowd and its OIL are (state/holderbase.ts lands it after this command). */
-    /* …asked of whom the save LEAVES: ALL AVAIL taken out by it is no reason to put a course back on the programme (D1372) */
-    if (r.acc === 'u' && (after ? after.some(p => isSpecial(p)) : isPlaceholderInput(r))) delete r.acc
-    /* WHERE A SCHEDULER PUT IT, A MEMBER'S SAVE LEAVES IT (his D1388): whatever the rules above did with his retype — an
-       Attach sent under Unavailable by itself, a rejected one revived by its new kind, one taken off Unavailable as another
-       commitment — it goes back where it stood (a kind that cannot stand there was refused before the write). A
-       scheduler's own save that moves it marks it moved. */
-    if (placeOf(r) !== placeWas) {
-      if (held) {
-        if (accWas === undefined) delete r.acc; else r.acc = accWas
-        if (odWas) r.odGround = odWas; else delete r.odGround
-      } else markMoved(r, after)
-    }
+    /* WHERE IT STANDS AFTER THIS SAVE — ONE BODY, placeAfter (above; 23 Dec 26): the rules that stood here moved there whole (a
+       rejected one retyped counts again; 'u' outlives an edit; an overseas duty's own way out; its kind and its "Goes to";
+       never a placeholder's under Unavailable; where a scheduler put it a member's save leaves it), so the window says where
+       Save will put it by the very rules that put it there. Written only where it differs, so a record nothing moved keeps its
+       very shape. */
+    const pl = placeAfter(stood, held, r.type, draft.goes, after ? after.map(String) : idsOf(r).map(String))
+    if ((pl.acc ?? null) !== (r.acc ?? null)) { if (pl.acc != null) r.acc = pl.acc; else delete r.acc }
+    if ((pl.odGround || null) !== (r.odGround || null)) { if (pl.odGround) r.odGround = pl.odGround; else delete r.odGround }
+    if (pl.moved) markMoved(r, after)
   })
   /* the funnel backstop rolled the batch back — report failure so the editor
      stays open and nothing typed is lost (P2-QREV-04) */
@@ -1955,6 +2004,7 @@ export function oilFirst(o: {
   holdForOil({
     kind: o.kind, lead: o.lead, places: o.places,
     gate: { who: (o.who && now ? o.who(now) : '') || g.who, typeLabel: g.typeLabel, plan: g.plan, prev: g.prev },
+    asked: g, gateNow: () => { const r = find(); return r && o.same(r) ? o.gate(r) : null },
     redo: oil => run(oil),
     ask: () => { const x = find(); if (!x || !o.same(x)) return 'none'; return o.again() ? 'done' : OILWAIT ? 'asked' : 'refused' },
   })
@@ -2429,8 +2479,8 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
   if (!scheduler && mine == null) { say('Sign in with your own account to file an input', 'warn'); return false }
   /* ONE MAN'S SANS RUN THAT STARTS TOO EARLY saves from his date and says so (D2388), as the one-person save does. A shared
      offer is never cut: its refusal says who to take out (D2394 Q10). */
-  const cut = want.length === 1 && !(opts && (opts.moved || opts.sched)) ? sansCut({ ...draft, person: want[0] }, rec) : null
-  if (cut) draft = { ...cut.draft, person: draft.person }
+  const { draft: cutDraft, note: cut } = opts && (opts.moved || opts.sched) ? { draft, note: undefined } : draftSaved(rec, draft, want)
+  draft = cutDraft
   const have: string[] = rec ? idsOf(rec).map(String) : []
   const wantSet = new Set(want), haveSet = new Set(have)
   const gone = have.filter(p => !wantSet.has(p))
@@ -2475,22 +2525,12 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
      was refused here as "filed on its own".) */
   if (protectedInput(...(rec ? [rec] : []), normDest(first, draft.yr))) return false
 
-  /* does what it SAYS change? (the dates compared as dates, not as their labels — a label carries no year) */
-  const sansKey = (x: any) => Object.keys(sansFlags(x)).sort().join(',')
-  const wantEnd = draft.end && draft.end !== draft.start ? draft.end : ''
-  const says = !!rec && (rec.type !== draft.type || !!rec.allday !== !!draft.allday || rec.s !== first.s || rec.e !== first.e
-    || unfmt(rec.date, rec.yr) !== draft.start || (rec.endDate ? unfmt(rec.endDate, rec.yr) : '') !== wantEnd
-    || (rec.half || '') !== (first.half || '') || remarksTyped(rec.remarks, rec) !== remarksTyped(draft.remarks, draft)
-    || String(rec.title || '') !== titleOf(draft.type, draft.title === undefined ? rec.title : draft.title)
-    || (isFly(draft.type) && String(rec.to || '') !== toOf(draft.to === undefined ? rec.to : draft.to))
-    || (isOther(draft.type) && 'goes' in draft && goesOf(rec) !== draft.goes)
-    || ('till' in draft && (typeof rec.till === 'boolean' ? rec.till : undefined) !== (typeof draft.till === 'boolean' ? draft.till : undefined))
-    || (isSansAvail(draft.type) && sansKey(rec.sans) !== sansKey(draft.sans))
-    /* …AND ITS DOCUMENTS (Fable's read, 22 Nov 26 — F1; his D1150: every input carries photos and PDFs): a file attached
-       to, or taken off, an input of several was no change here, so the save wrote nothing and its window said "Input
-       updated". A draft that carries no list (a caller that never drew the Document row) changes none — the one-person
-       save's own rule (commitInputEdit). */
-    || (Array.isArray(draft.docIds) && JSON.stringify(rowDocIds(rec)) !== JSON.stringify(rowDocIds(draft))))
+  /* does what it SAYS change? ONE BODY with the window's own "has anything changed?" since 23 Dec 26 (ui/inputparts.ts
+     changedParts), judged on what the save would write: this was a hand list of its own, and it compared the till-date tick as
+     it was typed, so a tick turned and then hidden by a new kind stamped the input and took an Undo step for nothing. A part the
+     draft does not state changes nothing, as before. (Its documents are among them — Fable's read, 22 Nov 26, F1; his D1150: a
+     file attached to an input of several was once no change, so nothing was written and the window said "Input updated".) */
+  const says = !!rec && changedParts(draft, draftOf(rec)).some(k => k !== 'person')
   /* (judged as the save would leave them, merged: an answer that says what stands is no change) */
   const answers = !!opts && !!opts.oil && (!rec || !oilStands(rec, opts.oil))
 
@@ -2509,7 +2549,7 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
   }
   /* (a SANS filing stretched back before his date, cut back to what it was: nothing to save, but the cut is still said —
      Fable's F3, D2388 "saying why") */
-  if (rec && !says && !answers && !gone.length && !added.length) { if (cut) sayCut(cut.note); return true }
+  if (rec && !says && !answers && !gone.length && !added.length) { if (cut) sayCut(cut); return true }
 
   /* THE ONE COMMAND. What the doors and the absence rules say inside it is gathered, and said once afterwards. */
   const heard: string[] = []
@@ -2580,7 +2620,7 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
     return false
   }
   if (heard.length) say(heard.join(' · '), 'warn')
-  if (cut) sayCut(cut.note)
+  if (cut) sayCut(cut)
   return true
 }
 /* one man's own input, for the bodies of this file that change his part alone (engine/inputown.ts) */
@@ -2744,34 +2784,8 @@ export function clearEditHistory(mode: ClearMode, a: string, b?: string, dry?: b
    on, so it stays inside what this dialog already keeps in view — unlike a
    date move, the row you are looking at is still the row you are looking
    at afterwards, just under a different name. */
-/* THE FIELDS OF AN INPUT AS A WINDOW WEIGHS THEM (the plan §3.7): what "a field" is when the record is changed behind
-   an open window. The hours are ONE field — all day, a half, a start and an end are set together by one control, and
-   a clash on two of the four would be nonsense to read. (The Undo's note names the same parts in the window's own labels:
-   ui/undofollow.ts PARTS — a part added or renamed is changed in both.) */
-export const WIN_FIELDS: { k: string; label: string; keys: string[] }[] = [
-  { k: 'person', label: 'person', keys: ['person'] }, { k: 'type', label: 'kind', keys: ['type'] },
-  { k: 'title', label: 'title', keys: ['title'] },
-  { k: 'start', label: 'start date', keys: ['start'] }, { k: 'end', label: 'end date', keys: ['end'] },
-  { k: 'hours', label: 'hours', keys: ['allday', 'half', 'sTime', 'eTime'] },
-  { k: 'remarks', label: 'remarks', keys: ['remarks'] }, { k: 'till', label: 'till date', keys: ['till'] },
-  { k: 'sans', label: 'Fly / OFT / AMT', keys: ['sans'] },
-  { k: 'docs', label: 'documents', keys: ['docIds'] },
-]
-export const fieldSame = (f: { keys: string[] }, a: any, b: any) => f.keys.every(k => JSON.stringify(a?.[k] ?? null) === JSON.stringify(b?.[k] ?? null))
-export const fieldPart = (f: { keys: string[] }, d: any) => Object.fromEntries(f.keys.map(k => [k, d?.[k]]))
-/** WHAT OF AN INPUT A DRAFT CHANGES — the ONE body of "has anything of the input itself changed?" for the window's save
- *  (ui/InputWindow.tsx saveNow: its nothing-changed close, for one person and for several, and its "an OIL answer alone"
- *  shortcut). Every field of the window (WIN_FIELDS), then the two the window draws apart from them: an Attach's "To"
- *  ('to') and an Other's "Goes to" ('goes' — only where the draft carries one). Returns the changed fields' keys; an
- *  empty list is "nothing changed". (Fable's read of the Inputs area, 22 Nov 26 — F2: the question was asked three times
- *  with three hand-written lists, and the OIL shortcut's lacked "To" and "Goes to" — an Other moved under Unavailable in
- *  a save that also answered its OIL question kept where it stood, and the window said "OIL answer saved".) */
-export function draftChanges(draft: any, saved: any): string[] {
-  const out = WIN_FIELDS.filter(f => !fieldSame(f, draft, saved)).map(f => f.k)
-  if (String(draft?.to ?? '') !== String(saved?.to ?? '')) out.push('to')
-  if (draft && 'goes' in draft && draft.goes !== saved?.goes) out.push('goes')
-  return out
-}
+/* (THE FIELDS OF AN INPUT AS A WINDOW WEIGHS THEM, and what of it a draft changes: ui/inputparts.ts PARTS and changedParts since
+   23 Dec 26 — this file's list, the Undo note's and the window's went into that one table.) */
 /** a field's value in words, for "theirs … yours …" (the people are said from their lists — ui/InputWindow.tsx) */
 export function fieldSay(k: string, d: any): string {
   if (!d) return 'nothing'

@@ -39,8 +39,8 @@ export function OilWait() {
   if (!oilWaitDrawn() || !w) return null   // !!OILWAIT — the one predicate the guard reads too (ui/windrawn.ts)
   const words = WAIT_WORDS[w.kind]
   return <OilConfirm who={w.gate.who} typeLabel={w.gate.typeLabel} plan={w.gate.plan} prev={w.gate.prev}
-    lead={w.lead} noLabel={words.no} yesLabel={words.yes}
-    onCancel={leaveOilWait} onSave={dec => { answerOilWait(dec) }} />
+    lead={w.lead} noLabel={words.no} yesLabel={words.yes} asked={w.asked} again={w.gateNow}
+    onCancel={leaveOilWait} onSave={(dec, same) => { answerOilWait(dec, same) }} />
 }
 
 /* ONE BAR ON SCREEN, ONE FOR THE KEYBOARD AND A SCREEN READER — the failed-save warning's own rule (ui/SaveStatus.tsx,

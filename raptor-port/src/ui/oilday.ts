@@ -31,19 +31,21 @@ export type OilPick = 'y' | 'n'
 /** A PICK KEEPS THE DAYS IT WAS MADE FOR (the fix design of 22 Dec 26, correction 9). The list is read live while the page
  *  behind it works (D641), so an Undo there can open a day again: Yes pressed while a Sat–Sun duty had only its Sunday
  *  open then answered the Saturday too, a day nobody had been asked about. …AND THE PEOPLE IT WAS MADE FOR (`who`; the read
- *  of 22 Dec 26 — D762, D783): Yes picked for Cinder's duty, the duty handed back to Hex behind the list, gave Hex the OIL. A
+ *  of 22 Dec 26 — D762, D783): Yes picked for Cinder's duty, the duty handed back to Hex behind the list, gave Hex the OIL.
+ *  …AND THE AMOUNT ITS BUTTON SAID (`amt`; 23 Dec 26): "Yes · FO" picked, the duty then two hours again by his own Undo, stood lit as
+ *  "Yes · HO" and Save wrote the half day. The same facts a question on screen is held to (ui/oilkey.ts). A
  *  bare 'y' or 'n' is every day still open, for whoever is in it — a caller with no window up, so nothing can have changed
  *  since. */
-export type OilPicked = OilPick | { v: OilPick; days: readonly string[]; who: readonly string[] }
+export type OilPicked = OilPick | { v: OilPick; days: readonly string[]; who: readonly string[]; amt: OilOpen['amt'] }
 /** the pick as it stands on the input NOW (`o`): what was pressed and which of its open days it covers; null where nothing was
- *  picked, the input is for other people (their order is no difference), or none of the days it was made for is open any
- *  more. The window draws by it and the Save writes by it. */
-export function pickOn(p: OilPicked | undefined, o: Pick<OilOpen, 'days' | 'who'>): { v: OilPick; days: string[]; who: readonly string[] } | null {
+ *  picked, the input is for other people (their order is no difference) or worth another amount, or none of the days it was
+ *  made for is open any more. The window draws by it and the Save writes by it. */
+export function pickOn(p: OilPicked | undefined, o: Pick<OilOpen, 'days' | 'who' | 'amt'>): { v: OilPick; days: string[]; who: readonly string[]; amt: OilOpen['amt'] } | null {
   if (!p) return null
-  const { v, days: pressed, who } = typeof p === 'string' ? { v: p, ...o } : p
-  if (!samePeople(who, o.who)) return null
+  const { v, days: pressed, who, amt } = typeof p === 'string' ? { v: p, ...o } : p
+  if (!samePeople(who, o.who) || amt !== o.amt) return null
   const made = new Set(pressed), days = o.days.filter(d => made.has(d))
-  return days.length ? { v, days, who } : null
+  return days.length ? { v, days, who, amt } : null
 }
 
 /** AN ADMIN OF THE LIST'S SQUADRON (the blind read's R3 — the reshape plan §19b; D2201, D2241): the role in force is admin
@@ -63,7 +65,7 @@ export function saveOilDay(from: string, to: string, picks: Readonly<Record<stri
   /* (THE LIST'S OWN SQUADRON — R3: it saved only the reader's home squadron's answers, so the master admin answering 149's
      list from his 142 page wrote nothing; its door now asks "an admin of that squadron", the role in force) */
   if (!adminOfList(unit)) { HOOKS.toast('Only a scheduler can answer from this list', 'warn')   /* (its family's words — his D2521 Q4c) */; return -1 }
-  const todo = oilOpenOn(from, to, unit).flatMap(o => { const p = pickOn(picks[o.iid], o); return p ? [{ iid: o.iid, amt: o.amt, ...p }] : [] })
+  const todo = oilOpenOn(from, to, unit).flatMap(o => { const p = pickOn(picks[o.iid], o); return p ? [{ iid: o.iid, ...p }] : [] })
   if (!todo.length) return 0
   let n = 0
   const out = saveBatchX(() => {

@@ -2754,12 +2754,20 @@ were `FS`/`HS` until the 28 Aug 26 rename.
   over a dedicated undo/redo; the global undo stack covers immediate
   regret). `oilAnswered(row)` (`ui/inputedit.tsx`) gates the affordance:
   an ask-set, non-dormant row with ≥1 applicable day answered — a decline
-  counts, unanswered-only stays the bell's. The InputEditor draws an
+  counts. The InputEditor draws an
   "OIL … Change…" row (priced off the current draft via `oilGate`'s
   `force`, saved through the same batch as a gated save) and the Inputs
   page a cyan `.roil` chip (`reviseOil` — rewrites `row.oil` alone, one
   `writeInputsBatch`). Both re-open OilConfirm over every applicable day
-  with the standing answers pre-loaded; Save replaces the set wholesale.
+  with the standing answers pre-loaded. The days nobody has answered have
+  doors of their own beside it: the window's "Answer…", the List's "OIL?"
+  and the bell ask the OPEN days alone (`oilGate`'s `days`; D4356, D4357).
+  Every save MERGES what it was given over what stands (`mergeOil`; D762,
+  D2869), so a day the question did not ask keeps its answer. And an answer
+  is written only to the question it was given to (`ui/oilkey.ts`, 23 Dec
+  26; D762, D783): its gate is asked again at the save, and where it would
+  not put this same question any more (another kind, person, day, amount or
+  standing answer, or a holiday taken away) nothing is written.
 
 ### The OIL evidence block and its three states
 

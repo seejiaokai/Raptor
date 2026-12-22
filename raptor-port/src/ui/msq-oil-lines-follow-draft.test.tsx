@@ -50,13 +50,10 @@ describe('a draft that asks nothing says nothing', () => {
     await kind('LL'); await kind('Meeting')
     expect([...oil(), ($('#inpEditOwnTitle') as HTMLInputElement).value]).toEqual(['Not answered yet: 19 Jul', true, true, 'Trip'])
   })
-  it('a personal input: "Answer…", where it is offered, asks the named days or says why it cannot', async () => {
+  it('a personal input, which is never asked (D804): the same', async () => {
     await world(18, 19, { [SAT]: 1 })
     await kind('Personal')
-    if (!tid('oil-answer')) return
-    expect(tid('oil-unanswered')?.textContent).toContain('19 Jul')
-    await press(tid('oil-answer'))
-    expect(tid('oilconf')?.textContent || said.join('')).not.toBe('')
+    expect(oil()).toEqual(NONE)
   })
   it('the open day cut off the dates: no line and no "Answer…"; the day answered keeps its "Change…"', async () => {
     await world(18, 19, { [SAT]: 1 })

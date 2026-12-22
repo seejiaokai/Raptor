@@ -159,6 +159,14 @@ describe('several people', () => {
     await pressSave(); await reload()
     expect([...idsOf(row())].sort()).toEqual([HEX, SABER_PICK].sort())
   })
+  it('Cinder taken off in the window, the third man’s adding undone: Cinder stays off, and only Hex is stored', async () => {
+    await start([HEX, CINDER], { first: () => save([HEX, CINDER, SABER_PICK]) })
+    await puck(CINDER)
+    await undo()
+    expect([[...idsOf(row())].sort(), picked(), asked()]).toEqual([[HEX, CINDER].sort(), [HEX], []])
+    await pressSave(); await reload()
+    expect(idsOf(row())).toEqual([HEX])
+  })
   it('a remark typed for Cinder, the hand-over from Hex undone: Hex and the remark, nothing said of a change behind it', async () => {
     await start([HEX], { first: () => save([CINDER]) })
     await typeIn('#inpEditRmk', 'Bring keys')
