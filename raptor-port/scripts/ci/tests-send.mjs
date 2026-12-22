@@ -113,12 +113,16 @@ async function send({ chat, files, dry }, { run, log, sleep, now, snapshot, time
 
   const listing = run('git', ['ls-remote', 'origin', 'refs/heads/tests/*'])
   if (listing.status !== 0) return none('GitHub cannot be reached')
+  const oursAt = (sha, was) => {              // somebody may have put work of their own on it since
+    const r = run('gh', ['api', 'repos/{owner}/{repo}/commits/' + sha], { timeout: 30_000 })
+    try { return JSON.parse(r.stdout).commit.message.startsWith(`Chosen tests ${was}\n`) } catch { return false }
+  }
   let out = 0
   for (const line of listing.stdout.split('\n').filter(Boolean)) {
     const [sha, name] = line.trim().split(/\s+/), m = OURS.exec(name)
     if (!m) continue
     if (now() - Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5], m[6]) < DEAD_MS) out++
-    else if (run('git', ['push', `--force-with-lease=${name}:${sha}`, 'origin', '--delete', name]).status === 0) log('Cleared a killed send: ' + name.slice(11))
+    else if (oursAt(sha, name.slice(17)) && run('git', ['push', `--force-with-lease=${name}:${sha}`, 'origin', '--delete', name]).status === 0) log('Cleared a killed send: ' + name.slice(11))
   }
   if (out >= MAX_SENDS) return none(`${out} sends are out already, the most at once: wait for one`)
 

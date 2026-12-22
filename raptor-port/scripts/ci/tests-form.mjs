@@ -5,7 +5,7 @@
 
      node scripts/ci/tests-form.mjs run     (GitHub: runs the files named in the commit checked out, ends as vitest ended) */
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -35,6 +35,7 @@ export function runHere(run = spawnSync) {
   const files = message.status === 0 ? filesOf(message.stdout) : []
   // vitest with no file named runs every test there is
   if (!files.length) { console.log('No test file is named in this commit.'); return 1 }
+  rmSync(join(ROOT, REPORT), { force: true })   // one that came with the commit is not this run's
   return run('npx', vitestArgs(files), { cwd: ROOT, stdio: 'inherit' }).status ?? 1
 }
 
@@ -69,7 +70,8 @@ export function judge(report, files, conclusion) {
   if (conclusion !== 'success') why.push(`GitHub's job ended "${first(conclusion) || 'unknown'}" with no failed test in the report: an error outside a test, or the machine's own`)
   if (why.length) return { word: 'NO RESULT', lines: why, tally: 'the report is not whole' }
   const skipped = count('skipped') + count('todo')
-  return { word: 'PASSED', lines: [], tally: `${count('passed')} tests in ${files.length} files` + (skipped ? `, ${skipped} skipped` : '') }
+  const lost = results.flatMap(t => testsOf(t).filter(a => a.status !== 'passed').map(a => `skipped: ${nameOf(t)} — ${a.fullName}`))
+  return { word: 'PASSED', lines: lost, tally: `${count('passed')} tests in ${files.length} files` + (skipped ? `, ${skipped} skipped` : '') }
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {

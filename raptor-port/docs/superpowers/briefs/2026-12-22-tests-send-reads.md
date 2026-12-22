@@ -553,3 +553,84 @@ Every sentence matches the code. The full-path `cd`, `gatelock.mjs exec` and "ne
 - **Not checked:** a send killed midway, three real sends at once, GitHub's own push-protection wording (I used a stand-in), and the deliberate breaks, which I did not repeat.
 - The checkout is clean.
 
+
+## The second read — a fresh Astra (GPT-6.3 Astra, high), an exported copy of da30965ad5
+
+## Second read — changes required
+
+The redesign is sound overall. I found **two remaining code faults and one gap in the guide**. None requires another redesign.
+
+I reviewed the exported copy independently before reading the redesign and both earlier reports.
+
+### Findings, worst first
+
+**1. A previous failure can be reported as today's FAILED.**
+
+`tests-send.yml`, report upload, and `tests-form.mjs`, `judge()`.
+
+If someone deliberately stages an old `results/tests.json`, it travels with the snapshot despite being normally ignored. If installation then fails, the unconditional upload collects that old report. The sender returns **FAILED (3)** even though tests never started.
+
+I reproduced this with real Git and simulated GitHub replies. Expected 4, received 3.
+
+**Smallest fix:** Write and upload the report from GitHub's fresh temporary directory, outside the checkout. Keep uploading genuine failed-test reports.
+
+**2. Cleanup can delete a replacement branch.**
+
+`tests-send.mjs`, `send()`, old-branch cleanup.
+
+An interrupted send leaves its branch. Someone subsequently puts another commit on it. After an hour, the next send requests deletion using the **replacement commit** as its ownership check.
+
+I reproduced the deletion request with simulated replies. Normal cleanup correctly protects against this situation. Later cleanup loses that protection.
+
+**Smallest fix:** Before deleting old branches, verify the commit's generated message matches the branch identifier. Leave uncertain branches alone.
+
+The likelihood is low on this PC, but the consequence is losing another person's branch.
+
+**3. The guide's before-and-after proof is insufficient.**
+
+`tests-form.mjs`, `judge()`, and the shipping guide.
+
+I reproduced a first send where the intended test failed and another passed. On the second send, the intended test was skipped and the other passed. The verdict was PASSED, correctly counting one skipped.
+
+The two verdicts satisfy the guide without proving the fix.
+
+**Smallest fix:** Require confirmation that the originally failing test itself passed on the second send. Keep the ordinary verdict rules.
+
+[All three failing checks](C:/Users/User/AppData/Local/Temp/chosen-read-f6c5235c-2810-4ac3-bf78-a605b3b8077d/review.test.mjs)
+
+### Earlier findings
+
+| Astra | Verdict | Opus | Verdict |
+|---|---|---|---|
+| 1 | Fixed but broke later cleanup — finding 2 | 1 | Fixed |
+| 2 | Fixed | 2 | Fixed |
+| 3 | Fixed | 3 | Fixed |
+| 4 | Fixed | 4 | Fixed |
+| 5 | Fixed but another false failure remains — finding 1 | 5 | Fixed |
+| 6 | Fixed | 6 | Fixed |
+| 7 | Fixed within accepted limits | 7 | Fixed |
+| 8 | Fixed | 8 | Fixed |
+| 9 | Still possible, acceptable | 9 | Fixed |
+| 10 | Fixed but broke later cleanup — finding 2 | 10 | Fixed |
+| 11 | Fixed | 11 | Fixed but broke later cleanup — finding 2 |
+| 12 | Fixed within accepted limits | 12 | Still possible, acceptable |
+| | | 13 | Fixed |
+| | | 14 | Fixed |
+
+Two simultaneous starts can exceed three sends. One extra machine is reasonable here. I also accept the refusals concerning Windows case-only renames, old workflows, staged files, cancellation confirmation, late results and temporary Git storage.
+
+### Guide and checks
+
+The remaining instructions match the implementation, with two wording qualifications. Ignored files stay out unless explicitly staged. FAILED can identify a whole file that could not load, without naming an individual test.
+
+The PC reminder, deployment check and file-map descriptions otherwise agree. No weakened check identified.
+
+**Ran:** 18 supplied checks passed. Separate temporary Git checks covered staging, sparse files, omissions, public parent selection, hidden edits, conflicts and unchanged staging. Checkout remains clean.
+
+**Tidiness:** Keep the simpler one-machine design.
+
+**Walk:** None required. No app screen changed.
+
+**Rulings:** None this session.
+
+**Not checked:** Four supplied checks involving pushes were excluded. No live GitHub activity, cancellation or deletion. The reported real sends were supplied evidence. Guard trial count unavailable in this export.

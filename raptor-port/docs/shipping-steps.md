@@ -188,7 +188,8 @@ lands on the short form, which names the section here. The rulings behind each l
   output. `--dry-run` shows the list and sends nothing. Read the last line: `PASSED` (exit 0), `FAILED` (3, each test named),
   `WRONG COMMAND` (2, nothing sent) or `NO RESULT` (4). Exit 1, or no such line, is also no result. No result is neither
   a pass nor a failed test: send again, or use the PC. A before-and-after proof is two sends: the first must say `FAILED`
-  and name the test you mean, the second `PASSED`. A test about Windows stays on the PC. One file is a light job there. A
+  and name the test you mean, the second `PASSED`
+  without listing it as skipped. A test about Windows stays on the PC. One file is a light job there. A
   send never replaces the pull request's own run. For a needed local run use
   `node scripts/gatelock.mjs exec "<branch> — <what>" -- <command>` (D976). `run` runs the whole gate set.
   They take the old lock, blocking new starts, then wait for all browsers and light jobs to finish. They keep
