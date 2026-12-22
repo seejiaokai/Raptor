@@ -81,6 +81,15 @@ Designed blind by a fresh Opus (high): `../superpowers/briefs/2026-12-22-intime-
 | 7 | `FL 240:0900` is read 02:40, `FL 240.500 IN TIME 0900` 05:00 | Astra, scenario 3 | reproduced; the first is as on `main`, a colon run into the figures; the second is no real height, and reads 09:00 since find 6's fix | the first walked as RECORD |
 | 8 | A tap on a changed In-time line in the changes window may find no place to go on View-only Sched's working draft (the block there carries no address) | Astra, scenario 1 | not reproduced; older than this job if real | walked; if real, filed |
 
+## The walk's finds
+
+**Walker 2 (Opus, high; 15 to 28; 110 min, 566,092 tokens):** desktop 14 of 14, phone 13 of 13; 13 PASS, 25 failing on one line, one more fault under 28; no page or console error. Its report whole: `D:/raptor-work/527/walks/w2/report.md`.
+
+| # | Find | By | The host's reading | Disposition |
+|---|---|---|---|---|
+| 9 | Two lines put into one box (Shift+Enter, or a paste) are glued: `500 FT` and `FL 240 IN TIME 0900` are saved `05:00 FTFL 02:40 IN TIME 09:00`, in at 05:00; `FL 240` and `0900 IN TIME` lose the 09:00 | walker 2, 28 | right by the code: `textedit.ts` reads the box by `textContent`, which drops the break; an ordinary pair is glued too, so it is older, but it breaks D4315 | a failing test, then the fix: a break is a space (`D:/raptor-work/527/fix2.mjs`); the host's own repeat owed (`D:/raptor-work/527/walks/host/two-lines.mjs`) |
+| 10 | A flying wave made SC, its R and B empty: crew rest still reads its old in-time line, OIL does not | walker 2, 25 | right by the code (`events.ts seatIntime` falls through to the typed lines); against D2064 and `engine-rules.md` ("a standalone wave reads no reporting line"); the same with an ordinary line, so not this job's | filed [SC-OLD-INTIME-LINE] |
+
 ## The sizing (the order's §7.0)
 
 1. **Type:** A (a rule inside one shared calculation), D (drawn in several places), G (published days, Undo, a reload).
