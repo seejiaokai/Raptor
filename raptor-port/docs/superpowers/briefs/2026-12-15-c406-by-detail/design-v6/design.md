@@ -288,7 +288,7 @@ way (§7); only the grouping opens the two values and pairs their lines:
    order line: two lines deleted at the top and two typed at the foot are 4 **[step 1, chat 510]**.
 6. **[step 1, chat 510]** Where a line reads the same in the same place on both days, that copy is the one that stood. Only the
    naming moves, never the number.
-7. **[D4313, 22 Dec 26]** A line is known again wherever it now sits. Once lines that read exactly the same are matched, a line whose words are the same but for its clock times is the same line; then an in-time line, where just
+7. **[D4313, 22 Dec 26]** A line is known again wherever it now sits. Once lines that read exactly the same are matched, a line whose words are the same but for its clock times is the same line (an altitude, typed with FT, FL or A as A200, is no clock time: D4314); then an in-time line, where just
    one line on each day is left naming that formation. Such a line can stand in a new order, and its change counts 1: `[VL 06:00, RU 07:00, ST]` → `[ST, VL 06:10, RU 06:50]` = 3; `[VL 06:00, RU 07:00, ST]` → `[ST, BM 06:10, HK 06:50]` = 4.
 8. **[step 1, chat 510]** The day's written notes follow steps 1 to 6: a changed note is its "what", a note added or removed
    counts 1. What is left pairs a note with the same hidden id first; the id only chooses the wording.
