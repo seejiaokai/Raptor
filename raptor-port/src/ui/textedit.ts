@@ -199,8 +199,9 @@ if (typeof document !== 'undefined') {
    therefore stopped here, the box left, and the same click sent again to the same place from inside this listener, so the
    control acts on the page as it was pressed, before anything is redrawn. On the window, or a listener ahead of this one
    would hear the click twice; a copy of the event, never `.click()`, whose `detail` of 0 reads as a press of the keys.
-   Left alone: Undo and Redo, which leave the box their own way (`data-own-leave`, topstate.ts offCaret), and the Blue or
-   Red question, which keeps the caret (`data-role-ui`, mission-role-offer.ts).
+   Left alone: Undo and Redo, which leave the box their own way (`data-own-leave`, topstate.ts offCaret); the bell,
+   whose list opens over the typing and touches none of it (the same mark; D4258); the Blue or Red question, which keeps
+   the caret (`data-role-ui`, mission-role-offer.ts).
    A handler may count on the box being saved. It must name what it acts on by something a save cannot move. */
 const CONTROL = 'button,[role="button"],[role="menuitem"]'
 const boxToLeave = (t: any): HTMLElement | null => {

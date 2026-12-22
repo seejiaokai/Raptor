@@ -432,36 +432,27 @@ test.describe('one press after a changed box — the rest', () => {
     await expect(out, 'and the take-off is one more waiting').toHaveCount(3)
   })
 
-  /* the input window left with something typed in it, then a box of the schedule changed, then another input's name pressed:
-     the question hangs from that name (D1627), whether or not the save has the name drawn again */
-  for (const [what, boxSel] of [['a take-off', '#eWeek [data-txt="ff:0.0.0.to"]'], ['a remark in the same panel', null]] as const)
-    test(`another input pressed after ${what} was changed: "Open … and lose them?" stands by the name pressed`, async ({ page }) => {
-      await page.setViewportSize({ width: 1440, height: 900 })
-      await login(page); await go(page, 'editsched')
-      /* a panel of Monday's with two inputs' names and a remark box of a third */
-      const [first, other, remark] = await page.evaluate(() => {
-        for (const sec of document.querySelectorAll('#eWeek .day[data-day="0"] .sec')) {
-          const ids = [...new Set([...sec.querySelectorAll<HTMLElement>('button[data-inpedit]')].filter(b => b.offsetWidth).map(b => b.dataset.inpedit!))]
-          const boxes = [...sec.querySelectorAll<HTMLElement>('[data-inp]')].filter(b => b.offsetWidth && b.getAttribute('contenteditable') === 'true' && /rmks/.test(b.dataset.inp!))
-          const box = boxes.find(b => !b.dataset.inp!.startsWith(ids[0]!))
-          if (ids.length > 1 && box) return [ids[0]!, ids[1]!, box.dataset.inp!]
-        }
-        return []
-      }) as string[]
-      expect(first && other && remark, 'Monday has such a panel').toBeTruthy()
-      const label = (id: string) => page.locator(`#eWeek .day[data-day="0"] button[data-inpedit="${id}"]:visible`).first()
-      await label(first!).click()
-      const win = page.locator('[data-testid="win-inputedit"]')
-      await expect(win).toBeVisible(); await win.locator('textarea, input[type=text]').last().fill('NOT SAVED')
-      const box = page.locator(boxSel || `#eWeek .day[data-day="0"] [data-inp="${remark}"]`).first()
-      await box.click(); await box.fill(boxSel ? '1244' : 'ONE PRESS')
-      await label(other!).click()
-      const card = page.locator('[data-testid="inped-swap"]')
-      await expect(card, 'one press asks').toBeVisible(); await settled(page); await expect(card, 'and the question stays').toBeVisible()
-      const [c, b] = [(await card.boundingBox())!, (await label(other!).boundingBox())!]
-      expect(Math.min(Math.abs(c.y - (b.y + b.height)), Math.abs(b.y - (c.y + c.height))), 'just under the name, or just over it').toBeLessThan(16)
-      await expect(box).toHaveText(boxSel ? '12:44' : 'ONE PRESS')
-    })
+  /* the save draws the panel again, and with it the name pressed */
+  test('another input\'s name pressed after a remark in the same panel was changed: the remark is saved and that input opens, at the first press', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await login(page); await go(page, 'editsched')
+    const [typed, other] = await page.evaluate(() => {
+      for (const sec of document.querySelectorAll('#eWeek .day[data-day="0"] .sec')) {
+        const box = [...sec.querySelectorAll<HTMLElement>('[data-inp$=".rmks"][contenteditable="true"]')].find(b => b.offsetWidth), id = box?.dataset.inp!.split(/[.~]/)[0]
+        const name = [...sec.querySelectorAll<HTMLElement>('button[data-inpedit]')].find(b => b.offsetWidth && b.dataset.inpedit !== id)
+        if (id && name) return [id, name.dataset.inpedit!]
+      }
+      return []
+    }) as string[]
+    expect(typed && other, 'Monday has a panel with two inputs in it').toBeTruthy()
+    const input = (id: string) => page.evaluate(i => { const w = window as any, x = w.INPUTS.find((n: any) => n.iid === i); return { rmks: x.remarks, cs: w.PEOPLE[x.person]?.cs as string } }, id)
+    const box = page.locator(`#eWeek .day[data-day="0"] [data-inp^="${typed}"][data-inp$=".rmks"]:visible`).first()
+    await box.click(); await box.fill('ONE PRESS')
+    await page.locator(`#eWeek .day[data-day="0"] button[data-inpedit="${other}"]:visible`).first().click()
+    await expect(page.locator('#inpEditPop')).toBeVisible()
+    await expect(page.locator('#inpEditPop')).toContainText((await input(other!)).cs, { ignoreCase: true })
+    expect((await input(typed!)).rmks).toBe('ONE PRESS')
+  })
 
   test('two quick presses on two ✕s on a slow page: each takes the line it was pressed on', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })

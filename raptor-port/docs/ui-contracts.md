@@ -1015,8 +1015,9 @@ or the board and any `button`, `role="button"` or `role="menuitem"` on the page,
 - the click is stopped on the window, the box left (it saves), and a copy of the same click sent to the same place from
   inside that listener. React draws between two listeners but never while a script runs, so the control acts on the page
   as it was pressed. Never `.click()`: its `detail` of 0 reads as the keyboard.
-- Left alone: Undo and Redo (`data-own-leave`; `topstate.ts offCaret` leaves the box) and the Blue or Red question
-  (`data-role-ui`), which keeps the caret.
+- Left alone: Undo and Redo (`data-own-leave`; `topstate.ts offCaret` leaves the box), the bell (the same mark:
+  its list opens over the typing and touches none of it, D4258) and the Blue or Red question (`data-role-ui`), which keeps the
+  caret.
 **What a handler may count on:** the box is saved, and the page is not yet redrawn. So it names what it acts on by
 something a save cannot move: a row's place among what is drawn (an In-time line's ✕ and its block), a key, an id; never a
 number read before the box was left. What opens by its button (`board.ts popMenu`, `interactions.ts openStoresMenu`) looks
