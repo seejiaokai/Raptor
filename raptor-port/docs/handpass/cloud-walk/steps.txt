@@ -1,0 +1,971 @@
+######## e01d
+=== E-01 desktop v3 2026-12-22T22:34:44.971Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:34:48.277Z
+  unrelated write 6 Jul: {"u":"on Undo — a change to the schedule","r":"off Redo"} saved
+  (scrolled to #inpEditSave over: offscreen )
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:21 GMT+0800 (GMT+08:00) counts 2 Ranger Appointment Jul 16
+1 windows on Inputs: win-days:412@132,96,880,602  win-inputsset:410@1024,96,400,499
+1 after going back to Edit Schedule: win-days:411@132,96,880,602
+  Calendar dragged win-days:411@560,276,880,602
+2 availwin:412@1212,96,212,540  win-days:410@560,276,880,602 keys SPAN#.oilcount"40" in:page
+3 chgwin:413@1044,96,380,560  availwin:412@1212,96,212,540  win-days:410@560,276,880,602
+5 boxes {"chgwin":[884,186,380,560],"availwin":[1212,96,212,540],"win-days":[560,276,880,602]} a point in all three [1238,456] meets chgwin
+6 undo before {"u":"on Undo — a change to the schedule","r":"off Redo"} remark cell {"x":490.828125,"y":414.2265625,"l":426.65625,"t":407.40625,"w":128.34375,"h":13.640625,"met":true,"over":"ntx txed"}
+  saved diff ["13-07-2026#0: [j\",\"rid\":\"rs130720260x14\"},{\"prog\":\"STAFF MTG @ HQ\",\"str\":\"0930\",\"end\":\"1100\",\"who\":\"vegas\",\"rid\":\"rs130720260x15\",\"more\":[\"allava] -> [j\",\"rid\":\"rs130720260x14\",\"rmks\":\"ground remark one\"},{\"prog\":\"STAFF MTG @ HQ\",\"str\":\"0930\",\"end\":\"1100\",\"who\":\"vegas\",\"rid\":\"rs13]"] undo {"u":"on Undo — a detail on the schedule","r":"off Redo"} keys body windows ["chgwin","availwin","win-days"]
+  the next Escape with only the three movable windows:
+  ESC 10-esc-after-remark gone=[chgwin] left=[availwin,win-days] keys=BUTTON#histBtn.abtn chgbtn"Changes" in:page
+  (wheel over the page) windows ["chgwin","availwin","win-days"]
+4 chgwin:413@1044,96,380,560  availwin:412@1212,96,212,540  win-days:410@560,276,880,602  dayPop:460@0,58,1440,842 the shared point meets dayPop window middle dayPop
+  ESC 12-esc1 gone=[dayPop] left=[chgwin,availwin,win-days] keys=BUTTON#.dinfobtn"i" in:page
+  ESC 12-esc2 gone=[chgwin] left=[availwin,win-days] keys=BUTTON#.dinfobtn"i" in:page
+  ESC 12-esc3 gone=[availwin] left=[win-days] keys=BUTTON#.dinfobtn"i" in:page
+  ESC 12-esc4 gone=[win-days] left=[] keys=BUTTON#.dinfobtn"i" in:page
+  after: undo {"u":"on Undo — a detail on the schedule","r":"off Redo"} diff since remark []
+8 details ["dayPop"]
+  the clock pressed while the details are up: chgwin:411@1044,96,380,560
+  count chgwin:410@1044,96,380,560  availwin:412@1212,96,212,540
+  gone to Inputs with them up: 
+  NOT DRAWN [data-w1=cal]
+  back: win-days:411@560,276,880,602
+  ESC 16-esc1 gone=[win-days] left=[] keys=A#.on"Edit Schedule" in:page
+  ESC 16-esc2 gone=[] left=[] keys=A#.on"Edit Schedule" in:page
+  ESC 16-esc3 gone=[] left=[] keys=A#.on"Edit Schedule" in:page
+  ESC 16-esc4 gone=[] left=[] keys=A#.on"Edit Schedule" in:page
+  ESC 16-esc5 gone=[] left=[] keys=A#.on"Edit Schedule" in:page
+  saved unchanged: [] {"u":"on Undo — a detail on the schedule","r":"off Redo"}
+SAVED undo once, against before the remark: [] {"u":"on Undo — a change to the schedule","r":"on Redo — a detail on the schedule"} note Undid: a detail on the schedule
+  redo, against saved: [] {"u":"on Undo — a detail on the schedule","r":"off Redo"}
+  reload, against saved: []
+  remark on screen: ground remark one errors 0
+(59 s)
+######## e01r
+=== E-01 step 9 desktop v1 (twelve raises) 2026-12-22T22:34:44.969Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:34:48.252Z
+  unrelated write 6 Jul: {"u":"on Undo — a change to the schedule","r":"off Redo"} saved
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:11 GMT+0800 (GMT+08:00) counts 1 Ranger Appointment Jul 16
+{"chgwin":[844,216,380,560],"availwin":[1152,156,212,540],"win-days":[560,276,880,602]}
+point in all three [1188,486] meets availwin
+15 raises: ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+chgwin:413@844,216,380,560  availwin:410@1152,156,212,540  win-days:412@560,276,880,602
+most at once (Calendar, ALL AVAIL, Changes, details, bell): chgwin:413@844,216,380,560  availwin:410@1152,156,212,540  win-days:412@560,276,880,602  bell-list:500@782,51,348,103
+  (the bell closed the details window)
+  ESC  gone=[bell-list] left=[chgwin,availwin,win-days] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+  ESC  gone=[chgwin] left=[availwin,win-days] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+  ESC  gone=[win-days] left=[availwin] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+  ESC  gone=[availwin] left=[] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+  ESC  gone=[] left=[] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+  ESC  gone=[] left=[] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+errors 0
+(29 s)
+######## e01o
+=== E-01 step 8 desktop v1 (the reverse order) 2026-12-22T22:36:10.544Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:36:13.782Z
+  unrelated write 6 Jul: {"u":"on Undo — a change to the schedule","r":"off Redo"} saved
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:11 GMT+0800 (GMT+08:00) counts 1 Ranger Appointment Jul 16
+details win-days:411@560,276,880,602  dayPop:460@0,58,1440,842
+the clock chgwin:412@1044,96,380,560  win-days:410@560,276,880,602
+count chgwin:412@1044,96,380,560  availwin:413@1212,96,212,540  win-days:410@560,276,880,602
+meets availwin
+the Calendar (the oldest) pressed at its title: meets floatwin chgwin:410@844,216,380,560  availwin:412@1152,156,212,540  win-days:413@560,276,880,602
+details again chgwin:410@844,216,380,560  availwin:412@1152,156,212,540  win-days:413@560,276,880,602  dayPop:460@0,58,1440,842 meets dayPop
+  ESC 05-esc1 gone=[dayPop] left=[chgwin,availwin,win-days] keys=BUTTON#.dinfobtn"i" in:page
+  ESC 05-esc2 gone=[win-days] left=[chgwin,availwin] keys=BUTTON#.dinfobtn"i" in:page
+  ESC 05-esc3 gone=[availwin] left=[chgwin] keys=BUTTON#.dinfobtn"i" in:page
+  ESC 05-esc4 gone=[chgwin] left=[] keys=BUTTON#.dinfobtn"i" in:page
+  ESC 05-esc5 gone=[] left=[] keys=BUTTON#.dinfobtn"i" in:page
+saved unchanged [] {"u":"on Undo — a change to the schedule","r":"off Redo"} names [] errors 0
+(29 s)
+######## e01p
+=== E-01 phone v1 2026-12-22T22:36:10.566Z
+browser WebKit 26.5 · 2026-12-22T22:36:13.736Z
+  (scrolled to #eWeek .day[data-day="0"] .dt.sb-open over: offscreen )
+  unrelated write 6 Jul: {"u":"on Undo — a change to the schedule","r":"off Redo"} saved
+  (scrolled to #eWeek .day[data-day="0"] .dt.sb-open over: offscreen )
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:16 GMT+0800 (GMT+08:00) counts 1 Ranger Appointment Jul 16
+1 on Inputs win-days:412@6,54,390,814  win-inputsset:410@12,170,378,534
+1 back on Edit Schedule win-days:411@6,54,390,814
+  count {"x":217.890625,"y":488.5,"l":207,"t":482,"w":21.78125,"h":13,"met":false,"over":"days-step c-day"}
+  COVERED #eWeek .day[data-day="0"] [data-oilsent] by days-step c-day
+2 win-days:411@6,54,390,814
+3 chgwin:412@12,320,378,542  win-days:410@6,54,390,814
+  what shows of ALL AVAIL: {"n":0}
+  what shows of Calendar: {"n":646,"first":[16,58,"plain"]}
+  tapped it at 16,58,plain: point now meets floatwin chgwin:410@12,320,378,542  win-days:412@6,54,390,814
+  what shows of Changes now: {"n":0}
+4 the i button {"x":177.484375,"y":184,"l":169.484375,"t":176,"w":16,"h":16,"met":false,"over":"days-head"}
+  COVERED #eWeek .day[data-day="0"] .dinfobtn by days-head
+   chgwin:410@12,320,378,542  win-days:412@6,54,390,814 middle meets floatwin
+   chgwin:410@12,320,378,542  win-days:412@6,54,390,814
+  ✕ 1 chgwin:411@12,320,378,542
+  ✕ 2 none
+6 remark cell with ALL AVAIL up {"x":321.5,"y":472.5234375,"l":283,"t":467,"w":77,"h":11.046875,"met":false,"over":"rpuck"}
+  COVERED #eWeek .day[data-day="0"] [data-txt="ap:0.0.rmks"] by rpuck
+  saved [] {"u":"on Undo — a change to the schedule","r":"off Redo"} ["availwin"]
+  undo → before? ["13-07-2026#0: [15\",\"rid\":\"rs130720260x0\",\"who\":\"allavail\"},{\"prog\":\"MET + NOTAM BRIEF\",\"str\":\"0815\",\"end\":\"0830\",\"who\":\"nact\",\"rid\":\"rs130720260x] -> [15\",\"rid\":\"rs130720260x0\"},{\"prog\":\"MET + NOTAM BRIEF\",\"str\":\"0815\",\"end\":\"0830\",\"who\":\"nact\",\"rid\":\"rs130720260x1\"},{\"prog\":\"FLIG]"]
+  redo → saved? [] errors 0
+(37 s)
+######## e01q
+=== E-01 phone v2 (ALL AVAIL, Changes, details) 2026-12-22T22:37:06.573Z
+browser WebKit 26.5 · 2026-12-22T22:37:09.763Z
+  (scrolled to #eWeek .day[data-day="0"] .dt.sb-open over: offscreen )
+  unrelated write 6 Jul: {"u":"on Undo — a change to the schedule","r":"off Redo"} saved
+  (scrolled to #eWeek .day[data-day="0"] .dt.sb-open over: offscreen )
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:16 GMT+0800 (GMT+08:00) counts 1 Ranger Appointment Jul 16
+2 availwin:411@12,320,378,542
+3 chgwin:412@12,320,378,542  availwin:410@12,320,378,542
+  shows of ALL AVAIL {"n":0,"first":null}
+  shows of Changes {"n":2340,"first":[22,324,"plain"]}
+  tapped [22,324,"plain"] chgwin:412@12,320,378,542  availwin:410@12,320,378,542 meets chgwin
+4 i {"x":177.484375,"y":184,"l":169.484375,"t":176,"w":16,"h":16,"met":true,"over":"dinfobtn"}
+   chgwin:412@12,320,378,542  availwin:410@12,320,378,542  dayPop:460@0,49,402,825 meets dayPop low down dayPop
+  Close tapped: chgwin:412@12,320,378,542  availwin:410@12,320,378,542
+  ✕ .chgwin .win-x availwin:411@12,320,378,542
+  ✕ .availwin .win-x none
+6 remark cell with ALL AVAIL up {"x":321.5,"y":205.5234375,"l":283,"t":200,"w":77,"h":11.046875,"met":true,"over":"ntx txed"} availwin:411@12,320,378,542
+  saved ["13-07-2026#0: [20260x0\",\"who\":\"allavail\"},{\"prog\":\"MET + NOTAM BRIEF\",\"str\":\"0815\",\"end\":\"0830\",\"who\":\"nact\",\"rid\":\"rs130720260x1\"},{\"prog\":\"FLIG] -> [20260x0\",\"who\":\"allavail\",\"rmks\":\"phone remark\"},{\"prog\":\"MET + NOTAM BRIEF\",\"str\":\"0815\",\"end\":\"0830\",\"who\":\"nact\",\"rid\":\"rs13072]"] {"u":"on Undo — a detail on the schedule","r":"off Redo"} ["availwin"]
+  undo → as before? []
+  redo → as saved? [] errors 0
+(35 s)
+######## e02a
+=== E-02 steps 1, 2, 4, 5 desktop v1 2026-12-22T22:38:33.027Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:38:36.375Z
+  unrelated write 6 Jul: {"u":"on Undo — a change to the schedule","r":"off Redo"} saved
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:09 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+-- 1
+  no ⋯ on the board at 1440 wide: window narrowed to 1000
+  ⋯ now null
+  NOT DRAWN #sbMore
+   chgwin:411@604,153,380,560  schedBoard:400@0,0,1000,900
+  bell pressed: chgwin:411@604,153,380,560  schedBoard:400@0,0,1000,900  bell-list:500@477,140,348,103
+  (the ⋯ menu closed by itself when the bell was pressed)
+  ESC 04-esc1 gone=[bell-list] left=[chgwin,schedBoard] keys=BUTTON#sbBell.bellbtn"Notifications" in:schedBoard
+  ESC 04-esc2 gone=[chgwin] left=[schedBoard] keys=BUTTON#sbBell.bellbtn"Notifications" in:schedBoard
+  ESC 04-esc3 gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+  ESC 04-esc4 gone=[] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+  ESC 04-esc5 gone=[] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+  NOT DRAWN #sbMore
+  bell by the keys: chgwin:411@604,153,380,560  schedBoard:400@0,0,1000,900  bell-list:500@477,140,348,103
+  ESC  gone=[bell-list] left=[chgwin,schedBoard] keys=BUTTON#sbBell.bellbtn"Notifications" in:schedBoard
+  ESC  gone=[chgwin] left=[schedBoard] keys=BUTTON#sbBell.bellbtn"Notifications" in:schedBoard
+  ESC  gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+  ESC  gone=[] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+  ESC  gone=[] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+-- 2
+  picked {"picked":1,"strip":"Planning Programme · SODB✕"}
+   schedBoard:400@0,0,1440,900  wavemenu:480@1045,464,250,189 {"picked":1,"strip":"Planning Programme · SODB✕"}
+  ESC 08-esc1 gone=[wavemenu] left=[schedBoard] keys=BUTTON#.mbtn add"+ Block" in:schedBoard
+   picked {"picked":1,"strip":"Planning Programme · SODB✕"}
+  ESC 08-esc2 gone=[] left=[schedBoard] keys=BUTTON#.mbtn add"+ Block" in:schedBoard
+   picked {"picked":0,"strip":""}
+  ESC 08-esc3 gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+   picked {"picked":0,"strip":""}
+  ESC  gone=[wavemenu] left=[schedBoard] keys=BUTTON#.mbtn add"+ Block" in:schedBoard
+  seat after the menu {"picked":1,"strip":"Planning Programme · SODB✕"}
+  ESC  gone=[] left=[schedBoard] keys=body
+   picked {"picked":0,"strip":""}
+  ESC  gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+  ESC  gone=[] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+-- 4
+   cxPop:460@0,0,1440,900  schedBoard:400@0,0,1440,900 keys INPUT#cxReason."Reason for cancellation" in:cxPop
+  Shift+Tab to the bell: never reached in 40; keys BUTTON#."OPS" in:cxPop
+  bell focused by the script: keys BUTTON#sbBell.bellbtn"Notifications" (COVERED) in:schedBoard
+  Enter: cxPop:460@0,0,1440,900  schedBoard:400@0,0,1440,900  bell-list:500@917,101,348,103 cx ["cxPop","schedBoard","bell-list"]
+  ESC 12-esc1 gone=[bell-list] left=[cxPop,schedBoard] keys=BUTTON#sbBell.bellbtn"Notifications" (COVERED) in:schedBoard
+  ESC 12-esc2 gone=[cxPop] left=[schedBoard] keys=BUTTON#sbBell.bellbtn"Notifications" in:schedBoard
+  ESC 12-esc3 gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+-- 5
+  Enter held 1 s on + Block: schedBoard:400@0,0,1440,900  wavemenu:480@1045,464,250,189 saved diff []
+  let go: schedBoard:400@0,0,1440,900  wavemenu:480@1045,464,250,189 diff []
+  a second long hold on the open menu: schedBoard:400@0,0,1440,900  wavemenu:480@1045,464,250,189 diffs 2 ["13-07-2026: [] -> [{\"v\":2,\"am\":1}]","13-07-2026#1: [] -> [{\"d\":{\"dow\":\"Tuesday\",\"dt\":\"Jul 14\",\"wc\":\"4 X 4 X 0\",\"notes\":[{\"t\":\"ORDERS: FLYING ORDERS SECTION 3\",\"rid\":\"rs130720261xw\"}],\"allh]"] {"u":"on Undo — a change to the schedule","r":"off Redo"}
+errors 0
+(51 s)
+######## e02b
+=== E-02 step 3 desktop v1 (the times) 2026-12-22T22:38:33.034Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:38:36.436Z
+  unrelated write 6 Jul: {"u":"on Undo — a change to the schedule","r":"off Redo"} saved
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:09 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+before: take-off 08:40|
+before: landing 10:05|
+before: brief |06:20
+before: duty start 05:30|
+take-off: was 08:40|, typed 08:55|
+  ESC 02-esc1 gone=[] left=[schedBoard] keys=body
+   box now 08:40| saved [] {"u":"on Undo — a change to the schedule","r":"off Redo"}
+  ESC 03-esc2 gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+landing: was 10:05|, typed 10:20|
+  ESC  gone=[] left=[schedBoard] keys=body
+   box now 10:05| saved [] {"u":"on Undo — a change to the schedule","r":"off Redo"}
+  ESC  gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+brief: was |06:20, typed 06:10|06:20
+  ESC  gone=[] left=[schedBoard] keys=body
+   box now |06:20 saved [] {"u":"on Undo — a change to the schedule","r":"off Redo"}
+  ESC  gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+duty start: was 05:30|, typed 05:15|
+  ESC  gone=[] left=[schedBoard] keys=body
+   box now 05:30| saved [] {"u":"on Undo — a change to the schedule","r":"off Redo"}
+  ESC  gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+take-off with Enter: box 08:55| ["13-07-2026: [] -> [{\"v\":2,\"am\":1}]","13-07-2026#1: [] -> [{\"d\":{\"dow\":\"Tuesday\",\"dt\":\"Jul 14\",\"wc\":\"4 X 4 X 0\",\"notes\":[{\"t\":\"ORDERS: FLYING ORDERS SECTION 3\",\"rid\":\"rs130720261xw\"}],\"allh]"] {"u":"on Undo — a take-off time","r":"off Redo"}
+  ESC  gone=[] left=[schedBoard] keys=body
+   after Escape: saved the same? []
+landing with Enter: box 10:20| ["13-07-2026#1: [M\",\"to\":\"08:55\",\"ld\":\"10:05\",\"aircraft\":[{\"p\":\"nact\",\"w\":\"glass\",\"area\":\"EAST\",\"rmks\":\"1B: BFM-3\",\"opts\":{\"tk2\":true,\"tpod\":true,\"] -> [M\",\"to\":\"08:55\",\"ld\":\"10:20\",\"aircraft\":[{\"p\":\"nact\",\"w\":\"glass\",\"area\":\"EAST\",\"rmks\":\"1B: BFM-3\",\"opts\":{\"tk2\":true,\"tpod\":true,\"]"] {"u":"on Undo — a landing time","r":"off Redo"}
+  ESC  gone=[] left=[schedBoard] keys=body
+   after Escape: saved the same? []
+brief with Enter: box 06:10|06:35 ["13-07-2026#1: [\"}],\"rid\":\"rs130720261x3\"},{\"cs\":\"RU\",\"msn\":\"BFM\",\"to\":\"09:40\",\"ld\":\"11:05\",\"aircraft\":[{\"p\":\"slipway\",\"w\":\"divot\",\"area\":\"EAST\",\"] -> [\"}],\"rid\":\"rs130720261x3\",\"br\":\"06:10\"},{\"cs\":\"RU\",\"msn\":\"BFM\",\"to\":\"09:40\",\"ld\":\"11:05\",\"aircraft\":[{\"p\":\"slipway\",\"w\":\"divot\",\"a]"] {"u":"on Undo — a brief time","r":"off Redo"}
+  ESC 05-esc gone=[] left=[schedBoard] keys=body
+   after Escape: saved the same? []
+duty start with Enter: box 05:15| ["13-07-2026#1: [O\",\"id\":\"boosh\",\"str\":\"0530\",\"end\":\"1200\",\"rid\":\"rs130720261xm\"},{\"role\":\"SXO\",\"id\":\"snap\",\"str\":\"0500\",\"end\":\"1200\",\"rid\":\"rs1307] -> [O\",\"id\":\"boosh\",\"str\":\"05:15\",\"end\":\"1200\",\"rid\":\"rs130720261xm\"},{\"role\":\"SXO\",\"id\":\"snap\",\"str\":\"0500\",\"end\":\"1200\",\"rid\":\"rs130]"] {"u":"on Undo — a start time","r":"off Redo"}
+  ESC  gone=[] left=[schedBoard] keys=body
+   after Escape: saved the same? []
+  NOT DRAWN #eWeek .day[data-day="1"] .dt.sb-open
+Undo ×4: as before? ["13-07-2026: [] -> [{\"v\":2,\"am\":1}]","13-07-2026#1: [] -> [{\"d\":{\"dow\":\"Tuesday\",\"dt\":\"Jul 14\",\"wc\":\"4 X 4 X 0\",\"notes\":[{\"t\":\"ORDERS: FLYING ORDERS SECTION 3\",\"rid\":\"rs130720261xw\"}],\"allh]"] {"u":"on Undo — a change to the schedule","r":"on Redo — a take-off time"}
+  take-off 08:40|
+  landing 10:05|
+  brief |06:20
+  duty start 05:30|
+Redo ×4: as saved? [] {"u":"on Undo — a start time","r":"off Redo"}
+reload: as saved? [] errors 0
+(42 s)
+######## e02c
+=== E-02 second tries desktop v1: Escape after a saved time; the held Enter 2026-12-22T22:39:53.342Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:39:53.583Z
+  unrelated write 6 Jul: {"u":"on Undo — a change to the schedule","r":"off Redo"} saved
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:08 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+take-off, 0.7 s later: keys after Enter ff:1.0.0.to=0855 {"u":"on Undo — a take-off time","r":"off Redo"} note null
+  ESC 01-to-esc1 gone=[] left=[schedBoard] keys=body
+   keys BODY
+  ESC 01-to-esc2 gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+   keys SPAN
+landing, 3 s later: keys after Enter ff:1.0.0.ld=1020 {"u":"on Undo — a landing time","r":"off Redo"} note null
+  ESC 01-ld-esc1 gone=[] left=[schedBoard] keys=body
+   keys BODY
+  ESC 01-ld-esc2 gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+   keys SPAN
+duty start, at once: keys after Enter dr:1.0.0.str=0515 {"u":"on Undo — a start time","r":"off Redo"} note null
+  ESC 01-str-esc1 gone=[] left=[schedBoard] keys=body
+   keys BODY
+  ESC 01-str-esc2 gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+   keys SPAN
+saved, then a click on the bare board: keys BODY
+  ESC  gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+held: menu true keys BUTTON#.wm"Standard3 roles" in:wavemenu blocks 2 ADD A DUTY BLOCK / Standard3 roles / SC Shift4 roles · SC desk / AVALON4 roles · AVALON desk / Empty block
+  just pressed, not let go: menu false blocks 3
+  held 1 s: menu true blocks 3 keys BUTTON#.wm"Standard3 roles" in:wavemenu
+  let go: menu true blocks 3 {"u":"on Undo — a change to the schedule","r":"off Redo"}
+  ESC  gone=[wavemenu] left=[schedBoard] keys=BUTTON#.mbtn add"+ Block" in:schedBoard
+  Undo once: blocks 2
+  Redo once: blocks 3
+⋯ at 900 wide false
+⋯ at 760 wide true
+   chgwin:411@364,96,380,560  schedBoard:400@0,0,760,900  sbMoreMenu:30@90,74,176,124
+  bell by the keys chgwin:411@364,96,380,560  schedBoard:400@0,0,760,900  bell-list:500@8,42,744,103
+  ESC  gone=[bell-list] left=[chgwin,schedBoard] keys=BUTTON#sbBell.bellbtn"Notifications" in:schedBoard
+  ESC  gone=[chgwin] left=[schedBoard] keys=BUTTON#sbBell.bellbtn"Notifications" in:schedBoard
+  ESC  gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+  ESC  gone=[] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+  ESC  gone=[] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+errors 0
+(42 s)
+######## e02p
+=== E-02 phone v1 (what is in front, the taps) 2026-12-22T22:38:33.025Z
+browser WebKit 26.5 · 2026-12-22T22:38:36.252Z
+  (scrolled to #eWeek .day[data-day="0"] .dt.sb-open over: offscreen )
+  unrelated write 6 Jul: {"u":"on Undo — a change to the schedule","r":"off Redo"} saved
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:13 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+1 Changes chgwin:411@12,320,378,542  schedBoard:400@0,0,402,874
+  ⋯ chgwin:411@12,320,378,542  schedBoard:400@0,0,402,874  sbMoreMenu:30@90,74,176,124 menu in front
+  bell chgwin:411@12,320,378,542  schedBoard:400@0,0,402,874  bell-list:500@8,42,386,104 list in front ⋯ still drawn false
+  bell tapped again chgwin:411@12,320,378,542  schedBoard:400@0,0,402,874
+  ✕ of Changes schedBoard:400@0,0,402,874
+2 menu schedBoard:400@0,0,402,874  wavemenu:480@144,488,250,193 first pick in front
+  a tap outside schedBoard:400@0,0,402,874 saved []
+  seat: picker in front
+  its ✕: saved []
+3 take-off box {"x":337,"y":473.71875,"l":314,"t":460.71875,"w":46,"h":26,"met":false,"over":"rcols"}
+  COVERED #sbBoard [data-bfld$=".to"] by rcols
+  was 08:40 now 08:40 [] {"u":"on Undo — a change to the schedule","r":"off Redo"}
+  Undo []
+  wheelTo: none #sbBoard [data-lcx]
+  NOT DRAWN #sbBoard [data-lcx]
+4  schedBoard:400@0,0,402,874 reason box null bell in front
+  bell over it schedBoard:400@0,0,402,874  bell-list:500@8,42,386,104
+  NOT DRAWN #cxClose
+  ✕ schedBoard:400@0,0,402,874  bell-list:500@8,42,386,104
+  Done none errors 0
+(37 s)
+######## e02q
+=== E-02 phone v2 (times and the reason box) 2026-12-22T22:41:08.721Z
+browser WebKit 26.5 · 2026-12-22T22:41:11.916Z
+  (scrolled to #eWeek .day[data-day="0"] .dt.sb-open over: offscreen )
+  unrelated write 6 Jul: {"u":"on Undo — a change to the schedule","r":"off Redo"} saved
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:12 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+3 take-off: box true reads 0855 {"u":"on Undo — a take-off time","r":"off Redo"}
+3 landing: box true reads 1020 {"u":"on Undo — a landing time","r":"off Redo"}
+3 brief: box true reads 0610 {"u":"on Undo — a brief time","r":"off Redo"}
+3 duty start: box true reads 0515 {"u":"on Undo — a start time","r":"off Redo"}
+  Undo ×4: day record ["08:40","10:05",null]
+  Redo ×4 as saved? []
+4 cxPop:460@0,0,402,874  schedBoard:400@0,0,402,874 reason box in front the button in front bell under cxPop
+  ✕ schedBoard:400@0,0,402,874 saved the same? []
+  Done none errors 0
+(35 s)
+######## e03a
+=== E-03 desktop v2 part a 2026-12-22T22:42:17.349Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:42:20.651Z
+  world ready: {"u":"off Undo","r":"off Redo"} Tue Jul 14 2026 09:00:03 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+  plan and template kept {"u":"on Undo — a day template","r":"off Redo"} schedBoard:400@0,0,1440,900
++ Block menu: up true, no overlap; 5 stops, keys start board, Tab trail {"board":11,"back:board":1} still up after Tab true; Escape: closed, Changes stays; keys now TEXTAREA#.ain"OPS-O" in:schedBoard
+duty templates: up true, of 25 shared points 25 meet the new thing, 0 meet Changes; 27 stops, keys start in, Tab trail {"in":55,"back:in":1} still up after Tab true; Escape: closed, Changes stays; keys now BUTTON#.mbtn add"+ Block" in:schedBoard
+   by its own #tplClose: closed, Changes stays, keys BUTTON#.mbtn add"+ Block" in:schedBoard
++ Wave menu: up true, no overlap; 5 stops, keys start board, Tab trail {"board":11,"back:board":1} still up after Tab true; Escape: closed, Changes stays; keys now TEXTAREA#.msn"BFM" in:schedBoard
+wave templates: up true, of 25 shared points 25 meet the new thing, 0 meet Changes; 9 stops, keys start in, Tab trail {"in":19,"back:in":1} still up after Tab true; Escape: closed, Changes stays; keys now BUTTON#.mbtn add"+ Wave" in:schedBoard
+   by its own .modal .x: closed, Changes stays, keys BUTTON#.mbtn add"+ Wave" in:schedBoard
+Templates menu: up true, no overlap; 3 stops, keys start board, Tab trail {"board":7,"back:board":1} still up after Tab true; Escape: closed, Changes stays; keys now BUTTON#sbInsights.abtn sb-insights"Insights" in:schedBoard
+day templates: up true, of 25 shared points 25 meet the new thing, 0 meet Changes; 6 stops, keys start in, Tab trail {"in":13,"back:in":1} still up after Tab true; Escape: closed, Changes stays; keys now BUTTON#sbTpl.abtn sb-daybtn"Templates" in:schedBoard
+   by its own #daytplClose: closed, Changes stays, keys BUTTON#sbTpl.abtn sb-daybtn"Templates" in:schedBoard
+plans list: up true, no overlap; 6 stops, keys start board, Tab trail {"board":13,"back:board":1} still up after Tab true; Escape: closed, Changes stays; keys now TEXTAREA#.ain rmkin"" in:schedBoard
+plans window: up true, of 25 shared points 25 meet the new thing, 0 meet Changes; 7 stops, keys start in, Tab trail {"in":15,"back:in":1} still up after Tab true; Escape: closed, Changes stays; keys now BUTTON#.planselbtn"Plan B▾" in:schedBoard
+   by its own #draftsClose: closed, Changes stays, keys BUTTON#.planselbtn"Plan B▾" in:schedBoard
+nothing saved by all that: [] {"u":"on Undo — a day template","r":"off Redo"}
+blocks, waves [2,2] Changes up true
++ Block → Empty block [3,2] chgwin:411@560,420,380,560  schedBoard:400@0,0,1440,900
++ Wave → Flying wave [3,3] chgwin:411@560,420,380,560  schedBoard:400@0,0,1440,900 {"u":"on Undo — a change to the schedule","r":"off Redo"}
+Undo ×2 as before? true [2,2]
+Redo ×2 [3,3]
+errors 0
+(49 s)
+######## e03b
+=== E-03 desktop v2 part b 2026-12-22T22:42:17.326Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:42:20.604Z
+  world ready: {"u":"off Undo","r":"off Redo"} Tue Jul 14 2026 09:00:03 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+  plan and template kept {"u":"on Undo — a day template","r":"off Redo"} schedBoard:400@0,0,1440,900
+jet stores: up true, no overlap; 7 stops, keys start board, Tab trail {"board":15,"back:board":1} still up after Tab true; Escape: closed, Changes stays; keys now INPUT#.tm sugbox"Rally" in:schedBoard
+duty role choice: up true, no overlap; 5 stops, keys start board, Tab trail {"board":11,"back:board":1} still up after Tab true; Escape: closed, Changes stays; keys now INPUT#.atm"" in:schedBoard
+Traffic: up true, of 25 shared points 25 meet the new thing, 0 meet Changes; 3 stops, keys start board, Tab trail {"board":7,"back:board":1} still up after Tab true; Escape: closed, Changes stays; keys now BUTTON#.itx"Remove this In-time line" in:schedBoard
+   by its own #airDone: closed, Changes stays, keys BUTTON#.airbtn"Traffic" in:schedBoard
+day details: up true, of 25 shared points 25 meet the new thing, 0 meet Changes; 2 stops, keys start board, Tab trail {"board":5,"back:board":1} still up after Tab true; Escape: closed, Changes stays; keys now BUTTON#.mbtn"Auto sort" in:schedBoard
+   by its own #dayPopDone: closed, Changes stays, keys BUTTON#.dinfobtn"i" in:schedBoard
+jump to a week: up true, of 25 shared points 25 meet the new thing, 0 meet Changes; 36 stops, keys start in, Tab trail {"in":2,"board":58,"back:board":1} still up after Tab true; Escape: closed, Changes stays; keys now BUTTON#sbCal.abtn sb-calbtn"Jump to a date" in:schedBoard
+   by its own #weekCal .x: closed, Changes stays, keys BUTTON#sbCal.abtn sb-calbtn"Jump to a date" in:schedBoard
+line cancel reason: up true, of 25 shared points 25 meet the new thing, 0 meet Changes; 7 stops, keys start in, Tab trail {"in":15,"back:in":1} still up after Tab true; Escape: closed, Changes stays; keys now BUTTON#.mbtn"CX" in:schedBoard
+   by its own #cxClose: closed, Changes stays, keys BUTTON#.mbtn"CX" in:schedBoard
+Sort all: up true, of 25 shared points 25 meet the new thing, 0 meet Changes; 3 stops, keys start in, Tab trail {"in":7,"back:in":1} still up after Tab true; Escape: closed, Changes stays; keys now BUTTON#sbSortAll.abtn"Sort all" in:schedBoard
+   by its own #sortAllCancel: closed, Changes stays, keys BUTTON#sbSortAll.abtn"Sort all" in:schedBoard
+Insights: up true, of 25 shared points 25 meet the new thing, 0 meet Changes; 2 stops, keys start in, Tab trail {"in":5,"back:in":1} still up after Tab true; Escape: closed, Changes stays; keys now BUTTON#sbInsights.abtn sb-insights"Insights" in:schedBoard
+   by its own #insightClose: closed, Changes stays, keys BUTTON#sbInsights.abtn sb-insights"Insights" in:schedBoard
+nothing saved by all that: [] {"u":"on Undo — a day template","r":"off Redo"}
+Traffic first, then the clock (in sight): chgwin:411@1044,114,380,560  schedBoard:400@0,0,1440,900
+  ESC  gone=[chgwin] left=[schedBoard] keys=BUTTON#sbHist.abtn"History" in:schedBoard
+day details first, then the clock (in sight): chgwin:411@1044,114,380,560  schedBoard:400@0,0,1440,900
+  ESC  gone=[chgwin] left=[schedBoard] keys=BUTTON#sbHist.abtn"History" in:schedBoard
+jump to a week first, then the clock (in sight): chgwin:411@1044,114,380,560  schedBoard:400@0,0,1440,900
+  ESC  gone=[chgwin] left=[schedBoard] keys=BUTTON#sbHist.abtn"History" in:schedBoard
+Traffic → one line added ["13-07-2026#1: [+ WX/NOTAMS\"],\"traffic\":[],\"formations\":[{\"cs\":\"VL\",\"msn\":\"BFM\",\"to\":\"08:40\",\"ld\":\"10:05\",\"aircraft\":[{\"p\":\"nact\",\"w\":\"glass\",\"are] -> [+ WX/NOTAMS\"],\"traffic\":[\"1 X … / … / … / …\"],\"formations\":[{\"cs\":\"VL\",\"msn\":\"BFM\",\"to\":\"08:40\",\"ld\":\"10:05\",\"aircraft\":[{\"p\":\"nac]"] {"u":"on Undo — a change to the schedule","r":"off Redo"}
+Undo as before? []
+errors 0
+(52 s)
+######## e03c
+=== E-03 second try desktop v1: Tab out of Traffic, the day details and the jump to a week 2026-12-22T22:43:50.091Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:43:53.335Z
+  world ready: {"u":"off Undo","r":"off Redo"} Tue Jul 14 2026 09:00:03 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+board · Traffic: role presentation, aria-modal null, keys after opening BUTTON#.airbtn"Traffic" (COVERED) in:schedBoard
+   first stop outside the window: press 1, BUTTON#.mbtn"Auto sort" (COVERED) in:schedBoard; Changes reached: no; back in the window: no; window still up chgwin,airpop,schedBoard
+  ESC  gone=[airpop] left=[chgwin,schedBoard] keys=TEXTAREA#.ain"SXO" in:schedBoard
+board · day details: role presentation, aria-modal null, keys after opening BUTTON#.dinfobtn"i" (COVERED) in:schedBoard
+   first stop outside the window: press 1, BUTTON#.mbtn add"+ Note" (COVERED) in:schedBoard; Changes reached: no; back in the window: no; window still up chgwin,dayPop,schedBoard
+   Enter on a control behind the shade (#sbBoard [data-pcx], covered by offscreen): before chgwin:411@1044,114,380,560  dayPop:460@0,106,1440,794  schedBoard:400@0,0,1440,900 | after chgwin:411@1044,96,380,560  dayPop:460@0,0,1440,900  cxPop:461@0,0,1440,900  schedBoard:400@0,0,1440,900 | saved 0
+  ESC  gone=[cxPop] left=[chgwin,dayPop,schedBoard] keys=BUTTON#.mbtn"CX" (COVERED) in:schedBoard
+  ESC  gone=[dayPop] left=[chgwin,schedBoard] keys=BUTTON#.mbtn"CX" in:schedBoard
+board · jump to a week: role dialog, aria-modal null, keys after opening BUTTON#.dcal-nav"Previous month" in:weekCal
+   first stop outside the window: press 3, BUTTON#sbCal.abtn sb-calbtn"Jump to a date" in:schedBoard; Changes reached: no; back in the window: no; window still up chgwin,weekCal,schedBoard
+  ESC  gone=[weekCal] left=[chgwin,schedBoard] keys=BUTTON#sbCal.abtn sb-calbtn"Jump to a date" in:schedBoard
+  (scrolled to #eWeek [data-air] over: offscreen )
+week · Traffic: role presentation, aria-modal null, keys after opening BUTTON#.airbtn"Traffic" (COVERED) in:page
+   first stop outside the window: press 1, BUTTON#.airbtn"+ In-time" (COVERED) in:page; Changes reached: no; back in the window: no; window still up chgwin,airpop
+  ESC  gone=[airpop] left=[chgwin] keys=SPAN#.ntx txed"EP-6N" in:page
+week · day details: role presentation, aria-modal null, keys after opening BUTTON#.dinfobtn"i" (COVERED) in:page
+   first stop outside the window: press 1, SELECT#."CUR CK — Monday" (COVERED) in:page; Changes reached: no; back in the window: no; window still up chgwin,dayPop
+   Enter on a control behind the shade (#eWeek .day[data-day="1"] [data-air], covered by offscreen): before chgwin:411@1044,96,380,560  dayPop:460@0,58,1440,842 | after chgwin:411@1044,96,380,560  dayPop:460@0,58,1440,842  airpop:461@0,58,1440,842 | saved 0
+  ESC  gone=[airpop] left=[chgwin,dayPop] keys=BUTTON#.airbtn"Traffic" (COVERED) in:page
+  ESC  gone=[dayPop] left=[chgwin] keys=BUTTON#.airbtn"Traffic" in:page
+week · jump to a week: role dialog, aria-modal null, keys after opening BUTTON#.dcal-nav"Previous month" in:weekCal
+   first stop outside the window: press 16, body; Changes reached: press 3; back in the window: no; window still up chgwin,weekCal
+  ESC  gone=[weekCal] left=[chgwin] keys=BUTTON#.wk wk-cal"Jump to a date" in:page
+errors 0
+(40 s)
+######## e04
+=== E-04 phone v1 2026-12-22T22:43:50.209Z
+browser WebKit 26.5 · 2026-12-22T22:43:53.414Z
+  (scrolled to #eWeek .day[data-day="0"] .dt.sb-open over: offscreen )
+  unrelated write 6 Jul: {"u":"on Undo — a change to the schedule","r":"off Redo"} saved
+  (scrolled to #eWeek .day[data-day="0"] .dt.sb-open over: offscreen )
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:17 GMT+0800 (GMT+08:00) counts 1 Ranger Appointment Jul 16
+1 line tapped chgwin:437@12,813,378,49
+  bar History on | · 1 change | Show ▴ | ✕{"x":12,"y":813,"width":378,"height":49,"top":813,"right":390,"bottom":862,"left":12}
+2 chgwin:437@12,813,378,49  availwin:411@12,320,378,542
+  foot against the bar ["win-from\"who is free as things stand now\" 808-832 UNDER THE BAR","win-foot\"Tap a puck for why. 6 men are flag\" 832-861 UNDER THE BAR","hint\"Tap a puck for why. 6 men are flag\" 840-854 UNDER THE BAR"]
+  scrolled to the end of win-body last pucks WispC 417 met,CPTallyOCrew solo: OCU pilot Wildcard & OCU WSO Tally on VL BFM (T/O 19:45). Only allowed under the Basic Course Syllabus. 525 met,CPTallyO 481 met bar top 813
+  last row tapped chgwin:437@12,813,378,49  availwin:411@12,320,378,542
+4 Show chgwin:412@12,320,378,542  availwin:410@12,320,378,542 middle meets chgwin
+  Hide chgwin:437@12,813,378,49  availwin:410@12,320,378,542
+5 chgwin:437@12,813,378,49  inpEditPop:460@0,0,402,874 over the bar the window
+  Cancel chgwin:437@12,813,378,49
+  Save chgwin:437@12,813,378,49 ["raptor:inputs/imrjy27nv3pqxvi: [ks\":\"Medical leave 13 Jul\",\"mod\":\"2026-07-12\",\"docId\":\"doc-8bd92bf7-01fc-450e-88d9-aa057c6bef59\",\"by\":\"divot\",\"at\":1783814400000,\"] -> [ks\":\"Medical leave 13 Jul x\",\"mod\":\"2026-07-14\",\"by\":\"divot\",\"at\":1783814400000,\"modBy\":\"stiff\",\"modAt\":1783990831869,\"yr\":2026,\"i]"] {"u":"on Undo — Vector’s OML","r":"off Redo"}
+7 note after Undo Undid: Vector’s OML against the bar [10,47,813,862]
+  as before the Save? []
+6 This input has unsaved changes. Close it and lose them? / Discard and close / Keep editing chgwin:437@12,813,378,49  inpEditPop:460@0,0,402,874
+  its answers true true
+  stayed (double tap) chgwin:437@12,813,378,49  inpEditPop:460@0,0,402,874 remark Medical leave 13 Jul y
+  closed (double tap) chgwin:437@12,813,378,49 saved the same? []
+8 gold dots 0
+  ✕ {"x":367,"y":837.5,"l":353,"t":823.5,"w":28,"h":28,"met":true,"over":"win-x"}
+   none dots 0 week [] errors 0
+(45 s)
+######## e04t
+=== E-04 touch in Chrome at 402 × 874 v1 (the drag, the dots, the bar pressed) 2026-12-22T22:45:19.394Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:45:22.718Z
+  (scrolled to #eWeek .day[data-day="0"] .dt.sb-open over: offscreen )
+  unrelated write 6 Jul: {"u":"on Undo — a change to the schedule","r":"off Redo"} saved
+  (scrolled to #eWeek .day[data-day="0"] .dt.sb-open over: offscreen )
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:15 GMT+0800 (GMT+08:00) counts 1 Ranger Appointment Jul 16
+bar chgwin:437@12,813,378,49
+ALL AVAIL chgwin:437@12,813,378,49  availwin:411@12,320,378,542
+  foot ["\"who is free as things stand no\" 808-832 under the bar (from 813)","\"Tap a puck for why. 6 men are \" 832-861 under the bar (from 813)"]
+3 dragged to the top chgwin:437@12,813,378,49  availwin:411@12,47,378,542 ["\"who is free as things stand no\" 535-559 free","\"Tap a puck for why. 6 men are \" 559-588 free"]
+  dragged to the bottom chgwin:437@12,813,378,49  availwin:411@12,817,378,542 ["\"who is free as things stand no\" 1305-1329 under the bar (from 813)","\"Tap a puck for why. 6 men are \" 1329-1358 under the bar (from 813)"] its ✕ {"x":368.5,"y":840,"l":356,"t":827.5,"w":25,"h":25,"met":false,"over":"win-x"}
+  back to the middle chgwin:437@12,813,378,49  availwin:410@12,817,378,542 ["\"who is free as things stand no\" 1305-1329 under the bar (from 813)","\"Tap a puck for why. 6 men are \" 1329-1358 under the bar (from 813)"]
+  the bar tapped at its words: before chgwin:437@12,813,378,49  availwin:410@12,817,378,542 after chgwin:412@12,320,378,542  availwin:410@12,817,378,542 pucks picked 0 0
+  COVERED .availwin .win-x by win-x
+8 dots with History on 1
+  dot {"x":241,"y":52,"l":204,"t":37,"w":74,"h":30,"met":true,"over":"seat"}
+  dot tapped: bubble ["PROGRAMME · SODB / set to ALL AVAIL / Saber · 14/7 09:00"]
+  ✕ of the bar availwin:411@12,817,378,542 dots 0 bubble still up ["PROGRAMME · SODB / set to ALL AVAIL / Saber · 14/7 09:00"] armed seats 1
+  the same place tapped: bubble ["PROGRAMME · SODB / set to ALL AVAIL / Saber · 14/7 09:00"] windows availwin:411@12,817,378,542
+  saved the same? []
+an input with a file: before {"remarks":"Medical leave 13 Jul","docId":"doc-8ac92fbe-1434-40f3-a355-0adfdd5b288d"}
+  after Save {"remarks":"Medical leave 13 Ju zl","docId":"doc-8ac92fbe-1434-40f3-a355-0adfdd5b288d"} errors 0
+(32 s)
+######## e04vtouch
+=== E-04 second try v1 (touch) 2026-12-22T22:46:18.288Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:46:21.631Z
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:08 GMT+0800 (GMT+08:00) counts 1 Ranger Appointment Jul 16
+let go at 790: title bar 768-813, 341 of 341 points of it can be touched; its ✕ meets itself chgwin:437@12,813,378,49  availwin:411@12,767,378,542
+  a drag back up from there: title bar 358-403, 341 of 341 points of it can be touched; its ✕ meets itself chgwin:437@12,813,378,49  availwin:411@12,357,378,542
+let go at 815: title bar 793-838, 155 of 341 points of it can be touched; its ✕ meets the Changes bar chgwin:437@12,813,378,49  availwin:411@12,792,378,542
+  a drag back up from there: title bar 793-838, 155 of 341 points of it can be touched; its ✕ meets the Changes bar chgwin:437@12,813,378,49  availwin:410@12,792,378,542
+  its count pressed again true
+   title bar 793-838, 155 of 341 points of it can be touched; its ✕ meets the Changes bar
+  the bar closed by its ✕: title bar 793-838, 341 of 341 points of it can be touched; its ✕ meets itself
+   none
+let go at 870: title bar 833-878, 93 of 310 points of it can be touched; its ✕ meets the Changes bar chgwin:437@12,813,378,49  availwin:411@12,832,378,542
+  a drag back up from there: title bar 833-878, 93 of 310 points of it can be touched; its ✕ meets the Changes bar chgwin:437@12,813,378,49  availwin:410@12,832,378,542
+  its count pressed again false
+  (scrolled to #eWeek .day[data-day="0"] [data-oilsent] over: offscreen )
+   title bar 833-878, 93 of 310 points of it can be touched; its ✕ meets the Changes bar
+  the bar closed by its ✕: title bar 833-878, 310 of 310 points of it can be touched; its ✕ meets itself
+   none
+errors 0
+(34 s)
+######## e04vwebkit
+=== E-04 second try v1 (webkit) 2026-12-22T22:46:18.285Z
+browser WebKit 26.5 · 2026-12-22T22:46:21.519Z
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:09 GMT+0800 (GMT+08:00) counts 1 Ranger Appointment Jul 16
+dot {"x":241,"y":480,"l":204,"t":465,"w":74,"h":30,"met":true,"over":"seat"}
+bubble ["PROGRAMME · SODB / set to ALL AVAIL / Saber · 14/7 09:00"]
+History off by ✕: bubble ["PROGRAMME · SODB / set to ALL AVAIL / Saber · 14/7 09:00"] dots 0
+  6 s later []
+  after a tap elsewhere []
+  where the dot was, tapped with no bubble up: []
+errors 0
+(25 s)
+######## e04w
+=== E-04 third try v1 (touch: let go with the title right behind the bar) 2026-12-22T22:47:16.575Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:47:19.840Z
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:08 GMT+0800 (GMT+08:00) counts 1 Ranger Appointment Jul 16
+let go at 815: top 792, touchable points 592 (title 370); held by its sliver at 20,793,title: now top 399
+let go at 836: top 813, touchable points 222 (title 0); held by its sliver at 20,862,body: now top 813
+let go at 838: top 815, touchable points 222 (title 0); held by its sliver at 20,862,body: now top 815
+let go at 840: top 817, touchable points 222 (title 37); held by its sliver at 20,862,title: now top 355
+let go at 842: top 819, touchable points 222 (title 74); held by its sliver at 20,862,title: now top 357
+let go at 846: top 823, touchable points 222 (title 148); held by its sliver at 20,862,title: now top 361
+let go at 855: top 832, touchable points 222 (title 222); held by its sliver at 20,863,title: now top 369
+let go at 873: top 832, touchable points 222 (title 222); held by its sliver at 20,863,title: now top 369
+(49 s)
+######## e23a
+=== E-23 desktop v1 part a (held, two quick, straight after: the board, the bell, a grid day) 2026-12-22T22:48:43.148Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:48:46.419Z
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:06 GMT+0800 (GMT+08:00) counts 1 Ranger Appointment Jul 16
+three up ["chgwin","availwin","win-days"]
+Escape held 2 s: left ["availwin","win-days"]
+held again: left ["win-days"]
+three up chgwin:413@1044,96,380,560  availwin:412@1212,96,212,540  win-days:410@560,296,880,596
+two presses 0.15 s apart: left ["win-days"]
+two presses 0.03 s apart (the first window still closing): left ["win-days"]
+  ESC  gone=[win-days] left=[] keys=BUTTON#histBtn.abtn chgbtn"Changes, 2 new to you this w" in:page
+board, Changes and the Templates menu ["chgwin","schedBoard","wavemenu"]
+Escape, 0.1 s, a click on the board’s i: ["chgwin","dayPop","schedBoard"]
+  ESC  gone=[dayPop] left=[chgwin,schedBoard] keys=BUTTON#.dinfobtn"i" in:schedBoard
+Escape (Changes), 0.1 s, a click on Thu 16: ["schedBoard"] Thu 16
+bell list and Changes chgwin:411@1044,96,380,560
+  line null
+  ESC  gone=[chgwin] left=[] keys=BUTTON#histBtn.abtn chgbtn"Changes, 2 new to you this w" in:page
+Leave War: up win-days:411@560,296,880,596
+  Reaper 27 Aug false
+Escape, 0.1 s, a click on a grid day: ["bid-picker"]
+errors 0
+(46 s)
+######## e23b
+=== E-23 desktop v1 part b (Escape on the question, then Enter at once) 2026-12-22T22:48:43.119Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:48:46.390Z
+  unrelated write 6 Jul: {"u":"on Undo — a change to the schedule","r":"off Redo"} saved
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:07 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+typed ["Walk day","WDW"] win-days:412@132,96,880,405  win-holiday:413@16,96,380,680  win-inputsset:410@1024,96,400,499
+Escape:  Discard what you typed? / Add a holiday / Discard / Keep editing keys BUTTON#.abtn primary"Keep editing" in:askcard
+Escape on it, Enter 0 ms later: card "", typed ["Walk day","WDW"] windows ["win-days","win-holiday","win-inputsset"] keys INPUT#.every-date"" in:floatwin saved []
+Escape:  Discard what you typed? / Add a holiday / Discard / Keep editing keys BUTTON#.abtn primary"Keep editing" in:askcard
+Escape on it, Enter 100 ms later: card "", typed ["Walk day","WDW"] windows ["win-days","win-holiday","win-inputsset"] keys INPUT#.every-date"" in:floatwin saved []
+Escape:  Discard what you typed? / Add a holiday / Discard / Keep editing keys BUTTON#.abtn primary"Keep editing" in:askcard
+Escape on it, Enter 400 ms later: card "", typed ["Walk day","WDW"] windows ["win-days","win-holiday","win-inputsset"] keys INPUT#.every-date"" in:floatwin saved []
+its ✕: Discard what you typed? / Add a holiday / Discard / Keep editing
+Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z while it stands: card Discard what you typed? / Add a holiday / Discard / Keep editing saved [] Undo {"u":"on Undo — a change to the schedule","r":"off Redo"} {"u":"on Undo — a change to the schedule","r":"off Redo"} typed ["Walk day","WDW"]
+Keep editing, double press: ["win-days","win-holiday","win-inputsset"] card  ["Walk day","WDW"]
+Discard, double press: ["win-inputsset"] page inputs keys BUTTON#.abtn"Calendar…" in:floatwin saved [] errors 0
+(25 s)
+######## e24a
+=== E-24 desktop v1 part a (the tallest stack, on the Inputs page) 2026-12-22T22:50:53.046Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:50:56.377Z
+  unrelated write 6 Jul: {"u":"on Undo — a change to the schedule","r":"off Redo"} saved
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:09 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+up ["win-days","win-holiday","win-inputsset"]
+  COVERED [data-testid="days-tab-month"] by every-seg two
+  NOT DRAWN [data-testid="days-wd-4"]
+Every Friday… ["win-days","win-holiday","win-inputsset"]
+a date in sight null
+  NOT DRAWN [data-w1=new]
+  its + pressed ["win-days","win-holiday","win-inputsset"]
+  New input ["win-days","win-holiday","win-inputsset"]
+most up at once 3 win-days:412@132,96,880,405  win-holiday:413@16,96,380,680  win-inputsset:410@1024,96,400,499
+18 title presses, wrong ones: 0 []
+after ten presses of ⚙ / its ✕ win-days:410@132,96,880,405  win-holiday:413@16,96,380,680  win-inputsset:412@1024,96,400,499
+Undo in sight true bi
+note Undid: a change to the schedule 27 of 27 of its points are its own, box 608,837,832,874
+bell 27 of 27 of its points are its own, box 782,51,1130,154 ["win-days","win-holiday","bell-list"]
+front to back ["bell-list","win-holiday","win-days"]
+  ESC  gone=[bell-list] left=[win-days,win-holiday] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+  ESC  gone=[win-holiday] left=[win-days] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+  ESC  gone=[win-days] left=[] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+Escape took ["bell-list","win-holiday","win-days"] as front to back? true
+saved [] errors 0
+(26 s)
+######## e24b
+=== E-24 desktop v1 part b (bubble, carried puck, refusal, the band) 2026-12-22T22:50:52.977Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:50:56.336Z
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:08 GMT+0800 (GMT+08:00) counts 1 Ranger Appointment Jul 16
+  COVERED #eWeek .day[data-day="0"] [data-oilsent] by days-tab lit
+  drag: not drawn .availwin .win-grip
+up chgwin:412@484,426,380,560  win-days:410@192,426,880,466
+gold dot false
+bubble not drawn
+Comet in the crew list false
+carried puck over Changes [674,486] 27 of 27 points its own, box 1218,15,1285,43, says "Logout"
+  let go; undo {"u":"on Undo — a change to the schedule","r":"off Redo"} ["chgwin"]
+  ESC  gone=[chgwin] left=[] keys=BUTTON#histBtn.abtn chgbtn"Changes" in:page
+Leave War up win-days:411@92,576,880,316  events-sheet:412@160,577,1120,309
+  a day {"x":578.84375,"y":582,"l":566.84375,"t":571,"w":24,"h":22,"met":false,"over":"bidsheet"}
+  NOT DRAWN [data-testid="events-sheet-x"]
+  ESC  gone=[events-sheet] left=[win-days] keys=body
+  COVERED [data-testid="cell-dice-2026-07-28"] by win-bar
+  day window win-days:411@92,576,880,316
+  NOT DRAWN [data-testid="bid-LL"]
+  refused [] toast not drawn saved [] {"u":"on Undo — a change to the schedule","r":"off Redo"}
+  ESC  gone=[win-days] left=[] keys=body
+errors 0
+(29 s)
+######## e24bband
+=== E-24 desktop v1 part b (bubble, carried puck, refusal, the band) 2026-12-22T22:50:53.214Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:50:56.610Z
+  world ready: {"u":"off Undo","r":"off Redo"} Tue Jul 14 2026 09:00:04 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+  COVERED #eWeek .day[data-day="1"] .dt.sb-open by days-head
+  COVERED #sbBoard [data-nadd] by cw-grp
+up chgwin:410@1044,128,380,560  win-days:412@560,396,880,496  schedBoard:400@0,0,1440,900
+band not drawn
+on the week chgwin:410@1044,96,380,560  win-days:412@560,396,880,496 not drawn
+a window dragged up at the bar chgwin:412@744,36,380,560  win-days:410@560,396,880,496 not drawn top bar 25 of 27 points its own, box 0,0,1440,58, over it: win-bar, says "142TALONEdit ScheduleView-only SchedInputsQualsLogicLeave WarTrackerHelpAdmin↶ Undo↷ RedoSync · slowInsightsLogoutSaber "
+  ESC  gone=[chgwin] left=[win-days] keys=SPAN#.dt sb-open"Jul 14" in:page
+  ESC  gone=[win-days] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+errors 0
+(17 s)
+######## e24ca
+=== E-24 desktop v2 part a 2026-12-22T22:52:21.565Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:52:24.923Z
+  unrelated write 6 Jul: {"u":"on Undo — a change to the schedule","r":"off Redo"} saved
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:09 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+SANS settings  ["win-sansset"]
+  back on Inputs ["win-sansset"]
+27 Jul pressed win-inputsday:412@994,96,430,212  win-sansset:410@1024,96,400,587
+  + Input win-inputsday:412@994,96,430,212  win-inputedit:413@994,96,430,780  win-sansset:410@1024,96,400,587
+  COVERED [data-w1=cal] by abtn
+  NOT DRAWN [data-testid="days-wd-4"]
+⚙, Calendar, Every Friday… ["win-inputsday","win-inputedit","win-sansset","win-inputsset"]
+  drag: not drawn [data-testid="win-days"] .win-grip
+  NOT DRAWN [data-testid="days-tab-holidays"]
+  NOT DRAWN [data-w1=hol]
+Holidays, + Add ["win-inputsday","win-inputedit","win-sansset","win-inputsset"]
+most up at once 4 win-inputsday:412@994,96,430,212  win-inputedit:413@994,96,430,780  win-sansset:410@1024,96,400,587  win-inputsset:414@1024,96,400,499
+6 title presses, wrong ones []
+  COVERED [data-testid="win-inputsset-x"] by win-x
+  COVERED [data-testid="win-inputsset-x"] by win-x
+  COVERED [data-testid="win-inputsset-x"] by win-x
+  COVERED [data-testid="win-inputsset-x"] by win-x
+  COVERED [data-testid="win-inputsset-x"] by win-x
+  COVERED [data-testid="win-inputsset-x"] by win-x
+  COVERED [data-testid="win-inputsset-x"] by win-x
+  COVERED [data-testid="win-inputsset-x"] by win-x
+  COVERED [data-testid="win-inputsset-x"] by win-x
+  COVERED [data-testid="win-inputsset-x"] by win-x
+closed and opened again 10 times: win-inputsday:412@994,96,430,212  win-inputedit:414@994,96,430,780  win-sansset:410@1024,96,400,587  win-inputsset:413@1024,96,400,499
+the Undo’s note 27 of 27 points its own, box 608,837,832,874, says "Undid: a change to the schedule"
+  COVERED #redoBtn by inpEditPop
+  COVERED #notifyBell by inpEditPop
+the bell not drawn
+front to back ["inpEditPop"]
+  ESC 05-esc0 gone=[inpEditPop] left=[] keys=body
+Escape took ["inpEditPop"] front to back? true saved []
+errors 0
+(22 s)
+######## e24cb
+=== E-24 desktop v2 part b 2026-12-22T22:52:21.564Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:52:24.973Z
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:07 GMT+0800 (GMT+08:00) counts 1 Ranger Appointment Jul 16
+up chgwin:412@624,156,380,560  availwin:413@412,226,212,540  win-days:410@560,296,880,596
+gold dot {"x":310.046875,"y":498.5,"l":260.65625,"t":491,"w":98.78125,"h":15,"met":true,"over":"nm"}
+bubble 27 of 27 points its own, box 261,408,396,483, says "Programme · SODBset to ALL AVAILSaber · 14/7 09:00"
+Comet in the crew list {"x":458,"y":434.5,"l":421,"t":427,"w":74,"h":15,"met":true,"over":"nm"}
+carried over Changes at [814,456] new on the page [] at the pointer not drawn
+  let go over Changes: undo {"u":"on Undo — a change to the schedule","r":"off Redo"} ["chgwin","availwin","win-days"]
+errors 0
+  ESC  gone=[availwin] left=[chgwin,win-days] keys=SPAN#.oilcount"43" in:page
+  ESC  gone=[chgwin] left=[win-days] keys=SPAN#.oilcount"43" in:page
+  ESC  gone=[win-days] left=[] keys=SPAN#.oilcount"43" in:page
+(22 s)
+######## e24cr
+=== E-24 desktop v2 part r 2026-12-22T22:52:21.731Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:52:25.124Z
+  world ready: {"u":"off Undo","r":"off Redo"} Tue Jul 14 2026 09:00:04 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+  COVERED [data-testid="settings-open"] by sheetscrim
+  NOT DRAWN [data-testid="settings-events"]
+  COVERED [data-testid="settings-open"] by sheetscrim
+  NOT DRAWN [data-testid="settings-days"]
+  NOT DRAWN [data-testid="days-tab-holidays"]
+up bid-picker:80@440,627,560,259
+  drag: not drawn .floatwin .win-grip
+  LL true tchip lv k-ll s-a
+refused: [] the note not drawn saved [] {"u":"off Undo","r":"off Redo"} 
+  NOT DRAWN .floatwin .win-ttl
+  drag: not drawn .floatwin .win-grip
+  LL now  
+errors 0
+(13 s)
+######## e24cs
+=== E-24 desktop v2 part s 2026-12-22T22:52:21.566Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:52:24.918Z
+  world ready: {"u":"off Undo","r":"off Redo"} Tue Jul 14 2026 09:00:04 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+band on the board 0 of 27 points its own, box 0,57,1440,93, over it: sb-top,hl-gtab,abtn,sb-actions,abtn sb-insights, says "Not saved — keep this page openRetry"
+a window dragged up to it chgwin:411@744,44,380,560  schedBoard:400@0,0,1440,900 0 of 27 points its own, box 0,57,1440,93, over it: sb-top,hl-gtab,win-ttl,,win-bar,sb-actions,abtn on,abtn sb-insights, says "Not saved — keep this page openRetry"
+  the board’s bar true window’s title {"x":927.328125,"y":67,"l":771.65625,"t":53,"w":311.34375,"h":28,"met":true,"over":"win-ttl"}
+on the week chgwin:411@744,0,380,560 21 of 27 points its own, box 0,57,1440,93, over it: win-tab on,cw-days,win-tab, says "Not saved — keep this page openRetry"
+dragged onto the band chgwin:411@764,0,380,560 21 of 27 points its own, box 0,57,1440,93, over it: win-tab on,cw-days,win-tab, says "Not saved — keep this page openRetry"
+  ESC  gone=[chgwin] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+errors 0
+(16 s)
+######## e24da
+=== E-24 desktop v3 part a 2026-12-22T22:54:04.941Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:54:05.165Z
+  unrelated write 6 Jul: {"u":"on Undo — a change to the schedule","r":"off Redo"} saved
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:08 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+["win-inputsday","win-sansset"]
+["win-inputsday","win-inputedit","win-days","win-sansset","win-inputsset"]
+["win-inputsday","win-inputedit","win-days","win-every","win-sansset","win-inputsset"]
+most up at once 6 win-inputsday:413@700,560,430,212  win-inputedit:412@330,200,430,692  win-days:415@132,96,880,405  win-holiday:416@16,96,380,680  win-sansset:410@30,330,400,562  win-inputsset:414@1024,96,400,499
+18 title presses, wrong ones []
+⚙ closed and opened 10 times win-inputsday:415@700,560,430,212  win-inputedit:412@330,200,430,692  win-days:413@132,96,880,405  win-holiday:414@16,96,380,680  win-sansset:410@30,330,400,562  win-inputsset:416@1024,96,400,499
+bell 27 of 27 points its own, box 782,50,1130,153, says "Nothing newShow142149"
+  ESC  gone=[bell-list] left=[win-inputsday,win-inputedit,win-days,win-holiday,win-sansset,win-inputsset] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+  ESC  gone=[win-inputsset] left=[win-inputsday,win-inputedit,win-days,win-holiday,win-sansset] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+  ESC  gone=[win-inputsday] left=[win-inputedit,win-days,win-holiday,win-sansset] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+  ESC  gone=[win-holiday] left=[win-inputedit,win-days,win-sansset] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+  ESC  gone=[win-days] left=[win-inputedit,win-sansset] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+  ESC  gone=[win-inputedit] left=[win-sansset] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+  ESC  gone=[win-sansset] left=[] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+front to back ["bell-list","win-inputsset","win-inputsday","win-holiday","win-days","win-inputedit","win-sansset"] Escape took ["bell-list","win-inputsset","win-inputsday","win-holiday","win-days","win-inputedit","win-sansset"] true saved [] errors 0
+(32 s)
+######## e24dr
+=== E-24 desktop v3 part r 2026-12-22T22:54:04.865Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:54:08.302Z
+  world ready: {"u":"off Undo","r":"off Redo"} Tue Jul 14 2026 09:00:05 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+up win-days:411@560,136,880,602  select-sheet:412@440,627,560,259
+  drag: not drawn [data-testid=select-sheet] .win-grip, [data-testid=select-sheet] [class*=grip]
+LL [false,"days-cell"] win-days:411@460,356,880,536  select-sheet:80@440,627,560,259
+  COVERED [data-testid="select-sheet"] [data-testid$="-LL"] by days-cell
+refused [] floating note not drawn saved [] {"u":"off Undo","r":"off Redo"}
+errors 0
+(17 s)
+######## e24dk
+=== E-24 desktop v3 part k 2026-12-22T22:54:04.740Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:54:08.376Z
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:09 GMT+0800 (GMT+08:00) counts 1 Ranger Appointment Jul 16
+board, Changes chgwin:411@544,264,380,560  schedBoard:400@0,0,1440,900 dot {"x":530.015625,"y":455,"l":480.625,"t":447.5,"w":98.78125,"h":15,"met":true,"over":"nm"}
+Comet {"x":1170,"y":513.21875,"l":1133,"t":505.71875,"w":74,"h":15,"met":true,"over":"nm"}
+carried ["puck sm dragimg lift z 520 CometIP"]
+  let go on the crew list; undo {"u":"on Undo — a change to the schedule","r":"off Redo"}
+bubble not drawn chgwin:411@593,298,380,560  schedBoard:400@0,0,1440,900
+  world ready: {"u":"off Undo","r":"off Redo"} Tue Jul 14 2026 09:00:03 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+band, Changes where it opens 27 of 27 points its own, box 0,57,1440,93, says "Not saved — keep this page openRetry" chgwin:411@1044,132,380,560
+Changes dragged onto its words 23 of 27 points its own, box 0,57,1440,93, over it: win-bar,win-ttl, says "Not saved — keep this page openRetry" chgwin:411@4,72,380,560
+errors 0
+(28 s)
+######## e24e
+=== E-24 desktop v4 (the bubble under a window, a refused save) and E-03 third try 2026-12-22T22:55:23.893Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:55:27.137Z
+  world ready: {"u":"on Undo — a change to the schedule","r":"off Redo"} Tue Jul 14 2026 09:00:06 GMT+0800 (GMT+08:00) counts 1 Ranger Appointment Jul 16
+no bubble
+  ESC  gone=[availwin] left=[chgwin,win-days] keys=SPAN#.oilcount"43" in:page
+  ESC  gone=[] left=[chgwin,win-days] keys=SPAN#.oilcount"43" in:page
+  ESC  gone=[chgwin] left=[win-days] keys=SPAN#.oilcount"43" in:page
+  ESC  gone=[win-days] left=[] keys=SPAN#.oilcount"43" in:page
+E-03 again: Changes then Jump to a date chgwin:411@1044,96,380,560  weekCal:460@0,58,1440,842
+  Tab 1 BUTTON#.dcal-nav"Next month" in:weekCal
+  Tab 2 BUTTON#.dcal-d is-today is-sel"Mon 13 Jul 2026, picked" in:weekCal
+  Tab 3 BUTTON#.win-x"Close" (COVERED) in:chgwin
+  Tab 4 BUTTON#.win-tab on"New to you 0" (COVERED) in:chgwin
+  Tab 5 BUTTON#.win-tab"All changes 1" (COVERED) in:chgwin
+  Enter on BUTTON#.win-tab"All changes 1" (COVERED) in:chgwin → ["chgwin","weekCal"]
+  ESC  gone=[weekCal] left=[chgwin] keys=BUTTON#.wk wk-cal"Jump to a date" in:page
+  ESC  gone=[chgwin] left=[] keys=BUTTON#.wk wk-cal"Jump to a date" in:page
+Leave War up win-days:411@560,336,880,556  select-sheet:412@440,627,560,259
+refused ["|Blocked:|483,730,534,745|in sight","bk-rest|the entries for 17–18 Jul changed. Nothing was saved. Check with the people affected.|483,730,970,761|in sight"] saved [] {"u":"on Undo — a change to the schedule","r":"off Redo"} ["win-days","select-sheet"]
+the Calendar raised ["|Blocked:|483,730,534,745|in sight","bk-rest|the entries for 17–18 Jul changed. Nothing was saved. Check with the people affected.|483,730,970,761|under days-key c-day lit"]
+errors 0
+(31 s)
+######## e27w
+=== E-27 desktop v1 part w 2026-12-22T22:50:53.022Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:50:56.361Z
+  world ready: {"u":"off Undo","r":"off Redo"} Tue Jul 14 2026 09:00:04 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+Selected days select-sheet:80@440,627,560,259 dialog modal null label Selected days
+  keys body
+  Tab ×8 in Selected days:
+     1 BUTTON#.whoedit"AnvilIP" in:page
+     2 BUTTON#.whoedit"CinchIP" in:page
+     3 BUTTON#.whoedit"PistonIP" in:page
+     4 BUTTON#.whoedit"RangerIP" in:page
+     5 BUTTON#.whoedit"SaberIP" in:page
+     6 BUTTON#.whoedit"SidewinderIP" in:page
+     7 BUTTON#.whoedit"WardenIP" in:page
+     8 BUTTON#.whoedit"DrifterA" in:page
+Calendar over it win-days:411@544,96,880,602  select-sheet:80@440,627,560,259 keys DIV#.floatwin dayswin front"Calendar" in:floatwin
+  Tab ×8 with the Calendar in front:
+     1 BUTTON#.win-x"Close Calendar" in:floatwin
+     2 BUTTON#.days-tab lit"Month" in:floatwin
+     3 BUTTON#.days-tab"Holidays" in:floatwin
+     4 BUTTON#.abtn"Previous month" in:floatwin
+     5 BUTTON#.abtn"Next month" in:floatwin
+     6 BUTTON#.abtn"Today" in:floatwin
+     7 BUTTON#.days-wd"Every Monday…" in:floatwin
+     8 BUTTON#.days-wd"Every Tuesday…" in:floatwin
+question Discard what you typed? / Add a holiday / Discard / Keep editing win-days:412@544,96,880,405  win-holiday:410@16,96,380,680  discard-card:415@1115,143,300,112  select-sheet:80@440,627,560,259 keys BUTTON#.abtn primary"Keep editing" in:askcard
+  Tab ×8 in the question:
+     1 BUTTON#.abtn danger"Discard" in:askcard
+     2 BUTTON#.abtn primary"Keep editing" in:askcard
+     3 BUTTON#.abtn danger"Discard" in:askcard
+     4 BUTTON#.abtn primary"Keep editing" in:askcard
+     5 BUTTON#.abtn danger"Discard" in:askcard
+     6 BUTTON#.abtn primary"Keep editing" in:askcard
+     7 BUTTON#.abtn danger"Discard" in:askcard
+     8 BUTTON#.abtn primary"Keep editing" in:askcard
+the page behind clicked: card Discard what you typed? / Add a holiday / Discard / Keep editing keys BUTTON#.abtn primary"Keep editing" in:askcard ["win-days","win-holiday","discard-card","select-sheet"]
+  Tab ×3 after the click behind:
+     1 BUTTON#.abtn danger"Discard" in:askcard
+     2 BUTTON#.abtn primary"Keep editing" in:askcard
+     3 BUTTON#.abtn danger"Discard" in:askcard
+  Keep editing ["win-days","win-holiday","select-sheet"]
+a bare part of the page clicked: keys BUTTON#.abtn primary"Keep editing" in:askcard ["win-days","win-holiday","discard-card","select-sheet"]
+  Tab ×3 then:
+     1 BUTTON#.abtn danger"Discard" in:askcard
+     2 BUTTON#.abtn primary"Keep editing" in:askcard
+     3 BUTTON#.abtn danger"Discard" in:askcard
+  ESC  gone=[discard-card] left=[win-days,win-holiday,select-sheet] keys=INPUT#.every-date"" in:floatwin
+   Enter with keys on INPUT#.every-date"" in:floatwin: windows win-days,win-holiday,select-sheet → win-days,win-holiday,select-sheet saved []
+  ESC  gone=[] left=[win-days,win-holiday,discard-card,select-sheet] keys=BUTTON#.abtn primary"Keep editing" in:askcard
+  Discard ["win-days","select-sheet"]
+   Enter with keys on BUTTON#.abtn primary"+ Add" in:floatwin: windows win-days,select-sheet → win-days,win-holiday,select-sheet saved []
+  ESC  gone=[win-holiday] left=[win-days,select-sheet] keys=BUTTON#.abtn primary"+ Add" in:floatwin
+  ESC  gone=[win-days] left=[select-sheet] keys=body
+   Enter with keys on body: windows select-sheet → select-sheet saved []
+  ESC  gone=[select-sheet] left=[] keys=body
+   Enter with keys on body: windows  →  saved []
+errors 0
+(27 s)
+######## e27t
+=== E-27 desktop v1 part t 2026-12-22T22:50:53.235Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:50:56.669Z
+  world ready: {"u":"off Undo","r":"off Redo"} Tue Jul 14 2026 09:00:04 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+Timing up 1064,480,360,404 z floatwin:405@1064,480,360,404
+  ESC  gone=[weekCal] left=[chgwin,floatwin] keys=BUTTON#.wk wk-cal"Jump to a date" in:page
+Changes and Timing, keys in Timing BUTTON#.abtn"Copy all" (COVERED) in:floatwin
+  ESC 02-esc-in-timing gone=[floatwin] left=[chgwin] keys=BUTTON#.abtn timing-pill"Timing 0.5 s" in:page
+  Timing gone
+keys out of Timing BUTTON#histBtn.abtn chgbtn on"Changes" in:page up 1064,480,360,404
+  ESC 03-esc-out-of-timing gone=[chgwin] left=[floatwin] keys=BUTTON#histBtn.abtn chgbtn"Changes" in:page
+  Timing up 1064,480,360,404
+  ESC  gone=[] left=[floatwin] keys=BUTTON#histBtn.abtn chgbtn"Changes" in:page
+  a second Escape: Timing up 1064,480,360,404
+Timing’s buttons ["Copy all|abtn","Close Timing|win-x"]
+folded? up 1064,480,360,404 → up 1064,480,360,404
+Changes up beside it ["chgwin","floatwin"] keys BUTTON#histBtn.abtn chgbtn on"Changes" in:page
+  ESC  gone=[chgwin] left=[floatwin] keys=BUTTON#histBtn.abtn chgbtn"Changes" in:page
+  Timing up 1064,480,360,404
+  Enter once: keys BUTTON#histBtn.abtn chgbtn on"Changes" in:page ["chgwin","floatwin"]
+saved []
+errors 0
+(21 s)
+######## e27b
+=== E-27 second try desktop v1 (Tab in Selected days; Timing folded; Enter) 2026-12-22T22:52:21.736Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:52:25.259Z
+  world ready: {"u":"off Undo","r":"off Redo"} Tue Jul 14 2026 09:00:04 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+Timing closed to its button Timing 1.0 s{"x":12,"y":860,"width":95.140625,"height":28,"top":860,"right":107.140625,"bottom":888,"left":12}
+Selected days up ["select-sheet"] keys body
+  Tab ×16 straight after the drag: page AnvilIP · page CinchIP · page PistonIP · page RangerIP · page SaberIP · page SidewinderIP · page WardenIP · page DrifterA · page RidgeC · page BasherIW · page EchoIW · page IP — hide thes · page BladeIP [not in sight] · page CobraIP [not in sight] · page CometIP · page ForgeIP
+  ESC  gone=[select-sheet] left=[] keys=BUTTON#.whoedit"ForgeIP" in:page
+  Escape with Timing folded: Timing button true
+Remarks pressed: keys TEXTAREA#sel-remarks."Remarks" in:page
+  Tab ×26 from Remarks: IN on · IN Document · IN Whole day · IN AM · IN PM · IN LL19 · IN OL19 · IN OIL−3 · IN CCL– · IN FCL– · IN PL– · IN EL– · IN CL– · IN CSE · IN OD · IN Grant OIL · IN More · page Timing 1.0 s · body · page Squadron 142 — · page Edit Schedule · page View-only Sche · page Inputs · page Quals · page Logic · page Leave War
+  Shift+Tab A#."Logic" in:page
+the page behind clicked ["select-sheet"] keys body
+  Tab ×6 after the click behind: page Squadron 142 — · page Edit Schedule · page View-only Sche · page Inputs · page Quals · page Logic
+  (scrolled to [data-testid="settings-open"] over: offscreen )
+Calendar win-days:411@544,96,880,602  select-sheet:80@440,627,560,259
+the page behind clicked with both up ["win-days","select-sheet"] keys body
+  Tab ×8 then: page Squadron 142 — · page Edit Schedule · page View-only Sche · page Inputs · page Quals · page Logic · page Leave War · page Tracker
+  ESC  gone=[win-days] left=[select-sheet] keys=A#."Tracker" in:page
+   Enter on A#."Tracker" in:page: select-sheet → select-sheet
+  ESC  gone=[] left=[select-sheet] keys=A#.on"Tracker" in:page
+   Enter on A#.on"Tracker" in:page: select-sheet → select-sheet
+  ESC  gone=[] left=[select-sheet] keys=A#.on"Tracker" in:page
+   Enter on A#.on"Tracker" in:page: select-sheet → select-sheet
+  ESC  gone=[] left=[select-sheet] keys=A#.on"Tracker" in:page
+   Enter on A#.on"Tracker" in:page: select-sheet → select-sheet
+errors 0
+(25 s)
+######## g508d
+=== G5-08 v1 part d 2026-12-22T22:54:04.722Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:54:08.128Z
+  world ready: {"u":"off Undo","r":"off Redo"} Tue Jul 14 2026 09:00:05 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+1 Input window changed, bell by mouse
+   up: windows win-inputedit,bell-list · card "" · remark "Medically down changed" · keys BUTTON#notifyBell.bellbtn"Notifications" in:page
+  ESC 01-mouse-esc1 gone=[bell-list] left=[win-inputedit] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+   Escape 1: windows win-inputedit · card "" · remark "Medically down changed" · keys BUTTON#notifyBell.bellbtn"Notifications" in:page
+  ESC 01-mouse-esc2 gone=[] left=[win-inputedit] keys=BUTTON#.abtn primary"Keep editing" in:floatwin
+   Escape 2: windows win-inputedit · card "This input has unsaved changes. Close it and lose them? / Discard and close / Keep editing" · remark "Medically down changed" · keys BUTTON#.abtn primary"Keep editing" in:floatwin
+  ESC 01-mouse-esc3 gone=[] left=[win-inputedit] keys=body
+   Escape 3: windows win-inputedit · card "" · remark "Medically down changed" · keys body
+  ESC  gone=[] left=[win-inputedit] keys=BUTTON#.abtn primary"Keep editing" in:floatwin
+   Discard: windows  · card "" · remark "window gone" · keys BUTTON#.in-open"Grit" in:page
+  Shift+Tab presses to the bell 42
+1 Input window changed, bell by keys
+   up: windows win-inputedit,bell-list · card "" · remark "Medically down changed" · keys BUTTON#notifyBell.bellbtn"Notifications" in:page
+  ESC 01-keys-esc1 gone=[bell-list] left=[win-inputedit] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+   Escape 1: windows win-inputedit · card "" · remark "Medically down changed" · keys BUTTON#notifyBell.bellbtn"Notifications" in:page
+  ESC 01-keys-esc2 gone=[] left=[win-inputedit] keys=BUTTON#.abtn primary"Keep editing" in:floatwin
+   Escape 2: windows win-inputedit · card "This input has unsaved changes. Close it and lose them? / Discard and close / Keep editing" · remark "Medically down changed" · keys BUTTON#.abtn primary"Keep editing" in:floatwin
+  ESC 01-keys-esc3 gone=[] left=[win-inputedit] keys=body
+   Escape 3: windows win-inputedit · card "" · remark "Medically down changed" · keys body
+  ESC  gone=[] left=[win-inputedit] keys=BUTTON#.abtn primary"Keep editing" in:floatwin
+   Discard: windows  · card "" · remark "window gone" · keys BUTTON#.in-open"Grit" in:page
+  saved []
+   2 a medical card opened: windows docViewPop · card "" · remark "window gone" · keys DIV#.airpop-box docviewbox"Grit · ATT C · Jul 13 → Jul " in:docViewPop
+  bell in sight true path
+   bell: windows bell-list · card "" · remark "window gone" · keys BUTTON#notifyBell.bellbtn"Notifications" in:page
+  ESC  gone=[bell-list] left=[] keys=BUTTON#notifyBell.bellbtn"Notifications" in:page
+   Escape 1: windows  · card "" · remark "window gone" · keys BUTTON#notifyBell.bellbtn"Notifications" in:page
+errors 0
+(28 s)
+######## g508e
+=== G5-08 v1 part e 2026-12-22T22:54:04.861Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:54:08.449Z
+  world ready: {"u":"off Undo","r":"off Redo"} Tue Jul 14 2026 09:00:05 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+   3 both typed: windows win-inputedit,win-days,win-holiday,win-inputsset · card "" · remark "Medically down changed" · keys INPUT#.every-date"" in:floatwin
+  the input’s ✕ true win-x
+   its ✕: windows win-inputedit,win-days,win-holiday,win-inputsset · card "This input has unsaved changes. Close it and lose them? / Discard and close / Keep editing" · remark "Medically down changed" · keys BUTTON#.abtn primary"Keep editing" in:floatwin
+  the holiday’s ✕ true win-x
+   the holiday’s ✕ while it stands: windows win-inputedit,win-days,win-holiday,win-inputsset · card "" · remark "Medically down changed" · keys body
+   the Calendar’s ✕: windows win-inputedit,win-days,win-holiday,win-inputsset,discard-card · card "Discard what you typed? / Add a holiday / Discard / Keep editing" · remark "Medically down changed" · keys BUTTON#.abtn primary"Keep editing" in:askcard
+  ESC 03-esc1 gone=[discard-card] left=[win-inputedit,win-days,win-holiday,win-inputsset] keys=INPUT#.every-date"" in:floatwin
+   Escape 1: windows win-inputedit,win-days,win-holiday,win-inputsset · card "" · remark "Medically down changed" · keys INPUT#.every-date"" in:floatwin
+errors 0
+(21 s)
+######## g508b
+=== G5-08 v1 part b 2026-12-22T22:54:04.918Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:54:08.216Z
+  world ready: {"u":"off Undo","r":"off Redo"} Tue Jul 14 2026 09:00:05 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+   board and bell: windows schedBoard,bell-list · card "" · remark "window gone" · keys BUTTON#sbBell.bellbtn"Notifications" in:schedBoard
+  ESC  gone=[bell-list] left=[schedBoard] keys=BUTTON#sbBell.bellbtn"Notifications" in:schedBoard
+  ESC  gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+   Changes, bell: windows chgwin,schedBoard,bell-list · card "" · remark "window gone" · keys BUTTON#sbBell.bellbtn"Notifications" in:schedBoard
+  COVERED .chgwin .win-ttl by bl-empty
+   Changes’ title pressed with the list up: windows chgwin,schedBoard,bell-list · card "" · remark "window gone" · keys BUTTON#sbBell.bellbtn"Notifications" in:schedBoard
+  ESC  gone=[bell-list] left=[chgwin,schedBoard] keys=BUTTON#sbBell.bellbtn"Notifications" in:schedBoard
+  ESC  gone=[chgwin] left=[schedBoard] keys=BUTTON#sbBell.bellbtn"Notifications" in:schedBoard
+  ESC  gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+  ESC  gone=[] left=[schedBoard] keys=body
+  box 08:40
+  ESC  gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+  saved []
+   a time typed, then the bell: windows schedBoard,bell-list · card "" · remark "window gone" · keys BUTTON#sbBell.bellbtn"Notifications" in:schedBoard
+  box 09:00 saved 2 {"u":"on Undo — a take-off time","r":"off Redo"}
+  ESC  gone=[bell-list] left=[schedBoard] keys=BUTTON#sbBell.bellbtn"Notifications" in:schedBoard
+  ESC  gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+   a picked seat and the bell: windows schedBoard,bell-list · card "" · remark "window gone" · keys BUTTON#sbBell.bellbtn"Notifications" in:schedBoard
+  picked 1
+  ESC  gone=[bell-list] left=[schedBoard] keys=BUTTON#sbBell.bellbtn"Notifications" in:schedBoard
+  picked 1
+  ESC  gone=[] left=[schedBoard] keys=BUTTON#sbBell.bellbtn"Notifications" in:schedBoard
+  picked 0
+  ESC  gone=[schedBoard] left=[] keys=SPAN#.dt sb-open"Jul 14" in:page
+  picked 0
+board, Changes, bell ["chgwin","schedBoard","bell-list"]
+  held 2 s: left ["chgwin","schedBoard"]
+errors 0
+(31 s)
+######## g508p
+=== G5-08 v1 part p 2026-12-22T22:54:04.682Z
+browser WebKit 26.5 · 2026-12-22T22:54:07.918Z
+  world ready: {"u":"off Undo","r":"off Redo"} Tue Jul 14 2026 09:00:08 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+  NOT DRAWN [data-testid="in-open"]
+THREW locator.tap: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#inpEditRmk')[22m
+
+(44 s)
+######## g508q
+=== G5-08 phone v2 2026-12-22T22:55:23.883Z
+browser WebKit 26.5 · 2026-12-22T22:55:27.050Z
+  world ready: {"u":"off Undo","r":"off Redo"} Tue Jul 14 2026 09:00:04 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+["inMemberMode|Inputs","inSansMode|SANS","inMedBtn|Medical21","in-new|+ Input","inRangeBtn|14 Jul → 28 Ju","inCalBtn|Calendar","inListBtn|List","inFiltersBtn|Filters","in-gear|","inl-doc|","inl-open|Grit","inl-late|LATE","inl-open|Quill","inl-late|LATE","inl-open|Wisp","inl-late|LATE","inl-open|Saint","inl-open|Cobra","inl-open|Gambit","inl-open|Nomad","inl-open|Gambit","inl-open|Ranger","inl-open|Vapor","inl-open|ALL"]
+   opened: windows win-inputedit · card "" · remark "Medically down"
+1 the bell with the Input window up: can be tapped false win-x
+   its ✕: windows win-inputedit · card "This input has unsaved changes. Close it and lose them? / Discard and close / Keep editing" · remark "Medically down changed"
+   Keep editing (double): windows win-inputedit · card "" · remark "Medically down changed"
+   Discard (double): windows  · card "" · remark "window gone"
+   2 a medical card: windows docViewPop · card "" · remark "window gone"
+  bell true path
+   bell: windows bell-list · card "" · remark "window gone"
+3 board, Changes, bell chgwin:411@12,320,378,542  schedBoard:400@0,0,402,874  bell-list:500@8,42,386,104 list in front true
+  then ["schedBoard"]
+errors 0
+(27 s)
+
+=== E-24 the band, tried again in a fresh world 2026-12-22T22:57:28.802Z
+browser Chrome 159.0.8154.112 · 2026-12-22T22:57:32.035Z
+  world ready: {"u":"off Undo","r":"off Redo"} Tue Jul 14 2026 09:00:03 GMT+0800 (GMT+08:00) counts 0 Ranger Appointment Jul 16
+Changes dragged onto the band chgwin:411@4,72,380,560
+at the band’s words ["\"Not saved\" 45-106, 68-83: UNDER Changes","\"—\" 19-31, 75-90: UNDER Changes","\"keep this page open\" 115-235, 68-83: UNDER Changes","\"Retry\" 1372-1405, 68-83: in sight"]
+(12 s)
