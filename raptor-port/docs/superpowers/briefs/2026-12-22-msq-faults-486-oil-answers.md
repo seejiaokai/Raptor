@@ -37,3 +37,9 @@ written together when the round ends, by Opus, a fresh Opus checking them (D4349
   "I'll record it as your rule, build the Undo part with the current fixes, and file the box for the database step": until then nobody else can change it, only a second tab.
 - **The box's new design,** drawn and read by a fresh Opus, not yet his approved drawing: `D:/raptor-work/515/choice/new/`, words `D:/raptor-work/515/reads/box-words.md`.
 - **His question at the end** (other places like it): a sweep, its list put to him.
+
+## The other places like it — 22 Dec 26
+- **Asked, after one worked example (the day title on the Inputs calendar coming back after an Undo):** fix the six the same way, one small job after the current work goes live: the day title; the Inputs calendar settings; the SANS calendar settings; "Default window"; a squadron's place (Admin, Squadrons); "Change a holiday". Told: Admin, Users stays as he chose (D3167).
+- **His words:** *"yes fix all six. just to confirm thats all in the app that does this? could u use like more opus agents to find out"*
+- **The full sweep, put to him the same day:** 17 places where his own Undo can go wrong (his six and 11 more), 7 iPhone typing ones ("On a PC, your typing is saved first and Undo takes that back. I'd make the iPhone do the same"), 7 with wrong words or highlights, 9 not sure, "a test will settle each one"; Admin, Users left as he chose on 3 December, the Leave War's drag window for later. **Asked:** "fix everything else here, in two jobs after the current work goes live. The 17 go first, starting with OIL, then the smaller ones … Shall I fix them all, in those two jobs?"
+- **His words:** *"Yes u can have multiple opus agents to fix it. I have a lot allowance"*

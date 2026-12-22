@@ -220,7 +220,8 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [RUN-400-STOPS] — a holiday or input longer than 400 days: the bell line and the SANS days not yet filed still stop counting there.
 - [CHECKS-SMALL-515] — a dead light job keeps its place on his PC for 15 minutes; GitHub's sixth group of unit tests is close to its time limit.
 - [OIL-LIST-SECOND] — an OIL list that opens by itself replaces the one already open, unsaved picks and all; his D4358: one window holds both, whatever opens the second. A job of its own with the fullest check, its drawings to him first.
-- [INPUT-CHOICE-POPUP] — an input changed both ways and carried to the schedule can only be cancelled: "Keep mine" and "Take theirs" are not drawn there; small, a drawing to him first.
+- [INPUT-UNDO-FOLLOWS] — his own Undo behind an input's open window: the window shows what it went back to and asks nothing (his D4359); with the multi-squadron faults.
+- [INPUT-CHOICE-POPUP] — the box asking which change to keep, for somebody else's change: its new design, and on the schedule too; at the database step.
 - [UNDO-NAMES-PART] — the Undo note names which part of an input it took back ("Undid: Saint's Appointment, remarks"); Inputs only, later, by his word.
 - [LW-FILE-OTHER-SQN-OIL] — several men of another squadron filed at once on the Leave War: the OIL question opens for the first of them only (read in the code, not yet run).
 - [MSQ-MIDNIGHT-CLOCK] — at the Transfer step, a roll-call of every window and page open at a man's midnight swap (band, close with a note, or refresh), and at the database step, which clock decides "today" (each device's own today; a detachment abroad meets it first).
@@ -328,7 +329,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 **Look, words and the phone (the whole app)**
 - [QCARD-BIG-BUTTONS] — his D4346: every small question card dark, with big buttons that fill the row — ready to build once the multi-squadron batch is in, with the Tab fault found while drawing.
 - [SANS-EDGE-OVER-FOOT] — on a desktop a SANS puck's purple edge shows through the Input window's bottom bar — small; check it on main first.
-- [VEILED-WINDOWS-BAR] — both parts BUILT and live: the Escape part 3 Nov 26, the bar part (his D1645, D1647) 6 Nov 26 (pull request 636). Left: on a PC an input's own window opens below the bar, which stays pressable, where D1645 says that window keeps the bar covered (seen 8 Nov 26, chat 28's walk) — to check against D1645, then fix or put to him (low).
+- [VEILED-WINDOWS-BAR] — both parts BUILT and live: the Escape part 3 Nov 26, the bar part (his D1645, D1647) 6 Nov 26 (pull request 636). Left: on a PC an input's own window opens below the bar, which stays pressable, where D1645 says that window keeps the bar covered (seen 8 Nov 26, chat 28's walk) — for Undo and Redo on the Inputs page answered by his D4359 (they work with the window open); the bar's other buttons still to check against D1645, then fix or put to him (low).
 - [SCHED-CTRL-Z] — the schedule pages have no Ctrl+Z (only the Tracker has one): a question for him, not put until he says (D994).
 - [BOARD-OTHER-RINGS] — most other Scheduler Board buttons and its time boxes still wear the browser's own ring under the keys, not the app's cyan one: a question for him with pictures, not built (D1625).
 - [BOARD-TAB-MENU-BUTTONS] — a walker found Tab never stops on the board's + Block, + Wave or a jet's stores, which D1646 says the keys reach: to reproduce, then fix or put to him.
@@ -4601,11 +4602,15 @@ is untold. To name both, `holidayTodo` would split the run at each change of hol
 **To build:** Inputs only: "Undid: Saint's Appointment, remarks", and Redo's note and the arrows' hover alike. The change history already works out what changed in an input (`state/changelines.ts`, its lines "… · remarks", with the old and new words); `undo/describe.ts` would read the same, never a second list. The part is named, never a long remark in full: the note shows for a few seconds and must fit a phone. Several parts at once, and several inputs ("Undid: 3 inputs"), need their words settled.
 **First:** its words drafted and reviewed (D4345), and a drawing to him (D1625); it would narrow D1582. **Not asked for:** the same on the schedule, the Leave War and Admin (told: medium to large, not recommended now). **Place:** small to medium, with the next Inputs batch.
 
-### [INPUT-CHOICE-POPUP] A change made both ways, met on the schedule, can only be cancelled (filed 22 Dec 26, chat 515) — OPEN, his picture first
+### [INPUT-UNDO-FOLLOWS] His own Undo or Redo behind an input's open window: the window shows what it went back to (his D4359, 22 Dec 26, chat 515) — OPEN, with the multi-squadron faults
 
-**What:** an input's window open on the Inputs page, something changed in it and behind it (an Undo, another tab): the window lists it with "Keep mine" and "Take theirs", and Save waits. Carried to Edit Schedule (its tab pressed, or an Undo that takes the app there, D672) the same window becomes the schedule's pop-up, which draws no such list, yet Save still answers "Choose which to
-keep first". The only way out is Cancel, and what was typed is lost. As on the live app; Astra and a fresh Opus each met it on paper, 22 Dec 26.
-**Cure:** the same box, built once, drawn in the pop-up too, under its heading. It puts a box where he has never seen one, so a drawing goes to him first (D1625). **Place:** small, with the multi-squadron faults if he says yes in time, else the next Inputs batch.
+**What:** today such an Undo brings the "Changed while this window was open" box up over what he had typed, and carried to Edit Schedule the box is not drawn while Save refuses, so his words are lost (proved by hand's presses, phone and desktop, 22 Dec 26: `D:/raptor-work/515/reads/choice-card.md`). **To build:** his D4359: the parts the Undo or Redo changed take what it went back to, in the window on Inputs and as the schedule's pop-up, people included; the rest of what he typed stays; no box; the Undo note says a typed part was replaced (its words drafted, then reviewed, D4345).
+An Undo that takes the input away stays D3413's. **Its two open readings** (his own drag on the calendar; a picked date or kind) are on its full row.
+
+### [INPUT-CHOICE-POPUP] The box asking which change to keep: its new design, and on the schedule too (filed 22 Dec 26, chat 515) — OPEN, for the database step (D4359)
+
+**What:** somebody else changes an input while its window is open: the box asks "Keep mine" or "Take theirs". Nobody else can until the shared database, only a second tab. **Then:** (1) its new design: "Remarks changed while this window was open", three lines Was, Now saved, Yours, two equal buttons "Keep mine" and "Use saved" (drawings `raptor-port/docs/mock/2026-12-22-input-choice-box/`; put to him before it is built: he has seen its words, not the pictures);
+(2) drawn in the schedule's pop-up too, where today Save refuses and there is nothing to choose with; (3) its names as the window's own ("Type", "Duration"), a file by its name, never a count, "Goes to" by its button's words. The fresh reader's list: `raptor-port/docs/mock/2026-12-22-input-choice-box/words.md`. **Place:** the database step.
 
 ### [OIL-LIST-SECOND] A second OIL list takes the place of the first, with its unsaved picks (filed 22 Dec 26, chat 515) — OPEN, ruled D4358
 
