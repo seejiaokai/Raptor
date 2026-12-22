@@ -1,0 +1,351 @@
+// @vitest-environment jsdom
+/* HIS OWN UNDO OR REDO WITH AN INPUT'S WINDOW OPEN (his D4359, 22 Dec 26 — "just show the user what this window is undid
+   to"). The part the step changed shows what it went back to, what he had typed there replaced and nothing asked; the
+   rest of what he typed stays. A change that is not his Undo still asks. The fault he met: his Undo raised the "Changed while
+   this window was open" box, he went on to Edit Schedule, whose pop-up has no such box, and Save refused with nothing
+   to choose. Through the real window, the top bar's own buttons and the calendar's own drag; what is stored is read
+   again after a reload. */
+import { act, fireEvent } from '@testing-library/react'
+import { flushSync } from 'react-dom'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { withThird } from '../test-support/msq-world'
+import { $, app, doing, guardTeardown, note, press, tid, typeIn } from '../test-support/msq-guard-testkit'
+import { HOOKS } from '../engine/hooks'
+import { INPUTS, idsOf } from '../engine/inputs'
+import { PEOPLE } from '../engine/people'
+import { setStoredRowProbe } from '../state/perms'
+import { hydrate, wireRows, writeSeedRows } from '../state/persist'
+import { notify, writeInputs } from '../state/store'
+import { installGlobalUndo, sayUndone } from '../state/undo-wire'
+import { CURPAGE, setInpView, setPage } from '../state/view'
+import { makeSchema, schemaJSON } from '../storage/schema'
+import { Whiteboard } from '../storage/whiteboard'
+import { globalRedo, globalUndo, setUndoHooks } from '../undo'
+import { commitChipMove } from './caldrag'
+import { commitInput, draftOf } from './inputedit'
+import { INPEDIT, setInpEdit } from './pops'
+import { toast } from './toast'
+
+withThird()
+const HEX = 'rocky', CINDER = 'ammo', SABER_PICK = 'nick'
+let said: string[] = [], wb: Whiteboard
+const realToast = HOOKS.toast
+beforeEach(() => { said = []; HOOKS.toast = ((m: any) => { said.push(String(m)) }) as any })
+afterEach(async () => { HOOKS.toast = realToast; setStoredRowProbe(null); installGlobalUndo(); await guardTeardown() })
+
+const row = () => INPUTS.find((x: any) => String(x.title || '').startsWith('Trip')) as any
+const save = (people: string[], more: any = {}) => expect(commitInput(row(), { ...draftOf(row()), ...more }, people)).toBe(true)
+const file = (people: string[], more: any = {}) => expect(commitInput(null, draftOf({ person: people[0], type: 'Duty', title: 'Trip', date: 'Jul 15', yr: 2026, allday: true, remarks: 'old', ...more }), people)).toBe(true)
+async function start(people: string[], x: { more?: any; first?: () => void; page?: string } = {}) {
+  wb = new Whiteboard()
+  wb.set('settings', 'schema', schemaJSON(makeSchema(1, true)))
+  await app('saber')
+  await doing(() => { INPUTS.length = 0; setPage('inputs'); setInpView('table'); wireRows(wb); writeSeedRows(wb); file(people, x.more) })
+  if (x.first) await doing(x.first)
+  if (x.page) await doing(() => setPage(x.page!))
+  await doing(() => setInpEdit(row()))
+}
+const reload = () => doing(() => { INPUTS.length = 0; hydrate(wb) })
+const undo = () => press($('#undoBtn'), 'Undo')
+const redo = () => press($('#redoBtn'), 'Redo')
+const pressSave = () => press($('#inpEditSave'), 'Save')
+const puck = (id: string) => press($(`[data-pp="${id}"]`), PEOPLE[id].cs)
+const day = (iso: string) => press($(`#inpEditPop #inpEdCal [data-iso="${iso}"]`), iso)
+const dates = () => $('#inpEditPop .rc-read')?.textContent
+const rmk = () => ($('#inpEditRmk') as HTMLInputElement | null)?.value
+const title = () => ($('#inpEditOwnTitle') as HTMLInputElement | null)?.value
+const picked = () => ($('#inpEditPerson') ? [($('#inpEditPerson') as HTMLSelectElement).value]
+  : [...document.querySelectorAll('[data-pp][aria-pressed="true"]')].map(e => e.getAttribute('data-pp')!).sort())
+const asked = () => [...(tid('inped-clash')?.querySelectorAll('.inped-ask-q') ?? [])].map(x => x.textContent)
+const behind = (f: () => void) => act(async () => { writeInputs(f); notify() })
+
+describe('a remark typed over the one his Undo takes back', () => {
+  it('typed in the form, the caret still in the box: the old remark is shown, a title typed too is kept, and that is what is stored', async () => {
+    await start(['dj'])
+    await typeIn('#inpEditRmk', 'new'); await pressSave()
+    await doing(() => setInpEdit(row()))
+    await typeIn('#inpEditOwnTitle', 'Trip north'); await typeIn('#inpEditRmk', 'mine')
+    $('#inpEditRmk')!.focus()
+    await undo()
+    await act(async () => { await new Promise(r => setTimeout(r, 5)) })
+    expect([row().remarks, rmk(), title(), asked()]).toEqual(['old', 'old', 'Trip north', []])
+    await pressSave()
+    expect(INPEDIT).toBeNull()
+    await reload()
+    expect([row().remarks, row().title, idsOf(row())]).toEqual(['old', 'Trip north', ['dj']])
+  })
+  it('with nothing else typed there is nothing left to lose: the ✕ closes at once', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', 'mine')
+    await undo()
+    await press(document.querySelector('.floatwin .win-x'), 'the ✕')
+    expect([INPEDIT, tid('inped-escask')]).toEqual([null, null])
+  })
+  it('Redo the same: the remark he takes again is shown over his typing, and stored', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await undo()
+    await typeIn('#inpEditRmk', 'mine'); await typeIn('#inpEditOwnTitle', 'Trip north')
+    await redo()
+    expect([row().remarks, rmk(), title(), asked()]).toEqual(['new', 'new', 'Trip north', []])
+    await pressSave(); await reload()
+    expect([row().remarks, row().title]).toEqual(['new', 'Trip north'])
+  })
+  it('Undo, Undo and Redo with no pause: the window ends on what is saved', async () => {
+    await start(['dj'], { first: () => { save(['dj'], { remarks: 'second' }); save(['dj'], { remarks: 'third' }) } })
+    await typeIn('#inpEditRmk', 'mine')
+    await doing(() => { for (const f of [globalUndo, globalUndo, globalRedo]) expect(f().ok).toBe(true) })
+    expect([row().remarks, rmk(), asked()]).toEqual(['second', 'second', []])
+  })
+  it('a dispute somebody else’s change left standing ends when his Undo changes that remark', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', 'mine')
+    await doing(() => save(['dj'], { remarks: 'newer' }))
+    expect(asked(), 'premise: asked, as it was not an Undo').toEqual(['remarks — theirs “newer”, yours “mine”'])
+    await undo()
+    expect([rmk(), asked()]).toEqual(['new', []])
+  })
+})
+
+describe('the window on Edit Schedule', () => {
+  it('the fault he met: typed, Undo, then the Edit Schedule tab — Save works there and nothing else typed is lost', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', 'mine'); await typeIn('#inpEditOwnTitle', 'Trip north')
+    await undo()
+    await press($('a[data-page="editsched"]'), 'Edit Schedule')
+    expect([CURPAGE, rmk(), title()]).toEqual(['editsched', 'old', 'Trip north'])
+    await pressSave()
+    expect([INPEDIT, said.filter(m => /Choose which to keep/.test(m))]).toEqual([null, []])
+    await reload()
+    expect([row().remarks, row().title]).toEqual(['old', 'Trip north'])
+  })
+  it('opened there: Undo and Redo are followed in the pop-up too', async () => {
+    await start(['dj'], { page: 'editsched', first: () => save(['dj'], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', 'mine')
+    await undo()
+    expect([rmk(), CURPAGE]).toEqual(['old', 'editsched'])
+    await typeIn('#inpEditRmk', 'mine again')
+    await redo()
+    expect(rmk()).toBe('new')
+    await typeIn('#inpEditOwnTitle', 'Trip north'); await pressSave()
+    expect(INPEDIT).toBeNull()
+    await reload()
+    expect([row().remarks, row().title]).toEqual(['new', 'Trip north'])
+  })
+  it('an Undo that carries the window there itself (D672): "Goes to" shows what it went back to, the remark typed stays', async () => {
+    await start(['dj'], { more: { type: 'Other' }, first: () => save(['dj'], { goes: 'u' }) })
+    await doing(() => { setInpEdit(null); setPage('editsched') })
+    await press($(`#page-editsched [data-acc="x"][data-acck="${row().iid}"]`), 'Reject')
+    expect(row().acc, 'premise: taken back out of Unavailable').toBe('r')
+    await doing(() => { setPage('inputs'); setInpEdit(row()) })
+    const goes = () => ['g', 'u'].filter(k => tid('inpEdit-goes-' + k)?.getAttribute('aria-pressed') === 'true')
+    await press(tid('inpEdit-goes-g'), 'Ground Programme')
+    await typeIn('#inpEditRmk', 'mine')
+    expect(goes(), 'premise: he picked the Ground Programme').toEqual(['g'])
+    await undo()
+    expect(CURPAGE, 'premise: the step is the schedule’s').toBe('editsched')
+    expect([goes(), rmk()]).toEqual([['u'], 'mine'])
+    await pressSave()
+    expect([INPEDIT, row().remarks, row().acc]).toEqual([null, 'mine', 'u'])
+  })
+})
+
+describe('several people', () => {
+  it('Hex and Cinder saved, a third man picked, Cinder’s adding undone: Hex and the third man, stored so', async () => {
+    await start([HEX], { first: () => save([HEX, CINDER]) })
+    await puck(SABER_PICK)
+    await undo()
+    expect([picked(), asked()]).toEqual([[HEX, SABER_PICK].sort(), []])
+    await pressSave(); await reload()
+    expect([...idsOf(row())].sort()).toEqual([HEX, SABER_PICK].sort())
+  })
+  it('a remark typed for Cinder, the hand-over from Hex undone: Hex and the remark, nothing said of a change behind it', async () => {
+    await start([HEX], { first: () => save([CINDER]) })
+    await typeIn('#inpEditRmk', 'Bring keys')
+    await undo()
+    expect([picked(), rmk(), asked(), said.filter(m => /Changed while this window/.test(m))]).toEqual([[HEX], 'Bring keys', [], []])
+    await pressSave(); await reload()
+    expect([idsOf(row()), row().remarks]).toEqual([[HEX], 'Bring keys'])
+  })
+  it('a shared input’s remark: undone and taken again, his typing replaced each time, its people as they were', async () => {
+    await start([HEX, CINDER], { first: () => save([HEX, CINDER], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', 'mine')
+    await undo()
+    expect([rmk(), asked()]).toEqual(['old', []])
+    await typeIn('#inpEditRmk', 'mine')
+    await redo()
+    expect([rmk(), asked(), picked()]).toEqual(['new', [], [HEX, CINDER].sort()])
+    await typeIn('#inpEditOwnTitle', 'Trip north'); await pressSave(); await reload()
+    expect([idsOf(row()), row().remarks, row().title]).toEqual([[HEX, CINDER], 'new', 'Trip north'])
+  })
+})
+
+describe('the dates are one part', () => {
+  it('new dates picked, the lengthening undone: the dates it went back to, both of them, and the next tap is a new start', async () => {
+    await start(['dj'], { first: () => save(['dj'], { end: '2026-07-20' }) })
+    await day('2026-07-22'); await day('2026-07-24')
+    await undo()
+    expect([dates(), asked()]).toEqual(['Jul 15', []])
+    await day('2026-07-16'); await day('2026-07-17')
+    await pressSave(); await reload()
+    expect([row().date, row().endDate]).toEqual(['Jul 16', 'Jul 17'])
+  })
+  it('a new start tapped and no end yet: the same, and the pick given up does not wait for its end', async () => {
+    await start(['dj'], { first: () => save(['dj'], { start: '2026-07-16' }) })
+    await day('2026-07-22')
+    await undo()
+    expect([dates(), asked()]).toEqual(['Jul 15', []])
+    await day('2026-07-17')
+    await pressSave(); await reload()
+    expect([row().date, row().endDate || '']).toEqual(['Jul 17', ''])
+  })
+})
+
+describe('a question standing over the form', () => {
+  it('"Delete this input for all?" goes when his Undo changes the input, and nothing is deleted', async () => {
+    await start([HEX, CINDER], { first: () => save([HEX, CINDER], { remarks: 'new' }) })
+    await press($('#inpEditDel'), 'Delete')
+    expect(tid('inped-delall'), 'premise: it asks').not.toBeNull()
+    await doing(() => { expect(globalUndo().ok).toBe(true) })
+    expect([tid('inped-delall'), rmk(), row().remarks]).toEqual([null, 'old', 'old'])
+  })
+  it('the document’s goes when his Undo changes a remark', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await act(async () => { fireEvent.change($('#inpEditType')!, { target: { value: 'LL' } }) })
+    await pressSave()
+    expect(tid('docconf'), 'premise: it asks').not.toBeNull()
+    await doing(() => { expect(globalUndo().ok).toBe(true) })
+    expect([tid('docconf'), rmk(), ($('#inpEditType') as HTMLSelectElement).value]).toEqual([null, 'old', 'LL'])
+  })
+})
+
+describe('a change that is not his Undo still asks', () => {
+  it('dates picked, the input dragged on the calendar', async () => {
+    await start(['dj'])
+    await day('2026-07-22')
+    await doing(() => { expect(commitChipMove({ kind: 'input', iid: row().iid } as any, '2026-07-15', '2026-07-17')).toBeTruthy() })
+    expect(asked()).toEqual(['start date — theirs 17 Jul, yours 22 Jul'])
+  })
+  it('…also after an Undo of the title just before: that Undo is spent, and does not answer for the drag', async () => {
+    await start(['dj'], { first: () => save(['dj'], { title: 'Trip south' }) })
+    await undo()
+    expect(title()).toBe('Trip')
+    await day('2026-07-22')
+    await doing(() => { expect(commitChipMove({ kind: 'input', iid: row().iid } as any, '2026-07-15', '2026-07-17')).toBeTruthy() })
+    expect(asked()).toEqual(['start date — theirs 17 Jul, yours 22 Jul'])
+  })
+  it('…and after an Undo that changed another input altogether', async () => {
+    await start(['dj'], { first: () => { expect(commitInput(null, draftOf({ person: HEX, type: 'Duty', title: 'Range', date: 'Jul 16', yr: 2026, allday: true, remarks: '' }), [HEX])).toBe(true) } })
+    await typeIn('#inpEditRmk', 'mine')
+    await undo()
+    expect([rmk(), asked()], 'nothing of this input moved').toEqual(['mine', []])
+    await behind(() => { row().remarks = 'theirs' })
+    expect(asked()).toEqual(['remarks — theirs “theirs”, yours “mine”'])
+  })
+  it('the record changed by another tab', async () => {
+    await start(['dj'])
+    await typeIn('#inpEditRmk', 'mine')
+    await behind(() => { row().remarks = 'theirs' })
+    expect([rmk(), asked()]).toEqual(['mine', ['remarks — theirs “theirs”, yours “mine”']])
+  })
+  it('a window opened in the same moment as an Undo starts from there: the next change behind it asks', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await doing(() => setInpEdit(null))
+    await doing(() => { expect(globalUndo().ok).toBe(true); setInpEdit(row()) })
+    await typeIn('#inpEditRmk', 'mine')
+    await behind(() => { row().remarks = 'theirs' })
+    expect(asked()).toEqual(['remarks — theirs “theirs”, yours “mine”'])
+  })
+  it('an Undo refused as the page would land changes nothing in the window', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', 'mine')
+    setUndoHooks({ snapView: () => ({ accept: () => 'No.', land: () => {} }) })
+    await doing(() => { expect(globalUndo().ok).toBe(false) })
+    expect([row().remarks, rmk(), asked()]).toEqual(['new', 'mine', []])
+  })
+})
+
+/* A landing can draw the page there and then, before the Undo has finished */
+it('the page drawn as his Undo lands: the window already knows the change as his', async () => {
+  await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+  await typeIn('#inpEditRmk', 'mine')
+  const seen: unknown[] = []
+  setUndoHooks({ snapView: () => ({ accept: () => null, land: () => { flushSync(() => notify()); seen.push(rmk(), asked().length) } }) })
+  await doing(() => { expect(globalUndo().ok).toBe(true) })
+  expect([seen, rmk(), asked()]).toEqual([['old', 0], 'old', []])
+})
+
+describe('the Undo’s note says what of his was replaced, and who is back', () => {
+  const REMARK = 'The remark you typed was replaced.'
+  it('a remark typed over: said after "Undid: …", and after "Redid: …" at the Redo', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', 'mine')
+    await undo()
+    expect(note()).toBe('Undid: Ace’s Trip. ' + REMARK)
+    await typeIn('#inpEditRmk', 'mine')
+    await redo()
+    expect(note()).toBe('Redid: Ace’s Trip. ' + REMARK)
+  })
+  it('nothing typed, or only in another part: the note is as it always was', async () => {
+    await start(['dj'], { first: () => { save(['dj'], { remarks: 'second' }); save(['dj'], { remarks: 'third' }) } })
+    await undo()
+    expect(note()).toBe('Undid: Ace’s Trip')
+    await typeIn('#inpEditOwnTitle', 'Trip north')
+    await undo()
+    expect([rmk(), title(), note()]).toEqual(['old', 'Trip north', 'Undid: Ace’s Trip'])
+  })
+  it('he typed the very words it went back to: nothing of his is replaced', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', 'old')
+    await undo()
+    expect(note()).toBe('Undid: Ace’s Trip')
+  })
+  it('Cinder’s remark with Hex back: Hex is named, the remark not called replaced', async () => {
+    await start([HEX], { first: () => save([CINDER]) })
+    await typeIn('#inpEditRmk', 'Bring keys')
+    await undo()
+    expect(note()).toMatch(/^Undid: .*\. Hex is back on it\.$/)
+    expect(note()).not.toContain('replaced')
+  })
+  it('a man picked in Hex’s place, and a remark typed: both said, the remark first', async () => {
+    await start([HEX], { first: () => save([CINDER], { remarks: 'new' }) })
+    await act(async () => { fireEvent.change($('#inpEditPerson')!, { target: { value: 'dj' } }) })
+    await typeIn('#inpEditRmk', 'mine')
+    await undo()
+    expect(picked()).toEqual([HEX])
+    expect(note()).toMatch(new RegExp('^Undid: .*\\. ' + REMARK + ' Hex is back on it\\.$'))
+  })
+  it('two men put back beside the one he picked', async () => {
+    await start([HEX, CINDER, 'dj'], { first: () => save(['dj']) })
+    await press(tid('pp-several'), 'Several people'); await puck(SABER_PICK)
+    await undo()
+    expect(picked()).toEqual([HEX, CINDER, 'dj', SABER_PICK].sort())
+    expect(note()).toMatch(/\. Hex and Cinder are back on it\.$/)
+  })
+  it('dates picked: one sentence for the start and the end', async () => {
+    await start(['dj'], { first: () => save(['dj'], { start: '2026-07-16', end: '2026-07-17' }) })
+    await day('2026-07-22'); await day('2026-07-24')
+    await undo()
+    expect(note()).toBe('Undid: Ace’s Trip. The dates you picked were replaced.')
+  })
+  it('once for each Undo: a later draw of the page does not raise it again', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', 'mine')
+    await undo()
+    await act(async () => { toast('Something else', '') })
+    await typeIn('#inpEditRmk', 'mine again'); await doing(() => {})
+    expect(note()).toBe('Something else')
+  })
+  it('another note already up in its place is left alone', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', 'mine')
+    await doing(() => { expect(globalUndo().ok).toBe(true); toast('Something else', 'warn') })
+    expect([rmk(), note()]).toEqual(['old', 'Something else'])
+  })
+  it('the page drawn as the Undo lands, before its note is up: the note comes whole', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', 'mine')
+    setUndoHooks({ showBubble: sayUndone, snapView: () => ({ accept: () => null, land: () => { flushSync(() => notify()) } }) })
+    await doing(() => { expect(globalUndo().ok).toBe(true) })
+    expect(note()).toBe('Undid: Ace’s Trip. ' + REMARK)
+  })
+})
