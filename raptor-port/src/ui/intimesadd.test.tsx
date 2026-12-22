@@ -422,7 +422,9 @@ describe('adding and removing in-time lines', () => {
       expect(line().innerHTML, 'drawn').toBe('<b>06:00</b> FT IN TIME')
       /* a line stored before the formation took the name is drawn as it is read, and a visit writes nothing */
       w.intimes = ['600 FT IN TIME', ...keep.slice(1)]
-      await act(async () => { notify() }); await ev('focusin')
+      await act(async () => { notify() })
+      expect(line().innerHTML, 'the page as drawn, before anyone presses it').toBe('<b>06:00</b> FT IN TIME')
+      await ev('focusin')
       expect(line().innerHTML, 'Tab lands in it').toBe('<b>06:00</b> FT IN TIME')
       await ev('focusout'); await drain()
       expect(w.intimes[0], 'a click in and out').toBe('600 FT IN TIME')
@@ -431,6 +433,14 @@ describe('adding and removing in-time lines', () => {
         line().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
       })
       expect(line().innerHTML, 'Escape').toBe('<b>06:00</b> FT IN TIME')
+      /* a number no clock has takes no colon, so only the names say it stands where the time goes: a visit that types nothing
+         leaves the line looking as the page drew it */
+      w.intimes = ['2500 FT IN TIME', ...keep.slice(1)]
+      await act(async () => { notify() })
+      const drawn = line().innerHTML
+      expect(drawn).toBe('<b>2500</b> FT IN TIME')
+      await ev('focusin'); await ev('focusout'); await drain()
+      expect(line().innerHTML, 'after a click in and out').toBe(drawn)
     } finally {
       f.cs = cs; w.intimes = keep.slice()
       await act(async () => { notify() })
