@@ -292,8 +292,6 @@ export function InputEditor() {
      changed behind it is what he has just taken back or taken again himself */
   const undoneNow = useUndoMark()
   const undoneSeen = useRef(undoneNow)
-  /* …and whether it drew the Dates then: an Undo can carry it to a page whose pop-up has none in the same moment */
-  const datesDrawn = useRef(false)
   const [, redraw] = useState(0)
   const [swap, setSwap] = useState<any>(null)
   /* Escape over unsaved work asks first (F2 of the 3 Nov 26 re-check) */
@@ -515,8 +513,7 @@ export function InputEditor() {
     /* read once for each comparison, so an Undo that changed nothing here never answers for a later change that is not his; kept
        only over the turn above, which finds the same record again as the new object an Undo makes of it */
     const byHim = undoneNow !== undoneSeen.current
-    const hadDates = datesDrawn.current
-    undoneSeen.current = undoneNow; datesDrawn.current = shows('dates', draft, ppl)
+    undoneSeen.current = undoneNow
     const cur = draftOf(now), b = base.current
     if (!b) { base.current = cur; return }
     const liveP: string[] = idsOf(now).map(String), bp = basePpl.current
@@ -594,8 +591,9 @@ export function InputEditor() {
       hit.delete(f.k); delete madeOver.current[f.k]
     }
     next = settled(next, pplNow, cur)
-    /* (`lost` too: a start tapped on the day already saved is his, and no value differs) */
-    if (byHim && (hadHis || lost.size)) undoNoteReplaced(replacedSays([...lost].filter(k => k !== 'dates' || hadDates), ppl.map(csOf), pplNow.map(csOf)))
+    /* (`lost` too: a start tapped on the day already saved is his, and no value differs. His dates are always named: where no
+       calendar is drawn the window's title says them — `when`, below) */
+    if (byHim && (hadHis || lost.size)) undoNoteReplaced(replacedSays([...lost], ppl.map(csOf), pplNow.map(csOf)))
     base.current = cur
     if (next !== draft) setDraft(next)
     const wasClash = new Set(clash)
@@ -1196,13 +1194,18 @@ export function InputEditor() {
   const unanswered = oilRows.map(oilUnansweredWords).find(Boolean) ?? ''
   /* a NEW row's dates live on the DRAFT (the range picker moves them); an
      edit's stay on the row — and so does the TITLE's date, which says what is saved, while the line under the picker
-     says what a Save would write */
+     says what a Save would write. DATES HE HAS PICKED ARE NEVER OUT OF SIGHT (22 Dec 26; his D4359): where that picker is not
+     drawn — the window carried to the schedule, a SANS offer his Undo left to one man — the title says the dates the
+     Save would write; none picked, those are the saved ones. */
+  const savedWhen = !r ? '' : fmtDay(unfmt(r.date, r.yr)) + (r.endDate ? ' → ' + fmtDay(unfmt(r.endDate, r.yr)) : '')
   const when = !r ? '' : (isNew && draft && draft.start)
     /* (printed: the kept label's year in two digits — owner D1096) */
     ? shortYear(fmt(draft.start)) + (draft.end && draft.end !== draft.start ? ' → ' + shortYear(fmt(draft.end)) : '')
     /* the stored month-first labels said day-first, as the rest of the Inputs page speaks ([LW-ISO-DATES], 28 Sep 26 —
        the window's title read "Tally · Jul 24") */
-    : fmtDay(unfmt(r.date, r.yr)) + (r.endDate ? ' → ' + fmtDay(unfmt(r.endDate, r.yr)) : '')
+    : !isNew && draft && draft.start && !shows('dates', draft, ppl)
+      ? fmtDay(draft.start) + (draft.end && draft.end !== draft.start ? ' → ' + fmtDay(draft.end) : '')
+      : savedWhen
   const span = draft ? spanOf(draft.allday, draft.half) : 'all'
   /* the roster a context-bound add offers — SANS Availability is refused for
      anyone else at commit (sansRefusal), so the list should not offer them */
@@ -1526,11 +1529,12 @@ export function InputEditor() {
                 ? `Added on ${when}, straight onto the ${progOf(ppl)}. For a multi-day span, use the Inputs page.`
                 : `Added on ${when}. For a multi-day span, use the Inputs page.`
             /* a SANS commitment is on no list of the Inputs tab (D620), so "the Inputs page" is no place to change its
-               dates — and this editor changes none: it is deleted and added again (the calendar job's bug check, 8 Oct 26) */
+               dates — and this editor changes none: it is deleted and added again (the calendar job's bug check, 8 Oct 26).
+               Not said while dates of his are in the title, for his Save does change them */
             : datesHere
               ? recPpl.length > 1 ? (recPpl.some(p => isSpecial(p)) ? `Date changes apply to ${howMany(recPpl)}.` : `Date changes apply to all ${recPpl.length}.`) : ''
             : isSansAvail(draft.type)
-              ? 'To change its dates, delete it and add it again on the SANS calendar.'
+              ? when !== savedWhen ? '' : 'To change its dates, delete it and add it again on the SANS calendar.'
             : canEditOwn() || heldMv
               ? 'The dates are changed on the Inputs page.'
               : 'The person and the dates are changed on the Inputs page.')}
