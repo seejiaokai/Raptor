@@ -1,164 +1,186 @@
 #!/usr/bin/env node
-/* THE CHOSEN-TESTS SEND — several unit test files on GitHub's machines instead of the whole PC ([TESTS-SEND], 22 Dec 26:
-   his "Yes" to building it; heavy checks go to GitHub first, D3994). Run from raptor-port/, in the background:
+/* THE CHOSEN-TESTS SEND — several unit test files on one of GitHub's machines instead of the whole PC ([TESTS-SEND],
+   22 Dec 26; heavy checks go to GitHub first, D3994). The design and why each part is as it is:
+   docs/superpowers/plans/2026-12-22-tests-send-redesign.md. In the background:
 
-     node scripts/ci/tests-send.mjs --chat 515 --files "src/ui/a.test.tsx src/leavewar/b.test.ts" [--files-from list.txt]
-          [--name "part of a test's name"] [--out <new or empty folder>] [--anyway] [--dry-run]
+     cd "<this checkout>/raptor-port" && node scripts/ci/tests-send.mjs --chat 515 --files "src/ui/a.test.tsx src/b.test.ts" [--dry-run]
 
-   1. STAYS ON THE PC (exit 5): one file (a small job there already), or a set expected to take under about 45 s while
-      no heavy check holds the PC. --anyway sends it all the same.
-   2. THE SNAPSHOT. Saved and unsaved work go: a commit is built beside the checkout, in an index of its own — HEAD, every
-      tracked change, and new code files under src/ and scripts/. The checkout, its index, its branch and the stash are
-      not touched. Any other new file there is named and left out. What is sent is PUBLIC, like every pushed branch.
-   3. THE SEND. The commit is pushed to a fresh branch, tests/<chat>-<UTC time>-<random>, never the job's own (D151). The
-      push itself starts the job (.github/workflows/tests-send.yml), so nothing is left between "pushed" and "started".
-   4. THE WAIT. No machine within 4 minutes: the run is stopped and the tests go back to the PC. At most 3 sends at once.
-   5. THE RESULT. Every machine's report is downloaded and held against the files asked for (tests-form.mjs judge); the
-      spare branch is deleted.
-   Exit: 0 every test passed; 1 a test failed; 2 a wrong command; 3 three sends already out; 4 no result — run them on
-   the PC; 5 small enough for the PC. GitHub's machines are Linux: a test about Windows itself stays on the PC. */
+   One send is one commit, one branch, one machine, one report.
+   1. THE SNAPSHOT: this checkout as it is on disk, unsaved work too, built in a copy of the index, so nothing in the
+      checkout changes. Its parent is the last commit shared with main, already public: never HEAD, which would publish
+      every unpushed commit. Its name is neutral. The random ending of its number makes the commit this send's alone.
+   2. ITS OWN: the branch refs/heads/tests/<number> at exactly that commit, and the one run of tests-send.yml for both.
+      Nothing else is read, stopped or deleted — but for a branch of this tool's own making over an hour old, a killed
+      send's (a send lives about 40 minutes at most).
+   3. THE VERDICT (tests-form.mjs judge), said by the first word of the last line and by the exit code:
+      PASSED 0 · WRONG COMMAND 2, nothing sent · FAILED 3 · NO RESULT 4, neither a pass nor a failure.
+      Never 1: node and cd give 1 for a wrong folder, which would pass for "fails before the fix". */
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { copyFileSync, lstatSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { FORM, checkForm, judge, machinesFor, readTimes } from './tests-form.mjs'
+import { parseArgs } from 'node:util'
+import { TEST_FILE, judge, messageOf, minutesFor, readTimes } from './tests-form.mjs'
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+const HERE = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const JOB = '.github/workflows/tests-send.yml'
-const MAX_SENDS = 3
-const PICKUP_MS = 4 * 60_000
-const WHOLE_MS = 30 * 60_000                // past the job's own limit of 20 minutes a machine
-const SHORT_MS = 45_000                     // GitHub takes longer than this to get ready
-const PC_WIDTH = 8                          // files the PC really works through at once, of its twelve
+const MINUTE = 60_000
+const MAX_SENDS = 3                         // GitHub's machines also run the checks that gate merges
+const TOO_WIDE = 10                         // minutes on one machine
+const PICKUP_MS = 15 * MINUTE               // of 1,304 jobs measured, none waited longer
+const WHOLE_MS = 22 * MINUTE                // the job's own limit is 20
+const DEAD_MS = 60 * MINUTE
+const CODE = /^raptor-port\/(?:src|scripts)\/.*\.(?:tsx?|mts|cts|jsx?|mjs|cjs|css)$/
+const OURS = /^refs\/heads\/tests\/\d+-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-[0-9a-f]{8}$/
 
-export function sendBranch(chat, now = new Date()) {
-  const c = String(chat).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'chat'
-  return `tests/${c}-${now.toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')}-${randomBytes(4).toString('hex')}`
-}
-/* An unknown file counts as long: guessing short would hold the PC with it. */
-function pcTime(files, times) {
-  const each = files.map(f => times[f] ?? Infinity)
-  return Math.max(...each, each.reduce((a, b) => a + b, 0) / PC_WIDTH)
+class Wrong extends Error {}
+const refuse = why => { throw new Wrong(why) }
+export const sendId = (chat, ms) => `${chat}-${new Date(ms).toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')}-${randomBytes(4).toString('hex')}`
+const list = text => text.split('\0').filter(Boolean)
+
+export function readCommand(argv) {
+  let v
+  try {
+    v = parseArgs({ args: argv, strict: true, allowPositionals: false,
+      options: { chat: { type: 'string', multiple: true }, files: { type: 'string', multiple: true }, 'dry-run': { type: 'boolean' } } }).values
+  } catch (e) { refuse(e.message) }
+  if (v.chat?.length !== 1 || !/^\d+$/.test(v.chat[0])) refuse('--chat takes the chat\'s number, once')
+  const files = [...new Set((v.files ?? []).join(' ').split(/\s+/).filter(Boolean))]
+  if (!files.length) refuse('--files "<src/a.test.ts src/b.test.tsx>": no test file named')
+  const bad = files.filter(f => !TEST_FILE.test(f))
+  if (bad.length) refuse('not a test file under src/, from raptor-port/: ' + bad.join(' '))
+  return { chat: v.chat[0], files, dry: !!v['dry-run'] }
 }
 
-const CODE = /\.(?:tsx?|mts|cts|jsx?|mjs|cjs|json|css|html)$/
-export function snapshot(run, form) {
-  const dir = mkdtempSync(join(tmpdir(), 'raptor-tests-send-')), index = join(dir, 'index')
+/* The commit to send. `own` is this send's folder, `run` a spawnSync in the checkout. Refuses by throwing Wrong. */
+export function snapshot(run, own, files, id, ms) {
+  const index = join(own, 'index')
   const git = (args, opts = {}) => {
-    const r = run('git', args, { env: { ...process.env, GIT_INDEX_FILE: index }, ...opts })
+    const r = run('git', args, { ...opts, env: { ...process.env, GIT_INDEX_FILE: index, ...opts.env } })
     if (r.status !== 0) throw Error(`git ${args[0]} failed: ${(r.stderr || '').trim().split('\n').at(-1)}`)
     return r.stdout
   }
-  const list = text => text.split('\0').filter(Boolean)
-  try {
-    copyFileSync(resolve(git(['rev-parse', '--show-toplevel'], { env: process.env }).trim(), git(['rev-parse', '--path-format=absolute', '--git-path', 'index'], { env: process.env }).trim()), index)
-    git(['add', '-u', '--', ':/'])
-    const fresh = list(git(['ls-files', '-z', '--others', '--exclude-standard', '--', 'src', 'scripts']))
-    const code = fresh.filter(f => CODE.test(f)), left = fresh.filter(f => !CODE.test(f))
-    if (code.length) git(['add', '--pathspec-from-file=-', '--pathspec-file-nul'], { input: code.map(f => ':(literal)' + f).join('\0') })
-    const top = git(['rev-parse', '--show-prefix']).trim()
-    const blob = git(['hash-object', '-w', '--stdin'], { input: JSON.stringify(form) }).trim()
-    git(['update-index', '--add', '--cacheinfo', `100644,${blob},${top}${FORM}`])
-    const tree = git(['write-tree']).trim(), why = []
-    const there = new Set(list(git(['ls-tree', '-r', '-z', '--name-only', '--full-tree', tree, '--', JOB, ...form.files.map(f => top + f)])))
-    if (!there.has(JOB)) why.push('this branch has no job for it on GitHub: bring main in first')
-    for (const f of form.files) if (!there.has(top + f)) why.push(`${f}: no such test file (GitHub's names are case-sensitive)`)
-    const commit = git(['commit-tree', tree, '-p', 'HEAD', '-m', 'Chosen tests: a snapshot to run, never merged']).trim()
-    return { commit, left, why }
-  } finally { rmSync(dir, { recursive: true, force: true }) }
+  const real = args => run('git', args).stdout.trim()
+  const top = real(['rev-parse', '--show-toplevel'])
+  const at = { cwd: top }
+  copyFileSync(real(['rev-parse', '--path-format=absolute', '--git-path', 'index']), index)
+  // looked for before the add, which would hide them
+  if (git(['ls-files', '-u', '-z'], at)) refuse('a merge here still has conflicts: settle them first')
+  // --sparse: without it a file kept out of this checkout but written again goes in with its old text
+  git(['add', '-u', '--sparse', '--', ':/'], at)
+  for (const entry of list(git(['ls-files', '-v', '-z'], at))) {
+    const tag = entry[0], path = entry.slice(2)
+    if (/[a-z]/.test(tag)) refuse(`${path} is marked assume-unchanged, so git hides its edits: clear the mark first`)
+    if (tag === 'S' && lstatSync(join(top, path), { throwIfNoEntry: false })) refuse(`${path} is marked to be skipped but is there: clear the mark first`)
+  }
+  const fresh = list(git(['ls-files', '-z', '--others', '--exclude-standard', '--', ':/'], at))
+  const code = fresh.filter(f => CODE.test(f)), left = fresh.filter(f => !CODE.test(f))
+  if (code.length) git(['add', '--sparse', '--pathspec-from-file=-', '--pathspec-file-nul'], { ...at, input: code.map(f => ':(literal)' + f).join('\0') })
+  const tree = git(['write-tree'], at).trim()
+  const tests = list(git(['ls-tree', '-r', '-z', '--name-only', tree, '--', 'raptor-port/src'], at)).map(f => f.slice(12)).filter(f => TEST_FILE.test(f))
+  for (const f of files) {
+    if (!tests.includes(f)) refuse(`${f}: no such test file here (capitals count)`)
+    // vitest takes a file's name as part of a path, whatever its capitals
+    const twin = tests.find(t => t !== f && !files.includes(t) && t.toLowerCase().includes(f.toLowerCase()))
+    if (twin) refuse(`${f} would also run ${twin}: ask for both`)
+  }
+  const base = run('git', ['merge-base', 'HEAD', 'refs/remotes/origin/main'])
+  if (base.status !== 0) refuse('no commit shared with origin/main: git fetch origin first')
+  const who = { NAME: 'Claude', EMAIL: 'noreply@anthropic.com', DATE: `${Math.floor(ms / 1000)} +0000` }
+  const env = Object.fromEntries(['AUTHOR', 'COMMITTER'].flatMap(r => Object.entries(who).map(([k, v]) => [`GIT_${r}_${k}`, v])))
+  const commit = git(['commit-tree', tree, '-p', base.stdout.trim()], { ...at, env, input: messageOf(id, files) }).trim()
+  const unsaved = list(git(['diff-tree', '-r', '-z', '--name-status', '--no-renames', 'HEAD', tree], at))
+  return { commit, left, top, unsaved: unsaved.flatMap((w, i) => i % 2 ? [] : [`${w} ${unsaved[i + 1]}`]), branch: real(['branch', '--show-current']) || 'no branch' }
 }
 
-const defaults = { snapshot, times: readTimes, now: Date.now, log: console.log, sleep: ms => new Promise(r => setTimeout(r, ms)),
-  run: (cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8', windowsHide: true, timeout: 180_000, maxBuffer: 1 << 26, ...opts }) }
+const defaults = { now: Date.now, log: console.log, sleep: ms => new Promise(r => setTimeout(r, ms)), snapshot, times: readTimes,
+  run: (cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: HERE, encoding: 'utf8', windowsHide: true, timeout: 180_000, maxBuffer: 1 << 28, ...opts }) }
 
-export async function main(argv, deps = defaults) {
-  const { run, log, sleep, now } = deps
-  const opt = n => { const i = argv.indexOf(n); return i < 0 ? undefined : argv[i + 1] }, has = n => argv.includes(n)
-  const chat = opt('--chat'), from = opt('--files-from')
-  const words = text => String(text ?? '').split(/\s+/).filter(Boolean).map(f => f.replace(/\\/g, '/').replace(/^(?:\.\/|raptor-port\/)/, ''))
-  const files = [...new Set([...words(opt('--files')), ...(from ? words(readFileSync(from, 'utf8')) : [])])]
-  if (!chat || !files.length) {
-    log('usage: tests-send.mjs --chat <n> --files "<src/a.test.ts src/b.test.tsx>" [--files-from <list>] [--name "<test name>"] [--out <folder>] [--anyway] [--dry-run]')
-    return 2
+/* Everything after the command line is read. Gives the verdict; what must be undone goes on `after`. */
+async function send({ chat, files, dry }, { run, log, sleep, now, snapshot, times }, own, after) {
+  const none = tally => ({ word: 'NO RESULT', tally })
+  const minutes = minutesFor(files, times())
+  if (minutes > TOO_WIDE) refuse(`about ${Math.round(minutes)} minutes on one machine: split it in two`)
+  const id = sendId(chat, now()), ref = 'refs/heads/tests/' + id
+  const { commit, left, unsaved, top, branch } = snapshot(run, own, files, id, now())
+  log(`SNAPSHOT TAKEN: you may edit now. ${files.length} test files from ${top} (${branch}).`)
+  log(unsaved.length ? 'Unsaved work sent too:\n  ' + unsaved.join('\n  ') : 'No unsaved work.')
+  const leftOut = left.length ? 'New files LEFT OUT (git add one to send it):\n  ' + left.join('\n  ') : ''
+  if (leftOut) log(leftOut)
+  if (dry) return none('a dry run, nothing sent')
+
+  const listing = run('git', ['ls-remote', 'origin', 'refs/heads/tests/*'])
+  if (listing.status !== 0) return none('GitHub cannot be reached')
+  let out = 0
+  for (const line of listing.stdout.split('\n').filter(Boolean)) {
+    const [sha, name] = line.trim().split(/\s+/), m = OURS.exec(name)
+    if (!m) continue
+    if (now() - Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5], m[6]) < DEAD_MS) out++
+    else if (run('git', ['push', `--force-with-lease=${name}:${sha}`, 'origin', '--delete', name]).status === 0) log('Cleared a killed send: ' + name.slice(11))
   }
-  const times = deps.times(), form = { files, machines: machinesFor(files, times), ...(has('--name') ? { name: opt('--name') } : {}) }
-  const refuse = why => { for (const w of why) log('REFUSED: ' + w); return 2 }
-  const wrong = checkForm(form)
-  if (wrong.length) return refuse(wrong)
-  const branch = sendBranch(chat), out = resolve(opt('--out') ?? join(tmpdir(), 'raptor-tests', branch.slice(6)))
-  try { if (readdirSync(out).length) return refuse([`${out} is not empty: choose a fresh folder`]) } catch (e) { if (e.code !== 'ENOENT') throw e }
+  if (out >= MAX_SENDS) return none(`${out} sends are out already, the most at once: wait for one`)
 
-  if (!has('--anyway')) {
-    if (files.length === 1) { log(`One test file is a small job on the PC: npx vitest run ${files[0]}. Nothing sent.`); return 5 }
-    if (pcTime(files, times) <= SHORT_MS) {
-      let held = true
-      try { held = JSON.parse(run(process.execPath, [join(ROOT, 'scripts', 'gatelock.mjs'), 'status', '--json']).stdout).held } catch { /* unknown: treat as busy */ }
-      if (!held) { log(`These take under a minute and the PC is free: npx vitest run ${files.join(' ')}. Nothing sent.`); return 5 }
+  after.push(() => {
+    // git refuses, and changes nothing, if the branch is gone or holds any other commit
+    if (run('git', ['push', `--force-with-lease=${ref}:${commit}`, 'origin', '--delete', ref]).status !== 0) log(`The spare branch ${ref.slice(11)} was not deleted; the next send after an hour clears it.`)
+  })
+  if (run('git', ['push', '--porcelain', `--force-with-lease=${ref}:`, 'origin', `${commit}:${ref}`]).status !== 0) {
+    const there = run('git', ['ls-remote', 'origin', ref])   // the reply may be lost, not the push
+    if (there.status !== 0 || there.stdout.trim().split(/\s+/)[0] !== commit) return none('the push did not go through')
+  }
+  const ask = path => {                      // a failed read is "not known yet", never an answer
+    const r = run('gh', ['api', 'repos/{owner}/{repo}/actions/' + path], { timeout: 30_000 })
+    try { return r.status === 0 ? JSON.parse(r.stdout) : null } catch { return null }
+  }
+  const pushed = now()
+  let mine, job, started
+  after.push(() => {
+    if (mine && job?.status !== 'completed') { run('gh', ['run', 'cancel', String(mine.id)], { timeout: 30_000 }); log('Asked GitHub to stop it.') }
+  })
+  while (job?.status !== 'completed') {
+    if (started ? now() - started > WHOLE_MS : now() - pushed > PICKUP_MS) return none(started ? 'the machine did not finish in 22 minutes' : 'no machine started in 15 minutes')
+    await sleep(started ? 10_000 : 5000)
+    if (!mine) {
+      mine = ask(`runs?head_sha=${commit}`)?.workflow_runs?.find(r => r.head_sha === commit && r.head_branch === 'tests/' + id && r.path === JOB)
+      if (!mine) continue
+      log('On GitHub: ' + mine.html_url)
     }
+    job = ask(`runs/${mine.id}/jobs`)?.jobs?.find(j => j.name === 'tests') ?? job
+    // started_at is no sign: GitHub fills it in for a job still queued
+    if (!started && (job?.status === 'in_progress' || (job?.status === 'completed' && job.runner_name))) { started = now(); log(`A machine started after ${Math.round((started - pushed) / 1000)} s.`) }
   }
+  let report
+  for (let n = 1; n <= 3 && !report; n++) {
+    if (n > 1) await sleep(5000)
+    const to = join(own, 'report-' + n)
+    if (run('gh', ['run', 'download', String(mine.id), '-n', 'tests-report', '-D', to], { timeout: 120_000 }).status !== 0) continue
+    try { report = JSON.parse(readFileSync(join(to, 'tests.json'), 'utf8')) } catch { /* cut short: fetch it again */ }
+  }
+  const v = judge(report, files, job.conclusion)
+  for (const l of v.lines) log(l)
+  if (v.word === 'FAILED' && leftOut) log(leftOut)
+  return { word: v.word, tally: `${v.tally}; ${Math.round((now() - pushed) / 1000)} s from the push. ${mine.html_url}` }
+}
 
-  const must = (cmd, args, what) => {
-    const r = run(cmd, args)
-    if (r.status !== 0) throw Error(`${what} failed: ${(r.stderr || r.stdout || '').trim().split('\n').slice(-2).join(' / ')}`)
-    return r.stdout
-  }
-  const back = why => { log(`${why} No result: run these tests on the PC.`); return 4 }
-  const ref = 'refs/heads/' + branch
-  let pushed = false, id, url, ended = false
+const CODES = { PASSED: 0, 'WRONG COMMAND': 2, FAILED: 3, 'NO RESULT': 4 }
+export async function main(argv, deps = {}) {
+  const d = { ...defaults, ...deps }, after = []
+  let own, v
   try {
-    const out3 = JSON.parse(must('gh', ['run', 'list', '--limit', '100', '--json', 'headBranch,status'], 'listing the runs'))
-      .filter(r => String(r.headBranch).startsWith('tests/') && r.status !== 'completed').length
-    if (out3 >= MAX_SENDS) { log(`${out3} sends are already out (at most ${MAX_SENDS} at once): wait for one, or run these on the PC.`); return 3 }
-
-    const { commit, left, why } = deps.snapshot(run, form)
-    if (left.length) log('Left out, not code: ' + left.join(', '))
-    if (why.length) return refuse(why)
-    log(`${files.length} test files → ${form.machines} machine(s), as ${branch}`)
-    if (has('--dry-run')) { log('Dry run: nothing pushed.'); return 0 }
-
-    const start = now()
-    pushed = true                            // a lost reply may still have made the branch: the tidy-up looks either way
-    must('git', ['push', '--porcelain', `--force-with-lease=${ref}:`, 'origin', `${commit}:${ref}`], 'pushing the spare branch')
-    const api = async (path, what) => {      // reads only, so trying again is safe
-      for (let n = 1; ; n++) {
-        try { return JSON.parse(must('gh', ['api', 'repos/{owner}/{repo}/actions/' + path], what)) } catch (e) { if (n === 4) throw e; await sleep(5000) }
-      }
-    }
-    let picked = false, conclusion
-    while (!ended) {
-      if (now() - start > (picked ? WHOLE_MS : PICKUP_MS)) return back(picked ? 'The run took over 30 minutes.' : 'No machine started within 4 minutes.')
-      await sleep(picked ? 10_000 : 5000)
-      if (!id) {
-        const found = (await api(`runs?head_sha=${commit}`, 'finding the run')).workflow_runs?.[0]
-        if (!found) continue
-        ;({ id, html_url: url } = found)
-        log('Started: ' + url)
-      }
-      if (!picked) picked = (await api(`runs/${id}/jobs`, 'reading the machines')).jobs.some(j => j.name.startsWith('tests ') && ['in_progress', 'completed'].includes(j.status))
-      const state = await api('runs/' + id, 'reading the run')
-      if (state.status === 'completed') { ended = true; conclusion = state.conclusion }
-    }
-    mkdirSync(out, { recursive: true })
-    const got = run('gh', ['run', 'download', String(id), '-D', out])
-    if (got.status !== 0) log('The reports did not all come back.')
-    const reports = readdirSync(out, { recursive: true }).filter(f => String(f).endsWith('.json')).flatMap(f => {
-      try { return [JSON.parse(readFileSync(join(out, String(f)), 'utf8'))] } catch { return [] }
-    })
-    const v = judge(reports, files, conclusion)
-    for (const l of v.lines) log(l)
-    log(`${v.passed} tests passed, ${v.failed} failed, ${v.missing.length} files with no result; ${Math.round((now() - start) / 1000)} s from the push. Reports: ${out}. Log: ${url}`)
-    return v.code === 4 ? back('A file came back with no result.') : v.code
-  } catch (e) { return back(e.message + '.') } finally {
-    if (id && !ended) { try { must('gh', ['run', 'cancel', String(id)], 'stopping the run'); log('Stopped the run.') } catch { log('The run may still be going: ' + url) } }
-    if (pushed) {
-      const d = run('git', ['push', 'origin', '--delete', ref])
-      if (d.status !== 0) log(`Could not delete the spare branch ${branch}: delete it by hand if it is there.`)
-    }
-  }
+    const command = readCommand(argv)
+    own = mkdtempSync(join(tmpdir(), 'raptor-tests-send-'))
+    v = await send(command, d, own, after)
+  } catch (e) { v = e instanceof Wrong ? { word: 'WRONG COMMAND', tally: e.message + '. Nothing sent.' } : { word: 'NO RESULT', tally: String(e?.message ?? e) } }
+  for (const undo of after.reverse()) { try { undo() } catch (e) { d.log('Tidying up: ' + (e?.message ?? e)) } }
+  if (own && v.word === 'FAILED') d.log('The report is kept in ' + own)
+  else if (own) try { rmSync(own, { recursive: true, force: true }) } catch { /* a temporary folder */ }
+  if (v.word === 'NO RESULT') d.log('Neither a pass nor a failed test: send again, or run them on the PC through gatelock.mjs exec.')
+  d.log(`${v.word}: ${v.tally}`)
+  return CODES[v.word]
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  main(process.argv.slice(2)).then(c => { process.exitCode = c }, e => { console.log('tests-send: ' + (e?.message ?? e)); process.exitCode = 4 })
+  main(process.argv.slice(2)).then(c => { process.exitCode = c }, e => { console.log('NO RESULT: ' + (e?.message ?? e)); process.exitCode = 4 })
 }

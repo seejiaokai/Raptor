@@ -354,8 +354,8 @@ jobs:
       - name: Walk trial checks
         working-directory: raptor-port
         run: node --test scripts/ci/walk-trial.test.mjs scripts/ci/walk-send.test.mjs scripts/ci/desktop-only.test.mjs
-      # the chosen-tests send ([TESTS-SEND], tests-send.yml): the snapshot leaves the checkout alone, only test files pass
-      # the form, and a file with no result is never a pass (seconds)
+      # the chosen-tests send ([TESTS-SEND], tests-send.yml): the snapshot leaves the checkout alone and publishes no
+      # unpushed history; only its own branch and run are touched; anything short of proof is no result (under a minute)
       - name: Chosen tests send
         working-directory: raptor-port
         run: node --test scripts/ci/tests-send.test.mjs

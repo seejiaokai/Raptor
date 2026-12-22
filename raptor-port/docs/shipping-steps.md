@@ -179,13 +179,17 @@ lands on the short form, which names the section here. The rulings behind each l
   Use the install commands here even without hooks.
 - **Heavy checks go to GitHub first.** The full unit suite, several test files together, Tracker smoke, speed check
   and probes need the PC to themselves. The full set runs on GitHub with the pull request.
-  **Several unit test files, saved or not:** in the background, from `raptor-port/`,
-  `node scripts/ci/tests-send.mjs --chat <n> --files "<src/a.test.ts src/b.test.tsx>"` ([TESTS-SEND]). It sends a copy of
-  this checkout as it stands, unsaved work too, on a spare public branch, and does not touch the checkout. So nothing private may sit
-  in a tracked file or a new code file under `src/` or `scripts/`. `--name "<text>"` runs only the tests so named. A
-  before-and-after proof is two sends. Read the exit code: 0 all passed; 1 a test failed, each named; 2 a wrong command;
-  3 three sends are out, so wait or use the PC; 4 no result, so use the PC; 5 small enough for the PC. A test about
-  Windows itself stays on the PC. A send never replaces the pull request's own run. For a needed local run use
+  **Several unit test files, saved or not** ([TESTS-SEND]), in the background:
+  `cd "<this checkout>/raptor-port" && node scripts/ci/tests-send.mjs --chat <n> --files "<src/a.test.ts src/b.test.tsx>"`.
+  Change nothing until it prints `SNAPSHOT TAKEN`. It sends this checkout as it is on disk, unsaved work too, on a spare
+  public branch, and changes nothing in it. New code under `src/` and `scripts/` goes too. Any other new file goes only after
+  `git add`. Ignored files never go. It names the unsaved files it sends and the new ones it leaves out. What is sent
+  stays public after the branch is deleted, so nothing private may be in a tracked file, a new code file or a test's
+  output. `--dry-run` shows the list and sends nothing. Read the last line: `PASSED` (exit 0), `FAILED` (3, each test named),
+  `WRONG COMMAND` (2, nothing sent) or `NO RESULT` (4). Exit 1, or no such line, is also no result. No result is neither
+  a pass nor a failed test: send again, or use the PC. A before-and-after proof is two sends: the first must say `FAILED`
+  and name the test you mean, the second `PASSED`. A test about Windows stays on the PC. One file is a light job there. A
+  send never replaces the pull request's own run. For a needed local run use
   `node scripts/gatelock.mjs exec "<branch> — <what>" -- <command>` (D976). `run` runs the whole gate set.
   They take the old lock, blocking new starts, then wait for all browsers and light jobs to finish. They keep
   the lock while their child is still running. Builds and browsers inside that command are part of its hold.

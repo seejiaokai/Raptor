@@ -1,31 +1,20 @@
 #!/usr/bin/env node
-/* CHOSEN TESTS ON GITHUB — what the PC and GitHub's machines both rely on ([TESTS-SEND], 22 Dec 26; tests-send.mjs sends).
-   The form is raptor-port/.tests-send.json in the sent commit: { files, machines, name? }. It is checked on the PC before
-   a push and again on GitHub, and reaches vitest as a list of arguments, never as a line a shell reads.
+/* CHOSEN TESTS ON GITHUB — what the PC and GitHub's machine share ([TESTS-SEND]; the design:
+   docs/superpowers/plans/2026-12-22-tests-send-redesign.md). The files to run are lines of the sent commit's message, so
+   there is no form file to collide with a chat's own, and they reach vitest as a list, never as a line a shell reads.
 
-     node scripts/ci/tests-form.mjs plan             (GitHub: checks the form, writes shards=<JSON list> to $GITHUB_OUTPUT)
-     node scripts/ci/tests-form.mjs run <k/n> <out>  (GitHub: runs that machine's share, its JSON report to <out>) */
+     node scripts/ci/tests-form.mjs run     (GitHub: runs the files named in the commit checked out, ends as vitest ended) */
 import { spawnSync } from 'node:child_process'
-import { appendFileSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-export const FORM = '.tests-send.json'
-export const MAX_MACHINES = 4               // GitHub's machines also run every pull request's checks, which gate merges
-const SHARE_MS = 4 * 60_000                 // test time a machine takes before another one is worth starting
-const WORKERS = 3                           // vitest's own width on GitHub's four processors
+export const TEST_FILE = /^src\/(?:[\w@-][\w.@-]*\/)*[\w@-][\w.@-]*\.test\.tsx?$/
+export const REPORT = 'results/tests.json'
 
-const FILE = /^src\/(?:[\w@-][\w.@-]*\/)*[\w@-][\w.@-]*\.test\.tsx?$/
-export function checkForm(form) {
-  const why = [], files = form?.files
-  if (!Array.isArray(files) || !files.length) return ['no test file named']
-  for (const f of files) if (typeof f !== 'string' || !FILE.test(f)) why.push(`${JSON.stringify(f)}: not a test file under src/ (src/….test.ts or .test.tsx)`)
-  for (const f of new Set(files.filter((f, i) => files.indexOf(f) !== i))) why.push(`${f} is named twice`)
-  if (!Number.isInteger(form.machines) || form.machines < 1 || form.machines > MAX_MACHINES || form.machines > files.length) why.push(`machines: 1 to ${MAX_MACHINES}, never more than the files`)
-  if (form.name !== undefined && (typeof form.name !== 'string' || !form.name || form.name.length > 300 || /[\x00-\x1f]/.test(form.name))) why.push('the test name: one line of text, at most 300 characters')
-  return why
-}
+export const messageOf = (id, files) => `Chosen tests ${id}\n\n${files.join('\n')}\n`
+export const filesOf = message => String(message).split(/\r?\n/).filter(l => TEST_FILE.test(l))
 
 /* Each file's own time as GitHub measured it (src/testing/unit-times.ts, written by a script, one file a line). Read as
    text: importing it makes node print a warning about the project's module type. */
@@ -33,57 +22,57 @@ export function readTimes() {
   const text = readFileSync(join(ROOT, 'src/testing/unit-times.ts'), 'utf8')
   return Object.fromEntries([...text.matchAll(/^\s*'(src\/[^']+)': (\d+),?\s*$/gm)].map(m => [m[1], Number(m[2])]))
 }
-export function machinesFor(files, times) {
-  const total = files.reduce((sum, f) => sum + (times[f] ?? 5000), 0)
-  return Math.max(1, Math.min(MAX_MACHINES, files.length, Math.ceil(total / (SHARE_MS * WORKERS))))
+/* Minutes on one machine: never less than its longest file, and it works through three at a time. */
+export function minutesFor(files, times) {
+  const each = files.map(f => (times[f] ?? 5000) + 1000)
+  return Math.max(...each, each.reduce((a, b) => a + b, 0) / 3) / 60_000
 }
 
-/* `--name=value` in one argument, so a test name starting with a dash stays a name. The share is vitest's own --shard,
-   split by measured time (src/testing/timed-sequencer.ts). */
-export function vitestArgs(form, shard, out) {
-  const m = /^([1-9])\/([1-9])$/.exec(shard ?? '')
-  if (!m || Number(m[2]) !== form.machines || Number(m[1]) > form.machines) throw Error('not a share of this run: ' + shard)
-  return ['vitest', 'run', ...form.files, `--shard=${shard}`, ...(form.name === undefined ? [] : [`--testNamePattern=${form.name}`]),
-    '--reporter=default', '--reporter=json', `--outputFile.json=${out}`]
+/* A share of 1/1 starts the longest files first (src/testing/timed-sequencer.ts). */
+export const vitestArgs = files => ['vitest', 'run', ...files, '--shard=1/1', '--reporter=default', '--reporter=json', `--outputFile.json=${REPORT}`]
+export function runHere(run = spawnSync) {
+  const message = run('git', ['log', '-1', '--format=%B'], { cwd: ROOT, encoding: 'utf8' })
+  const files = message.status === 0 ? filesOf(message.stdout) : []
+  // vitest with no file named runs every test there is
+  if (!files.length) { console.log('No test file is named in this commit.'); return 1 }
+  return run('npx', vitestArgs(files), { cwd: ROOT, stdio: 'inherit' }).status ?? 1
 }
 
-/* What came back, against what was asked. 0: every file reported and every test passed. 1: a test or a file failed, or
-   nothing ran. 4: no result for a file — never a pass, and never a failure of the work. Pure. */
-export function judge(reports, files, conclusion) {
-  const lines = [], seen = new Set()
-  let passed = 0, failed = 0
-  const first = text => String(text || 'no message').split('\n')[0].slice(0, 300)
-  for (const r of reports) for (const t of r?.testResults ?? []) {
-    const path = String(t.name).replace(/\\/g, '/')
-    const file = files.find(f => path.endsWith('/' + f)) ?? path.replace(/^.*\/raptor-port\//, '')
-    seen.add(file)
-    const bad = (t.assertionResults ?? []).filter(a => a.status === 'failed')
-    passed += (t.assertionResults ?? []).filter(a => a.status === 'passed').length
-    failed += bad.length
-    for (const a of bad) lines.push(`FAILED ${file} — ${a.fullName}`, `    ${first(a.failureMessages?.[0])}`)
-    if (t.status === 'failed' && !bad.length) { failed++; lines.push(`FAILED ${file} — the file itself`, `    ${first(t.message)}`) }
+/* The verdict, from GitHub's report and the job's own conclusion. FAILED: an asked file was seen to fail. PASSED: every
+   asked file, and nothing else, is there whole and passed. Anything else is NO RESULT: neither a pass nor a failure. Pure. */
+export function judge(report, files, conclusion) {
+  const lines = [], first = text => String(text ?? '').split('\n')[0].trim().slice(0, 300)
+  const nameOf = t => { const p = String(t?.name ?? '').replace(/\\/g, '/'), at = p.indexOf('/raptor-port/'); return at < 0 ? p : p.slice(at + 13) }
+  const results = Array.isArray(report?.testResults) ? report.testResults : []
+  const testsOf = t => Array.isArray(t?.assertionResults) ? t.assertionResults : []
+  let failed = 0
+  for (const t of results) {
+    const name = nameOf(t)
+    if (!files.includes(name)) continue
+    const bad = testsOf(t).filter(a => a?.status === 'failed')
+    for (const a of bad) lines.push(`failed: ${name} — ${a.fullName}`, `    ${first(a.failureMessages?.[0]) || 'no message: read the log'}`)
+    if (!bad.length && t.status === 'failed') lines.push(`failed: ${name} — the file itself`, `    ${first(t.message) || 'no message: read the log'}`)
+    failed += bad.length || (t.status === 'failed' ? 1 : 0)
   }
-  const missing = files.filter(f => !seen.has(f))
-  for (const f of missing) lines.push(`NO RESULT for ${f}`)
-  const code = failed ? 1 : missing.length ? 4 : 1
-  if (failed || missing.length) return { code, passed, failed, missing, lines }
-  if (!passed) return { code, passed, failed, missing, lines: ['No test ran: check the name, or every test in these files is skipped.'] }
-  if (conclusion !== 'success') return { code, passed, failed, missing, lines: ['Every test passed, but the run ended in an error outside a test: read its log.'] }
-  return { code: 0, passed, failed, missing, lines }
+  if (failed) return { word: 'FAILED', lines, tally: `${failed} failed` }
+
+  const why = [], all = results.flatMap(testsOf), count = s => all.filter(a => a?.status === s).length
+  if (!results.length) why.push('no report came back')
+  for (const f of files) {
+    const mine = results.filter(t => nameOf(t) === f)
+    if (mine.length !== 1) { if (results.length) why.push(`${f}: ${mine.length ? 'reported twice' : 'not in the report'}`) }
+    else if (mine[0].status !== 'passed' || !testsOf(mine[0]).some(a => a?.status === 'passed')) why.push(`${f}: no test in it passed`)
+  }
+  for (const t of results) if (!files.includes(nameOf(t))) why.push(`${nameOf(t) || 'a nameless file'}: ran, though nobody asked for it`)
+  if (all.some(a => !['passed', 'skipped', 'todo'].includes(a?.status))) why.push('a test did not finish')
+  if (results.length && (report.success !== true || report.numFailedTests !== 0 || report.numTotalTests !== all.length)) why.push('the report does not agree with itself')
+  if (conclusion !== 'success') why.push(`GitHub's job ended "${first(conclusion) || 'unknown'}" with no failed test in the report: an error outside a test, or the machine's own`)
+  if (why.length) return { word: 'NO RESULT', lines: why, tally: 'the report is not whole' }
+  const skipped = count('skipped') + count('todo')
+  return { word: 'PASSED', lines: [], tally: `${count('passed')} tests in ${files.length} files` + (skipped ? `, ${skipped} skipped` : '') }
 }
 
-function command([cmd, shard, out]) {
-  const form = JSON.parse(readFileSync(join(ROOT, FORM), 'utf8')), why = checkForm(form)
-  for (const w of why) console.log('REFUSED: ' + w)
-  if (why.length) return 1
-  if (cmd === 'plan') {
-    const shards = Array.from({ length: form.machines }, (_, i) => `${i + 1}/${form.machines}`)
-    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `shards=${JSON.stringify(shards)}\n`)
-    console.log(`${form.files.length} test file(s) on ${form.machines} machine(s)`)
-    return 0
-  }
-  if (cmd === 'run' && out) return spawnSync('npx', vitestArgs(form, shard, out), { cwd: ROOT, stdio: 'inherit' }).status ?? 1
-  console.log('usage: tests-form.mjs plan | run <k/n> <report.json>')
-  return 2
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  if (process.argv[2] === 'run') process.exitCode = runHere()
+  else { console.log('usage: tests-form.mjs run'); process.exitCode = 2 }
 }
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) process.exitCode = command(process.argv.slice(2))
