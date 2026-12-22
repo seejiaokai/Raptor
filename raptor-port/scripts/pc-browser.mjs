@@ -66,17 +66,13 @@ if (process.env.CI === undefined && /\/npm-cli\.js$/i.test(entry)) {
     } catch (e) { warn(e) }
   }
   try { count(createRequire(import.meta.url)('playwright-core')) } catch (e) { warn(e) }
-  // A script of another checkout, or behind a resolve hook, loads its own Playwright: count each one as it is loaded, by the
-  // file it came from. The name asked for can be anything, and a helper passing a launch on would be counted twice.
-  const theirs = /[\\/]node_modules[\\/](?:@playwright[\\/]test|playwright(?:-core)?)[\\/]/
-  const load = Module._load
-  Module._load = function (...args) {
-    const loaded = load.apply(this, args)
-    try {
-      // Playwright's own file first: reading a property of any other module could run its code or make Node warn
-      if (Object.getOwnPropertyDescriptor(Object(loaded), 'chromium')?.value &&
-        Object.values(Module._cache).some(m => m?.exports === loaded && theirs.test(m.filename)) && loaded.chromium.launch) count(loaded)
-    } catch (e) { warn(e) }
-    return loaded
+  // A script of another checkout, or behind a resolve hook, loads its own Playwright: count each one as its file is loaded.
+  // Here the file's name is known, so no other module is touched, whatever name was asked for and whoever passes a launch on.
+  const entry = /[\\/]node_modules[\\/](?:@playwright[\\/]test|playwright(?:-core)?)[\\/]index\.js$/
+  const js = Module._extensions['.js']
+  Module._extensions['.js'] = function (module, filename) {
+    const done = js.apply(this, arguments)
+    if (entry.test(filename)) try { count(module.exports) } catch (e) { warn(e) }
+    return done
   }
 }
