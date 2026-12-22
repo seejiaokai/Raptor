@@ -11,7 +11,7 @@ signed answer is Yes or No), `oil-list-holiday-gone.test.tsx`, `peek-sans-key.te
 in `src/ui/`, whom a save leaves and what its answers become: `msq-oil-people-added`, `-doors`, `-heading`, `-replaced`,
 `-rowmove`, `-window` and `msq-oil-yes-no`; the days a question carries and the merge: `msq-oil-day-travels`, `msq-oil-day-signed`.
 From the read by seven (22 Dec 26), in `src/ui/`: `msq-oil-list-announces-now` (the list's holiday read now, its picks never thrown
-away), `msq-oil-bell-same-window`, `msq-oil-long-input` (an input past 400 days), `msq-oil-same-answer`, `msq-oil-remark-reprice`,
+away), `msq-oil-bell-same-window`, `msq-oil-list-follows-holiday` (a pick for a day no longer asked gone for good; the title and name as they stand), `msq-oil-long-input` (an input past 400 days), `msq-oil-same-answer`, `msq-oil-remark-reprice`,
 `msq-input-kind-and-people` (ALL AVAIL out and the kind changed in one save), `peek-crew-key` (the preview's squadron, names, CATs).
 `src/ui/topstate.ts` matches the input and day to the holiday list. `src/ui/inputedit.tsx` checks the people who will
 be on the saved input. Tests in `src/ui/` cover the filing squadron (`msq-oil-list-filed-sqn.test.tsx`), permissions,

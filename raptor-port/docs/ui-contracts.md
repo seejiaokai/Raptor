@@ -5300,9 +5300,11 @@ Three things stay decided:
   a phone it is the shell's bottom panel, as tall as what is in it. **What it says of the holiday is read at each draw
   (22 Dec 26):** renamed or shortened behind the open list, its heading and first line follow; undone, both go, the picks for
   its own days with them, and a list the holiday opened closes — unless a weekend day of the run still needs an answer
-  (D782), for which it stays, that day's pick kept. **A second holiday entered while something on the list is picked and
-  unsaved waits** and opens its own list when the first is closed (`ui/pops.ts offerOilList`); nothing picked, it takes its
-  place at once. Pinned in `ui/msq-oil-list-announces-now.test.tsx`.
+  (D782), for which it stays, that day's pick kept. **A second list that opens by itself takes its
+  place at once,** what was picked and not saved with it; the first holiday's question stays on the bell (what it should do is
+  put to him: [OIL-LIST-SECOND]). **A pick for a day no longer asked is gone for good,** so it is never saved for another
+  holiday entered on that day. The title is the days of the run still off; the name is the one its holidays share now, none
+  where they differ. Pinned in `ui/msq-oil-list-announces-now.test.tsx` and `ui/msq-oil-list-follows-holiday.test.tsx`.
 - **The bell's line** for a holiday is a line of the bell's list like any other: the holiday's name in bold, its date
   ("Fri 17 Jul"; a run "Mon 20 – Tue 21 Jul"), then "4 inputs need an OIL answer · Saber" ("1 input needs…"), its age at
   the right. The number is read at every draw; at none left the line is not drawn and does not light the bell.

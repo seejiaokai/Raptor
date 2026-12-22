@@ -217,6 +217,8 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [C389-MSQ-FAULTS] — the Astra look-back's 15 confirmed faults in the batch's own code (R1-2, R3-1, R6-4 high), after [LW-UNDO-LANDING-GAPS].
 - [MSQ-OIL-TWO-SQUADRONS] — eleven conditions the Transfer step must meet before one input's men may stand in two squadrons on one day: who may answer its OIL, what the list shows, the put-back across a move.
 - [HOL-LINE-SECOND-NAME] — two different holidays entered side by side give one bell line with the first one's name only; nobody is untold.
+- [OIL-LIST-SECOND] — an OIL list that opens by itself replaces the one already open, unsaved picks and all; what it should do is question 3 of the card put to him on 22 Dec 26.
+- [LW-FILE-OTHER-SQN-OIL] — several men of another squadron filed at once on the Leave War: the OIL question opens for the first of them only (read in the code, not yet run).
 - [MSQ-MIDNIGHT-CLOCK] — at the Transfer step, a roll-call of every window and page open at a man's midnight swap (band, close with a note, or refresh), and at the database step, which clock decides "today" (each device's own today; a detachment abroad meets it first).
 - [NOTICE-UNDO-RETRACT] — every bell line retracted by the undo of what made it: unread goes, read becomes "… taken back · <who>" (his D1693, 5 Nov 26) — step 1 (the posting line) LIVE 5 Nov 26; step 2 (the input lines, the holiday's OIL line) open, his to place. — the posting line first, on `claude/postout-bell-look`; draw the new words first (D1625).
 - [TOPBAR-BAND-ANCHOR] — on a scrolled desktop page the "Not saved" band covers the page's first 36px (the old build too; not on his iPhone).
@@ -4579,6 +4581,25 @@ picked in the sign-off box while another person's change arrives (row 2 of
 **What:** two different holidays entered on days that touch make one holiday line in the bell, named by the first alone; every day is on it and nobody
 is untold. To name both, `holidayTodo` would split the run at each change of holiday. **Test that would turn:** the sequence "Astra 1" in
 `raptor-port/src/leavewar/msq-holiday-lines.test.ts`. **Place:** the bell, with the area's next batch.
+
+### [OIL-LIST-SECOND] A second OIL list takes the place of the first, with its unsaved picks (filed 22 Dec 26, chat 515) — OPEN, his answer first
+
+**What:** a list that opens by itself (a holiday saved, several inputs filed on the Leave War, a published version loaded back) replaces the list already up;
+answers picked there and not saved, or a sign-off name waiting on it, go without a word. As on `main`; older than the multi-squadron faults job. A list that
+waited its turn was built there and taken out again: Astra and a fresh Opus each showed that its maker can then be told nothing (a squadron's bell lines may be
+off; a filing on the war has no line), against D781, D783 (5), D660, D804, D818 and D865.
+**His to choose** (question 3 of the page https://claude.ai/artifact/Da5ysYyPyrwpyQXg87EBwe): A, the first stays; B, as today; C, one window holding both, recommended.
+**If C, for its builder:** headings in the order they arrived, never by date, so picked rows do not move; three or more dates need a shorter title; a weekend with no
+holiday is headed by its day; the foot about the bells only when every unpicked row has a bell line; a sign-off name sits under its own day, with "Later: … and OIL
+stays unanswered for now" (D2859, D2867); on a phone the shared window comes in front of the Calendar window. Drawings: `D:/raptor-work/515/card/probe/q4-C-*.png`.
+**Place:** the OIL list, a small job of its own after [HOL-LINE-SECOND-NAME]'s batch or before it, on his answer.
+
+### [LW-FILE-OTHER-SQN-OIL] Several men of another squadron filed at once: only the first is asked about (filed 22 Dec 26, chat 515) — OPEN, small, to confirm
+
+**What:** `leavewar/sync.ts askFiledOil` opens the one list only when two or more of the inputs just filed are open for the FILING squadron. Two or more open but fewer
+than two of them there (men who stand in another squadron that day), it opens the first input's own question alone; the rest wait for each man's own bell, against
+D660. Found by Astra reading the third design (`D:/raptor-work/515/reads/check2-c1.md`, point 2); read, not run. **First:** a failing test. **Place:** with
+[MSQ-OIL-TWO-SQUADRONS], or sooner if the test shows it can be reached before the Transfer step.
 
 ### [ALL-AVAIL-WINDOW-FLAGS] The ALL AVAIL window shows flags that have nothing to do with the event's time (his D2331, 22 Nov 26, chat 141)
 
