@@ -1,19 +1,23 @@
-/* THE ONE LOGOUT — the top bar's button (Shell) and the phone drawer's both
-   come here, so a question that must come first cannot be missed by one of
-   them. The Tracker is asked first (owner, 23 Sep 26 — D129): unsaved chart
-   edits get Save / Discard / Stay, over the Tracker tab, before the session
-   ends, after any Discard card. resetSession stays the one session-change path (state/store.ts).
-   Resolves false on Stay or when Selected days is waiting after a refused save (D4276).
+/* THE ONE LOGOUT — the top bar's button (Shell), the phone drawer's and the
+   access screen's "Sign out" all come here, so a question that must come first
+   cannot be missed by one of them. The Tracker is asked before the session ends
+   (owner, 23 Sep 26 — D129): unsaved chart edits get Save / Discard / Stay, over
+   the Tracker tab — last of the questions, after any Discard card and after
+   Selected days has saved its words (D4331). resetSession stays the one
+   session-change path (state/store.ts). Resolves false on Keep editing, on Stay,
+   or when Selected days is waiting after a refused save (D4276); and always in
+   the Power Apps build, which has no sign-out of its own (signOut, below).
 
    SIGN-OUT RELOADS THE PAGE (multi-squadron batch 1, step 2 — plan §3.4). With two units the memory holds more than one
    person's world: the unit in view's week and settings, the other units' saved weeks and planning calendars kept this
    session, every screen's own memory. resetSession puts the unit in view back to the boot unit and clears the session,
    but a reload is the one step that leaves nothing of the last person's units behind for the next one at this browser.
-   The order stays as it was — the Tracker's question, then the session ended — and then every save still queued is
-   sent, and only then the page reloads. While a save is still waiting (it failed, or the browser refused it) the page is
-   NOT reloaded: on an iPhone a reload would lose it unasked (storage/savewait.ts), so the session is ended and the
-   failed-save band stays up with its Retry, as it does anywhere else. The reload is a seam so the unit tests, which run
-   with no page to reload, can see that it is called and in what order. */
+   The questions come first and the session ends after them; then every save still queued is sent, and only then the
+   page reloads. While a save is still waiting (it failed, or the browser refused it) the page is NOT reloaded: on an
+   iPhone a reload would lose it unasked (storage/savewait.ts), so the session is ended and the failed-save band stays up
+   with its Retry, as it does anywhere else — the reload is owed, and comes once the save lands (oweReload).
+   The reload is a seam so the unit tests, which run with no page to reload, can see that it is called and in what order. */
+// eslint-disable-next-line react-doctor/no-flush-sync -- Selected days (the drag window) must be off the page before the very next step asks whether it closed: left to React's own time it would still read as open, and Logout would stop as if its words had been refused (signOut, D4331). state/guard.ts closeWarPicked may not import React, so it is handed over from here
 import { flushSync } from 'react-dom'
 import { resetSession, notify, setPage } from '../state/store'
 import { trackerMayLogOut } from '../tracker/role.js'
@@ -38,13 +42,15 @@ export function setReloadSeam(fn: () => void): () => void { const prev = reloadP
        window in front named first). It counts at one change (his D3413 141 A), so the window alone asks too. Its own
        question stays at its ✕ and at another input opened over it; at Logout it is never asked. The card hangs from the
        Logout pressed (round two's picture 02, on the top bar and in the ☰ menu). Keep editing: he stays signed in, nothing
-       changed;
+       changed. Past the card, or where none was due, Selected days saves its words and closes before anything else goes
+       (D4331);
    (b) Discard: every form the card named is closed, each by its row's own quiet close (his D3413 144 A, "Discard closes every
        open form"; his D3436 for the Input window — its row's close is its Cancel, never its ✕, which asks), then an
-       UNCHANGED Input window is closed with no question (ruled D3442, card 154's reading 12) — so no window ever stands over
-       the Tracker's question;
+       UNCHANGED Input window is closed with no question, card or no card (ruled D3442, card 154's reading 12) — so it never
+       stands over the Tracker's question — and, after a Discard, every other open form with it;
    (c) the Tracker's own question about unsaved chart edits (D129). Discard, then the Tracker's Stay: he stays signed in on
-       the Tracker, what he discarded gone, nothing stored (ruled D3442, card 154's reading 11).
+       the Tracker, what he discarded gone and not stored (ruled D3442, card 154's reading 11); what Selected days saved as it
+       closed stays saved.
    `menu` — the menu the press stood in (the ☰ menu's Logout): kept open under the card, closed once it is answered, either
    way, and at once where nothing is asked — so on Discard it is gone before the Tracker's question (F2) */
 export type LogOutOpts = { menu?: () => void }
@@ -107,7 +113,10 @@ async function signOut(o: LogOutOpts): Promise<boolean> {
   if (!answer) return false
   /* D4331: THE DRAG WINDOW'S WORDS ARE TRIED FIRST, before any other half-typed work goes. If they will not save he stays
      signed in (D4276), so everything else must still be as he typed it, whatever he answered: the forms below, and the
-     chart edits the Tracker asks about after them (its question still comes last — D3436). */
+     chart edits the Tracker asks about after them (its question still comes last — D3436).
+     ACCEPTED, NOT FIXED (D4182, 22 Dec 26): one remark typed over EMPTY days has no entry to be saved on and is too little to
+     bring up the card, so it goes as the window closes here, and the Tracker's Stay then leaves him signed in without it.
+     Only the web build has a Logout of its own; the Microsoft build has none (above). */
   if (warPickedOpen() && !whileLeavingBy('logout', () => closeAsADoor(() => closeWarPicked(flushSync)))) return false
   /* (the forms he answered Discard for, carried with the press — never a module flag — into the Tracker's page change, so
      it is never asked again: the brief's row 14) */
@@ -121,7 +130,7 @@ async function signOut(o: LogOutOpts): Promise<boolean> {
        his D3413 144 A, "Discard closes every open form"; ruled D3442, card 154's reading 11: Discard, then the Tracker's Stay,
        leaves him signed in on the Tracker with what he discarded gone). Closed by each form's own quiet closer, in the same
        closing mode. Only here: an Undo still closes only what its step closes, and a Logout that asked nothing closes
-       nothing before the Tracker's question, as before */
+       only Selected days and an unchanged Input window (both above) before the Tracker's question */
     // (a Leave War window named above has had its close: never tried twice)
     if (asked) for (const row of GUARD_ROWS) {
       if (row.id === 'lwsheet' && discard?.includes(row.id)) continue
