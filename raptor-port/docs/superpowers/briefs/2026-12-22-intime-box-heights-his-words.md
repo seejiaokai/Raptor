@@ -39,3 +39,13 @@
 **He added at once:** *"or VL IN TIME09:00"*
 
 **The rule from both:** D4317, which replaces D4315 and D4316.
+
+# Two lines typed in one box (22 Dec 26, to chat 532, after the small fix was built)
+
+**Told:** with the fix, `VL IN TIME 0900` and `RU IN TIME 1000` on two lines of one box (Shift+Enter) become one line, both in at 09:00. **He asked:** *"why no VL 0900 and RU 1000"*
+
+**The question (Q2):** "Should two lines typed in one box become two In-time lines?" A (recommended): yes, on leaving the box it splits in two, VL in at 09:00 and RU at 10:00, only where each part has its own time, so `VL IN TIME` over `0900` stays one line, VL in at 09:00; B: no, one line, both in at 09:00.
+
+**His answer:** *"A. i thought the last time we built to have the capability to understand 2 diifferent formation in time?"* Told: yes, built, as two separate In-time lines (D500, D1034), one time to a line (his D501, "1. yes", 2 Oct 26).
+
+**Still open (Q1), asked just before:** should a time straight BEFORE the words count too, `0900IN TIME` and `09:00IN TIME` as 09:00? A (recommended) yes; B no. His "A" is taken as Q2's alone (the agent's reading).
