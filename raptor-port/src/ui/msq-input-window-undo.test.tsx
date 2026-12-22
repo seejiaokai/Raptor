@@ -275,7 +275,8 @@ it('the page drawn as his Undo lands: the window already knows the change as his
 })
 
 describe('the Undo’s note says what of his was replaced, and who is back', () => {
-  const REMARK = 'The remark you typed was replaced.'
+  const REMARK = 'Your change to Remarks was replaced.', SAID = () => note().replace(/^(Undid|Redid): [^.]*\. ?/, '')
+  const kind = (t: string) => act(async () => { fireEvent.change($('#inpEditType')!, { target: { value: t } }) })
   it('a remark typed over: said after "Undid: …", and after "Redid: …" at the Redo', async () => {
     await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
     await typeIn('#inpEditRmk', 'mine')
@@ -303,29 +304,78 @@ describe('the Undo’s note says what of his was replaced, and who is back', () 
     await start([HEX], { first: () => save([CINDER]) })
     await typeIn('#inpEditRmk', 'Bring keys')
     await undo()
-    expect(note()).toMatch(/^Undid: .*\. Hex is back on it\.$/)
-    expect(note()).not.toContain('replaced')
+    expect(note()).toBe('Undid: swapping Hex for Cinder. This input is for Hex again, not Cinder.')
+    await redo()
+    expect(note(), 'and the other way at the Redo').toBe('Redid: swapping Hex for Cinder. This input is for Cinder again, not Hex.')
   })
-  it('a man picked in Hex’s place, and a remark typed: both said, the remark first', async () => {
+  it('a man picked in Hex’s place, and a remark typed: both said, the people first', async () => {
     await start([HEX], { first: () => save([CINDER], { remarks: 'new' }) })
     await act(async () => { fireEvent.change($('#inpEditPerson')!, { target: { value: 'dj' } }) })
     await typeIn('#inpEditRmk', 'mine')
     await undo()
     expect(picked()).toEqual([HEX])
-    expect(note()).toMatch(new RegExp('^Undid: .*\\. ' + REMARK + ' Hex is back on it\\.$'))
+    expect(SAID()).toBe('This input is for Hex again, not Ace. ' + REMARK)
   })
   it('two men put back beside the one he picked', async () => {
     await start([HEX, CINDER, 'dj'], { first: () => save(['dj']) })
     await press(tid('pp-several'), 'Several people'); await puck(SABER_PICK)
     await undo()
     expect(picked()).toEqual([HEX, CINDER, 'dj', SABER_PICK].sort())
-    expect(note()).toMatch(/\. Hex and Cinder are back on it\.$/)
+    expect(SAID()).toBe('Hex and Cinder are back on this input.')
+  })
+  it('one put back and one taken off, a man staying: both said, "off it" second', async () => {
+    await start(['dj', HEX], { first: () => save(['dj', CINDER]) })
+    await typeIn('#inpEditRmk', 'Bring keys')
+    await undo()
+    expect([picked(), SAID()]).toEqual([['dj', HEX].sort(), 'Hex is back on this input. Cinder is off it.'])
+  })
+  it('one only taken off: said where something in the window is his, and not where nothing is', async () => {
+    await start([HEX], { first: () => save([HEX, CINDER]) })
+    await typeIn('#inpEditRmk', 'Bring keys')
+    await undo()
+    expect([picked(), SAID()]).toEqual([[HEX], 'Cinder is off this input.'])
+    await typeIn('#inpEditRmk', 'old'); await redo(); await undo()
+    expect([picked(), note()], 'nothing of his').toEqual([[HEX], 'Undid: Trip for 2 people'])
+  })
+  it('several parts: one sentence, in the window’s order', async () => {
+    await start(['dj'], { more: { title: 'Trip old' }, first: () => save(['dj'], { title: 'Trip new', remarks: 'new', allday: false, sTime: '08:00', eTime: '10:00', start: '2026-07-16' }) })
+    await day('2026-07-22'); await day('2026-07-23')
+    await typeIn('#inpEditRmk', 'mine'); await typeIn('#inpEditStart', '09:00'); await typeIn('#inpEditOwnTitle', 'Trip mine')
+    await undo()
+    expect([title(), rmk(), dates()]).toEqual(['Trip old', 'old', 'Jul 15'])
+    expect(SAID()).toBe('Your changes to Title, Duration, Remarks and Dates were replaced.')
+  })
+  it('a remark he emptied: his change to it, never "typed"', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', '')
+    await undo()
+    expect([rmk(), SAID()]).toEqual(['old', REMARK])
+  })
+  it('a part the window no longer shows is left out: Title, once he has picked a leave', async () => {
+    await start(['dj'], { more: { title: 'Trip old' }, first: () => save(['dj'], { title: 'Trip new', remarks: 'new' }) })
+    await kind('LL')
+    expect($('#inpEditOwnTitle'), 'premise: a leave has no Title').toBeNull()
+    await typeIn('#inpEditRmk', 'mine')
+    await undo()
+    expect([($('#inpEditType') as HTMLSelectElement).value, $('#inpEditOwnTitle'), SAID()]).toEqual(['LL', null, REMARK])
+  })
+  it('…and Availability the same, with nothing else to say', async () => {
+    const sans = Object.keys(PEOPLE).find(id => PEOPLE[id].san && !PEOPLE[id].archived)!
+    const more = { type: 'SANS Availability', title: null, remarks: 'Trip', sans: { f: true } }
+    const mine = () => INPUTS.find((x: any) => x.type === 'SANS Availability') as any
+    const change = (x: any) => expect(commitInput(mine(), { ...draftOf(mine()), ...x }, [sans])).toBe(true)
+    await start(['dj'], { first: () => { expect(commitInput(null, { ...draftOf({ person: sans, type: 'SANS Availability', date: 'Jul 16', yr: 2026, allday: true }), ...more }, [sans])).toBe(true); change({ sans: { o: true } }) } })
+    await doing(() => setInpEdit(mine()))
+    await kind('LL')
+    expect($('#inpEditSans'), 'premise: a leave has no Availability').toBeNull()
+    await undo()
+    expect([mine().sans, $('#inpEditSans'), note()]).toEqual([{ f: true }, null, `Undid: ${PEOPLE[sans].cs}’s SANS Availability`])
   })
   it('dates picked: one sentence for the start and the end', async () => {
     await start(['dj'], { first: () => save(['dj'], { start: '2026-07-16', end: '2026-07-17' }) })
     await day('2026-07-22'); await day('2026-07-24')
     await undo()
-    expect(note()).toBe('Undid: Ace’s Trip. The dates you picked were replaced.')
+    expect(note()).toBe('Undid: Ace’s Trip. Your change to Dates was replaced.')
   })
   it('once for each Undo: a later draw of the page does not raise it again', async () => {
     await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })

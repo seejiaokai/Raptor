@@ -8,25 +8,28 @@ import { restoreMark, subscribeUndo } from '../undo'
  *  record, what changed there is his own (undo/timeline.ts restoreMark). */
 export function useUndoMark(): number { return useSyncExternalStore(subscribeUndo, restoreMark) }
 
-/* WHAT THE UNDO'S NOTE ADDS (his D4359 — "the Undo note saying so"; state/undo-wire.ts undoNoteReplaced puts it there): one
-   sentence for each part of the window whose words or pick went, by the part's key (ui/inputedit.tsx WIN_FIELDS; the start
-   and the end are one part, 'dates'), and one naming who is back. PLACEHOLDER WORDS, all here, until their wording review. */
-const REPLACED: Record<string, string> = {
-  remarks: 'The remark you typed was replaced.',
-  title: 'The title you typed was replaced.',
-  type: 'The kind you picked was replaced.',
-  dates: 'The dates you picked were replaced.',
-  hours: 'The hours you picked were replaced.',
-  till: 'Your till-date tick was replaced.',
-  sans: 'Your Fly / OFT / AMT ticks were replaced.',
-  docs: 'The documents you changed were replaced.',
-  to: 'The “To” you typed was replaced.',
-  goes: 'The “Goes to” you picked was replaced.',
-  people: 'The people you picked were replaced.',
-}
-/** The sentences for the parts replaced, then for the men back on it, by callsign. */
-export function replacedSays(parts: readonly string[], back: readonly string[]): string[] {
-  const says = parts.map(k => REPLACED[k]!)
-  if (back.length) says.push(`${[back.slice(0, -1).join(', '), back.at(-1)].filter(Boolean).join(' and ')} ${back.length > 1 ? 'are' : 'is'} back on it.`)
+/* WHAT THE UNDO'S NOTE ADDS (his D4359 — "the Undo note saying so"; state/undo-wire.ts undoNoteReplaced puts it there), its
+   words all here, as reviewed on 22 Dec 26. THE PEOPLE FIRST: what he typed may now stand on somebody else's input. Then ONE
+   sentence for every part that was replaced: "your change to", since "typed" and "picked" are untrue of a box he
+   emptied. Each part by the window's own label, in the window's order from the top (ui/InputWindow.tsx; the keys are
+   ui/inputedit.tsx WIN_FIELDS's, the start and the end one part, 'dates'). */
+const PARTS: readonly (readonly [string, string])[] = [
+  ['type', 'Type'], ['title', 'Title'], ['to', '“To”'], ['goes', '“Goes to”'], ['sans', 'Availability'], ['hours', 'Duration'],
+  ['docs', 'Document'], ['remarks', 'Remarks'], ['till', 'the till-date tick'], ['dates', 'Dates'],
+]
+const joined = (l: readonly string[]): string => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l.at(-1)}` : l.join(''))
+/* more than three names: the first three and how many more — the window shows the rest */
+const named = (l: readonly string[]): string => joined(l.length > 3 ? [...l.slice(0, 3), `${l.length - 3} more`] : l)
+const are = (l: readonly string[]): string => `${named(l)} ${l.length > 1 ? 'are' : 'is'}`
+/** The Undo's note's extra sentences: `parts` of his that were replaced; the callsigns the window showed just `before`, and
+ *  those it shows `now`. ("Again" and "back" hold for a Redo too: they were on it before the Undo.) */
+export function replacedSays(parts: readonly string[], before: readonly string[], now: readonly string[]): string[] {
+  const was = new Set(before), is = new Set(now), his = new Set(parts), says: string[] = []
+  const back = now.filter(p => !was.has(p)), off = before.filter(p => !is.has(p))
+  if (back.length && off.length) says.push(back.length === now.length ? `This input is for ${named(back)} again, not ${named(off)}.` : `${are(back)} back on this input. ${are(off)} off it.`)
+  else if (back.length) says.push(`${are(back)} back on this input.`)
+  else if (off.length) says.push(`${are(off)} off this input.`)
+  const what = PARTS.filter(([k]) => his.has(k)).map(([, label]) => label)
+  if (what.length) says.push(`Your change${what.length > 1 ? 's' : ''} to ${joined(what)} ${what.length > 1 ? 'were' : 'was'} replaced.`)
   return says
 }

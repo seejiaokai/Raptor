@@ -373,6 +373,19 @@ export function InputEditor() {
      out and put back is no change (22 Dec 26). */
   const typedOver = (saved: any) => draftChanges(draft, saved).filter(k => k !== 'person')
   const changedFrom = (saved: any, inIt: readonly string[]) => [...typedOver(saved), ...(samePeople(ppl, inIt) ? [] : ['people'])]
+  /* WHICH PARTS THE FORM DRAWS, for a draft and its people — asked by the form below and by the Undo's note, which names no part
+     that is not on screen (Availability once he has picked a leave) */
+  const shows = (k: string, d: any, people: readonly string[]): boolean => {
+    const free = ctx !== 's' && ctx !== 'up'
+    if (k === 'title') return titledKind(d.type) && free
+    if (k === 'to') return isFly(d.type) && free
+    if (k === 'goes') return isOther(d.type) && free && !people.some(p => isSpecial(p))
+    if (k === 'sans') return isSansAvail(d.type)
+    if (k === 'hours') return !isUpchit(d.type)
+    if (k === 'till') return !!tillOfISO(d.type, d.start, d.end)
+    if (k === 'dates') return ctx === 'u' || !!(isNew && r._calendar) || datesHere
+    return true
+  }
   /* re-seed whenever a different row is opened, never on a repaint — a
      re-seed mid-edit would throw away what has been typed. The bell's
      hand-off (pops.OILASK) is consumed HERE: opened on the flagged row, the
@@ -488,9 +501,10 @@ export function InputEditor() {
     /* A START AND AN END ARE ONE PART WHERE THE STEP IS HIS: one put back beside the other as he had picked it can end before it starts */
     if (byHim && (fields.has('start') || fields.has('end'))) { fields.add('start').add('end'); setMidPick(false); setDatesPicked(false) }
     let gone = byHim && fields.size > 0       // a question standing over the form goes (below)
-    /* what of his such a step takes, and who it puts back beside what is left of his: the Undo's note says both (undofollow.ts) */
-    const lost = new Set<string>()
-    let back: string[] = []
+    /* what of his such a step takes, and who the window is for after it: the Undo's note says both (undofollow.ts) — the people
+       only where something in the window was his, for a remark typed for Cinder is Hex's now */
+    const lost = new Set<string>(), hadHis = changedFrom(b, bp).length > 0
+    let pplNow = ppl
     /* ONE LIST OF WHAT IS IN DISPUTE, for the people and the fields alike: an Undo can take back both at once */
     const hit = new Set(clash)
     /* THE PEOPLE, FOLLOWED (peoplepick-model.ts followPeople): a man added or taken off behind the window is added or taken
@@ -506,12 +520,7 @@ export function InputEditor() {
       else { hit.delete('person'); delete madeOver.current.person }
       setPpl(people)
       if (people.length > 1) setSeveral(true)
-      /* (whom it put back is said only where something in the window is his: a remark typed for Cinder is Hex's now) */
-      if (byHim && changedFrom(b, bp).length) {
-        const his = new Set(ppl)
-        back = people.filter(p => !his.has(p))
-        if (!back.length && !samePeople(people, ppl) && people === liveP) lost.add('people')
-      }
+      pplNow = people
       const what = [added.length ? added.map(csOf).join(', ') + ' added' : '', removed.length ? removed.map(csOf).join(', ') + ' taken off' : ''].filter(Boolean).join(', ')
       if (what && !byHim) HOOKS.toast('Changed while this window was open: people — ' + what, 'info')
       /* A QUESTION OVER THE FORM WAS ABOUT THE PEOPLE IT NAMED (D762, D783): with others in the input it goes, before anyone
@@ -547,7 +556,7 @@ export function InputEditor() {
       }
       else { hit.delete(f.k); delete madeOver.current[f.k] }               // both made the same change
     }
-    if (lost.size || back.length) undoNoteReplaced(replacedSays([...lost], back.map(csOf)))
+    if (byHim && hadHis) undoNoteReplaced(replacedSays([...lost].filter(k => shows(k, next, pplNow)), ppl.map(csOf), pplNow.map(csOf)))
     base.current = cur
     if (next !== draft) setDraft(next)
     const wasClash = new Set(clash)
@@ -1251,7 +1260,7 @@ export function InputEditor() {
               the window and the keyboard goes back to the button that opened it ("+ Input"); the SAME key press, still
               in flight, then pressed that button, and a blank "New input" opened again. `preventDefault` on the key
               down is what stops the browser handing the press on (seen in a real browser: e2e/inputs-batch2.spec.ts). */}
-          {titledKind(draft.type) && ctx !== 's' && ctx !== 'up' && <label className="inped-f">
+          {shows('title', draft, ppl) && <label className="inped-f">
             <span className="inped-k">Title</span>
             {/* its id is NOT `inpEditTitle`: that is the dialog's own heading where this editor opens from the schedule or
                 the board, and the two shared one id there (the check's walk, walker C — W3) */}
@@ -1271,7 +1280,7 @@ export function InputEditor() {
           </label>}
           {/* AN ATTACH SAYS WHERE TO (his D1373 — "Attach · 145 Sqn"; drawn by scripts/handpass/lw-1025-q7.mjs, SET att): one
               short box, free words, optional, shown in its name on the schedule */}
-          {isFly(draft.type) && ctx !== 's' && ctx !== 'up' && <label className="inped-f">
+          {shows('to', draft, ppl) && <label className="inped-f">
             <span className="inped-k">To</span>
             <span className="inped-title">
               <input id="inpEditTo" aria-label="Attached to" maxLength={TITLE_MAX} autoComplete="off" placeholder="Squadron, job or exercise"
@@ -1284,7 +1293,7 @@ export function InputEditor() {
               (amber, the schedule's colour for it) or Unavailable (red) — the picked one solid with dark words, ordinary
               letters, 36 tall — and one grey line saying what the Leave War does with it (D1368, no separate tick). Not for
               ALL AVAIL / ALL, which is never under Unavailable — nor where either is among the people picked (G3). */}
-          {isOther(draft.type) && !ph && ctx !== 's' && ctx !== 'up' && <div className="inped-f">
+          {shows('goes', draft, ppl) && <div className="inped-f">
             <span className="inped-k">Goes to</span>
             <div className="inped-goes">
               <div className="goespick" role="group" aria-label="Goes to">
@@ -1316,13 +1325,13 @@ export function InputEditor() {
               is a normal timed input with one extra field, and its single
               window is the SAME 'When' block below every other half-day
               type already uses (hasHalf('SANS Availability') is true). */}
-          {isSansAvail(draft.type) && <div className="inped-f">
+          {shows('sans', draft, ppl) && <div className="inped-f">
             <span className="inped-k">Availability</span>
             <SansPicker id="inpEditSans" sans={draft.sans} onChange={sans => setDraft({ ...draft, sans })} />
           </div>}
           {/* an upchit has no hours — the date above is the whole record, so
               the When row would only offer controls that mean nothing */}
-          {!isUpchit(draft.type) && <div className="inped-f">
+          {shows('hours', draft, ppl) && <div className="inped-f">
             {/* "Duration" — the Leave War's windows and this one ask it in the same word (D1212) */}
             <span className="inped-k">Duration</span>
             <div className="inped-when">
@@ -1407,7 +1416,7 @@ export function InputEditor() {
               a one-day input is handed to the calendar as a range of one day until that first tap, or its first tap
               would stretch it instead (`midPick`). Its remark is not rewritten here: the save follows the "till" word
               itself, and a remark the picker had touched would read as his own change to the window. */}
-          {(ctx === 'u' || (isNew && r._calendar) || datesHere) && <div className="inped-f">
+          {shows('dates', draft, ppl) && <div className="inped-f">
             <span className="inped-k">Dates</span>
             <div className="inped-dates">
               <RangeCal key={'cal-' + calKey} idPrefix="inpEd" startHolds start={draft.start}
