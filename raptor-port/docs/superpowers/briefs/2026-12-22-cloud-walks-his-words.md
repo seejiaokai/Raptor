@@ -28,3 +28,9 @@ With it he was told:
 - The guide change waits for his "merge live". The open chats are told. The four temporary test branches are deleted, their pictures already on D.
 - Also: find out why finished walk scripts are not being sent to GitHub.
 - The 5 minutes and the limit of three are the agent's judgement, which the trial may change.
+
+## After "Set it up", the same evening
+
+8. *"if i want the walk to be done by astra, it can only be done on my PC? or cloud is possible?"* — answered: on his PC only for now.
+9. (recorded as D4365) *"Anyway im using opus instead because of the increase in usage for opus, ill let u know when to revert to sonnet"* — after being told the cloud start cannot choose Sonnet, and asked whether chats may create one-time cloud tasks to run walks. He did not answer that question; with Opus walking, the app's own start is enough and no such task is created.
+10. *"instead of astra, can ask fable to see if the plan is sound"* — for this plan: Fable challenges it in the place Astra had; a one-off for this job (the agent's reading).
