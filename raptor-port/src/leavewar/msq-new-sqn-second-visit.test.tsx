@@ -54,19 +54,25 @@ const note = () => {
 }
 const box = (width: number, top = 0, bottom = 0) => ({ left: 0, top, x: 0, y: top, width, right: width, height: bottom - top, bottom, toJSON: () => '' }) as unknown as DOMRect
 const isWrap = (el: Element) => el.classList.contains('mx-wrap')
+/* the Required cells a box read asked for, while `watching`, and where the 15 Jul one stands on the screen */
+let cellReads: string[] = []
+let cellLeft = 0
 
 beforeEach(() => {
   initStore(memoryBackend())
   setRole('admin')
   /* the walk's day: the war lands on July, six months from the grid's left end */
   setMemberTodayForTests('2026-07-15')
-  seen = []; watching = false; perWindow = null; wrapAt = { top: 0, bottom: 0 }
+  seen = []; watching = false; perWindow = null; wrapAt = { top: 0, bottom: 0 }; cellReads = []; cellLeft = 0
   /* a desktop with a real width — the page and the grid's scroller measure 1536 wide and the grid is a year wide, so it
      windows its months as it does in a browser (Matrix `hasLayout`); every other box stays jsdom's 0×0 */
   Element.prototype.getBoundingClientRect = function (this: Element) {
     note()
     if (this === document.documentElement) return box(1536)
     if (isWrap(this)) return box(1536, wrapAt.top, wrapAt.bottom)
+    const cell = this instanceof HTMLElement ? this.dataset.testid ?? '' : ''
+    if (watching && cell.startsWith('req-')) cellReads.push(cell)
+    if (cell === 'req-p-2026-07-15') return { ...box(20), left: cellLeft, right: cellLeft + 20 }
     return realRect.call(this)
   }
   Object.defineProperty(Element.prototype, 'scrollWidth', { configurable: true, get(this: Element) { note(); return isWrap(this) ? 9141 : realScrollW.get!.call(this) } })
@@ -138,6 +144,46 @@ describe('[LW-NEW-SQN-EMPTY] leaving the Leave War keeps the grid\'s sideways pl
     const torn = [...perWindow].filter(([, w]) => w.size > 1).map(([k, w]) => `${k}: ${[...w].join(' then ')}`)
     perWindow = null
     expect(torn, 'months drawn, and the widths the placeholder was read at').toEqual([])
+  })
+})
+
+/* AN OPEN REQUIRED FIGURE'S BOX IS A THIRD READER ([MSQ-FAULTS-486], the first read's row 22, chat 507, 22 Dec 26): it is
+   laid over its cell on every paint (ui/FlyEdit.tsx), a child's layout effect, so on the leave it read the grid before the
+   placeholders had their widths. An outside press saves and closes the box, so it is still open only where the page is
+   left by the keyboard, or that save was refused or is still pending. */
+describe('[MSQ-FAULTS-486] row 22 — a Required figure\'s box left open as the page is left', () => {
+  const CELL = 'req-p-2026-07-15'
+  const openBox = () => {
+    fireEvent.click(screen.getByTestId(CELL))
+    return screen.getByTestId('fly-edit-input')
+  }
+  it('no box is read before the placeholders are sized', async () => {
+    const view = await upWithTheYearDrawn()
+    openBox()
+    leaveAndCheck(view)
+    expect(screen.queryByTestId('fly-edit-input'), 'the box is still open').not.toBeNull()
+  })
+  it('back on the page it lies over its cell again, wherever the grid now draws it, by its ordinary paint', async () => {
+    cellLeft = 400
+    const view = await upWithTheYearDrawn()
+    expect(openBox().style.left).toBe('400px')
+    act(() => view.rerender(<LeaveWarPage active={false} />))
+    cellLeft = 700
+    act(() => view.rerender(<LeaveWarPage active={true} />))
+    await waitFor(() => expect(heads()).toBe(365), { timeout: 15000 })
+    expect(screen.getByTestId('fly-edit-input').style.left).toBe('700px')
+  })
+  it('a box that moves to the other seat while the page is away reads no cell and leaves the grid\'s place alone', async () => {
+    const view = await upWithTheYearDrawn()
+    const input = openBox()
+    act(() => view.rerender(<LeaveWarPage active={false} />))
+    const wrap = document.querySelector<HTMLElement>('.mx-wrap')!, at = wrap.scrollLeft
+    watching = true
+    fireEvent.keyDown(input, { key: 'Tab' })
+    watching = false
+    expect(screen.getByTestId('fly-edit-input').getAttribute('aria-label'), 'the premise: the other seat is open').toMatch(/^Required W/)
+    expect(cellReads).toEqual([])
+    expect(wrap.scrollLeft).toBe(at)
   })
 })
 
