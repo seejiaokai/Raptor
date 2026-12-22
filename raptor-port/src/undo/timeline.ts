@@ -224,7 +224,7 @@ function bumpUndo(): void { undoVersion++; for (const fn of Array.from(undoSubs)
    the step changed cannot tell his own Undo from somebody else's change by the record alone, so it reads this: risen
    since it last looked, the change is his (D148 — Undo takes only his own steps) and the window follows it, asking nothing.
    Raised once the restore has succeeded and before the page lands, since a landing can draw the page; never at a refusal or
-   a failed save. Read it in a component through ui/undofollow.ts useUndoMark. */
+   a failed save, and never set back, so no two steps share one. Read it in a component through ui/undofollow.ts useUndoMark. */
 let restores = 0
 export function restoreMark(): number { return restores }
 
@@ -1389,5 +1389,5 @@ export function _resetTimeline(): void {
   entries = []
   bySeq.clear(); rootOfSeq.clear(); expected.clear(); barrier.clear()
   storeOf.clear(); cutover = new Set(); stamp = 0; installed = false; hooks = {}
-  undoVersion = 0; restores = 0; undoSubs.clear()
+  undoVersion = 0; undoSubs.clear()
 }

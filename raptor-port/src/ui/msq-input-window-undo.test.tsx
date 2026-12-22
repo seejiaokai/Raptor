@@ -9,13 +9,14 @@ import { act, fireEvent } from '@testing-library/react'
 import { flushSync } from 'react-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { withThird } from '../test-support/msq-world'
-import { $, app, doing, guardTeardown, press, tid, typeIn } from '../test-support/msq-guard-testkit'
+import { $, app, doing, guardTeardown, note, press, tid, typeIn } from '../test-support/msq-guard-testkit'
 import { HOOKS } from '../engine/hooks'
 import { INPUTS, idsOf } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
 import { setStoredRowProbe } from '../state/perms'
 import { hydrate, wireRows, writeSeedRows } from '../state/persist'
 import { notify, writeInputs } from '../state/store'
+import { installGlobalUndo, sayUndone } from '../state/undo-wire'
 import { CURPAGE, setInpView, setPage } from '../state/view'
 import { makeSchema, schemaJSON } from '../storage/schema'
 import { Whiteboard } from '../storage/whiteboard'
@@ -23,13 +24,14 @@ import { globalRedo, globalUndo, setUndoHooks } from '../undo'
 import { commitChipMove } from './caldrag'
 import { commitInput, draftOf } from './inputedit'
 import { INPEDIT, setInpEdit } from './pops'
+import { toast } from './toast'
 
 withThird()
 const HEX = 'rocky', CINDER = 'ammo', SABER_PICK = 'nick'
 let said: string[] = [], wb: Whiteboard
 const realToast = HOOKS.toast
 beforeEach(() => { said = []; HOOKS.toast = ((m: any) => { said.push(String(m)) }) as any })
-afterEach(async () => { HOOKS.toast = realToast; setStoredRowProbe(null); await guardTeardown() })
+afterEach(async () => { HOOKS.toast = realToast; setStoredRowProbe(null); installGlobalUndo(); await guardTeardown() })
 
 const row = () => INPUTS.find((x: any) => String(x.title || '').startsWith('Trip')) as any
 const save = (people: string[], more: any = {}) => expect(commitInput(row(), { ...draftOf(row()), ...more }, people)).toBe(true)
@@ -270,4 +272,80 @@ it('the page drawn as his Undo lands: the window already knows the change as his
   setUndoHooks({ snapView: () => ({ accept: () => null, land: () => { flushSync(() => notify()); seen.push(rmk(), asked().length) } }) })
   await doing(() => { expect(globalUndo().ok).toBe(true) })
   expect([seen, rmk(), asked()]).toEqual([['old', 0], 'old', []])
+})
+
+describe('the Undo’s note says what of his was replaced, and who is back', () => {
+  const REMARK = 'The remark you typed was replaced.'
+  it('a remark typed over: said after "Undid: …", and after "Redid: …" at the Redo', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', 'mine')
+    await undo()
+    expect(note()).toBe('Undid: Ace’s Trip. ' + REMARK)
+    await typeIn('#inpEditRmk', 'mine')
+    await redo()
+    expect(note()).toBe('Redid: Ace’s Trip. ' + REMARK)
+  })
+  it('nothing typed, or only in another part: the note is as it always was', async () => {
+    await start(['dj'], { first: () => { save(['dj'], { remarks: 'second' }); save(['dj'], { remarks: 'third' }) } })
+    await undo()
+    expect(note()).toBe('Undid: Ace’s Trip')
+    await typeIn('#inpEditOwnTitle', 'Trip north')
+    await undo()
+    expect([rmk(), title(), note()]).toEqual(['old', 'Trip north', 'Undid: Ace’s Trip'])
+  })
+  it('he typed the very words it went back to: nothing of his is replaced', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', 'old')
+    await undo()
+    expect(note()).toBe('Undid: Ace’s Trip')
+  })
+  it('Cinder’s remark with Hex back: Hex is named, the remark not called replaced', async () => {
+    await start([HEX], { first: () => save([CINDER]) })
+    await typeIn('#inpEditRmk', 'Bring keys')
+    await undo()
+    expect(note()).toMatch(/^Undid: .*\. Hex is back on it\.$/)
+    expect(note()).not.toContain('replaced')
+  })
+  it('a man picked in Hex’s place, and a remark typed: both said, the remark first', async () => {
+    await start([HEX], { first: () => save([CINDER], { remarks: 'new' }) })
+    await act(async () => { fireEvent.change($('#inpEditPerson')!, { target: { value: 'dj' } }) })
+    await typeIn('#inpEditRmk', 'mine')
+    await undo()
+    expect(picked()).toEqual([HEX])
+    expect(note()).toMatch(new RegExp('^Undid: .*\\. ' + REMARK + ' Hex is back on it\\.$'))
+  })
+  it('two men put back beside the one he picked', async () => {
+    await start([HEX, CINDER, 'dj'], { first: () => save(['dj']) })
+    await press(tid('pp-several'), 'Several people'); await puck(SABER_PICK)
+    await undo()
+    expect(picked()).toEqual([HEX, CINDER, 'dj', SABER_PICK].sort())
+    expect(note()).toMatch(/\. Hex and Cinder are back on it\.$/)
+  })
+  it('dates picked: one sentence for the start and the end', async () => {
+    await start(['dj'], { first: () => save(['dj'], { start: '2026-07-16', end: '2026-07-17' }) })
+    await day('2026-07-22'); await day('2026-07-24')
+    await undo()
+    expect(note()).toBe('Undid: Ace’s Trip. The dates you picked were replaced.')
+  })
+  it('once for each Undo: a later draw of the page does not raise it again', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', 'mine')
+    await undo()
+    await act(async () => { toast('Something else', '') })
+    await typeIn('#inpEditRmk', 'mine again'); await doing(() => {})
+    expect(note()).toBe('Something else')
+  })
+  it('another note already up in its place is left alone', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', 'mine')
+    await doing(() => { expect(globalUndo().ok).toBe(true); toast('Something else', 'warn') })
+    expect([rmk(), note()]).toEqual(['old', 'Something else'])
+  })
+  it('the page drawn as the Undo lands, before its note is up: the note comes whole', async () => {
+    await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })
+    await typeIn('#inpEditRmk', 'mine')
+    setUndoHooks({ showBubble: sayUndone, snapView: () => ({ accept: () => null, land: () => { flushSync(() => notify()) } }) })
+    await doing(() => { expect(globalUndo().ok).toBe(true) })
+    expect(note()).toBe('Undid: Ace’s Trip. ' + REMARK)
+  })
 })

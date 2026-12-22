@@ -35,7 +35,8 @@ import { CURPAGE, INPVIEW, revealInput, revealMedInput } from '../state/view'
 import { toastHeld } from './toast'
 import { noteUnlessSeen } from './seen'
 import { useVersion } from './useStore'
-import { useUndoMark } from './undofollow'
+import { replacedSays, useUndoMark } from './undofollow'
+import { undoNoteReplaced } from '../state/undo-wire'
 import { RangeCal } from './RangeCal'
 import { DateBox } from './DateBox'
 import { TypeLegend } from './TypeLegend'
@@ -487,6 +488,9 @@ export function InputEditor() {
     /* A START AND AN END ARE ONE PART WHERE THE STEP IS HIS: one put back beside the other as he had picked it can end before it starts */
     if (byHim && (fields.has('start') || fields.has('end'))) { fields.add('start').add('end'); setMidPick(false); setDatesPicked(false) }
     let gone = byHim && fields.size > 0       // a question standing over the form goes (below)
+    /* what of his such a step takes, and who it puts back beside what is left of his: the Undo's note says both (undofollow.ts) */
+    const lost = new Set<string>()
+    let back: string[] = []
     /* ONE LIST OF WHAT IS IN DISPUTE, for the people and the fields alike: an Undo can take back both at once */
     const hit = new Set(clash)
     /* THE PEOPLE, FOLLOWED (peoplepick-model.ts followPeople): a man added or taken off behind the window is added or taken
@@ -502,6 +506,12 @@ export function InputEditor() {
       else { hit.delete('person'); delete madeOver.current.person }
       setPpl(people)
       if (people.length > 1) setSeveral(true)
+      /* (whom it put back is said only where something in the window is his: a remark typed for Cinder is Hex's now) */
+      if (byHim && changedFrom(b, bp).length) {
+        const his = new Set(ppl)
+        back = people.filter(p => !his.has(p))
+        if (!back.length && !samePeople(people, ppl) && people === liveP) lost.add('people')
+      }
       const what = [added.length ? added.map(csOf).join(', ') + ' added' : '', removed.length ? removed.map(csOf).join(', ') + ' taken off' : ''].filter(Boolean).join(', ')
       if (what && !byHim) HOOKS.toast('Changed while this window was open: people — ' + what, 'info')
       /* A QUESTION OVER THE FORM WAS ABOUT THE PEOPLE IT NAMED (D762, D783): with others in the input it goes, before anyone
@@ -520,9 +530,14 @@ export function InputEditor() {
     let next = draft
     for (const f of followed()) {
       if (!fields.has(f.k)) continue                                        // not changed behind him
-      if (byHim) { next = { ...next, ...fieldPart(f, cur) }; hit.delete(f.k); delete madeOver.current[f.k]; continue }
+      const date = f.k === 'start' || f.k === 'end'
       /* a date he has TAPPED is his, even where the tap was on the day already saved (`datesPicked`, above) */
-      const tapped = datesPicked && (f.k === 'start' || f.k === 'end')
+      const tapped = datesPicked && date
+      if (byHim) {
+        if ((tapped || !followSame(f, draft, b)) && !followSame(f, draft, cur)) lost.add(date ? 'dates' : f.k)
+        next = { ...next, ...fieldPart(f, cur) }; hit.delete(f.k); delete madeOver.current[f.k]
+        continue
+      }
       if (!tapped && followSame(f, draft, b)) { next = { ...next, ...fieldPart(f, cur) }; delete madeOver.current[f.k] } // he has not touched it: theirs, silently
       else if (!followSame(f, draft, cur)) {                                // changed both ways…
         if (!madeOver.current[f.k]) madeOver.current[f.k] = b
@@ -532,6 +547,7 @@ export function InputEditor() {
       }
       else { hit.delete(f.k); delete madeOver.current[f.k] }               // both made the same change
     }
+    if (lost.size || back.length) undoNoteReplaced(replacedSays([...lost], back.map(csOf)))
     base.current = cur
     if (next !== draft) setDraft(next)
     const wasClash = new Set(clash)
