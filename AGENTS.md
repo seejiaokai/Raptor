@@ -1,6 +1,6 @@
 # AGENTS.md — for Codex working in this repo
 
-**Who does what now (D67, D590, D601).** Opus 5.6, in Claude Code, plans, builds and fixes at every risk (Model C, D4340); Codex is called as the REVIEWER (Astra the standing reviewer, D1770: code by risk, D4341; every walk's scenarios beside a fresh Opus, D4345; each rule line Opus writes, D4344; a plan's red team and a changed working guide, first of two, a fresh, blind Opus second and Sol 6.1 only on his call, D1760, D1761) and BUILDS only on his word, each time. The full arrangement, and how Codex reviews and builds: `raptor-port/docs/codex-guide.md` — read it before any review or build.
+**Who does what now (D67, D590, D601).** Opus 5.6, in Claude Code, plans, builds and fixes at every risk (Model C, D4340); Codex is called as the REVIEWER (Astra the standing reviewer, D1770: code by risk, D4341; every walk's scenarios beside a fresh Opus, D4345; a plan's red team and a changed working guide, first of two, a fresh, blind Opus second and Sol 6.1 only on his call, D1760, D1761) and BUILDS only on his word, each time. The full arrangement, and how Codex reviews and builds: `raptor-port/docs/codex-guide.md` — read it before any review or build.
 
 This file is a bridge: it holds no rules of its own beyond the short list below — it tells you which files carry them.
 **Nothing in this repo loads by itself for you. Open what is named here, with your own reads, before you plan, review

@@ -20,6 +20,15 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/lucid-cerf-c07e1c -->
+### CHAT 520 — Astra no longer reads rules (D4349); a records change, waiting for his "merge live" — written 22 Dec 26 — verify before use
+- **His words, 22 Dec 26:** *"Since my Astra allowance is getting lower. I'll remove Astra as a second reader for rules"*; then Q1 A (a fresh Opus checks each rule) and Q2 A (Astra stays on the working guides). Kept in `raptor-port/docs/superpowers/briefs/2026-12-22-astra-off-rules-his-words.md`.
+- **Done:** D4349 replaces D4344; the rulings pages, the recording rule, the bug-check rule file's citations, the handoff guide and `AGENTS.md` brought level.
+- **Reads:** a fresh Opus on the wording and the replaced pair, its finds fixed; Astra on the two guide edits, both right, one older gap filed under [MODEL-RULES-RIPPLE].
+- **For the open branches:** each brings `main` in to get it. Where a branch's own text still has Astra checking rules, D4349 wins (D90).
+- **Pick up here:** his "merge live" (a rule file, a guide and `AGENTS.md` changed, so not a notes-only merge; no app code). His private instructions file still says Astra checks each rule: his to change (D2254).
+- **Rulings:** D4349; D4350 free (check every branch) · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 521 (check the live titles) · **Model:** Opus 5.6.
+<!-- /now -->
 <!-- now:claude/lookback-fable-441 -->
 ### CHAT 483 (after 457) — 19–20 DEC 26 (Opus 5.5 high) — group B's questions (B6–B11) and the four readings (C1–C4) ALL ANSWERED and RECORDED (D4247–D4256); the builds filed for the guard branch; NO app code — verify before use
 - **Branch** `claude/lookback-fable-441` (records only; no pull request — its records reach 826 through the guard branch's holder). Work folder `D:/raptor-work/483/`; the earlier ones `441/`, `452/`, `457/` and the blind copies `D:/r441c`, `D:/r452c` (each `raptor-port/node_modules` a JUNCTION — `cmd /c rmdir` it first) stay until two weeks after these records merge.
