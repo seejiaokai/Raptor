@@ -275,6 +275,12 @@ export function enteredOnAnother(el: Element | null): { typed: boolean } | null 
   return { typed: String(el.textContent ?? '') !== en.text }
 }
 
+/* THE WINDOW LEFT WITH THE CARET IN AN IN-TIME LINE (Opus's find, 23 Dec 26: RU's time looked up in another window half way
+   through the second line, and the two lines came back as one). The browser says the box is left, but it keeps the caret
+   and gets the focus back with the window, so nothing of it may be redrawn or read again from the saved line: remembered
+   here until it is really left. `saved`: whether what stood in it was saved on the way out. */
+let AWAY: { el: Element; saved: boolean } | null = null
+
 export function routeFocusOut(e: FocusEvent) {
   const rt = e.relatedTarget as HTMLElement | null
   ARRIVING = textBoxOf(rt) ? rt : (ARRIVING && rt == null && PRESSING ? ARRIVING : null)
@@ -405,6 +411,11 @@ export function routeFocusOut(e: FocusEvent) {
        the rest of the prose as typed — intimeFold shares intimeTime's grammar,
        so it can only reformat a token the reader already understood */
     const typed = itLines(il, w).map(x => intimeFold(x)), nv = typed[0] || ''
+    /* the window was left, not the box (AWAY, above): one row of words is saved as ever; more, or none in a box cleared to
+       be typed again, are still being typed (RU's time to come), and wait for the box to be left */
+    const away = document.activeElement === il, one = boxLines(il).length === 1
+    AWAY = away ? { el: il, saved: one } : null
+    if (away && !one) return
     const itWas = lines.join(', ')
     /* the live lines keep true addresses until the deferred repaint lands, so another can be edited at once */
     const block = il.closest('.intimes')
@@ -446,7 +457,7 @@ export function routeFocusOut(e: FocusEvent) {
       commitText(`it:${di}.${gi}`, () => markEdit(`it:${di}.${gi}`, itWas, w.intimes.join(', ')))
       txtCommit()
     }
-    const want = intimeLineHTML(nv); if (!sameInner(il, want)) il.innerHTML = want
+    const want = intimeLineHTML(nv); if (!away && !sameInner(il, want)) il.innerHTML = want
     /* D4318: the lines split off go in under it NOW — the repaint waits while the caret is in another box */
     if (typed.length > 1) {
       const last = row || (il.nextElementSibling?.matches('[data-itdel]') ? il.nextElementSibling : il)
@@ -579,9 +590,15 @@ export function routeFocusIn(e: FocusEvent) {
   ARRIVING = null
   const t = e.target as HTMLElement
   const el = t && t.closest ? t.closest(ARRIVALS) as HTMLElement | null : null
+  /* back from another window, still in the box he was typing in: his words and his caret stay as they are. Words not saved
+     yet keep the squadron they were typed on, too, so that a man moved at midnight meanwhile is refused as ever */
+  const back = AWAY && el === AWAY.el ? AWAY : null
+  AWAY = null
+  if (back && !back.saved) return
+  const same = !!back && ENTERED?.unit === UNIT
   /* the squadron whose schedule is in view as the box (or a sign-off list) takes the caret — enteredOnAnother, above */
   ENTERED = t ? { el: el ?? t, unit: UNIT, text: '' } : null
-  if (canEditSched() && view.CURPAGE === 'editsched' && el && !el.closest('[data-role-ui],.pv-frozen')) refreshTextDestination(el)
+  if (!same && canEditSched() && view.CURPAGE === 'editsched' && el && !el.closest('[data-role-ui],.pv-frozen')) refreshTextDestination(el)
   if (ENTERED) ENTERED.text = String(ENTERED.el.textContent ?? '')
 }
 

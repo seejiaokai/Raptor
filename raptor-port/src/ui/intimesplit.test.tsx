@@ -4,10 +4,13 @@
    line). On both schedule pages, one change and one Undo, a published day's too. A paste brings only its source's plain
    words (23 Dec 26), so each source is pasted by its paste event, in the words it gives; the markup typed straight in is
    what the browser's own typing leaves, or a paste that had no plain words. */
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { App } from './App'
+import { setUnitInView, UNIT } from '../engine/unitview'
+import { HOOKS } from '../engine/hooks'
+import { SCHED_MOVE_WORDS } from '../state/typing-hold'
 import { DAYS } from '../engine/data'
 import { INPUTS } from '../engine/inputs'
 import { SCHED, signOf, dayApproved, dayShownPendCount } from '../engine/publish'
@@ -308,6 +311,77 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
     await act(async () => { sign(); expect((commitPublishALDay(0) as any).ok).toBe(true); notify() }); await tick()
     expect(issued()).toEqual([...TWO, 'WX 06:30'])
     expect(dayShownPendCount(0)).toBe(0)
+  })
+
+  /* Opus's find (23 Dec 26): another window looked at half way through. The browser sends the box a focus-out as the window
+     goes and a focus-in as it comes back, and the box holds the caret throughout. */
+  describe('the window switched with the caret in the box', () => {
+    const line = (r = WEEK) => $(`${r} [data-itline="0|0|0"]`)
+    const goes = async (el: HTMLElement) => { await act(async () => { el.dispatchEvent(new FocusEvent('focusout', { bubbles: true })) }); await tick(); expect(document.activeElement).toBe(el) }
+    const comes = (el: HTMLElement) => act(async () => { el.dispatchEvent(new FocusEvent('focusin', { bubbles: true })) })
+    const typed = async (el: HTMLElement, html: string) => { await focus(el); await act(async () => { el.innerHTML = html; el.dispatchEvent(new Event('input', { bubbles: true })) }) }
+    it.each([['Edit Schedule', WEEK], ['the Scheduler Board', BOARD]])('%s: half way through the second line, nothing is saved or changed, and he types on', async (_n, r) => {
+      if (r === BOARD) { await act(async () => { openScheduler(0); notify() }); await tick() }
+      const el = line(r); await typed(el, 'VL IN TIME 0900<br>RU IN TIME'); const n = elogRows().length, was = el.innerHTML
+      await goes(el); expect([lines()[0], elogRows().length, el.innerHTML]).toEqual(['06:00 IN TIME', n, was])
+      await comes(el); expect(el.innerHTML, 'his words are still there').toBe(was)
+      await act(async () => { el.append(' 1000'); el.blur() }); await tick()
+      expect(lines()).toEqual([...TWO, 'WX 06:30']); expect([at('VL'), at('RU')]).toEqual(['09:00', '10:00'])
+    })
+    it('two whole lines, then he comes back by a click elsewhere: both are saved, once', async () => {
+      const el = line(); await typed(el, 'VL IN TIME 0900<br>RU IN TIME 1000'); const n = elogRows().length
+      await goes(el); await comes(el); await focus($(`${WEEK} [data-itline="0|0|1"]`)); await tick()
+      expect(lines()).toEqual([...TWO, 'WX 06:30']); expect(elogRows().length - n).toBe(1)
+    })
+    it('one line is saved as the window goes, and the box is not rewritten under his caret, then or on his return', async () => {
+      const el = line(); await typed(el, 'VL IN TIME 0900'); const was = el.firstChild
+      await goes(el); expect(lines()).toEqual(['VL IN TIME 09:00', 'WX 06:30'])
+      await comes(el); expect(el.firstChild, 'the very words he typed, caret and all').toBe(was); expect(el.textContent).toBe('VL IN TIME 0900')
+      await act(async () => { el.append(' + WX'); el.blur() }); await tick()
+      expect(lines()).toEqual(['VL IN TIME 09:00 + WX', 'WX 06:30']); expect(boxes(WEEK)[0]!.textContent).toBe('VL IN TIME 09:00 + WX')
+    })
+    it('a box cleared to be typed again keeps its place, and is taken away only once it is left empty', async () => {
+      const el = line(); await typed(el, ''); await goes(el)
+      expect(lines()).toEqual(['06:00 IN TIME', 'WX 06:30']); expect(el.isConnected).toBe(true)
+      await comes(el); expect(el.textContent).toBe('')
+      await act(async () => { el.append('0700 IN TIME'); el.blur() }); await tick()
+      expect(lines()).toEqual(['07:00 IN TIME', 'WX 06:30'])
+      const again = line(); await typed(again, ''); await goes(again); await comes(again); await act(async () => { again.blur() }); await tick()
+      expect(lines()).toEqual(['WX 06:30'])
+    })
+    it('once the box has been left for good it reads the saved line again, as any box does', async () => {
+      const el = line(); await typed(el, 'VL IN TIME 0900<br>RU IN TIME 1000'); await goes(el); await comes(el)
+      const other = $(`${WEEK} [data-itline="0|0|1"]`); await focus(other); await act(async () => { W0().intimes[0] = 'VL IN TIME 09:30' })
+      await focus(el); expect(el.textContent).toBe('VL IN TIME 09:30')
+    })
+    it('his squadron changed at midnight while he was away: what he had not saved is refused, and he is told', async () => {
+      const el = line(), home = UNIT, toast = vi.spyOn(HOOKS, 'toast'); await typed(el, 'VL IN TIME 0900<br>RU IN TIME 1000')
+      try {
+        await goes(el); setUnitInView('u149'); await comes(el)
+        await act(async () => { el.blur() }); await tick()
+        expect(lines()).toEqual(['06:00 IN TIME', 'WX 06:30']); expect(toast.mock.calls.map(c => c[0])).toContain(SCHED_MOVE_WORDS)
+      } finally { setUnitInView(home); toast.mockRestore() }
+    })
+    it('…and a line saved before it changed is read again from the schedule now in view', async () => {
+      const el = line(), home = UNIT; await typed(el, 'VL IN TIME 0900')
+      try { await goes(el); W0().intimes[0] = '05:30 IN TIME'; setUnitInView('u149'); await comes(el); expect(el.textContent).toBe('05:30 IN TIME') }
+      finally { setUnitInView(home) }
+    })
+  })
+
+  /* his M1, 23 Dec 26: "M1 and m2 as recommended" */
+  it.each([['Edit Schedule', WEEK, '#undoBtn'], ['the Scheduler Board', BOARD, '#sbUndo']])('D4404 %s: the box\'s own ✕ takes only the first of two typed lines; one Undo brings it back, a second takes the split back', async (_n, r, undo) => {
+    if (r === BOARD) { await act(async () => { openScheduler(0); notify() }); await tick() }
+    const el = $(`${r} [data-itline="0|0|0"]`); await focus(el); el.innerHTML = 'VL IN TIME 0900<br>RU IN TIME 1000'
+    await press(`${r} [data-itdel="0|0|0"]`)
+    expect(lines()).toEqual(['RU IN TIME 10:00', 'WX 06:30'])
+    await press(undo); expect(lines()).toEqual([...TWO, 'WX 06:30'])
+    await press(undo); expect(lines()).toEqual(['06:00 IN TIME', 'WX 06:30'])
+  })
+  it('D4404 a line that joins the one above goes with it, and of three only the first goes', async () => {
+    const own = async (html: string) => { const el = $(`${WEEK} [data-itline="0|0|0"]`); await focus(el); el.innerHTML = html; await press(`${WEEK} [data-itdel="0|0|0"]`) }
+    await own('VL IN TIME 0900<br>WX/NOTAMS<br>RU IN TIME 1000<br>1100 IN TIME')
+    expect(lines()).toEqual(['RU IN TIME 10:00', '11:00 IN TIME', 'WX 06:30'])
   })
 
   it('Escape takes back both lines typed', async () => {
