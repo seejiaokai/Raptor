@@ -881,7 +881,7 @@ squadron asked for);
 `ui/HolidaysPanel.tsx`), and the OIL bell line goes to that squadron's admins of today, a plain admin holding Plan of it
 among them (`sync.ts holidayTodo` → `state/accounts.ts adminsOf`; D2195, D2202 — PB3); each line carries its squadron
 (`u`, `data-schema.md` §The bell's notices), and its count, its dates and name, the list it opens, that list's Save and
-which older line it replaces are read by that squadron, never the reader's home (`state/notices.ts holOf`, `noticeSpan`,
+which days it takes from an older line are read by that squadron, never the reader's home (`state/notices.ts holOf`, `noticeSpan`,
 `holidayLineAny`; `ui/oilday.ts saveOilDay`, `adminOfList` — PB4, PB5, R3, R4): a new reader of a holiday line that asks
 the reader's home shows a Plan holder a count of 0 and hides his line; (4) a Leave War bell line about a posting goes to
 the war's own squadron's admins of today, a plain admin holding Plan of it among them (`sync.ts postingAdmins` →

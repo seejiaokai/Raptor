@@ -5311,7 +5311,12 @@ Three things stay decided:
   `leavewar/sync.ts holidaySpan`) — a holiday shortened names the days still a holiday, renamed its new name, taken
   away it has no line. The notice itself is made for the WHOLE holiday as the war's list has it (`tellHoliday`
   widens a run to the holiday that holds it), so a holiday lengthened by a day, or entered Friday to Monday, is one
-  notice and one list; and a newer notice whose live days hold all of an older one's takes its place. A live holiday
+  notice and one list. **Each day is on exactly one line (22 Dec 26):** a newer line of the same reader and squadron takes
+  from the older ones the days it shows, never its whole stored run, and the count, the name (its first off weekday's), the
+  day it covers and whether it shows at all go by the days left to it (`noticeSpan`'s `days`); a line left with weekend
+  days alone, or none, is hidden. So a holiday shortened, renamed or taken away and made again counts no input twice and
+  leaves none silent (`leavewar/msq-holiday-lines.test.ts`). The count is the squadron's fact (`oilOpenOn`), a row its
+  reader may not answer included. A live holiday
   line is never one of the lines the bell cuts at thirty — the bell's tap leaves a scheduler's own question on that
   day to it.
 - **One more door — an input put BACK on the programme (owner D793, 13 Oct 26 — "Yes it should wait on it"; built

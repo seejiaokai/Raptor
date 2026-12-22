@@ -3,7 +3,11 @@
 21 Dec 26, chat 488 — [LW-NEW-SQN-EMPTY]. `src/leavewar/msq-new-sqn-second-visit.test.tsx` checks late joiners’ rows and that the grid sizes missing months before measuring on leaving and returning.
 
 20 Dec 26, chat 486 — [C389-MSQ-FAULTS]. In `src/leavewar/sync.ts`, `oilOpenOn` lists the squadron’s unanswered
-inputs and `oilMineOn` checks which the reader can answer through `src/state/perms.ts` (`mayAnswerOil`).
+inputs: the OIL list, its count, the hold before a sign-off and the put-back note all read it. Who may answer one is
+`src/state/perms.ts` (`mayAnswerOil`), asked by the filer's own bell and by "Yes to all" (22 Dec 26, chat 515).
+New tests of chat 515: `src/ui/msq-oil-list-fact.test.tsx` (that list, A1), `oil-list-picks.test.tsx` (a pick keeps its days; a
+signed answer is Yes or No), `oil-list-holiday-gone.test.tsx`, `peek-sans-key.test.ts` (the next-week preview's SANS by day);
+`src/leavewar/msq-holiday-lines.test.ts` and `msq-holiday-line-moves.test.ts` (each day of a holiday on one bell line).
 `src/ui/topstate.ts` matches the input and day to the holiday list. `src/ui/inputedit.tsx` checks the people who will
 be on the saved input. Tests in `src/ui/` cover the filing squadron (`msq-oil-list-filed-sqn.test.tsx`), permissions,
 notices and the holiday question (`msq-bell-oil-own-sqn.test.ts` and `msq-bell-oil-own-sqn.test.tsx`).
