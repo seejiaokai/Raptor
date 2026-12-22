@@ -622,4 +622,16 @@ Worked from those; **these are estimates, none is a measurement of this list:**
 
 **Order:** fix finds 1 and 5 → walkers 1, 2, 3, 4, 7 (this round and the join) → walkers 5, 6, 8, 9, 10 (rounds 1–3) → re-walk what the fixes touch.
 
+## After the fix round (chat 514, 22 Dec 26): read with the rows above, and it wins where they differ
+
+The rows G1-54, 56, 61, 63(e), 67, 35, 36, 53 are corrected, and G1-70 to G1-75 added, by section 9 of the plan
+`raptor-port/docs/superpowers/plans/2026-12-20-lw-round15-after-the-reads-plan.md`: every walker of this round gets that section. Its first notes win over it. Then:
+- **G1-63(e) is no longer a known fault.** EXPECTED: words refused, then Discard: still signed in, the Help report exactly as typed. (g) with words refused: the Tracker asks nothing and its chart edits are still there; the second Logout asks.
+  RECORD: (g) Stay with words that save: the window has closed, the words are on the bid.
+- **G1-75:** the order is what opened last, never "the floating window first": the Calendar opened before the drag and not pressed since goes second.
+- **G1-76 · S · B · Tab and Escape in the OIL list a holiday opens.** ⚙, Events…, ＋ Event, PH, a day with an unanswered Duty, Save. EXPECTED: the OIL list is in sight over the Events list with the keys in it; Tab and Shift+Tab go round
+  its buttons; Escape closes it, the next Escape the Events list. Again from the grid's date, and with the Calendar window up first.
+- **G1-77 · S (both squadrons) · 149's ALL AVAIL duty.** File it, answer its OIL, Undo, Redo, change its remark from 142's view, delete it. EXPECTED: every line in 149's change history, none in 142's; the same for 142's. Reload, look again.
+- **G1-78 · S · Changes after one Approve that also changes the words of the leave it joins.** EXPECTED: "approved on the Leave War" and one line each for remark, till date and documents, none twice; Undo, Redo, reload.
+
 "Last line of this brief: a row that left the list without a reason beside it is a row that was lost."

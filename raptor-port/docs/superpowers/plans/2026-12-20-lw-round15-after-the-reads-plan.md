@@ -42,6 +42,11 @@
 > `FloatWindow.tsx` uses (`winorder.ts frontWinTakesEscape`, `keysInPageBox`), so a press never falls between the two; with the keys in a box on the page behind both, the sheet answers, as before. (3) The Tracker's question
 > counts only where it is on screen: left up on its page behind another tab, it would have made Escape dead on every Leave War window. (4) The two App-level rows and the window cases share one file, `ui/msq-escape-over-lw.test.tsx`,
 > not `msq-sqnlist-escape-over-lw` and `escwindows`. **Not looked at yet:** the order's Tab question (does Tab leave a floating window for the sheet behind it?).
+> **STAGE 4'S TAB QUESTION WAS A FAULT, FIXED (chat 514, 22 Dec 26).** A holiday saved from the Events list draws that list again and opens the OIL list over it in one go; the Events list took the OIL list for one
+> already there, so Tab threw the keys behind and Escape closed the window behind. The turn is read as the sheet is first drawn now. Chat 512's scratch test could not fail: a person's window does not hold Tab.
+> **STAGES 5, 6 AND 7 ARE BUILT (chat 514, 22 Dec 26, Opus under Model C).** Stage 5 as the trial, and one more fault in the same function (chat 507's row 5): 149's ALL AVAIL input told in 142's history. Stage 6: the guard
+> test as the trial's; the scratch folders were never on this branch; the lessons wait for the next chat. Stage 7 goes further than 3.7: the words are tried first at EVERY Logout, not only where the question came up, since D4331
+> says "any other half-typed work" and the Tracker's chart edits were still lost. So where the Tracker's answer is then Stay, the window has closed with its words saved.
 > **`ui/inputedit.tsx` stays untouched;** chat 488 changes it. The trial copy and its diff: `D:/r500-design` (`trial.diff`, `trial-out/`).
 
 Fresh Fable helper, designer and planner. **Model: Fable 5.2 (claude-fable-5-2). Thinking: extra**, as the host set it.
