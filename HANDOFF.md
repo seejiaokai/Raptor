@@ -20,11 +20,11 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
-<!-- now:claude/walk-split-2026-12-23 -->
-### CLOUD WALKS AND HEAVY CHECKS — sending test sets to GitHub is LIVE; the walk split by length (D4370) waits for his "merge live" — written 23 Dec 26, about 0:30 am — verify before use
+<!-- now:claude/cloud-walks-notes-2026-12-23 -->
+### CLOUD WALKS AND HEAVY CHECKS — sending test sets to GitHub is LIVE; the walk split by length (D4370) is LIVE — written 23 Dec 26, about 0:45 am — verify before use
 - **Live, 23 Dec:** [TESTS-SEND], several unit test files on GitHub (pull request 1034; how: `raptor-port/docs/shipping-steps.md`, "Several unit test files"); the open chats 515, 518, 528, 530 and 534 told.
-- **Waiting for "merge live":** D4370, his *"yes"* in chat 534: a live walk expected over about 15 minutes goes to Claude's cloud at once, a shorter one only when his PC is busy; in D4367's place. A rule file, so his word is needed. Read by a fresh Opus (the pair whole, the rule, the how-to) and by Astra (the how-to, its first read as a guide); all fixed but Astra's two repeats of rules a walker's brief already carries.
-- **Next, in order:** (1) once D4370 is live: tell the open chats, and put one line pointing to the project's how-to in `D:/raptor-work/cloud-walks-2/HOW-TO.md`, the old copy; (2) his word on part two, one `node --test` file as a light job, a trial beside a walk first (`D:/raptor-work/cloud-walks-2/heavy-checks-2026-12-22.md`); (3) score the first five cloud walks (`D:/raptor-work/cloud-walks-2/score.md`; one done, chat 534's; one must be a phone walk with swipes and drags; cost measured after 24 Dec, 5 pm, on a quiet PC) and put them to him with the 15 minutes; (4) the WAIT line's hint.
+- **Live too, 23 Dec (pull request 1035), the open chats told:** D4370, his *"yes"* in chat 534: a live walk expected over about 15 minutes goes to Claude's cloud at once, a shorter one only when his PC is busy; in D4367's place. Read by a fresh Opus (the pair whole, the rule, the how-to) and by Astra (the how-to, its first read as a guide); all fixed but Astra's two repeats of rules a walker's brief already carries.
+- **Next, in order:** (1) his word on part two, one `node --test` file as a light job, a trial beside a walk first (`D:/raptor-work/cloud-walks-2/heavy-checks-2026-12-22.md`); (2) score the first five cloud walks (`D:/raptor-work/cloud-walks-2/score.md`; one done, chat 534's; one must be a phone walk with swipes and drags; cost measured after 24 Dec, 5 pm, on a quiet PC) and put them to him with the 15 minutes; (3) the WAIT line's hint.
 - **Rulings:** D4369 (a one-off, spent), D4370 · **Walk:** none, no app change · **Not checked:** a test send on a busy day to its end; a send killed midway; what a cloud walk costs · **Remind him** about 4 Jan 27 that the doubled usage ends (D4365) · **Model:** Opus 5.6.
 <!-- /now -->
 <!-- now:claude/lucid-cerf-c07e1c -->
