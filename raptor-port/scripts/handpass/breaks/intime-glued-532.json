@@ -41,16 +41,6 @@
  },
  {
   "n": 5,
-  "name": "D4317: the fold gives the time there its colon",
-  "file": "src/engine/reporting.ts",
-  "find": "return String(s==null?'':s).replace(CLOCK,",
-  "put": "return String(s==null?'':s).replace(/(^|[^A-Za-z0-9])(?:(\\d{1,2}):(\\d{2})|(\\d{3,4}))(\\s*[HL]?)(?![A-Za-z0-9])/gi,",
-  "tests": [
-   "src/engine/intimes.test.ts"
-  ]
- },
- {
-  "n": 6,
   "name": "D4317: an impossible clock there is told",
   "file": "src/engine/reporting.ts",
   "find": "const ATTEMPTS=[new RegExp(LEAD+'",
@@ -60,7 +50,7 @@
   ]
  },
  {
-  "n": 7,
+  "n": 6,
   "name": "D4317: a clock in another spelling there is told",
   "file": "src/engine/reporting.ts",
   "find": "  new RegExp(LEAD+'(?:\\\\d{1,2}[.H]",
@@ -70,7 +60,7 @@
   ]
  },
  {
-  "n": 8,
+  "n": 7,
   "name": "D4317: small letters count",
   "file": "src/engine/reporting.ts",
   "find": "+TAIL,'gi');",
@@ -80,7 +70,7 @@
   ]
  },
  {
-  "n": 9,
+  "n": 8,
   "name": "D4319: a time straight before IN TIME counts",
   "file": "src/engine/reporting.ts",
   "find": "|IN[\\\\s-]*TIME(?![A-Za-z]))'",
@@ -90,7 +80,7 @@
   ]
  },
  {
-  "n": 10,
+  "n": 9,
   "name": "D4319: only the whole word TIME",
   "file": "src/engine/reporting.ts",
   "find": "TIME(?![A-Za-z]))'",
@@ -100,7 +90,7 @@
   ]
  },
  {
-  "n": 11,
+  "n": 10,
   "name": "D4319: 09:00VL is told",
   "file": "src/engine/reporting.ts",
   "find": "(?:\\\\d{3,4}|\\\\d{1,2}:\\\\d{2})(?=[A-Z])",
@@ -110,7 +100,210 @@
   ]
  },
  {
+  "n": 11,
+  "name": "D4405: a colon with three figures after it holds no clock",
+  "file": "src/engine/reporting.ts",
+  "find": ".filter(m=>!over(m))",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
   "n": 12,
+  "name": "D4405: ...only three figures, never four (\"WAVE 1:0900\")",
+  "file": "src/engine/reporting.ts",
+  "find": "m[4]?.length===3&&",
+  "put": "m[4]&&",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 13,
+  "name": "D4405: ...only behind a colon",
+  "file": "src/engine/reporting.ts",
+  "find": "m[1]===':'&&",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 14,
+  "name": "D4405: ...only where figures stand before the colon",
+  "file": "src/engine/reporting.ts",
+  "find": "&&/\\d/.test(line.charAt(m.index-1))",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 15,
+  "name": "the fold never changes the times read (all at once)",
+  "file": "src/engine/reporting.ts",
+  "find": "if(lineTimes(whole)===times&&all(whole)===whole)return whole;",
+  "put": "if(all(whole)===whole)return whole;",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 16,
+  "name": "the fold folds to itself",
+  "file": "src/engine/reporting.ts",
+  "find": "if(lineTimes(whole)===times&&all(whole)===whole)return whole;",
+  "put": "if(lineTimes(whole)===times)return whole;",
+  "tests": [
+   "src/engine/intimes.test.ts",
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 17,
+  "name": "the fold never changes the times read (one at a time)",
+  "file": "src/engine/reporting.ts",
+  "find": ".find(x=>x!==line&&lineTimes(x)===times);",
+  "put": ".find(x=>x!==line);",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 18,
+  "name": "one time left as typed, the others keep their colons",
+  "file": "src/engine/reporting.ts",
+  "find": "  for(;;){\n    const next=lineClocks",
+  "put": "  return line;for(;;){\n    const next=lineClocks",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 19,
+  "name": "...and every one of them",
+  "file": "src/engine/reporting.ts",
+  "find": "    line=next;\n",
+  "put": "    return next;\n",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 20,
+  "name": "D4405: one figure after the colon",
+  "file": "src/engine/reporting.ts",
+  "find": "[LEAD+FIG,'^",
+  "put": "['^",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 21,
+  "name": "D4405: a bare colon opening the line",
+  "file": "src/engine/reporting.ts",
+  "find": "'^\\\\s*'+BARE+TAIL,",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 22,
+  "name": "D4405: a bare colon straight after IN TIME",
+  "file": "src/engine/reporting.ts",
+  "find": "'(?:^|[^A-Za-z0-9])IN[\\\\s-]*TIME\\\\s*'+BARE+TAIL,",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 23,
+  "name": "D4405: a bare colon ending the line",
+  "file": "src/engine/reporting.ts",
+  "find": "TAIL,LEAD+BARE+'\\\\s*$'].join",
+  "put": "TAIL].join",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 24,
+  "name": "D4405: a label's colon is no try at a time",
+  "file": "src/engine/reporting.ts",
+  "find": "'^\\\\s*'+BARE+TAIL,",
+  "put": "LEAD+BARE+TAIL,",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 25,
+  "name": "D4405: an H or L after the half-typed time",
+  "file": "src/engine/reporting.ts",
+  "find": "BARE='\\\\d{1,2}:(?:\\\\s*[HL])?'",
+  "put": "BARE='\\\\d{1,2}:'",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 26,
+  "name": "D4405: IN TIME straight after a half-typed time",
+  "file": "src/engine/reporting.ts",
+  "find": "|\\d:\\d?\\s*[HL]?)IN[\\s-]*TIME(?![A-Za-z])/i",
+  "put": ")IN[\\s-]*TIME(?![A-Za-z])/i",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 27,
+  "name": "D4405: only the whole words IN TIME",
+  "file": "src/engine/reporting.ts",
+  "find": "|\\d:\\d?\\s*[HL]?)IN[\\s-]*TIME(?![A-Za-z])/i",
+  "put": "|\\d:\\d?\\s*[HL]?|)IN[\\s-]*TIME/i",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 28,
+  "name": "D4405: only a line that says IN TIME",
+  "file": "src/engine/reporting.ts",
+  "find": "(saysInTime.test(text)&&halfTyped.test(text))",
+  "put": "halfTyped.test(text)",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 29,
+  "name": "D4405: a half-typed time is told at all",
+  "file": "src/engine/reporting.ts",
+  "find": "||(saysInTime.test(text)&&halfTyped.test(text))",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts",
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 30,
+  "name": "D4405: a half-typed time is no word of its line",
+  "file": "src/engine/reporting.ts",
+  "find": ",new RegExp(LEAD+'(?:'+FIG+'|'+BARE+TAIL+')(?:\\\\s*[HL](?![A-Za-z0-9]))?','gi')]",
+  "put": "]",
+  "tests": [
+   "src/engine/intimes.test.ts",
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 31,
   "name": "D4318: two timed lines are two",
   "file": "src/engine/reporting.ts",
   "find": "const opens=!above||(now.timed?above.timed:",
@@ -120,7 +313,7 @@
   ]
  },
  {
-  "n": 13,
+  "n": 32,
   "name": "D4318: an unreadable time is its own",
   "file": "src/engine/reporting.ts",
   "find": "timed:p.clock!=null||p.malformed,",
@@ -130,7 +323,7 @@
   ]
  },
  {
-  "n": 14,
+  "n": 33,
   "name": "D4318: words go to the line below that is only a time",
   "file": "src/engine/reporting.ts",
   "find": "(!next.words||(now.named&&!next.named))",
@@ -140,7 +333,7 @@
   ]
  },
  {
-  "n": 15,
+  "n": 34,
   "name": "D4318: a callsign goes to the line that lacks one",
   "file": "src/engine/reporting.ts",
   "find": "(!next.words||(now.named&&!next.named))",
@@ -150,7 +343,7 @@
   ]
  },
  {
-  "n": 16,
+  "n": 35,
   "name": "D4318: a time above still short of its words takes them",
   "file": "src/engine/reporting.ts",
   "find": "above.timed&&above.words&&",
@@ -160,67 +353,90 @@
   ]
  },
  {
-  "n": 17,
+  "n": 36,
+  "name": "D4405: a half-typed time under RU's words is RU's",
+  "file": "src/engine/reporting.ts",
+  "find": "||((says=says||x.says)&&x.half)",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts",
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 37,
+  "name": "D4405: ...where a line between says IN TIME",
+  "file": "src/engine/reporting.ts",
+  "find": "(says=says||x.says)&&x.half",
+  "put": "now.says&&x.half",
+  "tests": [
+   "src/engine/intimes.test.ts",
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 38,
+  "name": "D4405: ...only where IN TIME is said",
+  "file": "src/engine/reporting.ts",
+  "find": "((says=says||x.says)&&x.half)",
+  "put": "x.half",
+  "tests": [
+   "src/engine/intimes.test.ts",
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 39,
   "name": "D4318: Shift+Enter is a break",
   "file": "src/ui/textedit.ts",
-  "find": "else if (tag === 'BR' || ",
-  "put": "else if (",
+  "find": "else if (tag === 'BR') s += '\\n'",
+  "put": "else if (tag === 'BR') s += ''",
   "tests": [
    "src/ui/intimesplit.test.tsx"
   ]
  },
  {
-  "n": 18,
-  "name": "D4318: the ✕ copied along is no word",
+  "n": 40,
+  "name": "D4318: a block starts a line",
   "file": "src/ui/textedit.ts",
-  "find": "tag === 'BUTTON' || ",
-  "put": "",
+  "find": "{ s += '\\n'; walk(n); s += '\\n' }",
+  "put": "{ walk(n); s += '\\n' }",
   "tests": [
    "src/ui/intimesplit.test.tsx"
   ]
  },
  {
-  "n": 19,
-  "name": "D4318: the grip copied along is no word",
+  "n": 41,
+  "name": "D4318: a block ends its line",
   "file": "src/ui/textedit.ts",
-  "find": " || (n as Element).classList?.contains('sb-grip')",
-  "put": "",
+  "find": "{ s += '\\n'; walk(n); s += '\\n' }",
+  "put": "{ s += '\\n'; walk(n) }",
   "tests": [
    "src/ui/intimesplit.test.tsx"
   ]
  },
  {
-  "n": 20,
-  "name": "D4318: a table row is one line",
+  "n": 42,
+  "name": "D4318: a cell stands a space from the next",
   "file": "src/ui/textedit.ts",
-  "find": "row.replace(/\\n+/g, '\\v')",
-  "put": "row",
+  "find": "if ((tag === 'TD' || tag === 'TH') && s &&",
+  "put": "if (false && s &&",
   "tests": [
    "src/ui/intimesplit.test.tsx"
   ]
  },
  {
-  "n": 21,
-  "name": "D4318: a lone cell keeps its breaks",
+  "n": 43,
+  "name": "D4318: ...one space, not two",
   "file": "src/ui/textedit.ts",
-  "find": "children.length > 1 ?",
-  "put": "children.length > 0 ?",
+  "find": " && s && !/\\s/.test(s[s.length - 1]!)) s += ' '",
+  "put": " && s) s += ' '",
   "tests": [
    "src/ui/intimesplit.test.tsx"
   ]
  },
  {
-  "n": 22,
-  "name": "D4318: one space where cells meet",
-  "file": "src/ui/textedit.ts",
-  "find": "x.replace(/\\s*\\v\\s*/g, ' ').trim()",
-  "put": "x.trim()",
-  "tests": [
-   "src/ui/intimesplit.test.tsx"
-  ]
- },
- {
-  "n": 23,
+  "n": 44,
   "name": "D4318: a break in the pasted source is a space",
   "file": "src/ui/textedit.ts",
   "find": ".replace(/[\\r\\n]+/g, ' ')",
@@ -230,27 +446,7 @@
   ]
  },
  {
-  "n": 24,
-  "name": "D4318: two lines copied off the schedule are two",
-  "file": "src/ui/textedit.ts",
-  "find": " && COPIED_LINE(n as Element)) s += '\\n'",
-  "put": " && COPIED_LINE(n as Element)) s += ''",
-  "tests": [
-   "src/ui/intimesplit.test.tsx"
-  ]
- },
- {
-  "n": 25,
-  "name": "D4318: styling inside a sentence opens no line",
-  "file": "src/ui/textedit.ts",
-  "find": " && /\\S$/.test(s) && COPIED_LINE(n as Element)) s += ",
-  "put": " && COPIED_LINE(n as Element)) s += ",
-  "tests": [
-   "src/ui/intimesplit.test.tsx"
-  ]
- },
- {
-  "n": 26,
+  "n": 45,
   "name": "D4318: a pasted list line stands apart",
   "file": "src/ui/textedit.ts",
   "find": "|LI|",
@@ -260,7 +456,7 @@
   ]
  },
  {
-  "n": 27,
+  "n": 46,
   "name": "D4317: a pasted heading stands apart",
   "file": "src/ui/textedit.ts",
   "find": "H[1-6]|",
@@ -270,7 +466,267 @@
   ]
  },
  {
-  "n": 28,
+  "n": 47,
+  "name": "D4318: a table's row is a line",
+  "file": "src/ui/textedit.ts",
+  "find": "|TABLE|TR|UL)",
+  "put": "|TABLE|UL)",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 48,
+  "name": "D4318: a blank row is no line",
+  "file": "src/ui/textedit.ts",
+  "find": ".map(x => x.trim()).filter(Boolean)\n",
+  "put": ".map(x => x.trim())\n",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 49,
+  "name": "the paste is listened for",
+  "file": "src/ui/Shell.tsx",
+  "find": "document.addEventListener('paste', routePaste)",
+  "put": "void routePaste",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 50,
+  "name": "a paste into another box is left alone",
+  "file": "src/ui/textedit.ts",
+  "find": "closest?.('[data-itline]') as HTMLElement | null\n  const text = box",
+  "put": "closest?.('[data-itline],[data-txt]') as HTMLElement | null\n  const text = box",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 51,
+  "name": "no plain words: the browser pastes",
+  "file": "src/ui/textedit.ts",
+  "find": "if (!box || !text) return",
+  "put": "if (!box) return",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 52,
+  "name": "the browser's own paste is stopped",
+  "file": "src/ui/textedit.ts",
+  "find": "return\n  e.preventDefault()\n  const html = pastedLines",
+  "put": "return\n  const html = pastedLines",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 53,
+  "name": "the paste's words are words, never markup",
+  "file": "src/ui/textedit.ts",
+  "find": "view.esc(x)).join",
+  "put": "x).join",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 54,
+  "name": "the paste goes in by the browser's own command",
+  "file": "src/ui/textedit.ts",
+  "find": "if (typeof document.execCommand === 'function' && document.execCommand('insertHTML', false, html)) return",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 55,
+  "name": "...and by hand where that command says no",
+  "file": "src/ui/textedit.ts",
+  "find": "document.execCommand('insertHTML', false, html)) return",
+  "put": "(document.execCommand('insertHTML', false, html), true)) return",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 56,
+  "name": "the note is right at once after a paste",
+  "file": "src/ui/textedit.ts",
+  "find": "box.dispatchEvent(new Event('input', { bubbles: true }))",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 57,
+  "name": "the paste goes where the caret is",
+  "file": "src/ui/textedit.ts",
+  "find": "if (!at || !box.contains(at.commonAncestorContainer)) {",
+  "put": "if (true) {",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 58,
+  "name": "...and never outside the box",
+  "file": "src/ui/textedit.ts",
+  "find": "if (!at || !box.contains(at.commonAncestorContainer)) {",
+  "put": "if (!at) {",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 59,
+  "name": "the paste takes the words picked",
+  "file": "src/ui/textedit.ts",
+  "find": "  at.deleteContents()\n",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 60,
+  "name": "the caret stands after the words pasted",
+  "file": "src/ui/textedit.ts",
+  "find": "at.createContextualFragment(html)); at.collapse(false)",
+  "put": "at.createContextualFragment(html)); at.collapse(true)",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 61,
+  "name": "a sheet's line ends are line ends",
+  "file": "src/ui/textedit.ts",
+  "find": ".replace(/\\r\\n?/g, '\\n')",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 62,
+  "name": "hard spaces are spaces",
+  "file": "src/ui/textedit.ts",
+  "find": ".replace(/\\u00a0/g, ' '), out",
+  "put": ", out",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 63,
+  "name": "a row's cells stand a space apart",
+  "file": "src/ui/textedit.ts",
+  "find": ".filter(Boolean).join(' '))\n    row = []",
+  "put": ".filter(Boolean).join(''))\n    row = []",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 64,
+  "name": "an empty cell adds no space",
+  "file": "src/ui/textedit.ts",
+  "find": "' ').trim()).filter(Boolean).join(' '))\n    row = []",
+  "put": "' ').trim()).join(' '))\n    row = []",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 65,
+  "name": "a line end in a cell beside others is a space",
+  "file": "src/ui/textedit.ts",
+  "find": "row.map(c => c.replace(/\\n/g, ' ').trim())",
+  "put": "row.map(c => c.trim())",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 66,
+  "name": "a cell alone in its row keeps its own lines",
+  "file": "src/ui/textedit.ts",
+  "find": "if (row.length === 1) out.push",
+  "put": "if (false) out.push",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 67,
+  "name": "a sheet's quote marks round a cell of two lines come off",
+  "file": "src/ui/textedit.ts",
+  "find": "/[\\t\\n]|\"\"/.test(q) ?",
+  "put": "false ?",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 68,
+  "name": "a quote mark doubled by the sheet is one",
+  "file": "src/ui/textedit.ts",
+  "find": "q.replace(/\"\"/g, '\"').replace",
+  "put": "q.replace",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 69,
+  "name": "a tab inside a quoted cell is a space",
+  "file": "src/ui/textedit.ts",
+  "find": ".replace(/\\t/g, ' ') : ",
+  "put": " : ",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 70,
+  "name": "quote marks somebody typed stay",
+  "file": "src/ui/textedit.ts",
+  "find": ": `\"${q}\"`)",
+  "put": ": q)",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 71,
+  "name": "blank rows above the paste go",
+  "file": "src/ui/textedit.ts",
+  "find": "  while (out.length > 1 && !out[0]!.trim()) out.shift()\n",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 72,
+  "name": "blank rows below the paste go",
+  "file": "src/ui/textedit.ts",
+  "find": "  while (out.length > 1 && !out[out.length - 1]!.trim()) out.pop()\n",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 73,
   "name": "D4318: the note while typing reads the lines",
   "file": "src/ui/textedit.ts",
   "find": "intimes.splice(ix,1,...itLines(line,w));",
@@ -280,7 +736,7 @@
   ]
  },
  {
-  "n": 29,
+  "n": 74,
   "name": "D4318: every line is saved",
   "file": "src/ui/textedit.ts",
   "find": "i === ix ? typed : [v]",
@@ -290,7 +746,7 @@
   ]
  },
  {
-  "n": 30,
+  "n": 75,
   "name": "D4318: the new line is drawn at once",
   "file": "src/ui/textedit.ts",
   "find": "last.insertAdjacentHTML('afterend',",
@@ -300,7 +756,7 @@
   ]
  },
  {
-  "n": 31,
+  "n": 76,
   "name": "D4318: the lines below keep their addresses",
   "file": "src/ui/textedit.ts",
   "find": "!!row)).join(''))\n      readdress()",
@@ -310,17 +766,149 @@
   ]
  },
  {
-  "n": 32,
-  "name": "D4318: a pressed ✕ is found by its line",
+  "n": 77,
+  "name": "D4404: the box's own cross stays the first line's",
   "file": "src/ui/textedit.ts",
-  "find": "page: pageOf(b), it: delAgain(b) }",
-  "put": "page: pageOf(b), it: null }",
+  "find": "const last = row || (il.nextElementSibling?.matches('[data-itdel]') ? il.nextElementSibling : il)",
+  "put": "const last = row || il",
   "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 78,
+  "name": "D4404: a cross takes one line",
+  "file": "src/ui/interactions.ts",
+  "find": "w.intimes = w.intimes.filter((_: any, i: number) => i !== ix)\n",
+  "put": "w.intimes = w.intimes.filter((_: any, i: number) => i < ix)\n",
+  "tests": [
+   "src/ui/intimesplit.test.tsx",
    "src/ui/intimepress.test.tsx"
   ]
  },
  {
-  "n": 33,
+  "n": 79,
+  "name": "D4404: a cross takes the line it stands by",
+  "file": "src/ui/interactions.ts",
+  "find": "const ix = wrap ? [...wrap.querySelectorAll('[data-itdel]')].indexOf(itd) : +ixs",
+  "put": "const ix = +ixs",
+  "tests": [
+   "src/ui/intimesplit.test.tsx",
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 80,
+  "name": "another window: the box still has the caret",
+  "file": "src/ui/textedit.ts",
+  "find": "const away = document.activeElement === il,",
+  "put": "const away = false,",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 81,
+  "name": "another window: two lines wait",
+  "file": "src/ui/textedit.ts",
+  "find": "one = boxLines(il).length === 1\n",
+  "put": "one = boxLines(il).length >= 1\n",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 82,
+  "name": "another window: a cleared box waits",
+  "file": "src/ui/textedit.ts",
+  "find": "one = boxLines(il).length === 1\n",
+  "put": "one = boxLines(il).length <= 1\n",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 83,
+  "name": "another window: one line is saved",
+  "file": "src/ui/textedit.ts",
+  "find": "if (away && !one) return",
+  "put": "if (away) return",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 84,
+  "name": "another window: the box is not written over",
+  "file": "src/ui/textedit.ts",
+  "find": "if (!away && !sameInner(il, want))",
+  "put": "if (!sameInner(il, want))",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 85,
+  "name": "back again: words not saved are not read over",
+  "file": "src/ui/textedit.ts",
+  "find": "  if (back && !back.saved) return\n",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 86,
+  "name": "back again: a saved box keeps its caret",
+  "file": "src/ui/textedit.ts",
+  "find": "const same = !!back && ENTERED?.unit === UNIT",
+  "put": "const same = false",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 87,
+  "name": "back again on another squadron: read again",
+  "file": "src/ui/textedit.ts",
+  "find": "const same = !!back && ENTERED?.unit === UNIT",
+  "put": "const same = !!back",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 88,
+  "name": "back again to another box: read as ever",
+  "file": "src/ui/textedit.ts",
+  "find": "const back = AWAY && el === AWAY.el ? AWAY : null",
+  "put": "const back = AWAY",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 89,
+  "name": "the window switch is over once he is back",
+  "file": "src/ui/textedit.ts",
+  "find": " ? AWAY : null\n  AWAY = null\n",
+  "put": " ? AWAY : null\n",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 90,
+  "name": "a box really left is no window switch",
+  "file": "src/ui/textedit.ts",
+  "find": "AWAY = away ? { el: il, saved: one } : null",
+  "put": "if (away) AWAY = { el: il, saved: one }",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 91,
   "name": "a cleared line pressed at its own ✕ takes nothing else",
   "file": "src/ui/textedit.ts",
   "find": "(count() < was ? null : ix)",
@@ -330,7 +918,7 @@
   ]
  },
  {
-  "n": 34,
+  "n": 92,
   "name": "D4318: the line pressed moves with the lines added",
   "file": "src/ui/textedit.ts",
   "find": ": ix + count() - was",
@@ -340,7 +928,7 @@
   ]
  },
  {
-  "n": 35,
+  "n": 93,
   "name": "D4318: the ✕ above stays where it is",
   "file": "src/ui/textedit.ts",
   "find": " || ix < at[2]!) return () => ix",
@@ -350,27 +938,7 @@
   ]
  },
  {
-  "n": 36,
-  "name": "an iPhone tap on ✕ saves the line typed first",
-  "file": "src/ui/interactions.ts",
-  "find": "document.activeElement); leaveInTimeBox()",
-  "put": "document.activeElement)",
-  "tests": [
-   "src/ui/intimepress.test.tsx"
-  ]
- },
- {
-  "n": 37,
-  "name": "an iPhone tap on + In-time saves the line typed first",
-  "file": "src/ui/interactions.ts",
-  "find": "    leaveInTimeBox()   // a line still",
-  "put": "    // a line still",
-  "tests": [
-   "src/ui/intimepress.test.tsx"
-  ]
- },
- {
-  "n": 38,
+  "n": 94,
   "name": "D4318: a grip carries the line pressed",
   "file": "src/ui/rowdrag.ts",
   "find": "      if (now) { const ix = now();",
@@ -380,51 +948,304 @@
   ]
  },
  {
-  "n": 39,
-  "name": "two rows joined into one stay one line",
+  "n": 95,
+  "name": "the press leaves the caret in the box",
   "file": "src/ui/textedit.ts",
-  "find": " && COPIED_LINE(n as Element)) s +=",
-  "put": ") s +=",
-  "tests": [
-   "src/ui/intimepress.test.tsx"
-  ]
- },
- {
-  "n": 40,
-  "name": "D4318: a line's own box copied opens a line",
-  "file": "src/ui/textedit.ts",
-  "find": "el.classList.contains('itline') || ",
-  "put": "",
-  "tests": [
-   "src/ui/intimesplit.test.tsx"
-  ]
- },
- {
-  "n": 41,
-  "name": "D4318: a copied bold clock opens a line",
-  "file": "src/ui/textedit.ts",
-  "find": " || /^\\s*\\d{1,2}:?\\d{2}(?!\\d)/.test(el.textContent || '')",
-  "put": "",
-  "tests": [
-   "src/ui/intimesplit.test.tsx"
-  ]
- },
- {
-  "n": 42,
-  "name": "a button moved along keeps its press",
-  "file": "src/ui/textedit.ts",
-  "find": " || movedAlong(p, x, y)",
+  "find": "if (e.button === 0 && boxToLeave(e.target)) e.preventDefault()",
   "put": "",
   "tests": [
    "src/ui/intimepress.test.tsx"
   ]
  },
  {
-  "n": 43,
-  "name": "a press dragged off a moved button goes nowhere",
+  "n": 96,
+  "name": "...the main button only",
   "file": "src/ui/textedit.ts",
-  "find": "  if (!inBox(p.at, x, y)) return null\n  const same",
-  "put": "  const same",
+  "find": "if (e.button === 0 && boxToLeave",
+  "put": "if (boxToLeave",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 97,
+  "name": "a button is a control",
+  "file": "src/ui/textedit.ts",
+  "find": "const CONTROL = 'button,[role=\"button\"],[role=\"menuitem\"],[data-store]'",
+  "put": "const CONTROL = '[role=\"button\"],[role=\"menuitem\"],[data-store]'",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 98,
+  "name": "a page tab is a control",
+  "file": "src/ui/textedit.ts",
+  "find": "const CONTROL = 'button,[role=\"button\"],[role=\"menuitem\"],[data-store]'",
+  "put": "const CONTROL = 'button,[role=\"menuitem\"],[data-store]'",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 99,
+  "name": "a list's item is a control",
+  "file": "src/ui/textedit.ts",
+  "find": "const CONTROL = 'button,[role=\"button\"],[role=\"menuitem\"],[data-store]'",
+  "put": "const CONTROL = 'button,[role=\"button\"],[data-store]'",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 100,
+  "name": "a jet's lit store is a control",
+  "file": "src/ui/textedit.ts",
+  "find": "const CONTROL = 'button,[role=\"button\"],[role=\"menuitem\"],[data-store]'",
+  "put": "const CONTROL = 'button,[role=\"button\"],[role=\"menuitem\"]'",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 101,
+  "name": "a control inside the box itself is the box's",
+  "file": "src/ui/textedit.ts",
+  "find": "!box.contains(c) && ",
+  "put": "",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 102,
+  "name": "only the two schedule pages' boxes",
+  "file": "src/ui/textedit.ts",
+  "find": " && box.closest('#eWeek,#schedBoard')",
+  "put": "",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 103,
+  "name": "...Edit Schedule's",
+  "file": "src/ui/textedit.ts",
+  "find": "box.closest('#eWeek,#schedBoard')",
+  "put": "box.closest('#schedBoard')",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 104,
+  "name": "...the Scheduler Board's",
+  "file": "src/ui/textedit.ts",
+  "find": "box.closest('#eWeek,#schedBoard')",
+  "put": "box.closest('#eWeek')",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 105,
+  "name": "the Blue or Red question keeps the caret",
+  "file": "src/ui/textedit.ts",
+  "find": "!c.closest('[data-role-ui],[data-own-leave]')",
+  "put": "!c.closest('[data-own-leave]')",
+  "tests": [
+   "src/ui/mission-role-offer.test.tsx",
+   "src/ui/mission-role-interim-fixes.test.tsx",
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 106,
+  "name": "Undo, Redo and the bell are left to themselves",
+  "file": "src/ui/textedit.ts",
+  "find": "!c.closest('[data-role-ui],[data-own-leave]')",
+  "put": "!c.closest('[data-role-ui]')",
+  "tests": [
+   "src/ui/intimepress.test.tsx",
+   "src/ui/bell-escape.test.tsx"
+  ]
+ },
+ {
+  "n": 107,
+  "name": "...Undo",
+  "file": "src/ui/topbits.tsx",
+  "find": "id={ids[0]} data-own-leave",
+  "put": "id={ids[0]}",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 108,
+  "name": "...Redo",
+  "file": "src/ui/topbits.tsx",
+  "find": "id={ids[1]} data-own-leave",
+  "put": "id={ids[1]}",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 109,
+  "name": "D4258: ...the bell",
+  "file": "src/ui/topbits.tsx",
+  "find": "id={id} data-own-leave",
+  "put": "id={id}",
+  "tests": [
+   "src/ui/bell-escape.test.tsx"
+  ]
+ },
+ {
+  "n": 110,
+  "name": "the click leaves the box first",
+  "file": "src/ui/textedit.ts",
+  "find": "try { a.blur(); e.target!",
+  "put": "try { e.target!",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 111,
+  "name": "the click is heard once",
+  "file": "src/ui/textedit.ts",
+  "find": "    e.stopImmediatePropagation(); e.preventDefault()\n    again = true",
+  "put": "    e.preventDefault()\n    again = true",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 112,
+  "name": "the first click does nothing of its own",
+  "file": "src/ui/textedit.ts",
+  "find": "    e.stopImmediatePropagation(); e.preventDefault()\n    again = true",
+  "put": "    e.stopImmediatePropagation()\n    again = true",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 113,
+  "name": "the click is caught before any other listener",
+  "file": "src/ui/textedit.ts",
+  "find": "window.addEventListener('click', e => {\n    const a = again",
+  "put": "document.addEventListener('click', e => {\n    const a = again",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 114,
+  "name": "the click is sent again once",
+  "file": "src/ui/textedit.ts",
+  "find": "const a = again ? null : boxToLeave(e.target)",
+  "put": "const a = boxToLeave(e.target)",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 115,
+  "name": "...and the next press is heard too",
+  "file": "src/ui/textedit.ts",
+  "find": "finally { again = false }",
+  "put": "finally { }",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 116,
+  "name": "...to the very thing pressed",
+  "file": "src/ui/textedit.ts",
+  "find": "e.target!.dispatchEvent(new (e.constructor as typeof MouseEvent)(e.type, e))",
+  "put": "(e.target as HTMLElement).closest(CONTROL)!.dispatchEvent(new (e.constructor as typeof MouseEvent)(e.type, e))",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 117,
+  "name": "...as a real press, not one of the keys",
+  "file": "src/ui/textedit.ts",
+  "find": "e.target!.dispatchEvent(new (e.constructor as typeof MouseEvent)(e.type, e))",
+  "put": "(e.target as HTMLElement).click()",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 118,
+  "name": "D469: a warning is hidden by its key",
+  "file": "src/ui/interactions.ts",
+  "find": "find((x: any) => hideKey(x) === wo.dataset.wkey)",
+  "put": "[+(wo.dataset.woff || '').split('.')[1]!]",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 119,
+  "name": "D469: he is told it is no longer raised",
+  "file": "src/ui/interactions.ts",
+  "find": "if (!w) HOOKS.toast('That warning is no longer raised on this day', 'warn')\n",
+  "put": "if (!w) return\n",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 120,
+  "name": "D469: the board's cross carries the key",
+  "file": "src/ui/board.ts",
+  "find": "class=\"wln-mute\" data-wkey=\"${esc(hideKey(w))}\"",
+  "put": "class=\"wln-mute\"",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 121,
+  "name": "D469: the week's cross carries the key",
+  "file": "src/ui/html.ts",
+  "find": "class=\"witem-mute\" data-wkey=\"${esc(hideKey(w))}\"",
+  "put": "class=\"witem-mute\"",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 122,
+  "name": "a menu stands by the button drawn in its place",
+  "file": "src/ui/board.ts",
+  "find": "const at = box.isConnected ? back() : null",
+  "put": "const at = box.isConnected && anchor.isConnected ? anchor : null",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 123,
+  "name": "...once the redraw has run",
+  "file": "src/ui/board.ts",
+  "find": "  setTimeout(place, 0)\n",
+  "put": "",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 124,
+  "name": "the stores menu too",
+  "file": "src/ui/interactions.ts",
+  "find": "  setTimeout(place, 0)   //",
+  "put": "  //",
   "tests": [
    "src/ui/intimepress.test.tsx"
   ]
