@@ -881,13 +881,15 @@ const leftWholeForPlace = (c, before, r) => {
   assert.match(r.out, /left whole — both sides added Observation \d+ .*where it and the notes around it go is yours to judge/)
   assert.equal(c.read(L), before)
 }
-/* pins: a copy under another day than main's note leaves the log — this branch's next note is never taken to main's day */
-test('skill log: a note both sides added, under a different day on each (numbers clashing), leaves the log whole ([RECORDS-MERGE-SAME-ADD] round 3, reader C 1)', withRepo({ [L]: DAYS3 }, c => {
+/* pins: a copy under another day than main's note is kept once, on main's day — this branch's next note is never taken
+   there with it (left whole until [RECORDS-MERGE-READS-443] 6) */
+test('skill log: a note both sides added, under a different day on each (numbers clashing), is kept once on main\'s day, this branch\'s next note staying on its own ([RECORDS-MERGE-SAME-ADD] round 3, reader C 1)', withRepo({ [L]: DAYS3 }, c => {
   const X = n => obs(n, 'shared', 'S')
   const ours = '# Skill Observation Log\n\n## D1\n\n' + obs(9, 'nine') + X(11) + obs(12, 'mine', 'x') + '## D2\n\n' + obs(10, 'ten') + obs(13, 'zed', 'z')
   assert.equal(c.sides(x => x.write(L, ours), x => x.write(L, DAYS3 + obs(11, 'other', 'm') + X(12))), 1)
-  const before = c.read(L)
-  leftWholeForPlace(c, before, c.run())
+  const r = c.run()
+  assert.equal(r.code, 0, r.out)
+  assert.equal(c.read(L), '# Skill Observation Log\n\n## D1\n\n' + obs(9, 'nine') + obs(14, 'mine', 'x') + '## D2\n\n' + obs(10, 'ten') + obs(11, 'other', 'm') + X(12) + obs(13, 'zed', 'z'))
 }))
 /* pins: a note that is the file's last on main (one line end, no blank line) is still its copy's match; the clash renumbers only "mine" */
 test('skill log: a note both sides added, the file\'s last on main, is kept once beside a number clash ([RECORDS-MERGE-SAME-ADD] round 3, reader C 2)', withRepo({ [L]: LOG0 }, c => {
@@ -967,14 +969,13 @@ test('skill log: a note both sides added, the file\'s last on this branch and fo
   assert.equal((c.read(L).match(/the same body/g) || []).length, 1, c.read(L))
 }))
 const DAYSD = '# Skill Observation Log\n\n## D1\n\n' + obs(9, 'nine', 'n') + '## D2\n\n' + obs(10, 'ten', 't')
-/* pins: with no number clash on the shared note either, a different day on each side leaves the log, nothing moved */
-test('skill log: a note both sides added under a different day on each side leaves the log whole, never moving this branch\'s note across a day ([RECORDS-MERGE-SAME-ADD] round 3, reader D 2)', withRepo({ [L]: DAYSD }, c => {
+/* pins: the same with no number clash on the shared note (left whole until [RECORDS-MERGE-READS-443] 6) */
+test('skill log: a note both sides added under a different day on each side is kept once on main\'s day, never moving this branch\'s note across a day ([RECORDS-MERGE-SAME-ADD] round 3, reader D 2)', withRepo({ [L]: DAYSD }, c => {
   const s = n => obs(n, 'shared', 'S')
   assert.equal(c.sides(x => x.write(L, DAYSD.replace('## D2', s(11) + obs(12, 'mine', 'x') + '## D2') + obs(13, 'other', 'o')), x => x.write(L, DAYSD + s(13))), 1)
-  const before = c.read(L)
   const r = c.run()
-  assert.equal(r.code, 2, r.out)
-  assert.equal(c.read(L), before)
+  assert.equal(r.code, 0, r.out)
+  assert.equal(c.read(L), DAYSD.replace('## D2', obs(12, 'mine', 'x') + '## D2') + s(13) + obs(14, 'other', 'o'))
 }))
 
 /* pins: the same note under ONE number at different places in one day leaves the log — round 2 settled this shape and
@@ -984,4 +985,127 @@ test('skill log: a note both sides added under one number, at different places i
   assert.equal(c.sides(x => x.write(L, LOG0.replace(ten, S + obs(12, 'mine', 'x') + ten) + obs(13, 'tail', 't')), x => x.write(L, LOG0 + S)), 1)
   const before = c.read(L)
   leftWholeForPlace(c, before, c.run())
+}))
+
+/* ---------- [RECORDS-MERGE-READS-443] (chat 537, 23 Dec 26): what the reads of [RECORDS-MERGE-SAME-ADD] left for
+   later, each reproduced by chat 443's host. (5), the note doubled by a merge with no clash, is a design of its own:
+   docs/superpowers/plans/2026-12-23-records-merge-clean-doubles.md ---------- */
+/* pins: main put a line above the citation, and an older line of the same words stands where the citation used to */
+test('a citation outside the log is listed at the line main moved it to, not at an older line of the same words ([RECORDS-MERGE-READS-443] 1)', withRepo({ [L]: LOG0, 'notes.md': 'See Observation 11\nA\nB\nC\n' }, c => {
+  c.sides(x => { x.edit(L, t => t + shared(11)); x.edit('notes.md', t => t + 'See Observation 11\n') }, x => { x.edit(L, t => t + shared(12)); x.edit('notes.md', t => 'top\n' + t) })
+  const r = c.run()
+  assert.equal(r.code, 0, r.out)
+  assert.equal(c.read('notes.md'), 'top\nSee Observation 11\nA\nB\nC\nSee Observation 11\n')
+  assert.match(r.out, /notes\.md:6 cites Observation 11/)
+  assert.doesNotMatch(r.out, /notes\.md:2 cites Observation 11/)
+}))
+/* pins: the line now standing at the old number may hold the same words too — the place is followed, never guessed from them */
+test('…nor at a line of the same words main put where the citation used to stand ([RECORDS-MERGE-READS-443] 1)', withRepo({ [L]: LOG0, 'notes.md': 'A\nB\nC\nD\nE\nF\nG\nSee Observation 11\nH\n' }, c => {
+  assert.equal(c.sides(x => { x.edit(L, t => t + shared(11)); x.edit('notes.md', t => t + 'See Observation 11\n') }, x => { x.edit(L, t => t + shared(12)); x.edit('notes.md', t => 'one\ntwo\n' + t) }), 1)
+  const r = c.run()
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /notes\.md:12 cites Observation 11/)
+  assert.doesNotMatch(r.out, /notes\.md:10 cites Observation 11/)
+}))
+/* pins: in a file git left in its marks, the line is where it stands among them */
+test('…and in a file left in git\'s marks, at its line there ([RECORDS-MERGE-READS-443] 1)', withRepo({ [L]: LOG0, 'notes.md': 'See Observation 11\nA\nB\nC\n' }, c => {
+  c.sides(x => { x.edit(L, t => t + shared(11)); x.edit('notes.md', t => t + 'See Observation 11\n') }, x => { x.edit(L, t => t + shared(12)); x.edit('notes.md', t => 'top\n' + t + 'theirs\n') })
+  const r = c.run()
+  assert.equal(r.code, 2, r.out)
+  assert.equal(c.read('notes.md'), 'top\nSee Observation 11\nA\nB\nC\n<<<<<<< HEAD\nSee Observation 11\n=======\ntheirs\n>>>>>>> main\n')
+  assert.match(r.out, /notes\.md:7 cites Observation 11/)
+}))
+/* pins: a citation in a block main moved elsewhere is found where the block now stands, not at an older line above it */
+test('…and in a block main moved, where the block now stands ([RECORDS-MERGE-READS-443] 1)', withRepo({ [L]: LOG0, 'HANDOFF.md': handoff([block('claude/old', 'See Observation 11'), block('claude/a', '- a'), block('claude/b', '- b 1', '- b 2', '- b 3', '- b 4', '- b 5', '- b 6')]) }, c => {
+  const [old, a, b] = [block('claude/old', 'See Observation 11'), block('claude/a', '- a', 'See Observation 11'), block('claude/b', '- b 1', '- b 2', '- b 3', '- b 4', '- b 5', '- b 6')]
+  c.sides(x => { x.edit(L, t => t + shared(11)); x.write('HANDOFF.md', handoff([old, a, b])) }, x => { x.edit(L, t => t + shared(12)); x.write('HANDOFF.md', handoff([old, b, block('claude/a', '- a')])) })
+  const r = c.run()
+  assert.equal(r.code, 0, r.out)
+  assert.equal(c.read('HANDOFF.md'), handoff([old, b, a]))
+  const at = c.read('HANDOFF.md').split('\n').lastIndexOf('See Observation 11') + 1
+  assert.deepEqual([...r.out.matchAll(/HANDOFF\.md:(\S+) cites/g)].map(m => +m[1]), [at])
+}))
+/* pins: a citation the merge took out is given this branch's own line, never the line of an older one that says the same */
+test('…and one the merge took out is never given an older line ([RECORDS-MERGE-READS-443] 1)', withRepo({ [L]: LOG0, 'notes.md': 'See Observation 11\nA\nB\n' }, c => {
+  c.sides(x => { x.edit(L, t => t + shared(11)); x.edit('notes.md', t => t + 'See Observation 11\n') }, x => x.edit(L, t => t + shared(12)))
+  c.write('notes.md', 'See Observation 11\nA\nB\n')
+  const r = c.run()
+  assert.match(r.out, /notes\.md:4 \(this branch's copy\) cites Observation 11/)
+}))
+/* pins: a heading that is the file's very last line, ended by a carriage return alone, is a heading */
+test('skill log: a last heading ending in a lone carriage return is a note, kept once when both sides added it ([RECORDS-MERGE-READS-443] 2)', withRepo({ [L]: LOG0 }, c => {
+  assert.equal(c.sides(x => x.write(L, LOG0 + obs(13, 'branch', 'local') + '### Observation 19: same\r'), x => x.write(L, LOG0 + obs(14, 'main', 'upstream') + '### Observation 20: same\r')), 1)
+  const r = c.run()
+  assert.equal(r.code, 0, r.out)
+  assert.equal(c.read(L), LOG0 + obs(14, 'main', 'upstream') + obs(13, 'branch', 'local') + '### Observation 20: same\r')
+  const again = c.run()
+  assert.equal(again.code, 0, again.out); assert.match(again.out, /already settled by an earlier run/)
+}))
+/* pins: the second run knows the number it gave such a heading, though a fetch brought a higher one */
+test('skill log: a run after a fetch keeps the number of a renumbered last heading ending in a lone carriage return ([RECORDS-MERGE-READS-443] 2)', withRepo({ [L]: LOG0 }, c => {
+  c.git('checkout', '-q', '--detach'); c.edit(L, t => t + obs(40, 'later', 'x')); c.commit('later')
+  const later = c.git('rev-parse', 'HEAD').trim(); c.git('checkout', '-q', 'main')
+  assert.equal(c.sides(x => x.edit(L, t => t + '### Observation 11: mine\r'), x => x.edit(L, t => t + obs(11, 'main', 'm'))), 1)
+  const first = c.run(); assert.equal(first.code, 0, first.out); const once = c.read(L)
+  assert.equal(once, LOG0 + obs(11, 'main', 'm') + '### Observation 12: mine\r')
+  c.git('update-ref', 'refs/remotes/origin/later', later)
+  const again = c.run()
+  assert.match(again.out, /already settled by an earlier run/); assert.equal(c.read(L), once)
+}))
+/* the real step replayed over a merge as a chat settled it by hand; the two sides clash over note 9, so the step settles the log in part */
+const NINE = LOG0.slice(LOG0.indexOf('### Observation 9'), LOG0.indexOf('### Observation 10'))
+function replayLog(c, theirNine, chat) {
+  c.sides(x => x.edit(L, t => t.replace('body nine', 'ours') + shared(11)), x => x.edit(L, t => t.replace(NINE, theirNine) + shared(12)))
+  const p1 = c.git('rev-parse', 'HEAD').trim(), p2 = c.git('rev-parse', 'main').trim()
+  c.write(L, chat); c.commit('historical resolution')
+  const merge = c.git('rev-parse', 'HEAD').trim()
+  c.write('raptor-port/scripts/records-merge-replay.mjs', readFileSync(join(HERE, 'records-merge-replay.mjs'), 'utf8'))
+  c.write('raptor-port/scripts/records-merge-replay.json', JSON.stringify({ window: { since: '2026-11-08T00:00:00+08:00', until: '2099-01-01T00:00:00+08:00', by: 'test' }, merges: [{ merge, p1, p2, committed: 'x', clashed: [L] }] }))
+  c.commit('replay fixture')
+  const r = spawnSync(process.execPath, ['raptor-port/scripts/records-merge-replay.mjs', '--out', join(c.dir, 'sheet.md')], { cwd: c.dir, encoding: 'utf8' })
+  assert.equal(r.status, 0, r.stdout + r.stderr)
+  return { sheet: c.read('sheet.md'), diffs: c.read('sheet-diffs.md') }
+}
+/* pins: a record only the chat's file holds is a difference too, and counted as one */
+test('the replay lists a copy the chat kept twice and the step now keeps once ([RECORDS-MERGE-READS-443] 3)', withRepo({ [L]: LOG0 }, c => {
+  const { sheet, diffs } = replayLog(c, NINE.replace('body nine', 'theirs'), LOG0 + shared(11) + shared(12))
+  assert.match(diffs, /Record "obs:11":\n\n```diff\n\(the step's file has no record "obs:11"\)\n\+ ### Observation 11: shared\n/)
+  assert.match(sheet, /log\.md \(part: 4 =, 1 ≠, 1 left\)/)
+}))
+/* pins: a note standing whole inside git's marks (removed on main, changed here) was left to the chat, not lost by the step */
+test('…and never a note the step left to the chat in git\'s marks ([RECORDS-MERGE-READS-443] 3)', withRepo({ [L]: LOG0 }, c => {
+  const { sheet, diffs } = replayLog(c, '', LOG0.replace('body nine', 'ours') + shared(12))
+  assert.match(sheet, /log\.md \(part: 4 =, 0 ≠, 1 left\)/)
+  assert.doesNotMatch(diffs, /has no record/)
+}))
+/* pins: a person's own git setting that joins nearby changes never makes an unchanged citation count as this branch's */
+test('with diff.interHunkContext set, an unchanged citation between two edits of an old note is not listed ([RECORDS-MERGE-READS-443] 4)', withRepo({ [L]: LOG0.replace('body nine', 'first\nSee Observation 11\nlast') }, c => {
+  c.git('config', 'diff.interHunkContext', '200')
+  assert.equal(c.sides(x => x.edit(L, t => t.replace('first\n', 'first changed\n').replace('last\n', 'last changed\n') + shared(11)), x => x.edit(L, t => t + obs(11, 'other', 'o') + shared(12))), 1)
+  const r = c.run()
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /kept once in/)
+  assert.doesNotMatch(r.out, /look by hand: .* cites Observation 11/)
+}))
+/* pins: outside the log the joined lines threw the count of lines out, and an older line of the same words was named */
+test('…and this branch\'s own citation in another file keeps its line ([RECORDS-MERGE-READS-443] 4)', withRepo({ [L]: LOG0, 'notes.md': 'See Observation 11\nA\nfirst\nB\nlast\n' }, c => {
+  c.git('config', 'diff.interHunkContext', '200')
+  c.sides(x => { x.edit(L, t => t + shared(11)); x.write('notes.md', 'See Observation 11\nA\nfirst changed\nB\nSee Observation 11\n') }, x => x.edit(L, t => t + shared(12)))
+  const r = c.run()
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /look by hand: notes\.md:5 cites Observation 11/)
+  assert.doesNotMatch(r.out, /notes\.md:1 cites/)
+}))
+/* pins: a shared note stands where main put it; this branch's own notes stay in the day they were written under */
+test('skill log: a note both sides added under one number, on another day on each, is kept once on main\'s day and this branch\'s note stays on its own ([RECORDS-MERGE-READS-443] 6)', withRepo({ [L]: DAYS3 }, c => {
+  const sh = obs(11, 'shared', 'same'), local = obs(13, 'branch', 'local')
+  const main = DAYS3.replace('## D2', sh + '## D2') + obs(14, 'main', 'upstream')
+  assert.equal(c.sides(x => x.write(L, DAYS3 + sh + local), x => x.write(L, main)), 1)
+  const r = c.run()
+  assert.equal(r.code, 0, r.out)
+  assert.equal(c.read(L), main + local)
+  assert.match(r.out, /Observation 11: added on both sides under different days — kept once, where main has it, in the section "## D1" \(this branch had it in the section "## D2"\)/)
+  assert.doesNotMatch(r.out, /Observation 11: added on main's side/)
+  const again = c.run()
+  assert.equal(again.code, 0, again.out); assert.match(again.out, /already settled by an earlier run/); assert.equal(c.read(L), main + local)
 }))

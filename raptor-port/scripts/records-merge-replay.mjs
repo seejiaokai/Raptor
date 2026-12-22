@@ -180,6 +180,10 @@ function compare(clone, m, f, part, renumbered) {
     else if (c.lines.join('\n') === text) recs.push({ k, same: true })
     else recs.push({ k, same: false, lines: lineDiff(text + '\n', c.lines.join('\n') + '\n', p1Text, p2Text) })
   }
+  /* …and each record only the chat's file holds: a copy the step now keeps once ([RECORDS-MERGE-READS-443] 3). One that
+     stands inside git's marks in the step's file was left to the chat, so it is not missing */
+  const inMarks = new Set([...ours.values()].filter(r => r.marks).flatMap(r => r.lines.map(recKey)))
+  for (const [k, r] of theirs) if (!ours.has(k) && !inMarks.has(k)) recs.push({ k, same: false, lines: [`(the step's file has no record "${k}")`, ...r.lines.map(l => `+ ${l}`)] })
   return { f, part: true, recs, ids: differ, doubled }
 }
 
