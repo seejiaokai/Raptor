@@ -63,3 +63,7 @@
 **The question (Q3), its picture sent (Edit Schedule, `BRIEF 10:20` as a line of its own):** "Say you type `VL IN TIME 0900` and, under it in the same box, `BRIEF 1020`." A (recommended, and how it is built): `BRIEF 10:20` becomes its own In-time line; it names no formation, so any formation in that wave without its own line is in at 10:20, as the app already does when it is typed as a separate line. B: only a line that names a formation or says IN TIME stands alone; `BRIEF 1020` stays in VL's line and sets nobody's in-time. "Should a second line like `BRIEF 1020` become its own In-time line: A or B?"
 
 **His answer:** *"A"* (D4353).
+
+# Whether the time the app counts should show it (23 Dec 26, to chat 538)
+
+**His words:** *"perhaps if the app registers the timing. Should It change colour?"* His idea, not yet a ruling. **Put to him (Q4), with a picture of today's lines (Edit Schedule, `VL IN TIME 09:00` plain, `10:40H: FIRST WAVE` bold):** A (recommended): the time that counts goes bold wherever it stands in the line, the look the app already gives a time that opens a line; B: a colour of its own; C: leave it. A drawing comes before any build (D1625).
