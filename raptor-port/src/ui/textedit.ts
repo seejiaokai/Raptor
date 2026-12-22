@@ -52,40 +52,67 @@ function txtCommit() {
 
 const heal = (el: any, want: any) => { if (el.children.length || el.textContent !== want) el.textContent = want }
 
-/* THE LINES TYPED OR PASTED IN ONE IN-TIME BOX. Shift+Enter puts a break there, and a pasted table, list or heading its own
-   boxes, all of which textContent drops: "VL IN TIME 0900" over "RU IN TIME 1000" became "0900RU" and VL was in at 10:00
-   (D4317, 22 Dec 26). They are two in-time lines (D4318; engine/reporting.ts reportingLinesTyped says which join).
-   What a browser really leaves here was looked at for each way of pasting (22 Dec 26):
-   - a table's row is one line, its cells a space apart; a lone cell keeps its own breaks;
-   - a break in the pasted source's text is a space, as it is on screen;
-   - two lines copied off the schedule itself arrive with no line at all — each line's own box a span, or only its bold
-     clock ("IN TIME<span>10:00H</span>") — so such a span standing straight in the box, against a word, opens a line. A
-     span inside a pasted paragraph, or after a space, is only styling, and so is one that opens with a word: two rows
-     joined again with Backspace leave one (Chromium and WebKit, 22 Dec 26), and one row on screen is one line. The ✕ and
-     the grip copied along are no words. */
-const COPIED_LINE = (el: Element) => el.classList.contains('itline') || /^\s*\d{1,2}:?\d{2}(?!\d)/.test(el.textContent || '')
-const OWN_LINE = /^(DIV|P|LI|UL|OL|DL|DT|DD|TABLE|CAPTION|THEAD|TBODY|TFOOT|H[1-6]|PRE|BLOCKQUOTE|SECTION|ARTICLE|HEADER|FOOTER)$/
+/* THE LINES TYPED IN ONE IN-TIME BOX. Shift+Enter puts a break there, which textContent drops: "VL IN TIME 0900" over
+   "RU IN TIME 1000" became "0900RU" and VL was in at 10:00 (D4317, 22 Dec 26). They are two in-time lines (D4318;
+   engine/reporting.ts reportingLinesTyped says which join). A break or a block ends a line, a cell stands a space from the
+   next, and everything else is only styling, as it is drawn (04-pucks-sections.css: a span in the box stands in line). It
+   knows nothing of times or of where markup was copied from: a paste brings only plain words (pastedLines, below), so
+   blocks come from the browser's own typing and from the odd paste that had no plain words to give. */
+const BLOCK = /^(ADDRESS|ARTICLE|BLOCKQUOTE|CAPTION|DD|DIV|DL|DT|FOOTER|H[1-6]|HEADER|LI|MAIN|OL|P|PRE|SECTION|TABLE|TR|UL)$/
 function boxLines(box: Node): string[] {
   let s = ''
-  const walk = (el: Node, inBlock: boolean) => el.childNodes.forEach(n => {
+  const walk = (el: Node) => el.childNodes.forEach(n => {
     const tag = n.nodeName
-    if (n.nodeType === 3) s += n.parentElement?.closest('pre') ? n.nodeValue : (n.nodeValue || '').replace(/[\r\n]+/g, ' ').replace(/\t/g, el === box ? '\t' : '\v')
-    else if (tag === 'BR' || tag === 'BUTTON' || (n as Element).classList?.contains('sb-grip')) s += '\n'
-    else if (tag === 'TR') {
-      const from = s.length
-      walk(n, true)
-      const row = s.slice(from)
-      s = s.slice(0, from) + '\n' + ((n as Element).children.length > 1 ? row.replace(/\n+/g, '\v') : row) + '\n'
-    } else if (tag === 'TD' || tag === 'TH') { s += '\v'; walk(n, true); s += '\v' }
-    else if (OWN_LINE.test(tag)) { s += '\n'; walk(n, true); s += '\n' }
-    else { if (tag === 'SPAN' && !inBlock && /\S$/.test(s) && COPIED_LINE(n as Element)) s += '\n'; walk(n, inBlock) }
+    if (n.nodeType === 3) s += (n.nodeValue || '').replace(/[\r\n]+/g, ' ')   // a line end in the text is a space, as on screen
+    else if (tag === 'BR') s += '\n'
+    else if (BLOCK.test(tag)) { s += '\n'; walk(n); s += '\n' }
+    else { if ((tag === 'TD' || tag === 'TH') && s && !/\s/.test(s[s.length - 1]!)) s += ' '; walk(n) }
   })
-  walk(box, false)
-  /* \v: where two cells meet, one space whatever stood round it — never the spaces typed in a line, or leaving it
-     untouched would read as a change */
-  return s.split('\n').map(x => x.replace(/\s*\v\s*/g, ' ').trim()).filter(Boolean)
+  walk(box)
+  return s.split('\n').map(x => x.trim()).filter(Boolean)
 }
 const itLines = (box: Node, w: any) => reportingLinesTyped(boxLines(box), w)
+
+/* A PASTE INTO AN IN-TIME LINE BRINGS ITS PLAIN WORDS AND NOTHING ELSE (D4318; the redesign of 23 Dec 26). The box took
+   whatever markup came and guessed its lines from it: a time with one figure in colour was cut in two, two lines copied off
+   a read-only page became one, a copied line brought its ✕ along. The source's own plain words already say where its lines
+   end. A sheet gives them a row a line with a tab between cells, and wraps a cell that holds a line end in quote marks: one
+   row is one in-time line, its cells a space apart (told to him under D4318), so such a line end is a space, but a cell
+   alone in its row keeps its own lines. Quote marks somebody typed are left alone. */
+function pastedLines(text: string): string[] {
+  const words = text.replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' '), out: string[] = []
+  const cell = /(?:"((?:[^"]|"")*)"(?=[\t\n]|$)|([^\t\n]*))(\t|\n|$)/y
+  let row: string[] = []
+  for (;;) {
+    const m = cell.exec(words)!, q = m[1]
+    row.push(q == null ? m[2]! : /[\t\n]|""/.test(q) ? q.replace(/""/g, '"').replace(/\t/g, ' ') : `"${q}"`)
+    if (m[3] === '\t') continue
+    if (row.length === 1) out.push(...row[0]!.split('\n'))
+    else out.push(row.map(c => c.replace(/\n/g, ' ').trim()).filter(Boolean).join(' '))
+    row = []
+    if (!m[3]) break
+  }
+  while (out.length > 1 && !out[0]!.trim()) out.shift()
+  while (out.length > 1 && !out[out.length - 1]!.trim()) out.pop()
+  return out
+}
+/* Put in through the browser's own editing command, so its Undo of typing takes the paste back; where there is none, by
+   hand. No plain words on the clipboard: the browser pastes as it always did, and boxLines reads what it left. */
+export function routePaste(e: ClipboardEvent) {
+  const box = (e.target as HTMLElement | null)?.closest?.('[data-itline]') as HTMLElement | null
+  const text = box && e.clipboardData?.getData('text/plain')
+  if (!box || !text) return
+  e.preventDefault()
+  const html = pastedLines(text).map(x => view.esc(x)).join('<br>')
+  if (typeof document.execCommand === 'function' && document.execCommand('insertHTML', false, html)) return
+  const sel = window.getSelection()
+  let at = sel && sel.rangeCount ? sel.getRangeAt(0) : null
+  if (!at || !box.contains(at.commonAncestorContainer)) { at = document.createRange(); at.selectNodeContents(box); at.collapse(false) }
+  at.deleteContents()
+  at.insertNode(at.createContextualFragment(html)); at.collapse(false)
+  sel?.removeAllRanges(); sel?.addRange(at)
+  box.dispatchEvent(new Event('input', { bubbles: true }))
+}
 
 /* AN IN-TIME LINE'S CONTROL PRESSED WHILE THE CARET IS IN A LINE OF THE SAME WAVE (D4318; chat 534, 22 Dec 26). Leaving
    the box adds lines (two typed in it) or takes its own away (its words cleared), so the line pressed may have moved by

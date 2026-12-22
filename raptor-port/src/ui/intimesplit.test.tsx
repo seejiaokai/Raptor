@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 /* TWO LINES TYPED IN ONE IN-TIME BOX ARE TWO IN-TIME LINES (owner D4318, 22 Dec 26: "why no VL 0900 and RU 1000", then
    "A" to: on leaving the box it splits in two, only where each part has its own time, so VL IN TIME over 0900 stays one
-   line). On both schedule pages, one change and one Undo, a published day's too. What a real browser leaves in the box
-   for each way of pasting was looked at first (22 Dec 26); the markup below is that. */
+   line). On both schedule pages, one change and one Undo, a published day's too. A paste brings only its source's plain
+   words (23 Dec 26), so each source is pasted by its paste event, in the words it gives; the markup typed straight in is
+   what the browser's own typing leaves, or a paste that had no plain words. */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
@@ -84,6 +85,23 @@ beforeEach(async () => {
 })
 afterEach(async () => { await act(async () => { (document.activeElement as HTMLElement)?.blur?.() }); await tick(); _resetTimeline() })
 
+/* a paste as the browser sends it: the clipboard's plain words, and its markup beside them */
+const pasteInto = async (el: HTMLElement, plain: string, html = '') => {
+  const e = new Event('paste', { bubbles: true, cancelable: true })
+  Object.defineProperty(e, 'clipboardData', { value: { getData: (t: string) => t === 'text/plain' ? plain : t === 'text/html' ? html : '' } })
+  await act(async () => { el.dispatchEvent(e) })
+  return e
+}
+/* the whole box replaced by a paste, then left */
+const pasted = async (r: string, i: number, plain: string, html = '') => {
+  const el = $(`${r} [data-itline="0|0|${i}"]`)
+  await focus(el); el.textContent = ''
+  await pasteInto(el, plain, html)
+  const note = el.closest('.intimes')!.querySelector('[data-reporting-feedback]')!.textContent
+  await act(async () => { el.blur() }); await tick()
+  return note
+}
+
 const TWO = ['VL IN TIME 09:00', 'RU IN TIME 10:00']
 const td = (...c: string[]) => '<tr>' + c.map(x => `<td>${x}</td>`).join('\n') + '</tr>'
 const table = (...rows: string[]) => `<table border="0"><tbody>${rows.join('\n')}</tbody></table>`
@@ -99,11 +117,6 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
     ['two columns of a sheet, a row a line', table(td('VL IN TIME', '0900'), td('RU IN TIME', '1000')), TWO],
     ['two columns of a document, each cell a paragraph', table(td('<p>VL IN TIME</p>', '<p>0900</p>'), td('<p>RU IN TIME</p>', '<p>1000</p>')), TWO],
     ['two lines in one cell', table(td('VL IN TIME 0900<br>RU IN TIME 1000')), TWO],
-    ['a sheet as plain text', '<div>VL IN TIME<span style="white-space:pre"><span style="white-space: normal;">\t</span></span>0900</div><div>RU IN TIME<span style="white-space:pre"><span style="white-space: normal;">\t</span></span>1000</div>', TWO],
-    ['two lines copied with their boxes lost on the way', '<span style="font-weight: 800;">09:00H</span>: VL IN TIME<span style="font-weight: 800;">10:00H</span>: RU IN TIME', ['09:00H: VL IN TIME', '10:00H: RU IN TIME']],
-    ['two boxes copied from the week', '<span class="itline"><span style="font-weight: 800;">09:00H</span>: VL IN TIME</span><button>✕</button><span class="itline"><span style="font-weight: 800;">10:00H</span>: RU IN TIME</span>', ['09:00H: VL IN TIME', '10:00H: RU IN TIME']],
-    ['two boxes copied, neither opening with its time', '<span class="itline">VL IN TIME 0900</span><span class="itline">RU IN TIME 1000</span>', TWO],
-    ['two rows copied from the board', '<div class="itrow"><span class="sb-grip">⠿</span><span class="itline"><b>09:00H</b>: VL IN TIME</span><button>✕</button></div><div class="itrow"><span class="sb-grip">⠿</span><span class="itline"><b>10:00H</b>: RU IN TIME</span><button>✕</button></div>', ['09:00H: VL IN TIME', '10:00H: RU IN TIME']],
     ['three', 'VL IN TIME 0900<br>RU IN TIME 1000<br><br>1100 IN TIME', [...TWO, '11:00 IN TIME']],
     ['the words and their times on lines of their own', 'VL IN TIME<br>0900<br>RU IN TIME<br>1000', TWO],
     ['the times first', '0900<br>VL IN TIME<br>1000<br>RU IN TIME', ['09:00 VL IN TIME', '10:00 RU IN TIME']],
@@ -124,13 +137,89 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
     ['the time over the words', '0900<br>VL IN TIME', '09:00 VL IN TIME'],
     ['a remark under it', 'VL IN TIME 0900<br><br>WX', 'VL IN TIME 09:00 WX'],
     ['one row of a sheet', table(td('VL IN TIME', '0900', 'BRIEF', '1020')), 'VL IN TIME 09:00 BRIEF 10:20'],
-    ['one row of a document, each cell a paragraph', table(td('<p>VL IN TIME</p>', '<p>0900</p>', '<p>BRIEF</p>', '<p>1020</p>')), 'VL IN TIME 09:00 BRIEF 10:20'],
     ['a long line whose source is wrapped', '<p>VL IN TIME 0900 +\n1020 BRIEF</p>', 'VL IN TIME 09:00 + 10:20 BRIEF'],
     ['a sentence with styled words', 'VL IN TIME <span>0900</span>, BRIEF <span>1020</span>', 'VL IN TIME 09:00, BRIEF 10:20'],
     ['no time at all', 'VL IN TIME<br>TBC', 'VL IN TIME TBC'],
   ])('one line stays one line: %s', async (_n, html, want) => {
     await put(WEEK, 0, html)
     expect(lines()).toEqual([want, 'WX 06:30'])
+  })
+
+  describe('a paste brings its plain words only', () => {
+    const RED = (x: string) => `<span style="color:red">${x}</span>`
+    const H = ['09:00H: VL IN TIME', '10:00H: RU IN TIME']
+    it.each([
+      ['two lines of a chat', 'VL IN TIME 0900\nRU IN TIME 1000', '', TWO],
+      ['one column of a sheet', 'VL IN TIME 0900\r\nRU IN TIME 1000\r\n', table(td('VL IN TIME 0900'), td('RU IN TIME 1000')), TWO],
+      ['two columns of a sheet, a row a line', 'VL IN TIME\t0900\r\nRU IN TIME\t1000\r\n', table(td('VL IN TIME', '0900'), td('RU IN TIME', '1000')), TWO],
+      ['two lines in one cell of a sheet, its quote marks not saved', '"VL IN TIME 0900\nRU IN TIME 1000"\r\n', '', TWO],
+      ['a cell of two lines beside others', '"VL\nIN TIME"\t0900\r\nRU IN TIME\t1000\r\n', '', TWO],
+      ['two paragraphs of a document', 'VL IN TIME 0900\r\n\r\nRU IN TIME 1000\r\n', '<p>VL IN TIME 0900</p><p>RU IN TIME 1000</p>', TWO],
+      ['two lines copied with their boxes lost on the way', H.join('\n'), '<span style="font-weight: 800;">09:00H</span>: VL IN TIME<span style="font-weight: 800;">10:00H</span>: RU IN TIME', H],
+      ['two boxes copied from the week', H.join('\n'), '<span class="itline"><b>09:00H</b>: VL IN TIME</span><button data-itdel="0|1|0">✕</button><span class="itline"><b>10:00H</b>: RU IN TIME</span>', H],
+      ['two boxes copied, neither opening with its time', TWO.join('\n'), '<span class="itline">VL IN TIME 0900</span><span class="itline">RU IN TIME 1000</span>', TWO],
+      ['two rows copied from the board', H.join('\n'), '<div class="itrow"><span class="sb-grip">⠿</span><span class="itline"><b>09:00H</b>: VL IN TIME</span><button>✕</button></div>', H],
+      ['two lines of a read-only page, words first', TWO.join('\n'), '<span>VL IN TIME 09:00</span><span>RU IN TIME 10:00</span>', TWO],
+      ['line ends kept in one coloured piece', 'VL IN TIME 0900\nRU IN TIME 1000', '<span style="white-space:pre-wrap">VL IN TIME 0900\nRU IN TIME 1000</span>', TWO],
+      ['hard spaces, in the callsign\'s place too', 'VL\u00a0IN\u00a0TIME\u00a00900\nRU\u00a0IN TIME 1000', '', TWO],
+    ])('%s', async (_n, plain, html, want) => {
+      await pasted(WEEK, 0, plain, html)
+      expect(lines()).toEqual([...want, 'WX 06:30'])
+      expect([at('VL'), at('RU')]).toEqual(['09:00', '10:00'])
+    })
+    it.each([
+      ['one row of a document, each cell a paragraph', 'VL IN TIME\t0900\tBRIEF\t1020', '', 'VL IN TIME 09:00 BRIEF 10:20'],
+      ['an empty cell between', 'VL IN TIME\t\t0900\t', '', 'VL IN TIME 09:00'],
+      ['three figures of the time in colour', 'VL 1000 IN TIME', `VL 1${RED('000')} IN TIME`, 'VL 10:00 IN TIME'],
+      ['a second time in colour', 'VL 0900/1000 BRIEF', `VL 0900/${RED('1000')} BRIEF`, 'VL 09:00/10:00 BRIEF'],
+      ['a time in colour against IN TIME', 'VL IN TIME0900', `VL IN TIME${RED('0900')}`, 'VL IN TIME09:00'],
+      ['quote marks somebody typed', '"VL" IN TIME 0900 "NO CHANGE"', '', '"VL" IN TIME 09:00 "NO CHANGE"'],
+      ['a line all in quote marks', '"VL IN TIME 0900"', '', '"VL IN TIME 09:00"'],
+      ['markup in the words stays words', 'VL IN TIME 0900 <img src=x onerror=1>', '', 'VL IN TIME 09:00 <img src=x onerror=1>'],
+    ])('one line stays one line: %s', async (_n, plain, html, want) => {
+      await pasted(WEEK, 0, plain, html)
+      expect(lines()).toEqual([want, 'WX 06:30'])
+      expect(document.querySelectorAll('#eWeek .intimes img')).toHaveLength(0)
+    })
+    it('into the middle of a line on the board: the first joins what stands before the caret, the last what stands after, and the note is right at once', async () => {
+      await act(async () => { openScheduler(0); notify() }); await tick()
+      const el = $(`${BOARD} [data-itline="0|0|0"]`)
+      await focus(el); el.textContent = 'VL IN TIME  WX'
+      const r = document.createRange(); r.setStart(el.firstChild!, 11); r.collapse(true)
+      window.getSelection()!.removeAllRanges(); window.getSelection()!.addRange(r)
+      await pasteInto(el, '2590\nRU IN TIME 1000')
+      expect(el.closest('.intimes')!.querySelector('[data-reporting-feedback]')!.textContent).toContain('no recognised clock')
+      await act(async () => { el.blur() }); await tick()
+      expect(lines()).toEqual(['VL IN TIME 2590', 'RU IN TIME 10:00 WX', 'WX 06:30'])
+    })
+    it('it goes in by the browser\'s own editing command where there is one, so its Undo of typing takes it back', async () => {
+      const calls: any[] = []
+      Object.defineProperty(document, 'execCommand', { configurable: true, value: (...a: any[]) => { calls.push(a); return true } })
+      try {
+        const el = $(`${WEEK} [data-itline="0|0|0"]`); await focus(el); const was = el.innerHTML
+        const e = await pasteInto(el, 'VL <b> 0900\r\nRU 1000')
+        expect(calls).toEqual([['insertHTML', false, 'VL &lt;b&gt; 0900<br>RU 1000']])
+        expect(e.defaultPrevented).toBe(true); expect(el.innerHTML, 'and by nothing else').toBe(was)
+      } finally { delete (document as any).execCommand }
+    })
+    it('no plain words on the clipboard, or a paste into another box: the browser is left to it', async () => {
+      const el = $(`${WEEK} [data-itline="0|0|0"]`); await focus(el); const was = el.innerHTML
+      expect((await pasteInto(el, '', '<b>VL</b>')).defaultPrevented).toBe(false); expect(el.innerHTML).toBe(was)
+      const other = $(`${WEEK} [data-txt="ff:0.0.0.cs"]`)
+      expect((await pasteInto(other, 'VL')).defaultPrevented).toBe(false)
+    })
+    it('a tab standing in a line is left there: a visit that types nothing writes nothing', async () => {
+      await put(WEEK, 0, '0900\tH VL IN TIME')
+      const was = lines(), n = elogRows().length
+      const el = $(`${WEEK} [data-itline="0|0|0"]`); await focus(el); await act(async () => { el.blur() }); await tick()
+      expect([lines(), elogRows().length]).toEqual([was, n])
+    })
+    it('boxes copied with their ✕ bring no ✕: a tap on the ✕ of the line below takes that line', async () => {
+      const el = $(`${WEEK} [data-itline="0|0|0"]`); await focus(el); el.textContent = ''
+      await pasteInto(el, TWO.join('\n'), '<span class="itline">VL IN TIME 09:00</span><button data-itdel="0|1|0">✕</button><span class="itline">RU IN TIME 10:00</span><button data-itdel="0|1|1">✕</button>')
+      await act(async () => { $(`${WEEK} [data-itdel="0|0|1"]`).click() }); await tick()
+      expect(lines()).toEqual(TWO)
+    })
   })
 
   it('a time nobody can read stands alone with its note and never takes the next line\'s, the note while typing too', async () => {

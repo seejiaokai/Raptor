@@ -198,5 +198,6 @@ describe('two rows joined into one before leaving are one line', () => {
     await start(WEEK, [A, Z]); const el = await type(WEEK, 0, html)
     await act(async () => { el.blur() }); await wait()
     expect(lines()).toHaveLength(2)
+    expect(lines(), 'the words as they stand on screen').toEqual(['VL IN TIME 0900RU IN TIME 10:00', Z])
   })
 })

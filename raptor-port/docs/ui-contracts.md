@@ -1624,10 +1624,11 @@ duty/sim/ground/programme `.atm` str-end (the `boxHTML` atm/tm branch + the
 mint `07:00` now (old stored templates refold on load), and a committed IN
 TIME line folds just its recognised time tokens via `events.ts intimeFold`
 (commit-time only — stored/seed lines are never rewritten at render, which is
-what keeps parity at 728/0); two lines in its box — Shift+Enter, or pasted text, list
-lines, table rows or lines copied off the schedule — become two in-time lines on leaving it where each has a time of its
-own, one change and one Undo; any other break is a space (`textedit.ts itLines`, `reporting.ts reportingLinesTyped`,
-D4317, D4318). Typing accepts `800`/`0800`/`8:00`/`08:00`
+what keeps parity at 728/0); two lines in its box — Shift+Enter, or pasted — become two in-time lines on leaving it where
+each has a time of its own, one change and one Undo (`textedit.ts itLines`, `reporting.ts reportingLinesTyped`, D4317,
+D4318). A paste there brings the clipboard's plain words only (`textedit.ts routePaste`, 23 Dec 26): its line ends are
+the lines, a sheet's row one line with its cells a space apart; with no plain words the browser pastes as it likes, and
+the box reads only breaks and blocks as line ends, everything else as it is drawn, in line. Typing accepts `800`/`0800`/`8:00`/`08:00`
 (`parseHM`/`hmOK`) and the colon appears on commit — nobody types `:`. The one
 deliberate 4-digit survivor is the AREA window token (`0800-0900`,
 `atimeText`) — the reference app prints it compact and `tfin.js` pins that.
