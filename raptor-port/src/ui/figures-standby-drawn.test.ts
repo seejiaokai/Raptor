@@ -1,0 +1,87 @@
+// @vitest-environment jsdom
+/* THE DAY'S FIGURES AS THEY ARE DRAWN, FOR A MAN ONLY STANDING BY (owner D2858, 26 Nov 26 — "the day's figures read a man
+   only standing by as free"; [ROUND3-SMALL-BUILDS] (9)). engine/figures-standby-free.test.ts holds the counts; this reads
+   the words a person sees: the day's ⓘ panel ("Aircrew tasked", "Free all day") and the "Available crew" panel, open and
+   folded, on Monday of the demo week. A man put on an AVALON line that does not fly changes none of them; ticked to fly
+   (D1120 (1)) he is a flier in all of them. */
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { DAYS } from '../engine/data'
+import { INPUTS } from '../engine/inputs'
+import { PEOPLE } from '../engine/people'
+import { availByWave } from '../engine/avail'
+import { setSlotVal } from '../engine/slots'
+import { validate } from '../engine/validate'
+import { makeStandalone } from '../engine/waves'
+import { initStore } from '../state/store'
+import { setSession } from '../state/auth'
+import { AVSHUT, setPage } from '../state/view'
+import { availHTML, dayInfoHTML } from './html'
+
+const MON = 0
+const el = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; return d }
+const text = (e: Element | null | undefined) => (e?.textContent || '').replace(/\s+/g, ' ').trim()
+const DSNAP = JSON.stringify(DAYS), ISNAP = JSON.stringify(INPUTS)
+
+/* the ⓘ panel's figure beside a label */
+const figure = (label: string) => {
+  const row = [...el(dayInfoHTML(MON)).querySelectorAll('.dip-r')].find(r => text(r.querySelector('.k')) === label)
+  expect(row, `the panel has a row "${label}"`).toBeTruthy()
+  return Number(text(row!.querySelector('.v')))
+}
+/* the open panel: each group's own words, and the people drawn under it */
+const openPanel = () => {
+  AVSHUT.delete(MON)
+  return [...el(availHTML(DAYS[MON], MON, true)).querySelectorAll('.ap-grp')].map(g => ({
+    words: text(g),
+    people: g.nextElementSibling?.classList.contains('ap-grid')
+      ? [...g.nextElementSibling.querySelectorAll('[data-person]')].map(p => p.getAttribute('data-person')) : [],
+  }))
+}
+const folded = () => { AVSHUT.add(MON); const t = text(el(availHTML(DAYS[MON], MON, true)).querySelector('.ap-h .n')); AVSHUT.delete(MON); return t }
+const drawn = () => { validate(); return { tasked: figure('Aircrew tasked'), free: figure('Free all day'), open: openPanel(), folded: folded() } }
+const allDayGroup = (d: ReturnType<typeof drawn>) => d.open[d.open.length - 1]!
+const n = (words: string, re: RegExp) => Number(re.exec(words)?.[1] ?? -1)
+
+beforeAll(() => { initStore(); setSession({ user: 'ad', role: 'admin' } as any) })
+beforeEach(() => {
+  DAYS.length = 0; JSON.parse(DSNAP).forEach((d: any) => DAYS.push(d))
+  INPUTS.length = 0; JSON.parse(ISNAP).forEach((i: any) => INPUTS.push(i))
+  setPage('editsched'); AVSHUT.clear(); validate()
+})
+
+describe('D2858 — the ⓘ panel and the Available crew panel, for a man put on an AVALON line and then ticked to fly', () => {
+  it('standing by he changes no figure and no list; flying he is one more tasked, one fewer free all day, and off the AVALON band', () => {
+    DAYS[MON].waves.push(makeStandalone('avalon'))                     // the wave alone first: it is a band of its own on the strip
+    validate()
+    const who = availByWave(DAYS[MON]).anyWave.find((id: string) => PEOPLE[id].seat === 'FCP' && !PEOPLE[id].san)!
+    expect(who, 'a pilot free all Monday').toBeTruthy()
+    const before = drawn()
+    expect(allDayGroup(before).words).toMatch(/^Available all day · \d+$/)
+    expect(allDayGroup(before).people).toContain(who)
+
+    const gi = DAYS[MON].waves.length - 1
+    setSlotVal(`${MON}.${gi}.0.0.p`, who)
+    const line = DAYS[MON].waves[gi].formations[0].aircraft[0]
+    expect(line.p, 'he is on the line').toBe(who)
+    /* soft: each figure is reported by itself, so one that is wrong never hides another */
+    const standing = drawn()
+    expect.soft(standing.tasked, '"Aircrew tasked"').toBe(before.tasked)
+    expect.soft(standing.free, '"Free all day"').toBe(before.free)
+    expect.soft(standing.open, 'the open panel, every group\'s words and people').toEqual(before.open)
+    expect.soft(standing.folded, 'the folded panel\'s one line').toBe(before.folded)
+
+    line.fly = true
+    const flying = drawn()
+    expect(flying.tasked, 'ticked to fly: one more tasked').toBe(before.tasked + 1)
+    expect(flying.free, 'one fewer free all day').toBe(before.free - 1)
+    const all0 = n(allDayGroup(before).words, /· (\d+)$/)
+    expect(allDayGroup(flying).words).toBe(`Available all day · ${all0 - 1}`)
+    expect(allDayGroup(flying).people).not.toContain(who)
+    /* the last band is the AVALON's own; the two before it are clear of his shift and offer him by name */
+    const bands = flying.open.slice(0, -1), was = before.open.slice(0, -1)
+    expect(bands).toHaveLength(3)
+    expect(bands.map(b => b.people.includes(who)), 'offered in the two waves before it, not in its own').toEqual([true, true, false])
+    expect(n(bands[2]!.words, /· (\d+) can fly/)).toBe(n(was[2]!.words, /· (\d+) can fly/) - 1)
+    expect(n(flying.folded, /^(\d+) all day/), 'folded').toBe(n(before.folded, /^(\d+) all day/) - 1)
+  })
+})

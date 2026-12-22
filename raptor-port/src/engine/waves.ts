@@ -6,8 +6,8 @@
      SC      — main crews are checked normally, the SPARE line is not
      AVALON  — nothing on it is checked, main crew included
      BB      — same as AVALON, but with no fixed shift times
-   Crew on any of them still count as tasked and still drop out of the
-   available-crew pool: they ARE flying, they just aren't cross-checked.
+   An SC MAIN still counts as tasked and still drops out of the available-crew pool; a man only standing by (an SC SPARE,
+   or an AVALON or BB row that does not fly) does not, in the crew list and the day's figures (D1120, D2858).
    A ROW THAT FLIES IS THE EXCEPTION ([STANDBY-FLIES], owner D1042–D1046, D1060–D1064, 19 Oct 26): a shift with its B or
    R typed flies whole, SPARE rows included, and a row ticked by hand flies on its own — such a row is checked as an SC
    MAIN is (saExempt below is false for it), counts in the day's flying count and Insights, and earns OIL by default.

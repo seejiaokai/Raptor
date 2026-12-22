@@ -1719,13 +1719,16 @@ flagged correctly and still swept the man out of the crew palette.
   whose only commitment is a timed absence would read free in every wave), and
   its inverse on a **non-flying day**, where with no bands to bucket into he
   must stay in `anyWave` or vanish from the strip.
-- **A man only standing by is free in the day's figures (owner D2858, 26 Nov 26):** "Aircrew tasked", "Free all day" and
-  the free-crew strip read `dayTasked`, whose `standbyFree` is on by default, so an AVALON or BB row that does not fly, and
-  that standby's desk, task nobody (an SC SPARE never did). `availByWave` asks `personBusy(d, id, true)` for everyone, so
-  his standby hours close no wave (D2065): with half a day's leave, or a sim as well, he is offered in every wave clear of
-  it. A row that flies, and its desk, are tasks as before (D1120, D1997). **`dayEngaged` and `personBusy` keep standby rows
-  in when not asked** — the Leave War's reading (`leavewar/sync.ts availableFor`), not changed. Pins:
-  `engine/figures-standby-free.test.ts`, `engine/rulesfirst-2-standby.test.ts` W21.
+- **A man only standing by is free in the day's figures (owner D2858, 26 Nov 26).** That "the day's figures" takes in
+  "Free all day" and the free-crew strip, as well as "Aircrew tasked", is the agent's reading. All three read `dayTasked`,
+  whose `standbyFree` is on by default, so an AVALON or BB row that does not fly, and that standby's desk, task nobody (an
+  SC SPARE never did). `availByWave` asks `personBusy(d, id, true)` for everyone, so his standby hours close no wave
+  (D2065): with half a day's leave he is offered in every wave clear of it. That a man with a sim as well, so tasked, is
+  offered in the waves clear of the sim is the agent's reading too. A row that flies, and its desk, are tasks as before
+  (D1120, D1997). **Not asked for `standbyFree`, `dayEngaged` holds a man on such an AVALON or BB row or desk, but never an
+  SC SPARE; `personBusy` gives the standby hours of all of them, the SC SPARE's too.** The ALL AVAIL crowd
+  (`leavewar/sync.ts availableFor`) reads both that way, kept until [ALL-AVAIL-STANDBY] is built (D2614). Pins:
+  `engine/figures-standby-free.test.ts`, `engine/rulesfirst-2-standby.test.ts` W21, `ui/figures-standby-drawn.test.ts`.
 - `palette-html.ts`'s `offReason` takes the same `awayAllDay` filter, or a man
   carrying both an all-day and a half-day absence can have the half-day named
   as the reason his whole day is gone.
