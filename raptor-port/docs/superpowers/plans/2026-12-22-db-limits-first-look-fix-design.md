@@ -35,6 +35,23 @@ hold, as the text says (`D:/raptor-work/513/host/redesign-*.txt`, `w3.txt`).
 9. **Finding 3's leftover** (a file refused just after the step ends, its page gone) is looked at in the build and closed if it can be without touching any other window.
 10. **Part 3 below is not shown to him.** What he is shown is in the backlog item and his ruling's row.
 
+### The named changes of the last two reads (he asked for them, 22 Dec 26); they rule over points 1 to 10
+
+A fresh Fable and a fresh Astra read points 1 to 9, blind (`D:/raptor-work/513/final-read/`). **Both: sound with named changes; no new serious fault; both choose point 2's rule over failing the run.**
+
+- **To point 1, a second lock (Fable, proved):** the launch rule does not stop a peer connection (WebRTC) to an address given by number; only the page script in `attach` does. The same launch also gets
+  `--force-webrtc-ip-handling-policy=disable_non_proxied_udp` and a dead `--proxy-server` (with both, nothing left; not tried apart). "Also stops an address given by number" above is true of page requests only.
+- **To point 1, its real proof:** one run in a visible window with a kept folder and `openProfile`'s exact options, on stand-ins, the control escaping. Look for Chrome's yellow bar about an
+  unsupported option; if it shows, the sitting notes say so. Astra's own visible, kept-folder try blocked the direct request and the guard still fetched. An essential request the
+  page makes by itself would now fail: it fails closed (`SIGNIN_NEEDED`).
+- **To point 2, made exact:** the exemption is by host kind `signin`, never by `info.signin` (the database's own root carries it too); it is taken where `event.fetched` is set, in the step only. Chrome's
+  report can still clear a sent, unanswered request to the database or the extra server: harmless, since their stage cannot then reach `done`; say so in the code. After `done` every late answer of
+  the exchange is refused, never opened or handed on. The rewritten W3 pins the whole output to exactly `DONE`.
+- **A late answer's cookies (both; Astra proved it):** an old try's answer, though thrown away, can overwrite a newer cookie, since the fetch shares the window's cookies. No wrong `DONE` follows; the reads would
+  stop. A build test shows it; the folder is cleared after every try (D4326). Kept apart from the shared store only if that is small.
+- **To point 3, a trap:** the second call is refused before the shared `try`, by its own mark (`routed.has` before `routed.add`), or its catch would abort the first call and name `NO_REPLY`.
+- **To point 5:** the check comes before `policy.reopened(page)`, so an old try takes no token.
+- **To point 9, not closed by the wait alone:** after `leave` the refused file is in `attempts` and `states()` calls it uncertain. In a `prove` window settle it at its refusal, or run `readStates` before `leave`.
 
 ---
 
