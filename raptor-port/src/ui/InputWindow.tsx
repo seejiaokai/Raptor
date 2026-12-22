@@ -1403,13 +1403,14 @@ export function InputEditor() {
               list is cards now and a card has no chips (D723), so the window says it — and answers it, by the same
               forced question the chip opened. Only for a reader who may change the input. Said while the input's one
               record has a day nobody answered (one question for everyone in it, D762, so the line names nobody), and
-              beside an answered line too (one day answered, another not): then that line's "Change…" is the one button,
-              since both open the same question. */}
+              beside an answered line too (one day answered, another not) — with its own button there as well (his D4356):
+              "Answer…" asks the unanswered days alone, the answers given and the names signed over them left as they
+              are; "Change…" asks about every day. */}
           {!isNew && r && unansweredDay && <div className="inped-f" data-testid="oil-unanswered">
             <span className="inped-k">OIL</span>
             <div className="inped-oil">
               <span className="inped-oilsum">Not answered yet — {oilDayLabel(unansweredDay)}</span>
-              {!readOnly && !anyAnswered && <button type="button" className="abtn ghost" data-testid="oil-answer"
+              {!readOnly && <button type="button" className="abtn ghost" data-testid="oil-answer"
                 onClick={() => { const g = askOil({ days: 'open' }); if (g.kind === 'ask') setOilConf(g) }}>Answer…</button>}
             </div>
           </div>}

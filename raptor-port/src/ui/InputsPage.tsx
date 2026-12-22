@@ -905,7 +905,7 @@ export function InputsPage() {
           <tbody id="inBody">
             {rows.map((r: any) => {
               /* does it hold several PEOPLE? — the record's own list (owner D756), never how many records */
-              const team = several(r)
+              const team = several(r), tag = oilTag(r)
               /* WHO IT IS FOR AND WHO FILED IT ARE THE CARD'S OWN ANSWERS (ui/inputcard-model.ts cardOf), so the desktop
                  list, the phone's list and the opened day cannot say different things:
                  · `names` — EVERY person of a shared input, A to Z, wrapping in the Name column; never "Drifter +3"
@@ -1049,31 +1049,18 @@ export function InputsPage() {
                         ONE person its reader may change. An input of several has ONE answer for everyone in it (owner
                         D762, 11 Oct 26 — "whoever filed it, or an admin, gives it"), given in its window beside the
                         names it is given for; no chip here, and no man in it has an answer of his own. */}
-                    {!team && mayEditInput(r) && <>
-                      {/* revise a recorded OIL answer in place (owner, 29 Aug
-                          26) — shown exactly where a decision exists to
-                          change (oilAnswered), same right as editing the row */}
-                      {oilAnswered(r) && <button type="button" className="roil" data-oilrev={inx} title="Change the OIL decision" aria-label="Change the OIL decision"
-                        onClick={() => reviseOil(r)}>OIL</button>}
-                      {/* AND THE SIGN WHEN NOBODY HAS ANSWERED YET (Fable F6,
-                          22 Sep 26). The revise control above appears only where
-                          an answer EXISTS, so a request whose question was asked
-                          and dismissed — a hand-over where the sheet was
-                          cancelled — showed nothing at all outside the mode. The
-                          bell is per-member, so it lights for the man and never
-                          for the scheduler who made the change. Same predicate
-                          family, same place, and it opens the same sheet. */}
-                      {!oilAnswered(r) && oilUnansweredDay(r) && <button type="button" className="roil ask" data-oilask={inx}
-                        title={`Nobody has answered the OIL question for ${oilDayLabel(oilUnansweredDay(r))} — tap to answer it`}
-                        aria-label={`Answer the OIL question for ${oilDayLabel(oilUnansweredDay(r))}`}
-                        onClick={() => reviseOil(r, true)}>OIL?</button>}
-                    </>}
-                    {/* …AND FOR AN INPUT OF SEVERAL PEOPLE TOO (owner D777, 12 Oct 26 — "the desktop List's 'OIL?' button
-                        shows for an input of several people too"). The one sign of a question nobody answered, for
-                        whoever may answer it (ui/inputedit.tsx oilSignDay): it opens the same question, and the
-                        answer is the input's ONE answer, for everyone in it (D762). Its answer, once given, is still
-                        changed in its window — no "OIL" chip here for an input of several, as above. */}
-                    {team && oilSignDay(r) && <button type="button" className="roil ask" data-oilask={inx}
+                    {/* ONE OIL BUTTON A ROW AT MOST (owner D4356, 22 Dec 26 — "1A with 1 button"; `oilTag`, above, says which, and
+                        for whom). "OIL": revise a recorded answer in place (owner, 29 Aug 26), once every day has one */}
+                    {tag === 'all' && <button type="button" className="roil" data-oilrev={inx} title="Change the OIL decision" aria-label="Change the OIL decision"
+                      onClick={() => reviseOil(r)}>OIL</button>}
+                    {/* "OIL?": THE SIGN WHILE NOBODY HAS ANSWERED FOR SOME DAY OF IT (Fable F6, 22 Sep 26), asking the
+                        unanswered days alone. A request whose question was asked and dismissed — a hand-over where the
+                        sheet was cancelled — showed nothing at all outside the mode, and the bell is per-member, so it
+                        lights for the man and never for the scheduler who made the change; one with Saturday answered and
+                        Sunday not showed "OIL", as if all of it were. For an input of several people too (owner D777, 12
+                        Oct 26): the answer is the input's ONE answer, for everyone in it (D762), and once given it is
+                        changed in its window — no "OIL" here for an input of several, as above. */}
+                    {tag === 'open' && <button type="button" className="roil ask" data-oilask={inx}
                       title={`${oilSignNote(oilSignDay(r))} — tap to answer it`}
                       aria-label={`Answer the OIL question for ${oilDayLabel(oilSignDay(r))}`}
                       onClick={() => reviseOil(r, true)}>OIL?</button>}
