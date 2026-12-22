@@ -140,6 +140,20 @@ export function lineRuns(r: LineDays): { now: DayRun[]; was: DayRun[] } {
   }
 }
 const inRuns = (rs: readonly DayRun[], iso: string) => rs.some(r => r[0] <= iso && iso <= r[1])
+const nextDay = (iso: string): string => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10) }
+/** runs of days in order, those that touch or overlap made one */
+export function joinRuns(rs: readonly DayRun[]): DayRun[] {
+  const out: DayRun[] = []
+  for (const r of [...rs].sort((p, q) => (p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : 0))) {
+    const last = out[out.length - 1]
+    if (last && (r[0] <= last[1] || r[0] === nextDay(last[1]))) { if (r[1] > last[1]) out[out.length - 1] = [last[0], r[1]] }
+    else out.push(r)
+  }
+  return out
+}
+/** every day these lines name, reached or left, as runs: what an Undo of them is told on */
+export const lineDays = (rs: readonly LineDays[]): DayRun[] =>
+  joinRuns(rs.flatMap(r => { const x = lineRuns(r); return [...x.now, ...x.was] }).filter(r => isoOk(r[0]) && isoOk(r[1])))
 /* …and is it one of the days the line REACHED, not one it left (where a tap on the line first looks) */
 export const lineReaches = (r: LineDays, iso: string): boolean => inRuns(lineRuns(r).now, iso)
 export function rowTouches(r: LineDays, iso: string): boolean {

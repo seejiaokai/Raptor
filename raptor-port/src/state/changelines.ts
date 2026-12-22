@@ -34,7 +34,7 @@
    The subscriber is registered once, at boot (initStore). */
 import { onCommit, activeEnvelope } from '../command'
 import type { CommitEnvelope, Change } from '../command/types'
-import { logAction, keyLabel, elogStepId, elogStepUnits, elogUnitFor, lineRuns, rowTouches, type DayRun as Run, type LineAt } from '../engine/editlog'
+import { logAction, keyLabel, elogStepId, elogStepUnits, elogUnitFor, joinRuns, lineDays, lineRuns, type DayRun as Run, type LineAt } from '../engine/editlog'
 import { stepSeqs } from '../undo/timeline'
 import { parseHideDetail } from '../engine/hidedetail'
 import { decodeRoleId, roleAnswerName, roleSideWord } from '../engine/mission-role'
@@ -149,15 +149,7 @@ function lineAbout(iid: string, b: any, a: any, extra: LineAt = {}): LineAt {
 const runOf = (s: Span | null): Run | null => (s ? [s.date, s.end] : null)
 const dayRuns = (ds: Iterable<string>): Run[] => joinRuns([...ds].map(d => [d, d] as const))
 /* in order, and joined where they overlap or touch */
-function joinRuns(rs: readonly Run[]): Run[] {
-  const out: Run[] = []
-  for (const r of [...rs].sort((p, q) => (p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : 0))) {
-    const last = out[out.length - 1]
-    if (last && (r[0] <= last[1] || r[0] === nextIso(last[1]))) { if (r[1] > last[1]) out[out.length - 1] = [last[0], r[1]] }
-    else out.push(r)
-  }
-  return out
-}
+
 const runsText = (rs: readonly Run[]) => rs.map(r => spanWords({ date: r[0], end: r[1] })).join(', ')
 /* the days a line reached and the days it left, as the history keeps them (editlog.ts lineRuns reads them back): the outer
    edges, and the exact runs only where there are several */
@@ -955,8 +947,10 @@ function keepLineUnit(env: CommitEnvelope): void {
 /* the local day of a moment (the step's `madeAt`) */
 const dayOfMs = (ms: number): string => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 export function logReversed(entry: { label?: string; forward?: Change[]; madeAt?: number }, dir: 'undo' | 'redo'): void {
-  const days = new Set<string>()
-  const addSpan = (s: Span | null) => { if (!s) return; for (let d = s.date; d <= s.end; d = nextIso(d)) days.add(d) }
+  /* (runs of days, never one entry a day: a step may be about an input that runs to 31 Dec 9999) */
+  const spans: Run[] = []
+  const days = { add: (d: unknown) => { if (typeof d === 'string') spans.push([d, d]) } }
+  const addSpan = (s: Span | null) => { if (s) spans.push([s.date, s.end]) }
   for (const c of entry.forward || []) {
     const id = String(c.id)
     if (c.collection === 'insights.role') { const role=decodeRoleId(id); if(role) days.add(role.dayISO) }
@@ -976,14 +970,14 @@ export function logReversed(entry: { label?: string; forward?: Change[]; madeAt?
      it, on each of its lines — so a day's count takes back the step's own lines and this one with them (ui/changesmodel.ts
      netLines), on every day the step touched, across a reload */
   const rev = { rv: dir, steps: typeof (entry as any).seq === 'number' ? stepSeqs(entry as any).map(elogStepId) : [] }
-  /* …and on every day a line of the step itself was written on, whatever record it changed: a sign-off lives in the day's
-     book record (`sched.book`), which the list above places on no day, so its Undo wrote no line and the day kept counting
-     the sign-off it had taken back (F4 of chat 345's walk, W3-1.6). A step's own lines name its days whatever the record —
-     "an Undo line only where its change wrote a line of its own" (below), read from the lines themselves */
+  /* THE DAYS ARE THE STEP'S OWN LINES' DAYS, reached and left, and no other: an approval that joins Tuesday to Monday's leave
+     is told on Tuesday, and so are its Undo and its Redo, for Monday's leave stands as it stood (D263, D3461). The lines
+     name them whatever the record: a sign-off lives in the day's book record (`sched.book`), which the list above places
+     on no day, and its Undo once wrote no line, the day still counting it (F4 of chat 345's walk, W3-1.6). The records' own
+     days, above, are for a step that told nothing — a bid placed, whose Undo has always been told */
   const told = elogStepUnits(rev.steps)
-  /* (a line that keeps its exact days names only those: the gap day between two leaves told in one line is no day of it) */
-  for (const r of [...told.values()].flat()) for (const [date, end] of lineRuns(r).now) addSpan({ date, end })
-  const sorted = [...days].filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort()
+  const own = lineDays([...told.values()].flat())
+  const sorted = own.length ? own : joinRuns(spans.filter(isDays))
   const what = `${dir === 'undo' ? 'Undo' : 'Redo'}${entry.label ? ' — ' + entry.label : ''}`
   /* WHOSE HISTORY (the fix read, 18 Nov 26 — Astra 4, Opus 3b): a change to men of the roster (their Quals, their name)
      is filed with each man's own squadron (engine/editlog.ts push), so its Undo and Redo go there too — filed under the
@@ -996,11 +990,10 @@ export function logReversed(entry: { label?: string; forward?: Change[]; madeAt?
   const unit = (typeof seq === 'number' && LINE_UNIT.has(seq) ? LINE_UNIT.get(seq) : peopleLineUnit(entry.forward || [], typeof entry.madeAt === 'number' ? dayOfMs(entry.madeAt) : rosterToday())) || undefined
   /* …and any other step's Undo goes where the step's own lines were filed (R6 of chat 346's reads, Fable F2): a 142 man's
      input changed with 149 in view is filed in 142, and its Undo filed in 149 left 142 counting the change taken back
-     (D3461). A step filed in two squadrons gets its line in each, on the days that squadron was told of and on any day
-     neither was: 149's history is not told of an Undo on a day only 142 heard about. A step with no line known this page
-     life, the squadron in view, as before */
+     (D3461). A step filed in two squadrons gets its line in each, on the days that squadron was told of: 149's history is
+     not told of an Undo on a day only 142 heard about. A step with no line known this page life, the squadron in view, as
+     before */
   const homes: (string | undefined)[] = unit ? [unit] : told.size ? [...told.keys()] : [undefined]
-  const heard = (h: string | undefined, d: string) => (told.get(h ?? '') ?? []).some(r => rowTouches(r, d))
   if (!sorted.length) {
     /* an Undo line only where its change wrote a line of its own (the change-recording plan §11.9, walker A2-F5): the
        roster, the war's ledger and its postings write theirs dated today (changeLinesFor below), so their Undo does too;
@@ -1019,15 +1012,9 @@ export function logReversed(entry: { label?: string; forward?: Change[]; madeAt?
     if (wrote) for (const h of homes) logAction(null, what, { date: localToday(), sect: 'day', ...rev, unit: h })
     return
   }
-  for (const h of homes) {
-    const his = homes.length < 2 ? sorted : sorted.filter(d => heard(h, d) || !homes.some(o => heard(o, d)))
-    let a = his[0], b = a
-    if (!a || !b) continue
-    const flush = () => logAction(null, what, { date: a, end: b, sect: 'day', ...rev, unit: h })
-    for (const d of his.slice(1)) { if (d === nextIso(b)) b = d; else { flush(); a = b = d } }
-    flush()
-  }
+  for (const h of homes) for (const [date, end] of homes.length < 2 ? sorted : lineDays(told.get(h!) ?? [])) logAction(null, what, { date, end, sect: 'day', ...rev, unit: h })
 }
+const isDays = ([a, b]: Run): boolean => /^\d{4}-\d{2}-\d{2}$/.test(a) && /^\d{4}-\d{2}-\d{2}$/.test(b)
 
 /* ---- WHICH STEP A LINE BELONGS TO ([DRAFT-COUNT-AFTER-UNDO] — his D3461, D3462; the plan's fresh Fable read, F1) ----
    Asked by the history's writer as each line is kept (HOOKS.elogStep, installed by state/store.ts): the command running —
