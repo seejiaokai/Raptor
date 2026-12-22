@@ -51,6 +51,13 @@ function txtCommit() {
 
 const heal = (el: any, want: any) => { if (el.children.length || el.textContent !== want) el.textContent = want }
 
+/* The words of ONE in-time line as they stand in its box. Shift+Enter or a paste of two lines puts a break there, which
+   textContent drops: "500 FT" and "FL 240 …" were glued to "500 FTFL 240 …", and the height read as a time (D4315, the walk
+   of 22 Dec 26). A break is a space: one line stays one line, and no two words become one. */
+const lineWords = (el: Node): string => [...el.childNodes].map(n => n.nodeName === 'BR' ? '\n' : n.nodeType === 3 ? n.nodeValue || ''
+  : /^(DIV|P)$/.test(n.nodeName) ? '\n' + lineWords(n) + '\n' : lineWords(n)).join('')
+const itText = (el: Node) => lineWords(el).replace(/\s*\n\s*/g, ' ').trim()
+
 /* D502: preview the active text without writing a keystroke to history or
    repainting the editable span. The ordinary blur/Enter path still commits. */
 export function routeReportingInput(e:Event){
@@ -61,7 +68,7 @@ export function routeReportingInput(e:Event){
   const [di,gi,ix]=line.dataset.itline!.split('|').map(Number);
   const w=DAYS[di]?.waves?.[gi], feedback=line.closest('.intimes')?.querySelector('[data-reporting-feedback]');
   if(!w||!feedback)return;
-  const intimes=[...(w.intimes||[])];intimes[ix]=line.textContent||'';
+  const intimes=[...(w.intimes||[])];intimes[ix]=itText(line);
   feedback.textContent=reportNote({...w,intimes},gi);
 }
 
@@ -288,7 +295,7 @@ export function routeFocusOut(e: FocusEvent) {
      reliably tappable, and typing after a deletion let WebKit clone a span so
      the scrape read the same text twice. Each line is its own contenteditable
      span now — whatever WebKit does INSIDE it, the commit reads that one
-     span's textContent and nothing else.
+     span's words (itText, above) and nothing else.
      READ BEFORE THE ASSIGNMENT — this and the three below are the fields that
      live outside the txt-key grammar, so they write the model themselves and
      call markEdit by hand instead of going through txtSet. That is why they
@@ -304,7 +311,7 @@ export function routeFocusOut(e: FocusEvent) {
     /* the fold gives every typed time the colon (0900H → 09:00H) while leaving
        the rest of the prose as typed — intimeFold shares intimeTime's grammar,
        so it can only reformat a token the reader already understood */
-    const nv = intimeFold((il.textContent || '').trim())
+    const nv = intimeFold(itText(il))
     const itWas = lines.join(', ')
     if (!nv) {
       /* clearing a line's text still deletes it, as the old block did — and

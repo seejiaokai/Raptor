@@ -372,6 +372,39 @@ describe('adding and removing in-time lines', () => {
     }
   })
 
+  /* the walk of 22 Dec 26: Shift+Enter, or a paste of two lines, stands as two lines in the box, and its words were read with the break
+     dropped — "500 FT" and "FL 240 …" became "500 FTFL 240 …", saved as "05:00 FTFL 02:40 …" and read as in at 05:00 */
+  it('D4315 two lines put into one In-time box are saved as one line with a space between, so no height becomes a time and no time is lost', async () => {
+    const w = W0(), keep = w.intimes.slice()
+    const line = () => $(`#eWeek [data-itline="0|0|0"]`)
+    const note = () => line().closest('.intimes')!.querySelector('[data-reporting-feedback]')!.textContent
+    try {
+      for (const [html, stored] of [
+        ['500 FT<br>FL 240 IN TIME 0900', '500 FT FL 240 IN TIME 09:00'],
+        ['500 FT<div>FL 240 IN TIME 0900</div>', '500 FT FL 240 IN TIME 09:00'],
+        ['<div>FL 240</div><div>0900 IN TIME</div>', 'FL 240 09:00 IN TIME'],
+        ['IN TIME 0900<br><br>500 FT', 'IN TIME 09:00 500 FT'],
+        ['0900<br>IN TIME', '09:00 IN TIME'],   // glued, "0900IN TIME" is a clock nobody can read, and the note said so
+        ['<b>09:00</b>: VL<br>', '09:00: VL'],
+      ]) {
+        await act(async () => {
+          line().dispatchEvent(new Event('focusin', { bubbles: true }))
+          line().innerHTML = html!
+          line().dispatchEvent(new Event('input', { bubbles: true }))
+        })
+        expect(note(), html + ' while it is typed').toBe('')
+        await act(async () => { line().dispatchEvent(new Event('focusout', { bubbles: true })) })
+        await drain()
+        expect(w.intimes[0], html).toBe(stored)
+        expect(line().textContent, html).toBe(stored)
+        expect(line().querySelector('br, div'), html).toBeNull()
+      }
+    } finally {
+      w.intimes = keep.slice()
+      await act(async () => { notify() })
+    }
+  })
+
   it('a member is refused at routeClick, even with a hand-made button', async () => {
     await act(async () => { setSession({ user: 'm', role: 'main' }); notify() })
     const w = W0()
