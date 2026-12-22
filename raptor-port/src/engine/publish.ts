@@ -1753,12 +1753,16 @@ function pdBoundOk(di:any,x:any,c:any):boolean{
 /* AN ANSWER THE NAMES WERE SIGNED OVER THAT HAS SINCE CHANGED CLEARS THEM (his D2869, 27 Nov 26 — "as recommended":
    "nobody can change OIL after the signers saw it"; narrows D2801's "any OIL answer" to the answer of a question that
    stood open). Each input answered at signing must read the same answer now — a different one, or none (an answer
-   taken away). An input open at signing is free (D2800). An input gone from the day is the OIL key's to judge. A binding
-   made before `oa` existed binds nothing here (demo data — D56). Putting the answer back restores the names (AM11). */
+   taken away). THE ANSWER IS YES OR NO, never the amount stored beside it (22 Dec 26): the credit is worked from the hours
+   and the Logic values, which the binding holds on axes of their own, so a Yes kept as a half day and given again as a
+   full one is the answer they signed over and leaves them. An input open at signing is free (D2800). An input gone from
+   the day is the OIL key's to judge. A binding made before `oa` existed binds nothing here (demo data — D56). Putting the
+   answer back restores the names (AM11). */
 function oilAnsBoundOk(was:any,now:any):boolean{
   if(!was||!now)return true;
+  const said=(v:any)=>v==null?null:v>0;
   for(const k of Object.keys(was)){ if(was[k]==null||!Object.prototype.hasOwnProperty.call(now,k))continue;
-    if(now[k]!==was[k])return false; }
+    if(said(now[k])!==said(was[k]))return false; }
   return true;}
 /* set a role's signer through the ONE sanctioned write path (ui/Shell.tsx). A
    truthy signer binds that role to the current content; clearing a role drops its

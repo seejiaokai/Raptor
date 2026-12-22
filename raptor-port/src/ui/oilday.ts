@@ -3,7 +3,7 @@
    D783: the list as drawn — docs/mock/2026-10-12-oil-notify/*-hol-3-list.png; the plan
    docs/superpowers/plans/2026-10-12-oil-ask-notify-plan.md §3.2).
 
-   WHAT THE LIST HOLDS is worked out live, never stored (leavewar/sync.ts oilMineOn): every input on the programme whose
+   WHAT THE LIST HOLDS is worked out live, never stored (leavewar/sync.ts oilOpenOn): every input on the programme whose
    OIL question has no answer for a day of the run. The window (ui/OilDayList.tsx) keeps only what was picked.
 
    THE SAVE writes the picked answers in ONE command — one Undo step for the lot. For each input, each of its
@@ -12,17 +12,33 @@
    Friday holiday keeps whatever its Saturday says. Each answer is the input's own ONE answer, for everyone in it
    (D762), stamped as the window's answer-only save stamps it (who changed it, when).
    Only a scheduler — the list is his (D782); a member answers for his own input in its own window, as before. What is
-   listed is found again at the save: an input answered or deleted while the list was up is simply not written. */
+   listed is found again at the save: an input answered or deleted while the list was up is simply not written — and a
+   day that opened after its Yes or No was pressed is not answered by it (OilPicked, below).
+   It lists the squadron's open inputs, one its reader may not answer among them; WHO may answer is the gate's alone
+   (state/perms.ts), and such a row picked by hand is refused there, aloud, the list staying up. */
 import { HOOKS } from '../engine/hooks'
 import { INPUTS } from '../engine/inputs'
 import { pageUnit, adminOfUnit } from '../state/perms'
 import { todayIso } from '../state/units'
 import { stampChanged } from '../state/inputstamp'
-import { oilMineOn } from '../leavewar/sync'
+import { oilOpenOn } from '../leavewar/sync'
 import { saveBatchX } from './inputedit'
 import { sayDate } from './daysfmt'
 
 export type OilPick = 'y' | 'n'
+/** A PICK KEEPS THE DAYS IT WAS MADE FOR (the fix design of 22 Dec 26, correction 9). The list is read live while the page
+ *  behind it works (D641), so an Undo there can open a day again: Yes pressed while a Sat–Sun duty had only its Sunday
+ *  open then answered the Saturday too, a day nobody had been asked about. A bare 'y' or 'n' is every day still open —
+ *  a caller with no window up, so nothing can have opened since. */
+export type OilPicked = OilPick | { v: OilPick; days: readonly string[] }
+/** the pick as it stands on the days open NOW: what was pressed and which of those days it covers; null where nothing was
+ *  picked, or none of the days it was made for is open any more. The window draws by it and the Save writes by it. */
+export function pickOn(p: OilPicked | undefined, open: readonly string[]): { v: OilPick; days: string[] } | null {
+  if (!p) return null
+  const v = typeof p === 'string' ? p : p.v
+  const days = typeof p === 'string' ? [...open] : open.filter(d => p.days.includes(d))
+  return days.length ? { v, days } : null
+}
 
 /** AN ADMIN OF THE LIST'S SQUADRON (the blind read's R3 — the reshape plan §19b; D2201, D2241): the role in force is admin
  *  (canEditSched — the member view is a member, D292) and his level in that squadron today is admin — at home there, by
@@ -37,11 +53,11 @@ export function adminOfList(unit: string): boolean {
 
 /** Save the picked answers for the squadron the list lists (`unit` — its own page's squadron where not handed one).
  *  Answers how many inputs were answered; -1 where the save was refused (it said why). */
-export function saveOilDay(from: string, to: string, picks: Readonly<Record<string, OilPick | undefined>>, unit: string = pageUnit('own', todayIso())): number {
+export function saveOilDay(from: string, to: string, picks: Readonly<Record<string, OilPicked | undefined>>, unit: string = pageUnit('own', todayIso())): number {
   /* (THE LIST'S OWN SQUADRON — R3: it saved only the reader's home squadron's answers, so the master admin answering 149's
      list from his 142 page wrote nothing; its door now asks "an admin of that squadron", the role in force) */
   if (!adminOfList(unit)) { HOOKS.toast('Only a scheduler can answer from this list', 'warn')   /* (its family's words — his D2521 Q4c) */; return -1 }
-  const todo = oilMineOn(from, to, unit).filter(o => picks[o.iid] === 'y' || picks[o.iid] === 'n')
+  const todo = oilOpenOn(from, to, unit).flatMap(o => { const p = pickOn(picks[o.iid], o.days); return p ? [{ iid: o.iid, amt: o.amt, ...p }] : [] })
   if (!todo.length) return 0
   let n = 0
   const out = saveBatchX(() => {
@@ -49,7 +65,7 @@ export function saveOilDay(from: string, to: string, picks: Readonly<Record<stri
       const r: any = INPUTS.find((x: any) => String(x.iid) === o.iid)
       if (!r) continue
       const oil: Record<string, number> = { ...(r.oil || {}) }
-      for (const iso of o.days) oil[iso] = picks[o.iid] === 'y' ? o.amt : 0
+      for (const iso of o.days) oil[iso] = o.v === 'y' ? o.amt : 0
       r.oil = oil
       stampChanged(r)
       n++

@@ -896,7 +896,8 @@ function askFiledOil(iids: string[], from: string, to: string): void {
   // D804, D2195. A course can cross a move. Only the list belongs to the filing squadron.
   const open = oilOpenOn(from, to).filter(o => mine.has(o.iid))
   if (!open.length) return
-  const listed = open.length > 1 ? oilMineOn(from, to, unit).filter(o => mine.has(o.iid)) : []
+  // (the squadron's fact, as every opener of the list reads it. Filing asks the same right as answering, so nothing of his is lost)
+  const listed = open.length > 1 ? oilOpenOn(from, to, unit).filter(o => mine.has(o.iid)) : []
   const raise = () => {
     if (listed.length > 1 && canEditOwn()) {
       const days = listed.flatMap(o => o.days).sort()
@@ -1617,9 +1618,10 @@ function tellHoliday(runs: HolidayRun[]): void {
      squadron's alone, and every run here has something of that squadron's to answer, so the first run's list opens on it,
      carried on the list (ui/pops.ts OILLIST) to what it lists and what its Save answers — never the reader's home, which
      for an admin holding Plan of it is another squadron (it read myUnit) */
-  // D783, D2310. Still tell every scheduler, but open only a list the maker can answer.
-  const first = todo.find(h => oilMineOn(h.from, h.to, h.unit).length)
-  if (!first) return
+  /* (…whether or not its maker may answer what is on it — row 24, 22 Dec 26: "the admin declaring it is told at once", D781.
+     A duty naming a man of each squadron is a master admin's to answer, and a list opened only for what the maker could
+     answer left him told nothing) */
+  const first = todo[0]!
   cmdDeferEffect(() => { setOilList({ from: first.from, to: first.to, name: first.name, fresh: true, unit: first.unit }); raptorNotify() })
 }
 /* (each holiday the runs make, as its line names it, and whom it tells — tellHoliday's own working, shared with the gate's

@@ -31,8 +31,8 @@ import { dayIso } from '../engine/verid'
 import { CURWEEK } from '../engine/waves'
 import { schedWrite, SCHED_TYPES } from '../state/sched-commit'
 import { refuseForTime, timeRefusal } from '../state/timeguard'
-import { oilMineOn, unitDayFacts, holidayOwnNameOf } from '../leavewar/sync'
-import { adminOfList, saveOilDay, type OilPick } from './oilday'
+import { oilOpenOn, unitDayFacts, holidayOwnNameOf } from '../leavewar/sync'
+import { adminOfList, saveOilDay, type OilPicked } from './oilday'
 import { setOilList } from './pops'
 
 export type SignHold = { di: number; role: string; who: string; plan?: string }
@@ -87,12 +87,15 @@ export function signPick(di: number, role: string, who: string): 'held' | 'signe
 
 /** MUST THIS DAY'S SIGN-OFF ASK FIRST? — the day in view's date and squadron where it must, else null. It asks wherever the
  *  day's list would list anything (his D2800: every press, until someone answers), and only of someone the list is for:
- *  the list's own gate (ui/oilday.ts adminOfList) would otherwise close it at once and the press would do nothing at all. */
+ *  the list's own gate (ui/oilday.ts adminOfList) would otherwise close it at once and the press would do nothing at all.
+ *  …BUT NEVER ONLY OF SOMEONE WHO MAY ANSWER WHAT IS ON IT (row 9, 22 Dec 26): a duty naming a man of each squadron is a
+ *  master admin's to answer, and a press that asked by the reader's own right signed past it in silence. The question is
+ *  the day's; the signer to whom it is "not my call" has Later (D2294, D2800). */
 function signAsks(di: number): { iso: string; unit: string } | null {
   if (!DAYS[di]) return null
   const iso = dayIso(String(CURWEEK), di), unit = UNIT
   if (!iso || !adminOfList(unit)) return null
-  return oilMineOn(iso, iso, unit).length ? { iso, unit } : null
+  return oilOpenOn(iso, iso, unit).length ? { iso, unit } : null
 }
 
 /** IS THE HELD SIGN-OFF STILL THE DAY'S? — the list stays up while he works behind it (D641), so the week or the squadron
@@ -124,7 +127,7 @@ export function holdLater(hold: SignHold, iso: string, unit: string): void {
  *  name a change to the schedule's own record). What this Save leaves
  *  unpicked is left as Later leaves it: the next press asks the rest (his D2800). False where the answers were refused:
  *  nothing is signed, and the list stays up. */
-export function holdSave(hold: SignHold, iso: string, unit: string, picks: Readonly<Record<string, OilPick | undefined>>): boolean {
+export function holdSave(hold: SignHold, iso: string, unit: string, picks: Readonly<Record<string, OilPicked | undefined>>): boolean {
   if (saveOilDay(iso, iso, picks, unit) < 0) return false
   if (holdStands(hold, iso, unit)) { writeSign(hold.di, hold.role, hold.who); HOOKS.reflow() }
   return true
