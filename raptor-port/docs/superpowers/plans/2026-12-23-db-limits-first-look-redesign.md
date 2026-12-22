@@ -499,3 +499,38 @@ The rows that this design does not touch are taken from the first design's secti
 11. **Finding 4 in a real run.** Playwright's second closing of one window returns without a word, so the doubled line came from stand-ins that share one failed closing. The change is harmless in a real run. A failure of the stop's own closing that arrives after the command has printed is still lost; that is not one of the seven.
 12. **Not run** (section 8): `limits-window`, `fable-fixread-408`, 66 other limits test files, and nothing under load. W3's mend is untried under load, where it used to fail.
 13. **Known and unchanged:** the 15 minutes follow the PC's clock.
+
+---
+
+## 11. As built (23 Dec 26, the builder, before the readers)
+
+**Built as section 3 says, with no difference.** The 104 changed lines of the three product files are the 104 signed lines of section 3, checked by script both ways. The six figures of 3.4 came out the same when the table was renewed by its own rule from the table as built; no other entry changed. Section 5.3's extra alarm is not in it: that is the second step.
+
+**Red, then green.** New and mended tests first, on the code as it stood; then with the product code.
+
+| File | As it stood | As built now |
+|---|---|---|
+| `astra1-first-look-fix-523` | 3 of 4 failed | 4 pass |
+| `astra2-first-look-fix-523` | 3 of 3 failed | 3 pass |
+| `security-first-look-fix-523` | 2 of 3 failed | 3 pass |
+| `fable-first-look-fix-523` | 3 of 8 failed | 8 pass |
+| `opus-first-look-fix-528` | 2 of 4 failed | 4 pass |
+| `limits-first-look-fix` | 20 of 61 failed, all new tests | 61 pass |
+| `limits-first-look`, `limits-approved` | 114 and 112 pass | the same |
+| `limits-guard`, `limits-outcome`, `limits-live` | not run before | 140, 26 and 123 pass |
+| `limits-first-look-window`, `limits-first-look-fix-window` | not run before | 38 and 24 pass |
+| `fable-first-look-fix-523-window`, `fable-stress-523-window` (8 rounds each), `security-w11-control-523-window` | not run before | 8, 3 and 1 pass |
+
+Every red was red for the reason the design gives, and every control was green. The six files with a red test were run twice as the code stood, the second time after another chat's hung runs had been stopped: the same tests failed. No test of the project is gone; one title is reworded beside W8's (R11a). The whole set, once: 99 files, 2,071 pass, none fail.
+
+**Each guard taken out or loosened, one at a time (23 ways).** For 21 a test fails. For two none does, both in the last printer of `limits-live.mjs`:
+1. That a *finished* first look still prints what closing found after `DONE`, by the condition `!done`. Without it the printed order comes out the same in the cases I can think of, so this may be no gap.
+2. That another command still prints one failed closing twice, as it always did, by the condition `first`. If that were lost, no test would say so.
+
+**Changed or removed expectations.** Only those of 3.6. None other was found in the test files' differences. After the full run I changed five comments that named a model; no code line changed. The two files that open no browser and the one long proof file ran again, and the two browser files were only checked to load.
+
+**Open.**
+1. **Finding 5 is only half held.** Section 4 and section 9 say that a try he replaced uses up none of the five moves. Section 3.7 gives a move back only while the page the stop opened has not yet asked the stop. If it has asked, and he presses again before its answer is in, the old try's moves still count: with one page behind him the new try is stopped (`FORM`) at its fifth move, three pages into a chain at its third. It is the strict side, a good sign-in stopped, and the same as before this build. Two failing tests for it ("asked" and "deep") are in `D:/raptor-work/528/build/draft/limits/limits-first-look-fix.test.mjs`, not in the project. The host has asked the designer to settle it with the second step.
+2. The very first page load, the one the command itself opens, is not covered by the change to `NO_REPLY`: if the browser cancelled it before it asked the stop, the run still ends `NO_REPLY`. Section 9's row reads as if every page were covered. Nobody can press anything at that moment, so I left it.
+3. Inside the sign-in step a refused request that the browser reports as finished fails nothing: the step's own requests are not on the list the checks read. That is as before and as in every other window. Section 4's fourth row holds for requests asked outside the step.
+4. The comment in `command`'s closing block still says that the printer puts closing's lines before the stop. For a first look that is no longer so. The design keeps that block word for word (3.3), so I left it.

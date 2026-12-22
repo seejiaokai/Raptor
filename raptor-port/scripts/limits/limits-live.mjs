@@ -1204,13 +1204,25 @@ if(import.meta.main) {
   }
   Promise.resolve().then(()=>command(process.argv.slice(2))).then(print).catch(e=>{
     // One list, printed here only. What closing found leads a stop and follows a finished command.
+    // D4352. A first look's stop is led by the reason its step ended for, the one its note holds. What closing found
+    // follows, and one failed closing is one line there, whoever tried it: the stop when it tripped, or the command
+    // at its end.
     const completion=command.completions?.get(e),done=completion?.completed
     const later=e instanceof Refusal&&e.later||[]
     const code=e instanceof Refusal?e.code:'INTERNAL'
     // Only a line that stands alone may carry an instruction to retry.
     const alone=!completion&&!later.length
+    const first=process.argv.at(2)==='first-look',reasonLeads=first&&!done
+    const closing=()=>{
+      const told=new Set()
+      for(const error of completion?.closeFailures??[]) {
+        if(first&&error.cause&&told.has(error.cause)) continue
+        told.add(error.cause)
+        log(outcome('FAILED',error.code,error.letter,done?.count,true))
+      }
+    }
     if(done) print(done)
-    for(const error of completion?.closeFailures??[]) log(outcome('FAILED',error.code,error.letter,done?.count,true))
+    if(!reasonLeads) closing()
     if(!done) {
       if(process.argv.at(2)==='remove'&&e.code==='NO_BINDING') log('STOPPED NO_BINDING. Use abandon-local for the test profiles only.')
       else if(e instanceof Refusal&&e.code==='ROUTE_CLOSED'&&e.line) log('STOPPED '+e.line)
@@ -1222,6 +1234,7 @@ if(import.meta.main) {
       const reads=visits.includes(process.argv.at(2))
       for(const error of later) log(outcome(reads&&error.status!=='FAILED'?'STOPPED':'FAILED',error.code,error.letter,0,true))
     }
+    if(reasonLeads) closing()
     process.exitCode=1
   })
 }

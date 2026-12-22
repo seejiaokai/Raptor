@@ -45,7 +45,7 @@ export async function localServer(t) {
 
 import { rows, vocabulary, firstReads, lookStep } from './limits-shapes.mjs'
 import { fingerprint } from './limits-lib.mjs'
-export const mark=value=>({by:'Opus',date:'2026-12-15',digest:fingerprint(value)})
+export const mark=value=>({by:'Opus',date:'2026-12-15T01:00:00.000Z',digest:fingerprint(value)})
 export function prepare(w,origin=maker) {
   const hosts=[{origin,kind:'maker'},{origin:api,kind:'api'},{origin:url,kind:'data'},
     {origin:'https://signin.invalid',kind:'signin'},{origin:'https://assets.invalid',kind:'assets'}]

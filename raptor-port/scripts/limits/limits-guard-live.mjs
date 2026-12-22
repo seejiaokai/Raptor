@@ -107,8 +107,13 @@ export function hostKind(io,address,change=false,first=true,personal=false) {
 }
 // D4323. Before any window: the file's address is the approved one, and the one extra sign-in
 // server carries his own mark for its exact name. The answer stands for all that was approved.
+// D4352. One approval is judged whole. The three marks are read first, and once more after every check that reads
+// them again. They must be the same marks: each carries the moment it was given, so an approval given again in
+// between shows, the same list on the same day included. A mark with no moment could not show it, and is refused.
 export function proofHosts(io) {
-  const v=firstSettings(io),list=approvedList(io),marks=io.store.get('lists')
+  const three=marks=>[marks?.firstLook,marks?.vocabulary,marks?.relay]
+  const read=io.store.get('lists'),[first,words,mark]=three(read)
+  const v=firstSettings(io),list=approvedList(io)
   const database=list.hosts.find(x=>x.kind==='data').origin
   need(database===v.LT_ORG_URL,'ADDRESS')
   const named=(origin,kind,personal,code)=>{
@@ -116,10 +121,13 @@ export function proofHosts(io) {
     catch(e) {throw e.code==='HOSTS_CHANGED'?e:translated(e,code)}
   }
   named(database,'data',false,'ADDRESS')
-  const relays=list.hosts.filter(x=>x.kind==='relay'),mark=marks.relay
-  need(relays.length===1&&mark?.by==='owner'&&Boolean(mark.date)&&mark.digest===fingerprint(relays[0].origin),'NOT_APPROVED')
+  const relays=list.hosts.filter(x=>x.kind==='relay')
+  need(relays.length===1&&mark?.by==='owner'&&mark.digest===fingerprint(relays[0].origin),'NOT_APPROVED')
   named(relays[0].origin,'relay','prove','NOT_APPROVED')
-  return fingerprint([list,marks.firstLook,marks.vocabulary,mark,addressKey(io)])
+  const moment=x=>typeof x?.date==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(x.date)&&Number.isFinite(Date.parse(x.date))
+  need([first,words,mark].every(moment),'NOT_APPROVED')
+  need(equal(three(io.store.get('lists')),[first,words,mark]),'FIRST_LOOK_CHANGED')
+  return fingerprint([list,first,words,mark,addressKey(io)])
 }
 
 const known=new Set(vocabulary)
@@ -154,8 +162,13 @@ export function outline(controls,silent=false) {
   if(!silent) return controls.map(({role,label})=>({role:roles.includes(role)?role:'unknown word',
     label:known.has(label)?label:'unknown label'}))
 }
+// D4352. A request's end has two halves, and each side writes only its own. The stop's: in a first look it refused
+// the request unsent and the browser took the refusal (settled 'refused'). The browser's: open, and failed. Both are
+// read here, where every check of the requests reads them. Such a request counts as refused while the browser has
+// said nothing of it, or says that it failed. If the browser says that it finished, the refusal did not hold.
 export function states(attempts,letter) {
-  const result=attempts.map(x=>x.open?'uncertain':x.reply&&x.fetched?'confirmed':x.aborted&&x.failed&&!x.fetched?'refused':'uncertain')
+  const result=attempts.map(x=>x.settled==='refused'&&(x.open||x.failed)?'refused':
+    x.open?'uncertain':x.reply&&x.fetched?'confirmed':x.aborted&&x.failed&&!x.fetched?'refused':'uncertain')
   if(result.includes('uncertain')||attempts.some((x,i)=>result[i]==='confirmed'&&!x.approved)) {
     const e=new Refusal(result.includes('uncertain')?'REQUEST_UNCERTAIN':'UNROUTED',letter)
     e.status='FAILED'
@@ -593,7 +606,6 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
     },
     settled:()=>Boolean(ended())||stage==='done',
     stopped() {if(ended()) throw stop(stuck)},
-    timeUp() {if(stage!=='done') stuck??='SIGNIN_NEEDED'},
     // The route asks once more after it let a redirect go, before it opens the next page.
     stale:info=>prove&&stale(info),
     proved() {
@@ -627,6 +639,8 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
     lost(page,token) {
       if(prove&&token&&page===tab&&token===awaiting&&!shut(tab)&&!ended()) stuck='NO_REPLY'
     },
+    // D4380. Whether the page the route opened has yet to ask the stop. Asking changes nothing.
+    awaited:(page,token)=>Boolean(prove&&token&&page===tab&&token===awaiting),
     // The one record of a first look: fixed words only.
     note(code,detail) {
       need(prove&&/^[A-Z_]+$/.test(code)&&['absent','disabled','doubled','other',undefined].includes(detail),'NO_SHAPE')

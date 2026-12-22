@@ -15,7 +15,7 @@ import {outcome} from './limits-privacy.mjs'
 
 const {approvedList,checkClass,hostKind,readPolicy}=guardLive
 const relay='https://relay.example.invalid',login='https://signin.invalid'
-const ownerMark=address=>({by:'owner',date:'2026-12-22',digest:fingerprint(address)})
+const ownerMark=address=>({by:'owner',date:'2026-12-22T01:00:00.000Z',digest:fingerprint(address)})
 function renew(w,edit) {
   const list=w.store.get('firstLook')
   edit(list)
@@ -166,6 +166,12 @@ const authorize=(reply=relay+'/',key='redirect_uri')=>login+'/'+id(2)+'/authoriz
   key+'='+encodeURIComponent(reply)
 const signinPost={method:'POST',body:'a=b',headers:{origin:login}}
 const rootPost={method:'POST',body:'a=b',headers:{origin:relay}}
+// The limit is the policy's own (D4351): a test passes it by the clock, as the real run does. The policy has no other way to pass it.
+function clock(t) {
+  const real=Date.now,at={shift:0}
+  t.mock.method(Date,'now',()=>real()+at.shift)
+  return at
+}
 async function upTo(point,w) {
   const r=rig(w),{policy,tab,req,res,check,answer}=r
   policy.proveStart(tab)
@@ -251,7 +257,7 @@ const endings=[
   ['six sign-in redirects','signin',told(login+'/x','HOPS',false),'FORM'],
   ['a sign-in page never answered','signin',told(login+'/x','REQUEST',true),'NO_REPLY'],
   ['a sign-in file lost','signin',told(login+'/x.js','REQUEST',true,{nav:false}),'SIGNIN_NEEDED'],
-  ['he stays on the sign-in page','signin',r=>r.policy.timeUp(),'SIGNIN_NEEDED'],
+  ['he stays on the sign-in page','signin',(r,t)=>{clock(t).shift=900001},'SIGNIN_NEEDED'],
   ['the relay as a GET','signin',gone(relay+'/'),'FORM'],
   ['the relay with a path','signin',r=>r.tried(r.req(relay+'/x',signinPost)),'FORM'],
   ['the relay with a query','signin',r=>r.tried(r.req(relay+'/?a=1',signinPost)),'FORM'],
@@ -267,7 +273,7 @@ const endings=[
   ['the relay answers 500','relay',reply(500),'FORM'],
   ['the relay is never answered','relay',told(relay+'/','REQUEST',true),'NO_REPLY'],
   ['a second relay post','relayed',r=>r.tried(r.req(relay+'/',signinPost)),'FORM'],
-  ['the relay page never posts on','relayed',r=>r.policy.timeUp(),'SIGNIN_NEEDED'],
+  ['the relay page never posts on','relayed',(r,t)=>{clock(t).shift=900001},'SIGNIN_NEEDED'],
   ['the relay page goes back to sign-in','relayed',gone(login+'/x'),'FORM'],
   ['the root post from the sign-in page','relayed',r=>r.tried(r.req(url+'/',signinPost)),'FORM'],
   ['the root post with a path','relayed',r=>r.tried(r.req(url+'/x',rootPost)),'FORM'],
@@ -283,24 +289,26 @@ const endings=[
   ['the second GET answers 200','last',reply(200),kept],
 ]
 for(const [label,point,act,expected] of endings)
-test('R11 '+label+' ends '+expected,async()=>{
+test('R11 '+label+' ends '+expected,async t=>{
   const r=await upTo(point)
-  await act(r)
+  await act(r,t)
   assert.equal(r.end(),expected)
   assert.equal(r.policy.settled(),expected===kept||label!=='a sign-in file lost')
 })
-test('R11a a late answer or a late timer changes neither the end nor the tab',async()=>{
-  const r=await upTo('post')
+test('R11a a late answer or the limit passing changes neither the end nor the tab',async t=>{
+  const at=clock(t),r=await upTo('post')
   r.policy.refused(r.req(url+'/',rootPost),'REQUEST',true)
   assert.equal(await r.answered(r.info,r.res(302,url+'/')),'NO_REPLY')
-  r.policy.timeUp()
+  at.shift=900001
   assert.equal(r.end(),'NO_REPLY')
+  at.shift=0
   const late=await upTo('last')
-  late.policy.timeUp()
+  at.shift=900001
   assert.equal(await late.answered(late.info,late.res(200)),'SIGNIN_NEEDED')
   assert.equal(late.end(),'SIGNIN_NEEDED')
+  at.shift=0
   const done=await upTo('done')
-  done.policy.timeUp()
+  at.shift=900001
   assert.equal(done.end(),kept)
 })
 test('R11b every page the guard re-opens must start, and only the newest one counts',async()=>{
@@ -536,7 +544,7 @@ const changes=[
   ['the list',w=>renew(w,list=>list.hosts.push({origin:'https://more.invalid',kind:'signin'})),'FIRST_LOOK_CHANGED'],
   ['the list without its approval',w=>{const list=w.store.get('firstLook');list.hosts.pop();w.store.put('firstLook',list)},'FIRST_LOOK_CHANGED'],
   ['his mark withdrawn',w=>{const {relay:_,...rest}=w.store.get('lists');w.store.put('lists',rest)},'FIRST_LOOK_CHANGED'],
-  ['his mark renewed',w=>w.store.put('lists',{...w.store.get('lists'),relay:{...ownerMark(relay),date:'2026-12-23'}}),'FIRST_LOOK_CHANGED'],
+  ['his mark renewed',w=>w.store.put('lists',{...w.store.get('lists'),relay:{...ownerMark(relay),date:'2026-12-23T01:00:00.000Z'}}),'FIRST_LOOK_CHANGED'],
   ['a hosting value',w=>{w.privateValues.PA_ADMIN_SIGNIN=mail('changed')},'BASE_CHANGED'],
   ['the member’s name',w=>{w.privateValues.LT_B_SIGNIN=mail('changed')},'BINDING_MISMATCH'],
   ['the address',w=>{w.privateValues.LT_ORG_URL='https://changed.example.invalid'},'BINDING_MISMATCH'],

@@ -3,6 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createSocket} from 'node:dgram'
+import {createServer} from 'node:http'
 import {registerHooks} from 'node:module'
 import {chromium} from 'playwright'
 import {approve,url} from './fixtures.mjs'
@@ -48,7 +49,7 @@ test('W2 the list’s mark renewed during the last read ends in FIRST_LOOK_CHANG
   const s=await setup(t,{at({address}) {
     if(!address.endsWith('=more')) return
     const marks=s.store.get('lists')
-    s.store.put('lists',{...marks,firstLook:{...marks.firstLook,date:'2026-12-23'}})
+    s.store.put('lists',{...marks,firstLook:{...marks.firstLook,date:'2026-12-23T01:00:00.000Z'}})
     assert.equal(s.keys.pop(),'lists')
   }})
   assert.deepEqual(await s.run(),['STOPPED FIRST_LOOK_CHANGED'])
@@ -57,21 +58,24 @@ test('W2 the list’s mark renewed during the last read ends in FIRST_LOOK_CHANG
 for(const [label,answered] of [['answered after its page has moved on',true],['never answered',false]])
 test('W3 a request of the sign-in page’s own server, '+label+', does not spoil a good sign-in',limit,async t=>{
   const s=await setup(t,{async at(x) {
-    if(x.label==='signin POST /login') x.html(noise+'<script>fetch("/own").catch(()=>{})</script>'+post(relay+'/')+auto)
+    // The page moves on only once its own request has reached the server, so the stop has judged that one first. It
+    // learns of the arrival by a second request, which the server answers only then (mended with D4352: under load
+    // the post could be judged first, and the test died in its own set-up).
+    if(x.label==='signin POST /login') x.html(noise+post(relay+'/')+
+      '<script>fetch("/own").catch(()=>{});fetch("/gate").then(()=>document.forms[0].submit())</script>')
     else if(x.label==='signin GET /own') {
       if(!answered) return true
       await pause(200)
       x.html('late')
-    } else if(x.label==='relay POST /') {
-      // The page moves on only once its own request has reached the server.
+    } else if(x.label==='signin GET /gate') {
       await until(()=>s.arrivals.includes('signin GET /own'))
-      return false
+      x.html('go')
     } else return false
     return true
   }})
   s.io.closeFailures=[]
   assert.deepEqual(await s.run(),['DONE'])
-  assert.deepEqual(s.arrivals.filter(x=>x!=='signin GET /own'),[...exchange,...reads])
+  assert.deepEqual(s.arrivals.filter(x=>!['signin GET /own','signin GET /gate'].includes(x)),[...exchange,...reads])
   assert.equal(noteCode(s),'OK')
   // The command prints whatever goes wrong while the window closes. A request cut off by it prints nothing.
   await s.handle.close()
@@ -170,7 +174,7 @@ test('W7 the late answer to a try he left can still change a cookie, and nothing
   assert.equal(asked,'old')
   assert.deepEqual(s.arrivals.slice(-8),['signin POST /third',...exchange.slice(3),...reads])
 })
-test('W8 the whole window closed while a sign-in answer is on its way names only the closing',limit,async t=>{
+test('W8 the whole window closed while a sign-in answer is on its way names the closing, with or without the stop’s own line',limit,async t=>{
   for(let n=0;n<8;n++) {
     const s=await setup(t,{async at(x) {
       if(x.label!=='signin POST /login') return false
@@ -212,14 +216,16 @@ test('W10 a single answer of '+name+' that is also a collection is refused',limi
 })
 
 // The window as the command opens it, by openProfile itself. Only the stand-ins are joined on: the guard's own sends
-// go to them through a ready local proxy, which the browser is told of too. With the first look's own launch rules
-// taken away again, the busy page's files must reach them past the stop, or this proves nothing.
+// go to them through a ready local proxy, which the browser is told of too.
 // It is the full browser he will see, only unseen: Playwright's usual headless browser is a smaller one, which knows
 // a switch by another name (found 22 Dec 26, in a visible window).
+// The busy page's files got past the stop without these rules in most tries, not in all, so that control could make
+// this test red by chance (D4352). What gets out without the rules is now shown by ways out that get out every time:
+// W12, W13 (security-w11-control-523-window.test.mjs) and W14.
 const full={channel:'chromium',headless:true}
 const busy='<script>let i=0;const go=()=>{new Image().src="https://telemetry.invalid/p"+i++};'+
   'for(let k=0;k<20;k++) go();setInterval(go,1)</script>'
-async function opened(t,strip) {
+async function opened(t) {
   const s=await setup(t,{at(x) {
     if(x.label==='relay POST /') x.html(post(url+'/')+busy+auto)
     else if(/^telemetry /.test(x.label)) x.html('')
@@ -228,8 +234,7 @@ async function opened(t,strip) {
   }})
   const launch=chromium.launchPersistentContext.bind(chromium),proxy=await s.transport.proxy('A')
   const mocked=t.mock.method(chromium,'launchPersistentContext',async(_,options)=>{
-    const args=strip?options.args.filter(x=>!/^--(?:host-resolver-rules|proxy|force-webrtc)/.test(x)):options.args
-    const context=await launch('',{...options,args,...full,proxy,ignoreHTTPSErrors:true})
+    const context=await launch('',{...options,...full,proxy,ignoreHTTPSErrors:true})
     t.after(()=>context.close())
     return context
   })
@@ -251,16 +256,12 @@ async function opened(t,strip) {
   return {s,lines,left:s.arrivals.filter(x=>x.startsWith('telemetry ')).length}
 }
 test('W11 from the first look’s own window nothing leaves past the stop, and the sign-in still goes through',{timeout:120000},async t=>{
-  // The page's files get past the stop in most tries, not in all. So pairs are tried until the control has leaked.
-  let escaped=0
-  for(let n=0;n<3||!escaped&&n<12;n++) {
+  for(let n=0;n<3;n++) {
     const {s,lines,left}=await opened(t)
     assert.equal(left,0)
     assert.deepEqual(lines,['DONE'])
     assert.deepEqual(s.arrivals,[...exchange,...reads])
-    escaped+=(await opened(t,true)).left
   }
-  assert.ok(escaped>0,'control: without the rules the same page does get past the stop')
 })
 test('W12 the first look’s own launch rules also stop a peer connection, with no page rule to help',limit,async t=>{
   const launch=chromium.launchPersistentContext.bind(chromium),s=await setup(t)
@@ -294,4 +295,52 @@ test('W12 the first look’s own launch rules also stop a peer connection, with 
   const [closed,control]=await Promise.all([arrived(own.args),arrived(['--disable-shared-workers'])])
   assert.ok(control>0,'control: without the rules it does get out')
   assert.equal(closed,0)
+})
+// D4380. The browser has one word, net::ERR_ABORTED, for a page load it cancelled unsent and for one it cancelled after
+// sending it. The stop cannot tell them apart by the word. What tells them apart is this window: a page load that got
+// past the stop, here let through on purpose, reaches nothing from it, left alone or cancelled. Left alone it fails
+// with a word of the network, and that word trips the stop. Without the rules it gets out, every time.
+test('W14 a page load let past the stop in the first look’s own window reaches nothing, left alone or cancelled',limit,async t=>{
+  const launch=chromium.launchPersistentContext.bind(chromium),s=await setup(t)
+  let own
+  t.mock.method(chromium,'launchPersistentContext',async(_,options)=>{own=options;throw Error('stopped')})
+  for(const key of ['paths','realpath']) s.io[key]=s.w[key]
+  s.io.madeHere=()=>{}
+  s.io.policy=readPolicy(s.io,'A',{first:true,mode:'observe',prove:true})
+  await assert.rejects(openProfile(s.io,'A','D:/raptor-work/398-db-limits/example/profile-A'),/stopped/)
+  const tried=async args=>{
+    const arrived=[],words={}
+    const server=createServer((req,res)=>{
+      arrived.push(req.url)
+      if(req.url!=='/held') res.end('<p>Made up</p>')
+    })
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+    const base='http://127.0.0.1:'+server.address().port
+    const context=await launch('',{...own,args,...full})
+    try {
+      context.on('requestfailed',r=>{words[new URL(r.url()).pathname]=r.failure()?.errorText})
+      // A stop that was got past: everything for the made-up server is let through.
+      await context.route('**/*',route=>route.request().url().startsWith(base)?route.continue():
+        route.fulfill({contentType:'text/html',body:'<p>Made up</p>'}))
+      const [page]=context.pages()
+      await page.goto('https://page.invalid/')
+      await page.goto(base+'/alone').catch(()=>{})
+      await pause(700)
+      await page.goto('https://page.invalid/').catch(()=>{})
+      // Let through, and replaced at once by another page load.
+      void page.goto(base+'/held').catch(()=>{})
+      await page.goto('https://page.invalid/next').catch(()=>{})
+      await pause(1000)
+      return {arrived,words}
+    } finally {
+      await context.close()
+      server.closeAllConnections()
+      server.close()
+    }
+  }
+  const [closed,control]=await Promise.all([tried(own.args),tried(['--disable-shared-workers'])])
+  assert.ok(control.arrived.includes('/alone'),'control: without the rules it does get out')
+  assert.deepEqual(closed.arrived,[])
+  assert.match(closed.words['/alone'],/^net::ERR_(?!ABORTED$)/,'left alone it fails on the network, with a word that trips the stop')
+  assert.match(closed.words['/held'],/^net::ERR_/,'cancelled or failed, it reached nothing')
 })

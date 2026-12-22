@@ -40,7 +40,7 @@ async function setup(t,options={}) {
   const list=w.store.get('firstLook')
   list.hosts.push({origin:relay,kind:'relay'})
   w.store.put('firstLook',list)
-  w.store.put('lists',{...w.store.get('lists'),firstLook:mark(list),relay:{by:'owner',date:'2026-12-22',digest:fingerprint(relay)}})
+  w.store.put('lists',{...w.store.get('lists'),firstLook:mark(list),relay:{by:'owner',date:'2026-12-22T01:00:00.000Z',digest:fingerprint(relay)}})
   // A pass of the old first look is on file. Nothing of it may survive.
   w.store.put('lookAddress',addressKey(w))
   const {put}=w.store
@@ -255,7 +255,8 @@ test('B11 the guard opens '+label+' again and it never starts',limit,async t=>{
   },opened({page}) {
     const {goto}=page
     let calls=0
-    page.goto=(...args)=>calls++<skip?goto.apply(page,args):Promise.reject(Error('page.goto: net::ERR_ABORTED'))
+    // Not the browser's word for a page load it cancelled itself: that one is a try he replaced, and ends nothing (D4380).
+    page.goto=(...args)=>calls++<skip?goto.apply(page,args):Promise.reject(Error('page.goto: Timeout 5000ms exceeded.'))
   }})
   assert.deepEqual(await s.run(),['STOPPED NO_REPLY'])
 })

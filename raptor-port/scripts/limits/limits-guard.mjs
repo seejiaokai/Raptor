@@ -450,6 +450,12 @@ function createGuard(io,letter,policy) {
   // The code this guard closed its window with. Set once, with the close, never by a refusal.
   let failure
   const routed=new WeakSet(),pending=new Set(),pages=new WeakSet()
+  // D4352. In a first look the stop says once, at the moment it happens, that it is done with a request, and why:
+  // 'refused' unsent with the refusal taken, 'signin' sent to a listed sign-in server, 'answered' with the answer
+  // in hand. Every wait reads this one word. Nothing else writes it, and it is never written for another window.
+  function settle(event,why) {
+    if(policy?.prove&&event) event.settled??=why
+  }
   // A full check revokes permission to act while it checks again. A real
   // interruption also invalidates the maker page's reading.
   function disarm() {
@@ -779,9 +785,26 @@ function createGuard(io,letter,policy) {
       if(!personal) attempts.push(event)
       if(r.redirectedFrom?.()) fail()
     })
-    const end=r=>{ if(!routed.has(r)) fail(); if(events.has(r)) events.get(r).open=false; pending.delete(r) }
-    c.on('requestfinished',end)
-    c.on('requestfailed',r=>{if(events.has(r)) events.get(r).failed=true;end(r)})
+    // D4380. In the first look's sign-in step the browser itself may give a request of the tab's own page up before
+    // it has asked the stop: a page load he replaced by pressing again (net::ERR_ABORTED), or a file the page's own
+    // content rules forbid (csp). Nothing of it was sent. Only these two reports count, word for word. A request
+    // the stop never judged that finished, or failed with any other word, at any other time or from any other
+    // frame, trips as before. The browser has one word for cancelled unsent and cancelled after sending: what keeps
+    // the second out is that this window can send nothing itself (openProfile's launch rules), never the word.
+    const tab=c.pages()[0]
+    const gaveUp=r=>{
+      if(!policy?.prove||personal!=='prove'||routed.has(r)) return false
+      let word,own=false,page=false
+      try {
+        word=r.failure()?.errorText
+        own=r.frame()===tab?.mainFrame()
+        page=own&&r.isNavigationRequest()
+      } catch { /* a request with no frame: not one of these */ }
+      return own&&(word==='csp'||page&&word==='net::ERR_ABORTED')
+    }
+    const end=(r,gone)=>{ if(!routed.has(r)&&!gone) fail(); if(events.has(r)) events.get(r).open=false; pending.delete(r) }
+    c.on('requestfinished',r=>end(r))
+    c.on('requestfailed',r=>{if(events.has(r)) events.get(r).failed=true;end(r,gaveUp(r))})
     await installSocket('**/*',async socket=>{
       try {
         need(!readingOnly,'READINGS_ONLY')
@@ -889,9 +912,13 @@ function createGuard(io,letter,policy) {
         // the exchange, where every step needs its own answer. The database's own root is a sign-in request too, but
         // not one of these. It and the extra server are waited for until the browser itself reports their end:
         // unanswered, their stage cannot reach the last one.
-        if(policy.prove&&info.signin&&!info.root) event.settled=true
+        if(info.signin&&!info.root) settle(event,'signin')
         const response=await fetchChecked()
         event.reply=true
+        // D4352. The stop holds the answer from this moment, whatever the browser then does with it or however long it
+        // takes it. In the step it waits no longer. A read, asked outside the step, is still waited for until the
+        // browser itself reports its end.
+        if(!attempts.includes(event)) settle(event,'answered')
         if(await policy.reply(info,response)) {
           // The guarded fetch got the answer. Never hand the browser
           // a Location to follow or a sign-in response body to execute.
@@ -905,12 +932,25 @@ function createGuard(io,letter,policy) {
           need(count<5&&response.headers().location,'HOPS')
           const next=new URL(response.headers().location,raw).href
           address(next)
-          navigations.set(page,count+1)
+          if(!policy.prove) navigations.set(page,count+1)
           await handler.abort()
           // He may have replaced this try while it was let go. The page he is on now stays.
           if(policy.stale?.(info)) return
+          // D4352. A first look counts a move when it opens the page, so a try he has replaced uses up none of the five.
+          if(policy.prove) navigations.set(page,(navigations.get(page)??0)+1)
           const token=policy.reopened?.(page)
-          void page.goto(next).catch(()=>{policy.lost?.(page,token)})
+          void page.goto(next).catch(error=>{
+            // D4380. In a first look a page the browser itself cancelled (net::ERR_ABORTED) is not a page that never
+            // started. If it had yet to ask the stop, he pressed again before it could: it ends nothing, and its move
+            // is given back. The same words end every page that did ask and was sent on by a further redirect, so
+            // the words give nothing back by themselves: only the policy knows whether the page had asked.
+            if(policy.prove&&String(error?.message).includes('net::ERR_ABORTED')) {
+              const moves=navigations.get(page)
+              if(policy.awaited?.(page,token)&&moves) navigations.set(page,moves-1)
+              return
+            }
+            policy.lost?.(page,token)
+          })
           return
         }
         if(req.isNavigationRequest()) navigations.delete(req.frame().page())
@@ -1011,14 +1051,9 @@ function createGuard(io,letter,policy) {
       },letter,later)
       if(event&&!event.fetched) event.aborted=true
       if(await after(()=>handler.abort(),letter,later)&&event) event.aborted=false
-    } finally {
-      // D4351. In a first look the stop has the last word on a request it refused unsent, and in its step on one it
-      // holds the answer to. The page may be gone before the browser says that the request ended.
-      if(policy?.prove&&event) {
-        const refused=event.aborted&&!event.fetched
-        if(refused) Object.assign(event,{open:false,failed:true})
-        if(refused||event.reply&&!attempts.includes(event)) event.settled=true
-      }
+      // D4351. In a first look the stop has the last word on a request it refused unsent, once the browser has taken
+      // the refusal. The page may be gone before the browser says that the request ended.
+      if(event?.aborted&&!event.fetched) settle(event,'refused')
     }
   }
   const navigations=new WeakMap(),dropped=new Set()
