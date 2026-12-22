@@ -5,3 +5,15 @@
 - "B. Leave it, as heights are hardly ever typed there."
 
 **His answer:** *"For Q2 A is my answer. Fix it"*
+
+# The callsign question (22 Dec 26, to chat 527)
+
+**The question:** "is any formation ever called FT or FL?" Told: in a wave with a formation called FT, `VL 500 FT IN TIME 0900` shows 09:00 while crew rest and OIL use 05:00 for VL.
+- "A: never (recommended if true). I remove the special case, and VL reads 09:00."
+- "B: yes, sometimes. The special case stays, and so does the wrong 05:00 in a wave like that."
+
+**He asked:** *"Q1 is it for in time only?"* Told: yes, only the typed In-time lines above a wave, whose reading also decides that line's in-time for crew rest, OIL and work hours; with A, `1200 FT IN TIME` in a wave with a formation FT would lose its time, the red note showing.
+
+**His answer:** *"In time we usually never put altitudes inside. So they are only timings. FT or FL Maybe a formation callsign"*
+
+**Taken as B:** the exception for a formation called FT or FL stays.
