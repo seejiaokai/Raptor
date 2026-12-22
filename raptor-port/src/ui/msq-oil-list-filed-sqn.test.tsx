@@ -23,7 +23,7 @@ it('D2195 — every production list opener supplies a squadron and no notice gue
     .map(path => path.replaceAll('\\', '/'))
     .filter(path => /\.tsx?$/.test(path) && !path.includes('.test.') && !path.startsWith('test-support/'))
     .map(path => ['/src/' + path, readFileSync('src/' + path, 'utf8')]))
-  const opens = Object.values(files).flatMap(source => [...String(source).matchAll(/\b(?:set|offer)OilList\(\{(.+?)\}\)/g)])   // offerOilList: the opener that waits its turn (ui/pops.ts)
+  const opens = Object.values(files).flatMap(source => [...String(source).matchAll(/\bsetOilList\(\{(.+?)\}\)/g)])
   expect(opens).toHaveLength(5)
   for (const open of opens) expect(open[1]).toMatch(/\bunit\b/)
   expect(files['/src/ui/OilDayList.tsx']).not.toContain('NOTICES')

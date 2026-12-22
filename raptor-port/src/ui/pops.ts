@@ -202,17 +202,7 @@ export function setBellList(open: boolean, at = '') { BELLLIST = open; BELLAT = 
    day's four sign-off boxes, and holds the name picked there, unwritten. The list's Save and Later write it; closing the
    list any other way drops it with the list, so nothing is signed. */
 export let OILLIST: null | { from: string; to: string; name: string; fresh: boolean; plain?: boolean; unit?: string; hold?: { di: number; role: string; who: string; plan?: string } } = null
-export function setOilList(v: null | { from: string; to: string; name: string; fresh?: boolean; plain?: boolean; unit?: string; hold?: { di: number; role: string; who: string; plan?: string } }) { OILPICKED = false; OILNEXT = null; OILLIST = v ? { from: v.from, to: v.to || v.from, name: v.name || '', fresh: !!v.fresh, ...(v.plain ? { plain: true } : {}), ...(v.unit ? { unit: v.unit } : {}), ...(v.hold ? { hold: { di: v.hold.di, role: v.hold.role, who: v.hold.who, ...(v.hold.plan ? { plan: v.hold.plan } : {}) } } : {}) } : null }
-/* A LIST THAT OPENS BY ITSELF NEVER TAKES THE PLACE OF ONE HE HAS PICKED ON (22 Dec 26; D781, D782): a year's holidays are
-   entered one after another, each opening its own list, and the second threw away the Yes picked for the first, unsaid. While
-   something unsaved is picked (OILPICKED, said by the list at each draw) the newest waits in OILNEXT and opens when the
-   first is closed by its own buttons. Anything else that closes the list lets the waiting one go: its holiday's line is on
-   the bell all along. */
-export let OILPICKED = false
-export function setOilPicked(v: boolean) { OILPICKED = v }
-export let OILNEXT: Parameters<typeof setOilList>[0] = null
-export function offerOilList(v: NonNullable<Parameters<typeof setOilList>[0]>) { if (OILLIST && OILPICKED) OILNEXT = v; else setOilList(v) }
-export function nextOilList() { setOilList(OILNEXT) }
+export function setOilList(v: null | { from: string; to: string; name: string; fresh?: boolean; plain?: boolean; unit?: string; hold?: { di: number; role: string; who: string; plan?: string } }) { OILLIST = v ? { from: v.from, to: v.to || v.from, name: v.name || '', fresh: !!v.fresh, ...(v.plain ? { plain: true } : {}), ...(v.unit ? { unit: v.unit } : {}), ...(v.hold ? { hold: { di: v.hold.di, role: v.hold.role, who: v.hold.who, ...(v.hold.plan ? { plan: v.hold.plan } : {}) } } : {}) } : null }
 /* THE BOXES A REFUSED PRESS TURNED RED ([END-TIME-GUARD], his D2853 — ui/timegap-paint.ts): keyed by squadron, date and
    saved plan, each holding the time boxes that were missing at the press; a box leaves as its time is typed. His, in this
    browser, for as long as he is signed in (the plan's R4), cleared with the windows at the session's end. */
@@ -245,8 +235,6 @@ export const POPS_RESET: { name: string; reset: () => void }[] = [
   { name: 'SANSSET', reset: () => setSansSet(false) },
   { name: 'INPSET', reset: () => setInpSet(false) },
   { name: 'OILLIST', reset: () => setOilList(null) },
-  { name: 'OILPICKED', reset: () => setOilList(null) },   // both go with the list — one setter for the three
-  { name: 'OILNEXT', reset: () => setOilList(null) },
   { name: 'TIME_RED', reset: () => TIME_RED.clear() },
   { name: 'BELLLIST', reset: () => setBellList(false) },
   { name: 'BELLAT', reset: () => setBellList(false) },   // set and cleared with the flag above — one setter for the pair
