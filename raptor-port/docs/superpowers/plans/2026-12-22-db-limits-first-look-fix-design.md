@@ -19,6 +19,9 @@ hold, as the text says (`D:/raptor-work/513/host/redesign-*.txt`, `w3.txt`).
    unlisted server past the stop, which never saw them: 6 runs of 6. The stop sends every approved request itself, from Node; the browser needs no way out. So a first look's window is
    opened with a launch rule under which no server name resolves (`--host-resolver-rules=MAP * ~NOTFOUND`), only when `policy.prove`: `openProfile` in `limits-guard.mjs`, one more
    renewed entry. Every other window opens as today. In his two recorded sign-ins the extra server's page asked for nothing but its one post. Red test: that page, nothing arrives.
+   **Tried by the host (`D:/raptor-work/513/barrier/`, `leak2.txt`, `window3.txt`), six runs each:** with the way out open, 104 requests escaped on the code as built and 13 on the draft; with it
+   shut, none on either, the draft `DONE` 6 of 6; the first look's browser tests on the draft 38 of 38 with it shut. The rule also stops an address given by number and a proxy. The
+   control must escape: a first trial's did not (a cold connection is too slow), and proved nothing. Headless, on stand-ins.
 2. **What the wait is for (finding 3; Astra's first serious point, Opus S3).** The sentence "it still fails the run for any request that was sent and has no answer" is false, today and
    in the draft: Chrome's own report of an end clears it. The rule, settled by the stop and not by Chrome: in a first look's step the stop stops waiting for a request once it refused it unsent, once
    it holds the answer, **or once it has sent it to a listed sign-in server.** Such a request cannot touch the result: `DONE` rests on the exchange, whose every step needs its own answer,
