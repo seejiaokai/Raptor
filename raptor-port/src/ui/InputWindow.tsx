@@ -607,8 +607,8 @@ export function InputEditor() {
     }
     next = settled(next, pplNow, cur)
     /* (`lost` too: a start tapped on the day already saved is his, and no value differs. His dates are always named: where no
-       calendar is drawn the window's title says them — `when`, below) */
-    if (byHim && (hadHis || lost.size)) undoNoteReplaced(replacedSays([...lost], ppl.map(csOf), pplNow.map(csOf)))
+       calendar is drawn the window's title says them — `when`, below. The till-date tick only where it was on screen) */
+    if (byHim && (hadHis || lost.size)) undoNoteReplaced(replacedSays([...lost].filter(k => k !== 'till' || shows(k, draft, ppl)), ppl.map(csOf), pplNow.map(csOf)))
     base.current = cur
     if (next !== draft) setDraft(next)
     const wasClash = new Set(clash)
