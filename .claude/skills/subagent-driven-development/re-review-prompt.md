@@ -71,6 +71,11 @@ Subagent (general-purpose):
     specific doubt that no existing run answers — and then a focused test,
     never a package-wide suite.
 
+    [FINAL_REVIEW_ONLY: when this re-reviews the final review's fixes and you
+    are an Astra reader, run every test in the affected areas and name the file
+    and function for each finding (D4341). Otherwise the controller deletes this
+    paragraph.]
+
     ## Output Format
 
     Your final message is the report itself: begin directly with the first
@@ -106,6 +111,8 @@ Subagent (general-purpose):
 **Placeholders:**
 - `[MODEL]` — REQUIRED: reviewer model per SKILL.md Model Selection; a fresh
   reader, never the one that wrote the fix
+- `[FINAL_REVIEW_ONLY: …]` — keep that paragraph, without its label, only for an
+  Astra reader of the final review's fixes; delete it otherwise
 - `[BRIEF_FILE]` — the task brief file (same file the implementer worked from)
 - `[FINDINGS]` — the Critical/Important findings and spec gaps from the
   previous review, copied verbatim, one per bullet

@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: "Use when a job is big or its shape is unclear: a new feature, screen or behaviour whose design is not settled, or an ask that could mean different things. Explores user intent, requirements and design before implementation. A small, clear ask goes straight to building, with anything new the user will see still drawn and shown first."
+description: "Use when a job is big or its shape is unclear: a new feature, screen or behaviour whose design is not settled, or an ask that could mean different things. Explores user intent, requirements and design before implementation. A small, clear ask goes straight to building, with anything new or changed on screen still drawn and shown first."
 ---
 
 # Brainstorming Ideas Into Designs
@@ -45,7 +45,7 @@ For a job that needs a design approved first, create a task for each of these it
 digraph brainstorming {
     "Explore project context" [shape=box];
     "Big, or shape unclear?" [shape=diamond];
-    "Build it (anything new he will see is drawn and shown first)" [shape=doublecircle];
+    "Build it (anything new or changed on screen is drawn and shown first)" [shape=doublecircle];
     "Ask clarifying questions" [shape=box];
     "Propose 2-3 approaches" [shape=box];
     "Present design sections" [shape=box];
@@ -57,14 +57,14 @@ digraph brainstorming {
     "Invoke writing-plans skill" [shape=doublecircle];
 
     "Explore project context" -> "Big, or shape unclear?";
-    "Big, or shape unclear?" -> "Build it (anything new he will see is drawn and shown first)" [label="no"];
+    "Big, or shape unclear?" -> "Build it (anything new or changed on screen is drawn and shown first)" [label="no"];
     "Big, or shape unclear?" -> "Ask clarifying questions" [label="yes"];
     "Ask clarifying questions" -> "Propose 2-3 approaches";
     "Propose 2-3 approaches" -> "Present design sections";
     "Present design sections" -> "User approves design?";
     "User approves design?" -> "Present design sections" [label="no, revise"];
     "User approves design?" -> "Risk calls for a written spec and plan?" [label="yes"];
-    "Risk calls for a written spec and plan?" -> "Build it (anything new he will see is drawn and shown first)" [label="no"];
+    "Risk calls for a written spec and plan?" -> "Build it (anything new or changed on screen is drawn and shown first)" [label="no"];
     "Risk calls for a written spec and plan?" -> "Write design doc" [label="yes"];
     "Write design doc" -> "Spec self-review\n(fix inline)";
     "Spec self-review\n(fix inline)" -> "User reviews spec?";
@@ -158,7 +158,7 @@ A browser-based companion for showing mockups, diagrams, and visual options duri
 **Offering the companion (just-in-time):** Do NOT offer it upfront. Wait until a question would genuinely be clearer shown than told — a real mockup / layout / diagram question, not merely a UI *topic*. The first time that happens, offer it then, as its own message:
 > "This next part might be easier if I show you — I can put together mockups, diagrams, and comparisons in a browser tab as we go. It's still new and can be token-intensive. Want me to? I'll open it for you."
 
-**This offer MUST be its own message.** Only the offer — no clarifying question, summary, or other content. Wait for the user's response. If they accept, start the server with `--open` so their browser opens to the first screen automatically. If they decline, continue text-only and don't offer again unless they raise it. One exception: when the visual question IS the design section awaiting approval, "show me a picture first" can be one of that question's answers instead of a separate message.
+**This offer MUST be its own message.** Only the offer — no clarifying question, summary, or other content. Wait for the user's response. If they accept, start the server with `--open` so their browser opens to the first screen automatically. If they decline, go on without the companion and don't offer it again unless they raise it; a question or proposal about a screen still carries its marked picture, sent in the chat (D853). One exception: when the visual question IS the design section awaiting approval, "show me a picture first" can be one of that question's answers instead of a separate message.
 
 **Prefer drawing the options on the real running app** whenever it can be driven — and always when the companion cannot open a browser (a remote or phone session). Use a local or preview build with throwaway data, never production: load it, reach the real state by real actions, inject the proposed change into the page, screenshot it at the widths the app ships, and SEND the images. With no safe build to drive, rebuild the captured real markup and styles as an isolated mock instead. A hand-drawn comp is the last resort.
 - Build from the product's own components — its class names, cloned from an existing element of the same kind — not just its colour variables: borrowed colours alone read as a different product, and the reviewer ends up judging the noise.

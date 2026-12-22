@@ -73,7 +73,9 @@ digraph process {
     "Setup: worktree, ledger check, read plan, pre-flight review" [shape=box];
     "More tasks remain?" [shape=diamond];
     "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" [shape=box];
-    "Final findings? ONE fix dispatch, one scoped re-review; still open, new breakage or design wrong: the Fable step, then adjudicate residuals" [shape=box];
+    "Final findings? The task loop's rules: first fixes in ONE dispatch, the Fable step where due, scoped re-reviews, then adjudicate residuals" [shape=box];
+    "Load-bearing finding still open?" [shape=diamond];
+    "STOP: report to human partner before calling it ready" [shape=box];
     "Final review clean: delete this plan's workspace" [shape=box];
     "Ship by .claude/rules/shipping.md" [shape=box style=filled fillcolor=lightgreen];
 
@@ -110,8 +112,10 @@ digraph process {
     "Append completion to ledger, mark todo complete" -> "More tasks remain?";
     "More tasks remain?" -> "Dispatch implementer subagent (./implementer-prompt.md)" [label="yes"];
     "More tasks remain?" -> "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" [label="no"];
-    "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" -> "Final findings? ONE fix dispatch, one scoped re-review; still open, new breakage or design wrong: the Fable step, then adjudicate residuals";
-    "Final findings? ONE fix dispatch, one scoped re-review; still open, new breakage or design wrong: the Fable step, then adjudicate residuals" -> "Final review clean: delete this plan's workspace";
+    "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" -> "Final findings? The task loop's rules: first fixes in ONE dispatch, the Fable step where due, scoped re-reviews, then adjudicate residuals";
+    "Final findings? The task loop's rules: first fixes in ONE dispatch, the Fable step where due, scoped re-reviews, then adjudicate residuals" -> "Load-bearing finding still open?";
+    "Load-bearing finding still open?" -> "STOP: report to human partner before calling it ready" [label="yes"];
+    "Load-bearing finding still open?" -> "Final review clean: delete this plan's workspace" [label="no"];
     "Final review clean: delete this plan's workspace" -> "Ship by .claude/rules/shipping.md";
 }
 ```
@@ -136,8 +140,8 @@ a ledger file, not only in todos.
 - Check for this plan's ledger at `<workspace>/progress.md`. If its first
   line names your plan file, tasks with a `Task <N>: complete` line are DONE
   — do not re-dispatch them; resume at the first task without one. A task
-  whose last line is a fix round is mid-loop: resume the loop at the next
-  round. A ledger whose first line names a different plan file — or a stray
+  whose last line is a fix round is mid-loop: apply the
+  breaker, then the one-fix rule, to the marks on that line, and resume at the step they show is due. A ledger whose first line names a different plan file — or a stray
   ledger at the old flat path `.superpowers/sdd/progress.md` — is another
   plan's progress: leave it in place and start your own, fresh.
 - Create the ledger with its identity as the first line:
@@ -263,7 +267,7 @@ Implementer subagents report one of four statuses. Handle each appropriately:
 
 **DONE:** Check the implementer's test results. Follow the plan's review decision (D4054, D4082).
 
-- **No:** Read the report's RED and GREEN evidence (the command, the failing output before, the passing output after). If any is missing or a test fails, resume the implementer to finish it; never complete a task on the summary line alone. Once the tests pass, go to **5. Complete the task**.
+- **No:** Read the report's RED and GREEN evidence (the command, the failing output before, the passing output after). If any is missing or a test fails, resume the implementer to finish it, unless the task was to fix a fault and its test still shows that fault after the fix: then it goes to a fresh Fable, as in **4. The fix loop**; never complete a task on the summary line alone. Once the tests pass, go to **5. Complete the task**.
 - **Yes:** Generate the review package (`scripts/review-package PLAN_FILE BASE HEAD`, from this skill's directory). It prints the unique file path it wrote. BASE is the commit you recorded before dispatching the implementer — never `HEAD~1`, which silently drops all but the last commit of a multi-commit task. Dispatch the task reviewer with the printed path.
 
 **DONE_WITH_CONCERNS:** Read the concerns before proceeding. Address concerns about correctness or scope. Note observations (e.g., "this file is getting large"). If a concern names a requirement the implementer left undone ("beyond the brief — their call"), resume the implementer to finish and test it. Then follow **DONE** above. For a marked task, review the combined diff (D4054, D4082). An implementer whose measured value disagrees with a number in the brief reports it here; neither the code nor the test is bent to match silently. You settle it: check the measured value against the fixture, correct the brief and the plan, and ledger it — a number is yours to verify, never a question for your human partner.
@@ -484,25 +488,24 @@ idea" that arrived mid-build is a surfaced decision, not something the
 reviewer has to discover — the plan's review often priced that alternative
 already.
 
-If the final whole-branch review calls the design itself wrong, go straight to the
-Fable step below. For other findings, dispatch ONE fix subagent
-with the complete findings list — not one fixer per finding.
-Per-finding fixers each rebuild context and re-run suites; a real
-session's final-review fix wave cost more than all its tasks combined.
-Then run exactly one scoped re-review of the fix wave
+The final review's findings follow the task loop's rules, read with the ledger beside them (D4340):
+
+- **A design called wrong, or a fault that already had its one fix in a task,** goes
+  straight to a fresh Fable, and a fresh Opus builds the redesign. No patch first.
+- **Every other finding** gets its first fix in ONE dispatch with the complete list, not
+  one fixer per finding. Per-finding fixers each rebuild context and re-run suites; a
+  real session's final-review fix wave cost more than all its tasks combined.
+
+Each changed batch then gets a scoped re-review
 (`scripts/review-package PLAN_FILE FIX_BASE HEAD` over the fix range,
-[re-review-prompt.md](re-review-prompt.md)).
-If a finding is still open after that re-review, or the fix wave broke something
-Critical or Important, a fresh Fable gets both,
-finds the cause and redesigns, Opus builds it, and one more scoped re-review
-follows (D4340). Adjudicate what is left as in the task loop's breaker: park with
-rulings, or stop on load-bearing ones. There is no second round of patches —
-residual load-bearing findings surface to your human partner before
-the work is called ready.
+[re-review-prompt.md](re-review-prompt.md)). A finding still open goes to the Fable.
+New breakage is a new finding with one fix of its own. The breaker holds here too:
+adjudicate what is left, parking it with a ruling. A load-bearing finding is never
+parked: it goes to your human partner before the work is called ready.
 
 ## Finish
 
-When the final whole-branch review is clean and its fixes are merged,
+When the final whole-branch review is clean, or what is left is parked with a ruling, and its fixes are merged,
 delete this plan's workspace (`rm -rf <workspace>`) — the git history is
 the record now. Sibling directories belong to other plans; leave them
 alone.

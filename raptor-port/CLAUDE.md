@@ -36,7 +36,7 @@ that needs his choice undone, park the choice in the run's one list, carry on wi
 
 **The two instruments, both standing:** a per-feature behaviour register (one plain line per ruling, with its id) and `npm run rulecheck` (fails on a ruling no test names, outside the baseline) — run both; the rules-first sweep (`docs/superpowers/briefs/rules-first-red-team.md`) is the third standing review · full text: docs/guide-full.md §The two instruments
 
-**`/brainstorming` is for a big or unclear job** (D4390), and the risk test below still decides whether that job gets a written spec and plan: for a list of concrete asks, ask the questions, then build · full text: docs/guide-full.md §Brainstorming is the heavy path
+**`/brainstorming` is for a big or unclear job** (D4390), and the risk test below still decides whether that job gets a written spec and plan: for small, clear asks, ask the questions, then build · full text: docs/guide-full.md §Brainstorming is the heavy path
 
 **Match the process to the risk** (7 Aug 26, D4054): MEDIUM default (wide visual too): build, a reviewer, report, no spec or plan; LIGHT, cosmetics: build, gates; HEAVY only for silent faults (saved data, roles, engine, parity, perf): spec, plan, tests, final reviews; mid-build review and fix only after hard-to-undo steps; say why, time it, batch · full text: docs/guide-full.md §Match the process to the risk
 

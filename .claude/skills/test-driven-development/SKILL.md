@@ -331,7 +331,7 @@ Never fix bugs without a test.
 ## Final Rule
 
 ```
-Production code → test exists and failed first
+Production code → a test exists and was seen to fail without it
 Otherwise → not TDD
 ```
 

@@ -123,6 +123,10 @@ Subagent (general-purpose):
     you — your report is the test evidence. Then reply with the same short
     status contract as your first report.
 
+    If a fault you were sent to fix is still there after your fix (its test
+    still shows it), stop. Do not try a second fix. Report BLOCKED with what
+    you tried and what the evidence shows (D4340).
+
     ## Report Format
 
     Write your full report to [REPORT_FILE]:
