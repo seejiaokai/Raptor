@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-/* WHAT THE OIL LIST ANNOUNCES IS READ NOW, AND WHAT HE PICKED ON IT IS NEVER THROWN AWAY UNSAID (the read by seven of
-   22 Dec 26 — three seats). The list stays up while the page behind it works (D641): its holiday can be renamed, shortened
-   or undone there, and another holiday entered. D783: "<its name> is now a public holiday"; D782: the list holds every
-   input that needs an answer. */
+/* WHAT THE OIL LIST ANNOUNCES IS READ NOW (the read by seven of 22 Dec 26 — three seats). The list stays up while the page
+   behind it works (D641): its holiday can be renamed, shortened or undone there, and another holiday entered. D783: "<its
+   name> is now a public holiday"; D782: the list holds every input that needs an answer. A second holiday's list opens over the first at once, picks and all, as it always has
+   (D781, D783 (5): its maker is told at once); what the open one's picks should do then is the owner's to say
+   ([OIL-LIST-SECOND]). How the open list follows its holiday: msq-oil-list-follows-holiday.test.tsx. */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { PID, withThird } from '../test-support/msq-world'
 import { tid, app, doing, press, guardTeardown } from '../test-support/msq-guard-testkit'
@@ -86,18 +87,17 @@ describe('the holiday undone behind its list', () => {
 })
 
 describe('a second holiday entered while the first one’s list is open', () => {
-  it('with a pick on it, the list keeps its place; the second’s opens when it closes', async () => {
+  it('with a pick on it, the second’s list takes its place all the same: the first’s question waits on the bell, nothing picked and nothing saved', async () => {
     await doing(() => { file('Fri', 17); file('Mon', 20); ph(FRI, FRI, 'One') })
     await press(tid('odl-yes-' + live('Fri').iid))
     await doing(() => ph(MON, MON, 'Two'))
-    expect.soft(OILLIST?.from).toBe(FRI)
-    expect.soft(lit('Fri')).toBe('true')
-    await press(tid('odl-save'))
-    expect(live('Fri').oil).toEqual({ [FRI]: 1 })
     expect(OILLIST).toMatchObject({ from: MON, fresh: true })
     expect(lead()).toBe('Two is now a public holiday.')
-    await press(tid('odl-later'))
-    expect(OILLIST).toBeNull()
+    await press(tid('odl-yes-' + live('Mon').iid))
+    await press(tid('odl-save'))
+    expect([OILLIST, live('Fri').oil ?? null, live('Mon').oil]).toEqual([null, null, { [MON]: 1 }])
+    await doing(() => openNotice(noticesFor(PID.saber).find(n => noticeSpan(n)?.a === FRI)!))
+    expect(lit('Fri')).toBe('false')
   })
   it('with nothing picked, the second’s list comes up at once, as ever', async () => {
     await doing(() => { file('Fri', 17); file('Mon', 20); ph(FRI, FRI, 'One') })
@@ -105,13 +105,5 @@ describe('a second holiday entered while the first one’s list is open', () => 
     expect(OILLIST).toMatchObject({ from: MON, fresh: true })
     await press(tid('odl-later'))
     expect(OILLIST).toBeNull()
-  })
-  it('the second undone before the first closes: nothing opens for it', async () => {
-    await doing(() => { file('Fri', 17); file('Mon', 20); ph(FRI, FRI, 'One') })
-    await press(tid('odl-yes-' + live('Fri').iid))
-    await doing(() => ph(MON, MON, 'Two'))
-    await doing(() => globalUndoEngine().undo())
-    await press(tid('odl-later'))
-    expect([OILLIST, tid('win-oilday')]).toEqual([null, null])
   })
 })
