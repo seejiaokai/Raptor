@@ -354,6 +354,11 @@ jobs:
       - name: Walk trial checks
         working-directory: raptor-port
         run: node --test scripts/ci/walk-trial.test.mjs scripts/ci/walk-send.test.mjs scripts/ci/desktop-only.test.mjs
+      # the chosen-tests send ([TESTS-SEND], tests-send.yml): the snapshot leaves the checkout alone, only test files pass
+      # the form, and a file with no result is never a pass (seconds)
+      - name: Chosen tests send
+        working-directory: raptor-port
+        run: node --test scripts/ci/tests-send.test.mjs
       - name: PC bookings and push guard
         working-directory: raptor-port
         run: node --test scripts/pc-fixes.test.mjs ../.claude/hooks/push-guard.test.mjs

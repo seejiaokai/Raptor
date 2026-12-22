@@ -178,7 +178,14 @@ lands on the short form, which names the section here. The rulings behind each l
   a unit file or install stops with "Retry the command." Run it again. A build continues uncounted (D4030).
   Use the install commands here even without hooks.
 - **Heavy checks go to GitHub first.** The full unit suite, several test files together, Tracker smoke, speed check
-  and probes need the PC to themselves. For a needed local run use
+  and probes need the PC to themselves. The full set runs on GitHub with the pull request.
+  **Several unit test files, saved or not:** in the background, from `raptor-port/`,
+  `node scripts/ci/tests-send.mjs --chat <n> --files "<src/a.test.ts src/b.test.tsx>"` ([TESTS-SEND]). It sends a copy of
+  this checkout as it stands, unsaved work too, on a spare public branch, and does not touch the checkout. So nothing private may sit
+  in a tracked file or a new code file under `src/` or `scripts/`. `--name "<text>"` runs only the tests so named. A
+  before-and-after proof is two sends. Read the exit code: 0 all passed; 1 a test failed, each named; 2 a wrong command;
+  3 three sends are out, so wait or use the PC; 4 no result, so use the PC; 5 small enough for the PC. A test about
+  Windows itself stays on the PC. A send never replaces the pull request's own run. For a needed local run use
   `node scripts/gatelock.mjs exec "<branch> — <what>" -- <command>` (D976). `run` runs the whole gate set.
   They take the old lock, blocking new starts, then wait for all browsers and light jobs to finish. They keep
   the lock while their child is still running. Builds and browsers inside that command are part of its hold.
