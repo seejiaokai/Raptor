@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest'
 import { ACCT, PID, moveMan, on, signInAs, useMsqWorld } from '../test-support/msq-world'
-import { PEOPLE, sansAheadDate, sansOn } from '../engine/people'
+import { sansNoneWhy } from '../engine/avail'
+import { PEOPLE, sansAheadDate, sansAheadFrom, sansOn } from '../engine/people'
 import { rosterOf, crewOf, setWithUs } from '../engine/roster'
 import { INPUTS } from '../engine/inputs'
 import { UNIT } from '../engine/unitview'
@@ -118,6 +119,9 @@ function compareViews(moved: boolean, named: boolean) {
   expect([UNIT, worldUnit()]).toEqual(['u149', 'u142'])
   expect(sansAheadDate(PEOPLE[id])).toBe(moved ? fri : null)
   expect.soft(sansOn(id, sat)).toBe(!moved)
+  // D2338. The words of a SANS day read his own squadron's posting too, whichever war is loaded.
+  expect.soft(sansAheadFrom(PEOPLE[id], sat)).toBe(moved ? null : fri)
+  expect.soft(sansNoneWhy(PEOPLE[id], sat)).toBe(moved ? 'SANS — no availability filed for today' : 'SANS from Fri 17 Jul: no availability filed')
   expect.soft(crowd()).toEqual(home)
   expect.soft(JSON.stringify(SCHED.orig[5])).toBe(issued)
   expect.soft(dayPendingItems(5)).toEqual([])

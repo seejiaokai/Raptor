@@ -28,7 +28,8 @@
    trailing children of the same `.week` container their own live-day diff
    loop never touches, so a one-day edit still rewrites only that day's node. */
 import { rowPeopleDrawn, inputRowSeveral } from '../engine/grouprows'
-import { PEOPLE, whoId, QCHIP, QCLASS, sansSig } from '../engine/people'
+import { PEOPLE, whoId, QCHIP, QCLASS, sansOn, sansSig } from '../engine/people'
+import { rosterOf } from '../engine/roster'
 import { dayIso } from '../engine/verid'
 import { noteText } from '../engine/note'
 import { isStandalone, saFlies, saAnyFlies, mColor, dayCount, CURWEEK } from '../engine/waves'
@@ -41,6 +42,7 @@ import { weekBundle } from '../engine/weeks-data'
 import { stashDays, stashGenOf } from '../engine/weekstash'
 import { shiftWeek } from './weeknav'
 import { esc } from '../state/view'
+import { units } from '../state/units'   // after state/view: loaded first, the state files start in the wrong order
 import { fmtT, storesView, rowCls, cxTag, flagTag, fyiTag, plCols, areaText, atimeText, lCell, saRoleText, rowKindTag, onCommon, commonOrder, WEEK_TIME_HEAD, SA_TIME_HEAD } from './html'
 import { fltNoLen, fltNoLenMsg } from '../engine/validate'
 import { hideKey } from '../engine/warnhide'
@@ -316,6 +318,19 @@ export function peekKey(): string {
        previewed day's pucks — a preview already drawn kept the old pucks until the week was reloaded (Astra's scenario
        design of 22 Nov 26, candidate C) */
     + '|' + sansSig()
+    /* …and who is SANS on each day shown (D2313, D2136): sansSig asks with no day, which answers for the LOADED Leave
+       War's own men, while each puck asks with its day, which answers for the man's own squadron that day. So a 149 man's
+       SANS posting, saved with 142's war loaded here, changed the day and not the key, and his old puck was kept
+       ([MSQ-FAULTS-486], the first read's row 21, 22 Dec 26) */
+    + '|' + sansDaysSig(shiftWeek(CURWEEK, 1))
+}
+/* who is SANS on each day of a week, Mon to Sun: what its pucks read, as one string. Every squadron's roster of the day,
+   not the viewed one's alone — a row can name a man of another squadron, and his puck is drawn there too */
+function sansDaysSig(wk: any): string {
+  return [0, 1, 2, 3, 4, 5, 6].map(i => {
+    const iso = dayIso(String(wk), i)
+    return units().map(u => rosterOf(u.id, iso).filter(id => sansOn(id, iso)).join(',')).join(';')
+  }).join('/')
 }
 export function peekWeekHTML(): string {
   const key = peekKey()
