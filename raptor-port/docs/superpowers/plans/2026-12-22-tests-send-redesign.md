@@ -1,5 +1,7 @@
 # Chosen tests on GitHub ([TESTS-SEND]): the design, 22 Dec 26
 
+By a fresh Opus in Fable's place, on his word (D4369, a one-off beside D4340).
+
 **Checked:** git 2.55 on throwaway repositories on this PC; the pinned vitest 4.1.10 on a throwaway project; GitHub's records of both real sends and of 60 `deploy.yml` runs; the Opus reader's 37 breaks, run again (22 survive).
 **Not checked:** a send that finishes; `gh run download -n` (its help text only).
 

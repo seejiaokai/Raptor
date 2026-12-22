@@ -634,3 +634,28 @@ The PC reminder, deployment check and file-map descriptions otherwise agree. No 
 **Rulings:** None this session.
 
 **Not checked:** Four supplied checks involving pushes were excluded. No live GitHub activity, cancellation or deletion. The reported real sends were supplied evidence. Guard trial count unavailable in this export.
+
+The redesign between the two reads was a fresh Opus's, on his word (D4369).
+
+## The narrow read of the last fixes — a fresh Astra (GPT-6.3 Astra, medium), at 275e71419f
+
+**Three fixes still have problems.** I reproduced the following with in-memory tests.
+
+| Fix | Verdict | Evidence |
+|---|---|---|
+| Refused push explains why | **Fixed** | The refusal appears before NO RESULT 4. |
+| Failed set removes its 19 MB copy | **Fixed** | FAILED 3 retains the report and removes the copy. |
+| Old report never counts | **Still broken** | Supply an old failing report, then make reading the commit message fail. The old report survives and produces FAILED 3. Expected NO RESULT 4. |
+| Protect someone else's branch | **Still broken** | Amend an hour-old send with new work while retaining its original message. The tool requests deletion of the amended branch. Expected no deletion. |
+| Name skipped tests | **Still broken** | Return one failed and one skipped test together. Only the failure is named. Passing sets correctly name skips. |
+
+**Two further findings**
+
+- **The tool's own test can delete a real local report.** Put an existing report in the checkout and simulate a successful reading of the chosen files. The simulated test command still deletes the real report. Expected unchanged contents.
+- **Someone else's rerun can be stopped.** Simulate a second attempt of the same GitHub run remaining queued for 15 minutes. The sender requests cancellation. Expected no cancellation of that second attempt.
+
+I found no further false PASSED or private-text publication issue.
+
+**Rulings:** None.
+
+**Not checked:** Live GitHub behaviour or the full test suite. No files changed, network contacted or helpers started.
