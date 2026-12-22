@@ -9,6 +9,7 @@ import { moveMan, signInAs, useMsqWorld } from '../test-support/msq-world'
 import { ELOG, elogClear, elogFlush, elogLoad, rowTouches, type ELogRow } from '../engine/editlog'
 import { store } from '../engine/hooks'
 import { INPUTS, holds, idsOf, remarksTyped, tillShown } from '../engine/inputs'
+import { codeInWords } from '../leavewar/engine/codes'
 import { stashDrop } from '../engine/weekstash'
 import { leaveInputsAt, rowDocIds } from '../leavewar/sync'
 import { changeAbsenceById, clearCells, movableRecords, moveRecords, placeApproved, recordsAt, setBidState, setBidStates, setCell, type ReqWords } from '../leavewar/state/store'
@@ -57,6 +58,27 @@ function difference(before: Held, after: Held, to: (day: string) => string = d =
   }
   return [...out].sort()
 }
+/* A WAITING BID'S DOCUMENTS ARE TOLD AS A LEAVE'S ARE (D3247): what each half-day's bid held before the press, against what
+   stands on that half now, bid or leave, of whatever kind. A refused bid replaced by new leave is not (D4098): one that is
+   gone counts only where the press approved it (`approves`). A Move changes no file, so it owes a bid nothing. */
+type Stand = { kind: string; documents: string; files: string; id: string; refused: boolean }
+function standing(bidsAlone: boolean): Map<string, Stand> {
+  const out = new Map<string, Stand>()
+  const put = (date: string, h: string, kind: string, r: any, id: string, refused: boolean) => { const w = words(r); out.set(`${date}|${h}`, { kind, documents: w.documents, files: w.files, id, refused }) }
+  for (const date of WINDOW) {
+    for (const r of recordsAt(P, date)) if (r.kind === 'request') for (const h of halvesOfCode(r.code)) put(date, h, codeInWords(r.code), { type: 'LL', docIds: r.docIds }, r.id, r.state === 'refused')
+    if (!bidsAlone) for (const r of leaveInputsAt(P, date)) for (const h of r.allday ? ['am', 'pm'] : [String(r.half)]) put(date, h, String(r.type), r, String(r.iid), false)
+  }
+  return out
+}
+const owedToBids = (were: Map<string, Stand>, approves = false): string[] => {
+  const now = standing(false)
+  return [...were].flatMap(([k, b]) => {
+    const a = now.get(k)
+    return a && a.files !== b.files && (!b.refused || a.id === b.id || approves) ? [[a.kind, k.slice(0, 10), 'documents', b.documents, a.documents].join(' | ')] : []
+  })
+}
+const every = (...xs: string[][]) => [...new Set(xs.flat())].sort()
 /* the history emptied, the saved lines too: a reload in `check` reads them back */
 const wipe = () => { elogFlush(); for (const k of store.keys('elog:')) store.set(k, null); elogClear() }
 const WORDY = / · (remarks|till date|documents)$/
@@ -65,7 +87,8 @@ const lines = (): ELogRow[] => { elogFlush(); return ELOG.rows.filter(r => !r.rv
 const told = (rows: readonly ELogRow[] = lines()): string[] => rows.flatMap(r => {
   const f = WORDY.exec(r.lbl)![1]!
   expect(r.sub).toBe(P)
-  return WINDOW.filter(d => rowTouches(r, d)).map(d => [r.itype, d, f, r.from, r.to].join(' | '))
+  const kind = /^Leave War · Ranger · (.+?) \d+ Jul/.exec(r.lbl)?.[1] ?? r.itype
+  return WINDOW.filter(d => rowTouches(r, d)).map(d => [kind, d, f, r.from, r.to].join(' | '))
 }).sort()
 const shape = (r: ELogRow) => [r.lbl, r.from, r.to, r.date, r.end, r.days, r.iid, r.iids, r.u]
 const decisions = () => ELOG.rows.filter(r => !r.rv && / (approved on the Leave War|approval taken back|deleted on the Leave War|moved on the Leave War) /.test(r.lbl))
@@ -73,10 +96,10 @@ const decisions = () => ELOG.rows.filter(r => !r.rv && / (approved on the Leave 
 /** run one press and hold its history to what the stored leave says; `n`: how many word lines, where the case fixes it */
 function check(press: () => unknown, opt: { to?: (d: string) => string; n?: number; undo?: boolean } = {}): string[] {
   seen.clear()
-  const before = heldNow()
+  const before = heldNow(), bids = opt.to ? new Map<string, Stand>() : standing(true)
   wipe()
   press()
-  const want = difference(before, heldNow(true), opt.to)
+  const want = every(difference(before, heldNow(true), opt.to), owedToBids(bids))
   expect(told()).toEqual(want)
   if (opt.n !== undefined) expect(lines().map(r => `${r.lbl}: ${r.from} → ${r.to}`)).toHaveLength(opt.n)
   /* a line opens something that is there, where anything is */
@@ -377,7 +400,7 @@ describe('an input handed over, and leave of set hours', () => {
     expect(ELOG.rows.filter(x => WORDY.test(x.lbl)).map(x => x.sub)).toEqual(['dusk'])
     expect(idsOf(INPUTS.find(x => x.iid === r.iid) as any)).toEqual(['dusk'])
   })
-  it.each([['with a file added', ['z']], ['with nothing typed', []]])('two leaves of set hours in one morning refused together, %s: neither remark is told as the other’s', (_what, docs) => {
+  it.each([['with a file added', ['z']], ['with nothing typed', []]])('two leaves of set hours in one morning refused together, %s: the remark the one bid dropped is told, the one it kept is not', (_what, docs) => {
     signInAs('saber')
     place([20], '*LL', { remarks: 'Dentist' })
     const id = leaveInputsAt(P, D(20))[0]!.iid
@@ -388,7 +411,9 @@ describe('an input handed over, and leave of set hours', () => {
     })).toBe(true)
     wipe()
     decide([20], 'refused', typed('', undefined, [...docs]))()
-    expect(said().filter(x => x[0] === 'remarks')).toEqual([])
+    /* (it once said nothing, the pair being a guess; the refusal itself says which bid now stands for each — D263) */
+    expect(recordsAt(P, D(20)).filter(r => r.kind === 'request').map(r => (r as any).remarks)).toEqual(['Bank'])
+    expect(said().filter(x => x[0] === 'remarks')).toEqual([['remarks', 'Dentist', 'Bank']])
   })
   it('two meetings of one man with the same remark, changed in one save: a line each', () => {
     signInAs('saber')
@@ -414,7 +439,7 @@ it.each([1, 2])('two weeks of presses drawn by lot (%i): every one tells the dif
     const by = pick([1, 2, 3, -1, -2])
     const kind = pick(['bid', 'bid', 'place', 'approve', 'approve', 'approve', 'refuse', 'refuse', 'back', 'delete', 'words', 'move'])
     seen.clear()
-    const before = heldNow()
+    const before = heldNow(), bids = kind === 'move' ? new Map<string, Stand>() : standing(true)
     wipe()
     const cells = at(...days)
     const act = { type: 'lw.decide', cells, words: w, order: 'words first', did: (o: { decided: number }) => o.decided > 0 } as const
@@ -431,7 +456,7 @@ it.each([1, 2])('two weeks of presses drawn by lot (%i): every one tells the dif
       if (!whole || moveRecords(recs, by) !== 'moved') continue
       to = d => (gone.has(d) ? D(+d.slice(8) + by) : d)
     }
-    const want = difference(before, heldNow(true), to)
+    const want = every(difference(before, heldNow(true), to), owedToBids(bids, kind === 'approve'))
     expect({ i, kind, code, days, w, told: told() }).toEqual({ i, kind, code, days, w, told: want })
     if (want.length) went++
   }

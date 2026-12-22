@@ -54,7 +54,7 @@ import { contribsOfInput, warLines as inputPeople, warVisible, type WarInput } f
 import { addedLeaveHours, replacedRefusals, type WarRec } from '../leavewar/engine/warrecs'
 import { codeInWords } from '../leavewar/engine/codes'
 import { portionOf, winsOf, type Win } from '../leavewar/engine/dayview'
-import { movedIn } from '../leavewar/state/moved'
+import { becameIn, bidRef, inputRef, movedIn } from '../leavewar/state/moved'
 
 /* ---- the reason a door hands in (inside its command) ---- */
 const REASONS = new Map<string, string>()
@@ -491,24 +491,11 @@ function halvesOf(inp: WarInput | undefined, man: string): Set<string> {
       if (portion !== 'am') halves.add(`${date}|pm`)
     }
   }
-  /* Keep the whole span when the war cannot read a half from the record. */
-  if (!halves.size) {
-    const span = spanOf(inp)
-    if (span) for (let d = span.date; d <= span.end; d = nextIso(d)) {
-      halves.add(`${d}|am`)
-      halves.add(`${d}|pm`)
-    }
-  }
   return halves
 }
 
-/* ---- WHAT AN INPUT SAYS: ITS REMARK, ITS TILL DATE, ITS DOCUMENTS (D263) ----
-   ONE RULE FOR EVERY DOOR: each half-day an input held before the command is asked where it stands now, and the old value
-   is told on exactly the days that held it. A record is only what carries the words: a join takes two into one, a refusal
-   or a cut makes one into several or into a bid, and each time the lines followed the record they named days that never
-   held the words, or nothing (round 15, four times). So nothing here pairs records, and no door has a case of its own.
-   A man's days of one kind of absence with one old value, going the same way, are one line, whichever records held them;
-   any other input's line is its own. */
+/* ---- WHAT AN ABSENCE SAYS: ITS REMARK, ITS TILL DATE, ITS DOCUMENTS (D263) ----
+   One subject for every door: a man's run of days, and what it says. A record only carries the words. */
 type Said = { type?: unknown; remarks?: unknown; till?: unknown; docIds?: unknown; docId?: unknown }
 const docSet = (r: Said) => [...new Set(rowDocIds(r))].sort()
 const WORDS: ReadonlyArray<{ name: string; turned: (b: Said, a: Said) => boolean; read: (r: Said) => string }> = [
@@ -520,98 +507,106 @@ const WORDS: ReadonlyArray<{ name: string; turned: (b: Said, a: Said) => boolean
   /* which files, never their order: a leave joined to another keeps the other's order */
   { name: 'documents', turned: (b, a) => !same(docSet(b), docSet(a)), read: r => docsWords(docSet(r).length) },
 ]
-const HALVES = (code: string): string[] => (code.startsWith('*') ? ['am'] : code.endsWith('*') ? ['pm'] : ['am', 'pm'])
+/* A waiting request's DOCUMENTS are told as a leave's are (his D3247). Its remark and its till tick wait for his answer (the
+   plan of 23 Dec 26, Q2): the one switch. A line that starts from a LEAVE tells all three, whatever it became. */
+const BID_TELLS_REMARK_AND_TICK = false
 
-/* WHO CAME TO EACH HALF-DAY IN THIS COMMAND, by man, kind, day and half: an absence that did not hold it before, or a
-   request that was not there. Absences alone (leave, a medical, a course, an overseas duty): a man has one of a kind at a
-   time, so whatever holds the half now is that absence still. Two meetings may share a morning, so a commitment is only
-   ever followed by its own record. */
-function newcomersOf(env: CommitEnvelope): Map<string, any[]> {
-  const came = new Map<string, any[]>()
-  const put = (man: string, type: unknown, half: string, r: any) => { const k = `${man}|${type}|${half}`; came.set(k, [...(came.get(k) ?? []), r]) }
+/* ONE RECORD THAT HOLDS A MAN'S DAYS, as it was before the command or is after it: an input (`inp`), or a request on the war
+   (its one day, `pid`, `code`). Days are one run. */
+type Held = { ref: string; run: Run; says: Said; inp: any | null; pid: string; code: string }
+const heldInput = (id: unknown, r: any): Held | null => {
+  const run = runOf(spanOf(r))
+  return run && { ref: inputRef(id), run, says: r, inp: r, pid: '', code: '' }
+}
+const heldBid = (pid: string, date: string, r: any): Held => ({
+  ref: bidRef(r.id), run: [date, date], pid, code: String(r.code || ''), inp: null,
+  says: { type: String(r.code || '').replace(/[*]/g, ''), remarks: r.remarks, till: r.till, docIds: r.docIds },
+})
+const requestsIn = (list: unknown): any[] => (Array.isArray(list) ? list.filter((r: any) => r && r.kind === 'request') : [])
+/* the days two lists of runs share, and what is left of one without the other */
+const shared = (rs: readonly Run[], x: Run): Run[] => rs.flatMap((r): Run[] => {
+  const a = r[0] > x[0] ? r[0] : x[0], b = r[1] < x[1] ? r[1] : x[1]
+  return a <= b ? [[a, b]] : []
+})
+const without = (rs: readonly Run[], x: Run): Run[] => rs.flatMap((r): Run[] => x[1] < r[0] || x[0] > r[1] ? [r] : [
+  ...(r[0] < x[0] ? [[r[0], prevIso(x[0])] as const] : []), ...(x[1] < r[1] ? [[nextIso(x[1]), r[1]] as const] : []),
+])
+
+type WordLine = { was: Held; now: Held; name: string; from: string; to: string; runs: Run[]; ids: Map<string, string> }
+/* EACH OLD PART IS ASKED WHAT STANDS FOR IT NOW, and its old words are told against that part's new ones, on the days the old
+   part had. Two answers and no other: the same record, where it still holds his days; and what the body that re-filed it said
+   it became (leavewar/state/moved.ts). Nothing is followed by its hours, its half or its kind: round 15 did, four times over,
+   and told remarks nobody had changed. A part re-filed without a word is not compared at all: its coming and going have lines
+   of their own, and those are true. */
+function wordLines(env: CommitEnvelope): void {
+  const before: Held[] = [], after = new Map<string, Held>()
   for (const c of env.changes) {
-    if (c.collection === 'inputs' && c.id !== '__order' && c.after) {
-      const b: any = c.before, a: any = c.after
-      if (!warVisible(a.type)) continue
-      for (const man of idsOf(a).map(String)) {
-        const had = b && holds(b, man) ? halvesOf(b, man) : null
-        for (const h of halvesOf(a, man)) if (!had?.has(h)) put(man, a.type, h, a)
-      }
+    if (c.collection === 'inputs' && c.id !== '__order') {
+      const b = heldInput(c.id, c.before), a = heldInput(c.id, c.after)
+      if (b) before.push(b)
+      if (a) after.set(a.ref, a)
     } else if (c.collection === 'lw.cell') {
       const { date, pid } = cellParts(String(c.id))
-      const had = new Set((Array.isArray(c.before) ? c.before : []).map((r: any) => r.id))
-      for (const r of Array.isArray(c.after) ? c.after : []) {
-        if (r.kind !== 'request' || had.has(r.id)) continue
-        const type = String(r.code).replace(/\*/g, '')
-        for (const h of HALVES(String(r.code))) put(pid, type, `${date}|${h}`, { type, remarks: r.remarks, till: r.till, docIds: r.docIds })
+      for (const r of requestsIn(c.before)) before.push(heldBid(pid, date, r))
+      for (const r of requestsIn(c.after)) { const a = heldBid(pid, date, r); after.set(a.ref, a) }
+    }
+  }
+  const moves = movedIn(env)
+  const his = (x: Held, man: string) => (x.inp ? holds(x.inp, man) : x.pid === man)
+  const lines = new Map<string, WordLine>()
+
+  const tell = (was: Held, now: Held, runs: readonly Run[]) => {
+    for (const w of WORDS) {
+      if (!was.inp && w.name !== 'documents' && !BID_TELLS_REMARK_AND_TICK) continue
+      if (!w.turned(was.says, now.says)) continue
+      const from = w.read(was.says), to = w.read(now.says), inp = now.inp ?? was.inp
+      const sub = inp ? String(leadOf(inp) ?? '') : was.pid
+      /* one man's days of one kind of absence, changed the same way, are one line whichever records held them; any other
+         input's line is its own (two meetings of one morning) */
+      const which = !inp ? `bid ${now.code}` : warVisible(inp.type) ? `${whoOf(inp)} ${inpLabel(inp)}` : now.ref
+      const key = JSON.stringify([which, sub, w.name, from, to])
+      let l = lines.get(key)
+      if (!l) lines.set(key, l = { was, now, name: w.name, from, to, runs: [], ids: new Map() })
+      l.runs.push(...runs)
+      /* the inputs it names hold his days after the press; the one that held them before, only if it is gone or his still */
+      const first = runs.map(r => r[0]).sort()[0]!
+      const gone = was.inp && !after.has(was.ref)
+      for (const x of [now, ...(gone || (was.inp && holds(after.get(was.ref)!.inp, sub)) ? [was] : [])]) {
+        const id = x.inp && x.ref.slice(2)
+        if (id && !(l.ids.get(id)! <= first)) l.ids.set(id, first)
       }
     }
   }
-  return came
-}
-type WordLine = { head: string; sub: string; type: string; name: string; from: string; to: string; runs: Run[]; ids: Set<string>; b: any; a: any }
-function wordLines(env: CommitEnvelope): void {
-  let came: Map<string, any[]> | null = null
-  let moved: Map<string, string> | null = null
-  const lines: WordLine[] = []
-  const alive = new Set<string>()
-  const held = new Map<string, any[]>()
-  const holders = (man: string, type: unknown, h: string): any[] => {
-    if (!held.size) for (const c of env.changes) if (c.collection === 'inputs' && c.id !== '__order' && c.before && warVisible((c.before as any).type))
-      for (const m of idsOf(c.before as any).map(String)) for (const x of halvesOf(c.before as any, m)) { const k = `${m}|${(c.before as any).type}|${x}`; held.set(k, [...(held.get(k) ?? []), c.before]) }
-    return held.get(`${man}|${type}|${h}`) ?? []
-  }
-  const saysTheSame = (b: any, x: any) => !WORDS.some(w => w.turned(b, x))
-  for (const c of env.changes) {
-    if (c.collection !== 'inputs' || c.id === '__order') continue
-    if (c.after) alive.add(String(c.id))
-    const b: any = c.before, a: any = c.after, span = spanOf(b)
-    if (!b || !span) continue
-    /* `x`: what now stands where `b` stood on these days — an input, or a request (which has no id of an input's) */
-    const tell = (x: any, runs: readonly Run[], rivals: ReadonlySet<any> = new Set()) => {
-      const now = x.iid ? x : null, r = now ?? b
-      const head = `${whoOf(r)} · ${inpLabel(r)}`
-      const about = lineAbout(String(c.id), b, now), sub = String(about.sub ?? '')
-      const ids = [String(c.id), ...(now ? [String(now.iid)] : [])]
-      for (const w of WORDS) {
-        if (!w.turned(b, x) || [...rivals].some(o => !w.turned(o, x))) continue
-        const from = w.read(b), to = w.read(x)
-        let l = lines.find(y => y.head === head && y.name === w.name && y.from === from && y.to === to && y.sub === sub && (ids.some(i => y.ids.has(i)) || (warVisible(r.type) && y.type === String(r.type))))
-        if (!l) { l = { head, sub, type: String(r.type), name: w.name, from, to, runs: [], ids: new Set(), b, a: now }; lines.push(l) }
-        l.runs.push(...runs)
-        for (const i of ids) l.ids.add(i)
+
+  for (const was of before) {
+    const men = was.inp ? idsOf(was.inp).map(String) : [was.pid]
+    const same = after.get(was.ref)
+    const next = becameIn(env, was.ref, r => after.has(r)).map(r => after.get(r)!)
+    if (!same && !next.length) continue
+    for (const man of men.length ? men : ['']) {
+      /* (an input handed to another man is the same input, told of him who holds it now) */
+      const still = same && (his(same, man) || !men.some(m => his(same, m))) ? same : null
+      const pieces = next.filter(x => his(x, man))
+      let left: Run[] = [was.run]
+      const take = (x: Held, rs: readonly Run[]) => { if (rs.length) tell(was, x, rs); for (const r of rs) left = without(left, r) }
+      /* a Move says where each day went: told on the day it left, of the record that holds the day it landed on */
+      for (const m of moves) if (was.inp && m.personId === man && m.type === String(was.inp.type)) {
+        const x = [...pieces, ...(still ? [still] : [])].find(y => y.inp && y.run[0] <= m.to && m.to <= y.run[1])
+        if (x) take(x, shared(left, [m.from, m.from]))
       }
+      if (still) take(still, shared(left, still.run))
+      for (const x of pieces) take(x, shared(left, x.run))
+      /* its days changed and nothing in their place: the same record, wherever it is now */
+      if (still) take(still, left)
     }
-    /* the everyday case, and the cheap one: the same input, on the same days, for the same people */
-    const where = (r: any) => [idsOf(r).map(String).sort(), spanOf(r), timeWords(r)]
-    if (a && same(where(a), where(b))) { if (!saysTheSame(b, a)) tell(a, [[span.date, span.end]]); continue }
-    came ??= newcomersOf(env)
-    moved ??= new Map(movedIn(env).flatMap(m => HALVES(m.code).map(h => [`${m.personId}|${m.type}|${m.from}|${h}`, m.to] as const)))
-    const heirs = new Map<any, Set<string>>(), rivals = new Map<any, Set<any>>()
-    for (const man of idsOf(b).map(String)) {
-      /* (an input of one handed to another man is the same input, told of him who holds it now) */
-      const his = !a ? null : holds(a, man) ? man : idsOf(b).some(p => holds(a, String(p))) ? null : String(leadOf(a))
-      const still = his == null ? null : halvesOf(a, his)
-      for (const h of halvesOf(b, man)) {
-        const [date, half] = h.split('|') as [string, string]
-        /* a Move says where the day went; else the input itself if it still holds the half; else what came to it; else, its
-           days changed and nothing in its place, the input wherever it is now. Nothing: the day was deleted */
-        const to = moved.get(`${man}|${b.type}|${h}`)
-        const here = to == null && still?.has(h) ? [a] : came.get(`${man}|${b.type}|${to ?? date}|${half}`) ?? []
-        const x = here.find(y => saysTheSame(b, y)) ?? here[0] ?? (his == null ? null : a)
-        if (!x) continue
-        if (x !== a) { const rs = rivals.get(x) ?? new Set<any>(); for (const o of holders(man, b.type, h)) if (o !== b) rs.add(o); rivals.set(x, rs) }
-        const days = heirs.get(x) ?? new Set<string>()
-        days.add(date)
-        heirs.set(x, days)
-      }
-    }
-    for (const [x, days] of heirs) if (!saysTheSame(b, x)) tell(x, dayRuns(days), rivals.get(x))
   }
-  for (const l of lines) {
-    const ids = [...l.ids].sort((p, q) => +alive.has(q) - +alive.has(p))
-    const at = { ...lineAbout(ids[0]!, l.b, l.a), iids: ids, ...daysAt(joinRuns(l.runs)), from: l.from, to: l.to }
-    tellDays(on => `${l.head} ${runsText(on)} · ${l.name}`, at, namedOf(l.a ?? l.b).map((e: any) => String(e.p)))
+
+  for (const l of lines.values()) {
+    const inp = l.now.inp ?? l.was.inp, days = daysAt(joinRuns(l.runs)), words = { from: l.from, to: l.to }
+    if (!inp) { tellDays(on => `Leave War · ${cs(l.was.pid)} · ${codeWords(l.now.code)} ${runsText(on)} · ${l.name}`, { sect: 'abs', sub: l.was.pid, ...days, ...words }); continue }
+    /* those there now first, then by their first day */
+    const ids = [...l.ids].sort((p, q) => +after.has(inputRef(q[0])) - +after.has(inputRef(p[0])) || (p[1] < q[1] ? -1 : 1)).map(([id]) => id)
+    tellDays(on => `${whoOf(inp)} · ${inpLabel(inp)} ${runsText(on)} · ${l.name}`, { ...lineAbout(ids[0]!, l.was.inp, l.now.inp), iids: ids, ...days, ...words }, namedOf(inp).map((e: any) => String(e.p)))
   }
 }
 

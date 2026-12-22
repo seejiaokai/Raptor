@@ -38,6 +38,7 @@ import { elogFlush, elogLoad, setElogDefer, setElogDoor, elogAdoptHeld, elogStep
 import { changesLoad } from './changes'
 import { noticeSeenLoad } from './noticeseen'
 import { registerChangeLines, elogStepNow } from './changelines'
+import { inputRef, noteBecame } from '../leavewar/state/moved'
 import { markDeletion, resetSched, SCHED, dayApproved, protectedWeek, amFormatOf, lockedWeekNote } from '../engine/publish'
 import { inputProtected, protectedDates } from '../engine/quarantine'
 import { stashPut, stashGet, stashHas, setPreservedBlob, clearPreservedBlob, isPreservedWeek, preservedBlob } from '../engine/weekstash'
@@ -1710,6 +1711,7 @@ export function wireStore() {
   HOOKS.elogOwnUnit = () => elogOwnUnit(activeEnvelope()?.actor ?? deriveActor())
   /* …and the step a line belongs to, so an Undo's line can name the lines it took back ([DRAFT-COUNT-AFTER-UNDO]) */
   HOOKS.elogStep = elogStepNow
+  HOOKS.became = (from, to) => noteBecame(inputRef(from), inputRef(to))
   setElogWriteGuard((key, v) => elogWriteProblem(activeEnvelope()?.actor ?? deriveActor(), key, v))
   /* a line written while a command runs is kept only if the command commits ([DRAFT-PENDING] — the history is
      durable now, so a refused command's lines would otherwise stand for good) */

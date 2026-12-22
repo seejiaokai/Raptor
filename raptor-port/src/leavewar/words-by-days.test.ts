@@ -72,13 +72,14 @@ function standingPicture(): Map<string, Said> {
 }
 const FIELDS = ['remarks', 'till date', 'documents'] as const
 const fieldOf = (s: Said, f: typeof FIELDS[number]) => (f === 'till date' ? s.till : f === 'remarks' ? s.remarks : s.documents)
-/* what the promise owes: `kind|field|from|to|day` for every day a half of which said one thing and now says another */
-function owed(before: Map<string, Said>, after: Map<string, Said>): string[] {
+/* what the promise owes: `kind|field|from|to|day` for every day a half of which said one thing and now says another. A bid
+   (`stood`, where the leave picture has nothing) is owed its documents alone (D3247) */
+function owed(before: Map<string, Said>, after: Map<string, Said>, stood: Map<string, Said>): string[] {
   const out = new Set<string>()
-  for (const [k, b] of before) {
+  for (const [k, b] of stood) {
     const a = after.get(k)
     if (!a) continue                                // the leave left that half-day: its own line says so
-    for (const f of FIELDS) if (fieldOf(b, f) !== fieldOf(a, f)) out.add(`${a.kind}|${f}|${fieldOf(b, f)}|${fieldOf(a, f)}|${k.split('|')[0]}`)
+    for (const f of before.has(k) ? FIELDS : ['documents'] as const) if (fieldOf(b, f) !== fieldOf(a, f)) out.add(`${a.kind}|${f}|${fieldOf(b, f)}|${fieldOf(a, f)}|${k.split('|')[0]}`)
   }
   return [...out].sort()
 }
@@ -143,7 +144,8 @@ const table: Case[] = [
   { name: 'join both sides, nobody\'s words change: no words line', given: () => { hold([20], 'LL', TRIP); bid(21, 'LL', TRIP); hold([22], 'LL', TRIP) }, press: () => approve([21], typed()),
     lines: [], decisions: 1 },
   { name: 'join with the remark, the till date and a document changed', given: () => { hold([20], 'LL', TRIP); bid(21) }, press: () => approve([20, 21], typed('Private', false, ['doc-a'])),
-    lines: [['LL', 'documents', 'none', '1 document', [20]], ['LL', 'remarks', 'Trip', 'Private', [20]], ['LL', 'till date', 'shown', 'hidden', [20]]], decisions: 1 },
+    /* (the bid's file is told with the leave's: D3247. Its remark and its tick are not) */
+    lines: [['LL', 'documents', 'none', '1 document', [20, 21]], ['LL', 'remarks', 'Trip', 'Private', [20]], ['LL', 'till date', 'shown', 'hidden', [20]]], decisions: 1 },
   /* ---- a refusal that cuts ---- */
   { name: 'refuse the first day with words: one line, on all three days', given: three, press: () => refuse([20], typed('Private')),
     lines: [['LL', 'remarks', 'Trip', 'Private', [20, 21, 22]]], decisions: 1 },
@@ -197,7 +199,7 @@ describe('every press: each old value told once, on the days that held it; Undo 
     const after = standingPicture()
     /* by hand, and by the test's own picture of the days */
     expect(wrote()).toEqual(c.lines)
-    if (!c.moved) expect(toldNow()).toEqual(owed(before, after))
+    if (!c.moved) expect(toldNow()).toEqual(owed(before, after, stood))
     expect(decisions(), JSON.stringify(lines().map(r => r.lbl))).toBe(c.decisions)
     const first = lines().filter(r => !r.rv).map(r => [r.lbl, r.from, r.to, daysOf(r)])
     const touched = [...new Set(lines().filter(r => !r.rv).flatMap(daysOf))].sort((a, b) => a - b)

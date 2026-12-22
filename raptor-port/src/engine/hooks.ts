@@ -156,6 +156,10 @@ export const HOOKS = {
   /* the step (command number, as Undo knows it) a history line being kept belongs to — the state layer answers from the
      command running (state/store.ts); headless and outside any step: null ([DRAFT-COUNT-AFTER-UNDO]) */
   elogStep: (): number | null => null,
+  /* AN INPUT CONTINUES UNDER A NEW ID (one man's part of a shared input made his own — engine/inputown.ts ownInputOf): said by
+     the body that mints it, to the one place such a note is kept (leavewar/state/moved.ts noteBecame; installed by
+     state/store.ts). Headless: nobody asks. */
+  became: (_fromIid: string, _toIid: string): void => {},
   /* THE OG TAG ([DRAFT-PENDING], the owner's D172): does the puck at this (positional) key, on a day NOT yet published,
      hold a change NEW TO the person looking? Per PLACE, never per person (Astra DP-11). The answer is the viewer's
      (the change history and his seen record live in state/ui), so it arrives as a hook — ui/changesmodel.ts installs
