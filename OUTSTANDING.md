@@ -607,6 +607,7 @@ save answers; today's sentence is one for every cause, though `ui/inputedit.tsx`
 a protected week, not his to change), some raising a pop-up of their own — so two messages can show for one failure; and
 closing the list with a refused draft tries the save again silently: the build needs a rule for that. Round 15's plan §3.7
 (one line that remembers who raised it) is overtaken by this and not built.
+**A 21st file in two windows that have no note (D4338; found by the builder, 23 Dec 26, chat 530):** the closed-day window saves nothing and says nothing, the file just leaves the box; the day's list saves nothing on a bid and shows its old "Couldn't change that", and on an approved leave (and by "Add to the LL") it still TAKES files past 20. Both need the grey "Blocked:" note this item draws, in his words: "…would have 21 files, and it can hold only 20." Drawn with it, then built: `raptor-port/src/leavewar/ui/ClosedNoteSheet.tsx`, `raptor-port/src/leavewar/ui/DayList.tsx`, `raptor-port/src/leavewar/ui/ReqWords.tsx` (`onFull`).
 
 ### [LW-UNDO-LANDING-GAPS] Where an Undo on the Leave War lands — the gaps the D672 row fix left (filed 13 Dec 26, chat 376) — OPEN
 
