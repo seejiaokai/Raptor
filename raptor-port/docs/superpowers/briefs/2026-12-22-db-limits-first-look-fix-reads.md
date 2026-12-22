@@ -38,7 +38,7 @@ a test that passes for the wrong reason, or a control that could not fail.
 
 ---
 
-# The result so far (chat 523, 22 Dec 26): three of the four are in, Fable's waits for its week, 24 Dec about 5 pm
+# The result (chat 523, 22 Dec 26): the first three of the four; an added Opus read and Fable's own (23 Dec 26) are below
 
 Read on `5379982acb`, each seat blind in its own copy, high thinking. Whole reports: `D:/raptor-work/523/reads/out/`; the host's runs of every proof: `D:/raptor-work/523/runs/proofs/`. No test failed for anyone but W11 (7).
 
@@ -78,3 +78,19 @@ No serious finding; the design is not wrong; no way to a wrong `DONE`, no hang. 
 - **8 is outside D4352's seven, and its fix loosens an alarm of the stop: his yes first.** To be put to him once, with whatever Fable's read finds. The reader's fix (in `end`, a page request the browser itself aborted during the sign-in is not taken for an unrouted one) kept the 31 `limits-first-look-fix` tests green and gave 0 of 68; no other limits test has run with it. Until then the sitting notes say: press once, and wait.
 - **For the sitting notes:** a line about closing the window can be printed before the code the note holds. W11's control still strips the old switch name. The 15 minutes follow the PC's clock.
 - **The count (D4122):** 3 findings, 2 reproduced by the host (8, 9), 8 alone; 9's cause was already in Astra 2's report. About 11.4M tokens in (9.3M cached), 61k out.
+
+# Fable's own read, the fourth seat (chat 528, 23 Dec 26)
+
+The same commit, its own copy, blind, high thinking, after he reset the allowance. Report: `D:/raptor-work/523/reads/out/fable.md`; the host's runs: `D:/raptor-work/528/runs/proof-fable/`. **One serious, one smaller.** No wrong `DONE`, no hang,
+the design not wrong but incomplete in one place. It marked old findings 2 and 3 fixed: it did not meet serious 1 and 2 above either, so only the Astras found them.
+
+| # | Finding | Mark |
+|---|---|---|
+| 8, wider | Any request the browser gives up before it asks the stop ends the run `FAILED UNROUTED`, though nothing left. **The page can cause it by itself:** a picture its own content rules forbid (the browser's word: `csp`) ended the run each time (the reader 1 of 1, the host 1 of 1). Three page posts in one instant: 32 of 32, the host 6 of 6; 10 or 60 ms apart: none. If the real page does either, every try ends so | **serious**, reproduced; Opus had it smaller |
+| 6, again | The refused file the browser reports as finished. Its fix: in `requestfinished`, a request refused unsent and never sent loses its `failed` mark, so the run fails. It makes an alarm stricter | smaller, reproduced, within D4352 |
+
+- **8 is a new serious fault (D4352: he is asked before it is fixed).** Fable's fix, tried in a copy (`D:/raptor-work/523/reads/copy-fable/raptor-port/scripts/fx2/limits-guard.mjs`): in a first look's window only, a request never handed to the stop
+  that the browser gave up with `net::ERR_ABORTED`, or with a word that is no network error, is settled as refused. One that finished, or failed on the network, still trips. Host: 8 of 8 proofs, 3 of 3 page cases, 18 of 18 presses `DONE`.
+  The narrower form, `net::ERR_ABORTED` alone (`fx/`), leaves the `csp` case failing.
+- **Tests to mend with the fixes:** W3's two tests can fail in their own set-up under load (4 of 14); three guards have no test (`!attempts.includes(event)`, `ended()` in `refused`, `!ended()` in `lost`); `timeUp` is dead in the product.
+- **The count (D4122):** 2 findings, both reproduced; none alone (8 was Opus's too, 6 the security seat's), but 8's page case and its seriousness are Fable's alone. About 26.1M tokens in (25.4M cached), 194k out; Fable's week 0% to 6%.
