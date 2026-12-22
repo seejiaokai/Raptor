@@ -1,6 +1,6 @@
 # Round 15: the redesign after the seven reads (chat 517, 22 Dec 26) - the joined plan
 
-For [LW-UNDO-LANDING-GAPS]. Status: **the plan, before its two reads.** Two designers worked apart on one order (his "ok", 22 Dec 26: Astra and a fresh Opus in Fable's place, for this job only): Astra's design is
+For [LW-UNDO-LANDING-GAPS]. Status: **read by both readers and amended, 22 Dec 26 (chat 522); ready to build. "After its two reads", below, wins over everything above it.** Two designers worked apart on one order (his "ok", 22 Dec 26: Astra and a fresh Opus in Fable's place, for this job only): Astra's design is
 `../briefs/2026-12-22-lw-round15-redesign-astra.md`, Opus's `../briefs/2026-12-22-lw-round15-redesign-opus.md`, both word for word. The faults: `../briefs/2026-12-22-lw-round15-reads-findings.md`.
 **This page wins over both; where it is silent, the Opus design's steps hold** (its trial was built and run: `D:/raptor-work/517/held/design-d2-trial.diff`, a guide for the builder, never applied unread).
 
@@ -47,6 +47,56 @@ the history, Undo, the bell and the draft as before. After every success: Undo, 
 **Tests turned over (D4303), each to be named to him:** `ui/escabove.test.tsx` rewritten on the new functions, the same cases and answers; `flyrows.test` and `eventshort.test` press the key on the page's body, not the window,
 the same answers; `leavewar/multi-sqn-fixread16.test.ts` types over his two leaves only, by D4279.
 
+## After its two reads (chat 522, 22 Dec 26): this section wins
+
+Astra's read: `../briefs/2026-12-22-lw-round15-plan-read-astra.md` (it ran nothing: the PC's lock was held). Opus's: `../briefs/2026-12-22-lw-round15-plan-read-opus.md` (it ran five files: seven cases fail on the trial). Their tests:
+`D:/raptor-work/522/held/tests-astra`, `tests-opus`. **Each point is a claim until its test has failed for the host: written first in its stage, struck here if it does not fail.** A = Astra, O = Opus.
+
+**R1, whose history**
+- No pairing of a leave that went with one that came when the command is a Move (`lw.move`): a Move changes no words, and the trial wrote "Dentist → Wedding" for a remark nobody changed (O-H1, ran). Test it with its Undo.
+- The joined leave's lines carry ITS OWN days, never the whole new run: Sunday's history must not say Sunday changed (A-H6).
+- The squadron of a line about ALL AVAIL, or led by it, is `inputUnitOf`, the app's one answer; the trial put the stamp first, which can be out of date beside a named man (A-H7).
+
+**R2, was it really saved**
+- **20 files, one check before the act, for every press of the drag window:** a bid, an approved leave being refused or sent back, a held bid about to be approved, and the bids one new bid replaces. Where the files already there and the ones he added pass 20, refuse with sentence 2 and change nothing
+  (A-H1, A-H2, A-H3; O-H2, ran). The trial's new file order in `setCell` stays OUT: it only changes which file is lost in the one-day window, and that window's own cut is [DOC-ONE-BUTTON]'s (O-H9, ran).
+- The note names the FIRST refused day's week; two damaged weeks gave no name (O-H6, ran; A-H8). The kind of lock is read from that week, never from any unreadable one.
+- What to do next (sentences 1 and 2) is printed at a close too; the trial drops it there (O §4).
+- `bidRun` compares WHICH squadron, not only "ours or not": two moves in one run are two ends (A §4). Approvals and the grid group a run by the same body.
+- Ways out that cannot wait (a new drag of other days, another squadron): where a dragged day is another squadron's, his words count as about to be lost, so "Discard what you typed?" is asked as for any lost words (O-H8).
+- A leave's words are read back as a bid's are, and the check table names both spellings of each kind (`t` / `remarks`, `docs` / `docIds`, `till`) (A §4).
+
+**R3, Escape and what is in front**
+- "In front" means the newest window IN SIGHT, for the keys and for the look alike: a hidden day window left the Calendar deaf to Escape (O-H3, ran).
+- One answer to "does this box own Escape": it holds something typed and not saved. An untouched box owns nothing (A §3, O-H7). It turns over `floatwindow.test`'s "box on the page BEHIND" case: named to him (D4303).
+- Joining the list: an armed seat on Edit Schedule (O-H5, ran), the SANS "Highlight" list, the Medical page's date picker, the Inputs day's question and people picker, the type legend (A §3; not run). `AvailWindow` and `ChangesWindow` lose `makeEscWaits` for the list's own order.
+- `escToTop` gives a new number even to the entry already last; a box gone for a moment joins again when it returns (A §4).
+- What is DRAWN in front is checked pair by pair against the list, in a real browser, before row 14 is called closed: the Legend and the red list, sheets, the Calendar, raised sheets (A §4).
+- `escabove`'s rewrite: "keys in a page box: something still closes" gives a new answer, so it is a turned-over test, not "the same answers" (O §4).
+
+**R4** The exact-days part of "Open for bidding" joins the list; `PersonWindow`, `GradesSheet` and `FlyEdit` put a typed value back only while theirs is the window in front (A §3, O §3; `FlyEdit` is chat 515's: tell them). The roll-call table covers `src/ui` and
+`src/tracker` too, and counts `onKeyDown` handlers that read Escape by any name (A §2, O §2).
+
+**R5**
+- **Rows 7 and 8:** a fresh drag of the SAME cells, his words refused: the new window opens with his words in it, its Delete at rest and its cross waiting afresh. The key alone threw them away (A-H4; O-H4, ran). The readers' own row 8 test typed the words again and hid it: the kept test drags only.
+- **Row 3, the list:** each dragged day's every absence that is a leave approved on the war, on a row he may change, by its own id (`absenceMovable`'s test, never `mainAt`), one body for `deletableIn`, `clearCells`, `decidableIn` and `setBidStates`:
+
+| The day holds | Delete | Refuse |
+|---|---|---|
+| two approved halves | both | both |
+| an approved half and a half filed on the Inputs page, a medical, a course or an overseas duty | the approved half only | the approved half only |
+| an approved half and an OIL award | both, the award named first (D260) | the leave only |
+| an approved half and a waiting bid | both | the waiting bid only, as today |
+| another squadron's day, or a locked week | the door's own answer | the same |
+
+  Days are counted, not halves. Members get nothing new. `leavewar/ui/movestandard-synced.test.tsx` pins "Move and not Delete" for an approved half beside a filed one: turned over by D260, named to him (D4303). Afterwards: his words on both refused halves and on nothing deleted, one Undo, Redo, reload, history, bell, balances.
+- **Row 10:** the same question hangs from two places in `BidPicker.tsx`; Tab is held in the shared card, not in one window.
+
+**Where the two readers disagreed.** The bid over 15 to 17 Jul: Opus says D4279's "drag that day alone" settles it, Astra says D1339's one entry, one remark, does. Neither ruling was asked about a man who moves in the middle. **Built as chosen above (the home days save), put to him as
+question 4;** it is one body (`bidRun`), so his other answer is a small change. The second cross and the held posting: both say the build departs from his words (D4330, D4278); questions 1 and 5 say so plainly.
+
+**Not brought into the kept tests:** the readers' "Stay" cases for row 11 (accepted, D4182).
+
 ## New sentences for the grey note (Opus drafts, another fresh Opus reviews, D4345; the 20-file one goes to him first, D3255)
 
 1. A dragged day is another squadron's: whose he is and from which day; the remark cannot go on those days; nothing was saved; drag only the days he is this squadron's, left out when there are none.
@@ -55,8 +105,11 @@ the same answers; `leavewar/multi-sqn-fixread16.test.ts` types over his two leav
 ## His questions (none holds up the build; put on one page with pictures of the real app)
 
 1. The second cross after Delete was tapped once (above, 2). The agent's lean: as built, try once more, for the warning has gone from the screen.
-2. 149's ALL AVAIL input handed to a man of 142 is told in 142's history alone. Both designers: tell it in both.
+2. 149's ALL AVAIL input handed to a man of 142 is told in 142's history alone, and so is a change of remark on 149's input that names 142's man first. Both designers: tell it in both.
 3. A member's own refused bid on a day closed for bidding, dragged with a day that can take his remark: it is passed over without a word today.
+4. One bid placed over 15 to 17 Jul, the man 149's from the 16th, and only the 15th is dragged and given a remark: saved on the 15th alone (built), or refused because it is one bid?
+5. A posting that is due but held (it would leave no admin able to sign in), or that failed once: Post out is dimmed today, though his D4278 says due but not run stays lit. The agent's lean: keep it dim, since pressing cannot run it.
+Question 1 is a departure from D4330's words as built, and is put to him as one.
 
 ## Files other chats hold
 
