@@ -205,8 +205,10 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   stricter `<CS> IN TIME` grammar reads every SEED line identically, which
   is what keeps parity untouched where data exercises it; the wider grammar
   is a deliberate port divergence. Pinned in `intimes.test.ts`.
-  **Since D4317 (22 Dec 26)** a time straight after the whole words IN TIME / IN-TIME / INTIME is read too
-  (`VL IN TIME0900`); figures against any other word are still part of it (`FL240`, `SHOWTIME0900`).
+  **Since D4317 and D4319 (22 Dec 26)** a time straight after or straight before the whole words IN TIME / IN-TIME /
+  INTIME is read too (`VL IN TIME0900`, `09:00IN TIME`); figures against any other word are still part of it
+  (`FL240`, `SHOWTIME0900`), a clock before one (`0900RALLY`, `09:00VL`) told as unreadable. **Two lines typed in one
+  box (D4318)** become two in-time lines where each has a time of its own; which joins which: `reportingLinesTyped`.
   **D500 reaffirmed (2 Oct 26):** preserve the existing formation-name recognition and free-text input when designing In-time / Rally. A named line applies to that formation; an unnamed line supplies the wave-wide fallback. Existing specific-over-wide precedence is not changed by the clarification.
 
 - **In-time / Rally (D497–D507, 2 Oct 26).** `resolveReporting` is the shared

@@ -49,3 +49,11 @@
 **His answer:** *"A. i thought the last time we built to have the capability to understand 2 diifferent formation in time?"* Told: yes, built, as two separate In-time lines (D500, D1034), one time to a line (his D501, "1. yes", 2 Oct 26).
 
 **Still open (Q1), asked just before:** should a time straight BEFORE the words count too, `0900IN TIME` and `09:00IN TIME` as 09:00? A (recommended) yes; B no. His "A" is taken as Q2's alone (the agent's reading).
+
+# A time straight before the words (22 Dec 26, to chat 533)
+
+**The question (Q1), as chat 532 last put it to him:** "Should a time typed straight before the words, such as `09:00IN TIME`, also count as 09:00: A (yes, recommended) or B (no)?" Told before: `0900IN TIME` gets the red note today, `09:00IN TIME` is lost with no note.
+
+**His answer:** *"go, Q1 A"*
+
+**The rules:** his Q2 "A" (two lines typed in one box) is D4318; his Q1 "A" (a time straight before the words) is D4319.

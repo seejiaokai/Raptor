@@ -1,6 +1,6 @@
-# Evidence sheet — a time typed straight after IN TIME counts ([INTIME-GLUED-TIME], D4317, 22 Dec 26)
+# Evidence sheet — a time typed against IN TIME counts, and two lines in one box are two ([INTIME-GLUED-TIME], D4317, D4318, D4319, 22 Dec 26)
 
-Branch `claude/intime-glued-time-532`, built by chat 532. A blank cell is a thing nobody has walked yet.
+Branch `claude/intime-glued-time-532`, built by chat 532 (the time after the words) and chat 533 (the time before them, two lines in one box). A blank cell is a thing nobody has walked yet.
 
 ## The eight answers and the tier — FULL, high risk
 
@@ -10,7 +10,9 @@ Branch `claude/intime-glued-time-532`, built by chat 532. A blank cell is a thin
 ## What changed
 
 1. `VL IN TIME0900`, `VL IN TIME09:00` are VL in at 09:00; the box writes `VL IN TIME09:00`. On the live app both give no in-time and no note.
-2. A break in the box (Shift+Enter, a pasted table cell, list or heading) is a space, saved and while typing. On the live app `VL IN TIME 0900` over `RU IN TIME 1000` in one box is saved `0900RU`, VL in at 10:00.
+2. `0900IN TIME`, `09:00IN TIME` are in at 09:00 (D4319). On the live app the first gets the red note, the second is lost with none. `09:00VL IN TIME` (a clock against another word) now gets the note `0900VL IN TIME` always had.
+3. Two lines typed or pasted in one box, each with a time, become two In-time lines on leaving it (D4318): one change, one Undo, both pages, a published day too. A line with no time joins its neighbour; `reportingLinesTyped` says which. On the live app `VL IN TIME 0900` over `RU IN TIME 1000` is saved `0900RU`, VL in at 10:00.
+4. What a real browser leaves in the box was looked at first for eleven ways of typing and pasting (`D:/raptor-work/533/probe-paste.mjs`): two lines copied off the schedule itself arrive with no line break at all, so the app looks for the bold time standing against the words before it.
 
 ## The roll-call
 
@@ -42,7 +44,9 @@ Every reader goes through `reporting.ts parseReportingLines`; every typed write 
 
 ## The tests and the breaks
 
-Failing first on the live app's code: 12 of the engine's new tests and the box's one (`D:/raptor-work/532/red-engine.txt`, `red-box.txt`); green after the fix, 35 and 15. The breaks: `scripts/handpass/breaks/intime-glued-532.json`, 14.
+Failing first: 12 of the engine's new tests and the box's one on the live app's code (`D:/raptor-work/532/red-engine.txt`, `red-box.txt`); 22 of the split's on the code before it (`D:/raptor-work/533/red-split.txt`). Green after. The breaks: `scripts/handpass/breaks/intime-glued-532.json`, 31.
+
+**Tests that now expect the opposite (D4303):** `0800IN TIME + WX/NOTAMS` expected the "no recognised clock" note (`rally-workspan.test.ts`, W19 and RF5) and now expects none: it is 08:00, by his D4319. Two lines in one box, each with a time, expected one joined line (`intimesadd.test.tsx`, this branch's own) and now expect two, by his D4318.
 
 ## The sizing (the order's §7.0)
 
@@ -51,5 +55,9 @@ Failing first on the live app's code: 12 of the engine's new tests and the box's
 ## The code reads
 
 ## What was not walked, and why
+
+Known limits, not faults (for the closing report):
+- With no callsigns typed on the wave yet, `VL IN TIME 0900`, `RU`, `IN TIME 1000` on three lines keeps `RU` with VL: nothing says it is a formation.
+- A single figure copied off the schedule and pasted into the middle of a time (`0|00`) may break that time in two; it shows broken on screen at once.
 
 ## The gates
