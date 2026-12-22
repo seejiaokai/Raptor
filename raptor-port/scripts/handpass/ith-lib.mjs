@@ -15,10 +15,10 @@ export const sleep = ms => new Promise(r => setTimeout(r, ms))
 export const bundle = () => readdirSync('dist/assets').filter(f => /^index-.*\.js$/.test(f)).join(' ')
 
 /* one browser, one fresh world. phone: 402 wide, by touch. Several pages of one world share its storage (w.ctx.newPage()) */
-export async function world({ phone = false, who = 'a', width, height } = {}) {
+export async function world({ phone = false, who = 'a', width, height, engine = chromium } = {}) {
   mkdirSync(SHOTS, { recursive: true })
   const base0 = walkPreview()
-  const browser = await launchWalk(base0, chromium, { headless: true, ...(existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {}) })
+  const browser = await launchWalk(base0, engine, { headless: true, ...(engine === chromium && existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {}) })
   const ctx = await browser.newContext(phone
     ? { viewport: { width: width || 402, height: height || 874 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }
     : { viewport: { width: width || 1536, height: height || 864 }, deviceScaleFactor: 1.25 })

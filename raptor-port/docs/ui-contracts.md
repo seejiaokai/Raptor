@@ -1007,21 +1007,28 @@ as up against the tallest visible screen seen at this width with nothing typed i
 `ui/amendbatch-app.test.tsx` (the board as page content), `e2e/kbscroll.spec.ts` KS1–KS8, KS3d (the pinned foot), KS3e (a late pan) and KS3f (a pan past the window) (a stand-in visual viewport —
 Chromium cannot raise an iPhone keyboard).
 
-**A button pressed straight after a changed box does its job (`[EDIT-BUTTON-AFTER-CHANGE]`, 19 Oct 26).** The press
-takes the focus from the box, the box saves and the redraw replaces the button under the press, so the browser's click
-reached nothing. `textedit.ts` notes a press that lands on a button while a text box has the caret; once the browser
-has had its chance to click (at once after a mouse, 400ms after a finger), a press whose button was replaced and whose
-click reached no copy of it gives the click to the same button drawn again under the lift, or, where the redraw moved it
-along ("(prev day)" arriving in a wave's heading, 22 Dec 26), to the one button of that page drawn exactly alike. Pinned:
-`e2e/schedule-tab.spec.ts` "one press of a button after a changed box does its job" (red first, phone and desktop).
+**A control pressed with the caret in a schedule box: the box is left at the click, then the control acts, in one turn
+(`[EDIT-BUTTON-AFTER-CHANGE]`, 19 Oct 26; redesigned for `[INTIME-GLUED-TIME]`, 23 Dec 26).** For any text box of the week
+or the board and any `button`, `role="button"` or `role="menuitem"` on the page, on every device alike (`textedit.ts`):
+- the press (`mousedown`, the left button) leaves the caret in the box, so nothing is saved or drawn between press and
+  lift, and a press slid off, or a board closed meanwhile, does nothing;
+- the click is stopped on the window, the box left (it saves), and a copy of the same click sent to the same place from
+  inside that listener. React draws between two listeners but never while a script runs, so the control acts on the page
+  as it was pressed. Never `.click()`: its `detail` of 0 reads as the keyboard.
+- Left alone: Undo and Redo (`data-own-leave`; `topstate.ts offCaret` leaves the box) and the Blue or Red question
+  (`data-role-ui`), which keeps the caret.
+**What a handler may count on:** the box is saved, and the page is not yet redrawn. So it names what it acts on by
+something a save cannot move: a row's place among what is drawn (an In-time line's ✕ and its block), a key, an id; never a
+number read before the box was left. What opens by its button (`board.ts popMenu`, `interactions.ts openStoresMenu`) looks
+for the button again once the save is drawn. A new pressable thing that is none of the three is not covered: make it a
+button. Pinned: `ui/intimepress.test.tsx`, `ui/timeguard-screens.test.tsx` (N3, N4),
+`e2e/schedule-tab.spec.ts` "one press…"; in Chromium and WebKit by hand,
+`scripts/handpass/itr-oneturn.mjs`.
 
-**An In-time line's own controls follow the LINE, not its number (D4318, 22 Dec 26).** Leaving an In-time box adds lines
-(two typed in it) or removes one (its words cleared), so every line below is renumbered. `textedit.ts intimePressed` is
-asked at the press and answered once the box is left: a line's ✕ (the press given to its button drawn again, or an
-iPhone's tap with the caret still in) and its grip (`rowdrag.ts`) act on the line they stood beside, and the ✕ of the line
-just cleared does nothing more. `leaveInTimeBox` saves the box first where a tap leaves the caret in it: ✕ and "+ In-time";
-the sorts and Undo do the same by their own code, and a day change holds the box until the caret leaves. A new control that renumbers these lines
-calls one of the two. Pinned: `ui/intimepress.test.tsx`; by hand, `scripts/handpass/its-press.mjs`.
+**An In-time line's grip follows the LINE, not its number (D4318, 22 Dec 26).** A grip leaves the box at the press, not
+at a click, and leaving it adds lines (two typed in it) or removes one (its words cleared), so every line below is
+renumbered: `textedit.ts intimePressed` is asked at the press and answered once the box is left (`rowdrag.ts`). Pinned:
+`ui/intimepress.test.tsx`.
 
 **Review fixes D509–D511 (3 Oct26):** blank B is named as suggested brief in
 timing messages. Both headers label a previous-day report `(prev day)`; the

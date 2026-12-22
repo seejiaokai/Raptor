@@ -114,24 +114,16 @@ export function routePaste(e: ClipboardEvent) {
   box.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
-/* AN IN-TIME LINE'S CONTROL PRESSED WHILE THE CARET IS IN A LINE OF THE SAME WAVE (D4318; chat 534, 22 Dec 26). Leaving
-   the box adds lines (two typed in it) or takes its own away (its words cleared), so the line pressed may have moved by
-   the time the press is acted on: its ✕ was lost, or took the line now standing in its place, and its grip carried
-   another line. Asked at the press, answered after the box is left, from the lines the wave then has: whichever page's
-   copy of the line holds the caret, and whatever was redrawn between. null: the line pressed was the one cleared, and
-   leaving it has already taken it away. */
+/* AN IN-TIME LINE'S GRIP PRESSED WHILE THE CARET IS IN A LINE OF THE SAME WAVE (D4318; chat 534, 22 Dec 26). The grip leaves
+   the box and redraws at the press (ui/rowdrag.ts), and leaving it adds lines (two typed in it) or takes its own away (its
+   words cleared), so the line pressed may have moved and another was carried. Asked at the press, answered after the box
+   is left, from the lines the wave then has: whichever page's copy of the line holds the caret, and whatever was redrawn
+   between. null: the line pressed was the one cleared, and leaving it has already taken it away. */
 export function intimePressed(di: number, gi: number, ix: number, typing: Element | null): () => number | null {
   const at = (typing?.closest('[data-itline]') as HTMLElement | null)?.dataset.itline?.split('|').map(Number)
   const count = () => (DAYS[di]?.waves?.[gi]?.intimes || []).length, was = count()
   if (!at || at[0] !== di || at[1] !== gi || ix < at[2]!) return () => ix
   return () => ix === at[2] ? (count() < was ? null : ix) : ix + count() - was
-}
-/* …and the box itself left, where a tap does not move the caret (an iPhone's, on a button): its lines are saved where
-   they stand before anything moves them. The callers: a line's ✕ and "+ In-time". Not the board's day or week change: there
-   the box is held until the caret leaves, and by then another week may be loaded (board-heldpanel.test.tsx). */
-export function leaveInTimeBox() {
-  const a = typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null
-  if (a?.closest?.('[data-itline]')) a.blur()
 }
 
 /* D502: preview the active text without writing a keystroke to history or
@@ -195,69 +187,36 @@ if (typeof document !== 'undefined') {
   document.addEventListener('pointerup', (e: PointerEvent) => { PRESSING = false; if (ARRIVING && document.activeElement !== ARRIVING) setTimeout(letGo, e.pointerType === 'mouse' ? 0 : 600) }, true)
 }
 
-/* A BUTTON PRESSED STRAIGHT AFTER A CHANGED BOX STILL DOES ITS JOB ([EDIT-BUTTON-AFTER-CHANGE], found 19 Oct 26 — the week's
-   "+ In-time", the board's "+ Line"). The press takes the focus from the box, the box saves, and the redraw REPLACES the
-   button under the press; the browser then sends the click to nothing (the element it pressed is gone), so the first
-   press did nothing and a second worked. Not held the way a text box's arrival is (a held block also holds the save's
-   repaint): the press is noted when it lands on a button while a text box has the caret; once the browser has had its
-   chance to click — at once after a mouse, a little later after a finger, whose focus moves only after the lift — a
-   press whose button was replaced and whose click reached no copy of it gives the click to the replacement under the
-   lift: the same button, drawn again. A press the browser clicked, or a button never replaced, is left alone. */
-type Press = { el: HTMLElement, html: string, done: boolean, at: DOMRect, page: ParentNode, it: (() => HTMLElement | null) | null }
-let PRESSED: Press | null = null
-const buttonOf = (t: any): HTMLElement | null => (t && t.closest ? t.closest('button') as HTMLElement | null : null)
-/* Edit Schedule's count line ([END-TIME-GUARD], the re-walk's N3) is the one such button whose words the save itself
-   changes ("2 items missing a time" → "1 item…"): drawn again for the same day, it is the same button. */
-const sameButton = (b: HTMLElement, p: Press) => b === p.el || (p.it ? b === p.it() : b.outerHTML === p.html)
-  || (p.el.hasAttribute('data-tgnext') && b.getAttribute('data-tgnext') === p.el.getAttribute('data-tgnext'))
-/* ...and, its words right-aligned on the desktop, the shorter line's left end moves right (about 4px for "2 items" →
-   "1 item"; the second re-walk's N4), so a press at that end lifts over no button. The line is then found by its day
-   instead of by the point — only when the lift is still inside the place pressed (the line's box as the press began; a
-   press dragged off goes nowhere) and the new line stands on that place (not a copy drawn elsewhere on the page). */
-const inBox = (r: DOMRect, x: number, y: number) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
-const overlap = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
-const lineAgain = (p: Press, x: number, y: number): HTMLElement | null => {
-  const at = p.at; if (!p.el.hasAttribute('data-tgnext') || !inBox(at, x, y)) return null
-  const day = p.el.getAttribute('data-tgnext')
-  return [...document.querySelectorAll<HTMLElement>('button[data-tgnext]')]
-    .find(b => b.getAttribute('data-tgnext') === day && overlap(b.getBoundingClientRect(), at)) || null
-}
-/* ...and any button the redraw moved along (walker 1's W7, 22 Dec 26: an evening-before time puts "(prev day)" in the wave's
-   heading, so Auto sort, "+ In-time" and "+ Line" slide right and another stands under the lift). It is the one button of
-   the page pressed that is drawn exactly as the one pressed was; two alike, or a press dragged off, go nowhere. */
-const movedAlong = (p: Press, x: number, y: number): HTMLElement | null => {
-  if (!inBox(p.at, x, y)) return null
-  const same = [...p.page.querySelectorAll<HTMLElement>('button')].filter(b => b.outerHTML === p.html)
-  return same.length === 1 ? same[0]! : null
-}
-const pageOf = (b: HTMLElement): ParentNode => b.closest('#schedBoard,#eWeek') || document
-/* An In-time line's ✕ is the button that carries its line's NUMBER, which leaving the box changes: drawn again under a new
-   number the press was lost, and after a cleared line the line below stood under the lift with the old number, so its ✕
-   took that one too. It is found by its line (intimePressed), on the page it was pressed on. */
-const delAgain = (b: HTMLElement): Press['it'] => {
-  const at = b.dataset.itdel?.split('|').map(Number); if (!at) return null
-  const now = intimePressed(at[0]!, at[1]!, at[2]!, document.activeElement), page = pageOf(b)
-  return () => { const ix = now(); return ix == null ? null : page.querySelector<HTMLElement>(`[data-itdel="${at[0]}|${at[1]}|${ix}"]`) }
+/* A CONTROL PRESSED WITH THE CARET IN A SCHEDULE BOX: THE BOX IS LEFT AT THE CLICK, THEN THE CONTROL ACTS, ALL IN ONE TURN
+   ([EDIT-BUTTON-AFTER-CHANGE], 19 Oct 26; the redesign of [INTIME-GLUED-TIME], 23 Dec 26). A mouse's press took the caret
+   out of the box, the box saved and the redraw replaced the button before the lift, so the browser clicked nothing; the
+   app then guessed which button was meant and pressed it, and could press one nobody did: a wave gone though the board had
+   been closed meanwhile, a second line deleted. An iPhone's tap left the caret in the box, so the button acted on words
+   not saved yet, and they were saved later by an address that had moved: over the next wave's lines, or into the plan
+   just copied. So the press leaves the caret where it is, and the click leaves the box, on every device alike: nothing is
+   saved or redrawn between press and lift, and a press slid off is no press.
+   ONE TURN: a real browser runs React's redraw between two listeners, but never while a script is running. The click is
+   therefore stopped here, the box left, and the same click sent again to the same place from inside this listener, so the
+   control acts on the page as it was pressed, before anything is redrawn. On the window, or a listener ahead of this one
+   would hear the click twice; a copy of the event, never `.click()`, whose `detail` of 0 reads as a press of the keys.
+   Left alone: Undo and Redo, which leave the box their own way (`data-own-leave`, topstate.ts offCaret), and the Blue or
+   Red question, which keeps the caret (`data-role-ui`, mission-role-offer.ts).
+   A handler may count on the box being saved. It must name what it acts on by something a save cannot move. */
+const CONTROL = 'button,[role="button"],[role="menuitem"]'
+const boxToLeave = (t: any): HTMLElement | null => {
+  const a = document.activeElement as HTMLElement | null, box = textBoxOf(a), c = t?.closest?.(CONTROL)
+  return a && box && c && !box.contains(c) && box.closest('#eWeek,#schedBoard') && !c.closest('[data-role-ui],[data-own-leave]') ? a : null
 }
 if (typeof document !== 'undefined') {
-  document.addEventListener('pointerdown', e => {
-    const b = buttonOf(e.target)
-    PRESSED = b && textBoxOf(document.activeElement)
-      ? { el: b, html: b.outerHTML, done: false, at: b.getBoundingClientRect(), page: pageOf(b), it: delAgain(b) } : null
-  }, true)
-  document.addEventListener('pointercancel', () => { PRESSED = null }, true)
-  document.addEventListener('click', e => { const b = buttonOf(e.target); if (PRESSED && b && sameButton(b, PRESSED)) PRESSED.done = true }, true)
-  document.addEventListener('pointerup', (e: PointerEvent) => {
-    const p = PRESSED; if (!p) return
-    const x = e.clientX, y = e.clientY
-    setTimeout(() => {
-      if (PRESSED !== p) return
-      PRESSED = null
-      if (p.done || p.el.isConnected) return
-      const now = buttonOf(document.elementFromPoint(x, y))
-      const to = p.it ? (inBox(p.at, x, y) ? p.it() : null) : now && sameButton(now, p) ? now : (now ? null : lineAgain(p, x, y)) || movedAlong(p, x, y)
-      if (to) to.click()
-    }, e.pointerType === 'mouse' ? 0 : 400)
+  /* never pointerdown: the listeners that close a list on a press outside it are told of the press by that one */
+  document.addEventListener('mousedown', e => { if (e.button === 0 && boxToLeave(e.target)) e.preventDefault() }, true)
+  let again = false
+  window.addEventListener('click', e => {
+    const a = again ? null : boxToLeave(e.target)
+    if (!a) return
+    e.stopImmediatePropagation(); e.preventDefault()
+    again = true
+    try { a.blur(); e.target!.dispatchEvent(new (e.constructor as typeof MouseEvent)(e.type, e)) } finally { again = false }
   }, true)
 }
 

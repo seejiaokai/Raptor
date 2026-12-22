@@ -1701,10 +1701,13 @@ function popMenu(anchor: HTMLElement, html: string, onPick: (e: any, close: () =
      pick-list stayed where it opened, under the keys, while the board scrolled the role box up above them): placed by
      the box on every scroll and, frame by frame, while the keys move (vvfollow.ts); below the box where it fits above
      the visible screen's foot, else above the box. Pinch-zoomed, the layout's own edges, as before. Its listeners go
-     with it the first time it is found gone. */
+     with it the first time it is found gone. The button is looked for again each time: a box saved on the way to it redraws
+     the board just after the menu opens, and the menu stands by the button drawn in its place (23 Dec 26). */
+  const back = locate(anchor)
   const place = () => {
-    if (!box.isConnected || !anchor.isConnected) { stop(); document.removeEventListener('scroll', place, true); return }
-    const r = anchor.getBoundingClientRect(), vv = window.visualViewport
+    const at = box.isConnected ? back() : null
+    if (!at) { stop(); document.removeEventListener('scroll', place, true); return }
+    const r = at.getBoundingClientRect(), vv = window.visualViewport
     const zoomed = !vv || vv.scale > 1.01
     /* the visible screen in the measure the box's own place is given in, and the layout's top in it (kbscroll.ts
        screenBox — his iPhone, the keys up and the screen panned, gives every box from the visible top); the list's `top`
@@ -1720,6 +1723,7 @@ function popMenu(anchor: HTMLElement, html: string, onPick: (e: any, close: () =
   }
   const stop = followVisible(place)
   document.addEventListener('scroll', place, true)
+  setTimeout(place, 0)
   /* A PICK MADE BY THE KEYS GIVES THEM BACK TO THE MENU'S BUTTON (owner D1646 — the menu takes the keys when opened by
      them, sheetfocus.ts menuKeys): the item they were on goes with the menu, and what the pick changes redraws the board
      from strings a moment later, so the button is found again then (locate) — unless what the pick opened (a window) has
@@ -1729,7 +1733,6 @@ function popMenu(anchor: HTMLElement, html: string, onPick: (e: any, close: () =
      duty role's list that is its text box, and with the caret in it the board withholds that panel's redraw, so the box went on
      showing the words it had before the pick; typed over, those words were saved over the pick. A moment later the panel has
      been drawn with the pick and the keys go to the new box. */
-  const back = locate(anchor)
   box.addEventListener('click', (e: any) => onPick(e, () => {
     const had = box.contains(document.activeElement)
     box.remove()

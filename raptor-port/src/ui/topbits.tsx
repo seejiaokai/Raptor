@@ -194,12 +194,13 @@ export function BellButton({ id }: { id: string }) {
 /* ---- the Undo / Redo pair (its two engines, the one undo's and the Tracker's: ui/topstate.ts) ---- */
 /* aria-label (round 2's blind read, 21 Oct 26): from 821 to 1599 the word is hidden (D1126, D1130) and the button's
    name would be the arrow alone — "Undo" / "Redo" is said whatever the width; the title stays the hover's detail */
+/* data-own-leave: the press leaves the box being typed in by offCaret (ui/topstate.ts), never by textedit.ts's click rule */
 export function UndoPair({ eng, ids }: { eng: UndoEngine; ids: [string, string] }) {
   return (
     <>
-      <button className="abtn hbtn" id={ids[0]} aria-label="Undo" title={eng.undoTitle} disabled={!eng.canUndo} onClick={() => eng.undo()}>
+      <button className="abtn hbtn" id={ids[0]} data-own-leave aria-label="Undo" title={eng.undoTitle} disabled={!eng.canUndo} onClick={() => eng.undo()}>
         <span className="bi">↶</span><span className="bl"> Undo</span></button>
-      <button className="abtn hbtn" id={ids[1]} aria-label="Redo" title={eng.redoTitle} disabled={!eng.canRedo} onClick={() => eng.redo()}>
+      <button className="abtn hbtn" id={ids[1]} data-own-leave aria-label="Redo" title={eng.redoTitle} disabled={!eng.canRedo} onClick={() => eng.redo()}>
         <span className="bi">↷</span><span className="bl"> Redo</span></button>
     </>
   )

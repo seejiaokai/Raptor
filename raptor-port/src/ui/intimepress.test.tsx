@@ -3,26 +3,33 @@
    26). Leaving the box adds or takes away lines, so every line below moves; the control pressed still means the line it
    stood beside. Seen first on the built app (scripts/handpass/its-press.mjs, a real press held 100 ms): a neighbour's ✕
    was lost, a neighbour's grip carried the wrong line, and a cleared line's own ✕ took the line below it too (that one in
-   the app before this job). A press here is the browser's own order: down, the caret leaves, the redraw, up, and no click,
-   for the button pressed is gone. An iPhone's tap leaves the caret in the box, so its click comes first. */
+   the app before this job). Since 23 Dec 26 every device has one order (ui/textedit.ts): the press leaves the caret in the
+   box, the click leaves the box and then the control acts, on the page as it was pressed. A press here is the browser's own:
+   down, the caret gone only if the app let it go, the redraw that would bring, up, and a click only on a button still
+   there. An iPhone's tap is the click alone. That a real browser redraws nothing in between: e2e/schedule-tab.spec.ts. */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { App } from './App'
 import { DAYS } from '../engine/data'
 import { ensureRowIds } from '../engine/rowids'
+import { SCHED, signOf, dayApproved, dayCurVer, daySnapOf } from '../engine/publish'
 import { initStore, wireStore, notify } from '../state/store'
 import { setSession } from '../state/auth'
+import { commitSetDayApproved } from '../state/sched-commit'
 import { setPage, SBDAY, WARNOFF } from '../state/view'
 import { HOOKS } from '../engine/hooks'
 import { validate } from '../engine/validate'
-import { openScheduler, boardTab } from './board'
+import { dayDrafts, curDraftId } from '../engine/drafts'
+import { CURWEEK } from '../engine/waves'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { openScheduler, closeScheduler, boardTab } from './board'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 const DSNAP = JSON.stringify(DAYS)
 const editable = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'isContentEditable')
-const fromPoint = document.elementFromPoint
 let host: HTMLDivElement, root: Root
 const WEEK = '#eWeek', BOARD = '#sbBoard'
 const $ = (sel: string) => { const el = document.querySelector(sel) as HTMLElement | null; expect(el, sel).toBeTruthy(); return el! }
@@ -30,6 +37,10 @@ const wait = (ms = 15) => act(async () => { await new Promise(r => setTimeout(r,
 const lines = (di = 0) => [...((DAYS[di].waves[0] as any).intimes || [])]
 const drawn = (r: string) => [...document.querySelectorAll(`${r} [data-itline^="0|0|"]`)].map(x => x.textContent)
 const X = (r: string, i: number) => $(`${r} [data-itdel="0|0|${i}"]`)
+/* what the week and the board draw with a click of its own that is no button: a fold's heading (avtog, daywarn, pitog,
+   sbwtog); a puck or a seat, whose tap picks or arms (person, slot, fill, inpseat); a jet's lit store, whose tap takes it
+   off (store); the checks panel's grip (wsplit). None of them names its thing by a number a saved box can move. */
+const LOOSE = 'data-avtog data-daywarn data-fill data-inpseat data-person data-pitog data-sbwtog data-slot data-store data-wsplit'
 const TWO = 'VL IN TIME 0900<br>RU IN TIME 1000', VL = 'VL IN TIME 09:00', RU = 'RU IN TIME 10:00'
 
 /* words put in a line's box, the caret left in it */
@@ -39,13 +50,20 @@ const type = async (r: string, i: number, html: string) => {
   await act(async () => { el.innerHTML = html; el.dispatchEvent(new Event('input', { bubbles: true })) })
   return el
 }
-const point = (el: Element, name: string, y = 0) => el.dispatchEvent(new MouseEvent(name, { bubbles: true, cancelable: true, clientX: 0, clientY: y }) as any)
-/* a mouse's press on a button: the caret leaves on the way down, the app redraws, the lift clicks only a button still there */
-const pressMouse = async (el: HTMLElement, under?: () => HTMLElement) => {
-  await act(async () => { point(el, 'pointerdown'); (document.activeElement as HTMLElement).blur() }); await wait()
-  document.elementFromPoint = () => under ? under() : null
-  await act(async () => { point(document.body, 'pointerup'); if (el.isConnected) el.click() }); await wait(450)
+const point = (el: Element, name: string, y = 0, button = 0) => el.dispatchEvent(new MouseEvent(name, { bubbles: true, cancelable: true, button, clientX: 0, clientY: y }))
+/* the press alone: the caret leaves the box unless the app kept it there; whether it did */
+const down = async (el: HTMLElement, button = 0) => {
+  let kept = false
+  await act(async () => { point(el, 'pointerdown', 0, button); kept = !point(el, 'mousedown', 0, button); if (!kept) (document.activeElement as HTMLElement).blur() }); await wait()
+  return kept
 }
+/* the lift: on what stands there now, with the browser's click only where that is still the button pressed */
+const up = async (el: HTMLElement, under: Element | null = el) => {
+  const at = under && under.isConnected ? under : document.body
+  await act(async () => { point(at, 'pointerup'); point(at, 'mouseup'); if (at === el) el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: 7, clientY: 9 })) }); await wait(30)
+}
+const pressMouse = async (el: HTMLElement) => { await down(el); await up(el) }
+const put = async (r: string, i: number, html: string) => { const el = await type(r, i, html); await act(async () => { el.blur() }); await wait() }
 const start = async (r: string, now: string[]) => {
   await act(async () => { (DAYS[0].waves[0] as any).intimes = [...now]; if (r === BOARD) openScheduler(0); notify() }); await wait()
   expect(drawn(r)).toEqual(now)
@@ -56,18 +74,19 @@ beforeAll(() => {
     const at = (this as HTMLElement).closest('[contenteditable]')
     return !!at && at.getAttribute('contenteditable') !== 'false'
   } })
-  /* no layout here: nothing stands under the lift, and every box is one place, so the point is always inside it */
+  /* no layout here: nothing stands under a grip's lift */
   document.elementFromPoint = () => null
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
 })
 beforeEach(async () => {
   DAYS.splice(0, DAYS.length, ...JSON.parse(DSNAP)); ensureRowIds(DAYS as any)
+  Object.assign(SCHED, { pending: {}, changes: {}, added: {}, als: [], al: 0, dayOK: {}, sign: {}, orig: {}, cur: {}, drafts: {}, curDraft: {} })
   initStore(); wireStore(); setSession({ user: 'ad', role: 'admin' } as any); setPage('editsched')
   await act(async () => { root.render(<App />) }); await wait()
 })
 afterEach(async () => { await act(async () => { root.render(null) }) })
 afterAll(() => {
-  act(() => root.unmount()); host.remove(); document.elementFromPoint = fromPoint
+  act(() => root.unmount()); host.remove(); delete (document as any).elementFromPoint
   if (editable) Object.defineProperty(HTMLElement.prototype, 'isContentEditable', editable); else delete (HTMLElement.prototype as any).isContentEditable
   DAYS.splice(0, DAYS.length, ...JSON.parse(DSNAP))
 })
@@ -83,7 +102,7 @@ for (const [where, r] of [['Edit Schedule', WEEK], ['the Scheduler Board', BOARD
     expect(lines()).toEqual([VL, RU])
   })
   it('a line cleared, then its own ✕: it goes, and the line below stays', async () => {
-    await start(r, [A, Z, N]); await type(r, 0, ''); await pressMouse(X(r, 0), () => X(r, 0))   // the line below moves up under the lift
+    await start(r, [A, Z, N]); await type(r, 0, ''); await pressMouse(X(r, 0))
     expect(lines()).toEqual([Z, N])
   })
   it('a line cleared, then the ✕ of the line below: both go, the third stays', async () => {
@@ -111,23 +130,22 @@ for (const [where, r] of [['Edit Schedule', WEEK], ['the Scheduler Board', BOARD
 /* walker 1's find (22 Dec 26, W7): the time typed puts "(prev day)" in the wave's heading, the heading's buttons move along
    and another stands under the lift; one line retyped does it too */
 describe('a button of the wave\'s heading that moves along as the box is left', () => {
-  const other = () => $('#eWeek button')
   it('the Scheduler Board: Auto sort sorts at the first press', async () => {
     await start(BOARD, [A]); await type(BOARD, 0, 'RU IN TIME 0700<br>VL IN TIME 2330')
-    await pressMouse($(`${BOARD} [data-sortsec="w.0.0"]`), other)
+    await pressMouse($(`${BOARD} [data-sortsec="w.0.0"]`))
     expect(lines()).toEqual(['VL IN TIME 23:30', 'RU IN TIME 07:00'])
   })
   it('Edit Schedule: "+ In-time" adds its line at the first press, one line retyped', async () => {
     await start(WEEK, [A]); await type(WEEK, 0, 'IN TIME 2330')
-    await pressMouse($(`${WEEK} [data-itadd="0|0"]`), other)
+    await pressMouse($(`${WEEK} [data-itadd="0|0"]`))
     expect(lines()).toHaveLength(2)
   })
   it('a press dragged off the button before the lift does nothing', async () => {
     await start(BOARD, [A]); await type(BOARD, 0, 'RU IN TIME 0700<br>VL IN TIME 2330')
-    const b = $(`${BOARD} [data-sortsec="w.0.0"]`)
-    await act(async () => { point(b, 'pointerdown'); (document.activeElement as HTMLElement).blur() }); await wait()
-    document.elementFromPoint = () => null
-    await act(async () => { point(document.body, 'pointerup', 300) }); await wait(450)
+    const b = $(`${BOARD} [data-sortsec="w.0.0"]`), box = document.activeElement
+    await down(b); await up(b, null)
+    expect([lines(), document.activeElement], 'he is still typing: nothing sorted, nothing saved').toEqual([[A], box])
+    await act(async () => { (document.activeElement as HTMLElement).blur() }); await wait()
     expect(lines()).toEqual(['RU IN TIME 07:00', 'VL IN TIME 23:30'])
   })
 })
@@ -156,6 +174,129 @@ describe('the Scheduler Board', () => {
     await act(async () => { boardTab(1) }); await wait()
     await act(async () => { (document.activeElement as HTMLElement).blur() }); await wait()
     expect(SBDAY).toBe(1); expect(lines(0)).toEqual([VL, RU, Z]); expect(lines(1)).toEqual(next)
+  })
+})
+
+/* the first code reads' finds (23 Dec 26): the app used to click for him, on a button it guessed; a finger's own click came
+   after that; and a tap that left the caret in the box acted before the words were saved */
+for (const [where, r] of [['Edit Schedule', WEEK], ['the Scheduler Board', BOARD]] as const) describe(`${where}: a control pressed with the caret in a box`, () => {
+  it('the press leaves the caret in the box and nothing is saved until the click; then the control hears it once, as a real press', async () => {
+    await start(r, [A, Z]); const box = await type(r, 0, TWO), x = X(r, 1), heard: any[] = []
+    const hear = (e: MouseEvent) => { if (e.target === x) heard.push([e.detail, e.clientX, e.clientY, x.isConnected, lines().length]) }
+    document.addEventListener('click', hear, true)
+    try {
+      expect(await down(x), 'the press is kept from moving the caret').toBe(true)
+      expect([document.activeElement, lines()]).toEqual([box, [A, Z]])
+      await up(x)
+    } finally { document.removeEventListener('click', hear, true) }
+    expect(heard, 'once, its place and count kept, the page as pressed, the box saved').toEqual([[1, 7, 9, true, 3]])
+    expect(lines()).toEqual([VL, RU])
+  })
+  it('the right button moves nothing and takes nothing away', async () => {
+    await start(r, [A, Z, N]); await type(r, 0, TWO)
+    expect(await down(X(r, 1), 2)).toBe(false); await up(X(r, 1), null)
+    expect(lines()).toEqual([VL, RU, Z, N])
+  })
+  it('two quick taps on two ✕s, the caret in a box: the two lines pressed go', async () => {
+    await start(r, [A, Z, N, '12:30 QFI']); await type(r, 0, TWO)
+    await act(async () => { X(r, 1).click() }); await act(async () => { [...document.querySelectorAll<HTMLElement>(`${r} [data-itdel^="0|0|"]`)].find(b => b.previousElementSibling!.textContent === N)!.click() }); await wait()
+    expect(lines()).toEqual([VL, RU, '12:30 QFI'])
+  })
+  if (r === BOARD) it('a tap on "✕ Wave" with the caret in a line of the wave below, or in its own: every word stays in its own wave', async () => {
+    const gone = `${r} [data-gdel="0.0"]`
+    await start(r, [A]); const w1 = DAYS[0].waves[1] as any
+    await act(async () => { w1.intimes = ['10:30 IN TIME']; DAYS[0].waves.push({ ...structuredClone(w1), rid: undefined, intimes: ['12:30 IN TIME'] }); ensureRowIds(DAYS as any); notify() }); await wait()
+    const el = $(`${r} [data-itline="0|1|0"]`); await act(async () => { el.focus(); el.innerHTML = TWO }); await act(async () => { $(gone).click() }); await wait()
+    await act(async () => { (document.activeElement as HTMLElement).blur() }); await wait()
+    expect(DAYS[0].waves.map((w: any) => w.intimes)).toEqual([[VL, RU], ['12:30 IN TIME']])
+    const own = $(`${r} [data-itline="0|0|0"]`); await act(async () => { own.focus(); own.innerHTML = 'VL IN TIME 0800' }); await act(async () => { $(gone).click() }); await wait()
+    await act(async () => { own.blur() }); await wait()
+    expect(DAYS[0].waves.map((w: any) => w.intimes)).toEqual([['12:30 IN TIME']])
+  })
+  it('a session that may no longer edit: the box and the ✕ write nothing', async () => {
+    await start(r, [A, Z]); await type(r, 0, TWO); const x = X(r, 1)
+    await down(x); await act(async () => { setSession({ user: 'us', role: 'main' } as any) }); await up(x)
+    expect(lines()).toEqual([A, Z])
+  })
+  it('[INTIME-CARET-PUBLISH] all four signed, a line half typed, one tap on Publish: the line is never left out of what goes out', async () => {
+    const sign = async () => act(async () => { Object.assign(signOf(0), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); notify() })
+    const out = () => (daySnapOf(0, dayCurVer(0)) as any).d.waves[0].intimes
+    await start(r, [A]); await sign(); await wait()
+    await type(r, 0, 'VL IN TIME 0900'); await act(async () => { $(`${r === BOARD ? '#schedBoard' : WEEK} [data-beak="0"]`).click() }); await wait()
+    expect(lines()).toEqual([VL])
+    if (!dayApproved(0)) { await sign(); await act(async () => { commitSetDayApproved(0, true); notify() }) }
+    await wait(); expect(out()).toEqual([VL])
+    /* …and on the day published, an amendment waiting and signed */
+    await act(async () => { (DAYS[0].waves[0] as any).formations[0].msn = 'BVR'; notify() }); await put(r, 0, 'VL IN TIME 0910'); await sign(); await wait()
+    const alp = `${r === BOARD ? '#schedBoard' : WEEK} [data-alpub="0"]`, was = dayCurVer(0)
+    await type(r, 0, 'VL IN TIME 0930'); await act(async () => { $(alp).click() }); await wait()
+    expect(lines()).toEqual(['VL IN TIME 09:30'])
+    expect(dayCurVer(0) === was || out()[0] === 'VL IN TIME 09:30', 'refused, or out with the line in it').toBe(true)
+  })
+})
+
+for (const [where, r] of [['Edit Schedule', WEEK], ['the Scheduler Board', BOARD]] as const) it(`[INTIME-CARET-PUBLISH] ${where}: a line half typed, then the plans button and "+ Alt Plan": the words are in the plan they were typed in, and in its copy`, async () => {
+  await start(r, [A]); await type(r, 0, 'VL IN TIME 0900')
+  await act(async () => { $(`${r === BOARD ? '#schedBoard' : WEEK} [data-planmenu="0"]`).click() }); await wait()
+  await act(async () => { $('.wavemenu [data-plandup]').click() }); await wait()
+  await act(async () => { (document.activeElement as HTMLElement | null)?.blur() }); await wait()
+  const parked = dayDrafts(0).filter(t => t.id !== curDraftId(0))
+  expect(parked).toHaveLength(1); expect(JSON.stringify(parked[0])).toContain(VL)
+  expect(lines()).toEqual([VL])
+})
+
+describe('[INTIME-WEEK-STEP-CARET] the board\'s day and week changed by a tap with a line half typed', () => {
+  it.each([['the next week\'s chip', '[data-sbweek="1"]', '[data-sbweek="-1"]'], ['Tuesday\'s chip', '[data-sbtab="1"]', '[data-sbtab="0"]'],
+    ['the ‹ arrow, past Monday', '#sbPrevDay', '#sbNextDay']])('%s: the line is saved on its own day, and nothing is written on the day come to', async (_n, on, back) => {
+    await start(BOARD, [A]); const home = String(CURWEEK), theirs = JSON.stringify(DAYS[1].waves.map((w: any) => w.intimes))
+    await type(BOARD, 0, 'VL IN TIME 0900')
+    await act(async () => { $(`#schedBoard ${on}`).click() }); await wait()
+    await act(async () => { (document.activeElement as HTMLElement | null)?.blur() }); await wait()
+    if (String(CURWEEK) !== home) expect(JSON.stringify(DAYS.map((d: any) => d.waves.map((w: any) => w.intimes))), 'the other week').not.toContain(VL)
+    else expect(JSON.stringify(DAYS[1].waves.map((w: any) => w.intimes))).toBe(theirs)
+    await act(async () => { $(`#schedBoard ${back}`).click() }); await wait()
+    expect([String(CURWEEK), lines()]).toEqual([home, [VL]])
+  })
+})
+
+/* the rule reaches a button, a role="button" and a role="menuitem". Anything else drawn on these pages with a click of its
+   own lets the press take the caret, as before; each is named here, so a new one is a choice made on purpose */
+it('every place the week and the board draw with a click of its own is a control the rule reaches, or is on this list', async () => {
+  await start(BOARD, [A, Z])
+  const src = ['./interactions.ts', './board.ts'].map(f => readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8')).join('\n')
+  const names = new Set([...src.matchAll(/closest\('([^']*)'\)/g)].flatMap(m => [...m[1]!.matchAll(/\[(data-[a-z]+)/g)].map(x => x[1]!)))
+  expect(names.has('data-itdel') && names.has('data-beak'), 'the click addresses are found (or this proves nothing)').toBe(true)
+  const loose = new Set<string>()
+  for (const n of names) for (const e of document.querySelectorAll(`${WEEK} [${n}], #schedBoard [${n}]`))
+    if (!e.closest('button,[role="button"],[role="menuitem"],input,textarea,select') && !e.querySelector('button')) loose.add(n)
+  expect([...loose].sort().join(' ')).toBe(LOOSE)
+})
+
+describe('the Scheduler Board closed, or another page\'s control', () => {
+  it.each([['a line\'s ✕', '[data-itdel="0|0|1"]'], ['✕ Wave', '[data-gdel="0.0"]'], ['+ In-time', '[data-itadd="0|0"]']])('Escape while %s is held: the old words are back, the board stays, and only the press he then finishes acts', async (_n, sel) => {
+    await start(BOARD, [A, Z]); await type(BOARD, 0, TWO); const b = $(`${BOARD} ${sel}`), waves = DAYS[0].waves.length
+    const esc = () => act(async () => { document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Escape' })) })
+    await down(b); await esc(); await wait()
+    expect(lines(), 'the first puts the old words back').toEqual([A, Z]); expect($('#schedBoard').hidden).toBe(false)
+    await esc(); await wait(); expect($('#schedBoard').hidden, 'the second closes the board').toBe(true)
+    await up(b, $(WEEK)); await wait(450)
+    expect([lines(), DAYS[0].waves.length], 'the lift lands on nothing').toEqual([[A, Z], waves])
+  })
+  it('an ordinary box changed, ✕ Wave held, the board closed: the wave stays', async () => {
+    await start(BOARD, [A, Z]); const inp = $(`${BOARD} [data-bfld="ff:0.0.0.msn"]`) as HTMLInputElement, n = DAYS[0].waves.length, b = $(`${BOARD} [data-gdel="0.0"]`)
+    await act(async () => { inp.focus(); inp.value = 'BVR' }); expect(await down(b)).toBe(true)
+    await act(async () => { closeScheduler(); notify() }); await wait(); await up(b, $(WEEK)); await wait(450)
+    expect(DAYS[0].waves.length).toBe(n)
+  })
+  it('the top bar\'s page tab leaves the box first; Undo and Redo leave it their own way; a text box is no control', async () => {
+    await start(WEEK, [A, Z]); await type(WEEK, 0, TWO)
+    expect(await down($('#undoBtn')), 'Undo takes the caret as ever').toBe(false)
+    expect(lines()).toEqual([VL, RU, Z])
+    const at = await type(WEEK, 0, 'VL IN TIME 0915'); let kept = true
+    await act(async () => { kept = !point($(`${WEEK} [data-itline="0|0|1"]`), 'mousedown') }); expect(kept).toBe(false)
+    expect(document.activeElement).toBe(at)
+    await act(async () => { $('.nav a[data-page="viewsched"]').click() }); await wait()
+    expect(lines()).toEqual(['VL IN TIME 09:15', RU, Z])
   })
 })
 

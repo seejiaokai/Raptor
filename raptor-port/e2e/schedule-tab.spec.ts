@@ -339,3 +339,184 @@ for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) 
     expect(r.left, 'from the panel\u2019s left edge').toBeLessThan(16)
   }
 })
+
+/* A CONTROL PRESSED WITH THE CARET IN A CHANGED SCHEDULE BOX ([INTIME-GLUED-TIME], the redesign's step 2, 23 Dec 26 —
+   src/ui/textedit.ts). The press leaves the caret; the click leaves the box and gives the same click to the control in one
+   turn. What only a real browser can show: that React draws nothing between the save and the control, that what opens
+   stands by its button once the save has been drawn, and that a second quick press does what it was pressed on. The jsdom
+   half: src/ui/intimepress.test.tsx. Kept in this file, not one of its own, so no rules page has a new test to list. */
+const D = (page: Page) => page.evaluate(() => { const v = (window as any).DAYS[0].waves[0]; return { to: v.formations[0].to, forms: v.formations.length, lines: v.intimes as string[] } })
+const setLines = (page: Page, lines: string[]) => page.evaluate(l => { const w = window as any; w.DAYS[0].waves[0].intimes = l; w.afterSchedMutate() }, lines)
+const middle = async (loc: Locator) => {
+  await loc.evaluate(e => e.scrollIntoView({ block: 'center', inline: 'center' }))
+  const b = (await loc.boundingBox())!
+  return [b.x + b.width / 2, b.y + b.height / 2] as const
+}
+const settled = (page: Page) => page.evaluate(() => new Promise<void>(r => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => r())), 30)))
+/* where a thing stands from the button it belongs to, as drawn now */
+const offset = (page: Page, thing: string, button: string) => page.evaluate(([t, b]) => {
+  const a = document.querySelector(t!)!.getBoundingClientRect(), c = [...document.querySelectorAll(b!)].find(e => e.getClientRects().length)!.getBoundingClientRect()
+  return [Math.round(a.left - c.left), Math.round(a.top - c.top)]
+}, [thing, button])
+const near = (a: number[], b: number[]) => Math.abs(a[0]! - b[0]!) <= 2 && Math.abs(a[1]! - b[1]!) <= 2
+
+for (const [name, viewport] of [['desktop', { width: 1440, height: 900 }], ['phone', { width: 390, height: 844 }]] as const) {
+  test.describe(`one press after a changed box — ${name}`, () => {
+    const phone = name === 'phone'
+    test.use({ viewport, ...(phone ? { isMobile: true, hasTouch: true } : {}) })
+    const press = async (page: Page, loc: Locator) => {
+      const [x, y] = await middle(loc)
+      if (phone) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y)
+    }
+    const typeTakeOff = async (page: Page, root: string, time: string) => {
+      const box = page.locator(`${root} [${root === '#sbBoard' ? 'data-bfld' : 'data-txt'}="ff:0.0.0.to"]:visible`).first()
+      await press(page, box); await box.fill(time)
+    }
+
+    test('a menu stands by its button: C, + Block, + Wave and Templates on the board, C on the week', async ({ page }) => {
+      await login(page); await go(page, 'editsched')
+      let m = 10
+      const check = async (root: string, sel: string) => {
+        const b = page.locator(`${sel}:visible`).first()
+        await press(page, b); await expect(page.locator('.wavemenu')).toBeVisible(); await settled(page)
+        const plain = await offset(page, '.wavemenu', sel)
+        await page.keyboard.press('Escape'); await expect(page.locator('.wavemenu')).toHaveCount(0)
+        const time = `12:${++m}`
+        await typeTakeOff(page, root, time); await press(page, b)
+        await expect(page.locator('.wavemenu'), `${sel}: one press opens it`).toBeVisible(); await settled(page)
+        expect((await D(page)).to, `${sel}: the take-off is saved`).toBe(time)
+        const now = await offset(page, '.wavemenu', sel)
+        expect(near(now, plain), `${sel}: by its button — ${now} from it, ${plain} with nothing typed`).toBe(true)
+        await page.keyboard.press('Escape'); await expect(page.locator('.wavemenu')).toHaveCount(0)
+      }
+      await check('#eWeek', '#eWeek [data-stcfg="0.0.0.0"]')
+      await openBoard(page)
+      for (const sel of ['#sbBoard [data-stcfg="0.0.0.0"]', '#sbBoard [data-dwadd="0"]', '#sbBoard [data-wvadd="0"]', phone ? '#sbBoard [data-daytpladd="0"]' : '#sbTpl']) await check('#sbBoard', sel)
+    })
+
+    test('the board\'s "+ In-time" puts the caret in the board\'s own new line', async ({ page }) => {
+      await login(page); await go(page, 'editsched'); await openBoard(page)
+      const n = (await D(page)).lines.length
+      await typeTakeOff(page, '#sbBoard', '1241'); await press(page, page.locator('#sbBoard [data-itadd="0|0"]'))
+      await expect(page.locator(`#sbBoard [data-itline="0|0|${n}"]`)).toBeFocused()
+      const d = await D(page); expect([d.to, d.lines.length]).toEqual(['12:41', n + 1])
+    })
+
+    test('a remark box changed, then one press of "+ Line"', async ({ page }) => {
+      await login(page); await go(page, 'editsched'); await openBoard(page)
+      const n = (await D(page)).forms, box = page.locator('#sbBoard [data-ifld$=".rmks"]:visible').first(), key = await box.getAttribute('data-ifld')
+      await press(page, box); await box.fill('ONE PRESS')
+      await press(page, page.locator('#sbBoard [data-gline="0.0"]').first())
+      await expect.poll(async () => (await D(page)).forms).toBe(n + 1)
+      await expect(page.locator(`#sbBoard [data-ifld="${key}"]`).first()).toHaveValue('ONE PRESS')
+    })
+  })
+}
+
+test.describe('one press after a changed box — the rest', () => {
+  test('a waiting change pressed in the changes window goes to that change, the take-off typed saved with it', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await login(page); await go(page, 'editsched')
+    await page.evaluate(() => {
+      const w = window as any, g = w.signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'
+      w.setDayApproved(0, true); w.txtSet('fr:0.0.0.0', 'ONE PRESS'); w.txtSet('fr:0.0.0.1', 'THE OTHER'); w.afterSchedMutate()
+    })
+    await page.locator('#eWeek .day[data-day="0"] [data-pendlist]').first().click()
+    const out = page.locator('.chgwin .pl-item')
+    await expect(out).toHaveCount(2)
+    const box = page.locator('#eWeek [data-txt="ff:0.0.0.to"]').first()
+    await box.click(); await box.fill('1243')
+    await out.filter({ hasText: 'ONE PRESS' }).click()
+    await expect(page.locator('#eWeek .day[data-day="0"] .chgflash')).toContainText('ONE PRESS')
+    expect((await D(page)).to).toBe('12:43')
+    await expect(out, 'and the take-off is one more waiting').toHaveCount(3)
+  })
+
+  /* the input window left with something typed in it, then a box of the schedule changed, then another input's name pressed:
+     the question hangs from that name (D1627), whether or not the save has the name drawn again */
+  for (const [what, boxSel] of [['a take-off', '#eWeek [data-txt="ff:0.0.0.to"]'], ['a remark in the same panel', null]] as const)
+    test(`another input pressed after ${what} was changed: "Open … and lose them?" stands by the name pressed`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await login(page); await go(page, 'editsched')
+      /* a panel of Monday's with two inputs' names and a remark box of a third */
+      const [first, other, remark] = await page.evaluate(() => {
+        for (const sec of document.querySelectorAll('#eWeek .day[data-day="0"] .sec')) {
+          const ids = [...new Set([...sec.querySelectorAll<HTMLElement>('button[data-inpedit]')].filter(b => b.offsetWidth).map(b => b.dataset.inpedit!))]
+          const boxes = [...sec.querySelectorAll<HTMLElement>('[data-inp]')].filter(b => b.offsetWidth && b.getAttribute('contenteditable') === 'true' && /rmks/.test(b.dataset.inp!))
+          const box = boxes.find(b => !b.dataset.inp!.startsWith(ids[0]!))
+          if (ids.length > 1 && box) return [ids[0]!, ids[1]!, box.dataset.inp!]
+        }
+        return []
+      }) as string[]
+      expect(first && other && remark, 'Monday has such a panel').toBeTruthy()
+      const label = (id: string) => page.locator(`#eWeek .day[data-day="0"] button[data-inpedit="${id}"]:visible`).first()
+      await label(first!).click()
+      const win = page.locator('[data-testid="win-inputedit"]')
+      await expect(win).toBeVisible(); await win.locator('textarea, input[type=text]').last().fill('NOT SAVED')
+      const box = page.locator(boxSel || `#eWeek .day[data-day="0"] [data-inp="${remark}"]`).first()
+      await box.click(); await box.fill(boxSel ? '1244' : 'ONE PRESS')
+      await label(other!).click()
+      const card = page.locator('[data-testid="inped-swap"]')
+      await expect(card, 'one press asks').toBeVisible(); await settled(page); await expect(card, 'and the question stays').toBeVisible()
+      const [c, b] = [(await card.boundingBox())!, (await label(other!).boundingBox())!]
+      expect(Math.min(Math.abs(c.y - (b.y + b.height)), Math.abs(b.y - (c.y + c.height))), 'just under the name, or just over it').toBeLessThan(16)
+      await expect(box).toHaveText(boxSel ? '12:44' : 'ONE PRESS')
+    })
+
+  test('two quick presses on two ✕s on a slow page: each takes the line it was pressed on', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await login(page); await go(page, 'editsched')
+    await setLines(page, ['11:00 IN TIME', '11:30 WX', '12:00 NOTAMS', '12:30 QFI', '13:00 BRIEF'])
+    const line = (i: number) => page.locator(`#eWeek [data-itline="0|0|${i}"]`)
+    await expect(line(4)).toBeVisible()
+    await line(0).click(); await line(0).evaluate(e => { e.innerHTML = 'VL IN TIME 0900<br>RU IN TIME 1000' })
+    await page.evaluate(() => {
+      const hit: string[] = (window as any).__hit = []
+      document.addEventListener('mousedown', e => { const x = (e.target as Element).closest('[data-itdel]'); if (x) hit.push(x.previousElementSibling!.textContent!) }, true)
+    })
+    const xs = page.locator('#eWeek [data-itdel^="0|0|"]')
+    await middle(xs.nth(1))
+    const at = [(await xs.nth(1).boundingBox())!, (await xs.nth(3).boundingBox())!].map(b => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 }))
+    /* sent one behind the other, none waiting for the page to answer, as a hand presses */
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 8 })
+    await Promise.all(at.flatMap(p => (['mouseMoved', 'mousePressed', 'mouseReleased'] as const).map(type =>
+      cdp.send('Input.dispatchMouseEvent', { type, ...p, ...(type === 'mouseMoved' ? {} : { button: 'left' as const, clickCount: 1 }) }))))
+    await expect.poll(async () => (await D(page)).lines.length).toBe(4)
+    const hit: string[] = await page.evaluate(() => (window as any).__hit)
+    expect(hit).toHaveLength(2); expect(hit[0]).toBe('11:30 WX')
+    expect((await D(page)).lines).toEqual(['VL IN TIME 09:00', 'RU IN TIME 10:00', '11:30 WX', '12:00 NOTAMS', '12:30 QFI', '13:00 BRIEF'].filter(x => !hit.includes(x)))
+  })
+
+  test('words copied with their colour are pasted as plain words, and the typing\'s own undo takes them back', async ({ page, context }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await login(page); await go(page, 'editsched'); await setLines(page, ['11:00 IN TIME', '11:30 WX'])
+    const box = page.locator('#eWeek [data-itline="0|0|0"]')
+    await box.click()
+    await page.evaluate(() => navigator.clipboard.write([new ClipboardItem({
+      'text/plain': new Blob(['VL IN TIME 0900\nRU IN TIME 1000'], { type: 'text/plain' }),
+      'text/html': new Blob(['<p>VL IN TIME 0<b style="color:red">900</b></p><p>RU IN TIME 1000</p>'], { type: 'text/html' }) })]))
+    await page.keyboard.press('Control+A'); await page.keyboard.press('Control+V')
+    expect(await box.evaluate(e => [e.querySelectorAll('b,p,[style]').length, (e as HTMLElement).innerText.trim()])).toEqual([0, 'VL IN TIME 0900\nRU IN TIME 1000'])
+    await page.keyboard.press('Control+Z'); await expect(box).toHaveText('11:00 IN TIME')
+    await page.keyboard.press('Control+A'); await page.keyboard.press('Control+V'); await page.keyboard.press('Enter')
+    await expect.poll(async () => (await D(page)).lines).toEqual(['VL IN TIME 09:00', 'RU IN TIME 10:00', '11:30 WX'])
+  })
+})
+
+test.describe('one press after a changed box — a phone, the page then scrolled', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  test('"+ Block" after a changed take-off: its menu goes with its button', async ({ page }) => {
+    await login(page); await go(page, 'editsched'); await openBoard(page)
+    const box = page.locator('#sbBoard [data-bfld="ff:0.0.0.to"]:visible').first(), sel = '#sbBoard [data-dwadd="0"]'
+    await page.touchscreen.tap(...await middle(box)); await box.fill('1247')
+    await page.touchscreen.tap(...await middle(page.locator(sel).first()))
+    await expect(page.locator('.wavemenu')).toBeVisible(); await settled(page)
+    const at = () => page.locator(sel).first().evaluate(e => e.getBoundingClientRect().top), was = await at(), from = await offset(page, '.wavemenu', sel)
+    await page.locator(sel).first().evaluate(e => { let p = e.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement; (p || document.scrollingElement!).scrollTop -= 60 })
+    await settled(page)
+    expect(Math.round(await at() - was), 'the page scrolled').toBe(60)
+    expect(near(await offset(page, '.wavemenu', sel), from)).toBe(true)
+  })
+})
