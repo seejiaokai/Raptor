@@ -6,7 +6,7 @@
    Neither door is held: a replacement can put several inputs back at once, so it is not a door that waits as Accept is
    (D793). It is made, and then says so — "N input(s) need(s) an OIL answer." at the end of its note — and opens the one
    list for the days that need the answer. "Put back" = standing on the day after the replacement and not before;
-   "needs an answer" is the list's own reading (leavewar/sync.ts oilMineOn — never a cancelled or information-only
+   "needs an answer" is the list's own reading (leavewar/sync.ts oilOpenOn — never a cancelled or information-only
    input, D814; one under Unavailable counts, D804). Nothing is added and nothing opens where none needs one. The list
    is a scheduler's, as both doors are; what is answered there notifies nobody (D781), and "Later" leaves the "OIL?"
    signs and the bell as they are.
@@ -18,7 +18,7 @@ import { UNIT } from '../engine/unitview'
 import { DAYS } from '../engine/data'
 import { CURWEEK } from '../engine/waves'
 import { dayIso } from '../engine/verid'
-import { oilMineOn, unitDayFacts, holidayOwnNameOf } from '../leavewar/sync'
+import { oilOpenOn, unitDayFacts, holidayOwnNameOf } from '../leavewar/sync'
 import { unfmt } from './inputedit'
 import { setOilList } from './pops'
 
@@ -43,7 +43,9 @@ export function oilPutBackWatch(di: number): () => number {
     if (a < lo) lo = a
     if (b > hi) hi = b
   }
-  const openNow = () => new Map(oilMineOn(lo, hi, UNIT).map(o => [o.iid, o.days] as const))
+  /* (the squadron's fact, whoever does the replacing: an input he may not answer himself was still put back, and is counted
+     — row 23, 22 Dec 26) */
+  const openNow = () => new Map(oilOpenOn(lo, hi, UNIT).map(o => [o.iid, o.days] as const))
   const openWas = openNow()
   const stood = new Set(mine.filter((x: any) => stands(x) && openWas.has(String(inpId(x)))).map((x: any) => String(inpId(x))))
   return () => {

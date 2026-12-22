@@ -9,7 +9,7 @@ import { homeOn, todayIso } from '../state/units'
 import { enterSquadron, switchRoleViewRaw } from '../state/store'
 import { markAllNoticesRead } from '../state/noticeseen'
 import { holidayAdd, holidaysImport, setRole } from '../leavewar/state/store'
-import { oilMineOn, oilOpenOn, oilPendingFor, swapWarWorld } from '../leavewar/sync'
+import { oilOpenOn, oilPendingFor, swapWarWorld } from '../leavewar/sync'
 import { commitInput, draftOf, oilGate } from '../ui/inputedit'
 import { saveOilDay } from '../ui/oilday'
 import { BELLLIST, OILLIST, INPEDIT, OILASK, setBellList, setInpEdit, setOilAsk, setOilList } from '../ui/pops'
@@ -151,8 +151,10 @@ it('D2621 — his own Wednesday question still saves from 149 after leaving 142'
   expect(oilPendingFor(PID.ranger)).toEqual([])
 })
 
-describe('finding 5: the holiday list offers only what its reader may answer', () => {
-  it('Yes to all on the 142 list, one duty shared with a man now in 149, saves the answer that is his', () => {
+describe('finding 5: the holiday list holds the squadron’s fact, one row its reader may not answer among it', () => {
+  /* (its first form hid the shared duty from him — nobody was then told of it: the fix design of 22 Dec 26, A1. "Yes to
+     all" leaves that row out: ui/msq-oil-list-fact.test.tsx) */
+  it('the 142 list holds the duty shared with a man now in 149 too; answered for his own alone, that answer saves', () => {
     // D782. Start with only the two duties under test, without the demo's Friday work.
     INPUTS.length = 0
     signInAs('hunter')
@@ -163,12 +165,13 @@ describe('finding 5: the holiday list offers only what its reader may answer', (
     expect(moveMan(PID.ranger, 'u149').ok).toBe(true)
     pastMidnight()
     holiday('hunter', 'u142')
-    const listed = oilMineOn(FRI, FRI, 'u142').map(o => o.iid)
-    expect(listed.map(i => INPUTS.find(r => r.iid === i)?.title)).toEqual(['Our duty'])
-    const n = saveOilDay(FRI, FRI, Object.fromEntries(listed.map(i => [i, 'y' as const])), 'u142')
+    const listed = oilOpenOn(FRI, FRI, 'u142').map(o => o.iid)
+    expect(listed.map(i => INPUTS.find(r => r.iid === i)?.title).sort()).toEqual(['Our duty', 'Shared duty'])
+    expect(saveOilDay(FRI, FRI, Object.fromEntries(listed.map(i => [i, 'y' as const])), 'u142'), 'the gate refuses the row that is not his').toBe(-1)
+    const n = saveOilDay(FRI, FRI, { [String(ours.iid)]: 'y' }, 'u142')
     const oil = (iid: any) => (INPUTS.find(r => r.iid === iid) as any).oil?.[FRI] ?? null
     expect({ sharedListed: listed.includes(shared.iid), saved: n, ours: oil(ours.iid), shared: oil(shared.iid) })
-      .toEqual({ sharedListed: false, saved: 1, ours: 1, shared: null })
+      .toEqual({ sharedListed: true, saved: 1, ours: 1, shared: null })
   })
 })
 
@@ -186,7 +189,7 @@ it('D2195, D2310 — a moved participant leaves only the master able to answer t
   signInAs('hunter')
   expect(holidayAdd({ kind: 'ph', name: 'Tuesday', from: tue, to: tue }).ok).toBe(true)
   expect(oilPendingFor(PID.hunter)).toEqual([])
-  expect.soft(OILLIST).toBeNull()
+  expect.soft(OILLIST, 'its maker is told at once (D781), though only the master may answer').toMatchObject({ from: tue, to: tue, unit: 'u142' })
   const line = (pid: string) => NOTICES.find(n => n.to === pid && noticeSpan(n)?.a === tue)!
   const mine = line(PID.hunter)
   const his = line(PID.saber)
@@ -194,7 +197,7 @@ it('D2195, D2310 — a moved participant leaves only the master able to answer t
   expect.soft(noticeLeft(mine)).toBe(0)
   expect(noticeLeft(his)).toBe(1)
   signInAs('saber')
-  expect(oilMineOn(tue, tue, 'u142').map(o => o.iid)).toContain(shared.iid)
+  expect(oilOpenOn(tue, tue, 'u142').map(o => o.iid)).toContain(shared.iid)
   for (const grant of ['plan', 'none', 'plan'] as const) {
     expect(saveAccess(ACCT.hunter, { grants: { u149: grant } })).toBeNull()
     signInAs('hunter')
@@ -204,7 +207,7 @@ it('D2195, D2310 — a moved participant leaves only the master able to answer t
   }
 })
 
-it('D783 — importing two holidays opens the first run he can answer', () => {
+it('D783 — importing two holidays opens the first run with anything open', () => {
   INPUTS.length = 0
   signInAs('hunter')
   file('Shared', ['rocky', PID.ranger])
@@ -216,8 +219,8 @@ it('D783 — importing two holidays opens the first run he can answer', () => {
   const d = draftOf({ person: 'hex', type: 'Duty', title: 'Monday', date: 'Jul 20', yr: 2026, allday: true, remarks: '' })
   expect(commitInput(null, d, ['hex'])).toBe(true)
   expect(holidaysImport([FRI, mon].map(from => ({ kind: 'ph', name: from, from, to: from }))).ok).toBe(true)
-  expect(oilMineOn(FRI, FRI, 'u142').map(o => INPUTS.find(r => r.iid === o.iid)?.title)).toEqual([])
-  expect(OILLIST?.from).toBe(mon)
+  expect(oilOpenOn(FRI, FRI, 'u142').map(o => INPUTS.find(r => r.iid === o.iid)?.title)).toEqual(['Shared'])
+  expect(OILLIST?.from).toBe(FRI)
 })
 
 it('D2621 — a sole owner can answer Wednesday on his list before moving on Thursday', () => {
@@ -229,7 +232,7 @@ it('D2621 — a sole owner can answer Wednesday on his list before moving on Thu
   signInAs('hunter')
   const wed = '2026-07-15'
   expect(holidayAdd({ kind: 'ph', name: 'Wednesday', from: wed, to: wed }).ok).toBe(true)
-  expect(oilMineOn(wed, wed, 'u142').map(o => o.iid)).toContain(iid)
+  expect(oilOpenOn(wed, wed, 'u142').map(o => o.iid)).toContain(iid)
   expect(saveOilDay(wed, wed, { [iid]: 'y' }, 'u142')).toBe(1)
   expect(INPUTS.find(r => r.iid === iid)?.oil).toEqual({ [wed]: 1 })
 })
@@ -317,12 +320,12 @@ function tapOil() {
 it('D769 — a Monday list cannot answer Saturday on the same duty', () => {
   const iid = moveDuty(true)
   expect(oilPendingFor(PID.ranger)).toContainEqual({ iid, iso: '2026-07-18' })
-  expect(oilMineOn(FRI, '2026-07-20', 'u149').find(o => o.iid === iid)?.days).toEqual(['2026-07-20'])
+  expect(oilOpenOn(FRI, '2026-07-20', 'u149').find(o => o.iid === iid)?.days).toEqual(['2026-07-20'])
   expect(tapOil()).toEqual([false, iid, iid])
 })
 it.each([wed, thu])('D769 — both orders of the notices with %s answered first', first => {
   const iid = moveDuty(false)
-  expect(oilMineOn(wed, thu, 'u149').find(o => o.iid === iid)?.days).toEqual([thu])
+  expect(oilOpenOn(wed, thu, 'u149').find(o => o.iid === iid)?.days).toEqual([thu])
   expect(tapOil()).toEqual([false, iid, iid])
   expect(noticeHoliday([PID.ranger], PID.saber, 'Home', wed, wed, 'u142')).toBe(1)
   expect(tapOil()).toEqual([true, null, null])
