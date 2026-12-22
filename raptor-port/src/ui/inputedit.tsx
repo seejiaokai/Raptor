@@ -940,6 +940,9 @@ export function oilStands(r: any, answers: Readonly<Record<string, number>>): bo
   return Object.keys(answers).every(k => said(r?.oil?.[k]) === said(answers[k]))
 }
 
+/** what the bell's tap says as the question it goes to opens (D769) — by the input's window, never where nothing is asked */
+export const OIL_BELL_SAID = 'Weekend/PH work — confirm your OIL'
+
 /* THE OIL ASK GATE (owner, 28 Aug 26) — one decision body for every save
    path that can write a duty-&-commitments input, so the predicate cannot
    drift between the three editors (the withOilAsk doctrine). Given the
@@ -970,6 +973,8 @@ export function oilStands(r: any, answers: Readonly<Record<string, number>>): bo
    of them ('open' — "Answer…" and the List's "OIL?"), or those of them the
    bell carried here. None left, nothing is asked. Every other door asks
    the days it always asked, and its save merges (mergeOil, above).
+   `prev` — the answers that STAND in this draft, which "Only some days…"
+   starts from: a Yes the new hours made stale is not ticked for him.
    `total` — how many days the input covers, narrowed or not: the sheet's
    sentence says that, never the count it happens to be asking. */
 export function oilGate(draft: any, prevRow: any, people: readonly string[], opts: { force?: boolean, swap?: boolean, days?: 'open' | readonly string[] } = {}):
@@ -1006,7 +1011,6 @@ export function oilGate(draft: any, prevRow: any, people: readonly string[], opt
   const carried = days && days !== 'open' ? new Set(days) : null
   const asked = !days ? plan : carried ? open.filter(p => carried.has(p.iso)) : open
   if (!asked.length) return { kind: 'none' }
-  const prev = (prevRow && !noneRemain(prevRow, next) && prevRow.oil) || {}
   /* headed for one of the people the save leaves (row 15: with the first man taken out, it was headed with his name) */
   const head = next.some(p => p === String(draft.person)) || !next.length ? draft.person : next[0]
   return {
@@ -1014,7 +1018,7 @@ export function oilGate(draft: any, prevRow: any, people: readonly string[], opt
     who: PEOPLE[head] ? PEOPLE[head].cs : String(head || ''),
     /* named as every screen names it — its own title where it has one ([INPUT-OWN-TITLE]); the question itself is
        asked, and priced, by its KIND and hours */
-    typeLabel: titleOf(draft.type, draft.title) || String(draft.type || ''), plan: asked, total: plan.length, prev,
+    typeLabel: titleOf(draft.type, draft.title) || String(draft.type || ''), plan: asked, total: plan.length, prev: stands,
   }
 }
 

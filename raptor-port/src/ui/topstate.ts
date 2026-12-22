@@ -176,8 +176,8 @@ function oilTap(iid: string, days: readonly string[], who: ReturnType<typeof me>
   if (!row || (!first && !oilStill())) { notify(); return }
   /* (…and still his to answer once a question it waited for is answered — openInputOnPage, below). THE BELL'S OIL TAP
      THROUGH THE PAGE DOOR (step K6 — the plan §4.1 row 9, §4.5; F2b): it sets nothing before the page, so it asks
-     nothing itself; the window, its toast and the OIL question are all the door's `then`, so none opens behind a
-     refusal.
+     nothing itself; the window and the OIL question are the door's `then`, so neither opens behind a refusal — and the
+     words "confirm your OIL" are the window's, said as its question opens (ui/InputWindow.tsx).
      …AND THE INPUT'S OWN SQUADRON FIRST (step K9 — the plan §5.3; his D2621: "a bell line about such an input brings
      its squadron into view first"; state/inputsqn.ts INPUT_DOORS 'belloil'): refused, or waiting for the Tracker's
      question or a save, nothing opens and the tap runs again once answered; where his pages may never be its
@@ -189,7 +189,7 @@ function oilTap(iid: string, days: readonly string[], who: ReturnType<typeof me>
   /* (the page change asks "Discard what you typed?" first, the card from the bell, carrying any answer the entry took —
      his D3446, card 156 part 1; named for his look in the G1-5 report: R1, R13. The bell's list closed first: the Fable check F4) */
   if (BELLLIST) setBellList(false)
-  openInputOnPage(iid, () => { HOOKS.toast('Weekend/PH work — confirm your OIL'); setOilAsk(iid, false, days) }, oilStill, { door: 'bell', ...(carried ? { discard: [...carried] } : {}) })
+  openInputOnPage(iid, () => setOilAsk(iid, false, days), oilStill, { door: 'bell', ...(carried ? { discard: [...carried] } : {}) })
 }
 /* a tap on a line: the input's own window — or, where it has since been deleted, the words; either way that line is read */
 /* A LINE OF ANOTHER SQUADRON (batch 1's second half §7 item 5, R9 — state/belltap.ts enterForLine): its squadron (the
