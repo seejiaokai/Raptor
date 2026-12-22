@@ -50,17 +50,19 @@ for (const { size, name, use } of SIZES) {
     }
 
     /* what the screen says for one proof, waited for; `not` asks the opposite, for the moment before the last step */
-    async function holds(page: Page, p: One, not = false) {
+    async function holds(page: Page, p: One, not = false, timeout = 10000) {
       if (p.chosen) {
-        const read = expect.poll(() => page.locator(p.see!).filter({ visible: true }).evaluateAll(els => els.map(e => { const b = e as HTMLSelectElement; return b.options[b.selectedIndex]?.text ?? '' })), { timeout: 10000 })
+        const read = expect.poll(() => page.locator(p.see!).filter({ visible: true }).evaluateAll(els => els.map(e => { const b = e as HTMLSelectElement; return b.options[b.selectedIndex]?.text ?? '' })), { timeout })
         return not ? read.not.toContain(p.chosen) : read.toContain(p.chosen)
       }
       const shown = page.locator((p.see ?? p.gone)!).filter({ visible: true, hasText: p.text })
-      return !!p.gone === not ? expect(shown.first()).toBeVisible({ timeout: 10000 }) : expect(shown).toHaveCount(0, { timeout: 10000 })
+      return !!p.gone === not ? expect(shown.first()).toBeVisible({ timeout }) : expect(shown).toHaveCount(0, { timeout })
     }
 
     for (const r of ROUTES as Route[]) {
       test(`${r.id}: ${r.task}`, async ({ page }) => {
+        /* the waits below may add up past Playwright's own 30 seconds on a slow machine, with nothing wrong */
+        test.setTimeout(90_000)
         const errors: string[] = []
         page.on('pageerror', e => errors.push(e.message))
         await page.clock.install({ time: NOW })
@@ -96,7 +98,7 @@ for (const { size, name, use } of SIZES) {
           await test.step(s.say, () => doStep(page, s))
         }
         await test.step(`shows: ${proof.say}`, async () => {
-          await holds(page, proof)
+          await holds(page, proof, false, r.start === 'signin' ? 20000 : 10000)   // the first page takes longer, as in 'sign in' above
           for (const p of proof.also ?? []) await holds(page, p)
         })
         expect(errors, 'the app raised no error on the way').toEqual([])

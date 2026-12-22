@@ -28,6 +28,8 @@
 
    ADDING ONE: read the labels and selectors off the RUNNING app, never from the source alone; add it here; run
    `node scripts/find-your-way/page.mjs`, then the spec for it. Only tasks people set out to do — not every button.
+   THE CHECK DOES NOT READ THE WORDS: it presses by selector, so a renamed button leaves a route green and the page
+   quoting the old name. Whoever changes a word on screen searches this file for it.
    A route that stops working: find out why first. Correct it here only if the change was meant; otherwise fix the app. */
 
 export const AREAS = [
@@ -82,7 +84,7 @@ export const ROUTES = [
     id: 'bell', area: 'around', task: 'Read your notifications', who: 'member', start: 'viewsched',
     steps: [{ tap: '#notifyBell', say: 'Press the **bell** in the top bar' }],
     shows: { see: T('bell-list'), say: 'The **Notifications** list' },
-    trap: 'For an admin the bell first goes to what waits on him: a request for access opens Admin → Users, a new report opens Help, an unanswered OIL question opens its own window. The scheduler board covers the top bar and has a bell of its own.',
+    trap: 'The list does not always open. An OIL question you have not answered opens first, for a member too (an admin\'s questions about a holiday wait together on one line of the list). For an admin, before that, a request for access opens Admin → Users and a new report opens Help. The scheduler board covers the top bar and has a bell of its own.',
   },
   {
     id: 'sign-out', area: 'around', task: 'Sign out', who: 'member', start: 'viewsched',
@@ -186,7 +188,7 @@ export const ROUTES = [
       { tap: '#schedBoard [data-beak="4"]', say: 'Press **Publish day**' },
     ],
     shows: { see: '#schedBoard .verchip', text: 'ORIG', say: '**ORIG** where DRAFT was' },
-    trap: '**Publish day** stays locked until all four are signed, and no name is taken while an item is missing a time. Warnings do not stop a day going out, red ones included: read them first. A day with an unanswered OIL question opens its list before it goes out.',
+    trap: '**Publish day** stays locked until all four are signed, and no name is taken while an item is missing a time. Warnings do not stop a day going out, red ones included: read them first. On a day with an unanswered OIL question, choosing a name opens its list first.',
   },
   {
     id: 'publish-al', area: 'schedule', task: 'Publish a change to a day already out (an amendment)', who: 'admin', start: 'editsched', after: 'publish-day',
@@ -200,7 +202,7 @@ export const ROUTES = [
       { tap: '#schedBoard [data-alpub="4"]', say: 'Press **Publish AL1**' },
     ],
     shows: { see: '#schedBoard .verchip', text: 'AL1', say: '**AL1** where ORIG was' },
-    trap: 'That button is there only once something has changed. Publishing used up the four names, so the amendment is signed afresh. Make every change first: a change after signing means signing again.',
+    trap: 'That button is there only once something has changed. Publishing used up the four names, so the amendment is signed afresh. Make every change first: a change after signing means signing again (only the answer to an OIL question still open when they signed leaves the names).',
   },
   {
     id: 'alt-plan', area: 'schedule', task: 'Make a second plan for a day', who: 'admin', start: 'editsched',
@@ -248,8 +250,11 @@ export const ROUTES = [
       { tap: T('inpEdCal-day-2026-07-23'), say: 'Press the last date' },
       { tap: '#inpEditSave', say: 'Press **Add**' },
     ],
-    shows: { see: '#intbl [data-iid]:has-text("Blade"):has-text("CSE"), #inList .icard:has-text("Blade"):has-text("CSE")', say: 'The window closes and the input is in the list', also: [{ gone: '#inpEditPop' }] },
-    trap: 'The example is a course (**CSE**). Leave or a medical type asks for its document after **Add**: **Upload** it or press **No document**, or nothing is filed. **+ Input** is only on **List**; on **Calendar** press a date first (next route). A member gets the choice of person only for duties and commitments, never for leave or medical.',
+    shows: {
+      see: '#intbl [data-iid]:has-text("Blade"):has-text("CSE"):has-text("22 Jul"):has-text("23 Jul")', say: 'The window closes and the input is in the list, with its dates', also: [{ gone: '#inpEditPop' }],
+      phone: { see: '#inList .icard:has-text("Blade"):has-text("CSE"):has-text("till 23 Jul")', say: 'The window closes and his card is in the list, under its first day', also: [{ gone: '#inpEditPop' }] },
+    },
+    trap: 'The example is a course (**CSE**). Leave or a medical type asks for its document after **Add**, and nothing is filed until you answer: **No document** files it; **Upload** goes back to the form, where you attach the document and press **Add** again. **+ Input** is only on **List**; on **Calendar** press a date first (next route). A member gets the choice of person only for duties and commitments, never for leave or medical.',
   },
   {
     id: 'input-from-date', area: 'inputs', task: 'Start an input from a date on the calendar', who: 'member', start: 'inputs',
@@ -258,7 +263,7 @@ export const ROUTES = [
       { tap: '#inpCal [data-icday="2026-12-10"]', say: 'Press the date' },
       { tap: '#icPopAdd', say: 'Press **+ Input** in the day\'s window' },
     ],
-    shows: { see: '#inpEditPop .rc-read', text: 'Dec 10', say: 'The **New input** window, that date picked. Then as in the route above, from the type on' },
+    shows: { see: '#inpEditPop .rc-read', text: 'Dec 10', say: 'The **New input** window, that date picked. Choose the type (an admin the person first, or it is filed for himself), then press **Add**' },
     trap: 'The calendar opens on the real month, the schedule on the demo week of July 2026.',
   },
   {
@@ -268,7 +273,10 @@ export const ROUTES = [
       { tap: '#inRangeBtn', say: 'Press the button showing the dates' },
       { tap: '#inRangeAll', say: 'Press **All dates**' },
     ],
-    shows: { see: '#intbl [data-iid], #inList .icard', say: 'The filed inputs' },
+    shows: {
+      see: '#inRangeBtn', text: 'All dates', say: 'The button reads **All dates** and every filed input is listed, July\'s too',
+      also: [{ see: '#intbl [data-iid]:has-text("Ranger"):has-text("16 Jul"):has-text("Medical / PHA"), #inList .icard:has-text("Ranger"):has-text("Medical / PHA")' }],
+    },
     trap: 'The list opens on two weeks from the real today, so the demo\'s July inputs look missing. A member\'s list also opens on his own inputs: choose **Everyone** in **Person** (on a phone, under **Filters**).',
   },
   {
@@ -277,7 +285,7 @@ export const ROUTES = [
       { tap: '#inMedBtn', say: 'Press **Medical**' },
       { tap: '#medNew', say: 'Press **+ Medical**' },
     ],
-    shows: { see: '#inpEditType', chosen: 'ATT C', say: 'The **New input** window, on a medical type. Then as in the first route here, from the person on' },
+    shows: { see: '#inpEditType', chosen: 'ATT C', say: 'The **New input** window, on a medical type (**ATT C**). Choose the person and the dates, keep the type or pick another medical one, press **Add**, then answer for the document as in the first route here' },
   },
   {
     id: 'sans', area: 'inputs', task: 'Start a SANS commitment', who: 'admin', start: 'inputs',
@@ -286,7 +294,8 @@ export const ROUTES = [
       { tap: T('sc-day-2026-12-10'), say: 'Press the date' },
       { tap: T('sd-add'), say: 'Press **+ Commitment**' },
     ],
-    shows: { see: '#inpEditPop .rc-read', text: 'Dec 10', say: 'The window for the commitment, that date picked: choose the person and press **Add**' },
+    shows: { see: '#inpEditPop .rc-read', text: 'Dec 10', say: 'The window for the commitment, that date picked: choose the person, tick what he offers (**Fly**, **OFT**, **AMT**) and press **Add**', also: [{ see: '#inpEditPop', text: 'SANS Availability' }] },
+    trap: 'On a no-fly day nothing is ticked to start with, and **Add** is refused until something is.',
   },
 
   /* ---------- the Leave War ---------- */
@@ -304,18 +313,24 @@ export const ROUTES = [
     id: 'approve-leave', area: 'leave', task: 'Approve leave that is waiting', who: 'admin', start: 'leavewar',
     steps: [
       { tap: T('lw-tab-approvals'), say: 'Press **Approvals**' },
-      { tap: T('appr-approve'), say: 'Press **Approve** on the line' },
+      { tap: `${T('appr-line-wolf')} ${T('appr-approve')}`, say: 'Press **Approve** on the person\'s line (here Static\'s)' },
     ],
-    shows: { see: `${T('appr-approve')}[aria-pressed="true"]`, text: 'Approved', say: 'The button lit and reading **Approved**, the line staying where it was' },
+    shows: {
+      see: `${T('appr-line-wolf')} ${T('appr-approve')}[aria-pressed="true"]`, text: 'Approved', say: 'The button lit and reading **Approved**, the line staying where it was',
+      also: [{ gone: '.appr-line.lit-approved:not([data-testid="appr-line-wolf"]), .appr-line.lit-refused' }],
+    },
     trap: 'The page lists the leave period chosen in **VIEW**. Leave waiting in another period is only counted, at the top.',
   },
   {
     id: 'refuse-leave', area: 'leave', task: 'Refuse leave that is waiting', who: 'admin', start: 'leavewar',
     steps: [
       { tap: T('lw-tab-approvals'), say: 'Press **Approvals**' },
-      { tap: T('appr-refuse'), say: 'Press **Refuse** on the line' },
+      { tap: `${T('appr-line-slipway')} ${T('appr-refuse')}`, say: 'Press **Refuse** on the person\'s line (here Drifter\'s)' },
     ],
-    shows: { see: `${T('appr-refuse')}[aria-pressed="true"]`, text: 'Refused', say: 'The button lit and reading **Refused**' },
+    shows: {
+      see: `${T('appr-line-slipway')} ${T('appr-refuse')}[aria-pressed="true"]`, text: 'Refused', say: 'The button lit and reading **Refused**',
+      also: [{ gone: '.appr-line.lit-refused:not([data-testid="appr-line-slipway"]), .appr-line.lit-approved' }],
+    },
     trap: 'Pressing the lit button again puts the leave back to waiting.',
   },
   {
@@ -340,7 +355,7 @@ export const ROUTES = [
       { tap: T('od-month-2026-12'), say: 'Press the month' },
     ],
     shows: { see: `${T('od-month-2026-12')}[data-state="open"]`, say: 'The month marked open' },
-    trap: 'A month that is over is greyed and cannot be pressed.',
+    trap: 'A month that is over is greyed and cannot be pressed. Pressing a month already open closes it.',
   },
 
   /* ---------- the Tracker ---------- */

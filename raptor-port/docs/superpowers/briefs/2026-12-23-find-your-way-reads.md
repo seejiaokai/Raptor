@@ -121,3 +121,151 @@ I read the page, both scripts, the spec and the app code. `page.mjs --check` pas
 **16.** `.ib-day:not(.is-out)`: Inputs calendar days never carry `is-out`, so that part does nothing. Drop it.
 
 The other working-guide edits match his words. I found no other contradiction, dropped safeguard or bulk worth cutting.
+
+# Round 3 — the fixes read, 23 Dec 26, each reader blind to the other
+
+Read: commit 63d9126cc against 410bc90d9, exported copies, HANDOFF's job blocks withheld. The host checked each finding in
+the code or on the running app before changing anything.
+
+**Taken:** both readers' dates of a filed input, the 2027 bidding advice, the bell for a member (and a holiday's questions);
+Opus's 90-second limit a test, the `Guide:` line where only words changed, the medical, calendar and sign-off wordings;
+Astra's named person on Approve and Refuse with nobody else's line lit, Upload going back to the form, the SANS no-fly day,
+the OIL answer that leaves the names, All dates proved by the button and a July input, the sign-in's longer wait.
+**Not taken:** the phone's **›** on the board (Astra 7, first half): both readers' round 1 fault was the wrong day
+accepted, which is fixed; Opus calls what is left little harm. The count falling by one (Astra 1): the named line lit and
+no other lit says the same, without a fixed number.
+
+## Astra (GPT-6.3 Astra, high), round 3
+
+I read an exported copy of `63d9126cc` with HANDOFF’s job blocks withheld. I saw no other round 3 report. Preparation time was not supplied.
+
+First changed line in `ROUND3.diff`:
+`-- Leave everything else as it was. What a later ruling requires still goes in.`
+
+Last changed line:
+`+    trap: 'An admin sees everyone\'s reports, in a list further down, not this one.',`
+
+**Verdict — changes still needed.**
+
+#### Must fix
+
+1. **The wrong leave request can be approved or refused and the check still passes.** `routes.mjs:307–318` accepts the right decision on *any* line. Capture the chosen person and dates before pressing, check that same line afterwards and require the pending count to fall by one. `ApprovalsPage.tsx:457–460,557,593–610` provides all three.
+
+2. **A course filed on the wrong dates passes.** `routes.mjs:247–252` checks Blade and CSE but never 22–23 July. A broken second date press can leave a one-day course. Open the newly added record and check both dates, person and type. Also explain that **Upload** returns to the form. Attach the document and press **Add** again (`InputWindow.tsx:1316–1324`).
+
+3. **The bidding instructions still strand a reader in 2027.** `page.mjs:39–41` directs them to JAN–DEC 26, where every month is then locked (`OpenDatesSheet.tsx:48–55,224`, D1268). Specify that period for the historical examples only. For bidding choose a current or future period and a closed, enabled month. Pressing an already open month closes it.
+
+#### Should fix
+
+4. **The SANS instructions can end in refusal.** `routes.mjs:289` says choose the person and press Add. A no-fly day opens with nothing selected (`sansadd.ts:64`), and saving refuses that (`inputedit.tsx:352`). Tell the reader to choose OFT or AMT there. Check the fixed type reads SANS Availability as well as checking the date.
+
+5. **The amendment warning overstates when signatures disappear.** `routes.mjs:203` says every subsequent change requires signing again. D2868 and D2895 expressly preserve names signed while an OIL question was open, even through later changes to that answer. State that exception.
+
+6. **The bell advice misses two cases.** `routes.mjs:85`, `topstate.ts:83–105`. A member’s own unanswered OIL question can also open directly. An admin’s holiday questions can instead be collected under a notification. Explain both.
+
+7. **Two checks still accept incomplete results.** `routes.mjs:118–123,265–272` never presses the phone’s forward arrow, and any input appearing passes All dates. Exercise both arrows independently. Require the range button to read **All dates** and Ranger’s 16 July appointment to appear. Clear existing filters when present.
+
+8. **Slow sign-in can still fail unnecessarily.** `find-your-way.spec.ts:59,73–78` gives ordinary sign-in 20 seconds, but the sign-in route itself only ten. Give its result the same 20 seconds.
+
+#### Round 1 accounting
+
+| Reader | Fixed | Still broken | Fixed but broke something else |
+|---|---|---|---|
+| Astra | 1, 2, 3, 8, 9, 10 | 4, 5, 6, 7 | — |
+| Opus | 1–3, 5, 7–9, 12–16 | 4, 6, 11 | 10 |
+
+The separate red-warning publication example and populated/New Year fortnight tests were **not taken**. That leaves coverage gaps, though the corrected warning and controlled date address the original faults.
+
+The changed working-guide lines preserve D4372–D4374 and the earlier safeguards. The read-only page comparison passed for all 39 routes.
+
+**Rulings:** None this session.  
+**Not checked:** Browser behaviour, GitHub timing or the live test-guard tally. No files changed.
+
+## A fresh Opus 5.6 (high), round 3
+
+I read an exported copy of 63d9126cc with HANDOFF's job blocks withheld.
+- First changed line: `- Leave everything else as it was. What a later ruling requires still goes in.` (removed; its replacement adds "named and shown beside it")
+- Last changed line: `trap: 'An admin sees everyone\'s reports, in a list further down, not this one.',`
+
+I ran `page.mjs --check`: 39 routes, level. I started no browser, so timing points are from reading only. `routes.mjs` and `page.mjs` are in `raptor-port/scripts/find-your-way/`.
+
+#### Must fix
+None.
+
+#### Should fix
+
+**1. The new bell trap is wrong for a member.**
+- It says "For an admin the bell first goes to what waits on him", and lists the OIL question.
+- `bellTap` (`src/ui/topstate.ts`, the `oilHit` branch) sends anyone with an unanswered OIL question to that input's window. D769 has no admin limit. Only access requests and reports are admin-only.
+- Failure: a member walker with a weekend duty presses the bell, gets the OIL question instead of the list, and calls it a fault. This is the member route.
+- Fix (`routes.mjs`, `bell`): "An unanswered OIL question of your own opens first, for a member too. For an admin, a request for access opens Admin → Users and a new report opens Help before that. The scheduler board…"
+
+**2. The `Guide:` line contradicts the NONE tier, where it is needed most.**
+- `bug-check-order.md` §9 now says "at any size of check". Its §5 table says NONE is "Nothing", and `bug-check-checklist.md` line 114 says "**NONE:** nothing."
+- §5 also says "Words only → NONE". Most routes press by selector and never compare the quoted label with the screen.
+- Failure: "Publish day" is renamed. The tier is NONE, no `Guide:` line is due, every route stays green, and the page quotes a button that no longer exists.
+- Fix: in both places write "nothing, but the `Guide:` line when words people see changed (D4372)". Say in the head of `routes.mjs` that the check does not read labels.
+
+**3. The longer waits cannot work.**
+- `find-your-way.spec.ts` allows 20 s for sign-in, 20 s to open a page and 20 s for the Tracker's chart. `gridAtRest` allows 15 s more.
+- `playwright.config.ts` sets no test limit, so Playwright's default 30 s for the whole test applies. The spec never raises it.
+- Failure: on a slow machine a route, most likely `publish-al` (about 14 actions), dies at 30 s with nothing wrong.
+- Fix: `test.setTimeout(90_000)` at the start of each route test, as other long specs do.
+
+**4. The 1 January 2027 advice cannot be followed for bidding.**
+- `page.mjs`, "The date", says to choose JAN - DEC 26 before a Leave War route "and open bidding on a month not yet over". From that day every month of 2026 is over and disabled (`OpenDatesSheet.tsx`, `isPast`).
+- Fix: "…before a Leave War route, except **Open a month for bidding**: do that in JAN - DEC 27, on a month not yet over."
+
+**5. `file-input` never proves the dates.**
+- It checks Blade and CSE only. If the second date press did nothing, a one-day input would still pass.
+- Fix: on desktop add `:has-text("22 Jul"):has-text("23 Jul")` to the `#intbl` row (Start and End print day first). Keep the `.icard` proof as the `phone` proof.
+
+#### Optional
+
+**6. "Then as in the first route" misleads in `medical`.** Followed literally "from the person on", the reader sets Type to CSE and it is no longer medical. Fix: "choose the person and the dates, leave the type or pick another medical one, then **Add**; it asks for the document."
+
+**7. `input-from-date` skips the person.** An admin's window opens on himself (`newInputSeed`), so going "from the type on" files it for him. Fix: "an admin chooses the person first".
+
+**8. Publish trap timing.** The OIL list opens when a name is chosen in a sign-off box (`oilsign.ts`, `signPick`), not at **Publish day**. Fix: "On a day with an unanswered OIL question, choosing a name opens its list first."
+
+#### Round 1 findings
+
+**Astra**
+
+| # | Status |
+|---|---|
+| 1 Publish advice | Fixed; matches D509 and D2612 |
+| 2 Inputs list and date | Fixed: admin route, date held |
+| 3 Day details | Fixed |
+| 4 Filing an input | Fixed, except the dates (item 5) |
+| 5 Leave War dates, waits | Fixed but broke something else (items 3 and 4) |
+| 6 Approve / refuse | Fixed |
+| 7 Wrong outcomes accepted | Fixed; **›** is still not pressed, little harm |
+| 8 Tracker student | Fixed |
+| 9 Page check on notes | Fixed |
+| 10 Amendment route | Fixed; closing the board stays its own route, no harm |
+
+**Opus**
+
+| # | Status |
+|---|---|
+| 1 Publish trap | Fixed (nicety: item 8) |
+| 2 All inputs | Fixed |
+| 3 Member's Person box | Fixed |
+| 4 1 January 2027 | Fixed but broke something else (item 4) |
+| 5 Admin's reports | Fixed |
+| 6 Bell | Fixed but broke something else (item 1) |
+| 7 Flying seat | Fixed |
+| 8 Note / Undo | Fixed |
+| 9 "Gone" proofs, page errors | Fixed |
+| 10 Unchecked words | Fixed (niceties: items 6 and 7) |
+| 11 Red with nothing wrong | Grid wait and slow-machine rehearsal fixed; time limits still broken (item 3) |
+| 12 Hand edit unchecked | Fixed |
+| 13 `Guide:` line | Fixed for LOOK and §9; NONE now contradicts (item 2) |
+| 14 Walker doing both | Fixed |
+| 15 D1478 wording | Fixed |
+| 16 Dead selector | Fixed |
+
+The amendment trap is right: publishing clears the four names, and a later content change empties them again. Apart from item 2, the changed guide lines match D4372 and D4374, and I found no safeguard dropped. No line in this diff touches D4373.
+
+**Not checked:** anything on a running app, whether all 39 routes pass, and the time they add to GitHub's run.

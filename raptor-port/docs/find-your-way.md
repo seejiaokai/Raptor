@@ -23,8 +23,9 @@ otherwise the app is what broke.
 - **Which size:** a step marked *desktop* or *phone* is for that one only; the rest are the same on both.
 - **The date.** The check holds the date at 9 December 2026. The demo's own records are in 2026: the schedule and its
   inputs in July, the Leave War in JAN - DEC 26. From 1 January 2027 choose that period in **VIEW** before a Leave War
-  route, and open bidding on a month not yet over.
-- **A person in a selector** is his hidden id, not his callsign (`slash` is Blade, `ammo` is Cinder, `dj` is Ace).
+  route, except to open a month for bidding: every month of 2026 is over by then, so use one still to come.
+- **A person in a selector** is his hidden id, not his callsign (`slash` is Blade, `ammo` is Cinder, `dj` is Ace,
+  `wolf` is Static, `slipway` is Drifter).
 
 ## Getting around
 
@@ -63,7 +64,7 @@ From **View-only Sched**. Route `bell`.
 
 **Shows:** The **Notifications** list — `[data-testid="bell-list"]`
 
-**Trap:** For an admin the bell first goes to what waits on him: a request for access opens Admin → Users, a new report opens Help, an unanswered OIL question opens its own window. The scheduler board covers the top bar and has a bell of its own.
+**Trap:** The list does not always open. An OIL question you have not answered opens first, for a member too (an admin's questions about a holiday wait together on one line of the list). For an admin, before that, a request for access opens Admin → Users and a new report opens Help. The scheduler board covers the top bar and has a bell of its own.
 
 ### Sign out
 
@@ -188,7 +189,7 @@ From **Edit Schedule**, as an admin. Route `publish-day`.
 
 **Shows:** **ORIG** where DRAFT was — `#schedBoard .verchip`
 
-**Trap:** **Publish day** stays locked until all four are signed, and no name is taken while an item is missing a time. Warnings do not stop a day going out, red ones included: read them first. A day with an unanswered OIL question opens its list before it goes out.
+**Trap:** **Publish day** stays locked until all four are signed, and no name is taken while an item is missing a time. Warnings do not stop a day going out, red ones included: read them first. On a day with an unanswered OIL question, choosing a name opens its list first.
 
 ### Publish a change to a day already out (an amendment)
 
@@ -204,7 +205,7 @@ From **Edit Schedule**, as an admin, once you have done **Sign and publish a day
 
 **Shows:** **AL1** where ORIG was — `#schedBoard .verchip`
 
-**Trap:** That button is there only once something has changed. Publishing used up the four names, so the amendment is signed afresh. Make every change first: a change after signing means signing again.
+**Trap:** That button is there only once something has changed. Publishing used up the four names, so the amendment is signed afresh. Make every change first: a change after signing means signing again (only the answer to an OIL question still open when they signed leaves the names).
 
 ### Make a second plan for a day
 
@@ -261,9 +262,11 @@ From **Inputs**, as an admin. Route `file-input`.
 6. Press the last date — `[data-testid="inpEdCal-day-2026-07-23"]`
 7. Press **Add** — `#inpEditSave`
 
-**Shows:** The window closes and the input is in the list — `#intbl [data-iid]:has-text("Blade"):has-text("CSE"), #inList .icard:has-text("Blade"):has-text("CSE")`
+**Shows:** The window closes and the input is in the list, with its dates — `#intbl [data-iid]:has-text("Blade"):has-text("CSE"):has-text("22 Jul"):has-text("23 Jul")`
 
-**Trap:** The example is a course (**CSE**). Leave or a medical type asks for its document after **Add**: **Upload** it or press **No document**, or nothing is filed. **+ Input** is only on **List**; on **Calendar** press a date first (next route). A member gets the choice of person only for duties and commitments, never for leave or medical.
+**On a phone:** The window closes and his card is in the list, under its first day — `#inList .icard:has-text("Blade"):has-text("CSE"):has-text("till 23 Jul")`
+
+**Trap:** The example is a course (**CSE**). Leave or a medical type asks for its document after **Add**, and nothing is filed until you answer: **No document** files it; **Upload** goes back to the form, where you attach the document and press **Add** again. **+ Input** is only on **List**; on **Calendar** press a date first (next route). A member gets the choice of person only for duties and commitments, never for leave or medical.
 
 ### Start an input from a date on the calendar
 
@@ -273,7 +276,7 @@ From **Inputs**. Route `input-from-date`.
 2. Press the date — `#inpCal [data-icday="2026-12-10"]`
 3. Press **+ Input** in the day's window — `#icPopAdd`
 
-**Shows:** The **New input** window, that date picked. Then as in the route above, from the type on — `#inpEditPop .rc-read`
+**Shows:** The **New input** window, that date picked. Choose the type (an admin the person first, or it is filed for himself), then press **Add** — `#inpEditPop .rc-read`
 
 **Trap:** The calendar opens on the real month, the schedule on the demo week of July 2026.
 
@@ -285,7 +288,7 @@ From **Inputs**, as an admin. Route `all-inputs`.
 2. Press the button showing the dates — `#inRangeBtn`
 3. Press **All dates** — `#inRangeAll`
 
-**Shows:** The filed inputs — `#intbl [data-iid], #inList .icard`
+**Shows:** The button reads **All dates** and every filed input is listed, July's too — `#inRangeBtn`
 
 **Trap:** The list opens on two weeks from the real today, so the demo's July inputs look missing. A member's list also opens on his own inputs: choose **Everyone** in **Person** (on a phone, under **Filters**).
 
@@ -296,7 +299,7 @@ From **Inputs**, as an admin. Route `medical`.
 1. Press **Medical** — `#inMedBtn`
 2. Press **+ Medical** — `#medNew`
 
-**Shows:** The **New input** window, on a medical type. Then as in the first route here, from the person on — `#inpEditType`
+**Shows:** The **New input** window, on a medical type (**ATT C**). Choose the person and the dates, keep the type or pick another medical one, press **Add**, then answer for the document as in the first route here — `#inpEditType`
 
 ### Start a SANS commitment
 
@@ -306,7 +309,9 @@ From **Inputs**, as an admin. Route `sans`.
 2. Press the date — `[data-testid="sc-day-2026-12-10"]`
 3. Press **+ Commitment** — `[data-testid="sd-add"]`
 
-**Shows:** The window for the commitment, that date picked: choose the person and press **Add** — `#inpEditPop .rc-read`
+**Shows:** The window for the commitment, that date picked: choose the person, tick what he offers (**Fly**, **OFT**, **AMT**) and press **Add** — `#inpEditPop .rc-read`
+
+**Trap:** On a no-fly day nothing is ticked to start with, and **Add** is refused until something is.
 
 ## The Leave War and OIL
 
@@ -327,9 +332,9 @@ From **Leave War**, as an admin. Route `place-leave`.
 From **Leave War**, as an admin. Route `approve-leave`.
 
 1. Press **Approvals** — `[data-testid="lw-tab-approvals"]`
-2. Press **Approve** on the line — `[data-testid="appr-approve"]`
+2. Press **Approve** on the person's line (here Static's) — `[data-testid="appr-line-wolf"] [data-testid="appr-approve"]`
 
-**Shows:** The button lit and reading **Approved**, the line staying where it was — `[data-testid="appr-approve"][aria-pressed="true"]`
+**Shows:** The button lit and reading **Approved**, the line staying where it was — `[data-testid="appr-line-wolf"] [data-testid="appr-approve"][aria-pressed="true"]`
 
 **Trap:** The page lists the leave period chosen in **VIEW**. Leave waiting in another period is only counted, at the top.
 
@@ -338,9 +343,9 @@ From **Leave War**, as an admin. Route `approve-leave`.
 From **Leave War**, as an admin. Route `refuse-leave`.
 
 1. Press **Approvals** — `[data-testid="lw-tab-approvals"]`
-2. Press **Refuse** on the line — `[data-testid="appr-refuse"]`
+2. Press **Refuse** on the person's line (here Drifter's) — `[data-testid="appr-line-slipway"] [data-testid="appr-refuse"]`
 
-**Shows:** The button lit and reading **Refused** — `[data-testid="appr-refuse"][aria-pressed="true"]`
+**Shows:** The button lit and reading **Refused** — `[data-testid="appr-line-slipway"] [data-testid="appr-refuse"][aria-pressed="true"]`
 
 **Trap:** Pressing the lit button again puts the leave back to waiting.
 
@@ -377,7 +382,7 @@ From **Leave War**, as an admin. Route `open-bidding`.
 
 **Shows:** The month marked open — `[data-testid="od-month-2026-12"][data-state="open"]`
 
-**Trap:** A month that is over is greyed and cannot be pressed.
+**Trap:** A month that is over is greyed and cannot be pressed. Pressing a month already open closes it.
 
 ## The Tracker
 

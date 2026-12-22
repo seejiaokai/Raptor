@@ -110,7 +110,7 @@ on failure and Finish before reporting. Use the project rules for roles and appr
     closing report names the lessons added, and he may strike any (the agent's readings under D4057).
 
 **LOOK:** the gates, one before-and-after picture at phone and desktop, a two-line sheet (§5), the `Guide:` line (step 20); a surface an earlier walk
-script already pictures re-runs that one step into a new folder (§5; `docs/walk-scripts.md` §6). **NONE:** nothing.
+script already pictures re-runs that one step into a new folder (§5; `docs/walk-scripts.md` §6). **NONE:** nothing, but the `Guide:` line where words people see changed (step 20).
 **Every two weeks:** the scorecard — §9a whole, and the comparison it asks for (D1409).
 **Background, opened when asked why or when changing the order:** §1, §2, §13.
 

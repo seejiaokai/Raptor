@@ -38,8 +38,9 @@ otherwise the app is what broke.
 - **Which size:** a step marked *desktop* or *phone* is for that one only; the rest are the same on both.
 - **The date.** The check holds the date at 9 December 2026. The demo's own records are in 2026: the schedule and its
   inputs in July, the Leave War in JAN - DEC 26. From 1 January 2027 choose that period in **VIEW** before a Leave War
-  route, and open bidding on a month not yet over.
-- **A person in a selector** is his hidden id, not his callsign (\`slash\` is Blade, \`ammo\` is Cinder, \`dj\` is Ace).
+  route, except to open a month for bidding: every month of 2026 is over by then, so use one still to come.
+- **A person in a selector** is his hidden id, not his callsign (\`slash\` is Blade, \`ammo\` is Cinder, \`dj\` is Ace,
+  \`wolf\` is Static, \`slipway\` is Drifter).
 `
 
 const ctl = sel => '`' + sel + '`'
