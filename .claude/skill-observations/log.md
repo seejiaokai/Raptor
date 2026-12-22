@@ -2713,3 +2713,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** A reader started one test file on its copy and stopped it. The slot it had booked was not released, and each full run waits for every slot to clear, so three chats' runs stood still for about twelve minutes until it expired. The booking carried the host chat's session and the copy's branch name ("master"), so the host first took it for its own leftover.
 **Suggested improvement:** Brief every reader to let a started test end, never to stop it. Better, a guard: where the booking's program no longer exists, the queue drops the slot at once instead of waiting out its 15 minutes.
 **Principle:** A shared booking should end when the program that made it ends, not when a timer runs out.
+
+### Observation 1597: A check that compares with another version fails quietly when it runs beside heavy work
+
+**Status:** OPEN
+**Date:** 2026-12-22
+**Session context:** chat 524, stage R2 of the drag window's redesign (numbered past the newest branches' logs)
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** running the checks
+
+**Issue:** The tests, the build and the code check were started side by side to save time. The code check spent ten minutes and then said it could not read the version it compares with, so it had compared nothing. Run by itself straight afterwards it worked and found something.
+**Suggested improvement:** Run the tests and the build side by side, the comparing code check by itself after them, and read its words, not only its exit number: "compared nothing" is a check not run.
+**Principle:** Run checks together only where each still gives its answer; one that could not compare has not passed.
