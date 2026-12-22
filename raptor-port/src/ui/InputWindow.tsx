@@ -35,6 +35,7 @@ import { CURPAGE, INPVIEW, revealInput, revealMedInput } from '../state/view'
 import { toastHeld } from './toast'
 import { noteUnlessSeen } from './seen'
 import { useVersion } from './useStore'
+import { useWarFacts } from '../leavewar/sync'
 import { replacedSays, useUndoMark } from './undofollow'
 import { undoNoteReplaced } from '../state/undo-wire'
 import { RangeCal } from './RangeCal'
@@ -146,6 +147,10 @@ export function DocField({ ids, onIds, viewRow, locked, pick = docPick }: { ids:
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function, react-doctor/no-giant-component -- the ONE window every door opens (the Inputs page, the week, the board): one draft, its questions and its record-follow kept together so a Save can never write from a half; split it and the draft's rules split with it — a design job of its own, not a tidy-up; moved whole from inputedit.tsx on 3 Nov 26 with this finding already on it (D1534: the area's findings ride with its batch)
 export function InputEditor() {
   useVersion()
+  /* …AND ON THE WAR'S OWN SIGNAL (23 Dec 26): its OIL lines and their buttons are worked out from the holidays, which are the war's
+     facts and are saved without the schedule's signal. A holiday outside the loaded week taken away left "credited…" and
+     "Change…" standing until something else drew the window again; the List and the day's list had moved at once. */
+  useWarFacts()
   const r = INPEDIT
   const open = !!r
   /* the dialog opens on an EXISTING row for an edit, or on a seed row carrying
