@@ -3343,6 +3343,10 @@ with those in place before it is asked again (D1301's step 4). **Place:** after 
 **Cause:** `SchedBoard.tsx` holds the section with the cursor.
 **Fix:** correct the count in place, as the wave clock is. Small, no answer needed.
 
+### [ALL-AVAIL-STANDBY] A man only standing by counts in an ALL AVAIL crowd in his standby hours (his D2614, 25 Nov 26) — OPEN
+The job, its size and its check: its line in the priority list; the ruling: D2614's full row.
+**For the build (chat 537, 23 Dec 26; the agent's reading):** `availableFor` asks two questions, and only `personBusy` (his hours) has to change. `dayEngaged` there says a SANS man is on our programme: asked for `standbyFree` too, a SANS man on an AVALON from 19:00 would drop out of the 10:00 crowd he is in today. A SANS man whose only row is an SC SPARE is in neither, so he stays out even in his standby hours: settle that case here.
+
 ### [OIL-LIST-EMPTIED-HOLD] The OIL list emptied behind a held name signs nothing and says nothing (the fresh Fable code read, F3, 28 Nov 26 — chat 210)
 A scheduler presses CUR CK on a day with an unanswered OIL question; the list opens holding his name ("waiting for your answer"). He opens the input from its card in the list and answers there (or another door answers it). Back at the list: "Nothing left to answer.", only Close, the held box gone, no foot line; Close leaves CUR CK unsigned without a word, and he must press the box again (it then signs at once). Cause: `ui/OilDayList.tsx Body` — the held box needs rows, and the foot offers only Close when none is left; closing throws the hold away. Older than [OIL-LATER-PASSES-ON]; since his D2800 the list asks at every box, so this path is commoner. Fix to put to him, drawn first (D1625 — he would see it): with no row left and the hold still standing, either Close writes the held name (Later's path) or the held box stays with a Sign button. Proof: the Fable read's P9 (`raptor-port/docs/superpowers/briefs/2026-11-28-oil-later-code-read-fable.md` on `claude/oil-later-209`).
 

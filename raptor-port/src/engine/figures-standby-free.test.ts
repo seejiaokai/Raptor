@@ -249,9 +249,9 @@ describe('D2858 — what it does not change', () => {
   })
 })
 
-/* the real reader of those two questions. D2614 ([ALL-AVAIL-STANDBY]) will count a man in his standby hours, so
-   the first case here changes with it; the SANS case must not. Until then this is what a published day's ALL AVAIL, and its
-   OIL, is worked out from */
+/* the real reader of those two questions. D2614 will count a man in his standby hours: the checks inside those
+   hours change with it, the ones outside them do not. Until it is built ([ALL-AVAIL-STANDBY]) this is what a published day's
+   ALL AVAIL, and its OIL, is worked out from */
 describe('the ALL AVAIL crowd is not changed by D2858 (leavewar/sync.ts availableFor)', () => {
   beforeEach(() => { lwInitStore(memoryBackend()); setPeople(projectPeople()) })
   const crowd = (s: number, e: number) => availableFor('2026-07-14', [s * 60, e * 60], day())

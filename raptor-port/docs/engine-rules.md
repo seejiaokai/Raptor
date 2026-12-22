@@ -1729,8 +1729,7 @@ flagged correctly and still swept the man out of the crew palette.
   agent's reading too. (The strip draws no SANS man, whatever `availByWave` answers.) **Not asked for `standbyFree`,
   `dayEngaged` holds a man on such an AVALON or BB row or desk, but never an SC SPARE whose row does not fly;
   `personBusy` gives the standby hours of all of them, that SPARE's too.** The ALL AVAIL crowd (`leavewar/sync.ts
-  availableFor`) reads both that way. [ALL-AVAIL-STANDBY] (D2614) is about the hours, `personBusy`, alone: `dayEngaged`
-  there says a SANS man is on our programme, and turning it as well would drop him from a crowd he is in today. Pins:
+  availableFor`) reads both that way until [ALL-AVAIL-STANDBY] is built (D2614). Pins:
   `engine/figures-standby-free.test.ts`, `engine/rulesfirst-2-standby.test.ts` W21, `ui/figures-standby-drawn.test.ts`.
 - `palette-html.ts`'s `offReason` takes the same `awayAllDay` filter, or a man
   carrying both an all-day and a half-day absence can have the half-day named

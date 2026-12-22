@@ -30,13 +30,13 @@ const figure = (label: string) => {
   expect(v, `"${label}" is a plain number`).toMatch(/^\d+$/)
   return Number(v)
 }
-/* the open panel: each group's own words, and the callsigns drawn under it, each once */
+/* the open panel: each group's own words, and each person under it once: who a drag of him carries, and the callsign printed */
 const openPanel = () => {
   AVSHUT.delete(MON)
   return [...el(availHTML(DAYS[MON], MON, true)).querySelectorAll('.ap-grp')].map(g => ({
     words: text(g),
     people: g.nextElementSibling?.classList.contains('ap-grid')
-      ? [...g.nextElementSibling.querySelectorAll('.puck .nm')].map(text) : [],
+      ? [...g.nextElementSibling.querySelectorAll('.seat')].map(p => p.getAttribute('data-person') + ' ' + text(p.querySelector('.puck .nm'))) : [],
   }))
 }
 const folded = () => { AVSHUT.add(MON); const t = text(el(availHTML(DAYS[MON], MON, true)).querySelector('.ap-h .n')); AVSHUT.delete(MON); return t }
@@ -57,10 +57,10 @@ describe('D2858 — the ⓘ panel and the Available crew panel, for a man put on
     validate()
     const who = availByWave(DAYS[MON]).anyWave.find((id: string) => PEOPLE[id].seat === 'FCP' && !PEOPLE[id].san)!
     expect(who, 'a pilot free all Monday').toBeTruthy()
-    const cs = PEOPLE[who].cs
+    const him = who + ' ' + PEOPLE[who].cs
     const before = drawn()
     expect(allDayGroup(before).words).toMatch(/^Available all day · \d+$/)
-    expect(allDayGroup(before).people.filter(p => p === cs), 'his callsign, once').toEqual([cs])
+    expect(allDayGroup(before).people.filter(p => p === him), 'his puck, once').toEqual([him])
 
     const gi = DAYS[MON].waves.length - 1
     setSlotVal(`${MON}.${gi}.0.0.p`, who)
@@ -79,11 +79,11 @@ describe('D2858 — the ⓘ panel and the Available crew panel, for a man put on
     expect(flying.free, 'one fewer free all day').toBe(before.free - 1)
     const all0 = n(allDayGroup(before).words, /· (\d+)$/)
     expect(allDayGroup(flying).words).toBe(`Available all day · ${all0 - 1}`)
-    expect(allDayGroup(flying).people).not.toContain(cs)
+    expect(allDayGroup(flying).people.filter(p => p.startsWith(who + ' ')), 'gone from it, whatever is printed').toEqual([])
     /* the last band is the AVALON's own; the two before it are clear of his shift and offer him by name */
     const bands = flying.open.slice(0, -1), was = before.open.slice(0, -1)
     expect(bands).toHaveLength(3)
-    expect(bands.map(b => b.people.filter(p => p === cs).length), 'offered in the two waves before it, not in its own').toEqual([1, 1, 0])
+    expect(bands.map(b => b.people.filter(p => p === him).length), 'offered in the two waves before it, not in its own').toEqual([1, 1, 0])
     expect(n(bands[2]!.words, /· (\d+) can fly/)).toBe(n(was[2]!.words, /· (\d+) can fly/) - 1)
     expect(n(flying.folded, /^(\d+) all day/), 'folded').toBe(n(before.folded, /^(\d+) all day/) - 1)
   })

@@ -249,6 +249,11 @@ Three fresh readers of `acfc4fee4f`, blind to each other, to the walk and to thi
 
 All real, all in notes and tests; none in the calculation.
 
+**The last rounds, on the fixes alone:** the same three seats, fresh, read `2120941d7d`: PASS WITH FIXES each (the note's words on an SC MAIN, a desk
+and SANS men; the drawn test read hidden ids, not the printed callsign). A fresh Astra and a fresh Opus read `6187a666fe`: PASS WITH FIXES each
+(a test comment and a sentence said too much about D2614, now in [ALL-AVAIL-STANDBY]; the drawn test holds both who a puck stands for and the
+callsign printed). No app code changed in any of them, no round found a fault in the calculation.
+
 ## 11. The fixes, and the re-walk
 
 One commit, `2120941d7d`: the two notes corrected (the head of `waves.ts`; the engine note, his ruling now apart from the agent's readings), the
