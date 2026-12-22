@@ -380,13 +380,13 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
       await focus(el); expect(el.textContent).toBe('VL IN TIME 09:30')
     })
     /* the browser says nothing when the caret is moved while its window is behind another */
-    it('the caret moved by the app while he was away: the box he comes back to, and this one afterwards, read the saved lines', async () => {
-      const el = line(), other = $(`${WEEK} [data-itline="0|0|1"]`), hush = (e: Event) => e.stopImmediatePropagation()
+    it.each([['another line', '[data-itline="0|0|1"]', 'WX 07:30'], ['a mission box', '[data-txt="ff:0.0.0.msn"]', 'BVR']])('the caret moved to %s by the app while he was away: the box he comes back to, and this one afterwards, read what is saved', async (_n, sel, now) => {
+      const el = line(), other = $(`${WEEK} ${sel}`), hush = (e: Event) => e.stopImmediatePropagation()
       await typed(el, 'VL IN TIME 0900<br>RU IN TIME'); await goes(el)
       for (const n of ['focusout', 'focusin']) window.addEventListener(n, hush, true)
       other.focus(); for (const n of ['focusout', 'focusin']) window.removeEventListener(n, hush, true)
-      W0().intimes = ['05:30 IN TIME', 'WX 07:30']
-      await comes(other); expect(other.textContent).toBe('WX 07:30')
+      W0().intimes = ['05:30 IN TIME', 'WX 07:30']; W0().formations[0].msn = 'BVR'
+      await comes(other); expect(other.textContent).toBe(now)
       await focus(el); expect(el.textContent).toBe('05:30 IN TIME')
     })
     it('a box really left while he was away, and entered again at once, reads the saved line', async () => {
