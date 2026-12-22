@@ -7077,7 +7077,7 @@ otherwise about the look or order, this paragraph wins; what each posting DOES i
 The approved mock-up `docs/mock/post-out.html` §1 is the design of record (D299). On EVERY posting door — the bid sheet's
 PO (`po-*`), an existing posting's Post out sheet (`postout-*`), the drag selection's PO (`sel-po-*`) — the same row:
 the date once, in its own box ("PO from"); the short chips `leavewar/ui/OutcomeChips.tsx` — "Overseas Sqn" (the
-default — the old "Archive on PO date"), "Delete", "SANS" (never offered for a ground-crew man — SANS is an aircrew status, his D1709, 5 Nov 26; the writer `sync.ts postOutProblem` refuses it too); "Transfer to Sqn" was drawn greyed ("Comes with the
+default — the old "Archive on PO date"), "Delete", "SANS" (never offered for a ground-crew man — SANS is an aircrew status, his D1709, 5 Nov 26; the writer `sync.ts postOutProblem` refuses it too — nor for a man who is SANS already on the posting's day, his D2163: `outcomewords.ts noSansFrom` asks `engine/people.ts sansOn` of that day on all three doors, a posting stored as SANS keeps its chip lit, and a SANS picked before the date moves onto such a day falls to no choice; pinned by `leavewar/ui/posting-already-sans.test.tsx`); "Transfer to Sqn" was drawn greyed ("Comes with the
 shared database", D281) and is LEFT OUT altogether until the Transfer step (his D2659, 26 Nov 26), so three chips for an aircrew man, two for ground crew; ONE line saying what the chosen one does on the date ("On 14 Oct: archived, account
 suspended." — the account named only when he has one; "archived on Quals" until Quals lost its archive, D310); the button just "Post out" (D300; "Post in" likewise). Tapping
 the chosen chip again un-chooses it — "off the manpower, nothing else" (the agent's call, on his look card). **A Delete
@@ -9583,6 +9583,32 @@ no label. It marks which columns the squadron may bid on. The contract:
 
 Pinned in `e2e/leavewar.spec.ts` (real-browser: the box frames 1 Jan – 31 Mar
 with its left edge on the Jan 1 column, and clears when bidding closes).
+
+## The line where each month starts on the Leave War grid (D3022, D3024 — [LW-MONTH-EDGES], 23 Dec 26)
+
+Drawing of record: `docs/mock/2026-12-01-month-edges/` (`m-E-*`, `i-E-*`). A line 2px wide, the Leave War's cyan at 60%,
+stands at the left edge of each month's first day, from the date row's top to the grid's foot, on a phone and a desktop.
+No tint, no box, and still no month band over the dates (D1257).
+
+- **It is never part of a day box.** One overlay, `.lw-monthlines`, beside the open-bidding outline in `.mx-wrap`; no border,
+  margin or padding, so no box's width or height moves. One element for every line: an unseen box at the grid's left
+  edge, each line a solid shadow of it. `Matrix.tsx placeMonthLines` writes it straight onto the element, never through state, so a month drawn
+  mid-scroll does not re-render the grid. It runs wherever `measureBidBox` does: a change that moves a day column without
+  one of that effect's signals must call it, for the outline and the lines alike.
+- **Which months.** The dates marked `th.mstart` (a 1st, save the period's first day) and the left edge of the right-hand
+  placeholder, where the next undrawn month will start: its line is there before the month is, and does not move when it
+  lands. Inside a placeholder there is none — the widths there are estimates.
+- **The pinned date row** covers the overlay, so its copy draws the same 2px on `th.mstart` (`::before`, divided by `--lwz`).
+  A closed date's dimming (.45) dims its line in
+  the pinned row a little; it is drawn full there to make up for it.
+- **Layering.** `z-index: 1`: over the days, their boxes, the outline (a month opening for bidding shares the edge), the
+  hover ring and a picked block, as drawn; under every pinned column and group heading. A line wholly under the pinned names is not drawn at all
+  (`showMonthLines`, on the grid's own scroll: sums only, a write only as a line passes their edge), since rows of a
+  part-pixel height leave hairline gaps between the pinned cells and it would show through them (D1518). While a pinch or
+  Ctrl+scroll stretches the grid the names lie in the grid's layer, under the lines, so `clipMonthLines` cuts the lines at
+  the names' edge each frame until the lift.
+
+Pinned in `e2e/monthline-leavewar.spec.ts`, read off the picture.
 
 ## The Leave War grid draws a window of months (3 Sep 26)
 

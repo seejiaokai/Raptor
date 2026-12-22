@@ -1362,6 +1362,7 @@ export function Matrix() {
         pinchShow(fixedRow, headRef.current)
         outer.classList.add('lw-pinching')
         pinchingRef.current = true
+        clipMonthLines()
       },
       /* (called with the stretch already taken off, before the zoom is written: the frozen row is measured at rest; a new
          zoom measures it again through the mirror effect's own `zoom`) */
@@ -1370,6 +1371,7 @@ export function Matrix() {
         const fixedRow = outer.querySelector<HTMLElement>('.mxfixed')
         if (fixedRow) { fixedRow.classList.remove('lw-pinching'); fixedRow.style.visibility = '' }
         outer.classList.remove('lw-pinching')
+        if (monthLinesRef.current) { monthLinesRef.current.style.clipPath = ''; showMonthLines() }
         pinchingRef.current = false
         repinRef.current()
         holdShown(fixedRow)
@@ -1410,8 +1412,9 @@ export function Matrix() {
       /* the frozen date row's days: where the row follows the grid by the browser (`lw-sda`) its days stretch inside the
          row's box, which keeps both edges of the screen; elsewhere the row's box stretches, as before */
       also: () => (outer.classList.contains('lw-sda') ? [] : [...outer.querySelectorAll<HTMLElement>(':scope > .mxfixed > .mxfixed-scroll')]),
-      /* the open-dates outline runs from the date row's top: it goes where the date row goes (the fix read, finding 1) */
-      alsoTop: () => [...(wrapRef.current?.querySelectorAll<HTMLElement>(':scope > .lw-bidbox') ?? [])],
+      /* the open-dates outline runs from the date row's top: it goes where the date row goes (the fix read, finding 1) —
+         and the month lines with it (D3024) */
+      alsoTop: () => [...(wrapRef.current?.querySelectorAll<HTMLElement>(':scope > .lw-bidbox, :scope > .lw-monthlines') ?? [])],
       /* part-way down the page the page itself scrolls with the pinch, so no band opens above the date row (D1288) */
       scrollPage: true,
       alsoIn: () => (outer.classList.contains('lw-sda') ? [anim()] : []),
@@ -2567,7 +2570,7 @@ export function Matrix() {
             data-testid={testids ? `head-${d.date}` : undefined}
             data-d={d.date}
             tabIndex={testids && d.date === headTab ? 0 : undefined}
-            className={`day${d.blocked ? ' blocked' : ''}${isWeekend(d.date) ? ' weekend' : ''}${evKind.has(d.date) ? ` ${evKind.get(d.date)}` : ''}${lockedDate(d.date) ? ' locked' : ''}${d.date === focusDate ? ' focus' : ''}`}
+            className={`day${d.blocked ? ' blocked' : ''}${isWeekend(d.date) ? ' weekend' : ''}${evKind.has(d.date) ? ` ${evKind.get(d.date)}` : ''}${lockedDate(d.date) ? ' locked' : ''}${d.date === focusDate ? ' focus' : ''}${mon && d.date !== period.start ? ' mstart' : ''}`}
             title={[d.blocked ? d.blockedReason : '', d.events.filter(Boolean).join(' / ')]
               .filter(Boolean)
               .join(' — ')}
@@ -2945,6 +2948,7 @@ export function Matrix() {
     // className and would wipe an imperatively-added class on its next render,
     // but it never sets `pointer-events`, so this property is left alone.
     if (bandRef.current) bandRef.current.style.pointerEvents = (wrapRef.current?.scrollLeft ?? 0) > 0 ? 'auto' : 'none'
+    showMonthLines()
     measureStrip()
     // Draw WHILE MOVING (owner, 5 Sep 26): the view's months just moved
     // (measureStrip updated them), so wake the fill engine now — it draws the
@@ -3365,9 +3369,60 @@ export function Matrix() {
   // 0×0) leaves it null, which also keeps every geometry-free test honest.
   type BidBox = { key: string; left: number; top: number; width: number; height: number; cutL: boolean; cutR: boolean }
   const [bidBoxes, setBidBoxes] = useState<BidBox[]>([])
+  /* THE MONTH LINE (his D3022, D3024 — "E", 23 Dec 26): a thin cyan line where each month starts, from the date row's top to
+     the grid's foot, so a sideways scroll into another month shows. One overlay beside the outline above, placed by the same
+     signals and lying in the same layer (over the days, under every pinned column). A line is never a cell's own border, so
+     no day box changes size. ONE element for every line — an unseen box at the grid's left edge, each line a solid shadow of
+     it — written straight onto it, never through state: a month drawn mid-scroll must not re-render the grid for it. The period's first month has
+     none (the pinned columns' edge is there); the month the right-hand placeholder starts with has its line already, where
+     its first day will stand once drawn. */
+  const monthLinesRef = useRef<HTMLDivElement>(null)
+  /* where each line stands in the grid, and the pinned columns' width */
+  const monthAtRef = useRef<{ xs: number[]; pin: number }>({ xs: [], pin: 0 })
+  /* A line wholly under the pinned names is not drawn: rows of a part-pixel height leave hairline gaps between the pinned
+     cells (his PC's 125% has them), and it would show through as a speck (D1518). Sums only, and a write only when a line
+     passes the names' edge, so the scroll that calls it pays nothing. */
+  const showMonthLines = (all = false) => {
+    const el = monthLinesRef.current, { xs, pin } = monthAtRef.current
+    if (!el || xs.length === 0) return
+    const edge = all ? -Infinity : (wrapRef.current?.scrollLeft ?? 0) + pin - 2
+    const shadow = xs.filter(x => x > edge).map(x => `${x}px 0`).join(', ') || 'none'
+    if (el.dataset.at === shadow) return
+    el.dataset.at = shadow
+    el.style.boxShadow = shadow
+  }
+  /* While a pinch stretches the grid its names are drawn in the grid's own layer, under this one, and the lines move with no
+     scroll to say so: every line is drawn, cut each frame at the names' edge, till the lift (D1287, D1518). */
+  const clipMonthLines = () => {
+    showMonthLines(true)
+    const frame = () => {
+      const el = monthLinesRef.current, names = headRef.current?.querySelector('th.bal')
+      if (!pinchingRef.current || !el || !names) return
+      const r = el.getBoundingClientRect(), k = r.width / 2 || 1
+      el.style.clipPath = `inset(0 -99999px 0 ${(names.getBoundingClientRect().right - r.left) / k}px)`
+      requestAnimationFrame(frame)
+    }
+    frame()
+  }
+  const placeMonthLines = (wrap: HTMLElement, head: HTMLElement) => {
+    const el = monthLinesRef.current, table = wrap.querySelector<HTMLElement>(':scope > table.mx')
+    const wr = wrap.getBoundingClientRect()
+    if (!el || !table || wr.width === 0) return // jsdom / not laid out — left as it was
+    const dpr = window.devicePixelRatio || 1
+    /* on a whole pixel of the SCREEN, as the days' own edges are drawn (the grid's box may start part-way through one) */
+    const xs = [...head.querySelectorAll<HTMLElement>('th.mstart, th.lwph-r')]
+      .map(th => Math.round(th.getBoundingClientRect().left * dpr) / dpr - wr.left + wrap.scrollLeft)
+    const top = head.getBoundingClientRect().top
+    monthAtRef.current = { xs, pin: (head.querySelector('th.bal')?.getBoundingClientRect().right ?? wr.left) - wr.left }
+    el.style.display = xs.length ? '' : 'none'
+    el.style.top = `${top - wr.top}px`
+    el.style.height = `${table.getBoundingClientRect().bottom - top}px`
+    showMonthLines()
+  }
   const measureBidBox = () => {
     const wrap = wrapRef.current, head = headRef.current
     if (!wrap || !head) return
+    placeMonthLines(wrap, head)
     const none = () => setBidBoxes(prev => (prev.length ? [] : prev))
     /* only the open days from today, for the admin as for a member (owner D1269, 23 Oct 26 — D1268's rule on the grid):
        a stretch wholly past has no outline; the window still lists it, reading "past" */
@@ -4218,6 +4273,8 @@ export function Matrix() {
               style={{ left: b.left, top: b.top, width: b.width, height: b.height }}
             />
           ))}
+          {/* the line where each month starts (D3024) — placed by `placeMonthLines`, never by React */}
+          <div className="lw-monthlines" data-testid="month-lines" aria-hidden="true" ref={monthLinesRef} />
         </div>
         {/* The phone's frozen header — the fixed mirror described above the
             sticky machinery. Sits under the top bar (z 55 < the bar's 60 and
