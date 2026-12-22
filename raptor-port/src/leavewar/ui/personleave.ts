@@ -104,7 +104,7 @@ function marksOf(pid: string, me: string, since: number | null): ELogRow[] {
   return ELOG.rows.filter(r => String(r.sub ?? '') === pid && r.pid != null && String(r.pid) !== me && r.t > since &&
     (r.fld === 'deleted' || r.fld === 'moved' || r.fld === 'kind' || r.fld === 'back'))
 }
-const markVerb = (r: ELogRow) => (r.fld === 'moved' ? 'moved' : r.fld === 'kind' ? `changed from ${parseCell(r.from)?.type ?? r.from}` : 'put back to a bid')
+const markVerb = (r: ELogRow) => (r.fld === 'moved' ? 'moved' : r.fld === 'kind' ? `changed from ${r.from.replace(/ \((AM|PM)\)$/, '')}` : 'put back to a bid')
 /* A MARK LIGHTS ONLY THE LINE OF ITS OWN LEAVE (the code read's 3, 29 Oct 26: a CL bid re-typed to FCL on a day whose
    morning held his approved LL dotted the LL line too, "changed from CL"). A mark is his line's when it names its Input
    (an Input's own mark always counts), or when its dates overlap the line's AND its leave is the line's kind — and, where

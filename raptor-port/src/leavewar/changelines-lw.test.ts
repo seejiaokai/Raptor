@@ -438,8 +438,30 @@ describe('D4098 — Changes names each replaced day once', () => {
     expect(setCell('bane', start, 'LL')).toBe(true)
     const rows = replacements('bids')
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.lbl).toBe('Leave War · Ranger · *LL / OL* 10 Feb: refused bids replaced by new leave')
+    expect(rows[0]!.lbl).toBe('Leave War · Ranger · LL (AM) / OL (PM) 10 Feb: refused bids replaced by new leave')
   })
+})
+
+/* D1525: wherever the war writes a half day in words it reads AM or PM after the code, never the stored "*LL" */
+it('a half-day bid is said "LL (AM)" by every line about it: moved, refused, put back, its kind changed, deleted, taken away', () => {
+  const day = '2026-02-10', next = '2026-02-11'
+  const said = () => { const w = war().map(r => [r.lbl.replace(/^Leave War · [^·]+ · /, ''), r.from, r.to]); elogClear(); return w }
+  expect(setCell(pid, day, '*LL')).toBe(true)
+  elogClear()
+  expect(moveBidVia(pid, day, next)).toBe('shifted')
+  expect(said()).toEqual([['LL (AM) 11 Feb: moved from 10 Feb', '', '']])
+  setBidState(pid, next, 'refused')
+  expect(said()).toEqual([['LL (AM) 11 Feb: refused', '', '']])
+  setBidState(pid, next, 'pending')
+  expect(said()).toEqual([['LL (AM) 11 Feb: back to a bid', '', '']])
+  expect(setCell(pid, next, '*OL')).toBe(true)
+  expect(said()).toEqual([['OL (AM) 11 Feb: kind changed', 'LL (AM)', 'OL (AM)']])
+  expect(clearCells([{ personId: pid, date: next }]).written).toBe(1)
+  expect(said()).toEqual([['OL (AM) 11 Feb: deleted', '', '']])
+  expect(setCell(pid, day, '*LL')).toBe(true)
+  elogClear()
+  expect(writeInputs(() => { INPUTS.push({ iid: 'over', person: pid, type: 'ATT C', date: 'Feb 10', yr: 2026, allday: true, remarks: '' }) })).toBe(true)
+  expect(said().map(x => x[0])).toContain('LL (AM) 10 Feb: bid taken away — an input covers it')
 })
 
 describe('a decision on the Leave War', () => {

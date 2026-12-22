@@ -52,6 +52,7 @@ import { rowDocIds } from './docs'
 import { localOf, split } from '../storage/unitid'
 import { contribsOfInput, warLines as inputPeople, warVisible, type WarInput } from '../leavewar/absences'
 import { addedLeaveHours, replacedRefusals, type WarRec } from '../leavewar/engine/warrecs'
+import { codeInWords } from '../leavewar/engine/codes'
 import { portionOf, winsOf, type Win } from '../leavewar/engine/dayview'
 import { movedIn } from '../leavewar/state/moved'
 
@@ -317,7 +318,7 @@ function inputLines(c: Change, warCmd: boolean, liveOf: LiveInputs): void {
                  (M5a's person window: "put back to a bid"); ('withdrawn' is a member's own bid taken back, M4);
      · `itype` — the leave's code as it stands after (for 'deleted' the code that went: 'LL', '*LL', 'CCL' …);
      · `date` (and `end`) — the days it concerns now; for 'moved' also `wdate` (and `wend`) — the days it left;
-     · `from` / `to` — for 'kind', the code before and after ('LL' → 'OL');
+     · `from` / `to` — for 'kind', the kind before and after as a line says it ('LL' → 'OL (PM)');
      · `pid`   — who made the change (written by logAction itself), `t` — when (ms).
    Who reads them: a row is "someone else's change to his leave" when `sub === <his id>`, `fld` is one of the four, and
    `String(pid) !== <his id>`. The lines are: a pending bid deleted, moved or re-typed on the war (warLines); approved
@@ -328,6 +329,8 @@ const cellParts = (id: string) => {
   const iDate = id.lastIndexOf(':'), rest = id.slice(0, iDate), iPid = rest.lastIndexOf(':')
   return { date: id.slice(iDate + 1), pid: rest.slice(iPid + 1) }
 }
+/* a bid's code as a line says it: "LL (AM)", as every sentence of the war writes a half day (D1525), never the stored "*LL" */
+const codeWords = (code: unknown) => codeInWords(String(code || ''))
 const STATE_WORD: Record<string, string> = { pending: 'back to a bid', acknowledged: 'acknowledged', refused: 'refused' }
 // D4098 wording draft for independent review. Never mark this line as a deletion.
 function replacementLines(env: CommitEnvelope): Set<string> {
@@ -367,7 +370,7 @@ function replacementLines(env: CommitEnvelope): Set<string> {
     const gone = replacedRefusals(before, after, leave).filter(r => !kept.has(r.id))
     if (!gone.length) continue
     for (const r of gone) replaced.add(r.id)
-    const code = gone.map(r => r.code).join(' / ')
+    const code = gone.map(r => codeWords(r.code)).join(' / ')
     logAction(null, `Leave War · ${cs(pid)} · ${code} ${dayWord(date)}: refused ${gone.length === 1 ? 'bid' : 'bids'} replaced by new leave`, { date, sect: 'abs', sub: pid })
   }
   return replaced
@@ -387,7 +390,7 @@ function warLines(env: CommitEnvelope, approvedFor: Set<string>, backToBid: Set<
   }
   const admin = actorIsAdmin(env.actor)
   const say = (x: R, what: string, extra: any = {}) =>
-    tellDays(`Leave War · ${cs(x.pid)} · ${x.rec.code || ''} ${dayWord(x.date)}${what ? ': ' + what : ''}`.replace('  ', ' '), { date: x.date, sect: 'abs', sub: x.pid, ...extra })
+    tellDays(`Leave War · ${cs(x.pid)} · ${codeWords(x.rec.code)} ${dayWord(x.date)}${what ? ': ' + what : ''}`.replace('  ', ' '), { date: x.date, sect: 'abs', sub: x.pid, ...extra })
   /* a MEMBER WITHDRAWING HIS OWN PENDING BID (the Leave War overhaul's M4, 8.4 — the admin's "Also since you last looked"
      lists it, and this line is the only record of it: the request itself is gone). Not a decision, so it was never a line;
      it is one now, marked `fld: 'withdrawn'` and carrying the bid's code in `itype` (a war line has no input, so that field
@@ -404,7 +407,7 @@ function warLines(env: CommitEnvelope, approvedFor: Set<string>, backToBid: Set<
       /* ITS KIND CHANGED (D1460): the old request goes and one of another code comes on the same day — one line, "kind
          changed LL → OL", never "deleted" (by an admin; a member re-typing his own bid is no decision, as before) */
       const retyped = admin ? [...came.entries()].find(([, x]) => x.rec.kind === 'request' && x.pid === g.pid && x.date === g.date && String(x.rec.code) !== String(g.rec.code)) : undefined
-      if (retyped) { came.delete(retyped[0]); say(retyped[1], 'kind changed', { fld: 'kind', itype: String(retyped[1].rec.code || ''), from: String(g.rec.code || ''), to: String(retyped[1].rec.code || '') }); continue }
+      if (retyped) { came.delete(retyped[0]); say(retyped[1], 'kind changed', { fld: 'kind', itype: String(retyped[1].rec.code || ''), from: codeWords(g.rec.code), to: codeWords(retyped[1].rec.code) }); continue }
       if (admin) say(g, 'deleted', { fld: 'deleted', itype: String(g.rec.code || '') })
       else if (actorPid === g.pid && g.rec.state === 'pending' && !cameOn.has(`${g.pid}|${g.date}`)) say(g, 'bid withdrawn', { fld: 'withdrawn', itype: String(g.rec.code || '') })
     }
@@ -417,7 +420,7 @@ function warLines(env: CommitEnvelope, approvedFor: Set<string>, backToBid: Set<
   for (const { was, now } of both) {
     /* a request re-typed in place, keeping its id — the same kind line (by anyone but its own member) */
     if (now.rec.kind === 'request' && String(was.rec.code) !== String(now.rec.code) && (admin || actorPid !== now.pid))
-      say(now, 'kind changed', { fld: 'kind', itype: String(now.rec.code || ''), from: String(was.rec.code || ''), to: String(now.rec.code || '') })
+      say(now, 'kind changed', { fld: 'kind', itype: String(now.rec.code || ''), from: codeWords(was.rec.code), to: codeWords(now.rec.code) })
     if (now.rec.kind === 'request' && was.rec.state !== now.rec.state) say(now, STATE_WORD[now.rec.state] || now.rec.state)
   }
 }
@@ -454,7 +457,7 @@ function crossLines(env: CommitEnvelope, replaced: Set<string>): void {
       /* …each with the machine mark his person window strikes it through by, its code with its half ('*LL'), so the struck
          line is rebuilt as the bid was (THE MACHINE MARKS, below; the code read's 2, 29 Oct 26) */
       const mark = kept ? {} : { fld: 'deleted', itype: String(r.code || '') }
-      if (what) logAction(null, `Leave War · ${cs(pid)} · ${r.code || ''} ${dayWord(date)}: ${what}`.replace('  ', ' '), { date, sect: 'abs', sub: pid, ...mark })
+      if (what) logAction(null, `Leave War · ${cs(pid)} · ${codeWords(r.code)} ${dayWord(date)}: ${what}`.replace('  ', ' '), { date, sect: 'abs', sub: pid, ...mark })
     }
   }
   /* …and a bid taken out of ANOTHER squadron's stored war, through the second store (leavewar/state/foreign.ts — A3: the
@@ -467,7 +470,7 @@ function crossLines(env: CommitEnvelope, replaced: Set<string>): void {
     const pid = String(r.pid ?? ''), date = String(r.date ?? '')
     if (!pid || !date) continue
     const what = covered(pid, date) ? 'bid taken away — an input covers it' : 'bid removed'
-    logAction(null, `Leave War · ${cs(pid)} · ${r.code || ''} ${dayWord(date)}: ${what}`.replace('  ', ' '), { date, sect: 'abs', sub: pid, unit: split(String(c.id)).unit || undefined, fld: 'deleted', itype: String(r.code || '') })
+    logAction(null, `Leave War · ${cs(pid)} · ${codeWords(r.code)} ${dayWord(date)}: ${what}`.replace('  ', ' '), { date, sect: 'abs', sub: pid, unit: split(String(c.id)).unit || undefined, fld: 'deleted', itype: String(r.code || '') })
   }
 }
 /* D263 — approving or taking back part of a leave can split one Input or join several.
