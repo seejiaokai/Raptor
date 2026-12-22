@@ -4617,8 +4617,8 @@ is untold. To name both, `holidayTodo` would split the run at each change of hol
 
 ### [INPUT-UNDO-FOLLOWS] His own Undo or Redo behind an input's open window: the window shows what it went back to (his D4359, 22 Dec 26, chat 515) — BUILT on `claude/msq-faults-486`, its walk and his "merge live" to come
 
-**What:** today such an Undo brings the "Changed while this window was open" box up over what he had typed, and carried to Edit Schedule the box is not drawn while Save refuses, so his words are lost (proved by hand's presses, phone and desktop, 22 Dec 26: `D:/raptor-work/515/reads/choice-card.md`). **To build:** his D4359: the parts the Undo or Redo changed take what it went back to, in the window on Inputs and as the schedule's pop-up, people included; the rest of what he typed stays; no box; the Undo note says a typed part was replaced (its words drafted, then reviewed, D4345).
-An Undo that takes the input away stays D3413's. **Its two open readings** (his own drag on the calendar; a picked date or kind) are on its full row.
+**What:** today such an Undo brings the "Changed while this window was open" box up over what he had typed, and carried to Edit Schedule the box is not drawn while Save refuses, so his words are lost (proved by hand's presses, phone and desktop, 22 Dec 26: `D:/raptor-work/515/reads/choice-card.md`). **To build:** his D4359: the parts the Undo or Redo changed take what it went back to, in the window on Inputs and as the schedule's pop-up; the people too, as its fourth open reading says; the rest of what he typed stays; no box; the Undo note says a typed part was replaced (its words drafted, then reviewed, D4345).
+An Undo that takes the input away stays D3413's. **Its four open readings** (his own drag on the calendar; a picked date or kind; a remark kept when his Undo puts another person back; a man he had just added) are on its full row.
 
 ### [INPUT-RACES-DB] Two changes behind an open question or window, for the database step (filed 22 Dec 26, chat 515) — OPEN, no press reaches either today
 
