@@ -48,6 +48,7 @@ import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
 import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilSaid, oilStands, oilAnswered, oilUnansweredWords, oilSummary, inputAfter, goesOf, draftSaved, sayCut, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage, stayThenJoin } from './inputedit'
 import type { Span } from './inputedit'
+import { OIL_CHANGED } from './oilkey'
 import { PARTS, type Part, partDrawn, partHeld, partSame, partTake, settleParts, changedParts } from './inputparts'
 
 /* THE ROLE CHIP'S SWITCH BACK (the guard rail's plan §4.1 row 5): the held window's own way back to the admin view, so the
@@ -180,7 +181,8 @@ export function InputEditor() {
   /* the medical clash sheet (owner, 27 Aug 26) — the clashes to put to the
      filer plus the span ordinals its Save resolves against */
   const [medConf, setMedConf] = useState<any>(null)
-  /* the OIL ask (owner, 28 Aug 26) — the oilGate payload; null = no sheet */
+  /* the OIL ask (owner, 28 Aug 26) — the oilGate payload, with the options it was asked by (`opts`: the gate is asked again by the
+     same — `putOil`, below); null = no sheet */
   const [oilConf, setOilConf] = useState<any>(null)
   /* the medical-document ask (owner, [SYNC-INTEG]) — {who, typeLabel}; null = no sheet */
   const [docConf, setDocConf] = useState<any>(null)
@@ -467,7 +469,7 @@ export function InputEditor() {
       /* (the question is the INPUT's — one answer, given by whoever may change it: owner D762. Nobody in it has an
          answer of his own any more.) */
       if (g.kind === 'ask' && days) HOOKS.toast(OIL_BELL_SAID)      // only the bell names days: a filing's question says nothing
-      if (g.kind === 'ask') setOilConf(one ? { ...g, shut: true } : g)
+      if (g.kind === 'ask') setOilConf({ ...g, opts: days ? { days } : {}, ...(one ? { shut: true } : {}) })
       else if (one) { setInpEdit(null); notify() }
     } else if (OILASK && !r) setOilAsk(null)
   // eslint-disable-next-line react-hooks/exhaustive-deps -- re-seeds only when a different record is opened; on a repaint it would throw away what he has typed
@@ -945,10 +947,7 @@ export function InputEditor() {
       }
       /* ONE QUESTION, ONE ANSWER, FOR THE INPUT (owner D762): asked of the one record against the new hours. Someone
          ADDED follows the answer the input carries — nothing is asked for him where it is answered (D755 (1)). */
-      const g = askOil()
-      if (g.kind === 'refused') return
-      if (g.kind === 'ask') { setOilConf(g); return }
-      doSave([])
+      if (putOil() === 'none') doSave([])
       return
     }
     /* THE DOCUMENT ASK runs FIRST (owner, [SYNC-INTEG]): saving a NEW medical
@@ -1011,10 +1010,7 @@ export function InputEditor() {
        skipped — silently (owner, 28 Aug 26): the OIL ask runs before the
        write, and its decisions ride doSave's batch. Disjoint from the two
        medical branches by type, so at most one sheet ever gates a save. */
-    const g = askOil()
-    if (g.kind === 'refused') return
-    if (g.kind === 'ask') { setOilConf(g); return }
-    doSave([])
+    if (putOil() === 'none') doSave([])
   }
   /* a shared input is deleted for everyone only after it is asked (the day's own question — the plan §3.13) */
   const del = () => {
@@ -1155,6 +1151,13 @@ export function InputEditor() {
     const who = whoFor()
     return oilGate({ ...doorDraft(), person: lead || who[0] }, isNew ? null : r, who, opts)
   }
+  /* …and PUT, where it asks; what it answered. One way in for the window's four doors, so every question standing over the form
+     can be asked again exactly as it was put (ui/OilConfirm.tsx `again`) */
+  const putOil = (opts: Parameters<typeof oilGate>[3] = {}): 'none' | 'refused' | 'ask' => {
+    const g = askOil(opts)
+    if (g.kind === 'ask') setOilConf({ ...g, opts })
+    return g.kind
+  }
   /* THE BELL PRESSED WHILE ITS INPUT'S WINDOW IS ALREADY OPEN (22 Dec 26 — D769, D762): the record is the same one, so the
      hand-off taken up where a record comes in (above) never ran — "confirm your OIL" was said and nothing asked. Taken up
      here, over the draft as it stands: what he has typed stays, and is saved with the answer. Nothing left to ask in this
@@ -1172,10 +1175,7 @@ export function InputEditor() {
     const days = OILDAYS
     setOilAsk(null)
     if (isNew || !draft || held || readOnly || oilConf || upConf || medConf || docConf) return
-    const g = askOil(!unchangedSave() ? { days: 'open' } : days ? { days } : {})
-    if (g.kind !== 'ask') return
-    if (days) HOOKS.toast(OIL_BELL_SAID)
-    setOilConf(g)
+    if (putOil(!unchangedSave() ? { days: 'open' } : days ? { days } : {}) === 'ask' && days) HOOKS.toast(OIL_BELL_SAID)
   })
   const offers = draft && !readOnly ? offersFor(isNew ? null : r, doorDraft(), whoFor(), picker && several) : undefined
   /* a save that would change nothing just closes (saveNow, below) — so the door above asks nothing of it */
@@ -1495,7 +1495,7 @@ export function InputEditor() {
             <div className="inped-oil">
               <span className="inped-oilsum">{oilSummary(oilRow)}</span>
               {!readOnly && <button type="button" className="abtn ghost" data-testid="oil-revise"
-                onClick={() => { const g = askOil({ force: true }); if (g.kind === 'ask') setOilConf(g) }}>Change…</button>}
+                onClick={() => putOil({ force: true })}>Change…</button>}
             </div>
           </div>}
           {/* …AND THE QUESTION NOBODY HAS ANSWERED YET (the plan docs/superpowers/plans/2026-10-10-input-card-plan.md
@@ -1512,7 +1512,7 @@ export function InputEditor() {
             <div className="inped-oil">
               <span className="inped-oilsum">Not answered yet: {unanswered}</span>
               {!readOnly && <button type="button" className="abtn ghost" data-testid="oil-answer"
-                onClick={() => { const g = askOil({ days: 'open' }); if (g.kind === 'ask') setOilConf(g) }}>Answer…</button>}
+                onClick={() => putOil({ days: 'open' })}>Answer…</button>}
             </div>
           </div>}
           {/* who placed this input and when, and its last change — the editor's small print (owner D629; the one line
@@ -1633,11 +1633,22 @@ export function InputEditor() {
           first, and was "Ace +2" from the moment it was saved). */}
       {oilConf && <OilConfirm who={grouped && ppl.length > 1 ? inputWho({ people: ppl.map(p => ({ p })) }) : oilConf.who} typeLabel={oilConf.typeLabel}
         plan={oilConf.plan} total={oilConf.total} prev={oilConf.prev}
+        /* the gate asked again over the form as it stands. Only of the record the window is SHOWING: for one paint `r` can be another
+           input asked for over unsaved work (the follow step's own rule, above) */
+        asked={oilConf} again={() => (shown.current === r ? askOil(oilConf.opts) : oilConf)}
         /* its right-hand button says what the form's own does — "Add" for a new input, "Save" for a change (the
            sheet's default); the left-hand one is "Back" for both (the design look's L4, owner D830) */
         yesLabel={isNew ? 'Add' : undefined}
         onCancel={() => { const shut = oilConf.shut; setOilConf(null); if (shut) close() }}
-        onSave={dec => { setOilConf(null); doSave([], dec) }} />}
+        /* THE SAME QUESTION, OR NOTHING, and he is told: a Save that writes nothing is never silent. A holiday taken away behind the
+           question, or the day moved by somebody else, left its answer to be written for a day the input is not asked about */
+        onSave={(dec, same) => {
+          const shut = oilConf.shut
+          setOilConf(null)
+          if (same) { doSave([], dec); return }
+          HOOKS.toast(OIL_CHANGED, 'warn')
+          if (shut) close()
+        }} />}
       {/* the medical-document ask (owner, [SYNC-INTEG]): "No document" resumes
           the SAME save through the rest of the pipeline (skipDoc); "Upload"
           dismisses so the filer can attach a certificate and save again */}

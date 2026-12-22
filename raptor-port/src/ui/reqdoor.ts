@@ -184,6 +184,7 @@ function gated(o: {
   const w: OilWait = {
     kind: o.kind, lead: o.lead, places: o.places,
     gate: { who: o.who ? o.who() : g.who, typeLabel: g.typeLabel, plan: g.plan, prev: g.prev },
+    asked: g, gateNow: o.gate,
     redo: oil => { LANDED = null; const a = o.make(oil); w.landed = LANDED; return a },
     ask: () => { LANDED = null; const a = o.again(); w.landed = LANDED; return a },
   }
@@ -459,6 +460,7 @@ export function rowMark(key: any, what: 'cx' | 'flag' | 'info', on: boolean, rea
         /* what flashes when it is not answered: the row's own button */
         places: btnPlace(),
         gate: { who: inputWho(x) || gg.who, typeLabel: gg.typeLabel, plan: gg.plan, prev: gg.prev },
+        asked: gg, gateNow: () => { const x2 = find(); return x2 && x2[mark] ? gateOf(x2) : null },
         /* the answer and the take-off are ONE command — one Undo step (D816 reading 3); the board's own word for a
            row brought back is said here, because the press that asked it was answered "not done" */
         redo: oil => {

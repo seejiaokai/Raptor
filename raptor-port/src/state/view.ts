@@ -454,7 +454,12 @@ export function setSecDefOffer(v: number | null){ SECDEFOFFER = v; if(v!=null) s
      kind    which words: swap / add / move / back (a put-back, D793) / file (a filing under Unavailable, D804) —
              ui/oilwait.ts WAIT_WORDS;
      lead    the sheet's own first line — "Swapping Tally and Ranger";
-     gate    the question itself (ui/inputedit.tsx oilGate's 'ask');
+     gate    the question itself, as its sheet words it (ui/inputedit.tsx oilGate's 'ask');
+     asked   THE QUESTION AS IT WAS PUT, and
+     gateNow the door's gate asked again of the records as they stand (null: gone): the answer is written only to this same
+             question (ui/oilkey.ts; 23 Dec 26 — his D762, D783). Each door had its own hand list of what may not have
+             changed, and none had the answers, so a waiting move wrote over an answer an Undo had put back. BOTH REQUIRED: a
+             new door cannot leave the check out;
      redo    the door's own call WITH the answer: the change and the answer in ONE command; 'done' | 'refused' | 'none'
              ('none' — the row is no longer what it was);
      ask     the door asked afresh, with no answer — "Answer OIL" on the bar;
@@ -462,9 +467,21 @@ export function setSecDefOffer(v: number | null){ SECDEFOFFER = v; if(v!=null) s
      pre/post the CALLER's own ending for the gesture, run round the write when the answer comes — the landing flash,
              the "already busy" note, the arm put down (the drag, the armed tap); `landed` is where he stands then. */
 export type OilWaitKind = 'swap' | 'add' | 'move' | 'back' | 'file' | 'uncx' | 'uninfo'
+/** an OIL question as its gate puts it (ui/inputedit.tsx oilGate), as far as asking whether it is still the same one needs;
+ *  a gate that asks nothing carries its `kind` alone */
+export interface OilAsked {
+  kind: string
+  type?: string
+  ids?: readonly string[]
+  plan?: readonly { iso: string; amt: number }[]
+  prev?: Readonly<Record<string, number>>
+  total?: number
+}
 export interface OilWait {
   kind: OilWaitKind
   lead: string
+  asked: OilAsked
+  gateNow: () => OilAsked | null
   gate: { who: string; typeLabel: string; plan: { iso: string; amt: 0.5 | 1 }[]; prev: Record<string, number> }
   redo: (oil: Record<string, number>) => string
   ask: () => string

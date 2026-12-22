@@ -1313,6 +1313,7 @@ export function routeClick(e: MouseEvent) {
         places: [`sel:[data-acck="${k}"]`],
         /* headed for EVERYONE the one answer is written for (D762), as every other door of the question says it */
         gate: { who: inputWho(now) || g.who, typeLabel: g.typeLabel, plan: g.plan, prev: g.prev },
+        asked: g, gateNow: () => { const x = find(); return x && off(x) && here(x) ? oilGate(draftOf(x), x, idsOf(x).map(String)) : null },
         redo: oil => { const x = find(); return !x || !off(x) || !here(x) ? 'none' : run(x, oil) ? 'done' : 'refused' },
         ask: () => { const x = find(); return !x || !off(x) || !here(x) ? 'none' : press() },
       })

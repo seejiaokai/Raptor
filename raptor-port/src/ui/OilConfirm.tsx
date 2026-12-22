@@ -34,6 +34,9 @@ import { useSheetFocus } from './sheetfocus'
 import { dowLabel, oilDayWords } from './oildaywords'
 import { DateCal } from './DateCal'
 import { useNoTextUndoBehind } from './AskCard'
+import { useSameAsk } from './oilkey'
+import { useWarFacts } from '../leavewar/sync'
+import type { OilAsked } from '../state/view'
 
 /* `lead`, `noLabel`, `yesLabel` — THE QUESTION PUT BEFORE A CHANGE ([OIL-ASK-NOTIFY], owner D783 — the pictures of
    record docs/mock/2026-10-12-oil-notify/*-swap-3-question-waits.png): a swap, an add or a move that raises the
@@ -59,13 +62,19 @@ import { useNoTextUndoBehind } from './AskCard'
 /* `total` — HOW MANY NON-WORKING DAYS THE INPUT COVERS, where the question is about some of them only (the bell's, "Answer…",
    the List's "OIL?" — ui/inputedit.tsx oilGate): the sentence then says WHICH days it asks about (owner D4357, 22 Dec 26;
    ui/oildaywords.ts), and what the input covers where it asks about all of them. Without it, the days asked are all. */
-export function OilConfirm({ who, typeLabel, plan, total = plan.length, prev, onSave, onCancel, lead, noLabel, yesLabel }: {
+/* `asked`, `again` — THE QUESTION AS ITS GATE PUT IT, AND THE GATE ASKED AGAIN, both required (23 Dec 26 — his D762, D783, D4356):
+   the input behind the question can change while it stands, and an answer is good only for the question it was given to. The
+   sheet watches that itself (ui/oilkey.ts useSameAsk) and hands `same` on with the decisions, so no screen that draws it can
+   leave the check out; what is written, and what is said where it is not the same, is each host's own. */
+export function OilConfirm({ who, typeLabel, plan, total = plan.length, prev, asked, again, onSave, onCancel, lead, noLabel, yesLabel }: {
   who: string
   typeLabel: string
   plan: { iso: string, amt: 0.5 | 1 }[]
   total?: number
   prev: Record<string, number>
-  onSave: (decisions: Record<string, number>) => void
+  asked: OilAsked
+  again: () => OilAsked | null
+  onSave: (decisions: Record<string, number>, same: boolean) => void
   onCancel: () => void
   lead?: string
   noLabel?: string
@@ -76,6 +85,8 @@ export function OilConfirm({ who, typeLabel, plan, total = plan.length, prev, on
      the page — and Ctrl+Z took the Remarks back behind it). The hold lives in the sheet itself, as every question card's
      does (AskCard.tsx), so no door that draws it can leave it out; it has no box to type in */
   useNoTextUndoBehind(true)
+  useWarFacts()                                              // a holiday saved behind it is the war's own change: watched too
+  const same = useSameAsk(asked, again)
   const multi = plan.length > 1
   const amt = plan[0].amt                                    // one window → one standing for every day
   const amtWord = amt === 1 ? 'FO — a full day' : 'HO — half a day'          // the several-days form's, left whole (D808)
@@ -95,7 +106,7 @@ export function OilConfirm({ who, typeLabel, plan, total = plan.length, prev, on
       const yes = mode === 'yes' || mode === 'all' || (mode === 'some' && sel.has(p.iso))
       dec[p.iso] = yes ? p.amt : 0
     }
-    onSave(dec)
+    onSave(dec, same())
   }
   /* its own Escape = cancel THIS sheet only — the UpchitConfirm idiom */
   useEffect(() => {

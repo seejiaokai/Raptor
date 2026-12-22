@@ -1090,11 +1090,14 @@ export function inputAfter(rec: any | null, draft: any, people: readonly string[
    the days it always asked, and its save merges (mergeOil, above).
    `prev` — the answers that STAND in this draft, which "Only some days…"
    starts from: a Yes the new hours made stale is not ticked for him.
+   `type`, `ids` — the kind it is asked of and whom the save leaves in it:
+   with the days, the amounts and `prev` they are what the question is about,
+   and ui/oilkey.ts asks this gate again by them before an answer is written.
    `total` — how many days the input covers, narrowed or not: the sheet's
    sentence says that, never the count it happens to be asking. */
 export function oilGate(draft: any, prevRow: any, people: readonly string[], opts: { force?: boolean, swap?: boolean, days?: 'open' | readonly string[] } = {}):
   { kind: 'none' } | { kind: 'refused' } |
-  { kind: 'ask', who: string, typeLabel: string, plan: { iso: string, amt: 0.5 | 1 }[], total: number, prev: Record<string, number> } {
+  { kind: 'ask', who: string, typeLabel: string, plan: { iso: string, amt: 0.5 | 1 }[], total: number, prev: Record<string, number>, type: string, ids: string[] } {
   if (!draft || !oilAsks(draft.type)) return { kind: 'none' }
   /* a cancelled or information-only input can earn nothing, so no door asks for it — the save, the put-back, the
      filing, the revise button (owner D814; engine/inputs.ts oilNeverEarns) */
@@ -1132,6 +1135,7 @@ export function oilGate(draft: any, prevRow: any, people: readonly string[], opt
     /* named as every screen names it — its own title where it has one ([INPUT-OWN-TITLE]); the question itself is
        asked, and priced, by its KIND and hours */
     typeLabel: titleOf(draft.type, draft.title) || String(draft.type || ''), plan: asked, total: plan.length, prev: stands,
+    type: String(draft.type), ids: next,
   }
 }
 
@@ -2000,6 +2004,7 @@ export function oilFirst(o: {
   holdForOil({
     kind: o.kind, lead: o.lead, places: o.places,
     gate: { who: (o.who && now ? o.who(now) : '') || g.who, typeLabel: g.typeLabel, plan: g.plan, prev: g.prev },
+    asked: g, gateNow: () => { const r = find(); return r && o.same(r) ? o.gate(r) : null },
     redo: oil => run(oil),
     ask: () => { const x = find(); if (!x || !o.same(x)) return 'none'; return o.again() ? 'done' : OILWAIT ? 'asked' : 'refused' },
   })
