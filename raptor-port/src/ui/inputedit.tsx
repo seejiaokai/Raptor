@@ -950,6 +950,11 @@ export const oilSaid = (r: any): string => JSON.stringify(Object.entries(r?.oil 
 /** what the bell's tap says as the question it goes to opens (D769) — by the input's window, never where nothing is asked */
 export const OIL_BELL_SAID = 'Weekend/PH work — confirm your OIL'
 
+/* the record a save of this draft leaves, with the days and the hours it was found to have: what the gate below prices, and what
+   the window's OIL lines speak for (`oilAfter`) */
+const imageOn = (rec: any, draft: any, people: readonly string[], n: { date: string; endDate?: string; allday: boolean; s: any; e: any }): any =>
+  ({ ...draftImage(rec, draft, people), date: n.date, endDate: n.endDate, yr: baseYear(), allday: n.allday, s: n.s, e: n.e })
+
 /* THE OIL ASK GATE (owner, 28 Aug 26) — one decision body for every save
    path that can write a duty-&-commitments input, so the predicate cannot
    drift between the three editors (the withOilAsk doctrine). Given the
@@ -995,7 +1000,7 @@ export function oilGate(draft: any, prevRow: any, people: readonly string[], opt
   if (!n) return { kind: 'refused' }
   // D2195, D762. Any named person's holiday can ask. The first sets the threshold.
   const next = opts.swap ? people : stayThenJoin(prevRow ? idsOf(prevRow).map(String) : [], people)
-  const after = { ...draftImage(prevRow, draft, next), date: n.date, endDate: n.endDate, yr: baseYear(), allday: !!draft.allday, s: n.s, e: n.e }
+  const after = imageOn(prevRow, draft, next, { ...n, allday: !!draft.allday })
   const plan = oilAskPlan(after)
   if (!plan.length) return { kind: 'none' }
   /* THE ANSWERS BELONG TO A MAN, NOT TO THE REQUEST (hand pass finding 1,
@@ -1029,11 +1034,27 @@ export function oilGate(draft: any, prevRow: any, people: readonly string[], opt
   }
 }
 
-/* WHETHER THE REVISE BUTTON SHOWS, off the SAVED row alone (owner, 29 Aug 26
-   — the button follows the question: it appears exactly where an OIL
-   decision exists to change). Read raw the way oilPendingFor reads rows —
-   NEVER through normalizeInputDraft, which toasts on a refused draft and
-   this runs per render. Unanswered days alone stay the bell's business:
+/** AN INPUT AS THE WINDOW'S SAVE WOULD LEAVE IT, FOR THE LINES THAT SAY WHERE ITS OIL STANDS (22 Dec 26 — D4356, D4357): its kind, days,
+ *  hours and people from the draft, and of its answers those the save would leave standing. The lines were read off the
+ *  saved input while their buttons asked about the draft, so with a leave picked "Not answered yet: 19 Jul" stayed and its
+ *  "Answer…" did nothing. Asked on every draw, so it refuses nothing and says nothing: a time half typed is worth the saved
+ *  hours until it is whole. */
+export function oilAfter(rec: any, draft: any, people: readonly string[]): any {
+  const s = parseHM(draft.sTime), e = parseHM(draft.eTime)
+  const hours = draft.allday ? { allday: true, s: 0, e: 1439 }
+    : hmOK(draft.sTime) && hmOK(draft.eTime) && s !== e ? { allday: false, s, e } : { allday: !!rec.allday, s: rec.s, e: rec.e }
+  const after = imageOn(rec, draft, stayThenJoin(idsOf(rec).map(String), people), { ...hours, date: fmt(draft.start), endDate: draft.end && draft.end !== draft.start ? fmt(draft.end) : undefined })
+  /* (one a scheduler rejected asks nothing while it stands so: a new kind, or a "Goes to" picked, takes it out — saveInputEdit) */
+  if (rec.acc === 'r' && mayMovePlace(rec) && (draft.type !== rec.type || draft.goes !== 'r')) delete after.acc
+  return { ...after, oil: voidedOil(rec, after) }
+}
+
+/* WHETHER THE REVISE BUTTON SHOWS (owner, 29 Aug 26 — the button follows the
+   question: it appears exactly where an OIL decision exists to change), of the
+   row it is handed: the saved one on the List, the one its Save would leave in
+   the input's window (`oilAfter`, above). Read raw the way oilPendingFor reads
+   rows — NEVER through normalizeInputDraft, which toasts on a refused draft and
+   this runs per render. Unanswered days alone are "Answer…" and the "OIL?":
    this affordance only ever REVISES. */
 export function oilAnswered(row: any): boolean {
   if (!row || !oilAsks(row.type) || oilSilent(row)) return false

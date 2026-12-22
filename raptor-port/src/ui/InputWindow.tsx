@@ -46,7 +46,7 @@ import { AskCard, useOffCard, useNoTextUndoBehind } from './AskCard'
 import { discardStanding } from './discard'
 import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
-import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilSaid, oilStands, oilAnswered, oilUnansweredWords, oilSummary, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, WIN_FIELDS, draftChanges, fieldSame, fieldPart, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage, stayThenJoin } from './inputedit'
+import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilSaid, oilStands, oilAnswered, oilUnansweredWords, oilSummary, oilAfter, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, WIN_FIELDS, draftChanges, fieldSame, fieldPart, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage, stayThenJoin } from './inputedit'
 import type { Span } from './inputedit'
 
 /* THE ROLE CHIP'S SWITCH BACK (the guard rail's plan §4.1 row 5): the held window's own way back to the admin view, so the
@@ -1198,10 +1198,12 @@ export function InputEditor() {
      the input's, not one man's row). The line shows while the input has an answer.
      ONE SCOPE FOR BOTH LINES (Astra's read of this batch, 10 Oct 26 — finding 2): "Not answered yet" was asked of every
      record of the entry wherever the editor stood, so the schedule's dialog on Ace's row named RANGER as unanswered —
-     beside a button that answers for Ace alone. It is asked of the same records the line above it speaks for. */
-  const oilRows = !isNew && r ? [r] : []
-  const anyAnswered = oilRows.some(x => oilAnswered(x))
-  const unanswered = oilRows.map(oilUnansweredWords).find(Boolean) ?? ''
+     beside a button that answers for Ace alone. It is asked of the same record the line above it speaks for.
+     …AND THAT IS THE INPUT AS HIS SAVE WOULD LEAVE IT (22 Dec 26; ui/inputedit.tsx oilAfter), as their two buttons ask about it;
+     with nothing of his in the window it is the record itself. */
+  const oilRow = isNew || !r ? null : !draft || unchangedSave() ? r : oilAfter(r, draft, whoFor())
+  const anyAnswered = oilAnswered(oilRow)
+  const unanswered = oilUnansweredWords(oilRow)
   /* a NEW row's dates live on the DRAFT (the range picker moves them); an
      edit's stay on the row — and so does the TITLE's date, which says what is saved, while the line under the picker
      says what a Save would write. DATES HE HAS PICKED ARE NEVER OUT OF SIGHT (22 Dec 26; his D4359): where that picker is not
@@ -1476,10 +1478,10 @@ export function InputEditor() {
           </div>}
           {/* REVISE A RECORDED OIL ANSWER (owner, 29 Aug 26 — a mistaken "No
               OIL" used to be revisable only by nudging the input's times).
-              Drawn off the SAVED row (oilAnswered — no per-render normalize),
-              priced off the CURRENT draft (oilGate force — a half-edited time
-              asks what the save would credit); the sheet's Save runs the same
-              doSave as the gate, one batch, one undo step. */}
+              Drawn off the input as the save would leave it (oilRow — no
+              per-render normalize), priced off the same draft (oilGate force);
+              the sheet's Save runs the same doSave as the gate, one batch, one
+              undo step. */}
           {/* NO "CHANGE…" FOR A READER (`[CAL-CHECK-SEEN]`, the editor — 10 Oct 26): his form is inert, so the button was
               one that is seen and cannot be pressed — as the "?" beside Type was until D729. The line still says what
               stands. A man in a shared input he did not file has no line and no answer of his own (owner D762) — only
@@ -1487,7 +1489,7 @@ export function InputEditor() {
           {anyAnswered && <div className="inped-f">
             <span className="inped-k">OIL</span>
             <div className="inped-oil">
-              <span className="inped-oilsum">{oilSummary(r)}</span>
+              <span className="inped-oilsum">{oilSummary(oilRow)}</span>
               {!readOnly && <button type="button" className="abtn ghost" data-testid="oil-revise"
                 onClick={() => { const g = askOil({ force: true }); if (g.kind === 'ask') setOilConf(g) }}>Change…</button>}
             </div>
@@ -1495,9 +1497,9 @@ export function InputEditor() {
           {/* …AND THE QUESTION NOBODY HAS ANSWERED YET (the plan docs/superpowers/plans/2026-10-10-input-card-plan.md
               §3.2; `oilUnansweredDay` — Fable F6, 22 Sep 26). The List's "OIL?" chip was the one sign, outside the bell
               of the man himself, that a weekend request's question was asked and put away unanswered; the phone's
-              list is cards now and a card has no chips (D723), so the window says it — and answers it, by the same
-              forced question the chip opened. Only for a reader who may change the input. Said while the input's one
-              record has a day nobody answered (one question for everyone in it, D762, so the line names nobody), and
+              list is cards now and a card has no chips (D723), so the window says it — and answers it.
+              Only for a reader who may change the input. Said while the input, as his Save would leave it, has a day
+              nobody answered, so its button always has something to ask (one question for everyone in it, D762, so the line names nobody), and
               beside an answered line too (one day answered, another not) — with its own button there as well (his D4356):
               "Answer…" asks the unanswered days alone, the answers given and the names signed over them left as they
               are; "Change…" asks about every day. */}
