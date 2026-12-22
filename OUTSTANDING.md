@@ -743,32 +743,6 @@ red first.
 **Sources:** `raptor-port/docs/superpowers/briefs/2026-12-09-msq-guard-g1-fix4-report.md` ("Not changed, noted"); the evidence
 sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §10 (d).
 
-### [QCARD-REDESIGN] The question card redesigned once, for every card that hangs from a pressed control (his D3361, 5 Dec 26, chat A297) — OPEN: he picked look A, Panel (D3614); the build is next, a job of its own
-
-**Picked 5 Dec 26 (D3614, card 123):** look A, "Panel" — the menus' own dark surface and edge, buttons unchanged; the
-drawing of record `raptor-port/docs/mock/2026-12-05-qcard-redesign/A-*.png` (its README has every number; its report
-`raptor-port/docs/superpowers/briefs/2026-12-05-qcard-redesign-draw-report.md`). **The build:** the shared card
-(`ui/AskCard.tsx`, `27-ask-card.css`) and the input window's own copy (`.inped-xask` in `25-inputs-calendar.css`,
-`InputWindow.tsx`) — fold the copy into the one card or style both alike; the Leave War posting's card (`.askcard` in
-`.bidsheet`, `bidpicker.css`) looked at first, it was not drawn; a test naming D3614; the drawing check against `A-*`.
-**Found while drawing, a fault to fix with it:** on a desktop Tab leaves the input window's "Close it and lose them?"
-card into the form behind it (four Tabs from Keep editing reached Person, "several", Type help, Type —
-`measures.json` `today-close-desktop.tabWalk`); maybe the same as the handoff's 5 Dec Leave War Tab-trap note.
-
-**What:** the small card a question hangs in from the control pressed (D1626, D1627 — today the input window's "Close it
-and lose them?", "Open the other input and lose them?", "Delete this input for all N people?", "Take yourself out of
-this input?", the Delete key's card, the Leave War posting's delete; G1's "Discard what you typed?", D3349, not yet
-built) gets one new look, the same on every such card. He asked whether the app's colours were the agent's choice and
-"not something more dark and cool design?"; the agent explained the card is the app's own (D1496) and offered this or
-the discard card alone; he chose everywhere, his look first (D3361).
-**Steps:** (1) two or three directions drawn on the real app, at his iPhone's size (402 × 874) and a desktop's, on a
-real card (G1's discard card at a pick, and one built card such as "Close it and lose them?"), each beside today's,
-a fresh Fable designing (a tough screen-design job, his rule of 21 Nov 26); his rulings that bound it named on the page
-(where the card hangs, how it closes, no glow, the Raptor look made cleaner, button sizes); the reading in D3361's row
-(full-screen questions not included) put to him; (2) his pick; (3) built for every card, held by a test naming D3361,
-the drawing check run against the approved picture. **Not** G1's build — G1 waits on cards 116–122 and draws its card
-in whatever look this settles.
-
 ### [RO-LINE-ADMIN-UNTRUE] The read-only line of an input says "or an admin" to an admin who may not change it (28 Nov 26, chat A211 — its wording drafter) — OPEN
 The line left of Close in an input's window opened read only, "Only <man> or an admin can change this." (`ui/InputWindow.tsx`, the `inped-ro` span; the same words for several people, ALL or ALL AVAIL, which also give a refusal's reason at Save), is untrue whenever the reader is himself an admin: Hunter (142's admin) on Osprey's (149's member) input on 149's View-only Sched; a bell line about a man who has moved since (the K10 root plan's R12); a carried record on the old squadron's list (K10-d, his Q1). The drafter's proposal: one family, "Only <man> or an admin of <its squadron> can change this." ("both 142 and 149" across a move), put to him as ONE change with pictures, Opus drafting and a fresh Fable adjusting (D2441, D1625). Drafts: `raptor-port/docs/superpowers/briefs/2026-11-28-msq-s1-words-draft.md` §3 and the Fable review beside it. K10-d builds only its own case.
 
