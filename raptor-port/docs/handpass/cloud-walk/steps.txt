@@ -1,0 +1,1533 @@
+
+===== p0 v1 2026-12-22T22:27:43.810Z
+chromium 159.0.8154.112
+webkit 26.5
+  signed in ad
+D app date Jul 06
+Jul 13
+Jul 20
+Jul 27 | Tue Jul 14 2026 09:00:02 GMT+0800 (GMT+08:00)
+  signed in ad
+P app date Jul 06Jul 13Jul 20Jul 27 | Tue Jul 14 2026 09:00:03 GMT+0800 (GMT+08:00)
+D page ctl ["lw-tab-grid<Grid>","lw-tab-approvals<Approvals13>","lw-tab-balances<Balances>","oil-tracker<OIL>","war-picker<View — which leave period>","my-leave<My leaveLVE 17.5 · OIL 0 · 0 p>","settings-open<Settings>","counts-toggle<▾ Manning>","open-chip<Bidding closed>","legend-open<Legend>","month-JAN<JAN>","month-FEB<FEB>","month-MAR<MAR>","month-APR<APR>","month-MAY<MAY>","month-JUN<JUN>","month-JUL<JUL>","month-AUG<AUG>","month-SEP<SEP>","month-OCT<OCT>","month-NOV<NOV>","month-DEC<DEC>","manning-info-sets<Crew sets>","manning-info-ip<IP>","manning-info-iwso<IWSO>","manning-info-opsp<OPSP>","manning-info-opsw<OPSW>","manning-info-sxo<SXO>","fly-name-req-p<Required PReq P>","fly-name-req-w<Required WReq W>","fly-name-avail-p<Available PAvail P>","fly-name-avail-w<Available WAvail W>","groupfold-SXO<SXO — hide these rows>","groupfold-IP<IP — hide these rows>","groupfold-OPSP<OPS P — hide these rows>","groupfold-IWSO<IWSO — hide these rows>","groupfold-OPSW<OPS W — hide these rows>","groupfold-OCU<OCU — hide these rows>","groupfold-PERS<Personnel — hide these rows>"]
+D topbar ["sqnMenuBtn<Squadron 142 — pick a squadron>","<Edit Schedule>","<View-only Sched>","<Inputs>","<Quals>","<Logic>","<Leave War>","<Tracker>","<Help>","<Admin>","undoBtn<Undo>x","redoBtn<Redo>x","fastSync<Sync · slow>","notifyBell<Notifications>","insightBtn<Insights>","logout<Logout>","roleBadge<Saber · Admin>","lw-tab-grid<Grid>","lw-tab-approvals<Approvals13>","lw-tab-balances<Balances>","oil-tracker<OIL>","war-picker<View — which leave period>","my-leave<My leaveLVE 17.5 · OIL 0 · 0 p>","settings-open<Settings>"]
+D ["open-dates"] ["open-dates-close<Close>","od-month-2026-01<JAN — past>x","od-month-2026-02<FEB — past>x","od-month-2026-03<MAR — past>x","od-month-2026-04<APR — past>x","od-month-2026-05<MAY — past>x","od-month-2026-06<JUN — past>x","od-month-2026-07<JUL — closed>","od-month-2026-08<AUG — closed>","od-month-2026-09<SEP — closed>","od-month-2026-10<OCT — closed>","od-month-2026-11<NOV — closed>","od-month-2026-12<DEC — closed>","<1 Jan – 31 Mar, past — change >","od-cal-2026-01-01<Exact days of 1 Jan – 31 Mar>","od-more<+ Open more dates>"]
+P page ctl ["lw-tab-grid<Grid>","lw-tab-approvals<Approvals13>","lw-tab-balances<Balances>","oil-tracker<OIL>","settings-open<Settings>","war-picker<View — which leave period>","my-leave<My leaveLVE 17.5 · OIL 0 · 0 p>","counts-toggle<▸ Manning>","open-chip<Bidding closed>","legend-open<Legend>","month-JAN<JAN>","month-FEB<FEB>","month-MAR<MAR>","month-APR<APR>","month-MAY<MAY>","month-JUN<JUN>","month-JUL<JUL>","month-AUG<AUG>","month-SEP<SEP>","month-OCT<OCT>","month-NOV<NOV>","month-DEC<DEC>","groupfold-SXO<SXO — hide these rows>","groupfold-IP<IP — hide these rows>","groupfold-OPSP<OPS P — hide these rows>","groupfold-IWSO<IWSO — hide these rows>","groupfold-OPSW<OPS W — hide these rows>","groupfold-OCU<OCU — hide these rows>","groupfold-PERS<Personnel — hide these rows>","<ReaperIR>","<AnvilIP>","<CinchIP>","<PistonIP>","<RangerIP>","<SaberIP>","<SidewinderIP>","<WardenIP>","<DrifterA>","<RidgeC>","<BasherIW>","<EchoIW>","<BladeIP>","<CobraIP>","<CometIP>","<ForgeIP>","<HavocIP>","<HunterIP>","<TridentIP>","<VandalIP>","<AceA>","<SaintB>","<GambitC>","<NomadC>","<OutlawC>","<DieselD>","<VaporD>","<LedgerIW>","<QuillIW>","<RelayIW>","<ScopeIW>","<StaticIW>","<CinderB>","<RuneB>","<CutterC>","<DashC>","<FableC>","<GhostC>","<GritC>","<HexC>","<RyderC>","<VectorC>","<WispC>","<ReconO>","<TalismanO>","<WildcardO>","<CotterG>","<RatchetG>","<WidgetG>"]
+P topbar ["burger<Menu>","sqnMenuBtn<Squadron 142 — pick a squadron>","undoBtn<Undo>x","redoBtn<Redo>x","fastSync<Sync · slow>","notifyBell<Notifications>","lw-tab-grid<Grid>","lw-tab-approvals<Approvals13>","lw-tab-balances<Balances>","oil-tracker<OIL>","settings-open<Settings>"]
+  press: NOT DRAWN [data-testid="od-apply"]
+D chip Open for bidding 14 Jul – 31 Jul
+  press: COVERED/OFF [data-testid="settings-open"] on top: sheet-scrim
+D ["open-dates"] ["open-dates-close<Close>","od-month-2026-01<JAN — past>x","od-month-2026-02<FEB — past>x","od-month-2026-03<MAR — past>x","od-month-2026-04<APR — past>x","od-month-2026-05<MAY — past>x","od-month-2026-06<JUN — past>x","od-month-2026-07<JUL — open>","od-month-2026-08<AUG — closed>","od-month-2026-09<SEP — closed>","od-month-2026-10<OCT — closed>","od-month-2026-11<NOV — closed>","od-month-2026-12<DEC — closed>","<1 Jan – 31 Mar, past — change >","od-cal-2026-01-01<Exact days of 1 Jan – 31 Mar>","<14 Jul – 31 Jul, 18 days — cha>","od-cal-2026-07-14<Exact days of 14 Jul – 31 Jul>","od-more<+ Open more dates>"]
+  press: COVERED/OFF [data-testid="settings-open"] on top: sheet-scrim
+  press: NOT DRAWN /^Calendar…/
+P ["open-dates"] ["open-dates-close<Close>","od-month-2026-01<JAN — past>x","od-month-2026-02<FEB — past>x","od-month-2026-03<MAR — past>x","od-month-2026-04<APR — past>x","od-month-2026-05<MAY — past>x","od-month-2026-06<JUN — past>x","od-month-2026-07<JUL — closed>","od-month-2026-08<AUG — closed>","od-month-2026-09<SEP — closed>","od-month-2026-10<OCT — closed>","od-month-2026-11<NOV — closed>","od-month-2026-12<DEC — closed>","<1 Jan – 31 Mar, past — change >","od-cal-2026-01-01<Exact days of 1 Jan – 31 Mar>","od-more<+ Open more dates>"]
+D ["open-dates"] ["open-dates-close<Close>","od-month-2026-01<JAN — past>x","od-month-2026-02<FEB — past>x","od-month-2026-03<MAR — past>x","od-month-2026-04<APR — past>x","od-month-2026-05<MAY — past>x","od-month-2026-06<JUN — past>x","od-month-2026-07<JUL — open>","od-month-2026-08<AUG — closed>","od-month-2026-09<SEP — closed>","od-month-2026-10<OCT — closed>","od-month-2026-11<NOV — closed>","od-month-2026-12<DEC — closed>","<1 Jan – 31 Mar, past — change >","od-cal-2026-01-01<Exact days of 1 Jan – 31 Mar>","<14 Jul – 31 Jul, 18 days — cha>","od-cal-2026-07-14<Exact days of 14 Jul – 31 Jul>","od-more<+ Open more dates>"]
+  press: COVERED/OFF [data-testid="settings-open"] on top: sheet-scrim
+  press: NOT DRAWN /^Events…/
+D ["open-dates"] ["open-dates-close<Close>","od-month-2026-01<JAN — past>x","od-month-2026-02<FEB — past>x","od-month-2026-03<MAR — past>x","od-month-2026-04<APR — past>x","od-month-2026-05<MAY — past>x","od-month-2026-06<JUN — past>x","od-month-2026-07<JUL — open>","od-month-2026-08<AUG — closed>","od-month-2026-09<SEP — closed>","od-month-2026-10<OCT — closed>","od-month-2026-11<NOV — closed>","od-month-2026-12<DEC — closed>","<1 Jan – 31 Mar, past — change >","od-cal-2026-01-01<Exact days of 1 Jan – 31 Mar>","<14 Jul – 31 Jul, 18 days — cha>","od-cal-2026-07-14<Exact days of 14 Jul – 31 Jul>","od-more<+ Open more dates>"]
+  press: NOT DRAWN [data-testid="od-apply"]
+P chip Open 14 Jul – 31 Jul
+  press: COVERED/OFF [data-testid="settings-open"] on top: od-month-2026-06
+P ["open-dates"] ["open-dates-close<Close>","od-month-2026-01<JAN — past>x","od-month-2026-02<FEB — past>x","od-month-2026-03<MAR — past>x","od-month-2026-04<APR — past>x","od-month-2026-05<MAY — past>x","od-month-2026-06<JUN — past>x","od-month-2026-07<JUL — open>","od-month-2026-08<AUG — closed>","od-month-2026-09<SEP — closed>","od-month-2026-10<OCT — closed>","od-month-2026-11<NOV — closed>","od-month-2026-12<DEC — closed>","<1 Jan – 31 Mar, past — change >","od-cal-2026-01-01<Exact days of 1 Jan – 31 Mar>","<14 Jul – 31 Jul, 18 days — cha>","od-cal-2026-07-14<Exact days of 14 Jul – 31 Jul>","od-more<+ Open more dates>"]
+  press: COVERED/OFF [data-testid="settings-open"] on top: od-month-2026-06
+  press: NOT DRAWN /^Calendar…/
+P ["open-dates"] ["open-dates-close<Close>","od-month-2026-01<JAN — past>x","od-month-2026-02<FEB — past>x","od-month-2026-03<MAR — past>x","od-month-2026-04<APR — past>x","od-month-2026-05<MAY — past>x","od-month-2026-06<JUN — past>x","od-month-2026-07<JUL — open>","od-month-2026-08<AUG — closed>","od-month-2026-09<SEP — closed>","od-month-2026-10<OCT — closed>","od-month-2026-11<NOV — closed>","od-month-2026-12<DEC — closed>","<1 Jan – 31 Mar, past — change >","od-cal-2026-01-01<Exact days of 1 Jan – 31 Mar>","<14 Jul – 31 Jul, 18 days — cha>","od-cal-2026-07-14<Exact days of 14 Jul – 31 Jul>","od-more<+ Open more dates>"]
+  press: COVERED/OFF [data-testid="settings-open"] on top: od-month-2026-06
+  press: NOT DRAWN /^Events…/
+P ["open-dates"] ["open-dates-close<Close>","od-month-2026-01<JAN — past>x","od-month-2026-02<FEB — past>x","od-month-2026-03<MAR — past>x","od-month-2026-04<APR — past>x","od-month-2026-05<MAY — past>x","od-month-2026-06<JUN — past>x","od-month-2026-07<JUL — open>","od-month-2026-08<AUG — closed>","od-month-2026-09<SEP — closed>","od-month-2026-10<OCT — closed>","od-month-2026-11<NOV — closed>","od-month-2026-12<DEC — closed>","<1 Jan – 31 Mar, past — change >","od-cal-2026-01-01<Exact days of 1 Jan – 31 Mar>","<14 Jul – 31 Jul, 18 days — cha>","od-cal-2026-07-14<Exact days of 14 Jul – 31 Jul>","od-more<+ Open more dates>"]
+end 2026-12-22T22:27:55.753Z
+
+===== base v1 2026-12-22T22:28:10.958Z
+webkit 26.5
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+D chip Open for bidding 14 Jul – 31 Jul
+D ids true true
+P chip Open 14 Jul – 31 Jul
+P ids true true
+D ["bid-picker"] ["bid-approve-tick<Auto-approve>","bid-cancel<Cancel>","bid-remarks<Remarks>","bid-till<on>","<Document>","portion-full<Whole day>","portion-am<AM>","portion-pm<PM>","span-range<Pick a range>","bid-LL<LL19.5>","bid-OL<OL19.5>","bid-OIL<OIL1.5>","bid-CCL<CCL–>","bid-FCL<FCL–>","bid-PL<PL–>","bid-EL<EL–>","bid-CL<CL–>","bid-file-CSE<CSE>","bid-file-OD<OD>","bid-oil<Grant OIL>","bid-more<More>"]
+P ["bid-picker"] ["bid-approve-tick<Auto-approve>","bid-cancel<Cancel>","bid-remarks<Remarks>","bid-till<on>","<Document>","portion-full<Whole day>","portion-am<AM>","portion-pm<PM>","span-range<Pick a range>","bid-LL<LL19.5>","bid-OL<OL19.5>","bid-OIL<OIL1.5>","bid-CCL<CCL–>","bid-FCL<FCL–>","bid-PL<PL–>","bid-EL<EL–>","bid-CL<CL–>","bid-file-CSE<CSE>","bid-file-OD<OD>","bid-oil<Grant OIL>","bid-more<More>"]
+D hunter 7 Jul LL {"undo":"on:Undo — placing and approving leave","redo":"off:Redo"} []
+P hunter 7 Jul LL {"undo":"on:Undo — placing and approving leave","redo":"off:Redo"} []
+  signed in us
+  signed in us
+D ["select-sheet"] ["sel-cancel<Cancel>","sel-remarks<Remarks>","sel-till<on>","<Document>","sel-portion-full<Whole day>","sel-portion-am<AM>","sel-portion-pm<PM>","sel-LL<LL10.5>","sel-OL<OL10.5>","sel-OIL<OIL−2>","sel-CCL<CCL0>","sel-FCL<FCL3>","sel-PL<PL−0.5>","sel-EL<EL2>","sel-CL<CL−2>","sel-file-CSE<CSE>","sel-file-OD<OD>","sel-more<More>"]
+P ["bid-picker"] ["bid-cancel<Cancel>","bid-remarks<Remarks>","bid-till<on>","<Document>","portion-full<Whole day>","portion-am<AM>","portion-pm<PM>","span-range<Pick a range>","bid-LL<LL11.5>","bid-OL<OL11.5>","bid-OIL<OIL−1>","bid-CCL<CCL1>","bid-FCL<FCL4>","bid-PL<PL0.5>","bid-EL<EL3>","bid-CL<CL−1>","bid-file-CSE<CSE>","bid-file-OD<OD>","bid-more<More>"]
+P ranger  
+D [] []
+D ranger LL LL
+end 2026-12-22T22:28:39.598Z
+
+===== p1 v1 2026-12-22T22:28:59.149Z
+chromium 159.0.8154.112
+!! SCRIPT Error: Invalid date: Invalid Date
+    at parseTime2 (raptor-port/node_modules/playwright-core/lib/coreBundle.js:57285:11)
+    at Clock2.install (raptor-port/node_modules/playwright-core/lib/coreBundle.js:57304:89)
+    at Module.world (tmp/w2/lib.mjs:17:19)
+    at async lw (tmp/w2/p1.mjs:4:35)
+    at async ev (tmp/w2/p1.mjs:13:26)
+    at async run (tmp/w2/lib.mjs:96:38)
+    at async Promise.all (index 2)
+    at async tmp/
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+!! SCRIPT Error: Invalid date: Invalid Date
+    at parseTime2 (raptor-port/node_modules/playwright-core/lib/coreBundle.js:57285:11)
+    at Clock2.install (raptor-port/node_modules/playwright-core/lib/coreBundle.js:57304:89)
+    at Module.world (tmp/w2/lib.mjs:17:19)
+    at async lw (tmp/w2/p1.mjs:4:35)
+    at async person (tmp/w2/p1.mjs:9:30)
+    at async run (tmp/w2/lib.mjs:96:38)
+    at async Promise.all (index 1)
+    at async t
+chromium 159.0.8154.112
+!! SCRIPT Error: Invalid date: Invalid Date
+    at parseTime2 (raptor-port/node_modules/playwright-core/lib/coreBundle.js:57285:11)
+    at Clock2.install (raptor-port/node_modules/playwright-core/lib/coreBundle.js:57304:89)
+    at Module.world (tmp/w2/lib.mjs:17:19)
+    at async lw (tmp/w2/p1.mjs:4:35)
+    at async cal (tmp/w2/p1.mjs:7:27)
+    at async run (tmp/w2/lib.mjs:96:38)
+    at async Promise.all (index 0)
+    at async tmp/
+chromium 159.0.8154.112
+!! SCRIPT Error: Invalid date: Invalid Date
+    at parseTime2 (raptor-port/node_modules/playwright-core/lib/coreBundle.js:57285:11)
+    at Clock2.install (raptor-port/node_modules/playwright-core/lib/coreBundle.js:57304:89)
+    at Module.world (tmp/w2/lib.mjs:17:19)
+    at async lw (tmp/w2/p1.mjs:4:35)
+    at async req (tmp/w2/p1.mjs:15:27)
+    at async run (tmp/w2/lib.mjs:96:38)
+    at async Promise.all (index 4)
+    at async tmp
+!! SCRIPT Error: Invalid date: Invalid Date
+    at parseTime2 (raptor-port/node_modules/playwright-core/lib/coreBundle.js:57285:11)
+    at Clock2.install (raptor-port/node_modules/playwright-core/lib/coreBundle.js:57304:89)
+    at Module.world (tmp/w2/lib.mjs:17:19)
+    at async inp (tmp/w2/p1.mjs:14:27)
+    at async run (tmp/w2/lib.mjs:96:38)
+    at async Promise.all (index 3)
+    at async tmp/w2/p1.mjs:17:1
+end 2026-12-22T22:29:02.708Z
+
+===== p1 v1 2026-12-22T22:30:59.214Z
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+INP ["win-inputsday"] ["icAddPuck<+ Note>","win-inputsday-x<Close Wed 22 Jul>","icRmkEdit<Day title>","icPopAdd<+ Input>","idy-open<ALL, Sports afternoon, Event, >"]
+NEW ["win-inputsday","win-inputedit"] ["win-inputedit-x<Close New input · Jul 22>","inpEditPerson<Person>","pp-several<Several people>","inTypeHelp<?>","inpEditType<Type>","<All day>","<AM>","<PM>","<Custom>","<Document>","inpEditRmk<Remarks>","inpEditTill<on>","inpEdCal-title<July 2026 — choose the month a>","inpEdCal-today<Go to today>","inpEdCal-prev<Previous month>","inpEdCal-next<Next month>","inpEdCal-day-2026-07-01<Wed 1 Jul 2026>","inpEdCal-day-2026-07-02<Thu 2 Jul 2026>","inpEdCal-day-2026-07-03<Fri 3 Jul 2026>","inpEdCal-day-2026-07-04<Sat 4 Jul 2026>","inpEdCal-day-2026-07-05<Sun 5 Jul 2026>","inpEdCal-day-2026-07-06<Mon 6 Jul 2026>","inpEdCal-day-2026-07-07<Tue 7 Jul 2026>","inpEdCal-day-2026-07-08<Wed 8 Jul 2026>","inpEdCal-day-2026-07-09<Thu 9 Jul 2026>","inpEdCal-day-2026-07-10<Fri 10 Jul 2026>","inpEdCal-day-2026-07-11<Sat 11 Jul 2026>","inpEdCal-day-2026-07-12<Sun 12 Jul 2026>","inpEdCal-day-2026-07-13<Mon 13 Jul 2026, today>","inpEdCal-day-2026-07-14<Tue 14 Jul 2026>","inpEdCal-day-2026-07-15<Wed 15 Jul 2026>","inpEdCal-day-2026-07-16<Thu 16 Jul 2026>","inpEdCal-day-2026-07-17<Fri 17 Jul 2026>","inpEdCal-day-2026-07-18<Sat 18 Jul 2026>","inpEdCal-day-2026-07-19<Sun 19 Jul 2026>","inpEdCal-day-2026-07-20<Mon 20 Jul 2026>","inpEdCal-day-2026-07-21<Tue 21 Jul 2026>","inpEdCal-day-2026-07-22<Wed 22 Jul 2026, picked>","inpEdCal-day-2026-07-23<Thu 23 Jul 2026>","inpEdCal-day-2026-07-24<Fri 24 Jul 2026>","inpEdCal-day-2026-07-25<Sat 25 Jul 2026>","inpEdCal-day-2026-07-26<Sun 26 Jul 2026>","inpEdCal-day-2026-07-27<Mon 27 Jul 2026>","inpEdCal-day-2026-07-28<Tue 28 Jul 2026>","inpEdCal-day-2026-07-29<Wed 29 Jul 2026>","inpEdCal-day-2026-07-30<Thu 30 Jul 2026>","inpEdCal-day-2026-07-31<Fri 31 Jul 2026>","inpEditCancel<Cancel>","inpEditSave<Add>"]
+["LL:LL","OL:OL","OIL:OIL","CCL:CCL","PL:PL","FCL:FCL","EL:EL","CL:CL","HL:HL","OML:OML","ATT C:ATT C","ATT B:ATT B","Upchit:Upchit","Training:Training","CSE:CSE","Meeting:Meeting","Attach:Attach","Personal:Personal","Appointment:Appointment","Duty:Duty","Event:Event","OD:OD","Other:Other"] ["Ace","Anvil","Basher","Blade","Bolt","Cinch","Cinder","Cobra","Comet","Cotter","Cutter","Dash"]
+chromium 159.0.8154.112
+PERSON ["person-window"] ["pw-close<Close>","pw-LVE<Ranger LVE Official bal>","pw-LVE-cf<Ranger LVE carried forward>","pw-oil<Ranger's OIL tracker: 0>","pw-CCL<Ranger CCL>","pw-FCL<Ranger FCL>","pw-PL<Ranger PL>","pw-EL<Ranger EL>","pw-CL<Ranger CL>","pw-year<Which year's leave>","<Mon 19 – Wed 21 Jan>","<Mon 26 – Tue 27 Jan>","<Thu 29 Jan, AM>","<Mon 2 Feb>","<Thu 12 – Fri 13 Feb>","<Mon 2 Mar>","<Mon 16 Mar, AM>","<Tue 17 Mar>","<Mon 20 – Tue 21 Jul>"]
+SET ["settings-close<Close>","settings-days<Calendar…>","settings-events<Events…>","counter-add<＋ Counter>","event-add<＋ Event row>","settings-rearrange<Rearrange the grid>","roster-reset-order<Reset order>x","gpick-SXO<SXO>","gdrop-SXO<Remove the SXO group>","gpick-IP<IP>","gdrop-IP<Remove the IP group>","gpick-OPSP<OPS P>","gdrop-OPSP<Remove the OPS P group>","gpick-IWSO<IWSO>","gdrop-IWSO<Remove the IWSO group>","gpick-OPSW<OPS W>","gdrop-OPSW<Remove the OPS W group>","gpick-OCU<OCU>","gdrop-OCU<Remove the OCU group>","gpick-PERS<Personnel>","gdrop-PERS<Remove the Personnel group>","gadd-SANS<+ SANS>","gadd-q:mgmt<+ Management>","gadd-q:sched<+ Scheduler>","gadd-q:scDay<+ SC DAY>","gadd-q:scNight<+ SC NIGHT>","gadd-q:daar<+ DAAR>","gadd-q:naar<+ NAAR>","gadd-q:nvg<+ NVG>","gadd-q:imc<+ IMC>","gadd-q:tf<+ TF>","who-wins-toggle<▸Who wins when someone fits tw>","group-reset<Back to the standard groups>"]
+  press: COVERED/OFF [data-testid="legend-open"] on top: offscreen
+  signed in ad
+LEG []
+EV ["events-sheet"] ["events-close<Close>","events-add<＋ Event>","events-presets<Edit presets>","evedit-0-2026-01-01<Edit PH, Thu 1 Jan>","evdel-0-2026-01-01<Delete PH, Thu 1 Jan>","evedit-0-2026-02-17<Edit PH, Tue 17 – Wed 18 Feb>","evdel-0-2026-02-17<Delete PH, Tue 17 – Wed 18 Feb>","evedit-0-2026-08-09<Edit PH, Sun 9 Aug>","evdel-0-2026-08-09<Delete PH, Sun 9 Aug>","evedit-0-2026-12-25<Edit PH, Fri 25 Dec>","evdel-0-2026-12-25<Delete PH, Fri 25 Dec>"]
+[]
+  press: NOT DRAWN [data-testid="undermanned"]
+CAL ["win-days"] ["win-days-x<Close Calendar>","days-tab-month<Month>","days-tab-holidays<Holidays>","days-prev<Previous month>","days-next<Next month>","days-today<Today>","days-wd-0<Every Monday…>","days-wd-1<Every Tuesday…>","days-wd-2<Every Wednesday…>","days-wd-3<Every Thursday…>","days-wd-4<Every Friday…>","days-wd-5<Every Saturday…>","days-wd-6<Every Sunday…>","days-d-2026-07-01<Wed 1 Jul: day flying>","days-n-2026-07-01<Wed 1 Jul: night flying>","days-nf-2026-07-01<Wed 1 Jul: no fly>","days-d-2026-07-02<Thu 2 Jul: day flying>","days-n-2026-07-02<Thu 2 Jul: night flying>","days-nf-2026-07-02<Thu 2 Jul: no fly>","days-d-2026-07-03<Fri 3 Jul: day flying>","days-n-2026-07-03<Fri 3 Jul: night flying>","days-nf-2026-07-03<Fri 3 Jul: no fly>","days-d-2026-07-04<Sat 4 Jul: day flying>","days-n-2026-07-04<Sat 4 Jul: night flying>","days-nf-2026-07-04<Sat 4 Jul: no fly>","days-d-2026-07-05<Sun 5 Jul: day flying>","days-n-2026-07-05<Sun 5 Jul: night flying>","days-nf-2026-07-05<Sun 5 Jul: no fly>","days-d-2026-07-06<Mon 6 Jul: day flying>","days-n-2026-07-06<Mon 6 Jul: night flying>","days-nf-2026-07-06<Mon 6 Jul: no fly>","days-d-2026-07-07<Tue 7 Jul: day flying>","days-n-2026-07-07<Tue 7 Jul: night flying>","days-nf-2026-07-07<Tue 7 Jul: no fly>","days-d-2026-07-08<Wed 8 Jul: day flying>","days-n-2026-07-08<Wed 8 Jul: night flying>","days-nf-2026-07-08<Wed 8 Jul: no fly>","days-d-2026-07-09<Thu 9 Jul: day flying>","days-n-2026-07-09<Thu 9 Jul: night flying>","days-nf-2026-07-09<Thu 9 Jul: no fly>","days-d-2026-07-10<Fri 10 Jul: day flying>","days-n-2026-07-10<Fri 10 Jul: night flying>","days-nf-2026-07-10<Fri 10 Jul: no fly>","days-d-2026-07-11<Sat 11 Jul: day flying>","days-n-2026-07-11<Sat 11 Jul: night flying>","days-nf-2026-07-11<Sat 11 Jul: no fly>","days-d-2026-07-12<Sun 12 Jul: day flying>","days-n-2026-07-12<Sun 12 Jul: night flying>","days-nf-2026-07-12<Sun 12 Jul: no fly>","days-d-2026-07-13<Mon 13 Jul: day flying>","days-n-2026-07-13<Mon 13 Jul: night flying>","days-nf-2026-07-13<Mon 13 Jul: no fly>","days-d-2026-07-14<Tue 14 Jul: day flying>","days-n-2026-07-14<Tue 14 Jul: night flying>","days-nf-2026-07-14<Tue 14 Jul: no fly>","days-d-2026-07-15<Wed 15 Jul: day flying>","days-n-2026-07-15<Wed 15 Jul: night flying>","days-nf-2026-07-15<Wed 15 Jul: no fly>","days-d-2026-07-16<Thu 16 Jul: day flying>","days-n-2026-07-16<Thu 16 Jul: night flying>","days-nf-2026-07-16<Thu 16 Jul: no fly>","days-d-2026-07-17<Fri 17 Jul: day flying>","days-n-2026-07-17<Fri 17 Jul: night flying>","days-nf-2026-07-17<Fri 17 Jul: no fly>","days-d-2026-07-18<Sat 18 Jul: day flying>","days-n-2026-07-18<Sat 18 Jul: night flying>","days-nf-2026-07-18<Sat 18 Jul: no fly>","days-d-2026-07-19<Sun 19 Jul: day flying>","days-n-2026-07-19<Sun 19 Jul: night flying>","days-nf-2026-07-19<Sun 19 Jul: no fly>","days-d-2026-07-20<Mon 20 Jul: day flying>","days-n-2026-07-20<Mon 20 Jul: night flying>","days-nf-2026-07-20<Mon 20 Jul: no fly>","days-d-2026-07-21<Tue 21 Jul: day flying>","days-n-2026-07-21<Tue 21 Jul: night flying>","days-nf-2026-07-21<Tue 21 Jul: no fly>","days-d-2026-07-22<Wed 22 Jul: day flying>","days-n-2026-07-22<Wed 22 Jul: night flying>","days-nf-2026-07-22<Wed 22 Jul: no fly>","days-d-2026-07-23<Thu 23 Jul: day flying>","days-n-2026-07-23<Thu 23 Jul: night flying>","days-nf-2026-07-23<Thu 23 Jul: no fly>","days-d-2026-07-24<Fri 24 Jul: day flying>","days-n-2026-07-24<Fri 24 Jul: night flying>","days-nf-2026-07-24<Fri 24 Jul: no fly>","days-d-2026-07-25<Sat 25 Jul: day flying>","days-n-2026-07-25<Sat 25 Jul: night flying>","days-nf-2026-07-25<Sat 25 Jul: no fly>","days-d-2026-07-26<Sun 26 Jul: day flying>","days-n-2026-07-26<Sun 26 Jul: night flying>","days-nf-2026-07-26<Sun 26 Jul: no fly>","days-d-2026-07-27<Mon 27 Jul: day flying>","days-n-2026-07-27<Mon 27 Jul: night flying>","days-nf-2026-07-27<Mon 27 Jul: no fly>","days-d-2026-07-28<Tue 28 Jul: day flying>","days-n-2026-07-28<Tue 28 Jul: night flying>","days-nf-2026-07-28<Tue 28 Jul: no fly>","days-d-2026-07-29<Wed 29 Jul: day flying>","days-n-2026-07-29<Wed 29 Jul: night flying>","days-nf-2026-07-29<Wed 29 Jul: no fly>","days-d-2026-07-30<Thu 30 Jul: day flying>","days-n-2026-07-30<Thu 30 Jul: night flying>","days-nf-2026-07-30<Thu 30 Jul: no fly>","days-d-2026-07-31<Fri 31 Jul: day flying>","days-n-2026-07-31<Fri 31 Jul: night flying>","days-nf-2026-07-31<Fri 31 Jul: no fly>"] win-days in win-days
+RED [] null
+EVADD ["event-sheet"] ["event-edit-types<Edit presets>","event-cancel<Cancel>","event-quick-0<PH>","event-quick-1<Off day>","event-quick-2<No Leave>","event-quick-3<SC>","event-other<Other…>","event-text<Type a name…>","event-short<>","event-mode-merge<One merged bar>","event-mode-repeat<Repeat each day>","event-title<July 2026 — choose the month a>","event-today<Go to today>","event-prev<Previous month>","event-next<Next month>","event-day-2026-07-01<Wed 1 Jul 2026>","event-day-2026-07-02<Thu 2 Jul 2026>","event-day-2026-07-03<Fri 3 Jul 2026>","event-day-2026-07-04<Sat 4 Jul 2026>","event-day-2026-07-05<Sun 5 Jul 2026>","event-day-2026-07-06<Mon 6 Jul 2026>","event-day-2026-07-07<Tue 7 Jul 2026>","event-day-2026-07-08<Wed 8 Jul 2026>","event-day-2026-07-09<Thu 9 Jul 2026>","event-day-2026-07-10<Fri 10 Jul 2026>","event-day-2026-07-11<Sat 11 Jul 2026>","event-day-2026-07-12<Sun 12 Jul 2026>","event-day-2026-07-13<Mon 13 Jul 2026>","event-day-2026-07-14<Tue 14 Jul 2026, today>","event-day-2026-07-15<Wed 15 Jul 2026>","event-day-2026-07-16<Thu 16 Jul 2026>","event-day-2026-07-17<Fri 17 Jul 2026>","event-day-2026-07-18<Sat 18 Jul 2026>","event-day-2026-07-19<Sun 19 Jul 2026>","event-day-2026-07-20<Mon 20 Jul 2026>","event-day-2026-07-21<Tue 21 Jul 2026>","event-day-2026-07-22<Wed 22 Jul 2026>","event-day-2026-07-23<Thu 23 Jul 2026>","event-day-2026-07-24<Fri 24 Jul 2026>","event-day-2026-07-25<Sat 25 Jul 2026>","event-day-2026-07-26<Sun 26 Jul 2026>","event-day-2026-07-27<Mon 27 Jul 2026>","event-day-2026-07-28<Tue 28 Jul 2026>","event-day-2026-07-29<Wed 29 Jul 2026>","event-day-2026-07-30<Thu 30 Jul 2026>","event-day-2026-07-31<Fri 31 Jul 2026>","event-apply<Save>"]
+{"x":698.90625,"y":438,"w":27.046875,"h":23,"on":false,"top":"days-cell-2026-07-07","dis":false,"words":"LL"} {"x":725.953125,"y":438,"w":26,"h":23,"on":false,"top":"days-cell-2026-07-07","dis":false,"words":"LL"}
+  press: COVERED/OFF [data-testid="lw-tab-balances"] on top: offscreen
+BAL ["lw-tab-grid<Grid>","lw-tab-approvals<Approvals14>","lw-tab-balances<Balances>","oil-tracker<OIL>","war-picker<View — which leave period>","my-leave<My leaveLVE 17.5 · OIL 0 · 0 p>","settings-open<Settings>","counts-toggle<▾ Manning>","open-chip<Open for bidding 14 Jul – 31 J>","legend-open<Legend>","month-JAN<JAN>","month-FEB<FEB>","month-MAR<MAR>","month-APR<APR>","month-MAY<MAY>","month-JUN<JUN>","month-JUL<JUL>","month-AUG<AUG>","month-SEP<SEP>","month-OCT<OCT>","month-NOV<NOV>","month-DEC<DEC>","manning-info-sets<Crew sets>","manning-info-ip<IP>","manning-info-iwso<IWSO>","manning-info-opsp<OPSP>","manning-info-opsw<OPSW>","manning-info-sxo<SXO>","fly-name-req-p<Required PReq P>","fly-name-req-w<Required WReq W>","fly-name-avail-p<Available PAvail P>","fly-name-avail-w<Available WAvail W>","groupfold-SXO<SXO — hide these rows>","person-dice<ReaperIR>","person-shaft<AnvilIP>","person-snap<CinchIP>","person-pump<PistonIP>","person-bane<RangerIP>","person-stiff<SaberIP>","person-mamba<SidewinderIP>"]
+  press: NOT DRAWN [data-testid="bal-grades"]
+GR [] []
+  press: COVERED/OFF [data-testid="lw-tab-approvals"] on top: offscreen
+AP ["lw-tab-grid<Grid>","lw-tab-approvals<Approvals14>","lw-tab-balances<Balances>","oil-tracker<OIL>","war-picker<View — which leave period>","my-leave<My leaveLVE 17.5 · OIL 0 · 0 p>","settings-open<Settings>","counts-toggle<▾ Manning>","open-chip<Open for bidding 14 Jul – 31 J>","legend-open<Legend>","month-JAN<JAN>","month-FEB<FEB>","month-MAR<MAR>","month-APR<APR>","month-MAY<MAY>","month-JUN<JUN>","month-JUL<JUL>","month-AUG<AUG>","month-SEP<SEP>","month-OCT<OCT>","month-NOV<NOV>","month-DEC<DEC>","manning-info-sets<Crew sets>","manning-info-ip<IP>","manning-info-iwso<IWSO>","manning-info-opsp<OPSP>","manning-info-opsw<OPSW>","manning-info-sxo<SXO>","fly-name-req-p<Required PReq P>","fly-name-req-w<Required WReq W>","fly-name-avail-p<Available PAvail P>","fly-name-avail-w<Available WAvail W>","groupfold-SXO<SXO — hide these rows>","person-dice<ReaperIR>","person-shaft<AnvilIP>","person-snap<CinchIP>","person-pump<PistonIP>","person-bane<RangerIP>","person-stiff<SaberIP>","person-mamba<SidewinderIP>"]
+  press: COVERED/OFF [data-testid="oil-tracker"] on top: offscreen
+SEL ["win-days"] [] win-days in win-days
+missing .bidsheet
+OIL [] ["lw-tab-grid<Grid>","lw-tab-approvals<Approvals14>","lw-tab-balances<Balances>","oil-tracker<OIL>","war-picker<View — which leave period>","my-leave<My leaveLVE 17.5 · OIL 0 · 0 p>","settings-open<Settings>","counts-toggle<▾ Manning>","open-chip<Open for bidding 14 Jul – 31 J>","legend-open<Legend>","month-JAN<JAN>","month-FEB<FEB>","month-MAR<MAR>","month-APR<APR>","month-MAY<MAY>","month-JUN<JUN>","month-JUL<JUL>","month-AUG<AUG>","month-SEP<SEP>","month-OCT<OCT>","month-NOV<NOV>","month-DEC<DEC>","manning-info-sets<Crew sets>","manning-info-ip<IP>","manning-info-iwso<IWSO>","manning-info-opsp<OPSP>","manning-info-opsw<OPSW>","manning-info-sxo<SXO>","fly-name-req-p<Required PReq P>","fly-name-req-w<Required WReq W>","fly-name-avail-p<Available PAvail P>","fly-name-avail-w<Available WAvail W>","groupfold-SXO<SXO — hide these rows>","person-dice<ReaperIR>","person-shaft<AnvilIP>","person-snap<CinchIP>","person-pump<PistonIP>","person-bane<RangerIP>","person-stiff<SaberIP>","person-mamba<SidewinderIP>"]
+REQ ["fly-name-req-p<Required PReq P>","fly-name-req-w<Required WReq W>"]
+["fly-row-req-p=Required","fly-name-req-p=Required","req-p-2026-07-20=–","req-p-2026-07-21=–","req-p-2026-07-22=–","req-p-2026-07-23=–","req-p-2026-07-24=–","req-p-2026-07-25=–","req-p-2026-07-26=–","req-p-2026-07-27=–","req-p-2026-07-28=–","req-p-2026-07-29=–","fly-row-req-w=Required","fly-name-req-w=Required","req-w-2026-07-20=–","req-w-2026-07-21=–","req-w-2026-07-22=–","req-w-2026-07-23=–","req-w-2026-07-24=–","req-w-2026-07-25=–","req-w-2026-07-26=–","req-w-2026-07-27=–","req-w-2026-07-28=–","req-w-2026-07-29=–","fly-row-avail-p=Availabl","fly-name-avail-p=Availabl","fly-row-avail-w=Availabl","fly-name-avail-w=Availabl","event-row-0=Event 1P","event-0-2026-07-20=＋","event-0-2026-07-21=＋","event-0-2026-07-22=＋","event-0-2026-07-23=＋","event-0-2026-07-24=＋","event-0-2026-07-25=＋","event-0-2026-07-26=＋","event-0-2026-07-27=＋","event-0-2026-07-28=＋","event-0-2026-07-29=＋","event-row-1=Event 2＋"]
+end 2026-12-22T22:31:13.043Z
+
+===== E05 v1 2026-12-22T22:32:00.640Z
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+gear {"x":1361,"y":67,"w":44,"h":44,"on":true,"top":"settings-open","dis":false,"words":""}
+after gear pressed with Selected days up ["select-sheet","settings-sheet"]
+["win-days"]
+[PASS] E05 D3 person over Calendar :: {"size":[293,514],"first":25,"second":0,"other":[],"mid":[984,607]}
+["select-sheet","win-days"]
+{"size":[464,108],"first":25,"second":0,"other":[],"mid":[761,644]}
+chromium 159.0.8154.112
+["grades-sheet","win-days"] ["grades-close<Close Grades>","grade-grip-sp<Move Senior pilot: drag, or th>","grade-name-sp<Grade name: Senior pilot>","grade-days-sp<Senior pilot: days added each >","grade-del-sp<Delete Senior pilot>","grade-grip-jp<Move Junior pilot: drag, or th>","grade-name-jp<Grade name: Junior pilot>","grade-days-jp<Junior pilot: days added each >","grade-del-jp<Delete Junior pilot>","grade-grip-sw<Move Senior WSO: drag, or the >","grade-name-sw<Grade name: Senior WSO>","grade-days-sw<Senior WSO: days added each 1 >","grade-del-sw<Delete Senior WSO>","grade-grip-jw<Move Junior WSO: drag, or the >","grade-name-jw<Grade name: Junior WSO>","grade-days-jw<Junior WSO: days added each 1 >","grade-del-jw<Delete Junior WSO>","grade-grip-opsa<Move Ops A: drag, or the up an>","grade-name-opsa<Grade name: Ops A>","grade-days-opsa<Ops A: days added each 1 Jan>"]
+[PASS] E05 D4 Grades over Calendar :: {"size":[185,121],"first":25,"second":0,"other":[],"mid":[817,480]}
+wins ["select-sheet","win-days"]
+[PASS] E05 D1 Selected days over Calendar :: {"size":[488,296],"first":25,"second":0,"other":[],"mid":[676,738]} ["sel-approve-tick<Auto-approve>","sel-cancel<Cancel>","sel-approve<Approve>","sel-refuse<Refuse>","sel-move<⇄Move>","sel-delete<Delete>","sel-remarks<Remarks>","sel-till<on>","<Document>","sel-portion-full<Whole day>","sel-portion-am<AM>","sel-portion-pm<PM>","sel-LL<LL10.5>","sel-OL<OL10.5>","sel-OIL<OIL−2>","sel-CCL<CCL0>","sel-FCL<FCL3>","sel-PL<PL−0.5>","sel-EL<EL2>","sel-CL<CL−2>","sel-file-CSE<CSE>","sel-file-OD<OD>","sel-oil<Grant OIL>","sel-more<More>"]
+pressed in the overlap ["person-window","win-days"] person-window in person-window
+["grades-sheet","win-days"] body
+  signed in ad
+AM pressed pchip on
+[PASS] E05 D3 Esc1 :: gone ["person-window"] came [] left ["win-days"] keys person-bane in page undo same store same
+[PASS] E05 D4 Esc1 :: gone ["grades-sheet"] came [] left ["win-days"] keys bal-grades in page undo same store same
+[PASS] E05 D4 Esc2 :: gone ["win-days"] came [] left [] keys bal-grades in page undo same store same
+[PASS] E05 D3 Esc2 :: gone ["win-days"] came [] left [] keys person-bane in page undo same store same
+[PASS] E05 D1 Esc1 :: gone ["select-sheet"] came [] left ["win-days"] keys body undo same store same
+[PASS] E05 D1 Esc2 :: gone ["win-days"] came [] left [] keys body undo same store same
+gear with Grades up ["grades-sheet","settings-sheet"]
+["grades-sheet","win-days"]
+{"size":[185,121],"first":25,"second":0,"other":[],"mid":[817,480]}
+["person-window","win-days"]
+[PASS] E05 D3 Calendar opened over person :: {"size":[293,514],"first":25,"second":0,"other":[],"mid":[984,607]}
+[RECORD] E05 D4 other Esc1 :: gone ["win-days"] came [] left ["grades-sheet"] keys body undo same store same
+[RECORD] E05 D4 other Esc2 :: gone ["grades-sheet"] came [] left [] keys bal-grades in page undo same store same
+[PASS] E05 D3 other Esc1 :: gone ["win-days"] came [] left ["person-window"] keys body undo same store same
+[PASS] E05 D3 other Esc2 :: gone ["person-window"] came [] left [] keys person-bane in page undo same store same
+after a press on the Calendar ["select-sheet","win-days"] {"size":[488,296],"first":25,"second":0,"other":[],"mid":[676,738]}
+REQ ["req-panel","win-days"] ["req-panel-x<Close>","req-panel-num<>","req-panel-days<These days>","req-panel-run<From 20 Jul on>","req-panel-clear<Clear>x","req-panel-apply<Apply>x"]
+[PASS] E05 D2 Required over Calendar :: {"size":[488,158],"first":25,"second":0,"other":[],"mid":[676,807]}
+[PASS] E05 D1 older pressed Esc1 :: gone ["win-days"] came [] left ["select-sheet"] keys body undo same store same
+[FAIL] E05 D1 older pressed Esc2 :: gone [] came [] left ["select-sheet"] keys body undo same store same
+[RECORD] E05 D2 Required Esc1 :: gone ["req-panel"] came [] left ["win-days"] keys body undo same store same
+!! SCRIPT Error: Retry the whole walk with a higher WALK_BROWSERS or split the group.
+    at enter (home/user/Raptor/raptor-port/scripts/pc-places.mjs:794:13)
+    at async bookWalk (home/user/Raptor/raptor-port/scripts/pc-places.mjs:942:16)
+    at async engine.<computed> [as launch] (home/user/Raptor/raptor-port/scripts/pc-browser.mjs:53:53)
+    at async world (tmp/w2/lib.mjs:17:13)
+    at async lw (tmp/w2/lib.mjs:103:61)
+    at async P1 (tmp/w2/e05.mjs:46:1
+{"size":[410,350],"first":25,"second":0,"other":[],"mid":[705,625]}
+[RECORD] E05 D2 Required Esc2 :: gone ["win-days"] came [] left [] keys body undo same store same
+{"size":[293,514],"first":25,"second":0,"other":[],"mid":[984,607]}
+[PASS] E05 D4 older Esc1 :: gone ["win-days"] came [] left ["grades-sheet"] keys grade-grip-sp in grades-sheet undo same store same
+[RECORD] E05 D2 Required Esc3 :: gone [] came [] left [] keys body undo same store same
+[PASS] E05 D4 older Esc2 :: gone ["grades-sheet"] came [] left [] keys bal-grades in page undo same store same
+[PASS] E05 D3 older pressed Esc1 :: gone ["win-days"] came [] left ["person-window"] keys person-window in person-window undo same store same
+[PASS] E05 D3 older pressed Esc2 :: gone ["person-window"] came [] left [] keys person-bane in page undo same store same
+
+===== E05b v1 2026-12-22T22:32:46.734Z
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+[PASS] E05 B4 Calendar opened over Selected days :: {"size":[464,108],"first":25,"second":0,"other":[],"mid":[761,644]}
+B3 pressed title body {"size":[488,296],"first":25,"second":0,"other":[],"mid":[676,738]}
+B1 pressed title body {"size":[488,296],"first":25,"second":0,"other":[],"mid":[676,738]}
+B2 pressed body win-days in win-days {"size":[488,296],"first":25,"second":0,"other":[],"mid":[676,738]}
+[PASS] E05 B4 Esc1 :: gone ["win-days"] came [] left ["select-sheet"] keys body undo same store same
+[PASS] E05 B3 Esc1 :: gone ["win-days"] came [] left ["select-sheet"] keys body undo same store same
+[PASS] E05 B1 Esc1 :: gone ["win-days"] came [] left ["select-sheet"] keys body undo same store same
+inert? {"ae":"BODY","hasFocus":true}
+[PASS] E05 B2 Esc1 :: gone ["win-days"] came [] left ["select-sheet"] keys body undo same store same
+inert? {"ae":"BODY","hasFocus":true}
+[PASS] E05 B4 Esc2 :: gone ["select-sheet"] came [] left [] keys body undo same store same
+[RECORD] E05 B4 Esc3 (extra) :: gone [] came [] left [] keys body undo same store same
+chromium 159.0.8154.112
+[FAIL] E05 B1 Esc2 :: gone [] came [] left ["select-sheet"] keys body undo same store same
+[PASS] E05 B2 Esc2 :: gone ["select-sheet"] came [] left [] keys body undo same store same
+inert? {"ae":"BODY","hasFocus":true}
+[RECORD] E05 B2 Esc3 (extra) :: gone [] came [] left [] keys body undo same store same
+[RECORD] E05 B1 Esc3 (extra) :: gone ["select-sheet"] came [] left [] keys body undo same store same
+webkit 26.5
+[FAIL] E05 B3 Esc2 :: gone [] came [] left ["select-sheet"] keys body undo same store same
+  signed in ad
+[RECORD] E05 B3 Esc3 (extra) :: gone ["select-sheet"] came [] left [] keys body undo same store same
+  signed in ad
+{"x":432.5,"y":590,"w":560,"h":296,"on":true,"top":"select-sheet","dis":false,"words":"Ranger20–21 Jul · 2 daysAuto-approve✕No manning row is amber"}
+["select-sheet","win-days"] {"size":[464,108],"first":0,"second":25,"other":[],"mid":[761,644]}
+P cal {"x":6,"y":54,"w":390,"h":814,"on":true,"top":"days-step-2026-07-16","dis":false,"words":"⠿Calendaradmins only✕MonthHolidays‹July 2026›TodayTap a date"} ["win-days"]
+[FAIL] E05 B5 Esc1 :: gone ["win-days"] came [] left ["select-sheet"] keys body undo same store same
+after x []
+[FAIL] E05 B5 Esc2 :: gone ["select-sheet"] came [] left [] keys body undo same store same
+["bid-picker"] ["bid-approve-tick<Auto-approve>","bid-cancel<Cancel>","decide-approve<Approve>","decide-refuse<Refuse>","decide-shift<⇄Move>","bid-clear<Delete>","bid-remarks<Remarks>","bid-till<on>","<Document>","portion-full<Whole day>","portion-am<AM>","portion-pm<PM>","scope-all<All 2 days, 20 to 21 Jul>","scope-day<Only Mon 20 Jul>","bid-LL<LL10.5>","bid-OL<OL10.5>","bid-OIL<OIL−2>","bid-CCL<CCL0>","bid-FCL<FCL3>","bid-PL<PL−0.5>","bid-EL<EL2>","bid-CL<CL−2>","bid-file-CSE<CSE>","bid-file-OD<OD>","bid-oil<Grant OIL>","bid-more<More>"]
+gear tapped, day window up []
+[]
+missing [data-testid="win-days"]
+  press: NOT DRAWN [data-testid="win-days-x"]
+after x []
+end 2026-12-22T22:33:23.626Z
+
+===== E05c v1 2026-12-22T22:33:57.535Z
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+C2-body under the pointer dl-row dl-calm | No manning row is am | in sheet true
+C1-title under the pointer who | Ranger | in sheet true
+[FAIL] E05 C4 pressed person comes in front :: {"size":[293,514],"first":0,"second":25,"other":[],"mid":[984,607]}
+[FAIL] E05 C2-body pressed Selected days comes in front :: {"size":[464,108],"first":0,"second":25,"other":[],"mid":[761,644]}
+[FAIL] E05 C1-title pressed Selected days comes in front :: {"size":[464,108],"first":0,"second":25,"other":[],"mid":[761,644]}
+[FAIL] E05 C4 Esc1 :: gone ["win-days"] came [] left ["person-window"] keys body undo same store same
+{"size":[488,296],"first":25,"second":0,"other":[],"mid":[676,738]}
+[FAIL] E05 C2-body Esc1 :: gone ["win-days"] came [] left ["select-sheet"] keys body undo same store same
+[FAIL] E05 C1-title Esc1 :: gone ["win-days"] came [] left ["select-sheet"] keys body undo same store same
+[FAIL] E05 C4 Esc2 :: gone ["person-window"] came [] left [] keys person-bane in page undo same store same
+chromium 159.0.8154.112
+[PASS] E05 C3 Esc1 :: gone ["win-days"] came [] left ["select-sheet"] keys body undo same store same
+[FAIL] E05 C2-body Esc2 :: gone ["select-sheet"] came [] left [] keys body undo same store same
+[FAIL] E05 C1-title Esc2 :: gone ["select-sheet"] came [] left [] keys body undo same store same
+!! SCRIPT Error: Retry the whole walk with a higher WALK_BROWSERS or split the group.
+    at enter (home/user/Raptor/raptor-port/scripts/pc-places.mjs:794:13)
+    at async bookWalk (home/user/Raptor/raptor-port/scripts/pc-places.mjs:942:16)
+    at async engine.<computed> [as launch] (home/user/Raptor/raptor-port/scripts/pc-browser.mjs:53:53)
+    at async world (tmp/w2/lib.mjs:17:13)
+    at async lw (tmp/w2/lib.mjs:103:61)
+    at async P2 (tmp/w2/e05c.mjs:26:
+[PASS] E05 C3 Esc2 :: gone ["select-sheet"] came [] left [] keys body undo same store same
+  signed in ad
+[RECORD] E05 C3 Esc3 (extra) :: gone [] came [] left [] keys body undo same store same
+["select-sheet"]
+[PASS] E05 C5 Esc after the ✕ :: gone ["select-sheet"] came [] left [] keys body undo same store same
+[RECORD] E05 C5 Esc2 extra :: gone [] came [] left [] keys body undo same store same
+
+===== E05d v1 2026-12-22T22:34:43.703Z
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+[PASS] E05 x60-held90 Esc1 :: gone ["win-days"] came [] left ["select-sheet"] keys body undo same store same
+[PASS] E05 x60-held90-b Esc1 :: gone ["win-days"] came [] left ["select-sheet"] keys body undo same store same
+[PASS] E05 x120-instant Esc1 :: gone ["win-days"] came [] left ["select-sheet"] keys body undo same store same
+[PASS] E05 x60-instant Esc1 :: gone ["win-days"] came [] left ["select-sheet"] keys body undo same store same
+[FAIL] E05 x60-held90 Esc2 :: gone [] came [] left ["select-sheet"] keys body undo same store same
+[FAIL] E05 x60-held90-b Esc2 :: gone [] came [] left ["select-sheet"] keys body undo same store same
+[PASS] E05 x120-instant Esc2 :: gone ["select-sheet"] came [] left [] keys body undo same store same
+[FAIL] E05 x60-instant Esc2 :: gone [] came [] left ["select-sheet"] keys body undo same store same
+[RECORD] E05 x60-held90 Esc3 (extra) :: gone ["select-sheet"] came [] left [] keys body undo same store same
+webkit 26.5
+[RECORD] E05 x60-held90-b Esc3 (extra) :: gone ["select-sheet"] came [] left [] keys body undo same store same
+[RECORD] E05 x120-instant Esc3 (extra) :: gone [] came [] left [] keys body undo same store same
+[RECORD] E05 x60-instant Esc3 (extra) :: gone ["select-sheet"] came [] left [] keys body undo same store same
+  signed in ad
+  press: COVERED/OFF [data-testid="person-bane"] on top: offscreen
+[] {"x":346,"y":53,"w":44,"h":44,"on":true,"top":"settings-open","dis":false,"words":""}
+  press: NOT DRAWN [data-testid="pw-close"]
+[]
+  press: NOT DRAWN [data-testid="span-range"]
+["bid-picker"] ["bid-approve-tick<Auto-approve>","bid-cancel<Cancel>","decide-approve<Approve>","decide-refuse<Refuse>","decide-shift<⇄Move>","bid-clear<Delete>","bid-remarks<Remarks>","bid-till<on>","<Document>","portion-full<Whole day>","portion-am<AM>","portion-pm<PM>","scope-all<All 2 days, 20 to 21 Jul>","scope-day<Only Mon 20 Jul>","bid-LL<LL10.5>","bid-OL<OL10.5>","bid-OIL<OIL−2>","bid-CCL<CCL0>","bid-FCL<FCL3>","bid-PL<PL−0.5>","bid-EL<EL2>","bid-CL<CL−2>","bid-file-CSE<CSE>","bid-file-OD<OD>","bid-oil<Grant OIL>","bid-more<More>"]
+gear {"x":346,"y":53,"w":44,"h":44,"on":true,"top":"settings-open","dis":false,"words":""}
+1st tap []
+2nd tap ["settings-sheet"]
+["win-days"]
+[]
+end 2026-12-22T22:35:17.513Z
+
+===== E05e v1 2026-12-22T22:35:46.892Z
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+  signed in ad
+chooser true
+["req-panel","win-days"] {"x":432.5,"y":728,"w":560,"h":158,"on":true,"top":"req-panel-count","dis":false,"words":"Required P20 Jul 26 – 21 Jul 26 · 2 days✕Numberone number fo"}
+["select-sheet"] ["sel-remarks<Remarks>","sel-till<on>","<note.pdf>","<Remove note.pdf>","<Add>","sel-portion-full<Whole day>"] {"undo":"off:Undo","redo":"off:Redo"}
+[PASS] E05 Calendar opened over Required :: {"size":[560,158],"first":25,"second":0,"other":[],"mid":[713,807]}
+[FAIL] E05 AM pressed in Selected days brings it in front :: {"size":[464,108],"first":0,"second":25,"other":[],"mid":[761,644]}
+[] {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+[PASS] E05 req other Esc1 :: gone ["win-days"] came [] left ["req-panel"] keys body undo same store same
+[FAIL] E05 ctl Esc1 :: gone ["win-days"] came [] left ["select-sheet"] keys sel-portion-am in select-sheet undo same store same
+["select-sheet"]
+[PASS] E05 req other Esc2 :: gone ["req-panel"] came [] left [] keys body undo same store same
+["bid-picker"] ["bid-approve-tick<Auto-approve>","bid-cancel<Cancel>","decide-approve<Approve>","decide-refuse<Refuse>","decide-shift<⇄Move>","bid-clear<Delete>","bid-remarks<Remarks>","bid-till<on>","<note.pdf>","<Remove note.pdf>","<Add>","portion-full<Whole day>","portion-am<AM>","portion-pm<PM>","scope-all<All 2 days, 20 to 21 Jul>","scope-day<Only Mon 20 Jul>","bid-LL<LL10.5>","bid-OL<OL10.5>","bid-OIL<OIL−2>","bid-CCL<CCL0>","bid-FCL<FCL3>","bid-PL<PL−0.5>","bid-EL<EL2>","bid-CL<CL−2>","bid-file-CSE<CSE>","bid-file-OD<OD>","bid-oil<Grant OIL>","bid-more<More>"]
+["bid-picker","docViewPop"] ["docViewClose<Close>","docViewDone<Close>"]
+[FAIL] E05 pressed Required comes in front :: {"size":[560,158],"first":0,"second":25,"other":[],"mid":[713,807]}
+[FAIL] E05 req pressed Esc1 :: gone ["win-days"] came [] left ["req-panel"] keys body undo same store same
+[FAIL] E05 req pressed Esc2 :: gone ["req-panel"] came [] left [] keys body undo same store same
+end 2026-12-22T22:36:10.620Z
+
+===== E06 v1 2026-12-22T22:36:47.573Z
+
+===== E30 v1 2026-12-22T22:36:47.666Z
+webkit 26.5
+chromium 159.0.8154.112
+webkit 26.5
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in us
+  signed in ad
+  signed in us
+  signed in ad
+  signed in ad
+  signed in ad
+  press: NOT DRAWN /note\.pdf$/ in [data-testid="bid-picker"]
+["bid-picker"]
+  press: NOT DRAWN /note\.pdf$/ in [data-testid="bid-picker"]
+[FAIL] E06 D viewer Escape :: gone ["bid-picker"] came [] left [] keys body UNDO CHANGED {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"} STORE CHANGED 3
+null
+  press: NOT DRAWN /note\.pdf$/ in [data-testid="bid-picker"]
+["bid-picker"]
+  press: NOT DRAWN /note\.pdf$/ in [data-testid="bid-picker"]
+  press: NOT DRAWN #docViewDone
+[PASS] E30 P viewer over bid, Close :: ["bid-picker"]
+  press: NOT DRAWN /note\.pdf$/ in [data-testid="bid-picker"]
+null
+!! SCRIPT TypeError: Cannot read properties of null (reading 'y')
+    at tmp/w2/e30.mjs:34:370
+    at async P1 (tmp/w2/e30.mjs:34:556)
+    at async run (tmp/w2/lib.mjs:105:38)
+    at async w (tmp/w2/lib.mjs:100:108)
+    at async Promise.all (index 3)
+    at async Module.jobs (tmp/w2/lib.mjs:101:3)
+    at async tmp/w2/e30.mjs:40:1
+surround [] null
+["bid-picker"] ["bid-cancel<Cancel>","decide-shift<⇄Move>","bid-clear<Delete>","bid-remarks<Remarks>","bid-till<on>","<document>","<Remove document>","<Add>"]
+typed Trip north
+  press: NOT DRAWN /note\.pdf$/ in [data-testid="bid-picker"]
+  press: NOT DRAWN #docViewDone
+[FAIL] E06 P viewer closed by Close :: ["bid-picker"] -> ["bid-picker"] words Trip north
+  press: NOT DRAWN /note\.pdf$/ in [data-testid="bid-picker"]
+  press: NOT DRAWN #docViewClose
+[FAIL] E06 P viewer closed by cross :: ["bid-picker"] -> ["bid-picker"] words Trip north
+  press: NOT DRAWN /note\.pdf$/ in [data-testid="bid-picker"]
+viewer box null
+!! SCRIPT TypeError: Cannot read properties of null (reading 'y')
+    at P1.ways (tmp/w2/e06.mjs:11:246)
+    at async P1 (tmp/w2/e06.mjs:12:99)
+    at async run (tmp/w2/lib.mjs:105:38)
+    at async w (tmp/w2/lib.mjs:100:108)
+    at async Promise.all (index 0)
+    at async Module.jobs (tmp/w2/lib.mjs:101:3)
+    at async tmp/w2/e06.mjs:28:1
+end 2026-12-22T22:37:07.825Z
+["bid-picker","person-window"]
+1st press on his window ["person-window"] focus body
+["settings-sheet","win-days"]
+  Calendar button days-next on top: sheet-scrim false
+2nd ["person-window"] pw-year in person-window store 0
+["bid-picker","win-days"] {"size":[453,351],"first":25,"second":0,"other":[],"mid":[766,711]}
+  Calendar button days-next on top: bid-placed-line false
+settings ["person-window","settings-sheet"]
+[PASS] E30 D Settings over Calendar :: up ["settings-sheet","win-days"] 1st press took ["settings-sheet"] month July 2026 -> July 2026 | 2nd press ["win-days"] month August 2026 store 0 undo same
+settings 1st press on his window title ["person-window"]
+[FAIL] E30 D bid over Calendar :: up ["bid-picker","win-days"] 1st press took [] month July 2026 -> July 2026 | 2nd press ["bid-picker","win-days"] month July 2026 store 0 undo same
+open-dates ["open-dates","person-window"]
+  press: COVERED/OFF [data-testid="cell-bane-2026-07-20"] on top: sheet-scrim
+  press: NOT DRAWN /note\.pdf$/ in [data-testid="bid-picker"]
+["bid-picker","win-days"]
+  press: NOT DRAWN #docViewDone
+Close ["bid-picker","win-days"]
+  press: NOT DRAWN /note\.pdf$/ in [data-testid="bid-picker"]
+!! SCRIPT TypeError: Cannot read properties of null (reading 'x')
+    at D1 (tmp/w2/e30.mjs:20:327)
+    at async run (tmp/w2/lib.mjs:105:38)
+    at async w (tmp/w2/lib.mjs:100:108)
+    at async Promise.all (index 0)
+    at async Module.jobs (tmp/w2/lib.mjs:101:3)
+    at async tmp/w2/e30.mjs:40:1
+["events-sheet","win-days"] {"size":[748,309],"first":25,"second":0,"other":[],"mid":[526,732]}
+  Calendar button days-next on top: sheet-scrim false
+open-dates 1st press on his window title ["person-window"]
+[PASS] E30 D Events over Calendar :: up ["events-sheet","win-days"] 1st press took ["events-sheet"] month August 2026 -> August 2026 | 2nd press ["win-days"] month September 2026 store 0 undo same
+["open-dates","win-days"]
+  Calendar button days-next on top: sheet-scrim false
+[PASS] E30 D Open for bidding over Calendar :: up ["open-dates","win-days"] 1st press took ["open-dates"] month September 2026 -> September 2026 | 2nd press ["win-days"] month October 2026 store 0 undo same
+["oil-sheet","win-days"]
+  Calendar button days-next on top: oil-entry-slipway-open:slipway false
+[FAIL] E30 D OIL tracker over Calendar :: up ["oil-sheet","win-days"] 1st press took [] month October 2026 -> October 2026 | 2nd press ["oil-sheet","win-days"] month October 2026 store 0 undo same
+end 2026-12-22T22:37:26.041Z
+
+===== E06 v1 2026-12-22T22:38:16.643Z
+
+===== E30 v1 2026-12-22T22:38:16.728Z
+webkit 26.5
+webkit 26.5
+chromium 159.0.8154.112
+webkit 26.5
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in us
+  signed in ad
+  attached ["<note.pdf>","<Remove note.pdf>","<Add>"] {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+  signed in us
+  attached ["<note.pdf>","<Remove note.pdf>","<Add>"] {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+[PASS] E30 P viewer over bid, Close :: ["bid-picker","docViewPop"] ["bid-picker"]
+  attached ["<note.pdf>","<Remove note.pdf>","<Add>"] {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+["bid-picker","docViewPop"] Ranger · LL · Jul 20 → Jul 21 ✕ local leave — Trip north Close
+My leave ["person-window"]
+[PASS] E30 P viewer over bid, cross :: ["bid-picker","docViewPop"] ["bid-picker"]
+  attached ["<note.pdf>","<Remove note.pdf>","<Add>"] {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+bell ["person-window","bell-list"] {"size":[382,89],"first":25,"second":0,"other":[],"mid":[201,101]}
+lines ["Leave War14 Jul – 31 Jul Bidding open · Saber now"]
+["oil-sheet","win-days"] {"x":8,"y":8,"w":1409,"h":884,"on":true,"top":"oil-row-mamba","dis":false,"words":"OIL TRACKERone row per person · the oldest credit is used fi"} {"x":529,"y":96,"w":880,"h":602,"on":false,"top":"oil-row-stiff","dis":false,"words":"⠿Calendaradmins only✕MonthHolidays‹July 2026›TodayClick D, N"}
+[NOT DONE] E30 D OIL tracker over Calendar (unmoved) :: no Calendar control shows beside the window {"x":8,"y":8,"w":1409,"h":884,"on":true,"top":"oil-row-mamba","dis":false,"words":"OIL TRACKERone row per person · the oldest credit is used fi"} {"x":529,"y":96,"w":880,"h":602,"on":false,"top":"oil-row-stiff","dis":false,"words":"⠿Calendaradmins only✕MonthHolidays‹July 2026›TodayClick D, N"}
+[PASS] E06 D viewer Escape :: gone ["docViewPop"] came [] left ["bid-picker"] keys note.pdf in bid-picker undo same store same
+Trip north
+{"x":22,"y":132.046875,"w":358,"h":658.90625,"on":true,"top":"docview-frame","dis":false,"words":"Ranger · LL · Jul 20 → Jul 21✕local leave — TripClose"}
+  pressing the Calendar ["days-next",255,563,"sheet-scrim"]
+[]
+[PASS] E30 P viewer over bid, surround :: ["bid-picker","docViewPop"] ["bid-picker"]
+surround ["bid-picker"] Trip north
+after the line ["person-window"] leavewar
+  press: COVERED/OFF [data-testid="cell-bane-2026-07-20"] on top: days-grid
+["win-days"] missing [data-testid="bid-picker"]
+[NOT DONE] E30 D bid over Calendar :: no Calendar control shows beside the window null {"x":560,"y":200,"w":880,"h":602,"on":true,"top":"days-cell-2026-07-09","dis":false,"words":"⠿Calendaradmins only✕MonthHolidays‹July 2026›TodayClick D, N"}
+  press: COVERED/OFF [data-testid="cell-bane-2026-07-20"] on top: days-grid
+  press: NOT DRAWN /^(note\.pdf|document)$/ in [data-testid="bid-picker"]
+["win-days"] null
+  press: NOT DRAWN /^(note\.pdf|document)$/ in [data-testid="bid-picker"]
+  press: NOT DRAWN #docViewDone
+[PASS] E30 D Settings over Calendar :: up ["settings-sheet","win-days"] 1st press took ["settings-sheet"] Calendar as it was | 2nd press ["win-days"] worked it store 0 undo same
+[FAIL] E30 D viewer over bid over Calendar, Close :: ["win-days"]
+  press: NOT DRAWN /^(note\.pdf|document)$/ in [data-testid="bid-picker"]
+  press: NOT DRAWN #docViewClose
+[FAIL] E30 D viewer over bid over Calendar, cross :: ["win-days"]
+  press: NOT DRAWN /^(note\.pdf|document)$/ in [data-testid="bid-picker"]
+[FAIL] E30 D viewer over bid over Calendar, surround :: ["win-days"]
+store changed 0 marks {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"} {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+{"size":[748,309],"first":25,"second":0,"other":[],"mid":[526,732]}
+  pressing the Calendar ["days-next",255,563,"sheet-scrim"]
+gear {"x":346,"y":53,"w":44,"h":44,"on":false,"top":"win-days-x","dis":false,"words":""} bell {"x":354,"y":8,"w":34,"h":32,"on":true,"top":"[object SVGAnimatedString]","dis":false,"words":""} day {"x":125.140625,"y":522,"w":44.5625,"h":36,"on":true,"top":"days-step-2026-07-22","dis":false,"words":""}
+[PASS] E30 D Events over Calendar :: up ["events-sheet","win-days"] 1st press took ["events-sheet"] Calendar as it was | 2nd press ["win-days"] worked it store 0 undo same
+  pressing the Calendar ["days-next",255,563,"sheet-scrim"]
+[PASS] E30 D Open for bidding over Calendar :: up ["open-dates","win-days"] 1st press took ["open-dates"] Calendar as it was | 2nd press ["win-days"] worked it store 0 undo same
+["oil-sheet","win-days"] {"x":8,"y":8,"w":1409,"h":884,"on":true,"top":"oil-row-mamba","dis":false,"words":"OIL TRACKERone row per person · the oldest credit is used fi"}
+[NOT DONE] E30 D OIL tracker over Calendar :: no Calendar control shows beside the window {"x":8,"y":8,"w":1409,"h":884,"on":true,"top":"oil-row-mamba","dis":false,"words":"OIL TRACKERone row per person · the oldest credit is used fi"} {"x":20,"y":430,"w":880,"h":462,"on":false,"top":"oil-row-glass","dis":false,"words":"⠿Calendaradmins only✕MonthHolidays‹October 2026›TodayClick D"}
+person ["person-window"] {"x":10,"y":57,"w":382,"h":760,"on":true,"top":"person-window","dis":false,"words":"Ranger✕BalancesLVE5 takenOfficial balPendingWar bal−4.510.5i"}
+end 2026-12-22T22:39:03.880Z
+!! SCRIPT page.waitForSelector: Timeout 20000ms exceeded.
+Call log:
+[2m  - waiting for locator('#vWeek .day')[22m
+[2m    - waiting for navigation to finish...[22m
+[2m    - navigated to "http://localhost:4610/"[22m
+
+    at Module.signIn (lib.mjs:33:16)
+    at async Module.asRanger (more.mjs:14:57)
+    at async P1 (e06.mjs:8:97)
+    at async run (lib.mjs:105:38)
+    at async w (lib.mjs:100:108)
+    at async Module.jobs (lib.mjs:101:3)
+    at async file:/
+end 2026-12-22T22:39:11.372Z
+
+===== E30b v1 2026-12-22T22:39:37.214Z
+webkit 26.5
+webkit 26.5
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  press: COVERED/OFF [data-testid="person-bane"] on top: offscreen
+a day that shows below his window {"x":130,"y":835,"id":"cell-fantom-2026-07-02"}
+  attached ["<note.pdf>","<Remove note.pdf>","<Add>"] {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+["bid-picker"] missing [data-testid="person-window"]
+his window null the bid window {"x":12,"y":601,"w":378,"h":259,"on":true,"top":"portion-pm","dis":false,"words":"DieselThu 2 JulAuto-approve✕No manning row turns amber or re"}
+!! SCRIPT TypeError: Cannot read properties of null (reading 'y')
+    at P1 (tmp/w2/e30b.mjs:16:287)
+    at async run (tmp/w2/lib.mjs:105:38)
+    at async w (tmp/w2/lib.mjs:100:108)
+    at async Promise.all (index 1)
+    at async Module.jobs (tmp/w2/lib.mjs:101:3)
+    at async tmp/w2/e30b.mjs:32:1
+  attached ["<note.pdf>","<Remove note.pdf>","<Add>"] {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+[FAIL] E30 D settings-sheet over a man's window, his OIL figure pressed :: grow-OPSP ["person-window","settings-sheet"] 1st ["person-window","settings-sheet"] 2nd ["person-window","settings-sheet"]
+["bid-picker","win-days"] {"size":[453,351],"first":25,"second":0,"other":[],"mid":[766,711]}
+  pressing the Calendar ["days-tab-holidays",1181,581,"sheet-scrim"]
+[PASS] E30 D bid over Calendar :: up ["bid-picker","win-days"] 1st press took ["bid-picker"] Calendar as it was | 2nd press ["win-days"] worked it store 0 undo same
+[PASS] E30 D open-dates over a man's window, his OIL figure pressed :: sheet-scrim ["open-dates","person-window"] 1st ["person-window"] 2nd ["oil-sheet"]
+["bid-picker","docViewPop","win-days"] Ranger · LL · Jul 20 → Jul 21 ✕ local leave — Trip Close
+[PASS] E30 D viewer over bid over Calendar, Close :: ["bid-picker","docViewPop","win-days"] -> ["bid-picker","win-days"]
+[PASS] E30 D viewer over bid over Calendar, cross :: ["bid-picker","docViewPop","win-days"] -> ["bid-picker","win-days"]
+[PASS] E30 D viewer over bid over Calendar, surround on the Calendar :: ["bid-picker","docViewPop","win-days"] -> ["bid-picker","win-days"]
+store changed 0 marks {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"} {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+[PASS] E30 D events-sheet over a man's window, his OIL figure pressed :: sheet-scrim ["person-window","events-sheet"] 1st ["person-window"] 2nd ["oil-sheet"]
+[FAIL] E30 D oil-sheet over a man's window, his OIL figure pressed :: oil-row-nact ["person-window","oil-sheet"] 1st ["person-window","oil-sheet"] 2nd ["person-window","oil-sheet"]
+store 0
+!! SCRIPT page.waitForSelector: Timeout 20000ms exceeded.
+Call log:
+[2m  - waiting for locator('#vWeek .day')[22m
+[2m    - waiting for "http://localhost:4610/" navigation to finish...[22m
+[2m    - navigated to "http://localhost:4610/"[22m
+
+    at Module.signIn (lib.mjs:33:16)
+    at async E06P (e30b.mjs:24:138)
+    at async run (lib.mjs:105:38)
+    at async w (lib.mjs:100:108)
+    at async Module.jobs (lib.mjs:101:3)
+    at async tmp/w2/e30b.mjs:32:1
+end 2026-12-22T22:40:19.241Z
+
+===== HANG v1 2026-12-22T22:40:29.733Z
+webkit 26.5
+webkit 26.5
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+  signed in ad
+  attached ["<note.pdf>","<Remove note.pdf>","<Add>"] {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+P-nofile-out {"rs":"complete","login":true,"u":"","day":0,"txt":"TALON TRAINING · AVAILABILITY LEAVE & OPS NEXUS USERNAME PASSWORD Sign in build 29JUL·B55"}
+  attached ["<note.pdf>","<Remove note.pdf>","<Add>"] {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+D-file-out {"rs":"complete","login":true,"u":"","day":0,"txt":"TALON TRAINING · AVAILABILITY LEAVE & OPS NEXUS USERNAME PASSWORD Sign in build 29JUL·B55"}
+P-nofile-after1500 {"rs":"complete","login":false,"day":7,"txt":"142 TALON Sync · slow ⋯ LEGEND — COLOURS & FLAGS Monday Jul 13 · Today DRAFT 4 X 4 i ⚠ 17 issues · 6 warnings ▼ COMMON PROGRAMME EP: ENGINE FIRE ON TAKE OFF ORD"}
+D-file-after1500 {"rs":"complete","login":false,"day":14,"txt":"142 TALON View-only Sched Inputs Quals Logic Leave War Tracker Help Sync · slow Insights Logout RANGER · MEMBER Jul 06 Jul 13 Jul 20 Jul 27 CAT TYPE QUALS LEGEN"}
+P-file-out {"rs":"complete","login":true,"u":"","day":0,"txt":"TALON TRAINING · AVAILABILITY LEAVE & OPS NEXUS USERNAME PASSWORD Sign in build 29JUL·B55 Couldn't save that document: it may be gone after a reload. Keep your "}
+P-file-after1500 {"rs":"complete","login":true,"u":"","day":0,"txt":"TALON TRAINING · AVAILABILITY LEAVE & OPS NEXUS USERNAME PASSWORD Sign in build 29JUL·B55"}
+P-nofile-after4000 {"rs":"complete","login":false,"day":7,"txt":"142 TALON Sync · slow ⋯ LEGEND — COLOURS & FLAGS Monday Jul 13 · Today DRAFT 4 X 4 i ⚠ 17 issues · 6 warnings ▼ COMMON PROGRAMME EP: ENGINE FIRE ON TAKE OFF ORD"}
+D-file-after4000 {"rs":"complete","login":false,"day":14,"txt":"142 TALON View-only Sched Inputs Quals Logic Leave War Tracker Help Sync · slow Insights Logout RANGER · MEMBER Jul 06 Jul 13 Jul 20 Jul 27 CAT TYPE QUALS LEGEN"}
+P-file-after4000 {"rs":"complete","login":true,"u":"","day":0,"txt":"TALON TRAINING · AVAILABILITY LEAVE & OPS NEXUS USERNAME PASSWORD Sign in build 29JUL·B55"}
+P-file-pressed-again {"rs":"complete","login":true,"u":"","day":0,"txt":"TALON TRAINING · AVAILABILITY LEAVE & OPS NEXUS USERNAME PASSWORD Incorrect username or password. Sign in build 29JUL·B55"}
+end 2026-12-22T22:40:56.627Z
+
+===== p3 v1 2026-12-22T22:41:31.147Z
+
+===== E06b v1 2026-12-22T22:41:31.153Z
+webkit 26.5
+webkit 26.5
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+Piston ["win-inputsday"]
+avail [] body
+unrelated LL {"undo":"on:Undo — placing and approving leave","redo":"off:Redo"} saved "remarks":"Trip" ; "remarks":"Trip"
+  attached ["<note.pdf>","<Remove note.pdf>","<Add>"] {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+availname ["counter-form"] fly-name-avail-p in page
+Trip
+Blade ["win-inputsday"]
+req [] fly-edit-input in page
+[]
+  attached ["<note.pdf>","<Remove note.pdf>","<Add>"] {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+[PASS] E14 Escape inside Remarks :: [] saved "remarks":"Family" ; "remarks":"Family" {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"} body
+evcell ["event-sheet"] event-text in event-sheet
+["event-sheet"]
+after one Undo "remarks":"Trip" ; "remarks":"Trip" LL {"undo":"on:Undo — placing and approving leave","redo":"on:Redo — a leave request’s remarks or documents"}
+manning ["manning-sheet"] manning-info-ip in page
+after Redo "remarks":"Family" ; "remarks":"Family" LL {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+[]
+[]
+["head-2026-07-20","count-sets-2026-07-20","count-ip-2026-07-20","count-iwso-2026-07-20","count-opsp-2026-07-20","count-opsw-2026-07-20","count-sxo-2026-07-20","req-p-2026-07-20","req-w-2026-07-20","avail-p-2026-07-20","avail-w-2026-07-20","event-0-2026-07-20","event-1-2026-07-20"]
+  signed in us
+a day that shows below his window ["person-window"] {"x":130,"y":822,"id":"cell-casper-2026-01-02"}
+reopened Family true
+["appr-elsewhere<+2 pending in JAN - DEC 27 ›>","appr-new<New 1>","appr-all<All>","appr-m-2026-01<Jan>","appr-m-2026-02<Feb>","appr-m-2026-03<Mar>","appr-m-2026-04<Apr>","appr-m-2026-05<May>","appr-m-2026-06<Jun>","appr-m-2026-07<Jul>","appr-m-2026-08<Aug>","appr-m-2026-09<Sep>","appr-m-2026-10<Oct>","appr-m-2026-11<Nov>"]
+  signed in us
+["bid-picker","person-window"] {"size":[378,216],"first":25,"second":0,"other":[],"mid":[201,709]}
+his ✕ {"x":360.09375,"y":78,"w":18.90625,"h":17,"on":true,"top":"pw-close","dis":false,"words":"✕"}
+["appr-dates"] ["appr-elsewhere<+2 pending in JAN - DEC 27 ›>","appr-new<New 1>","appr-all<All>","appr-m-2026-01<Jan>","appr-m-2026-02<Feb>","appr-m-2026-03<Mar>","appr-m-2026-04<Apr>","appr-m-2026-05<May>","appr-m-2026-06<Jun>","appr-m-2026-07<Jul>","appr-m-2026-08<Aug>","appr-m-2026-09<Sep>","appr-m-2026-10<Oct>","appr-m-2026-11<Nov>"]
+till false
+["event-edit-types<Edit presets>","event-cancel<Cancel>","event-quick-0<PH>","event-quick-1<Off day>","event-quick-2<No Leave>","event-quick-3<SC>","event-other<Other…>","event-text<PH>","event-short<PH>","event-mode-merge<One merged bar>","event-mode-repeat<Repeat each day>","event-title<July 2026 — choose the month a>","event-today<Go to today>","event-prev<Previous month>","event-next<Next month>","event-apply<Save>"] ["event-sheet"]
+NEW EVENT 29 Jul 26 Edit presets ✕ PRESETS PH Off day No Leave SC Other… Public holiday · work on it earns OIL NAME ON GRID One merged bar Repeat each day July 2026 › 14 ‹ › MON TUE WED THU FRI SAT SUN 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 29 Jul 26 Save
+1st Escape [] null
+[PASS] E30 P bid over a man's window: his ✕ tapped twice :: ["person-window"] [] store 0
+Escape on the card [] null null body
+  press: NOT DRAWN [data-testid="sel-cancel"]
+✕ [] null
+  press: NOT DRAWN [data-testid="discard-go"]
+Discard [] saved "remarks":"Beach" ; "remarks":"Beach" {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+["events-sheet","win-oilday"] win-oilday in win-oilday [] null {"undo":"on:Undo — the event “PH” on 29 Jul","redo":"off:Redo"}
+["leavewar/u149@war:y2026 {\"id\":\"y2026\",\"name\":\"JAN - DEC 26\",\"start\":\"2026-01-01\",\"end\":\"2026-12-31\",\"open\":[{\"from\":\"2026-01-01\",\"to\":\"2026-03-31\"}],\"lastClosed\":null,\"days\":[{\"date\":\"2026-01-01\",\"events\":[\"PH\",\"\"],\"blocked\":false,\"blockedReason\":\"\",\"ph\":true},{\"date\":\"2026-01-02\",\"e","notices/nmrjy2d022bdr {\"id\":\"nmrjy2d022bdr\",\"to\":\"pump\",\"by\":\"stiff\",\"at\":1783990807634,\"iid\":\"imrjy2cy9shjlvh\",\"name\":\"Duty\",\"day\":\"2026-07-29\",\"what\":[{\"k\":\"in\"}],\"u\":\"u142\"}","notices/nmrjy2p5v5ojt {\"id\":\"nmrjy2p5v5ojt\",\"to\":\"stiff\",\"by\":\"stiff\",\"at\":1783990823395,\"iid\":\"\",\"name\":\"\",\"day\":\"2026-07-29\",\"what\":[{\"k\":\"oilhol\",\"a\":\"2026-07-29\",\"b\":\"2026-07-29\",\"u\":\"u142\"}],\"u\":\"u142\"}","settings/elog:mrjy27qd8eso.000001 {\"t\":1783990807665,\"who\":\"Saber\",\"pid\":\"stiff\",\"di\":null,\"date\":\"2026-07-29\",\"key\":\"\",\"lbl\":\"Piston · Duty added · 29 Jul\",\"from\":\"\",\"to\":\"\",\"iid\":\"imrjy2cy9shjlvh\",\"itype\":\"Duty\",\"sect\":\"abs\",\"sub\":\"pump\",\"u\":\"u142\",\"lineId\":\"mrjy27qd8eso.000001\",\"step\":\"mrjy","leavewar/u142@war:y2026 {\"id\":\"y2026\",\"name\":\"JAN - DEC 26\",\"start\":\"2026-01-01\",\"end\":\"2026-12-31\",\"open\":[{\"from\":\"2026-01-01\",\"to\":\"2026-03-31\"},{\"from\":\"2026-07-14\",\"to\":\"2026-07-31\"}],\"lastClosed\":null,\"days\":[{\"date\":\"2026-01-01\",\"events\":[\"PH\",\"\"],\"eventKinds\":[],\"blocked\":fal","settings/elog:mrjy27qd8eso.000002 {\"t\":1783990812332,\"who\":\"Saber\",\"pid\":\"stiff\",\"di\":null,\"date\":\"2026-07-29\",\"key\":\"\",\"lbl\":\"Blade · Duty added · 29 Jul\",\"from\":\"\",\"to\":\"\",\"iid\":\"imrjy2gl9jxe0lm\",\"itype\":\"Duty\",\"sect\":\"abs\",\"sub\":\"slash\",\"u\":\"u142\",\"lineId\":\"mrjy27qd8eso.000002\",\"step\":\"mrjy","notices/nmrjy2p5v6ivp {\"id\":\"nmrjy2p5v6ivp\",\"to\":\"prowler\",\"by\":\"stiff\",\"at\":1783990823395,\"iid\":\"\",\"name\":\"\",\"day\":\"2026-07-29\",\"what\":[{\"k\":\"oilhol\",\"a\":\"2026-07-29\",\"b\":\"2026-07-29\",\"u\":\"u142\"}],\"u\":\"u142\"}","notices/nmrjy2gma4ts8 {\"id\":\"nmrjy2gma4ts8\",\"to\":\"slash\",\"by\":\"stiff\",\"at\":1783990812322,\"iid\":\"imrjy2gl9jxe0lm\",\"name\":\"Duty\",\"day\":\"2026-07-29\",\"what\":[{\"k\":\"in\"}],\"u\":\"u142\"}"]
+end 2026-12-22T22:42:00.411Z
+Ranger · LL · Jul 20 → Jul 21 ✕ local leave — Trip north Close
+[PASS] E06 T viewer closed by Close :: ["bid-picker","docViewPop"] -> ["bid-picker"] words Trip north
+[PASS] E14 nothing typed, one Escape :: [] {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+Ranger · LL · Jul 20 → Jul 21 ✕ local leave — Trip north Close
+[PASS] E06 T viewer closed by cross :: ["bid-picker","docViewPop"] -> ["bid-picker"] words Trip north
+Ranger · LL · Jul 20 → Jul 21 ✕ local leave — Trip north No document on file for this entry Close
+after a reload "remarks":"Beach" ; "remarks":"Beach" []
+Ranger · LL · Jul 20 → Jul 21 ✕ local leave — Trip north Close
+{"x":22,"y":133.546875,"w":358,"h":655.90625,"on":true,"top":"docview-frame","dis":false,"words":"Ranger · LL · Jul 20 → Jul 21✕local leave — Trip northClose"}
+[PASS] E06 P viewer closed by Close :: ["bid-picker","docViewPop"] -> ["bid-picker"] words Trip north
+[PASS] E06 T viewer closed by surround :: ["bid-picker","docViewPop"] -> ["bid-picker"] words Trip north
+[] {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+Ranger · LL · Jul 20 → Jul 21 ✕ local leave — Trip north No document on file for this entry Close
+[PASS] E06 P viewer closed by cross :: ["bid-picker","docViewPop"] -> ["bid-picker"] words Trip north
+["legend"] {"x":82,"y":193.125,"w":312,"h":644.796875,"on":true,"top":"legend","dis":false,"words":"What the grid is telling youThe colour: what kindLLLocal lea"}
+a day that shows {"y":860,"on":"legend-scrim"}
+after a tap on the day [] store 0
+Ranger · LL · Jul 20 → Jul 21 ✕ local leave — Trip north No document on file for this entry Close
+{"x":22,"y":355.5,"w":358,"h":212,"on":true,"top":"docview-none","dis":false,"words":"Ranger · LL · Jul 20 → Jul 21✕local leave — Trip northNo doc"}
+the next tap []
+[PASS] E06 P viewer closed by surround :: ["bid-picker","docViewPop"] -> ["bid-picker"] words Trip north
+[] {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+["legend"] {"x":82,"y":193.984375,"w":312,"h":644.796875,"on":true,"top":"legend","dis":false,"words":"What the grid is telling youThe colour: what kindLLLocal lea"}
+a day that shows {"y":860,"on":"legend-scrim"}
+after a tap on the day [] store 0
+the next tap []
+end 2026-12-22T22:42:13.607Z
+
+===== E14b v1 2026-12-22T22:43:06.349Z
+
+===== E10 v1 2026-12-22T22:43:06.352Z
+
+===== E11 v1 2026-12-22T22:43:06.419Z
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+webkit 26.5
+webkit 26.5
+webkit 26.5
+webkit 26.5
+webkit 26.5
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+P: typed then ✕ [] "remarks":"Family" ; "remarks":"Family"
+  signed in ad
+  signed in ad
+  signed in ad
+  press: NOT DRAWN [data-testid="month-JUL"]
+  press: NOT DRAWN [data-testid="month-JUL"]
+  press: NOT DRAWN [data-testid="settings-open"]
+  press: NOT DRAWN /^Events…/
+till saved before "remarks":"Trip" ; "remarks":"Trip" | after the other box "remarks":"Trip" ; "remarks":"Trip" | typed "remarks":"Trip" ; "remarks":"Trip"
+  press: NOT DRAWN [data-testid="month-JUL"]
+  press: NOT DRAWN [data-testid="month-JUL"]
+["sel-approve-tick<Auto-approve>","sel-cancel<Cancel>","sel-approve<Approve>","sel-refuse<Refuse>","sel-move<⇄Move>","sel-delete<Delete>","sel-remarks<Remarks>","sel-till<on>","<Document>","sel-portion-full<Whole day>","sel-portion-am<AM>","sel-portion-pm<PM>","sel-LL<LL10.5>","sel-OL<OL10.5>","sel-OIL<OIL−2>","sel-CCL<CCL0>","sel-FCL<FCL3>","sel-PL<PL−0.5>","sel-EL<EL2>","sel-CL<CL−2>","sel-oil-why<Reason>","sel-oil-given-by<Given by>","sel-oil-pick-ho<HO · 0.5>","sel-oil-pick-fo<FO · 1>","sel-oil-days<Any other amount, in days>","sel-oil-give<Give FO>"]
+AM saved before "remarks":"Trip" ; "remarks":"Trip" | after the other box "remarks":"Trip" ; "remarks":"Trip" | typed "remarks":"Trip" ; "remarks":"Trip"
+  press: NOT DRAWN [data-testid="settings-open"]
+  press: NOT DRAWN /^Events…/
+  press: NOT DRAWN [data-testid="events-add"]
+  press: NOT DRAWN [data-testid="settings-open"]
+  press: NOT DRAWN [data-testid="event-quick-0"]
+  press: NOT DRAWN /^Events…/
+  press: NOT DRAWN [data-testid="event-day-2026-07-29"]
+  press: NOT DRAWN [data-testid="event-apply"]
+  press: NOT DRAWN [data-testid="events-add"]
+  press: NOT DRAWN [data-testid="event-quick-0"]
+  press: NOT DRAWN [data-testid="event-day-2026-07-29"]
+  press: NOT DRAWN [data-testid="event-apply"]
+OIL saved before "remarks":"Trip" ; "remarks":"Trip" | after the other box "remarks":"Trip" ; "remarks":"Trip" | typed "remarks":"Trip" ; "remarks":"Trip"
+till 1st Escape [] null saved "remarks":"Family","till":false ; "remarks":"Family","till":false
+AM 1st Escape [] null saved "remarks":"Family" ; "remarks":"Family"
+P cross [] body missing [data-testid="win-oilday"] [] answers ["no answer","no answer"] {"undo":"off:Undo","redo":"off:Redo"}
+P cross button null
+  press: NOT DRAWN [data-testid="events-add"]
+  press: NOT DRAWN [data-testid="event-quick-0"]
+  press: NOT DRAWN [data-testid="event-day-2026-07-29"]
+  press: NOT DRAWN [data-testid="event-apply"]
+OIL 1st Escape [] null saved "remarks":"Family" ; "remarks":"Family"
+end 2026-12-22T22:43:40.077Z
+["events-sheet"] {"A":true,"B":true,"war":"Alpha Bravo"} ["evedit-0-2026-07-22<Edit Alpha, Wed 22 Jul>","evdel-0-2026-07-22<Delete Alpha, Wed 22 Jul>","evedit-0-2026-07-24<Edit Bravo, Fri 24 Jul>","evdel-0-2026-07-24<Delete Bravo, Fri 24 Jul>"]
+  press: NOT DRAWN [data-testid="win-oilday-x"]
+gear {"x":1361,"y":67,"w":44,"h":44,"on":false,"top":"sheet-scrim","dis":false,"words":""}
+  press: COVERED/OFF [data-testid="settings-open"] on top: sheet-scrim
+P later [] body missing [data-testid="win-oilday"] [] answers ["no answer","no answer"] {"undo":"off:Undo","redo":"off:Redo"}
+["events-sheet","events-undo-note"]
+note Alpha deleted Undo ["events-sheet","events-undo-note"]
+P later button null
+  press: NOT DRAWN /^Later/ in [data-testid="win-oilday"]
+["events-sheet","events-undo-note","win-days"] Alpha deleted Undo
+[FAIL] E10 P cross :: after the 1st tap [] end [] answers ["no answer","no answer"] event null {"undo":"off:Undo","redo":"off:Redo"}
+P noall [] body missing [data-testid="win-oilday"] [] answers ["no answer","no answer"] {"undo":"off:Undo","redo":"off:Redo"}
+P noall button null
+  press: NOT DRAWN /^No to all/ in [data-testid="win-oilday"]
+note Alpha deleted Undo events-undo in page ["events-sheet","events-undo-note"]
+[RECORD] E11 D Calendar over the note, Esc1 :: gone ["events-undo-note"] came [] left ["events-sheet"] keys events-add in events-sheet undo same store same
+events-add in events-sheet
+[FAIL] E10 P later :: after the 1st tap [] end [] answers ["no answer","no answer"] event null {"undo":"off:Undo","redo":"off:Redo"}
+[FAIL] E10 P noall :: after the 1st tap [] end [] answers ["no answer","no answer"] event null {"undo":"off:Undo","redo":"off:Redo"}
+[PASS] E11 D Calendar older, Esc1 :: gone ["events-undo-note"] came [] left ["events-sheet","win-days"] keys events-add in events-sheet undo same store same
+note Bravo deleted Undo {"A":false,"B":false,"war":""}
+[RECORD] E11 D Calendar over the note, Esc2 :: gone ["events-sheet"] came [] left [] keys body undo same store same
+[PASS] E11 D Esc1 (keys in the list) :: gone ["events-undo-note"] came [] left ["events-sheet"] keys events-add in events-sheet undo same store same
+[PASS] E11 D Calendar older, Esc2 :: gone ["events-sheet"] came [] left ["win-days"] keys body undo same store same
+[RECORD] E11 D Calendar over the note, Esc3 :: gone [] came [] left [] keys body undo same store same
+chromium 159.0.8154.112
+[PASS] E11 D Calendar older, Esc3 :: gone ["win-days"] came [] left [] keys body undo same store same
+chromium 159.0.8154.112
+P later after a reload ["no answer","no answer"]
+P noall after a reload ["no answer","no answer"]
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+[PASS] E11 D second note's Undo brings back Bravo only :: {"A":false,"B":true,"war":"Bravo"} ["events-sheet"]
+P cross after a reload ["no answer","no answer"]
+webkit 26.5
+[PASS] E11 D Esc2 :: gone ["events-sheet"] came [] left [] keys body undo same store same
+Alpha gone, Bravo there {"A":false,"B":true,"war":"Bravo"}
+P manYes ["events-sheet","win-oilday"] win-oilday in win-oilday {"size":[378,320],"first":25,"second":0,"other":[],"mid":[201,437]} ["win-oilday-x<Close OIL — Wed 29 Jul>","odl-yesall<Yes to all>","odl-noall<No to all>","odl-open<Blade, Duty, 06:00–18:00, plac>","odl-yes-imrjy2gl9jxe0lm<Yes · FO>","odl-no-imrjy2gl9jxe0lm<No>","odl-open<Piston, Duty, 06:00–18:00, pla>","odl-yes-imrjy2cy9shjlvh<Yes · FO>","odl-no-imrjy2cy9shjlvh<No>","odl-later<Later>","odl-save<Save>x"] answers ["no answer","no answer"] {"undo":"on:Undo — the event “PH” on 29 Jul","redo":"off:Redo"}
+P manYes button {"x":238.453125,"y":386.375,"w":67.40625,"h":24,"on":true,"top":"odl-yesall","dis":false,"words":"Yes to all"}
+[PASS] E11 D two deleted, Esc1 :: gone ["events-undo-note"] came [] left ["events-sheet"] keys events-add in events-sheet undo same store same
+  signed in ad
+[PASS] E11 D two deleted, Esc2 :: gone ["events-sheet"] came [] left [] keys body undo same store same
+  signed in ad
+  signed in ad
+D1 after a reload Bravo
+chromium 159.0.8154.112
+  signed in ad
+after Yes ["events-sheet","win-oilday"] ⠿ OIL — Wed 29 Jul Public holiday ✕ Wed 29 Jul is now a public holiday. 2 OF 2 ANSWERED Yes to all No to all 06:00–18:00 BladeDUTY By Saber Yes · FO No 06:00–18:00 PistonDUTY By Saber Yes · FO No Later Save
+D2 after a reload 
+webkit 26.5
+  signed in ad
+  signed in ad
+[PASS] E10 P manYes :: after the 1st tap ["events-sheet","win-oilday"] end ["events-sheet"] answers ["oil={\"2026-07-29\":1}","oil={\"2026-07-29\":1}"] event Wed 29 Jul PH Public holiday  {"undo":"on:Undo — 2 inputs","redo":"off:Redo"}
+  signed in ad
+P manYes after a reload ["oil={\"2026-07-29\":1}","oil={\"2026-07-29\":1}"]
+!! TIME LIMIT Pno
+!! TIME LIMIT Plater
+!! TIME LIMIT Px
+!! TIME LIMIT Pyes
+!! TIME LIMIT D1
+!! TIME LIMIT D2
+!! TIME LIMIT D3
+!! TIME LIMIT D3b
+[]
+Tab ["win-oilday in win-oilday","win-oilday-x in win-oilday","odl-yesall in win-oilday","odl-noall in win-oilday","odl-open in win-oilday","odl-yes-imrjy2gl9jxe0lm in win-oilday","odl-no-imrjy2gl9jxe0lm in win-oilday","odl-open in win-oilday","odl-yes-imrjy2cy9shjlvh in win-oilday","odl-no-imrjy2cy9shjlvh in win-oilday","odl-later in win-oilday","body","events-close in events-sheet","events-add in events-sheet","events-presets in events-sheet"]
+Shift+Tab ["events-add in events-sheet","events-close in events-sheet","evdel-0-2026-12-25 in events-sheet","evedit-0-2026-12-25 in events-sheet"]
+[FAIL] E10 D Tab stays in the OIL list ::
+lines ["Public holidayWed 29 Jul 2 inputs need an OIL answer · Saber now"]
+[PASS] E10 D Esc1 :: gone ["win-oilday"] came [] left ["events-sheet"] keys evedit-0-2026-12-25 in events-sheet undo same store same
+from the line ["win-oilday"] leavewar
+[PASS] E10 D Esc2 :: gone ["events-sheet"] came [] left [] keys body undo same store same
+gear {"x":1361,"y":67,"w":44,"h":44,"on":true,"top":"settings-open","dis":false,"words":""}
+[]
+["events-sheet","win-oilday"] NO OVERLAP 153,535,1273,886,969,96,1409,363
+the OIL list shows at {"x":977,"y":104}
+["event-sheet"] note null
+lines ["Public holidayWed 29 Jul 2 inputs need an OIL answer · Saber now"]
+note Alpha deleted Undo {"x":222.31771850585938,"y":816,"w":57.1875,"h":29,"on":true,"top":"events-undo","dis":false,"words":"Undo"}
+[PASS] E10 D older OIL list pressed under the Events list :: ["win-oilday"] answers ["no answer","no answer"] ["no answer","no answer"]
+leavewar []
+[RECORD] E11 D event window over the note, Esc1 :: gone ["event-sheet"] came ["events-sheet"] left ["events-sheet"] keys body undo same store same
+[PASS] E11 P Undo on the note :: {"A":true,"B":true,"war":"Alpha Bravo"} ["events-sheet"]
+from the line ["win-oilday"] leavewar
+[RECORD] E11 D event window over the note, Esc2 :: gone ["events-sheet"] came [] left [] keys body undo same store same
+gear {"x":346,"y":53,"w":44,"h":44,"on":true,"top":"settings-open","dis":false,"words":""}
+[RECORD] E11 D event window over the note, Esc3 :: gone [] came [] left [] keys body undo same store same
+P1 after a reload Alpha Bravo
+["events-sheet","win-oilday"] {"size":[378,281],"first":25,"second":0,"other":[],"mid":[201,437]}
+the OIL list shows at null
+back [] note null
+end 2026-12-22T22:44:29.328Z
+[RECORD] E11 D left and back, Esc1 :: gone [] came [] left [] keys Leave War in page undo same store same
+[RECORD] E11 D left and back, Esc2 :: gone [] came [] left [] keys Leave War in page undo same store same
+note gone after about 6.5 s
+[PASS] E11 D note run out, Esc1 :: gone ["events-sheet"] came [] left [] keys body undo same store same
+D6 after a reload Bravo
+end 2026-12-22T22:44:34.632Z
+
+===== E10b v1 2026-12-22T22:45:27.581Z
+
+===== E10b v1 2026-12-22T22:45:27.593Z
+
+===== E14c v1 2026-12-22T22:45:27.603Z
+webkit 26.5
+webkit 26.5
+webkit 26.5
+webkit 26.5
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  press: NOT DRAWN [data-testid="month-JUL"]
+  press: NOT DRAWN [data-testid="month-JUL"]
+  press: NOT DRAWN [data-testid="settings-open"]
+  press: NOT DRAWN /^Events…/
+  press: NOT DRAWN [data-testid="events-add"]
+  press: NOT DRAWN [data-testid="month-JUL"]
+  press: NOT DRAWN [data-testid="event-quick-0"]
+  press: NOT DRAWN [data-testid="event-day-2026-07-29"]
+  press: NOT DRAWN [data-testid="settings-open"]
+  press: NOT DRAWN [data-testid="event-apply"]
+  press: NOT DRAWN /^Events…/
+  press: NOT DRAWN [data-testid="events-add"]
+  press: NOT DRAWN [data-testid="event-quick-0"]
+  press: NOT DRAWN [data-testid="event-day-2026-07-29"]
+  press: NOT DRAWN [data-testid="event-apply"]
+  press: NOT DRAWN [data-testid="settings-open"]
+  press: NOT DRAWN /^Events…/
+  press: NOT DRAWN [data-testid="events-add"]
+  press: NOT DRAWN [data-testid="event-quick-0"]
+  press: NOT DRAWN [data-testid="event-day-2026-07-29"]
+  press: NOT DRAWN [data-testid="event-apply"]
+  press: NOT DRAWN [data-testid="month-JUL"]
+  press: NOT DRAWN [data-testid="settings-open"]
+  press: NOT DRAWN /^Events…/
+  press: NOT DRAWN [data-testid="events-add"]
+  press: NOT DRAWN [data-testid="event-quick-0"]
+  press: NOT DRAWN [data-testid="event-day-2026-07-29"]
+  press: NOT DRAWN [data-testid="event-apply"]
+["event-sheet"]
+from the grid ["win-oilday"] win-oilday in win-oilday
+P noall [] keys body button  
+P later [] keys body button  
+  press: NOT DRAWN [data-testid="odl-noall"]
+  press: NOT DRAWN [data-testid="odl-later"]
+P cross [] keys body button  
+[FAIL] G176 D from the grid Tab goes round the OIL list :: ["win-oilday","win-oilday-x","odl-yesall","odl-noall","odl-open","odl-yes-x","odl-no-x","odl-open","odl-yes-x","odl-no-x","odl-later","body","sqnMenuBtn in page","Edit Schedule in page"]
+  press: NOT DRAWN [data-testid="win-oilday-x"]
+[] body
+remark-then-AM Escape [] card: null | saved "remarks":"Trip" ; "remarks":"Trip" -> "remarks":"Trip" ; "remarks":"Trip" -> "remarks":"Family" ; "remarks":"Family" {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+chromium 159.0.8154.112
+[FAIL] E10 D Shift+Tab goes round the OIL list :: ["win-oilday in win-oilday","evdel-0-2026-12-25 in events-sheet","evedit-0-2026-12-25 in events-sheet","evdel-0-2026-08-09 in events-sheet","evedit-0-2026-08-09 in events-sheet"]
+AM-remark-cross cross [] card: null | saved "remarks":"Trip" ; "remarks":"Trip" -> "remarks":"Trip" ; "remarks":"Trip" -> "remarks":"Family" ; "remarks":"Family" {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+chromium 159.0.8154.112
+remark-then-oil1 Escape [] card: null | saved "remarks":"Trip" ; "remarks":"Trip" -> "remarks":"Trip" ; "remarks":"Trip" -> "remarks":"Family" ; "remarks":"Family" {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+chromium 159.0.8154.112
+oil2-remark Escape ["select-sheet","discard-card"] card: Discard what you typed? Selected days Discard Keep editing | saved "remarks":"Trip" ; "remarks":"Trip" -> "remarks":"Trip" ; "remarks":"Trip" -> "remarks":"Trip" ; "remarks":"Trip" {"undo":"off:Undo","redo":"off:Redo"}
+[PASS] G176 D from the grid Esc1 :: gone ["win-oilday"] came [] left [] keys body undo same store same
+  undo keys while it stands ["select-sheet","discard-card"] nothing moved
+[FAIL] E10 D Tab goes round the OIL list :: ["win-oilday","win-oilday-x","odl-yesall","odl-noall","odl-open","odl-yes-x","odl-no-x","odl-open","odl-yes-x","odl-no-x","odl-later","body","events-close in events-sheet","events-add in events-sheet"]
+[PASS] G176 D Esc after Shift+Tab :: gone ["win-oilday"] came [] left ["events-sheet"] keys evedit-0-2026-08-09 in events-sheet undo same store same
+chromium 159.0.8154.112
+[RECORD] G176 D from the grid Esc2 :: gone [] came [] left [] keys body undo same store same
+chromium 159.0.8154.112
+[PASS] G176 D Esc again :: gone ["events-sheet"] came [] left [] keys body undo same store same
+chromium 159.0.8154.112
+[FAIL] E10 P noall :: after the 1st tap [] end [] answers ["no answer","no answer"] {"undo":"off:Undo","redo":"off:Redo"}
+[FAIL] E10 P later :: after the 1st tap [] end [] answers ["no answer","no answer"] {"undo":"off:Undo","redo":"off:Redo"}
+[FAIL] E10 D with Save lit Tab goes round the OIL list :: ["odl-noall","odl-open","odl-yes-x","odl-no-x","odl-open","odl-yes-x","odl-no-x","odl-later","odl-save","body","events-close in events-sheet","events-add in events-sheet","events-presets in events-sheet","evedit-0-2026-01-01 in events-sheet"]
+[PASS] E14 oil2-remark: Escape on the card is Keep editing :: ["select-sheet"] Family sel-remarks in select-sheet
+  signed in ad
+[FAIL] E10 P cross :: after the 1st tap [] end [] answers ["no answer","no answer"] {"undo":"off:Undo","redo":"off:Redo"}
+  signed in ad
+  ✕ Discard what you typed? Selected days Discard Keep editing
+P noall after a reload ["no answer","no answer"]
+P later after a reload ["no answer","no answer"]
+["events-sheet"] ["oil={\"2026-07-29\":0}","oil={\"2026-07-29\":0}"]
+☰ [] {"x":16,"y":361.25,"w":307,"h":37,"on":true,"top":"A","dis":false,"words":"Help"}
+  signed in ad
+!! TIME LIMIT Pno
+!! TIME LIMIT Plater
+!! TIME LIMIT Px
+!! TIME LIMIT Phelp
+!! TIME LIMIT Dtab
+!! TIME LIMIT Dback
+!! TIME LIMIT Dsaveon
+!! TIME LIMIT Dgrid
+!! TIME LIMIT a
+!! TIME LIMIT b
+!! TIME LIMIT c
+!! TIME LIMIT d
+!! SCRIPT page.evaluate: Target page, context or browser has been closed
+    at box (lib.mjs:48:17)
+    at press (lib.mjs:53:19)
+    at Phelp (e10b.mjs:32:379)
+    at async run (lib.mjs:105:38)
+    at async w (lib.mjs:100:108)
+    at async Module.jobs (lib.mjs:101:3)
+    at async tmp/w2/e10b.mjs:38:1
+!! SCRIPT page.reload: Target page, context or browser has been closed
+Call log:
+[2m  - waiting for navigation until "load"[22m
+[2m    - navigated to "http://localhost:4610/"[22m
+
+    at e10b.mjs:12:16
+    at async run (lib.mjs:105:38)
+    at async w (lib.mjs:100:108)
+    at async Module.jobs (lib.mjs:101:3)
+    at async tmp/w2/e10b.mjs:38:1
+  signed in ad
+end 2026-12-22T22:46:18.930Z
+  signed in ad
+[FAIL] E14 oil2-remark: Discard :: ["bid-picker"] saved "remarks":"Family" ; "remarks":"Family" {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+  first Escape [] "remarks":"Family" ; "remarks":"Family"
+AM-oil1-remark Escape ["select-sheet","discard-card"] card: Discard what you typed? Selected days Discard Keep editing | saved "remarks":"Trip" ; "remarks":"Trip" -> "remarks":"Trip" ; "remarks":"Trip" -> "remarks":"Trip" ; "remarks":"Trip" {"undo":"off:Undo","redo":"off:Redo"}
+  undo keys while it stands ["select-sheet","discard-card"] nothing moved
+[PASS] E14 AM-oil1-remark: Escape on the card is Keep editing :: ["select-sheet"] Family sel-remarks in select-sheet
+reopened-AM-remark Escape [] card: null | saved "remarks":"Trip" ; "remarks":"Trip" -> "remarks":"Family" ; "remarks":"Family" -> "remarks":"Beach" ; "remarks":"Beach" {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+  ✕ Discard what you typed? Selected days Discard Keep editing
+Help pressed leavewar ["win-oilday"]
+[PASS] E14 AM-oil1-remark: Discard :: [] saved "remarks":"Family" ; "remarks":"Family" {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+again help ["win-oilday"]
+!! SCRIPT page.waitForSelector: Timeout 20000ms exceeded.
+Call log:
+[2m  - waiting for locator('#vWeek .day')[22m
+
+    at signIn (lib.mjs:33:16)
+    at async lw (lib.mjs:103:85)
+    at async g (e14c.mjs:26:15)
+    at async run (lib.mjs:105:38)
+    at async w (lib.mjs:100:108)
+    at async Module.jobs (lib.mjs:101:3)
+    at async tmp/w2/e14c.mjs:29:1
+end 2026-12-22T22:46:33.383Z
+Calendar first ["events-sheet","win-days","win-oilday"] win-oilday in win-oilday {"size":[411,152],"first":25,"second":0,"other":[],"mid":[1175,326]} NO OVERLAP 969,96,1409,402,153,535,1273,886
+back leavewar ["win-oilday"] Leave War in page
+[FAIL] G176 D Calendar up first Tab goes round the OIL list :: ["win-oilday","win-oilday-x","odl-yesall","odl-noall","odl-open","odl-yes-x","odl-no-x","odl-open","odl-yes-x","odl-no-x","odl-later","body","events-close in events-sheet","events-add in events-sheet"]
+[PASS] G176 D Help and back Esc1 :: gone ["win-oilday"] came [] left [] keys Leave War in page undo same store same
+[RECORD] G176 D Help and back Esc2 :: gone [] came [] left [] keys Leave War in page undo same store same
+[PASS] G176 D Cal first Esc1 :: gone ["win-oilday"] came [] left ["events-sheet","win-days"] keys body undo same store same
+[PASS] E10 D Events list opened last covers the older OIL list :: ["events-sheet","win-oilday"] {"size":[440,132],"first":25,"second":0,"other":[],"mid":[920,601]}
+[PASS] G176 D Cal first Esc2 :: gone ["events-sheet"] came [] left ["win-days"] keys body undo same store same
+[PASS] E10 D older OIL list pressed where it shows :: ["win-oilday"] ["no answer","no answer"]
+[PASS] G176 D Cal first Esc3 :: gone ["win-days"] came [] left [] keys body undo same store same
+end 2026-12-22T22:46:39.564Z
+
+===== E10b v1 2026-12-22T22:47:02.212Z
+webkit 26.5
+webkit 26.5
+  signed in ad
+  signed in ad
+P later ["events-sheet","win-oilday"] keys win-oilday in win-oilday button Later true
+P noall ["events-sheet","win-oilday"] keys win-oilday in win-oilday button No to all true
+[PASS] E10 P later :: after the 1st tap ["events-sheet"] end ["events-sheet"] answers ["no answer","no answer"] {"undo":"on:Undo — the event “PH” on 29 Jul","redo":"off:Redo"}
+  the list after the tap ⠿ OIL — Wed 29 Jul Public holiday ✕ Wed 29 Jul is now a public holiday. 2 OF 2 ANSWERED Yes to all No to all 06:00–18:00 BladeDUTY By Saber Yes · FO No 06:00–18:00 PistonDUTY By Saber Yes · FO No Later Save
+P later after a reload ["no answer","no answer"]
+webkit 26.5
+[PASS] E10 P noall :: after the 1st tap ["events-sheet","win-oilday"] end ["events-sheet"] answers ["oil={\"2026-07-29\":0}","oil={\"2026-07-29\":0}"] {"undo":"on:Undo — 2 inputs","redo":"off:Redo"}
+P noall after a reload ["oil={\"2026-07-29\":0}","oil={\"2026-07-29\":0}"]
+webkit 26.5
+  signed in ad
+  signed in ad
+P cross ["events-sheet","win-oilday"] keys win-oilday in win-oilday button ✕ true
+[PASS] E10 P cross :: after the 1st tap ["events-sheet"] end ["events-sheet"] answers ["no answer","no answer"] {"undo":"on:Undo — the event “PH” on 29 Jul","redo":"off:Redo"}
+["events-sheet","win-oilday"] win-oilday in win-oilday
+P cross after a reload ["no answer","no answer"]
+☰ ["events-sheet","win-oilday"] null
+☰ again ["events-sheet","win-oilday"]
+  press: NOT DRAWN #drawerNav a[data-page="help"]
+leavewar ["events-sheet","win-oilday"]
+  press: NOT DRAWN #drawerNav a[data-page="leavewar"]
+back leavewar ["events-sheet","win-oilday"]
+first tap ["events-sheet","win-oilday"] ⠿ OIL — Wed 29 Jul Public holiday ✕ Wed 29 Jul is now a public holiday. 2 OF 2 ANSWERED Yes to all No to all 06:00–18:00
+end 2026-12-22T22:47:38.387Z
+
+===== p4 v1 2026-12-22T22:48:17.642Z
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in ad9
+  signed in ad
+  signed in us9
+typed 40 fly-edit-input in page []
+red chip 1 red ›
+SPO []
+Osprey true
+red ["undermanned-list"] undermanned in page
+LL
+work ["fly-working"] body
+ev ["event-peek"] body
+  signed in ad
+Saber's bell ["142","149"]
+hover []
+[]
+["activeSel<STUDENT ASTUDENT B>","courseSel<26ABSG>","courseMenuBtn<>","sylSel<20242026Tx 2026A/G - A/A 2026>","sylMenuBtn<>","detailsBtn<>","showAllBtn<Show All>","trk-legend-open<Legend>","fileMenuBtn<File ▾>","hSearch<Find event>","hSearchClear<Clear the search>","trk-flex-open<Flex settings>","barHideBtn<>","fzOut<−>","fzIn<+>","fzReset<reset>","ordCrew<Reorder>","addStu<+ Add>","<Rename this student>","<Remove this student>","<Rename this student>","<Remove this student>","<CFT-01>","<IAT-01>","<TR(S)-1>","<TR-1(P)>","<ST-01>","<ST-02>","lastSyll<Last Flown (Syllabus): no date>","lastCurr<Last Flown (Currency): no date>","courseStart<Course start: no date picked>","downDays<No. of Down Days: none counted>","epwIn<Set pace>","targetIn<End date A: no date picked>","targetIn2<End date B: no date picked>","failTitle<Failures>","setLullBtn<+ Set lull period>","copyLullBtn<Copy to…>","szOut<−>","szIn<+>"]
+  press: NOT DRAWN #arrangeBtn
+["activeSel<STUDENT ASTUDENT B>","courseSel<26ABSG>","courseMenuBtn<>","sylSel<20242026Tx 2026A/G - A/A 2026>","sylMenuBtn<>","detailsBtn<>","showAllBtn<Show All>","trk-legend-open<Legend>","fileMenuBtn<File ▾>","hSearch<Find event>","hSearchClear<Clear the search>","trk-flex-open<Flex settings>","barHideBtn<>","fzOut<−>","fzIn<+>","fzReset<reset>","ordCrew<Reorder>","addStu<+ Add>","<Rename this student>","<Remove this student>","<Rename this student>","<Remove this student>","<CFT-01>","<IAT-01>","<TR(S)-1>","<TR-1(P)>","<ST-01>","<ST-02>","lastSyll<Last Flown (Syllabus): no date>","lastCurr<Last Flown (Currency): no date>","courseStart<Course start: no date picked>","downDays<No. of Down Days: none counted>","epwIn<Set pace>","targetIn<End date A: no date picked>","targetIn2<End date B: no date picked>","failTitle<Failures>","setLullBtn<+ Set lull period>","copyLullBtn<Copy to…>","szOut<−>","szIn<+>"]
+["<g class=\"ball\" data-id=\"ST-01\" transform=\"translate(471.0,31.0)\">\n  <circle cx=\"29\" cy=\"29\" r=\"28.26\" fill=\"none\" pointer-events=\"all\"></circle><circle cx=\"29\"","<g class=\"ball\" data-id=\"ST-02\" transform=\"translate(591.0,165.0)\">\n  <circle cx=\"29\" cy=\"29\" r=\"28.26\" fill=\"none\" pointer-events=\"all\"></circle><circle cx=\"29","<g class=\"ball\" data-id=\"ACG-01\" transform=\"translate(471.0,123.0)\">\n  <circle cx=\"29\" cy=\"29\" r=\"28.26\" fill=\"none\" pointer-events=\"all\"></circle><path class=\"","<g class=\"ball\" data-id=\"ACG-02\" transform=\"translate(471.0,215.0)\">\n  <circle cx=\"29\" cy=\"29\" r=\"28.26\" fill=\"none\" pointer-events=\"all\"></circle><path class=\""]
+colour ["settings-sheet"] gpick-SXO in settings-sheet
+[]
+od ["open-dates"] od-cal-2026-07-14 in open-dates
+["od-apply<Save 14 Jul – 31 Jul>","od-close-stretch<Close these days>","od-cancel<Cancel>"] ["od-apply"]
+["open-dates"]
+move [] body
+[]
+end 2026-12-22T22:48:49.138Z
+
+===== E12l v1 2026-12-22T22:49:21.240Z
+
+===== E12c v1 2026-12-22T22:49:21.258Z
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+  press: NOT DRAWN [data-testid="gcolor-SXO"]
+colour Calendar first: ["settings-sheet","win-days"] keys settings-open in page
+colour overlap missing .set-palette
+[FAIL] E12 colour (Calendar first) Esc1 :: ["settings-sheet","win-days"] Escape took ["settings-sheet"] left ["win-days"] keys settings-open in page store same 
+more Calendar first: ["bid-more-menu","bid-picker","win-days"] keys bid-more in bid-picker
+more overlap NO OVERLAP 830,676,980,838,560,60,1440,662
+[PASS] E12 colour (Calendar first) Esc2 :: ["win-days"] Escape took ["win-days"] left [] keys settings-open in page store same 
+[PASS] E12 more (Calendar first) Esc1 :: ["bid-more-menu","bid-picker","win-days"] Escape took ["bid-more-menu"] left ["bid-picker","win-days"] keys bid-more in bid-picker store same 
+  press: NOT DRAWN [data-testid="gcolor-SXO"]
+[RECORD] E12 more (Calendar first) Esc2 :: ["bid-picker","win-days"] Escape took ["bid-picker"] left ["win-days"] keys body store same 
+colour open ["settings-sheet"] gear false sheet-scrim
+red Calendar first: ["undermanned-list","win-days"] keys undermanned in page
+red overlap NO OVERLAP 115,183,359,249,60,260,940,862
+legend Calendar first: ["legend","win-days"] keys legend-open in page
+legend overlap {"size":[140,517],"first":25,"second":0,"other":[],"mid":[1190,588]}
+[PASS] E12 legend over the Calendar is in front :: {"size":[140,517],"first":25,"second":0,"other":[],"mid":[1190,588]}
+  ⚙ covered; after the press []
+[PASS] E12 more (Calendar first) Esc3 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+[PASS] E12 red (Calendar first) Esc1 :: ["undermanned-list","win-days"] Escape took ["undermanned-list"] left ["win-days"] keys undermanned in page store same 
+[PASS] E12 legend (Calendar first) Esc1 :: ["legend","win-days"] Escape took ["legend"] left ["win-days"] keys legend-open in page store same 
+[PASS] E12 red (Calendar first) Esc2 :: ["win-days"] Escape took ["win-days"] left [] keys undermanned in page store same 
+[PASS] E12 legend (Calendar first) Esc2 :: ["win-days"] Escape took ["win-days"] left [] keys legend-open in page store same 
+  Calendar after: ["win-days"]
+more open ["bid-more-menu","bid-picker"] gear false sheet-scrim
+red open ["undermanned-list"] gear false undermanned-scrim
+legend open ["legend"] gear false legend-scrim
+  ⚙ covered; after the press ["bid-picker"]
+  press: COVERED/OFF [data-testid="settings-open"] on top: sheet-scrim
+  press: COVERED/OFF [data-testid="settings-open"] on top: sheet-scrim
+  press: NOT DRAWN /^Calendar…/
+[PASS] E12 colour (Calendar after) Esc1 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+chromium 159.0.8154.112
+  Calendar after: ["bid-picker"]
+  ⚙ covered; after the press []
+  ⚙ covered; after the press []
+[FAIL] E12 more (Calendar after) Esc1 :: ["bid-picker"] Escape took ["bid-picker"] left [] keys body store same 
+chromium 159.0.8154.112
+  signed in ad
+  Calendar after: ["win-days"]
+  Calendar after: ["win-days"]
+  signed in ad
+[PASS] E12 red (Calendar after) Esc1 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+chromium 159.0.8154.112
+[PASS] E12 legend (Calendar after) Esc1 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+  dragDays covered days-grid days-grid
+exact Calendar first: ["exact-dates","open-dates","win-days"] keys od-cal-2026-07-14 in open-dates
+exact overlap {"size":[468,586],"first":25,"second":0,"other":[],"mid":[666,593]}
+[PASS] E12 exact over the Calendar is in front :: {"size":[468,586],"first":25,"second":0,"other":[],"mid":[666,593]}
+  press: NOT DRAWN [data-testid="sel-move"]
+move Calendar first: ["win-days"] keys win-days in win-days
+move overlap missing [data-testid="move-banner"]
+[PASS] E12 exact (Calendar first) Esc1 :: ["exact-dates","open-dates","win-days"] Escape took ["exact-dates"] left ["open-dates","win-days"] keys od-cal-2026-07-14 in open-dates store same 
+[FAIL] E12 move (Calendar first) Esc1 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+[RECORD] E12 exact (Calendar first) Esc2 :: ["open-dates","win-days"] Escape took ["open-dates"] left ["win-days"] keys open-chip in page store same 
+[PASS] E12 exact (Calendar first) Esc3 :: ["win-days"] Escape took ["win-days"] left [] keys open-chip in page store same 
+working Calendar first: ["fly-working","win-days"] keys body
+working overlap {"size":[220,100],"first":25,"second":0,"other":[],"mid":[858,560]}
+[PASS] E12 working over the Calendar is in front :: {"size":[220,100],"first":25,"second":0,"other":[],"mid":[858,560]}
+event Calendar first: ["event-peek","win-days"] keys body
+event overlap {"size":[240,108],"first":25,"second":0,"other":[],"mid":[894,578]}
+[PASS] E12 event over the Calendar is in front :: {"size":[240,108],"first":25,"second":0,"other":[],"mid":[894,578]}
+move open ["move"] gear true settings-open
+[PASS] E12 working (Calendar first) Esc1 :: ["fly-working","win-days"] Escape took ["fly-working"] left ["win-days"] keys body store same 
+[PASS] E12 event (Calendar first) Esc1 :: ["event-peek","win-days"] Escape took ["event-peek"] left ["win-days"] keys body store same 
+exact open ["exact-dates","open-dates"] gear false sheet-scrim
+  after ⚙ ["move","settings-sheet"]
+[PASS] E12 working (Calendar first) Esc2 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+[PASS] E12 event (Calendar first) Esc2 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+  ⚙ covered; after the press []
+  Calendar after: ["move","win-days"]
+working open ["fly-working"] gear true settings-open
+event open ["event-peek"] gear true settings-open
+[PASS] E12 move (Calendar after) Esc1 :: ["move","win-days"] Escape took ["win-days"] left ["move"] keys body store same 
+  after ⚙ ["settings-sheet"]
+  Calendar after: ["win-days"]
+  after ⚙ ["settings-sheet"]
+[PASS] E12 move (Calendar after) Esc2 :: ["move"] Escape took ["move"] left [] keys body store same 
+chromium 159.0.8154.112
+[PASS] E12 exact (Calendar after) Esc1 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+chromium 159.0.8154.112
+  Calendar after: ["win-days"]
+  Calendar after: ["win-days"]
+[PASS] E12 working (Calendar after) Esc1 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+chromium 159.0.8154.112
+[PASS] E12 event (Calendar after) Esc1 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  press: COVERED/OFF [data-testid="legend-open"] on top: person-window
+man-then-legend ["person-window"]
+[FAIL] E12 pair man-then-legend Esc1 :: ["person-window"] Escape took ["person-window"] left [] keys person-bane in page store same 
+chromium 159.0.8154.112
+  signed in ad
+dates Calendar first: ["appr-dates","win-days"] keys appr-pick in page
+dates overlap NO OVERLAP 257,682,331,698,560,420,1440,892
+[FAIL] E12 dates (Calendar first) Esc1 :: ["appr-dates","win-days"] Escape took [] left ["appr-dates","win-days"] keys appr-pick in page store same 
+figure Calendar first: ["figure","win-days"] keys fly-edit-input in page
+figure overlap NO OVERLAP 800,408,824,430,560,470,1440,892
+[RECORD] E12 dates (Calendar first) Esc2 :: ["appr-dates","win-days"] Escape took ["win-days"] left ["appr-dates"] keys appr-pick in page store same 
+quals Calendar first: ["win-days"] keys win-days in win-days
+quals overlap missing .qualpop
+!! TIME LIMIT legend
+!! TIME LIMIT red
+!! TIME LIMIT colour
+!! TIME LIMIT more
+[PASS] E12 figure (Calendar first) Esc1 :: ["figure","win-days"] Escape took ["figure"] left ["win-days"] keys body store same 
+[FAIL] E12 dates (Calendar first) Esc3 :: ["appr-dates"] Escape took [] left ["appr-dates"] keys appr-pick in page store same 
+[FAIL] E12 quals (Calendar first) Esc1 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+[FAIL] E12 dates (Calendar first) Esc4 :: ["appr-dates"] Escape took [] left ["appr-dates"] keys appr-pick in page store same 
+[PASS] E12 figure (Calendar first) Esc2 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+  press: COVERED/OFF [data-testid="person-bane"] on top: legend-scrim
+legend-then-man ["legend"]
+quals open [] gear true settings-open
+figure open ["figure"] gear true settings-open
+[FAIL] E12 pair legend-then-man Esc1 :: ["legend"] Escape took ["legend"] left [] keys legend-open in page store same 
+chromium 159.0.8154.112
+  after ⚙ ["settings-sheet"]
+  after ⚙ ["settings-sheet"]
+  Calendar after: ["win-days"]
+  Calendar after: ["win-days"]
+  signed in ad
+[PASS] E12 quals (Calendar after) Esc1 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+[PASS] E12 figure (Calendar after) Esc1 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+dates open ["appr-dates"] gear true settings-open
+end 2026-12-22T22:50:23.064Z
+  after ⚙ ["appr-dates","settings-sheet"]
+  Calendar after: ["appr-dates","win-days"]
+[PASS] E12 dates (Calendar after) Esc1 :: ["appr-dates","win-days"] Escape took ["win-days"] left ["appr-dates"] keys body store same 
+[FAIL] E12 dates (Calendar after) Esc2 :: ["appr-dates"] Escape took [] left ["appr-dates"] keys body store same 
+[FAIL] E12 dates (Calendar after) Esc3 :: ["appr-dates"] Escape took [] left ["appr-dates"] keys body store same 
+chromium 159.0.8154.112
+man-then-red ["person-window","undermanned-list"]
+[PASS] E12 pair man-then-red Esc1 :: ["person-window","undermanned-list"] Escape took ["undermanned-list"] left ["person-window"] keys undermanned in page store same 
+  signed in ad
+[PASS] E12 pair man-then-red Esc2 :: ["person-window"] Escape took ["person-window"] left [] keys undermanned in page store same 
+chromium 159.0.8154.112
+  signed in ad
+  press: COVERED/OFF [data-testid="person-bane"] on top: undermanned-scrim
+red-then-man ["undermanned-list"]
+!! TIME LIMIT exact
+[FAIL] E12 pair red-then-man Esc1 :: ["undermanned-list"] Escape took ["undermanned-list"] left [] keys undermanned in page store same 
+!! TIME LIMIT move
+Grades then his grade list ["bal-grade-list","grades-sheet"]
+[RECORD] E12 pair Grades then a man's grade list Esc1 :: ["bal-grade-list","grades-sheet"] Escape took ["bal-grade-list"] left ["grades-sheet"] keys bal-grade-bane in page store same 
+[RECORD] E12 pair Grades then grade list Esc2 :: ["grades-sheet"] Escape took ["grades-sheet"] left [] keys bal-grades in page store same 
+list first ["bal-grade-list"]
+then Grades ["grades-sheet"]
+[PASS] E12 pair grade list then Grades Esc1 :: ["grades-sheet"] Escape took ["grades-sheet"] left [] keys bal-grades in page store same 
+Grades and a new grade ["grade-draft","grades-sheet"]
+[PASS] E12 pair a new grade over Grades Esc1 :: ["grade-draft","grades-sheet"] Escape took ["grade-draft"] left ["grades-sheet"] keys grade-add in grades-sheet store same 
+[PASS] E12 pair a new grade over Grades Esc2 :: ["grades-sheet"] Escape took ["grades-sheet"] left [] keys bal-grades in page store same 
+end 2026-12-22T22:50:46.927Z
+
+===== G75 v1 2026-12-22T22:52:00.621Z
+
+===== E12bq v1 2026-12-22T22:52:00.645Z
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+["gpalette-q:daar","settings-sheet"] ["gcolor-q:daar<Pick a colour for DAAR>"]
+["settings-sheet"]
+{"x":33,"y":662.5,"w":103,"h":15,"on":true,"top":"person-bane","dis":false,"words":"RangerIP"}
+box {"x":612.00439453125,"y":363.4327392578125,"w":60.32666015625,"h":60.32666015625,"on":true,"top":"trk-host","dis":false,"words":"ST-02"}
+["win-days"]
+[NOT DONE] E12 qualifications over the Calendar :: missing .qualpop
+[FAIL] E12 quals Esc1 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+moved {"x":701.7168579101562,"y":403.304931640625,"w":60.32666015625,"h":60.32666015625,"on":true,"top":"trk-host","dis":false,"words":"ST-02"}
+[FAIL] E12 quals Esc2 :: [] Escape took [] left [] keys body store same 
+chromium 159.0.8154.112
+["sqnMenu","select-sheet"]
+[PASS] G1-75 b the squadron menu is in front of Selected days :: {"size":[228,109],"first":25,"second":0,"other":[],"mid":[174,125]}
+[PASS] G1-75 b Esc1 :: gone ["sqnMenu"] came [] left ["select-sheet"] keys sqnMenuBtn in page undo same store same
+  signed in ad
+[PASS] G1-75 b Esc2 :: gone ["select-sheet"] came [] left [] keys sqnMenuBtn in page undo same store same
+webkit 26.5
+["gpalette-q:daar","settings-sheet","win-days"] {"x":478.5,"y":337,"w":493,"h":56,"on":true,"top":"gdot-q:daar-d95f5f","dis":false,"words":"Colour for DAAR"}
+[NOT DONE] E12 colour row over the Calendar :: NO OVERLAP 479,337,972,393,20,430,900,892
+[PASS] E12 colour (Calendar first) Esc1 :: ["gpalette-q:daar","settings-sheet","win-days"] Escape took ["gpalette-q:daar"] left ["settings-sheet","win-days"] keys gcolor-q:daar in settings-sheet store same 
+["select-sheet"]
+[PASS] E12 colour Esc2 :: ["settings-sheet","win-days"] Escape took ["settings-sheet"] left ["win-days"] keys body store same 
+[PASS] E12 colour Esc3 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+chromium 159.0.8154.112
+["select-sheet","bell-list"]
+show ["142true","149false"]
+  signed in ad
+lines []
+  press: NOT DRAWN .bl-line
+after the line ["select-sheet","bell-list"] ["bidsheet nonmodal: Ranger 20–21 Jul · 2 days Auto-approve ✕ No manning row is amber or red Approve Refuse ⇄Move Delete till 21 Jul Document"]
+[RECORD] G1-75 a Esc1 :: gone ["bell-list"] came [] left ["select-sheet"] keys body undo same store same
+  signed in ad
+[RECORD] G1-75 a Esc2 :: gone ["select-sheet"] came [] left [] keys body undo same store same
+[RECORD] G1-75 a Esc3 :: gone [] came [] left [] keys body undo same store same
+chromium 159.0.8154.112
+["bid-more-menu","bid-picker","win-days"]
+[PASS] E12 ⋯ menu over the Calendar :: {"size":[150,162],"first":25,"second":0,"other":[],"mid":[905,757]}
+  signed in ad
+["bid-picker"] ["span-range<Pick a range>","span-title<July 2026 — choose the month a>","span-today<Go to today>","span-prev<Previous month>","span-next<Next month>","span-day-2026-07-01<Wed 1 Jul 2026>","span-day-2026-07-02<Thu 2 Jul 2026>","span-day-2026-07-03<Fri 3 Jul 2026>","span-day-2026-07-04<Sat 4 Jul 2026>","span-day-2026-07-05<Sun 5 Jul 2026>","span-day-2026-07-06<Mon 6 Jul 2026>","span-day-2026-07-07<Tue 7 Jul 2026>"]
+[PASS] E12 more Esc1 :: ["bid-more-menu","bid-picker","win-days"] Escape took ["bid-more-menu"] left ["bid-picker","win-days"] keys bid-more in bid-picker store same 
+[PASS] E12 more Esc2 :: ["bid-picker","win-days"] Escape took ["bid-picker"] left ["win-days"] keys body store same 
+1st tap on ☰ [] false
+[PASS] E12 more Esc3 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+chromium 159.0.8154.112
+2nd []
+  signed in ad
+["drawerSqnList"] {"x":16,"y":56.25,"w":307,"h":86,"on":true,"top":"sb-moreitem sqm-row","dis":false,"words":"142Your squadron149Full access"}
+list after a close false drawer true
+["move","win-days"]
+[PASS] E12 the Calendar stays drawn over Move :: {"size":[347,57],"first":25,"second":0,"other":[],"mid":[719,858]}
+drawer  [] store 0
+webkit 26.5
+["sel-cancel<Cancel>","sel-po-overseas<✓ Overseas Sqn>","sel-po-delete<Delete>","sel-po-sans<SANS>","sel-po-date<Post Ranger out from: Tue 28 J>","sel-po-confirm<Post out>"]
+[PASS] E12 move (Calendar first) Esc1 :: ["move","win-days"] Escape took ["move"] left ["win-days"] keys body store same 
+[PASS] E12 move Esc2 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+chromium 159.0.8154.112
+["sel-cancel<Cancel>","sel-po-overseas<Overseas Sqn>","sel-po-delete<✓ Delete>","sel-po-sans<SANS>","sel-po-date<Post Ranger out from: Tue 28 J>","sel-po-confirm<Post out>"]
+["select-sheet","sel-po-delete-ask"] Delete Ranger? On 28 Jul the app deletes him automatically, with his account. Days he flew keep his puck. Delete Cancel
+undo keys while it stands ["select-sheet","sel-po-delete-ask"] nothing moved
+  signed in ad
+  signed in ad
+[RECORD] G1-75 d Esc1 :: gone ["sel-po-delete-ask"] came [] left ["select-sheet"] keys sel-po-confirm in select-sheet undo same store same
+[RECORD] G1-75 d Esc2 :: gone ["select-sheet"] came [] left [] keys body undo same store same
+[RECORD] G1-75 d Esc3 :: gone [] came [] left [] keys body undo same store same
+store 0
+["pick-dates","win-days"]
+[PASS] E12 the Calendar stays drawn over Pick dates :: {"size":[99,199],"first":25,"second":0,"other":[],"mid":[350,519]}
+[PASS] E12 dates (Calendar first) Esc1 :: ["pick-dates","win-days"] Escape took ["pick-dates"] left ["win-days"] keys appr-pick in page store same 
+[PASS] E12 dates Esc2 :: ["win-days"] Escape took ["win-days"] left [] keys appr-pick in page store same 
+["legend","person-window"]
+[PASS] E12 Legend over a man's window :: {"size":[80,647],"first":25,"second":0,"other":[],"mid":[1160,523]}
+["win-oilday"] win-oilday in win-oilday
+☰ true SPAN
+["win-days"]
+[PASS] E12 pair man, Legend Esc1 :: ["legend","person-window"] Escape took ["legend"] left ["person-window"] keys legend-open in page store same 
+[PASS] E12 dates (Calendar after) Esc1 :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+[PASS] E12 pair man, Legend Esc2 :: ["person-window"] Escape took ["person-window"] left [] keys legend-open in page store same 
+chromium 159.0.8154.112
+[FAIL] E12 dates (Calendar after) Esc2 :: [] Escape took [] left [] keys body store same 
+["appr-range-title<January 2026 — choose the mont>","appr-range-today<Go to today>","appr-range-prev<Previous month>","appr-range-next<Next month>","appr-range-day-2026-01-01<Thu 1 Jan 2026>"]
+Help help ["win-oilday"]
+  signed in ad
+one date pick [] 20 Jul – 21 Jul Approvals 12 pending · 1 new +2 pending in JAN - DEC 27 › New 1 DATES All Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec 20 Jul – 21 Jul Approve all 1 NAME KIND DATES DAYS LVE BAL LOWEST AVAIL PLACED Ranger IP LL Mon 20 – Tue 21 Jul › 2 days 10.5 P 27 14 Jul 
+back leavewar ["win-oilday"]
+No to all true odl-noall
+!! TIME LIMIT quals
+!! TIME LIMIT colour
+[PASS] G1-76 P after Help and back the first tap works :: ⠿ OIL — Wed 29 Jul Public holiday ✕ Wed 29 Jul is now a public holiday. 2 OF 2 ANSWERED Ye
+end 2026-12-22T22:52:56.303Z
+cell {"x":800.1875,"y":408,"w":24,"h":22,"on":true,"top":"fly-edit-input","dis":false,"words":""} strip {"x":732,"y":502,"w":701.578125,"h":38,"on":false,"top":"offscreen","dis":false,"words":"Required PFri 24 JulThis dayFrom 24 Jul onEnter next day · T"}
+[PASS] E12 figure Escape puts it back :: ["figure"] Escape took ["figure"] left [] keys body store same 
+figure –
+after Enter 12 ["figure"] fly-edit-input in page {"undo":"on:Undo — the required pilots and WSOs for 24 Jul","redo":"off:Redo"}
+another at once, Escape [] – 12
+[PASS] E12 another figure at once Esc :: ["figure"] Escape took ["figure"] left [] keys body store same 
+[PASS] E12 saved, the next Escape is the window's :: ["win-days"] Escape took ["win-days"] left [] keys body store same 
+  press: NOT DRAWN #burger
+  press: NOT DRAWN #drawerNav a[data-page="leavewar"]
+  go: page is viewsched not leavewar
+!! TIME LIMIT more
+  press: NOT DRAWN #burger
+  press: NOT DRAWN #drawerNav a[data-page="leavewar"]
+  go: page is viewsched not leavewar
+!! TIME LIMIT move
+  press: NOT DRAWN [data-testid="month-JUL"]
+after a reload null
+end 2026-12-22T22:53:23.363Z
+
+===== E12bP v1 2026-12-22T22:53:23.916Z
+webkit 26.5
+webkit 26.5
+  signed in ad
+  signed in ad
+[PASS] E12 P red-days list: the first tap away closes it alone :: ["undermanned-list"] tap on {"y":860,"on":"undermanned-scrim"} -> []
+["pad"]
+[PASS] E12 P every key of the pad is pressable :: [] {"x":0,"y":553,"w":402,"h":321,"on":true,"top":"fly-pad","dis":false,"words":"Req PFri 24 Jul‹›DoneThis dayFrom 24 Jul on1234567890⌫"}
+typed 33
+a day above the pad {"x":140,"y":533,"id":"cell-shaft-2026-07-21"}
+[FAIL] E12 P working: the first tap away closes it alone :: ["fly-working"] tap on {"y":860,"on":"cell-harpoon-2026-07-27"} -> ["bid-picker"]
+[FAIL] E12 P a tap away puts the figure back and opens no day :: ["bid-picker"] figure 33
+[FAIL] E12 P Escape puts the figure back :: [] Escape took [] left [] keys body store same 
+figure 33
+[FAIL] E12 P event: the first tap away closes it alone :: ["event-peek"] tap on {"y":860,"on":"cell-wolf-2026-07-27"} -> ["bid-picker"]
+saved 12 [] {"undo":"on:Undo — the required pilots and WSOs for 24 Jul","redo":"off:Redo"}
+another at once ["pad"]
+[]
+end 2026-12-22T22:53:49.999Z
+
+===== E12cP v1 2026-12-22T22:54:28.582Z
+
+===== E12cs v1 2026-12-22T22:54:28.637Z
+webkit 26.5
+webkit 26.5
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in ad9
+  signed in ad
+  signed in ad
+  signed in ad
+D1 ["figure"] before [] {"undo":"off:Undo","redo":"off:Redo"}
+P2 ["pad"] before [] {"undo":"off:Undo","redo":"off:Redo"}
+P1 ["pad"] before [] {"undo":"off:Undo","redo":"off:Redo"}
+P2 tapping {"x":230,"y":100,"on":"topbar lw-top lw-top-ph"}
+P1 tapping {"x":230,"y":540,"on":"cell-shaft-2026-07-26"}
+[FAIL] E12 P2: a tap away on a blank place puts the figure back :: figure now null up [] saved [] {"undo":"on:Undo — the required pilots and WSOs for 24 Jul","redo":"off:Redo"}
+webkit 26.5
+D1 no such place
+chromium 159.0.8154.112
+[FAIL] E12 P1: a tap away on a day puts the figure back :: figure now 33 up ["bid-picker"] saved [] {"undo":"on:Undo — the required pilots and WSOs for 24 Jul","redo":"off:Redo"}
+P1 after Escape []
+P1 after one Undo –
+webkit 26.5
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+D2 ["figure"] before [] {"undo":"off:Undo","redo":"off:Redo"}
+D2 tapping {"x":438,"y":100,"on":"inputs-tabs lw-tabs"}
+[FAIL] E12 D2: a tap away on a blank place puts the figure back :: figure now 33 up [] saved [] {"undo":"on:Undo — the required pilots and WSOs for 24 Jul","redo":"off:Redo"}
+chromium 159.0.8154.112
+  signed in ad
+[PASS] E12 P Escape puts the figure back :: – []
+working tapped on the box itself ["fly-working"]
+saved 12 [] {"undo":"on:Undo — the required pilots and WSOs for 24 Jul","redo":"off:Redo"}
+[]
+lines ["149 Public holidayWed 29 Jul 1 input needs an OIL answer · Kestrel now"]
+event tapped on the box itself ["event-peek"]
+[]
+  press: NOT DRAWN #burger
+  press: NOT DRAWN #drawerNav a[data-page="leavewar"]
+  go: page is viewsched not leavewar
+up ["win-oilday"] null
+[RECORD] G1-75 a Esc1 :: gone ["win-oilday"] came [] left [] keys body undo same store same
+[RECORD] G1-75 a Esc2 :: gone [] came [] left [] keys body undo same store same
+["win-days"]
+[FAIL] E12 qualifications over the Calendar :: missing .qualpop
+[RECORD] G1-75 a Esc3 :: gone [] came [] left [] keys body undo same store same
+chromium 159.0.8154.112
+  press: NOT DRAWN #burger
+  press: NOT DRAWN #drawerNav a[data-page="leavewar"]
+  go: page is viewsched not leavewar
+[FAIL] E12 quals Esc1 :: gone ["win-days"] came [] left [] keys body undo same store same
+[FAIL] E12 quals Esc2 :: gone [] came [] left [] keys body undo same store same
+  signed in ad
+card true
+double tap 110 ms apart up [] saved ["\"remarks\":\"Family\"","\"remarks\":\"Family\""] {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+chromium 159.0.8154.112
+  press: NOT DRAWN [data-testid="month-JUL"]
+  signed in ad
+  press: NOT DRAWN [data-testid="counts-toggle"]
+after a reload null
+end 2026-12-22T22:55:24.452Z
+card true
+one tap up [] saved ["\"remarks\":\"Family\"","\"remarks\":\"Family\""] {"undo":"on:Undo — a leave request’s remarks or documents","redo":"off:Redo"}
+end 2026-12-22T22:55:32.616Z
+
+===== LAST v1 2026-12-22T22:56:02.141Z
+webkit 26.5
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+chromium 159.0.8154.112
+  signed in ad
+  signed in ad
+  signed in ad
+  signed in ad
+  press: COVERED/OFF [data-testid="req-p-2026-07-24"] on top: offscreen
+  press: NOT DRAWN [data-testid="fly-pad-1"]
+  press: NOT DRAWN [data-testid="fly-pad-2"]
+  press: NOT DRAWN [data-testid="fly-pad-done"]
+saved –
+  press: COVERED/OFF [data-testid="req-p-2026-07-23"] on top: offscreen
+pad false
+pad after ☰ false
+[FAIL] E12 D a click on a day puts the figure back :: 33 ["bid-picker"] {"undo":"on:Undo — the required pilots and WSOs for 24 Jul","redo":"off:Redo"}
+on Help, pad false
+["qualpop","win-days"]
+[NOT DONE] E12 qualifications over the Calendar :: {"size":[80,53],"first":0,"second":25,"other":[],"mid":[170,776]}
+back, pad false
+[PASS] E12 quals Esc1 :: gone ["qualpop"] came [] left ["win-days"] keys win-days in win-days undo same store same
+  signed in ad
+[PASS] E12 quals Esc2 :: gone ["win-days"] came [] left [] keys body undo same store same
+Logout with the bell open [] question null
+  signed in ad
+Esc1 [] null
+Esc2 [] null
+after a reload 33
+  press: NOT DRAWN [data-testid="bal-grades"]
+Esc3 [] null
+  dragDays covered  
+!! SCRIPT TypeError: Cannot read properties of null (reading 'x')
+    at Module.dragDays (tmp/w2/lib.mjs:128:19)
+    at async trk (tmp/w2/last.mjs:12:33)
+    at async run (tmp/w2/lib.mjs:106:38)
+    at async w (tmp/w2/lib.mjs:100:108)
+    at async Promise.all (index 2)
+    at async Module.jobs (tmp/w2/lib.mjs:101:3)
+    at async tmp/w2/last.mjs:18:1
+after a reload –
+new grade ["grade-grip-g1<Move Ops Z: drag, or the up an>","grade-name-g1<Grade name: Ops Z>","grade-days-g1<Ops Z: days added each 1 Jan>","grade-del-g1<Delete Ops Z>"] ["grades-sheet"]
+  signed in ad
+after a reload ["grade-grip-g1<Move Ops Z: drag, or the up an>","grade-name-g1<Grade name: Ops Z>"]
+end 2026-12-22T22:56:41.359Z
+
+===== LASTb v1 2026-12-22T22:57:08.261Z
+webkit 26.5
+chromium 159.0.8154.112
+  signed in ad9
+  signed in ad
+saved 12
+pad true the menu button true
+pad after ☰ false
+on Help, pad false
+  signed in ad
+back, pad false
+after + Flight saved ["dlgModal"]
+  signed in ad
+placed 
+after a reload 12
+up ["select-sheet","bell-list"]
+after the 149 line ["win-oilday"] null
+Esc1 [] null body
+Esc2 [] null body
+Esc3 [] null body
+  dragDays covered  
+!! SCRIPT TypeError: Cannot read properties of null (reading 'x')
+    at Module.dragDays (tmp/w2/lib.mjs:128:19)
+    at async trk (tmp/w2/last2.mjs:14:33)
+    at async run (tmp/w2/lib.mjs:106:38)
+    at async w (tmp/w2/lib.mjs:100:108)
+    at async Promise.all (index 0)
+    at async Module.jobs (tmp/w2/lib.mjs:101:3)
+    at async tmp/w2/last2.mjs:20:1
+end 2026-12-22T22:57:44.558Z
+
+===== LASTc v1 2026-12-22T22:57:59.294Z
+chromium 159.0.8154.112
+  signed in ad9
+  signed in ad
+asks Name for the new flight event: Cancel OK
+Tracker says [] ["✓ Save changes ●"]
+up ["select-sheet","bell-list"]
+after the 149 line ["select-sheet","dlgModal","bell-list"] {"words":"You have unsaved chart edits on “2026”. Save them before switching to 149?StayDiscard themSave them","front":true}
+Esc1 ["select-sheet","bell-list"] null body
+Esc2 ["select-sheet"] null body
+Esc3 [] null body
+149 picked ["select-sheet","dlgModal"] {"words":"You have unsaved chart edits on “2026”. Save them before switching to 149?StayDiscard themSave them","front":true}
+Esc1 ["select-sheet"] null body
+Esc2 [] null body
+Esc3 [] null body
+end 2026-12-22T22:58:42.626Z
