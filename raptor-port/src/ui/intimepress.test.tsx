@@ -197,14 +197,14 @@ for (const [where, r] of [['Edit Schedule', WEEK], ['the Scheduler Board', BOARD
     expect(lines()).toEqual([VL, RU])
   })
   it('the click is sent again once, to the very thing pressed: a listener ahead of every other hears it once, and the first does nothing of its own', async () => {
-    await start(r, [A, Z]); const box = await type(r, 0, TWO), x = X(r, 1), mark = x.appendChild(document.createElement('i')), heard: any[] = []
-    const hear = (e: MouseEvent) => { heard.push(e.target) }
-    /* …and a box that takes the caret back as it is left does not send the click round for ever */
-    box.addEventListener('focusout', () => { if (heard.length < 9) box.focus() })
+    await start(r, [A, Z]); const box = await type(r, 0, TWO), x = X(r, 1), mark = x.appendChild(document.createElement('i')), heard: any[] = []; let left = 0
+    const hear = (e: MouseEvent) => { heard.push([e.target, left]) }
+    /* …and a box that takes the caret back as it is left does not send the click round again */
+    box.addEventListener('focusout', () => { if (++left < 5) box.focus() })
     window.addEventListener('click', hear, true)
     let own = true
     try { await act(async () => { own = mark.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })) }) } finally { window.removeEventListener('click', hear, true) }
-    expect(heard).toEqual([mark]); expect(own, 'the browser does nothing for the first').toBe(false)
+    expect(heard).toEqual([[mark, 1]]); expect(own, 'the browser does nothing for the first').toBe(false)
   })
   it('the right button moves nothing and takes nothing away', async () => {
     await start(r, [A, Z, N]); await type(r, 0, TWO)
