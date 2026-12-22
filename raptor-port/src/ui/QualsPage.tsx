@@ -1249,7 +1249,9 @@ export function QualsPage() {
           under it stays the single accessible/interactive copy — except that a
           click on a heading still sorts, so the frozen bar is usable while scrolled,
           and in Edit quals a heading pressed here drags its column as the table's own
-          does ([QUALS-PINNED-HEAD-NO-DRAG], 11 Nov 26 — `pinnedDrag`, above). */}
+          does ([QUALS-PINNED-HEAD-NO-DRAG], 11 Nov 26 — `pinnedDrag`, above), and its ✕ removes the column through the
+          table's own `delQual`, a column the rules read asking first ([QUALS-PINNED-X-DEAD], 23 Dec 26: the ✕ was drawn
+          here and a press on it did nothing). */}
       {stuck && (
         // eslint-disable-next-line react-doctor/click-events-have-key-events, react-doctor/no-static-element-interactions -- a picture of the heading row, hidden from a screen reader (aria-hidden on its tables): the keyboard sorts from the table's own headings under it, which stay the one interactive copy; a press here is the finger's shortcut while the table is scrolled
         <div className={'qfixed' + (pinSda ? ' q-psda' : '')} data-testid="qsticky-head"
@@ -1257,6 +1259,8 @@ export function QualsPage() {
           onPointerDown={e => pinnedDrag.current?.down(e.nativeEvent)}
           onPointerMove={e => pinnedDrag.current?.move(e.nativeEvent)}
           onClick={e => {
+            const del = (e.target as HTMLElement).closest?.('[data-del]') as HTMLElement | null
+            if (del && canEditQuals()) { delQual(del.dataset.del!); return }
             const th = (e.target as HTMLElement).closest?.('th[data-sort]') as HTMLElement | null
             if (th) { const key = th.dataset.sort!; setSort(s => ({ key, dir: s.key === key ? -s.dir : 1 })) }
           }}>

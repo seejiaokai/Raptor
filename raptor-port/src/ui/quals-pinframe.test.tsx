@@ -16,6 +16,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { App } from './App'
 import { initStore, setSession, notify } from '../state/store'
+import { qualCols, setQualCols } from '../engine/qualcols'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -112,5 +113,40 @@ describe.each(WAYS)('Quals\' pinned heading (D1789) is never flushed from an eff
     expect(pinned(), 'still pinned after the effect ran again').toBe(true)
     expect(refusals().length, 'no refusal from the second setup').toBe(before)
     expect(refusals()).toEqual([])
+  })
+
+  /* THE ✕ ON A PINNED HEADING ([QUALS-PINNED-X-DEAD], 23 Dec 26): drawn there, and dead — the copy's click only sorted.
+     It goes through the table's own removal, in both pinned tables: a column the rules read asks first. The real presses,
+     and the row back over its columns, are in e2e/geometry.spec.ts. */
+  it.each(['.qfixed-scroll', '.qfixed-frozen'])('the ✕ in the pinned row (%s) removes as the table\'s own does: the rules\' columns ask first', async part => {
+    const cols = () => [...host.querySelectorAll<HTMLElement>('#qtbl thead th[data-col]')].map(t => t.dataset.col)
+    const x = (k: string) => $(`[data-testid="qsticky-head"] ${part} th[data-col="${k}"] .qdel`)
+    const shared = qualCols()
+    if (!$('#qEditQuals')) await click($('#qEdit'))
+    if ($('#qEditQuals')!.getAttribute('aria-pressed') !== 'true') await click($('#qEditQuals'))
+    expect(pinned(), 'still pinned in Edit quals').toBe(true)
+    const all = cols()
+
+    await click(x('nvg'))
+    expect(cols(), 'no rule reads NVG: one press').toEqual(all.filter(k => k !== 'nvg'))
+    for (const k of ['sched', 'scDay', 'scNight', 'daar', 'naar', 'sxo']) {
+      await click(x(k))
+      expect(cols(), `${k}: the first press only asks`).toContain(k)
+      expect(x(k)!.textContent).toBe('remove?')
+      await click(x(k))
+      expect(cols(), `${k}: the second removes it`).not.toContain(k)
+    }
+    expect(x('mgmt'), 'Management has no ✕ (D1502)').toBeNull()
+    await act(async () => { setQualCols(shared); notify() })
+    expect(cols()).toEqual(all)
+
+    /* a ✕ met by someone who may not remove (Edit quals off) removes nothing */
+    await click($('#qEditQuals'))
+    const stale = document.createElement('span')
+    stale.dataset.del = 'nvg'
+    $(`[data-testid="qsticky-head"] ${part}`)!.appendChild(stale)
+    await click(stale)
+    stale.remove()
+    expect(qualCols().map(c => c.k), 'out of Edit quals nothing is removed').toEqual(all)
   })
 })
