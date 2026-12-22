@@ -2,15 +2,18 @@
 
 His word, 22 Dec 26: *"ok can we implement these on all chats. Since alot of jobs are waiting for one another and i want
 them to start in parallel now and not be held up by my PC"*. The why, the figures and the two reads:
-`2026-12-22-cloud-walks-plan.md` beside this file; where the two differ, this file wins. The rules: D4367, D4368. The first five cloud
+`2026-12-22-cloud-walks-plan.md` beside this file; where the two differ, this file wins. The rules: D4370, D4368. The first five cloud
 walks across all chats are scored; keep the score (the end).
 
 ## When
-- **Cloud:** a live walk, desktop or phone, whose wait on the PC is known to be over 5 minutes, or that has waited 5 minutes;
-  the second Opus walker of a medium- or high-risk walk, at once, even when the PC is free. For now
-  there is no limit on how many cloud walks run together, in a chat or across chats (his word, 22 Dec); the sizing step still
-  sets how many walkers a job needs (the agent's reading).
-- **The PC:** rows judging fit, wrapping or exact looks (the cloud's letters differ); any walk whose cloud start is refused or fails.
+- **First, the time:** the sizing step gives each walker's expected minutes (D4059). About 15 is the line: an estimate, put to him with the first five scores.
+- **Cloud, at once, even when the PC is free:** a live walk, desktop or phone, expected to take over about 15 minutes; the second Opus
+  walker of a medium- or high-risk walk, whatever its length.
+- **The PC first:** a live walk expected to be shorter. It goes to the cloud when its wait is known to be over 5 minutes, or has reached 5.
+- **The PC always:** rows judging fit, wrapping or exact looks (the cloud's letters differ), a long walk's too: take them out of the
+  order and walk them on the PC; any walk whose cloud start is refused or fails.
+- **No limit for now** on how many cloud walks run together, in a chat or across chats (his word, 22 Dec); the sizing step still sets
+  how many walkers a job needs (the agent's reading).
 - **As before:** a finished desktop script (`raptor-port/scripts/ci/walk-send.mjs`), heavy checks to GitHub first (D3994),
   each job's sizing, scenarios, roll-call and evidence sheet. Walkers are Opus for now (D4365): the first signs off, the
   second never does.
