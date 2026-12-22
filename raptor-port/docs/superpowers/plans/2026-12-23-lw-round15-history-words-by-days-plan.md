@@ -1,5 +1,7 @@
 # The change history tells a changed remark by its days (round 15, rows 15, 22, 23; Q-d)
 
+**REPLACED the same night: built at 6bf94e37d9, failed both blind reads (D4340). The design that stands: `2026-12-23-lw-round15-history-one-subject-plan.md`.**
+
 23 Dec 26, chat 530. Two fresh designers worked blind on the same returned fault, one Opus and one Fable (D4336, D4340).
 Both named the same cause and the same rule. This is the one built, taken from both. It replaces R1 of
 `2026-12-22-lw-round15-redesign-plan.md`.

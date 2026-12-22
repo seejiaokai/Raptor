@@ -63,8 +63,8 @@ on failure and Finish before reporting. Use the project rules for roles and appr
     area writes its own once) and the walk ledger's sizing step (`docs/walk-ledger.md` §Before any walk). Five lines
     into the sheet; a WALK or FULL never has no walk; a screen with an approved drawing gets the drawing check; a test
     carries only repeated cases of a route already walked; resize when the evidence changes. **Check the scenarios
-    against all lessons below once at sizing** (D4057). In the sizing lines name the scenario or test for each, opening
-    the full text of each applicable lesson in **§7.11**. A lesson that cannot apply counts as covered once the sizing
+    against every lesson of §7.11 once at sizing** (D4057). In the sizing lines name the scenario or test for each,
+    opening the full text of each applicable lesson there. A lesson that cannot apply counts as covered once the sizing
     lines say why. Give each walker only the lessons for its part. Check the combined results cover every lesson.
 11. **The plain-user round** (**§7.0a**): the area's everyday tasks start to finish, every control that opens or closes
     something pressed, every other place that shows the result looked at.
@@ -105,6 +105,8 @@ on failure and Finish before reporting. Use the project rules for roles and appr
     D4057), the same day, without asking him, show it in a failing test, fix it and log why the walk missed it there.
     Name the kind of gap, never just the screen. One fresh reader checks each lesson says what was missed. Every
     closing report names the lessons added, and he may strike any (the agent's readings under D4057).
+    A fault whose harm is only in parts of the web build that go at the database move is marked accepted where it is
+    recorded, with its reason: no fix, no check (D4182).
 
 **LOOK:** the gates, one before-and-after picture at phone and desktop, a two-line sheet (§5); a surface an earlier walk
 script already pictures re-runs that one step into a new folder (§5; `docs/walk-scripts.md` §6). **NONE:** nothing.
@@ -137,7 +139,8 @@ script already pictures re-runs that one step into a new folder (§5; `docs/walk
 18. A change that prints or downloads: its result seen in print pictures in Chromium and WebKit; the real phone on his
     look card; and any "only his phone can confirm" waiting in the backlog goes to him with the next look.
 19. Every window over another closed by each of its own ways, on a touch screen in WebKit and a desktop; the window
-    under it as it was.
+    under it as it was. The app's own question over a window: answered each way; while the window still stands, the same
+    way out again, answered again; what stayed, closed and was saved.
 20. A gesture the ways a hand makes it — slow, quick, short, long, curling, again before it settles — traced frame by frame.
 21. A test browser's touch is not his phone's: every gesture's sheet names what only his phone can show; where his fault
     does not reproduce, an on-screen log of what his phone hands the page, before any fix is guessed.
@@ -169,5 +172,13 @@ script already pictures re-runs that one step into a new folder (§5; `docs/walk
     as a look for his PC.
 32. A ruled word the build had to read, or a question the app already answers elsewhere: each place's rule side by
     side; a case on each side of every open reading, marked to show him — never a pass.
-33. Every line of words pictured is read as its reader: who sees it, and does it ask that person to do what is theirs; a
-    ruling on one line lists its sibling lines, and any left as it was is put to him with its picture.
+33. Every line of words pictured is read as its reader: who sees it, does it ask that person to do what is theirs, and is
+    what it tells him to use on his screen; a ruling on one line lists its sibling lines, and any left as it was is put to
+    him with its picture.
+
+**Lessons 34 to 62 have no short line here yet** (`[CHECK-TOOLS-HARDEN]` (w)). They count at sizing all the same: check
+the scenarios against each in §7.11.
+
+63. A save's answer, or a count, set beside the screen, the Undo steps and what is saved after a reload: the save inside
+    another save refusing (the code acts on that "no"); a press repeated, which answers yes and changes nothing; a count
+    with everything already there and nothing new possible.

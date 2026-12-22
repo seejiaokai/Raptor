@@ -3090,9 +3090,10 @@ const tellOnce = (key: string, t: string): void => { const k = `${key}|${t}`; if
    post-out tests, 27 Sep 26). Keyed by posting and date; cleared when the queued command runs or is refused. */
 const PO_INFLIGHT = new Set<string>()
 /* A PASS THE GATE REFUSED (the fix read, 18 Nov 26 — Opus 1): its own notify ran it again at once, refused again, until
-   the page ran out of stack. A posting whose pass was refused is not tried again this session (it runs on the next
-   load, once what refused it is put right); a refused pass of several is tried again one posting at a time, so one bad
-   posting never holds the others back. Keyed as PO_INFLIGHT. */
+   the page ran out of stack. A posting whose pass was refused is not tried again by the app this session (it runs on the
+   next load, once what refused it is put right, or at once when an admin presses Post out on it again: postOut, D4278); a
+   refused pass of several is tried again one posting at a time, so one bad posting never holds the others back. Keyed as
+   PO_INFLIGHT. */
 const PO_REFUSED = new Set<string>()
 /* the postings already given their one retry (refused, below) */
 const PO_RETRIED = new Set<string>()
@@ -3103,12 +3104,13 @@ function poDueNow(id: string, today: string): PoDue | null {
   return poDueOf(id, getState().postOuts[id], today)
 }
 
-/** D4278. An unchanged posting can fall due while the form stays open overnight.
- *  The drag window starts asking this in stage 2. */
+/** D4278. Would pressing Post out on this saved posting run it? An unchanged posting can fall due while the form stays open
+ *  overnight. One the app has given up this session (PO_REFUSED) counts: the press tries it again (postOut). One held for a
+ *  reason (poHeldReason) does not. */
 export function postingWouldRun(id: string): boolean {
   const today = effectiveToday()
   const d = poDueNow(id, today)
-  return !!d && !PO_INFLIGHT.has(d.key) && !PO_REFUSED.has(d.key) && !awayFrom(id, worldUnit(), today) && !poHeldReason(id, d.outcome, d.poDate)
+  return !!d && !PO_INFLIGHT.has(d.key) && !awayFrom(id, worldUnit(), today) && !poHeldReason(id, d.outcome, d.poDate)
 }
 
 /* …the same test of any posting record — the loaded war's, or another squadron's as its stored war holds it (A5, A6) */
@@ -4526,7 +4528,18 @@ export function postOut(id: string, from: string, archive: boolean | PostOutcome
      `postingLinesOf`'s. Saved unchanged, nothing is taken back. */
   const w = getState().postOuts[id]
   const changed = !!w && !!w.to && !(addDays(w.to, 1) === from && outcomeOf(w) === outcome)
-  return takeBack(id, () => setPostOut(id, from, outcome), keep, changed, true, refused)
+  /* A POSTING THE APP HAS GIVEN UP IS TRIED AGAIN BY THE PRESS (D4278: "keep the button lit so pressing runs it"): the pass
+     this command raises runs his posting inside it, but skipped one marked as given up, so the press said yes and ran
+     nothing, and so did Undo post out and the same Post out again. The marks go before the command; where it is refused
+     they come back, so the app goes on leaving that posting alone, its amber line and its bell lines as they were. */
+  const key = `${id}@${from}:${outcome}`
+  const gaveUp = PO_REFUSED.delete(key), retried = PO_RETRIED.delete(key)
+  const landed = takeBack(id, () => setPostOut(id, from, outcome), keep, changed, true, refused)
+  if (!landed) {
+    if (gaveUp) PO_REFUSED.add(key)
+    if (retried) PO_RETRIED.add(key)
+  }
+  return landed
 }
 
 /* ---- wiring -------------------------------------------------------------- */

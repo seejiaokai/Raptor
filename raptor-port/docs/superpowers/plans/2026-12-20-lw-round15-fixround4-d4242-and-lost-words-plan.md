@@ -387,7 +387,7 @@ All through `D:\raptor-work\485\fable\vt.config.ts`, one file a process, never m
 
 `D:\raptor-work\485\fable\` holds: the trial builders (`mk-a.mjs`, `mk-a4.mjs`, `mk-b2.mjs`, `mk-b3.mjs`; `mk-b.mjs` is the first, superseded shape), the trial copies (`new\`), the committed copies served under them (`base\`, and `base-before-1b\`), the two probes (`probes-lw\a4.test.ts`, `probes-ui\b1.test.tsx`), every run's output and probe log (`out\`), `run-list.sh`, `vt.config.ts`, four git copies of the two shared files, and three small helper scripts.
 
-**The `node_modules` link I made there is removed** (the link only; the project's own folder counted 96 entries before and after). To run the probes again, recreate it as a junction to `raptor-port\node_modules`, and unlink it before the folder is ever deleted.
+**The `node_modules` link I made there is removed** (the link only; the project's own folder counted 96 entries before and after). To run the probes again, give the folder its own whole copy of `raptor-port\node_modules`, never a link (D4333).
 
 The scratch config ran the project's `scripts/pc-record.mjs` as its global set-up on every run, as the project's own config does.
 

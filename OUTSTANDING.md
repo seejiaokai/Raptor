@@ -615,6 +615,13 @@ closing the list with a refused draft tries the save again silently: the build n
 
 ### [LW-UNDO-LANDING-GAPS] Where an Undo on the Leave War lands — the gaps the D672 row fix left (filed 13 Dec 26, chat 376) — OPEN
 
+**The night of 23 Dec 26 (chat 530), found and still open:**
+- **The history's lines** (`raptor-port/docs/superpowers/plans/2026-12-23-lw-round15-history-words-by-days-plan.md`, built at 6bf94e37d9) FAILED both blind reads: Ranger's own remark on a shared leave shown under Saber; a shared input's other man dropped from his squadron's history; a waiting bid's changed words not told; the dates' line and Undo's line on the other squadron's days; a tap that opens the wrong day; and an open-ended input three times slower (G1d in `sans-reread3-opus.test.ts` past its limit, so the full check is red). Stop patching (D4340): a fresh Fable redesigned it, Opus builds: `raptor-port/docs/superpowers/plans/2026-12-23-lw-round15-history-one-subject-plan.md`. Two questions wait for him there: Q1, a man's own change across his move of squadron told in both histories (step 6b); Q2, a waiting bid's changed remark or till tick listed in Changes, drawn first (step 4b; its documents are D3247's and are built).
+- **Two leaves of set hours in one morning, refused together, become ONE refused bid that keeps the second leave's remark; the first one's is dropped with nothing said** (Fable's probe, 23 Dec; whether its files go too was not probed: D4338 forbids that). The history will tell it; losing it is a guard rail to put to him (D2404): the bid keeps both remarks, or the press says what it will drop.
+- **The bell pairs records its own way** (`state/notices.ts`): to be read against the same ten history cases.
+- **His round 2 question 6** also covers: only closed days dragged (the typed remark has nowhere to go and nothing says so), and leave filed on the Inputs page dragged with a waiting bid (it keeps its old remark, nothing says so). Built with his answer.
+- **Escape's redesign** is being built on `claude/msq-530-escape`. A box inside the date calendar's own layer cannot be lifted above it: looked at in the walk.
+
 **The redesign after the seven reads (chat 517, 22 Dec 26) — PLANNED, not built:** `raptor-port/docs/superpowers/plans/2026-12-22-lw-round15-redesign-plan.md` (stages R1 to R6; its two reads first). Stages 1 to 7 of the round before are built on `claude/msq-guard-496`; the seven reads found 15 faults in them, all reproduced: `raptor-port/docs/superpowers/briefs/2026-12-22-lw-round15-reads-findings.md`. **Accepted, not fixed (D4182):** the web build's Logout, then Stay at the Tracker's question, closes the drag window, and one box with nowhere to be saved goes with it: TALON's own Logout goes at the move to the database. Three questions for him, none holding the build, are in the plan.
 
 **The fix round after the four blind reads (chat 500, 20 Dec 26) — BUILT, read by seven, faults found (above):** `raptor-port/docs/superpowers/plans/2026-12-20-lw-round15-after-the-reads-plan.md` (seven stages, Astra builds; stage 7 only on his yes); the faults: the evidence sheet `raptor-port/docs/handpass/2026-12-15-lw-round15-landing.md`, "The fourth fix round's and the join's four blind reads".
@@ -4061,6 +4068,7 @@ not yet staged was not read, and its finding was met only on GitHub; `docs/gates
 
 **Place:** his to place. The agent's recommendation: one small tools job, any time, its own branch; the gates and a
 fresh Opus read of the scripts; no walk (nothing of the app changes).
+**For (w), 23 Dec 26:** the reminders for lessons 34 to 62 are drafted in `raptor-port/docs/superpowers/briefs/2026-12-23-checklist-reminders-34-62.md`; until they go in, the checklist says it has none for them.
 
 ### [CSS-SCOPE-GUARD] A rule begun at `body`, `html` or `:root` inside a page's wrapper matches nothing (skill notes 728 and 967; filed 20 Nov 26 by the skill-notes review)
 **What:** a stylesheet that wraps itself in its page (`#page-leavewar { … }`, native nesting) turns a rule written inside

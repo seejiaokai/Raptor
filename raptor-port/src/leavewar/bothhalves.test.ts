@@ -1,6 +1,7 @@
 /* THE BLOCK'S DELETE AND REFUSE TAKE EVERY APPROVED HALF (round 15's redesign, stage R5, row 3; his D260 "removes everything in
    the block", D1341). A day may hold a morning and an afternoon approved apart, or one beside something filed on the Inputs page:
-   each approved leave is taken by its own id, days are counted and never halves, and what is not the war's stays. */
+   each approved leave is taken by its own id, a Delete counts days and a decision counts leaves (D4410), and what is not the
+   war's stays. */
 import { afterEach, expect, it } from 'vitest'
 import { useMsqWorld, signInAs, moveMan } from '../test-support/msq-world'
 import { INPUTS, holds } from '../engine/inputs'
@@ -53,11 +54,11 @@ it('D260 two approved halves, Delete: both go as one day; one Undo brings each b
   globalRedo()
   expect(war()).toEqual([])
 })
-it('D1341 two approved halves, Refuse with a remark: both refused with it, counted as one day, one Undo', () => {
+it('D1341 two approved halves, Refuse with a remark: both refused with it, counted as two leaves (D4410), one Undo', () => {
   signInAs('saber')
   halves()
   expect(decidableIn(at(M))).toBe(1)
-  expect(refuse(at(M), W)).toMatchObject({ went: true, out: { decided: 1, skipped: 0, refused: 0 } })
+  expect(refuse(at(M), W)).toMatchObject({ went: true, out: { decided: 2, skipped: 0, refused: 0 } })
   expect([war(), bidSay()]).toEqual([[], ['*LL refused Private', 'OL* refused Private']])
   globalUndo()
   expect([war(), bidSay()]).toEqual([['LL Trip', 'OL Wedding'], []])
@@ -136,20 +137,20 @@ it('a member is offered nothing new over his own approved halves', () => {
   expect(clearCells(at(M))).toEqual({ written: 0, skipped: 1 })
   expect(war()).toHaveLength(2)
 })
-it('D2243 a day another squadron has now: Refuse says no for the day, once; Delete still takes both halves', () => {
+it('D2243 a day another squadron has now: Refuse says no to both leaves (D4410); Delete still takes both halves', () => {
   signInAs('saber')
   halves()
   expect(moveMan(P, 'u149')).toMatchObject({ ok: true })
-  expect(setBidStates(at(M), 'refused')).toMatchObject({ decided: 0, skipped: 1, refused: 1 })
+  expect(setBidStates(at(M), 'refused')).toMatchObject({ decided: 0, skipped: 2, refused: 2 })
   expect(war()).toHaveLength(2)
   expect(clearCells(at(M))).toEqual({ written: 1, skipped: 0 })
   expect(war()).toEqual([])
 })
-it('a locked week: both halves stay, counted as one day', () => {
+it('a locked week: both halves stay, two leaves to a Refuse (D4410) and one day to a Delete', () => {
   signInAs('saber')
   halves()
   stashPut(week, '{"unreadable":true}')
-  expect(setBidStates(at(M), 'refused')).toMatchObject({ decided: 0, skipped: 1, refused: 1 })
+  expect(setBidStates(at(M), 'refused')).toMatchObject({ decided: 0, skipped: 2, refused: 2 })
   expect(clearCells(at(M))).toEqual({ written: 0, skipped: 1, left: 1, why: [expect.stringContaining('is on a locked week')] })
   expect(war()).toHaveLength(2)
 })

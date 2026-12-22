@@ -8055,7 +8055,9 @@ first bullet.)*
   Pins `awardclear.test.tsx`, `inputgate.test.ts`, `rangeclear.test.tsx`.
   Post-out shows only
   for a single-person selection. Partial writes report in the `sel-note` voice
-  and keep the sheet up. **A fill that would take anyone below zero asks once
+  and keep the sheet up. After Approve or Refuse the line counts leaves, never
+  days: a morning and an afternoon of one day are "2 decided" (D4410,
+  `store.ts setBidStates`; pin `ui/deletewhy.test.tsx`). **A fill that would take anyone below zero asks once
   first** (his ruling D418, 29 Sep 26 — "Drag asks too"; it used to be left
   out on purpose, for fear of a question per man, and a three-day drag from 0
   wrote -3 unsaid): the first tap of a leave writes nothing and names, in ONE

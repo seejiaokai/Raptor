@@ -1,5 +1,5 @@
-/* WHAT A DRAGGED BLOCK SAYS IT DID (round 15, stage R8b; the six reads' rows 14, 16, 17, 20, 24). A block is counted by day,
-   whatever a day holds; what stays carries its reason; and a press the last check took back did nothing, so it counts
+/* WHAT A DRAGGED BLOCK SAYS IT DID (round 15, stage R8b; the six reads' rows 14, 17, 20, 24). A decision counts leaves, a
+   morning and an afternoon two of them (D4410); a Delete counts days, as it always has; what stays carries its reason; and a press the last check took back did nothing, so it counts
    nothing (D260, D4240, D4273). */
 import { afterEach, expect, it } from 'vitest'
 import { useMsqWorld, signInAs, moveMan, on } from '../test-support/msq-world'
@@ -21,13 +21,21 @@ afterEach(() => { stashDrop(WEEK); setConflictChecker(null) })
 
 const halves = (d: string) => { expect(setCell(P, d, '*LL')).toBe(true); expect(setCell(P, d, 'OL*')).toBe(true) }
 
-it('row 16: two waiting halves are one day, refused or approved', () => {
+it('D4410 two waiting halves are two leaves, refused or approved; an empty day beside them is one skipped', () => {
   signInAs('saber')
   halves(M)
-  expect(setBidStates(at(M, T), 'refused')).toMatchObject({ decided: 1, skipped: 1 })
+  expect(setBidStates(at(M, T), 'refused')).toMatchObject({ decided: 2, skipped: 1 })
   halves(NEXT)
-  expect(setBidStates(at(NEXT, '2026-07-29'), 'approved')).toMatchObject({ decided: 1, skipped: 1, refused: 0 })
+  expect(setBidStates(at(NEXT, '2026-07-29'), 'approved')).toMatchObject({ decided: 2, skipped: 1, refused: 0 })
   expect(war(NEXT)).toEqual(['LL', 'OL'])
+})
+
+it('D4410 two halves the rules stop are two leaves not approved', () => {
+  signInAs('saber')
+  halves(M)
+  damage()
+  expect(setBidStates(at(M, T), 'approved')).toMatchObject({ decided: 0, skipped: 3, refused: 2 })
+  expect(bids(M)).toEqual(['*LL pending', 'OL* pending'])
 })
 
 it('row 17: Approve over a day of two refused halves approves both', () => {
@@ -35,7 +43,7 @@ it('row 17: Approve over a day of two refused halves approves both', () => {
   halves(M)
   setBidStates(at(M), 'refused')
   expect(bids(M)).toEqual(['*LL refused', 'OL* refused'])
-  expect(setBidStates(at(M), 'approved')).toMatchObject({ decided: 1, skipped: 0 })
+  expect(setBidStates(at(M), 'approved')).toMatchObject({ decided: 2, skipped: 0 })   // two leaves (D4410)
   expect([war(M), bids(M)]).toEqual([['LL', 'OL'], []])
 })
 
@@ -43,7 +51,7 @@ it('…and sent back to waiting, both wait', () => {
   signInAs('saber')
   halves(M)
   setBidStates(at(M), 'refused')
-  expect(setBidStates(at(M), 'pending')).toMatchObject({ decided: 1, skipped: 0 })
+  expect(setBidStates(at(M), 'pending')).toMatchObject({ decided: 2, skipped: 0 })   // two leaves (D4410)
   expect(bids(M)).toEqual(['*LL pending', 'OL* pending'])
 })
 

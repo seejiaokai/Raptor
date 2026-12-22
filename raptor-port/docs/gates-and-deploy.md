@@ -249,7 +249,8 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   `npx tsc` downloads an unrelated package named `tsc` and fails, so `npm run pc -- ci` first and read no `npx` failure as the
   project's until the tool is its own (8 Nov 26); `git worktree add` of an OLD commit fails on this repo
   (long picture names) — to serve the build before a change, `git archive <commit> raptor-port/src …` into a short path
-  and give it its own packages, never a link (his D4333, 22 Dec 26): copy the whole folder in, `robocopy <checkout>\node_modules <copy>\node_modules /E /MT:16`
+  and give it its own packages, never a link (his D4333, 22 Dec 26): copy the whole folder in, from one repository root to
+  the other, `robocopy "<checkout>\raptor-port\node_modules" "<copy>\raptor-port\node_modules" /E /MT:16`
   (seconds; exit codes 0 to 7 are success); `codex exec` started in the background waits on its input for ever — end the command with
   `< /dev/null` (the reader's whole recipe: `docs/codex-guide.md`, "Reading a commit that is not the branch head").
 - **Six more, from the skill notes of 26 Sep – 9 Oct 26:**
@@ -947,7 +948,8 @@ an authorised run. A successful skip command alone proves no saving.
 
 Derive paths from this checkout's verified root and confirm its branch before editing. Name the root in each
 helper brief. Isolate writers from shared restores, then verify their reported changes survived. Open the
-Start row of `.claude/skills/SUPERPOWERS-VENDORED.md` change 10 before using linked packages (D4121).
+Start row of `.claude/skills/SUPERPOWERS-VENDORED.md` change 10 before preparing a copy's packages: its own,
+never a link (D4333, D4121).
 
 `scripts/lean-copy.mjs` ([HELPER-COPIES-NO-PICTURES]): a NEW copy of the project made for a helper, a reviewer or a
 chat leaves out the picture files under `raptor-port/docs/img/handpass/` — 8.0 GB of the project's 8.6 GB on 22 Nov 26

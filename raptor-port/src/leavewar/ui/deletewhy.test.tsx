@@ -78,6 +78,17 @@ describe('row 14: the dragged block', () => {
   })
 })
 
+/* D4410: the drag window counts leaves, never days — a morning and an afternoon of one day are two, as the live app says */
+describe('D4410 the line after Approve or Refuse counts leaves', () => {
+  it.each(['approve', 'refuse'])('%s over a day of a pending morning and a pending afternoon, and an empty day', button => {
+    signInAs('saber')
+    expect(setCell(P, M, '*LL')).toBe(true)
+    expect(setCell(P, M, 'OL*')).toBe(true)
+    dragged(M, T).tap(button)
+    expect(said()).toBe('2 decided. 1 skipped (no bid, or filed on the Inputs page).')
+  })
+})
+
 describe('row 14: the leave’s own window', () => {
   const open = (dates: string[], current: string) => {
     const close = vi.fn(), wrote = vi.fn()
