@@ -962,3 +962,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** a home-made random generator overflowed the language's exact whole numbers and fell into a short cycle: 12,005 cases held 324 different ones. It was copied from script to script through several chats, and every report quoted the large count. Two fresh readers found it, by counting the different cases.
 **Suggested improvement:** add to the evidence rules: a random test prints how many DIFFERENT cases it ran, and fails below a stated share; use a known generator with whole-number multiplication, never one typed from memory.
 **Principle:** a count of runs is not a count of cases; state the number of distinct inputs before calling random testing evidence.
+
+### Observation 1594: "the app cannot tell these two cases apart" was said without checking the rest of the app
+
+**Status:** OPEN
+**Date:** 2026-12-22
+**Session context:** [DRAFT-COUNT-HANDOVER], chat 516, question Q6 put to the owner
+**Skill:** brainstorming
+**Type:** open-source
+**Phase/Area:** putting options to the owner
+
+**Issue:** Two options were put to the owner with a recommendation, on the ground that the software could not tell two cases apart. That was true of the one function in hand only: another part of the same app already read the fact that separates them. The owner doubted the answer and asked for two independent opinions; given the fact and asked for "something better", both found the same third option, which he took.
+**Suggested improvement:** Before a choice is put to someone on the ground that something cannot be known, search the whole product for a reader of that fact, and have one independent adviser answer the question blind, asked openly for a better option than those listed.
+**Principle:** a limit of the code in hand is not a limit of the product; two bad options are a sign that a fact is missing, not that a choice is due.
