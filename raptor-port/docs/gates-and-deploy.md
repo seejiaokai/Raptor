@@ -249,8 +249,8 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   `npx tsc` downloads an unrelated package named `tsc` and fails, so `npm run pc -- ci` first and read no `npx` failure as the
   project's until the tool is its own (8 Nov 26); `git worktree add` of an OLD commit fails on this repo
   (long picture names) — to serve the build before a change, `git archive <commit> raptor-port/src …` into a short path
-  and junction `node_modules` (PowerShell's `New-Item -ItemType Junction -Path <copy>\node_modules -Target <checkout>\node_modules`;
-  `cmd //c mklink //J` was refused in helpers' shells, 31 Oct 26); `codex exec` started in the background waits on its input for ever — end the command with
+  and give it its own packages, never a link (his D4333, 22 Dec 26): copy the whole folder in, `robocopy <checkout>\node_modules <copy>\node_modules /E /MT:16`
+  (seconds; exit codes 0 to 7 are success); `codex exec` started in the background waits on its input for ever — end the command with
   `< /dev/null` (the reader's whole recipe: `docs/codex-guide.md`, "Reading a commit that is not the branch head").
 - **Six more, from the skill notes of 26 Sep – 9 Oct 26:**
   **(1) Read only a results folder THIS run made.** A shared scratch folder still held another chat's summary from that
