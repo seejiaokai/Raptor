@@ -179,6 +179,10 @@ the post-build code inspection.
 
 ### Brainstorming is the heavy path
 
+**Since 23 Dec 26 (D4390)** the guide asks for his approval of a design first only when the job is big or its shape is
+unclear, and its written spec and plan apply only where the risk test ("Match the process to the risk") calls for them.
+The text below is history where it says the guide always demands both.
+
 **`/brainstorming` overrides this section, and usually should not.** That
 skill mandates a committed spec document and then a task-by-task
 implementation plan — the HEAVY path. For a list of concrete asks ("rename

@@ -232,8 +232,10 @@ You MUST complete each phase before proceeding to the next.
 
 3. **Verify Before Continuing**
    - Did it work? Yes → Phase 4
-   - Didn't work? Take the change back and form a NEW hypothesis. An experiment
-     that only tests a hypothesis, and is taken back, is not a failed fix
+   - Didn't work? Take the change back and form a NEW hypothesis
+   - A change you decided beforehand to take back, whatever it shows, is an
+     experiment, not a fix. A change you meant to keep is a fix: if the fault is
+     still there, go to Phase 4, step 4 (the agent's reading of D4340)
    - DON'T add more fixes on top
    - An intermittent failure: a run of passes proves nothing until the old
      rate would almost surely have shown in it — at one failure in five, 8
@@ -295,7 +297,8 @@ You MUST complete each phase before proceeding to the next.
      the box to the centre first) can pass a fix that does not cure. Instrument
      the events — every pointer, focus and change event on the elements
      involved, with their values — rather than re-reasoning the cause
-   - Hand it to a fresh Fable, at high thinking or above (D4227): the symptom,
+   - Hand it to a fresh Fable, at high thinking, extra for a redesign, never max
+     (D4227): the symptom,
      how to reproduce it, what was tried and what the evidence shows. It finds
      the cause and redesigns; Opus builds the redesign
    - A helper that cannot start one stops and reports this evidence to the chat
@@ -344,9 +347,7 @@ If you catch yourself thinking:
 - **"One more fix attempt" (when one has already failed)**
 - **Each fix reveals new problem in different place**
 
-**ALL of these mean: STOP. Return to Phase 1.**
-
-**If a fix has already failed once:** stop patching and go to Phase 4, step 4.
+**All but the last two mean: STOP. Return to Phase 1.** The last two mean a fix has already failed: stop patching and go to Phase 4, step 4.
 
 ## your human partner's Signals You're Doing It Wrong
 

@@ -210,7 +210,7 @@ Follow How we work §Models and readers for roles, fix rounds, stops and owed re
 If his answers change an important plan after both blind reads, one fresh reader checks only the rewrite
 against his answers and the rest of the plan before building. Guide changes keep one round (D4171).
 Two scenario designers stay (D4056), Astra and a fresh Opus (D4345). Sonnet walks and signs off, a fresh Opus also
-walks medium and high risk (D4342). Until he says to go back to Sonnet, a fresh Opus does Sonnet's walks (D4365). At low risk one Astra reads and covers both jobs. At medium risk one Astra and
+walks medium and high risk (D4342). Until he says to go back to Sonnet, a fresh Opus does Sonnet's walks and alone signs off (D4365). At low risk one Astra reads and covers both jobs. At medium risk one Astra and
 one Opus read, at high risk two Astras and one Opus, all blind. Opus covers security. Opus builds and fixes. When a
 fix fails once or a reader says the design is wrong, a fresh Fable finds the cause and redesigns (D4340). Keep the
 multi-squadron and database limits exceptions. Record stopped multi-squadron fix reads as partial without replacing Astra (D2232).
@@ -415,7 +415,7 @@ heads written from memory were wrong on exactly the facts the reads were later c
 
 **Opus sizes the coverage for this change (§7.0; owner, D607, 7 Oct 26). The host may take a short look. Sonnet 5.6
 walks and alone signs off, a fresh Opus that did not build the change walking too at medium and high risk, re-walks
-included (D4342). Until he says to go back to Sonnet, a fresh Opus walks wherever this order names Sonnet as the walker (D4365).
+included (D4342). Until he says to go back to Sonnet, a fresh Opus walks, and alone signs off, wherever this order names Sonnet as the walker (D4365).
 If the chosen pass is long, D16 requires parallel helpers, as below.**
 **A long walk is FANNED OUT across parallel helpers, not walked serially (owner, D16, 21 Sep 26).** The
 helpers are Sonnet 5.6 walkers, with a fresh Opus walker too on medium and high risk (D588, D4342 — the paragraph at the end of this block), and each walks its own WORLD — its own port, its own fresh browser context, its own

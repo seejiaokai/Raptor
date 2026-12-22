@@ -87,7 +87,7 @@ Work is split where it is planned, never where a session happens to fill up.
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use subagent-driven-development or executing-plans, whichever the chat chose (Execution Handoff), to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use [subagent-driven-development | executing-plans: write the one chosen, see Execution Handoff] to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** [One sentence describing what this builds]
 

@@ -22,22 +22,18 @@ round opens, the plan changes or something slow is launched. The ledger holds th
 digraph when_to_use {
     "Have implementation plan?" [shape=diamond];
     "Tasks mostly independent?" [shape=diamond];
-    "Stay in this session?" [shape=diamond];
     "subagent-driven-development" [shape=box];
     "executing-plans" [shape=box];
     "Manual execution or brainstorm first" [shape=box];
 
     "Have implementation plan?" -> "Tasks mostly independent?" [label="yes"];
     "Have implementation plan?" -> "Manual execution or brainstorm first" [label="no"];
-    "Tasks mostly independent?" -> "Stay in this session?" [label="yes"];
-    "Tasks mostly independent?" -> "Manual execution or brainstorm first" [label="no - tightly coupled"];
-    "Stay in this session?" -> "subagent-driven-development" [label="yes"];
-    "Stay in this session?" -> "executing-plans" [label="no - parallel session"];
+    "Tasks mostly independent?" -> "subagent-driven-development" [label="yes, several large ones"];
+    "Tasks mostly independent?" -> "executing-plans" [label="no - few, small or closely tied"];
 }
 ```
 
-**vs. Executing Plans (parallel session):**
-- Same session (no context switch)
+**vs. Executing Plans (the chat builds the plan itself):**
 - Fresh subagent per task (no context pollution)
 - Review only tasks the plan marks (spec compliance + code quality), broad review at the end (D4054, D4082)
 - Faster iteration (no human-in-loop between tasks)
@@ -61,12 +57,12 @@ digraph process {
         "Does that plan text record a decision (a chosen behaviour or trade-off)?" [shape=diamond];
         "Ask human partner which governs" [shape=box];
         "Rule for the stated intent; fix corrects plan/spec text; ledger the evidence" [shape=box];
-        "Any open finding already had its one fix, or design called wrong?" [shape=diamond]; // (D4340)
+        "A finding not yet redesigned has had its one fix, or design called wrong?" [shape=diamond]; // (D4340)
         "Fix round: resume the implementer" [shape=box];
         "Fresh Fable finds the cause and redesigns; fresh Opus builds it" [shape=box];
         "Dispatch scoped re-review (./re-review-prompt.md)" [shape=box];
         "All findings addressed?" [shape=diamond];
-        "Redesign already built for an open finding, or 5 rounds used?" [shape=diamond];
+        "Every open finding already redesigned, or 5 rounds used?" [shape=diamond];
         "Adjudicate each open finding" [shape=box];
         "Any load-bearing finding?" [shape=diamond];
         "STOP: report BLOCKED to human partner" [shape=box];
@@ -77,7 +73,7 @@ digraph process {
     "Setup: worktree, ledger check, read plan, pre-flight review" [shape=box];
     "More tasks remain?" [shape=diamond];
     "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" [shape=box];
-    "Final findings? ONE fix dispatch, one scoped re-review; still open: the Fable step, then adjudicate residuals" [shape=box];
+    "Final findings? ONE fix dispatch, one scoped re-review; still open, new breakage or design wrong: the Fable step, then adjudicate residuals" [shape=box];
     "Final review clean: delete this plan's workspace" [shape=box];
     "Ship by .claude/rules/shipping.md" [shape=box style=filled fillcolor=lightgreen];
 
@@ -95,18 +91,18 @@ digraph process {
     "Finding conflicts with plan text?" -> "Does that plan text record a decision (a chosen behaviour or trade-off)?" [label="yes"];
     "Does that plan text record a decision (a chosen behaviour or trade-off)?" -> "Ask human partner which governs" [label="yes"];
     "Does that plan text record a decision (a chosen behaviour or trade-off)?" -> "Rule for the stated intent; fix corrects plan/spec text; ledger the evidence" [label="no - a technical premise the finding disproves"];
-    "Ask human partner which governs" -> "Any open finding already had its one fix, or design called wrong?";
-    "Rule for the stated intent; fix corrects plan/spec text; ledger the evidence" -> "Any open finding already had its one fix, or design called wrong?";
-    "Finding conflicts with plan text?" -> "Any open finding already had its one fix, or design called wrong?" [label="no"];
-    "Any open finding already had its one fix, or design called wrong?" -> "Fix round: resume the implementer" [label="no"];
-    "Any open finding already had its one fix, or design called wrong?" -> "Fresh Fable finds the cause and redesigns; fresh Opus builds it" [label="yes"];
+    "Ask human partner which governs" -> "A finding not yet redesigned has had its one fix, or design called wrong?";
+    "Rule for the stated intent; fix corrects plan/spec text; ledger the evidence" -> "A finding not yet redesigned has had its one fix, or design called wrong?";
+    "Finding conflicts with plan text?" -> "A finding not yet redesigned has had its one fix, or design called wrong?" [label="no"];
+    "A finding not yet redesigned has had its one fix, or design called wrong?" -> "Fix round: resume the implementer" [label="no"];
+    "A finding not yet redesigned has had its one fix, or design called wrong?" -> "Fresh Fable finds the cause and redesigns; fresh Opus builds it" [label="yes"];
     "Fix round: resume the implementer" -> "Dispatch scoped re-review (./re-review-prompt.md)";
     "Fresh Fable finds the cause and redesigns; fresh Opus builds it" -> "Dispatch scoped re-review (./re-review-prompt.md)";
     "Dispatch scoped re-review (./re-review-prompt.md)" -> "All findings addressed?";
     "All findings addressed?" -> "Append completion to ledger, mark todo complete" [label="yes"];
-    "All findings addressed?" -> "Redesign already built for an open finding, or 5 rounds used?" [label="no"];
-    "Redesign already built for an open finding, or 5 rounds used?" -> "Any open finding already had its one fix, or design called wrong?" [label="no - next round"];
-    "Redesign already built for an open finding, or 5 rounds used?" -> "Adjudicate each open finding" [label="yes - breaker trips"];
+    "All findings addressed?" -> "Every open finding already redesigned, or 5 rounds used?" [label="no"];
+    "Every open finding already redesigned, or 5 rounds used?" -> "A finding not yet redesigned has had its one fix, or design called wrong?" [label="no - next round"];
+    "Every open finding already redesigned, or 5 rounds used?" -> "Adjudicate each open finding" [label="yes - breaker trips"];
     "Adjudicate each open finding" -> "Any load-bearing finding?";
     "Any load-bearing finding?" -> "STOP: report BLOCKED to human partner" [label="yes"];
     "Any load-bearing finding?" -> "Park findings in ledger with rulings" [label="no"];
@@ -114,8 +110,8 @@ digraph process {
     "Append completion to ledger, mark todo complete" -> "More tasks remain?";
     "More tasks remain?" -> "Dispatch implementer subagent (./implementer-prompt.md)" [label="yes"];
     "More tasks remain?" -> "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" [label="no"];
-    "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" -> "Final findings? ONE fix dispatch, one scoped re-review; still open: the Fable step, then adjudicate residuals";
-    "Final findings? ONE fix dispatch, one scoped re-review; still open: the Fable step, then adjudicate residuals" -> "Final review clean: delete this plan's workspace";
+    "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" -> "Final findings? ONE fix dispatch, one scoped re-review; still open, new breakage or design wrong: the Fable step, then adjudicate residuals";
+    "Final findings? ONE fix dispatch, one scoped re-review; still open, new breakage or design wrong: the Fable step, then adjudicate residuals" -> "Final review clean: delete this plan's workspace";
     "Final review clean: delete this plan's workspace" -> "Ship by .claude/rules/shipping.md";
 }
 ```
@@ -197,7 +193,7 @@ for the detail and the jobs that keep their own readers. In short:
   Opus's to write (D4349).
 - **A finding still open after one fix, or a design a reader calls wrong:** a fresh Fable finds the cause and redesigns,
   and Opus builds it (D4340).
-- **A task review during the build, and its re-reviews:** a fresh Opus that did not write the code.
+- **A task review during the build, and its re-reviews:** a fresh Opus that did not write the code (the agent's reading).
 - **The final whole-branch review, and the re-review of its fixes:** this is the job's code read, so the number of
   readers and who they are follow the job's risk (D4341).
 
@@ -252,7 +248,7 @@ and fix-round diffs need it.
 - If an earlier task parked a finding in the area this task touches, carry
   a pointer to that ledger entry in the dispatch.
 - Record the implementer's agent identity from the dispatch result —
-  a fix round resumes this agent.
+  a fix round resumes the agent that last built the task.
 - Never dispatch multiple implementation subagents in parallel on
   overlapping files (conflicts). What is safe: a read-only reviewer beside the
   next implementer, always; a second implementer only on a provably separate
@@ -360,8 +356,8 @@ Before the loop starts, two routes leave it immediately:
 Everything else enters the loop. A fix round is one fix dispatch plus one
 scoped re-review.
 
-**A finding gets one fix: resume the original implementer.** Send it the open findings
-verbatim. Its context is intact: it knows the task, the code, and its own
+**A finding gets one fix: resume the implementer that last built this task.** Send it
+the open findings verbatim. Its context is intact: it knows the task, the code, and its own
 choices. If your harness cannot send another message to a live subagent,
 dispatch a fresh implementer carrying the brief path, the report-file path,
 and the findings — the report file is the persistent memory either way.
@@ -371,7 +367,7 @@ when the re-review says NOT ADDRESSED, a test or the walk still shows the
 fault, or the fault comes back later. A reader who says the design itself is
 wrong brings you here at once, with no fix first. A second patch on a cause
 nobody has found usually moves the fault instead of curing it.
-1. Dispatch a fresh Fable at high thinking or above (D4227) with the brief path, the
+1. Dispatch a fresh Fable at high thinking, extra for a redesign, never max (D4227), with the brief path, the
    report-file path, the fix diff and every open finding. It finds the cause and
    returns a redesign, not code.
 2. If the redesign changes a choice the plan records as your human partner's, or
@@ -379,8 +375,9 @@ nobody has found usually moves the fault instead of curing it.
 3. Save the redesign beside the task's report and dispatch a fresh Opus implementer
    with it, the brief path and the report-file path. A scoped re-review follows.
 
-**New breakage in a fix diff is a new finding,** with one fix of its own. When a
-round leaves an old finding open and new breakage too, the Fable gets both.
+**New breakage in a fix diff is a new finding,** with one fix of its own (the agent's
+reading of D4340). When a round leaves an old finding open and new breakage too, the
+Fable gets both.
 
 **Every round, either way:** the implementer fixes, re-runs the tests
 covering the amended code, appends its fix report to the same report file,
@@ -424,14 +421,16 @@ findings list. Out-of-scope observations go to the ledger as deferred
 minors — they never extend the loop.
 
 **After each round,** append to the ledger:
-`Task <N>: fix round <R>/5 (<X> addressed, <Y> open — <finding one-liners>; commits <a7>..<b7>)`
+`Task <N>: fix round <R>/5 (<patch | redesign>; <X> addressed, <Y> open — <finding one-liners, each marked new | fix used | redesign used>; commits <a7>..<b7>)`
+The marks tell a chat resuming after a compaction which step each finding is due.
 
 Never fix findings yourself in the controller session — your context stays
 clean for coordination, and controller fixes skip review.
 
-**The breaker (the cap).** Stop dispatching when a finding is still open after its
-redesign was built and re-reviewed, or when the task has used five rounds in all.
-Adjudicate each open finding yourself — you hold the plan and
+**The breaker (the cap).** Stop dispatching on a finding still open after its redesign
+was built and re-reviewed. New breakage beside it still gets its one fix first, within
+the five rounds. Stop altogether when the task has used five rounds. Then
+adjudicate each open finding yourself — you hold the plan and
 the cross-task context the reviewer lacks:
 
 - **The reviewer is wrong, or the point is contestable:** park it —
@@ -485,14 +484,16 @@ idea" that arrived mid-build is a surfaced decision, not something the
 reviewer has to discover — the plan's review often priced that alternative
 already.
 
-If the final whole-branch review returns findings, dispatch ONE fix subagent
+If the final whole-branch review calls the design itself wrong, go straight to the
+Fable step below. For other findings, dispatch ONE fix subagent
 with the complete findings list — not one fixer per finding.
 Per-finding fixers each rebuild context and re-run suites; a real
 session's final-review fix wave cost more than all its tasks combined.
 Then run exactly one scoped re-review of the fix wave
 (`scripts/review-package PLAN_FILE FIX_BASE HEAD` over the fix range,
 [re-review-prompt.md](re-review-prompt.md)).
-A finding still open after that re-review has had its one fix: a fresh Fable
+If a finding is still open after that re-review, or the fix wave broke something
+Critical or Important, a fresh Fable gets both,
 finds the cause and redesigns, Opus builds it, and one more scoped re-review
 follows (D4340). Adjudicate what is left as in the task loop's breaker: park with
 rulings, or stop on load-bearing ones. There is no second round of patches —
@@ -524,7 +525,7 @@ Ship it by `.claude/rules/shipping.md`.
 ## Example Workflow
 
 ```
-You: I'm using Subagent-Driven Development to execute this plan.
+You: Starting the plan. The first task is the installation script.
 
 [Setup: worktree verified]
 [Read plan file once: docs/superpowers/plans/feature-plan.md]
@@ -578,7 +579,7 @@ Re-reviewer: Missing progress reporting — ADDRESSED (src/recovery.js:41).
   Magic number — ADDRESSED (src/recovery.js:7). New breakage: none.
   Verdict: all findings addressed.
 
-[Ledger: Task 2: fix round 1/5 (2 addressed, 0 open; commits d4e5f6a..b7c8d9e)]
+[Ledger: Task 2: fix round 1/5 (patch; 2 addressed, 0 open; commits d4e5f6a..b7c8d9e)]
 [Ledger: Task 2: complete (commits d4e5f6a..b7c8d9e, review clean)]
 
 ...

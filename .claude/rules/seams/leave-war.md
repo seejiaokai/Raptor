@@ -69,9 +69,10 @@ four: `main.tsx` boots it once *[since 30 Sep 26 through `src/boot.ts`, the boot
 hands it the boot policy — on a shared store no demo world and no seed war; a store may then hold NO war, and the page
 says "No leave period yet" (`[DB-READINESS]` group A phase 5)]* (`lwInitStore` → `installDemoWorld` →
 `wireLeaveWarSync` → a `histInit` re-baseline, in that order), `resetSession`
-derives its role from the Raptor login, and the admin's member-view switch (`state/store.ts switchRoleView`, D292)
-is the only other production writer, riding this same seam so the war always reads the session's EFFECTIVE role;
-moving the cycle stage forward is admin-only, members still bid; `probe-bridge.ts`
+derives its role from the Raptor login. Every later change goes through the same `lwSetRole` seam in `state/store.ts`: the
+admin's member-view switch (`switchRoleView`, D292), `refreshAccess` (the account's role changed while signed in) and
+`enterSquadron` (a war loaded afresh), so the war always reads the session's EFFECTIVE role. There are no cycle stages:
+only an admin opens or closes dates for bidding, and members bid only on open dates (D1177); `probe-bridge.ts`
 exposes `w.lwSetRole` for its e2e suite *[the whole bridge on the developer's PC only since `[ACCOUNTS]`]*, and **`src/leavewar/sync.ts`** — the
 sync wires (17 Aug 26; this seam also mirrors Raptor's "View as" person *[since `[ACCOUNTS]`, 26 Sep 26 — D166 (4): the
 SIGNED-IN person, `state/perms.ts viewerId()`; '' (no row) for someone signed in without access]* into

@@ -27,7 +27,7 @@ Simple asks are where an unexamined assumption costs the most. Before building o
 
 ## Checklist
 
-For a job that needs a design approved first, create a task for each of these items and complete them in order:
+For a job that needs a design approved first, create a task for each of these items and complete them in order. Steps 6 to 9 apply only where the risk test above calls for a written spec and plan; otherwise build once the design is approved.
 
 1. **Explore project context** — check files, docs, recent commits
 2. **Offer the visual companion just-in-time** — NOT upfront. The first time a question would genuinely be clearer shown than described, offer it then (its own message); on approval its browser tab opens for you. If no visual question ever arises, never offer it. When the choice itself is about layout, size or placement, the first round of options is visual — options described in words get answered with a sketch. See the Visual Companion section below.
@@ -50,6 +50,7 @@ digraph brainstorming {
     "Propose 2-3 approaches" [shape=box];
     "Present design sections" [shape=box];
     "User approves design?" [shape=diamond];
+    "Risk calls for a written spec and plan?" [shape=diamond];
     "Write design doc" [shape=box];
     "Spec self-review\n(fix inline)" [shape=box];
     "User reviews spec?" [shape=diamond];
@@ -62,7 +63,9 @@ digraph brainstorming {
     "Propose 2-3 approaches" -> "Present design sections";
     "Present design sections" -> "User approves design?";
     "User approves design?" -> "Present design sections" [label="no, revise"];
-    "User approves design?" -> "Write design doc" [label="yes"];
+    "User approves design?" -> "Risk calls for a written spec and plan?" [label="yes"];
+    "Risk calls for a written spec and plan?" -> "Build it (anything new he will see is drawn and shown first)" [label="no"];
+    "Risk calls for a written spec and plan?" -> "Write design doc" [label="yes"];
     "Write design doc" -> "Spec self-review\n(fix inline)";
     "Spec self-review\n(fix inline)" -> "User reviews spec?";
     "User reviews spec?" -> "Write design doc" [label="changes requested"];
@@ -70,7 +73,7 @@ digraph brainstorming {
 }
 ```
 
-**The terminal state is invoking writing-plans.** Do NOT invoke frontend-design, mcp-builder, or any other implementation skill. The ONLY skill you invoke after brainstorming is writing-plans.
+**When the job gets a written plan, the terminal state is invoking writing-plans.** Do NOT invoke frontend-design, mcp-builder, or any other implementation skill. The ONLY skill you invoke after brainstorming is writing-plans.
 
 ## The Process
 

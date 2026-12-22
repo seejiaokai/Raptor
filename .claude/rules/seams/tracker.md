@@ -141,13 +141,15 @@ pencil on each Students-card chip renames that
 label (`core.js:renameStudent`, 10 Sep 26 — everyone may, like + Add and
 Remove; refuses a name another enrolment on the course already holds; the id
 and every id-keyed record are untouched). **The Tracker lives in Raptor for good (D1538):** no change has to
-keep a standalone Tracker working, and code kept only for one is filed as [TRK-STANDALONE-LEFTOVERS].
-Raptor-specific code stays in `people.js` / `peoplewire.ts` / `TrackerPage.tsx`. Design:
+keep a standalone Tracker working, and the code kept only for one is gone ([TRK-STANDALONE-LEFTOVERS], 5 Nov 26). With
+nobody on the roster to offer, + Add is the plain "Student callsign:" box, kept on purpose and pinned (`tracker.test.tsx`).
+Raptor's roster and sign-in reach the Tracker only through `people.js` and `role.js`, wired by `peoplewire.ts`; its screens
+may use Raptor's own `ui/` parts. Design:
 `docs/superpowers/specs/2026-09-09-schema-hardening-design.md`; the target
 model for the database step: `docs/data-model.md`. **Everyone
 does everything — marking, charts, students, courses, syllabi AND the File menu
-(Import / Export): admin and member have the same access** (owner, D121), except the
-flex settings, an admin's alone (D1014: `role.js trackerIsAdmin`, wired by `peoplewire.ts` to the sign-in, and
+(Import / Export): admin and member have the same access**, except the
+flex settings, an admin's alone (owner, D1014: `role.js trackerIsAdmin`, wired by `peoplewire.ts` to the sign-in, and
 the command gate `state/perms.ts` `trk.flex`). Add no other admin gate to it. CSS is scoped under
 `#page-tracker` with five Raptor collisions reset at the top of the wrapper.
 Two Tracker components — `components/DateBox.jsx`, `components/Pop.jsx` — draw Raptor's own date box (`ui/DateBox.tsx`, `ui/DateCal.tsx`, `ui/scheduler/26-date-calendar.css`; D801).

@@ -1,6 +1,6 @@
 ---
 name: executing-plans
-description: Use when you have a written implementation plan to execute in a separate session with review checkpoints
+description: Use when you have a written implementation plan whose tasks are few, small or closely tied, to build in this chat
 ---
 
 # Executing Plans
@@ -67,9 +67,10 @@ After all tasks complete and verified:
 - Hit a blocker (missing dependency, test fails, instruction unclear)
 - Plan has critical gaps preventing starting
 - You don't understand an instruction
-- A fix has failed once (systematic-debugging, Phase 4 step 4)
 
 **Ask for clarification rather than guessing.**
+
+**A fix that has failed once is not a question for him.** Stop patching and follow systematic-debugging, Phase 4 step 4: a fresh Fable finds the cause (D4340).
 
 ## When to Revisit Earlier Steps
 

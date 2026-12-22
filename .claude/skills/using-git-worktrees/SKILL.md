@@ -99,8 +99,9 @@ cd "$path"
 
 ## Step 2: Project Setup
 
-This project's packages belong to `raptor-port/`, not the repo root. Install there only after
-checking that `raptor-port/node_modules` is a real folder and not a link to another checkout's.
+This project's packages belong to `raptor-port/`, not the repo root. If `raptor-port/node_modules` is a link to
+another checkout's, remove only the link first (D4121). Then install from `raptor-port/` with `npm run pc -- ci`,
+which books its place (`raptor-port/docs/shipping-steps.md` §The checks).
 
 **If you share dependencies into the worktree with a symlink instead** (to
 skip a slow install), that link is now something you did not author for the
@@ -116,8 +117,9 @@ link can overwrite the real dependency folder in every checkout that merges it.
 
 ## Step 3: Verify Clean Baseline
 
-Run only the test files for the code you are about to change. The full suite is GitHub's run, or
-goes through the booking command on his PC (`.claude/rules/shipping.md` §The checks).
+Run the one unit test file closest to the code you are about to change. Several test files together,
+or the full suite, are heavy checks: they go to GitHub first, or through the booking command on his PC
+(`.claude/rules/shipping.md` §The checks).
 
 **If tests fail:** Report failures, ask whether to proceed or investigate.
 
