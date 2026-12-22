@@ -12,7 +12,7 @@ this page and a ruling differ, the ruling wins.
 |---|---|
 | Opus 5.5 hosts, Fable plans, Astra builds (D4070) | Opus 5.6 hosts, plans, builds and fixes; Fable only after a failed fix or a design called wrong (D4340) |
 | Four readers every time (D4128) | The multi-squadron seats: seven on the first and last read, four on the small fix rounds between (D4341) |
-| Astra walks beside Sonnet; Fable designs scenarios (D4001) | A fresh Opus walks beside Sonnet; Astra and a fresh Opus design scenarios (D4342, D4345) |
+| Astra walks beside Sonnet; Fable designs scenarios (D4001) | A fresh Opus walks in Sonnet's place and a second one beside it, until he says to go back to Sonnet (D4365, D4342); Astra and a fresh Opus design scenarios (D4345) |
 | Fable writes the app's words; Astra writes rule lines | Opus drafts app words, a different fresh Opus reviews (D4345); Opus writes rule lines, a fresh Opus that did not write them checks (D4349, 22 Dec 26, on `main`; it replaces D4344) |
 | The Model B tally | Ended. The counts of D4122 and D4123 and the running score of D4125 go on |
 | Branch from `claude/msq-s1-guard-340`; ask chat 417 or 439 | That branch is behind. The work is on `claude/msq-guard-496` and `claude/msq-faults-486`; ask their holders |
@@ -61,8 +61,10 @@ could go ahead alone and what it would cost; do not start it unasked.
    where a ruling has changed. Never weaken a test. When a fix fails once, or a reader calls the design wrong, stop: a
    fresh Fable finds the cause and redesigns, Opus builds.
 10. **Check.** FULL. Tell him at once which checks apply, with a first estimate of the walk; the firm size after the
-    roll-call (D4059). Roll-call and door check, scenarios by Astra and a fresh Opus, the walk by Sonnet with a fresh
-    Opus beside it, Sonnet alone signing off, phone and desktop, with Undo, Redo and reload.
+    roll-call (D4059). Roll-call and door check, scenarios by Astra and a fresh Opus. The walk: a fresh Opus with
+    Sonnet's brief, alone signing off, and a second fresh Opus with the Opus walker's brief, not signing off (D4365;
+    Sonnet again once he says so), phone and desktop, with Undo, Redo and reload. A walk that would wait for his PC may
+    go to the cloud: read `D:/raptor-work/cloud-walks-2/HOW-TO.md` first; a refused cloud start is walked on the PC.
 11. **Reads.** These jobs join the multi-squadron batch, so its seats apply (the agent's reading of D4341): seven on
     the first and last read and on any larger round such as a redesign, four on the small fix rounds between, all fresh
     and blind. Astra stopped by its service in a fix read is accepted
