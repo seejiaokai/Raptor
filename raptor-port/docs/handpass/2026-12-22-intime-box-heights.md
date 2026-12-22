@@ -13,47 +13,49 @@ chat 526 before the walk (the order's §9): a blank cell is a thing nobody has w
 ## The roll-call
 
 Every reader goes through `reporting.ts parseReportingLines` or `intimeTime`, every drawing through `html.ts intimeLineHTML`, every typed write through
-`intimeFold` (found by searching every caller, 22 Dec 26; the fresh Opus designer's own search found no other). **H** = seen in the host's short run.
+`intimeFold` (found by searching every caller, 22 Dec 26; the fresh Opus designer's own search found no other). **H** = seen in the host's short run. A number is the walk's scenario (**w1** 1 to 14, **w2** 15 to 28); the pictures are in `D:/raptor-work/527/walks/<w1 or w2>/shots/`. Filled by chat 531 from the two reports; it opened the pictures named with a star.
 
 | Place | Shows the height as typed | Usable there | What else is painted there | Scenario, picture |
 |---|---|---|---|---|
-| Edit Schedule's week, desktop | H yes | H yes: Tab, Enter, Escape, a press elsewhere | H red note under the lines; amendment line: | |
-| Edit Schedule's week, phone | H yes | H yes | H red note | |
-| Scheduler Board, desktop | H yes | H yes | H red note; grip; amendment line: | |
-| Scheduler Board, phone | H yes | H yes | H red note | |
-| The line redrawn when Tab lands in it | | | | |
-| View-only Sched, member | | NO, read only | amendment line, no red note | |
-| View-only Sched, admin | | NO, read only | the same | |
-| A look back at an issued version, week and board | | NO, read only | that version's marks | |
-| A saved plan's preview | | NO, a preview | | |
-| The next-week peek | | NO, a preview | | |
+| Edit Schedule's week, desktop | H yes | H yes: Tab, Enter, Escape, a press elsewhere | H red note under the lines; amendment line: only under the changed line | 1, 2, 4, 5: `s4-d-week-10`*, `s8-d-week-lookback-AL2`* |
+| Edit Schedule's week, phone | H yes | H yes | H red note; amendment line | 1, 2, 5, 23: `s23-ph-week-undo`* |
+| Scheduler Board, desktop | H yes | H yes | H red note; grip; amendment line: only under the changed line's words | 9, 21, 23: `s23-dk-board-redo`* |
+| Scheduler Board, phone | H yes | H yes | H red note; grip | 6, 9, 21: `s21-ph-1-four`, `s9-p-4-dragged` |
+| The line redrawn when Tab lands in it | yes | yes: in and out by Tab changes nothing | nothing waits | 2: `s2-d-reload` |
+| View-only Sched, member | yes | NO, read only: no ✕, no "+ In-time", typing does nothing | amendment line, no red note | 3: `s3-d-view-member`* |
+| View-only Sched, admin | yes, issued and working copy | NO, read only; the jump from its changes list does not arrive (find 12, older) | the same | 3, 10: `s3-d-view-admin` |
+| A look back at an issued version, week and board | yes, each its own words | NO, read only | that version's marks | 3, 8, 27: `s8-d-week-lookback-AL2`* |
+| A saved plan's preview | yes | NO, a preview | nothing | 3, 27: `s3-d-viewplanpreview` |
+| The next-week peek | NO, because it draws no In-time line, a height or not | NO, a preview | – | 3, 26: `s3-d-peek-whole`; not found on the phone |
+| OIL Earn on the board | yes | NO, the lines are not typed there | the OIL marks on the names | 3, 17: `s17-ph-1-taken-out` |
+| A wave turned SC or AVALON | yes, words unharmed on return | ✕ and grip, no "+ In-time" | nothing | 25: `s25-dk-SC` (find 10, older) |
 | Print and export | NO, because neither carries these lines | – | – | the Opus designer's search |
 | The Traffic window ("FL240 / 1300H") | NO, because its text is never read as an in-time | – | – | – |
 
 | Reads the clock | Right on screen | Scenario |
 |---|---|---|
-| Crew rest and its warning | | |
-| The long day, Insights' work hours | | |
-| OIL, on the Leave War | | |
-| The week's wave header, the board's "(prev day)" | | |
-| The free-crew strip and crew list | | |
-| The SANS seat check, by the list and by a drag | | |
-| Auto sort and Sort all | | |
-| The red note and the warning list | H the note, week and board | |
-| "+ In-time"'s fill | H 09:00 after `VL 500 FT IN TIME 0900` and `FL 240` | |
+| Crew rest and its warning | yes: word for word the control's; 09:00 clear, 08:59 one minute short | 15: `s15a-dk-height`* beside `s15a-dk-control`*, `s15b-dk-h0859`* |
+| The long day, Insights' work hours | yes: 05:00 none, 04:59 a long day of 12h01 | 18: `s18-dk-h0459-warn`* |
+| OIL, on the Leave War | yes: 360, 359, 360, 361, 480 min, so half, half, half, full, full, in OIL Earn and the Leave War | 16, 17: `s16-dk-3-oilearn`*, `s16-dk-3-lw`*, `s16-dk-5-oilearn`*, `s16-dk-5-lw`* |
+| The week's wave header, the board's "(prev day)" | yes | 11: `s11-d-week-second`* |
+| The free-crew strip and crew list | yes: the band from 09:00, 08:00, 14:00, the names as the control's | 20: `s20-dk-h0900`, `s20-dk-h0800`, `s20-dk-alone` |
+| The SANS seat check, by the list and by a drag | yes: list, drag, note and warning agree | 19: `s19-dk-h0859-warn`* |
+| Auto sort and Sort all | yes, heights last in their own order | 9: `s9-d-1-autosort` |
+| The red note and the warning list | H the note, week and board | 6, 7, 22: `s6-d-07` |
+| "+ In-time"'s fill | H 09:00 after `VL 500 FT IN TIME 0900` and `FL 240` | 13, 14: `s14-week-withTO` |
 
 | Records it | Right on screen | Scenario |
 |---|---|---|
-| "N pending", the changes window, the change history | | |
-| Undo, Redo | H Redo kept `VL 500 FT IN TIME 09:00`; Undo to walk by its button | |
-| A reload | H the line kept | |
-| The amendment's marks on the changed line alone (D2977) | | |
+| "N pending", the changes window, the change history | yes: one change for one line | 2, 10, 12: `s12-d-list-split` |
+| Undo, Redo | H Redo kept `VL 500 FT IN TIME 09:00`; Undo by its button gives the exact words back | 1, 23: `s23-dk-board-redo`*, `s23-dk-9-first-undo` |
+| A reload | H the line kept | every scenario of w2, and 1, 2 |
+| The amendment's marks on the changed line alone (D2977) | yes when changed; NOT when typed back (find 11, older) | 1, 8: `s8-d-week-lookback-AL2`* |
 
 ## The breaks — GitHub run 51007847625, on 60144a6949
 
 41 breaks, one for each part of the reading (`scripts/handpass/breaks/intime-heights-526.json`), on eight machines. **35 CAUGHT, 6 NOT CAUGHT.** The six had
 no test; each now has one in `engine/intimeheights.test.ts`. Run again on 6096491032 with the new tests, the six and a new one for MHZ:
-**7 of 7 CAUGHT** (run 51009913016). **The seven new or rewritten by chat 527: 7 of 7 CAUGHT (run 51015682537). OWED: the whole list, now 47 (two more for find 9), on the last code commit.**
+**7 of 7 CAUGHT** (run 51009913016). **The seven new or rewritten by chat 527: 7 of 7 CAUGHT (run 51015682537). The whole list, now 47 (two more for find 9), on ca1aac2481, the last code commit then: 47 of 47 CAUGHT (run 51045901324, read by chat 531).**
 
 | Break | Reading of it | The test written |
 |---|---|---|
@@ -92,7 +94,7 @@ Designed blind by a fresh Opus (high): `../superpowers/briefs/2026-12-22-intime-
 | 11 | A changed line typed back on a published day: nothing pending, yet every line of the wave stays underlined, dotted | walker 1, 1 and 8 | the same with an ordinary line; `html.ts itMarks`, which this change does not touch: the wave's key keeps its mark, and where no line differs every line is given it | filed [INTIME-PUTBACK-MARK]; the host's own repeat owed |
 | 12 | View-only Sched's working copy: a tap on a changed In-time line in "1 pending" says "That detail is not shown on this page", the line being drawn there (find 8) | walker 1, 10 | the same with an ordinary line and an MSN box; the read-only drawing carries no address for the jump | filed [VIEWONLY-CHANGE-JUMP]; the host's own repeat owed |
 
-**Walker 1 (Sonnet, high; 1 to 14; 121 min, 455,575 tokens):** desktop 14, phone 13; every height and frequency line passed; finds 11 and 12, both met with ordinary lines too. Not walked: the next-week peek on the phone. Its report is in chat 527 only; logs and pictures `D:/raptor-work/527/walks/w1/`.
+**Walker 1 (Sonnet, high; 1 to 14; 121 min, 455,575 tokens):** desktop 14, phone 13; every height and frequency line passed; finds 11 and 12, both met with ordinary lines too. Not walked: the next-week peek on the phone. Its report whole, recovered by chat 531: `D:/raptor-work/531/rep-a8237ee4e3b372891.md`; logs and pictures `D:/raptor-work/527/walks/w1/`.
 **The peek draws no In-time line at all** (both walkers), so its roll-call row is NO, because it is a condensed view. **Find 9, the host's own repeat:** seen on the week and the board, by Shift+Enter and by a paste, a height and an ordinary pair alike.
 **RECORDs to show him:** `VL CLOUD 800 FT VIS 2000, IN TIME 0600` is in at 20:00 the evening before (2000 has no mark); `FL. 240`, `FL 240:0900`, `VL FL200-220-240`, `VL 500/1000/1500 FT` still hold a time.
 
@@ -116,7 +118,7 @@ whether the changed line on a published day wears its dotted amendment line on t
 ## What was not walked, and why
 
 The next-week peek on the phone (walker 1 found no way to it there); his iPhone's own keyboard and paste, and Safari (only his phone shows them); BB from a flying wave (the wave's title list offers SC and AVALON only);
-the week's day arrow and the board's next-week button with a line half typed, on the phone; a rear seat for the SANS check. The roll-call's cells are still to be filled from the two walkers' rows (their reports, and the walk plan's numbers).
+the week's day arrow and the board's next-week button with a line half typed, on the phone; a rear seat for the SANS check.
 
 ## The gates
 
