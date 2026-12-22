@@ -333,6 +333,23 @@ describe('a sign-off pressed on a day with an unanswered OIL question (D2294, D2
     expect(writeInputsBatch(() => { r.oil = { [SAT_ISO]: 0 } })).toBe(true); view.afterSchedMutate()
     expect(signShown(SAT), 'Yes became No').toMatchObject({ cur: '', sked: '' })
   })
+  /* the published comparison reads the answer as the signatures do (22 Dec 26, correction 10's other half): a Yes given again at
+     another stored amount moved the day's OIL key, so the day read "1 pending" and its names fell with nobody's OIL changed */
+  it('on a published day the same Yes at another stored amount is no change; a No is', () => {
+    const r: any = INPUTS.find((x: any) => x.iid === 'fx-train')
+    expect(writeInputsBatch(() => { r.oil = { [SAT_ISO]: 0.5 } })).toBe(true); view.afterSchedMutate()
+    const four = [['cur', 'ignite'], ['sked', 'bane'], ['plan', 'stiff'], ['appr', 'pump']] as const
+    for (const [role, who] of four) setSign(SAT, role, who)
+    setDayApproved(SAT, true)
+    for (const [role, who] of four) setSign(SAT, role, who)
+    expect(dayHasChanges(SAT), 'setup: nothing waits').toBe(false)
+    expect(writeInputsBatch(() => { r.oil = { [SAT_ISO]: 1 } })).toBe(true); view.afterSchedMutate()
+    expect.soft(dayHasChanges(SAT), 'still Yes: nothing waits').toBe(false)
+    expect.soft(signShown(SAT), 'and the names stand').toMatchObject({ cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' })
+    expect(writeInputsBatch(() => { r.oil = { [SAT_ISO]: 0 } })).toBe(true); view.afterSchedMutate()
+    expect(dayHasChanges(SAT), 'Yes became No').toBe(true)
+    expect(signShown(SAT)).toMatchObject({ cur: '', sked: '', plan: '', appr: '' })
+  })
   it('on a published day an answer to an open question saved WITH another change of the input still clears the names', () => {
     for (const [role, who] of [['cur', 'ignite'], ['sked', 'bane'], ['plan', 'stiff'], ['appr', 'pump']] as const) setSign(SAT, role, who)
     setDayApproved(SAT, true)
