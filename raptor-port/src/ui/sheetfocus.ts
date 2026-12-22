@@ -503,5 +503,3 @@ export function menuFirst(box: HTMLElement): HTMLElement | null {
 
 /** the newest sheet holding the keyboard, if any (the Scheduler Board asks before its own Escape and Tab) */
 export const topSheet = (): HTMLElement | null => newest(x => !!x.holds && x.holds !== 'itself')?.box ?? null
-/** read by ui/InputWindow.tsx until it joins the list like everything else, in the commit after next */
-export const escListTop = (): HTMLElement | null => front()?.box ?? null

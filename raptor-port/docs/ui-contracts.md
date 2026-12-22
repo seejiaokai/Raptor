@@ -851,10 +851,8 @@ any window over the schedule — is asked straight after the route's blur, and t
 four question sheets (OIL, upchit, "covers other days", "no medical document") take the keyboard when they open and
 give it back when they close (`sheetfocus.ts`) — and since 24 Oct 26 so do the larger windows over the schedule: a request's
 window opened from the schedule, Week insights, the document viewer and the four template and plan windows (Duty templates, Day
-templates, Flying waves, Plans); those last four and Insights close on Escape, heard before the Scheduler Board's own Escape and
-only while the window is the topmost sheet, and a window opened from a menu item gives the keyboard back to the menu's button
-(`useEscClose`, `noteOpener` — [BOARD-MODALS-ESCAPE], [WINDOWS-KEEP-KEYS]); a request's window leaves Escape to a sheet of
-another's over it (the document viewer) — one Escape closes the front one only (`topSheet`). The Scheduler Board itself
+templates, Flying waves, Plans); each closes on Escape in its turn (`useSheet` — §One Escape, one list), and a window opened from a
+menu item gives the keyboard back to the menu's button (`noteOpener` — [BOARD-MODALS-ESCAPE], [WINDOWS-KEEP-KEYS]). The Scheduler Board itself
 closes on Escape too since 30 Oct 26 ([BOARD-ESCAPE-CLOSE] — §Escape closes the board as ✓ Done does). **Spacing alone is no change** (`engine/slots.ts txtSet` folds the
 stored words too): a box whose stored words hold a doubled space is not written by a click or a Tab through it.
 **After a day's last box with no button below it** the caret stays in that box (D597 — the paragraph above; it ended on
@@ -1323,8 +1321,8 @@ history).
   §[ALL-AVAIL-WINDOW], "Never over the board's preview bar"). It closes on ✕, a page change, a week change and a sign-in or
   sign-out (`state/view.ts` CHGWIN, VIEW_RESET) — never on a tap outside it or a scroll (it is a window, not a
   pop-up); and since his D2112 (17 Nov 26, [CHGWIN-ESCAPE]) on Escape when it was the last thing opened or pressed, as the
-  ALL AVAIL window does (§[ALL-AVAIL-WINDOW], "Escape"). The one pressed last of it and the ALL AVAIL window is in front (411 over 410); both stay under the bubble
-  (430), a drawer (440) and a modal (470).
+  ALL AVAIL window does (§[ALL-AVAIL-WINDOW], "Escape"). The one pressed last of it and the ALL AVAIL window is in front (§One Escape, one list); both stay under the bubble
+  (439), a drawer (440) and a modal (470).
 - **Inside** — the head ("Changes · Tuesday 14/7", or "Changes · week of 13/7"; under it "Not yet published" /
   "Published · N changes waiting to go out as AL1"); tabs **New to you N** · **All changes N** · **To go out · ALn N**
   (only when the chosen days include a published day; with the week chosen it lists the published days, each opening its
@@ -1359,8 +1357,8 @@ history).
   bottom: **"History on · N changes"** (every change on the chosen day or week, a move once; "Changes · N changes" on
   View-only Sched and on a board showing a look, where History draws nothing) and **"Show ▴"**, the whole of it one button that brings the panel back
   where it was; ✕ closes the window and History with it. Turning a phone sideways (or narrowing a window) across either
-  width redraws the window at once — it listens to the screen, not only to the schedule (Astra's final read). Hidden, the bar sits one layer above the two floating windows
-  (412), so the ALL AVAIL window can never cover it (Astra); a week or page change closes it as it closes the panel. A line with nowhere to go on this page
+  width redraws the window at once — it listens to the screen, not only to the schedule (Astra's final read). Hidden, the bar has a layer clear of every movable window's
+  (437), so the ALL AVAIL window can never cover it (Astra), however many are up, and a question asked since stands over it; a week or page change closes it as it closes the panel. A line with nowhere to go on this page
   is listed but is not a button: no key and no input (a structural sentence, a Leave War decision with no Input, a Quals
   change, a publish), a detail the board does not draw while on the board (the area strip, the in-times, the traffic,
   the wave's title), the traffic on the week. An input's line goes to its row on the programme when accepted, else its
@@ -1871,15 +1869,40 @@ merely *hidden* is not equivalent: at phone width the burger menu sits
 outside the modal's stacking context and stays keyboard-focusable behind it,
 so a live-but-unpainted board was reachable with ordinary taps.
 
+### One Escape, one list: what Escape closes is what is drawn in front (D2112, D4258; rebuilt 23 Dec 26)
+
+**Everything Escape closes stands in one list (`ui/sheetfocus.ts`), and nothing else in the app closes anything on Escape:** the movable
+windows, the Leave War's windows, the veiled dialogs, every question card, the menus and small lists, the bell's list, the calendars, an
+opened row, a picked seat, a bar or note being carried, the Tracker's windows and a line half drawn on its chart. Joining gives a thing
+three things together: its turn for Escape, its layer on the screen, and its Tab where it holds the keys.
+- **How a new thing joins.** `useSheet(box, open, close)` — a sheet that takes the keys. `useQuestion` — a question card (every `AskCard`, and
+  the Input window's own). `useStands` — anything else a component draws. `escCloses` — what is drawn from strings. On the Leave War
+  `lwEscCloses` (`lwescape.ts`), on the Tracker `useTrkWindow`. A thing drawn in the page's own flow says `inPlace` and has no layer.
+- **Which answers.** The newest in sight: opened, or brought forward by a press, last. What hangs inside a thing goes before it. Out of sight behind
+  another tab it is passed over, not forgotten, so it holds no press back (a Leave War day left open no longer stops the board's Escape).
+- **Typed words are a thing too**, as new as the typing: Escape puts them back first, wherever the box is, and what opened after them goes before
+  them. A box that knows whether it is unsaved says so (`data-says-dirty`, `data-dirty`) and is told `lw-revert`; any other is offered the press, and
+  if it does nothing with it what is in front closes. A figure saved with Enter owns nothing.
+- **The layer (`ui/layers.ts`).** `STANDS` holds each thing's own number in the stylesheets. It keeps that number until something older stands at
+  or above it, and then stands one higher, its shade with it; worked out from the list alone, never from what is in sight, and written on
+  the box itself. Windows count up from 411. What is not in the list keeps its place over them all: the phone's slim Changes bar 437, a note with a
+  button 438, the history bubble 439, then the ☰ menu 440. A question card over the page is 415: with five windows up it stands at 416, with ten at 421.
+- **The phone.** A Leave War window that blocks takes a tap on the page behind for itself, but never one on what opened over it (`inNewer`).
+- **What holds it whole.** `testing/escape-checker.ts` runs inside every unit test: at each press it fails if something stands over the page and is not
+  in the list, or if the newest is not drawn highest. `ui/layertable.test.ts` reads every stylesheet for a layer the table does not know.
+  `ui/escape-rollcall.test.ts` fails on a new place that names the key. `ui/escmembers-*.test.tsx` open everything in the guard rail kit's tables beside
+  the Calendar, both ways and across a visit to another page. `ui/escabove.test.tsx` proves the rule alone; `ui/escpairs.test.tsx` holds the pairs the
+  reads of 22 Dec 26 found.
+- **Two things are on purpose.** Escape with a run of dates picked by the keys closes the windows first, then lets the run go. The Timing readout is
+  no window of his work: with the keys in it the press is its own.
+
 **Escape closes the board as ✓ Done does (`[BOARD-ESCAPE-CLOSE]`, 30 Oct 26 — `ui/boardescape.ts`; D349's reading (a), the
 design guide §2 "Escape closes what opened last").** Only with the keyboard nowhere or on a button of the board, and only
 with nothing over it. In one of the board's own boxes Escape is the box's: it puts the old time or words back and leaves
 the box (D1011, `textedit.ts routeKeyDown`), the board staying — the next Escape closes it; the board's search box is only
-left. A window, sheet or menu over the board (`windowOverSchedule`, the topmost sheet, the changes and ALL AVAIL windows,
-the bell's list, the OIL list, `.wavemenu` menus, the ⋯ menu, a date box's calendar, any `.floatwin` or veiled
-`.airpop`), a picked seat (`ARM`, put down first) or a drag under way answers first or keeps the board. What stands over
-the board is read as the key goes DOWN (the window's capture phase, before any window closes itself on the same press; the
-bell's list takes its Escape before the board hears it, `ui/escape.ts`, D4258) and the board closes as it comes back UP at the window, only if no listener stopped or answered it;
+left. The board is the ground everything opens over: whatever is up and in sight in the app's one list (`escUp`, above — a picked seat too) or a
+drag under way answers first or keeps the board. What stands over
+the board is read as the key goes DOWN and the board closes as it comes back UP at the window, only if no listener stopped or answered it;
 a held key's repeats are not a press. When the board closes by any way out, the keyboard goes back to where it was when
 the board opened (`sheetfocus.ts locate`), or off the board's hidden buttons. Pinned by `ui/boardescape.test.tsx` and
 `e2e/board-escape-traffic.spec.ts`.
@@ -1900,13 +1923,12 @@ Pinned by `ui/boardkeys.test.tsx`, `html.test.ts` and `e2e/board-escape-traffic.
 **The board's small menus and the two windows that hold no keys close on Escape (`[VEILED-WINDOWS-BAR]`'s Escape part,
 3 Nov 26 — `sheetfocus.ts escCloses`).** The + Block, Templates, plans-selector, + Wave (`board.ts popMenu`) and stores
 (`interactions.ts openStoresMenu`) menus, the Traffic window and the day-details window (`Modals.tsx`, `useEscWindow`)
-each join one list as they open and leave it as they close; the newest answers Escape, on the document's capture phase,
+each join the one list (above) as they open and leave it as they close; the newest answers Escape
 and takes the press — the Scheduler Board under it stays (the next Escape closes the board). A menu's Escape unhooks its
 outside-click listener and puts the keys back on its button (`menuEscape`); a window's puts them back, by any way out,
 where they were when it opened — its Traffic button or ⓘ — if they are nowhere or were inside it, found again on the
 board itself when it opened there (`locate` looks inside `#schedBoard` for a control of the board). In a Traffic line
-Escape closes the window after the line's own blur has saved it, as a press on ✕ does. A question sheet or a window that
-holds the keys (`topSheet`) over any of them answers first; a held key's repeats are not a press. With the keys in one of
+Escape closes the window after the line's own blur has saved it, as a press on ✕ does. A held key's repeats are not a press. With the keys in one of
 the schedule's own boxes on the page behind — only those whose Escape puts the old words back (`textedit.ts routeKeyDown`:
 the week's text cells, an input's cells, the board's wrapping boxes and time boxes, the in-time lines, the stores, area and
 area-time cells), Tabbed to while the window or menu stays up — Escape is the box's and the window or menu waits for the
@@ -1927,7 +1949,7 @@ week's day name (`html.ts`, `.dow.crewday`) are `role="button"` `tabindex="0"` s
 `#sbDays` — the keys stay on the chip pressed after the strip's redraw; `interactions.ts routeOpenKey` for the day name);
 the view week keeps the reference's markup (`html.test.ts normDow`). While the board is open Tab goes round it
 (`boardescape.ts keepTabOnBoard`) — last stop to first, first to last, a Tab from the page behind back onto it — what lies
-over the board keeping its own keys. Escape closes the Sort all box (`useEscClose`). Pinned by `ui/boardmenukeys.test.tsx`
+over the board keeping its own keys. Escape closes the Sort all box (`useSheet`). Pinned by `ui/boardmenukeys.test.tsx`
 and `e2e/keys-windows.spec.ts`.
 **The board's last two menus, and one menu at a time ([BOARD-KEYS-LEFT], the night of 7–8 Nov 26; the two reads of 8 Nov
 26).** At a phone's width (a narrow window at a desk, a tablet with a keyboard) the ⋯ beside the highlighter (Insights,
@@ -5269,7 +5291,7 @@ Three things stay decided:
   full — `OilBand`, and then the top bar's copy is not drawn). Where a save has failed too, "Not saved" is the line above it.
   Its words and both buttons share ONE line at every width: where the letters are too wide the bar steps its own letters and
   gaps down (`--oil-fit`), then closes its buttons up; no word is cut. The line under a band is amber, never Edit Schedule's
-  cyan. The keyboard goes to "Answer OIL" as it appears and Escape, pressed on the bar, closes it (the look's L7). A passing
+  cyan. The keyboard goes to "Answer OIL" as it appears and Escape, pressed on the bar, closes it and nothing else (the look's L7; D830). A passing
   note keeps its own place at the foot — the bar is no longer there to cover. The sentence about a phone's two lines, above,
   is the look it had before. Pinned by `ui/oilconfirm-look.test.tsx`, `ui/oilwait.test.tsx`, `e2e/oilwait.spec.ts`; walked
   `scripts/handpass/dl-oil.mjs`, `dl-band-built.mjs`.]*** **Both pucks flash at every door** (the check's walk, C2 —
@@ -6018,8 +6040,8 @@ own the instant the anchor does — no new gesture needed, and nothing has to
 notice and re-raise it. Tearing it down instead would have broken the case
 that reaches this path directly.
 
-**It stacks UNDER every box that can open over the board** — `z-index:430`,
-above `.schedboard` (400, the only surface it anchors to) and below `.drawer`
+**It stacks UNDER every box that can open over the board** — `z-index:439`,
+above `.schedboard` (400, the only surface it anchors to), the movable windows and the phone's slim Changes bar (437), and below `.drawer`
 (440), `.airpop` (460), `.modal` (470) and the wave/stores/role menus (480).
 It shipped at 500, above the lot, and on a phone it stays up for several
 seconds after the tap that raised it — so tapping a detail and then opening any dialog
@@ -8229,14 +8251,9 @@ that froze everything behind it to a panel you can read the grid around:
   Escape — its ✕ and a scrim tap were the only ways out — while the input editor
   peels its layers on Escape and the Medical as-of picker closes on it, so the
   tab read as broken on a keyboard and left anyone there shut inside a
-  `role="dialog"`. The handler lives in the WRAPPER, for the same reason the
-  scrim does: a sheet cannot then be written without it. It listens in capture
-  (a field's own Escape must not swallow it) and only the TOPMOST `.bidsheet`
-  acts — a guard that never fires today, since Leave War sheets REPLACE one
-  another rather than stacking, but that keeps one press peeling one layer if two
-  are ever mounted at once. The Legend and the under-manned list use their own
-  overlay rather than `Sheet`, so `Chrome.tsx` restates the rule for the pair
-  (Legend first when both are open). Pinned in `scrim.test.tsx` over the same
+  `role="dialog"`. The WRAPPER joins the app's one list (§One Escape, one list), for the same reason the
+  scrim lives there: a sheet cannot then be written without it. Which one answers, and which is drawn in front, is the list's. The Legend and the
+  under-manned list use their own overlay rather than `Sheet`, and join the same list from `Chrome.tsx`. Pinned in `scrim.test.tsx` over the same
   eight-sheet table the scrim uses — a per-sheet test would pass while a ninth
   sheet shipped without it — and in `chrome.test.tsx` for the Legend.
 
@@ -8850,7 +8867,7 @@ The Inputs / SANS redesign, plan §3.4. `ui/DaysWindow.tsx`, on the windows shel
   and nothing is saved. An edit, Cancel or ✕ ends the wait.
 - **The Leave War's New-period sheet, asked for from Days** (`leavewar/ui/warask.ts`, `sync.ts openNewPeriod`): the
   Leave War comes to the front and its own sheet opens with the dates picked — the calendar on that month, the span in
-  words, a name still to type — drawn over Days and the form (layers 480 / 481 against the windows' 410 / 411), whole on
+  words, a name still to type — drawn over Days and the form (§One Escape, one list), whole on
   the screen. Closed without creating, the next "+ New" opens as it always has. A member gets no sheet.
 - Gates: `e2e/leavewar.spec.ts` "Days opens from the Leave War's settings: the month sets a date's class, and the grid
   behind it follows at once", "a weekday's heading on Days sets every such day from a date onward, and the war's rows
@@ -11688,8 +11705,8 @@ pressed or opened again, waits: the window closes first. The ☰ menu and the �
 Sched's on a phone, the board's) are in the same list, so one Escape over them closes the menu alone. Opened again from
 another count, the keys go back to that count. However it closes — ✕, Escape, a page or week change — it leaves the
 window order (`ui/winorder.ts gone`), so the window brought forward before it is in front again and the next Escape is
-that one's; it stands in that order from the moment it opens (`forward`), like every FloatWindow (the code reads of 17 Nov
-26). Over the Scheduler Board the board waits for it (`ui/boardescape.ts overBoard`); the next Escape closes the board.
+that one's; it stands in that order from the moment it opens, like every FloatWindow (the code reads of 17 Nov
+26). Over the Scheduler Board it is the newer, so the board stays (`ui/boardescape.ts overBoard`); the next Escape closes the board.
 Pinned by `src/ui/escwindows.test.tsx`.)*
 
 *(Since 8 Oct 26 it is no longer the only one of its kind: every window of the Inputs / SANS calendar job is this
@@ -11808,8 +11825,8 @@ belongs to the LAYOUT it was made in: a desktop box never applies on a phone,
 where only how far he dragged the panel up or down is his. Shown boxes are
 clamped into the screen so the bar and its ✕ — the only way to close it — can
 never be stranded. Every fresh open starts clean (footer and position); a new
-subject tapped while it is open keeps its place. **Stacking: z-index 410** —
-above the board (400), below every dialog (420–480); the toast (540) shows over it.
+subject tapped while it is open keeps its place. **Stacking: from z-index 410 up** (§One Escape, one list) —
+above the board (400), below every dialog (440–480); the toast (540) shows over it.
 
 **Never over the board's preview bar (`[AVAILWIN-PREVIEW-BAR]`, 28 Sep 26).** When the board shows a version or a plan,
 its bar under the day head ("Back to live", "Load onto working copy", "Switch to this plan") is the way home — and the

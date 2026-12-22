@@ -22,6 +22,7 @@ import { GUARD_ROWS, GUARD_ORDER, FLOAT_WHERE, trackerWindowUp, TRACKER_SHOWS, g
 import { trackerAsking } from '../tracker/role.js'
 import * as DRAWN from './windrawn'
 import { forward, gone, _resetFloatWins } from './winorder'
+import { escCloses } from './sheetfocus'
 import { saveRefused } from '../storage/savewait'
 import { warSheetOpen, warShowOpen, setGuardAsk, setEntryChecker, refuse, checkEntry, rawOnPurpose, type GuardOpts, type GuardRefusal } from '../state/guard'
 import { makeEntryChecker, INSTALLED, RAW_BY_NAME, type Checker } from '../testing/entry-checker'
@@ -211,6 +212,10 @@ describe('R1 — every flag has a row, and every row reads what its window is dr
       expect(r, `${id} has its row`).toBeTruthy()
       expect(r.open(), `${id}: not up`).toBe(false)
       forward(id)
+      expect(r.open(), `${id}: a name nothing draws is no window`).toBe(false)
+      /* (this file runs with no page: a stand-in for the box a window draws) */
+      const el = { isConnected: true, style: {}, closest: () => null, matches: (s: string) => s.startsWith('.floatwin'), contains: () => false } as unknown as HTMLElement
+      escCloses(() => el, () => {}, null, { id, win: true })
       expect(r.open(), `${id}: up`).toBe(true)
       gone(id)
       expect(r.open(), `${id}: gone`).toBe(false)
@@ -261,14 +266,14 @@ describe('R2 — every movable window has a row', () => {
 
 /* ---- R3 — EVERY FRAME IS COUNTED, ONE BY ONE (§3.4; K1b) ----
    In every non-test file under src/ but the Tracker's (R4's, K1c): each frame's mark — role="dialog", aria-modal,
-   className="airpop…", className="modal", a <Sheet call — each call of the hooks a window is closed by (useSheetFocus,
-   useEscClose, useEscWindow, escCloses, useFloatWin, useBarFree), so a window drawn as a plain box is seen by its keys,
+   className="airpop…", className="modal", a <Sheet call — each call of the hooks a window is closed by (useSheet, useStands,
+   useQuestion, useEscWindow, escCloses, useFloatWin, useBarFree), so a window drawn as a plain box is seen by its keys,
    and each use of the five question components. The census pins, per file, every occurrence in the order it stands in the
    source, each mapped: `row <id>` — the frame of that row; `in <id>` — a part of that row's window, or a question
    standing over it; `no <reason>` — not a frame (a comment, a selector, the hook's own body, a component's own file whose
    uses are counted where it is drawn). A Leave War <Sheet call is `row lwshow` exactly when it carries the show-only mark
    (his D2740 — two calls), every other `row lwsheet`. */
-const FRAME_RE = /role="dialog"|aria-modal|className="airpop|className="modal"|<Sheet\s|\buseSheetFocus\(|\buseEscClose\(|\buseEscWindow\(|\bescCloses\(|\buseFloatWin\(|\buseBarFree\(|<OilConfirm\b|<UpchitConfirm\b|<MedClashConfirm\b|<DocConfirm\b|<AskCard\b/g
+const FRAME_RE = /role="dialog"|aria-modal|className="airpop|className="modal"|<Sheet\s|\buseSheet\(|\buseStands\(|\buseQuestion\(|\buseEscWindow\(|\bescCloses\(|\buseFloatWin\(|\buseBarFree\(|<OilConfirm\b|<UpchitConfirm\b|<MedClashConfirm\b|<DocConfirm\b|<AskCard\b/g
 /** the frame marks in a source, in order: the mark, and the rest of its line */
 export const framesIn = (src: string): { mark: string; line: string }[] =>
   [...src.matchAll(FRAME_RE)].map(m => ({ mark: m[0].trim().replace(/\($/, ''), line: src.slice(m.index!, src.indexOf('\n', m.index!) < 0 ? undefined : src.indexOf('\n', m.index!)) }))
@@ -301,44 +306,48 @@ const FRAMES: Record<string, string[]> = {
   'leavewar/ui/WarSheet.tsx': ['row lwsheet'],
   'leavewar/ui/lwescape.ts': ['no how anything on the Leave War joins the Escape list — each window its own row'],
   'leavewar/ui/select.ts': ['no a selector — what a press may start on'],
-  'ui/AskCard.tsx': ['no a selector — the frames a card hangs in'],
+  'ui/AskCard.tsx': ['no a selector — the frames a card hangs in', DEF, 'no inside the hook\'s own body', 'no the card\'s own body — each use is counted where it is drawn'],
   /* G1-2a (chat 321): "Discard what you typed?" is the doors' own question, asked BEFORE anything closes and answered by the
      press itself (Discard or Keep editing) — never a window a door closes; its Escape is its Keep editing */
-  'ui/DiscardCard.tsx': ['no the doors\' own question "Discard what you typed?" — answered by the press, never closed by a door (G1-2)', 'no its Escape is its Keep editing (G1-2)'],
+  'ui/DiscardCard.tsx': ['no the doors\' own question "Discard what you typed?" — answered by the press, never closed by a door (G1-2)'],
   'ui/AvailWindow.tsx': rep(3, 'row avail'),
   'ui/ChangesWindow.tsx': rep(4, 'row chg'),
-  'ui/DateBox.tsx': rep(2, 'row datecal'),
-  'ui/DayTplModal.tsx': rep(4, 'row daytpl'),
+  'ui/DateBox.tsx': rep(3, 'row datecal'),
+  'ui/DateCal.tsx': ['no a calendar\'s month and year lists — in whatever window holds the calendar'],
+  'ui/DayTplModal.tsx': rep(3, 'row daytpl'),
+  'ui/DisplayPanel.tsx': ['no an opened line of Admin → Display — a row of its page (its own row, dispslide, counts what is slid in it)'],
   'ui/DocConfirm.tsx': rep(6, OWN),
   'ui/DocViewer.tsx': rep(7, 'row docview'),
-  'ui/DraftsModal.tsx': rep(4, 'row drafts'),
+  'ui/DraftsModal.tsx': rep(3, 'row drafts'),
   'ui/Drawer.tsx': ['row drawer', 'row sqnlist'],
-  'ui/DutyTplModal.tsx': rep(4, 'row dutytpl'),
+  'ui/DutyTplModal.tsx': rep(3, 'row dutytpl'),
   'ui/FloatWindow.tsx': ['no a comment', 'no a comment', ...rep(5, 'no the movable windows\' frame — each window its own row, by its id (R2)')],
-  'ui/InputWindow.tsx': ['row inputdlg', 'in inputdlg', 'in inputedit', 'in inputedit', 'in inputdlg', 'in inputedit', 'in inputedit', 'in inputedit', 'in inputedit', 'in inputedit', 'row inputdlg', 'row inputdlg', 'row inputdlg'],
-  'ui/InputsCal.tsx': ['in inputsday', 'row icpick', 'in inputsday', 'row icpick', 'row icpick'],
-  'ui/InputsPage.tsx': ['row oilrevise'],
+  'ui/InputWindow.tsx': ['row inputdlg', 'in inputedit', 'in inputdlg', 'in inputedit', 'in inputedit', 'in inputdlg', 'in inputedit', 'in inputedit', 'in inputedit', 'in inputedit', 'in inputedit', 'row inputdlg', 'row inputdlg', 'row inputdlg'],
+  'ui/InputsCal.tsx': ['in inputsday', 'row icpick', 'no a run of dates picked by the keys — a mark of the page', 'in inputsday', 'row icpick', 'row icpick'],
+  'ui/InputsPage.tsx': ['no the dates pop-up — a list a press outside closes (what is typed in its editor is the row defwin)', 'row oilrevise'],
+  'ui/LogicPage.tsx': ['no the filter menu — a list a press outside closes'],
   'ui/MedClashConfirm.tsx': rep(6, OWN),
   'ui/MedMoveConfirm.tsx': rep(3, 'row medmove'),
   'ui/MedicalView.tsx': rep(2, 'row medcal'),
-  'ui/Modals.tsx': [...rep(8, 'row daypop'), ...rep(8, 'row airpop'), ...rep(4, 'row insights')],
+  'ui/Modals.tsx': [...rep(8, 'row daypop'), ...rep(8, 'row airpop'), ...rep(3, 'row insights')],
   'ui/OilConfirm.tsx': rep(6, OWN),
-  'ui/OilWaitSheet.tsx': ['row oilwait'],
-  'ui/SchedBoard.tsx': ['row boardmenus', ...rep(6, 'row cxdlg'), ...rep(7, 'row sortall')],
-  'ui/SansCal.tsx': ['no the Highlight list — a list a press outside closes'],
+  'ui/OilWaitSheet.tsx': ['row oilwait', 'no the "Not added" bar while the keys are on it — a bar of the page'],
+  'ui/SchedBoard.tsx': ['row boardmenus', ...rep(5, 'row cxdlg'), ...rep(6, 'row sortall')],
+  'ui/SansCal.tsx': ['no the Highlight list — a list a press outside closes', 'no a run of dates picked by the keys — a mark of the page'],
   'ui/ScheduleInsightsMenu.tsx': ['row insmenu'],
   'ui/SquadronMenu.tsx': ['row sqnlist'],
   'ui/TypeLegend.tsx': ['in inputedit'],
   'ui/UpchitConfirm.tsx': rep(6, OWN),
   'ui/UsersFilter.tsx': ['no the filter\'s tick boxes on Admin → Users — a list a press outside closes'],
   'ui/UsersPanel.tsx': ['in addperson'],
-  'ui/WaveTplModal.tsx': rep(4, 'row wavetpl'),
+  'ui/WaveTplModal.tsx': rep(3, 'row wavetpl'),
   'ui/WeekCal.tsx': rep(8, 'row weekcal'),
   'ui/armescape.ts': ['no an armed seat — Escape puts it down; no window'],
   'ui/barfree.ts': [DEF],
   'ui/floatwin.ts': [DEF],
   'ui/schedule-tab.ts': ['no a selector — what Tab passes over', 'no a selector — what Tab passes over'],
-  'ui/sheetfocus.ts': [DEF, DEF, DEF, 'no inside the hook\'s own body', 'no inside the hook\'s own body', 'no inside the hook\'s own body', DEF],
+  'ui/sheetfocus.ts': [DEF, 'no inside the hook\'s own body', DEF, 'no inside the hook\'s own body', DEF, 'no inside the hook\'s own body', DEF, 'no inside the hook\'s own body', 'no inside the hook\'s own body', 'no inside the hook\'s own body'],
+  'ui/topbits.tsx': ['no the bell\'s list — a list a press outside closes'],
 }
 /** what is wrong between the source's frames and a census: a file not in it, a count that moved, a label naming no row,
  *  a Leave War sheet whose label and show-only mark disagree, a file the census names that has no frame */
@@ -479,9 +488,9 @@ describe('R7 — the scans catch a planted window', () => {
     const ids = new Set(GUARD_ROWS.map(r => r.id))
     const plant = (f: string, extra: string) => frameProblems({ ...files, [f]: files[f] + extra }, FRAMES, ids)
     expect(plant('ui/Modals.tsx', '\nconst X = () => <div className="modal" id="newModal" />\n'))
-      .toEqual(['ui/Modals.tsx: 21 frame(s), the census maps 20 — give the new one a row in ui/guard.ts GUARD_ROWS, or name it here with its reason'])
+      .toEqual(['ui/Modals.tsx: 20 frame(s), the census maps 19 — give the new one a row in ui/guard.ts GUARD_ROWS, or name it here with its reason'])
     expect(plant('ui/InputsPage.tsx', '\nconst Y = () => <OilConfirm who="x" />\n'))
-      .toEqual(['ui/InputsPage.tsx: 2 frame(s), the census maps 1 — give the new one a row in ui/guard.ts GUARD_ROWS, or name it here with its reason'])
+      .toEqual(['ui/InputsPage.tsx: 3 frame(s), the census maps 2 — give the new one a row in ui/guard.ts GUARD_ROWS, or name it here with its reason'])
     const marked = files['leavewar/ui/BidPicker.tsx']!.replace('<Sheet testid="postin-sheet"', '<Sheet showOnly testid="postin-sheet"')
     expect(frameProblems({ ...files, 'leavewar/ui/BidPicker.tsx': marked }, FRAMES, ids))
       .toEqual(['leavewar/ui/BidPicker.tsx #7: a Leave War sheet is lwshow exactly when it carries showOnly (D2740)'])
@@ -570,11 +579,13 @@ const TRK_FRAME_RE = new RegExp(FRAME_RE.source + '|className="pop"|className="l
 const trkFramesIn = (src: string): string[] => [...src.matchAll(TRK_FRAME_RE)].map(m => m[0].trim().replace(/\($/, ''))
 /* THE TRACKER'S FRAMES, per file, in source order: `trk <id>` — drawn from that TRK_WINDOWS state; `no <reason>` */
 const TRK_FRAMES: Record<string, string[]> = {
-  'tracker/components/FlexSettings.jsx': ['trk flexWinOpen', 'trk flexWinOpen'],
-  'tracker/components/Legend.jsx': ['no the Legend — a list, a press outside closes it (§3.2 (g))'],
+  'tracker/components/useTrkWindow.js': ['no how the Tracker\'s windows join the app\'s Escape list — each window its own id'],
+  'tracker/components/FlexSettings.jsx': ['trk flexWinOpen', 'trk flexWinOpen', 'trk flexWinOpen'],
+  'tracker/components/Header.jsx': ['no a menu of the bar — a list, a press outside closes it (§3.2 (g))'],
+  'tracker/components/Legend.jsx': ['no the Legend — a list, a press outside closes it (§3.2 (g))', 'no the Legend — a list, a press outside closes it (§3.2 (g))'],
   'tracker/components/Modals.jsx': ['trk dlg', 'trk dlg', 'trk dlg', 'trk editId', 'trk infoId', 'trk sylModalOpen', 'trk ordMode', 'trk copyOpen'],
   'tracker/components/Pop.jsx': ['trk pop', 'trk pop'],
-  'tracker/components/ShowAllPanel.jsx': ['trk showAllOpen'],
+  'tracker/components/ShowAllPanel.jsx': ['trk showAllOpen', 'trk showAllOpen'],
   'tracker/components/SidePanel.jsx': ['trk lullPick', 'trk lullCopy', 'trk failLog', 'trk downLog', 'trk downLog'],
 }
 const PANEL_FILE = 'tracker/components/SidePanel.jsx'
@@ -1127,7 +1138,7 @@ describe('R6 — the checker fires', () => {
   })
   it('it is installed under every test: both suites\' set-ups load it, and the store and perms call it', () => {
     const cfg = readFileSync(join(SRC, '..', 'vite.config.ts'), 'utf8')
-    expect(cfg).toMatch(/setupFiles: \['src\/testing\/marks-guard\.ts', 'src\/testing\/entry-checker\.ts'\]/)
+    expect(cfg).toMatch(/setupFiles: \['src\/testing\/marks-guard\.ts', 'src\/testing\/entry-checker\.ts', 'src\/testing\/escape-checker\.ts'\]/)
     expect(read('leavewar/test-setup.ts')).toMatch(/^import '\.\.\/testing\/entry-checker'/m)
     expect(uncomment(read('state/store.ts'))).toMatch(/if \(byPick\) checkEntry\('enter', scheduleUnit\)/)
     expect(uncomment(read('state/perms.ts'))).toMatch(/checkEntry\('switch', next\)\s*\n\s*setEffectiveRole\(next\)/)

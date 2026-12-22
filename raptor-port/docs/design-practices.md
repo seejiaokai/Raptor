@@ -421,13 +421,13 @@ reached: tests of each step prove the steps, not the coverage.
 | The thing | What the keys must do |
 |---|---|
 | A window, sheet or question | Tab and Shift+Tab go round INSIDE it; Escape closes it; when it closes, the keyboard goes back to the button that opened it (or the nearest sensible place if that is gone) |
-| Anything opened over something else | **Escape closes what opened last** — the calendar before the window behind it (as the date calendar does) |
+| Anything opened over something else | **Escape closes what opened last, and what opened last is drawn in front** (D2112, D4258) — the calendar before the window behind it (as the date calendar does). A new window, sheet, question, menu or small list gets both, and its hold on Tab, by joining the app's one list (`ui/sheetfocus.ts`: `useSheet`, `useStands`, `useQuestion`, `escCloses`). It never hears Escape or picks a layer by itself: `docs/ui-contracts.md` §One Escape, one list |
 | A set of tabs, a toolbar, a row of choices | ONE Tab stop for the set; arrow keys move within it; Home and End jump to the ends |
 | A menu button | Enter, Space or ↓ opens it on its first item; arrows move; Escape closes and returns to the button |
 | A fold ("How this works", a section) | its heading is a real button; Enter and Space open and close it; it says whether it is open |
 | A list to pick from | arrows move the choice; Enter picks; one Tab stop |
 | A date calendar | arrows by day and week; Page Up / Down by month; Enter or Space picks; a way to today; Home / End to the week's ends (the built date calendar also steps a year with Shift + Page Up / Down — D830); a way to clear ON THE BOX where a date may be empty (the calendar itself has none — D796) |
-| A text box | Enter and Escape keep the meanings the schedule gives them (D544, D732); Tab follows the ruled route on the schedule (D554, D555) |
+| A text box | Enter and Escape keep the meanings the schedule gives them (D544, D732); words typed and not saved go back first, and the next Escape is for what is in front (D1011, D4258); Tab follows the ruled route on the schedule (D554, D555) |
 | A dangerous question | the keyboard starts on the SAFE answer |
 
 - **Focus is always visible** — never remove the outline without drawing a clear one in its place, and check it against

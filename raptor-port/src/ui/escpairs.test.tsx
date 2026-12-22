@@ -1,0 +1,272 @@
+// @vitest-environment jsdom
+/* ONE ESCAPE, ONE THING, IN THE RUNNING APP: the pairs the reads of 22 Dec 26 found closing the wrong one, or two at once (chat 530; his D2112,
+   D4258, D830; the app's one list, ui/sheetfocus.ts). Each was one more thing that answered Escape by itself, outside the list. The rule for
+   every pair is proved alone in ui/escabove.test.tsx, and every window's place in the list in the escmembers files; these are the cases those do not
+   reach: a seat, a saved figure, a typed name, a bar that has the keys, a menu of the Tracker's, a line half drawn, the board. */
+import '../ui/escape'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent } from '@testing-library/react'
+import { withThird } from '../test-support/msq-world'
+import { $, tid, app, avail, C, chartEdit, doing, escape, goInputsCal, goLeaveWar, goTracker, guardTeardown, openBoard, openTrkAsk, OPEN, press, settle, topPick, trkDo, typeIn } from '../test-support/msq-guard-testkit'
+import { keyPress } from '../test-support/msq-guard-drops-kit'
+import { DAYSWIN, setDaysWin } from './pops'
+import { standsAt } from './layers'
+import { openChanges } from './changesopen'
+import { openDayPanel } from '../leavewar/ui/daypanelopen'
+import * as view from '../state/view'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+withThird()
+afterEach(async () => { vi.restoreAllMocks(); if (view.ARM) view.disarmSlot(); await doing(() => view.setOilBar(null)); await guardTeardown() })
+const calendar = () => doing(() => setDaysWin('2026-07-01'))
+const squadrons = async () => { await keyPress($('#sqnMenuBtn'), 'the squadron button'); expect($('#sqnMenu')).not.toBeNull() }
+
+describe('the Tracker\'s "Save them before switching?" over another page', () => {
+  const ask = async (setup: () => Promise<void>) => {
+    await app(); await goTracker(); await chartEdit()
+    await doing(() => view.setPage('editsched')); await setup(); await topPick('u149')
+    await vi.waitFor(() => expect(C.dlg?.msg).toContain('Save them before switching'), { timeout: 5000, interval: 10 })
+    await settle()
+  }
+  it.each<[string, () => void, () => unknown]>([
+    ['a picked seat', () => { view.armSlot('d:1.0.0') }, () => view.ARM],
+    ['the ALL AVAIL window', avail, () => view.AVAILWIN],
+    ['the Changes window', () => openChanges('week', 'all'), () => view.CHGWIN],
+    ['the Calendar', () => setDaysWin('2026-07-01'), () => DAYSWIN],
+  ])('with %s under it: Escape answers the question, and nothing else', async (_n, open, up) => {
+    await ask(() => doing(open))
+    expect(!!up(), 'the premise').toBe(true)
+    await escape()
+    expect([!!C.dlg, !!up()]).toEqual([false, true])
+  })
+  it('with the SANS Highlight list under it: the same', async () => {
+    await app(); await goTracker(); await chartEdit(); await goInputsCal('sans')
+    await keyPress(tid('sc-hl'), 'Highlight'); await squadrons()
+    await keyPress($('#sqnMenu [data-unit="u149"]'), '149')
+    await vi.waitFor(() => expect(C.dlg?.msg).toContain('Save them before switching'), { timeout: 5000, interval: 10 })
+    await escape()
+    expect([!!C.dlg, !!tid('sc-hl-menu')]).toEqual([false, true])
+  })
+  it('Tab from outside comes into it', async () => {
+    await app(); await openTrkAsk()
+    await act(async () => { $('#sqnMenuBtn')!.focus() })
+    await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Tab' }) })
+    expect(!!document.activeElement?.closest('#dlgModal')).toBe(true)
+  })
+})
+
+describe('the Tracker with the Calendar left open over it', () => {
+  it('a menu of its bar: the menu alone', async () => {
+    await app(); await calendar(); await goTracker()
+    await press($('#page-tracker .menu > button[id$="MenuBtn"]'), 'a menu of the bar')
+    expect(!!$('#page-tracker .menupanel.on'), 'the premise').toBe(true)
+    await escape()
+    expect([!!$('#page-tracker .menupanel.on'), !!DAYSWIN]).toEqual([false, true])
+  })
+  it('words typed in its search: the words alone, then the Calendar', async () => {
+    await app(); await calendar(); await goTracker()
+    const box = () => $('#hSearch') as HTMLInputElement
+    await act(async () => { box().focus(); fireEvent.change(box(), { target: { value: 'AVI' } }) }); await settle()
+    await escape()
+    expect([box().value, !!DAYSWIN]).toEqual(['', true])
+    await escape()
+    expect(!!DAYSWIN).toBe(false)
+  })
+  describe('a line half drawn on its chart', () => {
+    const at = (type: string, x: number, y: number) => {
+      const e = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, buttons: 1 })
+      for (const [k, v] of Object.entries({ pointerType: 'mouse', pointerId: 7, isPrimary: true })) Object.defineProperty(e, k, { value: v })
+      return e
+    }
+    const start = async () => {
+      await goTracker(); await trkDo(() => { if (!C.arrangeMode) C.toggleArrange(); C.setTool('line') })
+      await act(async () => { $('#flowSvg')!.dispatchEvent(at('pointerdown', 300, 300)) }); await settle()
+      expect(!!C.lineDrawing(), 'the premise: a line begun').toBe(true)
+    }
+    it('begun with the Calendar up: Escape lets the line go, and the Calendar stays', async () => {
+      await app(); await calendar(); await start()
+      await escape()
+      expect([!!C.lineDrawing(), !!DAYSWIN]).toEqual([false, true])
+      await escape()
+      expect(!!DAYSWIN).toBe(false)
+    })
+    it('the Calendar opened after it: the Calendar first, then the line', async () => {
+      await app(); await start(); await calendar()
+      await escape()
+      expect([!!C.lineDrawing(), !!DAYSWIN]).toEqual([true, false])
+      await escape()
+      expect(!!C.lineDrawing()).toBe(false)
+    })
+    it('given up another way, it holds no press back', async () => {
+      await app(); await calendar(); await start()
+      await trkDo(() => C.setTool('move'))
+      await escape()
+      expect(!!DAYSWIN).toBe(false)
+    })
+  })
+})
+
+describe('the OIL bar, the keys on it', () => {
+  const bar = async () => {
+    await doing(() => view.setOilBar({ text: 'Not added — OIL not answered', wait: null } as any))
+    expect(document.activeElement, 'the premise: the keys are on it').toBe(tid('oilbar-answer'))
+  }
+  it.each<[string, () => void, () => unknown]>([
+    ['a picked seat', () => { view.armSlot('d:1.0.0') }, () => view.ARM],
+    ['the ALL AVAIL window', avail, () => view.AVAILWIN],
+    ['the Calendar', () => setDaysWin('2026-07-01'), () => DAYSWIN],
+  ])('with %s up: the bar alone; and with the keys elsewhere the bar is passed over', async (_n, open, up) => {
+    await app(); await doing(() => view.setPage('editsched')); await doing(open); await bar()
+    await escape()
+    expect([!!tid('oilbar'), !!up()]).toEqual([false, true])
+    await bar()
+    await act(async () => { (document.activeElement as HTMLElement).blur() })
+    await escape()
+    expect([!!tid('oilbar'), !!up()]).toEqual([true, false])
+  })
+})
+
+describe('the Inputs list\'s dates pop-up', () => {
+  const open = async () => {
+    await app(); await doing(() => { view.setPage('inputs'); view.setInpView('table') })
+    await keyPress($('#inRangeBtn'), 'the dates button')
+    expect(!!$('#inRangePop'), 'the premise').toBe(true)
+  }
+  it('then the squadron list by the keys: the list alone', async () => {
+    await open(); await squadrons()
+    await escape()
+    expect([!!$('#inRangePop'), !!$('#sqnMenu')]).toEqual([true, false])
+  })
+  it('then the Calendar: the Calendar first, then the pop-up', async () => {
+    await open(); await calendar()
+    await escape()
+    expect([!!$('#inRangePop'), !!DAYSWIN]).toEqual([true, false])
+    await escape()
+    expect(!!$('#inRangePop')).toBe(false)
+  })
+  it('then an input\'s "Close it and lose them?": the question first', async () => {
+    await app(); await OPEN.inputedit!.open()
+    await typeIn('#inpEditRmk', 'keep')
+    await keyPress($('#inRangeBtn'), 'the dates button')
+    await keyPress(tid('win-inputedit-x'), 'the window\'s ✕')
+    expect([!!$('#inRangePop'), !!tid('inped-escask')], 'the premise').toEqual([true, true])
+    await escape()
+    expect([!!$('#inRangePop'), !!tid('inped-escask')]).toEqual([true, false])
+  })
+})
+
+describe('the Input window\'s "Close it and lose them?"', () => {
+  it('Tab and Shift+Tab stay on its two answers', async () => {
+    await app(); await OPEN.inputedit!.open()
+    await typeIn('#inpEditRmk', 'changed words')
+    await press(tid('win-inputedit-x'), 'the ✕')
+    expect(document.activeElement, 'the premise: the keys on the safe answer').toBe(tid('inped-escask-stay'))
+    const tab = async (shiftKey: boolean) => { let left = true; await act(async () => { left = fireEvent.keyDown(document.activeElement!, { key: 'Tab', shiftKey }) }); return [left, (document.activeElement as HTMLElement).dataset.testid] }
+    for (const back of [false, false, true, true]) expect((await tab(back))[0], 'the browser\'s own step is not taken').toBe(false)
+    await act(async () => { tid('inped-escask-stay')!.focus() })
+    expect(await tab(false)).toEqual([false, 'inped-escask-go'])
+    expect(await tab(false)).toEqual([false, 'inped-escask-stay'])
+    expect(await tab(true)).toEqual([false, 'inped-escask-go'])
+  })
+})
+
+describe('a figure on Balances, and a grade\'s name, with the Calendar open', () => {
+  const figure = () => tid('balances-page')!.querySelector<HTMLInputElement>('input.bp-bx')!
+  const type = async (b: HTMLInputElement, value: string) => { await act(async () => { b.focus() }); await act(async () => { fireEvent.change(b, { target: { value } }) }) }
+  const balances = async () => { await app(); await goLeaveWar(); await press(tid('lw-tab-balances'), 'Balances') }
+  it('a figure saved with Enter, the keys still in its box: the next Escape is the Calendar\'s, and the figure stays', async () => {
+    await balances(); await calendar()
+    await type(figure(), '7')
+    await act(async () => { fireEvent.keyDown(figure(), { key: 'Enter' }) }); await settle()
+    expect([figure().value, document.activeElement === figure()], 'the premise: saved, the keys in it').toEqual(['7', true])
+    await escape()
+    expect([!!DAYSWIN, figure().value]).toEqual([false, '7'])
+  })
+  it('a figure typed and not saved goes back first, wherever it was typed; then the Calendar', async () => {
+    await balances(); await calendar()
+    const was = figure().value
+    await type(figure(), '7')
+    await escape()
+    expect([!!DAYSWIN, figure().value]).toEqual([true, was])
+    await escape()
+    expect(!!DAYSWIN).toBe(false)
+  })
+  it('a grade\'s name typed and not saved goes back first; then the Calendar, then Grades', async () => {
+    await balances(); await press(tid('bal-grades'), 'Grades…'); await calendar()
+    const name = () => tid('grades-sheet')!.querySelector<HTMLInputElement>('input.gw-nm')!
+    const was = name().value
+    await type(name(), 'Changed')
+    await escape()
+    expect([!!DAYSWIN, name().value]).toEqual([true, was])
+    await escape()
+    expect([!!DAYSWIN, !!tid('grades-sheet')]).toEqual([false, true])
+    await escape()
+    expect(!!tid('grades-sheet')).toBe(false)
+  })
+})
+
+describe('what is out of sight holds no press', () => {
+  it('a Leave War day left open, then the Scheduler Board: Escape on Done closes the board', async () => {
+    await app(); await goLeaveWar(); await doing(() => openDayPanel('2026-07-20')); await openBoard()
+    expect(!!tid('win-lwday')?.closest('.page:not(.on)'), 'the premise: the day is up, out of sight').toBe(true)
+    await act(async () => { $('#sbDone')!.focus() })
+    await escape()
+    expect(view.SBDAY).toBeNull()
+  })
+})
+
+describe('Admin, Display: the opened squadron', () => {
+  const open = () => !!tid('display-row-149')?.querySelector('[aria-expanded=true]')
+  it('Escape closes it with the keys on any other button', async () => {
+    await app(); await OPEN.dispslide!.open()
+    await act(async () => { $('#sqnMenuBtn')!.focus() })
+    expect(open(), 'the premise').toBe(true)
+    await escape()
+    expect(open()).toBe(false)
+  })
+  it('the squadron list opened after it goes first, then the row', async () => {
+    await app(); await OPEN.dispslide!.open(); await squadrons()
+    await escape()
+    expect([!!$('#sqnMenu'), open()]).toEqual([false, true])
+    await escape()
+    expect(open()).toBe(false)
+  })
+})
+
+describe('a small list opened by the keys beside a window', () => {
+  it('Medical\'s date over the Calendar: drawn over it, and first', async () => {
+    await app(); await doing(() => { view.setPage('inputs'); view.setInpView('med') }); await calendar()
+    await keyPress($('#medCalBtn'), 'the date')
+    expect(standsAt($('.med-cal')!)!).toBeGreaterThan(standsAt(tid('win-days')!)!)
+    await escape()
+    expect([!!$('.med-cal'), !!DAYSWIN]).toEqual([false, true])
+  })
+  it('the SANS settings over its Highlight list: drawn over it, and first', async () => {
+    await app(); await goInputsCal('sans')
+    await keyPress(tid('sc-hl'), 'Highlight'); await keyPress(tid('sc-gear'), 'the gear')
+    expect(standsAt(tid('win-sansset')!)!).toBeGreaterThan(standsAt(tid('sc-hl-menu')!)!)
+    await escape()
+    expect([!!tid('win-sansset'), !!tid('sc-hl-menu')]).toEqual([false, true])
+  })
+  it('the Logic filter over the Calendar: the filter first', async () => {
+    await app(); await press($('a[data-page="logic"]'), 'Logic'); await calendar()
+    await press($('#lgFilterBtn'), 'the filter')
+    await escape()
+    expect([!!$('#lgFilters'), !!DAYSWIN]).toEqual([false, true])
+  })
+})
+
+describe('the phone\'s slim Changes bar', () => {
+  it('folded and shown again with another window up: its own place while a bar, among the windows as a panel', async () => {
+    const mm = window.matchMedia
+    ;(window as any).matchMedia = (q: string) => ({ matches: /max-width:\s*620px/.test(q), media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false })
+    try {
+      await app(); await doing(() => { view.setPage('editsched'); avail() }); await doing(() => openChanges('week', 'all'))
+      const win = () => $('.chgwin:not([hidden])')!
+      expect(standsAt(win())!, 'the panel, the newer').toBeGreaterThan(standsAt($('.availwin')!)!)
+      await press($('.chgwin .win-hide'), 'Hide ▾')
+      expect([win().classList.contains('bar'), win().style.zIndex], 'the bar: its stylesheet\'s own layer, over every window').toEqual([true, ''])
+      await press($('.chgwin .cw-barbtn'), 'Show ▴')
+      expect(standsAt(win())!, 'the panel again').toBeGreaterThan(standsAt($('.availwin')!)!)
+    } finally { (window as any).matchMedia = mm }
+  })
+})

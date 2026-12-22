@@ -64,7 +64,7 @@
    below stands aside while it stands (`defaultPrevented`). A window with no `asks` — the Input window, which keeps its own
    question (his D1622, D3413 141 A), and the windows that only show things — closes as before. */
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { holdPageScroll, phoneLayout, useFloatWin, useIsFront } from './floatwin'
+import { frontWin, holdPageScroll, phoneLayout, useFloatWin, useIsFront } from './floatwin'
 import { forward, winBox, setWinBox, takeBeside } from './winorder'
 import { escCloses, nextTurn } from './sheetfocus'
 import { putBack, refit } from './kbscroll'
@@ -229,12 +229,18 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
        Escape, a key that presses no control, the ✕ is not in his words: READING D1628. */
     const off = bystander ? null : escCloses(() => el.current, () => { if (asksRef.current) leave(xBtn.current); else closeRef.current() }, null,
       { id, win: true, at: turn })
+    /* THE APP IS REPAINTED AS THE FRONT WINDOW COMES AND GOES: a window may open or close by its own state, with no word to the store, and
+       what hung in it must be drawn again elsewhere — "Discard what you typed?" hanging in a waiting holiday's window that a new leave
+       period saves and closes under it was left standing with nothing on the screen (ui/msq-guard-fix8-stands.test.tsx) */
+    if (!bystander && frontWin() === id) notify()
     if (!quietOpen && n && !n.contains(document.activeElement)) n.focus({ preventScroll: true })
     /* a passing note already on screen moves clear of the buttons this window has just put at the foot of a phone's
        screen (D731 (1) — ui/toast.ts placeToast) */
     placeToast()
     return () => {
+      const front = !bystander && frontWin() === id
       off?.()
+      if (front) notify()
       const at = document.activeElement
       if (opener && opener.isConnected && typeof opener.focus === 'function' && (!at || at === document.body || (n && n.contains(at)))) {
         opener.focus({ preventScroll: true })
