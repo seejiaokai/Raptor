@@ -20,7 +20,7 @@ it('skipping one duplicate must still offer Saturday to Hex',()=>{
   expect(r).toBeTruthy()
   const {from,to,unit}=OILLIST!
   expect.soft([from,to,unit]).toEqual([a,b,'u142'])
-  const picks=Object.fromEntries(oilOpenOn(from,to,unit).map(o=>[o.iid,'y']))
+  const picks=Object.fromEntries(oilOpenOn(from,to,unit).map(o=>[o.iid,'y' as const]))
   expect(saveOilDay(from,to,picks,unit)).toBeGreaterThan(0)
   expect(INPUTS.find(x=>x.iid===r.iid)?.oil).toMatchObject({[a]:1,[b]:1})
 })
