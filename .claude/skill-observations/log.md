@@ -687,3 +687,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** An agent reading code for another job saw that a certain kind of text would be misread, and asked the owner "should this be fixed?", recommending yes. He agreed. Five chats, two walks and six code reads later he was shown the examples and said nobody ever types that there. His earlier answer had already hinted at it and was read only for the narrow point asked. The agents had also widened the job with a case he never raised.
 **Suggested improvement:** For a fault seen only in code, the first question is "does anyone ever do this, and when?", with the real place marked on a picture; the fix is offered only after a yes. When a later answer says the case hardly happens, stop and put the whole job again. List apart, at the start, every case the agents added themselves.
 **Principle:** A fault nobody can meet is not worth a risky change; ask for the occasion before the remedy.
+
+### Observation 1603: A repair that guesses what was meant spreads the fault it repairs
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** the code reads of [INTIME-GLUED-TIME] (chat 535)
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** choosing the fix, before writing it
+
+**Issue:** a button redrawn under a held press lost the press. Each repair found the "same" button again by its look or its place; each was right where it was found, and the last let a closed page's button act and a look-alike be pressed. All three readers found faults in it; its own tests and a walk had passed. Pasted markup had the same shape: the lines were guessed from the styling.
+**Suggested improvement:** before a repair that identifies a thing again by likeness (looks the same, stands in the same place, starts with digits), ask first whether what makes the guess necessary can be removed (delay the redraw, take only the plain words); if not, write down what else would match the guess, and test those.
+**Principle:** remove the need to guess before improving the guess; a matching rule is tested on what it must not match.

@@ -90,6 +90,9 @@ Both walkers walked 399724f101 (index-BwtqKuoX.js), Opus 5.6. **Walker 1** (his 
 
 ## The code reads
 
+**Round 1, 23 Dec 26 (chat 535), on 475e44a98d:** Astra 1 (the saved record), Astra 2 (every press), a fresh Opus (the security read), each 6.3 or 5.6 on high, blind. All three: changes needed. About 20 finds, every one reproduced by the host (32 of its tests fail on this code; the SC one read in the code); the list, what the live app does today and the reports whole: `docs/superpowers/briefs/2026-12-23-intime-glued-reads.md`. No find lets anyone act who may not. Found by one reader alone: Opus the warning's ✕, the switched window, the pasted ✕; Astra 1 the tab, TIME2, the joining of `8h00`, the missing marks; Astra 2 the closed board, the double delete, the hard space. By all three: the lost history line, the read-only copy. **The walk missed them** because no scenario closed the board in mid press, pasted words with a figure in colour, or typed a number and a colon before the time.
+Astra 2 calls the press rescue's design wrong, so a fresh Fable redesigns (D4340): the order, `docs/superpowers/briefs/2026-12-23-intime-glued-redesign-order.md`.
+
 ## What was not walked, and why
 
 A real iPhone: its keyboard's second row, a paste from Notes or WhatsApp, a tap that leaves the caret in the box (his look). ✕ Wave and Traffic with the caret in a line; Publish AL1 with the caret in.
