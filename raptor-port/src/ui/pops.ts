@@ -106,7 +106,7 @@ export let OILASK: string | null = null
    not in the input's window. */
 export let OILOWN = false
 /* …AND THE DAYS THE QUESTION IS ABOUT (chat 507's row 8, 22 Dec 26 — D762, D782): the bell names the days it still holds, and the
-   window asks those alone — asked every day of the input, an answer to Saturday's question rewrote Friday's too. null: the
+   window asks those alone while nothing in it is changed — asked every day of the input, an answer to Saturday's question rewrote Friday's too. null: the
    whole input, as a filing's question is. Set and consumed with the hand-off. */
 export let OILDAYS: readonly string[] | null = null
 export function setOilAsk(iid: string | null, own = false, days: readonly string[] | null = null) { OILASK = iid; OILOWN = !!iid && own; OILDAYS = iid ? days : null }

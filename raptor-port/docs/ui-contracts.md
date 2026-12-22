@@ -7262,7 +7262,9 @@ standing answers pre-loaded. **Every save MERGES (22 Dec 26):** a given answer i
 (`inputedit.tsx mergeOil`), so a day the question did not ask keeps what it says, and one the input no longer covers
 stays on the record (D731). "Answer…" and the List's "OIL?" ask only the days still unanswered; the sheet's sentence
 goes on giving the whole count of days the input covers. The answer that stands, given again, is no change: nothing written,
-no stamp, no Undo step (`oilStands`, `ui/msq-oil-same-answer.test.tsx`). Pinned in `ui/msq-oil-day-travels.test.tsx`:
+no stamp, no Undo step, no name cleared (D2869) — a Yes is the same Yes whatever half or full day it was stored at, so also after the
+"Full day of OIL" line moved (`oilStands`, `ui/msq-oil-same-answer.test.tsx`). Where any answer turns, every one given is
+written at the amount shown. "Only some days…" starts from the answers that still stand in the draft. Pinned in `ui/msq-oil-day-travels.test.tsx`:
 - the **InputEditor form** grows an `OIL` row — the standing in words
   (`oilSummary`: "credited on 2 of 3 non-working days" / "no OIL on its
   non-working day") beside a **Change…** button (testid `oil-revise`). It
@@ -7291,11 +7293,14 @@ commitment). It names EVERY open day of each input (`days`, 22 Dec 26); the tap 
 his lists (`topstate.ts bellsOwn`), carried by `pops.OILDAYS`, so Saturday's question never rewrites Friday's answer
 nor takes down the names signed over it. Derived means it self-heals: answer the days, move the input,
 or retype it, and the glow goes out with no clearing discipline. The tap
-toasts 'Weekend/PH work — confirm your OIL', lands on the Inputs page and
+lands on the Inputs page (the window says 'Weekend/PH work — confirm your OIL' as its question opens, never with nothing asked) and
 opens `InputEditor` on the exact input (iid via `inpById` — never the row
 object, undo re-mints rows) with the OIL sheet already up (`pops.OILASK`, a
 one-shot consumed as `InputEditor` reads it — over the window as it stands, his typing kept, where that input's window is
-already open: `ui/msq-oil-bell-same-window.test.tsx`). And a PH marked in Leave War
+already open: `ui/msq-oil-bell-same-window.test.tsx`). **Over an open window (22 Dec 26, `ui/msq-oil-bell-over-window.test.tsx`):**
+nothing changed in it, the bell's own days; anything changed, every day the save would leave open. Another input's unsaved
+window is never asked over: "Discard and open" brings the bell's input in and asks it, "Keep editing" lets the question go.
+A window that cannot save an answer (a reader's, a held one) lets it go too. And a PH marked in Leave War
 AFTER the input exists lights the bell at once: the lwSubscribe lane in
 `wireLeaveWarSync` fires ONE signature-guarded raptor notify when the
 pending picture changes — this closed a confirmed missing-repaint gap,
