@@ -282,7 +282,6 @@ export interface AskCardProps {
   sub?: ReactNode
   /** the answers, right-aligned: the safe one last, filled, holding the keyboard */
   children: ReactNode
-  onKeyDown?: (e: React.KeyboardEvent) => void
   /** Escape anywhere on the page answers the card so (its safe answer), wherever the keyboard is — for a card in a sheet
    *  that leaves Escape to it (the Leave War's Sheet does while a card stands in it) */
   onEscape?: () => void
@@ -291,7 +290,18 @@ export interface AskCardProps {
   look?: 'panel'
 }
 
-export function AskCard({ at, onCancel, portal, testid, label, question, sub, children, onKeyDown, onEscape, look }: AskCardProps) {
+/* TAB AND SHIFT+TAB GO ROUND THE CARD'S OWN ANSWERS (the design guide's keyboard rules; round 15, row 10): "Delete Ranger?" let
+   Tab walk into the window behind while the question stood. Held here, so every question card has it */
+function holdTab(e: React.KeyboardEvent<HTMLElement>): void {
+  if (e.key !== 'Tab') return
+  const btns = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
+  if (!btns.length) return
+  const i = btns.indexOf(document.activeElement as HTMLButtonElement)
+  e.preventDefault()
+  btns[(i + (e.shiftKey ? -1 : 1) + btns.length) % btns.length]!.focus()
+}
+
+export function AskCard({ at, onCancel, portal, testid, label, question, sub, children, onEscape, look }: AskCardProps) {
   const escRef = useRef(onEscape)
   useLayoutEffect(() => { escRef.current = onEscape })
   useEffect(() => {
@@ -387,7 +397,7 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
   const node = (
     /* eslint-disable-next-line react-doctor/prefer-html-dialog -- a question hanging from a control inside a window or sheet: it leaves the page behind working (D641) and moves with its control; a <dialog> would open in the top layer, cut from the control it points at */
     <div ref={card} role="alertdialog" aria-label={label} className={`askcard ${pos ? 'ac-' + pos.side : 'ac-measure'}${portal ? ' ac-over' : ''}${look === 'panel' ? ' ac-panel' : ''}`} data-testid={testid}
-      onKeyDown={onKeyDown} onFocus={() => { hadFocus.current = true }}
+      onKeyDown={holdTab} onFocus={() => { hadFocus.current = true }}
       style={pos ? { left: pos.left, top: pos.top, ['--ac-px' as any]: pos.px + 'px' } : undefined}>
       <span className="askcard-q">{question}</span>
       {sub && <span className="askcard-sub">{sub}</span>}

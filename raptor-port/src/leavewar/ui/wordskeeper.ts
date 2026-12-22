@@ -10,7 +10,7 @@ import { setLeaveRemarks } from '../../ui/inputedit'
 import { inputDates, type WarInput } from '../absences'
 import type { RequestRec } from '../engine'
 import { MAX_CARRIED_REMARK, MAX_REQ_DOCS } from '../engine/warrecs'
-import { filesIfPlaced, notThisWarsDay, recordsAt, setRemarksOn, warPress, wordsMayGoOn, type WarPressType } from '../state/store'
+import { filesIfPlaced, notThisWarsDay, putBackOn, recordsAt, setRemarksOn, warPress, wordsMayGoOn, type WarPressType } from '../state/store'
 import { leaveInputsAt, rowDocIds, warDayFact } from '../sync'
 import { compactSpan } from './bidhelpers'
 import { hearing, type Refusal } from './blockedwords'
@@ -148,6 +148,16 @@ function roomToPlace(cells: readonly Cell[], code: string, added: readonly strin
   }
 }
 
+/* …and before an approved leave goes back to a bid, which holds 20 files: one holding more (they are added on the Inputs page,
+   which has no limit) would drop the rest without a word, whoever's it is, with nothing added here */
+function roomToPutBack(cells: readonly Cell[], added: readonly string[]): void {
+  for (const it of putBackOn(cells)) {
+    const row = leaveInputsAt(it.personId, it.date).find(r => String(r.iid) === it.iid)
+    const would = row ? new Set([...rowDocIds(row), ...added]).size : 0
+    if (would > MAX_REQ_DOCS) refuseFiles(it, would)
+  }
+}
+
 /** A PRESS AND ITS WORDS, ONE COMMAND, ONE UNDO (D4240). `did` — whether the act itself changed anything: where it did
  *  not, everything is taken back, the words too. `order` — "words first" where the act reads the words off the entries
  *  (an approval carries them onto the leave; a filing and a grant keep one Undo); "act first" where the act makes or
@@ -161,12 +171,15 @@ export function pressWithWords<T>(p: {
   order: 'words first' | 'act first'
   /** the leave the act places, where it places one */
   places?: string
+  /** the act sends approved leave back to a bid (Refuse) */
+  putsBack?: boolean
 }): Pressed<T> {
   let kept: WordsKept = 'none'
   let said: Said = { heard: [] }
   const { out: res, heard, say } = hearing(live => warPress(p.type, () => {
     said = { heard: live }
     if (p.places) roomToPlace(p.cells, p.places, p.words.docs)
+    if (p.putsBack) roomToPutBack(p.cells, p.words.docs)
     if (p.order === 'words first') kept = keep(p.cells, p.words, said)
     const out = p.act()
     const did = p.did(out)

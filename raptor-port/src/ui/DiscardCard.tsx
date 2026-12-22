@@ -20,7 +20,7 @@
      another part shows (ruled D3442, card 154's reading 1 — never another page), then scrolled, clear of everything pinned
      at the top (round two's 06A). All inside the press's own handler — never after a timer or a smooth scroll — so his
      iPhone raises its keyboard. */
-import { useEffect, useLayoutEffect, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { requestAdminUsers, requestAdminSquadrons } from '../state/view'
 import { notify } from '../state/store'
@@ -170,19 +170,10 @@ export function DiscardCard() {
      item 13, AskCard.tsx eatAnswerTwin; a press off the card is already eaten whole there) */
   const keep = () => { eatAnswerTwin(); keepEditing(s) }
   const go = () => { eatAnswerTwin(); s.answer(true) }
-  /* Tab and Shift+Tab stay inside the card */
-  const onKeyDown = (e: ReactKeyboardEvent) => {
-    if (e.key !== 'Tab') return
-    const btns = [...(e.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>('button')]
-    if (!btns.length) return
-    const i = btns.indexOf(document.activeElement as HTMLButtonElement)
-    e.preventDefault()
-    btns[(i + (e.shiftKey ? -1 : 1) + btns.length) % btns.length]!.focus()
-  }
   const host = s.at?.closest<HTMLElement>(MENU_HOSTS) ?? null
   const card = (
     <AskCard at={s.at} onCancel={keep} portal={!host} look="panel" testid="discard-card" label="Discard what you typed?"
-      question="Discard what you typed?" sub={<NamesLine names={s.forms.map(f => f.name)} />} onKeyDown={onKeyDown}>
+      question="Discard what you typed?" sub={<NamesLine names={s.forms.map(f => f.name)} />}>
       <button type="button" className="abtn danger" data-testid="discard-go" onClick={go}>Discard</button>
       {/* eslint-disable-next-line react-doctor/no-autofocus -- the card opens only because a press asked it, and its safe answer holds the keys (every question card's rule: the safe one last, filled, holding the keyboard), so Enter never discards by default */}
       <button type="button" className="abtn primary" data-testid="discard-stay" autoFocus onClick={keep}>Keep editing</button>

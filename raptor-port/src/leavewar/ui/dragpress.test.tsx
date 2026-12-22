@@ -748,9 +748,10 @@ it.each(['Inputs AM', 'CSE', '*LL', 'OD'])('Delete with %s, approved PM and an a
   edit()
   const n = steps()
   press('delete')
-  // A course or overseas duty stays and is counted as skipped. The Inputs morning is left out.
-  if (kind === 'CSE' || kind === 'OD') expect(done).toHaveBeenCalledWith(true, true)
-  else expect(done).toHaveBeenCalledWith(true)
+  // D260 (round 15, R5): the approved afternoon goes whatever stands beside it. What was filed on the Inputs page stays, and is
+  // no skipped day. Beside a course or an overseas duty the approved leave used to stay, and was the "skipped" one.
+  expect(done).toHaveBeenCalledWith(true)
+  expect(days.map(remarks)).toEqual([[], []])
   expect(awardsOnDay(personId, a)).toHaveLength(0)
   expect(_timelineEntries().slice(n).map(e => e.type)).toEqual(['lw.clear'])
   expect(globalUndo().ok).toBe(true)

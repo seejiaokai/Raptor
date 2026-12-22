@@ -3959,11 +3959,12 @@ export function clearCells(cells: { personId: string; date: string }[], awardIds
   if (awardIds) CLEAR_ONLY = new Set(awardIds)
   try {
   gesture(clearCommandOf(cells), () => {
-    const approved: Array<{ personId: string; date: string; iid: string }> = []
+    const approved = dayBatch()
     const rest: { personId: string; date: string }[] = []
     for (const c of cells) {
       const m = mainAt(c.personId, c.date)
-      if (m && m.kind === 'absence') {
+      const leaves = warLeavesAt(c.personId, c.date)
+      if (leaves.length || m?.kind === 'absence') {
         /* THE BIDS BENEATH FILED LEAVE GO TOO (the absence-record re-test, W3-F3, 26 Sep 26): a morning filed on the
            Inputs page sits ABOVE an afternoon bid (the ladder), and this asked only the top record — so the bid was
            counted "skipped, owned by Raptor" and left where it was, while Approve / Refuse / Ack in the same box already
@@ -3975,22 +3976,23 @@ export function clearCells(cells: { personId: string; date: string }[], awardIds
            record left the award behind whichever kind of leave was on top. The awards go by the same door as a Clear
            (the admin's own records; `awardsIn` names them in the confirm first). */
         const reqs = clearRequestsAt(c.personId, c.date, true)
-        if (canDecide(state.role) && warEditable(c.personId, c.date)) approved.push({ ...c, iid: m.id })
+        if (leaves.length) approved.add(c.personId, c.date, leaves)
         else {
           if (reqs) written++
           /* A LEAVE THE WAR APPROVED THAT STAYS IS SAID (Fable's D260 scenarios, S18): a member's delete leaves it (he
              changes it on the Inputs page — D1166), and when the award or bid beside it went the day counted only as
              "deleted" — the sheet closed as though the leave had gone too. Leave filed on the Inputs page staying is by design and counts as nothing
              (W3-F3). */
-          if (!reqs || m.lw) skipped++
+          if (!reqs || m?.lw) skipped++
         }
       } else rest.push(c)
     }
     const r = writeMany(rest, '')
     written += r.written; skipped += r.skipped
-    if (approved.length) {
-      const d = DOOR ? DOOR.removeApproved(approved) : { done: 0, skipped: approved.length }
-      written += d.done; skipped += d.skipped
+    if (approved.items.length) {
+      DOOR?.removeApproved(approved.items)
+      const d = approved.count()
+      written += d.gone; skipped += d.left
     }
   })
   } finally { CLEAR_ONLY = prevOnly }
@@ -4115,22 +4117,57 @@ export function defaultAwardHalf(personId: string, date: string, exceptId?: stri
 /* a half a caller passed, kept only when it is one — anything else is "none picked" */
 const pickedHalf = (h: unknown): Half | undefined => (h === 'am' || h === 'pm' ? h : undefined)
 
-/** An approved absence the war may change: every absence on the address was
- *  approved on the war, none is medical / course / OD, and it is not a cell
- *  holding two absences (those are changed one at a time from the list —
- *  design §23.3). */
-function warEditable(personId: string, date: string): boolean {
+/** THE APPROVED LEAVE THIS PERSON MAY TAKE OR SEND BACK ON ONE DAY, each by its own id (round 15's redesign, R5; his D260
+ *  "removes everything in the block"): a morning and an afternoon approved apart are two, and one beside something filed on
+ *  the Inputs page is that one alone. The block's Delete and Refuse, and the two questions that draw their buttons, all read
+ *  it. It once wanted exactly one absence on the day, so two approved halves were never taken and nothing said so. Never the
+ *  day's top record: over an approved morning that may be an afternoon filed on the Inputs page. */
+function warLeavesAt(personId: string, date: string): Contrib[] {
   /* NOTHING IS FROZEN NOW (D1177, 21 Oct 26 — the stages went, the published stage with them; D418 narrowed: "the
      admin decides bids at any time"). The 21 Sep 26 rule "approved and published is finished paperwork" lived here,
      ONE seat for the five directions the war reaches an approved leave from (the tap list, the bulk decision, a bulk
      clear, a drag-move, a single move); with no published stage the admin may put back, move or delete a leave the war
      approved at any time, and a member changes his own on the Inputs page (D1166). Still one seat, still asked only
      about a leave the WAR approved. */
-  const war = warHolding(getState().wars as MergedWar[], date) as MergedWar | undefined
-  const v = war?.views[personId]?.[date]
-  if (!v || !v.main || v.main.kind !== 'absence') return false
-  const abs = v.all.filter(c => c.kind === 'absence')
-  return abs.length === 1 && !!abs[0]!.lw && isLeaveCode(abs[0]!.code)
+  return absencesAt(personId, date).filter(a => absenceMovable(personId, date, a.id))
+}
+
+/** …AND THOSE A REFUSE OF THE DAY SENDS BACK TO A REQUEST: none while the day shows a bid, since the decision is that bid's. */
+function putBackAt(personId: string, date: string): Contrib[] {
+  if (liveRequestsOn(listAt(personId, date), 'full').length || mainAt(personId, date)?.kind === 'request') return []
+  return warLeavesAt(personId, date)
+}
+/** WHAT A REFUSE OF THESE DAYS WOULD SEND BACK, asked before anything is written (D3255: a bid holds 20 files, so a leave
+ *  holding more must be told first). Leaves the door itself would refuse are left out: its own reason is the one to say. */
+export function putBackOn(cells: readonly { personId: string; date: string }[]): Array<{ personId: string; date: string; iid: string }> {
+  return cells.flatMap(({ personId, date }) => putBackAt(personId, date).map(a => ({ personId, date, iid: a.id })))
+    .filter(it => !DOOR?.decideApprovedWhy?.(it))
+}
+
+/* A DAY'S APPROVED HALVES HANDED TO THE ABSENCE DOOR, COUNTED AS ONE DAY: the door counts leaves, so two halves of one day
+   read as two. Asked again of the day once the door has run: `gone`, some of what was handed over has left it; `left`, some
+   still stands (a day may be both). */
+function dayBatch() {
+  const items: Array<{ personId: string; date: string; iid: string }> = []
+  const days = new Map<string, { personId: string; date: string; ids: Set<string> }>()
+  return {
+    items,
+    add(personId: string, date: string, leaves: readonly Contrib[]) {
+      const key = `${personId}|${date}`
+      if (days.has(key)) return
+      days.set(key, { personId, date, ids: new Set(leaves.map(a => a.id)) })
+      for (const a of leaves) items.push({ personId, date, iid: a.id })
+    },
+    count(): { gone: number; left: number } {
+      let gone = 0, left = 0
+      for (const { personId, date, ids } of days.values()) {
+        const still = absencesAt(personId, date).filter(a => ids.has(a.id)).length
+        if (still < ids.size) gone++
+        if (still) left++
+      }
+      return { gone, left }
+    },
+  }
 }
 
 /** Decide a set of cells at once — ADMIN ONLY, at any time (`canDecide`; D1177). Each cell acts on what it DISPLAYS (design §18 OA3-001): a
@@ -4235,10 +4272,10 @@ export function setBidStates(cells: { personId: string; date: string }[], bid: B
   const whyOf: WhyOf[] = []
   /* `already` (the absence-record re-test, AB7, 26 Sep 26 — Fable F7, reproduced by W3): an Approve over a leave that
      was ALREADY approved changes nothing, and it was counted as "decided" — "3 decided" for two changes. */
-  let decided = 0, skipped = 0, already = 0
+  let decided = 0, skipped = 0, already = 0, refused = 0
   gesture('lw.decide', () => {
     const toApprove: Array<{ personId: string; date: string; recId: string }> = []
-    const toUnapprove: Array<{ personId: string; date: string; iid: string }> = []
+    const toUnapprove = dayBatch()
     const wasQuiet = quiet
     quiet = true
     let wrote = false
@@ -4262,10 +4299,12 @@ export function setBidStates(cells: { personId: string; date: string }[], bid: B
         if (m && m.kind === 'request') {
           if (bid === 'approved') { toApprove.push({ personId, date, recId: m.id }); continue }
           if (decideRequest(personId, date, m.id, bid)) { decided++; wrote = true } else skipped++
-        } else if (m && m.kind === 'absence' && warEditable(personId, date)) {
-          if (bid === 'approved') { already++; continue }            // already approved: nothing to do, and not a decision (AB7)
-          toUnapprove.push({ personId, date, iid: m.id })
-        } else skipped++
+          continue
+        }
+        const leaves = putBackAt(personId, date)
+        if (!leaves.length) skipped++
+        else if (bid === 'approved') already++                        // already approved: nothing to do, and not a decision (AB7)
+        else toUnapprove.add(personId, date, leaves)
       }
     } finally {
       quiet = wasQuiet
@@ -4275,12 +4314,15 @@ export function setBidStates(cells: { personId: string; date: string }[], bid: B
       const r = DOOR ? DOOR.approve(toApprove, chose) : { done: 0, skipped: toApprove.length, why: [] }
       decided += r.done; skipped += r.skipped; why.push(...r.why); whyOf.push(...(('whyOf' in r && r.whyOf) || []))
     }
-    if (toUnapprove.length) {
-      const r = DOOR ? DOOR.decideApproved(toUnapprove, bid as RequestState) : { done: 0, skipped: toUnapprove.length, why: [] }
-      decided += r.done; skipped += r.skipped; why.push(...r.why); whyOf.push(...(('whyOf' in r && r.whyOf) || []))
+    refused = why.length
+    if (toUnapprove.items.length) {
+      const r = DOOR ? DOOR.decideApproved(toUnapprove.items, bid as RequestState) : { done: 0, skipped: toUnapprove.items.length, why: [] }
+      const d = toUnapprove.count()
+      decided += d.gone; skipped += d.left; refused += Math.min(r.why.length, d.left)
+      why.push(...r.why); whyOf.push(...(('whyOf' in r && r.whyOf) || []))
     }
   })
-  return { decided, skipped, already, why: [...new Set(why)], refused: why.length, whyBy: whyByMan(whyOf) }
+  return { decided, skipped, already, why: [...new Set(why)], refused, whyBy: whyByMan(whyOf) }
 }
 
 /** Record a decision on one cell — the single-cell sibling of `setBidStates`,
@@ -4477,11 +4519,11 @@ export function heldRunAt(personId: string, date: string, iid: string): LeaveRun
 }
 
 /** May this role take this one record — a request by the gates of every cell write (his row, a day open for him or his own
- *  pending bid on a day since closed — D1225), a war-approved leave by the admin (`warEditable`)? The one answer
+ *  pending bid on a day since closed — D1225), a war-approved leave by the admin (`warLeavesAt`)? The one answer
  *  `clearRecords` writes by and `deletableRecords` counts by, so the window's Delete is drawn only where it would act. */
 function recordTakeable(m: MoveRec): boolean {
   if (!warHolding(state.wars, m.date)) return false
-  if (m.kind === 'absence') return canDecide(state.role) && warEditable(m.personId, m.date) && absencesAt(m.personId, m.date).some(c => c.id === m.id)
+  if (m.kind === 'absence') return warLeavesAt(m.personId, m.date).some(c => c.id === m.id)
   if (!canEditRow(state.role, state.viewer, m.personId)) return false
   const r = listAt(m.personId, m.date).find((x): x is RequestRec => x.kind === 'request' && x.id === m.id)
   if (!r) return false
@@ -6611,8 +6653,7 @@ export function decidableIn(cells: readonly { personId: string; date: string }[]
   let n = 0
   for (const { personId, date } of cells) {
     if (!warHolding(state.wars, date)) continue
-    const m = mainAt(personId, date)
-    if (liveRequestsOn(listAt(personId, date), 'full').length || m?.kind === 'request' || (m?.kind === 'absence' && warEditable(personId, date))) n++
+    if (liveRequestsOn(listAt(personId, date), 'full').length || mainAt(personId, date)?.kind === 'request' || warLeavesAt(personId, date).length) n++
   }
   return n
 }
@@ -6629,8 +6670,7 @@ export function deletableIn(cells: readonly { personId: string; date: string }[]
     const writable = dayWritable(date) && canEditRow(state.role, state.viewer, personId)
     /* an award only-day offers Delete to the admin (D260 (c)) — the award is a ledger entry, asked of the ledger */
     const own = writable && (listAt(personId, date).some(r => r.kind === 'request') || awardIdsAt(personId, date).length > 0)
-    const approved = canDecide(state.role) && warEditable(personId, date)
-    if (own || approved || ownPendingOnClosedDay(personId, date).length) n++
+    if (own || warLeavesAt(personId, date).length || ownPendingOnClosedDay(personId, date).length) n++
   }
   return n
 }

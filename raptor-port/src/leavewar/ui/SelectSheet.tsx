@@ -89,6 +89,10 @@ type Blocked = { at: Slot; text: string; held: boolean; told?: Told }
 const sameDraft = (a: ReqDraft, b: ReqDraft) =>
   a.remarks === b.remarks && a.till === b.till && a.docIds.length === b.docIds.length && a.docIds.every((id, i) => id === b.docIds[i])
 
+/** WORDS A CLOSING WINDOW COULD NOT KEEP, with what tells them from the days' own: whether the remark and the till are his to
+ *  save though they read as the window opened, and what of them is already on the days */
+export type UnkeptWords = { words: ReqDraft; own: boolean; till: boolean; kept: { t: string; till: boolean | undefined; docs: ReadonlySet<string> } }
+
 const PORTIONS: { portion: Portion; label: string; testid: string }[] = [
   { portion: 'full', label: 'Whole day', testid: 'sel-portion-full' },
   { portion: 'am', label: 'AM', testid: 'sel-portion-am' },
@@ -110,6 +114,7 @@ export function SelectSheet({
   hasAccount,
   onClose,
   flushRef,
+  carry,
 }: {
   sel: Selection
   /** callsign per person id, for the header when the selection is small */
@@ -137,8 +142,11 @@ export function SelectSheet({
   /** whether that one person has an account (the posting's line names it only then) */
   hasAccount?: (personId: string) => boolean
   onClose: () => void
-  /** the grid's way to keep the typed words when a NEW drag replaces this window (the night's code read, R4) */
-  flushRef?: { current: (() => void) | null }
+  /** the grid's way to keep the typed words when a NEW drag replaces this window (the night's code read, R4); it hands back
+   *  what could not be kept */
+  flushRef?: { current: (() => UnkeptWords | null | void) | null }
+  /** …which the window of a fresh drag over the SAME cells opens with (D4276: his words stay for him to copy or save) */
+  carry?: UnkeptWords | null
 }) {
   const [portion, setPortion] = useState<Portion>('full')
   /* "APPROVE WHAT I ENTER" (D1147, D1187's reading: the drag-selection window too) — the one-day window's switch and its
@@ -326,14 +334,14 @@ export function SelectSheet({
   const prefill = different ? '' : entries.find(e => !e.refused)?.remark ?? ''
   /* a request's Document and Remarks (M3 5.9, 5.10): written with the fill, where the drag holds ONE person — across
      several, each man's paper is his own (the agent's reading, M3 §7 point 2) */
-  const [words, setWords] = useState<ReqDraft>(() => ({ ...emptyDraft(), remarks: prefill }))
+  const [opened] = useState(() => ({ words: { ...emptyDraft(), remarks: prefill } as ReqDraft }))
+  const [words, setWords] = useState<ReqDraft>(() => carry?.words ?? opened.words)
   /* D3613, D1341 — typing back the opening words changes nothing until this window has saved other
      words. After that, typing the opening words again is itself an edit. */
-  const [opened] = useState(() => ({ words }))
   const [savedPosting, setSavedPosting] = useState(() => ({ poDate, piDate, poOutcome }))
-  const wroteOwn = useRef(false)
-  const wroteTill = useRef(false)
-  const kept = useRef<{ t: string; till: boolean | undefined; docs: ReadonlySet<string> }>({ t: '', till: undefined, docs: new Set() })
+  const wroteOwn = useRef(!!carry?.own)
+  const wroteTill = useRef(!!carry?.till)
+  const kept = useRef<UnkeptWords['kept']>(carry?.kept ?? { t: '', till: undefined, docs: new Set() })
   const ownNow = () => wroteOwn.current || words.remarks.trim() !== opened.words.remarks.trim()
   const tillOf = (draft: ReqDraft) => draft.till ?? TILL_DEFAULT
   const ownTill = () => wroteTill.current || tillOf(words) !== tillOf(opened.words)
@@ -353,9 +361,9 @@ export function SelectSheet({
     }
   }
   // Only a successful write or an exact match can count as already kept at the next press.
-  const press = <T,>(type: WarPressType, act: () => T, did: (out: T) => boolean, order: 'words first' | 'act first', places?: string) => {
+  const press = <T,>(type: WarPressType, act: () => T, did: (out: T) => boolean, order: 'words first' | 'act first', places?: string, putsBack?: boolean) => {
     const c = carried()
-    const result = pressWithWords({ type, cells: sel.cells, words: c, act, did, order, places })
+    const result = pressWithWords({ type, cells: sel.cells, words: c, act, did, order, places, putsBack })
     if (result.went && (result.words === 'saved' || result.words === 'unchanged')) remember(c)
     return result
   }
@@ -539,9 +547,10 @@ export function SelectSheet({
   }
   // A new drag or a squadron change cannot wait. The command's own warning was
   // held with the press, so give its reason once where it can still be seen.
-  const flushWords = () => {
+  const flushWords = (): UnkeptWords | null => {
     const w = saveWords()
     if (w.kept === 'refused') HOOKS.toast(refusalText('head', w.refusal, { remark: unsaved() }), 'blocked')
+    return w.kept === 'refused' || w.kept === 'nowhere' ? { words, own: ownNow(), till: ownTill(), kept: kept.current } : null
   }
   if (flushRef) flushRef.current = flushWords
   const closeKeeping = (): boolean => {
@@ -584,7 +593,7 @@ export function SelectSheet({
     /* (the till tick this press chose goes with an approval — D953: a tick turned back on is held against a neighbouring
        leave whose date is hidden, which the bid itself cannot keep) */
     const tick = carried().till
-    const result = press('lw.decide', () => setBidStates(sel.cells, bid, tick === undefined ? undefined : { till: tick }), out => out.decided > 0, 'words first')
+    const result = press('lw.decide', () => setBidStates(sel.cells, bid, tick === undefined ? undefined : { till: tick }), out => out.decided > 0, 'words first', undefined, bid !== 'approved')
     if (!result.went && result.why === 'refused') return sayBlocked('acts', result.refusal)
     const res = result.out
     const { decided, skipped, already, why, refused } = res
