@@ -2746,7 +2746,8 @@ export function clearEditHistory(mode: ClearMode, a: string, b?: string, dry?: b
    at afterwards, just under a different name. */
 /* THE FIELDS OF AN INPUT AS A WINDOW WEIGHS THEM (the plan §3.7): what "a field" is when the record is changed behind
    an open window. The hours are ONE field — all day, a half, a start and an end are set together by one control, and
-   a clash on two of the four would be nonsense to read. */
+   a clash on two of the four would be nonsense to read. (The Undo's note names the same parts in the window's own labels:
+   ui/undofollow.ts PARTS — a part added or renamed is changed in both.) */
 export const WIN_FIELDS: { k: string; label: string; keys: string[] }[] = [
   { k: 'person', label: 'person', keys: ['person'] }, { k: 'type', label: 'kind', keys: ['type'] },
   { k: 'title', label: 'title', keys: ['title'] },

@@ -12,7 +12,8 @@ export function useUndoMark(): number { return useSyncExternalStore(subscribeUnd
    words all here, as reviewed on 22 Dec 26. THE PEOPLE FIRST: what he typed may now stand on somebody else's input. Then ONE
    sentence for every part that was replaced: "your change to", since "typed" and "picked" are untrue of a box he
    emptied. Each part by the window's own label, in the window's order from the top (ui/InputWindow.tsx; the keys are
-   ui/inputedit.tsx WIN_FIELDS's, the start and the end one part, 'dates'). */
+   ui/inputedit.tsx WIN_FIELDS's, the start and the end one part, 'dates'). WIN_FIELDS has its own words for the same parts, for
+   the box that asks which of two values to keep: a part added or renamed is changed in both. */
 const PARTS: readonly (readonly [string, string])[] = [
   ['type', 'Type'], ['title', 'Title'], ['to', '“To”'], ['goes', '“Goes to”'], ['sans', 'Availability'], ['hours', 'Duration'],
   ['docs', 'Document'], ['remarks', 'Remarks'], ['till', 'the till-date tick'], ['dates', 'Dates'],

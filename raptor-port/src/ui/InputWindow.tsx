@@ -395,8 +395,10 @@ export function InputEditor() {
   /* WHAT OF HIS IS NOT SAVED, against a record's fields and its people: the ✕'s and Escape's "Close it and lose them?" (owner
      D1622), the question before another input opens, and a Save with nothing to write. Every window field, an Other's "Goes
      to" and an Attach's "To" (draftChanges), and who it is for — ONE thing, compared as people in whatever order: a man taken
-     out and put back is no change (22 Dec 26). A part the form does not draw is no change of his either. */
-  const typedOver = (saved: any) => draftChanges(draft, saved).filter(k => k !== 'person' && (!BY_KIND.includes(k) || shows(k, draft, ppl)))
+     out and put back is no change (22 Dec 26). Nor is an upchit's day an hour he has changed. (The other parts a kind has no box
+     for need no asking: they are the record's by then — and this is asked, too, for the one paint in which `r` and its `ctx` are
+     another input's, "one editor at a time", below.) */
+  const typedOver = (saved: any) => draftChanges(draft, saved).filter(k => k !== 'person' && !(k === 'hours' && isUpchit(draft.type)))
   const changedFrom = (saved: any, inIt: readonly string[]) => [...typedOver(saved), ...(samePeople(ppl, inIt) ? [] : ['people'])]
   /* WHICH PARTS THE FORM DRAWS, for a draft and its people — asked by the form below and by the Undo's note, which names no part
      that was not on screen as he pressed (Availability once he has picked a leave) */
@@ -1499,7 +1501,7 @@ export function InputEditor() {
               of the man himself, that a weekend request's question was asked and put away unanswered; the phone's
               list is cards now and a card has no chips (D723), so the window says it — and answers it.
               Only for a reader who may change the input. Said while the input, as his Save would leave it, has a day
-              nobody answered, so its button always has something to ask (one question for everyone in it, D762, so the line names nobody), and
+              nobody answered, so its button has something to ask, or a half-typed time to name (one question for everyone in it, D762, so the line names nobody), and
               beside an answered line too (one day answered, another not) — with its own button there as well (his D4356):
               "Answer…" asks the unanswered days alone, the answers given and the names signed over them left as they
               are; "Change…" asks about every day. */}

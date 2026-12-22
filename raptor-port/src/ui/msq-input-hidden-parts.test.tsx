@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { withThird } from '../test-support/msq-world'
 import { $, app, doing, guardTeardown, note, press, tid, typeIn } from '../test-support/msq-guard-testkit'
 import { HOOKS } from '../engine/hooks'
-import { INPUTS } from '../engine/inputs'
+import { INPUTS, idsOf } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
 import { postOut } from '../leavewar/sync'
 import { setStoredRowProbe } from '../state/perms'
@@ -20,7 +20,7 @@ import { installGlobalUndo } from '../state/undo-wire'
 import { setInpView, setPage } from '../state/view'
 import { makeSchema, schemaJSON } from '../storage/schema'
 import { Whiteboard } from '../storage/whiteboard'
-import { commitInput, draftOf, goesOf } from './inputedit'
+import { commitInput, draftOf, goesOf, newInputSeed } from './inputedit'
 import { INPEDIT, setInpEdit } from './pops'
 
 withThird()
@@ -112,6 +112,15 @@ describe('his Undo takes a box off the form with something of his in it', () => 
     expect([type(), tid('inpEdit-goes-u')]).toEqual(['Duty', null])
     expect(note()).toContain('Your change to “Goes to” was replaced.')
   })
+  it('…also where it is ALL AVAIL his Undo puts back that takes "Goes to" away', async () => {
+    const all = Object.keys(PEOPLE).find(id => PEOPLE[id].special)!
+    await start({ type: 'Other' })
+    await doing(() => { expect(commitInput(row(), draftOf(row()), ['dj', all])).toBe(true); expect(commitInput(row(), draftOf(row()), ['dj'])).toBe(true) })
+    await press(tid('inpEdit-goes-u'), 'Unavailable')
+    await undo()
+    expect([idsOf(row()), tid('inpEdit-goes-u')], 'premise').toEqual([['dj', all], null])
+    expect(note()).toContain('Your change to “Goes to” was replaced.')
+  })
   it('nothing is left behind it: the ✕ closes at once', async () => {
     await start({ type: 'LL' }, { type: 'Meeting' })
     await typeIn('#inpEditOwnTitle', 'Bravo')
@@ -175,6 +184,12 @@ describe('a part taken off the form by his own press is settled at that press', 
     expect(tid('inped-clash-mine-title'), 'premise: it is asked, and a kind that takes a title keeps the question').not.toBeNull()
     await kind('LL')
     expect(tid('inped-clash')).toBeNull()
+  })
+  it('(pin) a title typed, then the SANS calendar’s "+ Commitment", which has no Title: it is still his, and he is asked', async () => {
+    await start({ title: 'Trip' })
+    await typeIn('#inpEditOwnTitle', 'Mine')
+    await doing(() => setInpEdit({ ...newInputSeed('2026-07-15'), type: 'SANS Availability', _ctx: 's' }))
+    expect([!!tid('inped-swap'), title(), INPEDIT === row()]).toEqual([true, 'Mine', true])
   })
   it('a SANS offer turned into a duty keeps no Fly / OFT / AMT', async () => {
     await app('saber')
