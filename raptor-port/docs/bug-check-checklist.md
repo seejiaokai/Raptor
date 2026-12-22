@@ -45,6 +45,8 @@ on failure and Finish before reporting. Use the project rules for roles and appr
    Before building, open §6's saved-write and wait/reload checks where applicable. Put the required tables
    in the builder's brief.
 7. **Build, then open the pull request into `main`** — GitHub's run is the gates while the repo is public (§5, D1086).
+   Built something people will set out to do? Add its route to `docs/find-your-way.md` in the same job (its head says
+   how, D4372). A route that went red: find out why. Correct it only if the change was meant; otherwise fix the app.
 8. **The roll-call** — open **§6**. **Its table** (WALK with a shared drawer, and FULL), with **§2a** opened whole
    (its table for the kind of work): name the thing; list every place the app draws it; three columns — does it SHOW,
    is the gesture USABLE, what else is PAINTED there; each cell YES / NO-because / MISSING, no blanks. **Its rows by
@@ -95,7 +97,8 @@ on failure and Finish before reporting. Use the project rules for roles and appr
 18. **Fix, then re-walk what the fixes touched** (§5: the re-walk, a fix is new code, the touched suite between rounds).
 19. **The gates green on the last pushed commit** (§5; `.claude/rules/shipping.md` §The checks).
 20. **The evidence sheet, closed** (**§9**): the closing report carries the `Walk:` line (or `Walk: NOT DONE — <reason>`),
-    `Not checked:` (what went unchecked and why, D4301),
+    `Not checked:` (what went unchecked and why, D4301), `Guide:` on a change people see (the routes added or
+    corrected, or why none, D4372),
     each reversed test's old and new answers and his ruling (ask him before release if none), answers to all guard flags and the trial count while due (D4303),
     and the `Docs:` and `docsize:` lines copied from `npm run docsize`. No `Walk:` line, no "ready for merge live".
 21. **Before calling it bug-checked** — open **§12** and tick every box; nothing stands in for an unticked one.
