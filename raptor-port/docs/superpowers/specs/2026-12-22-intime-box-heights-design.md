@@ -22,7 +22,7 @@ drawing**, out of its context: with only the first two mended, `500 FT` would be
 
 1. An altitude typed with FT, FL, or A against the number, ranges included, stays exactly as typed, on the drawing too, and is never read as an in-time by anything. (D4315.)
 2. **A number that could honestly be a time is read and folded exactly as before.** Losing a real in-time silently is worse than misreading a height. (The host's reading, both readers for it.)
-3. A radio frequency, 100 to 399 with a point and one to three figures (`121.500`), is treated as an altitude is. (The host's reading; his to strike.)
+3. A radio frequency, 100 to 399 with a point and one to three figures (`121.500`), with or without MHZ against it (`121.500MHZ`, the walk designer's find, chat 526), is treated as an altitude is. (The host's reading; his to strike.)
 4. A height alone draws no "no recognised clock" note, `500FT` included; but a line that says IN TIME, has no clock, and holds a height the app used to read as one gets the existing note, so a time lost to §3 is said.
 
 ## 3. The exact grammar

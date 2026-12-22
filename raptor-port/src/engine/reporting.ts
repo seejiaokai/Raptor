@@ -35,7 +35,7 @@ const EDGE='(^|[^A-Za-z0-9:]|(?:^|\\D):)', JOIN='(\\s*[-\\u2013\\u2014]\\s*|\\/|
 const LEVEL='(\\d{2,3})(?![A-Za-z0-9]|:\\d|\\s*[HL](?![A-Za-z0-9]))';
 const FEET=new RegExp(EDGE+'(?:'+NUM+JOIN+')?'+NUM+'\\s*FT(?![A-Za-z0-9])','gi');
 const LEVELS=new RegExp(EDGE+'(FL\\s*|A)'+LEVEL+'(?:'+JOIN+LEVEL+')?','gi');
-const RADIO=/(^|[^A-Za-z0-9.])([1-3]\d{2}\.\d{1,3})(?![A-Za-z0-9]|\.\d)/g;
+const RADIO=/(^|[^A-Za-z0-9.])([1-3]\d{2}\.\d{1,3})(?=MHZ(?![A-Za-z0-9])|(?![A-Za-z0-9]|\.\d))/gi;
 const xs=(s:string)=>'x'.repeat(s.length), feet=(n:string)=>+n.replace(',','');
 export function withoutHeights(s:any,css:string[]=[]):string{
   const named=(w:string)=>css.some(c=>c.trim().toUpperCase()===w);

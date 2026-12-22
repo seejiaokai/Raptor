@@ -1,0 +1,100 @@
+# Evidence sheet — a height typed in a wave's In-time line stays a height ([INTIME-BOX-HEIGHTS], D4315, 22 Dec 26)
+
+Branch `claude/intime-heights-521`, pull request 1027. Design `../superpowers/specs/2026-12-22-intime-box-heights-design.md`. Laid down by
+chat 526 before the walk (the order's §9): a blank cell is a thing nobody has walked yet.
+
+## The eight answers and the tier — FULL, high risk
+
+1. Money — YES: OIL runs from the in-time. 2. The published record — YES: a line typed on a published day goes out in its amendment.
+3. Saved data — NO: the lines are stored as the same text; no shape changed. 4. A shared drawer — YES: one drawing on the week, the board, View-only and the looks.
+5. A new gesture or mode — NO: no control added. 6. A new surface — NO. 7. Roles — NO: who may type a line is unchanged.
+8. The warning list — YES: when the "no recognised clock" note shows has changed.
+
+## The roll-call
+
+Every reader goes through `reporting.ts parseReportingLines` or `intimeTime`, every drawing through `html.ts intimeLineHTML`, every typed write through
+`intimeFold` (found by searching every caller, 22 Dec 26; the fresh Opus designer's own search found no other). **H** = seen in the host's short run.
+
+| Place | Shows the height as typed | Usable there | What else is painted there | Scenario, picture |
+|---|---|---|---|---|
+| Edit Schedule's week, desktop | H yes | H yes: Tab, Enter, Escape, a press elsewhere | H red note under the lines; amendment line: | |
+| Edit Schedule's week, phone | H yes | H yes | H red note | |
+| Scheduler Board, desktop | H yes | H yes | H red note; grip; amendment line: | |
+| Scheduler Board, phone | H yes | H yes | H red note | |
+| The line redrawn when Tab lands in it | | | | |
+| View-only Sched, member | | NO, read only | amendment line, no red note | |
+| View-only Sched, admin | | NO, read only | the same | |
+| A look back at an issued version, week and board | | NO, read only | that version's marks | |
+| A saved plan's preview | | NO, a preview | | |
+| The next-week peek | | NO, a preview | | |
+| Print and export | NO, because neither carries these lines | – | – | the Opus designer's search |
+| The Traffic window ("FL240 / 1300H") | NO, because its text is never read as an in-time | – | – | – |
+
+| Reads the clock | Right on screen | Scenario |
+|---|---|---|
+| Crew rest and its warning | | |
+| The long day, Insights' work hours | | |
+| OIL, on the Leave War | | |
+| The week's wave header, the board's "(prev day)" | | |
+| The free-crew strip and crew list | | |
+| The SANS seat check, by the list and by a drag | | |
+| Auto sort and Sort all | | |
+| The red note and the warning list | H the note, week and board | |
+| "+ In-time"'s fill | H 09:00 after `VL 500 FT IN TIME 0900` and `FL 240` | |
+
+| Records it | Right on screen | Scenario |
+|---|---|---|
+| "N pending", the changes window, the change history | | |
+| Undo, Redo | H Redo kept `VL 500 FT IN TIME 09:00`; Undo to walk by its button | |
+| A reload | H the line kept | |
+| The amendment's marks on the changed line alone (D2977) | | |
+
+## The breaks — GitHub run 51007847625, on 60144a6949
+
+41 breaks, one for each part of the reading (`scripts/handpass/breaks/intime-heights-526.json`), on eight machines. **35 CAUGHT, 6 NOT CAUGHT.** The six had
+no test; each now has one in `engine/intimeheights.test.ts`. **OWED: the whole list again on the last code commit.**
+
+| Break | Reading of it | The test written |
+|---|---|---|
+| 11, a letter and not a space | no test: `500 FT 0900` would lend the height the time's bold | the drawing, every height before `09:00` |
+| 21, a level range ends in 0 or 5 | no test | `FL240-532`, `A100-532` are 05:32 |
+| 27, H or L after a level | the test had `FL 240H` only; the space is what this part adds | `FL 240 H`, `FL240/930 L` |
+| 28, a colon after a level | no test | `FL 10:30 IN TIME`, `FL 10:30-11:30` |
+| 40 and 41, a decimal inside a longer one | no test | `230.5.1`, `1.230.5` |
+
+## The scenarios
+
+Designed blind by a fresh Opus (high): `../superpowers/briefs/2026-12-22-intime-box-heights-scenarios-opus.md`, 25 scenarios. By Astra (high): running when this
+was written. One brief for both: `../superpowers/briefs/2026-12-22-intime-box-heights-scenario-brief.md`. The host combines the two lists here:
+
+## Finds before the walk
+
+| # | Find | By | The host's reading | Disposition |
+|---|---|---|---|---|
+| 1 | `VL 121.500MHZ IN TIME 0900` is read 01:21 and rewritten `01:21.500MHZ` | the Opus designer | right by the code: the frequency allows no letter after it | a failing test written first (`121.500MHZ`, `121.5mhz`), then the fix |
+| 2 | In a wave with a formation called FT, `VL 500 FT IN TIME 0900` has VL in at 05:00 while the box shows 09:00 | the Opus designer | the design's §3 keeps this, for the FT formation's sake (D500); it did not say another formation loses by it | to him: is any formation ever called FT or FL? |
+| 3 | `FL 100 / 250`, `FL 240, 250`, `500 FT - 1000`, `500 OR 1000 FT`: the second number is still a time | the Opus designer | as the design has it (§3: a doubtful number is read as before) | walked as RECORD; shown to him |
+| 4 | `VL REPORT 1000-1500 FT`, `1345 FT VL SHOW`: a number that was a time is now a height, with no note, as the line does not say IN TIME | the Opus designer | as the design has it (§2, 4) | shown to him |
+
+## The sizing (the order's §7.0)
+
+1. **Type:** A (a rule inside one shared calculation), D (drawn in several places), G (published days, Undo, a reload).
+2. **What only a walk could find:** a drawing or a reader not wired to the one reading; the box after each way out of it; the marks on a published day; the phone.
+3. **The ledger:** type A walks found 2 faults in the change in nine walks; type D found some in every one of ten; type G 20 in seven.
+4. **The walk chosen:** to be written once both lists are combined — a Sonnet walker and a fresh Opus walker (D4342), first estimate about half an hour.
+5. **After the walk:** its row in `docs/walk-ledger.md`.
+
+## The host's short run (the walkers' recipe)
+
+`scripts/handpass/ith-lib.mjs` and `ith-host.mjs`, on the build of 60144a6949 (`index-sPgdjMc1.js`): desktop 30 PASS, phone 30 PASS, the fill 1 PASS, no console
+error; the published-day group 2 PASS (Redo, and the line kept after a reload). Pictures: `D:/raptor-work/526/walks/host/`. **Its own fault, mended in the script:**
+Undo by the keys after Tab undoes the typing in the next box, so Undo is pressed by its button; that run was still waiting for the PC. **To look at in it:**
+whether the changed line on a published day wears its dotted amendment line on the board — not seen in the first picture, taken small.
+
+## What was not walked, and why
+
+Everything blank above.
+
+## The gates
+
+GitHub, pull request 1027: green on a3a81ac781. The commits after it: see the pull request.

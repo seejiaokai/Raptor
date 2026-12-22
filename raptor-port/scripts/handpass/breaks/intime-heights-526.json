@@ -38,6 +38,7 @@
   {"n":37,"name":"D4315: A with a space is no mark","file":"src/engine/reporting.ts","find":"(FL\\\\s*|A)","put":"(FL\\\\s*|A\\\\s*)","tests":["src/engine/intimeheights.test.ts"]},
   {"n":38,"name":"D4315: FT inside a longer word is no mark","file":"src/engine/reporting.ts","find":"'\\\\s*FT(?![A-Za-z0-9])'","put":"'\\\\s*FT'","tests":["src/engine/intimeheights.test.ts"]},
   {"n":39,"name":"D4315: FL inside a longer word is no mark","file":"src/engine/reporting.ts","find":"new RegExp(EDGE+'(FL","put":"new RegExp('()'+'(FL","tests":["src/engine/intimeheights.test.ts"]},
-  {"n":40,"name":"D4315: a decimal that runs on is no frequency","file":"src/engine/reporting.ts","find":"(?![A-Za-z0-9]|\\.\\d)/g","put":"(?![A-Za-z0-9])/g","tests":["src/engine/intimeheights.test.ts"]},
-  {"n":41,"name":"D4315: a decimal inside a longer one is no frequency","file":"src/engine/reporting.ts","find":"/(^|[^A-Za-z0-9.])([1-3]","put":"/(^|[^A-Za-z0-9])([1-3]","tests":["src/engine/intimeheights.test.ts"]}
+  {"n":40,"name":"D4315: MHZ against the number is still a frequency","file":"src/engine/reporting.ts","find":"(?=MHZ(?![A-Za-z0-9])|(?![A-Za-z0-9]|\\.\\d))/gi","put":"(?=(?![A-Za-z0-9]|\\.\\d))/gi","tests":["src/engine/intimeheights.test.ts"]},
+  {"n":41,"name":"D4315: a decimal that runs on is no frequency","file":"src/engine/reporting.ts","find":"(?![A-Za-z0-9]|\\.\\d))/gi","put":"(?![A-Za-z0-9]))/gi","tests":["src/engine/intimeheights.test.ts"]},
+  {"n":42,"name":"D4315: a decimal inside a longer one is no frequency","file":"src/engine/reporting.ts","find":"/(^|[^A-Za-z0-9.])([1-3]","put":"/(^|[^A-Za-z0-9])([1-3]","tests":["src/engine/intimeheights.test.ts"]}
 ]

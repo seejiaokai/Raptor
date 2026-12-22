@@ -43,7 +43,7 @@ const HEIGHTS = [
   '500-1000 FT', '500 - 1000 FT', '500/1000 FT', '500 TO 1000 FT', '500 to 1000 ft', '500\u20131000 FT', '500\u20141000 FT', '1000-1500 FT', '1000/1500 FT',
   '500FT-1000FT', '500 FT/1000 FT', '10,000-15,000 FT', '1,500 - 2,500 FT', '500-1,000 FT', '500-10000 FT',
   'FL100-250', 'FL 100-250', 'FL100 - 250', 'FL100/250', 'FL100 TO 250', 'FL100\u2013250', 'FL 100-FL 250', 'FL50-120', 'A100-250', 'A100/250', 'A22-250', 'a80-120',
-  '121.500', '121.5', '243.0', '300.25',
+  '121.500', '121.5', '243.0', '300.25', '121.500MHZ', '121.5mhz',
 ]
 
 describe('D4315 a height is no in-time, wherever it stands in the line', () => {
@@ -67,6 +67,8 @@ describe('D4315 a height is no in-time, wherever it stands in the line', () => {
   it('the drawing bolds and folds a leading time, never a leading height', () => {
     expect(intimeLineHTML('500 FT VL IN TIME 0900')).toBe('500 FT VL IN TIME 0900')
     expect(intimeLineHTML('121.500 MHZ')).toBe('121.500 MHZ')
+    /* a time straight after a leading height does not lend it its bold: the height is written over with a letter, not a space */
+    for (const h of HEIGHTS) expect(intimeLineHTML(`${h} 09:00 VL`), h).not.toContain('<b>')
     expect(intimeLineHTML('0900H: VL 500 FT')).toBe('<b>09:00H</b>: VL 500 FT')
     expect(intimeLineHTML('2590: bad')).toBe('<b>2590</b>: bad')
     expect(intimeLineHTML('500 FT <WX>')).toBe('500 FT &lt;WX&gt;')
@@ -80,6 +82,9 @@ describe('D4315 a number that could be a time is still one', () => {
     ['1000 - 1500 FT', '10:00'], ['0900-1000 FT', '09:00'], ['1030/500 FT', '10:30'], ['10:30-500 FT', '10:30'], ['10:00-1500 FT', '10:00'], ['10:00 FT', '10:00'], ['1000H-1500 FT', '10:00'],
     ['A1-1030 IN TIME', '10:30'], ['A330 - 1745 IN TIME', '17:45'], ['A10 - 1200', '12:00'], ['A200 - 0930', '09:30'], ['FL240 - 1300', '13:00'], ['FL240-930', '09:30'], ['FL240/930H', '09:30'], ['FL240 / 930', '09:30'], ['FL240 - 100H', '01:00'],
     ['1.0900 VL IN TIME', '09:00'], ['1.900 VL', '09:00'], ['VL IN TIME 900.2 SHIPS', '09:00'], ['0900.5 WX', '09:00'],
+    /* each pins one part of the reading that a break showed no test held (22 Dec 26) */
+    ['FL240-532 WX', '05:32'], ['A100-532', '05:32'], ['FL 240 H', '02:40'], ['FL240/930 L', '09:30'], ['FL 10:30 IN TIME', '10:30'], ['FL 10:30-11:30', '10:30'],
+    ['230.5.1 WX', '02:30'], ['1.230.5 WX', '02:30'],
     ['A 200', '02:00'], ['PLAN A 0900', '09:00'], ['RAFL 240', '02:40'], ['1000 FTR', '10:00'], ['BLOCK 150-200', '01:50'], ['100 rounds', '01:00'], ['500 FEET', '05:00'],
   ])('%s is in at %s, as it was', (s, want) => {
     expect(said(oldTime(s)), 'the old reader').toBe(want)
