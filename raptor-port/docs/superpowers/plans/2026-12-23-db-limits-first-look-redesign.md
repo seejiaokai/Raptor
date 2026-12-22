@@ -8,7 +8,12 @@
 4. **The marks** (section 6; section 10, item 8): the real records are not made yet, so `write-first-look.mjs` writes them with their moment from the start. The host changes that script after the build: a moment in all three marks, each file written whole, a way to renew that never repeats a moment.
 5. **B11's turned expectation (D4303, in plain words for the report):** the test used to expect that a page the browser cancelled ends the run "no reply"; it now expects that this ends nothing. The decision that allows it: D4380.
 6. **For the sitting notes:** if nothing happens after a press, press again (section 10, item 6).
-7. **Left as they are:** section 10, items 4, 5, 7, 9 to 13. Item 7, a count and a word in the note, is worth having after the first real run; it is not one of his eight.
+7. **The addendum (23 Dec 26; section 12, at the end of this page): its alarm is accepted and built, and wins over sections 4, 5.2 to 5.4 and 9 where it says so. Its five moves wait for him.**
+   - **The alarm (its section 2):** D4380 now holds. He was told "torn up inside the building: ignore it; actually went out unchecked: sound the alarm". A request the browser sends itself now trips the stop, by the browser's own report. One cancelled in the closed window was never sent: nothing left. That "went out" means "the browser began to send it" is the agent's reading, told to him in the morning.
+   - **The five moves (its section 3):** a try that was replaced uses up none of the next one's, at any depth. That is finding 5 and D4352 (told to him as "pressing sign-in twice using up one of the five page moves"). The stop cannot tell his press from a page's own script, so a page that keeps starting loads would be ended by the 15 minutes, not by the five. He was told of his own second press only, so this makes the `FORM` alarm looser than he approved: **not built; it waits for his answer (D4381).** Until then 3.7 stands as built: finding 5 is half held, on the strict side (a good sign-in can end `STOPPED FORM` when he presses again after a further page has asked). What is built gives a move back when the browser cancelled a page before it asked; a page's script can, rarely, cause that too, and he is told so with the question.
+   - **The first tab closed during the three reads** (its 2.3 and 8, item 6): as built before, left.
+8. **From the builder's first step:** section 9's `NO_REPLY` row does not cover the very first page load, which the command opens itself: strict side, left. Section 4's fourth row holds for requests asked outside the sign-in step.
+9. **Left as they are:** section 10, items 4, 5, 7, 9 to 13. Item 7, a count and a word in the note, is worth having after the first real run; it is not one of his eight.
 
 ---
 
@@ -534,3 +539,323 @@ Every red was red for the reason the design gives, and every control was green. 
 2. The very first page load, the one the command itself opens, is not covered by the change to `NO_REPLY`: if the browser cancelled it before it asked the stop, the run still ends `NO_REPLY`. Section 9's row reads as if every page were covered. Nobody can press anything at that moment, so I left it.
 3. Inside the sign-in step a refused request that the browser reports as finished fails nothing: the step's own requests are not on the list the checks read. That is as before and as in every other window. Section 4's fourth row holds for requests asked outside the step.
 4. The comment in `command`'s closing block still says that the printer puts closing's lines before the stop. For a first look that is no longer so. The design keeps that block word for word (3.3), so I left it.
+
+---
+
+# 12. Addendum to the first look's redesign: the stricter alarm of 5.3, and the five moves by try
+
+Fable 5.2 (`claude-fable-5-2`), chat 528's designer, 23 Dec 26. On top of the design as accepted (`round/design.md`). Two items and nothing else: the host's (D4380) and the builder's find (finding 5, D4352). Same working rules. Nothing written outside my copy.
+
+## 1. In short
+
+1. **The alarm is designed, and it is silent in every good sign-in I ran.** In a first look the stop listens, on the line it already has, for the browser saying that it sends a request of the tab's page itself. Said once, the stop trips, `FAILED UNROUTED`.
+2. **The test the host asked for cannot go green in the first look's own window, and that goes back to the host.** A page load let past the stop there and cancelled at once does not trip. The browser says nothing, because it sends nothing: the window's only way out does not exist. Where the request really is sent, it trips, cancelled at once or not. That is the failing test I give (W16), with the closed window as its control.
+3. **So D4380 now holds by the browser's own report, with one meaning to settle:** "went out" is "the browser began to send the request". What comes before that, opening a connection, the browser does not report on this line. In this window there is no connection to open.
+4. **The five moves are a try's.** The count was kept by the page. Each page request now carries its try's count. A try that was replaced, however far it had got, uses up none of the next one's. One try still gets five, and the sixth is `FORM`.
+5. **Three approved entries are renewed again:** `readPolicy`, `createGuard.attach`, `createGuard.route`.
+
+## 2. The alarm
+
+### 2.1 What the browser says, by real runs
+
+A second line to the tab, beside a route that lets one made-up server's requests through on purpose (`zz-probe-d-528-window`). Small and full browser gave the same.
+
+| A page load that was | In the first look's own window | In an open window |
+|---|---|---|
+| answered by the route | announced, answered. Not "sent" | the same |
+| refused by the route | announced, failed `net::ERR_FAILED`. Not "sent" | the same |
+| replaced before any route was asked (3 of 3 in each window) | announced, failed `net::ERR_ABORTED`. Not "sent" | the same |
+| let past and left alone | announced, failed `net::ERR_PROXY_CONNECTION_FAILED`. **Not "sent"**, and it reached nothing | announced, **"sent"**, answered. It reached the server |
+| let past and replaced at once (6 tries) | announced, failed `net::ERR_ABORTED` (once the proxy's word). **Not "sent"** | announced, failed `net::ERR_ABORTED`. Not "sent": none reached the server, they were cancelled before a connection stood |
+| let past, received by the server, then cancelled (W16) | cannot happen: nothing is received | announced, **"sent"**, then cancelled |
+
+"Sent" is the browser's event `Network.requestWillBeSentExtraInfo`: the request's own lines as they go out on a connection. In every run of mine it came when the browser sent, and never otherwise.
+
+### 2.2 The text, on top of the accepted text
+
+`limits-guard.mjs`, `createGuard.attach`:
+
+```diff
+     c.pages().forEach(watch)
+     // A two-process rehearsal also has a disk store, but no browser.
+     // Any actual browser over a disk store must have the live policy.
++    const tab=c.pages()[0]
++    let deaf=false
+     if(newSession) {
+       need(!io.store.disk||policy,'NO_SHAPE')
+-      const session=await newSession(c.pages()[0])
++      const session=await newSession(tab)
+       const target=({targetInfo})=>{if(targetInfo.type==='shared_worker') fail()}
+       session.on('Target.targetCreated',target)
+       session.on('Target.targetInfoChanged',target)
+       await session.send('Target.setDiscoverTargets',{discover:true})
++      // D4380. The first look's window sends nothing itself: the stop answers or refuses every request. So on this
++      // line the browser must never say that it is sending a request of the tab's own page on a connection of its
++      // own. Said once, from here to the window's close, a request got out past the stop, and the stop trips. A line
++      // lost while the tab is still there trips too: the stop would be deaf. Lost with the tab, there is nothing
++      // left for it to hear, and the browser gives no new line to a tab that is gone.
++      if(policy?.prove) {
++        session.on('Network.requestWillBeSentExtraInfo',fail)
++        session.on('close',()=>{deaf=true;void newSession(tab).then(fail,()=>{})})
++        await session.send('Network.enable')
++      }
+     }
+@@ the comment above `gaveUp`, its last sentence, and `gaveUp`
+-    // frame, trips as before. The browser has one word for cancelled unsent and cancelled after sending: what keeps
+-    // the second out is that this window can send nothing itself (openProfile's launch rules), never the word.
+-    const tab=c.pages()[0]
++    // frame, trips as before. The browser has one word for cancelled unsent and cancelled after sending. The word
++    // does not tell them apart: the stop's own line does, where a request the browser sends is heard and trips.
++    // With that line lost, neither report counts.
+     const gaveUp=r=>{
+-      if(!policy?.prove||personal!=='prove'||routed.has(r)) return false
++      if(deaf||!policy?.prove||personal!=='prove'||routed.has(r)) return false
+```
+
+Nothing else changes for the alarm. `fail` is the stop's own trip, as built: the window is closed, the code is `UNROUTED`.
+
+### 2.3 What it hears, what it cannot, and a lost line
+
+**It hears** every request of the tab's own page that the browser sends itself, from before the first page load to the window's close: the line is on before the stop's route is, and both before the stop opens a page. By the same event it also hears the one case no listener of the stop could see before: a request the browser never held for the stop, that went out and finished (5.4's last row). That one I could not try: I cannot make the browser skip its own hold. W16 gets past the stop, not past the browser's hold.
+
+**It cannot hear:**
+
+| What | Why | What covers it |
+|---|---|---|
+| What comes before a request: a name looked up, a connection opened, for a load cancelled before the request itself went | The browser reports the sending, not the dialling | The window's own rules: no name resolves, and its only way out does not exist (W14, W16 control) |
+| A worker | A target of its own, not the tab's | As built: workers are switched off in the page, and one that starts trips the stop |
+| A pop-up, another tab, the stop's own read tab | Each is a target of its own | Nothing was loosened for them: part C's exception is for the tab's own main frame only |
+| A frame of another site inside the tab | A target of its own (by the browser's design; not tried by me) | The same: no exception applies to a frame |
+| A request before the line is attached | There is none of the tab: the window opens on an empty page, and the stop attaches the line before anything is loaded | The order in `attach` and `openProfile` |
+| A socket | The browser reports it with another event | As built: in a first look the stop closes every socket it is asked about |
+| The browser's own background traffic | Never on a tab's line | The window's rules, as built |
+
+**The line itself.**
+
+| What happens | The stop |
+|---|---|
+| The browser gives no line, or will not turn the listening on | `attach` fails, `openProfile` closes the window. No page was loaded. `STOPPED INTERNAL`, no note (H10) |
+| The line is lost while the tab is still there | The stop asks the browser for a new line to the tab. It gets one only if the tab is alive, and then trips: `FAILED UNROUTED` (H10, W17 in a real browser) |
+| The line is lost because the tab is gone (he closed it, or the window, or the run is over) | No trip: the browser gives no line to a tab that is gone, and that tab has nothing left to send. The run ends as it did before for a closed tab or window (W17 ×2, W15, B14) |
+| After the line is lost, either way | Neither of the browser's two reports of part C is taken on trust any more: a never-judged request that ends trips, as before D4380 (H10) |
+| He closes the first tab after the sign-in is through, while the three reads run in their own tab | As built, that run can still end `DONE` (W9 shows the reads go on). The line went with its tab, and the read tab never had one. Unchanged. **This is the one way a run can pass with the line gone**; 8, item 6 |
+
+### 2.4 The tests
+
+In `limits-first-look-fix.test.mjs` (no browser; `routed` and `stepping` can now be given a made-up line) and `limits-first-look-fix-window.test.mjs` (real browser, the window opened as the command opens it, a second line beside the stop's that only writes down what the browser says).
+
+| Test | Red on the accepted text | What it holds |
+|---|---|---|
+| **W16** ×2 (small, full): a page load that got past the stop and that the browser itself sent trips the stop, though the browser then cancels it | **Yes: `DONE`, with the request received by the made-up server and the stop never asked** | The failing test. The window's own rules are taken away, the only way a request can be sent at all |
+| W16 control: the same page load in the first look's own window, cancelled after 0, 1, 3 ms, or left alone (40 ms) | No (control) | It reaches nothing and the browser never says "sent". Cancelled at once it ends nothing: `DONE` in 5 of 6 such cancels over two runs. In the sixth, and left alone, the proxy's word came first and tripped the stop, as before |
+| **W15** ×2 (small, full): one good sign-in, twice on one kept folder, with refused files, a picture the page's own rules forbid, a form posted twice in one instant, pages opened again, the three reads | No (control) | From the window's opening to its close the browser never says "sent", while the second line hears the tab's requests announced. Closing the window trips nothing |
+| **W17**: the stop's own line detached while the tab is there | Yes | Trips |
+| W17 ×2: he closes the tab, or the whole window | Yes (the accepted text never asks for a new line) | The stop asks for a new line, the browser gives none, nothing trips: `STOPPED INTERRUPTED` alone, as before |
+| H10 ×3: "sent" heard at the start, in the sign-in step, after the step | Yes | Trips whenever it is said |
+| H10: a page load the browser gave up, then says it had sent | Yes | By the word alone it ends nothing; said to be sent, it trips |
+| H10 control: no other window asks for it or listens | No (control) | First look only |
+| H10: the browser will not turn the listening on | Yes | No first look opens |
+| H10 ×2: the line lost with the tab alive, and with the tab gone | Yes | Trips; does not trip, and trusts neither report after |
+
+How the tests get past the real stop (for the builder): a rule of the tab's own, set before the stop is attached, is asked before the stop's, so the stop never sees those requests. The stop's line is held by wrapping the window's own way to open a line with one kept from before any stop was attached; the stop locks every other.
+
+### 2.5 What goes back to the host
+
+- **The test as worded.** "Let past on purpose, received by nobody, cancelled at once, trips": in the first look's own window it does not trip (5 of 6; the sixth by the proxy's word, not by the line), and cannot. Nothing was sent, so the browser has nothing to say. Listening cannot make that case trip. Only a guard that is not listening could: a second holder of every request behind the stop's, or a listening way out in place of the dead one. Both are new designs, and the second is a new server.
+- **What D4380's "went out" means.** With this alarm: the browser began to send the request. If it must also mean "the browser began to open a connection for it", no report of the browser says that, and the answer is the owner's.
+- **A visible window.** Every run here had no visible window (the full browser without one, and the small one). His sitting has one. I know nothing that would differ, and did not open windows on his screen.
+
+## 3. The five moves
+
+### 3.1 Whose is the count, and what starts a new one
+
+The same cause as the rest: the fact belongs to a try, and it was kept by the page. My accepted text gave one move back at one door, and left the others.
+
+- **A try** is one page load of the tab that the stop did not open, and each page the stop then opens for it, one redirect after another.
+- **The count is the try's, and rides on its page requests.** The policy notes with each page request how many pages the stop had opened for its try. The route reads that number when a redirect comes, and hands one more on with the page it opens. In a first look nothing is counted by the page any more.
+- **What goes on with a try:** the page the stop opened, asking. The policy takes for it a plain GET page load of the tab that arrives while the stop waits for a page it opened.
+- **What starts a new one, at none:** every other page load of the tab. He pressed, or the page shown posted a form or went elsewhere, or it is the first load.
+- **One case stays on the strict side.** A plain GET page load that cuts in before the opened page has asked cannot be told from that page, and is counted as it. I did not compare addresses to tell them apart: one address read differently by the browser and by the stop would lose the bound for a whole chain.
+- **Nothing is given back any more.** A try that was replaced takes its count with it. The page-open's `net::ERR_ABORTED` still ends nothing (D4380), and now does only that. `awaited` goes.
+
+### 3.2 The text, on top of the accepted text
+
+`limits-guard-live.mjs`, `readPolicy`:
+
+```diff
+   // A page request of the tab that a newer one replaced, and the page request behind each sign-in answer.
+   const left=new WeakSet(),asked=new WeakMap()
++  // D4352. The five moves belong to a try: one page load of the tab that the route did not open, and each page the
++  // route then opens for it. Every page request carries its try's count, so a try that was replaced takes its count
++  // with it, however far it had got, and the next try starts at none.
++  const moves=new WeakMap()
+   let tab,stage='idle',stuck,told,until,newest,awaiting,proving,reading,readUntil,asking,denied,userPages=0
+@@ proveCheck
+       if(nav) {
++        // The page the route opened, asking: a plain GET while the route waits for that page. Its try goes on.
++        // Every other page load of the tab starts a try of its own. A plain GET that cuts in before the opened page
++        // has asked cannot be told from it, and is counted as it.
++        moves.set(req,awaiting&&plain?awaiting.moves:0)
+         awaiting=undefined
+         if(newest) left.add(newest)
+         newest=req
+@@ proveStart
+       until=Date.now()+(io.store.disk?900000:io.proveLimit??900000)
+-      return awaiting={}
++      return awaiting={moves:0}
+     },
+@@ the returned policy
++    // D4352. How many pages the route has opened for the try this page request belongs to. None for a request the
++    // policy never passed, and the route refuses that.
++    moves:req=>moves.get(req),
+     // Each page the route opens again has its own token. The one it replaces also fails, and must not count.
+-    reopened(page) {
+-      if(prove&&page===tab) return awaiting={}
++    // The token carries the try's count on to the page it opens: one more than the request that was redirected.
++    reopened(page,req) {
++      if(prove&&page===tab) return awaiting={moves:moves.get(req)+1}
+     },
+     lost(page,token) {
+       if(prove&&token&&page===tab&&token===awaiting&&!shut(tab)&&!ended()) stuck='NO_REPLY'
+     },
+-    // D4380. Whether the page the route opened has yet to ask the stop. Asking changes nothing.
+-    awaited:(page,token)=>Boolean(prove&&token&&page===tab&&token===awaiting),
+```
+
+`limits-guard.mjs`, `createGuard.route`, the redirect part:
+
+```diff
+           const page=req.frame().page()
+-          const count=navigations.get(page)??0
++          // D4352. In a first look the five are a try's, not the page's: the policy keeps the count with each page
++          // request, so a try that was replaced uses up none of the next one's. Every other window counts by page.
++          const count=policy.prove?policy.moves(req):navigations.get(page)??0
+           need(count<5&&response.headers().location,'HOPS')
+           const next=new URL(response.headers().location,raw).href
+           address(next)
+           if(!policy.prove) navigations.set(page,count+1)
+           await handler.abort()
+           // He may have replaced this try while it was let go. The page he is on now stays.
+           if(policy.stale?.(info)) return
+-          // D4352. A first look counts a move when it opens the page, so a try he has replaced uses up none of the five.
+-          if(policy.prove) navigations.set(page,(navigations.get(page)??0)+1)
+-          const token=policy.reopened?.(page)
++          const token=policy.reopened?.(page,req)
+           void page.goto(next).catch(error=>{
+             // D4380. In a first look a page the browser itself cancelled (net::ERR_ABORTED) is not a page that never
+-            // started. If it had yet to ask the stop, he pressed again before it could: it ends nothing, and its move
+-            // is given back. The same words end every page that did ask and was sent on by a further redirect, so
+-            // the words give nothing back by themselves: only the policy knows whether the page had asked.
+-            if(policy.prove&&String(error?.message).includes('net::ERR_ABORTED')) {
+-              const moves=navigations.get(page)
+-              if(policy.awaited?.(page,token)&&moves) navigations.set(page,moves-1)
+-              return
+-            }
++            // started: it ends nothing. The same words end every page that asked and was sent on by a further
++            // redirect.
++            if(policy.prove&&String(error?.message).includes('net::ERR_ABORTED')) return
+             policy.lost?.(page,token)
+           })
+           return
+```
+
+A request with no count is refused, not passed: `undefined<5` is false, so the route stops with `HOPS`. Every page request the policy passes has a count.
+
+### 3.3 What a page's own script can do now, and what bounds it
+
+- **One try is bound as before.** However many redirects servers send for one page load, five pages are opened and the sixth is `FORM`. A server cannot start a new count: only a page load the stop did not open does.
+- **A page's own script can start a fresh five by itself.** The page shown can post its form or go elsewhere, and the stop cannot tell that from his press: both are page loads of the tab. Each is a new try with five moves.
+- **It could before, in all but one case.** As built the count began again whenever a page was shown, so a page that loads another page from its script always had a fresh five. What the five also stopped, by counting per page, was a page starting load after load whose answers are all redirects, with no page shown between. That is no longer stopped by the five.
+- **What still bounds it:** the 15 minutes end the step, `SIGNIN_NEEDED`. Every one of those page loads is still judged, goes only to a listed server, and is sent by the stop.
+- **So the alarm is looser than my row said.** Not "a try he replaced", but "a try that was replaced, by him or by the page shown, however far it had got".
+
+### 3.4 The tests
+
+| Test | Red on the accepted text | What it holds |
+|---|---|---|
+| H5 "asked" (the builder's): replaced after its opened page had asked | Yes: `FORM` at the new try's fifth move | The new try gets five |
+| H5 "deep" (the builder's): replaced three pages in | Yes: at its third | The same |
+| H5 "many": six tries replaced one after another, each a page in | Yes: the sixth press is refused | Replaced tries add up to nothing |
+| **W18** ×2, in a real browser: a try left three pages in, its third page having asked, by loading another page; then 5 redirects, and 6 | 5: yes, `STOPPED FORM`. 6: no (control) | Five pass, `DONE`. The sixth is `STOPPED FORM`, and the try he left goes no further |
+| H5 "none", "chain" (controls, as accepted); B12 in a real browser | No | One try: five pass, the sixth is `FORM` |
+| H5 "cut in" (control) | No | A plain GET that cuts in before the opened page asked is counted as that page, whatever its address |
+| H5 "let go", "opened" (as accepted) | No, green before and after | The two doors the accepted text already closed |
+
+In "asked" and "deep" the first figure of the row is `HIS_CLICK`, not nothing: the try he left answers late, that answer is refused as it always was, and it is the stop's last refusal until the sixth move. The builder's own two rows expect nothing there and will want that one word.
+
+That the 15 minutes end tries that replace each other is held by the tests of the limit that the design already has (R11, F1).
+
+## 4. The entries renewed, on top of the accepted table
+
+| File | Entry | Accepted | With the addendum |
+|---|---|---|---|
+| `limits-guard-live.mjs` | `readPolicy` | `079061bb95b6a1ab` | `a515daa2b5504f8d` |
+| `limits-guard.mjs` | `createGuard.attach` | `bfc05f468447ad6f` | `dc89e50eb123862f` |
+| `limits-guard.mjs` | `createGuard.route` | `7eb60cda7fcfe129` | `4a6ecee36e7f0a5e` |
+
+No other entry. `limits-live.mjs` does not change. `structure()` gives `[]` for all three files, on the lists alone and with the table. The figures hold for my copy's exact text; `round/renew-approved.mjs` renews by the table's own rule.
+
+## 5. Every alarm the addendum changes
+
+| Alarm | Direction | Exactly |
+|---|---|---|
+| `FAILED UNROUTED`: the browser says it sends a request of the tab's page itself | **Stricter** (new) | First look only, from before the first page load to the window's close. By the same event it also catches a request the browser never held for the stop that went out and finished, which nothing could see before (not tried: 2.3) |
+| `FAILED UNROUTED`: the stop's line lost while the tab is there | **Stricter** (new) | First look only |
+| `FAILED UNROUTED`: part C's two reports | **Stricter** | With the line lost they are no longer taken on trust |
+| A window that cannot be listened to | **Stricter** (new) | No first look opens: `STOPPED INTERNAL` before any page load |
+| `STOPPED FORM`, the sixth redirect in a row | **Looser than the accepted row** | A try that was replaced uses up none, at any depth, whoever replaced it: him or the page shown (3.3). One try is bound as before |
+| The same, a plain GET that cuts in before the opened page asked | Neither | Counted as the opened page, as it was |
+
+The alarm of section 2 loosens nothing. No other alarm changes.
+
+## 6. What changes in the accepted design's own words
+
+- **3.7** is replaced by 3.1 and 3.3 here.
+- **4**, the `FORM` row: as in 5 here. `STOPPED NO_REPLY`'s row stands: a cancelled page-open still ends nothing.
+- **5.2, 5.3 and 10 item 1:** a page load of the tab that got past the stop and was sent now trips, by the browser's own report. What is left is 2.5 here.
+- **5.4**, the last two rows: "sent and cancelled" trips; "never held by the stop, and finished" trips.
+- **9**, the table of endings: `FAILED UNROUTED` also for "the browser said it sent a request itself" and "the stop's line was lost while the tab was there". `STOPPED FORM`: "a try that was replaced uses up none". `STOPPED INTERNAL` also for "the browser gave the stop no line". What he does is unchanged in each row.
+- **10 item 9** stands. **10 item 6** stands, and goes into the sitting notes as the host said.
+
+## 7. What I ran
+
+All through `gatelock.mjs exec`, at most four side by side. Scripts: `round/add1.sh`, `add2.sh`, `add3.sh`, `pd.sh`, `window.sh`, `wider.sh`, `others.sh`; results under `round/out/` (`a1` to `a5`, `w4`, `w5`, `x3`). The product text did not change after the first of these runs.
+
+**On the draft with the addendum:**
+
+| Files | Result |
+|---|---|
+| `limits-first-look-fix` (61, and 4 new H5 rows, and 8 H10) | 73 of 73 |
+| The five no-browser proof files | 4, 3, 3, 8, 4: all pass |
+| `limits-first-look` 114, `limits-approved` 112 with the renewed table | All pass |
+| `limits-guard` 140, `limits-outcome` 26, `limits-live` 123, `limits-look` 25, the four older proofs, the ten older first-look files | All pass, the counts as before |
+| `structure()` on the three files | `[]`, on the lists alone and with the table |
+| In a browser: W15 to W18, the new tests | 10 of 10 |
+| In a browser: `limits-first-look-window` | 38 of 38, B12 (five pass, the sixth is `FORM`) and B14 (a closed tab or window: `STOPPED INTERRUPTED` alone) among them |
+| In a browser: `limits-first-look-fix-window`, whole | 32 of 32, before the two last W17 tests were added; those ran in the 10 above. The file now has 34 |
+| In a browser: `fable-first-look-fix-523-window` 8, W13 1, `fable-stress-523-window` | All pass. Three presses: `DONE` 18 of 18. X4's three pages: `DONE` |
+| In a browser: Opus's double presses on the real stop, W11, W12, W14 once more | 34 of 34 and 34 of 34 end as the probe expects, no `FAILED UNROUTED`. 3 of 3 |
+| In a browser: `limits-window`, the other windows' 25 tests (not run for the design itself) | 25 of 25 |
+| The probe of the browser's line (`zz-probe-d-528-window`) | Section 2.1 |
+
+**On the design as accepted** (my copy's third folder, `scripts/limits-design`: the accepted product files, the tests as they now stand):
+
+| Files | Result |
+|---|---|
+| `limits-first-look-fix` | 63 pass. 10 fail, each a new test: H5 "asked", "deep", "many"; 7 of the 8 H10 |
+| W15 to W18 | 4 pass: W15 ×2, W16's control, W18's six. 6 fail: W16 ×2 (`DONE`, the request received), W17 ×3, W18's five (`STOPPED FORM`) |
+
+**The host's note on the loaded minutes** (03:59 to 04:20, 04:28 to 04:35): no test of mine failed on time, then or later. One run overlapped them, the ten older files of the design (03:59 to 04:00), and passed; it has passed again here. My other holds in those minutes started nothing.
+
+Four holds were given up after five minutes with nothing started, behind other chats' runs; the lock's status said so each time, and each was queued again. Not run: a visible window; `fable-fixread-408`; the limits test files that none of the above names; nothing under load.
+
+**For the builder.** Take from `raptor-port/scripts/limits/` in my copy: `limits-guard.mjs`, `limits-guard-live.mjs`, `limits-approved.mjs`, `limits-first-look-fix.test.mjs` (73 tests), `limits-first-look-fix-window.test.mjs` (34). The same changes as diffs against the accepted text: `round/out/diff-addendum/`. No test that existed changes what it expects. Two helpers changed: `routed` and `stepping` can be given a made-up line, and the window file also borrows the first look's test browser, to keep the browser's own way to open a line from before any stop is attached. Not for the builder: `zz-probe-d-528-window.test.mjs` and the folder `scripts/limits-design`.
+
+## 8. Not settled
+
+1. The two points of 2.5: the host's test as worded, and what "went out" means.
+2. A visible window was not run (2.5).
+3. A frame of another site, a worker and a pop-up are named from the browser's design, not from a run of mine (2.3).
+4. Whether Microsoft's real page ever makes the browser send anything: in this window it cannot. If the alarm is ever heard at a sitting, the window's own rules failed, and the note holds `UNROUTED` with nothing to tell this alarm from the old one. The accepted design's 10 item 7 (a word in the note) would tell them apart; still not designed.
+5. The plain GET that cuts in (3.1) is counted against the rule's letter, on the strict side. If he wants it free, it needs the address compared, with the risk named there.
+6. "A lost line never passes" holds but for one case, as built: the first tab closed during the reads (2.3). To close it to the letter, such a run would have to stop where it ends `DONE` today. Not designed: it changes what closing that tab does, and the line never covered the read tab.
