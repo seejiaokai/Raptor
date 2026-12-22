@@ -340,7 +340,8 @@ test('V13 a window that fails to open is named under its own letter, whatever th
 
 // The real process entry and printer, cut from the file as 6a10 cuts them. A visit command opens A
 // and throws `stop`. Any other command opens A and meets `stop` at its first account check.
-// `closing` runs while the command closes A: it returns a guard's code or throws a close error.
+// `closing` runs while the command closes A: it returns a guard's code or throws a close error. It is handed the
+// command's own io, whose list of failed closings a stop that trips writes in too.
 async function printed(stop,closing,words=['signin','A']) {
   const src=readFileSync(new URL('./limits-live.mjs',import.meta.url),'utf8')
   const body=src.slice(src.indexOf('async function command(argv)'),src.indexOf('// 6b records'))
@@ -351,12 +352,12 @@ async function printed(stop,closing,words=['signin','A']) {
   const io={signinOption:noop,profileIO:noop,session(){throw stop}}
   const handle={letter:'A',failed:()=>code,async close(){
     await Promise.resolve()
-    code=closing?.()
+    code=closing?.(io)
   }}
   await runInNewContext('(async()=>{'+body+'})()',{
-    process,need,Refusal,after,outcome,log:line=>lines.push(line),personalSteps:['signin'],visits:['signin'],
+    process,need,Refusal,after,outcome,log:line=>lines.push(line),personalSteps:['signin'],visits:['signin','first-look'],
     practiceStore:()=>({get:noop}),diskInputs:noop,liveIO:(_,profiles)=>Object.assign(io,{profiles}),
-    profileAt:(_,a)=>io.profiles.get(a),profileFolder:noop,localRemoval:()=>({}),waitForOwner:noop,
+    profileAt:(_,a)=>io.profiles.get(a),profileFolder:noop,localRemoval:()=>({}),waitForOwner:noop,tellOwner:noop,
     current:noop,openWork:noop,fixture:()=>({openProfile:()=>handle}),
     async visit(_,profiles,op,a,open) {
       await open(a)
@@ -405,6 +406,23 @@ test('P3 the commands that act keep FAILED on every further line and lose only t
   assert.deepEqual(await printed(needsData(),()=>'UNROUTED',act),[row('FAILED','UNROUTED'),row('STOPPED','DATA_SIGNIN_NEEDED'),1])
   assert.deepEqual(await printed(Object.assign(needsData(),{later:[new Refusal('ROW','A')]}),null,act),
     [row('STOPPED','DATA_SIGNIN_NEEDED'),row('FAILED','ROW'),1])
+})
+
+// D4352. One closing of one window that failed is written down by the stop that tripped and by the command at its end.
+// Only a first look prints it once, after its reason. Every other command prints as it did before: both lines, first.
+test('P4 one failed closing that two hands wrote down is one line in a first look, and still two in every other command',async()=>{
+  const twice=io=>{
+    const error=Error('private')
+    after(()=>{throw error},'A',io.closeFailures)
+    throw error
+  }
+  const failed=row('FAILED','INTERNAL'),stopped=row('STOPPED','LOOK_BOX'),done=row('DONE','OK')
+  const stop=()=>new Refusal('LOOK_BOX','A')
+  for(const words of [['signin','A'],['readings']])
+    assert.deepEqual(await printed(stop(),twice,words),[failed,failed,stopped,1],words[0])
+  assert.deepEqual(await printed(undefined,twice),[done,failed,failed,1],'signin, finished')
+  assert.deepEqual(await printed(stop(),twice,['first-look']),[stopped,failed,1])
+  assert.deepEqual(await printed(undefined,twice,['first-look']),[done,failed,1],'a finished first look: DONE leads')
 })
 
 // Use the real process entry and printer, with the same isolation as 6a10.

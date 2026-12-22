@@ -13,7 +13,8 @@
    - **The five moves (its section 3):** a try that was replaced uses up none of the next one's, at any depth. That is finding 5 and D4352 (told to him as "pressing sign-in twice using up one of the five page moves"). The stop cannot tell his press from a page's own script, so a page that keeps starting loads would be ended by the 15 minutes, not by the five. He was told of his own second press only, so this makes the `FORM` alarm looser than he approved: **not built; it waits for his answer (D4381).** Until then 3.7 stands as built: finding 5 is half held, on the strict side (a good sign-in can end `STOPPED FORM` when he presses again after a further page has asked). What is built gives a move back when the browser cancelled a page before it asked; a page's script can, rarely, cause that too, and he is told so with the question.
    - **The first tab closed during the three reads** (its 2.3 and 8, item 6): as built before, left.
 8. **From the builder's first step:** section 9's `NO_REPLY` row does not cover the very first page load, which the command opens itself: strict side, left. Section 4's fourth row holds for requests asked outside the sign-in step.
-9. **Left as they are:** section 10, items 4, 5, 7, 9 to 13. Item 7, a count and a word in the note, is worth having after the first real run; it is not one of his eight.
+9. **From the builder's second step (11.2, open point 3): a page that cancels a small request of its own at once can still end a good sign-in, `FAILED UNROUTED`.** Fault 8 by a third door: section 5.4 lets the browser's cancel word count for a page load only. Nothing was sent in any case seen. With the new alarm a request that was sent is heard by itself, so that word could now count for the tab's own files too. **Not built: it makes an alarm looser than the design he was told of, so it waits for his answer (D4381).** Until then X4's second page fails by chance; the test is not changed. How often follows the PC's load: the builder counted 9 of 160, the host 22 of 80 with three other test files beside it (13 of 40 on the committed code, 9 of 40 with the alarm), every one by the old rule, none sent.
+10. **Left as they are:** section 10, items 4, 5, 7, 9 to 13. Item 7, a count and a word in the note, is worth having after the first real run; it is not one of his eight.
 
 ---
 
@@ -509,7 +510,9 @@ The rows that this design does not touch are taken from the first design's secti
 
 ## 11. As built (23 Dec 26, the builder, before the readers)
 
-**Built as section 3 says, with no difference.** The 104 changed lines of the three product files are the 104 signed lines of section 3, checked by script both ways. The six figures of 3.4 came out the same when the table was renewed by its own rule from the table as built; no other entry changed. Section 5.3's extra alarm is not in it: that is the second step.
+### 11.1 The first step (committed as cf12a1dc04)
+
+**Built as section 3 says, with no difference.** The 104 changed lines of the three product files are the 104 signed lines of section 3, checked by script both ways. The six figures of 3.4 came out the same when the table was renewed by its own rule from the table as built; no other entry changed. Section 5.3's extra alarm is not in it: that is the second step (11.2).
 
 **Red, then green.** New and mended tests first, on the code as it stood; then with the product code.
 
@@ -530,15 +533,48 @@ Every red was red for the reason the design gives, and every control was green. 
 
 **Each guard taken out or loosened, one at a time (23 ways).** For 21 a test fails. For two none does, both in the last printer of `limits-live.mjs`:
 1. That a *finished* first look still prints what closing found after `DONE`, by the condition `!done`. Without it the printed order comes out the same in the cases I can think of, so this may be no gap.
-2. That another command still prints one failed closing twice, as it always did, by the condition `first`. If that were lost, no test would say so.
+2. That another command still prints one failed closing twice, as it always did, by the condition `first`. No test said so then. P4 does now (11.2).
 
 **Changed or removed expectations.** Only those of 3.6. None other was found in the test files' differences. After the full run I changed five comments that named a model; no code line changed. The two files that open no browser and the one long proof file ran again, and the two browser files were only checked to load.
 
-**Open.**
-1. **Finding 5 is only half held.** Section 4 and section 9 say that a try he replaced uses up none of the five moves. Section 3.7 gives a move back only while the page the stop opened has not yet asked the stop. If it has asked, and he presses again before its answer is in, the old try's moves still count: with one page behind him the new try is stopped (`FORM`) at its fifth move, three pages into a chain at its third. It is the strict side, a good sign-in stopped, and the same as before this build. Two failing tests for it ("asked" and "deep") are in `D:/raptor-work/528/build/draft/limits/limits-first-look-fix.test.mjs`, not in the project. The host has asked the designer to settle it with the second step.
+**Open after both steps.**
+1. **Finding 5 is only half held. It waits for the owner (the host's decision 7).** Section 4 and section 9 say that a try he replaced uses up none of the five moves. Section 3.7 gives a move back only while the page the stop opened has not yet asked the stop. If it has asked, and he presses again before its answer is in, the old try's moves still count: with one page behind him the new try is stopped (`FORM`) at its fifth move, three pages into a chain at its third. It is the strict side, a good sign-in stopped, and the same as before this build. Two failing tests for it ("asked" and "deep") are in `D:/raptor-work/528/build/draft/limits/limits-first-look-fix.test.mjs`, not in the project. The designer's answer is section 12, part 3. None of it is built.
 2. The very first page load, the one the command itself opens, is not covered by the change to `NO_REPLY`: if the browser cancelled it before it asked the stop, the run still ends `NO_REPLY`. Section 9's row reads as if every page were covered. Nobody can press anything at that moment, so I left it.
 3. Inside the sign-in step a refused request that the browser reports as finished fails nothing: the step's own requests are not on the list the checks read. That is as before and as in every other window. Section 4's fourth row holds for requests asked outside the step.
 4. The comment in `command`'s closing block still says that the printer puts closing's lines before the stop. For a first look that is no longer so. The design keeps that block word for word (3.3), so I left it.
+
+### 11.2 The second step: the alarm alone
+
+**Built as section 12, 2.2 says, with no difference:** only `createGuard.attach` changed, and its figure is the addendum's, `dc89e50eb123862f`. `readPolicy` and `createGuard.route`, and their figures, are as committed in cf12a1dc04. Nothing of section 12, part 3, is in the code or the tests: not `moves`, not H5 "asked", "deep", "many" or "cut in", not W18.
+
+| File | On the committed code | With the alarm |
+|---|---|---|
+| `limits-first-look-fix` (61, and H10's 8) | 7 of H10's 8 failed; its control and the 61 passed | 69 pass |
+| `limits-first-look-fix-window` (24, and W15 ×2, W16 ×3, W17 ×3) | W16 ×2 and W17 ×3 failed; W15 ×2 and W16's control passed | 32 pass |
+| `limits-first-look-window` | not run again | 38 pass |
+| `limits-outcome` (26, and P4) | 27 pass: P4 is a control | 27 pass |
+| The five no-browser proof files, `limits-first-look`, `limits-approved`, `limits-guard`, `limits-live` | as in 11.1 | the same counts |
+
+**W16 is mended, and only so is it red for the design's reason.** As the draft had it, W16 on the committed code ran out of time after a minute in each of my three runs, and so it did in the designer's own runs; section 12, 2.4 says `DONE`. The test's own press waited for the held page load to end, so the press never came and nothing was cancelled. Now the page posts its form itself once that load has arrived. On the committed code both browsers then end `DONE`, with the request received and the browser's own `net::ERR_ABORTED` for it: the case D4380 names. With the alarm, `FAILED UNROUTED`, 5 of 5 in each browser.
+
+Three of H10's reds (the page load said to be sent after all, and the two for a lost line) fail because the made-up line has no listener to call: the committed stop never listens. That is the design's reason, in a blunt form.
+
+**The whole set, once:** 99 files, 2,087 pass, 1 fails: X4's second page in `fable-first-look-fix-523-window`, "cancels a request of its own at once". It is not the alarm. It is open point 3 below. It fails only now and then, so one clean run of the whole set, the first step's included, does not show it gone.
+
+**P4, a test of the builder's own** (`limits-outcome`): one failed closing that both the stop and the command wrote down is one line in a first look, after its reason, and still two lines, before the stop's own, in every other command. To make it, that file's made-up command hands its own list of failed closings to the closing step, and knows the word `first-look`.
+
+**Each guard of the alarm taken out or loosened (10 ways), and the printer's conditions (4):** a test that opens no browser fails for all but one, the `!done` of 11.1.
+
+**Closing a good run does not trip the alarm.** A window that is closing also loses the stop's line, and the stop then asks for a new one: had the browser ever given it, a good run would end `FAILED`. Closed 48 times after a good sign-in, in the small and the full browser, by the command's own closing, by closing the window, and by closing the tab first: `DONE`, the new line refused, no trip, each time.
+
+**A loaded PC.** Between 05:46 and 06:06 another chat's search used the whole processor. In a window run of those minutes W7 ended `STOPPED NO_REPLY` after half a minute and the file ran out of time. After it was over W7 passed 5 of 5 without the alarm and 5 of 5 with it, in turn, and the whole file passed. Under such a load a page load can miss the browser's own 30 seconds, so a good sign-in can end `NO_REPLY`: the strict side, as before.
+
+**Changed or removed expectations:** none. H10, W15 to W17 and P4 are new.
+
+**Open, for the alarm:**
+1. The stop listens only where the window can give it a line. A real browser always can. A made-up window without one, as most tests use, opens a first look with no alarm and says nothing of it.
+2. A trip by the alarm and a trip by the old rule leave the same line and the same note (`UNROUTED`), as section 12, 8, item 4 says.
+3. **A page that cancels a request of its own at once can still end a good sign-in, `FAILED UNROUTED`.** When the browser drops such a request before it has asked the stop, it reports a file never judged, with `net::ERR_ABORTED`. Part C lets that word count only for a page load, so this trips, as section 5.4 says it should. Counted afterwards, in turn: 4 of 80 tries on the committed code, 5 of 80 with the alarm, every one by that old rule and none by the alarm. All nine came in the second half of the count, so it may come and go with the PC's load, which I did not measure then. In each the request had not reached the server. Whether Microsoft's real page does this is not known. To let it pass would make an alarm looser: not built, for the host and the owner. Until then X4's second page fails by chance.
 
 ---
 
@@ -858,4 +894,4 @@ Four holds were given up after five minutes with nothing started, behind other c
 3. A frame of another site, a worker and a pop-up are named from the browser's design, not from a run of mine (2.3).
 4. Whether Microsoft's real page ever makes the browser send anything: in this window it cannot. If the alarm is ever heard at a sitting, the window's own rules failed, and the note holds `UNROUTED` with nothing to tell this alarm from the old one. The accepted design's 10 item 7 (a word in the note) would tell them apart; still not designed.
 5. The plain GET that cuts in (3.1) is counted against the rule's letter, on the strict side. If he wants it free, it needs the address compared, with the risk named there.
-6. "A lost line never passes" holds but for one case, as built: the first tab closed during the reads (2.3). To close it to the letter, such a run would have to stop where it ends `DONE` today. Not designed: it changes what closing that tab does, and the line never covered the read tab.
+6. "A lost line never passes" holds but for one case, as built: the first tab closed during the rea

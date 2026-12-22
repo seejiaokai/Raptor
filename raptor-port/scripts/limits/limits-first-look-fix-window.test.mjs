@@ -3,8 +3,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createSocket} from 'node:dgram'
+import {mkdtempSync,rmSync} from 'node:fs'
 import {createServer} from 'node:http'
 import {registerHooks} from 'node:module'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
 import {chromium} from 'playwright'
 import {approve,url} from './fixtures.mjs'
 import {openProfile} from './limits-guard.mjs'
@@ -24,9 +27,12 @@ const hook=registerHooks({load(u,c,next){
     assert.equal(source.split(from).length,2,'once: '+from)
     source=source.replace(from,()=>to)
   }
-  return {...result,source:source+'\nexport {setup,loaded,until,noise,post,auto,relay,exchange,reads,who}'}
+  return {...result,source:source+'\nexport {setup,loaded,until,noise,post,auto,relay,exchange,reads,who,browser}'}
 }})
-const {setup,loaded,until,noise,post,auto,relay,exchange,reads,who}=await import(file.href).finally(()=>hook.deregister())
+const {setup,loaded,until,noise,post,auto,relay,exchange,reads,who,browser}=await import(file.href).finally(()=>hook.deregister())
+// The browser's own way to open a line to a tab, kept from before any stop is attached: the stop locks the window's own.
+const spare=await browser.newContext(),openLine=spare.newCDPSession
+await spare.close()
 const limit={timeout:60000}
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 const noteCode=s=>s.store.entries('looks').at(-1)?.at(0)?.code
@@ -343,4 +349,152 @@ test('W14 a page load let past the stop in the first look’s own window reaches
   assert.deepEqual(closed.arrived,[])
   assert.match(closed.words['/alone'],/^net::ERR_(?!ABORTED$)/,'left alone it fails on the network, with a word that trips the stop')
   assert.match(closed.words['/held'],/^net::ERR_/,'cancelled or failed, it reached nothing')
+})
+
+// D4380, the addendum. The stop's own line to the browser. The first look's window sends nothing itself, so the
+// browser must never say on that line that it sends a request of the tab's page. If it does, the stop trips.
+// Each test opens the window as the command does, in the small browser or the full one, and puts a second line to the
+// tab beside the stop's: it only writes down what the browser announces, and what it says it sends itself.
+const browsers={small:{headless:true},full}
+const seal=/^--(?:host-resolver-rules|proxy-server|proxy-bypass-list)=/
+// Waits, for a while only, until the stop has asked the browser for a second line.
+const asked=async(lines,ms=3000)=>{for(const end=Date.now()+ms;lines.length<2&&Date.now()<end;) await pause(20)}
+async function lined(t,{which='full',folder='',sealed=true,at,past,lines}={}) {
+  const s=await setup(t,{at})
+  const launch=chromium.launchPersistentContext.bind(chromium),proxy=await s.transport.proxy('A'),said=[]
+  const mocked=t.mock.method(chromium,'launchPersistentContext',async(_,options)=>{
+    const args=sealed?options.args:options.args.filter(x=>!seal.test(x))
+    const context=await launch(folder,{...options,args,...browsers[which],proxy,ignoreHTTPSErrors:true})
+    t.after(()=>context.close().catch(()=>{}))
+    const [page]=context.pages(),line=await context.newCDPSession(page)
+    line.on('Network.requestWillBeSent',()=>said.push('announced'))
+    line.on('Network.requestWillBeSentExtraInfo',()=>said.push('SENT'))
+    await line.send('Network.enable')
+    // A stop that was got past: a rule of the tab's own, set before the stop is attached, lets every request for one
+    // made-up server through. A tab's own rule is asked before the window's, so the stop is never asked.
+    if(past) await page.route(past+'/**',route=>route.continue())
+    // The lines the stop itself opens, in order. One the browser would not give is written down as nothing.
+    if(lines) context.newCDPSession=async target=>{
+      try {
+        const own=await openLine.call(context,target)
+        lines.push(own)
+        return own
+      } catch(error) {
+        lines.push(null)
+        throw error
+      }
+    }
+    Object.assign(s,{context,page})
+    return context
+  })
+  // What the command's own disk inputs carry.
+  for(const key of ['paths','realpath']) s.io[key]=s.w[key]
+  s.io.madeHere=()=>{}
+  s.go=wait=>s.run(wait,async(letter,wanted)=>{
+    const handle=await openProfile(s.io.profileIO(letter,wanted),letter,'D:/raptor-work/398-db-limits/example/profile-A')
+    s.profiles.set(letter,handle)
+    // The folder's own record is openProfile's, not the first look's.
+    s.keys.splice(0,s.keys.length,...s.keys.filter(x=>!['ledger','local'].includes(x)))
+    return handle
+  }).finally(()=>mocked.mock.restore())
+  return Object.assign(s,{said})
+}
+// One good sign-in with everything a page does beside it: files the stop refuses, a picture the page's own rules
+// forbid, a form posted twice in one instant, pages the stop opens again, the three reads.
+const forbidden=x=>{
+  if(x.label!=='signin POST /login') return false
+  x.res.writeHead(200,{'content-type':'text/html','content-security-policy':"img-src 'none'"})
+  x.res.end('<link rel="icon" href="data:,"><img src="/logo.png">'+noise+post(relay+'/')+
+    '<script>document.forms[0].submit();document.forms[0].submit()</script>')
+  return true
+}
+for(const which of ['small','full'])
+test('W15 from its opening to its close the first look’s window never says that it sends a request itself: the '+which+' browser, the folder kept',{timeout:120000},async t=>{
+  const folder=mkdtempSync(join(tmpdir(),'first-look-'))
+  t.after(()=>{try {rmSync(folder,{recursive:true,force:true,maxRetries:5})} catch { /* the browser may still hold a file */ }})
+  for(const run of ['a new folder','the folder kept']) {
+    const lines=[]
+    const s=await lined(t,{which,folder,lines,at:forbidden})
+    assert.deepEqual(await s.go(),['DONE'],run)
+    await s.context.close()
+    assert.ok(s.said.filter(x=>x==='announced').length>=8,'control: the second line hears the tab’s requests')
+    assert.deepEqual(s.said.filter(x=>x==='SENT'),[],run)
+    // Closing the window takes the stop's line with it. A new line the stop then asks for is not given, and
+    // nothing trips after the end.
+    await asked(lines,1000)
+    assert.ok(lines.length<2||lines[1]===null,run)
+    assert.equal(s.profiles.get('A').failed(),undefined,run)
+  }
+})
+const past='https://past.invalid'
+for(const which of ['small','full'])
+test('W16 a page load that got past the stop and that the browser itself sent trips the stop, cancelled at once or not: the '+which+' browser',limit,async t=>{
+  // The window's own rules are taken away here: with them nothing can be sent at all (the control, next).
+  // The page posts its form once that load has arrived, which it learns by a second request, and the browser then
+  // cancels the load it had sent. A press from here would wait for that load to end, and so would never come.
+  const s=await lined(t,{which,sealed:false,past,async at(x) {
+    if(x.label==='signin GET /authorize') x.html(post('/login','Next')+'<script>location.href="'+past+'/held";'+
+      'fetch("/gate").then(()=>document.forms[0].submit())</script>')
+    else if(x.label==='signin GET /gate') {
+      await until(()=>s.arrivals.includes('past GET /held'))
+      x.html('go')
+    // Received, and never answered.
+    } else if(x.label!=='past GET /held') return false
+    return true
+  }})
+  const lines=await s.go()
+  assert.ok(s.arrivals.includes('past GET /held'),'control: it went out, and the stop was never asked about it')
+  assert.ok(s.said.includes('SENT'),'control: the browser said that it sent it')
+  assert.equal(lines[0],'FAILED UNROUTED')
+})
+test('W16 control: in the first look’s own window the same page load is sent nowhere, cancelled at once or left alone, and the browser says nothing',{timeout:120000},async t=>{
+  const seen={}
+  for(const gap of [0,1,3,40]) {
+    const s=await lined(t,{past,at(x) {
+      if(x.label!=='signin GET /authorize') return false
+      x.html(post('/login','Next')+'<script>location.href="'+past+'/held";setTimeout(()=>document.forms[0].submit(),'+gap+')</script>')
+      return true
+    }})
+    const lines=await s.go()
+    await s.context.close().catch(()=>{})
+    assert.ok(!s.arrivals.some(x=>x.startsWith('past ')),'it reached nothing')
+    assert.deepEqual(s.said.filter(x=>x==='SENT'),[],'and the browser never said that it sent it')
+    // Cancelled before the dead way out had failed, it ends nothing. Left to fail there, its word trips the stop.
+    assert.ok(lines.join()==='DONE'||lines[0]==='FAILED UNROUTED',lines.join())
+    seen[gap+' ms: '+lines[0]]=(seen[gap+' ms: '+lines[0]]??0)+1
+  }
+  console.log('W16 control: '+JSON.stringify(seen))
+})
+test('W17 the stop’s own line lost while the tab is still there trips the stop',limit,async t=>{
+  const lines=[]
+  const s=await lined(t,{lines,at(x) {
+    if(x.label!=='signin GET /authorize') return false
+    x.html(post('/login','Next'))
+    return true
+  }})
+  const printed=await s.go(async()=>{
+    await s.page.getByText('Next').waitFor()
+    assert.equal(lines.length,1,'control: the stop opened one line')
+    await lines[0].detach()
+    await asked(lines)
+    await s.page.getByText('Next').click({timeout:2000}).catch(()=>{})
+  })
+  assert.equal(printed[0],'FAILED UNROUTED')
+})
+for(const [label,whole] of [['the tab',false],['the whole window',true]])
+test('W17 the stop’s own line lost because he closed '+label+' trips nothing',limit,async t=>{
+  const lines=[]
+  const s=await lined(t,{lines,at(x) {
+    if(x.label!=='signin GET /authorize') return false
+    x.html(post('/login','Next'))
+    return true
+  }})
+  const printed=await s.go(async()=>{
+    await s.page.getByText('Next').waitFor()
+    await (whole?s.context:s.page).close()
+    await asked(lines)
+  })
+  assert.equal(lines[1],null,'control: the stop asked for a new line, and the browser gave none')
+  assert.deepEqual(printed,['STOPPED INTERRUPTED'])
+  assert.equal(s.profiles.get('A').failed(),undefined)
 })

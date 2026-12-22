@@ -208,19 +208,24 @@ test('F9 a first read whose page gives up before the guard does is NO_REPLY, not
 })
 
 // 3. The stop's own waiting.
-function routed(options) {
+function routed(options,line) {
   const r=made(options),heard={}
   let handler
   const context={on(name,fn) {heard[name]=fn},pages:()=>[r.tab],async close() {},
     async route(_,fn) {handler=fn},async routeWebSocket() {}}
+  // The stop's own line to the browser, where a test gives one: what it was asked, and what it listens for.
+  if(line) context.newCDPSession=async page=>{
+    assert.equal(page,r.tab)
+    return line.next?.()??{on(name,fn) {line.heard[name]=fn},async send(method) {line.asked.push(method);await line.answer?.(method)}}
+  }
   const g=guard({...r.w,policy:r.policy},'A')
   return Object.assign(r,{g,heard,file:()=>r.req('https://telemetry.invalid/x.png',{nav:false}),attach:()=>g.attach(context),
     send(request,{abort=async()=>{},fetch=()=>assert.fail('it was sent'),fulfill=async()=>{}}={}) {
       return handler({request:()=>request,abort,fetch,fulfill})
     }})
 }
-async function stepping(point) {
-  const r=routed()
+async function stepping(point,line) {
+  const r=routed(undefined,line)
   await r.attach()
   r.g.hisClick('prove')
   return upTo(point,r)
@@ -622,4 +627,46 @@ test('H0 only settle writes that the stop is done with a request',async()=>{
   assert.deepEqual([...body.matchAll(/[.]settled\s*(?:[?]{2}=|=(?!=))/g)].map(x=>x[0]),['.settled??='])
   assert.ok(!/Object[.]assign[(]event,[^)]*settled/.test(body),'nor as a field handed to the request’s record')
   assert.ok(body.includes('function settle(event,why) {\n    if(policy?.prove&&event) event.settled??=why\n  }'.replaceAll('\n',source.includes('\r\n')?'\r\n':'\n')))
+})
+
+// D4380, the addendum. The first look's window sends nothing itself. On the stop's own line to the browser, the
+// browser saying that it sends a request of the tab's page on a connection of its own trips the stop, whenever it is
+// said. Only a first look listens. A line lost while the tab is there trips; lost with the tab, it does not.
+const sending='Network.requestWillBeSentExtraInfo'
+const lined=()=>({heard:{},asked:[]})
+for(const point of ['start','signin','done'])
+test('H10 the browser saying on the stop’s line that it sends a request itself trips the stop, at '+point,async()=>{
+  const line=lined(),r=await stepping(point,line)
+  assert.deepEqual(line.asked,['Target.setDiscoverTargets','Network.enable'])
+  if(point==='done') await r.g.leave(r.tab)
+  assert.equal(r.g.failed(),undefined,'control: silent, it trips nothing')
+  line.heard[sending]({requestId:'1'})
+  assert.equal(r.g.failed(),'UNROUTED')
+})
+test('H10 a page load the browser gave up and then says it had sent trips after all',async()=>{
+  const line=lined(),r=await stepping('signin',line)
+  assert.equal(givenUp(r,worded(next.signin(r),'net::ERR_ABORTED')),undefined,'control: by the word alone it ends nothing')
+  line.heard[sending]({requestId:'1'})
+  assert.equal(r.g.failed(),'UNROUTED')
+})
+test('H10 control: no other window asks the browser for its own sends or listens for them',async()=>{
+  const line=lined(),r=routed({first:true,mode:'observe'},line)
+  await r.attach()
+  assert.deepEqual(line.asked,['Target.setDiscoverTargets'])
+  assert.deepEqual(Object.keys(line.heard),['Target.targetCreated','Target.targetInfoChanged'])
+})
+test('H10 a line the browser will not turn on opens no first look',async()=>{
+  const line=lined()
+  line.answer=method=>{if(method==='Network.enable') throw Error('made up')}
+  await assert.rejects(routed(undefined,line).attach(),/made up/)
+})
+for(const [label,alive,trips] of [['while the tab is still there trips the stop',true,'UNROUTED'],['with the tab does not',false,undefined]])
+test('H10 the line lost '+label,async()=>{
+  const line=lined(),r=await stepping('signin',line)
+  line.next=()=>alive?Promise.resolve({}):Promise.reject(Error('Target page, context or browser has been closed'))
+  line.heard.close()
+  await tick()
+  assert.equal(r.g.failed(),trips)
+  // Deaf, the stop takes neither of the browser's two reports on trust any more.
+  if(!alive) assert.equal(givenUp(r,worded(next.signin(r),'net::ERR_ABORTED')),'UNROUTED')
 })

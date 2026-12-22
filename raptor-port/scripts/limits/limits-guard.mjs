@@ -759,13 +759,25 @@ function createGuard(io,letter,policy) {
     c.pages().forEach(watch)
     // A two-process rehearsal also has a disk store, but no browser.
     // Any actual browser over a disk store must have the live policy.
+    const tab=c.pages()[0]
+    let deaf=false
     if(newSession) {
       need(!io.store.disk||policy,'NO_SHAPE')
-      const session=await newSession(c.pages()[0])
+      const session=await newSession(tab)
       const target=({targetInfo})=>{if(targetInfo.type==='shared_worker') fail()}
       session.on('Target.targetCreated',target)
       session.on('Target.targetInfoChanged',target)
       await session.send('Target.setDiscoverTargets',{discover:true})
+      // D4380. The first look's window sends nothing itself: the stop answers or refuses every request. So on this
+      // line the browser must never say that it is sending a request of the tab's own page on a connection of its
+      // own. Said once, from here to the window's close, a request got out past the stop, and the stop trips. A line
+      // lost while the tab is still there trips too: the stop would be deaf. Lost with the tab, there is nothing
+      // left for it to hear, and the browser gives no new line to a tab that is gone.
+      if(policy?.prove) {
+        session.on('Network.requestWillBeSentExtraInfo',fail)
+        session.on('close',()=>{deaf=true;void newSession(tab).then(fail,()=>{})})
+        await session.send('Network.enable')
+      }
     }
     const restrict=()=>{
       for(const key of ['Worker','SharedWorker','RTCPeerConnection','webkitRTCPeerConnection','WebTransport'])
@@ -789,11 +801,11 @@ function createGuard(io,letter,policy) {
     // it has asked the stop: a page load he replaced by pressing again (net::ERR_ABORTED), or a file the page's own
     // content rules forbid (csp). Nothing of it was sent. Only these two reports count, word for word. A request
     // the stop never judged that finished, or failed with any other word, at any other time or from any other
-    // frame, trips as before. The browser has one word for cancelled unsent and cancelled after sending: what keeps
-    // the second out is that this window can send nothing itself (openProfile's launch rules), never the word.
-    const tab=c.pages()[0]
+    // frame, trips as before. The browser has one word for cancelled unsent and cancelled after sending. The word
+    // does not tell them apart: the stop's own line does, where a request the browser sends is heard and trips.
+    // With that line lost, neither report counts.
     const gaveUp=r=>{
-      if(!policy?.prove||personal!=='prove'||routed.has(r)) return false
+      if(deaf||!policy?.prove||personal!=='prove'||routed.has(r)) return false
       let word,own=false,page=false
       try {
         word=r.failure()?.errorText
