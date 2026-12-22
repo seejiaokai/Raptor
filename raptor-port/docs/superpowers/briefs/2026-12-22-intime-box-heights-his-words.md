@@ -67,3 +67,5 @@
 # Whether the time the app counts should show it (23 Dec 26, to chat 538)
 
 **His words:** *"perhaps if the app registers the timing. Should It change colour?"* His idea, not yet a ruling. **Put to him (Q4), with a picture of today's lines (Edit Schedule, `VL IN TIME 09:00` plain, `10:40H: FIRST WAVE` bold):** A (recommended): the time that counts goes bold wherever it stands in the line, the look the app already gives a time that opens a line; B: a colour of its own; C: leave it. A drawing comes before any build (D1625).
+
+**His answer:** *"q4 A"* (23 Dec 26, to chat 538). Told with A, in the same message: bold and slightly brighter, the look `10:40H` has now; it turns bold when the box is left, not while typing; of two times in one line only the one the app uses (`VL IN TIME 0900 BRIEF 1020`: 09:00); a time it cannot read (`VL IN TIME 2590`) stays plain and keeps its red note; only the look changes, not crew rest, OIL or what is saved; and a drawing on the real app, phone and desktop, comes before anything is built.
