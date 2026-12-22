@@ -20,6 +20,15 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/lucid-cerf-c07e1c -->
+### CHAT 520 — Astra no longer reads rules (D4349); a records change, waiting for his "merge live" — written 22 Dec 26 — verify before use
+- **His words, 22 Dec 26:** *"Since my Astra allowance is getting lower. I'll remove Astra as a second reader for rules"*; then Q1 A (a fresh Opus checks each rule) and Q2 A (Astra stays on the working guides). Kept in `raptor-port/docs/superpowers/briefs/2026-12-22-astra-off-rules-his-words.md`.
+- **Done:** D4349 replaces D4344; the rulings pages, the recording rule, the bug-check rule file's citations, the handoff guide and `AGENTS.md` brought level.
+- **Reads:** a fresh Opus on the wording and the replaced pair, its finds fixed; Astra on the two guide edits, both right, one older gap filed under [MODEL-RULES-RIPPLE].
+- **For the open branches:** each brings `main` in to get it. Where a branch's own text still has Astra checking rules, D4349 wins (D90).
+- **Pick up here:** his "merge live" (a rule file, a guide and `AGENTS.md` changed, so not a notes-only merge; no app code). His private instructions file still says Astra checks each rule: his to change (D2254).
+- **Rulings:** D4349; D4350 free (check every branch) · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 521 (check the live titles) · **Model:** Opus 5.6.
+<!-- /now -->
 <!-- now:claude/cranky-heisenberg-b18db0 -->
 ### CHAT 511 — the look-back faults held; the shared-input delete warning and every question card's look AGREED and recorded; nothing built — written 22 Dec 26 — verify before use
 - **His answers, 22 Dec 26, word for word:** *"dark card with big buttons, rest as recommended. in the future make sure u reference what the app design is, even those not built but agreed upon and follow it."* Recorded: **D4346** (every small question card: dark, big buttons), **D4347** (the delete warning names everyone, a scheduler's too; every scheduler in the squadron told once a member has deleted one), **D4348** (how we work: find and follow the agreed design, unbuilt too, before drawing). Written by Opus, checked by Astra; design lesson 181.

@@ -51,6 +51,10 @@ Written by a fresh Fable (high) under D4340 and D4341, after two blind readers c
 19. **F, row 26 reads the holiday, not "a day off"** (Opus 9): `unitDayFacts(unit, day).kind`, tested on a run with a weekend in it.
 20. Notes: `oilGate` has 14 callers outside tests. `noneRemain(null, …)` is false (a new input). The host's tests that import `oilMineOn` are re-pointed in A1's step.
    T3 must also cure a refused row picked by hand stopping the whole list.
+21. **As built, two changes** (22 Dec 26). **E:** a newer line takes only the days it SHOWS, never its whole stored run: A Fri to Mon shortened to Fri,
+   then B made Sat to Mon, starts B on its Monday, and by the page's rule the open Saturday and Sunday were on no line (two tests fail so). A line's
+   name is its first off weekday's. **Correction 10's other half:** the published day's key (`engine/oilev.ts insSeg`) reads the answer as Yes or No too:
+   the same Yes given again read "1 pending" on a published day and took the names down.
 
 ---
 
