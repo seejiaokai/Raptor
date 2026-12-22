@@ -24,3 +24,12 @@ The page: https://claude.ai/artifact/HW74qvhwv8jSosioatRah1 (round 1 of 2, made 
 - Read as: 1 A, 2 A, 3 A, and the page as drawn (steps 1 to 7). The last is the agent's reading: told to him, he may correct it.
 - Round 2's page (questions 5 to 8) had gone up less than a minute before and he had not been told: NOT read as answered.
 - His second sentence is a question. The places are listed for him; no change outside the Leave War without his answer.
+
+## 23 Dec 26, about 02:35, before he slept, his words whole
+
+> "1 no 2 yes 3 /impeccable could I design them too. But we focus on round 1 and round 2 building and I go sleep first"
+
+- To the chat's three points: (1) did "All as recommended" also mean questions 5 to 8 of round 2? (2) should a fresh Fable read round 2? (3) the amber button everywhere, yes or wait for the pictures?
+- So: questions 5 to 8 stay open; a fresh Fable reads round 2; the other asking buttons are designed, with the design skill, as pictures for his look. Not yet a yes to building them.
+- "we focus on round 1 and round 2 building": the agent's reading, to be told to him: the building of this job comes before the button drawings. Round 1's answers are built (D4338, D4339); round 2's questions wait for his answers; the drag page is built with the new day window, as that page says.
+- Earlier the same night, typed in the chat "Overnight chat notifications" and passed on: "Can u help me inform all chats /overnight 12". Checked there.
