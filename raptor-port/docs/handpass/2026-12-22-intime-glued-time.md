@@ -115,6 +115,16 @@ Astra 2 calls the press rescue's design wrong, so a fresh Fable redesigns (D4340
 
 **The lessons (D4057), checked once:** 1, 25, 32: Q8, R9. 2, 20, 26, 30: R2, R3, R4. 3, 27, 28: R1, R5. 4, 12, 17, 19, 23: Q3, R10. 5, 15, 22, 23b, 24, 31: R1, R10. 6, 14, 21: R4, R8, and his iPhone. 10: Q7. 16, 33: R7, R9, Q2. Cannot apply: 7, 13 (no scrolling or pinch), 8 (the bold's drawing is not built), 9 (no table changed), 11 (nothing depends on what fits), 18 (no print or download changed), 29 (nothing reads today's date).
 
+### The walk (23 Dec 26, both in Claude's cloud, on fdd8a0eaf3, index-BvqLFgZL.js)
+**Walker 1** (signs off; 05:02–06:28): 10 of 10, no FAIL, eleven oddities, none new against the live app where compared; 1,419 pictures. **Walker 2** (05:06–06:00): 10 of 10 walked, three FAIL rows; 518 pictures. Reports and pictures: `D:/raptor-work/538/walks/`.
+1. **Q10, FAIL, fixed (dcb3229a7f):** moved to another squadron at midnight with a line half typed, a press on the old squadron's Monday, still on screen, acted on the new squadron's: ✕, "+ In-time" and Make public new with this job, Publish day on the live app too. Now a press on a week drawn for the squadron left is no press: the box is left, its words refused, the week drawn again (`ui/msq-oldpage-press.test.tsx`, 21 tests). **Left, older, by reading:** a list already open at midnight (plans, + Wave, Templates, stores), and a puck in the hand as it passes.
+2. **Q9, the bell by mouse** takes the caret and saves the line: the live app the same, nothing lost, D4258's tests stand; the walk's brief claimed too much. Left.
+3. **Q4, two quick ✕ on warnings:** the list moves up after the first, so the second takes the next one; older (the live app loses the first press as well). Filed with the other older oddities: [SCHED-PRESS-ODDITIES].
+4. **To tell him:** a WhatsApp message pasted with its stamp counts the stamp's time; an Excel cell of two lines copied with its neighbour is one line, RU then in at VL's time with no note. The live app reads both the same.
+
+### The breaks
+`scripts/handpass/breaks/intime-glued-532.json`: 135, every one caught (GitHub, 51182145334, 51193616536, 51195782813). The first run left 31 uncaught: 29 rules had no test and have one now; 2 were taken out, another line doing the same job. 1 to 74 were not run again after the midnight mend, which touches none of their lines.
+
 ### Tests that now expect the opposite (D4303), for him before it goes live
 - `timeguard-screens.test.tsx`, the second N4 (live): a press slid off a button used to leave the time saved and no caret; now the caret is still in the box and nothing is saved until it is left. **His M4, asked, not answered.** N3 and the first N4 are one test in the new order, same outcome.
 - On this branch only: `intimepress.test.tsx`, "a press dragged off", the same; `intimes.test.ts`, the old colon expected only where no time changes (`WAVE 1:0900`: his M3, asked); a line with `09:000` left out of "reads as it did".
