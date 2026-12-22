@@ -29,3 +29,9 @@
 **What the records say (chat 532):** yes, it began with Traffic. Chat 519's work on the "pending" and "new" counts asked him how altitudes are typed (D4314, "altitudes of the airspace or traffic"); reading the code for it, that chat saw the In-time box would turn "500 FT" into "05:00 FT", never seen on screen nor reported by anyone, and put it to him as Q2, recommending the fix. The frequencies were the agents' own reading in the design.
 
 **Not yet a ruling:** he has not said to stop the job. Asked next: stop it, or carry on.
+
+# The job stopped, and a time typed against IN TIME (22 Dec 26, to chat 532)
+
+**The question:** "Shall I stop the In-time heights job and close it without putting it live?" Told: the live app stays as it is, so `500 FT` typed there would still become `05:00 FT`; the Traffic rule (D4314) stays; the faults met with ordinary lines stay in the backlog; and one more, that pasting `VL IN TIME` and `0900` from two table cells joins them into `VL IN TIME0900`, so the time is lost without a warning, "a small separate fix".
+
+**His answer:** *"yeah stop the job. But yeah if VL IN TIME0900. it should still count 0900 timing"*
