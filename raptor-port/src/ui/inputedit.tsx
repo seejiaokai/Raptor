@@ -963,8 +963,8 @@ export function oilStands(r: any, answers: Readonly<Record<string, number>>): bo
 }
 
 /** AN INPUT'S OIL ANSWERS AS ONE VALUE TO COMPARE: has one been given, changed or taken back since a question about it was put?
- *  Its own answer then belongs to other circumstances, and is not written (22 Dec 26 — the window's question and the
- *  desktop List's; D4356). */
+ *  Its own answer then belongs to other circumstances, and is not written (22 Dec 26 — the window's question; D4356).
+ *  Every question's own check at its Save is ui/oilkey.ts. */
 export const oilSaid = (r: any): string => JSON.stringify(Object.entries(r?.oil ?? {}).sort())
 
 /** what the bell's tap says as the question it goes to opens (D769) — by the input's window, never where nothing is asked */

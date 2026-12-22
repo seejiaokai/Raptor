@@ -56,13 +56,14 @@ async function nothingToLose() {
   await X()
   expect([INPEDIT, !!tid('inped-escask')]).toEqual([null, false])
 }
-/* …and a Save two days later writes nothing: no stamp, no Undo step, the Redo there still, nothing said, not LATE */
+/* …and a Save two days later writes nothing: no stamp, no Undo step, the Redo there still, nothing said, and it reads LATE or not
+   as it did (the demo week was due by 29 Jun, so one filed on 15 Jul is late from the start) */
 async function savesNothing(what: string[] = []) {
-  const was = JSON.stringify(row()), steps = [undoState().undoLabel, undoState().canRedo]
+  const was = JSON.stringify(row()), late = isLateInput(row()), steps = [undoState().undoLabel, undoState().canRedo]
   clockOn(17); said = []
   await pressSave()
   expect({ shut: INPEDIT, rec: JSON.stringify(row()), steps: [undoState().undoLabel, undoState().canRedo], late: isLateInput(row()), said })
-    .toEqual({ shut: null, rec: was, steps, late: false, said: what })
+    .toEqual({ shut: null, rec: was, steps, late, said: what })
 }
 
 describe('hours left under "all day"', () => {

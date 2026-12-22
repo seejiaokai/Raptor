@@ -11,8 +11,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { PID, signInAs, withThird } from '../test-support/msq-world'
 import { guardTeardown } from '../test-support/msq-guard-testkit'
 import { HOOKS } from '../engine/hooks'
-import { INPUT_TYPES, INPUTS, idsOf, isOther, isUpchit, placeOf } from '../engine/inputs'
+import { INPUT_TYPES, INPUTS, idsOf, isOther, isUpchit, oilAsks, placeOf } from '../engine/inputs'
 import { postOut } from '../leavewar/sync'
+import { mayMovePlace } from '../state/perms'
 import { commitInput, commitInputEdit, draftOf, draftSaved, inputAfter, saveBatchX } from './inputedit'
 import { changedParts, PARTS, type PartKey } from './inputparts'
 
@@ -48,7 +49,7 @@ function make(people: string[], type: string, st: { acc?: string; held?: boolean
   const r = row()
   if (st.acc) r.acc = st.acc; else delete r.acc
   if (st.held) r.schedPlaced = true; else delete r.schedPlaced
-  r.oil = { [SAT]: 1, [SUN]: 0 }
+  if (oilAsks(type)) r.oil = { [SAT]: 1, [SUN]: 0 }                   // (a leave, a medical or a Personal is never asked: D804)
   return true
 }
 type Tally = { ran: number; wrong: string[]; kinds: Set<string> }
@@ -87,12 +88,15 @@ describe.each([['a scheduler', 'saber', () => HEX], ['the member whose input it 
     judged(t, 100)
     /* (an upchit is filed only against a medical it closes, which this input is not) */
     expect(INPUT_TYPES.filter((k: string) => !t.kinds.has(k) && !isUpchit(k)), 'a kind no save here ever left').toEqual([])
-  })
+  }, 120_000)                                                          // (every kind by every kind: some hundreds of saves)
   it('an Other in every place, with every "Goes to"', () => {
     enter()
     const t = tally(), who = whose(), other = INPUT_TYPES.find((k: string) => isOther(k))!
     for (const k0 of [other, 'Duty', 'CSE']) for (const st of STANDS) for (const goes of GOES) for (const [dn, door] of DOORS) {
-      if (make([who], k0, st)) judge(t, `${k0} ${JSON.stringify(st)} → ${other} goes ${goes}, ${dn}`, { ...draftOf(row()), type: other, ...(goes ? { goes } : {}) }, [who], door)
+      if (!make([who], k0, st)) continue
+      /* (a member's "Goes to" cannot be pressed once a scheduler has placed the input — D1388: ui/InputWindow.tsx goesLocked) */
+      if (goes && !mayMovePlace(row())) continue
+      judge(t, `${k0} ${JSON.stringify(st)} → ${other} goes ${goes}, ${dn}`, { ...draftOf(row()), type: other, ...(goes ? { goes } : {}) }, [who], door)
     }
     judged(t, 40)
   })

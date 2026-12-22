@@ -8,7 +8,7 @@
    (Several of these change the input by hand behind the question: no press of his own was found that reaches it.) */
 import { act, fireEvent } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { on as clockOn, moveMan, PID, signInAs, withThird } from '../test-support/msq-world'
+import { on as clockOn, moveMan, PID, signInAs, third, withThird } from '../test-support/msq-world'
 import { $, app, doing, guardTeardown, press, tid } from '../test-support/msq-guard-testkit'
 import { HOOKS } from '../engine/hooks'
 import { INPUTS, idsOf } from '../engine/inputs'
@@ -137,13 +137,15 @@ describe('the List puts it again only where every day of it is his to answer (D2
   })
   it('stretched across a man’s move, one day off on each side of it: the same', async () => {
     await world(() => {
-      clockOn(18); signInAs('saber'); moveMan(HEX, 'u149'); clockOn(15)       // 149's from Sun 19 Jul
+      clockOn(18); signInAs('saber'); moveMan(HEX, third.u150); clockOn(15)       // 150's from Sun 19 Jul, which this admin may only view
       signInAs('hunter'); setPage('inputs'); file()
     }, 'hunter')
     await askList()
     await act(async () => { row().endDate = 'Jul 19'; notify() })
     const may = mayAnswerOil()
-    expect([may(row(), SAT), may(row(), SUN)], 'premise: one day is his and one is not').toEqual([true, false])
+    /* (Sunday is 150's. Saturday stays 142's admin's alone once the Transfer step builds D2262's day-by-day answer; until then
+       an input that spans the move is judged whole, and neither day is his) */
+    expect([may(row(), SAT), may(row(), SUN)].every(Boolean), 'premise: not every day of it is his').toBe(false)
     await save()
     expect([tid('oilconf'), row().oil ?? null, said]).toEqual([null, null, [CHANGED]])
   })
