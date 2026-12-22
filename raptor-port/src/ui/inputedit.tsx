@@ -920,6 +920,14 @@ function stayThenJoin(have: readonly string[], want: readonly string[]): string[
   return have.filter(p => wanted.has(p)).concat(want.filter(p => !saved.has(p)))
 }
 
+/** AN ANSWER IS WRITTEN OVER THE ONES THAT STAND, NEVER IN THEIR PLACE (chat 507's row 8, 22 Dec 26 — D762, D731, D2869):
+ *  a question may be about some of an input's days, and the days it did not ask keep what they say — with the names
+ *  signed over them, and an answer for a day the input no longer covers. Every save that writes a given answer goes
+ *  through it; where nobody the input held remains the old ones are taken off first, so it never brings one back. */
+export function mergeOil(r: any, answers: Readonly<Record<string, number>>): Record<string, number> {
+  return { ...(r && r.oil), ...answers }
+}
+
 /* THE OIL ASK GATE (owner, 28 Aug 26) — one decision body for every save
    path that can write a duty-&-commitments input, so the predicate cannot
    drift between the three editors (the withOilAsk doctrine). Given the
@@ -945,10 +953,16 @@ function stayThenJoin(have: readonly string[], want: readonly string[]): string[
    the normalize, the toast on a refused draft, the plan — is the same
    body, so a revise can never price a day differently than a save.
    `swap` — one man takes another's place in the list (reassignInput), so
-   `people` is already in the order the save writes. */
-export function oilGate(draft: any, prevRow: any, people: readonly string[], opts: { force?: boolean, swap?: boolean } = {}):
+   `people` is already in the order the save writes.
+   `days` — THE QUESTION NARROWED to the days with no standing answer: all
+   of them ('open' — "Answer…" and the List's "OIL?"), or those of them the
+   bell carried here. None left, nothing is asked. Every other door asks
+   the days it always asked, and its save merges (mergeOil, above).
+   `total` — how many days the input covers, narrowed or not: the sheet's
+   sentence says that, never the count it happens to be asking. */
+export function oilGate(draft: any, prevRow: any, people: readonly string[], opts: { force?: boolean, swap?: boolean, days?: 'open' | readonly string[] } = {}):
   { kind: 'none' } | { kind: 'refused' } |
-  { kind: 'ask', who: string, typeLabel: string, plan: { iso: string, amt: 0.5 | 1 }[], prev: Record<string, number> } {
+  { kind: 'ask', who: string, typeLabel: string, plan: { iso: string, amt: 0.5 | 1 }[], total: number, prev: Record<string, number> } {
   if (!draft || !oilAsks(draft.type)) return { kind: 'none' }
   /* a cancelled or information-only input can earn nothing, so no door asks for it — the save, the put-back, the
      filing, the revise button (owner D814; engine/inputs.ts oilNeverEarns) */
@@ -975,7 +989,10 @@ export function oilGate(draft: any, prevRow: any, people: readonly string[], opt
      of several, chat 507's row 16. While somebody stays, the input's one
      answer is still his, D762.) */
   const stands = (prevRow && voidedOil(prevRow, after)) || {}
-  if (!opts.force && prevRow && plan.every(p => stands[p.iso] != null)) return { kind: 'none' }
+  const open = plan.filter(p => stands[p.iso] == null), days = opts.days
+  if (!opts.force && prevRow && !open.length) return { kind: 'none' }
+  const asked = !days ? plan : days === 'open' ? open : open.filter(p => days.includes(p.iso))
+  if (!asked.length) return { kind: 'none' }
   const prev = (prevRow && !noneRemain(prevRow, next) && prevRow.oil) || {}
   /* headed for one of the people the save leaves (row 15: with the first man taken out, it was headed with his name) */
   const head = next.some(p => p === String(draft.person)) || !next.length ? draft.person : next[0]
@@ -984,7 +1001,7 @@ export function oilGate(draft: any, prevRow: any, people: readonly string[], opt
     who: PEOPLE[head] ? PEOPLE[head].cs : String(head || ''),
     /* named as every screen names it — its own title where it has one ([INPUT-OWN-TITLE]); the question itself is
        asked, and priced, by its KIND and hours */
-    typeLabel: titleOf(draft.type, draft.title) || String(draft.type || ''), plan, prev,
+    typeLabel: titleOf(draft.type, draft.title) || String(draft.type || ''), plan: asked, total: plan.length, prev,
   }
 }
 
@@ -1602,7 +1619,7 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
        is answered", so the new holder's answer arrives WITH the swap, in its one command). Written HERE, after the
        hand-over above voided the old holder's — a line earlier and the same save would void it too (Fable's read of
        the plan, A8). */
-    if (opts && opts.oil) r.oil = { ...opts.oil }
+    if (opts && opts.oil) r.oil = mergeOil(r, opts.oil)
     /* ...and the SCHEDULER's own override on this request dies with the
        assignment too (Codex scenario 7, 22 Sep 26). Voiding the member's
        answers above was only half of it: a refusal the scheduler made about the
@@ -1954,7 +1971,7 @@ export function reassignInput(iid: any, personId: any): boolean {
           const by = me()
           if (by != null && String(x.by ?? '') === String(from)) { toPeople(x); x.by = String(by) }
           swapPerson(x, from, personId, stampOf())
-          if (oil) x.oil = { ...oil }
+          if (oil) x.oil = mergeOil(x, oil)
           stampChanged(x)
         })) return false
         HOOKS.toast(isPersonal(x.type) && x.acc !== 'u' ? `${PEOPLE[personId].cs} is on ${inpLabel(x)} instead of ${was}` : `${PEOPLE[personId].cs} is now unavailable instead of ${was}`, 'ok')
@@ -2408,7 +2425,8 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
        updated". A draft that carries no list (a caller that never drew the Document row) changes none — the one-person
        save's own rule (commitInputEdit). */
     || (Array.isArray(draft.docIds) && JSON.stringify(rowDocIds(rec)) !== JSON.stringify(rowDocIds(draft))))
-  const answers = !!opts && !!opts.oil && (!rec || JSON.stringify(rec.oil || {}) !== JSON.stringify(opts.oil))
+  /* (judged as the save would leave them, merged: an answer that says what stands is no change) */
+  const answers = !!opts && !!opts.oil && (!rec || JSON.stringify(rec.oil || {}) !== JSON.stringify(mergeOil(rec, opts.oil)))
 
   /* WHO MAY — asked before anything is written, of the one module (state/perms.ts) */
   for (const p of added) if (!mayFileInputFor(p, draft.type)) { say(fileForOtherRefusal(draft.type), 'warn'); return false }
@@ -2485,7 +2503,10 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
            this very save, below, which is his. */
         if (allGone) delete r.oil
       }
-      if (opts && opts.oil && JSON.stringify(r.oil || {}) !== JSON.stringify(opts.oil)) { r.oil = { ...opts.oil }; stampChanged(r) }
+      if (opts && opts.oil) {
+        const oil = mergeOil(r, opts.oil)
+        if (JSON.stringify(r.oil || {}) !== JSON.stringify(oil)) { r.oil = oil; stampChanged(r) }
+      }
     })
   } finally { HOOKS.toast = say }
   if (!ok) {

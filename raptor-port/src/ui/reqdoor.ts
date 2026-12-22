@@ -73,7 +73,7 @@ import { me } from '../state/perms'
 import { stampChanged } from '../state/inputstamp'
 import { notify } from '../state/store'
 import { oilAskPlan } from '../leavewar/sync'
-import { commitInput, commitInputEdit, draftOf, saveBatchX, askOilIfPending, dryRun, oilGate, inputWho } from './inputedit'
+import { commitInput, commitInputEdit, draftOf, saveBatchX, askOilIfPending, dryRun, oilGate, mergeOil, inputWho } from './inputedit'
 import { holdForOil } from './oilwait'
 import type { OilWait, OilWaitKind } from '../state/view'
 
@@ -497,7 +497,7 @@ function unmark(inp: any, mark: 'cx' | 'info', oil?: Oil): RowAnswer {
   if (!inp) return 'none'
   const out = saveBatchX(() => {
     if (mark === 'cx') { inp.cx = false; delete inp.cxr } else delete inp.info
-    if (oil) inp.oil = { ...oil }
+    if (oil) inp.oil = mergeOil(inp, oil)
     stampChanged(inp)
     return true
   })

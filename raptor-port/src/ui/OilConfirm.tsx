@@ -64,10 +64,14 @@ const dowLabel = (v: string) => `${DOW[new Date(Date.UTC(+v.slice(0, 4), +v.slic
    solid as the main button, the eye no longer knew which to press — the right-hand button stays the one solid one.
    THE FIRST ANSWER TAKES THE KEYBOARD AS THE SHEET OPENS (K7), and the ✕ is the last Tab stop (L2 — ui/sheetfocus.ts).
    Picking an answer answers nothing by itself: the right-hand button still has to be pressed. */
-export function OilConfirm({ who, typeLabel, plan, prev, onSave, onCancel, lead, noLabel, yesLabel }: {
+/* `total` — HOW MANY NON-WORKING DAYS THE INPUT COVERS, where the question is about some of them only (the bell's, "Answer…",
+   the List's "OIL?" — ui/inputedit.tsx oilGate): the sentence says what the input covers, and stays true. Without it, the
+   days asked are all of them. */
+export function OilConfirm({ who, typeLabel, plan, total = plan.length, prev, onSave, onCancel, lead, noLabel, yesLabel }: {
   who: string
   typeLabel: string
   plan: { iso: string, amt: 0.5 | 1 }[]
+  total?: number
   prev: Record<string, number>
   onSave: (decisions: Record<string, number>) => void
   onCancel: () => void
@@ -139,7 +143,7 @@ export function OilConfirm({ who, typeLabel, plan, prev, onSave, onCancel, lead,
         <div className="airpop-body upconf-body">
           {lead && <div className="oilconf-what oilconf-lead" data-testid="oilconf-lead"><b>{lead}</b></div>}
           {multi ? <>
-            <div className="upconf-h">This input covers {plan.length} non-working days (weekend / PH)</div>
+            <div className="upconf-h">This input covers {total} non-working days (weekend / PH)</div>
             <div className="oilconf-what">Each confirmed day earns <b>{amtWord}</b> of OIL. Which days does it deserve?</div>
             <div className="oilconf-answers">
               {seg('all', 'All days', 'oil-all')}

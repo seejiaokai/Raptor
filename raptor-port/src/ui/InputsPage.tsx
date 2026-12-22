@@ -39,7 +39,7 @@ import { InputsCal } from './InputsCal'
 import { SansCal } from './SansCal'
 /* the draft shape, the OIL question and the new input's seed are the input window's own — see ui/inputedit.tsx */
 import {
-  fmtDay, fmtDMY, unfmt, typeOptions, draftOf, saveBatch, oilGate, oilAnswered, oilUnansweredDay, oilDayLabel, oilSignDay, oilSignNote, inputWho,
+  fmtDay, fmtDMY, unfmt, typeOptions, draftOf, saveBatch, oilGate, mergeOil, oilAnswered, oilUnansweredDay, oilDayLabel, oilSignDay, oilSignNote, inputWho,
   rosterOptions as people, archivedOptions, inputTone, newInputSeed,
 } from './inputedit'
 import { docHas, rowDocIds } from '../state/docs'
@@ -491,9 +491,12 @@ export function InputsPage() {
      applicable day with the standing answers pre-loaded (oilGate's force),
      priced off the saved row's own fields (draftOf), and Save rewrites
      row.oil alone — one batch, one undo step. The sync pass reads the new
-     answers off the notify like any other write. */
-  const reviseOil = (r: any) => {
-    const g = oilGate(draftOf(r), r, idsOf(r).map(String), { force: true })
+     answers off the notify like any other write.
+     `open` — "OIL?", the sign of a question nobody answered: it asks the days
+     still unanswered and leaves the others as they stand (chat 507's row 8,
+     D762); "OIL" is the revise, over the whole input. */
+  const reviseOil = (r: any, open = false) => {
+    const g = oilGate(draftOf(r), r, idsOf(r).map(String), open ? { days: 'open' } : { force: true })
     if (g.kind !== 'ask') return
     setOilConf({
       ...g,
@@ -505,7 +508,7 @@ export function InputsPage() {
       commit: (dec: Record<string, number>) => {
         /* an answer alone is a change to the record: who gave it, and when (D629). `mod` — the date the late rule
            reads — is NOT moved by it, as before */
-        if (saveBatch(() => { r.oil = dec; stampChanged(r) })) HOOKS.toast('OIL decision updated', 'ok')
+        if (saveBatch(() => { r.oil = mergeOil(r, dec); stampChanged(r) })) HOOKS.toast('OIL decision updated', 'ok')
       },
     })
   }
@@ -1043,7 +1046,7 @@ export function InputsPage() {
                       {!oilAnswered(r) && oilUnansweredDay(r) && <button type="button" className="roil ask" data-oilask={inx}
                         title={`Nobody has answered the OIL question for ${oilDayLabel(oilUnansweredDay(r))} — tap to answer it`}
                         aria-label={`Answer the OIL question for ${oilDayLabel(oilUnansweredDay(r))}`}
-                        onClick={() => reviseOil(r)}>OIL?</button>}
+                        onClick={() => reviseOil(r, true)}>OIL?</button>}
                     </>}
                     {/* …AND FOR AN INPUT OF SEVERAL PEOPLE TOO (owner D777, 12 Oct 26 — "the desktop List's 'OIL?' button
                         shows for an input of several people too"). The one sign of a question nobody answered, for
@@ -1053,7 +1056,7 @@ export function InputsPage() {
                     {team && oilSignDay(r) && <button type="button" className="roil ask" data-oilask={inx}
                       title={`${oilSignNote(oilSignDay(r))} — tap to answer it`}
                       aria-label={`Answer the OIL question for ${oilDayLabel(oilSignDay(r))}`}
-                      onClick={() => reviseOil(r)}>OIL?</button>}
+                      onClick={() => reviseOil(r, true)}>OIL?</button>}
                   </td>
                 </tr>
               )
@@ -1080,7 +1083,7 @@ export function InputsPage() {
       {/* the OIL ask (owner, 28 Aug 26) — the desktop row's OIL chip: Save runs the
           stashed commit with the day decisions, Cancel writes nothing */}
       {oilConf && <OilConfirm who={oilConf.who} typeLabel={oilConf.typeLabel}
-        plan={oilConf.plan} prev={oilConf.prev}
+        plan={oilConf.plan} total={oilConf.total} prev={oilConf.prev}
         onCancel={() => setOilConf(null)}
         onSave={dec => { const c = oilConf.commit; setOilConf(null); c(dec) }} />}
     </div>

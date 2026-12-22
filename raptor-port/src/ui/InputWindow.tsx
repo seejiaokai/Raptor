@@ -29,7 +29,7 @@ import { todayIso } from '../engine/editlog'
 import { UNIT } from '../engine/unitview'
 import { MoveBandView } from './MoveBand'
 import { holdReadOnly } from './heldro'
-import { INPEDIT, INPEDIT_REFOUND, setInpEdit, OILASK, OILOWN, setOilAsk, setDocView } from './pops'
+import { INPEDIT, INPEDIT_REFOUND, setInpEdit, OILASK, OILDAYS, OILOWN, setOilAsk, setDocView } from './pops'
 import { inputDlgDrawn } from './windrawn'
 import { CURPAGE, INPVIEW, revealInput, revealMedInput } from '../state/view'
 import { toastHeld } from './toast'
@@ -44,7 +44,7 @@ import { AskCard, useOffCard, useNoTextUndoBehind } from './AskCard'
 import { discardStanding } from './discard'
 import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
-import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, oilAnswered, oilUnansweredDay, oilSummary, oilDayLabel, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, WIN_FIELDS, draftChanges, fieldSame, fieldPart, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage } from './inputedit'
+import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilAnswered, oilUnansweredDay, oilSummary, oilDayLabel, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, WIN_FIELDS, draftChanges, fieldSame, fieldPart, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage } from './inputedit'
 import type { Span } from './inputedit'
 
 /* ANYTHING OF HIS IN THE WINDOW'S FIELDS NOT SAVED — the ✕'s and Escape's "Close it and lose them?" (owner D1622) and the
@@ -408,10 +408,11 @@ export function InputEditor() {
          D744's "his alone" has nothing left to ask), and the dialog shuts with the sheet (`shut`), answered or not:
          whoever put the person on the row was on the schedule, not in the input's window. Nothing to ask after all
          (the day stopped asking): the dialog is not left standing open for no reason. */
-      const one = OILOWN
+      const one = OILOWN, days = OILDAYS
       setOilAsk(null)
-      /* (the record's own draft and people, handed over plainly: the window's state is still the last window's here) */
-      const g = oilGate(draftOf(r), r, idsOf(r).map(String))
+      /* (the record's own draft and people, handed over plainly: the window's state is still the last window's here).
+         `days`: the bell's question is about the days it named, and asks no other (pops.ts OILDAYS) */
+      const g = oilGate(draftOf(r), r, idsOf(r).map(String), days ? { days } : {})
       /* the bell's question to a man about his OWN record inside a shared input he did not file: his answer alone */
       /* (the question is the INPUT's — one answer, given by whoever may change it: owner D762. Nobody in it has an
          answer of his own any more.) */
@@ -709,7 +710,7 @@ export function InputEditor() {
     if (!oilDec && !removals.length && unchanged) { close(); return }
     if (oilDec && !removals.length && unchanged) {
       if (!mayEditInput(r) || protectedInput(r)) { stay(); return }
-      const s = saveBatchX(() => { r.oil = { ...oilDec }; stampChanged(r); return true })
+      const s = saveBatchX(() => { r.oil = mergeOil(r, oilDec); stampChanged(r); return true })
       if (s.ok) { if (CURPAGE === 'inputs' && !onMedTab()) revealInput(r); HOOKS.toast('OIL answer saved', 'ok'); close() }
       else if (s.refused) stay()
       else if (INPUTS.indexOf(r) < 0) close()
@@ -717,7 +718,7 @@ export function InputEditor() {
     }
     const s = saveBatchX(() => {
       const ok = commitInputEdit(r, draft)
-      if (ok && oilDec) r.oil = oilDec
+      if (ok && oilDec) r.oil = mergeOil(r, oilDec)
       if (ok && removals.length)
         applyMedPlan(removals.map((lr: any) => ({ row: lr, action: 'delete', why: 'removed with the upchit' })))
       return ok
@@ -1353,7 +1354,7 @@ export function InputEditor() {
             <div className="inped-oil">
               <span className="inped-oilsum">Not answered yet — {oilDayLabel(unansweredDay)}</span>
               {!readOnly && !anyAnswered && <button type="button" className="abtn ghost" data-testid="oil-answer"
-                onClick={() => { const g = askOil({ force: true }); if (g.kind === 'ask') setOilConf(g) }}>Answer…</button>}
+                onClick={() => { const g = askOil({ days: 'open' }); if (g.kind === 'ask') setOilConf(g) }}>Answer…</button>}
             </div>
           </div>}
           {/* who placed this input and when, and its last change — the editor's small print (owner D629; the one line
@@ -1472,7 +1473,7 @@ export function InputEditor() {
           input's title leads with (the walk's find, 10 Oct 26: a NEW group asked as "Ranger +2", the man picked
           first, and was "Ace +2" from the moment it was saved). */}
       {oilConf && <OilConfirm who={grouped && ppl.length > 1 ? inputWho({ people: ppl.map(p => ({ p })) }) : oilConf.who} typeLabel={oilConf.typeLabel}
-        plan={oilConf.plan} prev={oilConf.prev}
+        plan={oilConf.plan} total={oilConf.total} prev={oilConf.prev}
         /* its right-hand button says what the form's own does — "Add" for a new input, "Save" for a change (the
            sheet's default); the left-hand one is "Back" for both (the design look's L4, owner D830) */
         yesLabel={isNew ? 'Add' : undefined}

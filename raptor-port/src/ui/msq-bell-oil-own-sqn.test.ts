@@ -272,7 +272,7 @@ it('D2195, D769 — only a holiday notice covering the actual duty may divert th
   signInAs('ranger')
   swapWarWorld('u142')
   expect(UNIT).toBe('u142')
-  expect(oilPendingFor(PID.ranger)).toEqual([{ iid: own, iso: day }])
+  expect(oilPendingFor(PID.ranger)).toEqual([{ iid: own, iso: day, days: [day] }])
   expect(oilOpenOn(day, day, 'u149').map(x => x.iid)).toEqual([other])
   expect(liveHolidays()).toEqual(['u149'])
   const foreignOnly = tap()
@@ -316,7 +316,7 @@ function tapOil() {
 }
 it('D769 — a Monday list cannot answer Saturday on the same duty', () => {
   const iid = moveDuty(true)
-  expect(oilPendingFor(PID.ranger)).toContainEqual({ iid, iso: '2026-07-18' })
+  expect(oilPendingFor(PID.ranger)).toContainEqual({ iid, iso: '2026-07-18', days: ['2026-07-18', '2026-07-19', '2026-07-20'] })
   expect(oilMineOn(FRI, '2026-07-20', 'u149').find(o => o.iid === iid)?.days).toEqual(['2026-07-20'])
   expect(tapOil()).toEqual([false, iid, iid])
 })
@@ -329,7 +329,7 @@ it.each([wed, thu])('D769 — both orders of the notices with %s answered first'
   NOTICES.reverse()
   expect(tapOil()).toEqual([true, null, null])
   expect(saveOilDay(first, first, { [iid]: 'y' }, first === wed ? 'u142' : 'u149')).toBe(1)
-  expect(oilPendingFor(PID.ranger)).toContainEqual({ iid, iso: first === wed ? thu : wed })
+  expect(oilPendingFor(PID.ranger)).toContainEqual({ iid, iso: first === wed ? thu : wed, days: [first === wed ? thu : wed] })
   expect(tapOil()).toEqual([true, null, null])
 })
 
