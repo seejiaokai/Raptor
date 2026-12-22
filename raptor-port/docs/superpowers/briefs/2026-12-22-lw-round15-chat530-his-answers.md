@@ -33,3 +33,9 @@ The page: https://claude.ai/artifact/HW74qvhwv8jSosioatRah1 (round 1 of 2, made 
 - So: questions 5 to 8 stay open; a fresh Fable reads round 2; the other asking buttons are designed, with the design skill, as pictures for his look. Not yet a yes to building them.
 - "we focus on round 1 and round 2 building": the agent's reading, to be told to him: the building of this job comes before the button drawings. Round 1's answers are built (D4338, D4339); round 2's questions wait for his answers; the drag page is built with the new day window, as that page says.
 - Earlier the same night, typed in the chat "Overnight chat notifications" and passed on: "Can u help me inform all chats /overnight 12". Checked there.
+
+## 23 Dec 26, about 02:40, on round 2's question 7 (with his phone's picture of it, the amber note marked)
+
+> "Anyway I don't really understand what situation is this and what the amber warning means"
+
+- Explained again in the chat, from the start. The question is no longer put to him: the note stays as built unless he says otherwise.
