@@ -52,29 +52,61 @@ const setMap = (c, file, ids) => c.edit('DECISIONS.md', t => t.split('\n').map(l
 let failed = 0
 const closing = misses => misses ? `\nSELFTEST FAILED — ${misses} scenario(s) not caught as designed.` : '\nselftest OK — every scenario behaved as designed.'
 
+/* The most seconds a part may take. On 22 Dec 26 all four finished within 38 seconds on GitHub, whose job stops at eight
+   minutes and would then show none of their lines. A busy Windows PC is far slower: at 240 seconds, on 23 Dec 26, its
+   parts were still answering case after case, and were ended with fewer than half done. */
+const PART_LIMIT = process.env.GITHUB_ACTIONS ? 240 : 1800
+/* A part waits, unable to answer, for the program its case started, so that program must end too or it runs on.
+   Windows takes the whole tree from its top. Elsewhere each part leads a group of its own, and the group is ended. */
+const GROUPS = process.platform !== 'win32'
+function endPart(child) {
+  if (GROUPS) { try { process.kill(-child.pid, 'SIGKILL') } catch { /* it ended by itself just now */ } }
+  else spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore', timeout: 15000 })
+  child.kill('SIGKILL')
+}
 // Send the count separately. Even a miss that prints a whole gate run cannot look like a report.
-function runPart(part, parts) {
+function runPart(part, parts, limit) {
   return new Promise(resolve => {
-    const child = fork(fileURLToPath(import.meta.url), ['--part', String(part), String(parts)], { silent: true })
+    const child = fork(fileURLToPath(import.meta.url), ['--part', String(part), String(parts)], { silent: true, detached: GROUPS })
     const reports = []
-    let out = '', err = ''
+    let out = '', err = '', late = false
     child.stdout.setEncoding('utf8').on('data', chunk => { out += chunk })
     child.stderr.setEncoding('utf8').on('data', chunk => { err += chunk })
     child.on('message', report => reports.push(report))
     child.on('error', e => { err += e.message + '\n' })
-    child.on('close', (code, signal) => resolve({ part, reports, code, signal, out, err }))
+    const stop = () => endPart(child)
+    const finish = (code, signal) => {
+      clearTimeout(timer)
+      if (GROUPS) for (const s of ['SIGINT', 'SIGTERM']) process.off(s, stop)
+      resolve({ part, reports, code, signal, out, err, late })
+    }
+    const timer = setTimeout(() => {
+      late = true
+      stop()
+      // Its lines are in. Never wait for a pipe that something out of reach still holds open.
+      setTimeout(finish, 5000)
+    }, limit * 1000)
+    // A group of its own no longer hears the launcher being stopped by hand.
+    if (GROUPS) for (const s of ['SIGINT', 'SIGTERM']) process.on(s, stop)
+    child.on('close', finish)
   })
 }
 
-async function runParts(parts) {
-  const results = await Promise.all(Array.from({ length: parts }, (_, i) => runPart(i + 1, parts)))
+async function runParts(parts, limit) {
+  const results = await Promise.all(Array.from({ length: parts }, (_, i) => runPart(i + 1, parts, limit)))
   const seen = new Set(), errors = []
-  let count, misses = 0
-  for (const { part, reports, code, signal, out, err } of results) {
+  let count, reported = 0, misses = 0
+  for (const { part, reports, code, signal, out, err, late } of results) {
     // Write a whole part at once, including each miss's explanation.
     process.stdout.write(out)
     if (err) process.stdout.write(err + '\n')
     const problem = why => errors.push(`Part ${part}: ${why}`)
+    if (late) {
+      const last = out.trimEnd().split('\n').pop()
+      problem(`not finished after ${limit} seconds, so it was ended with all it had started. `
+        + (last ? `It was in the case after its last line: ${last}` : 'It had printed nothing.'))
+      continue
+    }
     if (signal) problem(`killed by ${signal}`)
     else if (code !== 0) problem(`exited with code ${code}`)
     if (reports.length !== 1) {
@@ -86,6 +118,7 @@ async function runParts(parts) {
       problem('invalid closing report')
       continue
     }
+    reported++
     count ??= total
     if (total !== count) problem(`parts disagree on the count (${total} and ${count})`)
     if (!ran.length) problem('empty share')
@@ -100,17 +133,21 @@ async function runParts(parts) {
     if (!seen.has(id)) { errors.push(`Missing scenario ${id}`); break }
   }
   for (const why of errors) console.log(why)
+  // Only what was counted: the cases that gave an answer and the parts that reported.
+  console.log(`${seen.size} cases in ${reported} parts`)
   console.log(closing(misses || errors.length))
   // Let the pipe drain before leaving the launcher. Only the children run the cases below.
   await new Promise(done => process.stdout.write('', done))
   process.exit(misses || errors.length ? 1 : 0)
 }
 
-const [option, number, size] = process.argv.slice(2)
+const [option, number, size, seconds = PART_LIMIT] = process.argv.slice(2)
 if (option === '--parts') {
-  if (!/^[1-9]\d*$/.test(number) || !Number.isSafeInteger(+number) || size !== undefined)
-    throw new Error('Use --parts followed by a positive whole number.')
-  await runParts(+number)
+  const whole = value => /^[1-9]\d*$/.test(value) && Number.isSafeInteger(+value)
+  const words = process.argv.length - 2
+  if (!whole(number) || !whole(seconds) || !(words === 2 || (words === 4 && size === '--limit')))
+    throw new Error('Use --parts followed by a positive whole number, and nothing else but --limit and its seconds.')
+  await runParts(+number, +seconds)
 }
 const worker = option === '--part'
 if (option !== undefined && !worker) throw new Error(`Unknown option: ${option}. Use --parts or no arguments.`)
@@ -972,6 +1009,13 @@ function fileD9(c, run, meaning) {
   const r = run('--rulings')
   if (r.status !== 0) throw new Error('D9 conversion failed: ' + r.stdout + r.stderr)
 }
+/* A run that sets a case up must be seen to succeed before its result is committed, or the case tests something else.
+   Where the case would pass without it, `did` shows from the files that it did its work. */
+function setUp(run, args, did = () => true) {
+  const r = run(...args)
+  if (r.status !== 0) throw new Error(`the set-up run ${args.join(' ')} failed: ` + r.stdout + r.stderr)
+  if (!did()) throw new Error(`the set-up run ${args.join(' ')} did nothing`)
+}
 const mergeIn = (g, into, from) => { g('checkout', '-q', into); try { g('merge', '-q', '--no-commit', '--no-ff', from) } catch { /* stops on conflicts */ } }
 gitRulings('no merge in progress is refused', false, (c, g, run) => run('--rulings', '--merge'), (c, r) => /no MERGE_HEAD/.test(r.stderr) ? '' : 'wrong reason')
 gitRulings('another conflicted file must be resolved first', false, (c, g, run) => {
@@ -986,8 +1030,8 @@ gitRulings('a ruling moved to different areas on the two sides stops', false, (c
   c.write(OTHER, OTHER_HEAD); c.write('.claude/rules/decisions/third.md', OTHER_HEAD.replace('other', 'third')); addOther(c, '—')
   c.edit('DECISIONS.md', t => t.replace('| Archive |', mapRow('Third', '.claude/rules/decisions/third.md', '—') + '\n| Archive |'))
   c.edit('raptor-port/scripts/docsize.mjs', t => t.replace('const RULING_BYTES = [\n', "const RULING_BYTES = [\n  ['.claude/rules/decisions/third.md', 2, 6000],\n")); c.commit('two more areas')
-  g('checkout', '-q', '-b', 'a'); run('--rulings', '--move-rows', 'D1', '--to', 'other'); c.commit('a moves D1')
-  g('checkout', '-q', 'main'); run('--rulings', '--move-rows', 'D1', '--to', 'third'); c.commit('main moves D1')
+  g('checkout', '-q', '-b', 'a'); setUp(run, ['--rulings', '--move-rows', 'D1', '--to', 'other']); c.commit('a moves D1')
+  g('checkout', '-q', 'main'); setUp(run, ['--rulings', '--move-rows', 'D1', '--to', 'third']); c.commit('main moves D1')
   mergeIn(g, 'a', 'main'); return run('--rulings', '--merge') }, (c, r) => /moved to different areas/.test(r.stderr) ? '' : 'it did not name the divergent move')
 gitRulings('both sides in the new layout: the other side\'s new row keeps its own hand-written short line (Fable F3)', true, (c, g, run) => {
   g('checkout', '-q', '-b', 'a'); c.edit(AREA, t => topOf(t, newFull('D9', '**Three things:** one, two, three.'))); c.write('short.tsv', 'D9\tNine means one, two and three.\n')
@@ -1006,7 +1050,8 @@ gitRulings('an old-layout branch that CREATED an area file merges, its map row c
 gitRulings('an old row this side moved and the other side marked keeps BOTH changes', true, (c, g, run) => {
   c.write(OTHER, OTHER_HEAD); addOther(c, '—'); c.write(AREA, AREA_OLD); rmSync(join(c.dir, FULL)); c.commit('the old layout, an empty area beside it')
   g('checkout', '-q', '-b', 'old'); c.edit(AREA, t => t.replace(fullRow('D2', 'b'), fullRow('D2', 'b').replace('**Rule b.** b', '**— NARROWED 23 Sep 26 BY D1: less.** **Rule b.** b'))); c.commit('old marks D2')
-  g('checkout', '-q', 'main'); g('checkout', '-q', '-b', 'slim'); run('--rulings'); run('--rulings', '--move-rows', 'D2', '--to', 'other'); c.commit('slim converts and moves D2')
+  g('checkout', '-q', 'main'); g('checkout', '-q', '-b', 'slim'); setUp(run, ['--rulings'], () => existsSync(join(c.dir, FULL)) && has(c, AREA, shortRow('D2', 'b')))
+  setUp(run, ['--rulings', '--move-rows', 'D2', '--to', 'other']); c.commit('slim converts and moves D2')
   mergeIn(g, 'slim', 'old'); return run('--rulings', '--merge') }, (c, r) =>
   !has(c, OTHER_FULL, '**— NARROWED 23 Sep 26 BY D1: less.**') ? 'the other side\'s mark was lost, or D2 left other' : has(c, AREA, '| D2 |') ? 'D2 is back in general' : !has(c, OTHER, ' — changed by D1 |') ? 'the tail was not refreshed' : '')
 
@@ -1056,16 +1101,16 @@ mover('a whole CRLF rulings set converts, every line keeping CRLF', true, { prep
 mover('a temporary copy from an interrupted run stops the next run', false, { prep: c => c.write(FULL + '.docmove-tmp', 'half-written\n'), args: ['--rulings'], check: (c, r) => /interrupted run/.test(r.stderr) && c.read(FULL + '.docmove-tmp') === 'half-written\n' ? '' : 'it did not refuse, or it touched the copy' })
 gitRulings('the other side alone moves a ruling between areas: it moves here too', true, (c, g, run) => {
   c.write(OTHER, OTHER_HEAD); addOther(c, '—'); c.commit('an empty other area')
-  g('checkout', '-q', '-b', 'a'); run('--rulings', '--move-rows', 'D1', '--to', 'other'); c.commit('a moves D1')
+  g('checkout', '-q', '-b', 'a'); setUp(run, ['--rulings', '--move-rows', 'D1', '--to', 'other']); c.commit('a moves D1')
   g('checkout', '-q', 'main'); c.edit(FULL, t => t.replace('**Rule b.** b |', '**Rule b.** b, on main |')); c.commit('main edits D2')
   mergeIn(g, 'main', 'a'); return run('--rulings', '--merge') }, c => has(c, AREA, '| D1 |') || !has(c, OTHER, shortRow('D1', 'a')) || !has(c, OTHER_FULL, fullRow('D1', 'a')) ? 'D1 did not follow the other side\'s move' : !has(c, FULL, 'b, on main') ? 'our edit was lost' : '')
 gitRulings('retired there, its row changed here: stops', false, (c, g, run) => {
-  g('checkout', '-q', '-b', 'a'); c.edit(FULL, t => t.replace('| D1 | 21 Sep 26 | a |', '| D1 | 21 Sep 26 | **SPENT 22 Sep 26 — used.** a |')); run('--rulings'); c.commit('a retires D1')
+  g('checkout', '-q', '-b', 'a'); c.edit(FULL, t => t.replace('| D1 | 21 Sep 26 | a |', '| D1 | 21 Sep 26 | **SPENT 22 Sep 26 — used.** a |')); setUp(run, ['--rulings']); c.commit('a retires D1')
   g('checkout', '-q', 'main'); c.edit(FULL, t => t.replace('**Rule a.** a |', '**Rule a.** a, on main |')); c.commit('main edits D1')
   mergeIn(g, 'main', 'a'); return run('--rulings', '--merge') }, (c, r) => /retired there but its row changed here/.test(r.stderr) ? '' : 'wrong reason')
 gitRulings('retired here, its short line rewritten there: the retirement stands, no false stop', true, (c, g, run) => {
   g('checkout', '-q', '-b', 'a'); c.edit(AREA, t => t.replace(shortRow('D1', 'a'), '| D1 | 21 Sep 26 | Rule a, rewritten. |')); c.commit('a rewrites D1\'s line')
-  g('checkout', '-q', 'main'); c.edit(FULL, t => t.replace('| D1 | 21 Sep 26 | a |', '| D1 | 21 Sep 26 | **SPENT 22 Sep 26 — used.** a |')); run('--rulings'); c.commit('main retires D1')
+  g('checkout', '-q', 'main'); c.edit(FULL, t => t.replace('| D1 | 21 Sep 26 | a |', '| D1 | 21 Sep 26 | **SPENT 22 Sep 26 — used.** a |')); setUp(run, ['--rulings'], () => !has(c, FULL, '| D1 |') && has(c, 'DECISIONS-ARCHIVE.md', '| D1 |')); c.commit('main retires D1')
   mergeIn(g, 'main', 'a'); return run('--rulings', '--merge') }, c => has(c, AREA, '| D1 |') || has(c, FULL, '| D1 |') ? 'D1 is live again' : '')
 gitRulings('the same ruling filed on both sides (a cherry-pick) stays one ruling', true, (c, g, run) => {
   g('checkout', '-q', '-b', 'a'); fileD9(c, run, '**Nine is the rule.**'); c.commit('a files D9')
@@ -1078,14 +1123,14 @@ gitRulings('an edit to a map row\'s "loads by itself" cell on the other side is 
 gitRulings('a refused heading mid-merge names --short-text, and writes nothing', false, (c, g, run) => {
   c.write(AREA, AREA_OLD); rmSync(join(c.dir, FULL)); c.commit('the old layout — the merge base')
   g('checkout', '-q', '-b', 'old'); c.edit(AREA, t => topOf(t, newFull('D9', '**Three things:** one, two, three.'))); setMap(c, AREA, 'D9, D2, D1'); c.commit('old files D9')
-  g('checkout', '-q', 'main'); g('checkout', '-q', '-b', 'slim'); run('--rulings'); c.commit('slim')
+  g('checkout', '-q', 'main'); g('checkout', '-q', '-b', 'slim'); setUp(run, ['--rulings']); c.commit('slim')
   mergeIn(g, 'old', 'slim'); c.snap = c.read(AREA); return run('--rulings', '--merge') }, (c, r) =>
   !/--short-text/.test(r.stderr) || !/read from git/.test(r.stderr) ? 'the refusal does not point at --short-text' : c.read(AREA) !== c.snap ? 'it wrote anyway' : '')
 
 gitRulings('a merge whose result still owes hand work keeps it WRITTEN and names the work (the first real trial, 28 Sep 26)', false, (c, g, run) => {
   c.write(AREA, AREA_OLD); rmSync(join(c.dir, FULL)); c.commit('the old layout — the merge base')
   g('checkout', '-q', '-b', 'old'); c.edit(AREA, t => topOf(t, newFull('D9', '**Nine is the rule.** Narrows D2 for one case.'))); setMap(c, AREA, 'D9, D2, D1'); c.commit('old files D9, which narrows D2, unmarked')
-  g('checkout', '-q', 'main'); g('checkout', '-q', '-b', 'slim'); run('--rulings'); c.commit('slim')
+  g('checkout', '-q', 'main'); g('checkout', '-q', '-b', 'slim'); setUp(run, ['--rulings']); c.commit('slim')
   mergeIn(g, 'old', 'slim'); return run('--rulings', '--merge') }, (c, r) =>
   !/WRITTEN/.test(r.stderr) || !/carries no mark naming D9/.test(r.stderr) ? 'it did not say WRITTEN and name the missing mark'
   : !existsSync(join(c.dir, FULL)) || !has(c, FULL, '**Nine is the rule.**') || !has(c, AREA, '| D9 | 22 Sep 26 | Nine is the rule. |') ? 'the result was not left written' : '')
