@@ -2713,6 +2713,8 @@ for (const [how, body, more = '', flags = []] of [
   ['imported', `const {chromium}=await import(HREF)`],
   ['required', `const {chromium}=createRequire(import.meta.url)(FILE)`],
   ['imported behind a resolve hook', `registerHooks({resolve:(s,c,next)=>next(s==='theirs'?HREF:s,c)});const {chromium}=await import('theirs')`],
+  ['imported beside a load hook', `registerHooks({load:(u,c,next)=>next(u,c)});const {chromium}=await import(HREF)`],
+  ['required beside a load hook', `registerHooks({load:(u,c,next)=>next(u,c)});const {chromium}=createRequire(import.meta.url)(FILE)`],
   ['required under another name', `registerHooks({resolve:(s,c,next)=>next(s==='theirs'?FILE:s,c)});const {chromium}=createRequire(import.meta.url)('theirs')`],
   ['through a helper that passes the launch on', `const {chromium}=createRequire(import.meta.url)('./playwright-helper.cjs')`],
   ['beside an engine that cannot be wrapped', `const {firefox:chromium}=await import(HREF)`, 'exports.firefox=exports.chromium;exports.chromium=Object.freeze({launch:async()=>{}})'],
