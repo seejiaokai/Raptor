@@ -42,6 +42,31 @@ export const sansFor = (id: string, iso?: string): boolean => (iso ? sansOnP(PEO
 export const PLACEHOLDER_IDS = (): string[] => Object.keys(PEOPLE).filter(id => PEOPLE[id].special)
 export const PLACEHOLDER_HEADING = 'Whoever is free that day'
 
+/** the same people, in whatever order */
+export const samePeople = (a: readonly any[], b: readonly any[]): boolean => { const s = new Set(a.map(String)); return a.length === b.length && b.every(p => s.has(String(p))) }
+
+/* WHO AN OPEN INPUT WINDOW IS FOR, ONCE ITS RECORD'S PEOPLE HAVE CHANGED BEHIND IT (22 Dec 26 — the plan docs/superpowers/
+   plans/2026-12-22-msq-faults-486-fix-design-4.md, C1; the calendar plan §3.7: an editor never saves over a change it has
+   not shown). `seen`: the people as the window last saw them; `live`: as they stand; `mine`: as he has them; `over`: whom his
+   pick was made over, while it is in dispute; `alsoTyped`: something else of his is unsaved. In this order:
+     · he has the very people it has now: theirs, and any dispute is over;
+     · in dispute already: his stay whole, nobody mixed in, until he chooses — or the input is back to whom he picked over;
+     · he made no pick (out and back is none): theirs;
+     · one man each way, his not theirs: the two are one choice made twice, so his stays and he is asked;
+     · otherwise a man taken off leaves his list and a man added joins it: different men cannot collide. Where that leaves
+       nobody, theirs — but asked where he has typed something, which was meant for the man he picked. */
+export function followPeople(seen: readonly string[], live: readonly string[], mine: readonly string[], over: readonly string[] | null, alsoTyped: boolean): { people: string[]; disputed: boolean } {
+  const theirs = { people: [...live], disputed: false }
+  if (samePeople(mine, live)) return theirs
+  if (over) return { people: [...mine], disputed: !samePeople(live, over) }
+  if (samePeople(mine, seen)) return theirs
+  if (seen.length === 1 && live.length === 1 && mine.length === 1) return { people: [...mine], disputed: true }
+  const had = new Set(seen), still = new Set(live), his = new Set(mine)
+  const people = [...mine.filter(p => still.has(p) || !had.has(p)), ...live.filter(p => !had.has(p) && !his.has(p))]
+  if (people.length) return { people, disputed: false }
+  return alsoTyped ? { people: [...mine], disputed: true } : theirs
+}
+
 /** may he pick someone other than himself for this kind at all? (an admin: yes; a member: a kind he may file for others) */
 export const mayPickOthers = (type: any): boolean => canEditOwn() || mayFileInputFor('\u0000another', type)
 

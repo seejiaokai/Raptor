@@ -45,6 +45,7 @@ import {
 import { docHas, rowDocIds } from '../state/docs'
 import { stampChanged } from '../state/inputstamp'
 import { PlaceholderGroup } from './PeoplePick'
+import { samePeople } from './peoplepick-model'
 import { EVERYONE, personFilterId, personFilterValue, inputPassesPerson, inputMatchesSearch, namesOf } from './inputscal-model'
 import { useVersion } from './useStore'
 import { RangeCal } from './RangeCal'
@@ -495,23 +496,37 @@ export function InputsPage() {
      `open` — "OIL?", the sign of a question nobody answered: it asks the days
      still unanswered and leaves the others as they stand (chat 507's row 8,
      D762); "OIL" is the revise, over the whole input. */
+  /* WHAT A ROW'S OIL BUTTON WOULD ASK, for this reader ('' — it has none): `open`, the days nobody has answered, of an input
+     of one person or of several; `all`, to change the answer of one person's (D777, D762) */
+  const oilTag = (r: any): '' | 'open' | 'all' => (oilSignDay(r) ? 'open' : !several(r) && mayEditInput(r) && oilAnswered(r) ? 'all' : '')
   const reviseOil = (r: any, open = false) => {
+    const asked = idsOf(r).map(String)
     const g = oilGate(draftOf(r), r, idsOf(r).map(String), open ? { days: 'open' } : { force: true })
     if (g.kind !== 'ask') return
     setOilConf({
       ...g,
+      /* another question for other people or other days, never this one with its choice still made in it */
+      key: [r.iid, ...asked, ...g.plan.map(p => p.iso)].join(' '),
       /* headed for EVERYONE the one answer is written for (D762) — the words of the input's own window ("Ace +1"),
          as every other door of the question says it (ui/inputedit.tsx inputWho); the row's "OIL?" button for an
          input of several is new with D777, and headed it with the one man the record leads with (the second
          re-walk, RX2-2) */
       who: inputWho(r) || g.who,
       commit: (dec: Record<string, number>) => {
-        /* an answer alone is a change to the record: who gave it, and when (D629). `mod` — the date the late rule
-           reads — is NOT moved by it, as before */
+        /* an answer alone is a change to the record, which keeps who last changed it and when (D629) — never who answered
+           (D2802). `mod` — the date the late rule reads — is NOT moved by it, as before */
         /* …to the input AS IT IS NOW: an Undo while the question stood puts it back as a new object, and the answer went onto
            the old one, "OIL decision updated" said and nothing saved (22 Dec 26) */
         const live = INPUTS.indexOf(r) >= 0 ? r : r.iid != null && INPUTS.find((x: any) => x.iid === r.iid)
         if (!live) { HOOKS.toast('That input is no longer there — nothing was saved', 'warn'); return }
+        /* …AND FOR THE PEOPLE IT WAS ASKED ABOUT (D762, D783; 22 Dec 26): a hand-over undone behind it left the answer for Cinder
+           to be written over Hex's own. Nothing is written, and it is put again for whoever the input is for now — where
+           this reader may still answer and its row would still ask */
+        if (!samePeople(idsOf(live), asked)) {
+          const tag = oilTag(live)
+          if (tag === 'open' || (tag && !open)) reviseOil(live, tag === 'open')
+          return
+        }
         if (oilStands(live, dec)) return               // the answer that stands, given again
         if (saveBatch(() => { live.oil = mergeOil(live, dec); stampChanged(live) })) HOOKS.toast('OIL decision updated', 'ok')
       },
@@ -1087,7 +1102,7 @@ export function InputsPage() {
       {tab === 'med' && <MedicalView />}
       {/* the OIL ask (owner, 28 Aug 26) — the desktop row's OIL chip: Save runs the
           stashed commit with the day decisions, Cancel writes nothing */}
-      {oilConf && <OilConfirm who={oilConf.who} typeLabel={oilConf.typeLabel}
+      {oilConf && <OilConfirm key={oilConf.key} who={oilConf.who} typeLabel={oilConf.typeLabel}
         plan={oilConf.plan} total={oilConf.total} prev={oilConf.prev}
         onCancel={() => setOilConf(null)}
         onSave={dec => { const c = oilConf.commit; setOilConf(null); c(dec) }} />}

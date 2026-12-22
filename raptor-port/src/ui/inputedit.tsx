@@ -915,8 +915,9 @@ export function docGate(draft: any, except: any): 'ok' | 'ask' {
 
 /* WHO IS IN AN INPUT AFTER A SAVE, IN THE RECORD'S OWN ORDER: whoever stays keeps his place, whoever is new joins at the
    end. One body for the save (commitInput) and the question before it (oilGate): the first of them sets the OIL
-   threshold (D2195), so two orders would price one answer twice. */
-function stayThenJoin(have: readonly string[], want: readonly string[]): string[] {
+   threshold (D2195), so two orders would price one answer twice. The window reads the first of them here too, for whoever
+   its one-man save and its questions are about (ui/InputWindow.tsx `lead`). */
+export function stayThenJoin(have: readonly string[], want: readonly string[]): string[] {
   const wanted = new Set(want), saved = new Set(have)
   return have.filter(p => wanted.has(p)).concat(want.filter(p => !saved.has(p)))
 }
@@ -2729,10 +2730,9 @@ export function draftChanges(draft: any, saved: any): string[] {
   if (draft && 'goes' in draft && draft.goes !== saved?.goes) out.push('goes')
   return out
 }
-/** a field's value in words, for "theirs … yours …" */
+/** a field's value in words, for "theirs … yours …" (the people are said from their lists — ui/InputWindow.tsx) */
 export function fieldSay(k: string, d: any): string {
   if (!d) return 'nothing'
-  if (k === 'person') return PEOPLE[d.person] ? PEOPLE[d.person].cs : String(d.person ?? 'nobody')
   if (k === 'type') return String(d.type || 'none')
   if (k === 'start' || k === 'end') return d[k] ? fmtDay(d[k]) : 'none'
   if (k === 'hours') return d.allday ? 'all day' : d.half ? String(d.half).toUpperCase() : `${d.sTime}–${d.eTime}`
