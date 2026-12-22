@@ -114,7 +114,7 @@ async function signOut(o: LogOutOpts): Promise<boolean> {
   /* D4331: THE DRAG WINDOW'S WORDS ARE TRIED FIRST, before any other half-typed work goes. If they will not save he stays
      signed in (D4276), so everything else must still be as he typed it, whatever he answered: the forms below, and the
      chart edits the Tracker asks about after them (its question still comes last — D3436).
-     ACCEPTED, NOT FIXED (D4182, 22 Dec 26): one remark typed over EMPTY days has no entry to be saved on and is too little to
+     ACCEPTED, NOT FIXED (D4182, 16 Dec 26): one remark typed over EMPTY days has no entry to be saved on and is too little to
      bring up the card, so it goes as the window closes here, and the Tracker's Stay then leaves him signed in without it.
      Only the web build has a Logout of its own; the Microsoft build has none (above). */
   if (warPickedOpen() && !whileLeavingBy('logout', () => closeAsADoor(() => closeWarPicked(flushSync)))) return false
