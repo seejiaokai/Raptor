@@ -60,6 +60,20 @@ function holidayNow(from: string, to: string, unit: string): { from: string; to:
   return a ? { from: a, to: b, name: holidayOwnNameOf(unit, first || a) } : null
 }
 
+/* what an open list is now. ITS HOLIDAY GONE, the list a new holiday opened closes (`over`) — unless a weekend day of the run
+   still needs an answer (D782): then it stays for that, announcing nothing, with what is picked for the weekend kept.
+   (a list put up over holidays of several names says none: ui/oilputback.ts) */
+function listNow(o: NonNullable<typeof OILLIST>, unit: string) {
+  const now = o.plain ? null : holidayNow(o.from, o.to, unit)
+  const gone = !o.plain && !now
+  const over = gone && o.fresh && !oilOpenOn(o.from, o.to, unit).length
+  return { now, gone, over, name: now && (o.fresh || o.name) ? now.name : '' }
+}
+/* a list opened for another run of dates, or another squadron, is another list: its picks start empty
+   (…and one opened by another sign-off box holds another name: its picks start empty too) */
+const listKey = (o: NonNullable<typeof OILLIST>, unit: string): string =>
+  `${unit}|${o.from}|${o.to}|${o.hold ? `${o.hold.di}.${o.hold.role}.${o.hold.who}` : ''}`
+
 export function OilDayList() {
   useVersion()
   useWarFacts()                                        // a holiday taken away is the war's own change
@@ -67,18 +81,11 @@ export function OilDayList() {
   const unit = o ? listUnit(o) : ''
   /* (the window is the gate: an admin of the squadron it lists — at home, by Plan, or a master admin — PB4) */
   const refused = !!o && !adminOfList(unit)
-  const now = o && !o.plain ? holidayNow(o.from, o.to, unit) : null
-  const gone = !!o && !o.plain && !now
-  /* ITS HOLIDAY GONE, the list a new holiday opened closes — unless a weekend day of the run still needs an answer (D782):
-     then it stays for that, announcing nothing, with what is picked for the weekend kept */
-  const over = gone && !!o.fresh && !oilOpenOn(o.from, o.to, unit).length
+  const is = o ? listNow(o, unit) : null
+  const over = !!is?.over
   useEffect(() => { if (refused) setOilList(null); else if (over) { nextOilList(); notify() } }, [refused, over])
-  if (!o || refused || over) return null
-  /* (a list put up over holidays of several names says none: ui/oilputback.ts) */
-  const name = now && (o.fresh || o.name) ? now.name : ''
-  /* a list opened for another run of dates, or another squadron, is another list: its picks start empty */
-  /* (…and one opened by another sign-off box holds another name: its picks start empty too) */
-  return <Body key={`${unit}|${o.from}|${o.to}|${o.hold ? `${o.hold.di}.${o.hold.role}.${o.hold.who}` : ''}`} from={o.from} to={o.to} unit={unit} name={name} said={o.fresh ? now : null} plain={!!o.plain || gone} gone={gone} hold={o.hold} />
+  if (!o || !is || refused || over) return null
+  return <Body key={listKey(o, unit)} from={o.from} to={o.to} unit={unit} name={is.name} said={o.fresh ? is.now : null} plain={!!o.plain || is.gone} gone={is.gone} hold={o.hold} />
 }
 
 /* the held sign-off, drawn (out of Body so that function stays readable — the code check's own rule) */
