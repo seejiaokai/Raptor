@@ -298,7 +298,8 @@ You MUST complete each phase before proceeding to the next.
      the events — every pointer, focus and change event on the elements
      involved, with their values — rather than re-reasoning the cause
    - Hand it to a fresh Fable, at high thinking, extra when a reader called the
-     design wrong or the fault has come back again, never max (D4227): the symptom,
+     design wrong, the job is very hard and high-risk, the last Fable's work came
+     back thin or wrong, or the fault has come back again, never max (D4227): the symptom,
      how to reproduce it, what was tried and what the evidence shows. It finds
      the cause and redesigns; Opus builds the redesign
    - A helper that cannot start one stops and reports this evidence to the chat
