@@ -97,6 +97,7 @@ a converted area). His words and the readings he was told are in the full rows,
 - One-off, the amendment look's check of the request line and the emptied boxes' line only: Astra and a fresh Opus design its scenarios, a Sonnet walker runs them, the code read unchanged [D3070].
 
 - The batch's bring-in of `main` on 30 Nov: the full tests, GitHub's run and one fresh, blind Opus reader of the eight screen files both sides changed and the renumbered rulings; no Fable [D2999].
+- One-off, for [INTIME-GLUED-TIME] only: a fresh Fable reads the design in Astra's place, then one Astra and one Fable, instead of two Astras and one Opus, check the code [D4403].
 
 ## Order of work
 
