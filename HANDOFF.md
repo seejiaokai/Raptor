@@ -20,6 +20,19 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/aircrew-tasked-537 -->
+### THE NIGHT OF 23 DEC 26 — chat 537, his four jobs at Medium, until about 2:14 pm — verify before use
+- **After a compaction:** re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`). Compactions: none yet.
+- **His words, 23 Dec 26, about 2:27 am:** *"As recommended, medium"*, to jobs 1 to 4 below. No "auto merge live": nothing merges, nothing goes to `main`. Hours count from 2:14 am; the last hour is the report's.
+- **Which copy of the guides:** the fixed ones are on `claude/intelligent-snyder-3db234` (pull request 1039, open, waits for his "merge live"; its checks were running at 2:26 am). Follow them where this branch's are older: walks are a fresh Opus's (D4365), the stop is about 99% weekly (D4017), a fix that fails once goes to a fresh Fable (D4340).
+- **Job 1 — [ROUND3-SMALL-BUILDS] (9)** (his D2858; narrows D1120): the day's figures read a man only standing by as free; the Leave War unchanged. This branch. `raptor-port/src/engine/avail.ts` `dayTasked` (its `standbyFree` default), `availByWave`, maybe `dayEngaged`; NOT `html.ts`, `palette-html.ts`, `events.ts` (held by others). Ranked high (engine): the plan read by Astra and a fresh Opus; FULL check, roll-call first; scenarios by Astra and a fresh Opus; two fresh Opus walkers; code read by two Astras and an Opus. About 4 to 5 h.
+- **Job 2 — [DATECAL-GLIDE-TEST-FLAKE] step 1, measuring only:** on a slowed browser, do 28 quick arrow presses in the year list lose years? The result goes into the item. No source or test file changes: chat 530 holds `DateCal.tsx` and `escape.ts`. About 1 h.
+- **Job 3 — [CSS-SCOPE-GUARD]** (`raptor-port/src/ui/css-wrapper-css.test.ts` only) and the `cxreasons` test that cannot fail ([TEST-DIET]). This branch. NONE; one Astra. About 1 to 1½ h.
+- **Job 4 — [DOCS-GUARD-LEFTOVERS] (1)–(4) with [RECORDS-MERGE-READS-443]:** its own branch, `claude/docs-check-537`, from `main`. Not `docsize.mjs`. Medium; Astra and an Opus. About 3 to 4 h.
+- **Agreed with the other chats:** 538 may change `events.ts` `seatIntime` and messages before touching `avail.ts`; 530 has D4410 to D4419, this chat D4392 to D4399.
+- **Not put to him:** D4124's twice-built job is not taken from these four: none is a suitable medium-risk app job. Told in the report.
+- **Step in hand:** job 1, its plan. **Open faults:** none. **Questions waiting for him:** none yet. **Weekly allowance at the start:** 12%.
+<!-- /now -->
 <!-- now:claude/cloud-walks-notes-2026-12-23 -->
 ### CLOUD WALKS AND HEAVY CHECKS — sending test sets to GitHub is LIVE; the walk split by length (D4370) is LIVE — written 23 Dec 26, about 0:45 am — verify before use
 - **Live, 23 Dec:** [TESTS-SEND], several unit test files on GitHub (pull request 1034; how: `raptor-port/docs/shipping-steps.md`, "Several unit test files"); the open chats 515, 518, 528, 530 and 534 told.
