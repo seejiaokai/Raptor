@@ -33,7 +33,8 @@ differently to each other on the two days, and neither day is drawn against its 
 added a change, against D109. So a drag that the new times also allow adds nothing (G4: 1), for the app draws the same picture without a drag when the rows were stored in that order.
 
 **F. An input's row** (one with `src`, not a `kept` one) is one list, with or without a hidden id, in `units.ts` only; `canonical.ts` is not touched. Its people are drawn A to Z, so it has an order line only when
-nobody left or came and the stored comparison holds nothing else for it.
+nobody left or came and the stored comparison holds nothing else for it. **[chat 516, asked by the builder; the prototype did neither]** It is an input's row if it is one on EITHER day, as
+`inputRowIds` says, or the number differs backwards; "nothing else" means no other entry of that row's own (its times, words, marks): reordered and retimed is 1, the time.
 
 **Must hold:** the same number both ways, save where the stored comparison is itself one-sided, which wins; no hidden id in the number; never 0 beside a stored change; no crew or note line names a cell that reads the same; each
 list's lines add up to its difference; the traffic lines agree with the traffic marks. **Not promised:** which of several equal copies is named.
