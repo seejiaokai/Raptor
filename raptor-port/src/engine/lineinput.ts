@@ -31,9 +31,9 @@ export function lineInputOn(r: LineOf, iso?: string | null): any | null {
   const his = lineIds(r).map(id => inpById(id) as any).filter(x => x && isHis(r, x))
   const covers = (x: any, a: string, b: string) => { const sp = inputSpanIso(x); return !!sp && sp[0] <= b && a <= sp[1] }
   if (iso && lineReaches(r, iso)) return his.find(x => covers(x, iso, iso)) ?? null
-  /* no day asked, or a day the line LEFT: it leads to the days it says it reached */
+  /* no day asked, or a day the line LEFT: it leads to the days it says it reached; a line of one input, to where that is now */
   const to = lineRuns(r).now
-  return his.find(x => to.some(([a, b]) => covers(x, a, b))) ?? null
+  return his.find(x => to.some(([a, b]) => covers(x, a, b))) ?? (lineIds(r).length === 1 ? his[0] : null) ?? null
 }
 /** the item a line stands under on a day: its id (an input's, or that input's while it was this man's), and the input as it is
  *  now where it is still what the line was about — null, the line's own record (`sub`, `itype`, `iname`) names it */

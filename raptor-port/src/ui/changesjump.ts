@@ -50,9 +50,9 @@ export function jumpOf(l: CLine, days: string[], pick: string | null): { keys: s
     { const sub = String((l as any).sub || (l.rows && l.rows[0] && (l.rows[0] as any).sub) || ''); if (sub && idsOf(inp).length > 1 && holds(inp, sub)) keys.push(`iu:${iid}~${sub}`) }
     keys.push(`iu:${iid}`)
     const pi = pick ? days.indexOf(pick) : -1
-    /* (from a day it left, the first day it says it reached — never just any day the input is drawn on) */
-    const di = [pi, di0, ...on].find(x => on.has(x) && (x === pi || x === di0 || l.rows.some(r => lineReaches(r, days[x]!))))
-    return di == null ? null : { keys, di }
+    /* (the day looked at, where the input stands on it; from a day the line says it left, to where the input is now) */
+    const di = on.has(pi) ? pi : on.has(di0) ? di0 : Math.min(...on)
+    return { keys, di }
   }
   if (!l.key || !inWeek(l.date)) return null
   const pk = posKey(l.key, DAYS)

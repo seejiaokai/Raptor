@@ -112,6 +112,11 @@ describe('a line whose leave has since become somebody else’s, or is no longer
     expect(commitInput(r, { ...draftOf(r), start: D(15) }, ['prowler'])).toBe(true)
     const moved = linesFor([D(17)]).find(l => / · dates$/.test(l.rows[0]!.lbl))!
     expect(jumpOf(moved, weekDates('13/07/2026'), D(17))?.di).toBe(2)
+    /* …and still, once it has moved on again: from the day it left to where it is now; from the day it reached and has since
+       left, nowhere */
+    expect(commitInput(r, { ...draftOf(r), start: D(16) }, ['prowler'])).toBe(true)
+    expect(jumpOf(moved, weekDates('13/07/2026'), D(17))?.di).toBe(3)
+    expect(jumpOf(moved, weekDates('13/07/2026'), D(15))).toBe(null)
   })
   it('several named: his alone, on the day asked; the ids by themselves for a man the roster does not have', () => {
     signInAs('saber')

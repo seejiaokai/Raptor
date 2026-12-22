@@ -144,7 +144,7 @@ describe('an approval that joins', () => {
     place([20], 'LL', { remarks: 'Trip' }); place([22], 'LL', { remarks: 'Trip' })
     setCell(P, D(21), 'LL')
     check(decide([20, 21, 22], 'approved', typed('Private')), { n: 1 })
-    expect(lines()[0]).toMatchObject({ lbl: 'Ranger · LL 20 Jul, 22 Jul · remarks', days: [D(20), D(22)] })
+    expect(lines()[0]).toMatchObject({ lbl: 'Ranger · LL 20 Jul, 22 Jul · remarks', runs: [[D(20), D(20)], [D(22), D(22)]] })
   })
   it('the same files in another order are no change of documents', () => {
     signInAs('saber')
