@@ -367,6 +367,14 @@ describe('the Undo’s note says what of his was replaced, and who is back', () 
     await undo()
     expect([row().type, title(), SAID()]).toEqual(['Duty', 'Trip old', 'Your change to Type was replaced.'])
   })
+  /* (its twin: above, the step changes the title as well, so the title came back with it whatever the window had made of it) */
+  it('…where only the kind changes: the title that comes back is the saved one, never the kind’s own name', async () => {
+    await start(['dj'], { first: () => save(['dj'], { type: 'Meeting' }) })
+    await kind('LL')
+    expect($('#inpEditOwnTitle'), 'premise: no Title').toBeNull()
+    await undo()
+    expect([row().type, title(), SAID()]).toEqual(['Duty', 'Trip', 'Your change to Type was replaced.'])
+  })
   it('…and Availability the same, with nothing else to say', async () => {
     const sans = Object.keys(PEOPLE).find(id => PEOPLE[id].san && !PEOPLE[id].archived)!
     const more = { type: 'SANS Availability', title: null, remarks: 'Trip', sans: { f: true } }

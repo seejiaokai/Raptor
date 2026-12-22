@@ -1602,7 +1602,9 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
        timed input now: r.allday/s/e/half just above ARE its one window,
        exactly like a leave input, and `sans` here is normalised to flags
        only — which events are offered, never a shape of its own. */
-    const flags = sansFlags(draft.sans)
+    /* …and of a SANS offer alone, as a title and a "To" are of their kinds: the window hands over what is saved for a part its
+       kind has no box for */
+    const flags = isSansAvail(draft.type) ? sansFlags(draft.sans) : {}
     if (Object.keys(flags).length) r.sans = flags; else delete r.sans
     /* the draft's file list REPLACES the record's reference pair — an edit
        that touched nothing else re-applies the same list (draftOf seeded it

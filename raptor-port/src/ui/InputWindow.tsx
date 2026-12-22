@@ -64,6 +64,18 @@ let FOLLOWED_LIST: { k: string; label: string; keys: string[] }[] | null = null
 const followed = () => FOLLOWED_LIST ??= [...WIN_FIELDS.filter(f => f.k !== 'person'), { k: 'to', label: 'To', keys: ['to'] }, { k: 'goes', label: 'Goes to', keys: ['goes'] }]
 const followSame = (f: { k: string; keys: string[] }, a: any, b: any): boolean =>
   f.k === 'to' ? String(a?.to ?? '') === String(b?.to ?? '') : fieldSame(f, a, b)
+/* THE PARTS SOME KINDS, OR SOME PEOPLE, HAVE NO BOX FOR, and whether the form draws one for a draft and its people (`ctx`: the
+   panel a new input was added from). A PART NOT DRAWN IS WORTH WHAT IS SAVED, never blank and never what he had typed in it
+   (22 Dec 26; his D4359, D4360): it is settled at the press, or the Undo, that takes its box away (`settled`, below). */
+const BY_KIND: readonly string[] = ['title', 'to', 'goes', 'sans', 'hours']
+function partDrawn(k: string, ctx: string, d: any, people: readonly string[]): boolean {
+  const free = ctx !== 's' && ctx !== 'up'
+  if (k === 'title') return titledKind(d.type) && free
+  if (k === 'to') return isFly(d.type) && free
+  if (k === 'goes') return isOther(d.type) && free && !people.some(p => isSpecial(p))
+  if (k === 'sans') return isSansAvail(d.type)
+  return !isUpchit(d.type)                                                  // 'hours': an upchit is one date, and has none
+}
 
 export function SpanPicker({ id, span, onPick }: { id: string, span: Span, onPick: (m: Span) => void }) {
   return <div className="spanpick" id={id} role="group" aria-label="Duration">
@@ -345,7 +357,9 @@ export function InputEditor() {
      undone the window showed Hex and Save gave Cinder the duty. The person of the draft is now read off the people — the
      first of them in the order the save writes — so the two cannot differ. */
   const lead = stayThenJoin(recPpl, ppl)[0] ?? ''
-  const draft = useMemo(() => typed && { ...typed, person: lead }, [typed, lead])
+  /* (…AND AN UPCHIT IS ALL DAY, whatever hours stood in Duration under the kind picked before it: they were saved on it unseen,
+     and a start he had cleared made Save ask for a time he had no box to type) */
+  const draft = useMemo(() => typed && { ...typed, person: lead, ...(partDrawn('hours', ctx, typed, ppl) ? {} : spanFields('all')) }, [typed, lead, ctx, ppl])
   /* …AND WHEREVER A SHARED INPUT IS OPENED FROM (`[GROUP-INPUT-ONE-ROW]`; owner D661, D734 — "the same as doing it in the
      input's own window"; the plan 2026-10-10-group-input-one-row-plan.md §4.5: "the dialog opened from the row or the
      line is the entry's throughout"). The schedule draws a shared input as ONE row, and the dialog a tap on it opened
@@ -372,21 +386,30 @@ export function InputEditor() {
   /* WHAT OF HIS IS NOT SAVED, against a record's fields and its people: the ✕'s and Escape's "Close it and lose them?" (owner
      D1622), the question before another input opens, and a Save with nothing to write. Every window field, an Other's "Goes
      to" and an Attach's "To" (draftChanges), and who it is for — ONE thing, compared as people in whatever order: a man taken
-     out and put back is no change (22 Dec 26). */
-  const typedOver = (saved: any) => draftChanges(draft, saved).filter(k => k !== 'person')
+     out and put back is no change (22 Dec 26). A part the form does not draw is no change of his either. */
+  const typedOver = (saved: any) => draftChanges(draft, saved).filter(k => k !== 'person' && (!BY_KIND.includes(k) || shows(k, draft, ppl)))
   const changedFrom = (saved: any, inIt: readonly string[]) => [...typedOver(saved), ...(samePeople(ppl, inIt) ? [] : ['people'])]
   /* WHICH PARTS THE FORM DRAWS, for a draft and its people — asked by the form below and by the Undo's note, which names no part
      that was not on screen as he pressed (Availability once he has picked a leave) */
   const shows = (k: string, d: any, people: readonly string[]): boolean => {
-    const free = ctx !== 's' && ctx !== 'up'
-    if (k === 'title') return titledKind(d.type) && free
-    if (k === 'to') return isFly(d.type) && free
-    if (k === 'goes') return isOther(d.type) && free && !people.some(p => isSpecial(p))
-    if (k === 'sans') return isSansAvail(d.type)
-    if (k === 'hours') return !isUpchit(d.type)
+    if (BY_KIND.includes(k)) return partDrawn(k, ctx, d, people)
     if (k === 'till') return !!tillOfISO(d.type, d.start, d.end)
     if (k === 'dates') return ctx === 'u' || !!(isNew && r._calendar) || datesHere
     return true
+  }
+  /* A PART THAT LEAVES THE FORM, OR COMES BACK ONTO IT, IS THE RECORD'S (`partDrawn`, above). Asked wherever the kind or the people
+     of the draft change, whoever changes them: a kind picked, people picked, "Take theirs", and the record followed. Picking
+     a kind used to blank the title, the half day and the Availability instead: his Undo gave the kind back and not them, and
+     the next Save stored the blank. `gone`: those parts, of the draft and people as they are about to be. */
+  const gone = (d: any, people: readonly string[]) => followed().filter(f => BY_KIND.includes(f.k) && !(shows(f.k, draft, ppl) && shows(f.k, d, people)))
+  const settled = (d: any, people: readonly string[], rec: any) =>
+    gone(d, people).reduce((out, f) => (followSame(f, out, rec) ? out : { ...out, ...fieldPart(f, rec) }), d)
+  /* …at a press of his: with the record as the window last saw it, and a dispute about such a part over */
+  const turned = (d: any, people: readonly string[] = ppl) => {
+    const off = new Set(gone(d, people).map(f => f.k))
+    for (const k of off) delete madeOver.current[k]
+    if (clash.some(k => off.has(k))) setClash(c => c.filter(k => !off.has(k)))
+    return settled(d, people, base.current)
   }
   /* re-seed whenever a different row is opened, never on a repaint — a
      re-seed mid-edit would throw away what has been typed. The bell's
@@ -502,8 +525,11 @@ export function InputEditor() {
     const fields = new Set(followed().filter(f => !followSame(f, cur, b)).map(f => f.k))
     if (!moved && !fields.size) return
     /* A START AND AN END ARE ONE PART WHERE THE STEP IS HIS: one put back beside the other as he had picked it can end before it starts */
-    if (byHim && (fields.has('start') || fields.has('end'))) { fields.add('start').add('end'); setMidPick(false); setDatesPicked(false) }
-    let gone = byHim && fields.size > 0       // a question standing over the form goes (below)
+    if (byHim && (fields.has('start') || fields.has('end'))) {
+      fields.add('start').add('end'); setMidPick(false); setDatesPicked(false)
+      setCalKey(k => k + 1)                   // and the calendar turns to them: it stayed on the month they had been moved to
+    }
+    let over = byHim && fields.size > 0       // a question standing over the form goes (below)
     /* what of his such a step takes, and who the window is for after it: the Undo's note says both (undofollow.ts) — the people
        only where something in the window was his, for a remark typed for Cinder is Hex's now */
     const lost = new Set<string>(), hadHis = changedFrom(b, bp).length > 0
@@ -529,16 +555,18 @@ export function InputEditor() {
       /* A QUESTION OVER THE FORM WAS ABOUT THE PEOPLE IT NAMED (D762, D783): with others in the input it goes, before anyone
          can press its answer, and the next Save asks afresh. One that owns its window (`shut`) takes the window with it, as its
          Back does. The same people in another order is no change of them. */
-      if (what) gone = true
+      if (what) over = true
     }
     /* …AND AT HIS OWN UNDO, WHATEVER OF THE INPUT IT CHANGED: the question was asked of the input as it stood before — the two
        that hang from Delete and "Take me out" too */
-    if (gone) {
+    if (over) {
       const own = !!oilConf?.shut
       setUpConf(null); setMedConf(null); setOilConf(null); setDocConf(null)
       if (byHim) { setDelAll(false); setTakeOut(false) }
       if (own) { close(); return }
     }
+    /* a part of the form that is his: a box not drawn holds nothing of his */
+    const his = (f: { k: string; keys: string[] }) => (!BY_KIND.includes(f.k) || shows(f.k, draft, ppl)) && !followSame(f, draft, b)
     let next = draft
     for (const f of followed()) {
       if (!fields.has(f.k)) continue                                        // not changed behind him
@@ -546,11 +574,11 @@ export function InputEditor() {
       /* a date he has TAPPED is his, even where the tap was on the day already saved (`datesPicked`, above) */
       const tapped = datesPicked && date
       if (byHim) {
-        if ((tapped || !followSame(f, draft, b)) && !followSame(f, draft, cur)) lost.add(date ? 'dates' : f.k)
+        if ((tapped || his(f)) && !followSame(f, draft, cur)) lost.add(date ? 'dates' : f.k)
         next = { ...next, ...fieldPart(f, cur) }; hit.delete(f.k); delete madeOver.current[f.k]
         continue
       }
-      if (!tapped && followSame(f, draft, b)) { next = { ...next, ...fieldPart(f, cur) }; delete madeOver.current[f.k] } // he has not touched it: theirs, silently
+      if (!tapped && !his(f)) { next = { ...next, ...fieldPart(f, cur) }; delete madeOver.current[f.k] } // he has not touched it: theirs, silently
       else if (!followSame(f, draft, cur)) {                                // changed both ways…
         if (!madeOver.current[f.k]) madeOver.current[f.k] = b
         /* …unless the record is BACK to what his change was made over (`madeOver`, above): nothing is in dispute */
@@ -559,7 +587,15 @@ export function InputEditor() {
       }
       else { hit.delete(f.k); delete madeOver.current[f.k] }               // both made the same change
     }
-    if (byHim && hadHis) undoNoteReplaced(replacedSays([...lost].filter(k => (k === 'dates' ? hadDates : shows(k, draft, ppl))), ppl.map(csOf), pplNow.map(csOf)))
+    /* …AND WHAT THE STEP TAKES OFF THE FORM WITH ITS KIND OR ITS PEOPLE: the Title of a leave made a meeting and undone went with
+       his words in it, unsaid, and the ✕ then asked about something nobody could see. His own Undo names it with the rest. */
+    for (const f of gone(next, pplNow)) {
+      if (byHim && his(f) && !followSame(f, draft, cur)) lost.add(f.k)
+      hit.delete(f.k); delete madeOver.current[f.k]
+    }
+    next = settled(next, pplNow, cur)
+    /* (`lost` too: a start tapped on the day already saved is his, and no value differs) */
+    if (byHim && (hadHis || lost.size)) undoNoteReplaced(replacedSays([...lost].filter(k => k !== 'dates' || hadDates), ppl.map(csOf), pplNow.map(csOf)))
     base.current = cur
     if (next !== draft) setDraft(next)
     const wasClash = new Set(clash)
@@ -659,6 +695,8 @@ export function InputEditor() {
      dispute about them. */
   const settlePerson = () => { setClash(c => c.filter(k => k !== 'person')); delete madeOver.current.person }
   const pick = (people: string[], sev: boolean) => {
+    /* ("Goes to" leaves the form with ALL AVAIL put in, and comes back as it is saved) */
+    if (draft) setDraft(turned(draft, people))
     setPpl(people); setSeveral(sev)
     if (clash.includes('person') && samePeople(people, basePpl.current)) settlePerson()
   }
@@ -1233,25 +1271,17 @@ export function InputEditor() {
                 : <label className="inped-k" htmlFor="inpEditType">Type</label>}
               <select id="inpEditType" aria-label="Type" value={draft.type}
                 onChange={e => {
-                  const t = e.target.value
-                  /* a type with no halves cannot keep a half label — it would
-                     read "(AM)" on a row the picker can no longer express.
-                     Switching TO SANS Availability seeds an empty payload for
-                     the picker below to fill; switching AWAY drops it — a
-                     record for a different type carrying a stale sans object
-                     would be dead weight nothing reads. */
-                  setDraft({
-                    ...draft, type: t, ...(hasHalf(t) ? {} : { half: '' }),
-                    sans: isSansAvail(t) ? (draft.sans || {}) : null,
-                    /* a typed title stays with a kind that takes one; a leave or a medical kind takes none, and a
-                       title left behind would come back if the kind were changed again ([INPUT-OWN-TITLE]) */
-                    ...(titledKind(t) ? {} : { title: null }),
-                    /* re-seed the All day default on a brand-new add only, so the
-                       board add agrees with the Inputs form (defaultAllday): a
-                       personal commitment opens timed, leave/medical/SANS all-day.
-                       An EDIT keeps whatever the saved record already carries. */
-                    ...(isNew ? { allday: defaultAllday(t) } : {}),
-                  })
+                  /* NOTHING IS BLANKED HERE. A typed title stays with a kind that takes one; a part the new kind has no box
+                     for is the record's from this press on (`turned`), so a title typed before a leave was picked never
+                     comes back ([INPUT-OWN-TITLE]), and the saved one is there again with its box. What a kind cannot
+                     hold the save leaves out by itself: a title, a "To", a half day (worked out from the hours), the
+                     Fly / OFT / AMT of a SANS offer. */
+                  const t = e.target.value, d = turned({ ...draft, type: t })
+                  /* re-seed the All day default on a brand-new add only, so the
+                     board add agrees with the Inputs form (defaultAllday): a
+                     personal commitment opens timed, leave/medical/SANS all-day.
+                     An EDIT keeps whatever the saved record already carries. */
+                  setDraft(isNew ? { ...d, allday: defaultAllday(t) } : d)
                 }}>{typeOptions(typeFilter)}</select>
             </div>}
           {/* THE INPUT'S OWN TITLE (owner D715, 9 Oct 26 — "select the type of input and it gives the user the option to
@@ -1687,7 +1717,7 @@ export function InputEditor() {
                   <button type="button" className="abtn" data-testid={'inped-clash-theirs-' + k}
                     onClick={() => {
                       if (ppls) { pick([...basePpl.current], basePpl.current.length > 1); return }
-                      setDraft({ ...draft, ...fieldPart(f, base.current) }); setClash(c => c.filter(x => x !== k)); delete madeOver.current[k]
+                      setDraft(turned({ ...draft, ...fieldPart(f, base.current) })); setClash(c => c.filter(x => x !== k)); delete madeOver.current[k]
                       /* dates taken back from the record are a FINISHED range again: the next tap is a new start, not
                          the end of a pick he has just given up (Astra's read of the date door, 9 Oct 26 - A4) */
                       if (k === 'start' || k === 'end') { setMidPick(false); if (!clash.some(x => x !== k && (x === 'start' || x === 'end'))) setDatesPicked(false) }
