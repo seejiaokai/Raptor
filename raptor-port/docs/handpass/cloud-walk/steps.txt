@@ -1,0 +1,1220 @@
+[G54a-p] version 26.5 webkit
+[G54b-d] version 159.0.8154.112 chrome
+[G54ch-d] version 159.0.8154.112 chrome
+[G54d-d] version 159.0.8154.112 chrome
+[G54a-d] version 159.0.8154.112 chrome
+[G54d-p] version 26.5 webkit
+[G54b-p] version 26.5 webkit
+[G54ch-p] version 26.5 webkit
+[G54a-p] PRESS not on top [data-testid="month-FEB"] absent
+[G54d-p] PRESS not on top [data-testid="month-FEB"] absent
+[G54b-p] PRESS not on top [data-testid="month-FEB"] absent
+[G54ch-p] PRESS not on top [data-testid="month-FEB"] absent
+!! TypeError: Cannot read properties of null (reading 'x')
+!! TypeError: Cannot read properties of null (reading 'x')
+!! TypeError: Cannot read properties of null (reading 'x')
+!! TypeError: Cannot read properties of null (reading 'x')
+[G54f-p] version 26.5 webkit
+[G54e-p] version 26.5 webkit
+[G54g-p] version 26.5 webkit
+[G54e-p] PRESS not on top [data-testid="month-FEB"] absent
+[G54f-p] PRESS not on top [data-testid="month-FEB"] absent
+!! TypeError: Cannot read properties of null (reading 'x')
+!! TypeError: Cannot read properties of null (reading 'x')
+[G54b-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54d-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54ch-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54a-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54b-d] W {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54d-d] W {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54b-d] b1 card {"open":true,"note":null,"amber":null,"card":"Discard what you typed?Selected daysDisc","words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54ch-d] W {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54a-d] W {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54d-d] d0 keys while the card stands {"open":true,"note":null,"amber":null,"card":"Discard what you typed?Selected daysDisc","words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54d-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54a-d] a1 card {"open":true,"note":null,"amber":null,"card":"Discard what you typed?Selected daysDisc","words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54b-d] b2 {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Escape again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54d-d] d1 double Keep editing {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54ch-d] c1 kept, first card {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54a-d] a2 after Discard {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54b-d] b3 {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Escape again to close without saving them.","amber":null,"card":"Discard what you typed?Selected daysDisc","words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54ch-d] h1 refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54a-d] a3 {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":"Discard what you typed?Selected daysDisc","words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54d-d] d2 double Discard {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54b-d] b4 {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54b-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54b-d] errors 0
+[G54e-d] version 159.0.8154.112 chrome
+[G54a-d] a4 {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54a-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54a-d] errors 0
+[G54f-d] version 159.0.8154.112 chrome
+[G54ch-d] h2 Keep editing between {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54d-d] d3 second round double Discard {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54d-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54d-d] errors 0
+[G54g-d] version 159.0.8154.112 chrome
+[G54ch-d] h3 Escape on the card {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54g-p] sign-in pressed again
+[G54ch-d] h4 press off the card {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54ch-d] h5 {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54ch-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54ch-d] errors 0
+[G54g-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54e-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54g-p] ids sel-cancel|✕ ~ sel-po-overseas|✓ Overseas Sqn ~ sel-po-delete|Delete ~ sel-po-sans|SANS ~ sel-po-date|Tue 10 Feb 26▾ ~ sel-po-confirm|Post out
+[G54f-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54g-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54e-d] W {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54f-d] f0 {"open":true,"note":null,"amber":null,"card":null,"words":"Trip","till":true,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54e-d] e1 refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54f-d] f1 {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Trip","till":true,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54g-d] ids sel-cancel|✕ ~ sel-po-overseas|✓ Overseas Sqn ~ sel-po-delete|Delete ~ sel-po-sans|SANS ~ sel-po-date|Tue 10 Feb 26▾ ~ sel-po-confirm|Post out
+[G54f-d] f2 {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54f-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54e-d] e2 {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":"Discard what you typed?Selected daysDisc","words":"Family trip two","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54e-d] e3 {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Family trip two" till:off files:A+B | 11 LL pending "Family trip two" till:off files:A+B
+[G54e-d] undo {"undoBtn":"on:Undo — a leave request’s remarks or documents","redoBtn":"off:Redo"}
+[G54e-d] e4 after one Undo {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Undid: a leave request’s remarks or documents"} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54e-d] undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — a leave request’s remarks or documents"}
+[G54e-d] e5 after Redo {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Redid: a leave request’s remarks or documents"} || 10 LL pending "Family trip two" till:off files:A+B | 11 LL pending "Family trip two" till:off files:A+B
+[G54e-d] e6 after reload 10 LL pending "Family trip two" till:off files:A+B | 11 LL pending "Family trip two" till:off files:A+B
+[G54e-d] errors 0
+[probe4-p] version 26.5 webkit
+[probe4-p] page viewsched
+[probe4-p] page leavewar
+[probe4-p] pid bane
+[probe4-p] boxes {"x":190.375,"y":406.375,"w":20.796875,"h":18.25} {"x":211.171875,"y":406.375,"w":20.65625,"h":18.25} top
+[probe4-p] pick true
+[G54g-d] version 159.0.8154.112 chrome
+[G54n-d] version 159.0.8154.112 chrome
+[G54a-p] version 26.5 webkit
+[G54b-p] version 26.5 webkit
+[G54n-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54g-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54a-p] sign-in pressed again
+[G54b-p] sign-in pressed again
+[G54n-d] f3 file alone over two empty days {"open":true,"note":null,"amber":null,"card":null,"words":"","till":true,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54n-d] f4 {"open":true,"note":null,"amber":null,"card":"Discard what you typed?Selected daysDisc","words":"","till":true,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54g-d] g1 two posting boxes changed {"open":true,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54g-d] g2 {"open":true,"note":null,"amber":null,"card":"Discard what you typed?Post out: RangerD","words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54n-d] f5 {"open":true,"note":null,"amber":null,"card":null,"words":"","till":true,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54n-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54g-d] g3 {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54g-d] g4 {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":"Discard what you typed?Selected daysDisc","words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54a-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54g-d] g4 after Discard {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54b-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54g-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54a-p] W {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54b-p] W {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54a-p] a1 card {"open":true,"note":null,"amber":null,"card":"Discard what you typed?Selected daysDisc","words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54b-p] b1 card {"open":true,"note":null,"amber":null,"card":"Discard what you typed?Selected daysDisc","words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54a-p] a2 after Discard {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54b-p] b2 {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Escape again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54a-p] a3 {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":"Discard what you typed?Selected daysDisc","words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54b-p] b3 {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Escape again to close without saving them.","amber":null,"card":"Discard what you typed?Selected daysDisc","words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54a-p] a4 {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54a-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54a-p] errors 0
+[G54ch-p] version 26.5 webkit
+[G54b-p] b4 {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54b-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54b-p] errors 0
+[G54d-p] version 26.5 webkit
+[G54ch-p] sign-in pressed again
+[G54d-p] sign-in pressed again
+[G54d-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54ch-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54d-p] W {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54ch-p] W {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54d-p] d0 keys while the card stands {"open":true,"note":null,"amber":null,"card":"Discard what you typed?Selected daysDisc","words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54d-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54ch-p] c1 kept, first card {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54d-p] d1 double Keep editing {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54ch-p] h1 refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54d-p] d2 double Discard {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54ch-p] h2 Keep editing between {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54d-p] d3 second round double Discard {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54d-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54d-p] errors 0
+[G54ch-p] h3 Escape on the card {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54ch-p] h4 press off the card {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54ch-p] h5 {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54ch-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54ch-p] errors 0
+[G54e-p] version 26.5 webkit
+[G54f-p] version 26.5 webkit
+[G54e-p] sign-in pressed again
+[G54f-p] sign-in pressed again
+[G54e-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54f-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54f-p] f0 {"open":true,"note":null,"amber":null,"card":null,"words":"Trip","till":true,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54e-p] W {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54f-p] f1 {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Trip","till":true,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54e-p] e1 refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54f-p] f2 {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54f-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54g-p] version 26.5 webkit
+[G54e-p] e2 {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":"Discard what you typed?Selected daysDisc","words":"Family trip two","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54e-p] e3 {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Family trip two" till:off files:A+B | 11 LL pending "Family trip two" till:off files:A+B
+[G54e-p] undo {"undoBtn":"on:Undo — a leave request’s remarks or documents","redoBtn":"off:Redo"}
+[G54e-p] e4 after one Undo {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Undid: a leave request’s remarks or documents"} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54e-p] undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — a leave request’s remarks or documents"}
+[G54e-p] e5 after Redo {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Redid: a leave request’s remarks or documents"} || 10 LL pending "Family trip two" till:off files:A+B | 11 LL pending "Family trip two" till:off files:A+B
+[G54e-p] e6 after reload 10 LL pending "Family trip two" till:off files:A+B | 11 LL pending "Family trip two" till:off files:A+B
+[G54e-p] errors 0
+[G54n-p] version 26.5 webkit
+[G54g-p] sign-in pressed again
+[G54g-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54n-p] sign-in pressed again
+[G54g-p] g1 two posting boxes changed {"open":true,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54g-p] g2 {"open":true,"note":null,"amber":null,"card":"Discard what you typed?Post out: RangerD","words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54n-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54g-p] g3 {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54g-p] g4 {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":"Discard what you typed?Selected daysDisc","words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54g-p] g4 after Discard {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54n-p] f3 file alone over two empty days {"open":true,"note":null,"amber":null,"card":null,"words":"","till":true,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54g-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G54n-p] f4 {"open":true,"note":null,"amber":null,"card":"Discard what you typed?Selected daysDisc","words":"","till":true,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54n-p] f5 {"open":true,"note":null,"amber":null,"card":null,"words":"","till":true,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G54n-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55ways-d] version 159.0.8154.112 chrome
+[G55rows-d] version 159.0.8154.112 chrome
+[G55men-d] version 159.0.8154.112 chrome
+[G55rows-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55men-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55ways-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55rows-d] count ids count-sets count-ip count-iwso count-opsp count-opsw count-sxo
+[G55rows-d] ids {"req":"req-p-2026-02-12","av":"avail-p-2026-02-12"}
+[G55rows-d] event first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows-d] event opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+!! TypeError: Cannot read properties of null (reading 'x')
+[G55men-d] own first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] own opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+[G55rows-d] event second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["EVENT 112 Feb 26Edit presets✕PresetsPHOff dayNo LeaveSCOther…NameOn gridThis dayA rangeSav"],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows-d] event opened ["event-sheet: EVENT 112 Feb 26Edit presets✕PresetsPHOff dayNo LeaveSCOther…NameOn gr"]
+[G55rows-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G55men-d] own second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["Ranger10–11 FebAuto-approve✕No manning row is amber or redLL · Placed Ranger · Mon 5 Jan, "],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] own opened ["bid-picker: Ranger10–11 FebAuto-approve✕No manning row is amber or redLL · Placed "]
+[G55men-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G55rows-d] event2 first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows-d] event2 opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+[G55men-d] empty first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] empty opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+[G55rows-d] event2 second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["EVENT 212 Feb 26Edit presets✕PresetsPHOff dayNo LeaveSCOther…NameOn gridThis dayA rangeSav"],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows-d] event2 opened ["event-sheet: EVENT 212 Feb 26Edit presets✕PresetsPHOff dayNo LeaveSCOther…NameOn gr"]
+[G55rows-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G55men-d] empty second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["CinchTue 10 FebAuto-approve✕No manning row turns amber or redtill 10 FebDocumentWhole dayA"],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] empty opened ["bid-picker: CinchTue 10 FebAuto-approve✕No manning row turns amber or redtill 10 F"]
+[G55men-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G55rows-d] req first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows-d] req opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+[G55men-d]   target [data-testid="head-2026-02-10"] covered:A
+[G55men-d] PRESS not on top [data-testid="head-2026-02-10"] covered:A
+[G55men-d] head first {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] head opened ["select-sheet: Ranger10–11 Feb · 2 daysAuto-approve✕No manning row is amber or redApp"]
+[G55rows-d] req second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows-d] req opened []
+[G55rows-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G55men-d]   target [data-testid="head-2026-02-10"] covered:[object SVGAnimatedString]
+[G55men-d] PRESS not on top [data-testid="head-2026-02-10"] covered:[object SVGAnimatedString]
+[G55men-d] head second {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] head opened ["select-sheet: Ranger10–11 Feb · 2 daysAuto-approve✕No manning row is amber or redApp"]
+[G55men-d] PRESS not on top [data-testid="month-FEB"] covered:[object SVGAnimatedString]
+[G55rows-d] avail first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows-d] avail opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+[G55rows-d] avail second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows-d] avail opened ["fly-working: Pilots Thu 12 FebRequired–Available27SANS committed to fly0Still neede"]
+[G55rows-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G55rows-d] xy X {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows-d] opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+[G55rows-d] xy Y {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["ReaperWed 11 FebAuto-approve✕No manning row turns amber or redtill 11 FebDocumentWhole day"],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows-d] opened ["bid-picker: ReaperWed 11 FebAuto-approve✕No manning row turns amber or redtill 11 "]
+[G55rows-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55rows-d] errors 0
+!! TimeoutError: locator.fill: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="sel-remarks"]')[22m
+[2m    - locator resolved to <textarea rows="1" maxlength="200" id="sel-remarks" autocomplete="off" aria-label="Remarks" placeholder="Remarks" data-testid="sel-remarks">Fa
+[G55ways-d] version 159.0.8154.112 chrome
+[G55men-d] version 159.0.8154.112 chrome
+[G55men-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55ways-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55men-d] own first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] own opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+!! TypeError: Cannot read properties of null (reading 'x')
+[G55men-d] own second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["Ranger10–11 FebAuto-approve✕No manning row is amber or redLL · Placed Ranger · Mon 5 Jan, "],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] own opened ["bid-picker: Ranger10–11 FebAuto-approve✕No manning row is amber or redLL · Placed "]
+[G55men-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G55men-d] empty first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] empty opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+[G55men-d] empty second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["CinchTue 10 FebAuto-approve✕No manning row turns amber or redtill 10 FebDocumentWhole dayA"],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] empty opened ["bid-picker: CinchTue 10 FebAuto-approve✕No manning row turns amber or redtill 10 F"]
+[G55men-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G55men-d]   target [data-testid="head-2026-02-10"] covered:A
+[G55men-d] PRESS not on top [data-testid="head-2026-02-10"] covered:A
+[G55men-d] head first {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] head opened ["select-sheet: Ranger10–11 Feb · 2 daysAuto-approve✕No manning row is amber or redApp"]
+[G55men-d]   target [data-testid="head-2026-02-10"] covered:[object SVGAnimatedString]
+[G55men-d] PRESS not on top [data-testid="head-2026-02-10"] covered:[object SVGAnimatedString]
+[G55men-d] head second {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] head opened ["select-sheet: Ranger10–11 Feb · 2 daysAuto-approve✕No manning row is amber or redApp"]
+[G55men-d] PRESS not on top [data-testid="month-FEB"] covered:[object SVGAnimatedString]
+!! TimeoutError: locator.fill: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="sel-remarks"]')[22m
+[2m    - locator resolved to <textarea rows="1" maxlength="200" id="sel-remarks" autocomplete="off" aria-label="Remarks" placeholder="Remarks" data-testid="sel-remarks">Fa
+[G55ways-d] version 159.0.8154.112 chrome
+[G55men-d] version 159.0.8154.112 chrome
+[G55plain-d] version 159.0.8154.112 chrome
+[G55plain-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55men-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55ways-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55men-d] own first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] own opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+[G55ways-d] the ✕ moved by 0 0
+[G55plain-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G55ways-d] gap about 279
+[G55ways-d] ✕ again at 0.3 s {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] own second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["Ranger10–11 FebAuto-approve✕No manning row is amber or redLL · Placed Ranger · Mon 5 Jan, "],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] own opened ["bid-picker: Ranger10–11 FebAuto-approve✕No manning row is amber or redLL · Placed "]
+[G55ways-d] ✕ again late {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55ways-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G55men-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G55plain-d] no window []
+[G55plain-d] plain req opened [] focus <input class="flyedit" data-testid="fly-edit-input" aria-label="Required P, Thu 12 Feb" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="3" type="text" value="" style="left: 762.23
+[G55men-d] empty first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] empty opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+[G55ways-d] ✕ again at 0.6 s {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55ways-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G55plain-d] plain avail opened ["fly-working: Pilots Thu 12 FebRequired–Available27SANS committed to fly0Still neede"] focus <body>
+    
+    <div id="root"><div id="shell"><div class="topbar has-undo"><button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button><span class="sqm-wrap">
+[G55men-d] empty second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["CinchTue 10 FebAuto-approve✕No manning row turns amber or redtill 10 FebDocumentWhole dayA"],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] empty opened ["bid-picker: CinchTue 10 FebAuto-approve✕No manning row turns amber or redtill 10 F"]
+[G55men-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G55plain-d] plain head opened ["win-lwday: ⠿Tue 10 Feb‹›✕Required P–Available P26.5Required W–Available W18Crew s"] focus <div class="floatwin lwday rests front" role="dialog" aria-modal="false" aria-label="Tue 10 Feb" tabindex="-1" data-testid="win-lwday" data-winid="lwday"><div class="win-bar"><span class="win-grip" ar
+[G55plain-d] errors 0
+[G55ways-d] Escape again at 0.3 s {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Escape again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] heading TUE10
+[G55ways-d] Escape again late {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55ways-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G55men-d] head first {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":["⠿Tue 10 Feb‹›✕Required P–Available P26.5Required W–Available W18Crew sets18IP15IWSO7OPSP11"],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] head opened ["win-lwday: ⠿Tue 10 Feb‹›✕Required P–Available P26.5Required W–Available W18Crew s","select-sheet: Ranger10–11 Feb · 2 daysAuto-approve✕No manning row is amber or redApp"]
+[G55men-d] head second {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":["⠿Tue 10 Feb‹›✕Required P–Available P26.5Required W–Available W18Crew sets18IP15IWSO7OPSP11"],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-d] head opened ["win-lwday: ⠿Tue 10 Feb‹›✕Required P–Available P26.5Required W–Available W18Crew s","select-sheet: Ranger10–11 Feb · 2 daysAuto-approve✕No manning row is amber or redApp"]
+[G55men-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G55ways-d] Escape held 1.6 s and more {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Escape again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55ways-d] Escape pressed again after the hold {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55ways-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G55men-d] other first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":true,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G55men-d] other opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+[G55men-d] other second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["Ranger12–13 FebAuto-approve✕No manning row is amber or redApproveRefuse⇄MoveDeletetill 13 "],"toast":null} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G55men-d] other opened ["bid-picker: Ranger12–13 FebAuto-approve✕No manning row is amber or redApproveRefus"]
+[G55men-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G55ways-d] mix ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55ways-d] mix Escape 1 {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Escape again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55ways-d] mix Escape 2 {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55ways-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55ways-d] errors 0
+[G55men-d] anvil first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":true,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G55men-d] anvil opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+[G55men-d] anvil second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["Anvil24–25 FebAuto-approve✕No manning row is amber or redLL · Placed Saber · Mon 5 Jan, 09"],"toast":null} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G55men-d] anvil opened ["bid-picker: Anvil24–25 FebAuto-approve✕No manning row is amber or redLL · Placed S"]
+[G55men-d] undo same as start: false {"undoBtn":"on:Undo — a leave request’s remarks or documents","redoBtn":"off:Redo"}
+[G55men-d] errors 0
+[G55rows-p] version 26.5 webkit
+[G55ways-p] version 26.5 webkit
+[G55men-p] version 26.5 webkit
+[G55rows-p] sign-in pressed again
+[G55ways-p] sign-in pressed again
+[G55men-p] sign-in pressed again
+[G55rows-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55rows-p] count ids 
+[G55rows-p] ids {"req":null,"av":null}
+[G55rows-p] event first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows-p] event opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+[G55ways-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55men-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55rows-p] event second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["EVENT 112 Feb 26Edit presets✕PresetsPHOff dayNo LeaveSCOther…NameOn gridThis dayA rangeSav"],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows-p] event opened ["event-sheet: EVENT 112 Feb 26Edit presets✕PresetsPHOff dayNo LeaveSCOther…NameOn gr"]
+[G55ways-p] the ✕ moved by 0 0
+[G55ways-p] gap about 276
+[G55ways-p] ✕ again at 0.3 s {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-p] own first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-p] own opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+[G55ways-p] ✕ again late {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows-p] event2 first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows-p] event2 opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+[G55men-p] own second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["Ranger10–11 FebAuto-approve✕No manning row is amber or redLL · Placed Ranger · Mon 5 Jan, "],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-p] own opened ["bid-picker: Ranger10–11 FebAuto-approve✕No manning row is amber or redLL · Placed "]
+[G55rows-p] event2 second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["EVENT 212 Feb 26Edit presets✕PresetsPHOff dayNo LeaveSCOther…NameOn gridThis dayA rangeSav"],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows-p] event2 opened ["event-sheet: EVENT 212 Feb 26Edit presets✕PresetsPHOff dayNo LeaveSCOther…NameOn gr"]
+[G55ways-p] ✕ again at 0.6 s {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-p] empty first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-p] empty opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+[G55rows-p] req not drawn null
+[G55rows-p] avail not drawn null
+[G55men-p] empty second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["CinchTue 10 FebAuto-approve✕No manning row turns amber or redtill 10 FebDocumentWhole dayA"],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-p] empty opened ["bid-picker: CinchTue 10 FebAuto-approve✕No manning row turns amber or redtill 10 F"]
+[G55rows-p] xy X {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows-p] opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+[G55ways-p] Escape again at 0.3 s {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Escape again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows-p] xy Y {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["ReaperWed 11 FebAuto-approve✕No manning row turns amber or redtill 11 FebDocumentWhole day"],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows-p] opened ["bid-picker: ReaperWed 11 FebAuto-approve✕No manning row turns amber or redtill 11 "]
+[G55rows-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55rows-p] errors 0
+[G55ways-p] Escape again late {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-p] heading TUE10
+[G55men-p] head first {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":["⠿Tue 10 Feb‹›✕Required P–Available P26.5Required W–Available W18Crew sets18IP15IWSO7OPSP11"],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-p] head opened ["win-lwday: ⠿Tue 10 Feb‹›✕Required P–Available P26.5Required W–Available W18Crew s","select-sheet: Ranger10–11 Feb · 2 daysAuto-approve✕No manning row is amber or redApp"]
+[G55men-p] head second {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":["⠿Tue 10 Feb‹›✕Required P–Available P26.5Required W–Available W18Crew sets18IP15IWSO7OPSP11"],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-p] head opened ["win-lwday: ⠿Tue 10 Feb‹›✕Required P–Available P26.5Required W–Available W18Crew s","select-sheet: Ranger10–11 Feb · 2 daysAuto-approve✕No manning row is amber or redApp"]
+[G55ways-p] Escape held 1.6 s and more {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Escape again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55ways-p] Escape pressed again after the hold {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55men-p] other first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":true,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G55men-p] other opened ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your changes here weren’t "]
+[G55men-p] other second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["Ranger12–13 FebAuto-approve✕No manning row is amber or redApproveRefuse⇄MoveDeletetill 13 "],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G55men-p] other opened ["bid-picker: Ranger12–13 FebAuto-approve✕No manning row is amber or redApproveRefus"]
+[G55ways-p] mix ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55ways-p] mix Escape 1 {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Press Escape again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55ways-p] mix Escape 2 {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55ways-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55ways-p] errors 0
+[G55men-p]   NOT PRESSED: target [data-testid="cell-shaft-2026-02-24"] covered:offscreen
+[G55men-p] anvil first {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":true,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G55men-p] anvil opened ["select-sheet: Ranger10–11 Feb · 2 daysAuto-approve✕No manning row is amber or redApp"]
+[G55men-p]   NOT PRESSED: target [data-testid="cell-shaft-2026-02-24"] covered:offscreen
+[G55men-p] anvil second {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":true,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G55men-p] anvil opened ["select-sheet: Ranger10–11 Feb · 2 daysAuto-approve✕No manning row is amber or redApp"]
+[G55men-p] undo same as start: false {"undoBtn":"on:Undo — a leave request’s remarks or documents","redoBtn":"off:Redo"}
+[G55men-p] errors 0
+[G56c4-d] version 159.0.8154.112 chrome
+[G56c5-d] version 159.0.8154.112 chrome
+[G56c2-d] version 159.0.8154.112 chrome
+[G56c1-d] version 159.0.8154.112 chrome
+[G56c3-d] version 159.0.8154.112 chrome
+[G56c5-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c4-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c1-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c2-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c3-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c1-d] till before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":true,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-d] am before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c3-d] del1 after one tap on Delete {"open":true,"note":null,"amber":"Delete 2 days for Ranger? Tap Delete again.","card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c3-d] del1 before ✕ {"open":true,"note":null,"amber":"Delete 2 days for Ranger? Tap Delete again.","card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c5-d] tab2min before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-d] till ✕ no. 1 after it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":true,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-d] am ✕ no. 1 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-d] RESULT am: closed after 1 more ✕ saved record unchanged
+[G56c2-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G56c3-d] del1 ✕ no. 1 after it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c5-d] tab2min ✕ no. 1 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c5-d] RESULT tab2min: closed after 1 more ✕ saved record unchanged
+[G56c5-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G56c4-d] Inputs and back {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c4-d] page leavewar
+[G56c4-d] inputsback before ✕ {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-d] till ✕ no. 2 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-d] RESULT till: closed after 2 more ✕ saved record unchanged
+[G56c1-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G56c3-d] del1 ✕ no. 2 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c3-d] RESULT del1: closed after 2 more ✕ saved record unchanged
+[G56c3-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G56c4-d] inputsback ✕ no. 1 after it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c4-d] inputsback ✕ no. 2 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c4-d] RESULT inputsback: closed after 2 more ✕ saved record unchanged
+[G56c4-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G56c2-d] auto before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-d] auto ✕ no. 1 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-d] RESULT auto: closed after 1 more ✕ saved record unchanged
+[G56c1-d] addfile before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕A.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G56c3-d] appr refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c3-d] appr before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c5-d] after the reload 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A viewsched
+[G56c5-d] reloaded {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-d] addfile ✕ no. 1 after it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕A.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c4-d] Approvals tab Approvals14
+[G56c4-d] PRESS not on top [data-w10="tab"] covered:offscreen
+[G56c3-d] appr ✕ no. 1 after it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c4-d] at Approvals {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-d] addfile ✕ no. 2 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-d] RESULT addfile: closed after 2 more ✕ saved record unchanged
+[G56c1-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G56c4-d] PRESS not on top [data-w10="tab"] covered:offscreen
+[G56c3-d] appr ✕ no. 2 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c3-d] RESULT appr: closed after 2 more ✕ saved record unchanged
+[G56c3-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G56c4-d] at Approvals, second press {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c4-d] PRESS not on top [data-w10="grid"] covered:offscreen
+[G56c4-d] Approvals and back {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-d] oil before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c4-d] apprback before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c5-d] window again after the reload {"open":true,"note":null,"amber":null,"card":null,"words":"Trip","till":true,"doc":"Document","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c5-d] undo same as start: false {"undoBtn":"off:Undo","redoBtn":"off:Redo"}
+[G56c5-d] errors 0
+[G56c2-d] oil ✕ no. 1 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-d] RESULT oil: closed after 1 more ✕ saved record unchanged
+[G56c2-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G56c4-d] apprback ✕ no. 1 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c4-d] RESULT apprback: closed after 1 more ✕ saved record unchanged
+[G56c4-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G56c1-d] offfile before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"Document","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c3-d] plain before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-d] offfile ✕ no. 1 after it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"Document","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c3-d] plain ✕ no. 1 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c3-d] RESULT plain: closed after 1 more ✕ saved record unchanged
+[G56c3-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G56c1-d] offfile ✕ no. 2 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-d] RESULT offfile: closed after 2 more ✕ saved record unchanged
+[G56c1-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G56c2-d] click before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c3-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c3-d] errors 0
+[G56c2-d] click ✕ no. 1 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-d] RESULT click: closed after 1 more ✕ saved record unchanged
+[G56c2-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G56c4-d] Inputs and back, bridge off, one ✕ {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G56c4-d] undo {"undoBtn":"on:Undo — a leave request’s remarks or documents","redoBtn":"off:Redo"}
+[G56c1-d] words before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip two","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c4-d] one Undo {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Undid: a leave request’s remarks or documents"} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c4-d] undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — a leave request’s remarks or documents"}
+[G56c4-d] Redo {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Redid: a leave request’s remarks or documents"} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G56c4-d] undo same as start: false {"undoBtn":"on:Undo — a leave request’s remarks or documents","redoBtn":"off:Redo"}
+[G56c4-d] errors 0
+[G56c1-d] words ✕ no. 1 after it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip two","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-d] viewer ["Ranger · Bid · Feb 10 → Feb 11✕Close"]
+[G56c1-d] words ✕ no. 2 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-d] RESULT words: closed after 2 more ✕ saved record unchanged
+[G56c1-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G56c2-d] viewer before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-d] viewer ✕ no. 1 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-d] RESULT viewer: closed after 1 more ✕ saved record unchanged
+[G56c2-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G56c1-d] back before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c2-d] errors 0
+[G56c1-d] back ✕ no. 1 after it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-d] back ✕ no. 2 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-d] RESULT back: closed after 2 more ✕ saved record unchanged
+[G56c1-d] PRESS not on top [data-testid="month-FEB"] covered:offscreen
+[G56c1-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c1-d] errors 0
+[G56c6-d] version 159.0.8154.112 chrome
+[G56c6-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c6-d] Approvals tab Approvals14
+[G56c6-d] scrolled to the top {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c6-d] at Approvals {"open":false,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c6-d] Approvals and back {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c6-d] apprback before ✕ {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c6-d] apprback ✕ no. 1 after it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c6-d] apprback ✕ no. 2 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c6-d] RESULT apprback: closed after 2 more ✕ saved record unchanged
+[G56c6-d] PRESS not on top [data-testid="month-FEB"] covered:k
+[G56c6-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c6-d] errors 0
+[G56c1-p] version 26.5 webkit
+[G56c2-p] version 26.5 webkit
+[G56c3-p] version 26.5 webkit
+[p5-d] version 159.0.8154.112 chrome
+[G56c3-p] sign-in pressed again
+[G56c1-p] sign-in pressed again
+[G56c2-p] sign-in pressed again
+[G56c3-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c1-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c2-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[p5-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[p5-d] burger|burger||Menu ~ sqnMenuBtn|sqm-btn||Squadron 142 — pick a squadron's schedule ~ undoBtn|abtn hbtn|Undo — placing and approving leave|Undo ~ redoBtn|abtn hbtn|Redo|Redo ~ fastSync|fastsync|Toggle 1-second sync (for publishing / meetings)| ~ notifyBell|bellbtn|Notifications|Notifications ~ insightBtn|abtn|Week insights| ~ logout|abtn ghost|| ~ roleBadge|abtn rolechip tgl admin|Switch to the member view| ~ |intab|The leave grid| ~ |intab|Leave waiting for a decision| ~ |intab|Everyone’s balances and grades| ~ |intab|OIL balances, credits and history| ~ |myleave|| ~ |lw-gear|Settings — counters, event rows, roster groups and the order of the grid|Settings
+[G56c3-p] del1 after one tap on Delete {"open":true,"note":null,"amber":"Delete 2 days for Ranger? Tap Delete again.","card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c3-p] del1 before ✕ {"open":true,"note":null,"amber":"Delete 2 days for Ranger? Tap Delete again.","card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-p] till before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":true,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-p] am before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c3-p] del1 ✕ no. 1 after it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[p5-d] sel-file-CSE,sel-file-OD,sel-file-ATCH,sel-file-OTH,sel-postout
+[G56c1-p] till ✕ no. 1 after it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":true,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-p] am ✕ no. 1 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-p] RESULT am: closed after 1 more ✕ saved record unchanged
+[G56c3-p] del1 ✕ no. 2 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c3-p] RESULT del1: closed after 2 more ✕ saved record unchanged
+[G56c1-p] till ✕ no. 2 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-p] RESULT till: closed after 2 more ✕ saved record unchanged
+[G56c2-p] auto before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c3-p] appr refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-p] auto ✕ no. 1 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-p] RESULT auto: closed after 1 more ✕ saved record unchanged
+[G56c3-p] appr before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-p] addfile before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕A.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c3-p] appr ✕ no. 1 after it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-p] addfile ✕ no. 1 after it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕A.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c3-p] appr ✕ no. 2 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c3-p] RESULT appr: closed after 2 more ✕ saved record unchanged
+[G56c1-p] addfile ✕ no. 2 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-p] RESULT addfile: closed after 2 more ✕ saved record unchanged
+[G56c2-p] oil before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-p] oil ✕ no. 1 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-p] RESULT oil: closed after 1 more ✕ saved record unchanged
+[G56c3-p] plain before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-p] offfile before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"Document","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c3-p] plain ✕ no. 1 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c3-p] RESULT plain: closed after 1 more ✕ saved record unchanged
+[G56c1-p] offfile ✕ no. 1 after it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"Document","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-p] click before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-p] offfile ✕ no. 2 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-p] RESULT offfile: closed after 2 more ✕ saved record unchanged
+[G56c3-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c3-p] errors 0
+[G56c2-p] click ✕ no. 1 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-p] RESULT click: closed after 1 more ✕ saved record unchanged
+[G56c1-p] words before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip two","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-p] words ✕ no. 1 after it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip two","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-p] viewer ["Ranger · Bid · Feb 10 → Feb 11✕Close"]
+[G56c2-p] viewer before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-p] words ✕ no. 2 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-p] RESULT words: closed after 2 more ✕ saved record unchanged
+[G56c2-p] viewer ✕ no. 1 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c2-p] RESULT viewer: closed after 1 more ✕ saved record unchanged
+[G56c2-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c2-p] errors 0
+[G56c1-p] back before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57appr-d] version 159.0.8154.112 chrome
+[G57cse-d] version 159.0.8154.112 chrome
+[G57pend-d] version 159.0.8154.112 chrome
+[G56c1-p] back ✕ no. 1 after it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-p] back ✕ no. 2 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c1-p] RESULT back: closed after 2 more ✕ saved record unchanged
+[G56c1-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c1-p] errors 0
+[G56c6-p] version 26.5 webkit
+[G56c4-p] version 26.5 webkit
+[G56c5-p] version 26.5 webkit
+[G57cse-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57pend-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57appr-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57cse-d] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57cse-d] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-LL","toast":false} box 453,844,129,29 -> 453,844,129,29 STILL
+[G57cse-d] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57cse-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57cse-d] told by the refusal []
+[G57cse-d] note after typing: stays
+[G57cse-d] note after Duration: stays
+[G57pend-d] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57pend-d] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-LL","toast":false} box 588,774,129,29 -> 588,774,129,29 STILL
+[G57pend-d] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57pend-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57pend-d] told by the refusal []
+[G57appr-d] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57appr-d] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-approve","toast":false} box 453,630,129,31 -> 453,630,129,31 STILL
+[G57appr-d] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57appr-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57appr-d] told by the refusal []
+[G57pend-d] note after typing: stays
+[G57cse-d] note after Auto-approve: stays
+[G57appr-d] note after typing: stays
+[G57pend-d] note after Duration: stays
+[G57appr-d] note after Duration: stays
+[G57cse-d] note after till: stays
+[G57pend-d] note after Auto-approve: stays
+[G57appr-d] note after Auto-approve: stays
+[G57pend-d] note after till: stays
+[G57appr-d] note after till: stays
+[G57cse-d] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G57cse-d] told by the good press ["{\"type\":\"lw.file\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:30.786Z\",\"items\":[{\"table\":\"Input\",\"key\":\"inputs/imk0gf06be4dzi3\",\"op\":\"put\"},{\"table\":\"Notice\",\"key\":\"notices/nmk0gf06u3urh\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gejwr1tut8\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec"]
+[G57cse-d] undo {"undoBtn":"on:Undo — filing a course, an overseas duty, an Other or an Attach","redoBtn":"off:Redo"}
+[G57cse-d] inputs ["{\"date\":\"Feb 10\",\"yr\":2026,\"type\":\"CSE\",\"remarks\":\"Family trip\",\"endDate\":\"Feb 11\",\"allday\":true,\"mod\":\"2026-01-05\",\"till\":false,\"docId\":\"doc-eaddeb9d-af5d-4802-968e-bb38ac8ac6ac\",\"acc\":\"u\",\"iid\":\"imk0gf06be4dzi3\",\"by\":\"stiff\",\"modBy\":\"stiff\",\"at\":1767574830755,\"modAt\":1767574830755,\"people\":[{\"p\":\"bane\",\"by\":\"stiff\",\"at\":176757"] awards []
+[G57pend-d] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 OL pending "Family trip" till:off files:B+A | 11 OL pending "Family trip" till:off files:B+A
+[G57pend-d] told by the good press ["{\"type\":\"lw.edit\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:31.675Z\",\"items\":[{\"table\":\"Notice\",\"key\":\"notices/nmk0gf0vo3yxk\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gf0vm56ugw\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gf0vm62qur\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\""]
+[G57pend-d] undo {"undoBtn":"on:Undo — Ranger’s leave","redoBtn":"off:Redo"}
+[G57pend-d] inputs [] awards []
+[G57appr-d] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || NONE
+[G57appr-d] told by the good press ["{\"type\":\"lw.decide\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:32.034Z\",\"items\":[{\"table\":\"Input\",\"key\":\"inputs/imk0gf144eerkgi\",\"op\":\"put\"},{\"table\":\"Notice\",\"key\":\"notices/nmk0gf1553dcj\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gek2h16bro\",\"op\":\"delete\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u14"]
+[G57appr-d] undo {"undoBtn":"on:Undo — a decision on a bid","redoBtn":"off:Redo"}
+[G57appr-d] inputs ["{\"date\":\"Feb 10\",\"yr\":2026,\"type\":\"LL\",\"remarks\":\"Family trip\",\"endDate\":\"Feb 11\",\"allday\":true,\"lw\":\"y2026\",\"mod\":\"2026-01-05\",\"till\":false,\"docId\":\"doc-1f84cea9-779f-466a-86c0-96bd3bfc0f8c\",\"docIds\":[\"doc-1f84cea9-779f-466a-86c0-96bd3bfc0f8c\",\"doc-f108ac4c-fbe3-4709-a0b5-f550caae4799\"],\"lwBy\":\"bane\",\"lwAt\":1767574809881,\"lwU\":"] awards []
+[G57cse-d] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — filing a course, an overseas duty, an Other or an Attach"} inputs 0
+[G57pend-d] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — Ranger’s leave"} inputs 0
+[G57appr-d] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — a decision on a bid"} inputs 0
+[G57cse-d] REDO as after the good press undo as before
+[G57pend-d] REDO as after the good press undo as before
+[G57appr-d] REDO as after the good press undo as before
+[G56c5-p] sign-in pressed again
+[G56c6-p] sign-in pressed again
+[G57cse-d] RELOAD kept
+[G56c4-p] sign-in pressed again
+[G57pend-d] RELOAD kept
+[G57appr-d] RELOAD kept
+[G57cse-d] Ranger's bell ["CSETue 10 FebYou were added · Sabernow"]
+[G57cse-d] errors 0
+[G57pend-d] Ranger's bell ["Your leaveTue 10 – Wed 11 FebLL bid changed to OL · Sabernow"]
+[G57pend-d] errors 0
+[G57appr-d] Ranger's bell ["Your leaveTue 10 – Wed 11 FebLL approved · Sabernow"]
+[G57appr-d] errors 0
+[G56c5-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c6-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c4-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57od-d] version 159.0.8154.112 chrome
+[G57atch-d] version 159.0.8154.112 chrome
+[G57auto-d] version 159.0.8154.112 chrome
+[G56c6-p] Approvals tab Approvals14
+[G56c6-p] scrolled to the top {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c5-p] tab2min before ✕ {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c6-p] at Approvals {"open":false,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c5-p] tab2min ✕ no. 1 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c5-p] RESULT tab2min: closed after 1 more ✕ saved record unchanged
+[G56c6-p] Approvals and back {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c6-p] apprback before ✕ {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c4-p] Inputs and back {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c4-p] page leavewar
+[G56c4-p] inputsback before ✕ {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c6-p] apprback ✕ no. 1 after it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c4-p] inputsback ✕ no. 1 after it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap ✕ again to close without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c6-p] apprback ✕ no. 2 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c6-p] RESULT apprback: closed after 2 more ✕ saved record unchanged
+[G56c4-p] inputsback ✕ no. 2 after it {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c4-p] RESULT inputsback: closed after 2 more ✕ saved record unchanged
+[G56c5-p] after the reload 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A viewsched
+[G56c5-p] reloaded {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c6-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c6-p] errors 0
+[G57od-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c5-p] window again after the reload {"open":true,"note":null,"amber":null,"card":null,"words":"Trip","till":true,"doc":"Document","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c5-p] undo same as start: false {"undoBtn":"off:Undo","redoBtn":"off:Redo"}
+[G56c5-p] errors 0
+[G57atch-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57auto-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c4-p] Inputs and back, bridge off, one ✕ {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G56c4-p] undo {"undoBtn":"on:Undo — a leave request’s remarks or documents","redoBtn":"off:Redo"}
+[G57od-d] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57od-d] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-LL","toast":false} box 588,844,129,29 -> 588,844,129,29 STILL
+[G57od-d] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57od-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57od-d] told by the refusal []
+[G57od-d] note after typing: stays
+[G56c4-p] one Undo {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Undid: a leave request’s remarks or documents"} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G56c4-p] undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — a leave request’s remarks or documents"}
+[G57od-d] note after Duration: stays
+[G57od-d] note after Auto-approve: stays
+[G57atch-d] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57atch-d] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-LL","toast":false} box 842,681,140,38 -> null (in a menu)
+[G57atch-d] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G56c4-p] Redo {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Redid: a leave request’s remarks or documents"} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G57atch-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G56c4-p] undo same as start: false {"undoBtn":"on:Undo — a leave request’s remarks or documents","redoBtn":"off:Redo"}
+[G56c4-p] errors 0
+[G57atch-d] told by the refusal []
+[G57auto-d] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57auto-d] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-LL","toast":false} box 588,774,129,29 -> 588,774,129,29 STILL
+[G57auto-d] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57auto-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57auto-d] told by the refusal []
+[G57atch-d] note after typing: stays
+[G57od-d] note after till: stays
+[G57auto-d] note after typing: stays
+[G57atch-d] note after Duration: stays
+[G57auto-d] note after Duration: stays
+[G57atch-d] note after Auto-approve: stays
+[G57auto-d] note after Auto-approve: stays
+[G57atch-d] note after till: stays
+[G57auto-d] note after till: stays
+[G57od-d] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G57od-d] told by the good press ["{\"type\":\"lw.file\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:33.457Z\",\"items\":[{\"table\":\"Input\",\"key\":\"inputs/imk0gf28psym595\",\"op\":\"put\"},{\"table\":\"Notice\",\"key\":\"notices/nmk0gf28z3vwn\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gels71m80i\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec"]
+[G57od-d] undo {"undoBtn":"on:Undo — filing a course, an overseas duty, an Other or an Attach","redoBtn":"off:Redo"}
+[G57od-d] inputs ["{\"date\":\"Feb 10\",\"yr\":2026,\"type\":\"OD\",\"remarks\":\"Family trip\",\"endDate\":\"Feb 11\",\"allday\":true,\"mod\":\"2026-01-05\",\"till\":false,\"docId\":\"doc-cfbdaec8-187a-4d3e-bd74-56a62ec7806e\",\"iid\":\"imk0gf28psym595\",\"by\":\"stiff\",\"modBy\":\"stiff\",\"at\":1767574833433,\"modAt\":1767574833433,\"people\":[{\"p\":\"bane\",\"by\":\"stiff\",\"at\":1767574833433}],\""] awards []
+[G57auto-d] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || NONE
+[G57auto-d] told by the good press ["{\"type\":\"lw.placeApproved\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:35.130Z\",\"items\":[{\"table\":\"Input\",\"key\":\"inputs/imk0gf3j3ecq8lx\",\"op\":\"put\"},{\"table\":\"Notice\",\"key\":\"notices/nmk0gf3jl3dlz\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gem5a196wc\",\"op\":\"delete\"},{\"table\":\"LeaveBid\",\"key\":\"leave"]
+[G57auto-d] undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57auto-d] inputs ["{\"date\":\"Feb 10\",\"yr\":2026,\"type\":\"OL\",\"remarks\":\"Family trip\",\"endDate\":\"Feb 11\",\"allday\":true,\"lw\":\"y2026\",\"mod\":\"2026-01-05\",\"till\":false,\"docId\":\"doc-258e852b-f4e1-471f-a881-7a5bf16648b9\",\"docIds\":[\"doc-258e852b-f4e1-471f-a881-7a5bf16648b9\",\"doc-2964b05d-8cc3-4036-8bd7-aa9ea89904ae\"],\"lwBy\":\"bane\",\"lwAt\":1767574812574,\"lwU\":"] awards []
+[G57od-d] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — filing a course, an overseas duty, an Other or an Attach"} inputs 0
+[G57atch-d] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G57atch-d] told by the good press ["{\"type\":\"lw.file\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:35.459Z\",\"items\":[{\"table\":\"Input\",\"key\":\"inputs/imk0gf3s6qegdpm\",\"op\":\"put\"},{\"table\":\"Notice\",\"key\":\"notices/nmk0gf3sk323l\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gelxw1wahh\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec"]
+[G57atch-d] undo {"undoBtn":"on:Undo — filing a course, an overseas duty, an Other or an Attach","redoBtn":"off:Redo"}
+[G57atch-d] inputs ["{\"date\":\"Feb 10\",\"yr\":2026,\"type\":\"Attach\",\"remarks\":\"Family trip\",\"endDate\":\"Feb 11\",\"allday\":true,\"mod\":\"2026-01-05\",\"till\":false,\"docId\":\"doc-52eb9ea8-de9c-408b-86ec-a467768c4ad1\",\"acc\":\"u\",\"iid\":\"imk0gf3s6qegdpm\",\"by\":\"stiff\",\"modBy\":\"stiff\",\"at\":1767574835430,\"modAt\":1767574835430,\"people\":[{\"p\":\"bane\",\"by\":\"stiff\",\"at\":176"] awards []
+[G57auto-d] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — placing and approving leave"} inputs 0
+[G57od-d] REDO as after the good press undo as before
+[G57atch-d] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — filing a course, an overseas duty, an Other or an Attach"} inputs 0
+[G57auto-d] REDO as after the good press undo as before
+[G57atch-d] REDO as after the good press undo as before
+[G57od-d] RELOAD kept
+[G57auto-d] RELOAD kept
+[G57atch-d] RELOAD kept
+[G57od-d] Ranger's bell ["ODTue 10 FebYou were added · Sabernow"]
+[G57od-d] errors 0
+[G57oth-d] version 159.0.8154.112 chrome
+[G57auto-d] Ranger's bell ["Your leaveTue 10 – Wed 11 FebOL added and approved · Sabernow"]
+[G57auto-d] errors 0
+[G57give-d] version 159.0.8154.112 chrome
+[G57atch-d] Ranger's bell ["AttachTue 10 FebYou were added · Sabernow"]
+[G57atch-d] errors 0
+[G57oth-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57give-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57oth-d] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57oth-d] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-LL","toast":false} box 842,719,140,38 -> null (in a menu)
+[G57oth-d] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57oth-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57oth-d] told by the refusal []
+[G57oth-d] note after typing: stays
+[G57oth-d] note after Duration: stays
+[G57give-d] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57give-d] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-oil-give","toast":false} box 767.1,842,84.9,31 -> 767.1,842,84.9,31 STILL
+[G57give-d] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57give-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57give-d] told by the refusal []
+[G57oth-d] note after Auto-approve: stays
+[G57give-d] note after typing: stays
+[G57give-d] note after Duration: stays
+[G57oth-d] note after till: stays
+[G57give-d] note after Auto-approve: stays
+[G57oth-d] PRESS not on top [data-testid="sel-file-OTH"] covered:bk-rest
+[G57give-d] note after till: stays
+[G57oth-d] good press {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57oth-d] told by the good press []
+[G57oth-d] undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57give-d] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 undefined  "" till:on files:- | 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B | 11 undefined  "" till:on files:-
+[G57give-d] told by the good press ["{\"type\":\"lw.award\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:26.114Z\",\"items\":[{\"table\":\"LeaveLedger\",\"key\":\"leavewar/u142@ledger:ol-mk0gewl75csat\",\"op\":\"put\"},{\"table\":\"LeaveLedger\",\"key\":\"leavewar/u142@ledger:ol-mk0gewl7686vr\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0geisd1ffaq\",\"op\":\"put\"},{"]
+[G57give-d] undo {"undoBtn":"on:Undo — Ranger’s leave","redoBtn":"off:Redo"}
+[G57give-d] inputs [] awards ["{\"id\":\"ol-mk0gewl75csat\",\"personId\":\"bane\",\"counter\":\"oil\",\"amount\":1,\"date\":\"2026-02-10\",\"reason\":\"Night duty\",\"approvedBy\":\"Saber\",\"enteredBy\":\"stiff\",\"enteredAt\":\"2026-01-05T01:00:26.107Z\"}","{\"id\":\"ol-mk0gewl7686vr\",\"personId\":\"bane\",\"counter\":\"oil\",\"amount\":1,\"date\":\"2026-02-11\",\"reason\":\"Night duty\",\"approvedBy\":\"Saber\",\"enteredBy\":\"stiff\",\"enteredAt\":\"2026-01-05T01:00:26.107Z\"}"]
+[G57oth-d] inputs [] awards []
+[G57give-d] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — Ranger’s leave"} inputs 0
+[G57oth-d] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — a leave request’s remarks or documents"} inputs 0
+[G57give-d] REDO as after the good press undo as before
+[G57oth-d] REDO as after the good press undo as before
+[G57give-d] RELOAD kept
+[G57oth-d] RELOAD kept
+[G57give-d] Ranger's bell []
+[G57give-d] errors 0
+[G57oth-d] Ranger's bell []
+[G57oth-d] errors 0
+[G57del-d] version 159.0.8154.112 chrome
+[G57refu-d] version 159.0.8154.112 chrome
+[G57move-d] version 159.0.8154.112 chrome
+[G57del-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57refu-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57move-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57refu-d] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57refu-d] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-approve","toast":false} box 588,630,129,31 -> 588,630,129,31 STILL
+[G57refu-d] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57refu-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57refu-d] told by the refusal []
+[G57refu-d] note after typing: stays
+[G57move-d] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57move-d] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-approve","toast":false} box 723,630,129,31 -> 723,630,129,31 STILL
+[G57move-d] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57move-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57move-d] told by the refusal []
+[G57refu-d] note after Duration: stays
+[G57move-d] note after typing: stays
+[G57del-d] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57del-d] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-delete","toast":false} box 858,616.3,129,44.8 -> 858,616.3,129,44.8 STILL
+[G57del-d] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57del-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57del-d] told by the refusal []
+[G57move-d] note after Duration: stays
+[G57del-d] note after typing: stays
+[G57refu-d] note after Auto-approve: stays
+[G57del-d] note after Duration: stays
+[G57move-d] note after Auto-approve: stays
+[G57refu-d] note after till: stays
+[G57del-d] note after Auto-approve: stays
+[G57move-d] note after till: stays
+[G57del-d] note after till: stays
+[G57refu-d] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL refused "Family trip" till:off files:A+B | 11 LL refused "Family trip" till:off files:A+B
+[G57refu-d] told by the good press ["{\"type\":\"lw.decide\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:26.615Z\",\"items\":[{\"table\":\"Notice\",\"key\":\"notices/nmk0gewz23svp\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gejcj1sci1\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gejcj2ctri\",\"op\":\"put\"},{\"table\":\"EditLog\",\"key"]
+[G57refu-d] undo {"undoBtn":"on:Undo — a decision on a bid","redoBtn":"off:Redo"}
+[G57refu-d] inputs [] awards []
+[G57move-d] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G57move-d] told by the good press ["{\"type\":\"lw.reqmeta\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:27.074Z\",\"items\":[{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gejau181wh\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gejau2p60s\",\"op\":\"put\"}]}"]
+[G57move-d] undo {"undoBtn":"on:Undo — a leave request’s remarks or documents","redoBtn":"off:Redo"}
+[G57move-d] banner Tap a day to move 2 entriesCancel
+[G57move-d] inputs [] awards []
+[G57refu-d] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — a decision on a bid"} inputs 0
+[G57del-d] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || NONE
+[G57del-d] told by the good press ["{\"type\":\"lw.edit\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:28.553Z\",\"items\":[{\"table\":\"Notice\",\"key\":\"notices/nmk0geygy3ww3\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gej1c11v8b\",\"op\":\"delete\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gej1c2wh0p\",\"op\":\"delete\"},{\"table\":\"EditLog\","]
+[G57del-d] undo {"undoBtn":"on:Undo — removing Ranger’s bid","redoBtn":"off:Redo"}
+[G57del-d] inputs [] awards []
+[G57move-d] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — a leave request’s remarks or documents"} inputs 0
+[G57refu-d] REDO as after the good press undo as before
+[G57del-d] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — removing Ranger’s bid"} inputs 0
+[G57move-d] REDO as after the good press undo as before
+[G57del-d] REDO as after the good press undo as before
+[G57refu-d] RELOAD kept
+[G57move-d] RELOAD kept
+[G57del-d] RELOAD kept
+[G57refu-d] Ranger's bell ["Your leaveTue 10 – Wed 11 FebLL refused · Sabernow"]
+[G57refu-d] errors 0
+[G57twelve-d] version 159.0.8154.112 chrome
+[G57move-d] Ranger's bell []
+[G57move-d] errors 0
+[G57thirteen-d] version 159.0.8154.112 chrome
+[G57del-d] Ranger's bell ["Your leaveTue 10 – Wed 11 FebLL bid deleted · Sabernow"]
+[G57del-d] errors 0
+[G57fourteen-d] version 159.0.8154.112 chrome
+[G57twelve-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57thirteen-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57fourteen-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57thirteen-d] 13b the Delete question (an amber line) {"open":true,"note":null,"amber":"Delete 2 days for Ranger? Tap Delete again.","card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57twelve-d] 12 Approve refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57twelve-d] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-approve","toast":false}
+[G57thirteen-d] 13b Approve refused over it {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57thirteen-d] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-approve","toast":false}
+[G57thirteen-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57thirteen-d] record 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A errors 0
+[G57fourteen-d] bid refused 10 LL refused "Family trip" till:off files:A+B | 11 LL refused "Family trip" till:off files:A+B
+[G57twelve-d] 12 then CSE refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57twelve-d] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-LL","toast":false}
+[G57fifteen-d] version 159.0.8154.112 chrome
+[G57twelve-d] 13 Days error {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57twelve-d] err Type how many days {"notes":0}
+[G57fourteen-d] 14 window over the refused bid {"open":true,"note":null,"amber":null,"card":null,"words":"","till":true,"doc":"Document","other":[],"toast":null} || 10 LL refused "Family trip" till:off files:A+B | 11 LL refused "Family trip" till:off files:A+B
+[G57fourteen-d] amber line at first Placing leave replaces all 2 days of Ranger's refused LL (10–11 Feb). Its remarks and Documents won't carry over.
+[G57twelve-d] 13 Refuse refused over the Days error {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57twelve-d] err null {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-approve","toast":false}
+[G57fourteen-d] 14 FCL refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":true,"doc":"Document","other":[],"toast":null} || 10 LL refused "Family trip" till:off files:A+B | 11 LL refused "Family trip" till:off files:A+B
+[G57fourteen-d] amber ["Placing leave replaces all 2 days of Ranger's refused LL (10–11 Feb). Its remarks and Documents won't carry over."] {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-LL","toast":false} record true
+[G57fourteen-d] undo same as start: true {"undoBtn":"on:Undo — a decision on a bid","redoBtn":"off:Redo"}
+[G57fourteen-d] record 10 LL refused "Family trip" till:off files:A+B | 11 LL refused "Family trip" till:off files:A+B errors 0
+[G57twelve-d] 13 Give refused after the Days error {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57twelve-d] err null {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-oil-give","toast":false}
+[G57twelve-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57twelve-d] record 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A errors 0
+[G57fifteen-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57fifteen-d] PRESS not on top [data-testid="discard-go"] absent
+[G57fifteen-d] who Piston, Ranger
+[G57fifteen-d] 15 CSE refused for two men {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved for anyone. Check with the people affected.","amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57fifteen-d] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-LL","toast":false}
+[G57fifteen-d] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57fifteen-d] 15 Approve refused for two men {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved for anyone. Check with the people affected.","amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57fifteen-d] record 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A errors 0
+[G57oth2-p] version 26.5 webkit
+[G57oth2-d] version 159.0.8154.112 chrome
+[G57oth2-p] sign-in pressed again
+[G57oth2-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57oth2-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57oth2-d] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57oth2-d] ATCH top {"x":842,"y":681,"w":140,"h":38}
+[G57oth2-d] OTH covered:bk-rest {"x":842,"y":719,"w":140,"h":38}
+[G57oth2-d] sel-postout top {"x":842,"y":757,"w":140,"h":38}
+[G57oth2-d] sel-postin top {"x":842,"y":795,"w":140,"h":38}
+[G57oth2-d] note box {"x":453,"y":724,"w":534,"h":44}
+[G57oth2-d] stack ["bk-rest","bk-words","sel-blocked","sel-file-OTH","sel-more-menu"]
+[G57oth2-d] PRESS not on top [data-testid="sel-file-OTH"] covered:bk-rest
+[G57oth2-d] Other pressed again {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57oth2-p] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57oth2-p] ATCH top {"x":232,"y":655,"w":140,"h":38}
+[G57oth2-p] OTH covered:bk-rest {"x":232,"y":693,"w":140,"h":38}
+[G57oth2-p] sel-postout top {"x":232,"y":731,"w":140,"h":38}
+[G57oth2-p] sel-postin top {"x":232,"y":769,"w":140,"h":38}
+[G57oth2-p] note box {"x":25,"y":698,"w":352,"h":44}
+[G57oth2-p] stack ["bk-rest","bk-words","sel-blocked","sel-file-OTH","sel-more-menu"]
+[G57oth2-p] PRESS not on top [data-testid="sel-file-OTH"] covered:bk-rest
+[G57oth2-p] Other pressed again {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57chgcse-d] version 159.0.8154.112 chrome
+[G57chgappr-d] version 159.0.8154.112 chrome
+[G55man-p] version 26.5 webkit
+[G55rows2-p] version 26.5 webkit
+[G57chgappr-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57chgcse-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55man-p] sign-in pressed again
+[G55rows2-p] sign-in pressed again
+[G57chgappr-d] refused Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.
+[G57chgappr-d] log lines after the refusal 0
+[G57chgcse-d] refused Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.
+[G57chgcse-d] log lines after the refusal 0
+[G57chgappr-d] log lines after the good press ["{\"t\":1767574824983,\"who\":\"Saber\",\"pid\":\"stiff\",\"di\":null,\"date\":\"2026-02-10\",\"key\":\"\",\"lbl\":\"Ranger · LL approved on the Leave War · 10 Feb–11 Feb\",\"from\":\"\",\"to\":\"\",\"end\":\"2026-02-11\",\"iid\":\"imk0gevp8ek4j3w\",\"itype\":\"LL\",\"sect\":\"abs\",\"sub\":\"bane\",\"u\":\"u142\",\"lineId\":\"mk0gekt58wlq.000002\",\"step\":\"mk0gekt58wlq.s1\"}"]
+[G57chgcse-d] log lines after the good press ["{\"t\":1767574825589,\"who\":\"Saber\",\"pid\":\"stiff\",\"di\":null,\"date\":\"2026-02-10\",\"key\":\"\",\"lbl\":\"Ranger · CSE added · 10 Feb–11 Feb (under Unavailable)\",\"from\":\"\",\"to\":\"\",\"end\":\"2026-02-11\",\"iid\":\"imk0gew5xz47s82\",\"itype\":\"CSE\",\"sect\":\"abs\",\"sub\":\"bane\",\"u\":\"u142\",\"lineId\":\"mk0gel4k42l6.000002\",\"step\":\"mk0gel4k42l6.s1\"}"]
+[G57chgappr-d] clock histBtn|Changes — every change this week, and who made it|Changes
+[G57chgcse-d] clock histBtn|Changes — every change this week, and who made it|Changes
+[G55man-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57chgappr-d] Changes []
+[G57chgcse-d] Changes []
+[G55rows2-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55man-p] top top
+[G55rows2-p] req-p-2026-02-12 top {"x":234.125,"y":225.890625,"w":20.796875,"h":17.59375}
+[G55man-p] another man first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55man-p] ["select-sheet: Blocked: the entries for 10–11 Feb changed. Your c"]
+[G55rows2-p] req-p-2026-02-12 first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55man-p] another man second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["Anvil12–13 FebAuto-approve✕No manning row is amber or redLL · Placed Saber · Mon 5 Jan, 09"],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55man-p] ["bid-picker: Anvil12–13 FebAuto-approve✕No manning row is amber"]
+[G55rows2-p] req-p-2026-02-12 second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows2-p] []
+[G55rows2-p] avail-p-2026-02-12 top {"x":234.125,"y":261.078125,"w":20.796875,"h":17.59375}
+[G55rows2-p] avail-p-2026-02-12 first {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows2-p] avail-p-2026-02-12 second {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55rows2-p] ["fly-working: Pilots Thu 12 FebRequired–Available27SANS committe"]
+[G57logcse-d] version 159.0.8154.112 chrome
+[G57logmove-d] version 159.0.8154.112 chrome
+[G57logx-d] version 159.0.8154.112 chrome
+[G57logx-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57logmove-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57logcse-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57logx-d] keys changed ["leavewar/u142@rec:y2026:rmk0gej681b8g4","leavewar/u142@rec:y2026:rmk0gej692njht","changes/cmk0geqlllufzym-1"]
+[G57logx-d] words told [] record 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G57logrefu-d] version 159.0.8154.112 chrome
+[G57logmove-d] keys changed ["changes/cmk0gequv7wb3kp-1","leavewar/u142@rec:y2026:rmk0gejc6171nl","leavewar/u142@rec:y2026:rmk0gejc724e26"]
+[G57logmove-d] words told [] record 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G57loggive-d] version 159.0.8154.112 chrome
+[G57logcse-d] keys changed ["leavewar/u142@rec:y2026:rmk0gejez2nufa","notices/nmk0geuxi2zzj","leavewar/u142@rec:y2026:rmk0gejez1a0c8","changes/cmk0gerbvfsagca-1","inputs/imk0geux75rwaoj","settings/elog:mk0gekod3a38.000002"]
+[G57logcse-d] words told ["Ranger · CSE added · 10 Feb–11 Feb (under Unavailable) |  -> "] record 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G57logol-d] version 159.0.8154.112 chrome
+[G57logrefu-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57logol-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57loggive-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57logrefu-d] keys changed ["settings/elog:mk0gek0d78rp.000003","notices/nmk0getna2ure","leavewar/u142@rec:y2026:rmk0geiw31d8ek","changes/cmk0geq2tkdpsxj-1","leavewar/u142@rec:y2026:rmk0geiw32yao2","settings/elog:mk0gek0d78rp.000002"]
+[G57logrefu-d] words told ["Leave War · Ranger · LL 11 Feb: refused |  -> ","Leave War · Ranger · LL 10 Feb: refused |  -> "] record 10 LL refused "Family trip" till:off files:A+B | 11 LL refused "Family trip" till:off files:A+B
+[G57logol-d] keys changed ["leavewar/u142@rec:y2026:rmk0get504inuy","settings/elog:mk0gejvtgb23.000003","changes/cmk0gepi49gmjfj-1","notices/nmk0get5326g2","leavewar/u142@rec:y2026:rmk0get503okrj","settings/elog:mk0gejvtgb23.000002"]
+[G57logol-d] words told ["Leave War · Ranger · OL 11 Feb: kind changed | LL -> OL","Leave War · Ranger · OL 10 Feb: kind changed | LL -> OL"] record 10 OL pending "Family trip" till:off files:B+A | 11 OL pending "Family trip" till:off files:B+A
+[G57loggive-d] keys changed ["leavewar/u142@rec:y2026:rmk0geiq72q4ph","changes/cmk0geq2dj12wxz-1","settings/elog:mk0gejxfufjj.000003","leavewar/u142@rec:y2026:rmk0geiq71z2gv","leavewar/u142@ledger:ol-mk0geu7a4qqvg","settings/elog:mk0gejxfufjj.000002","leavewar/u142@ledger:ol-mk0geu7a32et5"]
+[G57loggive-d] words told ["Leave War · Ranger · FO 11 Feb: OIL award given · 1 day |  -> ","Leave War · Ranger · FO 10 Feb: OIL award given · 1 day |  -> "] record 10 LL pending "Family trip" till:off files:A+B | 10 undefined  "" till:on files:- | 11 LL pending "Family trip" till:off files:A+B | 11 undefined  "" till:on files:-
+[G57linemove-d] version 159.0.8154.112 chrome
+[G57linecse-d] version 159.0.8154.112 chrome
+[G57linex-d] version 159.0.8154.112 chrome
+[G57pend-p] version 26.5 webkit
+[G57refu-p] version 26.5 webkit
+[G57give-p] version 26.5 webkit
+[G57cse-p] version 26.5 webkit
+[G57auto-p] version 26.5 webkit
+[G57appr-p] version 26.5 webkit
+[G57linecse-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57linex-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57linemove-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57linecse-d] record 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G57linex-d] record 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G57linecse-d] calendar |Jump to a date
+[G57linemove-d] record 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G57linex-d] calendar |Jump to a date
+[G57linemove-d] calendar |Jump to a date
+[G57linecse-d] Changes reads Tue · Input · Ranger · CSE Saber · 5/1 09:00 CSE added · 10 Feb–11 Feb (under Unavailable)
+!! Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'innerText')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:179)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+!! Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'innerText')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:179)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+[G57auto-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57appr-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57pend-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57cse-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57give-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57refu-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57auto-p] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57auto-p] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-LL","toast":false} box 114.5,748,83.5,29 -> 114.5,748,83.5,29 STILL
+[G57auto-p] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57auto-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57auto-p] told by the refusal []
+[G57refu-p] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57refu-p] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-approve","toast":false} box 114.5,604,83.5,31 -> 114.5,604,83.5,31 STILL
+[G57refu-p] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57refu-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57refu-p] told by the refusal []
+[G57appr-p] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57appr-p] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-approve","toast":false} box 25,604,83.5,31 -> 25,604,83.5,31 STILL
+[G57appr-p] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57appr-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57appr-p] told by the refusal []
+[G57auto-p] note after typing: stays
+[G57refu-p] note after typing: stays
+[G57cse-p] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57cse-p] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-LL","toast":false} box 25,818,83.5,29 -> 25,818,83.5,29 STILL
+[G57cse-p] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57cse-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57cse-p] told by the refusal []
+[G57pend-p] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57pend-p] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-LL","toast":false} box 114.5,748,83.5,29 -> 114.5,748,83.5,29 STILL
+[G57pend-p] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57pend-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57pend-p] told by the refusal []
+[G57appr-p] note after typing: stays
+[G57auto-p] note after Duration: stays
+[G57refu-p] note after Duration: stays
+[G57cse-p] note after typing: stays
+[G57give-p] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57give-p] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-oil-pick-ho","toast":false} box 25,816,84.9,31 -> 25,816,84.9,31 STILL
+[G57give-p] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57pend-p] note after typing: stays
+[G57give-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57give-p] told by the refusal []
+[G57appr-p] note after Duration: stays
+[G57cse-p] note after Duration: stays
+[G57give-p] note after typing: stays
+[G57pend-p] note after Duration: stays
+[G57auto-p] note after Auto-approve: stays
+[G57refu-p] note after Auto-approve: stays
+[G57give-p] note after Duration: stays
+[G57appr-p] note after Auto-approve: stays
+[G57cse-p] note after Auto-approve: stays
+[G57pend-p] note after Auto-approve: stays
+[G57auto-p] note after till: stays
+[G57refu-p] note after till: stays
+[G57give-p] note after Auto-approve: stays
+[G57appr-p] note after till: stays
+[G57cse-p] note after till: stays
+[G57pend-p] note after till: stays
+[G57give-p] note after till: stays
+[G57auto-p] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || NONE
+[G57auto-p] told by the good press ["{\"type\":\"lw.placeApproved\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:57.872Z\",\"items\":[{\"table\":\"Input\",\"key\":\"inputs/imk0gfl25s7uvrk\",\"op\":\"put\"},{\"table\":\"Notice\",\"key\":\"notices/nmk0gfl2v3qt9\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0getke1lyi6\",\"op\":\"delete\"},{\"table\":\"LeaveBid\",\"key\":\"leave"]
+[G57refu-p] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL refused "Family trip" till:off files:A+B | 11 LL refused "Family trip" till:off files:A+B
+[G57refu-p] told by the good press ["{\"type\":\"lw.decide\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:57.910Z\",\"items\":[{\"table\":\"Notice\",\"key\":\"notices/nmk0gfl4632kc\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0geu1s1c81k\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0geu1t2lu5s\",\"op\":\"put\"},{\"table\":\"EditLog\",\"key"]
+[G57auto-p] undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57refu-p] undo {"undoBtn":"on:Undo — a decision on a bid","redoBtn":"off:Redo"}
+[G57refu-p] inputs [] awards []
+[G57auto-p] inputs ["{\"date\":\"Feb 10\",\"yr\":2026,\"type\":\"OL\",\"remarks\":\"Family trip\",\"endDate\":\"Feb 11\",\"allday\":true,\"lw\":\"y2026\",\"mod\":\"2026-01-05\",\"till\":false,\"docId\":\"doc-68f44d2f-47c4-4e78-90f0-cf740d086600\",\"docIds\":[\"doc-68f44d2f-47c4-4e78-90f0-cf740d086600\",\"doc-cae0e6ef-da96-4b71-af1a-444890a2df13\"],\"lwBy\":\"bane\",\"lwAt\":1767574822190,\"lwU\":"] awards []
+[G57appr-p] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || NONE
+[G57appr-p] told by the good press ["{\"type\":\"lw.decide\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:58.266Z\",\"items\":[{\"table\":\"Input\",\"key\":\"inputs/imk0gflbjijkuor\",\"op\":\"put\"},{\"table\":\"Notice\",\"key\":\"notices/nmk0gfld53s0l\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gesyf1jrsy\",\"op\":\"delete\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u14"]
+[G57appr-p] undo {"undoBtn":"on:Undo — a decision on a bid","redoBtn":"off:Redo"}
+[G57appr-p] inputs ["{\"date\":\"Feb 10\",\"yr\":2026,\"type\":\"LL\",\"remarks\":\"Family trip\",\"endDate\":\"Feb 11\",\"allday\":true,\"lw\":\"y2026\",\"mod\":\"2026-01-05\",\"till\":false,\"docId\":\"doc-5161a75c-844c-4138-846f-911e522feec4\",\"docIds\":[\"doc-5161a75c-844c-4138-846f-911e522feec4\",\"doc-339cfd86-989a-4e58-a2ad-534df1986bce\"],\"lwBy\":\"bane\",\"lwAt\":1767574821399,\"lwU\":"] awards []
+[G57give-p] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 undefined  "" till:on files:- | 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B | 11 undefined  "" till:on files:-
+[G57give-p] told by the good press ["{\"type\":\"lw.award\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:58.965Z\",\"items\":[{\"table\":\"LeaveLedger\",\"key\":\"leavewar/u142@ledger:ol-mk0gflxc5zcgf\",\"op\":\"put\"},{\"table\":\"LeaveLedger\",\"key\":\"leavewar/u142@ledger:ol-mk0gflxc67rtg\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0geuje1kw7u\",\"op\":\"put\"},{"]
+[G57give-p] undo {"undoBtn":"on:Undo — Ranger’s leave","redoBtn":"off:Redo"}
+[G57give-p] inputs [] awards ["{\"id\":\"ol-mk0gflxc5zcgf\",\"personId\":\"bane\",\"counter\":\"oil\",\"amount\":1,\"date\":\"2026-02-10\",\"reason\":\"Night duty\",\"approvedBy\":\"Saber\",\"enteredBy\":\"stiff\",\"enteredAt\":\"2026-01-05T01:00:58.944Z\"}","{\"id\":\"ol-mk0gflxc67rtg\",\"personId\":\"bane\",\"counter\":\"oil\",\"amount\":1,\"date\":\"2026-02-11\",\"reason\":\"Night duty\",\"approvedBy\":\"Saber\",\"enteredBy\":\"stiff\",\"enteredAt\":\"2026-01-05T01:00:58.944Z\"}"]
+[G57cse-p] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G57cse-p] told by the good press ["{\"type\":\"lw.file\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:58.634Z\",\"items\":[{\"table\":\"Input\",\"key\":\"inputs/imk0gflmskehfv7\",\"op\":\"put\"},{\"table\":\"Notice\",\"key\":\"notices/nmk0gflo73na8\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gesw81nkhl\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec"]
+[G57cse-p] undo {"undoBtn":"on:Undo — filing a course, an overseas duty, an Other or an Attach","redoBtn":"off:Redo"}
+[G57cse-p] inputs ["{\"date\":\"Feb 10\",\"yr\":2026,\"type\":\"CSE\",\"remarks\":\"Family trip\",\"endDate\":\"Feb 11\",\"allday\":true,\"mod\":\"2026-01-05\",\"till\":false,\"docId\":\"doc-11d3284b-0868-45f6-8517-71f06b867dee\",\"acc\":\"u\",\"iid\":\"imk0gflmskehfv7\",\"by\":\"stiff\",\"modBy\":\"stiff\",\"at\":1767574858564,\"modAt\":1767574858564,\"people\":[{\"p\":\"bane\",\"by\":\"stiff\",\"at\":176757"] awards []
+[G57pend-p] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 OL pending "Family trip" till:off files:B+A | 11 OL pending "Family trip" till:off files:B+A
+[G57pend-p] told by the good press ["{\"type\":\"lw.edit\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:58.954Z\",\"items\":[{\"table\":\"Notice\",\"key\":\"notices/nmk0gflx03vbh\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gflwt5dxuh\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gflwt6pen2\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\""]
+[G57pend-p] undo {"undoBtn":"on:Undo — Ranger’s leave","redoBtn":"off:Redo"}
+[G57pend-p] inputs [] awards []
+[G57refu-p] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — a decision on a bid"} inputs 0
+[G57auto-p] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — placing and approving leave"} inputs 0
+[G57give-p] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — Ranger’s leave"} inputs 0
+[G57appr-p] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — a decision on a bid"} inputs 0
+[G57cse-p] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — filing a course, an overseas duty, an Other or an Attach"} inputs 0
+[G57pend-p] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — Ranger’s leave"} inputs 0
+[G57refu-p] REDO as after the good press undo as before
+[G57refu-p] errors 0
+[G57auto-p] REDO as after the good press undo as before
+[G57auto-p] errors 0
+[G57move-p] version 26.5 webkit
+[G57od-p] version 26.5 webkit
+[G57give-p] REDO as after the good press undo as before
+[G57give-p] errors 0
+[G57cse-p] REDO as after the good press undo as before
+[G57cse-p] errors 0
+[G57appr-p] REDO as after the good press undo as before
+[G57appr-p] errors 0
+[G57pend-p] REDO as after the good press undo as before
+[G57pend-p] errors 0
+[G57del-p] version 26.5 webkit
+[G57atch-p] version 26.5 webkit
+[G57twelve-p] version 26.5 webkit
+[G57fifteen-p] version 26.5 webkit
+[G57ctl-d] version 159.0.8154.112 chrome
+[G57move-p] sign-in pressed again
+[G57atch-p] sign-in pressed again
+[G57del-p] sign-in pressed again
+[G57twelve-p] sign-in pressed again
+[G57fifteen-p] sign-in pressed again
+[G57od-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57od-p] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57od-p] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-LL","toast":false} box 114.5,818,83.5,29 -> 114.5,818,83.5,29 STILL
+[G57od-p] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57od-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57od-p] told by the refusal []
+[G57od-p] note after typing: stays
+[G57od-p] note after Duration: stays
+[G57ctl-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57move-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57atch-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57od-p] note after Auto-approve: stays
+[G57od-p] note after till: stays
+[G57fifteen-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57twelve-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57del-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57od-p] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G57od-p] told by the good press ["{\"type\":\"lw.file\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:45.857Z\",\"items\":[{\"table\":\"Input\",\"key\":\"inputs/imk0gfbqqo7vpd0\",\"op\":\"put\"},{\"table\":\"Notice\",\"key\":\"notices/nmk0gfbrz3qlu\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gepfu19ojv\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec"]
+[G57od-p] undo {"undoBtn":"on:Undo — filing a course, an overseas duty, an Other or an Attach","redoBtn":"off:Redo"}
+[G57od-p] inputs ["{\"date\":\"Feb 10\",\"yr\":2026,\"type\":\"OD\",\"remarks\":\"Family trip\",\"endDate\":\"Feb 11\",\"allday\":true,\"mod\":\"2026-01-05\",\"till\":false,\"docId\":\"doc-32b35e65-2055-45c8-9881-2acd9fd62bd5\",\"iid\":\"imk0gfbqqo7vpd0\",\"by\":\"stiff\",\"modBy\":\"stiff\",\"at\":1767574845746,\"modAt\":1767574845746,\"people\":[{\"p\":\"bane\",\"by\":\"stiff\",\"at\":1767574845746}],\""] awards []
+[G57fifteen-p] PRESS not on top [data-testid="discard-go"] absent
+[G57ctl-d] one-day window, B added; new lines [] 10 LL pending "Trip" till:on files:A+B | 11 LL pending "Trip" till:on files:A+B
+[G57move-p] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57move-p] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-approve","toast":false} box 204,604,83.5,31 -> 204,604,83.5,31 STILL
+[G57move-p] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57move-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57move-p] told by the refusal []
+[G57move-p] note after typing: stays
+[G57atch-p] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57atch-p] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-LL","toast":false} box 232,655,140,38 -> null (in a menu)
+[G57atch-p] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57atch-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57atch-p] told by the refusal []
+[G57move-p] note after Duration: stays
+[G57atch-p] note after typing: stays
+[G57od-p] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — filing a course, an overseas duty, an Other or an Attach"} inputs 0
+[G57atch-p] note after Duration: stays
+[G57fifteen-p] who Piston, Ranger
+[G57move-p] note after Auto-approve: stays
+[G57atch-p] note after Auto-approve: stays
+[G57twelve-p] 12 Approve refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57twelve-p] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-approve","toast":false}
+[G57move-p] note after till: stays
+[G57atch-p] note after till: stays
+[G57fifteen-p] 15 CSE refused for two men {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved for anyone. Check with the people affected.","amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57od-p] REDO as after the good press undo as before
+[G57od-p] errors 0
+[G57fifteen-p] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-LL","toast":false}
+[G57fifteen-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57fourteen-p] version 26.5 webkit
+[G57twelve-p] 12 then CSE refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57del-p] refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57twelve-p] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-LL","toast":false}
+[G57del-p] note {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-approve","toast":false} box 293.5,590.3,83.5,44.7 -> 293.5,590.3,83.5,44.7 STILL
+[G57del-p] dot fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) -> fastsync|Toggle 1-second sync (for publishing / meetings)|rgb(138, 150, 163) record unchanged
+[G57del-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57del-p] told by the refusal []
+[G57del-p] note after typing: stays
+[G57del-p] note after Duration: stays
+[G57fifteen-p] 15 Approve refused for two men {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved for anyone. Check with the people affected.","amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57fifteen-p] record 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A errors 0
+[G57move-p] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G57move-p] told by the good press ["{\"type\":\"lw.reqmeta\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:54.253Z\",\"items\":[{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0geon21jqco\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0geona2xh1h\",\"op\":\"put\"}]}"]
+[G57move-p] undo {"undoBtn":"on:Undo — a leave request’s remarks or documents","redoBtn":"off:Redo"}
+[G57move-p] banner Tap a day to move 2 entriesCancel
+[G57del-p] note after Auto-approve: stays
+[G57move-p] inputs [] awards []
+[G57atch-p] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || 10 LL pending "Family trip" till:off files:A+B | 11 LL pending "Family trip" till:off files:A+B
+[G57atch-p] told by the good press ["{\"type\":\"lw.file\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:53.548Z\",\"items\":[{\"table\":\"Input\",\"key\":\"inputs/imk0gfhptwlmdo7\",\"op\":\"put\"},{\"table\":\"Notice\",\"key\":\"notices/nmk0gfhqh3w0y\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0geozf1v5db\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec"]
+[G57atch-p] undo {"undoBtn":"on:Undo — filing a course, an overseas duty, an Other or an Attach","redoBtn":"off:Redo"}
+[G57atch-p] inputs ["{\"date\":\"Feb 10\",\"yr\":2026,\"type\":\"Attach\",\"remarks\":\"Family trip\",\"endDate\":\"Feb 11\",\"allday\":true,\"mod\":\"2026-01-05\",\"till\":false,\"docId\":\"doc-e51b352f-4bba-4da6-a5ca-c6f06802ee02\",\"acc\":\"u\",\"iid\":\"imk0gfhptwlmdo7\",\"by\":\"stiff\",\"modBy\":\"stiff\",\"at\":1767574853489,\"modAt\":1767574853489,\"people\":[{\"p\":\"bane\",\"by\":\"stiff\",\"at\":176"] awards []
+[G57del-p] note after till: stays
+[G57twelve-p] 13 Days error {"open":true,"note":null,"amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57twelve-p] err Type how many days {"notes":0}
+[G57move-p] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — a leave request’s remarks or documents"} inputs 0
+[G57atch-p] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — filing a course, an overseas duty, an Other or an Attach"} inputs 0
+[G57twelve-p] 13 Refuse refused over the Days error {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57twelve-p] err null {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-approve","toast":false}
+[G57move-p] REDO as after the good press undo as before
+[G57move-p] errors 0
+[G57del-p] good press {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":[],"toast":null} || NONE
+[G57del-p] told by the good press ["{\"type\":\"lw.edit\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-01-05T01:00:58.296Z\",\"items\":[{\"table\":\"Notice\",\"key\":\"notices/nmk0gflek36dm\",\"op\":\"put\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gep7u1o6v2\",\"op\":\"delete\"},{\"table\":\"LeaveBid\",\"key\":\"leavewar/u142@rec:y2026:rmk0gep7v2el39\",\"op\":\"delete\"},{\"table\":\"EditLog\","]
+[G57del-p] undo {"undoBtn":"on:Undo — removing Ranger’s bid","redoBtn":"off:Redo"}
+[G57del-p] inputs [] awards []
+[G57twelve-p] 13 Give refused after the Days error {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G57twelve-p] err null {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-oil-pick-ho","toast":false}
+[G57twelve-p] undo same as start: true {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57twelve-p] record 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A errors 0
+[G57atch-p] REDO as after the good press undo as before
+[G57atch-p] errors 0
+[G57del-p] ONE UNDO all back {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"on:Redo — removing Ranger’s bid"} inputs 0
+[G57del-p] REDO as after the good press undo as before
+[G57del-p] errors 0
+[G57fourteen-p] sign-in pressed again
+[G57fourteen-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G57fourteen-p] bid refused 10 LL refused "Family trip" till:off files:A+B | 11 LL refused "Family trip" till:off files:A+B
+[G57fourteen-p] 14 window over the refused bid {"open":true,"note":null,"amber":null,"card":null,"words":"","till":true,"doc":"Document","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL refused "Family trip" till:off files:A+B | 11 LL refused "Family trip" till:off files:A+B
+[G57fourteen-p] amber line at first Placing leave replaces all 2 days of Ranger's refused LL (10–11 Feb). Its remarks and Documents won't carry over.
+[G57fourteen-p] 14 FCL refused {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Nothing was saved. Check with the people affected.","amber":null,"card":null,"words":"Family trip","till":true,"doc":"Document","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL refused "Family trip" till:off files:A+B | 11 LL refused "Family trip" till:off files:A+B
+[G57fourteen-p] amber ["Placing leave replaces all 2 days of Ranger's refused LL (10–11 Feb). Its remarks and Documents won't carry over."] {"notes":1,"bg":"rgb(26, 31, 38)","firstUnder":"sel-LL","toast":false} record true
+[G57fourteen-p] undo same as start: true {"undoBtn":"on:Undo — a decision on a bid","redoBtn":"off:Redo"}
+[G57fourteen-p] record 10 LL refused "Family trip" till:off files:A+B | 11 LL refused "Family trip" till:off files:A+B errors 0
+[G55fast-d] version 159.0.8154.112 chrome
+[G55fast-p] version 26.5 webkit
+[G55fast-d] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55fast-p] sign-in pressed again
+[G55fast-d] gap ms 287
+[G55fast-d] day again at 0.3 s {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55fast-d] day again late {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["CinchTue 10 FebAuto-approve✕No manning row turns amber or redtill 10 FebDocumentWhole dayA"],"toast":null} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55fast-p] START saved 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A undo {"undoBtn":"on:Undo — placing and approving leave","redoBtn":"off:Redo"}
+[G55fast-p] gap ms 298
+[G55fast-p] day again at 0.3 s {"open":true,"note":"Blocked: the entries for 10–11 Feb changed. Your changes here weren’t saved. Tap the day again to open it without saving them.","amber":null,"card":null,"words":"Family trip","till":false,"doc":"B.pdf✕Add","other":[],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
+[G55fast-p] day again late {"open":false,"note":null,"amber":null,"card":null,"words":null,"till":null,"doc":null,"other":["CinchTue 10 FebAuto-approve✕No manning row turns amber or redtill 10 FebDocumentWhole dayA"],"toast":"Couldn't save that document: it may be gone after a reload. Keep your own copy."} || 10 LL pending "Trip" till:on files:A | 11 LL pending "Trip" till:on files:A
