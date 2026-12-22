@@ -35,6 +35,7 @@ import { CURPAGE, INPVIEW, revealInput, revealMedInput } from '../state/view'
 import { toastHeld } from './toast'
 import { noteUnlessSeen } from './seen'
 import { useVersion } from './useStore'
+import { useUndoMark } from './undofollow'
 import { RangeCal } from './RangeCal'
 import { DateBox } from './DateBox'
 import { TypeLegend } from './TypeLegend'
@@ -274,6 +275,10 @@ export function InputEditor() {
      first change behind him until the field is settled the other way (he takes theirs, both become the same, the
      window is seeded afresh). For the person, whom his pick was made over — kept only while that is in dispute. */
   const madeOver = useRef<Record<string, any>>({})
+  /* HIS OWN UNDOS AND REDOS (his D4359), and how many the window had seen when it last read its record: risen since, what
+     changed behind it is what he has just taken back or taken again himself */
+  const undoneNow = useUndoMark()
+  const undoneSeen = useRef(undoneNow)
   const [, redraw] = useState(0)
   const [swap, setSwap] = useState<any>(null)
   /* Escape over unsaved work asks first (F2 of the 3 Nov 26 re-check) */
@@ -406,6 +411,7 @@ export function InputEditor() {
     /* this record is the window's own now: the note kept aside for the input before it (above, `was`) goes */
     setOpenedOn(o => (o && o.was ? { ...o, was: null } : o))
     base.current = r ? draftOf(r) : null
+    undoneSeen.current = undoneNow     // opened on the record as it stands: an Undo before this is no news to it
     madeOver.current = {}
     setClash([]); setSwap(null); setEscAsk(false)   // the unsaved question goes with the record it asked about (the code read of 3 Nov 26, F-A4)
     setDraft(r ? draftOf(r) : null); setUpConf(null); setMedConf(null); setOilConf(null); setDocConf(null)
@@ -441,7 +447,10 @@ export function InputEditor() {
        · the same record as a NEW object (a refused command and an Undo both put the list back as new objects) — it
          holds that one, without throwing away what he typed;
        · CHANGED — a field he has not touched takes the live value silently; one changed both ways is listed, with what
-         theirs is and what his is, and waits for his choice; Save is refused until he has made it.
+         theirs is and what his is, and waits for his choice; Save is refused until he has made it;
+       · CHANGED BY HIS OWN UNDO OR REDO (his D4359, 22 Dec 26 — "just show the user what this window is undid to") — what the
+         step changed shows as it went back to, what he had typed there replaced and nothing asked; the rest of his
+         typing stays, and so does a man he has just picked beside the ones it put back.
      So a Save writes only his own changes over the record as it stands (the plan §3.7). */
   // eslint-disable-next-line react-hooks/exhaustive-deps -- after every paint on purpose (any store change can alter the record behind the window); it sets state only when something differs, so it settles
   useLayoutEffect(() => {
@@ -464,12 +473,20 @@ export function InputEditor() {
       HOOKS.toast('That input was removed while its window was open, so the window has closed', 'warn'); close(); return
     }
     if (now !== r) { keepDraft.current = true; setInpEdit(now); notify(); return }
+    /* read once for each comparison, so an Undo that changed nothing here never answers for a later change that is not his; kept
+       only over the turn above, which finds the same record again as the new object an Undo makes of it */
+    const byHim = undoneNow !== undoneSeen.current
+    undoneSeen.current = undoneNow
     const cur = draftOf(now), b = base.current
     if (!b) { base.current = cur; return }
     const liveP: string[] = idsOf(now).map(String), bp = basePpl.current
     entryIds.current = [now.iid]
     const moved = liveP.join('\u0000') !== bp.join('\u0000')
-    if (!moved && followed().every(f => followSame(f, cur, b))) return
+    const fields = new Set(followed().filter(f => !followSame(f, cur, b)).map(f => f.k))
+    if (!moved && !fields.size) return
+    /* A START AND AN END ARE ONE PART WHERE THE STEP IS HIS: one put back beside the other as he had picked it can end before it starts */
+    if (byHim && (fields.has('start') || fields.has('end'))) { fields.add('start').add('end'); setMidPick(false); setDatesPicked(false) }
+    let gone = byHim && fields.size > 0       // a question standing over the form goes (below)
     /* ONE LIST OF WHAT IS IN DISPUTE, for the people and the fields alike: an Undo can take back both at once */
     const hit = new Set(clash)
     /* THE PEOPLE, FOLLOWED (peoplepick-model.ts followPeople): a man added or taken off behind the window is added or taken
@@ -479,24 +496,31 @@ export function InputEditor() {
       const added = liveP.filter(p => !bpSet.has(p)), removed = bp.filter(p => !liveSet.has(p))
       const at = followPeople(bp, liveP, ppl, madeOver.current.person ?? null, typedOver(b).length > 0)
       basePpl.current = liveP
-      if (at.disputed) { hit.add('person'); madeOver.current.person ??= bp }
+      /* his own Undo puts no choice to him: where the people would be in dispute, or are already, they are the ones it put back */
+      const people = byHim && (at.disputed || hit.has('person')) ? liveP : at.people
+      if (at.disputed && !byHim) { hit.add('person'); madeOver.current.person ??= bp }
       else { hit.delete('person'); delete madeOver.current.person }
-      setPpl(at.people)
-      if (at.people.length > 1) setSeveral(true)
+      setPpl(people)
+      if (people.length > 1) setSeveral(true)
       const what = [added.length ? added.map(csOf).join(', ') + ' added' : '', removed.length ? removed.map(csOf).join(', ') + ' taken off' : ''].filter(Boolean).join(', ')
-      if (what) HOOKS.toast('Changed while this window was open: people — ' + what, 'info')
+      if (what && !byHim) HOOKS.toast('Changed while this window was open: people — ' + what, 'info')
       /* A QUESTION OVER THE FORM WAS ABOUT THE PEOPLE IT NAMED (D762, D783): with others in the input it goes, before anyone
          can press its answer, and the next Save asks afresh. One that owns its window (`shut`) takes the window with it, as its
          Back does. The same people in another order is no change of them. */
-      if (what) {
-        const own = !!oilConf?.shut
-        setUpConf(null); setMedConf(null); setOilConf(null); setDocConf(null)
-        if (own) { close(); return }
-      }
+      if (what) gone = true
+    }
+    /* …AND AT HIS OWN UNDO, WHATEVER OF THE INPUT IT CHANGED: the question was asked of the input as it stood before — the two
+       that hang from Delete and "Take me out" too */
+    if (gone) {
+      const own = !!oilConf?.shut
+      setUpConf(null); setMedConf(null); setOilConf(null); setDocConf(null)
+      if (byHim) { setDelAll(false); setTakeOut(false) }
+      if (own) { close(); return }
     }
     let next = draft
     for (const f of followed()) {
-      if (followSame(f, cur, b)) continue                                   // not changed behind him
+      if (!fields.has(f.k)) continue                                        // not changed behind him
+      if (byHim) { next = { ...next, ...fieldPart(f, cur) }; hit.delete(f.k); delete madeOver.current[f.k]; continue }
       /* a date he has TAPPED is his, even where the tap was on the day already saved (`datesPicked`, above) */
       const tapped = datesPicked && (f.k === 'start' || f.k === 'end')
       if (!tapped && followSame(f, draft, b)) { next = { ...next, ...fieldPart(f, cur) }; delete madeOver.current[f.k] } // he has not touched it: theirs, silently

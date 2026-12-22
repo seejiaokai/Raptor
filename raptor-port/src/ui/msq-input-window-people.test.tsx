@@ -3,7 +3,10 @@
    plan docs/superpowers/plans/2026-12-22-msq-faults-486-fix-design-4.md and its corrections C1 to C8). The window kept it
    twice, the picker's list and the draft's person, and each reader chose one of them: a man taken out and put back left
    the other behind, so once an Undo had put the input back to one man, Save handed it to somebody the window did not
-   show, or asked about a change nobody had made. Through the real window and its real buttons. */
+   show, or asked about a change nobody had made. Through the real window and its real buttons.
+   HIS OWN UNDO ASKS NOTHING SINCE D4359 (22 Dec 26): where the change behind the window is his Undo or Redo, the people are
+   the ones it went back to and no choice is put to him (ui/msq-input-window-undo.test.tsx). Five answers here turned with
+   it, each marked; a change made any other way asks as before. */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { act, fireEvent } from '@testing-library/react'
 import { PID, withThird } from '../test-support/msq-world'
@@ -108,10 +111,11 @@ describe('one man picked, the input handed to another behind the window', () => 
     await pressSave()
     expect([INPEDIT, tid('oilconf'), idsOf(row()), row().oil]).toEqual([null, null, [CINDER], { [SAT]: 0 }])
   })
-  it('the hand-over undone: nothing is in dispute and Ace is still picked', async () => {
+  /* (turned by D4359: Ace stayed picked) */
+  it('the hand-over undone: nothing is in dispute and it is Hex’s again, as the Undo left it', async () => {
     await dispute()
     await undone()
-    expect([idsOf(row()), clash(), shown()]).toEqual([[HEX], [], [ACE]])
+    expect([idsOf(row()), clash(), shown()]).toEqual([[HEX], [], [HEX]])
   })
   it('handed on again to Saber: the row names him, and "Take theirs" is him', async () => {
     await dispute()
@@ -174,19 +178,29 @@ describe('one man picked, the input handed to another behind the window', () => 
 })
 
 describe('people and another field changed in one go behind the window', () => {
-  it('an Undo that takes back the people and a remark together keeps the question about the person', async () => {
+  /* (turned by D4359: the question about the person stood, Ace picked, and Save waited for it) */
+  it('an Undo that takes back the people and a remark together shows both as they were, and asks nothing', async () => {
     await start([CINDER], { remarks: 'old', first: () => save([HEX], { remarks: 'new' }) })
     await choose(ACE)
     await undone()
-    expect([says(), clash(), shown()]).toEqual([[[CINDER], 'old'], ['person — theirs Cinder, yours Ace'], [ACE]])
+    expect([says(), clash(), shown()]).toEqual([[[CINDER], 'old'], [], [CINDER]])
     expect(($('#inpEditRmk') as HTMLInputElement).value).toBe('old')
     await pressSave()
-    expect(idsOf(row())).toEqual([CINDER])
+    expect([INPEDIT, idsOf(row())]).toEqual([null, [CINDER]])
   })
-  it('…and where he typed a remark too, each is asked, and one answered leaves the other', async () => {
+  /* (turned by D4359: each was asked, and the remark kept as his was stored) */
+  it('…and where he typed a remark too, that is replaced as well: neither is asked', async () => {
     await start([CINDER], { remarks: 'old', first: () => save([HEX], { remarks: 'new' }) })
     await choose(ACE); await typeIn('#inpEditRmk', 'mine')
     await undone()
+    expect([clash(), shown(), ($('#inpEditRmk') as HTMLInputElement).value]).toEqual([[], [CINDER], 'old'])
+    await pressSave()
+    expect([INPEDIT, says()]).toEqual([null, [[CINDER], 'old']])
+  })
+  it('the same two changed by somebody else: each is asked, and one answered leaves the other', async () => {
+    await start([HEX], { remarks: 'new' })
+    await choose(ACE); await typeIn('#inpEditRmk', 'mine')
+    await behind([CINDER], { remarks: 'old' })
     expect(clash().sort()).toEqual(['person — theirs Cinder, yours Ace', 'remarks — theirs “old”, yours “mine”'])
     await press(tid('inped-clash-mine-remarks'))
     expect(clash()).toEqual(['person — theirs Cinder, yours Ace'])
@@ -198,20 +212,30 @@ describe('people and another field changed in one go behind the window', () => {
 
 describe('his whole choice taken away behind the window', () => {
   const open = () => start([HEX], { first: () => save([HEX, CINDER]) })
-  it('Hex out, a remark typed for Cinder, Cinder’s adding undone: asked, never written on Hex’s duty', async () => {
+  /* (turned by D4359: it was asked, Cinder still picked) */
+  it('Hex out, a remark typed for Cinder, Cinder’s adding undone: Hex is shown, the remark still in sight, and Save writes what is shown', async () => {
     await open()
     await puck(HEX); await typeIn('#inpEditRmk', 'Bring keys')
     await undone()
+    expect([clash(), shown(), ($('#inpEditRmk') as HTMLInputElement).value]).toEqual([[], [HEX], 'Bring keys'])
+    await pressSave()
+    expect([INPEDIT, says()]).toEqual([null, [[HEX], 'Bring keys']])
+  })
+  it('Hex out, a remark typed for Cinder, Cinder taken off by somebody else: asked, never written on Hex’s duty', async () => {
+    await open()
+    await puck(HEX); await typeIn('#inpEditRmk', 'Bring keys')
+    await behind([HEX])
     expect([clashRow(), shown()]).toEqual(['person — theirs Hex, yours Cinder', [CINDER]])
     await pressSave()
     expect([says(), INPEDIT === null]).toEqual([[[HEX], ''], false])
     await press(tid('inped-clash-mine-person')); await pressSave()
     expect(says()).toEqual([[CINDER], 'Bring keys'])
   })
+  /* (turned by D4359: it was the Undo of Cinder's adding that asked) */
   it('…"Take theirs": the remark is Hex’s, by his own press', async () => {
     await open()
     await puck(HEX); await typeIn('#inpEditRmk', 'Bring keys')
-    await undone()
+    await behind([HEX])
     await press(tid('inped-clash-theirs-person')); await pressSave()
     expect(says()).toEqual([[HEX], 'Bring keys'])
   })
