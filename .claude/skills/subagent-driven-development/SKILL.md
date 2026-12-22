@@ -255,7 +255,7 @@ Implementer subagents report one of four statuses. Handle each appropriately:
 
 **DONE:** Check the implementer's test results. A task sent to fix a fault, whose test still shows that fault, has a finding whichever way the plan marks it: handle it by **4. The fix loop**. Otherwise follow the plan's review decision (D4054, D4082).
 
-- **No:** Read the report's RED and GREEN evidence (the command, the failing output before, the passing output after); never complete a task on the summary line alone. If any is missing, resume the implementer to supply it. A test still failing in a finished report is a finding: `fix due` in **4. The fix loop**. Once the tests pass, go to **5. Complete the task**.
+- **No:** Read the report's RED and GREEN evidence (the command, the failing output before, the passing output after); never complete a task on the summary line alone. If any is missing, resume the implementer to supply it. A test still failing in a finished report is a finding: **4. The fix loop** sets its mark. Once the tests pass, go to **5. Complete the task**.
 - **Yes:** Generate the review package (`scripts/review-package PLAN_FILE BASE HEAD`, from this skill's directory). It prints the unique file path it wrote. BASE is the commit you recorded before dispatching the implementer — never `HEAD~1`, which silently drops all but the last commit of a multi-commit task. Dispatch the task reviewer with the printed path.
 
 **DONE_WITH_CONCERNS:** Read the concerns before proceeding. Address concerns about correctness or scope. Note observations (e.g., "this file is getting large"). If a concern names a requirement the implementer left undone ("beyond the brief — their call"), resume the implementer to finish and test it. Then follow **DONE** above. For a marked task, review the combined diff (D4054, D4082). An implementer whose measured value disagrees with a number in the brief reports it here; neither the code nor the test is bent to match silently. You settle it: check the measured value against the fixture, correct the brief and the plan, and ledger it — a number is yours to verify, never a question for your human partner.
@@ -402,8 +402,8 @@ moves the fault instead of curing it.
 1. Dispatch a fresh Fable with the brief path, the report-file path, the failed
    fix's diff if there is one and the finding lines: at high thinking, extra when
    a reader called the design wrong, the job is very hard and high-risk, the last
-   Fable's work came back thin or wrong, or the fault has come back again, never
-   max (the agent's reading of D4227). It finds the cause and returns a redesign for
+   Fable's work came back thin or wrong, or the fault has come back again (these
+   cases for extra are the agent's reading), never max (D4227). It finds the cause and returns a redesign for
    the `Fable due` findings, not code. If it finds no fault, mark `ruling due`.
 2. Save the redesign beside the task's report and name its path on the finding's
    line, so a resumed chat goes on from step 3. A part that changes a choice the
