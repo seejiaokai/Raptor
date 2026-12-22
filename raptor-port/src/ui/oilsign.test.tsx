@@ -319,14 +319,19 @@ describe('a sign-off pressed on a day with an unanswered OIL question (D2294, D2
     expect(writeInputsBatch(() => { a.oil = { [SAT_ISO]: 0 }; b.oil = { [SAT_ISO]: 1 } })).toBe(true); view.afterSchedMutate()
     expect(signShown(SAT)).toMatchObject({ cur: '', sked: '' })
   })
-  it('a full day changed to a half day is a changed answer; the same answer saved again is not', () => {
+  /* (it expected a Yes stored as a full day and rewritten as a half day to clear them. The answer is Yes or No — the fix
+     design of 22 Dec 26, correction 10; the hours and the Logic values that set its worth are bound on their own axes, above
+     and ui/oil-list-picks.test.tsx) */
+  it('the same Yes saved again leaves the names, at another stored amount too; a No clears them', () => {
     const r: any = INPUTS.find((x: any) => x.iid === 'fx-train')
     expect(writeInputsBatch(() => { r.oil = { [SAT_ISO]: 1 } })).toBe(true); view.afterSchedMutate()
     setSign(SAT, 'cur', 'ignite'); setSign(SAT, 'sked', 'bane')
     expect(writeInputsBatch(() => { r.oil = { [SAT_ISO]: 1 } })).toBe(true); view.afterSchedMutate()
     expect(signShown(SAT), 'the same answer again').toMatchObject({ cur: 'ignite', sked: 'bane' })
     expect(writeInputsBatch(() => { r.oil = { [SAT_ISO]: 0.5 } })).toBe(true); view.afterSchedMutate()
-    expect(signShown(SAT), 'FO became HO').toMatchObject({ cur: '', sked: '' })
+    expect(signShown(SAT), 'still Yes').toMatchObject({ cur: 'ignite', sked: 'bane' })
+    expect(writeInputsBatch(() => { r.oil = { [SAT_ISO]: 0 } })).toBe(true); view.afterSchedMutate()
+    expect(signShown(SAT), 'Yes became No').toMatchObject({ cur: '', sked: '' })
   })
   it('on a published day an answer to an open question saved WITH another change of the input still clears the names', () => {
     for (const [role, who] of [['cur', 'ignite'], ['sked', 'bane'], ['plan', 'stiff'], ['appr', 'pump']] as const) setSign(SAT, role, who)
