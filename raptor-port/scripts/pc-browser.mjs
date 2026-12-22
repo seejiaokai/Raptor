@@ -73,7 +73,8 @@ if (process.env.CI === undefined && /\/npm-cli\.js$/i.test(entry)) {
   Module._load = function (...args) {
     const loaded = load.apply(this, args)
     try {
-      if (loaded?.chromium?.launch && Object.values(Module._cache).some(m => m?.exports === loaded && theirs.test(m.filename))) count(loaded)
+      // the stored value only: reading a property of any other module could run its code or make Node warn
+      if (Object.getOwnPropertyDescriptor(Object(loaded), 'chromium')?.value?.launch && Object.values(Module._cache).some(m => m?.exports === loaded && theirs.test(m.filename))) count(loaded)
     } catch (e) { warn(e) }
     return loaded
   }

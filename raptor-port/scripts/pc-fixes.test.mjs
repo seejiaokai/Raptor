@@ -2740,6 +2740,16 @@ const b=await chromium['launch']();console.log('HELD '+held());await b.close()`)
   assert.equal(pc.snapshot().free, 12)
 })
 
+test('the browser count leaves every other module alone: no property of it is read, nothing is printed', t => {
+  const { dir } = fixture(t)
+  fs.writeFileSync(join(dir, 'a.cjs'), `exports.one=1;require('./b.cjs');require('./getter.cjs')`)
+  fs.writeFileSync(join(dir, 'b.cjs'), `require('./a.cjs')`)
+  fs.writeFileSync(join(dir, 'getter.cjs'), `Object.defineProperty(exports,'chromium',{enumerable:true,get(){console.error('READ');return {}}})`)
+  const r = cp.spawnSync(process.execPath, ['--import', preload, join(dir, 'a.cjs')], { cwd: dir, encoding: 'utf8', timeout: 30000, windowsHide: true,
+    env: { ...process.env, CI: undefined, NODE_OPTIONS: '', NODE_TEST_CONTEXT: undefined } })
+  assert.equal(r.status, 0, r.stderr); assert.doesNotMatch(r.stderr, /circular|READ/)
+})
+
 // Ownership plan (D4030), piece 3: one way to end a walk. Places return only on a
 // confirmed shutdown: a natural end or `await finishWalk(code)`; a process.exit once
 // every browser is closed (a synchronous, bounded release); or a crash, through the

@@ -235,7 +235,7 @@ lands on the short form, which names the section here. The rulings behind each l
   Repeat any group marked late (over 250 ms on the driver's clock).
 - **One `node --test` file that could open a browser**, itself or through a helper: `node --import=<file address of pc-browser.mjs> --test
   <the file>`. It never takes the whole PC: a browser it opens through Playwright books a place until the file ends, and a file that
-  opens none books nothing. For two open at once set `WALK_BROWSERS` to the most open together, or the second is refused. A
+  opens none books nothing. For two open at once set `WALK_BROWSERS` to the most open together, or the second may be refused. A
   checkout too old to have `scripts/pc-browser.mjs` names, by its full `file:///` address, the copy in a checkout level with `main`:
   an older copy leaves the browser uncounted, and the main folder is often behind. While `gatelock.mjs status` shows a heavy
   check, wait for it. A test that times things, or several files, still goes through `gatelock.mjs exec`, without the import there.
