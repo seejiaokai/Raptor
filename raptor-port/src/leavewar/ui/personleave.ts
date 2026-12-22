@@ -4,7 +4,7 @@
    THE LINES. His approved leave is the Inputs (the war stores none of it — the one absence record): one Input, one line,
    its days as the war charges them on its own (Approvals' `ownDays` — a weekend or a holiday 0, a half .5). His pending
    and refused requests are the war's own records, in every period: one line a run of days in a row that share their kind,
-   state, words and papers (the store's `reqRunKey` — the run Approvals' `linesOfWar` draws one line for, its days the
+   state, words and papers (the store's `reqRunOn` — the run Approvals' `linesOfWar` draws one line for, its days the
    same `ownDays`). Only leave (reading 6): LL, OL, OIL taken, CCL, FCL, PL, EL and CL — a medical, a course, an overseas
    duty and an Other stay on the grid (MED's tile counts the medical days).
 
@@ -23,7 +23,7 @@ import { ownDays } from '../approvals'
 import { addDays, memberToday, parseCell } from '../engine'
 import { portionOf, type Contrib } from '../engine/dayview'
 import type { RequestRec } from '../engine/warrecs'
-import { dayRecsOf, getState, notThisWarsDay, rawState, reqRunKey } from '../state/store'
+import { dayRecsOf, getState, notThisWarsDay, rawState, reqRunOn } from '../state/store'
 
 /** the kinds his window lists (reading 6) */
 export const LIST_KINDS: ReadonlySet<string> = new Set(['LL', 'OL', 'OIL', 'CCL', 'FCL', 'PL', 'EL', 'CL'])
@@ -182,7 +182,7 @@ export function personLeave(pid: string, since: number | null): PwLine[] {
         if (r.kind !== 'request') continue
         const cell = parseCell(r.code)
         if (!cell || !LIST_KINDS.has(cell.type)) continue
-        const k = reqRunKey(r)
+        const k = reqRunOn(pid, date, r)
         const run = prev && addDays(prev, 1) === date ? open.get(k) : undefined
         if (run) { run.recs.push({ date, r }); next.set(k, run); continue }
         const fresh: Run = { recs: [{ date, r }] }

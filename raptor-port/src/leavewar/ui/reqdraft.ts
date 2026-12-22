@@ -2,8 +2,8 @@
    rows that draw them, and the rulings, are ReqWords.tsx's), moved here so that file exports only its components (React's
    quick reload keeps a component's state only in a file of components). */
 
-import { recordsAt, reqRunKey, type ReqWords, type ReqWordsPatch } from '../state/store'
-import { addDays, type RequestRec } from '../engine'
+import { bidRun, recordsAt, type ReqWords, type ReqWordsPatch } from '../state/store'
+import type { RequestRec } from '../engine'
 
 /** what the rows hold: the words as typed, the tick only where it was turned, the files */
 export interface ReqDraft { remarks: string; till?: boolean; docIds: string[] }
@@ -41,8 +41,5 @@ export function heldRequest(personId: string, date: string): { rec: RequestRec; 
  *  for its "till <date>": the one-day window's and the day's list's alike (round 3's FULL check: the list read the day
  *  opened, "till 8 Dec", where the window on the run's first day read "till 9 Dec") */
 export function runEnd(personId: string, date: string, rec: RequestRec): string {
-  const k = reqRunKey(rec)   // the store's own run (R8)
-  let end = date
-  for (let d = addDays(date, 1); recordsAt(personId, d).some(r => r.kind === 'request' && reqRunKey(r as RequestRec) === k); d = addDays(d, 1)) end = d
-  return end
+  return bidRun(personId, date, rec).at(-1)!.date   // the store's own run (R8)
 }

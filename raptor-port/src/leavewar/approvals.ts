@@ -2,7 +2,7 @@
    D1178, D1192, D1246, D1339, D1346; the build spec §1, §4).
 
    A LINE IS ONE REQUEST AS THE GRID TREATS IT: the days placed together (D1339, D1346) — one man, one war, the same code,
-   state, words, till tick and documents, days in a row (the store's `reqRunKey`, the run one approval turns into one
+   state, words, till tick and documents, days in a row (the store's `reqRunOn`, the run one approval turns into one
    Input) — whatever their number: a five-day OL is one line. Oldest first by when it was placed; a request saved before M4
    has no "placed" and sorts first (its PLACED reads a dash). A line joined from next-door bids placed at different times or
    by different people shows the EARLIEST placed time and its "by".
@@ -31,7 +31,7 @@ import {
 import { AM, FULL, PM, type DayView } from './engine/dayview'
 import { BAL_KINDS, KIND_COUNTER } from './engine/leaveyear'
 import { dayWhatIf, type DayWhatIf, type WhatIfLevel, type WhatIfWar } from './engine/whatif'
-import { availRules, figureCtxOf, getState, groupIdOf, leaveFiguresOf, peopleCountedFor, rawState, reqRunKey, type DecidePart } from './state/store'
+import { availRules, figureCtxOf, getState, groupIdOf, leaveFiguresOf, peopleCountedFor, rawState, reqRunOn, type DecidePart } from './state/store'
 import { flyAnswer, rosterIsSans } from './sync'
 
 export interface ApprLine {
@@ -73,7 +73,7 @@ export function linesOfWar(war: { period: { id: string }; recs: Record<string, R
       const reqs = (byDate[date] ?? []).filter((r): r is RequestRec => r && r.kind === 'request' && r.state === 'pending')
       const next = new Map<string, ApprLine>()
       for (const r of reqs) {
-        const k = reqRunKey(r)
+        const k = reqRunOn(personId, date, r)
         const line = prevDate && addDays(prevDate, 1) === date ? open.get(k) : undefined
         if (line) {
           line.to = date

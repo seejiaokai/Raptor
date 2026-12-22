@@ -29,7 +29,7 @@ import { DAYS } from '../engine/data'
 import { PEOPLE } from '../engine/people'
 import { ensureRowIds, backfillSnapshotIds, migrateBookKeys, migrateLegacyIds } from '../engine/rowids'
 import { CURWEEK, setCurWeek } from '../engine/waves'
-import { weekBundle, otherWeekInputs, seedRids } from '../engine/weeks-data'
+import { weekBundle, otherWeekInputs, seedRids, weekDatesAbs } from '../engine/weeks-data'
 import { seedDemoSans, seedDemoMedical, seedDemoStamps, seedDemoGroup, seedDemoPlaceholders, seedDemo149 } from './demoseed'
 import { docAdd } from './docs'
 import { storesLoad, cxReasonsLoad, dutyTplLoad, waveTplLoad, dayTplLoad, secOrder, moveSectionModel, reorderSectionTo, secDefaultLoad, waveDefaultLoad } from '../engine'
@@ -542,11 +542,13 @@ export function writeDelete(fn: () => void, di?: number, kind: any = 'programme'
    until the core gave the first-day list its own name went with phase 3's contract, which took inputsFor's
    no-day form. */
 const landingInputs = (): any[] => inputsOnFirstDay(UNIT)
-function protectedTouched(before: any, prot: string[]): boolean {
+/* …the protected days the change touched, oldest first: none, and it may stand; the first names the week in the note (D4273) */
+function protectedTouched(before: any, prot: string[]): string[] {
+  const iso = (dt: string) => inputAtIso(dt) ?? ''
   /* the LOADED week is itself protected and its schedule was mutated (an input
      auto-landing a ground row onto a frozen day). Only fires when protectedWeek()
      — an edit on a different, unprotected week never changes the loaded DAYS. */
-  if (protectedWeek() && JSON.stringify(DAYS) !== JSON.stringify(before.d)) return true
+  if (protectedWeek() && JSON.stringify(DAYS) !== JSON.stringify(before.d)) return weekDatesAbs(CURWEEK).map(iso)
   /* the sorted multiset of inputs covering a protected date must be unchanged.
      A row added onto, removed from, edited on, or MOVED off a protected date all
      change this set; a pure reorder of unrelated rows (unshift) does not. */
@@ -554,15 +556,9 @@ function protectedTouched(before: any, prot: string[]): boolean {
      — and an input is the schedule in view's ON EACH protected day it covers, read on that day (the reshape plan §3.2
      A-iii — the protected days' signature asks inputOnDay per protected date): a leave across a man's move is 142's on
      its days before the move and 149's after, so a protected 149 day is guarded against it, a protected 142 day too */
-  const cover = (list?: any[]) => {
-    const on = new Set<any>()
-    for (const dt of prot) for (const r of inputsOnDay(UNIT, inputAtIso(dt) ?? todayIso(), list)) if (inputCoversDate(r, dt)) on.add(r)
-    return [...on].map(r => JSON.stringify(r)).sort()
-  }
-  const a = cover(before.i || []), b = cover()
-  if (a.length !== b.length) return true
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return true
-  return false
+  const cover = (dt: string, list?: any[]) => inputsOnDay(UNIT, inputAtIso(dt) ?? todayIso(), list)
+    .filter(r => inputCoversDate(r, dt)).map(r => JSON.stringify(r)).sort().join('\n')
+  return prot.filter(dt => cover(dt, before.i || []) !== cover(dt)).map(iso).sort()
 }
 let inputWriteDepth = 0
 /* run the caller's INPUTS mutation `fn` behind the quarantine backstop, then the
@@ -602,7 +598,8 @@ function runInputWrite(fn: () => void, suppressHist: boolean): boolean {
     inputWriteDepth--
     if (suppressHist) HOOKS.histPush = push
   }
-  if (snap && protectedTouched(JSON.parse(snap), prot)) {
+  const touched = snap ? protectedTouched(JSON.parse(snap), prot) : []
+  if (touched.length) {
     /* [CMDL-FINISH] §6/N5 — THROW (a silent CmdRefused) instead of a soft return:
        commit's phase-6 rollback then restores EVERY enlisted store — the scheduler
        AND the weekstash a clear enlists — not just the scheduler runInputWrite
@@ -611,7 +608,7 @@ function runInputWrite(fn: () => void, suppressHist: boolean): boolean {
        not latched, so it survives the rollback); the wrapper repaints the reverted
        model. NO history step, nothing persisted — the write never happened. Said in the grey "Blocked:" note, in the
        words of why the week is read-only (D1785, D1667–D1669 — engine/publish.ts lockedWeekNote). */
-    HOOKS.toast(lockedWeekNote(), 'blocked')
+    HOOKS.toast(lockedWeekNote(), 'blocked', undefined, { days: touched })
     throw new CmdRefused('protected-week write refused')
   }
   HOOKS.renderInputs(); HOOKS.reflow(); HOOKS.histPush()

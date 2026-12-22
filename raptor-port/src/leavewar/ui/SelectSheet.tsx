@@ -62,12 +62,12 @@ import { OilAmount } from './OilAmount'
 import { oilAmountText, oilNumber, type OilPick } from './oilamountwords'
 import { ReqWordsRows } from './ReqWords'
 import { emptyDraft, TILL_DEFAULT, wordsOf, type ReqDraft } from './reqdraft'
-import { getState, recordsAt, reqRunKey, type WhyOf } from '../state/store'
+import { getState, recordsAt, reqRunOn, type WhyOf } from '../state/store'
 import { addDays } from '../engine'
 import { leaveInputsAt, postingWouldRun } from '../sync'
 import { remarksTyped } from '../../engine/inputs'
 import { inputDates } from '../absences'
-import { pressWithWords, saveWordsAlone, wordsDays, wordsHaveHome, type WordsAlone } from './wordskeeper'
+import { pressWithWords, saveWordsAlone, wordsHaveHome, wordsStopped, type WordsAlone } from './wordskeeper'
 import { placedFacts, type PlacedFacts } from './placedfacts'
 import { PlacedLed } from './PlacedLine'
 import { replacedBids } from './refusedfacts'
@@ -75,7 +75,8 @@ import { refusedBelowZero, refusedNote, type NoteFacts } from './refusedwords'
 import { useKeepBelowStill, useKeepRowStill } from './keepbelow'
 import { SECOND_TAP_MS, tapClock } from './secondtap'
 import { BlockedNote } from './BlockedNote'
-import { blockedWords, hearing, unreadableWeekOf, type BlockedFacts, type Refusal } from './blockedwords'
+import { sheetCountAsks } from './sheetask'
+import { blockedWords, hearing, lockedWeekOf, refusedDays, type BlockedFacts, type Refusal } from './blockedwords'
 
 type Slot = 'head' | 'acts' | 'leave' | 'oil' | 'post'
 const pressedRows = {
@@ -256,13 +257,13 @@ export function SelectSheet({
     setConfirmDel(false)
   }
   const refusalText = (at: Slot, refusal: Refusal, more: Partial<BlockedFacts>) => {
-    /* (the days picked AND every day of a leave his words go on: the leave may run into a damaged week the drag does not
-       touch — D4273) */
-    const week = refusal.heard.some(([, kind]) => kind === 'blocked')
-      ? unreadableWeekOf(nPeople === 1 ? wordsDays(sel.cells, inputDates) : sel.cells.map(c => c.date)) : null
+    /* the days the refusal itself is about, where it knows them (a leave may run into a damaged week the drag does not
+       touch), else the days picked; the first in a read-only week names it (D4273) */
+    const about = refusedDays(refusal)
+    const week = refusal.heard.some(([, kind]) => kind === 'blocked') ? lockedWeekOf(about.length ? about : sel.cells.map(c => c.date)) : null
     return blockedWords(refusal, {
       span, several: nPeople > 1, admin: role === 'admin', canPickDay: at === 'leave',
-      week: week && compactSpan(week, week), ...more,
+      week: week?.monday && compactSpan(week.monday, week.monday), lock: week?.lock, ...more,
     })
   }
   const sayBlocked = (at: Slot, refusal: Refusal, more: Partial<BlockedFacts> = {}, held = false, told?: Told) => {
@@ -293,7 +294,7 @@ export function SelectSheet({
   }
   /* THE ENTRIES THE DRAG COVERS AND THEIR REMARKS (his D1347, D1362 — "A grey line each", 25 Oct 26; drawn in
      docs/img/handpass/2026-10-25-lw-drawings/drag-remarks/): over one man's days, each separate entry — a run of bids
-     with one set of words (the store's own run, `reqRunKey`), or one leave approved on the war (one input) — with its
+     with one set of words (the store's own run, `reqRunOn`), or one leave approved on the war (one input) — with its
      remark and its dates. A refused bid counts as a separate entry so another entry's remark cannot be carried onto
      its replacement (D4097). Only a live entry supplies words for the box or the grey lines. Typing replaces them all (D1341). */
   const st0 = getState()
@@ -305,7 +306,7 @@ export function SelectSheet({
     for (const d of [...new Set(sel.cells.map(c => c.date))].sort()) {
       const here: Entry[] = []
       for (const r of recordsAt(pid, d)) if (r.kind === 'request') {
-        here.push({ key: `b${reqRunKey(r)}`, remark: String(r.remarks ?? '').trim(), refused: r.state === 'refused' })
+        here.push({ key: `b${reqRunOn(pid, d, r)}`, remark: String(r.remarks ?? '').trim(), refused: r.state === 'refused' })
       }
       for (const row of leaveInputsAt(pid, d)) if (row.lw) {
         here.push({ key: `a${row.iid}`, remark: String(remarksTyped(row.remarks, row) ?? '').trim(), refused: false })
@@ -352,9 +353,9 @@ export function SelectSheet({
     }
   }
   // Only a successful write or an exact match can count as already kept at the next press.
-  const press = <T,>(type: WarPressType, act: () => T, did: (out: T) => boolean, order: 'words first' | 'act first') => {
+  const press = <T,>(type: WarPressType, act: () => T, did: (out: T) => boolean, order: 'words first' | 'act first', places?: string) => {
     const c = carried()
-    const result = pressWithWords({ type, cells: sel.cells, words: c, act, did, order })
+    const result = pressWithWords({ type, cells: sel.cells, words: c, act, did, order, places })
     if (result.went && (result.words === 'saved' || result.words === 'unchanged')) remember(c)
     return result
   }
@@ -438,7 +439,7 @@ export function SelectSheet({
     const type = !code ? clearCommandOf(sel.cells) : approving ? 'lw.placeApproved' : 'lw.edit'
     /* (Auto-approve over days that already hold this very bid, none approved, placed nothing and approved nothing: it
        did nothing — `placed`, never `written`, which counts those days so they are not called skipped) */
-    const result = press(type, () => writeFill(code), out => out.did, 'act first')
+    const result = press(type, () => writeFill(code), out => out.did, 'act first', code)
     if (!result.went && result.why === 'refused') return sayBlocked('leave', result.refusal)
     const r = result.out
     if (result.went && code && own) wroteOwn.current = true
@@ -458,7 +459,7 @@ export function SelectSheet({
   const writeFill = (code: string) => {
     const draft = code && nPeople === 1 ? wordsOf(fillWords()) : undefined
     if (code && approving) {
-      const out = placeApproved(sel.cells, code, draft)
+      const out = placeApproved(sel.cells, code, draft, carried().till)
       return { ...out, did: out.placed > 0 || out.approved > 0 }
     }
     const counts = code ? setCells(sel.cells, code, draft) : clearCells(sel.cells)
@@ -547,6 +548,9 @@ export function SelectSheet({
     const way = leavingBy()
     if (!way) { flushWords(); onClose(); return true }
     const last = waiting.current
+    /* D4279 — words another squadron's day would refuse count as lost, so where two boxes or more would go "Discard what you
+       typed?" has just been answered: one press, one question. A tap on a day asks nothing, so it hears the reason */
+    if (way !== 'day' && nPeople === 1 && sheetCountAsks(count) && wordsStopped(sel.cells)) { onClose(); return true }
     if (last && last.way === way && last.draft === words) {
       if (tapClock.now() - last.at < SECOND_TAP_MS) return false
     } else {
@@ -638,7 +642,7 @@ export function SelectSheet({
       if (c.personId !== pid) continue
       for (const f of placedFacts(pid, c.date)) {
         if (!f.refused) continue
-        const k = reqRunKey(f.refused)
+        const k = reqRunOn(pid, c.date, f.refused)
         if (seen.has(k)) continue
         seen.add(k)
         refusedLines.push({ key: `${pid}-${f.key}`, ...(nPeople > 1 ? { who: people(pid) } : {}), f })

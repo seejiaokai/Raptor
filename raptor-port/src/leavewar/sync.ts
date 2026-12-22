@@ -754,7 +754,9 @@ function doorApprove(items: Array<{ personId: string; date: string; recId: strin
     })
     /* ITS TILL TICK AND ITS DOCUMENTS GO WITH IT (owner D1226, D1150; M3 7.2): the Inputs page shows the leave as the
        request said — a tick kept only where it differs from the leave's default (D953), the papers as the input's own */
-    if (typeof first.rec.till === 'boolean' && first.rec.till !== tillDefault(row)) row.till = first.rec.till
+    /* this press's own choice first: the bid may still hold the tick he has just turned back */
+    const tick = chose?.till ?? first.rec.till
+    if (typeof tick === 'boolean' && tick !== tillDefault(row)) row.till = tick
     if (first.rec.docIds?.length) Object.assign(row, docFields(first.rec.docIds))
     /* WHO PLACED THE REQUEST, KEPT ON THE LEAVE (M4 8.6): the Input's own `by` / `at` name the APPROVER (below), so the
        request's placer rides beside them — the earliest of the run's — and a put-back gives them back to the request */
@@ -768,7 +770,6 @@ function doorApprove(items: Array<{ personId: string; date: string; recId: strin
     /* …and written with its list, as every input is since the one-rule build: a leave the war approves is an input of
        one person (the plan §4.6) */
     const made = toPeople(row)
-    const tick = typeof first.rec.till === 'boolean' ? first.rec.till : chose?.till
     if (typeof tick === 'boolean') chosen.set(made, tick)
     return made
   })
@@ -4128,11 +4129,19 @@ export function warDayWhy(pid: string, iso: string): string | null {
   return h && h !== u ? warDaySentence(pid, iso, h, u) : null
 }
 /* the sentence itself, for man `pid`, whose day `iso` is unit `h`'s, refused in unit `u`'s war */
-export function warDaySentence(pid: string, iso: string, h: string, u: string): string {
+/** …and the facts of it: his callsign, his squadron that day, the day it runs from, this war's own */
+export function warDayFact(pid: string, iso: string): { cs: string; theirs: string; from: string; ours: string } | null {
+  const h = WORLD_DOOR ? homeOn(pid, iso) : null
+  return h && h !== worldUnit() ? dayFact(pid, iso, h, worldUnit()) : null
+}
+function dayFact(pid: string, iso: string, h: string, u: string) {
   const num = (id: string) => unitList().find(x => x.id === id)?.num ?? id
   const run = homeStintsFor(pid, h).find(s => (s.from === null || s.from <= iso) && (s.to === null || s.to >= iso))
-  const cs = String((PEOPLE as Record<string, { cs?: unknown }>)[pid]?.cs ?? pid)
-  return `${cs} is ${num(h)}'s from ${dowDayMon(run?.from ?? iso)}, so this can't go back into ${num(u)}'s Leave War.`
+  return { cs: String((PEOPLE as Record<string, { cs?: unknown }>)[pid]?.cs ?? pid), theirs: num(h), from: dowDayMon(run?.from ?? iso), ours: num(u) }
+}
+export function warDaySentence(pid: string, iso: string, h: string, u: string): string {
+  const f = dayFact(pid, iso, h, u)
+  return `${f.cs} is ${f.theirs}'s from ${f.from}, so this can't go back into ${f.ours}'s Leave War.`
 }
 /* D329 (28 Sep 26 — "those on archived should also have a history on how they ended up there and when"; his pick, one
    line): an archived man's row says how and when — "Archived 27 Sep 26 by Saber" (Admin → Users; the admin read by his

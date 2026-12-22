@@ -380,7 +380,7 @@ export const PersonMonth = memo(function PersonMonth({ p, period, days, grid, st
         const where = look ? look[0] : portion === 'am' ? 'top' : portion === 'pm' ? 'bot' : 'whole'
         const wide = text.replace('*', '').length > 3 ? ' wide w4' : text.replace('*', '').length > 2 ? ' wide' : ''   // four letters (ATCH — D1375) a step smaller still
         /* the joined bar (D1359): its classes; a day the drag selects shows as today — its own box, its code, the cyan */
-        const joins = live ? joinClasses(d.date, views[p.id], recs) : []   // a day the drag selects undoes them in the stylesheet (td.selcell)
+        const joins = live ? joinClasses(p.id, d.date, views[p.id], recs) : []   // a day the drag selects undoes them in the stylesheet (td.selcell)
         const star = text.includes('*') ? ' bx-star' : ''
         const chipState = live ? `k-${kindOf(code)} s-${fill} ${where}${wide}${star}${joins[0] ?? ''}` : text ? 'whole' : ''  // a bare "PO" sits in the frame too, unboxed
         const portionClass = ''

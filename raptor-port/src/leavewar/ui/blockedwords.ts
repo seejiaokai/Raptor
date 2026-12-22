@@ -8,17 +8,18 @@ import { labelToISO } from '../absences'
 import type { InputClash } from '../inputgate'
 
 type Heard = readonly unknown[]
-export type Refusal = { reason?: string; message?: string; heard: readonly Heard[] }
+/** `days` — the days of the entry that refused, where the keeper knows it */
+export type Refusal = { reason?: string; message?: string; heard: readonly Heard[]; days?: readonly string[] }
 
 // A synchronous press owns its passing notes until the command has either landed or rolled back.
-export function hearing<T>(run: () => T) {
+export function hearing<T>(run: (heard: readonly Heard[]) => T) {
   const toast = HOOKS.toast
   const heard: Heard[] = []
   const say = () => { for (const args of heard) toast(...args) }
   HOOKS.toast = (...args) => { heard.push(args) }
   let returned = false
   try {
-    const out = run()
+    const out = run(heard)
     returned = true
     return { out, heard, say }
   } finally {
@@ -27,19 +28,25 @@ export function hearing<T>(run: () => T) {
   }
 }
 
-export function unreadableWeekOf(dates: readonly string[]): string | null {
-  const picked = new Set(dates)
-  let monday: string | null = null
+/** The days a refusal is about, by itself: the protected days the write touched (state/store.ts runInputWrite), else those of
+ *  the entry that refused. None — the caller's own. */
+export function refusedDays({ heard, days }: Refusal): readonly string[] {
+  const touched = (heard.find(([, kind]) => kind === 'blocked')?.[3] as { days?: readonly string[] } | undefined)?.days
+  return touched?.length ? touched : days ?? []
+}
+/** THE WEEK A REFUSAL NAMES (D4273): that of the first of these days standing in a read-only week — its Monday, and why that
+ *  week is read-only, never why some other one is. */
+export function lockedWeekOf(dates: readonly string[]): { monday: string | null; lock: 'unreadable' | 'older' } | null {
+  const about = new Set(dates)
+  let first: { day: string; monday: string | null; lock: 'unreadable' | 'older' } | null = null
   for (const key of new Set([CURWEEK, ...stashKeys()])) {
     const lock = weekLockReason(key)
     if (!lock) continue
     const week = weekDatesAbs(key).map(day => labelToISO(day))
-    if (!week.some(day => day && picked.has(day))) continue
-    // The shared note cannot distinguish which of several protected weeks stopped the change.
-    if (monday || lock !== 'unreadable') return null
-    monday = week[0] ?? null
+    const day = week.find(d => d && about.has(d))
+    if (day && (!first || day < first.day)) first = { day, monday: week[0] ?? null, lock }
   }
-  return monday
+  return first && { monday: first.monday, lock: first.lock }
 }
 
 const again = {
@@ -58,6 +65,8 @@ export type BlockedFacts = {
   span: string
   several: boolean
   week?: string | null
+  /** why that week is read-only */
+  lock?: 'unreadable' | 'older'
   changedBy?: string
   admin?: boolean
   canPickDay?: boolean
@@ -81,24 +90,28 @@ function clashReason(c: InputClash): string {
 }
 
 const nothing = 'Nothing was saved.'
-function lostWords(why: string, { posting, remark, again: exit }: BlockedFacts): string {
+function lostWords(why: string, { posting, remark, again: exit }: BlockedFacts, next = ''): string {
   const result = remark === 'changes' ? 'Your changes here weren’t saved.' : 'Your remark wasn’t saved.'
   const what = remark === 'changes' ? 'them' : 'it'
   if (posting) {
     const retry = posting.canRetry ? `Tap ✕ to try saving ${what}.` : 'Copy it before closing.'
     return `${why} ${posting.who} was posted ${posting.direction} from ${posting.date}. ${result} ${retry}`
   }
-  if (!exit) return `${why} ${result}`
+  const told = `${why} ${result}${next && ` ${next}`}`
+  if (!exit) return told
   const lost = exit === 'day' && remark === 'remark' ? 'your remark' : what
-  return `${why} ${result} ${again[exit]} without saving ${lost}.`
+  return `${told} ${again[exit]} without saving ${lost}.`
 }
 
 // Never print a private command diagnostic. A clash is public only if the door itself said it.
 export function blockedWords({ reason, message, heard }: Refusal, f: BlockedFacts): string {
-  const grey = heard.find(([, kind]) => kind === 'blocked')?.[0]
+  const said = heard.find(([, kind]) => kind === 'blocked')?.[0]
+  const grey = f.lock && (said === UNREADABLE_WEEK_NOTE || said === LOCKED_WEEK_NOTE) ? (f.lock === 'older' ? LOCKED_WEEK_NOTE : UNREADABLE_WEEK_NOTE) : said
   const warning = reason === 'refused' && message && heard.find(([text, kind]) => kind === 'warn' && text === message)
   let why: string
   let next: string
+  /* what to do about it, given by the refusal itself: said at a close too, where the rest of the note is only that his words are lost */
+  let own: string | undefined
   if (grey === UNREADABLE_WEEK_NOTE) {
     why = unreadableWeekWhy(f.week ?? undefined)
     next = WEEK_REPORT
@@ -108,8 +121,9 @@ export function blockedWords({ reason, message, heard }: Refusal, f: BlockedFact
     return grey === LOCKED_WEEK_NOTE ? note + ' Use “Report a problem” on the Help page.' : note
   } else if (warning && message) {
     const clash = warning[3]
+    own = (clash as { next?: string } | undefined)?.next
     why = isClash(clash) ? clashReason(clash) : message.replace(/\.$/, '')
-    next = f.canPickDay ? 'Pick another day.' : 'Check the entries for that day.'
+    next = own ?? (f.canPickDay ? 'Pick another day.' : 'Check the entries for that day.')
   } else if (reason === 'conflict') {
     why = f.changedBy ? `${f.changedBy} changed ${f.span} first` : `The entries for ${f.span} changed`
     next = f.changedBy ? `Ask ${f.changedBy} what changed.` : 'Check with the people affected.'
@@ -121,6 +135,6 @@ export function blockedWords({ reason, message, heard }: Refusal, f: BlockedFact
     next = 'Use “Report a problem” on Help.'
   }
   const lead = `Blocked: ${why}.`
-  if (f.remark) return lostWords(lead, f)
-  return `${lead} ${f.several ? 'Nothing was saved for anyone.' : nothing} ${next}`
+  if (f.remark) return lostWords(lead, f, own)
+  return `${lead} ${f.several ? 'Nothing was saved for anyone.' : nothing} ${next}`.trimEnd()
 }

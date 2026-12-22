@@ -516,3 +516,83 @@ it.each(['none', 'nowhere', 'unchanged', 'saved', 'refused'] as const)('saveWord
     expect(read()).toEqual(saved)
   } else unchanged(before, n)
 })
+
+/* ---- round 15's redesign, stage R2: the refusal's own days and reason; the tick he chose ---- */
+
+it('D953 D1226 Auto-approve with the date turned back on leaves the hidden date of the leave beside it, with its Undo, Redo and reload', () => {
+  const prev = '2026-07-19'
+  const ticks = () => [prev, a, b].map(d => leaves(d).map(r => r.till ?? true))
+  expect(placeApproved([{ personId, date: prev }], 'LL', { remarks: 'Trip', till: false }).approved).toBe(1)
+  seed()
+  open()
+  tick(false)
+  click('till')
+  click('LL')
+  expect(bid()?.till).toBe(false)
+  click('till')
+  tick(true)
+  click('LL')
+  cleanup()
+  const want = [[false], [true], [true]]
+  expect(ticks()).toEqual(want)
+  expect(globalUndo().ok).toBe(true)
+  expect(ticks()).toEqual([[false], [], []])
+  expect(globalRedo().ok).toBe(true)
+  expect(ticks()).toEqual(want)
+  reload()
+  expect(ticks()).toEqual(want)
+})
+
+const from = (date: string, n: number) => Array.from({ length: n }, (_, i) => {
+  const d = new Date(date + 'T00:00:00Z')
+  d.setUTCDate(d.getUTCDate() + i)
+  return { personId, date: d.toISOString().slice(0, 10) }
+})
+function withDamaged(weeks: string[], run: () => void) {
+  for (const w of weeks) stashPut(w, '{"unreadable":true}')
+  try { run() } finally { for (const w of weeks) stashDrop(w) }
+}
+it('D4273 an approval that would join a leave running on into a damaged week names that week', () => {
+  expect(placeApproved(from('2026-07-22', 6), 'LL', { remarks: 'Trip' }).approved).toBe(6)
+  seed()
+  seed(b)
+  withDamaged(['27/07/2026'], () => {
+    open()
+    click('approve')
+    expect(bid()?.state).toBe('pending')
+    expect(blocked(acts)).toContain('week of 27 Jul')
+  })
+})
+it('D4273 a leave running through two damaged weeks names the first', () => {
+  expect(placeApproved(from('2026-07-22', 13), 'LL', { remarks: 'Trip' }).approved).toBe(13)
+  seed()
+  seed(b)
+  withDamaged(['27/07/2026', '03/08/2026'], () => {
+    open()
+    click('approve')
+    expect(blocked(acts)).toContain('week of 27 Jul')
+  })
+})
+it('D4273 two leaves, each running into a damaged week of its own: the one that refused names its week', () => {
+  /* (never the week of 13 Jul: it is the one loaded, which is not read from its saved copy) */
+  expect(placeApproved(from('2026-07-06', 15), 'LL', { remarks: 'Trip' }).approved).toBe(15)
+  expect(placeApproved(from(b, 7), 'OL', { remarks: 'Visa' }).approved).toBe(7)
+  withDamaged(['06/07/2026', '27/07/2026'], () => {
+    open()
+    type('remarks', 'Private')
+    click('cancel')
+    expect(blocked('.bidsheet-hd')).toContain('week of 6 Jul')
+  })
+})
+it('D3255 Refuse with one more file over a full approved leave: said at the row he pressed, his file still in the box, nothing changed', () => {
+  expect(placeApproved(cells.slice(0, 1), 'LL', { remarks: 'Trip', docIds: Array.from({ length: 20 }, (_, i) => 'old' + i) }).approved).toBe(1)
+  seed(b)
+  const { done } = open()
+  edit(true)
+  const before = read(), n = steps()
+  click('refuse')
+  expect(blocked(acts)).toContain('20 files')
+  draft()
+  expect(done).not.toHaveBeenCalled()
+  unchanged(before, n)
+})

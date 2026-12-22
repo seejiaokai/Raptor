@@ -158,7 +158,8 @@ describe('the two engine doors say it', () => {
 
 describe('every door reads the one source', () => {
   const DOORS: [string, string, number][] = [
-    ['state/store.ts', "HOOKS.toast(lockedWeekNote(), 'blocked')", 1],
+    /* (its days go with it since 22 Dec 26, so the note can name the week — D4273) */
+    ['state/store.ts', "HOOKS.toast(lockedWeekNote(), 'blocked', undefined, { days: touched })", 1],
     ['ui/inputedit.tsx', "HOOKS.toast(lockedWeekNote(), 'blocked')", 4],
     ['engine/publish.ts', 'refuseLockedDay(', 2],
   ]

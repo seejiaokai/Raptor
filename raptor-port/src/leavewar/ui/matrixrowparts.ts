@@ -3,7 +3,7 @@
    a placeholder's width. A move, not a rewrite — every line as it stood there; the components that draw the rows
    (`PersonRow`, `PersonMonth`) and their memo compares stay in MatrixRows.tsx (`docs/performance.md` §E). */
 import { addDays, canEditRow, isBiddable, legacyViews, lockedOnWar, type Period, type Grid, type States, type Role, type FigureLines } from '../engine'
-import { leaveFiguresOf, leaveWorldOf, moveGroupTo, moveGroupPriorityTo, moveManningRowTo, moveRosterRow, reqRunKey } from '../state/store'
+import { leaveFiguresOf, leaveWorldOf, moveGroupTo, moveGroupPriorityTo, moveManningRowTo, moveRosterRow, reqRunOn } from '../state/store'
 import { annualUsedIn, type PersonFigures } from '../engine/leaveyear'
 import type { RequestRec, WarRec } from '../engine/warrecs'
 import { AM, FULL, PM, isCommitCode, isLeaveCode, isSickCode, offWar, portionOf, touchesAM, touchesPM, winsOf, type Contrib, type DayView } from '../engine/dayview'
@@ -202,7 +202,7 @@ export function pairLook(two: readonly [Place, Place]): [string, string] {
 }
 /* ONE ENTRY OVER SEVERAL DAYS READS AS ONE JOINED BAR (his D1359, 25 Oct 26 — "Joined bar (Recommended)"; drawn in
    docs/img/handpass/2026-10-25-lw-drawings/multi-day/, md5 and busy B / C). An entry is a leave, a course, an overseas duty
-   or a commitment filed as ONE input (its iid), or a run of bids with one set of words (the store's own run, `reqRunKey`).
+   or a commitment filed as ONE input (its iid), or a run of bids with one set of words (the store's own run, `reqRunOn` — it ends where he changes squadron, which redraws his row: his stints are in the person the row is given).
    Next-door boxes of one entry join where their places meet — whole or right on the earlier day with whole or left on the
    later; top with top, bottom with bottom — so the bar runs into the half of a first or last day that holds another entry;
    a day in the MIDDLE holding a second entry breaks the bar (busy B: that day exactly as today). The code shows once, at the
@@ -212,23 +212,23 @@ type JoinBox = { key: string | null; where: string }
  *  date the grid draws). The joined bar reads a bid's run key from HERE, a prop, never from the store
  *  ([LW-MONTH-MEMO-UNPINNED], 30 Oct 26): what a month draws must arrive in what its memo compares. */
 export type PersonRecs = Readonly<Record<string, readonly WarRec[]>> | undefined
-function entryKey(date: string, c: Contrib, recs: PersonRecs): string | null {
+function entryKey(pid: string, date: string, c: Contrib, recs: PersonRecs): string | null {
   if (c.kind === 'absence') return `a:${c.id}`
   if (c.kind === 'request') {
     const r = (recs?.[date] ?? []).find(x => x.id === c.id && x.kind === 'request') as RequestRec | undefined
-    return r ? `r:${reqRunKey(r)}` : null
+    return r ? `r:${reqRunOn(pid, date, r)}` : null
   }
   return null
 }
-function dayBoxes(date: string, v: DayView | undefined, recs: PersonRecs): JoinBox[] {
+function dayBoxes(pid: string, date: string, v: DayView | undefined, recs: PersonRecs): JoinBox[] {
   const es = v ? v.all.filter(c => c.kind !== 'notice') : []
   if (!es.length || es.length > 2) return []
   const p0 = portionOf(es[0]!.win)
   const main = p0 === 'am' ? 'top' : p0 === 'pm' ? 'bot' : 'whole'
-  if (es.length === 1) return [{ key: entryKey(date, es[0]!, recs), where: main }]
+  if (es.length === 1) return [{ key: entryKey(pid, date, es[0]!, recs), where: main }]
   const two = pairPlaces(p0, es[1]!)
-  if (!two) return [{ key: entryKey(date, es[0]!, recs), where: main }]
-  return [{ key: entryKey(date, es[0]!, recs), where: two[0] }, { key: entryKey(date, es[1]!, recs), where: two[1] }]
+  if (!two) return [{ key: entryKey(pid, date, es[0]!, recs), where: main }]
+  return [{ key: entryKey(pid, date, es[0]!, recs), where: two[0] }, { key: entryKey(pid, date, es[1]!, recs), where: two[1] }]
 }
 const ROW = (w: string) => (w === 'top' ? 't' : w === 'bot' ? 'b' : w === 'whole' || w === 'left' || w === 'right' ? 'f' : '')
 /** whether the box `a` (on a day) joins the box `b` on the next day — `aRunStarts` / `bRunEnds`: no box of the key the day
@@ -246,12 +246,12 @@ function meets(a: JoinBox, b: JoinBox, aRunStarts: boolean, bRunEnds: boolean): 
 /* A DAY'S JOIN READS ITS NEIGHBOURS — up to TWO days either side (`has` below), across a month's edge too — so a month's memo
    compares those days as well (`sameDays`, JOIN_REACH). */
 export const JOIN_REACH = 2
-export function joinClasses(date: string, views: Record<string, DayView> | undefined, recs: PersonRecs): string[] {
-  const here = dayBoxes(date, views?.[date], recs)
+export function joinClasses(pid: string, date: string, views: Record<string, DayView> | undefined, recs: PersonRecs): string[] {
+  const here = dayBoxes(pid, date, views?.[date], recs)
   if (!here.length) return []
   const prevD = addDays(date, -1), nextD = addDays(date, 1)
-  const prev = dayBoxes(prevD, views?.[prevD], recs), next = dayBoxes(nextD, views?.[nextD], recs)
-  const has = (d: string, key: string | null) => !!key && dayBoxes(d, views?.[d], recs).some(x => x.key === key)
+  const prev = dayBoxes(pid, prevD, views?.[prevD], recs), next = dayBoxes(pid, nextD, views?.[nextD], recs)
+  const has = (d: string, key: string | null) => !!key && dayBoxes(pid, d, views?.[d], recs).some(x => x.key === key)
   return here.map(b => {
     const l = prev.some(x => meets(x, b, !has(addDays(prevD, -1), x.key), !has(nextD, b.key)))
     const r = next.some(x => meets(b, x, !has(prevD, b.key), !has(addDays(nextD, 1), x.key)))

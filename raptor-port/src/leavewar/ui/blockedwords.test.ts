@@ -4,7 +4,7 @@ import { LOCKED_WEEK_NOTE, UNREADABLE_WEEK_NOTE } from '../../engine/publish'
 import { stashClear, stashPut, clearPreservedBlob } from '../../engine/weekstash'
 import { BOOT_WEEK, CURWEEK } from '../../engine/waves'
 import { initStore, loadWeek } from '../../state/store'
-import { blockedWords, hearing, unreadableWeekOf, type Refusal } from './blockedwords'
+import { blockedWords, hearing, lockedWeekOf, type Refusal } from './blockedwords'
 
 const facts = { span: '10–11 Feb', several: false }
 const conflict = { reason: 'conflict', message: 'stale revision for private row', heard: [] }
@@ -30,6 +30,8 @@ it('N1 D4271 D4273 says only the public reason, result and remedy', () => {
   expect.soft(note({ heard: [[LOCKED_WEEK_NOTE, 'blocked']] })).toBe(LOCKED_WEEK_NOTE + ' Use “Report a problem” on the Help page.')
   expect.soft(note({ heard: [['Blocked: specific public reason.', 'blocked']] })).toBe('Blocked: specific public reason.')
   expect.soft(note(damaged)).toBe(UNREADABLE_WEEK_NOTE)
+  /* D4273: why the week he touched is read-only, never why another one is */
+  expect.soft(blockedWords(damaged, { ...facts, week: '9 Feb', lock: 'older' })).toBe(LOCKED_WEEK_NOTE + ' Use “Report a problem” on the Help page.')
   expect.soft(blockedWords(damaged, { ...facts, week: '9 Feb' })).toBe('Blocked: the saved copy of the week of 9 Feb could not be read, so it can’t be edited. Nothing was saved. Report it with “Report a problem” on the Help page.')
 })
 
@@ -85,16 +87,18 @@ it('N3 D4273 matches the Monday of a damaged week in the stash and when loaded, 
   initStore()
   try {
     stashPut(key, '{"unreadable":true}')
-    expect(unreadableWeekOf(['2026-12-27', '2027-01-03'])).toBe('2026-12-28')
+    expect(lockedWeekOf(['2026-12-27', '2027-01-03'])).toEqual({ monday: '2026-12-28', lock: 'unreadable' })
     stashPut('04/01/2027', '{"unreadable":true}')
-    expect(unreadableWeekOf(['2027-01-03', '2027-01-04'])).toBeNull()
+    /* D4273 (22 Dec 26): two damaged weeks named none and the note said "this week's"; the first of the days names its own */
+    expect(lockedWeekOf(['2027-01-04', '2027-01-03'])).toEqual({ monday: '2026-12-28', lock: 'unreadable' })
+    expect(lockedWeekOf(['2027-01-04'])).toEqual({ monday: '2027-01-04', lock: 'unreadable' })
     clearPreservedBlob('04/01/2027')
     stashClear()
     stashPut(key, '{"unreadable":true}')
     loadWeek(key)
     expect(CURWEEK).toBe(key)
-    expect(unreadableWeekOf(['2027-01-01'])).toBe('2026-12-28')
-    expect(unreadableWeekOf(['2026-01-01', '2027-01-04'])).toBeNull()
+    expect(lockedWeekOf(['2027-01-01'])).toEqual({ monday: '2026-12-28', lock: 'unreadable' })
+    expect(lockedWeekOf(['2026-01-01', '2027-01-04'])).toBeNull()
   } finally {
     if (CURWEEK !== BOOT_WEEK) loadWeek(BOOT_WEEK)
     clearPreservedBlob(key)

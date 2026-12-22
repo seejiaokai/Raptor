@@ -3449,12 +3449,14 @@ function listAt(personId: string, date: string): readonly WarRec[] {
    row's own stints answer, and a man the war has no row of is never refused here. */
 let WAR_HOME: ((pid: string, iso: string) => string | null) | null = null
 export function setWarHomeProbe(fn: ((pid: string, iso: string) => string | null) | null): void { WAR_HOME = fn }
-export function notThisWarsDay(personId: string, date: string): boolean {
-  if (WAR_HOME) { const h = WAR_HOME(personId, date); return !!h && h !== WORLD_UNIT }
+/** whose this day now is where it is not this war's squadron's ('' — it is this war's) */
+function awayTo(personId: string, date: string): string {
+  if (WAR_HOME) { const h = WAR_HOME(personId, date); return h && h !== WORLD_UNIT ? h : '' }
   // eslint-disable-next-line react-doctor/js-index-maps -- one look a write, never a loop over the roster
   const p = state.people.find(x => x.id === personId)
-  return !!p && awayFromHome(p, date)
+  return p && awayFromHome(p, date) ? 'away' : ''
 }
+export function notThisWarsDay(personId: string, date: string): boolean { return awayTo(personId, date) !== '' }
 /* the app's generic refusal, for a change such a day refuses that no ruling gives words for */
 const NOT_SAVED = 'This change could not be saved.'
 const sameRec = (a: WarRec, b: WarRec): boolean => a === b || JSON.stringify(a) === JSON.stringify(b)
@@ -3754,6 +3756,20 @@ export interface ReqWordsPatch { remarks?: string; till?: boolean | null; docIds
  *  words is saved across (setRequestWords) and the bid windows' "till <date>" reads (ReqWords runEnd — the fresh read's R8:
  *  the window matched fewer of them and named a last day the save then left out). */
 export const reqRunKey = (r: RequestRec): string => JSON.stringify([r.code, r.state, r.remarks ?? '', r.till ?? null, r.docIds ?? []])
+/** …AND WHOSE DAY IT IS (D4279): two days are one bid only while he is one squadron's on both, since a day another squadron
+ *  has takes nothing from this war. Everything that groups a bid's days reads this one — the writer, the "till" date,
+ *  Approvals, the whole-leave window, the grid's joined bar, his own window — so none can name a day the save leaves out. */
+export const reqRunOn = (personId: string, date: string, r: RequestRec): string => awayTo(personId, date) + reqRunKey(r)
+
+/** THE DAYS ONE CHANGE OF A BID'S WORDS IS SAVED ON: this day and those in a row with it holding the same bid. */
+export function bidRun(personId: string, date: string, rec: RequestRec): Array<{ date: string; rec: RequestRec }> {
+  const same = reqRunOn(personId, date, rec)
+  const twin = (d: string) => listAt(personId, d).find((r): r is RequestRec => r.kind === 'request' && reqRunOn(personId, d, r) === same)
+  const run: Array<{ date: string; rec: RequestRec }> = [{ date, rec }]
+  for (let d = addDays(date, -1), r = twin(d); r; d = addDays(d, -1), r = twin(d)) run.unshift({ date: d, rec: r })
+  for (let d = addDays(date, 1), r = twin(d); r; d = addDays(d, 1), r = twin(d)) run.push({ date: d, rec: r })
+  return run
+}
 
 export function setRequestWords(personId: string, date: string, recId: string, patch: ReqWordsPatch): boolean {
   if (!canEditRow(state.role, state.viewer, personId)) return false
@@ -3761,10 +3777,7 @@ export function setRequestWords(personId: string, date: string, recId: string, p
   if (!rec) return false
   const key = reqRunKey
   const same = key(rec)
-  const twin = (d: string) => listAt(personId, d).find((r): r is RequestRec => r.kind === 'request' && key(r) === same)
-  const run: Array<{ date: string; rec: RequestRec }> = [{ date, rec }]
-  for (let d = addDays(date, -1), r = twin(d); r; d = addDays(d, -1), r = twin(d)) run.unshift({ date: d, rec: r })
-  for (let d = addDays(date, 1), r = twin(d); r; d = addDays(d, 1), r = twin(d)) run.push({ date: d, rec: r })
+  const run = bidRun(personId, date, rec)
   const apply = (r: RequestRec): RequestRec => {
     const out: RequestRec = { ...r }
     if ('remarks' in patch) { const t = String(patch.remarks ?? '').slice(0, MAX_CARRIED_REMARK); if (t.trim()) out.remarks = t; else delete out.remarks }
@@ -3775,7 +3788,11 @@ export function setRequestWords(personId: string, date: string, recId: string, p
   if (key(apply(rec)) === same) return false
   const want = key(apply(rec))
   gesture('lw.reqmeta', () => {
-    for (const p of run) putList(personId, p.date, listAt(personId, p.date).map(r => (r === p.rec ? apply(p.rec) : r)))
+    /* a day that will not take them stops the whole command: alone it is taken back and answers false (below); inside another
+       command that one is taken back too, never half saved (D4279) */
+    for (const p of run) {
+      if (!putList(personId, p.date, listAt(personId, p.date).map(r => (r === p.rec ? apply(p.rec) : r)))) throw new CmdRefused(`lw: ${p.date} refused the bid's words`)
+    }
     return true
   })
   /* (the fresh read's 6) what the store holds after the command — a command the commit refused rolled back, and says false */
@@ -3788,12 +3805,7 @@ export function wordsMayGoOn(personId: string, date: string, r: RequestRec): boo
   if (!canEditRow(state.role, state.viewer, personId)) return false
   if (canDecide(state.role) || r.state === 'pending') return true
   /* any day of its run, not only the one dragged: the run is written whole (the narrow read, N1) */
-  const k = reqRunKey(r)
-  const twin = (d: string) => listAt(personId, d).some(q => q.kind === 'request' && reqRunKey(q as RequestRec) === k)
-  let open = dayWritable(date)
-  for (let d = addDays(date, -1); open && twin(d); d = addDays(d, -1)) open = dayWritable(d)
-  for (let d = addDays(date, 1); open && twin(d); d = addDays(d, 1)) open = dayWritable(d)
-  return open
+  return bidRun(personId, date, r).every(x => dayWritable(x.date))
 }
 
 /** THE DRAG WINDOW'S TYPED WORDS ON THE DAYS DRAGGED (his D1339, D1341 — 25 Oct 26: "1 remarks will apply to all that 3
@@ -3824,6 +3836,15 @@ export function setRemarksOn(cells: { personId: string; date: string }[], patch:
     }
   })
   return n
+}
+/** HOW MANY FILES A LEAVE OF THIS CODE WOULD HOLD ON THIS DAY (D3255): those of every bid it would replace there — a refused
+ *  bid lends none (D4097) — or of the same bid already waiting, with the ones he added. 0 where it would write nothing. */
+export function filesIfPlaced(personId: string, date: string, code: string, added: readonly string[]): number {
+  const clean = code.trim().toUpperCase()
+  const live = liveRequestsOn(listAt(personId, date), portionOfCode(clean))
+  const same = live.length === 1 && live[0]!.code === clean
+  if (!same && !bidLanding(personId, date, clean)) return 0
+  return new Set([...live.flatMap(r => r.docIds ?? []), ...added]).size
 }
 /** A drag window's press and the words typed with it as ONE command, one Undo (the night's code read, R1: the words, the
  *  approved leaves' words and the decision had been three commands — one Undo took the decision back and left the days'
@@ -4124,7 +4145,7 @@ function warEditable(personId: string, date: string): boolean {
 /* `why` — the door's reasons for the days kept pending ("He posted out on 1 Mar: refuse or delete it"), so the windows say
    what Approvals says, never a guess (the fixes' round 2, R2-4) */
 /* D4240. `placed` counts bids this press wrote. `written` also counts matching pending bids already there. */
-export function placeApproved(cells: { personId: string; date: string }[], code: string, words?: ReqWords): { written: number; placed: number; skipped: number; approved: number; pending: Array<{ personId: string; date: string }>; why: string[]; whyBy: WhyOf[] } {
+export function placeApproved(cells: { personId: string; date: string }[], code: string, words?: ReqWords, tick: boolean | undefined = words?.till): { written: number; placed: number; skipped: number; approved: number; pending: Array<{ personId: string; date: string }>; why: string[]; whyBy: WhyOf[] } {
   const clean = code.trim().toUpperCase()
   if (!canDecide(state.role) || !clean) return { written: 0, placed: 0, skipped: cells.length, approved: 0, pending: [], why: [], whyBy: [] }
   let written = 0, placed = 0, skipped = 0, approved = 0
@@ -4140,6 +4161,7 @@ export function placeApproved(cells: { personId: string; date: string }[], code:
     placed = w.written
     written = placed + held.length; skipped = Math.max(0, w.skipped - held.length)
     if (words) for (const c of held) {
+      if (notThisWarsDay(c.personId, c.date)) continue   // the approval below says whose the day is
       const r = liveRequestsOn(listAt(c.personId, c.date), portion).find(x => x.code === clean && x.state === 'pending')
       if (r) setRequestWords(c.personId, c.date, r.id, { ...(words.remarks ? { remarks: words.remarks } : {}), ...(typeof words.till === 'boolean' ? { till: words.till } : {}), ...(words.docIds?.length ? { docIds: [...new Set([...(r.docIds ?? []), ...words.docIds])] } : {}) })
     }
@@ -4150,7 +4172,8 @@ export function placeApproved(cells: { personId: string; date: string }[], code:
       }
     }
     if (!toApprove.length) return
-    const chose = typeof words?.till === 'boolean' ? { till: words.till } : undefined
+    /* (`tick`: the choice itself — a bid's own words keep no tick turned back on, D953) */
+    const chose = typeof tick === 'boolean' ? { till: tick } : undefined
     const r = DOOR ? DOOR.approve(toApprove, chose) : { done: 0, skipped: toApprove.length, why: [] as string[] }
     approved = r.done
     why = [...new Set(r.why)]
@@ -4409,8 +4432,8 @@ export function leaveRunAt(personId: string, date: string): LeaveRun | null {
     const r0 = reqs[0]!
     /* a request's states are pending and refused (Ack went — D1158); anything else is no leave to open whole */
     if (r0.state !== 'pending' && r0.state !== 'refused') return null
-    const k = reqRunKey(r0)
-    const run = walk(d => listAt(personId, d).find((r): r is RequestRec => r.kind === 'request' && reqRunKey(r) === k))
+    const k = reqRunOn(personId, date, r0)
+    const run = walk(d => listAt(personId, d).find((r): r is RequestRec => r.kind === 'request' && reqRunOn(personId, d, r) === k))
     if (run.length < 2) return null
     const st = r0.state
     return {
