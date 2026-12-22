@@ -106,6 +106,30 @@ for (const [where, r] of [['Edit Schedule', WEEK], ['the Scheduler Board', BOARD
   })
 })
 
+/* walker 1's find (22 Dec 26, W7): the time typed puts "(prev day)" in the wave's heading, the heading's buttons move along
+   and another stands under the lift; one line retyped does it too */
+describe('a button of the wave\'s heading that moves along as the box is left', () => {
+  const other = () => $('#eWeek button')
+  it('the Scheduler Board: Auto sort sorts at the first press', async () => {
+    await start(BOARD, [A]); await type(BOARD, 0, 'RU IN TIME 0700<br>VL IN TIME 2330')
+    await pressMouse($(`${BOARD} [data-sortsec="w.0.0"]`), other)
+    expect(lines()).toEqual(['VL IN TIME 23:30', 'RU IN TIME 07:00'])
+  })
+  it('Edit Schedule: "+ In-time" adds its line at the first press, one line retyped', async () => {
+    await start(WEEK, [A]); await type(WEEK, 0, 'IN TIME 2330')
+    await pressMouse($(`${WEEK} [data-itadd="0|0"]`), other)
+    expect(lines()).toHaveLength(2)
+  })
+  it('a press dragged off the button before the lift does nothing', async () => {
+    await start(BOARD, [A]); await type(BOARD, 0, 'RU IN TIME 0700<br>VL IN TIME 2330')
+    const b = $(`${BOARD} [data-sortsec="w.0.0"]`)
+    await act(async () => { point(b, 'pointerdown'); (document.activeElement as HTMLElement).blur() }); await wait()
+    document.elementFromPoint = () => null
+    await act(async () => { point(document.body, 'pointerup', 300) }); await wait(450)
+    expect(lines()).toEqual(['RU IN TIME 07:00', 'VL IN TIME 23:30'])
+  })
+})
+
 describe('the Scheduler Board', () => {
   const grip = (i: number) => $(`${BOARD} [data-move="mv:it.0.0.${i}"] .sb-grip`)
   /* mid-page, away from the edges where a held row scrolls the page (and, with no layout here, loses its place) */

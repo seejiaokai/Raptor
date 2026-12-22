@@ -176,7 +176,7 @@ if (typeof document !== 'undefined') {
    chance to click — at once after a mouse, a little later after a finger, whose focus moves only after the lift — a
    press whose button was replaced and whose click reached no copy of it gives the click to the replacement under the
    lift: the same button, drawn again. A press the browser clicked, or a button never replaced, is left alone. */
-type Press = { el: HTMLElement, html: string, done: boolean, at: DOMRect | null, it: (() => HTMLElement | null) | null }
+type Press = { el: HTMLElement, html: string, done: boolean, at: DOMRect, page: ParentNode, it: (() => HTMLElement | null) | null }
 let PRESSED: Press | null = null
 const buttonOf = (t: any): HTMLElement | null => (t && t.closest ? t.closest('button') as HTMLElement | null : null)
 /* Edit Schedule's count line ([END-TIME-GUARD], the re-walk's N3) is the one such button whose words the save itself
@@ -190,24 +190,33 @@ const sameButton = (b: HTMLElement, p: Press) => b === p.el || (p.it ? b === p.i
 const inBox = (r: DOMRect, x: number, y: number) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
 const overlap = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
 const lineAgain = (p: Press, x: number, y: number): HTMLElement | null => {
-  const at = p.at; if (!at || !inBox(at, x, y)) return null
+  const at = p.at; if (!p.el.hasAttribute('data-tgnext') || !inBox(at, x, y)) return null
   const day = p.el.getAttribute('data-tgnext')
   return [...document.querySelectorAll<HTMLElement>('button[data-tgnext]')]
     .find(b => b.getAttribute('data-tgnext') === day && overlap(b.getBoundingClientRect(), at)) || null
 }
+/* ...and any button the redraw moved along (walker 1's W7, 22 Dec 26: an evening-before time puts "(prev day)" in the wave's
+   heading, so Auto sort, "+ In-time" and "+ Line" slide right and another stands under the lift). It is the one button of
+   the page pressed that is drawn exactly as the one pressed was; two alike, or a press dragged off, go nowhere. */
+const movedAlong = (p: Press, x: number, y: number): HTMLElement | null => {
+  if (!inBox(p.at, x, y)) return null
+  const same = [...p.page.querySelectorAll<HTMLElement>('button')].filter(b => b.outerHTML === p.html)
+  return same.length === 1 ? same[0]! : null
+}
+const pageOf = (b: HTMLElement): ParentNode => b.closest('#schedBoard,#eWeek') || document
 /* An In-time line's ✕ is the button that carries its line's NUMBER, which leaving the box changes: drawn again under a new
    number the press was lost, and after a cleared line the line below stood under the lift with the old number, so its ✕
    took that one too. It is found by its line (intimePressed), on the page it was pressed on. */
 const delAgain = (b: HTMLElement): Press['it'] => {
   const at = b.dataset.itdel?.split('|').map(Number); if (!at) return null
-  const now = intimePressed(at[0]!, at[1]!, at[2]!, document.activeElement), page = b.closest('#schedBoard,#eWeek') || document
+  const now = intimePressed(at[0]!, at[1]!, at[2]!, document.activeElement), page = pageOf(b)
   return () => { const ix = now(); return ix == null ? null : page.querySelector<HTMLElement>(`[data-itdel="${at[0]}|${at[1]}|${ix}"]`) }
 }
 if (typeof document !== 'undefined') {
   document.addEventListener('pointerdown', e => {
     const b = buttonOf(e.target)
     PRESSED = b && textBoxOf(document.activeElement)
-      ? { el: b, html: b.outerHTML, done: false, at: b.matches('[data-tgnext],[data-itdel]') ? b.getBoundingClientRect() : null, it: delAgain(b) } : null
+      ? { el: b, html: b.outerHTML, done: false, at: b.getBoundingClientRect(), page: pageOf(b), it: delAgain(b) } : null
   }, true)
   document.addEventListener('pointercancel', () => { PRESSED = null }, true)
   document.addEventListener('click', e => { const b = buttonOf(e.target); if (PRESSED && b && sameButton(b, PRESSED)) PRESSED.done = true }, true)
@@ -219,7 +228,7 @@ if (typeof document !== 'undefined') {
       PRESSED = null
       if (p.done || p.el.isConnected) return
       const now = buttonOf(document.elementFromPoint(x, y))
-      const to = p.it ? (inBox(p.at!, x, y) ? p.it() : null) : now ? (sameButton(now, p) ? now : null) : lineAgain(p, x, y)
+      const to = p.it ? (inBox(p.at, x, y) ? p.it() : null) : now && sameButton(now, p) ? now : (now ? null : lineAgain(p, x, y)) || movedAlong(p, x, y)
       if (to) to.click()
     }, e.pointerType === 'mouse' ? 0 : 400)
   }, true)

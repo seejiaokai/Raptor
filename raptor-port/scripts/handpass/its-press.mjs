@@ -64,6 +64,12 @@ for (const q of [false, true]) {
   cases.push([`grip-below ${how}`, 'board', [A, Z], async w => { await typeTwo(w, 'board', 0); await hand(w, G('board', 1), G('board', 0), q); return [Z, VL, RU] }])
   cases.push([`grip-last ${how}`, 'board', [A, Z, N], async w => { await typeTwo(w, 'board', 1); await hand(w, G('board', 2), G('board', 0), q); return [N, A, VL, RU] }])
 }
+/* the wave's heading takes "(prev day)" as the box is left, and its buttons slide along under the press (walker 1's W7) */
+cases.push(['moved sort', 'board', [A], async w => { await typeTwo(w, 'board', 0, 'RU IN TIME 0700', 'VL IN TIME 2330'); await hand(w, '#schedBoard [data-sortsec="w.0.0"]:visible'); return ['VL IN TIME 23:30', 'RU IN TIME 07:00'] }])
+for (const s of ['week', 'board']) cases.push([`moved add ${s}`, s, [A], async w => {
+  await typeTwo(w, s, 0, 'RU IN TIME 0700', 'VL IN TIME 2330'); await hand(w, `${root(s)} [data-itadd="0|0"]:visible`)
+  return ['RU IN TIME 07:00', 'VL IN TIME 23:30', '23:30H: IN TIME + WX/NOTAMS']
+}])
 cases.push(['arrow', 'board', [A, Z], async w => {
   await typeTwo(w, 'board', 0)
   const other = await days(w, 1)

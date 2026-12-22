@@ -102,6 +102,7 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
     ['a sheet as plain text', '<div>VL IN TIME<span style="white-space:pre"><span style="white-space: normal;">\t</span></span>0900</div><div>RU IN TIME<span style="white-space:pre"><span style="white-space: normal;">\t</span></span>1000</div>', TWO],
     ['two lines copied with their boxes lost on the way', '<span style="font-weight: 800;">09:00H</span>: VL IN TIME<span style="font-weight: 800;">10:00H</span>: RU IN TIME', ['09:00H: VL IN TIME', '10:00H: RU IN TIME']],
     ['two boxes copied from the week', '<span class="itline"><span style="font-weight: 800;">09:00H</span>: VL IN TIME</span><button>✕</button><span class="itline"><span style="font-weight: 800;">10:00H</span>: RU IN TIME</span>', ['09:00H: VL IN TIME', '10:00H: RU IN TIME']],
+    ['two boxes copied, neither opening with its time', '<span class="itline">VL IN TIME 0900</span><span class="itline">RU IN TIME 1000</span>', TWO],
     ['two rows copied from the board', '<div class="itrow"><span class="sb-grip">⠿</span><span class="itline"><b>09:00H</b>: VL IN TIME</span><button>✕</button></div><div class="itrow"><span class="sb-grip">⠿</span><span class="itline"><b>10:00H</b>: RU IN TIME</span><button>✕</button></div>', ['09:00H: VL IN TIME', '10:00H: RU IN TIME']],
     ['three', 'VL IN TIME 0900<br>RU IN TIME 1000<br><br>1100 IN TIME', [...TWO, '11:00 IN TIME']],
     ['the words and their times on lines of their own', 'VL IN TIME<br>0900<br>RU IN TIME<br>1000', TWO],

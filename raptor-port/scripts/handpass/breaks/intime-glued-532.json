@@ -313,8 +313,8 @@
   "n": 32,
   "name": "D4318: a pressed ✕ is found by its line",
   "file": "src/ui/textedit.ts",
-  "find": "done: false, at: b.matches('[data-tgnext],[data-itdel]') ? b.getBoundingClientRect() : null, it: delAgain(b) }",
-  "put": "done: false, at: b.matches('[data-tgnext],[data-itdel]') ? b.getBoundingClientRect() : null, it: null }",
+  "find": "page: pageOf(b), it: delAgain(b) }",
+  "put": "page: pageOf(b), it: null }",
   "tests": [
    "src/ui/intimepress.test.tsx"
   ]
@@ -407,6 +407,26 @@
   "put": "",
   "tests": [
    "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 42,
+  "name": "a button moved along keeps its press",
+  "file": "src/ui/textedit.ts",
+  "find": " || movedAlong(p, x, y)",
+  "put": "",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 43,
+  "name": "a press dragged off a moved button goes nowhere",
+  "file": "src/ui/textedit.ts",
+  "find": "  if (!inBox(p.at, x, y)) return null\n  const same",
+  "put": "  const same",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
   ]
  }
 ]

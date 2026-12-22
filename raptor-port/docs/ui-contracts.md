@@ -1011,7 +1011,8 @@ Chromium cannot raise an iPhone keyboard).
 takes the focus from the box, the box saves and the redraw replaces the button under the press, so the browser's click
 reached nothing. `textedit.ts` notes a press that lands on a button while a text box has the caret; once the browser
 has had its chance to click (at once after a mouse, 400ms after a finger), a press whose button was replaced and whose
-click reached no copy of it gives the click to the same button drawn again under the lift. Pinned:
+click reached no copy of it gives the click to the same button drawn again under the lift, or, where the redraw moved it
+along ("(prev day)" arriving in a wave's heading, 22 Dec 26), to the one button of that page drawn exactly alike. Pinned:
 `e2e/schedule-tab.spec.ts` "one press of a button after a changed box does its job" (red first, phone and desktop).
 
 **An In-time line's own controls follow the LINE, not its number (D4318, 22 Dec 26).** Leaving an In-time box adds lines

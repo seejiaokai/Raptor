@@ -20,31 +20,31 @@ Every reader goes through `reporting.ts parseReportingLines`; every typed write 
 
 | Place | Shows the line as saved | Usable there | What else is painted there | Scenario, picture |
 |---|---|---|---|---|
-| Edit Schedule's week, desktop | | | | |
-| Edit Schedule's week, phone | | | | |
-| Scheduler Board, desktop | | | | |
-| Scheduler Board, phone | | | | |
-| View-only Sched, member and admin | | | | |
-| A look back at an issued version | | | | |
+| Edit Schedule's week, desktop | YES | YES | the amendment's marks, the note: right | W1, W3–W6, W8–W10; desk-W3-3-week |
+| Edit Schedule's week, phone | YES | YES | the same | the same, phone-W3-8-week |
+| Scheduler Board, desktop | YES | YES, once W7 was fixed | the grip, the landing line: right | W1–W10; desk-W2-slow-typed1-WX-settled |
+| Scheduler Board, phone | YES | YES | the same | W1–W10, X4; phone-W2-slow-typed1-NOTAMS-settled |
+| View-only Sched, member and admin | YES | NO, because read only | marks: right | W3, W10, X8; desk-W10-18-member |
+| A look back at an issued version | YES, its own lines | NO, because read only | nothing waiting shown | W3, X5; desk-W3-5-original |
 
 | Reads the clock | The same as `VL IN TIME 0900` | Scenario |
 |---|---|---|
-| Crew rest and its warning | | |
-| The long day, Insights' work hours | | |
-| OIL Earn and the Leave War | | |
-| The wave header, the free-crew strip, the SANS check | | |
-| Auto sort, Sort all | | |
-| The red note and the warning list | | |
-| "+ In-time"'s fill | | |
+| Crew rest and its warning | YES | X1 (no case found where the in-time itself decides the next day's rest; the tests hold it) |
+| The long day, Insights' work hours | YES | X1, X6 |
+| OIL Earn and the Leave War | YES, before and after publishing, AL1, Undo, a reload | X2 |
+| The wave header, the free-crew strip, the SANS check | YES | X1 |
+| Auto sort, Sort all | YES | W7 |
+| The red note and the warning list | YES | W8 |
+| "+ In-time"'s fill | YES | W4, W9 |
 
 | Records it | Right on screen | Scenario |
 |---|---|---|
-| "N pending", the changes window, the history | | |
-| Undo, Redo, a reload | | |
+| "N pending", the changes window, the history | YES, 1 pending naming the old line and both new | W3, X3 |
+| Undo, Redo, a reload | YES, one step | X3 |
 
 ## The tests and the breaks
 
-Failing first: 12 of the engine's new tests and the box's one on the live app's code (`D:/raptor-work/532/red-engine.txt`, `red-box.txt`); 22 of the split's on the code before it (`D:/raptor-work/533/red-split.txt`). Green after. The breaks: `scripts/handpass/breaks/intime-glued-532.json`, 41.
+Failing first: 12 of the engine's new tests and the box's one on the live app's code (`D:/raptor-work/532/red-engine.txt`, `red-box.txt`); 22 of the split's on the code before it (`D:/raptor-work/533/red-split.txt`). Green after. The breaks: `scripts/handpass/breaks/intime-glued-532.json`, 43; on f41f22643c every one caught but "a line's own box copied opens a line", which has a test since.
 
 **Tests that now expect the opposite (D4303):** `0800IN TIME + WX/NOTAMS` expected the "no recognised clock" note (`rally-workspan.test.ts`, W19 and RF5) and now expects none: it is 08:00, by his D4319. Two lines in one box, each with a time, expected one joined line (`intimesadd.test.tsx`, this branch's own) and now expect two, by his D4318.
 
@@ -81,9 +81,18 @@ Failing first: 14 of `ui/intimepress.test.tsx`'s 17 (`D:/raptor-work/534/red-pre
 
 ## The walk's finds
 
+Both walkers walked 399724f101 (index-BwtqKuoX.js), Opus 5.6. **Walker 1** (his PC, high, signs off; 23:14–23:51, about 9 min of it waiting; 449,000 tokens): 19 of 20 rows PASS, 1 FAIL. **Walker 2** (Claude's cloud, its level not shown; 26 min): X1–X8 PASS, 205 pictures. Reports and pictures: `D:/raptor-work/534/walks/`.
+
+1. **W7, FAIL, older, fixed (chat 534):** a time of the evening before puts "(prev day)" in the wave's heading as the box is left; its buttons slide along under the mouse and the press (Auto sort, "+ In-time", "+ Line") was lost, one line retyped the same. Failing test first (`intimepress.test.tsx`, "moves along"); `textedit.ts movedAlong`. Re-walked by the host with real presses, both pages and sizes, and every ✕ again: 54 checks, all right (`D:/raptor-work/534/after2/`, index-RQzonjGF.js).
+2. **For him:** the box's own ✕ with two lines typed takes the first and leaves the second; Tab goes from the box past the new line to the next old one.
+3. **Left, each the same for lines typed separately:** `09:00VL IN TIME` over `RU IN TIME 1000` names VL and also says "RU: reporting line 1 has no recognised clock"; two rows joined with no space (`VL IN TIME 0900RU IN TIME 1000`) keep 0900 unread, with no note; Publish pressed with a line still being typed saves it, which clears the four names, and only "4 to sign" says so; 5,000 pasted spaces are kept.
+4. A mouse cannot select across two boxes, so "two lines copied off the schedule" can be done only by the browser's own selection handles, if at all.
+
 ## The code reads
 
 ## What was not walked, and why
+
+A real iPhone: its keyboard's second row, a paste from Notes or WhatsApp, a tap that leaves the caret in the box (his look). ✕ Wave and Traffic with the caret in a line; Publish AL1 with the caret in.
 
 Known limits, not faults (for the closing report):
 - With no callsigns typed on the wave yet, `VL IN TIME 0900`, `RU`, `IN TIME 1000` on three lines keeps `RU` with VL: nothing says it is a formation.
