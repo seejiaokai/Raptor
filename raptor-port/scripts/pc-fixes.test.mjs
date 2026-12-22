@@ -2742,7 +2742,8 @@ const b=await chromium['launch']();console.log('HELD '+held());await b.close()`)
 
 test('the browser count leaves every other module alone: no property of it is read, nothing is printed', t => {
   const { dir } = fixture(t)
-  fs.writeFileSync(join(dir, 'a.cjs'), `exports.one=1;require('./b.cjs');require('./getter.cjs')`)
+  fs.writeFileSync(join(dir, 'a.cjs'), `exports.one=1;require('./b.cjs');require('./getter.cjs');require('./inner.cjs')`)
+  fs.writeFileSync(join(dir, 'inner.cjs'), `exports.chromium={get launch(){console.error('READ');return ()=>{}}}`)
   fs.writeFileSync(join(dir, 'b.cjs'), `require('./a.cjs')`)
   fs.writeFileSync(join(dir, 'getter.cjs'), `Object.defineProperty(exports,'chromium',{enumerable:true,get(){console.error('READ');return {}}})`)
   const r = cp.spawnSync(process.execPath, ['--import', preload, join(dir, 'a.cjs')], { cwd: dir, encoding: 'utf8', timeout: 30000, windowsHide: true,
