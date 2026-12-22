@@ -10,3 +10,9 @@ The page: https://claude.ai/artifact/HW74qvhwv8jSosioatRah1 (round 1 of 2, made 
   1. Refusing a leave with more than 20 files: it is refused and every file stays. (The page's A adds: they stay if it is approved again; nobody can add more while it has 20 or more; one new leave replacing two half-day bids with 11 and 10 files keeps all 21.)
   2. The note for a 21st file: "…would have 21 files, and it can hold only 20."
   4. The next ✕ after "Delete": the warning comes back first, as one rule for every button: ✕ closes without saving only while the warning is on screen; if the warning has gone, ✕ tries to save and warns again.
+
+## The drag window's mock-up, [LW-DRAG-LISTS-LEAVE] (23 Dec 26)
+
+- To the page with the list (https://claude.ai/artifact/5HXd754r45PtCW2hMFkLxP), none of its questions answered: "what if someone selected 20 inputs across different ppeople and different combination of inputs. firstly we have to ask ourselves is this design we proposed makes sense?" The host answered no, and proposed no list: one line saying what is picked, Approve and Refuse on the pending ones only.
+- "what do u think fable": a fresh Fable, not told which was the host's, chose no list too, with three additions: the dragged days stay marked; Refuse asks first when everything picked is approved; a short note as the window closes.
+- "yes draw the no-list version with fable's additions". A drawing, not yet an approval of the design.
