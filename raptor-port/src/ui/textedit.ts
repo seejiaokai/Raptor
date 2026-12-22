@@ -53,10 +53,12 @@ const heal = (el: any, want: any) => { if (el.children.length || el.textContent 
 
 /* The words of ONE in-time line as they stand in its box. Shift+Enter or a paste of two lines puts a break there, which
    textContent drops: "500 FT" and "FL 240 …" were glued to "500 FTFL 240 …", and the height read as a time (D4315, the walk
-   of 22 Dec 26). A break is a space: one line stays one line, and no two words become one. */
+   of 22 Dec 26). A break is a space: one line stays one line, and no two words become one. A pasted list, heading or table
+   cell stands apart as a line does. */
+const OWN_LINE = /^(DIV|P|LI|UL|OL|DL|DT|DD|TABLE|CAPTION|THEAD|TBODY|TFOOT|TR|TD|TH|H[1-6]|PRE|BLOCKQUOTE|SECTION|ARTICLE|HEADER|FOOTER)$/
 const lineWords = (el: Node): string => [...el.childNodes].map(n => n.nodeName === 'BR' ? '\n' : n.nodeType === 3 ? n.nodeValue || ''
-  : /^(DIV|P)$/.test(n.nodeName) ? '\n' + lineWords(n) + '\n' : lineWords(n)).join('')
-const itText = (el: Node) => lineWords(el).replace(/\s*\n\s*/g, ' ').trim()
+  : OWN_LINE.test(n.nodeName) ? '\n' + lineWords(n) + '\n' : lineWords(n)).join('')
+const itText = (el: Node) => lineWords(el).split('\n').map(s => s.trim()).filter(Boolean).join(' ')
 
 /* D502: preview the active text without writing a keystroke to history or
    repainting the editable span. The ordinary blur/Enter path still commits. */

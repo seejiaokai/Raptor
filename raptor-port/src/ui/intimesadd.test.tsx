@@ -364,8 +364,9 @@ describe('adding and removing in-time lines', () => {
         expect(w.intimes[0], 'a click in and out').toBe(stored)
         expect(elogRows().length, 'and no new line in the history').toBe(lines)
       }
-      await leave(intimeFold(keep[0]))
-      expect(w.intimes[0]).toBe(intimeFold(keep[0]))
+      const old = keep[0]!.replace(/^(\d\d)(\d\d)/, '$1:$2')
+      await leave(old)
+      expect(w.intimes[0], 'its old words back').toBe(old)
     } finally {
       w.intimes = keep.slice()
       await act(async () => { setDayApproved(0, false); notify() })
@@ -386,6 +387,11 @@ describe('adding and removing in-time lines', () => {
         ['IN TIME 0900<br><br>500 FT', 'IN TIME 09:00 500 FT'],
         ['0900<br>IN TIME', '09:00 IN TIME'],   // glued, "0900IN TIME" is a clock nobody can read, and the note said so
         ['<b>09:00</b>: VL<br>', '09:00: VL'],
+        /* as a list, a table's cells, a heading or paragraphs are pasted (the code reads, 22 Dec 26) */
+        ['<ul><li>500 FT</li><li>FL 240 IN TIME 0900</li></ul>', '500 FT FL 240 IN TIME 09:00'],
+        ['<table><tbody><tr><td>VL IN TIME</td><td>0900</td></tr></tbody></table>', 'VL IN TIME 09:00'],
+        ['<table><tbody><tr><td>500 FT</td></tr><tr><td>IN TIME 0900</td></tr></tbody></table>', '500 FT IN TIME 09:00'],
+        ['<h3>VL IN TIME</h3><h3>0900</h3>', 'VL IN TIME 09:00'], ['<p>500 FT</p><p>IN TIME 0900</p>', '500 FT IN TIME 09:00'],
       ]) {
         await act(async () => {
           line().dispatchEvent(new Event('focusin', { bubbles: true }))
@@ -402,6 +408,24 @@ describe('adding and removing in-time lines', () => {
     } finally {
       w.intimes = keep.slice()
       await act(async () => { notify() })
+    }
+  })
+
+  it('D4315 a long run of spaces in the box is read as fast as it is typed (the code reads, 22 Dec 26: the time grew with its square)', async () => {
+    const w = W0(), keep = w.intimes.slice(), line = $(`#eWeek [data-itline="0|0|0"]`)
+    const took = async (spaces: number) => {
+      line.textContent = 'VL IN TIME 0900' + ' '.repeat(spaces) + 'WX'
+      const from = process.hrtime.bigint()
+      line.dispatchEvent(new Event('input', { bubbles: true }))
+      return Number(process.hrtime.bigint() - from) / 1e6
+    }
+    try {
+      await took(100)
+      expect(await took(60_000), 'ms; it was about 3000').toBeLessThan(400)
+    } finally {
+      w.intimes = keep.slice()
+      line.textContent = keep[0]!
+      await act(async () => { line.dispatchEvent(new Event('focusout', { bubbles: true })); notify() })
     }
   })
 

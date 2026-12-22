@@ -30,28 +30,35 @@ export function scReport(f:any,toM:number,lead?:number|null){
    A NUMBER THAT COULD HONESTLY BE A TIME IS LEFT ALONE, since a lost in-time is silent and a misread height is not: so a
    range climbs, a level is at most 600, 0900 FT is a time, and so is the 1030 of 1030-1500 FT. css: the wave's callsigns —
    where a formation is called FT or FL the word standing by itself is its name (D500, D4316), though never one joined to its
-   figures: FL100-250 is a height in any wave. Each choice, and the few losses taken, with examples:
+   figures: FL100-250 is a height in any wave. A longer callsign that begins with a mark is a name there too (FT 1, A22: D504),
+   and the number after it is no part of a range. Each choice, and the few losses taken, with examples:
    docs/superpowers/specs/2026-12-22-intime-box-heights-design.md §3; held against the old reader by intimeheights.test.ts. */
-const EDGE='(^|[^A-Za-z0-9:]|(?:^|\\D):)', JOIN='(\\s*[-\\u2013\\u2014]\\s*|\\/|\\s+TO\\s+)', NUM='(\\d{1,2},\\d{3}|\\d{2,5})';
+const EDGE='(^|[^A-Za-z0-9])', DASH='-\\u2010\\u2011\\u2013\\u2014\\u2212', JOIN='(\\s*['+DASH+']\\s*|\\/|\\s+TO\\s+)', NUM='(\\d{1,2},\\d{3}|\\d{2,5})';
 const LEVEL='(\\d{2,3})(?![A-Za-z0-9]|:\\d|\\s*[HL](?![A-Za-z0-9]))';
 const FEET=new RegExp(EDGE+'(?:'+NUM+JOIN+')?'+NUM+'\\s*FT(?![A-Za-z0-9])','gi');
 const LEVELS=new RegExp(EDGE+'(FL\\s*|A)'+LEVEL+'(?:'+JOIN+LEVEL+')?','gi');
-const RADIO=/(^|[^A-Za-z0-9.])([1-3]\d{2}\.\d{1,3})(?=MHZ(?![A-Za-z0-9])|(?![A-Za-z0-9]|\.\d))/gi;
+/* not where its decimals are a clock's own figures: 199.09:00, 199.530 H */
+const RADIO=/(^|[^A-Za-z0-9])([1-3]\d{2}\.\d{1,3})(?=MHZ(?![A-Za-z0-9])|(?![A-Za-z0-9]|\.\d|\s*[HL](?![A-Za-z0-9])|:\d{2}(?!\d|:\d)))/gi;
 const xs=(s:string)=>'x'.repeat(s.length), feet=(n:string)=>+n.replace(',','');
 export function withoutHeights(s:any,css:string[]=[]):string{
-  const named=(w:string)=>css.some(c=>c.trim().toUpperCase()===w);
-  const ft=named('FT'), fl=named('FL');
+  const typed=String(s==null?'':s), afterDigit=(at:number)=>/\d/.test(typed.charAt(at-1));
+  /* how much of the line, from this place on, is one of the wave's callsigns standing as a whole word; 0 for none */
+  const nameAt=(at:number)=>Math.max(0,...css.filter(c=>typed.slice(at,at+c.length).toUpperCase()===c.toUpperCase()
+    &&!/[A-Za-z0-9]/.test(typed.charAt(at-1)+typed.charAt(at+c.length))).map(c=>c.length));
   /* a frequency first, or the feet after its slash take its decimals ("121.500/1000 FT") and leave 121 to be read as 01:21 */
-  let t=String(s==null?'':s).replace(RADIO,(_,edge,n)=>edge+xs(n));
-  t=t.replace(FEET,(all,edge,from,join,to)=>{
-    if(/^0\d{3}$/.test(to)||(ft&&/\sFT$/i.test(all)))return all;
-    const range=from!=null&&feet(from)<feet(to)&&/[05]0$/.test(from)&&!/^0/.test(from)&&!(/^\d{4}$/.test(from)&&/\s/.test(join));
+  let t=typed.replace(RADIO,(all,edge,n,at)=>edge==='.'&&afterDigit(at)?all:edge+xs(n));
+  t=t.replace(FEET,(all,edge,from,join,to,at)=>{
+    /* two figures after a clock's colon are its minutes: the 30 of 10:30 FT, the 50 of 9:50-1000 FT */
+    const minutes=edge===':'&&afterDigit(at)&&/^\d\d$/.test(from??to);
+    if(/^0\d{3}$/.test(to)||(minutes&&from==null)||nameAt(at+all.length-2))return all;
+    const range=from!=null&&!minutes&&feet(from)<feet(to)&&/[05]0$/.test(from)&&!/^0/.test(from)&&!(/^\d{4}$/.test(from)&&/\s/.test(join));
     const keep=edge+(from==null||range?'':from+join);
     return keep+xs(all.slice(keep.length));
   });
-  return t.replace(LEVELS,(all,edge,mark,from,join,to)=>{
-    if(+from>600||(fl&&/^FL\s/i.test(mark)))return all;
-    const range=to!=null&&+to>+from&&+to<=600&&/[05]$/.test(to);
+  return t.replace(LEVELS,(all,edge,mark,from,join,to,at)=>{
+    const name=nameAt(at+edge.length);
+    if(+from>600||(name&&name<=mark.length))return all;
+    const range=to!=null&&!name&&+to>+from&&+to<=600&&/[05]$/.test(to);
     const over=edge.length+mark.length+from.length;
     return edge+(to==null||range?xs(all.slice(edge.length)):xs(all.slice(edge.length,over))+all.slice(over));
   });
@@ -67,8 +74,8 @@ function firstClock(t:string):number|null{
   }
   return null;
 }
-export function intimeTime(s:any,css?:string[]){
-  return firstClock(withoutHeights(s||'',css));
+export function intimeTime(s:any){
+  return firstClock(withoutHeights(s||''));
 }
 export function intimeFold(s:any){
   /* the clocks are found with the heights out of the way, and only their own figures change in the line as typed */
@@ -104,9 +111,13 @@ export interface ReportingIssue {
   box?:boolean;
 }
 const bounded=(term:string)=>new RegExp(`(^|[^A-Za-z0-9])${term}([^A-Za-z0-9]|$)`,'i');
-const inWord=bounded('IN(?:[ \\t-]+TIME|TIME)');
+const inWord=bounded('IN[\\s'+DASH+']*TIME');   // as a paste or a phone spells it too: a hard space, a curly dash
 const rallyWord=bounded('RALLY');
 const immediateWord=bounded('RALLY[ \\t]+AFTER[ \\t]+IN(?:[ \\t-]+TIME|TIME)?');
+/* W19 (5 Oct 26): a clock ATTEMPTED in a spelling the reader does not take — 8h00, 8.00, 0800IN — gets the same
+   "no recognised clock" line as 25:90; digits that are plainly not a clock (FL240, 2 SHIPS, 2.5 HRS) do not. */
+const attempted=(s:string)=>/(?:^|[^A-Za-z0-9])(?:\d{1,2}:\d{2}|\d{3,4})\s*[HL]?(?![A-Za-z0-9])/i.test(s)
+  ||/(?:^|[^A-Za-z0-9])(?:\d{1,2}[.hH]\d{2}(?![A-Za-z0-9])|\d{3,4}(?=[A-Za-z])(?![HLhl](?![A-Za-z0-9])))/.test(s);
 export function parseReportingLines(w:any):ReportingLine[]{
   const css=[...new Set<string>((w.formations||[]).map((f:any)=>String(f.cs??'').trim()).filter(Boolean))];
   return (w.intimes||[]).map((value:any,index:number)=>{
@@ -122,14 +133,10 @@ export function parseReportingLines(w:any):ReportingLine[]{
     const text=String(value??''), bare=withoutHeights(text,css), clock=firstClock(bare), after=immediateWord.test(text), immediate=clock==null&&after;
     const activities:Activity[]=clock!=null?['inTime']:[];
     const targets=css.filter(cs=>bounded(cs.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(text));
-    /* W19 (5 Oct 26): a clock ATTEMPTED in a spelling the reader does not take — 8h00, 8.00, 0800IN — gets the same
-       "no recognised clock" line as 25:90; digits that are plainly not a clock (FL240, 2 SHIPS, 2.5 HRS) do not. */
-    /* a height is no attempt at a clock (D4315), so both looks are at the line without them — but a line that SAYS in-time
-       and whose only number was a height the reader used to take for its time is told too: "VL 1200 FT IN TIME" is as
-       likely a time with a slip in it, and an in-time never goes missing unsaid */
-    const malformed=clock==null&&(/(?:^|[^A-Za-z0-9])(?:\d{1,2}:\d{2}|\d{3,4})\s*[HL]?(?![A-Za-z0-9])/i.test(bare)
-      ||/(?:^|[^A-Za-z0-9])(?:\d{1,2}[.hH]\d{2}(?![A-Za-z0-9])|\d{3,4}(?=[A-Za-z])(?![HLhl](?![A-Za-z0-9])))/.test(bare)
-      ||(inWord.test(text)&&firstClock(text)!=null));
+    /* a height is no attempt at a clock (D4315), so the look is at the line without them — but a line that SAYS in-time is
+       looked at as typed: "VL 1200 FT IN TIME", "1200FT IN TIME" are as likely a time with a slip in it, and an in-time never
+       goes missing unsaid */
+    const malformed=clock==null&&attempted(inWord.test(text)?text:bare);
     return {index,text,clock,activities,targets,immediate,malformed};
   });
 }

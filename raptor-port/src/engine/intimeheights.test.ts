@@ -182,6 +182,46 @@ describe('D4315 what crew rest, OIL, the wave and the sort read', () => {
   })
 })
 
+/* what the three blind reads of the finished code found (22 Dec 26), each failing before its fix */
+describe('D4315 the code reads: beside its neighbours', () => {
+  it.each([
+    ['VL 199.0900', '09:00'], ['VL 199.0900H', '09:00'], ['VL 199.09:00', '09:00'], ['VL 199.530 H', '05:30'], ['VL 199.530L WX', '05:30'], ['VL 199.09:00 BRIEF 1200', '09:00'],
+  ])('%s: a clock standing against a point is still one, before the box is left and after', (s, want) => {
+    expect(said(oldTime(s)), 'the old reader').toBe(want)
+    expect(said(intimeTime(s))).toBe(want)
+    expect(said(intimeTime(intimeFold(s))), 'saved').toBe(want)
+    expect(intimeFold(intimeFold(s)), 'saved twice').toBe(intimeFold(s))
+  })
+  it.each([
+    ['500 FT:1000 FT IN TIME 0900', '500 FT:1000 FT IN TIME 09:00'], ['500 FT:500 FT:FL 240 IN TIME 0900', '500 FT:500 FT:FL 240 IN TIME 09:00'], [':500 FT IN TIME 0900', ':500 FT IN TIME 09:00'],
+    ['0900:500 FT', '09:00:500 FT'], ['0900:FL 240', '09:00:FL 240'], ['0900:1000-1500 FT', '09:00:1000-1500 FT'],
+    ['VL.121.500 IN TIME 0900', 'VL.121.500 IN TIME 09:00'], ['121.5:0900 IN TIME', '121.5:09:00 IN TIME'],
+    ['500\u20111000 FT IN TIME 0900', '500\u20111000 FT IN TIME 09:00'], ['500\u20101000 FT IN TIME 0900', '500\u20101000 FT IN TIME 09:00'], ['FL100\u2212250 IN TIME 0900', 'FL100\u2212250 IN TIME 09:00'],
+    ['FL 600 IN TIME 0900', 'FL 600 IN TIME 09:00'], ['FL 240 HIGH IN TIME 0900', 'FL 240 HIGH IN TIME 09:00'], ['FL 240 LOW IN TIME 0900', 'FL 240 LOW IN TIME 09:00'],
+  ])('%s: every height stays, and VL is in at 09:00', (s, saved) => {
+    expect(intimeFold(s)).toBe(saved)
+    expect(intimeFold(saved)).toBe(saved)
+    expect([said(intimeTime(s)), said(intimeTime(saved))]).toEqual(['09:00', '09:00'])
+  })
+  it('the minutes of a clock are never taken for a height', () => {
+    for (const s of ['10:30 FT', '9:50-1000 FT', '10:30-1000 FT']) expect(said(intimeTime(s)), s).toBe(said(oldTime(s)))
+  })
+  it('D500, D504 a formation whose whole callsign begins with a mark keeps its own in-time: there it is a name', () => {
+    for (const [text, cs, want] of [
+      ['1200 FT 1 SHOW', 'FT 1', '12:00'], ['1200 FT-1 SHOW', 'FT-1', '12:00'], ['1200 ft/vl SHOW', 'FT/VL', '12:00'],
+      ['A22 - 530', 'A22', '05:30'], ['A22/530 SHOW', 'A22', '05:30'], ['A10 TO 530', 'A10', '05:30'], ['fl20-530 SHOW', 'FL20', '05:30'], ['A100 - 530', 'a100', '05:30'], ['FL 100 - 530', 'FL 100', '05:30'],
+      ['fl 530 IN TIME', 'FL', '05:30'],
+    ] as const) {
+      expect(inAt(wave([text, '13:00 IN TIME'], ['VL', cs]), 1), text).toBe(want)
+      expect(inAt(wave([intimeFold(text), '13:00 IN TIME'], ['VL', cs]), 1), text + ' saved').toBe(want)
+    }
+    /* another formation's height is still one beside it */
+    expect(inAt(wave(['VL 500 FT IN TIME 0900'], ['VL', 'FT 1']))).toBe('09:00')
+    expect(inAt(wave(['VL A220-530 IN TIME 0900'], ['VL', 'A22']))).toBe('09:00')
+    expect(inAt(wave(['A22-250 IN TIME 0900'], ['VL', 'A220']))).toBe('09:00')
+  })
+})
+
 describe('D4315 the red note', () => {
   const told = (text: string, css = ['VL']) => reportingIssuesForWave(wave([text], css)).map(i => i.msg)
   const NOTE = ['VL: reporting line 1 has no recognised clock. Check the time.']
@@ -193,7 +233,12 @@ describe('D4315 the red note', () => {
   })
   it('a line that says IN TIME and whose only number the app used to read as the time is told, so none goes missing unsaid', () => {
     for (const s of ['VL 1200 FT IN TIME', 'FL 530 IN TIME', 'VL IN-TIME 1000-1500 FT']) expect(told(s), s).toEqual(NOTE)
-    for (const s of ['FL240 WEST IN TIME', 'VL IN TIME 500FT', 'VL 1200 FT IN TIME 0900']) expect(told(s), s).toEqual([])
+    /* and one that drew the note before this change draws it still: 1200FT was no clock to the old reader, but it was told (the code reads, 22 Dec 26) */
+    for (const s of ['1200FT IN TIME', 'VL IN TIME 1200FT', 'VL IN TIME 500FT', '2400 FT IN TIME']) expect(told(s), s).toEqual(NOTE)
+    expect(told('1230FT: IN TIME + WX/NOTAMS', ['FT'])).toEqual(['FT: reporting line 1 has no recognised clock. Check the time.'])
+    /* the words as a paste or a phone's keyboard spells them: a hard or narrow space, a curly dash, two spaces */
+    for (const s of ['VL IN\u00a0TIME 1200 FT', 'VL IN\u202fTIME 1200 FT', 'VL IN\u2011TIME 1200 FT', 'VL IN\u2013TIME 1200 FT', 'VL IN \u00a0TIME 1200 FT']) expect(told(s), s).toEqual(NOTE)
+    for (const s of ['FL240 WEST IN TIME', 'A200 IN TIME', 'VL 1200 FT IN TIME 0900', 'VL IN TIME 0900 500FT']) expect(told(s), s).toEqual([])
     expect(parseReportingLines(wave(['VL 1200 FT IN TIME']))[0]).toMatchObject({ clock: null, activities: [], malformed: true })
   })
 })
