@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { signInAs, useMsqWorld } from '../test-support/msq-world'
-import { ELOG, elogFlush, elogLoad, elogWeekRows, lineRuns, rowTouches, weekDates, type ELogRow } from '../engine/editlog'
+import { ELOG, elogClear, elogFlush, elogLoad, elogWeekRows, lineRuns, logAction, rowTouches, weekDates, type ELogRow } from '../engine/editlog'
 import { INPUTS, holds } from '../engine/inputs'
 import { lineInputOn } from '../engine/lineinput'
 import { clearCells, placeApproved, setBidStates } from '../leavewar/state/store'
@@ -190,6 +190,11 @@ describe('the runs of days a line keeps', () => {
     const r = row({ date: D(14), end: D(20), runs: [[D(14), D(15)], [D(20), D(20)]], wdate: D(23), wend: D(27), wruns: [[D(23), D(23)], [D(27), D(27)]] })
     expect(Array.from({ length: 16 }, (_, i) => 13 + i).filter(n => rowTouches(r, D(n)))).toEqual([14, 15, 20, 23, 27])
     expect(lineRuns(r)).toEqual({ now: [[D(14), D(15)], [D(20), D(20)]], was: [[D(23), D(23)], [D(27), D(27)]] })
+  })
+  it('days left with the same outer edges as the days reached are kept; the very same days are not', () => {
+    const kept = (left: object) => { elogClear(); logAction(null, 'x', { date: D(15), end: D(17), runs: [[D(15), D(15)], [D(17), D(17)]], wdate: D(15), wend: D(17), ...left }); elogFlush(); return lineRuns(ELOG.rows[0]!).was }
+    expect(kept({})).toEqual([[D(15), D(17)]])
+    expect(kept({ wruns: [[D(15), D(15)], [D(17), D(17)]] })).toEqual([])
   })
   it('a line kept before the runs, and one of a single run, read the same way', () => {
     expect(lineRuns(row({ date: D(14), end: D(20), days: [D(14), D(20)] })).now).toEqual([[D(14), D(14)], [D(20), D(20)]])

@@ -544,10 +544,11 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
     /* the step it is a line of, asked as it is kept — inside its command (the state layer answers: state/store.ts) */
     const st = row.rv ? null : HOOKS.elogStep()
     const r = { ...row, u, lineId: mintLineId(), seq: ELOG.next++, ...(st != null ? { step: elogStepId(st) } : {}) } as ELogRow
-    if (r.step) noteStepUnit(r.step, u, r)
     /* the list in memory is the unit in view's only (elogLoad); another squadron's line is saved, and read with it */
     if (u === UNIT) ELOG.rows.push(r)
     writeRow(r)
+    /* (noted once the save has taken it: a line the gate refuses was told nowhere, and an Undo must not follow it there) */
+    if (r.step) noteStepUnit(r.step, u, r)
     while (ELOG.rows.length > ELOG.cap) dropRow(ELOG.rows.shift()!)
   }
   if (DEFER && DEFER(keep)) return
@@ -601,7 +602,10 @@ export function logAction(di: any, text: string, at?: LineAt) {
     from: (at && at.from) || '', to: (at && at.to) || '',
   }
   if (at && at.end && date && at.end > date) row.end = at.end
-  if (at && at.wdate && (at.wdate !== date || (at.wend || at.wdate) !== (row.end || date))) {
+  /* the days it left, only where they are not the very days it reached — asked of the exact runs too: 15 to 17 Jul shortened
+     to the 15th and the 17th has the same outer edges, and left the 16th */
+  const left = !!at && (at.wdate !== date || (at.wend || at.wdate) !== (row.end || date) || JSON.stringify(at.wruns ?? []) !== JSON.stringify(at.runs ?? []))
+  if (at && at.wdate && left) {
     row.wdate = at.wdate
     if (at.wend && at.wend > at.wdate) row.wend = at.wend
   }
@@ -619,7 +623,7 @@ export function logAction(di: any, text: string, at?: LineAt) {
   if (at && at.days && at.days.length) row.days = at.days.slice()
   if (at && at.wdays && at.wdays.length) row.wdays = at.wdays.slice()
   if (at && at.runs && at.runs.length) row.runs = at.runs.slice()
-  if (at && at.wruns && at.wruns.length) row.wruns = at.wruns.slice()
+  if (at && at.wruns && at.wruns.length && left) row.wruns = at.wruns.slice()
   if (at && at.rv) { row.rv = at.rv; row.steps = (at.steps || []).slice() }
   push(row, (at && at.unit) || undefined)
 }
