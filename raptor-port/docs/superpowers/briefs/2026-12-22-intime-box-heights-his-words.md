@@ -17,3 +17,15 @@
 **His answer:** *"In time we usually never put altitudes inside. So they are only timings. FT or FL Maybe a formation callsign"*
 
 **Taken as B:** the exception for a formation called FT or FL stays.
+
+# Whether heights and frequencies are ever typed there (22 Dec 26, to chat 532)
+
+**He asked first:** *"these examples are for in time?"* Told: yes, all typed in the In-time line above a wave (its picture sent), and most of them rare.
+
+**The question:** "Is a radio frequency ever typed in your In-time lines: A (no, heights only) or B (yes, keep both)?" Told: protecting frequencies was the agents' own addition, not his ask.
+
+**His answer:** *"actually no one would type frequencies and height there. Do u know why these 2 questions popped up in the first place? i rmb u asked me. is it on traffic?"*
+
+**What the records say (chat 532):** yes, it began with Traffic. Chat 519's work on the "pending" and "new" counts asked him how altitudes are typed (D4314, "altitudes of the airspace or traffic"); reading the code for it, that chat saw the In-time box would turn "500 FT" into "05:00 FT", never seen on screen nor reported by anyone, and put it to him as Q2, recommending the fix. The frequencies were the agents' own reading in the design.
+
+**Not yet a ruling:** he has not said to stop the job. Asked next: stop it, or carry on.
