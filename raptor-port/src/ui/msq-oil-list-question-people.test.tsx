@@ -78,6 +78,7 @@ it('a member whose duty is another man’s by then is asked nothing more, and no
   await doing(() => { row().people = [{ p: HEX, by: HEX }]; row().by = HEX })
   await press(tid('oilconf-save'))
   expect([asked(), row().oil ?? null]).toEqual([null, null])
+  expect(said.filter(m => m.includes('Blocked')), 'it never tries a save he may not make').toEqual([])
 })
 it('(pin) the same people under a new object: the answer is written, as before', async () => {
   await list(() => { file([HEX], { [SAT]: 0 }); expect(commitInput(row(), { ...draftOf(row()), remarks: 'x' }, [HEX])).toBe(true) })

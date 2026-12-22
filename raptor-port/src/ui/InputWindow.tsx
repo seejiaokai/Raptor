@@ -46,7 +46,7 @@ import { AskCard, useOffCard, useNoTextUndoBehind } from './AskCard'
 import { discardStanding } from './discard'
 import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
-import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilStands, oilAnswered, oilUnansweredWords, oilSummary, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, WIN_FIELDS, draftChanges, fieldSame, fieldPart, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage, stayThenJoin } from './inputedit'
+import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilSaid, oilStands, oilAnswered, oilUnansweredWords, oilSummary, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, WIN_FIELDS, draftChanges, fieldSame, fieldPart, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage, stayThenJoin } from './inputedit'
 import type { Span } from './inputedit'
 
 /* THE ROLE CHIP'S SWITCH BACK (the guard rail's plan §4.1 row 5): the held window's own way back to the admin view, so the
@@ -281,6 +281,7 @@ export function InputEditor() {
   const pop = useRef<HTMLDivElement>(null)
   useEffect(() => { const n = pop.current; if (!n) return; return holdPageScroll(n) }, [win])
   const base = useRef<any>(null)
+  const baseOil = useRef('')                                  // …and its OIL answers, for a question standing over the form
   const shown = useRef<any>(null)
   const [clash, setClash] = useState<string[]>([])
   /* WHAT HIS CHANGE WAS MADE OVER, per field (`[CAL-CHECK-SEEN]`, the editor — walker G's X-08, 10 Oct 26). `base` moves
@@ -457,7 +458,7 @@ export function InputEditor() {
     shown.current = r
     /* this record is the window's own now: the note kept aside for the input before it (above, `was`) goes */
     setOpenedOn(o => (o && o.was ? { ...o, was: null } : o))
-    base.current = r ? draftOf(r) : null
+    base.current = r ? draftOf(r) : null; baseOil.current = oilSaid(r)
     undoneSeen.current = undoneNow     // opened on the record as it stands: an Undo before this is no news to it
     madeOver.current = {}
     setClash([]); setSwap(null); setEscAsk(false)   // the unsaved question goes with the record it asked about (the code read of 3 Nov 26, F-A4)
@@ -528,13 +529,17 @@ export function InputEditor() {
     entryIds.current = [now.iid]
     const moved = liveP.join('\u0000') !== bp.join('\u0000')
     const fields = new Set(followed().filter(f => !followSame(f, cur, b)).map(f => f.k))
-    if (!moved && !fields.size) return
+    /* AN ANSWER GIVEN OR TAKEN BACK BEHIND IT is no field of the form, but the OIL question standing over it was asked over the old
+       ones: "Answer…" open for a day whose Yes an Undo or a Redo had put back wrote its own over it (D4356; 22 Dec 26) */
+    const said = oilSaid(now), answered = said !== baseOil.current
+    baseOil.current = said
+    if (!moved && !fields.size && !answered) return
     /* A START AND AN END ARE ONE PART WHERE THE STEP IS HIS: one put back beside the other as he had picked it can end before it starts */
     if (byHim && (fields.has('start') || fields.has('end'))) {
       fields.add('start').add('end'); setMidPick(false); setDatesPicked(false)
       setCalKey(k => k + 1)                   // and the calendar turns to them: it stayed on the month they had been moved to
     }
-    let over = byHim && fields.size > 0       // a question standing over the form goes (below)
+    let over = answered || (byHim && fields.size > 0)       // a question standing over the form goes (below)
     /* what of his such a step takes, and who the window is for after it: the Undo's note says both (undofollow.ts) — the people
        only where something in the window was his, for a remark typed for Cinder is Hex's now */
     const lost = new Set<string>(), hadHis = changedFrom(b, bp).length > 0
@@ -562,8 +567,8 @@ export function InputEditor() {
          Back does. The same people in another order is no change of them. */
       if (what) over = true
     }
-    /* …AND AT HIS OWN UNDO, WHATEVER OF THE INPUT IT CHANGED: the question was asked of the input as it stood before — the two
-       that hang from Delete and "Take me out" too */
+    /* …AND AT HIS OWN UNDO, WHATEVER OF THE INPUT IT CHANGED — a field, the people or an answer: the question was asked of the
+       input as it stood before — the two that hang from Delete and "Take me out" too */
     if (over) {
       const own = !!oilConf?.shut
       setUpConf(null); setMedConf(null); setOilConf(null); setDocConf(null)

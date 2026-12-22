@@ -30,7 +30,7 @@ import { openInputOnPage } from './topstate'
 import { addDays } from '../state/flyplan-model'
 import { todayIso } from '../state/units'
 import { LONGEST_RUN } from '../leavewar/absences'
-import { holidayOwnNameOf, nonWorkingFor, oilOpenOn, unitDayFacts, useWarFacts } from '../leavewar/sync'
+import { holidayOwnNameOf, nonWorkingFor, oilOpenOn, unitDayFacts, useWarFacts, type OilOpen } from '../leavewar/sync'
 import { FloatWin } from './FloatWindow'
 import { keysAfterOilList } from './interactions'
 import { InputCard } from './InputCard'
@@ -145,15 +145,15 @@ function footSaid(held: { cs: string; last: boolean } | null, rows: number, done
   return held.last ? 'Save: the rest stays unanswered for now' : 'Save: the next sign-off asks the rest'
 }
 
-/* EVERY PICK CUT TO ITS DAYS STILL OPEN, and dropped with none left. Where nothing drops the SAME object comes back: this is
+/* EVERY PICK CUT TO ITS DAYS STILL OPEN, and dropped with none left, or with other people on the input (ui/oilday.ts pickOn). Where nothing drops the SAME object comes back: this is
    asked after every draw, and a new one each time would draw the list again without end */
 type Picks = Record<string, Exclude<OilPicked, string> | undefined>
-function cutPicks(picks: Picks, open: readonly { iid: string; days: string[] }[]): Picks {
-  const days = new Map(open.map(o => [o.iid, o.days])), kept: Picks = {}
+function cutPicks(picks: Picks, open: readonly OilOpen[]): Picks {
+  const now = new Map(open.map(o => [o.iid, o])), kept: Picks = {}
   let cut = false
   for (const [iid, p] of Object.entries(picks)) {
     if (!p) continue
-    const k = pickOn(p, days.get(iid) ?? [])
+    const o = now.get(iid), k = o ? pickOn(p, o) : null
     if (k) kept[iid] = k
     if (k?.days.length !== p.days.length) cut = true
   }
@@ -175,14 +175,15 @@ function Body({ from, to, unit, name, said, plain, hold }: { from: string; to: s
   /* A ROW IS ANSWERED ONCE ITS PICK COVERS EVERY DAY OPEN ON IT NOW (correction 9 — ui/oilday.ts OilPicked): a day opened
      again behind the list leaves the button lit for the days it was pressed for, and the row still to answer. Save is there
      while any pick has a day to write. */
-  const pickOf = (o: { iid: string; days: string[] }) => pickOn(picks[o.iid], o.days)
-  const whole = (o: { iid: string; days: string[] }) => pickOf(o)?.days.length === o.days.length
+  const pickOf = (o: OilOpen) => pickOn(picks[o.iid], o)
+  const whole = (o: OilOpen) => pickOf(o)?.days.length === o.days.length
   const done = rows.filter(x => whole(x.o)).length
   const some = rows.some(x => pickOf(x.o))
   /* A PICK FOR A DAY NO LONGER ASKED IS GONE FOR GOOD (row 26, then the four readers of its first fix, 22 Dec 26): after every
      draw each pick is cut to its days still open. Only narrowed as it was read, it lit again when its day came back — the
      holiday shortened and put back, or another holiday entered on the freed day, whose question he was never asked. What is
-     picked for a day still open stays: a holiday renamed, a weekend day off either way. */
+     picked for a day still open stays: a holiday renamed, a weekend day off either way. The same for a pick whose people
+     changed: they back again, it is asked again. */
   useEffect(() => { setPicks(p => cutPicks(p, open)) })
   /* "WHAT IS LEFT GOES TO THE SCHEDULERS' BELLS" IS SAID ONLY WHERE IT IS TRUE (the fresh read of the finished code, F3 —
      14 Oct 26). A scheduler's bell carries an OIL line only for a day that was MADE a holiday while something on it
@@ -204,16 +205,16 @@ function Body({ from, to, unit, name, said, plain, hold }: { from: string; to: s
     notify()
   }
   /* (the lit button pressed again lets go — or, where a day has opened since, takes that day in first) */
-  const pick = (o: { iid: string; days: string[] }, v: OilPick) =>
+  const pick = (o: OilOpen, v: OilPick) =>
     setPicks(p => {
-      const was = pickOn(p[o.iid], o.days)
-      return { ...p, [o.iid]: was?.v === v && was.days.length === o.days.length ? undefined : { v, days: o.days } }
+      const was = pickOn(p[o.iid], o)
+      return { ...p, [o.iid]: was?.v === v && was.days.length === o.days.length ? undefined : { v, days: o.days, who: o.who } }
     })
   /* "YES TO ALL" AND "NO TO ALL" PICK ONLY WHAT HE MAY ANSWER (D2262, D2310): the gate refuses a whole Save for one row that is
      not his — a duty naming a man of another squadron — so that row is left to whoever can answer it, and the rest save */
   const all = (v: OilPick) => {
     const may = mayAnswerOil()
-    setPicks(Object.fromEntries(rows.filter(x => may(x.r, x.o.days[0]!)).map(x => [x.o.iid, { v, days: x.o.days }])))
+    setPicks(Object.fromEntries(rows.filter(x => may(x.r, x.o.days[0]!)).map(x => [x.o.iid, { v, days: x.o.days, who: x.o.who }])))
   }
   /* OPENED BY A SIGN-OFF BOX (his D2294, D2299, D2800 — ui/oilsign.ts): the name picked there is held, not written. Save
      writes the answers and then the name; Later writes the name with no answer, and the next press asks again; ✕ and
