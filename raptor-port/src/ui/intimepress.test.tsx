@@ -37,7 +37,7 @@ const type = async (r: string, i: number, html: string) => {
   await act(async () => { el.innerHTML = html; el.dispatchEvent(new Event('input', { bubbles: true })) })
   return el
 }
-const point = (el: Element, name: string) => el.dispatchEvent(new MouseEvent(name, { bubbles: true, cancelable: true, clientX: 0, clientY: 0 }) as any)
+const point = (el: Element, name: string, y = 0) => el.dispatchEvent(new MouseEvent(name, { bubbles: true, cancelable: true, clientX: 0, clientY: y }) as any)
 /* a mouse's press on a button: the caret leaves on the way down, the app redraws, the lift clicks only a button still there */
 const pressMouse = async (el: HTMLElement, under?: () => HTMLElement) => {
   await act(async () => { point(el, 'pointerdown'); (document.activeElement as HTMLElement).blur() }); await wait()
@@ -108,10 +108,12 @@ for (const [where, r] of [['Edit Schedule', WEEK], ['the Scheduler Board', BOARD
 
 describe('the Scheduler Board', () => {
   const grip = (i: number) => $(`${BOARD} [data-move="mv:it.0.0.${i}"] .sb-grip`)
+  /* mid-page, away from the edges where a held row scrolls the page (and, with no layout here, loses its place) */
+  const MID = 384
   const drag = async (from: number, to: number) => {
-    await act(async () => { point(grip(from), 'pointerdown') }); await wait()
-    await act(async () => { point($(`${BOARD} [data-move="mv:it.0.0.${to}"]`), 'pointermove') })
-    await act(async () => { point(document.body, 'pointerup') }); await wait()
+    await act(async () => { point(grip(from), 'pointerdown', MID) }); await wait()
+    await act(async () => { point($(`${BOARD} [data-move="mv:it.0.0.${to}"]`), 'pointermove', MID) }); await wait(60)
+    await act(async () => { point(document.body, 'pointerup', MID) }); await wait()
   }
   it('two lines typed, then the grip of the line below: the line pressed is the line that moves', async () => {
     await start(BOARD, [A, Z]); await type(BOARD, 0, TWO); await drag(1, 0)
