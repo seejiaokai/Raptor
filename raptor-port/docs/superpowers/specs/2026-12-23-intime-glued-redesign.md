@@ -244,3 +244,26 @@ A plain page with a typed box, an input and a button (`D:/raptor-work/538/probe-
 - Nothing prevented (today): the box is left before the click, in all four, the iPhone copy included.
 - A paste whose handler puts in plain words with `execCommand('insertHTML')`: works, and the browser's own Undo takes the whole paste back. All four; the paste event was made by script.
 - For step 2b: a tap on a `div role="button"` in the iPhone copy gave no event at all on this page, not even the box being left. Look at it on the app's own chips before relying on them.
+
+## The host's changes after the two reads (chat 538, 23 Dec 26, about 2:46 am) — these win over the text above
+
+The reads: `docs/superpowers/briefs/2026-12-23-intime-redesign-reads.md`. Both, blind to each other, found change 1.
+
+1. **Way C needs the redraw held for the one click.** A real browser redraws between the box's save and the button's handler, so the button would act off the page: the stores menu in the corner, the board's "+ In-time" caret in the hidden week. So the click's capture listener does three things: set a hold, `a.blur()`, and `setTimeout` 0 to clear the hold and `notify()`. While it is set, `EditWeek`'s, `SchedBoard`'s and the crew panel's paints write nothing. It cannot stick: the timer always comes. The timer is queued before the handler's own ("+ In-time" puts the caret in its new line on a timer of 0), so the redraw lands first. A menu opened by the press stands where its button stood; whether it then follows a scroll as today is to be looked at (`popMenu`'s `place()` lets go of an anchor off the page: give it `locate()`, `sheetfocus.ts`, if not). The ✕ rule "no block round it and not connected: return" rests on this hold.
+2. **Step 0, before step 2: a probe on the built app with the change in,** real mouse and tap, week and board: the order of save, redraw and handler; C, + Block, + Wave, Templates and a question card beside their buttons after a changed take-off; the board's "+ In-time" with the caret in the board's new line. These become browser tests: jsdom cannot see this order.
+3. **The switched window (step 5).** One line in the box: save as today, but do not rewrite the box while it is still `document.activeElement`. More than one line: save nothing, and remember the box, so that its next focus-in refreshes nothing (today's `routeFocusIn` would put the saved line back over his words). Tests send the focus-out and the focus-in. Cost, to tell him: two lines half typed are lost if the phone drops the page while he is away.
+4. **The fold is refused time by time, not line by line,** so a safe time in the same line keeps its colon. `RU IN TIME 09:000`: a test of its own.
+5. **D4405 (his "M2 B"):** the one reader counts a half-typed time, one or two figures and a colon with one figure or none after it, in a line that says IN TIME and has no time it can read, as a try at a time: its own line, with the red note. **D4404:** the box's own ✕ takes the first of two only, as built; `opus-b` P3 is flipped to it.
+6. **The paste door:** no plain words on the clipboard, the browser pastes as today and the small reader reads it; a dropped piece of text the same, never refused in silence; a sheet's cell wrapped in quote marks is unwrapped, a line end inside it a space where its row has other cells, else a line end.
+7. **The warning's key:** drawn and found with `hideKey`, written with `view.warnMuteKey` as now, escaped in the attribute; a warning whose words the save changed answers "no longer raised" (D469), pinned.
+8. **R1's history words (" / ") leave step 5** and wait with the bold for his drawing (D1625).
+9. **The keys on his iPhone (D1048, D1081, D1412)** are a gate of step 2, not a note: typing, "+ In-time", typing again, on his look.
+10. **A list test:** every click address in the week's and the board's drawing is a button, a role "button", a menu item, or on a short named list.
+
+**For him, parked (each with its picture or example in the morning):** (M3) `WAVE 1:0900`: saved as typed with no colon (recommended), or `WAVE 1: 09:00` with a space put in; (M4) a press slid off a button with the caret in a changed box: the caret stays in the box and nothing is saved until he leaves it (recommended), where a live test now expects the box saved and left (`timeguard-screens.test.tsx`, the second N4; D4303 asks him first).
+
+(M5) `RU IN TIME 10` under VL's 09:00 line, one or two figures and no colon, last in the line and straight after IN TIME: the red note too, as D4405 (recommended: the same harm), or joined with no note as today.
+
+**Tests D4405 needs:** the slip below VL's line, above it, by itself; against IN TIME on either side (use the IN TIME pieces of `LEAD` and `TAIL`: `inWord` misses `IN TIME10:0`); beside a readable time; `BRIEF 10:2` and `RATIO 2:1` under VL's line, no note; in a wave that also has a whole-wave line; `RU IN TIME` over `10:0`.
+
+**The order:** 1 the warning's key; 0 and 2 the presses; 3 the pastes; 4 the reader with D4405; 5 the switched window. One fresh Opus checks this section before step 2 is built.
