@@ -60,3 +60,21 @@ of the final printer for every command; for a first look the reason should lead.
 
 **The seats' count so far (D4122):** Astra 1 - 3 reproduced, 2 alone (3, 4), about 13.0M tokens in (12.7M cached), 19k out. Astra 2 - 3 reproduced, 2 alone (2, 5), about 13.5M in (13.3M cached), 16k out. Security Opus - 2,
 both alone (6 reproduced; 7 not met by the host, accepted as a race), about 271k.
+
+# An added read: a fresh, blind Opus on Fable's row (chat 528, 22 Dec 26)
+
+His ask, 22 Dec 26: *"Can u run opus to read it now first? Later I'll ask fable"*. Same commit, its own copy, high thinking. **It is beside Fable's read, not instead of it.** Report: `D:/raptor-work/528/reads/out/opus.md`; the host's
+runs: `D:/raptor-work/528/runs/proof/`; its proof: `D:/raptor-work/528/reads/copy-opus/raptor-port/scripts/limits/opus-first-look-fix-528.test.mjs`.
+
+No serious finding; the design is not wrong; no way to a wrong `DONE`, no hang. **It did not meet serious findings 1 and 2 above**, so its read clears neither.
+
+| # | Finding | Mark |
+|---|---|---|
+| 8 | A second press as the stop opens an old redirect again: the browser drops that page request before it asks the stop, reporting `request` then `requestfailed` (`net::ERR_ABORTED`) with no route call. `end`, in `createGuard.attach`, takes it for an unrouted one: `FAILED UNROUTED`, `STOPPED INTERRUPTED`. A rest of old finding 7. The reader: 6 of 108 deliberate double presses with a redirect, 0 of 146 without one; the host: 3 of 68, and the proof fails | smaller, reproduced |
+| 9 | The same list approved again **on the same day** leaves an identical mark, so nothing sees it. `D:/raptor-work/513/write-first-look.mjs` writes the day only, so the real run has it too. The list is the same, so nothing unapproved can pass | smaller, reproduced |
+| - | W11's control again (7): red in its first 3 runs, green in 5 later ones | known |
+
+- **9 belongs to 2.** Astra 2's own fix for 2 already asks for a mark that differs each time an approval is given, "including reapproval of the same list"; the host's view above left that out. Reading the marks once more is not enough by itself: the redesign needs both.
+- **8 is outside D4352's seven, and its fix loosens an alarm of the stop: his yes first.** To be put to him once, with whatever Fable's read finds. The reader's fix (in `end`, a page request the browser itself aborted during the sign-in is not taken for an unrouted one) kept the 31 `limits-first-look-fix` tests green and gave 0 of 68; no other limits test has run with it. Until then the sitting notes say: press once, and wait.
+- **For the sitting notes:** a line about closing the window can be printed before the code the note holds. W11's control still strips the old switch name. The 15 minutes follow the PC's clock.
+- **The count (D4122):** 3 findings, 2 reproduced by the host (8, 9), 8 alone; 9's cause was already in Astra 2's report. About 11.4M tokens in (9.3M cached), 61k out.

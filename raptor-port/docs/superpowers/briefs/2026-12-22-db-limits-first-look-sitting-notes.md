@@ -7,7 +7,7 @@ Every line he can meet, with what was sent: `raptor-port/docs/superpowers/plans/
 
 1. The agent says it is ready. He has typed his values and has not signed in for the test before.
 2. The agent gives him the one command, ready to paste. A window opens on his database's address.
-3. He signs in there **as the test admin**, on Microsoft's own page. If Microsoft refuses a try, he tries again there or chooses another way to sign in.
+3. He signs in there **as the test admin**, on Microsoft's own page. He presses each button once and waits: a second quick press can, rarely, end the run. If Microsoft refuses a try, he tries again there or chooses another way to sign in.
 4. **He presses nothing in the command window.** It carries on by itself, and gives up after 15 minutes from the opening.
 5. The command ends with one or more result lines, each beginning `DONE`, `STOPPED` or `FAILED`.
 
