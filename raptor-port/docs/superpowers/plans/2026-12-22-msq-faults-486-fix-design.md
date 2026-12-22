@@ -1,5 +1,7 @@
 # The first read's fixes — design and build plan (chat 507, 22 Dec 26)
 
+> **REPLACED 22 DEC 26 by `2026-12-22-msq-faults-486-fix-design-2.md`** (a fresh Fable's redesign, D4340). Kept for its eight points and its history.
+
 > **CHALLENGED 22 DEC 26: NOT TO BE BUILT AS WRITTEN.** Two blind readers, Astra (`../briefs/2026-12-22-msq-faults-486-fix-design-read-astra.md`) and
 > a fresh Opus (`../briefs/2026-12-22-msq-faults-486-fix-design-read-opus.md`), each say A must change (Astra: wrong) and E is wrong. So a **fresh Fable
 > redesigns** (D4340), with both reports in hand; Opus builds. C is sound to both.
