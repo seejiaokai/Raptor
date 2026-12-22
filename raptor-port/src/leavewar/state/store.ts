@@ -3881,7 +3881,17 @@ export function warPress<T>(type: WarPressType, fn: () => T, nothing: (out: T) =
 export interface RangeWrite {
   written: number
   skipped: number
+  /** a Delete's: how many of the skipped days keep a leave the door would not take, and the door's reasons */
+  left?: number
+  why?: string[]
+  /** some one day both lost something and kept something, so the two counts do not add up to days */
+  part?: boolean
+  stopped?: Stopped
 }
+/** THE LAST CHECK TOOK THE WHOLE PRESS BACK (D4240, D4241): what the writer counted on the way did not happen, so it counts
+ *  nothing and hands this to the window, which stays open and says why. Inside a press that is itself one command
+ *  (`warPress`) there is nothing to hand over: that command holds the answer. */
+export type Stopped = Refusal
 
 /** Write the same code across every day from `from` to `to`, inclusive (the
  *  owner's fortnight-in-one-go ask). PARTIAL BY DESIGN: a day it may not write
@@ -3951,14 +3961,15 @@ export function clearCommandOf(cells: { personId: string; date: string }[], awar
  *  `lw.removeApproved` — deliberate delete propagates and sticks), in the same
  *  gesture. */
 export function clearCells(cells: { personId: string; date: string }[], awardIds?: readonly string[]): RangeWrite {
-  let written = 0, skipped = 0
+  let written = 0, skipped = 0, left = 0, part = false
+  let why: string[] = []
   /* THE AWARDS IT TAKES ARE THE AWARDS ITS CONFIRM NAMED (D260; Astra's round-2 read, R2-02): a sheet passes the ids
      `awardsIn` gave its confirm, and only those go — an award given on one of these days since the confirm stays. No
      list (a caller that named none) takes the days' awards as they stand. */
   const prevOnly = CLEAR_ONLY
   if (awardIds) CLEAR_ONLY = new Set(awardIds)
   try {
-  gesture(clearCommandOf(cells), () => {
+  const answer = gestureAnswer(clearCommandOf(cells), () => {
     const approved = dayBatch()
     const rest: { personId: string; date: string }[] = []
     for (const c of cells) {
@@ -3976,7 +3987,8 @@ export function clearCells(cells: { personId: string; date: string }[], awardIds
            record left the award behind whichever kind of leave was on top. The awards go by the same door as a Clear
            (the admin's own records; `awardsIn` names them in the confirm first). */
         const reqs = clearRequestsAt(c.personId, c.date, true)
-        if (leaves.length) approved.add(c.personId, c.date, leaves)
+        /* (what went beside a leave that has to stay is still something that went: the day is both) */
+        if (leaves.length) approved.add(c.personId, c.date, leaves, reqs)
         else {
           if (reqs) written++
           /* A LEAVE THE WAR APPROVED THAT STAYS IS SAID (Fable's D260 scenarios, S18): a member's delete leaves it (he
@@ -3990,13 +4002,14 @@ export function clearCells(cells: { personId: string; date: string }[], awardIds
     const r = writeMany(rest, '')
     written += r.written; skipped += r.skipped
     if (approved.items.length) {
-      DOOR?.removeApproved(approved.items)
+      why = [...new Set(DOOR?.removeApproved(approved.items).why ?? [])]
       const d = approved.count()
-      written += d.gone; skipped += d.left
+      written += d.gone; skipped += d.left; left = d.left; part = d.part
     }
   })
+  if (!answer.saved) return { written: 0, skipped: cells.length, stopped: { reason: answer.reason, message: answer.message } }
   } finally { CLEAR_ONLY = prevOnly }
-  return { written, skipped }
+  return { written, skipped, ...(left && why.length ? { left, why, ...(part ? { part } : {}) } : {}) }
 }
 
 /** Remove the undecided / decided REQUESTS at one address — the bid beneath an absence the war does not own (W3-F3) —
@@ -4145,27 +4158,29 @@ export function putBackOn(cells: readonly { personId: string; date: string }[]):
 }
 
 /* A DAY'S APPROVED HALVES HANDED TO THE ABSENCE DOOR, COUNTED AS ONE DAY: the door counts leaves, so two halves of one day
-   read as two. Asked again of the day once the door has run: `gone`, some of what was handed over has left it; `left`, some
-   still stands (a day may be both). */
+   read as two. Asked again of the day once the door has run: `gone`, some of what was handed over has left it, or something
+   beside it went already (`took`); `left`, some still stands (a day may be both). */
 function dayBatch() {
   const items: Array<{ personId: string; date: string; iid: string }> = []
-  const days = new Map<string, { personId: string; date: string; ids: Set<string> }>()
+  const days = new Map<string, { personId: string; date: string; ids: Set<string>; took: boolean }>()
   return {
     items,
-    add(personId: string, date: string, leaves: readonly Contrib[]) {
+    add(personId: string, date: string, leaves: readonly Contrib[], took = false) {
       const key = `${personId}|${date}`
       if (days.has(key)) return
-      days.set(key, { personId, date, ids: new Set(leaves.map(a => a.id)) })
+      days.set(key, { personId, date, ids: new Set(leaves.map(a => a.id)), took })
       for (const a of leaves) items.push({ personId, date, iid: a.id })
     },
-    count(): { gone: number; left: number } {
-      let gone = 0, left = 0
-      for (const { personId, date, ids } of days.values()) {
+    count(): { gone: number; left: number; part: boolean } {
+      let gone = 0, left = 0, part = false
+      for (const { personId, date, ids, took } of days.values()) {
         const still = absencesAt(personId, date).filter(a => ids.has(a.id)).length
-        if (still < ids.size) gone++
+        const went = took || still < ids.size
+        if (went) gone++
         if (still) left++
+        if (went && still) part = true
       }
-      return { gone, left }
+      return { gone, left, part }
     },
   }
 }
@@ -4265,17 +4280,20 @@ export function fileStraight(cells: { personId: string; date: string }[], code: 
 
 /* `why` — the rules' reasons for what the door skipped ("He posted out on 1 Mar: refuse or delete it"), so a bid window says
    what Approvals says (the fixes' M5); `refused` — how many of the skipped days the rules refused with a reason, apart from
-   the days with nothing to decide (round 2, R2-5: the drag window put the reason against every skipped day) */
-export function setBidStates(cells: { personId: string; date: string }[], bid: BidState, chose?: { till?: boolean }): { decided: number; skipped: number; already: number; why: string[]; refused: number; whyBy: WhyOf[] } {
-  if (!canDecide(state.role)) return { decided: 0, skipped: cells.length, already: 0, why: [], refused: 0, whyBy: [] }
+   the days with nothing to decide (round 2, R2-5: the drag window put the reason against every skipped day). All of them are
+   DAYS, whatever a day holds: two halves decided are one day decided, never two */
+export function setBidStates(cells: { personId: string; date: string }[], bid: BidState, chose?: { till?: boolean }): { decided: number; skipped: number; already: number; why: string[]; refused: number; whyBy: WhyOf[]; part?: boolean; stopped?: Stopped } {
+  const nothing = { decided: 0, skipped: cells.length, already: 0, why: [], refused: 0, whyBy: [] }
+  if (!canDecide(state.role)) return nothing
   const why: string[] = []
   const whyOf: WhyOf[] = []
   /* `already` (the absence-record re-test, AB7, 26 Sep 26 — Fable F7, reproduced by W3): an Approve over a leave that
      was ALREADY approved changes nothing, and it was counted as "decided" — "3 decided" for two changes. */
-  let decided = 0, skipped = 0, already = 0, refused = 0
-  gesture('lw.decide', () => {
+  let decided = 0, skipped = 0, already = 0, refused = 0, part = false
+  const answer = gestureAnswer('lw.decide', () => {
     const toApprove: Array<{ personId: string; date: string; recId: string }> = []
     const toUnapprove = dayBatch()
+    const done = new Set<string>(), still = new Set<string>()
     const wasQuiet = quiet
     quiet = true
     let wrote = false
@@ -4289,16 +4307,17 @@ export function setBidStates(cells: { personId: string; date: string }[], bid: B
            a decision that never happened (probe, 20 Sep 26). The tap list
            already acts per record; this is the drag / bulk path. */
         const live = liveRequestsOn(listAt(personId, date), 'full')
-        if (live.length && (m?.kind !== 'request' || live.length > 1)) {
-          for (const r of live) {
+        if (live.length || m?.kind === 'request') {
+          /* NO BID WAITS, SO THE REFUSED ONES ARE WHAT IS DECIDED: every half of the day, not only the one on top (a morning
+             and an afternoon refused together were approved one of two, and the other was left without a word). Two on the
+             same hours cannot both stand: the top one is taken. */
+          const bids = live.length ? live : listAt(personId, date).filter((r): r is RequestRec => r.kind === 'request')
+            .sort((a, b) => Number(b.id === m?.id) - Number(a.id === m?.id))
+            .filter((r, i, all) => !all.slice(0, i).some(x => overlaps(requestWin(x.code), requestWin(r.code))))
+          for (const r of bids) {
             if (bid === 'approved') { toApprove.push({ personId, date, recId: r.id }); continue }
-            if (decideRequest(personId, date, r.id, bid)) { decided++; wrote = true } else skipped++
+            if (decideRequest(personId, date, r.id, bid)) { done.add(`${personId}|${date}`); wrote = true } else still.add(`${personId}|${date}`)
           }
-          continue
-        }
-        if (m && m.kind === 'request') {
-          if (bid === 'approved') { toApprove.push({ personId, date, recId: m.id }); continue }
-          if (decideRequest(personId, date, m.id, bid)) { decided++; wrote = true } else skipped++
           continue
         }
         const leaves = putBackAt(personId, date)
@@ -4312,17 +4331,22 @@ export function setBidStates(cells: { personId: string; date: string }[], bid: B
     if (wrote && !quiet) persistNotify()
     if (toApprove.length) {
       const r = DOOR ? DOOR.approve(toApprove, chose) : { done: 0, skipped: toApprove.length, why: [] }
-      decided += r.done; skipped += r.skipped; why.push(...r.why); whyOf.push(...(('whyOf' in r && r.whyOf) || []))
+      why.push(...r.why); whyOf.push(...(('whyOf' in r && r.whyOf) || []))
+      for (const { personId, date, recId } of toApprove) (listAt(personId, date).some(x => x.id === recId) ? still : done).add(`${personId}|${date}`)
     }
-    refused = why.length
+    decided += done.size; skipped += still.size
+    part = [...done].some(k => still.has(k))
+    refused = Math.min(why.length, still.size)
     if (toUnapprove.items.length) {
       const r = DOOR ? DOOR.decideApproved(toUnapprove.items, bid as RequestState) : { done: 0, skipped: toUnapprove.items.length, why: [] }
       const d = toUnapprove.count()
+      part ||= d.part
       decided += d.gone; skipped += d.left; refused += Math.min(r.why.length, d.left)
       why.push(...r.why); whyOf.push(...(('whyOf' in r && r.whyOf) || []))
     }
   })
-  return { decided, skipped, already, why: [...new Set(why)], refused, whyBy: whyByMan(whyOf) }
+  if (!answer.saved) return { ...nothing, stopped: { reason: answer.reason, message: answer.message } }
+  return { decided, skipped, already, why: [...new Set(why)], refused, whyBy: whyByMan(whyOf), ...(part ? { part } : {}) }
 }
 
 /** Record a decision on one cell — the single-cell sibling of `setBidStates`,
@@ -4542,7 +4566,7 @@ export function clearRecords(recs: readonly MoveRec[]): RangeWrite & { why: stri
   const why: string[] = []
   const go = recs.filter(m => { const ok = recordTakeable(m); if (!ok) skipped++; return ok })
   if (!go.length) return { written, skipped, why }
-  gesture('lw.edit', () => {
+  const answer = gestureAnswer('lw.edit', () => {
     const approved: Array<{ personId: string; date: string; iid: string }> = []
     for (const m of go) {
       if (m.kind === 'absence') { approved.push({ personId: m.personId, date: m.date, iid: m.id }); continue }
@@ -4556,6 +4580,7 @@ export function clearRecords(recs: readonly MoveRec[]): RangeWrite & { why: stri
       written += d.done; skipped += d.skipped; why.push(...d.why)
     }
   })
+  if (!answer.saved) return { written: 0, skipped: recs.length, why: [], stopped: { reason: answer.reason, message: answer.message } }
   return { written, skipped, why: [...new Set(why)] }
 }
 

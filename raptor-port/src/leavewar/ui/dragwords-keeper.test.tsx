@@ -265,8 +265,9 @@ it.each(routes)('D4240 %s does nothing — no step, draft kept and both stores u
       else press(button)
       const why = group === 'file' ? /already holds/ : button === 'approved' ? /2 days kept pending.*locked/
         : button === 'pending' ? /Nothing could be written/ : button === 'approve' ? /already approved/
-          : button === 'refuse' ? /None of those/ : /Nothing could be deleted/
-      expect(el('note').textContent).toMatch(why)
+          : button === 'refuse' ? /None of those/ : /^Blocked: the saved copy of the week of .* could not be read/
+      // a Delete a damaged week stopped says so in the grey note, not "already decided, or filed on the Inputs page" (D4273)
+      expect(el(button === 'delete' ? 'blocked' : 'note').textContent).toMatch(why)
     }
     draft()
   }

@@ -61,6 +61,17 @@ const again = {
 }
 
 type Posting = { who: string; direction: 'in' | 'out'; date: string; canRetry: boolean }
+/** the same week, said inside a sentence about days some of which went: "1 not deleted: the saved copy of the week of 27 Jul…" */
+export const weekKeeps = (monday: string, lock: 'unreadable' | 'older'): string =>
+  lock === 'older' ? `the week of ${monday} was published by an older version of the app, so it can’t be edited` : unreadableWeekWhy(monday)
+/** a leave the absence door kept for its week (`sync.ts`): the door names a DAY, and a leave may be kept for a week the picked
+    days are not in, so the window finds the week itself (D4273) */
+export const isWeekWhy = (why: string): boolean => why.includes(' is on a locked week — ')
+/** a day that lost one half and kept the other: two counts would read as two days */
+export const PART_DELETED = 'Only part was deleted. Some leave is still there: '
+export const PART_CHANGED = 'Only part was changed. Some leave is still as it was: '
+/** …and as the refusal of a press that did nothing else */
+export const weekRefusal = (days: readonly string[]): Refusal => ({ heard: [[UNREADABLE_WEEK_NOTE, 'blocked']], days })
 export type BlockedFacts = {
   span: string
   several: boolean
@@ -125,7 +136,7 @@ export function blockedWords({ reason, message, heard }: Refusal, f: BlockedFact
     why = isClash(clash) ? clashReason(clash) : message.replace(/\.$/, '')
     next = own ?? (f.canPickDay ? 'Pick another day.' : 'Check the entries for that day.')
   } else if (reason === 'conflict') {
-    why = f.changedBy ? `${f.changedBy} changed ${f.span} first` : `The entries for ${f.span} changed`
+    why = f.changedBy ? `${f.changedBy} changed ${f.span} first` : `the entries for ${f.span} changed`
     next = f.changedBy ? `Ask ${f.changedBy} what changed.` : 'Check with the people affected.'
   } else if (reason === 'unauthorized' || (reason === 'invalid' && message?.startsWith('member-writes-own:'))) {
     why = 'that change is not yours to make'

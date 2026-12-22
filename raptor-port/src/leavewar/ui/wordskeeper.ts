@@ -13,7 +13,7 @@ import { MAX_CARRIED_REMARK, MAX_REQ_DOCS } from '../engine/warrecs'
 import { filesIfPlaced, notThisWarsDay, putBackOn, recordsAt, setRemarksOn, warPress, wordsMayGoOn, type WarPressType } from '../state/store'
 import { inputById, leaveInputsAt, rowDocIds, warDayFact } from '../sync'
 import { compactSpan } from './bidhelpers'
-import { hearing, type Refusal } from './blockedwords'
+import { hearing, lockedWeekOf, weekKeeps, type Refusal } from './blockedwords'
 
 type Cell = { personId: string; date: string }
 /** what he typed that is his to save: the remark (empty — none typed), the till tick (undefined — not chosen), files added */
@@ -98,6 +98,16 @@ function refuseFiles(at: Cell, would: number): never {
   const cs = String((PEOPLE as Record<string, { cs?: unknown }>)[at.personId]?.cs ?? at.personId)
   refuse(`${cs}’s leave on ${compactSpan(at.date, at.date)} can hold ${MAX_REQ_DOCS} files, and this would make ${would}`, 'Take a file off or add fewer.')
 }
+/** THE WEEK THAT KEEPS A LEAVE WHERE IT IS (D4273), and its words: asked of every day of the war's leaves still standing on
+ *  these cells, since one may run into a damaged week the picked days are not in. Null: no such week. */
+export function keptByWeek(cells: readonly { personId: string; date: string }[]): { days: string[]; monday: string; lock: 'unreadable' | 'older'; words: string } | null {
+  const days = cells.flatMap(c => leaveInputsAt(c.personId, c.date)).filter(r => r.lw).flatMap(r => inputDates(r))
+  const week = lockedWeekOf(days)
+  if (!week?.monday) return null
+  const monday = compactSpan(week.monday, week.monday)
+  return { days, monday, lock: week.lock, words: weekKeeps(monday, week.lock) }
+}
+
 /** what a press now running has said, and the days of the entry that refused it */
 type Said = { heard: Refusal['heard']; days?: readonly string[] }
 

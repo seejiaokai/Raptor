@@ -8,7 +8,7 @@ import { blockedWords, hearing, lockedWeekOf, type Refusal } from './blockedword
 
 const facts = { span: '10–11 Feb', several: false }
 const conflict = { reason: 'conflict', message: 'stale revision for private row', heard: [] }
-const changed = 'Blocked: The entries for 10–11 Feb changed. '
+const changed = 'Blocked: the entries for 10–11 Feb changed. '
 const damaged = { heard: [[UNREADABLE_WEEK_NOTE, 'blocked']] }
 
 it('N1 D4271 D4273 says only the public reason, result and remedy', () => {

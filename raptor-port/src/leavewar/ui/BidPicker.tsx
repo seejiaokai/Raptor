@@ -21,12 +21,14 @@ import { changedBoxes } from './sheetcount'
 import { OutcomeChips, PostAct, PostField, PostLine, PostWarn, UndoPosting, usePostingFocus } from './OutcomeChips'
 import { outcomeLine } from './outcomewords'
 import '../../ui/postout.css'
-import { awardsIn, cellProblem, clearCells, clearRecords, decideRequests, deletableRecords, fileStraight, FILED_STRAIGHT, leaveRunAt, placeApproved, decidableIn, defaultAwardHalf, deletableIn, getState, grantOilDays, heldRunAt, MAX_GIVEN_BY, MAX_REASON, movableRecords, setBidStates, setCell, setCellRange, setRequestWords, type DecideTo, type LeaveRun, type MoveRec } from '../state/store'
+import { awardsIn, cellProblem, clearCells, clearRecords, decideRequests, deletableRecords, fileStraight, FILED_STRAIGHT, leaveRunAt, placeApproved, decidableIn, defaultAwardHalf, deletableIn, getState, grantOilDays, heldRunAt, MAX_GIVEN_BY, MAX_REASON, movableRecords, setBidStates, setCell, setCellRange, setRequestWords, type DecideTo, type LeaveRun, type MoveRec, type RangeWrite, type Stopped } from '../state/store'
 import { LeaveWords, ReqWordsRows } from './ReqWords'
 import { draftOf, emptyDraft, heldRequest, patchOf, wordsOf, type ReqDraft } from './reqdraft'
 import { ApproveSwitch, EntryBox, MoreButton, useApproveMemory, type MoreItem } from './BidBits'
 import { compactSpan, decideLook } from './bidhelpers'
 import { skipWhy } from './bidskip'
+import { blockedWords, hearing, isWeekWhy, lockedWeekOf, PART_DELETED, refusedDays, weekRefusal } from './blockedwords'
+import { keptByWeek } from './wordskeeper'
 import { OilAmount } from './OilAmount'
 import { oilAmountText, oilNumber, oilStart, type OilPick } from './oilamountwords'
 import { DecideMark, DeleteChip, MoveChip } from './SheetActions'
@@ -390,6 +392,25 @@ export function BidPicker({
   const [oilHalf] = useState<Half>(credit?.half ?? defaultAwardHalf(personId, date))
   /* the reason a refused Move gives — a Move button that simply did nothing would read as broken */
   const [moveErr, setMoveErr] = useState('')
+  /* A PRESS THE LAST CHECK TOOK BACK (D4240, D4241): nothing happened, so the window stays, with the drag window's own
+     "Blocked:" words. It used to believe the counts made on the way, and close as though the leave had gone. */
+  const tried = <T extends { stopped?: Stopped }>(days: readonly string[], run: () => T): { out: T; blocked: string | null } => {
+    const { out, heard, say } = hearing(run)
+    if (!out.stopped) { say(); return { out, blocked: null } }
+    const refusal = { ...out.stopped, heard, days }
+    const week = lockedWeekOf(refusedDays(refusal))
+    return { out, blocked: blockedWords(refusal, {
+      span: compactSpan(days[0]!, days[days.length - 1]!), several: false, admin: getState().role === 'admin',
+      week: week?.monday && compactSpan(week.monday, week.monday), lock: week?.lock,
+    }) }
+  }
+  /* …AND A LEAVE THAT STAYED BECAUSE ITS WEEK'S SAVED COPY CANNOT BE CHANGED says so here as in the drag window (D4273): the
+     week by name. `went`: what to say first where some of it did go. */
+  const keptWords = (cells: readonly { personId: string; date: string }[], why: readonly string[], went: string): string => {
+    const week = why.some(isWeekWhy) ? keptByWeek(cells) : null
+    if (week && !went) return blockedWords(weekRefusal(week.days), { span: '', several: false, week: week.monday, lock: week.lock })
+    return `${went || 'Nothing was deleted. '}${week?.words ?? why.join('. ')}.`
+  }
 
   /* A DECISION THAT DOES NOT LAND SAYS SO (Astra, 21 Sep 26). The first cut
      wrote and closed regardless, so wherever the store refuses — a cell the
@@ -417,7 +438,9 @@ export function BidPicker({
       return
     }
     /* (a leave that is no longer several days — joined or split under the window — is decided as the one day it now is) */
-    const { decided, why } = setBidStates(cellsOf(null), bid)
+    const asked = cellsOf(null)
+    const { out: { decided, why }, blocked } = tried(asked.map(c => c.date), () => setBidStates(asked, bid))
+    if (blocked) return setMoveErr(blocked)
     if (decided > 0) return onClose()
     /* the rules' own reason where they gave one — "He posted out on 1 Mar: refuse or delete it" — as Approvals says it (the
        fixes' M5, D1436) */
@@ -685,10 +708,15 @@ export function BidPicker({
        command (the store's `clearRecords`); an award sharing a day is not taken, so there is no award to name first */
     if (!code && whole) {
       setClearAsked(false); confirming.current = null
-      const { written, skipped, why: doorWhy } = clearRecords(whole.recs)
+      const { out: { written, skipped, why: doorWhy }, blocked } = tried(whole.dates, () => clearRecords(whole.recs))
+      if (blocked) return setNote(blocked)
       if (written > 0) onWrote?.('')
       if (written > 0 && skipped === 0) return onClose()
       /* a day left says why — the door's own reason where it gave one (a locked week — G8b), else who may change it */
+      if (doorWhy.some(isWeekWhy)) {
+        const said = keptWords(whole.recs, doorWhy, written ? ' ' : '').trim()
+        return setNote(written ? `${written} of ${whole.dates.length} days deleted. ${said[0]!.toUpperCase()}${said.slice(1)}` : said)
+      }
       const why = doorWhy.length ? doorWhy.join('. ') : `Those days are ${skipWhy('deleted', getState().role)}`
       return setNote(written === 0 ? `Nothing was deleted. ${why}.` : `${written} of ${whole.dates.length} days deleted. ${why}.`)
     }
@@ -762,9 +790,12 @@ export function BidPicker({
          of the old behaviour — and it refuses a PUBLISHED approved leave,
          which is the owner's own rule. */
       if (!code) {
-        const { written } = clearCells([{ personId, date }], clearAsked ? clearIds.current : awardsIn([{ personId, date }]).map(a => a.id))
-        if (!written) return setNote('Nothing here can be deleted from the war: approved leave and leave filed on the Inputs page are changed on the Inputs page.')
+        const { out: { written, left = 0, why: kept = [] }, blocked } = tried([date], () => clearCells([{ personId, date }], clearAsked ? clearIds.current : awardsIn([{ personId, date }]).map(a => a.id)))
+        if (blocked) return setNote(blocked)
+        if (!written) return setNote(left ? keptWords([{ personId, date }], kept, '') : 'Nothing here can be deleted from the war: approved leave and leave filed on the Inputs page are changed on the Inputs page.')
         onWrote?.('')
+        /* (one half went and the other stays: the window stays too, or nothing would say so) */
+        if (left) return setNote(keptWords([{ personId, date }], kept, PART_DELETED))
         return onClose()
       }
       const why = cellProblem(personId, date, code)
@@ -782,8 +813,10 @@ export function BidPicker({
        code written over each day strips only the war's own records, so a leave the WAR approved inside the span stayed,
        unsaid, and the sheet closed as done. `clearCells` removes it through the absence door (or counts it where it may
        not go — a published war's finished paperwork), exactly as the one-day Clear and a dragged block's Delete do. */
-    const { written, skipped } = code ? setCellRange(personId, multi.from, multi.to, code, newWords)
-      : clearCells(spanCells(multi), clearAsked ? clearIds.current : awardsIn(spanCells(multi)).map(a => a.id))
+    const picked = spanCells(multi)
+    const { out: { written, skipped, left = 0, why: kept = [], part }, blocked } = tried<RangeWrite>(picked.map(c => c.date), () => (code ? setCellRange(personId, multi.from, multi.to, code, newWords)
+      : clearCells(picked, clearAsked ? clearIds.current : awardsIn(picked).map(a => a.id))))
+    if (blocked) return setNote(blocked)
     if (written > 0) {
       if (code) placed(code)
       else onWrote?.('')
@@ -793,6 +826,7 @@ export function BidPicker({
     /* WHY DAYS WERE SKIPPED, in the words of what can refuse a day now (M1's walk, B-N1): the open dates replaced the
        bidding window, so "locked … or outside the window" no longer named the commonest reason, a closed day */
     const why = skipWhy(verb, getState().role)
+    if (left) return setNote(keptWords(picked, kept, part ? PART_DELETED : written ? `${written} day${written === 1 ? '' : 's'} deleted. ${left} day${left === 1 ? '' : 's'} not deleted: ` : ''))
     setNote(
       written === 0
         ? `None of those days could be ${verb}. They are ${why}.`

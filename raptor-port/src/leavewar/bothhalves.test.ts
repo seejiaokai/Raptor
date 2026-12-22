@@ -150,7 +150,7 @@ it('a locked week: both halves stay, counted as one day', () => {
   halves()
   stashPut(week, '{"unreadable":true}')
   expect(setBidStates(at(M), 'refused')).toMatchObject({ decided: 0, skipped: 1, refused: 1 })
-  expect(clearCells(at(M))).toEqual({ written: 0, skipped: 1 })
+  expect(clearCells(at(M))).toEqual({ written: 0, skipped: 1, left: 1, why: [expect.stringContaining('is on a locked week')] })
   expect(war()).toHaveLength(2)
 })
 it('D1461 the whole-leave window’s Delete takes the day where another approved half stands beside it', () => {

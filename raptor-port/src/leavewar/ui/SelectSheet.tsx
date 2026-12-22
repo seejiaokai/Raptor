@@ -67,7 +67,7 @@ import { addDays } from '../engine'
 import { leaveInputsAt, postingWouldRun } from '../sync'
 import { remarksTyped } from '../../engine/inputs'
 import { inputDates } from '../absences'
-import { pressWithWords, saveWordsAlone, wordsHaveHome, wordsStopped, type WordsAlone } from './wordskeeper'
+import { keptByWeek, pressWithWords, saveWordsAlone, wordsHaveHome, wordsStopped, type WordsAlone } from './wordskeeper'
 import { placedFacts, type PlacedFacts } from './placedfacts'
 import { PlacedLed } from './PlacedLine'
 import { replacedBids } from './refusedfacts'
@@ -76,7 +76,7 @@ import { useKeepBelowStill, useKeepRowStill } from './keepbelow'
 import { SECOND_TAP_MS, tapClock } from './secondtap'
 import { BlockedNote } from './BlockedNote'
 import { sheetCountAsks } from './sheetask'
-import { blockedWords, hearing, lockedWeekOf, refusedDays, type BlockedFacts, type Refusal } from './blockedwords'
+import { blockedWords, hearing, isWeekWhy, lockedWeekOf, PART_CHANGED, PART_DELETED, refusedDays, weekRefusal, type BlockedFacts, type Refusal } from './blockedwords'
 
 type Slot = 'head' | 'acts' | 'leave' | 'oil' | 'post'
 const pressedRows = {
@@ -512,9 +512,15 @@ export function SelectSheet({
     const ids = delAwardIds.current
     const result = press(clearCommandOf(sel.cells, ids), () => clearCells(sel.cells, ids), out => out.written > 0, 'act first')
     if (!result.went && result.why === 'refused') return sayBlocked('acts', result.refusal, {}, true)
-    const { written, skipped } = result.out
+    const { written, skipped, left = 0, why = [], part } = result.out
     if (result.went && !skipped) return onDone(true)
-    setNote(skipNote('deleted', written, skipped))
+    /* a leave that stays says its own reason, never "already decided, or filed on the Inputs page" */
+    const kept = why.some(isWeekWhy) ? keptByWeek(sel.cells) : null
+    if (!result.went && kept) return sayBlocked('acts', weekRefusal(kept.days), {}, true)
+    const rest = skipped - left
+    setNote(left
+      ? [part ? '' : written ? `${written} deleted.` : 'Nothing could be deleted.', `${part ? PART_DELETED : `${left} not deleted: `}${kept?.words ?? why.join('. ')}.`, rest > 0 ? `${rest} skipped: ${skipWhy('deleted', role)}.` : ''].filter(Boolean).join(' ')
+      : skipNote('deleted', written, skipped))
     if (result.went) onDone(true, true)
   }
 
@@ -604,18 +610,23 @@ export function SelectSheet({
     const res = result.out
     const { decided, skipped, already, why, refused } = res
     if (result.went && !skipped && !already) return onDone(true)
+    /* (a Refuse a damaged week stopped names the week, as Delete does) */
+    const kept = why.some(w => isWeekWhy(w)) && bid !== 'approved' ? keptByWeek(sel.cells) : null
+    if (kept && !result.went && !already && why.every(isWeekWhy)) return sayBlocked('acts', weekRefusal(kept.days))
+    const named = (w: string) => (kept ? [...new Set(w.split('. ').map(x => (isWeekWhy(x) ? kept.words : x)))].join('. ') : w)
     /* an already-approved leave is said as such, never counted as a decision (AB7) */
     const was = already ? ` ${already} already approved.` : ''
     /* …the days the rules refused, with their reason — "He posted out on 1 Mar: refuse or delete it" — as Approvals says it
        (the fixes' M5, D1436); and the rest, skipped for having no bid to decide, counted apart (round 2, R2-5: the reason
        stood against every skipped day, an empty one too) */
     /* (a Refuse or a send-back the rules stopped is "not changed" — he asked for no approval: round 3, R3-3) */
-    const ruled = refused ? `${refused} ${bid === 'approved' ? 'not approved' : 'not changed'}: ${reasons(why, res.whyBy)}.` : ''
+    const half = res.part && !!kept
+    const ruled = half ? `${PART_CHANGED}${reasons([...new Set(why.map(named))], res.whyBy.map(w => ({ ...w, why: named(w.why) })))}.` : refused ? `${refused} ${bid === 'approved' ? 'not approved' : 'not changed'}: ${reasons([...new Set(why.map(named))], res.whyBy.map(w => ({ ...w, why: named(w.why) })))}.` : ''
     const rest = skipped - refused
     const other = rest > 0 ? `${rest} skipped (no bid, or filed on the Inputs page).` : ''
     setNote(decided === 0
       ? (skipped ? (refused ? [ruled, other].filter(Boolean).join(' ') : 'None of those could be decided — a decision needs a bid, not a leave filed on the Inputs page.') + was : `Nothing to decide —${was}`)
-      : [`${decided} decided.${was}`, ruled, other].filter(Boolean).join(' '))
+      : [half ? was.trim() : `${decided} decided.${was}`, ruled, other].filter(Boolean).join(' '))
     if (result.went) onDone(true, true)
   }
 
