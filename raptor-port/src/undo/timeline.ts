@@ -220,6 +220,14 @@ export function getUndoVersion(): number { return undoVersion }
 export function subscribeUndo(fn: () => void): () => void { undoSubs.add(fn); return () => { undoSubs.delete(fn) } }
 function bumpUndo(): void { undoVersion++; for (const fn of Array.from(undoSubs)) fn() }
 
+/* THE MARK OF A STEP TAKEN BACK OR TAKEN AGAIN (his D4359): how many Undos and Redos have gone through. A window open on what
+   the step changed cannot tell his own Undo from somebody else's change by the record alone, so it reads this: risen
+   since it last looked, the change is his (D148 — Undo takes only his own steps) and the window follows it, asking nothing.
+   Raised once the restore has succeeded and before the page lands, since a landing can draw the page; never at a refusal or
+   a failed save. Read it in a component through ui/undofollow.ts useUndoMark. */
+let restores = 0
+export function restoreMark(): number { return restores }
+
 export interface UndoResult {
   ok: boolean
   reason?: string      // a plain-words refusal message when !ok
@@ -1269,6 +1277,7 @@ export function globalUndo(onlyStep?: number): UndoResult {
   if (postConflict) return { ok: false, reason: postConflict.sticky ? sayBlocked(entry, 'undo', postConflict.text) : postConflict.text }
   const r = applyRestore(entry, entry.inverse, 'undo', landing)
   if (!r.ok) return { ok: false, reason: refusedFor(entry, 'undo', r.reason) }
+  restores++
   entry.undone = true
   entry.undoneAt = ++stamp
   entry.undoneSeq = r.seq
@@ -1302,6 +1311,7 @@ export function globalRedo(): UndoResult {
   if (postConflict) return { ok: false, reason: postConflict.sticky ? sayBlocked(entry, 'redo', postConflict.text) : postConflict.text }
   const r = applyRestore(entry, entry.forward, 'redo', landing)
   if (!r.ok) return { ok: false, reason: refusedFor(entry, 'redo', r.reason) }
+  restores++
   entry.undone = false
   entry.undoneAt = undefined
   entry.undoneOn = undefined
@@ -1379,5 +1389,5 @@ export function _resetTimeline(): void {
   entries = []
   bySeq.clear(); rootOfSeq.clear(); expected.clear(); barrier.clear()
   storeOf.clear(); cutover = new Set(); stamp = 0; installed = false; hooks = {}
-  undoVersion = 0; undoSubs.clear()
+  undoVersion = 0; restores = 0; undoSubs.clear()
 }
