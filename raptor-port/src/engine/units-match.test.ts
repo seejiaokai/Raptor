@@ -4,6 +4,7 @@
    earlier check sorted them apart from each other, and two lines with their jumps exchanged passed it. */
 import { expect, it } from 'vitest'
 import { canonicalDiff } from './canonical'
+import { clocklessWords } from './reporting'
 import type { Day } from './schema'
 import { unitsOf } from './units'
 
@@ -702,6 +703,16 @@ const cases: [string, Day, Day, string[], string[]][] = [
     'line wl:2.w | tr:2.0 TANKER 1130>TANKER 1100 | tr:2.0 | tr:2.w',
     'line wl:2.w | tr:2.0 ∅>HELO 1000 | tr:2.0 | tr:2.w',
   ]],
+  // Which of two equal copies stood is the lineup's to say. Backwards a line added at the foot is read before one added
+  // above another, so there it is TANKER LOW that became the HELO.
+  ['D3283 D3336 T6 HELO removed, the first of two equal TANKERs reworded', wave([], ['HELO', 'TANKER', 'TANKER']), wave([], ['TANKER LOW', 'TANKER']),
+  [
+    'line wl:2.w | tr:2.0 HELO>∅ | tr:2.0 | tr:2.w',
+    'line wl:2.w | tr:2.0 TANKER>TANKER LOW | tr:2.0 | tr:2.w',
+  ], [
+    'line wl:2.w | tr:2.0 TANKER LOW>HELO | tr:2.0 | tr:2.w',
+    'line wl:2.w | tr:2.0 ∅>TANKER | tr:2.0 | tr:2.w',
+  ]],
   ['D4165 W1 Low cloud deleted, Crew bus reworded', notes('a:Low cloud', 'b:Crew bus 0700'), notes('b:Crew bus 0710'),
   [
     'remove note:a | dn:2.0* Low cloud>∅ |  | ',
@@ -957,11 +968,56 @@ it('D109 D4166 D4308 a person line says which it is: a move, a replacement, one 
   expect(kinds(one(R, B), one(B, R))).toEqual([['order', undefined]])
 })
 
-it('D4199 a whole wave added names each history key once', () => {
-  const [unit, ...more] = unitsOf(day(), jets(R, K), 2)
-  expect(more).toEqual([])
-  expect(unit.aspect).toBe('add')
-  expect(new Set(unit.keys).size).toBe(unit.keys.length)
+it('D4199 a whole wave added or removed names every history key of it, each once', () => {
+  const keys = ['wl:2.w', 'it:2.w', 'tr:2.w',
+    'ff:2.w.f.cs', 'ff:2.w.f.msn', 'ff:2.w.f.to', 'ff:2.w.f.ld', 'ff:2.w.f.br', 'ff:2.w.f.rl', 'ar:2.w.f', 'at:2.w.f',
+    ...['j1', 'j2'].flatMap(j => [`fr:2.w.f.${j}`, `2.w.f.${j}.p`, `2.w.f.${j}.w`, `st:2.w.f.${j}`])]
+  for (const [aspect, a, b] of [['add', day(), jets(R, K)], ['remove', jets(R, K), day()]] as [string, Day, Day][]) {
+    const [unit, ...more] = unitsOf(a, b, 2)
+    expect(more).toEqual([])
+    expect(unit.aspect).toBe(aspect)
+    expect([...unit.keys].sort()).toEqual([...keys].sort())
+  }
+})
+
+/* Every list below shares its address with another one, so only the item says which list a line is about. */
+it('D4167 lists of one kind put in a new order together: each line carries its own list', () => {
+  const jet = (rid: string) => ({ rid, p: '', w: '', rmks: '', opts: {} })
+  const go = (rid: string) => ({ rid, cs: rid.toUpperCase(), msn: 'BFM', to: '08:00', ld: '', br: '', rl: '', area: '', atime: '',
+    aircraft: [jet(rid + 'a'), jet(rid + 'b')] })
+  const go2 = (rid: string) => ({ rid, label: rid, night: false, intimes: [], traffic: [], formations: [go(rid + 'f'), go(rid + 'g')] })
+  const block = (rid: string) => ({ rid, label: 'D', rows: ['m', 'n'].map(r => ({ rid: rid + r, role: 'S', str: '', end: '', id: '', more: [], rmks: '' })) })
+  const a = day({ waves: [go2('v'), go2('w')], dutywaves: [block('b'), block('c')],
+    sims: { amt: [S('s', {}), S('t', {})], oft: [S('p', {}), S('q', {})] } })
+  const b = structuredClone(a)
+  for (const list of [b.sims.amt, b.sims.oft, ...b.dutywaves.map((x: any) => x.rows), ...b.waves.map((x: any) => x.formations),
+    ...b.waves[0].formations.map((x: any) => x.aircraft)]) list.reverse()
+  const said = [['aircraft', 'v.vf', 'vfa', 'vfb'], ['aircraft', 'v.vg', 'vga', 'vgb'], ['duty', 'b', 'bm', 'bn'], ['duty', 'c', 'cm', 'cn'],
+    ['formation', 'v', 'vf', 'vg'], ['formation', 'w', 'wf', 'wg'], ['sim', 'amt', 's', 't'], ['sim', 'oft', 'p', 'q']]
+  const order = (kind: string, list: string, x: string, y: string) => `order mov:2.${kind}.${list} | mov:2.${kind} ["${x}","${y}"]>["${y}","${x}"] |  | `
+  expect(lines(a, b)).toEqual(said.map(([kind, list, x, y]) => order(kind, list, x, y)).sort())
+  expect(lines(b, a), 'backwards').toEqual(said.map(([kind, list, x, y]) => order(kind, list, y, x)).sort())
+})
+
+it('D4165 six Ground rows, each with new remarks: each line leads to its own row', () => {
+  // Drawn by their start times, so storing them the other way round is no new order. Each stands elsewhere on the two days.
+  const rows = [0, 1, 2, 3, 4, 5].map(i => G('g' + i, `0${i + 1}:00`))
+  const a = ground(rows), b = ground(rows.map((r, i) => ({ ...r, rmks: 'Hall ' + i })).reverse())
+  const said = (at: (i: number) => number, box: (i: number) => string) =>
+    rows.map((_, i) => `what gr:2.g${i}.prog | gr:2.${at(i)}.rmks ${box(i)} | gr:2.${at(i)}.rmks | gr:2.g${i}.rmks`)
+  expect(lines(a, b)).toEqual(said(i => 5 - i, i => `>Hall ${i}`))
+  expect(lines(b, a), 'backwards').toEqual(said(i => i, i => `Hall ${i}>`))
+})
+
+it('D4197 a wave moved and its lines retimed: each line leads to the place the wave has on the later day', () => {
+  const two = (rid: string, ...lists: string[]) => ({ rid, label: rid, night: false, intimes: [lists[0]], traffic: [lists[1]], formations: [] })
+  const a = day({ waves: [two('w', 'VL 0600', 'TANKER 0900'), two('x', 'RU 0700', 'HELO 1000')] })
+  const b = day({ waves: [two('x', 'RU 0710', 'HELO 1010'), two('w', 'VL 0610', 'TANKER 0910')] })
+  const said = (id: string, at: number, key: string, box: string) => `line wl:2.${id} | ${key}:2.${at} ${box} | ${key}:2.${at} | ${key}:2.${id}`
+  expect(lines(a, b)).toEqual([said('w', 1, 'it', 'VL 0600>VL 0610'), said('w', 1, 'tr', 'TANKER 0900>TANKER 0910'),
+    said('x', 0, 'it', 'RU 0700>RU 0710'), said('x', 0, 'tr', 'HELO 1000>HELO 1010'), 'order mov:2.wave | mov:2.wave ["w","x"]>["x","w"] |  | '])
+  expect(lines(b, a), 'backwards').toEqual([said('w', 0, 'it', 'VL 0610>VL 0600'), said('w', 0, 'tr', 'TANKER 0910>TANKER 0900'),
+    said('x', 1, 'it', 'RU 0710>RU 0700'), said('x', 1, 'tr', 'HELO 1010>HELO 1000'), 'order mov:2.wave | mov:2.wave ["x","w"]>["w","x"] |  | '])
 })
 
 /* D4313: a wave's line is known again wherever it now sits. The wave has its formations here, since an in-time is also
@@ -1002,10 +1058,10 @@ const known: [string, 'intimes' | 'traffic', string[], string[], boolean, Change
   ['two lines for one formation, both retimed in place: 2', 'intimes',
     ['VL 06:00', 'VL 07:00'], ['VL 06:10', 'VL 07:10'], false, [['VL 06:00', 'VL 06:10'], ['VL 07:00', 'VL 07:10']]],
   ['two lines for one formation, only swapped: 1', 'intimes', ['VL 06:00', 'VL 07:00'], ['VL 07:00', 'VL 06:00'], true, []],
-  ['two lines with the same words, both moved and retimed: nothing says which is which', 'intimes',
-    ['VL 06:00', 'VL 07:00', 'RU 08:00'], ['RU 08:00', 'VL 06:10', 'VL 07:10'], false,
-    [['VL 06:00', null], ['VL 07:00', null], [null, 'VL 06:10'], [null, 'VL 07:10']]],
-  ['two lines for one formation, both moved and reworded: nor here', 'intimes',
+  ['two lines with the same words, both moved and retimed: 3, copies counted', 'intimes',
+    ['VL 06:00', 'VL 07:00', 'RU 08:00'], ['RU 08:00', 'VL 06:10', 'VL 07:10'], true,
+    [['VL 06:00', 'VL 06:10'], ['VL 07:00', 'VL 07:10']]],
+  ['two lines for one formation, both moved and reworded: nothing says which is which', 'intimes',
     ['VL 06:00 WX', 'VL 07:00 STEP', 'RU 08:00'], ['RU 08:00', 'VL 06:10 BRIEF', 'VL 07:10 WALK'], false,
     [['VL 06:00 WX', null], ['VL 07:00 STEP', null], [null, 'VL 06:10 BRIEF'], [null, 'VL 07:10 WALK']]],
   ['two for one formation, told apart by their words', 'intimes',
@@ -1053,6 +1109,79 @@ const known: [string, 'intimes' | 'traffic', string[], string[], boolean, Change
     ['VL 06:00 OVERHEAD', 'RU 07:00'], ['RU 07:00', 'VL 06:10 LOW'], false, [['VL 06:00 OVERHEAD', null], [null, 'VL 06:10 LOW']]],
   ['traffic: HELO deleted, TANKER retimed: 2, as before', 'traffic',
     ['HELO', 'TANKER 0900'], ['TANKER 0910'], false, [['HELO', null], ['TANKER 0900', 'TANKER 0910']]],
+  ['only the last dragged and one retimed: 2', 'intimes',
+    ['VL 0600', 'RU 0700', 'ST 0800'], ['ST 0800', 'VL 0600', 'RU 0650'], true, [['RU 0700', 'RU 0650']]],
+  ['two of one wording, both moved and retimed, traffic: 3', 'traffic',
+    ['TANKER 0900', 'TANKER 1000', 'HELO 1100'], ['HELO 1100', 'TANKER 0910', 'TANKER 1010'], true,
+    [['TANKER 0900', 'TANKER 0910'], ['TANKER 1000', 'TANKER 1010']]],
+  ['the same two in-times: 3', 'intimes',
+    ['TANKER 0900', 'TANKER 1000', 'HELO 1100'], ['HELO 1100', 'TANKER 0910', 'TANKER 1010'], true,
+    [['TANKER 0900', 'TANKER 0910'], ['TANKER 1000', 'TANKER 1010']]],
+  // A frequency and an altitude (D4314) are not times, so another one is other words: two removed and two added.
+  ['a frequency is no clock: 4', 'traffic',
+    ['HELO 123.450 MHz 0900', 'JET 124.500 MHz 1000', 'ST'], ['ST', 'HELO 125.400 MHz 0900', 'JET 125.550 MHz 1000'], false,
+    [['HELO 123.450 MHz 0900', null], ['JET 124.500 MHz 1000', null], [null, 'HELO 125.400 MHz 0900'], [null, 'JET 125.550 MHz 1000']]],
+  ['a level after FL is no clock: 4', 'traffic',
+    ['HELO FL 240 0900', 'JET FL 250 1000', 'ST'], ['ST', 'HELO FL 250 0900', 'JET FL 240 1000'], false,
+    [['HELO FL 240 0900', null], ['JET FL 250 1000', null], [null, 'HELO FL 250 0900'], [null, 'JET FL 240 1000']]],
+  ['nor is one typed against it: 4', 'traffic',
+    ['HELO FL240 0900', 'JET FL250 1000', 'ST'], ['ST', 'HELO FL250 0900', 'JET FL240 1000'], false,
+    [['HELO FL240 0900', null], ['JET FL250 1000', null], [null, 'HELO FL250 0900'], [null, 'JET FL240 1000']]],
+  ['a height in feet is no clock: 4', 'traffic',
+    ['HELO 500 FT 0900H', 'JET 1500 FT 1000H', 'ST'], ['ST', 'HELO 600 FT 0900H', 'JET 1200 FT 1000H'], false,
+    [['HELO 500 FT 0900H', null], ['JET 1500 FT 1000H', null], [null, 'HELO 600 FT 0900H'], [null, 'JET 1200 FT 1000H']]],
+  ['the same heights, only retimed and moved: 3', 'traffic',
+    ['HELO 500 FT 0900H', 'JET 1500 FT 1000H', 'ST'], ['ST', 'HELO 500 FT 0910H', 'JET 1500 FT 1010H'], true,
+    [['HELO 500 FT 0900H', 'HELO 500 FT 0910H'], ['JET 1500 FT 1000H', 'JET 1500 FT 1010H']]],
+  ['nor is either number of a range of levels: 4', 'traffic',
+    ['HELO FL100-250 0900H', 'HELO FL150-300 0900H', 'ST'], ['ST', 'HELO FL100-240 0900H', 'HELO FL150-350 0900H'], false,
+    [['HELO FL100-250 0900H', null], ['HELO FL150-300 0900H', null], [null, 'HELO FL100-240 0900H'], [null, 'HELO FL150-350 0900H']]],
+  ['nor of one typed with an A: 4', 'traffic',
+    ['HELO A100-250 0900H', 'HELO A150-300 0900H', 'ST'], ['ST', 'HELO A100-240 0900H', 'HELO A150-350 0900H'], false,
+    [['HELO A100-250 0900H', null], ['HELO A150-300 0900H', null], [null, 'HELO A100-240 0900H'], [null, 'HELO A150-350 0900H']]],
+  ['nor of a range of heights: 4', 'traffic',
+    ['HELO 500-1000 FT 0900H', 'HELO 700-1500 FT 0900H', 'ST'], ['ST', 'HELO 600-1000 FT 0900H', 'HELO 700-1200 FT 0900H'], false,
+    [['HELO 500-1000 FT 0900H', null], ['HELO 700-1500 FT 0900H', null], [null, 'HELO 600-1000 FT 0900H'], [null, 'HELO 700-1200 FT 0900H']]],
+  ['the same ranges, only retimed and moved: 3', 'traffic',
+    ['HELO FL100-250 0900H', 'HELO 500-1000 FT 1000H', 'ST'], ['ST', 'HELO FL100-250 0910H', 'HELO 500-1000 FT 1010H'], true,
+    [['HELO FL100-250 0900H', 'HELO FL100-250 0910H'], ['HELO 500-1000 FT 1000H', 'HELO 500-1000 FT 1010H']]],
+  ['the same frequency and level, only retimed and moved: 3', 'traffic',
+    ['HELO 123.450 MHz 0900', 'JET FL 240 1000', 'ST'], ['ST', 'HELO 123.450 MHz 0910', 'JET FL 240 1010'], true,
+    [['HELO 123.450 MHz 0900', 'HELO 123.450 MHz 0910'], ['JET FL 240 1000', 'JET FL 240 1010']]],
+  ['another frequency in place: 2', 'traffic',
+    ['HELO', 'TOWER 121.500 MHz'], ['TOWER 123.450 MHz', 'TANKER'], false,
+    [['HELO', 'TOWER 123.450 MHz'], ['TOWER 121.500 MHz', 'TANKER']]],
+  ['25:90 is no clock either: 4', 'traffic',
+    ['HELO 25:90', 'JET 26:90', 'ST'], ['ST', 'HELO 25:91', 'JET 26:91'], false,
+    [['HELO 25:90', null], ['JET 26:90', null], [null, 'HELO 25:91'], [null, 'JET 26:91']]],
+  // Copies: as many are known again as the day with fewer has, and which ones is chosen to keep the list in its order.
+  ['the copy below the line that stood is the one retimed: 2, no order', 'intimes',
+    ['VL 06:00', 'RU 07:00', 'VL 08:00'], ['RU 07:00', 'VL 08:10'], false, [['VL 06:00', null], ['VL 08:00', 'VL 08:10']]],
+  ['two copies side by side, the first retimed: 1', 'intimes',
+    ['VL 06:00', 'VL 06:00'], ['VL 06:10', 'VL 06:00'], false, [['VL 06:00', 'VL 06:10']]],
+  ['two copies side by side, the last retimed: 1', 'intimes',
+    ['VL 06:00', 'VL 06:00'], ['VL 06:00', 'VL 06:10'], false, [['VL 06:00', 'VL 06:10']]],
+  ['three of a wording to two, one of them stood: 2', 'traffic',
+    ['T 0900', 'T 1000', 'T 1100'], ['T 0900', 'T 1010'], false, [['T 1000', 'T 1010'], ['T 1100', null]]],
+  ['two of a wording to three: 2', 'traffic',
+    ['T 0900', 'T 1000'], ['T 0900', 'T 1010', 'T 1200'], false, [['T 1000', 'T 1010'], [null, 'T 1200']]],
+  ['two of a wording to one, past a line that stood: 3', 'traffic',
+    ['T 0900', 'T 1000', 'HELO'], ['HELO', 'T 0910'], true, [['T 0900', 'T 0910'], ['T 1000', null]]],
+  ['one of a wording to two, around a line that stood: 2, no order', 'traffic',
+    ['T 0900', 'HELO'], ['T 0910', 'HELO', 'T 1000'], false, [['T 0900', 'T 0910'], [null, 'T 1000']]],
+  ['one copy stood, its twin moved and retimed: 2', 'traffic',
+    ['T 0900', 'T 0900', 'HELO'], ['T 0900', 'HELO', 'T 0910'], true, [['T 0900', 'T 0910']]],
+  ['never a new order because it would read fewer lines: 6', 'traffic',
+    ['W 0900', 'x', 'y', 'S'], ['W 0910', 'S', 'p', 'q', 'W 1000'], false,
+    [['W 0900', 'W 0910'], ['x', null], ['y', null], [null, 'p'], [null, 'q'], [null, 'W 1000']]],
+  ['of the copies that keep the order, the one leaving the fewest lines: 3', 'traffic',
+    ['W 0900', 'x', 'W 1000'], ['W 1100', 'y'], false, [['W 0900', 'W 1100'], ['x', 'y'], ['W 1000', null]]],
+  ['one retimed, one removed below it, one added above it: 3', 'traffic',
+    ['HELO 0810', 'TANKER 0900'], ['JET 1000', 'HELO 0800'], false,
+    [['HELO 0810', 'HELO 0800'], ['TANKER 0900', null], [null, 'JET 1000']]],
+  ['HELO deleted, the first of two equal TANKERs reworded, beside a line known again: 3', 'traffic',
+    ['HELO', 'TANKER', 'TANKER', 'JET 0900'], ['TANKER LOW', 'TANKER', 'JET 0910'], false,
+    [['HELO', null], ['TANKER', 'TANKER LOW'], ['JET 0900', 'JET 0910']]],
 ]
 it.each(known)('D4313 %s', (_name, field, a, b, order, changed) => {
   const key = field === 'intimes' ? 'it' : 'tr'
@@ -1093,3 +1222,102 @@ it('D4313 is for the lines of a wave only: a note moved and retimed is one remov
   expect(forward).toEqual(['add note:a | dn:2.1 ∅>Crew bus 0710 | dn:2.1 | dn:2.1', 'remove note:a | dn:2.0* Crew bus 0700>∅ |  | '])
   expect(back).toEqual(['add note:a | dn:2.0 ∅>Crew bus 0700 | dn:2.0 | dn:2.0', 'remove note:a | dn:2.1* Crew bus 0710>∅ |  | '])
 })
+
+/* What is left of a line once its clock times are out (D4313). A number is no clock where what stands against it says so: a
+   decimal point joining it to another digit, or the FL, FT or A of an altitude, both numbers of a range (D4314). The last
+   five are read as clocks on purpose, as the app's one reader reads them: each would need a list of words nobody sees. */
+it.each([
+  ['HELO 123.450 MHz 0900', 'HELO 123.450 MHz'],
+  ['TOWER 121.500 MHz', 'TOWER 121.500 MHz'],
+  ['TOWER 121.5', 'TOWER 121.5'],
+  ['HELO FL 240 0900', 'HELO FL 240'],
+  ['HELO FL240 0900', 'HELO FL240'],
+  ['HELO fl 100', 'HELO fl 100'],
+  ['HELO FL  240', 'HELO FL 240'],
+  ['HELO 500 FT', 'HELO 500 FT'],
+  ['HELO 500 FT 0900H', 'HELO 500 FT'],
+  ['HELO 1500  ft', 'HELO 1500 ft'],
+  ['HELO 500FT 0900', 'HELO 500FT'],
+  ['HELO 1000 FTR', 'HELO FTR'],
+  ...['FL240', 'FL100-250', 'FL 100-250', 'FL100 - 250', 'FL100-FL250', 'FL100/250',
+    'A200', 'A100-250', 'a100-250', 'A100-A250', 'A100/250', '500-1000 FT', '500 - 1000FT', '500FT-1000FT', '220-250FT',
+    'A22', 'FL22', 'Fl22', 'fl 22', 'A22-25', 'FL22-250', 'A22-A250']
+    .map((altitude): [string, string] => [altitude, altitude]),
+  ['R2501 0900-1100 FL100-250', 'R2501 - FL100-250'],
+  ['FL100-250 0900-1100', 'FL100-250 -'],
+  ['500-1000 FT 0900H - 1000H', '500-1000 FT -'],
+  ['0900-1000 500 FT', '- 500 FT'],
+  ['HELO Fl22 0900H', 'HELO Fl22'],
+  ['PLAN A 0900H', 'PLAN A'],
+  ['WAVE A 0900-1000', 'WAVE A -'],
+  ['WAVE A 100-250', 'WAVE A -'],
+  ['RWY A200 0900H', 'RWY A200'],
+  ['FL240 - 1300', 'FL240 -'],
+  ['FL240 / 930', 'FL240 /'],
+  ['FL240/930H', 'FL240/'],
+  ['HELO 09:00 FT', 'HELO FT'],
+  ['HELO 0900H FT', 'HELO FT'],
+  ['HELO 25:90 0900', 'HELO 25:90'],
+  ['HELO 2590', 'HELO 2590'],
+  ['VL 06:00', 'VL'],
+  [VL, ': FIRST WAVE VL IN TIME + WX/NOTAMS'],
+  ['VL 0600 L', 'VL'],
+  [TRANSPORT, '1 X TRANSPORT / WEST HIGH / FL240 / -'],
+  ['LAND 0900. T/O 1000', 'LAND . T/O'],
+  ['TANKER 0900,1000', 'TANKER ,'],
+  ['06:00', ''],
+  ['0610H', ''],
+  ['BLOCK 150-200', 'BLOCK -'],
+  ['HDG 240', 'HDG'],
+  ['SQUAWK 1234', 'SQUAWK'],
+  ['VIPER 101 0600', 'VIPER'],
+  ['RAFL 240', 'RAFL'],
+])('D4313 D4314 the words of a line without its clock times: %s', (line, words) => expect(clocklessWords(line)).toBe(words))
+
+it('D4313 two formations whose callsigns differ only in capitals are both named, each once', () => {
+  // VL and vl on the earlier day, VL twice on the later: the line names the same two rows on both.
+  const a = ['VL 06:00 WX', 'RU 07:00'], b = ['RU 07:00', 'VL 06:10']
+  const was = crewed('intimes', a, [row('v', 'VL'), row('u', 'vl'), row('r', 'RU')])
+  const is = crewed('intimes', b, [row('v', 'VL'), row('u', 'VL'), row('r', 'RU')])
+  const renamed = (from: string, to: string) => `what ff:2.w.u.cs | ff:2.0.1.cs ${from}␟0␟␟>${to}␟0␟␟ | ff:2.0.1.cs | ff:2.w.u.cs`
+  expect(lines(was, is)).toEqual([...waveText('it', a, b, true, [['VL 06:00 WX', 'VL 06:10']]), renamed('vl', 'VL')].sort())
+  expect(lines(is, was)).toEqual([...waveText('it', b, a, true, [['VL 06:10', 'VL 06:00 WX']]), renamed('VL', 'vl')].sort())
+})
+
+/* The stored comparison finds a row by its hidden id and, where the other day's rows have none at all, by its place. It says
+   the wave three times then: removed, added, and its list changed. The count reads the same two waves and says the same. */
+it.each([['no formations', []], ['two formations', [row('v', 'VL'), row('r', 'RU')]]])(
+  'D4313 a wave on a day whose rows have no hidden ids is the one in the same place: %s', (_name, formations) => {
+    const nameless = (d: any) => {
+      for (const w of d.waves) for (const r of [w, ...w.formations]) delete r.rid
+      return d
+    }
+    type Named = { wave: string, flights: string[] }
+    const byPlace: Named = { wave: '0', flights: formations.map((_, i) => '0.' + i) }
+    const byId: Named = { wave: 'w', flights: formations.map(f => 'w.' + f.rid) }
+    /* everything on the wave, added or removed with it, under the names that day has for its rows */
+    const whole = (aspect: 'add' | 'remove', { wave, flights }: Named, list: string[], key: string) => {
+      const cells = [['wl:2.0', 'AM␟0␟␟0␟0'], ['it:2.0', JSON.stringify(key === 'it' ? list : [])], ['tr:2.0', JSON.stringify(key === 'tr' ? list : [])],
+        ...formations.flatMap(({ cs }, i) => [['cs', cs + '␟0␟␟'], ['msn', 'BFM'], ['to', '10:00'], ['ld', ''], ['br', ''], ['rl', '']]
+          .map(([cell, v]) => [`ff:2.0.${i}.${cell}`, v])),
+        ...formations.flatMap((_, i) => [[`fa:2.0.${i}`, '""'], [`ft:2.0.${i}`, '""']])]
+      const keys = [...['wl', 'it', 'tr'].map(k => `${k}:2.${wave}`),
+        ...flights.flatMap(f => ['cs', 'msn', 'to', 'ld', 'br', 'rl'].map(cell => `ff:2.${f}.${cell}`)),
+        ...flights.flatMap(f => [`ar:2.${f}`, `at:2.${f}`])]
+      return [`${aspect} wl:2.${wave}`, cells.map(([addr, v]) => aspect === 'add' ? `${addr} ∅>${v}` : `${addr}* ${v}>∅`).join(' + '),
+        aspect === 'add' ? 'wl:2.0' : '', keys.join(' ')].join(' | ')
+    }
+    const both = (field: 'intimes' | 'traffic', a: string[], b: string[], order: boolean, changed: Changed[]) => {
+      const key = field === 'intimes' ? 'it' : 'tr'
+      const was = nameless(crewed(field, a, structuredClone(formations))), is = crewed(field, b, formations)
+      const bare = (texts: string[]) => texts.map(t => t.replaceAll('2.w', '2.0'))
+      expect(lines(was, is)).toEqual([whole('add', byId, b, key), ...waveText(key, a, b, order, changed), whole('remove', byPlace, a, key)].sort())
+      expect(lines(is, was), 'backwards').toEqual([whole('add', byPlace, a, key),
+        ...bare(waveText(key, b, a, order, turned(changed))), whole('remove', byId, b, key)].sort())
+    }
+    both('intimes', ['VL 0600'], ['VL 0630'], false, [['VL 0600', 'VL 0630']])
+    both('traffic', ['TANKER 0900', 'HELO 1000'], ['HELO 1000', 'TANKER 0910'], true, [['TANKER 0900', 'TANKER 0910']])
+    // Known by the formation it names, which goes by its callsign here, as no row is known by its id on both days.
+    if (formations.length) both('intimes', ['VL 0600 WX', 'RU 0700'], ['RU 0700', 'VL 0610'], true, [['VL 0600 WX', 'VL 0610']])
+    else both('intimes', ['VL 0600 WX', 'RU 0700'], ['RU 0700', 'VL 0610'], false, [['VL 0600 WX', null], [null, 'VL 0610']])
+  })

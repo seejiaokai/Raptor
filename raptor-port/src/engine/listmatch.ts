@@ -43,54 +43,94 @@ export function match(a: Entry[], b: Entry[], like: (x: string, y: string) => nu
   return { reordered, left: loose(to, gapA), came: loose(from, gapB) }
 }
 
-/* WHICH LINES ARE THE SAME LINE THOUGH THEY READ DIFFERENTLY (D4313): the words of each on the earlier day and on the later.
-   The lines that read exactly the same are taken out first, copy by copy. Of what is left each test names a line on either
-   day, or says nothing of it (null), and two lines of one name are the same line where each day has just one such line
-   left: with two, nothing on the page says which became which. */
+/* WHICH LINES OF A WAVE ARE THE SAME LINE ON BOTH DAYS (D4313), as places: where it stood, where it stands.
+   HOW MANY is fixed by the words alone, before any place is looked at:
+     - lines that read the same stood, of each reading as many as the day with fewer copies of it has;
+     - of the rest, lines of one wording (what `worded` leaves of them) were retimed, of each wording as many as the day
+       with fewer such lines left has. Copies count here: his "exactly one" is asked of the formations alone;
+     - of what is still left, and only where `formed` is given, two lines naming the same formations, where each day has
+       exactly one such line left.
+   WHICH COPY is which is chosen afterwards, so that the list keeps its order if any choice does that, and of those choices
+   by the fewest lines left over. A new order said where another copy kept the old one would be a drag nobody made. */
 type Naming = (line: string) => string | null
-export function sameLines(a: string[], b: string[], ...tests: (readonly [was: Naming, is: Naming])[]): [string, string][] {
-  const without = (lines: string[], other: string[]) => {
-    const copies = [...other]
-    return lines.filter(x => {
-      const k = copies.indexOf(x)
-      if (k >= 0) copies.splice(k, 1)
-      return k < 0
+type Place = [was: number, is: number]
+/* what the first list holds and the second does not, copy by copy */
+const without = (list: string[], other: string[]) => {
+  const copies = [...other]
+  return list.filter(x => {
+    const k = copies.indexOf(x)
+    if (k >= 0) copies.splice(k, 1)
+    return k < 0
+  })
+}
+export function sameLines(a: string[], b: string[], worded: [Naming, Naming], formed?: [Naming, Naming]): Place[] {
+  // A line without a wording goes by its reading: it can stand, and is never a line that was retimed.
+  const wordings = (lines: string[], name: Naming) => lines.map(x => {
+    const words = name(x)
+    return words === null ? 'line ' + x : 'words ' + words
+  })
+  const wordsA = wordings(a, worded[0]), wordsB = wordings(b, worded[1])
+  const over = [without(wordsA, wordsB), without(wordsB, wordsA)]
+  // The wordings joined by their formations. A wording names some only where all its lines that day name the same, as
+  // nothing says which of its lines is the one left over.
+  const linked = new Map<string, string>()
+  if (formed) {
+    const named = (left: string[], wording: string[], lines: string[], name: Naming) => left.map(words => {
+      const names = new Set(lines.filter((_, i) => wording[i] === words).map(name))
+      return names.size === 1 ? [...names][0] : null
+    })
+    const old = named(over[0], wordsA, a, formed[0]), live = named(over[1], wordsB, b, formed[1])
+    const once = (names: (string | null)[], name: string) => names.filter(x => x === name).length === 1
+    old.forEach((name, i) => {
+      if (name !== null && once(old, name) && once(live, name)) linked.set(over[0][i], over[1][live.indexOf(name)])
     })
   }
-  let left = without(a, b), came = without(b, a)
-  const same: [string, string][] = []
-  for (const [was, is] of tests) {
-    const old = left.map(was), live = came.map(is)
-    const once = (names: (string | null)[], name: string | null) => names.filter(x => x === name).length === 1
-    const found = left.flatMap((x, i): [string, string][] =>
-      old[i] !== null && once(old, old[i]) && once(live, old[i]) ? [[x, came[live.indexOf(old[i])]]] : [])
-    same.push(...found)
-    left = left.filter(x => !found.some(([y]) => y === x))
-    came = came.filter(x => !found.some(([, y]) => y === x))
-  }
-  return same
-}
+  const stood = (i: number, j: number) => a[i] === b[j]
+  const retimed = (i: number, j: number) => wordsA[i] === wordsB[j]
+  const reformed = (i: number, j: number) => linked.get(wordsA[i]) === wordsB[j]
+  const allStood = a.length - without(a, b).length, all = a.length - over[0].length + linked.size
 
-/* Where each line of `same` stands on the two days. Copies of its words may stand beside it, and then the copy that
-   changed is the one that leaves the list in its order, if one does. Every copy of these words stands, so in a list that
-   kept its order the first of them on one day is the first on the other, the second the second, and so on. Where no copy
-   keeps the order the number is the same whichever is taken. */
-function placesOf(a: Entry[], b: Entry[], same: [string, string][]): [number, number][] {
-  const linked = new Set(same.flat())
-  const standing = (list: Entry[]) => list.flatMap((x, i) => linked.has(x.word) ? [i] : [])
-  const p = standing(a), q = standing(b)
-  return same.map(([old, live]) => {
-    const k = p.findIndex((i, k) => a[i].word === old && b[q[k]].word === live)
-    return k < 0 ? [a.findIndex(x => x.word === old), b.findIndex(x => x.word === live)] : [p[k], q[k]]
+  // The best way down both lists without crossing, scored as the lineup of the traffic marks is, but with two ranks: a
+  // line that stood outweighs every line known again, and that outweighs every line left over. The lineup knows only words
+  // that are equal or not, and the marks read it, so it is not the place for a second rank.
+  const n = a.length, m = b.length, KNOWN = n + m + 1, STOOD = KNOWN * KNOWN
+  const score = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (_, j) => i === n ? j - m : i - n))
+  const joined = (i: number, j: number) => score[i + 1][j + 1] +
+    (stood(i, j) ? STOOD : retimed(i, j) || reformed(i, j) ? KNOWN : -Infinity)
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) {
+    score[i][j] = Math.max(joined(i, j), score[i + 1][j + 1] - 1, score[i][j + 1] - 1, score[i + 1][j] - 1)
+  }
+  const places: Place[] = []
+  for (let i = 0, j = 0; i < n && j < m;) {
+    if (score[i][j] === joined(i, j)) places.push([i++, j++])
+    else if (score[i][j] === score[i + 1][j + 1] - 1) { i++; j++ }
+    else if (score[i][j] === score[i][j + 1] - 1) j++
+    else i++
+  }
+  if (places.length === all && places.filter(([i, j]) => stood(i, j)).length === allStood) return places
+
+  // No choice keeps the order. The number is then the same for every one of them, so they are taken first with first.
+  const taken: Place[] = []
+  const goneA = new Set<number>(), goneB = new Set<number>()
+  for (const test of [stood, retimed, reformed]) a.forEach((_, i) => {
+    if (goneA.has(i)) return
+    const j = b.findIndex((_, j) => !goneB.has(j) && test(i, j))
+    if (j < 0) return
+    taken.push([i, j])
+    goneA.add(i)
+    goneB.add(j)
   })
+  return taken
 }
 
 /* The lines of a wave and the day's notes: what is left between the same two standing lines pairs one for one, as many
    pairs as there can be, each pair one changed line. The most alike pair first and, where none is more alike, in order, as
    the traffic marks pair them (D3283): "HELO removed, TANKER 0900 to 0910", never "HELO to TANKER 0910".
-   `same` is a wave's lines known again though they read differently (sameLines, D4313). Each is one word to the lineup, so
-   it stands, a new order is asked of it as of any other line (D4309), and it is one changed line besides. */
-export function pairLines(a: Entry[], b: Entry[], same: [string, string][] = []) {
+   `same` is where a wave's known lines stand on the two days (sameLines, D4313). One that reads differently is one word to
+   the lineup, so it stands, a new order is asked of it as of any other line (D4309), and it is one changed line besides.
+   One that reads the same keeps its typed word: which of its equal copies stood is then settled as in the marks, by the
+   likeness of what is left (D3336), and the number is the same whichever it is. */
+export function pairLines(a: Entry[], b: Entry[], same: Place[] = []) {
   const known = new Map<string, number>()
   const like = (x: string, y: string) => {
     const key = x.length + ':' + x + y
@@ -98,15 +138,16 @@ export function pairLines(a: Entry[], b: Entry[], same: [string, string][] = [])
     if (v === undefined) known.set(key, v = alike(x, y))
     return v
   }
-  const places = placesOf(a, b, same)
-  // One word for the two readings of a known line, which no typed line can equal; likeness is asked of what was typed.
+  const changed = same.filter(([i, j]) => a[i].word !== b[j].word)
+  // One word for the two readings of such a line, which no typed line can equal; likeness is asked of what was typed.
   const lineup = (list: Entry[], side: 0 | 1) => list.map((x, i): Entry => {
-    const k = places.findIndex(p => p[side] === i)
+    const k = changed.findIndex(p => p[side] === i)
     return { ...x, word: k < 0 ? 'line ' + x.word : 'same ' + k }
   })
-  const typed = (word: string, side: 0 | 1) => word.startsWith('line ') ? word.slice(5) : same[+word.slice(5)][side]
+  const typed = (word: string, side: 0 | 1) =>
+    word.startsWith('line ') ? word.slice(5) : [a, b][side][changed[+word.slice(5)][side]].word
   const { reordered, left, came } = match(lineup(a, 0), lineup(b, 1), (x, y) => like(typed(x, 0), typed(y, 1)))
-  const lines: Pair<number>[] = [...places]
+  const lines: Pair<number>[] = [...changed]
   for (const gap of new Set([...left, ...came].map(x => x.gap))) {
     let old = left.filter(x => x.gap === gap).map(x => x.i), live = came.filter(x => x.gap === gap).map(x => x.i)
     // A note with the same hidden id first. Only the wording hangs on it: the number of pairs is the same without.

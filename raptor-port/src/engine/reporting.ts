@@ -32,14 +32,18 @@ export function intimeTime(s:any){
   }
   return null;
 }
-/* every clock in a line, said another way — the one place a line's clocks are found to be rewritten */
-function eachClock(s:any,say:(h:number,mi:number,suf:string)=>string){
+/* every clock in a line, said another way — the one place a line's clocks are found to be rewritten. `say` is also told
+   the number as typed and what stands before and after it, and null from it means "no clock after all, leave it as typed". */
+function eachClock(s:any,say:(h:number,mi:number,suf:string,typed:string,before:string,after:string)=>string|null){
   return String(s==null?'':s).replace(
     /(^|[^A-Za-z0-9])(?:(\d{1,2}):(\d{2})|(\d{3,4}))(\s*[HLhl]?)(?![A-Za-z0-9])/g,
-    (all,lead,ch,cm,d4,suf)=>{
+    (all,lead,ch,cm,d4,suf,at,whole)=>{
       const h=ch!=null?+ch:+d4.slice(0,d4.length-2);
       const mi=ch!=null?+cm:+d4.slice(-2);
-      return h<24&&mi<60?lead+say(h,mi,suf):all;
+      if(!(h<24&&mi<60))return all;
+      const typed=d4??ch+':'+cm;
+      const said=say(h,mi,suf,typed,whole.slice(0,at+lead.length),whole.slice(at+all.length));
+      return said==null?all:lead+said;
     });
 }
 export function intimeFold(s:any){
@@ -47,9 +51,22 @@ export function intimeFold(s:any){
 }
 /* THE WORDS OF A LINE WITHOUT ITS CLOCK TIMES (D4313) — how the count of changes knows a wave's line again once it is
    retimed. A clock goes with its H or L, and the spaces it leaves behind say nothing, so a time typed at the other end
-   of the line, or taken off it, leaves the same words. FL240 is no clock and stays. */
+   of the line, or taken off it, leaves the same words. FL240 is no clock and stays, and so does a number that what
+   stands against it says is something else: a decimal point joining it to another digit (123.450 MHz, 121.5), or an
+   altitude (D4314), typed with FL, FT or an A, both numbers of a range too: FL 240, FL100-250, 500-1000 FT, A100-250. The
+   A counts only against the number, since PLAN A 0900 ends in a time. Taken for times, two lines with other frequencies
+   or altitudes read as one line. A number with none of these is no altitude (D4314), so BLOCK 150-200 is read as the
+   reader above reads it, and so are a heading and a squawk: each would need a list of words nobody sees. */
+function noClock(typed:string,suf:string,before:string,after:string){
+  if(/\d\.$/.test(before)||/^\.\d/.test(after)||/(^|[^A-Za-z0-9])FL\s*$/i.test(before))return true;
+  // 1300H and 13:00 are times whatever stands beside them. A level has three figures, so FL240 - 1300 ends in a time, and
+  // a slash with spaces round it starts another part of the line.
+  if(!/^\d+$/.test(typed)||suf.trim())return false;
+  return (typed.length===3&&/(^|[^A-Za-z0-9])(FL\s*|A)\d+(\s*-\s*|\/)$/i.test(before))
+    ||/^(\s*-\s*\d+|\/\d+)?\s*FT(?![A-Za-z0-9])/i.test(after);
+}
 export function clocklessWords(s:string):string{
-  return eachClock(s,()=>'').split(/\s+/).filter(Boolean).join(' ');
+  return eachClock(s,(_h,_mi,suf,typed,before,after)=>noClock(typed,suf,before,after)?null:'').split(/\s+/).filter(Boolean).join(' ');
 }
 /* W6 (D498, D504; the Codex stack check, 5 Oct 26): the ONE name of the wave's reporting box, wherever it is drawn —
    the box's button and ✕, the wave header, the changes window, the pending list, the change record, the toasts, Undo.

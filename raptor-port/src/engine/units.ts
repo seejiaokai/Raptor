@@ -111,7 +111,7 @@ function waveLines(e: DeltaEntry, was: Wave, is: Wave, item: string, jump: strin
   const a = list(from), b = list(to)
   const worded = (line: string) => line.trim() ? clocklessWords(line) : null
   const same = sameLines(from, to, [worded, worded],
-    ...(addr.startsWith('it:') ? [[formationsNamed(was, is, from), formationsNamed(is, was, to)] as const] : []))
+    addr.startsWith('it:') ? [formationsNamed(was, is, from), formationsNamed(is, was, to)] : undefined)
   const { reordered, lines } = pairLines(a, b, same)
   const result: Unit[] = lines.map(([i, j]) => ({ item, aspect: 'line', jump, keys,
     boxes: [{ addr, from: i === undefined ? null : a[i].word, to: j === undefined ? null : b[j].word }] }))
@@ -349,8 +349,10 @@ export function unitsOf(base: Day, now: Day, di: number): Unit[] {
     const jump = entryJump(e)
     const keys = jump.map(k => ridKey(k, days))
     if (aspect === 'line') {
-      const wave = (days: Day[]) => days[di].waves[+posKey(id, days)!.split('.')[1]]
-      result.push(...waveLines(e, wave(before), wave(after), id, jump, keys))
+      // The entry names the wave by its place on the later day. On the earlier it is the one with the same hidden id or,
+      // as the stored comparison has it, the one in the same place where that day's rows have none.
+      const wave = (d: Day, key: string) => d.waves[+key.split('.')[1]]
+      result.push(...waveLines(e, wave(base, posKey(id, before) ?? item), wave(now, item), id, jump, keys))
       continue
     }
     // An unrecognised field also reaches this path, as "what".

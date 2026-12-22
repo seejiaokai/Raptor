@@ -45,29 +45,57 @@ it('D3283 leftovers pair the most alike first, a note with the same hidden id be
   expect(pairLines(list('TANKER 0910', 'VIP', 'HELO 0810'), list('VIP', 'VIP')).lines).toEqual([[0, 0], [2, undefined]])
 })
 
-it('D4313 the same line, though it reads differently: each test in turn, and only where one such line is left on each day', () => {
-  const first = (x: string) => x[0], last = (x: string) => x.at(-1)!
-  expect(sameLines(['a1', 'b2'], ['b3', 'a4'], [first, first])).toEqual([['a1', 'a4'], ['b2', 'b3']])
-  // The copies that read the same are taken out first, one for one.
-  expect(sameLines(['a1', 'a2'], ['a1', 'a3'], [first, first])).toEqual([['a2', 'a3']])
-  expect(sameLines(['a1', 'a1'], ['a1', 'a3'], [first, first])).toEqual([['a1', 'a3']])
+const letter = (x: string) => x[0], digit = (x: string) => x.at(-1)!
+const words = (a: string[], b: string[]) => sameLines(a, b, [letter, letter])
+const formed = (a: string[], b: string[]) => sameLines(a, b, [letter, letter], [digit, digit])
+
+it('D4313 the same line, though it reads differently: as many of a wording as the day with fewer has', () => {
+  expect(words(['a1', 'b2'], ['b3', 'a4'])).toEqual([[0, 1], [1, 0]])
+  expect(words(['a1', 'a2'], ['a1', 'a3'])).toEqual([[0, 0], [1, 1]])
+  expect(words(['a1', 'a1'], ['a1', 'a3'])).toEqual([[0, 0], [1, 1]])
+  // Copies count: of two on one day and one on the other, one is known again.
+  expect(words(['a1', 'a2'], ['a3'])).toEqual([[0, 0]])
+  expect(words(['a3'], ['a1', 'a2'])).toEqual([[0, 0]])
+  // A line without a wording is known only where it reads the same.
+  const nothing = () => null
+  expect(sameLines(['a1'], ['b1'], [nothing, nothing])).toEqual([])
+  expect(sameLines(['a1', 'b1'], ['b1'], [nothing, nothing])).toEqual([[1, 0]])
+})
+
+it('D4313 by formation only what the wording leaves, and only where one such line is left on each day', () => {
+  expect(words(['a1', 'b1'], ['a2', 'c1'])).toEqual([[0, 0]])
+  expect(formed(['a1', 'b1'], ['a2', 'c1'])).toEqual([[0, 0], [1, 1]])
   // Two left on either day: nothing says which.
-  expect(sameLines(['a1', 'a2'], ['a3'], [first, first])).toEqual([])
-  expect(sameLines(['a3'], ['a1', 'a2'], [first, first])).toEqual([])
-  // What the first test took is out of the way of the second.
-  expect(sameLines(['a1', 'b1'], ['a2', 'c1'], [first, first], [last, last])).toEqual([['a1', 'a2'], ['b1', 'c1']])
-  // A line a test says nothing of is not matched by it.
-  expect(sameLines(['a1'], ['b1'], [() => null, () => null])).toEqual([])
+  expect(formed(['a1', 'b1'], ['c1'])).toEqual([])
+  expect(formed(['c1'], ['a1', 'b1'])).toEqual([])
+  // One of two copies of a wording is left over, and they name different formations: nothing says which of them it is.
+  expect(formed(['a1', 'a2'], ['a3', 'c1'])).toEqual([[0, 0]])
+  expect(formed(['a3', 'c1'], ['a1', 'a2'])).toEqual([[0, 0]])
+})
+
+it('D4313 which copy is which: the list keeps its order if any choice does that, then the fewest lines are left over', () => {
+  expect(words(['a1', 'b', 'a2'], ['b', 'a3'])).toEqual([[1, 0], [2, 1]])
+  expect(words(['a1', 'b', 'a1'], ['a1', 'b', 'a2'])).toEqual([[0, 0], [1, 1], [2, 2]])
+  expect(words(['a1', 'b', 'a1'], ['a2', 'b', 'a1'])).toEqual([[0, 0], [1, 1], [2, 2]])
+  expect(words(['x', 'a1'], ['a2', 'y', 'a3'])).toEqual([[1, 2]])
+  // A line that reads the same is the same line, before any other of its wording, though the order is new by it.
+  expect(words(['a1', 'a2'], ['a2', 'a1'])).toEqual([[0, 1], [1, 0]])
+  expect(words(['a1', 'a2'], ['a2', 'a3'])).toEqual([[1, 0], [0, 1]])
 })
 
 it('D4313 a line known again stands, and is one changed line, wherever it now sits', () => {
   const a = list('A1', 'B1', 'C'), b = list('C', 'A2', 'B2')
-  expect(pairLines(a, b, [['A1', 'A2'], ['B1', 'B2']])).toEqual({ reordered: true, lines: [[0, 1], [1, 2]] })
+  expect(pairLines(a, b, [[2, 0], [0, 1], [1, 2]])).toEqual({ reordered: true, lines: [[0, 1], [1, 2]] })
   expect(pairLines(a, b)).toEqual({ reordered: false, lines: [[0, undefined], [1, undefined], [undefined, 1], [undefined, 2]] })
-  // Which of two copies was changed: the one that leaves the list in its order, and of those the fewest lines.
-  expect(pairLines(list('A', 'R', 'A'), list('A', 'R', 'A2'), [['A', 'A2']])).toEqual({ reordered: false, lines: [[2, 2]] })
-  expect(pairLines(list('A2', 'A'), list('H', 'A', 'A'), [['A2', 'A']])).toEqual({ reordered: false, lines: [[0, 1], [undefined, 0]] })
-  expect(pairLines(list('X', 'A', 'A'), list('A', 'Y', 'A2'), [['A', 'A2']])).toEqual({ reordered: false, lines: [[2, 2], [0, undefined], [undefined, 1]] })
+  expect(pairLines(list('A', 'R', 'A'), list('A', 'R', 'A2'), [[0, 0], [1, 1], [2, 2]])).toEqual({ reordered: false, lines: [[2, 2]] })
+  expect(pairLines(list('A2', 'A'), list('H', 'A', 'A'), [[0, 1], [1, 2]])).toEqual({ reordered: false, lines: [[0, 1], [undefined, 0]] })
+  expect(pairLines(list('X', 'A', 'A'), list('A', 'Y', 'A2'), [[1, 0], [2, 2]])).toEqual({ reordered: false, lines: [[2, 2], [0, undefined], [undefined, 1]] })
+})
+
+it('D3336 which of two equal copies stood goes by the likeness of what is left, as in the marks', () => {
+  // HELO removed and a TANKER reworded to TANKER LOW, never HELO reworded and a TANKER removed.
+  expect(pairLines(list('HELO', 'TANKER', 'TANKER'), list('TANKER LOW', 'TANKER'), [[1, 1]]))
+    .toEqual({ reordered: false, lines: [[2, 0], [0, undefined]] })
 })
 
 it('D109 one out with one in, the first test before the second, and the rest alone', () => {
