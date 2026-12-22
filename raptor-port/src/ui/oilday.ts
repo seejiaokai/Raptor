@@ -22,7 +22,7 @@ import { pageUnit, adminOfUnit } from '../state/perms'
 import { todayIso } from '../state/units'
 import { stampChanged } from '../state/inputstamp'
 import { oilOpenOn } from '../leavewar/sync'
-import { saveBatchX } from './inputedit'
+import { mergeOil, saveBatchX } from './inputedit'
 import { sayDate } from './daysfmt'
 
 export type OilPick = 'y' | 'n'
@@ -64,9 +64,7 @@ export function saveOilDay(from: string, to: string, picks: Readonly<Record<stri
     for (const o of todo) {
       const r: any = INPUTS.find((x: any) => String(x.iid) === o.iid)
       if (!r) continue
-      const oil: Record<string, number> = { ...(r.oil || {}) }
-      for (const iso of o.days) oil[iso] = o.v === 'y' ? o.amt : 0
-      r.oil = oil
+      r.oil = mergeOil(r, Object.fromEntries(o.days.map(iso => [iso, o.v === 'y' ? o.amt : 0])))
       stampChanged(r)
       n++
     }
