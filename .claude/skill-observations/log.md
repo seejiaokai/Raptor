@@ -648,3 +648,42 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** Three fix rounds on one small list each brought in a new fault, the last one serious: closing the list from a window-level `input` listener redrew the whole app between two listeners of the same event, so words put in by a menu paste or dictation were written back to the old value. Unit tests with a synthetic event missed it (the framework's scheduled redraw never ran in between); the host's walk missed it too, because every step typed with keys. One of two blind readers found it, and the browser's own text insert proved it.
 **Suggested improvement:** In the walk's list of orders add: open by the keyboard, then use something else; and enter words with no key and no press (a browser's text insert), a tick by a bare click, a pick by value. In a design that closes something on another control's event, state what it redraws, and redraw only that thing.
 **Principle:** A listener that runs before the control has read its own event must not cause a redraw of that control.
+
+### Observation 1600: A refused command skips its harmless first half too
+
+**Status:** OPEN
+**Date:** 2026-12-22
+**Session context:** the In-time heights check, chat 527 (numbers checked against the newest 70 branches)
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** before saying a step is done
+
+**Issue:** A script that added a test and the run of that test were sent as one command; a guard refused the whole command, so the test was never added, and the notes and a message to the owner said it was written. The next run passed with the old number of tests, which is what gave it away. The same hour a queued run gave up without starting, and its "exit 0" was the exit of the filter its output went through.
+**Suggested improvement:** After any refused command, list what else was in it and check each part on disk before saying it was done; send edits and guarded runs as separate commands; for a queued run read the run's own exit and one line only a real run prints (the number of tests).
+**Principle:** A refusal covers the whole command, and a success belongs to the last link of a chain: confirm the work by its own trace.
+
+### Observation 1601: A typecheck by hand can write compiled files beside the sources
+
+**Status:** OPEN
+**Date:** 2026-12-22
+**Session context:** the In-time heights check, chat 527 (numbers checked against the newest 70 branches)
+**Skill:** New skill candidate: running a project's checks
+**Type:** open-source
+**Phase/Area:** typecheck
+
+**Issue:** A type-check command typed with an option that turned output on wrote about 1,600 compiled files into the source folder; the test runner and the document check then read some of them, giving false results until they were removed.
+**Suggested improvement:** Use the project's own build or check command, never a hand-made variant; after any check look at the list of changed files before trusting the next one.
+**Principle:** A check that writes is not a check: look at what changed on disk after running one.
+
+### Observation 1602: Ask whether it ever happens before asking whether to fix it
+
+**Status:** OPEN
+**Date:** 2026-12-22
+**Session context:** the In-time heights job, chats 519 to 532, stopped by the owner (numbers checked against the newest 90 branches)
+**Skill:** brainstorming
+**Type:** open-source
+**Phase/Area:** before a job is made of a fault found by reading code
+
+**Issue:** An agent reading code for another job saw that a certain kind of text would be misread, and asked the owner "should this be fixed?", recommending yes. He agreed. Five chats, two walks and six code reads later he was shown the examples and said nobody ever types that there. His earlier answer had already hinted at it and was read only for the narrow point asked. The agents had also widened the job with a case he never raised.
+**Suggested improvement:** For a fault seen only in code, the first question is "does anyone ever do this, and when?", with the real place marked on a picture; the fix is offered only after a yes. When a later answer says the case hardly happens, stop and put the whole job again. List apart, at the start, every case the agents added themselves.
+**Principle:** A fault nobody can meet is not worth a risky change; ask for the occasion before the remedy.
