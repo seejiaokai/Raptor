@@ -9,10 +9,11 @@ import { act, fireEvent } from '@testing-library/react'
 import { flushSync } from 'react-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { withThird } from '../test-support/msq-world'
-import { $, app, doing, guardTeardown, note, press, tid, typeIn } from '../test-support/msq-guard-testkit'
+import { $, app, doing, goLeaveWar, guardTeardown, note, press, tid, typeIn } from '../test-support/msq-guard-testkit'
 import { HOOKS } from '../engine/hooks'
 import { INPUTS, idsOf } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
+import { clearCells, placeApproved } from '../leavewar/state/store'
 import { setStoredRowProbe } from '../state/perms'
 import { hydrate, wireRows, writeSeedRows } from '../state/persist'
 import { notify, writeInputs } from '../state/store'
@@ -359,6 +360,13 @@ describe('the Undo’s note says what of his was replaced, and who is back', () 
     await undo()
     expect([($('#inpEditType') as HTMLSelectElement).value, $('#inpEditOwnTitle'), SAID()]).toEqual(['LL', null, REMARK])
   })
+  it('…also where the Undo puts its Type back, and the box with it: it was not on screen when he pressed', async () => {
+    await start(['dj'], { more: { title: 'Trip old' }, first: () => save(['dj'], { type: 'Meeting', title: 'Trip new' }) })
+    await kind('LL')
+    expect($('#inpEditOwnTitle'), 'premise: no Title').toBeNull()
+    await undo()
+    expect([row().type, title(), SAID()]).toEqual(['Duty', 'Trip old', 'Your change to Type was replaced.'])
+  })
   it('…and Availability the same, with nothing else to say', async () => {
     const sans = Object.keys(PEOPLE).find(id => PEOPLE[id].san && !PEOPLE[id].archived)!
     const more = { type: 'SANS Availability', title: null, remarks: 'Trip', sans: { f: true } }
@@ -376,6 +384,28 @@ describe('the Undo’s note says what of his was replaced, and who is back', () 
     await day('2026-07-22'); await day('2026-07-24')
     await undo()
     expect(note()).toBe('Undid: Ace’s Trip. Your change to Dates was replaced.')
+  })
+  /* D4359: whatever of his was replaced is named. The pop-up on any other page has no Dates; the window he pressed Undo over had */
+  it('dates picked, and an Undo that carries the window off the Inputs page: Dates is named all the same (a day taken off a leave on the Leave War)', async () => {
+    await start(['dj'])
+    const leave = () => INPUTS.find((x: any) => x.type === 'LL') as any
+    await doing(() => setInpEdit(null)); await goLeaveWar()
+    await doing(() => { expect(placeApproved(['20', '21', '22'].map(d => ({ personId: 'dj', date: '2026-07-' + d })), 'LL', { remarks: '' }).approved).toBeGreaterThan(0) })
+    expect(leave().endDate, 'premise: three days').toBe('Jul 22')
+    await doing(() => { expect(clearCells([{ personId: 'dj', date: '2026-07-22' }]).written).toBe(1) })
+    expect(leave().endDate, 'premise: the Leave War shortened it').toBe('Jul 21')
+    await doing(() => { setPage('inputs'); setInpEdit(leave()) })
+    await day('2026-07-27'); await day('2026-07-28')
+    await undo()
+    expect([CURPAGE, leave().endDate, dates()], 'premise: the pop-up has no Dates').toEqual(['leavewar', 'Jul 22', undefined])
+    expect(note()).toMatch(/ Your change to Dates was replaced\.$/)
+  })
+  it('…the same landing on Edit Schedule (no step of the app was found that changes an input’s dates and lands there: the landing is the test’s)', async () => {
+    await start(['dj'], { first: () => save(['dj'], { end: '2026-07-16' }) })
+    await day('2026-07-22'); await day('2026-07-23')
+    setUndoHooks({ showBubble: sayUndone, snapView: () => { setPage('editsched') } })
+    await undo()
+    expect([CURPAGE, dates(), SAID()]).toEqual(['editsched', undefined, 'Your change to Dates was replaced.'])
   })
   it('once for each Undo: a later draw of the page does not raise it again', async () => {
     await start(['dj'], { first: () => save(['dj'], { remarks: 'new' }) })

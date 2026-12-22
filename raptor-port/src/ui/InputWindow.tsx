@@ -280,6 +280,8 @@ export function InputEditor() {
      changed behind it is what he has just taken back or taken again himself */
   const undoneNow = useUndoMark()
   const undoneSeen = useRef(undoneNow)
+  /* …and whether it drew the Dates then: an Undo can carry it to a page whose pop-up has none in the same moment */
+  const datesDrawn = useRef(false)
   const [, redraw] = useState(0)
   const [swap, setSwap] = useState<any>(null)
   /* Escape over unsaved work asks first (F2 of the 3 Nov 26 re-check) */
@@ -374,7 +376,7 @@ export function InputEditor() {
   const typedOver = (saved: any) => draftChanges(draft, saved).filter(k => k !== 'person')
   const changedFrom = (saved: any, inIt: readonly string[]) => [...typedOver(saved), ...(samePeople(ppl, inIt) ? [] : ['people'])]
   /* WHICH PARTS THE FORM DRAWS, for a draft and its people — asked by the form below and by the Undo's note, which names no part
-     that is not on screen (Availability once he has picked a leave) */
+     that was not on screen as he pressed (Availability once he has picked a leave) */
   const shows = (k: string, d: any, people: readonly string[]): boolean => {
     const free = ctx !== 's' && ctx !== 'up'
     if (k === 'title') return titledKind(d.type) && free
@@ -490,7 +492,8 @@ export function InputEditor() {
     /* read once for each comparison, so an Undo that changed nothing here never answers for a later change that is not his; kept
        only over the turn above, which finds the same record again as the new object an Undo makes of it */
     const byHim = undoneNow !== undoneSeen.current
-    undoneSeen.current = undoneNow
+    const hadDates = datesDrawn.current
+    undoneSeen.current = undoneNow; datesDrawn.current = shows('dates', draft, ppl)
     const cur = draftOf(now), b = base.current
     if (!b) { base.current = cur; return }
     const liveP: string[] = idsOf(now).map(String), bp = basePpl.current
@@ -556,7 +559,7 @@ export function InputEditor() {
       }
       else { hit.delete(f.k); delete madeOver.current[f.k] }               // both made the same change
     }
-    if (byHim && hadHis) undoNoteReplaced(replacedSays([...lost].filter(k => shows(k, next, pplNow)), ppl.map(csOf), pplNow.map(csOf)))
+    if (byHim && hadHis) undoNoteReplaced(replacedSays([...lost].filter(k => (k === 'dates' ? hadDates : shows(k, draft, ppl))), ppl.map(csOf), pplNow.map(csOf)))
     base.current = cur
     if (next !== draft) setDraft(next)
     const wasClash = new Set(clash)
