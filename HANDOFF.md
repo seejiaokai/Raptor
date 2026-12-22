@@ -20,6 +20,14 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/great-vaughan-580ecd -->
+### CHAT 518 — the three look-back fix jobs (OIL, published record, accounts): none can start yet; their briefs corrected — written 22 Dec 26 — verify before use
+- **The briefs, the only ones to use:** `raptor-port/docs/superpowers/briefs/2026-12-22-look-back-fix-briefs.md` (his "yes, correct the three old briefs now", 22 Dec 26): what each job waits for, what every chat does, the faults, the opening lines he pastes. It replaces `D:/raptor-work/425/pending-chats-444-446.md` and chat 415's prompts 426 to 428, which the blocks of chats 511, 480, 449 and 425 below still name.
+- **The start check, 22 Dec 26, about 08:45:** OIL waits for chats 515 (`claude/msq-faults-486`, building) and 517 (`claude/msq-guard-496`, seven reads and the walk next), joined on one branch; the published record for those and chat 516's change count (`claude/draft-count-handover-360`); accounts for 515 and 517. Chats 507, 509, 510, 512 and 514, named below, have handed over to these. Compared from the fault reports and each chat's files and notes; the fault tests were not re-run.
+- **Pick up here:** when he says "check OIL again", or 515 and 517 are done, repeat the check (Part A, steps 1 to 3), then tell him. Start a chat only on his word.
+- **Not corrected:** the seven later walks' prompt, `D:/raptor-work/425/prompt-447-walks.md`: its chat numbers, models and walkers are out of date; correct it before use (D4342, D4345).
+- **Rulings:** none · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 519 (check the live titles) · **Model:** Opus 5.6, high.
+<!-- /now -->
 <!-- now:claude/cranky-heisenberg-b18db0 -->
 ### CHAT 511 — the look-back faults held; the shared-input delete warning and every question card's look AGREED and recorded; nothing built — written 22 Dec 26 — verify before use
 - **His answers, 22 Dec 26, word for word:** *"dark card with big buttons, rest as recommended. in the future make sure u reference what the app design is, even those not built but agreed upon and follow it."* Recorded: **D4346** (every small question card: dark, big buttons), **D4347** (the delete warning names everyone, a scheduler's too; every scheduler in the squadron told once a member has deleted one), **D4348** (how we work: find and follow the agreed design, unbuilt too, before drawing). Written by Opus, checked by Astra; design lesson 181.
