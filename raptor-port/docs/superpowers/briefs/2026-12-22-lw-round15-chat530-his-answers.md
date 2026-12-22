@@ -16,6 +16,7 @@ The page: https://claude.ai/artifact/HW74qvhwv8jSosioatRah1 (round 1 of 2, made 
 - To the page with the list (https://claude.ai/artifact/5HXd754r45PtCW2hMFkLxP), none of its questions answered: "what if someone selected 20 inputs across different ppeople and different combination of inputs. firstly we have to ask ourselves is this design we proposed makes sense?" The host answered no, and proposed no list: one line saying what is picked, Approve and Refuse on the pending ones only.
 - "what do u think fable": a fresh Fable, not told which was the host's, chose no list too, with three additions: the dragged days stay marked; Refuse asks first when everything picked is approved; a short note as the window closes.
 - "yes draw the no-list version with fable's additions". A drawing, not yet an approval of the design.
+- 01:20, on a picture of "Refuse — sure?" two lines tall: "The button can stay same size? Can u design something nicer".
 
 ## 23 Dec 26, about 02:18, the drag page (https://claude.ai/artifact/5HXd754r45PtCW2hMFkLxP, version 1797963416-8df0: questions 1, 2, 3 and "say if steps 1 to 7 are right"), his words whole
 
