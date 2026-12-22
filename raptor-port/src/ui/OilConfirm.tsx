@@ -31,17 +31,9 @@
 import { useEffect, useLayoutEffect, useState, useRef } from 'react'
 import { clickedSurround } from './outside'
 import { useSheetFocus } from './sheetfocus'
-import { oilDayLabel } from './inputedit'
+import { dowLabel, oilDayWords } from './oildaywords'
 import { DateCal } from './DateCal'
 import { useNoTextUndoBehind } from './AskCard'
-
-/* the day the question is about, with its year where that is not the year in hand — the one label every place that
-   names an OIL day uses (ui/inputedit.tsx oilDayLabel; `[CARD-CHECK-SEEN]` 8: "9 Jan" for a day of 2027) */
-const dLabel = (v: string) => oilDayLabel(v)
-/* …and, in the question's own sentence, its weekday before it — "Sat 18 Jul" (the wording of record, D837). Worked out
-   from the date's own numbers in UTC, so the day never shifts with the zone the browser is in. */
-const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const dowLabel = (v: string) => `${DOW[new Date(Date.UTC(+v.slice(0, 4), +v.slice(5, 7) - 1, +v.slice(8, 10))).getUTCDay()]} ${dLabel(v)}`
 
 /* `lead`, `noLabel`, `yesLabel` — THE QUESTION PUT BEFORE A CHANGE ([OIL-ASK-NOTIFY], owner D783 — the pictures of
    record docs/mock/2026-10-12-oil-notify/*-swap-3-question-waits.png): a swap, an add or a move that raises the
@@ -65,8 +57,8 @@ const dowLabel = (v: string) => `${DOW[new Date(Date.UTC(+v.slice(0, 4), +v.slic
    THE FIRST ANSWER TAKES THE KEYBOARD AS THE SHEET OPENS (K7), and the ✕ is the last Tab stop (L2 — ui/sheetfocus.ts).
    Picking an answer answers nothing by itself: the right-hand button still has to be pressed. */
 /* `total` — HOW MANY NON-WORKING DAYS THE INPUT COVERS, where the question is about some of them only (the bell's, "Answer…",
-   the List's "OIL?" — ui/inputedit.tsx oilGate): the sentence says what the input covers, and stays true. Without it, the
-   days asked are all of them. */
+   the List's "OIL?" — ui/inputedit.tsx oilGate): the sentence then says WHICH days it asks about (owner D4357, 22 Dec 26;
+   ui/oildaywords.ts), and what the input covers where it asks about all of them. Without it, the days asked are all. */
 export function OilConfirm({ who, typeLabel, plan, total = plan.length, prev, onSave, onCancel, lead, noLabel, yesLabel }: {
   who: string
   typeLabel: string
@@ -143,7 +135,7 @@ export function OilConfirm({ who, typeLabel, plan, total = plan.length, prev, on
         <div className="airpop-body upconf-body">
           {lead && <div className="oilconf-what oilconf-lead" data-testid="oilconf-lead"><b>{lead}</b></div>}
           {multi ? <>
-            <div className="upconf-h">This input covers {total} non-working days (weekend / PH)</div>
+            <div className="upconf-h">{plan.length < total ? `This asks about ${oilDayWords(plan.map(p => p.iso), total, true)}` : `This input covers ${total} non-working days`} (weekend / PH)</div>
             <div className="oilconf-what">Each confirmed day earns <b>{amtWord}</b> of OIL. Which days does it deserve?</div>
             <div className="oilconf-answers">
               {seg('all', 'All days', 'oil-all')}

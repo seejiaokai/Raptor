@@ -39,7 +39,7 @@ import { InputsCal } from './InputsCal'
 import { SansCal } from './SansCal'
 /* the draft shape, the OIL question and the new input's seed are the input window's own — see ui/inputedit.tsx */
 import {
-  fmtDay, fmtDMY, unfmt, typeOptions, draftOf, saveBatch, oilGate, mergeOil, oilStands, oilAnswered, oilUnansweredDay, oilDayLabel, oilSignDay, oilSignNote, inputWho,
+  fmtDay, fmtDMY, unfmt, typeOptions, draftOf, saveBatch, oilGate, mergeOil, oilStands, oilAnswered, oilUnansweredWords, oilSignDay, oilSignWords, inputWho,
   rosterOptions as people, archivedOptions, inputTone, newInputSeed,
 } from './inputedit'
 import { docHas, rowDocIds } from '../state/docs'
@@ -889,7 +889,7 @@ export function InputsPage() {
                   const when = cardWhen(r, b0 != null ? isoOfOrd(b0) : g.iso, g.iso)
                   /* the card is handed the input's ONE record, as a list of one (ui/inputcard-model.ts) */
                   return <InputCard key={r.iid} id={r.iid} tid="inl" row facts={cardOf([r], undefined, when)} when={when}
-                    late={lateNoteOf([r], lateWord)} oil={oilSignNote(oilSignDay(r))} flash={isLit(r)} onOpen={() => openInput(r)}
+                    late={lateNoteOf([r], lateWord)} oil={oilSignWords(r)} flash={isLit(r)} onOpen={() => openInput(r)}
                     onDoc={() => { setDocView({ row: r }); notify() }} />
                 })}
               </Fragment>
@@ -1061,8 +1061,8 @@ export function InputsPage() {
                         Oct 26): the answer is the input's ONE answer, for everyone in it (D762), and once given it is
                         changed in its window — no "OIL" here for an input of several, as above. */}
                     {tag === 'open' && <button type="button" className="roil ask" data-oilask={inx}
-                      title={`${oilSignNote(oilSignDay(r))} — tap to answer it`}
-                      aria-label={`Answer the OIL question for ${oilDayLabel(oilSignDay(r))}`}
+                      title={`${oilSignWords(r)} — tap to answer it`}
+                      aria-label={`Answer the OIL question for ${oilUnansweredWords(r)}`}
                       onClick={() => reviseOil(r, true)}>OIL?</button>}
                   </td>
                 </tr>

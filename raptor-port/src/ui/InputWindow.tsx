@@ -44,7 +44,7 @@ import { AskCard, useOffCard, useNoTextUndoBehind } from './AskCard'
 import { discardStanding } from './discard'
 import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
-import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilStands, oilAnswered, oilUnansweredDay, oilSummary, oilDayLabel, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, WIN_FIELDS, draftChanges, fieldSame, fieldPart, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage, stayThenJoin } from './inputedit'
+import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilStands, oilAnswered, oilUnansweredWords, oilSummary, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, WIN_FIELDS, draftChanges, fieldSame, fieldPart, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage, stayThenJoin } from './inputedit'
 import type { Span } from './inputedit'
 
 /* THE ROLE CHIP'S SWITCH BACK (the guard rail's plan §4.1 row 5): the held window's own way back to the admin view, so the
@@ -1088,7 +1088,8 @@ export function InputEditor() {
     return !changedFrom(draftOf(r), idsOf(r)).length
   }
   const archivedHere = win && (!isNew || ctx === 'i') && canEditOwn() && ctx !== 's' && !(draft && isSansAvail(draft.type)) ? archivedOptions(pickUnit, firstDay).filter(id => !offers || offers(id)) : []
-  /* the first day whose OIL question nobody has answered, for the line that says so (below); '' where there is none */
+  /* the days whose OIL question nobody has answered, in words (every one of them — his D4357), for the line that says so
+     (below); '' where there is none */
   /* …asked of the input's ONE record, which carries everyone in it (the one-rule build, D756). Before it, of EVERY record
      of the entry, not of the one the window happened to be opened on (walker C's find, 10 Oct 26 — Astra's scenario 69:
      a shared duty whose first man had answered from his own bell read "no OIL … Change…", with no word that another man
@@ -1102,8 +1103,7 @@ export function InputEditor() {
      beside a button that answers for Ace alone. It is asked of the same records the line above it speaks for. */
   const oilRows = !isNew && r ? [r] : []
   const anyAnswered = oilRows.some(x => oilAnswered(x))
-  const unanswered = oilRows.filter(x => oilUnansweredDay(x))
-  const unansweredDay = unanswered.length ? oilUnansweredDay(unanswered[0]) : ''
+  const unanswered = oilRows.map(oilUnansweredWords).find(Boolean) ?? ''
   /* a NEW row's dates live on the DRAFT (the range picker moves them); an
      edit's stay on the row — and so does the TITLE's date, which says what is saved, while the line under the picker
      says what a Save would write */
@@ -1406,10 +1406,10 @@ export function InputEditor() {
               beside an answered line too (one day answered, another not) — with its own button there as well (his D4356):
               "Answer…" asks the unanswered days alone, the answers given and the names signed over them left as they
               are; "Change…" asks about every day. */}
-          {!isNew && r && unansweredDay && <div className="inped-f" data-testid="oil-unanswered">
+          {!isNew && r && unanswered && <div className="inped-f" data-testid="oil-unanswered">
             <span className="inped-k">OIL</span>
             <div className="inped-oil">
-              <span className="inped-oilsum">Not answered yet — {oilDayLabel(unansweredDay)}</span>
+              <span className="inped-oilsum">Not answered yet: {unanswered}</span>
               {!readOnly && <button type="button" className="abtn ghost" data-testid="oil-answer"
                 onClick={() => { const g = askOil({ days: 'open' }); if (g.kind === 'ask') setOilConf(g) }}>Answer…</button>}
             </div>
