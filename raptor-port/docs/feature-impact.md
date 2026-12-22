@@ -535,7 +535,8 @@ clear it. The preview itself never mutates anything it shows — it reads
 `stashDays`/`weekBundle` for NEXT week the same way Flow F's seed reads do,
 formats with its own small pure renderers (`peekPuck`/`peekRow`, deliberately
 not `html.ts`'s `puck`/`plRow` — see §4's drift-seam entry), and is rebuilt
-only when `CURWEEK` or next week's stash generation changes (`peekKey()`),
+only when what its key names changes (`peekKey()`: the squadron in view, `CURWEEK`, next week's stash generation, the
+requests, the Logic times, who is SANS, and each man's callsign, CAT and seat),
 never on an ordinary repaint.
 
 ### Flow F — `validate()` reads across the week line (23 Aug 26)

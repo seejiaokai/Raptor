@@ -2650,7 +2650,8 @@ were `FS`/`HS` until the 28 Aug 26 rename.
   reading 4, built 11 Oct 26).** A scheduler's time typed on an input's row (`setInpField` → `commitInputEdit` with
   `{ sched: true }`) keeps a Yes at what the new hours give — `engine/oil.ts repricedOil`, `voidedOil`'s twin: a No
   stays a No, an unanswered day stays unanswered, hours that price nothing leave the stored amount as it was (a
-  schedule-side change never deletes a Yes), and a retype or a hand-over still voids every answer — and
+  schedule-side change never deletes a Yes), hours worth what they were worth — a remark alone — leave every answer as it
+  was (22 Dec 26, `ui/msq-oil-remark-reprice.test.ts`), and a retype or a hand-over still voids every answer — and
   `askOilIfPending` is not called. The "dropped, and asked again" rule above (28 Aug 26) is the input's own window's
   from here on; the 22 Sep 26 "the question follows an in-place edit" is replaced. A new holder (`reassignInput`) has
   not answered and is still asked at once. Pins: `ui/oilconfirm.test.tsx` ("hours typed on the schedule keep the OIL

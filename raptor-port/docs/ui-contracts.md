@@ -5297,7 +5297,12 @@ Three things stay decided:
   words row — "Yes · FO" or "Yes · HO" (`.upconf-seg`, picked: `.on-keep`) and "No" (picked: `.odl-no`, quiet grey); a
   second press un-picks. No "OIL?" tag inside. The foot: "What is left goes to the schedulers’ bells" (gone when every
   line is picked), "Later", "Save" (greyed until a pick). A press on a card's name opens that input's own window. On
-  a phone it is the shell's bottom panel, as tall as what is in it.
+  a phone it is the shell's bottom panel, as tall as what is in it. **What it says of the holiday is read at each draw
+  (22 Dec 26):** renamed or shortened behind the open list, its heading and first line follow; undone, both go, the picks for
+  its own days with them, and a list the holiday opened closes — unless a weekend day of the run still needs an answer
+  (D782), for which it stays, that day's pick kept. **A second holiday entered while something on the list is picked and
+  unsaved waits** and opens its own list when the first is closed (`ui/pops.ts offerOilList`); nothing picked, it takes its
+  place at once. Pinned in `ui/msq-oil-list-announces-now.test.tsx`.
 - **The bell's line** for a holiday is a line of the bell's list like any other: the holiday's name in bold, its date
   ("Fri 17 Jul"; a run "Mon 20 – Tue 21 Jul"), then "4 inputs need an OIL answer · Saber" ("1 input needs…"), its age at
   the right. The number is read at every draw; at none left the line is not drawn and does not light the bell.
@@ -7254,7 +7259,8 @@ both re-opening the same OilConfirm over EVERY applicable day with the
 standing answers pre-loaded. **Every save MERGES (22 Dec 26):** a given answer is written over those that stand
 (`inputedit.tsx mergeOil`), so a day the question did not ask keeps what it says, and one the input no longer covers
 stays on the record (D731). "Answer…" and the List's "OIL?" ask only the days still unanswered; the sheet's sentence
-goes on giving the whole count of days the input covers. Pinned in `ui/msq-oil-day-travels.test.tsx`:
+goes on giving the whole count of days the input covers. The answer that stands, given again, is no change: nothing written,
+no stamp, no Undo step (`oilStands`, `ui/msq-oil-same-answer.test.tsx`). Pinned in `ui/msq-oil-day-travels.test.tsx`:
 - the **InputEditor form** grows an `OIL` row — the standing in words
   (`oilSummary`: "credited on 2 of 3 non-working days" / "no OIL on its
   non-working day") beside a **Change…** button (testid `oil-revise`). It
@@ -7286,7 +7292,8 @@ or retype it, and the glow goes out with no clearing discipline. The tap
 toasts 'Weekend/PH work — confirm your OIL', lands on the Inputs page and
 opens `InputEditor` on the exact input (iid via `inpById` — never the row
 object, undo re-mints rows) with the OIL sheet already up (`pops.OILASK`, a
-one-shot consumed as `InputEditor` reads it). And a PH marked in Leave War
+one-shot consumed as `InputEditor` reads it — over the window as it stands, his typing kept, where that input's window is
+already open: `ui/msq-oil-bell-same-window.test.tsx`). And a PH marked in Leave War
 AFTER the input exists lights the bell at once: the lwSubscribe lane in
 `wireLeaveWarSync` fires ONE signature-guarded raptor notify when the
 pending picture changes — this closed a confirmed missing-repaint gap,
