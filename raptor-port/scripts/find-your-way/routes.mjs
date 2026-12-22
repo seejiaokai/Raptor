@@ -200,7 +200,7 @@ export const ROUTES = [
       { tap: '#schedBoard [data-alpub="4"]', say: 'Press **Publish AL1**' },
     ],
     shows: { see: '#schedBoard .verchip', text: 'AL1', say: '**AL1** where ORIG was' },
-    trap: 'That button is there only once something has changed, and the change clears the four names: sign again.',
+    trap: 'That button is there only once something has changed. Publishing used up the four names, so the amendment is signed afresh. Make every change first: a change after signing means signing again.',
   },
   {
     id: 'alt-plan', area: 'schedule', task: 'Make a second plan for a day', who: 'admin', start: 'editsched',

@@ -204,7 +204,7 @@ From **Edit Schedule**, as an admin, once you have done **Sign and publish a day
 
 **Shows:** **AL1** where ORIG was — `#schedBoard .verchip`
 
-**Trap:** That button is there only once something has changed, and the change clears the four names: sign again.
+**Trap:** That button is there only once something has changed. Publishing used up the four names, so the amendment is signed afresh. Make every change first: a change after signing means signing again.
 
 ### Make a second plan for a day
 
