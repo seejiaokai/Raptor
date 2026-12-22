@@ -21,15 +21,15 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/great-vaughan-580ecd -->
-### CHAT 518 — THE NIGHT OF 22 to 23 Dec 26 — verify before use
+### CHAT 518 — the three look-back fix jobs held; the night of 23 Dec 26 done: which faults are still there, the walks' prompt corrected — written 23 Dec 26 — verify before use
 - **After a compaction:** re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).
 - **His word:** `/overnight 12`, typed at about 02:14 on 23 Dec in the chat "Overnight chat notifications" (read there by this chat); then "Low" here at about 02:26, to a message recommending jobs 1 and 2 on Low. The hours end about 14:14. No "auto merge live": nothing merges.
 - **Job 1, DONE:** the saved tests of [ASTRA-LOOK-BACK-FAULTS] run on GitHub against `claude/msq-faults-486` (`5e7faedcf2`) and `claude/msq-guard-496` (`bf73567bb2`): on the first, OIL R1-5, R1-6 and R1-7 are cured; every other fault of the three jobs is still there on both. The table is in the briefs page, "Which faults are still there". No fix, no app change.
 - **Job 2, DONE:** the seven later walks' prompt corrected: `raptor-port/docs/superpowers/briefs/2026-12-23-look-back-walks-prompt.md`. A fresh Opus (medium) read it: 12 points, the main ones checked by the host and all taken.
-- **NOT to be done:** job 3, the OIL fix plan. It needed his yes; he gave none.
+- **NOT to be done:** job 3, the OIL fix plan. It needed his yes; he gave none. It still does.
 - **Branch:** this one, `claude/great-vaughan-580ecd`, records only. Scratch: `D:/raptor-work/518/`. No walk: no app change.
 - **The PC may sleep:** auto mode refused the keep-awake hold; he was told.
-- **Questions waiting for him:** none yet.
+- **Questions waiting for him:** none.
 - **Start check, 23 Dec about 02:16:** none can start. OIL and accounts wait for chat 536 (the review of `claude/msq-faults-486`: built, its last read and walk owed) and chat 530 (`claude/msq-guard-496`), joined; the published record for those and the change count (`claude/draft-count-handover-360`, step 1 not passed).
 - **The briefs, the only ones to use:** `raptor-port/docs/superpowers/briefs/2026-12-22-look-back-fix-briefs.md` (his "yes, correct the three old briefs now", 22 Dec 26): what each job waits for, what every chat does, the faults, the opening lines he pastes. It replaces `D:/raptor-work/425/pending-chats-444-446.md` and chat 415's prompts 426 to 428, which the blocks of chats 511, 480, 449 and 425 below still name.
 - **Pick up here:** when he says "check OIL again", or 515 and 517 are done, repeat the check (Part A, steps 1 to 3), then tell him. Start a chat only on his word.
