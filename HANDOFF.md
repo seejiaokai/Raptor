@@ -20,6 +20,19 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/intelligent-snyder-3db234 -->
+### THE INSTRUCTION AUDIT — 15 faults in the agents' own instructions, his yes to every fix; NONE APPLIED YET — written 23 Dec 26, about 1:20 am — verify before use
+- **Where it started:** he ran the `/doctor` prompt audit. The findings were put to him as a problem and a fix each; *"Yes to all"*, 23 Dec 26. The chat was compacted once, about 1:15 am.
+- **Shipped:** nothing. On this branch: D4390 and D4391, the plan, the draft, [PROMPT-AUDIT-FIXES] in the backlog, the general page's size limit 56950 to 57650 (D3601).
+- **Unfinished:** [PROMPT-AUDIT-FIXES], all of it. The plan is the brief: `raptor-port/docs/superpowers/plans/2026-12-23-prompt-audit-fixes.md`; items 9 to 14 are drafted in the `.diff` beside it (made against `main` at 776bc74514), items 1 to 8 are to write.
+- **Branch:** `claude/intelligent-snyder-3db234`, no pull request yet; released here (`git switch --detach`).
+- **Gates:** `npm run docsize` green on his PC; no tests run, no app code changed.
+- **Overlap:** the live chat "Agent navigation guide" (`claude/ecstatic-bell-f9f3a0`) also changes the general rulings page, `raptor-port/CLAUDE.md`, `docsize.mjs` and `OUTSTANDING.md`, and uses D4372 to D4374; agreed with it, 23 Dec 26: no line clashes, whoever merges second brings `main` in, keeps both sides and sets the general page's size limit to fit the merged page (its own branch has 58350).
+- **Open questions for him:** none; he was told the reading in item 12 (code written before its test is kept) and may strike it.
+- **Running when written:** nothing.
+- **Pick up here:** read the plan and [MODEL-RULES-RIPPLE], write items 1 to 8, then apply the draft hunk by hunk against today's files. Then the readers the plan names, a pull request, his "merge live". Items 1 and 7 (his personal instructions) and 15 (a memory note) are edits outside the project: tell him when made.
+- **Rulings:** D4390, D4391; D4392 to D4399 held for this job · **Walk:** none, no app change · **Not checked:** how any edit behaves in real work; the seven area rulings pages the audit only searched · **Reads owed:** none yet · **Next chat number:** 536, unless a live chat has taken it (check the live titles) · **Model:** Opus 5.6, high.
+<!-- /now -->
 <!-- now:claude/walk-split-2026-12-23 -->
 ### CLOUD WALKS AND HEAVY CHECKS — sending test sets to GitHub is LIVE; the walk split by length (D4370) waits for his "merge live" — written 23 Dec 26, about 0:30 am — verify before use
 - **Live, 23 Dec:** [TESTS-SEND], several unit test files on GitHub (pull request 1034; how: `raptor-port/docs/shipping-steps.md`, "Several unit test files"); the open chats 515, 518, 528, 530 and 534 told.
