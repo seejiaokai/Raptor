@@ -29,3 +29,27 @@ clash; a man on leave; a man with a timed absence; a day with no waves.
 
 **Records with it:** `decisions/scheduler.md` lines 184 and 411 brought level (411 still says the figures are not changed), the
 comments at `avail.ts` 56–62 and 126–132, `docs/ui-contracts.md` where it says so, `docs/feature-impact.md` if it lists the figures.
+
+## Corrected by the two blind reads, 23 Dec 26 (Astra: change needed; a fresh Opus: pass with fixes) — this part wins
+
+Both ran the change in memory and found the same gap: a man standing by who also has part-day leave dropped out of every figure,
+because `availByWave` still counted his standby hours as busy (`personBusy`). An SC SPARE with part-day leave does so today.
+
+1. **`personBusy(d, id, standbyFree?)`**, off by default: when on, it skips a standby row that does not fly (`standbyRow`, SC SPARE
+   among them) and a standby's desk whose wave does not fly (`dw.noconf && !saDeskFlies(d, dw)`). `availByWave` asks for it, for
+   everyone. The Leave War (`leavewar/sync.ts` `availableFor`) does not, so it reads what it reads today.
+   **The two readers differed:** Opus wanted it for a man not otherwise tasked, Astra for a man with a sim too. Astra's is taken: D2065
+   says a man on AVALON or BB "can be planned for other thing", so his standby hours block nothing. A man with a morning sim and an
+   afternoon BB stays tasked, and is offered in the afternoon wave. The agent's reading, for the morning report.
+2. **Expected figures corrected.** A standby man on all-day leave, or with part-day leave, also leaves "Aircrew tasked". On a day with
+   no waves a standby man with part-day leave is "Free all day", by the existing rule for such days
+   (`avail.test.ts`: otherwise he is in no list). Left as it is.
+3. **Not equal totals, by existing rules:** a SANS man counts in "Free all day" but is never in the strip; ground crew are in neither.
+4. **Tests that state the replaced rule:** `rulesfirst-2-standby.test.ts` W21 (it reads `dayEngaged`, so it stays green): the figures are
+   asserted through `dayTasked`, the `dayEngaged` lines kept as the Leave War's; `palette.test.ts`'s D1120 wording ("the day's own
+   tasked list is unchanged") corrected. Each changed test names D2858 (D4303).
+5. **Records:** also `docs/engine-rules.md` about line 1716. `ui-contracts.md` says nothing on it.
+6. **Known and not this job:** a saved plan's preview reads the live day's figures ([DAYPOP-PLAN-PREVIEW]); an ALL AVAIL item in his
+   standby hours still leaves him out until [ALL-AVAIL-STANDBY] is built (D2614).
+
+On screen the strip is "Available crew" and "Available all day"; the day's ⓘ panel has "Aircrew tasked" and "Free all day".
