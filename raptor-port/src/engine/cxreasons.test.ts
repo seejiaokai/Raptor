@@ -134,6 +134,10 @@ describe('a hand-edited blob is untrusted', () => {
     expect(cxrAreStandard()).toBe(true)
   })
   it('survives a corrupt JSON string without throwing', () => {
+    /* customised first: on a list already standard, a load that did nothing at all passed this case ([CSS-SCOPE-GUARD]'s
+       batch). Unreadable text is "nothing saved" to the store, so the shipped set is put back, never the list left as it was. */
+    addCxReason('DIVERGE')
+    expect(cxrAreStandard(), 'the list differs before the load').toBe(false)
     mem['sqn142_u142@cxreasons'] = '{not json'
     expect(() => cxReasonsLoad()).not.toThrow()
     expect(cxrAreStandard()).toBe(true)
