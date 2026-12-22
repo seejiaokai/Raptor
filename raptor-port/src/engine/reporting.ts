@@ -97,8 +97,8 @@ export function parseReportingLines(w:any):ReportingLine[]{
 }
 /* TWO LINES TYPED IN ONE BOX (owner D4318, 22 Dec 26: "why no VL 0900 and RU 1000"): the lines of one in-time box, as the
    in-time lines they are to become. Each line with a time of its own is one; a line with none joins the one above, or,
-   first of all, the one below. READING D4318: a line with a time stands alone whatever its words ("BRIEF 1020" too), as it
-   does typed as a separate line (D1995). A time nobody can read is that line's own as well: joined, it
+   first of all, the one below. A line with a time, under one that has its own, stands alone whatever its words
+   ("BRIEF 1020" too: ruled D4353, his "A"), as it does typed as a separate line (D1995). A time nobody can read is that line's own as well: joined, it
    would silently take its neighbour's.
    One exception to "joins the one above": where that one has its time and its words already, and the next timed line lacks
    what this one says — it is only a time, or this names a formation and it names none — the line opens the next in-time
