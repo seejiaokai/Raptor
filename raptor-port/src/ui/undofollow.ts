@@ -3,6 +3,7 @@
    else's. The input's window (ui/InputWindow.tsx) is the first to read it. */
 import { useSyncExternalStore } from 'react'
 import { restoreMark, subscribeUndo } from '../undo'
+import { PARTS } from './inputparts'
 
 /** How many Undos and Redos have gone through; the component is drawn again at each. Risen since a window last looked at its
  *  record, what changed there is his own (undo/timeline.ts restoreMark). */
@@ -11,13 +12,9 @@ export function useUndoMark(): number { return useSyncExternalStore(subscribeUnd
 /* WHAT THE UNDO'S NOTE ADDS (his D4359 — "the Undo note saying so"; state/undo-wire.ts undoNoteReplaced puts it there), its
    words all here, as reviewed on 22 Dec 26. THE PEOPLE FIRST: what he typed may now stand on somebody else's input. Then ONE
    sentence for every part that was replaced: "your change to", since "typed" and "picked" are untrue of a box he
-   emptied. Each part by the window's own label, in the window's order from the top (ui/InputWindow.tsx; the keys are
-   ui/inputedit.tsx WIN_FIELDS's, the start and the end one part, 'dates'). WIN_FIELDS has its own words for the same parts, for
-   the box that asks which of two values to keep: a part added or renamed is changed in both. */
-const PARTS: readonly (readonly [string, string])[] = [
-  ['type', 'Type'], ['title', 'Title'], ['to', '“To”'], ['goes', '“Goes to”'], ['sans', 'Availability'], ['hours', 'Duration'],
-  ['docs', 'Document'], ['remarks', 'Remarks'], ['till', 'the till-date tick'], ['dates', 'Dates'],
-]
+   emptied. Each part by the window's own label, in the window's order from the top: ui/inputparts.ts PARTS, its `note` (one
+   table since 23 Dec 26, so a part added there is named here). The start and the end are one part here, 'dates'. */
+const noteKey = (k: string): string => (k === 'start' || k === 'end' ? 'dates' : k)
 const joined = (l: readonly string[]): string => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l.at(-1)}` : l.join(''))
 /* more than three names: the first three and how many more — the window shows the rest */
 const named = (l: readonly string[]): string => joined(l.length > 3 ? [...l.slice(0, 3), `${l.length - 3} more`] : l)
@@ -30,7 +27,7 @@ export function replacedSays(parts: readonly string[], before: readonly string[]
   if (back.length && off.length) says.push(back.length === now.length ? `This input is for ${named(back)} again, not ${named(off)}.` : `${are(back)} back on this input. ${are(off)} off it.`)
   else if (back.length) says.push(`${are(back)} back on this input.`)
   else if (off.length) says.push(`${are(off)} off this input.`)
-  const what = PARTS.filter(([k]) => his.has(k)).map(([, label]) => label)
+  const what = [...new Set(PARTS.flatMap(p => (p.note && his.has(noteKey(p.k)) ? [p.note] : [])))]
   if (what.length) says.push(`Your change${what.length > 1 ? 's' : ''} to ${joined(what)} ${what.length > 1 ? 'were' : 'was'} replaced.`)
   return says
 }

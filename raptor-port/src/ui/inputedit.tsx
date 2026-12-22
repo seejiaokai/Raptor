@@ -53,6 +53,7 @@ import { OILWAIT, type OilWaitKind } from '../state/view'
 import { holdForOil } from './oilwait'
 import { RangeCal } from './RangeCal'
 import { toastIsReceipt } from './toast'
+import { changedParts } from './inputparts'
 /* The Leave War seam (sync.ts is the one crossing point, .claude/rules/seams/leave-war.md
    §Architecture): retracting a synced row's war cells when it is edited or deleted
    here — not a new seam, a Raptor-side caller of the existing one. */
@@ -1534,7 +1535,9 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
   /* A DOCUMENT ADDED OR TAKEN OFF IS NOT A CHANGE TO WHAT WAS FILED (the M3 fresh read's 3; D1150 — "they can apply first but
      upload after"): the late mark measures the input's last change (`mod`), and a file attached after the cut-off made an
      on-time leave read LATE. Where the draft differs from the record by its documents alone, its time is left as it was. */
-  const docsOnly = (() => { try { return JSON.stringify({ ...draftOf(r), docIds: [] }) === JSON.stringify({ ...draft, docIds: [] }) } catch { return false } })()
+  /* (judged on what the save would write — ui/inputparts.ts changedParts, 23 Dec 26: a time left under "all day" beside a new
+     document was a change too, and an on-time leave read LATE) */
+  const docsOnly = changedParts(draft, draftOf(r)).every(k => k === 'docs')
   /* the squadron of whoever is first named after the WHOLE save prices its hours: a man taken out in the same save would still
      have priced them, read off the record */
   const priceUnit = after ? inputUnitOf({ ...draftImage(r, draft, after), date, endDate, yr: baseYear() }) : null
@@ -2475,22 +2478,12 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
      was refused here as "filed on its own".) */
   if (protectedInput(...(rec ? [rec] : []), normDest(first, draft.yr))) return false
 
-  /* does what it SAYS change? (the dates compared as dates, not as their labels — a label carries no year) */
-  const sansKey = (x: any) => Object.keys(sansFlags(x)).sort().join(',')
-  const wantEnd = draft.end && draft.end !== draft.start ? draft.end : ''
-  const says = !!rec && (rec.type !== draft.type || !!rec.allday !== !!draft.allday || rec.s !== first.s || rec.e !== first.e
-    || unfmt(rec.date, rec.yr) !== draft.start || (rec.endDate ? unfmt(rec.endDate, rec.yr) : '') !== wantEnd
-    || (rec.half || '') !== (first.half || '') || remarksTyped(rec.remarks, rec) !== remarksTyped(draft.remarks, draft)
-    || String(rec.title || '') !== titleOf(draft.type, draft.title === undefined ? rec.title : draft.title)
-    || (isFly(draft.type) && String(rec.to || '') !== toOf(draft.to === undefined ? rec.to : draft.to))
-    || (isOther(draft.type) && 'goes' in draft && goesOf(rec) !== draft.goes)
-    || ('till' in draft && (typeof rec.till === 'boolean' ? rec.till : undefined) !== (typeof draft.till === 'boolean' ? draft.till : undefined))
-    || (isSansAvail(draft.type) && sansKey(rec.sans) !== sansKey(draft.sans))
-    /* …AND ITS DOCUMENTS (Fable's read, 22 Nov 26 — F1; his D1150: every input carries photos and PDFs): a file attached
-       to, or taken off, an input of several was no change here, so the save wrote nothing and its window said "Input
-       updated". A draft that carries no list (a caller that never drew the Document row) changes none — the one-person
-       save's own rule (commitInputEdit). */
-    || (Array.isArray(draft.docIds) && JSON.stringify(rowDocIds(rec)) !== JSON.stringify(rowDocIds(draft))))
+  /* does what it SAYS change? ONE BODY with the window's own "has anything changed?" since 23 Dec 26 (ui/inputparts.ts
+     changedParts), judged on what the save would write: this was a hand list of its own, and it compared the till-date tick as
+     it was typed, so a tick turned and then hidden by a new kind stamped the input and took an Undo step for nothing. A part the
+     draft does not state changes nothing, as before. (Its documents are among them — Fable's read, 22 Nov 26, F1; his D1150: a
+     file attached to an input of several was once no change, so nothing was written and the window said "Input updated".) */
+  const says = !!rec && changedParts(draft, draftOf(rec)).some(k => k !== 'person')
   /* (judged as the save would leave them, merged: an answer that says what stands is no change) */
   const answers = !!opts && !!opts.oil && (!rec || !oilStands(rec, opts.oil))
 
@@ -2744,34 +2737,8 @@ export function clearEditHistory(mode: ClearMode, a: string, b?: string, dry?: b
    on, so it stays inside what this dialog already keeps in view — unlike a
    date move, the row you are looking at is still the row you are looking
    at afterwards, just under a different name. */
-/* THE FIELDS OF AN INPUT AS A WINDOW WEIGHS THEM (the plan §3.7): what "a field" is when the record is changed behind
-   an open window. The hours are ONE field — all day, a half, a start and an end are set together by one control, and
-   a clash on two of the four would be nonsense to read. (The Undo's note names the same parts in the window's own labels:
-   ui/undofollow.ts PARTS — a part added or renamed is changed in both.) */
-export const WIN_FIELDS: { k: string; label: string; keys: string[] }[] = [
-  { k: 'person', label: 'person', keys: ['person'] }, { k: 'type', label: 'kind', keys: ['type'] },
-  { k: 'title', label: 'title', keys: ['title'] },
-  { k: 'start', label: 'start date', keys: ['start'] }, { k: 'end', label: 'end date', keys: ['end'] },
-  { k: 'hours', label: 'hours', keys: ['allday', 'half', 'sTime', 'eTime'] },
-  { k: 'remarks', label: 'remarks', keys: ['remarks'] }, { k: 'till', label: 'till date', keys: ['till'] },
-  { k: 'sans', label: 'Fly / OFT / AMT', keys: ['sans'] },
-  { k: 'docs', label: 'documents', keys: ['docIds'] },
-]
-export const fieldSame = (f: { keys: string[] }, a: any, b: any) => f.keys.every(k => JSON.stringify(a?.[k] ?? null) === JSON.stringify(b?.[k] ?? null))
-export const fieldPart = (f: { keys: string[] }, d: any) => Object.fromEntries(f.keys.map(k => [k, d?.[k]]))
-/** WHAT OF AN INPUT A DRAFT CHANGES — the ONE body of "has anything of the input itself changed?" for the window's save
- *  (ui/InputWindow.tsx saveNow: its nothing-changed close, for one person and for several, and its "an OIL answer alone"
- *  shortcut). Every field of the window (WIN_FIELDS), then the two the window draws apart from them: an Attach's "To"
- *  ('to') and an Other's "Goes to" ('goes' — only where the draft carries one). Returns the changed fields' keys; an
- *  empty list is "nothing changed". (Fable's read of the Inputs area, 22 Nov 26 — F2: the question was asked three times
- *  with three hand-written lists, and the OIL shortcut's lacked "To" and "Goes to" — an Other moved under Unavailable in
- *  a save that also answered its OIL question kept where it stood, and the window said "OIL answer saved".) */
-export function draftChanges(draft: any, saved: any): string[] {
-  const out = WIN_FIELDS.filter(f => !fieldSame(f, draft, saved)).map(f => f.k)
-  if (String(draft?.to ?? '') !== String(saved?.to ?? '')) out.push('to')
-  if (draft && 'goes' in draft && draft.goes !== saved?.goes) out.push('goes')
-  return out
-}
+/* (THE FIELDS OF AN INPUT AS A WINDOW WEIGHS THEM, and what of it a draft changes: ui/inputparts.ts PARTS and changedParts since
+   23 Dec 26 — this file's list, the Undo note's and the window's went into that one table.) */
 /** a field's value in words, for "theirs … yours …" (the people are said from their lists — ui/InputWindow.tsx) */
 export function fieldSay(k: string, d: any): string {
   if (!d) return 'nothing'
