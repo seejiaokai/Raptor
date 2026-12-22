@@ -2700,3 +2700,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The handoff said to raise the limits in a commit of their own, the join was committed with the raises in it, and the document check (7 minutes) refused it; the join had to be rewritten and pushed again.
 **Suggested improvement:** `records-merge.mjs` settles `docsize.mjs`'s limit rows itself, each from the side whose limit is higher, and prints the raises to make in a notes-only commit after the join.
 **Principle:** When a rule says which commit a change belongs in, the tool that makes the commit should enforce it, not a check minutes later.
+
+### Observation 1596: A stopped single test keeps its booked slot and blocks every chat's queue
+
+**Status:** OPEN
+**Date:** 2026-12-22
+**Session context:** chat 522, two blind readers of a build plan running single test files on their own copies (numbered past 1595, seen on another branch)
+**Skill:** codex-guide
+**Type:** internal
+**Phase/Area:** a reader's or helper's brief, the lines on running tests
+
+**Issue:** A reader started one test file on its copy and stopped it. The slot it had booked was not released, and each full run waits for every slot to clear, so three chats' runs stood still for about twelve minutes until it expired. The booking carried the host chat's session and the copy's branch name ("master"), so the host first took it for its own leftover.
+**Suggested improvement:** Brief every reader to let a started test end, never to stop it. Better, a guard: where the booking's program no longer exists, the queue drops the slot at once instead of waiting out its 15 minutes.
+**Principle:** A shared booking should end when the program that made it ends, not when a timer runs out.
