@@ -43,7 +43,7 @@ import { StageBar } from './Chrome'
 import { askLw, apprMode, balancesUp, lwPage, setApprMode, setBalancesUp, setOilUp, subscribeLwNav, takeLwAsk, lwNavVersion } from './lwnav'
 import { usePhone } from './phone'
 import { groupColorOf, inkFor } from './groupColor'
-import { SelectSheet, type UnkeptWords } from './SelectSheet'
+import { SelectSheet, type Carried } from './SelectSheet'
 import { RemarksSheet } from './RemarksSheet'
 import { ClosedNoteSheet } from './ClosedNoteSheet'
 
@@ -262,10 +262,10 @@ export function Matrix() {
      when a NEW drag replaces it (the night's code read, R4) */
   const selRef = useRef<Selection | null>(null)
   useLayoutEffect(() => { selRef.current = sel })
-  const selFlushRef = useRef<(() => UnkeptWords | null) | null>(null)
+  const selFlushRef = useRef<(() => Carried) | null>(null)
   /* each finished drag its own number, so its window is a new one even over the very same cells; and the words the window it
      replaced could not keep, where those are its cells too (D4272, D4276, D4330) */
-  const [selDrag, setSelDrag] = useState<{ no: number; carry: UnkeptWords | null }>({ no: 0, carry: null })
+  const [selDrag, setSelDrag] = useState<{ no: number; carry: Carried | null }>({ no: 0, carry: null })
   /* D1339 — a drag on another row or a Move started from another window can replace this panel
      without going through its own closer. Give it the same chance to keep what he typed. */
   const closeSel = (how: 'keep' | 'drop' = 'keep') => {
@@ -3923,9 +3923,9 @@ export function Matrix() {
     onSelect: s => {
       flyPickRef.current?.close()
       const was = selRef.current
-      const unkept = was ? selFlushRef.current?.() ?? null : null
+      const left = was ? selFlushRef.current?.() ?? null : null
       const same = !!was && was.from === s.from && was.to === s.to && was.people.join() === s.people.join()
-      setSelDrag(d => ({ no: d.no + 1, carry: same ? unkept : null }))
+      setSelDrag(d => ({ no: d.no + 1, carry: same ? left : null }))
       setSel(s)
     },
     // Events are the admin's (the store refuses a member write anyway); a drag

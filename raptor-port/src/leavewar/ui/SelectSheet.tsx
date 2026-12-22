@@ -92,6 +92,9 @@ const sameDraft = (a: ReqDraft, b: ReqDraft) =>
 /** WORDS A CLOSING WINDOW COULD NOT KEEP, with what tells them from the days' own: whether the remark and the till are his to
  *  save though they read as the window opened, and what of them is already on the days */
 export type UnkeptWords = { words: ReqDraft; own: boolean; till: boolean; kept: { t: string; till: boolean | undefined; docs: ReadonlySet<string> } }
+/** WHAT A CLOSING WINDOW HANDS TO A FRESH DRAG OF THE SAME CELLS: those words, and a Grant OIL he had begun to fill, which nothing
+ *  asked about and nothing saved */
+export type Carried = { unkept: UnkeptWords | null; oil: { pick: OilPick; other: string; note: string; given: string } | null }
 
 const PORTIONS: { portion: Portion; label: string; testid: string }[] = [
   { portion: 'full', label: 'Whole day', testid: 'sel-portion-full' },
@@ -144,9 +147,9 @@ export function SelectSheet({
   onClose: () => void
   /** the grid's way to keep the typed words when a NEW drag replaces this window (the night's code read, R4); it hands back
    *  what could not be kept */
-  flushRef?: { current: (() => UnkeptWords | null | void) | null }
+  flushRef?: { current: (() => Carried | void) | null }
   /** …which the window of a fresh drag over the SAME cells opens with (D4276: his words stay for him to copy or save) */
-  carry?: UnkeptWords | null
+  carry?: Carried | null
 }) {
   const [portion, setPortion] = useState<Portion>('full')
   /* "APPROVE WHAT I ENTER" (D1147, D1187's reading: the drag-selection window too) — the one-day window's switch and its
@@ -226,11 +229,11 @@ export function SelectSheet({
   /* GRANT OIL OVER THE DRAG (his D1394, 26 Oct 26): one grant on each day picked, one reason for all — an admin's, the
      third place of the row under the leaves as on the one-day window (D1349). Its amount is the one control (D1392, D1395
      H — OilAmount.tsx), opening on half a day for a morning or afternoon Duration and a day for a whole one (D1394). */
-  const [oilOpen, setOilOpen] = useState(false)
-  const [oilPick, setOilPick] = useState<OilPick>('1')
-  const [oilOther, setOilOther] = useState('')
-  const [oilNote, setOilNote] = useState('')
-  const [oilGiven, setOilGiven] = useState('')
+  const [oilOpen, setOilOpen] = useState(!!carry?.oil)
+  const [oilPick, setOilPick] = useState<OilPick>(carry?.oil?.pick ?? '1')
+  const [oilOther, setOilOther] = useState(carry?.oil?.other ?? '')
+  const [oilNote, setOilNote] = useState(carry?.oil?.note ?? '')
+  const [oilGiven, setOilGiven] = useState(carry?.oil?.given ?? '')
   const [oilErr, setOilErr] = useState('')
   /* THE NOTE OWNS THE FIRST PRESS (D4276, D4330). "Tap ✕ again to close without saving it" is true exactly while that note
      stands, so the press it speaks of lives in it, set and cleared by `setBlocked` alone. What takes the note away (a press
@@ -335,13 +338,13 @@ export function SelectSheet({
   /* a request's Document and Remarks (M3 5.9, 5.10): written with the fill, where the drag holds ONE person — across
      several, each man's paper is his own (the agent's reading, M3 §7 point 2) */
   const [opened] = useState(() => ({ words: { ...emptyDraft(), remarks: prefill } as ReqDraft }))
-  const [words, setWords] = useState<ReqDraft>(() => carry?.words ?? opened.words)
+  const [words, setWords] = useState<ReqDraft>(() => carry?.unkept?.words ?? opened.words)
   /* D3613, D1341 — typing back the opening words changes nothing until this window has saved other
      words. After that, typing the opening words again is itself an edit. */
   const [savedPosting, setSavedPosting] = useState(() => ({ poDate, piDate, poOutcome }))
-  const wroteOwn = useRef(!!carry?.own)
-  const wroteTill = useRef(!!carry?.till)
-  const kept = useRef<UnkeptWords['kept']>(carry?.kept ?? { t: '', till: undefined, docs: new Set() })
+  const wroteOwn = useRef(!!carry?.unkept?.own)
+  const wroteTill = useRef(!!carry?.unkept?.till)
+  const kept = useRef<UnkeptWords['kept']>(carry?.unkept?.kept ?? { t: '', till: undefined, docs: new Set() })
   const ownNow = () => wroteOwn.current || words.remarks.trim() !== opened.words.remarks.trim()
   const tillOf = (draft: ReqDraft) => draft.till ?? TILL_DEFAULT
   const ownTill = () => wroteTill.current || tillOf(words) !== tillOf(opened.words)
@@ -547,10 +550,13 @@ export function SelectSheet({
   }
   // A new drag or a squadron change cannot wait. The command's own warning was
   // held with the press, so give its reason once where it can still be seen.
-  const flushWords = (): UnkeptWords | null => {
+  const flushWords = (): Carried => {
     const w = saveWords()
     if (w.kept === 'refused') HOOKS.toast(refusalText('head', w.refusal, { remark: unsaved() }), 'blocked')
-    return w.kept === 'refused' || w.kept === 'nowhere' ? { words, own: ownNow(), till: ownTill(), kept: kept.current } : null
+    return {
+      unkept: w.kept === 'refused' || w.kept === 'nowhere' ? { words, own: ownNow(), till: ownTill(), kept: kept.current } : null,
+      oil: oilOpen && (oilNote || oilGiven || oilOther || oilPick !== '1') ? { pick: oilPick, other: oilOther, note: oilNote, given: oilGiven } : null,
+    }
   }
   if (flushRef) flushRef.current = flushWords
   const closeKeeping = (): boolean => {
@@ -558,8 +564,8 @@ export function SelectSheet({
     if (!way) { flushWords(); onClose(); return true }
     const last = waiting.current
     /* D4279 — words another squadron's day would refuse count as lost, so where two boxes or more would go "Discard what you
-       typed?" has just been answered: one press, one question. A tap on a day asks nothing, so it hears the reason */
-    if (way !== 'day' && nPeople === 1 && sheetCountAsks(count) && wordsStopped(sel.cells)) { onClose(); return true }
+       typed?" has just been answered, at a tap on a day too (Sheet.tsx useGridDayClose asks by the same count): one press, one question */
+    if (nPeople === 1 && sheetCountAsks(count) && wordsStopped(sel.cells)) { onClose(); return true }
     if (last && last.way === way && last.draft === words) {
       if (tapClock.now() - last.at < SECOND_TAP_MS) return false
     } else {

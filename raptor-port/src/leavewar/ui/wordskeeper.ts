@@ -11,7 +11,7 @@ import { inputDates, type WarInput } from '../absences'
 import type { RequestRec } from '../engine'
 import { MAX_CARRIED_REMARK, MAX_REQ_DOCS } from '../engine/warrecs'
 import { filesIfPlaced, notThisWarsDay, putBackOn, recordsAt, setRemarksOn, warPress, wordsMayGoOn, type WarPressType } from '../state/store'
-import { leaveInputsAt, rowDocIds, warDayFact } from '../sync'
+import { inputById, leaveInputsAt, rowDocIds, warDayFact } from '../sync'
 import { compactSpan } from './bidhelpers'
 import { hearing, type Refusal } from './blockedwords'
 
@@ -37,14 +37,17 @@ const typed = (w: TypedWords): boolean => !!w.t || w.till !== undefined || w.doc
 /** EVERY KIND OF WORD HE CAN TYPE, by its name in the window and on the entry that keeps it. `missing` below reads each one
  *  back; a new kind does not compile until it is here. */
 export const WORD_KINDS = { t: 'remarks', docs: 'docIds', till: 'till' } as const satisfies Record<keyof TypedWords, string>
-type Held = { remarks: string; docIds: readonly string[]; till: boolean }
+/** `asKept` — how this entry keeps a remark typed as this: the app prints a leave's till date from its own days, so a leave cuts
+ *  "till 11 Feb" out of his words (D948, D953) and a bid keeps them as typed. Asked of the entry, never worked out here: his
+ *  typed words compared with what a leave had made of them read as refused, and stopped every press (round 15's six reads) */
+type Held = { remarks: string; docIds: readonly string[]; till: boolean; asKept: (typed: string) => string }
 /** what of his words an entry does not hold */
 const missing = (h: Held, w: TypedWords): boolean =>
-  (!!w.t && h[WORD_KINDS.t] !== w.t.slice(0, MAX_CARRIED_REMARK).trim())
+  (!!w.t && h[WORD_KINDS.t] !== h.asKept(w.t))
   || new Set([...h[WORD_KINDS.docs], ...w.docs]).size > new Set(h[WORD_KINDS.docs]).size
   || (w.till !== undefined && h[WORD_KINDS.till] !== w.till)
-const heldByBid = (r: RequestRec): Held => ({ remarks: r.remarks ?? '', docIds: r.docIds ?? [], till: r.till ?? true })
-const heldByLeave = (row: WarInput): Held => ({ remarks: remarksTyped(row.remarks, row), docIds: rowDocIds(row), till: tillShown(row) })
+const heldByBid = (r: RequestRec): Held => ({ remarks: r.remarks ?? '', docIds: r.docIds ?? [], till: r.till ?? true, asKept: t => t.slice(0, MAX_CARRIED_REMARK).trim() })
+const heldByLeave = (row: WarInput): Held => ({ remarks: remarksTyped(row.remarks, row), docIds: rowDocIds(row), till: tillShown(row), asKept: t => remarksTyped(t, row) })
 
 /** WHERE HIS WORDS GO: each bid he may write and each leave approved on the war, one entry a leave. `stop` — the first dragged
  *  day holding a bid of his that is another squadron's now: his words cannot go on it, so they go nowhere (D4279). */
@@ -86,8 +89,8 @@ function refuse(why: string, next: string): never {
 }
 function refuseAway(cells: readonly Cell[], stop: Cell): never {
   const f = warDayFact(stop.personId, stop.date)
-  if (!f) refuse('One of those days is another squadron’s now', '')
-  refuse(`${f.cs} is ${f.theirs}’s from ${f.from}, so what you typed can’t go on those days`,
+  if (!f) refuse('one of the days you picked is another squadron’s now', '')
+  refuse(`${f.cs} is ${f.theirs}’s from ${f.from}, so what you typed can’t go on the days in ${f.theirs}`,
     cells.some(c => !notThisWarsDay(c.personId, c.date)) ? `Drag only the days in ${f.ours}.` : '')
 }
 /* D3255: 20 files a leave, and none dropped without a word */
@@ -129,7 +132,8 @@ function keep(cells: readonly Cell[], w: TypedWords, said: Said): WordsKept {
     if (!missing(was, w)) continue
     const days = inputDates(row), from = said.heard.length
     const took = setLeaveRemarks(row, w.t || was.remarks, pid, [...new Set([...was.docIds, ...w.docs])], w.till)
-    const now = took ? leaveInputsAt(pid, days[0]!).find(x => String(x.iid) === String(row.iid)) : undefined
+    // (by its own id: a leave may begin before the first period, where no day of the war's shows it)
+    const now = took ? inputById(row.iid) : null
     if (!now || missing(heldByLeave(now), w)) {
       // Inputs says why and answers no. Its own sentence is the reason, and the leave's days name the week.
       said.days = days

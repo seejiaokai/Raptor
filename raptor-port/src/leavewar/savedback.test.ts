@@ -5,6 +5,7 @@ import { expect, it } from 'vitest'
 import { useMsqWorld, signInAs, moveMan, on } from '../test-support/msq-world'
 import { linesOfWar } from './approvals'
 import { leaveInputsAt, rowDocIds } from './sync'
+import { commitInputEdit, draftOf } from '../ui/inputedit'
 import type { RequestRec } from './engine'
 import {
   clearCells, leaveRunAt, placeApproved, rawState, recordsAt, setBidStates, setCell, setCellRange, setCells, setRequestWords,
@@ -194,4 +195,42 @@ it('D4097 a refused bid’s files are not carried, so they never stop the leave 
   expect(setBidStates(at(M), 'refused').decided).toBe(1)
   expect(place(at(M), 'OL', file).went).toBe(true)
   expect(bids(M).map(r => [r.code, r.docIds])).toEqual([['OL', ['late']]])
+})
+
+/* ---- a date typed in the remark (D948, D953): a leave prints its own, and keeps the other words ---- */
+
+const J = ['2026-07-20', '2026-07-21']
+const leaveWords = (d: string) => leaveInputsAt(P, d).map(r => r.remarks)
+const dated = (t: string): TypedWords => ({ t, till: undefined, docs: [] })
+it.each([
+  ['Bangkok till 21 Jul', 'Bangkok'],                    // the leave's own last day
+  ['Bangkok till 22 Jul, back Mon', 'Bangkok, back Mon'],// another day, words after it
+  ['till 21 Jul', ''],                                   // nothing but the date
+  ['  Bangkok  ', 'Bangkok'],
+])('D953 "%s" typed over an approved leave: saved by the close and by Refuse; placed with Auto-approve on', (typed, left) => {
+  signInAs('saber')
+  const w = dated(typed)
+  expect(autoApprove(at(...J), 'LL', w)).toMatchObject({ went: true, words: 'unchanged' })
+  expect(leaveWords(J[0]!)).toEqual([left])
+  expect(saveWordsAlone(at(...J), dated('Trip'))).toEqual({ kept: 'saved' })
+  expect(saveWordsAlone(at(...J), w)).toEqual({ kept: 'saved' })
+  expect(leaveWords(J[0]!)).toEqual([left])
+  expect(saveWordsAlone(at(...J), w), 'the same again writes nothing').toEqual({ kept: 'unchanged' })
+  expect(refuse(at(...J), w)).toMatchObject({ went: true })
+})
+it('D953 a waiting bid keeps the same words as he typed them', () => {
+  signInAs('saber')
+  expect(setCell(P, J[0]!, 'LL', { remarks: 'Trip' })).toBe(true)
+  expect(saveWordsAlone(at(J[0]!), dated('Bangkok till 21 Jul'))).toEqual({ kept: 'saved' })
+  expect(bid(J[0]!).remarks).toBe('Bangkok till 21 Jul')
+})
+it('D4240 a leave stretched to begin before the first period still takes his words: read back by its own id', () => {
+  signInAs('saber')
+  const first = rawState().wars[0]!.period.start
+  expect(placeApproved(at(first), 'LL', { remarks: 'Trip' }).approved).toBe(1)
+  const row = leaveInputsAt(P, first)[0]!
+  const before = new Date(Date.parse(first + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10)
+  expect(commitInputEdit(row, { ...draftOf(row), start: before, end: first })).toBe(true)
+  expect(saveWordsAlone(at(first), W)).toEqual({ kept: 'saved' })
+  expect(leaveWords(first)).toEqual(['Private'])
 })

@@ -154,3 +154,31 @@ it('the picked half goes back to whole day: a new window for a new drag (D642)',
   await drag()
   expect(id('sel-portion-full').className).toContain('on')
 })
+
+/* the six reads, 22 Dec 26: the fresh window had dropped a half-filled Grant OIL without a word (D3349, D3613) */
+it('a Grant OIL half filled in: the same cells dragged again keep it; other cells start clean', async () => {
+  render(<Matrix />)
+  await drag()
+  fireEvent.click(id('sel-oil'))
+  fireEvent.change(id('sel-oil-why'), { target: { value: 'Exercise duty' } })
+  fireEvent.change(id('sel-oil-given-by'), { target: { value: 'CO' } })
+  await drag()
+  expect(['sel-oil-why', 'sel-oil-given-by'].map(t => (id(t) as HTMLInputElement).value)).toEqual(['Exercise duty', 'CO'])
+  await drag(16, 17)
+  expect(screen.queryByTestId('sel-oil-why')).toBeNull()
+})
+it('Grant OIL only opened: nothing of his to keep, so the new window opens without it', async () => {
+  render(<Matrix />)
+  await drag()
+  fireEvent.click(id('sel-oil'))
+  await drag()
+  expect(screen.queryByTestId('sel-oil-why')).toBeNull()
+})
+it('D953 "Krabi till 11 Feb" typed over empty days, Auto-approve on, LL: the leave is placed and the window closes', async () => {
+  render(<Matrix />)
+  await drag()
+  type('Krabi till 11 Feb')
+  await act(async () => { fireEvent.click(id('sel-LL')) })
+  expect(screen.queryByTestId('sel-blocked')?.textContent ?? null).toBeNull()
+  expect(screen.queryByTestId('select-sheet')).toBeNull()
+})
