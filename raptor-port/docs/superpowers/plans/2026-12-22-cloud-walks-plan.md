@@ -17,8 +17,13 @@ Where the next section and the rest differ, the next section wins. Put to him be
 3. **Only from a chat open on his screen, not driven from another device.** First test a start from a chat off screen. Refused
    starts are counted by cause and walk on the PC; only a start accepted and then failed counts against the trial. Whether
    chats may use one-time cloud tasks is asked again only if the trial shows cloud walks are worth it.
-4. **Waited, not guessed:** a walk waits on the PC and goes to the cloud once it has waited 5 minutes. No "unknown goes to the
-   cloud". The hint prints once, about the fifth minute, never at the first second, and tells a walker to tell its host.
+4. **Known long, go at once; unknown, wait 5 minutes** (his question, 22 Dec: can a chat know the wait is over 5 minutes and
+   start straight away?). Past times alone cannot tell: since 14 Dec 50 of 578 heavy checks ran over 5 minutes, about 757
+   minutes in all, and the same command's history foretold only 6 of them, wrongly calling 2 short ones long — most long ones
+   were commands never run before. So a heavy check states its expected minutes when it starts (its chat knows it is a wide
+   run; a run of about 50 test files or more took 9 to 10 minutes), shown to whoever waits, and corrected by its history where
+   there is one. Expected over 5 minutes, those ahead in the queue counted: the cloud at once. Unknown, or past what it said:
+   wait on the PC, then the cloud once 5 minutes are up. No "unknown goes to the cloud". The hint prints once, about the fifth minute, never at the first second, and tells a walker to tell its host.
 5. **One cloud walk a chat** (two when both walkers of a medium- or high-risk walk go there), in place of three across all
    chats, which nothing can count.
 6. **Every picture comes back**, with the step log, on the throwaway branch: D3391 stands whole. The host copies them to D,
