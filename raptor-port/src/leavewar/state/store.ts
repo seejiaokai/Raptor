@@ -3758,8 +3758,10 @@ export interface ReqWordsPatch { remarks?: string; till?: boolean | null; docIds
 export const reqRunKey = (r: RequestRec): string => JSON.stringify([r.code, r.state, r.remarks ?? '', r.till ?? null, r.docIds ?? []])
 /** …AND WHOSE DAY IT IS (D4279): two days are one bid only while he is one squadron's on both, since a day another squadron
  *  has takes nothing from this war. Everything that groups a bid's days reads this one — the writer, the "till" date,
- *  Approvals, the whole-leave window, the grid's joined bar, his own window — so none can name a day the save leaves out. */
-export const reqRunOn = (personId: string, date: string, r: RequestRec): string => awayTo(personId, date) + reqRunKey(r)
+ *  Approvals, the whole-leave window, the grid's joined bar, his own window — so none can name a day the save leaves out.
+ *  …AND WHICH PERIOD'S: one leave is the entry within its period (D1467), and an approval makes one leave a period. */
+export const reqRunOn = (personId: string, date: string, r: RequestRec): string =>
+  `${warHolding(state.wars, date)?.period.id ?? ''}|${awayTo(personId, date)}${reqRunKey(r)}`
 
 /** THE DAYS ONE CHANGE OF A BID'S WORDS IS SAVED ON: this day and those in a row with it holding the same bid. */
 export function bidRun(personId: string, date: string, rec: RequestRec): Array<{ date: string; rec: RequestRec }> {

@@ -8,7 +8,7 @@ import { leaveInputsAt, rowDocIds } from './sync'
 import { commitInputEdit, draftOf } from '../ui/inputedit'
 import type { RequestRec } from './engine'
 import {
-  clearCells, leaveRunAt, placeApproved, rawState, recordsAt, setBidStates, setCell, setCellRange, setCells, setRequestWords,
+  clearCells, createWar, leaveRunAt, placeApproved, rawState, recordsAt, setBidStates, setCell, setCellRange, setCells, setRequestWords,
 } from './state/store'
 import { blockedWords } from './ui/blockedwords'
 import { runEnd } from './ui/reqdraft'
@@ -233,4 +233,19 @@ it('D4240 a leave stretched to begin before the first period still takes his wor
   expect(commitInputEdit(row, { ...draftOf(row), start: before, end: first })).toBe(true)
   expect(saveWordsAlone(at(first), W)).toEqual({ kept: 'saved' })
   expect(leaveWords(first)).toEqual(['Private'])
+})
+
+/* one leave is the entry within its period (D1467), and its approval already makes one leave a period: two bids that meet at
+   the edge of two periods are two, so words typed on one were written on the other as well */
+it('D1467 a bid ends with its period: words, the till date and the whole-leave window all stop there', () => {
+  signInAs('saber')
+  const end = rawState().wars.map(w => w.period.end).sort().at(-1)!
+  const day = (n: number) => new Date(Date.parse(end) + n * 86400000).toISOString().slice(0, 10)
+  expect(createWar('Second', day(1), day(20))).toBe('created')
+  const days = [day(-1), end, day(1), day(2)]
+  for (const d of days) expect(setCell(P, d, 'LL', { remarks: 'Trip' })).toBe(true)
+  expect(runEnd(P, end, bid(end))).toBe(end)
+  expect([leaveRunAt(P, end)?.dates, leaveRunAt(P, day(1))?.dates]).toEqual([[day(-1), end], [day(1), day(2)]])
+  expect(saveWordsAlone(at(end), W).kept).toBe('saved')
+  expect(rem(days)).toEqual(['pending:Private', 'pending:Private', 'pending:Trip', 'pending:Trip'])
 })

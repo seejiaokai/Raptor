@@ -184,7 +184,7 @@ for (const short of [false, true]) for (const [id, command, picture] of routes) 
     }
     const note = control(page, 'blocked')
     await expect(note).toHaveCount(1)
-    await expect(note).toContainText('Blocked: The entries for 10–11 Feb changed.')
+    await expect(note).toContainText('Blocked: the entries for 10–11 Feb changed.')
     await expect(note).toContainText(id === 'cancel' ? 'Tap ✕ again to close without saving it.' : 'Nothing was saved.')
     await expect(note.locator('b')).toHaveText('Blocked:')
     await expect(note.locator('.bk-sign')).toBeVisible()
