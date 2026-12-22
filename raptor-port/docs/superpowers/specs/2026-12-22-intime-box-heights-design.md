@@ -1,6 +1,6 @@
 # [INTIME-BOX-HEIGHTS] — a height typed in an In-time line stays a height: design and build plan (chat 521, 22 Dec 26)
 
-**His words:** `../briefs/2026-12-22-intime-box-heights-his-words.md` (*"For Q2 A is my answer. Fix it"*). **Risk:** high (crew rest and OIL read these lines).
+**His words:** `../briefs/2026-12-22-intime-box-heights-his-words.md` (*"For Q2 A is my answer. Fix it"*), D4315. **Risk:** high (crew rest and OIL read these lines).
 Its own branch from `main`, so it need not wait for the draft count.
 
 ## 1. Today (measured on `main`'s own reader)
@@ -20,7 +20,7 @@ leading number **on the drawing**, out of its context. With only the first two m
 
 ## 2. The promise
 
-1. An altitude typed with FT, FL, or A against the number, ranges included, stays exactly as typed, on the drawing too, and is never read as an in-time by anything. (His ruling.)
+1. An altitude typed with FT, FL, or A against the number, ranges included, stays exactly as typed, on the drawing too, and is never read as an in-time by anything. (D4315.)
 2. It draws no "no recognised clock" note by itself: it is no attempt at a time. (The host's reading; `FL240` already draws none.)
 3. A frequency, three figures, a point, one to three figures (`121.500`), is treated the same. (The host's reading: the same fault, not in the words of his question.)
 4. **Every other text reads and folds exactly as before.** Losing a real in-time silently is worse than misreading a height, so a doubtful number stays a time:
