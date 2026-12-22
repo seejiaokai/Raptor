@@ -78,9 +78,13 @@ An input with no row compares who is on it, not the order they joined. An order 
 **Texts:** O §6, except: §2.2a step 1 "…the app's own lineup for the traffic marks", step 2 "…pair one for one, the most alike first (D3283), in order where none is more alike", step 5 "…what is left over pairs the same way across the list",
 its line on notes as step 7; §2.2b's Ground and input sentences as rules E and F here.
 
-## 7. For him
-**Question 1, the only one open; the build does not wait for it** (the other answer is one condition). Wave 1 has VL 06:00, RU 07:00, ST 08:00. You drag ST to the top and change both other times. 4 changes or 3? D4309 reads as 3: one new order,
-two times. But deleting two lines and typing two new ones at the foot leaves the same kind of list, and 3 would then say "new order" where nobody moved a line. Recommended **4**: two lines removed, two added.
+## 7. Question 1, answered: C (D4313, 22 Dec 26) — wave lines only, never notes or crew
+Wave 1 has VL 06:00, RU 07:00, ST 08:00. ST goes to the top and both others are retimed: **3**. VL and RU deleted, BM and HK typed under ST: **4**. The rows of §3 that said 4 for the first give 3; the second stays 4.
+**How, before rule A's lineup.** Lines that read exactly the same are matched first, copies counted. Of what is left on each day: (1) two lines whose words are the same once every clock time is taken out are the same line, where those words are left
+just once on each day; (2) for in-times only, two lines naming the same formations are the same line, where each day has just one such line left. A formation renamed on its own row is the same formation. A clock time and a line's formations are read as
+`reporting.ts` reads them; one reader, never a second. Lines known to be the same stand as one word in rule A: the longest run, the new order and "stood" are asked of them, and one whose words differ is one changed line. The rest pair as rule B says.
+Nothing else moves: the number is the same both ways, and the Traffic window's marks are untouched (a traffic line moved AND retimed reads differently there; told to him).
+
 **To tell him:** a note deleted and another typed in its place is 1, as today; a drag the new times also allow adds nothing; an in-time dragged AND retimed on a two-line list is 2, read as one removed and one added; which of several ALLs moved is not promised.
 
 ## 8. The score (D4122, D4125) — finds the host reproduced / of those, found alone / tokens
