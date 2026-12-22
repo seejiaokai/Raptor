@@ -4568,7 +4568,18 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
   the days it came from ("2 Feb–3 Feb → 3 Feb–4 Feb" for a two-day leave slid one day — Fable G1); the line points at the
   record holding the days it is about (never a split's untouched remainder) and keeps every record of the decision
   (`iids`), and keeps its exact days when they are not one run (`days`, `wdays`), so a gap day between is untouched
-  (Astra R3-01–03, Fable G2–G3); a posting set, changed or taken back
+  (Astra R3-01–03, Fable G2–G3). **WHAT AN INPUT SAYS — its remark, its till date, its documents — is told by the DAY,
+  never by the record (`wordLines`, 23 Dec 26, round 15):** each half-day an input held before the command is asked what
+  stands there now, and the old value is told on exactly the days that held it. What stands there, the first that answers:
+  where a Move took the day; the same record if it still holds the half; an absence or a bid that came to that half in this
+  command (`newcomersOf`; absences only, since two meetings may share a morning); the same record wherever its days are now;
+  nothing, and the delete's own line tells it. So a join, a cut, a refusal back to a bid and a re-filing are all one rule,
+  and no door has a case of its own. One man's days of one kind of absence with one old value going the same way are one
+  line, its exact days in `days` when they are not one run; any other input keeps a line of its own. Each squadron is told
+  its own days (`elogUnitFor`, D2243), and an Undo or Redo of a step told in two squadrons is told in each on the days that
+  squadron heard of, and on any day neither did (`elogStepUnits` keeps each step's lines' days). Not built: naming the half
+  in the line. An input shared by men of two squadrons is told in the first man's history alone.
+  A posting set, changed or taken back
   is ONE line ("posting out 14 Oct · Overseas Sqn", "posting out changed · 14 Oct → 21 Oct", "posting out taken back",
   "posting in …" — `postoutLines`, F4), decided by WHOSE act the command is: the posting command (`lw.postout` — its
   sheet, and its Undo, before or after it ran) says the posting and leaves out the archive or SANS tick the posting made

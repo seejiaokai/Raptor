@@ -52,7 +52,7 @@ the same answers; `leavewar/multi-sqn-fixread16.test.ts` types over his two leav
 Astra's read: `../briefs/2026-12-22-lw-round15-plan-read-astra.md` (it ran nothing: the PC's lock was held). Opus's: `../briefs/2026-12-22-lw-round15-plan-read-opus.md` (it ran five files: seven cases fail on the trial). Their tests:
 `D:/raptor-work/522/held/tests-astra`, `tests-opus`. **Each point is a claim until its test has failed for the host: written first in its stage, struck here if it does not fail.** A = Astra, O = Opus.
 
-**R1, whose history**
+**R1, whose history** — **REPLACED 23 Dec 26** for the remark, till date and documents by `2026-12-23-lw-round15-history-words-by-days-plan.md` (told by the day, never by the record); the last line below stands.
 - No pairing of a leave that went with one that came when the command is a Move (`lw.move`): a Move changes no words, and the trial wrote "Dentist → Wedding" for a remark nobody changed (O-H1, ran). Test it with its Undo.
 - The joined leave's lines carry ITS OWN days, never the whole new run: Sunday's history must not say Sunday changed (A-H6).
 - The squadron of a line about ALL AVAIL, or led by it, is `inputUnitOf`, the app's one answer; the trial put the stamp first, which can be out of date beside a named man (A-H7).

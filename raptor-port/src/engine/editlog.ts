@@ -121,7 +121,8 @@ export function todayIso(): string {
    it keeps them exactly — `days`, `wdays` — and only those count: a gap day between is untouched, Astra's round-3 read) */
 const inSpan = (a: string | null | undefined, b: string | null | undefined, iso: string) =>
   !!a && a <= iso && iso <= (b && b > a ? b : a)
-export function rowTouches(r: { date: string | null; end?: string; wdate?: string; wend?: string; days?: string[]; wdays?: string[] }, iso: string): boolean {
+export type LineDays = { date: string | null; end?: string; wdate?: string; wend?: string; days?: string[]; wdays?: string[] }
+export function rowTouches(r: LineDays, iso: string): boolean {
   return (r.days ? r.days.includes(iso) : inSpan(r.date, r.end, iso)) || (r.wdays ? r.wdays.includes(iso) : inSpan(r.wdate, r.wend, iso))
 }
 const spanMeets = (a: string | null | undefined, b: string | null | undefined, lo: string, hi: string) =>
@@ -152,24 +153,26 @@ const mintLineId = () => `${PAGE}.${(++LINE_N).toString(36).padStart(6, '0')}`
 /* a step's identity on the saved lines: this page life's part and the command's number — `<page>.s<seq>`, never the shape
    of a lineId. An Undo reaches only this page life's steps, so the number needs no more than the page to be unique. */
 export const elogStepId = (seq: number) => `${PAGE}.s${seq.toString(36)}`
-/* WHERE EACH STEP'S LINES WERE FILED, this page life (R6 of chat 346's reads, Fable F2): a step's line about one man is
+/* WHERE EACH STEP'S LINES WERE FILED, AND ON WHICH DAYS, this page life (R6 of chat 346's reads, Fable F2): a step's line about one man is
    filed in HIS squadron, whatever squadron is in view (push, below) — so its Undo's line, which names nobody, must go
    there too, or the two never meet in one list and that squadron still counts the change taken back (D3461). Kept for
    every step of the sign-in, as long as the Undo list itself: no cap — capped at 500, the oldest steps' Undo and Redo
    were filed in the squadron in view (N7 of chat 351's fix read, Astra) — and emptied with the Undo list at every sign-in
    and sign-out (state/store.ts resetSession, elogStepUnitsClear; D148: the list clears when they sign out). */
-const STEP_UNITS = new Map<string, Set<string>>()
-function noteStepUnit(step: string, u: string): void {
-  const s = STEP_UNITS.get(step)
-  if (s) { s.add(u); return }
-  STEP_UNITS.set(step, new Set([u]))
+const STEP_UNITS = new Map<string, Map<string, LineDays[]>>()
+function noteStepUnit(step: string, u: string, r: LineDays): void {
+  const s = STEP_UNITS.get(step) ?? new Map<string, LineDays[]>()
+  const mine = s.get(u) ?? []
+  mine.push({ date: r.date, end: r.end, wdate: r.wdate, wend: r.wend, days: r.days, wdays: r.wdays })
+  STEP_UNITS.set(step, s.set(u, mine))
 }
 export function elogStepUnitsClear(): void { STEP_UNITS.clear() }
-/* the squadrons the given steps' lines were filed in, this page life — none known: [] */
-export function elogStepUnits(steps: readonly string[]): string[] {
-  const out = new Set<string>()
-  for (const st of steps) for (const u of STEP_UNITS.get(st) || []) out.add(u)
-  return [...out]
+/* the squadrons the given steps' lines were filed in, this page life, each with the days of its own lines (rowTouches
+   reads them) — none known: empty */
+export function elogStepUnits(steps: readonly string[]): Map<string, LineDays[]> {
+  const out = new Map<string, LineDays[]>()
+  for (const st of steps) for (const [u, ds] of STEP_UNITS.get(st) ?? []) out.set(u, [...(out.get(u) ?? []), ...ds])
+  return out
 }
 /* the history's order: (t, lineId) — a position is the pair */
 export type LinePos = { at: number; lineId: string }
@@ -473,11 +476,9 @@ export function keyLabel(key: any, days: any[] = DAYS): string {
   return 'Schedule'
 }
 
-/* the one writer: gives the line its identity and place, saves its row, and keeps the newest `cap` — the oldest line's
-   row deleted in the same write. Held while a command runs (DEFER) — the identity is given when the line is KEPT, so a
-   refused command burns none and the order is the order kept; kept with no command running, it goes through the door
-   (a saved group of its own, with its batch). */
-function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
+/** WHOSE HISTORY A LINE IS KEPT IN, the one answer: the writer (push) and a line that tells several days (state/changelines.ts
+ *  wordLines, which gives each squadron its own days) both ask it. Null: its giver may file it nowhere. */
+export function elogUnitFor(row: { sub?: string; key?: string; date?: string | null }, unit?: string): string | null {
   /* whose history it is, read now, not when a held line is kept: a line about one man with no schedule place (his Quals,
      his absence, his posting — `sub` with no key) is his own squadron's, wherever it was made from (the master changing a
      149 man from 142's view filed it in 142's history, which 142's members read — the fix's blind read, F2); any other
@@ -495,13 +496,20 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
      squadron in view goes to his own squadron: a 142 member with View of 149, 149 in view, undoing his own input's
      change, kept no line at all) */
   const own = HOOKS.elogOwnUnit()
-  const u = HOOKS.elogUnitOk(u0) ? u0 : u0 !== UNIT && HOOKS.elogUnitOk(UNIT) ? UNIT : own && HOOKS.elogUnitOk(own) ? own : null
+  return HOOKS.elogUnitOk(u0) ? u0 : u0 !== UNIT && HOOKS.elogUnitOk(UNIT) ? UNIT : own && HOOKS.elogUnitOk(own) ? own : null
+}
+/* the one writer: gives the line its identity and place, saves its row, and keeps the newest `cap` — the oldest line's
+   row deleted in the same write. Held while a command runs (DEFER) — the identity is given when the line is KEPT, so a
+   refused command burns none and the order is the order kept; kept with no command running, it goes through the door
+   (a saved group of its own, with its batch). */
+function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
+  const u = elogUnitFor(row, unit)
   if (u == null) return
   const keep = () => {
     /* the step it is a line of, asked as it is kept — inside its command (the state layer answers: state/store.ts) */
     const st = row.rv ? null : HOOKS.elogStep()
     const r = { ...row, u, lineId: mintLineId(), seq: ELOG.next++, ...(st != null ? { step: elogStepId(st) } : {}) } as ELogRow
-    if (r.step) noteStepUnit(r.step, u)
+    if (r.step) noteStepUnit(r.step, u, r)
     /* the list in memory is the unit in view's only (elogLoad); another squadron's line is saved, and read with it */
     if (u === UNIT) ELOG.rows.push(r)
     writeRow(r)
