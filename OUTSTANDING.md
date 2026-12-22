@@ -217,7 +217,8 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [C389-MSQ-FAULTS] — the Astra look-back's 15 confirmed faults in the batch's own code (R1-2, R3-1, R6-4 high), after [LW-UNDO-LANDING-GAPS].
 - [MSQ-OIL-TWO-SQUADRONS] — eleven conditions the Transfer step must meet before one input's men may stand in two squadrons on one day: who may answer its OIL, what the list shows, the put-back across a move.
 - [HOL-LINE-SECOND-NAME] — two different holidays entered side by side give one bell line with the first one's name only; nobody is untold.
-- [OIL-LIST-SECOND] — an OIL list that opens by itself replaces the one already open, unsaved picks and all; what it should do is question 3 of the card put to him on 22 Dec 26.
+- [OIL-LIST-SECOND] — an OIL list that opens by itself replaces the one already open, unsaved picks and all; his D4358: one window holds both, whatever opens the second. A job of its own with the fullest check, its drawings to him first.
+- [INPUT-CHOICE-POPUP] — an input changed both ways and carried to the schedule can only be cancelled: "Keep mine" and "Take theirs" are not drawn there; small, a drawing to him first.
 - [LW-FILE-OTHER-SQN-OIL] — several men of another squadron filed at once on the Leave War: the OIL question opens for the first of them only (read in the code, not yet run).
 - [MSQ-MIDNIGHT-CLOCK] — at the Transfer step, a roll-call of every window and page open at a man's midnight swap (band, close with a note, or refresh), and at the database step, which clock decides "today" (each device's own today; a detachment abroad meets it first).
 - [NOTICE-UNDO-RETRACT] — every bell line retracted by the undo of what made it: unread goes, read becomes "… taken back · <who>" (his D1693, 5 Nov 26) — step 1 (the posting line) LIVE 5 Nov 26; step 2 (the input lines, the holiday's OIL line) open, his to place. — the posting line first, on `claude/postout-bell-look`; draw the new words first (D1625).
@@ -4582,17 +4583,24 @@ picked in the sign-off box while another person's change arrives (row 2 of
 is untold. To name both, `holidayTodo` would split the run at each change of holiday. **Test that would turn:** the sequence "Astra 1" in
 `raptor-port/src/leavewar/msq-holiday-lines.test.ts`. **Place:** the bell, with the area's next batch.
 
-### [OIL-LIST-SECOND] A second OIL list takes the place of the first, with its unsaved picks (filed 22 Dec 26, chat 515) — OPEN, his answer first
+### [INPUT-CHOICE-POPUP] A change made both ways, met on the schedule, can only be cancelled (filed 22 Dec 26, chat 515) — OPEN, his picture first
+
+**What:** an input's window open on the Inputs page, something changed in it and behind it (an Undo, another tab): the window lists it with "Keep mine" and "Take theirs", and Save waits. Carried to Edit Schedule (its tab pressed, or an Undo that takes the app there, D672) the same window becomes the schedule's pop-up, which draws no such list, yet Save still answers "Choose which to
+keep first". The only way out is Cancel, and what was typed is lost. As on the live app; Astra and a fresh Opus each met it on paper, 22 Dec 26.
+**Cure:** the same box, built once, drawn in the pop-up too, under its heading. It puts a box where he has never seen one, so a drawing goes to him first (D1625). **Place:** small, with the multi-squadron faults if he says yes in time, else the next Inputs batch.
+
+### [OIL-LIST-SECOND] A second OIL list takes the place of the first, with its unsaved picks (filed 22 Dec 26, chat 515) — OPEN, ruled D4358
 
 **What:** a list that opens by itself (a holiday saved, several inputs filed on the Leave War, a published version loaded back) replaces the list already up;
 answers picked there and not saved, or a sign-off name waiting on it, go without a word. As on `main`; older than the multi-squadron faults job. A list that
 waited its turn was built there and taken out again: Astra and a fresh Opus each showed that its maker can then be told nothing (a squadron's bell lines may be
 off; a filing on the war has no line), against D781, D783 (5), D660, D804, D818 and D865.
-**His to choose** (question 3 of the page https://claude.ai/artifact/Da5ysYyPyrwpyQXg87EBwe): A, the first stays; B, as today; C, one window holding both, recommended.
-**If C, for its builder:** headings in the order they arrived, never by date, so picked rows do not move; three or more dates need a shorter title; a weekend with no
+**His answer, D4358 (22 Dec 26, "Ok 2A 3C"):** one window holds both, by EVERY opener (`setOilList` is the one place all five go through), one Save. **First:** drawings for him of three days, of a waiting sign-off name and of a list too long for a phone;
+a fresh Fable's review (`D:/raptor-work/515/reads/fable-q3.md`, points 4 and 5) for what makes it awkward. **For the database limits test ([DB-LIMITS-TEST]):** two people answering the same inputs at once; the design is checked against its report before it is built.
+**For its builder:** headings in the order they arrived, never by date, so picked rows do not move; three or more dates need a shorter title; a weekend with no
 holiday is headed by its day; the foot about the bells only when every unpicked row has a bell line; a sign-off name sits under its own day, with "Later: … and OIL
 stays unanswered for now" (D2859, D2867); on a phone the shared window comes in front of the Calendar window. Drawings: `D:/raptor-work/515/card/probe/q4-C-*.png`.
-**Place:** the OIL list, a small job of its own after [HOL-LINE-SECOND-NAME]'s batch or before it, on his answer.
+**Place:** the OIL list, a job of its own, high risk (saved answers, sign-off), after the multi-squadron faults are live.
 
 ### [LW-FILE-OTHER-SQN-OIL] Several men of another squadron filed at once: only the first is asked about (filed 22 Dec 26, chat 515) — OPEN, small, to confirm
 

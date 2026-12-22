@@ -5301,8 +5301,8 @@ Three things stay decided:
   (22 Dec 26):** renamed or shortened behind the open list, its heading and first line follow; undone, both go, the picks for
   its own days with them, and a list the holiday opened closes — unless a weekend day of the run still needs an answer
   (D782), for which it stays, that day's pick kept. **A second list that opens by itself takes its
-  place at once,** what was picked and not saved with it; the first holiday's question stays on the bell (what it should do is
-  put to him: [OIL-LIST-SECOND]). **A pick for a day no longer asked is gone for good,** so it is never saved for another
+  place at once,** what was picked and not saved with it; the first holiday's question stays on the bell. Until one window
+  holds both (D4358, [OIL-LIST-SECOND]). **A pick for a day no longer asked is gone for good,** so it is never saved for another
   holiday entered on that day. The title is the days of the run still off; the name is the one its holidays share now, none
   where they differ. Pinned in `ui/msq-oil-list-announces-now.test.tsx` and `ui/msq-oil-list-follows-holiday.test.tsx`.
 - **The bell's line** for a holiday is a line of the bell's list like any other: the holiday's name in bold, its date
@@ -12401,7 +12401,7 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
   he did not file his own "Your OIL: not answered yet · Answer…" outside the read-only form *(GONE 12 Oct 26 — the
   one-rule build, D762: one answer for everyone, given by whoever filed it or an admin; "Your OIL" and a man's own
   Answer… are not drawn, and the unanswered line speaks for the INPUT)*; (d) saves an OIL answer
-  given ALONE by itself — who answered and when is stamped, the input's late date is NOT moved (as the desktop row's
+  given ALONE by itself — the input keeps who last changed it and when, never who answered (D2802), the input's late date is NOT moved (as the desktop row's
   chip does); with a change of the input it is one save of both; (e) carries a PAPERCLIP button beside its buttons,
   outside the form, for any saved input with a document — the phone's card has none — for every reader; (f) offers an
   admin changing a SAVED input the "Posted out / archived" people in its Person list, and keeps a deleted man's own

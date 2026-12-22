@@ -3,7 +3,7 @@
 The page: https://claude.ai/artifact/Da5ysYyPyrwpyQXg87EBwe (its makers: `D:/raptor-work/515/card/`). His words are saved here as he gives them (D4172); the rules are
 written together when the round ends, by Opus, a fresh Opus checking them (D4349), and before anything is built on them.
 
-## Question 1 — ANSWERED 22 Dec 26
+## Question 1 — ANSWERED 22 Dec 26 (D4356)
 - **Asked:** "Should you also be able to answer Friday alone from the duty and from the desktop list?" (a duty with Saturday's OIL answered and Friday, made a holiday since, not).
   A: "Answer…" beside the unanswered day in the duty's window, and "OIL?" beside "OIL" on the desktop list. B: keep the buttons as they are.
 - **He first asked,** with a picture of the two tags side by side: *"Why is there 2 oil words there? What does OIL mean and OIL? Mean"*
@@ -13,14 +13,14 @@ written together when the round ends, by Opus, a fresh Opus checking them (D4349
 - **His words:** *"1A with 1 button"*
 - **To build:** the window's "Answer…" (`card/pics/a-p-A1-window-drawn.png`, `a-d-A1-window-drawn.png`; its colon belongs to question 2); the desktop list's one tag, the last column's width as it is.
 
-## Question 2 — ANSWERED 22 Dec 26
+## Question 2 — ANSWERED 22 Dec 26 (D4357)
 - **Asked:** "Should the question and the window show which days still need an answer?" A, show the days (recommended); B, keep today's shorter words.
 - **His words:** *"Ok 2A 3C"*
 - **As drawn on the page** (`D:/raptor-work/515/card/pics/b-*`, words `reads/card-words.md`): the question "This asks about Thu 16 and Fri 17 Jul (weekend / PH)"; about every day it covers, as today; the window
   "Not answered yet: 16 and 17 Jul", a colon for the dash, for one day too; three or more in a row "16 to 19 Jul"; more than three not in a row "5 of 7 non-working days", "all 8 non-working days" when none is answered; and with a No
   beside unanswered days "no OIL on 1 of 3 non-working days", counting the days answered No, until every day is answered.
 
-## Question 3 — ANSWERED 22 Dec 26
+## Question 3 — ANSWERED 22 Dec 26 (D4358)
 - **Asked:** "When the second list is ready and the first has answers not saved, what should you see?" A the first list only; B the second only, as today; C both in one window (recommended, by Fable too); D the second only, and the app says so.
 - **He asked on the way:** *"If these lists are closed, how do I open it"* (told: the bell's line; a sign-off box; "OIL?" on the Inputs page) and *"Will 3c be an issue in the database?"* (told: no new table or column; one Save must be all or nothing, must look
   again whether somebody else answered meanwhile, and must save an input's two days together; from the plan and the code, not tried on a real database: check C's design against the limits test before it is built).
