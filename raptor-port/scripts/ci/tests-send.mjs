@@ -124,11 +124,16 @@ async function send({ chat, files, dry }, { run, log, sleep, now, snapshot, time
 
   after.push(() => {
     // git refuses, and changes nothing, if the branch is gone or holds any other commit
-    if (run('git', ['push', `--force-with-lease=${ref}:${commit}`, 'origin', '--delete', ref]).status !== 0) log(`The spare branch ${ref.slice(11)} was not deleted; the next send after an hour clears it.`)
+    if (run('git', ['push', `--force-with-lease=${ref}:${commit}`, 'origin', '--delete', ref]).status !== 0) log(`The spare branch ${ref.slice(11)} was not deleted, if it was made at all; a send an hour from now clears it.`)
   })
-  if (run('git', ['push', '--porcelain', `--force-with-lease=${ref}:`, 'origin', `${commit}:${ref}`]).status !== 0) {
+  const push = run('git', ['push', '--porcelain', `--force-with-lease=${ref}:`, 'origin', `${commit}:${ref}`])
+  if (push.status !== 0) {
     const there = run('git', ['ls-remote', 'origin', ref])   // the reply may be lost, not the push
-    if (there.status !== 0 || there.stdout.trim().split(/\s+/)[0] !== commit) return none('the push did not go through')
+    if (there.status !== 0 || there.stdout.trim().split(/\s+/)[0] !== commit) {
+      // whole: a secret GitHub refused is named in the middle of it
+      log("GitHub's answer to the push:\n" + [push.stderr, push.stdout].filter(Boolean).join('\n').trim())
+      return none('the push did not go through')
+    }
   }
   const ask = path => {                      // a failed read is "not known yet", never an answer
     const r = run('gh', ['api', 'repos/{owner}/{repo}/actions/' + path], { timeout: 30_000 })
@@ -174,6 +179,7 @@ export async function main(argv, deps = {}) {
     v = await send(command, d, own, after)
   } catch (e) { v = e instanceof Wrong ? { word: 'WRONG COMMAND', tally: e.message + '. Nothing sent.' } : { word: 'NO RESULT', tally: String(e?.message ?? e) } }
   for (const undo of after.reverse()) { try { undo() } catch (e) { d.log('Tidying up: ' + (e?.message ?? e)) } }
+  if (own) rmSync(join(own, 'index'), { force: true })   // about 19 MB
   if (own && v.word === 'FAILED') d.log('The report is kept in ' + own)
   else if (own) try { rmSync(own, { recursive: true, force: true }) } catch { /* a temporary folder */ }
   if (v.word === 'NO RESULT') d.log('Neither a pass nor a failed test: send again, or run them on the PC through gatelock.mjs exec.')

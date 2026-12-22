@@ -483,3 +483,73 @@ does each new guide sentence say what the code does, and does it drop a safeguar
 with what you did not check. Your final message is the whole report.
 
 YOUR MAIN JOB:
+
+## The second read, the rebuilt command, at da30965ad5 — a fresh Opus 5.6 (high)
+
+CODE READ 2 (fresh Opus 5.6): chosen-tests send, HEAD da30965ad5. Main job: publishing, lost work, weakened checks, rulings, guide.
+
+**VERDICT: sound. Two LOW findings, neither about the design. Fix 1 before "merge live"; 2 is optional.** I found no route to a false PASSED or FAILED, no private text published beyond what the guide warns of, no change to the checkout, and no way to touch another's branch or run.
+
+### 1. What is wrong now
+
+**1. LOW. A refused push hides GitHub's reason and gives misleading advice. [RAN, real git, a bare remote whose hook refuses]**
+- **State:** the snapshot holds something GitHub's push protection refuses. That is the only secret check on this route, because `secrets-scan.yml` runs only on `main` and pull requests.
+- **What goes wrong:** the remote said "GH013: Push cannot contain secrets: note.txt:1". The tool dropped that and printed:
+  - "The spare branch … was not deleted; the next send after an hour clears it", though no branch existed.
+  - "send again, or run them on the PC".
+  - "NO RESULT: the push did not go through".
+
+  The chat retries for nothing and never learns that a secret sits in its files.
+- **Where:** `send()` in `tests-send.mjs`, the push at line 129 and the tidy-up at line 127.
+- **Fix:** keep the push's reply and `log((r.stderr + r.stdout).trim())` before returning. Log all of it: git's last line is only "failed to push some refs". Reword the tidy-up line to "If the spare branch … was made, it is still there; …".
+- **Failing test (exact text, not run in the suite; `world()` already answers a failed push with stderr `no`):**
+```js
+test('a refused push says why', async () => {
+  const w = world({ push: 1 }); assert.equal(await w.go(), 4)
+  assert.ok(w.said.some(s => s.trim() === 'no'))
+})
+```
+
+**2. LOW. Every FAILED send leaves a 19 MB index copy on C:. [SEEN]**
+- **State:** `main()` keeps the whole send folder on FAILED. The real failing send left `raptor-tests-send-iu0URF` at 19 MB, nearly all of it `index`. Every before-and-after proof has a FAILED half, and nothing clears these folders.
+- **Fix:** in `main()`, before "The report is kept in", add `rmSync(join(own, 'index'), { force: true })`.
+- **Failing test (text only):** in the FAILED test, have the fake `snapshot` write `own/index`, then `assert.ok(!existsSync(join(w.deps.own, 'index')))`.
+
+### 2. The first reads
+
+| Finding | Now |
+|---|---|
+| Astra 1–6, 8, 11 | fixed |
+| Astra 7 | fixed; the letter-case refusal is right, since git shows no such rename either |
+| Astra 9 | count kept, atomic limit refused: right, the harm is one extra machine |
+| Astra 10 | fixed; both refusals are right |
+| Astra 12 | fixed by the cut; the old-workflow refusal is right, it ends in NO RESULT |
+| Opus 1, 3–10, 12–14 | fixed |
+| Opus 2 | fixed; sending staged files is right, they are named. Finding 1 above is what remains of its "no scan" point |
+| Opus 11 | fixed as designed; a real kill has not been seen |
+
+Nothing was fixed at the cost of breaking something else.
+
+### Main job
+- **Published:** one commit on a parent already public, with a neutral name and +0000. A file committed locally, unpushed and still tracked is sent but not listed, because the list is against `HEAD`. The guide's "a tracked file" covers it, so it is not a finding.
+- **Lost work:** none. My probes:
+  - Same-size edits made straight after `git add`: caught 6 of 6.
+  - `git add -N` files: sent with their contents and named.
+  - `git rm --cached` files still on disk: named as deleted and as left out.
+- **Existing checks:** nothing weakened. In `.github` and `raptor-port/scripts` the diff removes no line. `deploy.yml` gains one step. `pc-record.mjs` gains one message on stderr, and GitHub runs and `gatelock.mjs exec` return before it.
+- **D151:** kept; only its own fresh branch is pushed, never a pull request's.
+- **D58:** kept; digits, UTC time, neutral name.
+- **D3994, D4000, D4186:** kept; heavy sets go to GitHub, a send holds no PC place, one unit file stays a light job.
+
+### 3. The guide
+Every sentence matches the code. The full-path `cd`, `gatelock.mjs exec` and "never replaces the pull request's own run" are all there. "Send again, or use the PC" is wrong advice only in finding 1's case; once the reason is printed, no guide change is needed. Both file-map rows are true.
+
+**Tidiness:** the job's checkout list is a hand copy of the unit legs'. They match today, but only a comment keeps them so.
+
+### Ran / only read
+- **Ran:** the 22 tests (all pass, 88 s on this PC); my probe `C:\Users\User\AppData\Local\Temp\claude\s\445767615320\scratchpad\ts2\probe.mjs`; the document check (OK).
+- **Looked up on GitHub:** both real runs (one success, one failure); no `tests/` branch is left.
+- **Only read:** the waiting, cancelling and clearing routes against real GitHub, and `pc-fixes.test.mjs`.
+- **Not checked:** a send killed midway, three real sends at once, GitHub's own push-protection wording (I used a stand-in), and the deliberate breaks, which I did not repeat.
+- The checkout is clean.
+

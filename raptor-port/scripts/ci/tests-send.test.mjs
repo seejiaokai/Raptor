@@ -166,7 +166,7 @@ function world({ branches = [], push = 0, there = false, runs, job = {}, finish 
     throw Error('unexpected: ' + line)
   }
   const deps = { run, log: s => { said.push(s); calls.push('said ' + s) }, now: () => clock, sleep: async ms => { clock += ms }, times: () => times,
-    snapshot: (_, own) => { calls.push('snapshot'); deps.own = own; if (refuse) throw refuse; return { commit: HASH, left, unsaved: ['M x'], top: 'D:/here', branch: 'mine' } } }
+    snapshot: (_, own) => { calls.push('snapshot'); deps.own = own; writeFileSync(join(own, 'index'), ''); if (refuse) throw refuse; return { commit: HASH, left, unsaved: ['M x'], top: 'D:/here', branch: 'mine' } } }
   const go = (...more) => main(['--chat', '9', '--files', `${A} ${B}`, ...more], deps)
   const did = re => calls.filter(c => re.test(c))
   return { calls, said, deps, go, did, ref: () => ref, minutes: () => (clock - NOW) / 60_000 }
@@ -185,7 +185,7 @@ test('a send: snapshot first, its own commit to its own branch, the result, then
 test('a failing test is FAILED, exit 3, and what was left out is said again beside it', async () => {
   const w = world({ report: whole(one(A, ['x', 'failed']), one(B, ['y', 'passed'])), job: { conclusion: 'failure' }, left: ['n.json'] })
   assert.equal(await w.go(), 3); assert.match(w.said.at(-1), /^FAILED: 1 failed/); assert.equal(w.said.filter(s => /LEFT OUT[\s\S]*n\.json/.test(s)).length, 2)
-  assert.equal(w.did(DELETE).length, 1); rmSync(w.deps.own, { recursive: true, force: true })
+  assert.equal(w.did(DELETE).length, 1); assert.deepEqual(readdirSync(w.deps.own), ['report-1']); rmSync(w.deps.own, { recursive: true, force: true })
 })
 test('the job\'s real ending reaches the verdict; a dry run and a crash are NO RESULT, never 1', async () => {
   assert.equal(await world({ job: { conclusion: 'failure' }, finish: 1 }).go(), 4)
@@ -195,6 +195,9 @@ test('the job\'s real ending reaches the verdict; a dry run and a crash are NO R
 test('a lost push reply carries on if the commit is there; otherwise no result, and the delete stays leased', async () => {
   assert.equal(await world({ push: 1, there: true }).go(), 0)
   for (const there of [false, 'd'.repeat(40)]) { const w = world({ push: 1, there }); assert.equal(await w.go(), 4); assert.deepEqual(w.did(/^gh/), []); assert.ok(w.did(DELETE).every(c => c.includes(':' + HASH + ' '))) }
+})
+test('a refused push says why: GitHub may have found a secret', async () => {
+  const w = world({ push: 1 }); assert.equal(await w.go(), 4); assert.ok(w.said.some(s => /^GitHub's answer[\s\S]*\bno$/.test(s)))
 })
 test('a run that is not this send\'s own is never read or stopped', async () => {
   for (const other of [{ head_sha: 'd'.repeat(40) }, { head_branch: 'tests/9-other' }, { path: '.github/workflows/deploy.yml' }]) {
