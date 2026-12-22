@@ -217,9 +217,10 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [C389-MSQ-FAULTS] — the Astra look-back's 15 confirmed faults in the batch's own code (R1-2, R3-1, R6-4 high), after [LW-UNDO-LANDING-GAPS].
 - [MSQ-OIL-TWO-SQUADRONS] — eleven conditions the Transfer step must meet before one input's men may stand in two squadrons on one day: who may answer its OIL, what the list shows, the put-back across a move.
 - [HOL-LINE-SECOND-NAME] — two different holidays entered side by side give one bell line with the first one's name only; nobody is untold.
-- [RUN-400-STOPS] — a holiday or input longer than 400 days: the bell line and the SANS days not yet filed still stop counting there.
+- [RUN-400-STOPS] — a holiday or input longer than 400 days: the bell line and the SANS days not yet filed still stop counting there. Also a SANS range picked over 400 days long: Add refuses it whole (Astra, 22 Dec 26).
 - [CHECKS-SMALL-515] — a dead light job keeps its place on his PC for 15 minutes; GitHub's sixth group of unit tests is close to its time limit.
 - [OIL-LIST-SECOND] — an OIL list that opens by itself replaces the one already open, unsaved picks and all; his D4358: one window holds both, whatever opens the second. A job of its own with the fullest check, its drawings to him first.
+- [INPUT-RACES-DB] — two changes by somebody else behind an open question or window (an OIL answer reaching a man put back; a typed title lost to a change of kind); at the database step.
 - [INPUT-UNDO-FOLLOWS] — his own Undo behind an input's open window: the window shows what it went back to and asks nothing (his D4359); with the multi-squadron faults.
 - [UNDO-BOXES-FOLLOW] — 17 places where his own Undo comes back at the next Save, OIL first (his D4360); straight after the multi-squadron faults.
 - [UNDO-SMALL-ONES] — iPhone typing at Undo, untrue displays, nine unsure (his D4360); after [UNDO-BOXES-FOLLOW].
@@ -4614,10 +4615,14 @@ is untold. To name both, `holidayTodo` would split the run at each change of hol
 **To build:** Inputs only: "Undid: Saint's Appointment, remarks", and Redo's note and the arrows' hover alike. The change history already works out what changed in an input (`state/changelines.ts`, its lines "… · remarks", with the old and new words); `undo/describe.ts` would read the same, never a second list. The part is named, never a long remark in full: the note shows for a few seconds and must fit a phone. Several parts at once, and several inputs ("Undid: 3 inputs"), need their words settled.
 **First:** its words drafted and reviewed (D4345), and a drawing to him (D1625); it would narrow D1582. **Not asked for:** the same on the schedule, the Leave War and Admin (told: medium to large, not recommended now). **Place:** small to medium, with the next Inputs batch.
 
-### [INPUT-UNDO-FOLLOWS] His own Undo or Redo behind an input's open window: the window shows what it went back to (his D4359, 22 Dec 26, chat 515) — OPEN, with the multi-squadron faults
+### [INPUT-UNDO-FOLLOWS] His own Undo or Redo behind an input's open window: the window shows what it went back to (his D4359, 22 Dec 26, chat 515) — BUILT on `claude/msq-faults-486`, its walk and his "merge live" to come
 
 **What:** today such an Undo brings the "Changed while this window was open" box up over what he had typed, and carried to Edit Schedule the box is not drawn while Save refuses, so his words are lost (proved by hand's presses, phone and desktop, 22 Dec 26: `D:/raptor-work/515/reads/choice-card.md`). **To build:** his D4359: the parts the Undo or Redo changed take what it went back to, in the window on Inputs and as the schedule's pop-up, people included; the rest of what he typed stays; no box; the Undo note says a typed part was replaced (its words drafted, then reviewed, D4345).
 An Undo that takes the input away stays D3413's. **Its two open readings** (his own drag on the calendar; a picked date or kind) are on its full row.
+
+### [INPUT-RACES-DB] Two changes behind an open question or window, for the database step (filed 22 Dec 26, chat 515) — OPEN, no press reaches either today
+
+**What:** once somebody else can change an input at the same moment: (1) a man added on the programme, the OIL question answered, and another man put back on that input meanwhile: the answer is written for him too. Cure: ask again, or "That row has changed — not added" (`ui/reqdoor.ts`, `ui/oilwait.ts`; Astra's test `D:/raptor-work/515/reads/tests3/routes.test.tsx`, the last). (2) somebody else changes an input's kind while its window is open: a title typed in it goes without a word (`ui/InputWindow.tsx`). **Place:** the database step, with [INPUT-CHOICE-POPUP].
 
 ### [UNDO-BOXES-FOLLOW] The 17 places where his own Undo comes back, or a Save is refused wrongly (his D4360, 22 Dec 26, chat 515) — OPEN, once the multi-squadron faults are live
 
