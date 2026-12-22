@@ -942,8 +942,18 @@ export function oilStands(r: any, answers: Readonly<Record<string, number>>): bo
   return Object.keys(answers).every(k => said(r?.oil?.[k]) === said(answers[k]))
 }
 
+/** AN INPUT'S OIL ANSWERS AS ONE VALUE TO COMPARE: has one been given, changed or taken back since a question about it was put?
+ *  Its own answer then belongs to other circumstances, and is not written (22 Dec 26 — the window's question and the
+ *  desktop List's; D4356). */
+export const oilSaid = (r: any): string => JSON.stringify(Object.entries(r?.oil ?? {}).sort())
+
 /** what the bell's tap says as the question it goes to opens (D769) — by the input's window, never where nothing is asked */
 export const OIL_BELL_SAID = 'Weekend/PH work — confirm your OIL'
+
+/* the record a save of this draft leaves, with the days and the hours it was found to have: what the gate below prices, and what
+   the window's OIL lines speak for (`oilAfter`) */
+const imageOn = (rec: any, draft: any, people: readonly string[], n: { date: string; endDate?: string; allday: boolean; s: any; e: any }): any =>
+  ({ ...draftImage(rec, draft, people), date: n.date, endDate: n.endDate, yr: baseYear(), allday: n.allday, s: n.s, e: n.e })
 
 /* THE OIL ASK GATE (owner, 28 Aug 26) — one decision body for every save
    path that can write a duty-&-commitments input, so the predicate cannot
@@ -990,7 +1000,7 @@ export function oilGate(draft: any, prevRow: any, people: readonly string[], opt
   if (!n) return { kind: 'refused' }
   // D2195, D762. Any named person's holiday can ask. The first sets the threshold.
   const next = opts.swap ? people : stayThenJoin(prevRow ? idsOf(prevRow).map(String) : [], people)
-  const after = { ...draftImage(prevRow, draft, next), date: n.date, endDate: n.endDate, yr: baseYear(), allday: !!draft.allday, s: n.s, e: n.e }
+  const after = imageOn(prevRow, draft, next, { ...n, allday: !!draft.allday })
   const plan = oilAskPlan(after)
   if (!plan.length) return { kind: 'none' }
   /* THE ANSWERS BELONG TO A MAN, NOT TO THE REQUEST (hand pass finding 1,
@@ -1024,11 +1034,27 @@ export function oilGate(draft: any, prevRow: any, people: readonly string[], opt
   }
 }
 
-/* WHETHER THE REVISE BUTTON SHOWS, off the SAVED row alone (owner, 29 Aug 26
-   — the button follows the question: it appears exactly where an OIL
-   decision exists to change). Read raw the way oilPendingFor reads rows —
-   NEVER through normalizeInputDraft, which toasts on a refused draft and
-   this runs per render. Unanswered days alone stay the bell's business:
+/** AN INPUT AS THE WINDOW'S SAVE WOULD LEAVE IT, FOR THE LINES THAT SAY WHERE ITS OIL STANDS (22 Dec 26 — D4356, D4357): its kind, days,
+ *  hours and people from the draft, and of its answers those the save would leave standing. The lines were read off the
+ *  saved input while their buttons asked about the draft, so with a leave picked "Not answered yet: 19 Jul" stayed and its
+ *  "Answer…" did nothing. Asked on every draw, so it refuses nothing and says nothing: a time half typed is worth the saved
+ *  hours until it is whole. */
+export function oilAfter(rec: any, draft: any, people: readonly string[]): any {
+  const s = parseHM(draft.sTime), e = parseHM(draft.eTime)
+  const hours = draft.allday ? { allday: true, s: 0, e: 1439 }
+    : hmOK(draft.sTime) && hmOK(draft.eTime) && s !== e ? { allday: false, s, e } : { allday: !!rec.allday, s: rec.s, e: rec.e }
+  const after = imageOn(rec, draft, stayThenJoin(idsOf(rec).map(String), people), { ...hours, date: fmt(draft.start), endDate: draft.end && draft.end !== draft.start ? fmt(draft.end) : undefined })
+  /* (one a scheduler rejected asks nothing while it stands so: a new kind, or a "Goes to" picked, takes it out — saveInputEdit) */
+  if (rec.acc === 'r' && mayMovePlace(rec) && (draft.type !== rec.type || draft.goes !== 'r')) delete after.acc
+  return { ...after, oil: voidedOil(rec, after) }
+}
+
+/* WHETHER THE REVISE BUTTON SHOWS (owner, 29 Aug 26 — the button follows the
+   question: it appears exactly where an OIL decision exists to change), of the
+   row it is handed: the saved one on the List, the one its Save would leave in
+   the input's window (`oilAfter`, above). Read raw the way oilPendingFor reads
+   rows — NEVER through normalizeInputDraft, which toasts on a refused draft and
+   this runs per render. Unanswered days alone are "Answer…" and the "OIL?":
    this affordance only ever REVISES. */
 export function oilAnswered(row: any): boolean {
   if (!row || !oilAsks(row.type) || oilSilent(row)) return false
@@ -1602,7 +1628,9 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
        timed input now: r.allday/s/e/half just above ARE its one window,
        exactly like a leave input, and `sans` here is normalised to flags
        only — which events are offered, never a shape of its own. */
-    const flags = sansFlags(draft.sans)
+    /* …and of a SANS offer alone, as a title and a "To" are of their kinds: the window hands over what is saved for a part its
+       kind has no box for */
+    const flags = isSansAvail(draft.type) ? sansFlags(draft.sans) : {}
     if (Object.keys(flags).length) r.sans = flags; else delete r.sans
     /* the draft's file list REPLACES the record's reference pair — an edit
        that touched nothing else re-applies the same list (draftOf seeded it
@@ -2718,7 +2746,8 @@ export function clearEditHistory(mode: ClearMode, a: string, b?: string, dry?: b
    at afterwards, just under a different name. */
 /* THE FIELDS OF AN INPUT AS A WINDOW WEIGHS THEM (the plan §3.7): what "a field" is when the record is changed behind
    an open window. The hours are ONE field — all day, a half, a start and an end are set together by one control, and
-   a clash on two of the four would be nonsense to read. */
+   a clash on two of the four would be nonsense to read. (The Undo's note names the same parts in the window's own labels:
+   ui/undofollow.ts PARTS — a part added or renamed is changed in both.) */
 export const WIN_FIELDS: { k: string; label: string; keys: string[] }[] = [
   { k: 'person', label: 'person', keys: ['person'] }, { k: 'type', label: 'kind', keys: ['type'] },
   { k: 'title', label: 'title', keys: ['title'] },

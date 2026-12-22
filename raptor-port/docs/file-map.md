@@ -5,7 +5,7 @@
 20 Dec 26, chat 486 — [C389-MSQ-FAULTS]. In `src/leavewar/sync.ts`, `oilOpenOn` lists the squadron’s unanswered
 inputs: the OIL list, its count, the hold before a sign-off and the put-back note all read it. Who may answer one is
 `src/state/perms.ts` (`mayAnswerOil`), asked by the filer's own bell and by "Yes to all" (22 Dec 26, chat 515).
-New tests of chat 515, the window and its answers (`src/ui/`): `msq-input-window-people`, `msq-input-window-people-stored` (after a reload), `msq-oil-list-question-people`, `follow-people.test.ts` (who an input's window is for); `msq-oil-answer-open-days` (D4356); `oildaywords.test.ts`, `msq-oil-days-named` (D4357); `msq-input-window-undo`, `undofollow.test.tsx` and `src/undo/restore-mark.test.ts` (D4359). Others: `src/ui/msq-oil-list-fact.test.tsx` (that list, A1), `oil-list-picks.test.tsx` (a pick keeps its days; a
+New tests of chat 515, the window and its answers (`src/ui/`): `msq-input-window-people`, `msq-input-window-people-stored` (after a reload), `msq-oil-list-question-people`, `follow-people.test.ts` (who an input's window is for); `msq-oil-answer-open-days` (D4356); `oildaywords.test.ts`, `msq-oil-days-named` (D4357); `msq-input-window-undo`, `undofollow.test.tsx` and `src/undo/restore-mark.test.ts` (D4359); `msq-input-hidden-parts` (a part the form does not draw is worth what is saved), `msq-input-picked-dates-title` (dates picked are always in sight), `msq-input-member-who-for` (a member's window on the schedule), `msq-oil-answer-stays-with-people` (an OIL answer belongs to the people and answers it was asked over), `msq-oil-lines-follow-draft` (the window's OIL lines). Others: `src/ui/msq-oil-list-fact.test.tsx` (that list, A1), `oil-list-picks.test.tsx` (a pick keeps its days; a
 signed answer is Yes or No), `oil-list-holiday-gone.test.tsx`, `peek-sans-key.test.ts` (the next-week preview's SANS by day);
 `src/leavewar/msq-holiday-lines.test.ts` and `msq-holiday-line-moves.test.ts` (each day of a holiday on one bell line);
 in `src/ui/`, whom a save leaves and what its answers become: `msq-oil-people-added`, `-doors`, `-heading`, `-replaced`,
@@ -998,7 +998,7 @@ removed); `src/engine/overlay.ts` gains `asIssuedOrder` and `issuedRowOf`, and t
 itself as well as its mark; `src/engine/slots.ts acceptInput` (the issued order); `src/engine/publish.ts` (the people
 step gives a swapped-out man's seat back as its own change); `src/engine/oilev.ts` (the membership-only pass for a
 Personal input's ALL AVAIL, back); `src/state/inputstamp.ts` gains `stampWho`; `src/state/person-delete.ts` (who filed
-an input passes on with a deleted filer); `src/ui/inputedit.tsx` gains `ownPartSave`, `oilSignDay`, `oilSignNote`, and
+an input passes on with a deleted filer); `src/ui/inputedit.tsx` gains `ownPartSave`, `oilSignDay`, `oilSignWords`, and
 `reassignInput` passes "By" on; `src/ui/reqdoor.ts rowPut` (the Personal refusal withdrawn); `src/ui/InputCard.tsx`
 (the "OIL?" tag — the `oil` prop), `src/ui/InputsCal.tsx` and `src/ui/InputsPage.tsx` (the tag on both cards; the
 desktop row's "OIL?" button for an input of several); styles `scheduler/25-inputs-calendar.css` (`.icard .oiltag`) and

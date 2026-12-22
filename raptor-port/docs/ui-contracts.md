@@ -7257,9 +7257,20 @@ to be revisable only by nudging the input's times; he chose a revise button
 over dedicated undo/redo, the global undo stack covering immediate regret).
 Where a decision EXISTS to change — `inputedit.tsx:oilAnswered(row)`: an
 ask-set, non-dormant row with at least one applicable day answered (a 0
-counts; unanswered-only stays the bell's business) — two surfaces draw it,
-both re-opening the same OilConfirm over EVERY applicable day with the
-standing answers pre-loaded. **Every save MERGES (22 Dec 26):** a given answer is written over those that stand
+counts) — two surfaces draw it, the input's window ("Change…") and the desktop
+List ("OIL"), re-opening the same OilConfirm over EVERY applicable day with the
+standing answers pre-loaded. A day nobody has answered has a door of its own
+beside it (his D4356): the window's "Answer…" and the List's "OIL?" ask those
+days alone. The List draws one of the two a row at most — "OIL?" while any day
+is unanswered, "OIL" once every day has an answer, and for an input of several
+people never "OIL": its answer is changed in its window. **A question is about
+the people and the answers it was asked over** (22 Dec 26; `inputedit.tsx
+oilSaid`): either changed behind it, nothing is written — the window's
+question closes, the List's asks again where its row still would, else says
+"That input changed while the question was open — nothing was saved"
+(`ui/msq-oil-answer-stays-with-people.test.tsx`; the day's own list the same:
+a pick keeps its people as it keeps its days, `ui/oilday.ts pickOn`, and a held
+sign-off signs nothing where no answer was written). **Every save MERGES (22 Dec 26):** a given answer is written over those that stand
 (`inputedit.tsx mergeOil`), so a day the question did not ask keeps what it says, and one the input no longer covers
 stays on the record (D731). "Answer…" and the List's "OIL?" ask only the days still unanswered, and the sheet's sentence
 names those days (his D4357 — `ui/oildaywords.ts`; every day asked: the whole count of days the input covers). The answer that stands, given again, is no change: nothing written,
@@ -7278,8 +7289,11 @@ written at the amount shown. "Only some days…" starts from the answers that st
   `reviseOil` opens the sheet off the SAVED row's own fields and its Save
   rewrites `row.oil` alone inside one `writeInputsBatch` — no field edit
   rides along; the toast says 'OIL decision updated'.
-Visibility reads the raw row, never `normalizeInputDraft` (which toasts —
-this runs per render). Pinned in `ui/oilconfirm.test.tsx` §the revise
+Visibility reads a raw row, never `normalizeInputDraft` (which toasts —
+this runs per render): the List the saved one; the window the one its Save
+would leave (`inputedit.tsx oilAfter`, 22 Dec 26), for its "Not answered yet"
+line, its summary and both buttons alike, so none of them speaks of a day the
+draft no longer asks about (`ui/msq-oil-lines-follow-draft.test.tsx`). Pinned in `ui/oilconfirm.test.tsx` §the revise
 button.
 
 **The bell's OIL trigger** (owner, 28 Aug 26 — "it will notify the
@@ -12286,7 +12300,7 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
     he did not file is headed with his name alone. *(Since the one-rule build, 12 Oct 26 — D762: there is no "man's
     own answer" inside an input of several, so that last heading is never drawn; the heading's words are the
     window's title (`ui/inputedit.tsx inputWho`) — the first NAMED person A to Z and "+N", never "ALL AVAIL +1".)*
-  - **An OIL day in another year says its year (A5).** `inputedit.tsx oilDayLabel` — "9 Jan 2027" — is the one label of
+  - **An OIL day in another year says its year (A5).** `inputedit.tsx oilDayLabel` — "9 Jan 27" (two digits, D1096) — is the one label of
     one day in the window's "Not answered yet: …" line, the question's heading and the "OIL?" note; several days are said by `ui/oildaywords.ts` (his D4357: "16 and 17 Jul", "17 to 19 Jul", "5 of 6 non-working days").
   - **Taking a request off names it (D731 (5)).** "Ranger's Sports day taken off the programme"; where its row stood on
     another day, "…taken off Tuesday's programme"; where it was filed under Unavailable, "…taken out of Unavailable"
@@ -12527,12 +12541,17 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
   as a new object by a refusal or an Undo is followed without losing what he typed in the parts it did not change; another input
   asked for over unsaved changes is asked about in the window. **His OWN Undo or Redo is different (his D4359, 22 Dec 26): nothing is asked and
   no box is drawn. Every part it changed, in the window on Inputs or as the schedule's pop-up, shows what it went back to, typed over or not;
-  the rest stays; start and end dates go as one part.** How it is known: `undo/timeline.ts restoreMark`, read by `ui/undofollow.ts useUndoMark`;
+  the rest stays, a man he has picked beside the people it put back among it; start and end dates go as one part.** **A part the form does not draw is worth
+  what is SAVED** (`partDrawn`, `settled` in `ui/InputWindow.tsx` — Title, "To", "Goes to", Availability, Duration): it is the record's from the press or the
+  Undo that takes its box away, never blanked, never kept for later, and where his own Undo takes it with something of his in it the note names it. An upchit has
+  no Duration and is saved all day. **Dates never hide:** where no calendar is drawn (the schedule's pop-up, one man's SANS offer) the window's title says the
+  dates its Save would write. **A member's window says who it is for on the schedule too:** the people picker stays with him once he has changed them. How it is known: `undo/timeline.ts restoreMark`, read by `ui/undofollow.ts useUndoMark`;
   any other change (a bar dragged, another tab) still brings the box. The Undo's note adds what of his was replaced ("Your change to Remarks was
   replaced.") and, where something in the window is his, who is back or off ("This input is for Hex again, not Cinder.") — the words are all in
   `ui/undofollow.ts`, a part named if the window showed it just before the press. **Who the window is for is one thing, its people list** (`ppl`):
   the lead, the picker, the questions and the save all read it, and `ui/peoplepick-model.ts followPeople` joins a change behind it with his own
-  picks. Tests: `ui/msq-input-window-people`, `ui/msq-input-window-undo`. *(Two corrections from the job's bug check, 8 Oct 26: who it is for is
+  picks. Tests: `ui/msq-input-window-people`, `ui/msq-input-window-undo`, `ui/msq-input-hidden-parts`, `ui/msq-input-picked-dates-title`,
+  `ui/msq-input-member-who-for`. *(Two corrections from the job's bug check, 8 Oct 26: who it is for is
   unsaved work too — a person picked or un-picked, compared as a set against the people it opened with, asks the same
   question (it used to be thrown away without a word); and while it asks, the window follows only the record it is
   SHOWING — it used to take the other input for its own record changed behind it, say "Changed while this window was

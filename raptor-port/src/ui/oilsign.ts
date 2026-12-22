@@ -120,15 +120,16 @@ export function holdLater(hold: SignHold, iso: string, unit: string): void {
   HOOKS.reflow()      // the box is drawn by the schedule's own builders: it reads the name on their next draw
 }
 
-/** SAVE, with a sign-off held: THE ANSWERS FIRST, THEN THE NAME (D2294). KEEP THIS ORDER: the name is then signed OVER the
+/** SAVE, with a sign-off held (Save is there only while an answer is picked): THE ANSWERS FIRST, THEN THE NAME (D2294). KEEP THIS ORDER: the name is then signed OVER the
  *  answers its signer gave, so if one of them is changed later this name falls with the rest (his D2869); written the
  *  other way round, the signer's own answers would read as "open when he signed" and a later change would leave his name.
  *  Undo takes two steps, the name's first (the agent's reading, told to him: the answer is a change to the inputs, the
  *  name a change to the schedule's own record). What this Save leaves
- *  unpicked is left as Later leaves it: the next press asks the rest (his D2800). False where the answers were refused:
- *  nothing is signed, and the list stays up. */
+ *  unpicked is left as Later leaves it: the next press asks the rest (his D2800). False where the answers were refused, OR
+ *  WHERE NONE WAS WRITTEN — the input answered, taken away or for other people since they were picked (22 Dec 26): the name
+ *  was to be signed over his answers, so nothing is signed, and the list stays up to be answered or left for Later. */
 export function holdSave(hold: SignHold, iso: string, unit: string, picks: Readonly<Record<string, OilPicked | undefined>>): boolean {
-  if (saveOilDay(iso, iso, picks, unit) < 0) return false
+  if (saveOilDay(iso, iso, picks, unit) <= 0) return false
   if (holdStands(hold, iso, unit)) { writeSign(hold.di, hold.role, hold.who); HOOKS.reflow() }
   return true
 }

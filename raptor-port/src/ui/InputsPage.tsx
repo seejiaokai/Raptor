@@ -39,7 +39,7 @@ import { InputsCal } from './InputsCal'
 import { SansCal } from './SansCal'
 /* the draft shape, the OIL question and the new input's seed are the input window's own — see ui/inputedit.tsx */
 import {
-  fmtDay, fmtDMY, unfmt, typeOptions, draftOf, saveBatch, oilGate, mergeOil, oilStands, oilAnswered, oilUnansweredWords, oilSignDay, oilSignWords, inputWho,
+  fmtDay, fmtDMY, unfmt, typeOptions, draftOf, saveBatch, oilGate, mergeOil, oilSaid, oilStands, oilAnswered, oilUnansweredWords, oilSignDay, oilSignWords, inputWho,
   rosterOptions as people, archivedOptions, inputTone, newInputSeed,
 } from './inputedit'
 import { docHas, rowDocIds } from '../state/docs'
@@ -486,6 +486,9 @@ export function InputsPage() {
      the upchit's summary, the medical clash, OIL) was the window's own body already, so nothing is asked differently. */
   const openInput = (r: any) => { setInpEdit(r); notify() }
 
+  /* WHAT A ROW'S OIL BUTTON WOULD ASK, for this reader ('' — it has none): `open`, the days nobody has answered, of an input
+     of one person or of several; `all`, to change the answer of one person's (D777, D762) */
+  const oilTag = (r: any): '' | 'open' | 'all' => (oilSignDay(r) ? 'open' : !several(r) && mayEditInput(r) && oilAnswered(r) ? 'all' : '')
   /* REVISE A RECORDED OIL ANSWER from the row itself (owner, 29 Aug 26 — a
      mistaken "No OIL" used to be revisable only by nudging the input's
      times). No field edit rides along: the sheet re-opens over every
@@ -496,17 +499,14 @@ export function InputsPage() {
      `open` — "OIL?", the sign of a question nobody answered: it asks the days
      still unanswered and leaves the others as they stand (chat 507's row 8,
      D762); "OIL" is the revise, over the whole input. */
-  /* WHAT A ROW'S OIL BUTTON WOULD ASK, for this reader ('' — it has none): `open`, the days nobody has answered, of an input
-     of one person or of several; `all`, to change the answer of one person's (D777, D762) */
-  const oilTag = (r: any): '' | 'open' | 'all' => (oilSignDay(r) ? 'open' : !several(r) && mayEditInput(r) && oilAnswered(r) ? 'all' : '')
   const reviseOil = (r: any, open = false) => {
-    const asked = idsOf(r).map(String)
-    const g = oilGate(draftOf(r), r, idsOf(r).map(String), open ? { days: 'open' } : { force: true })
+    const asked = idsOf(r).map(String), stood = oilSaid(r)
+    const g = oilGate(draftOf(r), r, asked, open ? { days: 'open' } : { force: true })
     if (g.kind !== 'ask') return
     setOilConf({
       ...g,
-      /* another question for other people or other days, never this one with its choice still made in it */
-      key: [r.iid, ...asked, ...g.plan.map(p => p.iso)].join(' '),
+      /* another question for other people, other days or other answers, never this one with its choice still made in it */
+      key: [r.iid, ...asked, ...g.plan.map(p => p.iso), stood].join(' '),
       /* headed for EVERYONE the one answer is written for (D762) — the words of the input's own window ("Ace +1"),
          as every other door of the question says it (ui/inputedit.tsx inputWho); the row's "OIL?" button for an
          input of several is new with D777, and headed it with the one man the record leads with (the second
@@ -519,12 +519,14 @@ export function InputsPage() {
            the old one, "OIL decision updated" said and nothing saved (22 Dec 26) */
         const live = INPUTS.indexOf(r) >= 0 ? r : r.iid != null && INPUTS.find((x: any) => x.iid === r.iid)
         if (!live) { HOOKS.toast('That input is no longer there — nothing was saved', 'warn'); return }
-        /* …AND FOR THE PEOPLE IT WAS ASKED ABOUT (D762, D783; 22 Dec 26): a hand-over undone behind it left the answer for Cinder
-           to be written over Hex's own. Nothing is written, and it is put again for whoever the input is for now — where
-           this reader may still answer and its row would still ask */
-        if (!samePeople(idsOf(live), asked)) {
+        /* …AND FOR THE PEOPLE AND THE ANSWERS IT WAS ASKED OVER (D762, D783, D4356; 22 Dec 26): a hand-over undone behind it left
+           the answer for Cinder to be written over Hex's own, and "OIL?" for the unanswered days wrote over an answer that
+           had come back. Nothing is written, and it is put again for the input as it is now — where this reader may still
+           answer and its row would still ask; where not, he is told */
+        if (!samePeople(idsOf(live), asked) || oilSaid(live) !== stood) {
           const tag = oilTag(live)
           if (tag === 'open' || (tag && !open)) reviseOil(live, tag === 'open')
+          else HOOKS.toast('That input changed while the question was open — nothing was saved', 'warn')
           return
         }
         if (oilStands(live, dec)) return               // the answer that stands, given again
@@ -1047,8 +1049,9 @@ export function InputsPage() {
                         deleted — a shared input's for everyone, asked first (the plan §3.13). What stays here is what
                         acts on the record WITHOUT opening it: the paperclip above, and the OIL chips of an input of
                         ONE person its reader may change. An input of several has ONE answer for everyone in it (owner
-                        D762, 11 Oct 26 — "whoever filed it, or an admin, gives it"), given in its window beside the
-                        names it is given for; no chip here, and no man in it has an answer of his own. */}
+                        D762, 11 Oct 26 — "whoever filed it, or an admin, gives it"), changed in its window beside the
+                        names it is given for; no man in it has an answer of his own, and here it has the "OIL?" button
+                        alone, while a day of it is unanswered (D777, below). */}
                     {/* ONE OIL BUTTON A ROW AT MOST (owner D4356, 22 Dec 26 — "1A with 1 button"; `oilTag`, above, says which, and
                         for whom). "OIL": revise a recorded answer in place (owner, 29 Aug 26), once every day has one */}
                     {tag === 'all' && <button type="button" className="roil" data-oilrev={inx} title="Change the OIL decision" aria-label="Change the OIL decision"

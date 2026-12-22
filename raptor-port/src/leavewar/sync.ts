@@ -1501,9 +1501,9 @@ export function oilPendingFor(personId: string | null | undefined): { iid: strin
 /* ---- [OIL-ASK-NOTIFY] THE ONE LIST, AND THE HOLIDAY'S NOTICE (owner D780, D781, D782, D783 — 12 Oct 26; the plan
    docs/superpowers/plans/2026-10-12-oil-ask-notify-plan.md §3.2, §3.3) ---------------------------------------------- */
 
-/** One input of the one list: its id, its days IN THE RUN that nobody has answered for, what its own hours earn on a
+/** One input of the one list: its id, the people its one answer is for, its days IN THE RUN that nobody has answered for, what its own hours earn on a
  *  day (the amount the single question offers — one standing for every day of an input), and its last day. */
-export interface OilOpen { iid: string; days: string[]; amt: 0.5 | 1; last: string }
+export interface OilOpen { iid: string; who: string[]; days: string[]; amt: 0.5 | 1; last: string }
 /** EVERY INPUT THAT NEEDS AN OIL ANSWER ON A RUN OF DATES (owner D782: "every input of that day that needs an answer").
  *  Read live, never stored: a duty-and-commitments input, on the programme, with a day in `from`..`to` that asks the
  *  question and has no answer — an explicit 0 IS an answer. One line an input, however many people are in it (D762:
@@ -1534,7 +1534,7 @@ export function oilOpenOn(from: string, to?: string | null, unit?: string | null
     if (!days.length) continue
     const start = labelToISO(row.date, row.yr) ?? days[0]!
     const end = row.endDate ? labelToISO(row.endDate, row.yr) ?? start : start
-    out.push({ iid: String(row.iid), days, amt: plan[0]!.amt, last: end < start ? start : end })
+    out.push({ iid: String(row.iid), who: idsOf(row).map(String), days, amt: plan[0]!.amt, last: end < start ? start : end })
   }
   return out
 }
