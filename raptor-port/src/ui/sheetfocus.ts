@@ -181,6 +181,8 @@ interface EscMore {
   shown?: () => boolean
   /** a window that blocks the page under it (the Leave War's sheets): it takes a layer among the floating ones (layerOf) */
   blocks?: boolean
+  /** a small thing drawn on a page itself, on a layer under every window: it takes one of theirs where it opened over one (layerOf) */
+  pops?: boolean
   /** are these keys its own? Left out: inside its box, or on what it hangs from */
   keysIn?: (at: HTMLElement) => boolean
 }
@@ -275,14 +277,15 @@ export const keysInWinNewerThan = (at: number): boolean => {
   const k = document.activeElement
   return !!k && escs.some(x => !!x.late && x.at > at && !!x.box()?.contains(k))
 }
-/** THE LAYER THE EYE SEES IT ON (row 14): the floating windows (by name) and the windows that block the page (by place), each over
-    the one before it, from 410 - under the input calendar's 420. Null while no floating window stands over a blocking one: the
-    stylesheets' own two layers and the sheet's `raised` say it then. */
+/** THE LAYER THE EYE SEES IT ON (row 14): the floating windows (by name), the windows that block the page and what is drawn on a page
+    itself (by place), each over the one before it, from 410 - under the input calendar's 420. Null while the stylesheets' own layers
+    and the sheet's `raised` say it already: no floating window over a blocking one, and nothing small opened over something older. */
 export function layerOf(who: string | number): number | null {
-  const up = escs.filter(x => (x.late || x.blocks) && seen(x))
+  const all = escs.filter(x => !!seen(x))
+  const up = all.filter(x => x.late || x.blocks || x.pops)
   const under = up.findIndex(x => x.blocks)
-  if (under < 0 || !up.some((x, i) => i > under && x.late)) return null
-  const i = up.findIndex(x => (typeof who === 'string' ? x.id === who : !!x.blocks && x.at === who))
+  if (!(under >= 0 && up.some((x, i) => i > under && x.late)) && !all.some((x, i) => i > 0 && x.pops)) return null
+  const i = up.findIndex(x => (typeof who === 'string' ? x.id === who : (!!x.blocks || !!x.pops) && x.at === who))
   return i < 0 ? null : Math.min(419, 410 + i)
 }
 /** The window named `id`, opened again or pressed, answers the next Escape first: "Escape closes what opened last" read as the one he

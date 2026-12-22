@@ -13,6 +13,7 @@
    - DELETE of a grade people hold asks first, naming how many; they become "No grade" from today, the 1 Jans before keep
      what it added (reading 11), and Undo brings it back (`deleteGrade`). One nobody holds goes at once.
    Every change is one command the top bar's Undo takes back (`lw.grades`). */
+import { lwEscCloses } from './lwescape'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { addGrade, deleteGrade, gradeDaysNow, gradeHolders, gradeNameProblem, liveGrades, moveGrade, renameGrade, setGradeDays } from '../state/store'
 import { ErrWords, FigBox } from './BalancesPage'
@@ -91,18 +92,17 @@ export function GradesSheet({ anchor, onClose }: { anchor: HTMLElement | null; o
   }, [phone])
 
   /* ESCAPE IN A BOX PUTS ITS OLD VALUE BACK FIRST, and only the next closes the window (the design guide §3: Escape closes
-     what opened last). Heard before the window's own Escape (Sheet.tsx, on the document's capture), at the window's. */
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      const a = document.activeElement
-      if (!(a instanceof HTMLInputElement) || !panel()?.contains(a)) return
-      if (a.dataset.dirty) { e.stopPropagation(); e.preventDefault(); a.dispatchEvent(new Event('lw-revert')); return }
-      if (a.closest('.gw-draft')) { e.stopPropagation(); e.preventDefault(); setDraft(null); addBtn.current?.focus() }
-    }
-    window.addEventListener('keydown', esc, true)
-    return () => window.removeEventListener('keydown', esc, true)
-  }, [])
+     what opened last). Asked by the window's own Escape (Sheet.tsx). A new grade's row is put
+     away the same, in a place of its own in the list: it opened last. */
+  const putBack = () => {
+    const a = document.activeElement
+    if (!(a instanceof HTMLInputElement) || !panel()?.contains(a)) return false
+    if (!a.dataset.dirty) return false
+    a.dispatchEvent(new Event('lw-revert'))
+    return true
+  }
+  const drafting = !!draft
+  useLayoutEffect(() => (drafting ? lwEscCloses(() => document.querySelector<HTMLElement>('[data-testid="grade-draft"]'), () => { setDraft(null); addBtn.current?.focus() }) : undefined), [drafting])
 
   /* after a move by the keys, the keyboard stays on the grip it moved */
   useEffect(() => {
@@ -194,7 +194,7 @@ export function GradesSheet({ anchor, onClose }: { anchor: HTMLElement | null; o
   }
 
   return (
-    <Sheet testid="grades-sheet" label="Grades" onClose={onClose} modal={false}>
+    <Sheet testid="grades-sheet" label="Grades" onClose={onClose} modal={false} onEscape={putBack}>
       <div className="bidsheet-hd gw-hd">
         <b>Grades</b>
         <SheetX testid="grades-close" label="Close Grades" />

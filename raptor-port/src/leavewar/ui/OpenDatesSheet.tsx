@@ -19,7 +19,8 @@
 //
 // Every write is the store's (`openDates`, `closeDates`, `setStretch` — admin only, re-checked there).
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lwEscCloses } from './lwescape'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import {
   memberToday, monthSpan, monthState, openFrom, periodMonths, stretchDays, stretchLabel, type OpenStretch,
 } from '../engine'
@@ -167,25 +168,9 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
     if (editing && say(setStretch(editing, draft.from, draft.to))) startEdit(null)
   }
   /* ESCAPE PEELS ONE LAYER (M1's walk, A-F2): with the calendar for exact days open, Escape closes the calendar only,
-     and the window stays. Listened on the WINDOW in its capture phase, so it runs before the Sheet's own Escape (on the
-     document) and can stop it; only while the Leave War is the page showing, as the Sheet's. */
-  const editingRef = useRef(editing)
-  useLayoutEffect(() => { editingRef.current = editing })
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || !editingRef.current) return
-      const pg = document.getElementById('page-leavewar')
-      if (pg && !pg.classList.contains('on')) return
-      /* the calendar's own month-and-year lists shut first (D1012): its listener takes this press (the re-walk, S20) */
-      if (document.querySelector('[data-testid="open-dates"] .dcal-title[aria-expanded="true"]')) return
-      e.stopPropagation()
-      startEditRef.current(null)
-    }
-    window.addEventListener('keydown', esc, true)
-    return () => window.removeEventListener('keydown', esc, true)
-  }, [])
-  const startEditRef = useRef(startEdit)
-  useLayoutEffect(() => { startEditRef.current = startEdit })
+     and the window stays: it stands in the app's one Escape list by itself, so opened again it is the newest. The calendar's own month-and-year lists shut first (D1012, ui/DateCal.tsx). */
+  const putAway = useEffectEvent(() => startEdit(null))
+  useLayoutEffect(() => (editing ? lwEscCloses(() => document.querySelector<HTMLElement>('[data-testid="open-dates"] .od-apply'), () => putAway()) : undefined), [editing])
   const closeExact = () => { if (editing && editing !== 'new' && say(closeDates(editing.from, editing.to))) startEdit(null) }
   const exactFoot = (forNew: boolean) => (
     <div className="od-apply">

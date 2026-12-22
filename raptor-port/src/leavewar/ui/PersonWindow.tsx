@@ -166,30 +166,27 @@ export function PersonWindow({ person, since, hasRow, onClose, onOil, onGo }: {
   }, [phone])
 
   /* THE KEYBOARD (the design guide §3): it opens with the keyboard on the window, so Tab walks it; Escape in a box he has
-     typed in puts the old figure back FIRST (the window's own Escape — Sheet.tsx, on the document's capture — is heard after
-     this one, on the window's), and the next Escape closes it; closing gives the keyboard back to what opened it */
+     typed in puts the old figure back FIRST (`putBack`, asked by Sheet.tsx), and the next Escape closes it; closing gives the keyboard back to what opened it */
   /* what had the keyboard as the window first drew — the first render's value is the one kept */
   const opener = useRef<HTMLElement | null>(typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) ?? document.body : null)
   useEffect(() => {
     const p = PANEL()
     if (p) { p.tabIndex = -1; p.focus({ preventScroll: true }) }
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      const a = document.activeElement
-      if (!(a instanceof HTMLInputElement) || !PANEL()?.contains(a) || !a.dataset.dirty) return
-      e.stopPropagation(); e.preventDefault()
-      a.dispatchEvent(new Event('lw-revert'))
-    }
-    window.addEventListener('keydown', esc, true)
     const back = opener.current
     return () => {
-      window.removeEventListener('keydown', esc, true)
       /* only where the keyboard was in the window, or nowhere — a tap on another name keeps the keyboard on that name */
       const at = document.activeElement
       const lost = !at || at === document.body || !at.isConnected || !!PANEL()?.contains(at)
       if (lost && back && back !== document.body && back.isConnected) back.focus({ preventScroll: true })
     }
   }, [])
+
+  const putBack = () => {
+    const a = document.activeElement
+    if (!(a instanceof HTMLInputElement) || !PANEL()?.contains(a) || !a.dataset.dirty) return false
+    a.dispatchEvent(new Event('lw-revert'))
+    return true
+  }
 
   const save = (kind: BalKind, part?: 'cf') => (n: number) => saveTypedFigure(pid, kind, n, part)
   const name = person.callsign
@@ -240,7 +237,7 @@ export function PersonWindow({ person, since, hasRow, onClose, onOil, onGo }: {
   const yearWords = (p: YearPick) => (p.ahead ? `${p.year} and ahead` : String(p.year))
 
   return (
-    <Sheet testid="person-window" label={`${name}'s leave`} onClose={onClose} modal={false}>
+    <Sheet testid="person-window" label={`${name}'s leave`} onClose={onClose} modal={false} onEscape={putBack}>
       <div className="bidsheet-hd">
         <span className="who" data-testid="pw-name">{name}</span>
         <SheetX testid="pw-close" label="Close" />

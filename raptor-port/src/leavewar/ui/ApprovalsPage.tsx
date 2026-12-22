@@ -20,6 +20,7 @@
    NEW (D1231's reading, 8.4): the moment he OPENED the tab is stored (state/apprseen.ts) and the previous one kept for the
    visit: a request placed since wears the cyan dot, and "New N" shows only those. The dots go when he leaves Approvals. */
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent as ButtonClick } from 'react'
+import { lwEscCloses } from './lwescape'
 import { decisionWords, emptyPeriodWords, useDecisionNote } from './apprnote'
 import { useListMotion } from './apprmotion'
 import { noteTop } from '../../ui/toast'
@@ -180,10 +181,9 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
       document.addEventListener('pointercancel', done, true)
       setTimeout(() => document.addEventListener('pointerdown', done, true), 0)
     }
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setPicking(false); pickBtn.current?.focus() } }
+    const offEsc = lwEscCloses(() => pickRef.current, () => { setPicking(false); pickBtn.current?.focus() }, pickBtn.current)
     document.addEventListener('pointerdown', down, true)
-    document.addEventListener('keydown', key)
-    return () => { document.removeEventListener('pointerdown', down, true); document.removeEventListener('keydown', key) }
+    return () => { document.removeEventListener('pointerdown', down, true); offEsc() }
   }, [picking])
   const [armed, setArmed] = useState<string | null>(null)
   /* ANOTHER PERIOD STARTS THE PICK AFRESH (the D1444 read's F2): the rows already start afresh with the period (D1421), but the

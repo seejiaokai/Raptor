@@ -28,6 +28,7 @@
 // Each save is ONE command (state/flyplan.ts setFlyDays / setFlyRun / dropFlyRun, reached through sync.ts) — one Undo
 // step. A save the app refuses says why in the strip and keeps the box with what was typed.
 
+import { lwEscCloses } from './lwescape'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { dropFlyRun, flyAnswer, getFlyPlan, setFlyDays, setFlyRun, usePlanVersion, type FlySave } from '../sync'
 import { dayLabel } from './dates'
@@ -191,20 +192,14 @@ export function FlyEditor({ at, dates, onMove, onClose }: {
       if (at.touch && t?.closest('#undoBtn:enabled, #redoBtn:enabled')) { live.current.close(); return }
       live.current.finish()
     }
-    /* Esc leaves the cell as it was — and is swallowed, so it does not also close something behind the box */
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      const pg = document.getElementById('page-leavewar')
-      if (pg && !pg.classList.contains('on')) return
-      e.stopPropagation()
-      live.current.close()
-    }
+    /* Esc leaves the cell as it was, in its turn: the app's one Escape list (lwescape.ts), so never under a newer window, never while
+       the Leave War is off screen, and the press goes no further */
+    const offEsc = lwEscCloses(() => document.querySelector<HTMLElement>('.flyedit, .flypad'), () => live.current.close())
     /* a pinch or Ctrl+scroll begins (Matrix.tsx): the box is left as a press outside it leaves it — the figure kept */
     const onZoom = () => live.current.finish()
     document.addEventListener('pointerdown', onDown, true)
-    window.addEventListener('keydown', onKey, true)
     window.addEventListener('lw-zoomstart', onZoom)
-    return () => { document.removeEventListener('pointerdown', onDown, true); window.removeEventListener('keydown', onKey, true); window.removeEventListener('lw-zoomstart', onZoom) }
+    return () => { document.removeEventListener('pointerdown', onDown, true); offEsc(); window.removeEventListener('lw-zoomstart', onZoom) }
   }, [at.touch])
 
   const onKeyDown = (e: React.KeyboardEvent) => {

@@ -1,3 +1,4 @@
+import { lwPopCloses } from './lwescape'
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefCallback, type TouchEvent } from 'react'
 import { dayLabel, shortDate, shortSpan } from './dates'
 import { isCommitCode, isLeaveCode, isSickCode, touchesAM, touchesPM, winsOf, type Contrib, type DayView } from '../engine/dayview'
@@ -1999,22 +2000,15 @@ export function Matrix() {
       if (t.closest(`[data-testid="${evPeek.tid}"]`)) return   // its own cell: the click that follows toggles it
       setEvPeek(null)
     }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      const pg = document.getElementById('page-leavewar')
-      if (pg && !pg.classList.contains('on')) return
-      e.stopPropagation()
-      dropEvPeek()
-    }
+    const offEsc = lwPopCloses(() => document.querySelector<HTMLElement>('.evpeek'), dropEvPeek)
     window.addEventListener('scroll', close, true)
     window.addEventListener('resize', close)
     document.addEventListener('pointerdown', onDown, true)
-    window.addEventListener('keydown', onKey, true)
     return () => {
       window.removeEventListener('scroll', close, true)
       window.removeEventListener('resize', close)
       document.removeEventListener('pointerdown', onDown, true)
-      window.removeEventListener('keydown', onKey, true)
+      offEsc()
     }
   }, [evPeek, dropEvPeek])
   /* …and it never outlives what it was opened for: a sheet opening over the grid, either move mode starting. */
@@ -2034,25 +2028,15 @@ export function Matrix() {
       const t = e.target as HTMLElement | null
       if (t && !t.closest('.qualpop') && !t.closest('.lw-chip')) setQualPop(null)
     }
-    /* Escape peels the popover first, before any sheet's own Escape (Sheet.tsx
-       listens on `document`; the window capture runs ahead of it). */
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      // Kept-mounted guard (as Sheet.tsx): act only while Leave War is showing.
-      const pg = document.getElementById('page-leavewar')
-      if (pg && !pg.classList.contains('on')) return
-      e.stopPropagation()
-      setQualPop(null)
-    }
+    const offEsc = lwPopCloses(() => document.querySelector<HTMLElement>('.qualpop'), close)
     window.addEventListener('scroll', close, true)
     window.addEventListener('resize', close)
     document.addEventListener('pointerdown', onDown, true)
-    window.addEventListener('keydown', onKey, true)
     return () => {
       window.removeEventListener('scroll', close, true)
       window.removeEventListener('resize', close)
       document.removeEventListener('pointerdown', onDown, true)
-      window.removeEventListener('keydown', onKey, true)
+      offEsc()
     }
   }, [qualPop])
 

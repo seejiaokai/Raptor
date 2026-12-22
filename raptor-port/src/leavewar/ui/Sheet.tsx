@@ -533,6 +533,7 @@ export function Sheet({
   goesAt,
   closeOnSignOut,
   closeMayStay = false,
+  onEscape,
   children,
 }: {
   testid: string
@@ -585,6 +586,9 @@ export function Sheet({
   goesAt?: 'restore'
   /** A bid may still have words and files to save before the session ends. */
   closeOnSignOut?: boolean
+  /** ESCAPE HAS SOMETHING OF ITS OWN TO DO FIRST: put back a figure he typed, put away a part he opened. True: it did, and the window
+   *  stays. Asked only when this window is the one that answers (ui/sheetfocus.ts), so never under a newer one or a question. */
+  onEscape?: () => boolean
   children: ReactNode
 }) {
   // A drag that scrolled the grid ends in a trailing click on the scrim
@@ -692,7 +696,9 @@ export function Sheet({
      the ✕ does (his D3413 140 A), the card from the ✕ — where it hangs at a key that presses no control is not in his words
      (READING D1628; told to him on card 154 part 1) — and leaves no box first: Escape abandons (the first check's F1). */
   const [turn] = useState(nextTurn)
-  useLayoutEffect(() => lwEscCloses(() => panelRef.current, () => leaveRef.current('esc', null), null, {
+  const firstRef = useRef(onEscape)
+  useLayoutEffect(() => { firstRef.current = onEscape })
+  useLayoutEffect(() => lwEscCloses(() => panelRef.current, () => { if (!firstRef.current?.()) leaveRef.current('esc', null) }, null, {
     at: turn, blocks: modal,
     waits: e => questionStands() || !!(e?.target as Element | null)?.closest?.('.sheet-part'),
   }), [panelRef, turn, modal])

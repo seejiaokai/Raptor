@@ -3,6 +3,7 @@
 // yet (My leave, Ledger, Rules, Roster) and no "closes in N days", which
 // the engine does not model. See CLAUDE-facing restyle brief for why.
 
+import { lwPopCloses } from './lwescape'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { boxText, evaluatePeriod, kindOf, memberToday, openFrom, stretchLabel } from '../engine'
 import { CODE_GLOSSARY } from '../engine/codes'
@@ -442,26 +443,11 @@ export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen
   /* ESCAPE CLOSES BOTH POP-OUTS (bug sweep, 28 Aug 26). These two hang off
      their chip over a full-page scrim, so a pointer always had a way out — but
      a keyboard had none, and every sibling surface in the app closes on Escape.
-     One handler for the pair: the Legend is the upper layer when both are
-     somehow open, so it peels first, exactly the way the input editor peels its
-     own sheets. `Sheet` carries the same rule for the panels it wraps; these
-     two use a different overlay, which is why it is restated here. */
-  useEffect(() => {
-    if (!legOpen && !listOpen) return
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      /* Same kept-mounted guard as Sheet.tsx (bug-hunt fix, 1 Sep 26): the
-         legend/list overlay left open behind a tab switch must not swallow
-         Escape on a Raptor page nor close itself unseen. */
-      const pg = document.getElementById('page-leavewar')
-      if (pg && !pg.classList.contains('on')) return
-      e.stopPropagation()
-      if (legOpen) setLegOpen(false)
-      else setListOpen(false)
-    }
-    document.addEventListener('keydown', esc, true)
-    return () => document.removeEventListener('keydown', esc, true)
-  }, [legOpen, listOpen])
+     Each stands in the app's one Escape list (lwescape.ts), and is drawn over what he had up when it opened. */
+  const legBox = useRef<HTMLDivElement>(null)
+  const listBox = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => (legOpen ? lwPopCloses(() => legBox.current, () => setLegOpen(false), legRef.current) : undefined), [legOpen])
+  useLayoutEffect(() => (showList ? lwPopCloses(() => listBox.current, () => setListOpen(false), chipRef.current) : undefined), [showList])
   useLayoutEffect(() => {
     if (!legOpen) { setLegAt(null); return }
     const r = legRef.current?.getBoundingClientRect()
@@ -540,6 +526,7 @@ export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen
           <div className="umscrim" data-testid="undermanned-scrim" role="presentation" onClick={() => setListOpen(false)} />
           {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the Leave War's own stacking order, with its own backdrop and focus rules; this list hangs off its chip over the app's own scrim, layered on purpose */}
           <div role="dialog"
+            ref={listBox}
             className="umlist"
             data-testid="undermanned-list"
             aria-label="Under-manned days"
@@ -588,6 +575,7 @@ export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen
           <div className="umscrim" data-testid="legend-scrim" role="presentation" onClick={() => setLegOpen(false)} />
           {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the Leave War's own stacking order, with its own backdrop and focus rules; the Legend hangs off its button over the app's own scrim, layered on purpose */}
           <div role="dialog"
+            ref={legBox}
             className="leglist"
             data-testid="legend"
             aria-label="What the colours and marks mean"

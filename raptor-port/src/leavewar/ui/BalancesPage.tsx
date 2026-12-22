@@ -20,6 +20,7 @@
 
    SPEED (docs/performance.md Part 1, §E): a row is memoised on its own figures (a signature string), so typing in one box
    repaints one box, and a save repaints the rows whose figures moved. The grid stays mounted and untouched behind it. */
+import { lwPopCloses } from './lwescape'
 import { memo, useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { HOOKS } from '../../engine/hooks'
@@ -227,7 +228,7 @@ export function FigBox({ value, sm, label, testid, save, plus, cls, fit, blank }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, as the box leaves the screen: what it saves comes from the refs set as he types (held, typed), never from this render's figures
   }, [])
   /* Escape inside a window (the Grades window — a Sheet, whose Escape closes it) puts the old figure back FIRST: the window
-     asks for it with `lw-revert` before its own Escape is heard (GradesSheet.tsx), so Escape closes what opened last */
+     asks for it with `lw-revert` before it closes (Sheet.tsx `onEscape`), so Escape closes what opened last */
   const boxRef = useRef<HTMLInputElement | null>(null)
   useEffect(() => {
     const el = boxRef.current
@@ -448,6 +449,8 @@ function GradePick({ pid, anchor, phone, onClose }: { pid: string; anchor: HTMLE
   const r = anchor.getBoundingClientRect()
   /* a press outside closes the list — read through an Effect Event, so the listener is not set up again for a new onClose */
   const closeOutside = useEffectEvent(() => onClose(false))
+  const escape = useEffectEvent(() => onClose(true))
+  useLayoutEffect(() => lwPopCloses(() => ref.current, () => escape(), anchor), [anchor])
   useEffect(() => {
     const items = () => [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])]
     ;(items().find(b => b.getAttribute('aria-checked') === 'true') ?? items()[0])?.focus()
@@ -462,8 +465,7 @@ function GradePick({ pid, anchor, phone, onClose }: { pid: string; anchor: HTMLE
   const key = (e: ReactKeyboardEvent) => {
     const items = [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])]
     const i = items.indexOf(document.activeElement as HTMLElement)
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(true) }
-    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
       items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus()
     } else if (e.key === 'Tab') onClose(false)

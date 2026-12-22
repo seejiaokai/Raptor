@@ -14,6 +14,7 @@
    · compactSpan — the drag window's dates in a shorter voice ("9–11 Nov", round 3's drawing) — in bidhelpers.ts, with the
      switch's stored read, so this file exports only components. */
 
+import { lwEscCloses } from './lwescape'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { boxText, kindOf } from '../engine'
 import { getState } from '../state/store'
@@ -55,9 +56,8 @@ export function MoreButton({ items, testid, place = 'col4' }: { items: MoreItem[
   // eslint-disable-next-line react-doctor/effect-needs-cleanup -- a press's own listeners must outlive this effect (that press closes the menu, which ends it) to catch the click it makes; each removes itself at that click, a cancel or the next press
   useEffect(() => {
     if (!open) return
-    /* Escape takes the menu first, then (a second press) the window: caught on the WINDOW in its capture phase, which runs
-       before the window's own listener on the document (Sheet.tsx), and stopped there */
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(true) } }
+    /* Escape takes the menu first, then (a second press) the window */
+    const offEsc = lwEscCloses(() => menu.current, () => close(true), btn.current)
     /* a press outside the menu and the ⋯ closes it (owner, 4 Sep 26 — the popup rule) — and ONLY closes it: the click that
        follows that press is caught here and goes no further, as a tap behind a window only closes the window (its scrim).
        Round 3's FULL check: with the menu open, a tap on LL beside it closed the menu AND placed a leave. Caught once, and
@@ -78,9 +78,8 @@ export function MoreButton({ items, testid, place = 'col4' }: { items: MoreItem[
       window.setTimeout(() => document.addEventListener('pointerdown', off, true), 0)
       close(false)
     }
-    window.addEventListener('keydown', key, true)
     document.addEventListener('pointerdown', down, true)
-    return () => { window.removeEventListener('keydown', key, true); document.removeEventListener('pointerdown', down, true) }
+    return () => { offEsc(); document.removeEventListener('pointerdown', down, true) }
   }, [open])
   if (!items.length) return null
   return (
