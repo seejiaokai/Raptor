@@ -1,7 +1,7 @@
 # [INTIME-BOX-HEIGHTS] — a height typed in an In-time line stays a height: design and build plan (chat 521, 22 Dec 26)
 
 **His words:** `../briefs/2026-12-22-intime-box-heights-his-words.md` (*"For Q2 A is my answer. Fix it"*), D4315. **Risk:** high (crew rest and OIL read these lines).
-Its own branch from `main`, so it need not wait for the draft count.
+Its own branch from `main`, so it need not wait for the draft count. **Rewritten after its two blind reads** (`../briefs/2026-12-22-intime-box-heights-plan-reads.md`; §7).
 
 ## 1. Today (measured on `main`'s own reader)
 
@@ -14,47 +14,52 @@ Its own branch from `main`, so it need not wait for the draft count.
 | `VL 500 FT IN TIME 0900` | **05:00, not 09:00** | `VL 05:00 FT IN TIME 09:00` |
 | `500FT` | nothing, and the red note says "no recognised clock. Check the time." | unchanged |
 
-One reader serves crew rest, the long day, OIL, the wave's header and window, Auto sort, the red note and "+ In-time"'s fill: `reporting.ts intimeTime`, through
-`parseReportingLines`. `intimeFold` rewrites the text on leaving the box. A third place folds too, which the filed item missed: `html.ts intimeLineHTML` folds a
-leading number **on the drawing**, out of its context. With only the first two mended, `500 FT` would be stored right, drawn `05:00 FT`, and saved as that by a click in and out.
+One reader serves crew rest, the long day, OIL, the wave's header and window, the crew-free strip, the SANS seat check, Auto sort, the red note and "+ In-time"'s fill:
+`reporting.ts intimeTime`, through `parseReportingLines`. `intimeFold` rewrites the text on leaving the box. `html.ts intimeLineHTML` folds a leading number a third time, **on the
+drawing**, out of its context: with only the first two mended, `500 FT` would be stored right, drawn `05:00 FT`, and saved as that by a click in and out.
 
 ## 2. The promise
 
 1. An altitude typed with FT, FL, or A against the number, ranges included, stays exactly as typed, on the drawing too, and is never read as an in-time by anything. (D4315.)
-2. It draws no "no recognised clock" note by itself: it is no attempt at a time. (The host's reading; `FL240` already draws none.)
-3. A frequency, three figures, a point, one to three figures (`121.500`), is treated the same. (The host's reading: the same fault, not in the words of his question.)
-4. **Every other text reads and folds exactly as before.** Losing a real in-time silently is worse than misreading a height, so a doubtful number stays a time:
-   - a number with a colon, or with H or L after it, is always a time;
-   - four figures starting with 0 are a time, whatever follows (`0900 FT IN TIME`);
-   - after FL only two or three figures are a level, so `FL 0900` is a time;
-   - a point counts only after three figures, so `1.0900` and `1.900` (a numbered line) are times;
-   - in a range with spaces round the dash, a first number of four figures is a time: `1000 - 1500 FT` reads 10:00, `500 - 1000 FT` is all height;
-   - a number with none of these marks is a time, as now (`BLOCK 150-200`, `100 rounds`).
+2. **A number that could honestly be a time is read and folded exactly as before.** Losing a real in-time silently is worse than misreading a height. (The host's reading, both readers for it.)
+3. A radio frequency, 100 to 399 with a point and one to three figures (`121.500`), is treated as an altitude is. (The host's reading; his to strike.)
+4. A height alone draws no "no recognised clock" note, `500FT` included; but a line that says IN TIME, has no clock, and holds a height the app used to read as one gets the existing note, so a time lost to §3 is said.
 
-## 3. The shape
+## 3. The exact grammar
 
-One private function in `reporting.ts` blanks every height and frequency in a line with as many neutral characters, so all positions stay. **Every reader finds clocks in the
-blanked text and nothing else decides what a clock is:**
-- `intimeTime` runs its present pattern on the blanked text;
-- `intimeFold` finds its clocks there and writes them back into the line as typed, at the same positions;
-- `parseReportingLines`' two "attempted clock" tests run on the blanked text; the callsign and activity words are still sought in the full text;
-- `intimeLineHTML` bolds and folds a leading number only if it is still there in the blanked text; otherwise the line is drawn as typed. (Today the bold also falls on an impossible clock, `2590`: kept.)
+A **height** is one of these, with nothing but a space or a mark on each side, and never right after `digit:`. Figures may carry a thousands comma in feet.
+- **Feet:** a number, then FT. Not four bare figures starting with 0 (`0900 FT IN TIME` stays 09:00).
+- **Level:** FL, or A against the number, then two or three figures, at most 600, with no H or L after (`FL 0900`, `FL 900`, `FL 240H` stay times).
+- **Range:** joined by a dash (hyphen, en or em, spaces allowed), a slash without spaces, or TO. It must climb; if not, only the number with the mark is a height (`1030-500 FT` is in at 10:30).
+  - Before a feet number, the other must end in 00 or 50, not start with 0, and, when four bare figures, have no spaces at the joiner: `500-1000 FT`, `500 TO 1000 FT`, `1000-1500 FT` are heights; `1030-1500 FT`, `930-1500 FT`, `1000 - 1500 FT` begin with a time, as today.
+  - After a level, the other must be a level too, ending in 0 or 5: `FL100-250`, `A22/250`; `A330 - 1745`, `FL240-930` hold a time.
+- **A callsign wins:** in a wave with a formation called FT or FL, that word names it and marks no height, for the reader. The box and the drawing know no wave, so such a line is read right but keeps `1200` without its colon.
 
-No lookbehind in the pattern (the app uses none; older iPhones refuse it). Nothing new on screen, no stored shape changed.
+Everything else is as today: `BLOCK 150-200`, `100 rounds`, `A 200`, `500 FEET`, `BETWEEN 500 AND 1000 FT`. **Known and kept:** `500`, leave the box, then add ` FT` is `05:00 FT`, a time, in plain sight; a bare time glued by a dash to a higher height, on the hour or at 50 past (`1000-1500 FT`), is read as a height; in a wave with a formation FT, `500 FT` reads as today.
 
-## 4. Build, tests first
+## 4. The shape
 
-1. `intimes.test.ts`: every row of §1 and every bullet of §2, for reader, fold, fold twice; the corpus grows by them. A comparison with a word-for-word copy of the old reader over many
-   made-up lines holding no FT, FL, A-number or decimal: identical, every one.
-2. `rulesfirst`-style engine tests: `VL 500 FT IN TIME 0900` gives crew rest and OIL 09:00; a line of heights only leaves the formation on the whole-wave line; no red note for `500FT`, still one for `25:90`.
-3. `intimesadd.test.tsx`: type `500 FT`, leave, click in and out: stored and drawn `500 FT`, no second change, no mark on a published day.
+One function in `reporting.ts`, `withoutHeights(text, callsigns)`, writes the letter x over every height, so all positions stay (a letter, not a space: the clock's pattern takes the spaces after it, and a space would let a fold wipe out the height). **Every reader finds clocks in that text and nothing else decides what a clock is:**
+- `intimeTime` runs its present pattern on it;
+- `intimeFold` finds its clocks there and changes only their own figures in the line as typed;
+- `parseReportingLines`' two "attempted clock" tests run on it, with the wave's callsigns; callsigns and activity words are still sought in the full text;
+- `intimeLineHTML` bolds and folds a leading number only if it is still there.
+
+No lookbehind (the app uses none; older iPhones refuse it). No stored shape changed, nothing new on screen.
+
+## 5. Build, tests first
+
+1. `intimes.test.ts`: every row of §1, every example of §3, for reader, fold, fold twice, drawing. **The sweep:** many clocks of the day in each accepted spelling, beside each height form, both orders, every joiner, against a word-for-word copy of the old reader: nothing read right before is read otherwise, except the losses §3 names, counted. Lines with no mark: identical.
+2. Through the engine, with a take-off whose default report differs from the answer (14:00): crew rest, OIL start and hours, a second formation on a whole-wave line; a formation called FT; the evening before; `500 FT 25:90` and `500 FT 0800IN` still told; the note of §2 (4).
+3. `intimesadd.test.tsx`: type `500 FT`, leave, click in and out, on a day already published: stored and drawn `500 FT`, one change, none for the visit after; put back, none left.
 4. Each part broken on purpose once: a test must fail.
 5. `engine-rules.md` "The in-time line's grammar", `ui-contracts.md` at the fold.
 
-## 5. When the draft count next takes `main` in
+## 6. When the draft count next takes `main` in
 
-Its own `noClock` and `clocklessWords` (`claude/draft-count-handover-360`) then find heights through this one function, `noClock` goes, and its tests are run again: it differs on the doubtful numbers of §2 (4).
+`claude/draft-count-handover-360` has rewritten `intimeFold` round a shared `eachClock`, and has its own `noClock`: expect a clash there. Its `clocklessWords` then finds heights through `withoutHeights` and `noClock` goes; its tests are run again (it keeps a decimal of any size, and reads the doubtful numbers of §3 as heights). D4314's line, its full row and that branch's backlog item are brought level with D4315.
 
-## 6. Open readings for the readers to judge
+## 7. What each read changed
 
-(a) `1000-1500 FT`, no spaces, is all height, so a bare time joined to a height by a dash would be lost. (b) A formation whose callsign is FT: `1200 FT IN TIME` would be read as a height. (c) §2 (2) and (3).
+Both: a formation called FT or FL; the open pattern; joiners and commas; tests on lines that hold a height. Opus: ranges climb; a level's limit; the second number after A; the letter x; the note of §2 (4). Astra: `900.2 SHIPS` (the frequency narrowed to 100–399); the test's take-off; the two visits.
+Not taken: Astra's wish for a table of the doubtful forms agreed with him before building. They stay as today, so nothing is lost by building, and the few that matter are put to him with the result. **Filed, not this job:** Logic's own In-time words holding a bare time make a line that reads as changed after an edit is put back ([INTIME-WORDS-FOLD]).

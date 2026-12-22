@@ -22,25 +22,64 @@ export function scReport(f:any,toM:number,lead?:number|null){
   const c=[scIntime(f&&f.br,toM,lead),scIntime(f&&f.rl,toM,lead)].filter((v):v is number=>v!=null);
   return c.length?Math.min(...c):null;
 }
-export function intimeTime(s:any){
+/* A HEIGHT IS NO IN-TIME (owner D4315, 22 Dec 26, [INTIME-BOX-HEIGHTS]) — the ONE place a wave's typed line is told what is
+   a height: "500 FT" was saved as "05:00 FT", and "VL 500 FT IN TIME 0900" had crew rest and OIL reading VL in at 05:00.
+   Every height is written over with x, one letter for one, and every reader of a line's clocks — the in-time, the fold,
+   the unreadable-clock note, the drawing (ui/html.ts) — looks for them in what is left. x and not a space: a clock's
+   pattern takes the spaces after it, and a fold would then wipe the height out of the line.
+   A NUMBER THAT COULD HONESTLY BE A TIME IS LEFT ALONE, since a lost in-time is silent and a misread height is not: so a
+   range climbs, a level is at most 600, 0900 FT is a time, and so is the 1030 of 1030-1500 FT. css: the wave's callsigns —
+   where a formation is called FT or FL the word is its name (D500). Each choice, and the few losses taken, with examples:
+   docs/superpowers/specs/2026-12-22-intime-box-heights-design.md §3; held against the old reader by intimeheights.test.ts. */
+const EDGE='(^|[^A-Za-z0-9:]|(?:^|\\D):)', JOIN='(\\s*[-\\u2013\\u2014]\\s*|\\/|\\s+TO\\s+)', NUM='(\\d{1,2},\\d{3}|\\d{2,5})';
+const LEVEL='(\\d{2,3})(?![A-Za-z0-9]|:\\d|\\s*[HL](?![A-Za-z0-9]))';
+const FEET=new RegExp(EDGE+'(?:'+NUM+JOIN+')?'+NUM+'\\s*FT(?![A-Za-z0-9])','gi');
+const LEVELS=new RegExp(EDGE+'(FL\\s*|A)'+LEVEL+'(?:'+JOIN+LEVEL+')?','gi');
+const RADIO=/(^|[^A-Za-z0-9.])([1-3]\d{2}\.\d{1,3})(?![A-Za-z0-9]|\.\d)/g;
+const xs=(s:string)=>'x'.repeat(s.length), feet=(n:string)=>+n.replace(',','');
+export function withoutHeights(s:any,css:string[]=[]):string{
+  const named=(w:string)=>css.some(c=>c.trim().toUpperCase()===w);
+  let t=String(s==null?'':s);
+  if(!named('FT'))t=t.replace(FEET,(all,edge,from,join,to)=>{
+    if(/^0\d{3}$/.test(to))return all;
+    const range=from!=null&&feet(from)<feet(to)&&/[05]0$/.test(from)&&!/^0/.test(from)&&!(/^\d{4}$/.test(from)&&/\s/.test(join));
+    const keep=edge+(from==null||range?'':from+join);
+    return keep+xs(all.slice(keep.length));
+  });
+  t=t.replace(LEVELS,(all,edge,mark,from,join,to)=>{
+    if(+from>600||(/^FL/i.test(mark)&&named('FL')))return all;
+    const range=to!=null&&+to>+from&&+to<=600&&/[05]$/.test(to);
+    const over=edge.length+mark.length+from.length;
+    return edge+(to==null||range?xs(all.slice(edge.length)):xs(all.slice(edge.length,over))+all.slice(over));
+  });
+  return t.replace(RADIO,(_,edge,n)=>edge+xs(n));
+}
+/* the first clock standing in a text that has been through withoutHeights */
+function firstClock(t:string):number|null{
   const re=/(?:^|[^A-Za-z0-9])(?:(\d{1,2}):(\d{2})|(\d{3,4}))\s*[HL]?(?![A-Za-z0-9])/gi;
   let m:any;
-  while((m=re.exec(String(s||'')))){
+  while((m=re.exec(t))){
     const h=m[1]!=null?+m[1]:+m[3].slice(0,m[3].length-2);
     const mi=m[1]!=null?+m[2]:+m[3].slice(-2);
     if(h<24&&mi<60)return h*60+mi;
   }
   return null;
 }
+export function intimeTime(s:any,css?:string[]){
+  return firstClock(withoutHeights(s||'',css));
+}
 export function intimeFold(s:any){
-  return String(s==null?'':s).replace(
-    /(^|[^A-Za-z0-9])(?:(\d{1,2}):(\d{2})|(\d{3,4}))(\s*[HLhl]?)(?![A-Za-z0-9])/g,
-    (all,lead,ch,cm,d4,suf)=>{
-      const h=ch!=null?+ch:+d4.slice(0,d4.length-2);
-      const mi=ch!=null?+cm:+d4.slice(-2);
-      if(!(h<24&&mi<60))return all;
-      return lead+String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')+suf;
-    });
+  /* the clocks are found with the heights out of the way, and only their own figures change in the line as typed */
+  const typed=String(s==null?'':s); let out='', at=0;
+  for(const m of withoutHeights(typed).matchAll(/(^|[^A-Za-z0-9])(?:(\d{1,2}):(\d{2})|(\d{3,4}))(?=\s*[HLhl]?(?![A-Za-z0-9]))/g)){
+    const [all,lead,ch,cm,d4]=m;
+    const h=ch!=null?+ch:+d4!.slice(0,d4!.length-2);
+    const mi=ch!=null?+cm!:+d4!.slice(-2);
+    if(!(h<24&&mi<60))continue;
+    out+=typed.slice(at,m.index!+lead!.length)+String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');
+    at=m.index!+all.length;
+  }
+  return out+typed.slice(at);
 }
 /* W6 (D498, D504; the Codex stack check, 5 Oct 26): the ONE name of the wave's reporting box, wherever it is drawn —
    the box's button and ✕, the wave header, the changes window, the pending list, the change record, the toasts, Undo.
@@ -78,13 +117,17 @@ export function parseReportingLines(w:any):ReportingLine[]{
        to resolve. `immediate` stays on the line's record but never speaks. This replaces W3's (D505) reading of "RALLY
        AFTER IN TIME" with a clock as that formation's rally: it is now that formation's own in-time, which replaces the
        whole-wave in-time for it (D505's scope, kept — the agent's reading of D1995, put to him). */
-    const text=String(value??''), clock=intimeTime(text), after=immediateWord.test(text), immediate=clock==null&&after;
+    const text=String(value??''), bare=withoutHeights(text,css), clock=firstClock(bare), after=immediateWord.test(text), immediate=clock==null&&after;
     const activities:Activity[]=clock!=null?['inTime']:[];
     const targets=css.filter(cs=>bounded(cs.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(text));
     /* W19 (5 Oct 26): a clock ATTEMPTED in a spelling the reader does not take — 8h00, 8.00, 0800IN — gets the same
        "no recognised clock" line as 25:90; digits that are plainly not a clock (FL240, 2 SHIPS, 2.5 HRS) do not. */
-    const malformed=clock==null&&(/(?:^|[^A-Za-z0-9])(?:\d{1,2}:\d{2}|\d{3,4})\s*[HL]?(?![A-Za-z0-9])/i.test(text)
-      ||/(?:^|[^A-Za-z0-9])(?:\d{1,2}[.hH]\d{2}(?![A-Za-z0-9])|\d{3,4}(?=[A-Za-z])(?![HLhl](?![A-Za-z0-9])))/.test(text));
+    /* a height is no attempt at a clock (D4315), so both looks are at the line without them — but a line that SAYS in-time
+       and whose only number was a height the reader used to take for its time is told too: "VL 1200 FT IN TIME" is as
+       likely a time with a slip in it, and an in-time never goes missing unsaid */
+    const malformed=clock==null&&(/(?:^|[^A-Za-z0-9])(?:\d{1,2}:\d{2}|\d{3,4})\s*[HL]?(?![A-Za-z0-9])/i.test(bare)
+      ||/(?:^|[^A-Za-z0-9])(?:\d{1,2}[.hH]\d{2}(?![A-Za-z0-9])|\d{3,4}(?=[A-Za-z])(?![HLhl](?![A-Za-z0-9])))/.test(bare)
+      ||(inWord.test(text)&&firstClock(text)!=null));
     return {index,text,clock,activities,targets,immediate,malformed};
   });
 }

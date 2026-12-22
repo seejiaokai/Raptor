@@ -190,6 +190,13 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   seed read is therefore only ever as good as what the app still remembers
   of that week, session edits included — exactly what a scheduler sees on
   navigating back to it. Nothing is invented and nothing is silently wrong.
+- **A height in an in-time line is no time (owner D4315, 22 Dec 26, [INTIME-BOX-HEIGHTS]).** `reporting.ts withoutHeights` is the one place a typed line is
+  told what is a height: feet (`500 FT`, `1,500 FT`), a level (`FL 240`, `FL240`, `A200`; at most 600), a climbing range of either (`500-1000 FT`, `FL100/250`,
+  `A100 TO 250`) and a radio frequency (`121.500`; 100 to 399). It writes x over them, and `intimeTime`, `intimeFold`, the unreadable-clock test and the drawing
+  (`html.ts intimeLineHTML`) look for clocks in what is left. **A number that could be a time stays one**, as before: a colon, H or L after it, `0900 FT`,
+  `FL 0900`, `FL 900`, the `1030` of `1030-500 FT` and `1030-1500 FT`, `1000 - 1500 FT`, `A330 - 1745`, `900.2 SHIPS`; and in a wave with a formation called FT or FL
+  that word is its name. A line that says IN TIME and holds only a height the reader used to take for its time gets the "no recognised clock" note. The whole
+  grammar and the losses taken: `superpowers/specs/2026-12-22-intime-box-heights-design.md` §3; pinned, with a sweep against the old reader, in `engine/intimeheights.test.ts`.
 - **The in-time line's grammar** (owner, 21 Aug 26 — "accept any form of
   combination", "U make the call on what u detect").
   **Superseded by In-time / Rally below (D497–D507); retained historical grammar.** `reporting.ts:intimeTime`

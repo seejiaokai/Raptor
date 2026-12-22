@@ -1613,7 +1613,8 @@ duty/sim/ground/programme `.atm` str-end (the `boxHTML` atm/tm branch + the
 (`ted`/`plRow`). The compact MINTERS are gone too: `dutytpl.tplTime`,
 `DUTYTPL_STD`, `engine/waves.ts waveDutyBlock` and the "+ In time" line all
 mint `07:00` now (old stored templates refold on load), and a committed IN
-TIME line folds just its recognised time tokens via `events.ts intimeFold`
+TIME line folds just its recognised time tokens via `events.ts intimeFold`,
+never a height (`500 FT` stays, and is drawn so — D4315)
 (commit-time only — stored/seed lines are never rewritten at render, which is
 what keeps parity at 728/0). Typing accepts `800`/`0800`/`8:00`/`08:00`
 (`parseHM`/`hmOK`) and the colon appears on commit — nobody types `:`. The one

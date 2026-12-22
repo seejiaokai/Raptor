@@ -40,6 +40,7 @@ import { reportingIssuesForWave,resolveReporting,REPORTING_LABEL } from '../engi
 import { valueWords, reportingLineWords } from './pendlist'
 import { itemOf } from './changesmodel'
 import { textLabel } from '../undo/describe'
+import { dayPendCount, setDayApproved, signOf } from '../engine/publish'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -333,6 +334,42 @@ describe('adding and removing in-time lines', () => {
       })
     }
     expect(hits).toEqual([])
+  })
+
+  /* D4315 (his ruling — ask him before changing): the box, the drawing and the count together. The drawing folds a leading
+     number too, so a height stored right could still be drawn as a time and saved as one by a click in and out */
+  it('D4315 a height typed on a published day is stored, drawn and counted as typed, and a click in and out adds nothing', async () => {
+    const w = W0(), keep = w.intimes.slice()
+    const line = () => $(`#eWeek [data-itline="0|0|0"]`)
+    const leave = async (text?: string) => {
+      await act(async () => {
+        line().dispatchEvent(new Event('focusin', { bubbles: true }))
+        if (text != null) line().textContent = text
+        line().dispatchEvent(new Event('focusout', { bubbles: true }))
+      })
+      await drain()
+    }
+    try {
+      const g = signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'
+      await act(async () => { setDayApproved(0, true); notify() })
+      expect(dayPendCount(0), 'a day just published').toBe(0)
+      for (const typed of ['500 FT', 'FL 240 VL IN TIME 0900', 'FL100-250']) {
+        await leave(typed)
+        const stored = typed.replace('0900', '09:00')
+        expect(w.intimes[0], typed).toBe(stored)
+        expect(line().textContent, typed).toBe(stored)
+        expect(dayPendCount(0), typed).toBe(1)
+        const lines = elogRows().length
+        await leave()
+        expect(w.intimes[0], 'a click in and out').toBe(stored)
+        expect(elogRows().length, 'and no new line in the history').toBe(lines)
+      }
+      await leave(intimeFold(keep[0]))
+      expect(w.intimes[0]).toBe(intimeFold(keep[0]))
+    } finally {
+      w.intimes = keep.slice()
+      await act(async () => { setDayApproved(0, false); notify() })
+    }
   })
 
   it('a member is refused at routeClick, even with a hand-made button', async () => {
