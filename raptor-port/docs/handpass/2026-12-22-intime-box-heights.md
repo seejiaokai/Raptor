@@ -89,6 +89,12 @@ Designed blind by a fresh Opus (high): `../superpowers/briefs/2026-12-22-intime-
 |---|---|---|---|---|
 | 9 | Two lines put into one box (Shift+Enter, or a paste) are glued: `500 FT` and `FL 240 IN TIME 0900` are saved `05:00 FTFL 02:40 IN TIME 09:00`, in at 05:00; `FL 240` and `0900 IN TIME` lose the 09:00 | walker 2, 28 | right by the code: `textedit.ts` reads the box by `textContent`, which drops the break; an ordinary pair is glued too, so it is older, but it breaks D4315 | a failing test, then the fix: a break is a space (`D:/raptor-work/527/fix2.mjs`); the host's own repeat owed (`D:/raptor-work/527/walks/host/two-lines.mjs`) |
 | 10 | A flying wave made SC, its R and B empty: crew rest still reads its old in-time line, OIL does not | walker 2, 25 | right by the code (`events.ts seatIntime` falls through to the typed lines); against D2064 and `engine-rules.md` ("a standalone wave reads no reporting line"); the same with an ordinary line, so not this job's | filed [SC-OLD-INTIME-LINE] |
+| 11 | A changed line typed back on a published day: nothing pending, yet every line of the wave stays underlined, dotted | walker 1, 1 and 8 | the same with an ordinary line; `html.ts itMarks`, which this change does not touch: the wave's key keeps its mark, and where no line differs every line is given it | filed [INTIME-PUTBACK-MARK]; the host's own repeat owed |
+| 12 | View-only Sched's working copy: a tap on a changed In-time line in "1 pending" says "That detail is not shown on this page", the line being drawn there (find 8) | walker 1, 10 | the same with an ordinary line and an MSN box; the read-only drawing carries no address for the jump | filed [VIEWONLY-CHANGE-JUMP]; the host's own repeat owed |
+
+**Walker 1 (Sonnet, high; 1 to 14; 121 min, 455,575 tokens):** desktop 14, phone 13; every height and frequency line passed; finds 11 and 12, both met with ordinary lines too. Not walked: the next-week peek on the phone. Its report is in chat 527 only; logs and pictures `D:/raptor-work/527/walks/w1/`.
+**The peek draws no In-time line at all** (both walkers), so its roll-call row is NO, because it is a condensed view. **Find 9, the host's own repeat:** seen on the week and the board, by Shift+Enter and by a paste, a height and an ordinary pair alike.
+**RECORDs to show him:** `VL CLOUD 800 FT VIS 2000, IN TIME 0600` is in at 20:00 the evening before (2000 has no mark); `FL. 240`, `FL 240:0900`, `VL FL200-220-240`, `VL 500/1000/1500 FT` still hold a time.
 
 ## The sizing (the order's §7.0)
 
