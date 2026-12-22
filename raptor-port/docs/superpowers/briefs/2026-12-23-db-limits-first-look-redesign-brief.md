@@ -16,7 +16,7 @@ refused or was never seen, and every place that reads his approvals. Two places 
 |---|---|---|
 | A | 1, 3, 4, 5, 6 and 7 | D4352 |
 | B | 2, with 9: an approval given again must be seen, even the same list on the same day, and even while the check itself is running | D4352 (9 is part of 2: Astra 2's own fix asks for it) |
-| C | 8: a request the browser gave up before the stop was asked | **Not yet. Keep it apart, so that A and B stand without it** |
+| C | 8: a request the browser gave up before the stop was asked | D4380, 23 Dec 26 (first "not yet"; the designer was told of his yes, with its limits, while at work) |
 
 For part C, say exactly what may no longer trip the alarm and what still must, in the narrowest form that lets both known cases through. A list of the browser's own words is better than "anything that is not a network error", if the
 words can be listed from the browser's or Playwright's source. Say what an unchecked request that really got out would look like, and show that it still trips.

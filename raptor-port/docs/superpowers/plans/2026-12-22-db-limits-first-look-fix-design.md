@@ -1,7 +1,7 @@
 # The first look's correction after its four reads (22 Dec 26, D4323, D4326, D4310) — [DB-LIMITS-TEST]
 
 A fresh Fable's redesign (chat 513), of the 11 findings in `raptor-port/docs/superpowers/briefs/2026-12-22-db-limits-first-look-reads.md`. It corrects
-`2026-12-21-db-limits-first-look-design.md`, which otherwise stands. **Approved by his D4351 (22 Dec 26) and built by chat 523, tests first: "As built", next below the named changes.** Three of its four readers are in: two serious faults, five small, to be fixed on his D4352. All four read the change (D4310).
+`2026-12-21-db-limits-first-look-design.md`, which otherwise stands. **Approved by his D4351 (22 Dec 26) and built by chat 523, tests first: "As built", next below the named changes.** Its four readers are in: three serious faults and five small, to be fixed on his D4352 and D4380. All four read the change (D4310).
 
 **The host's notes, which rule where they differ:**
 1. **Its unknown 1, checked in the recording of his two real sign-ins:** every request Microsoft's sign-in page made to a listed server was answered; none was left open as the page
