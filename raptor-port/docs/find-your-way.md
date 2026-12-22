@@ -277,7 +277,7 @@ From **Leave War**, as an admin. Route `place-leave`.
 
 **Shows:** **LL** on the day — `[data-testid="cell-ammo-2026-02-11"]`
 
-**Trap:** Pressing the kind of leave files it at once: there is no Save. For an admin **Auto-approve** starts on, so it goes in approved. A kind that wants a document asks first.
+**Trap:** Pressing the kind of leave files it at once: there is no Save. For an admin **Auto-approve** starts on, so it goes in approved. A kind that wants a document asks first. A member can bid only on his own row, on days that are open for bidding and not over; an admin can use any day.
 
 ### Approve or refuse leave that is waiting
 

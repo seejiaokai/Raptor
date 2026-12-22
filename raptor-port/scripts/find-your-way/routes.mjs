@@ -254,7 +254,7 @@ export const ROUTES = [
       { tap: T('bid-LL'), say: 'Press the kind of leave (**LL**)' },
     ],
     shows: { see: T('cell-ammo-2026-02-11'), text: 'LL', say: '**LL** on the day' },
-    trap: 'Pressing the kind of leave files it at once: there is no Save. For an admin **Auto-approve** starts on, so it goes in approved. A kind that wants a document asks first.',
+    trap: 'Pressing the kind of leave files it at once: there is no Save. For an admin **Auto-approve** starts on, so it goes in approved. A kind that wants a document asks first. A member can bid only on his own row, on days that are open for bidding and not over; an admin can use any day.',
   },
   {
     id: 'approve-leave', area: 'leave', task: 'Approve or refuse leave that is waiting', who: 'admin', start: 'leavewar',
