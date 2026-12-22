@@ -7,6 +7,7 @@ inputs and `oilMineOn` checks which the reader can answer through `src/state/per
 `src/ui/topstate.ts` matches the input and day to the holiday list. `src/ui/inputedit.tsx` checks the people who will
 be on the saved input. Tests in `src/ui/` cover the filing squadron (`msq-oil-list-filed-sqn.test.tsx`), permissions,
 notices and the holiday question (`msq-bell-oil-own-sqn.test.ts` and `msq-bell-oil-own-sqn.test.tsx`).
+A filing for several men opening the OIL list from its true first day: `leavewar/msq-filing-first-day.test.ts` (chat 515).
 
 `src/leavewar/sync.ts` reads the postings for a squadron in `postingsOf` and checks each person’s dates in `withUsOn`.
 ALL AVAIL and `src/engine/roster.ts` (`crewOf`) share that check. `src/ui/oilsign.ts` checks a held name again before

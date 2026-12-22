@@ -877,7 +877,9 @@ function doorFile(items: Array<{ personId: string; date: string }>, code: string
   })
   if (!doorWrite(() => { for (const r of rows) warInputs().push(r) })) return { done: 0, skipped: skipped + picks.length, why }
   refreshAbsencesAndRepaint()
-  askFiledOil(rows.map(r => String(r.iid)), picks[0]!.date, picks.reduce((m, p) => (p.date > m ? p.date : m), picks[0]!.date))
+  /* (its true first day and last: the picks are sorted by man first, so the first pick may be a later day than another man's — D782, D804) */
+  const days = picks.map(p => p.date).sort()
+  askFiledOil(rows.map(r => String(r.iid)), days[0]!, days[days.length - 1]!)
   return { done: picks.length, skipped, why }
 }
 
