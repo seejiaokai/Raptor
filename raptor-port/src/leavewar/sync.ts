@@ -1550,31 +1550,44 @@ let LEFT: { v: number; wf: number; n: number; sv: number; m: Map<string, number>
    squadron's (D2195), so its line counts that squadron's inputs, whoever reads it; it counted the reader's home, so a 149
    line on the bell of Hunter, 142's admin holding Plan of 149, read 0 and was hidden. Another squadron's days are read
    from its door, so what is kept is dropped with the stored worlds too — STORED_VER) */
-function holidayLeft(a: string, b: string, unit: string, to: string): number {
+/* (what the squadron's own list asks, whoever reads the line — D2195, D2294: a duty he may not answer himself still stands
+   on the list his line opens, so the one line that says it counts it; and by the line's DAYS, not its first and last date —
+   a day between them can be a newer line's, state/notices.ts noticeSpan) */
+function holidayLeft(days: readonly string[], unit: string): number {
+  if (!days.length) return 0
   const v = raptorVersion(), wf = warFactsVersion(), n = warInputs().length, sv = STORED_VER
   if (LEFT.v !== v || LEFT.wf !== wf || LEFT.n !== n || LEFT.sv !== sv) LEFT = { v, wf, n, sv, m: new Map() }
-  // D2195, D2310. Only his own line counts what he can answer. Other lines report the squadron total.
-  const own = to === me()
-  const key = `${a}|${b}|${unit}|${own ? to : ''}`
+  const key = `${days.join()}|${unit}`
   let c = LEFT.m.get(key)
   if (c == null) {
-    c = (own ? oilMineOn : oilOpenOn)(a, b, unit || null).length
+    const on = new Set(days)
+    c = oilOpenOn(days[0]!, days[days.length - 1]!, unit || null).filter(o => o.days.some(d => on.has(d))).length
     LEFT.m.set(key, c)
   }
   return c
 }
-/* the days of a run of dates that are a holiday NOW — its first and last weekday that does not work (a weekend inside it
-   is part of it; a weekend alone is no holiday); null where none is left. The bell's line reads its dates, its count,
-   the day it covers and the list it opens through this (state/notices.ts noticeSpan). */
+/* the days of a run of dates that are a holiday NOW — those off between its first and last weekday that does not work (a
+   weekend inside it is part of it; a weekend alone is no holiday), less the ones a newer line of the reader's has (`taken`);
+   null where no weekday is left. The first and last are found over the WHOLE run and the taken days left out after: Friday
+   to Monday, its Monday since made another holiday, keeps its Saturday and Sunday, or their inputs would be on no line. The
+   bell's line reads its dates, its count, the days it covers and the list it opens through this (state/notices.ts
+   noticeSpan). Its name is its first weekday's: a plain Saturday it starts on has none. */
 /* (THE LINE'S OWN SQUADRON — the blind read's R4, the reshape plan §19b; D2195: `unit` is the squadron the line was written
    for, and its days and name are read from that squadron's own list — its stored war when another is loaded — never the
    loaded war's: Hunter's line of 149's holiday, read with 142's war loaded, had no day left and was hidden) */
-function holidaySpan(a: string, b: string, unit: string): { a: string; b: string; name: string } | null {
+function holidaySpan(a: string, b: string, unit: string, taken: ReadonlySet<string>): { a: string; b: string; days: string[]; name: string } | null {
   if (!validIso(a) || !validIso(b) || b < a) return null
   const u = unit || worldUnit()
-  let lo: string | null = null, hi: string | null = null
-  for (let d = a, n = 0; d <= b && n < 400; d = addDays(d, 1), n++) if (!isWeekend(d) && nonWorkingFor(u, d)) { if (!lo) lo = d; hi = d }
-  return lo && hi ? { a: lo, b: hi, name: holidayOwnNameOf(u, lo) } : null
+  const off: string[] = []
+  let lo = -1, hi = -1
+  for (let d = a, n = 0; d <= b && n < 400; d = addDays(d, 1), n++) {
+    if (!nonWorkingFor(u, d)) continue
+    if (!isWeekend(d)) { hi = off.length; if (lo < 0) lo = hi }
+    off.push(d)
+  }
+  const days = lo < 0 ? [] : off.slice(lo, hi + 1).filter(d => !taken.has(d))
+  const first = days.find(d => !isWeekend(d))
+  return first ? { a: days[0]!, b: days[days.length - 1]!, days, name: holidayOwnNameOf(u, first) } : null
 }
 /* (a squadron's holiday's own name on a date — holidayOwnName below, for any squadron's list) */
 export function holidayOwnNameOf(unit: string, iso: string): string { const n = unitDayFacts(unit, iso).name; return n && n !== holidayWord('ph') ? n : '' }
