@@ -975,3 +975,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** Two options were put to the owner with a recommendation, on the ground that the software could not tell two cases apart. That was true of the one function in hand only: another part of the same app already read the fact that separates them. The owner doubted the answer and asked for two independent opinions; given the fact and asked for "something better", both found the same third option, which he took.
 **Suggested improvement:** Before a choice is put to someone on the ground that something cannot be known, search the whole product for a reader of that fact, and have one independent adviser answer the question blind, asked openly for a better option than those listed.
 **Principle:** a limit of the code in hand is not a limit of the product; two bad options are a sign that a fact is missing, not that a choice is due.
+
+### Observation 1595: the design page was stricter than the ruling it built, and only a reader told to rank the ruling first saw it
+
+**Status:** OPEN
+**Date:** 2026-12-22
+**Session context:** [DRAFT-COUNT-HANDOVER] step 1, chat 519, the last reads of a high-risk build
+**Skill:** requesting-code-review
+**Type:** open-source
+**Phase/Area:** the reader's brief; writing a design from a decision
+
+**Issue:** A decision said "exactly one" of its second test only. The design page written from it put "just once" on the first test as well, taken from an adviser's answer rather than the decision's words. The builder, the builder's tests and the host's own separate count all followed the page, so they agreed with each other and were wrong together. One reader of three, whose brief ranked the decision above the design and whose main job was the decisions' full text, set the two side by side and found it.
+**Suggested improvement:** When a design restates a decision, quote the decision's own condition beside each step that carries it, and have the independent check written from the decision's text, never from the design. In every reader's brief name the order in which sources win, and give one reader the job of comparing the design with the decision.
+**Principle:** checks that share a source share its mistakes; at least one must go back to the decision itself.
