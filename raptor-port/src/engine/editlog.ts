@@ -68,8 +68,11 @@ export type ELogRow = {
   iname?: string      //   and its own TITLE where it had one ([INPUT-OWN-TITLE]) — a deleted "Sports day" is not headed "Event"
   iids?: string[]     // EVERY input the line is about, when more than one (a war move files the moved day as a new record —
                       //   the line keeps the one it left too, so "To go out" finds it by id: Astra's round-3 read, R3-02)
-  days?: string[]     // the EXACT days after, when they are not one run (a gap day between is untouched — R3-03)
-  wdays?: string[]    //   and before
+  runs?: DayRun[]     // the EXACT days after, as runs — the first and last day of each — when they are more than one run (a gap
+                      //   day between is untouched — R3-03): a line about an input that runs to 31 Dec 9999 never lists its days
+  wruns?: DayRun[]    //   and before
+  days?: string[]     // …or listed one by one: the war's own decision lines, whose days are the cells dragged, and lines kept
+  wdays?: string[]    //   before the runs (23 Dec 26). Read by lineRuns and rowTouches alone, below
   sub?: string        // the PERSON a Quals, Leave War or absence line is about, by his id (a rename never loses it — Astra 03)
   fld?: string        //   and which of his details (q, seat, pers, san, sxo, archived, deleted, cs, a qualification's key;
                       //   'roster' — added to the roster; 'posting' — a posting out or in, [CHG-BY-ITEM]; 'whose' — an input of one
@@ -118,15 +121,29 @@ export function todayIso(): string {
 
 /* does a line cover this calendar day? (an absence line covers every day from `date` to `end`, and — when it moved —
    every day of the span it came from, `wdate` to `wend`; never the days between the two. When its days are not one run
-   it keeps them exactly — `days`, `wdays` — and only those count: a gap day between is untouched, Astra's round-3 read) */
+   it keeps them exactly — `runs`, `wruns`, or listed in `days`, `wdays` — and only those count: a gap day between is
+   untouched, Astra's round-3 read) */
 const inSpan = (a: string | null | undefined, b: string | null | undefined, iso: string) =>
   !!a && a <= iso && iso <= (b && b > a ? b : a)
-export type LineDays = { date: string | null; end?: string; wdate?: string; wend?: string; days?: string[]; wdays?: string[] }
-export function rowTouches(r: LineDays, iso: string): boolean {
-  return (r.days ? r.days.includes(iso) : inSpan(r.date, r.end, iso)) || (r.wdays ? r.wdays.includes(iso) : inSpan(r.wdate, r.wend, iso))
+/* a RUN of days: the first and the last of them */
+export type DayRun = readonly [string, string]
+export type LineDays = { date?: string | null; end?: string | null; wdate?: string | null; wend?: string | null; days?: readonly string[]; wdays?: readonly string[]; runs?: readonly DayRun[]; wruns?: readonly DayRun[] }
+/* THE DAYS A LINE NAMES, AS RUNS — the days it reached (`now`) and the days it left (`was`). The one reading of a line's days
+   for anything that carries them on (an Undo's line, whose history a line is, a deleted leave's days in the person window):
+   `date`–`end` read by hand is only the OUTER edge of a line that keeps its exact days. */
+const oneRun = (a?: string | null, b?: string | null): DayRun[] => (a ? [[a, b && b > a ? b : a]] : [])
+const eachDay = (ds: readonly string[]): DayRun[] => ds.map(d => [d, d] as const)
+export function lineRuns(r: LineDays): { now: DayRun[]; was: DayRun[] } {
+  return {
+    now: r.runs ? r.runs.slice() : r.days ? eachDay(r.days) : oneRun(r.date, r.end),
+    was: r.wruns ? r.wruns.slice() : r.wdays ? eachDay(r.wdays) : oneRun(r.wdate, r.wend),
+  }
 }
-const spanMeets = (a: string | null | undefined, b: string | null | undefined, lo: string, hi: string) =>
-  !!a && a <= hi && (b && b > a ? b : a) >= lo
+const inRuns = (rs: readonly DayRun[], iso: string) => rs.some(r => r[0] <= iso && iso <= r[1])
+export function rowTouches(r: LineDays, iso: string): boolean {
+  return (r.runs ? inRuns(r.runs, iso) : r.days ? r.days.includes(iso) : inSpan(r.date, r.end, iso))
+    || (r.wruns ? inRuns(r.wruns, iso) : r.wdays ? r.wdays.includes(iso) : inSpan(r.wdate, r.wend, iso))
+}
 
 /* the seven calendar days of a week key ('dd/mm/yyyy', its Monday) */
 export function weekDates(weekKey: string = CURWEEK): string[] {
@@ -139,8 +156,9 @@ export function weekDates(weekKey: string = CURWEEK): string[] {
 export function elogWeekRows(weekKey: string = CURWEEK): ELogRow[] {
   const days = weekDates(weekKey)
   if (!days.length) return []
-  const lo = days[0]!, hi = days[6]!
-  return ELOG.rows.filter(r => spanMeets(r.date, r.end, lo, hi) || spanMeets(r.wdate, r.wend, lo, hi)).reverse()
+  /* by the one answer to "is this line on this day" (rowTouches): a line that keeps its exact days is on those alone, so a
+     week lying BETWEEN two of them holds none of it (the outer span said it did, and the phone promised gold dots there) */
+  return ELOG.rows.filter(r => days.some(d => rowTouches(r, d))).reverse()
 }
 
 /* ---- saving and loading (D336 (b); one row per line since [DB-READINESS] group A, phase 4.3) ---- */
@@ -163,7 +181,7 @@ const STEP_UNITS = new Map<string, Map<string, LineDays[]>>()
 function noteStepUnit(step: string, u: string, r: LineDays): void {
   const s = STEP_UNITS.get(step) ?? new Map<string, LineDays[]>()
   const mine = s.get(u) ?? []
-  mine.push({ date: r.date, end: r.end, wdate: r.wdate, wend: r.wend, days: r.days, wdays: r.wdays })
+  mine.push({ date: r.date, end: r.end, wdate: r.wdate, wend: r.wend, days: r.days, wdays: r.wdays, runs: r.runs, wruns: r.wruns })
   STEP_UNITS.set(step, s.set(u, mine))
 }
 export function elogStepUnitsClear(): void { STEP_UNITS.clear() }
@@ -232,6 +250,10 @@ export function elogLoad(): void {
     if (ids.length > 1) r.iids = ids
     if (ds.length) r.days = ds
     if (ws.length) r.wdays = ws
+    const runsIn = (v: any): DayRun[] => (Array.isArray(v) ? v.filter((p: any) => Array.isArray(p) && p.length === 2 && isoOk(p[0]) && isoOk(p[1]) && p[0] <= p[1]).map((p: any): DayRun => [p[0], p[1]]) : [])
+    const rn = runsIn(x.runs), wn = runsIn(x.wruns)
+    if (rn.length) r.runs = rn
+    if (wn.length) r.wruns = wn
     /* …and its step, and an Undo's or a Redo's steps ([DRAFT-COUNT-AFTER-UNDO]): read back, so a reload counts the same */
     if (typeof x.step === 'string' && x.step) r.step = x.step
     if (x.rv === 'undo' || x.rv === 'redo') { r.rv = x.rv; r.steps = strs(x.steps, s => !!s) }
@@ -553,6 +575,7 @@ export type LineAt = {
   date?: string | null; end?: string | null; wdate?: string | null; wend?: string | null
   iid?: string | null; itype?: string; iname?: string; grp?: string; key?: string; sect?: string; from?: string; to?: string; sub?: string; fld?: string
   iids?: string[]; days?: string[]; wdays?: string[]
+  runs?: DayRun[]; wruns?: DayRun[]
   one?: 1 | boolean
   unit?: string       // whose history the line is, where its writer knows it (an Undo / Redo of one man's change) — never stored as such: it becomes the row's `u`
   rv?: 'undo' | 'redo'; steps?: string[]   // an Undo's or a Redo's own line: which, and the steps it reversed ([DRAFT-COUNT-AFTER-UNDO])
@@ -582,6 +605,8 @@ export function logAction(di: any, text: string, at?: LineAt) {
   if (at && at.iids && at.iids.length > 1) row.iids = at.iids.slice()
   if (at && at.days && at.days.length) row.days = at.days.slice()
   if (at && at.wdays && at.wdays.length) row.wdays = at.wdays.slice()
+  if (at && at.runs && at.runs.length) row.runs = at.runs.slice()
+  if (at && at.wruns && at.wruns.length) row.wruns = at.wruns.slice()
   if (at && at.rv) { row.rv = at.rv; row.steps = (at.steps || []).slice() }
   push(row, (at && at.unit) || undefined)
 }
