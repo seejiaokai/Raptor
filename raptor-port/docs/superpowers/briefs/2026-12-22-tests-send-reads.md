@@ -659,3 +659,19 @@ I found no further false PASSED or private-text publication issue.
 **Rulings:** None.
 
 **Not checked:** Live GitHub behaviour or the full test suite. No files changed, network contacted or helpers started.
+## The last read, Fable's change, at 0932315ccf — a fresh Astra (GPT-6.3 Astra, high)
+
+1. **Report — Fixed.** The test run writes its report outside the checkout, and GitHub collects it from that same location. A report included in the commit cannot count. Nothing is deleted before testing.
+
+2. **Spare branch — Fixed.** Cleanup checks the full commit number. I also verified with real Git that another chat’s change survives even when it arrives between listing the branch and attempting deletion.
+
+**No new findings.** I found no new route to a false PASSED or FAILED, private text being published, checkout changes or another chat’s work being deleted. The remaining risks described in the design do not justify more complexity.
+
+All 24 supplied tests passed, plus the additional branch-change check.
+
+**Not checked:** A live GitHub run, as requested. The supplied review copy also lacked the full project review guide.
+
+**Rulings:** None this session.
+## The same — a fresh Opus 5.6 (high)
+
+No findings: both faults fixed, nothing deleted or published that should not be, no test weakened, the guide and the file map still true; 24 of 24 tests run.
