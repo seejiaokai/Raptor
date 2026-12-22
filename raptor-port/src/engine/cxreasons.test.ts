@@ -82,6 +82,12 @@ describe('add / rename / delete / move', () => {
    `stores` is the stored key `sqn142_u142@stores` */
 describe('save / load round-trip', () => {
   it('writes null while the list is standard', () => {
+    /* a changed list stored first: the set-up's reset already leaves null, so a save that did nothing passed this case. The
+       list is put back by hand, never by cxReasonsReset, which writes the null itself. */
+    addCxReason('DIVERTED')
+    cxReasonsSave()
+    expect(mem['sqn142_u142@cxreasons'], 'the changed list is stored').toBe(JSON.stringify(['WX', 'OPS', 'LOGS', 'DIVERTED']))
+    delCxReason(3)
     cxReasonsSave()
     expect(mem['sqn142_u142@cxreasons']).toBe(JSON.stringify(null))
   })

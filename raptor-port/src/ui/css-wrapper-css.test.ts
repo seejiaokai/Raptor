@@ -45,10 +45,14 @@
         Counted as the same mistake, because each is read the same way: `& body .y` and `> body` (what the browser makes of
         `body .y`, written out); `:root` anywhere in the first compound (`.on:root .y`); and a first compound `:is(…)` /
         `:where(…)` with such an arm (`:is(body, .x) .y` — the `body` arm is lost, as in a list). An arm is judged by its
-        last compound, the element it stands for: `:is(body.on .x) .y` begins at an `.x`, and matches.
-        Passes: a selector holding `&` past its start (`body.on &`, `body:has(&) .y`) — the browser then puts no page in
-        front, and it matches; `body` later in the selector (`&:has(body)`, `.x body`), which is not this mistake; a class, id or
-        longer name (`.body`, `bodyguard`, `html-x`); the word in a string or a comment.
+        last compound, the element it stands for: `:is(body.on .x) .y` begins at an `.x`, so it passes.
+        So is a selector begun from the page that also holds a later `&` (`> body:has(&) .y`, `& body:has(&) .y`): a
+        leading combinator keeps it relative to the page, whatever stands after.
+        Passes: a selector with no combinator or `&` in front that holds a `&` later (`body.on &`, `body:has(&) .y`) — the
+        browser then puts no page in front, so it is not this mistake; that it matches is not proved (`body& .y` does not); a
+        class, id or longer name (`.body`, `bodyguard`, `html-x`); the word in a string or a comment.
+        ONLY HOW A SELECTOR BEGINS IS JUDGED. `.x body`, `&:has(body)` and `&.on body .y` match nothing either, and are left
+        outside the check on purpose. Names written with CSS escapes are not decoded (`b\6f dy`, `.x\;body`).
         Not looked into: `@scope`, whose rules are not read from the page. Refused although it would match: a `body` rule
         nested in a rule that is itself at `html` (`html:has(&) { body .y { … } }`) — none exists; write it flat.
    The two ways that work: written from the page (`&:has(…) .y` — approvals.css's slim bar), or placed after the wrapper's
@@ -183,8 +187,8 @@ function lostRoots(css: string): Array<{ page: string; sel: string; line: number
     if (/^@scope\b/i.test(b.prelude)) return
     if (!b.prelude.startsWith('@')) {
       for (const p of cut(cover(b.raw), /,/)) {
-        const sel = p.text.trim().replace(/^&(?=[\s>+~])/, '')
-        if (sel.includes('&') || !isRoot(compounds(sel)[0] ?? '')) continue
+        const begun = p.text.trim(), fromPage = /^(&[\s>+~]|[>+~])/.test(begun), sel = begun.replace(/^&(?=[\s>+~])/, '')
+        if ((!fromPage && sel.includes('&')) || !isRoot(compounds(sel)[0] ?? '')) continue
         const at = p.from + p.text.search(/\S/)
         out.push({ page, sel: b.raw.slice(at, p.from + p.text.trimEnd().length).replace(/\s+/g, ' '), line: b.line + b.raw.slice(0, at).split('\n').length - 1 })
       }
@@ -268,6 +272,11 @@ describe('the checker of rule 6 itself (broken examples first)', () => {
     for (const s of ['& body .a', '& > body .a', '> body .a', ':is(body, .b) .a', ':where(:root) .a', ':is(.b, html.on body) .a', ':where(:is(body)) .a', '.b:is(body) .a'])
       expect(lost(`${s} { x: 1 }`), s).toEqual([s])
   })
+  it('caught: begun from the page by a combinator or a written &, though a later & stands in it', () => {
+    for (const s of ['> body:has(&) .a', '+ body:has(&)', '~ :root:has(&)', '& body:has(&) .a', '& > body:has(&)'])
+      expect(lost(`${s} { x: 1 }`), s).toEqual([s])
+    expect(lost('body:has(&) .a { x: 1 }'), 'no leading combinator').toEqual([])
+  })
   it('caught: only the wrong selector of a list, on its own line', () => {
     expect(lostRoots('#page-x {\n.a { x: 1 }\n.b,\n.c:is(.d, .e),\nbody.on .f,\n.g { x: 2 }\n}')).toEqual([{ page: '#page-x', sel: 'body.on .f', line: 5 }])
   })
@@ -282,7 +291,7 @@ describe('the checker of rule 6 itself (broken examples first)', () => {
       { page: '#page-x', sel: 'html .f', line: 14 }, { page: '#page-y', sel: 'body .g', line: 18 },
     ])
   })
-  it('passes: a selector holding & past its start — the browser puts no page in front', () => {
+  it('passes: begun at a root and holding a later & — the browser puts no page in front', () => {
     for (const s of ['body &', 'body.on & .a', 'html:has(&) .a', ':root &', ':is(body, .b) & .a', ':is(body, &) .a'])
       expect(lost(`${s} { x: 1 }`), s).toEqual([])
   })
