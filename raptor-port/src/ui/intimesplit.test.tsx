@@ -67,7 +67,7 @@ beforeEach(async () => {
   DAYS.length = 0; JSON.parse(DSNAP).forEach((d: any) => DAYS.push(d))
   W0().intimes = ['06:00 IN TIME', 'WX 06:30']
   const f = W0().formations
-  while (f.length < 2) f.push(JSON.parse(JSON.stringify(f[0])))
+  while (f.length < 2) f.push(structuredClone(f[0]))
   Object.assign(f[0], { cs: 'VL', to: '14:00', rl: '' }); Object.assign(f[1], { cs: 'RU', to: '14:00', rl: '' })
   INPUTS.length = 0
   SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}; SCHED.als = []
@@ -100,7 +100,7 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
     ['two columns of a document, each cell a paragraph', table(td('<p>VL IN TIME</p>', '<p>0900</p>'), td('<p>RU IN TIME</p>', '<p>1000</p>')), TWO],
     ['two lines in one cell', table(td('VL IN TIME 0900<br>RU IN TIME 1000')), TWO],
     ['a sheet as plain text', '<div>VL IN TIME<span style="white-space:pre"><span style="white-space: normal;">\t</span></span>0900</div><div>RU IN TIME<span style="white-space:pre"><span style="white-space: normal;">\t</span></span>1000</div>', TWO],
-    ['two lines copied from the published page', '<span style="font-weight: 800;">09:00H</span>: VL IN TIME<span style="font-weight: 800;">10:00H</span>: RU IN TIME', ['09:00H: VL IN TIME', '10:00H: RU IN TIME']],
+    ['two lines copied with their boxes lost on the way', '<span style="font-weight: 800;">09:00H</span>: VL IN TIME<span style="font-weight: 800;">10:00H</span>: RU IN TIME', ['09:00H: VL IN TIME', '10:00H: RU IN TIME']],
     ['two boxes copied from the week', '<span class="itline"><span style="font-weight: 800;">09:00H</span>: VL IN TIME</span><button>✕</button><span class="itline"><span style="font-weight: 800;">10:00H</span>: RU IN TIME</span>', ['09:00H: VL IN TIME', '10:00H: RU IN TIME']],
     ['two rows copied from the board', '<div class="itrow"><span class="sb-grip">⠿</span><span class="itline"><b>09:00H</b>: VL IN TIME</span><button>✕</button></div><div class="itrow"><span class="sb-grip">⠿</span><span class="itline"><b>10:00H</b>: RU IN TIME</span><button>✕</button></div>', ['09:00H: VL IN TIME', '10:00H: RU IN TIME']],
     ['three', 'VL IN TIME 0900<br>RU IN TIME 1000<br><br>1100 IN TIME', [...TWO, '11:00 IN TIME']],
@@ -123,6 +123,7 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
     ['the time over the words', '0900<br>VL IN TIME', '09:00 VL IN TIME'],
     ['a remark under it', 'VL IN TIME 0900<br><br>WX', 'VL IN TIME 09:00 WX'],
     ['one row of a sheet', table(td('VL IN TIME', '0900', 'BRIEF', '1020')), 'VL IN TIME 09:00 BRIEF 10:20'],
+    ['one row of a document, each cell a paragraph', table(td('<p>VL IN TIME</p>', '<p>0900</p>', '<p>BRIEF</p>', '<p>1020</p>')), 'VL IN TIME 09:00 BRIEF 10:20'],
     ['a long line whose source is wrapped', '<p>VL IN TIME 0900 +\n1020 BRIEF</p>', 'VL IN TIME 09:00 + 10:20 BRIEF'],
     ['a sentence with styled words', 'VL IN TIME <span>0900</span>, BRIEF <span>1020</span>', 'VL IN TIME 09:00, BRIEF 10:20'],
     ['no time at all', 'VL IN TIME<br>TBC', 'VL IN TIME TBC'],
