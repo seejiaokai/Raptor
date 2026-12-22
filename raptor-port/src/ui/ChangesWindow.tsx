@@ -20,7 +20,7 @@
    — one group per item, the latest-changed on top, every line item-first; every group open until folded. On a phone
    "Hide ▾" beside ✕ sends the panel to the slim bar ("History on · N changes" · "Show ▴"), and where History draws its
    dots the panel says so in his words: "History on: Tap a gold dot on the schedule". */
-import { useFloatWin, phoneLayout, frontWin, makeEscWaits, openKey, BOARD_BAR } from './floatwin'
+import { useFloatWin, phoneLayout, frontWin, openKey, BOARD_BAR } from './floatwin'
 import { useEscWindow } from './sheetfocus'
 import { forward, gone } from './winorder'
 import { closeChanges } from './changesopen'
@@ -131,7 +131,7 @@ export function ChangesWindow() {
      window does (AvailWindow.tsx) — the phone's slim bar too, which is the same window hidden; History goes with it, as by
      its ✕. Over the board the board waits for it (boardescape.ts overBoard). */
   const chgUp = chgDrawn()   // !!CHGWIN && isMember() — the one predicate the guard reads too (ui/windrawn.ts)
-  useEscWindow(el, chgUp ? openKey('chg') : false, closeChanges, { id: 'chg', makeWaits: makeEscWaits })
+  useEscWindow(el, chgUp ? openKey('chg') : false, closeChanges, { id: 'chg' })
   /* every way out hands "in front" back (the code reads of 17 Nov 26, C and E — AvailWindow.tsx) */
   useEffect(() => { if (!chgUp) return; return () => { if (gone('chg')) notify() } }, [chgUp])
   if (!chgUp || !w) return <div className="chgwin" hidden />

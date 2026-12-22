@@ -95,12 +95,22 @@ describe('the keyboard', () => {
     fireEvent.keyDown(screen.getByTestId('in1'), { key: 'Escape' })
     expect(onClose).toHaveBeenCalledTimes(1)
   })
-  it('Escape in a box on the page BEHIND is that box’s own: the window stays', () => {
-    const onClose = vi.fn()
-    render(<Page onClose={onClose} />); open()
-    screen.getByTestId('behind-box').focus()
-    fireEvent.keyDown(screen.getByTestId('behind-box'), { key: 'Escape' })
-    expect(onClose).not.toHaveBeenCalled(); expect(win()).toBeTruthy()
+  /* round 15's redesign, 22 Dec 26 (D2112, D4258; it said "the window stays", typed in or not): a box behind owns Escape only while it
+     holds something he has typed, and only if it puts it back; a press is never lost */
+  describe('a box on the page BEHIND', () => {
+    const press = (type: boolean, answers: boolean) => {
+      const onClose = vi.fn(), put = vi.fn((e: Event) => { if ((e as KeyboardEvent).key === 'Escape') e.preventDefault() })
+      render(<Page onClose={onClose} />); open()
+      const box = screen.getByTestId('behind-box') as HTMLInputElement
+      if (answers) box.addEventListener('keydown', put)
+      box.focus()
+      if (type) box.value = 'typed'
+      fireEvent.keyDown(box, { key: 'Escape' })
+      return [put.mock.calls.length, onClose.mock.calls.length]
+    }
+    it('typed in, and it puts its words back: the press is its own, the window stays', () => { expect(press(true, true)).toEqual([1, 0]) })
+    it('nothing typed in it: the window closes, the box is not asked', () => { expect(press(false, true)).toEqual([0, 1]) })
+    it('typed in, but Escape is nothing to it (a search box): the window closes', () => { expect(press(true, false)).toEqual([0, 1]) })
   })
 })
 

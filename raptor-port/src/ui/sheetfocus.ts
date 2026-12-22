@@ -23,11 +23,12 @@
    answer answers nothing until the sheet's right-hand button is pressed, so nothing is one key-press from being done by
    accident. Every other sheet still lands on its box. */
 import { useEffect, useRef, type RefObject } from 'react'
-import { TIME_TXT } from '../engine/slots'
 
 /* Reopening the same box gives it a new place above the bell (chat 481, 20 Dec 26). */
 let lastJoined = 0
 export const sheetVersion = () => lastJoined
+/** ONE COUNT for everything Escape can close, the question sheets among them (the one list, below) */
+export const nextTurn = (): number => ++lastJoined
 const sheets: { el: HTMLElement; joined: number }[] = []
 const STOPS = 'button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])'
 function keepKeys(e: KeyboardEvent): void {
@@ -152,109 +153,148 @@ export function locate(el: HTMLElement): () => HTMLElement | null {
   }
 }
 
-/* ESCAPE CLOSES WHAT DOES NOT HOLD THE KEYS ([VEILED-WINDOWS-BAR]'s Escape part, 3 Nov 26 — the design guide §2: Escape
-   closes what opened last, and the keys go back to the button that opened it). The board's small menus (+ Block,
-   Templates, the plans selector, a jet's stores, + Wave — board.ts popMenu, interactions.ts openStoresMenu), the Traffic
-   window and the day-details window take no keyboard, so no sheet's own Escape reaches them, and with one up Escape did
-   nothing at all (the Scheduler Board under it rightly waits for what is over it — boardescape.ts overBoard).
-   Each joins this one list as it opens and leaves it as it closes; the newest answers. One listener on the document, in
-   the capture phase — before the board's own Escape comes back up the tree, and before the page's own keys — taking the
-   press so nothing under it closes too. A question sheet or a window that holds the keys (topSheet) stands over these and
-   answers its own Escape first. A held key's repeats are not a press, as on the board.
-   IN A BOX BEHIND IT, ESCAPE IS THE BOX'S (the fresh read of 3 Nov 26, finding 1): with the keys in a schedule box on the
-   page behind — a callsign, a time, a remark, Tabbed to while a window or menu stays up — Escape puts the box's old words
-   back (textedit.ts routeKeyDown, D1011) and the window waits for the next one, as the movable windows (FloatWindow.tsx)
-   and the board (boardescape.ts) already leave it. Taking it there closed the window and left the words typed, saved on
-   the box's blur. Not the box the entry hangs from (`from`): the duty role's pick-list hangs from the role box itself,
-   so there the first Escape closes the list and the second puts the role back.
-   ONLY THE SCHEDULE'S OWN BOXES (the narrow read of that fix, R1): exactly the boxes whose Escape textedit.ts
-   routeKeyDown answers — the week's text cells, an input's cells on the week and the board, the board's wrapping boxes, its
-   time boxes, the in-time lines, the stores, area and area-time cells. Any other box (a search box, a select, a checkbox,
-   a Traffic line under a menu) does nothing with Escape, and stepping aside there left every Escape dead until the keys
-   moved. */
-/* `id` names a window that comes forward by a press (escToTop); `waits` says something opened over it after it answers
-   this Escape first, outside this list — a seat armed, the bell's list ([ALLAVAIL-ESCAPE], useEscWindow below). `waits` is
-   made by `makeWaits` as the entry joins, and made AGAIN each time it comes forward (escToTop): what was opened before it
-   came forward is older than it, and waits (the code reads of 17 Nov 26, B — a seat armed, then the window pressed,
-   still took the Escape the window should have). */
-type EscEntry = { box: () => HTMLElement | null; close: () => void; from: HTMLElement | null; id?: string
-  makeWaits?: () => () => boolean; waits?: () => boolean }
-const OWN_ESC = '[data-txt],[data-inp],[data-ifld],textarea[data-bfld],[data-itline],[data-bombs],[data-area],[data-atime]'
-function ownEscape(at: HTMLElement): boolean {
-  if (at.closest(OWN_ESC)) return true
-  /* the board's <input> boxes put the old value back on Escape only where they hold a time (D1011) */
-  const b = at.closest<HTMLElement>('input[data-bfld]')
-  return !!b && TIME_TXT.test(b.dataset.bfld || '')
+/* ONE ESCAPE, ONE THING: THE NEWEST HE CAN SEE (the design guide §2; his D2112, D4258; [VEILED-WINDOWS-BAR] 3 Nov 26,
+   [ALLAVAIL-ESCAPE] 17 Nov 26, and round 15's redesign, stage R3, 22 Dec 26). Everything Escape closes stands in ONE list, in the
+   order it opened or was last brought forward: the board's small menus, the Traffic and day-details windows, the squadron list, an
+   opened row, ALL AVAIL and Changes, every floating window (ui/FloatWindow.tsx), the Leave War's windows (leavewar/ui/Sheet.tsx),
+   an armed seat (ui/armescape.ts). Four separate orders, each guessing at the others, let one press close two things or nothing.
+   ONE COUNT gives the places (`nextTurn`), the question sheets' among them; ONE FUNCTION decides (`escFront`); the eye reads the
+   same list (`layerOf`). A new thing Escape closes JOINS THE LIST (`escCloses`), never keeps a listener of its own.
+   - OUT OF SIGHT IS PASSED OVER, NOT FORGOTTEN: the Leave War stays mounted behind another tab, and a window of its own left up
+     there answers again when he comes back to it, and deadens nothing meanwhile.
+   - A QUESTION SHEET that holds the keys (useSheetFocus) and opened after the front thing answers its own Escape first.
+   - A BOX HE HAS TYPED IN, outside the front thing, is asked first: Escape puts its old words back (textedit.ts routeKeyDown, D1011;
+     a figure box). "Typed in" is the ONE test of that: its words differ from what they were as the keys came to it. The press is
+     only OFFERED to it: a box that does nothing with Escape (a search box, a Traffic line) leaves it, and the front thing closes
+     then, so a press is never lost. A box he has typed nothing in owns nothing.
+   - A held key's repeats are not a press, as on the board. */
+/* `id` names a window that comes forward by a press (escToTop). `waits`: something outside this list stands over it and answers this
+   press itself. */
+interface EscMore {
+  id?: string
+  /** its place, where it was taken as the thing was first drawn (nextTurn); left out, it is the newest now */
+  at?: number
+  waits?: (e?: KeyboardEvent) => boolean
+  /** a floating window: the boxes inside it hear Escape first, so it answers once the press has come all the way up */
+  late?: boolean
+  /** where it belongs to a page kept mounted behind another tab: is that page the one showing? */
+  shown?: () => boolean
+  /** a window that blocks the page under it (the Leave War's sheets): it takes a layer among the floating ones (layerOf) */
+  blocks?: boolean
+  /** are these keys its own? Left out: inside its box, or on what it hangs from */
+  keysIn?: (at: HTMLElement) => boolean
 }
-const escs: EscEntry[] = []
-function escTop(e: KeyboardEvent): void {
-  if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || e.isComposing) return
-  /* a menu taken away by any other way (a click outside, a pick, another menu) leaves the list here */
-  for (let i = escs.length - 1; i >= 0; i--) { const b = escs[i]!.box(); if (!b || !b.isConnected) escs.splice(i, 1) }
-  const top = escs[escs.length - 1]
-  if (!top) { document.removeEventListener('keydown', escTop, true); return }
-  if (topSheet()) return
-  if (top.waits && top.waits()) return
-  const at = document.activeElement as HTMLElement | null
-  if (at && at !== document.body && typeof at.closest === 'function' && ownEscape(at)) {
-    const b = top.box()
-    if (!(b && b.contains(at)) && !(top.from && top.from.contains(at))) return
-  }
-  e.stopPropagation(); e.preventDefault()
-  top.close()
-}
-/** Escape closes this until the returned function is called (or `box` is off the page). `close` does the closing and
-    gives the keys back. */
-export function escCloses(box: () => HTMLElement | null, close: () => void, from: HTMLElement | null = null,
-  more: { id?: string; makeWaits?: () => () => boolean } = {}): () => void {
-  const entry: EscEntry = { box, close, from, ...more, waits: more.makeWaits ? more.makeWaits() : undefined }
-  if (!escs.length) document.addEventListener('keydown', escTop, true)
-  escs.push(entry)
-  return () => {
-    const i = escs.indexOf(entry)
-    if (i >= 0) escs.splice(i, 1)
-    if (!escs.length) document.removeEventListener('keydown', escTop, true)
-  }
-}
-/** WHAT OF THIS LIST WOULD ANSWER AN ESCAPE NOW — the box of its newest entry still on the page; null with nothing up, a
-    sheet holding the keys over it, or the entry waiting for something opened over it (escTop's own tests, asked without
-    taking the press). A window that keeps an Escape listener of its own beside this list (an input's window on the Inputs
-    page, ui/InputWindow.tsx) asks before it answers, so "what opened last" holds between the two: every entry here that
-    can stand over that window is a menu a press outside closes, so one that is up was opened after the window's last
-    press. */
-export function escListTop(): HTMLElement | null {
+type EscEntry = EscMore & { at: number; box: () => HTMLElement | null; close: () => void; from: HTMLElement | null }
+const escs: EscEntry[] = []                       // oldest first, by `at`
+const watchers = new Set<() => void>()
+const moved = (): void => { for (const w of [...watchers]) w() }
+/** told whenever the order changes: a thing opened, closed or brought forward */
+export const subscribeEscOrder = (fn: () => void): (() => void) => { watchers.add(fn); return () => { watchers.delete(fn) } }
+const inSight = (b: HTMLElement): boolean => b.isConnected && !b.closest('[hidden], .page:not(.on)')
+const seen = (x: EscEntry): HTMLElement | null => { const b = x.box(); return b && inSight(b) && x.shown?.() !== false ? b : null }
+const sheetOver = (at: number, box: HTMLElement): boolean => sheets.some(s => s.joined > at && s.el.isConnected && !box.contains(s.el))
+/** THE ONE DECISION: what the next Escape is for. `hold`: something outside the list stands over it and answers itself. */
+function escFront(e?: KeyboardEvent): { entry: EscEntry; box: HTMLElement; hold: boolean } | null {
   for (let i = escs.length - 1; i >= 0; i--) {
-    const e = escs[i]!, b = e.box()
-    if (!b || !b.isConnected) continue
-    return topSheet() || (e.waits && e.waits()) ? null : b
+    const entry = escs[i]!, box = seen(entry)
+    if (box) return { entry, box, hold: sheetOver(entry.at, box) || !!entry.waits?.(e) }
   }
   return null
 }
-/** D2112, D4258: IS THIS ESCAPE SOMETHING ELSE'S BEFORE THE SHEET `own` MAY TAKE IT? The Leave War's sheets
-    (leavewar/ui/Sheet.tsx) hear Escape beside this list and before most of the app, so they ask this one question instead of
-    each keeping its own list of what may stand over them: the squadron menu and the Tracker's question were each missing
-    from it, and one press closed two things, or the older one. True where a listener before has answered this very press; a
-    question stands (always the newest thing, and Escape is its safe answer); or something of this list is up outside `own`.
-    What of the list was already up as the sheet opened is not asked: nothing there stays up while a sheet opens. The menus
-    close on a press elsewhere or as the keys leave them, ALL AVAIL and Changes on leaving the schedule (state/view.ts
-    setPage). A floating window keeps an order of its own: ui/winorder.ts frontWinTakesEscape.
-    The Tracker's question counts only where it is on screen, on its own page or asked over another. Left up on its page
-    behind another tab, nobody would answer the press, and every Leave War window would be deaf to Escape. */
-const ESC_QUESTIONS = '.askcard, .inped-xask, .page.on #dlgModal, .trk-askonly #dlgModal'
-export function escAbove(own: HTMLElement | null, e?: KeyboardEvent): boolean {
-  if (e?.defaultPrevented || document.querySelector(ESC_QUESTIONS)) return true
-  const top = escListTop()
-  return !!top && !own?.contains(top)
+/* WHAT A BOX SAID AS THE KEYS CAME TO IT */
+const TICKS = /^(button|checkbox|color|file|image|radio|range|reset|submit)$/
+const typingBox = (n: HTMLElement): boolean => n.tagName === 'TEXTAREA' || n.isContentEditable || n.matches('[contenteditable=""],[contenteditable="true"]')
+  || (n.tagName === 'INPUT' && !TICKS.test((n as HTMLInputElement).type))
+const wordsOf = (n: HTMLElement): string => (n.tagName === 'INPUT' || n.tagName === 'TEXTAREA' ? (n as HTMLInputElement).value : n.textContent ?? '')
+let came: { box: HTMLElement; words: string } | null = null
+/* not seen arriving: taken as typed in, since the press is only offered to it */
+const typedIn = (n: HTMLElement): boolean => typingBox(n) && (came?.box !== n || came.words !== wordsOf(n))
+
+let offered: { e: KeyboardEvent; entry: EscEntry } | null = null
+function escTop(e: KeyboardEvent): void {
+  offered = null
+  if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || e.isComposing) return
+  /* a menu taken off the page by any other way (a click outside, a pick, another menu) leaves the list here; one whose box is only
+     not drawn for a moment (a row a filter hides) names none, and keeps its place */
+  const n = escs.length
+  for (let i = escs.length - 1; i >= 0; i--) { const b = escs[i]!.box(); if (b && !b.isConnected) escs.splice(i, 1) }
+  if (escs.length !== n) moved()
+  const front = escFront(e)
+  if (!front || front.hold) return
+  const { entry, box } = front
+  const at = document.activeElement as HTMLElement | null
+  const mine = !at || at === document.body || (entry.keysIn ? entry.keysIn(at) : box.contains(at) || !!entry.from?.contains(at))
+  /* an untouched box behind a floating window would answer by letting the keys go: the window takes the press now, unless one of its own
+     questions stands (that one answers) */
+  const now = entry.late ? !mine && typingBox(at!) && !typedIn(at!) && !questionStands() : mine || !typedIn(at!)
+  if (!now) { offered = { e, entry }; return }
+  /* the first listener on the document: no other page listener hears a press answered here */
+  e.stopImmediatePropagation(); e.preventDefault()
+  entry.close()
 }
-/** The window named `id`, opened again or pressed, answers the next Escape first — "Escape closes what opened last"
-    (the design guide §2) read as the one he last brought forward, as the two floating windows stand one over the other
-    by the press (ui/floatwin.ts raiseWin, which calls this) */
+/* the press has come all the way up and nothing took it: the front thing's after all */
+function escLate(e: KeyboardEvent): void {
+  const was = offered
+  offered = null
+  if (!was || was.e !== e || e.defaultPrevented) return
+  e.preventDefault(); e.stopPropagation()
+  was.entry.close()
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('focusin', e => { const n = e.target; came = n instanceof HTMLElement && typingBox(n) ? { box: n, words: wordsOf(n) } : null }, true)
+  document.addEventListener('keydown', escTop, true)
+  window.addEventListener('keydown', escLate)
+}
+/** Escape closes this until the returned function is called (or its box is off the page). `close` does the closing and
+    gives the keys back. */
+export function escCloses(box: () => HTMLElement | null, close: () => void, from: HTMLElement | null = null, more: EscMore = {}): () => void {
+  const entry: EscEntry = { box, close, from, ...more, at: more.at ?? nextTurn() }
+  let i = escs.length
+  while (i > 0 && escs[i - 1]!.at > entry.at) i--
+  escs.splice(i, 0, entry)
+  moved()
+  return () => {
+    const j = escs.indexOf(entry)
+    if (j >= 0) { escs.splice(j, 1); moved() }
+  }
+}
+/** WHAT OF THIS LIST WOULD ANSWER AN ESCAPE NOW: its box; null where nothing would, or a floating window. For the one window that
+    still keeps a listener of its own beside its floating window (an input's, ui/InputWindow.tsx). */
+export function escListTop(): HTMLElement | null {
+  const f = escFront()
+  return f && !f.hold && !f.entry.late ? f.box : null
+}
+/** A question that stands on the page and answers Escape itself, with its safe answer. The Tracker's counts only where it is on
+    screen: left up on its page behind another tab, every Leave War window would be deaf to Escape. */
+export const questionStands = (): boolean => !!document.querySelector('.askcard, .inped-xask, .page.on #dlgModal, .trk-askonly #dlgModal')
+/** Is the window named `id` one he can see? One that is not in the list is taken as seen: nothing here says otherwise. */
+export const winInSight = (id: string): boolean => { const x = escs.find(y => y.id === id); return !x || !!seen(x) }
+/** Are the keys in a floating window that came forward after `at`? A blocking sheet keeps Tab inside itself, but not from a window
+    over it. */
+export const keysInWinNewerThan = (at: number): boolean => {
+  const k = document.activeElement
+  return !!k && escs.some(x => !!x.late && x.at > at && !!x.box()?.contains(k))
+}
+/** THE LAYER THE EYE SEES IT ON (row 14): the floating windows (by name) and the windows that block the page (by place), each over
+    the one before it, from 410 - under the input calendar's 420. Null while no floating window stands over a blocking one: the
+    stylesheets' own two layers and the sheet's `raised` say it then. */
+export function layerOf(who: string | number): number | null {
+  const up = escs.filter(x => (x.late || x.blocks) && seen(x))
+  const under = up.findIndex(x => x.blocks)
+  if (under < 0 || !up.some((x, i) => i > under && x.late)) return null
+  const i = up.findIndex(x => (typeof who === 'string' ? x.id === who : !!x.blocks && x.at === who))
+  return i < 0 ? null : Math.min(419, 410 + i)
+}
+/** The window named `id`, opened again or pressed, answers the next Escape first: "Escape closes what opened last" read as the one he
+    last brought forward (ui/floatwin.ts raiseWin, which calls this). What hangs INSIDE it - its question, its legend, its picker -
+    comes forward with it, or a press on the question would put the window over its own question. */
 export function escToTop(id: string): void {
-  const i = escs.findIndex(x => x.id === id)
-  if (i < 0) return
-  const e = escs[i]!
-  if (e.makeWaits) e.waits = e.makeWaits()
-  if (i < escs.length - 1) escs.push(escs.splice(i, 1)[0]!)
+  const e = escs.find(x => x.id === id)
+  if (!e) return
+  const box = e.box()
+  const go = [e, ...escs.filter(x => x !== e && x.at > e.at && !!box && !!x.box() && box.contains(x.box()))]
+  for (const x of go) { escs.splice(escs.indexOf(x), 1); x.at = nextTurn(); escs.push(x) }
+  moved()
 }
 /** The keys back on `to`, if they are nowhere or inside what just closed — never taken from where they went meanwhile. */
 export function keysBack(to: (() => HTMLElement | null) | null, from?: HTMLElement | null): void {
@@ -269,14 +309,12 @@ export function keysBack(to: (() => HTMLElement | null) | null, from?: HTMLEleme
    a press on its ✕ saves it; and when it closes, by any way out, the keys go back to where they were when it opened — its
    Traffic button or ⓘ — if they are nowhere or were inside it. `box` is the window's own element while it is up.
    The ALL AVAIL window and the changes window join the same way ([ALLAVAIL-ESCAPE], his D2112, 17 Nov 26): `opts.id` lets
-   a press bring one forward in the list (escToTop), and `opts.makeWaits`, run as it opens and as it comes forward, says
-   what was opened over it since — a seat armed, the bell's list — whose own Escape answers first (ui/floatwin.ts
-   makeEscWaits).
+   a press bring one forward in the list (escToTop).
    OPENED AGAIN, IT REMEMBERS THE NEW OPENER (the code reads of 17 Nov 26, D): `open` may be a value that changes with
    each explicit opening — the ALL AVAIL window opened from count B while up from count A — and never on a redraw; a new
    value joins the list afresh, the newest, and Escape gives the keys back to B. */
 export function useEscWindow(box: RefObject<HTMLElement | null>, open: boolean | string, close: () => void,
-  opts: { id?: string; makeWaits?: () => () => boolean } = {}): void {
+  opts: { id?: string } = {}): void {
   useEffect(() => {
     if (!open) return
     const el = box.current
@@ -286,7 +324,7 @@ export function useEscWindow(box: RefObject<HTMLElement | null>, open: boolean |
       const a = document.activeElement as HTMLElement | null
       if (a && el && el.contains(a)) a.blur()
       close()
-    }, was && was !== document.body ? was : null, { id: opts.id, makeWaits: opts.makeWaits })
+    }, was && was !== document.body ? was : null, { id: opts.id })
     return () => { off(); keysBack(back, el) }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- on opening and closing only: re-joining the list on a repaint would make this window the newest over a menu opened after it; `close` and `box` are the window's own, fixed for its life
   }, [open])

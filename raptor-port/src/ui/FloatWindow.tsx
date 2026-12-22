@@ -17,8 +17,8 @@
        is made inert, and Tab is not held inside it;
      · focus is moved INTO the window when it opens and back to whatever opened it when it closes;
      · a press anywhere on a window brings it to the front (two bounded layers, as the two older windows have);
-     · Escape closes the FRONT window — when the keyboard is in a window, or nowhere. Escape typed in a box on the page
-       BEHIND is that box's own (a cell being edited puts its text back on Escape): the window stays.
+     · Escape closes the FRONT window: it stands in the app's one Escape list (ui/sheetfocus.ts). A box he has TYPED in is asked
+       first (a cell being edited puts its text back on Escape, and the window stays); an untouched one owns no Escape.
    WHERE HE PUT IT IS KEPT per window id for the life of the page (never stored — the changes window's own rule), and
    only the PLACE: these windows size themselves to what they hold, so the size a drag happened to freeze is let go.
 
@@ -63,9 +63,10 @@
    check's F3). The card's own Escape is the newest of the app's Escape list, which marks the key used, so the Escape
    below stands aside while it stands (`defaultPrevented`). A window with no `asks` — the Input window, which keeps its own
    question (his D1622, D3413 141 A), and the windows that only show things — closes as before. */
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { frontWin, holdPageScroll, phoneLayout, useFloatWin } from './floatwin'
-import { forward, gone, keysInPageBox, winBox, setWinBox, takeBeside } from './winorder'
+import { forward, gone, winBox, setWinBox, takeBeside } from './winorder'
+import { escCloses, layerOf, subscribeEscOrder } from './sheetfocus'
 import { putBack, refit } from './kbscroll'
 import { useVersion } from './useStore'
 import { notify } from '../state/store'
@@ -223,11 +224,17 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
        W19 (c2): in front of the order yet answering Escape only with the keys in it, it left ALL AVAIL deaf); opened by
        itself (`quietOpen`) it does not take the keys either */
     if (!bystander && forward(id)) notify()
+    /* Escape is the one list's (ui/sheetfocus.ts): it joins as the newest, and comes forward with every press (raiseWin). A window with
+       `asks` asks first, the card hanging from its own ✕ — at the ✕ pressed his D1626; at Escape, a key that presses no control,
+       the ✕ is not in his words: READING D1628. Timing never joins: it answers only with the keys inside it. */
+    const off = bystander ? null : escCloses(() => el.current, () => { if (asksRef.current) leave(xBtn.current); else closeRef.current() }, null,
+      { id, late: true, waits: () => frontWin() !== id })
     if (!quietOpen && n && !n.contains(document.activeElement)) n.focus({ preventScroll: true })
     /* a passing note already on screen moves clear of the buttons this window has just put at the foot of a phone's
        screen (D731 (1) — ui/toast.ts placeToast) */
     placeToast()
     return () => {
+      off?.()
       /* the one left comes forward - and is repainted, so it wears the mark */
       if (gone(id)) notify()
       const at = document.activeElement
@@ -254,34 +261,14 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the window's own element, for its life
   }, [])
 
-  useEffect(() => {
-    if (bystander) return  // Timing listens even while folded (chat 481, 20 Dec 26).
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || frontWin() !== id) return
-      /* in a box on the page behind, Escape is that box's own — a box he types in (a cell being edited puts its text
-         back on Escape). A BUTTON behind that still holds the keys owns no Escape (F7 of the 3 Nov 26 re-check: with the
-         month's arrow last pressed, Escape did nothing, the window staying up); the window in front closes. A box in a
-         Leave War sheet is not the page's: Escape comes this far from there only when the sheet stood aside for this window
-         (D4258; winorder.ts keysInPageBox, asked by the sheet too). */
-      if (keysInPageBox()) return
-      /* ONE ESCAPE, ONE WINDOW (F2 of the re-check): the key is marked used, so the window that comes to the front as
-         this one goes does not take the same press and close too — the input's window behind the day closed with what
-         was typed in it. Every window here asks `defaultPrevented` first. */
-      e.preventDefault()
-      e.stopPropagation()
-      /* (a window with `asks`: asked first, the card hanging from its own ✕ — at the ✕ pressed his D1626; at Escape, a
-         key that presses no control, the ✕ is not in his words: READING D1628) */
-      if (asksRef.current) leave(xBtn.current)
-      else closeRef.current()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [id, bystander])
+  /* the layer the eye sees it on, where it stands over a window that blocks the page, or under one (ui/sheetfocus.ts layerOf) */
+  const layer = useSyncExternalStore(subscribeEscOrder, () => layerOf(id))
 
   return (
     <div
       className={'floatwin' + (className ? ' ' + className : '') + (rests ? ' rests' : '') + (sheet && tall ? ' is-tall' : '') + (frontWin() === id ? ' front' : '')}
       ref={el}
+      style={layer ? { zIndex: layer } : undefined}
       data-bystander={bystander ? '' : undefined}
       /* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the app's own stacking order, with its own backdrop, focus and Escape rules; these windows leave the page behind them working (D641, aria-modal false), stand one over another in the order they were pressed, and close on Escape front-first through this module's own order — layered on purpose */
       role="dialog"

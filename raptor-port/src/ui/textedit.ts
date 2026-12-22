@@ -3,6 +3,7 @@
    funnel), Enter commits everywhere (including sim notes), Escape restores
    the model value, and contenteditable drift is healed in place from the
    model rather than by a rebuild. */
+import './armescape'
 import { DAYS } from '../engine/data'
 import { txtGet, txtSet, TIME_TXT } from '../engine/slots'
 import { inpById, inpTimeText, remarksTyped } from '../engine/inputs'
@@ -591,15 +592,8 @@ export function routeKeyDown(e: KeyboardEvent) {
     return
   }
   const tx = t && t.closest && t.closest('[data-txt]') as HTMLElement | null
-  /* Escape outside a text field puts an armed slot down — the reference's
-     global escape hatch (ref 4201), lost in the port. Inside a text field
-     Escape keeps its restore-the-text meaning below. */
-  if (!tx) {
-    if (e.key === 'Escape' && view.ARM) {
-      view.disarmSlot(); notify()
-    }
-    return
-  }
+  /* (Escape puts an armed slot down through the app's one Escape list — ui/armescape.ts, loaded above) */
+  if (!tx) return
   /* Enter commits a one-line text field instead of inserting a line break;
      Escape abandons the edit and puts the model value back. Enter commits in
      the sim-notes block too — txtSet collapses the break anyway. */

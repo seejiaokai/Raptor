@@ -23,7 +23,7 @@ import { HOOKS } from '../engine/hooks'
 import { AVAILWIN, setAvailWin, setBellList, BELLLIST, DRAWER, setDrawer, OILLIST, setOilList } from './pops'
 import { frontWin } from './floatwin'
 import { openScheduler } from './board'
-import { forward, gone, _resetFloatWins } from './winorder'
+import { forward, _resetFloatWins } from './winorder'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -128,9 +128,13 @@ describe('Escape closes the ALL AVAIL window', () => {
     await click(weekChip())
     const box = $(`#eWeek .day[data-day="${TUE}"] [data-txt]`)
     expect(box, 'a text box on the week').toBeTruthy()
+    /* (with words typed in it: an untouched box owns no Escape since round 15's redesign, 22 Dec 26) */
+    const was = box.textContent
     box.focus()
+    box.textContent = 'typed'
     await key('Escape')
     expect(availUp(), 'the window waits while the box answers').toBe(true)
+    expect(box.textContent, 'the box put its words back').toBe(was)
     ;(document.activeElement as HTMLElement | null)?.blur?.()
     await key('Escape')
     expect(availUp()).toBe(false)
@@ -229,10 +233,11 @@ describe('two windows up: the one opened or pressed last answers first', () => {
 
   it('a window of the input kind brought in front after it (an input\'s own window) answers first; then ALL AVAIL closes', async () => {
     await click(weekChip())
-    await act(async () => { forward('inputedit') })   // what the input's own window does as it opens (FloatWindow.tsx)
+    /* (a real one drawn, the holiday OIL list: until 22 Dec 26 only its name was put in front, and a window nobody drew cannot stand
+       in the app's one list) */
+    await act(async () => { setOilList({ from: '2026-07-14', to: '2026-07-14', name: 'Test Day' }); notify() })
     await key('Escape')
-    expect(availUp(), 'ALL AVAIL waits while the input window is in front').toBe(true)
-    await act(async () => { gone('inputedit') })      // what it does as it closes
+    expect([availUp(), !!OILLIST], 'ALL AVAIL waits while the input window is in front').toEqual([true, false])
     await key('Escape')
     expect(availUp()).toBe(false)
   })

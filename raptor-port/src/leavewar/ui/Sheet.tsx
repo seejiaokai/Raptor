@@ -22,8 +22,8 @@ import { holdReadOnly } from '../../ui/heldro'
 import { followVisible } from '../../ui/vvfollow'
 import { holdPageScroll } from '../../ui/floatwin'
 import { screenBox } from '../../ui/kbscroll'
-import { escAbove, topSheet } from '../../ui/sheetfocus'
-import { frontWinTakesEscape, keysInWinOver, winTurn } from '../../ui/winorder'
+import { keysInWinNewerThan, layerOf, nextTurn, questionStands, subscribeEscOrder, topSheet } from '../../ui/sheetfocus'
+import { lwEscCloses } from './lwescape'
 import { usePhone } from './phone'
 import { askSheet, blurIn, closeForDay, gridDay, pressAgain, sheetCountAsks, tappedControl } from './sheetask'
 
@@ -683,52 +683,19 @@ export function Sheet({
      the topmost-sheet guard below never saw them: one Escape closed the viewer AND the person window under it, this
      listener being heard first on the same document. While such a window opened AFTER this sheet stands, Escape is left
      to it; one that was already up when this sheet opened is under it, and changes nothing.
-     WHAT WAS UP AS IT OPENED is remembered once, for the sheet's life: a changed prop makes the listeners below again, and
-     what is up by then may have opened over it.
-     The floating windows' turn is read as the sheet is first DRAWN, with `over` below, so the keys and the eye agree: one that
-     opens in the same go is over it. A holiday saved from the Events list draws that list again and opens the OIL list on
-     it at once; read after both had joined, the OIL list counted as under it (chat 514, 22 Dec 26). */
-  const [turn] = useState(winTurn)
-  const under = useRef<{ sheet: HTMLElement | null } | null>(null)
-  useEffect(() => { under.current ??= { sheet: topSheet() } }, [])
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      const top = topSheet()
-      if (top && top !== under.current?.sheet && !panelRef.current?.contains(top)) return
-      /* KEPT-MOUNTED guard (bug-hunt fix, 1 Sep 26): since the Leave War tab
-         stays mounted behind a tab switch (LeaveWarPage), a sheet left open
-         when the reader switched away keeps this capture listener alive on a
-         RAPTOR page — where its stopPropagation used to swallow the Escape
-         that Raptor's own cell editing (textedit.ts) restores on, and close
-         the hidden sheet behind the reader's back. Act only while the Leave
-         War section is the one showing; no wrapper (the standalone app) means
-         always. */
-      const pg = document.getElementById('page-leavewar')
-      if (pg && !pg.classList.contains('on')) return
-      if (OPEN.length && OPEN[OPEN.length - 1] !== panelRef.current) return
-      /* Escape on a sheet's own part drawn on the page (`.sheet-part` — the Events list's note) closes that part only: it
-         opened last (the design guide §3); the part answers it itself (the Events fix's narrow read, 29 Oct 26) */
-      if ((e.target as Element | null)?.closest?.('.sheet-part')) return
-      /* …and a question hanging from one of its buttons (owner D1628 — the posting's "Delete Hex?", ui/AskCard.tsx) opened
-         last too: it answers Escape itself, with its safe answer, and the sheet stays (the walk of 4 Nov 26, S5) */
-      /* …ANYWHERE on the page (G1-6a — the second check's F10): "Discard what you typed?" asked at a tap outside hangs from
-         the control tapped, outside this window, and this listener, added before the card's, hears the key first — it
-         would ask again and the card jump to the ✕. The card answers it (Keep editing) */
-      /* …AND SO DOES WHATEVER ELSE OPENED OVER IT (D2112, D4258: one Escape, one thing, what opened last): the Tracker's
-         question, the squadron list and any menu (ui/sheetfocus.ts escAbove), and a floating window opened or pressed since
-         this sheet opened (ui/winorder.ts). Answered here, the press is marked, so nothing after this listener takes it too. */
-      if (escAbove(panelRef.current, e) || frontWinTakesEscape(turn)) return
-      e.stopPropagation(); e.preventDefault()
-      if (closeMayStay && e.repeat) return
-      /* Escape asks as the ✕ does (his D3413 140 A), the card from the ✕ — where it hangs at a key that
-         presses no control is not in his words (READING D1628; told to him on card 154 part 1) — and leaves no box
-         first: Escape abandons (the first check's F1) */
-      leaveRef.current('esc', null)
-    }
-    document.addEventListener('keydown', esc, true)
-    return () => document.removeEventListener('keydown', esc, true)
-  }, [panelRef, closeMayStay, turn])
+     ITS PLACE IS TAKEN AS IT IS FIRST DRAWN, so the keys and the eye agree: a window that opens in the same go is over it. A holiday
+     saved from the Events list draws that list again and opens the OIL list on it at once; read after both had joined, the OIL
+     list counted as under it (chat 514, 22 Dec 26).
+     IT STANDS IN THE APP'S ONE ESCAPE LIST since round 15's redesign (ui/sheetfocus.ts: only the newest thing in sight answers, and
+     one place says which). What the list cannot see waits here: a question standing anywhere on the page (his D1628, D2112, D4258),
+     and the window's own part drawn on the page (`.sheet-part`, the Events list's note), which closes that part only. Escape asks as
+     the ✕ does (his D3413 140 A), the card from the ✕ — where it hangs at a key that presses no control is not in his words
+     (READING D1628; told to him on card 154 part 1) — and leaves no box first: Escape abandons (the first check's F1). */
+  const [turn] = useState(nextTurn)
+  useLayoutEffect(() => lwEscCloses(() => panelRef.current, () => leaveRef.current('esc', null), null, {
+    at: turn, blocks: modal,
+    waits: e => questionStands() || !!(e?.target as Element | null)?.closest?.('.sheet-part'),
+  }), [panelRef, turn, modal])
   /* TAB STAYS IN THE SHEET (the absence-record re-test, W5-F3, 26 Sep 26 — found by the orders walker). The scrim
      keeps a MOUSE off the war behind an open sheet; the keyboard was never held — Tab walked out to the Period picker,
      Stage advance and the rest, and a war switched there left this sheet open and live, its next bid landing in the war
@@ -742,8 +709,8 @@ export function Sheet({
     if (!modal) return          // a window that does not block the page does not hold the keyboard either (D641)
     const trap = (e: KeyboardEvent) => {
       if (e.key !== 'Tab') return
-      const top = topSheet()
-      if (top && top !== under.current?.sheet && !panelRef.current?.contains(top)) return
+      const top = topSheet(turn)
+      if (top && !panelRef.current?.contains(top)) return
       const pg = document.getElementById('page-leavewar')
       if (pg && !pg.classList.contains('on')) return
       const panel = panelRef.current
@@ -762,7 +729,7 @@ export function Sheet({
       /* …AND TO A FLOATING WINDOW OPENED OR PRESSED SINCE THIS SHEET OPENED, WHILE THE KEYS ARE IN IT (the Escape's own rule,
          above): the OIL list's first Tab went to the window behind it. Such a window holds no keys (D641), so past its last
          control they come back here. */
-      if (keysInWinOver(turn)) return
+      if (keysInWinNewerThan(turn)) return
       if (!f.length) { e.preventDefault(); return }
       const first = f[0]!, last = f[f.length - 1]!
       if (!at || !inside(at)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return }
@@ -782,6 +749,9 @@ export function Sheet({
      bidding" window (a blocking sheet, opened from the chip above the grid) came up at the panel's own layer, under it,
      unseen - the chip seemed to do nothing, and the panel took the presses meant for the window's months. */
   useGridDayClose(modal, closeMayStay, panelRef, countRef, closeRef)
+  /* …AND WHERE A FLOATING WINDOW OPENED OVER IT SINCE, each is drawn over the one before it (row 14; ui/sheetfocus.ts layerOf) */
+  const layer = useSyncExternalStore(subscribeEscOrder, () => layerOf(turn))
+  const under = layer ? { zIndex: layer } : undefined
   const over = raised || (modal && typeof document !== 'undefined' && !!document.querySelector('.floatwin, .bidsheet.nonmodal'))
   return (
     <>
@@ -792,9 +762,9 @@ export function Sheet({
           falls through to the grid and its click here never fires there. */}
       {/* NO scrim for a non-blocking window: with nothing mounted, useGridPan arms neither the mouse's interceptor
           nor the touch screen's tap shield (both hang off the scrim's own node), so every press reaches the grid. */}
-      {modal && <div ref={scrimRef} className={`sheetscrim${over ? ' raised' : ''}`} data-testid="sheet-scrim" aria-hidden="true" onClick={onScrimClick} />}
+      {modal && <div ref={scrimRef} className={`sheetscrim${over ? ' raised' : ''}`} style={under} data-testid="sheet-scrim" aria-hidden="true" onClick={onScrimClick} />}
       {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the app's own stacking order, with its own backdrop and focus rules; the Leave War's windows are layered and placed on purpose (a raised window over another, the non-blocking ones) */}
-      <div ref={panelRef} className={`bidsheet${narrow ? ' narrow' : ''}${full ? ' full' : ''}${asPage ? ' fullpage' : ''}${modal ? '' : ' nonmodal'}${over ? ' raised' : ''}`} data-testid={testid} role="dialog" aria-label={label}>
+      <div ref={panelRef} className={`bidsheet${narrow ? ' narrow' : ''}${full ? ' full' : ''}${asPage ? ' fullpage' : ''}${modal ? '' : ' nonmodal'}${over ? ' raised' : ''}`} style={under} data-testid={testid} role="dialog" aria-label={label}>
         <SheetX_CTX.Provider value={xPress}>{children}</SheetX_CTX.Provider>
       </div>
       {moveBand}

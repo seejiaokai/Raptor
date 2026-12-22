@@ -27,6 +27,7 @@
    THE SAVED-ROW REVEAL (state/view.ts INPREVEAL — kept whole from the first calendar): a commitment just saved, or
    brought back by Undo, opens its own day on its own month, ONCE; closing that day, opening another or leaving the
    calendar spends it, so a second visit does not open it again (Opus's read of the first build, step 0). */
+import { escCloses } from './sheetfocus'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { INPUTS, isSansAvail } from '../engine/inputs'
 import { getTones, sansCommittedOn } from '../state/flyplan'
@@ -104,14 +105,10 @@ function Highlight({ people, hi }: { people: string[]; hi: string | null }) {
   useEffect(() => {
     if (!open) return
     const outside = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false) }
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.preventDefault(); e.stopPropagation(); setOpen(false)
-      if (btn.current?.isConnected) btn.current.focus()
-    }
+    /* Escape: the app's one list, so what opened over it since answers first (ui/sheetfocus.ts) */
+    const off = escCloses(() => menu.current, () => { setOpen(false); if (btn.current?.isConnected) btn.current.focus() }, btn.current)
     document.addEventListener('pointerdown', outside, true)
-    document.addEventListener('keydown', esc, true)
-    return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', esc, true) }
+    return () => { document.removeEventListener('pointerdown', outside, true); off() }
   }, [open])
   const pick = (id: string | null) => { setSansHl(id); setOpen(false); notify() }
   return (

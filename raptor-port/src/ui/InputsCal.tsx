@@ -31,6 +31,7 @@
    THE FIRST CALENDAR WAS A LAYER OVER THE WHOLE SCREEN (22 Aug 26); since the calendar-first Inputs (D574 / D580) it
    has only ever been part of the Inputs page. Its overlay half went with this re-make — the page's scroll lock, its
    own close cross, its failed-save band, and an Escape that left the calendar "back to the list". */
+import { escCloses } from './sheetfocus'
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { INPUTS, inputsListed, inputCoversDate, sansShownOn, isSansAvail, sansLetters, idsOf, isPlaceholderInput, typeMatches } from '../engine/inputs'
 import { flyAnswer, flyMonth, unitDayFacts, useWarFacts } from '../leavewar/sync'
@@ -192,25 +193,11 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
   const [delAsk, setDelAsk] = useState<string | null>(null)
   /* the card the Delete key acted on: its question hangs from it (owner D1628) */
   const delAt = useRef<HTMLElement | null>(null)
-  /* ESCAPE ON "DELETE THIS INPUT?" IS KEEP, WHEREVER THE KEYS ARE (F6 of the 3 Nov 26 re-check): the question answered
-     Escape only while the keyboard was on it — after a press on the page behind, Escape reached the month, which closed
-     the day and the question with it. While it is up it hears Escape first (the window, capture), puts the question
-     away, deletes nothing and leaves the day open; the next Escape is the day's. */
-  useEffect(() => {
-    if (delAsk == null) return
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return
-      /* …only while the day is the window in front (K9's twin, the code read of 3 Nov 26: an Escape meant for the settings
-         or an input's window in front put the question behind away instead), and only while the question is on screen —
-         its row gone another way (an Undo) leaves nothing here to eat the next Escape */
-      if (frontWin() && frontWin() !== 'inputsday') return
-      if (!document.querySelector('[data-testid="idy-ask"]')) { setDelAsk(null); return }
-      e.preventDefault(); e.stopImmediatePropagation()
-      setDelAsk(null)
-    }
-    window.addEventListener('keydown', esc, true)
-    return () => window.removeEventListener('keydown', esc, true)
-  }, [delAsk])
+  /* ESCAPE ON "DELETE THIS INPUT?" IS KEEP, WHEREVER THE KEYS ARE (F6 of the 3 Nov 26 re-check): in the app's one list
+     (ui/sheetfocus.ts) it is newer than the day it hangs in and older than what opened over both. Its row gone another way (an
+     Undo) leaves nothing on screen, and nothing here to eat the next Escape. */
+  useEffect(() => (delAsk == null ? undefined
+    : escCloses(() => document.querySelector<HTMLElement>('[data-testid="idy-ask"]'), () => setDelAsk(null))), [delAsk])
   /* …and a question whose row went another way — taken by an Undo — is put away with it, so a Redo that brings the row
      back does not bring the question back unasked (the fix round's read, 3 Nov 26). Read after every change of the store. */
   useEffect(() => {
@@ -410,26 +397,15 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
   /* ESCAPE peels one layer: the people picker (a blocking chooser over the day's window — this handler, which stops the
      key there), then the day's window (the shell's own rule, ui/FloatWindow.tsx: the front window, when the keyboard
      is in a window or nowhere). It never leaves the calendar: the month is a tab's screen, not a layer to close.
-     THE PICKER HAS THE KEY FIRST, WHATEVER WINDOW IS ALSO UP (Sol's read of the second batch, 10 Oct 26 — finding 3;
-     Astra's scenario 18). This handler used to stand down whenever an input's editor was open — written when that
-     editor was a blocking pop-up over everything. Since D641 it is a window beside the day, and with both up Escape
-     in the picker did NOTHING: the picker stood down for the window, the window declined (the day was in front), the
-     shell declined (the keyboard was in the picker) — and with the window in front it closed the WINDOW, typing and
-     all, and left the picker up. So the picker listens only while it is open, on the way in (the window, capture —
-     before the editor's own listener), and stops the key. It still gives way to a blocking pop-up in front of it (a
-     question of the editor's: any `.airpop` not `hidden`) — that is the layer the person is looking at. */
-  useEffect(() => {
-    if (pickFor == null) return
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      if ([...document.querySelectorAll('.airpop')].some(p => !(p as HTMLElement).hidden && !p.closest('[hidden]'))) return
-      /* Escape ends the picker exactly as Cancel does (a new note keeps its words — cancelPick) */
-      e.preventDefault(); e.stopPropagation(); cancelPick()
-    }
-    window.addEventListener('keydown', esc, true)
-    return () => window.removeEventListener('keydown', esc, true)
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- cancelPick reads only pickFor, pickWords and pickIso (named here) and setters; re-arming per render would reorder the window's Escape listeners
-  }, [pickFor, pickWords, pickIso])
+     THE PICKER IS NEWER THAN THE DAY IT HANGS IN, whichever window the keys are in (Sol's read of the second batch, 10 Oct 26 —
+     finding 3; Astra's scenario 18: with an input's window beside the day, Escape did nothing, or closed that window, typing and
+     all). The app's one list says so (ui/sheetfocus.ts); a blocking pop-up over it answers first. Escape ends it exactly as Cancel
+     does (a new note keeps its words — cancelPick). */
+  const cancelNow = useRef(() => {})
+  useLayoutEffect(() => { cancelNow.current = cancelPick })
+  const picking = pickFor != null
+  useEffect(() => (picking ? escCloses(() => document.querySelector<HTMLElement>('.ic-pick'), () => cancelNow.current(), null,
+    { waits: () => [...document.querySelectorAll('.airpop')].some(p => !(p as HTMLElement).hidden && !p.closest('[hidden]')) }) : undefined), [picking])
 
   /* THE PICKER'S THREE ENDS, one body each — its Cancel, Escape and OK all come here. A note being WRITTEN is finished
      by its picker whichever way that closes: with the people ticked, or — with none — as its words alone, exactly as
@@ -1202,7 +1178,6 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
                           and this one are one question, so they look the same — a card at the control (ui/AskCard.tsx) */}
                       {delAsk === it.key && (
                         <AskCard at={delAt.current} onCancel={() => setDelAsk(null)} testid="idy-ask" label="Delete this input?"
-                          onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setDelAsk(null) } }}
                           question={!team ? 'Delete this input?' : forAll ? `Delete this input for ${it.ph ? '' : 'all '}${everyoneIn(it)}?` : 'Take yourself out of this input?'}>
                           <button type="button" className="abtn danger" data-testid="idy-del-yes" onClick={() => doDelete(it)}>{team && !forAll ? 'Take me out' : 'Delete'}</button>
                           <button type="button" className="abtn primary" data-testid="idy-del-no" autoFocus onClick={() => setDelAsk(null)}>{team && !forAll ? 'Stay in' : 'Keep'}</button>

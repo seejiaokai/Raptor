@@ -11680,9 +11680,10 @@ this covers is a public holiday the war takes back off.
 thing opened or pressed — opened again from another count, or pressed, it is the newest; the keys go back to the count
 that opened it, which takes them (`tabindex="-1"`, never a Tab stop) and wears the cyan keyboard ring under them. It
 joins the one Escape list (`ui/sheetfocus.ts useEscWindow`), which listens before the page, so what was opened over it
-since answers first: a question sheet (`topSheet`), a menu or window of the list opened later, a schedule box the keys
-are in (D1011 — its Escape puts the old value back), a seat armed after it opened, the bell's list, an input's own window
-or another FloatWindow in front (`ui/floatwin.ts makeEscWaits`). A seat armed BEFORE it opened, or before it was last
+since answers first: a question sheet, a menu or window opened later, a seat armed after it opened, an input's own window or
+another FloatWindow in front, all in the one list since round 15's stage R3 (22 Dec 26), and the bell's list. A schedule box the
+keys are in answers first only while it holds words he has TYPED (D1011 — its Escape puts the old value back); an untouched box owns
+no Escape. A seat armed BEFORE it opened, or before it was last
 pressed or opened again, waits: the window closes first. The ☰ menu and the ⋯ menus (Edit Schedule's and View-only
 Sched's on a phone, the board's) are in the same list, so one Escape over them closes the menu alone. Opened again from
 another count, the keys go back to that count. However it closes — ✕, Escape, a page or week change — it leaves the

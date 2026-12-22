@@ -917,6 +917,7 @@ export function CxDialog() {
      left them on the page when the dialog went) */
   const cxBox = useRef<HTMLDivElement>(null)
   useSheetFocus(cxBox, open, () => inRef.current)
+  useEscClose(cxBox, open, () => { setCxt(null); notify() })
   useEffect(() => { if (open && inRef.current) { inRef.current.value = (CXT.o.cxr || ''); inRef.current.focus() } }, [open])
   /* dropping edit mode when the dialog closes so it never reopens mid-edit */
   useEffect(() => { if (!open) { setEditing(false); setArmReset(false) } }, [open])

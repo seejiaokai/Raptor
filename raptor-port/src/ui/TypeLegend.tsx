@@ -9,6 +9,7 @@
    INPUT_META so it cannot describe a rule the engine does not apply — which is the whole reason the table exists.
    It is an anchored popover rather than a modal: it is a reference card, not a task. */
 import { useEffect, useRef, useState } from 'react'
+import { escCloses } from './sheetfocus'
 import { INPUT_TYPES, TYPE_GROUPS, inpMeta, inputRuleText, typeGroup } from '../engine/inputs'
 
 /* The cost sentence is inputRuleText (engine/inputs) — the SAME source the
@@ -32,8 +33,8 @@ function groupRule(ts: string[]) {
   return n[best] > 1 ? best : ''
 }
 /** `shut`: something that must be answered has opened over the form (a question sheet) — the card gives way.
- *  `front`: is the card's own window the one in front? (it takes Escape only then.) */
-export function TypeLegend({ shut, front }: { shut?: boolean; front?: () => boolean } = {}) {
+ *  `front`: read no more. Which thing Escape is for is the one list's to say (ui/sheetfocus.ts); its caller still hands it. */
+export function TypeLegend({ shut }: { shut?: boolean; front?: () => boolean } = {}) {
   const [open, setOpen] = useState(false)
   const box = useRef<any>(null)
   /* THE CARD GIVES WAY TO A QUESTION (Astra's read of the code, 10 Oct 26 — finding 4): Add pressed from the keyboard
@@ -50,14 +51,12 @@ export function TypeLegend({ shut, front }: { shut?: boolean; front?: () => bool
   useEffect(() => {
     if (!open) return
     const away = (e: any) => { if (box.current && !box.current.contains(e.target)) setOpen(false) }
-    /* Escape closes the card and NOTHING ELSE: it stands in the input's window now, whose own Escape closes the window
-       and loses what was typed. The window listens on the document as the key goes DOWN the page; this listens on the
-       window object itself, which the key reaches first, and stops it there. */
-    const esc = (e: any) => { if (e.key === 'Escape' && !(front && !front())) { e.stopPropagation(); setOpen(false) } }
+    /* Escape closes the card and NOTHING ELSE: it stands in the input's window, whose own Escape closes the window and loses what
+       was typed. In the app's one list it is the newer of the two, and what opened over both is newer still. */
+    const off = escCloses(() => box.current?.querySelector('.tylegend-pop') ?? null, () => setOpen(false))
     document.addEventListener('mousedown', away)
-    window.addEventListener('keydown', esc, true)
-    return () => { document.removeEventListener('mousedown', away); window.removeEventListener('keydown', esc, true) }
-  }, [open, front])
+    return () => { document.removeEventListener('mousedown', away); off() }
+  }, [open])
   return <span className="tylegend" ref={box}>
     <button type="button" className={'tylegend-b' + (open ? ' on' : '')} id="inTypeHelp"
       aria-expanded={open} title="What do these mean?" onClick={() => setOpen(o => !o)}>?</button>

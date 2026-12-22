@@ -207,12 +207,14 @@ describe('Escape: one window at a time, wherever the keys are (F2, F6, F7)', () 
     await key(next, 'Escape')
     expect(tid('win-inputsday'), 'the window closes').toBeNull()
   })
-  it('F7: a box he types in on the page behind keeps its own Escape', async () => {
+  /* it said "the window stays: Escape was the box's" until round 15's redesign (22 Dec 26; D2112, D4258): the search box does nothing
+     with Escape, so the press did nothing at all */
+  it('F7: the keys in the search box behind: Escape closes the window in front, never nothing', async () => {
     await key(day('2026-10-13'), 'Enter')
     const search = $('#inFSearch')!
     search.focus()
     await key(search, 'Escape')
-    expect(tid('win-inputsday'), 'the window stays: Escape was the box’s').toBeTruthy()
+    expect(tid('win-inputsday'), 'the window closes').toBeNull()
   })
   it('F2: the day in front of an input’s window with typed words: one Escape closes the day only, and the typing stays', async () => {
     const r = await file({ type: 'Meeting', allday: false, s: 540, e: 600 })
@@ -348,15 +350,16 @@ describe('Escape answers the newest layer only (the bug check of 3 Nov 26)', () 
   })
   /* the code read of 3 Nov 26 (F-A1): K9's twin — "Delete this input?" heard Escape first whoever was in front */
   it('S01b: "Delete this input?" up and another window brought in front — Escape is that window\'s, the question stays', async () => {
-    const { raiseWin } = await import('./floatwin')
     const r = await file({ type: 'Meeting', allday: false, s: 540, e: 600 })
     await key(day('2026-10-07'), 'Enter')
     await key(line(r), 'Delete')
     expect(tid('idy-ask'), 'premise: it asks').toBeTruthy()
-    raiseWin('inputsset')
+    /* (an input's own window, drawn: until 22 Dec 26 only a window's name was put in front) */
+    await act(async () => { setInpEdit(r); notify() })
+    expect(tid('win-inputedit'), 'premise: the input window').toBeTruthy()
     await key(document.body, 'Escape')
     expect(tid('idy-ask'), 'not answered by an Escape meant for the window in front').toBeTruthy()
-    raiseWin('inputsday')
+    expect(tid('win-inputedit'), 'it closed').toBeNull()
     await key(document.body, 'Escape')
     expect(tid('idy-ask'), 'in front again: Escape is Keep').toBeNull()
     expect(tid('win-inputsday'), 'the day stays open').toBeTruthy()

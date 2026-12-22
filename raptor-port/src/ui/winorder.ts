@@ -4,7 +4,7 @@
    SANS day — and the tests that forget every window's place import these from here). Module state, never component
    state, as it always was. */
 import { notify } from '../state/store'
-import { frontWin, raiseWin, type FloatBox } from './floatwin'
+import { isFrontWin, raiseWin, setFrontWin, UP, type FloatBox } from './floatwin'
 
 /* where he left each window, by its id — module state, never component state: the page behind re-renders on every
    keystroke, and component state would throw a window back to its corner mid-drag (floatwin.ts) */
@@ -12,23 +12,17 @@ const BOXES = new Map<string, FloatBox | null>()
 export const winBox = (id: string): FloatBox | null => BOXES.get(id) ?? null
 export function setWinBox(id: string, b: FloatBox | null): void { BOXES.set(id, b) }
 /** test-only: forget every window's place and which was in front */
-export function _resetFloatWins(): void { BOXES.clear(); UP.length = 0; TURN.clear(); raiseWin('') }
+export function _resetFloatWins(): void { BOXES.clear(); UP.length = 0; raiseWin('') }
 
 /* THE WINDOWS THAT ARE UP, in the order they were last brought forward - so that when the front one closes, the one
    left is in front. "In front" (ui/floatwin.ts) is one remembered name; a closing window used to leave it behind, so
    NO window on screen was in front: none wore the mark, and Escape did nothing until one was pressed (the calendar
-   job's bug check, 8 Oct 26). The input editor asks the same question before it takes an Escape (ui/inputedit.tsx). */
-const UP: string[] = []
-/* WHEN each was last brought forward: a number that only goes up, so a Leave War sheet can tell a window that opened or was
-   pressed after it from one already there (D2112, D4258: one Escape closes one thing, what opened last). */
-const TURN = new Map<string, number>()
-let turns = 0
-export const winTurn = (): number => turns
+   job's bug check, 8 Oct 26). The input editor asks the same question before it takes an Escape (ui/InputWindow.tsx). The list
+   itself, UP, stands in ui/floatwin.ts, which asks it too. */
 export function forward(id: string): boolean {
   const i = UP.indexOf(id)
   if (i >= 0) UP.splice(i, 1)
   UP.push(id)
-  TURN.set(id, ++turns)
   return raiseWin(id)
 }
 /** A DOOR THAT OPENS A WINDOW BRINGS IT FORWARD WHEN IT IS ALREADY UP. Opening sets a flag; a window that is up does
@@ -49,32 +43,7 @@ export const winAbove = (a: string, b: string): boolean => UP.includes(a) && UP.
 export function gone(id: string): boolean {
   const i = UP.indexOf(id)
   if (i >= 0) UP.splice(i, 1)
-  TURN.delete(id)
-  return frontWin() === id && raiseWin(UP[UP.length - 1] || '')
-}
-
-/** THE KEYS ARE IN A BOX ON THE PAGE BEHIND: that box keeps its own Escape and the floating window in front leaves it alone
- *  (ui/FloatWindow.tsx). A box in a Leave War sheet (`.bidsheet`) is not such a box: the sheet hears Escape first, and lets
- *  it through to a floating window only after standing aside for it. Read as the page's, nothing at all would close. */
-export function keysInPageBox(): boolean {
-  const at = document.activeElement as HTMLElement | null
-  if (!at || at === document.body || !(/^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName) || at.isContentEditable)) return false
-  return !at.closest('.floatwin, .bidsheet')
-}
-/** WOULD THE FLOATING WINDOW IN FRONT ANSWER AN ESCAPE NOW, HAVING COME FORWARD AFTER TURN `after`? A Leave War sheet
- *  remembers the turn as it opens and steps aside while this says yes. It asks only of the front one, drawn as a FloatWin,
- *  because that is the one whose listener answers: a press never falls between the two. ALL AVAIL and Changes are in this
- *  order too but answer through the Escape list; the ?timing readout never joins it. */
-export function frontWinTakesEscape(after: number): boolean {
-  const id = frontWin()
-  return (TURN.get(id) ?? 0) > after && !!document.querySelector(`.floatwin[data-winid="${id}"]`) && !keysInPageBox()
-}
-
-/** ARE THE KEYS IN A FLOATING WINDOW BROUGHT FORWARD AFTER TURN `after`? A blocking Leave War sheet keeps Tab inside itself,
- *  but not from a window over it. */
-export function keysInWinOver(after: number): boolean {
-  const id = document.activeElement?.closest<HTMLElement>('.floatwin')?.dataset.winid
-  return !!id && (TURN.get(id) ?? 0) > after
+  return isFrontWin(id) && setFrontWin(UP[UP.length - 1] || '')
 }
 
 /* A WINDOW OPENED BESIDE ANOTHER (F9 of the 3 Nov 26 re-check — the Inputs batch): "Calendar…" in a SANS day opened the

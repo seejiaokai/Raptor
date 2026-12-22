@@ -74,6 +74,11 @@ Astra's read: `../briefs/2026-12-22-lw-round15-plan-read-astra.md` (it ran nothi
 - What is DRAWN in front is checked pair by pair against the list, in a real browser, before row 14 is called closed: the Legend and the red list, sheets, the Calendar, raised sheets (A §4).
 - `escabove`'s rewrite: "keys in a page box: something still closes" gives a new answer, so it is a turned-over test, not "the same answers" (O §4).
 
+**R3 as built (chat 525, 22 Dec 26), where it differs from the lines above:** a box he has typed in is OFFERED the press first; one that does nothing with Escape (a search box, a Traffic line) leaves it, and the front thing closes, so a press is
+never lost. A question sheet holds a thing back only when it opened after it, for every entry. What hangs inside a floating window comes forward with it. Where a floating window stands over a blocking one, the layers are numbered from the order
+(`layerOf`, 410 to 419), so three deep (Calendar, Events, OIL list) is drawn as it closes. `TypeLegend`'s `front` is handed but no longer read: `InputWindow.tsx` is chat 515's. The board's "Cancel …?" closes with the keys on its buttons.
+Turned over beyond the plan's list (D4303): `inputskeys` F7's search box, `escwindows`' schedule box (words typed first now). Still to do for row 14: the Legend and the red list join in R4; the pairs in a real browser.
+
 **R4** The exact-days part of "Open for bidding" joins the list; `PersonWindow`, `GradesSheet` and `FlyEdit` put a typed value back only while theirs is the window in front (A §3, O §3; `FlyEdit` is chat 515's: tell them). The roll-call table covers `src/ui` and
 `src/tracker` too, and counts `onKeyDown` handlers that read Escape by any name (A §2, O §2).
 
