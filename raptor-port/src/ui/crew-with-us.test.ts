@@ -145,6 +145,11 @@ it('D2328 — an armed seat, Personnel and the following week follow the joining
   expect(rosterIds(fri)).not.toContain(id)
   expect(addPersonAndAccount('lark', { cs: 'Lark', ini: 'LK', seat: 'FCP', cat: 'C' }, 'main', '2026-07-21')).toBeNull()
   const pilot = accountByName('lark')!.pid!
+  // The two lists above leave out all ground crew, Wren on any day. Only aircrew show that they follow the joining day.
+  for (const [iso, has] of [['2026-07-20', false], ['2026-07-21', true]] as const) {
+    expect(availableFor(iso, [600, 660]).includes(pilot), 'free list ' + iso).toBe(has)
+    expect(rosterIds(iso).includes(pilot), 'day roster ' + iso).toBe(has)
+  }
   loadWeek('20/07/2026')
   try {
     expect.soft(puck(pilot, 0)).toBe(false)
@@ -336,8 +341,8 @@ it.each(['Save', 'Later'])('D4281 — moving his departure behind the list drops
   resetSched()
   Object.assign(DAYS[5], { waves: [], sims: {}, dutywaves: [], ground: [], notes: [], allhands: [] })
   afterSchedMutate()
-  const d = draftOf({ person: 'hex', type: 'Duty', title: 'Late duty', date: 'Jul 18', yr: 2026, allday: true, remarks: '' })
-  expect(commitInput(null, d, ['hex'])).toBe(true)
+  const d = draftOf({ person: 'ammo', type: 'Duty', title: 'Late duty', date: 'Jul 18', yr: 2026, allday: true, remarks: '' })
+  expect(commitInput(null, d, ['ammo'])).toBe(true)
   const iid = INPUTS.find(r => r.title === 'Late duty')!.iid
   expect(postOut('rocky', '2026-07-20', 'overseas')).toBe(true)
   expect(signPick(5, 'cur', 'rocky')).toBe('held')
