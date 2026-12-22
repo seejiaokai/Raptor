@@ -1,7 +1,8 @@
 /* THE POSTING'S ONE LINE — what the chosen outcome does on the date (OutcomeChips.tsx's head comment says the row and its
    rulings), moved here so that file exports only its component (React's quick reload keeps a component's state only in a
    file of components). */
-import type { PostOutcome } from '../engine'
+import type { Person, PostOutcome } from '../engine'
+import { sansOn } from '../../engine/people'
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 /* "14 Oct" — the approved line's own date voice */
@@ -20,3 +21,8 @@ export function outcomeLine(outcome: PostOutcome, poDate: string, hasAccount: bo
     default: return `On ${day}: off the manpower, nothing else.`
   }
 }
+/** No SANS choice for him on a posting from this day: ground crew (D1709), or a man SANS on that day already (his D2163) —
+ *  asked of the day by the app's own dated question, so a SANS date still ahead leaves the choice for a posting before it.
+ *  `stored` is what the posting on him now IS: one that is SANS keeps its chip, or his sheet would show none lit. */
+export const noSansFrom = (p: Pick<Person, 'id' | 'pers'> | null | undefined, day: string, stored?: PostOutcome | null): boolean =>
+  !!p && (!!p.pers || (stored !== 'sans' && sansOn(p.id, day)))

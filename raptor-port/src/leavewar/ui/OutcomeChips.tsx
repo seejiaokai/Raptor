@@ -48,7 +48,8 @@ const OUTCOME_CHIPS: { v: PostOutcome; l: string }[] = [
 export function OutcomeChips({ value, onChange, testid, noSans }: {
   value: PostOutcome
   onChange: (o: PostOutcome) => void
-  /** a ground-crew man: no SANS chip — SANS is an aircrew status (his D1709, 5 Nov 26) */
+  /** no SANS chip: a ground-crew man — SANS is an aircrew status (his D1709, 5 Nov 26) — or a man SANS already on the
+   *  posting's day (his D2163; outcomewords.ts `noSansFrom`) */
   noSans?: boolean
   /** the chips' test-id stem — `${testid}-overseas` … */
   testid: string

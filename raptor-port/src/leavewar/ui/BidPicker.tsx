@@ -17,7 +17,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { WarInput } from '../absences'
 import { addDays, codeInWords, displayCell, formatCell, LEAVE_TYPES, parseCell, type BidState, type CounterName, type Half, type Portion, type PostOutcome } from '../engine'
 import { OutcomeChips, PostAct, PostField, PostLine, PostWarn, UndoPosting, usePostingFocus } from './OutcomeChips'
-import { outcomeLine } from './outcomewords'
+import { noSansFrom, outcomeLine } from './outcomewords'
 import '../../ui/postout.css'
 import { awardsIn, cellProblem, clearCells, clearRecords, decideRequests, deletableRecords, fileStraight, FILED_STRAIGHT, leaveRunAt, placeApproved, decidableIn, defaultAwardHalf, deletableIn, getState, grantOilDays, heldRunAt, MAX_GIVEN_BY, MAX_REASON, movableRecords, setBidStates, setCell, setCellRange, setRequestWords, type DecideTo, type LeaveRun, type MoveRec } from '../state/store'
 import { LeaveWords, ReqWordsRows } from './ReqWords'
@@ -320,6 +320,9 @@ export function BidPicker({
   /* the posting's outcome (D229) — Overseas Sqn by default, as "Archive on PO date" was on by default; a Delete's first
      tap arms it (D287 (3): it asks twice) */
   const [poOutcome, setPoOutcome] = useState<PostOutcome>('overseas')
+  /* the day decides whether SANS is offered (D2163): a SANS picked, then the date moved onto a day he is SANS already, goes
+     with its chip — to nothing chosen, never on to a choice he did not make */
+  const noSansOn = (day: string) => noSansFrom(getState().people.find(x => x.id === personId), day)
   const [delArmed, setDelArmed] = useState(false)
   /* the Post out button: a Delete posting's question hangs from it (owner D1628) */
   const poBtn = useRef<HTMLButtonElement>(null)
@@ -1112,7 +1115,7 @@ export function BidPicker({
           {/* [POST-OUT-OUTCOMES] (D229, D294, D298, D300): which posting it is — the short chips FIRST (way C, D2653 e: the
               kind of posting before the date; D300's "each thing once" kept); one line saying what the chosen one does on
               the date; the button just "Post out". A Delete asks twice (D287 (3)). */}
-          <OutcomeChips value={poOutcome} testid="po" noSans={!!getState().people.find(x => x.id === personId)?.pers}
+          <OutcomeChips value={poOutcome} testid="po" noSans={noSansOn(poDate)}
             onChange={o => { setPoOutcome(o); setDelArmed(false); setPostErr('') }} />
           <PostField label="PO from">
             {/* Deliberately unbounded — no min/max. A posting can predate the
@@ -1124,7 +1127,7 @@ export function BidPicker({
                 reach a year the arrows would take twelve taps a year to walk
                 to. */}
             <DateBox className="dateinput" testid="po-date" label={`Post ${callsign} out from`}
-              value={poDate} onChange={v => { setPostErr(''); setDelArmed(false); setPoDate(v) }} />
+              value={poDate} onChange={v => { setPostErr(''); setDelArmed(false); setPoDate(v); if (poOutcome === 'sans' && noSansOn(v)) setPoOutcome('none') }} />
           </PostField>
           {outcomeLine(poOutcome, poDate, !!hasAccount) && (
             <PostLine testid="po-line">{outcomeLine(poOutcome, poDate, !!hasAccount)}</PostLine>
@@ -1444,7 +1447,7 @@ export function PostOutSheet({
   outcome: PostOutcome
   /** whether he has an account (the line names it only then) */
   hasAccount?: boolean
-  /** a ground-crew man: no SANS chip (his D1709) */
+  /** a ground-crew man, or one SANS already: no SANS chip (his D1709, D2163) */
   noSans?: boolean
   /** why the posting would be held back on its date (the last admin), or null */
   blockedFor?: (outcome: PostOutcome) => string | null

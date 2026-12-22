@@ -32,7 +32,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { formatCell, LEAVE_TYPES, type BidState, type Portion, type PostOutcome } from '../engine'
 import { OutcomeChips, PostAct, PostField, PostLine, PostWarn, usePostingFocus } from './OutcomeChips'
 import { isPhoneWidth, keepCellAboveSheet } from './cellinsight'
-import { outcomeLine } from './outcomewords'
+import { noSansFrom, outcomeLine } from './outcomewords'
 import '../../ui/postout.css'
 import { grantOilDays, MAX_GIVEN_BY, MAX_REASON, awardsIn, clearCells, decidableIn, deletableIn, fileStraight, movableCells, placeApproved, postingBlocked, setBidStates, setCells, setRemarksOn, inOneWarCommand } from '../state/store'
 import { ApproveSwitch, MoreButton, useApproveMemory } from './BidBits'
@@ -151,6 +151,8 @@ export function SelectSheet({
   const [poDate, setPoDate] = useState(sel.from)
   /* [POST-OUT-OUTCOMES]: which posting it is (D229) — Overseas Sqn by default; a Delete asks twice (D287 (3)) */
   const [poOutcome, setPoOutcome] = useState<PostOutcome>('overseas')
+  /* the day decides whether SANS is offered, as on the one-day sheet (BidPicker, D2163) */
+  const noSansOn = (day: string) => noSansFrom(getState().people.find(x => x.id === sel.people[0]), day)
   const [delArmed, setDelArmed] = useState(false)
   /* the Post out button: a Delete posting's question hangs from it (owner D1628) */
   const poBtn = useRef<HTMLButtonElement>(null)
@@ -561,10 +563,10 @@ export function SelectSheet({
         <div className="po-form" ref={poForm}>
           {/* the choices first, then the date, the one line, the button — as on the one-day sheet (way C, D2653; D229,
               D294, D298, D300) */}
-          <OutcomeChips value={poOutcome} testid="sel-po" noSans={!!getState().people.find(x => x.id === sel.people[0])?.pers} onChange={o => { setNote(''); setPoOutcome(o); setDelArmed(false) }} />
+          <OutcomeChips value={poOutcome} testid="sel-po" noSans={noSansOn(poDate)} onChange={o => { setNote(''); setPoOutcome(o); setDelArmed(false) }} />
           <PostField label="PO from">
             {/* the app's own date box, as the one-day sheet's "PO from" (owner D796, D797) */}
-            <DateBox className="dateinput" testid="sel-po-date" label={`Post ${people(sel.people[0])} out from`} value={poDate} onChange={v => { setNote(''); setDelArmed(false); setPoDate(v) }} />
+            <DateBox className="dateinput" testid="sel-po-date" label={`Post ${people(sel.people[0])} out from`} value={poDate} onChange={v => { setNote(''); setDelArmed(false); setPoDate(v); if (poOutcome === 'sans' && noSansOn(v)) setPoOutcome('none') }} />
           </PostField>
           {outcomeLine(poOutcome, poDate, !!(hasAccount && hasAccount(sel.people[0]))) && (
             <PostLine testid="sel-po-line">{outcomeLine(poOutcome, poDate, !!(hasAccount && hasAccount(sel.people[0])))}</PostLine>

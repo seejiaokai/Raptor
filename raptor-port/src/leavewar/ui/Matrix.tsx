@@ -24,6 +24,7 @@ import { popAt } from './popat'
 import { clampWin, leftGrowAbsorbable, rollingTarget, stepAllowedInMotion, stepToward, visibleSpan, windowAround, WINDOW_FROM_MONTHS, type ColWin } from './colwindow'
 import type { PostOutcome, Portion } from '../engine'
 import { outcomeOf, bandAt, classifyEvent, dayEvent, dayEventKind, EVENT_KIND_WORDS } from '../engine'
+import { noSansFrom } from './outcomewords'
 import { isLwOnScreen, subLwScreen } from '../state/screen'
 import { creditGiver } from '../engine/warrecs'
 import { msSinceInput } from '../../state/idle'
@@ -4581,7 +4582,7 @@ export function Matrix() {
           poFrom={addDays(openPerson!.to!, 1)}
           outcome={outcomeOf(openPerson) ?? 'none'}
           hasAccount={hasAccount(open.id)}
-          noSans={!!openPerson?.pers}
+          noSans={noSansFrom(openPerson, addDays(openPerson!.to!, 1), outcomeOf(openPerson))}
           blockedFor={o => postingBlocked(open.id, o)}
           /* [ONE-DOOR] (Fable F1 / Astra 2): archived on Admin → Users — Restore there is the one way back; the store's
              lock, installed by the sync, as the account and block lookups are (the war never reads Raptor's people) */
