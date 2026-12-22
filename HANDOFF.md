@@ -20,6 +20,15 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/loving-austin-5dcf05 -->
+### CLOUD WALKS — live walks on Claude's cloud machines: tested, compared, his "Set it up" given; the setting up not built (no pull request yet) — written 22 Dec 26, about 9:15 pm — verify before use
+- **Where it stands:** all in `OUTSTANDING.md` [CLOUD-WALKS-2]: the test, the comparison (PC 4 of 4 known faults, cloud 4 and 3), the limits, what is left. His words and the list he agreed: `raptor-port/docs/superpowers/briefs/2026-12-22-cloud-walks-his-words.md`.
+- **Waiting on him:** may chats start cloud walks as one-time cloud scheduled tasks (RemoteTrigger), created with no connectors? The app's own start works only while the asking chat is open on screen, and cannot choose the model. Nothing has been created on his account.
+- **Then, in order:** (1) test 3 — a Sonnet walker, phone swipes and drags: branch `claude/cloud-walk-kit-2026-12-22`, `sonnet-phone-order.md`, environment "raptor"; (2) a short plan, challenged once by Astra and a fresh Opus, blind; (3) the ruling, written by Opus and checked by a fresh Opus: it restates D4008 and D4009 (live and phone walks on his PC) and D1797, and narrows D3993's phone and live part — no number taken, D4361 on looked free, check every branch; (4) the guides: the general rulings page's walks line, `how-we-work-when-needed.md` §Order of work ([CHECKS-ON-GITHUB], [MAC-WALK-TRIAL] lines), `shipping.md` and `shipping-steps.md` §The checks, `walk-scripts.md` §1, two readers; (5) the reminder: the WAIT line of `raptor-port/scripts/pc-places.mjs` (about line 394) names the cloud when a walk would wait, a failing test first; (6) the open chats told; the five-walk trial scored; the four throwaway branches deleted, their pictures already in `D:/raptor-work/cloud-walks-2/`.
+- **Found on the way, his call later:** heavy checks held his PC about 5 hours on 22 Dec, more than the walks did; the rule sends them to GitHub first (D3994).
+- **Traps:** a cloud chat pushes to the branch it is given, not the one asked for; it starts from this branch as pushed; its walkers load the project's rule pages by themselves; `kill -9` on a walk's script leaves its place booked.
+- **Rulings:** none recorded yet, "Set it up" owed (above) · **Walk:** none, no app change · **Not checked:** Sonnet in the cloud, swipes there, more than two at once, what each cloud walk costs · **Reads owed:** none · **Model:** Opus 5.6.
+<!-- /now -->
 <!-- now:claude/lucid-cerf-c07e1c -->
 ### CHAT 520 — Astra no longer reads rules (D4349); a records change, waiting for his "merge live" — written 22 Dec 26 — verify before use
 - **His words, 22 Dec 26:** *"Since my Astra allowance is getting lower. I'll remove Astra as a second reader for rules"*; then Q1 A (a fresh Opus checks each rule) and Q2 A (Astra stays on the working guides). Kept in `raptor-port/docs/superpowers/briefs/2026-12-22-astra-off-rules-his-words.md`.
