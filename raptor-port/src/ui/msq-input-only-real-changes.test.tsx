@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /* A CHANGE IS WHAT SAVE WOULD WRITE, NEVER WHAT A BOX WAS LEFT HOLDING (23 Dec 26, the sixth redesign of the open window —
-   ui/inputparts.ts PARTS; his D4359, D4360, D1622). "All day" unticked, a time typed and "all day" ticked again; Fly
-   unticked and ticked; the till-date tick turned and then taken off the form by a new kind or by his Undo: the form showed exactly what was saved, and the ✕ still asked "Close it and lose
+   ui/inputparts.ts PARTS; his D4359, D4360, D1622, D2388). "All day" unticked, a time typed and "all day" ticked again; Fly
+   unticked and ticked; the till-date tick turned and then taken off the form by a new kind or by his Undo; a day picked that
+   the save's own SANS cut leaves out: the form showed exactly what was saved, and the ✕ still asked "Close it and lose
    them?", while Save moved the date the late mark reads, took an Undo step and threw his Redo away.
    And the other side of it: a tick put back to what its dates say IS a change where the saved one was a hand choice.
    Through the real window, its boxes and the top bar's own buttons; what is stored is read again after a reload. */
@@ -27,7 +28,7 @@ let wb: Whiteboard, said: string[] = []
 const realToast = HOOKS.toast
 beforeEach(() => { said = []; HOOKS.toast = ((m: any) => { said.push(String(m)) }) as any })
 afterEach(async () => { HOOKS.toast = realToast; setStoredRowProbe(null); installGlobalUndo(); await guardTeardown() })
-const HEX = 'rocky', ACE = 'dj'
+const HEX = 'rocky', RANGER = 'bane', ACE = 'dj'
 const row = () => INPUTS[0] as any
 const file = (people: string[], x: any = {}) =>
   expect(commitInput(null, { ...draftOf({ person: people[0], type: 'Duty', date: 'Jul 15', yr: 2026, allday: true, remarks: '' }), ...x }, people)).toBe(true)
@@ -151,5 +152,32 @@ describe.each([['one man', [HEX]], ['two men', [HEX, ACE]]])('a date unticked an
   it('the ✕ asks', async () => {
     await back(); await X()
     expect(!!tid('inped-escask')).toBe(true)
+  })
+})
+
+/* Hex is SANS from Fri 24 Jul. His offer of 24–25 Jul has Ranger added; in its window 23 → 25 Jul is picked, and the adding of
+   Ranger is undone: the offer is Hex's alone, no calendar is drawn, and the 23rd is a day the save leaves out (D2388) */
+describe('a day picked that the save leaves out of a SANS offer', () => {
+  const day = (n: number) => press($(`#inpEditPop #inpEdCal [data-iso="2026-07-${n}"]`), `${n} Jul`)
+  async function picked() {
+    await world(() => {
+      expect(postOut(HEX, '2026-07-24', 'sans')).toBe(true); expect(postOut(RANGER, '2026-07-17', 'sans')).toBe(true)
+      expect(commitInput(null, offer('2026-07-24', '2026-07-25'), [HEX])).toBe(true)
+      expect(commitInput(row(), draftOf(row()), [HEX, RANGER])).toBe(true)
+    })
+    await day(23); await day(25)
+    await undo()
+    expect([idsOf(row()), row().date, row().endDate, $('#inpEditPop #inpEdCal')], 'premise: Hex alone, 24–25 Jul, no calendar').toEqual([[HEX], 'Jul 24', 'Jul 25', null])
+  }
+  it('the title says the saved days, and the ✕ closes at once', async () => {
+    await picked()
+    expect(tid('win-inputedit')?.querySelector('.win-bar')?.textContent).toContain('24 Jul → 25 Jul')
+    await nothingToLose()
+  })
+  it('Save says which day was left out, writes nothing and closes; his Redo is still there', async () => {
+    await picked()
+    await savesNothing(['Saved Fri 24 – Sat 25 Jul. Thu 23 Jul was left out because Hex is SANS from Fri 24 Jul.'])
+    await redo()
+    expect(idsOf(row())).toEqual([HEX, RANGER])
   })
 })

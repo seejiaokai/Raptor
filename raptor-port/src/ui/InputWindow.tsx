@@ -46,7 +46,7 @@ import { AskCard, useOffCard, useNoTextUndoBehind } from './AskCard'
 import { discardStanding } from './discard'
 import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
-import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilSaid, oilStands, oilAnswered, oilUnansweredWords, oilSummary, oilAfter, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage, stayThenJoin } from './inputedit'
+import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilSaid, oilStands, oilAnswered, oilUnansweredWords, oilSummary, inputAfter, goesOf, draftSaved, sayCut, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage, stayThenJoin } from './inputedit'
 import type { Span } from './inputedit'
 import { PARTS, type Part, partDrawn, partHeld, partSame, partTake, settleParts, changedParts } from './inputparts'
 
@@ -379,8 +379,13 @@ export function InputEditor() {
      changedParts), JUDGED ON WHAT SAVE WOULD WRITE, never on the boxes: hours left under "all day", or Fly unticked and ticked
      again, asked "lose them?" about nothing and stamped an edit (23 Dec 26). And who it is for — ONE thing, compared as people in
      whatever order: a man taken out and put back is no change. (A part its kind has no box for needs no asking: it is the
-     record's by then.) */
-  const typedOver = (saved: any): string[] => changedParts(draft, saved).filter(k => k !== 'person')
+     record's by then.) …AND ON THE DRAFT AS THE SAVE TIDIES IT for this record and these people (ui/inputedit.tsx draftSaved, his
+     D2388): a day picked that is left out of a SANS offer again is no change either. Asked of the record the window SHOWS, for the one
+     paint in which `r` is another input's ("one editor at a time", below); a new input is on no record yet, and is all his. */
+  const typedOver = (saved: any): string[] => {
+    const rec = shown.current
+    return changedParts(rec && !rec._new ? draftSaved(rec, draft, ppl).draft : draft, saved).filter(k => k !== 'person')
+  }
   const changedFrom = (saved: any, inIt: readonly string[]) => [...typedOver(saved), ...(samePeople(ppl, inIt) ? [] : ['people'])]
   /* WHICH PARTS THE FORM DRAWS, for a draft and its people — asked by the form below and by the Undo's note, which names no part
      that was not on screen as he pressed (Availability once he has picked a leave) */
@@ -818,14 +823,19 @@ export function InputEditor() {
     /* A SAVE WITH NOTHING CHANGED CHANGES NOTHING (F1 of the 3 Nov 26 re-check — the Inputs batch [INPUTS-FIXES-1103]):
        Save pressed on an input as it stands wrote "changed by" and the time, an Undo step of its own and the just-changed
        mark — for nothing. Where every field of the window, an Attach's "To" and an Other's "Goes to" included, is the
-       record's own, and no OIL answer or medical removal rides the save, the window just closes. */
+       record's own, and no OIL answer or medical removal rides the save, the window just closes. (…saying which days were left
+       out, where the save's own cut of a SANS run is what leaves nothing to write — D2388, "and state why"; as commitInput does.) */
     /* ONE BODY ASKS "HAS ANYTHING OF THE INPUT CHANGED?" FOR BOTH (ui/inputparts.ts changedParts — Fable's read, 22 Nov 26,
        F2): the 3 Nov fix added "To" and "Goes to" to the nothing-changed check alone, so the OIL shortcut below still
        took an Other moved under Unavailable (or an Attach's new "To") for "nothing changed", wrote the answer by itself
        and said "OIL answer saved" — the move thrown away. Any real change now goes through the full save with the
        answer: one step, one Undo. */
     const unchanged = !changedFrom(draftOf(r), idsOf(r)).length
-    if (!oilDec && !removals.length && unchanged) { close(); return }
+    if (!oilDec && !removals.length && unchanged) {
+      const { note } = draftSaved(r, draft, ppl)
+      if (note) sayCut(note)
+      close(); return
+    }
     if (oilDec && !removals.length && unchanged) {
       if (oilStands(r, oilDec)) { close(); return }   // …and so does the answer that stands, given again
       if (!mayEditInput(r) || protectedInput(r)) { stay(); return }
@@ -1187,9 +1197,10 @@ export function InputEditor() {
      ONE SCOPE FOR BOTH LINES (Astra's read of this batch, 10 Oct 26 — finding 2): "Not answered yet" was asked of every
      record of the entry wherever the editor stood, so the schedule's dialog on Ace's row named RANGER as unanswered —
      beside a button that answers for Ace alone. It is asked of the same record the line above it speaks for.
-     …AND THAT IS THE INPUT AS HIS SAVE WOULD LEAVE IT (22 Dec 26; ui/inputedit.tsx oilAfter), as their two buttons ask about it;
-     with nothing of his in the window it is the record itself. */
-  const oilRow = isNew || !r ? null : !draft || unchangedSave() ? r : oilAfter(r, draft, whoFor())
+     …AND THAT IS THE INPUT AS HIS SAVE WOULD LEAVE IT (22 Dec 26; `saves` — ui/inputedit.tsx inputAfter), as their two buttons ask
+     about it; with nothing of his in the window it is the record itself. */
+  const saves = draft && r ? inputAfter(isNew ? null : r, doorDraft(), whoFor()) : null
+  const oilRow = isNew || !r ? null : !saves || unchangedSave() ? r : saves
   const anyAnswered = oilAnswered(oilRow)
   const unanswered = oilUnansweredWords(oilRow)
   /* a NEW row's dates live on the DRAFT (the range picker moves them); an
@@ -1203,9 +1214,14 @@ export function InputEditor() {
     ? shortYear(fmt(draft.start)) + (draft.end && draft.end !== draft.start ? ' → ' + shortYear(fmt(draft.end)) : '')
     /* the stored month-first labels said day-first, as the rest of the Inputs page speaks ([LW-ISO-DATES], 28 Sep 26 —
        the window's title read "Tally · Jul 24") */
-    : !isNew && draft && draft.start && !shows('dates', draft, ppl)
-      ? fmtDay(draft.start) + (draft.end && draft.end !== draft.start ? ' → ' + fmtDay(draft.end) : '')
+    /* …AS THE SAVE WOULD WRITE THEM (inputAfter): one man's SANS run that starts before his date is saved from that date (D2388),
+       and the title named the day the Save leaves out */
+    : !isNew && saves && draft.start && !shows('dates', draft, ppl)
+      ? fmtDay(unfmt(saves.date, saves.yr)) + (saves.endDate ? ' → ' + fmtDay(unfmt(saves.endDate, saves.yr)) : '')
       : savedWhen
+  /* WHERE THE SAVE WILL LEAVE IT, which "Goes to" shows: it read the draft's own mark, so a rejected duty a scheduler made an
+     Other said "Rejected by a scheduler" while its Save put it on the Ground Programme (D1399) */
+  const lands = saves ? goesOf(saves) : 'g'
   const span = draft ? spanOf(draft.allday, draft.half) : 'all'
   /* the roster a context-bound add offers — SANS Availability is refused for
      anyone else at commit (sansRefusal), so the list should not offer them */
@@ -1334,15 +1350,15 @@ export function InputEditor() {
             <div className="inped-goes">
               <div className="goespick" role="group" aria-label="Goes to">
                 {([['g', 'Ground Programme'], ['u', 'Unavailable']] as const).map(([k, words]) => (
-                  <button key={k} type="button" className={`goesbtn goes-${k}${(draft.goes ?? 'g') === k ? ' on' : ''}`} data-testid={`inpEdit-goes-${k}`}
-                    aria-pressed={(draft.goes ?? 'g') === k} disabled={readOnly || goesLocked || (draft.goes === 'r' && !canEditOwn())} onClick={() => setDraft({ ...draft, goes: k })}>{words}</button>
+                  <button key={k} type="button" className={`goesbtn goes-${k}${lands === k ? ' on' : ''}`} data-testid={`inpEdit-goes-${k}`}
+                    aria-pressed={lands === k} disabled={readOnly || goesLocked || (lands === 'r' && !canEditOwn())} onClick={() => setDraft({ ...draft, goes: k })}>{words}</button>
                 ))}
               </div>
               {/* …a rejected one says so and picks neither; only a scheduler moves it (G5) */}
               <span className="inped-goesline" data-testid="inpEdit-goes-line">
-                {draft.goes === 'r' ? 'Rejected by a scheduler'
-                  : goesLocked ? `A scheduler moved it here: ${(draft.goes ?? 'g') === 'u' ? 'counted as away on the Leave War' : 'still counted in the Leave War’s manning'}`
-                  : (draft.goes ?? 'g') === 'u' ? 'Counted as away on the Leave War' : 'Still counted in the Leave War’s manning'}
+                {lands === 'r' ? 'Rejected by a scheduler'
+                  : goesLocked ? `A scheduler moved it here: ${lands === 'u' ? 'counted as away on the Leave War' : 'still counted in the Leave War’s manning'}`
+                  : lands === 'u' ? 'Counted as away on the Leave War' : 'Still counted in the Leave War’s manning'}
               </span>
             </div>
           </div>}
