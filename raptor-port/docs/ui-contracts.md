@@ -1009,7 +1009,8 @@ Chromium cannot raise an iPhone keyboard).
 
 **A control pressed with the caret in a schedule box: the box is left at the click, then the control acts, in one turn
 (`[EDIT-BUTTON-AFTER-CHANGE]`, 19 Oct 26; redesigned for `[INTIME-GLUED-TIME]`, 23 Dec 26).** For any text box of the week
-or the board and any `button`, `role="button"` or `role="menuitem"` on the page, on every device alike (`textedit.ts`):
+or the board and any `button`, `role="button"` or `role="menuitem"` on the page, and a jet's lit store (`data-store`), on
+every device alike (`textedit.ts`):
 - the press (`mousedown`, the left button) leaves the caret in the box, so nothing is saved or drawn between press and
   lift, and a press slid off, or a board closed meanwhile, does nothing;
 - the click is stopped on the window, the box left (it saves), and a copy of the same click sent to the same place from
@@ -1021,7 +1022,7 @@ or the board and any `button`, `role="button"` or `role="menuitem"` on the page,
 **What a handler may count on:** the box is saved, and the page is not yet redrawn. So it names what it acts on by
 something a save cannot move: a row's place among what is drawn (an In-time line's ✕ and its block), a key, an id; never a
 number read before the box was left. What opens by its button (`board.ts popMenu`, `interactions.ts openStoresMenu`) looks
-for the button again once the save is drawn. A new pressable thing that is none of the three is not covered: make it a
+for the button again once the save is drawn. A new pressable thing that is none of these is not covered: make it a
 button. Pinned: `ui/intimepress.test.tsx`, `ui/timeguard-screens.test.tsx` (N3, N4),
 `e2e/schedule-tab.spec.ts` "one press…"; in Chromium and WebKit by hand,
 `scripts/handpass/itr-oneturn.mjs`.

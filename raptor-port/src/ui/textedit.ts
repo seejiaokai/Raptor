@@ -201,9 +201,10 @@ if (typeof document !== 'undefined') {
    would hear the click twice; a copy of the event, never `.click()`, whose `detail` of 0 reads as a press of the keys.
    Left alone: Undo and Redo, which leave the box their own way (`data-own-leave`, topstate.ts offCaret); the bell,
    whose list opens over the typing and touches none of it (the same mark; D4258); the Blue or Red question, which keeps
-   the caret (`data-role-ui`, mission-role-offer.ts).
+   the caret (`data-role-ui`, mission-role-offer.ts). A jet's lit store (`data-store`) is no
+   button but is pressed as one, beside the Config box whose save draws it again.
    A handler may count on the box being saved. It must name what it acts on by something a save cannot move. */
-const CONTROL = 'button,[role="button"],[role="menuitem"]'
+const CONTROL = 'button,[role="button"],[role="menuitem"],[data-store]'
 const boxToLeave = (t: any): HTMLElement | null => {
   const a = document.activeElement as HTMLElement | null, box = textBoxOf(a), c = t?.closest?.(CONTROL)
   return a && box && c && !box.contains(c) && box.closest('#eWeek,#schedBoard') && !c.closest('[data-role-ui],[data-own-leave]') ? a : null

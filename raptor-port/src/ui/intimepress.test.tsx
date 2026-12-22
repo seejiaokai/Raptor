@@ -38,9 +38,9 @@ const lines = (di = 0) => [...((DAYS[di].waves[0] as any).intimes || [])]
 const drawn = (r: string) => [...document.querySelectorAll(`${r} [data-itline^="0|0|"]`)].map(x => x.textContent)
 const X = (r: string, i: number) => $(`${r} [data-itdel="0|0|${i}"]`)
 /* what the week and the board draw with a click of its own that is no button: a fold's heading (avtog, daywarn, pitog,
-   sbwtog); a puck or a seat, whose tap picks or arms (person, slot, fill, inpseat); a jet's lit store, whose tap takes it
-   off (store); the checks panel's grip (wsplit). None of them names its thing by a number a saved box can move. */
-const LOOSE = 'data-avtog data-daywarn data-fill data-inpseat data-person data-pitog data-sbwtog data-slot data-store data-wsplit'
+   sbwtog); a puck or a seat, whose tap picks or arms (person, slot, fill, inpseat); the checks
+   panel's grip (wsplit). None of them names its thing by a number a saved box can move. */
+const LOOSE = 'data-avtog data-daywarn data-fill data-inpseat data-person data-pitog data-sbwtog data-slot data-wsplit'
 const TWO = 'VL IN TIME 0900<br>RU IN TIME 1000', VL = 'VL IN TIME 09:00', RU = 'RU IN TIME 10:00'
 
 /* words put in a line's box, the caret left in it */
@@ -197,6 +197,14 @@ for (const [where, r] of [['Edit Schedule', WEEK], ['the Scheduler Board', BOARD
     expect(await down(X(r, 1), 2)).toBe(false); await up(X(r, 1), null)
     expect(lines()).toEqual([VL, RU, Z, N])
   })
+  it('a jet\'s lit store pressed straight after its Config box was changed: the words are saved and the store comes off at the first press', async () => {
+    await start(r, [A]); const jet = () => (DAYS[0].waves[0] as any).formations[0].aircraft[0].opts
+    const chip = $(`${r} [data-store^="0.0.0.0."]`), k = chip.dataset.store!.split('.')[4]!, box = $(`${r} [data-bombs="0.0.0.0"]`)
+    expect(jet()[k]).toBeTruthy()
+    await act(async () => { box.focus() }); await act(async () => { box.textContent = '2 X TEST' })
+    await pressMouse(chip)
+    expect([jet().bombs, !!jet()[k], document.querySelector(`${r} [data-store="0.0.0.0.${k}"]`)]).toEqual(['2 X TEST', false, null])
+  })
   it('two quick taps on two ✕s, the caret in a box: the two lines pressed go', async () => {
     await start(r, [A, Z, N, '12:30 QFI']); await type(r, 0, TWO)
     await act(async () => { X(r, 1).click() }); await act(async () => { [...document.querySelectorAll<HTMLElement>(`${r} [data-itdel^="0|0|"]`)].find(b => b.previousElementSibling!.textContent === N)!.click() }); await wait()
@@ -259,7 +267,7 @@ describe('[INTIME-WEEK-STEP-CARET] the board\'s day and week changed by a tap wi
   })
 })
 
-/* the rule reaches a button, a role="button" and a role="menuitem". Anything else drawn on these pages with a click of its
+/* the rule reaches a button, a role="button", a role="menuitem" and a jet's lit store. Anything else drawn on these pages with a click of its
    own lets the press take the caret, as before; each is named here, so a new one is a choice made on purpose */
 it('every place the week and the board draw with a click of its own is a control the rule reaches, or is on this list', async () => {
   await start(BOARD, [A, Z])
@@ -268,7 +276,7 @@ it('every place the week and the board draw with a click of its own is a control
   expect(names.has('data-itdel') && names.has('data-beak'), 'the click addresses are found (or this proves nothing)').toBe(true)
   const loose = new Set<string>()
   for (const n of names) for (const e of document.querySelectorAll(`${WEEK} [${n}], #schedBoard [${n}]`))
-    if (!e.closest('button,[role="button"],[role="menuitem"],input,textarea,select') && !e.querySelector('button')) loose.add(n)
+    if (!e.closest('button,[role="button"],[role="menuitem"],[data-store],input,textarea,select') && !e.querySelector('button')) loose.add(n)
   expect([...loose].sort().join(' ')).toBe(LOOSE)
 })
 
