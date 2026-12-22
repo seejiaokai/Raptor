@@ -93,6 +93,15 @@ it('row 20: a whole leave whose Delete the save refused counts nothing and says 
   expect(r).toMatchObject({ written: 0, skipped: 3 })
   expect(r.stopped).toBeTruthy()
 })
+it('row 31: Auto-approve over a bid that was waiting and still is wrote nothing; one it approved is counted', () => {
+  signInAs('saber')
+  expect(placeApproved(at(T), 'OL').approved).toBe(1)
+  expect(setCell(P, M, 'LL')).toBe(true)
+  expect(setCell(P, NEXT, 'LL')).toBe(true)
+  damage()
+  expect(placeApproved(at(M, T), 'LL')).toMatchObject({ changed: 0, placed: 0, skipped: 1, approved: 0, pending: at(M) })
+  expect(placeApproved(at(M, T, NEXT), 'LL')).toMatchObject({ changed: 1, placed: 0, skipped: 1, approved: 1, pending: at(M) })
+})
 it('…and so do a range of days and a decision', () => {
   signInAs('saber')
   expect(placeApproved(at(M), 'LL').approved).toBe(1)

@@ -83,7 +83,7 @@ describe('row 14: the leave’s own window', () => {
     const close = vi.fn(), wrote = vi.fn()
     render(<BidPicker callsign="Ranger" personId={P} date={dates[0]!} dates={dates} current={current} onClose={close} onWrote={wrote} />)
     fireEvent.click(screen.getByTestId('bid-clear'))
-    return { close, wrote, note: () => document.querySelector('.bidsheet .note')?.textContent ?? '' }
+    return { close, wrote, note: () => screen.queryByTestId('span-note')?.textContent ?? '' }
   }
   it('one day and the whole leave, nothing gone: the week is named as the drag window names it', () => {
     signInAs('saber')
@@ -128,7 +128,7 @@ describe('row 20: the leave’s own window stays open on a refused save, and say
     fireEvent.click(screen.getByTestId('bid-clear'))
     expect(war(M)).toEqual(['LL'])
     expect([wrote.mock.calls.length, close.mock.calls.length]).toEqual([0, 0])
-    expect(document.querySelector('.bidsheet .note')?.textContent).toContain('Blocked: ')
+    expect(document.querySelector('.bidsheet .bp-blocked')?.textContent).toContain('Blocked: ')
   })
   it('Delete on a one-day bid', () => {
     signInAs('saber')
@@ -138,6 +138,46 @@ describe('row 20: the leave’s own window stays open on a refused save, and say
     fireEvent.click(screen.getByTestId('bid-clear'))
     expect(recordsAt(P, M)).toHaveLength(1)
     expect([wrote.mock.calls.length, close.mock.calls.length]).toEqual([0, 0])
-    expect(document.querySelector('.bidsheet .note')?.textContent).toContain('Blocked: ')
+    expect(document.querySelector('.bidsheet .bp-blocked')?.textContent).toContain('Blocked: ')
+  })
+})
+
+describe('the leave’s own window, by its looks (D1668) and its Refuse (D4273)', () => {
+  const open = (dates: string[], current: string, decide?: 'approved' | 'pending') => {
+    const close = vi.fn()
+    render(<BidPicker callsign="Ranger" personId={P} date={dates[0]!} dates={dates} current={current} decide={decide && { state: decide }} onClose={close} />)
+    return { close, tap: (t: string) => fireEvent.click(screen.getByTestId(t)) }
+  }
+  const grey = () => [...document.querySelectorAll('.bidsheet .bp-blocked')].map(n => [n.querySelector('b')?.textContent, !!n.querySelector('.bk-sign')])
+  for (const [name, days] of [['one day', [M]], ['the whole leave', [M, T]]] as const)
+    it(`${name}: Delete, then Refuse, in a damaged week: one grey note, naming the week`, () => {
+      signInAs('saber')
+      expect(placeApproved(at(...days), 'LL').approved).toBe(days.length)
+      damage('20/07/2026')
+      const { close, tap } = open([...days], 'LL', 'approved')
+      tap('bid-clear')
+      expect(grey()).toEqual([['Blocked:', true]])
+      tap('decide-refuse')
+      expect(grey()).toEqual([['Blocked:', true]])
+      expect(screen.queryByTestId('span-note')).toBeNull()
+      expect(screen.getByTestId('shift-problem').textContent).toContain('Blocked: the saved copy of the week of 20 Jul')
+      tap('bid-clear')
+      expect(screen.queryByTestId('shift-problem')).toBeNull()
+      expect(grey()).toEqual([['Blocked:', true]])
+      expect([war(M), close.mock.calls.length]).toEqual([['LL'], 0])
+    })
+})
+
+describe('row 31: the drag window with Auto-approve', () => {
+  it('a waiting bid it could not approve is not said to be written', () => {
+    signInAs('saber')
+    expect(setCell(P, M, 'LL')).toBe(true)
+    expect(placeApproved(at(T), 'OL').approved).toBe(1)
+    damage('20/07/2026')
+    const { tap, onDone } = dragged(M, T)
+    if (screen.getByTestId('sel-approve-tick').getAttribute('aria-checked') !== 'true') tap('approve-tick')
+    tap('LL')
+    expect(onDone).not.toHaveBeenCalled()
+    expect(said()).toMatch(/^1 skipped: [^.]*\. 1 day kept pending — /)
   })
 })

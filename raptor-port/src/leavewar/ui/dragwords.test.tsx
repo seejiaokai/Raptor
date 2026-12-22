@@ -354,6 +354,28 @@ describe('words in a drag window that stays open', () => {
     expect([saved, again, read()]).toEqual([[true], [true], [true]])
   })
 
+  /* the tick opens as the bid's own window and the Inputs page show it (D1226, D953); it opened on over a hidden date, so
+     turned off and on again it read as untouched and the date stayed hidden under a lit tick */
+  it.each(['a bid', 'an approved leave'])('D1226 over %s with its date hidden the tick opens off; ticked, Approve shows the date', kind => {
+    const monday = firstTwo[0]!, hidden = { remarks: 'Trip', till: false }
+    if (kind === 'a bid') expect(setCell(personId, monday, 'LL', hidden)).toBe(true)
+    else expect(placeApproved(cells([monday]), 'LL', hidden).approved).toBe(1)
+    const { flushRef } = live(firstTwo)
+    expect(screen.getByTestId('sel-till')).toHaveProperty('checked', false)
+    click('till')
+    if (kind === 'a bid') click('approve')
+    else act(() => flushRef.current!())
+    expect(leaveInputsAt(personId, monday).map(tillShown)).toEqual([true])
+  })
+  it('D1226 where only some of the entries hide it, the tick opens on and an untouched press changes neither', () => {
+    expect(setCell(personId, firstTwo[0]!, 'LL', { remarks: 'Trip', till: false })).toBe(true)
+    expect(setCell(personId, firstTwo[1]!, 'OL', { remarks: 'Trip' })).toBe(true)
+    live(firstTwo)
+    expect(screen.getByTestId('sel-till')).toHaveProperty('checked', true)
+    click('approve')
+    expect(firstTwo.map(d => leaveInputsAt(personId, d).map(tillShown))).toEqual([[false], [true]])
+  })
+
   it('D953 an untouched bid with till off stays off without a step', () => {
     expect(setCell(personId, dates[0]!, 'LL', { remarks: 'Trip', till: false })).toBe(true)
     const { flushRef } = live(firstTwo)

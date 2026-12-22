@@ -65,7 +65,7 @@ import { emptyDraft, TILL_DEFAULT, wordsOf, type ReqDraft } from './reqdraft'
 import { getState, recordsAt, reqRunOn, type WhyOf } from '../state/store'
 import { addDays } from '../engine'
 import { leaveInputsAt, postingWouldRun } from '../sync'
-import { remarksTyped } from '../../engine/inputs'
+import { remarksTyped, tillShown } from '../../engine/inputs'
 import { inputDates } from '../absences'
 import { keptByWeek, pressWithWords, saveWordsAlone, wordsHaveHome, wordsStopped, type WordsAlone } from './wordskeeper'
 import { placedFacts, type PlacedFacts } from './placedfacts'
@@ -310,17 +310,17 @@ export function SelectSheet({
      its replacement (D4097). Only a live entry supplies words for the box or the grey lines. Typing replaces them all (D1341). */
   const st0 = getState()
   const entriesNow = () => {
-    type Entry = { key: string; remark: string; refused: boolean }
+    type Entry = { key: string; remark: string; refused: boolean; hidden: boolean }
     const out: (Entry & { from: string; to: string })[] = []
     if (sel.people.length !== 1) return out
     const pid = sel.people[0]!
     for (const d of [...new Set(sel.cells.map(c => c.date))].sort()) {
       const here: Entry[] = []
       for (const r of recordsAt(pid, d)) if (r.kind === 'request') {
-        here.push({ key: `b${reqRunOn(pid, d, r)}`, remark: String(r.remarks ?? '').trim(), refused: r.state === 'refused' })
+        here.push({ key: `b${reqRunOn(pid, d, r)}`, remark: String(r.remarks ?? '').trim(), refused: r.state === 'refused', hidden: r.till === false })
       }
       for (const row of leaveInputsAt(pid, d)) if (row.lw) {
-        here.push({ key: `a${row.iid}`, remark: String(remarksTyped(row.remarks, row) ?? '').trim(), refused: false })
+        here.push({ key: `a${row.iid}`, remark: String(remarksTyped(row.remarks, row) ?? '').trim(), refused: false, hidden: !tillShown(row) })
       }
       for (const h of here) {
         const last = [...out].reverse().find(e => e.key === h.key)
@@ -337,7 +337,10 @@ export function SelectSheet({
   const prefill = different ? '' : entries.find(e => !e.refused)?.remark ?? ''
   /* a request's Document and Remarks (M3 5.9, 5.10): written with the fill, where the drag holds ONE person — across
      several, each man's paper is his own (the agent's reading, M3 §7 point 2) */
-  const [opened] = useState(() => ({ words: { ...emptyDraft(), remarks: prefill } as ReqDraft }))
+  /* the tick opens as these entries' own windows show it (D1226, D953): off where every one hides its date */
+  const [opened] = useState(() => ({
+    words: { ...emptyDraft(), remarks: prefill, ...(entries.length && entries.every(e => !e.refused && e.hidden) ? { till: false } : {}) } as ReqDraft,
+  }))
   const [words, setWords] = useState<ReqDraft>(() => carry?.unkept?.words ?? opened.words)
   /* D3613, D1341 — typing back the opening words changes nothing until this window has saved other
      words. After that, typing the opening words again is itself an edit. */
@@ -457,7 +460,7 @@ export function SelectSheet({
     if (result.went && !r.skipped && !r.pending.length) return onDone(true)
     if (code && approving) {
       const parts: string[] = []
-      if (r.skipped) parts.push(skipNote('written', r.written, r.skipped).replace(/\.$/, ''))
+      if (r.skipped) parts.push(!r.changed && r.pending.length ? `${r.skipped} skipped: ${skipWhy('written', role)}` : skipNote('written', r.changed, r.skipped).replace(/\.$/, ''))
       /* the door's own reason where it gave one ("He posted out on 1 Mar: refuse or delete it" — the fixes' round 2, R2-4),
          over several men each named before his (round 3, R3-4) */
       if (r.pending.length) parts.push(`${r.pending.length} day${r.pending.length === 1 ? '' : 's'} kept pending — ${r.why.length ? reasons(r.why, r.whyBy) : 'not approved (a locked week, or leave or a medical already there)'}`)
@@ -474,7 +477,7 @@ export function SelectSheet({
       return { ...out, did: out.placed > 0 || out.approved > 0 }
     }
     const counts = code ? setCells(sel.cells, code, draft) : clearCells(sel.cells)
-    return { ...counts, pending: [], why: [], whyBy: [], did: counts.written > 0 }
+    return { ...counts, changed: counts.written, pending: [], why: [], whyBy: [], did: counts.written > 0 }
   }
 
   /* ROUND 2 (his D1318, D1324): a course, an overseas duty or the unforeseen absence filed straight on every day of every man

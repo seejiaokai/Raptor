@@ -29,6 +29,7 @@ import { compactSpan, decideLook } from './bidhelpers'
 import { skipWhy } from './bidskip'
 import { blockedWords, hearing, isWeekWhy, lockedWeekOf, PART_DELETED, refusedDays, weekRefusal } from './blockedwords'
 import { keptByWeek } from './wordskeeper'
+import { SaidNote } from './BlockedNote'
 import { OilAmount } from './OilAmount'
 import { oilAmountText, oilNumber, oilStart, type OilPick } from './oilamountwords'
 import { DecideMark, DeleteChip, MoveChip } from './SheetActions'
@@ -404,11 +405,13 @@ export function BidPicker({
       week: week?.monday && compactSpan(week.monday, week.monday), lock: week?.lock,
     }) }
   }
+  const weekSaid = (week: NonNullable<ReturnType<typeof keptByWeek>>) =>
+    blockedWords(weekRefusal(week.days), { span: '', several: false, week: week.monday, lock: week.lock })
   /* …AND A LEAVE THAT STAYED BECAUSE ITS WEEK'S SAVED COPY CANNOT BE CHANGED says so here as in the drag window (D4273): the
      week by name. `went`: what to say first where some of it did go. */
   const keptWords = (cells: readonly { personId: string; date: string }[], why: readonly string[], went: string): string => {
     const week = why.some(isWeekWhy) ? keptByWeek(cells) : null
-    if (week && !went) return blockedWords(weekRefusal(week.days), { span: '', several: false, week: week.monday, lock: week.lock })
+    if (week && !went) return weekSaid(week)
     return `${went || 'Nothing was deleted. '}${week?.words ?? why.join('. ')}.`
   }
 
@@ -419,6 +422,7 @@ export function BidPicker({
      `decide` only where a decision can land); this is the second line, because
      a control that silently does nothing is the worst of the three outcomes. */
   const answer = (bid: BidState) => {
+    setNote('')   // one note at a time: an earlier press's is done with
     flushWords()   // words still in a box ride with the answer (round 3's FULL check)
     /* THE LIT APPROVE TAPPED AGAIN SENDS THE LEAVE BACK TO WAITING (his D1330, round 3): on an approved leave Approve
        shows lit, and a second tap on it is what "Back to bid" was — the leave a pending bid again (D1177: the admin
@@ -427,6 +431,11 @@ export function BidPicker({
        second tap on a lit Approve does") */
     const again = !span && decide?.state === bid
     if (again) bid = 'pending'
+    /* an approved leave sent back or refused in a week whose saved copy cannot be changed: the week by name (D4273) */
+    const byWeek = (cells: readonly { personId: string; date: string }[], why: readonly string[]) => {
+      const week = bid !== 'approved' && why.some(isWeekWhy) ? keptByWeek(cells) : null
+      return week && weekSaid(week)
+    }
     /* ON "ALL" THE WHOLE LEAVE IS ONE LINE (D1461): Approvals' own writer decides it — one command, one Undo; a refusal by
        the rules ("He posted out on 11 Feb: refuse or delete it", a locked week) leaves every day as it was and says why */
     const w = wholeNow()
@@ -434,7 +443,7 @@ export function BidPicker({
       const [o] = decideRequests([{ personId, parts: w.parts, to: bid as DecideTo }])
       if (o && o.kind === 'done') return onClose()
       /* the whole leave is one line: a refusal leaves every day of it as it was, which the words say first (G8a) */
-      setMoveErr(`Nothing was decided. ${o ? o.why : 'That could not be recorded'}.`.replace(/\.\.$/, '.'))
+      setMoveErr(byWeek(w.recs, o ? [o.why] : []) ?? `Nothing was decided. ${o ? o.why : 'That could not be recorded'}.`.replace(/\.\.$/, '.'))
       return
     }
     /* (a leave that is no longer several days — joined or split under the window — is decided as the one day it now is) */
@@ -444,9 +453,9 @@ export function BidPicker({
     if (decided > 0) return onClose()
     /* the rules' own reason where they gave one — "He posted out on 1 Mar: refuse or delete it" — as Approvals says it (the
        fixes' M5, D1436) */
-    setMoveErr(why[0] ? why[0] : span
+    setMoveErr(byWeek(asked, why) ?? why[0] ?? (span
       ? 'None of those days holds a bid this screen can decide.'
-      : 'That could not be recorded — this day is not this screen’s to decide.')
+      : 'That could not be recorded — this day is not this screen’s to decide.'))
   }
   const [oilErr, setOilErr] = useState('')
   const grantOil = () => {
@@ -676,6 +685,7 @@ export function BidPicker({
        an admin's typed remarks gone. The band across the window is the refusal: nothing is written, nothing asked, the
        window and his words stay until he closes it. (Delete is not held: a removal is never refused, Q3.) */
     if (code && warBand()) return
+    setMoveErr('')   // …and here (`answer`)
     flushWords()
     // A live bid carries its own words; a new bid — beside a refused one too (D4115) — takes the box's. Only a
     // successful placement keeps the draft's files for Undo.
@@ -993,14 +1003,14 @@ export function BidPicker({
           {decide?.movedFrom && (
             <span className="note bp-wide" data-testid="decide-movedfrom">moved from {decide.movedFrom ? shortDate(decide.movedFrom) : ''}</span>
           )}
-          {moveErr && <span className="note warn bp-wide" data-testid="shift-problem">{moveErr}</span>}
+          {moveErr && <SaidNote wide text={moveErr} testid="shift-problem" />}
         </div>
       )}
       {!(canDecideHere || canMoveHere || canDeleteHere) && moveErr && (
-        <div className="bidsheet-row"><span className="note warn" data-testid="shift-problem">{moveErr}</span></div>
+        <div className="bidsheet-row"><SaidNote text={moveErr} testid="shift-problem" /></div>
       )}
       {note && noteAt === 'sel' && (
-        <div className="bidsheet-row"><span className="note warn" data-testid="span-note">{note}</span></div>
+        <div className="bidsheet-row"><SaidNote text={note} testid="span-note" /></div>
       )}
 
       {/* REMARKS AND DOCUMENT ON ONE ROW (round 3's change 4): the dark box (D1308) that wraps and grows (D1333), its "till"
@@ -1022,7 +1032,7 @@ export function BidPicker({
           at its full height). No `role="status"`, no `aria-live` (D3071). */}
       {topLine && (
         <div className="bidsheet-row bp-refnote" data-testid="bid-refnote-row">
-          <span className="note warn" data-testid={pressLine ? 'span-note' : 'bid-refused-note'}>{topLine}</span>
+          <SaidNote text={topLine} testid={pressLine ? 'span-note' : 'bid-refused-note'} />
         </div>
       )}
       <div className="bidsheet-row bp-dur" role="group" aria-label="Duration" ref={durRow}>
@@ -1120,7 +1130,7 @@ export function BidPicker({
           page — absent, not dimmed (greyed, eight of them read as "no balance left"); a range picked brings them back, the
           held day skipped with its reason. A note meant for this row (a filing refused) stands on its own row instead. */}
       {noLeave && !span && note && (noteAt === 'leave' || noteAt === 'words') && (
-        <div className="bidsheet-row"><span className="note warn" data-testid="span-note">{note}</span></div>
+        <div className="bidsheet-row"><SaidNote text={note} testid="span-note" /></div>
       )}
       {!(noLeave && !span) && <div className="bidsheet-row" role="group" aria-label="Which leave">
         {/* Straight off the catalogue, so the eight types stay defined in one
@@ -1135,7 +1145,7 @@ export function BidPicker({
         {/* the line stands ABOVE the buttons (his D2030): this window stands on the screen's foot and grows upward, so a
             line under them lifted the leave just tapped out from under the second tap it asks for (SelectSheet.tsx has the
             same line in the same place) */}
-        {note && (noteAt === 'leave' || noteAt === 'words') && <span className="note warn" data-testid="span-note">{note}</span>}
+        {note && (noteAt === 'leave' || noteAt === 'words') && <SaidNote text={note} testid="span-note" />}
         <LeaveButtons portion={portion} onPick={write} filled={approving} lit={lit}
           figure={wouldLeave ? (() => { const ds = selCells().map(c => c.date); return (code: string) => { const r = wouldLeave(code, ds); return r ? (r.notTyped ? 'nt' : r.after) : null } })() : undefined} />
       </div>}

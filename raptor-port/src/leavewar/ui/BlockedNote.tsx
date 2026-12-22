@@ -9,3 +9,10 @@ export function BlockedNote({ text, testid }: { text: string; testid: string }) 
     </span>
   )
 }
+/** A WINDOW'S ONE NOTE: a "Blocked:" refusal in the app's grey note (D1668), any other line in amber. `wide`: a row of its own
+ *  in the actions' grid. */
+export function SaidNote({ text, testid, wide = false }: { text: string; testid: string; wide?: boolean }) {
+  const line = text.startsWith('Blocked:') ? <BlockedNote text={text} testid={testid} />
+    : <span className={'note warn' + (wide ? ' bp-wide' : '')} data-testid={testid}>{text}</span>
+  return wide && text.startsWith('Blocked:') ? <div className="bp-wide">{line}</div> : line
+}

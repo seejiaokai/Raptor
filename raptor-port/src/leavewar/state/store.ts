@@ -4198,11 +4198,12 @@ function dayBatch() {
  *  already there) keeps its bid, pending, and is returned in `pending` for the window to name — never a whole failure. */
 /* `why` — the door's reasons for the days kept pending ("He posted out on 1 Mar: refuse or delete it"), so the windows say
    what Approvals says, never a guess (the fixes' round 2, R2-4) */
-/* D4240. `placed` counts bids this press wrote. `written` also counts matching pending bids already there. */
-export function placeApproved(cells: { personId: string; date: string }[], code: string, words?: ReqWords, tick: boolean | undefined = words?.till): { written: number; placed: number; skipped: number; approved: number; pending: Array<{ personId: string; date: string }>; why: string[]; whyBy: WhyOf[] } {
+/* D4240. `placed` counts bids this press wrote. `written` also counts matching pending bids already there. `changed` is what
+   a window may call written: the days it placed or approved, never a bid that was waiting and still is. */
+export function placeApproved(cells: { personId: string; date: string }[], code: string, words?: ReqWords, tick: boolean | undefined = words?.till): { written: number; changed: number; placed: number; skipped: number; approved: number; pending: Array<{ personId: string; date: string }>; why: string[]; whyBy: WhyOf[] } {
   const clean = code.trim().toUpperCase()
-  if (!canDecide(state.role) || !clean) return { written: 0, placed: 0, skipped: cells.length, approved: 0, pending: [], why: [], whyBy: [] }
-  let written = 0, placed = 0, skipped = 0, approved = 0
+  if (!canDecide(state.role) || !clean) return { written: 0, changed: 0, placed: 0, skipped: cells.length, approved: 0, pending: [], why: [], whyBy: [] }
+  let written = 0, changed = 0, placed = 0, skipped = 0, approved = 0
   let why: string[] = []
   let whyBy: WhyOf[] = []
   const pending: Array<{ personId: string; date: string }> = []
@@ -4235,8 +4236,9 @@ export function placeApproved(cells: { personId: string; date: string }[], code:
     for (const a of toApprove) {
       if (liveRequestsOn(listAt(a.personId, a.date), portion).some(x => x.id === a.recId)) pending.push({ personId: a.personId, date: a.date })
     }
+    changed = placed + held.filter(c => !pending.some(p => p.personId === c.personId && p.date === c.date)).length
   })
-  return { written, placed, skipped, approved, pending, why, whyBy }
+  return { written, changed, placed, skipped, approved, pending, why, whyBy }
 }
 
 /** FILED STRAIGHT (his D1318 — "OD and course doesnt need an approval, its directly approved like an input. it can go
