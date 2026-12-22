@@ -48,6 +48,10 @@ Failing first: 12 of the engine's new tests and the box's one on the live app's 
 
 **Tests that now expect the opposite (D4303):** `0800IN TIME + WX/NOTAMS` expected the "no recognised clock" note (`rally-workspan.test.ts`, W19 and RF5) and now expects none: it is 08:00, by his D4319. Two lines in one box, each with a time, expected one joined line (`intimesadd.test.tsx`, this branch's own) and now expect two, by his D4318.
 
+## The host's own look, before the walk (chat 533, 22 Dec 26)
+
+`scripts/handpass/its-host.mjs` on index-CunQmbyX.js, desktop only: typed with Shift+Enter and left by Enter, two lines saved and drawn, one Undo, Redo, a reload; two lines copied off Edit Schedule's own boxes and pasted in one box, two lines; the board, `0900IN TIME VL` over `RU IN TIME1000`, two lines at 09:00 and 10:00; no errors. View-only Sched lets nobody select its words, so nothing can be copied from there. The phone half has NOT run: the script stopped on its own mistake, since mended. Not the walk. Output and pictures: `D:/raptor-work/533/host/`.
+
 ## The sizing (the order's §7.0)
 
 ## The walk's finds
