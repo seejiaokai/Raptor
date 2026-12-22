@@ -16,6 +16,7 @@ import { INPUTS, inputLines, inputsListed, inpLabel, inpKindTag, isLateInput, la
 import { OilConfirm } from './OilConfirm'
 import { useGuardOpen } from './guard'
 import { discardStanding } from './discard'
+import { useStands } from './sheetfocus'
 import { useSquadronChanged } from './squadronchange'
 import { PEOPLE } from '../engine/people'
 import { hhmm } from '../engine/time'
@@ -445,28 +446,16 @@ export function InputsPage() {
       if ((e.target as Element | null)?.closest?.('[data-testid="discard-card"]')) return
       if (!rangeRef.current || !rangeRef.current.contains(e.target as Node)) setCalOpen(false)
     }
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      /* (the card "Discard what you typed?" hears Escape as Keep editing — never this pop-up's, under it — G1-6d) */
-      if (discardStanding()) return
-      /* NOT WHILE A BLOCKING POP-UP IS IN FRONT (Astra's read of this batch, 10 Oct 26 — finding 3). The row's chips are
-         buttons now, so the keyboard can open the document viewer or the OIL question OVER this calendar with no
-         press outside to close it first — and this listener, first in line, kept Escape from the pop-up the person
-         is looking at. Every blocking pop-up of the app is an `.airpop` that is not `hidden`; while one is up the key
-         is left to it. (An input's WINDOW is not one: it does not block, and the calendar still goes first.) */
-      if ([...document.querySelectorAll('.airpop')].some(p => !(p as HTMLElement).hidden && !p.closest('[hidden]'))) return
-      e.preventDefault(); e.stopPropagation()
-      setCalOpen(false)
-    }
     document.addEventListener('mousedown', away)
     document.addEventListener('pointerdown', away)
-    window.addEventListener('keydown', esc, true)
     return () => {
       document.removeEventListener('mousedown', away)
       document.removeEventListener('pointerdown', away)
-      window.removeEventListener('keydown', esc, true)
     }
   }, [calOpen, listShown])
+  /* Escape closes it in its turn (ui/sheetfocus.ts): a window, a question or the viewer opened over it since goes first */
+  const rangePop = useRef<HTMLDivElement>(null)
+  useStands(rangePop, calOpen && listShown, () => setCalOpen(false))
 
   /* A MEMBER MAY FILE INPUTS (owner, 5 Aug 26). The reference's role gate turned a member away with "View only — ask
      a scheduler"; the squadron's inputs are the crews' OWN leave, downchits and detachments, so the people they belong
@@ -765,7 +754,7 @@ export function InputsPage() {
       <button className={'abtn' + (calOpen ? ' primary' : '')} id="inRangeBtn"
         aria-expanded={calOpen} onClick={() => { if (phone) setFiltersOpen(false); setCalOpen(o => !o) }}><CalIcon /><span className="inrange-t">{rangeLabel}</span></button>
       {calOpen && (
-        <div className="inrange-pop" id="inRangePop">
+        <div className="inrange-pop" id="inRangePop" ref={rangePop}>
           <RangeCal idPrefix="inRange" start={range.from} end={range.to}
             onPick={(s2, e2) => { unpin(); setRange({ from: s2, to: e2 }) }} />
           <div className="rc-read">{range.from
