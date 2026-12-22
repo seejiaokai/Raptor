@@ -9,7 +9,7 @@ import { odOut, isOD, listedPersonal, listedUnavail, INPUTS, sansFaceShown, idsO
 import { unavailFaces } from '../engine/rowinput'
 import { isStandalone, scSpare, dayCount, mColor, saExempt, saFlies, saAnyFlies, saTyped, saDeskFlies, SAWAVE } from '../engine/waves'
 import { intimeFold } from '../engine/events'
-import { reportingIssuesForWave,stated,withoutHeights,REPORTING_LABEL,REPORT_WORD } from '../engine/reporting'
+import { reportingIssuesForWave,stated,waveNames,withoutHeights,REPORTING_LABEL,REPORT_WORD } from '../engine/reporting'
 import { waveInTime } from '../engine/events'
 import { parseHM, hhmm, hm24, minus } from '../engine/time'
 import { slotVal, txtGet, TIME_TXT, whoArr, rowCrew, rowRef, acceptedDay } from '../engine/slots'
@@ -1483,11 +1483,12 @@ export function refreshWaveReports(root:ParentNode|null|undefined):void{
     if(want){ const label=head.firstElementChild, node=document.createTextNode(want); if(label)label.after(node); else head.prepend(node); }
   });
 }
-export function intimeLineHTML(t:any){
+export function intimeLineHTML(t:any,css?:string[]){
   /* a leading height is no time (D4315): looked for with the heights out of the way, or "500 FT" would be drawn "05:00 FT"
-     and saved as that by a click in and out of the line */
+     and saved as that by a click in and out of the line. css: the wave's names (reporting.ts waveNames), so that where a
+     formation is called FT "600 FT" is drawn as the time it is (D4316) */
   const lead=/^(\s*)((?:\d{1,2}:\d{2}|\d{3,4})\s*[HL]?)(?![0-9A-Za-z])/i;
-  return lead.test(withoutHeights(t))?esc(t).replace(lead,(_,sp,tok)=>`${sp}<b>${intimeFold(tok)}</b>`):esc(t);}
+  return lead.test(withoutHeights(t,css))?esc(t).replace(lead,(_,sp,tok)=>`${sp}<b>${intimeFold(tok)}</b>`):esc(t);}
 /* ek — the edit surfaces pass `${di}|${gi}` and the block renders PER-LINE:
    each line its own contenteditable span, each with an ordinary ✕ button
    BESIDE it (owner's iPhone, 21 Aug 26 — a button inside a contenteditable
@@ -1542,10 +1543,11 @@ export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
   return {block:'',lines:out}
 }
 export function intimesInner(w:any,ek?:any,grip?:boolean,marks?:string[]){
+  const css=waveNames(w);
   return ((w&&w.intimes)||[]).map((t:any,i:number)=>{
     const m=(marks&&marks[i])||''
-    if(!ek)return `<span${m}>${intimeLineHTML(t)}</span>`;
-    const pair=`<span class="itline" contenteditable="true" spellcheck="false" data-itline="${ek}|${i}"${m}>${intimeLineHTML(t)}</span>`
+    if(!ek)return `<span${m}>${intimeLineHTML(t,css)}</span>`;
+    const pair=`<span class="itline" contenteditable="true" spellcheck="false" data-itline="${ek}|${i}"${m}>${intimeLineHTML(t,css)}</span>`
       +`<button class="itx" data-itdel="${ek}|${i}" title="Remove this ${REPORTING_LABEL} line" aria-label="Remove this ${REPORTING_LABEL} line">✕</button>`;
     return grip?`<div class="itrow" data-move="mv:it.${ek.replace('|','.')}.${i}"><span class="sb-grip" title="Drag to move this line">⠿</span>${pair}</div>`:pair;
   }).join('')

@@ -411,6 +411,32 @@ describe('adding and removing in-time lines', () => {
     }
   })
 
+  it('D4316 in a wave with a formation called FT the box reads its line as crew rest does: the time gets its colon, on every way out and in', async () => {
+    const w = W0(), keep = w.intimes.slice(), f = w.formations[0], cs = f.cs
+    const line = () => $(`#eWeek [data-itline="0|0|0"]`)
+    const ev = async (type: string, before?: () => void) => { await act(async () => { before?.(); line().dispatchEvent(new Event(type, { bubbles: true })) }) }
+    try {
+      f.cs = 'FT'; await act(async () => { notify() })
+      await ev('focusin'); await ev('focusout', () => { line().textContent = '600 FT IN TIME' }); await drain()
+      expect(w.intimes[0], 'saved').toBe('06:00 FT IN TIME')
+      expect(line().innerHTML, 'drawn').toBe('<b>06:00</b> FT IN TIME')
+      /* a line stored before the formation took the name is drawn as it is read, and a visit writes nothing */
+      w.intimes = ['600 FT IN TIME', ...keep.slice(1)]
+      await act(async () => { notify() }); await ev('focusin')
+      expect(line().innerHTML, 'Tab lands in it').toBe('<b>06:00</b> FT IN TIME')
+      await ev('focusout'); await drain()
+      expect(w.intimes[0], 'a click in and out').toBe('600 FT IN TIME')
+      await act(async () => {
+        line().textContent = 'half typed'
+        line().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      })
+      expect(line().innerHTML, 'Escape').toBe('<b>06:00</b> FT IN TIME')
+    } finally {
+      f.cs = cs; w.intimes = keep.slice()
+      await act(async () => { notify() })
+    }
+  })
+
   it('D4315 a long run of spaces in the box is read as fast as it is typed (the code reads, 22 Dec 26: the time grew with its square)', async () => {
     const w = W0(), keep = w.intimes.slice(), line = $(`#eWeek [data-itline="0|0|0"]`)
     const took = async (spaces: number) => {

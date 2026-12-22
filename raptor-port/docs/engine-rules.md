@@ -196,7 +196,7 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   (`html.ts intimeLineHTML`) look for clocks in what is left. **A number that could be a time stays one**, as before: a colon, H or L after it, `0900 FT`,
   `FL 0900`, `FL 900`, the `1030` of `1030-500 FT` and `1030-1500 FT`, `1000 - 1500 FT`, `A330 - 1745`, `900.2 SHIPS`; and in a wave with a formation called FT or FL
   that word standing by itself is its name (D4316), though joined to its figures (`FL100-250`, `1000FT`) it still marks a height
-  (the box and the drawing know no wave: with a formation called FT, `VL 500 FT IN TIME 0900` shows 09:00 while VL is in at 05:00, told to him). A line that says IN TIME and holds only a height the reader used to take for its time gets the "no recognised clock" note. The whole
+  (the box and the drawing are told the wave's names, `waveNames`, so they show what is read: with a formation called FT, `VL 500 FT IN TIME 0900` becomes `VL 05:00 FT IN TIME 09:00`, VL in at 05:00); a longer callsign that holds a mark (`FT 1`, `BLUE FL`, `A22`) is a name there too, and the number after it no part of a range (D504). A decimal whose last figures are a clock's (`199.09:00`, `199.530 H`) is no frequency. A line that says IN TIME, however its space or dash is spelt, and holds only a height of three or four figures (`1200 FT IN TIME`, `1200FT IN TIME`) gets the "no recognised clock" note. The whole
   grammar and the losses taken: `superpowers/specs/2026-12-22-intime-box-heights-design.md` §3; pinned, with a sweep against the old reader, in `engine/intimeheights.test.ts`.
 - **The in-time line's grammar** (owner, 21 Aug 26 — "accept any form of
   combination", "U make the call on what u detect").

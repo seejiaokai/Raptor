@@ -30,8 +30,8 @@ export function scReport(f:any,toM:number,lead?:number|null){
    A NUMBER THAT COULD HONESTLY BE A TIME IS LEFT ALONE, since a lost in-time is silent and a misread height is not: so a
    range climbs, a level is at most 600, 0900 FT is a time, and so is the 1030 of 1030-1500 FT. css: the wave's callsigns —
    where a formation is called FT or FL the word standing by itself is its name (D500, D4316), though never one joined to its
-   figures: FL100-250 is a height in any wave. A longer callsign that begins with a mark is a name there too (FT 1, A22: D504),
-   and the number after it is no part of a range. Each choice, and the few losses taken, with examples:
+   figures: FL100-250 is a height in any wave. A longer callsign that holds a mark is a name there too (FT 1, BLUE FL, A22:
+   D504), and the number after it is no part of a range. The box and its drawing are told the names as crew rest is. Each choice, and the few losses taken, with examples:
    docs/superpowers/specs/2026-12-22-intime-box-heights-design.md §3; held against the old reader by intimeheights.test.ts. */
 const EDGE='(^|[^A-Za-z0-9])', DASH='-\\u2010\\u2011\\u2013\\u2014\\u2212', JOIN='(\\s*['+DASH+']\\s*|\\/|\\s+TO\\s+)', NUM='(\\d{1,2},\\d{3}|\\d{2,5})';
 const LEVEL='(\\d{2,3})(?![A-Za-z0-9]|:\\d|\\s*[HL](?![A-Za-z0-9]))';
@@ -42,9 +42,11 @@ const RADIO=/(^|[^A-Za-z0-9])([1-3]\d{2}\.\d{1,3})(?=MHZ(?![A-Za-z0-9])|(?![A-Za
 const xs=(s:string)=>'x'.repeat(s.length), feet=(n:string)=>+n.replace(',','');
 export function withoutHeights(s:any,css:string[]=[]):string{
   const typed=String(s==null?'':s), afterDigit=(at:number)=>/\d/.test(typed.charAt(at-1));
-  /* how much of the line, from this place on, is one of the wave's callsigns standing as a whole word; 0 for none */
-  const nameAt=(at:number)=>Math.max(0,...css.filter(c=>typed.slice(at,at+c.length).toUpperCase()===c.toUpperCase()
-    &&!/[A-Za-z0-9]/.test(typed.charAt(at-1)+typed.charAt(at+c.length))).map(c=>c.length));
+  /* where each of the wave's callsigns stands in the line as a whole word, and how far the one over a place runs on from it; 0 for none */
+  const names:number[][]=[], up=typed.toUpperCase();
+  for(const c of css)for(let i=up.indexOf(c.toUpperCase());c&&i>=0;i=up.indexOf(c.toUpperCase(),i+1))
+    if(!/[A-Za-z0-9]/.test(typed.charAt(i-1)+typed.charAt(i+c.length)))names.push([i,i+c.length]);
+  const nameAt=(at:number)=>Math.max(0,...names.filter(([a,b])=>a!<=at&&at<b!).map(([,b])=>b!-at));
   /* a frequency first, or the feet after its slash take its decimals ("121.500/1000 FT") and leave 121 to be read as 01:21 */
   let t=typed.replace(RADIO,(all,edge,n,at)=>edge==='.'&&afterDigit(at)?all:edge+xs(n));
   t=t.replace(FEET,(all,edge,from,join,to,at)=>{
@@ -77,10 +79,10 @@ function firstClock(t:string):number|null{
 export function intimeTime(s:any){
   return firstClock(withoutHeights(s||''));
 }
-export function intimeFold(s:any){
+export function intimeFold(s:any,css?:string[]){
   /* the clocks are found with the heights out of the way, and only their own figures change in the line as typed */
   const typed=String(s==null?'':s); let out='', at=0;
-  for(const m of withoutHeights(typed).matchAll(/(^|[^A-Za-z0-9])(?:(\d{1,2}):(\d{2})|(\d{3,4}))(?=\s*[HLhl]?(?![A-Za-z0-9]))/g)){
+  for(const m of withoutHeights(typed,css).matchAll(/(^|[^A-Za-z0-9])(?:(\d{1,2}):(\d{2})|(\d{3,4}))(?=\s*[HLhl]?(?![A-Za-z0-9]))/g)){
     const [all,lead,ch,cm,d4]=m;
     const h=ch!=null?+ch:+d4!.slice(0,d4!.length-2);
     const mi=ch!=null?+cm!:+d4!.slice(-2);
@@ -118,8 +120,9 @@ const immediateWord=bounded('RALLY[ \\t]+AFTER[ \\t]+IN(?:[ \\t-]+TIME|TIME)?');
    "no recognised clock" line as 25:90; digits that are plainly not a clock (FL240, 2 SHIPS, 2.5 HRS) do not. */
 const attempted=(s:string)=>/(?:^|[^A-Za-z0-9])(?:\d{1,2}:\d{2}|\d{3,4})\s*[HL]?(?![A-Za-z0-9])/i.test(s)
   ||/(?:^|[^A-Za-z0-9])(?:\d{1,2}[.hH]\d{2}(?![A-Za-z0-9])|\d{3,4}(?=[A-Za-z])(?![HLhl](?![A-Za-z0-9])))/.test(s);
+export const waveNames=(w:any):string[]=>[...new Set<string>((w?.formations||[]).map((f:any)=>String(f.cs??'').trim()).filter(Boolean))];
 export function parseReportingLines(w:any):ReportingLine[]{
-  const css=[...new Set<string>((w.formations||[]).map((f:any)=>String(f.cs??'').trim()).filter(Boolean))];
+  const css=waveNames(w);
   return (w.intimes||[]).map((value:any,index:number)=>{
     /* EVERY TYPED LINE IS AN IN-TIME, WHATEVER ITS WORDS (owner D1995, 11 Nov 26 — "we should just recognise that time as
        an in time. Rally time will be in the rally box … Just use the earliest time"; over D1034's "a typed line that still

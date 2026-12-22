@@ -37,6 +37,9 @@ function oldFold(s: any) {
     })
 }
 
+/* its drawing, for lines with nothing to escape */
+const oldDraw = (s: string) => s.replace(/^(\s*)((?:\d{1,2}:\d{2}|\d{3,4})\s*[HL]?)(?![0-9A-Za-z])/i, (_, sp, tok) => `${sp}<b>${oldFold(tok)}</b>`)
+
 const HEIGHTS = [
   '500 FT', '500FT', '500ft', '1500 FT', '1500FT', '050 FT', '1,500 FT', '10,000 FT', '15000 FT', '500\u00a0FT',
   'FL 240', 'FL240', 'fl 240', 'FL 050', 'FL  240', 'A200', 'A22', 'Fl22',
@@ -127,7 +130,7 @@ describe('D4315 a number that could be a time is still one', () => {
       const s = Array.from({ length: 1 + (n % 6) }, pick).join(n % 3 ? ' ' : '')
       if (seen.has(s) || /\bFT|FL|A\d|\d\.\d/i.test(s)) { n = (n * 48271) % 2147483647; continue }
       seen.add(s); count++
-      if (intimeTime(s) !== oldTime(s) || intimeFold(s) !== oldFold(s)) expect.fail(JSON.stringify(s))
+      if (intimeTime(s) !== oldTime(s) || intimeFold(s) !== oldFold(s) || intimeLineHTML(s) !== oldDraw(s)) expect.fail(JSON.stringify(s))
     }
     expect(count).toBe(30_000)
   }, 30_000)
@@ -164,11 +167,11 @@ describe('D4315 what crew rest, OIL, the wave and the sort read', () => {
       expect(inAt(wave([text, '13:00 IN TIME'], ['VL', 'FT']), 1), text).toBe(want)
     for (const [text, want] of [['FL 530 IN TIME', '05:30'], ['FL 530 IN TIME, BRIEF 1030', '05:30']] as const)
       expect(inAt(wave([text, '13:00 IN TIME'], ['VL', 'Fl']), 1), text).toBe(want)
-    /* the cost of it, told to him with the question: another formation's height beside that name is read as a time, while the box,
-       which knows no wave, shows the real one */
-    for (const [text, cs, want, box] of [['VL 500 FT IN TIME 0900', 'FT', '05:00', 'VL 500 FT IN TIME 09:00'], ['VL FL 240 IN TIME 0900', 'FL', '02:40', 'VL FL 240 IN TIME 09:00']] as const) {
+    /* the cost of it, told to him with the question: another formation's height beside that name is read as a time — and the box says so,
+       as it did before, so nobody is in at a time the line does not show (the code reads, 22 Dec 26) */
+    for (const [text, cs, want, box] of [['VL 500 FT IN TIME 0900', 'FT', '05:00', 'VL 05:00 FT IN TIME 09:00'], ['VL FL 240 IN TIME 0900', 'FL', '02:40', 'VL FL 02:40 IN TIME 09:00']] as const) {
       expect(inAt(wave([text], ['VL', cs])), text).toBe(want)
-      expect(intimeFold(text), text).toBe(box)
+      expect(intimeFold(text, ['VL', cs]), text).toBe(box)
     }
     /* the name stands apart from the figures, as any callsign does (D500): a mark joined to them can only be a height's */
     for (const [text, cs] of [['FL100-250 IN TIME 0900', 'FL'], ['FL240 IN TIME 0900', 'FL'], ['500-1000FT IN TIME 0900', 'FT'], ['1200ft IN TIME 0900', 'FT']] as const) {
@@ -210,11 +213,18 @@ describe('D4315 the code reads: beside its neighbours', () => {
     for (const [text, cs, want] of [
       ['1200 FT 1 SHOW', 'FT 1', '12:00'], ['1200 FT-1 SHOW', 'FT-1', '12:00'], ['1200 ft/vl SHOW', 'FT/VL', '12:00'],
       ['A22 - 530', 'A22', '05:30'], ['A22/530 SHOW', 'A22', '05:30'], ['A10 TO 530', 'A10', '05:30'], ['fl20-530 SHOW', 'FL20', '05:30'], ['A100 - 530', 'a100', '05:30'], ['FL 100 - 530', 'FL 100', '05:30'],
-      ['fl 530 IN TIME', 'FL', '05:30'],
+      ['fl 530 IN TIME', 'FL', '05:30'], ['BLUE FL 530', 'BLUE FL', '05:30'], ['1000 FT ONE', 'FT ONE', '10:00'], ['1200 BLUE FT', 'BLUE FT', '12:00'], ['VL, A22 A22 - 530', 'A22', '05:30'],
     ] as const) {
       expect(inAt(wave([text, '13:00 IN TIME'], ['VL', cs]), 1), text).toBe(want)
-      expect(inAt(wave([intimeFold(text), '13:00 IN TIME'], ['VL', cs]), 1), text + ' saved').toBe(want)
+      /* the box reads it with the wave's names too, so the time gets its colon and outlives a rename of the formation */
+      const saved = intimeFold(text, ['VL', cs])
+      expect(saved, text).toContain(want)
+      expect(intimeFold(saved, ['VL', cs]), text).toBe(saved)
+      expect(inAt(wave([saved, '13:00 IN TIME'], ['VL', cs]), 1), text + ' saved').toBe(want)
+      expect(inAt(wave([saved], ['VL', 'RU'])), text + ' saved, the formation renamed').toBe(want)
     }
+    expect(intimeLineHTML('600 FT IN TIME', ['FT'])).toBe('<b>06:00</b> FT IN TIME')
+    expect(intimeLineHTML('600 FT IN TIME', ['VL'])).toBe('600 FT IN TIME')
     /* another formation's height is still one beside it */
     expect(inAt(wave(['VL 500 FT IN TIME 0900'], ['VL', 'FT 1']))).toBe('09:00')
     expect(inAt(wave(['VL A220-530 IN TIME 0900'], ['VL', 'A22']))).toBe('09:00')

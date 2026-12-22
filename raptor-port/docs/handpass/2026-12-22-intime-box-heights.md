@@ -98,6 +98,32 @@ Designed blind by a fresh Opus (high): `../superpowers/briefs/2026-12-22-intime-
 **The peek draws no In-time line at all** (both walkers), so its roll-call row is NO, because it is a condensed view. **Find 9, the host's own repeat:** seen on the week and the board, by Shift+Enter and by a paste, a height and an ordinary pair alike.
 **RECORDs to show him:** `VL CLOUD 800 FT VIS 2000, IN TIME 0600` is in at 20:00 the evening before (2000 has no mark); `FL. 240`, `FL 240:0900`, `VL FL200-220-240`, `VL 500/1000/1500 FT` still hold a time.
 
+## The code reads (chat 531, on ca1aac2481, high, blind to each other and to the walk)
+
+Three, D4341: Astra 1 (the saved record), Astra 2 (every route from the button to the record), a fresh Opus (his rulings, who may act, safety, lost work). Reports whole: `D:/raptor-work/531/report-astra1.md`,
+`report-astra2.md`, `report-opus.md`; the briefs beside them. The design's §7 and code comments named earlier finds, which each reader disclosed. Every "fixed" below was a test that failed before its fix (19, then the second round's).
+
+| # | Find | By | The host's reading | Disposition |
+|---|---|---|---|---|
+| 13 | `1200FT IN TIME` drew the red note on `main` and draws none; `2400 FT IN TIME` too | Opus | new with this change, the worst: an in-time gone and nobody told | FIXED: a line that says IN TIME is looked at as typed |
+| 14 | The same note missing where IN and TIME have a hard or narrow space or a curly dash between them | both Astras | new | FIXED |
+| 15 | A formation whose callsign holds a mark (`A22 - 530`, `1200 FT 1`, `BLUE FL 530`) loses its own in-time | all three (BLUE FL: Astra 2) | new; against D504's whole-word rule | FIXED |
+| 16 | In a wave with a formation FT the box saves `600 FT` with no colon; rename the formation and 06:00 is gone | Astra 2 | new; the box and the engine read one line two ways | FIXED: the box and the drawing are told the wave's names, as on `main` they needed none |
+| 17 | `199.0900` is read 09:00, saved `199.09:00`, then read as nothing | Astra 1 | new | FIXED |
+| 18 | `500 FT:1000 FT`, `0900:500 FT`: the height after a colon is still a time | all three | `main` no better | FIXED |
+| 19 | A typographic hyphen or a minus joins no range | Opus, Astra 2 | `main` no better | FIXED |
+| 20 | A pasted list, table cell or heading is still glued | all three | `main` the same | FIXED |
+| 21 | A long run of spaces slows the box (24,000: 0.4 s a key) | all three | new, in find 9's fix | FIXED |
+| 22 | A break typed inside a clock (`09`, a break, `00`) loses it | both Astras | the person put the break there and the box shows two words before and after; joining them would be a guess, and find 9 is why a break is a space | not a fault |
+| 23 | `A22 - 530` with no such formation, `900 - 1500 FT`, `230.2 SHIPS`: possible times now heights, unsaid without IN TIME | Opus, Astra 1 | the design's §3, as its two plan readers had it | as designed; told to him |
+| 24 | `WAVE 1:0900` is read 09:00, saved `WAVE 1:09:00`, then read 01:09 | Astra 1 | the same on `main` with no height in the line | filed [INTIME-LABEL-COLON] |
+| 25 | "+ In-time" pressed with the caret still in the line above copies that line's old time | Astra 2 | the same on `main`; not reproduced on screen | filed [INTIME-ADD-CARET] |
+| 26 | A week change with the caret in the box writes the line into the next Monday | Astra 2, in a test page | NOT SO in the app: the walk's 24 pressed it with a real pointer, week and board, and the line was saved once, on its own day | not a fault |
+| 27 | Three-step blocks (`FL100-200-300`), `100,000 FT` | Opus, Astra 1 | known since the walk; a six-figure height would take the time out of `930,500 FT` | told to him |
+
+**Scores (D4122, D4341), finds the host reproduced:** Astra 1 eight, one found by it alone (17); Astra 2 eight, two alone (16 and BLUE FL); Opus seven, one alone (13, the worst). **Tests that take their answer from the code:** the
+published-day test's last line, and the plain-line sweep that named the drawing and never checked it (both Astras): both mended. **Open readings:** D4316's joined mark: supported by all three. D4315's: supported, or his to decide, each kept as built and in the closing report's list.
+
 ## The sizing (the order's §7.0)
 
 1. **Type:** A (a rule inside one shared calculation), D (drawn in several places), G (published days, Undo, a reload).

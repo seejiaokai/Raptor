@@ -12,6 +12,7 @@ import { reqRowText } from './reqrow'
 import { markEdit } from '../engine/publish'
 import { reconcileIssuedMarks } from '../engine/drafts'
 import { intimeFold } from '../engine/events'
+import { waveNames } from '../engine/reporting'
 import { storesText } from '../engine/stores'
 import { validate } from '../engine/validate'
 import { afterSchedMutate } from '../state/view'
@@ -313,7 +314,7 @@ export function routeFocusOut(e: FocusEvent) {
     /* the fold gives every typed time the colon (0900H → 09:00H) while leaving
        the rest of the prose as typed — intimeFold shares intimeTime's grammar,
        so it can only reformat a token the reader already understood */
-    const nv = intimeFold(itText(il))
+    const names = waveNames(w), nv = intimeFold(itText(il), names)
     const itWas = lines.join(', ')
     if (!nv) {
       /* clearing a line's text still deletes it, as the old block did — and
@@ -350,12 +351,12 @@ export function routeFocusOut(e: FocusEvent) {
        string, same meaning. Writing it would mint an amendment on a published
        day for a tab-through. Only a difference that survives folding BOTH
        sides is a real edit. */
-    if (nv !== lines[ix] && nv !== intimeFold(lines[ix])) {
+    if (nv !== lines[ix] && nv !== intimeFold(lines[ix], names)) {
       w.intimes = lines.map((v: any, i: number) => i === ix ? nv : v)
       commitText(`it:${di}.${gi}`, () => markEdit(`it:${di}.${gi}`, itWas, w.intimes.join(', ')))
       txtCommit()
     }
-    const want = intimeLineHTML(nv); if (!sameInner(il, want)) il.innerHTML = want
+    const want = intimeLineHTML(nv, names); if (!sameInner(il, want)) il.innerHTML = want
     // Escape/no-op blur must also discard any unsaved preview diagnostic.
     if(feedback)feedback.textContent=reportNote(w,+gi!)
     return
@@ -455,7 +456,7 @@ function refreshTextDestination(el: HTMLElement) {
     const [di, gi, ix] = d.itline.split('|').map(Number)
     value = DAYS[di]?.waves?.[gi]?.intimes?.[ix]
     /* only when it differs: a rewrite moves the caret, and a click's own caret must stay where he put it */
-    const want = intimeLineHTML(value == null ? '' : value)
+    const want = intimeLineHTML(value == null ? '' : value, waveNames(DAYS[di]?.waves?.[gi]))
     if (!sameInner(el, want)) el.innerHTML = want
     return
   } else {
@@ -562,8 +563,8 @@ export function routeKeyDown(e: KeyboardEvent) {
     else if (e.key === 'Escape') {
       e.preventDefault()
       const [di, gi, ix] = il.dataset.itline!.split('|')
-      const v = (DAYS[+di!].waves[+gi!].intimes || [])[+ix!]
-      il.innerHTML = intimeLineHTML(v == null ? '' : v)
+      const w = DAYS[+di!].waves[+gi!], v = (w.intimes || [])[+ix!]
+      il.innerHTML = intimeLineHTML(v == null ? '' : v, waveNames(w))
       il.blur()
     }
     return
