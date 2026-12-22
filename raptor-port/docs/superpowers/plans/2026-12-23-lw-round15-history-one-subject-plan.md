@@ -8,12 +8,16 @@ build failed both blind reads. Opus builds it (D4340), in the order of section 5
   until then, and the expectations section 4 A turns over for a remark or a tick stay as they were.
 - **Waits for his answer:** step 6b (question Q1). Until then a member's own change stays in the history of the squadron he may write in, the test
   that says so stays, and the promise is the smaller one of section 6.
+- **Amended the same day:** a fresh Opus and Astra each challenged this plan, blind to each other. Both kept its shape and proved cases
+  outside it. Sections 2 and 5 are the amended ones, whole; section 7 is what they found that is filed, not built. Where section 3, 4 or 6
+  still speaks of following a record by its hours, section 2.2 replaces it.
+- **Also built, settled by the host:** a bid moved across its man's change of squadron is told in both (section 7 keeps its text).
 - Filed: the guard rail for two leaves of set hours refused together, and the bell's own pairing (section 6).
 
 
 Thinking level: extra, as the order set it. Branch of the trial: `claude/msq-530-fable-hist2`, cut from `295554461e`, nothing
 committed, nothing pushed to a working branch (the test sends put their snapshots on the spare `tests/…` branches, as the
-order has it). The trial: `D:/raptor-work/530/fable/history2-trial.diff`.
+order has it). The trial: kept outside the project.
 
 Read: the order; the failed plan; `state/changelines.ts` and `engine/editlog.ts` whole; both blind reads and their tests;
 the parts of the war's doors, the keeper, the readers and the write guard the findings pass through; the full rows of D263,
@@ -103,129 +107,177 @@ else's.
 
 So: **one cause, in three places (A the rule's reach, B the picture's grain and cost, C the row and its readers), and one question of permission (D).**
 
-## 2. The one design
+## 2. The one design (as amended after two blind challenges of the plan, 23 Dec 26)
 
-**The history of an absence has one subject: a man's hours on a run of days, and what they say.** Everything is made to speak
-that, through five small bodies, each the only one of its kind. A finding above is impossible when no code path can speak anything else.
+**The history of an absence has one subject: a man's run of days, and what it says.** Hours are no part of it. Five small
+bodies, each the only one of its kind.
 
-1. **One picture** (`Holding`, in `state/changelines.ts`). Every changed record, before and after the command, is read as
-   holdings: whose, which kind, which RUN of days (first day, last day), which HOURS of each day, what it says, and what carries
-   it (an input, or a bid). An input gives one holding a man; a bid one for its day. Hours are the war's own
-   (`inputWindow`): a leave of set hours is 08:00 to 09:00, never "the morning". Days are runs, never a list.
-2. **One follower** (`heirsOf`). Each old holding is asked what stands on its hours now, by run: where a Move took a day
-   (the Move's own note, as today); the same record where it still holds these hours; with it, whatever CAME to these hours
-   (a leave or a bid that did not hold them before; absences only); else the same record wherever it is now; else nothing.
-   A bid: itself by its own id; gone, the leave that came to its hours when the war approved it. Old words against new words
-   on each piece, and nothing guessed: where two things stand on the very same hours and one still says the old words,
-   nothing changed there. `rivals` is gone.
-3. **One teller** (`tellDays`, `homesOf`). EVERY line about an absence passes through it, not only the three words: added,
-   deleted, dates, times, type, filed, OIL, CX and the rest. It is given runs of days and the people the line is about, and
-   it alone cuts them by the squadron that is each man's on each day (at the days his squadron changes, asked once a change,
-   not once a day). Two squadrons: two lines, the same words, each with its own runs.
-4. **One reversal rule** (`logReversed`). An Undo or Redo is told on the runs its own step's lines named, in each squadron
-   that step was told in, and on nothing else.
-5. **One reader's answer** (`engine/lineinput.ts lineInputOn`). "Which input is this line about, on this day?": of the
-   inputs the line names, the one that is there, holds the line's man and covers the day. Every reader asks it. And one
-   answer to "is this line on this day?", `rowTouches`, which the week lookup now also asks.
+### 2.1 One picture
 
-**No walk over days, by construction.** A record's days are one run, first day and last. The only things done with runs are
-to cross two, take one from another, join them, and ask the roster on which days inside a run a man's squadron changes
-(`homeChangesOf`, one call a man). A record's hours are the same on every day it holds, so they are read from the record
-once. A line stores one run as `date`–`end` and several as `runs` (a handful: one for each gap or squadron change), never
-a day list. So an input that runs to 31 Dec 9999 costs what a three-day one costs, edited, cut, deleted or undone; and the
-three walks that were in the file go: the failed fix's half-day picture, `logReversed`'s day-by-day span, and "which days
-does an input cover" in the war's cross-lines. The last two were there before the failed fix. By elimination the
-cross-lines walk is why the same test already took 7 s then: the test presses no Undo, the trial changed nothing else
-on its path, and it now takes 0.3 s.
+Every changed record, before and after the command, is read as holdings: whose, which kind, which RUN of days (first day,
+last day), what it says, and what carries it (an input, or a bid). An input gives one holding a man; a bid one for its day.
 
-### The decisions asked for
+### 2.2 One follower, and the relation is DECLARED
 
-**a. Should the press carry what it changed? No.** The writer reads the words itself, from the picture. The press carries only
-what no picture can hold, and both exist already: where a day WENT (a Move's `noteLeaveMoved`) and WHY (`elogReason`).
+Each old holding is asked what stands for it now. Two rules, and no other:
 
-- Why not: a door that forgets would write nothing, which is this file's oldest fault (its header: "ONE subscriber … no door
-  can forget"). There are about twenty doors and more to come (the new day window, D4411).
-- What made it look needed: H2 against the kept test. The probe settles it. Refusing two set-hour leaves of one morning leaves
-  ONE bid holding one remark, typed or not. "Dentist" is gone from the record either way, so "Dentist → Bank" is true either
-  way and is told either way. Only a press that carried its typed words could tell the two apart, and it would then say
-  nothing in the case where the app dropped a remark with no one asking. That is the wrong way round.
-- The cost for every door: nothing. A door that forgets a Move's note or a reason still gets true lines (the day told as
-  left and as reached; no reason given).
-- The second read advises accepting HO-2 as a gap; the first calls it high. Settled: it is told, by the hours picture, with
-  no door involved. One kept test turns over (section 4).
-- One fault upstream of the history is filed, not fixed here: that refusal drops the first leave's remark without a word
-  (probed; whether its files go the same way was not probed, and his D4338 says no file is dropped without a word). The
-  history line is now the only word. See section 6.
-- His D4411 (a typed remark goes only onto the leave the button changed; not built yet) needs no change here when it is
-  built: the writer reads what was stored. The kept tests that expect "all the days dragged" turn over then, by D4411.
+1. **The same record**, where it still holds his days (for him, or for the man an input of one was handed to).
+2. **What the body that re-filed it said it became.**
 
-**b. Bids: their words are told, all three.** A bid is a holding like any other.
+Nothing is followed by hours, by half or by kind. Old words are compared with new words on each piece, on the days the old
+holding had.
 
-- The documents: his D3247, in terms ("the same History line as a leave's"), filed as [DOC-ONE-BUTTON] and never built.
-- The remark and the tick: the agent's reading of D263 with D3247, to be told to him. The reason is one of consistency he
-  can see: the drag window types all three in one box, and a remark typed in the press that approves a bid would otherwise
-  be told if the bid had been approved a moment earlier and hidden if not.
-- A bid that stays a bid (saved alone, or refused) says it in the war's voice, the form D3247 was drawn with:
-  **"Leave War · Ranger · LL 20 Jul · remarks"**, Trip → Family. Filed under his Leave War item, no input.
-- A bid approved in the same press: the leave's own line, **"Ranger · LL 20 Jul · remarks"**, Trip → Family, beside
-  "approved on the Leave War".
-- A REFUSED bid: told while it stays (re-worded) and when it is approved. Replaced by new leave it has no heir: D4098's one
-  line stands and no words line is written. A bid an input is filed over on the Inputs page likewise (D3044: "starts clean").
-- A bid PLACED with words is no line, as today (D263: a new filing; "a member placing his own bid is not a line").
-- If he says no to the remark and the tick: one line changes (the list of words asked of a bid becomes the documents alone).
-- It adds lines to the Changes window, so he sees a picture before step 4b is built (D1625). Put to him as:
+**The declaration** is one small shared body beside the Move's own note (`leavewar/state/moved.ts`): `noteBecame(from, to)`,
+"this record is now (part of) that record", by reference (`i:<iid>` an input, `b:<id>` a bid). It carries no words, no days
+and no squadron. It is called where an id is MINTED for something that continues, never at a door:
 
-> **Q2. A bid is still waiting. Its remark or its "till" tick is changed. Should Changes list that, as it will list a
-> changed file (your answer of 4 Dec)?**
+| Body (the code's own list: every `newRecId()`, `newId('i')` and `delete x.iid`) | Says |
+|---|---|
+| `sliceInput` when it mints (`leavewar/sync.ts`): every cut, a medical's cut, the Move's landing piece | the record → the piece |
+| `ownInputOf` (`engine/inputown.ts`, through `HOOKS.became`: engine code) | the shared input → the man's own input |
+| `setCell` (`leavewar/state/store.ts`), just before its write | each live bid it replaces → the new bid |
+| `doorDecideApproved` (`leavewar/sync.ts`), AFTER its own write | each leave day → the bid that stands on its half now: its own, or the one the war kept where two leaves of one half were refused together |
+| `doorApprove` (`leavewar/sync.ts`) | each bid → the leave that holds its day; a swallowed neighbour → the leave that took it |
+| The tail, and the kept pieces, of a split medical entry (`ui/inputedit.tsx`, two places) | the entry → the piece |
+
+A Move keeps its own note of which day went where (`noteLeaveMoved`), as today. The old day is told, of the record that
+holds the day it landed on: the piece `sliceInput` declared, or the same record where it moved whole.
+
+**How a note is kept.** By the ids it names, in a bounded list (4,000, oldest dropped). Not with the running command: a
+lone `setCell` opens its command only after the bid is made, so a note kept with "the running command" would be lost in
+exactly Opus's case. (My first message said "with the running command, as a Move's note is". This is the correction.) It is
+safe because ids are never used twice, and the writer believes a note only where its old end is in the command's own
+BEFORE and its new end in the command's own AFTER, on days the old record no longer holds. A refused command's note names
+a record that never existed, so it can never speak. A successor that never reached the saved state (a bid re-typed and
+approved in one press) is followed through to the one that did.
+
+**A place that forgets:** that part is followed nowhere. Its words are not compared. Its decision, deleted and added lines
+stand, and they are true. Poorer, never false. The standing check catches it by itself (rule 8), and a static test finds
+every minting place from the code (section 5).
+
+**What does not become anything:** a refused bid replaced by new leave (D4098: its one replacement line), a bid an input
+is filed over (D3044: starts clean), a bid withdrawn or deleted. Nobody declares a successor, so no words are compared.
+
+**Cost.** One entry in a map for each id minted. No walk, no search.
+
+**Why the two cases, and the next, cannot recur.** Both were the writer deciding a relation it could not see. It now
+decides none. A new way of re-filing either declares, and is right, or does not, and is poorer and red in the standing
+check. There is no third outcome in which the history states a relation nobody declared.
+
+**What this withdraws from this plan's first form.** "The press carries nothing" was too strong. A DOOR still carries nothing,
+and no body carries WORDS: the writer reads them itself. But the few bodies that re-file a record carry the one fact the
+saved records cannot hold. The same-morning case is still told, "Dentist → Bank", typed or not: both leaves are declared to
+have become the one bid that stands.
+
+### 2.3 One teller, and who a line is about
+
+EVERY line about an absence passes through the teller: an input's own lines (added, deleted, whose, dates, times, type,
+filed, OIL, CX and the rest), the three words, and the war's decision and bid lines. It is given runs of days and people,
+and it alone cuts them by squadron, at the days a man's squadron changes.
+
+- **The people BEFORE and the people AFTER.** The days a line REACHED (`date`–`end`, `runs`) are cut by the squadrons of
+  the people the input holds now. The days it LEFT (`wdate`–`wend`, `wruns`) are cut by the squadrons of the people it held
+  before. So an input handed from Ranger to Hunter is told to Ranger's squadron on the days he lost.
+- **Each squadron's copy is under a man who is that squadron's on those days:** the line's own man where he is, else the
+  first of its people who is. Never the input's first man by default.
+- **A line about ONE man put in or taken out names his own days only.** Put in: the days the input holds now. Taken out:
+  the days it held before, with the kind it had then.
+- A man the roster does not have, or with no squadron on a day: filed as such a line always was (the squadron in view).
+  A placeholder's line: its input's own squadron, as today.
+- Two squadrons: two lines, the same words, each with its own runs. One squadron: the line exactly as it always was.
+
+### 2.4 One reversal rule
+
+An Undo or Redo is told on the runs its own step's lines named, in each squadron that step was told in, and on nothing
+else. Where a step was told is noted only once its line has been taken by the save.
+
+**Named exception, kept on purpose:** a step that told nothing at all (a bid placed) keeps its Undo line on its records'
+days, as today.
+
+### 2.5 The readers: what a line was about is SAVED; where a tap goes is ASKED
+
+Two questions, never one:
+
+- **Who and what was this line about?** What it saved: its man (`sub`), its kind (`itype`), its name (`iname`), its runs.
+  The heading and the grouping come from these. The live input heads the item only while it still holds the line's man;
+  otherwise the line is an item of its own, headed with its own man, as a line whose input is gone always was.
+- **Is there somewhere to go now?** `lineInputOn(line, day)`: the input, of those the line names, that holds THAT man on
+  THAT day. Asked with a day it answers exactly, or with nothing. No fall-back to the first id that is left, and none to an
+  id the lookup rejected. A line with nowhere to go is listed and is not a button.
+
+Two exceptions, both kept from today: a line shown on a day only by the days its input LEFT goes to where that input is
+now; and a line about one man put in or taken out is about the input's own row, so it goes to that row even when he is no
+longer on it.
+
+Every reader asks these two: the Changes window by person and by item, the jump, an input's own history and its gold
+dots, "To go out", the phone's hint, and the person window's leave list (its days from `lineRuns`, never first-to-last by
+hand). A line's days are read by one body, `lineRuns` / `rowTouches`.
+
+A line stores in `iid` / `iids` only inputs that hold its man's days AFTER the press, the first day's first. The input
+that held them before is named only if it is gone, or still his. `days` / `wdays` (a list) stay readable for lines already
+stored. Nothing new writes a list.
+
+### 2.6 Step 6a, one text: an Undo's own line
+
+An Undo's or Redo's own line goes where its step's lines were kept, whoever presses it and whenever (D3461: a change and
+its Undo meet in one list). One function, `elogReversalOk`, asked by BOTH places that judge a line (`elogUnitFor`, through
+a hook, and `elogWriteProblem`). Yes only when all hold:
+
+1. The command running is the Undo list's own restore: `restoreVouched(env)`. Never the label `restore` alone.
+2. The line's steps include the step that restore reverses (`env.causedBy`).
+3. A line of those steps was kept in that squadron (noted only after its save was taken).
+4. Every run the line names lies inside the runs those lines named there.
+5. Its maker is the signed-in person.
+6. It names no person, no input and no schedule place.
+
+It needs no note and no identity. It ends with the restore: outside one, or inside another command, nothing is let in. A
+line given late and kept as the app passes through `elogUnitFor`, which asks the same function and finds no restore
+running. The two places cannot disagree, because they ask one function. Not built: "once for each expected output".
+
+Tests to name in 6a: a made-up line outside any command; one inside an ordinary command; one inside a real Undo on other
+days; one inside a real Undo for another squadron; the true line after midnight; a folded step; Redo; a refused restore.
+
+### 2.7 No walk, and no search from the head
+
+A record's days are one run. Runs are crossed, subtracted and joined; a man's squadron changes are asked once a man. A
+line stores one run as `date`–`end` and several as `runs`. The live list is read into a map ONCE a command; the lines being
+put together are found by key; a successor is found by its reference. Nothing searches a list from its head for each
+changed record.
+
+### 2.8 The two questions for him, and what waits on each
+
+**Bids (was 2b).** A bid's DOCUMENTS are told now: his D3247, "the same History line as a leave's". A bid that stays a bid
+says it in the war's voice, the form D3247 was drawn with: "Leave War · Ranger · LL 20 Jul · documents". A bid approved in
+the same press: the leave's own line. A bid PLACED with words is no line, as today. Its remark and its till tick wait for
+Q2, behind one switch (`BID_TELLS_REMARK_AND_TICK`).
+
+> **Q2. A bid is still waiting. Its remark or its "till" tick is changed. Should Changes list that, as it lists a changed
+> file (your answer of 4 Dec)?**
 > Example: Ranger (142's member) has a waiting bid for LL on 20 Jul with the remark "Trip". Saber (142's admin) drags the
 > day, types "Family" and saves.
 > **A (recommended):** Changes shows "Leave War · Ranger · LL 20 Jul · remarks: Trip → Family".
 > **B:** Changes shows nothing for a waiting bid's remark or tick; only a changed file is listed.
+> **Either way:** when approved LEAVE is refused back into a bid with a new remark, Changes shows that remark change. It
+> started as leave, and a leave's remark is always told.
 
-**c. A line about several inputs stores:** the man (`sub`), the kind (`itype`), its runs of days (`date`–`end` for one run,
-`runs` for several; `wruns` for the days it left), and in `iid` / `iids` only inputs that hold that man's days AFTER the
-press, the first day's first. The input that held them before is named only if it is gone, or still his. An input he was
-taken out of is never named (H1). No reader takes `iid` as "the line's input": it asks `lineInputOn(line, day)`.
-`days` / `wdays` (a list) stay readable for lines already stored and for the war's decision lines, whose days are the
-cells dragged. Nothing new writes a list.
+**A member's own change that reaches days in his next squadron (was 2e; step 6b).** A line may be filed in a squadron its
+giver holds no rights in when ALL of these hold, each checked by the save path itself: the line is about one man's
+absence; the person who made the change is that man himself; that squadron is his on every day the line names; and the
+command now running has itself changed an absence of his covering those days. The last is read from the UNION of his
+changed days, so one line about two of his leaves side by side is let in (Astra 12).
 
-**d. The dates' line and every Undo and Redo.** The dates' line, and every other line of an input's own, goes through the
-teller: each squadron gets the same words on its own runs, reached and left. For an input of several people the teller is
-given all of them, so each squadron is told on the days any of its men is in it (HO-1: 142 is told 15, 16 and 17 for Dusk,
-149 is told 16 and 17 for Ranger). The plan's filed limit "an input shared by men of two squadrons is told in the first
-man's history alone" is closed by this, not kept. An Undo or Redo: its step's own runs, per squadron. **On days no line
-named: nothing.** A step that told nothing at all (a bid placed) keeps today's behaviour: the days of its records, in the
-squadron in view. That one piece is left as today on purpose, see section 6.
-
-**e. A member's own change that reaches days in his next squadron.** Today the line is filed only where its giver may write a
-history, so all of it goes to his squadron of today. The narrowest safe way, as built in the trial:
-
-- **A line rides the change it records.** A line may be filed in a squadron its giver holds no rights in when ALL of these
-  hold, each checked by the save path itself and not taken on trust: the line is about one man's absence; the person who
-  made the change is that man himself; that squadron is his on every day the line names; and the command now running has
-  itself changed an absence of his covering those days, a change the save check has already let through. Asked in the
-  two places that judge a line today (`elogUnitFor`, `elogWriteProblem`), and only where the present rule said no.
-  Anyone else who may change a man's days in a squadron holds rights there already (the second read: 142's admin was
-  refused the press itself).
-- **An Undo's or Redo's line goes where a line of its own step was kept** (this page life's own record of it), whoever
-  presses it and whenever (HO-3: after midnight). This half is needed under either answer: his D3461 has a change and its
-  Undo meet in one list. It is the agent's reading, told to him, and built as its own step (6a).
-- **What it opens, plainly:** Ranger, a member of 142 who is 149's from the 16th, changes his own leave of 15 to 17 Jul. A
-  line saying so now appears in 149's history on the 16th and 17th, under his name, though he holds no rights in 149 yet.
-  149's readers could already see that leave on their Inputs list (the second read tested it). He cannot write a line there
-  about anyone else, about any day he is not 149's, or without a change of his own that was already allowed. The remark
-  text in the line is text he was already allowed to type into the leave.
-- **If it is not taken:** as today. His change is told in 142 on all three days and 149 hears nothing. The plan's promise
-  then has to say so: "each squadron its own days, unless the person changing it holds rights in only one".
-- **It needs his word** (it is a rule about who may write where). His question, in plain words:
-
-> **Q. When a man changes his own leave that runs past the day he moves squadron, should his new squadron's history show it?**
+> **Q1. When a man changes his own leave that runs past the day he moves squadron, should his new squadron's history show
+> it?**
 > Example: Ranger (142's member) has leave 15 to 17 Jul. He is 149's from Thu 16 Jul. On the 14th he changes its remark from
 > "Trip" to "Private".
 > **A (recommended):** 142's history shows the change on the 15th, 149's on the 16th and 17th. The same as when an admin
 > makes the change. If he presses Undo, each squadron shows the Undo on the same days.
 > **B (as today):** 142's history shows it on all three days. 149's history shows nothing, though the 16th and 17th are 149's.
 > Either way he can change only his own leave, and 149 can already see the leave itself on its Inputs page.
+
+If B: 6b is left out whole. 6a alone still files a member's Undo with its change, because the step's lines are all in 142
+and so is the Undo. The promise then says: "each squadron its own days, unless the person changing it holds rights in
+only one".
 
 ## 3. What a person will see differently
 
@@ -254,7 +306,7 @@ Each is one line for him. "Adds" means new lines on a screen: he sees a picture 
 ## 4. The trial
 
 In the worktree, uncommitted; the whole of it is `history2-trial.diff`. Types: `npx tsc -b` clean. The PC was held by other
-chats all night, so every test ran on GitHub's machines through `tests-send.mjs` (logs `D:/raptor-work/530/send-F2-*.txt`).
+chats all night, so every test ran on GitHub's machines through `tests-send.mjs`.
 
 **What is in it:** the row's runs and the one reading of a line's days (`engine/editlog.ts`); `engine/lineinput.ts`, asked by
 the jump (`ui/changesjump.ts`); the week lookup by `rowTouches`; in `state/changelines.ts` the run helpers, `homesOf`,
@@ -323,97 +375,118 @@ No other kept test changed. No test was removed or switched off.
 - The war's decision lines across a squadron move (they pass through the teller; no test crosses a move with one).
 - The app was not run. No browser test file was sent.
 
-## 5. The build plan (Opus builds; risk HIGH: saved records, and one step on who may write where)
+## 5. The build plan (as amended after two blind challenges of the plan. Opus builds; risk HIGH)
 
-Each step: the failing test goes in first and is seen to fail for the reason named. Steps 1 to 5 and 7 need no word from
-him. Step 4b needs his look at one picture first (D1625) and his answer to Q2. Step 6a is told to him. Step 6b needs his
-answer to Q1.
+Each step: the failing test goes in first and is seen to fail for the reason named. Steps 0 to 5, 4b-1, 6a and 7 need no
+word from him. 6a is told to him and gets the security read. 4b-2 needs Q2. 6b needs Q1.
 
 | Step | What | Files | The failing test first |
 |---|---|---|---|
-| 0 | The tests in, all failing, in their homes. The standing check of step 7 installed in report-only form, so its count falls as the build goes | `src/state/changelines-words.test.ts`, `src/leavewar/words-by-days.test.ts`, new `src/state/history-readers.test.ts`, new `src/state/history-cost.test.ts`; from `zz-scratch-ha/proof.test.ts` (10), `zz-scratch-ho/c.test.ts` (9, with Q4b's assertion) and `zz-scratch-f2/trial.test.ts` (8) | All of them |
-| 1 | The row keeps RUNS, and one reading of a line's days. `runs` / `wruns` on the row, its loader and `LineAt`; `lineRuns`; `rowTouches` knows runs; the week lookup asks `rowTouches` | `engine/editlog.ts`; `docs/data-schema.md`, `docs/handover-dataverse.md` (two more fields on a history line) | L1 (a week between two days holds no line); a line with runs read back after a reload |
-| 2 | One reader's answer. `lineInputOn`, `lineNames`; every reader through them: the jump, the item's title and man in the Changes window, an input's own history and the gold dots, "To go out", the person window's deleted leave (its days from `lineRuns`, never first-to-last by hand) | new `engine/lineinput.ts`; `ui/changesjump.ts`, `ui/changesmodel.ts`, `ui/histbubble.ts`, `ui/pendlist.ts`, `ui/ChangesWindow.tsx`, `leavewar/ui/personleave.ts` | M1 (Friday's line opens Friday); a test that fails if any file but those two finds an input by a line's `iid` or reads `iids`, `days`, `runs` itself |
-| 3 | The teller. Run helpers, `homesOf`, `tellDays`; every line of an input's own and the war's three decision lines through it; "is a day covered" asked of spans, not listed | `state/changelines.ts` | H5 (dates and words across a move); HO-1 with two men the roster has; the cost test for an edit and a cut of an open-ended input |
-| 4a | The picture and the follower, for inputs. `Holding` by run and hours, `hoursOf`, `heirsOf`, `compare`, `tell`; `rivals`, `newcomersOf`, `daysOfSpan` and the half-day walk go | `state/changelines.ts` | H1, H2 and HO-2 (Dentist), the cost test for a delete; `sans-reread3-opus.test.ts` G1d back under its limit, unraised |
-| 5 | Reversals on the step's own runs | `state/changelines.ts` (`logReversed`) | M2, HO-4, H5's Undo and Redo; the cost test for Undo and Redo |
-| 4b | Bids as starting points (after his look at the picture of a bid's line) | `state/changelines.ts`; the oracles of the two test files | H3 (Save, Approve, Refuse); the nine kept expectations turned over in section 4 |
-| 6a | An Undo's or Redo's line goes where its step's lines were kept, whoever presses it and whenever. Needed under either answer: his D3461 has the change and its Undo meet in one list, and today a man who has moved since leaves his old squadron's change standing with no Undo (HO-3). The agent's reading; it touches the write guard, so it is told to him and gets the security read | `engine/editlog.ts` (`elogUnitFor`), `state/perms.ts` (`elogWriteProblem`), `state/changelines.ts` (`logReversed` notes its line) | HO-3 (Undo after midnight); a forged Undo line is refused |
-| 6b | A line rides the change it records (only on his answer A) | `engine/hooks.ts`, `engine/editlog.ts` (`elogUnitFor`), `state/perms.ts` (`elogRidesChange`, `elogWriteProblem`), `state/store.ts`; `docs/data-model.md` §11 | H4 (the member); a test that each check alone refuses: another man's line, a day he is not that squadron's, no change of his in the command, a line whose maker is not him |
-| 7 | The standing check, from report-only to failing | new `src/test-support/history-rule.ts`, the tests' setup file; a table in `state/changelines.ts` | See "the next shape" below |
-| 8 | The records: `docs/engine-rules.md` §The edit log (the subject, runs, the teller, the reversal rule, what a press may carry), `docs/ui-contracts.md` (readers ask `lineInputOn`), `docs/file-map.md`, the plan file (its "one rule for three fields" and its filed limits corrected), [DOC-ONE-BUTTON] (the history half of D3247 is built) | | |
-| 9 | The walk, after the gates: Changes by person and by item on both squadrons across a move; a tap from a two-leave line; the phone's hint; a bid's line; Undo and Redo | | |
+| 0 | The tests in, failing, in their homes. The standing check in report-only form | `src/state/changelines-words.test.ts`, `src/leavewar/words-by-days.test.ts`; new `src/state/history-readers.test.ts`, `src/state/history-cost.test.ts`, `src/state/history-relation.test.ts`; from `zz-scratch-ha`, `-ho`, `-f2`, `-po`, `-pa` (the in-scope ones: part B) | All |
+| 1 | The row keeps runs; one reading of a line's days (`lineRuns`, `rowTouches`); a step's squadron is noted after its save | `engine/editlog.ts`; `docs/data-schema.md`, `docs/handover-dataverse.md` | A week between two days holds no line; a line with runs read back after a reload |
+| 2 | The readers' two questions (2.5): `lineInputOn` exact; the jump; the item's heading from what the line saved; an input's own history and gold dots; "To go out"; the person window's days. The new file is entered on the code's own list of files that reach the inputs (RECORDS) | new `engine/lineinput.ts`; `ui/changesjump.ts`, `ui/changesmodel.ts`, `ui/histbubble.ts`, `ui/pendlist.ts`, `ui/ChangesWindow.tsx`, `leavewar/ui/personleave.ts`; `engine/inputs-readers.test.ts` | A tap from a two-leave line; Astra 7's two (the heading and the tap TOGETHER, after a reload); the kept "a man taken out: the row"; a test that fails if any other file finds an input by a line's `iid` or reads `iids`, `days`, `runs` itself |
+| 3 | The teller (2.3): runs, `homesOf`, `tellDays` with the people before and after; each copy under its own man; a man put in or taken out on his own days; the war's decision and bid lines through it; "is a day covered" by spans; the live list by id once a command | `state/changelines.ts` | Dates and words across a move; a shared input with two men the roster has; Opus 2 (hand-over, three kinds, across the year); Astra 6 (four tests); the cost tests |
+| 4a | The relation (2.2): `noteBecame` and its seven callers; the picture by runs; `heirsOf` by the same record and by what was declared; lines found by key. The hours picture is never built (`hoursOf`, `cameTo`, the twins rule, `rivals`, `newcomersOf`, the half-day walk) | `leavewar/state/moved.ts`, `engine/hooks.ts`, `engine/inputown.ts`, `leavewar/sync.ts`, `leavewar/state/store.ts`, `ui/inputedit.tsx`, `state/store.ts`, `state/changelines.ts` | Astra 1 (noon: no line) AND the same-morning collapse (Dentist → Bank), each in both orders of entry; one man's part re-worded, eleven kinds; a leave moved and re-worded, whole and as a piece; `sans-reread3-opus.test.ts` G1d under its limit, unraised |
+| 4b-1 | A bid's DOCUMENTS as a starting point, re-typed bids included (D3247) | `state/changelines.ts`; the two files' expected-answer makers | Opus 1 (two); Astra 2 (four); "plain bid documents: save, approve with one added, refuse" |
+| 5 | Reversals on the step's own runs (2.4) | `state/changelines.ts` (`logReversed`) | An Undo beside a neighbour's day; Undo and Redo across a move; the cost test for Undo and Redo |
+| 6a | An Undo's own line (2.6) | `state/perms.ts` (`elogReversalOk`, `elogWriteProblem`), `engine/editlog.ts`, `engine/hooks.ts`, `state/store.ts` | The true line after midnight; Opus's made-up line; the eight tests named in 2.6 |
+| 4b-2 | A bid's remark and tick (on Q2 = A; one switch) | `state/changelines.ts` | A bid's remark and tick: save, approve, refuse. The kept expectations listed in section 4 A turn over then, not before |
+| 6b | A line rides the change it records (on Q1 = A) | `engine/hooks.ts`, `engine/editlog.ts`, `state/perms.ts`, `state/store.ts`; `docs/data-model.md` §11 | The member across his move; Astra 12 (two); each check alone refuses |
+| 7 | The standing check, from report-only to failing | new `src/test-support/history-rule.ts`, the tests' setup file | Below |
+| 8 | The records: `docs/engine-rules.md` §The edit log (the subject, runs, the declared relation and its callers, the teller, the reversal rule), `docs/ui-contracts.md` (the readers' two questions), `docs/file-map.md`, the plan file, [DOC-ONE-BUTTON] (the history half of D3247 is built), the items of part C | | |
+| 9 | The walk, after the gates: Changes by person and by item on both squadrons across a move; a tap from a two-leave line and from a line with nowhere to go; the phone's hint; a bid's file line; Undo and Redo | | |
 
-**Order:** 0, 1, 2, 3, 4a, 5, 6a, then 4b and 6b as his answers allow, 7, 8, 9. Steps 1 to 3 are safe to land before 4a:
-each passes the kept tests as they stand.
+**Order:** 0, 1, 2, 3, 4a, 4b-1, 5, 6a, then 4b-2 and 6b as his answers allow, 7, 8, 9. Steps 1 to 3 are safe to land before
+4a. Until Q1 and Q2 are answered, the kept expectations stay as on the branch for a bid's remark and tick and for a
+member's own change across his move.
 
 **Risks**
 
-1. More lines. A change across a move is two lines (one a squadron), and bids now write lines. Each squadron counts only its
-   own, so the day's count and "New to you" should not double; `draft-count-after-undo` and `changesmodel` tests are the check.
-2. The row's new fields. Lines already stored keep `days`; both are read. A branch built before this reads a `runs` line by
-   its outer edge (a wider week, nothing lost). Demo data, so no migration.
-3. Step 5 changes every Undo line that used to sit on a record's whole span. Any test that expected the wider days turns
-   over; each must be named (D4303). In the trial none of the 77 test files run did.
-4. `heirsOf` follows a record that came to the hours only for absences. A meeting is followed by its own record alone.
-   If a door ever re-files a meeting under a new id, its words line is lost and the delete and add lines tell it. The
-   standing check's rule 2 would say so.
-5. Many inputs in one save. The teller asks each man's squadron changes once a line, and the follower looks through the
-   lines written so far. The second read's measure, 300 meetings of 12 days in one save: 255 ms on the failed fix against
-   209 ms before it (remark only), 643 against 420 (remark and dates), 377 against 194 (Undo). Not measured on the trial.
-   Measure the same save at steps 3 and 5; nothing walks the 12 days now, so it should fall back toward the older figures.
-6. Steps 6a and 6b are permissions. The trial's form of 6a checks an Undo's line by its shape (it names a step kept in
-   that squadron), and a person at the browser's console could write a made-up "Undo" line that passes. The build should
-   check it by identity: `logReversed` notes the exact line it is about to write, once, and the guard lets in only that
-   line; and both lets require the line to name the signed-in person as its maker. This is untried.
+1. A minting place nobody listed. The static test below finds them from the code; rule 8 finds a miss at run time.
+2. A note kept by ids outlives a refused command. It cannot speak (2.2) and the list is bounded. A reader should still
+   attack it: an approval of bid X into leave K refused, then one later command that changes both.
+3. Step 3 changes the days of "added" and "taken out" lines when the dates move in the same save, and the man a
+   squadron's copy is under. A kept test that expected the old ones turns over and is named (D4303). None did in the trial.
+4. Step 2 makes some lines not a button that were one: a line on a day its input no longer covers for its man. That is the
+   intended result. `histjump` tests are the check, and its two kept exceptions (2.5).
+5. More lines. A change across a move is two lines, one a squadron, and a bid's file change now writes a line. Each
+   squadron counts only its own, so the day's count and "New to you" should not double; `draft-count-after-undo` and
+   `changesmodel` tests are the check.
+6. The row's new fields. Lines already stored keep `days`; both are read. Demo data, so no migration.
+7. Step 5 changes every Undo line that used to sit on a record's whole span. A test that expected the wider days turns
+   over and is named (D4303). None did in the trial.
+8. Steps 6a and 6b are permissions. 6a's condition 2 depends on the restore naming the step it reverses, for Undo AND
+   Redo. The trial covers both across midnight. A folded step and a refused restore are untried.
+9. Many inputs in one save. Measure 30, 100 and 300 changed inputs at steps 3 and 5, against the figures before the failed
+   fix (300 meetings of 12 days: 209 ms a remark, 420 ms remark and dates, 194 ms Undo). The trial holds Astra's count
+   (visits to the live list), not these times.
 
 **What the readers should attack**
 
-- The hours: a leave across noon that counts as a half (D2968) against a bid's half; a medical's typed hours; a record
-  that runs past midnight; two set-hours leaves made to overlap by an edit; a bid of one kind over a leave of another.
-- A record re-filed under a new id without a Move's note (a shared leave's own part, the war's sync, an import).
-- The teller where the person changing it has rights in one of two squadrons: one line, in his squadron, never two there.
-- Reversal: a step folded into another, a step whose lines were all in the other squadron, Redo after Undo, Undo after
-  sign-out, and a step that told nothing.
-- Step 6: can anything but the man himself, about himself, on his own days, inside his own allowed change, put a line in
-  another squadron; a line held and kept after its command ended; a forged Undo line.
-- The readers: a line whose input is gone; a line of two inputs opened from the day of neither; an input's own history
-  for the man who was taken out.
+- The relation: a body that mints and does not declare; a stale note; a record re-filed twice in one press; a bid
+  re-typed and approved in one press; a join that swallows two neighbours.
+- The teller: a hand-over where the old man has no squadron on a day; the person changing it holds rights in one of two
+  squadrons (one line, in his squadron, never two there); a shared input where the first man is in neither squadron.
+- Reversal: a step folded into another; a step whose lines were all in the other squadron; Redo after Undo; Undo after
+  sign-out; a step that told nothing.
+- Step 6: a made-up Undo line inside a real Undo; a line held and kept after its command ended; can anything but the man
+  himself, about himself, on his own days, inside his own allowed change, put a line in another squadron.
+- The readers: a line with nowhere to go that should have had somewhere; a line whose input is gone; an input's own
+  history for the man who was taken out.
 - Cost: an open-ended input shared by two men, one of whom moves; 300 inputs in one save.
 
-**How the tests catch the next shape by themselves**
+**The standing check: the rules rewritten so that none is false for a right line**
 
-The four earlier returns and this one were each a door, or a state of the record, that nobody had listed. So no list:
+Where: `src/test-support/history-rule.ts`, a second listener at the one place every command and every restore passes,
+switched on for every test file by the tests' setup file. So every door is whatever any test presses, and a new feature's
+own tests test its history without knowing it. It reads only the command's own before and after, the notes of 2.2 and the
+lines the command kept. It walks no days: it looks at edge days (a changed record's first and last day and the day either
+side). Cost: a few map look-ups a command, so it runs in every test.
 
-- **Every door is whatever any test presses.** `history-rule.ts` is a second listener at the one place every command passes,
-  switched on for every test file by the tests' setup file (as a missing day already throws in tests and never in the live
-  app). After each command it checks the lines that command kept, from the command's own before and after. A new feature's
-  own tests then test its history without knowing it.
-- **What it checks, each a rule that needs no pairing of records, so it cannot share the writer's mistake:**
-  1. Nothing false: a words line "X → Y" for a man and kind: on the first and last day of each of its runs, something of
-     his said X before and something says Y now.
-  2. Nothing lost: on each edge day of each changed record (its first and last day, and the day either side: a handful, never
-     a walk), if what a man's kind says there differs before and after, and he holds the day both times, a line of this
-     command names that field on that day.
-  3. Once: no two lines of one command with the same man, field, old and new words and squadron share a day.
-  4. The right squadron: a line's squadron is its man's, or one of its input's men's, on the first and last day of each run.
-  5. Reversal: an Undo's or Redo's runs in each squadron are its step's lines' runs there.
-  6. Readers: `lineInputOn(line, day)` holds the line's man and covers the day, for the first day of each run.
-  7. Cost: no line stores more than 32 days or runs; and the writer's count of day-steps for a command stays under a fixed
-     small number for each changed record (counted in tests only). This is the measured test that does not depend on a
-     machine's speed.
-- **Every state of the record comes from the code's own types.** The lot-drawn worlds of the two test files take their
-  states from tables the compiler checks whole: a table keyed by the half-day type, one by the bid's states, the war's own
-  list of leave codes, the writer's exported list of words, and the record collections (`LogicalCollection`): for each
-  collection the writer must say "carries a man's days", "writes its own lines" or "none". A new state, a new word or a new
-  kind of record does not compile until someone answers for it.
-- **The speed test asked for:** in `history-cost.test.ts`, an input from 15 Jul to 31 Dec 9999 is re-worded, cut, deleted,
-  and each undone and redone; the same presses on a three-day input run first in the same file, and the open-ended one may
-  take no more than five times that plus a second. Rule 7 above holds it by count as well. `sans-reread3-opus.test.ts` keeps
-  its 20 s limit, unraised.
-- **At the build's end, the second read's breaks**, pointed at the new bodies (the follower ignores hours; ignores the
-  Move's note; the teller asks the first day only; the first man only; reversal by the record's span; the reader takes the
-  first input; a bid is no starting point): each must turn a test red, or a test is missing.
+| Rule | It says | What it no longer trips on |
+|---|---|---|
+| 1 Nothing false | A words line "X → Y" for a man: before, a record the line names, or one declared to have become it, said X for him; now, a record the line names (on ANY of its days) or the bid it became says Y | A leave moved and re-worded, told on the day it left |
+| 2 Nothing lost | Per squadron: on an edge day where what a man's kind says for a field differs before and after, and the command did not also move, add, delete or replace something of his there, a line names that field on that day | A block of two remarks moved a day on; a second leave added beside the first; D4098; D3044; a default that flipped (D953); a bid's remark while Q2 waits |
+| 3 Once | No two lines of one command with the same man, field, old and new words, squadron AND the same input (or the same bid) share a day | Two meetings of one man given the same remark in one save |
+| 4 Right squadron and man | A line's squadron is, on the first and last day of each run, the squadron of the man it is filed under, and he is one of the line's people. Written so that Q1 = A deletes its one exception: a line whose giver holds no rights there | (Now catches Hunter named in Ranger's squadron) |
+| 5 Reversal | An Undo's or Redo's runs in each squadron are its step's lines' runs there. Named exception: a step that kept no line | A bid placed and undone |
+| 6 Readers | Asked of the screens' own answers (the jump, the item's heading, the week lookup), and only where an input the line names still covers that day for its man: the jump lands on that day and the heading names that man | A deleted leave's line; a line on a day its input left |
+| 7 Cost | No line stores a day list longer than the days of the press that made it. Its runs are maximal (no two touch or overlap), so 33 separate days are 33 runs and a million consecutive days are one. The writer's counted day-steps and visits to the live list stay under a small fixed number a changed record | A right 33-run line |
+| 8 Nothing re-filed in silence (new) | A record CREATED, or grown onto new days, in a command for a man who in the same command LOST days of another record on those days carries a note: became, a Move's, or a named clean start (D4098, D3044) | – |
+| 9 Nobody unheard (new, Opus) | For each changed input or bid and each man in it before or after: in the squadron that is his on each edge day he held or holds, some line of the command touches that day. Named exceptions: a bid placed; a member's own bid re-typed with no file change; a giver without rights while Q1 waits | – |
+| 10 Files by count (new, Opus) | If the files a man's absences hold on a day differ before and after, by their ids and whatever the kind or the record, and he holds an absence there both times, some line names documents, a delete, an add or a move there | – |
+
+Would it have caught this return and both challenges? The false "Bank" (Astra 1): rule 1. The lost file on a re-typed bid
+(Opus 1, Astra 2): rules 10 and 8. The squadron never told (Opus 2, and the first return's shared input): rule 9. The
+wrong man (Astra 6): rule 4. Undo on the wrong days or in the wrong squadron: rule 5, listening to restores. The readers
+(Astra 7, the tap to the wrong leave, the phone's hint): rule 6 on the screens' own answers, with step 2's tests. A
+forgotten declaration: rule 8.
+
+**From the code's own lists, not a list someone keeps**
+
+- A static test finds every place that mints an id for a copy (`newRecId()`, `newId('i')`, `delete <x>.iid`) and fails
+  unless the same function calls `noteBecame` (or `HOOKS.became`), or is on a short list of true beginnings (`inpId`
+  itself; a bid placed on an empty half).
+- A table keyed by `LogicalCollection`: each collection says "carries a man's days", "writes its own lines" or "none".
+- The lot-drawn worlds take their states from the code's own types: the half-day type, the bid's states, the war's leave
+  codes, the writer's exported list of words. A new state does not compile until someone answers for it.
+
+**Astra's independent small worlds: what is worth building now.** The two test files already work out their own expected
+answer from the stored leaves and bids, and draw presses by lot. Widen those, nothing heavier: add to the lot the five
+shapes that escaped (two leaves either side of noon; a bid re-typed and re-halved; a shared input's own part; a
+hand-over; a press across a squadron move), compare which MAN and which SQUADRON each line is under as well as its days,
+and compare one reader's answer (the jump) for one line a press. A full second model of the history is a job of its own:
+filed.
+
+**The measured tests.** `history-cost.test.ts`: an input from 15 Jul to 31 Dec 9999 is re-worded, cut, deleted, and each
+undone and redone; the same presses on a three-day input run first in the same file, and the open-ended one may take no
+more than five times that plus a second. Astra's count: 300 changed inputs in one save visit the live list fewer than four
+times the list's length. `sans-reread3-opus.test.ts` keeps its 20 s limit.
+
+**At the build's end, the breaks.** Each must turn a test red, or a test is missing: the follower ignores a note; believes
+a note whose old end is not in the command; the teller asks the people after for the days left; files every copy under
+the first man; reversal by the record's span; the reader falls back to the first id; a bid is no starting point; a
+minting body's note removed (one test a body).
 
 ## 6. Better filed than built tonight
 
@@ -434,3 +507,42 @@ The four earlier returns and this one were each a door, or a state of the record
   failed fix. The war itself reads at most 400 days of any record (`inputDates`), so that walk is bounded. Its whole-span
   fall-back, for a leave the war cannot read at all, is the one unbounded walk left in the file. No leave reaches it
   today; replace it with the record's one run when step 3 is built, and rule 7 of the standing check then holds the file.
+
+## 7. Filed after the challenges, not built tonight
+
+The tests named are the two challengers' own scratch files, which the build does not carry. Each is there on `origin/main` too (by reading) and outside this round's promise. The text to file:
+
+- **[HIST-BID-HALF-LOST]** (Astra 3). An input filed over half of a waiting whole-day bid, or an overnight input whose
+  hours run into the next morning, leaves the bid as a half-day bid. Changes says nothing of the bid on that day, and Undo
+  and Redo say nothing there. Wanted (D263): one line on the bid's own day, such as "Leave War · Ranger · LL 18 Jul:
+  morning taken by an input", and its reversals. Needs: a surviving bid's own half compared before and after; the
+  next-day part of an overnight input counted as covering. New words on a screen, so a picture first (D1625). Tests:
+  `zz-scratch-pa/edge.test.ts` "a full bid shortened to a half by Inputs" and "full bid loses morning after midnight
+  input"; `proof.test.ts` "overnight across year".
+- **[HIST-SHARED-ROW-HOURS]** (Astra 4). One man's hours changed on a shared row write "taken out" and "added" and never
+  "08:00–09:00 → 08:00–09:30". The remark half is built. Wanted: where a record is declared to have become a man's own
+  part, his part's changed fields are told (times, dates, title, kind, filed) and no "taken out" or "added" is written,
+  since nobody joined or left. Tests: `proof.test.ts` "one man changes hours of shared leave", and the eleven "row remark
+  on shared" cases, which fail now only on those two extra lines.
+- **[HIST-CUT-NOT-ADDED]** (Astra 5). A medical filed in the middle of a leave tells "LL added" for the days after it,
+  which never went away. Wanted: the piece `sliceInput` declares is not "added"; the leave's own line says the one day it
+  lost. Test: `proof.test.ts` "medical cuts the middle".
+- **[PW-DELETED-DAY-MISSING]** (Astra 8). A day deleted from the middle of a leave, or a shared leave deleted whole, is
+  missing from the person's own leave list (D1480 keeps it struck through). The person window takes a surviving input id
+  as proof the leave came back. Wanted: match what came back by man, day and half. Tests: `proof.test.ts` "middle day
+  removed still shows as deleted in person window"; `edge.test.ts` "two shared input people: both see whole deletion".
+- **[HIST-BID-MOVE-TWO-SQUADRONS]** (Astra 9; only if the builder leaves its one line out). A bid moved across the day its
+  man changes squadron is told only in the squadron of the day it reached; the squadron it left hears nothing. Wanted: the
+  war's own bid lines through the teller. Test: `edge.test.ts` "move a bid over the change of squadron from the hidden side".
+- **[HIST-OIL-ONE-DAY]** (Astra 10). One day's OIL answer changed is told "earns part OIL → earns part OIL" on every day.
+  Wanted: the answers compared day by day, equal changes grouped. Test: `edge.test.ts` "Revise OIL on one weekend day
+  alone" (it imports a function the app does not export; the test needs that fixed first).
+- **[HIST-DATES-YEAR]** (Astra 11). A move by exactly a year reads "17 Jul → 17 Jul". Wanted: D1096's date wording with
+  the year shown where the two differ. Test: `edge.test.ts` "same month and day in a different year".
+- **[HIST-SECOND-MODEL]**. Astra's full independent model of the history for generated worlds, beyond the widening above.
+- **A question he may be put:** a bid placed tells nothing, and its Undo tells "Undo: Ranger's bid". Kept as a named
+  exception. If he minds: should a placing that tells nothing have an Undo that tells nothing? Test: `proof.test.ts`
+  "press where the bid has no line".
+- From section 6, unchanged: the guard rail for a remark dropped when two same-morning leaves are refused
+  (D2404; the cause is now known: the war clears the first new refused bid when the second lands on the same half);
+  naming the half; the bell; another squadron's stored war.
