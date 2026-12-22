@@ -10,7 +10,7 @@ import { standsOn } from '../engine/overlay'
 import { isOD, INPUTS, DATES, inpId, inpLabel, defaultAllday, isLateInput, idsOf, leadOf, inputCoversDate, listedPersonal, facesOf } from '../engine/inputs'
 import { DAYS } from '../engine/data'
 import { PEOPLE, isSpecial, whoId, sansOn } from '../engine/people'
-import { hideDetail, hideNote } from '../engine/warnhide'
+import { hideDetail, hideKey, hideNote } from '../engine/warnhide'
 import { dayApproved, dayDelta, signClear, markEdit, dayCurVer, dayDiscardCount, verLabel, protectedWeek, alColor, nextSeq, daySnapOf, rowsLeftOut, unpublishBackTo } from '../engine/publish'
 import { verSeq } from '../engine/verid'
 import { posKey } from '../engine/rowids'
@@ -2028,9 +2028,14 @@ export function routeClick(e: MouseEvent) {
   if (wo) {
     e.stopPropagation()
     if (!canEditSched()) { HOOKS.toast('Only a scheduler can hide a warning', 'warn'); return }
-    const [di, ix] = (wo.dataset.woff || '').split('.').map(Number)
-    const g = view.displayedByDay(di), w = g && g.warns && g.warns[ix]
-    if (w) {
+    /* THE WARNING BY ITS KEY, NEVER BY ITS PLACE IN THE LIST (Opus's find on [INTIME-GLUED-TIME], 23 Dec 26): a box left on
+       the way to this ✕ saves, the day is checked again and the list behind the button has moved — the ✕ pressed then hid
+       another warning, for everyone (D469). Drawn and found with hideKey alone: warnMuteKey, below, may name an item by an
+       id it has just made, which the drawn key never had. */
+    const di = +(wo.dataset.woff || '').split('.')[0]!
+    const g = view.displayedByDay(di), w = ((g && g.warns) || []).find((x: any) => hideKey(x) === wo.dataset.wkey)
+    if (!w) HOOKS.toast('That warning is no longer raised on this day', 'warn')
+    else {
       /* [ARCH-STACK] follow-up #1 (row E): the toggle is a sched.warnMute command. schedWriteValue carries back the
          `shown` bool the toast reads (R2-11). WARNOFF rides the baseline, so the command captures the hide as a
          sched.mutes change. histPush kept below, in its old spot.

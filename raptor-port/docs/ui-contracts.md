@@ -5409,7 +5409,9 @@ header keeps its true count" — and the D469 / D471 / D472 / D475 note that sto
 - **Hide a specific warning — Mute a specific check (owner, Aug 26; 29 Aug 26 "both are in sync"; `[WARN-HIDE-KEPT]`,
   D469 / D471 / D472 / D475, 1 Oct 26 — the approved picture is `docs/mock/warn-hide.html`).** Each row of the board's
   issues panel (`board.ts boardWarnHTML`, `.wln`) and of Edit Schedule's day list (`html.ts dayWarnHTML`, `.witem`)
-  carries a `✕` (`data-woff`); a scheduler's tap hides THAT warning.
+  carries a `✕` (`data-woff`, and `data-wkey`: the warning's own key, by which the tap finds it — never by its place in
+  the list, which a box saved on the way to the ✕ moves, 23 Dec 26); a scheduler's tap hides THAT warning, or, once it is
+  no longer raised, none, and says so.
   - **Kept with its day, for everyone, until someone flags it again (D469):** the hide rides the day's saved row and is
     read back at every boot and week load; a sign-in does not clear it. One set for the board and Edit Schedule
     (`state/view.ts WARNOFF` — the working copy's hides), so a hide on either shows on both, and Undo takes it back from

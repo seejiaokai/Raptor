@@ -5,7 +5,7 @@
    was lost, a neighbour's grip carried the wrong line, and a cleared line's own ✕ took the line below it too (that one in
    the app before this job). A press here is the browser's own order: down, the caret leaves, the redraw, up, and no click,
    for the button pressed is gone. An iPhone's tap leaves the caret in the box, so its click comes first. */
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { App } from './App'
@@ -13,7 +13,9 @@ import { DAYS } from '../engine/data'
 import { ensureRowIds } from '../engine/rowids'
 import { initStore, wireStore, notify } from '../state/store'
 import { setSession } from '../state/auth'
-import { setPage, SBDAY } from '../state/view'
+import { setPage, SBDAY, WARNOFF } from '../state/view'
+import { HOOKS } from '../engine/hooks'
+import { validate } from '../engine/validate'
 import { openScheduler, boardTab } from './board'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -154,6 +156,37 @@ describe('the Scheduler Board', () => {
     await act(async () => { boardTab(1) }); await wait()
     await act(async () => { (document.activeElement as HTMLElement).blur() }); await wait()
     expect(SBDAY).toBe(1); expect(lines(0)).toEqual([VL, RU, Z]); expect(lines(1)).toEqual(next)
+  })
+})
+
+/* Opus's find on the first code reads (23 Dec 26, P2): the ✕ carried only a place in the list, and the box's save writes the
+   list again, so another warning was hidden for everyone */
+describe('a warning\'s ✕ pressed as a box is left hides the warning pressed, never the one that took its place', () => {
+  const list = () => [...document.querySelectorAll('#schedBoard .wln[data-wdi="0"]')].map(x => ({ t: x.querySelector('.wln-t')!.textContent!, hid: x.classList.contains('hid') }))
+  const hid = () => list().filter(x => x.hid).map(x => x.t)
+  /* the box left, then the click on the ✕ as it was drawn before: an iPhone's order */
+  const leaveThenClick = async (x: HTMLElement) => { await act(async () => { (document.activeElement as HTMLElement).blur(); x.click() }); await wait() }
+  it('two lines typed: a warning that still stands, further up the list now, is hidden itself; one no longer raised hides nothing', async () => {
+    const TYPED = '1230 VL IN TIME<br>1230 RU IN TIME'
+    await start(BOARD, [A]); const was = list().map(x => x.t)
+    await type(BOARD, 0, TYPED); await act(async () => { (document.activeElement as HTMLElement).blur() }); await wait()
+    const now = list().map(x => x.t), moved = was.findIndex((t, i) => now.includes(t) && now[i] !== t), gone = was.findIndex(t => !now.includes(t))
+    expect(moved, 'the times typed moved one').toBeGreaterThanOrEqual(0); expect(gone, 'and took one away').toBeGreaterThanOrEqual(0)
+    for (const i of [moved, gone]) {
+      await start(BOARD, [A]); expect(list().map(x => x.t)).toEqual(was)
+      await type(BOARD, 0, TYPED); await leaveThenClick($(`#schedBoard .wln-mute[data-woff="0.${i}"]`))
+      expect(hid(), `pressed: ${was[i]}`).toEqual(i === moved ? [was[i]] : [])
+      await act(async () => { WARNOFF.clear(); validate(); notify() })
+    }
+  })
+  it('D469 a warning whose words the save changed is a new one: it is not hidden, and he is told', async () => {
+    await start(BOARD, ['05:00 IN TIME']); const was = list(), i = was.findIndex(x => /05:00/.test(x.t))
+    expect(i, was.map(x => x.t).join(' / ')).toBeGreaterThanOrEqual(0)
+    const toast = vi.spyOn(HOOKS, 'toast')
+    await type(BOARD, 0, '0510 IN TIME'); await leaveThenClick($(`#schedBoard .wln-mute[data-woff="0.${i}"]`))
+    expect(list().some(x => /05:10/.test(x.t)), 'its near twin stands').toBe(true)
+    expect(hid()).toEqual([]); expect(toast.mock.calls.map(c => c[0])).toContain('That warning is no longer raised on this day')
+    toast.mockRestore()
   })
 })
 
