@@ -267,3 +267,22 @@ The reads: `docs/superpowers/briefs/2026-12-23-intime-redesign-reads.md`. Both, 
 **Tests D4405 needs:** the slip below VL's line, above it, by itself; against IN TIME on either side (use the IN TIME pieces of `LEAD` and `TAIL`: `inWord` misses `IN TIME10:0`); beside a readable time; `BRIEF 10:2` and `RATIO 2:1` under VL's line, no note; in a wave that also has a whole-wave line; `RU IN TIME` over `10:0`.
 
 **The order:** 1 the warning's key; 0 and 2 the presses; 3 the pastes; 4 the reader with D4405; 5 the switched window. One fresh Opus checks this section before step 2 is built.
+
+## The host's second changes, after a fresh Opus checked the section above (chat 538, 23 Dec 26) — these win over everything before them
+
+Its report whole: the last part of `docs/superpowers/briefs/2026-12-23-intime-redesign-reads.md`.
+
+1. **No hold. The box is left and the SAME click delivered in one turn** (in place of item 1 above). A browser runs React's redraw between two listeners only when no script is on the stack, so the press stays on the stack:
+
+       window, 'click', capture:
+         const a = RELAY ? null : boxToLeave(e.target, CONTROL); if (!a) return
+         e.stopImmediatePropagation(); e.preventDefault()
+         RELAY = true
+         try { a.blur(); e.target.dispatchEvent(new e.constructor(e.type, e)) } finally { RELAY = false }
+
+   No paint, timer or `notify()` changes. On `window`, not `document` (or listeners registered earlier hear the click twice). The event is copied, never `.click()` (its detail 0 reads as "by the keyboard": interactions.ts 1729 and 2257, board.ts 2005, DraftsModal 179). Re-sent to `e.target`. The RELAY guard stays. The mousedown rule and the click rule use the same CONTROL (button, role "button", role "menuitem"), so a mouse press on the week's date after a changed box opens the board.
+2. **Step 0 proves it first,** on the built app, real mouse and tap, Chromium and WebKit, week and board: no redraw between the save and the handler; the click arrives once; a file button and a download still work. **If it fails, stop and tell the host:** the fallback is a hold inside `state/store.ts notify()` and `notifyBoard()` (never in the paints: the changes window's "To go out" list and the Traffic list redraw too), ended by the next pointerdown or keydown as well as by a timer (or a second quick ✕ deletes the wrong wave).
+3. **`popMenu` (board.ts about 1706) finds its button again:** `const back = locate(anchor)` above `place()`; `place()` uses `const at = back()` and stops only when the box or `at` is gone. One `setTimeout(place, 0)` in `popMenu` and in `openStoresMenu`, since the save can move the button a little.
+4. **The switched window (in place of item 3 above).** The box still being `document.activeElement` at the focus-out means the window was left. Exactly one line of words: save as today, but do not rewrite the box. More than one line, or no words at all (a line cleared to be retyped): save nothing. **In every case remember the box: its next focus-in refreshes nothing** (or the caret jumps), and for an unsaved one returns before `ENTERED` is set, so a man whose squadron changed at midnight meanwhile is refused as the note above `enteredOnAnother` says; for a line already saved, if the squadron has changed, refresh and stamp as today. Forget it at the box's next real leave, and when any other box takes the focus. Tests: focus-out then focus-in, then more typing; the same, then left for good by a click elsewhere; the midnight move; an emptied box. An older test that sends a bare focus-out to a focused two-line box blurs it instead (name it).
+5. **Browser tests to add with step 2:** C, + Block, + Wave, Templates and a question card beside their buttons after a changed take-off; the board's "+ In-time" with the caret in the board's new line; a line of the changes window's "To go out" pressed after a changed take-off on a published day; two quick presses on two ✕s with the page slowed; "+ Block" on a phone with the page then scrolled; one press after a changed input box.
+6. **Noted, not built:** after a prevented press nothing had the keys, so a window opened that way has nowhere to give them back on close (already so today where the block was redrawn).

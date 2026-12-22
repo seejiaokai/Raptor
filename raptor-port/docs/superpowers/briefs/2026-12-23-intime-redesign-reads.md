@@ -255,3 +255,145 @@ WHERE THE DESIGN IS PLAINLY RIGHT
 
 NOT CHECKED: anything in a running browser; iPhone behaviour; execCommand; the last branches of boardMbtn; the other open branches' overlap.
 ~~~
+
+## The fresh Opus that checked the host's first changes (high), 23 Dec 26
+
+~~~text
+CHECK OF "THE HOST'S CHANGES AFTER THE TWO READS", items 1 to 3 and 9. Fresh Opus 5.6. I only read, at commit 515388967a, plus the installed React 19.2.8. Nothing was run. Browser timing below is by reading, so step 0 must show it.
+
+VERDICT: build item 1 with changes. Do not build it as written.
+- The aim is right: no redraw between the save and the button.
+- The hold in three paints misses one place and opens a new wrong-press gap.
+- A simpler way needs no hold, no timer and no change to any paint (finding 1). I recommend it.
+- Findings 2 and 3 say what the hold needs if you keep it.
+- Findings 4 to 7 apply either way.
+
+=== FINDINGS, WORST FIRST ===
+
+1. SIMPLER AND SAFER: leave the box and deliver the same click in one turn (your question 8)
+
+React redraws in a microtask. The browser runs microtasks between two listeners only when no script is on the stack. So keep script on the stack for the whole press. This replaces the click listener:
+
+  window, 'click', capture:
+    const a = RELAY ? null : boxToLeave(e.target, CONTROL); if (!a) return
+    e.stopImmediatePropagation(); e.preventDefault()
+    RELAY = true
+    try { a.blur(); e.target.dispatchEvent(new e.constructor(e.type, e)) } finally { RELAY = false }
+
+What it gives:
+- The order is save, button acts, one redraw, then the timers. That is today's order for leaveInTimeBox inside routeClick.
+- Every paint and every React window is covered, because nothing redraws in between. Nothing can stick or let go early.
+- "+ In-time" is right. Its host is read on a button still on the page, the redraw lands in the microtask, and its caret timer comes after.
+- A cleared line's own ✕ is off the page by then (textedit.ts, `row.remove()` / `btn.remove()`). The re-sent click reaches nobody. The "no block and not connected: return" rule becomes a spare guard.
+- jsdom and a real browser give the same order, so most press tests can be ordinary tests.
+- It is not the old stand-in click: same element, same moment, no search, no geometry.
+
+Traps:
+- Use window, not document. Otherwise document capture listeners registered earlier hear the click twice.
+- Copy the event. A plain `.click()` has detail 0, and the app reads that as "by the keyboard" (interactions.ts 1729 and 2257, board.ts 2005, DraftsModal 179).
+- Re-send to e.target, not to the button.
+- Keep the RELAY guard.
+
+Probe before building, week and board, mouse and tap, Chromium and WebKit: no redraw between save and handler; the click arrives once; a file or download button still works.
+
+2. HIGH, if the hold is kept: three paints are not all of them (question 1)
+
+The changes window's "To go out" tab is missed.
+- It is a React window that redraws on every notify. Its list is written as raw markup (ChangesWindow.tsx 278, `dangerouslySetInnerHTML={pendListHTML(di)}`).
+- Failure: a published day, that window open on "To go out" (it stays open by D167). He types a take-off, then clicks a line in the list. The save adds a waiting change, React rewrites the list, and the pressed line is off the page. React finds no owner for it (getClosestInstanceFromNode returns null), so the click does nothing.
+- Same window, Item view: an item's second change turns its single line into a group, and the pressed line is unmounted.
+- The Traffic list (Modals.tsx 238, 246) is written the same way. It is rarer, because the caret must be in a schedule box behind it.
+
+Change: hold the signal, not the paints. Put the flag in state/store.ts `notify()` and `notifyBoard()`, remember that one is owed, and send it once at release. That covers everything above and leaves all three paints untouched.
+
+Places I checked that need nothing of their own:
+- The day head and sign-off strip are inside EditWeek's and SchedBoard's paints. The board's chips, sign strip, checks and crew panel are all in SchedBoard's one effect.
+- The top bar and the ALL AVAIL window's own buttons are React nodes that stay.
+- Direct writes in textedit.ts remove only a cleared line's own row and ✕.
+- The Blue/Red question only adds its own node, and its buttons are exempt.
+
+3. HIGH, if the hold is kept: a second press can land inside it (question 6)
+
+- The hold ends on a timer. Chromium normally runs waiting input before timers (my inference).
+- Failure: a slow PC, where the save and re-check take a few hundred ms. He leaves a box by pressing ✕ on wave 1, then quickly presses ✕ on wave 3. The page is still the old one, so that ✕ still says index 2. The list is already shorter, so wave 4 is deleted. The same goes for ✕ line and the In-time ✕.
+- Today the page is redrawn before the second press is aimed.
+- Change: end the hold and send the redraw at the next pointerdown or keydown, in capture, as well as on the timer. At worst that second press is lost. It is never wrong.
+
+The rest of question 6 is safe:
+- A handler that throws: the timer still comes.
+- A `.click()` made inside another: the box is already left, so the rule does not fire twice.
+
+4. MEDIUM, either way: a menu loses its button at the redraw (question 4)
+
+- popMenu's `place()` stops for good once its anchor is off the page (board.ts 1706).
+- Failure, iPhone: keys up, a take-off changed, tap "+ Block". The menu is placed while the keys are up. The redraw replaces the button, the first follow frame finds it gone and unhooks. The keys go down and the menu stays where it was. On a desktop it stops following a scroll.
+- Smallest right mend: move `const back = locate(anchor)` above `place()`. In `place()` use `const at = back()`, and stop only when the box or `at` is gone.
+- `locate()` does it. Each button's first data mark names its day or jet (data-dwadd, data-wvadd, data-daytpladd, data-planmenu, data-stcfg); #sbTpl is a React node and stays. It keeps to the board and to the day. It must be called while the button is still connected, which both ways allow.
+- Also add one `setTimeout(place, 0)` in popMenu and in openStoresMenu. The save can move the button a little ("(prev day)", a red note), and the menu was placed on the page before that.
+- openStoresMenu needs no `locate()`: it keeps its root and finds the live button itself.
+- menuEscape and menuKeys already use `locate()`.
+
+Smaller: after a prevented press nothing has the keys, so a window opened that way (the CX box, Traffic) has nowhere to give them back on close. When the block was redrawn that is already so today. Accept it and note it.
+
+5. MEDIUM-HIGH: item 3 moves the caret when one line is typed (question 7)
+
+- routeFocusIn rewrites the box if it differs from the drawn line (textedit.ts 524 to 530).
+- Failure: he types `VL IN TIME 0900 re`, looks at another window, comes back. The line was saved as 09:00. The box still holds plain 0900, so focus-in rewrites it and the caret is lost. His next letters go in the wrong place.
+- Change: remember the box in both cases, one line or more. Its next focus-in refreshes nothing.
+
+6. MEDIUM-HIGH: item 3 and the midnight move
+
+- routeFocusIn also stamps which squadron the box was entered on (ENTERED). On return it would stamp the new one.
+- Failure: two lines held unsaved, his move takes effect at midnight while the window is away, he comes back and leaves the box. His words are written into the new squadron's line. The app forbids that (the note above `enteredOnAnother`).
+- Change: for a remembered box, return from routeFocusIn before ENTERED is set. When he leaves, the existing check then refuses and says so. For one line already saved, if the squadron has changed, refresh and stamp as today.
+
+7. MEDIUM: item 3 does not say what an emptied box does
+
+- Failure: he clears a line to retype it and switches window to look up the time. "Save as today" deletes the line and takes the box off the page under his caret (the `!nv` branch).
+- Change: no words in the box is treated like two lines. Save nothing and remember the box.
+
+The rest of question 7:
+- Left for good by clicking elsewhere on return: the browser gives the box its focus back first, then takes it away, so it saves in the ordinary way. Test that sequence.
+- The page dropped while away loses two half-typed lines, as you already say.
+- Clear the memory at the box's next real leave, and whenever any other box takes the focus.
+- Existing tests that send a focus-out by hand to a focused two-line box will now save nothing. Blur it instead.
+
+8. LOW: the press rule and the click rule differ
+
+- mousedown is prevented for `button` only; click covers role "button" too.
+- Failure: on a published day, a mouse press on the week's date after a changed box still redraws the day head at the press, and the board does not open. Today does the same.
+- Change: use CONTROL for both.
+
+=== YOUR QUESTIONS 2, 3 AND 5 ===
+
+Q2, is a skipped paint lost? No, if the check is the first line of each effect, before `pendingPaint` or the string records are touched.
+- The closing notify() raises the version, so each effect runs whole and compares against what is really on screen.
+- The resume timers are queued during the blur and fire inside the hold. They clear `pendingPaint` for nothing, which is harmless because the closing notify repaints all.
+- Week landings, the carried day, `queueHold` and the glide are used only inside a paint, so they wait and happen once.
+- txtCommit's own redraw also falls inside the hold and is covered.
+- With finding 1, or with the hold in notify(), none of this needs touching.
+
+Q3, the timers.
+- The order is: those queued by the blur, the hold's, then the handler's. So "+ In-time"'s caret, jumpToChange, jumpToWarnLine and scrollToWarnFocus all come after the redraw. Right.
+- The animation-frame users in handlers (keysAfterBanner, the Flies chip) act only for keyboard clicks, where no box holds the caret. The crew-panel rail's re-measure is run again after each render.
+- Menus measure at once, on the page as pressed. Right, with finding 4.
+
+Q5, handlers that read the page after the save.
+- I found none that relies on the redraw having come. I searched routeClick, boardMbtn and the menus for page reads; I did not read every handler line by line.
+- The "items missing a time" line works from the data, then focuses a real box, and the redraw goes round it.
+- "To go out" uses the list as last drawn, which is right only if that window has not redrawn. That is finding 2.
+
+=== ITEM 9 ===
+
+Right as a gate. With either way the box is left before "+ In-time" focuses the new line on a timer, so the keys may dip. Only his iPhone can show it.
+
+=== WHAT TO DO ===
+
+1. Replace the hold with finding 1, and prove it in step 0.
+2. If the probe fails, keep the hold, but in notify() (finding 2) and ended by the next press (finding 3).
+3. Mend popMenu (finding 4) and rewrite item 3 (findings 5 to 7).
+4. Add browser tests:
+   - a "To go out" line pressed after a changed take-off;
+   - two quick presses on two ✕s with the page slowed;
+   - "+ Block" with the keys up, then the keys going down.
+~~~
