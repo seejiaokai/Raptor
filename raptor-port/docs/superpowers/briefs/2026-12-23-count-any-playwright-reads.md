@@ -12,6 +12,7 @@ it acted on as a failing test first; the tests: `raptor-port/scripts/pc-fixes.te
 | 4, `6f83095c7a` | Astra, medium | a package nested in Playwright's own folder still read | the same |
 | 4 | a fresh Fable, high (D4340: a fix found still broken) | the cause: the check sat where the file's name is not known, so it had to look inside each module. Its design: wrap `Module._extensions['.js']`, which is given the name | built as designed |
 | 5, `7917050b4a` | Astra, high | no harm to other scripts, no double count; uncounted: behind an asynchronous load hook that returns the source, and a Playwright loaded before the counter | left: no script here does either (the 16 set-up files and every test of the database limits job looked through); the synchronous load hooks 17 of those tests use are counted, two tests added |
+| 5 | a fresh Opus, high | nothing; every real entry of 1.62.1 counted, by import and require, with and without hooks; seven tests fail on `main`, all pass here | closed |
 
 Left on purpose, known gaps in the count (D4021): those two; Playwright installed under an alias; an engine whose getter throws.
 Seen for real: a browser of another folder's Playwright under `node --test`, before the change 0 places held, after it 1, given back at the end.
