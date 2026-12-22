@@ -100,13 +100,15 @@ describe('after the "Full day of OIL" line has moved', () => {
     await doing(() => { expect(globalUndo().ok).toBe(true) })
     expect([VCONF.oilFullMin, row().oil], 'the first Undo takes back his last real change, the line he moved').toEqual([360, { [SAT]: 0.5 }])
   })
-  /* one day's Yes repeated and the other turned: both at the amount the question showed, so the history says what it now earns */
-  it.each(['saber', 'ranger'] as const)('one day repeated and one turned, by %s: a real change, at the amounts asked', who => {
-    signInAs(who); INPUTS.length = 0; line(360)
-    const man = PID[who]
-    expect(commitInput(null, draftOf({ person: man, type: 'Duty', title: 'Trip', date: 'Jul 18', endDate: 'Jul 19', yr: 2026, allday: false, s: 540, e: 840, remarks: '' }), [man], { oil: { [SAT]: 0.5, [SUN]: 0 } })).toBe(true)
-    line(240)
-    expect(commitInput(row(), draftOf(row()), [man], { oil: { [SAT]: 1, [SUN]: 1 } })).toBe(true)
+  /* one day's Yes repeated and the other turned: both at the amount the question showed, so the history says what it now earns.
+     Filed for two others: the gate lets a member's own input through before it asks about its OIL, so his own proved nothing of
+     it (the read of 22 Dec 26) */
+  it.each(['saber', 'ranger'] as const)('one day repeated and one turned, by %s who filed it for two others: a real change, at the amounts asked', who => {
+    const men = ['rocky', 'ammo'], moved = (min: number) => { signInAs('saber'); line(min); signInAs(who) }
+    INPUTS.length = 0; moved(360)
+    expect(commitInput(null, draftOf({ person: men[0], type: 'Duty', title: 'Trip', date: 'Jul 18', endDate: 'Jul 19', yr: 2026, allday: false, s: 540, e: 840, remarks: '' }), men, { oil: { [SAT]: 0.5, [SUN]: 0 } })).toBe(true)
+    moved(240)
+    expect(commitInput(row(), draftOf(row()), men, { oil: { [SAT]: 1, [SUN]: 1 } })).toBe(true)
     expect(row().oil).toEqual({ [SAT]: 1, [SUN]: 1 })
   })
   it('a day the question did not ask is left as it was, and a first No is written', () => {

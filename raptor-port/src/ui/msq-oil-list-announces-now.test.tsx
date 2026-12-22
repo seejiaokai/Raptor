@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 /* WHAT THE OIL LIST ANNOUNCES IS READ NOW (the read by seven of 22 Dec 26 — three seats). The list stays up while the page
    behind it works (D641): its holiday can be renamed, shortened or undone there, and another holiday entered. D783: "<its
-   name> is now a public holiday"; D782: the list holds every input that needs an answer. A second holiday's list opens over the first at once, picks and all, as it always has
-   (D781, D783 (5): its maker is told at once); what the open one's picks should do then is the owner's to say
-   ([OIL-LIST-SECOND]). How the open list follows its holiday: msq-oil-list-follows-holiday.test.tsx. */
+   name> is now a public holiday"; D782: the list holds every input that needs an answer. A second holiday's list opens over
+   the first at once, picks and all, as it always has (D781, D783 (5): its maker is told at once); what the open one's picks
+   should do then is the owner's to say ([OIL-LIST-SECOND]). How the open list follows its holiday:
+   msq-oil-list-follows-holiday.test.tsx. */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { PID, withThird } from '../test-support/msq-world'
 import { tid, app, doing, press, guardTeardown } from '../test-support/msq-guard-testkit'

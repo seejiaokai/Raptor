@@ -27,8 +27,9 @@ import { mayAnswerOil, pageUnit } from '../state/perms'
 import { noticeRun, holidayLineAny } from '../state/notices'
 import { notify } from '../state/store'
 import { openInputOnPage } from './topstate'
-import { addDays, isWeekend } from '../state/flyplan-model'
+import { addDays } from '../state/flyplan-model'
 import { todayIso } from '../state/units'
+import { LONGEST_RUN } from '../leavewar/absences'
 import { holidayOwnNameOf, nonWorkingFor, oilOpenOn, unitDayFacts, useWarFacts } from '../leavewar/sync'
 import { FloatWin } from './FloatWindow'
 import { keysAfterOilList } from './interactions'
@@ -45,32 +46,37 @@ function listUnit(o: { unit?: string }): string {
   return o.unit || pageUnit('own', todayIso())
 }
 
-/* every date of a run */
-function runDays(from: string, to: string): string[] {
-  const out: string[] = []
-  for (let d = from; d <= to && out.length < 400; d = addDays(d, 1)) out.push(d)
-  return out
-}
 /* THE HOLIDAY OF THE LIST'S RUN, AS IT STANDS NOW: its first and last day and its name, null once none is left (row 26 and
    the read by seven, 22 Dec 26). The list stays up while the page behind it works (D641), so its holiday can be renamed,
    shortened or undone there, and what was said when it opened — "Trip is now a public holiday", "Public holiday · Trip" —
    went on being said. Asked of the HOLIDAY on the run's days, never of "a day off": the Saturday inside a Friday-to-Monday
    holiday is off either way.
-   ITS NAME IS THE ONE ITS WEEKDAYS SHARE (its weekend days', where it has no weekday), read now and never as the opener had
-   it: a holiday with no name when the bell's line opened the list may have been given one since. Over holidays of several
-   names, or one named and one not, it says none: the first one's name would stand over the other's day. */
+   ITS NAME IS THE ONE EVERY PUBLIC HOLIDAY DAY OF THE RUN SHARES, read now and never as the opener had it: a holiday with no
+   name when the bell's line opened the list may have been given one since. Over holidays of several names, or one named and
+   one not, it says none: the first one's name would stand over the other's day. A weekend day is asked as any other: one
+   inside a longer holiday carries its name, one with a holiday of its own has its own, and an ordinary one is no holiday
+   and says nothing.
+   OVER THE WHOLE RUN, to the stop every read of a run has (LONGEST_RUN): at 400 days it spoke for days it had not read. */
 function holidayNow(from: string, to: string, unit: string): { from: string; to: string; name: string } | null {
-  const days = runDays(from, to).filter(d => unitDayFacts(unit, d).kind === 'ph')
-  if (!days.length) return null
-  const week = days.filter(d => !isWeekend(d))
-  const names = new Set((week.length ? week : days).map(d => holidayOwnNameOf(unit, d)))
-  return { from: days[0]!, to: days[days.length - 1]!, name: names.size === 1 ? [...names][0]! : '' }
+  let first = '', last = ''
+  const names = new Set<string>()
+  for (let d = from, n = 0; d <= to && n < LONGEST_RUN; d = addDays(d, 1), n++) {
+    if (unitDayFacts(unit, d).kind !== 'ph') continue
+    first = first || d; last = d
+    names.add(holidayOwnNameOf(unit, d))
+  }
+  return first ? { from: first, to: last, name: names.size === 1 ? [...names][0]! : '' } : null
 }
 /* THE TITLE'S DAYS: the first and last of the run that are off NOW. A Thursday-to-Friday holiday shortened to its Friday went
-   on being titled "Thu 16 – Fri 17 Jul". None off any more: the run it was opened for. */
+   on being titled "Thu 16 – Fri 17 Jul". None off any more: the run it was opened for. Looked for from each end, so a run of
+   years costs no more than a week's (every weekend is off), and its last day is the last Save can answer: the title of a
+   thirteen-month run stopped eleven days short of it (22 Dec 26). */
 function titleRun(from: string, to: string, unit: string): string {
-  const off = runDays(from, to).filter(d => nonWorkingFor(unit, d))
-  return noticeRun(off[0] ?? from, off[off.length - 1] ?? to)
+  const firstOff = (at: string, step: 1 | -1): string | null => {
+    for (let d = at, n = 0; d >= from && d <= to && n < LONGEST_RUN; d = addDays(d, step), n++) if (nonWorkingFor(unit, d)) return d
+    return null
+  }
+  return noticeRun(firstOff(from, 1) ?? from, firstOff(to, -1) ?? to)
 }
 
 /* what an open list is now. ITS HOLIDAY GONE, the list a new holiday opened closes (`over`) — unless a weekend day of the run
