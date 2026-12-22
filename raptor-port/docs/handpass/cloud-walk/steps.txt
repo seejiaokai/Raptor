@@ -1,0 +1,1628 @@
+=== a1.mjs v1 ===
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+# world P browser 26.5 app clock Tue Jul 14 2026 09:00:01 GMT+0800  
+  signed in ad
+  D home: page=viewsched focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+D button#sqnMenuBtn.sqm-btn "142TALON"
+   a. "Edit Schedule"
+   a.on "View-only Sched"
+   a. "Inputs"
+   a. "Quals"
+   a. "Logic"
+   a. "Leave War"
+   a. "Tracker"
+   a. "Help"
+   a. "Admin"
+   button#fastSync.fastsync "Sync · slow"
+   button#notifyBell.bellbtn "Notifications"
+   button#insightBtn.abtn "Insights"
+   button#logout.abtn.ghost "Logout"
+   button#roleBadge.abtn.rolechip "Saber · Admin"
+  signed in ad
+  P home: page=viewsched focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+P button#burger.burger "Menu"
+   button#sqnMenuBtn.sqm-btn "142TALON"
+   button#fastSync.fastsync "Sync · slow"
+   button#notifyBell.bellbtn "Notifications"
+D button@lw-tab-grid.intab "Grid"
+   button@lw-tab-approvals.intab "Approvals13"
+   button@lw-tab-balances.intab "Balances"
+   button@oil-tracker.intab "OIL"
+   select@war-picker.wk.on "y2026"
+   button@my-leave.myleave "My leaveLVE 17.5 · OIL 0 · 0 pending›"
+   button@settings-open.lw-gear "Settings"
+   button@counts-toggle.fchip.mn-l "▾ Manning"
+   button@open-chip.fchip.openchip "Bidding closed"
+   button@legend-open.fchip.legkey "Legend"
+   button@month-JAN.mjump "JAN"
+   button@month-FEB.mjump "FEB"
+   button@month-MAR.mjump "MAR"
+   button@month-APR.mjump "APR"
+   button@month-MAY.mjump "MAY"
+   button@month-JUN.mjump "JUN"
+   button@month-JUL.mjump.on "JUL"
+   button@month-AUG.mjump "AUG"
+   button@month-SEP.mjump "SEP"
+   button@month-OCT.mjump "OCT"
+   button@month-NOV.mjump "NOV"
+   button@month-DEC.mjump "DEC"
+   button@manning-info-sets.mwho "Crew sets"
+   button@manning-info-ip.mwho "IP"
+   button@manning-info-iwso.mwho "IWSO"
+   button@manning-info-opsp.mwho "OPSP"
+   button@manning-info-opsw.mwho "OPSW"
+   button@manning-info-sxo.mwho "SXO"
+   button@fly-name-req-p.flyname "Required PReq P"
+   button@fly-name-req-w.flyname "Required WReq W"
+   button@fly-name-avail-p.flyname "Available PAvail P"
+   button@fly-name-avail-w.flyname "Available WAvail W"
+   td@groupfold-SXO.grphd "▾SXO· 12"
+   button@person-dice.whoedit "ReaperIR"
+   button@person-shaft.whoedit "AnvilIP"
+   button@person-snap.whoedit "CinchIP"
+   button@person-pump.whoedit "PistonIP"
+   button@person-bane.whoedit "RangerIP"
+   button@person-stiff.whoedit "SaberIP"
+   button@person-mamba.whoedit "SidewinderIP"
+   button@person-nact.whoedit "WardenIP"
+   button@person-slipway.whoedit "DrifterA"
+   button@person-razer.whoedit "RidgeC"
+   button@person-glass.whoedit "BasherIW"
+   button@person-freak.whoedit "EchoIW"
+P button@lw-tab-grid.intab "Grid"
+   button@lw-tab-approvals.intab "Approvals13"
+   button@lw-tab-balances.intab "Balances"
+   button@oil-tracker.intab "OIL"
+   button@settings-open.lw-gear "Settings"
+   select@war-picker.wk.on "y2026"
+   button@my-leave.myleave "My leaveLVE 17.5 · OIL 0 · 0 pending›"
+   button@counts-toggle.fchip.mn-l "▸ Manning"
+   button@open-chip.fchip.openchip "Bidding closed"
+   button@legend-open.fchip.legkey "Legend"
+   button@month-JAN.mjump "JAN"
+   button@month-FEB.mjump "FEB"
+   button@month-MAR.mjump "MAR"
+   button@month-APR.mjump "APR"
+   button@month-MAY.mjump "MAY"
+   button@month-JUN.mjump "JUN"
+   button@month-JUL.mjump.on "JUL"
+   button@month-AUG.mjump "AUG"
+   button@month-SEP.mjump "SEP"
+   button@month-OCT.mjump "OCT"
+   button@month-NOV.mjump "NOV"
+   button@month-DEC.mjump "DEC"
+   td@groupfold-SXO.grphd "▾SXO· 12"
+   button@person-dice.whoedit "ReaperIR"
+   button@person-shaft.whoedit "AnvilIP"
+   button@person-snap.whoedit "CinchIP"
+   button@person-pump.whoedit "PistonIP"
+   button@person-bane.whoedit "RangerIP"
+   button@person-stiff.whoedit "SaberIP"
+   button@person-mamba.whoedit "SidewinderIP"
+   button@person-nact.whoedit "WardenIP"
+   button@person-slipway.whoedit "DrifterA"
+   button@person-razer.whoedit "RidgeC"
+   button@person-glass.whoedit "BasherIW"
+   button@person-freak.whoedit "EchoIW"
+   td@groupfold-IP.grphd "▾IP· 8"
+   button@person-slash.whoedit "BladeIP"
+   button@person-taipan.whoedit "CobraIP"
+   button@person-beams.whoedit "CometIP"
+   button@person-chaps.whoedit "ForgeIP"
+   button@person-boosh.whoedit "HavocIP"
+   button@person-prowler.whoedit "HunterIP"
+   button@person-harpoon.whoedit "TridentIP"
+   button@person-split.whoedit "VandalIP"
+   td@groupfold-OPSP.grphd "▾OPS P· 7"
+=== a2.mjs v1 ===
+D div@open-dates.bidsheet "Open for biddingJAN - DEC 26✕JANFEBMARAP"
+  D chip: page=leavewar focus=BUTTON@open-chip.fchip openchip "" undo=off(Undo) redo=off(Redo)
+      · sheet-scrim "" [0,0,1440,900]
+      · open-dates "Open for biddingJAN - DEC 26✕JANFEBMARAP" [440,696,560,190]
+P div@open-dates.bidsheet.fullpage "Open for biddingJAN - DEC 26✕JANFEBMARAP"
+  P chip: page=leavewar focus=BUTTON@open-chip.fchip openchip "" undo=off(Undo) redo=off(Redo)
+      · sheet-scrim "" [0,0,402,874] COVERED-by od-months phone
+      · open-dates "Open for biddingJAN - DEC 26✕JANFEBMARAP" [0,0,402,874]
+  press: NOT DRAWN [data-testid="od-apply"]
+D chip now Open for bidding 14 Jul – 31 Jul
+  press: NOT DRAWN [data-testid="od-apply"]
+P chip now Open 14 Jul – 31 Jul
+  press: NOT DRAWN #drawerNav a[data-page="inputs"]
+  goTo inputs but page is leavewar
+  goTo inputs but page is leavewar
+D 
+  press: NOT DRAWN [data-icday="2026-07-07"]
+  D icday: page=leavewar focus=BUTTON@open-chip.fchip openchip open-on "" undo=on(Undo — opening bidding 14 Jul – 31 Jul) redo=off(Redo)
+  press: NOT DRAWN #icPopAdd
+  D add: page=leavewar focus=BUTTON@open-chip.fchip openchip open-on "" undo=on(Undo — opening bidding 14 Jul – 31 Jul) redo=off(Redo)
+P 
+  press: NOT DRAWN [data-icday="2026-07-07"]
+D 
+D 
+  P icday: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — opening bidding 14 Jul – 31 Jul) redo=off(Redo)
+      · sheet-scrim "" [0,0,402,874] COVERED-by od-months phone
+      · open-dates "Open for biddingJAN - DEC 26✕JANFEBMARAP" [0,0,402,874]
+D 
+  press: NOT DRAWN #icPopAdd
+  P add: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — opening bidding 14 Jul – 31 Jul) redo=off(Redo)
+      · sheet-scrim "" [0,0,402,874] COVERED-by od-months phone
+      · open-dates "Open for biddingJAN - DEC 26✕JANFEBMARAP" [0,0,402,874]
+P 
+P 
+P 
+=== a3.mjs v1 ===
+{"raptor:leavewar":234,"raptor:inputs":54,"raptor:people":71,"raptor:changes":2,"raptor:notices":4,"raptor:__legacy__":2,"raptor:settings":1}
+D x null
+P x [data-w5="m2"]
+  D closed: page=leavewar focus=BUTTON@open-chip.fchip openchip open-on "" undo=on(Undo — opening bidding 14 Jul – 31 Jul) redo=off(Redo)
+  P closed: page=leavewar focus=BUTTON@open-chip.fchip openchip open-on "" undo=on(Undo — opening bidding 14 Jul – 31 Jul) redo=off(Redo)
+D button#inMemberMode.intab "Inputs" | button#inSansMode.intab "SANS" | button#inMedBtn.intab "Medical21" | button#icPrev.abtn "‹" | button@ic-mon.ic-mon.mjt "July 2026" | button#icNext.abtn "›" | button#icToday.abtn "Today" | button#inCalBtn.abtn "Calendar" | button#inListBtn.abtn "List" | select#inFPerson. "all" | select#inFType. "all" | input#inFSearch. "Search inputs" | button#inGear@in-gear.abtn.inputs-gear "Inputs calendar settings" | button@ib-how.sc-how "How this works" | button@ib-expand.abtn.ib-expand "Show every input" | div.ib-day "Wed 1 Jul, no inputs" | div.ib-day "Thu 2 Jul, no inputs" | div.ib-day "Fri 3 Jul, no inputs" | div.ib-day.is-we "Sat 4 Jul, 1 input" | div.ib-day.is-we "Sun 5 Jul, no inputs" | div.ib-day "Mon 6 Jul, 1 input" | div.ib-day "Tue 7 Jul, 1 input" | div.ib-day "Wed 8 Jul, 1 input" | div.ib-day "Thu 9 Jul, 1 input"
+  D icday: page=inputs focus=DIV@win-inputsday.floatwin inputsday rests front "⠿Tue 7 Jul+ Note✕+ Input" undo=on(Undo — opening bidding 14 Jul – 31 Jul) redo=off(Redo)
+      · win-inputsday* "⠿Tue 7 Jul+ Note✕+ Input1 inputtill 9 Ju" [994,96,430,256]
+P button#inMemberMode.intab "Inputs" | button#inSansMode.intab "SANS" | button#inMedBtn.intab "Medical21" | button#icPrev.abtn "‹" | button@ic-mon.ic-mon.mjt "Jul 2026" | button#icNext.abtn "›" | button#icToday.abtn "Today" | button#inCalBtn.abtn "Calendar" | button#inListBtn.abtn "List" | button#inFiltersBtn.abtn "Filters" | button#inGear@in-gear.abtn.inputs-gear "Inputs calendar settings" | button@ib-how.sc-how "How this works" | button@ib-expand.abtn.ib-expand "Show every input" | div.ib-day "Wed 1 Jul, no inputs" | div.ib-day "Thu 2 Jul, no inputs" | div.ib-day "Fri 3 Jul, no inputs" | div.ib-day.is-we "Sat 4 Jul, 1 input" | div.ib-day.is-we "Sun 5 Jul, no inputs" | div.ib-day "Mon 6 Jul, 1 input" | div.ib-day "Tue 7 Jul, 1 input" | div.ib-day "Wed 8 Jul, 1 input" | div.ib-day "Thu 9 Jul, 1 input" | div.ib-day "Fri 10 Jul, no inputs" | div.ib-day.is-we "Sat 11 Jul, no inputs"
+  D add: page=inputs focus=DIV@win-inputedit.floatwin inpedwin front "⠿New input · Jul 7✕Perso" undo=on(Undo — opening bidding 14 Jul – 31 Jul) redo=off(Redo)
+      · win-inputsday "⠿Tue 7 Jul+ Note✕+ Input1 inputtill 9 Ju" [994,96,430,256] COVERED-by inped-k
+      · win-inputedit* "⠿New input · Jul 7✕PersonAceAnvilBasherB" [994,96,430,780]
+D button@win-inputedit-x.win-x "✕" | select#inpEditPerson. "stiff" | button@pp-several.pp-sw "Several people" | button#inTypeHelp.tylegend-b "?" | select#inpEditType. "OL" | button.spanbtn.on "All day" | button.spanbtn "AM" | button.spanbtn "PM" | button.spanbtn "Custom" | button.abtn.docbtn "Document" | input#inpEditRmk. "Remarks" | input#inpEditTill. "on" | button@inpEdCal-title.dcal-title "July 2026›" | button@inpEdCal-today.wc-today "13" | button@inpEdCal-prev.dcal-nav "‹" | button@inpEdCal-next.dcal-nav "›" | button@inpEdCal-day-2026-07-01.dcal-d "1" | button@inpEdCal-day-2026-07-02.dcal-d "2" | button@inpEdCal-day-2026-07-03.dcal-d "3" | button@inpEdCal-day-2026-07-04.dcal-d.is-we "4" | button@inpEdCal-day-2026-07-05.dcal-d.is-we "5" | button@inpEdCal-day-2026-07-06.dcal-d "6" | button@inpEdCal-day-2026-07-07.dcal-d.is-sel "7" | button@inpEdCal-day-2026-07-08.dcal-d "8" | button@inpEdCal-day-2026-07-09.dcal-d "9" | button@inpEdCal-day-2026-07-10.dcal-d "10" | button@inpEdCal-day-2026-07-11.dcal-d.is-we "11" | button@inpEdCal-day-2026-07-12.dcal-d.is-we "12" | button@inpEdCal-day-2026-07-13.dcal-d.is-today "13" | button@inpEdCal-day-2026-07-14.dcal-d "14" | button@inpEdCal-day-2026-07-15.dcal-d "15" | button@inpEdCal-day-2026-07-16.dcal-d "16" | button@inpEdCal-day-2026-07-17.dcal-d "17" | button@inpEdCal-day-2026-07-18.dcal-d.is-we "18" | button@inpEdCal-day-2026-07-19.dcal-d.is-we "19" | button@inpEdCal-day-2026-07-20.dcal-d "20" | button@inpEdCal-day-2026-07-21.dcal-d "21" | button@inpEdCal-day-2026-07-22.dcal-d "22" | button@inpEdCal-day-2026-07-23.dcal-d "23" | button@inpEdCal-day-2026-07-24.dcal-d "24" | button@inpEdCal-day-2026-07-25.dcal-d.is-we "25" | button@inpEdCal-day-2026-07-26.dcal-d.is-we "26" | button@inpEdCal-day-2026-07-27.dcal-d "27" | button@inpEdCal-day-2026-07-28.dcal-d "28" | button@inpEdCal-day-2026-07-29.dcal-d "29" | button@inpEdCal-day-2026-07-30.dcal-d "30" | button@inpEdCal-day-2026-07-31.dcal-d "31" | button#inpEditCancel.abtn.ghost "Cancel" | button#inpEditSave.abtn.primary "Add" ## 48
+D LL=LL,OL=OL,OIL=OIL,CCL=CCL,PL=PL,FCL=FCL,EL=EL,CL=CL,HL=HL,OML=OML,ATT C=ATT C,ATT B=ATT B,Upchit=Upchit,Training=Training,CSE=CSE,Meeting=Meeting,Attach=Attach,Personal=Personal,Appointment=Appointment,Duty=Duty,Event=Event,OD=OD,Other=Other
+D dj=Ace,shaft=Anvil,glass=Basher,slash=Blade,yeti=Bolt,snap=Cinch,ammo=Cinder,taipan=Cobra,beams=Comet,spanner=Cotter,psy=Cutter,spaceman=Dash
+  P icday: page=inputs focus=DIV@win-inputsday.floatwin inputsday rests is-ta "⠿Tue 7 Jul+ Note✕+ Input" undo=on(Undo — opening bidding 14 Jul – 31 Jul) redo=off(Redo)
+      · win-inputsday* "⠿Tue 7 Jul+ Note✕+ Input1 inputtill 9 Ju" [0,8,402,854]
+  P add: page=inputs focus=DIV@win-inputedit.floatwin inpedwin front "⠿New input · Jul 7✕Perso" undo=on(Undo — opening bidding 14 Jul – 31 Jul) redo=off(Redo)
+      · win-inputsday "⠿Tue 7 Jul+ Note✕+ Input1 inputtill 9 Ju" [0,8,402,854] COVERED-by win-bar
+      · win-inputedit* "⠿New input · Jul 7✕PersonAceAnvilBasherB" [12,12,378,850]
+P button@win-inputedit-x.win-x "✕" | select#inpEditPerson. "stiff" | button@pp-several.pp-sw "Several people" | button#inTypeHelp.tylegend-b "?" | select#inpEditType. "OL" | button.spanbtn.on "All day" | button.spanbtn "AM" | button.spanbtn "PM" | button.spanbtn "Custom" | button.abtn.docbtn "Document" | input#inpEditRmk. "Remarks" | input#inpEditTill. "on" | button@inpEdCal-title.dcal-title "July 2026›" | button@inpEdCal-today.wc-today "13" | button@inpEdCal-prev.dcal-nav "‹" | button@inpEdCal-next.dcal-nav "›" | button@inpEdCal-day-2026-07-01.dcal-d "1" | button@inpEdCal-day-2026-07-02.dcal-d "2" | button@inpEdCal-day-2026-07-03.dcal-d "3" | button@inpEdCal-day-2026-07-04.dcal-d.is-we "4" | button@inpEdCal-day-2026-07-05.dcal-d.is-we "5" | button@inpEdCal-day-2026-07-06.dcal-d "6" | button@inpEdCal-day-2026-07-07.dcal-d.is-sel "7" | button@inpEdCal-day-2026-07-08.dcal-d "8" | button@inpEdCal-day-2026-07-09.dcal-d "9" | button@inpEdCal-day-2026-07-10.dcal-d "10" | button@inpEdCal-day-2026-07-11.dcal-d.is-we "11" | button@inpEdCal-day-2026-07-12.dcal-d.is-we "12" | button@inpEdCal-day-2026-07-13.dcal-d.is-today "13" | button@inpEdCal-day-2026-07-14.dcal-d "14" | button@inpEdCal-day-2026-07-15.dcal-d "15" | button@inpEdCal-day-2026-07-16.dcal-d "16" | button@inpEdCal-day-2026-07-17.dcal-d "17" | button@inpEdCal-day-2026-07-18.dcal-d.is-we "18" | button@inpEdCal-day-2026-07-19.dcal-d.is-we "19" | button@inpEdCal-day-2026-07-20.dcal-d "20" | button@inpEdCal-day-2026-07-21.dcal-d "21" | button@inpEdCal-day-2026-07-22.dcal-d "22" | button@inpEdCal-day-2026-07-23.dcal-d "23" | button@inpEdCal-day-2026-07-24.dcal-d "24" | button@inpEdCal-day-2026-07-25.dcal-d.is-we "25" | button@inpEdCal-day-2026-07-26.dcal-d.is-we "26" | button@inpEdCal-day-2026-07-27.dcal-d "27" | button@inpEdCal-day-2026-07-28.dcal-d "28" | button@inpEdCal-day-2026-07-29.dcal-d "29" | button@inpEdCal-day-2026-07-30.dcal-d "30" | button@inpEdCal-day-2026-07-31.dcal-d "31" | button#inpEditCancel.abtn.ghost "Cancel" | button#inpEditSave.abtn.primary "Add" ## 48
+=== a4.mjs v1 ===
+  D saved: page=inputs focus=BUTTON#icPopAdd.abtn primary sd-add "" undo=on(Undo — Saber’s Meeting) redo=off(Redo)
+      · win-inputsday* "⠿Tue 7 Jul+ Note✕+ Input2 inputstill 9 J" [994,96,430,311]
+  P saved: page=inputs focus=BUTTON#icPopAdd.abtn primary sd-add "" undo=on(Undo — Saber’s Meeting) redo=off(Redo)
+      · win-inputsday* "⠿Tue 7 Jul+ Note✕+ Input2 inputstill 9 J" [0,8,402,854]
+D duty form button@win-inputedit-x.win-x "✕" | select#inpEditPerson. "bane" | button@pp-several.pp-sw "Several people" | button#inTypeHelp.tylegend-b "?" | select#inpEditType. "Duty" | input#inpEditOwnTitle. "Duty" | input#inpEditAllday. "on" | input#inpEditStart. "06:00" | input#inpEditEnd. "18:00" | button.abtn.docbtn "Document" | input#inpEditRmk. "Remarks" | input#inpEditTill. "on" | button@inpEdCal-today.wc-today "13" | button#inpEditCancel.abtn.ghost "Cancel" | button#inpEditSave.abtn.primary "Add"
+P duty form button@win-inputedit-x.win-x "✕" | select#inpEditPerson. "bane" | button@pp-several.pp-sw "Several people" | button#inTypeHelp.tylegend-b "?" | select#inpEditType. "Duty" | input#inpEditOwnTitle. "Duty" | input#inpEditAllday. "on" | input#inpEditStart. "06:00" | input#inpEditEnd. "18:00" | button.abtn.docbtn "Document" | input#inpEditRmk. "Remarks" | input#inpEditTill. "on" | button@inpEdCal-today.wc-today "13" | button#inpEditCancel.abtn.ghost "Cancel" | button#inpEditSave.abtn.primary "Add"
+  D duty saved: page=inputs focus=BUTTON#icPopAdd.abtn primary sd-add "" undo=on(Undo — Ranger’s Duty) redo=off(Redo)
+      · win-inputsday* "⠿Wed 22 Jul+ Note✕+ Input2 inputsLATE06:" [994,96,430,309]
+D logout #logout
+  P duty saved: page=inputs focus=BUTTON#icPopAdd.abtn primary sd-add "" undo=on(Undo — Ranger’s Duty) redo=off(Redo)
+      · win-inputsday* "⠿Wed 22 Jul+ Note✕+ Input2 inputsLATE06:" [0,8,402,854]
+P logout drawer
+  (scrolled to #burger hit false win-bar )
+  press: NOT DRAWN #drawerLogout
+  P out: page=inputs focus=BUTTON#icPopAdd.abtn primary sd-add "" undo=on(Undo — Ranger’s Duty) redo=off(Redo)
+      · win-inputsday* "⠿Wed 22 Jul+ Note✕+ Input2 inputsLATE06:" [0,8,402,854]
+  D out: page=viewsched focus=INPUT#luser. "" undo=none redo=none
+  signed in us
+  D R: page=leavewar focus=A.on "Leave War" undo=off(Undo) redo=off(Redo)
+D Open for bidding 14 Jul – 31 Jul
+  D cell: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=off(Undo) redo=off(Redo)
+      · sheet-scrim "" [0,0,1440,900]
+      · bid-picker "RangerMon 20 Jul✕No manning row turns am" [440,627,560,259]
+D button@bid-cancel.x "✕" | textarea#bid-remarks@bid-remarks. "Remarks" | input@bid-till. "on" | button.abtn.docbtn "Document" | button@portion-full.pchip.on "Whole day" | button@portion-am.pchip "AM" | button@portion-pm.pchip "PM" | button@span-range.pchip.bp-range "Pick a range" | button@bid-LL.tchip.lv "LL11.5" | button@bid-OL.tchip.lv "OL11.5" | button@bid-OIL.tchip.lv "OIL−1" | button@bid-CCL.tchip.lv "CCL1" | button@bid-FCL.tchip.lv "FCL4" | button@bid-PL.tchip.lv "PL0.5" | button@bid-EL.tchip.lv "EL3" | button@bid-CL.tchip.lv "CL−1" | button@bid-file-CSE.tchip.lv "CSE" | button@bid-file-OD.tchip.lv "OD" | button@bid-more.tchip.bp-more "⋯"
+  SCRIPT ERROR page.waitForSelector: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#luser') to be visible[22m
+
+    at Module.signIn (lib.mjs:72:16)
+    at a4.mjs?t=1797981989303:16:13
+    at async Module.default (a4.mjs?t=1797981989303:4:3)
+    at async Server.<anonymous> (drv.mjs:9:93)
+=== a5.mjs v1 ===
+browser date ["Tue Jul 14 2026 09:01:28 GMT+0800 ","2026-07-14T01:01:28.849Z",-480,14]
+  range: page=leavewar focus=BUTTON@span-range.pchip bp-range "" undo=off(Undo) redo=off(Redo)
+      · sheet-scrim "" [0,0,1440,900]
+      · bid-picker "RangerMon 20 Jul✕No manning row turns am" [440,250,560,636]
+button@bid-cancel.x "✕" | textarea#bid-remarks@bid-remarks. "Remarks" | input@bid-till. "on" | button.abtn.docbtn "Document" | button@portion-full.pchip.on "Whole day" | button@portion-am.pchip "AM" | button@portion-pm.pchip "PM" | button@span-range.pchip.bp-range "Pick a range" | button@span-title.dcal-title "July 2026›" | button@span-today.wc-today "14" | button@span-prev.dcal-nav "‹" | button@span-next.dcal-nav "›" | button@span-day-2026-07-01.dcal-d "1" | button@span-day-2026-07-02.dcal-d "2" | button@span-day-2026-07-03.dcal-d "3" | button@span-day-2026-07-04.dcal-d.is-we "4" | button@span-day-2026-07-05.dcal-d.is-we "5" | button@span-day-2026-07-06.dcal-d "6" | button@span-day-2026-07-07.dcal-d "7" | button@span-day-2026-07-08.dcal-d "8" | button@span-day-2026-07-09.dcal-d "9" | button@span-day-2026-07-10.dcal-d "10" | button@span-day-2026-07-11.dcal-d.is-we "11" | button@span-day-2026-07-12.dcal-d.is-we "12" | button@span-day-2026-07-13.dcal-d "13" | button@span-day-2026-07-14.dcal-d.is-today "14" | button@span-day-2026-07-15.dcal-d "15" | button@span-day-2026-07-16.dcal-d "16" | button@span-day-2026-07-17.dcal-d "17" | button@span-day-2026-07-18.dcal-d.is-we "18" | button@span-day-2026-07-19.dcal-d.is-we "19" | button@span-day-2026-07-20.dcal-d.is-sel "20" | button@span-day-2026-07-21.dcal-d "21" | button@span-day-2026-07-22.dcal-d "22" | button@span-day-2026-07-23.dcal-d "23" | button@span-day-2026-07-24.dcal-d "24" | button@span-day-2026-07-25.dcal-d.is-we "25" | button@span-day-2026-07-26.dcal-d.is-we "26" | button@span-day-2026-07-27.dcal-d "27" | button@span-day-2026-07-28.dcal-d "28" | button@span-day-2026-07-29.dcal-d "29" | button@span-day-2026-07-30.dcal-d "30" | button@span-day-2026-07-31.dcal-d "31" | button@bid-LL.tchip.lv "LL11.5" | button@bid-OL.tchip.lv "OL11.5" | button@bid-OIL.tchip.lv "OIL−1" | button@bid-CCL.tchip.lv "CCL1" | button@bid-FCL.tchip.lv "FCL4" | button@bid-PL.tchip.lv "PL0.5" | button@bid-EL.tchip.lv "EL3" | button@bid-CL.tchip.lv "CL−1" | button@bid-file-CSE.tchip.lv "CSE" | button@bid-file-OD.tchip.lv "OD" | button@bid-more.tchip.bp-more "⋯"
+=== b1.mjs v1 ===
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+# world P browser 26.5 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+  signed in ad
+  signed in ad
+  bidding Open for bidding 14 Jul – 31 Jul +1
+  bidding Open 14 Jul – 31 Jul +1
+  press: NOT DRAWN #drawerLogout
+  SCRIPT ERROR page.waitForSelector: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#luser') to be visible[22m
+
+    at Module.signIn (lib.mjs:72:16)
+    at Module.desk (desk.mjs?1:47:30)
+    at async b1.mjs?t=1797982053039:6:22
+    at async Module.default (b1.mjs?t=1797982053039:5:3)
+    at async Server.<anonymous> (drv.mjs:9:93)
+=== b1.mjs v1 ===
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+# world P browser 26.5 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+  signed in ad
+  signed in ad
+  bidding Open for bidding 14 Jul – 31 Jul +1
+  bidding Open 14 Jul – 31 Jul +1
+  press: NOT DRAWN #drawerLogout
+  SCRIPT ERROR page.waitForSelector: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for locator('#luser') to be visible[22m
+
+    at Module.signIn (lib.mjs:72:16)
+    at Module.desk (desk.mjs?2:47:30)
+    at async b1.mjs?t=1797982121093:6:22
+    at async Module.default (b1.mjs?t=1797982121093:5:3)
+    at async Server.<anonymous> (drv.mjs:9:93)
+=== b1.mjs v1 ===
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+# world P browser 26.5 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+  signed in ad
+  signed in ad
+  bidding Open for bidding 14 Jul – 31 Jul
+  bidding Open 14 Jul – 31 Jul
+  signed in us
+  signed in us
+  Ranger bid LL LL
+  Ranger bid LL LL
+  signed in ad
+  D desk: page=viewsched focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+  D bell: page=viewsched focus=BUTTON#notifyBell.bellbtn "" undo=none redo=none
+      · bell-list "Nothing newShow142149" [782,50,348,103]
+D 
+  signed in ad
+  P desk: page=viewsched focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+D select#bugCat. "Schedule board" | textarea#bugText. "" | button#bugSend.abtn.primary "Send report"
+  P bell: page=viewsched focus=BUTTON#notifyBell.bellbtn "" undo=none redo=none
+      · bell-list "Nothing newShow142149" [8,46,386,104]
+P 
+D button.wk.wk-cal "Jump to a date" | button.wk "Jul 06" | button.wk.on "Jul 13" | button.wk "Jul 20" | button.wk "Jul 27" | button#exportSched.abtn "Export to Excel (CSV)" | button#exportPdf.abtn "Export as PDF (print)" | button.hl-gtab "CAT" | button.hl-gtab "Type" | button.hl-gtab "Quals" | input#searchE. "Search by name or callsign" | span.dow.crewday "Monday" | span.dt.sb-open "Jul 13 · Today" | button.dhbtn "Templates" | button.planselbtn "Live working copy▾" | button.dinfobtn "i" | button.dbeak.locked "Publish day" | select. "— name —AceAnvilBasherBladeBoltCinchCind" | select. "— name —AnvilBasherBoltCinchDrifterEchoF" | select. "— name —AnvilBasherBoltCinchDrifterEchoF" | select. "— name —AnvilBasherBoltCinchDrifterEchoF" | div.ah-note.txed "EP: ENGINE FIRE ON TAKE OFF" | div.ah-note.txed "ORDERS: FLYING ORDERS SECTION 2" | span.ntx.txed "SODB" | span.sub.txed "" | span.t.txed "07:45" | span.t.txed "08:15" | span.ntx.txed "" | span.ntx.txed "MET + NOTAM BRIEF" | span.sub.txed "" | span.t.txed "08:15" | span.t.txed "08:30" | span.ntx.txed "" | span.ntx.txed "FLIGHT SAFETY STAND-DOWN" | span.sub.txed "" | span.t.txed "08:30" | span.t.txed "09:00" | span.ntx.txed "" | span.ntx.txed "WPNS & TACTICS SYNC" | span.sub.txed ""
+P select#bugCat. "Schedule board" | textarea#bugText. "" | button#bugSend.abtn.primary "Send report"
+D cells LL 
+P button.wknav-mbtn.filt-cal "Jump to a date" | button#exportSched.abtn "Export to Excel (CSV)" | button#exportPdf.abtn "Export as PDF (print)" | button.hl-tog "Highlight filters" | button#editSchedMore.abtn.schedule-more "⋯" | input#searchE. "Search by name or callsign" | span.dow.crewday "Monday" | span.dt.sb-open "Jul 13 · Today" | button.dhbtn "Templates" | button.planselbtn "Live working copy▾" | button.dinfobtn "i" | button.dbeak.locked "Publish day" | select. "— name —AceAnvilBasherBladeBoltCinchCind" | select. "— name —AnvilBasherBoltCinchDrifterEchoF" | select. "— name —AnvilBasherBoltCinchDrifterEchoF" | select. "— name —AnvilBasherBoltCinchDrifterEchoF" | div.ah-note.txed "EP: ENGINE FIRE ON TAKE OFF" | div.ah-note.txed "ORDERS: FLYING ORDERS SECTION 2" | span.ntx.txed "SODB" | span.sub.txed "" | span.t.txed "07:45" | span.t.txed "08:15" | span.ntx.txed "" | span.ntx.txed "MET + NOTAM BRIEF" | span.sub.txed "" | span.t.txed "08:15" | span.t.txed "08:30" | span.ntx.txed "" | span.ntx.txed "FLIGHT SAFETY STAND-DOWN" | span.sub.txed "" | span.t.txed "08:30" | span.t.txed "09:00" | span.ntx.txed "" | span.ntx.txed "WPNS & TACTICS SYNC" | span.sub.txed "" | span.t.txed "11:30" | span.t.txed "12:00" | span.ntx.txed "" | span.ntx.txed "STANDARDISATION MEETING" | span.sub.txed ""
+P cells LL 
+=== b2.mjs v1 ===
+  P cell: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=off(Undo) redo=off(Redo)
+      · sheet-scrim "" [0,0,402,874] COVERED-by intab
+      · bid-picker "Ranger20–21 JulAuto-approve✕No manning r" [12,545,378,315]
+  press: NOT DRAWN [data-testid="span-range"]
+  press: NOT DRAWN [data-testid="span-day-2026-07-20"]
+  press: NOT DRAWN [data-testid="span-day-2026-07-21"]
+  P sel: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=off(Undo) redo=off(Redo)
+      · sheet-scrim "" [0,0,402,874] COVERED-by intab
+      · bid-picker "Ranger20–21 JulAuto-approve✕No manning r" [12,545,378,315]
+P button@bid-approve-tick.pp-sw.bp-sw "Auto-approve" | button@bid-cancel.x "✕" | button@decide-approve.dchip.dec "Approve" | button@decide-refuse.dchip.dec "Refuse" | button@decide-shift.dchip.move "⇄Move" | button@bid-clear.dchip.del "Delete" | textarea#bid-remarks@bid-remarks. "Remarks" | input@bid-till. "on" | button.abtn.docbtn "Document" | button@portion-full.pchip.on "Whole day" | button@portion-am.pchip "AM" | button@portion-pm.pchip "PM" | button@scope-all.pchip.on "All 2 days" | button@scope-day.pchip "Mon 20" | button@bid-LL.tchip.lv "LL10.5" | button@bid-OL.tchip.lv "OL10.5" | button@bid-OIL.tchip.lv "OIL−2" | button@bid-CCL.tchip.lv "CCL0" | button@bid-FCL.tchip.lv "FCL3" | button@bid-PL.tchip.lv "PL−0.5" | button@bid-EL.tchip.lv "EL2" | button@bid-CL.tchip.lv "CL−2" | button@bid-file-CSE.tchip.lv "CSE" | button@bid-file-OD.tchip.lv "OD" | button@bid-oil.tchip.lv "Grant OIL" | button@bid-more.tchip.bp-more "⋯"
+  P esc: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=off(Undo) redo=off(Redo)
+  D sel: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=off(Undo) redo=off(Redo)
+      · select-sheet "Ranger20–21 Jul · 2 daysAuto-approve✕No " [440,590,560,296]
+D button@sel-approve-tick.pp-sw.bp-sw "Auto-approve" | button@sel-cancel.x "✕" | button@sel-approve.dchip.dec "Approve" | button@sel-refuse.dchip.dec "Refuse" | button@sel-move.dchip.move "⇄Move" | button@sel-delete.dchip.del "Delete" | textarea#sel-remarks@sel-remarks. "Remarks" | input@sel-till. "on" | button.abtn.docbtn "Document" | button@sel-portion-full.pchip.on "Whole day" | button@sel-portion-am.pchip "AM" | button@sel-portion-pm.pchip "PM" | button@sel-LL.tchip.lv "LL10.5" | button@sel-OL.tchip.lv "OL10.5" | button@sel-OIL.tchip.lv "OIL−2" | button@sel-CCL.tchip.lv "CCL0" | button@sel-FCL.tchip.lv "FCL3" | button@sel-PL.tchip.lv "PL−0.5" | button@sel-EL.tchip.lv "EL2" | button@sel-CL.tchip.lv "CL−2" | button@sel-file-CSE.tchip.lv "CSE" | button@sel-file-OD.tchip.lv "OD" | button@sel-oil.tchip.lv "Grant OIL" | button@sel-more.tchip.bp-more "⋯"
+  D esc: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=off(Undo) redo=off(Redo)
+  P gear: page=leavewar focus=BUTTON@settings-open.lw-gear "" undo=off(Undo) redo=off(Redo)
+      · sheet-scrim "" [0,0,402,874] COVERED-by intab
+      · settings-sheet "SETTINGS✕YearCalendar…Events…Manning＋ Co" [12,144,378,716]
+P button@settings-close.x "✕" | button@settings-days.rtbtn "Calendar…" | button@settings-events.rtbtn "Events…" | button@counter-add.rtbtn "＋ Counter" | button@event-add.rtbtn "＋ Event row" | button@settings-rearrange.rtbtn "Rearrange the grid" | button@roster-reset-order.rtbtn.set-danger "Reset order" | button@gpick-SXO.set-gname "SXO" | button@gdrop-SXO.set-gdel "✕" | button@gpick-IP.set-gname "IP" | button@gdrop-IP.set-gdel "✕" | button@gpick-OPSP.set-gname "OPS P" | button@gdrop-OPSP.set-gdel "✕" | button@gpick-IWSO.set-gname "IWSO" | button@gdrop-IWSO.set-gdel "✕" | button@gpick-OPSW.set-gname "OPS W" | button@gdrop-OPSW.set-gdel "✕" | button@gpick-OCU.set-gname "OCU" | button@gdrop-OCU.set-gdel "✕" | button@gpick-PERS.set-gname "Personnel" | button@gdrop-PERS.set-gdel "✕" | button@gadd-SANS.tchip "+ SANS" | button@gadd-q:mgmt.tchip "+ Management" | button@gadd-q:sched.tchip "+ Scheduler" | button@gadd-q:scDay.tchip "+ SC DAY" | button@gadd-q:scNight.tchip "+ SC NIGHT" | button@gadd-q:daar.tchip "+ DAAR" | button@gadd-q:naar.tchip "+ NAAR" | button@gadd-q:nvg.tchip "+ NVG" | button@gadd-q:imc.tchip "+ IMC" | button@gadd-q:tf.tchip "+ TF" | button@who-wins-toggle.set-disc "▸Who wins when someone fits twofollows t" | button@group-reset.creset "Back to the standard groups"
+  D gear: page=leavewar focus=BUTTON@settings-open.lw-gear "" undo=off(Undo) redo=off(Redo)
+      · sheet-scrim "" [0,0,1440,900]
+      · settings-sheet "SETTINGS✕YearCalendar…Events…Manning＋ Co" [440,207,560,679]
+D button@settings-close.x "✕" | button@settings-days.rtbtn "Calendar…" | button@settings-events.rtbtn "Events…" | button@counter-add.rtbtn "＋ Counter" | button@event-add.rtbtn "＋ Event row" | button@settings-rearrange.rtbtn "Rearrange the grid" | button@roster-reset-order.rtbtn.set-danger "Reset order" | button@gpick-SXO.set-gname "SXO" | button@gdrop-SXO.set-gdel "✕" | button@gpick-IP.set-gname "IP" | button@gdrop-IP.set-gdel "✕" | button@gpick-OPSP.set-gname "OPS P" | button@gdrop-OPSP.set-gdel "✕" | button@gpick-IWSO.set-gname "IWSO" | button@gdrop-IWSO.set-gdel "✕" | button@gpick-OPSW.set-gname "OPS W" | button@gdrop-OPSW.set-gdel "✕" | button@gpick-OCU.set-gname "OCU" | button@gdrop-OCU.set-gdel "✕" | button@gpick-PERS.set-gname "Personnel" | button@gdrop-PERS.set-gdel "✕" | button@gadd-SANS.tchip "+ SANS" | button@gadd-q:mgmt.tchip "+ Management" | button@gadd-q:sched.tchip "+ Scheduler" | button@gadd-q:scDay.tchip "+ SC DAY" | button@gadd-q:scNight.tchip "+ SC NIGHT" | button@gadd-q:daar.tchip "+ DAAR" | button@gadd-q:naar.tchip "+ NAAR" | button@gadd-q:nvg.tchip "+ NVG" | button@gadd-q:imc.tchip "+ IMC" | button@gadd-q:tf.tchip "+ TF" | button@who-wins-toggle.set-disc "▸Who wins when someone fits twofollows t" | button@group-reset.creset "Back to the standard groups"
+  P events: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=off(Undo) redo=off(Redo)
+      · sheet-scrim "" [0,0,402,874] COVERED-by bidsheet-row ev-top
+      · events-sheet "EVENTSJAN - DEC 26✕＋ EventEdit presetsSq" [0,0,402,874]
+P button@events-close.x "✕" | button@events-add.rtbtn "＋ Event" | button@events-presets.evtypes-open "Edit presets" | button@evedit-0-2026-01-01.ev-ctl.ev-pen "Edit PH, Thu 1 Jan" | button@evdel-0-2026-01-01.ev-ctl.ev-x "✕" | button@evedit-0-2026-02-17.ev-ctl.ev-pen "Edit PH, Tue 17 – Wed 18 Feb" | button@evdel-0-2026-02-17.ev-ctl.ev-x "✕" | button@evedit-0-2026-08-09.ev-ctl.ev-pen "Edit PH, Sun 9 Aug" | button@evdel-0-2026-08-09.ev-ctl.ev-x "✕" | button@evedit-0-2026-12-25.ev-ctl.ev-pen "Edit PH, Fri 25 Dec" | button@evdel-0-2026-12-25.ev-ctl.ev-x "✕"
+  D events: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=off(Undo) redo=off(Redo)
+      · sheet-scrim "" [0,0,1440,900]
+      · events-sheet "EVENTSJAN - DEC 26✕＋ EventEdit presetsSq" [160,577,1120,309]
+D button@events-close.x "✕" | button@events-add.rtbtn "＋ Event" | button@events-presets.evtypes-open "Edit presets" | button@evedit-0-2026-01-01.ev-ctl.ev-pen "Edit PH, Thu 1 Jan" | button@evdel-0-2026-01-01.ev-ctl.ev-x "✕" | button@evedit-0-2026-02-17.ev-ctl.ev-pen "Edit PH, Tue 17 – Wed 18 Feb" | button@evdel-0-2026-02-17.ev-ctl.ev-x "✕" | button@evedit-0-2026-08-09.ev-ctl.ev-pen "Edit PH, Sun 9 Aug" | button@evdel-0-2026-08-09.ev-ctl.ev-x "✕" | button@evedit-0-2026-12-25.ev-ctl.ev-pen "Edit PH, Fri 25 Dec" | button@evdel-0-2026-12-25.ev-ctl.ev-x "✕"
+  P evadd: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=off(Undo) redo=off(Redo)
+      · sheet-scrim "" [0,0,402,874] COVERED-by intab
+      · event-sheet "NEW EVENTEdit presets✕PresetsPHOff dayNo" [12,215,378,645]
+P button@event-edit-types.evtypes-open "Edit presets" | button@event-cancel.x "✕" | button@event-quick-0.evchip.off "PH" | button@event-quick-1.evchip.free "Off day" | button@event-quick-2.evchip.nolv "No Leave" | button@event-quick-3.evchip.work "SC" | button@event-other.evchip.other "Other…" | input#ev-name@event-text.evtext "" | input#ev-short@event-short.evtext.evshort "" | button@event-mode-merge.dchip.approve "One merged bar" | button@event-mode-repeat.dchip "Repeat each day" | button@event-title.dcal-title "July 2026›" | button@event-today.wc-today "14" | button@event-prev.dcal-nav "‹" | button@event-next.dcal-nav "›" | button@event-day-2026-07-01.dcal-d "1" | button@event-day-2026-07-02.dcal-d "2" | button@event-day-2026-07-03.dcal-d "3" | button@event-day-2026-07-04.dcal-d.is-we "4" | button@event-day-2026-07-05.dcal-d.is-we "5" | button@event-day-2026-07-06.dcal-d "6" | button@event-day-2026-07-07.dcal-d "7" | button@event-day-2026-07-08.dcal-d "8" | button@event-day-2026-07-09.dcal-d "9" | button@event-day-2026-07-10.dcal-d "10" | button@event-day-2026-07-11.dcal-d.is-we "11" | button@event-day-2026-07-12.dcal-d.is-we "12" | button@event-day-2026-07-13.dcal-d "13" | button@event-day-2026-07-14.dcal-d.is-today "14" | button@event-day-2026-07-15.dcal-d "15" | button@event-day-2026-07-16.dcal-d "16" | button@event-day-2026-07-17.dcal-d "17" | button@event-day-2026-07-18.dcal-d.is-we "18" | button@event-day-2026-07-19.dcal-d.is-we "19" | button@event-day-2026-07-20.dcal-d "20" | button@event-day-2026-07-21.dcal-d "21" | button@event-day-2026-07-22.dcal-d "22" | button@event-day-2026-07-23.dcal-d "23" | button@event-day-2026-07-24.dcal-d "24" | button@event-day-2026-07-25.dcal-d.is-we "25" | button@event-day-2026-07-26.dcal-d.is-we "26" | button@event-day-2026-07-27.dcal-d "27" | button@event-day-2026-07-28.dcal-d "28" | button@event-day-2026-07-29.dcal-d "29" | button@event-day-2026-07-30.dcal-d "30" | button@event-day-2026-07-31.dcal-d "31" | button@event-apply.dchip.save "Save" button@event-edit-types.evtypes-open "Edit presets" | button@event-cancel.x "✕" | button@event-quick-0.evchip.off "PH" | button@event-quick-1.evchip.free "Off day" | button@event-quick-2.evchip.nolv "No Leave" | button@event-quick-3.evchip.work "SC" | button@event-other.evchip.other "Other…" | input#ev-name@event-text.evtext "" | input#ev-short@event-short.evtext.evshort "" | button@event-mode-merge.dchip.approve "One merged bar" | button@event-mode-repeat.dchip "Repeat each day" | button@event-title.dcal-title "July 2026›" | button@event-today.wc-today "14" | button@event-prev.dcal-nav "‹" | button@event-next.dcal-nav "›" | button@event-day-2026-07-01.dcal-d "1" | button@event-day-2026-07-02.dcal-d "2" | button@event-day-2026-07-03.dcal-d "3" | button@event-day-2026-07-04.dcal-d.is-we "4" | button@event-day-2026-07-05.dcal-d.is-we "5" | button@event-day-2026-07-06.dcal-d "6" | button@event-day-2026-07-07.dcal-d "7" | button@event-day-2026-07-08.dcal-d "8" | button@event-day-2026-07-09.dcal-d "9" | button@event-day-2026-07-10.dcal-d "10" | button@event-day-2026-07-11.dcal-d.is-we "11" | button@event-day-2026-07-12.dcal-d.is-we "12" | button@event-day-2026-07-13.dcal-d "13" | button@event-day-2026-07-14.dcal-d.is-today "14" | button@event-day-2026-07-15.dcal-d "15" | button@event-day-2026-07-16.dcal-d "16" | button@event-day-2026-07-17.dcal-d "17" | button@event-day-2026-07-18.dcal-d.is-we "18" | button@event-day-2026-07-19.dcal-d.is-we "19" | button@event-day-2026-07-20.dcal-d "20" | button@event-day-2026-07-21.dcal-d "21" | button@event-day-2026-07-22.dcal-d "22" | button@event-day-2026-07-23.dcal-d "23" | button@event-day-2026-07-24.dcal-d "24" | button@event-day-2026-07-25.dcal-d.is-we "25" | button@event-day-2026-07-26.dcal-d.is-we "26" | button@event-day-2026-07-27.dcal-d "27" | button@event-day-2026-07-28.dcal-d "28" | button@event-day-2026-07-29.dcal-d "29" | button@event-day-2026-07-30.dcal-d "30" | button@event-day-2026-07-31.dcal-d "31" | button@event-apply.dchip.save "Save"
+  D evadd: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=off(Undo) redo=off(Redo)
+      · sheet-scrim "" [0,0,1440,900]
+      · event-sheet "NEW EVENTEdit presets✕PresetsPHOff dayNo" [440,241,560,645]
+D button@event-edit-types.evtypes-open "Edit presets" | button@event-cancel.x "✕" | button@event-quick-0.evchip.off "PH" | button@event-quick-1.evchip.free "Off day" | button@event-quick-2.evchip.nolv "No Leave" | button@event-quick-3.evchip.work "SC" | button@event-other.evchip.other "Other…" | input#ev-name@event-text.evtext "" | input#ev-short@event-short.evtext.evshort "" | button@event-mode-merge.dchip.approve "One merged bar" | button@event-mode-repeat.dchip "Repeat each day" | button@event-title.dcal-title "July 2026›" | button@event-today.wc-today "14" | button@event-prev.dcal-nav "‹" | button@event-next.dcal-nav "›" | button@event-day-2026-07-01.dcal-d "1" | button@event-day-2026-07-02.dcal-d "2" | button@event-day-2026-07-03.dcal-d "3" | button@event-day-2026-07-04.dcal-d.is-we "4" | button@event-day-2026-07-05.dcal-d.is-we "5" | button@event-day-2026-07-06.dcal-d "6" | button@event-day-2026-07-07.dcal-d "7" | button@event-day-2026-07-08.dcal-d "8" | button@event-day-2026-07-09.dcal-d "9" | button@event-day-2026-07-10.dcal-d "10" | button@event-day-2026-07-11.dcal-d.is-we "11" | button@event-day-2026-07-12.dcal-d.is-we "12" | button@event-day-2026-07-13.dcal-d "13" | button@event-day-2026-07-14.dcal-d.is-today "14" | button@event-day-2026-07-15.dcal-d "15" | button@event-day-2026-07-16.dcal-d "16" | button@event-day-2026-07-17.dcal-d "17" | button@event-day-2026-07-18.dcal-d.is-we "18" | button@event-day-2026-07-19.dcal-d.is-we "19" | button@event-day-2026-07-20.dcal-d "20" | button@event-day-2026-07-21.dcal-d "21" | button@event-day-2026-07-22.dcal-d "22" | button@event-day-2026-07-23.dcal-d "23" | button@event-day-2026-07-24.dcal-d "24" | button@event-day-2026-07-25.dcal-d.is-we "25" | button@event-day-2026-07-26.dcal-d.is-we "26" | button@event-day-2026-07-27.dcal-d "27" | button@event-day-2026-07-28.dcal-d "28" | button@event-day-2026-07-29.dcal-d "29" | button@event-day-2026-07-30.dcal-d "30" | button@event-day-2026-07-31.dcal-d "31" | button@event-apply.dchip.save "Save" button@event-edit-types.evtypes-open "Edit presets" | button@event-cancel.x "✕" | button@event-quick-0.evchip.off "PH" | button@event-quick-1.evchip.free "Off day" | button@event-quick-2.evchip.nolv "No Leave" | button@event-quick-3.evchip.work "SC" | button@event-other.evchip.other "Other…" | input#ev-name@event-text.evtext "" | input#ev-short@event-short.evtext.evshort "" | button@event-mode-merge.dchip.approve "One merged bar" | button@event-mode-repeat.dchip "Repeat each day" | button@event-title.dcal-title "July 2026›" | button@event-today.wc-today "14" | button@event-prev.dcal-nav "‹" | button@event-next.dcal-nav "›" | button@event-day-2026-07-01.dcal-d "1" | button@event-day-2026-07-02.dcal-d "2" | button@event-day-2026-07-03.dcal-d "3" | button@event-day-2026-07-04.dcal-d.is-we "4" | button@event-day-2026-07-05.dcal-d.is-we "5" | button@event-day-2026-07-06.dcal-d "6" | button@event-day-2026-07-07.dcal-d "7" | button@event-day-2026-07-08.dcal-d "8" | button@event-day-2026-07-09.dcal-d "9" | button@event-day-2026-07-10.dcal-d "10" | button@event-day-2026-07-11.dcal-d.is-we "11" | button@event-day-2026-07-12.dcal-d.is-we "12" | button@event-day-2026-07-13.dcal-d "13" | button@event-day-2026-07-14.dcal-d.is-today "14" | button@event-day-2026-07-15.dcal-d "15" | button@event-day-2026-07-16.dcal-d "16" | button@event-day-2026-07-17.dcal-d "17" | button@event-day-2026-07-18.dcal-d.is-we "18" | button@event-day-2026-07-19.dcal-d.is-we "19" | button@event-day-2026-07-20.dcal-d "20" | button@event-day-2026-07-21.dcal-d "21" | button@event-day-2026-07-22.dcal-d "22" | button@event-day-2026-07-23.dcal-d "23" | button@event-day-2026-07-24.dcal-d "24" | button@event-day-2026-07-25.dcal-d.is-we "25" | button@event-day-2026-07-26.dcal-d.is-we "26" | button@event-day-2026-07-27.dcal-d "27" | button@event-day-2026-07-28.dcal-d "28" | button@event-day-2026-07-29.dcal-d "29" | button@event-day-2026-07-30.dcal-d "30" | button@event-day-2026-07-31.dcal-d "31" | button@event-apply.dchip.save "Save"
+=== e09a.mjs v1 ===
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+# world P browser 26.5 app clock Tue Jul 14 2026 09:00:01 GMT+0800  
+  signed in ad
+  signed in ad
+  bidding Open for bidding 14 Jul – 31 Jul
+  bidding Open 14 Jul – 31 Jul
+  signed in us
+  signed in us
+  Ranger bid LL LL
+  Ranger bid LL LL
+  signed in ad
+  signed in ad
+  D 1 typed: page=leavewar focus=TEXTAREA#sel-remarks@sel-remarks. "Family" undo=off(Undo) redo=off(Redo)
+      · select-sheet "Ranger20–21 Jul · 2 daysAuto-approve✕No " [440,590,560,296]
+  D saved after typing (not left): NO CHANGE
+  D 1 on Edit Schedule: page=editsched focus=A.on "Edit Schedule" undo=off(Undo) redo=off(Redo)
+  D saved after leaving the page: NO CHANGE
+  P 1 typed: page=leavewar focus=TEXTAREA#bid-remarks@bid-remarks. "Family" undo=off(Undo) redo=off(Redo)
+      · sheet-scrim "" [0,0,402,874] COVERED-by intab
+      · bid-picker "Ranger20–21 JulAuto-approve✕No manning r" [12,545,378,315]
+  P saved after typing (not left): NO CHANGE
+  press: NOT DRAWN #drawerNav a[data-page="editsched"]
+  goTo editsched but page is leavewar
+  P 1 on Edit Schedule: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — a leave request’s remarks or documents) redo=off(Redo)
+  P saved after leaving the page: 
+       ~ raptor:leavewar/u142@rec:y2026:rmrjy2omx14ffo {"id":"rmrjy2omx14ffo","kind":"request","code":"LL","state":"pending","placedBy":"bane","placedAt":1783990822713,"ord":1024,"remarks":"Family","pid":"bane","date":"2026-07-20"}
+       ~ raptor:leavewar/u142@rec:y2026:rmrjy2omy2au04 {"id":"rmrjy2omy2au04","kind":"request","code":"LL","state":"pending","placedBy":"bane","placedAt":1783990822714,"ord":1024,"remarks":"Family","pid":"bane","date":"2026-07-21"}
+       + raptor:changes/cmrjy2vlrhhqsqc-0 {"type":"lw.reqmeta","seqs":[0],"actorId":"acad","at":"2026-07-14T01:00:31.743Z","items":[{"table":"LeaveBid","key":"leavewar/u142@rec:y2026:rmrjy2omx14ffo","op":"put"},{"table":"LeaveBid","key":"leavewar/u142@rec:y2026:rmrjy2omy2au04","op":"put"}]}
+  press: NOT DRAWN #page-editsched .sb-open
+  P 1 board: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — a leave request’s remarks or documents) redo=off(Redo)
+  P 1 keys on Done: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — a leave request’s remarks or documents) redo=off(Redo)
+  press: NOT DRAWN #sbDone
+P board drawn after one press: false
+  P 1 after: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — a leave request’s remarks or documents) redo=off(Redo)
+  press: NOT DRAWN #page-editsched .sb-open
+P + Block null null
+  D 1 board: page=editsched focus=BODY.sb-lock sb-board-up "142TALONEdit ScheduleVie" undo=off(Undo) redo=off(Redo)
+  D 1 keys on Done: page=editsched focus=BUTTON#sbDone.abtn primary "" undo=off(Undo) redo=off(Redo)
+D button#sbCal.abtn.sb-calbtn "Calendar" | button#sbTpl.abtn.sb-daybtn "Templates" | button#sbSortAll.abtn "Sort all" | button#sbUndo.abtn.hbtn "↶ Undo" | button#sbRedo.abtn.hbtn "↷ Redo" | button#sbHist.abtn "History" | button#sbSync.fastsync "Sync · slow" | button#sbBell.bellbtn "Notifications" | button#sbInsights.abtn.sb-insights "Insights" | button#sbDone.abtn.primary "✓ Done" | button.hl-gtab "CAT" | button.hl-gtab "Type" | button.hl-gtab "Quals" | button.planselbtn "Live working copy▾" | button.dinfobtn "i" | button.dbeak.locked "Publish day" | button.mbtn.add "+ Note" | button.mbtn.del "✕" | button.mbtn.del "✕" | button.mbtn "Auto sort" | button.mbtn.add "+ Item" | button.mbtn "CX" | button.mbtn.nfo "ⓘ" | button.mbtn.red "■" | button.mbtn.del "✕" | button.mbtn "CX" | button.mbtn.nfo "ⓘ" | button.mbtn.red "■" | button.mbtn.del "✕" | button.mbtn "CX" | button.mbtn.nfo "ⓘ" | button.mbtn.red "■"
+D board drawn after one press: false
+  D 1 after: page=editsched focus=SPAN.dt sb-open "Jul 13 · Today" undo=off(Undo) redo=off(Redo)
+D + Block [data-w5="m8"] {"x":1021.6796875,"y":2179.875,"w":49.390625,"h":17.5,"l":996.984375,"t":2171.125,"hit":false,"over":"offscreen"}
+  (scrolled to [data-w5="m8"] hit true mbtn add )
+  D 2 menu: page=editsched focus=BODY.sb-lock sb-board-up "142TALONEdit ScheduleVie" undo=on(Undo — a change to the schedule) redo=off(Redo)
+D menu drawn: ["mark menu \"142TALON\""]
+=== e09b.mjs v1 ===
+=== e09p.mjs v1 ===
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+  signed in ad
+# world P browser 26.5 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+  signed in ad
+  bidding Open for bidding 14 Jul – 31 Jul
+  signed in us
+  bidding Open 14 Jul – 31 Jul
+  signed in us
+  Ranger bid LL LL
+  signed in ad
+  Ranger bid LL LL
+  signed in ad
+1 board still drawn after ONE Escape: false
+  (scrolled to #schedBoard [data-dwadd] hit true mbtn add )
+2 on top: [".topbar editing has-undo \"142TALONEdit ScheduleView-only SchedInputsQualsLog\"",".bidsheet nonmodal \"Ranger20–21 Jul · 2 daysAuto-approve✕No manning ro\"","weekPrev.week-nav prev \"‹\"","weekNext.week-nav next \"›\"","schedBoard.schedboard \" CalendarMonday Jul 13 · scheduler board142‹ Previ\"",".wavemenu \"Add a duty blockStandard3 rolesSC Shift4 roles · S\""]
+  2 menu: page=editsched focus=BUTTON.mbtn add "" undo=off(Undo) redo=off(Redo)
+  1 first tap on the menu button: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — a leave request’s remarks or documents) redo=off(Redo)
+  saved: 
+       ~ raptor:leavewar/u142@rec:y2026:rmrjy2o822ns20 {"id":"rmrjy2o822ns20","kind":"request","code":"LL","state":"pending","placedBy":"bane","placedAt":1783990822178,"ord":1024,"remarks":"Family","pid":"bane","date":"2026-07-21"}
+       ~ raptor:leavewar/u142@rec:y2026:rmrjy2o811pjap {"id":"rmrjy2o811pjap","kind":"request","code":"LL","state":"pending","placedBy":"bane","placedAt":1783990822177,"ord":1024,"remarks":"Family","pid":"bane","date":"2026-07-20"}
+       + raptor:changes/cmrjy2v8tiwa1zc-0 {"type":"lw.reqmeta","seqs":[0],"actorId":"acad","at":"2026-07-14T01:00:31.277Z","items":[{"table":"LeaveBid","key":"leavewar/u142@rec:y2026:rmrjy2o811pjap","op":"put"},{"table":"LeaveBid","key":"leavewar/u142@rec:y2026:rmrjy2o822ns20","op":"put"}]}
+  1 Edit Schedule: page=editsched focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — a leave request’s remarks or documents) redo=off(Redo)
+2 after the hold: board true on top [".topbar editing has-undo \"142TALONEdit ScheduleView-only SchedInputsQualsLog\"",".bidsheet nonmodal \"Ranger20–21 Jul · 2 daysAuto-approve✕No manning ro\"","weekPrev.week-nav prev \"‹\"","weekNext.week-nav next \"›\"","schedBoard.schedboard \" CalendarMonday Jul 13 · scheduler board142‹ Previ\""]
+2 after one more Escape: board false
+  saved before going back: NO CHANGE
+1 board drawn after one tap on Done false
+  (scrolled to #schedBoard [data-dwadd] hit true mbtn add )
+  3 back: page=leavewar focus=A.on "Leave War" undo=off(Undo) redo=off(Redo)
+      · select-sheet "Ranger20–21 Jul · 2 daysAuto-approve✕No " [440,590,560,296]
+box holds Family
+2 board after a tap off the menu true
+  saved by the tap off: NO CHANGE
+  3 after Escape: page=leavewar focus=A.on "Leave War" undo=on(Undo — a leave request’s remarks or documents) redo=off(Redo)
+  saved: Family: 
+       ~ raptor:leavewar/u142@rec:y2026:rmrjy2mpl1ti8y {"id":"rmrjy2mpl1ti8y","kind":"request","code":"LL","state":"pending","placedBy":"bane","placedAt":1783990820217,"ord":1024,"remarks":"Family","pid":"bane","date":"2026-07-20"}
+       ~ raptor:leavewar/u142@rec:y2026:rmrjy2mpl2ki7e {"id":"rmrjy2mpl2ki7e","kind":"request","code":"LL","state":"pending","placedBy":"bane","placedAt":1783990820217,"ord":1024,"remarks":"Family","pid":"bane","date":"2026-07-21"}
+       + raptor:changes/cmrjy35q8r5o1v8-0 {"type":"lw.reqmeta","seqs":[0],"actorId":"acad","at":"2026-07-14T01:00:44.864Z","items":[{"table":"LeaveBid","key":"leavewar/u142@rec:y2026:rmrjy2mpl1ti8y","op":"put"},{"table":"LeaveBid","key":"leavewar/u142@rec:y2026:rmrjy2mpl2ki7e","op":"put"}]}
+2 board after Done false
+  4 PH saved: page=leavewar focus=DIV@win-oilday.floatwin oildaywin front "⠿OIL — Wed 22 JulPublic " undo=on(Undo — the event “PH” on 22 Jul) redo=off(Redo)
+      · sheet-scrim "" [0,0,1440,900]
+      · events-sheet "EVENTSJAN - DEC 26✕＋ EventEdit presetsSq" [160,535,1120,351]
+      · win-oilday* "⠿OIL — Wed 22 JulPublic holiday✕Wed 22 J" [984,96,440,306]
+  3 back: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — a leave request’s remarks or documents) redo=off(Redo)
+undo now on(Undo — a leave request’s remarks or documents) redo=off(Redo)
+  goTo help but page is leavewar
+  4 on Help: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — the event “PH” on 22 Jul) redo=off(Redo)
+      · win-oilday* "⠿OIL — Wed 22 JulPublic holiday✕Wed 22 J" [984,96,440,306]
+  4 on Inputs: page=inputs focus=A.on "Inputs" undo=on(Undo — the event “PH” on 22 Jul) redo=off(Redo)
+      · win-oilday* "⠿OIL — Wed 22 JulPublic holiday✕Wed 22 J" [984,96,440,306]
+  4 PH saved: page=leavewar focus=DIV@win-oilday.floatwin oildaywin front "⠿OIL — Wed 22 JulPublic " undo=on(Undo — the event “PH” on 22 Jul) redo=off(Redo)
+      · sheet-scrim "" [0,0,402,874] COVERED-by bidsheet-row ev-top
+      · events-sheet "EVENTSJAN - DEC 26✕＋ EventEdit presetsSq" [0,0,402,874]
+      · win-oilday* "⠿OIL — Wed 22 JulPublic holiday✕Wed 22 J" [12,268,378,338]
+burger reachable? {"x":30,"y":24,"w":32,"h":30,"l":14,"t":9,"hit":false,"over":"who"}
+["button.itx \"✕\"","button.itx \"✕\"","button.itx \"✕\"","button.itx \"✕\""]
+  4 filed: page=inputs focus=DIV.ib-day "" undo=on(Undo — Saber’s Meeting) redo=off(Redo)
+      · win-oilday* "⠿OIL — Wed 22 JulPublic holiday✕Wed 22 J" [984,96,440,306]
+  4 return: page=leavewar focus=A.on "Leave War" undo=on(Undo — Saber’s Meeting) redo=off(Redo)
+      · win-oilday* "⠿OIL — Wed 22 JulPublic holiday✕Wed 22 J" [984,96,440,306]
+  4 esc1: page=leavewar focus=A.on "Leave War" undo=on(Undo — Saber’s Meeting) redo=off(Redo)
+  4 esc2: page=leavewar focus=A.on "Leave War" undo=on(Undo — Saber’s Meeting) redo=off(Redo)
+  saved through step 4: 
+       + raptor:inputs/imrjy3e172tkqki {"people":[{"p":"stiff","by":"stiff","at":1783990855627}],"type":"Meeting","allday":false,"s":360,"e":1080,"date":"Jul 8","yr":2026,"remarks":"Filed while away","mod":"2026-07-14","iid":"imrjy3e172tkqki","by":"stiff","modBy":"stiff","at":1783990855627,"modAt":1783990855627,"ord":-2048}
+       + raptor:settings/elog:mrjy2nwbwaup.000001 {"t":1783990855660,"who":"Saber","pid":"stiff","di":null,"date":"2026-07-08","key":"","lbl":"Saber · Meeting added · 8 Jul","from":"","to":"","iid":"imrjy3e172tkqki","itype":"Meeting","sect":"abs","sub":"stiff","u":"u142","lineId":"mrjy2nwbwaup.000001","step":"mrjy2nwbwaup.s2"}
+       + raptor:changes/cmrjy35q8r5o1v8-2 {"type":"inputs.batch","seqs":[2],"actorId":"acad","at":"2026-07-14T01:00:55.660Z","items":[{"table":"Input","key":"inputs/imrjy3e172tkqki","op":"put"},{"table":"EditLog","key":"settings/elog:mrjy2nwbwaup.000001","op":"put"}]}
+=== e09c.mjs v1 ===
+=== e09q.mjs v1 ===
+  4 Events closed by its own cross: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — the event “PH” on 22 Jul) redo=off(Redo)
+      · win-oilday* "⠿OIL — Wed 22 JulPublic holiday✕Wed 22 J" [12,268,378,338]
+  4 Help: page=help focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+      · win-oilday* "⠿OIL — Wed 22 JulPublic holiday✕Wed 22 J" [12,268,378,338]
+  4b both up: page=leavewar focus=DIV@win-oilday.floatwin oildaywin front "⠿OIL — Wed 8 JulPublic h" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+      · sheet-scrim "" [0,0,1440,900]
+      · events-sheet "EVENTSJAN - DEC 26✕＋ EventEdit presetsSq" [160,493,1120,393]
+      · win-oilday* "⠿OIL — Wed 8 JulPublic holiday✕Wed 8 Jul" [984,96,440,244]
+  4 Inputs: page=inputs focus=BODY.in-cal "142TALONEdit ScheduleVie" undo=on(Undo — the event “PH” on 22 Jul) redo=off(Redo)
+      · win-oilday* "⠿OIL — Wed 22 JulPublic holiday✕Wed 22 J" [12,268,378,338]
+day square reachable {"x":146,"y":402,"w":54,"h":132,"l":119,"t":336,"hit":false,"over":"win-body"}
+4b keys reached the page links? null
+  4b after Shift+Tab: page=leavewar focus=BUTTON@evedit-0-2026-02-17.ev-ctl ev-pen "" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+      · sheet-scrim "" [0,0,1440,900]
+      · events-sheet "EVENTSJAN - DEC 26✕＋ EventEdit presetsSq" [160,493,1120,393]
+      · win-oilday* "⠿OIL — Wed 8 JulPublic holiday✕Wed 8 Jul" [984,96,440,244]
+  4b esc1: page=leavewar focus=BUTTON@evedit-0-2026-02-17.ev-ctl ev-pen "" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+      · sheet-scrim "" [0,0,1440,900]
+      · events-sheet "EVENTSJAN - DEC 26✕＋ EventEdit presetsSq" [160,493,1120,393]
+  4b esc2: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+  4 return: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — the event “PH” on 22 Jul) redo=off(Redo)
+      · win-oilday* "⠿OIL — Wed 22 JulPublic holiday✕Wed 22 J" [12,268,378,338]
+  4 OIL closed: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — the event “PH” on 22 Jul) redo=off(Redo)
+  5 Calendar: page=leavewar focus=DIV@win-days.floatwin dayswin front "⠿Calendaradmins only✕Mon" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹June " [544,96,880,602]
+  (scrolled to [data-testid="legend-open"] hit false days-tab )
+  5 Legend over it: page=leavewar focus=BUTTON@days-tab-holidays.days-tab lit "" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+      · win-days* "⠿Calendaradmins only✕MonthHolidaysHolida" [544,96,880,489]
+  5 Calendar: page=leavewar focus=DIV@win-days.floatwin dayswin front "⠿Calendaradmins only✕Mon" undo=on(Undo — the event “PH” on 22 Jul) redo=off(Redo)
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹July " [6,54,390,814]
+legend {"x":351.1484375,"y":172.296875,"w":51.703125,"h":23,"l":325.296875,"t":160.796875,"hit":false,"over":"win-body"} burger {"x":30,"y":24,"w":32,"h":30,"l":14,"t":9,"hit":true,"over":"SPAN"}
+  5 Help: page=help focus=A.on "Help" undo=none redo=none
+      · win-days* "⠿Calendaradmins only✕MonthHolidaysHolida" [544,96,880,489]
+  5 Legend: page=leavewar focus=BUTTON@days-tab-holidays.days-tab lit "" undo=on(Undo — the event “PH” on 22 Jul) redo=off(Redo)
+      · win-days* "⠿Calendaradmins only✕MonthHolidaysHolida" [6,54,390,814]
+  5 squadron list: page=help focus=BUTTON#sqnMenuBtn.sqm-btn on "" undo=none redo=none
+      · sqnMenu "Schedules142Your squadron149Full access" [20,69,268,110]
+      · win-days* "⠿Calendaradmins only✕MonthHolidaysHolida" [544,96,880,489]
+  5 burger: page=leavewar focus=BUTTON#burger.burger "" undo=on(Undo — the event “PH” on 22 Jul) redo=off(Redo)
+      · drawer "142TALON142 · Your squadronMenuEdit Sche" [0,0,402,874]
+      · win-days* "⠿Calendaradmins only✕MonthHolidaysHolida" [6,54,390,814] COVERED-by A
+["button.itx \"✕\"","button.itx \"✕\"","button.itx \"✕\"","button.itx \"✕\"","button.itx \"✕\"","button.itx \"✕\""]
+  5 back: page=leavewar focus=A.on "Leave War" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+      · win-days* "⠿Calendaradmins only✕MonthHolidaysHolida" [544,96,880,489]
+  5 esc1: page=leavewar focus=A.on "Leave War" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+  5 esc2: page=leavewar focus=A.on "Leave War" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+  saved through step 5: NO CHANGE
+input#lgSearch. "Search the rules" | button#lgFilterBtn.abtn "Filter" | button#lgEdit.abtn "Edit" | button.lgval.lgdoor "14 days before the week starts ›" | button.lgval.lgdoor "the Wednesday two weeks before ›" | button.lgval.lgdoor "On ›"
+=== e09d.mjs v1 ===
+=== e09r.mjs v1 ===
+  5 Help, Calendar left up: page=help focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+      · win-days* "⠿Calendaradmins only✕MonthHolidaysHolida" [6,54,390,814]
+  5 squadron list: page=help focus=BUTTON#sqnMenuBtn.sqm-btn on "" undo=none redo=none
+      · sqnMenu "Schedules142Your squadron149Full access" [0,49,402,121]
+      · win-days* "⠿Calendaradmins only✕MonthHolidaysHolida" [6,54,390,814] COVERED-by sb-moreitem sqm-row
+  5 list shut: page=help focus=BUTTON#sqnMenuBtn.sqm-btn "" undo=none redo=none
+      · win-days* "⠿Calendaradmins only✕MonthHolidaysHolida" [6,54,390,814]
+  5 Calendar moved: page=leavewar focus=DIV@win-days.floatwin dayswin front "⠿Calendaradmins only✕Mon" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹June " [44,296,880,596]
+  5 Legend: page=leavewar focus=BUTTON@legend-open.fchip legkey "" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+      · legend "What the grid is telling youThe colour: " [1120,184,312,663]
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹June " [44,296,880,596] COVERED-by umscrim
+legend {"x":1276,"y":515,"w":312,"h":663,"l":1120,"t":183.5,"hit":true,"over":"leg-t"} cal {"x":484,"y":594,"w":880,"h":596,"l":44,"t":296,"hit":false,"over":"umscrim"}
+overlap point 1140 316 meets legend < leg-row
+  goTo help but page is leavewar
+  5 Help: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹June " [44,296,880,596]
+  5 squadron list shut: page=leavewar focus=BUTTON#sqnMenuBtn.sqm-btn "" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹June " [44,296,880,596]
+  5 back: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — the event “PH” on 22 Jul) redo=off(Redo)
+      · win-days* "⠿Calendaradmins only✕MonthHolidaysHolida" [6,54,390,814]
+its cross {"x":367,"y":83,"w":44,"h":44,"l":345,"t":61,"hit":true,"over":"win-x"}
+  5 closed: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — the event “PH” on 22 Jul) redo=off(Redo)
+  5 Legend alone: page=leavewar focus=BUTTON@legend-open.fchip legkey "" undo=on(Undo — the event “PH” on 22 Jul) redo=off(Redo)
+      · legend "What the grid is telling youThe colour: " [82,192,312,645]
+[]
+  5 burger with the Legend up: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — the event “PH” on 22 Jul) redo=off(Redo)
+  5 back: page=leavewar focus=A.on "Leave War" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹June " [44,296,880,596]
+  5 esc1: page=leavewar focus=A.on "Leave War" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+  5 esc2: page=leavewar focus=A.on "Leave War" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+6 {"exp":"true","rangeOpen":false}
+6 filter {"exp":"true","rangeOpen":false}
+6 board after one tap on Done false
+6 board still drawn (after Logic) false
+6 filter on return {"exp":"false","rangeOpen":false}
+6 {"rangeOpen":true}
+6 range {"rangeOpen":true}
+6 board after one tap on Done (Inputs) false
+  saved through 5 and 6: NO CHANGE
+errors []
+6 board still drawn (after Inputs) false
+6 range on return {"rangeOpen":false}
+  saved through 5 and 6: NO CHANGE
+errors []
+=== e09e.mjs v1 ===
+  5 up: page=leavewar focus=BUTTON@legend-open.fchip legkey "" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+      · legend "What the grid is telling youThe colour: " [1120,184,312,663]
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹June " [44,296,880,596] COVERED-by umscrim
+point 1200,500 meets legend < leg-t
+  5 esc1, never left: page=leavewar focus=BUTTON@legend-open.fchip legkey "" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹June " [44,296,880,596]
+  5 esc2, never left: page=leavewar focus=BUTTON@legend-open.fchip legkey "" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+  5 keys at Help: page=leavewar focus=A. "Help" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+      · legend "What the grid is telling youThe colour: " [1120,184,312,663]
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹June " [44,296,880,596] COVERED-by umscrim
+  5 Help, left by the keys: page=help focus=A.on "Help" undo=none redo=none
+      · legend "What the grid is telling youThe colour: " [1120,241,312,663] COVERED-by page on
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹June " [44,296,880,596]
+  5 squadron list: page=help focus=BUTTON#sqnMenuBtn.sqm-btn on "" undo=none redo=none
+      · sqnMenu "Schedules142Your squadron149Full access" [20,69,268,110]
+      · legend "What the grid is telling youThe colour: " [1120,241,312,663] COVERED-by page on
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹June " [44,296,880,596]
+  5 list shut: page=help focus=BUTTON#sqnMenuBtn.sqm-btn "" undo=none redo=none
+      · legend "What the grid is telling youThe colour: " [1120,241,312,663] COVERED-by page on
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹June " [44,296,880,596]
+  5 back: page=leavewar focus=A.on "Leave War" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+      · legend "What the grid is telling youThe colour: " [1120,184,312,663]
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹June " [44,296,880,596] COVERED-by umscrim
+point 1200,500 meets legend < leg-t
+  5 esc1: page=leavewar focus=A.on "Leave War" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹June " [44,296,880,596]
+  5 esc2: page=leavewar focus=A.on "Leave War" undo=on(Undo — the event “PH” on 8 Jul) redo=off(Redo)
+  saved: NO CHANGE
+=== g0.mjs v1 ===
+=== g0.mjs v1 ===
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+# world P browser 26.5 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+  signed in ad
+  signed in ad
+  bidding Open for bidding 14 Jul – 31 Jul
+  bidding Open 14 Jul – 31 Jul
+  signed in ad2
+  signed in ad2
+  signed in ad9
+  signed in ad9
+  signed in ad
+  bell [{"id":"bell-line-nmrjy2wlk3opc","un":true,"t":"142149149Public holidayThu 23 Jul1 input needs an OIL answer · Kestrelnow"},{"id":"bell-line-nmrjy2n2m6t5h","un":true,"t":"142149142AppointmentWed 22 JulYou were added · Hunternow"},{"id":"bell-line-nmrjy2ktv4khw","un":true,"t":"142149142TrainingTue 21 JulYou were added · Hunternow"},{"id":"bell-line-nmrjy2ime2m43","un":true,"t":"142149142MeetingMon 20 JulYou were added · Hunternow"}]
+  bell: page=viewsched focus=BUTTON#notifyBell.bellbtn on "" undo=none redo=none
+      · bell-list "142149149Public holidayThu 23 Jul1 input" [782,50,348,259]
+  signed in ad
+select#activeSel. "smrjy331la6iwv3" | select#courseSel. "cmrjy331c22w9mb" | button#courseMenuBtn.sm.icon "Edit courses — add, rename, reorder or d" | select#sylSel. "sb2026" | button#sylMenuBtn.sm.icon "Edit the syllabus — chart layout, duplic" | button#detailsBtn.sm.icon "Show each event's title, type, crew & pr" | button#showAllBtn.sm "Show All" | button#legendBtn@trk-legend-open.sm "Legend" | button#fileMenuBtn.sm "File ▾" | input#hSearch. "Find event" | button#hSearchClear.sm "✕" | button#flexBtn@trk-flex-open.sm.icon "Flex settings" | button#barHideBtn.sm.icon "Hide this bar to make more room for the " | button#fzOut. "−" | button#fzIn. "+" | button#fzReset.sm "reset" | button#ordCrew.sm "Reorder" | button#addStu.sm "+ Add" | button.ren.trbtn "Rename this student" | button.x.trbtn "Remove this student" | button.ren.trbtn "Rename this student" | button.x.trbtn "Remove this student" | button.branch.notyet "CFT-01" | button.branch.notyet "IAT-01" | button.branch.notyet "TR(S)-1" | button.branch.notyet "TR-1(P)" | button.chip.evchip "ST-01" | button.chip.evchip "ST-02" | button#lastSyll.datebox.is-empty "Pick a date▾" | button#lastCurr.datebox.is-empty "Pick a date▾" | button#courseStart.datebox.is-empty "Pick a date▾" | button#downDays.datebox "—›" | input#epwIn. "2" | button#targetIn.datebox.is-empty "Pick a date▾" | button#targetIn2.datebox.is-empty "Pick a date▾" | button#failTitle.failTitle.trbtn "Failures" | button#setLullBtn.sm "+ Set lull period" | button#copyLullBtn.sm "Copy to…" | button#szOut. "−" | button#szIn. "+" | button#szReset.sm "reset"
+  bell [{"id":"bell-line-nmrjy304a36fn","un":true,"t":"142149149Public holidayThu 23 Jul1 input needs an OIL answer · Kestrelnow"},{"id":"bell-line-nmrjy2p5t6r1e","un":true,"t":"142149142AppointmentWed 22 JulYou were added · Hunternow"},{"id":"bell-line-nmrjy2mwp4013","un":true,"t":"142149142TrainingTue 21 JulYou were added · Hunternow"},{"id":"bell-line-nmrjy2knb2p0j","un":true,"t":"142149142MeetingMon 20 JulYou were added · Hunternow"}]
+["dbeak locked:Publish day:Sign off CUR CK, SKED CK, PLANNED BY, APPROVED BY before publishing Monday","dbeak locked:Publish day:Sign off CUR CK, SKED CK, PLANNED BY, APPROVED BY before publishing Tuesday","dbeak locked:Publish day:Sign off CUR CK, SKED CK, PLANNED BY, APPROVED BY before publishing Wednesday","dbeak locked:Publish day:Sign off CUR CK, SKED CK, PLANNED BY, APPROVED BY before publishing Thursday","dbeak locked:Publish day:Sign off CUR CK, SKED CK, PLANNED BY, APPROVED BY before publishing Friday","dbeak locked:Publish day:Sign off CUR CK, SKED CK, PLANNED BY, APPROVED BY before publishing Saturday","dbeak locked:Publish day:Sign off CUR CK, SKED CK, PLANNED BY, APPROVED BY before publishing Sunday"]
+  bell: page=viewsched focus=BUTTON#notifyBell.bellbtn on "" undo=none redo=none
+      · bell-list "142149149Public holidayThu 23 Jul1 input" [8,46,386,260]
+  man: page=leavewar focus=DIV@person-window.bidsheet nonmodal "Ranger✕BalancesLVE5 take" undo=off(Undo) redo=off(Redo)
+      · person-window "Ranger✕BalancesLVE5 takenOfficial balPen" [852,130,560,700]
+button#sqnMenuBtn.sqm-btn "142TALON" | a. "Edit Schedule" | a. "View-only Sched" | a. "Inputs" | a. "Quals" | a. "Logic" | a.on "Leave War" | a. "Tracker" | a. "Help" | a. "Admin" | button#undoBtn.abtn.hbtn "↶ Undo" | button#redoBtn.abtn.hbtn "↷ Redo" | button#fastSync.fastsync "Sync · slow" | button#notifyBell.bellbtn.on "Notifications" | button#insightBtn.abtn "Insights" | button#logout.abtn.ghost "Logout" | button#roleBadge.abtn.rolechip "Saber · Admin" | button@lw-tab-grid.intab "Grid" | button@lw-tab-approvals.intab "Approvals13" | button@lw-tab-balances.intab "Balances" | button@oil-tracker.intab "OIL" | select@war-picker.wk.on "y2026" | button@my-leave.myleave "My leaveLVE 17.5 · OIL 0 · 0 pending›" | button@settings-open.lw-gear "Settings"
+select#activeSel. "smrjy37i0es0rim" | select#courseSel. "cmrjy37hrdnfmv1" | button#courseMenuBtn.sm.icon "Edit courses — add, rename, reorder or d" | select#sylSel. "sb2026" | button#sylMenuBtn.sm.icon "Edit the syllabus — chart layout, duplic" | button#detailsBtn.sm.icon "Show each event's title, type, crew & pr" | button#legendBtn@trk-legend-open.sm "Legend" | button#fileMenuBtn.sm "File ▾" | button#hSearchBtn.sm "Find an event" | button#flexBtn@trk-flex-open.sm.icon "Flex settings" | button#barHideBtn.sm.icon "Hide this bar to make more room for the " | button.active "Flow chart" | button. "Info" | button#showAllTab. "Show All" | button#fzOut. "−" | button#fzIn. "+" | button#fzReset.sm "reset"
+["dbeak locked:Publish day:Sign off CUR CK, SKED CK, PLANNED BY, APPROVED BY before publishing Monday","dbeak locked:Publish day:Sign off CUR CK, SKED CK, PLANNED BY, APPROVED BY before publishing Tuesday","dbeak locked:Publish day:Sign off CUR CK, SKED CK, PLANNED BY, APPROVED BY before publishing Wednesday","dbeak locked:Publish day:Sign off CUR CK, SKED CK, PLANNED BY, APPROVED BY before publishing Thursday","dbeak locked:Publish day:Sign off CUR CK, SKED CK, PLANNED BY, APPROVED BY before publishing Friday","dbeak locked:Publish day:Sign off CUR CK, SKED CK, PLANNED BY, APPROVED BY before publishing Saturday","dbeak locked:Publish day:Sign off CUR CK, SKED CK, PLANNED BY, APPROVED BY before publishing Sunday"]
+  (scrolled to [data-testid="person-bane"] hit true nm )
+  man: page=leavewar focus=DIV@person-window.bidsheet nonmodal "Ranger✕BalancesLVE5 take" undo=off(Undo) redo=off(Redo)
+      · person-window "Ranger✕BalancesLVE5 takenOfficial balPen" [10,70,382,733]
+button#burger.burger "Menu" | button#sqnMenuBtn.sqm-btn "142TALON" | button#undoBtn.abtn.hbtn "↶ Undo" | button#redoBtn.abtn.hbtn "↷ Redo" | button#fastSync.fastsync "Sync · slow" | button#notifyBell.bellbtn.on "Notifications" | button@lw-tab-grid.intab "Grid" | button@lw-tab-approvals.intab "Approvals13" | button@lw-tab-balances.intab "Balances" | button@oil-tracker.intab "OIL" | button@settings-open.lw-gear "Settings"
+=== g501.mjs v1 ===
+=== g501.mjs v1 ===
+=== g501.mjs v1 ===
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+# world P browser 26.5 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+  signed in ad
+  signed in ad
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  ?timing
+  signed in ad
+  signed in ad2
+  signed in ad2
+  signed in ad2
+  signed in ad
+a card up {"page":"help","card":true,"list":true,"cat":"Quals","words":"The board froze","focus":"discard-stay","unread":3}
+  card inside list? true words Discard what you typed?Report a problemDiscardKeep editing
+a Escape 1 {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","unread":null}
+a Escape 2 {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","unread":null}
+a Escape 3 {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","unread":null}
+a line unread
+b Keep editing {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","unread":null} line unread
+timing Discard {"page":"inputs","card":false,"list":false,"focus":"win-inputedit","unread":null} line READ
+  (scrolled to [data-icday="2026-07-16"] hit false ib-bar red kd k-oilt )
+  press: NOT DRAWN #icPopAdd
+  (scrolled to [data-icday="2026-07-16"] hit false ib-bar red kd k-oilt )
+  press: NOT DRAWN #icPopAdd
+  signed in ad
+a card up {"page":"help","card":true,"list":true,"cat":"Quals","words":"The board froze","focus":"discard-stay","unread":12}
+  card inside list? true words Discard what you typed?Report a problemDiscardKeep editing
+a Escape 1 {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","unread":null}
+a Escape 2 {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","unread":null}
+  signed in ad
+a Escape 3 {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","unread":null}
+a line unread
+b Keep editing {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","unread":null} line unread
+b Keep editing {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","unread":null} line unread
+d another line pressed under the card {"page":"help","card":true,"list":true,"cat":"Quals","words":"The board froze","focus":"discard-stay","unread":12} first unread other unread
+d another line pressed under the card {"page":"inputs","card":false,"list":false,"focus":"win-inputedit","unread":null} first READ other unread
+e empty part of the list {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","unread":null}
+  (scrolled to #bugText hit false inpEditPerson )
+  press: NOT DRAWN [data-testid="undefined"]
+  SCRIPT ERROR TypeError: Cannot read properties of null (reading 'l')
+    at Module.default (g501.mjs?t=1797982603355:24:127)
+    at async Server.<anonymous> (drv.mjs:9:93)
+f a control outside {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","unread":null} drawer false
+g double tap Keep {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","unread":null} line unread
+l long list, line near the foot {"page":"help","card":true,"list":true,"cat":"Quals","words":"The board froze","focus":"discard-stay","unread":12} Discard reachable true 590 of 874
+l keep {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","unread":null}
+c Discard {"page":"inputs","card":false,"list":false,"focus":"win-inputedit","unread":null} line not listed
+h double tap Discard {"page":"inputs","card":false,"list":false,"focus":"win-inputedit","unread":null} line not listed
+  h stands: page=inputs focus=BUTTON#notifyBell.bellbtn on "" undo=off(Undo) redo=off(Redo)
+      · bell-list "AppointmentFri 17 JulYou were added · Hu" [8,46,386,520]
+errors []
+=== g501b.mjs v1 ===
+=== g501b.mjs v1 ===
+d clear line bell-line-nmrjy338oqxsd first [data-testid="bell-line-nmrjy31f5of4z"]
+d another line pressed {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","ask":false,"unread":null}
+d clear line bell-line-nmrjy35nqqc57 first [data-testid="bell-line-nmrjy33p4oiay"]
+d another line pressed {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","ask":false,"unread":null}
+e empty part of the list {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","ask":false,"unread":null}
+e empty part of the list {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","ask":false,"unread":null}
+f a control outside {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","ask":false,"unread":null} drawer false
+f a control outside {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","ask":false,"unread":null} drawer false
+g double tap Keep {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","ask":false,"unread":null}
+i Control+z {"page":"help","card":true,"list":true,"cat":"Quals","words":"The board froze","focus":"discard-stay","ask":false,"unread":11}
+i Control+y {"page":"help","card":true,"list":true,"cat":"Quals","words":"The board froze","focus":"discard-stay","ask":false,"unread":11}
+i Control+Shift+z {"page":"help","card":true,"list":true,"cat":"Quals","words":"The board froze","focus":"discard-stay","ask":false,"unread":11}
+j tab discard-go
+j tab discard-stay
+j tab discard-go
+j tab discard-stay
+c Discard {"page":"inputs","card":false,"list":false,"focus":"win-inputedit","ask":false,"unread":null}
+k Escape held: at first {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","ask":false,"unread":null} after {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","ask":false,"unread":null}
+c now read: ["bell-line-nmrjy2x6xg0tj"] pressed [data-testid="bell-line-nmrjy2x6xg0tj"]
+l near the foot {"page":"help","card":true,"list":true,"cat":"Quals","words":"The board froze","focus":"discard-stay","ask":false,"unread":11} Discard reachable true 595 of 900
+l keep {"page":"help","card":false,"list":false,"cat":"Quals","words":"The board froze","focus":"bugText","ask":false,"unread":null}
+h double tap Discard {"page":"inputs","card":false,"list":false,"focus":"win-inputedit","ask":false,"unread":null}
+  h stands: page=inputs focus=DIV@win-inputedit.floatwin inpedwin front "⠿Saber · 28 Jul✕PersonAL" undo=off(Undo) redo=off(Redo)
+      · win-inputedit* "⠿Saber · 28 Jul✕PersonALL AVAILALLAceAnv" [12,12,378,850]
+c Discard {"page":"inputs","card":false,"list":false,"focus":"win-inputedit","ask":false,"unread":null}
+h now read: ["bell-line-nmrjy2uydeckt"] pressed [data-testid="bell-line-nmrjy2uydeckt"]
+Help after Discard {"page":"help","card":false,"list":false,"cat":"Schedule board","words":"","focus":"BODY","ask":false,"unread":null}
+errors []
+c now read: ["bell-line-nmrjy2v19gwfv"] pressed [data-testid="bell-line-nmrjy2v19gwfv"]
+h double tap Discard {"page":"inputs","card":false,"list":false,"focus":"win-inputedit","ask":false,"unread":null}
+  h stands: page=inputs focus=DIV@win-inputedit.floatwin inpedwin front "⠿Saber · 28 Jul✕PersonAL" undo=off(Undo) redo=off(Redo)
+      · win-inputedit* "⠿Saber · 28 Jul✕PersonALL AVAILALLAceAnv" [994,96,430,780]
+h now read: ["bell-line-nmrjy2stueve4"] pressed [data-testid="bell-line-nmrjy2stueve4"]
+Help after Discard {"page":"help","card":false,"list":false,"cat":"Schedule board","words":"","focus":"A","ask":false,"unread":null}
+errors []
+=== t1.mjs v1 ===
+=== t1.mjs v1 ===
+["sylMenuPanel: arrangeBtn=Edit chart layout / dupSyl=Duplicate syllabus / addSyl=+ Add syllabus / renSyl=Rename syllabus / ordSyl=Reorder syllabi / delSyl=Delete syllabus"]
+b [data-w5="m34"]
+["sylMenuPanel: arrangeBtn=Edit chart layout / dupSyl=Duplicate syllabus / addSyl=+ Add syllabus / renSyl=Rename syllabus / ordSyl=Reorder syllabi / delSyl=Delete syllabus"]
+b [data-w5="m26"]
+select#activeSel. "smrjy53x58m4ptv" | select#courseSel. "cmrjy53wzik65n0" | button#courseMenuBtn.sm.icon "Edit courses — add, rename, reorder or d" | select#sylSel. "sb2026" | button#sylMenuBtn.sm.icon "Edit the syllabus — chart layout, duplic" | button#detailsBtn.sm.icon "Show each event's title, type, crew & pr" | button#showAllBtn.sm "Show All" | button#legendBtn@trk-legend-open.sm "Legend" | button#fileMenuBtn.sm "File ▾" | input#hSearch. "Find event" | button#hSearchClear.sm "✕" | button#flexBtn@trk-flex-open.sm.icon "Flex settings" | button#barHideBtn.sm.icon "Hide this bar to make more room for the " | button.primary "Move" | button. "Select" | button. "Connect" | button. "Delete" | button. "+ Flight" | button. "+ Acad" | button. "+ Test" | button. "+ Sim" | button. "+ CFT/IAT/EPT" | button. "Text" | button. "Line" | button. "Edit lines" | button#arrowBtn. "Arrow" | button. "Merge" | button. "Unmerge" | button#selectAllBtn. "Select all" | input#fontIn.fontnum "8.5" | button#fitBtn. "Fit" | button#resetLayout. "Reset layout" | button#editSyl. "Edit events" | button#ordCrew.sm "Reorder" | button#addStu.sm "+ Add" | button.ren.trbtn "Rename this student" | button.x.trbtn "Remove this student" | button.ren.trbtn "Rename this student" | button.x.trbtn "Remove this student" | button.branch.notyet "CFT-01" | button.branch.notyet "IAT-01" | button.branch.notyet "TR(S)-1" | button.branch.notyet "TR-1(P)" | button.chip.evchip "ST-01" | button.chip.evchip "ST-02" | button#lastSyll.datebox.is-empty "Pick a date▾" | button#lastCurr.datebox.is-empty "Pick a date▾" | button#courseStart.datebox.is-empty "Pick a date▾" | button#downDays.datebox "—›" | input#epwIn. "2" | button#targetIn.datebox.is-empty "Pick a date▾" | button#targetIn2.datebox.is-empty "Pick a date▾" | button#failTitle.failTitle.trbtn "Failures" | button#setLullBtn.sm "+ Set lull period" | button#copyLullBtn.sm "Copy to…" | button#szOut. "−" | button#szIn. "+" | button#szReset.sm "reset"
+["g#viewport. {}{\"x\":88.17294311523438,\"y\":229.85946655273438,\"width\":764.12841796875,","g#bandLayer. {}{\"x\":16.65678596496582,\"y\":200.21226501464844,\"width\":0,\"height\":0,\"to","g#edgeLayer. {}{\"x\":116.34477233886719,\"y\":289.93145751953125,\"width\":707.78466796875","g#nodeLayer. {}{\"x\":88.17294311523438,\"y\":229.85946655273438,\"width\":764.12841796875,","g#.ball {\"id\":\"ST-01\"}{\"x\":484.9311218261719,\"y\":229.85946655273438,\"width\":60.3312072753906","g#.ball {\"id\":\"ST-02\"}{\"x\":604.5567016601562,\"y\":363.4413757324219,\"width\":60.3311767578125,","g#.ball {\"id\":\"ACG-01\"}{\"x\":486.9248962402344,\"y\":323.566162109375,\"width\":56.343658447265625","g#.ball {\"id\":\"ACG-02\"}{\"x\":486.9248962402344,\"y\":415.27911376953125,\"width\":56.3436584472656"]
+select#activeSel. "smrjy54egjvqd38" | select#courseSel. "cmrjy54dzipkka1" | button#courseMenuBtn.sm.icon "Edit courses — add, rename, reorder or d" | select#sylSel. "sb2026" | button#sylMenuBtn.sm.icon "Edit the syllabus — chart layout, duplic" | button#detailsBtn.sm.icon "Show each event's title, type, crew & pr" | button#legendBtn@trk-legend-open.sm "Legend" | button#fileMenuBtn.sm "File ▾" | button#hSearchBtn.sm "Find an event" | button#flexBtn@trk-flex-open.sm.icon "Flex settings" | button#barHideBtn.sm.icon "Hide this bar to make more room for the " | button.primary "Move" | button. "Select" | button. "Connect" | button. "Delete" | button. "+ Flight" | button. "+ Acad" | button. "+ Test" | button. "+ Sim" | button. "+ CFT/IAT/EPT" | button. "Text" | button. "Line" | button. "Edit lines" | button#arrowBtn. "Arrow" | button. "Merge" | button. "Unmerge" | button#selectAllBtn. "Select all" | input#fontIn.fontnum "8.5" | button#fitBtn. "Fit" | button#resetLayout. "Reset layout" | button#editSyl. "Edit events" | button.active "Flow chart" | button. "Info" | button#showAllTab. "Show All"
+["g#viewport. {}{\"x\":45.97666931152344,\"y\":322.9075012207031,\"width\":320.2350463867187","g#bandLayer. {}{\"x\":16.005290985107422,\"y\":310.4828186035156,\"width\":0,\"height\":0,\"to","g#edgeLayer. {}{\"x\":57.7830696105957,\"y\":348.0827941894531,\"width\":296.6222229003906,","g#nodeLayer. {}{\"x\":45.97666931152344,\"y\":322.9075012207031,\"width\":320.2350463867187","g#.ball {\"id\":\"ST-01\"}{\"x\":212.25222778320312,\"y\":322.9075012207031,\"width\":25.2839050292968","g#.ball {\"id\":\"ST-02\"}{\"x\":262.38555908203125,\"y\":378.8897399902344,\"width\":25.2839050292968","g#.ball {\"id\":\"ACG-01\"}{\"x\":213.08778381347656,\"y\":362.1786193847656,\"width\":23.61279296875,\"","g#.ball {\"id\":\"ACG-02\"}{\"x\":213.08778381347656,\"y\":400.61419677734375,\"width\":23.61279296875,"]
+=== g502.mjs v1 ===
+=== g502.mjs v1 ===
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+# world P browser 26.5 app clock Tue Jul 14 2026 09:00:01 GMT+0800  
+  signed in ad
+  signed in ad
+  signed in ad2
+  signed in ad2
+  signed in ad9
+  signed in ad9
+  signed in ad
+  bell [{"id":"bell-line-nmrjy2ral3bnw","un":true,"t":"142149149Public holidayThu 23 Jul1 input needs an OIL answer · Kestrelnow"},{"id":"bell-line-nmrjy2hvn43sk","un":true,"t":"142149142TrainingTue 21 JulYou were added · Hunternow"},{"id":"bell-line-nmrjy2fn72i4a","un":true,"t":"142149142MeetingMon 20 JulYou were added · Hunternow"}]
+  signed in ad
+  box translate(591.0,165.0) -> translate(631.0,190.0)
+  saved by the move: 
+       + ocuLocal:who:stiff:lastSyl:cmrjy2wiotfcgkb@u142 sb2026
+       + raptor:tracker/u142@v3:master:chart:sb2026 {"id":"sb2026","name":"2026","base":"2026"}
+       + raptor:tracker/u142@v3:master:course:cmrjy2wiotfcgkb {"id":"cmrjy2wiotfcgkb","name":"26ABSG","ord":1024}
+       + ocuLocal:who:stiff:lastCourse cmrjy2wiotfcgkb
+       + raptor:tracker/u142@v3:master:chart:sbagaa2026 {"id":"sbagaa2026","name":"A/G - A/A 2026","base":"A/G - A/A 2026"}
+       + ocuLocal:who:stiff:lastCourseAt u142
+       + raptor:changes/cmrjy2vf9di4u1f-1 {"type":"trk.layout","seqs":[1],"actorId":"acad","at":"2026-07-14T01:00:36.014Z","items":[{"table":"Layout","key":"tracker/u142@v3:master:lay:sb2026","op":"put"}]}
+       + raptor:tracker/u142@v3:cmrjy2wiotfcgkb:sb2026:enr:smrjy2witclh5qo {"id":"smrjy2witclh5qo","name":"STUDENT B","ord":2048}
+       + raptor:tracker/u142@v3:seedstamp 2026-07-22T00:30:11.314Z
+       + raptor:tracker/u142@v3:cmrjy2wiotfcgkb:plan {"sylId":"sb2026","mode":"pace","epw":2,"target":null,"target2":null,"lulls":[]}
+       + raptor:tracker/u142@v3:eventinfomig 1
+       + raptor:tracker/u142@v3:sylreset 1
+       + raptor:tracker/u142@v3:cmrjy2wiotfcgkb:sb2026:enr:smrjy2witq31dv0 {"id":"smrjy2witq31dv0","name":"STUDENT A","ord":1024}
+       + raptor:tracker/u142@v3:master:lay:sb2026 {"__lines":[{"id":"Lmrvbvvgylif","pts":[{"x":630,"y":219},{"x":500,"y":219},{"x":500,"y":215.875},{"x":500,"y":212.75},{"x":500,"y":209.625},{"x":500,"y":206.5},{"x":500,"y":203.375},{"x":500,"y":200.25},{"x":500,"y":197.125},{"x":500,"y":194}],"a":{"t":"ball","id":"ST-02","side":"W"},"b":{"t":"edge","p":"ACG-01","c":"ACG-02","i":0,"u":0.375},"arrow":0},{"id":"Lmrvbw9om1d3","pts":[{"x":600,"y":655.9573891156324},{"x"
+       … 6 more
+  bell [{"id":"bell-line-nmrjy2uo43puc","un":true,"t":"142149149Public holidayThu 23 Jul1 input needs an OIL answer · Kestrelnow"},{"id":"bell-line-nmrjy2jsa4iif","un":true,"t":"142149142TrainingTue 21 JulYou were added · Hunternow"},{"id":"bell-line-nmrjy2hkb2z2i","un":true,"t":"142149142MeetingMon 20 JulYou were added · Hunternow"}]
+question {"page":"tracker","q":false,"list":false,"sqn":"149TALON","focus":"win-oilday","view":"Saber · Admin","box":"translate(591.0,165.0)"} | null
+in front at its middle: null
+Escape 1 {"page":"tracker","q":false,"list":false,"sqn":"149TALON","focus":"BODY","view":"Saber · Admin","box":"translate(591.0,165.0)"} line unread false
+Escape 2 {"page":"tracker","q":false,"list":false,"sqn":"149TALON","focus":"notifyBell","view":"Saber · Admin","box":"translate(591.0,165.0)"}
+  box translate(591.0,165.0) -> translate(591.0,165.0)
+  saved by the move: 
+       + raptor:tracker/u142@v3:master:chart:sbtx2026 {"id":"sbtx2026","name":"Tx 2026","base":"Tx 2026"}
+       + ocuLocal:who:stiff:lastCourse cmrjy30rosktk44
+       + ocuLocal:who:stiff:lastCourseAt u142
+       + raptor:tracker/u142@v3:seedstamp 2026-07-22T00:30:11.314Z
+       + raptor:tracker/u142@v3:master:chart:sb2024 {"id":"sb2024","name":"2024","base":"2024"}
+       + raptor:tracker/u142@v3:courseidmig 1
+       + raptor:tracker/u142@v3:sylcatmig 1
+       + raptor:tracker/u142@v3:cmrjy30rosktk44:idmig 1
+       + raptor:tracker/u142@v3:cmrjy30rosktk44:sb2026:enr:smrjy30rxf4gl74 {"id":"smrjy30rxf4gl74","name":"STUDENT A","ord":1024}
+       + ocuLocal:who:stiff:lastSyl:cmrjy30rosktk44@u142 sb2026
+       + raptor:tracker/u142@v3:sylreset 1
+       + raptor:tracker/u142@v3:master:chart:sb2026 {"id":"sb2026","name":"2026","base":"2026"}
+       + raptor:tracker/u142@v3:cmrjy30rosktk44:sb2026:enr:smrjy30rxh1ymcu {"id":"smrjy30rxh1ymcu","name":"STUDENT B","ord":2048}
+       + raptor:tracker/u142@v3:eventinfomig 1
+       … 4 more
+undo keys {"page":"tracker","q":false,"list":false,"sqn":"149TALON","focus":"win-oilday","view":"Saber · Admin","box":"translate(591.0,165.0)"}
+question {"page":"tracker","q":false,"list":false,"sqn":"149TALON","focus":"win-oilday","view":"Saber · Admin","box":"translate(591.0,165.0)"} | null
+in front at its middle: null
+  press: NOT DRAWN #dlgCancel
+Stay (list still up?) {"page":"tracker","q":false,"list":false,"sqn":"149TALON","focus":"win-oilday","view":"Saber · Admin","box":"translate(591.0,165.0)"} unread false
+  press: NOT DRAWN #dlgCancel
+shade box null
+Stay (list still up?) {"page":"tracker","q":false,"list":false,"sqn":"149TALON","focus":"BODY","view":"Saber · Admin","box":"translate(591.0,165.0)"} unread false
+shade pressed {"page":"tracker","q":false,"list":false,"sqn":"149TALON","focus":"BODY","view":"Saber · Admin","box":"translate(591.0,165.0)"}
+shade box null
+  dbl: NOT DRAWN #dlgCancel
+double tap Stay {"page":"tracker","q":false,"list":false,"sqn":"149TALON","focus":"BODY","view":"Saber · Admin","box":"translate(591.0,165.0)"}
+shade pressed {"page":"tracker","q":false,"list":false,"sqn":"149TALON","focus":"fzOut","view":"Saber · Admin","box":"translate(591.0,165.0)"}
+question from the pick {"page":"tracker","q":false,"list":false,"sqn":"149TALON","focus":"sqnMenuBtn","view":"Saber · Admin","box":"translate(591.0,165.0)"}
+bell reachable true [object SVGAnimatedString]
+  dbl: NOT DRAWN #dlgCancel
+double tap Stay {"page":"tracker","q":false,"list":false,"sqn":"149TALON","focus":"BODY","view":"Saber · Admin","box":"translate(591.0,165.0)"}
+bell pressed over it {"page":"tracker","q":false,"list":true,"sqn":"149TALON","focus":"notifyBell","view":"Saber · Admin","box":"translate(591.0,165.0)"}
+question from the pick {"page":"tracker","q":false,"list":false,"sqn":"149TALON","focus":"sqnMenuBtn","view":"Saber · Admin","box":"translate(591.0,165.0)"}
+bell reachable true [object SVGAnimatedString]
+Tab reaches the bell? true {"page":"tracker","q":false,"list":false,"sqn":"149TALON","focus":"notifyBell","view":"Saber · Admin","box":"translate(591.0,165.0)"}
+bell pressed over it {"page":"tracker","q":false,"list":true,"sqn":"149TALON","focus":"notifyBell","view":"Saber · Admin","box":"translate(591.0,165.0)"}
+next Escape {"page":"tracker","q":false,"list":false,"sqn":"149TALON","focus":"notifyBell","view":"Saber · Admin","box":"translate(591.0,165.0)"}
+end {"page":"tracker","q":false,"list":false,"sqn":"149TALON","focus":"notifyBell","view":"Saber · Admin","box":"translate(591.0,165.0)"}
+  saved after every Stay: 
+       + raptor:tracker/u149@v3:cmrjy2zpaco82ff:sb2026:enr:smrjy2zppe1enr9 {"id":"smrjy2zppe1enr9","name":"STUDENT A","ord":1024}
+       + ocuLocal:who:stiff:lastSyl:cmrjy2wiotfcgkb@u142 sb2026
+       + raptor:tracker/u142@v3:master:chart:sb2026 {"id":"sb2026","name":"2026","base":"2026"}
+       + raptor:tracker/u149@v3:master:chart:sbtx2026 {"id":"sbtx2026","name":"Tx 2026","base":"Tx 2026"}
+       + raptor:tracker/u142@v3:master:course:cmrjy2wiotfcgkb {"id":"cmrjy2wiotfcgkb","name":"26ABSG","ord":1024}
+       + raptor:tracker/u149@v3:cmrjy2zpaco82ff:plan {"sylId":"sb2026","mode":"pace","epw":2,"target":null,"target2":null,"lulls":[]}
+       + ocuLocal:who:stiff:lastCourse cmrjy2zpaco82ff
+       + raptor:tracker/u149@v3:master:course:cmrjy2zpaco82ff {"id":"cmrjy2zpaco82ff","name":"26ABSG","ord":1024}
+       + raptor:tracker/u149@v3:eventinfomig 1
+       + raptor:changes/cmrjy2vf9di4u1f-2 {"type":"notices.seen","seqs":[2],"actorId":"acad","at":"2026-07-14T01:00:37.012Z","items":[{"table":"NoticeSeen","key":"settings/noticeseen:stiff","op":"put"}]}
+       + raptor:tracker/u142@v3:master:chart:sbagaa2026 {"id":"sbagaa2026","name":"A/G - A/A 2026","base":"A/G - A/A 2026"}
+       + ocuLocal:who:stiff:lastSyl:cmrjy2zpaco82ff@u149 sb2026
+       + ocuLocal:who:stiff:lastCourseAt u149
+       + raptor:changes/cmrjy2vf9di4u1f-1 {"type":"trk.layout","seqs":[1],"actorId":"acad","at":"2026-07-14T01:00:36.014Z","items":[{"table":"Layout","key":"tracker/u142@v3:master:lay:sb2026","op":"put"}]}
+       … 25 more
+errors []
+end {"page":"tracker","q":false,"list":true,"sqn":"149TALON","focus":"notifyBell","view":"Saber · Admin","box":"translate(591.0,165.0)"}
+  saved after every Stay: 
+       + raptor:tracker/u149@v3:cmrjy347h9jes6m:sb2026:enr:smrjy3482wlc4gz {"id":"smrjy3482wlc4gz","name":"STUDENT B","ord":2048}
+       + raptor:tracker/u149@v3:seedstamp 2026-07-22T00:30:11.314Z
+       + ocuLocal:who:stiff:lastSyl:cmrjy347h9jes6m@u149 sb2026
+       + raptor:tracker/u142@v3:master:chart:sbtx2026 {"id":"sbtx2026","name":"Tx 2026","base":"Tx 2026"}
+       + ocuLocal:who:stiff:lastCourse cmrjy347h9jes6m
+       + ocuLocal:who:stiff:lastCourseAt u149
+       + raptor:tracker/u149@v3:cmrjy347h9jes6m:sb2026:enr:smrjy3482887zof {"id":"smrjy3482887zof","name":"STUDENT A","ord":1024}
+       + raptor:tracker/u142@v3:seedstamp 2026-07-22T00:30:11.314Z
+       + raptor:tracker/u142@v3:master:chart:sb2024 {"id":"sb2024","name":"2024","base":"2024"}
+       + raptor:tracker/u149@v3:cmrjy347h9jes6m:plan {"sylId":"sb2026","mode":"pace","epw":2,"target":null,"target2":null,"lulls":[]}
+       + raptor:tracker/u149@v3:master:chart:sb2026 {"id":"sb2026","name":"2026","base":"2026"}
+       + raptor:tracker/u149@v3:courseidmig 1
+       + raptor:tracker/u142@v3:courseidmig 1
+       + raptor:tracker/u149@v3:master:course:cmrjy347h9jes6m {"id":"cmrjy347h9jes6m","name":"26ABSG","ord":1024}
+       … 23 more
+errors []
+=== g502c.mjs v1 ===
+=== g502c.mjs v1 ===
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+# world P browser 26.5 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+  signed in ad
+  signed in ad
+  signed in ad2
+  signed in ad2
+  signed in ad9
+  signed in ad9
+  signed in ad
+  bell [{"id":"bell-line-nmrjy2qyb3edd","un":true,"t":"142149149Public holidayThu 23 Jul1 input needs an OIL answer · Kestrelnow"},{"id":"bell-line-nmrjy2het47hx","un":true,"t":"142149142TrainingTue 21 JulYou were added · Hunternow"},{"id":"bell-line-nmrjy2f7a2816","un":true,"t":"142149142MeetingMon 20 JulYou were added · Hunternow"}]
+  signed in ad
+  box translate(591.0,165.0) -> translate(631.0,190.0)
+  x: NO CHANGE
+  bell [{"id":"bell-line-nmrjy2uf03hw9","un":true,"t":"142149149Public holidayThu 23 Jul1 input needs an OIL answer · Kestrelnow"},{"id":"bell-line-nmrjy2jk44qqm","un":true,"t":"142149142TrainingTue 21 JulYou were added · Hunternow"},{"id":"bell-line-nmrjy2hbh2paw","un":true,"t":"142149142MeetingMon 20 JulYou were added · Hunternow"}]
+  T-PICK drawn true status ["✓ Save changes ●"]
+  saved by the move and the add: 
+       + raptor:changes/cmrjy2vbe4rxeib-2 {"type":"trk.layout","seqs":[2],"actorId":"acad","at":"2026-07-14T01:00:37.026Z","items":[{"table":"Layout","key":"tracker/u142@v3:master:lay:sb2026","op":"put"}]}
+       + raptor:tracker/u142@v3:master:chart:sb2026 {"id":"sb2026","name":"2026","base":"2026"}
+       + ocuLocal:who:stiff:lastCourse cmrjy2wf9g5fcon
+       + ocuLocal:who:stiff:lastSyl:cmrjy2wf9g5fcon@u142 sb2026
+       + raptor:tracker/u142@v3:master:chart:sbagaa2026 {"id":"sbagaa2026","name":"A/G - A/A 2026","base":"A/G - A/A 2026"}
+       + ocuLocal:who:stiff:lastCourseAt u142
+       + raptor:changes/cmrjy2vbe4rxeib-1 {"type":"trk.layout","seqs":[1],"actorId":"acad","at":"2026-07-14T01:00:35.992Z","items":[{"table":"Layout","key":"tracker/u142@v3:master:lay:sb2026","op":"put"}]}
+       + raptor:tracker/u142@v3:seedstamp 2026-07-22T00:30:11.314Z
+       + raptor:tracker/u142@v3:cmrjy2wf9g5fcon:idmig 1
+       + raptor:tracker/u142@v3:eventinfomig 1
+       + raptor:tracker/u142@v3:cmrjy2wf9g5fcon:sb2026:enr:smrjy2wfgvblxqb {"id":"smrjy2wfgvblxqb","name":"STUDENT B","ord":2048}
+       + raptor:tracker/u142@v3:master:course:cmrjy2wf9g5fcon {"id":"cmrjy2wf9g5fcon","name":"26ABSG","ord":1024}
+       + raptor:tracker/u142@v3:cmrjy2wf9g5fcon:sb2026:enr:smrjy2wfgbzlnd3 {"id":"smrjy2wfgbzlnd3","name":"STUDENT A","ord":1024}
+       + raptor:tracker/u142@v3:sylreset 1
+       … 7 more
+question {"page":"tracker","q":true,"list":true,"sqn":"142TALON","focus":"dlgCancel","view":"Saber · Admin","box":"translate(631.0,190.0)","tpick":true} | You have unsaved chart edits on “2026”. Save them before switching to 149?StayDiscard themSave them
+in front at its middle: {"x":699.0859375,"y":485.34375,"w":45.015625,"h":28,"l":676.578125,"t":471.34375,"hit":true,"over":"dlgCancel"}
+Escape 1 {"page":"tracker","q":false,"list":true,"sqn":"142TALON","focus":"bell-line-nmrjy2qyb3edd","view":"Saber · Admin","box":"translate(631.0,190.0)","tpick":true} line unread true
+Escape 2 {"page":"tracker","q":false,"list":false,"sqn":"142TALON","focus":"BODY","view":"Saber · Admin","box":"translate(631.0,190.0)","tpick":true}
+  box translate(591.0,165.0) -> translate(591.0,165.0)
+  x: NO CHANGE
+  T-PICK drawn true status ["✓ Save changes ●"]
+  saved by the move and the add: 
+       + raptor:tracker/u142@v3:cmrjy30me9sh278:plan {"sylId":"sb2026","mode":"pace","epw":2,"target":null,"target2":null,"lulls":[]}
+       + raptor:tracker/u142@v3:cmrjy30me9sh278:sb2026:enr:smrjy30mqsguq5d {"id":"smrjy30mqsguq5d","name":"STUDENT A","ord":1024}
+       + ocuLocal:who:stiff:lastSyl:cmrjy30me9sh278@u142 sb2026
+       + raptor:tracker/u142@v3:master:chart:sbtx2026 {"id":"sbtx2026","name":"Tx 2026","base":"Tx 2026"}
+       + ocuLocal:who:stiff:lastCourse cmrjy30me9sh278
+       + ocuLocal:who:stiff:lastCourseAt u142
+       + raptor:tracker/u142@v3:cmrjy30me9sh278:idmig 1
+       + raptor:tracker/u142@v3:seedstamp 2026-07-22T00:30:11.314Z
+       + raptor:tracker/u142@v3:master:chart:sb2024 {"id":"sb2024","name":"2024","base":"2024"}
+       + raptor:changes/cmrjy2z0bpfq2a6-1 {"type":"trk.layout","seqs":[1],"actorId":"acad","at":"2026-07-14T01:00:42.422Z","items":[{"table":"Layout","key":"tracker/u142@v3:master:lay:sb2026","op":"put"}]}
+       + raptor:tracker/u142@v3:courseidmig 1
+       + raptor:tracker/u142@v3:sylcatmig 1
+       + raptor:tracker/u142@v3:master:lay:sb2026 {"__lines":[{"id":"Lmrvbvvgylif","pts":[{"x":590,"y":194},{"x":500,"y":194}],"a":{"t":"ball","id":"ST-02","side":"W"},"b":{"t":"edge","p":"ACG-01","c":"ACG-02","i":0,"u":0.375},"arrow":0},{"id":"Lmrvbw9om1d3","pts":[{"x":600,"y":655.9573891156324},{"x":500,"y":655.9573891156324}],"a":{"t":"ball","id":"ST-06","side":"W"},"b":{"t":"edge","p":"ACG-09","c":"CFT-01","i":0,"u":0.43616840986351235},"arrow":0},{"id":"Lmrvbxu
+       + raptor:tracker/u142@v3:master:course:cmrjy30me9sh278 {"id":"cmrjy30me9sh278","name":"26ABSG","ord":1024}
+       … 6 more
+undo keys {"page":"tracker","q":true,"list":false,"sqn":"142TALON","focus":"dlgCancel","view":"Saber · Admin","box":"translate(631.0,190.0)","tpick":true}
+question {"page":"tracker","q":true,"list":true,"sqn":"142TALON","focus":"dlgCancel","view":"Saber · Admin","box":"translate(591.0,165.0)","tpick":true} | You have unsaved chart edits on “2026”. Save them before switching to 149?StayDiscard themSave them
+in front at its middle: {"x":147.47137451171875,"y":472.3541564941406,"w":46.046875,"h":29,"l":124.44793701171875,"t":457.8541564941406,"hit":true,"over":"dlgCancel"}
+  (scrolled to [data-testid="bell-line-nmrjy2uf03hw9"] hit false overlay )
+  press: NOT DRAWN #dlgCancel
+Stay (list still up?) {"page":"tracker","q":false,"list":false,"sqn":"142TALON","focus":"BODY","view":"Saber · Admin","box":"translate(631.0,190.0)","tpick":true} unread true
+Stay (list still up?) {"page":"tracker","q":false,"list":false,"sqn":"142TALON","focus":"BODY","view":"Saber · Admin","box":"translate(591.0,165.0)","tpick":true} unread true
+shade box {"x":720,"y":450,"w":420,"h":136.6875,"l":510,"t":381.65625,"hit":true,"over":"dlgMsg"}
+shade box {"x":201.08074951171875,"y":437.0104064941406,"w":369.828125,"h":137.6875,"l":16.16668701171875,"t":368.1666564941406,"hit":true,"over":"dlgMsg"}
+shade pressed {"page":"tracker","q":false,"list":false,"sqn":"142TALON","focus":"BODY","view":"Saber · Admin","box":"translate(631.0,190.0)","tpick":true}
+shade pressed {"page":"tracker","q":false,"list":false,"sqn":"142TALON","focus":"BODY","view":"Saber · Admin","box":"translate(591.0,165.0)","tpick":true}
+double tap Stay {"page":"tracker","q":false,"list":false,"sqn":"142TALON","focus":"board","view":"Saber · Admin","box":"translate(631.0,190.0)","tpick":true}
+double tap Stay {"page":"tracker","q":false,"list":false,"sqn":"142TALON","focus":"board","view":"Saber · Admin","box":"translate(591.0,165.0)","tpick":true}
+question from the pick {"page":"tracker","q":true,"list":false,"sqn":"142TALON","focus":"dlgCancel","view":"Saber · Admin","box":"translate(631.0,190.0)","tpick":true}
+bell reachable false overlay
+bell pressed over it {"page":"tracker","q":false,"list":false,"sqn":"142TALON","focus":"sqnMenuBtn","view":"Saber · Admin","box":"translate(631.0,190.0)","tpick":true}
+question from the pick {"page":"tracker","q":true,"list":false,"sqn":"142TALON","focus":"dlgCancel","view":"Saber · Admin","box":"translate(591.0,165.0)","tpick":true}
+bell reachable false overlay
+bell pressed over it {"page":"tracker","q":false,"list":false,"sqn":"142TALON","focus":"sqnMenuBtn","view":"Saber · Admin","box":"translate(591.0,165.0)","tpick":true}
+Tab reaches the bell? false {"page":"tracker","q":true,"list":false,"sqn":"142TALON","focus":"dlgCancel","view":"Saber · Admin","box":"translate(631.0,190.0)","tpick":true}
+end {"page":"tracker","q":false,"list":false,"sqn":"142TALON","focus":"sqnMenuBtn","view":"Saber · Admin","box":"translate(591.0,165.0)","tpick":true}
+  saved after every Stay: 
+       + raptor:tracker/u142@v3:cmrjy30me9sh278:plan {"sylId":"sb2026","mode":"pace","epw":2,"target":null,"target2":null,"lulls":[]}
+       + raptor:tracker/u142@v3:cmrjy30me9sh278:sb2026:enr:smrjy30mqsguq5d {"id":"smrjy30mqsguq5d","name":"STUDENT A","ord":1024}
+       + ocuLocal:who:stiff:lastSyl:cmrjy30me9sh278@u142 sb2026
+       + raptor:tracker/u142@v3:master:chart:sbtx2026 {"id":"sbtx2026","name":"Tx 2026","base":"Tx 2026"}
+       + ocuLocal:who:stiff:lastCourse cmrjy30me9sh278
+       + ocuLocal:who:stiff:lastCourseAt u142
+       + raptor:tracker/u142@v3:cmrjy30me9sh278:idmig 1
+       + raptor:tracker/u142@v3:seedstamp 2026-07-22T00:30:11.314Z
+       + raptor:tracker/u142@v3:master:chart:sb2024 {"id":"sb2024","name":"2024","base":"2024"}
+       + raptor:changes/cmrjy2z0bpfq2a6-1 {"type":"trk.layout","seqs":[1],"actorId":"acad","at":"2026-07-14T01:00:42.422Z","items":[{"table":"Layout","key":"tracker/u142@v3:master:lay:sb2026","op":"put"}]}
+       + raptor:tracker/u142@v3:courseidmig 1
+       + raptor:tracker/u142@v3:sylcatmig 1
+       + raptor:tracker/u142@v3:master:lay:sb2026 {"__lines":[{"id":"Lmrvbvvgylif","pts":[{"x":590,"y":194},{"x":500,"y":194}],"a":{"t":"ball","id":"ST-02","side":"W"},"b":{"t":"edge","p":"ACG-01","c":"ACG-02","i":0,"u":0.375},"arrow":0},{"id":"Lmrvbw9om1d3","pts":[{"x":600,"y":655.9573891156324},{"x":500,"y":655.9573891156324}],"a":{"t":"ball","id":"ST-06","side":"W"},"b":{"t":"edge","p":"ACG-09","c":"CFT-01","i":0,"u":0.43616840986351235},"arrow":0},{"id":"Lmrvbxu
+       + raptor:tracker/u142@v3:master:course:cmrjy30me9sh278 {"id":"cmrjy30me9sh278","name":"26ABSG","ord":1024}
+       … 6 more
+errors []
+next Escape {"page":"tracker","q":false,"list":false,"sqn":"142TALON","focus":"sqnMenuBtn","view":"Saber · Admin","box":"translate(631.0,190.0)","tpick":true}
+end {"page":"tracker","q":false,"list":false,"sqn":"142TALON","focus":"sqnMenuBtn","view":"Saber · Admin","box":"translate(631.0,190.0)","tpick":true}
+  saved after every Stay: 
+       + raptor:changes/cmrjy2vbe4rxeib-2 {"type":"trk.layout","seqs":[2],"actorId":"acad","at":"2026-07-14T01:00:37.026Z","items":[{"table":"Layout","key":"tracker/u142@v3:master:lay:sb2026","op":"put"}]}
+       + raptor:tracker/u142@v3:master:chart:sb2026 {"id":"sb2026","name":"2026","base":"2026"}
+       + ocuLocal:who:stiff:lastCourse cmrjy2wf9g5fcon
+       + ocuLocal:who:stiff:lastSyl:cmrjy2wf9g5fcon@u142 sb2026
+       + raptor:tracker/u142@v3:master:chart:sbagaa2026 {"id":"sbagaa2026","name":"A/G - A/A 2026","base":"A/G - A/A 2026"}
+       + ocuLocal:who:stiff:lastCourseAt u142
+       + raptor:changes/cmrjy2vbe4rxeib-1 {"type":"trk.layout","seqs":[1],"actorId":"acad","at":"2026-07-14T01:00:35.992Z","items":[{"table":"Layout","key":"tracker/u142@v3:master:lay:sb2026","op":"put"}]}
+       + raptor:tracker/u142@v3:seedstamp 2026-07-22T00:30:11.314Z
+       + raptor:tracker/u142@v3:cmrjy2wf9g5fcon:idmig 1
+       + raptor:tracker/u142@v3:eventinfomig 1
+       + raptor:tracker/u142@v3:cmrjy2wf9g5fcon:sb2026:enr:smrjy2wfgvblxqb {"id":"smrjy2wfgvblxqb","name":"STUDENT B","ord":2048}
+       + raptor:tracker/u142@v3:master:course:cmrjy2wf9g5fcon {"id":"cmrjy2wf9g5fcon","name":"26ABSG","ord":1024}
+       + raptor:tracker/u142@v3:cmrjy2wf9g5fcon:sb2026:enr:smrjy2wfgbzlnd3 {"id":"smrjy2wfgbzlnd3","name":"STUDENT A","ord":1024}
+       + raptor:tracker/u142@v3:sylreset 1
+       … 7 more
+errors []
+=== g502d.mjs v1 ===
+=== g502d.mjs v1 ===
+start {"page":"tracker","q":false,"qtext":"","list":false,"sqn":"142TALON","focus":"sqnMenuBtn","view":"Saber · Admin","tpick":true,"unsaved":true} ["raptor:tracker/u142@v3:master:lay:sb2026"]
+start {"page":"tracker","q":false,"qtext":"","list":false,"sqn":"142TALON","focus":"sqnMenuBtn","view":"Saber · Admin","tpick":true,"unsaved":true} ["raptor:tracker/u142@v3:master:lay:sb2026"]
+from Quals {"page":"quals","q":true,"qtext":"You have unsaved chart edits on “2026”. Save them before switching to 149?","list":true,"sqn":"142TALON","focus":"dlgCancel","view":"Saber · Admin","tpick":true,"unsaved":true}
+answered Stay {"page":"quals","q":false,"qtext":"","list":true,"sqn":"142TALON","focus":"BODY","view":"Saber · Admin","tpick":true,"unsaved":true} unread true
+from Quals {"page":"quals","q":true,"qtext":"You have unsaved chart edits on “2026”. Save them before switching to 149?","list":true,"sqn":"142TALON","focus":"dlgCancel","view":"Saber · Admin","tpick":true,"unsaved":true}
+member view switch {"page":"quals","q":true,"qtext":"You have unsaved chart edits on “2026”. Save them before switching to the member view?","list":false,"sqn":"142TALON","focus":"dlgCancel","view":"Saber · Admin","tpick":true,"unsaved":true}
+answered Stay {"page":"quals","q":false,"qtext":"","list":false,"sqn":"142TALON","focus":"BODY","view":"Saber · Admin","tpick":true,"unsaved":true} unread true
+  Stay {"page":"quals","q":false,"qtext":"","list":false,"sqn":"142TALON","focus":"BODY","view":"Saber · Admin","tpick":true,"unsaved":true}
+Tracker again {"page":"tracker","q":false,"qtext":"","list":false,"sqn":"142TALON","focus":"A","view":"Saber · Admin","tpick":true,"unsaved":true}
+member view switch {"page":"quals","q":true,"qtext":"You have unsaved chart edits on “2026”. Save them before switching to the member view?","list":false,"sqn":"142TALON","focus":"dlgCancel","view":"Saber · Admin","tpick":true,"unsaved":true}
+  Stay {"page":"quals","q":false,"qtext":"","list":false,"sqn":"142TALON","focus":"BODY","view":"Saber · Admin","tpick":true,"unsaved":true}
+Discard them, double tap {"page":"tracker","q":false,"qtext":"","list":false,"sqn":"149TALON","focus":"board","view":"Saber · Admin","tpick":false,"unsaved":false} disk ["raptor:tracker/u142@v3:master:lay:sb2026"]
+  stands: page=tracker focus=DIV#board.board "ST-01
+  
+  ST-02
+  
+  AC" undo=none redo=none
+      · win-oilday* "⠿OIL — Thu 23 JulPublic holiday✕1 to ans" [984,96,440,205]
+Tracker again {"page":"tracker","q":false,"qtext":"","list":false,"sqn":"142TALON","focus":"BODY","view":"Saber · Admin","tpick":true,"unsaved":true}
+142 again {"page":"tracker","q":false,"qtext":"","list":false,"sqn":"142TALON","focus":"A","view":"Saber · Admin","tpick":false,"unsaved":false}
+Discard them, double tap {"page":"inputs","q":false,"qtext":"","list":false,"sqn":"149TALON","focus":"win-inputedit","view":"Saber · Admin","tpick":false,"unsaved":false} disk ["raptor:tracker/u142@v3:master:lay:sb2026"]
+  stands: page=inputs focus=DIV@win-inputedit.floatwin inpedwin front "⠿Osprey · 23 Jul✕PersonA" undo=off(Undo) redo=off(Redo)
+      · win-inputedit* "⠿Osprey · 23 Jul✕PersonALL AVAILALLCondo" [12,12,378,850]
+      · win-oilday "⠿OIL — Thu 23 JulPublic holiday✕1 to ans" [12,328,378,218] COVERED-by inped-k
+  (scrolled to [data-testid="win-oilday-x"] hit false inped-t )
+  press: NOT DRAWN #sqnMenu .sqm-row[data-unit="u142"]
+  press: NOT DRAWN #drawerNav a[data-page="tracker"]
+  goTo tracker but page is inputs
+142 again {"page":"inputs","q":false,"qtext":"","list":false,"sqn":"149TALON","focus":"win-inputedit","view":"Saber · Admin","tpick":false,"unsaved":false}
+added {"page":"tracker","q":false,"qtext":"","list":false,"sqn":"142TALON","focus":"BODY","view":"Saber · Admin","tpick":true,"unsaved":true} disk ["raptor:tracker/u142@v3:master:lay:sb2026"]
+  press: NOT DRAWN #drawerNav a[data-page="tracker"]
+  goTo tracker but page is inputs
+  (scrolled to #sylMenuBtn hit false offscreen )
+  press: NOT DRAWN #arrangeBtn
+  press: NOT DRAWN null
+Save them, double tap {"page":"tracker","q":false,"qtext":"","list":false,"sqn":"149TALON","focus":"board","view":"Saber · Admin","tpick":false,"unsaved":false} disk ["raptor:tracker/u142@v3:master:chart:sb2026","raptor:tracker/u142@v3:master:lay:sb2026"]
+  stands: page=tracker focus=DIV#board.board "ST-01
+  
+  ST-02
+  
+  AC" undo=none redo=none
+      · win-oilday* "⠿OIL — Thu 23 JulPublic holiday✕1 to ans" [984,96,440,205]
+  signed in ad
+after reload {"page":"viewsched","q":false,"qtext":"","list":false,"sqn":"142TALON","focus":"BODY","view":"Saber · Admin","tpick":false,"unsaved":false} disk ["raptor:tracker/u142@v3:master:chart:sb2026","raptor:tracker/u142@v3:master:lay:sb2026"]
+chart shown {"page":"tracker","q":false,"qtext":"","list":false,"sqn":"142TALON","focus":"A","view":"Saber · Admin","tpick":true,"unsaved":false}
+  SCRIPT ERROR page.fill: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for locator('#dlgInput')[22m
+
+    at add (g502d.mjs?t=1797982904239:9:337)
+    at async Module.default (g502d.mjs?t=1797982904239:24:3)
+    at async Server.<anonymous> (drv.mjs:9:93)
+other chart {"page":"tracker","q":false,"qtext":"","list":false,"sqn":"149TALON","focus":"sqnMenuBtn","view":"Saber · Admin","tpick":false,"unsaved":false}
+errors []
+=== g502e.mjs v1 ===
+=== g502v.mjs v1 ===
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+# world P browser 26.5 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+  signed in ad
+  signed in ad
+  signed in ad2
+  signed in ad2
+  signed in ad9
+menu Schedules142Your squadron149View only
+picked 149 {"page":"tracker","sqn":"142TALON","q":"You have unsaved chart edits on “2026”.\n\nSave them before switching to 149?","ball":true}
+Escape {"page":"tracker","sqn":"142TALON","q":null,"ball":true}
+Discard {"page":"viewsched","sqn":"149TALON","q":null,"ball":false}
+errors []
+  signed in ad
+  bell [{"id":"bell-line-nmrjy2sh73nba","un":true,"t":"142149149Public holidayThu 23 Jul1 input needs an OIL answer · Kestrelnow"},{"id":"bell-line-nmrjy2hjw2dgd","un":true,"t":"142149142MeetingMon 20 JulYou were added · Hunternow"}]
+"Discard them" twice, 60 ms apart: {"page":"inputs","sqn":"149TALON","input":"⠿Osprey · 23 Jul✕PersonA","oil":true} clicks [[42000,"dlgAlt","","Discard them"],[42700,"odl-by","icard-by","By Kestrel"]]
+  stands: page=inputs focus=DIV@win-inputedit.floatwin inpedwin front "⠿Osprey · 23 Jul✕PersonA" undo=off(Undo) redo=off(Redo)
+      · win-inputedit* "⠿Osprey · 23 Jul✕PersonALL AVAILALLCondo" [12,12,378,850]
+      · win-oilday "⠿OIL — Thu 23 JulPublic holiday✕1 to ans" [12,328,378,218] COVERED-by inped-k
+"Discard them" twice, 180 ms apart: {"page":"inputs","sqn":"149TALON","input":"⠿Osprey · 23 Jul✕PersonA","oil":true} clicks [[55128,"dlgAlt","","Discard them"],[55905,"odl-by","icard-by","By Kestrel"]]
+  stands: page=inputs focus=DIV@win-inputedit.floatwin inpedwin front "⠿Osprey · 23 Jul✕PersonA" undo=off(Undo) redo=off(Redo)
+      · win-inputedit* "⠿Osprey · 23 Jul✕PersonALL AVAILALLCondo" [12,12,378,850]
+      · win-oilday "⠿OIL — Thu 23 JulPublic holiday✕1 to ans" [12,328,378,218] COVERED-by inped-k
+"Save them" twice, 120 ms apart: {"page":"tracker","sqn":"149TALON","input":null,"oil":true} clicks [[68006,"dlgOk","primary","Save them"],[68580,"odl-yes-imrjy2n5kh28gw1","upconf-seg","Yes · FO"]]
+  stands: page=tracker focus=BUTTON@odl-yes-imrjy2n5kh28gw1.upconf-seg on-pick "" undo=none redo=none
+      · win-oilday* "⠿OIL — Thu 23 JulPublic holiday✕1 of 1 a" [12,328,378,218]
+"Stay" twice, 120 ms apart: {"page":"tracker","sqn":"142TALON","input":null,"oil":false} clicks [[79761,"dlgCancel","","Stay"],[80015,"flowSvg","[object SVGAnimatedStrin","ST-01\n  \n  ST-02\n  \n"]]
+  stands: page=tracker focus=DIV#board.board "ST-01
+  
+  ST-02
+  
+  AC" undo=none redo=none
+errors []
+=== g504.mjs v1 ===
+=== g504.mjs v1 ===
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+# world P browser 26.5 app clock Tue Jul 14 2026 09:00:01 GMT+0800  
+  signed in ad
+  signed in ad
+  signed in ad2
+  signed in ad2
+  (scrolled to [data-icday="2026-07-16"] hit false ib-bar red kd k-oilt )
+  press: NOT DRAWN #icPopAdd
+  (scrolled to [data-icday="2026-07-16"] hit false ib-bar red kd k-oilt )
+  press: NOT DRAWN #icPopAdd
+  signed in ad
+bell then number {"bell":false,"menu":true,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"viewsched","focus":"sqnMenuBtn"}
+then the bell {"bell":true,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"viewsched","focus":"notifyBell"}
+keys at the bell true
+Enter on the bell {"bell":true,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"viewsched","focus":"notifyBell"}
+keys back to the number true {"bell":true,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"viewsched","focus":"sqnMenuBtn"}
+  signed in ad
+Enter on the number {"bell":false,"menu":true,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"viewsched","focus":"u142"}
+arrow down {"bell":false,"menu":true,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"viewsched","focus":"u149"}
+bell then number {"bell":false,"menu":true,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"viewsched","focus":"sqnMenuBtn"}
+Escape 1 {"bell":false,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"viewsched","focus":"sqnMenuBtn"}
+then the bell {"bell":true,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"viewsched","focus":"notifyBell"}
+Escape 2 {"bell":false,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"viewsched","focus":"sqnMenuBtn"}
+Space on the number {"bell":false,"menu":true,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"viewsched","focus":"u142"}
+list scroll before [0,621,467,0] after [0,621,467,0]
+Tab from the list to the bell {"bell":false,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"viewsched","focus":"notifyBell"}
+Space on the bell {"bell":true,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"viewsched","focus":"notifyBell"}
+Escape 1 {"bell":false,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"viewsched","focus":"notifyBell"}
+Escape 2 {"bell":false,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"viewsched","focus":"notifyBell"}
+list scroll before [0,621,468,0] after [153,621,468,0]
+list open, the box pressed {"bell":false,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"inputs","focus":"win-inputedit"}
+  SCRIPT ERROR page.evaluate: TypeError: null is not an object (evaluating 'document.getElementById('bugText').value')
+    at Module.default (g504.mjs?t=1797983059947:26:252)
+    at async Server.<anonymous> (drv.mjs:9:93)
+list open, the box pressed {"bell":false,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"help","focus":"bugText"}
+box holds typed
+squadron list open, the box pressed {"bell":false,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"help","focus":"bugText"}
+card {"bell":false,"menu":true,"dmenu":false,"drawer":false,"card":true,"sqn":"142TALON","page":"admin","focus":"discard-stay","cs":"Bandit","ini":"BK"} Discard what you typed?Add a personDiscardKeep editing
+Escape 1 {"bell":false,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"admin","focus":"accAddIni","cs":"Bandit","ini":"BK"}
+a press off it {"bell":false,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"admin","focus":"accAddIni","cs":"Bandit","ini":"BK"}
+Discard {"bell":false,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"149TALON","page":"admin","focus":"sqnMenuBtn"}
+  saved by Discard: NO CHANGE
+errors []
+=== g510.mjs v1 ===
+=== g510.mjs v1 ===
+=== g504p.mjs v1 ===
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  ?timing
+  signed in ad
+  signed in ad
+bell open, the page pressed below it {"bell":false,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"help","focus":"notifyBell"}
+squadron list open, the box pressed {"bell":false,"menu":true,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"help","focus":"BODY"}
+box holds 
+  signed in ad2
+  signed in ad2
+card {"bell":false,"menu":true,"dmenu":false,"drawer":false,"card":true,"sqn":"142TALON","page":"admin","focus":"discard-stay","cs":"Bandit","ini":"BK"} Discard {"x":154.1796875,"y":252.734375,"w":70.390625,"h":44,"l":118.984375,"t":230.734375,"hit":true,"over":"abtn danger"}
+a press off it {"bell":false,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"admin","focus":"accAddIni","cs":"Bandit","ini":"BK"}
+bell then menu button {"bell":false,"menu":false,"dmenu":false,"drawer":true,"card":false,"sqn":"142TALON","page":"admin","focus":"burger","cs":"Bandit","ini":"BK"}
+last choice {"bell":false,"menu":false,"dmenu":true,"drawer":true,"card":true,"sqn":"142TALON","page":"admin","focus":"discard-stay","cs":"Bandit","ini":"BK"} card {"x":171,"y":206.1171875,"w":300,"h":119.734375,"l":21,"t":146.25,"hit":true,"over":"askcard ac-below ac-panel"} Discard {"x":166.1796875,"y":230.984375,"w":70.390625,"h":44,"l":130.984375,"t":208.984375,"hit":true,"over":"abtn danger"}
+Keep editing {"bell":false,"menu":false,"dmenu":false,"drawer":false,"card":false,"sqn":"142TALON","page":"admin","focus":"accAddIni","cs":"Bandit","ini":"BK"}
+  signed in ad
+readout before {"login":false,"bell":false,"focus":"BODY","badge":"Saber · Admin","page":"viewsched","readout":"floatwin timingwin ⠿TimingThis computer only. Shown because the address ends in ?timingCopy all✕Start-up, fro"}
+  signed in ad
+Discard, double tap {"bell":false,"menu":false,"dmenu":false,"drawer":true,"card":false,"sqn":"149TALON","page":"admin","focus":"drawerSqnBtn"}
+  saved by Discard: NO CHANGE
+errors []
+signed out with the bell up {"login":true,"name":"","bell":false,"err":"","focus":"luser","page":"viewsched","readout":null}
+  sign-in page: page=viewsched focus=INPUT#luser. "" undo=none redo=none
+signed out with the bell up {"login":true,"name":"","bell":false,"err":"","focus":"luser","page":"viewsched","readout":"floatwin timingwin ⠿TimingThis computer only. Shown because the address ends in ?timingCopy all✕Start-up, fro"}
+  sign-in page: page=viewsched focus=INPUT#luser. "" undo=none redo=none
+      · floatwin.timingwin "⠿TimingThis computer only. Shown because" [1064,480,360,404]
+the bell's old place pressed {"login":true,"name":"","bell":false,"err":"","focus":"BODY","page":"viewsched","readout":null}
+the bell's old place pressed {"login":true,"name":"","bell":false,"err":"","focus":"BODY","page":"viewsched","readout":"floatwin timingwin ⠿TimingThis computer only. Shown because the address ends in ?timingCopy all✕Start-up, fro"}
+keys {"login":true,"name":"","bell":false,"err":"","focus":"BODY","page":"viewsched","readout":null}
+keys {"login":true,"name":"","bell":false,"err":"","focus":"BODY","page":"viewsched","readout":"floatwin timingwin ⠿TimingThis computer only. Shown because the address ends in ?timingCopy all✕Start-up, fro"}
+half a name, Escape {"login":true,"name":"u","bell":false,"err":"","focus":"luser","page":"viewsched","readout":"floatwin timingwin ⠿TimingThis computer only. Shown because the address ends in ?timingCopy all✕Start-up, fro"}
+readout pressed {"login":true,"name":"u","bell":false,"err":"","focus":"luser","page":"viewsched","readout":"floatwin timingwin ⠿TimingThis computer only. Shown because the address ends in ?timingCopy all✕Start-up, fro"}
+  signed in ad
+  signed in us
+R in {"login":false,"bell":false,"focus":"BODY","badge":"Ranger · Member","page":"viewsched","readout":"floatwin timingwin ⠿TimingThis computer only. Shown because the address ends in ?timingCopy all✕Start-up, fro"}
+try 1 after Escape us | saw ["inside as Ranger · Member"] | end {"login":false,"bell":false,"focus":"BODY","badge":"Ranger · Member","page":"viewsched","readout":null}
+  signed in as Ranger · Member
+  saved ["raptor:inputs/imrjy2pohorq5jm by stiff"]
+  signed in ad
+try 2 after Escape us | saw ["inside as Ranger · Member"] | end {"login":false,"bell":false,"focus":"BODY","badge":"Ranger · Member","page":"viewsched","readout":null}
+  signed in as Ranger · Member
+  saved ["raptor:inputs/imrjy2v2lo17wdm by stiff"]
+  signed in ad
+  SCRIPT ERROR page.waitForSelector: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for locator('#luser') to be visible[22m
+
+    at Module.default (g510.mjs?t=1797983164284:22:13)
+    at async Server.<anonymous> (drv.mjs:9:93)
+=== peek.mjs v1 ===
+  D: page=inputs focus=BUTTON#inpEditSave.abtn primary "" undo=off(Undo) redo=off(Redo)
+      · win-inputsday "⠿Sat 4 Jul+ Note✕+ Input1 inputLATEAll d" [994,96,430,254] COVERED-by inped-k
+      · win-inputedit* "⠿New input · Jul 4✕PersonALL AVAILALLAce" [994,96,430,780]
+[null,null,"Sync · slow"]
+  P: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — a leave request’s remarks or documents) redo=off(Redo)
+[null,null,"Sync · slow"]
+=== g504t.mjs v1 ===
+=== g510b.mjs v1 ===
+=== g510b.mjs v1 ===
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+# world P browser 26.5 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+  SCRIPT ERROR Error: Retry the whole walk with a higher WALK_BROWSERS or split the group.
+    at enter (pc-places.mjs:794:13)
+    at async bookWalk (pc-places.mjs:942:16)
+    at async engine.<computed> [as launch] (pc-browser.mjs:53:53)
+    at async Module.world (lib.mjs:15:23)
+    at async Module.desk (desk.mjs?5:41:13)
+    at async Module.default (g510b.mjs?t=1797983243053:7:20)
+    at async Server.<anonymous> (drv.mjs:9:93)
+  signed in ad
+  signed in ad
+fast try 2 saw the page reloaded: Error: page.evaluate: TypeError: Illegal invocation
+    at s end {"login":false,"bell":false,"focus":"icPopAdd","who":"Saber · Admin","page":"inputs"}
+help box list up before true met page < sqm-dim -> still up: true events ["pointerdown>sqm-dim","pointerup>sqm-dim","click>sqm-dim"]
+  saved ["raptor:inputs/imrjy2dazp3bh8m by stiff"]
+   1.5 s later true
+   tapped again: still up true ["pointerdown>sqm-dim","pointerup>sqm-dim","click>sqm-dim"]
+  signed in ad
+help low list up before true met page < sqm-dim -> still up: true events ["pointerdown>sqm-dim","pointerup>sqm-dim","click>sqm-dim"]
+   1.5 s later true
+   tapped again: still up true ["pointerdown>sqm-dim","pointerup>sqm-dim","click>sqm-dim"]
+help mid list up before true met page < sqm-dim -> still up: true events ["pointerdown>sqm-dim","pointerup>sqm-dim","click>sqm-dim"]
+fast try 3 saw the page reloaded: Error: page.evaluate: TypeError: Illegal invocation
+    at s end {"login":false,"bell":false,"focus":"icPopAdd","who":"Saber · Admin","page":"inputs"}
+  saved ["raptor:inputs/imrjy2iajjhiggb by stiff"]
+   1.5 s later true
+   tapped again: still up true ["pointerdown>sqm-dim","pointerup>sqm-dim","click>sqm-dim"]
+  signed in ad
+viewsched box list up before true met page < sqm-dim -> still up: true events ["pointerdown>sqm-dim","pointerup>sqm-dim","click>sqm-dim"]
+   1.5 s later true
+   tapped again: still up true ["pointerdown>sqm-dim","pointerup>sqm-dim","click>sqm-dim"]
+viewsched low list up before true met page < sqm-dim -> still up: true events ["pointerdown>sqm-dim","pointerup>sqm-dim","click>sqm-dim"]
+member view asked You have unsaved chart edits on “2026”. Save them before switching to the member view?StayDiscard themSave them
+   1.5 s later true
+shortcuts: chart unchanged true question still up true
+   tapped again: still up true ["pointerdown>sqm-dim","pointerup>sqm-dim","click>sqm-dim"]
+Stay: chart unchanged true {"login":false,"bell":false,"focus":"roleBadge","who":"Saber · Admin","page":"tracker"}
+viewsched mid list up before true met page < sqm-dim -> still up: true events ["pointerdown>sqm-dim","pointerup>sqm-dim","click>sqm-dim"]
+   1.5 s later true
+Discard: member view {"login":false,"bell":false,"focus":"roleBadge","who":"Saber · Member","page":"tracker"}
+   tapped again: still up true ["pointerdown>sqm-dim","pointerup>sqm-dim","click>sqm-dim"]
+the way back {"login":false,"bell":false,"focus":"roleBadge","who":"Saber · Admin","page":"tracker"}
+inputs box list up before true met page < sqm-dim -> still up: true events ["pointerdown>sqm-dim","pointerup>sqm-dim","click>sqm-dim"]
+asked Keep at least one course.OK
+   1.5 s later true
+after null | ST-01 ST-02 ACG-01 ACG-02 ACG-03 ACG-04 ACG-05 ACG-06 ACG-07 ACG-08 ACG-09 ST-06 CFT-01 T-01 ST-03 AVI-01 AVI-02 AVI-03 AVI-04 IAT-01 AVI-05 T-02 AVI-06 AVI-07 
+   tapped again: still up true ["pointerdown>sqm-dim","pointerup>sqm-dim","click>sqm-dim"]
+inputs low list up before true met page < sqm-dim -> still up: true events ["pointerdown>sqm-dim","pointerup>sqm-dim","click>sqm-dim"]
+out {"login":true,"name":"","bell":false,"focus":"luser","page":"viewsched"}
+   1.5 s later true
+   tapped again: still up true ["pointerdown>sqm-dim","pointerup>sqm-dim","click>sqm-dim"]
+  signed in us
+  R: page=viewsched focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+errors []
+inputs mid list up before true met page < sqm-dim -> still up: true events ["pointerdown>sqm-dim","pointerup>sqm-dim","click>sqm-dim"]
+   1.5 s later true
+   tapped again: still up true ["pointerdown>sqm-dim","pointerup>sqm-dim","click>sqm-dim"]
+=== g510b.mjs v1 ===
+=== g510h.mjs v1 ===
+# world P browser 26.5 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+  signed in ad
+  signed in ad
+try 8 saw the page reloaded: Error: page.evaluate: Execution context was destroyed, most likely because of a navigation end {"card":true,"name":""}
+  Sign in pressed again {"card":true,"name":""}
+  saved ["raptor:inputs/imrjy3o2v80wq81 by stiff"]
+  press: NOT DRAWN #logout
+  signed in ad
+burger with the bell up true bell false
+out {"login":true,"name":"","bell":false,"focus":"luser","page":"viewsched"}
+old place tapped {"login":true,"name":"","bell":false,"focus":"BODY","page":"viewsched"}
+  signed in ad
+try 9 saw the page reloaded: Error: page.evaluate: Execution context was destroyed, most likely because of a navigation end {"card":true,"name":""}
+  Sign in pressed again {"card":true,"name":""}
+  saved ["raptor:inputs/imrjy3syjaoau7x by stiff"]
+  press: NOT DRAWN #logout
+  signed in ad
+fast try 2 saw the page reloaded: Error: page.evaluate: TypeError: The HTMLInputElement.value  end {"login":false,"bell":false,"focus":"icPopAdd","who":"Saber · Admin","page":"inputs"}
+  saved ["raptor:inputs/imrjy2ig87jhsup by stiff"]
+  press: NOT DRAWN #drawerLogout
+  SCRIPT ERROR page.waitForSelector: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for locator('#luser') to be visible[22m
+
+    at Module.signIn (lib.mjs:72:16)
+    at Module.default (g510b.mjs?t=1797983306916:27:216)
+    at async Server.<anonymous> (drv.mjs:9:93)
+=== g510h.mjs v1 ===
+  press: NOT DRAWN #drawerLogout
+  SCRIPT ERROR page.waitForSelector: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for locator('#luser') to be visible[22m
+
+    at Module.signIn (lib.mjs:72:16)
+    at Module.default (g510h.mjs?t=1797983330192:6:92)
+    at async Server.<anonymous> (drv.mjs:9:93)
+=== g510p.mjs v1 ===
+=== g510s.mjs v1 ===
+# world P browser 26.5 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+  signed in ad
+  signed in ad
+burger with the bell up true bell false
+out {"login":true,"name":"","bell":false,"focus":"luser","page":"viewsched"}
+old place tapped {"login":true,"name":"","bell":false,"focus":"BODY","page":"viewsched"}
+slowed 6 {"seen":"[\"app\",\"card, name \\\"\\\"\",\"card, name \\\"us\\\"\",\"app\"]","card":false,"who":"Ranger · Member"}
+  saved ["raptor:inputs/imrjy4mx5fb57rr by stiff"]
+  signed in ad
+  signed in ad
+member view asked You have unsaved chart edits on “2026”. Save them before switching to the member view?StayDiscard themSave them
+Stay: chart unchanged true {"login":false,"bell":false,"focus":"BODY","who":"Saber · Admin","page":"tracker"}
+slowed 12 {"seen":"[\"app\",\"card, name \\\"\\\"\",\"app\"]","card":false,"who":"Ranger · Member"}
+  saved ["raptor:inputs/imrjy4v7icrqyrm by stiff"]
+Discard: member view {"login":false,"bell":false,"focus":"BODY","who":"Saber · Member","page":"tracker"}
+  signed in ad
+the way back {"login":false,"bell":false,"focus":"BODY","who":"Saber · Admin","page":"tracker"}
+asked Keep at least one course.OK
+after null | ST-01 ST-02 ACG-01 ACG-02 ACG-03 ACG-04 ACG-05 ACG-06 ACG-07 ACG-08 ACG-09 ST-06 CFT-01 T-01 ST-03 AVI-01 AVI-02 AVI-03 AVI-04 IAT-01 AVI-05 T-02 AVI-06 AVI-07 
+out {"login":true,"name":"","bell":false,"focus":"luser","page":"viewsched"}
+  signed in us
+  R: page=viewsched focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+errors []
+slowed 20 {"seen":"[\"app\",\"card, name \\\"\\\"\",\"card, name \\\"us\\\"\",\"app\"]","card":false,"who":"Ranger · Member"}
+  saved ["raptor:inputs/imrjy56biswqi5s by stiff"]
+  signed in ad
+=== x5.mjs v1 ===
+  signed in ad
+[["BUTTON.planselbtn planmenu",1],["BUTTON.dbeak locked beak",1],["DIV.signoff day-sign signbar",1],["SPAN.seat slot,drag",54],["SPAN.puck sm person",37],["SPAN.puck sm warn hard boxred person",6],["SPAN.puck sm warn person",1],["SPAN.puck sm san person",5],["SPAN.puck sm warn hard boxred me person",2],["SPAN.pucks ",8],["SPAN.puck warn hard boxred me person",2],["SPAN.puck r warn note person",4],["SPAN.puck warn hard boxred person",3],["SPAN.puck r person",2],["SPAN.puck person",1],["SPAN.puck r warn hard boxred person",1],["SPAN.puck warn person",1],["SPAN.puck r warn san person",1],["SPAN.puck boxdot person",1],["SPAN.puck r sm person",20],["SPAN.puck r sm warn hard boxred person",3],["DIV.availpuck sec sec-avail ",1],["SPAN.seat drag,person",35],["SPAN.puck sm boxdot person",1],["SPAN.puck r sm warn san person",1],["SPAN.seat inpseat",2]]
+["{\"sign\":\"cur\",\"signday\":\"0\"}dj=Ace,shaft=Anvil","{\"sign\":\"sked\",\"signday\":\"0\"}shaft=Anvil,glass=Basher","{\"sign\":\"plan\",\"signday\":\"0\"}shaft=Anvil,glass=Basher","{\"sign\":\"appr\",\"signday\":\"0\"}shaft=Anvil,glass=Basher"]
+  changes: page=editsched focus=BUTTON#histBtn.abtn chgbtn on "" undo=off(Undo) redo=off(Redo)
+      · chgwin.front* "⠿Changes · week of 13/70 changes this we" [1044,96,380,560]
+
+["DIV.icard redidy-row-imrjy27b5fpkxv8","DIV.icard ambidy-row-imrjy2ajwnrkq9o"]
+=== e25.mjs v1 ===
+=== e25.mjs v1 ===
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+# world P browser 26.5 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+  signed in ad
+  signed in ad
+  bidding Open for bidding 14 Jul – 31 Jul
+  bidding Open 14 Jul – 31 Jul
+  signed in us
+  signed in us
+  Ranger bid LL LL
+  Ranger bid LL LL
+  signed in ad
+  signed in ad
+phone: the Calendar fills the screen, closed before going on
+  seat a:0.1.0: page=editsched focus=SPAN.puck sm sel "WardenIP" undo=off(Undo) redo=off(Redo)
+      · chgwin.front* "⠿Changes · week of 13/70 changes this we" [1044,96,380,560]
+      · win-days "⠿Calendaradmins only✕MonthHolidays‹July " [544,96,880,602]
+  seat a:0.1.0: page=editsched focus=SPAN.puck sm sel "WardenIP" undo=off(Undo) redo=off(Redo)
+      · chgwin.bar.front* "History on · 0 changesShow ▴✕" [12,813,378,49]
+  all begun: page=inputs focus=BUTTON#notifyBell.bellbtn "" undo=off(Undo) redo=off(Redo)
+      · win-inputsday "⠿Tue 7 Jul+ Note✕+ Input2 inputstill 9 J" [994,96,430,311] COVERED-by inped-k
+      · bell-list "Nothing newShow142149" [782,50,348,103]
+      · win-inputedit* "⠿Saber · 7 Jul✕PersonALL AVAILALLAceAnvi" [994,96,430,780]
+      · win-days "⠿Calendaradmins only✕MonthHolidays‹July " [544,96,880,602]
+  all begun: page=inputs focus=BUTTON@inped-escask-stay.abtn primary "" undo=off(Undo) redo=off(Redo)
+      · win-inputsday "⠿Tue 7 Jul+ Note✕+ Input2 inputstill 9 J" [0,8,402,854] COVERED-by win-bar
+      · win-inputedit* "⠿Saber · 7 Jul✕This input has unsaved ch" [12,12,378,850]
+      · inped-escask "This input has unsaved changes. Close it" [80,76,300,114]
+  on Help: page=help focus=DIV.airpop-box inpedbox "Saber · 7 Jul✕PersonALL " undo=none redo=none
+      · inpEditPop "Saber · 7 Jul✕PersonALL AVAILALLAceAnvil" [0,0,1440,900]
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹July " [544,96,880,602] COVERED-by airpop
+  press: NOT DRAWN #drawerNav a[data-page="help"]
+  goTo help but page is inputs
+  on Help: page=inputs focus=BODY.in-cal "142TALONEdit ScheduleVie" undo=off(Undo) redo=off(Redo)
+      · win-inputsday "⠿Tue 7 Jul+ Note✕+ Input2 inputstill 9 J" [0,8,402,854] COVERED-by win-bar
+      · win-inputedit* "⠿Saber · 7 Jul✕PersonALL AVAILALLAceAnvi" [12,12,378,850]
+  press: NOT DRAWN #drawerNav a[data-page="inputs"]
+  back: page=inputs focus=BODY.in-cal "142TALONEdit ScheduleVie" undo=off(Undo) redo=off(Redo)
+      · win-inputsday "⠿Tue 7 Jul+ Note✕+ Input2 inputstill 9 J" [0,8,402,854] COVERED-by win-bar
+      · win-inputedit* "⠿Saber · 7 Jul✕PersonALL AVAILALLAceAnvi" [12,12,378,850]
+edit box Unsaved edit
+  goTo inputs but page is help
+  back: page=help focus=BUTTON@inped-escask-stay.abtn primary "" undo=none redo=none
+      · inpEditPop "Saber · 7 Jul✕This input has unsaved cha" [0,0,1440,900]
+      · inped-escask "This input has unsaved changes. Close it" [625,223,300,106]
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹July " [544,96,880,602] COVERED-by airpop
+edit box Unsaved edit
+  press: NOT DRAWN #drawerLogout
+  Logout: page=inputs focus=BODY.in-cal "142TALONEdit ScheduleVie" undo=off(Undo) redo=off(Redo)
+      · win-inputsday "⠿Tue 7 Jul+ Note✕+ Input2 inputstill 9 J" [0,8,402,854] COVERED-by win-bar
+      · win-inputedit* "⠿Saber · 7 Jul✕PersonALL AVAILALLAceAnvi" [12,12,378,850]
+card null
+  press: NOT DRAWN [data-testid="discard-stay"]
+  Keep editing: page=inputs focus=BODY.in-cal "142TALONEdit ScheduleVie" undo=off(Undo) redo=off(Redo)
+      · win-inputsday "⠿Tue 7 Jul+ Note✕+ Input2 inputstill 9 J" [0,8,402,854] COVERED-by win-bar
+      · win-inputedit* "⠿Saber · 7 Jul✕PersonALL AVAILALLAceAnvi" [12,12,378,850]
+edit box Unsaved edit
+  saved before signing out: NO CHANGE
+  Logout: page=help focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+      · inpEditPop "Saber · 7 Jul✕PersonALL AVAILALLAceAnvil" [0,0,1440,900]
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹July " [544,96,880,602] COVERED-by airpop
+card null
+  press: NOT DRAWN [data-testid="discard-stay"]
+  Keep editing: page=help focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+      · inpEditPop "Saber · 7 Jul✕PersonALL AVAILALLAceAnvil" [0,0,1440,900]
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹July " [544,96,880,602] COVERED-by airpop
+edit box Unsaved edit
+  saved before signing out: NO CHANGE
+  press: NOT DRAWN #drawerLogout
+  press: NOT DRAWN [data-testid="discard-go"]
+  signed out: page=inputs focus=BODY.in-cal "142TALONEdit ScheduleVie" undo=off(Undo) redo=off(Redo)
+      · win-inputsday "⠿Tue 7 Jul+ Note✕+ Input2 inputstill 9 J" [0,8,402,854] COVERED-by win-bar
+      · win-inputedit* "⠿Saber · 7 Jul✕PersonALL AVAILALLAceAnvi" [12,12,378,850]
+  press: NOT DRAWN #luser
+  press: NOT DRAWN [data-testid="discard-go"]
+  signed out: page=help focus=BUTTON@inped-escask-stay.abtn primary "" undo=none redo=none
+      · inpEditPop "Saber · 7 Jul✕This input has unsaved cha" [0,0,1440,900]
+      · inped-escask "This input has unsaved changes. Close it" [625,223,300,106]
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹July " [544,96,880,602] COVERED-by airpop
+  press: NOT DRAWN #luser
+  SCRIPT ERROR page.evaluate: TypeError: null is not an object (evaluating 'document.getElementById('luser').value')
+    at Module.default (e25.mjs?t=1797983436810:25:156)
+    at async Server.<anonymous> (drv.mjs:9:93)
+  SCRIPT ERROR page.evaluate: TypeError: Cannot read properties of null (reading 'value')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:39)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at Module.default (e25.mjs?t=1797983436810:25:156)
+    at async Server.<anonymous> (drv.mjs:9:93)
+=== e25.mjs v1 ===
+=== e25.mjs v1 ===
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+# world P browser 26.5 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+  signed in ad
+  signed in ad
+  bidding Open for bidding 14 Jul – 31 Jul
+  bidding Open 14 Jul – 31 Jul
+  signed in us
+  signed in us
+  Ranger bid LL LL
+  Ranger bid LL LL
+  signed in ad
+  signed in ad
+phone: the Calendar fills the screen, closed before going on
+  seat a:0.1.0: page=editsched focus=SPAN.puck sm sel "WardenIP" undo=off(Undo) redo=off(Redo)
+      · chgwin.front* "⠿Changes · week of 13/70 changes this we" [1044,96,380,560]
+      · win-days "⠿Calendaradmins only✕MonthHolidays‹July " [544,96,880,602]
+  seat a:0.1.0: page=editsched focus=SPAN.puck sm sel "WardenIP" undo=off(Undo) redo=off(Redo)
+      · chgwin.bar.front* "History on · 0 changesShow ▴✕" [12,813,378,49]
+  on Help: page=help focus=A.on "Help" undo=none redo=none
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹July " [544,96,880,602]
+  on Help: page=help focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+  back: page=inputs focus=A.on "Inputs" undo=off(Undo) redo=off(Redo)
+      · win-days* "⠿Calendaradmins only✕MonthHolidays‹July " [544,96,880,602]
+  back: page=inputs focus=BODY.in-cal "142TALONEdit ScheduleVie" undo=off(Undo) redo=off(Redo)
+  all begun: page=inputs focus=BUTTON#notifyBell.bellbtn "" undo=off(Undo) redo=off(Redo)
+      · win-inputsday "⠿Tue 7 Jul+ Note✕+ Input2 inputstill 9 J" [994,96,430,311] COVERED-by inped-k
+      · bell-list "Nothing newShow142149" [782,50,348,103]
+      · win-inputedit* "⠿Saber · 7 Jul✕PersonALL AVAILALLAceAnvi" [994,96,430,780]
+      · win-days "⠿Calendaradmins only✕MonthHolidays‹July " [544,96,880,602]
+  Logout: page=inputs focus=BUTTON@discard-stay.abtn primary "" undo=off(Undo) redo=off(Redo)
+      · win-inputsday "⠿Tue 7 Jul+ Note✕+ Input2 inputstill 9 J" [994,96,430,311] COVERED-by askcard ac-below ac-over ac-pa
+      · win-inputedit* "⠿Saber · 7 Jul✕PersonALL AVAILALLAceAnvi" [994,96,430,780] COVERED-by askcard ac-below ac-over ac-pa
+      · win-days "⠿Calendaradmins only✕MonthHolidays‹July " [544,96,880,602]
+      · discard-card "Discard what you typed?Saber, 7 JulDisca" [985,51,300,112]
+card Discard what you typed?Saber, 7 JulDiscardKeep editing
+  Keep editing: page=inputs focus=INPUT#inpEditRmk. "Unsaved edit" undo=off(Undo) redo=off(Redo)
+      · win-inputsday "⠿Tue 7 Jul+ Note✕+ Input2 inputstill 9 J" [994,96,430,311] COVERED-by inped-k
+      · win-inputedit* "⠿Saber · 7 Jul✕PersonALL AVAILALLAceAnvi" [994,96,430,780]
+      · win-days "⠿Calendaradmins only✕MonthHolidays‹July " [544,96,880,602]
+edit box Unsaved edit
+  saved before signing out: NO CHANGE
+edit asks This input has unsaved changes. Close it and lose them?Discard and closeKeep editing
+  signed out: page=viewsched focus=INPUT#luser. "" undo=none redo=none
+half name after Escape u []
+  signed in us
+  R in: page=viewsched focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+shade left? page < fcell bto
+  R Escape: page=viewsched focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+  R Tab: page=viewsched focus=A.on "View-only Sched" undo=none redo=none
+  R taps where S's window stood: page=viewsched focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+  all begun: page=admin focus=BUTTON#notifyBell.bellbtn "" undo=off(Undo) redo=off(Redo)
+      · bell-list "Nothing newShow142149" [8,46,386,104]
+  Logout: page=admin focus=BUTTON@discard-stay.abtn primary "" undo=off(Undo) redo=off(Redo)
+      · drawer "142TALON142 · Your squadronMenuEdit Sche" [0,0,402,874]
+      · discard-card "Discard what you typed?Add a personDisca" [16,560,300,120]
+card Discard what you typed?Add a personDiscardKeep editing
+  Keep editing: page=admin focus=INPUT#accAddIni. "UE" undo=off(Undo) redo=off(Redo)
+edit box 
+  saved before signing out: NO CHANGE
+  R first window: page=leavewar focus=DIV@person-window.bidsheet nonmodal "Reaper✕BalancesLVE0 take" undo=off(Undo) redo=off(Redo)
+      · person-window "Reaper✕BalancesLVE0 takenOfficial balPen" [852,130,560,432]
+  R after one press: page=leavewar focus=BUTTON@person-dice.whoedit "" undo=off(Undo) redo=off(Redo)
+  signed out: page=viewsched focus=INPUT#luser. "" undo=none redo=none
+  signed in ad
+  S again: page=viewsched focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+half name after Escape u []
+  signed in us
+  R in: page=viewsched focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+shade left? page < ah-row
+  R taps where S's window stood: page=viewsched focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+  S first window: page=leavewar focus=DIV@person-window.bidsheet nonmodal "Reaper✕BalancesLVE0 take" undo=off(Undo) redo=off(Redo)
+      · person-window "Reaper✕BalancesLVE0 takenOfficial balPen" [852,130,560,460]
+  S after one press: page=leavewar focus=BUTTON@person-dice.whoedit "" undo=off(Undo) redo=off(Redo)
+  saved: S's things: NO CHANGE
+any saved record holding the unsaved words 394 []
+  (scrolled to [data-testid="person-dice"] hit false nm )
+  signed in ad9
+  149 admin: page=viewsched focus=BODY. "149TALONEdit ScheduleVie" undo=none redo=none
+  K first window: page=leavewar focus=DIV@person-window.bidsheet nonmodal "Kestrel✕BalancesLVE0 tak" undo=off(Undo) redo=off(Redo)
+      · person-window "Kestrel✕BalancesLVE0 takenOfficial balPe" [852,130,560,460]
+  K after one press: page=leavewar focus=BUTTON@person-kes9.whoedit "" undo=off(Undo) redo=off(Redo)
+  R first window: page=leavewar focus=DIV@person-window.bidsheet nonmodal "Reaper✕BalancesLVE0 take" undo=off(Undo) redo=off(Redo)
+      · person-window "Reaper✕BalancesLVE0 takenOfficial balPen" [10,213,382,449]
+  R after one press: page=leavewar focus=BUTTON.whoedit "" undo=off(Undo) redo=off(Redo)
+  after two minutes: page=leavewar focus=A.on "Leave War" undo=off(Undo) redo=off(Redo)
+grid drawn 10
+errors []
+  signed in ad
+  S again: page=viewsched focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+  (scrolled to [data-testid="person-dice"] hit true nm )
+  S first window: page=leavewar focus=DIV@person-window.bidsheet nonmodal "Reaper✕BalancesLVE0 take" undo=off(Undo) redo=off(Redo)
+      · person-window "Reaper✕BalancesLVE0 takenOfficial balPen" [10,190,382,493]
+  S after one press: page=leavewar focus=BUTTON@person-dice.whoedit "" undo=off(Undo) redo=off(Redo)
+  saved: S's things: NO CHANGE
+any saved record holding the unsaved words 374 []
+  signed in ad9
+  149 admin: page=viewsched focus=BODY. "149TALONEdit ScheduleVie" undo=none redo=none
+  (scrolled to [data-testid="person-kes9"] hit true nm )
+  K first window: page=leavewar focus=DIV@person-window.bidsheet nonmodal "Kestrel✕BalancesLVE0 tak" undo=off(Undo) redo=off(Redo)
+      · person-window "Kestrel✕BalancesLVE0 takenOfficial balPe" [10,190,382,493]
+  K after one press: page=leavewar focus=BUTTON@person-kes9.whoedit "" undo=off(Undo) redo=off(Redo)
+  after two minutes: page=leavewar focus=BODY. "149TALONEdit ScheduleVie" undo=off(Undo) redo=off(Redo)
+grid drawn 10
+errors []
+=== e08.mjs v1 ===
+=== e08.mjs v1 ===
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+# world P browser 26.5 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+  signed in ad
+  signed in ad
+  bidding Open for bidding 14 Jul – 31 Jul
+  bidding Open 14 Jul – 31 Jul
+  signed in us
+  signed in us
+  Ranger bid LL LL
+  signed in ad
+  Ranger bid LL LL
+  signed in ad2
+  signed in ad
+  signed in ad2
+  signed in ad
+bell ["MeetingMon 20 JulYou were added · Hunternow"]
+  1 bell closed by a press outside: page=viewsched focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+  signed in ad
+bell ["MeetingMon 20 JulYou were added · Hunternow"]
+  2 the man closed by his cross: page=leavewar focus=BUTTON@person-bane.whoedit "" undo=off(Undo) redo=off(Redo)
+  1 bell closed by a press outside: page=viewsched focus=BODY. "142TALONEdit ScheduleVie" undo=none redo=none
+window Ranger20–21 JulAuto-approve✕No manning row is amber or redLL · Placed Ranger · Tue 14 Jul, 09:00ApproveRefuse⇄MoveDeletetill 21 JulDocumentWhole dayAMPMAll 2 daysMon 20LL10.5OL10.5OIL−2CCL0FCL3PL−0.5EL2CL−2CSEODGrant OIL⋯
+  3 approved: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — a decision on a bid) redo=off(Redo)
+  approve saved: 
+       - raptor:leavewar/u142@rec:y2026:rmrjy2jyw2d48e {"id":"rmrjy2jyw2d48e","kind":"request","code":"LL","state":"pending","placedBy":"bane","placedAt":1783990816664,"ord":1024,"pid":"bane","date":"2026-07-21"}
+       - raptor:leavewar/u142@rec:y2026:rmrjy2jyv10zad {"id":"rmrjy2jyv10zad","kind":"request","code":"LL","state":"pending","placedBy":"bane","placedAt":1783990816663,"ord":1024,"pid":"bane","date":"2026-07-20"}
+       + raptor:settings/elog:mrjy2ri22urj.000001 {"t":1783990836162,"who":"Saber","pid":"stiff","di":null,"date":"2026-07-20","key":"","lbl":"Ranger · LL approved on the Leave War · 20 Jul–21 Jul","from":"","to":"","end":"2026-07-21","iid":"imrjy2yzuqr3ctq","itype":"LL","sect":"abs","sub":"bane","u":"u142","lineId":"mrjy2ri22urj.000001","step":"mrjy2ri22urj.s0"}
+       + raptor:inputs/imrjy2yzuqr3ctq {"date":"Jul 20","yr":2026,"type":"LL","remarks":"","endDate":"Jul 21","allday":true,"lw":"y2026","mod":"2026-07-14","lwBy":"bane","lwAt":1783990816663,"lwU":"u142","iid":"imrjy2yzuqr3ctq","by":"stiff","modBy":"stiff","at":1783990836139,"modAt":1783990836139,"people":[{"p":"bane","by":"stiff","at":1783990836139}],"ord":56320}
+       + raptor:changes/cmrjy2z0i0xidd7-0 {"type":"lw.decide","seqs":[0],"actorId":"acad","at":"2026-07-14T01:00:36.162Z","items":[{"table":"Input","key":"inputs/imrjy2yzuqr3ctq","op":"put"},{"table":"Notice","key":"notices/nmrjy2z091zvs","op":"put"},{"table":"LeaveBid","key":"leavewar/u142@rec:y2026:rmrjy2jyv10zad","op":"delete"},{"table":"LeaveBid","key":"leavewar/u142@rec:y2026:rmrjy2jyw2d48e","op":"delete"},{"table":"EditLog","key":"settings/elog:mrjy2ri
+       + raptor:notices/nmrjy2z091zvs {"id":"nmrjy2z091zvs","to":"bane","by":"stiff","at":1783990836153,"iid":"","name":"Your leave","day":"2026-07-20","what":[{"k":"lw","c":"LL","a":"2026-07-20","b":"2026-07-21","d":"approved"}],"u":"u142"}
+   approve Undo puts the records back: true
+   approve Redo brings them again: true
+cell LL
+  (scrolled to [data-testid="person-bane"] hit true nm )
+form button@win-days-x.win-x "✕" | button@days-tab-month.days-tab "Month" | button@days-tab-holidays.days-tab.lit "Holidays" | button@hol-prev.abtn "‹" | button@hol-next.abtn "›" | button@hol-add.abtn.primary "+ Add" | button.hol-line.is-past "Thu 1 JanPHPH" | button.hol-line.is-past "Tue 17 – Wed 18 FebPHPH" | button.hol-line "Sun 9 AugPHPH" | button.hol-line "Fri 25 DecPHPH" | button@hol-export.abtn.docbtn "Export sheet" | button@hol-import.abtn.docbtn "Import sheet"
+  2 the man closed by his cross: page=leavewar focus=BUTTON@person-bane.whoedit "" undo=off(Undo) redo=off(Redo)
+  press: NOT DRAWN [data-testid="cell-bane-2026-07-20"]
+window null
+  press: NOT DRAWN [data-testid="decide-approve"]
+  3 approved: page=leavewar focus=BUTTON@person-bane.whoedit "" undo=off(Undo) redo=off(Redo)
+  approve saved: NO CHANGE
+   approve Undo puts the records back: true
+   approve Redo brings them again: true
+cell null
+form button@win-days-x.win-x "✕" | button@days-tab-month.days-tab "Month" | button@days-tab-holidays.days-tab.lit "Holidays" | button@hol-prev.abtn "‹" | button@hol-next.abtn "›" | button@hol-add.abtn.primary "+ Add" | button.hol-line.is-past "Thu 1 JanPHPH" | button.hol-line.is-past "Tue 17 – Wed 18 FebPHPH" | button.hol-line "Sun 9 AugPHPH" | button.hol-line "Fri 25 DecPHPH" | button@hol-export.abtn.docbtn "Export sheet" | button@hol-import.abtn.docbtn "Import sheet"
+=== e08b.mjs v1 ===
+=== e08b.mjs v1 ===
+  4 holiday saved: page=leavewar focus=BUTTON@hol-add.abtn primary "" undo=on(Undo — a public holiday on 30 Jul) redo=off(Redo)
+      · win-days* "⠿Calendaradmins only✕MonthHolidaysHolida" [544,96,880,447]
+  4 Escape: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — a public holiday on 30 Jul) redo=off(Redo)
+  4 closed: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — a public holiday on 30 Jul) redo=off(Redo)
+  holiday saved: 
+       ~ raptor:leavewar/u142@war:y2026 {"id":"y2026","name":"JAN - DEC 26","start":"2026-01-01","end":"2026-12-31","open":[{"from":"2026-01-01","to":"2026-03-31"},{"from":"2026-07-14","to":"2026-07-31"}],"lastClosed":null,"days":[{"date":"2026-01-01","events":["PH",""],"eventKinds":[],"blocked":false,"blockedReason":"","ph":true},{"date":"2026-01-02","events":["",""],"eventKinds":[],"blocked":false,"blockedReason":"","ph":false},{"date":"2026-01-03","even
+   holiday Undo puts the records back: false
+  (scrolled to [data-testid="cell-bane-2026-07-20"] hit true c k-ll s-w whole jr )
+   holiday Redo brings them again: true
+  3 approved: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — a decision on a bid) redo=off(Redo)
+  approve saved: 
+       - raptor:leavewar/u142@rec:y2026:rmrjy2ls61zdo7 {"id":"rmrjy2ls61zdo7","kind":"request","code":"LL","state":"pending","placedBy":"bane","placedAt":1783990819014,"ord":1024,"pid":"bane","date":"2026-07-20"}
+       - raptor:leavewar/u142@rec:y2026:rmrjy2ls629d0k {"id":"rmrjy2ls629d0k","kind":"request","code":"LL","state":"pending","placedBy":"bane","placedAt":1783990819014,"ord":1024,"pid":"bane","date":"2026-07-21"}
+       + raptor:inputs/imrjy41xjrutlhf {"date":"Jul 20","yr":2026,"type":"LL","remarks":"","endDate":"Jul 21","allday":true,"lw":"y2026","mod":"2026-07-14","lwBy":"bane","lwAt":1783990819014,"lwU":"u142","iid":"imrjy41xjrutlhf","by":"stiff","modBy":"stiff","at":1783990886599,"modAt":1783990886599,"people":[{"p":"bane","by":"stiff","at":1783990886599}],"ord":56320}
+   approve Undo puts the records back: true
+  5 filed: page=inputs focus=BUTTON#icPopAdd.abtn primary sd-add "" undo=on(Undo — Saber’s Meeting) redo=off(Redo)
+      · win-inputsday* "⠿Wed 8 Jul+ Note✕+ Input2 inputstill 9 J" [994,96,430,311]
+   approve Redo brings them again: true
+cell LL
+  5 edited: page=inputs focus=SPAN@idy-open.icard-open "Saber" undo=on(Undo — Saber’s Meeting) redo=off(Redo)
+      · win-inputsday* "⠿Wed 8 Jul+ Note✕+ Input2 inputstill 9 J" [994,96,430,311]
+  5 cancelled edit: page=inputs focus=SPAN@idy-open.icard-open "Saber" undo=on(Undo — Saber’s Meeting) redo=off(Redo)
+      · win-inputsday* "⠿Wed 8 Jul+ Note✕+ Input2 inputstill 9 J" [994,96,430,311]
+  5 day closed: page=inputs focus=DIV.ib-day "" undo=on(Undo — Saber’s Meeting) redo=off(Redo)
+  input saved: 
+       + raptor:inputs/imrjy43ip7nne1n {"people":[{"p":"stiff","by":"stiff","at":1783990888657}],"type":"Meeting","allday":false,"s":360,"e":1080,"date":"Jul 8","yr":2026,"remarks":"Second words","mod":"2026-07-14","iid":"imrjy43ip7nne1n","by":"stiff","modBy":"stiff","at":1783990888657,"modAt":1783990890907,"ord":-2048}
+  4 holiday saved: page=leavewar focus=BUTTON@hol-add.abtn primary "" undo=on(Undo — a public holiday on 30 Jul) redo=off(Redo)
+      · win-days* "⠿Calendaradmins only✕MonthHolidaysHolida" [6,54,390,814]
+  4 closed: page=leavewar focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — a public holiday on 30 Jul) redo=off(Redo)
+  holiday saved: 
+       ~ raptor:leavewar/u142@war:y2026 {"id":"y2026","name":"JAN - DEC 26","start":"2026-01-01","end":"2026-12-31","open":[{"from":"2026-01-01","to":"2026-03-31"},{"from":"2026-07-14","to":"2026-07-31"}],"lastClosed":null,"days":[{"date":"2026-01-01","events":["PH",""],"eventKinds":[],"blocked":false,"blockedReason":"","ph":true},{"date":"2026-01-02","events":["",""],"eventKinds":[],"blocked":false,"blockedReason":"","ph":false},{"date":"2026-01-03","even
+publish button Publish day
+   holiday Undo puts the records back: false
+  6 publish: page=editsched focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — publishing a day) redo=off(Redo)
+   holiday Redo brings them again: true
+day now FridayJul 17TemplatesLive working copy▾ORIG 0 X 0 X 0 5 changesiUnpublishSignedORIGCUR CKAceSKED CKBasherPLANNEDBasherAPPROVEDBasherSign-off
+records ["raptor:settings/elog:mrjy2ri22urj.000009","raptor:changes/cmrjy2z0i0xidd7-11","raptor:weeks/u142@13-07-2026","raptor:settings/elog:mrjy2ri22urj.000006","raptor:changes/cmrjy2z0i0xidd7-9","raptor:changes/cmrjy2z0i0xidd7-12","raptor:changes/cmrjy2z0i0xidd7-10","raptor:weeks/u142@13-07-2026:is:2026-07-17#0~0","raptor:settings/elog:mrjy2ri22urj.00000a","raptor:settings/elog:mrjy2ri22urj.000007","raptor:changes/cmrjy2z0i0xidd7-8","raptor:weeks/u142@13-07-2026#4"]
+a line null
+  7 line pressed: page=editsched focus=BUTTON.win-tab on "" undo=on(Undo — publishing a day) redo=off(Redo)
+      · chgwin.front* "⠿Changes · week of 13/75 changes this we" [1044,96,380,560]
+  7 Changes closed: page=editsched focus=BUTTON#histBtn.abtn chgbtn "" undo=on(Undo — publishing a day) redo=off(Redo)
+  5 filed: page=inputs focus=BUTTON#icPopAdd.abtn primary sd-add "" undo=on(Undo — Saber’s Meeting) redo=off(Redo)
+      · win-inputsday* "⠿Wed 8 Jul+ Note✕+ Input2 inputstill 9 J" [0,8,402,854]
+  (scrolled to .acc-row[data-person="bane"] .acc-tap hit true acc-main acc-tap )
+row open true
+row shut true
+  8: page=admin focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — publishing a day) redo=off(Redo)
+  5 edited: page=inputs focus=SPAN@idy-open.icard-open "Saber" undo=on(Undo — Saber’s Meeting) redo=off(Redo)
+      · win-inputsday* "⠿Wed 8 Jul+ Note✕+ Input2 inputstill 9 J" [0,8,402,854]
+  (scrolled to .chip.evchip hit true chip evchip trbtn )
+  5 cancelled edit: page=inputs focus=SPAN@idy-open.icard-open "Saber" undo=on(Undo — Saber’s Meeting) redo=off(Redo)
+      · win-inputsday* "⠿Wed 8 Jul+ Note✕+ Input2 inputstill 9 J" [0,8,402,854]
+  5 day closed: page=inputs focus=BODY.in-cal "142TALONEdit ScheduleVie" undo=on(Undo — Saber’s Meeting) redo=off(Redo)
+  input saved: 
+       + raptor:inputs/imrjy4gfnuecryu {"people":[{"p":"stiff","by":"stiff","at":1783990905395}],"type":"Meeting","allday":false,"s":360,"e":1080,"date":"Jul 8","yr":2026,"remarks":"Second words","mod":"2026-07-14","iid":"imrjy4gfnuecryu","by":"stiff","modBy":"stiff","at":1783990905395,"modAt":1783990907825,"ord":-2048}
+  9 Tracker open: page=tracker focus=BUTTON.chip evchip trbtn "" undo=none redo=none
+tracker windows []
+tracker windows after []
+  signed in ad
+records the same after a reload true
+publish button Publish day
+  (scrolled to #page-editsched .day[data-day="4"] .beak, #page-editsched .day[data-day="4"] .dbeak hit true dbeak  )
+  6 publish: page=editsched focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — publishing a day) redo=off(Redo)
+day now FridayJul 17TemplatesLive working copy▾ORIG 0 X 0 X 0 5 changesiUnpublishSignedORIGCUR CKAceSKED CKBasherPLANNEDBasherAPPROVEDBasherSign-off
+records ["raptor:changes/cmrjy41zjewjogp-12","raptor:changes/cmrjy41zjewjogp-11","raptor:weeks/u142@13-07-2026#4","raptor:weeks/u142@13-07-2026","raptor:settings/elog:mrjy2v6mae8k.000008","raptor:changes/cmrjy41zjewjogp-8","raptor:changes/cmrjy41zjewjogp-10","raptor:weeks/u142@13-07-2026:is:2026-07-17#0~0","raptor:settings/elog:mrjy2v6mae8k.000006","raptor:settings/elog:mrjy2v6mae8k.000007","raptor:settings/elog:mrjy2v6mae8k.000009","raptor:changes/cmrjy41zjewjogp-9"]
+cell LL
+man Ranger✕BalancesLVE5 takenOfficial balPendingWar bal−2.510.5incl. carried fwd · till 31 Dectill 31 DecOnly leave after post-in is deducted.OIL0›MED0daysCCLPending−1War bal2FCLPLPending−0.5War bal1.5ELCLPending−1War bal0Leave2026 and aheadLLMon 19 – Wed 21 Jan3ApprovedLLMon 26 – Tue 27 Jan2ApprovedLLThu 29 Jan, AM0.5PendingLLMon 2 Feb1RefusedLLThu 12 – Fri 13 Feb2PendingCCLMon 2 Mar1PendingPLMon 16 
+a line null
+  7 line pressed: page=editsched focus=BUTTON.win-tab on "" undo=on(Undo — publishing a day) redo=off(Redo)
+      · chgwin.front* "⠿Changes · week of 13/75 changes this we" [12,320,378,542]
+day 20 on Inputs ["Mon 20 Jul, 3 inputs | ","Tue 21 Jul, 1 input | ","Wed 8 Jul, 2 inputs | ","Thu 30 Jul, public holiday, no inputs | "]
+errors []
+  7 Changes closed: page=editsched focus=BUTTON#histBtn.abtn chgbtn "" undo=on(Undo — publishing a day) redo=off(Redo)
+  (scrolled to .acc-row[data-person="bane"] .acc-tap hit true acc-main acc-tap )
+row open true
+row shut true
+  8: page=admin focus=BODY. "142TALONEdit ScheduleVie" undo=on(Undo — publishing a day) redo=off(Redo)
+  9 Tracker open: page=tracker focus=DIV#board.board "ST-01
+  
+  ST-02
+  
+  AC" undo=none redo=none
+      · pop "ST-02 · STUDENT ANot doneDCODPCOMarginal" [184,275,210,399]
+tracker windows ["pop.pop ST-02  ·  STUDENT ANot doneDCODPCOMarginalN.A.CloseDone on ("]
+tracker windows after []
+  signed in ad
+records the same after a reload true
+cell LL
+  (scrolled to [data-testid="person-bane"] hit true nm )
+man Ranger✕BalancesLVE5 takenOfficial balPendingWar bal−2.510.5incl. carried fwd · till 31 Dectill 31 DecOnly leave after post-in is deducted.OIL0›MED0daysCCLPending−1War bal2FCLPLPending−0.5War bal1.5ELCLPending−1War bal0Leave2026 and aheadLLMon 19 – Wed 21 Jan3ApprovedLLMon 26 – Tue 27 Jan2ApprovedLLThu 29 Jan, AM0.5PendingLLMon 2 Feb1RefusedLLThu 12 – Fri 13 Feb2PendingCCLMon 2 Mar1PendingPLMon 16 
+day 20 on Inputs ["Mon 20 Jul, 3 inputs | ","Tue 21 Jul, 1 input | ","Wed 8 Jul, 2 inputs | ","Thu 30 Jul, public holiday, no inputs | "]
+errors []
+=== e08c.mjs v1 ===
+=== e08c.mjs v1 ===
+=== e08c.mjs v1 ===
+# world D browser 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800  
+  signed in ad
+lines ["DIV.cw-g ▾Fri · The day · 509:01Published — the OriginalSaber · 14/7 09:01Signe"]
+line ▾Fri · The day · 509:01
+lines ["DIV.cw-g ▾Fri · The day · 509:01Published — the OriginalSaber · 14/7 09:01Signe"]
+line ▾Fri · The day · 509:01
+  line pressed: page=editsched focus=BUTTON.cw-gh "" undo=off(Undo) redo=off(Redo)
+      · chgwin.front* "⠿Changes · week of 13/75 changes this we" [1044,96,380,560]
+  line pressed: page=editsched focus=BUTTON.cw-gh "" undo=off(Undo) redo=off(Redo)
+      · chgwin.front* "⠿Changes · week of 13/75 changes this we" [12,320,378,542]
+  Changes closed: page=editsched focus=BUTTON#histBtn.abtn chgbtn "" undo=off(Undo) redo=off(Redo)
+  Changes closed: page=editsched focus=BUTTON#histBtn.abtn chgbtn "" undo=off(Undo) redo=off(Redo)
+  Tracker open: page=tracker focus=DIV#board.board "ST-01
+  
+  ST-02
+  
+  AC" undo=none redo=none
+      · person-window "Ranger✕BalancesLVE5 takenOfficial balPen" [852,187,560,734] COVERED-by [object SVGAnimatedString]
+      · pop "ST-02 · STUDENT ANot doneDCODPCOMarginal" [636,348,210,395]
+  Tracker closed: page=tracker focus=DIV#board.board "ST-01
+  
+  ST-02
+  
+  AC" undo=none redo=none
+      · person-window "Ranger✕BalancesLVE5 takenOfficial balPen" [852,187,560,734] COVERED-by [object SVGAnimatedString]
+  (scrolled to [data-testid="settings-open"] hit false bidsheet-hd )
+  press: NOT DRAWN [data-testid="settings-days"]
+  press: NOT DRAWN [data-testid="days-tab-holidays"]
+  press: NOT DRAWN [data-testid="hol-add"]
+  bidding Open for bidding 14 Jul – 31 Jul
+  signed in us
+  SCRIPT ERROR page.fill: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="hol-name"]')[22m
+
+    at Module.default (e08c.mjs?t=1797983769722:19:197)
+    at async Server.<anonymous> (drv.mjs:9:93)
+holiday wrote ["{\"date\":\"2026-07-29\",\"events\":[\"\",\"\"],\"eventKinds\":[],\"blocked\":false,\"blockedReason\":\"\",\"ph\":false} -> {\"date\":\"2026-07-29\",\"events\":[\"Second day\",\"\"],\"eventKinds\":[\"off\"],\"blocked\":false,\"blockedReason\":\"\",\"ph\":false}"]
+  Ranger bid LL LL
+after Undo, against before [] day drawn day focus
+after Redo, against the save []
+errors []
+  signed in ad
+before ["2026-07-21 pending (no remark)","2026-07-20 pending (no remark)"]
+left ["2026-07-21 pending (no remark)","2026-07-20 pending (no remark)"]
+back, Escape ["2026-07-21 pending Family","2026-07-20 pending Family"]
+Undo ["2026-07-21 pending (no remark)","2026-07-20 pending (no remark)"]
+Redo ["2026-07-21 pending Family","2026-07-20 pending Family"]
+  signed in ad
+reload ["2026-07-21 pending Family","2026-07-20 pending Family"]
+=== e08d.mjs v1 ===
+raptor:leavewar/u142@war:y2026 lengths 31388 37228 before …026-07-31"}],"lastClosed":null,"days":[{"date":"2026-01-01","events":["PH",""],"blocked":false,"blockedReason":"","ph":true},{"date":"2026-0 | after Undo …026-07-31"}],"lastClosed":null,"days":[{"date":"2026-01-01","events":["PH",""],"eventKinds":[],"blocked":false,"blockedReason":"","ph":true}
+30 Jul {"date":"2026-07-30","events":["",""],"blocked":false,"blockedReason":"","ph":false} {"date":"2026-07-30","events":["",""],"eventKinds":[],"blocked":false,"blockedReason":"","ph":false}
