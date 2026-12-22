@@ -43,7 +43,7 @@ a test that passes for the wrong reason, or a control that could not fail.
 Read on `5379982acb`, each seat blind in its own copy, high thinking. Whole reports: `D:/raptor-work/523/reads/out/`; the host's runs of every proof: `D:/raptor-work/523/runs/proofs/`. No test failed for anyone but W11 (7).
 
 **Nobody found a way out of the closed window (17 ways tried, none got through), nor a `DONE` for a wrong account, environment or address. No other window or test got weaker. On hold: two serious findings, both a rule he
-approved in D4351 that the build does not fully keep, so an old kind of fault is back twice (D4310: back to him; D4340: no patching, a fresh Fable finds the cause and redesigns).**
+approved in D4351 that the build does not fully keep, so an old kind of fault is back twice (D4310: back to him; D4340: no patching, a fresh Fable finds the cause and redesigns). His "A" to fixing all seven: D4352, 22 Dec 26.**
 
 | # | Finding | Found by | Mark |
 |---|---|---|---|
