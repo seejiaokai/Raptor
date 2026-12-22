@@ -1228,5 +1228,135 @@
   "tests": [
    "src/ui/intimepress.test.tsx"
   ]
+ },
+ {
+  "n": 123,
+  "name": "the week says whose it is",
+  "file": "src/ui/EditWeek.tsx",
+  "find": "    root.dataset.unit = UNIT",
+  "put": "    //",
+  "tests": [
+   "src/ui/msq-oldpage-press.test.tsx"
+  ]
+ },
+ {
+  "n": 124,
+  "name": "a click on the old week is no press",
+  "file": "src/ui/textedit.ts",
+  "find": "window.addEventListener('click', refuse, true)",
+  "put": "",
+  "tests": [
+   "src/ui/msq-oldpage-press.test.tsx"
+  ]
+ },
+ {
+  "n": 125,
+  "name": "...nor the right button",
+  "file": "src/ui/textedit.ts",
+  "find": "window.addEventListener('contextmenu', refuse, true)",
+  "put": "",
+  "tests": [
+   "src/ui/msq-oldpage-press.test.tsx"
+  ]
+ },
+ {
+  "n": 126,
+  "name": "...told at the press",
+  "file": "src/ui/textedit.ts",
+  "find": "pressed = oldPage(e.target)",
+  "put": "pressed = false",
+  "tests": [
+   "src/ui/msq-oldpage-press.test.tsx"
+  ]
+ },
+ {
+  "n": 127,
+  "name": "...his own box is his",
+  "file": "src/ui/textedit.ts",
+  "find": " || box?.contains(e.target as Node) && !box.matches('[data-role-ui]')) return\n    pressed",
+  "put": ") return\n    pressed",
+  "tests": [
+   "src/ui/msq-oldpage-press.test.tsx"
+  ]
+ },
+ {
+  "n": 128,
+  "name": "...the click goes no further",
+  "file": "src/ui/textedit.ts",
+  "find": "e.stopImmediatePropagation(); e.preventDefault(); leaveOldPage()",
+  "put": "e.preventDefault(); leaveOldPage()",
+  "tests": [
+   "src/ui/msq-oldpage-press.test.tsx"
+  ]
+ },
+ {
+  "n": 129,
+  "name": "...the box is left",
+  "file": "src/ui/textedit.ts",
+  "find": "(document.activeElement as HTMLElement | null)?.blur(); notify() }",
+  "put": "notify() }",
+  "tests": [
+   "src/ui/msq-oldpage-press.test.tsx"
+  ]
+ },
+ {
+  "n": 130,
+  "name": "...the week is drawn again, a caret in it or not",
+  "file": "src/ui/textedit.ts",
+  "find": "(document.activeElement as HTMLElement | null)?.blur(); notify() }",
+  "put": "(document.activeElement as HTMLElement | null)?.blur() }",
+  "tests": [
+   "src/ui/msq-oldpage-press.test.tsx"
+  ]
+ },
+ {
+  "n": 131,
+  "name": "no box of the old week is written",
+  "file": "src/ui/textedit.ts",
+  "find": " || (box0 && oldPage(box0) ? { typed: false } : null)",
+  "put": "",
+  "tests": [
+   "src/ui/msq-oldpage-press.test.tsx"
+  ]
+ },
+ {
+  "n": 132,
+  "name": "the box he goes to next holds no redraw",
+  "file": "src/ui/textedit.ts",
+  "find": "    if (box0 && moved) {\n      ARRIVING = null\n",
+  "put": "    if (box0 && moved) {\n",
+  "tests": [
+   "src/ui/msq-oldpage-press.test.tsx"
+  ]
+ },
+ {
+  "n": 133,
+  "name": "a box of the old week come to later is the old squadron's",
+  "file": "src/ui/textedit.ts",
+  "find": "unit: pageUnit(t), text",
+  "put": "unit: UNIT, text",
+  "tests": [
+   "src/ui/msq-oldpage-press.test.tsx"
+  ]
+ },
+ {
+  "n": 134,
+  "name": "nobody is dropped on the old week",
+  "file": "src/ui/drag.ts",
+  "find": "if (oldPage(el)) {",
+  "put": "if (false) {",
+  "tests": [
+   "src/ui/msq-oldpage-press.test.tsx"
+  ]
+ },
+ {
+  "n": 135,
+  "name": "nobody is picked up off the old week",
+  "file": "src/ui/drag.ts",
+  "find": "if (!src || oldPage(src)) return",
+  "put": "if (!src) return",
+  "tests": [
+   "src/ui/msq-oldpage-press.test.tsx"
+  ]
  }
 ]

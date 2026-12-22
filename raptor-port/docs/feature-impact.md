@@ -895,7 +895,8 @@ and its Add, Save, Delete and "Take me out" do nothing; words typed in a schedul
 from a sign-off list left open across it, are not written and the refusal note says so (`ui/textedit.ts`
 `enteredOnAnother`, `ui/Shell.tsx`). Their words are the generic "This change could not be saved." — the drawing gives
 the sentence for the Leave War and the Tracker only. A drag never places a man on a day he is not the squadron's
-(`ui/drag.ts applyDrop`, D2243 Q2), in the same words. Pinned by `ui/msq-fix-sched-windows-midnight.test.tsx`,
+(`ui/drag.ts applyDrop`, D2243 Q2), in the same words. A press on the week still drawn for the squadron left is no press
+(`ui-contracts.md`, "A press on a week still drawn…"). Pinned by `ui/msq-fix-sched-windows-midnight.test.tsx`,
 `ui/msq-fix-w4f2-drag-day.test.tsx`. What a change can break: a new thing that says "which squadron is this page" set outside
 `enterSquadron` drifts from the other three at midnight; a new window of typed work on an own page that does not hold
 the swap is saved into the wrong squadron or lost without a word; a war loaded afresh starts with a member's role, so

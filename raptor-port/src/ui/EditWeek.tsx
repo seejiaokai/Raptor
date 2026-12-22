@@ -17,6 +17,7 @@ import { beginGlide } from './weekglide'
 import { weekLanding, panHold, panForget } from './pan'
 import { mountPeek } from './peek'
 import { editingText, textCaret, CARET_GONE } from './textedit'
+import { UNIT } from '../engine/unitview'
 import { wireRowDrag } from './rowdrag'
 import { useVersion } from './useStore'
 import { canEditSched } from '../state/auth'
@@ -165,6 +166,7 @@ export function EditWeek() {
       return
     }
     pendingPaint.current = null
+    root.dataset.unit = UNIT   // whose week stands here: a paint held for the caret leaves the last one's (textedit.ts oldPage)
     const ed = HOOKS.editMode()
     const html = editDayStrings(ed)
     const p = prev.current

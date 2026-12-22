@@ -1027,6 +1027,16 @@ button. Pinned: `ui/intimepress.test.tsx`, `ui/timeguard-screens.test.tsx` (N3, 
 `e2e/schedule-tab.spec.ts` "one press…"; in Chromium and WebKit by hand,
 `scripts/handpass/itr-oneturn.mjs`.
 
+**A press on a week still drawn for the squadron he has left is no press (23 Dec 26; his D2243 Q7).** At midnight of his own
+move a box with his caret holds the week's redraw, while the schedule in view is already the other squadron's, and
+everything drawn names only a day and a place. `#eWeek` carries the squadron its last paint was for (`data-unit`,
+`EditWeek.tsx`); `textedit.ts oldPage` compares it with the one in view. On such a week a click or the right button's menu,
+on anything but his own box, leaves the box (its words refused, the note as before), draws the week again and goes no
+further; it is told at the press too, as a mouse has the week drawn again before the button is up. No box of it is written,
+whenever he came to it, no puck of it is picked up and none is dropped on it (`drag.ts`). The board closes at the move. Not
+covered: a list already open over the page (plans, + Wave, Templates, a jet's stores) and a puck in the hand at the moment
+of midnight; neither needs a caret, and both are older. Pinned: `ui/msq-oldpage-press.test.tsx`.
+
 **An In-time line's grip follows the LINE, not its number (D4318, 22 Dec 26).** A grip leaves the box at the press, not
 at a click, and leaving it adds lines (two typed in it) or removes one (its words cleared), so every line below is
 renumbered: `textedit.ts intimePressed` is asked at the press and answered once the box is left (`rowdrag.ts`). Pinned:

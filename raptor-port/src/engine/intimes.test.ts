@@ -330,6 +330,11 @@ describe('which line joins which (D4318)', () => {
       expect(reportingLinesTyped(['VL IN TIME 0900', line], w), 'under VL\'s line it is words, as before').toEqual(['VL IN TIME 0900 ' + line])
       expect(reportingLinesTyped([line, 'VL IN TIME 0900'], w)).toEqual([line + ' VL IN TIME 0900'])
     })
+    /* KNOWN LIMIT: where a label opens or ends its line it cannot be told from a time half typed, so a time on the row below is
+       not taken for that line. He sees the note, and VL has no time until the line is mended */
+    it.each(['2: VL IN TIME', 'VL IN TIME WAVE 2:'])('known limit: %s over a row holding only a time is two lines, with the note', line => {
+      expect(reportingLinesTyped([line, '0900'], w)).toEqual([line, '0900']); expect(told(line, '09:00')).toEqual([NOTE('VL', 1)])
+    })
     it('a label with a figure after its colon stays a try, anywhere', () => {
       for (const s of ['WAVE 2:1 RU IN TIME', 'RU IN TIME WX 9:3 NOTAMS']) expect(reportingLinesTyped(['VL IN TIME 0900', s], w), s).toEqual(['VL IN TIME 0900', s])
     })
