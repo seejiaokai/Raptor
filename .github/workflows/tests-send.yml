@@ -1,0 +1,54 @@
+# CHOSEN TESTS — the unit test files a chat names, run here instead of holding his PC ([TESTS-SEND], 22 Dec 26; heavy checks
+# go to GitHub first, D3994). Started only by raptor-port/scripts/ci/tests-send.mjs, which pushes a snapshot of the chat's
+# work to a spare tests/… branch and deletes it afterwards; the push is the start. The files to run are lines of that
+# commit's message (scripts/ci/tests-form.mjs). It gates nothing: a pull request's own checks still run the whole set.
+# One machine, on purpose: each further one waits in GitHub's queue by itself. The checkout and the install are the unit
+# legs' of deploy.yml — changed together with theirs.
+name: Chosen tests
+
+on:
+  push:
+    branches: ['tests/**']
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/raptor-port/docs/img/
+            !/raptor-port/docs/handpass/
+            !/raptor-port/docs/mock/
+            !/raptor-port/scripts/handpass/
+            /raptor-port/scripts/handpass/walk-late.mjs
+            /raptor-port/scripts/handpass/lib.mjs
+            /raptor-port/scripts/handpass/trk-lib.mjs
+            /raptor-port/scripts/handpass/tf-walk-c-lib.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: raptor-port/package-lock.json
+      - name: Install
+        working-directory: raptor-port
+        run: npm ci
+      - name: Test
+        working-directory: raptor-port
+        run: node scripts/ci/tests-form.mjs run
+      # from outside the checkout: a report in it could have come with the commit
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tests-report
+          path: ${{ runner.temp }}/tests-report/tests.json
+          if-no-files-found: ignore
+          retention-days: 1

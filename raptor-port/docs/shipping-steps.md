@@ -152,7 +152,8 @@ lands on the short form, which names the section here. The rulings behind each l
 - GitHub's run holds the six adapted browser probes and the speed check too, in one step of its Tracker job
   (`scripts/ci/probes-gate.mjs`; either failing turns that job red) — no longer only on his PC, by hand. The break
   tests (`breaks.yml`) and the walk trial (`walk-trial.yml`) are started by hand, never by a push (D3500); a walk runs
-  there only as D3993 sets: a finished desktop walk script, on Windows, when his PC is busy — every other walk on his PC (D1797).
+  there only as D3993 sets: a finished desktop walk script, on Windows, when his PC is busy — every other walk on his PC
+  (D1797) or, a live one, in Claude's cloud (D4370, D4368).
 - The run that counts is the one on the branch's last pushed commit; fixes found during the walk are batched and pushed
   only once the run in progress has finished (D151).
 - A small follow-up fix on an open pull request whose whole set has already passed runs only the tests it touches
@@ -177,7 +178,19 @@ lands on the short form, which names the section here. The rulings behind each l
   a unit file or install stops with "Retry the command." Run it again. A build continues uncounted (D4030).
   Use the install commands here even without hooks.
 - **Heavy checks go to GitHub first.** The full unit suite, several test files together, Tracker smoke, speed check
-  and probes need the PC to themselves. For a needed local run use
+  and probes need the PC to themselves. The full set runs on GitHub with the pull request.
+  **Several unit test files, saved or not** ([TESTS-SEND]), in the background:
+  `cd "<this checkout>/raptor-port" && node scripts/ci/tests-send.mjs --chat <n> --files "<src/a.test.ts src/b.test.tsx>"`.
+  Change nothing until it prints `SNAPSHOT TAKEN`. It sends this checkout as it is on disk, unsaved work too, on a spare
+  public branch, and changes nothing in it. New code under `src/` and `scripts/` goes too. Any other new file goes only after
+  `git add`. Ignored files never go. It names the unsaved files it sends and the new ones it leaves out. What is sent
+  stays public after the branch is deleted, so nothing private may be in a tracked file, a new code file or a test's
+  output. `--dry-run` shows the list and sends nothing. Read the last line: `PASSED` (exit 0), `FAILED` (3, each test named),
+  `WRONG COMMAND` (2, nothing sent) or `NO RESULT` (4). Exit 1, or no such line, is also no result. No result is neither
+  a pass nor a failed test: send again, or use the PC. A before-and-after proof is two sends: the first must say `FAILED`
+  and name the test you mean, the second `PASSED`
+  without listing it as skipped. A test about Windows stays on the PC. One file is a light job there. A
+  send never replaces the pull request's own run. For a needed local run use
   `node scripts/gatelock.mjs exec "<branch> — <what>" -- <command>` (D976). `run` runs the whole gate set.
   They take the old lock, blocking new starts, then wait for all browsers and light jobs to finish. They keep
   the lock while their child is still running. Builds and browsers inside that command are part of its hold.
@@ -220,6 +233,12 @@ lands on the short form, which names the section here. The rulings behind each l
   port it cannot be released or expire, and a script naming a number this chat did not reserve is refused (not
   inside a heavy check or when running uncounted).
   Repeat any group marked late (over 250 ms on the driver's clock).
+- **One `node --test` file that could open a browser**, itself or through a helper: `node --import=<file address of pc-browser.mjs> --test
+  <the file>`. It never takes the whole PC: a browser it opens through Playwright books a place until the file ends, and a file that
+  opens none books nothing. For two open at once set `WALK_BROWSERS` to the most open together, or the second may be refused. A
+  checkout too old to have `scripts/pc-browser.mjs` names, by its full `file:///` address, the copy in a checkout level with `main`:
+  an older copy leaves the browser uncounted, and the main folder is often behind. While `gatelock.mjs status` shows a heavy
+  check, wait for it. A test that times things, or several files, still goes through `gatelock.mjs exec`, without the import there.
 - **Known gaps in the browser count (D4021).** The shared walk starters, the test runner's settings and the
   counter loaded into Node scripts count browsers. A command written on the spot that calls another script,
   a browser started outside the counter or a new or unusual command option can leave a browser uncounted.
@@ -252,7 +271,8 @@ lands on the short form, which names the section here. The rulings behind each l
   pictures in `--out` (or a `--dry-run` passed); 1 it refused the send, a step or the walk failed, or a run may still
   be going — read what it printed and the run's page before walking it anywhere else; 2 a wrong command or a form it
   refused (a phone walk, a bad script or pictures folder). A send never takes or holds the lock. Not for a walk still
-  being written or fixed, a live walk or a phone walk: those stay on the PC.
+  being written or fixed, a live walk or a phone walk: those stay on the PC, a live one that
+  is long or would wait going to Claude's cloud (D4370, D4368).
 - **Hand holds and changeover** (D228, D4032). Never take the checks lock by hand. `take` refuses and names
   `exec`. The merge lock is unchanged. Use `take`, `beat` and `release` with `RAPTOR_GATE_LOCK` naming
   `.raptor-merge-lock` each time (§"Push" and "merge live", D1746).
