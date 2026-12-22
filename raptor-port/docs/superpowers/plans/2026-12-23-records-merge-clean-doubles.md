@@ -53,3 +53,7 @@ The step could settle it: feed the three copies to `settle()`, which since (6) k
 
 ## Recommendation
 Build "stop and say so", about 25 lines and ten tests, medium risk because it changes what the step reports. Go on to settling only if the message ever appears often enough to be a chore. Leaving it unbuilt is also defensible on the count above: the cost of a miss is one repeated note in the skill log, and nothing is lost.
+
+## The host's answer, 23 Dec 26 (chat 537)
+Not built. It has not happened in 960 merges, a miss costs one repeated note, and the step would gain a new way to stop a merge. If a clean merge
+ever doubles a note, build "stop and say so" as written above.
