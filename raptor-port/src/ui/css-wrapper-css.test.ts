@@ -54,7 +54,9 @@
         ONLY HOW A SELECTOR BEGINS IS JUDGED. `.x body`, `&:has(body)` and `&.on body .y` match nothing either, and are left
         outside the check on purpose. Names written with CSS escapes are not decoded (`b\6f dy`, `.x\;body`).
         Not looked into: `@scope`, whose rules are not read from the page. Refused although it would match: a `body` rule
-        nested in a rule that is itself at `html` (`html:has(&) { body .y { … } }`) — none exists; write it flat.
+        nested in a rule that itself reaches out of the page (`html:has(&) { body .y { … } }`, `:is(head, &) { + body:not(&)
+        { … } }`), and a tag whose name goes on from `body` or `html` in a letter outside plain English (`bodyé-card`) — none
+        exists, and each fails here in plain sight; write the first two flat (Astra's second read, 23 Dec 26).
    The two ways that work: written from the page (`&:has(…) .y` — approvals.css's slim bar), or placed after the wrapper's
    close as a state of `body` (rule 3). */
 import { readFileSync, readdirSync, statSync } from 'node:fs'
