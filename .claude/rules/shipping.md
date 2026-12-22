@@ -70,6 +70,9 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   build: `main`'s own run green as above, then confirm the skip (`raptor-port/docs/gates-and-deploy.md`, "A notes-only
   push skips its build") and report it merged, without waiting for a new READY; if it builds instead, wait for READY
   as above, unless its daily limit refuses it — then as above (D2032, D3353, D3356, D3367).
+- Once a merge that changes how chats work is live (a rule, a guard, where checks run), send every running chat one
+  line: what changed, what to do differently and where on `main` it is written (the last, the agent's reading). An
+  ordinary app change needs none (D4401).
 - His "merge live" (or "merge now") means his own look is done — never ask him about it again (D1640). If his look
   brings a change — or bringing `main` in to settle a clash changed this branch's own app code — the fix and its
   records are pushed together and his look is asked again (D1742, D1746).

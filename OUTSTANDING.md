@@ -387,8 +387,8 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 
 ## Items
 
-### [FIND-YOUR-WAY] The "Find your way" guide: where to click, by area, each route pressed by a check (his D4372, 23 Dec 26) — OPEN, being built
-**What:** `raptor-port/docs/find-your-way.md` and the check that presses its routes, desktop and phone, about 25 to 30 of the commonest tasks to start. His words and what he was told: `raptor-port/docs/superpowers/briefs/2026-12-23-find-your-way-his-words.md`.
+### [FIND-YOUR-WAY] The "Find your way" guide: where to click, by area, each route pressed by a check (his D4372, 23 Dec 26) — OPEN, built and read twice, pull request 1037, waiting for his "merge live"
+**What:** `raptor-port/docs/find-your-way.md` and the check that presses its routes, desktop and phone, 39 of the commonest tasks to start. His words and what he was told: `raptor-port/docs/superpowers/briefs/2026-12-23-find-your-way-his-words.md`.
 **Before it goes live:** the time it adds to GitHub's checks measured and told to him; Astra and a fresh Opus read the guide changes; his "merge live".
 **After:** the next few walks use it and note where they still got stuck; those routes are added, then this closes. A check that flags a new button with no route is built only if chats are seen skipping the step (D4235).
 
@@ -3404,7 +3404,7 @@ lands on the Balances tab button at the top rather than on the next box — seen
 wrapped each box with its pending tag (`KindBox`, not focusable); the box itself — typing, saving on leaving, its keys —
 is word for word as on `main`, so it is most likely older. **Next:** reproduce on `main`; if it is there too, a small fix
 (the next box keeps the focus after the save re-draws the row) or a question to him if the save's re-draw is meant to end
-the typing. **Place:** with the next Balances change.
+the typing. **Place:** with chat 530's one-Escape redesign, which rewrites that box's keys (its word, 23 Dec 26).
 
 ### [LW-FOUR-ITEMS-LEFTOVERS] What the four Leave War items left for him (pull request 801, merged 17 Nov 26, chat 106)
 **What:** the job's evidence sheet (`raptor-port/docs/handpass/2026-11-17-lw-four-items.md`, "Candidates to put to him"
