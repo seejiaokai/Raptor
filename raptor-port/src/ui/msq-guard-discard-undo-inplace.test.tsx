@@ -147,7 +147,7 @@ describe('G1-4 (b) — the Input window over an input the Undo removes asks firs
     expect(cardSub()).toBeTruthy()
     expect([hasInput(x), INPEDIT?.iid]).toEqual([true, x.iid])
   })
-  it('(pin — the step changes, not removes, the input under it) the window saved once, opened again with words, Undo of that edit: no card, the window open as typed, following it', async () => {
+  it('(pin — the step changes, not removes, the input under it) the window saved once, opened again with words, Undo of that edit: no card, the window open, the remark what the Undo went back to (his D4359)', async () => {
     await app('hunter')
     await onInputs()
     const x = await fileFor(PID.hunter, 'LL', '2026-07-27')
@@ -162,7 +162,7 @@ describe('G1-4 (b) — the Input window over an input the Undo removes asks firs
     await settle()
     await pressUndo()
     expect(card(), 'no card').toBeNull()
-    expect([hasInput(x), INPEDIT?.iid, remarks()]).toEqual([true, x.iid, 'second words'])
+    expect([hasInput(x), INPEDIT?.iid, remarks()]).toEqual([true, x.iid, ''])
   })
   it('(pin) a Redo that puts the input back: no card', async () => {
     await app('hunter')
