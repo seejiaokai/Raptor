@@ -991,7 +991,8 @@ export function oilGate(draft: any, prevRow: any, people: readonly string[], opt
   const stands = (prevRow && voidedOil(prevRow, after)) || {}
   const open = plan.filter(p => stands[p.iso] == null), days = opts.days
   if (!opts.force && prevRow && !open.length) return { kind: 'none' }
-  const asked = !days ? plan : days === 'open' ? open : open.filter(p => days.includes(p.iso))
+  const carried = days && days !== 'open' ? new Set(days) : null
+  const asked = !days ? plan : carried ? open.filter(p => carried.has(p.iso)) : open
   if (!asked.length) return { kind: 'none' }
   const prev = (prevRow && !noneRemain(prevRow, next) && prevRow.oil) || {}
   /* headed for one of the people the save leaves (row 15: with the first man taken out, it was headed with his name) */

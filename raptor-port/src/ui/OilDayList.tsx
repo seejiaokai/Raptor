@@ -133,7 +133,10 @@ function Body({ from, to, unit, name, fresh, plain, hold }: { from: string; to: 
      (the narrow read of the fix, L1 and L2): with the told holiday's input picked and only a plain Saturday's left,
      nothing is promised; and a scheduler with no line of his own still reads what is true of the others' bells. */
   /* (the list's own squadron's lines only — PB5: another squadron's line on the same day goes to no bell of this list's) */
-  const belled = rows.some(x => x.o.days.some(d => !pickOf(x.o)?.days.includes(d) && holidayLineAny(d, unit)))
+  const belled = rows.some(x => {
+    const said = new Set(pickOf(x.o)?.days)
+    return x.o.days.some(d => !said.has(d) && holidayLineAny(d, unit))
+  })
   const close = (e?: React.MouseEvent<HTMLButtonElement>) => {
     // A click can put focus inside the list too. Only Escape or a keyboard press should bring the day back.
     if (!e || e.detail === 0) keysAfterOilList()

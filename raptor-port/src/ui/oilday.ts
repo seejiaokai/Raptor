@@ -35,8 +35,8 @@ export type OilPicked = OilPick | { v: OilPick; days: readonly string[] }
  *  picked, or none of the days it was made for is open any more. The window draws by it and the Save writes by it. */
 export function pickOn(p: OilPicked | undefined, open: readonly string[]): { v: OilPick; days: string[] } | null {
   if (!p) return null
-  const v = typeof p === 'string' ? p : p.v
-  const days = typeof p === 'string' ? [...open] : open.filter(d => p.days.includes(d))
+  const { v, days: pressed } = typeof p === 'string' ? { v: p, days: open } : p
+  const made = new Set(pressed), days = open.filter(d => made.has(d))
   return days.length ? { v, days } : null
 }
 
