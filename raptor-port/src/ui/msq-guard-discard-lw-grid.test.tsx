@@ -187,10 +187,10 @@ describe('G1-6a (1) — "Selected days", a click on another day (the second chec
       } finally { clock.mockRestore(); setConflictChecker(null) }
     })
 
-  /* D4276, D4330: the app's own card over a waiting close, answered each of its ways. It once read as "he did something
+  /* D4276, D4339: the app's own card over a waiting close, answered each of its ways. It once read as "he did something
      else", so ✕ then Discard never closed the window however often he pressed. */
   it.each(['✕', 'Escape'].flatMap(way => ['Discard', 'Keep editing', 'Escape', 'a press off the card'].map(answer => [way, answer] as const)))(
-    'D4276 D4330 %s refused, then its card answered by %s: the first press still counts', async (way, answer) => {
+    'D4276 D4339 %s refused, then its card answered by %s: the first press still counts', async (way, answer) => {
       expect(setCell(P, D1, 'LL')).toBe(true)
       selected()
       await twoBoxes()

@@ -1,4 +1,4 @@
-/* WAS IT REALLY SAVED? (round 15's redesign, stage R2; D4240, D4276, D4279, D3255). A bid's days end where the man changes
+/* WAS IT REALLY SAVED? (round 15's redesign, stage R2; D4240, D4276, D4279, D4338). A bid's days end where the man changes
    squadron; a home that will not take his words stops the whole press and says its own reason; "saved" is read back from the
    entries, never counted. By the store and the keeper: the window's own cases are in ui/dragwords-keeper.test.tsx. */
 import { expect, it } from 'vitest'
@@ -129,14 +129,14 @@ it('Approvals and the whole-leave window end the bid at the move, as the writer 
   expect(leaveRunAt(P, D[1]!)).toMatchObject({ from: D[1], to: D[2] })
 })
 
-/* ---- 20 files: none dropped or pushed out in silence (D3255) ---- */
+/* ---- 20 files: none dropped or pushed out in silence (D4338) ---- */
 
 const M = '2026-07-20', T = '2026-07-21'
 const files = (d: string) => bids(d).map(r => r.docIds?.length ?? 0)
 const leave = (d: string) => leaveInputsAt(P, d)[0]!
-const full = /20 files/
+const full = /would have 2\d files, and it can hold only 20/
 
-it('D3255 the window’s close over a full bid or a full leave: refused, and the files are the reason', () => {
+it('D4338 the window’s close over a full bid or a full leave: refused, and the files are the reason', () => {
   signInAs('saber')
   expect(setCell(P, M, 'LL', { docIds: ids(20) })).toBe(true)
   expect(why(saveWordsAlone(at(M), file))).toMatch(full)
@@ -148,26 +148,26 @@ it('D3255 the window’s close over a full bid or a full leave: refused, and the
   expect(saveWordsAlone(at(M), { ...file, docs: ['f3'] }).kept).toBe('unchanged')
   expect(saveWordsAlone(at(M), W).kept).toBe('saved')
 })
-it('D3255 the 20th file still goes on', () => {
+it('D4338 the 20th file still goes on', () => {
   signInAs('saber')
   expect(setCell(P, M, 'LL', { docIds: ids(19) })).toBe(true)
   expect(saveWordsAlone(at(M), file).kept).toBe('saved')
   expect(files(M)).toEqual([20])
 })
-it('D3255 Refuse over a full approved leave with one more file: the leave stands and the bid beside it waits', () => {
+it('D4338 Refuse over a full approved leave with one more file: the leave stands and the bid beside it waits', () => {
   signInAs('saber')
   expect(placeApproved(at(M), 'LL', { docIds: ids(20) }).approved).toBe(1)
   expect(setCell(P, T, 'LL', { remarks: 'Trip' })).toBe(true)
   expect(why(refuse(at(M, T), file))).toMatch(full)
   expect([rowDocIds(leave(M)).length, bid(T).state, bid(T).docIds]).toEqual([20, 'pending', undefined])
 })
-it('D3255 Auto-approve over a full bid already there, one more file: not approved without it', () => {
+it('D4338 Auto-approve over a full bid already there, one more file: not approved without it', () => {
   signInAs('saber')
   expect(setCell(P, M, 'LL', { docIds: ids(20) })).toBe(true)
   expect(why(autoApprove(at(M), 'LL', file))).toMatch(full)
   expect([files(M), bid(M).state, leaveInputsAt(P, M).length]).toEqual([[20], 'pending', 0])
 })
-it('D3255 D4240 Auto-approve beside a full leave he did not pick: that leave gets nothing', () => {
+it('D4338 D4240 Auto-approve beside a full leave he did not pick: that leave gets nothing', () => {
   signInAs('saber')
   const old = { remarks: 'Trip', docIds: ids(20) }
   expect(placeApproved(at(M), 'LL', old).approved).toBe(1)
@@ -175,19 +175,82 @@ it('D3255 D4240 Auto-approve beside a full leave he did not pick: that leave get
   expect(why(autoApprove(at(T), 'LL', file))).toMatch(full)
   expect([rowDocIds(leave(M)).length, leaveInputsAt(P, T).length, files(T)]).toEqual([20, 0, [20]])
 })
-it('D3255 two half bids replaced by one whole day: over 20 files together is refused, for one man or several, typed or not', () => {
+const halves = (d = M) => {
+  expect(setCell(P, d, '*LL', { docIds: ids(11, 'a') })).toBe(true)
+  expect(setCell(P, d, 'OL*', { docIds: ids(10, 'b') })).toBe(true)
+}
+const all21 = [...ids(11, 'a'), ...ids(10, 'b')].sort()
+const kept = (d = M) => [...bids(d).flatMap(r => r.docIds ?? []), ...leaveInputsAt(P, d).flatMap(r => rowDocIds(r))].sort()
+/* D4303: this once expected each of these refused, so the two bids stood. D4338: "One new leave that replaces two half-day
+   bids keeps all their files, past 20 too." */
+it.each<[string, () => boolean]>([
+  ['dragged', () => place(at(M), 'LL', none).went],
+  ['dragged with a remark', () => place(at(M), 'LL', W).went],
+  ['dragged, Auto-approve on', () => autoApprove(at(M), 'LL', none).went],
+  ['dragged over several men', () => place([...at(M), { personId: 'dusk', date: M }], 'LL', none).went],
+  ['dragged with a file the bids already hold', () => place(at(M), 'LL', { ...file, docs: ['a3'] }).went],
+  ['by the tapped day', () => setCell(P, M, 'LL')],
+  ['by the tapped day over a range', () => setCellRange(P, M, T, 'LL').written === 2],
+  ['by the tapped day, Auto-approve on', () => placeApproved(at(M), 'LL').approved === 1],
+])('D4338 two half bids with 11 and 10 files replaced by one whole day, %s: the leave keeps all 21', (_how, press) => {
   signInAs('saber')
-  expect(setCell(P, M, '*LL', { docIds: ids(11, 'a') })).toBe(true)
-  expect(setCell(P, M, 'OL*', { docIds: ids(10, 'b') })).toBe(true)
-  const two = [...at(M), { personId: 'dusk', date: M }]
-  for (const press of [place(at(M), 'LL', W), place(at(M), 'LL', none), autoApprove(at(M), 'LL', none), place(two, 'LL', none)]) {
-    expect(why(press)).toMatch(full)
-    expect(files(M)).toEqual([11, 10])
-  }
-  expect(recordsAt('dusk', M).some(r => r.kind === 'request')).toBe(false)
-  /* the control: one half replaced leaves the other half's files out of it */
+  halves()
+  expect(press()).toBe(true)
+  expect(kept()).toEqual(all21)
+  expect(bids(M).length + leaveInputsAt(P, M).length).toBe(1)
+})
+it.each<[string, (docs: string[]) => void]>([
+  ['dragged', docs => { expect(why(place(at(M), 'LL', { ...file, docs }))).toMatch(full) }],
+  ['dragged, Auto-approve on', docs => { expect(why(autoApprove(at(M), 'LL', { ...file, docs }))).toMatch(full) }],
+  ['by the tapped day', docs => { expect(setCell(P, M, 'LL', { docIds: docs })).toBe(false) }],
+  ['by the tapped day over a range', docs => { expect(setCellRange(P, M, M, 'LL', { docIds: docs }).written).toBe(0) }],
+  ['by the tapped day, Auto-approve on', docs => { expect(placeApproved(at(M), 'LL', { docIds: docs })).toMatchObject({ written: 0, changed: 0, approved: 0 }) }],
+])('D4338 a new file with such a leave, %s: refused, and both bids keep theirs', (_how, press) => {
+  signInAs('saber')
+  halves()
+  press(['late'])
+  expect([files(M), kept()]).toEqual([[11, 10], all21])
+  expect(leaveInputsAt(P, M)).toEqual([])
+})
+it('D4338 Auto-approve from the tapped day over a full bid already there, one more file: not approved without it', () => {
+  signInAs('saber')
+  expect(setCell(P, M, 'LL', { docIds: ids(20) })).toBe(true)
+  expect(placeApproved(at(M), 'LL', { docIds: ['late'] })).toMatchObject({ written: 0, changed: 0, approved: 0 })
+  expect([files(M), bid(M).state, leaveInputsAt(P, M).length]).toEqual([[20], 'pending', 0])
+})
+it('D4338 the note says how many it would have, how many it can hold, and what to do', () => {
+  signInAs('saber')
+  expect(setCell(P, M, 'LL', { docIds: ids(20) })).toBe(true)
+  expect(why(refuse(at(M), file))).toBe('Blocked: Ranger’s leave on 20 Jul would have 21 files, and it can hold only 20. Nothing was saved. Take a file off or add fewer.')
+})
+it('D4338 one half replaced leaves the other half’s files where they are', () => {
+  signInAs('saber')
+  halves()
   expect(place(at(M), '*OL', none).went).toBe(true)
   expect(files(M).sort((x, y) => x - y)).toEqual([10, 11])
+})
+it('D4338 a bid of 21 files: its words change and files come off, but no new one goes on', () => {
+  signInAs('saber')
+  halves()
+  expect(setCell(P, M, 'LL')).toBe(true)
+  const change = (patch: Parameters<typeof setRequestWords>[3]) => setRequestWords(P, M, bid(M).id, patch)
+  expect(change({ remarks: 'Trip' })).toBe(true)
+  expect(saveWordsAlone(at(M), W).kept).toBe('saved')
+  expect(kept()).toEqual(all21)
+  expect(change({ remarks: 'Late', docIds: [...bid(M).docIds!, 'late'] })).toBe(false)
+  expect([kept(), bid(M).remarks]).toEqual([all21, 'Private'])
+  expect(why(saveWordsAlone(at(M), file))).toMatch(full)
+  expect(change({ docIds: bid(M).docIds!.slice(1) })).toBe(true)
+  expect(files(M)).toEqual([20])
+  /* one off and one on in the same save: still 20 */
+  expect(change({ docIds: [...bid(M).docIds!.slice(1), 'late'] })).toBe(true)
+  expect(files(M)).toEqual([20])
+})
+it('D4338 a new bid with 21 files of its own is not placed', () => {
+  signInAs('saber')
+  expect(setCell(P, M, 'LL', { docIds: ids(21) })).toBe(false)
+  expect(why(place(at(M), 'LL', { ...file, docs: ids(21) }))).toMatch(full)
+  expect(bids(M)).toEqual([])
 })
 it('D4097 a refused bid’s files are not carried, so they never stop the leave that replaces it', () => {
   signInAs('saber')

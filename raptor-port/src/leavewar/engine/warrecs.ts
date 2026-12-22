@@ -78,8 +78,15 @@ export function requestStamps(r: Pick<RequestRec, 'placedBy' | 'placedAt' | 'dec
 export function requestWords(r: Pick<RequestRec, 'remarks' | 'till' | 'docIds'>): Pick<RequestRec, 'remarks' | 'till' | 'docIds'> {
   return { ...(r.remarks ? { remarks: r.remarks } : {}), ...(r.till !== undefined ? { till: r.till } : {}), ...(r.docIds?.length ? { docIds: [...r.docIds] } : {}) }
 }
-/** at most this many documents on one request */
+/** the most files a bid, or a leave the war approved, takes. It stops only ADDING (D4338): nothing that reads or rewrites one
+ *  cuts its files, so one that already holds more keeps them all. */
 export const MAX_REQ_DOCS = 20
+/** HOW MANY FILES IT WOULD HAVE, WHERE THAT IS TOO MANY (D4338): `wanted` is past the limit and names a file not in `held`,
+ *  those it has now. 0 where it may be saved. */
+export function tooManyFiles(held: readonly string[], wanted: readonly string[]): number {
+  const all = new Set(wanted), had = new Set(held)
+  return all.size > MAX_REQ_DOCS && [...all].some(id => !had.has(id)) ? all.size : 0
+}
 export interface Carried { remarks?: string; lwMoved?: Record<string, string> }
 
 /** WHO GAVE THIS OIL, in the words the squadron reads (owner, 21 Sep 26).
@@ -414,7 +421,7 @@ function readRecBody(x: unknown): WarRec | null {
     else if (c?.remarks) r.remarks = c.remarks
     if (typeof x.till === 'boolean') r.till = x.till
     if (Array.isArray(x.docIds)) {
-      const ids = [...new Set((x.docIds as unknown[]).filter((d): d is string => typeof d === 'string' && !!d.trim() && d.length <= 120))].slice(0, MAX_REQ_DOCS)
+      const ids = [...new Set((x.docIds as unknown[]).filter((d): d is string => typeof d === 'string' && !!d.trim() && d.length <= 120))]
       if (ids.length) r.docIds = ids
     }
     /* who placed it and who decided it (M4 8.6) — a request saved before M4 has none and is kept as it is (D401) */
@@ -456,7 +463,7 @@ function readRecBody(x: unknown): WarRec | null {
     /* what the replaced bid carried (M4 9.3a) — a notice saved before M4 has none and is kept as it is (D401) */
     if (typeof x.remarks === 'string' && x.remarks.trim()) n.remarks = x.remarks.slice(0, MAX_CARRIED_REMARK)
     if (Array.isArray(x.docIds)) {
-      const ids = [...new Set((x.docIds as unknown[]).filter((d): d is string => typeof d === 'string' && !!d.trim() && d.length <= 120))].slice(0, MAX_REQ_DOCS)
+      const ids = [...new Set((x.docIds as unknown[]).filter((d): d is string => typeof d === 'string' && !!d.trim() && d.length <= 120))]
       if (ids.length) n.docIds = ids
     }
     if (typeof x.iid === 'string' && x.iid && x.iid.length <= 80) n.iid = x.iid

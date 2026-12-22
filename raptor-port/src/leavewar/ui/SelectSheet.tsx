@@ -235,7 +235,7 @@ export function SelectSheet({
   const [oilNote, setOilNote] = useState(carry?.oil?.note ?? '')
   const [oilGiven, setOilGiven] = useState(carry?.oil?.given ?? '')
   const [oilErr, setOilErr] = useState('')
-  /* THE NOTE OWNS THE FIRST PRESS (D4276, D4330). "Tap ✕ again to close without saving it" is true exactly while that note
+  /* THE NOTE OWNS THE FIRST PRESS (D4276, D4339). "Tap ✕ again to close without saving it" is true exactly while that note
      stands, so the press it speaks of lives in it, set and cleared by `setBlocked` alone. What takes the note away (a press
      that runs, another note, the Leave War leaving the screen, the window going) takes the press with it; what leaves the
      note standing (the Duration, a click in the Remarks box to copy his words, the "Discard what you typed?" card) leaves it.
@@ -261,7 +261,7 @@ export function SelectSheet({
   }, [])
   const begin = (at?: keyof typeof pressedRows) => {
     holdRow(at ? head.current?.closest('.bidsheet')?.querySelector<HTMLElement>(pressedRows[at]) ?? null : null)
-    // D4330. Without a row it is only a form being opened: his words are unchanged, so a waiting way out still stands.
+    // D4339. Without a row it is only a form being opened: his words are unchanged, so a waiting way out still stands.
     if (at || !waiting.current) setBlocked(null)
     setOilErr('')
     setNote('')

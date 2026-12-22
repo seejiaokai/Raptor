@@ -164,13 +164,13 @@ it('D1461 the whole-leave window’s Delete takes the day where another approved
   expect([war(M), war(T), war(W3)]).toEqual([[], ['OL Wedding'], []])
 })
 
-/* ---- a leave already over 20 files, the extra ones added on the Inputs page (D3255) ---- */
+/* ---- a leave already over 20 files, the extra ones added on the Inputs page (D4338) ---- */
 function over() {
   half(M, 'LL', 'Trip')
   expect(writeInputs(() => { const r = leaveInputsAt(P, M)[0]!; delete r.docId; r.docIds = ids(25) })).toBe(true)
   expect(rowDocIds(leaveInputsAt(P, M)[0]!)).toHaveLength(25)
 }
-it('D3255 Refuse from the drag window over a leave holding 25 files: refused with nothing added, no file dropped, no other day changed', () => {
+it('D4338 Refuse from the drag window over a leave holding 25 files: refused with nothing added, no file dropped, no other day changed', () => {
   signInAs('saber')
   over()
   expect(setCell(P, T, 'LL', { remarks: 'Bid' })).toBe(true)
@@ -178,11 +178,11 @@ it('D3255 Refuse from the drag window over a leave holding 25 files: refused wit
     const r = refuse(at(M, T), w)
     expect(r.went).toBe(false)
     const refusal = (r as Extract<typeof r, { why: 'refused' }>).refusal
-    expect(blockedWords(refusal, { span: '20–21 Jul', several: false })).toMatch(/20 files.*Take a file off or add fewer\./)
+    expect(blockedWords(refusal, { span: '20–21 Jul', several: false })).toMatch(/would have 25 files, and it can hold only 20\. .*Take a file off or add fewer\./)
     expect([rowDocIds(leaveInputsAt(P, M)[0]!).length, war(), bidSay(T)]).toEqual([25, ['LL Trip'], ['LL pending Bid']])
   }
 })
-it('D3255 the controls: Delete still takes such a leave, and Refuse with a bid waiting beside it never touches it', () => {
+it('D4338 the controls: Delete still takes such a leave, and Refuse with a bid waiting beside it never touches it', () => {
   signInAs('saber')
   half(M, '*LL', 'Trip')
   expect(writeInputs(() => { const r = leaveInputsAt(P, M)[0]!; delete r.docId; r.docIds = ids(25) })).toBe(true)

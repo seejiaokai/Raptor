@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/* A FRESH DRAG OF THE SAME CELLS IS A FRESH WINDOW (round 15's redesign, stage R5, rows 7 and 8; D642, D4272, D4276, D4330). The
+/* A FRESH DRAG OF THE SAME CELLS IS A FRESH WINDOW (round 15's redesign, stage R5, rows 7 and 8; D642, D4272, D4276, D4339). The
    window was kept because its days and people were the same, and with it an armed Delete and a cross that had already been
    refused once. Now each finished drag opens its own, and words that could not be saved go into it: dragged only, never typed
    again here (typing them again is what hid the loss). On the real grid, with its own drag. */
@@ -81,7 +81,7 @@ it('D4272 Delete tapped once, the same cells dragged again: Delete is at rest, s
   fireEvent.click(id('sel-delete'))
   expect(remarks()).toEqual([undefined, undefined])
 })
-it('D4276 D4330 his words refused at Escape, the same cells dragged again: they are in the new window, and one Escape saves them', async () => {
+it('D4276 D4339 his words refused at Escape, the same cells dragged again: they are in the new window, and one Escape saves them', async () => {
   bidOn(...D)
   render(<Matrix />)
   await drag()

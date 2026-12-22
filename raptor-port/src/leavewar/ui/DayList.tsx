@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { INPUTS, remarksShown, remarksTyped } from '../../engine/inputs'
 import { warInputs, type WarInput } from '../absences'
-import { canDecide, canEditRow, codeInWords, codeOf, displayCell, type Period, type Role } from '../engine'
+import { canDecide, canEditRow, codeInWords, codeOf, displayCell, tooManyFiles, type Period, type Role } from '../engine'
 import { AM, FULL, isLeaveCode, offWar, PM, portionOf, type Contrib, type DayView, type Win } from '../engine/dayview'
 import { creditWorthText } from '../engine/credit'
 import { creditGiver, type Half, type NoticeRec, type RequestRec } from '../engine/warrecs'
@@ -103,7 +103,11 @@ function BidWords({ personId, date, rec, onDone, flushRef }: { personId: string;
           return setEdit(next)
         }
         pending.current = null
-        setEdit(null)
+        /* D4338: a new file past 20 saves nothing (the store's own answer); the remark typed with it stays in the box */
+        const rest = tooManyFiles(held.docIds, next.docIds) ? { ...next, docIds: held.docIds } : null
+        const later = rest && patchOf(held, rest)
+        if (later) pending.current = () => { setRequestWords(personId, date, rec.id, later) }
+        setEdit(later ? rest : null)
         const patch = patchOf(held, next)
         if (patch) onDone(() => setRequestWords(personId, date, rec.id, patch))
       }} />

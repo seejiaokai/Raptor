@@ -12,7 +12,7 @@
 //     they change (`lw.reqmeta` — the one change the commit lets through on a closed day, perms.ts onlyChangesWords).
 
 import { useState } from 'react'
-import { codeInWords, type RequestRec } from '../engine'
+import { codeInWords, tooManyFiles, type RequestRec } from '../engine'
 import { fileStraight, setCell, setRequestWords } from '../state/store'
 import { DutyButtons } from './LeaveButtons'
 import { MoreButton } from './BidBits'
@@ -89,6 +89,9 @@ export function ClosedNoteSheet({ personId, callsign, date, pending, onClose }: 
                 if (how === 'type') return setEdit(e => ({ ...e, [r.id]: next }))
                 const patch = patchOf(draftOf(r), next)
                 if (patch) setRequestWords(personId, date, r.id, patch)
+                /* D4338: a new file past 20 saves nothing (the store's own answer); the remark typed with it stays in the box */
+                const was = draftOf(r).docIds
+                if (tooManyFiles(was, next.docIds)) return setEdit(e => ({ ...e, [r.id]: { ...next, docIds: was } }))
                 setEdit(e => { const { [r.id]: _gone, ...rest } = e; return rest })
               }} />
           ))}
