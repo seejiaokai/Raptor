@@ -44,7 +44,7 @@ import { AskCard, useOffCard, useNoTextUndoBehind } from './AskCard'
 import { discardStanding } from './discard'
 import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
-import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilStands, oilAnswered, oilUnansweredDay, oilSummary, oilDayLabel, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, WIN_FIELDS, draftChanges, fieldSame, fieldPart, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage } from './inputedit'
+import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilStands, oilAnswered, oilUnansweredDay, oilSummary, oilDayLabel, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, WIN_FIELDS, draftChanges, fieldSame, fieldPart, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage } from './inputedit'
 import type { Span } from './inputedit'
 
 /* ANYTHING OF HIS IN THE WINDOW'S FIELDS NOT SAVED — the ✕'s and Escape's "Close it and lose them?" (owner D1622) and the
@@ -347,11 +347,20 @@ export function InputEditor() {
   const picker = (win || recPpl.length > 1) && ctx !== 'up'
   const grouped = picker && (ppl.length > 1 || recPpl.length > 1)
   const csOf = (p: any) => (PEOPLE[p] ? PEOPLE[p].cs : String(p ?? ''))
+  /* WHO LEADS IT AS PICKED — a placeholder where one is picked, else the first: whom its kind is judged for, by the Save and by
+     "Goes to" alike. `draft.person` follows the picker only when one person is left, so with ALL AVAIL out and two men in
+     it still said ALL AVAIL: the Save refused an overseas duty for it, and "Goes to" was not offered (22 Dec 26). */
+  const first = several && picker ? (ppl.find(p => isSpecial(p)) ?? ppl[0] ?? draft?.person) : draft?.person
   /* MAY THIS INPUT HOLD A PLACEHOLDER? — the one body, asked of the draft as it stands: its kind and its dates. The
      picker greys its two placeholder pucks by it and the Save refuses with the same sentence (step 3 of the one-rule
      build — owner D750, D753). NOT where the saved input is filed: one under Unavailable that takes a placeholder goes
      back onto the programme at the save (commitInputEdit, commitInput), as it always has. */
   const phWhy = (id: string) => (draft ? placeholderWhy({ ...draft, person: id }) : '')
+  /* THE DRAFT AS IT IS WEIGHED AGAINST THE RECORD. In an input of several, `person` is nobody's choice: it follows the picker
+     down to the last one left, so a man taken out and put back read as a change — "Input updated", or "Close it and lose
+     them?", for nothing (22 Dec 26). With everyone back as they were (`was`), it is not counted. */
+  const samePpl = (was: readonly string[]) => { const s = new Set(was); return ppl.length === s.size && ppl.every(id => s.has(String(id))) }
+  const weighed = (saved: any, was: readonly string[]) => (was.length > 1 && samePpl(was) ? { ...draft, person: saved?.person } : draft)
   /* re-seed whenever a different row is opened, never on a repaint — a
      re-seed mid-edit would throw away what has been typed. The bell's
      hand-off (pops.OILASK) is consumed HERE: opened on the flagged row, the
@@ -375,7 +384,7 @@ export function InputEditor() {
        a word when another input was opened. Compared as a set - picked and un-picked again is no change. */
     const hadPpl = new Set(basePpl.current)
     const pplTouched = ppl.length !== hadPpl.size || ppl.some(id => !hadPpl.has(id))
-    if (win && other && !swapOk.current && draft && base.current && (pplTouched || unsavedFields(draft, base.current))) {
+    if (win && other && !swapOk.current && draft && base.current && (pplTouched || unsavedFields(weighed(base.current, basePpl.current), base.current))) {
       /* hung from the other input as a whole — its bar, its list row — where the press landed inside one */
       { const p = lastPressed(); swapAt.current = (p?.closest('[data-iid]') as HTMLElement | null) || p }
       swapOn.current = pageSqn
@@ -416,6 +425,7 @@ export function InputEditor() {
       /* the bell's question to a man about his OWN record inside a shared input he did not file: his answer alone */
       /* (the question is the INPUT's — one answer, given by whoever may change it: owner D762. Nobody in it has an
          answer of his own any more.) */
+      if (g.kind === 'ask' && days) HOOKS.toast(OIL_BELL_SAID)      // only the bell names days: a filing's question says nothing
       if (g.kind === 'ask') setOilConf(one ? { ...g, shut: true } : g)
       else if (one) { setInpEdit(null); notify() }
     } else if (OILASK && !r) setOilAsk(null)
@@ -576,18 +586,15 @@ export function InputEditor() {
   /* anything of his not saved: a field of the window, or who it is for (the swap's own test, above) */
   const unsavedNow = () => {
     if (!draft || !base.current) return false
-    const had = new Set(basePpl.current)
-    const pplTouched = ppl.length !== had.size || ppl.some(id => !had.has(id))
-    return pplTouched || unsavedFields(draft, base.current)
+    return !samePpl(basePpl.current) || unsavedFields(weighed(base.current, basePpl.current), base.current)
   }
   /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349; D3413 141 A: in the Input window one change is enough): one box a field
      the ✕'s question counts (draftChanges — every window field, an Attach's "To", an Other's "Goes to"; the documents one
      field, a file picked counted there — his D3613 Q-B2) and one for who it is for; the record its Save would write. Under
      the row of the shape it is drawn in — the window on the Inputs page, the dialog everywhere else (ui/guard.ts) */
-  const hadPpl = new Set(basePpl.current)
-  const pplNow = open && draft && base.current ? ppl.length !== hadPpl.size || ppl.some(id => !hadPpl.has(id)) : false
+  const pplNow = open && draft && base.current ? !samePpl(basePpl.current) : false
   useGuardCount(win ? 'inputedit' : 'inputdlg', open && draft && base.current
-    ? { boxes: draftChanges(draft, base.current).length + (pplNow ? 1 : 0), ...(!isNew && r?.iid ? { record: { coll: 'inputs', id: String(r.iid) } } : {}) }
+    ? { boxes: draftChanges(weighed(base.current, basePpl.current), base.current).length + (pplNow ? 1 : 0), ...(!isNew && r?.iid ? { record: { coll: 'inputs', id: String(r.iid) } } : {}) }
     : null)
   /* THE WINDOW'S ✕ ASKS AS ESCAPE DOES (owner D1622, 3 Nov 26): with anything of his not saved, ✕ puts up the same
      "Close it and lose them?" question — a ✕ is easy to hit by mistake; with nothing typed it closes at once. Cancel keeps
@@ -658,10 +665,11 @@ export function InputEditor() {
       const had = new Set(INPUTS.map((x: any) => x.iid))
       const rec = isNew ? null : r
       /* F1 for an input of several too (the code read of 3 Nov 26): every field, its "To" and "Goes to", and who is in it
-         as the record has them, no OIL answer or removal riding along — the window just closes, saying nothing */
-      if (rec && !oilDec && !removals.length) {
-        const saved = draftOf(rec), inIt = new Set(idsOf(rec).map(String))
-        if (!draftChanges(draft, saved).length && ppl.length === inIt.size && ppl.every(id => inIt.has(String(id)))) { close(); return }
+         as the record has them, no removal riding along, nor an OIL answer that says anything new (oilStands) — the
+         window just closes, saying nothing */
+      if (rec && !removals.length && (!oilDec || oilStands(rec, oilDec))) {
+        const saved = draftOf(rec), inIt = idsOf(rec).map(String)
+        if (samePpl(inIt) && !draftChanges(weighed(saved, inIt), saved).length) { close(); return }
       }
       if (commitInput(rec, isNew ? { ...draft, u: pickUnit } : draft, ppl, oilDec ? { oil: oilDec } : undefined)) {
         const row = (rec && INPUTS.indexOf(rec) >= 0 ? rec : null) || INPUTS.find((x: any) => !had.has(x.iid))
@@ -780,7 +788,7 @@ export function InputEditor() {
     if (isNew && r._calendar && draft && !draft.start) { HOOKS.toast('Pick a start date on the calendar first', 'warn'); return }
     /* an input for ALL AVAIL / ALL that may not be saved is refused FIRST — before the picker's own line, the document
        question and every sheet ([INPUT-ALL-AVAIL]) */
-    if (draft && placeholderRefused(several && picker ? { ...draft, person: ppl.find(p => isSpecial(p)) ?? draft.person } : draft)) return
+    if (draft && placeholderRefused({ ...draft, person: first })) return
     if (picker && draft) {
       /* A NEW INPUT NAMING NOBODY — opened on another squadron's page, where its Person box starts on "Pick…" (the guard
          rail's plan §18.6) — is refused in the app's own words for an empty choice (ui/inputedit.ts commitInput, the
@@ -1031,23 +1039,31 @@ export function InputEditor() {
   /* THE BELL PRESSED WHILE ITS INPUT'S WINDOW IS ALREADY OPEN (22 Dec 26 — D769, D762): the record is the same one, so the
      hand-off taken up where a record comes in (above) never ran — "confirm your OIL" was said and nothing asked. Taken up
      here, over the draft as it stands: what he has typed stays, and is saved with the answer. Nothing left to ask in this
-     draft, or a question already up: the hand-off is let go, so it can never open by itself later. The window was his
-     before the press, so it does not shut with the question (OILOWN). */
+     draft, a question already up, or a window that cannot save one: the hand-off is let go, so it can never open by itself
+     later. The window was his before the press, so it does not shut with the question (OILOWN).
+     · ONLY FOR THE INPUT THE WINDOW SHOWS (`shown`): another asked for over unsaved work is `r` for one paint, and its
+       question was put over the first one's draft and saved onto it. "Discard and open" brings the other in, and the step
+       above asks it; "Keep editing" lets it go (`swap` gone).
+     · WHICH DAYS: with nothing changed, the bell's own, so the question is the same whether this window was open or not;
+       once anything is, every day the save would leave open — its answer saves the whole draft, and a Yes the new hours
+       made stale went unasked (the four readers of 22 Dec 26). */
   useEffect(() => {
-    if (!OILASK || !r || isNew || !draft || held || r.iid !== OILASK) return
+    if (!OILASK || !r || shown.current !== r) return
+    if (r.iid !== OILASK) { if (!swap) setOilAsk(null); return }
     const days = OILDAYS
     setOilAsk(null)
-    if (oilConf) return
-    const g = askOil(days ? { days } : {})
-    if (g.kind === 'ask') setOilConf(g)
+    if (isNew || !draft || held || readOnly || oilConf || upConf || medConf || docConf) return
+    const g = askOil(!unchangedSave() ? { days: 'open' } : days ? { days } : {})
+    if (g.kind !== 'ask') return
+    if (days) HOOKS.toast(OIL_BELL_SAID)
+    setOilConf(g)
   })
   const offers = draft && !readOnly ? offersFor(isNew ? null : r, doorDraft(), whoFor(), picker && several) : undefined
   /* a save that would change nothing just closes (saveNow, below) — so the door above asks nothing of it */
   const unchangedSave = (): boolean => {
     if (isNew || !r || !draft) return false
-    const saved = draftOf(r), inIt = new Set(idsOf(r).map(String)), who = whoFor()
-    return WIN_FIELDS.every(f => fieldSame(f, draft, saved)) && String(draft.to ?? '') === String(saved.to ?? '')
-      && (!('goes' in draft) || draft.goes === saved.goes) && who.length === inIt.size && who.every(id => inIt.has(id))
+    const saved = draftOf(r), ids = idsOf(r).map(String), inIt = new Set(ids), who = whoFor()
+    return !draftChanges(picker ? weighed(saved, ids) : draft, saved).length && who.length === inIt.size && who.every(id => inIt.has(id))
   }
   const archivedHere = win && (!isNew || ctx === 'i') && canEditOwn() && ctx !== 's' && !(draft && isSansAvail(draft.type)) ? archivedOptions(pickUnit, firstDay).filter(id => !offers || offers(id)) : []
   /* the first day whose OIL question nobody has answered, for the line that says so (below); '' where there is none */
@@ -1202,7 +1218,7 @@ export function InputEditor() {
               (amber, the schedule's colour for it) or Unavailable (red) — the picked one solid with dark words, ordinary
               letters, 36 tall — and one grey line saying what the Leave War does with it (D1368, no separate tick). Not for
               ALL AVAIL / ALL, which is never under Unavailable — nor where either is among the people picked (G3). */}
-          {isOther(draft.type) && !isSpecial(draft.person) && !(several && ppl.some(p => isSpecial(p))) && ctx !== 's' && ctx !== 'up' && <div className="inped-f">
+          {isOther(draft.type) && !isSpecial(first) && ctx !== 's' && ctx !== 'up' && <div className="inped-f">
             <span className="inped-k">Goes to</span>
             <div className="inped-goes">
               <div className="goespick" role="group" aria-label="Goes to">
