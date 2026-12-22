@@ -221,6 +221,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [CHECKS-SMALL-515] — a dead light job keeps its place on his PC for 15 minutes; GitHub's sixth group of unit tests is close to its time limit.
 - [OIL-LIST-SECOND] — an OIL list that opens by itself replaces the one already open, unsaved picks and all; his D4358: one window holds both, whatever opens the second. A job of its own with the fullest check, its drawings to him first.
 - [INPUT-CHOICE-POPUP] — an input changed both ways and carried to the schedule can only be cancelled: "Keep mine" and "Take theirs" are not drawn there; small, a drawing to him first.
+- [UNDO-NAMES-PART] — the Undo note names which part of an input it took back ("Undid: Saint's Appointment, remarks"); Inputs only, later, by his word.
 - [LW-FILE-OTHER-SQN-OIL] — several men of another squadron filed at once on the Leave War: the OIL question opens for the first of them only (read in the code, not yet run).
 - [MSQ-MIDNIGHT-CLOCK] — at the Transfer step, a roll-call of every window and page open at a man's midnight swap (band, close with a note, or refresh), and at the database step, which clock decides "today" (each device's own today; a detachment abroad meets it first).
 - [NOTICE-UNDO-RETRACT] — every bell line retracted by the undo of what made it: unread goes, read becomes "… taken back · <who>" (his D1693, 5 Nov 26) — step 1 (the posting line) LIVE 5 Nov 26; step 2 (the input lines, the holiday's OIL line) open, his to place. — the posting line first, on `claude/postout-bell-look`; draw the new words first (D1625).
@@ -4593,6 +4594,12 @@ picked in the sign-off box while another person's change arrives (row 2 of
 **What:** two different holidays entered on days that touch make one holiday line in the bell, named by the first alone; every day is on it and nobody
 is untold. To name both, `holidayTodo` would split the run at each change of holiday. **Test that would turn:** the sequence "Astra 1" in
 `raptor-port/src/leavewar/msq-holiday-lines.test.ts`. **Place:** the bell, with the area's next batch.
+
+### [UNDO-NAMES-PART] The Undo note names the part of an input it took back (filed 22 Dec 26, chat 515) — OPEN, later, his "File it for later"
+
+**What:** an Undo of a change to an input says "Undid: Saint's Appointment" (D1582: the person and the kind), not which part changed. He asked *"when undo is pressed. does it tell u what was undo?"*, then *"if we do specific undo that would be a big job right?"*, and on the recommendation "Inputs only, later" said *"File it for later"* (22 Dec 26).
+**To build:** Inputs only: "Undid: Saint's Appointment, remarks", and Redo's note and the arrows' hover alike. The change history already works out what changed in an input (`state/changelines.ts`, its lines "… · remarks", with the old and new words); `undo/describe.ts` would read the same, never a second list. The part is named, never a long remark in full: the note shows for a few seconds and must fit a phone. Several parts at once, and several inputs ("Undid: 3 inputs"), need their words settled.
+**First:** its words drafted and reviewed (D4345), and a drawing to him (D1625); it would narrow D1582. **Not asked for:** the same on the schedule, the Leave War and Admin (told: medium to large, not recommended now). **Place:** small to medium, with the next Inputs batch.
 
 ### [INPUT-CHOICE-POPUP] A change made both ways, met on the schedule, can only be cancelled (filed 22 Dec 26, chat 515) — OPEN, his picture first
 
