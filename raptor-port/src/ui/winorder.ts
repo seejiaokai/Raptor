@@ -70,6 +70,13 @@ export function frontWinTakesEscape(after: number): boolean {
   return (TURN.get(id) ?? 0) > after && !!document.querySelector(`.floatwin[data-winid="${id}"]`) && !keysInPageBox()
 }
 
+/** ARE THE KEYS IN A FLOATING WINDOW BROUGHT FORWARD AFTER TURN `after`? A blocking Leave War sheet keeps Tab inside itself,
+ *  but not from a window over it. */
+export function keysInWinOver(after: number): boolean {
+  const id = document.activeElement?.closest<HTMLElement>('.floatwin')?.dataset.winid
+  return !!id && (TURN.get(id) ?? 0) > after
+}
+
 /* A WINDOW OPENED BESIDE ANOTHER (F9 of the 3 Nov 26 re-check — the Inputs batch): "Calendar…" in a SANS day opened the
    Calendar window at its own corner, which on a desktop lies right over the day — the day's ✕ under it. A door that
    knows which window asked for it says so here; a window with no place of his yet then opens to the left of that one,

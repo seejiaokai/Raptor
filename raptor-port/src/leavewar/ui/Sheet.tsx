@@ -23,7 +23,7 @@ import { followVisible } from '../../ui/vvfollow'
 import { holdPageScroll } from '../../ui/floatwin'
 import { screenBox } from '../../ui/kbscroll'
 import { escAbove, topSheet } from '../../ui/sheetfocus'
-import { frontWinTakesEscape, winTurn } from '../../ui/winorder'
+import { frontWinTakesEscape, keysInWinOver, winTurn } from '../../ui/winorder'
 import { usePhone } from './phone'
 import { askSheet, blurIn, closeForDay, gridDay, pressAgain, sheetCountAsks, tappedControl } from './sheetask'
 
@@ -684,9 +684,13 @@ export function Sheet({
      listener being heard first on the same document. While such a window opened AFTER this sheet stands, Escape is left
      to it; one that was already up when this sheet opened is under it, and changes nothing.
      WHAT WAS UP AS IT OPENED is remembered once, for the sheet's life: a changed prop makes the listeners below again, and
-     what is up by then may have opened over it. */
-  const under = useRef<{ sheet: HTMLElement | null; turn: number } | null>(null)
-  useEffect(() => { under.current ??= { sheet: topSheet(), turn: winTurn() } }, [])
+     what is up by then may have opened over it.
+     The floating windows' turn is read as the sheet is first DRAWN, with `over` below, so the keys and the eye agree: one that
+     opens in the same go is over it. A holiday saved from the Events list draws that list again and opens the OIL list on
+     it at once; read after both had joined, the OIL list counted as under it (chat 514, 22 Dec 26). */
+  const [turn] = useState(winTurn)
+  const under = useRef<{ sheet: HTMLElement | null } | null>(null)
+  useEffect(() => { under.current ??= { sheet: topSheet() } }, [])
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
@@ -714,7 +718,7 @@ export function Sheet({
       /* …AND SO DOES WHATEVER ELSE OPENED OVER IT (D2112, D4258: one Escape, one thing, what opened last): the Tracker's
          question, the squadron list and any menu (ui/sheetfocus.ts escAbove), and a floating window opened or pressed since
          this sheet opened (ui/winorder.ts). Answered here, the press is marked, so nothing after this listener takes it too. */
-      if (escAbove(panelRef.current, e) || frontWinTakesEscape(under.current?.turn ?? 0)) return
+      if (escAbove(panelRef.current, e) || frontWinTakesEscape(turn)) return
       e.stopPropagation(); e.preventDefault()
       if (closeMayStay && e.repeat) return
       /* Escape asks as the ✕ does (his D3413 140 A), the card from the ✕ — where it hangs at a key that
@@ -724,7 +728,7 @@ export function Sheet({
     }
     document.addEventListener('keydown', esc, true)
     return () => document.removeEventListener('keydown', esc, true)
-  }, [panelRef, closeMayStay])
+  }, [panelRef, closeMayStay, turn])
   /* TAB STAYS IN THE SHEET (the absence-record re-test, W5-F3, 26 Sep 26 — found by the orders walker). The scrim
      keeps a MOUSE off the war behind an open sheet; the keyboard was never held — Tab walked out to the Period picker,
      Stage advance and the rest, and a war switched there left this sheet open and live, its next bid landing in the war
@@ -755,6 +759,10 @@ export function Sheet({
          finding 11, 121's finding 1): hung from a control outside the window, the card is outside the panel, and this hold
          pulled the keys off it back to the window's first button. The card keeps its own Tab round */
       if (at && typeof at.closest === 'function' && at.closest('.askcard')) return
+      /* …AND TO A FLOATING WINDOW OPENED OR PRESSED SINCE THIS SHEET OPENED, WHILE THE KEYS ARE IN IT (the Escape's own rule,
+         above): the OIL list's first Tab went to the window behind it. Such a window holds no keys (D641), so past its last
+         control they come back here. */
+      if (keysInWinOver(turn)) return
       if (!f.length) { e.preventDefault(); return }
       const first = f[0]!, last = f[f.length - 1]!
       if (!at || !inside(at)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return }
@@ -763,7 +771,7 @@ export function Sheet({
     }
     document.addEventListener('keydown', trap, true)
     return () => document.removeEventListener('keydown', trap, true)
-  }, [panelRef, modal])
+  }, [panelRef, modal, turn])
   /* A SHEET THAT BLOCKS IS DRAWN OVER A WINDOW OF THE SCHEDULER'S THAT IS UP - whoever asked for it. The "Calendar" window
      leaves the grid behind it working (D641), so a press on the grid opens the Event sheet, a bid, a move - and at this
      sheet's own layer each came up BEHIND the window (the calendar job's bug check, 8 Oct 26 - walker C). Only the one

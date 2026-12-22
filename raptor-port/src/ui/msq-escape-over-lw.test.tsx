@@ -10,6 +10,8 @@ import { withThird, PID } from '../test-support/msq-world'
 import { $, tid, app, C, chartEdit, doing, escape, goLeaveWar, goTracker, guardTeardown, press, settle, typeIn } from '../test-support/msq-guard-testkit'
 import { inputLine, of, tapLine } from '../test-support/msq-guard-drops-kit'
 import { BELLLIST, DAYSWIN, OILLIST, setDaysWin, setOilList } from './pops'
+import { commitInput, draftOf } from './inputedit'
+import { tapDay } from './datecal-testkit'
 import * as W from '../leavewar/state/store'
 import { activeEnvelope, setConflictChecker } from '../command'
 import { tapClock } from '../leavewar/ui/secondtap'
@@ -142,4 +144,54 @@ it('the keys in a box on the page behind both: one thing still closes', async ()
   expect(document.activeElement).toBe(box)
   await escape()
   expect(up().filter(Boolean)).toHaveLength(1)
+})
+
+/* THE OIL LIST A SAVED HOLIDAY OPENS OVER THE EVENTS LIST (chat 514, 22 Dec 26). Saving a PH from the Events list draws the list
+   again and opens the OIL list over it in one go, the keys in the OIL list. The Events list took it for one already there:
+   Tab threw the keys onto the window behind, and Escape closed that one. */
+describe('the OIL list opened by a holiday saved from the Events list', () => {
+  const both = () => [!!OILLIST, !!tid('events-sheet')]
+  const inOil = () => !!document.activeElement?.closest('[data-testid="win-oilday"]')
+  const tab = (shiftKey = false) => act(async () => { fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Tab', shiftKey }) })
+  async function holiday() {
+    await app('hunter')
+    await doing(() => { commitInput(null, draftOf({ person: pid, type: 'Duty', title: 'Guard', date: 'Jul 15', yr: 2026, allday: true, remarks: '' }), [pid]) })
+    await goLeaveWar()
+    await press(tid('settings-open'), 'the gear')
+    await press([...document.querySelectorAll('button')].find(b => b.textContent?.startsWith('Events')) ?? null, 'Events…')
+    await press(tid('events-add'), '＋ Event')
+    await press([...document.querySelectorAll('[data-testid^="event-quick-"]')].find(b => b.textContent?.startsWith('P')) ?? null, 'PH')
+    await act(async () => { tapDay('2026-07-15', 'event') })
+    await press(tid('event-apply'), 'Save')
+    expect([...both(), inOil()], 'the premise: both are up, the keys in the OIL list').toEqual([true, true, true])
+  }
+  it('Escape closes the OIL list, then the Events list', async () => {
+    await holiday()
+    await escape()
+    expect(both()).toEqual([false, true])
+    await escape()
+    expect(both()).toEqual([false, false])
+  })
+  it('Tab and Shift+Tab leave the keys in the OIL list; from the page they still come into the Events list', async () => {
+    await holiday()
+    for (const back of [false, true]) {
+      await act(async () => { tid('win-oilday')!.querySelector<HTMLElement>('.win-x')!.focus() })
+      await tab(back)
+      expect(inOil(), `the keys left the OIL list (Shift ${back})`).toBe(true)
+    }
+    await act(async () => { (document.activeElement as HTMLElement).blur() })
+    await tab()
+    expect(!!document.activeElement?.closest('[data-testid="events-sheet"]')).toBe(true)
+  })
+  it('an OIL list already up when the Events list opens is under it: Tab comes back to the Events list', async () => {
+    await app('hunter'); await goLeaveWar()
+    await doing(() => setOilList({ from: '2026-07-14', to: '2026-07-14', name: 'Test Day' }))
+    await press(tid('settings-open'), 'the gear')
+    await press([...document.querySelectorAll('button')].find(b => b.textContent?.startsWith('Events')) ?? null, 'Events…')
+    await act(async () => { tid('win-oilday')!.querySelector<HTMLElement>('.win-x')!.focus() })
+    await tab()
+    expect(inOil()).toBe(false)
+    await escape()
+    expect(both()).toEqual([true, false])
+  })
 })
