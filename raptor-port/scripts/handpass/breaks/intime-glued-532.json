@@ -371,16 +371,6 @@
  },
  {
   "n": 38,
-  "name": "the day change saves the line typed first",
-  "file": "src/ui/board.ts",
-  "find": "    leaveInTimeBox()   // an In-time line",
-  "put": "    // an In-time line",
-  "tests": [
-   "src/ui/intimepress.test.tsx"
-  ]
- },
- {
-  "n": 39,
   "name": "D4318: a grip carries the line pressed",
   "file": "src/ui/rowdrag.ts",
   "find": "      if (now) { const ix = now();",
@@ -390,7 +380,7 @@
   ]
  },
  {
-  "n": 40,
+  "n": 39,
   "name": "two rows joined into one stay one line",
   "file": "src/ui/textedit.ts",
   "find": " && COPIED_LINE(n as Element)) s +=",
@@ -400,7 +390,7 @@
   ]
  },
  {
-  "n": 41,
+  "n": 40,
   "name": "D4318: a line's own box copied opens a line",
   "file": "src/ui/textedit.ts",
   "find": "el.classList.contains('itline') || ",
@@ -410,7 +400,7 @@
   ]
  },
  {
-  "n": 42,
+  "n": 41,
   "name": "D4318: a copied bold clock opens a line",
   "file": "src/ui/textedit.ts",
   "find": " || /^\\s*\\d{1,2}:?\\d{2}(?!\\d)/.test(el.textContent || '')",

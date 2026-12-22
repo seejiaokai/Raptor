@@ -44,7 +44,7 @@ Every reader goes through `reporting.ts parseReportingLines`; every typed write 
 
 ## The tests and the breaks
 
-Failing first: 12 of the engine's new tests and the box's one on the live app's code (`D:/raptor-work/532/red-engine.txt`, `red-box.txt`); 22 of the split's on the code before it (`D:/raptor-work/533/red-split.txt`). Green after. The breaks: `scripts/handpass/breaks/intime-glued-532.json`, 42.
+Failing first: 12 of the engine's new tests and the box's one on the live app's code (`D:/raptor-work/532/red-engine.txt`, `red-box.txt`); 22 of the split's on the code before it (`D:/raptor-work/533/red-split.txt`). Green after. The breaks: `scripts/handpass/breaks/intime-glued-532.json`, 41.
 
 **Tests that now expect the opposite (D4303):** `0800IN TIME + WX/NOTAMS` expected the "no recognised clock" note (`rally-workspan.test.ts`, W19 and RF5) and now expects none: it is 08:00, by his D4319. Two lines in one box, each with a time, expected one joined line (`intimesadd.test.tsx`, this branch's own) and now expect two, by his D4318.
 
@@ -62,10 +62,10 @@ Failing first: 12 of the engine's new tests and the box's one on the live app's 
 | A neighbour's grip below, slow and quick | the new RU line was carried | the line pressed |
 | A CLEARED line's own ✕ (the live app does it too) | the line below was deleted as well | only the cleared line |
 | A cleared line, then the ✕ below (the live app too) | lost | that line goes |
-| ✕, "+ In-time", the board's day arrow by an iPhone's tap, the caret staying in (seen in a test only; no iPhone here) | the typed lines lost, or written over a neighbour | saved first |
+| ✕ and "+ In-time" by an iPhone's tap, the caret staying in (seen in a test only; no iPhone here) | the typed lines lost, or written over a neighbour | saved first |
 | Two pasted rows joined with Backspace | could still split (what both engines leave was looked at) | one line |
 
-Right before and after: a ✕ above, the desktop's day chips, a bold time cut or retyped. The box's OWN ✕ with two lines typed takes the first and leaves the second: no ruling, put to him.
+The board's day arrow with the caret left in: the box is held and saved on its own day once the caret leaves, as before. Found beside it, older, filed: [INTIME-WEEK-STEP-CARET]. Right before and after: a ✕ above, the desktop's day chips, a bold time cut or retyped. The box's OWN ✕ with two lines typed takes the first and leaves the second: no ruling, put to him.
 
 Failing first: 14 of `ui/intimepress.test.tsx`'s 17 (`D:/raptor-work/534/red-press.txt`); the cleared line's own ✕ was failing in the browser only, its test given the browser's layout since.
 

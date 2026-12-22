@@ -125,9 +125,10 @@ describe('the Scheduler Board', () => {
     await start(BOARD, [A, Z]); await type(BOARD, 0, TWO); await drag(0, 2)
     expect(lines(), 'the box typed in: its first line').toEqual([RU, Z, VL])
   })
-  it('the day changed with the caret still in the box (an iPhone): both lines are saved on the day left', async () => {
+  it('the day changed with the caret still in the box (an iPhone): once it leaves, both lines are saved on the day left', async () => {
     await start(BOARD, [A, Z]); const next = lines(1); await type(BOARD, 0, TWO)
     await act(async () => { boardTab(1) }); await wait()
+    await act(async () => { (document.activeElement as HTMLElement).blur() }); await wait()
     expect(SBDAY).toBe(1); expect(lines(0)).toEqual([VL, RU, Z]); expect(lines(1)).toEqual(next)
   })
 })

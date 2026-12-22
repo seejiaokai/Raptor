@@ -100,7 +100,8 @@ export function intimePressed(di: number, gi: number, ix: number, typing: Elemen
   return () => ix === at[2] ? (count() < was ? null : ix) : ix + count() - was
 }
 /* …and the box itself left, where a tap does not move the caret (an iPhone's, on a button): its lines are saved where
-   they stand before anything moves them. The callers: a line's ✕, "+ In-time", the board's day change. */
+   they stand before anything moves them. The callers: a line's ✕ and "+ In-time". Not the board's day or week change: there
+   the box is held until the caret leaves, and by then another week may be loaded (board-heldpanel.test.tsx). */
 export function leaveInTimeBox() {
   const a = typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null
   if (a?.closest?.('[data-itline]')) a.blur()
