@@ -64,6 +64,9 @@ let FOLLOWED_LIST: { k: string; label: string; keys: string[] }[] | null = null
 const followed = () => FOLLOWED_LIST ??= [...WIN_FIELDS.filter(f => f.k !== 'person'), { k: 'to', label: 'To', keys: ['to'] }, { k: 'goes', label: 'Goes to', keys: ['goes'] }]
 const followSame = (f: { k: string; keys: string[] }, a: any, b: any): boolean =>
   f.k === 'to' ? String(a?.to ?? '') === String(b?.to ?? '') : fieldSame(f, a, b)
+/* who a record names as a window opens on it: a saved input's own list; a new one's seed its one person, or nobody where it
+   names nobody (another squadron's page, §18.6: the list starts on "Pick…") */
+const namedIn = (r: any): string[] => (!r ? [] : !r._new ? idsOf(r).map(String) : r.person == null || r.person === '' ? [] : [String(r.person)])
 /* THE PARTS SOME KINDS, OR SOME PEOPLE, HAVE NO BOX FOR, and whether the form draws one for a draft and its people (`ctx`: the
    panel a new input was added from). A PART NOT DRAWN IS WORTH WHAT IS SAVED, never blank and never what he had typed in it
    (22 Dec 26; his D4359, D4360): it is settled at the press, or the Undo, that takes its box away (`settled`, below). */
@@ -370,8 +373,15 @@ export function InputEditor() {
      inputs it just shows a single user to be selected for an input that had multiple inputs. Shouldn't it be the
      same? That it shows multiple inputs to edit from there".
      …OR WHERE SEVERAL ARE PICKED: a window carried to the schedule with two men picked drew the one-man list there, and
-     its Save dropped one of them unsaid. The control drawn can always show whoever the Save would write. */
-  const picker = (win || recPpl.length > 1 || ppl.length > 1) && ctx !== 'up'
+     its Save dropped one of them unsaid.
+     …AND, FOR A READER THE SCHEDULE'S FORM GIVES NO PERSON BOX (`personBox`: a member), WHERE HE HAS CHANGED WHO IT IS FOR (22 Dec
+     26; D654, D655): Hex picked on the Inputs page, then the schedule, was named nowhere and Add filed it for him; two
+     picked and one taken out there, and the picker went with him. The people picker he used stays with him; a pop-up whose
+     people nobody has touched is the plain one it was. */
+  const heldMv = held && heldByMemberView(openedSqn)
+  /* who has the schedule's one-person list (drawn below), and so may be told to pick somebody in it (`save`) */
+  const personBox = canEditOwn() || heldMv
+  const picker = (win || recPpl.length > 1 || ppl.length > 1 || (!personBox && (several || !samePeople(ppl, namedIn(r))))) && ctx !== 'up'
   const grouped = picker && (ppl.length > 1 || recPpl.length > 1)
   const csOf = (p: any) => (PEOPLE[p] ? PEOPLE[p].cs : String(p ?? ''))
   /* the placeholder among them, if any: whom its kind is judged for, by the Save and by "Goes to" alike */
@@ -452,9 +462,7 @@ export function InputEditor() {
     madeOver.current = {}
     setClash([]); setSwap(null); setEscAsk(false)   // the unsaved question goes with the record it asked about (the code read of 3 Nov 26, F-A4)
     setDraft(r ? draftOf(r) : null); setUpConf(null); setMedConf(null); setOilConf(null); setDocConf(null)
-    /* who it is for: a saved input's own list; a new one's seed names its one person */
-    /* (…naming nobody where its seed names nobody — another squadron's page, §18.6: the list starts on "Pick…") */
-    const p0 = !r ? [] : r._new ? (r.person == null || r.person === '' ? [] : [String(r.person)]) : idsOf(r).map(String)
+    const p0 = namedIn(r)                   // who it is for
     setPpl(p0); setSeveral(p0.length > 1); basePpl.current = p0; entryIds.current = r && !r._new ? [r.iid] : []
     setDelAll(false); setTakeOut(false); setMidPick(false); setDatesPicked(false); setCalKey(k => k + 1)
     if (r && !r._new && OILASK && r.iid === OILASK) {
@@ -1059,9 +1067,6 @@ export function InputEditor() {
      band; the switch back would swap it again. What it had before the switch is noted on each render while not so held
      ("adjust state while rendering"); nothing can be pressed under the band, and every write above still stops on `held`. */
   const [roKept, setRoKept] = useState<boolean | null>(null)
-  const heldMv = held && heldByMemberView(openedSqn)
-  /* who has the schedule's one-person list (drawn below), and so may be told to pick somebody in it (`save`) */
-  const personBox = canEditOwn() || heldMv
   if (!heldMv && roKept !== roNow) setRoKept(roNow)
   const readOnly = heldMv && roKept != null ? roKept : roNow
   /* THE WAY BACK STAYS PRESSABLE (the night of 24 Nov 26, the walk's F3): the band says "Switch back to the admin view", but
