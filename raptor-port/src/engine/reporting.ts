@@ -29,7 +29,7 @@ export function scReport(f:any,toM:number,lead?:number|null){
    pattern takes the spaces after it, and a fold would then wipe the height out of the line.
    A NUMBER THAT COULD HONESTLY BE A TIME IS LEFT ALONE, since a lost in-time is silent and a misread height is not: so a
    range climbs, a level is at most 600, 0900 FT is a time, and so is the 1030 of 1030-1500 FT. css: the wave's callsigns —
-   where a formation is called FT or FL the word standing by itself is its name (D500), though never one joined to its
+   where a formation is called FT or FL the word standing by itself is its name (D500, D4316), though never one joined to its
    figures: FL100-250 is a height in any wave. Each choice, and the few losses taken, with examples:
    docs/superpowers/specs/2026-12-22-intime-box-heights-design.md §3; held against the old reader by intimeheights.test.ts. */
 const EDGE='(^|[^A-Za-z0-9:]|(?:^|\\D):)', JOIN='(\\s*[-\\u2013\\u2014]\\s*|\\/|\\s+TO\\s+)', NUM='(\\d{1,2},\\d{3}|\\d{2,5})';

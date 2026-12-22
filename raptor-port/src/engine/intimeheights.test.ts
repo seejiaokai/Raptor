@@ -159,11 +159,17 @@ describe('D4315 what crew rest, OIL, the wave and the sort read', () => {
     const w = wave(['VL FL 240 IN TIME 2230'], ['VL'], '01:00')
     expect(resolveReporting(w, w.formations[0], 60).report).toBe(at('22:30') - 1440)
   })
-  it('a formation called FT or FL keeps its own in-time: there the word is its name, not a mark', () => {
+  it('D4316 a formation called FT or FL keeps its own in-time: there the word is its name, not a mark', () => {
     for (const [text, want] of [['1200 FT IN TIME', '12:00'], ['1200 FT IN TIME, BRIEF 1315', '12:00'], ['930 ft in time', '09:30']] as const)
       expect(inAt(wave([text, '13:00 IN TIME'], ['VL', 'FT']), 1), text).toBe(want)
     for (const [text, want] of [['FL 530 IN TIME', '05:30'], ['FL 530 IN TIME, BRIEF 1030', '05:30']] as const)
       expect(inAt(wave([text, '13:00 IN TIME'], ['VL', 'Fl']), 1), text).toBe(want)
+    /* the cost of it, told to him with the question: another formation's height beside that name is read as a time, while the box,
+       which knows no wave, shows the real one */
+    for (const [text, cs, want, box] of [['VL 500 FT IN TIME 0900', 'FT', '05:00', 'VL 500 FT IN TIME 09:00'], ['VL FL 240 IN TIME 0900', 'FL', '02:40', 'VL FL 240 IN TIME 09:00']] as const) {
+      expect(inAt(wave([text], ['VL', cs])), text).toBe(want)
+      expect(intimeFold(text), text).toBe(box)
+    }
     /* the name stands apart from the figures, as any callsign does (D500): a mark joined to them can only be a height's */
     for (const [text, cs] of [['FL100-250 IN TIME 0900', 'FL'], ['FL240 IN TIME 0900', 'FL'], ['500-1000FT IN TIME 0900', 'FT'], ['1200ft IN TIME 0900', 'FT']] as const) {
       const w = wave([text], ['VL', cs])
