@@ -5304,7 +5304,8 @@ Three things stay decided:
   place at once,** what was picked and not saved with it; the first holiday's question stays on the bell. Until one window
   holds both (D4358, [OIL-LIST-SECOND]). **A pick for a day no longer asked is gone for good,** so it is never saved for another
   holiday entered on that day. The title is the days of the run still off; the name is the one its holidays share now, none
-  where they differ. Pinned in `ui/msq-oil-list-announces-now.test.tsx` and `ui/msq-oil-list-follows-holiday.test.tsx`.
+  where they differ. Pinned in `ui/msq-oil-list-announces-now.test.tsx`,
+  `ui/msq-oil-list-follows-holiday.test.tsx` and `ui/msq-oil-list-whole-run.test.tsx`.
 - **The bell's line** for a holiday is a line of the bell's list like any other: the holiday's name in bold, its date
   ("Fri 17 Jul"; a run "Mon 20 – Tue 21 Jul"), then "4 inputs need an OIL answer · Saber" ("1 input needs…"), its age at
   the right. The number is read at every draw; at none left the line is not drawn and does not light the bell.

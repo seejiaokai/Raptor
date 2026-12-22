@@ -217,6 +217,8 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [C389-MSQ-FAULTS] — the Astra look-back's 15 confirmed faults in the batch's own code (R1-2, R3-1, R6-4 high), after [LW-UNDO-LANDING-GAPS].
 - [MSQ-OIL-TWO-SQUADRONS] — eleven conditions the Transfer step must meet before one input's men may stand in two squadrons on one day: who may answer its OIL, what the list shows, the put-back across a move.
 - [HOL-LINE-SECOND-NAME] — two different holidays entered side by side give one bell line with the first one's name only; nobody is untold.
+- [RUN-400-STOPS] — a holiday or input longer than 400 days: the bell line and the SANS days not yet filed still stop counting there.
+- [CHECKS-SMALL-515] — a dead light job keeps its place on his PC for 15 minutes; GitHub's sixth group of unit tests is close to its time limit.
 - [OIL-LIST-SECOND] — an OIL list that opens by itself replaces the one already open, unsaved picks and all; his D4358: one window holds both, whatever opens the second. A job of its own with the fullest check, its drawings to him first.
 - [INPUT-CHOICE-POPUP] — an input changed both ways and carried to the schedule can only be cancelled: "Keep mine" and "Take theirs" are not drawn there; small, a drawing to him first.
 - [LW-FILE-OTHER-SQN-OIL] — several men of another squadron filed at once on the Leave War: the OIL question opens for the first of them only (read in the code, not yet run).
@@ -4576,6 +4578,15 @@ of the squadron it was filed on; (2) one squadron answered and the other later m
 picked in the sign-off box while another person's change arrives (row 2 of
 `raptor-port/docs/superpowers/briefs/2026-12-22-msq-faults-486-read1-findings.md`).
 **Place:** the Transfer step (batch 4 of `raptor-port/docs/superpowers/plans/2026-11-17-multi-sqn-build-batches.md`).
+
+### [RUN-400-STOPS] Two counts still stop at 400 days (filed 22 Dec 26, chat 515) — OPEN, small
+
+**What:** an input or a holiday longer than 400 days is read to its end everywhere (`leavewar/absences.ts LONGEST_RUN`) but in two places: the bell line of a holiday (`leavewar/sync.ts holidaySpan`) and the SANS days not yet filed (`leavewar/sansunfiled.ts`, line 87). Read in the code by a builder and the host, not run. **First:** a failing test each. **Place:** the Leave War's next small batch.
+
+### [CHECKS-SMALL-515] Two troubles of the checks (filed 22 Dec 26, chat 515) — OPEN, small
+
+**1. A dead light job keeps its place for 15 minutes.** A test whose program had died held its light place on his PC until the place expired by itself (`raptor-port/scripts/pc-places.mjs`, EXPIRY), and chat 525's queued run waited about 15 minutes behind it on 22 Dec 26; the heavy lock notices a dead holder at once. **Cure:** the same look at the holder's program for a light place. **Place:** [PC-PLACES]' next change.
+**2. GitHub's sixth group of unit tests is close to its 20-minute limit:** cut off once on 22 Dec 26 on a slow machine with nothing failed, green on the second try; `ui/msq-guard-discard-warswitch.test.tsx` alone took about 15 minutes there. **Cure:** find why that file is slow, or split it. **Place:** with the test diet's next step.
 
 ### [HOL-LINE-SECOND-NAME] Two holidays side by side give one bell line, with the first one's name (filed 22 Dec 26, chat 515) — OPEN, small
 
