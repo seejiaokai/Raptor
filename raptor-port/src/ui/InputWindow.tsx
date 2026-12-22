@@ -347,6 +347,10 @@ export function InputEditor() {
   const picker = (win || recPpl.length > 1) && ctx !== 'up'
   const grouped = picker && (ppl.length > 1 || recPpl.length > 1)
   const csOf = (p: any) => (PEOPLE[p] ? PEOPLE[p].cs : String(p ?? ''))
+  /* WHO LEADS IT AS PICKED — a placeholder where one is picked, else the first: whom its kind is judged for, by the Save and by
+     "Goes to" alike. `draft.person` follows the picker only when one person is left, so with ALL AVAIL out and two men in
+     it still said ALL AVAIL: the Save refused an overseas duty for it, and "Goes to" was not offered (22 Dec 26). */
+  const first = several && picker ? (ppl.find(p => isSpecial(p)) ?? ppl[0] ?? draft?.person) : draft?.person
   /* MAY THIS INPUT HOLD A PLACEHOLDER? — the one body, asked of the draft as it stands: its kind and its dates. The
      picker greys its two placeholder pucks by it and the Save refuses with the same sentence (step 3 of the one-rule
      build — owner D750, D753). NOT where the saved input is filed: one under Unavailable that takes a placeholder goes
@@ -780,7 +784,7 @@ export function InputEditor() {
     if (isNew && r._calendar && draft && !draft.start) { HOOKS.toast('Pick a start date on the calendar first', 'warn'); return }
     /* an input for ALL AVAIL / ALL that may not be saved is refused FIRST — before the picker's own line, the document
        question and every sheet ([INPUT-ALL-AVAIL]) */
-    if (draft && placeholderRefused(several && picker ? { ...draft, person: ppl.find(p => isSpecial(p)) ?? draft.person } : draft)) return
+    if (draft && placeholderRefused({ ...draft, person: first })) return
     if (picker && draft) {
       /* A NEW INPUT NAMING NOBODY — opened on another squadron's page, where its Person box starts on "Pick…" (the guard
          rail's plan §18.6) — is refused in the app's own words for an empty choice (ui/inputedit.ts commitInput, the
@@ -1202,7 +1206,7 @@ export function InputEditor() {
               (amber, the schedule's colour for it) or Unavailable (red) — the picked one solid with dark words, ordinary
               letters, 36 tall — and one grey line saying what the Leave War does with it (D1368, no separate tick). Not for
               ALL AVAIL / ALL, which is never under Unavailable — nor where either is among the people picked (G3). */}
-          {isOther(draft.type) && !isSpecial(draft.person) && !(several && ppl.some(p => isSpecial(p))) && ctx !== 's' && ctx !== 'up' && <div className="inped-f">
+          {isOther(draft.type) && !isSpecial(first) && ctx !== 's' && ctx !== 'up' && <div className="inped-f">
             <span className="inped-k">Goes to</span>
             <div className="inped-goes">
               <div className="goespick" role="group" aria-label="Goes to">

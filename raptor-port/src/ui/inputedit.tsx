@@ -669,9 +669,10 @@ export const goesOf = (r: any): 'g' | 'u' | 'r' => (r && r.acc === 'u' ? 'u' : r
  *  makes the move, so one Undo takes both back — Reject, → Ground, → Unavail (ui/interactions.ts), its Ground Programme
  *  row removed (ui/board.ts), his window's Goes to or a retype that moves it (commitInputEdit). Never on his own
  *  one-person input, which is nobody's to keep from him. Filing is not a move: one he files for a member under
- *  Unavailable is the member's to pick again, as whoever files an Other picks (D1356). */
-export function markMoved(r: any) {
-  if (r && canEditOwn() && !(idsOf(r).length <= 1 && isMe(leadOf(r)))) r.schedPlaced = true
+ *  Unavailable is the member's to pick again, as whoever files an Other picks (D1356).
+ *  `people` — whom the running save leaves in it, where the record does not say so yet (commitInput). */
+export function markMoved(r: any, people: readonly string[] = idsOf(r)) {
+  if (r && canEditOwn() && !(people.length <= 1 && isMe(people[0]))) r.schedPlaced = true
 }
 export const draftOf = (r: any) => ({
   person: leadOf(r), type: r.type, allday: !!r.allday, half: r.half || '',
@@ -1375,17 +1376,19 @@ function fileNewInput(draft: any, toGround?: boolean, keepTail?: any, entryEnd?:
    for everyone in it. */
 /* `opts.moved` — A DRAG OF THE WHOLE ENTRY TO OTHER DATES (ui/caldrag.ts): it says where the entry now stands, so a day it
    cannot stand on is refused as before, never cut off it (D2388 is about a run of days being picked). */
-/* `opts.oilUnit` — the squadron whose "Full day of OIL" line prices the hours before and after this save (engine/oil.ts
-   yesStale): that of whoever is first named once the save is done. Handed over by commitInput alone. */
-/* `lead` — who leads the input once the WHOLE save is done, where commitInput changes who is in it after this body: the kind and
-   the dates are judged for him, never for a man (or ALL AVAIL) this very save takes out */
-export type InputSaveOpts = { sched?: boolean; oil?: Record<string, number>; moved?: boolean; oilUnit?: string | null; lead?: string }
+/* `opts.peopleAfter` — EVERYONE THE WHOLE SAVE LEAVES IN IT, in the record's order: commitInput changes who is in it after this
+   body, and it alone hands this over (the four readers of 22 Dec 26). What the save MAKES of the input is judged for them —
+   the kind and the dates, the medicals it cuts, the squadron that prices its hours (engine/oil.ts yesStale), whether ALL
+   AVAIL keeps it off Unavailable, whose move is marked. WHO MAY change it, and where it stood, are asked of the record as
+   it is: never widened by whom the save would leave. */
+export type InputSaveOpts = { sched?: boolean; oil?: Record<string, number>; moved?: boolean; peopleAfter?: readonly string[] }
 export const schedSide = (opts?: InputSaveOpts): boolean => !!(opts && opts.sched) && canEditOwn()
 /* who is putting a person in, and when — the running command's own person and moment (state/inputstamp.ts) */
 const stampOf = (): { by?: string; at?: number } => { const t: any = stampPlaced({}); return { by: t.by, at: t.at } }
 export function commitInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?: InputSaveOpts) {
-  /* (a SANS run stretched back before his date, in the input's window, saves from his date and says so — D2388) */
-  const cut = opts && (opts.moved || opts.sched) ? null : sansCut(draft, r)
+  /* (a SANS run stretched back before his date, in the input's window, saves from his date and says so — D2388; commitInput has
+     cut its own already, for the man it leaves: cut here again, it went by the date of the man taken out) */
+  const cut = opts && (opts.moved || opts.sched || opts.peopleAfter) ? null : sansCut(draft, r)
   const ok = saveInputEdit(r, cut ? cut.draft : draft, keepTail, entryEnd, opts)
   if (ok && cut) sayCut(cut.note)
   return ok
@@ -1393,6 +1396,7 @@ export function commitInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: a
 function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?: InputSaveOpts) {
   if (!r || !draft) return false
   const sched = schedSide(opts)
+  const after = opts?.peopleAfter, man = after ? after[0] : draft.person   // whom it leaves, and who leads them (InputSaveOpts)
   if (INPUTS.indexOf(r) < 0) {                 // deleted or undone underneath us
     HOOKS.toast('That input is no longer there — nothing was saved', 'warn')
     return false
@@ -1455,7 +1459,7 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
     HOOKS.toast(`A scheduler has moved this input, so only a scheduler can change it to ${inpType(draft.type)}`, 'warn')
     return false
   }
-  const n = normalizeInputDraft(opts?.lead ? { ...draft, person: opts.lead } : draft, r)
+  const n = normalizeInputDraft(after ? { ...draft, person: man } : draft, r)
   if (!n) return false
   if (protectedInput(normDest(n, draft.yr))) return false   // refuse a move INTO a protected week (P2-REREVIEW-01/02)
   const { s, e, date, endDate, half } = n
@@ -1464,9 +1468,9 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
      back. Computed with the edit's NEW values (== what the in-batch call uses once
      r is mutated); `r` is excluded as self. */
   const medPlan = isDownchit(draft.type)
-    ? newMedTrimPlan(draft.person, draft.type, dateOrd(date, baseYear()), dateOrd(endDate || date, baseYear()), r, keepTail, entryEnd)
+    ? newMedTrimPlan(man, draft.type, dateOrd(date, baseYear()), dateOrd(endDate || date, baseYear()), r, keepTail, entryEnd)
     : isUpchit(draft.type)
-      ? upchitTrimPlan(draft.person, dateOrd(date, baseYear()), r).map((p: any) => ({ ...p, why: 'closed by the upchit' }))
+      ? upchitTrimPlan(man, dateOrd(date, baseYear()), r).map((p: any) => ({ ...p, why: 'closed by the upchit' }))
       : null
   if (medPlan && medPlanProtected(medPlan)) {
     HOOKS.toast(lockedWeekNote(), 'blocked')
@@ -1481,6 +1485,9 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
      upload after"): the late mark measures the input's last change (`mod`), and a file attached after the cut-off made an
      on-time leave read LATE. Where the draft differs from the record by its documents alone, its time is left as it was. */
   const docsOnly = (() => { try { return JSON.stringify({ ...draftOf(r), docIds: [] }) === JSON.stringify({ ...draft, docIds: [] }) } catch { return false } })()
+  /* the squadron of whoever is first named after the WHOLE save prices its hours: a man taken out in the same save would still
+     have priced them, read off the record */
+  const priceUnit = after ? inputUnitOf({ ...draftImage(r, draft, after), date, endDate, yr: baseYear() }) : null
   const ok = writeInputsBatch(() => {
     /* A Leave-War-synced row (owner, 17 Aug 26 — full two-way): editing the
        LEAVE ITSELF — its person, type, dates or which half — changes the war
@@ -1619,9 +1626,7 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
        it — engine/oil.ts voidedOil — shared with the check on what a member's command really changed (state/perms.ts,
        the plan §3.13): what a save did not answer afresh must be exactly what this leaves. */
     /* …from a row on the schedule a Yes is KEPT, at what the new hours give — engine/oil.ts repricedOil (D739 reading 4) */
-    /* (priced under the squadron of whoever is first named after the WHOLE save, `opts.oilUnit`: commitInput changes who is
-       in it after this body, so a man taken out in the same save as the hours would still have priced them here) */
-    const keptOil = sched ? repricedOil(oilWas, r) : voidedOil(oilWas, r, opts?.oilUnit ?? inputUnitOf(r))
+    const keptOil = sched ? repricedOil(oilWas, r) : voidedOil(oilWas, r, priceUnit ?? inputUnitOf(r))
     if (keptOil) r.oil = keptOil; else delete r.oil
     /* …AND THE ANSWER GIVEN WITH THIS VERY SAVE ([OIL-ASK-NOTIFY] — owner D783: a swap "is not made until the question
        is answered", so the new holder's answer arrives WITH the swap, in its one command). Written HERE, after the
@@ -1699,7 +1704,8 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
     /* …and except an input turned into a PLACEHOLDER's ([INPUT-ALL-AVAIL]; Astra's read of the code, 9 Oct 26): an input
        filed for ALL AVAIL / ALL is never under Unavailable (engine/inputs.ts placeholderProblem) — it goes back onto
        the programme, where its row, its crowd and its OIL are (state/holderbase.ts lands it after this command). */
-    if (r.acc === 'u' && isPlaceholderInput(r)) delete r.acc
+    /* …asked of whom the save LEAVES: ALL AVAIL taken out by it is no reason to put a course back on the programme (D1372) */
+    if (r.acc === 'u' && (after ? after.some(p => isSpecial(p)) : isPlaceholderInput(r))) delete r.acc
     /* WHERE A SCHEDULER PUT IT, A MEMBER'S SAVE LEAVES IT (his D1388): whatever the rules above did with his retype — an
        Attach sent under Unavailable by itself, a rejected one revived by its new kind, one taken off Unavailable as another
        commitment — it goes back where it stood (a kind that cannot stand there was refused before the write). A
@@ -1708,7 +1714,7 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
       if (held) {
         if (accWas === undefined) delete r.acc; else r.acc = accWas
         if (odWas) r.odGround = odWas; else delete r.odGround
-      } else markMoved(r)
+      } else markMoved(r, after)
     }
   })
   /* the funnel backstop rolled the batch back — report failure so the editor
@@ -2476,8 +2482,7 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
            place, so the one-person body, which adds and takes off files (and leaves the late date alone for a change of
            documents only), never saw the change */
         const unitWas = inputUnitOf(r)
-        const oilUnit = inputUnitOf({ ...draftImage(r, draft, next), date: first.date, endDate: first.endDate, yr: baseYear() })
-        if (says && !commitInputEdit(r, { ...draft, person: leadOf(r) }, undefined, undefined, { ...opts, oilUnit, lead: next[0] })) stop()
+        if (says && !commitInputEdit(r, { ...draft, person: leadOf(r) }, undefined, undefined, { ...opts, peopleAfter: next })) stop()
         /* who filed it passes on with its filer (state/perms.ts byAfterLeaving — Fable F13): to the scheduler who takes
            him out (D759 reading 7); to whoever put in the newest entry not his own, when he takes himself out */
         const filer = r.by == null ? null : String(r.by)
