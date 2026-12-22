@@ -52,7 +52,8 @@ Every reader goes through `reporting.ts parseReportingLines` or `intimeTime`, ev
 ## The breaks — GitHub run 51007847625, on 60144a6949
 
 41 breaks, one for each part of the reading (`scripts/handpass/breaks/intime-heights-526.json`), on eight machines. **35 CAUGHT, 6 NOT CAUGHT.** The six had
-no test; each now has one in `engine/intimeheights.test.ts`. **OWED: the whole list again on the last code commit.**
+no test; each now has one in `engine/intimeheights.test.ts`. Run again on 6096491032 with the new tests, the six and a new one for MHZ:
+**7 of 7 CAUGHT** (run 51009913016). **OWED: the whole list, now 42, again on the last code commit.**
 
 | Break | Reading of it | The test written |
 |---|---|---|
@@ -64,8 +65,8 @@ no test; each now has one in `engine/intimeheights.test.ts`. **OWED: the whole l
 
 ## The scenarios
 
-Designed blind by a fresh Opus (high): `../superpowers/briefs/2026-12-22-intime-box-heights-scenarios-opus.md`, 25 scenarios. By Astra (high): running when this
-was written. One brief for both: `../superpowers/briefs/2026-12-22-intime-box-heights-scenario-brief.md`. The host combines the two lists here:
+Designed blind by a fresh Opus (high): `../superpowers/briefs/2026-12-22-intime-box-heights-scenarios-opus.md`, 25 scenarios. By Astra (high, blind): `…-scenarios-astra.md` beside it,
+25 scenarios and a table of common settings. One brief for both: `../superpowers/briefs/2026-12-22-intime-box-heights-scenario-brief.md`. The two lists are still to be combined here, each EXPECTED line checked against its ruling:
 
 ## Finds before the walk
 
@@ -75,6 +76,10 @@ was written. One brief for both: `../superpowers/briefs/2026-12-22-intime-box-he
 | 2 | In a wave with a formation called FT, `VL 500 FT IN TIME 0900` has VL in at 05:00 while the box shows 09:00 | the Opus designer | the design's §3 keeps this, for the FT formation's sake (D500); it did not say another formation loses by it | to him: is any formation ever called FT or FL? |
 | 3 | `FL 100 / 250`, `FL 240, 250`, `500 FT - 1000`, `500 OR 1000 FT`: the second number is still a time | the Opus designer | as the design has it (§3: a doubtful number is read as before) | walked as RECORD; shown to him |
 | 4 | `VL REPORT 1000-1500 FT`, `1345 FT VL SHOW`: a number that was a time is now a height, with no note, as the line does not say IN TIME | the Opus designer | as the design has it (§2, 4) | shown to him |
+| 5 | In a wave with a formation called FL, `FL100-250 IN TIME 0900` is read 02:50 for the whole wave (FT: `500-1000FT` is read 05:00) | Astra, scenario 2 | reproduced on the reader (`D:/raptor-work/526/probe2.mjs`), not on screen: a mark joined to its figures cannot be the formation's name (D500's whole-name rule) | **TO FIX before the next build, a failing test first:** in `withoutHeights` a formation's name spares only a mark standing apart from its figures. If he answers that no formation is ever FT or FL (find 2), the exception goes whole instead |
+| 6 | `121.500/1000 FT IN TIME 0900` is read 01:21 and the box writes `01:21.500/1000 FT` | Astra, scenario 3 | reproduced on the reader: the feet are found first and take the frequency's decimals | **TO FIX, a failing test first:** look for frequencies before feet and levels, then run the sweep again |
+| 7 | `FL 240:0900` is read 02:40, `FL 240.500 IN TIME 0900` 05:00 | Astra, scenario 3 | reproduced; the first is as on `main`, a colon run into the figures; the second is no real height | walked as RECORD |
+| 8 | A tap on a changed In-time line in the changes window may find no place to go on View-only Sched's working draft (the block there carries no address) | Astra, scenario 1 | not reproduced; older than this job if real | walked; if real, filed |
 
 ## The sizing (the order's §7.0)
 
@@ -97,4 +102,4 @@ Everything blank above.
 
 ## The gates
 
-GitHub, pull request 1027: green on a3a81ac781. The commits after it: see the pull request.
+GitHub, pull request 1027: green on a3a81ac781, 60144a6949 and 6096491032.
