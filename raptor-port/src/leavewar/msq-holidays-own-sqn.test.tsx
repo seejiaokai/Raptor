@@ -88,7 +88,7 @@ describe('PB4 + R3 + R4 — the line carries its squadron: its count, its span, 
     signInAs('hunter'); warOf('u142')
     const n = lineOf('prowler', 'National Day')
     expect(n, 'Hunter’s line').toBeTruthy()
-    expect({ span: noticeSpan(n!), left: noticeLeft(n!), live: noticeLive(n!) }).toEqual({ span: { a: FRI, b: FRI, name: 'National Day', u: 'u149' }, left: 1, live: true })
+    expect({ span: noticeSpan(n!), left: noticeLeft(n!), live: noticeLive(n!) }).toEqual({ span: { a: FRI, b: FRI, days: [FRI], name: 'National Day', u: 'u149' }, left: 1, live: true })
     expect(holidayLineOn('prowler', FRI), 'the bell’s tap finds it').toBe(n)
   })
   it('the one list opened from it lists 149’s input, not 142’s, and its Save answers it', async () => {

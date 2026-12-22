@@ -703,13 +703,13 @@ export function noticeHoliday(to: readonly string[], by: string | null, name: st
   }
   return made
 }
-/* how many inputs on a run of dates still need an OIL answer — the Leave War's to say (leavewar/sync.ts oilOpenOn),
+/* how many inputs still need an OIL answer on a line's days — the Leave War's to say (leavewar/sync.ts oilOpenOn),
    handed over by the sync's wiring so state/ never imports the war (the inputgate-hook way). No reader installed (a
    scheduler-only test): nothing is left. */
 /* (`unit` — the squadron the line was written for: its inputs are what it counts — the Plan audit's PB4; before, each
    admin counted his own home's, so Hunter's line of 149's holiday read 0 and was hidden) */
-let HOL_LEFT: ((a: string, b: string, unit: string, to: string) => number) | null = null
-export function setHolidayLeft(fn: ((a: string, b: string, unit: string, to: string) => number) | null): void { HOL_LEFT = fn }
+let HOL_LEFT: ((days: readonly string[], unit: string) => number) | null = null
+export function setHolidayLeft(fn: ((days: readonly string[], unit: string) => number) | null): void { HOL_LEFT = fn }
 /* a holiday line's dates and squadron as stored — its `u` (PB4); a line stored before it was carried (D56) reads its
    reader's home today, the squadron such a line was always counted for */
 const holOf = (n: Notice): { a: string; b: string; u: string } | null => {
@@ -725,21 +725,47 @@ const holOf = (n: Notice): { a: string; b: string; u: string } | null => {
    list it opens are all its days that are a holiday NOW. No reader installed: the run as stored. */
 /* (`u` — the squadron the line was written for, whose holiday it is: its dates, name, count and list are that squadron's —
    PB4, R4; the reader is handed it, never the loaded war's squadron) */
-export type HolidaySpan = { a: string; b: string; /** the holiday's own name NOW ('' — none of its own); absent where no reader is installed */ name?: string; /** the squadron the line was written for — always given by noticeSpan */ u?: string }
-let HOL_SPAN: ((a: string, b: string, unit: string) => Omit<HolidaySpan, 'u'> | null) | null = null
-export function setHolidaySpan(fn: ((a: string, b: string, unit: string) => Omit<HolidaySpan, 'u'> | null) | null): void { HOL_SPAN = fn }
-/** a holiday notice's dates — and its name — as the holiday stands now in its own squadron's war, with that squadron; null for any other notice, and where no day of it is a holiday any more */
-export function noticeSpan(n: Notice): HolidaySpan | null {
+/* EACH DAY IS ON ONE LINE, THE NEWEST THAT HOLDS IT (his D783 (6): "one bell line a holiday, counting only what is left";
+   chat 515, 22 Dec 26). Only a newer line holding ALL of an older one's days used to take its place, so a holiday of
+   Thursday and Friday shortened to Friday, its Thursday then made another holiday, had the old line saying both days
+   beside the new one saying Thursday: Thursday's inputs were counted twice, under the wrong holiday's name. So a line's
+   days are what its own run has off now, less the days of his newer lines of the same squadron, and everything about it is
+   read from them. No names are compared: a holiday renamed, or taken off and made again, needs nothing remembered. */
+export type HolidaySpan = { a: string; b: string; /** the days the line is about, `a` its first and `b` its last — a day between them can be a newer line's; always given by noticeSpan */ days?: readonly string[]; /** the holiday's own name NOW ('' — none of its own); absent where no reader is installed */ name?: string; /** the squadron the line was written for — always given by noticeSpan */ u?: string }
+type LineSpan = HolidaySpan & { days: readonly string[]; u: string }
+/* (`taken` — the days his newer lines have: the reader finds the run's first and last weekday off BEFORE leaving them out,
+   or the weekend of a Friday-to-Monday holiday whose Monday was made another one would be on no line at all) */
+type SpanReader = (a: string, b: string, unit: string, taken: ReadonlySet<string>) => { a: string; b: string; days: readonly string[]; name: string } | null
+let HOL_SPAN: SpanReader | null = null
+export function setHolidaySpan(fn: SpanReader | null): void { HOL_SPAN = fn }
+const newerThan = (x: Notice, n: Notice): boolean => x.at > n.at || (x.at === n.at && x.id > n.id)
+/** a holiday notice's days, dates and name as the holiday stands now in its own squadron's war, with that squadron; null for any other notice, and where no weekday off is left to it */
+export function noticeSpan(n: Notice): LineSpan | null {
   const h = holOf(n)
   if (!h) return null
-  if (!HOL_SPAN) return h
-  const s = HOL_SPAN(h.a, h.b, h.u)
+  if (!HOL_SPAN) return { ...h, days: [] }
+  /* HIS NEWER LINES OF THIS SQUADRON, newest first, each taking its days from what the ones before it left. ONLY THE SAME
+     SQUADRON'S (the blind read's R4; D2195, D2202): an admin holding Plan of 149 has 149's line and his own 142's, and
+     142's holiday on the same day is another squadron's holiday, never a newer copy of 149's. Only a line that stands on
+     his bell (lineStands): one his move or an ended right took away says nothing, so it may not silence an older one. And
+     a line takes the days it SHOWS, never its whole stored run: a holiday of Saturday to Monday starts on its Monday (a
+     weekend alone is no holiday), so the Saturday stays on the older line that shows it (D780: never silent). */
+  const newer: { x: Notice; a: string; b: string }[] = []
+  for (const x of NOTICES) {
+    if (x === n || x.to !== n.to || !newerThan(x, n)) continue
+    const o = holOf(x)
+    if (o && o.u === h.u && lineStands(x)) newer.push({ x, a: o.a, b: o.b })
+  }
+  newer.sort((p, q) => (newerThan(p.x, q.x) ? -1 : 1))
+  const taken = new Set<string>()
+  for (const o of newer) for (const d of HOL_SPAN(o.a, o.b, h.u, taken)?.days ?? []) taken.add(d)
+  const s = HOL_SPAN(h.a, h.b, h.u, taken)
   return s ? { ...s, u: h.u } : null
 }
+const leftOn = (s: LineSpan | null): number => (s && HOL_LEFT ? HOL_LEFT(s.days, s.u) : 0)
 /** how many inputs a holiday's notice still counts — its own squadron's (0 for any other notice) */
 export function noticeLeft(n: Notice): number {
-  const s = noticeSpan(n)
-  return s && HOL_LEFT ? HOL_LEFT(s.a, s.b, s.u ?? '', n.to) : 0
+  return leftOn(noticeSpan(n))
 }
 
 /* ---- a man who moves squadron leaves his old squadron's lines behind (his D2218) ----------------------------------- */
@@ -909,12 +935,9 @@ function rightHolds(n: Notice, today: string): boolean {
   return true
 }
 
-/** IS THIS NOTICE ONE TO SHOW? Every notice about an input is. A holiday's is only while an input on its dates still
- *  needs an answer — and, where the same dates were made a holiday more than once (made, taken away, made again), only
- *  the NEWEST of them: one line a holiday (D783 (6); Fable's read of the plan, A7). ONE BODY, read by the bell's list,
- *  by what counts as unread (state/noticeseen.ts) and so by whether the bell is lit: a line the list leaves out can
- *  never light it. */
-export function noticeLive(n: Notice): boolean {
+/* DOES THIS LINE STAND ON ITS READER'S BELL AT ALL? — the checks every kind of line shares, asked before those of its own
+   kind (noticeLive), and of a newer holiday line before it takes an older one's days (noticeSpan) */
+function lineStands(n: Notice): boolean {
   /* a line of his old squadron's, once he has moved (D2218 — noticeLeftBell, above) */
   if (noticeLeftBell(n)) return false
   /* a squadron's admin line whose right has ended, or begun again since (§16 D1′ — rightHolds, above) */
@@ -923,7 +946,14 @@ export function noticeLive(n: Notice): boolean {
      asked here, the one body, so a line switched off is neither listed, counted, lighting the bell nor marked read; kept,
      it is back as he left it once switched on. Never of a line about him (his own leave, his own posting, an input he is
      named in — D5′), and only of a line that carries a squadron (one stored before reads as his home, D56) */
-  if (!noticeAboutHim(n) && !bellShows(String(n.to), lineUnit(n) ?? '')) return false
+  return noticeAboutHim(n) || bellShows(String(n.to), lineUnit(n) ?? '')
+}
+/** IS THIS NOTICE ONE TO SHOW? Every notice about an input is. A holiday's is only while an input on its days still needs
+ *  an answer — and each day is on the NEWEST of his lines that shows it (noticeSpan): one line a holiday (D783 (6); Fable's
+ *  read of the plan, A7). ONE BODY, read by the bell's list, by what counts as unread (state/noticeseen.ts) and so by
+ *  whether the bell is lit: a line the list leaves out can never light it. */
+export function noticeLive(n: Notice): boolean {
+  if (!lineStands(n)) return false
   /* ONE BIDDING LINE A STRETCH (M4 9.4): each month tapped in "Open for bidding" is its own command — a newer line of his
      about bidding on dates this one shares takes its place, as the holiday's lines do */
   const o = openOf(n)
@@ -965,27 +995,16 @@ export function noticeLive(n: Notice): boolean {
      one body, so the list, the unread count and the bell's own tap all agree; switched back, the line is there again,
      unread or read as he left it. */
   if (!mayEditSched()) return false
-  const s = noticeSpan(n)
-  if (!s || noticeLeft(n) <= 0) return false
-  /* ONE LINE A HOLIDAY: a NEWER notice of his whose days, as the holiday stands, hold all of this one's has taken its
-     place — the same dates made a holiday twice (A7), a holiday lengthened (the newer one covers more), one taken
-     away and made again over fewer days (this one's live days have shrunk to the newer one's). Never on mere overlap:
-     days only the older one covers would lose their line. And only a line of the SAME squadron (the blind read's R4;
-     D2195, D2202): an admin holding Plan of 149 has 149's line and his own 142's, and 142's holiday on the same day is
-     another squadron's holiday, never a newer copy of 149's. */
-  for (const x of NOTICES) {
-    if (x === n || x.to !== n.to || !(x.at > n.at || (x.at === n.at && x.id > n.id))) continue
-    const o = noticeSpan(x)
-    if (o && o.u === s.u && o.a <= s.a && s.b <= o.b) return false
-  }
-  return true
+  /* (ONE LINE A HOLIDAY: a line whose every day a newer one of his has — the same dates made a holiday twice (A7), a holiday
+     lengthened, one taken away and made again — has no day left to count: noticeSpan) */
+  return noticeLeft(n) > 0
 }
 /** the holiday line that covers this date for this person, if one is live — the bell's tap asks it (ui/topstate.ts bellTap) */
 export function holidayLineOn(pid: string | null | undefined, iso: string, holds?: (s: HolidaySpan) => boolean): Notice | null {
   if (!pid) return null
   for (const n of NOTICES) {
     const s = n.to === pid ? noticeSpan(n) : null
-    if (s && s.a <= iso && iso <= s.b && noticeLive(n) && (!holds || holds(s))) return n
+    if (s && s.days.includes(iso) && noticeLive(n) && (!holds || holds(s))) return n
   }
   return null
 }
@@ -996,7 +1015,7 @@ export function holidayLineOn(pid: string | null | undefined, iso: string, holds
  *  (the Plan audit's PB5, the blind read's R4; D2195): a 149 line never promises that what is left of 142's list goes to
  *  a bell — asked of the line's squadron, never of whose rights the reader holds. */
 export function holidayLineAny(iso: string, unit: string): boolean {
-  for (const n of NOTICES) { const s = noticeSpan(n); if (s && s.u === unit && s.a <= iso && iso <= s.b && noticeLive(n)) return true }
+  for (const n of NOTICES) { const s = noticeSpan(n); if (s && s.u === unit && s.days.includes(iso) && noticeLive(n)) return true }
   return false
 }
 

@@ -191,14 +191,15 @@ it('D2195, D2310 — a moved participant leaves only the master able to answer t
   const mine = line(PID.hunter)
   const his = line(PID.saber)
   expect(noticeLeft(his)).toBe(1)
-  expect.soft(noticeLeft(mine)).toBe(0)
+  /* (chat 515: the line says what the squadron's list asks, whoever reads it — D2294, D783 (6); it counted 0 here) */
+  expect.soft(noticeLeft(mine)).toBe(1)
   expect(noticeLeft(his)).toBe(1)
   signInAs('saber')
   expect(oilMineOn(tue, tue, 'u142').map(o => o.iid)).toContain(shared.iid)
   for (const grant of ['plan', 'none', 'plan'] as const) {
     expect(saveAccess(ACCT.hunter, { grants: { u149: grant } })).toBeNull()
     signInAs('hunter')
-    expect.soft(noticeLeft(mine)).toBe(grant === 'plan' ? 1 : 0)
+    expect.soft(noticeLeft(mine)).toBe(1)
     expect(oilPendingFor(PID.hunter).length).toBe(grant === 'plan' ? 1 : 0)
     signInAs('saber')
   }
