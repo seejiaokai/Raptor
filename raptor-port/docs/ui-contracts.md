@@ -12524,8 +12524,15 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
   a window the record can change, so **it never saves a field its user did not change**: a field he has not touched
   takes the live value silently; a field changed both ways is listed, theirs and his, and Save waits for his choice
   (asked again after any blocking question); a record that has gone closes the window and says so; a record put back
-  as a new object by a refusal or an Undo is followed without losing what he typed; another input asked for over
-  unsaved changes is asked about in the window. *(Two corrections from the job's bug check, 8 Oct 26: who it is for is
+  as a new object by a refusal or an Undo is followed without losing what he typed in the parts it did not change; another input
+  asked for over unsaved changes is asked about in the window. **His OWN Undo or Redo is different (his D4359, 22 Dec 26): nothing is asked and
+  no box is drawn. Every part it changed, in the window on Inputs or as the schedule's pop-up, shows what it went back to, typed over or not;
+  the rest stays; start and end dates go as one part.** How it is known: `undo/timeline.ts restoreMark`, read by `ui/undofollow.ts useUndoMark`;
+  any other change (a bar dragged, another tab) still brings the box. The Undo's note adds what of his was replaced ("Your change to Remarks was
+  replaced.") and, where something in the window is his, who is back or off ("This input is for Hex again, not Cinder.") — the words are all in
+  `ui/undofollow.ts`, a part named if the window showed it just before the press. **Who the window is for is one thing, its people list** (`ppl`):
+  the lead, the picker, the questions and the save all read it, and `ui/peoplepick-model.ts followPeople` joins a change behind it with his own
+  picks. Tests: `ui/msq-input-window-people`, `ui/msq-input-window-undo`. *(Two corrections from the job's bug check, 8 Oct 26: who it is for is
   unsaved work too — a person picked or un-picked, compared as a set against the people it opened with, asks the same
   question (it used to be thrown away without a word); and while it asks, the window follows only the record it is
   SHOWING — it used to take the other input for its own record changed behind it, say "Changed while this window was
@@ -12689,7 +12696,7 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
   as dates, not as their printed labels** (a label carries no year inside the loaded one: a move of exactly a year
   read as no change). Dates moved behind the open window (a bar dragged) are followed in it — **unless he has
   TAPPED the calendar (`datesPicked`): a tapped date is his even where the tap was on the day already saved, so a
-  move behind him then ASKS ("Keep mine" / "Take theirs")**; "Take theirs" makes the dates a finished range again,
+  move behind him then ASKS ("Keep mine" / "Take theirs")** — save his own Undo or Redo, which the dates follow (D4359); "Take theirs" makes the dates a finished range again,
   so the next tap is a new start. The calendar is made again whenever the window takes another record's dates
   (`calKey`), never on a tap — its month is seeded once, and it had been seeded from the input held before.
   A bar's drag still moves the input as it is, its length kept. Tests: `ui/groupeditor.test.tsx` ("the dates of a

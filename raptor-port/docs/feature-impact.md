@@ -1678,8 +1678,8 @@ function, `ui/placedline.ts placedLineOf`, drawn in six places *[five since 10 O
 Medical card, the document viewer; a new place that lists an input calls it, never words of its own, and it must
 NOT appear on a month cell, the board, the week or an export (D629; `ui/placedshown.test.tsx`). (2) **The editor as a
 window.** On the Inputs page the editor does not block, so its record can change behind it: it saves only the fields
-its user changed and lists a field changed both ways (`ui/editorwindow.test.tsx`) — a new field in the editor must
-join that comparison, or it will be saved over what someone else just set.
+its user changed, lists a field changed both ways (`ui/editorwindow.test.tsx`), and follows his own Undo without asking (D4359) — a new field in the editor must
+join that comparison, and the names in `ui/undofollow.ts`, or it will be saved over what someone else just set.
 
 ## One input filed for several people — the surfaces that make it ONE thing (step 5, 8 Oct 26)
 
