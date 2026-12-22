@@ -927,6 +927,11 @@ function stayThenJoin(have: readonly string[], want: readonly string[]): string[
 export function mergeOil(r: any, answers: Readonly<Record<string, number>>): Record<string, number> {
   return { ...(r && r.oil), ...answers }
 }
+/** …and an answer that says only what the record says already is NO CHANGE: nothing is written, nobody is stamped, and no Undo
+ *  step is taken for it (22 Dec 26) — by the window, the List and an input of several alike. */
+export function oilStands(r: any, answers: Readonly<Record<string, number>>): boolean {
+  return JSON.stringify((r && r.oil) || {}) === JSON.stringify(mergeOil(r, answers))
+}
 
 /* THE OIL ASK GATE (owner, 28 Aug 26) — one decision body for every save
    path that can write a duty-&-commitments input, so the predicate cannot
@@ -1372,7 +1377,9 @@ function fileNewInput(draft: any, toGround?: boolean, keepTail?: any, entryEnd?:
    cannot stand on is refused as before, never cut off it (D2388 is about a run of days being picked). */
 /* `opts.oilUnit` — the squadron whose "Full day of OIL" line prices the hours before and after this save (engine/oil.ts
    yesStale): that of whoever is first named once the save is done. Handed over by commitInput alone. */
-export type InputSaveOpts = { sched?: boolean; oil?: Record<string, number>; moved?: boolean; oilUnit?: string | null }
+/* `lead` — who leads the input once the WHOLE save is done, where commitInput changes who is in it after this body: the kind and
+   the dates are judged for him, never for a man (or ALL AVAIL) this very save takes out */
+export type InputSaveOpts = { sched?: boolean; oil?: Record<string, number>; moved?: boolean; oilUnit?: string | null; lead?: string }
 export const schedSide = (opts?: InputSaveOpts): boolean => !!(opts && opts.sched) && canEditOwn()
 /* who is putting a person in, and when — the running command's own person and moment (state/inputstamp.ts) */
 const stampOf = (): { by?: string; at?: number } => { const t: any = stampPlaced({}); return { by: t.by, at: t.at } }
@@ -1448,7 +1455,7 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
     HOOKS.toast(`A scheduler has moved this input, so only a scheduler can change it to ${inpType(draft.type)}`, 'warn')
     return false
   }
-  const n = normalizeInputDraft(draft, r)
+  const n = normalizeInputDraft(opts?.lead ? { ...draft, person: opts.lead } : draft, r)
   if (!n) return false
   if (protectedInput(normDest(n, draft.yr))) return false   // refuse a move INTO a protected week (P2-REREVIEW-01/02)
   const { s, e, date, endDate, half } = n
@@ -2427,7 +2434,7 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
        save's own rule (commitInputEdit). */
     || (Array.isArray(draft.docIds) && JSON.stringify(rowDocIds(rec)) !== JSON.stringify(rowDocIds(draft))))
   /* (judged as the save would leave them, merged: an answer that says what stands is no change) */
-  const answers = !!opts && !!opts.oil && (!rec || JSON.stringify(rec.oil || {}) !== JSON.stringify(mergeOil(rec, opts.oil)))
+  const answers = !!opts && !!opts.oil && (!rec || !oilStands(rec, opts.oil))
 
   /* WHO MAY — asked before anything is written, of the one module (state/perms.ts) */
   for (const p of added) if (!mayFileInputFor(p, draft.type)) { say(fileForOtherRefusal(draft.type), 'warn'); return false }
@@ -2470,7 +2477,7 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
            documents only), never saw the change */
         const unitWas = inputUnitOf(r)
         const oilUnit = inputUnitOf({ ...draftImage(r, draft, next), date: first.date, endDate: first.endDate, yr: baseYear() })
-        if (says && !commitInputEdit(r, { ...draft, person: leadOf(r) }, undefined, undefined, { ...opts, oilUnit })) stop()
+        if (says && !commitInputEdit(r, { ...draft, person: leadOf(r) }, undefined, undefined, { ...opts, oilUnit, lead: next[0] })) stop()
         /* who filed it passes on with its filer (state/perms.ts byAfterLeaving — Fable F13): to the scheduler who takes
            him out (D759 reading 7); to whoever put in the newest entry not his own, when he takes himself out */
         const filer = r.by == null ? null : String(r.by)
@@ -2504,10 +2511,7 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
            this very save, below, which is his. */
         if (allGone) delete r.oil
       }
-      if (opts && opts.oil) {
-        const oil = mergeOil(r, opts.oil)
-        if (JSON.stringify(r.oil || {}) !== JSON.stringify(oil)) { r.oil = oil; stampChanged(r) }
-      }
+      if (opts && opts.oil && !oilStands(r, opts.oil)) { r.oil = mergeOil(r, opts.oil); stampChanged(r) }
     })
   } finally { HOOKS.toast = say }
   if (!ok) {

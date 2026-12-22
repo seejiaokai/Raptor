@@ -39,7 +39,7 @@ import { InputsCal } from './InputsCal'
 import { SansCal } from './SansCal'
 /* the draft shape, the OIL question and the new input's seed are the input window's own — see ui/inputedit.tsx */
 import {
-  fmtDay, fmtDMY, unfmt, typeOptions, draftOf, saveBatch, oilGate, mergeOil, oilAnswered, oilUnansweredDay, oilDayLabel, oilSignDay, oilSignNote, inputWho,
+  fmtDay, fmtDMY, unfmt, typeOptions, draftOf, saveBatch, oilGate, mergeOil, oilStands, oilAnswered, oilUnansweredDay, oilDayLabel, oilSignDay, oilSignNote, inputWho,
   rosterOptions as people, archivedOptions, inputTone, newInputSeed,
 } from './inputedit'
 import { docHas, rowDocIds } from '../state/docs'
@@ -508,6 +508,7 @@ export function InputsPage() {
       commit: (dec: Record<string, number>) => {
         /* an answer alone is a change to the record: who gave it, and when (D629). `mod` — the date the late rule
            reads — is NOT moved by it, as before */
+        if (oilStands(r, dec)) return                  // the answer that stands, given again
         if (saveBatch(() => { r.oil = mergeOil(r, dec); stampChanged(r) })) HOOKS.toast('OIL decision updated', 'ok')
       },
     })

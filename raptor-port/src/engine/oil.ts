@@ -152,13 +152,15 @@ export function voidedOil(before:any,after:any,unit:any=inputUnitOf(after)):Reco
    rule — retyped out of the kinds that ask, or with nobody it held left in it, every answer is void (a new holder has
    not answered) — and then the difference: a Yes STAYS a Yes, at what the new hours give; a No stays a No. A schedule-side
    change never DELETES a Yes: hours that price nothing leave the stored amount as it was (the credit is worked out from
-   the hours, so it earns nothing meanwhile, and the next hours re-price it). The 28 Aug 26 rule above is the input's
+   the hours, so it earns nothing meanwhile, and the next hours re-price it). HOURS WORTH WHAT THEY WERE WORTH leave every
+   answer as it was (22 Dec 26): a remark typed on the row, after the "Full day of OIL" line had moved, rewrote a Yes for a
+   day the input no longer covers (D731 (7)) and wrote a line of OIL history for it. The 28 Aug 26 rule above is the input's
    own window's. One caller: ui/inputedit.tsx commitInputEdit, for a scheduler's save made from a row. */
 export function repricedOil(before:any,after:any):Record<string,number>|undefined{
   const was=before&&before.oil;
   if(!was||!after)return undefined;
   if(!oilAsks(after.type)||noneRemain(before,idsOf(after)))return undefined;
-  const now=inputOilAmt(after.allday,after.s,after.e,inputUnitOf(after)), out:Record<string,number>={};
+  const now=yesStale(before,after)?inputOilAmt(after.allday,after.s,after.e,inputUnitOf(after)):null, out:Record<string,number>={};
   for(const k of Object.keys(was))out[k]=(was[k]>0&&now!=null)?now:was[k];
   return Object.keys(out).length?out:undefined;
 }

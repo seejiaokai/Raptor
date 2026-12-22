@@ -27,9 +27,9 @@ import { mayAnswerOil, pageUnit } from '../state/perms'
 import { noticeRun, holidayLineAny } from '../state/notices'
 import { notify } from '../state/store'
 import { openInputOnPage } from './topstate'
-import { addDays } from '../state/flyplan-model'
+import { addDays, isWeekend } from '../state/flyplan-model'
 import { todayIso } from '../state/units'
-import { oilOpenOn, unitDayFacts, useWarFacts } from '../leavewar/sync'
+import { holidayOwnNameOf, oilOpenOn, unitDayFacts, useWarFacts } from '../leavewar/sync'
 import { FloatWin } from './FloatWindow'
 import { keysAfterOilList } from './interactions'
 import { InputCard } from './InputCard'
@@ -37,7 +37,7 @@ import { cardOf, cardWhen } from './inputcard-model'
 import { monthItems } from './inputscal-model'
 import { adminOfList, pickOn, saveOilDay, type OilPick, type OilPicked } from './oilday'
 import { holdCanSign, holdIsLast, holdLater, holdSave, holdSaid, holdStands, type SignHold } from './oilsign'
-import { OILLIST, setOilList } from './pops'
+import { OILLIST, setOilList, nextOilList, setOilPicked } from './pops'
 import { useVersion } from './useStore'
 
 // Two squadrons can have holidays on the same dates. Only the opener knows whose list it is (D2195).
@@ -45,13 +45,19 @@ function listUnit(o: { unit?: string }): string {
   return o.unit || pageUnit('own', todayIso())
 }
 
-/* THE HOLIDAY THAT OPENED THIS LIST IS GONE (row 26, 22 Dec 26): the list stays up while the page behind it works (D641), so
-   an Undo, or the holiday taken off in Days, went on being announced — "Trip is now a public holiday" — over picks a Redo
-   then brought back. Asked of the HOLIDAY on the run's days, never of "a day off": the Saturday inside a Friday-to-Monday
-   holiday is off either way. Only a list a new holiday opened (`fresh`): the others announce nothing. */
-function holidayGone(from: string, to: string, unit: string): boolean {
-  for (let d = from, n = 0; d <= to && n < 400; d = addDays(d, 1), n++) if (unitDayFacts(unit, d).kind === 'ph') return false
-  return true
+/* THE HOLIDAY OF THE LIST'S RUN, AS IT STANDS NOW: its first and last day and its name, null once none is left (row 26 and
+   the read by seven, 22 Dec 26). The list stays up while the page behind it works (D641), so its holiday can be renamed,
+   shortened or undone there, and what was said when it opened — "Trip is now a public holiday", "Public holiday · Trip" —
+   went on being said. Asked of the HOLIDAY on the run's days, never of "a day off": the Saturday inside a Friday-to-Monday
+   holiday is off either way. Named by its first weekday, as the bell's line is (leavewar/sync.ts holidaySpan). */
+function holidayNow(from: string, to: string, unit: string): { from: string; to: string; name: string } | null {
+  let a = '', b = '', first = ''
+  for (let d = from, n = 0; d <= to && n < 400; d = addDays(d, 1), n++) {
+    if (unitDayFacts(unit, d).kind !== 'ph') continue
+    a = a || d; b = d
+    if (!first && !isWeekend(d)) first = d
+  }
+  return a ? { from: a, to: b, name: holidayOwnNameOf(unit, first || a) } : null
 }
 
 export function OilDayList() {
@@ -61,13 +67,18 @@ export function OilDayList() {
   const unit = o ? listUnit(o) : ''
   /* (the window is the gate: an admin of the squadron it lists — at home, by Plan, or a master admin — PB4) */
   const refused = !!o && !adminOfList(unit)
-  const gone = !!o && !!o.fresh && holidayGone(o.from, o.to, unit)
-  const shut = refused || gone
-  useEffect(() => { if (shut) setOilList(null) }, [shut])
-  if (!o || shut) return null
+  const now = o && !o.plain ? holidayNow(o.from, o.to, unit) : null
+  const gone = !!o && !o.plain && !now
+  /* ITS HOLIDAY GONE, the list a new holiday opened closes — unless a weekend day of the run still needs an answer (D782):
+     then it stays for that, announcing nothing, with what is picked for the weekend kept */
+  const over = gone && !!o.fresh && !oilOpenOn(o.from, o.to, unit).length
+  useEffect(() => { if (refused) setOilList(null); else if (over) { nextOilList(); notify() } }, [refused, over])
+  if (!o || refused || over) return null
+  /* (a list put up over holidays of several names says none: ui/oilputback.ts) */
+  const name = now && (o.fresh || o.name) ? now.name : ''
   /* a list opened for another run of dates, or another squadron, is another list: its picks start empty */
   /* (…and one opened by another sign-off box holds another name: its picks start empty too) */
-  return <Body key={`${unit}|${o.from}|${o.to}|${o.hold ? `${o.hold.di}.${o.hold.role}.${o.hold.who}` : ''}`} from={o.from} to={o.to} unit={unit} name={o.name} fresh={!!o.fresh} plain={!!o.plain} hold={o.hold} />
+  return <Body key={`${unit}|${o.from}|${o.to}|${o.hold ? `${o.hold.di}.${o.hold.role}.${o.hold.who}` : ''}`} from={o.from} to={o.to} unit={unit} name={name} said={o.fresh ? now : null} plain={!!o.plain || gone} gone={gone} hold={o.hold} />
 }
 
 /* the held sign-off, drawn (out of Body so that function stays readable — the code check's own rule) */
@@ -106,7 +117,8 @@ function footSaid(held: { cs: string; last: boolean } | null, rows: number, done
   return held.last ? 'Save: the rest stays unanswered for now' : 'Save: the next sign-off asks the rest'
 }
 
-function Body({ from, to, unit, name, fresh, plain, hold }: { from: string; to: string; unit: string; name: string; fresh: boolean; plain: boolean; hold?: SignHold }) {
+/* `said` — the new holiday it announces, as it stands now; null where it announces nothing */
+function Body({ from, to, unit, name, said, plain, gone, hold }: { from: string; to: string; unit: string; name: string; said: { from: string; to: string } | null; plain: boolean; gone: boolean; hold?: SignHold }) {
   useWarFacts()                                        // a holiday taken away, a period changed: the list is read again
   const [picks, setPicks] = useState<Record<string, OilPicked | undefined>>({})
   /* the squadron it lists' inputs only (D2195 — each squadron answers for its own; PB4: the line's squadron, never the
@@ -124,6 +136,13 @@ function Body({ from, to, unit, name, fresh, plain, hold }: { from: string; to: 
   const whole = (o: { iid: string; days: string[] }) => pickOf(o)?.days.length === o.days.length
   const done = rows.filter(x => whole(x.o)).length
   const some = rows.some(x => pickOf(x.o))
+  useEffect(() => { setOilPicked(some) })              // a list that would open by itself waits for these (ui/pops.ts offerOilList)
+  /* THE HOLIDAY TAKEN AWAY TAKES THE PICKS FOR ITS OWN DAYS WITH IT, for good: a Redo lit them again (row 26). What is
+     picked for a day still open stays. */
+  useEffect(() => {
+    if (gone) setPicks(p => Object.fromEntries(rows.flatMap(x => { const k = pickOn(p[x.o.iid], x.o.days); return k ? [[x.o.iid, k]] : [] })))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the holiday goes: the rows are that moment's
+  }, [gone])
   /* "WHAT IS LEFT GOES TO THE SCHEDULERS' BELLS" IS SAID ONLY WHERE IT IS TRUE (the fresh read of the finished code, F3 —
      14 Oct 26). A scheduler's bell carries an OIL line only for a day that was MADE a holiday while something on it
      could earn (a stored notice — leavewar/sync.ts tellHoliday). The list is also opened by a published version loaded
@@ -140,7 +159,7 @@ function Body({ from, to, unit, name, fresh, plain, hold }: { from: string; to: 
   const close = (e?: React.MouseEvent<HTMLButtonElement>) => {
     // A click can put focus inside the list too. Only Escape or a keyboard press should bring the day back.
     if (!e || e.detail === 0) keysAfterOilList()
-    setOilList(null)
+    nextOilList()
     notify()
   }
   /* (the lit button pressed again lets go — or, where a day has opened since, takes that day in first) */
@@ -194,7 +213,7 @@ function Body({ from, to, unit, name, fresh, plain, hold }: { from: string; to: 
     <FloatWin id="oilday" title={`OIL — ${noticeRun(from, to)}`} sub={plain ? undefined : name ? `Public holiday · ${name}` : 'Public holiday'}
       testid="win-oilday" className="oildaywin" onClose={close}>
       {/* a holiday with no name of its own is named by its day — never by the preset's word ("PH is now…": the walk, E1) */}
-      {fresh && <p className="odl-lead" data-testid="odl-lead">{leadSaid(name, from, to)}</p>}
+      {said && <p className="odl-lead" data-testid="odl-lead">{leadSaid(name, said.from, said.to)}</p>}
       {rows.length === 0
         ? <p className="sd-empty" data-testid="odl-empty">Nothing left to answer.</p>
         : <>

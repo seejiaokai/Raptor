@@ -246,15 +246,17 @@ export function takenWindow(row: InputRead): Win {
   return isLeave(row.type) ? w.real ?? w.win : w.win
 }
 
-/** The ISO dates an Input covers, start to end (a capped walk, so a malformed
- *  span cannot spin a read; 400 covers any real year-crossing leave). */
+/** THE LONGEST RUN OF DAYS A READ WALKS — ten years. A stop, so a malformed span cannot spin a read; never a length an input
+ *  may really have: at 400 days a course of thirteen months ended on a weekend nobody was asked about (22 Dec 26). */
+export const LONGEST_RUN = 3700
+/** The ISO dates an Input covers, start to end (a capped walk: LONGEST_RUN). */
 export function inputDates(row: InputRead): string[] {
   const start = labelToISO(row.date, row.yr)
   if (!start) return []
   let end = row.endDate ? labelToISO(row.endDate, row.yr) ?? start : start
   if (end < start) end = start
   const out: string[] = []
-  for (let d = start, n = 0; d <= end && n < 400; d = addDays(d, 1), n++) out.push(d)
+  for (let d = start, n = 0; d <= end && n < LONGEST_RUN; d = addDays(d, 1), n++) out.push(d)
   return out
 }
 

@@ -42,6 +42,7 @@ import { weekBundle } from '../engine/weeks-data'
 import { stashDays, stashGenOf } from '../engine/weekstash'
 import { shiftWeek } from './weeknav'
 import { esc } from '../state/view'
+import { UNIT } from '../engine/unitview'
 import { units } from '../state/units'   // after state/view: loaded first, the state files start in the wrong order
 import { fmtT, storesView, rowCls, cxTag, flagTag, fyiTag, plCols, areaText, atimeText, lCell, saRoleText, rowKindTag, onCommon, commonOrder, WEEK_TIME_HEAD, SA_TIME_HEAD } from './html'
 import { fltNoLen, fltNoLenMsg } from '../engine/validate'
@@ -312,7 +313,9 @@ export function peekKey(): string {
   /* …and the Logic values it draws with (a blank B from the brief lead; the same-time line's words from the report lead
      and the debrief): changed on the Logic page, Edit Schedule's preview served the old drawing until the week was
      reloaded (the bug check of 12 Nov 26) */
-  return (HOOKS.editMode() ? 'e|' : 'v|') + CURWEEK + '|' + stashGenOf(shiftWeek(CURWEEK, 1)) + '|' + landingSig()
+  /* …and WHOSE next week it is (22 Dec 26 — the read by seven): each squadron's stash counts its own generations, so next
+     week left once in 142 and once in 149 stood at 1 in both, and 142's page went on showing 149's work */
+  return (HOOKS.editMode() ? 'e|' : 'v|') + UNIT + '|' + CURWEEK + '|' + stashGenOf(shiftWeek(CURWEEK, 1)) + '|' + landingSig()
     + '|' + VCONF.briefLead + '|' + VCONF.reportLead + '|' + VCONF.debrief
     /* …and who is SANS from when (D2313): a tick on Quals, or a posting run or taken back, changes the SANS line on a
        previewed day's pucks — a preview already drawn kept the old pucks until the week was reloaded (Astra's scenario
@@ -323,6 +326,15 @@ export function peekKey(): string {
        SANS posting, saved with 142's war loaded here, changed the day and not the key, and his old puck was kept
        ([MSQ-FAULTS-486], the first read's row 21, 22 Dec 26) */
     + '|' + sansDaysSig(shiftWeek(CURWEEK, 1))
+    /* …and what each man's puck shows of him (D1010; the same read): renamed on Quals, or given another CAT, he was drawn
+       as he had been until the week was reloaded */
+    + '|' + facesSig()
+}
+/* every man as peekPuck, below the key's own reads, draws him: callsign, CAT, seat, the personal mark */
+function facesSig(): string {
+  let s = ''
+  for (const id in PEOPLE) { const p = PEOPLE[id]; if (p) s += `${id}:${p.cs},${p.q || ''},${p.seat || ''},${p.pers ? 1 : 0};` }
+  return s
 }
 /* who is SANS on each day of a week, Mon to Sun: what its pucks read, as one string. Every squadron's roster of the day,
    not the viewed one's alone — a row can name a man of another squadron, and his puck is drawn there too */

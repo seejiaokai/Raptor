@@ -121,6 +121,8 @@ const NOT_A_WINDOW: Record<string, string> = {
   OILASK: 'a one-shot hand-off: the OIL question to open as the editor mounts — consumed at once',
   OILOWN: 'set and cleared with OILASK — a hand-off, no window',
   OILDAYS: 'the days that question is about, set and cleared with OILASK — a hand-off, no window',
+  OILPICKED: 'whether something unsaved is picked on the OIL list, said by the list and cleared with OILLIST — no window',
+  OILNEXT: 'the OIL list that opens when the one up is closed by its own buttons, cleared with OILLIST — no window of its own',
   BELLAT: 'which bell the list hangs under, set with BELLLIST — the belllist row reads BELLLIST',
   DAYSWIN_ASK: 'a counter of each ask for the Calendar\'s month, bumped with DAYSWIN by setDaysWin (G1-fix2 item 16) — the days row reads DAYSWIN',
   // state/view.ts — view state, a page's own choices, reveals and selections: none is a window

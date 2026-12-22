@@ -45,13 +45,16 @@ describe('the holiday undone behind its own list', () => {
     expect(duty().oil?.[FRI]).toBeUndefined()
     expect(tid('odl-yes-' + duty().iid)?.getAttribute('aria-pressed')).not.toBe('true')
   })
-  it('a run with a weekend in it closes too: its Saturday and Sunday are days off still, and no holiday', async () => {
+  it('a run with a weekend in it stays for the weekend still to answer (D782), and announces no holiday', async () => {
     await start('Jul 27', MON)
     await press(tid('odl-yes-' + duty().iid))
     await doing(() => globalUndoEngine().undo())
     expect(oilOpenOn(FRI, MON, 'u142').find(o => o.iid === duty().iid)?.days, 'the premise: the weekend is still asked').toEqual([SAT, SUN])
-    expect.soft(!!tid('win-oilday')).toBe(false)
-    expect(OILLIST).toBeNull()
+    expect(tid('win-oilday')).toBeTruthy()
+    expect.soft(tid('odl-lead')).toBeNull()
+    expect.soft(tid('win-oilday')!.textContent).not.toContain('Public holiday')
+    await press(tid('odl-save'))
+    expect(duty().oil).toEqual({ [SAT]: 1, [SUN]: 1 })
   })
 })
 

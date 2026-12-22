@@ -49,7 +49,7 @@ import { stashUnitKeys, stashGet, isPreservedWeek } from '../engine/weekstash'
 import { CURWEEK } from '../engine/waves'
 import { validate } from '../engine/validate'
 import { notify as raptorNotify, subscribe as raptorSubscribe, getVersion as raptorVersion, writeInputsBatch, setSessionWorldHook } from '../state/store'
-import { DAYSWIN, setDaysWin, setDocView, setInpEdit, setOilAsk, setOilList } from '../ui/pops'
+import { DAYSWIN, setDaysWin, setDocView, setInpEdit, setOilAsk, setOilList, offerOilList } from '../ui/pops'
 import { puck } from '../ui/html'
 import type { DayWhatIf } from './engine/whatif'
 import { lwSyncTurn } from './state/store'
@@ -210,7 +210,7 @@ import { codeWorth } from './engine/credit'
 import { cs, dm, installInputGate } from './inputgate'
 import { projectPeople, qualCatalogue, homeStintsFor, laidHome } from './state/raptorRoster'
 import {
-  labelToISO, warVisible, warCounts, absenceSignature, buildAbsenceIndex, contribsOfInput, inputDates, takenWindow, inputRowFor, isoToInputDate, warInputs, warLines, rosterBody,
+  labelToISO, warVisible, warCounts, absenceSignature, buildAbsenceIndex, contribsOfInput, inputDates, LONGEST_RUN, takenWindow, inputRowFor, isoToInputDate, warInputs, warLines, rosterBody,
   type AbsenceIndex, type WarInput, type InputRead,
 } from './absences'
 
@@ -1415,7 +1415,7 @@ export function isNonWorkingISO(date: string): boolean {
    input's own standing (all-day = FO, else its length under oilFullMin) —
    the CELL finally posted may still upgrade when published schedule work on
    the same day stretches its envelope (desiredOilCells). Walks label→ISO exactly as
-   inputDates does, same 400-day cap. */
+   inputDates does, to the same stop (absences.ts LONGEST_RUN). */
 export function oilAskPlan(row: { person?: unknown; date: string; endDate?: string; yr?: unknown; allday?: unknown; s?: unknown; e?: unknown }): { iso: string; amt: 0.5 | 1 }[] {
   const out: { iso: string; amt: 0.5 | 1 }[] = []
   /* its own squadron's threshold, whichever squadron is picked (§15 D4 — engine/oil.ts inputOilAmt) */
@@ -1426,7 +1426,7 @@ export function oilAskPlan(row: { person?: unknown; date: string; endDate?: stri
   let end = row.endDate ? labelToISO(row.endDate, row.yr) ?? start : start
   if (end < start) end = start
   let n = 0
-  for (let d = start; d <= end && n < 400; d = addDays(d, 1), n++) {
+  for (let d = start; d <= end && n < LONGEST_RUN; d = addDays(d, 1), n++) {
     if (inputDayOff(row, d)) out.push({ iso: d, amt })
   }
   return out
@@ -1631,7 +1631,8 @@ function tellHoliday(runs: HolidayRun[]): void {
      A duty naming a man of each squadron is a master admin's to answer, and a list opened only for what the maker could
      answer left him told nothing) */
   const first = todo[0]!
-  cmdDeferEffect(() => { setOilList({ from: first.from, to: first.to, name: first.name, fresh: true, unit: first.unit }); raptorNotify() })
+  /* (…after the list already open, where something is picked on it: ui/pops.ts offerOilList) */
+  cmdDeferEffect(() => { offerOilList({ from: first.from, to: first.to, name: first.name, fresh: true, unit: first.unit }); raptorNotify() })
 }
 /* (each holiday the runs make, as its line names it, and whom it tells — tellHoliday's own working, shared with the gate's
    question of which lines a command owes, holidayLinesOwed below, so the two can never disagree) */

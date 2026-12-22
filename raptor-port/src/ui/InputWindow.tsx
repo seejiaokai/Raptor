@@ -44,7 +44,7 @@ import { AskCard, useOffCard, useNoTextUndoBehind } from './AskCard'
 import { discardStanding } from './discard'
 import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
-import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilAnswered, oilUnansweredDay, oilSummary, oilDayLabel, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, WIN_FIELDS, draftChanges, fieldSame, fieldPart, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage } from './inputedit'
+import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilStands, oilAnswered, oilUnansweredDay, oilSummary, oilDayLabel, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, WIN_FIELDS, draftChanges, fieldSame, fieldPart, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage } from './inputedit'
 import type { Span } from './inputedit'
 
 /* ANYTHING OF HIS IN THE WINDOW'S FIELDS NOT SAVED — the ✕'s and Escape's "Close it and lose them?" (owner D1622) and the
@@ -709,6 +709,7 @@ export function InputEditor() {
     const unchanged = !draftChanges(draft, draftOf(r)).length
     if (!oilDec && !removals.length && unchanged) { close(); return }
     if (oilDec && !removals.length && unchanged) {
+      if (oilStands(r, oilDec)) { close(); return }   // …and so does the answer that stands, given again
       if (!mayEditInput(r) || protectedInput(r)) { stay(); return }
       const s = saveBatchX(() => { r.oil = mergeOil(r, oilDec); stampChanged(r); return true })
       if (s.ok) { if (CURPAGE === 'inputs' && !onMedTab()) revealInput(r); HOOKS.toast('OIL answer saved', 'ok'); close() }
@@ -1027,6 +1028,19 @@ export function InputEditor() {
     const who = whoFor()
     return oilGate({ ...doorDraft(), person: who.includes(String(draft.person)) ? draft.person : who[0] }, isNew ? null : r, who, opts)
   }
+  /* THE BELL PRESSED WHILE ITS INPUT'S WINDOW IS ALREADY OPEN (22 Dec 26 — D769, D762): the record is the same one, so the
+     hand-off taken up where a record comes in (above) never ran — "confirm your OIL" was said and nothing asked. Taken up
+     here, over the draft as it stands: what he has typed stays, and is saved with the answer. Nothing left to ask in this
+     draft, or a question already up: the hand-off is let go, so it can never open by itself later. The window was his
+     before the press, so it does not shut with the question (OILOWN). */
+  useEffect(() => {
+    if (!OILASK || !r || isNew || !draft || held || r.iid !== OILASK) return
+    const days = OILDAYS
+    setOilAsk(null)
+    if (oilConf) return
+    const g = askOil(days ? { days } : {})
+    if (g.kind === 'ask') setOilConf(g)
+  })
   const offers = draft && !readOnly ? offersFor(isNew ? null : r, doorDraft(), whoFor(), picker && several) : undefined
   /* a save that would change nothing just closes (saveNow, below) — so the door above asks nothing of it */
   const unchangedSave = (): boolean => {

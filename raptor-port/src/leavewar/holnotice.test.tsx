@@ -264,8 +264,8 @@ describe('the holiday tells the schedulers — never silent (D780), one notice a
       await act(async () => { root.render(<App />) })
       expect(tid('odl-lead')!.textContent).toBe('Fri 17 Jul is now a public holiday.')
       expect(tid('win-oilday')!.textContent, 'its second line is the kind alone').not.toContain('Public holiday ·')
-      /* a run of days with no name */
-      await act(async () => { pops.setOilList({ from: THU, to: FRI, name: '', fresh: true }); notify() })
+      /* a run of days with no name (the Thursday made one too: since 22 Dec 26 the list says what is a holiday now) */
+      await act(async () => { expect(holidayAdd({ kind: 'ph', name: '', from: THU, to: THU }).ok).toBe(true); pops.setOilList({ from: THU, to: FRI, name: '', fresh: true }); notify() })
       expect(tid('odl-lead')!.textContent).toBe('Thu 16 – Fri 17 Jul are now public holidays.')
     } finally { await act(async () => { root.unmount() }) }
   })
