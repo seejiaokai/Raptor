@@ -3,11 +3,19 @@
    and days with a gap between them, so no reader may take its first input for "the line's input" or its outer edge for "the
    line's days". Each case is a thing a person does, read back through the reader he sees it in. */
 import { describe, expect, it } from 'vitest'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { join, relative } from 'node:path'
 import { signInAs, useMsqWorld } from '../test-support/msq-world'
 import { ELOG, elogFlush, elogLoad, elogWeekRows, lineRuns, rowTouches, weekDates, type ELogRow } from '../engine/editlog'
-import { placeApproved } from '../leavewar/state/store'
-import { saveWordsAlone } from '../leavewar/ui/wordskeeper'
-import { linesFor } from '../ui/changesmodel'
+import { INPUTS, holds } from '../engine/inputs'
+import { lineInputOn } from '../engine/lineinput'
+import { clearCells, placeApproved, setBidStates } from '../leavewar/state/store'
+import { personLeave } from '../leavewar/ui/personleave'
+import { pressWithWords, saveWordsAlone } from '../leavewar/ui/wordskeeper'
+import { jumpOf } from '../ui/changesjump'
+import { byItem, entriesOf, linesFor } from '../ui/changesmodel'
+import { commitInput, draftOf, setLeaveRemarks } from '../ui/inputedit'
+import { globalRedo, globalUndo } from '../undo'
 
 useMsqWorld()
 const P = 'bane'                                              // Ranger, 142's
@@ -18,6 +26,8 @@ const reworded = (from: number, to: number) =>
   expect(saveWordsAlone(at(...Array.from({ length: to - from + 1 }, (_, i) => from + i)), { t: 'Family', till: undefined, docs: [] }).kept).toBe('saved')
 const saved = (): ELogRow[] => { elogFlush(); elogLoad(); return ELOG.rows }
 const remark = () => saved().filter(r => / · remarks$/.test(r.lbl))
+const inputOf = (n: number, man = P) => (INPUTS as any[]).find(x => holds(x, man) && x.date === `Jul ${n}`)!
+const lineOn = (n: number) => linesFor([D(n)]).find(l => / · remarks$/.test(l.rows[0]!.lbl))!
 
 describe('two separate leaves re-worded in one press', () => {
   it('a week lying between them holds none of it: not in the list, and not in the look-up behind the phone’s gold-dot hint', () => {
@@ -28,6 +38,144 @@ describe('two separate leaves re-worded in one press', () => {
     expect(linesFor(weekDates('20/07/2026'))).toEqual([])
     expect(elogWeekRows('20/07/2026')).toEqual([])
     for (const wk of ['13/07/2026', '27/07/2026']) expect(elogWeekRows(wk).some(r => / · remarks$/.test(r.lbl)), wk).toBe(true)
+  })
+})
+
+describe('one line about two leaves, Tuesday’s and Friday’s', () => {
+  const both = () => { signInAs('saber'); leave(14); leave(17); reworded(14, 17); expect(remark()).toHaveLength(1) }
+  it('a tap opens the leave of the day looked at', () => {
+    both()
+    const week = weekDates('13/07/2026')
+    for (const [n, di] of [[14, 1], [17, 4]] as const) {
+      const j = jumpOf(lineOn(n), week, D(n))
+      expect([j?.di, j?.keys.at(-1)], String(n)).toEqual([di, `iu:${inputOf(n).iid}`])
+    }
+    expect(jumpOf(lineOn(14), week, null)?.di, 'no day picked: its first').toBe(1)
+  })
+  it('stands under the item of the leave of that day', () => {
+    both()
+    for (const n of [14, 17]) expect(entriesOf(lineOn(n), [D(n)])[0]!.item, String(n)).toMatchObject({ id: `${D(n)}|I|${inputOf(n).iid}`, title: 'Input · Ranger · LL' })
+  })
+  it('still says whose it was, and what, when both leaves are gone', () => {
+    both()
+    for (const n of [14, 17]) INPUTS.splice(INPUTS.indexOf(inputOf(n)), 1)
+    expect(entriesOf(lineOn(17), [D(17)])[0]!.title).toBe('Input · Ranger · LL')
+    expect(jumpOf(lineOn(17), weekDates('13/07/2026'), D(17))).toBe(null)
+  })
+})
+
+/* what a line was ABOUT is the line's own record; where a tap GOES is asked of what is there now, and may be nowhere (Astra's
+   read of the plan, 23 Dec 26, finding 7) — the title and the tap are read together, as he meets them */
+describe('a line whose leave has since become somebody else’s, or is no longer there', () => {
+  const shows = (n: number) => { const l = lineOn(n); return [entriesOf(l, [D(n)])[0]!.title, jumpOf(l, weekDates('13/07/2026'), D(n))?.di ?? null] }
+  const file = (men: string[]) => {
+    signInAs('saber')
+    expect(commitInput(null, draftOf({ person: P, type: 'LL', date: 'Jul 17', yr: 2026, allday: true, remarks: 'Trip' }), men)).toBe(true)
+    return inputOf(17)
+  }
+  it('handed to another man: still Ranger’s line, under an item of its own, and it opens nothing', () => {
+    const r = file([P])
+    expect(setLeaveRemarks(r, 'Private')).toBe(true)
+    expect(shows(17)).toEqual(['Input · Ranger · LL', 4])
+    expect(commitInput(r, draftOf(r), ['prowler'])).toBe(true)
+    saved()
+    expect(shows(17)).toEqual(['Input · Ranger · LL', null])
+    const items = byItem(linesFor([D(17)]), false, [D(17)])
+    /* (the filing and the remark were his; the hand-over is about the leave as Hunter's) */
+    expect(items.map(g => [g.title, g.entries.length]).sort()).toEqual([['Input · Hunter · LL', 1], ['Input · Ranger · LL', 2]])
+  })
+  it('shared, and Ranger since taken out into a leave of his own: the old line does not open the others’', () => {
+    const r = file([P, 'prowler'])
+    expect(setLeaveRemarks(r, 'Private')).toBe(true)
+    const old = lineOn(17).rows[0]!
+    expect(old.sub).toBe(P)
+    expect(setLeaveRemarks(r, 'My own', P)).toBe(true)
+    const l = linesFor([D(17)]).find(x => x.rows[0] === old)!
+    expect(entriesOf(l, [D(17)])[0]!.title).toContain('Ranger')
+    expect(jumpOf(l, weekDates('13/07/2026'), D(17))).toBe(null)
+  })
+  it('the middle day of three sent back to a bid with new words: it does not open the day beside it', () => {
+    signInAs('saber')
+    expect(placeApproved(at(16, 17, 18), 'LL', { remarks: 'Trip' }).approved).toBe(3)
+    expect(pressWithWords({
+      type: 'lw.decide', cells: at(17), words: { t: 'New', docs: [], till: undefined }, order: 'words first', putsBack: true,
+      act: () => setBidStates(at(17), 'refused'), did: o => o.decided > 0,
+    }).went).toBe(true)
+    saved()
+    expect(shows(17)).toEqual(['Input · Ranger · LL', null])
+  })
+  it('a line about its own input — a man taken out of it — still leads there, and from a day it left, to where it went', () => {
+    const r = file([P, 'prowler'])
+    expect(commitInput(r, draftOf(r), ['prowler'])).toBe(true)
+    const outOf = linesFor([D(17)]).find(l => / · taken out/.test(l.rows[0]!.lbl))!
+    expect([outOf.rows[0]!.sub, jumpOf(outOf, weekDates('13/07/2026'), D(17))?.di]).toEqual([P, 4])
+    expect(commitInput(r, { ...draftOf(r), start: D(15) }, ['prowler'])).toBe(true)
+    const moved = linesFor([D(17)]).find(l => / · dates$/.test(l.rows[0]!.lbl))!
+    expect(jumpOf(moved, weekDates('13/07/2026'), D(17))?.di).toBe(2)
+  })
+  it('several named: his alone, on the day asked; the ids by themselves for a man the roster does not have', () => {
+    signInAs('saber')
+    expect(commitInput(null, draftOf({ person: 'stiff', type: 'LL', date: 'Jul 20', yr: 2026, allday: true, remarks: 'Trip' }), ['stiff'])).toBe(true)
+    leave(20)
+    const other = String(inputOf(20, 'stiff').iid), his = String(inputOf(20).iid), on = { date: D(20), sub: P }
+    expect(lineInputOn({ ...on, iid: other, iids: [other, his] }, D(20))?.iid).toBe(his)
+    expect(lineInputOn({ ...on, iid: other, iids: [other, 'gone'] }, D(20))).toBe(null)
+    expect(lineInputOn({ ...on, iid: other }, D(20))).toBe(null)
+    expect(lineInputOn({ ...on, iid: his, date: D(20), end: D(21) }, D(21))).toBe(null)
+    expect(lineInputOn({ ...on, iid: other, sub: 'nobody' }, D(20))?.iid).toBe(other)
+  })
+})
+
+describe('leave someone else deleted, in his own window', () => {
+  it('counts the days the line names, not the days between them', () => {
+    signInAs('ranger')
+    ELOG.rows.push({
+      seq: 1, lineId: 'x', at: 1, t: Date.now(), pid: 'stiff', who: 'Saber', di: null, key: '', lbl: 'gone', from: '', to: '',
+      sub: P, sect: 'abs', fld: 'deleted', itype: 'LL', date: D(14), end: D(24), runs: [[D(14), D(15)], [D(24), D(24)]],
+    } as unknown as ELogRow)
+    expect(personLeave(P, 0).filter(l => l.state === 'deleted').map(l => [l.from, l.to, l.days])).toEqual([[D(14), D(24), 3]])
+  })
+  /* (D1480; Astra's finding 8: the leave's record lives on, on the day before, and was read as "it came back") */
+  it('the middle day taken out of three is there, struck through; not while the delete is undone; again with its Redo', () => {
+    signInAs('saber')
+    expect(placeApproved(at(16, 17, 18), 'LL').approved).toBe(3)
+    expect(clearCells(at(17)).written).toBeGreaterThan(0)
+    /* (a sign-in would empty the Undo list, so the list is read with Saber still signed in, the delete named another's: one's
+       own is never news) */
+    const struck = () => {
+      elogFlush()
+      for (const r of ELOG.rows) if (r.fld === 'deleted') r.pid = 'prowler'
+      return personLeave(P, 0).filter(x => x.state === 'deleted').map(x => [x.from, x.to])
+    }
+    expect(struck()).toEqual([[D(17), D(17)]])
+    expect(globalUndo().ok).toBe(true)
+    expect(struck()).toEqual([])
+    expect(globalRedo().ok).toBe(true)
+    expect(struck()).toEqual([[D(17), D(17)]])
+  })
+})
+
+/* EVERY READER ASKS THE ONE ANSWER. Seven readers each looked a line's input up by its first id, and read its days from its
+   outer edges; when the writer began to say more (two leaves, days with a gap), all seven were wrong and none knew. So only
+   the line's own files read a line's ids and days: a file that reads the history's rows may not do it by hand. */
+describe('no reader works a line’s input or its days out for itself', () => {
+  const SRC = join(__dirname, '..')
+  const HOME = ['engine/editlog.ts', 'engine/lineinput.ts', 'state/changelines.ts']   // the row, its readings, and its one writer
+  const files = (dir: string): string[] => readdirSync(dir).flatMap(n => { const p = join(dir, n); return statSync(p).isDirectory() ? files(p) : [p] })
+  const bare = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
+  const readers = files(SRC).map(p => [relative(SRC, p).replace(/\\/g, '/'), p] as const)
+    .filter(([f]) => /\.tsx?$/.test(f) && !/\.test\.tsx?$|^test-support\/|^testing\/|^zz-/.test(f) && !HOME.includes(f))
+    .map(([f, p]) => [f, bare(readFileSync(p, 'utf8'))] as const)
+    .filter(([, t]) => /\bELogRow\b|\bELOG\b|\bCLine\b/.test(t))
+  it('the readers are found', () => {
+    expect(readers.map(r => r[0])).toEqual(expect.arrayContaining([
+      'ui/changesmodel.ts', 'ui/changesjump.ts', 'ui/histbubble.ts', 'ui/pendlist.ts', 'ui/ChangesWindow.tsx', 'leavewar/ui/personleave.ts']))
+  })
+  it.each([
+    ['a line’s own list of inputs or days', /[\w)\]!?]\.(iids|runs|wruns|wdays|wdate|wend)\b(?!\()/],
+    ['an input looked up by a line’s id', /inpById\((r|r0|l|on|off|row|line)\.iid\)|=== ?(r|r0|l|row|line)\.iid\b|\b(r|r0|l|row|line)\.iid ?[!=]==/],
+  ] as const)('%s', (_what, re) => {
+    expect(readers.flatMap(([f, t]) => t.split('\n').filter(x => re.test(x)).map(x => `${f}: ${x.trim().slice(0, 140)}`))).toEqual([])
   })
 })
 

@@ -140,6 +140,8 @@ export function lineRuns(r: LineDays): { now: DayRun[]; was: DayRun[] } {
   }
 }
 const inRuns = (rs: readonly DayRun[], iso: string) => rs.some(r => r[0] <= iso && iso <= r[1])
+/* …and is it one of the days the line REACHED, not one it left (where a tap on the line first looks) */
+export const lineReaches = (r: LineDays, iso: string): boolean => inRuns(lineRuns(r).now, iso)
 export function rowTouches(r: LineDays, iso: string): boolean {
   return (r.runs ? inRuns(r.runs, iso) : r.days ? r.days.includes(iso) : inSpan(r.date, r.end, iso))
     || (r.wruns ? inRuns(r.wruns, iso) : r.wdays ? r.wdays.includes(iso) : inSpan(r.wdate, r.wend, iso))
@@ -153,12 +155,23 @@ export function weekDates(weekKey: string = CURWEEK): string[] {
 }
 
 /* every line on any day of a week, NEWEST FIRST — the changes window's whole data path for a week */
+
 export function elogWeekRows(weekKey: string = CURWEEK): ELogRow[] {
   const days = weekDates(weekKey)
   if (!days.length) return []
   /* by the one answer to "is this line on this day" (rowTouches): a line that keeps its exact days is on those alone, so a
      week lying BETWEEN two of them holds none of it (the outer span said it did, and the phone promised gold dots there) */
   return ELOG.rows.filter(r => days.some(d => rowTouches(r, d))).reverse()
+}
+/* the steps undone now: over the whole history, oldest first, an Undo's line marks the steps it names and a Redo's unmarks
+   them. Asked by the day's counts (ui/changesmodel.ts) and by a person's own list of leave (leavewar/ui/personleave.ts) */
+export function undoneSteps(): Set<string> {
+  const out = new Set<string>()
+  for (const r of ELOG.rows) {
+    if (r.rv === 'undo') for (const s of r.steps || []) out.add(s)
+    else if (r.rv === 'redo') for (const s of r.steps || []) out.delete(s)
+  }
+  return out
 }
 
 /* ---- saving and loading (D336 (b); one row per line since [DB-READINESS] group A, phase 4.3) ---- */
