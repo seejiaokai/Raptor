@@ -19,8 +19,6 @@
    admin, on the Leave War. */
 import { describe, it, expect, afterEach } from 'vitest'
 import { act, fireEvent } from '@testing-library/react'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { withThird, PID } from '../test-support/msq-world'
 import { INPUTS, tillShown } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
@@ -34,6 +32,7 @@ import { docGet, rowDocIds } from '../state/docs'
 import { setPage } from '../state/view'
 import { leaveInputsAt } from '../leavewar/sync'
 import { discardStanding } from './discard'
+import { standsAt } from './layers'
 import { $, tid, app, doing, typeIn, press, settle, guardTeardown, goLeaveWar } from '../test-support/msq-guard-testkit'
 import { fileFor, storedAnywhere } from '../test-support/msq-guard-drops-kit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -292,8 +291,10 @@ describe('G1-4 (c) — the panel for picked days at Undo and Redo (his rule, car
   })
 })
 
-describe('G1-4 (c) — the Events window\'s Undo is out of reach while the panel is open (pinned — the coordinator\'s fact, F3)', () => {
-  it('the panel open, the Events window opened over it and an event deleted: the window is lifted above the panel (481) and the delete note with its Undo stays at 420 — under the window', async () => {
+/* TURNED OVER 23 Dec 26 (the Escape redesign; D2112, D4258: what opened last is in front). Until then this case pinned the opposite: the window was
+   lifted to 481 over the panel and the note stayed at 420, under it, its Undo out of reach. */
+describe('G1-4 (c) — the Events window\'s Undo is in reach with the panel open, as it is without it', () => {
+  it('the panel open, the Events window opened over it and an event deleted: each is drawn over the one before, the note with its Undo on top, and a press on Undo brings the event back', async () => {
     await app('hunter')
     await goLeaveWar()
     await pickDays(man())
@@ -301,16 +302,17 @@ describe('G1-4 (c) — the Events window\'s Undo is out of reach while the panel
     await press(tid('settings-events'), 'Events…')
     const sheet = tid('events-sheet')
     expect(sheet, 'the premise: the Events window').not.toBeNull()
-    expect(sheet!.className, 'lifted above the panel').toMatch(/\braised\b/)
+    expect(standsAt(sheet!), 'drawn above the panel').toBeGreaterThan(standsAt(panel()!)!)
     const del = document.querySelector<HTMLElement>('[data-testid^="evdel-"]')
     expect(del, 'the premise: an event to delete').not.toBeNull()
     await press(del, 'the event\'s ✕')
     await press(document.querySelector('[data-testid^="evdel-"].arm') ?? del, 'the ✕ again')
     expect(tid('events-undo-note'), 'the premise: the delete note with Undo').not.toBeNull()
     expect(!!panel(), 'the panel survives under the window').toBe(true)
-    const SRC = join(__dirname, '..')
-    const raised = /\.bidsheet\.raised\s*\{\s*z-index:\s*(\d+)/.exec(readFileSync(join(SRC, 'leavewar/ui/bidpicker.css'), 'utf8'))?.[1]
-    const snack = /\.secdef-snack\{[^}]*z-index:(\d+)/.exec(readFileSync(join(SRC, 'ui/scheduler/08-windows-tools.css'), 'utf8'))?.[1]
-    expect([Number(raised), Number(snack)], 'the window\'s layer and the note\'s').toEqual([481, 420])
+    expect(standsAt(tid('events-undo-note')!), 'the note over the window').toBeGreaterThan(standsAt(tid('events-sheet')!)!)
+    const id = del!.dataset.testid!
+    expect(tid(id), 'the premise: the event is gone').toBeNull()
+    await press(tid('events-undo'), 'Undo')
+    expect(tid(id), 'the event is back').not.toBeNull()
   })
 })

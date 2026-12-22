@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useStands } from './sheetfocus'
 
 /* A QUESTION HANGS FROM THE CONTROL PRESSED (owner D1626, 3 Nov 26 — "if u want to close, you position your hand to reach
    it"; which questions, D1627 and D1628, 4 Nov 26). The card is the input window's ✕ card (`.inped-xask`) made to hang
@@ -282,38 +283,25 @@ export interface AskCardProps {
   sub?: ReactNode
   /** the answers, right-aligned: the safe one last, filled, holding the keyboard */
   children: ReactNode
-  /** Escape anywhere on the page answers the card so (its safe answer), wherever the keyboard is — for a card in a sheet
-   *  that leaves Escape to it (the Leave War's Sheet does while a card stands in it) */
-  onEscape?: () => void
   /** look A, "Panel" (his D3614): the menus' surface and edge — for "Discard what you typed?" alone until [QCARD-REDESIGN]
    *  makes it every card's look (the G1-2 brief's Fable check F7) */
   look?: 'panel'
 }
 
-/* TAB AND SHIFT+TAB GO ROUND THE CARD'S OWN ANSWERS (the design guide's keyboard rules; round 15, row 10): "Delete Ranger?" let
-   Tab walk into the window behind while the question stood. Held here, so every question card has it */
-function holdTab(e: React.KeyboardEvent<HTMLElement>): void {
-  if (e.key !== 'Tab') return
-  const btns = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
-  if (!btns.length) return
-  const i = btns.indexOf(document.activeElement as HTMLButtonElement)
-  e.preventDefault()
-  btns[(i + (e.shiftKey ? -1 : 1) + btns.length) % btns.length]!.focus()
+/** WHAT EVERY QUESTION CARD IS, in one place: `cancel`, its safe answer, is a press off it and is Escape; it stands in the app's one
+ *  list (ui/sheetfocus.ts), so it answers in its turn, is drawn in front and keeps Tab on its own answers (the design guide's keyboard
+ *  rules; round 15, rows 4 and 10); and the text-undo keys are held behind it. The input window's own card, drawn without AskCard, had
+ *  each of these by hand and was missing Tab. `on`: the card stands. */
+// eslint-disable-next-line react-doctor/only-export-components -- the question cards' one body, beside the card it was made for; the Input window's own card calls it too
+export function useQuestion(card: React.RefObject<HTMLElement | null>, cancel: () => void, on = true): void {
+  useOffCard(card, on ? cancel : null)
+  useNoTextUndoBehind(on)
+  useStands(card, on, cancel, { holds: 'each' })
 }
 
-export function AskCard({ at, onCancel, portal, testid, label, question, sub, children, onEscape, look }: AskCardProps) {
-  const escRef = useRef(onEscape)
-  useLayoutEffect(() => { escRef.current = onEscape })
-  useEffect(() => {
-    if (!onEscape) return
-    const k = (e: KeyboardEvent) => { if (e.key !== 'Escape' || e.defaultPrevented) return; e.preventDefault(); escRef.current?.() }
-    document.addEventListener('keydown', k)
-    return () => document.removeEventListener('keydown', k)
-  }, [!onEscape])  // eslint-disable-line react-hooks/exhaustive-deps -- armed once while a handler is given; the latest is read through escRef
+export function AskCard({ at, onCancel, portal, testid, label, question, sub, children, look }: AskCardProps) {
   const card = useRef<HTMLDivElement>(null)
-  useOffCard(card, onCancel)
-  /* (the text-undo keys held while it stands — every question card, G1-fix3 item 6) */
-  useNoTextUndoBehind(true)
+  useQuestion(card, onCancel)
   const [pos, setPos] = useState<{ left: number; top: number; px: number; side: 'below' | 'above' } | null>(null)
   /* THE CARD ANSWERS A TAP ITSELF (the walk's P-F2, chat 246 — WebKit, his iPhone's engine): a finger on the card's words
      lands on something that answers no tap, and WebKit then moves the tap to the nearest thing near the finger that does
@@ -397,7 +385,7 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
   const node = (
     /* eslint-disable-next-line react-doctor/prefer-html-dialog -- a question hanging from a control inside a window or sheet: it leaves the page behind working (D641) and moves with its control; a <dialog> would open in the top layer, cut from the control it points at */
     <div ref={card} role="alertdialog" aria-label={label} className={`askcard ${pos ? 'ac-' + pos.side : 'ac-measure'}${portal ? ' ac-over' : ''}${look === 'panel' ? ' ac-panel' : ''}`} data-testid={testid}
-      onKeyDown={holdTab} onFocus={() => { hadFocus.current = true }}
+      onFocus={() => { hadFocus.current = true }}
       style={pos ? { left: pos.left, top: pos.top, ['--ac-px' as any]: pos.px + 'px' } : undefined}>
       <span className="askcard-q">{question}</span>
       {sub && <span className="askcard-sub">{sub}</span>}

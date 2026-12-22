@@ -11,8 +11,7 @@
    Tracker's pair can never reach the one undo, nor the one undo's OIL Earn stop the Tracker (Astra's red team 3). */
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { notify } from '../state/store'
-import { escapeFirst } from './escape'
-import { topSheet } from './sheetfocus'
+import { useStands } from './sheetfocus'
 import { useMoreBelow } from './morebelow'
 import { BELLLIST, BELLAT } from './pops'
 import { me } from '../state/perms'
@@ -26,7 +25,7 @@ import { SquadronMenu } from './SquadronMenu'
 import { sqnNum } from './export'
 import { holdPageScroll } from './floatwin'
 import { fixedOrigin } from './kbscroll'
-import { fastSync, toggleFastSync, bellOn, bellTap, closeBellList, openNotice, sheetsAtBellOpen, useBellVersion, type UndoEngine } from './topstate'
+import { fastSync, toggleFastSync, bellOn, bellTap, closeBellList, openNotice, useBellVersion, type UndoEngine } from './topstate'
 
 /* ---- the squadron's mark, with the number of the schedule in view (ui/export.ts sqnNum — never a written-in "142", the
    walk of 21 Nov 26). Read again whenever the store moves, so it follows his own move at midnight with no reload: the bar
@@ -104,19 +103,6 @@ export function BellList() {
       if (fromBell || !(e.target instanceof Element)) return
       if (!e.target.closest(`${bell}, ${timing}, a[download], input[type=file]`)) closeBellList()
     }
-    /* A QUESTION RAISED OVER THE OPEN LIST IS THE NEWER THING, SO THE ESCAPE IS ITS OWN (D4258; the bring-in of main, chat
-       496, 20 Dec 26): a line pressed over typed boxes hangs "Discard what you typed?" inside this list, and one pressed
-       over unsaved chart edits raises the Tracker's question. Neither is a sheet (ui/sheetfocus.ts topSheet), so the list
-       took their Escape and went, the Discard card's own place with it, the question left unanswered off the page. One
-       already up as the list opened is the older, and the list goes first, as before. */
-    const questions = () => [...document.querySelectorAll('.askcard, #dlgModal')]
-    const askedBefore = new Set(questions())
-    const release = escapeFirst(() => {
-      if (!BELLLIST || topSheet(sheetsAtBellOpen) || document.activeElement?.closest('.floatwin[data-bystander]')) return false
-      if (questions().some(q => !askedBefore.has(q))) return false
-      closeBellList()
-      return true
-    })
     document.addEventListener('pointerdown', down, true)
     document.addEventListener('pointercancel', cancel, true)
     window.addEventListener('keydown', used, true)
@@ -130,9 +116,10 @@ export function BellList() {
       window.removeEventListener('keydown', taken)
       window.removeEventListener('input', used, true)
       window.removeEventListener('click', click, true)
-      release()
     }
   }, [open])
+  /* ESCAPE IN ITS TURN (D4258; ui/sheetfocus.ts): a question a line of it raised is the newer, then the list, then what is under it */
+  useStands(ref, open, closeBellList)
   /* A FINGER ON THE BELL NEVER SCROLLS THE PAGE BEHIND IT (owner D686; the fixes' M8 — the re-walk's B-F1): its lines
      scroll inside it, but a finger that began on its foot ("↓ 3 more", Mark all read) and dragged moved the page behind
      it. The one body every window holds a finger with (floatwin.ts holdPageScroll), on the whole bell, its foot included. */

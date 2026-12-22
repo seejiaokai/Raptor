@@ -6,7 +6,7 @@
    closes it. The board's search box has nothing to put back, so Escape there only leaves it (its words, and the
    highlight they make, stay).
    AND ONLY WITH NOTHING OVER THE BOARD. Every window, sheet and menu that can lie over it answers its own Escape, or
-   ignores it, first: a window that closes on Escape (useEscClose, ui/FloatWindow.tsx), a question sheet, the ⋯ menu, a
+   ignores it, first: a window that closes on Escape (ui/sheetfocus.ts), a question sheet, the ⋯ menu, a
    date box's calendar, and since 3 Nov 26 the Traffic and day-details windows and the small menus of + Block, Templates,
    the plans selector, a jet's stores and + Wave (sheetfocus.ts escCloses, [VEILED-WINDOWS-BAR]), and since 17 Nov 26 the
    changes and ALL AVAIL windows ([ALLAVAIL-ESCAPE], his D2112). The bell's list takes its Escape before the board
@@ -19,24 +19,17 @@
    window closed by the first must not take the board with it on the second.
    THE KEYBOARD COMES BACK (the design guide §2): when the board closes, by Escape or ✓ Done, the keyboard goes back to
    where it was when the board opened, if that is still on the page (SchedBoard.tsx). */
-import { SBDAY, CURPAGE, ARM, AVAILWIN, CHGWIN } from '../state/view'
-import { windowOverSchedule, BELLLIST, OILLIST } from './pops'
-import { topSheet } from './sheetfocus'
+import { SBDAY, CURPAGE } from '../state/view'
+import { windowOverSchedule } from './pops'
+import { escUp, inNewer, topSheet } from './sheetfocus'
 import { closeScheduler } from './board'
 
 const TYPING = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]'
-/* what can lie over the board that its own flags do not say: the small menus (+ Block, Templates, the plans selector, a
-   jet's stores — `.wavemenu`), the ⋯ menu, the bell's list, a date box's calendar, a movable window, any veiled window.
-   NOT the ?timing readout's window (`data-bystander`, FloatWindow.tsx): up since the app started, it was opened before
-   the board, so the board is the newer and answers first (his D2112; the walk of 24 Nov 26, W19 (f)); with the keys
-   inside it, the Escape is its own (boardEscapeWants, below) */
-const OVER = '.wavemenu, #sbMoreMenu, .bell-list:not(.bl-preview), .dcal-layer:not(.dcal-patch), .floatwin:not([hidden]):not([data-bystander]), .airpop:not([hidden])'
-
 /* something stands over the board, and Escape is its to answer */
 export function overBoard(): boolean {
-  if (windowOverSchedule() || topSheet() || AVAILWIN || CHGWIN || BELLLIST || OILLIST) return true
+  /* the app's one list (ui/sheetfocus.ts) knows whatever is up, a picked seat too; `windowOverSchedule`, what is asked for and not drawn yet */
+  if (windowOverSchedule() || escUp()) return true
   if (typeof document === 'undefined') return false
-  if (document.querySelector(OVER)) return true
   /* a puck or a row being dragged */
   return document.body.classList.contains('tdrag') || document.body.classList.contains('dnd') || !!document.querySelector('.rowdrag, .secdrag')
 }
@@ -44,7 +37,7 @@ export function overBoard(): boolean {
 type Want = '' | 'close' | 'leave'
 /* what this Escape is for, read where the keyboard is and what stands over the board as the key goes down */
 export function boardEscapeWants(target: EventTarget | null): Want {
-  if (SBDAY == null || CURPAGE !== 'editsched' || ARM || overBoard()) return ''
+  if (SBDAY == null || CURPAGE !== 'editsched' || overBoard()) return ''
   const t = target as HTMLElement | null
   if (t && t.nodeType === 1 && typeof t.closest === 'function') {
     if (t.closest('.floatwin')) return ''        // the keys inside a movable window: its Escape (the code read of chat 165)
@@ -64,7 +57,6 @@ export function boardEscapeWants(target: EventTarget | null): Want {
    box's calendar or a veiled window, this stands aside. A stop is a control the keys can land on and the eye can see
    (in a browser test — jsdom draws nothing, and there every stop counts). */
 const STOPS = 'button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"]),[contenteditable="true"],[contenteditable=""]'
-const LAYERS = '.wavemenu, #sbMoreMenu, .bell-list:not(.bl-preview), .dcal-layer, .floatwin, .airpop, .modal'
 export function keepTabOnBoard(e: KeyboardEvent): void {
   if (e.key !== 'Tab' || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return
   if (SBDAY == null || CURPAGE !== 'editsched' || topSheet()) return
@@ -72,7 +64,7 @@ export function keepTabOnBoard(e: KeyboardEvent): void {
   if (!board || board.hidden) return
   const at = document.activeElement as HTMLElement | null
   const inBoard = !!at && board.contains(at)
-  if (!inBoard && at && at !== document.body && typeof at.closest === 'function' && at.closest(LAYERS)) return
+  if (!inBoard && at && at !== document.body && (inNewer(0, at) || at.closest?.('[data-bystander]'))) return
   const drawn = board.getClientRects().length > 0
   const stops = [...board.querySelectorAll<HTMLElement>(STOPS)].filter(n => n.tabIndex >= 0 && !(n as HTMLButtonElement).disabled
     && !n.closest('[hidden], [inert]') && (!drawn || n.getClientRects().length > 0))

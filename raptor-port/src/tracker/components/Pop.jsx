@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PenGlyph } from './Glyphs.jsx';
 import * as core from '../app/core.js';
+import { useTrkWindow } from './useTrkWindow.js';
 import { placePop } from '../app/popPlace.js';
 import { DateBox as AppDateBox } from '../../ui/DateBox';
 
@@ -79,6 +80,7 @@ function PopFails({ s, id }) {
 }
 
 export default function Pop() {
+  useTrkWindow('pop');
   const p = core.pop;
   const ref = useRef(null);
   const [posn, setPosn] = useState(null);
@@ -170,7 +172,7 @@ export default function Pop() {
     return () => { removeEventListener('resize', onResize); if (raf) cancelAnimationFrame(raf); };
   }, [p]);
   /* OPENED FROM THE KEYBOARD, IT TAKES THE KEYBOARD (owner D980, 17 Oct 26): the keyboard lands on the grade the event
-     has now (Not done when it has none), so a second Enter changes nothing; the pop-up's own Escape (core.handleEscapeKey)
+     has now (Not done when it has none), so a second Enter changes nothing; the pop-up's Escape (useTrkWindow.js)
      and every grade and Close hand the keyboard back to the same event on the chart (core.closePop). Opened by a mouse or
      a finger it takes nothing, as before. */
   /* after it is placed (posn): until then it is drawn hidden to be measured, and a hidden button takes no focus */

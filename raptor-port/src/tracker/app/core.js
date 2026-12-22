@@ -6893,40 +6893,10 @@ export function toggleArrange() {
   followIfHeld();   /* the editor closed with nothing left unsaved: the door held for it moves on (D2395, D2243) */
 }
 export function fitViewClick() { if (arrangeMode) fitView(); }
-/* Escape finishes an in-progress line */
-export function handleEscapeKey(e) {
-  if (e.key !== 'Escape') return;
-  /* A question on top of everything else goes first, and answers "no": the
-     confirm behind Delete and Remove used to ignore the key entirely. Only this
-     one closes here — the thing that asked the question stays open underneath,
-     so one press can never fall through and shut two layers at once. */
-  if (dlg) { e.preventDefault(); dlgClose(dlg.input ? null : false); return; }
-  /* the folded tools' open set (D373) sits over the chart: it goes first */
-  if (toolsOpen) { e.preventDefault(); toolsOpen = false; notify(); return; }
-  /* Escape abandons a half-picked lull period rather than saving one end of it. */
-  if (lullCopy) { e.preventDefault(); closeLullCopy(); return; }
-  if (lullPick) { e.preventDefault(); closeLullPicker(); return; }
-  /* Escape used to close the lull calendar and nothing else, so the grading
-     pop-up, Show All and Save a copy each needed their own dismiss found by
-     eye — four different contracts for one gesture. Innermost first, matching
-     what sits on top: Save a copy, then the grading pop-up, then Show All.
-     Show All's own handler only fires while focus is inside the panel, which
-     it usually is not. */
-  if (copyOpen) { e.preventDefault(); closeCopy(); return; }
-  /* The three editors (event details, the reorder list, the poke-ball editor)
-     and the raw event list were the last dialogs Escape did nothing for. */
-  /* ("Edit details" and "Edit poke-ball" ask "Discard what you typed?" first, at two boxes changed — G1-6b, closeAsking) */
-  if (infoId != null) { e.preventDefault(); closeAsking('infoId', null, closeInfo); return; }
-  if (failLog) { e.preventDefault(); closeFailLog(); return; }
-  if (downLog) { e.preventDefault(); closeDownLog(); return; }
-  if (pop) { e.preventDefault(); closePop(); return; }
-  if (showAllOpen) { e.preventDefault(); closeShowAll(); return; }
-  if (ordMode) { e.preventDefault(); closeOrd(); return; }
-  if (editId != null) { e.preventDefault(); closeAsking('editId', null, closeEdit); return; }
-  if (sylModalOpen) { e.preventDefault(); closeModal(); return; }
-  if (!arrangeMode || tool !== 'line' || !drawing) return;
-  e.preventDefault(); finishLine(drawing.pts.length >= 2);
-}
+/* Escape finishes an in-progress line. The line stands in the app's one Escape list (components/useTrkWindow.js), as every window
+   and question of the Tracker does: the engine hears no Escape of its own */
+export const lineDrawing = () => (arrangeMode && tool === 'line' ? drawing : null);
+export function endLine() { if (lineDrawing()) finishLine(drawing.pts.length >= 2); }
 /* Delete / Backspace removes the current selection while arranging */
 export async function handleDeleteKey(e) {
   if (e.key !== 'Delete' && e.key !== 'Backspace') return;

@@ -17,7 +17,7 @@ import { setTplEdit } from './pops'
 import { useVersion } from './useStore'
 import { HOOKS } from '../engine/hooks'
 import { clickedOutside } from './outside'
-import { useSheetFocus, useEscClose } from './sheetfocus'
+import { useSheet } from './sheetfocus'
 import { dutyTplDrawn } from './windrawn'
 
 /* what each "For wave" answer DOES, in the app's own words — instruction, not
@@ -44,8 +44,7 @@ export function DutyTplModal() {
      opened it ([BOARD-MODALS-ESCAPE], [WINDOWS-KEEP-KEYS] — ui/sheetfocus.ts); before the early return, as hooks must be */
   const boxRef = useRef<HTMLDivElement>(null)
   const open = dutyTplDrawn()   // TPLEDIT && !(SESSION && !canEditSched()) — the one predicate the guard reads too (ui/windrawn.ts)
-  useSheetFocus(boxRef, open)
-  useEscClose(boxRef, open, () => { setTplEdit(false); notify() })
+  useSheet(boxRef, open, () => { setTplEdit(false); notify() })
   /* self-hide for a non-admin, not just at the admin-gated opener (bug hunt,
      31 Aug 26 — point-2 authority sweep): TPLEDIT is not cleared by toggleRole's
      admin→member peek (the old toggleRole's peek, gone with [ACCOUNTS]; its successor since D292, 27 Sep 26, is the admin's switch to the member view — state/store.ts switchRoleView, which does not close this sheet either), so without this an admin who opened the duty-template

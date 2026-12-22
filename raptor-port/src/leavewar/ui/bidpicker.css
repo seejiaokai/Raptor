@@ -45,15 +45,8 @@
   touch-action: pan-y;
 }
 
-/* A SHEET RAISED ABOVE THE SCHEDULER'S MOVABLE WINDOWS (Sheet.tsx `raised` — the New-period sheet the Holidays list in
-   Days asks for, ui/warask.ts). Those windows sit at 410 / 411 (ui/scheduler/22-float-windows.css) and on a phone Days
-   fills the screen, so at this sheet's own layer (79 / 80) it would open unseen behind the window that asked for it.
-   480 / 481: above the windows and the scheduler's own modal (470) — it is the question now being asked.
-   (Kept HERE, inside the file's #page-leavewar wrapper: written after the wrapper's close it loses to the id-scoped
-   `.bidsheet` rule below and the sheet stays at 80 — seen in the first look, on a phone, where Days hid it whole.) */
-.sheetscrim.raised { z-index: 480; }
-.bidsheet.raised { z-index: 481; }
-
+/* OVER ANOTHER WINDOW it stands on a layer of its own: the app's one list writes it on the box and on the veil before it, one over what
+   it opened over (ui/layers.ts). The 79 and 80 here are its own where nothing older is up. */
 .bidsheet {
   position: fixed;
   z-index: 80;
@@ -1176,7 +1169,9 @@
   .bidsheet .ev-tx .hol-name { white-space: normal; }
 }
 /* the note after a delete (fix 2): the app's bar with a button (`.secdef-snack`, as "Set as default"), one line on a
-   phone too — as wide as its words, never wider than the screen less its margins; drawn over the full-page window */
+   phone too — as wide as its words, never wider than the screen less its margins; drawn over the full-page window. It stands in the
+   app's one list, so its layer is given from there (ui/layers.ts) */
+.secdef-snack.sheet-part { z-index: 420; }
 .secdef-snack.ev-undo { flex-wrap: nowrap; gap: 14px; white-space: nowrap; width: max-content; max-width: calc(100vw - 32px); }
 /* a name too long for the note ends in "…", its Undo always whole (the Events walk's F2: it ran both off a phone's screen) */
 .secdef-snack.ev-undo .secdef-msg { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -2150,13 +2145,3 @@
 .bidsheet .bp-placed .bp-refclip span { font-weight: 600; }
 
 }
-
-/* THE APP'S POP-UPS STAND ABOVE A RAISED WINDOW (the fresh read of his find of 2 Nov 26 — the document viewer's Close). A
-   blocking window opened while the person window or the Inputs "Calendar" is up is raised (480 / 481, above); the pop-ups a
-   window of it opens — the document viewer (460), the OIL question and its kin (470), "No document" (472) — were drawn UNDER
-   it, the viewer's Close landing on the veil, which closed the window behind and left the viewer up. While a raised window is
-   up they stand above it, in the same order among themselves. Here, OUTSIDE the page's wrapper: a pop-up lives on <body>.
-   Pinned: raisedpop-css.test.ts; walked: lw-nb-docclose.mjs R9. */
-body:has(.bidsheet.raised) .airpop { z-index: 482; }
-body:has(.bidsheet.raised) .airpop.upconf-pop { z-index: 483; }
-body:has(.bidsheet.raised) .airpop.docconf-pop { z-index: 484; }

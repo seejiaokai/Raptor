@@ -5,6 +5,7 @@ import { isComposing } from './keys.js';
 import Legend from './Legend.jsx';
 import FlexSettings from './FlexSettings.jsx';
 import { fixedOrigin } from '../../ui/kbscroll';
+import { useStands } from '../../ui/sheetfocus';
 
 /* The panel is always in the DOM and hidden with CSS, never conditionally
    rendered. Two reasons: the file name and the save tick-boxes have to stay
@@ -16,7 +17,7 @@ import { fixedOrigin } from '../../ui/kbscroll';
 function Menu({ id, label, title, children, icon, active }) {
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(null);
-  const ref = useRef(null), btn = useRef(null);
+  const ref = useRef(null), btn = useRef(null), panel = useRef(null);
   /* The panel is position:fixed and placed by hand. It used to be absolute
      inside the button — which works on a desktop and is DEAD on a phone, where
      the header scrolls sideways: an overflow container clips its own absolutely
@@ -43,11 +44,10 @@ function Menu({ id, label, title, children, icon, active }) {
   useEffect(() => {
     if (!open) return;
     const away = e => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
-    const esc = e => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('mousedown', away);
-    document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
+    return () => document.removeEventListener('mousedown', away);
   }, [open]);
+  useStands(panel, open, () => setOpen(false));
   return (
     <span className="menu" ref={ref}>
       <button className={'sm' + (icon ? ' icon' : '') + (open || active ? ' primary' : '')} id={id + 'MenuBtn'} title={title} ref={btn}
@@ -55,7 +55,7 @@ function Menu({ id, label, title, children, icon, active }) {
       {/* Closing on bubble, so the item's own handler has already run — the
           file pickers throw if anything awaits before them. */}
       {/* role="presentation": the panel is not a control — it only hears a press on one of its buttons go by, to close */}
-      <div className={'menupanel' + (open ? ' on' : '')} id={id + 'MenuPanel'} role="presentation"
+      <div className={'menupanel' + (open ? ' on' : '')} id={id + 'MenuPanel'} role="presentation" ref={panel}
         style={at ? { left: at.left + 'px', top: at.top + 'px', maxHeight: at.maxHeight + 'px' } : undefined}
         onClick={e => { if (e.target.closest('button')) setOpen(false); }}>
         {children}

@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { SrchGlyph } from './Glyphs.jsx';
 import * as core from '../app/core.js';
+import { useTrkWindow } from './useTrkWindow.js';
 import { groupByCategory, filterEvents } from '../app/eventOrder.js';
 import { isComposing } from './keys.js';
+import { useStands } from '../../ui/sheetfocus';
 
 /* Compact in-place editor for one row of the Show All list — same five fields as the
    pop-up editor, so there is no need to open a modal on top of this panel. */
@@ -26,12 +28,13 @@ function SaEdit({ id, onDone }) {
      links, so show those as the placeholder rather than a generic example. */
   const chartPre = ((core.byid[id] || {}).prereqs || []).join(', ');
   /* Esc backs out without saving; Ctrl/Cmd+Enter saves from any field */
+  const box = useRef(null);
+  useStands(box, true, onDone, { inPlace: true });
   const onKey = e => {
-    if (e.key === 'Escape') { e.stopPropagation(); onDone(); }
-    else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !isComposing(e)) { e.preventDefault(); save(); }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !isComposing(e)) { e.preventDefault(); save(); }
   };
   return (
-    <div className="saedit" onKeyDown={onKey}>
+    <div className="saedit" ref={box} onKeyDown={onKey}>
       {/* eslint-disable-next-line react-doctor/no-autofocus -- not on a page load: the editor opens because Edit was pressed, and the keyboard goes into it (design guide §2) */}
       <label>Name<input value={v.name} onChange={set('name')} autoFocus /></label>
       <label>Type / format<input value={v.fmt} onChange={set('fmt')} placeholder={core.FMT_HINT} /></label>
@@ -48,6 +51,7 @@ function SaEdit({ id, onDone }) {
 }
 
 export default function ShowAllPanel() {
+  useTrkWindow('showAllPanel');
   const [q, setQ] = useState('');
   const [editId, setEditId] = useState(null);
   if (!core.showAllOpen) return null;

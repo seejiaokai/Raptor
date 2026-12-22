@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as core from '../app/core.js';
 import { fixedOrigin } from '../../ui/kbscroll';
+import { useStands } from '../../ui/sheetfocus';
 import { GearGlyph } from './Glyphs.jsx';
 import { useTrkFormCount } from './formcount.js';
 
@@ -63,23 +64,8 @@ function Body({ btn, close }) {
     if (first) first.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the keyboard goes in once, when the window opens; a later change of who may edit must not pull it back to the first box
   }, []);
-  /* Escape closes it — and only it: caught on the way down and stopped, so the Tracker's own Escape (the marking
-     pop-up, the search) never fires behind it. Not while another tab is up: the page is kept mounted (the Legend's
-     guard). While "Discard what you typed?" stands the key is the card's — its Escape is Keep editing — whichever of the
-     two listeners hears it first (G1-6b — the second Fable check's F7: both are on the document's way down). */
-  useEffect(() => {
-    const esc = e => {
-      if (e.defaultPrevented) return;
-      if (document.querySelector('.askcard')) return;
-      if (e.key !== 'Escape') return;
-      const pg = document.getElementById('page-tracker');
-      if (pg && !pg.classList.contains('on')) return;
-      e.stopPropagation(); e.preventDefault();
-      core.closeAsking('flexWinOpen', xBtn.current, close);
-    };
-    document.addEventListener('keydown', esc, true);
-    return () => document.removeEventListener('keydown', esc, true);
-  }, [close]);
+  /* Escape leaves it as its ✕ does, in its turn (ui/sheetfocus.ts); the question it may ask is the newer */
+  useStands(box, true, leave);
   /* Tab stays inside (design guide §2): round from the last stop to the first, and back */
   const trap = e => {
     if (e.key !== 'Tab' || !box.current) return;

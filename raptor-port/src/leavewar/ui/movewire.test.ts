@@ -144,7 +144,7 @@ describe('the edge scroll runs only at the DAYS’ own edges (the final reads)',
    read that tap. */
 describe('while a sheet is up the move reads no tap (the final reads)', () => {
   it('a tap on a day or on the page, with a sheet open, neither picks nor cancels', () => {
-    const sheet = document.createElement('div'); sheet.className = 'bidsheet'; document.body.appendChild(sheet)
+    const sheet = document.createElement('div'); sheet.className = 'bidsheet'; sheet.dataset.standIn = ''; document.body.appendChild(sheet)
     b.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     outside.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     sheet.remove()

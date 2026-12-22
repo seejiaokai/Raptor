@@ -30,7 +30,7 @@
    days earn are as they were — the picked days are this sheet's `sel`. */
 import { useEffect, useLayoutEffect, useState, useRef } from 'react'
 import { clickedSurround } from './outside'
-import { useSheetFocus } from './sheetfocus'
+import { useSheet } from './sheetfocus'
 import { oilDayLabel } from './inputedit'
 import { DateCal } from './DateCal'
 import { useNoTextUndoBehind } from './AskCard'
@@ -101,19 +101,13 @@ export function OilConfirm({ who, typeLabel, plan, prev, onSave, onCancel, lead,
     }
     onSave(dec)
   }
-  /* its own Escape = cancel THIS sheet only — the UpchitConfirm idiom */
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onCancel() } }
-    document.addEventListener('keydown', esc, true)
-    return () => document.removeEventListener('keydown', esc, true)
-  })
   const seg = (k: typeof mode, label: string, tid: string) => (
     <button type="button" className={'upconf-seg' + (mode === k ? ' on-pick' : '')} data-testid={tid} aria-pressed={mode === k}
       onClick={() => setMode(k)}>{label}</button>
   )
-  /* the sheet takes the keyboard when it opens (W12 — ui/sheetfocus.ts), on its first answer (K7) */
+  /* the sheet takes the keyboard when it opens, on its first answer (K7), and Escape cancels it alone (ui/sheetfocus.ts) */
   const boxRef = useRef<HTMLDivElement>(null)
-  useSheetFocus(boxRef, true, box => box.querySelector<HTMLElement>('.oilconf-answers .upconf-seg'))
+  useSheet(boxRef, true, onCancel, box => box.querySelector<HTMLElement>('.oilconf-answers .upconf-seg'))
   /* "ONLY SOME DAYS…" BRINGS ITS CALENDAR INTO VIEW (the code read of 17 Oct 26, F1). The card is at most 80% of the
      screen's height with its foot pinned (14-input-editors.css); on a phone held on its side the one calendar opened
      below that foot, only its title in sight, its dates to be scrolled to. Where the calendar runs under the foot, the

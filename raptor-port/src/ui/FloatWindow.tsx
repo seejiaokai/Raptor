@@ -16,7 +16,7 @@
      · `role="dialog"` with `aria-modal="false"` — it does NOT take the page away: no veil is drawn, nothing outside it
        is made inert, and Tab is not held inside it;
      · focus is moved INTO the window when it opens and back to whatever opened it when it closes;
-     · a press anywhere on a window brings it to the front (two bounded layers, as the two older windows have);
+     · a press anywhere on a window brings it to the front, over everything else that is up (ui/layers.ts draws the order);
      · Escape closes the FRONT window: it stands in the app's one Escape list (ui/sheetfocus.ts). A box he has TYPED in is asked
        first (a cell being edited puts its text back on Escape, and the window stays); an untouched one owns no Escape.
    WHERE HE PUT IT IS KEPT per window id for the life of the page (never stored — the changes window's own rule), and
@@ -64,9 +64,9 @@
    below stands aside while it stands (`defaultPrevented`). A window with no `asks` — the Input window, which keeps its own
    question (his D1622, D3413 141 A), and the windows that only show things — closes as before. */
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { frontWin, holdPageScroll, phoneLayout, useFloatWin } from './floatwin'
-import { forward, gone, winBox, setWinBox, takeBeside } from './winorder'
-import { escCloses, layerOf, subscribeEscOrder } from './sheetfocus'
+import { holdPageScroll, phoneLayout, useFloatWin, useIsFront } from './floatwin'
+import { forward, winBox, setWinBox, takeBeside } from './winorder'
+import { escCloses, nextTurn } from './sheetfocus'
 import { putBack, refit } from './kbscroll'
 import { useVersion } from './useStore'
 import { notify } from '../state/store'
@@ -199,6 +199,7 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
     : { onPointerDown: onBarDown, onPointerMove: onBarMove, onPointerUp: onBarUp, onPointerCancel: onBarUp }
 
   /* OPENED LAST, IN FRONT — and the keyboard goes into it; closed, the keyboard goes back to what opened it */
+  const [turn] = useState(nextTurn)
   /* today's onClose for the Escape listener below — written after each commit, never during a render React may throw
      away (its one reader is that listener, run on a key press) */
   const closeRef = useRef(onClose)
@@ -223,20 +224,17 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
     /* a bystander never joins the windows' order (it stands behind the app's own windows — the re-walk of chat 165,
        W19 (c2): in front of the order yet answering Escape only with the keys in it, it left ALL AVAIL deaf); opened by
        itself (`quietOpen`) it does not take the keys either */
-    if (!bystander && forward(id)) notify()
-    /* Escape is the one list's (ui/sheetfocus.ts): it joins as the newest, and comes forward with every press (raiseWin). A window with
-       `asks` asks first, the card hanging from its own ✕ — at the ✕ pressed his D1626; at Escape, a key that presses no control,
-       the ✕ is not in his words: READING D1628. Timing never joins: it answers only with the keys inside it. */
+    /* its turn, its layer and its front mark are the one list's (ui/sheetfocus.ts): it joins at the place it was first drawn, and comes
+       forward with every press. A window with `asks` asks first, the card hanging from its own ✕ — at the ✕ pressed his D1626; at
+       Escape, a key that presses no control, the ✕ is not in his words: READING D1628. */
     const off = bystander ? null : escCloses(() => el.current, () => { if (asksRef.current) leave(xBtn.current); else closeRef.current() }, null,
-      { id, late: true, waits: () => frontWin() !== id })
+      { id, win: true, at: turn })
     if (!quietOpen && n && !n.contains(document.activeElement)) n.focus({ preventScroll: true })
     /* a passing note already on screen moves clear of the buttons this window has just put at the foot of a phone's
        screen (D731 (1) — ui/toast.ts placeToast) */
     placeToast()
     return () => {
       off?.()
-      /* the one left comes forward - and is repainted, so it wears the mark */
-      if (gone(id)) notify()
       const at = document.activeElement
       if (opener && opener.isConnected && typeof opener.focus === 'function' && (!at || at === document.body || (n && n.contains(at)))) {
         opener.focus({ preventScroll: true })
@@ -261,14 +259,13 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the window's own element, for its life
   }, [])
 
-  /* the layer the eye sees it on, where it stands over a window that blocks the page, or under one (ui/sheetfocus.ts layerOf) */
-  const layer = useSyncExternalStore(subscribeEscOrder, () => layerOf(id))
+  /* the front mark, repainted when the order changes: another window opened, closed or pressed */
+  const front = useIsFront(id)
 
   return (
     <div
-      className={'floatwin' + (className ? ' ' + className : '') + (rests ? ' rests' : '') + (sheet && tall ? ' is-tall' : '') + (frontWin() === id ? ' front' : '')}
+      className={'floatwin' + (className ? ' ' + className : '') + (rests ? ' rests' : '') + (sheet && tall ? ' is-tall' : '') + (front ? ' front' : '')}
       ref={el}
-      style={layer ? { zIndex: layer } : undefined}
       data-bystander={bystander ? '' : undefined}
       /* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the app's own stacking order, with its own backdrop, focus and Escape rules; these windows leave the page behind them working (D641, aria-modal false), stand one over another in the order they were pressed, and close on Escape front-first through this module's own order — layered on purpose */
       role="dialog"

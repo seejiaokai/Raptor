@@ -17,8 +17,9 @@
   background:var(--panel);border:1px solid var(--edge-2);border-radius:10px;
   box-shadow:0 18px 44px rgba(0,0,0,.62);display:flex;flex-direction:column;overflow:hidden;resize:both}
 .chgwin[hidden]{display:none}
-/* WHICH WINDOW IS IN FRONT (Astra DP-10): the one pressed last — 411 in front, 410 behind; both stay under the bubble
-   (430), the input calendar (420), a drawer (440) and a modal (470) */
+/* WHICH WINDOW IS IN FRONT (Astra DP-10): the one pressed last — 411 in front, 410 behind, and one higher for each more that is
+   up (the app's one list writes it — ui/layers.ts), under the phone's slim bar (437), the note with a button (438), the bubble (439),
+   a drawer (440) and a modal (470) */
 .availwin.front,.chgwin.front{z-index:411}
 .chgwin .win-bar{display:flex;align-items:center;gap:7px;padding:8px;cursor:grab;
   background:var(--raised);border-bottom:1px solid var(--edge);touch-action:none;flex:0 0 auto}
@@ -91,8 +92,9 @@
   .chgwin.bar{height:auto;min-height:0;flex-direction:row;align-items:center;gap:8px;padding:6px 8px}
   /* HIDDEN TO THE BAR, it sits one layer above both floating windows ([HIST-PHONE-HIDE], Astra's plan read 07): on a phone
      the ALL AVAIL window takes the same bottom panel, and opened after Hide it covered the bar and its Show and ✕.
-     Still under the bubble (430), a drawer (440) and a modal (470) */
-  .chgwin.bar,.chgwin.bar.front{z-index:412}
+     Clear of the layers the one list gives the windows (411 and up — ui/layers.ts), however many are up; still under the
+     bubble (439), a drawer (440) and a modal (470) */
+  .chgwin.bar,.chgwin.bar.front{z-index:437}
 }
 .chgwin.bar .cw-barbtn{flex:1;display:flex;align-items:center;min-width:0;text-align:left;font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:none;border:0;padding:6px 4px;cursor:pointer}
 /* its own space before the "·": a flex item drops the leading space of its words, and the bar read "History on· 0 changes"

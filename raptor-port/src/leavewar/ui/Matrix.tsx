@@ -1,4 +1,4 @@
-import { lwPopCloses } from './lwescape'
+import { lwEscCloses } from './lwescape'
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefCallback, type TouchEvent } from 'react'
 import { dayLabel, shortDate, shortSpan } from './dates'
 import { isCommitCode, isLeaveCode, isSickCode, touchesAM, touchesPM, winsOf, type Contrib, type DayView } from '../engine/dayview'
@@ -2003,7 +2003,7 @@ export function Matrix() {
       if (t.closest(`[data-testid="${evPeek.tid}"]`)) return   // its own cell: the click that follows toggles it
       setEvPeek(null)
     }
-    const offEsc = lwPopCloses(() => document.querySelector<HTMLElement>('.evpeek'), dropEvPeek)
+    const offEsc = lwEscCloses(() => document.querySelector<HTMLElement>('.evpeek'), dropEvPeek)
     window.addEventListener('scroll', close, true)
     window.addEventListener('resize', close)
     document.addEventListener('pointerdown', onDown, true)
@@ -2031,7 +2031,7 @@ export function Matrix() {
       const t = e.target as HTMLElement | null
       if (t && !t.closest('.qualpop') && !t.closest('.lw-chip')) setQualPop(null)
     }
-    const offEsc = lwPopCloses(() => document.querySelector<HTMLElement>('.qualpop'), close)
+    const offEsc = lwEscCloses(() => document.querySelector<HTMLElement>('.qualpop'), close)
     window.addEventListener('scroll', close, true)
     window.addEventListener('resize', close)
     document.addEventListener('pointerdown', onDown, true)

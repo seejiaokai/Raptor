@@ -3,9 +3,9 @@
    window of the job "should be able to drag around and the background still works"). The chrome of the two older
    movable windows (.availwin, .chgwin — the same bar, grip, title and ✕), for windows that size themselves to what
    they hold. NO veil is drawn behind one: a veil says "this is blocked", and the page behind is not.
-   Layers: 410, and 411 for the one pressed last — the same two bounded layers the older windows keep, under the
-   input calendar (420), the bubble (430), a drawer (440) and a modal (470), so a question that must be answered
-   still sits over its window.
+   Layers: 410, and 411 for the one pressed last; with more things up the app's one list gives each a layer over the one it opened over
+   (ui/layers.ts), under the phone's slim Changes bar (437), a note with a button (438), the bubble (439), a drawer (440) and a modal (470),
+   so a question that must be answered still sits over its window.
    ============================================================================================================ */
 .floatwin{position:fixed;z-index:410;right:16px;top:96px;width:min(440px,calc(100vw - 32px));
   max-width:calc(100vw - 32px);max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);

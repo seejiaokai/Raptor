@@ -23,7 +23,11 @@ import { HOOKS } from '../engine/hooks'
 import { AVAILWIN, setAvailWin, setBellList, BELLLIST, DRAWER, setDrawer, OILLIST, setOilList } from './pops'
 import { frontWin } from './floatwin'
 import { openScheduler } from './board'
-import { forward, _resetFloatWins } from './winorder'
+import { _resetFloatWins } from './winorder'
+import { escCloses } from './sheetfocus'
+
+/* a movable window of another kind, standing: a name nothing draws is no window (22 Dec 26) */
+const stand = (id: string) => { const el = document.createElement('div'); document.body.append(el); escCloses(() => el, () => el.remove(), null, { id, win: true }); return el }
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -354,7 +358,7 @@ describe('the reads, D: opened again from another count, the keys go back to tha
 
 describe('the reads, E: closed by its ✕, a window gives "in front" back', () => {
   it('ALL AVAIL opened over a window of the input kind, closed by ✕: that window is in front again', async () => {
-    await act(async () => { forward('inputedit') })
+    await act(async () => { stand('inputedit') })
     await click(weekChip())
     expect(frontWin()).toBe('avail')
     await click($('.availwin .win-x'))
@@ -363,7 +367,7 @@ describe('the reads, E: closed by its ✕, a window gives "in front" back', () =
   })
 
   it('the changes window closed by ✕: the same', async () => {
-    await act(async () => { forward('inputedit') })
+    await act(async () => { stand('inputedit') })
     await act(async () => { openScheduler(TUE); notify() })
     await click($('#sbHist'))
     expect(frontWin()).toBe('chg')

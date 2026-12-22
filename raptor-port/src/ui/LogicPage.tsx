@@ -18,6 +18,7 @@ import { openWinFor } from '../state/cutoff'
 import { esc } from '../state/view'
 import { notify } from '../state/store'
 import { useVersion } from './useStore'
+import { useStands } from './sheetfocus'
 import { lgSettings, lgChecks, lgChkName, lgKinds, LG_TIER, type LgSet, type LgChk } from './logic-html'
 import { setInpSet, setSansSet } from './pops'
 import { missionTracking, setMissionTracking } from '../engine/insights-config'
@@ -231,12 +232,11 @@ export function LogicPage() {
   useEffect(() => {
     if (!menu) return
     const onDown = (e: PointerEvent) => { const t = e.target as Node; if (!menuRef.current?.contains(t) && !fBtnRef.current?.contains(t)) setMenu(false) }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setMenu(false); fBtnRef.current?.focus() } }
     document.addEventListener('pointerdown', onDown, true)
-    document.addEventListener('keydown', onKey, true)
     ;(menuRef.current?.querySelector('[aria-checked="true"]') as HTMLElement | null)?.focus()
-    return () => { document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('keydown', onKey, true) }
+    return () => document.removeEventListener('pointerdown', onDown, true)
   }, [menu])
+  useStands(menuRef, menu, () => { setMenu(false); fBtnRef.current?.focus() })
   const menuKeys = (e: React.KeyboardEvent) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
     e.preventDefault()

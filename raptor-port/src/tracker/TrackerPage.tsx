@@ -75,9 +75,8 @@ const TrkAskOnly = memo(function TrkAskOnly({ active }: { active: boolean }) {
     el.querySelector('.trk-host')?.removeAttribute('inert')
     /* the keys into the question, on its safe answer (Stay), so it is answered without a mouse (the design guide §2) */
     document.getElementById('dlgCancel')?.focus()
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && core.dlg) { e.preventDefault(); core.dlgClose(false) } }
-    document.addEventListener('keydown', esc)
-    return () => { el.classList.remove('trk-askonly'); document.removeEventListener('keydown', esc) }
+    /* (Escape answers it Stay in its turn, as every window of the Tracker's: components/useTrkWindow.js) */
+    return () => el.classList.remove('trk-askonly')
   }, [up])
   /* …AND ON THE TRACKER'S OWN TAB THE QUESTION TAKES THE KEYS TOO (the night of 24 Nov 26, the re-walk's A1 —
      tracker/msq-trk-ask-keys.test.tsx). The pick's and the Logout's question is raised from the top bar, outside the
@@ -88,18 +87,10 @@ const TrkAskOnly = memo(function TrkAskOnly({ active }: { active: boolean }) {
   const here = active && core.switchAsking && !!core.dlg
   useLayoutEffect(() => {
     if (!here) return
-    /* …AND IT STANDS ABOVE EVERY FLOATING WINDOW (KR's FULL check, 6 Dec 26 — the walk's W53, GPT-6 Astra's P2): a window
-       left open across a page change (the Calendar, D1623) floats at 410/411, over the Tracker's own ladder (100/101), and
-       since his D2825 an open Calendar no longer refuses the pick, so the question met it — drawn under it, its three
-       answers covered, a click on Stay landing on the Calendar. `trk-askup` lifts the question's shade and box above them
-       (tracker.css), as the question asked from another page already is (.trk-askonly, 700); the Tracker itself stays
-       where it is. */
-    const page = document.getElementById(PAGE_ID)
-    page?.classList.add('trk-askup')
+    /* (it stands above every floating window left open across the tab: the app's one list draws it so — ui/layers.ts) */
     const was = document.activeElement as HTMLElement | null
     document.getElementById('dlgCancel')?.focus()
     return () => {
-      page?.classList.remove('trk-askup')
       keysBack(() => (was && was !== document.body ? was : null), document.getElementById('dlgModal'))
     }
   }, [here])

@@ -30,6 +30,7 @@ import { oilWaitDrawn } from './windrawn'
 import { OilConfirm } from './OilConfirm'
 import { WAIT_WORDS, answerOilWait, leaveOilWait, oilBarAgain, oilBarOk } from './oilwait'
 import { useVersion } from './useStore'
+import { escToTop, useStands } from './sheetfocus'
 import { fixedOrigin } from './kbscroll'
 import { SplitWords } from './SaveStatus'
 
@@ -90,11 +91,12 @@ function Bar({ top }: { top?: boolean }) {
      the keyboard back on the puck, "Answer OIL" over a hundred Tab presses away, and Escape did nothing to it. When it
      appears the keyboard goes to "Answer OIL" — after the question's own sheet has handed the keys back
      (ui/sheetfocus.ts; an unmounting sheet's hand-back runs before this) — and Escape, pressed while the keyboard is on
-     the bar, closes it as OK does. Heard on the bar itself, never on the page: with the keyboard anywhere else Escape
-     belongs to whatever it is on — a window, a text box, the schedule's own Escape — and is not taken from it.
+     the bar, closes it as OK does. In the app's one list it answers only while the keyboard is on it, as new as the moment it
+     came: with the keyboard anywhere else Escape belongs to whatever is newest — and is not taken from it.
      A REPEAT of the Escape that closed the question is not a press on the bar (the fresh read of 14 Oct 26, R2): the
      keyboard is put here in the same turn the question closes, so a key held a moment too long sent its repeats to
      the bar and took the question and the bar away together — nothing left saying the change was not made. */
+  useStands(el, true, oilBarOk, { id: 'oilbar', inPlace: true, shown: () => !!el.current?.contains(document.activeElement) })
   useEffect(() => { answer.current?.focus({ preventScroll: true }) }, [])
   const text = b ? b.text : ''
   useLayoutEffect(() => {
@@ -119,7 +121,7 @@ function Bar({ top }: { top?: boolean }) {
   if (!b) return null
   return (
     <div className={'oilband' + (top ? ' is-top' : '')} role="status" data-testid="oilbar" ref={el}
-      onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); if (!e.repeat) oilBarOk() } }}>
+      onFocus={() => escToTop('oilbar')}>
       {/* the strip, as the "Not saved" band (D1655 — "the OIL bar restyled alike"): the sign, what did not happen in bold,
           why quieter; the words unchanged, the dash kept for a screen reader */}
       <span className="oil-msg" data-testid="oilbar-text">{(([lead, ...rest]) => rest.length ? <SplitWords lead={lead} rest={rest.join(' — ')} /> : lead)(b.text.split(' — '))}</span>

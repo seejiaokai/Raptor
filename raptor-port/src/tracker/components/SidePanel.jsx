@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { CopyGlyph, PenGlyph, ReorderGlyph, XGlyph } from './Glyphs.jsx';
 import * as core from '../app/core.js';
+import { useTrkWindow } from './useTrkWindow.js';
 import { DateBox } from './DateBox.jsx';
 
 /* The calendar that the lull pop-up shows. It used to live in the side panel
@@ -35,6 +36,7 @@ function lullCells(calView, pick, spans) {
 }
 
 function LullCalendar() {
+  useTrkWindow('lullCal');
   const pick = core.lullPick;
   const s = pick.student;
   const calView = core.calView;
@@ -78,6 +80,7 @@ function LullCalendar() {
 
 /* Copy one student's periods onto others. */
 function LullCopy() {
+  useTrkWindow('lullCopy');
   const c = core.lullCopy;
   const others = core.roster.filter(r => r.id !== c.from);
   const picked = new Set(c.picked);
@@ -186,6 +189,7 @@ function FailChip({ s, id, i, date }) {
    an earlier failure can be corrected. z 70, like the lull calendar: over the
    panel and the grading pop-up, under a confirm. */
 function FailLog() {
+  useTrkWindow('failLog');
   const s = core.failLog;
   const list = core.roster.some(r => r.id === s) ? core.failList(s) : [];
   return (
@@ -246,8 +250,9 @@ function DownDays({ s }) {
    header, total pill and ✕ — one row per medical input the number counts: its kind, its dates, the days it gave, and a
    line under it where it was cut by an upchit (only where the input keeps the end it was filed with, D999) or is still
    running. It only shows; the Inputs page changes an input. The keyboard is put on its ✕ when it opens and goes back to
-   the number when it closes, however it closes (Escape — core.handleEscapeKey; a tap outside; ✕). */
+   the number when it closes, however it closes (Escape — useTrkWindow.js; a tap outside; ✕). */
 function DownLog() {
+  useTrkWindow('downLog');
   const s = core.downLog;
   const dd = core.downDaysOf(s);
   const closeRef = useRef(null);

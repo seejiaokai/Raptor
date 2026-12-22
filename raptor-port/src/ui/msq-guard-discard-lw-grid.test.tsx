@@ -21,6 +21,7 @@ import { setCell, recordsAt, setRole, getState } from '../leavewar/state/store'
 import { ReqPanel } from '../leavewar/ui/ReqPanel'
 import { SelectSheet } from '../leavewar/ui/SelectSheet'
 import { withThird } from '../test-support/msq-world'
+import { escCloses } from './sheetfocus'
 import { notify as raptorNotify } from '../state/store'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -394,6 +395,7 @@ describe('G1-6a (1) — Escape over a door\'s card (reader finding)', () => {
     const askcard = document.createElement('div')
     askcard.className = 'askcard'
     document.body.appendChild(askcard)
+    escCloses(() => askcard, () => {})   // as every card of the app stands: in the one list
     try {
       fireEvent.keyDown(document.body, { key: 'Escape' })
       expect(cancels, 'the move kept under the card').toBe(0)

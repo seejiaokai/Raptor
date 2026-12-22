@@ -21,7 +21,7 @@ import { notify } from '../state/store'
 import { DOCVIEW, setDocView, setInpEdit } from './pops'
 import { useVersion } from './useStore'
 import { clickedOutside } from './outside'
-import { useSheetFocus } from './sheetfocus'
+import { useSheet } from './sheetfocus'
 import { useBarFree } from './barfree'
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function -- one window for a document and the entries beside it (turn, upchit, close), whose state and effects run in one order; split, that order would move
@@ -114,13 +114,6 @@ export function DocViewer() {
     setUrl(u)
     return () => URL.revokeObjectURL(u)
   }, [doc])
-  useEffect(() => {
-    if (!r) return
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); close() } }
-    document.addEventListener('keydown', esc, true)
-    return () => document.removeEventListener('keydown', esc, true)
-  }, [r])
-
   const close = () => { setDocView(null); notify() }
   /* the input an undo took away: the viewer goes with it, never showing a record that no longer stands */
   useEffect(() => { if (gone) { setDocView(null); notify() } }, [gone])
@@ -129,9 +122,9 @@ export function DocViewer() {
      change closes it (pops.ts DOCVIEW_NAV). */
   const popRef = useRef<HTMLDivElement>(null)
   useBarFree(popRef, !!r, close)
-  /* it takes and keeps the keyboard while it is up ([WINDOWS-KEEP-KEYS] — ui/sheetfocus.ts); its own Escape is above */
+  /* it takes and keeps the keyboard while it is up ([WINDOWS-KEEP-KEYS] — ui/sheetfocus.ts), and Escape closes it in its turn */
   const boxRef = useRef<HTMLDivElement>(null)
-  useSheetFocus(boxRef, !!r)
+  useSheet(boxRef, r ? v : false, close)   // (`v`, a new one at each opening: opened again while it is up, it is the newest again)
   /* a medical entry is ONE person's (D655 reading 4): its person is the first of its people — engine/inputs.ts leadOf,
      which answers for a record stored before the one-rule build (one `person`) and one after it alike */
   const pid = r ? leadOf(r) : undefined

@@ -32,16 +32,4 @@
    " ·" held to the name before it */
 .askcard-sub .dn{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 .askcard-sub .dn-sep{white-space:nowrap}
-/* A CARD HUNG INSIDE A MENU stands above that menu's layer, so the menu never covers it (the G1-2 brief's Fable check F1;
-   G1-0's drawing): the top bar's squadron menu is 490 (02-shell.css .sqm-panel), its dimmed page 489 */
-.sqm-wrap > .askcard{z-index:491}
-/* …and the ☰ menu's panel (G1-3 — Logout's card, round two's drawing 02, the phone): the menu is 440 (08-windows-tools.css
-   .drawer), a stacking layer of its own, so a card drawn inside its panel stands above everything the menu covers and above
-   the panel's own rows */
-#drawer .drawer-panel > .askcard{z-index:441}
-/* …and the bell's list (G1-2b — card 154's 04a; the G1-2b brief's Fable check F5): the list is 500 (02-shell.css .bell-list), so a card drawn
-   inside it under a line stands above it and above its lines */
-.bell-list > .askcard{z-index:501}
-/* …and the ☰ menu's squadron list (G1-2b — card 154's 01; the Fable check F6): inside the menu's own layer (440), above the
-   menu's head and its page names */
-.drawer-sqn > .askcard{z-index:441}
+/* A CARD HUNG INSIDE A MENU stands above that menu: the app's one list writes its layer there (ui/layers.ts) */

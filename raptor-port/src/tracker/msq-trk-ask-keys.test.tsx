@@ -26,6 +26,8 @@ import { setPage } from '../state/view'
 import { pickSquadron } from '../state/pick'
 import { UNIT } from '../engine/unitview'
 import { SqnMark } from '../ui/topbits'
+import { escCloses } from '../ui/sheetfocus'
+import { standsAt } from '../ui/layers'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 const C: any = core
@@ -112,28 +114,26 @@ describe('the Tracker\'s question after a pick made by the keys (A1)', () => {
      (the Calendar, D1623) sat over the Tracker's own tab, and the question a pick raised there was drawn UNDER it — its
      shade and box at 100/101 inside the Tracker, the floating windows at 410/411 — so Stay, Discard and Save were covered
      and a click on Stay reached the Calendar. Since his D2825 an open Calendar no longer refuses the pick, so the question
-     now meets it. While the question stands on the Tracker's own tab the page wears `trk-askup`, and the stylesheet lifts
-     the question's shade and box above every floating window, as the asked-from-another-page form (`trk-askonly`, 700)
-     already is. The layer itself is proved in the browser (the re-walk of W53, elementFromPoint at each button). */
-  it('FX2: on the Tracker\'s own tab the question is lifted above the floating windows while it stands, and let down once answered', async () => {
+     now meets it. The question stands in the app's one list (ui/sheetfocus.ts), which draws it and its shade over whatever was up before it
+     (ui/layers.ts) — until 23 Dec 26 a class of its own and a fixed layer did. The layer itself is proved in the browser (the re-walk of W53,
+     elementFromPoint at each button). */
+  it('FX2: on the Tracker\'s own tab the question is drawn above a floating window left open, its shade with it, and Escape is its first', async () => {
     await show(true)
     act(() => { setPage('tracker'); notify() })
     await chartEdit('FX2-ON-TAB')
-    await pick149ByKeys()
-    expect($('#page-tracker')?.classList.contains('trk-askup'), 'lifted while the question stands').toBe(true)
-    await act(async () => { C.dlgClose(false); await tick(); await tick(); await settle() })
-    expect($('#page-tracker')?.classList.contains('trk-askup'), 'let down once answered').toBe(false)
-    const fs = await import('node:fs')
-    /* (read from the project folder: under jsdom this file's own address is not a file path) */
-    const css = fs.readFileSync(`${process.cwd()}/src/tracker/tracker.css`, 'utf8')
-    const flt = fs.readFileSync(`${process.cwd()}/src/ui/scheduler/22-float-windows.css`, 'utf8')
-    const zOf = (re: RegExp, s: string) => Math.max(...[...s.matchAll(re)].map(m => +m[1]))
-    const floatTop = zOf(/z-index:\s*(\d+)/g, flt)
-    const shade = +(css.match(/#page-tracker\.trk-askup #dlgOverlay\{z-index:(\d+) !important\}/)?.[1] ?? 0)
-    const box = +(css.match(/#page-tracker\.trk-askup #dlgModal\{z-index:(\d+) !important\}/)?.[1] ?? 0)
-    expect(floatTop, 'the premise: the floating windows\' top layer read').toBeGreaterThanOrEqual(411)
-    expect(shade, 'the shade above every floating window').toBeGreaterThan(floatTop)
-    expect(box, 'the box above its shade').toBeGreaterThan(shade)
+    const cal = document.createElement('div'); cal.className = 'floatwin'; document.body.appendChild(cal)
+    let shut = 0
+    const off = escCloses(() => cal, () => { shut++ }, null, { id: 'days', win: true })
+    try {
+      await pick149ByKeys()
+      const z = (n: Element | null) => Number((n as HTMLElement).style.zIndex)
+      const box = $('#dlgModal')!, shade = box.previousElementSibling
+      expect(shade?.id, 'the premise: its shade').toBe('dlgOverlay')
+      expect(z(box), 'the question above the window').toBeGreaterThan(standsAt(cal)!)
+      expect(z(shade), 'its shade too').toBeGreaterThan(standsAt(cal)!)
+      await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }); await tick(); await tick(); await settle() })
+      expect([C.dlg, shut, UNIT], 'Escape answered it Stay, the window untouched').toEqual([null, 0, 'u142'])
+    } finally { off(); cal.remove() }
   })
 
   it('(control) asked over another page: the keys go into the question, on Stay, as before', async () => {

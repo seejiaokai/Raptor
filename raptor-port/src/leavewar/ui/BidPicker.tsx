@@ -1324,8 +1324,7 @@ export function BidPicker({
           </div>
           {delArmed && (
             <AskCard at={poBtn.current} onCancel={() => setDelArmed(false)} testid="po-delete-ask" label={`Delete ${callsign}?`} question={`Delete ${callsign}?`}
-              sub={outcomeLine('delete', poDate, !!hasAccount)}
-              onEscape={() => setDelArmed(false)}>
+              sub={outcomeLine('delete', poDate, !!hasAccount)}>
               {/* the Leave War's Delete look, a dashed grey edge, never red (his D2732 Q4, D332) — on the Leave War's
                   cards only (bidpicker.css .po-del); the app-wide reddish .abtn.danger is left as it is elsewhere */}
               <button type="button" className="abtn po-del" data-testid="po-delete-go"
@@ -1705,8 +1704,7 @@ export function PostOutSheet({
           at={document.querySelector<HTMLElement>(askDate !== null ? '[data-testid="postout-date"]' : '[data-testid="postout-delete"]')}
           label={askDate !== null ? `Delete ${callsign} now?` : `Delete ${callsign}?`}
           question={askDate !== null ? `Delete ${callsign} now?` : `Delete ${callsign}?`}
-          sub={outcomeLine('delete', shownFrom, !!hasAccount)}
-          onEscape={() => { setDelArm(false); setAskDate(null) }}>
+          sub={outcomeLine('delete', shownFrom, !!hasAccount)}>
           {/* both questions — "Delete Cinch?" and the date's "Delete Cinch now?" — wear the Leave War's dashed grey Delete
               (his D2732 Q4, D332; "now?" too by his D2744, 26 Nov 26); Cancel stays the blue main button */}
           <button type="button" className="abtn po-del" data-testid="postout-delete-go"

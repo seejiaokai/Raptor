@@ -962,7 +962,7 @@ export function wireMove(
   }
   /* ESCAPE ENDS THE MOVE IN ITS TURN (lwescape.ts; row 13): a window opened over the grid since answers first, and a standing
      "Discard what you typed?" is the card's (its Keep editing, the move kept - G1-6a) */
-  const offEsc = lwEscCloses(() => wrap, () => opts.onCancel())
+  const offEsc = lwEscCloses(() => wrap, () => opts.onCancel(), null, { inPlace: true })
   // Right-click cancels the move on a desktop (owner, 27 Aug 26 — "if I want to
   // cancel, I can just right click to deselect what I selected"): swallow the
   // browser context menu and drop the block, the mouse equivalent of Escape.

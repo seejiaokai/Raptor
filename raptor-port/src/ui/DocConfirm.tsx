@@ -9,9 +9,9 @@
      available yet. The save resumes with the document treated as resolved.
    Mirrors OilConfirm's shape (scrim click + its own Escape = cancel = Upload),
    so the two save-time asks read and behave the same. */
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { clickedSurround } from './outside'
-import { useSheetFocus } from './sheetfocus'
+import { useSheet } from './sheetfocus'
 import { useNoTextUndoBehind } from './AskCard'
 
 export function DocConfirm({ who, typeLabel, leave = false, onUpload, onNoDoc }: {
@@ -26,16 +26,9 @@ export function DocConfirm({ who, typeLabel, leave = false, onUpload, onNoDoc }:
 }) {
   /* the text-undo keys held while it stands, wherever it opens (G1-fix5 item 8, as OilConfirm.tsx says); no box to type in */
   useNoTextUndoBehind(true)
-  /* its own Escape = the safe choice (Upload = keep filling), the OilConfirm
-     idiom — cancel THIS sheet only, don't let it bubble to close the editor */
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onUpload() } }
-    document.addEventListener('keydown', esc, true)
-    return () => document.removeEventListener('keydown', esc, true)
-  })
-  /* the sheet takes the keyboard when it opens (W12 — ui/sheetfocus.ts) */
+  /* the sheet takes the keyboard when it opens, and Escape is the safe choice, Upload = keep filling (ui/sheetfocus.ts) */
   const boxRef = useRef<HTMLDivElement>(null)
-  useSheetFocus(boxRef)
+  useSheet(boxRef, true, onUpload)
   return (
     /* role="presentation": the shade is nothing a screen reader should name; the sheet's own buttons take the keys */
     <div className="airpop upconf-pop docconf-pop" data-testid="docconf" role="presentation"

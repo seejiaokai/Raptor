@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as core from '../app/core.js';
 import { fixedOrigin } from '../../ui/kbscroll';
+import { useStands } from '../../ui/sheetfocus';
 import { KINDS, GRADES } from './legendSamples.js';
 
 /* THE TRACKER'S LEGEND (owner D1007, D1018 — 18 Oct 26, approved "as recommended" on the pictures
@@ -77,22 +78,8 @@ export default function Legend() {
     if (btn.current) btn.current.focus({ preventScroll: true });
   };
   useEffect(() => { if (open && body.current) body.current.focus({ preventScroll: true }); }, [open]);
-  /* Escape closes it — and only it: caught on the way down and stopped, so the Tracker's own Escape (the marking
-     pop-up, the search, Edit chart layout) never fires behind a legend it cannot see. The page is kept mounted while
-     another tab is up (Shell.tsx), so a legend left open there must not take Escape from that page (the Leave War's
-     Legend has the same guard). */
-  useEffect(() => {
-    if (!open) return;
-    const esc = e => {
-      if (e.key !== 'Escape') return;
-      const pg = document.getElementById('page-tracker');
-      if (pg && !pg.classList.contains('on')) return;
-      e.stopPropagation(); e.preventDefault();
-      close();
-    };
-    document.addEventListener('keydown', esc, true);
-    return () => document.removeEventListener('keydown', esc, true);
-  }, [open]);
+  /* Escape closes it, in its turn (ui/sheetfocus.ts) */
+  useStands(body, open, close);
   /* Tab stays inside (§2): the list is the pop-out's only stop. */
   const trap = e => { if (e.key === 'Tab') { e.preventDefault(); if (body.current) body.current.focus({ preventScroll: true }); } };
   return (

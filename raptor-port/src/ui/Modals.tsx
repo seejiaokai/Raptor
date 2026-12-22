@@ -16,7 +16,7 @@ import { dayInfoHTML, issuedFaceVer, withChipWorld, airFaceVer } from './html'
 import { DAYPOP, setDayPop, INSIGHTS, setInsights, INSIGHTS_ALL, setInsightsAll, AIRKEY, AIRRID, AIRVER, airWaves, setAirKey, reKeyAir } from './pops'
 import { useVersion } from './useStore'
 import { clickedOutside } from './outside'
-import { useSheetFocus, useEscClose, useEscWindow } from './sheetfocus'
+import { useSheet, useEscWindow } from './sheetfocus'
 import { insightsDrawn } from './windrawn'
 import { useBarFree } from './barfree'
 import { insightsHTML } from './insights-html'
@@ -273,7 +273,7 @@ export function AirPop() {
   }
   useBarFree(popRef, open, closeAir)
   /* ESCAPE CLOSES IT, AND ONLY IT ([VEILED-WINDOWS-BAR], 3 Nov 26 — ui/sheetfocus.ts useEscWindow): it holds no keys, so
-     Escape used to do nothing with it up — over the Scheduler Board the board waits for it (boardescape.ts overBoard). A
+     Escape used to do nothing with it up — over the Scheduler Board it is the newer, so the board stays (boardescape.ts overBoard). A
      line being typed is saved first by its own blur (airEdit), as a press on ✕ saves it; the keys go back to the Traffic
      button that opened it. */
   useEscWindow(popRef, open, closeAir)
@@ -306,8 +306,7 @@ export function InsightsModal() {
   /* it takes and keeps the keyboard while it is up and Escape closes it ([WINDOWS-KEEP-KEYS] — ui/sheetfocus.ts): Tab
      used to walk on into the schedule behind it; the keyboard goes back to the button that opened it */
   const boxRef = useRef<HTMLDivElement>(null)
-  useSheetFocus(boxRef, !!INSIGHTS)
-  useEscClose(boxRef, !!INSIGHTS, () => { setInsights(false); notify() })
+  useSheet(boxRef, !!INSIGHTS, () => { setInsights(false); notify() })
   if (!insightsDrawn()) return <div className="modal" id="insightModal" hidden />   // INSIGHTS — the one predicate the guard reads too (ui/windrawn.ts)
   const close = () => { setInsights(false); notify() }
   return (

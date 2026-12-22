@@ -23,7 +23,8 @@
      so on his iPhone it is measured in its letters too;
    - a past event (its last day before the app's today) greyed; a new one ringed in its own list and brought into view.
    It keeps nothing of the events: it re-reads the store on every paint (an Undo, a change on the grid). */
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { lwEscCloses } from './lwescape'
 import { EVENT_KIND_WORDS, eventLines, memberToday, type EventLine, type EventKind } from '../engine'
 import { deleteEvent, getState, saveEvent } from '../state/store'
 import { isLwOnScreen, subLwScreen } from '../state/screen'
@@ -183,13 +184,14 @@ export function EventsSheet({ onClose, onOpenEvent, onAdd, onPresets, fresh }: {
 
   const armedLine = armed ? lines.find(l => `${l.line}-${l.from}` === armed) : undefined
   const saidNow = armedLine ? `Delete ${armedLine.text}, ${whenSaid(armedLine.from, armedLine.to)}? Press again to delete.` : ''
-  /* Escape on the note closes the note only (the window's own Escape leaves it to the note), the keyboard back in the window */
-  const noteKey = (e: ReactKeyboardEvent) => {
-    if (e.key !== 'Escape') return
-    e.stopPropagation()
+  /* Escape closes the note first, then the window: it came last, and it stands in the app's one list (lwescape.ts). The keyboard goes
+     back in the window where the note had it */
+  const noteBox = useRef<HTMLDivElement | null>(null), noted = gone ? `n${gone.n}` : null   // each delete's note is a new one
+  useLayoutEffect(() => (noted ? lwEscCloses(() => noteBox.current, () => {
+    const had = !!noteBox.current?.contains(document.activeElement)
     setGone(null)
-    ;(document.querySelector('[data-testid="events-add"]') as HTMLElement | null)?.focus()
-  }
+    if (had) (document.querySelector('[data-testid="events-add"]') as HTMLElement | null)?.focus()
+  }) : undefined), [noted])
   const pressX = (key: string, l: EventLine) => {
     if (armed !== key) { setArmed(key); return }
     setArmed(null)
@@ -264,7 +266,7 @@ export function EventsSheet({ onClose, onOpenEvent, onAdd, onPresets, fresh }: {
         </div>
       </Sheet>
       {gone && (
-        <div key={gone.n} className="secdef-snack ev-undo sheet-part" role="status" data-testid="events-undo-note" onKeyDown={noteKey}>
+        <div key={gone.n} className="secdef-snack ev-undo sheet-part" role="status" data-testid="events-undo-note" ref={noteBox}>
           <span className="secdef-msg">{gone.name} deleted</span>
           <button ref={undoRef} type="button" className="secdef-btn yes" data-testid="events-undo" onClick={undo}>Undo</button>
         </div>

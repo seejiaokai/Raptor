@@ -21,7 +21,7 @@ import { versionFaceWarn } from '../engine/validate'
 import { isDraftVer, draftVerLabel } from '../engine/drafts'
 import { withDaySnap, withVersionFlags, refreshWaveReports, planBannerUse, pvBannerText, pvNoBreak } from './html'
 import { holdingPlace, swapKidsAround, kidsOfHTML, owesBeside, type PanelKids } from './dayswap'
-import { useSheetFocus, useEscClose, locate, pressedByKeys, menuItems, escCloses } from './sheetfocus'
+import { useSheet, locate, pressedByKeys, menuItems, escCloses } from './sheetfocus'
 import { cxDrawn, sortAllDrawn } from './windrawn'
 import { wireBoardEscape } from './boardescape'
 import { reconcileMissionRoleOffer } from './mission-role-offer'
@@ -916,8 +916,7 @@ export function CxDialog() {
      dialog closes (the walk of 24 Oct 26, D13: with the box focused first, the helper saw the keys already inside and
      left them on the page when the dialog went) */
   const cxBox = useRef<HTMLDivElement>(null)
-  useSheetFocus(cxBox, open, () => inRef.current)
-  useEscClose(cxBox, open, () => { setCxt(null); notify() })
+  useSheet(cxBox, open, () => { setCxt(null); notify() }, () => inRef.current)
   useEffect(() => { if (open && inRef.current) { inRef.current.value = (CXT.o.cxr || ''); inRef.current.focus() } }, [open])
   /* dropping edit mode when the dialog closes so it never reopens mid-edit */
   useEffect(() => { if (!open) { setEditing(false); setArmReset(false) } }, [open])
@@ -945,7 +944,7 @@ export function CxDialog() {
         <div className="cxbody">
           <label className="cxlead" htmlFor="cxReason">CX DUE</label>
           <input id="cxReason" ref={inRef} placeholder="" autoComplete="off" aria-label="Reason for cancellation"
-            onKeyDown={e => { if (e.key === 'Enter') cxCommit(true, (e.target as HTMLInputElement).value); if (e.key === 'Escape') close() }} />
+            onKeyDown={e => { if (e.key === 'Enter') cxCommit(true, (e.target as HTMLInputElement).value) }} />
           <div className="cxhint">Reads <b>CX DUE &lt;reason&gt;</b> on the line. Leave it blank for a plain CX.</div>
           {!editing
             ? <div className="cxquick" id="cxQuick">
@@ -1006,11 +1005,10 @@ export function SortAllDialog() {
   const d = open && di != null ? DAYS[di] : null
   const close = () => cancelSortAll()
   /* the dialog takes the keyboard when it opens and keeps it (RF2 — ui/sheetfocus.ts) — and Escape closes it, as Cancel, ✕
-     and a press outside do (owner D1646, 5 Nov 26 — [BOARD-KEYS-LEFT] (5); heard before the board's own Escape, which waits
-     for it — boardescape.ts) */
+     and a press outside do (owner D1646, 5 Nov 26 — [BOARD-KEYS-LEFT] (5); in the app's one list, so before the board, the
+     ground it stands on — boardescape.ts) */
   const sortBox = useRef<HTMLDivElement>(null)
-  useSheetFocus(sortBox, open)
-  useEscClose(sortBox, open, close)
+  useSheet(sortBox, open, close)
   return (
     /* the shade behind the box, as the cancel dialog's above (role="presentation") */
     <div className="airpop" id="sortAllPop" role="presentation" hidden={!open}

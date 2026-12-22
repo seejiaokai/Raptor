@@ -250,7 +250,7 @@ export async function openUserRow() {
 }
 export async function openArchRow() {
   /* (the first roster man the archive takes: on 149 the first may be its last admin, whom it refuses) */
-  signInAs('hunter')
+  if (me() !== PID.hunter) signInAs('hunter')
   const pid = Object.keys(PEOPLE).find(id => { const p = (PEOPLE as any)[id]; return !p.special && !p.archived && homeOn(id, todayIso()) === pageUnit('own') && archivePerson(id).bad === null })
   expect(pid, 'a roster man archived').toBeTruthy()
   await goAdmin()
@@ -270,7 +270,8 @@ export async function openAddForm() {
   expect($('#accAddBlock'), 'the premise: the form is open').not.toBeNull()
 }
 export async function openAddPerson() { await openAddForm(); await typeIn('#accAddCs', 'Nova') }
-export async function asSaber() { signInAs('saber'); await doing(() => {}) }
+/* (not again where he is signed in already: a sign-in closes everything, what the test opened first with it) */
+export async function asSaber() { if (me() !== PID.saber) signInAs('saber'); await doing(() => {}) }
 /* the desktop List's "OIL" chip on an answered weekend Duty — the page's own question, no Input window under it */
 export async function openOilRevise() {
   const x: any = { remarks: '', mod: '2026-07-01', yr: 2026, allday: true, s: 0, e: 1439, person: rosterMan(), type: 'Duty', date: 'Jul 18', oil: { '2026-07-18': 1 } }
