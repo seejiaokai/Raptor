@@ -2707,6 +2707,32 @@ test('P2 B7 a build with an unconfirmable delayed grant runs uncounted', async t
   hold.finish()
 })
 
+// [COUNT-ANY-PLAYWRIGHT], 23 Dec 26: the preload counted only the Playwright of its own folder, so a script of another
+// checkout that borrowed it (an older branch has no counter of its own) opened its browsers uncounted.
+for (const [how, body] of [
+  ['imported', `const {chromium}=await import(HREF)`],
+  ['required', `const {chromium}=createRequire(import.meta.url)(FILE)`],
+  ['imported behind a resolve hook', `registerHooks({resolve:(s,c,next)=>next(s==='theirs'?HREF:s,c)});const {chromium}=await import('theirs')`],
+]) test("a browser of another folder's Playwright is counted: " + how, async t => {
+  const { pc, dir } = fixture(t)
+  const theirs = join(dir, 'elsewhere', 'node_modules', 'playwright-core')
+  fs.mkdirSync(theirs, { recursive: true })
+  fs.writeFileSync(join(theirs, 'package.json'), '{"name":"playwright-core","main":"index.js"}')
+  fs.writeFileSync(join(theirs, 'index.js'), `const {EventEmitter}=require('node:events')
+exports.chromium={launch:async()=>{const b=new EventEmitter();b.close=async()=>{b.emit('disconnected')};return b}}`)
+  const script = join(dir, 'elsewhere', 'their.test.mjs')
+  fs.writeFileSync(script, `import {createRequire,registerHooks} from 'node:module'
+import {readFileSync} from 'node:fs'
+const FILE=${JSON.stringify(join(theirs, 'index.js'))},HREF=${JSON.stringify(new URL('file:///' + join(theirs, 'index.js').replaceAll('\\', '/')).href)}
+${body}
+const held=()=>JSON.parse(readFileSync(process.env.RAPTOR_PC_RECORD+'/places.json','utf8')).tickets.filter(t=>t.type!=='light').length
+const b=await chromium.launch();console.log('HELD '+held());await b.close()`)
+  const r = cp.spawnSync(process.execPath, ['--import', preload, script], { cwd: join(dir, 'elsewhere'), encoding: 'utf8', timeout: 30000, windowsHide: true,
+    env: { ...process.env, CI: undefined, NODE_OPTIONS: '' } })
+  assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /HELD 1/, r.stderr)
+  assert.equal(pc.snapshot().free, 12)
+})
+
 // Ownership plan (D4030), piece 3: one way to end a walk. Places return only on a
 // confirmed shutdown: a natural end or `await finishWalk(code)`; a process.exit once
 // every browser is closed (a synchronous, bounded release); or a crash, through the

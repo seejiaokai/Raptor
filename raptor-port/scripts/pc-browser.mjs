@@ -1,7 +1,7 @@
 // D4020. Node --import for walk scripts, including older direct launches.
 // npm owns both build phases or the install, including a fresh checkout.
 // Never make a command depend on an installed Playwright or a readable record.
-import { createRequire } from 'node:module'
+import Module, { createRequire } from 'node:module'
 
 import { fileURLToPath } from 'node:url'
 
@@ -33,10 +33,9 @@ if (process.env.CI === undefined && /\/npm-cli\.js$/i.test(entry)) {
     console.error('Running npm uncounted: ' + e.message)
   }
 } else if (process.env.CI === undefined && !tool.test(entry)) {
-  try {
-    const api = createRequire(import.meta.url)('playwright-core')
+  const count = api => {
     const raw = Symbol.for('raptor.bookedLaunch')
-    for (const engine of [api.chromium, api.webkit, api.firefox]) {
+    for (const engine of [api.chromium, api.webkit, api.firefox].filter(Boolean)) {
       if (engine[raw]) continue
       engine[raw] = engine.launch
       for (const method of ['launch','launchPersistentContext','launchServer']) {
@@ -65,5 +64,13 @@ if (process.env.CI === undefined && /\/npm-cli\.js$/i.test(entry)) {
         }
       }
     }
-  } catch (e) { warn(e) }
+  }
+  try { count(createRequire(import.meta.url)('playwright-core')) } catch (e) { warn(e) }
+  // A script of another checkout, or behind a resolve hook, loads its own Playwright: count each one as it is loaded.
+  const load = Module._load
+  Module._load = function (...args) {
+    const loaded = load.apply(this, args)
+    try { if (/playwright/i.test(args[0]) && loaded?.chromium?.launch) count(loaded) } catch (e) { warn(e) }
+    return loaded
+  }
 }
