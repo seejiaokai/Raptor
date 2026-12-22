@@ -1,0 +1,209 @@
+// @vitest-environment jsdom
+/* TWO LINES TYPED IN ONE IN-TIME BOX ARE TWO IN-TIME LINES (owner D4318, 22 Dec 26: "why no VL 0900 and RU 1000", then
+   "A" to: on leaving the box it splits in two, only where each part has its own time, so VL IN TIME over 0900 stays one
+   line). On both schedule pages, one change and one Undo, a published day's too. What a real browser leaves in the box
+   for each way of pasting was looked at first (22 Dec 26); the markup below is that. */
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { App } from './App'
+import { DAYS } from '../engine/data'
+import { INPUTS } from '../engine/inputs'
+import { SCHED, signOf, dayApproved, dayShownPendCount } from '../engine/publish'
+import { ensureRowIds } from '../engine/rowids'
+import { resolveReporting } from '../engine/reporting'
+import { hhmm } from '../engine/time'
+import { elogRows } from '../engine/editlog'
+import { initStore, wireStore, weekstashStore, notify } from '../state/store'
+import { setSession } from '../state/auth'
+import { schedStore, schedPostRestore, commitPublishALDay, commitSetDayApproved } from '../state/sched-commit'
+import { setPage } from '../state/view'
+import { installUndo, registerUndoStore, setCutoverModules, setUndoHooks } from '../undo'
+import { _resetTimeline } from '../undo/timeline'
+import { openScheduler } from './board'
+import { viewDayHTML } from './html'
+
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+const SCHED_COLLS = ['days', 'sched.book', 'sched.mutes', 'sched.week', 'sched.issuance', 'sched.retraction', 'inputs', 'plan', 'notices', 'weekstash']
+const DSNAP = JSON.stringify(DAYS)
+const editableDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'isContentEditable')
+let host: HTMLDivElement
+let root: Root
+const $ = (sel: string) => { const el = document.querySelector(sel) as HTMLElement | null; expect(el, sel).toBeTruthy(); return el! }
+const tick = () => act(async () => { await new Promise(r => setTimeout(r, 15)) })
+const focus = (el: HTMLElement) => act(async () => { el.focus() })
+const press = async (sel: string) => { await act(async () => { ($(sel) as HTMLButtonElement).click() }); await tick(); await tick() }
+const W0 = () => DAYS[0].waves[0] as any
+const lines = () => [...W0().intimes]
+const boxes = (r: string) => [...document.querySelectorAll<HTMLElement>(`${r} .intimes[data-intimes="0|0"] [data-itline]`)]
+const WEEK = '#eWeek', BOARD = '#sbBoard'
+const at = (cs: string) => { const f = W0().formations.find((x: any) => x.cs === cs); const r = resolveReporting(W0(), f, 840).report; return r == null ? null : hhmm(r) }
+/* type or paste into a line's box, then leave it */
+const put = async (r: string, i: number, html: string) => {
+  const el = $(`${r} [data-itline="0|0|${i}"]`)
+  await focus(el)
+  await act(async () => { el.innerHTML = html; el.dispatchEvent(new Event('input', { bubbles: true })) })
+  const note = el.closest('.intimes')!.querySelector('[data-reporting-feedback]')!.textContent
+  await act(async () => { el.blur() }); await tick()
+  return note
+}
+
+beforeAll(() => {
+  Object.defineProperty(HTMLElement.prototype, 'isContentEditable', { configurable: true, get() {
+    let el: HTMLElement | null = this
+    while (el) { if (el.hasAttribute('contenteditable')) return el.getAttribute('contenteditable') !== 'false'; el = el.parentElement }
+    return false
+  } })
+  host = document.createElement('div'); document.body.appendChild(host)
+  root = createRoot(host)
+})
+afterAll(async () => {
+  await act(async () => { root.unmount() }); host.remove()
+  if (editableDescriptor) Object.defineProperty(HTMLElement.prototype, 'isContentEditable', editableDescriptor)
+  else delete (HTMLElement.prototype as any).isContentEditable
+})
+beforeEach(async () => {
+  DAYS.length = 0; JSON.parse(DSNAP).forEach((d: any) => DAYS.push(d))
+  W0().intimes = ['06:00 IN TIME', 'WX 06:30']
+  const f = W0().formations
+  while (f.length < 2) f.push(JSON.parse(JSON.stringify(f[0])))
+  Object.assign(f[0], { cs: 'VL', to: '14:00', rl: '' }); Object.assign(f[1], { cs: 'RU', to: '14:00', rl: '' })
+  INPUTS.length = 0
+  SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}; SCHED.als = []
+  SCHED.al = 0; SCHED.dayOK = {}; SCHED.sign = {}; SCHED.orig = {}; SCHED.cur = {}
+  setSession({ user: 'ad', role: 'admin' } as any)
+  wireStore(); initStore(); ensureRowIds(DAYS)
+  _resetTimeline(); installUndo()
+  setUndoHooks({ postRestore: schedPostRestore })
+  registerUndoStore(schedStore, SCHED_COLLS)
+  registerUndoStore(weekstashStore, ['weekstash'])
+  setCutoverModules(['sched', 'inputs', 'plan'])
+  await act(async () => { root.render(<App />) })
+  await act(async () => { setPage('editsched'); notify() })
+})
+afterEach(async () => { await act(async () => { (document.activeElement as HTMLElement)?.blur?.() }); await tick(); _resetTimeline() })
+
+const TWO = ['VL IN TIME 09:00', 'RU IN TIME 10:00']
+const td = (...c: string[]) => '<tr>' + c.map(x => `<td>${x}</td>`).join('\n') + '</tr>'
+const table = (...rows: string[]) => `<table border="0"><tbody>${rows.join('\n')}</tbody></table>`
+
+describe('D4318 two lines in one In-time box become two In-time lines', () => {
+  it.each([
+    ['Shift+Enter', 'VL IN TIME 0900<br>RU IN TIME 1000', TWO],
+    ['plain text pasted', '<div>VL IN TIME 0900</div><div>RU IN TIME 1000</div>', TWO],
+    ['the first line bare', 'VL IN TIME 0900<div>RU IN TIME 1000</div>', TWO],
+    ['paragraphs from a document', '<p class="MsoNormal">VL IN TIME 0900</p>\n\n<p class="MsoNormal">RU IN TIME 1000</p>', TWO],
+    ['a list', '<ul><li>VL IN TIME 0900</li><li>RU IN TIME 1000</li></ul>', TWO],
+    ['one column of a sheet', table(td('VL IN TIME 0900'), td('RU IN TIME 1000')), TWO],
+    ['two columns of a sheet, a row a line', table(td('VL IN TIME', '0900'), td('RU IN TIME', '1000')), TWO],
+    ['two columns of a document, each cell a paragraph', table(td('<p>VL IN TIME</p>', '<p>0900</p>'), td('<p>RU IN TIME</p>', '<p>1000</p>')), TWO],
+    ['two lines in one cell', table(td('VL IN TIME 0900<br>RU IN TIME 1000')), TWO],
+    ['a sheet as plain text', '<div>VL IN TIME<span style="white-space:pre"><span style="white-space: normal;">\t</span></span>0900</div><div>RU IN TIME<span style="white-space:pre"><span style="white-space: normal;">\t</span></span>1000</div>', TWO],
+    ['two lines copied from the published page', '<span style="font-weight: 800;">09:00H</span>: VL IN TIME<span style="font-weight: 800;">10:00H</span>: RU IN TIME', ['09:00H: VL IN TIME', '10:00H: RU IN TIME']],
+    ['two boxes copied from the week', '<span class="itline"><span style="font-weight: 800;">09:00H</span>: VL IN TIME</span><button>✕</button><span class="itline"><span style="font-weight: 800;">10:00H</span>: RU IN TIME</span>', ['09:00H: VL IN TIME', '10:00H: RU IN TIME']],
+    ['two rows copied from the board', '<div class="itrow"><span class="sb-grip">⠿</span><span class="itline"><b>09:00H</b>: VL IN TIME</span><button>✕</button></div><div class="itrow"><span class="sb-grip">⠿</span><span class="itline"><b>10:00H</b>: RU IN TIME</span><button>✕</button></div>', ['09:00H: VL IN TIME', '10:00H: RU IN TIME']],
+    ['three', 'VL IN TIME 0900<br>RU IN TIME 1000<br><br>1100 IN TIME', [...TWO, '11:00 IN TIME']],
+    ['the words and their times on lines of their own', 'VL IN TIME<br>0900<br>RU IN TIME<br>1000', TWO],
+    ['the times first', '0900<br>VL IN TIME<br>1000<br>RU IN TIME', ['09:00 VL IN TIME', '10:00 RU IN TIME']],
+    ['a remark between them stays with the first', 'VL IN TIME 0900<br>WX/NOTAMS<br>RU IN TIME 1000', ['VL IN TIME 09:00 WX/NOTAMS', 'RU IN TIME 10:00']],
+    ['a callsign goes to the line that lacks one', 'VL IN TIME 0900<br>RU<br>IN TIME 1000', TWO],
+    ['a time straight before the words (D4319)', 'VL 0900IN TIME<br>RU IN TIME1000', ['VL 09:00IN TIME', 'RU IN TIME10:00']],
+    ['a callsign over each time', 'IN TIME 0900 VL<br>RU<br>1000', ['IN TIME 09:00 VL', 'RU 10:00']],
+    ['a heading joins the first', 'FIRST WAVE<br>VL IN TIME 0900<br>RU IN TIME 1000', ['FIRST WAVE VL IN TIME 09:00', 'RU IN TIME 10:00']],
+  ])('%s', async (_n, html, want) => {
+    await put(WEEK, 0, html)
+    expect(lines()).toEqual([...want, 'WX 06:30'])
+    expect([at('VL'), at('RU')], 'each in at its own time').toEqual(['09:00', '10:00'])
+    expect(boxes(WEEK).map(b => b.textContent), 'and drawn so').toEqual([...want, 'WX 06:30'])
+  })
+
+  it.each([
+    ['the words over their time', 'VL IN TIME<br>0900', 'VL IN TIME 09:00'],
+    ['the time over the words', '0900<br>VL IN TIME', '09:00 VL IN TIME'],
+    ['a remark under it', 'VL IN TIME 0900<br><br>WX', 'VL IN TIME 09:00 WX'],
+    ['one row of a sheet', table(td('VL IN TIME', '0900', 'BRIEF', '1020')), 'VL IN TIME 09:00 BRIEF 10:20'],
+    ['a long line whose source is wrapped', '<p>VL IN TIME 0900 +\n1020 BRIEF</p>', 'VL IN TIME 09:00 + 10:20 BRIEF'],
+    ['a sentence with styled words', 'VL IN TIME <span>0900</span>, BRIEF <span>1020</span>', 'VL IN TIME 09:00, BRIEF 10:20'],
+    ['no time at all', 'VL IN TIME<br>TBC', 'VL IN TIME TBC'],
+  ])('one line stays one line: %s', async (_n, html, want) => {
+    await put(WEEK, 0, html)
+    expect(lines()).toEqual([want, 'WX 06:30'])
+  })
+
+  it('a time nobody can read stands alone with its note and never takes the next line\'s, the note while typing too', async () => {
+    const note = await put(WEEK, 0, 'VL IN TIME 2590<br>RU IN TIME 1000')
+    expect(note).toBe('VL: reporting line 1 has no recognised clock. Check the time.')
+    expect(lines()).toEqual(['VL IN TIME 2590', 'RU IN TIME 10:00', 'WX 06:30'])
+    expect(at('RU')).toBe('10:00')
+  })
+
+  it.each([['Edit Schedule', WEEK, '#undoBtn', '#redoBtn'], ['the Scheduler Board', BOARD, '#sbUndo', '#sbRedo']])('%s: the lines below keep their places, and it is one change, one Undo, one Redo', async (_n, r, undo, redo) => {
+    if (r === BOARD) { await act(async () => { openScheduler(0); notify() }); await tick() }
+    const before = elogRows().length
+    const a = $(`${r} [data-itline="0|0|0"]`), b = $(`${r} [data-itline="0|0|1"]`)
+    await focus(a); a.innerHTML = 'VL IN TIME 0900<br>RU IN TIME 1000'
+    /* straight on to the next line's box: the page holds its redraw for the caret, so the new line is put in at once */
+    await focus(b)
+    expect(boxes(r).map(x => [x.dataset.itline, x.textContent])).toEqual([['0|0|0', 'VL IN TIME 09:00'], ['0|0|1', 'RU IN TIME 10:00'], ['0|0|2', 'WX 06:30']])
+    expect([...document.querySelectorAll<HTMLElement>(`${r} .intimes[data-intimes="0|0"] [data-itdel]`)].map(x => x.dataset.itdel)).toEqual(['0|0|0', '0|0|1', '0|0|2'])
+    if (r === BOARD) expect([...document.querySelectorAll<HTMLElement>(`${r} .intimes[data-intimes="0|0"] .itrow`)].map(x => x.dataset.move)).toEqual(['mv:it.0.0.0', 'mv:it.0.0.1', 'mv:it.0.0.2'])
+    expect(document.activeElement, 'the caret is in the box he went to').toBe(b)
+    b.textContent = 'WX 0645'
+    await act(async () => { b.blur() }); await tick()
+    expect(lines(), 'and what he types there is saved to that line').toEqual([...TWO, 'WX 06:45'])
+    expect(elogRows().length - before, 'two changes in the history').toBe(2)
+    await press(undo)
+    expect(lines()).toEqual([...TWO, 'WX 06:30'])
+    await press(undo)
+    expect(lines(), 'one Undo takes the split back').toEqual(['06:00 IN TIME', 'WX 06:30'])
+    await press(redo)
+    expect(lines()).toEqual([...TWO, 'WX 06:30'])
+    expect(boxes(r).map(x => x.textContent)).toEqual([...TWO, 'WX 06:30'])
+  })
+
+  it('before the callsigns are typed, words and times on lines of their own still split right', async () => {
+    const f = W0().formations; f[0].cs = ''; f[1].cs = ''
+    await put(WEEK, 0, 'VL IN TIME<br>0900<br>RU IN TIME<br>1000')
+    expect(lines()).toEqual([...TWO, 'WX 06:30'])
+  })
+
+  it('two lines for one formation both count, the earliest first', async () => {
+    await put(WEEK, 0, 'VL IN TIME 0900<br>VL BRIEF 0800')
+    expect(lines()).toEqual(['VL IN TIME 09:00', 'VL BRIEF 08:00', 'WX 06:30'])
+    expect(at('VL')).toBe('08:00')
+  })
+
+  it('a time against another word stands alone with its note, never silently given the next line\'s', async () => {
+    expect(await put(WEEK, 0, '09:00VL IN TIME<br>RU IN TIME 1000')).toContain('reporting line 1 has no recognised clock')
+    expect(lines()).toEqual(['09:00VL IN TIME', 'RU IN TIME 10:00', 'WX 06:30'])
+  })
+
+  it('on a published day it is one change waiting, the issued page keeps its line, and Undo leaves nothing waiting', async () => {
+    const sign = () => Object.assign(signOf(0), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' })
+    const issued = () => { const d = document.createElement('div'); d.innerHTML = viewDayHTML(0); return [...d.querySelector('.intimes')!.querySelectorAll(':scope > span')].map(x => x.textContent) }
+    await act(async () => { sign(); commitSetDayApproved(0, true); notify() }); await tick()
+    expect(dayShownPendCount(0)).toBe(0)
+    await put(WEEK, 0, 'VL IN TIME 0900<br>RU IN TIME 1000')
+    expect(dayShownPendCount(0)).toBe(1)
+    expect(dayApproved(0)).toBe(true)
+    expect(issued()).toEqual(['06:00 IN TIME', 'WX 06:30'])
+    expect(boxes(WEEK).map(b => b.getAttribute('data-aln')), 'the two new lines are marked, the old one is not').toEqual(['1', '1', null])
+    await press('#undoBtn')
+    expect(lines()).toEqual(['06:00 IN TIME', 'WX 06:30'])
+    expect(dayApproved(0), 'still published').toBe(true)
+    expect(dayShownPendCount(0)).toBe(0)
+    await put(WEEK, 0, 'VL IN TIME 0900<br>RU IN TIME 1000')
+    await act(async () => { sign(); expect((commitPublishALDay(0) as any).ok).toBe(true); notify() }); await tick()
+    expect(issued()).toEqual([...TWO, 'WX 06:30'])
+    expect(dayShownPendCount(0)).toBe(0)
+  })
+
+  it('Escape takes back both lines typed', async () => {
+    const a = $(`${WEEK} [data-itline="0|0|0"]`)
+    await focus(a); a.innerHTML = 'VL IN TIME 0900<br>RU IN TIME 1000'
+    await act(async () => { a.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) }); await tick()
+    expect(lines()).toEqual(['06:00 IN TIME', 'WX 06:30'])
+    expect(boxes(WEEK).length).toBe(2)
+  })
+})

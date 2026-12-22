@@ -341,7 +341,7 @@ describe('adding and removing in-time lines', () => {
     try {
       for (const [html, saved] of [
         ['VL IN TIME0900', 'VL IN TIME09:00'], ['VL IN TIME09:00', 'VL IN TIME09:00'],
-        ['VL IN TIME 0900<br>RU IN TIME 1000', 'VL IN TIME 09:00 RU IN TIME 10:00'], ['VL IN TIME 0900<div>RU IN TIME 1000</div>', 'VL IN TIME 09:00 RU IN TIME 10:00'],
+        /* two lines that each have a time were one line here until his D4318 (22 Dec 26) made them two: ui/intimesplit.test.tsx */
         ['0900<br>IN TIME', '09:00 IN TIME'], ['IN TIME 0900<br><br>WX', 'IN TIME 09:00 WX'], ['<b>09:00</b>: VL<br>', '09:00: VL'],
         ['<table><tbody><tr><td>VL IN TIME</td><td>0900</td></tr></tbody></table>', 'VL IN TIME 09:00'], ['<table><tbody><tr><td>0900</td><td>IN TIME</td></tr></tbody></table>', '09:00 IN TIME'],
         ['<ul><li>VL IN TIME</li><li>0900</li></ul>', 'VL IN TIME 09:00'], ['<h3>VL IN TIME</h3><h3>0900</h3>', 'VL IN TIME 09:00'],

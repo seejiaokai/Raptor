@@ -124,8 +124,8 @@ and all-day inputs do not become earlier rest commitments through these words.
 a red warning; a blank B is checked and named as the **suggested brief**.
 `REPORT_UNRESOLVED` is an advisory for a completed malformed clock or immediate
 rally lacking an applicable in-time. A clock attempted in a spelling the reader does not
-take — `8h00`, `8.00`, `08.00`, or digits glued to the words (`0800IN TIME`) — is a malformed
-clock too and gets the same line (W19, 5 Oct 26); digits that are plainly not a clock
+take — `8h00`, `8.00`, `08.00`, or digits glued to a word other than IN TIME (`0800RALLY`) — is a malformed
+clock too and gets the same line (W19, 5 Oct 26; against the words IN TIME, before or after, it is a time: D4317, D4319); digits that are plainly not a clock
 (`FL240`, `2 SHIPS`, `2.5 HRS`) do not. Other clockless notes remain inert.
 Drafts save and first publication, amendments and correcting reissues all remain
 allowed with a timing warning (D509); issued copies keep the warning normally.

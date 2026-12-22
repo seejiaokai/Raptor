@@ -1484,7 +1484,7 @@ export function refreshWaveReports(root:ParentNode|null|undefined):void{
   });
 }
 export function intimeLineHTML(t:any){
-  return esc(t).replace(/^(\s*)((?:\d{1,2}:\d{2}|\d{3,4})\s*[HL]?)(?![0-9A-Za-z])/i,
+  return esc(t).replace(/^(\s*)((?:\d{1,2}:\d{2}|\d{3,4})(?:\s*[HL])?)(?=$|[^0-9A-Za-z]|IN[\s-]*TIME(?![A-Za-z]))/i,
     (_,sp,tok)=>`${sp}<b>${intimeFold(tok)}</b>`);}
 /* ek — the edit surfaces pass `${di}|${gi}` and the block renders PER-LINE:
    each line its own contenteditable span, each with an ordinary ✕ button
@@ -1539,13 +1539,17 @@ export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
   }
   return {block:'',lines:out}
 }
+/* one line's box and its ✕ — in its row, with the grip, on the board. Its own body so a line split off while the caret is
+   in another box can be put in at once (D4318, ui/textedit.ts) as the redraw will draw it */
+export function intimeBoxHTML(t:any,ek:string,i:number,grip?:boolean,m=''){
+  const pair=`<span class="itline" contenteditable="true" spellcheck="false" data-itline="${ek}|${i}"${m}>${intimeLineHTML(t)}</span>`
+    +`<button class="itx" data-itdel="${ek}|${i}" title="Remove this ${REPORTING_LABEL} line" aria-label="Remove this ${REPORTING_LABEL} line">✕</button>`;
+  return grip?`<div class="itrow" data-move="mv:it.${ek.replace('|','.')}.${i}"><span class="sb-grip" title="Drag to move this line">⠿</span>${pair}</div>`:pair;
+}
 export function intimesInner(w:any,ek?:any,grip?:boolean,marks?:string[]){
   return ((w&&w.intimes)||[]).map((t:any,i:number)=>{
     const m=(marks&&marks[i])||''
-    if(!ek)return `<span${m}>${intimeLineHTML(t)}</span>`;
-    const pair=`<span class="itline" contenteditable="true" spellcheck="false" data-itline="${ek}|${i}"${m}>${intimeLineHTML(t)}</span>`
-      +`<button class="itx" data-itdel="${ek}|${i}" title="Remove this ${REPORTING_LABEL} line" aria-label="Remove this ${REPORTING_LABEL} line">✕</button>`;
-    return grip?`<div class="itrow" data-move="mv:it.${ek.replace('|','.')}.${i}"><span class="sb-grip" title="Drag to move this line">⠿</span>${pair}</div>`:pair;
+    return ek?intimeBoxHTML(t,ek,i,grip,m):`<span${m}>${intimeLineHTML(t)}</span>`;
   }).join('')
     + (ek?`<span class="reporting-feedback" data-reporting-feedback data-warnkey="it:${ek.replace('|','.')}" role="status">${esc(reportNote(w))}</span>`:'');}
 /* AREA and TIME are not the model fields they are edited through. Until a

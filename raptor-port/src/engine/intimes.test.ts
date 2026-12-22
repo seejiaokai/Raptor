@@ -201,6 +201,22 @@ describe('D4317 a time typed straight against IN TIME is still the in-time', () 
       expect(intimeFold(s), s).toBe(s)
     }
   })
+  /* his "Q1 A", 22 Dec 26: "09:00IN TIME" counts as 09:00 too (D4319) */
+  it.each([
+    ['0900IN TIME', '09:00', '09:00IN TIME'], ['09:00IN TIME', '09:00', '09:00IN TIME'], ['VL 900IN TIME', '09:00', 'VL 09:00IN TIME'], ['9:00in-time VL', '09:00', '09:00in-time VL'],
+    ['0900HIN TIME + WX', '09:00', '09:00HIN TIME + WX'], ['0900INTIME', '09:00', '09:00INTIME'], ['0900IN\u00a0TIME', '09:00', '09:00IN\u00a0TIME'], ['1000 VL 0900IN TIME', '10:00', '10:00 VL 09:00IN TIME'],
+    ['0900 IN TIME1000', '09:00', '09:00 IN TIME10:00'],
+  ])('D4319 before the words too: %s is in at %s, and the box keeps %s', (line, at, saved) => {
+    expect(hhmm(intimeTime(line)!)).toBe(at)
+    expect(intimeFold(line)).toBe(saved)
+    expect(intimeFold(saved)).toBe(saved)
+    expect(hhmm(intimeTime(saved)!)).toBe(at)
+  })
+  it('D4319 only the whole words let it go, and a clock nobody can read there is told', () => {
+    const told = (line: string) => reportingIssuesForWave({ formations: [{ cs: 'VL', to: '14:00', aircraft: [] }], intimes: [line] }).length
+    for (const s of ['0900IN', '09:00IN', '09:00RALLY', '09:00VL IN TIME', '0900INTIMES', '0900IN TIMES', '0900RALLY', '2590IN TIME', '25:90IN TIME', '8.00IN TIME', '8h00IN TIME']) { expect(intimeTime(s), s).toBeNull(); expect(intimeFold(s), s).toBe(s); expect(told(s), s).toBe(1) }
+    for (const s of ['FL240IN TIME', 'A0900IN TIME', '12345IN TIME', 'VL 2IN TIME']) { expect(intimeTime(s), s).toBeNull(); expect(told(s), s).toBe(0) }
+  })
   it('every line without it reads and folds exactly as it did', () => {
     const oldTime = (s: string) => {
       for (const m of s.matchAll(/(?:^|[^A-Za-z0-9])(?:(\d{1,2}):(\d{2})|(\d{3,4}))\s*[HL]?(?![A-Za-z0-9])/gi)) {
@@ -218,11 +234,11 @@ describe('D4317 a time typed straight against IN TIME is still the in-time', () 
     for (let k = 0; k < 60_000; k++) {
       let s = ''
       for (let j = 0; j < 2 + (k % 6); j++) { n = (n * 48271) % 2147483647; s += bits[n % bits.length] }
-      if (/IN[\s-]*TIME\d/i.test(s)) continue
+      if (/IN[\s-]*TIME\d|\d(\s*[HL])?IN[\s-]*TIME/i.test(s)) continue
       count++
       if (intimeTime(s) !== oldTime(s) || intimeFold(s) !== oldFold(s)) expect.fail(JSON.stringify(s))
     }
-    expect(count).toBeGreaterThan(45_000)
+    expect(count).toBeGreaterThan(40_000)
   })
 })
 

@@ -22,11 +22,13 @@ export function scReport(f:any,toM:number,lead?:number|null){
   const c=[scIntime(f&&f.br,toM,lead),scIntime(f&&f.rl,toM,lead)].filter((v):v is number=>v!=null);
   return c.length?Math.min(...c):null;
 }
-/* WHAT MAY STAND BEFORE A CLOCK: the line's start, a space or a mark — or the whole words IN TIME themselves (owner D4317,
-   22 Dec 26: "if VL IN TIME0900. it should still count 0900 timing … or VL IN TIME09:00"). Against any other word the figures
-   are part of it (FL240, SHOWTIME0900). One piece for the reader, the fold and the "attempted clock" tests, so they cannot differ. */
+/* WHAT MAY STAND AGAINST A CLOCK: the line's start or end, a space or a mark — or the whole words IN TIME themselves, before
+   it (owner D4317, 22 Dec 26: "if VL IN TIME0900. it should still count 0900 timing … or VL IN TIME09:00") or after it
+   ("09:00IN TIME" — his D4319, the same day). Against any other word the figures are part of it (FL240, SHOWTIME0900,
+   0900IN). One piece each way for the reader, the fold and the "attempted clock" tests, so they cannot differ. */
 const LEAD='(^|[^A-Za-z0-9]|(?:^|[^A-Za-z0-9])IN[\\s-]*TIME)';
-const CLOCK=new RegExp(LEAD+'(?:(\\d{1,2}):(\\d{2})|(\\d{3,4}))(\\s*[HL]?)(?![A-Za-z0-9])','gi');
+const TAIL='(?=$|[^A-Za-z0-9]|IN[\\s-]*TIME(?![A-Za-z]))';
+const CLOCK=new RegExp(LEAD+'(?:(\\d{1,2}):(\\d{2})|(\\d{3,4}))((?:\\s*[HL])?)'+TAIL,'gi');
 export function intimeTime(s:any){
   for(const m of String(s||'').matchAll(CLOCK) as any){
     const h=m[2]!=null?+m[2]:+m[4].slice(0,m[4].length-2);
@@ -67,9 +69,10 @@ export interface ReportingIssue {
 const bounded=(term:string)=>new RegExp(`(^|[^A-Za-z0-9])${term}([^A-Za-z0-9]|$)`,'i');
 const inWord=bounded('IN(?:[ \\t-]+TIME|TIME)');
 const rallyWord=bounded('RALLY');
-/* W19 (5 Oct 26): a clock ATTEMPTED in a spelling the reader does not take */
-const ATTEMPTS=[new RegExp(LEAD+'(?:\\d{1,2}:\\d{2}|\\d{3,4})\\s*[HL]?(?![A-Za-z0-9])','i'),
-  new RegExp(LEAD+'(?:\\d{1,2}[.H]\\d{2}(?![A-Za-z0-9])|\\d{3,4}(?=[A-Z])(?![HL](?![A-Za-z0-9])))','i')];
+/* W19 (5 Oct 26): a clock ATTEMPTED in a spelling the reader does not take. "09:00VL IN TIME" too since D4319 (22 Dec 26), as
+   "0900VL IN TIME" always was: it was lost with no note, and a line typed under it would have given VL its time (D4318) */
+const ATTEMPTS=[new RegExp(LEAD+'(?:\\d{1,2}:\\d{2}|\\d{3,4})(?:\\s*[HL])?'+TAIL,'i'),
+  new RegExp(LEAD+'(?:\\d{1,2}[.H]\\d{2}'+TAIL+'|(?:\\d{3,4}|\\d{1,2}:\\d{2})(?=[A-Z])(?![HL](?![A-Za-z0-9])))','i')];
 const immediateWord=bounded('RALLY[ \\t]+AFTER[ \\t]+IN(?:[ \\t-]+TIME|TIME)?');
 export function parseReportingLines(w:any):ReportingLine[]{
   const css=[...new Set<string>((w.formations||[]).map((f:any)=>String(f.cs??'').trim()).filter(Boolean))];
@@ -91,6 +94,25 @@ export function parseReportingLines(w:any):ReportingLine[]{
     const malformed=clock==null&&ATTEMPTS.some(re=>re.test(text));
     return {index,text,clock,activities,targets,immediate,malformed};
   });
+}
+/* TWO LINES TYPED IN ONE BOX (owner D4318, 22 Dec 26: "why no VL 0900 and RU 1000"): the lines of one in-time box, as the
+   in-time lines they are to become. Each line with a time of its own is one; a line with none joins the one above, or,
+   first of all, the one below. READING D4318: a line with a time stands alone whatever its words ("BRIEF 1020" too), as it
+   does typed as a separate line (D1995). A time nobody can read is that line's own as well: joined, it
+   would silently take its neighbour's.
+   One exception to "joins the one above": where that one has its time and its words already, and the next timed line lacks
+   what this one says — it is only a time, or this names a formation and it names none — the line opens the next in-time
+   ("VL IN TIME", "0900", "RU IN TIME", "1000" on four lines are VL at 09:00 and RU at 10:00). */
+export function reportingLinesTyped(typed:string[],w:any):string[]{
+  const read=(text:string)=>{const p=parseReportingLines({formations:w&&w.formations,intimes:[text]})[0]!;
+    return {timed:p.clock!=null||p.malformed,named:p.targets.length>0,words:/[A-Za-z]/.test(text.replace(CLOCK,'$1'))};};
+  const each=typed.map(read), out:string[]=[];
+  typed.forEach((text,i)=>{
+    const now=each[i]!, above=out.length?read(out[out.length-1]!):null, next=each.slice(i+1).find(x=>x.timed);
+    const opens=!above||(now.timed?above.timed:above.timed&&above.words&&!!next&&(!next.words||(now.named&&!next.named)));
+    if(opens)out.push(text); else out[out.length-1]+=' '+text;
+  });
+  return out;
 }
 export function resolveReporting(w:any,f:any,to:number,parsed=parseReportingLines(w)){
   const cs=String(f.cs??'').trim().toLowerCase();

@@ -12,6 +12,7 @@ import { reqRowText } from './reqrow'
 import { markEdit } from '../engine/publish'
 import { reconcileIssuedMarks } from '../engine/drafts'
 import { intimeFold } from '../engine/events'
+import { reportingLinesTyped } from '../engine/reporting'
 import { storesText } from '../engine/stores'
 import { validate } from '../engine/validate'
 import { afterSchedMutate } from '../state/view'
@@ -22,7 +23,7 @@ import { canEditSched } from '../state/auth'
 import { UNIT } from '../engine/unitview'
 import { HOOKS } from '../engine/hooks'
 import { SCHED_MOVE_WORDS } from '../state/typing-hold'
-import { fmtTxt, intimeLineHTML, areaText, atimeText, boxText, reportNote } from './html'
+import { fmtTxt, intimeLineHTML, intimeBoxHTML, areaText, atimeText, boxText, reportNote } from './html'
 import { fmtHM } from '../engine/time'
 import { routeScheduleTab } from './schedule-tab'
 
@@ -51,13 +52,37 @@ function txtCommit() {
 
 const heal = (el: any, want: any) => { if (el.children.length || el.textContent !== want) el.textContent = want }
 
-/* The words of ONE in-time line as they stand in its box. Shift+Enter puts a break there, and a pasted table, list or heading
-   its own boxes, all of which textContent drops: "VL IN TIME 0900" over "RU IN TIME 1000" became "0900RU" and VL was in at
-   10:00 (D4317, 22 Dec 26). A break is a space: one line stays one line, and no two words become one. */
-const OWN_LINE = /^(DIV|P|LI|UL|OL|DL|DT|DD|TABLE|CAPTION|THEAD|TBODY|TFOOT|TR|TD|TH|H[1-6]|PRE|BLOCKQUOTE|SECTION|ARTICLE|HEADER|FOOTER)$/
-const lineWords = (el: Node): string => [...el.childNodes].map(n => n.nodeName === 'BR' ? '\n' : n.nodeType === 3 ? n.nodeValue || ''
-  : OWN_LINE.test(n.nodeName) ? '\n' + lineWords(n) + '\n' : lineWords(n)).join('')
-const itText = (el: Node) => lineWords(el).split('\n').map(s => s.trim()).filter(Boolean).join(' ')
+/* THE LINES TYPED OR PASTED IN ONE IN-TIME BOX. Shift+Enter puts a break there, and a pasted table, list or heading its own
+   boxes, all of which textContent drops: "VL IN TIME 0900" over "RU IN TIME 1000" became "0900RU" and VL was in at 10:00
+   (D4317, 22 Dec 26). They are two in-time lines (D4318; engine/reporting.ts reportingLinesTyped says which join).
+   What a browser really leaves here was looked at for each way of pasting (22 Dec 26):
+   - a table's row is one line, its cells a space apart; a lone cell keeps its own breaks;
+   - a break in the pasted source's text is a space, as it is on screen;
+   - two lines copied off the schedule itself arrive with no line at all — each bold clock a span hard against the words
+     before it ("IN TIME<span>10:00H</span>") — so a span standing straight in the box, against a word, opens a line. A
+     span inside a pasted paragraph, or after a space, is only styling. The ✕ and the grip copied along are no words. */
+const OWN_LINE = /^(DIV|P|LI|UL|OL|DL|DT|DD|TABLE|CAPTION|THEAD|TBODY|TFOOT|H[1-6]|PRE|BLOCKQUOTE|SECTION|ARTICLE|HEADER|FOOTER)$/
+function boxLines(box: Node): string[] {
+  let s = ''
+  const walk = (el: Node, inBlock: boolean) => el.childNodes.forEach(n => {
+    const tag = n.nodeName
+    if (n.nodeType === 3) s += n.parentElement?.closest('pre') ? n.nodeValue : (n.nodeValue || '').replace(/[\r\n]+/g, ' ').replace(/\t/g, el === box ? '\t' : '\v')
+    else if (tag === 'BR' || tag === 'BUTTON' || (n as Element).classList?.contains('sb-grip')) s += '\n'
+    else if (tag === 'TR') {
+      const from = s.length
+      walk(n, true)
+      const row = s.slice(from)
+      s = s.slice(0, from) + '\n' + ((n as Element).children.length > 1 ? row.replace(/\n+/g, '\v') : row) + '\n'
+    } else if (tag === 'TD' || tag === 'TH') { s += '\v'; walk(n, true); s += '\v' }
+    else if (OWN_LINE.test(tag)) { s += '\n'; walk(n, true); s += '\n' }
+    else { if (tag === 'SPAN' && !inBlock && /\S$/.test(s)) s += '\n'; walk(n, inBlock) }
+  })
+  walk(box, false)
+  /* \v: where two cells meet, one space whatever stood round it — never the spaces typed in a line, or leaving it
+     untouched would read as a change */
+  return s.split('\n').map(x => x.replace(/\s*\v\s*/g, ' ').trim()).filter(Boolean)
+}
+const itLines = (box: Node, w: any) => reportingLinesTyped(boxLines(box), w)
 
 /* D502: preview the active text without writing a keystroke to history or
    repainting the editable span. The ordinary blur/Enter path still commits. */
@@ -69,7 +94,7 @@ export function routeReportingInput(e:Event){
   const [di,gi,ix]=line.dataset.itline!.split('|').map(Number);
   const w=DAYS[di]?.waves?.[gi], feedback=line.closest('.intimes')?.querySelector('[data-reporting-feedback]');
   if(!w||!feedback)return;
-  const intimes=[...(w.intimes||[])];intimes[ix]=itText(line);
+  const intimes=[...(w.intimes||[])];intimes.splice(ix,1,...itLines(line,w));
   feedback.textContent=reportNote({...w,intimes},gi);
 }
 
@@ -296,7 +321,7 @@ export function routeFocusOut(e: FocusEvent) {
      reliably tappable, and typing after a deletion let WebKit clone a span so
      the scrape read the same text twice. Each line is its own contenteditable
      span now — whatever WebKit does INSIDE it, the commit reads that one
-     span's words (itText, above) and nothing else.
+     span's words (itLines, above) and nothing else.
      READ BEFORE THE ASSIGNMENT — this and the three below are the fields that
      live outside the txt-key grammar, so they write the model themselves and
      call markEdit by hand instead of going through txtSet. That is why they
@@ -312,8 +337,19 @@ export function routeFocusOut(e: FocusEvent) {
     /* the fold gives every typed time the colon (0900H → 09:00H) while leaving
        the rest of the prose as typed — intimeFold shares intimeTime's grammar,
        so it can only reformat a token the reader already understood */
-    const nv = intimeFold(itText(il))
+    const typed = itLines(il, w).map(x => intimeFold(x)), nv = typed[0] || ''
     const itWas = lines.join(', ')
+    /* the live lines keep true addresses until the deferred repaint lands, so another can be edited at once */
+    const block = il.closest('.intimes')
+    const readdress = () => block?.querySelectorAll<HTMLElement>('[data-itline]').forEach((line, index) => {
+      line.dataset.itline = `${di}|${gi}|${index}`
+      const del = line.nextElementSibling as HTMLElement | null
+      if (del?.matches('[data-itdel]')) del.dataset.itdel = `${di}|${gi}|${index}`
+      const r = line.parentElement
+      if (r?.classList.contains('itrow')) r.dataset.move = `mv:it.${di}.${gi}.${index}`
+    })
+    /* on the Scheduler Board each line sits in a row of its own with its grip (D593, html.ts intimesInner) */
+    const row = il.parentElement?.classList.contains('itrow') ? il.parentElement : null
     if (!nv) {
       /* clearing a line's text still deletes it, as the old block did — and
          its DOM pair goes NOW, so the ✕ buttons beside it keep their true
@@ -322,23 +358,12 @@ export function routeFocusOut(e: FocusEvent) {
       w.intimes = lines.filter((_: any, i: number) => i !== ix)
       commitText(`it:${di}.${gi}`, () => markEdit(`it:${di}.${gi}`, itWas, w.intimes.join(', ')))
       const btn = il.nextElementSibling
-      const block = il.closest('.intimes')
-      /* on the Scheduler Board each line sits in a row of its own with its grip (D593, html.ts intimesInner) —
-         the row goes with it, and the rows left are re-addressed with their lines */
-      const row = il.parentElement?.classList.contains('itrow') ? il.parentElement : null
-      if (row) row.remove()
+      if (row) row.remove()   // the row goes with it, and the rows left are re-addressed with their lines
       else {
         if (btn && (btn as HTMLElement).matches && (btn as HTMLElement).matches('[data-itdel]')) btn.remove()
         il.remove()
       }
-      // The surviving live lines can be edited before the deferred repaint.
-      block?.querySelectorAll<HTMLElement>('[data-itline]').forEach((line, index) => {
-        line.dataset.itline = `${di}|${gi}|${index}`
-        const del = line.nextElementSibling as HTMLElement | null
-        if (del?.matches('[data-itdel]')) del.dataset.itdel = `${di}|${gi}|${index}`
-        const r = line.parentElement
-        if (r?.classList.contains('itrow')) r.dataset.move = `mv:it.${di}.${gi}.${index}`
-      })
+      readdress()
       if(feedback)feedback.textContent=reportNote(w,+gi!)
       txtCommit()
       return
@@ -349,12 +374,18 @@ export function routeFocusOut(e: FocusEvent) {
        string, same meaning. Writing it would mint an amendment on a published
        day for a tab-through. Only a difference that survives folding BOTH
        sides is a real edit. */
-    if (nv !== lines[ix] && nv !== intimeFold(lines[ix])) {
-      w.intimes = lines.map((v: any, i: number) => i === ix ? nv : v)
+    if (typed.length > 1 || (nv !== lines[ix] && nv !== intimeFold(lines[ix]))) {
+      w.intimes = lines.flatMap((v: any, i: number) => i === ix ? typed : [v])
       commitText(`it:${di}.${gi}`, () => markEdit(`it:${di}.${gi}`, itWas, w.intimes.join(', ')))
       txtCommit()
     }
     const want = intimeLineHTML(nv); if (!sameInner(il, want)) il.innerHTML = want
+    /* D4318: the lines split off go in under it NOW — the repaint waits while the caret is in another box */
+    if (typed.length > 1) {
+      const last = row || (il.nextElementSibling?.matches('[data-itdel]') ? il.nextElementSibling : il)
+      last.insertAdjacentHTML('afterend', typed.slice(1).map((x, i) => intimeBoxHTML(x, `${di}|${gi}`, ix + 1 + i, !!row)).join(''))
+      readdress()
+    }
     // Escape/no-op blur must also discard any unsaved preview diagnostic.
     if(feedback)feedback.textContent=reportNote(w,+gi!)
     return

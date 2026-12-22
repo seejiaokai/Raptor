@@ -23,8 +23,8 @@
   "n": 3,
   "name": "D4317: no other word gives its figures away",
   "file": "src/engine/reporting.ts",
-  "find": "IN[\\\\s-]*TIME)",
-  "put": "[A-Z]+)",
+  "find": "|(?:^|[^A-Za-z0-9])IN[\\\\s-]*TIME)'",
+  "put": "|(?:^|[^A-Za-z0-9])[A-Z]+)'",
   "tests": [
    "src/engine/intimes.test.ts"
   ]
@@ -33,8 +33,8 @@
   "n": 4,
   "name": "D4317: IN and TIME with a dash, a hard space or nothing between",
   "file": "src/engine/reporting.ts",
-  "find": "IN[\\\\s-]*TIME)",
-  "put": "IN TIME)",
+  "find": "|(?:^|[^A-Za-z0-9])IN[\\\\s-]*TIME)'",
+  "put": "|(?:^|[^A-Za-z0-9])IN TIME)'",
   "tests": [
    "src/engine/intimes.test.ts"
   ]
@@ -73,70 +73,240 @@
   "n": 8,
   "name": "D4317: small letters count",
   "file": "src/engine/reporting.ts",
-  "find": "(?![A-Za-z0-9])','gi');",
-  "put": "(?![A-Za-z0-9])','g');",
+  "find": "+TAIL,'gi');",
+  "put": "+TAIL,'g');",
   "tests": [
    "src/engine/intimes.test.ts"
   ]
  },
  {
   "n": 9,
-  "name": "D4317: a break in the box is a space when saved",
-  "file": "src/ui/textedit.ts",
-  "find": "intimeFold(itText(il))",
-  "put": "intimeFold((il.textContent || '').trim())",
+  "name": "D4319: a time straight before IN TIME counts",
+  "file": "src/engine/reporting.ts",
+  "find": "|IN[\\\\s-]*TIME(?![A-Za-z]))'",
+  "put": ")'",
   "tests": [
-   "src/ui/intimesadd.test.tsx"
+   "src/engine/intimes.test.ts"
   ]
  },
  {
   "n": 10,
-  "name": "D4317: a break in the box is a space in the note while typing",
-  "file": "src/ui/textedit.ts",
-  "find": "intimes[ix]=itText(line);",
-  "put": "intimes[ix]=line.textContent||'';",
+  "name": "D4319: only the whole word TIME",
+  "file": "src/engine/reporting.ts",
+  "find": "TIME(?![A-Za-z]))'",
+  "put": "TIME)'",
   "tests": [
-   "src/ui/intimesadd.test.tsx"
+   "src/engine/intimes.test.ts"
   ]
  },
  {
   "n": 11,
-  "name": "D4317: Shift+Enter is a break",
-  "file": "src/ui/textedit.ts",
-  "find": "n.nodeName === 'BR' ? '\\n'",
-  "put": "n.nodeName === 'BR' ? ''",
+  "name": "D4319: 09:00VL is told",
+  "file": "src/engine/reporting.ts",
+  "find": "(?:\\\\d{3,4}|\\\\d{1,2}:\\\\d{2})(?=[A-Z])",
+  "put": "\\\\d{3,4}(?=[A-Z])",
   "tests": [
-   "src/ui/intimesadd.test.tsx"
+   "src/engine/intimes.test.ts"
   ]
  },
  {
   "n": 12,
-  "name": "D4317: a pasted cell stands apart",
-  "file": "src/ui/textedit.ts",
-  "find": "|TD|TH|",
-  "put": "|TH|",
+  "name": "D4318: two timed lines are two",
+  "file": "src/engine/reporting.ts",
+  "find": "const opens=!above||(now.timed?above.timed:",
+  "put": "const opens=!above||(now.timed?false:",
   "tests": [
-   "src/ui/intimesadd.test.tsx"
+   "src/ui/intimesplit.test.tsx"
   ]
  },
  {
   "n": 13,
-  "name": "D4317: a pasted list line stands apart",
-  "file": "src/ui/textedit.ts",
-  "find": "|LI|",
-  "put": "|",
+  "name": "D4318: an unreadable time is its own",
+  "file": "src/engine/reporting.ts",
+  "find": "timed:p.clock!=null||p.malformed,",
+  "put": "timed:p.clock!=null,",
   "tests": [
-   "src/ui/intimesadd.test.tsx"
+   "src/ui/intimesplit.test.tsx"
   ]
  },
  {
   "n": 14,
+  "name": "D4318: words go to the line below that is only a time",
+  "file": "src/engine/reporting.ts",
+  "find": "(!next.words||(now.named&&!next.named))",
+  "put": "(now.named&&!next.named)",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 15,
+  "name": "D4318: a callsign goes to the line that lacks one",
+  "file": "src/engine/reporting.ts",
+  "find": "(!next.words||(now.named&&!next.named))",
+  "put": "(!next.words)",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 16,
+  "name": "D4318: a time above still short of its words takes them",
+  "file": "src/engine/reporting.ts",
+  "find": "above.timed&&above.words&&",
+  "put": "above.timed&&",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 17,
+  "name": "D4318: Shift+Enter is a break",
+  "file": "src/ui/textedit.ts",
+  "find": "else if (tag === 'BR' || ",
+  "put": "else if (",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 18,
+  "name": "D4318: the ✕ copied along is no word",
+  "file": "src/ui/textedit.ts",
+  "find": "tag === 'BUTTON' || ",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 19,
+  "name": "D4318: the grip copied along is no word",
+  "file": "src/ui/textedit.ts",
+  "find": " || (n as Element).classList?.contains('sb-grip')",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 20,
+  "name": "D4318: a table row is one line",
+  "file": "src/ui/textedit.ts",
+  "find": "row.replace(/\\n+/g, '\\v')",
+  "put": "row",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 21,
+  "name": "D4318: a lone cell keeps its breaks",
+  "file": "src/ui/textedit.ts",
+  "find": "children.length > 1 ?",
+  "put": "children.length > 0 ?",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 22,
+  "name": "D4318: one space where cells meet",
+  "file": "src/ui/textedit.ts",
+  "find": "x.replace(/\\s*\\v\\s*/g, ' ').trim()",
+  "put": "x.trim()",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 23,
+  "name": "D4318: a break in the pasted source is a space",
+  "file": "src/ui/textedit.ts",
+  "find": ".replace(/[\\r\\n]+/g, ' ')",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 24,
+  "name": "D4318: two lines copied off the schedule are two",
+  "file": "src/ui/textedit.ts",
+  "find": " && /\\S$/.test(s)) s += '\\n'",
+  "put": " && /\\S$/.test(s)) s += ''",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 25,
+  "name": "D4318: styling inside a sentence opens no line",
+  "file": "src/ui/textedit.ts",
+  "find": " && /\\S$/.test(s)) s += '\\n'",
+  "put": ") s += '\\n'",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 26,
+  "name": "D4318: a pasted list line stands apart",
+  "file": "src/ui/textedit.ts",
+  "find": "|LI|",
+  "put": "|",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 27,
   "name": "D4317: a pasted heading stands apart",
   "file": "src/ui/textedit.ts",
   "find": "H[1-6]|",
   "put": "",
   "tests": [
    "src/ui/intimesadd.test.tsx"
+  ]
+ },
+ {
+  "n": 28,
+  "name": "D4318: the note while typing reads the lines",
+  "file": "src/ui/textedit.ts",
+  "find": "intimes.splice(ix,1,...itLines(line,w));",
+  "put": "intimes[ix]=line.textContent||'';",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 29,
+  "name": "D4318: every line is saved",
+  "file": "src/ui/textedit.ts",
+  "find": "i === ix ? typed : [v]",
+  "put": "i === ix ? [nv] : [v]",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 30,
+  "name": "D4318: the new line is drawn at once",
+  "file": "src/ui/textedit.ts",
+  "find": "last.insertAdjacentHTML('afterend',",
+  "put": "void (",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 31,
+  "name": "D4318: the lines below keep their addresses",
+  "file": "src/ui/textedit.ts",
+  "find": "!!row)).join(''))\n      readdress()",
+  "put": "!!row)).join(''))",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
   ]
  }
 ]
