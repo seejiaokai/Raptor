@@ -133,6 +133,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [LW-GIVE-ASKS-FIRST] — the drag window asks before Give FO, Move and the like would lose the remark and file he put in, the words approved (D4332, 21 Dec 26); drawn first, after round 15 of [LW-UNDO-LANDING-GAPS].
 - [LW-DRAG-UNDO-DROPS-WORDS] — over days holding a bid, words typed in the drag window plus its till tick turned (two boxes), then an applied Undo: nothing asks, the window closes and both are dropped, against D3413 and D3613 (found 17 Dec 26 by round 15's third-round designer; reproduced by chat 455).
 - [LW-DRAG-WINDOW-LEFTOVERS] — three small faults by the Leave War's drag window: a new drag drops a half-filled window with no question; "Keep editing" from another page leaves the window out of sight; a refused Undo for a deleted man gives the wrong reason (found 20 Dec 26, chat 485).
+- [LW-DRAG-LISTS-LEAVE] — the drag window lists the leave it is about to act on, and what a drag's Refuse does to a half already approved (his questions, 22 Dec 26); drawn first, built with the new day window.
 - [LW-DAYLIST-WORDS-REFUSED] — his D4243: a remark that can't be saved keeps its words in its own box with the grey "Blocked:" note right under it; built with the new day window, or into today's list before the database step.
 - [SIGNOUT-JOIN-UNPROVEN] — five unproven sign-out points on `claude/msq-s1-guard-340` (chat 425's held review), each to prove or disprove by test, then fix what holds.
 - [LW-SLIMBAR-HIDES-MOVE] — on a phone the slim bar ("Back to Approvals") covers the grid's Move bar, so a move started from Approvals cannot be confirmed (found 14 Dec 26, chat 399).
@@ -579,6 +580,14 @@ Only at a press that would do something. One box alone goes unasked, as at the �
 **When:** a job of its own, after round 15 of [LW-UNDO-LANDING-GAPS]. Medium risk. The plan's section 8, question 5:
 `raptor-port/docs/superpowers/plans/2026-12-20-lw-round15-after-the-reads-plan.md`; his answer: `raptor-port/docs/superpowers/briefs/2026-12-17-lw-round15-fixround4-his-answers.md`,
 its chat 503 section; the page he saw: https://claude.ai/artifact/FS66sQ4cCnaVbBASpajSy4.
+
+### [LW-DRAG-LISTS-LEAVE] The drag window shows the leave picked, and Refuse on a day half approved, half waiting (filed 22 Dec 26, chat 530) — OPEN
+
+**His words (22 Dec 26):** "Like when u select an input with 2 or more items u can already individually refuse the specific input"; "do u think if we drag, we should also get the inputs? But then if it multiple days of inputs. Should it show all the days selected? Or a sub selection? Should this be built on that leave war branch or owe till we reach there"; "could you do a mockup first?"; and of the question about Refuse, "Why would you need an answer for question three if we are going to build it next time". That question was withdrawn: it is settled here, not in round 15.
+**What happens until then (round 15's build):** an admin drags one day holding an approved half and a waiting half (Ranger (member), LL approved in the morning, OL waiting in the afternoon) and presses Refuse: only the waiting half is refused, the approved half stays, and the window closes without saying so. Dragging two days, one approved and one waiting, refuses both. A tap on the day gives each half its own Refuse.
+**The agent's recommendation, told to him, not ruled:** for one person, when the days dragged hold two or more separate leaves, one line per leave (never per day) with its dates, half and state, all picked to start with; a tap leaves one out; Approve, Refuse, Move and Delete act on the picked ones and carry the count; Refuse takes every one picked, an approved half too. One leave: no list. A leave longer than the drag: only the days dragged, its line saying so. Several people: as today at first. It takes in the grey remark lines (D1347, D1362).
+**To settle with him at the drawing:** a list by leave or by day; what Refuse does to an approved half.
+**When and where:** a drawing for his look first (D1625; being made 22 Dec 26), then built with the new day window ([LW-FULL-EDITING]; D3027, D2926, D2965), never in round 15. That window's plan gives the drag window no new power today, so the plan is revised first. `raptor-port/src/leavewar/ui/SelectSheet.tsx`, `raptor-port/src/leavewar/state/store.ts`. A FULL check: it decides leave.
 
 ### [LW-DAYLIST-WORDS-REFUSED] A remark that can't be saved: the "Blocked:" note under its own box, the words kept (his D4243, 20 Dec 26, chat 484) — OPEN
 

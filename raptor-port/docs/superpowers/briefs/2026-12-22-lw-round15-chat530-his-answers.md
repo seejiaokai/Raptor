@@ -1,0 +1,12 @@
+# Round 15 of [LW-UNDO-LANDING-GAPS]: his answers to chat 530's questions, word for word
+
+The page: https://claude.ai/artifact/HW74qvhwv8jSosioatRah1 (round 1 of 2, made and reviewed by Opus, D4337), then the chat.
+
+## Round 1 (22 Dec 26)
+
+- **On Question 3:** "Q3 wouldn't the leave war branch that is not built fix this? I'm not sure if it's already in the mockup"; "Like when u select an input with 2 or more items u can already individually refuse the specific input"; "Why would you need an answer for question three if we are going to build it next time". Withdrawn; filed as [LW-DRAG-LISTS-LEAVE].
+- **On Question 4:** "Also, in what situation will I see this blocked?"; "Q4 fable what do u think". Told: when a save can't be made (a damaged week, a clash, someone changing the same days first, a change that isn't his). A fresh Fable, asked blind, chose A and suggested one rule for every button; the host agreed.
+- **"1 2 4 as recommended"**, to the chat's last wording of the three:
+  1. Refusing a leave with more than 20 files: it is refused and every file stays. (The page's A adds: they stay if it is approved again; nobody can add more while it has 20 or more; one new leave replacing two half-day bids with 11 and 10 files keeps all 21.)
+  2. The note for a 21st file: "…would have 21 files, and it can hold only 20."
+  4. The next ✕ after "Delete": the warning comes back first, as one rule for every button: ✕ closes without saving only while the warning is on screen; if the warning has gone, ✕ tries to save and warns again.
