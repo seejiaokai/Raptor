@@ -22,6 +22,7 @@ the later merge keeps both (D78).
 ## Now
 <!-- now:claude/db-limits-test-398 -->
 ### CHAT 513 (after 506) — [DB-LIMITS-TEST]: the first look's correction APPROVED (D4351), not built; the build is next — written 22 Dec 26, verify before use
+- **Held by chat 523 since 22 Dec 26** (521 and 522 were taken): at "Pick up here" step (3), the build.
 - **Where it stands:** the first look was built by chat 506 (D4326) and read by its four readers here. **11 findings, six serious, all reproduced:** `raptor-port/docs/superpowers/briefs/2026-12-22-db-limits-first-look-reads.md`, "The result". No code has changed since `28927f8f39`.
 - **The correction:** `raptor-port/docs/superpowers/plans/2026-12-22-db-limits-first-look-fix-design.md`. **Its top part, "The corrections after its two reads", rules**; below it, a fresh Fable's redesign. Its two readers (Astra, a fresh Opus) said "not to him yet"; the top part answers them, and two fresh readers have since read it (next line but one).
 - **The serious new thing (in the code as built too):** a request can leave the browser without the stop seeing it (an extreme made-up page, 6 of 6; his real recordings show no such request). The fix: the first look's window is started so that no server name resolves; the stop sends every approved request itself, from Node.

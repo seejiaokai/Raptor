@@ -2,6 +2,8 @@
 
 Two parts: **the corrections, which rule**, then a fresh Fable's design they correct. Approved for the build by his D4326 (it replaces D4325): **Opus 5.6 builds, not Astra** - read "Astra" as "the builder" wherever the text below names who builds. The builder works from this file alone. The files under `D:/raptor-work/502/` it names are private or scratch; no real Microsoft server name is in this file.
 
+**Corrected after its four reads by his D4351 (22 Dec 26):** `2026-12-22-db-limits-first-look-fix-design.md`, whose "As built" says what the code now does. The lines below marked D4351 are already put right.
+
 # Corrections to redesign3.md (host, from Astra's last check, 21 Dec 26). Where the two differ, this file rules.
 
 Source: `design-read3-report.md`. The host agrees with every finding. Each needs a test that fails first.
@@ -10,7 +12,7 @@ Source: `design-read3-report.md`. The host agrees with every finding. Each needs
 2. **Approvals bind the whole exchange.** `proofHosts`' answer and the settings' fingerprint are kept by the proving policy at the start and compared **before every request is sent**, the reads included, not only before and after.
    A difference: nothing more is sent; `FIRST_LOOK_CHANGED` (list or mark) or `BASE_CHANGED`/`BINDING_MISMATCH` as today's rules name a changed setting.
 3. **Nothing is lost silently, and it always ends.** `awaiting` is armed for **every** redirect the guard re-opens, the sign-in server's included; a replacement page that never starts is `NO_REPLY`. The 15 minutes start before the
-   first navigation. Running out is terminal: it sets `stuck SIGNIN_NEEDED`, and a late answer is refused. The three reads have their own limit: 2 minutes in all and at most 20 further pages of the user list; past either, `FORM`.
+   first navigation and belong to the policy, which reads them before every request and every answer (D4351). Running out is terminal: it sets `stuck SIGNIN_NEEDED`, and a late answer is refused. The three reads have their own limit: 2 minutes in all and at most 20 further pages of the user list; past either, `FORM`.
 4. **The first true reason is printed.** The policy's reason is taken before the window-closed check, in `signPage` and in `visit`; a closed window with a reason prints both lines, the reason first. A database answer that is not valid
    JSON is `FORM`, never `INTERNAL`. Both tested through the whole `visit`.
 5. **Commands.** `AWAITS_DESIGN` is checked before the arguments' own rules, and carries the letter that was typed, or A where none was. `first-look` with anything after it stays `ARGUMENTS`.
@@ -67,7 +69,7 @@ Text that tests cut by, never to change [code]: `async function command(argv)`, 
   - the list's one database address equals the file's and passes `hostKind`, else `ADDRESS`;
   - exactly one relay, `lists.relay` = `{by:'owner', date, digest: fingerprint(its exact origin)}`, and it passes `hostKind` in the step `prove`, else `NOT_APPROVED`;
   - `HOSTS_CHANGED` passes through as itself;
-  - it returns `fingerprint([list, lists.relay, addressKey(io)])`, compared again before DONE.
+  - it returns `fingerprint([list, lists.firstLook, lists.vocabulary, lists.relay, addressKey(io)])`, compared before every send and again before DONE (D4351).
 
 ### Step 3 — the exchange (tests R9–R14, B1–B16 first)
 
@@ -123,7 +125,7 @@ Redirects are resolved against the file's address inside a `try`, never against 
 1. `p.policy.proveStart(p.maker)`.
 2. `p.maker.goto(<file's address>/)`, its rejection swallowed as today.
 3. `wait(letter)` prints the sentence.
-4. Poll every 100 ms until `settled()`, the window is closed, the guard has tripped, or 15 minutes pass. On a disk store the limit is fixed; a memory store may set `io.proveLimit` for tests.
+4. Poll every 100 ms until `settled()`, which the policy's own 15 minutes also end (D4351), the window is closed, or the guard has tripped. On a disk store the limit is fixed; a memory store may set `io.proveLimit` for tests.
 5. Window closed and nothing settled: `INTERRUPTED`. Otherwise return. No drain here: Microsoft's page may still be polling.
 
 **`limits-guard.mjs`, `createGuard`**
@@ -148,8 +150,8 @@ Redirects are resolved against the file's address inside a `try`, never against 
   2. `lookAddress` set to null if it holds anything, before anything that can fail;
   3. `proofHosts(io)`, its answer kept;
   4. open A with `{first:true,mode:'observe',prove:true}`; `hisClick('prove')`; `signPage(…,'prove',wait)`; `finishSign(io,'A',false)`; the handle's `readStates()`; `io.proveDatabase()`;
-  5. `proofHosts(io)` again equals the kept answer, else `FIRST_LOOK_CHANGED`; `unfailed(io)`; `proveNote('OK')`;
-  6. on any stop: `proveNote(code,detail)` through `after`, a failed write added as a further line.
+  5. `proofHosts(io)` again equals the kept answer, else `FIRST_LOOK_CHANGED`;
+  6. `visit` writes the one note, once, after it has settled the line: `OK` after `unfailed(io)`, or the code that is printed first; a failed write is a further line (D4351).
 - `visiting`: after its flags check, `if(op==='prove') return proveFirst(…)`. Its old `first-look` branch stays, reached by no command.
 
 ### Step 5 — `limits-approved.mjs`
@@ -217,7 +219,7 @@ Nothing else is new. Nothing goes to Power Apps at all. The test makes no delibe
 | `STOPPED PRIVATE`, `NOT_MADE_HERE` | The private store or the folder's record is not as left | Nothing | Looks |
 | `STOPPED ADDRESS`, window opened | It answered, but not by sending the window to sign-in | One GET | Checks the address with him |
 | `STOPPED HOST` | The database's sign-in would use, or Microsoft's page moved to, a server not on the list | One GET, or his sign-in so far | Reads the note; a new server needs his yes |
-| `STOPPED NO_REPLY` | A step got no answer: connection lost, or no such address | Up to that step | Clears the folder; run again; twice, looks |
+| `STOPPED NO_REPLY` | A step got no answer: connection lost, or no such address. A sign-in try he has replaced does not count (D4351) | Up to that step | Clears the folder; run again; twice, looks |
 | `STOPPED SIGNIN_NEEDED` | 15 minutes passed on Microsoft's page | His sign-in so far | Clears the folder; run again |
 | `STOPPED INTERRUPTED` | He closed the window | As far as it got | Clears the folder; run again |
 | `STOPPED FORM` | The answer came in an order or form the stop does not know, or the database's answers were malformed | Up to that point | A design stop; reads the note |
@@ -226,7 +228,7 @@ Nothing else is new. Nothing goes to Power Apps at all. The test makes no delibe
 | `STOPPED ENVIRONMENT` | It belongs to another environment | Sign-in; two reads | The same |
 | `STOPPED ORGANISATION` | Its two answers disagree | Sign-in; two reads | Looks |
 | `STOPPED INTERNAL` | The test itself failed | Unknown | Looks before any repeat |
-| `FAILED REQUEST_UNCERTAIN`, `UNROUTED` | A request lost its answer, or the stop tripped | Unknown | Stops; reads every line |
+| `FAILED REQUEST_UNCERTAIN`, `UNROUTED` | A request to the database or the extra server lost its answer, the stop never got to judge one, or the stop tripped. One sent to a sign-in server and never answered does not count (D4351) | Unknown | Stops; reads every line |
 | A reason and `STOPPED INTERRUPTED` | It stopped for that reason and he also closed the window; the reason is first [run] | As the reason | As the reason |
 | `DONE OK` | All matched | Sign-in; the three reads | Clears the folder (recommended) |
 
@@ -278,7 +280,7 @@ After every stop that comes once the window has opened, the agent runs `abandon-
 17. The exact pending read asked from the first tab arrives nowhere; from the read tab it does.
 18. Two requests racing for one step: one passes, the other is refused, and the step ends as R11 says.
 19. A trip before the last check prevents `DONE`; a trip after it prints beside `DONE`.
-20. Every stop leaves `lookAddress` null, including after an earlier old-path pass, and writes no `signins`.
+20. Every stop of a first look that has begun leaves `lookAddress` null, including after an earlier old-path pass, and writes no `signins`. One refused `ARGUMENTS` or `NO_BINDING` writes nothing at all (D4351).
 21. With a pass just made, `confirm`, an acting window, `dataSignin` and `renew` are still refused.
 22. `structure()` passes the three browser-side files on its lists alone.
 23. The approved table goes red on exactly the ten named entries.
@@ -340,10 +342,10 @@ Steps 1 to 5 are built, tests first. The approved table changed on exactly the t
 `structure` is untouched. Where the text above left room, or two parts of it differed, the build does this. The
 readers judge each.
 
-1. **The limit running out is `SIGNIN_NEEDED` at every stage** (correction 3 over part 2's `FORM` for a relay page that never posts on). The note's stage says where it stood.
+1. **The limit running out is `SIGNIN_NEEDED` at every stage** (correction 3 over part 2's `FORM` for a relay page that never posts on). The note's stage says where it stood. The limit is the policy's own (D4351).
 2. **A page opened again is tracked by its own token**, handed out by the route as it opens it (`reopened`), not by a mark set in `reply`. Two redirects in a row make the first page fail too; one shared mark would have read that as a lost answer.
 3. **The first page load is tracked the same way**, so a first page that never starts is `NO_REPLY` at once.
-4. **A lost answer in a window he has closed is `INTERRUPTED`**, not `NO_REPLY`.
+4. **A lost answer in a window he has closed is `INTERRUPTED`**, not `NO_REPLY`. Which of the two is decided when the reason is first told, and then stays (D4351).
 5. **Closed while a page still loads**, the guard may add its own old line `FAILED UNROUTED` before `STOPPED INTERRUPTED`. That detection is unchanged by the design. During a read, closing gives `FAILED REQUEST_UNCERTAIN`, as in every other command.
 6. **A read that gets no answer** prints `FAILED REQUEST_UNCERTAIN` and then `STOPPED NO_REPLY`.
 7. **The proving policy keeps the address and the server list it started with**, and compares the whole approval and every setting before each send. A change found later, on an answer or a redirect, still prints as the change.

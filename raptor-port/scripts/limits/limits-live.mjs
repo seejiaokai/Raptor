@@ -142,7 +142,7 @@ export function practiceId(row,table) {
 }
 function checked(name,result,s) {
   form(result&&typeof result==='object'&&!array(result)&&!result.error)
-  if(name==='WhoAmI') form([result.UserId,result.OrganizationId,result.BusinessUnitId].every(guid))
+  if(name==='WhoAmI') form([result.UserId,result.OrganizationId,result.BusinessUnitId].every(guid)&&!array(result.value))
   else if(name==='roleOrigin') form(result.roleid===s.role&&string(result.name)&&guid(result._createdby_value)&&
     string(result.createdon)&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(result.createdon)&&
     Number.isFinite(Date.parse(result.createdon))&&!array(result.value))
@@ -150,7 +150,7 @@ function checked(name,result,s) {
     result.RolePrivileges.every(x=>guid(x?.PrivilegeId)&&depths.includes(x.Depth)))
   else if(name==='RetrieveCurrentOrganization') {
     const d=result.Detail
-    form(d&&[d.OrganizationId,d.EnvironmentId,d.TenantId].every(guid))
+    form(d&&[d.OrganizationId,d.EnvironmentId,d.TenantId].every(guid)&&!array(result.value))
   } else if(name==='systemusers') {
     form(array(result.value)&&result.value.every(user=>guid(user?.systemuserid)&&typeof user.isdisabled==='boolean'&&
       (guid(user.azureactivedirectoryobjectid)||user.azureactivedirectoryobjectid===null)&&
@@ -831,7 +831,8 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
       [new Refusal('INTERNAL',opening??(refusal&&error.letter||letter))]
     const seen=new Set()
     const [first,...later]=[...trips,...found,...carried,...unknown,...shut].filter(x=>{
-      const key=x.code+' '+x.letter
+      // D4351. A first look keeps both lines of one code: what it stopped on, and what then failed.
+      const key=x.code+' '+x.letter+(op==='prove'?' '+(x.status??'STOPPED'):'')
       if(seen.has(key)) return false
       seen.add(key)
       return true
@@ -841,12 +842,29 @@ export async function visit(io,profiles,op,letter,open,wait,flags=[]) {
     stop.cause=error
     return stop
   }
+  // D4323, D4351. A first look's one note is written here, once, with the reason that is printed first.
+  let noted=false
+  function note(code,detail) {
+    const failed=[]
+    if(op!=='prove'||noted||!handles.has('A')) return failed
+    noted=true
+    after(()=>proveNote(io,'A',code,detail),'A',failed)
+    return failed
+  }
   let result
-  try {result=await visiting(io,handles,op,letter,watched,prompt,flags)}
-  catch(error) {
+  try {
+    result=await visiting(io,handles,op,letter,watched,prompt,flags)
+    if(op==='prove') {
+      unfailed(io)
+      const failed=note('OK')
+      if(failed.length) throw withLater(new Refusal('INTERNAL','A'),failed,'A')
+    }
+  } catch(error) {
     const state=windows()
-    if(!state.trips.length&&!state.shut.length) throw error
-    throw line(state,error)
+    const stop=state.trips.length||state.shut.length?line(state,error):error
+    const code=stop instanceof Refusal?stop.code:'INTERNAL'
+    const failed=note(code,error instanceof Refusal&&error.code===code?error.detail:undefined)
+    throw failed.length?withLater(stop,failed,'A'):stop
   }
   // A trip can follow the last save, while its lock is being released.
   const state=windows()
@@ -863,22 +881,14 @@ async function proveFirst(io,handles,letter,open,wait,flags) {
   const approvals=proofHosts(io)
   const handle=await open('A',{first:true,mode:'observe',prove:true})
   handles.set('A',handle)
-  try {
-    handle.hisClick('prove')
-    await signPage(io,'A','prove',wait)
-    await finishSign(io,'A',false)
-    await handle.readStates()
-    await io.proveDatabase()
-    let now
-    try {now=proofHosts(io)} catch(error) {throw translated(error,'FIRST_LOOK_CHANGED','A')}
-    need(now===approvals,'FIRST_LOOK_CHANGED','A')
-    unfailed(io)
-    proveNote(io,'A','OK')
-  } catch(error) {
-    const later=[]
-    after(()=>proveNote(io,'A',error instanceof Refusal?error.code:'INTERNAL',error?.detail),'A',later)
-    throw later.length?withLater(error,later,'A'):error
-  }
+  handle.hisClick('prove')
+  await signPage(io,'A','prove',wait)
+  await finishSign(io,'A',false)
+  await handle.readStates()
+  await io.proveDatabase()
+  let now
+  try {now=proofHosts(io)} catch(error) {throw translated(error,'FIRST_LOOK_CHANGED','A')}
+  need(now===approvals,'FIRST_LOOK_CHANGED','A')
 }
 async function visiting(io,handles,op,letter,open,wait,flags) {
   need(!flags.length||flags.length===1&&flags.at(0)==='--signin','ARGUMENTS')

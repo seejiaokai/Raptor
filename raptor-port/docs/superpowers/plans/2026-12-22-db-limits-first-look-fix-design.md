@@ -1,7 +1,7 @@
 # The first look's correction after its four reads (22 Dec 26, D4323, D4326, D4310) — [DB-LIMITS-TEST]
 
 A fresh Fable's redesign (chat 513), of the 11 findings in `raptor-port/docs/superpowers/briefs/2026-12-22-db-limits-first-look-reads.md`. It corrects
-`2026-12-21-db-limits-first-look-design.md`, which otherwise stands. **Approved by his D4351 (22 Dec 26), not built yet.** Opus builds it, tests first; all four readers read it (D4310).
+`2026-12-21-db-limits-first-look-design.md`, which otherwise stands. **Approved by his D4351 (22 Dec 26) and built by chat 523, tests first: "As built", next below the named changes.** All four readers read it (D4310).
 
 **The host's notes, which rule where they differ:**
 1. **Its unknown 1, checked in the recording of his two real sign-ins:** every request Microsoft's sign-in page made to a listed server was answered; none was left open as the page
@@ -52,6 +52,23 @@ A fresh Fable and a fresh Astra read points 1 to 9, blind (`D:/raptor-work/513/f
 - **To point 3, a trap:** the second call is refused before the shared `try`, by its own mark (`routed.has` before `routed.add`), or its catch would abort the first call and name `NO_REPLY`.
 - **To point 5:** the check comes before `policy.reopened(page)`, so an old try takes no token.
 - **To point 9, not closed by the wait alone:** after `leave` the refused file is in `attempts` and `states()` calls it uncertain. In a `prove` window settle it at its refusal, or run `readStates` before `leave`.
+
+### As built (chat 523, 22 Dec 26, Opus 5.6)
+
+Tests first: `limits-first-look-fix.test.mjs` (31, no browser) and `limits-first-look-fix-window.test.mjs` (22, real Chromium). On the code before the change 25 and 19 of them failed,
+each for its own reason; the rest hold today and are marked so or are controls. B5 has its added case; no other existing test is edited. Where the text left room, the build does this:
+
+1. **One mark, not a removal from the waiting list.** The guard's own check at the send needs the request to be on that list, so a request the stop has dealt with gets `settled`, and
+   `readStates` does not wait for it. So **six** approved entries are renewed, not five: `proofHosts`, `readPolicy`, `signPage`, `openProfile`, `route` and `readStates`. Only a first look's window ever sets the mark.
+2. **What is settled:** in the step, a request sent to a listed sign-in server (`info.signin` without `info.root`: a proving policy says so for host kind `signin` only), and one whose answer is held. In a first look's window at
+   any time, a request refused unsent whose refusal the browser took: it counts as `refused`, so point 9 is closed too. A read, the database's root and the extra server are waited for as before.
+3. **The limit and the approvals** are read at the start of each check and again, together, straight after the address check. Nothing waits between that and the send.
+4. **A second route call for one request** returns at once: nothing sent, nothing let go, no reason set.
+5. **A late answer** of the exchange is refused `HIS_CLICK` once the last answer is in or its try is replaced. The route asks again after the wait for an old redirect's abort, before `reopened`.
+6. **The window's launch rules:** `--host-resolver-rules=MAP * ~NOTFOUND`, `--proxy-server=http://127.0.0.1:9` (nothing listens there), `--proxy-bypass-list=<-loopback>` so that this PC's own address is not let past
+   the proxy, and `--force-webrtc-ip-handling-policy=disable_non_proxied_udp`. W11 opens the window by `openProfile` itself, beside a control without the four rules that must let the page's files out.
+7. **The late answer's cookie** is left as it is, pinned by a test: it can change a cookie and nothing else. Keeping it apart from the window's own cookies would need a second store.
+8. `timeUp` has no caller left in the code. Two existing tests call it, so it stays.
 
 ---
 

@@ -180,7 +180,12 @@ export async function openProfile(io,letter,folder) {
     recordLocal(io,{kind:'profile',id:folder,name:letter,operation:'open'})
   })
   need(requirePolicy(io,letter)===policy,'NO_SHAPE',letter)
-  const context=await chromium.launchPersistentContext(folder,{...profileOptions(),headless:false})
+  const options={...profileOptions(),headless:false}
+  // D4351. The first look's own window has no way out: no name or address resolves in it, its proxy does not
+  // exist, and a peer connection may use nothing else. The guard sends every approved request itself, from Node.
+  if(policy.prove) options.args.push('--host-resolver-rules=MAP * ~NOTFOUND','--proxy-server=http://127.0.0.1:9',
+    '--proxy-bypass-list=<-loopback>','--force-webrtc-ip-handling-policy=disable_non_proxied_udp')
+  const context=await chromium.launchPersistentContext(folder,options)
   try {
     need(requirePolicy(io,letter)===policy,'NO_SHAPE',letter)
     localFolder(io,folder)
@@ -796,6 +801,8 @@ function createGuard(io,letter,policy) {
   }
   async function route(handler) {
     const req=handler.request()
+    // D4351. One call for one request. A second sends nothing and touches nothing: letting it go would let the first go.
+    if(policy?.prove&&routed.has(req)) return
     routed.add(req)
     const task=active
     const event=events.get(req)
@@ -878,6 +885,11 @@ function createGuard(io,letter,policy) {
         const info=policy.check(req,personal)
         event.approved=true
         event.fetched=true
+        // D4351. In the first look's step a request sent to a listed sign-in server is not waited for. DONE rests on
+        // the exchange, where every step needs its own answer. The database's own root is a sign-in request too, but
+        // not one of these. It and the extra server are waited for until the browser itself reports their end:
+        // unanswered, their stage cannot reach the last one.
+        if(policy.prove&&info.signin&&!info.root) event.settled=true
         const response=await fetchChecked()
         event.reply=true
         if(await policy.reply(info,response)) {
@@ -895,6 +907,8 @@ function createGuard(io,letter,policy) {
           address(next)
           navigations.set(page,count+1)
           await handler.abort()
+          // He may have replaced this try while it was let go. The page he is on now stays.
+          if(policy.stale?.(info)) return
           const token=policy.reopened?.(page)
           void page.goto(next).catch(()=>{policy.lost?.(page,token)})
           return
@@ -997,6 +1011,14 @@ function createGuard(io,letter,policy) {
       },letter,later)
       if(event&&!event.fetched) event.aborted=true
       if(await after(()=>handler.abort(),letter,later)&&event) event.aborted=false
+    } finally {
+      // D4351. In a first look the stop has the last word on a request it refused unsent, and in its step on one it
+      // holds the answer to. The page may be gone before the browser says that the request ended.
+      if(policy?.prove&&event) {
+        const refused=event.aborted&&!event.fetched
+        if(refused) Object.assign(event,{open:false,failed:true})
+        if(refused||event.reply&&!attempts.includes(event)) event.settled=true
+      }
     }
   }
   const navigations=new WeakMap(),dropped=new Set()
@@ -1269,9 +1291,10 @@ function createGuard(io,letter,policy) {
   }
   async function readStates() {
     const until=Date.now()+10000
-    while([...pending].some(req=>events.get(req)!==active?.checking)&&Date.now()<until)
+    const waiting=()=>[...pending].map(req=>events.get(req)).some(x=>x!==active?.checking&&!x.settled)
+    while(waiting()&&Date.now()<until)
       await new Promise(resolve=>setTimeout(resolve,10))
-    if([...pending].some(req=>events.get(req)!==active?.checking)) {
+    if(waiting()) {
       failure??='REQUEST_UNCERTAIN'
       fail()
       reason='REQUEST_UNCERTAIN'

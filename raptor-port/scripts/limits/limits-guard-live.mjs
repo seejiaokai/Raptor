@@ -119,7 +119,7 @@ export function proofHosts(io) {
   const relays=list.hosts.filter(x=>x.kind==='relay'),mark=marks.relay
   need(relays.length===1&&mark?.by==='owner'&&Boolean(mark.date)&&mark.digest===fingerprint(relays[0].origin),'NOT_APPROVED')
   named(relays[0].origin,'relay','prove','NOT_APPROVED')
-  return fingerprint([list,mark,addressKey(io)])
+  return fingerprint([list,marks.firstLook,marks.vocabulary,mark,addressKey(io)])
 }
 
 const known=new Set(vocabulary)
@@ -352,15 +352,26 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
   const settings=prove&&fingerprint(firstSettings(io)),approvals=prove&&proofHosts(io)
   const database=prove&&firstSettings(io).LT_ORG_URL,servers=prove&&approvedList(io).hosts
   const answers={}
-  let tab,stage='idle',stuck,awaiting,proving,reading,readUntil,asking,denied,userPages=0
+  // A page request of the tab that a newer one replaced, and the page request behind each sign-in answer.
+  const left=new WeakSet(),asked=new WeakMap()
+  let tab,stage='idle',stuck,told,until,newest,awaiting,proving,reading,readUntil,asking,denied,userPages=0
   const listed=(kind,origin)=>servers.some(x=>x.kind===kind&&x.origin===origin)
   const shut=target=>target.isClosed()
   // The first reason stays. Nothing passes after it, a late answer included. An answer lost
-  // because he closed the window can be noticed before the closing is.
+  // because he closed the window can be noticed before the closing is, until it is first told.
   function stop(code) {
     stuck??=code
-    return new Refusal(stuck==='NO_REPLY'&&shut(tab)?'INTERRUPTED':stuck,letter)
+    told??=stuck==='NO_REPLY'&&shut(tab)?'INTERRUPTED':stuck
+    return new Refusal(told,letter)
   }
+  // D4351. The limit is the policy's own. It is read before every request and every answer of the
+  // exchange, and by whoever waits, so nothing that comes after it can move a stage.
+  function ended() {
+    if(stage!=='done'&&Date.now()>=until) stuck??='SIGNIN_NEEDED'
+    return stuck
+  }
+  // An answer that no longer counts: the exchange is over, or he has replaced the try it belongs to.
+  const stale=info=>stage==='done'||left.has(asked.get(info))
   function unchanged() {
     try {
       need(fingerprint(firstSettings(io))===settings,'BINDING_MISMATCH')
@@ -373,15 +384,22 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
     let fatal
     try {
       need(tab,'NO_SHAPE')
-      if(stuck) throw stop(stuck)
+      if(ended()) throw stop(stuck)
       unchanged()
       const raw=req.url(),frame=req.frame(),page=frame.page(),plain=req.method()==='GET'&&req.postData()==null
       const top=page===tab&&frame===tab.mainFrame(),nav=top&&req.isNavigationRequest()
-      if(nav) awaiting=undefined
+      if(nav) {
+        awaiting=undefined
+        if(newest) left.add(newest)
+        newest=req
+      }
       // Only a refused page of the tab itself ends the step, and only before the last answer.
       if(nav&&stage!=='done') fatal='HOST'
       const kind=hostKind(io,raw,false,true,personal)
       need(['signin','relay','data'].includes(kind),'HOST')
+      // D4351. Both again after the address check. Nothing waits between here and the send.
+      unchanged()
+      if(ended()) throw stop(stuck)
       if(fatal) fatal='FORM'
       let sender
       try {sender=new URL(page.url()).origin} catch { /* a blank page sends nothing */ }
@@ -390,7 +408,9 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
         /^application\/x-www-form-urlencoded(?:;|$)/i.test(type)&&listed(kind,sender)&&origin===sender
       if(kind==='signin') {
         need(stage==='signin'&&top&&(nav||listed('signin',sender)),'HIS_CLICK')
-        return {signin:true}
+        const info={signin:true}
+        if(nav) asked.set(info,req)
+        return info
       }
       if(kind==='relay') {
         need(stage==='signin'&&raw===new URL(raw).origin+'/'&&form('signin'),'HIS_CLICK')
@@ -420,7 +440,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
     }
   }
   function proveReply(info,response) {
-    if(stuck) throw stop(stuck)
+    if(ended()) throw stop(stuck)
     const status=response.status()
     if(info.data) {
       if(Date.now()>readUntil) throw stop('FORM')
@@ -429,9 +449,11 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
         denied={detail:redirect?'redirect':String(status),read:asking}
         return true
       }
-      pending.answered=true
+      if(pending) pending.answered=true
       return
     }
+    // Neither handed over nor opened again.
+    need(!stale(info),'HIS_CLICK')
     if(info.relay) {
       if(status!==200) throw stop('FORM')
       stage='relayed'
@@ -556,7 +578,7 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
     }
   }
   const policy=Object.freeze({
-    first,mode,check,record,observed:()=>structuredClone(records),
+    first,mode,prove,check,record,observed:()=>structuredClone(records),
     lookStart,keepLook,lookNow,expire,
     silence(){expire();silent=true;confirmed=undefined;dataPage=makerPage=undefined;replySeen=false;signinOK=false;click=undefined},
     connection(page){need(page&&mode==='act'&&!first&&!click,'HIS_CLICK');click={page,spent:false}},
@@ -566,39 +588,44 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
       need(prove&&!tab&&page,'NO_SHAPE')
       tab=page
       stage='start'
+      until=Date.now()+(io.store.disk?900000:io.proveLimit??900000)
       return awaiting={}
     },
-    settled:()=>Boolean(stuck)||stage==='done',
-    stopped() {if(stuck) throw stop(stuck)},
-    timeUp() {if(stage!=='done') stop('SIGNIN_NEEDED')},
+    settled:()=>Boolean(ended())||stage==='done',
+    stopped() {if(ended()) throw stop(stuck)},
+    timeUp() {if(stage!=='done') stuck??='SIGNIN_NEEDED'},
+    // The route asks once more after it let a redirect go, before it opens the next page.
+    stale:info=>prove&&stale(info),
     proved() {
       need(prove&&tab,'NO_SHAPE')
-      if(stuck) throw stop(stuck)
+      if(ended()) throw stop(stuck)
       need(stage==='done',stage==='signin'?'SIGNIN_NEEDED':stage==='relayed'?'FORM':'NO_REPLY')
       proving=database
     },
     // The route's word on a request that failed after it passed, or was never answered.
     refused(req,code,unanswered) {
-      if(!prove||!tab||stuck||code==='UNROUTED') return
-      // He closed the window. That is not a lost answer.
-      if(shut(tab)&&(unanswered||code==='REQUEST')) return
+      if(!prove||!tab||ended()||code==='UNROUTED') return
+      // A read is judged by its own tab.
       if(stage==='done') {
         if(unanswered&&pending?.seen&&pending.url===req.url()&&!shut(reading)) pending.unanswered=true
         return
       }
+      // He closed the window. That is not a lost answer.
+      if(shut(tab)&&(unanswered||code==='REQUEST')) return
       let nav=false
       try {nav=req.isNavigationRequest()&&req.frame()===tab.mainFrame()} catch { /* a page with no frame yet */ }
-      if(!nav) return
+      // Only the page request the tab is on can end the step. One he has replaced cannot.
+      if(!nav||left.has(req)) return
       // A changed setting or approval also fails the route's own checks. Name the change.
       try {unchanged()} catch {return}
-      stop(unanswered?'NO_REPLY':['HOST','ENVIRONMENT','INTERRUPTED','HOSTS_CHANGED'].includes(code)?'HOST':'FORM')
+      stuck=unanswered?'NO_REPLY':['HOST','ENVIRONMENT','INTERRUPTED','HOSTS_CHANGED'].includes(code)?'HOST':'FORM'
     },
     // Each page the route opens again has its own token. The one it replaces also fails, and must not count.
     reopened(page) {
       if(prove&&page===tab) return awaiting={}
     },
     lost(page,token) {
-      if(prove&&token&&page===tab&&token===awaiting&&!shut(tab)) stop('NO_REPLY')
+      if(prove&&token&&page===tab&&token===awaiting&&!shut(tab)&&!ended()) stuck='NO_REPLY'
     },
     // The one record of a first look: fixed words only.
     note(code,detail) {
@@ -718,7 +745,8 @@ export function readPolicy(io,letter,{first=true,mode='observe',partTwo=false,pr
         return answer
       } catch(e) {
         if(!prove||e instanceof Refusal||shut(page)) throw e
-        need(!pending.unanswered,'NO_REPLY')
+        // The page's own clock can run out just before the guard's. Sent and not answered is still no reply.
+        need(!pending.unanswered&&!(e?.name==='TimeoutError'&&pending.seen&&!pending.answered),'NO_REPLY')
         need(!pending.answered,'FORM')
         throw e
       } finally {
@@ -1030,18 +1058,16 @@ export async function signPage(io,letter,data,wait) {
   const p=profile(io,letter)
   if(data==='prove') {
     // D4323. The step ends by itself: on the kept answer, the first refused page, a closed window or the limit.
-    const until=Date.now()+(io.store.disk?900000:io.proveLimit??900000)
     const first=p.policy.proveStart(p.maker)
     await p.maker.goto(firstSettings(io).LT_ORG_URL+'/').catch(()=>{p.policy.lost(p.maker,first)})
     await wait?.(letter)
-    while(!p.policy.settled()&&p.handle.open()&&!p.guard.failed()&&Date.now()<until)
+    while(!p.policy.settled()&&p.handle.open()&&!p.guard.failed())
       await new Promise(resolve=>setTimeout(resolve,100))
     // The policy's own reason comes before anything a closed window says.
     p.policy.stopped()
     const tripped=p.guard.failed()
     if(tripped) throw Object.assign(new Refusal(tripped,letter),{status:'FAILED'})
-    need(p.policy.settled()||p.handle.open(),'INTERRUPTED',letter)
-    p.policy.timeUp()
+    need(p.policy.settled(),'INTERRUPTED',letter)
     return p.policy.stopped()
   }
   if(data) {

@@ -175,6 +175,18 @@ test('B5 a refused try, a reload and another method on the sign-in page',limit,a
   })
   assert.deepEqual(await first,['DONE'])
   assert.deepEqual(s.arrivals.slice(1,5),['signin GET /authorize','signin POST /login','signin GET /authorize','signin POST /login'])
+  // The other way itself: pressed, sent, and the sign-in goes through by it.
+  const other=await setup(t,{byHand:true,at({label,html}) {
+    if(label==='signin POST /login') html('That did not work.'+post('/other','Use another way'))
+    else if(label==='signin POST /other') html(post(relay+'/')+auto)
+    else return false
+    return true
+  }})
+  assert.deepEqual(await other.run(async()=>{
+    await other.page.getByText('Next').click()
+    await other.page.getByText('Use another way').click()
+  }),['DONE'])
+  assert.deepEqual(other.arrivals.filter(x=>x.startsWith('signin POST')),['signin POST /login','signin POST /other'])
 })
 test('B6 kept sign-ins need no click, and one of another account is refused',limit,async t=>{
   const quick=await setup(t,{quick:true})
