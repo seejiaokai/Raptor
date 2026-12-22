@@ -19,7 +19,7 @@ globalThis[Symbol.for('raptor.crashRoute')] = true
 
 const entry = (process.argv[1] || '').replaceAll('\\','/')
 const tool = /\/node_modules\/(?:npm\/bin\/(?:npm|npx)-cli\.js|typescript\/bin\/tsc|vite\/bin\/vite\.js|vitest\/vitest\.mjs|(?:@playwright\/test|playwright(?:-core)?)\/(?:cli\.js|lib\/worker\/workerProcessEntry\.js))$/i
-const warn = e => console.error('Running browser uncounted: ' + e.message)
+const warn = e => console.error('Running browser uncounted: ' + (e?.message ?? e))
 if (process.env.CI === undefined && /\/npm-cli\.js$/i.test(entry)) {
   try {
     const { npmJob, targetsPackage } = await import('./pc-install.mjs')
@@ -35,8 +35,8 @@ if (process.env.CI === undefined && /\/npm-cli\.js$/i.test(entry)) {
 } else if (process.env.CI === undefined && !tool.test(entry)) {
   const count = api => {
     const raw = Symbol.for('raptor.bookedLaunch')
-    for (const engine of [api.chromium, api.webkit, api.firefox].filter(Boolean)) {
-      if (engine[raw]) continue
+    for (const engine of [api.chromium, api.webkit, api.firefox]) try {
+      if (!engine || engine[raw]) continue
       engine[raw] = engine.launch
       for (const method of ['launch','launchPersistentContext','launchServer']) {
         const launch = engine[method]
@@ -63,14 +63,18 @@ if (process.env.CI === undefined && /\/npm-cli\.js$/i.test(entry)) {
           } catch (e) { ticket?.finish(); throw e }
         }
       }
-    }
+    } catch (e) { warn(e) }
   }
   try { count(createRequire(import.meta.url)('playwright-core')) } catch (e) { warn(e) }
-  // A script of another checkout, or behind a resolve hook, loads its own Playwright: count each one as it is loaded.
+  // A script of another checkout, or behind a resolve hook, loads its own Playwright: count each one as it is loaded, by the
+  // file it came from. The name asked for can be anything, and a helper passing a launch on would be counted twice.
+  const theirs = /[\\/]node_modules[\\/](?:@playwright[\\/]test|playwright(?:-core)?)[\\/]/
   const load = Module._load
   Module._load = function (...args) {
     const loaded = load.apply(this, args)
-    try { if (/playwright/i.test(args[0]) && loaded?.chromium?.launch) count(loaded) } catch (e) { warn(e) }
+    try {
+      if (loaded?.chromium?.launch && Object.values(Module._cache).some(m => m?.exports === loaded && theirs.test(m.filename))) count(loaded)
+    } catch (e) { warn(e) }
     return loaded
   }
 }

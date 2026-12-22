@@ -234,9 +234,11 @@ lands on the short form, which names the section here. The rulings behind each l
   inside a heavy check or when running uncounted).
   Repeat any group marked late (over 250 ms on the driver's clock).
 - **One `node --test` file that could open a browser**, itself or through a helper: `node --import=<file address of pc-browser.mjs> --test
-  <the file>`. It never takes the whole PC: a browser it opens books a place, and a file that opens none books nothing. In a checkout too
-  old to have `scripts/pc-browser.mjs`, name the main folder's copy by its full `file:///` address. While `gatelock.mjs status` shows
-  a heavy check, wait for it. A test that times things, or several files, still goes through `gatelock.mjs exec`.
+  <the file>`. It never takes the whole PC: a browser it opens through Playwright books a place until the file ends, and a file that
+  opens none books nothing. For two open at once set `WALK_BROWSERS` to the most open together, or the second is refused. A
+  checkout too old to have `scripts/pc-browser.mjs` names, by its full `file:///` address, the copy in a checkout level with `main`:
+  an older copy leaves the browser uncounted, and the main folder is often behind. While `gatelock.mjs status` shows a heavy
+  check, wait for it. A test that times things, or several files, still goes through `gatelock.mjs exec`, without the import there.
 - **Known gaps in the browser count (D4021).** The shared walk starters, the test runner's settings and the
   counter loaded into Node scripts count browsers. A command written on the spot that calls another script,
   a browser started outside the counter or a new or unusual command option can leave a browser uncounted.

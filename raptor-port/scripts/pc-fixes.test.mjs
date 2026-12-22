@@ -2709,26 +2709,33 @@ test('P2 B7 a build with an unconfirmable delayed grant runs uncounted', async t
 
 // [COUNT-ANY-PLAYWRIGHT], 23 Dec 26: the preload counted only the Playwright of its own folder, so a script of another
 // checkout that borrowed it (an older branch has no counter of its own) opened its browsers uncounted.
-for (const [how, body] of [
+for (const [how, body, more = '', flags = []] of [
   ['imported', `const {chromium}=await import(HREF)`],
   ['required', `const {chromium}=createRequire(import.meta.url)(FILE)`],
   ['imported behind a resolve hook', `registerHooks({resolve:(s,c,next)=>next(s==='theirs'?HREF:s,c)});const {chromium}=await import('theirs')`],
-]) test("a browser of another folder's Playwright is counted: " + how, async t => {
+  ['required under another name', `registerHooks({resolve:(s,c,next)=>next(s==='theirs'?FILE:s,c)});const {chromium}=createRequire(import.meta.url)('theirs')`],
+  ['through a helper that passes the launch on', `const {chromium}=createRequire(import.meta.url)('./playwright-helper.cjs')`],
+  ['beside an engine that cannot be wrapped', `const {firefox:chromium}=await import(HREF)`, 'exports.firefox=exports.chromium;exports.chromium=Object.freeze({launch:async()=>{}})'],
+  ['by node --test', `const {chromium}=await import(HREF)`, '', ['--test']],
+]) test("a browser of another folder's Playwright is counted once: " + how, async t => {
   const { pc, dir } = fixture(t)
   const theirs = join(dir, 'elsewhere', 'node_modules', 'playwright-core')
   fs.mkdirSync(theirs, { recursive: true })
   fs.writeFileSync(join(theirs, 'package.json'), '{"name":"playwright-core","main":"index.js"}')
   fs.writeFileSync(join(theirs, 'index.js'), `const {EventEmitter}=require('node:events')
-exports.chromium={launch:async()=>{const b=new EventEmitter();b.close=async()=>{b.emit('disconnected')};return b}}`)
+exports.chromium={launch:async()=>{const b=new EventEmitter();b.close=async()=>{b.emit('disconnected')};return b}}
+${more}`)
+  fs.writeFileSync(join(dir, 'elsewhere', 'playwright-helper.cjs'), `const {chromium}=require('playwright-core')
+exports.chromium={launch:(...a)=>chromium['launch'](...a)}`)
   const script = join(dir, 'elsewhere', 'their.test.mjs')
   fs.writeFileSync(script, `import {createRequire,registerHooks} from 'node:module'
 import {readFileSync} from 'node:fs'
 const FILE=${JSON.stringify(join(theirs, 'index.js'))},HREF=${JSON.stringify(new URL('file:///' + join(theirs, 'index.js').replaceAll('\\', '/')).href)}
 ${body}
-const held=()=>JSON.parse(readFileSync(process.env.RAPTOR_PC_RECORD+'/places.json','utf8')).tickets.filter(t=>t.type!=='light').length
-const b=await chromium.launch();console.log('HELD '+held());await b.close()`)
-  const r = cp.spawnSync(process.execPath, ['--import', preload, script], { cwd: join(dir, 'elsewhere'), encoding: 'utf8', timeout: 30000, windowsHide: true,
-    env: { ...process.env, CI: undefined, NODE_OPTIONS: '' } })
+const held=()=>JSON.parse(readFileSync(process.env.RAPTOR_PC_RECORD+'/places.json','utf8')).tickets.filter(t=>t.type!=='light').reduce((n,t)=>n+t.places,0)
+const b=await chromium['launch']();console.log('HELD '+held());await b.close()`)
+  const r = cp.spawnSync(process.execPath, ['--import', preload, ...flags, script], { cwd: join(dir, 'elsewhere'), encoding: 'utf8', timeout: 30000, windowsHide: true,
+    env: { ...process.env, CI: undefined, NODE_OPTIONS: '', NODE_TEST_CONTEXT: undefined } })
   assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /HELD 1/, r.stderr)
   assert.equal(pc.snapshot().free, 12)
 })
