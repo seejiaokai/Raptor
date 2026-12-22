@@ -392,7 +392,7 @@ describe('the leave behind an Approvals line', () => {
   it('D4013 D4006 — D4069 a whole bid clears both refusals, Undo of its decision outlines only that bid', () => {
     bid('*LL')
     bid('LL*')
-    expect(setBidStates([tue], 'refused').decided).toBe(1)   // one day, its two halves
+    expect(setBidStates([tue], 'refused').decided).toBe(2)   // two leaves on the one day (D4410)
     expect(reqs('bane', TUE).map(r => r.state)).toEqual(['refused', 'refused'])
     bid('OL')
     expect(reqs('bane', TUE).map(r => r.code)).toEqual(['OL'])

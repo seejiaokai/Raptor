@@ -4164,9 +4164,10 @@ export function putBackOn(cells: readonly { personId: string; date: string }[]):
     .filter(it => !DOOR?.decideApprovedWhy?.(it))
 }
 
-/* A DAY'S APPROVED HALVES HANDED TO THE ABSENCE DOOR, COUNTED AS ONE DAY: the door counts leaves, so two halves of one day
-   read as two. Asked again of the day once the door has run: `gone`, some of what was handed over has left it, or something
-   beside it went already (`took`); `left`, some still stands (a day may be both). */
+/* A DAY'S APPROVED HALVES HANDED TO THE ABSENCE DOOR, asked again of the day once the door has run. IN DAYS, as a Delete has
+   always counted: `gone`, some of what was handed over has left it, or something beside it went already (`took`); `left`,
+   some still stands (a day may be both). IN LEAVES, as a decision counts (D4410): `leavesGone`, `leavesLeft` — two halves of
+   one day are two. */
 function dayBatch() {
   const items: Array<{ personId: string; date: string; iid: string }> = []
   const days = new Map<string, { personId: string; date: string; ids: Set<string>; took: boolean }>()
@@ -4178,16 +4179,18 @@ function dayBatch() {
       days.set(key, { personId, date, ids: new Set(leaves.map(a => a.id)), took })
       for (const a of leaves) items.push({ personId, date, iid: a.id })
     },
-    count(): { gone: number; left: number; part: boolean } {
-      let gone = 0, left = 0, part = false
+    count(): { gone: number; left: number; leavesGone: number; leavesLeft: number; part: boolean } {
+      let gone = 0, left = 0, leavesGone = 0, leavesLeft = 0, part = false
       for (const { personId, date, ids, took } of days.values()) {
         const still = absencesAt(personId, date).filter(a => ids.has(a.id)).length
         const went = took || still < ids.size
+        leavesGone += ids.size - still
+        leavesLeft += still
         if (went) gone++
         if (still) left++
         if (went && still) part = true
       }
-      return { gone, left, part }
+      return { gone, left, leavesGone, leavesLeft, part }
     },
   }
 }
@@ -4289,9 +4292,10 @@ export function fileStraight(cells: { personId: string; date: string }[], code: 
 }
 
 /* `why` — the rules' reasons for what the door skipped ("He posted out on 1 Mar: refuse or delete it"), so a bid window says
-   what Approvals says (the fixes' M5); `refused` — how many of the skipped days the rules refused with a reason, apart from
-   the days with nothing to decide (round 2, R2-5: the drag window put the reason against every skipped day). All of them are
-   DAYS, whatever a day holds: two halves decided are one day decided, never two */
+   what Approvals says (the fixes' M5); `refused` — how many of the skipped the rules refused with a reason, apart from
+   the days with nothing to decide (round 2, R2-5: the drag window put the reason against every skipped day). What is decided
+   or refused is counted in LEAVES, never days (D4410): a morning and an afternoon of one day are two. A day with nothing to
+   decide is one skipped, and a day already approved one `already` */
 export function setBidStates(cells: { personId: string; date: string }[], bid: BidState, chose?: { till?: boolean }): { decided: number; skipped: number; already: number; why: string[]; refused: number; whyBy: WhyOf[]; part?: boolean; stopped?: Stopped } {
   const nothing = { decided: 0, skipped: cells.length, already: 0, why: [], refused: 0, whyBy: [] }
   if (!canDecide(state.role)) return nothing
@@ -4303,7 +4307,12 @@ export function setBidStates(cells: { personId: string; date: string }[], bid: B
   const answer = gestureAnswer('lw.decide', () => {
     const toApprove: Array<{ personId: string; date: string; recId: string }> = []
     const toUnapprove = dayBatch()
-    const done = new Set<string>(), still = new Set<string>()
+    /* each leave by its day and its own id; the days beside them only to tell a day that is both (`part`) */
+    const done = new Set<string>(), still = new Set<string>(), doneDays = new Set<string>(), stillDays = new Set<string>()
+    const tally = (did: boolean, personId: string, date: string, recId: string) => {
+      const day = `${personId}|${date}`
+      if (did) { done.add(`${day}|${recId}`); doneDays.add(day) } else { still.add(`${day}|${recId}`); stillDays.add(day) }
+    }
     const wasQuiet = quiet
     quiet = true
     let wrote = false
@@ -4326,7 +4335,9 @@ export function setBidStates(cells: { personId: string; date: string }[], bid: B
             .filter((r, i, all) => !all.slice(0, i).some(x => overlaps(requestWin(x.code), requestWin(r.code))))
           for (const r of bids) {
             if (bid === 'approved') { toApprove.push({ personId, date, recId: r.id }); continue }
-            if (decideRequest(personId, date, r.id, bid)) { done.add(`${personId}|${date}`); wrote = true } else still.add(`${personId}|${date}`)
+            const did = decideRequest(personId, date, r.id, bid)
+            tally(did, personId, date, r.id)
+            if (did) wrote = true
           }
           continue
         }
@@ -4342,16 +4353,16 @@ export function setBidStates(cells: { personId: string; date: string }[], bid: B
     if (toApprove.length) {
       const r = DOOR ? DOOR.approve(toApprove, chose) : { done: 0, skipped: toApprove.length, why: [] }
       why.push(...r.why); whyOf.push(...(('whyOf' in r && r.whyOf) || []))
-      for (const { personId, date, recId } of toApprove) (listAt(personId, date).some(x => x.id === recId) ? still : done).add(`${personId}|${date}`)
+      for (const { personId, date, recId } of toApprove) tally(!listAt(personId, date).some(x => x.id === recId), personId, date, recId)
     }
     decided += done.size; skipped += still.size
-    part = [...done].some(k => still.has(k))
+    part = [...doneDays].some(k => stillDays.has(k))
     refused = Math.min(why.length, still.size)
     if (toUnapprove.items.length) {
       const r = DOOR ? DOOR.decideApproved(toUnapprove.items, bid as RequestState) : { done: 0, skipped: toUnapprove.items.length, why: [] }
       const d = toUnapprove.count()
       part ||= d.part
-      decided += d.gone; skipped += d.left; refused += Math.min(r.why.length, d.left)
+      decided += d.leavesGone; skipped += d.leavesLeft; refused += Math.min(r.why.length, d.leavesLeft)
       why.push(...r.why); whyOf.push(...(('whyOf' in r && r.whyOf) || []))
     }
   })
