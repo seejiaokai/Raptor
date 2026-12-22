@@ -585,15 +585,66 @@ it('D4273 two leaves, each running into a damaged week of its own: the one that 
     expect(blocked('.bidsheet-hd')).toContain('week of 6 Jul')
   })
 })
-it('D3255 Refuse with one more file over a full approved leave: said at the row he pressed, his file still in the box, nothing changed', () => {
+it('D4338 Refuse with one more file over a full approved leave: said at the row he pressed, his file still in the box, nothing changed', () => {
   expect(placeApproved(cells.slice(0, 1), 'LL', { remarks: 'Trip', docIds: Array.from({ length: 20 }, (_, i) => 'old' + i) }).approved).toBe(1)
   seed(b)
   const { done } = open()
   edit(true)
   const before = read(), n = steps()
   click('refuse')
-  expect(blocked(acts)).toContain('20 files')
+  expect(blocked(acts)).toContain('would have 21 files, and it can hold only 20')
   draft()
   expect(done).not.toHaveBeenCalled()
   unchanged(before, n)
+})
+
+/* D4338: every decision keeps every file. Sending an approved leave back to a bid (Refuse, back to waiting) is chat 515's file
+   and waits for it: those cases are written and kept out of the suite until then. */
+const many = Array.from({ length: 25 }, (_, i) => 'f' + i)
+/** one bid of 25 files on each of these days: two half-day bids replaced by a whole day */
+function bidOf25(...on: string[]) {
+  for (const d of on) {
+    expect(setCell(personId, d, '*LL', { docIds: many.slice(0, 13) })).toBe(true)
+    expect(setCell(personId, d, 'LL*', { docIds: many.slice(13) })).toBe(true)
+    expect(setCell(personId, d, 'LL')).toBe(true)
+  }
+}
+const held25 = (d = a) => [...bids(d).map(r => [r.state, [...r.docIds ?? []].sort()]), ...leaves(d).map(r => ['approved', rowDocIds(r).sort()])]
+const as = (state: string) => [[state, [...many].sort()]]
+it('D4338 a bid of 25 files approved: the leave has all 25, through Undo, Redo and a reload', () => {
+  bidOf25(a)
+  expect(held25()).toEqual(as('pending'))
+  expect(setBidStates(cells.slice(0, 1), 'approved').decided).toBe(1)
+  expect(held25()).toEqual(as('approved'))
+  globalUndo()
+  expect(held25()).toEqual(as('pending'))
+  globalRedo()
+  expect(held25()).toEqual(as('approved'))
+  reload()
+  expect(held25()).toEqual(as('approved'))
+})
+it('D4338 a waiting bid of 25 files refused, sent back to waiting, refused and approved: all 25 each time, and after a reload', () => {
+  bidOf25(a)
+  for (const [to, state] of [['refused', 'refused'], ['pending', 'pending'], ['refused', 'refused'], ['approved', 'approved']] as const) {
+    expect(setBidStates(cells.slice(0, 1), to).decided).toBe(1)
+    expect(held25()).toEqual(as(state))
+    globalUndo()
+    globalRedo()
+    expect(held25()).toEqual(as(state))
+    reload()
+    expect(held25()).toEqual(as(state))
+  }
+})
+it('D4338 two days of 25 files approved one after the other join as one leave with all 25; Undo gives the second back whole', () => {
+  bidOf25(a, b)
+  expect(setBidStates(cells.slice(0, 1), 'approved').decided).toBe(1)
+  expect(setBidStates(cells.slice(1), 'approved').decided).toBe(1)
+  expect(leaves(a)[0]!.iid).toBe(leaves(b)[0]!.iid)
+  expect(held25()).toEqual(as('approved'))
+  globalUndo()
+  expect([held25(a), held25(b)]).toEqual([as('approved'), as('pending')])
+  globalRedo()
+  reload()
+  expect(leaves(a)[0]!.iid).toBe(leaves(b)[0]!.iid)
+  expect(held25(b)).toEqual(as('approved'))
 })

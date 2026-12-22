@@ -16,6 +16,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { remarksTyped, tillShown } from '../../engine/inputs'
 import { setLeaveRemarks, rowInputOf } from '../../ui/inputedit'
 import { inputDates, type WarInput } from '../absences'
+import { tooManyFiles } from '../engine'
 import { DocField, type docPick, inputById, requestDocRow, rowDocIds, tillOfISO, usePlanVersion } from '../sync'
 import { TILL_DEFAULT, type ReqDraft } from './reqdraft'
 import { warBand } from '../../state/typing-hold'
@@ -182,7 +183,7 @@ function useFlush(flushRef: FlushRef | undefined, pending: { current: { save: ()
 
 export const LEAVE_WORDS_REFUSED = 'That could not be saved — change it on the Inputs page.'
 
-export function LeaveWords({ row, personId, testPrefix = 'bid', onRefused, onSaved, flushRef }: {
+export function LeaveWords({ row, personId, testPrefix = 'bid', onRefused, onSaved, onFull, flushRef }: {
   /** the Raptor input the cell derives from (`sync.ts leaveInputAt`) */
   /* the leave's own input as the war reads it (absences.ts WarInput — the schema's Input with the war's own fields) */
   row: WarInput | null | undefined
@@ -192,6 +193,9 @@ export function LeaveWords({ row, personId, testPrefix = 'bid', onRefused, onSav
   onRefused?: (why: string) => void
   /** D850: only a successful save clears the refusal. Typing again leaves it in view. */
   onSaved?: () => void
+  /** D4338: a new file would make more than 20 on a leave the war approved, so nothing was saved: the window says so (`would`
+   *  and the leave's first day). Without it the leave takes the file, as before: the day's list, which has no note for it. */
+  onFull?: (would: number, day?: string) => void
   /** the window's way to save words typed and not yet saved before an action (`useFlush`) */
   flushRef?: FlushRef
 }) {
@@ -232,6 +236,12 @@ export function LeaveWords({ row, personId, testPrefix = 'bid', onRefused, onSav
           return setEdit(next.remarks)
         }
         pending.current = null
+        const full = onFull && row?.lw ? tooManyFiles(docIds, next.docIds) : 0
+        if (full) {
+          /* what he typed is no file: it stays in the box and is saved as the window closes */
+          if (next.remarks.trim() !== typed.trim()) pending.current = { text: next.remarks, save: () => { setEdit(null); save(next.remarks.trim(), docIds) } }
+          return onFull?.(full, dates[0])
+        }
         setEdit(null)
         if (next.remarks.trim() !== typed.trim() || next.docIds.join('|') !== docIds.join('|')) save(next.remarks.trim(), next.docIds)
       }}

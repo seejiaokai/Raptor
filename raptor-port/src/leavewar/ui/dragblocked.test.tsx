@@ -319,7 +319,7 @@ it.each(['edit', 'edit back', 'leave page'])('N16 D4276 %s cancels the previous 
   expect(history().at(-1)).toBe('lw.reqmeta')
 })
 
-/* D4276, D4330: ONE TABLE of what he may do between the two presses of a way out. The note says the next press closes
+/* D4276, D4339: ONE TABLE of what he may do between the two presses of a way out. The note says the next press closes
    without saving. Whatever leaves his words unchanged and that note standing costs no extra press; edited words, a press of
    its own and leaving the page make the app try the save again. */
 const waysOut = {
@@ -329,7 +329,7 @@ const waysOut = {
 const leaveBox = () => act(() => { el('remarks').focus(); el('cancel').focus() })
 const between: [string, 'closes unsaved' | 'saves and closes', () => void, string?][] = [
   ['nothing', 'closes unsaved', () => {}],
-  // N16's old "press" case pinned the opposite, a fresh try at the save. His D4330 turned it over.
+  // N16's old "press" case pinned the opposite, a fresh try at the save. His D4339 turned it over.
   ['AM tapped by habit', 'closes unsaved', () => click('portion-am')],
   ['the Remarks box clicked', 'closes unsaved', () => click('remarks')],
   ['the Remarks box entered and left', 'closes unsaved', leaveBox],
@@ -347,7 +347,7 @@ const between: [string, 'closes unsaved' | 'saves and closes', () => void, strin
   ['the page left and opened again', 'saves and closes', () => act(() => { lwLeft(); setLwOnScreen(true) })],
 ]
 const table = (Object.keys(waysOut) as (keyof typeof waysOut)[]).flatMap(way => between.map(([what, result, doIt, words = 'Private']) => [way, what, result, doIt, words] as const))
-it.each(table)('D4330 %s waits; then %s: the next one %s', (way, _what, result, doIt, words) => {
+it.each(table)('D4339 %s waits; then %s: the next one %s', (way, _what, result, doIt, words) => {
   open()
   const before = structuredClone([bids(), history()])
   block('lw.reqmeta')
@@ -364,6 +364,60 @@ it.each(table)('D4330 %s waits; then %s: the next one %s', (way, _what, result, 
   if (result === 'closes unsaved') return expect([bids(), history()]).toEqual(before)
   expect(bids().map(rows => rows.find(r => r.kind === 'request')?.remarks)).toEqual([words, words])
   expect(history().at(-1)).toBe('lw.reqmeta')
+})
+
+/* D4339, one rule for every button: ✕ closes without saving only while the note is on screen. Each press below takes it away,
+   so the next ✕ tries again and, still refused, the note comes back and that ✕ waits once more. */
+const pressOil = () => { click('oil'); click('oil-give') }
+it.each<[string, () => void]>([
+  ['Delete tapped once', () => click('delete')],
+  ['Approve', () => click('approve')],
+  ['Refuse', () => click('refuse')],
+  ['Move', () => click('move')],
+  ['Grant OIL', pressOil],
+  ['a leave', () => click('OL')],
+  ['OD', () => click('file-OD')],
+])('D4339 ✕ refused, then %s: the next ✕ tries again and the note comes back, and only the one after closes', (_what, press) => {
+  open()
+  const before = structuredClone([bids(), history(), INPUTS])
+  let tries = 0
+  setConflictChecker(() => { if (activeEnvelope()?.type === 'lw.reqmeta') tries++; return 'conflict' })
+  cross()
+  checkNote(headRow)
+  now += 600
+  press()
+  expect(screen.queryByTestId('sel-blocked')?.textContent ?? '').not.toContain('Tap ✕ again')
+  now += 600
+  tries = 0
+  cross()
+  expect(tries).toBe(1)
+  expect(windowUp()).toBe(true)
+  expect(checkNote(headRow)).toContain('Tap ✕ again to close without saving it.')
+  now += 600
+  cross()
+  expect(tries).toBe(1)
+  expect(windowUp()).toBe(false)
+  expect([bids(), history(), INPUTS]).toEqual(before)
+})
+it.each<[string, () => void]>([
+  ['AM', () => click('portion-am')],
+  ['PM', () => click('portion-pm')],
+  ['Whole day', () => { click('portion-pm'); click('portion-full') }],
+  ['a click in Remarks', () => { click('remarks'); leaveBox() }],
+])('D4339 ✕ refused, then %s: the note stays and the next ✕ closes without another try', (_what, tap) => {
+  open()
+  const before = structuredClone([bids(), history(), INPUTS])
+  let tries = 0
+  setConflictChecker(() => { if (activeEnvelope()?.type === 'lw.reqmeta') tries++; return 'conflict' })
+  cross()
+  now += 600
+  tap()
+  expect(checkNote(headRow)).toContain('Tap ✕ again to close without saving it.')
+  now += 600
+  cross()
+  expect(tries).toBe(1)
+  expect(windowUp()).toBe(false)
+  expect([bids(), history(), INPUTS]).toEqual(before)
 })
 
 const postings = (['out', 'in'] as const).flatMap(dir => (Object.keys(waysOut) as (keyof typeof waysOut)[]).flatMap(way => [[dir, way, 'pressed'], [dir, way, 'only opened']] as const))

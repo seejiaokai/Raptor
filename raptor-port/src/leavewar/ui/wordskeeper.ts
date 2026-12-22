@@ -9,8 +9,8 @@ import { PEOPLE } from '../../engine/people'
 import { setLeaveRemarks } from '../../ui/inputedit'
 import { inputDates, type WarInput } from '../absences'
 import type { RequestRec } from '../engine'
-import { MAX_CARRIED_REMARK, MAX_REQ_DOCS } from '../engine/warrecs'
-import { filesIfPlaced, notThisWarsDay, putBackOn, recordsAt, setRemarksOn, warPress, wordsMayGoOn, type WarPressType } from '../state/store'
+import { MAX_CARRIED_REMARK, MAX_REQ_DOCS, tooManyFiles } from '../engine/warrecs'
+import { notThisWarsDay, putBackOn, recordsAt, setRemarksOn, tooManyIfPlaced, warPress, wordsMayGoOn, type WarPressType } from '../state/store'
 import { inputById, leaveInputsAt, rowDocIds, warDayFact } from '../sync'
 import { compactSpan } from './bidhelpers'
 import { hearing, lockedWeekOf, weekKeeps, type Refusal } from './blockedwords'
@@ -93,10 +93,17 @@ function refuseAway(cells: readonly Cell[], stop: Cell): never {
   refuse(`${f.cs} is ${f.theirs}’s from ${f.from}, so what you typed can’t go on the days in ${f.theirs}`,
     cells.some(c => !notThisWarsDay(c.personId, c.date)) ? `Drag only the days in ${f.ours}.` : '')
 }
-/* D3255: 20 files a leave, and none dropped without a word */
-function refuseFiles(at: Cell, would: number): never {
+/* D4338: past 20 files no new one goes on, and none is dropped without a word */
+const filesNext = 'Take a file off or add fewer.'
+function filesWhy(at: Cell, would: number): string {
   const cs = String((PEOPLE as Record<string, { cs?: unknown }>)[at.personId]?.cs ?? at.personId)
-  refuse(`${cs}’s leave on ${compactSpan(at.date, at.date)} can hold ${MAX_REQ_DOCS} files, and this would make ${would}`, 'Take a file off or add fewer.')
+  return `${cs}’s leave on ${compactSpan(at.date, at.date)} would have ${would} files, and it can hold only ${MAX_REQ_DOCS}`
+}
+const refuseFiles = (at: Cell, would: number): never => refuse(filesWhy(at, would), filesNext)
+/** …the same refusal for the tapped day's window, which asks before it saves */
+export function filesRefusal(at: Cell, would: number): Refusal {
+  const why = filesWhy(at, would)
+  return { reason: 'refused', message: why, heard: [[why, 'warn', undefined, { next: filesNext }]] }
 }
 /** THE WEEK THAT KEEPS A LEAVE WHERE IT IS (D4273), and its words: asked of every day of the war's leaves still standing on
  *  these cells, since one may run into a damaged week the picked days are not in. Null: no such week. */
@@ -121,8 +128,8 @@ function keep(cells: readonly Cell[], w: TypedWords, said: Said): WordsKept {
   if (!homes.bids.length && !homes.leaves.length) return 'nowhere'
   const bidAt = (h: Cell & { id: string }) => recordsAt(h.personId, h.date).find((r): r is RequestRec => r.kind === 'request' && r.id === h.id)
   const room = (at: Cell, has: readonly string[]) => {
-    const all = new Set([...has, ...w.docs]).size
-    if (all > MAX_REQ_DOCS && all > has.length) refuseFiles(at, all)
+    const would = tooManyFiles(has, [...has, ...w.docs])
+    if (would) refuseFiles(at, would)
   }
   for (const h of homes.bids) room(h, bidAt(h)?.docIds ?? [])
   const pid = cells[0]!.personId
@@ -154,11 +161,11 @@ function keep(cells: readonly Cell[], w: TypedWords, said: Said): WordsKept {
   }
   return changed ? 'saved' : 'unchanged'
 }
-/* …and before a leave is placed: the bids it replaces hand it their files (D3255), whoever's they are, typed over or not */
+/* …and before a leave is placed: the bids it replaces hand it their files, all of them (D4338), so only his new ones count */
 function roomToPlace(cells: readonly Cell[], code: string, added: readonly string[]): void {
   for (const c of cells) {
-    const would = filesIfPlaced(c.personId, c.date, code, added)
-    if (would > MAX_REQ_DOCS) refuseFiles(c, would)
+    const would = tooManyIfPlaced(c.personId, c.date, code, added)
+    if (would) refuseFiles(c, would)
   }
 }
 

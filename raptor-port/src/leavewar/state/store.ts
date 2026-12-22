@@ -100,7 +100,7 @@ import {
   type RequestRec,
   requestWords,
   requestStamps,
-  MAX_REQ_DOCS,
+  tooManyFiles,
   MAX_CARRIED_REMARK,
   type CreditRec,
   type NoticeRec,
@@ -3723,7 +3723,9 @@ export function setCell(personId: string, date: string, code: string, words?: Re
      or a range with a typed remark over an existing run, never drops a paper; the words and the tick the window did not give
      are the replaced bid's */
   const old = replaced as RequestRec[]
-  const papers = [...new Set([...(words?.docIds ?? []), ...old.flatMap(r => r.docIds ?? [])])].slice(0, MAX_REQ_DOCS)
+  const had = old.flatMap(r => r.docIds ?? [])
+  const papers = [...new Set([...(words?.docIds ?? []), ...had])]
+  if (tooManyFiles(had, papers)) return false   // D4338: a new file past 20 stops it; the replaced bids' own never do
   const carry = requestWords({
     remarks: words?.remarks ?? old.find(r => r.remarks)?.remarks,
     till: typeof words?.till === 'boolean' ? words.till : old.find(r => typeof r.till === 'boolean')?.till,
@@ -3784,10 +3786,11 @@ export function setRequestWords(personId: string, date: string, recId: string, p
     const out: RequestRec = { ...r }
     if ('remarks' in patch) { const t = String(patch.remarks ?? '').slice(0, MAX_CARRIED_REMARK); if (t.trim()) out.remarks = t; else delete out.remarks }
     if ('till' in patch) { if (typeof patch.till === 'boolean') out.till = patch.till; else delete out.till }
-    if ('docIds' in patch) { const ids = [...new Set((patch.docIds ?? []).map(String).filter(Boolean))].slice(0, MAX_REQ_DOCS); if (ids.length) out.docIds = ids; else delete out.docIds }
+    if ('docIds' in patch) { const ids = [...new Set((patch.docIds ?? []).map(String).filter(Boolean))]; if (ids.length) out.docIds = ids; else delete out.docIds }
     return out
   }
   if (key(apply(rec)) === same) return false
+  if (tooManyFiles(rec.docIds ?? [], apply(rec).docIds ?? [])) return false   // D4338: nothing saved, nothing dropped
   const want = key(apply(rec))
   gesture('lw.reqmeta', () => {
     /* a day that will not take them stops the whole command: alone it is taken back and answers false (below); inside another
@@ -3839,14 +3842,16 @@ export function setRemarksOn(cells: { personId: string; date: string }[], patch:
   })
   return n
 }
-/** HOW MANY FILES A LEAVE OF THIS CODE WOULD HOLD ON THIS DAY (D3255): those of every bid it would replace there — a refused
- *  bid lends none (D4097) — or of the same bid already waiting, with the ones he added. 0 where it would write nothing. */
-export function filesIfPlaced(personId: string, date: string, code: string, added: readonly string[]): number {
+/** HOW MANY FILES A LEAVE OF THIS CODE WOULD HAVE ON THIS DAY, WHERE HIS NEW ONES MAKE THAT TOO MANY (D4338): those of every
+ *  bid it would replace there — a refused bid lends none (D4097) — or of the same bid already waiting, with the ones he
+ *  added. 0 where it may be placed, and where it would write nothing. */
+export function tooManyIfPlaced(personId: string, date: string, code: string, added: readonly string[]): number {
   const clean = code.trim().toUpperCase()
   const live = liveRequestsOn(listAt(personId, date), portionOfCode(clean))
   const same = live.length === 1 && live[0]!.code === clean
   if (!same && !bidLanding(personId, date, clean)) return 0
-  return new Set([...live.flatMap(r => r.docIds ?? []), ...added]).size
+  const had = live.flatMap(r => r.docIds ?? [])
+  return tooManyFiles(had, [...had, ...added])
 }
 /** A drag window's press and the words typed with it as ONE command, one Undo (the night's code read, R1: the words, the
  *  approved leaves' words and the decision had been three commands — one Undo took the decision back and left the days'
@@ -4152,7 +4157,7 @@ function putBackAt(personId: string, date: string): Contrib[] {
   if (liveRequestsOn(listAt(personId, date), 'full').length || mainAt(personId, date)?.kind === 'request') return []
   return warLeavesAt(personId, date)
 }
-/** WHAT A REFUSE OF THESE DAYS WOULD SEND BACK, asked before anything is written (D3255: a bid holds 20 files, so a leave
+/** WHAT A REFUSE OF THESE DAYS WOULD SEND BACK, asked before anything is written (D4338: a bid holds 20 files, so a leave
  *  holding more must be told first). Leaves the door itself would refuse are left out: its own reason is the one to say. */
 export function putBackOn(cells: readonly { personId: string; date: string }[]): Array<{ personId: string; date: string; iid: string }> {
   return cells.flatMap(({ personId, date }) => putBackAt(personId, date).map(a => ({ personId, date, iid: a.id })))
@@ -4202,7 +4207,8 @@ function dayBatch() {
    a window may call written: the days it placed or approved, never a bid that was waiting and still is. */
 export function placeApproved(cells: { personId: string; date: string }[], code: string, words?: ReqWords, tick: boolean | undefined = words?.till): { written: number; changed: number; placed: number; skipped: number; approved: number; pending: Array<{ personId: string; date: string }>; why: string[]; whyBy: WhyOf[] } {
   const clean = code.trim().toUpperCase()
-  if (!canDecide(state.role) || !clean) return { written: 0, changed: 0, placed: 0, skipped: cells.length, approved: 0, pending: [], why: [], whyBy: [] }
+  /* (D4338: a new file past 20 on any of these days and none is placed or approved, never one approved without it) */
+  if (!canDecide(state.role) || !clean || cells.some(c => tooManyIfPlaced(c.personId, c.date, clean, words?.docIds ?? []))) return { written: 0, changed: 0, placed: 0, skipped: cells.length, approved: 0, pending: [], why: [], whyBy: [] }
   let written = 0, changed = 0, placed = 0, skipped = 0, approved = 0
   let why: string[] = []
   let whyBy: WhyOf[] = []

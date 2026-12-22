@@ -15,20 +15,20 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { WarInput } from '../absences'
-import { addDays, codeInWords, displayCell, formatCell, LEAVE_TYPES, MAX_REQ_DOCS, parseCell, warHolding, type BidState, type CounterName, type Half, type Portion, type PostOutcome } from '../engine'
+import { addDays, codeInWords, displayCell, formatCell, LEAVE_TYPES, parseCell, tooManyFiles, warHolding, type BidState, type CounterName, type Half, type Portion, type PostOutcome } from '../engine'
 import type { FormCount } from '../../state/guard'
 import { changedBoxes } from './sheetcount'
 import { OutcomeChips, PostAct, PostField, PostLine, PostWarn, UndoPosting, usePostingFocus } from './OutcomeChips'
 import { outcomeLine } from './outcomewords'
 import '../../ui/postout.css'
-import { awardsIn, cellProblem, clearCells, clearRecords, decideRequests, deletableRecords, fileStraight, FILED_STRAIGHT, leaveRunAt, placeApproved, decidableIn, defaultAwardHalf, deletableIn, getState, grantOilDays, heldRunAt, MAX_GIVEN_BY, MAX_REASON, movableRecords, setBidStates, setCell, setCellRange, setRequestWords, type DecideTo, type LeaveRun, type MoveRec, type RangeWrite, type Stopped } from '../state/store'
+import { awardsIn, cellProblem, clearCells, clearRecords, decideRequests, deletableRecords, fileStraight, FILED_STRAIGHT, leaveRunAt, placeApproved, decidableIn, defaultAwardHalf, deletableIn, getState, grantOilDays, heldRunAt, MAX_GIVEN_BY, MAX_REASON, movableRecords, setBidStates, setCell, setCellRange, setRequestWords, tooManyIfPlaced, type DecideTo, type LeaveRun, type MoveRec, type RangeWrite, type Stopped } from '../state/store'
 import { LeaveWords, ReqWordsRows } from './ReqWords'
 import { draftOf, emptyDraft, heldRequest, patchOf, wordsOf, type ReqDraft } from './reqdraft'
 import { ApproveSwitch, EntryBox, MoreButton, useApproveMemory, type MoreItem } from './BidBits'
 import { compactSpan, decideLook } from './bidhelpers'
 import { skipWhy } from './bidskip'
 import { blockedWords, hearing, isWeekWhy, lockedWeekOf, PART_DELETED, refusedDays, weekRefusal } from './blockedwords'
-import { keptByWeek } from './wordskeeper'
+import { filesRefusal, keptByWeek } from './wordskeeper'
 import { SaidNote } from './BlockedNote'
 import { OilAmount } from './OilAmount'
 import { oilAmountText, oilNumber, oilStart, type OilPick } from './oilamountwords'
@@ -423,7 +423,7 @@ export function BidPicker({
      a control that silently does nothing is the worst of the three outcomes. */
   const answer = (bid: BidState) => {
     setNote('')   // one note at a time: an earlier press's is done with
-    flushWords()   // words still in a box ride with the answer (round 3's FULL check)
+    if (!flushWords()) return   // words still in a box ride with the answer (round 3's FULL check)
     /* THE LIT APPROVE TAPPED AGAIN SENDS THE LEAVE BACK TO WAITING (his D1330, round 3): on an approved leave Approve
        shows lit, and a second tap on it is what "Back to bid" was — the leave a pending bid again (D1177: the admin
        decides at any time). Only for the ONE day: over a picked range the days may hold other answers (D335). */
@@ -459,7 +459,7 @@ export function BidPicker({
   }
   const [oilErr, setOilErr] = useState('')
   const grantOil = () => {
-    flushWords()   // the words first, so one Undo takes the award and leaves them (the narrow read's N2)
+    if (!flushWords()) return   // the words first, so one Undo takes the award and leaves them (the narrow read's N2)
     /* ON "ALL" OVER AN ENTRY FILED ON THE INPUTS PAGE (his D1565): one grant on each of its days, one reason for all, as
        the drag window grants (D1394) — awards add up (D82); the day tapped keeps the one-day panel's own award */
     const w = wholeNow()
@@ -495,7 +495,7 @@ export function BidPicker({
   /* the refused bid the new bid's words were typed beside (`carry`, below) */
   const [draftBy, setDraftBy] = useState<string | null>(null)
   const [papers] = useState(draftDocuments)
-  const keepUsed = (ids?: readonly string[]) => papers.keep((ids ?? []).slice(0, MAX_REQ_DOCS))
+  const keepUsed = (ids?: readonly string[]) => papers.keep(ids ?? [])
   /* G1-1 — EACH BOX AS THE WINDOW OPENED (his D3613 Q-B: a box counts while it differs from how the form opened): read once,
      from the very values the boxes above were seeded with — a Duration on its own half, the Grant OIL boxes filled from the
      day's award (an auto-filled box is not counted until changed) — so a box put back as it opened counts nothing */
@@ -571,7 +571,16 @@ export function BidPicker({
   /* the approved leave's own row speaks for the day only while no range widens it (a range's words go with the fill) */
   const leaveRow = !span && !held && !onlyPortion ? approvedRow : null   // never the free half's (the fresh read's R1)
   const words = held ? (edit?.words ?? carry ?? draftOf(held.rec)) : draft
+  /* A NEW FILE PAST 20 GOES NOWHERE (D4338): nothing is saved, it stays in the box, and the window's own "Blocked:" note says
+     why. A press that would go on without it stops and says so again; an open posting form steps aside for the note. */
+  const sayFull = (would: number, day = date) => {
+    setPoOpen(false); setPiOpen(false); confirming.current = null
+    setNoteAt('words')
+    setNote(blockedWords(filesRefusal({ personId, date: day }, would), { span: '', several: false }))
+  }
+  const heldFull = held ? tooManyFiles(held.rec.docIds ?? [], words.docIds) : 0
   const onWords = (next: ReqDraft, how: 'type' | 'commit') => {
+    if (!held && noteAt === 'words' && next.docIds.length !== draft.docIds.length) setNote('')
     if (!held) { setDraftBy(refused && !span ? refused.id : null); return setDraft(next) }
     const current = { id: held.rec.id, words: next }
     if (how === 'type') return setHeldEdit(current)
@@ -580,6 +589,9 @@ export function BidPicker({
        war for a man whose rights there still let the save through (a master admin on his own move day). As `write` and
        `fileDuty` below (W3-F5); Delete is not held — a removal is never refused (Q3). */
     if (warBand()) return setHeldEdit(current)
+    const full = tooManyFiles(held.rec.docIds ?? [], next.docIds)
+    if (full) { setHeldEdit(current); return sayFull(full) }
+    if (noteAt === 'words') setNote('')
     const patch = patchOf(draftOf(held.rec), next)
     /* WORDS WHOSE SAVE IS REFUSED STAY IN THE BOX (the reshape walk's W3-F1; his D2243 Q7 — "typed words kept visible"): in a
        window held across midnight of his move the old squadron refuses the save, and the box fell back to the bid's stored
@@ -594,7 +606,7 @@ export function BidPicker({
      which its box speaks for); the window closes on it, as a leave placed does. Where nothing could be filed it says why. */
   const fileDuty = (code: string) => {
     if (warBand()) return   // (under the midnight band nothing is filed — as `write` below, W3-F5)
-    flushWords()
+    if (!flushWords()) return
     /* an Other and an Attach take the window's Duration (his D1365, D1380 — whole day, AM or PM); a course and an overseas
        duty whole days */
     const filing = !held ? wordsOf(draft) : undefined
@@ -635,10 +647,13 @@ export function BidPicker({
     } : null
   })
   useEffect(() => () => { heldSave.current?.(); papers.discard() }, [papers])
-  const flushWords = () => {
+  /* false: a file too many stopped it, and the note says so — only a Delete and the close go on without it */
+  const flushWords = (): boolean => {
+    if (heldFull) { sayFull(heldFull); return false }
     /* (a save the store refuses leaves his words in the box — W3-F1, as `onWords` above) */
     if (heldSave.current) { const saved = heldSave.current(); heldSave.current = null; if (saved) { setHeldEdit(null); setDraftBy(null) } }
     leaveFlush.current?.()
+    return true
   }
   const closeKeeping = () => {
     flushWords()
@@ -686,7 +701,7 @@ export function BidPicker({
        window and his words stay until he closes it. (Delete is not held: a removal is never refused, Q3.) */
     if (code && warBand()) return
     setMoveErr('')   // …and here (`answer`)
-    flushWords()
+    if (!flushWords() && code) return
     // A live bid carries its own words; a new bid — beside a refused one too (D4115) — takes the box's. Only a
     // successful placement keeps the draft's files for Undo.
     const newWords = !held ? wordsOf(draft) : undefined
@@ -703,6 +718,11 @@ export function BidPicker({
     const whole = wholeNow()
     const multi: Range | null = span ?? (whole ? { from: whole.from, to: whole.to } : null)
     const selCells = () => cellsOf(whole)
+    /* (a new file past 20 on any of the days: none of them is written, as in the drag window — D4338) */
+    if (code && newWords?.docIds) for (const c of selCells()) {
+      const would = tooManyIfPlaced(personId, c.date, code, newWords.docIds)
+      if (would) return sayFull(would, c.date)
+    }
     /* CLEAR NAMES THE OIL AWARD IT TAKES, AND ASKS ONCE (owner, D260, 27 Sep 26 — "B"; the absence-record re-test, AB1).
        A Clear removes the admin's award on the day with everything else (that stands — his ruling), but it used to do
        it silently and the man's OIL dropped. On a day — or a picked range — holding an award, the first tap names each
@@ -906,12 +926,14 @@ export function BidPicker({
   const topLine = pressLine || standing
   const durRow = useRef<HTMLDivElement>(null)
   useKeepBelowStill(durRow, posting ? '' : topLine)
-  const newBid = !held && !leaveRow ? draft : emptyDraft()
+  /* (…and a held bid's words with a file too many, which no close can save — D4338) */
+  const newBid = heldFull || (!held && !leaveRow) ? words : emptyDraft()
+  const wasBid = heldFull ? draftOf(held?.rec) : emptyDraft()
   const heldWar = held ? warHolding(st.wars, date) : undefined
   const count: FormCount = {
     boxes: changedBoxes(
       [newBid.remarks, newBid.till, newBid.docIds, portion, span, pick, oilNote, oilGiven, [oilPick, oilOther], poOutcome, poDate, piDate],
-      ['', undefined, [], opened.portion, null, opened.pick, opened.oilNote, opened.oilGiven, opened.oilAmount, opened.poOutcome, opened.poDate, opened.piDate],
+      [wasBid.remarks, wasBid.till, wasBid.docIds, opened.portion, null, opened.pick, opened.oilNote, opened.oilGiven, opened.oilAmount, opened.poOutcome, opened.poDate, opened.piDate],
     ),
     ...(newBid.docIds.length ? { always: true } : {}),
     ...(heldWar ? { record: { coll: 'lw.cell', id: `${heldWar.period.id}:${personId}:${date}` } } : {}),
@@ -992,7 +1014,7 @@ export function BidPicker({
           )}
           {canMoveHere && (
             <MoveChip testid="decide-shift" onClick={() => {
-              flushWords()   // the words saved before the records are picked up (round 3's FULL check)
+              if (!flushWords()) return   // the words saved before the records are picked up (round 3's FULL check)
               /* on "All" the leave's own records only (D1461), as the day's list moves one record (D266) */
               const w = wholeNow()   // the leave as it stands now the words are saved (G4)
               const why = w ? onMove?.(cellsOf(w), w.recs) : onMove?.(cellsOf(null))
@@ -1017,7 +1039,7 @@ export function BidPicker({
           date, the app's one Document button — the held bid's own, the approved leave's own (D1307, saved onto the leave on
           the Inputs page), or the words of the bid about to be placed */}
       {leaveRow
-        ? <LeaveWords row={leaveRow} personId={personId} flushRef={leaveFlush}
+        ? <LeaveWords row={leaveRow} personId={personId} flushRef={leaveFlush} onFull={sayFull}
             onRefused={why => { setNoteAt('words'); setNote(why) }}
             onSaved={() => { if (noteAt === 'words') setNote('') }} />
         : <ReqWordsRows compact value={words} onChange={onWords} pick={refused && !span ? papers.pick : undefined}
@@ -1054,7 +1076,7 @@ export function BidPicker({
                  or saves here must survive the press that caused it (D850). */
               if (noteAt === 'top' || noteAt === 'leave') setNote('')
               /* words typed on the held bid are saved onto it before the box turns to the other half's new bid */
-              if (held && !covers(p.portion)) flushWords()
+              if (held && !covers(p.portion) && !flushWords()) return
               setPortion(p.portion); confirming.current = null
             }}
           >
@@ -1105,7 +1127,7 @@ export function BidPicker({
              and with it gone the calendar stayed open with only the window's ✕ to shut it); a pick of one day closed unfinished
              goes back to the day tapped, as "Just this day" did (the fresh read's R6) */
           aria-expanded={showCal}
-          onClick={() => { if (showCal) { setShowCal(false); if (range && range.from === range.to) { setRange(null); setNote(''); setClearAsked(false); clearIds.current = []; setMoveErr(''); confirming.current = null } return } setShowCal(true); setRange(r => r ?? { from: date, to: date }); setNote(''); setClearAsked(false); setMoveErr(''); confirming.current = null }}
+          onClick={() => { if (heldFull) return sayFull(heldFull); if (showCal) { setShowCal(false); if (range && range.from === range.to) { setRange(null); setNote(''); setClearAsked(false); clearIds.current = []; setMoveErr(''); confirming.current = null } return } setShowCal(true); setRange(r => r ?? { from: date, to: date }); setNote(''); setClearAsked(false); setMoveErr(''); confirming.current = null }}
         >
           {span ? shortSpan(span.from, span.to) : 'Pick a range'}
         </button>}
@@ -1186,7 +1208,7 @@ export function BidPicker({
                 {credit.givenBy ? `, given by ${credit.givenBy}` : ''}.
               </span>
               {onCreditClear && (
-                <button className="tchip clear" data-testid="oil-clear" onClick={() => { flushWords(); onCreditClear() }}>Remove</button>
+                <button className="tchip clear" data-testid="oil-clear" onClick={() => { if (flushWords()) onCreditClear() }}>Remove</button>
               )}
             </div>
           )}
@@ -1246,7 +1268,7 @@ export function BidPicker({
               className="dchip po-main"
               data-testid="pi-confirm"
               disabled={!piDate}
-              onClick={() => { flushWords(); const why = onPostIn(piDate); setPostErr(why || '') }}
+              onClick={() => { if (!flushWords()) return; const why = onPostIn(piDate); setPostErr(why || '') }}
             >
               {/* D300 (the agent's reading, stated to him): "Post in", the date already in its own box */}
               Post in
@@ -1293,7 +1315,8 @@ export function BidPicker({
               aria-expanded={delArmed || undefined}
               onClick={() => {
                 if (poOutcome === 'delete') { setDelArmed(true); return }
-                flushWords(); const why = onPostOut(poDate, poOutcome); setPostErr(why || ''); setDelArmed(false)
+                if (!flushWords()) return
+                const why = onPostOut(poDate, poOutcome); setPostErr(why || ''); setDelArmed(false)
               }}
             >
               Post out
@@ -1306,7 +1329,7 @@ export function BidPicker({
               {/* the Leave War's Delete look, a dashed grey edge, never red (his D2732 Q4, D332) — on the Leave War's
                   cards only (bidpicker.css .po-del); the app-wide reddish .abtn.danger is left as it is elsewhere */}
               <button type="button" className="abtn po-del" data-testid="po-delete-go"
-                onClick={() => { flushWords(); const why = onPostOut(poDate, 'delete'); setPostErr(why || ''); setDelArmed(false) }}>Delete</button>
+                onClick={() => { setDelArmed(false); if (!flushWords()) return; const why = onPostOut(poDate, 'delete'); setPostErr(why || '') }}>Delete</button>
               <button type="button" className="abtn primary" data-testid="po-delete-cancel" autoFocus onClick={() => setDelArmed(false)}>Cancel</button>
             </AskCard>
           )}
