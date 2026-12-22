@@ -1,0 +1,1542 @@
+--- x1.mjs 2026-12-22T23:26:59.469Z
+== world x (D) engine 159.0.8154.112 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  [pic x-home.png]
+  press #topnav a[data-page="leavewar"] @628,28
+  [pic x-lw.png]
+  press #topnav a[data-page="tracker"] @711,28
+  [pic x-trk.png]
+  press #topnav a[data-page="admin"] @840,28
+  [pic x-admin.png]
+--- x2.mjs 2026-12-22T23:27:23.485Z
+  [pic x-ins-0.png]
+  [pic x-ins.png]
+  press #insightBtn @1174,28
+  key Escape
+  press #topnav a[data-page="inputs"] @421,28
+  [pic x-inputs.png]
+  PRESS not on screen: #topnav a[data-page="editweek"]
+  [pic x-edit.png]
+--- x3.mjs 2026-12-22T23:27:43.752Z
+== world x (D) engine 159.0.8154.112 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+pages ["editsched","viewsched","inputs","quals","logic","leavewar","tracker","help","admin"]
+  press #topnav a:first-child @201,28
+  [pic x-edit.png]
+  press #topnav a[data-page="help"] @777,29
+  [pic x-help.png]
+  press #topnav a[data-page="admin"] @839,28
+  press #accAddOpen @1087,153
+  [pic x-add.png]
+--- x4.mjs 2026-12-22T23:27:59.980Z
+  press #accAddCancel @690,453
+  press #topnav a[data-page="inputs"] @421,28
+  [pic x-iset.png]
+["win-inputsset|floatwin sanswin front|z411|1024,96 400x499|Inputs calendar settings"]
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  [pic x-cal.png]
+["win-days|floatwin dayswin front|z412|132,96 880x602|Calendar","win-inputsset|floatwin sanswin|z410|1024,96 400x499|Inputs calendar settings"]
+  text holidays -> Holidays
+  press [data-wtx] @784,177
+  [pic x-cal2.png]
+["win-days|floatwin dayswin front|z412|132,96 880x405|Calendar","win-inputsset|floatwin sanswin|z410|1024,96 400x499|Inputs calendar settings"]
+  text weekday -> A weekday
+  press [data-wtx] @1317,269
+  [pic x-cal3.png]
+["win-days|floatwin dayswin|z410|132,96 880x405|Calendar","win-inputsset|floatwin sanswin front|z412|1024,96 400x499|Inputs calendar settings"]
+  press #topnav a[data-page="admin"] @840,28
+  [pic x-cal4.png]
+["win-days|floatwin dayswin front|z411|132,96 880x405|Calendar"]
+--- x5.mjs 2026-12-22T23:28:11.923Z
+  press [data-testid="days-tab-holidays"] @784,177
+  [pic x-hol.png]
+  press [data-testid="days-tab-month"] @360,177
+  press [data-testid="days-wd-0"] @206,294
+  [pic x-wd.png]
+["win-days|floatwin dayswin|z410|132,96 880x602|Calendar","win-every|floatwin everywin front|z412|16,96 380x435|Every Monday"]
+  press #topnav a[data-page="editsched"] @201,28
+  press #histBtn @1028,29
+["|chgwin front|z413|1044,96 380x560|Changes · week of 13/7","win-days|floatwin dayswin|z410|132,96 880x602|Calendar","win-every|floatwin everywin|z412|16,96 380x435|Every Monday"]
+  [pic x-chg.png]
+  press #topnav a[data-page="admin"] @840,29
+["win-days|floatwin dayswin|z410|132,96 880x602|Calendar","win-every|floatwin everywin front|z412|16,96 380x435|Every Monday"]
+!! file:///tmp/w/e15a.mjs?t=1797982122264:1
+import { wins, T, calendar, keyPick, card, ur, num, store, diff } from './h.mjs'
+               ^
+SyntaxError: The requested module './h.mjs' does not provide an export named 'T'
+    at ModuleJob._instantiate (node:internal/modules/esm/module_job:226:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:335:5)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async Server.<anonymous> (file:///tmp/w/daemon.mjs:80:19)
+--- e15b.mjs 2026-12-22T23:28:45.049Z
+== world e15d (D) engine 159.0.8154.112 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  press #topnav a[data-page="inputs"] @422,28
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press [data-testid="days-n-2026-07-07"] @328,433
+one write: 7 Jul set to N ["undoBtn:ON:Undo — day or night flying on Tue 7 Jul","redoBtn:off:Redo"]
+  press [data-testid="days-wd-0"] @206,294
+["win-days|floatwin dayswin|z412|132,96 880x602|Calendar","win-every|floatwin everywin front|z413|16,96 380x435|Every Monday","win-inputsset|floatwin sanswin|z410|1024,96 400x499|Inputs calendar settings"]
+  press #topnav a[data-page="admin"] @840,28
+  press #accAddOpen @1087,153
+["win-days|floatwin dayswin|z410|132,96 880x602|Calendar","win-every|floatwin everywin front|z412|16,96 380x435|Every Monday"]
+["win-days|floatwin dayswin|z410|132,96 880x602|Calendar","win-every|floatwin everywin front|z412|60,2 380x435|Every Monday"]
+  [pic e15d-01-raised.png]
+--- e15c.mjs 2026-12-22T23:29:03.671Z
+  [pic e15d-02-aside.png]
+  press #accAddCs @703,239
+  press #accAddIni @1000,239
+["win-days|floatwin dayswin front|z412|177,1 880x602|Calendar","win-every|floatwin everywin|z410|60,2 380x435|Every Monday"]
+  [pic e15d-03-up.png]
+boxes ["Falcon","FN"] squadron 142
+  keys: Shift+Tab x 26 to the squadron button; focus button#sqnMenuBtn.sqm-btn ""
+  keys: on button.sb-moreitem.sqm-row ""
+  [pic e15d-04-card.png]
+CARD {"cls":"askcard ac-below ac-panel","text":"Discard what you typed?Add a personDiscardKeep editing","box":[25,183,300,112],"inFront":[true,true,true,true,true],"btns":["Discard:pressable","Keep editing:pressable"]}
+["sqnMenu|sb-moremenu sqm-panel|z490|20,69 268x110|Schedules","discard-card|askcard ac-below ac-panel|z491|25,183 300x112|Discard what you typed?","win-days|floatwin dayswin front|z412|177,1 880x602|Calendar","win-every|floatwin everywin|z410|60,2 380x435|Every Monday"]
+focus button.abtn.primary[discard-stay] ""
+  tab -> button.abtn.danger[discard-go] ""
+  tab -> button.abtn.primary[discard-stay] ""
+  tab -> button.abtn.danger[discard-go] ""
+  shift+tab -> button.abtn.primary[discard-stay] ""
+  key Control+z
+  key Control+y
+  key Control+Shift+z
+after undo keys card stands ["undoBtn:ON:Undo — day or night flying on Tue 7 Jul","redoBtn:off:Redo"]
+  [pic e15d-05-esc-0.png]
+  [pic e15d-05-esc.png]
+  key Escape
+CARD null boxes ["Falcon","FN"] sq 142 focus input#accAddIni. "FN"
+["win-days|floatwin dayswin front|z412|177,1 880x602|Calendar","win-every|floatwin everywin|z410|60,2 380x435|Every Monday"]
+--- e15d.mjs 2026-12-22T23:29:21.243Z
+  keys: Shift+Tab x 26 to the squadron button; focus button#sqnMenuBtn.sqm-btn ""
+  keys: on button.sb-moreitem.sqm-row ""
+card true 14 Jul ["d"] at point ["button.days-key.c-night[days-n-2026-07-14]","div.days-keys","div.days-cell.is-today[days-cell-2026-07-14]","div.days-grid[days-grid]","div.days-part[days-part-month]","div.days-parts[days-parts]"]
+  [pic e15d-06-outside1-0.png]
+after outside press: card false 14 Jul ["d"] boxes ["Falcon","FN"] sq 142
+  [pic e15d-07-outside2.png]
+after fresh press: 14 Jul ["n"] ["undoBtn:ON:Undo — day or night flying on Tue 14 Jul","redoBtn:off:Redo"] boxes ["Falcon","FN"] sq 142
+["win-days|floatwin dayswin front|z412|177,1 880x602|Calendar","win-every|floatwin everywin|z410|60,2 380x435|Every Monday"]
+raised the other ["win-days|floatwin dayswin|z410|177,1 880x602|Calendar","win-every|floatwin everywin front|z412|60,2 380x435|Every Monday"]
+  [pic e15d-08-logout-0.png]
+  [pic e15d-08-logout.png]
+  press #logout @1252,28
+CARD {"cls":"askcard ac-below ac-over ac-panel","text":"Discard what you typed?Add a personDiscardKeep editing","box":[985,51,300,112],"inFront":[true,true,true,true,true],"btns":["Discard:pressable","Keep editing:pressable"]}
+["win-days|floatwin dayswin|z410|177,1 880x602|Calendar","win-every|floatwin everywin front|z412|60,2 380x435|Every Monday","discard-card|askcard ac-below ac-over ac-panel|z415|985,51 300x112|Discard what you typed?"]
+  [pic e15d-09-keep-dbl-0.png]
+  [pic e15d-09-keep-dbl.png]
+kept: card false boxes ["Falcon","FN"] under ["section#page-admin.page.on","div#shell","div#root","body","html"]
+["win-days|floatwin dayswin|z410|177,1 880x602|Calendar","win-every|floatwin everywin front|z412|60,2 380x435|Every Monday"]
+  [pic e15d-10-role-0.png]
+  [pic e15d-10-role.png]
+  press #roleBadge @1357,28
+CARD {"cls":"askcard ac-below ac-over ac-panel","text":"Discard what you typed?Add a personDiscardKeep editing","box":[1120,51,300,112],"inFront":[true,true,true,true,true],"btns":["Discard:pressable","Keep editing:pressable"]}
+["win-days|floatwin dayswin|z410|177,1 880x602|Calendar","win-every|floatwin everywin front|z412|60,2 380x435|Every Monday","discard-card|askcard ac-below ac-over ac-panel|z415|1120,51 300x112|Discard what you typed?"]
+  key Escape
+Escape: card false boxes ["Falcon","FN"] badge Saber · Admin
+["win-days|floatwin dayswin|z410|177,1 880x602|Calendar","win-every|floatwin everywin front|z412|60,2 380x435|Every Monday"]
+--- e15e.mjs 2026-12-22T23:29:43.215Z
+["win-days|floatwin dayswin front|z412|0,1 880x602|Calendar","win-every|floatwin everywin|z410|60,2 380x435|Every Monday"]
+  keys: Shift+Tab x 26 to the squadron button; focus button#sqnMenuBtn.sqm-btn ""
+  keys: on button.sb-moreitem.sqm-row ""
+  [pic e15d-11-card-over-live.png]
+CARD {"cls":"askcard ac-below ac-panel","text":"Discard what you typed?Add a personDiscardKeep editing","box":[25,183,300,112],"inFront":[true,true,true,true,true],"btns":["Discard:pressable","Keep editing:pressable"]}
+behind Keep ["days-n-2026-07-01","days-keys"] behind Discard ["days-blank","days-grid"] lit n-2026-07-07 n-2026-07-14
+  [pic e15d-12-keep-dbl-0.png]
+KEEP x2: card false lit n-2026-07-07 n-2026-07-14 boxes ["Falcon","FN"] sq 142 ["undoBtn:ON:Undo — day or night flying on Tue 14 Jul","redoBtn:off:Redo"]
+  keys: Shift+Tab x 26 to the squadron button; focus button#sqnMenuBtn.sqm-btn ""
+  keys: on button.sb-moreitem.sqm-row ""
+card true
+  [pic e15d-13-discard-dbl-0.png]
+  [pic e15d-13-discard-dbl.png]
+DISCARD x2: card false lit  boxes [null,null] sq 149 ["undoBtn:off:Undo","redoBtn:off:Redo"] page admin focus button#sqnMenuBtn.sqm-btn ""
+before ["sqnMenu|sb-moremenu sqm-panel|z490|20,69 268x110|Schedules","discard-card|askcard ac-below ac-panel|z491|25,183 300x112|Discard what you typed?","win-days|floatwin dayswin front|z412|0,1 880x602|Calendar","win-every|floatwin everywin|z410|60,2 380x435|Every Monday"]
+after []
+record change []
+--- e15f.mjs 2026-12-22T23:30:01.260Z
+  keys: Shift+Tab x 0 to the squadron button; focus button#sqnMenuBtn.sqm-btn ""
+  keys: on button.sb-moreitem.sqm-row ""
+sq 142
+  press #topnav a[data-page="inputs"] @421,28
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press [data-testid="days-wd-0"] @74,199
+  PRESS covered: #topnav a[data-page="admin"] by DIV.win-bar#
+windows ["win-days|floatwin dayswin|z412|0,1 880x602|Calendar","win-every|floatwin everywin front|z413|60,2 380x435|Every Monday","win-inputsset|floatwin sanswin|z410|1024,96 400x499|Inputs calendar settings"]
+  keys: Shift+Tab x -1 to the squadron button; focus button#inMemberMode.intab ""
+  keys: on button#inMemberMode.intab ""
+CONTROL, nothing typed: sq 142 windows ["win-days|floatwin dayswin|z412|0,1 880x602|Calendar","win-every|floatwin everywin front|z413|60,2 380x435|Every Monday","win-inputsset|floatwin sanswin|z410|1024,96 400x499|Inputs calendar settings"]
+  [pic e15d-14-control-plain-switch.png]
+  keys: Shift+Tab x 16 to the squadron button; focus button#sqnMenuBtn.sqm-btn ""
+  keys: on button.sb-moreitem.sqm-row ""
+sq 142
+  PRESS covered: #topnav a[data-page="inputs"] by BUTTON.win-x#
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  PRESS covered: #topnav a[data-page="admin"] by DIV.win-bar#
+  PRESS not on screen: #accAddOpen
+  PRESS not on screen: #accAddCs
+  PRESS not on screen: #accAddIni
+["win-days|floatwin dayswin front|z413|547,0 880x602|Calendar","win-every|floatwin everywin|z410|60,2 380x435|Every Monday","win-inputsset|floatwin sanswin|z412|1024,96 400x499|Inputs calendar settings"]
+  PRESS covered: #roleBadge by SMALL.#
+CARD null
+!! TypeError: Cannot read properties of null (reading 'x')
+    at Module.default (file:///tmp/w/e15f.mjs?t=1797982201259:18:149)
+    at async Server.<anonymous> (file:///tmp/w/daemon.mjs:80:136)
+--- e15g.mjs 2026-12-22T23:30:26.597Z
+["win-days|floatwin dayswin|z412|100,300 880x592|Calendar","win-every|floatwin everywin front|z413|1000,420 380x435|Every Monday","win-inputsset|floatwin sanswin|z410|1024,96 400x499|Inputs calendar settings"]
+  press #topnav a[data-page="admin"] @840,28
+  press #accAddOpen @1087,153
+  press #accAddCs @703,239
+  press #accAddIni @1000,239
+  PRESS covered: #roleBadge by DIV.win-bar#
+CARD null
+!! TypeError: Cannot read properties of null (reading 'x')
+    at Module.default (file:///tmp/w/e15g.mjs?t=1797982226596:13:83)
+    at async Server.<anonymous> (file:///tmp/w/daemon.mjs:80:136)
+--- e15h.mjs 2026-12-22T23:30:44.924Z
+["win-days|floatwin dayswin|z410|100,2 880x602|Calendar","win-every|floatwin everywin front|z412|1060,44 380x435|Every Monday"] boxes ["Falcon","FN"] Every Monday says NF · no fly/No end
+  [pic e15d-17-logout-card-0.png]
+  [pic e15d-17-logout-card.png]
+  press #logout @1252,28
+CARD {"cls":"askcard ac-below ac-over ac-panel","text":"Discard what you typed?Add a personDiscardKeep editing","box":[985,51,300,112],"inFront":[true,true,true,true,true],"btns":["Discard:pressable","Keep editing:pressable"]} behind Keep ["every-cls-night","every-seg"]
+Logout, Keep x2: card false boxes ["Falcon","FN"] every NF · no fly/No end signed in true
+  [pic e15d-18-role-card-0.png]
+  [pic e15d-18-role-card.png]
+  press #roleBadge @1357,28
+CARD {"cls":"askcard ac-below ac-over ac-panel","text":"Discard what you typed?Add a personDiscardKeep editing","box":[1120,51,300,112],"inFront":[true,true,true,true,true],"btns":["Discard:pressable","Keep editing:pressable"]} behind Discard ["every-cls-night","every-seg"]
+  [pic e15d-19-role-discard-0.png]
+  [pic e15d-19-role-discard.png]
+role, Discard x2: badge Saber · Member page viewsched card false boxes [null,null] every  windows []
+  press #roleBadge @1349,28
+back: badge Saber · Admin windows [] page viewsched
+  press #topnav a[data-page="admin"] @840,28
+  press #accAddOpen @1087,153
+  press #accAddCs @703,239
+  press #accAddIni @1000,239
+  press #logout @1252,28
+  [pic e15d-20-logout-discard-0.png]
+  [pic e15d-20-logout-discard.png]
+  press x2 [data-testid="discard-go"] @1131,132
+sign-in card true sign-in boxes 
+--- e15i.mjs 2026-12-22T23:31:04.038Z
+  signed in ad
+  press #topnav a[data-page="editsched"] @201,28
+  [pic e15d-21-edit-foot.png]
+["DIV.pl-inpnote \"To take an input off, press Reject on it\" 40,-140","DIV.pl-row gr-frominput \"MEETING09:0017:00ZenithC+ addDesk / staf\" 40,-58","DIV.pl-row gr-frominput \"APPOINTMENT10:0011:00BoltC+ addLATEHSP b\" 40,28","DIV.pl-row gr-frominput \"ATTACHCGambitC+ addKeen for any wave\" 40,243","DIV.sub plist one sec sec-inp \"⠿Personal Inputs3 inputs · 3 on programm\" 31,355","BUTTON.ntx inpedit \"OML\" 46,760","SPAN.t t-s txed inpt \"\" 238,757","SPAN.t t-e txed inpt \"\" 290,757","SPAN.ntx txed inpt \"Medical leave 13 Jul\" 424,760","BUTTON.ntx inpedit \"ATT C\" 46,799","SPAN.t t-s txed inpt \"\" 238,796","SPAN.t t-e txed inpt \"\" 290,796","SPAN.ntx txed inpt \"Medically down\" 424,799","DIV.pl-inpnote \"To take an input off, press Reject on it\" 604,-945"]
+!! Error: Retry the whole walk with a higher WALK_BROWSERS or split the group.
+    at enter (file:///home/user/Raptor/raptor-port/scripts/pc-places.mjs:794:13)
+    at async bookWalk (file:///home/user/Raptor/raptor-port/scripts/pc-places.mjs:942:16)
+    at async engine.<computed> [as launch] (file:///home/user/Raptor/raptor-port/scripts/pc-browser.mjs:53:53)
+    at async G.world (file:///tmp/w/daemon.mjs:16:16)
+    at async Module.default (file:///tmp/w/e15i.mjs?t=1797982264037:7:13)
+    at async Server.<anonymous> (file:///tmp/w/daemon.mjs:80:136)
+--- e15j.mjs 2026-12-22T23:31:19.476Z
+== world e15d5 (D) engine 159.0.8154.112 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  press #topnav a[data-page="editsched"] @201,28
+  [pic e15d5-22-input-popup-0.png]
+  [pic e15d5-22-input-popup.png]
+  press #page-editsched button.inpedit @138,767
+[]
+== world e15p (P) engine 26.5 page clock Tue Jul 14 2026 09:00:01 GMT+0800 (GMT+08:00)
+  signed in ad
+  [pic e15p-00.png]
+  press #burger @30,24
+  press #drawerNav a[data-page="inputs"] @170,195
+  [pic e15p-01.png]
+--- e15k.mjs 2026-12-22T23:31:37.705Z
+  press #inGear @375,120
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @70,281
+  [pic e15p-02-cal.png]
+["win-days|floatwin dayswin front|z412|6,54 390x814|Calendar","win-inputsset|floatwin sanswin|z410|12,170 378x534|Inputs calendar settings"]
+  PRESS not on screen: [data-testid="days-n-2026-07-07"]
+  press [data-testid="days-wd-0"] @40,284
+  [pic e15p-03-every.png]
+["win-days|floatwin dayswin|z412|6,54 390x814|Calendar","win-every|floatwin everywin front|z413|12,214 378x447|Every Monday","win-inputsset|floatwin sanswin|z410|12,170 378x534|Inputs calendar settings"]
+["undoBtn:off:Undo","redoBtn:off:Redo"]
+burger reachable? {"x":30,"y":24,"l":14,"t":9,"w":32,"h":30,"hit":true,"top":"SPAN.#"} {"x":100.2421875,"y":24,"l":54,"t":10.75,"w":92.484375,"h":26.5,"hit":true,"top":"SPAN.v#"} {"x":371,"y":24,"l":354,"t":8,"w":34,"h":32,"hit":true,"top":"path.#"}
+--- e15l.mjs 2026-12-22T23:31:49.788Z
+  [pic e15p-04-drawer-0.png]
+  [pic e15p-04-drawer.png]
+  press #burger @30,24
+  press #drawerNav a[data-page="admin"] @170,417
+  [pic e15p-05-admin.png]
+["win-days|floatwin dayswin|z410|6,54 390x814|Calendar","win-every|floatwin everywin front|z412|12,214 378x447|Every Monday"] admin
+typed in input#inpEditRmk. "Medical leave 13 Jul xyz"
+Shift+Tab x30 visits ["button.abtn.docbtn.has \"\"","button.docdel \"\"","button.docname.docopen \"\"","button.spanbtn \"\"","button.spanbtn.on \"\"","select#inpEditType. \"OML\"","select#inpEditPerson. \"divot\"","button#inpEditClose.x \"\"","button#inpEditSave.abtn.primary \"\"","button#inpEditCancel.abtn.ghost \"\"","button.abtn.inped-doc[inped-docview] \"\"","button#inpEditDel.abtn.danger \"\"","input#inpEditTill. \"on\"","input#inpEditRmk. \"Medical leave 13 Jul "]
+--- e15m.mjs 2026-12-22T23:31:59.510Z
+Tab to Users 59 button.adm-cat.on ""
+Tab to + Add a person 6 button#accAddOpen.abtn.od-addbtn ""
+boxes ["Falcon","FN"] ["win-days|floatwin dayswin|z410|6,54 390x814|Calendar","win-every|floatwin everywin front|z412|12,214 378x447|Every Monday"]
+  [pic e15p-06-typed-under.png]
+  [pic e15p-07-drawer-0.png]
+  [pic e15p-07-drawer.png]
+  press #burger @30,24
+--- e15n.mjs 2026-12-22T23:32:09.033Z
+  [pic e15p-08-sqlist-0.png]
+  [pic e15p-08-sqlist.png]
+  press #drawerSqnBtn @62,29
+  [pic e15p-09-card-0.png]
+  [pic e15p-09-card.png]
+  press #drawer .sqm-row:nth-of-type(2), .drawer .sqm-row[data-unit="149"], .sqm-row[data-unit="149"] @170,118
+CARD {"cls":"askcard ac-below ac-panel","text":"Discard what you typed?Add a personDiscardKeep editing","box":[21,146,300,120],"inFront":[true,true,true,true,true],"btns":["Discard:pressable","Keep editing:pressable"]}
+asked card true boxes ["Falcon","FN"] sq 142 badge Switch to the member view ["drawerSqnList|sb-moremenu drawer-sqlist|z30|16,56 307x86|Schedules","discard-card|askcard ac-below ac-panel|z30|21,146 300x120|Discard what you typed?","win-days|floatwin dayswin|z410|6,54 390x814|Calendar","win-every|floatwin everywin front|z412|12,214 378x447|Every Monday"]
+Help in menu {"x":169.5,"y":477.75,"l":16,"t":459.25,"w":307,"h":37,"hit":true,"top":"A.#"}
+  [pic e15p-10-outside-0.png]
+outside tap card false boxes ["Falcon","FN"] sq 142 badge Switch to the member view ["win-days|floatwin dayswin|z410|6,54 390x814|Calendar","win-every|floatwin everywin front|z412|12,214 378x447|Every Monday"]
+page admin
+  [pic e15p-10-outside.png]
+--- e15o.mjs 2026-12-22T23:32:20.408Z
+  press #burger @30,24
+  [pic e15p-11-logout-0.png]
+  [pic e15p-11-logout.png]
+  press #drawerLogout @49,537
+CARD {"cls":"askcard ac-below ac-panel","text":"Discard what you typed?Add a personDiscardKeep editing","box":[16,560,300,120],"inFront":[true,true,true,true,true],"btns":["Discard:pressable","Keep editing:pressable"]}
+behind Keep ["drawer-panel","drawer"]
+  [pic e15p-12-logout-keep2-0.png]
+  [pic e15p-12-logout-keep2.png]
+  press x2 [data-testid="discard-stay"] @254,645
+logout Keep x2 card false boxes ["Falcon","FN"] sq 142 badge Switch to the member view page admin ["win-days|floatwin dayswin|z410|6,54 390x814|Calendar","win-every|floatwin everywin front|z412|12,214 378x447|Every Monday"]
+  press #burger @30,24
+  [pic e15p-11-role-0.png]
+  [pic e15p-11-role.png]
+  press #drawerRole @107,508
+CARD {"cls":"askcard ac-below ac-panel","text":"Discard what you typed?Add a personDiscardKeep editing","box":[16,531,300,120],"inFront":[true,true,true,true,true],"btns":["Discard:pressable","Keep editing:pressable"]}
+behind Keep ["drawer-panel","drawer"]
+  [pic e15p-12-role-keep2-0.png]
+  [pic e15p-12-role-keep2.png]
+  press x2 [data-testid="discard-stay"] @254,616
+role Keep x2 card false boxes ["Falcon","FN"] sq 142 badge Switch to the member view page admin ["win-days|floatwin dayswin|z410|6,54 390x814|Calendar","win-every|floatwin everywin front|z412|12,214 378x447|Every Monday"]
+  press #burger @30,24
+Help pressed: CARD {"cls":"askcard ac-below ac-panel","text":"Discard what you typed?Add a personDiscardKeep editing","box":[16,407,300,120],"inFront":[true,true,true,true,true],"btns":["Discard:pressable","Keep editing:pressable"]}
+  [pic e15p-13-help.png]
+  press [data-testid="discard-stay"] @254,492
+  press #burger @30,24
+  press #drawerSqnBtn @62,29
+  PRESS not on screen: .sqm-row[data-unit="149"]
+!! TypeError: Cannot read properties of null (reading 'x')
+    at Module.default (file:///tmp/w/e15o.mjs?t=1797982340407:18:83)
+    at async Server.<anonymous> (file:///tmp/w/daemon.mjs:80:136)
+--- e15p.mjs 2026-12-22T23:32:38.848Z
+  [pic e15p-15-now.png]
+["drawerSqnList|sb-moremenu drawer-sqlist|z30|16,56 307x86|Schedules","win-days|floatwin dayswin|z410|6,54 390x814|Calendar","win-every|floatwin everywin front|z412|12,214 378x447|Every Monday"] card false
+  [pic e15p-15-sqbtn-0.png]
+  [pic e15p-15-sqbtn.png]
+  press #drawerSqnBtn @62,29
+["win-days|floatwin dayswin|z410|6,54 390x814|Calendar","win-every|floatwin everywin front|z412|12,214 378x447|Every Monday"]
+  PRESS not on screen: .sqm-row[data-unit="149"]
+--- e15q.mjs 2026-12-22T23:32:50.366Z
+  press #drawerSqnBtn @62,29
+  [pic e15p-16-ask-0.png]
+  [pic e15p-16-ask.png]
+  press .sqm-row:nth-of-type(2) @170,118
+behind Discard ["","drawerNav"]
+  [pic e15p-17-discard2-0.png]
+  [pic e15p-17-discard2.png]
+  press x2 [data-testid="discard-go"] @166,231
+149 Discard x2 false [null,null] 149 page admin []
+  [pic e15d5-23-popup-esc-0.png]
+  [pic e15d5-23-popup-esc.png]
+  key Escape
+pop-up up true
+== world e21d (D) engine 159.0.8154.112 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  press #topnav a[data-page="tracker"] @712,28
+  [pic e21d-00-sylmenu-0.png]
+  [pic e21d-00-sylmenu.png]
+  press #sylMenuBtn @576,82
+--- e21a.mjs 2026-12-22T23:33:06.134Z
+  [pic e21d-01-arrange-0.png]
+  [pic e21d-01-arrange.png]
+  press #arrangeBtn @659,126
+  [pic e21d-02-moved.png]
+["undoBtn:none","redoBtn:none"] saved? ● saved
+  press #topnav a[data-page="editsched"] @201,28
+[]
+  [pic e21d-03-edit.png]
+--- e21b.mjs 2026-12-22T23:33:22.198Z
+  [pic e21d-04-armed.png]
+  press .puck.allavail @1213,304
+  [pic e21d-05-allavail.png]
+["undoBtn:ON:Undo — a change to the schedule","redoBtn:off:Redo"]
+[]
+--- e21c.mjs 2026-12-22T23:33:30.943Z
+  press #topnav a[data-page="tracker"] @711,29
+  text ^Connect$ -> Connect
+  press [data-wtx] @208,128
+  [pic e21d-06-connect.png]
+save button {"x":1369.8984375,"y":82,"l":1315.796875,"t":67,"w":108.203125,"h":30,"hit":true,"top":"BUTTON.sm dirty#saveChanges"} 
+  press #topnav a[data-page="editsched"] @201,28
+  press [data-oilsent] @349,499
+  [pic e21d-07-avail.png]
+  press #histBtn @1028,29
+["|availwin|z410|1212,96 212x540|SODB — who is available","|chgwin front|z412|1044,96 380x560|Changes · week of 13/7"]
+  [pic e21d-08-three.png]
+  press #sqnMenuBtn @73,29
+  [pic e21d-09-ask-0.png]
+  [pic e21d-09-ask.png]
+  press .sqm-row:nth-of-type(2) @154,156
+["dlgModal|modal|z101|510,382 420x137|","|availwin|z410|1212,96 212x540|SODB — who is available","|chgwin front|z412|1044,96 380x560|Changes · week of 13/7"]
+CARD {"cls":"modal","text":"You have unsaved chart edits on “2026”. Save them before switching to 149?StayDiscard themSave them","box":[510,382,420,137],"inFront":[true,true,true,true,true],"btns":["Stay:pressable","Discard them:pressable","Save them:pressable"]}
+142
+--- e21d.mjs 2026-12-22T23:33:47.044Z
+question up {"question":"You have unsaved chart edits on “2026”. ","seat":"a:1.0.+","wins":["modal|","availwin|SODB — who is available","chgwin front|Changes · week of 13/7"],"chartDirty":true,"sq":"142","focus":"button#dlgCancel. \"\""}
+undo keys {"question":"You have unsaved chart edits on “2026”. ","seat":"a:1.0.+","wins":["modal|","availwin|SODB — who is available","chgwin front|Changes · week of 13/7"],"chartDirty":true,"sq":"142","focus":"button#dlgCancel. \"\""}
+["undoBtn:ON:Undo — a change to the schedule","redoBtn:off:Redo"]
+  [pic e21d-10-esc-0.png]
+  [pic e21d-10-esc.png]
+  key Escape
+Escape {"question":null,"seat":"a:1.0.+","wins":["availwin|SODB — who is available","chgwin front|Changes · week of 13/7"],"chartDirty":true,"sq":"142","focus":"body.arming \"\n    \n    142TALONEdit Schedul\""}
+  [pic e21d-11-overlap.png]
+  press #sqnMenuBtn @73,29
+  press .sqm-row:nth-of-type(2) @154,156
+asked again {"question":"You have unsaved chart edits on “2026”. ","seat":"a:1.0.+","wins":["modal|","availwin front|SODB — who is available","chgwin|Changes · week of 13/7"],"chartDirty":true,"sq":"142","focus":"button#dlgCancel. \"\""}
+card front [true,true,true,true,true]
+Shift+Tab to the bell while the question stands -1 button#dlgCancel. ""
+  [pic e21d-14-esc-b-0.png]
+  [pic e21d-14-esc-b.png]
+  key Escape
+Escape last {"question":null,"seat":"a:1.0.+","wins":["availwin front|SODB — who is available","chgwin|Changes · week of 13/7"],"chartDirty":true,"sq":"142","focus":"body.arming \"\n    \n    142TALONEdit Schedul\""}
+--- e21e.mjs 2026-12-22T23:34:01.083Z
+  press #topnav a[data-page="leavewar"] @628,29
+  press [data-testid="settings-open"] @1398,89
+  text ^Calendar -> Calendar…
+  press [data-wtx] @582,286
+  [pic e21d-15-lw-cal.png]
+["win-days|floatwin dayswin front|z411|544,96 880x602|Calendar"]
+after an Escape []
+  press [data-testid="settings-open"] @1398,89
+  text ^Calendar -> Calendar…
+  press [data-wtx] @582,286
+  [pic e21d-16-lw.png]
+  [pic e21d-17-seldays.png]
+["win-days|floatwin dayswin|z410|300,500 880x392|Calendar","win-every|floatwin everywin front|z412|16,96 380x435|Every Monday"]
+--- e21f.mjs 2026-12-22T23:34:19.662Z
+  press [data-testid="win-every-x"] @373,119
+row at [377.4296875,693] [428.0703125,693] ["td.act[cell-stiff-2026-07-20]","tr.me[row-stiff]","tbody.mxbody","table.mx","div.mx-wrap","div.mx-outer.lw-sda.lw-pinsda"]
+  [pic e21d-17-seldays.png]
+["select-sheet|bidsheet nonmodal|z412|440,627 560x259|Selected days","win-days|floatwin dayswin front|z411|560,60 880x602|Calendar"]
+  press #sqnMenuBtn @73,28
+  press .sqm-row:nth-of-type(2) @154,155
+  [pic e21d-18-lw-ask.png]
+Leave War, asked {"question":"You have unsaved chart edits on “2026”. ","seat":"a:1.0.+","wins":["bidsheet nonmodal|Selected days","modal|","floatwin dayswin front|Calendar"],"chartDirty":true,"sq":"142","focus":"button#dlgCancel. \"\""}
+front [true,true,true,true,true]
+  [pic e21d-19-lw-esc-0.png]
+  [pic e21d-19-lw-esc.png]
+  key Escape
+Escape {"question":null,"seat":"a:1.0.+","wins":["bidsheet nonmodal|Selected days","floatwin dayswin front|Calendar"],"chartDirty":true,"sq":"142","focus":"body.arming \"\n    \n    142TALONEdit Schedul\""}
+  press #sqnMenuBtn @73,28
+  press .sqm-row:nth-of-type(2) @154,155
+  [pic e21d-20-save2-0.png]
+  [pic e21d-20-save2.png]
+  press x2 #dlgOk, #dlgModal button:last-child @871,485
+Save them x2 {"question":null,"seat":"","wins":[],"chartDirty":false,"sq":"149","focus":"body.arming \"\n    \n    149TALONEdit Schedul\""}
+leavewar
+["~ ls:raptor:tracker/u142@v3:master:chart:sb2026: {\"id\":\"sb2026\",\"name\":\"2026\",\"base\":\"2026\",\"def\":[{\"id\":\"ST-01\",\"type\":\"acad\",\"seq\":0,\"prereqs\":[],\"phase\":\"Gro","~ ls:ocuLocal:who:stiff:lastCourse: cmrjy46h2gkblq3","~ ls:ocuLocal:who:stiff:lastCourseAt: u149","+ ls:raptor:tracker/u149@v3:master:chart:sbtx2026: {\"id\":\"sbtx2026\",\"name\":\"Tx 2026\",\"base\":\"Tx 2026\"}","+ ls:raptor:changes/cmrjy27cvuawzad-3: {\"type\":\"trk.gesture\",\"seqs\":[3],\"actorId\":\"acad\",\"at\":\"2026-07-14T01:01:31.982Z\",\"items\":[{\"table\":\"Syllabus\",\"key\":\"tra","+ ls:raptor:tracker/u149@v3:eventinfomig: 1","+ ls:raptor:tracker/u149@v3:cmrjy46h2gkblq3:sb2026:enr:smrjy46hf343vqg: {\"id\":\"smrjy46hf343vqg\",\"name\":\"STUDENT B\",\"ord\":2048}","+ ls:raptor:tracker/u149@v3:sylcatmig: 1","+ ls:raptor:tracker/u149@v3:cmrjy46h2gkblq3:plan: {\"sylId\":\"sb2026\",\"mode\":\"pace\",\"epw\":2,\"target\":null,\"target2\":null,\"lulls\":[]}","+ ls:ocuLocal:who:stiff:lastCourse@u142: cmrjy294cat6s3r","+ ls:raptor:tracker/u149@v3:master:chart:sb2024: {\"id\":\"sb2024\",\"name\":\"2024\",\"base\":\"2024\"}","+ ls:raptor:tracker/u149@v3:master:chart:sb2026: {\"id\":\"sb2026\",\"name\":\"2026\",\"base\":\"2026\"}","+ ls:raptor:tracker/u149@v3:master:chart:sbagaa2026: {\"id\":\"sbagaa2026\",\"name\":\"A/G - A/A 2026\",\"base\":\"A/G - A/A 2026\"}","+ ls:raptor:tracker/u149@v3:sylreset: 1","+ ls:raptor:tracker/u149@v3:seedstamp: 2026-07-22T00:30:11.314Z","+ ls:raptor:tracker/u149@v3:cmrjy46h2gkblq3:idmig: 1","+ ls:ocuLocal:who:stiff:lastSyl:cmrjy46h2gkblq3@u149: sb2026","+ ls:raptor:tracker/u149@v3:master:course:cmrjy46h2gkblq3: {\"id\":\"cmrjy46h2gkblq3\",\"name\":\"26ABSG\",\"ord\":1024}","+ ls:raptor:tracker/u149@v3:cmrjy46h2gkblq3:rostermig: 1","+ ls:raptor:tracker/u149@v3:cmrjy46h2gkblq3:sb2026:enr:smrjy46hfzlol2u: {\"id\":\"smrjy46hfzlol2u\",\"name\":\"STUDENT A\",\"ord\":1024}","+ ls:raptor:tracker/u149@v3:courseidmig: 1"]
+--- e21g.mjs 2026-12-22T23:34:37.944Z
+body class after the switch arming seat 
+  signed in ad
+after reload 142 142 chart {"acg06prereqs":["ACG-02","ACG-03"],"keys":"id,name,base,def"} 149 chart {"acg06prereqs":"(as seeded)","keys":"id,name,base"}
+  press #topnav a[data-page="tracker"] @712,28
+  [pic e21d-21-reload-a.png]
+142
+  press #sqnMenuBtn @73,28
+  press .sqm-row:nth-of-type(2) @154,155
+  [pic e21d-22-reload-b.png]
+149
+== world e21p (P) engine 26.5 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  press #burger @30,24
+  press #drawerNav a[data-page="tracker"] @170,343
+  [pic e21p-00-trk.png]
+--- e21h.mjs 2026-12-22T23:34:58.156Z
+  press #sylMenuBtn @361,67
+  press #arrangeBtn @296,109
+  [pic e21p-01-arr.png]
+["g ST-01 \n  \n  ST-01 212,323","text  ST-01 220,333","g ST-02 \n  \n  ST-02 262,379","text  ST-02 270,389","g ACG-01 \n  \n  ACG-01 213,362","text  ACG-01 218,372","g ACG-02 \n  \n  ACG-02 213,401","text  ACG-02 218,410"]
+--- e21i.mjs 2026-12-22T23:35:06.684Z
+  text ^Connect$ -> Connect
+  press [data-wtx] @231,139
+  [pic e21p-02-link.png]
+Save button {"x":337.5234375,"y":99.1875,"l":281.046875,"t":86.1875,"w":112.953125,"h":26,"hit":true,"top":"BUTTON.sm dirty#saveChanges"}
+  press #burger @30,24
+  press #drawerNav a[data-page="editsched"] @170,121
+  [pic e21p-03-edit.png]
+--- e21j.mjs 2026-12-22T23:35:16.824Z
+  [pic e21p-04-seat.png]
+ALL AVAIL puck {"x":199,"y":95.5,"l":162,"t":88,"w":74,"h":15,"hit":true,"top":"SPAN.nm#"}
+  press .puck.allavail @199,96
+  [pic e21p-05-placed.png]
+placed {"question":null,"seat":"","wins":[],"dirty":true,"sq":"142"}
+chip {"x":217.890625,"y":488.5,"l":207,"t":482,"w":21.78125,"h":13,"hit":true,"top":"SPAN.oilcount#"} crew drawer ["b","div#rosTab.ros-tab","aside#eRoster.sb-roster.eroster","div.edit-board","div.edit-inner","section#page-editsched.page.on.editing"]
+--- e21k.mjs 2026-12-22T23:35:26.837Z
+  press #page-editsched [data-key*="+"], #page-editsched .addz @241,506
+seat picked {"question":null,"seat":"","wins":["availwin front|12,320 378x542|SODB — who is available"],"dirty":true,"sq":"142","page":"editsched"}
+  PRESS covered: [data-oilsent] by SPAN.nm#
+  [pic e21p-06-avail.png]
+ALL AVAIL {"question":null,"seat":"","wins":["availwin front|12,320 378x542|SODB — who is available"],"dirty":true,"sq":"142","page":"editsched"}
+  press #histBtn @300,24
+Changes {"question":null,"seat":"","wins":["availwin|12,320 378x542|SODB — who is available","chgwin front|12,320 378x542|Changes · week of 13/7"],"dirty":true,"sq":"142","page":"editsched"}
+  [pic e21p-07-changes.png]
+  press #sqnMenuBtn @100,24
+  press .sqm-row:nth-of-type(2) @201,140
+  [pic e21p-08-ask.png]
+asked {"question":"You have unsaved chart edits on “2026”. Save them before switching to 149?StayDiscard them","seat":"","wins":["modal|16,368 370x138|","availwin|12,320 378x542|SODB — who is available","chgwin front|12,320 378x542|Changes · week of 13/7"],"dirty":true,"sq":"142","page":"editsched"}
+[true,true,true,true,true] ["Stay:pressable","Discard them:pressable","Save them:pressable"] [16,368,370,138]
+  [pic e21p-09-stay2-0.png]
+  [pic e21p-09-stay2.png]
+  press x2 #dlgCancel @147,472
+Stay x2 {"question":null,"seat":"","wins":["availwin|12,320 378x542|SODB — who is available","chgwin front|12,320 378x542|Changes · week of 13/7"],"dirty":true,"sq":"142","page":"editsched"}
+  press #sqnMenuBtn @100,24
+  press .sqm-row:nth-of-type(2) @201,140
+asked {"question":"You have unsaved chart edits on “2026”. Save them before switching to 149?StayDiscard them","seat":"","wins":["modal|16,368 370x138|","availwin|12,320 378x542|SODB — who is available","chgwin front|12,320 378x542|Changes · week of 13/7"],"dirty":true,"sq":"142","page":"editsched"}
+  [pic e21p-10-discard2-0.png]
+  [pic e21p-10-discard2.png]
+  press x2 #dlgAlt @228,472
+Discard x2 {"question":null,"seat":"","wins":[],"dirty":false,"sq":"149","page":"editsched"}
+["+ ls:ocuLocal:who:stiff:lastCourse@u142: cmrjy2aezhqdw3d"]
+  signed in ad
+after reload: 142 {"acg06prereqs":"(as seeded)","keys":"id,name,base"} 149 {"acg06prereqs":"(as seeded)","keys":"id,name,base"} 142
+--- e22a.mjs 2026-12-22T23:35:59.282Z
+== world e22d (D) engine 159.0.8154.112 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  press #topnav a[data-page="tracker"] @712,28
+rest [".menu","#hSearchPanel"]
+  press #courseMenuBtn @337,82
+# course [".menu","#hSearchPanel","~#courseMenuPanel z50"]
+  [pic e22d-x-course.png]
+  press #fileMenuBtn @818,82
+# file [".menu","#hSearchPanel","~#fileMenuPanel z50"]
+  [pic e22d-x-file.png]
+  press #hSearch @942,82
+# find [".menu","#hSearchPanel","#hSearchList","~#hSearchList z53"]
+  [pic e22d-x-find.png]
+  after esc [".menu","#hSearchPanel"] 
+  press #legendBtn @753,82
+# legend [".menu","#hSearchPanel","#trkLegend","~.tlegscrim z69","~#trkLegend z70"]
+  [pic e22d-x-legend.png]
+  press #flexBtn @1064,82
+# flex [".menu","#hSearchPanel","#trkFlexWin","~.tflexscrim z69","~#trkFlexWin z70"]
+  [pic e22d-x-flex.png]
+# pop [".menu","#hSearchPanel","#pop","~#pop z60"]
+  [pic e22d-x-pop.png]
+  press #detailsBtn @617,82
+# details [".menu","#hSearchPanel"]
+  [pic e22d-x-details.png]
+  press #showAllBtn @680,82
+# showall [".menu","#hSearchPanel","#saOverlay","#showAllPanel","~#saOverlay z80","~#showAllPanel z81"]
+  [pic e22d-x-showall.png]
+  press #ordCrew @1330,177
+# order [".menu","#hSearchPanel","#ordModal","~#ordOverlay z70","~#ordModal z71"]
+  [pic e22d-x-order.png]
+rest [".menu","#hSearchPanel"]
+--- e22b.mjs 2026-12-22T23:36:33.031Z
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #courseMenuBtn @337,82
+  [pic e22d-menu-course-0over.png]
+  [pic e22d-menu-course-1esc.png]
+[menu-course] {"overlap":[101,144],"front":"ITEM","mine":49,"cal":0,"oth":0} item+cal  ->  -+cal  ->  -+- keys after 1st: button#courseMenuBtn.sm.icon ""
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #sylMenuBtn @576,82
+  [pic e22d-menu-syllabus-0over.png]
+  [pic e22d-menu-syllabus-1esc.png]
+[menu-syllabus] {"overlap":[200,225],"front":"ITEM","mine":49,"cal":0,"oth":0} item+cal  ->  -+cal  ->  -+- keys after 1st: button#sylMenuBtn.sm.icon ""
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #fileMenuBtn @818,82
+  [pic e22d-menu-file-0over.png]
+  [pic e22d-menu-file-1esc.png]
+[menu-file] {"overlap":[200,63],"front":"ITEM","mine":49,"cal":0,"oth":0} item+cal  ->  -+cal  ->  -+- keys after 1st: button#fileMenuBtn.sm ""
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #hSearch @942,82
+  [pic e22d-find-0over.png]
+  [pic e22d-find-1esc.png]
+[find] {"overlap":[350,233],"front":"CALENDAR","mine":0,"cal":49,"oth":0} item+cal  ->  -+cal  ->  -+- keys after 1st: body.tr-on "
+    
+    142TALONEdit Schedul"
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #legendBtn @753,82
+  [pic e22d-legend-0over.png]
+  [pic e22d-legend-1esc.png]
+[legend] {"overlap":[312,602],"front":"ITEM","mine":49,"cal":0,"oth":0} item+cal  ->  -+cal  ->  -+- keys after 1st: button#legendBtn.sm[trk-legend-open] ""
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #flexBtn @1064,82
+  [pic e22d-flex-0over.png]
+  [pic e22d-flex-1esc.png]
+[flex] {"overlap":[400,546],"front":"ITEM","mine":49,"cal":0,"oth":0} item+cal  ->  -+cal  ->  -+- keys after 1st: button#flexBtn.sm.icon[trk-flex-open] ""
+--- e22c.mjs 2026-12-22T23:37:17.145Z
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #hSearch @942,82
+  [pic e22d-find2-0over.png]
+  [pic e22d-find2-1esc.png]
+[find2] {"overlap":[350,233],"front":"CALENDAR","mine":0,"cal":49,"oth":0} item+cal  ->  -+cal  ->  -+- keys after 1st: body.tr-on "
+    
+    142TALONEdit Schedul"
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  [pic e22d-mark-0over.png]
+  [pic e22d-mark-1esc.png]
+[mark] {"a":false,"cal":true} -+cal  ->  -+-  ->  -+- keys after 1st: div#board.board "
+   
+   
+  
+  ST-01
+  
+  ST-02"
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #showAllBtn @680,82
+  [pic e22d-showall-0over.png]
+  [pic e22d-showall-1esc.png]
+[showall] {"overlap":[680,602],"front":"ITEM","mine":49,"cal":0,"oth":0} item+cal  ->  -+cal  ->  -+- keys after 1st: button#showAllBtn.sm ""
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #ordCrew @1330,177
+  [pic e22d-reorder-0over.png]
+  [pic e22d-reorder-1esc.png]
+[reorder] {"overlap":[420,164],"front":"ITEM","mine":49,"cal":0,"oth":0} item+cal  ->  -+cal  ->  -+- keys after 1st: button#ordCrew.sm ""
+  [pic e22d-side1.png]
+--- e22d.mjs 2026-12-22T23:37:48.987Z
+  press #detailsBtn @617,82
+details mode off false
+  PRESS not on screen: button.ren.trbtn
+  [pic e22d-x-ren.png]
+[".menu","#hSearchPanel"]
+  press #popEditInfo @621,584
+  [pic e22d-x-editinfo.png]
+[".menu","#hSearchPanel","#infoModal","#infoOverlay","~#infoOverlay z90","~#infoModal z91"]
+  [pic e22d-side2.png]
+--- e22e.mjs 2026-12-22T23:38:00.462Z
+  press #popFailPlus @521,412
+  [pic e22d-set-fail.png]
+  press #setLullBtn @1161,835
+  [pic e22d-set-lull.png]
+[".menu","#hSearchPanel","#lullCal","~.lullback z69","~#lullCal z70"]
+lull days [["BUTTON","day trbtn","20",585,502],["BUTTON","day trbtn","24",765,502]]
+["+ ls:raptor:tracker/u142@v3:cmrjy294ffsi2ev:sb2026:m:smrjy294nz3c78k: {\"ACG-03\":{\"g\":0,\"f\":1,\"fd\":[\"2026-07-14\"],\"at\":\"2026-07-14T01:02:01.723Z\",\"by\":\"Saber\"}}","+ ls:raptor:changes/cmrjy27cx4b76w2-1: {\"type\":\"trk.gesture\",\"seqs\":[1],\"actorId\":\"acad\",\"at\":\"2026-07-14T01:02:01.728Z\",\"items\":[{\"table\":\"Attempt\",\"key\":\"tracker/u142@v3:cmrjy294ffsi2ev:sb2026:m:smr"]
+--- e22f.mjs 2026-12-22T23:38:10.079Z
+after the lull [".menu","#hSearchPanel"] 20/07/26→24/07/26
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  [pic e22d-mark-0over.png]
+  [pic e22d-mark-1esc.png]
+[mark] {"overlap":[210,308],"front":"ITEM","mine":49,"cal":0,"oth":0} item+cal  ->  -+cal  ->  -+- keys after 1st: div#board.board "
+   
+   
+  
+  ST-01
+  
+  ST-02"
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #popDoneDate @576,390
+  [pic e22d-done-1cal.png]
+date calendar [".menu","#hSearchPanel","#pop",".dcal",".dayswin","~#pop z412","~.floatwin.dayswin z411","~.dcal-layer z600"]
+--- e22g.mjs 2026-12-22T23:38:33.320Z
+  press [data-testid="dcal-title"] @579,445
+  [pic e22d-done-2months.png]
+[done] up: ["#pop",".dcal",".dayswin"]
+  [pic e22d-done-esc1.png]
+   Escape 1: gone [] new [] left ["#pop",".dcal",".dayswin"] keys button.dcal-title[dcal-title] ""
+  [pic e22d-done-esc2.png]
+   Escape 2: gone [".dcal"] new [] left ["#pop",".dayswin"] keys button#popDoneDate.datebox.trpopdate.is-notyet ""
+  [pic e22d-done-esc3.png]
+   Escape 3: gone ["#pop"] new [] left [".dayswin"] keys div#board.board " ST-01 ST-02"
+  [pic e22d-done-esc4.png]
+   Escape 4: gone [".dayswin"] new [] left [] keys div#board.board " ST-01 ST-02"
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #popEditInfo @671,613
+details in front 81/81 points in front
+  press #ifCrew @772,469
+  press #ifPre @772,526
+  [pic e22d-details-0.png]
+[details] up: ["#infoModal",".dayswin"]
+  [pic e22d-details-esc1.png]
+   Escape 1: gone [] new [".askcard",".askcard.ac-below"] left ["#infoModal",".dayswin",".askcard",".askcard.ac-below"] keys button.abtn.primary[discard-stay] ""
+  [pic e22d-details-esc2.png]
+   Escape 2: gone [".askcard",".askcard.ac-below"] new [] left ["#infoModal",".dayswin"] keys textarea#ifPre. "two"
+  [pic e22d-details-esc3.png]
+   Escape 3: gone [] new [".askcard",".askcard.ac-below"] left ["#infoModal",".dayswin",".askcard",".askcard.ac-below"] keys button.abtn.primary[discard-stay] ""
+  [pic e22d-details-esc4.png]
+   Escape 4: gone [".askcard",".askcard.ac-below"] new [] left ["#infoModal",".dayswin"] keys textarea#ifPre. "two"
+  [pic e22d-details-end.png]
+--- e22h.mjs 2026-12-22T23:38:56.041Z
+  press #ifCancel @835,578
+  PRESS not on screen: [data-testid="discard-go"]
+discarded [".dayswin"]
+  press #setLullBtn @1161,821
+lull front 81/81 points in front
+[lull] up: ["#lullCal",".dayswin"]
+  [pic e22d-lull-esc1.png]
+   Escape 1: gone ["#lullCal"] new [] left [".dayswin"] keys button#setLullBtn.sm ""
+  [pic e22d-lull-esc2.png]
+   Escape 2: gone [".dayswin"] new [] left [] keys button#setLullBtn.sm ""
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #copyLullBtn @1254,821
+  [pic e22d-copy-0.png]
+[".dayswin","#lullCopy"] 81/81 points in front
+[copy] up: [".dayswin","#lullCopy"]
+  [pic e22d-copy-esc1.png]
+   Escape 1: gone ["#lullCopy"] new [] left [".dayswin"] keys button#copyLullBtn.sm ""
+  [pic e22d-copy-esc2.png]
+   Escape 2: gone [".dayswin"] new [] left [] keys button#copyLullBtn.sm ""
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #failTitle @1144,673
+  [pic e22d-faillog-0.png]
+log front 81/81 points in front
+[faillog] up: ["#failLog",".dayswin"]
+  [pic e22d-faillog-esc1.png]
+   Escape 1: gone ["#failLog"] new [] left [".dayswin"] keys button#failTitle.failTitle.trbtn ""
+  [pic e22d-faillog-esc2.png]
+   Escape 2: gone [".dayswin"] new [] left [] keys button#failTitle.failTitle.trbtn ""
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #downDays @1314,117
+  [pic e22d-downlog-0.png]
+log front null
+[downlog] up: [".dayswin"]
+  [pic e22d-downlog-esc1.png]
+   Escape 1: gone [".dayswin"] new [] left [] keys button#downDays.datebox ""
+  [pic e22d-downlog-esc2.png]
+   Escape 2: gone [] new [] left [] keys button#downDays.datebox ""
+--- e22i.mjs 2026-12-22T23:39:18.789Z
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #showAllBtn @680,82
+row ACG-04 [403.8984375,1971.25]
+  [pic e22d-showall-row.png]
+["#showAllPanel",".dayswin"]
+[showall3] up: ["#showAllPanel",".dayswin"]
+  [pic e22d-showall3-esc1.png]
+   Escape 1: gone ["#showAllPanel"] new [] left [".dayswin"] keys body.tr-on " 142TALONEdit Schedul"
+  [pic e22d-showall3-esc2.png]
+   Escape 2: gone [".dayswin"] new [] left [] keys body.tr-on " 142TALONEdit Schedul"
+  [pic e22d-showall3-esc3.png]
+   Escape 3: gone [] new [] left [] keys body.tr-on " 142TALONEdit Schedul"
+  [pic e22d-showall3-esc4.png]
+   Escape 4: gone [] new [] left [] keys body.tr-on " 142TALONEdit Schedul"
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #fileMenuBtn @818,82
+  press #exportBtn @887,164
+  [pic e22d-export-0.png]
+["#copyModal",".dayswin"]
+[export] up: ["#copyModal",".dayswin"]
+  [pic e22d-export-esc1.png]
+   Escape 1: gone ["#copyModal"] new [] left [".dayswin"] keys body.tr-on " 142TALONEdit Schedul"
+  [pic e22d-export-esc2.png]
+   Escape 2: gone [".dayswin"] new [] left [] keys body.tr-on " 142TALONEdit Schedul"
+  press #sylMenuBtn @576,82
+  press #arrangeBtn @659,126
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #editSyl @781,162
+  [pic e22d-syl-0.png]
+["#overlay","#sylModal",".dayswin"] 81/81 points in front
+[syl] up: ["#overlay","#sylModal",".dayswin"]
+  [pic e22d-syl-esc1.png]
+   Escape 1: gone ["#overlay","#sylModal"] new [] left [".dayswin"] keys button#editSyl. ""
+  [pic e22d-syl-esc2.png]
+   Escape 2: gone [".dayswin"] new [] left [] keys button#editSyl. ""
+record against the start []
+--- e22j.mjs 2026-12-22T23:39:50.785Z
+  press #sylMenuBtn @576,82
+  press #arrangeBtn @659,126
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #showAllBtn @680,82
+  [pic e22d-showall-row.png]
+row pressed ["#showAllPanel",".dayswin"]
+  press #showAllPanel .sedit @1068,197
+Edit from the row ["#showAllPanel",".dayswin"]
+  [pic e22d-showall-edit.png]
+[showall3] up: ["#showAllPanel",".dayswin"]
+  [pic e22d-showall3-esc1.png]
+   Escape 1: gone [] new [] left ["#showAllPanel",".dayswin"] keys body.tr-on " 142TALONEdit Schedul"
+  [pic e22d-showall3-esc2.png]
+   Escape 2: gone ["#showAllPanel"] new [] left [".dayswin"] keys body.tr-on " 142TALONEdit Schedul"
+  [pic e22d-showall3-esc3.png]
+   Escape 3: gone [".dayswin"] new [] left [] keys body.tr-on " 142TALONEdit Schedul"
+  [pic e22d-showall3-esc4.png]
+   Escape 4: gone [] new [] left [] keys body.tr-on " 142TALONEdit Schedul"
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+  press #popEditInfo @671,613
+  [pic e22d-d-first.png]
+["#infoModal",".dayswin"] Calendar reachable beside it? ["div#infoOverlay.overlay","div.tr-root.tab-flow","div.trk-host[trk-host]","section#page-tracker.page.on","div#shell","div#root"]
+[]
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+mark up ["#pop",".dayswin"]
+Calendar pressed after the mark [".dayswin"]
+  [pic e22d-mark-then-cal.png]
+--- e22k.mjs 2026-12-22T23:40:23.602Z
+  press #notifyBell @1113,28
+  [pic e22d-bell.png]
+bell [".dayswin",".bell-list"]
+replaced ["#pop",".dayswin"] ACG-06  ·  STUDENT A
+[replaced] up: ["#pop",".dayswin"]
+  [pic e22d-replaced-esc1.png]
+   Escape 1: gone ["#pop"] new [] left [".dayswin"] keys div#board.board " ST-01 ST-02"
+  press #legendBtn @753,82
+  [pic e22d-bell-after-legend.png]
+legend then bell by keys, Shift+Tab -1
+[bell-after-legend] up: ["#trkLegend",".dayswin"]
+  [pic e22d-bell-after-legend-esc1.png]
+   Escape 1: gone ["#trkLegend"] new [] left [".dayswin"] keys button#legendBtn.sm[trk-legend-open] ""
+  [pic e22d-bell-after-legend-esc2.png]
+   Escape 2: gone [".dayswin"] new [] left [] keys button#legendBtn.sm[trk-legend-open] ""
+  press #notifyBell @1113,28
+  press #legendBtn @753,82
+  [pic e22d-bell-before-legend.png]
+[bell-before-legend] up: ["#trkLegend"]
+  [pic e22d-bell-before-legend-esc1.png]
+   Escape 1: gone ["#trkLegend"] new [] left [] keys button#legendBtn.sm[trk-legend-open] ""
+  [pic e22d-bell-before-legend-esc2.png]
+   Escape 2: gone [] new [] left [] keys button#legendBtn.sm[trk-legend-open] ""
+  press #flexBtn @1064,82
+  [pic e22d-bell-after-flex.png]
+flex then bell by keys, Shift+Tab -1
+[bell-after-flex] up: []
+  [pic e22d-bell-after-flex-esc1.png]
+   Escape 1: gone [] new [] left [] keys button#flexBtn.sm.icon[trk-flex-open] ""
+  [pic e22d-bell-after-flex-esc2.png]
+   Escape 2: gone [] new [] left [] keys button#flexBtn.sm.icon[trk-flex-open] ""
+  press #notifyBell @1113,28
+  PRESS covered: #flexBtn by DIV.bl-empty#
+  [pic e22d-bell-before-flex.png]
+[bell-before-flex] up: [".bell-list"]
+  [pic e22d-bell-before-flex-esc1.png]
+   Escape 1: gone [".bell-list"] new [] left [] keys button#notifyBell.bellbtn ""
+  [pic e22d-bell-before-flex-esc2.png]
+   Escape 2: gone [] new [] left [] keys button#notifyBell.bellbtn ""
+  [pic e22d-bell-after-mark.png]
+mark then bell by keys, Shift+Tab 17
+[bell-after-mark] up: [".bell-list"]
+  [pic e22d-bell-after-mark-esc1.png]
+   Escape 1: gone [".bell-list"] new [] left [] keys button#notifyBell.bellbtn ""
+  [pic e22d-bell-after-mark-esc2.png]
+   Escape 2: gone [] new [] left [] keys button#notifyBell.bellbtn ""
+  press #notifyBell @1113,28
+  [pic e22d-bell-before-mark.png]
+[bell-before-mark] up: ["#pop"]
+  [pic e22d-bell-before-mark-esc1.png]
+   Escape 1: gone ["#pop"] new [] left [] keys div#board.board " ST-01 ST-02"
+  [pic e22d-bell-before-mark-esc2.png]
+   Escape 2: gone [] new [] left [] keys div#board.board " ST-01 ST-02"
+record []
+--- e22l.mjs 2026-12-22T23:40:54.435Z
+  text ^DCO$ -> DCO
+  press [data-wtx] @625,255
+  [pic e22d-control-mark.png]
+  signed in ad
+after reload ["tracker/u142@v3:cmrjy294ffsi2ev:plan {\"sylId\":\"sb2026\",\"mode\":\"pace\",\"epw\":2,\"target\":null,\"target2\":null,\"lulls\":[]}","sb2026:m:smrjy294nz3c78k {\"ACG-03\":{\"g\":0,\"f\":1,\"fd\":[\"2026-07-14\"],\"at\":\"2026-07-14T01:02:01.723Z\",\"by\":\"Saber\"},\"ACG-04\":{\"g\":\"dco\",\"f\":0,\"d\":\"2026-07-14\",\"at\":\"2026-07-14T01:04:55.675Z\",\"by\":\"Saber\"}}"]
+  press #logout @1252,28
+  signed in us
+  press #topnav a[data-page="tracker"] @601,28
+  [pic e22d-ranger.png]
+  press #legendBtn @753,82
+[R-legend] up: ["#trkLegend"]
+  [pic e22d-R-legend-esc1.png]
+   Escape 1: gone ["#trkLegend"] new [] left [] keys button#legendBtn.sm[trk-legend-open] ""
+  [pic e22d-R-legend-esc2.png]
+   Escape 2: gone [] new [] left [] keys button#legendBtn.sm[trk-legend-open] ""
+  press #hSearch @942,82
+[R-find] up: ["#hSearchList"]
+  [pic e22d-R-find-esc1.png]
+   Escape 1: gone ["#hSearchList"] new [] left [] keys body.tr-on " 142TALONEdit Schedul"
+  [pic e22d-R-find-esc2.png]
+   Escape 2: gone [] new [] left [] keys body.tr-on " 142TALONEdit Schedul"
+[R-mark] up: ["#pop"]
+  [pic e22d-R-mark-esc1.png]
+   Escape 1: gone ["#pop"] new [] left [] keys div#board.board " ST-01 ST-02"
+  [pic e22d-R-mark-esc2.png]
+   Escape 2: gone [] new [] left [] keys div#board.board " ST-01 ST-02"
+  press #showAllBtn @680,82
+[R-showall] up: ["#showAllPanel"]
+  [pic e22d-R-showall-esc1.png]
+   Escape 1: gone ["#showAllPanel"] new [] left [] keys button#showAllBtn.sm ""
+  [pic e22d-R-showall-esc2.png]
+   Escape 2: gone [] new [] left [] keys button#showAllBtn.sm ""
+flex button for Ranger {"x":1063.65625,"y":82,"l":1048.65625,"t":67,"w":30,"h":30,"hit":true,"top":"svg.trkglyph#"}
+  press #notifyBell @1088,28
+[R-mark+bell] up: [".bell-list"]
+  [pic e22d-R-mark+bell-esc1.png]
+   Escape 1: gone [".bell-list"] new [] left [] keys button#notifyBell.bellbtn ""
+  [pic e22d-R-mark+bell-esc2.png]
+   Escape 2: gone [] new [] left [] keys button#notifyBell.bellbtn ""
+--- e22m.mjs 2026-12-22T23:41:15.112Z
+== world e22p (P) engine 26.5 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  press #burger @30,24
+  press #drawerNav a[data-page="inputs"] @170,195
+  press #inGear @375,120
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @70,281
+  press #burger @30,24
+  press #drawerNav a[data-page="tracker"] @170,343
+  [pic e22p-00-cal-over.png]
+Calendar covers 81/81 points in front Tracker buttons under it {"x":215.984375,"y":99.4375,"l":202.984375,"t":86.4375,"w":26,"h":26,"hit":false,"top":"DIV.win-bar#"} {"x":182.484375,"y":99.4375,"l":167.984375,"t":86.4375,"w":29,"h":26,"hit":false,"top":"DIV.win-bar#"}
+--- e22n.mjs 2026-12-22T23:41:32.394Z
+  press #flexBtn @1064,82
+  [pic e22d-R-flex.png]
+Ranger flex ["#trkFlexWin"] Flex settings
+only an admin can change these
+✕
+Track flex
+
+Off: the flex bar and the Legend's flex part go, for everyone.
+
+DAYS SINCE THE LAST SYLLABUS FLIGHT
+FROM
+TO
+FLEX
+0
+6
+Current — no flex required
+7
+13
+1 Optional Flex
+14
+20
+1 Mando Flex (Convertible)
+21
+30
+2 Mando Flex (1 Mando, 1 Convertible)
+lull in the record ["ls:raptor:tracker/u142@v3:cmrjy294ffsi2ev:lulls:smrjy294nz3c78k [{\"start\":\"2026-07-20\",\"end\":\"2026-07-24\"}]"]
+  [pic e22d-R-lulls.png]
+lull chip 20/07/26→24/07/26 fails ACG-03
+--- e28a.mjs 2026-12-22T23:41:44.525Z
+== world e28d (D) engine 159.0.8154.112 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  press #topnav a[data-page="tracker"] @712,28
+  press #sylMenuBtn @576,82
+  press #arrangeBtn @659,126
+  text ^Line$ -> Line
+  press [data-wtx] @830,128
+hint Line: click to start, then click where it should end — two clicks and it is done. Right angles are automatic. Ends snap to a ball port, onto another line, or onto an existing arrow — tapping an arrow feeds the event it points at; a loose end (amber dot) links nothing until you connect it. Click a line to select it, then drag its squares to reshape, or double-click it in Edit lines to add a bend. Delete removes it. Arrow cycles its arrowhead, and the arrowhead is what decides which way the link runs. lines drawn 1
+  [pic e28d-01-half.png]
+half {"start":true,"preview":true} 1
+  [pic e28d-02-esc-0.png]
+  [pic e28d-02-esc.png]
+  key Escape
+after Escape {"start":false,"preview":false} 1 tool  Line arrange up false
+a tap later {"start":false,"preview":false} 1
+  [pic e28d-03-tap-later.png]
+{"tracker/u142@v3:master:lay:sb2026":18491}
+--- e28b.mjs 2026-12-22T23:42:01.429Z
+after the tap {"start":false,"preview":false} lines 1 hint: Line: click to start, then click where i Save button false up []
+pointer moved {"start":true,"preview":true} lines 1 hint: Line: click to start, then click where i Save button false up []
+  [pic e28d-04-moved.png]
+  key Escape
+Escape {"start":false,"preview":false} lines 1 hint: Line: click to start, then click where i Save button false up []
+  [pic e28d-05-whole.png]
+whole line {"start":false,"preview":false} lines 1 hint: Line drawn. Loose ends stay unlinked unt Save button true up []
+half 2 {"start":true,"preview":true} lines 1 hint: Now click where it ends — on a ball port Save button true up []
+  press #notifyBell @1113,28
+  [pic e28d-06-bell.png]
+bell after {"start":true,"preview":true} lines 1 hint: Now click where it ends — on a ball port Save button true up [".bell-list"]
+  key Escape
+Escape 1 {"start":true,"preview":true} lines 1 hint: Line: click to start, then click where i Save button true up []
+  [pic e28d-07-esc1.png]
+  key Escape
+Escape 2 {"start":false,"preview":false} lines 1 hint: Line: click to start, then click where i Save button true up []
+--- e28c.mjs 2026-12-22T23:42:19.122Z
+{"top":["__lines","__derived","__font","ACG-06","__edgeMeta","__merges","__unmerges"],"acg06":"{\"x\":766.1553418189434,\"y\":336}","lines":["\"line\"","\"line\"","\"line\"","\"line\"","\"line\"","\"line\""]}
+half {"start":true,"preview":true} hint: Now click where it ends — on a ball port Save button true up [] sq 142 question null
+  press #sqnMenuBtn @73,28
+  press .sqm-row:nth-of-type(2) @154,155
+  [pic e28d-08-ask.png]
+149 picked {"start":true,"preview":true} hint: Line: click to start, then click where i Save button true up ["#dlgModal"] sq 142 question You have unsaved chart edits on “2026”. Save them 
+  key Escape
+Escape 1 (question) {"start":true,"preview":true} hint: Line: click to start, then click where i Save button true up [] sq 142 question null
+  [pic e28d-09-esc1.png]
+  key Escape
+Escape 2 {"start":false,"preview":false} hint: Line: click to start, then click where i Save button true up [] sq 142 question null
+  key Escape
+Escape 3 {"start":false,"preview":false} hint: Line: click to start, then click where i Save button true up [] sq 142 question null
+  [pic e28d-10-esc3.png]
+  text ^Arrow$ -> Arrow
+  press [data-wtx] @993,128
+Arrow after half a line {"start":true,"preview":true} hint: Select a line first — Line or Edit lines Save button true up [] sq 142 question null
+  key Escape
+Escape {"start":false,"preview":false} hint: Select a line first — Line or Edit lines Save button true up [] sq 142 question null
+  press #editSyl @781,162
+  [pic e28d-11-editevents.png]
+Edit events after half a line {"start":true,"preview":true} hint: Now click where it ends — on a ball port Save button true up ["#overlay","#sylModal"] sq 142 question null
+  key Escape
+Escape 1 {"start":true,"preview":true} hint: Line: click to start, then click where i Save button true up [] sq 142 question null
+  key Escape
+Escape 2 {"start":false,"preview":false} hint: Line: click to start, then click where i Save button true up [] sq 142 question null
+  text ^Connect$ -> Connect
+  press [data-wtx] @208,128
+  [pic e28d-12-join.png]
+joining: first ball {"start":false,"preview":false} hint: Connect: click the prerequisite first, t Save button true up [] sq 142 question null
+  press #notifyBell @1113,28
+bell after {"start":false,"preview":false} hint: Connect: click the prerequisite first, t Save button true up [".bell-list"] sq 142 question null
+  key Escape
+Escape 1 {"start":false,"preview":false} hint: Connect: click the prerequisite first, t Save button true up [] sq 142 question null
+  [pic e28d-13-join-esc-0.png]
+  [pic e28d-13-join-esc.png]
+  key Escape
+Escape 2 {"start":false,"preview":false} hint: Connect: click the prerequisite first, t Save button true up [] sq 142 question null
+a ball pressed later {"start":false,"preview":false} hint: Connect: click the prerequisite first, t Save button true up [] sq 142 question null
+  [pic e28d-14-join-later.png]
+  key Escape
+Escape {"start":false,"preview":false} hint: Connect: click the prerequisite first, t Save button true up [] sq 142 question null
+--- e28d.mjs 2026-12-22T23:42:44.577Z
+ports shown on the first ball after Escape? []
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+back on the Tracker with the Calendar {"start":false,"preview":false} hint: Connect: click the prerequisite first, t Save button true up [".dayswin"] sq 142 question null
+  text ^Line$ -> Line
+  press [data-wtx] @830,128
+half, Calendar older {"start":true,"preview":true} hint: Now click where it ends — on a ball port Save button true up [".dayswin"] sq 142 question null
+  [pic e28d-15-cal-pressed.png]
+Calendar pressed again {"start":true,"preview":true} hint: Now click where it ends — on a ball port Save button true up [".dayswin"] sq 142 question null
+  key Escape
+Escape 1 {"start":true,"preview":true} hint: Now click where it ends — on a ball port Save button true up [] sq 142 question null
+  [pic e28d-16-esc1.png]
+  key Escape
+Escape 2 {"start":false,"preview":false} hint: Line: click to start, then click where i Save button true up [] sq 142 question null
+  press #topnav a[data-page="inputs"] @421,28
+  press [data-testid="in-gear"] @1408,91
+  text ^Calendar… -> Calendar…
+  press [data-wtx] @1082,192
+  press #topnav a[data-page="tracker"] @711,28
+half newer than the Calendar {"start":true,"preview":true} hint: Now click where it ends — on a ball port Save button true up [".dayswin"] sq 142 question null
+  key Escape
+Escape 1 {"start":false,"preview":false} hint: Now click where it ends — on a ball port Save button true up [".dayswin"] sq 142 question null
+  key Escape
+Escape 2 {"start":false,"preview":false} hint: Line: click to start, then click where i Save button true up [] sq 142 question null
+before saving {"prereq05":"as seeded","lines":83,"last":"[{\"id\":\"Lmrjy2luemew\",\"pts\":[{\"x\":865,\"y\":200.9375},{\"x\":945,\"y\":200.9375},{\"x\":945,\"y\":280.9375}],\"a\":null,\"b\":null}]","acg06":{"x":766.1553418189434,"y":336}}
+  [pic e28d-17-saved-0.png]
+  [pic e28d-17-saved.png]
+  press #saveChanges @1370,82
+saved {"start":false,"preview":false} hint: Line: click to start, then click where i Save button false up [] sq 142 question null
+{"prereq05":["ACG-02","ACG-04"],"lines":83,"last":"[{\"id\":\"Lmrjy2luemew\",\"pts\":[{\"x\":865,\"y\":200.9375},{\"x\":945,\"y\":200.9375},{\"x\":945,\"y\":280.9375}],\"a\":null,\"b\":null}]","acg06":{"x":766.1553418189434,"y":336}}
+  signed in ad
+  press #topnav a[data-page="tracker"] @712,28
+  [pic e28d-18-reload.png]
+after reload {"prereq05":["ACG-02","ACG-04"],"lines":83,"last":"[{\"id\":\"Lmrjy2luemew\",\"pts\":[{\"x\":865,\"y\":200.9375},{\"x\":945,\"y\":200.9375},{\"x\":945,\"y\":280.9375}],\"a\":null,\"b\":null}]","acg06":{"x":766.1553418189434,"y":336}} 149 records before the reload 19
+--- e28e.mjs 2026-12-22T23:43:16.111Z
+== world e28j (D) engine 159.0.8154.112 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  press #topnav a[data-page="tracker"] @712,28
+  press #sylMenuBtn @576,82
+  press #arrangeBtn @659,126
+  text ^Connect$ -> Connect
+  press [data-wtx] @208,128
+  [pic e28j-1-first.png]
+first ball ACG-04 {"save":false,"ring":[]}
+  [pic e28j-2-esc-0.png]
+  [pic e28j-2-esc.png]
+  key Escape
+Escape {"save":false,"ring":[]} focus div#board.board "
+   
+   
+  
+  ST-01
+  
+
+  [pic e28j-3-second.png]
+ACG-05 pressed after the Escape {"save":true,"ring":[]}
+  press #saveChanges @1370,82
+chart {"prereq05":["ACG-02","ACG-04"],"lines":0,"last":"[]"}
+undo 
+--- e28f.mjs 2026-12-22T23:43:34.157Z
+  press #sylMenuBtn @576,82
+  press #arrangeBtn @659,126
+  [pic e28d-19-line-in-edit-after-reload.png]
+  press #sylMenuBtn @576,82
+  press #arrangeBtn @659,126
+  [pic e28d-20-line-out-of-edit.png]
+  press [data-testid="win-days-x"] @367,83
+Calendar closed by its X []
+  [pic e22p-01-after-x.png]
+  press #sylMenuBtn @361,67
+  press #arrangeBtn @296,109
+  text ^Line$ -> Line
+  press [data-wtx] @250,209
+  [pic e22p-02-line.png]
+hint Line: click to start, then click where i
+fold parts null null null
+  [pic e22p-03-half-0.png]
+{"start":false,"preview":false} Now click where it ends — on a ball port fold null null
+--- e28g.mjs 2026-12-22T23:43:50.707Z
+  [pic e22p-04-barhide-0.png]
+  [pic e22p-04-barhide.png]
+  press #barHideBtn @249,99
+fold null null {"x":201,"y":62,"l":0,"t":49,"w":402,"h":26,"hit":true,"top":"BUTTON.barpeek#barShowBtn"} Line: click to start, then click where i
+--- e28h.mjs 2026-12-22T23:44:00.886Z
+  press #barShowBtn @201,62
+  [pic e22p-06-side.png]
+fold row {"x":437,"y":113.5,"l":0,"t":96.5,"w":874,"h":34,"hit":true,"top":"SPAN.foldhint#foldHint"} {"x":836.078125,"y":113,"l":806.15625,"t":100.5,"w":59.84375,"h":25,"hit":true,"top":"BUTTON.foldtools#foldTools"} hint Line: click to start, then click where i shapes 1431
+board {"x":437,"y":266.25,"l":0,"t":130.5,"w":874,"h":271.5,"hit":true,"top":"svg.arrange#flowSvg"}
+half fold hint: Line drawn. Loose ends stay unlinked until you connect them. tool:  Line open: false Save true shapes 1438 up [] q false
+  [pic e22p-07-tools-open-0.png]
+  [pic e22p-07-tools-open.png]
+  press #foldTools @836,113
+Tools opened fold hint: tap where it starts, then where it ends tool:  Line open: true Save true shapes 1438 up ["#arrTools"] q false
+  [pic e22p-08-tap-off-0.png]
+  [pic e22p-08-tap-off.png]
+a tap off the tools, on the chart fold hint: tap where it starts, then where it ends tool:  Line open: false Save true shapes 1435 up [] q false
+  press #foldTools @836,113
+  text ^Move$ -> Move
+  press [data-wtx] @70,152
+Move chosen fold hint: drag a ball · drag empty space to pan tool:  Move open: false Save true shapes 593 up [] q false
+tap later fold hint: drag a ball · drag empty space to pan tool:  Move open: false Save true shapes 593 up [] q false
+  [pic e22p-09-later.png]
+--- e28i.mjs 2026-12-22T23:44:22.212Z
+now hint: drag a ball · drag empty space to pan lines saved [83,"[{\"id\":\"Lmrjy5shszy1\",\"pts\":[{\"x\":107.14285714285715,\"y\":693.452380952381},{\"x\":0,\"y\":693.452380952381},{\"x\":0,\"y\":778.5714285714286}],\"a\":null,\"b\":null}]"] Save true
+  press #foldTools @836,113
+  text ^Line$ -> Line
+  press [data-wtx] @85,187
+half line hint: Now click where it ends — on a ball port, on another line, o lines saved [83,"[{\"id\":\"Lmrjy5shszy1\",\"pts\":[{\"x\":107.14285714285715,\"y\":693.452380952381},{\"x\":0,\"y\":693.452380952381},{\"x\":0,\"y\":778.5714285714286}],\"a\":null,\"b\":null}]"] Save true
+  press #foldTools @836,113
+  text ^Move$ -> Move
+  press [data-wtx] @70,152
+Move chosen hint: drag a ball · drag empty space to pan lines saved [83,"[{\"id\":\"Lmrjy5shszy1\",\"pts\":[{\"x\":107.14285714285715,\"y\":693.452380952381},{\"x\":0,\"y\":693.452380952381},{\"x\":0,\"y\":778.5714285714286}],\"a\":null,\"b\":null}]"] Save true
+tap later hint: drag a ball · drag empty space to pan lines saved [83,"[{\"id\":\"Lmrjy5shszy1\",\"pts\":[{\"x\":107.14285714285715,\"y\":693.452380952381},{\"x\":0,\"y\":693.452380952381},{\"x\":0,\"y\":778.5714285714286}],\"a\":null,\"b\":null}]"] Save true
+  press #foldTools @836,113
+  text ^Line$ -> Line
+  press [data-wtx] @85,187
+Line chosen again hint: tap where it starts, then where it ends lines saved [83,"[{\"id\":\"Lmrjy5shszy1\",\"pts\":[{\"x\":107.14285714285715,\"y\":693.452380952381},{\"x\":0,\"y\":693.452380952381},{\"x\":0,\"y\":778.5714285714286}],\"a\":null,\"b\":null}]"] Save true
+one tap: must only start hint: Now click where it ends — on a ball port, on another line, o lines saved [83,"[{\"id\":\"Lmrjy5shszy1\",\"pts\":[{\"x\":107.14285714285715,\"y\":693.452380952381},{\"x\":0,\"y\":693.452380952381},{\"x\":0,\"y\":778.5714285714286}],\"a\":null,\"b\":null}]"] Save true
+  [pic e22p-10-one-tap.png]
+  press #foldTools @836,113
+  text ^Move$ -> Move
+  press [data-wtx] @70,152
+  text ^Line$ -> Line
+  press [data-wtx] @250,209
+portrait half hint: Now click where it ends — on a ball port, on another line, o lines saved [83,"[{\"id\":\"Lmrjy5shszy1\",\"pts\":[{\"x\":107.14285714285715,\"y\":693.452380952381},{\"x\":0,\"y\":693.452380952381},{\"x\":0,\"y\":778.5714285714286}],\"a\":null,\"b\":null}]"] Save true
+  [pic e22p-11-hide-0.png]
+  [pic e22p-11-hide.png]
+  press #barHideBtn @249,99
+bar hidden hint: Line: click to start, then click where it should end — two c lines saved [83,"[{\"id\":\"Lmrjy5shszy1\",\"pts\":[{\"x\":107.14285714285715,\"y\":693.452380952381},{\"x\":0,\"y\":693.452380952381},{\"x\":0,\"y\":778.5714285714286}],\"a\":null,\"b\":null}]"] Save false
+one tap after the bar was hidden hint: Line drawn. Loose ends stay unlinked until you connect them. lines saved [84,"[{\"id\":\"Lmrjy6h95osu\",\"pts\":[{\"x\":107.14285714285715,\"y\":693.452380952381},{\"x\":107.14285714285715,\"y\":1034.375}],\"a\":{\"t\":\"line\",\"id\":\"Lmrjy5shszy1\",\"i\":0,\"u\":"] Save false
+  [pic e22p-12-tap.png]
+--- e22q.mjs 2026-12-22T23:44:47.016Z
+== world e22p2 (P) engine 26.5 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  press #burger @30,24
+  press #drawerNav a[data-page="tracker"] @170,343
+  press #courseMenuBtn @232,67
+  [pic e22p2-course-0.png]
+  [pic e22p2-course-1tap.png]
+[course] ["#courseMenuPanel"] 81/81 points in front tap at [225.99645233154297,395.09739685058594] meets ["rect","g"] -> ["#pop"]
+   still up ["#pop"]
+  press #fileMenuBtn @132,99
+  [pic e22p2-file-0.png]
+  [pic e22p2-file-1tap.png]
+[file] ["#fileMenuPanel"] 81/81 points in front tap at [225.99645233154297,395.09739685058594] meets ["rect","g"] -> ["#pop"]
+   still up ["#pop"]
+  press #legendBtn @70,99
+  [pic e22p2-legend-0.png]
+  [pic e22p2-legend-1tap.png]
+[legend] ["#trkLegend"] 81/81 points in front tap at [200,870] meets ["div.tlegscrim[trk-legend-scrim]","div.controls"] -> []
+  press #flexBtn @216,99
+  [pic e22p2-flex-0.png]
+  [pic e22p2-flex-1tap.png]
+[flex] ["#trkFlexWin"] 81/81 points in front tap at [200,870] meets ["div.tflexscrim[trk-flex-scrim]","div.controls"] -> []
+  [pic e22p2-mark-0.png]
+  [pic e22p2-mark-1tap.png]
+[mark] ["#pop"] 81/81 points in front tap at [225.99645233154297,395.09739685058594] meets ["button","div.opts"] -> []
+  press #hSearchBtn @182,99
+  [pic e22p2-find-0.png]
+  [pic e22p2-find-1tap.png]
+[find] ["#hSearchList"] 81/81 points in front tap at [30,700] meets ["svg#flowSvg","div.flowwrap"] -> []
+  press #notifyBell @371,24
+  [pic e22p2-bell-over-mark-0.png]
+  [pic e22p2-bell-over-mark-1tap.png]
+[bell-over-mark] [".bell-list.wide"] 81/81 points in front tap at [60,800] meets ["svg#flowSvg","div.flowwrap"] -> []
+record []
+--- e26a.mjs 2026-12-22T23:45:23.267Z
+== world e26d (D) engine 159.0.8154.112 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  press #topnav a[data-page="leavewar"] @628,28
+  press [data-testid="open-chip"] @179,162
+  [pic e26d-00-open.png]
+[".bidsheet"]
+pop-up up true
+  [pic e15d5-24-popup-now.png]
+--- e26b.mjs 2026-12-22T23:45:36.262Z
+  press [data-testid="od-month-2026-07"] @743,768
+  [pic e26d-01-jul.png]
+  TXT none: ^(Apply|Open)
+  [pic e26d-02-applied.png]
+chip Open for bidding 14 Jul – 31 Jul [".bidsheet"]
+  key Escape
+  press #logout @1252,28
+  signed in us
+  press #topnav a[data-page="leavewar"] @517,28
+  press [data-testid="month-JUL"] @324,204
+  [pic e26d-03-ranger.png]
+[".bidsheet"]
+  press [data-testid="bid-LL"] @518,789
+  [pic e26d-04-bid.png]
+  press #topnav a[data-page="inputs"] @310,28
+  [pic e26d-05-input.png]
+[] []
+--- e26c.mjs 2026-12-22T23:45:58.521Z
+  press #logout @1226,28
+  signed in ad2
+  press #topnav a[data-page="admin"] @840,28
+  press #accFind @759,153
+  press .acc-row[data-person="bane"] .acc-tap @753,256
+  [pic e26d-06-row.png]
+--- e26d.mjs 2026-12-22T23:46:12.857Z
+  press #accEdSave @586,500
+  press #topnav a[data-page="inputs"] @421,28
+  [pic e26d-07-input.png]
+["win-inputsday|floatwin inputsday rests front|z411|994,96 430x212|Tue 28 Jul"]
+  TXT none: ^(Save|Add|Submit|File)
+  [pic e26d-08-filed.png]
+["win-inputsday|floatwin inputsday rests front|z411|994,96 430x212|Tue 28 Jul"]
+  press #logout @1243,28
+  signed in ad
+  press #notifyBell @1113,28
+  [pic e26d-09-bell.png]
+--- e26e.mjs 2026-12-22T23:46:26.905Z
+  key Escape
+  press #logout @1252,28
+  signed in ad2
+  press #notifyBell @1105,28
+Hunter bell
+  key Escape
+  press #topnav a[data-page="inputs"] @422,28
+  press #icPopAdd @1209,214
+  [pic e26d-10-addform.png]
+["win-inputsday|floatwin inputsday rests|z410|994,96 430x212|Tue 28 Jul","win-inputedit|floatwin inpedwin front|z412|994,96 430x780|New input · Jul 28"]
+--- e26f.mjs 2026-12-22T23:46:42.462Z
+  [pic e26d-10b-today13.png]
+  press #inpEditSave @1383,851
+["win-inputsday|floatwin inputsday rests front|z411|994,96 430x253|Tue 28 Jul"] 
+  press #logout @1243,28
+  signed in ad
+  press #notifyBell @1113,28
+  [pic e26d-11-bell.png]
+  key Escape
+  press #topnav a[data-page="leavewar"] @628,28
+  press [data-testid="settings-open"] @1398,89
+  text ^Calendar -> Calendar…
+  press [data-wtx] @582,286
+["select-sheet|bidsheet nonmodal|z412|440,627 560x259|Selected days","win-days|floatwin dayswin front|z411|560,60 880x602|Calendar"]
+  [pic e26d-12-a.png]
+--- e26g.mjs 2026-12-22T23:47:03.836Z
+  press #sel-remarks @619,718
+  press [data-testid="sel-till"] @804,718
+{"rmk":"half typed","till":false,"page":"leavewar"}
+  press #notifyBell @1113,28
+  [pic e26d-a-card-0.png]
+  [pic e26d-a-card.png]
+  press .bell-list .bl-line @956,81
+CARD null
+[a] up ["floatwin:Saber · 28 Jul","floatwin:Calendar",".dcal"] {"rmk":"half typed","till":false,"page":"inputs"}
+  [pic e26d-a-esc1.png]
+   Escape 1: gone ["floatwin:Saber · 28 Jul",".dcal"] new [] keys body.in-cal " 142TALONEdit Schedul" {"rmk":"half typed","till":false,"page":"inputs"}
+  [pic e26d-a-esc2.png]
+   Escape 2: gone ["floatwin:Calendar"] new [] keys body.in-cal " 142TALONEdit Schedul" {"rmk":"half typed","till":false,"page":"inputs"}
+  [pic e26d-a-esc3.png]
+   Escape 3: gone [] new [] keys body.in-cal " 142TALONEdit Schedul" {"rmk":"half typed","till":false,"page":"inputs"}
+  [pic e26d-a-esc4.png]
+   Escape 4: gone [] new [] keys body.in-cal " 142TALONEdit Schedul" {"rmk":"half typed","till":false,"page":"inputs"}
+record ["+ ls:raptor:settings/noticeseen:stiff: {\"upto\":0,\"ids\":[\"nmrjy3wdd2z2k\"]}","+ ls:raptor:changes/cmrjy4edj2lqs3q-0: {\"type\":\"notices.seen\",\"seqs\":[0],\"actorId\":\"acad\",\"at\":\"2026-07-14T01:01:42.727Z"]
+--- e26h.mjs 2026-12-22T23:47:20.324Z
+  press #topnav a[data-page="leavewar"] @627,28
+  [pic e26d-a-back-on-lw.png]
+back on the Leave War ["select-sheet|bidsheet nonmodal|z80|440,627 560x259|Selected days"] half typed
+  press #topnav a[data-page="quals"] @486,28
+left by the top bar: card false quals
+  press #topnav a[data-page="leavewar"] @627,28
+back ["select-sheet|bidsheet nonmodal|z80|440,627 560x259|Selected days"] half typed
+  press [data-testid="sel-cancel"] @978,657
+its X with typing: card {"cls":"bidsheet nonmodal","text":"Saber21–22 Jul · 2 daysAuto-approve✕No manning row turns amber or redhalf typedtill 22 JulDocumentWhole dayAMPMLL15.5OL15.5OIL−2CCL–FCL–PL–EL–CL–CSEODGrant OIL⋯Discard what you typed?Selected daysDiscardKeep editing","box":[440,627,560,259],"inFront":[true,true,true,true,true],"btns":["Auto-approve:pressable","✕:pressable","Document:COVERED","Whole day:pressable","AM:pressable","PM:pressable","LL15.5:pressable","OL15.5:pressable","OIL−2:pressable","CCL–:pressable","FCL–:pressable","PL–:pressable","EL–:pressable","CL–:pressable","CSE:pressable","OD:pressable","Grant OIL:pressable","⋯:pressable","Discard:pressable","Keep editing:pressable"]}
+  press [data-testid="discard-go"] @833,755
+  press [data-testid="settings-open"] @1398,89
+  text ^Calendar -> Calendar…
+  press [data-wtx] @582,286
+  press #topnav a[data-page="admin"] @840,28
+  press #accAddOpen @1087,153
+  press #accAddCs @703,239
+  press #accAddIni @1000,239
+  press #notifyBell @1113,28
+  [pic e26d-a2-card-0.png]
+  [pic e26d-a2-card.png]
+  press .bell-list .bl-line @956,81
+CARD {"cls":"askcard ac-below ac-panel","text":"Discard what you typed?Add a personDiscardKeep editing","box":[825,116,300,112],"inFront":[true,true,true,true,true],"btns":["Discard:pressable","Keep editing:pressable"]}
+[a2] up ["askcard:Discard what you typed?","floatwin:Calendar",".askcard"] {"cs":"Falcon","ini":"FN","page":"admin"}
+  [pic e26d-a2-esc1.png]
+   Escape 1: gone ["askcard:Discard what you typed?",".askcard"] new [] keys input#accAddIni. "FN" {"cs":"Falcon","ini":"FN","page":"admin"}
+  [pic e26d-a2-esc2.png]
+   Escape 2: gone ["floatwin:Calendar"] new [] keys input#accAddIni. "FN" {"cs":"Falcon","ini":"FN","page":"admin"}
+  [pic e26d-a2-esc3.png]
+   Escape 3: gone [] new ["askcard:Discard what you typed?",".askcard"] keys button.abtn.primary[discard-stay] "" {"cs":"Falcon","ini":"FN","page":"admin"}
+  [pic e26d-a2-esc4.png]
+   Escape 4: gone ["askcard:Discard what you typed?",".askcard"] new [] keys input#accAddIni. "FN" {"cs":"Falcon","ini":"FN","page":"admin"}
+--- e26i.mjs 2026-12-22T23:47:46.876Z
+== world e26b (D) engine 159.0.8154.112 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  press #topnav a[data-page="inputs"] @422,28
+  text Zenith -> EveryoneALL AVAILALLAceAnvilBasherBladeB
+  press [data-wtx] @978,91
+  [pic e26b-b-0.png]
+["win-inputedit|floatwin inpedwin front|z411|994,96 430x780|Zenith · 13 Jul"]
+  press #inpEditRmk @1166,531
+  press .dcal-title @1104,603
+  [pic e26b-b-1months.png]
+month list ["dcal-inline in-cal","dcal","dcal-hd","dcal-title is-open","dcal-tw","dcal-my","dcal-sp","dcal-lists","dcal-band","dcal-col","dcal-opt","dcal-opt is-at"]
+keys to the bell 36
+  [pic e26b-b-2bell.png]
+[b] up ["floatwin:Zenith · 13 Jul",".bell-list",".dcal"] {"rmk":"Desk / staff work zz","title":"July 2026▾"}
+  [pic e26b-b-esc1.png]
+   Escape 1: gone [".bell-list"] new [] keys button#notifyBell.bellbtn "" {"rmk":"Desk / staff work zz","title":"July 2026▾"}
+  [pic e26b-b-esc2.png]
+   Escape 2: gone [] new [] keys button.dcal-title[inpEdCal-title] "" {"rmk":"Desk / staff work zz","title":"July 2026›"}
+  [pic e26b-b-esc3.png]
+   Escape 3: gone [] new ["inped-xask:Unsaved changes"] keys button.abtn.primary[inped-escask-stay] "" {"rmk":"Desk / staff work zz","title":"July 2026›"}
+  [pic e26b-b-esc4.png]
+   Escape 4: gone ["inped-xask:Unsaved changes"] new [] keys body.in-cal " 142TALONEdit Schedul" {"rmk":"Desk / staff work zz","title":"July 2026›"}
+  [pic e26b-b-esc5.png]
+   Escape 5: gone [] new ["inped-xask:Unsaved changes"] keys button.abtn.primary[inped-escask-stay] "" {"rmk":"Desk / staff work zz","title":"July 2026›"}
+--- e26j.mjs 2026-12-22T23:48:05.136Z
+  press #accAddCancel @690,453
+  press #topnav a[data-page="editsched"] @201,28
+  press .dt.sb-open @140,232
+  [pic e26d-c-board.png]
+[] []
+  PRESS not on screen: [data-testid="inped-escask-discard"]
+  press #topnav a[data-page="leavewar"] @627,28
+  PRESS not on screen: [data-testid="settings-open"]
+  [pic e26b-d-settings.png]
+--- e26k.mjs 2026-12-22T23:48:18.596Z
+["|chgwin front|z411|1044,114 380x560|Changes · Monday 13/7"]
+CX menu? ["div#cxPop.airpop","div#root","body.sb-lock.sb-board-up","html.sb-board-up"]
+  [pic e26d-c-1cx.png]
+["|chgwin front|z411|560,130 380x560|Changes · Monday 13/7"] [".menu","~#schedBoard z400","~#cxPop z460","~.chgwin.front z411"]
+keys to the squadron list -1 button. ""
+  [pic e26d-c-2sqn.png]
+[c] up ["chgwin:Changes · Monday 13/7"] {"board":true}
+  [pic e26d-c-esc1.png]
+   Escape 1: gone [] new [] keys button.mbtn "" {"board":true}
+  [pic e26d-c-esc2.png]
+   Escape 2: gone ["chgwin:Changes · Monday 13/7"] new [] keys button.mbtn "" {"board":true}
+  [pic e26d-c-esc3.png]
+   Escape 3: gone [] new [] keys span.dt.sb-open "Jul 13 · Today" {"board":false}
+  [pic e26d-c-esc4.png]
+   Escape 4: gone [] new [] keys span.dt.sb-open "Jul 13 · Today" {"board":false}
+  [pic e26d-c-esc5.png]
+   Escape 5: gone [] new [] keys span.dt.sb-open "Jul 13 · Today" {"board":false}
+  press #inpEditCancel @1313,851
+  PRESS not on screen: [data-testid="inped-escask-go"]
+  press #topnav a[data-page="leavewar"] @627,28
+  press [data-testid="settings-open"] @1398,89
+  [pic e26b-d-settings.png]
+--- e26l.mjs 2026-12-22T23:48:36.263Z
+  press [data-testid="settings-events"] @665,286
+  [pic e26b-d-events.png]
+["events-sheet|bidsheet|z80|160,577 1120x309|Events"] [".menu","~.sheetscrim z79","~.bidsheet z80"]
+  press #topnav a[data-page="inputs"] @422,29
+  [pic e26d-e-day.png]
+["win-inputsday|floatwin inputsday rests front|z411|994,96 430x480|Mon 13 Jul"]
+--- e26m.mjs 2026-12-22T23:48:47.517Z
+  press [data-testid="events-add"] @209,646
+  [pic e26b-d-add.png]
+["event-sheet|bidsheet|z80|440,241 560x645|Edit event"]
+  press [data-testid="idy-who"] @1045,299
+row pressed ["win-inputsday|floatwin inputsday rests|z410|994,96 430x480|Mon 13 Jul","win-inputedit|floatwin inpedwin front|z412|994,96 430x780|Grit · 13 Jul → 17 Jul"]
+  press #inTypeHelp @621,310
+  [pic e26d-e-help.png]
+help up [".menu",".dcal","~.floatwin.inputsday z410","~.floatwin.inpedwin z412"]
+  [pic e26d-e-daypressed.png]
+the day pressed ["win-inputsday|floatwin inputsday rests front|z412|994,96 430x480|Mon 13 Jul","win-inputedit|floatwin inpedwin|z410|560,180 430x712|Grit · 13 Jul → 17 Jul"] [".menu",".dcal","~.floatwin.inputsday z412","~.floatwin.inpedwin z410"]
+[e] up ["floatwin:Mon 13 Jul","floatwin:Grit · 13 Jul → 17 Jul",".dcal"] [".menu",".dcal","~.floatwin.inputsday z412","~.floatwin.inpedwin z410"]
+  [pic e26d-e-esc1.png]
+   Escape 1: gone ["floatwin:Mon 13 Jul"] new [] keys div.ib-day "" [".menu",".dcal","~.floatwin.inpedwin z411"]
+  [pic e26d-e-esc2.png]
+   Escape 2: gone ["floatwin:Grit · 13 Jul → 17 Jul",".dcal"] new [] keys div.ib-day "" [".menu"]
+  [pic e26d-e-esc3.png]
+   Escape 3: gone [] new [] keys div.ib-day "" [".menu"]
+--- e26n.mjs 2026-12-22T23:48:59.676Z
+  press [data-testid="event-quick-0"] @472,341
+  press [data-testid="event-day-2026-07-24"] @675,690
+  [pic e26b-d-ph.png]
+--- x1.mjs 2026-12-22T23:49:01.546Z
+== world x (D) engine 159.0.8154.112 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  [pic x-home.png]
+  press #topnav a[data-page="leavewar"] @628,28
+  [pic x-lw.png]
+  press #topnav a[data-page="tracker"] @711,28
+  [pic x-trk.png]
+  press #topnav a[data-page="admin"] @840,28
+  [pic x-admin.png]
+--- e26o.mjs 2026-12-22T23:49:19.911Z
+  press [data-testid="event-cancel"] @978,255
+  press [data-testid="discard-go"] @833,353
+["events-sheet|bidsheet|z80|160,577 1120x309|Events"]
+  key Escape
+  press [data-testid="settings-open"] @1398,89
+  text ^Calendar -> Calendar…
+  press [data-wtx] @582,286
+  press [data-testid="settings-open"] @1398,89
+  press [data-testid="settings-events"] @665,286
+Calendar then Events ["events-sheet|bidsheet|z412|160,577 1120x309|Events","win-days|floatwin dayswin front|z411|40,60 880x602|Calendar"]
+  [pic e26b-d-1.png]
+  press [data-testid="events-add"] @209,646
+  press [data-testid="event-quick-0"] @472,341
+  press [data-testid="event-day-2026-07-15"] @581,646
+  press [data-testid="event-apply"] @954,858
+  [pic e26b-d-2.png]
+holiday saved ["events-sheet|bidsheet|z412|160,535 1120x351|Events","win-days|floatwin dayswin|z410|40,60 880x602|Calendar","win-oilday|floatwin oildaywin front|z413|984,96 440x244|OIL — Wed 15 Jul"] 
+card null
+--- e26p.mjs 2026-12-22T23:49:35.725Z
+OIL moved ["events-sheet|bidsheet|z412|160,535 1120x351|Events","win-days|floatwin dayswin|z410|40,60 880x602|Calendar","win-oilday|floatwin oildaywin front|z413|640,330 440x244|OIL — Wed 15 Jul"]
+Calendar pressed ["win-days|floatwin dayswin|z410|40,60 880x602|Calendar","win-oilday|floatwin oildaywin front|z412|640,330 440x244|OIL — Wed 15 Jul"]
+  [pic e26b-d-3cal.png]
+  [pic e26b-d-4events.png]
+Events pressed ["bid-picker|bidsheet|z413|440,627 560x259|Place a bid","win-days|floatwin dayswin|z410|40,60 880x602|Calendar","win-oilday|floatwin oildaywin front|z412|640,330 440x244|OIL — Wed 15 Jul"]
+at 700,560 ["div.sheetscrim[sheet-scrim]","div.stage","div.lw-gridhost","section#page-leavewar.page.on"] at 850,400 ["div.sheetscrim[sheet-scrim]","div.stage","div.lw-gridhost","section#page-leavewar.page.on","div#shell"]
+[d] up ["bidsheet:Place a bid","floatwin:Calendar","floatwin:OIL — Wed 15 Jul"] 
+  [pic e26b-d-esc1.png]
+   Escape 1: gone ["bidsheet:Place a bid"] new [] keys body. " 142TALONEdit Schedul" 
+  [pic e26b-d-esc2.png]
+   Escape 2: gone ["floatwin:OIL — Wed 15 Jul"] new [] keys body. " 142TALONEdit Schedul" 
+  [pic e26b-d-esc3.png]
+   Escape 3: gone ["floatwin:Calendar"] new [] keys body. " 142TALONEdit Schedul" 
+  [pic e26b-d-esc4.png]
+   Escape 4: gone [] new [] keys body. " 142TALONEdit Schedul" 
+[]
+--- e26q.mjs 2026-12-22T23:49:53.288Z
+  press [data-testid="settings-open"] @1398,89
+  press [data-testid="settings-events"] @665,286
+["events-sheet|bidsheet|z80|160,535 1120x351|Events"]
+  press [data-testid="evdel-0-2026-07-15"] @1242,764
+after its delete ["events-sheet|bidsheet|z80|160,535 1120x351|Events"] 
+  press [data-testid="events-add"] @209,604
+  press [data-testid="event-quick-0"] @472,341
+  press [data-testid="event-day-2026-07-16"] @628,646
+  press [data-testid="event-apply"] @954,858
+["events-sheet|bidsheet|z80|160,535 1120x351|Events","win-oilday|floatwin oildaywin front|z411|640,330 440x306|OIL — Wed 15 – Thu 16 Jul"]
+  [pic e26b-d2-1.png]
+gear {"x":1398,"y":89,"l":1376,"t":67,"w":44,"h":44,"hit":false,"top":"DIV.sheetscrim#"}
+OIL list dragged over the Events list ["events-sheet|bidsheet|z80|160,535 1120x351|Events","win-oilday|floatwin oildaywin front|z411|700,400 440x306|OIL — Wed 15 – Thu 16 Jul"]
+  [pic e26b-d2-2.png]
+overlap at 800,600 ["div.icard-top","div.icard.amb[odl-row-imrjy27csr6tdfa]","div.win-body","div.floatwin.oildaywin.front[win-oilday]","div#root"]
+Events list pressed ["events-sheet|bidsheet|z80|160,535 1120x351|Events","win-oilday|floatwin oildaywin front|z411|700,400 440x306|OIL — Wed 15 – Thu 16 Jul"]
+  [pic e26b-d2-3.png]
+overlap at 800,600 ["div.icard-top","div.icard.amb[odl-row-imrjy27csr6tdfa]","div.win-body","div.floatwin.oildaywin.front[win-oilday]","div#root"]
+[d2] up ["bidsheet:Events","floatwin:OIL — Wed 15 – Thu 16 Jul"] 
+  [pic e26b-d2-esc1.png]
+   Escape 1: gone ["floatwin:OIL — Wed 15 – Thu 16 Jul"] new [] keys body. " 142TALONEdit Schedul" 
+  [pic e26b-d2-esc2.png]
+   Escape 2: gone ["bidsheet:Events"] new [] keys body. " 142TALONEdit Schedul" 
+  [pic e26b-d2-esc3.png]
+   Escape 3: gone [] new [] keys body. " 142TALONEdit Schedul" 
+--- e26r.mjs 2026-12-22T23:50:12.589Z
+== world e26dd (D) engine 159.0.8154.112 page clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad
+  press #topnav a[data-page="leavewar"] @628,28
+  press [data-testid="settings-open"] @1398,89
+  press [data-testid="settings-events"] @665,286
+  press [data-testid="events-add"] @209,646
+  press [data-testid="event-quick-0"] @472,341
+  press [data-testid="event-day-2026-07-15"] @581,646
+  press [data-testid="event-apply"] @954,858
+Events, then the OIL list ["events-sheet|bidsheet|z80|160,535 1120x351|Events","win-oilday|floatwin oildaywin front|z411|984,96 440x244|OIL — Wed 15 Jul"]
+  [pic e26dd-1-over.png]
+point ["div.bidsheet[events-sheet]","section#page-leavewar.page.on","div#shell"]
+pressed its body ["events-sheet|bidsheet|z80|160,535 1120x351|Events","win-oilday|floatwin oildaywin front|z411|700,440 440x244|OIL — Wed 15 Jul"] overlap ["div.icard-words.has-act","div.icard.red[odl-row-imrjy27auumhs44]","div.win-body","div.floatwin.oildaywin.front[win-oilday]","div#root"]
+point ["div.bidsheet-hd","div.bidsheet[events-sheet]","section#page-leavewar.page.on"]
+pressed its title bar ["events-sheet|bidsheet|z80|160,535 1120x351|Events","win-oilday|floatwin oildaywin front|z411|700,440 440x244|OIL — Wed 15 Jul"] overlap ["div.icard-words.has-act","div.icard.red[odl-row-imrjy27auumhs44]","div.win-body","div.floatwin.oildaywin.front[win-oilday]","div#root"]
+  [pic e26dd-2-pressed.png]
+[x] up ["bidsheet:Events","floatwin:OIL — Wed 15 Jul"] 
+  [pic e26dd-x-esc1.png]
+   Escape 1: gone ["floatwin:OIL — Wed 15 Jul"] new [] keys body. " 142TALONEdit Schedul" 
+  [pic e26dd-x-esc2.png]
+   Escape 2: gone ["bidsheet:Events"] new [] keys body. " 142TALONEdit Schedul" 
+  [pic e26dd-x-esc3.png]
+   Escape 3: gone [] new [] keys body. " 142TALONEdit Schedul" 
