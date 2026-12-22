@@ -21,9 +21,36 @@ Written by a fresh Fable (high) under D4340 and D4341, after two blind readers c
    type, all-day, start and end, read BEFORE the fields are overwritten. The gate (`perms.ts` 1431) already passes whole records.
 6. **T8:** `ui/oilmode.ts` 131 reads the day's worked hours, not the stored number. Only `changelines.ts oilWords` is left in T8.
 7. **E and row 26, run by the host today:** six of the eight holiday sequences fail, every one by counting a day twice, none silent; Opus 3 and
-   Astra 1 pass and must keep passing. Row 26 fails as claimed. The tests: `D:/raptor-work/515/host-tests/`.
+   Astra 1 pass and must keep passing (weekdays only: see 18). Row 26 fails as claimed. The tests: `D:/raptor-work/515/host-tests/`.
 8. **Shared with the guard branch:** if the way `OilDayList` opens or takes the keys changes, `ui/msq-escape-over-lw.test.tsx` (on that branch)
    is run at the join.
+
+**After the check** (a fresh, blind Opus, whole: no part wrong; Astra stopped by its service, partial. Reports: `../briefs/2026-12-22-msq-faults-486-fix-design-2-check-*.md`):
+
+9. **T6 comes into the NOW list** (Astra's lead, run by the host: fails today, no move needed). The list open for Sat to Sun, Saturday answered No,
+   Yes picked for Sunday, then Undo of Saturday's No behind the list: Save writes Yes on BOTH days. A pick keeps the days it was made for; Save
+   writes only those of them still open. `OilDayList.tsx Body`, `oilday.ts saveOilDay`, `oilsign.ts holdSave`.
+10. **The sign-off compares Yes or No** (Astra's lead, run by the host: fails today). `engine/publish.ts oilAnsBoundOk` compares the stored amounts, so a Yes
+   stored as 0.5 and given again as 1 clears the names signed over it (D2869). It compares null, No or Yes. A real change still clears them. The test
+   writes the amount directly; the everyday road is a changed "Full day of OIL", then "Change…", Yes again (reasoned).
+   Tests of 9 and 10: `D:/raptor-work/515/host-tests/leads.test.tsx`.
+11. **B, the window's helper is handed its draft, record and people** (Opus 1). 413 passes `draftOf(r)` and the record's own people: the window's state is
+   still the last window's there. The other four pass `whoFor()`, never `ppl`: off the Inputs page the Person box changes the draft alone. Red test: that box on
+   Edit Schedule, an answered duty handed to another man, is asked afresh.
+12. **D, the Inputs list's "OIL?" button is narrowed too** (Opus 2). "OIL" (change) stays the whole plan.
+13. **D, narrowed means the days with NO STANDING ANSWER** (Opus 8): unanswered, or a Yes gone stale in this draft: `oilGate`'s own test.
+14. **D, the sentence "This input covers N non-working days" stays true** (Opus 5): the gate hands the sheet the whole count beside the narrowed plan. No new
+   words now. Whether a narrowed question should say more is put to him with the next card.
+15. **D, the bell's rule keeps today's second half** (Opus 6): a day no live holiday line of his holds AND lists this input on.
+16. **D, "nothing changed" compares with the merged answer** (Opus 7): `commitInput` 2390 and 2462.
+17. **D, the change history reads only the days the input covers** (Opus 4): `changelines.ts oilWords` reads every stored day, so an old No kept beside a new Yes
+   says "earns part OIL". The file is the guard chat's: asked of chat 517, due with D, not at Transfer.
+18. **E, first and last off weekday are found over the line's WHOLE stored run, before newer lines' dates are taken out** (Opus 3), else an open Saturday is on
+   no line: A Fri to Mon, shortened to Fri, B made on Mon. A line left with weekend days alone is hidden: a plain weekend has no holiday line today
+   either. This replaces the page's "No sequence leaves a day on no line". A ninth test.
+19. **F, row 26 reads the holiday, not "a day off"** (Opus 9): `unitDayFacts(unit, day).kind`, tested on a run with a weekend in it.
+20. Notes: `oilGate` has 14 callers outside tests. `noneRemain(null, …)` is false (a new input). The host's tests that import `oilMineOn` are re-pointed in A1's step.
+   T3 must also cure a refused row picked by hand stopping the whole list.
 
 ---
 
