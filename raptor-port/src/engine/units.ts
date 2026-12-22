@@ -5,11 +5,12 @@ import {
   type DeltaEntry,
 } from './canonical'
 import { onCommon } from './grouprows'
-import { match, pairLines, pairOff, replaced, type Entry } from './listmatch'
+import { match, pairLines, pairOff, replaced, sameLines, type Entry } from './listmatch'
 import { noteText } from './note'
 import { groundOrder } from './order'
+import { clocklessWords, parseReportingLines } from './reporting'
 import { posKey, ridKey, rowsOf } from './rowids'
-import type { Day, GroundRow } from './schema'
+import type { Day, GroundRow, Wave } from './schema'
 import { parseHM } from './time'
 
 type Field = 'when' | 'what' | 'who' | 'line' | 'order'
@@ -79,15 +80,39 @@ export function aspectOf(addr: string): Address {
 
 const words = (list: Entry[]) => list.map(x => x.word)
 
+// D4313. Which formations an in-time names on its own day, as crew rest reads
+// it. A formation renamed on its row is still that formation, so it goes by its
+// row where both days have it, and by its callsign where the row is new or gone.
+// A line naming none says nothing.
+function formationsNamed(wave: Wave, other: Wave, lines: string[]): (line: string) => string | null {
+  const callsign = (cs?: string) => (cs ?? '').trim().toLowerCase()
+  const stays = (wave.formations || []).filter(f => f.rid && (other.formations || []).some(x => x.rid === f.rid))
+  const named = new Map(parseReportingLines({ ...wave, intimes: lines }).map(({ text, targets }) => {
+    const names = targets.flatMap(cs => {
+      const rows = stays.filter(f => callsign(f.cs) === callsign(cs))
+      return rows.length ? rows.map(f => 'row ' + f.rid) : ['callsign ' + callsign(cs)]
+    })
+    return [text, names.length ? JSON.stringify(unique(names).sort()) : null]
+  }))
+  return line => named.get(line) ?? null
+}
+
 // D4197, D4210, D4293, D4309. Each line changed, added or removed counts once,
 // and a new order once for the list. The lines pair as the traffic marks beside
 // them do (D3283, D3336). An absent line (null) differs from a blank one.
-function waveLines(e: DeltaEntry, item: string, jump: string[], keys: string[]): Unit[] {
+// D4313. Before that a line is known again wherever it now sits: by its words
+// without their clock times, then, an in-time only, by the formations it names
+// (a traffic line has none to go by). An empty line has no words, so it is
+// never a line that lost its time: nobody moved it.
+function waveLines(e: DeltaEntry, was: Wave, is: Wave, item: string, jump: string[], keys: string[]): Unit[] {
   const { addr } = e
   const from: string[] = JSON.parse(e.from!), to: string[] = JSON.parse(e.to!)
   const list = (lines: string[]): Entry[] => lines.map((word, at) => ({ word, at }))
   const a = list(from), b = list(to)
-  const { reordered, lines } = pairLines(a, b)
+  const worded = (line: string) => line.trim() ? clocklessWords(line) : null
+  const same = sameLines(from, to, [worded, worded],
+    ...(addr.startsWith('it:') ? [[formationsNamed(was, is, from), formationsNamed(is, was, to)] as const] : []))
+  const { reordered, lines } = pairLines(a, b, same)
   const result: Unit[] = lines.map(([i, j]) => ({ item, aspect: 'line', jump, keys,
     boxes: [{ addr, from: i === undefined ? null : a[i].word, to: j === undefined ? null : b[j].word }] }))
   if (reordered) result.push({ item: keys[0], aspect: 'order', boxes: [orderBox(addr, words(a), words(b))], jump, keys })
@@ -324,7 +349,8 @@ export function unitsOf(base: Day, now: Day, di: number): Unit[] {
     const jump = entryJump(e)
     const keys = jump.map(k => ridKey(k, days))
     if (aspect === 'line') {
-      result.push(...waveLines(e, id, jump, keys))
+      const wave = (days: Day[]) => days[di].waves[+posKey(id, days)!.split('.')[1]]
+      result.push(...waveLines(e, wave(before), wave(after), id, jump, keys))
       continue
     }
     // An unrecognised field also reaches this path, as "what".

@@ -62,8 +62,8 @@ const whole = (aspect: 'add' | 'remove', rid: string, at: number, ...who: string
 }
 
 /* Backwards is the same number and the same lines turned round. X1 is the one exception: the stored comparison is itself
-   one-sided where rows are split between two kinds of sim, and it wins. L4, L5, T2 and N8 are readings told to him: lines
-   have no name of their own, so one retimed past another reads as one removed and one added. */
+   one-sided where rows are split between two kinds of sim, and it wins. L4 and N8 are readings told to him: a line or a
+   note with other words has no name of its own, so one that also moved reads as one removed and one added. */
 const cases: [string, Day, Day, string[], string[]][] = [
   ['D4165 D4166 P1 list reordered, ALL twice', one(ALL, AA, ALL, R), one(B, R, ALL, AA),
   [
@@ -349,13 +349,13 @@ const cases: [string, Day, Day, string[], string[]][] = [
     'line wl:2.w | it:2.0 C>∅ | it:2.0 | it:2.w',
     'line wl:2.w | it:2.0 ∅>A | it:2.0 | it:2.w',
   ]],
-  ['D4210 L5 two lines: dragged and retimed', wave(['V', 'RU 07:00']), wave(['RU 06:50', 'V']),
+  ['D4309 D4313 L5 two lines: dragged and retimed', wave(['V', 'RU 07:00']), wave(['RU 06:50', 'V']),
   [
-    'line wl:2.w | it:2.0 RU 07:00>∅ | it:2.0 | it:2.w',
-    'line wl:2.w | it:2.0 ∅>RU 06:50 | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 RU 07:00>RU 06:50 | it:2.0 | it:2.w',
+    'order it:2.w | it:2.0 ["V","RU 07:00"]>["RU 06:50","V"] | it:2.0 | it:2.w',
   ], [
-    'line wl:2.w | it:2.0 RU 06:50>∅ | it:2.0 | it:2.w',
-    'line wl:2.w | it:2.0 ∅>RU 07:00 | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 RU 06:50>RU 07:00 | it:2.0 | it:2.w',
+    'order it:2.w | it:2.0 ["RU 06:50","V"]>["V","RU 07:00"] | it:2.0 | it:2.w',
   ]],
   ['D4210 L6 longest first, then fewest', wave(['A', 'A', 'A', 'B', 'A', 'A']), wave(['A', 'A', 'B', 'A', 'B', 'A', 'B']),
   [
@@ -661,17 +661,15 @@ const cases: [string, Day, Day, string[], string[]][] = [
     'line wl:2.w | it:2.0 ∅>RU | it:2.0 | it:2.w',
     'line wl:2.w | it:2.0 ∅>VL | it:2.0 | it:2.w',
   ]],
-  ['D4309 D4210 T2 last dragged to the top, both others retimed', wave(['VL 0600', 'RU 0700', 'ST 0800']), wave(['ST 0800', 'VL 0610', 'RU 0650']),
+  ['D4309 D4313 T2 last dragged to the top, both others retimed', wave(['VL 0600', 'RU 0700', 'ST 0800']), wave(['ST 0800', 'VL 0610', 'RU 0650']),
   [
-    'line wl:2.w | it:2.0 RU 0700>∅ | it:2.0 | it:2.w',
-    'line wl:2.w | it:2.0 VL 0600>∅ | it:2.0 | it:2.w',
-    'line wl:2.w | it:2.0 ∅>RU 0650 | it:2.0 | it:2.w',
-    'line wl:2.w | it:2.0 ∅>VL 0610 | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 RU 0700>RU 0650 | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 VL 0600>VL 0610 | it:2.0 | it:2.w',
+    'order it:2.w | it:2.0 ["VL 0600","RU 0700","ST 0800"]>["ST 0800","VL 0610","RU 0650"] | it:2.0 | it:2.w',
   ], [
-    'line wl:2.w | it:2.0 RU 0650>∅ | it:2.0 | it:2.w',
-    'line wl:2.w | it:2.0 VL 0610>∅ | it:2.0 | it:2.w',
-    'line wl:2.w | it:2.0 ∅>RU 0700 | it:2.0 | it:2.w',
-    'line wl:2.w | it:2.0 ∅>VL 0600 | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 RU 0650>RU 0700 | it:2.0 | it:2.w',
+    'line wl:2.w | it:2.0 VL 0610>VL 0600 | it:2.0 | it:2.w',
+    'order it:2.w | it:2.0 ["ST 0800","VL 0610","RU 0650"]>["VL 0600","RU 0700","ST 0800"] | it:2.0 | it:2.w',
   ]],
   ['D3283 T3 HELO removed, TANKER retimed', wave([], ['HELO 0800', 'TANKER 0900']), wave([], ['TANKER 0910']),
   [
@@ -694,16 +692,15 @@ const cases: [string, Day, Day, string[], string[]][] = [
     'line wl:2.w | tr:2.0 ∅>TANKER | tr:2.0 | tr:2.w',
   ]],
   // Either TANKER could be the one that stood. The marks keep their dot where the HELO was, so the count says the same.
-  // Backwards the number is the same and the lines are not a mirror, in the marks too: a line is typed in at the foot, so
-  // the TANKER in its own place stood and the one above it was typed over.
-  ['D3336 T5 HELO removed, the first of two equal TANKERs retimed',
+  // Backwards the TANKER known by its words is the one retimed (D4313), so the HELO is the line that came.
+  ['D3336 D4313 T5 HELO removed, the first of two equal TANKERs retimed',
     wave([], ['HELO 1000', 'TANKER 1100', 'TANKER 1100']), wave([], ['TANKER 1130', 'TANKER 1100']),
   [
     'line wl:2.w | tr:2.0 HELO 1000>∅ | tr:2.0 | tr:2.w',
     'line wl:2.w | tr:2.0 TANKER 1100>TANKER 1130 | tr:2.0 | tr:2.w',
   ], [
-    'line wl:2.w | tr:2.0 TANKER 1130>HELO 1000 | tr:2.0 | tr:2.w',
-    'line wl:2.w | tr:2.0 ∅>TANKER 1100 | tr:2.0 | tr:2.w',
+    'line wl:2.w | tr:2.0 TANKER 1130>TANKER 1100 | tr:2.0 | tr:2.w',
+    'line wl:2.w | tr:2.0 ∅>HELO 1000 | tr:2.0 | tr:2.w',
   ]],
   ['D4165 W1 Low cloud deleted, Crew bus reworded', notes('a:Low cloud', 'b:Crew bus 0700'), notes('b:Crew bus 0710'),
   [
@@ -965,4 +962,134 @@ it('D4199 a whole wave added names each history key once', () => {
   expect(more).toEqual([])
   expect(unit.aspect).toBe('add')
   expect(new Set(unit.keys).size).toBe(unit.keys.length)
+})
+
+/* D4313: a wave's line is known again wherever it now sits. The wave has its formations here, since an in-time is also
+   known by the ones it names. Each case is its two lists, whether a new order is said, and each changed, added (null
+   first) or removed line (null last); every line is still compared whole, and backwards is the same turned round. */
+const row = (rid: string, cs: string) => ({ rid, cs, msn: 'BFM', to: '10:00', ld: '', br: '', rl: '', area: '', atime: '', aircraft: [] })
+const crewed = (field: 'intimes' | 'traffic', list: string[], formations = [row('v', 'VL'), row('r', 'RU'), row('s', 'ST')]) =>
+  day({ waves: [{ rid: 'w', label: 'AM', night: false, intimes: [], traffic: [], formations, [field]: list }] })
+type Changed = [string | null, string | null]
+const waveText = (key: 'it' | 'tr', a: string[], b: string[], order: boolean, changed: Changed[]) => [
+  ...changed.map(([from, to]) => `line wl:2.w | ${key}:2.0 ${from ?? '∅'}>${to ?? '∅'} | ${key}:2.0 | ${key}:2.w`),
+  ...(order ? [`order ${key}:2.w | ${key}:2.0 ${JSON.stringify(a)}>${JSON.stringify(b)} | ${key}:2.0 | ${key}:2.w`] : []),
+].sort()
+const turned = (changed: Changed[]) => changed.map(([from, to]): Changed => [to, from])
+
+const VL = '0600H: FIRST WAVE VL IN TIME + WX/NOTAMS', RU = '0700H: FIRST WAVE RU IN TIME + WX/NOTAMS',
+  ST = '0800H: FIRST WAVE ST IN TIME + WX/NOTAMS'
+const at = (clock: string, line: string) => clock + line.slice(4)
+const TRANSPORT = '1 X TRANSPORT / WEST HIGH / FL240 / 1300H - 1715H'
+
+const known: [string, 'intimes' | 'traffic', string[], string[], boolean, Changed[]][] = [
+  ['his Q6: the last dragged to the top, both others retimed: 3', 'intimes',
+    ['VL 06:00', 'RU 07:00', 'ST 08:00'], ['ST 08:00', 'VL 06:10', 'RU 06:50'], true, [['VL 06:00', 'VL 06:10'], ['RU 07:00', 'RU 06:50']]],
+  ['his Q6 in the words the app writes', 'intimes',
+    [VL, RU, ST], [ST, at('06:10', VL), at('06:50', RU)], true, [[VL, at('06:10', VL)], [RU, at('06:50', RU)]]],
+  ['his Q6 the other way: two deleted, two others typed under ST: 4', 'intimes',
+    ['VL 06:00', 'RU 07:00', 'ST 08:00'], ['ST 08:00', 'BM 06:10', 'HK 06:50'], false,
+    [['VL 06:00', null], ['RU 07:00', null], [null, 'BM 06:10'], [null, 'HK 06:50']]],
+  ['the same in the words the app writes', 'intimes',
+    [VL, RU, ST], [ST, at('0610', VL).replace('VL', 'BM'), at('0650', RU).replace('RU', 'HK')], false,
+    [[VL, null], [RU, null], [null, at('0610', VL).replace('VL', 'BM')], [null, at('0650', RU).replace('RU', 'HK')]]],
+  ['D4309 his own case stays 2', 'intimes', [VL, RU, ST], [ST, VL, at('0650', RU)], true, [[RU, at('0650', RU)]]],
+  ['one retimed past the other: 2', 'intimes', ['VL 06:00', 'RU 07:00'], ['RU 07:00', 'VL 07:30'], true, [['VL 06:00', 'VL 07:30']]],
+  ['moved, retimed and its remark shortened, the only line for that formation', 'intimes',
+    [VL, RU], [RU, '0630H: VL IN TIME'], true, [[VL, '0630H: VL IN TIME']]],
+  ['a callsign typed small still names its formation', 'intimes',
+    ['VL 06:00 WX', 'RU 07:00'], ['RU 07:00', 'vl 06:10'], true, [['VL 06:00 WX', 'vl 06:10']]],
+  ['two lines for one formation, both retimed in place: 2', 'intimes',
+    ['VL 06:00', 'VL 07:00'], ['VL 06:10', 'VL 07:10'], false, [['VL 06:00', 'VL 06:10'], ['VL 07:00', 'VL 07:10']]],
+  ['two lines for one formation, only swapped: 1', 'intimes', ['VL 06:00', 'VL 07:00'], ['VL 07:00', 'VL 06:00'], true, []],
+  ['two lines with the same words, both moved and retimed: nothing says which is which', 'intimes',
+    ['VL 06:00', 'VL 07:00', 'RU 08:00'], ['RU 08:00', 'VL 06:10', 'VL 07:10'], false,
+    [['VL 06:00', null], ['VL 07:00', null], [null, 'VL 06:10'], [null, 'VL 07:10']]],
+  ['two lines for one formation, both moved and reworded: nor here', 'intimes',
+    ['VL 06:00 WX', 'VL 07:00 STEP', 'RU 08:00'], ['RU 08:00', 'VL 06:10 BRIEF', 'VL 07:10 WALK'], false,
+    [['VL 06:00 WX', null], ['VL 07:00 STEP', null], [null, 'VL 06:10 BRIEF'], [null, 'VL 07:10 WALK']]],
+  ['two for one formation, told apart by their words', 'intimes',
+    ['VL 06:00 WX', 'VL 07:00 STEP', 'RU 08:00'], ['RU 08:00', 'VL 06:10 WX', 'VL 07:10 STEP'], true,
+    [['VL 06:00 WX', 'VL 06:10 WX'], ['VL 07:00 STEP', 'VL 07:10 STEP']]],
+  ['two for one formation, one known by its words, which leaves the other alone', 'intimes',
+    ['VL 06:00 WX', 'VL 07:00 STEP', 'RU 08:00'], ['RU 08:00', 'VL 06:10 WX', 'VL 07:10 WALK'], true,
+    [['VL 06:00 WX', 'VL 06:10 WX'], ['VL 07:00 STEP', 'VL 07:10 WALK']]],
+  ['the line that reads the same is taken first, which leaves the other alone', 'intimes',
+    ['VL 06:00', 'VL 07:00', 'RU 08:00'], ['VL 06:00', 'RU 08:00', 'VL 07:10'], true, [['VL 07:00', 'VL 07:10']]],
+  ['a line for two formations, moved, retimed and reworded', 'intimes',
+    ['VL + RU 06:00 WX', 'ST 08:00'], ['ST 08:00', 'RU/VL 06:10'], true, [['VL + RU 06:00 WX', 'RU/VL 06:10']]],
+  ['a line for two formations is not the line of one of them', 'intimes',
+    ['VL + RU 06:00', 'ST 08:00'], ['ST 08:00', 'VL 06:10'], false, [['VL + RU 06:00', null], [null, 'VL 06:10']]],
+  ['a line naming none, moved and retimed', 'intimes',
+    ['ALL CREW 06:00', 'VL 07:00'], ['VL 07:00', 'ALL CREW 06:10'], true, [['ALL CREW 06:00', 'ALL CREW 06:10']]],
+  ['a line naming none, moved and reworded, is not known by naming none', 'intimes',
+    ['ALL CREW 06:00', 'VL 07:00'], ['VL 07:00', 'EVERYONE 06:10'], false, [['ALL CREW 06:00', null], [null, 'EVERYONE 06:10']]],
+  ['reworded from one formation to another in place: 1', 'intimes',
+    ['VL 06:00', 'RU 07:00'], ['BM 06:00', 'RU 07:00'], false, [['VL 06:00', 'BM 06:00']]],
+  ['a line that is only a clock', 'intimes', ['06:00', 'VL 07:00'], ['VL 07:00', '0610H'], true, [['06:00', '0610H']]],
+  // Nobody moved a line here, so a new order may not be said: an empty line has no words to be known by.
+  ['a line that is only a clock deleted, an empty line added at the foot', 'intimes',
+    ['06:00', 'VL 07:00'], ['VL 07:00', ''], false, [['06:00', null], [null, '']]],
+  ['a time typed onto a line that had none, and moved', 'intimes',
+    ['ALL CREW', 'VL 07:00'], ['VL 07:00', '06:10 ALL CREW'], true, [['ALL CREW', '06:10 ALL CREW']]],
+  ['deleted and typed again in place: 0', 'intimes', [VL, RU], [VL, RU], false, []],
+  ['deleted and typed again elsewhere: 1', 'intimes', [VL, RU, ST], [RU, ST, VL], true, []],
+  // Of two copies, the one that was retimed is the one that leaves the list in its order.
+  ['the first of two copies retimed', 'intimes',
+    ['VL 06:00', 'RU 07:00', 'VL 06:00'], ['VL 06:10', 'RU 07:00', 'VL 06:00'], false, [['VL 06:00', 'VL 06:10']]],
+  ['the last of two copies retimed', 'intimes',
+    ['VL 06:00', 'RU 07:00', 'VL 06:00'], ['VL 06:00', 'RU 07:00', 'VL 06:10'], false, [['VL 06:00', 'VL 06:10']]],
+  ['a copy retimed and the list in a new order', 'intimes',
+    ['VL 06:00', 'RU 07:00', 'VL 06:00'], ['RU 07:00', 'VL 06:00', 'VL 06:10'], true, [['VL 06:00', 'VL 06:10']]],
+  ['what lies above a line known again and what lies below it are two places', 'intimes',
+    ['VL 06:00', 'RU 07:00'], ['RU 07:30', 'BM 08:00'], false, [['VL 06:00', null], ['RU 07:00', 'RU 07:30'], [null, 'BM 08:00']]],
+  ['traffic retimed and moved above another: every clock in it is a time', 'traffic',
+    ['TANKER 0900', TRANSPORT], [TRANSPORT.replace('1300H - 1715H', '1310H - 1800H'), 'TANKER 0900'], true,
+    [[TRANSPORT, TRANSPORT.replace('1300H - 1715H', '1310H - 1800H')]]],
+  ['traffic: FL240 is no clock, so another level is other words', 'traffic',
+    ['TANKER 0900', TRANSPORT], [TRANSPORT.replace('FL240', 'FL250'), 'TANKER 0900'], false,
+    [[TRANSPORT, null], [null, TRANSPORT.replace('FL240', 'FL250')]]],
+  ['traffic is never known by a formation it names', 'traffic',
+    ['VL 06:00 OVERHEAD', 'RU 07:00'], ['RU 07:00', 'VL 06:10 LOW'], false, [['VL 06:00 OVERHEAD', null], [null, 'VL 06:10 LOW']]],
+  ['traffic: HELO deleted, TANKER retimed: 2, as before', 'traffic',
+    ['HELO', 'TANKER 0900'], ['TANKER 0910'], false, [['HELO', null], ['TANKER 0900', 'TANKER 0910']]],
+]
+it.each(known)('D4313 %s', (_name, field, a, b, order, changed) => {
+  const key = field === 'intimes' ? 'it' : 'tr'
+  expect(lines(crewed(field, a), crewed(field, b))).toEqual(waveText(key, a, b, order, changed))
+  expect(lines(crewed(field, b), crewed(field, a)), 'backwards').toEqual(waveText(key, b, a, order, turned(changed)))
+})
+
+it('D4313 a formation renamed on its own row is the same formation, so its line is the same line', () => {
+  const a = ['VL 06:00 WX', 'RU 07:00'], b = ['RU 07:00', 'BM 06:10']
+  const was = crewed('intimes', a, [row('v', 'VL'), row('r', 'RU')]), is = crewed('intimes', b, [row('v', 'BM'), row('r', 'RU')])
+  const renamed = (from: string, to: string) => `what ff:2.w.v.cs | ff:2.0.0.cs ${from}␟0␟␟>${to}␟0␟␟ | ff:2.0.0.cs | ff:2.w.v.cs`
+  expect(lines(was, is)).toEqual([...waveText('it', a, b, true, [['VL 06:00 WX', 'BM 06:10']]), renamed('VL', 'BM')].sort())
+  expect(lines(is, was)).toEqual([...waveText('it', b, a, true, [['BM 06:10', 'VL 06:00 WX']]), renamed('BM', 'VL')].sort())
+})
+
+it('D4313 a formation is found by its row after the wave moved, and by its callsign where the row was typed again', () => {
+  const a = ['VL 06:00 WX', 'RU 07:00'], b = ['RU 07:00', 'VL 06:10']
+  const only = (x: Day, y: Day) => lines(x, y).filter(t => / it:2/.test(t))
+  const other = { rid: 'x', label: 'PM', night: false, intimes: [], traffic: [], formations: [row('n', 'HK')] }
+  const said = (x: string[], y: string[], was: number, is: number, changed: Changed) => [
+    `line wl:2.w | it:2.${is} ${changed.join('>')} | it:2.${is} | it:2.w`,
+    `order it:2.w | it:2.${is} ${JSON.stringify(x)}>${JSON.stringify(y)} | it:2.${is} | it:2.w`]
+  // The wave stands second on the later day, behind one without a VL.
+  const first = crewed('intimes', a), later = crewed('intimes', b)
+  first.waves.push(other)
+  later.waves.unshift(other)
+  expect(only(first, later)).toEqual(said(a, b, 0, 1, ['VL 06:00 WX', 'VL 06:10']))
+  expect(only(later, first)).toEqual(said(b, a, 1, 0, ['VL 06:10', 'VL 06:00 WX']))
+  // VL's row deleted and a new one typed, in small letters: nobody can see that it is another row.
+  const typed = crewed('intimes', b, [row('r', 'RU'), row('s', 'ST'), row('new', 'vl')])
+  expect(only(crewed('intimes', a), typed)).toEqual(said(a, b, 0, 0, ['VL 06:00 WX', 'VL 06:10']))
+  expect(only(typed, crewed('intimes', a))).toEqual(said(b, a, 0, 0, ['VL 06:10', 'VL 06:00 WX']))
+})
+
+it('D4313 is for the lines of a wave only: a note moved and retimed is one removed and one added', () => {
+  const [forward, back] = [lines(notes('a:Crew bus 0700', 'b:Last'), notes('b:Last', 'a:Crew bus 0710')),
+    lines(notes('b:Last', 'a:Crew bus 0710'), notes('a:Crew bus 0700', 'b:Last'))]
+  expect(forward).toEqual(['add note:a | dn:2.1 ∅>Crew bus 0710 | dn:2.1 | dn:2.1', 'remove note:a | dn:2.0* Crew bus 0700>∅ |  | '])
+  expect(back).toEqual(['add note:a | dn:2.0 ∅>Crew bus 0700 | dn:2.0 | dn:2.0', 'remove note:a | dn:2.1* Crew bus 0710>∅ |  | '])
 })

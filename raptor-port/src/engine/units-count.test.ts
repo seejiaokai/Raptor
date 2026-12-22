@@ -72,8 +72,55 @@ function source(seed: number) {
     }
     return d
   }
+  /* A wave whose lines carry clock times and name its formations (D4313). The later day's lines are mostly the earlier
+     day's, a few of them retimed, reworded, typed twice, deleted or dragged; its formations now and then renamed on
+     their row, dropped, or typed again on a new one. No two formations of a day share a callsign. */
+  const clock = () => pick(['06:00', '0610H', '07:00', '0700H:', '0750'])
+  const timed = (field: string): string => {
+    const cs = pick(['VL', 'RU', 'BM']), t = clock()
+    return field === 'intimes'
+      ? pick([`${cs} ${t}`, `${t} ${cs} WX`, `${t} ${cs} IN TIME + WX`, `VL + RU ${t}`, `ALL CREW ${t}`, t, `STEP ${cs}`])
+      : pick([`TANKER ${t}`, `HELO FL240 ${t}`, `HELO FL250 ${t}`, `JET ${t} - ${clock()}`, `${cs} ${t}`, t, 'VIP'])
+  }
+  const retimed = (line: string) => line.split(' ').map(w => /^\d\d:?\d\d/.test(w) ? clock() : w).join(' ')
+  const edited = (field: string, lines: string[]) => {
+    const xs = [...lines]
+    for (let n = rnd(4); n >= 0; n--) {
+      const i = rnd(xs.length + 1), what = rnd(9)
+      if (i === xs.length) { if (what < 3 && xs.length < 6) xs.push(timed(field)) }
+      else if (what < 3) xs[i] = retimed(xs[i])
+      else if (what < 6) xs.splice(rnd(xs.length), 0, ...xs.splice(i, 1))
+      else if (what === 6) xs[i] = xs[i].replace(/ (WX|IN TIME \+ WX)$/, '')
+      else if (what === 7) xs.splice(i, 1)
+      else if (xs.length < 6) xs.splice(i, 0, pick([xs[i], timed(field)]))
+    }
+    return xs
+  }
+  const wavePair = (): [any, any] => {
+    const a = day('lines'), b = day('lines'), names = ['VL', 'RU', 'BM', 'HK']
+    const row = (rid: string, cs: string) => ({ rid, cs, msn: '', to: '', ld: '', br: '', rl: '', aircraft: [] })
+    a.waves[0].formations = ['f1', 'f2', 'f3'].slice(rnd(2)).map((rid, i) => row(rid, names[i]))
+    b.waves[0].formations = structuredClone(a.waves[0].formations)
+    const rows: Row[] = b.waves[0].formations, i = rnd(rows.length), free = names.filter(n => !rows.some(r => r.cs === n))
+    const what = rnd(8)
+    if (what === 0) rows[i].cs = pick(free)
+    else if (what === 1) rows.push(row('new', rows.splice(i, 1)[0].cs))
+    else if (what === 2) rows.splice(i, 1)
+    else if (what === 3) rows.reverse()
+    for (const field of ['intimes', 'traffic']) {
+      a.waves[0][field] = Array.from({ length: 1 + rnd(4) }, () => timed(field))
+      b.waves[0][field] = rnd(6) ? edited(field, a.waves[0][field]) : Array.from({ length: rnd(5) }, () => timed(field))
+      /* a renamed formation's lines are mostly renamed with it */
+      if (what === 0 && field === 'intimes' && rnd(3)) {
+        const [old, now] = [a.waves[0].formations[i].cs, rows[i].cs]
+        b.waves[0][field] = b.waves[0][field].map((x: string) => x.split(' ').map(w => w === old ? now : w).join(' '))
+      }
+    }
+    return [a, b]
+  }
   /* half the time the later day is the earlier one with one or two things changed */
   const pair = (mode: string): [any, any] => {
+    if (mode === 'timed lines') return wavePair()
     const a = day(mode)
     if (rnd(2)) return [a, day(mode)]
     const b = structuredClone(a), other = day(mode)
@@ -96,24 +143,64 @@ function minus(a: string[], b: string[]) {
   const rest = [...b]
   return a.filter(x => { const i = rest.indexOf(x); if (i < 0) return true; rest.splice(i, 1); return false })
 }
-/* every way to match the same words in order: the longest, and of those the fewest lines with each gap paired off */
-function inOrder(a: string[], b: string[]) {
+/* D4313, from its own words. Lines that read the same are set aside, copy by copy. Of the rest: the same words without
+   their clock times, "exactly one line per day" having them; then, where the formations of the two days are given, the
+   same formations named, "exactly one line per day" left that names them. A colon typed after a clock is not of the clock. */
+const wordsOnly = (line: string) => line.split(' ').map(w => w.replace(/^([01]\d|2[0-3]):?[0-5]\d[HL]?(:?)$/, '$2')).filter(Boolean).join(' ')
+type Known = { was: string, is: string, by: 'words' | 'formation' }
+function knownAgain(a: string[], b: string[], wasRows?: Row[], isRows?: Row[]): Known[] {
+  let left = minus(a, b), came = minus(b, a)
+  const result: Known[] = []
+  const settle = (by: Known['by'], old: (line: string) => string, now: (line: string) => string) => {
+    for (const was of left) {
+      const name = old(was)
+      const x = left.filter(l => old(l) === name), y = came.filter(l => now(l) === name)
+      if (name !== 'none' && x.length === 1 && y.length === 1) result.push({ was, is: y[0], by })
+    }
+    left = left.filter(l => !result.some(k => k.was === l))
+    came = came.filter(l => !result.some(k => k.is === l))
+  }
+  /* an empty line has no words at all, so it is nobody's line */
+  const worded = (line: string) => line.trim() ? wordsOnly(line) : 'none'
+  settle('words', worded, worded)
+  /* a formation still on its row is that formation, whatever it is called now; one whose row is new or gone, its callsign */
+  const named = (rows: Row[], other: Row[]) => (line: string) => rows.filter(r => line.split(' ').includes(r.cs))
+    .map(r => other.some(o => o.rid === r.rid) ? 'row ' + r.rid : 'called ' + r.cs).sort().join() || 'none'
+  if (wasRows && isRows) settle('formation', named(wasRows, isRows), named(isRows, wasRows))
+  return result
+}
+
+/* every way to match the same lines in order: the longest, and of those the fewest lines with each gap paired off. A line
+   known again though it reads differently is one line changed, once. */
+function inOrder(a: string[], b: string[], known: Known[] = []) {
   let longest = -1, lines = 0
+  const used = new Set<Known>()
   const go = (i: number, j: number, n: number, cost: number) => {
     const total = cost + Math.max(a.length - i, b.length - j)
     if (n > longest || (n === longest && total < lines)) { longest = n; lines = total }
     for (let x = i; x < a.length; x++) for (let y = j; y < b.length; y++) {
       if (a[x] === b[y]) go(x + 1, y + 1, n + 1, cost + Math.max(x - i, y - j))
+      const line = known.find(k => k.was === a[x] && k.is === b[y] && !used.has(k))
+      if (!line) continue
+      used.add(line)
+      go(x + 1, y + 1, n + 1, cost + Math.max(x - i, y - j))
+      used.delete(line)
     }
   }
   go(0, 0, 0, 0)
-  return { lines, reordered: longest < a.length - minus(a, b).length }
+  return { lines: lines + known.length, reordered: longest < a.length - minus(a, b).length + known.length }
 }
-function lineCount(a: string[], b: string[]) {
+function lineCount(a: string[], b: string[], known: Known[] = []) {
   if (JSON.stringify(a) === JSON.stringify(b)) return 0
-  const { lines, reordered } = inOrder(a, b)
+  const { lines, reordered } = inOrder(a, b, known)
   return reordered ? 1 + Math.max(minus(a, b).length, minus(b, a).length) : lines
 }
+/* a wave's two lists, each with the lines known again: the formations speak for the in-times only */
+const waveLists = (a: any, b: any): [string, string[], string[], Known[]][] => !a.waves[0] ? [] : [
+  ['it:', a.waves[0].intimes, b.waves[0].intimes,
+    knownAgain(a.waves[0].intimes, b.waves[0].intimes, a.waves[0].formations, b.waves[0].formations)],
+  ['tr:', a.waves[0].traffic, b.waves[0].traffic, knownAgain(a.waves[0].traffic, b.waves[0].traffic)],
+]
 
 const idOf = (r: Row, i: number): string => r.rid ?? '#' + i
 const jetsOf = (d: any): Row[] => d.waves[0]?.formations[0]?.aircraft ?? []
@@ -211,6 +298,10 @@ function rowCount(a: any, b: any) {
     return Number(p.filter(r => q.includes(r)).join() !== q.filter(r => p.includes(r)).join())
   }
   n += moved(a.allhands, b.allhands) + moved(jetsOf(a), jetsOf(b))
+  /* formations: added, removed, called something else, or in a new order */
+  const flights = (d: any): Row[] => d.waves[0]?.formations ?? []
+  for (const x of flights(a)) n += Number(flights(b).find(y => y.rid === x.rid)?.cs !== x.cs)
+  n += flights(b).filter(y => !flights(a).some(x => x.rid === y.rid)).length + moved(flights(a), flights(b))
   /* the Ground list as drawn: by start, a row without one last, ties as stored; by hand, as stored. An input for ALL or
      ALL AVAIL is drawn on the Common Programme instead. */
   const at = (r: Row) => minutes(r.str) ?? 9999
@@ -235,7 +326,7 @@ function countOf(a: any, b: any): number | null {
   const people = peopleCount(a, b)
   if (people === null) return null
   let n = people + rowCount(a, b) + lineCount(texts(a), texts(b))
-  if (a.waves[0]) for (const f of ['intimes', 'traffic']) n += lineCount(a.waves[0][f], b.waves[0][f])
+  for (const [, was, is, known] of waveLists(a, b)) n += lineCount(was, is, known)
   return n
 }
 
@@ -294,8 +385,13 @@ function faultIn(a: any, b: any, units: Unit[]): string | null {
       bag(boxes.map(q => q.to).filter(w => w !== null)) === bag(minus(y, x))
   }
   if (!adds('dn:', texts(a), texts(b))) return 'the notes do not add up'
-  if (a.waves[0]) for (const [prefix, f] of [['it:', 'intimes'], ['tr:', 'traffic']]) {
-    if (!adds(prefix, a.waves[0][f], b.waves[0][f])) return f + ' do not add up'
+  for (const [prefix, was, is, known] of waveLists(a, b)) {
+    if (!adds(prefix, was, is)) return prefix + ' does not add up'
+    const mine = units.filter(u => u.boxes[0].addr.startsWith(prefix))
+    if (mine.some(u => u.aspect === 'order') !== inOrder(was, is, known).reordered) return prefix + ' a new order said or missed'
+    for (const k of known) {
+      if (mine.filter(({ boxes: [x] }) => x.from === k.was && x.to === k.is).length !== 1) return 'not one changed line: ' + JSON.stringify(k)
+    }
   }
   for (const { aspect, boxes: [x] } of units) {
     if (aspect === 'order' || !x.addr.startsWith('dn:')) continue
@@ -326,10 +422,11 @@ it.each([
   ['ground', 3000, 2998],
   ['ground, no ids', 2000, 1999],
   ['lines', 1500, 1473],
+  ['timed lines', 3000, 3000],
   ['notes', 2000, 1997],
   ['everything', 1200, 1200],
 ] as [string, number, number][])(
-  'D109 D4165 D4210 D4308 random days agree with a count written apart, both ways: %s', (mode, pairs, different) => {
+  'D109 D4165 D4210 D4308 D4313 random days agree with a count written apart, both ways: %s', (mode, pairs, different) => {
     const { pair } = source(2212 + mode.length)
     const seen = new Set<string>()
     for (let done = 0; done < pairs;) {
@@ -353,28 +450,54 @@ it.each([
     expect(seen.size).toBe(different)
   })
 
-it('D3283 D3336 D4210 the traffic lines say what the traffic marks beside them say', () => {
+it('D4313 those days meet the rule often, in each of its ways', () => {
+  const { pair } = source(2212 + 'timed lines'.length)
+  const met = { words: 0, formation: 0, traffic: 0, 'a new order as well': 0, 'one of two copies': 0, 'the same words twice': 0,
+    'a renamed formation': 0 }
+  for (let k = 0; k < 3000; k++) {
+    const [a, b] = pair('timed lines')
+    for (const [prefix, was, is, known] of waveLists(a, b)) {
+      for (const { by } of known) met[prefix === 'tr:' ? 'traffic' : by]++
+      const twice = (xs: string[], x: string) => xs.filter(y => y === x).length > 1
+      met['a new order as well'] += Number(known.length > 0 && inOrder(was, is, known).reordered)
+      met['one of two copies'] += Number(known.some(x => twice(was, x.was) || twice(is, x.is)))
+      const left = minus(was, is).map(wordsOnly), came = minus(is, was).map(wordsOnly)
+      met['the same words twice'] += Number(left.some(x => came.includes(x) && (twice(left, x) || twice(came, x))))
+      met['a renamed formation'] += known.filter(x => x.by === 'formation' && a.waves[0].formations.some((r: Row) =>
+        x.was.split(' ').includes(r.cs) && b.waves[0].formations.some((s: Row) => s.rid === r.rid && s.cs !== r.cs))).length
+    }
+  }
+  expect(met).toEqual({ words: 490, formation: 377, traffic: 528, 'a new order as well': 269, 'one of two copies': 68,
+    'the same words twice': 68, 'a renamed formation': 87 })
+})
+
+/* D4313 set the two apart on purpose. The count knows a retimed line again wherever it sits; the window's marks stay as
+   built and do not. HELO 0810, TANKER 0900 to JET 1000, HELO 0800 is the HELO retimed, the TANKER removed and a JET added,
+   where the marks colour two lines and draw no dot. So with a line known again the lines coloured must still be the same,
+   and the count may name more removed lines than there are dots, never fewer. */
+it('D3283 D3336 D4210 D4313 the traffic lines say what the traffic marks beside them say', () => {
   const { rnd, pick } = source(9)
   const words = ['HELO 0800', 'HELO 0810', 'TANKER 0900', 'TANKER 0910', 'JET 1000', 'JET 1005', 'VIP']
   const day = (traffic: string[]): any => ({ dow: 'Wed', dt: 'Jul 15', wc: '', simnotes: '', notes: [], allhands: [], ground: [],
     dutywaves: [], sims: { amt: [], oft: [] }, waves: [{ rid: 'w', label: 'W', night: false, intimes: [], traffic, formations: [] }] })
   const list = () => Array.from({ length: rnd(5) }, () => pick(words))
   const seen = new Set<string>()
-  let orders = 0
+  let orders = 0, moreGone = 0
   for (let k = 0; k < 12000; k++) {
     const a = list(), b = list(), name = JSON.stringify([a, b])
     if (seen.has(name)) continue
     seen.add(name)
     const units = unitsOf(day(a), day(b), 2)
     /* the marks have no word for a new order, so only lists that kept theirs can be set side by side */
-    const reordered = inOrder(a, b).reordered
+    const known = knownAgain(a, b), { reordered } = inOrder(a, b, known)
     if (units.some(u => u.aspect === 'order') !== reordered) expect.fail('a new order said or missed: ' + name)
     if (reordered) { orders++; continue }
     const marks = trStep(a.map(text => ({ text, seq: null })), b, 1).filter(m => m.seq === 1)
     const boxes = units.map(u => u.boxes[0])
     const said = { gone: boxes.filter(x => x.to === null).length, now: boxes.flatMap(x => x.to ?? []).sort() }
     const drawn = { gone: marks.filter(m => 'gone' in m).length, now: marks.flatMap(m => 'gone' in m ? [] : m.text).sort() }
+    if (known.length && said.gone > drawn.gone) { moreGone++; drawn.gone = said.gone }
     if (JSON.stringify(said) !== JSON.stringify(drawn)) expect(said, name).toEqual(drawn)
   }
-  expect({ lists: seen.size, orders }).toEqual({ lists: 8115, orders: 419 })
+  expect({ lists: seen.size, orders, moreGone }).toEqual({ lists: 8115, orders: 733, moreGone: 212 })
 })

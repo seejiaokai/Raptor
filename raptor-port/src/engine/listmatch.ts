@@ -1,5 +1,5 @@
 /* [DRAFT-COUNT-HANDOVER] step 1: WHICH COPIES STOOD, and what is left over, between two lists of words. One body for a
-   crew place, a wave's in-times, its traffic and the day's written notes; units.ts turns the answer into lines.
+   crew place, the two lists of lines a wave has and the notes written on the day; units.ts turns the answer into lines.
    THE NUMBER AND THE NAMING ARE KEPT APART. How many lines there are, and whether the list was put in a new order, are
    read from the words alone. Which cell a line names is settled afterwards and never moves the number: one match that
    answered all three at once gave a wrong number each time it was mended for one of them. */
@@ -43,10 +43,54 @@ export function match(a: Entry[], b: Entry[], like: (x: string, y: string) => nu
   return { reordered, left: loose(to, gapA), came: loose(from, gapB) }
 }
 
+/* WHICH LINES ARE THE SAME LINE THOUGH THEY READ DIFFERENTLY (D4313): the words of each on the earlier day and on the later.
+   The lines that read exactly the same are taken out first, copy by copy. Of what is left each test names a line on either
+   day, or says nothing of it (null), and two lines of one name are the same line where each day has just one such line
+   left: with two, nothing on the page says which became which. */
+type Naming = (line: string) => string | null
+export function sameLines(a: string[], b: string[], ...tests: (readonly [was: Naming, is: Naming])[]): [string, string][] {
+  const without = (lines: string[], other: string[]) => {
+    const copies = [...other]
+    return lines.filter(x => {
+      const k = copies.indexOf(x)
+      if (k >= 0) copies.splice(k, 1)
+      return k < 0
+    })
+  }
+  let left = without(a, b), came = without(b, a)
+  const same: [string, string][] = []
+  for (const [was, is] of tests) {
+    const old = left.map(was), live = came.map(is)
+    const once = (names: (string | null)[], name: string | null) => names.filter(x => x === name).length === 1
+    const found = left.flatMap((x, i): [string, string][] =>
+      old[i] !== null && once(old, old[i]) && once(live, old[i]) ? [[x, came[live.indexOf(old[i])]]] : [])
+    same.push(...found)
+    left = left.filter(x => !found.some(([y]) => y === x))
+    came = came.filter(x => !found.some(([, y]) => y === x))
+  }
+  return same
+}
+
+/* Where each line of `same` stands on the two days. Copies of its words may stand beside it, and then the copy that
+   changed is the one that leaves the list in its order, if one does. Every copy of these words stands, so in a list that
+   kept its order the first of them on one day is the first on the other, the second the second, and so on. Where no copy
+   keeps the order the number is the same whichever is taken. */
+function placesOf(a: Entry[], b: Entry[], same: [string, string][]): [number, number][] {
+  const linked = new Set(same.flat())
+  const standing = (list: Entry[]) => list.flatMap((x, i) => linked.has(x.word) ? [i] : [])
+  const p = standing(a), q = standing(b)
+  return same.map(([old, live]) => {
+    const k = p.findIndex((i, k) => a[i].word === old && b[q[k]].word === live)
+    return k < 0 ? [a.findIndex(x => x.word === old), b.findIndex(x => x.word === live)] : [p[k], q[k]]
+  })
+}
+
 /* The lines of a wave and the day's notes: what is left between the same two standing lines pairs one for one, as many
    pairs as there can be, each pair one changed line. The most alike pair first and, where none is more alike, in order, as
-   the traffic marks pair them (D3283): "HELO removed, TANKER 0900 to 0910", never "HELO to TANKER 0910". */
-export function pairLines(a: Entry[], b: Entry[]) {
+   the traffic marks pair them (D3283): "HELO removed, TANKER 0900 to 0910", never "HELO to TANKER 0910".
+   `same` is a wave's lines known again though they read differently (sameLines, D4313). Each is one word to the lineup, so
+   it stands, a new order is asked of it as of any other line (D4309), and it is one changed line besides. */
+export function pairLines(a: Entry[], b: Entry[], same: [string, string][] = []) {
   const known = new Map<string, number>()
   const like = (x: string, y: string) => {
     const key = x.length + ':' + x + y
@@ -54,8 +98,15 @@ export function pairLines(a: Entry[], b: Entry[]) {
     if (v === undefined) known.set(key, v = alike(x, y))
     return v
   }
-  const { reordered, left, came } = match(a, b, like)
-  const lines: Pair<number>[] = []
+  const places = placesOf(a, b, same)
+  // One word for the two readings of a known line, which no typed line can equal; likeness is asked of what was typed.
+  const lineup = (list: Entry[], side: 0 | 1) => list.map((x, i): Entry => {
+    const k = places.findIndex(p => p[side] === i)
+    return { ...x, word: k < 0 ? 'line ' + x.word : 'same ' + k }
+  })
+  const typed = (word: string, side: 0 | 1) => word.startsWith('line ') ? word.slice(5) : same[+word.slice(5)][side]
+  const { reordered, left, came } = match(lineup(a, 0), lineup(b, 1), (x, y) => like(typed(x, 0), typed(y, 1)))
+  const lines: Pair<number>[] = [...places]
   for (const gap of new Set([...left, ...came].map(x => x.gap))) {
     let old = left.filter(x => x.gap === gap).map(x => x.i), live = came.filter(x => x.gap === gap).map(x => x.i)
     // A note with the same hidden id first. Only the wording hangs on it: the number of pairs is the same without.
@@ -113,15 +164,23 @@ export function replaced<T extends { token: string, place: string, kept: boolean
   const spare = (side: T[], other: T[]) => {
     const n = new Map<string, number>()
     for (const x of side) if (x.kept) n.set(x.token, (n.get(x.token) ?? 0) + 1)
-    for (const y of other) if (n.has(y.token)) n.set(y.token, n.get(y.token)! - 1)
+    for (const y of other) {
+      const copies = n.get(y.token)
+      if (copies !== undefined) n.set(y.token, copies - 1)
+    }
     return n
   }
   const out = spare(off, on), into = spare(on, off)
   const room = new Map<string, Map<string, number>>()
+  const roomFrom = (u: string) => {
+    let ways = room.get(u)
+    if (!ways) room.set(u, ways = new Map())
+    return ways
+  }
   const edge = (u: string, v: string, count: number) => {
-    for (const x of [u, v]) if (!room.has(x)) room.set(x, new Map())
-    room.get(u)!.set(v, (room.get(u)!.get(v) ?? 0) + count)
-    if (!room.get(v)!.has(u)) room.get(v)!.set(u, 0)
+    const there = roomFrom(u), back = roomFrom(v)
+    there.set(v, (there.get(v) ?? 0) + count)
+    if (!back.has(u)) back.set(u, 0)
   }
   for (const [name, n] of out) if (n > 0) edge('start', 'off ' + name, n)
   for (const [name, n] of into) if (n > 0) edge('on ' + name, 'end', n)
@@ -133,10 +192,12 @@ export function replaced<T extends { token: string, place: string, kept: boolean
   const send = (u: string, seen: Set<string>): boolean => {
     if (u === 'end') return true
     seen.add(u)
-    for (const [v, count] of room.get(u)!) {
+    const there = roomFrom(u)
+    for (const [v, count] of there) {
       if (!count || seen.has(v) || !send(v, seen)) continue
-      room.get(u)!.set(v, count - 1)
-      room.get(v)!.set(u, room.get(v)!.get(u)! + 1)
+      const back = roomFrom(v)
+      there.set(v, count - 1)
+      back.set(u, (back.get(u) ?? 0) + 1)
       return true
     }
     return false
@@ -145,9 +206,9 @@ export function replaced<T extends { token: string, place: string, kept: boolean
   // What was sent stands on the way back. The last copies of a name in a place are the ones that wait.
   const take = (side: T[], way: (x: T) => [string, string]) => {
     for (const x of side) {
-      const [u, v] = way(x), sent = room.get(v)?.get(u) ?? 0
+      const [u, v] = way(x), back = roomFrom(v), sent = back.get(u) ?? 0
       if (!x.kept || !sent) continue
-      room.get(v)!.set(u, sent - 1)
+      back.set(u, sent - 1)
       stay.add(x)
     }
   }

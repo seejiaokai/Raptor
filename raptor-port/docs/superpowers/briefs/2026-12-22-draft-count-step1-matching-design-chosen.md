@@ -85,6 +85,12 @@ just once on each day; (2) for in-times only, two lines naming the same formatio
 `reporting.ts` reads them; one reader, never a second. Lines known to be the same stand as one word in rule A: the longest run, the new order and "stood" are asked of them, and one whose words differ is one changed line. The rest pair as rule B says.
 Nothing else moves: the number is the same both ways, and the Traffic window's marks are untouched (a traffic line moved AND retimed reads differently there; told to him).
 
+**As built (chat 519; readings, the agent's).** The clock is read by `reporting.ts` (`clocklessWords`, beside `intimeFold`), its H or L with it; where the time stood in the line, and the spaces it leaves, do not matter; other marks do (`0600H: X` and `0610 X` differ by a colon).
+A line that is only a time is known by having no other words; an EMPTY line is nobody's line, so deleting `0600` and adding an empty line elsewhere is 2 and no new order. A formation goes by its row where both days have it, by its callsign where the row is new or gone.
+Of several equal copies, the one that changed is the one that leaves the list in its order, if one does. What lies above a line known again and what lies below it are two places: `VL 06:00, RU 07:00` → `RU 07:30, BM 08:00` is **3** (it was 2).
+**So a traffic list without a new order can name more removed lines than the Traffic window draws dots:** `HELO 0810, TANKER 0900` → `JET 1000, HELO 0800` is 3 (HELO retimed, TANKER removed, JET added) where the window colours two lines. The coloured lines are always the same. It follows from D4313 (which line is which) and D3283 (the marks stay as built); to be told to him.
+**Tests whose expected value D4313 changed (D4303):** T2, his case, 4 → 3; L5 `V, RU 07:00` → `RU 06:50, V`, the pairs only (order and time, still 2); T5 backwards, the pairs only (still 2); the traffic lines beside the marks, narrowed as above (new orders 419 → 733).
+
 **To tell him:** a note deleted and another typed in its place is 1, as today; a drag the new times also allow adds nothing; an in-time dragged AND retimed on a two-line list is 2, read as one removed and one added; which of several ALLs moved is not promised.
 
 ## 8. The score (D4122, D4125) — finds the host reproduced / of those, found alone / tokens

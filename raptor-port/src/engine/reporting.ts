@@ -32,15 +32,24 @@ export function intimeTime(s:any){
   }
   return null;
 }
-export function intimeFold(s:any){
+/* every clock in a line, said another way — the one place a line's clocks are found to be rewritten */
+function eachClock(s:any,say:(h:number,mi:number,suf:string)=>string){
   return String(s==null?'':s).replace(
     /(^|[^A-Za-z0-9])(?:(\d{1,2}):(\d{2})|(\d{3,4}))(\s*[HLhl]?)(?![A-Za-z0-9])/g,
     (all,lead,ch,cm,d4,suf)=>{
       const h=ch!=null?+ch:+d4.slice(0,d4.length-2);
       const mi=ch!=null?+cm:+d4.slice(-2);
-      if(!(h<24&&mi<60))return all;
-      return lead+String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')+suf;
+      return h<24&&mi<60?lead+say(h,mi,suf):all;
     });
+}
+export function intimeFold(s:any){
+  return eachClock(s,(h,mi,suf)=>String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')+suf);
+}
+/* THE WORDS OF A LINE WITHOUT ITS CLOCK TIMES (D4313) — how the count of changes knows a wave's line again once it is
+   retimed. A clock goes with its H or L, and the spaces it leaves behind say nothing, so a time typed at the other end
+   of the line, or taken off it, leaves the same words. FL240 is no clock and stays. */
+export function clocklessWords(s:string):string{
+  return eachClock(s,()=>'').split(/\s+/).filter(Boolean).join(' ');
 }
 /* W6 (D498, D504; the Codex stack check, 5 Oct 26): the ONE name of the wave's reporting box, wherever it is drawn —
    the box's button and ✕, the wave header, the changes window, the pending list, the change record, the toasts, Undo.
