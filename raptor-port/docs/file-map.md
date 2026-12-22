@@ -1,5 +1,7 @@
 # The file map — where each source file lives and what it does
 
+22 Dec 26 on `claude/intime-heights-521` (chat 532 — [INTIME-BOX-HEIGHTS]): **new** `scripts/handpass/ith-fixes.mjs` (the re-walk's recipe: the red note, a callsign that holds a height's mark, a pasted list or table, a published day, and the two older finds repeated), on `ith-lib.mjs`.
+
 22 Dec 26 on `claude/intime-heights-521` (chat 527 — [INTIME-BOX-HEIGHTS]): **new** `scripts/handpass/ith-mark.mjs` (when a changed In-time line's amendment mark is drawn, by each way out of the box), beside chat 526's `ith-lib.mjs` and `ith-host.mjs`.
 
 22 Dec 26 on `claude/intime-heights-521` (chat 521 — [INTIME-BOX-HEIGHTS], his D4315: a height typed in a wave's In-time line stays a height; design `docs/superpowers/specs/2026-12-22-intime-box-heights-design.md`). **New:** `src/engine/intimeheights.test.ts` (every kind of height, every number that stays a time, the sweep against the old reader, crew rest, OIL, the sort, the red note). **Changed:** `src/engine/reporting.ts` (`withoutHeights`, the one height finder, and every clock reader on it), `src/ui/html.ts` (`intimeLineHTML` folds no leading height), `src/ui/intimesadd.test.tsx` (the box, the drawing and the pending count on a published day). Chat 526, the same day, **new:** `scripts/handpass/breaks/intime-heights-526.json` (its break list), `scripts/handpass/ith-lib.mjs` and `ith-host.mjs` (the walk's driver and the host's short run), `docs/handpass/2026-12-22-intime-box-heights.md` (the evidence sheet).
