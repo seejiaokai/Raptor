@@ -48,6 +48,7 @@ import { pageIsHome } from '../state/inputsqn'
 import { noticeDay, noticeRun, sansDaysWords } from '../state/notices'
 import { isUnitId } from '../storage/unitid'
 import { INPEDIT, setInpEdit, setOilAsk, setMedMove } from './pops'
+import { oilDayWords } from './oildaywords'
 import { OILWAIT, type OilWaitKind } from '../state/view'
 import { holdForOil } from './oilwait'
 import { RangeCal } from './RangeCal'
@@ -915,8 +916,9 @@ export function docGate(draft: any, except: any): 'ok' | 'ask' {
 
 /* WHO IS IN AN INPUT AFTER A SAVE, IN THE RECORD'S OWN ORDER: whoever stays keeps his place, whoever is new joins at the
    end. One body for the save (commitInput) and the question before it (oilGate): the first of them sets the OIL
-   threshold (D2195), so two orders would price one answer twice. */
-function stayThenJoin(have: readonly string[], want: readonly string[]): string[] {
+   threshold (D2195), so two orders would price one answer twice. The window reads the first of them here too, for whoever
+   its one-man save and its questions are about (ui/InputWindow.tsx `lead`). */
+export function stayThenJoin(have: readonly string[], want: readonly string[]): string[] {
   const wanted = new Set(want), saved = new Set(have)
   return have.filter(p => wanted.has(p)).concat(want.filter(p => !saved.has(p)))
 }
@@ -1033,8 +1035,9 @@ export function oilAnswered(row: any): boolean {
   const prev = (row.oil || {}) as Record<string, number>
   return oilAskPlan(row).some(p => prev[p.iso] != null)
 }
-/** THE FIRST APPLICABLE DAY NOBODY HAS ANSWERED FOR, or '' (Fable F6,
- *  22 Sep 26). The mirror of `oilAnswered`, and the sign that was missing
+/** THE APPLICABLE DAYS NOBODY HAS ANSWERED FOR, in order, and how many it
+ *  covers (Fable F6, 22 Sep 26; every one of them, not the first alone,
+ *  since D4357). The mirror of `oilAnswered`, and the sign that was missing
  *  everywhere outside the mode: when a scheduler hands a request over and then
  *  cancels the question, the new holder is correctly left unanswered — and the
  *  row carried no mark, the warning list said nothing, and the bell is
@@ -1043,11 +1046,18 @@ export function oilAnswered(row: any): boolean {
  *
  *  Derived, like the bell: answer the day, move the request or retype it out of
  *  the ask set and the row stops matching, with nothing to clear. */
-export function oilUnansweredDay(row: any): string {
-  if (!row || !oilAsks(row.type) || oilSilent(row)) return ''
+export function oilUnanswered(row: any): { days: string[]; total: number } {
+  if (!row || !oilAsks(row.type) || oilSilent(row)) return { days: [], total: 0 }
   const prev = (row.oil || {}) as Record<string, number>
-  const p = oilAskPlan(row).find(x => prev[x.iso] == null)
-  return p ? p.iso : ''
+  const plan = oilAskPlan(row)
+  return { days: plan.filter(x => prev[x.iso] == null).map(x => x.iso), total: plan.length }
+}
+/** …and the first of them, or '' */
+export const oilUnansweredDay = (row: any): string => oilUnanswered(row).days[0] ?? ''
+/** …and all of them in words, or '' (ui/oildaywords.ts, the one body — D4357) */
+export function oilUnansweredWords(row: any): string {
+  const { days, total } = oilUnanswered(row)
+  return oilDayWords(days, total)
 }
 /** THE "OIL?" SIGN — the day nobody has answered for, FOR A READER WHO MAY ANSWER IT; '' otherwise (owner D777, 12 Oct
  *  26: "Oil pictures looks good" — the pictures of record docs/mock/2026-10-12-oil-ask/). An input's card — the opened
@@ -1063,23 +1073,29 @@ export function oilSignDay(row: any): string {
   const iso = oilUnansweredDay(row)
   return iso && mayEditInput(row) ? iso : ''
 }
-/** …and its words: the tag's title, and what the card's label says to a screen reader */
+/** …and its words: the tag's title, and what the card's label says to a screen reader — every unanswered day of it (D4357) */
+export const oilSignWords = (row: any): string => (oilSignDay(row) ? `Nobody has answered the OIL question for ${oilUnansweredWords(row)}` : '')
+/** …of one day alone: the opened day's card (ui/InputsCal.tsx) */
 export const oilSignNote = (iso: string): string => (iso ? `Nobody has answered the OIL question for ${oilDayLabel(iso)}` : '')
 /* the one-line standing beside the button: how many applicable days the
-   record currently credits */
+   record currently credits — or, none credited, how many it was answered No for
+   while others are still unanswered (D4357: "no OIL on its 3" stood over a line
+   saying two of the three were not answered) */
 export function oilSummary(row: any): string {
   const plan = oilAskPlan(row)
   const prev = (row.oil || {}) as Record<string, number>
   const yes = plan.filter(p => (prev[p.iso] ?? 0) > 0).length
   const n = plan.length
+  const no = plan.filter(p => prev[p.iso] != null).length - yes
+  if (!yes && no < n) return `no OIL on ${no} of ${n} non-working days`
   if (!yes) return n === 1 ? 'no OIL on its non-working day' : `no OIL on its ${n} non-working days`
   if (n === 1) return 'credited on its non-working day'
   return `credited on ${yes} of ${n} non-working days`
 }
 /* ONE LABEL FOR AN OIL DAY, wherever one is named (`[CARD-CHECK-SEEN]` 8 — walker C, scenario 78: the question of an
    input in January 2027 named "9 JAN"). Every other date outside the year in hand says its year — the List's day
-   headings, a card's "till 1 Jan 2027". Used by the question's heading (ui/OilConfirm.tsx), the window's two "not
-   answered yet" lines and the desktop row's "OIL?" chip (ui/InputsPage.tsx). */
+   headings, a card's "till 1 Jan 2027". Several days are said from it by one body (ui/oildaywords.ts): the question's
+   heading (ui/OilConfirm.tsx), the window's "Not answered yet" line and the desktop row's "OIL?" (ui/InputsPage.tsx). */
 export function oilDayLabel(iso: any): string {
   const s = isoLabel(iso)
   return s && +String(iso).slice(0, 4) !== baseYear() ? `${s} ${String(iso).slice(2, 4)}` : s   // two digits (D1096)
@@ -2729,10 +2745,9 @@ export function draftChanges(draft: any, saved: any): string[] {
   if (draft && 'goes' in draft && draft.goes !== saved?.goes) out.push('goes')
   return out
 }
-/** a field's value in words, for "theirs … yours …" */
+/** a field's value in words, for "theirs … yours …" (the people are said from their lists — ui/InputWindow.tsx) */
 export function fieldSay(k: string, d: any): string {
   if (!d) return 'nothing'
-  if (k === 'person') return PEOPLE[d.person] ? PEOPLE[d.person].cs : String(d.person ?? 'nobody')
   if (k === 'type') return String(d.type || 'none')
   if (k === 'start' || k === 'end') return d[k] ? fmtDay(d[k]) : 'none'
   if (k === 'hours') return d.allday ? 'all day' : d.half ? String(d.half).toUpperCase() : `${d.sTime}–${d.eTime}`

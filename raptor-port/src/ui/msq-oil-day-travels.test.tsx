@@ -52,11 +52,11 @@ it('the bell lists every open day of an input, in one entry', async () => {
   expect(oilPendingFor(PID.saber)).toEqual([{ iid: live().iid, iso: SAT, days: [SAT, SUN] }])
 })
 
-it('three days covered, one answered: the bell asks the two left, and the sheet still says how many the input covers', async () => {
+it('three days covered, one answered: the bell asks the two left, and the sheet names them (D4357)', async () => {
   await begin()
   await doing(() => { file(17, 19, [PID.saber]); expect(saveOilDay(FRI, FRI, { [live().iid]: 'y' }, 'u142')).toBe(1) })
   await bell()
-  expect(tid('oilconf')?.textContent).toContain('This input covers 3 non-working days')
+  expect(tid('oilconf')?.textContent).toContain('This asks about Sat 18 and Sun 19 Jul (weekend / PH)')
   await press(tid('oil-some'), 'Only some days…')
   await press(tid('oilcal-day-' + SAT), 'Saturday')
   expect(tid('oil-count')?.textContent).toContain('1 of 2 days selected')
