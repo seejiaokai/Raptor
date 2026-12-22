@@ -13,7 +13,7 @@ this page and a ruling differ, the ruling wins.
 | Opus 5.5 hosts, Fable plans, Astra builds (D4070) | Opus 5.6 hosts, plans, builds and fixes; Fable only after a failed fix or a design called wrong (D4340) |
 | Four readers every time (D4128) | The multi-squadron seats: seven on the first and last read, four on the small fix rounds between (D4341) |
 | Astra walks beside Sonnet; Fable designs scenarios (D4001) | A fresh Opus walks beside Sonnet; Astra and a fresh Opus design scenarios (D4342, D4345) |
-| Fable writes the app's words; Astra writes rule lines | Opus drafts app words, a different fresh Opus reviews (D4345); Opus writes rule lines, Astra checks (D4344) |
+| Fable writes the app's words; Astra writes rule lines | Opus drafts app words, a different fresh Opus reviews (D4345); Opus writes rule lines, a fresh Opus that did not write them checks (D4349, 22 Dec 26, on `main`; it replaces D4344) |
 | The Model B tally | Ended. The counts of D4122 and D4123 and the running score of D4125 go on |
 | Branch from `claude/msq-s1-guard-340`; ask chat 417 or 439 | That branch is behind. The work is on `claude/msq-guard-496` and `claude/msq-faults-486`; ask their holders |
 | Round 15's list of reserved files | Out of date. Compare the live branches on the day (below) |

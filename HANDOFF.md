@@ -26,7 +26,8 @@ the later merge keeps both (D78).
 - **The start check, 22 Dec 26, about 08:45:** OIL waits for chats 515 (`claude/msq-faults-486`, building) and 517 (`claude/msq-guard-496`, seven reads and the walk next), joined on one branch; the published record for those and chat 516's change count (`claude/draft-count-handover-360`); accounts for 515 and 517. Chats 507, 509, 510, 512 and 514, named below, have handed over to these. Compared from the fault reports and each chat's files and notes; the fault tests were not re-run.
 - **Pick up here:** when he says "check OIL again", or 515 and 517 are done, repeat the check (Part A, steps 1 to 3), then tell him. Start a chat only on his word.
 - **Not corrected:** the seven later walks' prompt, `D:/raptor-work/425/prompt-447-walks.md`: its chat numbers, models and walkers are out of date; correct it before use (D4342, D4345).
-- **Rulings:** none · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 519 (check the live titles) · **Model:** Opus 5.6, high.
+- **Compacted** once, 22 Dec 26, after the briefs were pushed. Then the briefs' line on who checks rule lines was corrected for D4349 (a fresh Opus, not Astra), on chat 520's word, checked against `main`. This branch does not hold D4349 yet; it comes with `main`.
+- **Rulings:** none · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 521 (520 is taken; check the live titles) · **Model:** Opus 5.6, high.
 <!-- /now -->
 <!-- now:claude/cranky-heisenberg-b18db0 -->
 ### CHAT 511 — the look-back faults held; the shared-input delete warning and every question card's look AGREED and recorded; nothing built — written 22 Dec 26 — verify before use
