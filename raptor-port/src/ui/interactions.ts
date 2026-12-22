@@ -1298,7 +1298,7 @@ export function routeClick(e: MouseEvent) {
          can be changed under it (the Opus read, F5 — a row was written on a day it no longer covered) */
       const here = (x: any) => !!DAYS[di] && inputCoversDate(x, DAYS[di].dt)
       let g: ReturnType<typeof oilGate> | null = null
-      if ((dest === 'g' || dest === 'u') && off(r)) { const say = HOOKS.toast; HOOKS.toast = () => {}; try { g = oilGate(draftOf(r), r) } finally { HOOKS.toast = say } }
+      if ((dest === 'g' || dest === 'u') && off(r)) { const say = HOOKS.toast; HOOKS.toast = () => {}; try { g = oilGate(draftOf(r), r, idsOf(r).map(String)) } finally { HOOKS.toast = say } }
       if (!g || g.kind !== 'ask' || !dryRun(() => !!acceptInput(di, find(), dest))) {
         const x = find()                       // a tried save puts every record back as a new object
         return x && run(x) ? 'done' : 'refused'

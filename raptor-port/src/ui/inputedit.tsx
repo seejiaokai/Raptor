@@ -11,7 +11,7 @@
    What is NOT here is the Inputs page's own furniture — the calendar, the
    `till` remarks tail, the pins and the flashes. Those belong to a page that
    is a list; the dialog is a single row, opened from a day. */
-import { isOD, INPUTS, INPUT_TYPES, TYPE_GROUPS, TYPE_FAMILY_LABEL, titleOf, DATES, inpId, inpMeta, inpType, typeGroup, isoLabel, inputCoversDate, isPersonal, isUnavail, isSansAvail, isUpchit, isDownchit, isLeave, needsDoc, defaultAllday, dateOrd, dateIx, baseYear, remarksTyped, oilAsks, oilNeverEarns, oilSilent, nowStamp, placeholderProblem, idsOf, leadOf, namedOf, holds, isPlaceholderInput, shapeProblem, inputStampISO, inpLabel, filingOf, landsUnavail, listedUnavail, isOther, isFly, toOf, placeOf, inputSpanIso, inputUnitOf, settleStamp as settleStampOf } from '../engine/inputs'
+import { isOD, INPUTS, INPUT_TYPES, TYPE_GROUPS, TYPE_FAMILY_LABEL, titleOf, DATES, inpId, inpMeta, inpType, typeGroup, isoLabel, inputCoversDate, isPersonal, isUnavail, isSansAvail, isUpchit, isDownchit, isLeave, needsDoc, defaultAllday, dateOrd, dateIx, baseYear, remarksTyped, oilAsks, oilNeverEarns, oilSilent, nowStamp, placeholderProblem, idsOf, leadOf, namedOf, holds, isPlaceholderInput, shapeProblem, inputStampISO, inpLabel, filingOf, landsUnavail, listedUnavail, isOther, isFly, toOf, placeOf, inputSpanIso, inputUnitOf, noneRemain, settleStamp as settleStampOf } from '../engine/inputs'
 import { upchitTrimPlan, upchitEffects, upchitDeletePlan, newMedTrimPlan, medClashes, subtractSpans, medStartOrd, medEndOrd, ordLabel, firstEndIso, firstEndOrd } from '../engine/medical'
 import { OilConfirm } from './OilConfirm'
 import { DocConfirm } from './DocConfirm'
@@ -912,6 +912,22 @@ export function docGate(draft: any, except: any): 'ok' | 'ask' {
   return 'ok'
 }
 
+/* WHO IS IN AN INPUT AFTER A SAVE, IN THE RECORD'S OWN ORDER: whoever stays keeps his place, whoever is new joins at the
+   end. One body for the save (commitInput) and the question before it (oilGate): the first of them sets the OIL
+   threshold (D2195), so two orders would price one answer twice. */
+function stayThenJoin(have: readonly string[], want: readonly string[]): string[] {
+  const wanted = new Set(want), saved = new Set(have)
+  return have.filter(p => wanted.has(p)).concat(want.filter(p => !saved.has(p)))
+}
+
+/** AN ANSWER IS WRITTEN OVER THE ONES THAT STAND, NEVER IN THEIR PLACE (chat 507's row 8, 22 Dec 26 — D762, D731, D2869):
+ *  a question may be about some of an input's days, and the days it did not ask keep what they say — with the names
+ *  signed over them, and an answer for a day the input no longer covers. Every save that writes a given answer goes
+ *  through it; where nobody the input held remains the old ones are taken off first, so it never brings one back. */
+export function mergeOil(r: any, answers: Readonly<Record<string, number>>): Record<string, number> {
+  return { ...(r && r.oil), ...answers }
+}
+
 /* THE OIL ASK GATE (owner, 28 Aug 26) — one decision body for every save
    path that can write a duty-&-commitments input, so the predicate cannot
    drift between the three editors (the withOilAsk doctrine). Given the
@@ -923,17 +939,30 @@ export function docGate(draft: any, except: any): 'ok' | 'ask' {
                  exactly as the upchit/medical gates do on a bad draft;
    - 'ask'     — open OilConfirm with this payload; its Save writes the
                  decisions onto the row INSIDE the caller's own batch.
-   The prior answers count as covering a day only when they exist and,
-   where positive, still promise the amount the current times derive — a
-   moved or re-timed input asks again rather than riding a stale yes.
+   A prior answer covers its day while it STANDS — the very rule the save
+   leaves answers by (engine/oil.ts voidedOil): not where nobody it was
+   given for remains, nor a Yes whose price the new hours move — so a
+   re-timed input asks again rather than riding a stale yes, and a question
+   is never asked that the save would have kept the answer to.
+   `people` — WHOM THE SAVE LEAVES, said by every door (chat 507's rows 4 and
+   6: left out, it fell back in silence on the people as saved, so a man
+   dragged in, or picked in the window, was never asked for).
    `force` (the revise button, owner 29 Aug 26 — "change my OIL answer")
    skips that covered-already bailout so the sheet re-opens over EVERY
    applicable day with the standing answers pre-loaded; everything else —
    the normalize, the toast on a refused draft, the plan — is the same
-   body, so a revise can never price a day differently than a save. */
-export function oilGate(draft: any, prevRow: any, force = false, people?: readonly string[], swap = false):
+   body, so a revise can never price a day differently than a save.
+   `swap` — one man takes another's place in the list (reassignInput), so
+   `people` is already in the order the save writes.
+   `days` — THE QUESTION NARROWED to the days with no standing answer: all
+   of them ('open' — "Answer…" and the List's "OIL?"), or those of them the
+   bell carried here. None left, nothing is asked. Every other door asks
+   the days it always asked, and its save merges (mergeOil, above).
+   `total` — how many days the input covers, narrowed or not: the sheet's
+   sentence says that, never the count it happens to be asking. */
+export function oilGate(draft: any, prevRow: any, people: readonly string[], opts: { force?: boolean, swap?: boolean, days?: 'open' | readonly string[] } = {}):
   { kind: 'none' } | { kind: 'refused' } |
-  { kind: 'ask', who: string, typeLabel: string, plan: { iso: string, amt: 0.5 | 1 }[], prev: Record<string, number> } {
+  { kind: 'ask', who: string, typeLabel: string, plan: { iso: string, amt: 0.5 | 1 }[], total: number, prev: Record<string, number> } {
   if (!draft || !oilAsks(draft.type)) return { kind: 'none' }
   /* a cancelled or information-only input can earn nothing, so no door asks for it — the save, the put-back, the
      filing, the revise button (owner D814; engine/inputs.ts oilNeverEarns) */
@@ -941,16 +970,9 @@ export function oilGate(draft: any, prevRow: any, force = false, people?: readon
   const n = normalizeInputDraft(draft, prevRow)
   if (!n) return { kind: 'refused' }
   // D2195, D762. Any named person's holiday can ask. The first sets the threshold.
-  // The window keeps survivors in saved order and appends additions. A swap replaces in place.
-  const have = prevRow ? idsOf(prevRow).map(String) : []
-  const next = people && !swap ? (() => {
-    const selected = new Set(people)
-    const saved = new Set(have)
-    return have.filter(id => selected.has(id)).concat(people.filter(id => !saved.has(id)))
-  })() : people
-  const same = prevRow && holds(prevRow, draft.person) && !(next?.length === 1 && !holds(prevRow, next[0]))
-  const row = next ? draftImage(prevRow, draft, next) : same ? prevRow : { person: draft.person }
-  const plan = oilAskPlan({ ...row, date: n.date, endDate: n.endDate, yr: baseYear(), allday: !!draft.allday, s: n.s, e: n.e })
+  const next = opts.swap ? people : stayThenJoin(prevRow ? idsOf(prevRow).map(String) : [], people)
+  const after = { ...draftImage(prevRow, draft, next), date: n.date, endDate: n.endDate, yr: baseYear(), allday: !!draft.allday, s: n.s, e: n.e }
+  const plan = oilAskPlan(after)
   if (!plan.length) return { kind: 'none' }
   /* THE ANSWERS BELONG TO A MAN, NOT TO THE REQUEST (hand pass finding 1,
      21 Sep 26; both red teams 22 Sep). Pricing a NEW holder's plan against the
@@ -962,16 +984,24 @@ export function oilGate(draft: any, prevRow: any, force = false, people?: readon
      nothing, silently. Reproduced end to end: Talisman refused and published,
      the request handed to Ace, Ace's published Saturday blank and Talisman's
      back. A person change is therefore ALWAYS stale, and the sheet opens with
-     NO ticks pre-loaded — the new holder answers for himself. */
-  const prev = (same && prevRow.oil) || {}
-  const stale = plan.some(p => prev[p.iso] == null || (prev[p.iso] !== 0 && prev[p.iso] !== p.amt))
-  if (!force && prevRow && !stale) return { kind: 'none' }
+     NO ticks pre-loaded — the new holder answers for himself. (…where nobody
+     it held remains — engine/inputs.ts noneRemain: one man replaced, or all
+     of several, chat 507's row 16. While somebody stays, the input's one
+     answer is still his, D762.) */
+  const stands = (prevRow && voidedOil(prevRow, after)) || {}
+  const open = plan.filter(p => stands[p.iso] == null), days = opts.days
+  if (!opts.force && prevRow && !open.length) return { kind: 'none' }
+  const asked = !days ? plan : days === 'open' ? open : open.filter(p => days.includes(p.iso))
+  if (!asked.length) return { kind: 'none' }
+  const prev = (prevRow && !noneRemain(prevRow, next) && prevRow.oil) || {}
+  /* headed for one of the people the save leaves (row 15: with the first man taken out, it was headed with his name) */
+  const head = next.some(p => p === String(draft.person)) || !next.length ? draft.person : next[0]
   return {
     kind: 'ask',
-    who: PEOPLE[draft.person] ? PEOPLE[draft.person].cs : String(draft.person || ''),
+    who: PEOPLE[head] ? PEOPLE[head].cs : String(head || ''),
     /* named as every screen names it — its own title where it has one ([INPUT-OWN-TITLE]); the question itself is
        asked, and priced, by its KIND and hours */
-    typeLabel: titleOf(draft.type, draft.title) || String(draft.type || ''), plan, prev,
+    typeLabel: titleOf(draft.type, draft.title) || String(draft.type || ''), plan: asked, total: plan.length, prev,
   }
 }
 
@@ -1339,7 +1369,9 @@ function fileNewInput(draft: any, toGround?: boolean, keepTail?: any, entryEnd?:
    for everyone in it. */
 /* `opts.moved` — A DRAG OF THE WHOLE ENTRY TO OTHER DATES (ui/caldrag.ts): it says where the entry now stands, so a day it
    cannot stand on is refused as before, never cut off it (D2388 is about a run of days being picked). */
-export type InputSaveOpts = { sched?: boolean; oil?: Record<string, number>; moved?: boolean }
+/* `opts.oilUnit` — the squadron whose "Full day of OIL" line prices the hours before and after this save (engine/oil.ts
+   yesStale): that of whoever is first named once the save is done. Handed over by commitInput alone. */
+export type InputSaveOpts = { sched?: boolean; oil?: Record<string, number>; moved?: boolean; oilUnit?: string | null }
 export const schedSide = (opts?: InputSaveOpts): boolean => !!(opts && opts.sched) && canEditOwn()
 /* who is putting a person in, and when — the running command's own person and moment (state/inputstamp.ts) */
 const stampOf = (): { by?: string; at?: number } => { const t: any = stampPlaced({}); return { by: t.by, at: t.at } }
@@ -1480,6 +1512,8 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
        retyped to a kind never filed there. */
     /* captured for the filing rules below — the writes overwrite r.type */
     const wasDormant = r.acc === 'r', wasType = r.type, wasPerson = leadOf(r)
+    /* …and for the OIL answers (below): who it held and the hours they were given for */
+    const oilWas = { people: idsOf(r).map(p => ({ p })), allday: r.allday, s: r.s, e: r.e, oil: r.oil }
     /* …and where it stood, for the scheduler's move (his D1388, below the filing rules) */
     const accWas = r.acc, odWas = r.odGround, placeWas = placeOf(r)
     /* WHO IT IS FOR — its one person, replaced (a hand-over). A record that carries its people is written in its list
@@ -1577,13 +1611,15 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
        it — engine/oil.ts voidedOil — shared with the check on what a member's command really changed (state/perms.ts,
        the plan §3.13): what a save did not answer afresh must be exactly what this leaves. */
     /* …from a row on the schedule a Yes is KEPT, at what the new hours give — engine/oil.ts repricedOil (D739 reading 4) */
-    const keptOil = (sched ? repricedOil : voidedOil)({ person: wasPerson, oil: r.oil }, { ...r, person: leadOf(r) })
+    /* (priced under the squadron of whoever is first named after the WHOLE save, `opts.oilUnit`: commitInput changes who is
+       in it after this body, so a man taken out in the same save as the hours would still have priced them here) */
+    const keptOil = sched ? repricedOil(oilWas, r) : voidedOil(oilWas, r, opts?.oilUnit ?? inputUnitOf(r))
     if (keptOil) r.oil = keptOil; else delete r.oil
     /* …AND THE ANSWER GIVEN WITH THIS VERY SAVE ([OIL-ASK-NOTIFY] — owner D783: a swap "is not made until the question
        is answered", so the new holder's answer arrives WITH the swap, in its one command). Written HERE, after the
        hand-over above voided the old holder's — a line earlier and the same save would void it too (Fable's read of
        the plan, A8). */
-    if (opts && opts.oil) r.oil = { ...opts.oil }
+    if (opts && opts.oil) r.oil = mergeOil(r, opts.oil)
     /* ...and the SCHEDULER's own override on this request dies with the
        assignment too (Codex scenario 7, 22 Sep 26). Voiding the member's
        answers above was only half of it: a refusal the scheduler made about the
@@ -1935,13 +1971,13 @@ export function reassignInput(iid: any, personId: any): boolean {
           const by = me()
           if (by != null && String(x.by ?? '') === String(from)) { toPeople(x); x.by = String(by) }
           swapPerson(x, from, personId, stampOf())
-          if (oil) x.oil = { ...oil }
+          if (oil) x.oil = mergeOil(x, oil)
           stampChanged(x)
         })) return false
         HOOKS.toast(isPersonal(x.type) && x.acc !== 'u' ? `${PEOPLE[personId].cs} is on ${inpLabel(x)} instead of ${was}` : `${PEOPLE[personId].cs} is now unavailable instead of ${was}`, 'ok')
         return true
       },
-      gate: x => oilGate(draftOf(x), x, false, idsOf(x).map(String).map(p => p === String(from) ? personId : p), true),
+      gate: x => oilGate(draftOf(x), x, idsOf(x).map(String).map(p => p === String(from) ? personId : p), { swap: true }),
       /* headed for everyone the one answer is written for — the people it will hold, the newcomer in his place (D762,
          [OIL-ASK-HEAD-SEVERAL]; the same list the row's door builds, ui/reqdoor.ts) */
       who: x => inputWho({ people: idsOf(x).map(String).map(p => p === String(from) ? personId : p).map(p => ({ p })) }),
@@ -1974,7 +2010,7 @@ export function reassignInput(iid: any, personId: any): boolean {
       HOOKS.toast(`${PEOPLE[personId].cs} is now unavailable instead of ${was}`, 'ok')
       return true
     },
-    gate: x => oilGate({ ...draftOf(x), person: personId }, x, false, [personId]),
+    gate: x => oilGate({ ...draftOf(x), person: personId }, x, [personId]),
     places: [`sel:[data-inpseat="${String(iid)}"]`],
     again: () => !!reassignInput(iid, personId),
   })
@@ -2037,7 +2073,7 @@ export function askOilIfPending(r: any, shut = false): boolean {
   /* (since the one-rule build the question is the INPUT's — one answer for everyone in it, D762 — so there is one record
      to ask of) */
   const live = INPUTS.find((x: any) => x.iid === r.iid) || r
-  if ((oilGate(draftOf(live), live) as any).kind !== 'ask') return false
+  if (oilGate(draftOf(live), live, idsOf(live).map(String)).kind !== 'ask') return false
   setOilAsk(live.iid, shut); setInpEdit(live); notify()
   return true
 }
@@ -2334,7 +2370,9 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
   const gone = have.filter(p => !wantSet.has(p))
   const added = want.filter(p => !haveSet.has(p))
   /* his list, in the record's own order, then whoever is new */
-  const next = have.filter(p => wantSet.has(p)).concat(added)
+  const next = stayThenJoin(have, want)
+  /* nobody it held stays: the OIL answers were theirs, and go with them (engine/inputs.ts noneRemain) */
+  const allGone = noneRemain(rec, next)
 
   /* EVERY REFUSAL A SINGLE PERSON'S INPUT CAN MEET, FOR EVERY PERSON, BEFORE ANYTHING IS WRITTEN — asked quietly, then
      said once: as it is where everyone meets the same one (a missing time), with his callsign where it is one's alone */
@@ -2387,7 +2425,8 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
        updated". A draft that carries no list (a caller that never drew the Document row) changes none — the one-person
        save's own rule (commitInputEdit). */
     || (Array.isArray(draft.docIds) && JSON.stringify(rowDocIds(rec)) !== JSON.stringify(rowDocIds(draft))))
-  const answers = !!opts && !!opts.oil && (!rec || JSON.stringify(rec.oil || {}) !== JSON.stringify(opts.oil))
+  /* (judged as the save would leave them, merged: an answer that says what stands is no change) */
+  const answers = !!opts && !!opts.oil && (!rec || JSON.stringify(rec.oil || {}) !== JSON.stringify(mergeOil(rec, opts.oil)))
 
   /* WHO MAY — asked before anything is written, of the one module (state/perms.ts) */
   for (const p of added) if (!mayFileInputFor(p, draft.type)) { say(fileForOtherRefusal(draft.type), 'warn'); return false }
@@ -2429,7 +2468,8 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
            place, so the one-person body, which adds and takes off files (and leaves the late date alone for a change of
            documents only), never saw the change */
         const unitWas = inputUnitOf(r)
-        if (says && !commitInputEdit(r, { ...draft, person: leadOf(r) }, undefined, undefined, opts)) stop()
+        const oilUnit = inputUnitOf({ ...draftImage(r, draft, next), date: first.date, endDate: first.endDate, yr: baseYear() })
+        if (says && !commitInputEdit(r, { ...draft, person: leadOf(r) }, undefined, undefined, { ...opts, oilUnit })) stop()
         /* who filed it passes on with its filer (state/perms.ts byAfterLeaving — Fable F13): to the scheduler who takes
            him out (D759 reading 7); to whoever put in the newest entry not his own, when he takes himself out */
         const filer = r.by == null ? null : String(r.by)
@@ -2458,8 +2498,15 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
            question comes to his bell. An admin's add leaves who filed it alone. */
         if (!scheduler && mine != null && added.length && !gone.length && have.length === 1 && have[0] === String(mine) && String(r.by ?? '') !== String(mine)) r.by = String(mine)
         if (gone.length || added.length) stampChanged(r)
+        /* everyone replaced: the newcomer has not answered, so he is asked when his own day asks (chat 507's row 16: he
+           inherited the old Yes, and a holiday his squadron made later read as answered). Before the answer given with
+           this very save, below, which is his. */
+        if (allGone) delete r.oil
       }
-      if (opts && opts.oil && JSON.stringify(r.oil || {}) !== JSON.stringify(opts.oil)) { r.oil = { ...opts.oil }; stampChanged(r) }
+      if (opts && opts.oil) {
+        const oil = mergeOil(r, opts.oil)
+        if (JSON.stringify(r.oil || {}) !== JSON.stringify(oil)) { r.oil = oil; stampChanged(r) }
+      }
     })
   } finally { HOOKS.toast = say }
   if (!ok) {

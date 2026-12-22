@@ -258,6 +258,11 @@ export function idsOf(r:any):any[]{return peopleOf(r).filter((e:any)=>e&&e.p!=nu
 export function leadOf(r:any):any{const ids=idsOf(r);return ids.length?ids[0]:undefined;}
 export function onlyNamed(r:any):any{const n=namedOf(r);return n.length===1&&idsOf(r).length===1&&n[0].p!=null&&n[0].p!==''?n[0].p:null;}
 export function holds(r:any,id:any):boolean{return id!=null&&id!==''&&idsOf(r).some((p:any)=>String(p)===String(id));}
+/* NOBODY OF THE INPUT REMAINS (chat 507's row 16, 22 Dec 26 — D762, D783): of everyone the record held, a placeholder
+   included, none is among those the save leaves (`idsAfter`). Its OIL answers were theirs, so they go with them, whether
+   one man is replaced or all of them at once; while anybody stays they stand. One test for the question (ui/inputedit.tsx
+   oilGate), the save (commitInput) and the answers a change leaves (oil.ts voidedOil). A new input had nobody to leave. */
+export function noneRemain(before:any,idsAfter:readonly any[]):boolean{return !!before&&!idsOf(before).some((p:any)=>idsAfter.some((q:any)=>String(q)===String(p)));}
 export function entryOf(r:any,id:any):any{return peopleOf(r).find((e:any)=>e&&String(e.p)===String(id))||null;}
 /* a man's own late date counts only where it is LATER than the input's (the one-rule plan §4.1: "a person in it is late
    when HIS line's mod is later still") — never hiding a change made to the whole input after it (Fable's read, Inputs F4) */

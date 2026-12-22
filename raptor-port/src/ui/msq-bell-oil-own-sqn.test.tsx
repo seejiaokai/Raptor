@@ -21,7 +21,7 @@ it('D2233 — Discard cannot open a different day of the same input', async () =
   const d = draftOf({ person: PID.hunter, type: 'Duty', title: 'Whole weekend', date: 'Jul 18', endDate: 'Jul 19', yr: 2026, allday: true, remarks: '' })
   await doing(() => { expect(commitInput(null, d, [PID.hunter])).toBe(true) })
   const row = INPUTS.find(r => r.title === 'Whole weekend')!
-  expect(oilPendingFor(PID.hunter)).toEqual([{ iid: row.iid, iso: '2026-07-18' }])
+  expect(oilPendingFor(PID.hunter)).toEqual([{ iid: row.iid, iso: '2026-07-18', days: ['2026-07-18', '2026-07-19'] }])
   await topPick('u149')
   await press($('#topnav a[data-page="help"]'))
   await act(async () => { fireEvent.change($('#bugCat')!, { target: { value: BUG_CATS[1] } }) })
@@ -32,7 +32,7 @@ it('D2233 — Discard cannot open a different day of the same input', async () =
   await press($('#notifyBell'))
   expect(discardStanding()).not.toBeNull()
   await doing(() => { row.oil = { '2026-07-18': 0 } })
-  expect(oilPendingFor(PID.hunter)).toEqual([{ iid: row.iid, iso: '2026-07-19' }])
+  expect(oilPendingFor(PID.hunter)).toEqual([{ iid: row.iid, iso: '2026-07-19', days: ['2026-07-19'] }])
   await press(tid('discard-go'))
   expect([UNIT, INPEDIT, OILASK]).toEqual(['u149', null, null])
   expect(($('#bugText') as HTMLTextAreaElement).value).toBe('Keep this')
@@ -53,7 +53,7 @@ it('D762, D769 — the bell opens the actual holiday question and its answer sav
   expect(saveAccess(ACCT.hunter, { grants: { u149: 'plan' } })).toBeNull()
   await app('hunter')
   const live = () => INPUTS.find(r => r.title === 'Shared Friday')!
-  expect(oilPendingFor(PID.hunter)).toContainEqual({ iid: live().iid, iso: fri })
+  expect(oilPendingFor(PID.hunter)).toContainEqual({ iid: live().iid, iso: fri, days: [fri] })
   await press($('#notifyBell'))
   expect(tid('oilconf')?.textContent).toContain('17 Jul')
   await press(tid('oil-yes'))

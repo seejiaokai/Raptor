@@ -120,6 +120,7 @@ const NOT_A_WINDOW: Record<string, string> = {
   INPEDIT_REFOUND: 'a hand-off: the same record found again after a refused save — the Input rows read INPEDIT',
   OILASK: 'a one-shot hand-off: the OIL question to open as the editor mounts — consumed at once',
   OILOWN: 'set and cleared with OILASK — a hand-off, no window',
+  OILDAYS: 'the days that question is about, set and cleared with OILASK — a hand-off, no window',
   BELLAT: 'which bell the list hangs under, set with BELLLIST — the belllist row reads BELLLIST',
   DAYSWIN_ASK: 'a counter of each ask for the Calendar\'s month, bumped with DAYSWIN by setDaysWin (G1-fix2 item 16) — the days row reads DAYSWIN',
   // state/view.ts — view state, a page's own choices, reveals and selections: none is a window
@@ -867,7 +868,7 @@ describe('R5 (c) — every call of the page door, with its kind (the plan §4.5\
     expect(tap).toContain('if (!first && !waiting()) return')
     const oil = fnBody(top, 'oilTap')!
     expect(oil).not.toContain('bellTap(')
-    expect(oil).toContain('c => oilTap(iid, iso, who, c ?? carried, false)')
+    expect(oil).toContain('c => oilTap(iid, days, who, c ?? carried, false)')
     expect(oil).toContain('if (!row || (!first && !oilStill())) { notify(); return }')
     expect(fnBody(top, 'bellTap')!.split('bellTap(').length - 1, 'bellTap never calls itself').toBe(0)
   })
@@ -979,7 +980,7 @@ const DOOR_CALLERS: { file: string; fn: DoorFn; line: string; why: string }[] = 
   { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const where = isAcctNotice(n) ? 'here' : enterForLine(u, again, 'line', o, tapLoses(lineOpens(n, 'entered')), stands)", why: 'openNotice — a bell line (rows 6, 7, 9b, 11, 15)' },
   /* step K9 (§10 step 7, §5.3 — his D2403, D2621): the two doors into an input's window that bring the input's own
      squadron into view first (state/inputsqn.ts INPUT_DOORS 'belloil', 'oilcard') */
-  { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const w = enterForLine(inputSqn(row, pageUnit('own')), c => oilTap(iid, iso, who, c ?? carried, false), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'), oilStill)", why: 'oilTap — the bell\'s own OIL tap, the input\'s squadron first (row 9, §5.3); its run again bound to the question pressed (G1-fix8 item 2)' },
+  { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const w = enterForLine(inputSqn(row, pageUnit('own')), c => oilTap(iid, days, who, c ?? carried, false), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'), oilStill)", why: 'oilTap — the bell\'s own OIL tap, the input\'s squadron first (row 9, §5.3); its run again bound to the question pressed (G1-fix8 item 2)' },
   { file: 'ui/OilDayList.tsx', fn: 'enterForLine', line: "const w = enterForLine(inputSqn(r, pageUnit('own')), again, 'card', o, tapLoses('inputs'), () => !!inpById(iid))", why: 'openInput — a card of the OIL list, the input\'s squadron first (row 10, §5.3)' },
 ]
 /* (G1-fix8 item 1) what each press of the pick opens beyond the squadron itself, by its call's line */

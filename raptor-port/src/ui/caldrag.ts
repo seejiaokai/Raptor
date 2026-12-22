@@ -179,7 +179,7 @@ export function commitChipMove(entry: any, fromIso: string, toIso: string): bool
       if (ok) HOOKS.toast('Moved to ' + fmtDay(d.start), 'ok')
       return !!ok
     },
-    gate: x => oilGate(whole ? d : { ...d, person: idsOf(x)[0] }, x),
+    gate: x => oilGate(whole ? d : { ...d, person: idsOf(x)[0] }, x, idsOf(x).map(String)),   // a drag moves its dates, never who is in it
     /* an input of several: the waiting question is headed for everyone its one answer is written for (D762 —
        [OIL-ASK-HEAD-SEVERAL]), "Ace +2", as its row's door heads it; one man's keeps the gate's own */
     ...(whole ? { who: (x: any) => inputWho(x) } : {}),

@@ -2635,9 +2635,12 @@ were `FS`/`HS` until the 28 Aug 26 rename.
   "2026-09-12": 0 }` — answered ISO day → granted amount, 0 = an explicit
   decline, an ABSENT key on an applicable day = unanswered → no credit plus
   the bell (`oilPendingFor`). Plain JSON, riding histSnap (undo) free.
-  Voided when the type leaves the ask set or the input moves to another
-  person (ONE body since 8 Oct 26, `engine/oil.ts voidedOil` — a positive answer
-  the new hours no longer price is dropped, a no stays; the editor's save,
+  Voided when the type leaves the ask set or nobody the input held remains
+  in it (`inputs.ts noneRemain`, 22 Dec 26: one man replaced, or all of several; while
+  anybody stays the answers stand, D762). An answer is Yes or No, so a Yes goes only when the
+  hours before and after are worth different amounts under one squadron's line
+  (`oil.ts yesStale`), never because the stored number differs (ONE body since
+  8 Oct 26, `engine/oil.ts voidedOil`; a no stays; the editor's save,
   `commitInputEdit`, and the check on what a member's command really changed,
   `state/perms.ts inputBreach`, both call it; `reassignInput` and the calendar drag
   inherit); kept on time/remark edits — the save gate re-asks when the plan
@@ -4845,8 +4848,8 @@ ones.** What changes in the bullets below, each left as written:
   GRANTS (`allow`) and after a Yes a tap refuses (`deny`). An answer of 0.5 is no cap: it admits the work, and the man's
   own day decides half or full. A named man's request is untouched — his own answer for him, yes for everyone else on
   his row, a placeholder dropped there included (D46; `oilclaimcrowd.test.ts`).
-- **The answer rules are the existing ones** (`oil.ts voidedOil`, `inputedit.tsx oilGate`): a change of person voids the
-  answers; a change of hours drops only a positive answer whose amount changed; a No stays; new dates ask for the days
+- **The answer rules are the existing ones** (`oil.ts voidedOil`, `inputedit.tsx oilGate`): nobody it held remaining voids
+  the answers; a change of hours drops only a Yes whose worth the hours moved; a No stays; new dates ask for the days
   that have no answer.
 - **The bell (D711 (4)):** `sync.ts oilPendingFor(person)` also returns a placeholder input HE filed (`by`) with a
   non-working day unanswered — only while he may still answer it (`perms.ts mayEditInput`); nobody behind it is ever

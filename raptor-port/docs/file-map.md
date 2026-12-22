@@ -7,7 +7,9 @@ inputs: the OIL list, its count, the hold before a sign-off and the put-back not
 `src/state/perms.ts` (`mayAnswerOil`), asked by the filer's own bell and by "Yes to all" (22 Dec 26, chat 515).
 New tests of chat 515: `src/ui/msq-oil-list-fact.test.tsx` (that list, A1), `oil-list-picks.test.tsx` (a pick keeps its days; a
 signed answer is Yes or No), `oil-list-holiday-gone.test.tsx`, `peek-sans-key.test.ts` (the next-week preview's SANS by day);
-`src/leavewar/msq-holiday-lines.test.ts` and `msq-holiday-line-moves.test.ts` (each day of a holiday on one bell line).
+`src/leavewar/msq-holiday-lines.test.ts` and `msq-holiday-line-moves.test.ts` (each day of a holiday on one bell line);
+in `src/ui/`, whom a save leaves and what its answers become: `msq-oil-people-added`, `-doors`, `-heading`, `-replaced`,
+`-rowmove`, `-window` and `msq-oil-yes-no`; the days a question carries and the merge: `msq-oil-day-travels`, `msq-oil-day-signed`.
 `src/ui/topstate.ts` matches the input and day to the holiday list. `src/ui/inputedit.tsx` checks the people who will
 be on the saved input. Tests in `src/ui/` cover the filing squadron (`msq-oil-list-filed-sqn.test.tsx`), permissions,
 notices and the holiday question (`msq-bell-oil-own-sqn.test.ts` and `msq-bell-oil-own-sqn.test.tsx`).

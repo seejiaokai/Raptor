@@ -7251,7 +7251,10 @@ Where a decision EXISTS to change — `inputedit.tsx:oilAnswered(row)`: an
 ask-set, non-dormant row with at least one applicable day answered (a 0
 counts; unanswered-only stays the bell's business) — two surfaces draw it,
 both re-opening the same OilConfirm over EVERY applicable day with the
-standing answers pre-loaded, Save replacing the answer set wholesale:
+standing answers pre-loaded. **Every save MERGES (22 Dec 26):** a given answer is written over those that stand
+(`inputedit.tsx mergeOil`), so a day the question did not ask keeps what it says, and one the input no longer covers
+stays on the record (D731). "Answer…" and the List's "OIL?" ask only the days still unanswered; the sheet's sentence
+goes on giving the whole count of days the input covers. Pinned in `ui/msq-oil-day-travels.test.tsx`:
 - the **InputEditor form** grows an `OIL` row — the standing in words
   (`oilSummary`: "credited on 2 of 3 non-working days" / "no OIL on its
   non-working day") beside a **Change…** button (testid `oil-revise`). It
@@ -7276,7 +7279,9 @@ VIEW-AS person has an unanswered OIL question —
 shape, never a stored flag): that person's duty-&-commitments inputs with
 an applicable covered day missing from `row.oil` (an explicit 0 counts as
 answered; dormant `acc:'r'` rows never ring — the scheduler removed that
-commitment). Derived means it self-heals: answer the days, move the input,
+commitment). It names EVERY open day of each input (`days`, 22 Dec 26); the tap asks only those no live holiday line of
+his lists (`topstate.ts bellsOwn`), carried by `pops.OILDAYS`, so Saturday's question never rewrites Friday's answer
+nor takes down the names signed over it. Derived means it self-heals: answer the days, move the input,
 or retype it, and the glow goes out with no clearing discipline. The tap
 toasts 'Weekend/PH work — confirm your OIL', lands on the Inputs page and
 opens `InputEditor` on the exact input (iid via `inpById` — never the row

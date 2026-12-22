@@ -16,7 +16,7 @@ import { homeOn, todayIso } from '../state/units'
 import { bugAlert, unseenReports } from '../state/reports'
 import { openAdminUsers } from './adminopen'
 import { hasUsersRow } from './userslist-model'
-import { oilMineOn, oilPendingFor, openWarAt } from '../leavewar/sync'
+import { oilOpenOn, oilPendingFor, openWarAt } from '../leavewar/sync'
 import { inpById } from '../engine/inputs'
 import { setOilAsk, setInpEdit, BELLLIST, setBellList, setOilList } from './pops'
 import { me, pageUnit } from '../state/perms'
@@ -98,9 +98,12 @@ export function bellOn(): boolean {
   return bellLit() || bugAlert() || (mine ? oilPendingFor(mine).length > 0 || unreadFor(mine) > 0 : false) || bellAccessAlert()
 }
 // D769, D2195. A duty crossing a move can be on both lists for different days.
+// The list is the squadron's fact, whoever may answer each row (the redesigned fixes, part A1; D782, D2800).
 function listedOil(pid: string, iid: string, iso: string) {
-  return holidayLineOn(pid, iso, s => oilMineOn(s.a, s.b, s.u).some(o => o.iid === iid && o.days.includes(iso)))
+  return holidayLineOn(pid, iso, s => oilOpenOn(s.a, s.b, s.u).some(o => o.iid === iid && o.days.includes(iso)))
 }
+/* the days of one of his open questions that the bell itself holds: no live holiday line of his lists them (D782) */
+const bellsOwn = (pid: string, h: { iid: string; days: string[] }): string[] => h.days.filter(iso => !listedOil(pid, h.iid, iso))
 
 /*  `carried` — his "Discard" answer at this tap, when its door runs it again (G1-2b — the Fable check F1) */
 export function bellTap(from?: HTMLElement | null, carried?: readonly string[]): void {
@@ -141,10 +144,11 @@ export function bellTap(from?: HTMLElement | null, carried?: readonly string[]):
   /* (a member has no such line, and neither has the admin's own member view while it is on: a holiday's line is live
      for a scheduler only — state/notices.ts noticeLive, the one body; the break tests of 13 Oct 26 showed a second
      test of it here decided nothing) */
-  const oilHit = mine ? oilPendingFor(mine).find(h => !listedOil(mine, h.iid, h.iso)) || null : null
-  if (oilHit && inpById(oilHit.iid)) {
-    oilTap(oilHit.iid, oilHit.iso, mine, carried, true)
-    return
+  /* …AND IT TAKES THE DAYS THE LIST DOES NOT HOLD WITH IT (chat 507's row 8): a duty open on Friday, which the holiday's line
+     lists, and on Saturday, which nothing does, is still the bell's for Saturday, and for Saturday alone. */
+  for (const h of mine ? oilPendingFor(mine) : []) {
+    const days = bellsOwn(mine!, h)
+    if (days.length && inpById(h.iid)) { oilTap(h.iid, days, mine, carried, true); return }
   }
   /* the view's own alert, as before */
   if (bellLit()) { clearBell(); HOOKS.toast('Notifications cleared'); notify(); return }
@@ -157,12 +161,16 @@ export function bellTap(from?: HTMLElement | null, carried?: readonly string[]):
    was the whole bell again (`bellTap`), carrying his answer: the question he pressed answered or its input deleted while
    the card stood, Discard took whatever the bell found next — a request for access that had come in, another input's
    question — under the same answer, Help's report gone for a thing he never pressed. Gone on a run again: nothing opens,
-   nothing is said, he stays where he was (as the access request: the bell pressed again would open something else) */
-function oilTap(iid: string, iso: string, who: ReturnType<typeof me>, carried: readonly string[] | undefined, first: boolean): void {
+   nothing is said, he stays where he was (as the access request: the bell pressed again would open something else).
+   The question pressed is its input and its `days`, every one of them still open and still the bell's own: one answered
+   meanwhile, or taken by a holiday's line, and it is no longer what he pressed (D2233) */
+function oilTap(iid: string, days: readonly string[], who: ReturnType<typeof me>, carried: readonly string[] | undefined, first: boolean): void {
   const oilStill = () => {
     const m = me()
-    return !!m && m === who && !!inpById(iid) &&
-      oilPendingFor(m).some(h => h.iid === iid && h.iso === iso) && !listedOil(m, iid, iso)
+    const h = m && m === who && inpById(iid) ? oilPendingFor(m).find(x => x.iid === iid) : null
+    if (!h) return false
+    const still = new Set(bellsOwn(m!, h))
+    return days.every(iso => still.has(iso))
   }
   const row = inpById(iid)
   if (!row || (!first && !oilStill())) { notify(); return }
@@ -176,12 +184,12 @@ function oilTap(iid: string, iso: string, who: ReturnType<typeof me>, carried: r
      squadron (a moved man's old input), the window opens where he is (D2621).
      (the whole tap judged after the Tracker's answer, before it saves or drops the chart: the input still there and its
      OIL question still his — G1-fix5 item 9, Astra's finding 3) */
-  const w = enterForLine(inputSqn(row, pageUnit('own')), c => oilTap(iid, iso, who, c ?? carried, false), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'), oilStill)
+  const w = enterForLine(inputSqn(row, pageUnit('own')), c => oilTap(iid, days, who, c ?? carried, false), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'), oilStill)
   if (w === 'asked' || w === 'refused') return
   /* (the page change asks "Discard what you typed?" first, the card from the bell, carrying any answer the entry took —
      his D3446, card 156 part 1; named for his look in the G1-5 report: R1, R13. The bell's list closed first: the Fable check F4) */
   if (BELLLIST) setBellList(false)
-  openInputOnPage(iid, () => { HOOKS.toast('Weekend/PH work — confirm your OIL'); setOilAsk(iid) }, oilStill, { door: 'bell', ...(carried ? { discard: [...carried] } : {}) })
+  openInputOnPage(iid, () => { HOOKS.toast('Weekend/PH work — confirm your OIL'); setOilAsk(iid, false, days) }, oilStill, { door: 'bell', ...(carried ? { discard: [...carried] } : {}) })
 }
 /* a tap on a line: the input's own window — or, where it has since been deleted, the words; either way that line is read */
 /* A LINE OF ANOTHER SQUADRON (batch 1's second half §7 item 5, R9 — state/belltap.ts enterForLine): its squadron (the

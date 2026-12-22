@@ -1454,11 +1454,13 @@ function inputDayOff(row: object, iso: string): boolean {
    the days, or move the input, and the row stops matching with no clearing
    discipline — and it recomputes the moment Leave War marks a PH after the
    fact, which is the whole point. Dormant rows ask nothing: the scheduler
-   removed that commitment. Returns the first pending day per row so the
-   bell's tap can land the editor on the exact question (iid, never the row
-   object — undo re-mints rows). */
-export function oilPendingFor(personId: string | null | undefined): { iid: string; iso: string }[] {
-  const out: { iid: string; iso: string }[] = []
+   removed that commitment. Returns, one entry a row, EVERY pending day he may
+   answer (`days`; `iso` the first) so the bell's tap can land the editor on
+   the exact question (iid, never the row object — undo re-mints rows): with
+   the first day alone, a duty whose Friday a holiday's line already held hid
+   its Saturday too (chat 507's row 8; D762, D782). */
+export function oilPendingFor(personId: string | null | undefined): { iid: string; iso: string; days: string[] }[] {
+  const out: { iid: string; iso: string; days: string[] }[] = []
   /* a placeholder is nobody: there is no bell to light for ALL AVAIL itself ([INPUT-ALL-AVAIL]) */
   if (!personId || rosterBody(personId)?.special) return out
   /* a protected (quarantined) day is never asked (P2-QREV-06/Fable-6): the OIL
@@ -1488,8 +1490,10 @@ export function oilPendingFor(personId: string | null | undefined): { iid: strin
   for (const row of warInputs()) {
     if ((!ownOf(row) && !filedByHim(row)) || !oilAsks(row.type) || oilSilent(row)) continue
     const answered = (row.oil ?? {}) as Record<string, number>
-    const hit = oilAskPlan(row).find(p => answered[p.iso] == null && !isoProt(p.iso))
-    if (hit && row.iid && (ownOf(row) || mayAnswer(row, hit.iso))) out.push({ iid: row.iid, iso: hit.iso })
+    if (!row.iid) continue
+    const own = ownOf(row)
+    const days = oilAskPlan(row).map(p => p.iso).filter(iso => answered[iso] == null && !isoProt(iso) && (own || mayAnswer(row, iso)))
+    if (days.length) out.push({ iid: row.iid, iso: days[0]!, days })
   }
   return out
 }
@@ -1533,14 +1537,6 @@ export function oilOpenOn(from: string, to?: string | null, unit?: string | null
     out.push({ iid: String(row.iid), days, amt: plan[0]!.amt, last: end < start ? start : end })
   }
   return out
-}
-// D2310, D762. A shared duty must be answerable for everyone, even when only one day is listed.
-export function oilMineOn(from: string, to?: string | null, unit?: string | null): OilOpen[] {
-  const mayAnswer = mayAnswerOil()
-  return oilOpenOn(from, to, unit).filter(o => {
-    const row = inputById(o.iid)
-    return row && mayAnswer(row, o.days[0]!)
-  })
 }
 /* how many are left on a run — the bell's holiday line asks at every draw of both bells, so the answer is kept until
    something it was read from has moved: the scheduler's store (every change there ends in a notify), the war's facts,

@@ -276,7 +276,7 @@ it('D2195, D769 — only a holiday notice covering the actual duty may divert th
   signInAs('ranger')
   swapWarWorld('u142')
   expect(UNIT).toBe('u142')
-  expect(oilPendingFor(PID.ranger)).toEqual([{ iid: own, iso: day }])
+  expect(oilPendingFor(PID.ranger)).toEqual([{ iid: own, iso: day, days: [day] }])
   expect(oilOpenOn(day, day, 'u149').map(x => x.iid)).toEqual([other])
   expect(liveHolidays()).toEqual(['u149'])
   const foreignOnly = tap()
@@ -320,7 +320,7 @@ function tapOil() {
 }
 it('D769 — a Monday list cannot answer Saturday on the same duty', () => {
   const iid = moveDuty(true)
-  expect(oilPendingFor(PID.ranger)).toContainEqual({ iid, iso: '2026-07-18' })
+  expect(oilPendingFor(PID.ranger)).toContainEqual({ iid, iso: '2026-07-18', days: ['2026-07-18', '2026-07-19', '2026-07-20'] })
   expect(oilOpenOn(FRI, '2026-07-20', 'u149').find(o => o.iid === iid)?.days).toEqual(['2026-07-20'])
   expect(tapOil()).toEqual([false, iid, iid])
 })
@@ -333,7 +333,7 @@ it.each([wed, thu])('D769 — both orders of the notices with %s answered first'
   NOTICES.reverse()
   expect(tapOil()).toEqual([true, null, null])
   expect(saveOilDay(first, first, { [iid]: 'y' }, first === wed ? 'u142' : 'u149')).toBe(1)
-  expect(oilPendingFor(PID.ranger)).toContainEqual({ iid, iso: first === wed ? thu : wed })
+  expect(oilPendingFor(PID.ranger)).toContainEqual({ iid, iso: first === wed ? thu : wed, days: [first === wed ? thu : wed] })
   expect(tapOil()).toEqual([true, null, null])
 })
 
@@ -355,7 +355,7 @@ describe('finding 4: the bell holds a question the input window can ask', () => 
       swapWarWorld('u142')
       const live = INPUTS.find(r => r.iid === duty.iid)!
       expect(oilPendingFor(PID.hunter).map(h => h.iid), 'the bell holds it').toContain(duty.iid)
-      expect(oilGate(draftOf(live), live).kind, 'the window asks it').toBe('ask')
+      expect(oilGate(draftOf(live), live, idsOf(live).map(String)).kind, 'the window asks it').toBe('ask')
     })
 })
 
@@ -369,11 +369,11 @@ it('D2195, D762 — adding and removing the only man with a holiday changes the 
   holiday('kestrel', 'u149')
   signInAs('saber')
   const live = INPUTS.find(r => r.iid === duty.iid)!
-  const gate = (people: string[]) => oilGate(draftOf(live), live, false, people)
+  const gate = (people: string[]) => oilGate(draftOf(live), live, people)
   expect(gate(['rocky']).kind).toBe('none')
   expect(commitInput(live, draftOf(live), ['rocky'])).toBe(true)
   const solo = INPUTS.find(r => r.iid === duty.iid)!
-  expect(oilGate(draftOf(solo), solo, false, ['rocky', PID.ranger])).toMatchObject({ kind: 'ask', plan: [{ iso: FRI, amt: 1 }] })
+  expect(oilGate(draftOf(solo), solo, ['rocky', PID.ranger])).toMatchObject({ kind: 'ask', plan: [{ iso: FRI, amt: 1 }] })
 })
 
 it('D2195 — an ALL AVAIL filing keeps its own squadron when the page changes', () => {
@@ -381,7 +381,7 @@ it('D2195 — an ALL AVAIL filing keeps its own squadron when the page changes',
   const row = file('Whole group', ['allavail'])
   holiday('kestrel', 'u149')
   signInAs('saber')
-  expect(oilGate(draftOf(row), row)).toMatchObject({ kind: 'ask', plan: [{ iso: FRI, amt: 1 }] })
+  expect(oilGate(draftOf(row), row, ['allavail'])).toMatchObject({ kind: 'ask', plan: [{ iso: FRI, amt: 1 }] })
 })
 
 it('D762, D2195 — the first remaining person sets the threshold, keeping the first answer', () => {
@@ -394,8 +394,8 @@ it('D762, D2195 — the first remaining person sets the threshold, keeping the f
   pastMidnight()
   signInAs('saber')
   const live = INPUTS.find(r => r.title === 'Five hours')!
-  const priced = (people: string[]) => oilGate(draftOf(live), live, false, people)
+  const priced = (people: string[]) => oilGate(draftOf(live), live, people)
   expect(priced([PID.ranger, 'rocky'])).toMatchObject({ kind: 'ask', plan: [{ iso: sat, amt: 0.5 }, { iso: sun, amt: 0.5 }], prev: { [sat]: 0 } })
   expect(priced([PID.ranger])).toMatchObject({ kind: 'ask', plan: [{ iso: sat, amt: 1 }, { iso: sun, amt: 1 }], prev: { [sat]: 0 } })
-  expect(oilGate({ ...draftOf(live), person: PID.osprey }, live, false, [PID.osprey])).toMatchObject({ kind: 'ask', prev: {} })
+  expect(oilGate({ ...draftOf(live), person: PID.osprey }, live, [PID.osprey])).toMatchObject({ kind: 'ask', prev: {} })
 })
