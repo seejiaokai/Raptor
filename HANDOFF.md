@@ -20,6 +20,18 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/cranky-heisenberg-b18db0 -->
+### CHAT 511 — the look-back faults held; the shared-input delete warning and every question card's look AGREED and recorded; nothing built — written 22 Dec 26 — verify before use
+- **His answers, 22 Dec 26, word for word:** *"dark card with big buttons, rest as recommended. in the future make sure u reference what the app design is, even those not built but agreed upon and follow it."* Recorded: **D4346** (every small question card: dark, big buttons), **D4347** (the delete warning names everyone, a scheduler's too; every scheduler in the squadron told once a member has deleted one), **D4348** (how we work: find and follow the agreed design, unbuilt too, before drawing). Written by Opus, checked by Astra; design lesson 181.
+- **Drawing of record:** `raptor-port/docs/mock/2026-12-22-shared-delete/index.html` (his page: https://claude.ai/artifact/C6h2w7LGAUSfCs4xdKm4MD); the questions he answered are kept beside it in `questions.html`; `shoot.mjs` part "final" draws it again.
+- **This chat's miss, the reason for D4348:** he had already picked these cards' look on 5 Dec 26 (D3614), recorded only on the multi-squadron branches. **When those branches meet main:** D3614 is marked REPLACED BY D4346 after one fresh reader's check, their page line restated, their item for the dark card and [QCARD-BIG-BUTTONS] made one. Chats 507 and 512 told.
+- **The builds wait:** [QCARD-BIG-BUTTONS] for the multi-squadron batch; D4347 with the accounts job of [ASTRA-LOOK-BACK-FAULTS]. New small items: [SANS-EDGE-OVER-FOOT], [AGREED-DESIGN-SEARCH].
+- **The start check, 22 Dec 26:** 30 items not started on any branch: OIL 6, published record 10, accounts and shared inputs 5 ([ASTRA-LOOK-BACK-FAULTS]); 8 of [C389-MSQ-FAULTS] (R3-4, R3-6, R5-4, R6-1, R6-2, R6-5, R6-6, R6-7); the Quals change-history gap of [MSQ-FABLE-REVIEW]. The tests were not re-run. **All wait:** OIL and the published record for chats 507, 509 (now 512) and 510; accounts for 507, 512 and the Refresh card. The briefs in `D:/raptor-work/425/pending-chats-444-446.md` predate Model C: correct them first (Opus plans and builds, D4340, D4341), with new chat numbers. Start a chat only on his word. His three chats of the 13 Dec lines (OIL, Published-record, Accounts and sign-in) changed nothing; he archived them from his phone, this PC still listed them open.
+- **Pick up here:** ask for his "merge live" for these records (a design-guide lesson is among them, so not a notes-only merge; no app code). Then wait for his word on the held jobs.
+- **Reading open, not asked:** when a scheduler deletes a shared input, are the other schedulers told (D4347's row)?
+- **Clean up when the job closes:** `D:/raptor-work/511/app` is a worktree whose `raptor-port/node_modules` is a JUNCTION to this chat's folder: `cmd /c rmdir` the link first.
+- **Rulings:** D4346 to D4348; D4349 free · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 514 (check the live titles) · **Model:** Opus 5.6, high.
+<!-- /now -->
 <!-- now:claude/silly-driscoll-8366f4 -->
 ### CHAT 508 — MODEL C, the new model mix (D4340 to D4345): LIVE since 22 Dec 26, pull request 1023; nothing left to build — written 22 Dec 26 — verify before use
 - **Where it started:** Opus 5.6 and Sonnet 5.6 came out and he asked what the mix should be. His words, the table he approved and the readings: `raptor-port/docs/superpowers/plans/2026-12-22-model-c.md`. His "Merge live and inform all chats" is his yes to the table and his "merge live" for this change.
