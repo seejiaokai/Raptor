@@ -211,9 +211,9 @@ grouped into lines.
    the people of one list place, the written notes of a day. (**[v4: D4193]** a day's calendar notes and the people
    on one calendar note are no longer lists of either count.)
    As today for rows and people lists (**checked:** `canonicalUnits`, `reordered`, the `move` entries); **new for the
-   day's written notes**, which today compare by position (`dn:di.i` — **checked:** `canonical.ts` head comment "the
-   positional note family") and so read 2 for a swap: v3 pairs them by their own `rid` (**checked:** `schema.ts Day.notes`
-   — "each `{ rid?, t }` … rid minted at boot"). A list that only closes up behind someone who left adds nothing (as
+   day's written notes**, which today compare by position and so read 2 for a swap: they are matched by their words, as a wave's
+   lines are (§2.2a); a hidden id never moves the number. On the Ground Programme see §2.2b. A crew list that differs only by an
+   empty box counts 1, as its order **[step 1, chat 510]**. A list that only closes up behind someone who left adds nothing (as
    today).
 3. **On an item kept:**
    - **who** — each person or placeholder put in, taken out or moved counts 1. A move between two places of the same
@@ -236,6 +236,8 @@ grouped into lines.
    is no longer one aggregate: today's single `warn:<day>` entry is opened into **one unit per person whose printed
    marks differ, one for the brief setting, one per kept warning** (§4.3). The people units are in both counts
    (D4194); the brief and the kept warnings in "pending" only (D4208).
+5. **[step 1, chat 510]** The number is the same both ways wherever the stored comparison is; where that is one-sided (rows split
+   between sim kinds) the stored comparison wins.
 
 ### 2.2 Which box is "when" and which "what" — one table, `aspectOf(addr)`
 
@@ -273,17 +275,21 @@ of their own — and the compare holds each list as ONE value (`restore.ts dayKe
 whole list as JSON). So today two changed in-time lines are one entry of the stored diff. The stored diff stays that
 way (§7); only the grouping opens the two values and pairs their lines:
 
-1. Lines that read the same before and after are matched first, in order (longest common run).
-2. Between matched lines, what is left pairs one-for-one in order: an old line and a new line in the same gap are one
-   **changed line: 1**, showing old → new.
+1. Lines that read the same are matched first, in order: the longest run, and of several the one that leaves the fewest lines —
+   the app's own lineup for the traffic marks (D3279, D3283, D3336), so the count and the marks say the same of each line.
+2. Between the same two matched lines, what is left pairs one for one, the most alike first (D3283), in order where none is more
+   alike: an old line and a new line are one **changed line: 1**, showing old → new.
 3. What is left over is a line **added: 1** or **removed: 1**.
 4. The same lines in a different order and nothing else: the list's order, 1 (rule 2).
 5. **[step 1, D4309]** A new order BESIDE changed lines: the lines both lists have in common, duplicates included, are
-   compared first. If they stand in another order, the order counts 1 for that list, and what is left over pairs one for one
-   (the same position first, then in order): each line changed, added or removed counts 1 more. `[V,R,S]` → `[S,V,R2]` = 2.
-   If they stand in the same order, steps 1 to 3 hold and there is no order unit: `[A,B]` → `[B,C]` = 2.
-6. **[step 1's reads]** Where step 1 can match in several equally long ways, the way that leaves the fewest lines is taken, so
-   the number is the same both ways: `[08:10,08:20]` → `[08:20,08:20]` = 1.
+   compared first. If they stand in another order, the order counts 1 for that list, and what is left over pairs the same way
+   across the list: each line changed, added or removed counts 1 more. `[V,R,S]` → `[S,V,R2]` = 2. If they stand in the same
+   order, steps 1 to 3 hold and there is no order unit: `[A,B]` → `[B,C]` = 2. A shorter account is never a reason for an
+   order line: two lines deleted at the top and two typed at the foot are 4 **[step 1, chat 510]**.
+6. **[step 1, chat 510]** Where a line reads the same in the same place on both days, that copy is the one that stood. Only the
+   naming moves, never the number.
+7. **[step 1, chat 510]** The day's written notes follow the same steps: a changed note is its "what", a note added or removed
+   counts 1. What is left pairs a note with the same hidden id first; the id only chooses the wording.
 
 "Two in-times for two formations, each changed" is 2 by step 2. **[v5: D4210 P2]** Steps 3 and 4 are now his rule: a
 line added or removed counts once in both counts, and the same lines in another order, nothing else changed, count
@@ -307,22 +313,26 @@ back the unit of a man swapped out to a seat ELSEWHERE (the `back` units; its te
 `state/inputcount.test.ts`) must be kept in the general branch — a man dragged from a jet onto a meeting's only
 person is still two changes (the meeting's replacement, the jet's seat).
 
-### 2.2b Rules the step 1 reads settled (chat 504)
+### 2.2b Rules the step 1 reads settled (chat 504; rewritten from chat 510's redesign)
 
-- **Cells on a list.** Each line names the cell the person left and the cell he took. A departure from a list is named by its
-  cell in the EARLIER day and marked `was`, since the list may have closed up over it; a seat keeps its live address unless
-  its row is gone. Survivors match the same name in the same cell first.
-- **The same placeholder on several rows.** A move between two surviving rows comes first; among equal ones the choice is the
-  one leaving the fewest lines, then the rows' place on the day — never a hidden row id.
-- **Written notes.** Retyped in the same words, a note is the same note and counts nothing; an order unit is for a
-  different order of words.
-- **The Ground Programme in its own time order.** A row retimed past its neighbour is its times, 1: nobody reordered anything
-  (D4165). An order set by hand still counts 1.
+The whole design and its cases: `raptor-port/docs/superpowers/briefs/2026-12-22-draft-count-step1-matching-design-chosen.md`.
+- **Cells.** An arrival names its cell on the later day; a departure from a list, or from a cell the later day no longer has, its
+  cell on the earlier day, marked `was`; a seat still there its live address. No line names a cell that reads the same on both days.
+- **The same name on several rows.** A move between two rows that stay comes first, then a move with an added or removed row; then
+  the most replacements possible. Which of several equal copies is named is steady and free of hidden ids; nothing more is promised.
+- **Written notes.** Matched by their words; retyped in the same words, a note counts nothing.
+- **The Ground Programme.** Only rows drawn there on both days are compared. The order line stands unless every two rows that
+  changed places are explained by their start times: their times stand differently to each other on the two days, and neither day
+  is drawn against its own times. No start is last. The by-hand flag is not read: a row dragged and put back adds nothing (D109),
+  nor does a drag the new times also allow. Otherwise the times say it (D4165).
+- **An input's row** is one list of people, with or without a hidden id. They are drawn A to Z, so it has an order line only when
+  nobody left or came and the stored comparison holds nothing else for it.
 
 ### 2.3 What a unit carries
 
-`{ item, aspect: 'add'|'remove'|'order'|'who'|'when'|'what'|'line'|'oil'|'hide'|'print'|'brief'|'kept'|'withdrawn', boxes: [{addr, from, to}],
-jump, keys }` (**[v4]** `line` added — D4197; `print` added — D4194, §4.3; v3's `ver` and `sign` are gone — D4196,
+`{ item, aspect: 'add'|'remove'|'order'|'who'|'when'|'what'|'line'|'oil'|'hide'|'print'|'brief'|'kept'|'withdrawn', boxes: [{addr, from, to, was?}],
+jump, keys, kind? }` (**[step 1, chat 510]** `was` marks an address of the earlier day. Two boxes of one line may share an `addr`:
+tell them apart by `addr` and `was` together, and never paint or jump to a `was` box. A `who` line carries `kind: 'move'|'replace'|'in'|'out'`. **[v4]** `line` added — D4197; `print` added — D4194, §4.3; v3's `ver` and `sign` are gone — D4196,
 D4192; **[v5]** `print` is now one unit per person, and v4's one `warn` is replaced by `brief` (the day's brief
 setting) and `kept` (one kept warning) — D4205, both "pending" only by D4208; `withdrawn` is the standing
 withdrawal, "new" only — D4200, §4.2) — every changed box with its before and after, so a line shows every old and new time ("all the times
@@ -334,7 +344,9 @@ in sight"). `keys` are the row-id addresses, as `PendUnit.keys` today, which is 
 Flight slipped (brief, take-off, landing) 1 · start and end of a row 1 · a meeting's time and remark 2 · Pike replaces
 Ranger and the start moves 2, Blade staying or not · Pike added and start moved 2 · two seats filled in stages 2 ·
 swap inside one list 1 · swap between two seats 2 · **[step 1]** one person out of a front seat and another into a
-different jet's rear seat 2 (D4308) · an in-time line dragged to the top and another retimed 2 (D4309) · name and red box 1 · two written notes swapped 1 · wave renamed and
+different jet's rear seat 2 (D4308) · an in-time line dragged to the top and another retimed 2 (D4309) · name and red box 1 · two written notes swapped 1 ·
+their words exchanged by typing 1 · one of two equal notes removed and the other retyped 1 · two Ground rows level on both
+days swapped and both retimed 3 · wave renamed and
 made night 1 · new meeting for four 1 · plan switched in with six differing rows 6 · Sort all reordering three lists 3.
 
 **[v4]** Added by round 12: two formations' in-time lines changed in one wave 2 · two traffic lines changed 2 · a wave

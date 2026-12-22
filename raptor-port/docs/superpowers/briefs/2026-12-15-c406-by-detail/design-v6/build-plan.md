@@ -199,13 +199,13 @@ Write `aspectOf(addr)` (§2.2's table) and `unitsOf(base, now, di)` as pure func
 called by anything. `canonicalDiff` is not touched.
 
 Tests first (headless, on days made by hand), each asserting the number AND the boxes on the line:
-- §2.4's fourteen worked numbers, one test each, **and [v4] the round-12 numbers added under them** (in-time and
+- every worked number of §2.4's first list, one test each, **and [v4] the round-12 numbers added under them** (in-time and
   traffic lines, stores on four jets, an area and its time, a scheduler-only note, a note made public).
 - A coverage test: every address `restore.ts dayKeys` can produce maps to exactly one item and one aspect (fails when
   a new field is added without a row in the table).
-- Replacement pairing: one out + one in on one item = 1, seat and list; two out + one in = 2; with a move elsewhere
+- Replacement pairing: one out + one in on one place = 1, a seat or a list; on two places of one item = 2 (D4308); two out + one in = 2; with a move elsewhere
   paired first; a man swapped out to a seat elsewhere is still his own unit (`state/inputcount.test.ts`'s case).
-- Written notes paired by id: swap = 1 (order); one reworded = 1; one added = 1.
+- Written notes matched by their words: swap = 1 (order), by dragging or by typing; one reworded = 1; one added = 1.
 - **[v4: D4197] In-time and traffic lines (§2.2a):** two lines changed = 2, each showing old → new; one line changed
   = 1; a line inserted above two unchanged lines = 1, not 3; a line removed = 1; the same lines reordered = 1; a
   rename plus one in-time line = 2; rename plus night = 1; a whole wave added = 1 whatever its lines; the same for
@@ -249,9 +249,12 @@ a frozen function. Update `docs/engine-rules.md` "The pending count's unit" (bot
 with the switch off; each gets a twin for "on", its ruling named (the builder greps `D109`, `D113`, `D736`, `D178`
 in test titles).
 
-**[step 1's reads, chat 504] What step 2 must also carry:** today's fold of the Ground Programme's order into an input's own
-item; a who unit may want a `kind` (move, replacement, in, out); one pairing body for people with and without a row, or
-the two can disagree; the units of one list of lines share their history keys.
+**[step 1's reads, chat 504] What step 2 must also carry:** a who unit's `kind` (move, replacement, in, out — built in step 1); one
+pairing body for people with and without a row, or the two can disagree; the units of one list of lines share their history keys.
+**[chat 510's redesign, not run]** The pairing of people takes places, not days. An input's people are ONE place, under the input's
+id, on both days, row or no row, and its `g:` cells are never handed in as well, or a landed input's two people read as two moves
+(D114). An input with no row compares who is on it, not the order they joined. An order line of the Ground Programme that survives
+step 1's rule is never folded into an input's own item again (`groundOrderMovedOnlyBy`).
 
 ### Step 2b — the printed day, counted change by change (design §4.3, D4205, D4208) — review: yes
 
