@@ -1,0 +1,82 @@
+# CHOSEN TESTS — the unit test files a chat names, run here instead of holding his PC ([TESTS-SEND], 22 Dec 26; heavy checks
+# go to GitHub first, D3994). Started only by raptor-port/scripts/ci/tests-send.mjs, which pushes a snapshot of the chat's
+# work to a spare tests/… branch and deletes it afterwards; the push is the start. What to run is the form in that commit,
+# raptor-port/.tests-send.json, checked again here (scripts/ci/tests-form.mjs) and never written into a command.
+# It gates nothing: a pull request's own checks still run the whole set. The machine, the install and the split by measured
+# time are the unit legs' of deploy.yml — changed together with theirs.
+name: Chosen tests
+
+on:
+  push:
+    branches: ['tests/**']
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /raptor-port/scripts/ci/
+            /raptor-port/.tests-send.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: plan
+        working-directory: raptor-port
+        run: node scripts/ci/tests-form.mjs plan
+
+  tests:
+    needs: plan
+    name: tests ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/raptor-port/docs/img/
+            !/raptor-port/docs/handpass/
+            !/raptor-port/docs/mock/
+            !/raptor-port/scripts/handpass/
+            /raptor-port/scripts/handpass/walk-late.mjs
+            /raptor-port/scripts/handpass/lib.mjs
+            /raptor-port/scripts/handpass/trk-lib.mjs
+            /raptor-port/scripts/handpass/tf-walk-c-lib.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: raptor-port/package-lock.json
+      - name: Install
+        working-directory: raptor-port
+        run: npm ci
+      - name: Test
+        working-directory: raptor-port
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: node scripts/ci/tests-form.mjs run "$SHARD" results/tests.json
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tests-${{ strategy.job-index }}
+          path: raptor-port/results/tests.json
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 3
