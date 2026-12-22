@@ -71,6 +71,14 @@ Failing first: 14 of `ui/intimepress.test.tsx`'s 17 (`D:/raptor-work/534/red-pre
 
 ## The sizing (the order's §7.0)
 
+1. **Type:** A (a rule inside one shared calculation), C (a box that splits, controls pressed with the caret in it) and G (publish, Undo, a reload).
+2. **Only a walk finds:** real presses with the caret still in the box, real paste, WebKit's taps, and readers left on the old joined line. The tests cover each way of pasting, the readers' arithmetic and the published day's count.
+3. **The ledger:** the heights walk beside this one (28 scenarios) found faults no test had; presses held like a hand's found the five faults above in two minutes.
+4. **Chosen:** 18 scenarios, `docs/superpowers/briefs/2026-12-22-intime-glued-walk.md`, from both lists: walker 1 on his PC, ten, phone and desktop, signs off; walker 2 in Claude's cloud, eight, desktop and WebKit's phone. About 45 to 75 minutes each, side by side.
+5. **After:** its row in the ledger.
+
+**The lessons (D4057), checked once:** 1, 25, 32: X1, X2, X6, W3. 2, 20, 26: W2. 3, 27, 28, 30: W1, W4, W10. 4, 12, 17, 19, 23: W3, W10. 5, 15, 22, 23b, 24, 31: W10 (no bar or page height is touched). 6, 10, 14, 21: X4, W4, and the look on his iPhone. 8, 9: no approved drawing and no table changed; the pictures of W10. 16, 33: W8. Cannot apply: 7 and 13 (no scrolling or pinch), 11 (nothing depends on what fits), 18 (no print or download changed), 29 (nothing reads today's date).
+
 ## The walk's finds
 
 ## The code reads
