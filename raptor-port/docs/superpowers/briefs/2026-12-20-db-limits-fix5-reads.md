@@ -21,7 +21,7 @@ untouched and neither reader says the design is wrong.** So the first look's cod
 | 7 | W19's wording check is looser than the sentence the code knows | Fable | Repaired (order R5b), test only |
 
 **For part two, before any acting command is used:** point 5, and round 4's item — `command`'s closing check skips a guard that had
-already tripped, so an acting command can print DONE with no line about it.
+already tripped, so an acting command can print DONE with no line about it. **Added 23 Dec 26:** `limits-acting.mjs` reads 409 as duplicate and 412 as stale, though Microsoft lists duplicates under 412 too (`2026-12-23-db-limits-tries-without-app.md`).
 
 **The host's checks on ec9d8a82fd:** all 87 limits files, 1,800 passed, 0 failed, 0 skipped (W1–W19 in a real browser; W19 fails on
 077aeb1a4d with the old fault); harness 51/51; hosting 72/72, the Power Apps build check 2/2. Astra's 63 endings of a command:
