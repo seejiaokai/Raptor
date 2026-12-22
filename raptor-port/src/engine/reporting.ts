@@ -88,12 +88,14 @@ const ATTEMPTS=[new RegExp(LEAD+'(?:\\d{1,2}:\\d{2}|\\d{3,4})(?:\\s*[HL])?'+TAIL
 /* A TIME HALF TYPED (owner D4405, 23 Dec 26: "M2 with red note"): one or two figures and a colon with one figure or none
    after it ("10:0", "09:"), an H or L after it or not. In a line that says IN TIME and has no time the app can read it is a
    try at one: the line gets the note and never joins its neighbour's. IN TIME may stand straight against it on either side
-   (D4317, D4319), which inWord above does not take. */
-const HALF='\\d{1,2}:(?:\\d(?!\\d)|(?:\\s*[HL])?'+TAIL+')';
-const halfTyped=new RegExp(LEAD+HALF,'i');
+   (D4317, D4319), which inWord above does not take. A colon with nothing after it is as often a label ("WAVE 2: VL IN TIME"
+   over "0900", which VL then lost), so that one counts only where a time would stand: it opens the line, stands straight
+   after IN TIME, or ends the line. */
+const FIG='\\d{1,2}:\\d(?!\\d)', BARE='\\d{1,2}:(?:\\s*[HL])?';
+const halfTyped=new RegExp([LEAD+FIG,'^\\s*'+BARE+TAIL,'(?:^|[^A-Za-z0-9])IN[\\s-]*TIME\\s*'+BARE+TAIL,LEAD+BARE+'\\s*$'].join('|'),'i');
 const saysInTime=/(?:^|[^A-Za-z0-9]|\d:\d?\s*[HL]?)IN[\s-]*TIME(?![A-Za-z])/i;
 /* every clock and every try at one, taken out to see whether a line has words of its own: the h of "8h00" is none */
-const TRIED=[CLOCK,...ATTEMPTS.map(re=>new RegExp(re.source,'gi')),new RegExp(LEAD+HALF+'(?:\\s*[HL](?![A-Za-z0-9]))?','gi')];
+const TRIED=[CLOCK,...ATTEMPTS.map(re=>new RegExp(re.source,'gi')),new RegExp(LEAD+'(?:'+FIG+'|'+BARE+TAIL+')(?:\\s*[HL](?![A-Za-z0-9]))?','gi')];
 const immediateWord=bounded('RALLY[ \\t]+AFTER[ \\t]+IN(?:[ \\t-]+TIME|TIME)?');
 export function parseReportingLines(w:any):ReportingLine[]{
   const css=[...new Set<string>((w.formations||[]).map((f:any)=>String(f.cs??'').trim()).filter(Boolean))];

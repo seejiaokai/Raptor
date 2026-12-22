@@ -313,6 +313,22 @@ describe('which line joins which (D4318)', () => {
       expect(reportingLinesTyped(['VL IN TIME 0900', line], w)).toEqual(['VL IN TIME 0900', line])
       expect(told(line)).toHaveLength(1)
     })
+    /* a figure and a colon with nothing after it is a label too ("WAVE 2:"): a try only where a time would stand */
+    it.each(['09: RU IN TIME', 'RU IN TIME 09:', 'RU IN TIME 09: + WX', 'RU IN TIME09: WX', ' 9: RU IN TIME', '09:H RU IN TIME', 'IN TIME RU 09:', 'IN TIME RU 9:L '])('%s: the bare colon opens the line, stands straight after IN TIME or ends the line, so it is a try', line => {
+      expect(reportingLinesTyped(['VL IN TIME 0900', line], w)).toEqual(['VL IN TIME 0900', line])
+      expect(told(line)).toHaveLength(1)
+    })
+    it.each(['WAVE 2: RU IN TIME', 'NIGHT 2: IN TIME RU', 'WAVE 2: IN TIME RU + WX', 'RU IN TIME WAVE 2: WX'])('%s: a label, not a time', line => {
+      expect(told(line), 'alone: no note').toEqual([])
+      expect(reportingLinesTyped([line, '0900'], w), 'over a time: one line').toEqual([line + ' 0900'])
+      expect(intimeTime(line + ' 0900')).toBe(540)
+      expect(reportingLinesTyped(['0900', line], w), 'under one').toEqual(['0900 ' + line])
+      expect(reportingLinesTyped(['VL IN TIME 0900', line], w), 'under VL\'s line it is words, as before').toEqual(['VL IN TIME 0900 ' + line])
+      expect(reportingLinesTyped([line, 'VL IN TIME 0900'], w)).toEqual([line + ' VL IN TIME 0900'])
+    })
+    it('a label with a figure after its colon stays a try, anywhere', () => {
+      for (const s of ['WAVE 2:1 RU IN TIME', 'RU IN TIME WX 9:3 NOTAMS']) expect(reportingLinesTyped(['VL IN TIME 0900', s], w), s).toEqual(['VL IN TIME 0900', s])
+    })
     it('against another word it is a try too, as 09:00VL is', () => {
       expect(reportingLinesTyped(['VL IN TIME 0900', '10:0RU IN TIME'], w)).toEqual(['VL IN TIME 0900', '10:0RU IN TIME'])
       expect(told('10:0RU IN TIME')).toEqual([NOTE('VL', 1), NOTE('RU', 1)])
