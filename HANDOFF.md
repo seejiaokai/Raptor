@@ -27,7 +27,7 @@ the later merge keeps both (D78).
 - **Clean up:** the test branches `claude/cloud-walk-test-2026-12-22`, `claude/cloud-walk-kit-2026-12-22`, `claude/awesome-dirac-0r0yqh`, `claude/stoic-curie-t9tpd3`, all pictures already on D (`D:/raptor-work/cloud-walks-2/`); he was told he may close the cloud walkers.
 - **Traps:** a cloud task's run is read with `RemoteTrigger` `get_run_log`, not `list_events`; `kill -9` on a walk's script leaves its place booked.
 - **Opening line:** "This chat takes the heavy checks from the cloud walks chat. Say where you are: git branch --show-current, git status, level with origin/main or not. Read the CLOUD WALKS block in HANDOFF.md and [CLOUD-WALKS-2] in OUTSTANDING.md, then start with 'Next', step 1."
-- **Rulings:** D4365, D4367, D4368 (How we work), D4366 (a one-off, spent) · **Walk:** none, no app change · **Not checked:** what a cloud walk costs, and the wave swipe on his iPhone · **Reads owed:** the how-to's two guide reads · **Remind him** about 4 Jan 27 that the doubled usage ends (D4365) · **Model:** Opus 5.6.
+- **Rulings:** D4365, D4367, D4368 (How we work), D4366 (a one-off, spent) · **Walk:** none, no app change · **Not checked:** what a cloud walk costs · **Reads owed:** the how-to's two guide reads · **Remind him** about 4 Jan 27 that the doubled usage ends (D4365) · **Model:** Opus 5.6.
 <!-- /now -->
 <!-- now:claude/lucid-cerf-c07e1c -->
 ### CHAT 520 — Astra no longer reads rules (D4349); a records change, waiting for his "merge live" — written 22 Dec 26 — verify before use
