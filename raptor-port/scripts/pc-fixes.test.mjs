@@ -2707,6 +2707,57 @@ test('P2 B7 a build with an unconfirmable delayed grant runs uncounted', async t
   hold.finish()
 })
 
+// [COUNT-ANY-PLAYWRIGHT], 23 Dec 26: the preload counted only the Playwright of its own folder, so a script of another
+// checkout that borrowed it (an older branch has no counter of its own) opened its browsers uncounted.
+for (const [how, body, more = '', flags = []] of [
+  ['imported', `const {chromium}=await import(HREF)`],
+  ['required', `const {chromium}=createRequire(import.meta.url)(FILE)`],
+  ['imported behind a resolve hook', `registerHooks({resolve:(s,c,next)=>next(s==='theirs'?HREF:s,c)});const {chromium}=await import('theirs')`],
+  ['imported beside a load hook', `registerHooks({load:(u,c,next)=>next(u,c)});const {chromium}=await import(HREF)`],
+  ['required beside a load hook', `registerHooks({load:(u,c,next)=>next(u,c)});const {chromium}=createRequire(import.meta.url)(FILE)`],
+  ['required under another name', `registerHooks({resolve:(s,c,next)=>next(s==='theirs'?FILE:s,c)});const {chromium}=createRequire(import.meta.url)('theirs')`],
+  ['through a helper that passes the launch on', `const {chromium}=createRequire(import.meta.url)('./playwright-helper.cjs')`],
+  ['beside an engine that cannot be wrapped', `const {firefox:chromium}=await import(HREF)`, 'exports.firefox=exports.chromium;exports.chromium=Object.freeze({launch:async()=>{}})'],
+  ['by node --test', `const {chromium}=await import(HREF)`, '', ['--test']],
+]) test("a browser of another folder's Playwright is counted once: " + how, async t => {
+  const { pc, dir } = fixture(t)
+  const theirs = join(dir, 'elsewhere', 'node_modules', 'playwright-core')
+  fs.mkdirSync(theirs, { recursive: true })
+  fs.writeFileSync(join(theirs, 'package.json'), '{"name":"playwright-core","main":"index.js"}')
+  fs.writeFileSync(join(theirs, 'index.js'), `const {EventEmitter}=require('node:events')
+exports.chromium={launch:async()=>{const b=new EventEmitter();b.close=async()=>{b.emit('disconnected')};return b}}
+${more}`)
+  fs.writeFileSync(join(dir, 'elsewhere', 'playwright-helper.cjs'), `const {chromium}=require('playwright-core')
+exports.chromium={launch:(...a)=>chromium['launch'](...a)}`)
+  const script = join(dir, 'elsewhere', 'their.test.mjs')
+  fs.writeFileSync(script, `import {createRequire,registerHooks} from 'node:module'
+import {readFileSync} from 'node:fs'
+const FILE=${JSON.stringify(join(theirs, 'index.js'))},HREF=${JSON.stringify(new URL('file:///' + join(theirs, 'index.js').replaceAll('\\', '/')).href)}
+${body}
+const held=()=>JSON.parse(readFileSync(process.env.RAPTOR_PC_RECORD+'/places.json','utf8')).tickets.filter(t=>t.type!=='light').reduce((n,t)=>n+t.places,0)
+const b=await chromium['launch']();console.log('HELD '+held());await b.close()`)
+  const r = cp.spawnSync(process.execPath, ['--import', preload, ...flags, script], { cwd: join(dir, 'elsewhere'), encoding: 'utf8', timeout: 30000, windowsHide: true,
+    env: { ...process.env, CI: undefined, NODE_OPTIONS: '', NODE_TEST_CONTEXT: undefined } })
+  assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /HELD 1/, r.stderr)
+  assert.equal(pc.snapshot().free, 12)
+})
+
+test('the browser count leaves every other module alone: no property of it is read, nothing is printed', t => {
+  const { dir } = fixture(t)
+  fs.writeFileSync(join(dir, 'a.cjs'), `exports.one=1;require('./b.cjs');require('./getter.cjs');require('./inner.cjs');require('./proxy.cjs');require('playwright-core/node_modules/other')`)
+  fs.writeFileSync(join(dir, 'proxy.cjs'), `const seen=(t,k)=>{if(k==='chromium')console.error('READ')}
+module.exports=new Proxy({},{get:seen,has:seen,getOwnPropertyDescriptor:seen})`)
+  const nested = join(dir, 'node_modules', 'playwright-core', 'node_modules', 'other')
+  fs.mkdirSync(nested, { recursive: true })
+  fs.writeFileSync(join(nested, 'index.js'), `exports.chromium={get launch(){console.error('READ');return ()=>{}}}`)
+  fs.writeFileSync(join(dir, 'inner.cjs'), `exports.chromium={get launch(){console.error('READ');return ()=>{}}}`)
+  fs.writeFileSync(join(dir, 'b.cjs'), `require('./a.cjs')`)
+  fs.writeFileSync(join(dir, 'getter.cjs'), `Object.defineProperty(exports,'chromium',{enumerable:true,get(){console.error('READ');return {}}})`)
+  const r = cp.spawnSync(process.execPath, ['--import', preload, join(dir, 'a.cjs')], { cwd: dir, encoding: 'utf8', timeout: 30000, windowsHide: true,
+    env: { ...process.env, CI: undefined, NODE_OPTIONS: '', NODE_TEST_CONTEXT: undefined } })
+  assert.equal(r.status, 0, r.stderr); assert.doesNotMatch(r.stderr, /circular|READ/)
+})
+
 // Ownership plan (D4030), piece 3: one way to end a walk. Places return only on a
 // confirmed shutdown: a natural end or `await finishWalk(code)`; a process.exit once
 // every browser is closed (a synchronous, bounded release); or a crash, through the
