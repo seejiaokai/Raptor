@@ -6,6 +6,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdir
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { requiredCheck } from './ci/checks-passed.mjs'
 
 const root = mkdtempSync(join(tmpdir(), 'docs-history-'))
 const seed = join(root, 'seed'), origin = join(root, 'origin.git')
@@ -165,33 +166,15 @@ test('workflow traces the strict gate and proves the same trace after success or
   ])
 })
 
-/* GitHub lets nothing into main until a check called "docs-guard" passes (D4270). A skipped check counts as passed and
-   one that never starts keeps every pull request waiting, so what the check rests on is held here, each part with why. */
-function requiredCheck(text) {
-  const lines = text.split(/\r?\n/).filter(line => line.trim() && !line.trimStart().startsWith('#'))
-  const jobs = lines.includes('jobs:') ? block(lines, 'jobs:') : []
-  if (!jobs.includes('  docs-guard:')) return ['no job is called docs-guard: every pull request would wait for a check that never comes']
-  const keys = block(jobs, '  docs-guard:').flatMap(line => /^ {4}["']?([\w-]+)["']?\s*:/.exec(line)?.[1] ?? [])
-  const whys = {
-    name: 'the job has a name of its own: GitHub would report that name, not docs-guard',
-    strategy: 'the job has a matrix: GitHub would add each part of it to the name',
-    if: 'the job has an if: a skipped job counts as passed',
-    needs: 'the job needs another: when that one fails this one is skipped, and counts as passed',
-    'continue-on-error': 'the job passes even when one of its steps fails',
-  }
-  const wrong = Object.keys(whys).filter(key => keys.includes(key)).map(key => whys[key])
-  /* Every pull request into main, with no paths filter: a code-only one can delete a ruling's home, and a check that never
-     starts leaves it waiting. Every push to main, so what landed is checked. By hand, for a commit already on main. */
-  const on = ['  pull_request:', '    branches: [main]', '  push:', '    branches: [main]', '  workflow_dispatch:']
-  if (!lines.includes('on:') || block(lines, 'on:').join('\n') !== on.join('\n')) wrong.push('the on: list has changed')
-  return wrong
-}
-
+/* What the required check rests on is judged in checks-passed.mjs, by the first job of "checks passed": this file runs
+   inside docs-guard, so a change that skips the job skips it too. Here the judge itself is tried on altered copies. */
 test('the required check keeps its name, is never skipped and starts on every pull request (D4270)', () => {
   assert.deepEqual(requiredCheck(workflow), [])
   const text = workflow.replaceAll('\r\n', '\n')
   const inJob = line => ['  docs-guard:\n', '  docs-guard:\n    ' + line + '\n']
   const pull = '  pull_request:\n    branches: [main]\n'
+  const gateStep = '      - name: Inventory and ceilings against the base\n'
+  const selfStep = '      - name: Self-test — the gate still catches a destroyed record\n'
   for (const [from, to, reason] of [
     ['  docs-guard:\n', '  document-guard:\n', /no job is called docs-guard/],
     [...inJob('name: Docs guard'), /a name of its own/],
@@ -205,6 +188,22 @@ test('the required check keeps its name, is never skipped and starts on every pu
     [pull, pull + '    types: [opened]\n', /on: list/],
     ['  push:\n    branches: [main]\n', '', /on: list/],
     ['  workflow_dispatch:\n', '', /on: list/],
+    // A key written with an escape means if: too. Whatever is not on the list of what may stand is refused.
+    [...inJob('"i\\u0066": false'), /not known to be safe/],
+    [...inJob('<<: *skipped'), /not known to be safe/],
+    [...inJob('environment: production'), /not known to be safe/],
+    [...inJob('concurrency: one'), /not known to be safe/],
+    ['    runs-on: ubuntu-latest\n', '    runs-on: self-hosted\n', /another machine/],
+    ['  group: docs-guard-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}\n', '  group: docs-guard\n', /concurrency group/],
+    ['  docs-guard:\n', '  docs-guard: # the check\n', /no job is called docs-guard/],
+    ['jobs:\n', 'jobs:\n  other:\n    name: docs-guard\n    runs-on: ubuntu-latest\n', /a second job/],
+    ['jobs:\n', 'env:\n  X: 1\njobs:\n', /not known to be safe.*: env:/],
+    ['on:\n', '"on":\n', /on: list/],
+    [gateStep, gateStep + '        if: false\n', /Inventory and ceilings against the base" has if: false/],
+    [gateStep, gateStep + '        "i\\u0066": false\n', /Inventory and ceilings against the base" has "i/],
+    [gateStep, gateStep + '        continue-on-error: true\n', /has continue-on-error: true/],
+    [selfStep, selfStep + '        if: false\n', /destroyed record" has if: false/],
+    ['          node raptor-port/scripts/docsize.mjs\n', '          echo skipped\n', /no step runs the document check/],
   ]) {
     const changed = text.replace(from, () => to)
     assert.notEqual(changed, text, from)
@@ -323,7 +322,7 @@ test('self-test parts refuse an empty share', () => red(mini(['--parts', '6']), 
 test('a part that hangs is ended with all it started, its lines so far printed, and named', async () => {
   const r = mini([...parts, '--limit', '10'], 'hang')
   red(r, /^PASS  reads: case 1$/m)
-  assert.match(r.out, /^Part 1: not finished after 10 seconds.* in the case after its last line: PASS  reads: case 1$/m)
+  assert.match(r.out, /^Part 1: not finished after 10 seconds, so it was asked to end, with all it had started\. It was in the case after its last line: PASS  reads: case 1$/m)
   assert.match(r.out, /^Part 2: not finished after 10 seconds.*It had printed nothing\.$/m)
   assert.match(r.out, /^PASS  reads: case 3$/m)
   assert.match(r.out, /^PASS  reads: case 4$/m)
@@ -336,14 +335,15 @@ test('a part that hangs is ended with all it started, its lines so far printed, 
   }
 })
 
-test('a limit that is not whole seconds is refused', () => {
-  for (const args of [['--limit'], ['--limit', '0'], ['--limit', 'x'], ['--slow', '3'], ['3']])
+// 2,147,484 seconds is past what the timer holds: it would go off at once and end a healthy run.
+test('a limit that is not whole seconds, or is longer than the timer can hold, is refused', () => {
+  for (const args of [['--limit'], ['--limit', '0'], ['--limit', 'x'], ['--limit', '2147484'], ['--slow', '3'], ['3']])
     red(mini([...parts, ...args]), /Use --parts followed by/)
 })
 
 /* The ruling-merge cases that run the ruling mover to set themselves up. Each is the real case, run alone, with one
    set-up run going wrong: it does its work and still fails, or it says it succeeded and did nothing. After a run that did
-   nothing, seven find nothing to commit (or no file to read) and stop. The other two passed as if it had run. */
+   nothing, seven find nothing to commit (or no file to read) and stop. The rest passed as if it had run. */
 const setUps = [
   ['a ruling moved to different areas on the two sides stops', 2],
   ['an old row this side moved and the other side marked keeps BOTH changes', 2],
@@ -352,8 +352,10 @@ const setUps = [
   ['retired here, its short line rewritten there: the retirement stands, no false stop', 1],
   ['a refused heading mid-merge names --short-text, and writes nothing', 1],
   ['a merge whose result still owes hand work keeps it WRITTEN and names the work (the first real trial, 28 Sep 26)', 1],
+  ['a D-number filed on both sides with different text stops', 2],
+  ['the same ruling filed on both sides (a cherry-pick) stays one ruling', 2],
 ].flatMap(([name, runs]) => Array.from({ length: runs }, (_, i) => ({ name, nth: i + 1 })))
-const passedAnyway = setUps.filter(c => c.nth === 1 && /^(an old row this side moved|retired here)/.test(c.name))
+const passedAnyway = setUps.filter(c => /^(an old row this side moved|retired here|a D-number filed|the same ruling filed)/.test(c.name) && !(c.name.startsWith('an old row') && c.nth === 2))
 function planted(chosen, outcome) {
   let source = readFileSync(new URL('./docsize-selftest.mjs', import.meta.url), 'utf8')
   source = source.slice(0, source.lastIndexOf('\nif (worker) {'))
@@ -388,12 +390,12 @@ function planted(chosen, outcome) {
 }
 
 test('each merge case whose set-up run failed stops there, before its result is committed', () => {
-  assert.equal(setUps.length, 9)
+  assert.equal(setUps.length, 13)
   assert.deepEqual(planted(setUps, '{ ...real(...a), status: 1 }').filter(c => !/^STOPPED the set-up run .* failed/.test(c.said)), [])
 })
 
 test('a merge case that would pass without its set-up run says when that run did nothing', () => {
-  assert.equal(passedAnyway.length, 2)
+  assert.equal(passedAnyway.length, 6)
   assert.deepEqual(planted(passedAnyway, 'nothing').filter(c => !/^STOPPED the set-up run --rulings did nothing/.test(c.said)), [])
 })
 

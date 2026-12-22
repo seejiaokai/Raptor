@@ -103,7 +103,7 @@ async function runParts(parts, limit) {
     const problem = why => errors.push(`Part ${part}: ${why}`)
     if (late) {
       const last = out.trimEnd().split('\n').pop()
-      problem(`not finished after ${limit} seconds, so it was ended with all it had started. `
+      problem(`not finished after ${limit} seconds, so it was asked to end, with all it had started. `
         + (last ? `It was in the case after its last line: ${last}` : 'It had printed nothing.'))
       continue
     }
@@ -143,9 +143,11 @@ async function runParts(parts, limit) {
 
 const [option, number, size, seconds = PART_LIMIT] = process.argv.slice(2)
 if (option === '--parts') {
+  // Past this many seconds the timer itself fails: it goes off at once.
+  const LONGEST = 2147483
   const whole = value => /^[1-9]\d*$/.test(value) && Number.isSafeInteger(+value)
   const words = process.argv.length - 2
-  if (!whole(number) || !whole(seconds) || !(words === 2 || (words === 4 && size === '--limit')))
+  if (!whole(number) || !whole(seconds) || +seconds > LONGEST || !(words === 2 || (words === 4 && size === '--limit')))
     throw new Error('Use --parts followed by a positive whole number, and nothing else but --limit and its seconds.')
   await runParts(+number, +seconds)
 }
@@ -1004,17 +1006,17 @@ function gitRulings(name, expectOk, build, check) {
     if (!ok) console.log((r.stdout + r.stderr).split('\n').map(l => '      ' + l).join('\n'))
   } finally { rmSync(ctx.dir, { recursive: true, force: true }) }
 }
-function fileD9(c, run, meaning) {
-  c.edit(AREA, t => topOf(t, newFull('D9', meaning)))
-  const r = run('--rulings')
-  if (r.status !== 0) throw new Error('D9 conversion failed: ' + r.stdout + r.stderr)
-}
 /* A run that sets a case up must be seen to succeed before its result is committed, or the case tests something else.
    Where the case would pass without it, `did` shows from the files that it did its work. */
 function setUp(run, args, did = () => true) {
   const r = run(...args)
   if (r.status !== 0) throw new Error(`the set-up run ${args.join(' ')} failed: ` + r.stdout + r.stderr)
   if (!did()) throw new Error(`the set-up run ${args.join(' ')} did nothing`)
+}
+function fileD9(c, run, meaning) {
+  const row = newFull('D9', meaning)
+  c.edit(AREA, t => topOf(t, row))
+  setUp(run, ['--rulings'], () => has(c, FULL, row) && has(c, AREA, '| D9 | 22 Sep 26 |') && !has(c, AREA, row))
 }
 const mergeIn = (g, into, from) => { g('checkout', '-q', into); try { g('merge', '-q', '--no-commit', '--no-ff', from) } catch { /* stops on conflicts */ } }
 gitRulings('no merge in progress is refused', false, (c, g, run) => run('--rulings', '--merge'), (c, r) => /no MERGE_HEAD/.test(r.stderr) ? '' : 'wrong reason')
