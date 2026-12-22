@@ -7,15 +7,17 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 import { PEOPLE } from '../../engine/people'
 import { ACCT, on, pastMidnight, PID, signInAs, useMsqWorld } from '../../test-support/msq-world'
+import { setConflictChecker } from '../../command'
 import { updateAccount } from '../../state/accounts'
 import { notify } from '../../state/store'
-import { getState, openDates } from '../state/store'
+import type { RequestRec } from '../engine'
+import { getState, openDates, recordsAt, setCell } from '../state/store'
 import { postOut, undoPostOut } from '../sync'
 import { Matrix } from './Matrix'
 
 useMsqWorld()
 const pointed = document.elementFromPoint
-afterEach(() => { cleanup(); document.elementFromPoint = pointed })
+afterEach(() => { cleanup(); document.elementFromPoint = pointed; setConflictChecker(null) })
 
 const THU = '2026-07-16', FRI = '2026-07-17'
 const el = (id: string) => screen.getByTestId('sel-' + id)
@@ -25,7 +27,7 @@ const archived = (pid: string) => !!PEOPLE[pid]!.archived
 const ranOn = (pid: string) => getState().postOuts[pid]?.poDone
 
 /* Wed 15 Jul, 23:54: he is posted out from Thu 16; his 16 and 17 Jul are dragged and Post out opened on that very posting */
-function evening(pid: string) {
+function evening(pid: string, remark = '') {
   expect(openDates('2026-07-01', '2026-07-31')).toBe('set')
   on(15, 23, 54)
   expect(postOut(pid, THU, 'overseas')).toBe(true)
@@ -38,6 +40,7 @@ function evening(pid: string) {
   act(() => { window.dispatchEvent(new PointerEvent('pointermove', { ...at, clientX: 40 })) })
   act(() => { window.dispatchEvent(new PointerEvent('pointerup', { ...at, clientX: 40 })) })
   fireEvent.click(to)   // the click a browser sends as the drag ends, which the grid eats
+  if (remark) fireEvent.change(el('remarks'), { target: { value: remark } })
   click('more')
   click('postout')
   expect(lit(), 'the evening before: exactly what is saved, and not due').toBe(false)
@@ -54,6 +57,29 @@ it('D4278 the wake runs the posting itself, so the button rests dimmed with noth
   act(() => { expect(undoPostOut(PID.ranger)).toBe(true) })
   expect(archived(PID.ranger)).toBe(false)
   expect(lit(), 'the open form follows the record').toBe(true)
+})
+
+/* the morning's run refused (the commit layer's test switch), so the app gives the posting up until it is next opened */
+it('D4278 a posting the app has given up: lit; refused, the window stays with its reason and his words; the cause gone, a press runs it', () => {
+  signInAs('saber')
+  for (const d of [THU, FRI]) expect(setCell(PID.ranger, d, 'LL')).toBe(true)
+  const words = () => [THU, FRI].map(d => recordsAt(PID.ranger, d).find((r): r is RequestRec => r.kind === 'request')?.remarks ?? '')
+  evening(PID.ranger, 'Handover done')
+  setConflictChecker(ch => (ch.some(c => c.collection === 'people' && String(c.id) === PID.ranger) ? 'refused for the test' : null))
+  act(() => { pastMidnight() })
+  expect([ranOn(PID.ranger), archived(PID.ranger)]).toEqual([undefined, false])
+  expect(lit(), 'due and not run').toBe(true)
+
+  click('po-confirm')
+  expect(el('blocked').textContent).toMatch(/^Blocked: the entries for 16–17 Jul changed\. Nothing was saved/)
+  expect([ranOn(PID.ranger), archived(PID.ranger), words()]).toEqual([undefined, false, ['', '']])
+  expect(lit(), 'still to be pressed').toBe(true)
+
+  setConflictChecker(null)
+  click('po-confirm')
+  expect([ranOn(PID.ranger), archived(PID.ranger)]).toEqual([THU, true])
+  expect(words(), 'what he typed was kept in the window, and goes with the press that ran').toEqual(['Handover done', 'Handover done'])
+  expect(screen.queryByTestId('select-sheet')).toBeNull()
 })
 
 it('D4278 a posting held for the last admin stays dimmed after midnight, its reason on the form', () => {

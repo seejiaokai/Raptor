@@ -22,10 +22,10 @@ import { ownershipViolation } from '../state/perms'
 import { NOTICES, noticeWords, type Notice } from '../state/notices'
 import { ADMINOPEN, clearAdminOpen } from '../state/view'
 import { openNotice } from '../ui/topstate'
-import { initStore as lwInitStore, lwHistInit, setPeople } from './state/store'
+import { getState, initStore as lwInitStore, lwHistInit, setPeople } from './state/store'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
-import { postOut, runPoOutcomes, wireLeaveWarSync, postingHeldNote } from './sync'
+import { postOut, postingWouldRun, runPoOutcomes, undoPostOut, wireLeaveWarSync, postingHeldNote } from './sync'
 
 const mem: Record<string, string> = {}
 let PEOPLE0 = ''
@@ -132,6 +132,68 @@ describe('a posting that could not run rings his squadron’s admins once (his D
     boot(); signInAs('ad', 'a'); runPoOutcomes()
     boot(); signInAs('ad', 'a'); runPoOutcomes()
     expect(failLines().length, 'two loads later, no more').toBe(n)
+  })
+})
+
+/* A PRESS OF POST OUT OVER A POSTING THE APP HAS GIVEN UP (D4278: "If it's due but hasn't run, keep the button lit so
+   pressing runs it"). The press answered yes and ran nothing, and so did Undo post out and the same Post out again: the
+   posting stayed marked as given up until the app was next opened. */
+describe('D4278 Post out pressed over a posting the app has given up', () => {
+  const look = () => ({ sans: !!P('bane').san, ran: getState().postOuts.bane?.poDone ?? null, lit: postingWouldRun('bane'), amber: postingHeldNote('bane') === ROW, bell: JSON.stringify(NOTICES) })
+  const press = () => { let why: { reason: string } | null = null; const went = postOut('bane', PO, 'sans', x => { why = x }); return { went, why } }
+  /* given up, and what stands then: due, not run, the button lit, his amber line, one bell line an admin */
+  const givenUp = () => {
+    expect(postOut('bane', PO, 'sans')).toBe(true)
+    refuseFor('bane'); reach(); runPoOutcomes()
+    const was = look()
+    expect(was).toMatchObject({ sans: false, ran: null, lit: true, amber: true })
+    expect(failLines().length).toBe(2)
+    return was
+  }
+  const done = { sans: true, ran: PO, lit: false, amber: false }
+
+  it('the cause gone: one press runs it, in the presser’s own command, and a second press runs nothing more', () => {
+    givenUp(); setConflictChecker(null)
+    const from = commandStream().length
+    expect(press()).toEqual({ went: true, why: null })
+    expect(look()).toMatchObject(done)
+    expect(commandStream().slice(from).map(e => e.type)).toEqual(['lw.postout'])
+    const after = look()
+    expect(press()).toEqual({ went: true, why: null })
+    expect(look(), 'nobody told twice').toEqual(after)
+  })
+  it('the cause still there: refused with its reason, twice, and nothing has moved, the bell and his amber line included', () => {
+    const was = givenUp()
+    const from = commandStream().length
+    for (const n of [1, 2]) {
+      expect(press(), `press ${n}`).toMatchObject({ went: false, why: { reason: 'conflict' } })
+      expect(look(), `press ${n}`).toEqual(was)
+    }
+    /* still given up: the passes after it try nothing on their own */
+    raptorNotify(); runPoOutcomes()
+    expect(look()).toEqual(was)
+    expect(commandStream().slice(from)).toEqual([])
+    setConflictChecker(null)
+    runPoOutcomes()
+    expect(look(), 'the app itself waits for its next opening').toEqual(was)
+    expect(press().went).toBe(true)
+    expect(look()).toMatchObject(done)
+  })
+  it('Undo post out, then the same Post out: it runs', () => {
+    givenUp(); setConflictChecker(null)
+    expect(undoPostOut('bane')).toBe(true)
+    expect(press()).toEqual({ went: true, why: null })
+    expect(look()).toMatchObject(done)
+  })
+  it('another man’s given-up posting is left as it was', () => {
+    expect(postOut('casper', PO, 'sans')).toBe(true)
+    expect(postOut('bane', PO, 'sans')).toBe(true)
+    setConflictChecker(ch => ch.some(c => c.collection === 'people' && ['bane', 'casper'].includes(String(c.id))) ? 'refused for the test' : null)
+    reach(); runPoOutcomes()
+    expect([postingHeldNote('bane'), postingHeldNote('casper')]).toEqual([ROW, ROW])
+    setConflictChecker(null)
+    expect(press().went).toBe(true)
+    expect([P('bane').san, !!P('casper').san, postingHeldNote('casper')]).toEqual([true, false, ROW])
   })
 })
 

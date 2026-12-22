@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PEOPLE } from '../engine/people'
 import { ACCOUNTS_LIST, updateAccount } from '../state/accounts'
 import { worldUnit, setCell, inOneWarCommand } from './state/store'
-import { postOut, runPoOutcomes, postingHeldNote, runForeignPostings } from './sync'
+import { postOut, postingWouldRun, runPoOutcomes, postingHeldNote, runForeignPostings } from './sync'
 import { unitsLoad, setGrant, setHome } from '../state/units'
 import { useMsqWorld, signInAs as msqSignIn, worlds } from '../test-support/msq-world'
 import { onCommit, setConflictChecker } from '../command'
@@ -205,6 +205,34 @@ describe('§7 item 7 — another squadron’s posting that could not run', () =>
       signInAs('ad', 'a'); runForeignPostings(); runForeignPostings()
       signInAs('ad9', 'a9'); runPoOutcomes()
       expect(fail('kes9').length, 'still once').toBe(1)
+    } finally {
+      setConflictChecker(null)
+    }
+  })
+  /* D4278's dead press, looked for here: what is given up with 142 loaded is marked apart, and Post out writes only the war
+     loaded. So 142's page cannot press it, and on 149's own page the mark stops nothing */
+  it('given up with 142 loaded: Post out there takes nothing; on 149’s own page it is tried again, and a press runs it', () => {
+    const stop = () => setConflictChecker(ch => ch.some(c => c.collection === 'people' && String(c.id) === 'osp9') ? 'refused for the test' : null)
+    const ran = () => !!(PEOPLE as any).osp9.archived
+    post149('osp9', 'overseas')
+    stop()
+    try {
+      day16()
+      signInAs('ad', 'a')
+      runForeignPostings()
+      expect(postingHeldNote('osp9') ?? '', 'given up').toMatch(/^This posting could not run\./)
+      expect(postOut('osp9', '2026-07-16', 'overseas'), 'he is not on 142’s war').toBe(false)
+      expect(ran()).toBe(false)
+      signInAs('ad9', 'a9')
+      expect(worldUnit()).toBe('u149')
+      runPoOutcomes()
+      expect(ran(), 'tried on his own page, refused again').toBe(false)
+      expect(postingWouldRun('osp9'), 'so the button is lit').toBe(true)
+      expect(postOut('osp9', '2026-07-16', 'overseas'), 'the cause still there').toBe(false)
+      setConflictChecker(null)
+      expect(postOut('osp9', '2026-07-16', 'overseas')).toBe(true)
+      expect(ran()).toBe(true)
+      expect(postingHeldNote('osp9')).toBeNull()
     } finally {
       setConflictChecker(null)
     }
