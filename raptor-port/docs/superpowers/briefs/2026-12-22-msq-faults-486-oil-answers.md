@@ -13,9 +13,18 @@ written together when the round ends, by Opus, a fresh Opus checking them (D4349
 - **His words:** *"1A with 1 button"*
 - **To build:** the window's "Answer…" (`card/pics/a-p-A1-window-drawn.png`, `a-d-A1-window-drawn.png`; its colon belongs to question 2); the desktop list's one tag, the last column's width as it is.
 
-## Question 2 — waiting
-Should the question and the window show which days still need an answer? (A recommended)
+## Question 2 — ANSWERED 22 Dec 26
+- **Asked:** "Should the question and the window show which days still need an answer?" A, show the days (recommended); B, keep today's shorter words.
+- **His words:** *"Ok 2A 3C"*
+- **As drawn on the page** (`D:/raptor-work/515/card/pics/b-*`, words `reads/card-words.md`): the question "This asks about Thu 16 and Fri 17 Jul (weekend / PH)"; about every day it covers, as today; the window
+  "Not answered yet: 16 and 17 Jul", a colon for the dash, for one day too; three or more in a row "16 to 19 Jul"; more than three not in a row "5 of 7 non-working days", "all 8 non-working days" when none is answered; and with a No
+  beside unanswered days "no OIL on 1 of 3 non-working days", counting the days answered No, until every day is answered.
 
-## Question 3 — waiting
-A second OIL list before the first is saved: A the first only, B the second only as today, C both in one window (recommended, by Fable too), D the second, and the app says so.
-His words on who reads it: *"Fable can just review question 3"* (22 Dec 26; a choice for this job, no ruling number). Fable's report: `D:/raptor-work/515/reads/fable-q3.md`.
+## Question 3 — ANSWERED 22 Dec 26
+- **Asked:** "When the second list is ready and the first has answers not saved, what should you see?" A the first list only; B the second only, as today; C both in one window (recommended, by Fable too); D the second only, and the app says so.
+- **He asked on the way:** *"If these lists are closed, how do I open it"* (told: the bell's line; a sign-off box; "OIL?" on the Inputs page) and *"Will 3c be an issue in the database?"* (told: no new table or column; one Save must be all or nothing, must look
+  again whether somebody else answered meanwhile, and must save an input's two days together; from the plan and the code, not tried on a real database: check C's design against the limits test before it is built).
+- **His words:** *"Ok 2A 3C"*
+- **Told with C:** whatever opens the second list, the bell and a sign-off box included; under its own heading, below the first; one Save for both; the headings replace "National Day is now a public holiday." (D783) only while two lists share the window; an input over both days asked once under each; "Later" and the cross
+  drop the picks of both; on a phone it scrolls to what was added; drawings of three days and of a waiting sign-off name shown to him first; a job of its own later, the app as it is until then.
+- **Who reviewed it:** *"Fable can just review question 3"* (22 Dec 26; a choice for this job, no ruling number). Fable's report: `D:/raptor-work/515/reads/fable-q3.md`.
