@@ -27,7 +27,7 @@ the later merge keeps both (D78).
 - **Pick up here:** when he says "check OIL again", or 515 and 517 are done, repeat the check (Part A, steps 1 to 3), then tell him. Start a chat only on his word.
 - **Not corrected:** the seven later walks' prompt, `D:/raptor-work/425/prompt-447-walks.md`: its chat numbers, models and walkers are out of date; correct it before use (D4342, D4345, D4365).
 - **Compacted** once, 22 Dec 26, after the briefs were pushed. Then the briefs' line on who checks rule lines was corrected for D4349 (a fresh Opus, not Astra), on chat 520's word, checked against `main`.
-- **`main` brought in, 22 Dec 26, evening,** and the briefs' walkers corrected for D4365: a fresh Opus in Sonnet's place, signing off alone, a second beside it, until he says to go back. They now also point to the cloud walks how-to, `D:/raptor-work/cloud-walks-2/HOW-TO.md`. The start check was not repeated.
+- **`main` brought in, 22 Dec 26, evening,** and the briefs' walkers corrected for D4365: a fresh Opus in Sonnet's place, signing off alone, a second beside it, until he says to go back. They also point to the cloud walks how-to on `main`, `raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md` (corrected 23 Dec for D4370 and D4368; the copy on D is retired). The start check was not repeated.
 - **Rulings:** none · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 521 (520 is taken; check the live titles) · **Model:** Opus 5.6, high.
 <!-- /now -->
 <!-- now:claude/loving-austin-5dcf05 -->
