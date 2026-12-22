@@ -17,7 +17,7 @@ import { SCHED, signOf, dayApproved, dayCurVer, daySnapOf } from '../engine/publ
 import { initStore, wireStore, notify } from '../state/store'
 import { setSession } from '../state/auth'
 import { commitSetDayApproved } from '../state/sched-commit'
-import { setPage, SBDAY, WARNOFF } from '../state/view'
+import { setPage, SBDAY, WARNOFF, DWOPEN } from '../state/view'
 import { HOOKS } from '../engine/hooks'
 import { validate } from '../engine/validate'
 import { dayDrafts, curDraftId } from '../engine/drafts'
@@ -169,6 +169,10 @@ describe('the Scheduler Board', () => {
     await start(BOARD, [A, Z]); await type(BOARD, 0, TWO); await drag(0, 2)
     expect(lines(), 'the box typed in: its first line').toEqual([RU, Z, VL])
   })
+  it('a line cleared, then its own grip: it goes, and no other line is carried in its place', async () => {
+    await start(BOARD, [A, Z, N]); await type(BOARD, 0, ''); await drag(0, 1)
+    expect(lines()).toEqual([Z, N])
+  })
   it('the day changed with the caret still in the box (an iPhone): once it leaves, both lines are saved on the day left', async () => {
     await start(BOARD, [A, Z]); const next = lines(1); await type(BOARD, 0, TWO)
     await act(async () => { boardTab(1) }); await wait()
@@ -191,6 +195,16 @@ for (const [where, r] of [['Edit Schedule', WEEK], ['the Scheduler Board', BOARD
     } finally { document.removeEventListener('click', hear, true) }
     expect(heard, 'once, its place and count kept, the page as pressed, the box saved').toEqual([[1, 7, 9, true, 3]])
     expect(lines()).toEqual([VL, RU])
+  })
+  it('the click is sent again once, to the very thing pressed: a listener ahead of every other hears it once, and the first does nothing of its own', async () => {
+    await start(r, [A, Z]); const box = await type(r, 0, TWO), x = X(r, 1), mark = x.appendChild(document.createElement('i')), heard: any[] = []
+    const hear = (e: MouseEvent) => { heard.push(e.target) }
+    /* …and a box that takes the caret back as it is left does not send the click round for ever */
+    box.addEventListener('focusout', () => { if (heard.length < 9) box.focus() })
+    window.addEventListener('click', hear, true)
+    let own = true
+    try { await act(async () => { own = mark.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })) }) } finally { window.removeEventListener('click', hear, true) }
+    expect(heard).toEqual([mark]); expect(own, 'the browser does nothing for the first').toBe(false)
   })
   it('the right button moves nothing and takes nothing away', async () => {
     await start(r, [A, Z, N]); await type(r, 0, TWO)
@@ -296,9 +310,19 @@ describe('the Scheduler Board closed, or another page\'s control', () => {
     await act(async () => { closeScheduler(); notify() }); await wait(); await up(b, $(WEEK)); await wait(450)
     expect(DAYS[0].waves.length).toBe(n)
   })
+  it('a box of another page, and a button standing in the box itself, are pressed as ever', async () => {
+    await start(WEEK, [A]); const other = document.body.appendChild(document.createElement('div')); other.innerHTML = '<div contenteditable="true">words</div><button>b</button>'
+    try {
+      await act(async () => { (other.firstChild as HTMLElement).focus() }); expect(document.activeElement).toBe(other.firstChild)
+      expect(await down(other.lastChild as HTMLElement), 'another page\'s box').toBe(false)
+      const el = await type(WEEK, 0, 'VL <button>b</button>')
+      await act(async () => { el.querySelector('button')!.click() }); expect(document.activeElement, 'its own button').toBe(el)
+    } finally { other.remove() }
+  })
   it('the top bar\'s page tab leaves the box first; Undo and Redo leave it their own way; a text box is no control', async () => {
     await start(WEEK, [A, Z]); await type(WEEK, 0, TWO)
     expect(await down($('#undoBtn')), 'Undo takes the caret as ever').toBe(false)
+    await type(WEEK, 0, 'VL IN TIME 09:00'); expect(await down($('#redoBtn')), 'and Redo').toBe(false)
     expect(lines()).toEqual([VL, RU, Z])
     const at = await type(WEEK, 0, 'VL IN TIME 0915'); let kept = true
     await act(async () => { kept = !point($(`${WEEK} [data-itline="0|0|1"]`), 'mousedown') }); expect(kept).toBe(false)
@@ -306,6 +330,18 @@ describe('the Scheduler Board closed, or another page\'s control', () => {
     await act(async () => { $('.nav a[data-page="viewsched"]').click() }); await wait()
     expect(lines()).toEqual(['VL IN TIME 09:15', RU, Z])
   })
+})
+
+/* the click leaves the box, the menu opens, and only then is the page drawn again: the button the menu hangs off is another one
+   by then, and may stand elsewhere. No layout here, so where the button stands is told to it: 100 across as it is pressed, 300 after */
+it.each([['+ Wave', '#sbBoard [data-wvadd="0"]'], ['+ Block', '#sbBoard [data-dwadd="0"]'], ['a jet\'s C', '#sbBoard [data-stcfg="0.0.0.0"]']])('%s pressed with a line half typed: its menu stands by the button drawn in its place', async (_n, sel) => {
+  await start(BOARD, [A, Z]); await type(BOARD, 0, TWO); const b = $(sel), real = HTMLElement.prototype.getBoundingClientRect; let x = 100
+  HTMLElement.prototype.getBoundingClientRect = function () { return this.isConnected && this.matches(sel) ? { x, y: 40, left: x, top: 40, right: x + 20, bottom: 60, width: 20, height: 20 } as DOMRect : real.call(this) }
+  try {
+    await act(async () => { b.click(); x = 300 }); await wait(); expect(lines()).toEqual([VL, RU, Z])
+    expect(b.isConnected, 'the button pressed was drawn again').toBe(false)
+    expect($('.wavemenu').style.left).toBe('300px')
+  } finally { HTMLElement.prototype.getBoundingClientRect = real; document.querySelectorAll('.wavemenu').forEach(m => m.remove()) }
 })
 
 /* Opus's find on the first code reads (23 Dec 26, P2): the ✕ carried only a place in the list, and the box's save writes the
@@ -327,6 +363,15 @@ describe('a warning\'s ✕ pressed as a box is left hides the warning pressed, n
       expect(hid(), `pressed: ${was[i]}`).toEqual(i === moved ? [was[i]] : [])
       await act(async () => { WARNOFF.clear(); validate(); notify() })
     }
+  })
+  it('D469 Edit Schedule\'s own list: a ✕ hides the warning it stands by, and the arrow in its place brings that one back', async () => {
+    const week = () => [...document.querySelectorAll<HTMLElement>(`${WEEK} .witem[data-wdi="0"]`)], struck = () => week().flatMap((x, i) => x.classList.contains('hid') ? [i] : [])
+    await start(WEEK, [A]); if (!week().length) await act(async () => { DWOPEN.add(0); notify() })
+    expect(week().length).toBeGreaterThan(1); expect(struck()).toEqual([])
+    try {
+      await act(async () => { week()[1]!.querySelector<HTMLElement>('.witem-mute')!.click() }); await wait(); expect(struck()).toEqual([1])
+      await act(async () => { week()[1]!.querySelector<HTMLElement>('.witem-mute')!.click() }); await wait(); expect(struck()).toEqual([])
+    } finally { await act(async () => { WARNOFF.clear(); DWOPEN.clear(); validate(); notify() }) }
   })
   it('D469 a warning whose words the save changed is a new one: it is not hidden, and he is told', async () => {
     await start(BOARD, ['05:00 IN TIME']); const was = list(), i = was.findIndex(x => /05:00/.test(x.t))

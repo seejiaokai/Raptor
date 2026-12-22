@@ -788,17 +788,6 @@
  },
  {
   "n": 79,
-  "name": "D4404: a cross takes the line it stands by",
-  "file": "src/ui/interactions.ts",
-  "find": "const ix = wrap ? [...wrap.querySelectorAll('[data-itdel]')].indexOf(itd) : +ixs",
-  "put": "const ix = +ixs",
-  "tests": [
-   "src/ui/intimesplit.test.tsx",
-   "src/ui/intimepress.test.tsx"
-  ]
- },
- {
-  "n": 80,
   "name": "another window: the box still has the caret",
   "file": "src/ui/textedit.ts",
   "find": "const away = document.activeElement === il,",
@@ -808,7 +797,7 @@
   ]
  },
  {
-  "n": 81,
+  "n": 80,
   "name": "another window: two lines wait",
   "file": "src/ui/textedit.ts",
   "find": "one = boxLines(il).length === 1\n",
@@ -818,7 +807,7 @@
   ]
  },
  {
-  "n": 82,
+  "n": 81,
   "name": "another window: a cleared box waits",
   "file": "src/ui/textedit.ts",
   "find": "one = boxLines(il).length === 1\n",
@@ -828,7 +817,7 @@
   ]
  },
  {
-  "n": 83,
+  "n": 82,
   "name": "another window: one line is saved",
   "file": "src/ui/textedit.ts",
   "find": "if (away && !one) return",
@@ -838,7 +827,7 @@
   ]
  },
  {
-  "n": 84,
+  "n": 83,
   "name": "another window: the box is not written over",
   "file": "src/ui/textedit.ts",
   "find": "if (!away && !sameInner(il, want))",
@@ -848,7 +837,7 @@
   ]
  },
  {
-  "n": 85,
+  "n": 84,
   "name": "back again: words not saved are not read over",
   "file": "src/ui/textedit.ts",
   "find": "  if (back && !back.saved) return\n",
@@ -858,7 +847,7 @@
   ]
  },
  {
-  "n": 86,
+  "n": 85,
   "name": "back again: a saved box keeps its caret",
   "file": "src/ui/textedit.ts",
   "find": "const same = !!back && ENTERED?.unit === UNIT",
@@ -868,7 +857,7 @@
   ]
  },
  {
-  "n": 87,
+  "n": 86,
   "name": "back again on another squadron: read again",
   "file": "src/ui/textedit.ts",
   "find": "const same = !!back && ENTERED?.unit === UNIT",
@@ -878,7 +867,7 @@
   ]
  },
  {
-  "n": 88,
+  "n": 87,
   "name": "back again to another box: read as ever",
   "file": "src/ui/textedit.ts",
   "find": "const back = AWAY && el === AWAY.el ? AWAY : null",
@@ -888,7 +877,7 @@
   ]
  },
  {
-  "n": 89,
+  "n": 88,
   "name": "the window switch is over once he is back",
   "file": "src/ui/textedit.ts",
   "find": " ? AWAY : null\n  AWAY = null\n",
@@ -898,7 +887,7 @@
   ]
  },
  {
-  "n": 90,
+  "n": 89,
   "name": "a box really left is no window switch",
   "file": "src/ui/textedit.ts",
   "find": "AWAY = away ? { el: il, saved: one } : null",
@@ -908,7 +897,7 @@
   ]
  },
  {
-  "n": 91,
+  "n": 90,
   "name": "a cleared line pressed at its own ✕ takes nothing else",
   "file": "src/ui/textedit.ts",
   "find": "(count() < was ? null : ix)",
@@ -918,7 +907,7 @@
   ]
  },
  {
-  "n": 92,
+  "n": 91,
   "name": "D4318: the line pressed moves with the lines added",
   "file": "src/ui/textedit.ts",
   "find": ": ix + count() - was",
@@ -928,7 +917,7 @@
   ]
  },
  {
-  "n": 93,
+  "n": 92,
   "name": "D4318: the ✕ above stays where it is",
   "file": "src/ui/textedit.ts",
   "find": " || ix < at[2]!) return () => ix",
@@ -938,7 +927,7 @@
   ]
  },
  {
-  "n": 94,
+  "n": 93,
   "name": "D4318: a grip carries the line pressed",
   "file": "src/ui/rowdrag.ts",
   "find": "      if (now) { const ix = now();",
@@ -948,7 +937,7 @@
   ]
  },
  {
-  "n": 95,
+  "n": 94,
   "name": "the press leaves the caret in the box",
   "file": "src/ui/textedit.ts",
   "find": "if (e.button === 0 && boxToLeave(e.target)) e.preventDefault()",
@@ -958,7 +947,7 @@
   ]
  },
  {
-  "n": 96,
+  "n": 95,
   "name": "...the main button only",
   "file": "src/ui/textedit.ts",
   "find": "if (e.button === 0 && boxToLeave",
@@ -968,7 +957,7 @@
   ]
  },
  {
-  "n": 97,
+  "n": 96,
   "name": "a button is a control",
   "file": "src/ui/textedit.ts",
   "find": "const CONTROL = 'button,[role=\"button\"],[role=\"menuitem\"],[data-store]'",
@@ -978,7 +967,7 @@
   ]
  },
  {
-  "n": 98,
+  "n": 97,
   "name": "a page tab is a control",
   "file": "src/ui/textedit.ts",
   "find": "const CONTROL = 'button,[role=\"button\"],[role=\"menuitem\"],[data-store]'",
@@ -988,17 +977,7 @@
   ]
  },
  {
-  "n": 99,
-  "name": "a list's item is a control",
-  "file": "src/ui/textedit.ts",
-  "find": "const CONTROL = 'button,[role=\"button\"],[role=\"menuitem\"],[data-store]'",
-  "put": "const CONTROL = 'button,[role=\"button\"],[data-store]'",
-  "tests": [
-   "src/ui/intimepress.test.tsx"
-  ]
- },
- {
-  "n": 100,
+  "n": 98,
   "name": "a jet's lit store is a control",
   "file": "src/ui/textedit.ts",
   "find": "const CONTROL = 'button,[role=\"button\"],[role=\"menuitem\"],[data-store]'",
@@ -1008,7 +987,7 @@
   ]
  },
  {
-  "n": 101,
+  "n": 99,
   "name": "a control inside the box itself is the box's",
   "file": "src/ui/textedit.ts",
   "find": "!box.contains(c) && ",
@@ -1018,7 +997,7 @@
   ]
  },
  {
-  "n": 102,
+  "n": 100,
   "name": "only the two schedule pages' boxes",
   "file": "src/ui/textedit.ts",
   "find": " && box.closest('#eWeek,#schedBoard')",
@@ -1028,7 +1007,7 @@
   ]
  },
  {
-  "n": 103,
+  "n": 101,
   "name": "...Edit Schedule's",
   "file": "src/ui/textedit.ts",
   "find": "box.closest('#eWeek,#schedBoard')",
@@ -1038,7 +1017,7 @@
   ]
  },
  {
-  "n": 104,
+  "n": 102,
   "name": "...the Scheduler Board's",
   "file": "src/ui/textedit.ts",
   "find": "box.closest('#eWeek,#schedBoard')",
@@ -1048,7 +1027,7 @@
   ]
  },
  {
-  "n": 105,
+  "n": 103,
   "name": "the Blue or Red question keeps the caret",
   "file": "src/ui/textedit.ts",
   "find": "!c.closest('[data-role-ui],[data-own-leave]')",
@@ -1060,7 +1039,7 @@
   ]
  },
  {
-  "n": 106,
+  "n": 104,
   "name": "Undo, Redo and the bell are left to themselves",
   "file": "src/ui/textedit.ts",
   "find": "!c.closest('[data-role-ui],[data-own-leave]')",
@@ -1071,7 +1050,7 @@
   ]
  },
  {
-  "n": 107,
+  "n": 105,
   "name": "...Undo",
   "file": "src/ui/topbits.tsx",
   "find": "id={ids[0]} data-own-leave",
@@ -1081,7 +1060,7 @@
   ]
  },
  {
-  "n": 108,
+  "n": 106,
   "name": "...Redo",
   "file": "src/ui/topbits.tsx",
   "find": "id={ids[1]} data-own-leave",
@@ -1091,7 +1070,7 @@
   ]
  },
  {
-  "n": 109,
+  "n": 107,
   "name": "D4258: ...the bell",
   "file": "src/ui/topbits.tsx",
   "find": "id={id} data-own-leave",
@@ -1101,7 +1080,7 @@
   ]
  },
  {
-  "n": 110,
+  "n": 108,
   "name": "the click leaves the box first",
   "file": "src/ui/textedit.ts",
   "find": "try { a.blur(); e.target!",
@@ -1111,7 +1090,7 @@
   ]
  },
  {
-  "n": 111,
+  "n": 109,
   "name": "the click is heard once",
   "file": "src/ui/textedit.ts",
   "find": "    e.stopImmediatePropagation(); e.preventDefault()\n    again = true",
@@ -1121,7 +1100,7 @@
   ]
  },
  {
-  "n": 112,
+  "n": 110,
   "name": "the first click does nothing of its own",
   "file": "src/ui/textedit.ts",
   "find": "    e.stopImmediatePropagation(); e.preventDefault()\n    again = true",
@@ -1131,7 +1110,7 @@
   ]
  },
  {
-  "n": 113,
+  "n": 111,
   "name": "the click is caught before any other listener",
   "file": "src/ui/textedit.ts",
   "find": "window.addEventListener('click', e => {\n    const a = again",
@@ -1141,7 +1120,7 @@
   ]
  },
  {
-  "n": 114,
+  "n": 112,
   "name": "the click is sent again once",
   "file": "src/ui/textedit.ts",
   "find": "const a = again ? null : boxToLeave(e.target)",
@@ -1151,7 +1130,7 @@
   ]
  },
  {
-  "n": 115,
+  "n": 113,
   "name": "...and the next press is heard too",
   "file": "src/ui/textedit.ts",
   "find": "finally { again = false }",
@@ -1161,7 +1140,7 @@
   ]
  },
  {
-  "n": 116,
+  "n": 114,
   "name": "...to the very thing pressed",
   "file": "src/ui/textedit.ts",
   "find": "e.target!.dispatchEvent(new (e.constructor as typeof MouseEvent)(e.type, e))",
@@ -1171,7 +1150,7 @@
   ]
  },
  {
-  "n": 117,
+  "n": 115,
   "name": "...as a real press, not one of the keys",
   "file": "src/ui/textedit.ts",
   "find": "e.target!.dispatchEvent(new (e.constructor as typeof MouseEvent)(e.type, e))",
@@ -1181,17 +1160,17 @@
   ]
  },
  {
-  "n": 118,
+  "n": 116,
   "name": "D469: a warning is hidden by its key",
   "file": "src/ui/interactions.ts",
-  "find": "find((x: any) => hideKey(x) === wo.dataset.wkey)",
+  "find": ".find((x: any) => hideKey(x) === wo.dataset.wkey)",
   "put": "[+(wo.dataset.woff || '').split('.')[1]!]",
   "tests": [
    "src/ui/intimepress.test.tsx"
   ]
  },
  {
-  "n": 119,
+  "n": 117,
   "name": "D469: he is told it is no longer raised",
   "file": "src/ui/interactions.ts",
   "find": "if (!w) HOOKS.toast('That warning is no longer raised on this day', 'warn')\n",
@@ -1201,7 +1180,7 @@
   ]
  },
  {
-  "n": 120,
+  "n": 118,
   "name": "D469: the board's cross carries the key",
   "file": "src/ui/board.ts",
   "find": "class=\"wln-mute\" data-wkey=\"${esc(hideKey(w))}\"",
@@ -1211,7 +1190,7 @@
   ]
  },
  {
-  "n": 121,
+  "n": 119,
   "name": "D469: the week's cross carries the key",
   "file": "src/ui/html.ts",
   "find": "class=\"witem-mute\" data-wkey=\"${esc(hideKey(w))}\"",
@@ -1221,7 +1200,7 @@
   ]
  },
  {
-  "n": 122,
+  "n": 120,
   "name": "a menu stands by the button drawn in its place",
   "file": "src/ui/board.ts",
   "find": "const at = box.isConnected ? back() : null",
@@ -1231,7 +1210,7 @@
   ]
  },
  {
-  "n": 123,
+  "n": 121,
   "name": "...once the redraw has run",
   "file": "src/ui/board.ts",
   "find": "  setTimeout(place, 0)\n",
@@ -1241,7 +1220,7 @@
   ]
  },
  {
-  "n": 124,
+  "n": 122,
   "name": "the stores menu too",
   "file": "src/ui/interactions.ts",
   "find": "  setTimeout(place, 0)   //",

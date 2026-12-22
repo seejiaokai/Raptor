@@ -114,10 +114,12 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
     ['Shift+Enter', 'VL IN TIME 0900<br>RU IN TIME 1000', TWO],
     ['plain text pasted', '<div>VL IN TIME 0900</div><div>RU IN TIME 1000</div>', TWO],
     ['the first line bare', 'VL IN TIME 0900<div>RU IN TIME 1000</div>', TWO],
+    ['the second line bare', '<div>VL IN TIME 0900</div>RU IN TIME 1000', TWO],
     ['paragraphs from a document', '<p class="MsoNormal">VL IN TIME 0900</p>\n\n<p class="MsoNormal">RU IN TIME 1000</p>', TWO],
     ['a list', '<ul><li>VL IN TIME 0900</li><li>RU IN TIME 1000</li></ul>', TWO],
     ['one column of a sheet', table(td('VL IN TIME 0900'), td('RU IN TIME 1000')), TWO],
     ['two columns of a sheet, a row a line', table(td('VL IN TIME', '0900'), td('RU IN TIME', '1000')), TWO],
+    ['two columns with nothing between their cells', '<table><tr><td>VL IN TIME</td><td>0900</td></tr><tr><td>RU IN TIME</td><td>1000</td></tr></table>', TWO],
     ['two columns of a document, each cell a paragraph', table(td('<p>VL IN TIME</p>', '<p>0900</p>'), td('<p>RU IN TIME</p>', '<p>1000</p>')), TWO],
     ['two lines in one cell', table(td('VL IN TIME 0900<br>RU IN TIME 1000')), TWO],
     ['three', 'VL IN TIME 0900<br>RU IN TIME 1000<br><br>1100 IN TIME', [...TWO, '11:00 IN TIME']],
@@ -177,6 +179,8 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
       ['a second time in colour', 'VL 0900/1000 BRIEF', `VL 0900/${RED('1000')} BRIEF`, 'VL 09:00/10:00 BRIEF'],
       ['a time in colour against IN TIME', 'VL IN TIME0900', `VL IN TIME${RED('0900')}`, 'VL IN TIME09:00'],
       ['quote marks somebody typed', '"VL" IN TIME 0900 "NO CHANGE"', '', '"VL" IN TIME 09:00 "NO CHANGE"'],
+      ['a cell of a sheet with quote marks of its own', '"VL ""NO CHANGE"""\t0900', '', 'VL "NO CHANGE" 09:00'],
+      ['a tab in a sheet\'s cell of two lines', '"VL\tIN\nTIME"\t0900', '', 'VL IN TIME 09:00'],
       ['a line all in quote marks', '"VL IN TIME 0900"', '', '"VL IN TIME 09:00"'],
       ['markup in the words stays words', 'VL IN TIME 0900 <img src=x onerror=1>', '', 'VL IN TIME 09:00 <img src=x onerror=1>'],
     ])('one line stays one line: %s', async (_n, plain, html, want) => {
@@ -204,6 +208,27 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
         expect(calls).toEqual([['insertHTML', false, 'VL &lt;b&gt; 0900<br>RU 1000']])
         expect(e.defaultPrevented).toBe(true); expect(el.innerHTML, 'and by nothing else').toBe(was)
       } finally { delete (document as any).execCommand }
+    })
+    it('where that command says no it goes in by hand; blank rows above and below are not put in the box', async () => {
+      const calls: any[] = []
+      Object.defineProperty(document, 'execCommand', { configurable: true, value: (...a: any[]) => { calls.push(a[2]); return false } })
+      try {
+        const el = $(`${WEEK} [data-itline="0|0|0"]`); await focus(el); el.textContent = ''
+        await pasteInto(el, '\r\n \r\nVL IN TIME 0900\r\nRU IN TIME 1000\r\n\r\n')
+        expect(calls).toEqual(['VL IN TIME 0900<br>RU IN TIME 1000']); expect(el.innerHTML).toBe('VL IN TIME 0900<br>RU IN TIME 1000')
+      } finally { delete (document as any).execCommand }
+    })
+    it('a sheet\'s row whose cell holds a line end goes in as one line', async () => {
+      const el = $(`${WEEK} [data-itline="0|0|0"]`); await focus(el); el.textContent = ''
+      await pasteInto(el, '"VL\nIN TIME"\t0900\r\nRU IN TIME\t1000\r\n'); expect(el.innerHTML).toBe('VL IN TIME 0900<br>RU IN TIME 1000')
+    })
+    it('it takes the place of the words picked, the caret standing after it; with the caret elsewhere it goes at the end of the box', async () => {
+      const el = $(`${WEEK} [data-itline="0|0|0"]`), other = $(`${WEEK} [data-itline="0|0|1"]`), was = other.innerHTML; await focus(el); el.textContent = 'VL IN TIME 0800 WX'
+      const pick = (n: Node, from: number, to: number) => { const r = document.createRange(); r.setStart(n, from); r.setEnd(n, to); window.getSelection()!.removeAllRanges(); window.getSelection()!.addRange(r) }
+      pick(el.firstChild!, 11, 15); await pasteInto(el, '09'); await pasteInto(el, '30')
+      expect(el.textContent).toBe('VL IN TIME 0930 WX')
+      pick(other.firstChild!, 0, 1); await pasteInto(el, ' BRIEF')
+      expect([el.textContent, other.innerHTML]).toEqual(['VL IN TIME 0930 WX BRIEF', was])
     })
     it('no plain words on the clipboard, or a paste into another box: the browser is left to it', async () => {
       const el = $(`${WEEK} [data-itline="0|0|0"]`); await focus(el); const was = el.innerHTML
@@ -353,6 +378,21 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
       const el = line(); await typed(el, 'VL IN TIME 0900<br>RU IN TIME 1000'); await goes(el); await comes(el)
       const other = $(`${WEEK} [data-itline="0|0|1"]`); await focus(other); await act(async () => { W0().intimes[0] = 'VL IN TIME 09:30' })
       await focus(el); expect(el.textContent).toBe('VL IN TIME 09:30')
+    })
+    /* the browser says nothing when the caret is moved while its window is behind another */
+    it('the caret moved by the app while he was away: the box he comes back to, and this one afterwards, read the saved lines', async () => {
+      const el = line(), other = $(`${WEEK} [data-itline="0|0|1"]`), hush = (e: Event) => e.stopImmediatePropagation()
+      await typed(el, 'VL IN TIME 0900<br>RU IN TIME'); await goes(el)
+      for (const n of ['focusout', 'focusin']) window.addEventListener(n, hush, true)
+      other.focus(); for (const n of ['focusout', 'focusin']) window.removeEventListener(n, hush, true)
+      W0().intimes = ['05:30 IN TIME', 'WX 07:30']
+      await comes(other); expect(other.textContent).toBe('WX 07:30')
+      await focus(el); expect(el.textContent).toBe('05:30 IN TIME')
+    })
+    it('a box really left while he was away, and entered again at once, reads the saved line', async () => {
+      const el = line(); await typed(el, 'VL IN TIME 0900<br>RU IN TIME 1000'); await goes(el)
+      await act(async () => { el.blur(); expect(lines()).toEqual([...TWO, 'WX 06:30']); W0().intimes[0] = 'VL IN TIME 09:30'; el.focus() })
+      expect(el.textContent).toBe('VL IN TIME 09:30')
     })
     it('his squadron changed at midnight while he was away: what he had not saved is refused, and he is told', async () => {
       const el = line(), home = UNIT, toast = vi.spyOn(HOOKS, 'toast'); await typed(el, 'VL IN TIME 0900<br>RU IN TIME 1000')

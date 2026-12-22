@@ -280,6 +280,9 @@ describe('which line joins which (D4318)', () => {
     expect(reportingLinesTyped(['8h00', 'VL IN TIME', '1000', 'RU IN TIME'], w)).toEqual(['8h00 VL IN TIME', '1000 RU IN TIME'])
     expect(reportingLinesTyped(['0900H', 'VL IN TIME', '1000H', 'RU IN TIME'], w)).toEqual(['0900H VL IN TIME', '1000H RU IN TIME'])
   })
+  it('a time whose hour and minutes are the figure before its colon: folded once is folded for good, or a visit to its box would change it', () => {
+    for (const s of ['WAVE 1:0101 VL', 'WAVE 9:0909 VL', '0:0000 IN TIME']) { const once = intimeFold(s); expect([intimeTime(once), intimeFold(once)], s).toEqual([intimeTime(s), once]) }
+  })
   /* the host's read of the redesign (23 Dec 26): "09:000" was read 00:00, a crew in at midnight with no note. It is a time tried
      in a spelling the reader does not take, as 8h00 and 8.00 are (W19) */
   describe('one or two figures, a colon and exactly three figures is no clock, but a try at one', () => {
@@ -296,6 +299,7 @@ describe('which line joins which (D4318)', () => {
     it('beside a time the app can read it is passed over; four figures, or no figure before the colon, are a time still', () => {
       expect(['RU IN TIME 09:000 1000', 'VL IN TIME 0900 BRIEF 10:200'].map(intimeTime)).toEqual([600, 540])
       expect(['WAVE 1:0900', 'IN TIME:900', 'WAVE 1: 900', 'A:900'].map(intimeTime)).toEqual([540, 540, 540, 540])
+      expect(['WAVE 1 900 VL', 'WAVE 2/930 VL'].map(intimeTime), 'and after figures with no colon between').toEqual([540, 570])
       /* however many figures stand before the colon: a time, folded, must not change what follows it */
       expect(lineClocks('1210:010').map(c => c.min)).toEqual(lineClocks('12:10:010').map(c => c.min))
     })
@@ -338,6 +342,10 @@ describe('which line joins which (D4318)', () => {
       expect(reportingLinesTyped(['VL IN TIME 0900', 'RU', 'IN TIME', '10:0'], w)).toEqual(['VL IN TIME 0900', 'RU IN TIME 10:0'])
       expect(reportingLinesTyped(['VL IN TIME', '10:0', 'RU IN TIME', '1000'], w)).toEqual(['VL IN TIME 10:0', 'RU IN TIME 1000'])
       expect(reportingLinesTyped(['FIRST WAVE', 'RU IN TIME 10:0'], w)).toEqual(['FIRST WAVE RU IN TIME 10:0'])
+    })
+    it('its own H or L is no word, so words with no callsign above it go to it; where neither says IN TIME it is no try, and all stay one line', () => {
+      expect(reportingLinesTyped(['VL IN TIME 0900', 'IN TIME', '10:0H'], w)).toEqual(['VL IN TIME 0900', 'IN TIME 10:0H'])
+      expect(reportingLinesTyped(['VL IN TIME 0900', 'RU BRIEF', '10:0'], w)).toEqual(['VL IN TIME 0900 RU BRIEF 10:0'])
     })
     it('beside a time the app can read it is only words: no note', () => {
       for (const s of ['VL IN TIME 0900 BRIEF 10:2', 'VL IN TIME 0900 RU IN TIME 10:0', 'IN TIME 10:0 0900']) { expect(intimeTime(s), s).toBe(540); expect(told(s), s).toEqual([]) }
