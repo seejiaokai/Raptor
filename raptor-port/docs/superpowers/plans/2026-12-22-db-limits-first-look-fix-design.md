@@ -9,6 +9,30 @@ A fresh Fable's redesign (chat 513), of the 11 findings in `raptor-port/docs/sup
 2. **Its unknown 2:** in both sign-ins the page took its files from the listed sign-in servers only.
 3. The draft it names is scratch, on D. The build is made in the project from this text, and the draft is only compared with it.
 
+## The corrections after its two reads (chat 513, Opus; they rule over everything below)
+
+Read by a fresh Astra and a fresh Opus, blind (`D:/raptor-work/513/design-read/out/`). **Both: not sound to put to him yet; neither calls the design wrong; both keep the wider form and
+agree finding 4 is rightly refused.** The host's runs on the draft: every limits file, 94 files 1,962 passed 0 failed, and the 25 old window tests; the added tests on the code as built: 15 fail, 4
+hold, as the text says (`D:/raptor-work/513/host/redesign-*.txt`, `w3.txt`).
+
+1. **A closed-off browser (new; Opus S1, serious, in the code as built).** In a real Chromium an extra server's page that asked for a file every millisecond as it moved on got requests to an
+   unlisted server past the stop, which never saw them: 6 runs of 6. The stop sends every approved request itself, from Node; the browser needs no way out. So a first look's window is
+   opened with a launch rule under which no server name resolves (`--host-resolver-rules=MAP * ~NOTFOUND`), only when `policy.prove`: `openProfile` in `limits-guard.mjs`, one more
+   renewed entry. Every other window opens as today. In his two recorded sign-ins the extra server's page asked for nothing but its one post. Red test: that page, nothing arrives.
+2. **What the wait is for (finding 3; Astra's first serious point, Opus S3).** The sentence "it still fails the run for any request that was sent and has no answer" is false, today and
+   in the draft: Chrome's own report of an end clears it. The rule, settled by the stop and not by Chrome: in a first look's step the stop stops waiting for a request once it refused it unsent, once
+   it holds the answer, **or once it has sent it to a listed sign-in server.** Such a request cannot touch the result: `DONE` rests on the exchange, whose every step needs its own answer,
+   and on the three reads. A request the stop has not dealt with still fails the run. This also closes W3's "never answered" case, which now ends `DONE`, always; that test is rewritten so.
+3. **One route call for one request:** a second call for the same request is refused before anything is sent (both readers).
+4. **Finding 1:** the limit is `>=`, and is read again after the approval check, straight before the send. **Finding 2:** the approval check runs again after the address check.
+5. **Finding 7:** an old try's redirect is checked again after the wait for its abort, straight before the page is opened.
+6. **Finding 6:** for a first look only, two result lines with one code and two statuses are both printed.
+7. **Finding 5, defined:** the note holds why the step ended. A failure while the windows close afterwards is a printed line, not in the note. The sitting notes say so.
+8. **"The browser took the refusal"** below means only that the stop asked (Opus S2). With point 1 nothing leaves either way.
+9. **Finding 3's leftover** (a file refused just after the step ends, its page gone) is looked at in the build and closed if it can be without touching any other window.
+10. **Part 3 below is not shown to him.** What he is shown is in the backlog item and his ruling's row.
+
+
 ---
 
 **The design of D4323 stands. One cause sits behind eight of the eleven findings, and one rule corrects it. Ten findings are closed by small changes, one (4) I refuse, and finding 3 is wider than reported: the reader's own fix leaves a certain failure in place.**
