@@ -105,7 +105,7 @@ export const approvedTexts=Object.freeze({
     profileOptions:'adcf63877cd2dd42',
     root:'3d530ce205cab397',
     localFolder:'870fd5208c7f9e40',
-    openProfile:'a8be2f6e5e03619c',
+    openProfile:'98fdcb2aeab9be6e',
     allowedIds:'02666cbd2ad8c964',
     cleanIds:'793fc7c2667900fd',
     declaredRows:'e170483b5c7f807b',

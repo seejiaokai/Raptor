@@ -344,7 +344,7 @@ test('F10 only the first look’s window is opened with no way out of its own',a
   assert.deepEqual(plain,usual)
   assert.deepEqual(acting,usual)
   const closed={...usual,args:[...usual.args,'--host-resolver-rules=MAP * ~NOTFOUND','--proxy-server=http://127.0.0.1:9',
-    '--proxy-bypass-list=<-loopback>','--force-webrtc-ip-handling-policy=disable_non_proxied_udp']}
+    '--proxy-bypass-list=<-loopback>','--webrtc-ip-handling-policy=disable_non_proxied_udp']}
   assert.deepEqual(one,closed)
   assert.deepEqual(again,closed)
 })

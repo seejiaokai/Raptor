@@ -40,7 +40,7 @@ hold, as the text says (`D:/raptor-work/513/host/redesign-*.txt`, `w3.txt`).
 A fresh Fable and a fresh Astra read points 1 to 9, blind (`D:/raptor-work/513/final-read/`). **Both: sound with named changes; no new serious fault; both choose point 2's rule over failing the run.**
 
 - **To point 1, a second lock (Fable, proved):** the launch rule does not stop a peer connection (WebRTC) to an address given by number; only the page script in `attach` does. The same launch also gets
-  `--force-webrtc-ip-handling-policy=disable_non_proxied_udp` and a dead `--proxy-server` (with both, nothing left; not tried apart). "Also stops an address given by number" above is true of page requests only.
+  `--force-webrtc-ip-handling-policy=disable_non_proxied_udp` and a dead `--proxy-server` (with both, nothing left; not tried apart). **The switch's name is wrong for the full browser: "As built", 6.** "Also stops an address given by number" above is true of page requests only.
 - **To point 1, its real proof:** one run in a visible window with a kept folder and `openProfile`'s exact options, on stand-ins, the control escaping. Look for Chrome's yellow bar about an
   unsupported option; if it shows, the sitting notes say so. Astra's own visible, kept-folder try blocked the direct request and the guard still fetched. An essential request the
   page makes by itself would now fail: it fails closed (`SIGNIN_NEEDED`).
@@ -55,7 +55,7 @@ A fresh Fable and a fresh Astra read points 1 to 9, blind (`D:/raptor-work/513/f
 
 ### As built (chat 523, 22 Dec 26, Opus 5.6)
 
-Tests first: `limits-first-look-fix.test.mjs` (31, no browser) and `limits-first-look-fix-window.test.mjs` (22, real Chromium). On the code before the change 25 and 19 of them failed,
+Tests first: `limits-first-look-fix.test.mjs` (31, no browser) and `limits-first-look-fix-window.test.mjs` (23, real Chromium). On the code before the change 25 and 19 of them failed, and W12 on the first build,
 each for its own reason; the rest hold today and are marked so or are controls. B5 has its added case; no other existing test is edited. Where the text left room, the build does this:
 
 1. **One mark, not a removal from the waiting list.** The guard's own check at the send needs the request to be on that list, so a request the stop has dealt with gets `settled`, and
@@ -66,7 +66,11 @@ each for its own reason; the rest hold today and are marked so or are controls. 
 4. **A second route call for one request** returns at once: nothing sent, nothing let go, no reason set.
 5. **A late answer** of the exchange is refused `HIS_CLICK` once the last answer is in or its try is replaced. The route asks again after the wait for an old redirect's abort, before `reopened`.
 6. **The window's launch rules:** `--host-resolver-rules=MAP * ~NOTFOUND`, `--proxy-server=http://127.0.0.1:9` (nothing listens there), `--proxy-bypass-list=<-loopback>` so that this PC's own address is not let past
-   the proxy, and `--force-webrtc-ip-handling-policy=disable_non_proxied_udp`. W11 opens the window by `openProfile` itself, beside a control without the four rules that must let the page's files out.
+   the proxy, and `--webrtc-ip-handling-policy=disable_non_proxied_udp`. **Not the name in the named changes:** in a visible window with a kept folder five packets of a peer connection got out under
+   `--force-webrtc-ip-handling-policy`, none under this one. The full browser holds only this name; the other is known to the smaller headless one that the proof had used. W11 and W12 now run in the full browser, unseen:
+   W11 opens the window by `openProfile` itself, W12 tries the peer connection with no page rule to help, each beside a control without the rules that must get out.
+   **The visible run** (point 1's real proof, 22 Dec 26; `D:/raptor-work/523/runs/w12/visible.tap`, `runs/locks/lock.tap`): visible windows, kept folders, `openProfile`'s own options: 8 of 8 let nothing out and ended `DONE`; the control
+   leaked in 6 of 8. By name and by number, a page asked for in the closed window fails before it reaches this PC's own servers. No yellow bar: the space above the page is the same with the rules and without.
 7. **The late answer's cookie** is left as it is, pinned by a test: it can change a cookie and nothing else. Keeping it apart from the window's own cookies would need a second store.
 8. `timeUp` has no caller left in the code. Two existing tests call it, so it stays.
 

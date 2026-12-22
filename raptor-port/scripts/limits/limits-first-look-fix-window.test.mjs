@@ -2,10 +2,12 @@
 // Every server is a stand-in on this machine. All names, addresses and ids are made up.
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {createSocket} from 'node:dgram'
 import {registerHooks} from 'node:module'
 import {chromium} from 'playwright'
 import {approve,url} from './fixtures.mjs'
 import {openProfile} from './limits-guard.mjs'
+import {readPolicy} from './limits-guard-live.mjs'
 import {visit} from './limits-live.mjs'
 
 // Borrow the first look's own window and stand-ins. Its tests do not run here.
@@ -212,6 +214,9 @@ test('W10 a single answer of '+name+' that is also a collection is refused',limi
 // The window as the command opens it, by openProfile itself. Only the stand-ins are joined on: the guard's own sends
 // go to them through a ready local proxy, which the browser is told of too. With the first look's own launch rules
 // taken away again, the busy page's files must reach them past the stop, or this proves nothing.
+// It is the full browser he will see, only unseen: Playwright's usual headless browser is a smaller one, which knows
+// a switch by another name (found 22 Dec 26, in a visible window).
+const full={channel:'chromium',headless:true}
 const busy='<script>let i=0;const go=()=>{new Image().src="https://telemetry.invalid/p"+i++};'+
   'for(let k=0;k<20;k++) go();setInterval(go,1)</script>'
 async function opened(t,strip) {
@@ -224,7 +229,7 @@ async function opened(t,strip) {
   const launch=chromium.launchPersistentContext.bind(chromium),proxy=await s.transport.proxy('A')
   const mocked=t.mock.method(chromium,'launchPersistentContext',async(_,options)=>{
     const args=strip?options.args.filter(x=>!/^--(?:host-resolver-rules|proxy|force-webrtc)/.test(x)):options.args
-    const context=await launch('',{...options,args,headless:true,proxy,ignoreHTTPSErrors:true})
+    const context=await launch('',{...options,args,...full,proxy,ignoreHTTPSErrors:true})
     t.after(()=>context.close())
     return context
   })
@@ -246,8 +251,9 @@ async function opened(t,strip) {
   return {s,lines,left:s.arrivals.filter(x=>x.startsWith('telemetry ')).length}
 }
 test('W11 from the first look’s own window nothing leaves past the stop, and the sign-in still goes through',{timeout:120000},async t=>{
+  // The page's files get past the stop in most tries, not in all. So pairs are tried until the control has leaked.
   let escaped=0
-  for(let n=0;n<3;n++) {
+  for(let n=0;n<3||!escaped&&n<12;n++) {
     const {s,lines,left}=await opened(t)
     assert.equal(left,0)
     assert.deepEqual(lines,['DONE'])
@@ -255,4 +261,37 @@ test('W11 from the first look’s own window nothing leaves past the stop, and t
     escaped+=(await opened(t,true)).left
   }
   assert.ok(escaped>0,'control: without the rules the same page does get past the stop')
+})
+test('W12 the first look’s own launch rules also stop a peer connection, with no page rule to help',limit,async t=>{
+  const launch=chromium.launchPersistentContext.bind(chromium),s=await setup(t)
+  let own
+  t.mock.method(chromium,'launchPersistentContext',async(_,options)=>{own=options;throw Error('stopped')})
+  for(const key of ['paths','realpath']) s.io[key]=s.w[key]
+  s.io.madeHere=()=>{}
+  s.io.policy=readPolicy(s.io,'A',{first:true,mode:'observe',prove:true})
+  await assert.rejects(openProfile(s.io,'A','D:/raptor-work/398-db-limits/example/profile-A'),/stopped/)
+  const arrived=async args=>{
+    let packets=0
+    const socket=createSocket('udp4').on('message',()=>packets++)
+    await new Promise(resolve=>socket.bind(0,'127.0.0.1',resolve))
+    const context=await launch('',{...own,args,...full})
+    try {
+      await context.route('**/*',route=>route.fulfill({contentType:'text/html',body:'<p>Made up</p>'}))
+      const [page]=context.pages()
+      await page.goto('https://page.invalid/')
+      await page.evaluate(async port=>{
+        const peer=new RTCPeerConnection({iceServers:[{urls:'stun:127.0.0.1:'+port}]})
+        peer.createDataChannel('x')
+        await peer.setLocalDescription(await peer.createOffer())
+        await new Promise(resolve=>setTimeout(resolve,2500))
+      },socket.address().port)
+      return packets
+    } finally {
+      await context.close()
+      socket.close()
+    }
+  }
+  const [closed,control]=await Promise.all([arrived(own.args),arrived(['--disable-shared-workers'])])
+  assert.ok(control>0,'control: without the rules it does get out')
+  assert.equal(closed,0)
 })

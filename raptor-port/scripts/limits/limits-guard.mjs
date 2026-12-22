@@ -184,7 +184,7 @@ export async function openProfile(io,letter,folder) {
   // D4351. The first look's own window has no way out: no name or address resolves in it, its proxy does not
   // exist, and a peer connection may use nothing else. The guard sends every approved request itself, from Node.
   if(policy.prove) options.args.push('--host-resolver-rules=MAP * ~NOTFOUND','--proxy-server=http://127.0.0.1:9',
-    '--proxy-bypass-list=<-loopback>','--force-webrtc-ip-handling-policy=disable_non_proxied_udp')
+    '--proxy-bypass-list=<-loopback>','--webrtc-ip-handling-policy=disable_non_proxied_udp')
   const context=await chromium.launchPersistentContext(folder,options)
   try {
     need(requirePolicy(io,letter)===policy,'NO_SHAPE',letter)

@@ -3744,3 +3744,16 @@ name the files, and make any other file a question, not an edit.
 **Issue:** The host split a slow browser test file into four groups by a name pattern. A quoting layer ate the pattern's backslash in two groups, so they matched no test; the runner still printed "pass 1, fail 0" (the file itself) and exited 0. Twelve of the 24 tests had not run. Only the half-second duration gave it away.
 **Suggested improvement:** Add to the gate: when tests are chosen by a filter, count the named tests that ran and compare with the number expected; a group that ran none is a failure. Put the check in the script, not in the reader's eye, and keep the pattern free of characters a shell can eat.
 **Principle:** "Nothing failed" is not "it passed". A check must prove it ran something before its result counts.
+
+### Observation 1596: a launch rule proved in the small headless browser did nothing in the full one
+
+**Status:** OPEN
+**Date:** 22 Dec 2026
+**Session context:** [DB-LIMITS-TEST] the first look's closed-off window (chat 523); numbered past every recent branch's highest
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** choosing where a safety proof runs
+
+**Issue:** A reader proved a browser switch in the test tool's default headless browser, and it went into an approved design. The visible window the person would use is a different, fuller program that knows the switch by another name and ignores the old one without a word. Every automated test passed; only a visible run with an escaping control showed packets leaving.
+**Suggested improvement:** Add to the gate: a proof about a program's own switches or settings runs in the very program the person will use, beside a control that must fail. Where that program can run unseen, make it the standing test's browser.
+**Principle:** An ignored option looks exactly like a working one. Prove a setting by its effect, in the program that will be used, never by its presence.
