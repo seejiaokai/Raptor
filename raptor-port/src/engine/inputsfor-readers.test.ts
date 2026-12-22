@@ -40,6 +40,7 @@ const ALLOWED: Record<string, { n: number; why: string }> = {
   'state/demoseed.ts': { n: 7, why: 'the demo seed: its own seeded records looked for and laid — 142\'s before the second squadron\'s people are seeded, and 149\'s own two (step 4, seedDemo149), looked for by their own man' },
   'ui/InputWindow.tsx': { n: 1, why: 'the ids of every input before a save of several, to find the one record the save added — ids, never a list' },
   'ui/inputedit.tsx': { n: 6, why: 'one man\'s own records — a clash of his leave or medical, his upchits, an OIL answer of his — a man\'s, whatever squadron' },
+  'state/changelines.ts': { n: 1, why: 'an index of every input by its id, read once for one command\'s lines of the change history (a look-up table, never a list shown): which input a line may still name' },
   'ui/changesmodel.ts': { n: 2, why: 'the records of ONE group filing (by its group id) — a look-up, never a list' },
   'probe-bridge.ts': { n: 4, why: 'the developer\'s test bridge hands the browser tests the whole list' },
   'ui/sanscal-model.ts': { n: 1, why: 'the SANS day\'s model walks the records it is HANDED — ui/SansDay.tsx hands it the signed-in person\'s own squadron\'s (inputsFor(myUnit(), iso)); the default is for its tests' },
