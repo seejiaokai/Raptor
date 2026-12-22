@@ -275,6 +275,9 @@ Implementer subagents report one of four statuses. Handle each appropriately:
 **NEEDS_CONTEXT:** The implementer needs information that wasn't provided. Provide the missing context and re-dispatch.
 
 **BLOCKED:** The implementer cannot complete the task. Assess the blocker:
+- If a fix it was sent to make has failed (the fault is still there), do not re-dispatch a builder: go to the fresh Fable in **4. The fix loop**, or to the breaker if that fix was the redesign (D4340)
+
+For any other blocker:
 1. If it's a context problem, provide more context and re-dispatch with the same model
 2. If the task requires more reasoning, re-dispatch a fresh Opus at a higher thinking level (D4227)
 3. If the task is too large, break it into smaller pieces
@@ -361,7 +364,7 @@ Everything else enters the loop. A fix round is one fix dispatch plus one
 scoped re-review.
 
 **A finding gets one fix: resume the implementer that last built this task.** Send it
-the open findings verbatim. Its context is intact: it knows the task, the code, and its own
+the findings still due their first fix, verbatim. Its context is intact: it knows the task, the code, and its own
 choices. If your harness cannot send another message to a live subagent,
 dispatch a fresh implementer carrying the brief path, the report-file path,
 and the findings — the report file is the persistent memory either way.
@@ -371,8 +374,9 @@ when the re-review says NOT ADDRESSED, a test or the walk still shows the
 fault, or the fault comes back later. A reader who says the design itself is
 wrong brings you here at once, with no fix first. A second patch on a cause
 nobody has found usually moves the fault instead of curing it.
-1. Dispatch a fresh Fable at high thinking, extra for a redesign, never max (D4227), with the brief path, the
-   report-file path, the fix diff and every open finding. It finds the cause and
+1. Dispatch a fresh Fable at high thinking, extra when a reader called the design wrong or the
+   fault has come back again, never max (D4227), with the brief path, the
+   report-file path, the fix diff and every open finding not yet redesigned. It finds the cause and
    returns a redesign, not code.
 2. If the redesign changes a choice the plan records as your human partner's, or
    anything they will see, that part goes to them first (D1625).
@@ -380,8 +384,9 @@ nobody has found usually moves the fault instead of curing it.
    with it, the brief path and the report-file path. A scoped re-review follows.
 
 **New breakage in a fix diff is a new finding,** with one fix of its own (the agent's
-reading of D4340). When a round leaves an old finding open and new breakage too, the
-Fable gets both.
+reading of D4340). When a finding is still open after its one fix and there is new breakage
+too, the Fable gets both. A finding still open after its redesign goes to neither: the
+breaker holds it.
 
 **Every round, either way:** the implementer fixes, re-runs the tests
 covering the amended code, appends its fix report to the same report file,
@@ -425,7 +430,7 @@ findings list. Out-of-scope observations go to the ledger as deferred
 minors — they never extend the loop.
 
 **After each round,** append to the ledger:
-`Task <N>: fix round <R>/5 (<patch | redesign>; <X> addressed, <Y> open — <finding one-liners, each marked new | fix used | redesign used>; commits <a7>..<b7>)`
+`Task <N>: fix round <R>/5 (<patch | redesign>; <X> addressed, <Y> open — <finding one-liners, each marked new | fix used | design called wrong | redesign used>; commits <a7>..<b7>)`
 The marks tell a chat resuming after a compaction which step each finding is due.
 
 Never fix findings yourself in the controller session — your context stays
@@ -490,7 +495,7 @@ already.
 
 The final review's findings follow the task loop's rules, read with the ledger beside them (D4340):
 
-- **A design called wrong, or a fault that already had its one fix in a task,** goes
+- **A design called wrong, or a fault that already had its one fix, but no redesign, in a task,** goes
   straight to a fresh Fable, and a fresh Opus builds the redesign. No patch first.
 - **Every other finding** gets its first fix in ONE dispatch with the complete list, not
   one fixer per finding. Per-finding fixers each rebuild context and re-run suites; a
@@ -499,9 +504,10 @@ The final review's findings follow the task loop's rules, read with the ledger b
 Each changed batch then gets a scoped re-review
 (`scripts/review-package PLAN_FILE FIX_BASE HEAD` over the fix range,
 [re-review-prompt.md](re-review-prompt.md)). A finding still open goes to the Fable.
-New breakage is a new finding with one fix of its own. The breaker holds here too:
-adjudicate what is left, parking it with a ruling. A load-bearing finding is never
-parked: it goes to your human partner before the work is called ready.
+New breakage is a new finding with one fix of its own. The breaker holds here too, with
+five rounds of its own: adjudicate what is left, parking it with a ruling. Here any real
+Critical or Important finding still open counts as load-bearing (the agent's reading). It
+is never parked: it goes to your human partner before the work is called ready.
 
 ## Finish
 

@@ -297,8 +297,8 @@ You MUST complete each phase before proceeding to the next.
      the box to the centre first) can pass a fix that does not cure. Instrument
      the events — every pointer, focus and change event on the elements
      involved, with their values — rather than re-reasoning the cause
-   - Hand it to a fresh Fable, at high thinking, extra for a redesign, never max
-     (D4227): the symptom,
+   - Hand it to a fresh Fable, at high thinking, extra when a reader called the
+     design wrong or the fault has come back again, never max (D4227): the symptom,
      how to reproduce it, what was tried and what the evidence shows. It finds
      the cause and redesigns; Opus builds the redesign
    - A helper that cannot start one stops and reports this evidence to the chat
@@ -347,7 +347,7 @@ If you catch yourself thinking:
 - **"One more fix attempt" (when one has already failed)**
 - **Each fix reveals new problem in different place**
 
-**All but the last two mean: STOP. Return to Phase 1.** The last two mean a fix has already failed: stop patching and go to Phase 4, step 4.
+**All but the last two mean: STOP. Return to Phase 1.** The last two mean a fix has already failed or the design is wrong: stop patching and go to Phase 4, step 4.
 
 ## your human partner's Signals You're Doing It Wrong
 
