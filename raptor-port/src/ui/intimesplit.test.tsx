@@ -12,7 +12,7 @@ import { DAYS } from '../engine/data'
 import { INPUTS } from '../engine/inputs'
 import { SCHED, signOf, dayApproved, dayShownPendCount } from '../engine/publish'
 import { ensureRowIds } from '../engine/rowids'
-import { resolveReporting } from '../engine/reporting'
+import { intimeFold, resolveReporting } from '../engine/reporting'
 import { hhmm } from '../engine/time'
 import { elogRows } from '../engine/editlog'
 import { initStore, wireStore, weekstashStore, notify } from '../state/store'
@@ -22,7 +22,7 @@ import { setPage } from '../state/view'
 import { installUndo, registerUndoStore, setCutoverModules, setUndoHooks } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
 import { openScheduler } from './board'
-import { viewDayHTML } from './html'
+import { intimeLineHTML, viewDayHTML } from './html'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -263,6 +263,26 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
     await put(WEEK, 0, 'VL IN TIME 0900<br>VL BRIEF 0800')
     expect(lines()).toEqual(['VL IN TIME 09:00', 'VL BRIEF 08:00', 'WX 06:30'])
     expect(at('VL')).toBe('08:00')
+  })
+
+  it('D4405 a time half typed under VL\'s line stands alone with the red note, while typing and once left', async () => {
+    expect(await put(WEEK, 0, 'VL IN TIME 0900<br>RU IN TIME 10:0')).toBe('RU: reporting line 2 has no recognised clock. Check the time.')
+    expect(lines()).toEqual(['VL IN TIME 09:00', 'RU IN TIME 10:0', 'WX 06:30'])
+    expect(document.querySelector('#eWeek .intimes[data-intimes="0|0"] [data-reporting-feedback]')!.textContent).toBe('RU: reporting line 2 has no recognised clock. Check the time.')
+    expect(at('VL')).toBe('09:00')
+    expect(at('RU'), 'the whole wave\'s line, never VL\'s').toBe('06:30')
+  })
+
+  it('what the box shows, read back and folded, is the line stored: a visit writes nothing (`WAVE 1:0900` too)', () => {
+    const d = document.createElement('div')
+    const bits = ['VL', 'IN TIME', '1:', '10:0', ':', '0900', '900', '1000H', '9:00', '2590', '1', '12', 'H', ' ', ' ', ',', '/', '8h00']
+    let n = 5
+    for (let k = 0; k < 8_000; k++) {
+      let s = ''
+      for (let j = 0; j < 1 + (k % 7); j++) { n = (n * 48271) % 2147483647; s += bits[n % bits.length] }
+      d.innerHTML = intimeLineHTML(s)
+      if (intimeFold(d.textContent) !== intimeFold(s)) expect.fail(JSON.stringify([s, d.textContent]))
+    }
   })
 
   it('a time against another word stands alone with its note, never silently given the next line\'s', async () => {

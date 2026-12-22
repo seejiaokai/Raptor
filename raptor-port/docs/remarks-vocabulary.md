@@ -126,7 +126,8 @@ a red warning; a blank B is checked and named as the **suggested brief**.
 rally lacking an applicable in-time. A clock attempted in a spelling the reader does not
 take — `8h00`, `8.00`, `08.00`, or digits glued to a word other than IN TIME (`0800RALLY`) — is a malformed
 clock too and gets the same line (W19, 5 Oct 26; against the words IN TIME, before or after, it is a time: D4317, D4319); digits that are plainly not a clock
-(`FL240`, `2 SHIPS`, `2.5 HRS`) do not. Other clockless notes remain inert.
+(`FL240`, `2 SHIPS`, `2.5 HRS`) do not. A time only half typed (`10:0`, `9:3`, `09:`) gets the line too, but only in a
+line that says IN TIME and has no other time (D4405). Other clockless notes remain inert.
 Drafts save and first publication, amendments and correcting reissues all remain
 allowed with a timing warning (D509); issued copies keep the warning normally.
 The add button's nominal lead and words are both set in Logic (D510/D511).

@@ -18,7 +18,7 @@
        untouched where data exercises it. */
 import { describe, expect, it } from 'vitest'
 import { intimeTime, intimeFold, waveInTime } from './events'
-import { reportingIssuesForWave, resolveReporting } from './reporting'
+import { lineClocks, reportingIssuesForWave, reportingLinesTyped, resolveReporting } from './reporting'
 import { hhmm, parseHM } from './time'
 const intimeMap=(w:any)=>Object.fromEntries((w.formations||[]).map((f:any)=>[f.cs,resolveReporting(w,f,parseHM(f.to)!).report]).filter(([,t]:any)=>t!=null))
 import { DAYS } from './data'
@@ -217,7 +217,8 @@ describe('D4317 a time typed straight against IN TIME is still the in-time', () 
     for (const s of ['0900IN', '09:00IN', '09:00RALLY', '09:00VL IN TIME', '0900INTIMES', '0900IN TIMES', '0900RALLY', '2590IN TIME', '25:90IN TIME', '8.00IN TIME', '8h00IN TIME']) { expect(intimeTime(s), s).toBeNull(); expect(intimeFold(s), s).toBe(s); expect(told(s), s).toBe(1) }
     for (const s of ['FL240IN TIME', 'A0900IN TIME', '12345IN TIME', 'VL 2IN TIME']) { expect(intimeTime(s), s).toBeNull(); expect(told(s), s).toBe(0) }
   })
-  it('every line without it reads and folds exactly as it did', () => {
+  it('every line without it reads as it did, and folds as it did but where the fold made another time', () => {
+    const times = (s: string) => lineClocks(s).map(c => c.min).filter(t => t != null).join()
     const oldTime = (s: string) => {
       for (const m of s.matchAll(/(?:^|[^A-Za-z0-9])(?:(\d{1,2}):(\d{2})|(\d{3,4}))\s*[HL]?(?![A-Za-z0-9])/gi)) {
         const h = m[1] != null ? +m[1] : +m[3]!.slice(0, -2), mi = m[1] != null ? +m[2]! : +m[3]!.slice(-2)
@@ -236,9 +237,86 @@ describe('D4317 a time typed straight against IN TIME is still the in-time', () 
       for (let j = 0; j < 2 + (k % 6); j++) { n = (n * 48271) % 2147483647; s += bits[n % bits.length] }
       if (/IN[\s-]*TIME\d|\d(\s*[HL])?IN[\s-]*TIME/i.test(s)) continue
       count++
-      if (intimeTime(s) !== oldTime(s) || intimeFold(s) !== oldFold(s)) expect.fail(JSON.stringify(s))
+      /* the old fold is the fold still, wherever it left every time of the line as it was; where it made another one of
+         them ("WAVE 1:0900" saved "WAVE 1:09:00", read 01:09) the time stays, and that one keeps the words typed */
+      const was = oldFold(s), kept = times(was) === times(s)
+      if (intimeTime(s) !== oldTime(s) || (kept ? intimeFold(s) !== was : times(intimeFold(s)) !== times(s))) expect.fail(JSON.stringify(s))
     }
     expect(count).toBeGreaterThan(40_000)
+  })
+})
+
+/* A1's and A2's find on the first code reads (23 Dec 26, G1), and the older [INTIME-LABEL-COLON] */
+describe('the colon the box adds never makes another time', () => {
+  it.each([
+    ['VL IN TIME1:0900', '09:00', 'VL IN TIME1:0900'], ['WAVE 1:0900', '09:00', 'WAVE 1:0900'], ['WAVE 1:0900IN TIME VL', '09:00', 'WAVE 1:0900IN TIME VL'],
+    /* refused time by time: the safe ones keep their colon */
+    ['WAVE 1:0900 BRIEF 1020', '09:00', 'WAVE 1:0900 BRIEF 10:20'], ['0900 VL 1:1000H', '09:00', '09:00 VL 1:1000H'],
+    ['WAVE 1: 0900', '09:00', 'WAVE 1: 09:00'],
+    /* one figure too many is no half-typed time: read as it is today, and saved as typed */
+    ['RU IN TIME 09:000', '00:00', 'RU IN TIME 09:000'],
+  ])('%s is in at %s and saved %s', (line, at, saved) => {
+    expect([hhmm(intimeTime(line)!), intimeFold(line), hhmm(intimeTime(saved)!), intimeFold(saved)]).toEqual([at, saved, at, saved])
+  })
+  it('for many lines: the same times in the same order before and after, and a second fold changes nothing', () => {
+    const times = (s: string) => lineClocks(s).map(c => c.min).filter(t => t != null).join()
+    const bits = ['VL', 'IN TIME', 'IN-TIME', '1:', '09:', '10:0', ':', '0900', '900', '1000H', '9:00', '09:00', '2590', '1', '12', '0', 'H', 'L', ' ', ' ', ',', '/', '-', '8h00']
+    let n = 11, refused = 0
+    for (let k = 0; k < 20_000; k++) {
+      let s = ''
+      for (let j = 0; j < 2 + (k % 7); j++) { n = (n * 48271) % 2147483647; s += bits[n % bits.length] }
+      const t = intimeFold(s)
+      if (times(t) !== times(s) || intimeTime(t) !== intimeTime(s) || intimeFold(t) !== t) expect.fail(JSON.stringify([s, t]))
+      if (lineClocks(t).some(c => c.min != null && !/^\d\d:/.test(t.slice(c.at)))) refused++
+    }
+    expect(refused, 'and some of them did hold a time that could not take its colon').toBeGreaterThan(100)
+  })
+})
+
+describe('which line joins which (D4318)', () => {
+  const w = { formations: [{ cs: 'VL', to: '14:00', aircraft: [] }, { cs: 'RU', to: '14:00', aircraft: [] }] }
+  const told = (...intimes: string[]) => reportingIssuesForWave({ ...w, intimes }).map((i: any) => i.msg)
+  const NOTE = (cs: string, n: number) => `${cs}: reporting line ${n} has no recognised clock. Check the time.`
+  it('the letters of a time nobody can read are no words of the line (A1\'s find, J1)', () => {
+    expect(reportingLinesTyped(['8h00', 'VL IN TIME', '1000', 'RU IN TIME'], w)).toEqual(['8h00 VL IN TIME', '1000 RU IN TIME'])
+    expect(reportingLinesTyped(['0900H', 'VL IN TIME', '1000H', 'RU IN TIME'], w)).toEqual(['0900H VL IN TIME', '1000H RU IN TIME'])
+  })
+  describe('D4405 a half-typed time in a line that says IN TIME stands alone, with the note', () => {
+    it.each(['10:0', '9:3', '09:', '10:0H', '10:0 L', '9:H'])('RU IN TIME %s: under VL\'s line, above it and by itself', half => {
+      const ru = `RU IN TIME ${half}`
+      expect(reportingLinesTyped(['VL IN TIME 0900', ru], w)).toEqual(['VL IN TIME 0900', ru])
+      expect(reportingLinesTyped([ru, 'VL IN TIME 0900'], w)).toEqual([ru, 'VL IN TIME 0900'])
+      expect(told('VL IN TIME 09:00', ru)).toEqual([NOTE('RU', 2)])
+      expect(told(ru)).toEqual([NOTE('RU', 1)])
+      expect([intimeTime(ru), intimeFold(ru)]).toEqual([null, ru])
+    })
+    it.each(['RU IN TIME10:0', '10:0IN TIME RU', '10:0HIN TIME RU', '10:IN TIME RU', '10:0H: RU IN TIME', 'RU IN-TIME 10:0', 'RU IN\u00a0TIME 10:0', 'RU IN  TIME 10:0', 'ru intime 10:0'])('%s the same', line => {
+      expect(reportingLinesTyped(['VL IN TIME 0900', line], w)).toEqual(['VL IN TIME 0900', line])
+      expect(told(line)).toHaveLength(1)
+    })
+    it('against another word it is a try too, as 09:00VL is', () => {
+      expect(reportingLinesTyped(['VL IN TIME 0900', '10:0RU IN TIME'], w)).toEqual(['VL IN TIME 0900', '10:0RU IN TIME'])
+      expect(told('10:0RU IN TIME')).toEqual([NOTE('VL', 1), NOTE('RU', 1)])
+    })
+    it('the words and the half on two lines open a line of their own; under a line with no time they join it', () => {
+      expect(reportingLinesTyped(['VL IN TIME 0900', 'RU IN TIME', '10:0'], w)).toEqual(['VL IN TIME 0900', 'RU IN TIME 10:0'])
+      expect(reportingLinesTyped(['VL IN TIME 0900', 'RU', 'IN TIME', '10:0'], w)).toEqual(['VL IN TIME 0900', 'RU IN TIME 10:0'])
+      expect(reportingLinesTyped(['VL IN TIME', '10:0', 'RU IN TIME', '1000'], w)).toEqual(['VL IN TIME 10:0', 'RU IN TIME 1000'])
+      expect(reportingLinesTyped(['FIRST WAVE', 'RU IN TIME 10:0'], w)).toEqual(['FIRST WAVE RU IN TIME 10:0'])
+    })
+    it('beside a time the app can read it is only words: no note', () => {
+      for (const s of ['VL IN TIME 0900 BRIEF 10:2', 'VL IN TIME 0900 RU IN TIME 10:0', 'IN TIME 10:0 0900']) { expect(intimeTime(s), s).toBe(540); expect(told(s), s).toEqual([]) }
+    })
+    it('a line that does not say IN TIME joins with no note, and figures with no colon are no half', () => {
+      for (const s of ['BRIEF 10:2', 'RATIO 2:1', '10:0', 'WITHIN TIME 10:0']) {
+        expect(reportingLinesTyped(['VL IN TIME 0900', s], w), s).toEqual(['VL IN TIME 0900 ' + s]); expect(told(s), s).toEqual([]) }
+      for (const s of ['RU IN TIME 10', 'RU IN TIME 09000', 'RU IN TIME 2 SHIPS', 'RU IN TIME 09.0', 'RU IN TIME 8h0']) expect(told(s), s).toEqual([])
+    })
+    it('standing alone, RU still has the whole wave\'s line, and never VL\'s time', () => {
+      const at = (intimes: string[]) => w.formations.map(f => { const r = resolveReporting({ ...w, intimes }, f, 840).report; return r == null ? null : hhmm(r) })
+      expect(at(['VL IN TIME 09:00', 'RU IN TIME 10:0'])).toEqual(['09:00', null])
+      expect(at(['VL IN TIME 09:00', 'RU IN TIME 10:0', '08:00 IN TIME'])).toEqual(['09:00', '08:00'])
+    })
   })
 })
 

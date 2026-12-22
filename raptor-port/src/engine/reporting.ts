@@ -29,22 +29,31 @@ export function scReport(f:any,toM:number,lead?:number|null){
 const LEAD='(^|[^A-Za-z0-9]|(?:^|[^A-Za-z0-9])IN[\\s-]*TIME)';
 const TAIL='(?=$|[^A-Za-z0-9]|IN[\\s-]*TIME(?![A-Za-z]))';
 const CLOCK=new RegExp(LEAD+'(?:(\\d{1,2}):(\\d{2})|(\\d{3,4}))((?:\\s*[HL])?)'+TAIL,'gi');
-export function intimeTime(s:any){
-  for(const m of String(s||'').matchAll(CLOCK) as any){
-    const h=m[2]!=null?+m[2]:+m[4].slice(0,m[4].length-2);
-    const mi=m[2]!=null?+m[3]:+m[4].slice(-2);
-    if(h<24&&mi<60)return h*60+mi;
-  }
-  return null;
+/* THE ONE SCAN: every clock-shaped figure of a line in order, with its place (its H or L in it) and, where it is a real
+   time, its minutes. The reader takes the first real one (D501); the fold writes the colons. */
+export interface LineClock { at:number; end:number; min:number|null; suf:string }
+export function lineClocks(s:any):LineClock[]{
+  return [...String(s==null?'':s).matchAll(CLOCK)].map((m:any)=>{
+    const h=m[2]!=null?+m[2]:+m[4].slice(0,-2), mi=m[2]!=null?+m[3]:+m[4].slice(-2);
+    return {at:m.index+m[1].length,end:m.index+m[0].length,min:h<24&&mi<60?h*60+mi:null,suf:m[5]};
+  });
 }
+const lineTimes=(s:string)=>lineClocks(s).map(c=>c.min).filter(t=>t!=null).join();
+export function intimeTime(s:any){return lineClocks(s).find(c=>c.min!=null)?.min??null;}
+/* THE COLON NEVER MAKES ANOTHER TIME (23 Dec 26): "WAVE 1:0900" was saved "WAVE 1:09:00" and read 01:09. A time takes its
+   colon only if the line then still reads the same times in the same order; one that would not is left as typed, and the
+   others keep theirs. It ends where no more can take one, so a line folded twice is a line folded once (the box's
+   "nothing changed" compare rests on that). All at once first: nearly every line passes there. */
 export function intimeFold(s:any){
-  return String(s==null?'':s).replace(CLOCK,
-    (all,lead,ch,cm,d4,suf)=>{
-      const h=ch!=null?+ch:+d4.slice(0,d4.length-2);
-      const mi=ch!=null?+cm:+d4.slice(-2);
-      if(!(h<24&&mi<60))return all;
-      return lead+String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')+suf;
-    });
+  let line=String(s==null?'':s); const times=lineTimes(line);
+  const put=(x:string,c:LineClock)=>c.min==null?x:x.slice(0,c.at)+hm24(c.min)+c.suf+x.slice(c.end);
+  const all=(x:string)=>lineClocks(x).reduceRight(put,x), whole=all(line);
+  if(lineTimes(whole)===times&&all(whole)===whole)return whole;
+  for(;;){
+    const next=lineClocks(line).map(c=>put(line,c)).find(x=>x!==line&&lineTimes(x)===times);
+    if(next==null)return line;
+    line=next;
+  }
 }
 /* W6 (D498, D504; the Codex stack check, 5 Oct 26): the ONE name of the wave's reporting box, wherever it is drawn —
    the box's button and ✕, the wave header, the changes window, the pending list, the change record, the toasts, Undo.
@@ -73,6 +82,15 @@ const rallyWord=bounded('RALLY');
    "0900VL IN TIME" always was: it was lost with no note, and a line typed under it would have given VL its time (D4318) */
 const ATTEMPTS=[new RegExp(LEAD+'(?:\\d{1,2}:\\d{2}|\\d{3,4})(?:\\s*[HL])?'+TAIL,'i'),
   new RegExp(LEAD+'(?:\\d{1,2}[.H]\\d{2}'+TAIL+'|(?:\\d{3,4}|\\d{1,2}:\\d{2})(?=[A-Z])(?![HL](?![A-Za-z0-9])))','i')];
+/* A TIME HALF TYPED (owner D4405, 23 Dec 26: "M2 with red note"): one or two figures and a colon with one figure or none
+   after it ("10:0", "09:"), an H or L after it or not. In a line that says IN TIME and has no time the app can read it is a
+   try at one: the line gets the note and never joins its neighbour's. IN TIME may stand straight against it on either side
+   (D4317, D4319), which inWord above does not take. */
+const HALF='\\d{1,2}:(?:\\d(?!\\d)|(?:\\s*[HL])?'+TAIL+')';
+const halfTyped=new RegExp(LEAD+HALF,'i');
+const saysInTime=/(?:^|[^A-Za-z0-9]|\d:\d?\s*[HL]?)IN[\s-]*TIME(?![A-Za-z])/i;
+/* every clock and every try at one, taken out to see whether a line has words of its own: the h of "8h00" is none */
+const TRIED=[CLOCK,...ATTEMPTS.map(re=>new RegExp(re.source,'gi')),new RegExp(LEAD+HALF+'(?:\\s*[HL](?![A-Za-z0-9]))?','gi')];
 const immediateWord=bounded('RALLY[ \\t]+AFTER[ \\t]+IN(?:[ \\t-]+TIME|TIME)?');
 export function parseReportingLines(w:any):ReportingLine[]{
   const css=[...new Set<string>((w.formations||[]).map((f:any)=>String(f.cs??'').trim()).filter(Boolean))];
@@ -91,7 +109,7 @@ export function parseReportingLines(w:any):ReportingLine[]{
     const targets=css.filter(cs=>bounded(cs.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(text));
     /* W19 (5 Oct 26): a clock ATTEMPTED in a spelling the reader does not take — 8h00, 8.00, 0800IN — gets the same
        "no recognised clock" line as 25:90; digits that are plainly not a clock (FL240, 2 SHIPS, 2.5 HRS) do not. */
-    const malformed=clock==null&&ATTEMPTS.some(re=>re.test(text));
+    const malformed=clock==null&&(ATTEMPTS.some(re=>re.test(text))||(saysInTime.test(text)&&halfTyped.test(text)));
     return {index,text,clock,activities,targets,immediate,malformed};
   });
 }
@@ -102,13 +120,17 @@ export function parseReportingLines(w:any):ReportingLine[]{
    would silently take its neighbour's.
    One exception to "joins the one above": where that one has its time and its words already, and the next timed line lacks
    what this one says — it is only a time, or this names a formation and it names none — the line opens the next in-time
-   ("VL IN TIME", "0900", "RU IN TIME", "1000" on four lines are VL at 09:00 and RU at 10:00). */
+   ("VL IN TIME", "0900", "RU IN TIME", "1000" on four lines are VL at 09:00 and RU at 10:00). A half-typed time under a line
+   that says IN TIME is such a next time too (D4405): "RU IN TIME" over "10:0" opens a line of its own, with the note. */
 export function reportingLinesTyped(typed:string[],w:any):string[]{
   const read=(text:string)=>{const p=parseReportingLines({formations:w&&w.formations,intimes:[text]})[0]!;
-    return {timed:p.clock!=null||p.malformed,named:p.targets.length>0,words:/[A-Za-z]/.test(text.replace(CLOCK,'$1'))};};
+    return {timed:p.clock!=null||p.malformed,named:p.targets.length>0,get half(){return halfTyped.test(text);},get says(){return saysInTime.test(text);},
+      get words(){return /[A-Za-z]/.test(TRIED.reduce((t,re)=>t.replace(re,'$1'),text));}};};
   const each=typed.map(read), out:string[]=[];
   typed.forEach((text,i)=>{
-    const now=each[i]!, above=out.length?read(out[out.length-1]!):null, next=each.slice(i+1).find(x=>x.timed);
+    const now=each[i]!, above=out.length?read(out[out.length-1]!):null;
+    let says=now.says;
+    const next=each.slice(i+1).find(x=>x.timed||((says=says||x.says)&&x.half));
     const opens=!above||(now.timed?above.timed:above.timed&&above.words&&!!next&&(!next.words||(now.named&&!next.named)));
     if(opens)out.push(text); else out[out.length-1]+=' '+text;
   });
