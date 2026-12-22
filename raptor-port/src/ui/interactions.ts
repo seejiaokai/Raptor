@@ -40,6 +40,7 @@ import { oilWaitThen, holdForOil } from './oilwait'
 import { openAvailWinFrom } from './availopen'
 import { withDaySnap, lateMates } from './html'
 import { openScheduler, openSchedulerByKeys, toggleSbwarn, boardTab, dayTplMenu, planMenu, switchDraft, noteOilPlan, takeOilPlan, SBWOPEN } from './board'
+import { intimePressed, leaveInTimeBox } from './textedit'
 import { findInputCell, hideHistBub, pinHistBubAt, findHistCell, findSeatRow, isSeatKey, onlyOn } from './histbubble'
 import { pickRosDay, hsSync } from './pan'
 import { isStandalone, saTyped, saFlies, CURWEEK } from '../engine/waves'
@@ -1385,6 +1386,7 @@ export function routeClick(e: MouseEvent) {
     if (!canEditSched() || !HOOKS.editMode()) { HOOKS.toast(`Only a scheduler can edit ${REPORTING_LABEL}`, 'warn'); return }
     const [dis, gis] = ita.dataset.itadd!.split('|'); const di = +dis, gi = +gis
     const w = DAYS[di] && DAYS[di].waves[gi]; if (!w || isStandalone(w)) return
+    leaveInTimeBox()   // a line still being typed is saved first: the new line's time is read from it, and it has its place
     const was = (w.intimes || []).join(', ')
     const parsed = parseReportingLines(w)
     const flights = (w.formations || []).filter((f:any) => !f.cx && parseHM(f.to) != null)
@@ -1429,7 +1431,10 @@ export function routeClick(e: MouseEvent) {
        before the deferred repaint. The attribute is the fallback for a
        button with no block around it (a stale or hand-made element). */
     const wrap = itd.closest('.intimes')
-    const ix = wrap ? [...wrap.querySelectorAll('[data-itdel]')].indexOf(itd) : +ixs
+    const at = wrap ? [...wrap.querySelectorAll('[data-itdel]')].indexOf(itd) : +ixs
+    /* the caret still in a line (an iPhone's tap does not move it): that line is saved first, and may move this one */
+    const now = intimePressed(di, gi, at, document.activeElement); leaveInTimeBox()
+    const ix = now(); if (ix == null) return   // its own words cleared: leaving it has just removed it
     const w = DAYS[di] && DAYS[di].waves[gi]; if (!w || (w.intimes || [])[ix] == null) return
     const was = w.intimes.join(', ')
     const gone = String(w.intimes[ix])

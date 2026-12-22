@@ -233,8 +233,8 @@
   "n": 24,
   "name": "D4318: two lines copied off the schedule are two",
   "file": "src/ui/textedit.ts",
-  "find": " && /\\S$/.test(s)) s += '\\n'",
-  "put": " && /\\S$/.test(s)) s += ''",
+  "find": " && COPIED_LINE(n as Element)) s += '\\n'",
+  "put": " && COPIED_LINE(n as Element)) s += ''",
   "tests": [
    "src/ui/intimesplit.test.tsx"
   ]
@@ -243,8 +243,8 @@
   "n": 25,
   "name": "D4318: styling inside a sentence opens no line",
   "file": "src/ui/textedit.ts",
-  "find": " && /\\S$/.test(s)) s += '\\n'",
-  "put": ") s += '\\n'",
+  "find": " && /\\S$/.test(s) && COPIED_LINE(n as Element)) s += ",
+  "put": " && COPIED_LINE(n as Element)) s += ",
   "tests": [
    "src/ui/intimesplit.test.tsx"
   ]
@@ -305,6 +305,116 @@
   "file": "src/ui/textedit.ts",
   "find": "!!row)).join(''))\n      readdress()",
   "put": "!!row)).join(''))",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 32,
+  "name": "D4318: a pressed ✕ is found by its line",
+  "file": "src/ui/textedit.ts",
+  "find": "done: false, at: b.matches('[data-tgnext],[data-itdel]') ? b.getBoundingClientRect() : null, it: delAgain(b) }",
+  "put": "done: false, at: b.matches('[data-tgnext],[data-itdel]') ? b.getBoundingClientRect() : null, it: null }",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 33,
+  "name": "a cleared line pressed at its own ✕ takes nothing else",
+  "file": "src/ui/textedit.ts",
+  "find": "(count() < was ? null : ix)",
+  "put": "ix",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 34,
+  "name": "D4318: the line pressed moves with the lines added",
+  "file": "src/ui/textedit.ts",
+  "find": ": ix + count() - was",
+  "put": ": ix",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 35,
+  "name": "D4318: the ✕ above stays where it is",
+  "file": "src/ui/textedit.ts",
+  "find": " || ix < at[2]!) return () => ix",
+  "put": ") return () => ix",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 36,
+  "name": "an iPhone tap on ✕ saves the line typed first",
+  "file": "src/ui/interactions.ts",
+  "find": "document.activeElement); leaveInTimeBox()",
+  "put": "document.activeElement)",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 37,
+  "name": "an iPhone tap on + In-time saves the line typed first",
+  "file": "src/ui/interactions.ts",
+  "find": "    leaveInTimeBox()   // a line still",
+  "put": "    // a line still",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 38,
+  "name": "the day change saves the line typed first",
+  "file": "src/ui/board.ts",
+  "find": "    leaveInTimeBox()   // an In-time line",
+  "put": "    // an In-time line",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 39,
+  "name": "D4318: a grip carries the line pressed",
+  "file": "src/ui/rowdrag.ts",
+  "find": "      if (now) { const ix = now();",
+  "put": "      if (now && false) { const ix = now();",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 40,
+  "name": "two rows joined into one stay one line",
+  "file": "src/ui/textedit.ts",
+  "find": " && COPIED_LINE(n as Element)) s +=",
+  "put": ") s +=",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 41,
+  "name": "D4318: a line's own box copied opens a line",
+  "file": "src/ui/textedit.ts",
+  "find": "el.classList.contains('itline') || ",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 42,
+  "name": "D4318: a copied bold clock opens a line",
+  "file": "src/ui/textedit.ts",
+  "find": " || /^\\s*\\d{1,2}:?\\d{2}(?!\\d)/.test(el.textContent || '')",
+  "put": "",
   "tests": [
    "src/ui/intimesplit.test.tsx"
   ]

@@ -19,6 +19,7 @@ import { markEdit, markDeletion, deletionWasIssued, markStructuralAdd, alAttr, d
 import { logAction } from '../engine/editlog'
 import { hideHistBub } from './histbubble'
 import { touchDragBusy } from './drag'
+import { leaveInTimeBox } from './textedit'
 import { shiftAircraft, shiftFormation, shiftWave, shiftKeys, keyDay, iuParts } from '../engine/keys'
 import { applyMove, sortWave, sortInTimes, sortDutyBlock, sortSims, sortGround, sortProg, sortDay } from '../engine/reorder'
 import { HIST } from '../state/history'
@@ -2149,6 +2150,7 @@ export function toggleSbwarn() { SBWOPEN = !SBWOPEN }
    setPage's sweep. */
 export function boardTab(n: number) {
   if (typeof document !== 'undefined') {
+    leaveInTimeBox()   // an In-time line is saved on the day left too, where the tap leaves the caret in it (an iPhone)
     const ae = document.activeElement as any
     if (ae && ae.dataset && (ae.dataset.bfld != null || ae.dataset.ifld != null)) {
       const iv = ae.value

@@ -1,6 +1,6 @@
 # Evidence sheet — a time typed against IN TIME counts, and two lines in one box are two ([INTIME-GLUED-TIME], D4317, D4318, D4319, 22 Dec 26)
 
-Branch `claude/intime-glued-time-532`, built by chat 532 (the time after the words) and chat 533 (the time before them, two lines in one box). A blank cell is a thing nobody has walked yet.
+Branch `claude/intime-glued-time-532`, built by chat 532 (the time after the words) and chat 533 (the time before them, two lines in one box); the faults at a press fixed by chat 534. A blank cell is a thing nobody has walked yet.
 
 ## The eight answers and the tier — FULL, high risk
 
@@ -44,13 +44,30 @@ Every reader goes through `reporting.ts parseReportingLines`; every typed write 
 
 ## The tests and the breaks
 
-Failing first: 12 of the engine's new tests and the box's one on the live app's code (`D:/raptor-work/532/red-engine.txt`, `red-box.txt`); 22 of the split's on the code before it (`D:/raptor-work/533/red-split.txt`). Green after. The breaks: `scripts/handpass/breaks/intime-glued-532.json`, 31.
+Failing first: 12 of the engine's new tests and the box's one on the live app's code (`D:/raptor-work/532/red-engine.txt`, `red-box.txt`); 22 of the split's on the code before it (`D:/raptor-work/533/red-split.txt`). Green after. The breaks: `scripts/handpass/breaks/intime-glued-532.json`, 42.
 
 **Tests that now expect the opposite (D4303):** `0800IN TIME + WX/NOTAMS` expected the "no recognised clock" note (`rally-workspan.test.ts`, W19 and RF5) and now expects none: it is 08:00, by his D4319. Two lines in one box, each with a time, expected one joined line (`intimesadd.test.tsx`, this branch's own) and now expect two, by his D4318.
 
 ## The host's own look, before the walk (chat 533, 22 Dec 26)
 
 `scripts/handpass/its-host.mjs` on index-CunQmbyX.js, desktop only: typed with Shift+Enter and left by Enter, two lines saved and drawn, one Undo, Redo, a reload; two lines copied off Edit Schedule's own boxes and pasted in one box, two lines; the board, `0900IN TIME VL` over `RU IN TIME1000`, two lines at 09:00 and 10:00; no errors. View-only Sched lets nobody select its words, so nothing can be copied from there. The phone half has NOT run: the script stopped on its own mistake, since mended. Not the walk. Output and pictures: `D:/raptor-work/533/host/`.
+
+## The faults both designers predicted, reproduced and fixed before the walk (chat 534, 22 Dec 26)
+
+`scripts/handpass/its-press.mjs`, each control pressed 100 ms with two lines typed and the caret still in the box, both pages, desktop and phone. Before: `D:/raptor-work/534/before/`, `before2/`; after: `after/`, all as wanted.
+
+| Pressed | Before | Now |
+|---|---|---|
+| A neighbour's ✕ below | the press was lost, nothing deleted | that line goes |
+| A neighbour's grip below, slow and quick | the new RU line was carried | the line pressed |
+| A CLEARED line's own ✕ (the live app does it too) | the line below was deleted as well | only the cleared line |
+| A cleared line, then the ✕ below (the live app too) | lost | that line goes |
+| ✕, "+ In-time", the board's day arrow by an iPhone's tap, the caret staying in (seen in a test only; no iPhone here) | the typed lines lost, or written over a neighbour | saved first |
+| Two pasted rows joined with Backspace | could still split (what both engines leave was looked at) | one line |
+
+Right before and after: a ✕ above, the desktop's day chips, a bold time cut or retyped. The box's OWN ✕ with two lines typed takes the first and leaves the second: no ruling, put to him.
+
+Failing first: 14 of `ui/intimepress.test.tsx`'s 17 (`D:/raptor-work/534/red-press.txt`); the cleared line's own ✕ was failing in the browser only, its test given the browser's layout since.
 
 ## The sizing (the order's §7.0)
 

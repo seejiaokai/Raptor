@@ -1014,6 +1014,14 @@ has had its chance to click (at once after a mouse, 400ms after a finger), a pre
 click reached no copy of it gives the click to the same button drawn again under the lift. Pinned:
 `e2e/schedule-tab.spec.ts` "one press of a button after a changed box does its job" (red first, phone and desktop).
 
+**An In-time line's own controls follow the LINE, not its number (D4318, 22 Dec 26).** Leaving an In-time box adds lines
+(two typed in it) or removes one (its words cleared), so every line below is renumbered. `textedit.ts intimePressed` is
+asked at the press and answered once the box is left: a line's ✕ (the press given to its button drawn again, or an
+iPhone's tap with the caret still in) and its grip (`rowdrag.ts`) act on the line they stood beside, and the ✕ of the line
+just cleared does nothing more. `leaveInTimeBox` saves the box first where a tap leaves the caret in it: ✕, "+ In-time"
+and the board's day change; the sorts and Undo do the same by their own code. A new control that renumbers these lines
+calls one of the two. Pinned: `ui/intimepress.test.tsx`; by hand, `scripts/handpass/its-press.mjs`.
+
 **Review fixes D509–D511 (3 Oct26):** blank B is named as suggested brief in
 timing messages. Both headers label a previous-day report `(prev day)`; the
 week adds only that exceptional marker beside the wave label, with no routine

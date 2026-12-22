@@ -58,9 +58,12 @@ const heal = (el: any, want: any) => { if (el.children.length || el.textContent 
    What a browser really leaves here was looked at for each way of pasting (22 Dec 26):
    - a table's row is one line, its cells a space apart; a lone cell keeps its own breaks;
    - a break in the pasted source's text is a space, as it is on screen;
-   - two lines copied off the schedule itself arrive with no line at all — each bold clock a span hard against the words
-     before it ("IN TIME<span>10:00H</span>") — so a span standing straight in the box, against a word, opens a line. A
-     span inside a pasted paragraph, or after a space, is only styling. The ✕ and the grip copied along are no words. */
+   - two lines copied off the schedule itself arrive with no line at all — each line's own box a span, or only its bold
+     clock ("IN TIME<span>10:00H</span>") — so such a span standing straight in the box, against a word, opens a line. A
+     span inside a pasted paragraph, or after a space, is only styling, and so is one that opens with a word: two rows
+     joined again with Backspace leave one (Chromium and WebKit, 22 Dec 26), and one row on screen is one line. The ✕ and
+     the grip copied along are no words. */
+const COPIED_LINE = (el: Element) => el.classList.contains('itline') || /^\s*\d{1,2}:?\d{2}(?!\d)/.test(el.textContent || '')
 const OWN_LINE = /^(DIV|P|LI|UL|OL|DL|DT|DD|TABLE|CAPTION|THEAD|TBODY|TFOOT|H[1-6]|PRE|BLOCKQUOTE|SECTION|ARTICLE|HEADER|FOOTER)$/
 function boxLines(box: Node): string[] {
   let s = ''
@@ -75,7 +78,7 @@ function boxLines(box: Node): string[] {
       s = s.slice(0, from) + '\n' + ((n as Element).children.length > 1 ? row.replace(/\n+/g, '\v') : row) + '\n'
     } else if (tag === 'TD' || tag === 'TH') { s += '\v'; walk(n, true); s += '\v' }
     else if (OWN_LINE.test(tag)) { s += '\n'; walk(n, true); s += '\n' }
-    else { if (tag === 'SPAN' && !inBlock && /\S$/.test(s)) s += '\n'; walk(n, inBlock) }
+    else { if (tag === 'SPAN' && !inBlock && /\S$/.test(s) && COPIED_LINE(n as Element)) s += '\n'; walk(n, inBlock) }
   })
   walk(box, false)
   /* \v: where two cells meet, one space whatever stood round it — never the spaces typed in a line, or leaving it
@@ -83,6 +86,25 @@ function boxLines(box: Node): string[] {
   return s.split('\n').map(x => x.replace(/\s*\v\s*/g, ' ').trim()).filter(Boolean)
 }
 const itLines = (box: Node, w: any) => reportingLinesTyped(boxLines(box), w)
+
+/* AN IN-TIME LINE'S CONTROL PRESSED WHILE THE CARET IS IN A LINE OF THE SAME WAVE (D4318; chat 534, 22 Dec 26). Leaving
+   the box adds lines (two typed in it) or takes its own away (its words cleared), so the line pressed may have moved by
+   the time the press is acted on: its ✕ was lost, or took the line now standing in its place, and its grip carried
+   another line. Asked at the press, answered after the box is left, from the lines the wave then has: whichever page's
+   copy of the line holds the caret, and whatever was redrawn between. null: the line pressed was the one cleared, and
+   leaving it has already taken it away. */
+export function intimePressed(di: number, gi: number, ix: number, typing: Element | null): () => number | null {
+  const at = (typing?.closest('[data-itline]') as HTMLElement | null)?.dataset.itline?.split('|').map(Number)
+  const count = () => (DAYS[di]?.waves?.[gi]?.intimes || []).length, was = count()
+  if (!at || at[0] !== di || at[1] !== gi || ix < at[2]!) return () => ix
+  return () => ix === at[2] ? (count() < was ? null : ix) : ix + count() - was
+}
+/* …and the box itself left, where a tap does not move the caret (an iPhone's, on a button): its lines are saved where
+   they stand before anything moves them. The callers: a line's ✕, "+ In-time", the board's day change. */
+export function leaveInTimeBox() {
+  const a = typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null
+  if (a?.closest?.('[data-itline]')) a.blur()
+}
 
 /* D502: preview the active text without writing a keystroke to history or
    repainting the editable span. The ordinary blur/Enter path still commits. */
@@ -153,12 +175,12 @@ if (typeof document !== 'undefined') {
    chance to click — at once after a mouse, a little later after a finger, whose focus moves only after the lift — a
    press whose button was replaced and whose click reached no copy of it gives the click to the replacement under the
    lift: the same button, drawn again. A press the browser clicked, or a button never replaced, is left alone. */
-type Press = { el: HTMLElement, html: string, done: boolean, at: DOMRect | null }
+type Press = { el: HTMLElement, html: string, done: boolean, at: DOMRect | null, it: (() => HTMLElement | null) | null }
 let PRESSED: Press | null = null
 const buttonOf = (t: any): HTMLElement | null => (t && t.closest ? t.closest('button') as HTMLElement | null : null)
 /* Edit Schedule's count line ([END-TIME-GUARD], the re-walk's N3) is the one such button whose words the save itself
    changes ("2 items missing a time" → "1 item…"): drawn again for the same day, it is the same button. */
-const sameButton = (b: HTMLElement, p: { el: HTMLElement, html: string }) => b === p.el || b.outerHTML === p.html
+const sameButton = (b: HTMLElement, p: Press) => b === p.el || (p.it ? b === p.it() : b.outerHTML === p.html)
   || (p.el.hasAttribute('data-tgnext') && b.getAttribute('data-tgnext') === p.el.getAttribute('data-tgnext'))
 /* ...and, its words right-aligned on the desktop, the shorter line's left end moves right (about 4px for "2 items" →
    "1 item"; the second re-walk's N4), so a press at that end lifts over no button. The line is then found by its day
@@ -172,11 +194,19 @@ const lineAgain = (p: Press, x: number, y: number): HTMLElement | null => {
   return [...document.querySelectorAll<HTMLElement>('button[data-tgnext]')]
     .find(b => b.getAttribute('data-tgnext') === day && overlap(b.getBoundingClientRect(), at)) || null
 }
+/* An In-time line's ✕ is the button that carries its line's NUMBER, which leaving the box changes: drawn again under a new
+   number the press was lost, and after a cleared line the line below stood under the lift with the old number, so its ✕
+   took that one too. It is found by its line (intimePressed), on the page it was pressed on. */
+const delAgain = (b: HTMLElement): Press['it'] => {
+  const at = b.dataset.itdel?.split('|').map(Number); if (!at) return null
+  const now = intimePressed(at[0]!, at[1]!, at[2]!, document.activeElement), page = b.closest('#schedBoard,#eWeek') || document
+  return () => { const ix = now(); return ix == null ? null : page.querySelector<HTMLElement>(`[data-itdel="${at[0]}|${at[1]}|${ix}"]`) }
+}
 if (typeof document !== 'undefined') {
   document.addEventListener('pointerdown', e => {
     const b = buttonOf(e.target)
     PRESSED = b && textBoxOf(document.activeElement)
-      ? { el: b, html: b.outerHTML, done: false, at: b.hasAttribute('data-tgnext') ? b.getBoundingClientRect() : null } : null
+      ? { el: b, html: b.outerHTML, done: false, at: b.matches('[data-tgnext],[data-itdel]') ? b.getBoundingClientRect() : null, it: delAgain(b) } : null
   }, true)
   document.addEventListener('pointercancel', () => { PRESSED = null }, true)
   document.addEventListener('click', e => { const b = buttonOf(e.target); if (PRESSED && b && sameButton(b, PRESSED)) PRESSED.done = true }, true)
@@ -188,7 +218,7 @@ if (typeof document !== 'undefined') {
       PRESSED = null
       if (p.done || p.el.isConnected) return
       const now = buttonOf(document.elementFromPoint(x, y))
-      const to = now ? (sameButton(now, p) ? now : null) : lineAgain(p, x, y)
+      const to = p.it ? (inBox(p.at!, x, y) ? p.it() : null) : now ? (sameButton(now, p) ? now : null) : lineAgain(p, x, y)
       if (to) to.click()
     }, e.pointerType === 'mouse' ? 0 : 400)
   }, true)
