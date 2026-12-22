@@ -1075,8 +1075,6 @@ export function oilSignDay(row: any): string {
 }
 /** …and its words: the tag's title, and what the card's label says to a screen reader — every unanswered day of it (D4357) */
 export const oilSignWords = (row: any): string => (oilSignDay(row) ? `Nobody has answered the OIL question for ${oilUnansweredWords(row)}` : '')
-/** …of one day alone: the opened day's card (ui/InputsCal.tsx) */
-export const oilSignNote = (iso: string): string => (iso ? `Nobody has answered the OIL question for ${oilDayLabel(iso)}` : '')
 /* the one-line standing beside the button: how many applicable days the
    record currently credits — or, none credited, how many it was answered No for
    while others are still unanswered (D4357: "no OIL on its 3" stood over a line

@@ -7261,8 +7261,8 @@ counts; unanswered-only stays the bell's business) — two surfaces draw it,
 both re-opening the same OilConfirm over EVERY applicable day with the
 standing answers pre-loaded. **Every save MERGES (22 Dec 26):** a given answer is written over those that stand
 (`inputedit.tsx mergeOil`), so a day the question did not ask keeps what it says, and one the input no longer covers
-stays on the record (D731). "Answer…" and the List's "OIL?" ask only the days still unanswered; the sheet's sentence
-goes on giving the whole count of days the input covers. The answer that stands, given again, is no change: nothing written,
+stays on the record (D731). "Answer…" and the List's "OIL?" ask only the days still unanswered, and the sheet's sentence
+names those days (his D4357 — `ui/oildaywords.ts`; every day asked: the whole count of days the input covers). The answer that stands, given again, is no change: nothing written,
 no stamp, no Undo step, no name cleared (D2869) — a Yes is the same Yes whatever half or full day it was stored at, so also after the
 "Full day of OIL" line moved (`oilStands`, `ui/msq-oil-same-answer.test.tsx`). Where any answer turns, every one given is
 written at the amount shown. "Only some days…" starts from the answers that still stand in the draft. Pinned in `ui/msq-oil-day-travels.test.tsx`:
@@ -12274,7 +12274,7 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
     page the line speaks for the ENTRY (`inputedit.tsx oilSummaryOf`): alike — exactly the old words; differing —
     "credited for 2 of 3 — Ranger: no" (each man with no credit named "no", one credited for only some days "1 of 2
     days"; a man who has not answered is named by the "Not answered yet" line under it, not here). It is drawn while
-    ANY man of the entry has an answer, and then "Change…" is the one button (no second "Answer…"). A reader's line
+    ANY man of the entry has an answer, with "Change…" beside it (every day); where days are still unanswered, their own line stands under it with "Answer…", which asks only those (his D4356, 22 Dec 26 — until then "Change…" was the one button). A reader's line
     carries no button (A7). In the schedule's and the board's dialog the line is the one man's, as before.
     *(SUPERSEDED 12 Oct 26 by the one-rule build — owner D762, which changes D731 (4): an input has one OIL answer
     for everyone in it, so its people can no longer carry different answers and there is nothing to count.
@@ -12287,7 +12287,7 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
     own answer" inside an input of several, so that last heading is never drawn; the heading's words are the
     window's title (`ui/inputedit.tsx inputWho`) — the first NAMED person A to Z and "+N", never "ALL AVAIL +1".)*
   - **An OIL day in another year says its year (A5).** `inputedit.tsx oilDayLabel` — "9 Jan 2027" — is the one label of
-    the question's heading, the window's two "not answered yet" lines and the desktop row's "OIL?" chip.
+    one day in the window's "Not answered yet: …" line, the question's heading and the "OIL?" note; several days are said by `ui/oildaywords.ts` (his D4357: "16 and 17 Jul", "17 to 19 Jul", "5 of 6 non-working days").
   - **Taking a request off names it (D731 (5)).** "Ranger's Sports day taken off the programme"; where its row stood on
     another day, "…taken off Tuesday's programme"; where it was filed under Unavailable, "…taken out of Unavailable"
     (`interactions.ts`, the week and the board alike). "Accept undone" is said nowhere.

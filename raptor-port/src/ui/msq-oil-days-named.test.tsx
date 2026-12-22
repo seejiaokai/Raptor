@@ -4,10 +4,10 @@
    days". The words are said by one body (ui/oildaywords.ts, its own test for every shape); here, the places they stand. */
 import { afterEach, describe, expect, it } from 'vitest'
 import { withThird } from '../test-support/msq-world'
-import { $, app, doing, guardTeardown, press, tid } from '../test-support/msq-guard-testkit'
+import { $, app, doing, guardTeardown, press, tap, tid } from '../test-support/msq-guard-testkit'
 import { INPUTS } from '../engine/inputs'
 import { NOTICES } from '../state/notices'
-import { setInpView, setPage } from '../state/view'
+import { setCalMonth, setInpView, setPage } from '../state/view'
 import { holidayAdd } from '../leavewar/state/store'
 import { commitInput, draftOf } from './inputedit'
 import { setInpEdit, setOilList } from './pops'
@@ -62,6 +62,12 @@ describe('the window’s line, its question and the List’s "OIL?" name the sam
   it('an input of several people: the same words on its "OIL?"', async () => {
     await world(16, 18, { [day(18)]: 1 }, [HEX, CINDER])
     expect($('[data-oilask]')?.title).toBe('Nobody has answered the OIL question for 16 and 17 Jul — tap to answer it')
+  })
+  it('the card of a day opened on the calendar: every unanswered day, not the first alone', async () => {
+    await world(16, 18, { [day(18)]: 1 })
+    await doing(() => { setInpView('cal'); setCalMonth({ y: 2026, m: 7 }) })
+    await tap($(`[data-icday="${day(16)}"]`), 'Thu 16 Jul')
+    expect(tid('idy-oil')?.title).toBe('Nobody has answered the OIL question for 16 and 17 Jul')
   })
 })
 describe('the answered line beside unanswered days', () => {
