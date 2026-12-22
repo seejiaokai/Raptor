@@ -30,10 +30,13 @@ const LEAD='(^|[^A-Za-z0-9]|(?:^|[^A-Za-z0-9])IN[\\s-]*TIME)';
 const TAIL='(?=$|[^A-Za-z0-9]|IN[\\s-]*TIME(?![A-Za-z]))';
 const CLOCK=new RegExp(LEAD+'(?:(\\d{1,2}):(\\d{2})|(\\d{3,4}))((?:\\s*[HL])?)'+TAIL,'gi');
 /* THE ONE SCAN: every clock-shaped figure of a line in order, with its place (its H or L in it) and, where it is a real
-   time, its minutes. The reader takes the first real one (D501); the fold writes the colons. */
+   time, its minutes. The reader takes the first real one (D501); the fold writes the colons. Figures, a colon and
+   exactly three figures ("09:000") hold no clock: the three were read alone, 00:00, a crew in at midnight with no note
+   (23 Dec 26). However many stand before the colon, or "1210:010" would hold one time more than "12:10:010", its own fold. ATTEMPTS below still finds them, so the line is told, as 8h00 is (W19). */
 export interface LineClock { at:number; end:number; min:number|null; suf:string }
 export function lineClocks(s:any):LineClock[]{
-  return [...String(s==null?'':s).matchAll(CLOCK)].map((m:any)=>{
+  const line=String(s==null?'':s), over=(m:any)=>m[4]?.length===3&&m[1]===':'&&/\d/.test(line.charAt(m.index-1));
+  return [...line.matchAll(CLOCK)].filter(m=>!over(m)).map((m:any)=>{
     const h=m[2]!=null?+m[2]:+m[4].slice(0,-2), mi=m[2]!=null?+m[3]:+m[4].slice(-2);
     return {at:m.index+m[1].length,end:m.index+m[0].length,min:h<24&&mi<60?h*60+mi:null,suf:m[5]};
   });

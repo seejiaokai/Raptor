@@ -236,6 +236,7 @@ describe('D4317 a time typed straight against IN TIME is still the in-time', () 
       let s = ''
       for (let j = 0; j < 2 + (k % 6); j++) { n = (n * 48271) % 2147483647; s += bits[n % bits.length] }
       if (/IN[\s-]*TIME\d|\d(\s*[HL])?IN[\s-]*TIME/i.test(s)) continue
+      if (/\d:\d{3}(?!\d)/.test(s)) continue   // one figure too many: no clock since 23 Dec 26, its own tests below
       count++
       /* the old fold is the fold still, wherever it left every time of the line as it was; where it made another one of
          them ("WAVE 1:0900" saved "WAVE 1:09:00", read 01:09) the time stays, and that one keeps the words typed */
@@ -253,8 +254,6 @@ describe('the colon the box adds never makes another time', () => {
     /* refused time by time: the safe ones keep their colon */
     ['WAVE 1:0900 BRIEF 1020', '09:00', 'WAVE 1:0900 BRIEF 10:20'], ['0900 VL 1:1000H', '09:00', '09:00 VL 1:1000H'],
     ['WAVE 1: 0900', '09:00', 'WAVE 1: 09:00'],
-    /* one figure too many is no half-typed time: read as it is today, and saved as typed */
-    ['RU IN TIME 09:000', '00:00', 'RU IN TIME 09:000'],
   ])('%s is in at %s and saved %s', (line, at, saved) => {
     expect([hhmm(intimeTime(line)!), intimeFold(line), hhmm(intimeTime(saved)!), intimeFold(saved)]).toEqual([at, saved, at, saved])
   })
@@ -280,6 +279,26 @@ describe('which line joins which (D4318)', () => {
   it('the letters of a time nobody can read are no words of the line (A1\'s find, J1)', () => {
     expect(reportingLinesTyped(['8h00', 'VL IN TIME', '1000', 'RU IN TIME'], w)).toEqual(['8h00 VL IN TIME', '1000 RU IN TIME'])
     expect(reportingLinesTyped(['0900H', 'VL IN TIME', '1000H', 'RU IN TIME'], w)).toEqual(['0900H VL IN TIME', '1000H RU IN TIME'])
+  })
+  /* the host's read of the redesign (23 Dec 26): "09:000" was read 00:00, a crew in at midnight with no note. It is a time tried
+     in a spelling the reader does not take, as 8h00 and 8.00 are (W19) */
+  describe('one or two figures, a colon and exactly three figures is no clock, but a try at one', () => {
+    it.each(['RU IN TIME 09:000', 'RU IN TIME 9:000', 'RU IN TIME09:000', '09:000IN TIME RU', '09:000H: RU IN TIME', 'RU 09:000 L', 'WAVE 1:900 RU'])('%s: no time, saved as typed, the note, and a line of its own', line => {
+      expect([intimeTime(line), intimeFold(line), waveInTime({ formations: [], intimes: [line] })]).toEqual([null, line, null])
+      expect(told(line)).toEqual([NOTE('RU', 1)])
+      expect(told('VL IN TIME 09:00', line)).toEqual([NOTE('RU', 2)])
+      expect(reportingLinesTyped(['VL IN TIME 0900', line], w)).toEqual(['VL IN TIME 0900', line])
+      expect(reportingLinesTyped([line, 'VL IN TIME 0900'], w)).toEqual([line, 'VL IN TIME 0900'])
+    })
+    it('the words and the try on two rows open a line of their own', () => {
+      expect(reportingLinesTyped(['VL IN TIME 0900', 'RU IN TIME', '09:000'], w)).toEqual(['VL IN TIME 0900', 'RU IN TIME 09:000'])
+    })
+    it('beside a time the app can read it is passed over; four figures, or no figure before the colon, are a time still', () => {
+      expect(['RU IN TIME 09:000 1000', 'VL IN TIME 0900 BRIEF 10:200'].map(intimeTime)).toEqual([600, 540])
+      expect(['WAVE 1:0900', 'IN TIME:900', 'WAVE 1: 900', 'A:900'].map(intimeTime)).toEqual([540, 540, 540, 540])
+      /* however many figures stand before the colon: a time, folded, must not change what follows it */
+      expect(lineClocks('1210:010').map(c => c.min)).toEqual(lineClocks('12:10:010').map(c => c.min))
+    })
   })
   describe('D4405 a half-typed time in a line that says IN TIME stands alone, with the note', () => {
     it.each(['10:0', '9:3', '09:', '10:0H', '10:0 L', '9:H'])('RU IN TIME %s: under VL\'s line, above it and by itself', half => {
