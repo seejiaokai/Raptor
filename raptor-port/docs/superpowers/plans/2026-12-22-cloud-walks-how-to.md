@@ -7,8 +7,9 @@ walks across all chats are scored; keep the score (the end).
 
 ## When
 - **Cloud:** a live walk, desktop or phone, whose wait on the PC is known to be over 5 minutes, or that has waited 5 minutes;
-  the second Opus walker of a medium- or high-risk walk, at once, even when the PC is free. No limit for
-  now on how many run at once, in a chat or across chats (his word, 22 Dec); the sizing step still sets how many walkers a job needs.
+  the second Opus walker of a medium- or high-risk walk, at once, even when the PC is free. For now
+  there is no limit on how many cloud walks run together, in a chat or across chats (his word, 22 Dec); the sizing step still
+  sets how many walkers a job needs (the agent's reading).
 - **The PC:** rows judging fit, wrapping or exact looks (the cloud's letters differ); any walk whose cloud start is refused.
 - **As before:** a finished desktop script (`raptor-port/scripts/ci/walk-send.mjs`), heavy checks to GitHub first (D3994),
   each job's sizing, scenarios, roll-call and evidence sheet. Walkers are Opus for now (D4365): the first signs off, the
