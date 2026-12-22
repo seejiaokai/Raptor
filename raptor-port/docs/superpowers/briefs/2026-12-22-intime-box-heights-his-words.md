@@ -57,3 +57,9 @@
 **His answer:** *"go, Q1 A"*
 
 **The rules:** his Q2 "A" (two lines typed in one box) is D4318; his Q1 "A" (a time straight before the words) is D4319.
+
+# A second line that is not an in-time (22 Dec 26, to chat 533)
+
+**The question (Q3), its picture sent (Edit Schedule, `BRIEF 10:20` as a line of its own):** "Say you type `VL IN TIME 0900` and, under it in the same box, `BRIEF 1020`." A (recommended, and how it is built): `BRIEF 10:20` becomes its own In-time line; it names no formation, so any formation in that wave without its own line is in at 10:20, as the app already does when it is typed as a separate line. B: only a line that names a formation or says IN TIME stands alone; `BRIEF 1020` stays in VL's line and sets nobody's in-time. "Should a second line like `BRIEF 1020` become its own In-time line: A or B?"
+
+**His answer:** *"A"* (D4353).
