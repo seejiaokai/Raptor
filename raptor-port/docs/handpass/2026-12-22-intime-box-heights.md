@@ -66,7 +66,7 @@ no test; each now has one in `engine/intimeheights.test.ts`. Run again on 609649
 ## The scenarios
 
 Designed blind by a fresh Opus (high): `../superpowers/briefs/2026-12-22-intime-box-heights-scenarios-opus.md`, 25 scenarios. By Astra (high, blind): `…-scenarios-astra.md` beside it,
-25 scenarios and a table of common settings. One brief for both: `../superpowers/briefs/2026-12-22-intime-box-heights-scenario-brief.md`. The two lists are still to be combined here, each EXPECTED line checked against its ruling:
+25 scenarios and a table of common settings. One brief for both: `../superpowers/briefs/2026-12-22-intime-box-heights-scenario-brief.md`. **Combined by chat 527 into 28**, each EXPECTED line checked against its ruling or the settings, with what is set aside and why, and the lessons: `../superpowers/briefs/2026-12-22-intime-box-heights-walk.md`, the walkers' brief.
 
 ## Finds before the walk
 
@@ -86,7 +86,7 @@ Designed blind by a fresh Opus (high): `../superpowers/briefs/2026-12-22-intime-
 1. **Type:** A (a rule inside one shared calculation), D (drawn in several places), G (published days, Undo, a reload).
 2. **What only a walk could find:** a drawing or a reader not wired to the one reading; the box after each way out of it; the marks on a published day; the phone.
 3. **The ledger:** type A walks found 2 faults in the change in nine walks; type D found some in every one of ten; type G 20 in seven.
-4. **The walk chosen:** to be written once both lists are combined — a Sonnet walker and a fresh Opus walker (D4342), first estimate about half an hour.
+4. **The walk chosen (chat 527):** 28 scenarios, phone 402 and desktop 1536, on one frozen build (`index-DwGdhZGh.js`, the code of the commit that names D4316). A Sonnet walker (high) takes 1 to 14, what a person sees and does; a fresh Opus (high) takes 15 to 28, what is saved and worked out from it, bad data and the last press after a switch (D4342). Side by side, about 1 to 1¼ hours, by the walkers of 19 and 20 Dec (49 scenarios, four walkers, 49 to 76 min each). More than the first half hour: the two lists named fifteen places and readers the first estimate had not. Tests carry only repeated spellings of a route walked (the brief's §4).
 5. **After the walk:** its row in `docs/walk-ledger.md`.
 
 ## The host's short run (the walkers' recipe)
@@ -95,6 +95,8 @@ Designed blind by a fresh Opus (high): `../superpowers/briefs/2026-12-22-intime-
 error; the published-day group 2 PASS (Redo, and the line kept after a reload). Pictures: `D:/raptor-work/526/walks/host/`. **Its own fault, mended in the script:**
 Undo by the keys after Tab undoes the typing in the next box, so Undo is pressed by its button; that run was still waiting for the PC. **To look at in it:**
 whether the changed line on a published day wears its dotted amendment line on the board — not seen in the first picture, taken small.
+
+**Chat 527, on `index-DwGdhZGh.js`:** desktop 30 PASS, phone 30, the fill 1, the published day 2, no console error (`D:/raptor-work/527/walks/host/`). **The amendment line, answered (`ith-mark.mjs`, `D:/raptor-work/527/walks/mark/`):** it is drawn as soon as the caret has left, by Enter or a press elsewhere, on the board and the week; after Tab the caret stands in the next box and the screen waits to redraw. An ordinary line with no height does the same, so it is neither this job's nor a fault.
 
 ## What was not walked, and why
 
