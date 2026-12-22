@@ -102,7 +102,7 @@ describe('D4240 Selected days at Logout', () => {
     ['Discard drops two other boxes but keeps the words', true, false, 'bar'],
     ['D4276 Logout when the final save refuses', false, true, 'bar'],
     ['D4276 Logout after Discard stops before asking the Tracker', true, true, 'bar'],
-    ['D4276 Logout on another page', false, true, 'away'],
+    ['D4331 Logout on another page: the words are tried before the chart edits are asked about', false, true, 'away'],
     ['D4276 Logout in the phone menu', false, true, 'menu'],
   ] as const)('%s', async (_, other, refuse, route) => {
     await app('hunter')
@@ -158,13 +158,9 @@ describe('D4240 Selected days at Logout', () => {
     })
     try {
       await logout()
-      if (route === 'away') {
-        await untilTrackerAsks()
-        expect(C.dlg.msg).toContain('Save them before logging out?')
-        expect(refused).toBe(0)
-        await doing(() => C.dlgClose('__alt__')) // Discard the chart edits, still signed in.
+      if (route === 'away') { // D4331. He stays signed in, so nothing asked about his chart edits: they are still there.
         expect(C.dlg).toBeFalsy()
-        expect(C.sylDirty).toBe(false)
+        expect(C.sylDirty).toBe(true)
       }
       if (other) {
         expect(cardWords()?.sub).toBe('Selected days')
@@ -186,13 +182,18 @@ describe('D4240 Selected days at Logout', () => {
         expect(toastsSince(notes)).toEqual(route === 'away' ? [note] : [])
         expect([bid().remarks, bid().till, rowDocIds(bid())]).toEqual(['Old', undefined, []])
         expect(_timelineEntries()).toHaveLength(n)
-        expect(trackerAsk).toHaveBeenCalledTimes(other ? 0 : 1)
+        expect(trackerAsk).not.toHaveBeenCalled()
         expect(queue.status).toBe('unsaved')
         expect(sent).not.toHaveBeenCalled()
         clock.mockReturnValue(600)
         await logout()
         if (other) await press(tid('discard-go'))
-        expect(trackerAsk).toHaveBeenCalledTimes(other ? 1 : 2)
+        if (route === 'away') {
+          await untilTrackerAsks()
+          expect(C.dlg.msg).toContain('Save them before logging out?')
+          await doing(() => C.dlgClose('__alt__'))
+        }
+        expect(trackerAsk).toHaveBeenCalledTimes(1)
         expect(sent).toHaveBeenCalledTimes(1)
         expect(sent.mock.calls[0]![0]).toContainEqual(expect.objectContaining({ id: 'held', value: 'still queued' }))
       }
@@ -212,6 +213,48 @@ describe('D4240 Selected days at Logout', () => {
       await queue.flush()
       watchSaves(null)
     }
+  })
+  it('D4331 a refused remark: Discard leaves the half-typed Help report as it was; the second Logout goes', async () => {
+    await app('hunter')
+    await goLeaveWar()
+    const pid = PID.ranger, day = '2026-07-20'
+    await doing(() => { expect(setCell(pid, day, 'LL', { remarks: 'Old' })).toBe(true) })
+    const from = tid(`cell-${pid}-${day}`)!, to = tid(`cell-${pid}-2026-07-21`)!
+    const previous = document.elementFromPoint
+    document.elementFromPoint = () => to
+    try {
+      await act(async () => {
+        fireEvent.pointerDown(from, { pointerId: 1, pointerType: 'mouse', clientX: 5, clientY: 5, button: 0 })
+        fireEvent.pointerMove(window, { pointerId: 1, pointerType: 'mouse', clientX: 40, clientY: 5 })
+        fireEvent.pointerUp(window, { pointerId: 1, pointerType: 'mouse', button: 0 })
+      })
+      await settle()
+    } finally { document.elementFromPoint = previous }
+    await typeIn('[data-testid="sel-remarks"]', 'Private')
+    await doing(() => viewSetPage('help'))
+    /* two boxes: what it is about, and the words */
+    const cat = $('#bugText')!.closest('form, section, .panel, .card, #page-help')!.querySelector('select') as HTMLSelectElement
+    await act(async () => { fireEvent.change(cat, { target: { value: [...cat.options].map(o => o.value).find(v => v !== cat.value)! } }) })
+    await typeIn('#bugText', 'The week will not open')
+    const picked = cat.value
+    const report = () => [($('#bugText') as HTMLTextAreaElement | null)?.value, cat.value]
+    const clock = vi.spyOn(tapClock, 'now').mockReturnValue(0)
+    setConflictChecker(() => (activeEnvelope()?.type === 'lw.reqmeta' ? 'Words changed elsewhere' : null))
+    const remark = () => recordsAt(pid, day).find(r => r.kind === 'request')!.remarks
+    try {
+      await barLogout()
+      expect(cardWords()?.sub, 'the premise: the question names the report alone').not.toContain('Selected days')
+      await press(tid('discard-go'))
+      expect(SESSION, 'still signed in').not.toBeNull()
+      expect([report(), remark(), reloads]).toEqual([['The week will not open', picked], 'Old', 0])
+      expect(tid('sel-remarks')).toHaveProperty('value', 'Private')
+      clock.mockReturnValue(600)
+      await barLogout()
+      await press(tid('discard-go'))
+      await vi.waitFor(() => expect(SESSION).toBeNull())
+      expect([remark(), reloads]).toEqual(['Old', 1])
+      expect(storedAnywhere('The week will not open')).toEqual([])
+    } finally { setConflictChecker(null); clock.mockRestore() }
   })
 })
 

@@ -14,13 +14,14 @@
    NOT reloaded: on an iPhone a reload would lose it unasked (storage/savewait.ts), so the session is ended and the
    failed-save band stays up with its Retry, as it does anywhere else. The reload is a seam so the unit tests, which run
    with no page to reload, can see that it is called and in what order. */
+import { flushSync } from 'react-dom'
 import { resetSession, notify, setPage } from '../state/store'
 import { trackerMayLogOut } from '../tracker/role.js'
 import { flushSaves, saveSending, saveWaitingOrSending, onSavesLanded, onlyDocWritesWaiting } from '../storage/savewait'
 import { SESSION } from '../state/auth'
 import { pageOffered } from '../state/perms'
 import { noteKeptName } from './signinhold'
-import { askDiscardAt, closeWarBidsOnSignOut, warPickedOpen, whileLeavingBy } from '../state/guard'
+import { askDiscardAt, closeWarBidsOnSignOut, closeWarPicked, warPickedOpen, whileLeavingBy } from '../state/guard'
 import { guardRow, formsAtRisk, closeNamedForm, closeAsADoor, GUARD_ROWS } from './guard'
 import { toastLeftMs, toastShowing, keepToast, hushToast } from './toast'
 import { docWarning, whoKey } from '../state/docs'
@@ -104,6 +105,10 @@ async function signOut(o: LogOutOpts): Promise<boolean> {
   if (asked) { CARD = asked.go; try { answer = await asked.go } finally { CARD = null } }
   o.menu?.()
   if (!answer) return false
+  /* D4331: THE DRAG WINDOW'S WORDS ARE TRIED FIRST, before any other half-typed work goes. If they will not save he stays
+     signed in (D4276), so everything else must still be as he typed it, whatever he answered: the forms below, and the
+     chart edits the Tracker asks about after them (its question still comes last — D3436). */
+  if (warPickedOpen() && !whileLeavingBy('logout', () => closeAsADoor(() => closeWarPicked(flushSync)))) return false
   /* (the forms he answered Discard for, carried with the press — never a module flag — into the Tracker's page change, so
      it is never asked again: the brief's row 14) */
   const discard = asked?.named
@@ -117,13 +122,12 @@ async function signOut(o: LogOutOpts): Promise<boolean> {
        leaves him signed in on the Tracker with what he discarded gone). Closed by each form's own quiet closer, in the same
        closing mode. Only here: an Undo still closes only what its step closes, and a Logout that asked nothing closes
        nothing before the Tracker's question, as before */
-    // D4276. The form named above may deliberately still be open. Never try it twice.
+    // (a Leave War window named above has had its close: never tried twice)
     if (asked) for (const row of GUARD_ROWS) {
       if (row.id === 'lwsheet' && discard?.includes(row.id)) continue
       if (row.form && row.open()) closeNamedForm(row.id)
     }
   }))
-  if (asked && warPickedOpen()) return false
   /* the Tracker tab comes forward for its question only where it is offered: in the member view over a draft held on
      another squadron, opening it would count as opening one of his own pages and move the Tracker off that draft
      (state/store.ts landOnOfferedPage); the question is then asked over the page he is on (core.js) */
