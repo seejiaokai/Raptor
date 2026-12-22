@@ -24,8 +24,8 @@ the later merge keeps both (D78).
 ### CHAT 518 — THE NIGHT OF 22 to 23 Dec 26 — verify before use
 - **After a compaction:** re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).
 - **His word:** `/overnight 12`, typed at about 02:14 on 23 Dec in the chat "Overnight chat notifications" (read there by this chat); then "Low" here at about 02:26, to a message recommending jobs 1 and 2 on Low. The hours end about 14:14. No "auto merge live": nothing merges.
-- **Job 1:** the 21 faults of [ASTRA-LOOK-BACK-FAULTS]: run their saved tests against the newest `claude/msq-faults-486` and `claude/msq-guard-496`; list each as still there, cured, or needs a look. No fix, no app change. The list goes into the briefs page.
-- **Job 2:** correct the seven later walks' prompt (`D:/raptor-work/425/prompt-447-walks.md`) as a page beside the briefs; a fresh Opus checks it.
+- **Job 1, DONE:** the saved tests of [ASTRA-LOOK-BACK-FAULTS] run on GitHub against `claude/msq-faults-486` (`5e7faedcf2`) and `claude/msq-guard-496` (`bf73567bb2`): on the first, OIL R1-5, R1-6 and R1-7 are cured; every other fault of the three jobs is still there on both. The table is in the briefs page, "Which faults are still there". No fix, no app change.
+- **Job 2, DONE:** the seven later walks' prompt corrected: `raptor-port/docs/superpowers/briefs/2026-12-23-look-back-walks-prompt.md`. A fresh Opus (medium) read it: 12 points, the main ones checked by the host and all taken.
 - **NOT to be done:** job 3, the OIL fix plan. It needed his yes; he gave none.
 - **Branch:** this one, `claude/great-vaughan-580ecd`, records only. Scratch: `D:/raptor-work/518/`. No walk: no app change.
 - **The PC may sleep:** auto mode refused the keep-awake hold; he was told.

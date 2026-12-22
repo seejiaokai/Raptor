@@ -87,18 +87,36 @@ could go ahead alone and what it would cost; do not start it unasked.
 
 **Parked, his to decide, not yours (D994):** R2-2 and R5-5.
 
+## Which faults are still there (chat 518, the night of 23 Dec 26)
+The 42 saved tests were run on GitHub, one run each, against `claude/msq-faults-486` at `5e7faedcf2` (run 51137862020) and
+`claude/msq-guard-496` at `bf73567bb2` (run 51137862988). Unit tests only: nothing was walked. Neither branch holds the
+other's work yet, so run them again on the joined branch (Part A).
+
+| Job | On `claude/msq-faults-486` | On `claude/msq-guard-496` |
+|---|---|---|
+| OIL | **cured: R1-5, R1-6, R1-7** · still there: R1-1, R1-3, R1-4 | all six still there |
+| Published record | all ten still there | all ten still there |
+| Accounts and shared inputs | R7-2 to R7-5 still there; R7-1's old test fails, as it should: it is a build now | the same |
+
+- **R1-5's test needs one change to run on `claude/msq-faults-486`:** `oilGate(draft, null)` becomes
+  `oilGate(draft, null, [person])`, for that function now asks who is on the input. Its checks are untouched, and it then
+  passes (run 51138775059, with R1-6 and R1-7 again). An input may now run to 3,700 days, not 400.
+- **The batch's own faults, for its holder:** on `claude/msq-faults-486` R1-2, R3-1, R6-4 and R6-5 pass. R3-5 fails on
+  the shape of a list it reads before it reaches its fault, so it shows nothing until adapted. The rest still fail.
+
 ## Part B1: OIL
 **Branch:** `claude/lookback-oil`. **Six faults, in this order:**
 - **R1-1 (High):** declaring or removing a holiday on a published day changes nobody's OIL and leaves no amendment
   waiting. Chat 515 is reworking the holiday questions: read its design page first
   (`raptor-port/docs/superpowers/plans/2026-12-22-msq-faults-486-fix-design-2.md`, on its branch).
-- **R1-5 (High):** an input longer than 400 days loses its last OIL days and the leave taken.
+- **R1-5 (High):** an input longer than 400 days loses its last OIL days and the leave taken. Cured on
+  `claude/msq-faults-486` (above): confirm on the joined branch and keep its test.
 - **R1-3:** a grant gives a deleted man awards on and after his deletion date; Undo and Redo too.
 - **R1-4:** a cancelled SPARE puck offers a switch that removes the MAIN seat's credit. The report rates it High,
   `faults.md` Medium. It names a second case to test: a SPARE that is not cancelled.
-- **R1-6:** "Yes to all" skips a new Saturday another person already had.
-- **R1-7:** moving a duty to Sunday and back loses Saturday's Yes. Chat 515 is changing how a day's answer travels: this
-  may be cured, or changed, by it.
+- **R1-6:** "Yes to all" skips a new Saturday another person already had. Cured there too: confirm, keep its test.
+- **R1-7:** moving a duty to Sunday and back loses Saturday's Yes. Cured there too, by chat
+  515's change to how a day's answer travels: confirm, keep its test.
 
 **Files the reports name:** `engine/oilev.ts`, `engine/publish.ts`, `leavewar/sync.ts`, `leavewar/absences.ts`,
 `leavewar/state/store.ts`, `state/person-delete.ts`, `ui/oilmode.ts`, `ui/OilConfirm.tsx`, `ui/InputWindow.tsx`,
