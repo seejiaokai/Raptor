@@ -24,7 +24,7 @@ Where the next section and the rest differ, the next section wins. Put to him be
    run; a run of about 50 test files or more took 9 to 10 minutes), shown to whoever waits, and corrected by its history where
    there is one. Expected over 5 minutes, those ahead in the queue counted: the cloud at once. Unknown, or past what it said:
    wait on the PC, then the cloud once 5 minutes are up. No "unknown goes to the cloud". The hint prints once, about the fifth minute, never at the first second, and tells a walker to tell its host.
-5. **One cloud walk a chat** (two when both walkers of a medium- or high-risk walk go there), in place of three across all
+5. (Set aside 22 Dec by his "no limit to the cloud walk for now", D4367.) **One cloud walk a chat** (two when both walkers of a medium- or high-risk walk go there), in place of three across all
    chats, which nothing can count.
 6. **Every picture comes back**, with the step log, on the throwaway branch: D3391 stands whole. The host copies them to D,
    checks the count, then deletes the walker's branch and any spare branch, never the job's own.
