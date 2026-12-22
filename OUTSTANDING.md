@@ -4061,6 +4061,7 @@ not yet staged was not read, and its finding was met only on GitHub; `docs/gates
 
 **Place:** his to place. The agent's recommendation: one small tools job, any time, its own branch; the gates and a
 fresh Opus read of the scripts; no walk (nothing of the app changes).
+**For (w), 23 Dec 26:** the reminders for lessons 34 to 62 are drafted in `raptor-port/docs/superpowers/briefs/2026-12-23-checklist-reminders-34-62.md`; until they go in, the checklist says it has none for them.
 
 ### [CSS-SCOPE-GUARD] A rule begun at `body`, `html` or `:root` inside a page's wrapper matches nothing (skill notes 728 and 967; filed 20 Nov 26 by the skill-notes review)
 **What:** a stylesheet that wraps itself in its page (`#page-leavewar { … }`, native nesting) turns a rule written inside

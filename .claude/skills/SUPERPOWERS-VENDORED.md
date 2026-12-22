@@ -45,7 +45,7 @@ did not.
    | `requesting-code-review` | line-ending check before review; `code-reviewer.md` "Shared state and data" checklist + one Testing item |
    | `receiving-code-review` | finding / diagnosis / fix as three claims; two-of-a-kind; "can't happen" needs proof |
    | `executing-plans` | premise check before building (`git status -sb`, merged/behind); deviation list before review |
-   | `using-git-worktrees` | the symlinked-dependencies staging trap (`--summary` check, ignore without trailing slash) |
+   | `using-git-worktrees` | the symlinked-dependencies staging trap (`--summary` check, ignore without trailing slash); a spare copy's own packages, never a link (D4333) |
 4. **Local lessons from the skill review of 24 Sep 26** (owner-approved, D146; the same rules as change 3 — an
    upstream refresh overwrites these, re-apply them).
 
@@ -126,7 +126,7 @@ did not.
     |---|---|
     | Design | brainstorming, Working in existing codebases and design checks. For pictures use its mockups-on-the-real-app.md. |
     | Plan | writing-plans, Task Right-Sizing and Self-Review. Check sources and decisions the plan made itself. |
-    | Start | executing-plans Step 1. For a new copy also using-git-worktrees on linked dependencies. |
+    | Start | executing-plans Step 1. For a new copy also using-git-worktrees Step 2 on its own packages and older links. |
     | Delegate | dispatching-parallel-agents, Common Mistakes and sharing a machine. For builders also subagent-driven-development on preflight, briefs, concerns and fixes. |
     | Test | test-driven-development, Verify RED and Verify GREEN, plus writing-good-tests.md for fixtures and substitutes. Verify that the pipeline type-checks changed tests or name the gap. |
     | Diagnose | systematic-debugging, Phases 1, 3 and 4 and flaky tests. For timing or device issues see condition-based-waiting.md or device-only-bugs.md. |

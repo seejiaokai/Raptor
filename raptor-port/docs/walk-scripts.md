@@ -478,7 +478,8 @@ A refactor, a storage-only change, "leave the other sizes exactly as they are":
 - **The build before the change** (or `main` beside a branch): `git archive <commit> -- raptor-port
   ':(exclude)raptor-port/docs'` into a SHORT path — the whole app folder but its documents, since the type check also
   compiles the tests, which import `scripts/`, `e2e/` and `probes/` (31 Oct 26: an archive of the source and configs
-  alone did not build) — `node_modules` joined by a junction, built with `vite build --outDir <scratch>` and served on
+  alone did not build) — its own whole copy of `node_modules`, never a link (D4333; the command: `docs/gates-and-deploy.md`,
+  the four traps met running the checks by hand), built with `vite build --outDir <scratch>` and served on
   another port (a `git worktree` of an old commit fails on this repo's long picture names — `docs/gates-and-deploy.md`).
   Leaving `docs/` out is what keeps it fast — the copy, install and build then take under a minute (6 Nov 26: with
   the pictures, minutes of copying) — and serve the built folder
@@ -528,9 +529,9 @@ list.
 - **Commit first, and break where nobody is reading.** The runner restores the exact bytes it changed. By hand,
   restore from a copy taken just before the break — never `git checkout` / `git restore` on a file with uncommitted
   work, which returns it to the last commit and throws the fix away — and read `git diff --stat` afterwards. While a
-  reader or a walker is using the checkout, break in a separate worktree at a SHORT path (`node_modules` by a
-  junction). A runner that edits source holds the tree until it prints DONE: no edit, build, browser test or commit
-  meanwhile.
+  reader or a walker is using the checkout, break in a separate worktree at a SHORT path with its own whole copy of
+  `node_modules` (D4333). A runner that edits source holds the tree until it prints DONE: no edit, build, browser test
+  or commit meanwhile.
 - **Re-run the WHOLE list after the last code change**, not only the breaks for the lines that changed: a later fix
   that covers the same case makes an earlier guard's break silently green (17 Oct 26: 34 of 36 caught after the read's
   fixes). Read each one that stays green by the four readings below.

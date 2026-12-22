@@ -726,7 +726,10 @@ inside the puck, over exactly the strip the mark occupies (column 3).
   every caller that reads the return or compares again after the call.
 - **A listener added above its own component** (the document or the window; a key, a press) lists every state in
   which it is alive while its surface is hidden, covered or not in front, and who is entitled to the input then —
-  with a test for each.
+  with a test for each. For Escape it joins the app's one Escape list (`ui/sheetfocus.ts`), never a list of its own.
+  Where a click can cancel a press that waits for a second one, test clicks on the app's own controls and clicks that
+  change nothing: which keep the waiting press, which cancel it (20 Dec 26: one Escape closed two windows; a click to
+  copy his words cost him a third press).
 - **A component that gains a second home on a page** (a hidden form kept mounted counts) has its tests' queries
   scoped to their container in the same change.
 - For any change to what is saved, before building, list and test writes inside the command, records adopted
@@ -786,6 +789,10 @@ chosen, and its row added afterwards. Once all affected places are listed and be
 why and how long it should take. The tier block gives a first estimate (§0a, step 3, D4059).
 Check later rulings against earlier fixtures and expected results. Strike invalid coverage and give walkers
 the changed cases, including any setup helper whose name no longer describes its result.
+Read the job's earlier plans for each fault, gap or doubt they noted and left. Each gets a scenario, or its reason
+beside it in the sheet as for a scenario set aside (below); "not changed" or "no reader reported it" alone is no reason.
+A fault whose harm goes with the web build at the database move is marked accepted, no check built (D4182; §7.11's
+head). (20 Dec 26: two plans had noted lesson 63's ignored refusal and left it.)
 
 - **What can be chosen:** how many walkers (a long pass is fanned out, §4, D16; who walks is D4342's: Sonnet always, a
   fresh Opus too at medium and high risk; the host may take a short look); how
@@ -1013,6 +1020,8 @@ a fault a walk missed, without asking him, show it in a failing test, fix it and
 Name the kind of gap, never just the screen. Number lessons in the order written. The list starts with his finds of
 24 Oct 26 and earlier misses in the evidence sheets (lessons 25–30 swept in on 10 Nov 26). One fresh reader checks
 each lesson says what was missed. Every closing report names the lessons added, and he may strike any.
+A fault whose harm is only in parts of the web build that go at the database move is marked accepted where it is
+recorded, with its reason: no fix, no check (D4182).
 **When sizing each later walk (§7.0), check the scenarios against the whole list once.** For each lesson, name the
 scenario or test that covers it, or say why it cannot apply. Give each walker only the lessons for its part. Check
 the combined results cover every lesson. A lesson that cannot apply counts as covered once the sizing step says why.
@@ -1132,6 +1141,9 @@ the reader's instructions or model change, it is run on every case and a change 
    in the walk by each of its own ways — its Close, its ✕, its own surround, Escape — on a touch screen in WebKit as well as a
    desktop, with a picture after the one tap, and the walk asks: is it gone, and is the window under it still there as it was
    (`scripts/handpass/lw-nb-docclose.mjs` on the branch `claude/lw-next-batch-1101`; its evidence `docs/handpass/2026-11-01-lw-next-batch.md` §His find).
+   Where the app asks a question of its own over a window ("Discard what you typed?"), answer it each way it offers;
+   while the window still stands, take the same way out again and answer again; check what stayed, what closed and what
+   was saved (20 Dec 26: ✕, then Discard, twice, never closed the drag window).
 20. **A gesture walked once, slowly, and pictured only at rest (his iPhone recording, the swipe from one week into the next on
    Edit Schedule, 3 Nov 26).** The August walks of the cross between weeks drove one clean, slow drag off Monday and Sunday and
    pictured the day before and after; nobody swiped again before the snap settled, flicked short and quick, swiped with a
@@ -1277,12 +1289,14 @@ and a seventh kind left out as doubtful, in `docs/superpowers/briefs/2026-11-10-
    picked-seat words, the hover and the note as built. The 25 Nov walk of D2573 pictured this line many times and passed
    it, because its brief gave the words as the expected result; Fable's scenario list saw the sentence speaks to the
    scheduler, but did not raise it because of that reading, and no one put it to him. **Lesson:** every line of words a
-   walk pictures is read twice — matched to the words expected, and read as its reader: who sees it, and does any
-   instruction in it ask that person to do what is theirs; a ruling that settles a point for one line lists its sibling
-   lines (the same struck name, the same reason, the hover, the note, the armed seat) in the roll-call's wording row, and
-   any left as it was is shown to him with its picture, never left to stand on a reading (lesson 32); and a walker's
+   walk pictures is read twice — matched to the words expected, and read as its reader: who sees it, does any instruction
+   in it ask that person to do what is theirs, and is the thing it tells them to use on their screen at that moment; a
+   ruling that settles a point for one line lists its sibling lines (the same struck name, the same reason, the hover,
+   the note, the armed seat) in the roll-call's wording row, and any left as it was is shown to him with its picture,
+   never left to stand on a reading (lesson 32); and a walker's
    brief carries the newest ruling on what such a line may say beside its expected words
-   (`src/leavewar/sans-unfiled.test.ts`, `src/engine/avail.ts sansNoneWhy`).
+   (`src/leavewar/sans-unfiled.test.ts`, `src/engine/avail.ts sansNoneWhy`). On their screen: 20 Dec 26, a note said to
+   copy his words before closing, and the posting form hid them.
 34. **A pinned part counted inside the root's scroll-padding (walker D, U6, 3 Dec 26 — F1, F2, F5; caught by the walk,
    not by a test).** The stuck row on Admin → Users stood inside the pad that was to keep things clear of it, so the
    browser took it for hidden: a key typed into its search moved the page, Tab onto it moved it by hundreds, and the
@@ -1415,6 +1429,14 @@ typed?" (9 Dec 26; the findings are numbered in its evidence sheet, `docs/handpa
    what it was for — the thing, not the kind of thing — and judge that same thing again after the wait; every such
    scenario holds two of the kind, the one pressed going while the question stands, and asks that nothing is done to
    the other.
+63. **A save's "yes", or a count, taken as proof of a change (round 15's fix rounds, 20–22 Dec 26; caught by the blind
+   reads, not by a test).** The Inputs save refused his remark by answering false, and the drag window, which never read
+   that answer, closed and lost it. The same posting pressed again answered true, and Auto-approve counted days that
+   already held the bid with none to approve: both changed nothing, yet the typed words were saved. Every test had
+   refused only the press's own last save step. **Lesson:** walk and test three shapes: the save inside another save
+   refusing; a press repeated, which answers yes and changes nothing; a count with everything already there and nothing
+   new possible. The code reads each answer and acts on a "no"; the check sets it beside what the screen says, the Undo
+   steps and what is saved after a reload.
 
 ## 8. Making the checks FIND rather than CONFIRM
 

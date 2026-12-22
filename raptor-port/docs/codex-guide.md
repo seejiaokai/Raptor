@@ -43,10 +43,10 @@ named commits and check its paths against their changes. Never include working e
    `git -C <copy> -c core.longpaths=true add -A`, `git -C <copy> -c core.hooksPath=/dev/null commit -qm copy`, each
    only if the one before succeeded; then `git -C <copy> rev-parse --show-toplevel` must name the copy and
    `git -C <copy> log --oneline -1` print its new commit — Codex refuses a folder that is not a repo, and the `add`
-   failed silently on a long leftover name (19 Nov 26). To run the repo's scripts there, junction `node_modules` with
-   PowerShell (`gates-and-deploy.md`, the four traps met running the checks by hand).
-   Start each independent reader as its own copy passes these checks. Give each its own link, never install
-   through it (D4121). Keep the time spent preparing the copy.
+   failed silently on a long leftover name (19 Nov 26). To run the repo's scripts there, give each reader's copy its own
+   `raptor-port/node_modules`, copied in whole with PowerShell, never a link (D4333; the command: `gates-and-deploy.md`,
+   the four traps met running the checks by hand). Never install through any link (D4121). Start each independent reader
+   as its own copy passes these checks. Keep the time spent preparing the copy.
 4. **Read back the saved brief, then launch separately with its file as input.** `codex exec -m gpt-6.3-astra -c model_reasoning_effort=high
    -s read-only -C <copy> -o <report> - < "<brief-file>" > <log> 2>&1` — the effort chosen by the job's difficulty and
    risk, at most `xhigh` (extra), never `ultra` or `max`, with `high` here only as an example. Set
@@ -58,7 +58,8 @@ named commits and check its paths against their changes. Never include working e
    Have the reader quote identifying text from both the beginning and the end.
 5. The saved report's opening says it read an exported copy, naming the revision, preparation time, exclusions
    and any exposure. The host verifies those statements before accepting the read.
-   After live merge remove only this job's verified disposable copies, unlinking dependencies first. Preserve written results (D3373).
+   After live merge remove only this job's verified disposable copies; where an old one has a dependency link, remove
+   only that link first. Preserve written results (D3373).
 
 ## When you build — only on his word
 
