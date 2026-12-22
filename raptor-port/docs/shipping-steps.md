@@ -152,7 +152,8 @@ lands on the short form, which names the section here. The rulings behind each l
 - GitHub's run holds the six adapted browser probes and the speed check too, in one step of its Tracker job
   (`scripts/ci/probes-gate.mjs`; either failing turns that job red) — no longer only on his PC, by hand. The break
   tests (`breaks.yml`) and the walk trial (`walk-trial.yml`) are started by hand, never by a push (D3500); a walk runs
-  there only as D3993 sets: a finished desktop walk script, on Windows, when his PC is busy — every other walk on his PC (D1797).
+  there only as D3993 sets: a finished desktop walk script, on Windows, when his PC is busy — every other walk on his PC
+  (D1797) or, a live one, in Claude's cloud (D4367, D4368).
 - The run that counts is the one on the branch's last pushed commit; fixes found during the walk are batched and pushed
   only once the run in progress has finished (D151).
 - A small follow-up fix on an open pull request whose whole set has already passed runs only the tests it touches
@@ -252,7 +253,8 @@ lands on the short form, which names the section here. The rulings behind each l
   pictures in `--out` (or a `--dry-run` passed); 1 it refused the send, a step or the walk failed, or a run may still
   be going — read what it printed and the run's page before walking it anywhere else; 2 a wrong command or a form it
   refused (a phone walk, a bad script or pictures folder). A send never takes or holds the lock. Not for a walk still
-  being written or fixed, a live walk or a phone walk: those stay on the PC.
+  being written or fixed, a live walk or a phone walk: those stay on the PC, a live one that
+  would wait going to Claude's cloud (D4367, D4368).
 - **Hand holds and changeover** (D228, D4032). Never take the checks lock by hand. `take` refuses and names
   `exec`. The merge lock is unchanged. Use `take`, `beat` and `release` with `RAPTOR_GATE_LOCK` naming
   `.raptor-merge-lock` each time (§"Push" and "merge live", D1746).
