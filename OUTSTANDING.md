@@ -105,7 +105,12 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [INPUTS-LIVE-LEFT] — what the Inputs pages' work left: readings he has not answered, his iPhone looks, three unconfirmed observations.
 - [SANS-PREVIOUS-REPORT-OFFER] — a previous evening's availability is not combined with the day's — his rule first; with caps and ops limits.
 
-- [ROUND3-SMALL-BUILDS] — five small builds from round 3's small points (his D2858): the export's draft words, the day's figures, the crew list by the day, the SANS counts by the day, an offer's window.
+- [ROUND3-SMALL-BUILDS] — small builds from round 3's small points (his D2858): the export's draft words, the day's figures (built, pull request 1040), the crew list by the day, the SANS counts by the day, an offer's window.
+- [STANDBY-FLIES-STRIP-START] — a standby man whose line flies is still offered as free for a wave that overlaps his briefing — one line, no look; found by job 537's walk.
+- [CREW-STRIP-HALF-DAY] — on a day with one wave, a man on half a day's leave is in no list at all — his answer and a picture first.
+- [LOOK-BACK-CREW-INFO] — looking back at an older version, the board has no ⓘ and the crew list shows today's tasking — small, a picture first.
+- [CREW-STRIP-WAVES] — a cancelled wave still cuts the Available crew list, and two night waves folded read alike — small, one picture.
+- [BOARD-COUNT-HELD] — the ALL AVAIL count waits until he presses elsewhere after typing a time — small, low.
 
 **OIL**
 - [ASTRA-LOOK-BACK-FAULTS] — 21 real faults the Astra look-back proved by failing tests and nobody has fixed: six on OIL, ten on the published record, five on accounts and shared inputs (one now the build of D4239); fixed on the multi-squadron batch, OIL first, each chat started on his word.
@@ -785,6 +790,7 @@ Astra words them (they are read by chats, not by him, so no mock-up — the agen
 **(5) Phone: a tap on the blank beside a short name in the crew list's SANS section plants the man above it** (the host's check, chat 207, on the build before the column change and after its fix alike: SC MAIN's back seat picked, a tap 9px right of Marlin's puck plants Kraken; 40px right, nothing). The phone's browser hands a tap on empty space to a nearby name. The column change had stretched each puck over that blank, so a tap on what looked like Marlin's row planted Kraken (walker C's Finding 1) — fixed (`fd26cb170`); the blank itself is older. Look on his iPhone first; if it does the same, make the whole SANS row his tap (a new tap area — drawn and put to him first, D1625). Script: `scripts/handpass/swl-h207-tap.mjs` (`TAPX=258`).
 **(6) Phone (Chromium touch): the first finger drag after the crew drawer opens** showed no hint while held and lit the whole row; once the man (Otter, aimed at OFT EP-11's back seat) landed in the FRONT seat; later drags in the same session behaved (chat 208's walker A, `D:/raptor-work/c208/A-report.md` lead 1, pictures `raptor-port/docs/img/handpass/2026-11-27-sans-answers/A/final/now/PU39-f39-ordinary-held-now-phone-chromium.png`). Not reproduced by the host; WebKit drives no drag. Reproduce first.
 **Where:** the Scheduler Board and Edit Schedule on a phone; a small job of its own, after the SANS leftovers.
+(7) On a phone, a third man on a two-man desk row (cloud walk 537, 23 Dec 26; older than that change): in WebKit a finger on the blank under the pucks picks the man above, 3 of 4 points, only the lowest strip arming the row; Chromium arms it at all four. A look on his iPhone first.
 
 ### [SANS-ANSWERS-ROUND3] His third round of SANS warning-line questions, and what the reads filed (filed 27 Nov 26, chat 208) — OPEN
 **What it is:** what the bug check of his answers D2753–D2759 found that no ruling settles (the sheet `raptor-port/docs/handpass/2026-11-27-sans-answers.md` §14), put to him on the questions page (https://claude.ai/artifact/Bu4f35Pm1R8X8sMsA3W4VC, round 3): (a) the warning list's half-day line still prints clock times ("SANS: available 12:01–23:59 only") beside the crew list's "available PM only" — Fable's words for it in the sheet; (b) a filing typed 00:00–12:00 is saved as AM by the form's older rule, so it reads "AM only"; (c) an AMT row renamed BRIEF / DEBRIEF hides its men from the row while the line still warns "Planned on AMT BRIEF …" (chat 207's Astra F2); (d) a sim row with an end and no start reads "(no times yet)"; (e) other lines still say "Sim …" — the crew list's "already on Sim EP-9 …", the two-seat clash "Sim SIM … & Sim …", "Misses AMT debrief …: Sim BOX". **Filed with it, not fixed (D489):** the tidiness note of the fresh Opus read (comments naming the old order or the old note words — `state/dropflag.ts`'s header, `sansNoneWhy`'s, `slotBar`'s "only call site", the headers of `sansform.test.tsx`, `inputs.test.tsx`, `sans-hide-event.test.ts`); a sim row with no label at all would read "OFT undefined" (older, "Sim undefined"; the app always writes a label); the note's surface tests cannot tell the new path from the fallback (a plant with his line hidden, and a PM filer's plant, to add).
@@ -3305,6 +3311,37 @@ with those in place before it is asked again (D1301's step 4). **Place:** after 
 
 ### [ROUND3-SMALL-BUILDS] Five small builds from round 3's small points (his D2858, 26 Nov 26 — chat 202)
 **To build, each with a failing test first:** (2) the schedule export stamps a day signed but not published "Working draft — not yet published", when the export work resumes (on hold on his word); (9) the day's "Aircrew tasked" figure reads a man only standing by as free, as the crew list does (`engine/avail.ts` dayTasked — the Leave War stays as it is; narrows D1120); (11) a man archived later in a week is offered in that week's earlier crew lists, read by the day as the ALL AVAIL count is; (17) the Inputs calendar's people groups and the Leave War's Available pilot and WSO counts read SANS by the day (D2313), the Leave War's row staying where D-September put it; (19) an offer's window leaves out a man on a day he is not SANS (his 23 Nov ruling), drawn for him first. **Place:** small, by area — (9), (11) with the scheduler's next batch; (17), (19) with the SANS work; (2) with the export.
+**(9) built 23 Dec 26 (chat 537), pull request 1040:** the day's figures and the Available crew strip read a man only standing by as free (D2858). Evidence: `raptor-port/docs/handpass/2026-12-23-figures-standby-free.md`; plan: `raptor-port/docs/superpowers/plans/2026-12-23-figures-standby-free.md`. The rest of this item is as it was.
+
+### [STANDBY-FLIES-STRIP-START] Available crew offers a flying standby man during his own briefing (cloud walk 537, 23 Dec 26; older)
+**What:** Thursday, Vandal on AVALON 19:00–07:00 with B 15:00: tasked, yet listed under "2nd wave 13:45–19:00", whose jets fly 16:45–18:10. The same with R typed.
+**Cause:** `engine/avail.ts personBusy` counts a standby shift from START and never reads B or R.
+**Fix:** for the strip only (`standbyFree`), busy from the earliest of R, B and START (`reporting.ts scReport`) to END; a row only ticked stays at START. Not for the ALL AVAIL crowd, which reads the same function and feeds OIL.
+**Tried in a scratch copy:** he leaves the 2nd wave. `avail`, `standbyflies` and `rulesfirst-2-standby` tests pass; two cases of `figures-standby-free.test.ts` pin the START and must change (D4303).
+**Size:** one line and tests. No picture. The agent's reading of D1045, told to him.
+
+### [CREW-STRIP-HALF-DAY] On a one-wave day, a man on half a day's leave is in no list (same walk; older)
+**What:** Friday, only wave a BB 08:00–18:00, Blade on morning leave: not tasked, not on leave, not free all day, in no wave, though the crew list draws him free. The same with one ordinary wave at 15:00, which he could fly. With no wave at all he reads "Available all day", also untrue.
+**Cause:** `events.ts waveWindows` starts the first band at midnight and ends the last at midnight, so one wave is the whole day; `avail.ts availByWave` drops anyone whose leave touches it.
+**Fix, his answer and a picture first:** recommended, a group "Free part of the day" giving each man's free hours (D2133 does this for the other squadron), used on no-wave days too.
+**Size:** small to medium.
+
+### [CREW-STRIP-WAVES] Two small faults in how Available crew names its waves (same walk; older)
+**What:** (1) a wave with every line cancelled keeps its band: Tuesday's BB 08:00, all CX, still cuts the morning at 08:00; ordinary waves too. (2) Folded, two night waves read "+3 night · +23 night".
+**Cause:** (1) `events.ts waveInTime` ignores a cancelled row and falls back to a cancelled formation's time; (2) `ui/html.ts availHTML` prints "night" in place of the wave's number.
+**Fix:** (1) `waveWindows` skips a wave with no live line, leaving the wave header's clock alone; (2) "+3 2nd wave · night", as the open strip says.
+**Size:** small. (2) needs a picture.
+
+### [LOOK-BACK-CREW-INFO] A look at an older version lacks the ⓘ on the board, and its crew list is today's (same walk; older)
+**What:** Friday published with Vandal standing by, then ticked to fly. Looking at Original: (1) the board has no ⓘ, though Edit Schedule's look has one (5 tasked, 51 free); (2) the crew list says Vandal is "already tasked today", on both pages.
+**Cause:** (1) `ui/board.ts boardSignBody` returns early in a look; the ⓘ panel itself already handles one. (2) `paletteHTML` always reads the live day.
+**Fix:** (1) draw the ⓘ there. (2) His question: recommended, the list follows the version on screen.
+**Size:** small. With [LOOK-COUNT-BOARD-ASK], the same branch. Picture first.
+
+### [BOARD-COUNT-HELD] The ALL AVAIL count waits while you type (same walk; older, low)
+**What:** Saturday, an item moved from 10:00 to 20:00: the count stays 45, through Tab, until a press elsewhere makes it 46.
+**Cause:** `SchedBoard.tsx` holds the section with the cursor.
+**Fix:** correct the count in place, as the wave clock is. Small, no answer needed.
 
 ### [OIL-LIST-EMPTIED-HOLD] The OIL list emptied behind a held name signs nothing and says nothing (the fresh Fable code read, F3, 28 Nov 26 — chat 210)
 A scheduler presses CUR CK on a day with an unanswered OIL question; the list opens holding his name ("waiting for your answer"). He opens the input from its card in the list and answers there (or another door answers it). Back at the list: "Nothing left to answer.", only Close, the held box gone, no foot line; Close leaves CUR CK unsigned without a word, and he must press the box again (it then signs at once). Cause: `ui/OilDayList.tsx Body` — the held box needs rows, and the foot offers only Close when none is left; closing throws the hold away. Older than [OIL-LATER-PASSES-ON]; since his D2800 the list asks at every box, so this path is commoner. Fix to put to him, drawn first (D1625 — he would see it): with no row left and the hold still standing, either Close writes the held name (Later's path) or the held box stays with a Sign button. Proof: the Fable read's P9 (`raptor-port/docs/superpowers/briefs/2026-11-28-oil-later-code-read-fable.md` on `claude/oil-later-209`).
