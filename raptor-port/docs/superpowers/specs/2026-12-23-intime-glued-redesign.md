@@ -235,3 +235,12 @@ New on this branch, so nothing live is weakened, but the guard will ask:
 - Nothing new on screen except: the bold (ruled, drawing first), R1's " / " in a history line (on the drawing page), and a pasted or joined span now drawn in line as it is saved.
 - Not the export or print. The week step only as step 2b.
 - No code and no document changed by me.
+
+## Added by the host: the browser facts of §13, measured (23 Dec 26, about 2:50 am)
+
+A plain page with a typed box, an input and a button (`D:/raptor-work/538/probe-c.mjs`, output `probe/way-c.txt`): Chromium by mouse and by finger, WebKit by mouse and as an iPhone (Playwright's, not a real iPhone).
+- The mousedown prevented on a button: the caret stays in the box, the click still fires once, the box is left inside the click, then the button acts. The same in all four.
+- A changed input fires its change when it is left inside the click, before the button acts. All four.
+- Nothing prevented (today): the box is left before the click, in all four, the iPhone copy included.
+- A paste whose handler puts in plain words with `execCommand('insertHTML')`: works, and the browser's own Undo takes the whole paste back. All four; the paste event was made by script.
+- For step 2b: a tap on a `div role="button"` in the iPhone copy gave no event at all on this page, not even the box being left. Look at it on the app's own chips before relying on them.
