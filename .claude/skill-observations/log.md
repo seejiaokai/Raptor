@@ -711,3 +711,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** New tests read this checkout's own branch, its copy of `main` and a scripts folder. All passed in every chat's folder. The build machine downloads one commit, on no branch, with no `main` and that folder left out, so several would have failed on the first pull request. Three readers found it; six chats of green runs had not.
 **Suggested improvement:** Give a test that needs a branch, a main or a folder a small checkout of its own. Before a job's first pull request, run its new test files once in a copy made the way the build machine makes it (one commit, detached, the same folders left out); borrowing the project's object store makes that copy in seconds.
 **Principle:** A test passes for the place it ran in; run it once in the place that will judge it.
+
+### Observation 1615: A guard's advice is tried while the thing it guards is in use
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** [PC-DOOR], the redesigned line a chat is told to paste (chat 555)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** choosing the cases for a test of a guard, a lock or a queue
+
+**Issue:** A guard refuses a command and hands back one to run instead. Nineteen handed-back commands were run for real and compared with the originals, all the same, and ten deliberate breaks were caught. Two blind readers then found that some handed-back commands got round the lock altogether: every trial had run with the lock free, so taking no lock, or the wrong one, looked the same as taking the right one. Two of the cases even listed the bypass as the expected result.
+**Suggested improvement:** For a guard, a lock or a queue, run every case twice: with the resource free, and with it held by someone else. In the second the case must wait or be refused. Add a case for each way a program can leave the guard's reach: its own lock setting, work sent to the background, a mode that switches the guard off.
+**Principle:** A test of a guard that never meets a conflict proves the ordinary path, not the guard.
