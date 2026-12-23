@@ -42,11 +42,14 @@ export const STANDS: readonly (readonly [selector: string, layer: number])[] = [
     the thing is open. Only ever a strip; adding one is a decision. */
 export const RISES: readonly (readonly [selector: string, layer: number])[] = [
   ['.topbar:not(.lw-top)', 60],   // 490 with its squadron list open (02-shell.css)
+  /* Admin → Users' pinned top, for its Filter: the panel is fitted to it by the stylesheet's own rules (D3102). The box that is pinned is the
+     inner one on a narrow screen, the outer on a wide one */
+  ['#page-admin #accTop>.od-topwrap', 40], ['#page-admin #accTop', 40],
   ['#page-tracker.trk-askonly', 700],
 ]
 /** A GROUND: a page over the page. It would cover every window, so it never rises, and what opens over it is drawn on the page. */
 export const GROUND: readonly (readonly [selector: string, layer: number])[] = [
-  ['.schedboard', 400], ['.inpcal:not(.ib):not(.in-page)', 350], ['#page-admin #accTop', 40],
+  ['.schedboard', 400], ['.inpcal:not(.ib):not(.in-page)', 350],
 ]
 /* the phone's slim Changes bar keeps its place above every movable window, an older or a newer one ([HIST-PHONE-HIDE]); a question asked
    since stands over it (`drawOrder`) */

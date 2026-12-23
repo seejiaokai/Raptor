@@ -7,14 +7,14 @@ import '../ui/escape'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent } from '@testing-library/react'
 import { withThird } from '../test-support/msq-world'
-import { $, tid, app, avail, C, chartEdit, doing, escape, goInputsCal, goLeaveWar, goTracker, guardTeardown, openBoard, openTrkAsk, OPEN, press, settle, phoneWidth, tap, topPick, trkDo, TRK_OPENERS, typeIn } from '../test-support/msq-guard-testkit'
+import { $, tid, app, avail, C, chartEdit, doing, escape, goAdmin, goInputsCal, goLeaveWar, goTracker, guardTeardown, openBoard, openTrkAsk, OPEN, press, settle, phoneWidth, tap, topPick, trkDo, TRK_OPENERS, typeIn } from '../test-support/msq-guard-testkit'
 import { keyPress } from '../test-support/msq-guard-drops-kit'
 import { DAYSWIN, INPEDIT, setDaysWin, setInpEdit } from './pops'
 import { INPUTS } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
 import { PLANPUCKS, addPlanPuck } from '../state/plan'
 import { notify } from '../state/store'
-import { standsAt } from './layers'
+import { drawnAt, standsAt } from './layers'
 import { openChanges } from './changesopen'
 import { openDayPanel } from '../leavewar/ui/daypanelopen'
 import * as view from '../state/view'
@@ -284,6 +284,25 @@ describe('a window already up, asked to show something else with the Calendar op
     await app(); await goInputsCal('member'); await tap($('[data-icday="2026-07-15"]'), 'the 15th'); await calendar()
     await doing(() => notify()); await escape()
     expect([!!tid('win-inputsday'), !!DAYSWIN]).toEqual([true, false])
+  })
+})
+
+/* the Filter of Admin → Users opened behind a window that was up already: the strip it hangs in has a layer of its own (the read of 23 Dec 26).
+   On a narrow screen the pinned box is the inner one, on a wide one the outer: both carry the number, and both give it back */
+describe('Admin → Users → Filter', () => {
+  const filter = () => press($('#page-admin [aria-controls="accFilterPanel"]'), 'Filter')
+  const strips = () => [$('#accTop')!, $('#accTop > .od-topwrap')!]
+  it('opened with the Calendar up: its strip stands over the Calendar while it is open, and no longer', async () => {
+    await app(); await calendar(); await goAdmin(); await filter()
+    expect(!!$('#accFilterPanel'), 'the premise').toBe(true)
+    const [a, b] = strips().map(drawnAt)
+    expect(a!).toBeGreaterThan(standsAt(tid('win-days')!)!); expect(b).toBe(a)
+    await escape()
+    expect([!!$('#accFilterPanel'), !!DAYSWIN, ...strips().map(drawnAt)]).toEqual([false, true, null, null])
+  })
+  it('the Calendar opened after it: the Calendar in front, the strip where it was', async () => {
+    await app(); await goAdmin(); await filter(); await calendar()
+    expect([!!$('#accFilterPanel'), ...strips().map(drawnAt)]).toEqual([true, null, null])
   })
 })
 
