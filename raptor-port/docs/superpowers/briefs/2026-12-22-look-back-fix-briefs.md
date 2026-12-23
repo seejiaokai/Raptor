@@ -89,8 +89,9 @@ could go ahead alone and what it would cost; do not start it unasked.
 
 ## Which faults are still there (chat 518, the night of 23 Dec 26)
 The 42 saved tests were run on GitHub, one run each, against `claude/msq-faults-486` at `5e7faedcf2` (run 51137862020) and
-`claude/msq-guard-496` at `bf73567bb2` (run 51137862988). Unit tests only: nothing was walked. Neither branch holds the
-other's work yet, so run them again on the joined branch (Part A).
+`claude/msq-guard-496` at `bf73567bb2` (run 51137862988). Unit tests only: nothing was walked. Neither branch held the
+other's work then. They were joined on `claude/msq-guard-496` on 23 Dec, about 18:00 (d0b80cd753), so run them again
+there (Part A).
 
 | Job | On `claude/msq-faults-486` | On `claude/msq-guard-496` |
 |---|---|---|
