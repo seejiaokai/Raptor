@@ -287,7 +287,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [MSQ-S2-FILTER-CLIPPED] — Admin → Users with "Nobody matches." alone: the Filter panel is cut off at the card's foot after "Seat", its ticks out of reach (U4's short page; found by D3004's walk, 1 Dec 26) — fix first, before U5.
 - [USERS-SWITCH-CLEARS-FILTER] — on Admin → Users, switching squadron clears the Filter's ticks and the search box (his D3315, D3316, 5 Dec 26 — every page's filter and search too): Users BUILT and CHECKED (chat A278, no fault, his look waiting); the other five pages DRAWN; his answers 5 Dec 26 (D3317, D3318): filters and searches clear, never kept per squadron, the page and its tab stay — questions A–E yes, F stays, G changed to "tab kept"; the Users look A–F kept as built (D3319). The other pages BUILT 5 Dec 26 (chat A284, `8e99a3281`: Inputs, Quals, Logic, Balances, the week's search boxes; unit-tested red first) — CHECKED 11 Dec 26 (chat 344's helper, the batch brought in: two faults the code reads found, fixed red first and re-walked; `raptor-port/docs/handpass/2026-12-05-switch-clears-pages.md`), then his look with the batch.
 - [MSQ-S2-U6-CARDS] — his round-3 and round-4 answers on Admin → Users: BUILT (round 3 in the batch; D3305 on `claude/msq-s2-u6d-252`, 4 Dec 26); his look on the reading R2 still to come.
-- [PO-NEED-OUTCOME] — no posting out with nothing picked: one choice always lit on every Post out sheet, the app refusing one with none (his D3164, 3 Dec 26); to build with the U6 card answers.
+- [PO-NEED-OUTCOME] — no posting out with nothing picked: one choice lit on every Post out sheet but where a picked SANS stops being offered, the app refusing one with none (his D4439, in place of D3164); to build with the U6 card answers.
 - [MSQ-S2-U6-LEADS] — what U6's build passes left for his look: the readings each pass took, the drawing check's 12 differences, the iPhone look, the 375 phone at 200%, the search box squeezed at 150–200% before U6 (3 Dec 26).
 - [MSQ-S2-U5-LEADS] — what U5's build passes left open: the browser tests unrun, the Transfer step's half of Incoming and Outgoing held, pins flipped for his look, the code check's tidiness notes (1 Dec 26).
 - [MSQ-S2-U4-LEADS] — what U4's walk and read of four saw outside its fixes: a row opened near the phone's foot out of sight, Escape in the search box shuts a filled Add form, "That did not save" with no reason, a Plan holder offered Member on a 149 admin, a Role tick telling another squadron's sign-ins apart, a midnight test (built in U5's model, 1 Dec 26).
@@ -1365,13 +1365,13 @@ does not open at its top (`UsersPanel.tsx`, the pick effect's `|| ringPid`) — 
 another Admin page lets go of the Filter's ticks that hide everyone in its group, red first; walked (jumps-walk 26/0,
 gaps-jumps G1–G7). Evidence: `raptor-port/docs/handpass/2026-12-05-msq-s2-u6d.md`. **Still open, his look:** the reading R2.
 
-### [PO-NEED-OUTCOME] No posting out with nothing picked (his D3164, 3 Dec 26, chat 238 — replacing D303) — OPEN
+### [PO-NEED-OUTCOME] No posting out with nothing picked (his D4439, in place of D3164 of 3 Dec 26, chat 238, which replaced D303) — OPEN
 
 **What he ruled:** a man cannot be posted out with no choice picked. Nobody uses the app yet, so the stopgap "off the
 manpower, nothing else" (how a move to another squadron was recorded) goes; a move waits for "Transfer to Sqn".
 **To build** (with the U6 card answers, on the branch cut from S2; Opus builds — postings are saved records, so the
 check is sized by the bug-check order with that in mind):
-1. Every Post out sheet keeps one choice lit — it opens on Overseas Sqn as now; tapping the lit chip does nothing (the
+1. Every Post out sheet keeps one choice lit, but where a picked SANS stops being offered (D4439: none lit, "Post out" dim) — it opens on Overseas Sqn as now; tapping the lit chip does nothing (the
    Leave War's sheet, Admin → Users' Post out, the one-day sheet, the drag window).
 2. The posting writer refuses a posting with no outcome, whichever door it comes by (the backstop; a failing test first).
 3. Code comments, test names and words that describe the no-choice posting as live corrected; the paths that only serve
