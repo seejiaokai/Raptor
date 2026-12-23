@@ -492,10 +492,11 @@ export function InputEditor() {
        · CHANGED BY HIS OWN UNDO OR REDO (his D4359, 22 Dec 26 — "just show the user what this window is undid to") — what the
          step changed shows as it went back to, what he had typed there replaced and nothing asked; the rest of his
          typing stays, and so does a man he has just picked beside the ones it put back.
-         Two of that are READING D4359, open until he settles them (DECISIONS.md, "A reading"): (a) a remark he typed stays when
-         his Undo puts another person back and does not change the remark; (b) each man is counted by himself — one he had just
-         added stays beside those put back, one he had taken off stays off — and only where the input has one man before and one
-         after is his pick replaced (peoplepick-model.ts followPeople).
+         Two parts of that are AS BUILT AND NOT WHAT HE RULED (his D4452, 23 Dec 26 — where the change alters who the input is
+         for, everything not saved here goes, and the note says what was discarded; not built, [INPUT-SEVEN-ANSWERS]): (a) a
+         remark he typed stays when his Undo puts another person back and does not change the remark; (b) each man is counted
+         by himself — one he had just added stays beside those put back, one he had taken off stays off — and only where the
+         input has one man before and one after is his pick replaced (peoplepick-model.ts followPeople).
      So a Save writes only his own changes over the record as it stands (the plan §3.7). */
   // eslint-disable-next-line react-hooks/exhaustive-deps -- after every paint on purpose (any store change can alter the record behind the window); it sets state only when something differs, so it settles
   useLayoutEffect(() => {
