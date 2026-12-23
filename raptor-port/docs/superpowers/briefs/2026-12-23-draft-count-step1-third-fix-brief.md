@@ -21,7 +21,8 @@ number, the same both ways, and each line must say truly what changed.
 Do not open the readers' reports (`2026-12-22-draft-count-step1-*-reads.md`): the faults below are what the host took from
 them, and you should meet the rest of the code with fresh eyes.
 
-## The faults, each both ways; the host's tests are `raptor-port/src/engine/zzhost543.test.ts`
+## The faults, each reproduced by the host both ways (23 Dec 26); its tests: `D:/raptor-work/543/zzhost543.test.ts.txt`
+24 tests fail as told below; the plain cases beside them pass (`FL100-250` with a keyboard dash, `0900 / 500 FT`, the slipping lines).
 **(a) A formation that has gone is forgotten while its namesake stays.** `formationsNamed` looks for a callsign among the rows
 that stay, and only where it finds none does it use the callsign. Wave 1 has formations VL, RU and vl; vl is removed.
 In-times `VL 0600, RU 0800, VL 0700, HELO` become `VL 0610, VL 0710 WALK, OTHER, RU 0800`. It gives 5 with a new order;
@@ -30,6 +31,8 @@ In-times `VL 0600, RU 0800, VL 0700, HELO` become `VL 0610, VL 0710 WALK, OTHER,
 **(c) A day whose rows have no hidden ids, against one whose rows have them.** The wave now pairs by place, but its people do
 not. Ranger in front and Blade behind; the next day Pike in front, Blade behind, one in-time changed. It gives 5: Blade "moves"
 from his seat to the same seat and Ranger only leaves. 4 is right: Ranger replaced by Pike once, nothing for Blade.
+**Settle first whether this can still happen.** Trace every way a day's rows are made, copied, parked, published and loaded (`rowids.ts`, `stripRowIds` and its callers). If every day made from now on has its ids on both sides, the harm lies only in
+old demo data, it is not a finding (his D56), and you design nothing for it: say so with the evidence. The same goes for days with ids on some rows only.
 
 **(d) A retimed identical twin takes the wrong copy.** Traffic `HELO, TANKER 0900, TANKER 0900` becomes
 `TANKER LOW, TANKER 0910`. The number, 3, is right, but it says a TANKER was removed; HELO was. Two choices of copies keep the
