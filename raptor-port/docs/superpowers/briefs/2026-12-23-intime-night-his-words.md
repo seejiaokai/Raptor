@@ -107,4 +107,4 @@ On his private page https://claude.ai/artifact/FD5tBhd9Pv1oUt4DTDfV5n, "Reply wi
 **Before answering he asked, word for word:** *"If it 0900 WX NOTAMS does it count"*. Told: yes, it puts the whole wave in at 09:00, as today, with a table (`IN TIME 1000`, then `0900 WX NOTAMS`: everyone in at 09:00, the earliest); "I'd leave it as it is, since the app's own '+ In-time' line also has WX/NOTAMS in it"; "If it's only the time of the WX/NOTAMS, tell me and I'll have it ignored like a brief, but only in lines that don't say IN TIME".
 **His answer, word for word:** *"All as recommended"*. Read as: 1 A, 2 A, 3 yes, 4 A, and `0900 WX NOTAMS` left as it is (the last, the agent's reading, told to him).
 
-**Recorded as:** S1 D4425, B1 D4423 (in D4400's place), H1 D4406, M3 with its two later lines D4407, M4 D4408, M5 D4409, C1 D4424 (in D4370's place).
+**Recorded as:** 1 and 3 of the drawing D4463, 2 D4462, 4 D4461, `0900 WX NOTAMS` D4464; S1 D4425, B1 D4423 (in D4400's place), H1 D4406, M3 with its two later lines D4407, M4 D4408, M5 D4409, C1 D4424 (in D4370's place).

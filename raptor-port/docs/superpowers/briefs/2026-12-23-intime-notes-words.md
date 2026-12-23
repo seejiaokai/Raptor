@@ -1,6 +1,6 @@
 # The two red notes' words ([INTIME-ONE-RULE], chat 557, 23 Dec 26)
 
-Opus drafted (`D:/raptor-work/557/brief-words.md`), a different fresh Opus adjusted (D4345, D2441). Not approved: they go to him with the drawing (question 1).
+Opus drafted (`D:/raptor-work/557/brief-words.md`), a different fresh Opus adjusted (D4345, D2441). Approved by him, 23 Dec 26, with the drawing (D4463).
 
 | where | words |
 |---|---|
