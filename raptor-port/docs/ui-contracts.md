@@ -2036,7 +2036,10 @@ and takes the press — the Scheduler Board under it stays (the next Escape clos
 outside-click listener and puts the keys back on its button (`menuEscape`); a window's puts them back, by any way out,
 where they were when it opened — its Traffic button or ⓘ — if they are nowhere or were inside it, found again on the
 board itself when it opened there (`locate` looks inside `#schedBoard` for a control of the board). In a Traffic line
-Escape closes the window after the line's own blur has saved it, as a press on ✕ does. A held key's repeats are not a press. With the keys in one of
+with words typed and not saved, Escape puts that line back as it was and saves nothing, the window staying and the lines he
+has left standing; the next Escape closes it, and with nothing half typed the first does. Done, ✕ and a press outside keep
+what was typed (his D4436: each box says what stands, `data-stands`, and hears `lw-revert` — `Modals.tsx AirPop`,
+`ui/traffic-escape.test.tsx`). A held key's repeats are not a press. With the keys in one of
 the schedule's own boxes on the page behind — only those whose Escape puts the old words back (`textedit.ts routeKeyDown`:
 the week's text cells, an input's cells, the board's wrapping boxes and time boxes, the in-time lines, the stores, area and
 area-time cells), Tabbed to while the window or menu stays up — Escape is the box's and the window or menu waits for the
