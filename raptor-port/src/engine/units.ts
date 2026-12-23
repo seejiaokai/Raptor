@@ -8,7 +8,7 @@ import { onCommon } from './grouprows'
 import { match, pairLines, pairOff, remembered, replaced, sameLines, type Entry } from './listmatch'
 import { noteText } from './note'
 import { groundOrder } from './order'
-import { clocklessWords, parseReportingLines } from './reporting'
+import { lineWords, parseReportingLines } from './reporting'
 import { posKey, ridKey, rowsOf } from './rowids'
 import type { Day, GroundRow, Wave } from './schema'
 import { parseHM } from './time'
@@ -80,24 +80,31 @@ export function aspectOf(addr: string): Address {
 
 const words = (list: Entry[]) => list.map(x => x.word)
 
-// D4313. Which formations an in-time names on its own day, as crew rest reads
+// What is no text (hand-made data) as the in-time reader reads it: a number is its figures, nothing is empty. An object with
+// a toString of its own has no text at all, so it is said as it is stored. None of them stops the count.
+const textOf = (x: unknown): string => {
+  try { return String(x ?? '') } catch { return JSON.stringify(x) }
+}
+
+// D4470. Which formations an in-time names on its own day, as crew rest reads
 // it: EVERY ROW whose callsign stands in the line, each by itself. Two formations
 // may share a callsign (VL and vl), and a line that names it names both. Each
 // goes by its own row where that row is on both days, and by its callsign where
 // its row is new or gone: a row that stays never stands in for a namesake that
 // left, and two namesakes that left are still two. A line naming none says nothing.
+// The reader may give a line more than one reading (a row naming two formations,
+// each with its own time), so a line names what all its readings name together.
 function formationsNamed(wave: Wave, other: Wave, lines: string[]): (line: string) => string | null {
-  // Read as the in-time reader beside it reads it (parseReportingLines), so one that is no text (a number, in hand-made
-  // data) is its figures and never stops the count.
-  const callsign = (cs?: unknown) => String(cs ?? '').trim().toLowerCase()
+  const callsign = (cs?: unknown) => textOf(cs).trim().toLowerCase()
   const there = new Set((other.formations || []).map(f => f.rid).filter(Boolean))
   const rows = (wave.formations || []).map(f => ({ cs: callsign(f.cs),
     name: f.rid && there.has(f.rid) ? 'row ' + f.rid : 'callsign ' + callsign(f.cs) }))
   if (!rows.length) return () => null
-  const named = new Map(parseReportingLines({ ...wave, intimes: lines }).map(({ text, targets }) => {
-    const said = new Set(targets.map(callsign))
-    const names = rows.filter(r => said.has(r.cs)).map(r => r.name)
-    return [text, names.length ? JSON.stringify(names.sort()) : null]
+  const said = lines.map(() => new Set<string>())
+  for (const { index, targets } of parseReportingLines({ ...wave, intimes: lines })) for (const cs of targets) said[index].add(callsign(cs))
+  const named = new Map(lines.map((line, i) => {
+    const names = rows.filter(r => said[i].has(r.cs)).map(r => r.name)
+    return [line, names.length ? JSON.stringify(names.sort()) : null]
   }))
   return line => named.get(line) ?? null
 }
@@ -105,25 +112,25 @@ function formationsNamed(wave: Wave, other: Wave, lines: string[]): (line: strin
 // D4197, D4210, D4293, D4309. Each line changed, added or removed counts once,
 // and a new order once for the list. The lines pair as the traffic marks beside
 // them do (D3283, D3336). An absent line (null) differs from a blank one.
-// D4313. Before that a line is known again wherever it now sits: by its words
+// D4470. Before that a line is known again wherever it now sits: by its words
 // without their clock times, then, an in-time only, by the formations it names
 // (a traffic line has none to go by). An empty line has no words, so it is
 // never a line that lost its time: nobody moved it.
 function waveLines(e: DeltaEntry, was: Wave, is: Wave, item: string, jump: string[], keys: string[]): Unit[] {
   const { addr } = e
-  // A line that is no text (hand-made data) is read as the in-time reader reads it: by its figures, and as a blank line
-  // where there is nothing. A list that is none is a list of that one thing. So neither stops the count.
+  // A list that is none is a list of that one thing.
   const texts = (json: string): string[] => {
     const list: unknown = JSON.parse(json)
-    return (Array.isArray(list) ? list : [list]).map(x => String(x ?? ''))
+    return (Array.isArray(list) ? list : [list]).map(textOf)
   }
   const from = texts(e.from!), to = texts(e.to!)
   const list = (lines: string[]): Entry[] => lines.map((word, at) => ({ word, at }))
   const a = list(from), b = list(to)
-  const worded = (line: string) => line.trim() ? clocklessWords(line) : null
+  const read = new Map([...from, ...to].map(line => [line, lineWords(line)]))
+  const worded = (line: string) => line.trim() ? read.get(line)!.words : null
   const like = remembered()
   const same = sameLines(from, to, [worded, worded],
-    addr.startsWith('it:') ? [formationsNamed(was, is, from), formationsNamed(is, was, to)] : undefined, like)
+    addr.startsWith('it:') ? [formationsNamed(was, is, from), formationsNamed(is, was, to)] : undefined, like, line => read.get(line)!.times)
   const { reordered, lines } = pairLines(a, b, same, like)
   const result: Unit[] = lines.map(([i, j]) => ({ item, aspect: 'line', jump, keys,
     boxes: [{ addr, from: i === undefined ? null : a[i].word, to: j === undefined ? null : b[j].word }] }))
@@ -136,7 +143,7 @@ function waveLines(e: DeltaEntry, was: Wave, is: Wave, item: string, jump: strin
 // moves the number: it only says which note a changed one was.
 function writtenNotes(base: Day, now: Day, di: number): Unit[] {
   const prefix = 'dn:' + di
-  const list = (d: Day): Entry[] => (d.notes || []).map((n, at) => ({ word: noteText(n), at, id: n.rid }))
+  const list = (d: Day): Entry[] => (d.notes || []).map((n, at) => ({ word: noteText(n), at, id: n?.rid }))
   const a = list(base), b = list(now)
   const { reordered, lines } = pairLines(a, b)
   const result: Unit[] = lines.map(([i, j]) => {

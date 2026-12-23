@@ -45,6 +45,8 @@ it('D3283 leftovers pair the most alike first, a note with the same hidden id be
   expect(pairLines(list('TANKER 0910', 'VIP', 'HELO 0810'), list('VIP', 'VIP')).lines).toEqual([[0, 0], [2, undefined]])
 })
 
+/* the clocks of a line, in minutes */
+const clock = (x: string) => (x.match(/\d{4}/g) ?? []).map(t => +t.slice(0, 2) * 60 + +t.slice(2))
 const letter = (x: string) => x[0], digit = (x: string) => x.at(-1)!
 const words = (a: string[], b: string[]) => sameLines(a, b, [letter, letter])
 const formed = (a: string[], b: string[]) => sameLines(a, b, [letter, letter], [digit, digit])
@@ -83,11 +85,13 @@ it('D4313 which copy is which: the list keeps its order if any choice does that,
   expect(words(['x', 'a1'], ['a2', 'y', 'a3'])).toEqual([[1, 2]])
   // A line that reads the same is the same line, before any other of its wording, though the order is new by it.
   expect(words(['a1', 'a2'], ['a2', 'a1'])).toEqual([[0, 1], [1, 0]])
-  expect(words(['a1', 'a2'], ['a2', 'a3'])).toEqual([[1, 0], [0, 1]])
+  // CHANGED 24 Dec 26. It used to expect [[1, 0], [0, 1]]: a1 became a3, past a2, in a new order. It now expects a1 gone and
+  // a3 come. Allowed by D4470 (his Q2): look-alike lines that slip by exactly the gap between them are no new order.
+  expect(words(['a1', 'a2'], ['a2', 'a3'])).toEqual([[1, 0]])
 })
 
 it('D4313 D3283 which copy, where the number does not say: the most alike, once a likeness is handed in', () => {
-  const like = (a: string[], b: string[]) => sameLines(a, b, [letter, letter], undefined, lineup.alike)
+  const like = (a: string[], b: string[]) => sameLines(a, b, [letter, letter], undefined, lineup.alike, clock)
   const kept: [string[], string[]] = [['T 0900', 'T 1000'], ['T 1010']], dragged: [string[], string[]] = [['T 0900', 'T 1000', 'S'], ['S', 'T 1010']]
   // Without one the first way is taken, as before.
   expect(words(...kept)).toEqual([[0, 0]])
@@ -113,7 +117,9 @@ it('D4313 a likeness is asked only where there is a choice', () => {
   expect(asked(['a1', 'b1', 'c1'], ['a2', 'b2', 'c2'])).toBe(0)
   expect(asked(['a1', 'b1', 'c1'], ['c2', 'a2', 'b2'])).toBe(0)
   expect(asked(['a1', 'a2'], ['a3'])).toBeGreaterThan(0)
-  expect(asked(['a1', 'a2', 'c1'], ['c1', 'a3'])).toBeGreaterThan(0)
+  // CHANGED 24 Dec 26. It used to expect a likeness asked (more than 0): it said which look-alike went without. It now
+  // expects none. Allowed by D4470 (his Q3): in a new order the nearest time says which became which.
+  expect(asked(['a1', 'a2', 'c1'], ['c1', 'a3'])).toBe(0)
 })
 
 it('D4313 a line known again stands, and is one changed line, wherever it now sits', () => {
@@ -150,12 +156,14 @@ it('D4166 D4308 the copies that wait are the ones that make the most replacement
   expect(replaced([at('a', 'all', false)], [at('a', 'bane')]).size).toBe(0)
 })
 
-it('D3283 D4313 in a new order the lines of one wording are taken one for one in their own order', () => {
-  const like = (a: string[], b: string[]) => sameLines(a, b, [letter, letter], undefined, lineup.alike)
-  // The most alike pair first (T 0610 with T 0710) would cross them: nobody swapped two TANKERs.
+it('D3283 D4313 D4470 in a new order look-alike lines go by the nearest time, and first with first where the times cannot tell', () => {
+  const like = (a: string[], b: string[]) => sameLines(a, b, [letter, letter], undefined, lineup.alike, clock)
+  // The times cannot tell: 150 minutes either way. The most alike pair first (T 0610 with T 0710) would cross them.
   expect(like(['T 0600', 'T 0610', 'S'], ['S', 'T 0710', 'T 0730'])).toEqual([[2, 0], [0, 1], [1, 2]])
-  expect(like(['T 0600', 'T 0900', 'S'], ['S', 'T 0910', 'T 0610'])).toEqual([[2, 0], [0, 1], [1, 2]])
-  // One day has more: likeness says which goes without, and the rest still keep their order.
+  // CHANGED 24 Dec 26. It used to expect [[2, 0], [0, 1], [1, 2]], first with first: 0600 became 0910. It now expects 0600 to
+  // be 0610 and 0900 to be 0910. Allowed by D4470 (his Q3): the nearest time says which became which.
+  expect(like(['T 0600', 'T 0900', 'S'], ['S', 'T 0910', 'T 0610'])).toEqual([[2, 0], [0, 2], [1, 1]])
+  // One day has more: the nearest time says which goes without.
   expect(like(['T 0600', 'T 0610', 'T 0900', 'S'], ['S', 'T 0710', 'T 0910'])).toEqual([[3, 0], [1, 1], [2, 2]])
   expect(like(['S', 'T 0710', 'T 0910'], ['T 0600', 'T 0610', 'T 0900', 'S'])).toEqual([[0, 3], [1, 1], [2, 2]])
   // Two wordings, each in its own order, whatever the other does.
@@ -180,6 +188,7 @@ it('D3283 D4313 two retimed lines of one wording never cross, whatever else move
   for (let k = 0; k < 4000; k++) {
     const a = Array.from({ length: 2 + rnd(5) }, line), b = Array.from({ length: 2 + rnd(5) }, line)
     const places = sameLines(a, b, [letter, letter], undefined, lineup.alike)
+    // No clock is handed in, so nothing but their order tells two look-alikes apart (D4470).
     if (places.some(([i, j]) => places.some(([p, q]) => i < p && j > q))) newOrder++
     const again = places.filter(([i, j]) => a[i] !== b[j])
     for (const [i, j] of again) for (const [p, q] of again) if (a[i][0] === a[p][0] && i < p) expect(j < q, JSON.stringify([a, b])).toBe(true)

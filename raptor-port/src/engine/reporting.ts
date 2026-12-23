@@ -107,32 +107,36 @@ function heights(s:string):[number,number][]{
   }
   return out;
 }
-/* THE WORDS OF A LINE WITHOUT ITS CLOCK TIMES (D4313) — how the count of changes knows a wave's line again once it is
-   retimed. A clock goes with its H or L, and the spaces it leaves behind say nothing, so a time typed at the other end
-   of the line, or taken off it, leaves the same words. What the reader above takes for a clock is asked these questions,
-   in this order, so that no answer hides another:
+/* THE WORDS OF A LINE AND ITS CLOCK TIMES, APART (D4470) — how the count of changes knows a wave's line again once it is
+   retimed, and by how much it was. A clock goes with its H or L, and the spaces it leaves behind say nothing, so a time
+   typed at the other end of the line, or taken off it, leaves the same words. What the reader above takes for a clock is
+   asked these questions, in this order, so that no answer hides another:
      1. it is typed with a colon: a time, wherever it stands. No level is typed with one, and a formation may be called
         FL (D4317): FL 06:10 is that formation in at 06:10;
      2. it stands straight after FL: a level, with an H or L behind it too (FL 240, FL 240 L TURN, D4314);
      3. it is typed with its H or L: a time, whatever stands beside it (1.0900H TANKER, 0900H - 500 FT, FL240 - 1300H);
-     4. a point joins it to a digit behind it, or to three figures or more before it: a decimal, no time (123.450 MHz,
-        121.5). One or two figures and a point before it number the line (1.0900 TANKER);
+     4. a point joins it to a digit: a decimal, no time (123.450 MHZ, HELO 5.540 MHZ, 121.5). Only one or two figures that
+        open the line number it (1.0900 TANKER is line 1 at 0900, D4471);
      5. it is one of the line's altitudes (heights, above): no time;
      6. anything else: a time. A number with no mark is no altitude (D4314), so BLOCK 150-200 is read as the reader
         above reads it, and so are a heading and a squawk: each would need a list of words nobody sees. */
-export function clocklessWords(s:string):string{
+export function lineWords(s:string):{words:string; times:number[]}{
   const bare=(x:string)=>x.split(/\s+/).filter(Boolean).join(' ');
-  if(!/\d\d/.test(s))return bare(s);   // no time is written without two figures together
+  if(!/\d\d/.test(s))return {words:bare(s),times:[]};   // no time is written without two figures together
   const high=heights(s);
   const isTime=({at,end,min,suf}:LineClock)=>{
     if(min==null)return false;
+    const before=s.slice(0,at);
     if(s.slice(at,end).includes(':'))return true;
-    if(/(^|[^A-Za-z0-9])FL\s*$/i.test(s.slice(0,at)))return false;
+    if(/(^|[^A-Za-z0-9])FL\s*$/i.test(before))return false;
     if(suf)return true;
-    return !(/\d{3}\.$/.test(s.slice(0,at))||/^\.\d/.test(s.slice(end))||high.some(([from,to])=>from<=at&&end<=to));
+    if((/\d\.$/.test(before)&&!/^\s*\d{1,2}\.$/.test(before))||/^\.\d/.test(s.slice(end)))return false;
+    return !high.some(([from,to])=>from<=at&&end<=to);
   };
-  return bare(lineClocks(s).filter(isTime).reduceRight((x,{at,end})=>x.slice(0,at)+x.slice(end),s));
+  const clocks=lineClocks(s).filter(isTime);
+  return {words:bare(clocks.reduceRight((x,{at,end})=>x.slice(0,at)+x.slice(end),s)),times:clocks.map(c=>c.min!)};
 }
+export const clocklessWords=(s:string)=>lineWords(s).words;
 /* W6 (D498, D504; the Codex stack check, 5 Oct 26): the ONE name of the wave's reporting box, wherever it is drawn —
    the box's button and ✕, the wave header, the changes window, the pending list, the change record, the toasts, Undo.
    The rename reached four of them and left the old plural name on the other four; ui/intimesadd.test.tsx draws every place.

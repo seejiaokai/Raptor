@@ -1,9 +1,11 @@
 /* [DRAFT-COUNT-HANDOVER] step 1: random small days against a count written apart from the code. Everything down to
    `the run` works from the rulings alone and takes nothing from units.ts, listmatch.ts or lineup.ts: a count that
-   copied the code's own rule is how the earlier wrong numbers passed. The seed and the number of days are fixed. */
+   copied the code's own rule is how the earlier wrong numbers passed. A wave's two lists are counted in count.ts, from the
+   rows of D4470 and the rulings beside it, and every line named is held against it. The seed and the number of days are fixed. */
 import { expect, it } from 'vitest'
 import { canonicalDiff } from './canonical'
 import type { Day } from './schema'
+import { countList, type L } from './count'
 import { trStep } from './trafficmarks'
 import { unitsOf } from './units'
 
@@ -152,7 +154,9 @@ function minus(a: string[], b: string[]) {
   const rest = [...b]
   return a.filter(x => { const i = rest.indexOf(x); if (i < 0) return true; rest.splice(i, 1); return false })
 }
-/* D4313, from its own words. HOW MANY lines are known again needs no place: of each reading as many stood as both days hold;
+/* The crew's cells and the day's notes are counted here, and of a wave's lines what the two tests alone say (D4470): how often
+   the random days meet them is told from it. What a wave's lines must come to is count.ts's to say (ruled, below).
+   HOW MANY lines are known again needs no place: of each reading as many stood as both days hold;
    of the rest, "identical wording ignoring all clock times", as many as both days still hold; then, where the formations of
    the two days are given, "by formation if exactly one line per day remains for it". WHICH of several copies they are is
    open, so every choice that keeps the list in its order is tried, and the fewest lines taken. Where there is none the list
@@ -172,7 +176,39 @@ type Link = { was: string, is: string, times: number, by: 'reading' | 'words' | 
 /* Which formations a wording left over on a day may stand for (D4313). Nothing says which of its lines is the one left over,
    so it is one name for each different answer its lines give, and "exactly one line" is asked for every one of them. */
 type StandsFor = (words: string) => string[]
-type ListCount = { lines: number, reordered: boolean, links: Link[], differing: boolean }
+/* `why` and `names` are a wave's lists' alone: what decided the number, and whether the lines named are ones the rulings give */
+type Said = [from: string | null, to: string | null][]
+type ListCount = { lines: number, reordered: boolean, links: Link[], differing: boolean, why?: string, names?: (said: Said) => boolean }
+/* The clocks of a line, in minutes: its figures that are not among its words. The words are known from how the line was made. */
+const timesOf = (line: string, words: string) => {
+  const rest = words.split(' ').flatMap(w => w.match(/\d+|\D+/g) ?? [])
+  return (line.match(/\d\d:\d\d|\d+|\D+/g) ?? []).flatMap(part => {
+    if (!/^\d/.test(part)) return []
+    const k = rest.indexOf(part), digits = part.replace(':', '')
+    if (k < 0) return [+digits.slice(0, -2) * 60 + +digits.slice(-2)]
+    rest.splice(k, 1)
+    return []
+  })
+}
+/* A wave's list as the rulings count it (count.ts), beside what the two tests alone say of it. A line's times are worked out
+   once: the days hold the same few lines again and again. */
+type Told = (line: string) => string
+const madeLines = new Map<string, L>()
+function ruled(a: string[], b: string[], words: Told, tests: ListCount, named?: [Told, Told]): ListCount {
+  const made = (lines: string[]) => lines.map((text): L => {
+    const said = words(text) === none ? null : words(text).slice('words '.length), key = JSON.stringify([text, said])
+    const line = madeLines.get(key) ?? { text, words: said, times: said === null ? [] : timesOf(text, said) }
+    madeLines.set(key, line)
+    return line
+  })
+  const by = (name: Told) => (l: L) => name(l.text) || null
+  const count = countList(made(a), made(b), named && [by(named[0]), by(named[1])])
+  const key = (pairs: Said) => pairs.map(p => JSON.stringify(p)).sort().join(' ')
+  /* in a list that kept its order the whole story; in a new order which look-alike line became which */
+  const alike = ([x, y]: Said[number]) => x !== null && y !== null && words(x) !== none && words(x) === words(y)
+  const names = (pairs: Said) => count.order ? count.known.includes(key(pairs.filter(alike))) : count.stories.some(s => s.key === key(pairs))
+  return { ...tests, lines: count.n, reordered: count.order, why: count.why, names }
+}
 function listCount(a: string[], b: string[], words: (line: string) => string = () => none, formations?: [StandsFor, StandsFor]): ListCount {
   const links: Link[] = []
   /* the names both hold, each as often as both do */
@@ -218,9 +254,13 @@ function listCount(a: string[], b: string[], words: (line: string) => string = (
 type WaveLists = [string, string[], string[], ListCount][]
 const sayOne = (rows: Row[], other: Row[]): StandsFor => words => [formationsOf(rows, other)(words)]
 const waveLists = (a: any, b: any, words = worded): WaveLists => !a.waves[0] ? [] : [
-  ['it:', a.waves[0].intimes, b.waves[0].intimes, listCount(a.waves[0].intimes, b.waves[0].intimes, words,
-    [sayOne(a.waves[0].formations, b.waves[0].formations), sayOne(b.waves[0].formations, a.waves[0].formations)])],
-  ['tr:', a.waves[0].traffic, b.waves[0].traffic, listCount(a.waves[0].traffic, b.waves[0].traffic, words)],
+  ['it:', a.waves[0].intimes, b.waves[0].intimes, ruled(a.waves[0].intimes, b.waves[0].intimes, words,
+    listCount(a.waves[0].intimes, b.waves[0].intimes, words,
+      [sayOne(a.waves[0].formations, b.waves[0].formations), sayOne(b.waves[0].formations, a.waves[0].formations)]),
+    [line => formationsOf(a.waves[0].formations, b.waves[0].formations)(words(line)),
+      line => formationsOf(b.waves[0].formations, a.waves[0].formations)(words(line))])],
+  ['tr:', a.waves[0].traffic, b.waves[0].traffic, ruled(a.waves[0].traffic, b.waves[0].traffic, words,
+    listCount(a.waves[0].traffic, b.waves[0].traffic, words))],
 ]
 
 const idOf = (r: Row, i: number): string => r.rid ?? '#' + i
@@ -365,7 +405,7 @@ function cellAt(d: any, addr: string, inputs: Set<string>) {
     : cell === 'pax' ? 'passengers' : cell === 'p' ? 'front' : cell === 'w' ? 'rear' : 'seat'
   return { id, read, row: rows[i], place: name + ' ' + id }
 }
-function faultIn(a: any, b: any, units: Unit[], lists: WaveLists, words = worded): string | null {
+function faultIn(a: any, b: any, units: Unit[], lists: WaveLists): string | null {
   const inputs = inputsOf(a, b), was = placesOf(a, inputs), is = placesOf(b, inputs)
   const bag = (words: (string | null)[]) => JSON.stringify([...words].sort())
   const moved = new Map<string, { left: string[], came: string[] }>()
@@ -404,15 +444,11 @@ function faultIn(a: any, b: any, units: Unit[], lists: WaveLists, words = worded
       bag(boxes.map(q => q.to).filter(w => w !== null)) === bag(minus(y, x))
   }
   if (!adds('dn:', texts(a), texts(b))) return 'the notes do not add up'
-  for (const [prefix, was, is, { reordered, links }] of lists) {
+  for (const [prefix, was, is, { reordered, names }] of lists) {
     if (!adds(prefix, was, is)) return prefix + ' does not add up'
     const mine = units.filter(u => u.boxes[0].addr.startsWith(prefix))
     if (mine.some(u => u.aspect === 'order') !== reordered) return prefix + ' a new order said or missed'
-    for (const l of links) if (l.by !== 'reading') {
-      const said = mine.filter(({ aspect, boxes: [x] }) => aspect === 'line' && x.from !== null && x.to !== null &&
-        words(x.from) === l.was && words(x.to) === l.is)
-      if (said.length !== l.times) return 'not one changed line for each: ' + JSON.stringify(l)
-    }
+    if (names && !names(mine.filter(u => u.aspect === 'line').map(({ boxes: [x] }) => [x.from, x.to]))) return prefix + ' names lines the rulings do not'
   }
   for (const { aspect, boxes: [x] } of units) {
     if (aspect === 'order' || !x.addr.startsWith('dn:')) continue
@@ -490,10 +526,12 @@ it.each([
       if (JSON.stringify([a, b]) !== days) expect.fail('a day was changed: ' + days)
     }
     expect(seen.size).toBe(different)
+    // CHANGED 24 Dec 26. It used to expect 334 lists with a new order as well and 118 open with a new order. It now expects 308
+    // and 95: on some of these days a reworded line in its place (Q1) or a slip (Q2) takes the new order off (D4470).
     if (mode === 'timed lines') expect(met).toEqual({
-      words: 581, formation: 381, traffic: 634, 'a new order as well': 334, 'a renamed formation': 86,
+      words: 581, formation: 381, traffic: 634, 'a new order as well': 308, 'a renamed formation': 86,
       'copies on both days': 385, 'more copies on one day': 130, 'which copy is open': 484,
-      'open, and a new order': 118, 'the copy taken moves the number': 39,
+      'open, and a new order': 95, 'the copy taken moves the number': 39,
       'a frequency or an altitude': 260 })
   })
 
@@ -613,14 +651,16 @@ it('D4313 D4314 random days whose formations share a callsign agree with the cou
     const units = unitsOf(a as Day, b as Day, 2), back = unitsOf(b as Day, a as Day, 2)
     const fault = units.length !== count ? `${units.length} lines, the count is ${count}`
       : back.length !== count ? `${back.length} lines backwards, ${count} forwards`
-        : faultIn(a, b, units, lists, words) ?? faultIn(b, a, back, waveLists(b, a, words), words)
+        : faultIn(a, b, units, lists) ?? faultIn(b, a, back, waveLists(b, a, words))
     if (fault) expect.fail(`${fault}\n${JSON.stringify(units)}\n${days}`)
     expect(plain(unitsOf(...renamed(days), 2)), days).toEqual(plain(units))
-    for (const [prefix, was, is, { reordered, links }] of lists) {
+    for (const [prefix, was, is, { reordered, links, why }] of lists) {
+      /* mostAlike tries the ways the two tests leave open. Where Q1 or Q2 decided, the names are held by faultIn. */
+      if (why !== 'tests') continue
       /* which of two lines that read the same on both days is the one that stood is the marks' to say (D3336), so there the
          lines named may be less alike. In a new order each line is taken by itself, not the best of all of them together. */
       const twins = links.some(l => l.by === 'reading' && [was, is].some(list => list.filter(x => x === l.was).length > 1))
-      if (reordered || twins) continue
+      if (twins) continue
       const best = mostAlike(was, is, links, words)
       for (const said of [units, back]) {
         const sum = said.filter(u => u.aspect === 'line').map(u => u.boxes[0]).filter(x => x.addr.startsWith(prefix) && x.from !== null && x.to !== null)
@@ -636,8 +676,10 @@ it('D4313 D4314 random days whose formations share a callsign agree with the cou
     hit['an altitude on a line known again'] += Number(lists[1][3].links.some(l => l.by === 'words' && /FT|FL|A\d/.test(l.was)))
     hit['a new order'] += Number(lists.some(([, , , { reordered }]) => reordered))
   }
+  // CHANGED 24 Dec 26. It used to expect 452 days with a new order and 126 with a choice of copies. It now expects 429 and 125:
+  // Q1 and Q2 take the new order off the others, and the names of a day that Q1 decided are held whole instead (D4470).
   expect({ days: seen.size, ...hit }).toEqual({ days: 1500, 'two formations of a callsign': 1260, 'one of them gone, new or renamed': 602,
-    'known by formation beside a namesake': 52, 'an altitude on a line known again': 245, 'a new order': 452, 'a choice of copies': 126 })
+    'known by formation beside a namesake': 52, 'an altitude on a line known again': 245, 'a new order': 429, 'a choice of copies': 125 })
 })
 
 /* ---------- and on waves with what both sets of days above leave out ----------
@@ -736,41 +778,19 @@ function unlike(seed: number) {
     .map(r => other.some(o => o.rid === r.rid) ? 'row ' + r.rid : 'called ' + String(r.cs).toLowerCase()).sort().join() || none
   return { pair, words, named }
 }
-/* Can these pairs stand on the two lists with none crossing another? A line typed twice may be either of its copies. */
-const uncrossed = (a: string[], b: string[], pairs: [string, string][], i = 0, j = 0): boolean => !pairs.length || pairs.some(([from, to], k) => {
-  const x = a.indexOf(from, i), y = b.indexOf(to, j)
-  return x >= 0 && y >= 0 && uncrossed(a, b, pairs.filter((_, n) => n !== k), x + 1, y + 1)
-})
-
-it('D3283 D4313 D4314 D4317 random days of heights with signs, formations called FL and VIPER 101 and numbered lines: the count written apart, both ways, and no two look-alike lines named crosswise', () => {
+it('D3283 D4313 D4314 D4317 random days of heights with signs, formations called FL and VIPER 101 and numbered lines: the count written apart, both ways, and the lines the rulings name', () => {
   const { pair, words, named } = unlike(4317), seen = new Set<string>()
   const hit = { 'a sign behind a height': 0, 'a formation called FL or FT': 0, 'a numbered line known again': 0, 'a wording that names two formations': 0,
-    'a new formation': 0, 'known by formation': 0, 'a callsign that is no text': 0, 'a new order': 0, 'look-alike lines in a new order, both ways': 0, 'more of them on one day, both ways': 0 }
+    'a new formation': 0, 'known by formation': 0, 'a callsign that is no text': 0, 'a new order': 0 }
   const listsOf = (a: any, b: any): WaveLists => {
     const [was, is] = [a.waves[0], b.waves[0]]
-    const stands = (lines: string[], name: (line: string) => string): StandsFor => w => [...new Set(lines.filter(x => words(x) === w).map(name))]
-    return [['it:', was.intimes, is.intimes, listCount(was.intimes, is.intimes, words,
-      [stands(was.intimes, named(was.formations, is.formations)), stands(is.intimes, named(is.formations, was.formations))])],
-    ['tr:', was.traffic, is.traffic, listCount(was.traffic, is.traffic, words)]]
-  }
-  /* The lines of one wording that were retimed, as they are named: never crosswise, and in a new order the most alike that
-     keeping their order allows (D3283). Lines that read the same on both days stood, the first with the first. */
-  const crosswise = (units: Unit[], lists: WaveLists): string | null => {
-    for (const [prefix, was, is, { reordered, links }] of lists) {
-      const said = units.filter(u => u.aspect === 'line').map(u => u.boxes[0]).filter(x => x.addr.startsWith(prefix) && x.from !== null && x.to !== null)
-        .map((x): [string, string] => [x.from!, x.to!])
-      for (const link of links) if (link.by === 'words') {
-        const mine = said.filter(([x, y]) => words(x) === link.was && words(y) === link.is)
-        const [old, live] = [minus(was, is), minus(is, was)].map(list => list.filter(x => words(x) === link.was))
-        if (!uncrossed(reordered ? old : was, reordered ? live : is, mine)) return 'two lines of one wording named crosswise: ' + JSON.stringify(mine)
-        if (!reordered) continue
-        const sum = mine.reduce((n, [x, y]) => n + likeness(x, y), 0), best = mostAlike(old, live, [link], words)
-        if (Math.abs(sum - best) > 1e-9) return `the lines named are ${sum} alike, others in order ${best}: ${JSON.stringify(mine)}`
-        hit['look-alike lines in a new order, both ways'] += Number(old.length > 1 && live.length > 1)
-        hit['more of them on one day, both ways'] += Number(old.length !== live.length)
-      }
-    }
-    return null
+    /* "exactly one" is asked of the lines that did not stand (D4470), so the lines of the other day are needed to know them */
+    const stands = (lines: string[], other: string[], name: Told): StandsFor =>
+      w => [...new Set(minus(lines, other).filter(x => words(x) === w).map(name))]
+    const by: [Told, Told] = [named(was.formations, is.formations), named(is.formations, was.formations)]
+    const tests = listCount(was.intimes, is.intimes, words, [stands(was.intimes, is.intimes, by[0]), stands(is.intimes, was.intimes, by[1])])
+    return [['it:', was.intimes, is.intimes, ruled(was.intimes, is.intimes, words, tests, by)],
+      ['tr:', was.traffic, is.traffic, ruled(was.traffic, is.traffic, words, listCount(was.traffic, is.traffic, words))]]
   }
   for (let k = 0; k < 2500; k++) {
     const [a, b] = pair(), days = JSON.stringify([a, b])
@@ -780,7 +800,7 @@ it('D3283 D4313 D4314 D4317 random days of heights with signs, formations called
     const units = unitsOf(a as Day, b as Day, 2), back = unitsOf(b as Day, a as Day, 2)
     const fault = units.length !== count ? `${units.length} lines, the count is ${count}`
       : back.length !== count ? `${back.length} lines backwards, ${count} forwards`
-        : faultIn(a, b, units, lists, words) ?? faultIn(b, a, back, listsOf(b, a), words) ?? crosswise(units, lists) ?? crosswise(back, listsOf(b, a))
+        : faultIn(a, b, units, lists) ?? faultIn(b, a, back, listsOf(b, a))
     if (fault) expect.fail(`${fault}\n${JSON.stringify(units)}\n${days}`)
     expect(plain(unitsOf(...renamed(days), 2)), days).toEqual(plain(units))
     const { intimes, traffic, formations } = a.waves[0], later: Row[] = b.waves[0].formations, both = [...formations, ...later]
@@ -793,9 +813,12 @@ it('D3283 D4313 D4314 D4317 random days of heights with signs, formations called
     hit['a callsign that is no text'] += Number(both.some((r: Row) => typeof r.cs !== 'string'))
     hit['a new order'] += Number(lists.some(([, , , { reordered }]) => reordered))
   }
+  // CHANGED 24 Dec 26. It used to expect 283 known by formation and 1,100 with a new order. It now expects 292, as a line that
+  // stood no longer counts against "exactly one", and 1,034, as Q1 and Q2 take the new order off the others (D4470). Two tallies
+  // of look-alike lines named crosswise in a new order (494 and 264) are gone with their check: every name is now held whole.
   expect({ days: seen.size, ...hit }).toEqual({ days: 2500, 'a sign behind a height': 1899, 'a formation called FL or FT': 850,
-    'a numbered line known again': 484, 'a wording that names two formations': 361, 'a new formation': 456, 'known by formation': 283,
-    'a callsign that is no text': 427, 'a new order': 1100, 'look-alike lines in a new order, both ways': 494, 'more of them on one day, both ways': 264 })
+    'a numbered line known again': 484, 'a wording that names two formations': 361, 'a new formation': 456, 'known by formation': 292,
+    'a callsign that is no text': 427, 'a new order': 1034 })
 })
 
 /* D4313 set the two apart on purpose. The count knows a retimed line again wherever it sits; the window's marks stay as
@@ -816,7 +839,7 @@ it('D3283 D3336 D4210 D4313 the traffic lines say what the traffic marks beside 
     seen.add(name)
     const units = unitsOf(day(a), day(b), 2)
     /* the marks have no word for a new order, so only lists that kept theirs can be set side by side */
-    const { reordered, links } = listCount(a, b, worded), known = links.some(l => l.by === 'words')
+    const { reordered, links } = ruled(a, b, worded, listCount(a, b, worded)), known = links.some(l => l.by === 'words')
     if (units.some(u => u.aspect === 'order') !== reordered) expect.fail('a new order said or missed: ' + name)
     if (reordered) { orders++; continue }
     const marks = trStep(a.map(text => ({ text, seq: null })), b, 1).filter(m => m.seq === 1)
