@@ -11,7 +11,7 @@ import { DAYS } from './data'
 import { INPUTS } from './inputs'
 import { SCHED, setSign, setDayApproved, publishALDay, dayDelta, markEdit } from './publish'
 import { VCONF } from './rules'
-import { validate, workingWarn, officialWarn, workSpan, dayEvents, traceOf, restTraceEntries } from './validate'
+import { validate, workingWarn, officialWarn, workSpan, dayEvents, restIfPlaced, traceOf, restTraceEntries } from './validate'
 import { waveWindows, waveInTime } from './events'
 import { slotRules, availByWave } from './avail'
 import { computeInsights } from './insights'
@@ -109,6 +109,13 @@ describe('what else the same time opened', () => {
     expect(slotRules(`${TUE}.0.0.0.p`).sansStart).toBe(h(12))
     w.formations[0].br = '09:30'
     expect(slotRules(`${TUE}.0.0.0.p`).sansStart).toBe(h(9, 30))
+  })
+  it('the question before a drop measures from START too', () => {
+    lateMonday(); const w = put(wave(['09:00 IN TIME'])); w.formations[0].aircraft[0].p = 'ignite'; validate()
+    const seat = `${TUE}.0.0.0.w`
+    expect(restIfPlaced('bane', seat), 'the premise: short of rest behind the man already there').toMatchObject({ dir: 'back' })
+    retitle(w, 'sc'); validate()
+    expect(restIfPlaced('bane', seat)).toBeNull()
   })
   it('OIL is as it was: START to END', () => {
     retitle(put(wave(['09:00 IN TIME'])), 'sc')

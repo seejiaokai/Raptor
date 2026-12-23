@@ -25,12 +25,13 @@ import { commandStream } from '../command'
 import { installUndo, registerUndoStore, setCutoverModules, setUndoHooks } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
 import { applyMove } from '../engine/reorder'
+import { acceptInput, unacceptInput } from '../engine/slots'
 import { openScheduler, closeScheduler, addWave, cxCommit } from './board'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 const SCHED_COLLS = ['days', 'sched.book', 'sched.mutes', 'sched.week', 'sched.issuance', 'sched.retraction', 'inputs', 'plan', 'notices', 'weekstash']
-const DSNAP = JSON.stringify(DAYS)
+const DSNAP = JSON.stringify(DAYS), ISNAP = JSON.stringify(INPUTS)
 const editable = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'isContentEditable')
 let host: HTMLDivElement, root: Root
 const WEEK = '#eWeek', BOARD = '#sbBoard'
@@ -66,9 +67,8 @@ beforeAll(() => {
 })
 /* `made`: Monday holds one wave, made by "+ Wave" (jets with no stores, no area), else the demo week's own Monday */
 const start = async (r: string, made: boolean) => {
-  /* the other six days emptied: they only make every redraw slow */
-  DAYS.slice(1).forEach((d: any) => Object.assign(d, { waves: [], dutywaves: [], sims: { amt: [], oft: [] }, ground: [], allhands: [], notes: [] }))
-  if (made) DAYS[0].waves.length = 0
+  /* the other six days emptied, and Monday's other rows where they play no part: they only make every redraw slow */
+  DAYS.slice(made ? 0 : 1).forEach((d: any) => Object.assign(d, { waves: [], dutywaves: [], sims: { amt: [], oft: [] }, ground: [], allhands: [], notes: [] }))
   ensureRowIds(DAYS as any); initStore(); wireStore(); setSession({ user: 'ad', role: 'admin' } as any); setPage('editsched')
   _resetTimeline(); installUndo(); setUndoHooks({ postRestore: schedPostRestore })
   registerUndoStore(schedStore, SCHED_COLLS); registerUndoStore(weekstashStore, ['weekstash']); setCutoverModules(['sched', 'inputs', 'plan'])
@@ -87,7 +87,7 @@ afterEach(async () => {
 afterAll(() => {
   act(() => root.unmount()); host.remove()
   if (editable) Object.defineProperty(HTMLElement.prototype, 'isContentEditable', editable); else delete (HTMLElement.prototype as any).isContentEditable
-  DAYS.splice(0, DAYS.length, ...JSON.parse(DSNAP))
+  DAYS.splice(0, DAYS.length, ...JSON.parse(DSNAP)); INPUTS.splice(0, INPUTS.length, ...JSON.parse(ISNAP))
 })
 
 const LINE = (r: string, i = 0) => `${r} [data-itline="0|0|${i}"]`
@@ -106,12 +106,15 @@ for (const [where, r] of [['Edit Schedule', WEEK], ['the Scheduler Board', BOARD
   ]
   const dress = async () => { await addLine(r, A); for (const [, sel, a] of boxes.slice(1)) await type(sel(), a) }
 
-  for (const [name, sel, a, b] of boxes) it(`${name} changed and typed back: no mark, "0 pending", the four names stand`, async () => {
+  it('each of the four boxes changed and typed back: no mark, "0 pending", the four names stand', async () => {
     await start(r, made); await dress(); await publish(); clean(r, 'the premise: as published')
-    await type(sel(), b)
-    expect(waiting(r).length, 'the premise: the change waits').toBeGreaterThan(0)
-    expect([dayShownPendCount(0), daySigned(0)]).toEqual([1, false])
-    await type(sel(), a); clean(r, 'typed back')
+    for (const [name, sel, a, b] of boxes) {
+      await type(sel(), b)
+      expect(waiting(r).length, `the premise: ${name} changed waits`).toBeGreaterThan(0)
+      expect([dayShownPendCount(0), daySigned(0)], name).toEqual([1, false])
+      await type(sel(), a); expect.soft([waiting(r), Object.keys(SCHED.pending), dayShownPendCount(0), daySigned(0)], `${name} typed back`).toEqual([[], [], 0, true])
+      SCHED.pending = {}
+    }
   })
   it('changed and put back after AL1: AL1\'s colour comes back; the Original\'s words typed instead wait for AL2', async () => {
     await start(r, made); await dress(); await publish()
@@ -250,6 +253,17 @@ describe('the other marks, pressed there and back on the board', () => {
     await drag(0, 1); await drag(1, 0)
     expect([waiting(BOARD), dayShownPendCount(0), daySigned(0)]).toEqual([[], 0, true])
     expect(Object.keys(SCHED.pending).every(k => k.startsWith('mov:'))).toBe(true)
+  })
+  it('an input\'s row rejected and accepted again', async () => {
+    const inp = JSON.parse(ISNAP).find((x: any) => x.type === 'Meeting' && x.date === 'Jul 13'); INPUTS.push(inp)
+    await start(BOARD, false)
+    const press = async (fn: () => boolean) => { await act(async () => { expect(fn()).toBe(true); afterSchedMutate(); notify() }); await wait() }
+    const live = () => INPUTS.find((x: any) => x.iid === inp.iid)
+    if (live().acc !== 'g') await press(() => acceptInput(0, live(), 'g'))
+    await publish(); clean(BOARD, 'the premise')
+    await press(() => unacceptInput(0, live())); expect(dayShownPendCount(0)).toBe(1)
+    await press(() => acceptInput(0, live(), 'g')); expect([waiting(BOARD), dayShownPendCount(0), daySigned(0)]).toEqual([[], 0, true])
+    expect(Object.keys(SCHED.pending).every(k => k.startsWith('del:')), 'only the inert removal key stays').toBe(true)
   })
   it('a MAIN / SPARE badge and a Flies tick', async () => {
     await start(BOARD, true); await act(async () => { DAYS[0].waves.length = 0; addWave(0, 'sc') }); await publish()
