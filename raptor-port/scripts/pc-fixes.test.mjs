@@ -175,7 +175,7 @@ test('D4020 no bridge, numbered shared places, one PC-wide browser cap, no parti
   assert.match(s.stdout,/5,6,7,8,9.*two/)
 })
 
-test('D4370 the PC status says where the work goes only while another chat holds the PC with a live check', async t => {
+test('D4424 the PC status says where the work goes only while another chat holds the PC with a live check', async t => {
   const { lock } = fixture(t)
   const say = (...more) => cp.spawnSync(process.execPath,['scripts/gatelock.mjs','status',...more],{encoding:'utf8'}).stdout
   assert.match(say(),/^free/)

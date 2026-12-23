@@ -205,6 +205,25 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   stricter `<CS> IN TIME` grammar reads every SEED line identically, which
   is what keeps parity untouched where data exercises it; the wider grammar
   is a deliberate port divergence. Pinned in `intimes.test.ts`.
+  **Since D4317 and D4319 (22 Dec 26)** a time straight after or straight before the whole words IN TIME / IN-TIME /
+  INTIME is read too (`VL IN TIME0900`, `09:00IN TIME`); figures against any other word are still part of it
+  (`FL240`, `SHOWTIME0900`), a clock before one (`0900RALLY`, `09:00VL`) told as unreadable. **Two lines typed in one
+  box (D4318)** become two in-time lines where each has a time of its own, whatever its words (D4353); which joins which: `reportingLinesTyped`.
+  **One scan finds every clock of a line (23 Dec 26, `reporting.ts lineClocks`)**, for the reader, the colon, the joining and the bold (D4423) alike. The colon is
+  written time by time, only where the line then still reads the same times. **Straight after a label's number and colon a time of four
+  figures takes a space with it (D4407, 23 Dec 26)**: `WAVE 1:0900` is saved `WAVE 1: 09:00`, in at 09:00, and so are `1:0900` and
+  `RU IN TIME 10:0900`; a time the app reads is no label (`0900:0930`). A time with a colon of its own is read there too, only after
+  WAVE or W, whole, and a number that does not start with 0: `WAVE 1:09:00`, `W1:09:00` and `W 1:9:00` are in at 09:00, saved with the space;
+  `VL 09:00:00`, `WAVE 09:00:00` and `NEW1:09:00` as before. Known limit: `WAVE 10:00:00` is wave 10 at 00:00. **A slip there
+  (23 Dec 26)** — `WAVE 1:09:0`, `WAVE 1:24:00`, `W1:09:00VL`: one or two figures and a colon straight after the label's colon, and no time — is
+  never read from the wave's own number (it was in at 01:09, untold): the whole run of figures is no clock but an attempt at one, saved as typed,
+  told as `WAVE 1:900` is where the line has no other time. Only after a one-figure number: 10 to 23 may be the hour itself, so `WAVE 12:00: VL IN TIME` is 12:00 and `WAVE 12:30:00` 12:30, as before (known limit: `WAVE 9:00: VL IN TIME`, an hour of one figure, gets the note, `09:00:` reads; `W12:09:0` and `W12:00: VL`, the W against two figures, have no time and no note, as before); `WAVE 1:09`, nothing after it, is 01:09 still. **A half-typed time
+  (D4405)** — `10:0`, `09:` — in a line that says IN TIME and has no time the reader takes is told as unreadable, and stands alone;
+  `09:` with nothing after it only where it opens the line, stands straight after IN TIME or ends the line, for elsewhere it
+  is a label (`WAVE 2:`). **A bare hour is such a try too (D4409, 23 Dec 26)**: one or two figures, an H or L after them or not, that stand
+  straight after IN TIME and end the line, marks aside (`RU IN TIME 10`, `10,`, `10 -`), or stand on the row right under those words; `VL IN TIME 2 SHIPS` is
+  none. Known limit: `RU IN TIME 10 WX`, or `10-12`, under VL's line joins it, untold. So no row of the box joins where that would take a line's time or its note away: `WX/NOTAMS` under
+  `IN TIME RU 09:` stands alone. Figures, a colon and exactly three more (`09:000`, `WAVE 1:900`) are no clock but an attempt at one, told as `8h00` is, where the line has no other time.
   **D500 reaffirmed (2 Oct 26):** preserve the existing formation-name recognition and free-text input when designing In-time / Rally. A named line applies to that formation; an unnamed line supplies the wave-wide fallback. Existing specific-over-wide precedence is not changed by the clarification.
 
 - **In-time / Rally (D497–D507, 2 Oct 26).** `resolveReporting` is the shared
@@ -229,6 +248,15 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   `rallybox.test.ts`, `oilworkstart.test.ts`. The lines above about RALLY lines describe the reading before D1995.
   A wave's header time (`waveInTime`) reads a formation with no take-off yet as the day's
   checks do — the typed clock on its own day (W5, 5 Oct 26).
+- **A standby wave (SC, AVALON, BB) reads none of its typed lines, for anything** (23 Dec 26, `[SC-OLD-INTIME-LINE]`; D2064),
+  **and no page draws them (D4425):** they stay on the wave (`intimes`) and come back with a flying title; no sort moves them meanwhile.
+  A flying wave given such a title on the Scheduler Board keeps the lines typed above it, and with the row's R and B
+  empty crew rest was measured to them. `resolveReporting` now takes a standalone wave's lines as none, whoever hands
+  them in, and `waveInTime` no longer falls back on them where no formation is left: crew rest, the long day, Insights'
+  hours, the "Busy before" note, the SANS window (`avail.ts sansStart`, `events.ts seatIntime`) and the bands of the day
+  (`waveWindows`) read the row's typed B or R (`scReport`), else START — the bands START alone, as before. OIL and the red
+  note never read them. The lines are kept but not drawn, no sort orders them (`sortInTimes` stops at a standby wave), and an
+  ordinary title makes them show and count again (D4425). Pinned: `engine/standby-old-lines.test.ts`, `ui/intimes-hidden-standby.test.tsx`.
 - **Each formation's own rally box (owner D1026, D1032, D1034, 19 Oct 26 — `[RALLY-PER-FORMATION]`).** `f.rl` is the
   formation's rally, typed in its R box (the week's R over B, the board's R before B). `resolveReporting` reads it as one
   more FORMATION-SPECIFIC rally — since D1995 the ONLY rally, no typed line making one (above) — with the same
@@ -2004,7 +2032,7 @@ per day from two check lists: `day.fly` (domain `'fly'`, window
 till land plus 30 minutes for availability". The front edge is
 `min(e.report,e.step)`: the wave's published in-time, or a typed SC B,
 opens the window when it shows the crew earlier than the step / shift
-start; no in-time published leaves the plain `e.step→e.dekit` pad, and a
+start (a standby wave's typed lines never do, 23 Dec 26); no in-time published leaves the plain `e.step→e.dekit` pad, and a
 LATER in-time can never shrink the occupied window — the same `min()`
 guard `insOf`/`workSpan` put on crew rest. `slotBar` judges the identical
 front edge: `slotRules` carries it as `sansStart`, computed off the one

@@ -168,8 +168,9 @@ export const HOOKS = {
      file map, docs/file-map.md, describes: engine -> state -> ui, HOOKS is the one doorway
      back out, same reason it exists for the engine at all). Defaults to a
      no-op headless; SchedBoard.tsx wires the real implementation once, on
-     mount, the same way store.ts's wireStore() wires editMode/render*. */
-  closeBoardDialogs: (): void => {},
+     mount, the same way store.ts's wireStore() wires editMode/render*.
+     `moved`: closed by a change of squadron, so a reason half typed is lost, and he is told. */
+  closeBoardDialogs: (_moved?: boolean): void => {},
   /* VIEW STATE THAT ADDRESSES ROWS BY KEY has to ride the same renumbering
      the amendment book and the edit log do (keys.ts). This was RMKOPEN — the
      single empty remarks box a phone user asked back — until the owner made

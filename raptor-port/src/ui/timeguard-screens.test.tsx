@@ -196,79 +196,41 @@ describe('Edit Schedule\'s sign-off line (D2854)', () => {
     await edit('sr:3.oft.0.end', '10:30')
     await click(weekLine(THU)); expect(at(), 'the last typed: round to the first').toBe('ap:3.1.end')
   })
-  /* ONE TAP SAVES AND GOES (the re-walk's N3): the caret still in a time box, the press takes it out, the box saves, and the
-     redraw puts a new count line under the finger ("2 items…" → "1 item…") — the browser's click reaches no copy of the
-     button. The press is given to the new line (textedit.ts, the same as a button pressed straight after a changed box). */
-  it('the line pressed while the caret is in a typed box: the time saves and the caret goes on to the next empty box (N3)', async () => {
+  /* ONE TAP SAVES AND GOES (the re-walk's N3): the caret still in a time box, the line pressed. The press leaves the caret in
+     the box (textedit.ts, the click rule of 23 Dec 26), so the line pressed is still there at the lift, wherever on it the
+     press fell (N4: it used to be drawn again, shorter, under the pointer); the click leaves the box, which saves, and then
+     the line goes on to the next empty box. */
+  const press = async (lift: 'on' | 'off') => {
     await edit('ap:3.1.end', ''); await edit('dr:3.0.1.end', '')
     await click(weekLine(THU))
     const box = document.activeElement as HTMLElement, first = box.getAttribute('data-txt')
     expect(['ap:3.1.end', 'dr:3.0.1.end']).toContain(first)
-    const other = first === 'ap:3.1.end' ? 'dr:3.0.1.end' : 'ap:3.1.end'
-    const old = weekLine(THU), efp = document.elementFromPoint
-    const ptr = (type: string, el: Element) => { const ev = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: 5, clientY: 5 }); Object.defineProperty(ev, 'pointerType', { value: 'mouse' }); el.dispatchEvent(ev) }
-    try {
-      await act(async () => {
-        box.textContent = '1700'
-        ptr('pointerdown', old)
-        box.blur()                                              // the press takes the caret out: the box saves
-        await new Promise(r => setTimeout(r, 0))
-      })
-      expect(weekLine(THU).textContent, 'the time saved').toBe('1 item missing a time · 4 to sign')
-      expect(old.isConnected, 'the save drew a new line').toBe(false)
-      document.elementFromPoint = (() => weekLine(THU)) as any
-      await act(async () => {
-        ptr('pointerup', document.body)
-        document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }))   // the browser's click, to no copy of the line
-        await new Promise(r => setTimeout(r, 20))
-      })
-      expect(document.activeElement && document.activeElement.getAttribute('data-txt'), 'the caret on in the next empty box').toBe(other)
-    } finally { document.elementFromPoint = efp }
+    const line = weekLine(THU)
+    const ptr = (type: string, el: Element) => el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, detail: 1, clientX: 5, clientY: 5 }))
+    await act(async () => {
+      box.textContent = '1700'
+      ptr('pointerdown', line)
+      if (ptr('mousedown', line)) box.blur()                    // the browser takes the caret out unless the app kept it
+      await new Promise(r => setTimeout(r, 0))
+    })
+    expect(line.isConnected, 'the line pressed is still there').toBe(true)
+    const at = lift === 'on' ? line : document.body
+    await act(async () => { ptr('pointerup', at); ptr('mouseup', at); ptr('click', at); await new Promise(r => setTimeout(r, 20)) })
+    return { box, first, other: first === 'ap:3.1.end' ? 'dr:3.0.1.end' : 'ap:3.1.end' }
+  }
+  it('the line pressed while the caret is in a typed box: the time saves and the caret goes on to the next empty box (N3, N4)', async () => {
+    const { other } = await press('on')
+    expect(weekLine(THU).textContent, 'the time saved').toBe('1 item missing a time · 4 to sign')
+    expect(document.activeElement && document.activeElement.getAttribute('data-txt'), 'the caret on in the next empty box').toBe(other)
   })
-  /* THE WORDS GET SHORTER UNDER THE POINTER (the second re-walk's N4): on the desktop the line's words sit right-aligned, so
-     "2 items…" → "1 item…" moves the line's left end about 4px right; a press at its left end lifts over nothing once it is
-     drawn again. The press goes to the same day's line all the same, so long as the lift is on the place pressed (the
-     line's box when the press began) and the new line stands there; a press dragged off goes nowhere. */
-  describe('the line pressed at its left end while typing, the words shorter after the save (N4)', () => {
-    const OLD = { left: 805, right: 951, top: 400, bottom: 414 }, NEW = { left: 809, right: 951, top: 400, bottom: 414 }
-    const rect = (r: typeof OLD) => ({ ...r, x: r.left, y: r.top, width: r.right - r.left, height: r.bottom - r.top, toJSON() {} }) as DOMRect
-    const run = async (liftX: number, liftY: number) => {
-      await edit('ap:3.1.end', ''); await edit('dr:3.0.1.end', '')
-      await click(weekLine(THU))
-      const box = document.activeElement as HTMLElement, first = box.getAttribute('data-txt')
-      const other = first === 'ap:3.1.end' ? 'dr:3.0.1.end' : 'ap:3.1.end'
-      const old = weekLine(THU), efp = document.elementFromPoint, gbcr = Element.prototype.getBoundingClientRect
-      Element.prototype.getBoundingClientRect = function (this: Element) {
-        return this.hasAttribute('data-tgnext') ? rect(this === old ? OLD : NEW) : gbcr.call(this)
-      }
-      const ptr = (type: string, el: Element, x: number, y: number) => { const ev = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y }); Object.defineProperty(ev, 'pointerType', { value: 'mouse' }); el.dispatchEvent(ev) }
-      try {
-        await act(async () => {
-          box.textContent = '1700'
-          ptr('pointerdown', old, 806, 407)
-          box.blur()
-          await new Promise(r => setTimeout(r, 0))
-        })
-        expect(weekLine(THU).textContent, 'the time saved').toBe('1 item missing a time · 4 to sign')
-        expect(old.isConnected, 'the save drew a new line').toBe(false)
-        const under = weekLine(THU).parentElement as HTMLElement
-        document.elementFromPoint = (() => under) as any          // the lift lands beside the shorter line, on its row
-        await act(async () => {
-          ptr('pointerup', under, liftX, liftY)
-          under.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-          await new Promise(r => setTimeout(r, 20))
-        })
-        return { at: document.activeElement && document.activeElement.getAttribute('data-txt'), other }
-      } finally { document.elementFromPoint = efp; Element.prototype.getBoundingClientRect = gbcr }
-    }
-    it('the lift where the press began: the time saves and the caret goes on to the next empty box', async () => {
-      const r = await run(806, 407)
-      expect(r.at, 'the caret on in the next empty box').toBe(r.other)
-    })
-    it('the press dragged off the line before the lift: nothing is pressed', async () => {
-      const r = await run(700, 407)
-      expect(r.at, 'no box takes the caret').toBe(null)
-    })
+  /* CHANGED 23 Dec 26 (his yes, D4408; D4303): this used to expect no box with the caret, for the
+     press itself had taken it out and saved the time. He is still typing now: nothing is saved until the box is left. */
+  it('the press dragged off the line before the lift: nothing is pressed, and he is still in the box he was typing in (N4)', async () => {
+    const { box } = await press('off')
+    expect(document.activeElement).toBe(box); expect(box.textContent).toBe('1700')
+    expect(weekLine(THU).textContent, 'not saved yet').toBe('2 items missing a time · 4 to sign')
+    await act(async () => { box.blur(); await new Promise(r => setTimeout(r, 20)) })
+    expect(weekLine(THU).textContent).toBe('1 item missing a time · 4 to sign')
   })
   it('the board\'s line stays words — its tap waits on his answer Q19', async () => {
     await edit('dr:3.0.0.end', '')

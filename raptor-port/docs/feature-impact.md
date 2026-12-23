@@ -68,8 +68,8 @@ the board (drag), Edit Schedule's week and View-only Sched (the order shown, no 
 D1026 moved the rally into a box on each formation (`[RALLY-PER-FORMATION]`, live 19 Oct 26, archived).
 
 **Reporting flow added2 Oct26 (D497–D507):** existing `w.intimes` strings →
-`engine/reporting.ts` first-valid clock + own-wave formation/activity scope →
-per-formation signed actual report → `events.ts` → workSpan/LONGDAY/Insights,
+`engine/reporting.ts` first-valid clock + own-wave formation/activity scope (none of a standby wave's lines, 23 Dec 26:
+its rows' B or R, else START) → per-formation signed actual report → `events.ts` → workSpan/LONGDAY/Insights,
 crew-rest and SANS. Ordinary busy remains step/dekit; ~~OIL remains nominal
 reportLead/debrief~~ *(changed 6 Oct 26 — D591, D592, `[OIL-WORK-START]`: OIL reads the same resolved report —
 `engine/oil.ts dayOilWork` → `resolveReporting` — and the nominal lead only where no line gives a clock; a published
@@ -936,7 +936,9 @@ and its Add, Save, Delete and "Take me out" do nothing; words typed in a schedul
 from a sign-off list left open across it, are not written and the refusal note says so (`ui/textedit.ts`
 `enteredOnAnother`, `ui/Shell.tsx`). Their words are the generic "This change could not be saved." — the drawing gives
 the sentence for the Leave War and the Tracker only. A drag never places a man on a day he is not the squadron's
-(`ui/drag.ts applyDrop`, D2243 Q2), in the same words. Pinned by `ui/msq-fix-sched-windows-midnight.test.tsx`,
+(`ui/drag.ts applyDrop`, D2243 Q2), in the same words. At the change the
+week on Edit Schedule puts down whatever he holds and is written whole (`ui/pagemove.ts`; `ui-contracts.md`, "The week never
+outlives a change of squadron"). Pinned by `ui/msq-move-putdown.test.tsx`, `ui/msq-fix-sched-windows-midnight.test.tsx`,
 `ui/msq-fix-w4f2-drag-day.test.tsx`. What a change can break: a new thing that says "which squadron is this page" set outside
 `enterSquadron` drifts from the other three at midnight; a new window of typed work on an own page that does not hold
 the swap is saved into the wrong squadron or lost without a word; a war loaded afresh starts with a member's role, so

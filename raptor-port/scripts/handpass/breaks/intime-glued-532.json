@@ -1,0 +1,2244 @@
+[
+ {
+  "n": 1,
+  "name": "D4317: a time against IN TIME counts",
+  "file": "src/engine/reporting.ts",
+  "find": "|(?:^|[^A-Za-z0-9])IN[\\\\s-]*TIME)'",
+  "put": ")'",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 2,
+  "name": "D4317: only the whole word IN",
+  "file": "src/engine/reporting.ts",
+  "find": "|(?:^|[^A-Za-z0-9])IN[\\\\s-]*TIME)'",
+  "put": "|IN[\\\\s-]*TIME)'",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 3,
+  "name": "D4317: no other word gives its figures away",
+  "file": "src/engine/reporting.ts",
+  "find": "|(?:^|[^A-Za-z0-9])IN[\\\\s-]*TIME)'",
+  "put": "|(?:^|[^A-Za-z0-9])[A-Z]+)'",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 4,
+  "name": "D4317: IN and TIME with a dash, a hard space or nothing between",
+  "file": "src/engine/reporting.ts",
+  "find": "|(?:^|[^A-Za-z0-9])IN[\\\\s-]*TIME)'",
+  "put": "|(?:^|[^A-Za-z0-9])IN TIME)'",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 5,
+  "name": "D4317: an impossible clock there is told",
+  "file": "src/engine/reporting.ts",
+  "find": "const ATTEMPTS=[new RegExp(LEAD+'",
+  "put": "const ATTEMPTS=[new RegExp('(?:^|[^A-Za-z0-9])",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 6,
+  "name": "D4317: a clock in another spelling there is told",
+  "file": "src/engine/reporting.ts",
+  "find": "  new RegExp(LEAD+'(?:\\\\d{1,2}[.H]",
+  "put": "  new RegExp('(?:^|[^A-Za-z0-9])(?:\\\\d{1,2}[.H]",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 7,
+  "name": "D4317: small letters count",
+  "file": "src/engine/reporting.ts",
+  "find": "+SLIP,'gi');",
+  "put": "+SLIP,'g');",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 8,
+  "name": "D4319: a time straight before IN TIME counts",
+  "file": "src/engine/reporting.ts",
+  "find": "|IN[\\\\s-]*TIME(?![A-Za-z]))'",
+  "put": ")'",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 9,
+  "name": "D4319: only the whole word TIME",
+  "file": "src/engine/reporting.ts",
+  "find": "TIME(?![A-Za-z]))'",
+  "put": "TIME)'",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 10,
+  "name": "D4319: 09:00VL is told",
+  "file": "src/engine/reporting.ts",
+  "find": "(?:\\\\d{3,4}|\\\\d{1,2}:\\\\d{2})(?=[A-Z])",
+  "put": "\\\\d{3,4}(?=[A-Z])",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 11,
+  "name": "D4405: a colon with three figures after it holds no clock",
+  "file": "src/engine/reporting.ts",
+  "find": ".filter(m=>m[6]==null&&!over(m))",
+  "put": ".filter(m=>m[6]==null)",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 12,
+  "name": "D4405: ...only three figures, never four (\"WAVE 1:0900\")",
+  "file": "src/engine/reporting.ts",
+  "find": "m[4]?.length===3&&",
+  "put": "m[4]&&",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 13,
+  "name": "D4405: ...only behind a colon",
+  "file": "src/engine/reporting.ts",
+  "find": "m[1]===':'&&",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 14,
+  "name": "D4405: ...only where figures stand before the colon",
+  "file": "src/engine/reporting.ts",
+  "find": "&&/\\d/.test(line.charAt(m.index-1))",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 15,
+  "name": "the fold never changes the times read (all at once)",
+  "file": "src/engine/reporting.ts",
+  "find": "if(lineTimes(whole)===times&&all(whole)===whole)return whole;",
+  "put": "if(all(whole)===whole)return whole;",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 17,
+  "name": "the fold never changes the times read (one at a time)",
+  "file": "src/engine/reporting.ts",
+  "find": ".find(x=>x!==line&&lineTimes(x)===times);",
+  "put": ".find(x=>x!==line);",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 18,
+  "name": "one time left as typed, the others keep their colons",
+  "file": "src/engine/reporting.ts",
+  "find": "  for(;;){\n    const next=lineClocks",
+  "put": "  return line;for(;;){\n    const next=lineClocks",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 19,
+  "name": "...and every one of them",
+  "file": "src/engine/reporting.ts",
+  "find": "    line=next;\n",
+  "put": "    return next;\n",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 20,
+  "name": "D4405: one figure after the colon",
+  "file": "src/engine/reporting.ts",
+  "find": "[LEAD+FIG,'^",
+  "put": "['^",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 21,
+  "name": "D4405: a bare colon opening the line",
+  "file": "src/engine/reporting.ts",
+  "find": "'^\\\\s*'+BARE+TAIL,",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 22,
+  "name": "D4405: a bare colon straight after IN TIME",
+  "file": "src/engine/reporting.ts",
+  "find": "'(?:^|[^A-Za-z0-9])IN[\\\\s-]*TIME\\\\s*'+BARE+TAIL,",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 23,
+  "name": "D4405: a bare colon ending the line",
+  "file": "src/engine/reporting.ts",
+  "find": "TAIL,LEAD+BARE+'\\\\s*$'].join",
+  "put": "TAIL].join",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 24,
+  "name": "D4405: a label's colon is no try at a time",
+  "file": "src/engine/reporting.ts",
+  "find": "'^\\\\s*'+BARE+TAIL,",
+  "put": "LEAD+BARE+TAIL,",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 25,
+  "name": "D4405: an H or L after the half-typed time",
+  "file": "src/engine/reporting.ts",
+  "find": "BARE='\\\\d{1,2}:(?:\\\\s*[HL])?'",
+  "put": "BARE='\\\\d{1,2}:'",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 26,
+  "name": "D4405: IN TIME straight after a half-typed time",
+  "file": "src/engine/reporting.ts",
+  "find": "|\\d:\\d?\\s*[HL]?)IN[\\s-]*TIME(?![A-Za-z])/i",
+  "put": ")IN[\\s-]*TIME(?![A-Za-z])/i",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 27,
+  "name": "D4405: only the whole words IN TIME",
+  "file": "src/engine/reporting.ts",
+  "find": "|\\d:\\d?\\s*[HL]?)IN[\\s-]*TIME(?![A-Za-z])/i",
+  "put": "|\\d:\\d?\\s*[HL]?|)IN[\\s-]*TIME/i",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 28,
+  "name": "D4405: only a line that says IN TIME",
+  "file": "src/engine/reporting.ts",
+  "find": "(saysInTime.test(text)&&halfTyped.test(text))",
+  "put": "halfTyped.test(text)",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 29,
+  "name": "D4405: a half-typed time is told at all",
+  "file": "src/engine/reporting.ts",
+  "find": "||(saysInTime.test(text)&&halfTyped.test(text))",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts",
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 30,
+  "name": "D4405: a half-typed time is no word of its line",
+  "file": "src/engine/reporting.ts",
+  "find": ",new RegExp(LEAD+'(?:'+FIG+'|'+BARE+TAIL+')(?:\\\\s*[HL](?![A-Za-z0-9]))?','gi')",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts",
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 31,
+  "name": "D4318: two timed lines are two",
+  "file": "src/engine/reporting.ts",
+  "find": "const opens=!above||(now.timed?above.timed:",
+  "put": "const opens=!above||(now.timed?false:",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 32,
+  "name": "D4318: an unreadable time is its own",
+  "file": "src/engine/reporting.ts",
+  "find": "timed:p.clock!=null||p.malformed,",
+  "put": "timed:p.clock!=null,",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 33,
+  "name": "D4318: words go to the line below that is only a time",
+  "file": "src/engine/reporting.ts",
+  "find": "(!next.words||(now.named&&!next.named))",
+  "put": "(now.named&&!next.named)",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 34,
+  "name": "D4318: a callsign goes to the line that lacks one",
+  "file": "src/engine/reporting.ts",
+  "find": "(!next.words||(now.named&&!next.named))",
+  "put": "(!next.words)",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 35,
+  "name": "D4318: a time above still short of its words takes them",
+  "file": "src/engine/reporting.ts",
+  "find": "above.timed&&above.words&&",
+  "put": "above.timed&&",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 36,
+  "name": "D4405: a half-typed time under RU's words is RU's",
+  "file": "src/engine/reporting.ts",
+  "find": "||((says=says||x.says)&&x.half)",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts",
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 37,
+  "name": "D4405: ...where a line between says IN TIME",
+  "file": "src/engine/reporting.ts",
+  "find": "(says=says||x.says)&&x.half",
+  "put": "now.says&&x.half",
+  "tests": [
+   "src/engine/intimes.test.ts",
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 38,
+  "name": "D4405: ...only where IN TIME is said",
+  "file": "src/engine/reporting.ts",
+  "find": "((says=says||x.says)&&x.half)",
+  "put": "x.half",
+  "tests": [
+   "src/engine/intimes.test.ts",
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 39,
+  "name": "D4318: Shift+Enter is a break",
+  "file": "src/ui/textedit.ts",
+  "find": "else if (tag === 'BR') s += '\\n'",
+  "put": "else if (tag === 'BR') s += ''",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 40,
+  "name": "D4318: a block starts a line",
+  "file": "src/ui/textedit.ts",
+  "find": "{ s += '\\n'; walk(n); s += '\\n' }",
+  "put": "{ walk(n); s += '\\n' }",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 41,
+  "name": "D4318: a block ends its line",
+  "file": "src/ui/textedit.ts",
+  "find": "{ s += '\\n'; walk(n); s += '\\n' }",
+  "put": "{ s += '\\n'; walk(n) }",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 42,
+  "name": "D4318: a cell stands a space from the next",
+  "file": "src/ui/textedit.ts",
+  "find": "if ((tag === 'TD' || tag === 'TH') && s &&",
+  "put": "if (false && s &&",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 43,
+  "name": "D4318: ...one space, not two",
+  "file": "src/ui/textedit.ts",
+  "find": " && s && !/\\s/.test(s[s.length - 1]!)) s += ' '",
+  "put": " && s) s += ' '",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 44,
+  "name": "D4318: a break in the pasted source is a space",
+  "file": "src/ui/textedit.ts",
+  "find": ".replace(/[\\r\\n]+/g, ' ')",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 45,
+  "name": "D4318: a pasted list line stands apart",
+  "file": "src/ui/textedit.ts",
+  "find": "|LI|",
+  "put": "|",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 46,
+  "name": "D4317: a pasted heading stands apart",
+  "file": "src/ui/textedit.ts",
+  "find": "H[1-6]|",
+  "put": "",
+  "tests": [
+   "src/ui/intimesadd.test.tsx"
+  ]
+ },
+ {
+  "n": 47,
+  "name": "D4318: a table's row is a line",
+  "file": "src/ui/textedit.ts",
+  "find": "|TABLE|TR|UL)",
+  "put": "|TABLE|UL)",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 48,
+  "name": "D4318: a blank row is no line",
+  "file": "src/ui/textedit.ts",
+  "find": ".map(x => x.trim()).filter(Boolean)\n",
+  "put": ".map(x => x.trim())\n",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 49,
+  "name": "the paste is listened for",
+  "file": "src/ui/Shell.tsx",
+  "find": "document.addEventListener('paste', routePaste)",
+  "put": "void routePaste",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 50,
+  "name": "a paste into another box is left alone",
+  "file": "src/ui/textedit.ts",
+  "find": "closest?.('[data-itline]') as HTMLElement | null\n  const text = box",
+  "put": "closest?.('[data-itline],[data-txt]') as HTMLElement | null\n  const text = box",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 51,
+  "name": "no plain words: the browser pastes",
+  "file": "src/ui/textedit.ts",
+  "find": "if (!box || !text) return",
+  "put": "if (!box) return",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 52,
+  "name": "the browser's own paste is stopped",
+  "file": "src/ui/textedit.ts",
+  "find": "return\n  e.preventDefault()\n  const html = pastedLines",
+  "put": "return\n  const html = pastedLines",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 53,
+  "name": "the paste's words are words, never markup",
+  "file": "src/ui/textedit.ts",
+  "find": "view.esc(x)).join",
+  "put": "x).join",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 54,
+  "name": "the paste goes in by the browser's own command",
+  "file": "src/ui/textedit.ts",
+  "find": "if (typeof document.execCommand === 'function' && document.execCommand('insertHTML', false, html)) return",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 55,
+  "name": "...and by hand where that command says no",
+  "file": "src/ui/textedit.ts",
+  "find": "document.execCommand('insertHTML', false, html)) return",
+  "put": "(document.execCommand('insertHTML', false, html), true)) return",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 56,
+  "name": "the note is right at once after a paste",
+  "file": "src/ui/textedit.ts",
+  "find": "box.dispatchEvent(new Event('input', { bubbles: true }))",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 57,
+  "name": "the paste goes where the caret is",
+  "file": "src/ui/textedit.ts",
+  "find": "if (!at || !box.contains(at.commonAncestorContainer)) {",
+  "put": "if (true) {",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 58,
+  "name": "...and never outside the box",
+  "file": "src/ui/textedit.ts",
+  "find": "if (!at || !box.contains(at.commonAncestorContainer)) {",
+  "put": "if (!at) {",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 59,
+  "name": "the paste takes the words picked",
+  "file": "src/ui/textedit.ts",
+  "find": "  at.deleteContents()\n",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 60,
+  "name": "the caret stands after the words pasted",
+  "file": "src/ui/textedit.ts",
+  "find": "at.createContextualFragment(html)); at.collapse(false)",
+  "put": "at.createContextualFragment(html)); at.collapse(true)",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 61,
+  "name": "a sheet's line ends are line ends",
+  "file": "src/ui/textedit.ts",
+  "find": ".replace(/\\r\\n?/g, '\\n')",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 62,
+  "name": "hard spaces are spaces",
+  "file": "src/ui/textedit.ts",
+  "find": ".replace(/\\u00a0/g, ' '), out",
+  "put": ", out",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 63,
+  "name": "a row's cells stand a space apart",
+  "file": "src/ui/textedit.ts",
+  "find": ".filter(Boolean).join(' '))\n    row = []",
+  "put": ".filter(Boolean).join(''))\n    row = []",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 64,
+  "name": "an empty cell adds no space",
+  "file": "src/ui/textedit.ts",
+  "find": "' ').trim()).filter(Boolean).join(' '))\n    row = []",
+  "put": "' ').trim()).join(' '))\n    row = []",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 65,
+  "name": "a line end in a cell beside others is a space",
+  "file": "src/ui/textedit.ts",
+  "find": "row.map(c => c.replace(/\\n/g, ' ').trim())",
+  "put": "row.map(c => c.trim())",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 66,
+  "name": "a cell alone in its row keeps its own lines",
+  "file": "src/ui/textedit.ts",
+  "find": "if (row.length === 1) out.push",
+  "put": "if (false) out.push",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 67,
+  "name": "a sheet's quote marks round a cell of two lines come off",
+  "file": "src/ui/textedit.ts",
+  "find": "/[\\t\\n]|\"\"/.test(q) ?",
+  "put": "false ?",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 68,
+  "name": "a quote mark doubled by the sheet is one",
+  "file": "src/ui/textedit.ts",
+  "find": "q.replace(/\"\"/g, '\"').replace",
+  "put": "q.replace",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 69,
+  "name": "a tab inside a quoted cell is a space",
+  "file": "src/ui/textedit.ts",
+  "find": ".replace(/\\t/g, ' ') : ",
+  "put": " : ",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 70,
+  "name": "quote marks somebody typed stay",
+  "file": "src/ui/textedit.ts",
+  "find": ": `\"${q}\"`)",
+  "put": ": q)",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 71,
+  "name": "blank rows above the paste go",
+  "file": "src/ui/textedit.ts",
+  "find": "  while (out.length > 1 && !out[0]!.trim()) out.shift()\n",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 72,
+  "name": "blank rows below the paste go",
+  "file": "src/ui/textedit.ts",
+  "find": "  while (out.length > 1 && !out[out.length - 1]!.trim()) out.pop()\n",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 73,
+  "name": "D4318: the note while typing reads the lines",
+  "file": "src/ui/textedit.ts",
+  "find": "intimes.splice(ix,1,...itLines(line,w));",
+  "put": "intimes[ix]=line.textContent||'';",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 74,
+  "name": "D4318: every line is saved",
+  "file": "src/ui/textedit.ts",
+  "find": "i === ix ? typed : [v]",
+  "put": "i === ix ? [nv] : [v]",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 75,
+  "name": "D4318: the new line is drawn at once",
+  "file": "src/ui/textedit.ts",
+  "find": "last.insertAdjacentHTML('afterend',",
+  "put": "void (",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 76,
+  "name": "D4318: the lines below keep their addresses",
+  "file": "src/ui/textedit.ts",
+  "find": "!!row)).join(''))\n      readdress()",
+  "put": "!!row)).join(''))",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 77,
+  "name": "D4404: the box's own cross stays the first line's",
+  "file": "src/ui/textedit.ts",
+  "find": "const last = row || (il.nextElementSibling?.matches('[data-itdel]') ? il.nextElementSibling : il)",
+  "put": "const last = row || il",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 78,
+  "name": "D4404: a cross takes one line",
+  "file": "src/ui/interactions.ts",
+  "find": "w.intimes = w.intimes.filter((_: any, i: number) => i !== ix)\n",
+  "put": "w.intimes = w.intimes.filter((_: any, i: number) => i < ix)\n",
+  "tests": [
+   "src/ui/intimesplit.test.tsx",
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 79,
+  "name": "another window: the box still has the caret",
+  "file": "src/ui/textedit.ts",
+  "find": "const away = document.activeElement === il,",
+  "put": "const away = false,",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 80,
+  "name": "another window: two lines wait",
+  "file": "src/ui/textedit.ts",
+  "find": "one = boxLines(il).length === 1\n",
+  "put": "one = boxLines(il).length >= 1\n",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 81,
+  "name": "another window: a cleared box waits",
+  "file": "src/ui/textedit.ts",
+  "find": "one = boxLines(il).length === 1\n",
+  "put": "one = boxLines(il).length <= 1\n",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 82,
+  "name": "another window: one line is saved",
+  "file": "src/ui/textedit.ts",
+  "find": "if (away && !one) return",
+  "put": "if (away) return",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 83,
+  "name": "another window: the box is not written over",
+  "file": "src/ui/textedit.ts",
+  "find": "if (!away && !sameInner(il, want))",
+  "put": "if (!sameInner(il, want))",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 84,
+  "name": "back again: words not saved are not read over",
+  "file": "src/ui/textedit.ts",
+  "find": "  if (back && !back.saved) return\n",
+  "put": "",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 85,
+  "name": "back again: a saved box keeps its caret",
+  "file": "src/ui/textedit.ts",
+  "find": "const same = !!back && ENTERED?.unit === UNIT",
+  "put": "const same = false",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 86,
+  "name": "back again on another squadron: read again",
+  "file": "src/ui/textedit.ts",
+  "find": "const same = !!back && ENTERED?.unit === UNIT",
+  "put": "const same = !!back",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 87,
+  "name": "back again to another box: read as ever",
+  "file": "src/ui/textedit.ts",
+  "find": "const back = AWAY && el === AWAY.el ? AWAY : null",
+  "put": "const back = AWAY",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 88,
+  "name": "the window switch is over once he is back",
+  "file": "src/ui/textedit.ts",
+  "find": " ? AWAY : null\n  AWAY = null\n",
+  "put": " ? AWAY : null\n",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 89,
+  "name": "a box really left is no window switch",
+  "file": "src/ui/textedit.ts",
+  "find": "AWAY = away ? { el: il, saved: one } : null",
+  "put": "if (away) AWAY = { el: il, saved: one }",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 90,
+  "name": "a cleared line pressed at its own ✕ takes nothing else",
+  "file": "src/ui/textedit.ts",
+  "find": "(count() < was ? null : ix)",
+  "put": "ix",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 91,
+  "name": "D4318: the line pressed moves with the lines added",
+  "file": "src/ui/textedit.ts",
+  "find": ": ix + count() - was",
+  "put": ": ix",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 92,
+  "name": "D4318: the ✕ above stays where it is",
+  "file": "src/ui/textedit.ts",
+  "find": " || ix < at[2]!) return () => ix",
+  "put": ") return () => ix",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 93,
+  "name": "D4318: a grip carries the line pressed",
+  "file": "src/ui/rowdrag.ts",
+  "find": "      if (now) { const ix = now();",
+  "put": "      if (now && false) { const ix = now();",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 94,
+  "name": "the press leaves the caret in the box",
+  "file": "src/ui/textedit.ts",
+  "find": "if (e.button === 0 && boxToLeave(e.target)) e.preventDefault()",
+  "put": "",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 95,
+  "name": "...the main button only",
+  "file": "src/ui/textedit.ts",
+  "find": "if (e.button === 0 && boxToLeave",
+  "put": "if (boxToLeave",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 96,
+  "name": "a button is a control",
+  "file": "src/ui/textedit.ts",
+  "find": "const CONTROL = 'button,[role=\"button\"],[role=\"menuitem\"]'",
+  "put": "const CONTROL = '[role=\"button\"],[role=\"menuitem\"]'",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 97,
+  "name": "a page tab is a control",
+  "file": "src/ui/textedit.ts",
+  "find": "const CONTROL = 'button,[role=\"button\"],[role=\"menuitem\"]'",
+  "put": "const CONTROL = 'button,[role=\"menuitem\"]'",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 99,
+  "name": "a control inside the box itself is the box's",
+  "file": "src/ui/textedit.ts",
+  "find": "!box.contains(c) && ",
+  "put": "",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 100,
+  "name": "only the two schedule pages' boxes",
+  "file": "src/ui/textedit.ts",
+  "find": " && box.closest('#eWeek,#schedBoard')",
+  "put": "",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 101,
+  "name": "...Edit Schedule's",
+  "file": "src/ui/textedit.ts",
+  "find": "box.closest('#eWeek,#schedBoard')",
+  "put": "box.closest('#schedBoard')",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 102,
+  "name": "...the Scheduler Board's",
+  "file": "src/ui/textedit.ts",
+  "find": "box.closest('#eWeek,#schedBoard')",
+  "put": "box.closest('#eWeek')",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 103,
+  "name": "the Blue or Red question keeps the caret",
+  "file": "src/ui/textedit.ts",
+  "find": "!c.closest('[data-role-ui],[data-own-leave]')",
+  "put": "!c.closest('[data-own-leave]')",
+  "tests": [
+   "src/ui/mission-role-offer.test.tsx",
+   "src/ui/mission-role-interim-fixes.test.tsx",
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 104,
+  "name": "Undo, Redo and the bell are left to themselves",
+  "file": "src/ui/textedit.ts",
+  "find": "!c.closest('[data-role-ui],[data-own-leave]')",
+  "put": "!c.closest('[data-role-ui]')",
+  "tests": [
+   "src/ui/intimepress.test.tsx",
+   "src/ui/bell-escape.test.tsx"
+  ]
+ },
+ {
+  "n": 105,
+  "name": "...Undo",
+  "file": "src/ui/topbits.tsx",
+  "find": "id={ids[0]} data-own-leave",
+  "put": "id={ids[0]}",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 106,
+  "name": "...Redo",
+  "file": "src/ui/topbits.tsx",
+  "find": "id={ids[1]} data-own-leave",
+  "put": "id={ids[1]}",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 107,
+  "name": "D4258: ...the bell",
+  "file": "src/ui/topbits.tsx",
+  "find": "id={id} data-own-leave",
+  "put": "id={id}",
+  "tests": [
+   "src/ui/bell-escape.test.tsx"
+  ]
+ },
+ {
+  "n": 108,
+  "name": "the click leaves the box first",
+  "file": "src/ui/textedit.ts",
+  "find": "try { a.blur(); e.target!",
+  "put": "try { e.target!",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 109,
+  "name": "the click is heard once",
+  "file": "src/ui/textedit.ts",
+  "find": "    e.stopImmediatePropagation(); e.preventDefault()\n    again = true",
+  "put": "    e.preventDefault()\n    again = true",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 110,
+  "name": "the first click does nothing of its own",
+  "file": "src/ui/textedit.ts",
+  "find": "    e.stopImmediatePropagation(); e.preventDefault()\n    again = true",
+  "put": "    e.stopImmediatePropagation()\n    again = true",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 111,
+  "name": "the click is caught before any other listener",
+  "file": "src/ui/textedit.ts",
+  "find": "window.addEventListener('click', e => {\n    const a = again",
+  "put": "document.addEventListener('click', e => {\n    const a = again",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 112,
+  "name": "the click is sent again once",
+  "file": "src/ui/textedit.ts",
+  "find": "const a = again ? null : boxToLeave(e.target)",
+  "put": "const a = boxToLeave(e.target)",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 113,
+  "name": "...and the next press is heard too",
+  "file": "src/ui/textedit.ts",
+  "find": "finally { again = false }",
+  "put": "finally { }",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 114,
+  "name": "...to the very thing pressed",
+  "file": "src/ui/textedit.ts",
+  "find": "e.target!.dispatchEvent(new (e.constructor as typeof MouseEvent)(e.type, e))",
+  "put": "(e.target as HTMLElement).closest(CONTROL)!.dispatchEvent(new (e.constructor as typeof MouseEvent)(e.type, e))",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 115,
+  "name": "...as a real press, not one of the keys",
+  "file": "src/ui/textedit.ts",
+  "find": "e.target!.dispatchEvent(new (e.constructor as typeof MouseEvent)(e.type, e))",
+  "put": "(e.target as HTMLElement).click()",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 116,
+  "name": "D469: a warning is hidden by its key",
+  "file": "src/ui/interactions.ts",
+  "find": ".find((x: any) => hideKey(x) === wo.dataset.wkey)",
+  "put": "[+(wo.dataset.woff || '').split('.')[1]!]",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 117,
+  "name": "D469: he is told it is no longer raised",
+  "file": "src/ui/interactions.ts",
+  "find": "if (!w) HOOKS.toast('That warning is no longer raised on this day', 'warn')\n",
+  "put": "if (!w) return\n",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 118,
+  "name": "D469: the board's cross carries the key",
+  "file": "src/ui/board.ts",
+  "find": "class=\"wln-mute\" data-wkey=\"${esc(hideKey(w))}\"",
+  "put": "class=\"wln-mute\"",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 119,
+  "name": "D469: the week's cross carries the key",
+  "file": "src/ui/html.ts",
+  "find": "class=\"witem-mute\" data-wkey=\"${esc(hideKey(w))}\"",
+  "put": "class=\"witem-mute\"",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 120,
+  "name": "a menu stands by the button drawn in its place",
+  "file": "src/ui/board.ts",
+  "find": "const at = box.isConnected ? back() : null",
+  "put": "const at = box.isConnected && anchor.isConnected ? anchor : null",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 121,
+  "name": "...once the redraw has run",
+  "file": "src/ui/board.ts",
+  "find": "  setTimeout(place, 0)\n",
+  "put": "",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 122,
+  "name": "the stores menu too",
+  "file": "src/ui/interactions.ts",
+  "find": "  setTimeout(place, 0)   //",
+  "put": "  //",
+  "tests": [
+   "src/ui/intimepress.test.tsx"
+  ]
+ },
+ {
+  "n": 123,
+  "name": "the week says whose it is",
+  "file": "src/ui/EditWeek.tsx",
+  "find": "    root.dataset.unit = UNIT   //",
+  "put": "    //",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 124,
+  "name": "...the one built in idle time too",
+  "file": "src/ui/EditWeek.tsx",
+  "find": "      root.dataset.unit = UNIT\n      prev.current",
+  "put": "      prev.current",
+  "tests": [
+   "src/ui/editwarm.test.tsx"
+  ]
+ },
+ {
+  "n": 125,
+  "name": "another squadron's week is seen to be so",
+  "file": "src/ui/EditWeek.tsx",
+  "find": "const moved = root.dataset.unit != null && root.dataset.unit !== UNIT",
+  "put": "const moved = false",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 126,
+  "name": "...what he holds is put down",
+  "file": "src/ui/EditWeek.tsx",
+  "find": "    if (moved) putDownForMove(root)\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 127,
+  "name": "...it is not held for a caret elsewhere",
+  "file": "src/ui/EditWeek.tsx",
+  "find": "if (editingText() && !moved) {",
+  "put": "if (editingText()) {",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 128,
+  "name": "...it is written whole, never compared",
+  "file": "src/ui/EditWeek.tsx",
+  "find": "const whole = moved || !p ||",
+  "put": "const whole = !p ||",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 129,
+  "name": "the box is left before it is taken away",
+  "file": "src/ui/pagemove.ts",
+  "find": "    a.blur()\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 130,
+  "name": "...told though the browser said nothing",
+  "file": "src/ui/pagemove.ts",
+  "find": "    if (enteredOnAnother(a)?.typed) HOOKS.toast(SCHED_MOVE_WORDS, 'warn')\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 131,
+  "name": "...only a box of the week",
+  "file": "src/ui/pagemove.ts",
+  "find": "if (a instanceof HTMLElement && week.contains(a)) {",
+  "put": "if (a instanceof HTMLElement) {",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 132,
+  "name": "the puck in the hand is put down",
+  "file": "src/ui/pagemove.ts",
+  "find": "  dropDragInHand()\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 133,
+  "name": "...its ghost with it",
+  "file": "src/ui/drag.ts",
+  "find": "dropDragInHand() { tdClear(); DRAG = null; dndOff() }",
+  "put": "dropDragInHand() { DRAG = null; dndOff() }",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 134,
+  "name": "...the man in it too",
+  "file": "src/ui/drag.ts",
+  "find": "dropDragInHand() { tdClear(); DRAG = null; dndOff() }",
+  "put": "dropDragInHand() { tdClear(); dndOff() }",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 135,
+  "name": "...and the page's look of a drag",
+  "file": "src/ui/drag.ts",
+  "find": "dropDragInHand() { tdClear(); DRAG = null; dndOff() }",
+  "put": "dropDragInHand() { tdClear(); DRAG = null }",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 136,
+  "name": "the section or wave in the hand is put down",
+  "file": "src/ui/pagemove.ts",
+  "find": "  cancelRowDrags()\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 137,
+  "name": "the lists over the page close",
+  "file": "src/ui/pagemove.ts",
+  "find": "    x.remove()\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 138,
+  "name": "...their listener with them",
+  "file": "src/ui/pagemove.ts",
+  "find": "    if (off) document.removeEventListener('click', off)\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 139,
+  "name": "another window: words saved are not lost at midnight",
+  "file": "src/ui/textedit.ts",
+  "find": "  if (ENTERED && (!AWAY || AWAY.saved)) ENTERED.text = String(ENTERED.el.textContent ?? '')\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 140,
+  "name": "...words not saved yet are",
+  "file": "src/ui/textedit.ts",
+  "find": "if (ENTERED && (!AWAY || AWAY.saved)) ENTERED.text",
+  "put": "if (ENTERED) ENTERED.text",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 141,
+  "name": "words typed on another squadron's week are refused",
+  "file": "src/ui/textedit.ts",
+  "find": "if (!el || !en || en.el !== el || en.unit === UNIT) return null",
+  "put": "if (!el || !en || en.el !== el || true) return null",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 142,
+  "name": "D4405: a row joined never takes the note away",
+  "file": "src/engine/reporting.ts",
+  "find": "||((now.timed||above.timed)&&!read(out[out.length-1]+' '+text).timed)",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 143,
+  "name": "...the note of the row above",
+  "file": "src/engine/reporting.ts",
+  "find": "((now.timed||above.timed)&&!read(",
+  "put": "(now.timed&&!read(",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 144,
+  "name": "...or of the row itself",
+  "file": "src/engine/reporting.ts",
+  "find": "((now.timed||above.timed)&&!read(",
+  "put": "(above.timed&&!read(",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 145,
+  "name": "...only where there is a time to lose",
+  "file": "src/engine/reporting.ts",
+  "find": "((now.timed||above.timed)&&!read(",
+  "put": "(!read(",
+  "tests": [
+   "src/engine/intimes.test.ts",
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 146,
+  "name": "...a time still read or told keeps the words",
+  "file": "src/engine/reporting.ts",
+  "find": "&&!read(out[out.length-1]+' '+text).timed)",
+  "put": ")",
+  "tests": [
+   "src/engine/intimes.test.ts",
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 147,
+  "name": "a role picked by the mouse gives the caret back",
+  "file": "src/ui/board.ts",
+  "find": "const had = held || box.contains(",
+  "put": "const had = box.contains(",
+  "tests": [
+   "src/ui/boardmenukeys.test.tsx"
+  ]
+ },
+ {
+  "n": 148,
+  "name": "...only to the box that had it",
+  "file": "src/ui/board.ts",
+  "find": "held = e.pointerType === 'mouse' && back() === document.activeElement",
+  "put": "held = e.pointerType === 'mouse'",
+  "tests": [
+   "src/ui/boardmenukeys.test.tsx"
+  ]
+ },
+ {
+  "n": 149,
+  "name": "...never after a finger",
+  "file": "src/ui/board.ts",
+  "find": "held = e.pointerType === 'mouse' && back() === document.activeElement",
+  "put": "held = back() === document.activeElement",
+  "tests": [
+   "src/ui/boardmenukeys.test.tsx"
+  ]
+ },
+ {
+  "n": 150,
+  "name": "a board box left at midnight writes nothing",
+  "file": "src/ui/board.ts",
+  "find": "if (drawnFor != null && drawnFor !== UNIT) {",
+  "put": "if (false) {",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 151,
+  "name": "...and says so",
+  "file": "src/ui/board.ts",
+  "find": "drawnFor !== UNIT) { HOOKS.toast(SCHED_MOVE_WORDS, 'warn'); return }",
+  "put": "drawnFor !== UNIT) { return }",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 152,
+  "name": "...the board says whose day it draws",
+  "file": "src/ui/SchedBoard.tsx",
+  "find": "    boardRef.current!.dataset.unit = UNIT   //",
+  "put": "    //",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 153,
+  "name": "...and says it afresh at each drawing",
+  "file": "src/ui/SchedBoard.tsx",
+  "find": "boardRef.current!.dataset.unit = UNIT   //",
+  "put": "boardRef.current!.dataset.unit ??= UNIT   //",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 154,
+  "name": "a store's name half typed at midnight is not the next squadron's",
+  "file": "src/ui/interactions.ts",
+  "find": "if (!inp || UNIT !== unit) return",
+  "put": "if (!inp) return",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 155,
+  "name": "...nor is a press on the old list",
+  "file": "src/ui/interactions.ts",
+  "find": "    if (UNIT !== unit) return\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 156,
+  "name": "...and he is told",
+  "file": "src/ui/pagemove.ts",
+  "find": "    if ([...x.querySelectorAll('input')].some(i => i.value !== i.defaultValue)) HOOKS.toast(SCHED_MOVE_WORDS, 'warn')\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 157,
+  "name": "...not of a name already saved",
+  "file": "src/ui/interactions.ts",
+  "find": "inp.value = inp.defaultValue = lab",
+  "put": "inp.value = lab",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 158,
+  "name": "...the box left before its list goes",
+  "file": "src/ui/pagemove.ts",
+  "find": "    if (x.contains(document.activeElement)) (document.activeElement as HTMLElement).blur()\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 159,
+  "name": "the board's questions close at a change of squadron",
+  "file": "src/state/store.ts",
+  "find": "  HOOKS.closeBoardDialogs(true)\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 160,
+  "name": "...\"Cancel line\" with them",
+  "file": "src/ui/SchedBoard.tsx",
+  "find": "setCxt(null); setSortAll(null); hideHistBub()",
+  "put": "setSortAll(null); hideHistBub()",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 161,
+  "name": "...\"Sort all\" with them",
+  "file": "src/ui/SchedBoard.tsx",
+  "find": "setCxt(null); setSortAll(null); hideHistBub()",
+  "put": "setCxt(null); hideHistBub()",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 162,
+  "name": "...a reason typed is told",
+  "file": "src/ui/SchedBoard.tsx",
+  "find": "        if (cxHalfTyped()) HOOKS.toast(SCHED_MOVE_WORDS, 'warn')\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 163,
+  "name": "...only one he typed",
+  "file": "src/ui/SchedBoard.tsx",
+  "find": "i.id === 'cxReason' ? CXT.o.cxr || '' : i.defaultValue",
+  "put": "i.defaultValue",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 164,
+  "name": "...only at a change of squadron",
+  "file": "src/state/store.ts",
+  "find": "  enterWeek(v)\n}",
+  "put": "  HOOKS.closeBoardDialogs(true); enterWeek(v)\n}",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 165,
+  "name": "...a quick reason's name is not the next squadron's",
+  "file": "src/ui/SchedBoard.tsx",
+  "find": "                          if (unit.current !== UNIT) return\n",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 166,
+  "name": "...the box left before its question goes",
+  "file": "src/ui/SchedBoard.tsx",
+  "find": "if (a?.closest('#cxPop,#sortAllPop')) a.blur()",
+  "put": "",
+  "tests": [
+   "src/ui/msq-move-putdown.test.tsx"
+  ]
+ },
+ {
+  "n": 167,
+  "name": "D4406: the lines are joined with \" / \"",
+  "file": "src/engine/publish.ts",
+  "find": "?', ':' / ';",
+  "put": "?', ':', ';",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 168,
+  "name": "D4406: ...a split at a \" / \" of the line's own is told too",
+  "file": "src/engine/publish.ts",
+  "find": "sep=was.join(' / ')===now.join(' / ')?', ':' / ';",
+  "put": "sep=' / ';",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 169,
+  "name": "D4406: a line typed says what it was",
+  "file": "src/ui/textedit.ts",
+  "find": "i === ix ? typed : [v])\n      commitText(`it:${di}.${gi}`, () => markInTimes(di, gi, lines))",
+  "put": "i === ix ? typed : [v])\n      commitText(`it:${di}.${gi}`, () => markInTimes(di, gi))",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 170,
+  "name": "D4406: a line cleared",
+  "file": "src/ui/textedit.ts",
+  "find": "i !== ix)\n      commitText(`it:${di}.${gi}`, () => markInTimes(di, gi, lines))",
+  "put": "i !== ix)\n      commitText(`it:${di}.${gi}`, () => markInTimes(di, gi))",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 171,
+  "name": "D4406: a line added",
+  "file": "src/ui/interactions.ts",
+  "find": "w.intimes = [...was, line]\n    markInTimes(di, gi, was)",
+  "put": "w.intimes = [...was, line]\n    markInTimes(di, gi)",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 172,
+  "name": "D4406: a line taken off by its cross",
+  "file": "src/ui/interactions.ts",
+  "find": "i !== ix)\n    markInTimes(di, gi, was)",
+  "put": "i !== ix)\n    markInTimes(di, gi)",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 173,
+  "name": "D4406: a line dragged",
+  "file": "src/engine/reorder.ts",
+  "find": "markInTimes(di,gi,was);",
+  "put": "markInTimes(di,gi);",
+  "tests": [
+   "src/engine/intimes-order.test.ts"
+  ]
+ },
+ {
+  "n": 174,
+  "name": "the sorts log no line of their own",
+  "file": "src/engine/reorder.ts",
+  "find": "  markInTimes(di,gi);",
+  "put": "  markInTimes(di,gi,['x']);",
+  "tests": [
+   "src/engine/intimes-order.test.ts"
+  ]
+ },
+ {
+  "n": 175,
+  "name": "D4407: a wave's label before a time with a colon",
+  "file": "src/engine/reporting.ts",
+  "find": "'('+WAVE+'|'",
+  "put": "'('",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 176,
+  "name": "D4407: ...the whole word only",
+  "file": "src/engine/reporting.ts",
+  "find": "(?:^|[^A-Za-z0-9])W(?:AVE)?",
+  "put": "W(?:AVE)?",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 177,
+  "name": "D4407: ...W alone too",
+  "file": "src/engine/reporting.ts",
+  "find": "W(?:AVE)?",
+  "put": "WAVE",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 178,
+  "name": "D4407: ...the word WAVE too",
+  "file": "src/engine/reporting.ts",
+  "find": "W(?:AVE)?",
+  "put": "W",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 179,
+  "name": "D4407: ...a space before the number or none",
+  "file": "src/engine/reporting.ts",
+  "find": "W(?:AVE)?\\\\s*[1-9]",
+  "put": "W(?:AVE)?[1-9]",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 180,
+  "name": "D4407: ...no number that starts with 0",
+  "file": "src/engine/reporting.ts",
+  "find": "[1-9]\\\\d?:',",
+  "put": "\\\\d{1,2}:',",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 181,
+  "name": "D4407: ...a number of two figures",
+  "file": "src/engine/reporting.ts",
+  "find": "[1-9]\\\\d?:',",
+  "put": "[1-9]:',",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 182,
+  "name": "D4407: ...only before a real time",
+  "file": "src/engine/reporting.ts",
+  "find": "(?=(?:[01]?\\\\d|2[0-3]):[0-5]\\\\d)",
+  "put": "(?=\\\\d{1,2}:\\\\d)",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 183,
+  "name": "D4407: a space after the label",
+  "file": "src/engine/reporting.ts",
+  "find": "(c.label?' ':'')",
+  "put": "''",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 184,
+  "name": "D4407: ...after a wave's, its time with a colon",
+  "file": "src/engine/reporting.ts",
+  "find": "(m[1].length>1&&m[1].endsWith(':'))||",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 185,
+  "name": "D4407: ...never against IN TIME",
+  "file": "src/engine/reporting.ts",
+  "find": "&&m[1].endsWith(':'))",
+  "put": ")",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 186,
+  "name": "D4407: ...never after a colon with no number",
+  "file": "src/engine/reporting.ts",
+  "find": "(m[1].length>1&&",
+  "put": "(",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 187,
+  "name": "D4407: ...a time with its colon, only after a wave's label",
+  "file": "src/engine/reporting.ts",
+  "find": "(m[4]?.length===4&&read",
+  "put": "(read",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 188,
+  "name": "D4407: ...never after a time",
+  "file": "src/engine/reporting.ts",
+  "find": "read!==at-1&&",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 189,
+  "name": "D4407: ...after figures that are no time",
+  "file": "src/engine/reporting.ts",
+  "find": "if(min!=null)read=end;",
+  "put": "read=end;",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 190,
+  "name": "D4407: ...only after a figure",
+  "file": "src/engine/reporting.ts",
+  "find": "&&/\\d:$/.test(line.slice(0,at))",
+  "put": "&&/:$/.test(line.slice(0,at))",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 191,
+  "name": "\"+ In-time\" saves its words as the box would",
+  "file": "src/ui/interactions.ts",
+  "find": "const line = intimeFold((",
+  "put": "const line = ((",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 192,
+  "name": "D4409: a bare hour is told",
+  "file": "src/engine/reporting.ts",
+  "find": "||bareHour.test(text));",
+  "put": ");",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 193,
+  "name": "D4409: ...only at the line's end",
+  "file": "src/engine/reporting.ts",
+  "find": "HOUR='\\\\d{1,2}(?:\\\\s*[HL])?[^A-Za-z0-9]*$'",
+  "put": "HOUR='\\\\d{1,2}(?:\\\\s*[HL])?(?![A-Za-z0-9])'",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 194,
+  "name": "D4409: ...with an H or L too",
+  "file": "src/engine/reporting.ts",
+  "find": "HOUR='\\\\d{1,2}(?:\\\\s*[HL])?",
+  "put": "HOUR='\\\\d{1,2}",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 195,
+  "name": "D4409: ...one figure too",
+  "file": "src/engine/reporting.ts",
+  "find": "HOUR='\\\\d{1,2}",
+  "put": "HOUR='\\\\d{2}",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 196,
+  "name": "D4409: ...only straight after IN TIME",
+  "file": "src/engine/reporting.ts",
+  "find": "TIME\\\\s*';\nconst bareHour",
+  "put": "TIME.*?';\nconst bareHour",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 197,
+  "name": "D4409: ...the whole word IN",
+  "file": "src/engine/reporting.ts",
+  "find": "SAID='(?:^|[^A-Za-z0-9])IN",
+  "put": "SAID='IN",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 198,
+  "name": "D4409: ...with a space or none",
+  "file": "src/engine/reporting.ts",
+  "find": "TIME\\\\s*';\nconst bareHour",
+  "put": "TIME\\\\s+';\nconst bareHour",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 199,
+  "name": "D4409: the hour on the row under the words",
+  "file": "src/engine/reporting.ts",
+  "find": "||(hourRow.test(typed[i+1+k]!)&&endsInTime.test(typed[i+k]!))",
+  "put": "",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 200,
+  "name": "D4409: ...only right under them",
+  "file": "src/engine/reporting.ts",
+  "find": "&&endsInTime.test(typed[i+k]!))",
+  "put": ")",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 201,
+  "name": "D4409: ...only an hour",
+  "file": "src/engine/reporting.ts",
+  "find": "(hourRow.test(typed[i+1+k]!)&&endsInTime",
+  "put": "(endsInTime",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 202,
+  "name": "D4409: its H or L is no word",
+  "file": "src/engine/reporting.ts",
+  "find": ",new RegExp('^(\\\\s*)'+HOUR,'i')]",
+  "put": "]",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 203,
+  "name": "D4423: the first time is the one used",
+  "file": "src/engine/reporting.ts",
+  "find": "lineClocks(s).find(c=>c.min!=null);",
+  "put": "lineClocks(s).findLast(c=>c.min!=null);",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 204,
+  "name": "D4423: a time nobody can read is plain",
+  "file": "src/engine/reporting.ts",
+  "find": "lineClocks(s).find(c=>c.min!=null);",
+  "put": "lineClocks(s)[0];",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 205,
+  "name": "D4423: the line is drawn as its box would save it",
+  "file": "src/ui/html.ts",
+  "find": "const s=intimeFold(t), c=",
+  "put": "const s=String(t??''), c=",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 206,
+  "name": "D4425: the week hides a standby wave's old lines",
+  "file": "src/ui/html.ts",
+  "find": "if(!sa&&w.intimes&&w.intimes.length)",
+  "put": "if(w.intimes&&w.intimes.length)",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 207,
+  "name": "D4423: ...in the boxes drawn",
+  "file": "src/ui/html.ts",
+  "find": "${intimeLineHTML(t)}</span>`\n    +`<button",
+  "put": "${intimeLineHTML(t).replace(/<\\/?b>/g,'')}</span>`\n    +`<button",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 208,
+  "name": "D4423: ...on View-only",
+  "file": "src/ui/html.ts",
+  "find": ":`<span${m}>${intimeLineHTML(t)}</span>`",
+  "put": ":`<span${m}>${intimeLineHTML(t).replace(/<\\/?b>/g,'')}</span>`",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 209,
+  "name": "D4423: ...in a box just left",
+  "file": "src/ui/textedit.ts",
+  "find": "intimeLineHTML(nv)",
+  "put": "intimeLineHTML(nv).replace(/<\\/?b>/g,'')",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 210,
+  "name": "D4423: ...in a line split off",
+  "file": "src/ui/textedit.ts",
+  "find": "intimeBoxHTML(x,",
+  "put": "intimeBoxHTML(null, x,",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 211,
+  "name": "D4423: ...in a box entered",
+  "file": "src/ui/textedit.ts",
+  "find": "intimeLineHTML(value == null ? '' : value)",
+  "put": "intimeLineHTML(value == null ? '' : value).replace(/<\\/?b>/g,'')",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 213,
+  "name": "D4423: words before the bold stay words",
+  "file": "src/ui/html.ts",
+  "find": "${esc(s.slice(0,c.at))}<b>",
+  "put": "${s.slice(0,c.at)}<b>",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 214,
+  "name": "D4423: words after it too",
+  "file": "src/ui/html.ts",
+  "find": "</b>${esc(s.slice(c.end))}",
+  "put": "</b>${s.slice(c.end)}",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 215,
+  "name": "the marks never see the bold (the issued line)",
+  "file": "src/ui/html.ts",
+  "find": "map((t:any)=>intimeFold(t))}   //",
+  "put": "map((t:any)=>intimeLineHTML(t,bw))}   //",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 216,
+  "name": "the marks never see the bold (today's line)",
+  "file": "src/ui/html.ts",
+  "find": "const shown=lines.map((t:any)=>intimeFold(t))",
+  "put": "const shown=lines.map((t:any)=>intimeLineHTML(t))",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 217,
+  "name": "D4407: a slip after a wave's label is seen at all",
+  "file": "src/engine/reporting.ts",
+  "find": "+TAIL+'|'+SLIP,'gi');",
+  "put": "+TAIL,'gi');",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 218,
+  "name": "D4407: ...and is no clock",
+  "file": "src/engine/reporting.ts",
+  "find": "m=>m[6]==null&&!over(m)",
+  "put": "m=>!over(m)",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 219,
+  "name": "D4405: ...but a try at one, told",
+  "file": "src/engine/reporting.ts",
+  "find": ",new RegExp(SLIP,'i')];",
+  "put": "];",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 220,
+  "name": "D4407: ...its whole run of figures",
+  "file": "src/engine/reporting.ts",
+  "find": "')\\\\d{1,2}:[\\\\d:]*';",
+  "put": "')\\\\d{1,2}:';",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 221,
+  "name": "D4407: ...its label a word of the line",
+  "file": "src/engine/reporting.ts",
+  "find": "[new RegExp(SLIP,'gi'),CLOCK,",
+  "put": "[CLOCK,",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 222,
+  "name": "D4407: W stands alone",
+  "file": "src/engine/reporting.ts",
+  "find": "const LABEL='(?:^|[^A-Za-z0-9])W",
+  "put": "const LABEL='W",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 223,
+  "name": "D4409: a mark after the bare hour is no word",
+  "file": "src/engine/reporting.ts",
+  "find": "HOUR='\\\\d{1,2}(?:\\\\s*[HL])?[^A-Za-z0-9]*$'",
+  "put": "HOUR='\\\\d{1,2}(?:\\\\s*[HL])?\\\\s*$'",
+  "tests": [
+   "src/engine/intimes.test.ts",
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 224,
+  "name": "D4409: ...a figure after it is",
+  "file": "src/engine/reporting.ts",
+  "find": "HOUR='\\\\d{1,2}(?:\\\\s*[HL])?[^A-Za-z0-9]*$'",
+  "put": "HOUR='\\\\d{1,2}(?:\\\\s*[HL])?[^A-Za-z]*$'",
+  "tests": [
+   "src/engine/intimes.test.ts"
+  ]
+ },
+ {
+  "n": 225,
+  "name": "D4425: ...and the board",
+  "file": "src/ui/board.ts",
+  "find": "if (!sa && w.intimes && w.intimes.length)",
+  "put": "if (w.intimes && w.intimes.length)",
+  "tests": [
+   "src/ui/intimesplit.test.tsx"
+  ]
+ },
+ {
+  "n": 226,
+  "name": "D4425: ...and no sort moves them",
+  "file": "src/engine/reorder.ts",
+  "find": "if(!w||w.standalone||",
+  "put": "if(!w||",
+  "tests": [
+   "src/engine/standby-old-lines.test.ts"
+  ]
+ }
+]

@@ -647,8 +647,9 @@ export function waveInTime(w:any){
     const t=resolveReporting(w,f,to==null?NaN:to,parsed).report;
     if(t!=null&&(best==null||t<best))best=t;
   });
-  /* lines, but no formation left to read them (none yet, or every one cancelled): the earliest typed clock, as before D497 */
-  if(best==null&&!(w.formations||[]).some((f:any)=>!f.cx))parsed.forEach(p=>{if(p.clock!=null&&(best==null||p.clock<best))best=p.clock;});
+  /* lines, but no formation left to read them (none yet, or every one cancelled): the earliest typed clock, as before D497;
+     never a standby wave's, which start nothing (resolveReporting) */
+  if(best==null&&!w.standalone&&!(w.formations||[]).some((f:any)=>!f.cx))parsed.forEach(p=>{if(p.clock!=null&&(best==null||p.clock<best))best=p.clock;});
   if(best==null)(w.formations||[]).forEach((f:any)=>{const to=parseHM(f.to); if(to!=null&&(best==null||to<best))best=to;});
   return best;
 }

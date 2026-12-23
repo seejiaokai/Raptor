@@ -18,8 +18,8 @@
        untouched where data exercises it. */
 import { describe, expect, it } from 'vitest'
 import { intimeTime, intimeFold, waveInTime } from './events'
-import { resolveReporting } from './reporting'
-import { parseHM } from './time'
+import { lineClocks, reportingIssuesForWave, reportingLinesTyped, resolveReporting } from './reporting'
+import { hhmm, parseHM } from './time'
 const intimeMap=(w:any)=>Object.fromEntries((w.formations||[]).map((f:any)=>[f.cs,resolveReporting(w,f,parseHM(f.to)!).report]).filter(([,t]:any)=>t!=null))
 import { DAYS } from './data'
 
@@ -170,6 +170,307 @@ describe('intimeFold — the colon appears, the words stay', () => {
 /* W5 (the Codex stack check, 5 Oct 26): a wave with a reporting line and no take-off yet. The day's checks already
    read the typed clock (buildDay → seatIntime keeps it on its own day); the wave header and the Available-crew band
    read waveInTime, which skipped every formation without a take-off and answered nothing — two readings of one line. */
+/* his words, 22 Dec 26: "if VL IN TIME0900. it should still count 0900 timing … or VL IN TIME09:00" (D4317) */
+describe('D4317 a time typed straight against IN TIME is still the in-time', () => {
+  it.each([
+    ['VL IN TIME0900', '09:00', 'VL IN TIME09:00'], ['VL IN TIME09:00', '09:00', 'VL IN TIME09:00'], ['VL IN TIME900', '09:00', 'VL IN TIME09:00'], ['VL IN TIME9:00', '09:00', 'VL IN TIME09:00'],
+    ['vl in time0900h', '09:00', 'vl in time09:00h'], ['VL IN-TIME0900L + WX', '09:00', 'VL IN-TIME09:00L + WX'], ['INTIME0900', '09:00', 'INTIME09:00'], ['VL IN\u00a0TIME0900', '09:00', 'VL IN\u00a0TIME09:00'],
+    ['VL IN TIME0900, BRIEF 1020', '09:00', 'VL IN TIME09:00, BRIEF 10:20'], ['0800 VL IN TIME0900', '08:00', '08:00 VL IN TIME09:00'],
+  ])('%s is in at %s, and the box keeps %s', (line, at, saved) => {
+    expect(hhmm(intimeTime(line)!)).toBe(at)
+    expect(intimeFold(line)).toBe(saved)
+    expect(intimeFold(saved)).toBe(saved)
+    expect(hhmm(intimeTime(saved)!)).toBe(at)
+  })
+  it('it is its formation\'s own in-time, and the wave\'s where it names none', () => {
+    const w = { formations: [{ cs: 'VL', to: '14:00', aircraft: [] }, { cs: 'RU', to: '14:00', aircraft: [] }], intimes: ['VL IN TIME0900', 'IN TIME10:00'] }
+    expect(w.formations.map(f => hhmm(resolveReporting(w, f, 840).report!))).toEqual(['09:00', '10:00'])
+  })
+  it('a clock nobody can read there is told, as it is after a space', () => {
+    const told = (line: string) => reportingIssuesForWave({ formations: [{ cs: 'VL', to: '14:00', aircraft: [] }], intimes: [line] }).map((i: any) => i.msg)
+    for (const s of ['VL IN TIME2590', 'VL IN TIME25:90', 'VL IN TIME8h00', 'VL IN TIME0900X']) {
+      expect(intimeTime(s), s).toBeNull()
+      expect(intimeFold(s), s).toBe(s)
+      expect(told(s), s).toEqual(['VL: reporting line 1 has no recognised clock. Check the time.'])
+    }
+    expect(told('VL IN TIME0900')).toEqual([])
+  })
+  it('no other word gives its figures away: they stay part of it, as before', () => {
+    for (const s of ['SHOWTIME0900', 'VL TIME0900', 'WITHIN TIME0900', 'VL SHOW0900', 'FL240', 'VL IN TIMES0900', 'VL IN TIME 2 SHIPS', 'VL IN TIME09000']) {
+      expect(intimeTime(s), s).toBeNull()
+      expect(intimeFold(s), s).toBe(s)
+    }
+  })
+  /* his "Q1 A", 22 Dec 26: "09:00IN TIME" counts as 09:00 too (D4319) */
+  it.each([
+    ['0900IN TIME', '09:00', '09:00IN TIME'], ['09:00IN TIME', '09:00', '09:00IN TIME'], ['VL 900IN TIME', '09:00', 'VL 09:00IN TIME'], ['9:00in-time VL', '09:00', '09:00in-time VL'],
+    ['0900HIN TIME + WX', '09:00', '09:00HIN TIME + WX'], ['0900INTIME', '09:00', '09:00INTIME'], ['0900IN\u00a0TIME', '09:00', '09:00IN\u00a0TIME'], ['1000 VL 0900IN TIME', '10:00', '10:00 VL 09:00IN TIME'],
+    ['0900 IN TIME1000', '09:00', '09:00 IN TIME10:00'],
+  ])('D4319 before the words too: %s is in at %s, and the box keeps %s', (line, at, saved) => {
+    expect(hhmm(intimeTime(line)!)).toBe(at)
+    expect(intimeFold(line)).toBe(saved)
+    expect(intimeFold(saved)).toBe(saved)
+    expect(hhmm(intimeTime(saved)!)).toBe(at)
+  })
+  it('D4319 only the whole words let it go, and a clock nobody can read there is told', () => {
+    const told = (line: string) => reportingIssuesForWave({ formations: [{ cs: 'VL', to: '14:00', aircraft: [] }], intimes: [line] }).length
+    for (const s of ['0900IN', '09:00IN', '09:00RALLY', '09:00VL IN TIME', '0900INTIMES', '0900IN TIMES', '0900RALLY', '2590IN TIME', '25:90IN TIME', '8.00IN TIME', '8h00IN TIME']) { expect(intimeTime(s), s).toBeNull(); expect(intimeFold(s), s).toBe(s); expect(told(s), s).toBe(1) }
+    for (const s of ['FL240IN TIME', 'A0900IN TIME', '12345IN TIME', 'VL 2IN TIME']) { expect(intimeTime(s), s).toBeNull(); expect(told(s), s).toBe(0) }
+  })
+  it('every line without it reads as it did, and folds as it did but where the fold made another time', () => {
+    const times = (s: string) => lineClocks(s).map(c => c.min).filter(t => t != null).join()
+    const oldTime = (s: string) => {
+      for (const m of s.matchAll(/(?:^|[^A-Za-z0-9])(?:(\d{1,2}):(\d{2})|(\d{3,4}))\s*[HL]?(?![A-Za-z0-9])/gi)) {
+        const h = m[1] != null ? +m[1] : +m[3]!.slice(0, -2), mi = m[1] != null ? +m[2]! : +m[3]!.slice(-2)
+        if (h < 24 && mi < 60) return h * 60 + mi
+      }
+      return null
+    }
+    const oldFold = (s: string) => s.replace(/(^|[^A-Za-z0-9])(?:(\d{1,2}):(\d{2})|(\d{3,4}))(\s*[HLhl]?)(?![A-Za-z0-9])/g, (all, lead, ch, cm, d4, suf) => {
+      const h = ch != null ? +ch : +d4.slice(0, -2), mi = ch != null ? +cm : +d4.slice(-2)
+      return h < 24 && mi < 60 ? lead + String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0') + suf : all
+    })
+    const bits = ['VL', 'IN', 'TIME', 'IN TIME', 'IN-TIME', 'INTIME', '0900', '09:00', '2590', '900', '12', 'H', 'L', ':', '-', '/', '.', ',', ' ', '  ', 'SHOW', 'FL240', '500 FT', '8h00']
+    let n = 7, count = 0
+    for (let k = 0; k < 60_000; k++) {
+      let s = ''
+      for (let j = 0; j < 2 + (k % 6); j++) { n = (n * 48271) % 2147483647; s += bits[n % bits.length] }
+      if (/IN[\s-]*TIME\d|\d(\s*[HL])?IN[\s-]*TIME/i.test(s)) continue
+      if (/\d:\d{3}(?!\d)/.test(s)) continue   // one figure too many: no clock since 23 Dec 26, its own tests below
+      const bare = (x: string) => x.replace(/(\d:) (?=\d\d:\d\d)/g, '$1')   // the space after a label's colon (D4407): its own tests below
+      count++
+      /* the old fold is the fold still, wherever it left every time of the line as it was; where it made another one of
+         them ("WAVE 1:0900" saved "WAVE 1:09:00", read 01:09) the time stays, and that one keeps the words typed */
+      const was = oldFold(s), kept = times(was) === times(s)
+      if (intimeTime(s) !== oldTime(s) || (kept ? bare(intimeFold(s)) !== bare(was) : times(intimeFold(s)) !== times(s))) expect.fail(JSON.stringify(s))
+    }
+    expect(count).toBeGreaterThan(40_000)
+  })
+})
+
+/* A1's and A2's find on the first code reads (23 Dec 26, G1), and the older [INTIME-LABEL-COLON] */
+describe('the colon the box adds never makes another time', () => {
+  it.each([
+    /* his M3, 23 Dec 26: a time straight after a label's number and colon takes a space, and its colon with it (D4407) */
+    ['WAVE 1:0900', '09:00', 'WAVE 1: 09:00'], ['VL IN TIME1:0900', '09:00', 'VL IN TIME1: 09:00'], ['WAVE 1:0900IN TIME VL', '09:00', 'WAVE 1: 09:00IN TIME VL'],
+    ['WAVE 1:0900 BRIEF 1020', '09:00', 'WAVE 1: 09:00 BRIEF 10:20'], ['VL IN TIME 1:9:00 BRIEF 1020', '09:00', 'VL IN TIME 1:9:00 BRIEF 10:20'], ['0900 VL 1:1000H', '09:00', '09:00 VL 1: 10:00H'], ['1:0900', '09:00', '1: 09:00'],
+    ['RU IN TIME 10:0900', '09:00', 'RU IN TIME 10: 09:00'], ['VL1:0900 L', '09:00', 'VL1: 09:00 L'], ['FL240:0900 VL', '09:00', 'FL240: 09:00 VL'], ['2590:0900', '09:00', '2590: 09:00'],
+    ['WAVE 1: 0900', '09:00', 'WAVE 1: 09:00'],
+    /* no label's number before it: as before */
+    ['0900:0930 VL', '09:00', '09:00:09:30 VL'], ['IN TIME:0900', '09:00', 'IN TIME:09:00'], ['0900H:0930H', '09:00', '09:00H:09:30H'],
+  ])('%s is in at %s and saved %s', (line, at, saved) => {
+    expect([hhmm(intimeTime(line)!), intimeFold(line), hhmm(intimeTime(saved)!), intimeFold(saved)]).toEqual([at, saved, at, saved])
+  })
+  /* his further answer the same day, "yes 09:00": after the word WAVE, or W, and a number a time with a colon of its own is the time */
+  it.each([
+    ['WAVE 1:09:00', '09:00', 'WAVE 1: 09:00'], ['wave 2:9:30 vl', '09:30', 'wave 2: 09:30 vl'], ['NIGHT WAVE 1:19:00H VL IN TIME', '19:00', 'NIGHT WAVE 1: 19:00H VL IN TIME'],
+    ['WAVE1:09:00', '09:00', 'WAVE1: 09:00'], ['WAVE 1:9:00L', '09:00', 'WAVE 1: 09:00L'], ['WAVE 1:09:00IN TIME VL', '09:00', 'WAVE 1: 09:00IN TIME VL'], ['WAVE 12:09:00', '09:00', 'WAVE 12: 09:00'],
+    ['WAVE 1:09:00, WAVE 2:10:00', '09:00', 'WAVE 1: 09:00, WAVE 2: 10:00'], ['WAVE 1:09:00:00', '09:00', 'WAVE 1: 09:00:00'],
+    /* W and a number is a wave too: "Sometimes we also type W1:0900 or W1: 0900 or W1:09:00 etc" */
+    ['W1:0900', '09:00', 'W1: 09:00'], ['W1: 0900', '09:00', 'W1: 09:00'], ['W1:09:00', '09:00', 'W1: 09:00'], ['W 1:09:00', '09:00', 'W 1: 09:00'], ['w2:9:30h ru', '09:30', 'w2: 09:30h ru'], ['VL W 12:09:00', '09:00', 'VL W 12: 09:00'], ['W12:09:00', '09:00', 'W12: 09:00'],
+    ['W1 0900', '09:00', 'W1 09:00'], ['W1 09:00', '09:00', 'W1 09:00'], ['WAVE 1 0900', '09:00', 'WAVE 1 09:00'], ['WAVE 1: 0900', '09:00', 'WAVE 1: 09:00'],
+    ['NEW1:09:00', '09:00', 'NEW1:09:00'], ['SW1:09:00', '09:00', 'SW1:09:00'], ['SW 10:09:00', '10:09', 'SW 10:09:00'], ['W 09:00:00', '09:00', 'W 09:00:00'],
+    /* W09:00:00, its W against the figures, was read by its last two pairs before this, and still is */
+    ['W09:00:00', '00:00', 'W09:00:00'],
+    /* ...a known limit: a clock with its seconds after WAVE is the wave of that number */
+    ['WAVE 10:00:00', '00:00', 'WAVE 10: 00:00'],
+    /* ...only there: a clock with its seconds stays the time it is, and no wave's number starts with 0 */
+    ['09:00:00', '09:00', '09:00:00'], ['VL 09:00:00', '09:00', 'VL 09:00:00'], ['RU IN TIME 09:00:00', '09:00', 'RU IN TIME 09:00:00'], ['WAVE 09:00:00', '09:00', 'WAVE 09:00:00'],
+    ['WAVE VL 10:09:00', '10:09', 'WAVE VL 10:09:00'], ['SHOCKWAVE 10:09:00', '10:09', 'SHOCKWAVE 10:09:00'], ['WAVES 10:09:00', '10:09', 'WAVES 10:09:00'],
+    /* ...and with nothing after the pair it is a time, as it was */
+    ['WAVE 1:09', '01:09', 'WAVE 01:09'],
+    /* ...and two figures after WAVE or W may be the hour itself: a slip is told only after a one-figure number (two blind readers, 23 Dec 26) */
+    ['WAVE 12:30:00', '12:30', 'WAVE 12:30:00'], ['w 12:24:00 wx', '12:24', 'w 12:24:00 wx'], ['W 10:30: VL', '10:30', 'W 10:30: VL'], ['SECOND WAVE 12:00: VL IN TIME', '12:00', 'SECOND WAVE 12:00: VL IN TIME'],
+    ['SECOND WAVE 1200: VL IN TIME', '12:00', 'SECOND WAVE 12:00: VL IN TIME'], ['WAVE 1030: VL IN TIME, BRIEF 1130', '10:30', 'WAVE 10:30: VL IN TIME, BRIEF 11:30'],
+  ])('D4407 %s is in at %s and saved %s', (line, at, saved) => {
+    expect([hhmm(intimeTime(line)!), intimeFold(line), hhmm(intimeTime(saved)!), intimeFold(saved)]).toEqual([at, saved, at, saved])
+  })
+  it.each(['WAVE 1:900', 'W1:900', 'W 1:900'])('D4407 %s, three figures, keeps the red note and is saved as typed', line => {
+    const w = { formations: [{ cs: 'VL', to: '14:00', aircraft: [] }], intimes: [line] }
+    expect([intimeTime(line), intimeFold(line)]).toEqual([null, line])
+    expect(reportingIssuesForWave(w).map((i: any) => i.msg)).toEqual(['VL: reporting line 1 has no recognised clock. Check the time.'])
+    expect(intimeFold('WAVE 1:2590'), 'nor four that are no time').toBe('WAVE 1:2590')
+  })
+  /* a blind reader's find, 23 Dec 26: after a wave's label the time was a slip, and the wave's own number was read as its hour (01:09), with no note */
+  describe('D4407, D4405 a slip after a wave\'s label: the wave\'s number is never the hour', () => {
+    const w = { formations: [{ cs: 'RU', to: '14:00', aircraft: [] }] }
+    const told = (...intimes: string[]) => reportingIssuesForWave({ ...w, intimes }).map((i: any) => i.msg)
+    const NOTE = (n: number) => [`RU: reporting line ${n} has no recognised clock. Check the time.`]
+    it.each(['WAVE 1:09:0', 'WAVE 1:24:00', 'WAVE 1:09:00VL', 'W1:09:0', 'W1:24:00', 'W1:09:00VL', 'W 1:09:0', 'wave1:9:0', 'WAVE 1:09:000', 'W1:09:000', 'WAVE 1:09:60',
+      'WAVE 1:09: WX', 'WAVE 1:24:09:00', 'WAVE 1:24:00:0900', 'WAVE 1:09:0:0900', 'RU IN TIME WAVE 1:24:00H'])('%s: no time, saved as typed, the red note, and a line of its own', line => {
+      expect([intimeTime(line), lineClocks(line).filter(c => c.min != null), intimeFold(line), waveInTime({ formations: [], intimes: [line] })]).toEqual([null, [], line, null])
+      expect(told(line)).toEqual(NOTE(1)); expect(told('RU IN TIME 09:00', line)).toEqual(NOTE(2))
+      expect(reportingLinesTyped(['RU IN TIME 0900', line], w)).toEqual(['RU IN TIME 0900', line])
+      expect(reportingLinesTyped([line, 'RU IN TIME 0900'], w)).toEqual([line, 'RU IN TIME 0900'])
+    })
+    it('another time of the line the app can read is the one used, with no note', () => {
+      for (const [line, at, saved] of [['WAVE 1:24:00 RU IN TIME 1000', 600, 'WAVE 1:24:00 RU IN TIME 10:00'], ['0900 WAVE 1:09:0', 540, '09:00 WAVE 1:09:0'], ['W1:09:0, W2:10:00', 600, 'W1:09:0, W2: 10:00']] as const)
+        expect([intimeTime(line), intimeFold(line), told(line)], line).toEqual([at, saved, []])
+    })
+    it('the label is a word of the line: on a row of its own it takes the words\' place, as WAVE 1:900 does', () => {
+      for (const s of ['WAVE 1:900', 'WAVE 1:24:00']) expect(reportingLinesTyped([s, 'WX', '1000'], w), s).toEqual([s, 'WX 1000'])
+    })
+    it('as it was: W1:09 with nothing after it is no time and no try at one', () => {
+      expect([intimeTime('W1:09'), intimeFold('W1:09'), told('W1:09')]).toEqual([null, 'W1:09', []])
+    })
+  })
+  it('for many lines: the same times in the same order before and after, and a second fold changes nothing', () => {
+    const times = (s: string) => lineClocks(s).map(c => c.min).filter(t => t != null).join()
+    const bits = ['VL', 'IN TIME', 'IN-TIME', 'WAVE ', 'W1:', '1:', '09:', '10:0', ':', '0900', '900', '1000H', '9:00', '09:00', '1:9:00', '24:00', '2590', '1', '12', '0', 'H', 'L', ' ', ' ', ',', '/', '-', '8h00']
+    let n = 11, refused = 0
+    for (let k = 0; k < 20_000; k++) {
+      let s = ''
+      for (let j = 0; j < 2 + (k % 7); j++) { n = (n * 48271) % 2147483647; s += bits[n % bits.length] }
+      const t = intimeFold(s)
+      if (times(t) !== times(s) || intimeTime(t) !== intimeTime(s) || intimeFold(t) !== t) expect.fail(JSON.stringify([s, t]))
+      if (lineClocks(t).some(c => c.min != null && !/^\d\d:/.test(t.slice(c.at)))) refused++
+    }
+    expect(refused, 'and some of them did hold a time that could not take its colon').toBeGreaterThan(100)
+  })
+})
+
+describe('which line joins which (D4318)', () => {
+  const w = { formations: [{ cs: 'VL', to: '14:00', aircraft: [] }, { cs: 'RU', to: '14:00', aircraft: [] }] }
+  const told = (...intimes: string[]) => reportingIssuesForWave({ ...w, intimes }).map((i: any) => i.msg)
+  const NOTE = (cs: string, n: number) => `${cs}: reporting line ${n} has no recognised clock. Check the time.`
+  it('the letters of a time nobody can read are no words of the line (A1\'s find, J1)', () => {
+    expect(reportingLinesTyped(['8h00', 'VL IN TIME', '1000', 'RU IN TIME'], w)).toEqual(['8h00 VL IN TIME', '1000 RU IN TIME'])
+    expect(reportingLinesTyped(['0900H', 'VL IN TIME', '1000H', 'RU IN TIME'], w)).toEqual(['0900H VL IN TIME', '1000H RU IN TIME'])
+  })
+  it('a time whose hour and minutes are the figure before its colon: folded once is folded for good, or a visit to its box would change it', () => {
+    for (const s of ['WAVE 1:0101 VL', 'WAVE 9:0909 VL', '0:0000 IN TIME']) { const once = intimeFold(s); expect([intimeTime(once), intimeFold(once)], s).toEqual([intimeTime(s), once]) }
+  })
+  /* the host's read of the redesign (23 Dec 26): "09:000" was read 00:00, a crew in at midnight with no note. It is a time tried
+     in a spelling the reader does not take, as 8h00 and 8.00 are (W19) */
+  describe('one or two figures, a colon and exactly three figures is no clock, but a try at one', () => {
+    it.each(['RU IN TIME 09:000', 'RU IN TIME 9:000', 'RU IN TIME09:000', '09:000IN TIME RU', '09:000H: RU IN TIME', 'RU 09:000 L', 'WAVE 1:900 RU'])('%s: no time, saved as typed, the note, and a line of its own', line => {
+      expect([intimeTime(line), intimeFold(line), waveInTime({ formations: [], intimes: [line] })]).toEqual([null, line, null])
+      expect(told(line)).toEqual([NOTE('RU', 1)])
+      expect(told('VL IN TIME 09:00', line)).toEqual([NOTE('RU', 2)])
+      expect(reportingLinesTyped(['VL IN TIME 0900', line], w)).toEqual(['VL IN TIME 0900', line])
+      expect(reportingLinesTyped([line, 'VL IN TIME 0900'], w)).toEqual([line, 'VL IN TIME 0900'])
+    })
+    it('the words and the try on two rows open a line of their own', () => {
+      expect(reportingLinesTyped(['VL IN TIME 0900', 'RU IN TIME', '09:000'], w)).toEqual(['VL IN TIME 0900', 'RU IN TIME 09:000'])
+    })
+    it('beside a time the app can read it is passed over; four figures, or no figure before the colon, are a time still', () => {
+      expect(['RU IN TIME 09:000 1000', 'VL IN TIME 0900 BRIEF 10:200'].map(intimeTime)).toEqual([600, 540])
+      expect(['WAVE 1:0900', 'IN TIME:900', 'WAVE 1: 900', 'A:900'].map(intimeTime)).toEqual([540, 540, 540, 540])
+      expect(['WAVE 1 900 VL', 'WAVE 2/930 VL'].map(intimeTime), 'and after figures with no colon between').toEqual([540, 570])
+      /* however many figures stand before the colon: a time, folded, must not change what follows it */
+      expect(lineClocks('1210:010').map(c => c.min)).toEqual(lineClocks('12:10:010').map(c => c.min))
+    })
+  })
+  describe('D4405 a half-typed time in a line that says IN TIME stands alone, with the note', () => {
+    it.each(['10:0', '9:3', '09:', '10:0H', '10:0 L', '9:H'])('RU IN TIME %s: under VL\'s line, above it and by itself', half => {
+      const ru = `RU IN TIME ${half}`
+      expect(reportingLinesTyped(['VL IN TIME 0900', ru], w)).toEqual(['VL IN TIME 0900', ru])
+      expect(reportingLinesTyped([ru, 'VL IN TIME 0900'], w)).toEqual([ru, 'VL IN TIME 0900'])
+      expect(told('VL IN TIME 09:00', ru)).toEqual([NOTE('RU', 2)])
+      expect(told(ru)).toEqual([NOTE('RU', 1)])
+      expect([intimeTime(ru), intimeFold(ru)]).toEqual([null, ru])
+    })
+    it.each(['RU IN TIME10:0', '10:0IN TIME RU', '10:0HIN TIME RU', '10:IN TIME RU', '10:0H: RU IN TIME', 'RU IN-TIME 10:0', 'RU IN\u00a0TIME 10:0', 'RU IN  TIME 10:0', 'ru intime 10:0'])('%s the same', line => {
+      expect(reportingLinesTyped(['VL IN TIME 0900', line], w)).toEqual(['VL IN TIME 0900', line])
+      expect(told(line)).toHaveLength(1)
+    })
+    /* a figure and a colon with nothing after it is a label too ("WAVE 2:"): a try only where a time would stand */
+    it.each(['09: RU IN TIME', 'RU IN TIME 09:', 'RU IN TIME 09: + WX', 'RU IN TIME09: WX', ' 9: RU IN TIME', '09:H RU IN TIME', 'IN TIME RU 09:', 'IN TIME RU 9:L '])('%s: the bare colon opens the line, stands straight after IN TIME or ends the line, so it is a try', line => {
+      expect(reportingLinesTyped(['VL IN TIME 0900', line], w)).toEqual(['VL IN TIME 0900', line])
+      expect(told(line)).toHaveLength(1)
+    })
+    it.each(['WAVE 2: RU IN TIME', 'NIGHT 2: IN TIME RU', 'WAVE 2: IN TIME RU + WX', 'RU IN TIME WAVE 2: WX'])('%s: a label, not a time', line => {
+      expect(told(line), 'alone: no note').toEqual([])
+      expect(reportingLinesTyped([line, '0900'], w), 'over a time: one line').toEqual([line + ' 0900'])
+      expect(intimeTime(line + ' 0900')).toBe(540)
+      expect(reportingLinesTyped(['0900', line], w), 'under one').toEqual(['0900 ' + line])
+      expect(reportingLinesTyped(['VL IN TIME 0900', line], w), 'under VL\'s line it is words, as before').toEqual(['VL IN TIME 0900 ' + line])
+      expect(reportingLinesTyped([line, 'VL IN TIME 0900'], w)).toEqual([line + ' VL IN TIME 0900'])
+    })
+    /* KNOWN LIMIT: where a label opens or ends its line it cannot be told from a time half typed, so a time on the row below is
+       not taken for that line. He sees the note, and VL has no time until the line is mended */
+    it.each(['2: VL IN TIME', 'VL IN TIME WAVE 2:'])('known limit: %s over a row holding only a time is two lines, with the note', line => {
+      expect(reportingLinesTyped([line, '0900'], w)).toEqual([line, '0900']); expect(told(line, '09:00')).toEqual([NOTE('VL', 1)])
+    })
+    it('a label with a figure after its colon stays a try, anywhere', () => {
+      for (const s of ['WAVE 2:1 RU IN TIME', 'RU IN TIME WX 9:3 NOTAMS']) expect(reportingLinesTyped(['VL IN TIME 0900', s], w), s).toEqual(['VL IN TIME 0900', s])
+    })
+    it('against another word it is a try too, as 09:00VL is', () => {
+      expect(reportingLinesTyped(['VL IN TIME 0900', '10:0RU IN TIME'], w)).toEqual(['VL IN TIME 0900', '10:0RU IN TIME'])
+      expect(told('10:0RU IN TIME')).toEqual([NOTE('VL', 1), NOTE('RU', 1)])
+    })
+    it('the words and the half on two lines open a line of their own; under a line with no time they join it', () => {
+      expect(reportingLinesTyped(['VL IN TIME 0900', 'RU IN TIME', '10:0'], w)).toEqual(['VL IN TIME 0900', 'RU IN TIME 10:0'])
+      expect(reportingLinesTyped(['VL IN TIME 0900', 'RU', 'IN TIME', '10:0'], w)).toEqual(['VL IN TIME 0900', 'RU IN TIME 10:0'])
+      expect(reportingLinesTyped(['VL IN TIME', '10:0', 'RU IN TIME', '1000'], w)).toEqual(['VL IN TIME 10:0', 'RU IN TIME 1000'])
+      expect(reportingLinesTyped(['FIRST WAVE', 'RU IN TIME 10:0'], w)).toEqual(['FIRST WAVE RU IN TIME 10:0'])
+    })
+    /* two readers' find, 23 Dec 26: a bare colon counts only where it opens or ends its line, so a row joined to it took the
+       note away, and RU had no time and no word of it */
+    it.each([
+      [['VL IN TIME 0900', 'IN TIME RU 10:', 'WX/NOTAMS'], ['VL IN TIME 0900', 'IN TIME RU 10:', 'WX/NOTAMS']],
+      [['RU IN TIME AT 10:', 'WX/NOTAMS'], ['RU IN TIME AT 10:', 'WX/NOTAMS']],
+      [['IN TIME FOR VL', '09:', 'WX/NOTAMS'], ['IN TIME FOR VL 09:', 'WX/NOTAMS']],
+      [['FIRST WAVE', '09: RU IN TIME'], ['FIRST WAVE', '09: RU IN TIME']],
+      [['IN TIME RU 09:', 'WX', 'NOTAMS'], ['IN TIME RU 09:', 'WX NOTAMS']],
+    ])('%j: joining never takes a line\'s note away', (typed, lines) => {
+      expect(reportingLinesTyped(typed, w)).toEqual(lines); expect(told(...lines)).toHaveLength(1)
+    })
+    it('...where the time is still read, or still told, the words join as ever', () => {
+      for (const s of ['RU IN TIME 10:', 'RU IN TIME 10:0', 'RU IN TIME 2590', 'RU IN TIME 1000']) expect(reportingLinesTyped([s, 'WX/NOTAMS'], w), s).toEqual([s + ' WX/NOTAMS'])
+    })
+    it('its own H or L is no word, so words with no callsign above it go to it; where neither says IN TIME it is no try, and all stay one line', () => {
+      expect(reportingLinesTyped(['VL IN TIME 0900', 'IN TIME', '10:0H'], w)).toEqual(['VL IN TIME 0900', 'IN TIME 10:0H'])
+      expect(reportingLinesTyped(['VL IN TIME 0900', 'RU BRIEF', '10:0'], w)).toEqual(['VL IN TIME 0900 RU BRIEF 10:0'])
+    })
+    it('beside a time the app can read it is only words: no note', () => {
+      for (const s of ['VL IN TIME 0900 BRIEF 10:2', 'VL IN TIME 0900 RU IN TIME 10:0', 'IN TIME 10:0 0900']) { expect(intimeTime(s), s).toBe(540); expect(told(s), s).toEqual([]) }
+    })
+    it('a line that does not say IN TIME joins with no note, and other figures with no colon are no half', () => {
+      for (const s of ['BRIEF 10:2', 'RATIO 2:1', '10:0', 'WITHIN TIME 10:0']) {
+        expect(reportingLinesTyped(['VL IN TIME 0900', s], w), s).toEqual(['VL IN TIME 0900 ' + s]); expect(told(s), s).toEqual([]) }
+      for (const s of ['RU IN TIME 09000', 'RU IN TIME 2 SHIPS', 'RU IN TIME 09.0', 'RU IN TIME 8h0']) expect(told(s), s).toEqual([])
+    })
+    /* his M5, 23 Dec 26: the bare hour is the same slip */
+    describe('D4409 a line ending in IN TIME and a bare hour is a try at a time too', () => {
+      it.each(['RU IN TIME 10', 'RU IN TIME 9', 'RU IN TIME 25', 'RU IN TIME 10H', 'RU IN TIME 9 L', 'RU IN TIME10', 'RU IN-TIME 10', 'ru intime 10', 'IN TIME 10', 'WAVE 2: RU IN TIME 10',
+        /* a mark or two after the hour is no word (the last blind reader's find, 23 Dec 26: "10," took VL's 09:00 with no note) */
+        'RU IN TIME 10,', 'RU IN TIME 10.', 'RU IN TIME 10 -', 'RU IN TIME 10/', 'RU IN TIME 10+', 'RU IN TIME 10?!', 'RU IN TIME 10H,', 'RU IN TIME 9 L. ', 'RU IN TIME10;', 'RU IN TIME 10:', 'RU IN TIME 10:,'])('%s: the note, and a line of its own under VL\'s and over it', line => {
+        expect([intimeTime(line), intimeFold(line)]).toEqual([null, line])
+        expect(told(line).length, 'by itself').toBeGreaterThan(0)
+        expect(reportingLinesTyped(['VL IN TIME 0900', line], w)).toEqual(['VL IN TIME 0900', line])
+        expect(reportingLinesTyped([line, 'VL IN TIME 0900'], w)).toEqual([line, 'VL IN TIME 0900'])
+      })
+      it('RU gets the note by name, and no time from it', () => {
+        expect(told('VL IN TIME 09:00', 'RU IN TIME 10')).toEqual([NOTE('RU', 2)])
+      })
+      it.each([['10'], ['9H'], ['10,'], ['9H.'], ['10 -']])('the words over %s: a line of its own, as they are over 10:0', hour => {
+        expect(reportingLinesTyped(['VL IN TIME 0900', 'RU IN TIME', hour], w)).toEqual(['VL IN TIME 0900', 'RU IN TIME ' + hour])
+        expect(reportingLinesTyped(['VL IN TIME 0900', 'RU', 'IN TIME', hour], w)).toEqual(['VL IN TIME 0900', 'RU IN TIME ' + hour])
+        expect(reportingLinesTyped(['VL IN TIME 0900', 'IN TIME', hour], w)).toEqual(['VL IN TIME 0900', 'IN TIME ' + hour])
+      })
+      it('a remark on the row under it never takes the note away', () => {
+        expect(reportingLinesTyped(['VL IN TIME 0900', 'RU IN TIME 10', 'WX/NOTAMS'], w)).toEqual(['VL IN TIME 0900', 'RU IN TIME 10', 'WX/NOTAMS'])
+      })
+      it('only straight after IN TIME and at the line\'s end, and only with no time the app can read', () => {
+        for (const s of ['VL IN TIME 2 SHIPS', 'IN TIME 2 SHIPS', 'VL IN TIME 2 SHIPS.', 'RU IN TIME, WX -', 'RU 10,', '0900 VL IN TIME 10,', 'VL IN TIME 30 PRIOR', 'RU WAVE 2', 'IN TIME RU 10', 'RU 10', 'RU IN TIME - 10', 'RU IN TIME AT 10', 'WITHIN TIME 10', 'RU IN TIMES 10', '10 IN TIME RU', '0900 VL IN TIME 10']) expect(told(s), s).toEqual([])
+        for (const s of ['RU 2 SHIPS', 'IN TIME RU 10', '10']) expect(reportingLinesTyped(['VL IN TIME 0900', s], w), s).toEqual(['VL IN TIME 0900 ' + s])
+        /* the figures on a row of their own belong to IN TIME only where that row stands right under the words */
+        expect(reportingLinesTyped(['VL IN TIME 0900', 'RU IN TIME', 'WX', '10'], w)).toEqual(['VL IN TIME 0900 RU IN TIME WX 10'])
+        expect(reportingLinesTyped(['0900 VL IN TIME', 'RU', '10'], w)).toEqual(['0900 VL IN TIME RU 10'])
+      })
+      it('known limit: words or more figures after the hour, and it joins VL\'s line with no note', () => {
+        for (const s of ['RU IN TIME 10 WX', 'IN TIME 10 RU', 'RU IN TIME 10, WX', 'RU IN TIME 10-12']) { expect(reportingLinesTyped(['VL IN TIME 0900', s], w), s).toEqual(['VL IN TIME 0900 ' + s]); expect(told(s), s).toEqual([]) }
+      })
+    })
+    it('standing alone, RU still has the whole wave\'s line, and never VL\'s time', () => {
+      const at = (intimes: string[]) => w.formations.map(f => { const r = resolveReporting({ ...w, intimes }, f, 840).report; return r == null ? null : hhmm(r) })
+      expect(at(['VL IN TIME 09:00', 'RU IN TIME 10:0'])).toEqual(['09:00', null])
+      expect(at(['VL IN TIME 09:00', 'RU IN TIME 10:0', '08:00 IN TIME'])).toEqual(['09:00', '08:00'])
+    })
+  })
+})
+
 describe('W5 waveInTime — a reporting line on a wave with no take-off yet', () => {
   const blank = (cs = '') => ({ cs, msn: '', to: '', ld: '', br: '', aircraft: [] as any[] })
   it("reads the line's clock, as the day's checks do", () => {
