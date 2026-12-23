@@ -350,14 +350,14 @@ test('F L4 release resolves branch before mutex', async t => {
   const { dir, lock } = fixture(t)
   const preload = join(dir,'git.cjs')
   fs.writeFileSync(preload,`
-    const cp=require('node:child_process'),orig=cp.spawnSync
-    cp.spawnSync=(cmd,...args)=>{
-      if(cmd==='git'){
-        if(require('node:fs').existsSync(process.env.RAPTOR_PC_RECORD+'/writer.lock')) console.error('git inside mutex')
-        console.error('checked git')
-      }
-      return orig(cmd,...args)
+    // On a branch its name is read from the HEAD file; with none (a detached copy, GitHub) git is asked. Either way, before the mutex.
+    const cp=require('node:child_process'),fs=require('node:fs'),orig=cp.spawnSync,read=fs.readFileSync
+    const look=()=>{
+      if(fs.existsSync(process.env.RAPTOR_PC_RECORD+'/writer.lock')) console.error('git inside mutex')
+      console.error('checked git')
     }
+    cp.spawnSync=(cmd,...args)=>{ if(cmd==='git') look(); return orig(cmd,...args) }
+    fs.readFileSync=(file,...args)=>{ if(String(file).endsWith('HEAD')) look(); return read(file,...args) }
     require('module').syncBuiltinESMExports()
   `)
   tryTake('test — release',lock,null,null,'unknown')
