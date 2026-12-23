@@ -1,0 +1,1398 @@
+=== v1
+GRANTED 3 places, port 4600
+PASS V1 cr week TPOD middle (pressed BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 desk week TPOD middle (pressed BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 wk week TPOD middle (pressed BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 cr week TPOD middle 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week TPOD middle 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week TPOD middle 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr week TPOD middle Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week TPOD middle Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week TPOD middle Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr week TPOD middle back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week TPOD middle back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week TPOD middle back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr week TPOD left edge (pressed BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 desk week TPOD left edge (pressed BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 wk week TPOD left edge (pressed BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 cr week TPOD left edge 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week TPOD left edge 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week TPOD left edge 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr week TPOD left edge Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week TPOD left edge Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week TPOD left edge Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr week TPOD left edge back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week TPOD left edge back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week TPOD left edge back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr week last store right edge by C (pressed BUTTON.stchip on) = {"tpod":true,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 wk week last store right edge by C (pressed BUTTON.stchip on) = {"tpod":true,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 desk week last store right edge by C (pressed BUTTON.stchip on) = {"tpod":true,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 cr week last store right edge by C 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week last store right edge by C 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week last store right edge by C 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week last store right edge by C Redo = {"tpod":true,"tk2":false,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr week last store right edge by C Redo = {"tpod":true,"tk2":false,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week last store right edge by C Redo = {"tpod":true,"tk2":false,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week last store right edge by C back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr week last store right edge by C back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week last store right edge by C back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr week hold 400 (pressed BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 wk week caret in the remark, X typed (pressed fr:0.0.0.0 then BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6X","it":2,"caret":false}
+PASS V1 desk week hold 400 (pressed BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 cr week hold 400 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week hold 400 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr week hold 400 Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week caret in the remark, X typed 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 wk week caret in the remark, X typed undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6X","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 desk week hold 400 Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr week hold 400 back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week hold 400 back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week caret in the remark, X typed Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6X","it":2}
+PASS V1 cr week begin on TPOD and scroll = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"scrolled":true}
+RECORD V1 cr week scrolled px: -125
+PASS V1 wk week caret in the remark, X typed back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week caret in the remark, X typed (pressed fr:0.0.0.0 then BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6X","it":2,"caret":false}
+PASS V1 wk week caret in the free-text box, MK82 typed (pressed bombs:0.0.0.0 then BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 cr week caret in the remark, X typed (pressed fr:0.0.0.0 then BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6X","it":2,"caret":false}
+PASS V1 desk week caret in the remark, X typed 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 desk week caret in the remark, X typed undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6X","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 wk week caret in the free-text box, MK82 typed 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 wk week caret in the free-text box, MK82 typed undo trail: [{"tpod":true,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 cr week caret in the remark, X typed 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 cr week caret in the remark, X typed undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6X","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 desk week caret in the remark, X typed Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6X","it":2}
+PASS V1 wk week caret in the free-text box, MK82 typed Redo = {"tpod":false,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2}
+PASS V1 cr week caret in the remark, X typed Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6X","it":2}
+PASS V1 desk week caret in the remark, X typed back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week caret in the free-text box, MK82 typed back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr week caret in the remark, X typed back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week caret in the free-text box, MK82 typed (pressed bombs:0.0.0.0 then BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 wk week two rows typed in an In-time line (pressed it:0|0|0 then BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":3,"caret":false}
+PASS V1 cr week caret in the free-text box, MK82 typed (pressed bombs:0.0.0.0 then BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 desk week caret in the free-text box, MK82 typed 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 desk week caret in the free-text box, MK82 typed undo trail: [{"tpod":true,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 wk week two rows typed in an In-time line 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 wk week two rows typed in an In-time line undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":3},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 cr week caret in the free-text box, MK82 typed 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 cr week caret in the free-text box, MK82 typed undo trail: [{"tpod":true,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 desk week caret in the free-text box, MK82 typed Redo = {"tpod":false,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2}
+PASS V1 wk week two rows typed in an In-time line Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":3}
+PASS V1 cr week caret in the free-text box, MK82 typed Redo = {"tpod":false,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2}
+PASS V1 desk week caret in the free-text box, MK82 typed back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week two rows typed in an In-time line back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr week caret in the free-text box, MK82 typed back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 wk week two quick taps on TPOD: {"tpod":false,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"active":null}
+PASS V1 desk week two rows typed in an In-time line (pressed it:0|0|0 then BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":3,"caret":false}
+PASS V1 cr week two rows typed in an In-time line (pressed it:0|0|0 then BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":3,"caret":false}
+PASS V1 wk week back at the end = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week two rows typed in an In-time line 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 desk week two rows typed in an In-time line undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":3},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 cr week two rows typed in an In-time line 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 cr week two rows typed in an In-time line undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":3},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 desk week two rows typed in an In-time line Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":3}
+PASS V1 cr week two rows typed in an In-time line Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":3}
+PASS V1 desk week two rows typed in an In-time line back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week after a reload = false
+PASS V1 cr week two rows typed in an In-time line back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 desk week two quick taps on TPOD: {"tpod":false,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"active":null}
+RECORD V1 cr week two quick taps on TPOD: {"tpod":false,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"active":null}
+PASS V1 wk week the board shows it off = 0
+PASS V1 desk week back at the end = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr week back at the end = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week put on again by C = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board TPOD middle (pressed BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 wk board TPOD middle 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board TPOD middle Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week after a reload = false
+PASS V1 wk board TPOD middle back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr week after a reload = false
+PASS V1 wk board TPOD left edge (pressed BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 desk week the board shows it off = 0
+PASS V1 wk board TPOD left edge 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr week the board shows it off = 0
+PASS V1 wk board TPOD left edge Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board TPOD left edge back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week put on again by C = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr week put on again by C = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board last store right edge by C (pressed BUTTON.stchip on) = {"tpod":true,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 desk board TPOD middle (pressed BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 wk board last store right edge by C 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr board TPOD middle (pressed BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 wk board last store right edge by C Redo = {"tpod":true,"tk2":false,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk board TPOD middle 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr board TPOD middle 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board last store right edge by C back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk board TPOD middle Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr board TPOD middle Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk board TPOD middle back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr board TPOD middle back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board caret in the remark, X typed (pressed fr:0.0.0.0 then BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6X","it":2,"caret":false}
+PASS V1 desk board TPOD left edge (pressed BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 cr board TPOD left edge (pressed BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 wk board caret in the remark, X typed 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 wk board caret in the remark, X typed undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6X","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 desk board TPOD left edge 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr board TPOD left edge 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk board TPOD left edge Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr board TPOD left edge Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board caret in the remark, X typed Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6X","it":2}
+PASS V1 desk board TPOD left edge back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr board TPOD left edge back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board caret in the remark, X typed back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk board last store right edge by C (pressed BUTTON.stchip on) = {"tpod":true,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 cr board last store right edge by C (pressed BUTTON.stchip on) = {"tpod":true,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 desk board last store right edge by C 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr board last store right edge by C 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board caret in the free-text box, MK82 typed (pressed bombs:0.0.0.0 then BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 desk board last store right edge by C Redo = {"tpod":true,"tk2":false,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr board last store right edge by C Redo = {"tpod":true,"tk2":false,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk board last store right edge by C back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr board last store right edge by C back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board caret in the free-text box, MK82 typed 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 wk board caret in the free-text box, MK82 typed undo trail: [{"tpod":true,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 desk board hold 400 (pressed BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 cr board hold 400 (pressed BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 wk board caret in the free-text box, MK82 typed Redo = {"tpod":false,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2}
+PASS V1 desk board hold 400 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr board hold 400 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board caret in the free-text box, MK82 typed back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk board hold 400 Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr board hold 400 Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk board hold 400 back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr board hold 400 back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board two rows typed in an In-time line (pressed it:0|0|0 then BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":3,"caret":false}
+PASS V1 cr board begin on TPOD and scroll = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"scrolled":true}
+RECORD V1 cr board scrolled px: -125
+PASS V1 desk board caret in the remark, X typed (pressed fr:0.0.0.0 then BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6X","it":2,"caret":false}
+PASS V1 wk board two rows typed in an In-time line 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 wk board two rows typed in an In-time line undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":3},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 cr board caret in the remark, X typed (pressed fr:0.0.0.0 then BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6X","it":2,"caret":false}
+PASS V1 desk board caret in the remark, X typed 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 desk board caret in the remark, X typed undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6X","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 wk board two rows typed in an In-time line Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":3}
+PASS V1 cr board caret in the remark, X typed 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 cr board caret in the remark, X typed undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6X","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 desk board caret in the remark, X typed Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6X","it":2}
+PASS V1 wk board two rows typed in an In-time line back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk board caret in the remark, X typed back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr board caret in the remark, X typed Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6X","it":2}
+RECORD V1 wk board two quick taps on TPOD: {"tpod":false,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"active":null}
+PASS V1 cr board caret in the remark, X typed back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk board caret in the free-text box, MK82 typed (pressed bombs:0.0.0.0 then BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 cr board caret in the free-text box, MK82 typed (pressed bombs:0.0.0.0 then BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 desk board caret in the free-text box, MK82 typed 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 desk board caret in the free-text box, MK82 typed undo trail: [{"tpod":true,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 cr board caret in the free-text box, MK82 typed 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 cr board caret in the free-text box, MK82 typed undo trail: [{"tpod":true,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 desk board caret in the free-text box, MK82 typed Redo = {"tpod":false,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2}
+PASS V1 cr board caret in the free-text box, MK82 typed Redo = {"tpod":false,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2}
+PASS V1 desk board caret in the free-text box, MK82 typed back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr board caret in the free-text box, MK82 typed back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk board two rows typed in an In-time line (pressed it:0|0|0 then BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":3,"caret":false}
+BROKE v1 wk: locator.waitFor: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('#sbUndo').filter({ visible: true }).first() to be visible[22m |  |     at press (/home/user/Raptor/raptor-port/scripts/handpass/cw1/lib.mjs:66:13) |     at Module.undoB (/home/user/Raptor/raptor-port/scripts/handpass/cw1/lib.mjs:98:32) |     at /home/user/Raptor/raptor-port/scripts/handpass/cw1/v1.mjs:53:96
+RECORD v1 wk errors: []
+PASS V1 cr board two rows typed in an In-time line (pressed it:0|0|0 then BUTTON.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":3,"caret":false}
+PASS V1 desk board two rows typed in an In-time line 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 desk board two rows typed in an In-time line undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":3},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 cr board two rows typed in an In-time line 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 cr board two rows typed in an In-time line undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":3},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 desk board two rows typed in an In-time line Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":3}
+PASS V1 cr board two rows typed in an In-time line Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":3}
+PASS V1 desk board two rows typed in an In-time line back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr board two rows typed in an In-time line back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 desk board two quick taps on TPOD: {"tpod":false,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"active":null}
+RECORD V1 cr board two quick taps on TPOD: {"tpod":false,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"active":null}
+BROKE v1 desk: locator.waitFor: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('#sbUndo').filter({ visible: true }).first() to be visible[22m |  |     at press (/home/user/Raptor/raptor-port/scripts/handpass/cw1/lib.mjs:66:13) |     at Module.undoB (/home/user/Raptor/raptor-port/scripts/handpass/cw1/lib.mjs:98:32) |     at /home/user/Raptor/raptor-port/scripts/handpass/cw1/v1.mjs:53:96
+RECORD v1 desk errors: []
+BROKE v1 cr: locator.waitFor: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('#sbUndo').filter({ visible: true }).first() to be visible[22m |  |     at press (/home/user/Raptor/raptor-port/scripts/handpass/cw1/lib.mjs:66:13) |     at Module.undoB (/home/user/Raptor/raptor-port/scripts/handpass/cw1/lib.mjs:98:32) |     at /home/user/Raptor/raptor-port/scripts/handpass/cw1/v1.mjs:53:96
+RECORD v1 cr errors: []
+TOTAL v1 174 PASS 3 FAIL
+=== v1tail
+GRANTED 3 places, port 4600
+PASS V1 cr board begin on TPOD and scroll = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"scrolled":true}
+RECORD V1 cr board scrolled px: -125
+RECORD V1 desk board two quick taps on TPOD: {"tpod":false,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"active":null}
+RECORD V1 cr board two quick taps on TPOD: {"tpod":false,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"active":null}
+RECORD V1 wk board two quick taps on TPOD: {"tpod":false,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"active":null}
+PASS V1 desk board back at the end = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 cr board back at the end = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board back at the end = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk board after a reload = false
+PASS V1 wk board after a reload = false
+PASS V1 cr board after a reload = false
+PASS V1 desk board the week shows it off = 0
+PASS V1 wk board the week shows it off = 0
+PASS V1 cr board the week shows it off = 0
+PASS V1 desk board put on again by C = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD v1 desk errors: []
+PASS V1 wk board put on again by C = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD v1 wk errors: []
+PASS V1 cr board put on again by C = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD v1 cr errors: []
+TOTAL v1 13 PASS 0 FAIL
+=== v1live-wk
+GRANTED 1 places, port 4602
+FAIL V1 wk week TPOD middle (pressed SPAN.stchip on)
+   seen   {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":true}
+   wanted {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 wk week TPOD middle 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week TPOD middle Redo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week TPOD middle back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week TPOD left edge (pressed SPAN.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 wk week TPOD left edge 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week TPOD left edge Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week TPOD left edge back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week last store right edge by C (pressed SPAN.stchip on) = {"tpod":true,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 wk week last store right edge by C 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week last store right edge by C Redo = {"tpod":true,"tk2":false,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week last store right edge by C back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+FAIL V1 wk week caret in the remark, X typed (pressed fr:0.0.0.0 then SPAN.stchip on)
+   seen   {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":true}
+   wanted {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6X","it":2,"caret":false}
+PASS V1 wk week caret in the remark, X typed 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 wk week caret in the remark, X typed undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+FAIL V1 wk week caret in the remark, X typed Redo
+   seen   {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6X","it":2}
+   wanted {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week caret in the remark, X typed back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+FAIL V1 wk week caret in the free-text box, MK82 typed (pressed bombs:0.0.0.0 then SPAN.stchip on)
+   seen   {"tpod":true,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2,"caret":true}
+   wanted {"tpod":false,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 wk week caret in the free-text box, MK82 typed 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 wk week caret in the free-text box, MK82 typed undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 wk week caret in the free-text box, MK82 typed Redo = {"tpod":true,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2}
+PASS V1 wk week caret in the free-text box, MK82 typed back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+FAIL V1 wk week two rows typed in an In-time line (pressed it:0|0|0 then SPAN.stchip on)
+   seen   {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":true}
+   wanted {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":3,"caret":false}
+PASS V1 wk week two rows typed in an In-time line 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 wk week two rows typed in an In-time line undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 wk week two rows typed in an In-time line Redo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk week two rows typed in an In-time line back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 wk week two quick taps on TPOD: {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"active":"fr:0.0.0.0"}
+FAIL V1 wk board TPOD middle (pressed SPAN.stchip on)
+   seen   {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":true}
+   wanted {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 wk board TPOD middle 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board TPOD middle Redo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board TPOD middle back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+FAIL V1 wk board TPOD left edge (pressed SPAN.stchip on)
+   seen   {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+   wanted {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 wk board TPOD left edge 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board TPOD left edge Redo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board TPOD left edge back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+FAIL V1 wk board last store right edge by C (pressed SPAN.stchip on)
+   seen   {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":true}
+   wanted {"tpod":true,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 wk board last store right edge by C 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board last store right edge by C Redo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board last store right edge by C back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+FAIL V1 wk board caret in the remark, X typed (pressed fr:0.0.0.0 then SPAN.stchip on)
+   seen   {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":true}
+   wanted {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6X","it":2,"caret":false}
+PASS V1 wk board caret in the remark, X typed 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 wk board caret in the remark, X typed undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+FAIL V1 wk board caret in the remark, X typed Redo
+   seen   {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6X","it":2}
+   wanted {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board caret in the remark, X typed back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+FAIL V1 wk board caret in the free-text box, MK82 typed (pressed bombs:0.0.0.0 then SPAN.stchip on)
+   seen   {"tpod":true,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2,"caret":true}
+   wanted {"tpod":false,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 wk board caret in the free-text box, MK82 typed 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 wk board caret in the free-text box, MK82 typed undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 wk board caret in the free-text box, MK82 typed Redo = {"tpod":true,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2}
+PASS V1 wk board caret in the free-text box, MK82 typed back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+FAIL V1 wk board two rows typed in an In-time line (pressed it:0|0|0 then SPAN.stchip on)
+   seen   {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":true}
+   wanted {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":3,"caret":false}
+PASS V1 wk board two rows typed in an In-time line 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 wk board two rows typed in an In-time line undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 wk board two rows typed in an In-time line Redo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 wk board two rows typed in an In-time line back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 wk board two quick taps on TPOD: {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"active":"fr:0.0.0.0"}
+RECORD v1 wk errors: []
+TOTAL v1 36 PASS 12 FAIL
+=== v1live-desk
+GRANTED 1 places, port 4601
+PASS V1 desk week TPOD middle (pressed SPAN.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 desk week TPOD middle 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week TPOD middle Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week TPOD middle back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week TPOD left edge (pressed SPAN.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 desk week TPOD left edge 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week TPOD left edge Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week TPOD left edge back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week last store right edge by C (pressed SPAN.stchip on) = {"tpod":true,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 desk week last store right edge by C 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week last store right edge by C Redo = {"tpod":true,"tk2":false,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week last store right edge by C back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week hold 400 (pressed SPAN.stchip on) = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 desk week hold 400 1 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week hold 400 Redo = {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week hold 400 back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+FAIL V1 desk week caret in the remark, X typed (pressed fr:0.0.0.0 then SPAN.stchip on)
+   seen   {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6X","it":2,"caret":false}
+   wanted {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6X","it":2,"caret":false}
+PASS V1 desk week caret in the remark, X typed 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 desk week caret in the remark, X typed undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 desk week caret in the remark, X typed Redo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6X","it":2}
+PASS V1 desk week caret in the remark, X typed back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+FAIL V1 desk week caret in the free-text box, MK82 typed (pressed bombs:0.0.0.0 then SPAN.stchip on)
+   seen   {"tpod":true,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2,"caret":false}
+   wanted {"tpod":false,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2,"caret":false}
+PASS V1 desk week caret in the free-text box, MK82 typed 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 desk week caret in the free-text box, MK82 typed undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 desk week caret in the free-text box, MK82 typed Redo = {"tpod":true,"tk2":true,"b":"MK82","r":"1B: BFM-6","it":2}
+PASS V1 desk week caret in the free-text box, MK82 typed back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+FAIL V1 desk week two rows typed in an In-time line (pressed it:0|0|0 then SPAN.stchip on)
+   seen   {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2,"caret":false}
+   wanted {"tpod":false,"tk2":true,"b":"","r":"1B: BFM-6","it":3,"caret":false}
+PASS V1 desk week two rows typed in an In-time line 2 Undo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 desk week two rows typed in an In-time line undo trail: [{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2},{"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}]
+PASS V1 desk week two rows typed in an In-time line Redo = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+PASS V1 desk week two rows typed in an In-time line back = {"tpod":true,"tk2":true,"b":"","r":"1B: BFM-6","it":2}
+RECORD V1 desk week two quick taps on TPOD: {"tpod":false,"tk2":false,"b":"","r":"1B: BFM-6","it":2,"active":null}
+FAIL V1 desk board TPOD middle
+   seen   "broke locator.waitFor: Timeout 8000ms exceeded."
+   wanted "ran"
+FAIL V1 desk board TPOD left edge
+   seen   "broke locator.waitFor: Timeout 8000ms exceeded."
+   wanted "ran"
+FAIL V1 desk board last store right edge by C
+   seen   "broke locator.waitFor: Timeout 8000ms exceeded."
+   wanted "ran"
+FAIL V1 desk board hold 400
+   seen   "broke locator.waitFor: Timeout 8000ms exceeded."
+   wanted "ran"
+FAIL V1 desk board caret in the remark, X typed
+   seen   "broke locator.waitFor: Timeout 8000ms exceeded."
+   wanted "ran"
+FAIL V1 desk board caret in the free-text box, MK82 typed
+   seen   "broke locator.waitFor: Timeout 8000ms exceeded."
+   wanted "ran"
+FAIL V1 desk board two rows typed in an In-time line
+   seen   "broke locator.waitFor: Timeout 8000ms exceeded."
+   wanted "ran"
+BROKE v1 desk: locator.evaluate: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('#schedBoard [data-store="0.0.0.0.tpod"]').filter({ visible: true }).first()[22m |  |     at Module.centre (/home/user/Raptor/raptor-port/scripts/handpass/cw1/lib.mjs:54:50) |     at /home/user/Raptor/raptor-port/scripts/handpass/cw1/v1.mjs:49:39 |     at async file:///home/user/Raptor/raptor-port/scripts/handpass/cw1/lib.mjs:107:31
+RECORD v1 desk errors: []
+TOTAL v1 25 PASS 11 FAIL
+=== v2
+GRANTED 2 places, port 4602
+PASS V2 cr Havoc in the front seat = ["Havoc",""]
+PASS V2 desk Havoc in the front seat = ["Havoc",""]
+PASS V2 cr board flying line RCP middle (DIV.sb-slot empty) = {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 desk board flying line RCP middle (DIV.sb-slot empty) = {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 desk board flying line RCP edge by the name (DIV.sb-slot empty) = {"armed":"0.0.2.0.w","lit":[]}
+BROKE v2 cr: Error: COVERED by DIV.ros-tab for #schedBoard [data-slot="0.0.2.0.w"] |     at Module.press (file:///home/user/Raptor/raptor-port/scripts/handpass/cw1/lib.mjs:75:18) |     at async file:///home/user/Raptor/raptor-port/scripts/handpass/cw1/v2.mjs:19:17 |     at async file:///home/user/Raptor/raptor-port/scripts/handpass/cw1/lib.mjs:114:31 |     at async Promise.all (index 0) |     at async Module.run (file:///home/user/Raptor/raptor-port/scripts/handpass/cw1/lib.mjs:112:3) |     at async file:///home/user/Raptor/raptor-port/scripts/handpass/cw1/v2.mjs:3:1
+RECORD v2 cr errors: []
+PASS V2 desk board flying line RCP foot (DIV.sb-slot empty) = {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 desk board sim RCP middle (BUTTON.sb-slot empty) = {"armed":"s:0.oft.3.w","lit":[]}
+PASS V2 desk board sim RCP edge by the name (BUTTON.sb-slot empty) = {"armed":"s:0.oft.3.w","lit":[]}
+PASS V2 desk board sim RCP foot (BUTTON.sb-slot empty) = {"armed":"s:0.oft.3.w","lit":[]}
+PASS V2 desk board sim extra seat middle (BUTTON.sb-slot empty pax) = {"armed":"s:0.oft.0.x0","lit":[]}
+PASS V2 desk board sim extra seat edge by the name (BUTTON.sb-slot empty pax) = {"armed":"s:0.oft.0.x0","lit":[]}
+PASS V2 desk board sim extra seat foot (BUTTON.sb-slot empty pax) = {"armed":"s:0.oft.0.x0","lit":[]}
+PASS V2 desk board sim list seat middle (BUTTON.sb-slot empty pax) = {"armed":"s:0.amt.1.pax.8","lit":[]}
+PASS V2 desk board sim list seat edge by the name (BUTTON.sb-slot empty pax) = {"armed":"s:0.amt.1.pax.8","lit":[]}
+PASS V2 desk board sim list seat foot (BUTTON.sb-slot empty pax) = {"armed":"s:0.amt.1.pax.8","lit":[]}
+RECORD V2 desk programme cell: {"fill":"a:0.1.+","html":"<div class=\"ppl\" data-fill=\"a:0.1.+\"><span class=\"seat\" data-slot=\"a:0.1.0\" data-drag=\"1\"><span class=\"puck sm\" tabindex","w":275.65625,"right":74}
+PASS V2 desk board programme row, just beside its name (DIV.ppl) = {"armed":"a:0.1.+","lit":[]}
+PASS V2 desk week flying line RCP middle (SPAN.seat empty-slot) = {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 desk week flying line RCP edge by the name (SPAN.seat empty-slot) = {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 desk week flying line RCP foot (SPAN.seat empty-slot) = {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 desk the name pressed goes in the seat = ["Havoc","Dash"]
+PASS V2 desk Undo = ["Havoc",""]
+PASS V2 desk Redo = ["Havoc","Dash"]
+PASS V2 desk after a reload = ["Havoc","Dash"]
+RECORD V2 desk control, a name tapped is lit: {"armed":null,"lit":["stiff"]}
+RECORD v2 desk errors: []
+TOTAL v2 23 PASS 1 FAIL
+=== v2wk
+GRANTED 1 places, port 4602
+PASS V2 wk Havoc in the front seat = ["Havoc",""]
+PASS V2 wk board flying line RCP middle (DIV.sb-slot empty) = {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 wk board flying line RCP edge by the name (DIV.sb-slot empty) = {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 wk board flying line RCP foot (DIV.sb-slot empty) = {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 wk board sim RCP middle (BUTTON.sb-slot empty) = {"armed":"s:0.oft.3.w","lit":[]}
+PASS V2 wk board sim RCP edge by the name (BUTTON.sb-slot empty) = {"armed":"s:0.oft.3.w","lit":[]}
+PASS V2 wk board sim RCP foot (BUTTON.sb-slot empty) = {"armed":"s:0.oft.3.w","lit":[]}
+PASS V2 wk board sim extra seat middle (BUTTON.sb-slot empty pax) = {"armed":"s:0.oft.0.x0","lit":[]}
+PASS V2 wk board sim extra seat edge by the name (BUTTON.sb-slot empty pax) = {"armed":"s:0.oft.0.x0","lit":[]}
+PASS V2 wk board sim extra seat foot (BUTTON.sb-slot empty pax) = {"armed":"s:0.oft.0.x0","lit":[]}
+PASS V2 wk board sim list seat middle (BUTTON.sb-slot empty pax) = {"armed":"s:0.amt.1.pax.8","lit":[]}
+PASS V2 wk board sim list seat edge by the name (BUTTON.sb-slot empty pax) = {"armed":"s:0.amt.1.pax.8","lit":[]}
+PASS V2 wk board sim list seat foot (BUTTON.sb-slot empty pax) = {"armed":"s:0.amt.1.pax.8","lit":[]}
+RECORD V2 wk programme cell: {"fill":"a:0.1.+","html":"<div class=\"ppl\" data-fill=\"a:0.1.+\"><span class=\"seat\" data-slot=\"a:0.1.0\" data-drag=\"1\"><span class=\"puck sm\" tabindex","w":152,"right":74}
+PASS V2 wk board programme row, just beside its name (DIV.ppl) = {"armed":"a:0.1.+","lit":[]}
+PASS V2 wk week flying line RCP middle (SPAN.seat empty-slot) = {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 wk week flying line RCP edge by the name (SPAN.seat empty-slot) = {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 wk week flying line RCP foot (SPAN.seat empty-slot) = {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 wk the name pressed goes in the seat = ["Havoc","Dash"]
+PASS V2 wk Undo = ["Havoc",""]
+PASS V2 wk Redo = ["Havoc","Dash"]
+PASS V2 wk after a reload = ["Havoc","Dash"]
+RECORD V2 wk control, a name tapped is lit: {"armed":null,"lit":["stiff"]}
+RECORD v2 wk errors: []
+TOTAL v2 21 PASS 0 FAIL
+=== v2cr
+GRANTED 1 places, port 4601
+PASS V2 cr Havoc in the front seat = ["Havoc",""]
+PASS V2 cr board flying line RCP middle (DIV.sb-slot empty) = {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 cr board flying line RCP edge by the name (DIV.sb-slot empty) = {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 cr board flying line RCP foot (DIV.sb-slot empty) = {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 cr board sim RCP middle (BUTTON.sb-slot empty) = {"armed":"s:0.oft.3.w","lit":[]}
+PASS V2 cr board sim RCP edge by the name (BUTTON.sb-slot empty) = {"armed":"s:0.oft.3.w","lit":[]}
+PASS V2 cr board sim RCP foot (BUTTON.sb-slot empty) = {"armed":"s:0.oft.3.w","lit":[]}
+PASS V2 cr board sim extra seat middle (BUTTON.sb-slot empty pax) = {"armed":"s:0.oft.0.x0","lit":[]}
+PASS V2 cr board sim extra seat edge by the name (BUTTON.sb-slot empty pax) = {"armed":"s:0.oft.0.x0","lit":[]}
+PASS V2 cr board sim extra seat foot (BUTTON.sb-slot empty pax) = {"armed":"s:0.oft.0.x0","lit":[]}
+PASS V2 cr board sim list seat middle (BUTTON.sb-slot empty pax) = {"armed":"s:0.amt.1.pax.8","lit":[]}
+PASS V2 cr board sim list seat edge by the name (BUTTON.sb-slot empty pax) = {"armed":"s:0.amt.1.pax.8","lit":[]}
+PASS V2 cr board sim list seat foot (BUTTON.sb-slot empty pax) = {"armed":"s:0.amt.1.pax.8","lit":[]}
+RECORD V2 cr programme cell: {"fill":"a:0.1.+","html":"<div class=\"ppl\" data-fill=\"a:0.1.+\"><span class=\"seat\" data-slot=\"a:0.1.0\" data-drag=\"1\"><span class=\"puck sm\" tabindex","w":152,"right":74}
+FAIL V2 cr board programme row, just beside its name (DIV.ppl)
+   seen   {"armed":null,"lit":["nact"]}
+   wanted {"armed":"a:0.1.+","lit":[]}
+FAIL V2 cr week flying line RCP middle (SPAN.seat empty-slot oktake)
+   seen   {"armed":"0.0.2.0.w","lit":["nact"]}
+   wanted {"armed":"0.0.2.0.w","lit":[]}
+RECORD NOT PUT DOWN: {"armed":null,"lit":["nact"]}
+FAIL V2 cr week flying line RCP edge by the name (SPAN.seat empty-slot oktake)
+   seen   {"armed":"0.0.2.0.w","lit":["nact"]}
+   wanted {"armed":"0.0.2.0.w","lit":[]}
+RECORD NOT PUT DOWN: {"armed":null,"lit":["nact"]}
+FAIL V2 cr week flying line RCP foot (SPAN.seat empty-slot oktake)
+   seen   {"armed":"0.0.2.0.w","lit":["nact"]}
+   wanted {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 cr the name pressed goes in the seat = ["Havoc","Dash"]
+PASS V2 cr Undo = ["Havoc",""]
+PASS V2 cr Redo = ["Havoc","Dash"]
+PASS V2 cr after a reload = ["Havoc","Dash"]
+RECORD V2 cr control, a name tapped is lit: {"armed":null,"lit":["stiff"]}
+RECORD v2 cr errors: []
+TOTAL v2 17 PASS 4 FAIL
+=== v2live
+GRANTED 1 places, port 4600
+PASS V2 wk Havoc in the front seat = ["Havoc",""]
+PASS V2 wk board flying line RCP middle (DIV.sb-slot empty) = {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 wk board flying line RCP edge by the name (DIV.sb-slot empty) = {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 wk board flying line RCP foot (DIV.sb-slot empty) = {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 wk board sim RCP middle (SPAN.sb-slot empty) = {"armed":"s:0.oft.3.w","lit":[]}
+PASS V2 wk board sim RCP edge by the name (SPAN.sb-slot empty) = {"armed":"s:0.oft.3.w","lit":[]}
+PASS V2 wk board sim RCP foot (SPAN.sb-slot empty) = {"armed":"s:0.oft.3.w","lit":[]}
+FAIL V2 wk board sim extra seat middle (SPAN.sb-slot empty pax)
+   seen   {"armed":null,"lit":["haowen"]}
+   wanted {"armed":"s:0.oft.0.x0","lit":[]}
+FAIL V2 wk board sim extra seat edge by the name (SPAN.sb-slot empty pax)
+   seen   {"armed":"s:0.oft.0.x0","lit":["haowen"]}
+   wanted {"armed":"s:0.oft.0.x0","lit":[]}
+RECORD NOT PUT DOWN: {"armed":null,"lit":["haowen"]}
+FAIL V2 wk board sim extra seat foot (SPAN.sb-slot empty pax)
+   seen   {"armed":"s:0.oft.0.x0","lit":["haowen"]}
+   wanted {"armed":"s:0.oft.0.x0","lit":[]}
+RECORD NOT PUT DOWN: {"armed":null,"lit":["haowen"]}
+FAIL V2 wk board sim list seat middle (SPAN.sb-slot empty pax oktake)
+   seen   {"armed":null,"lit":["bruise"]}
+   wanted {"armed":"s:0.amt.1.pax.8","lit":[]}
+FAIL V2 wk board sim list seat edge by the name (SPAN.sb-slot empty pax)
+   seen   {"armed":"s:0.amt.1.pax.8","lit":["bruise"]}
+   wanted {"armed":"s:0.amt.1.pax.8","lit":[]}
+RECORD NOT PUT DOWN: {"armed":null,"lit":["bruise"]}
+FAIL V2 wk board sim list seat foot (SPAN.sb-slot empty pax)
+   seen   {"armed":"s:0.amt.1.pax.8","lit":["bruise"]}
+   wanted {"armed":"s:0.amt.1.pax.8","lit":[]}
+RECORD NOT PUT DOWN: {"armed":null,"lit":["bruise"]}
+RECORD V2 wk programme cell: {"fill":"a:0.1.+","html":"<div class=\"ppl\" data-fill=\"a:0.1.+\"><span class=\"seat\" data-slot=\"a:0.1.0\" data-drag=\"1\"><span class=\"puck sm dim\" tabi","w":152,"right":74}
+FAIL V2 wk board programme row, just beside its name (DIV.ppl)
+   seen   {"armed":"a:0.1.+","lit":["bruise"]}
+   wanted {"armed":"a:0.1.+","lit":[]}
+RECORD NOT PUT DOWN: {"armed":null,"lit":["bruise"]}
+FAIL V2 wk week flying line RCP middle (SPAN.seat empty-slot)
+   seen   {"armed":"0.0.2.0.w","lit":["bruise"]}
+   wanted {"armed":"0.0.2.0.w","lit":[]}
+RECORD NOT PUT DOWN: {"armed":null,"lit":["bruise"]}
+FAIL V2 wk week flying line RCP edge by the name (SPAN.seat empty-slot)
+   seen   {"armed":"0.0.2.0.w","lit":["bruise"]}
+   wanted {"armed":"0.0.2.0.w","lit":[]}
+RECORD NOT PUT DOWN: {"armed":null,"lit":["bruise"]}
+FAIL V2 wk week flying line RCP foot (SPAN.seat empty-slot)
+   seen   {"armed":"0.0.2.0.w","lit":["bruise"]}
+   wanted {"armed":"0.0.2.0.w","lit":[]}
+PASS V2 wk the name pressed goes in the seat = ["Havoc","Dash"]
+PASS V2 wk Undo = ["Havoc",""]
+PASS V2 wk Redo = ["Havoc","Dash"]
+PASS V2 wk after a reload = ["Havoc","Dash"]
+RECORD V2 wk control, a name tapped is lit: {"armed":null,"lit":["stiff"]}
+RECORD v2 wk errors: []
+TOTAL v2 11 PASS 10 FAIL
+=== v2b
+GRANTED 2 places, port 4600
+RECORD V2b cr 3px beside Warden, box 152x15 (DIV.ppl): {"armed":null,"lit":["Warden"]}
+RECORD V2b wk 3px beside Warden, box 152x15 (DIV.ppl): {"armed":null,"lit":["Warden"]}
+RECORD V2b cr 8px beside Warden, box 152x15 (DIV.ppl): {"armed":null,"lit":["Warden"]}
+RECORD V2b wk 8px beside Warden, box 152x15 (DIV.ppl): {"armed":"a:0.1.+","lit":[]}
+RECORD V2b cr 14px beside Warden, box 152x15 (DIV.ppl): {"armed":"a:0.1.+","lit":[]}
+RECORD V2b wk 14px beside Warden, box 152x15 (DIV.ppl): {"armed":"a:0.1.+","lit":[]}
+RECORD V2b cr 20px beside Warden, box 152x15 (DIV.ppl): {"armed":"a:0.1.+","lit":[]}
+RECORD V2b wk 20px beside Warden, box 152x15 (DIV.ppl): {"armed":"a:0.1.+","lit":[]}
+RECORD V2b cr 30px beside Warden, box 152x15 (DIV.ppl): {"armed":"a:0.1.+","lit":[]}
+RECORD V2b wk 30px beside Warden, box 152x15 (DIV.ppl): {"armed":"a:0.1.+","lit":[]}
+RECORD V2b cr 50px beside Warden, box 152x15 (DIV.ppl): {"armed":"a:0.1.+","lit":[]}
+RECORD V2b wk 50px beside Warden, box 152x15 (DIV.ppl): {"armed":"a:0.1.+","lit":[]}
+PASS V2 cr board, SODB's empty people box = {"armed":"a:0.0.+","lit":[]}
+RECORD v2b cr errors: []
+PASS V2 wk board, SODB's empty people box = {"armed":"a:0.0.+","lit":[]}
+RECORD v2b wk errors: []
+TOTAL v2b 2 PASS 0 FAIL
+=== v2blive
+GRANTED 2 places, port 4601
+RECORD V2b live-cr 3px beside Warden, box 152x15 (DIV.ppl): {"armed":null,"lit":["Warden"]}
+RECORD V2b live-wk 3px beside Warden, box 152x15 (DIV.ppl): {"armed":null,"lit":["Warden"]}
+RECORD V2b live-cr 8px beside Warden, box 152x15 (DIV.ppl): {"armed":null,"lit":["Warden"]}
+RECORD V2b live-wk 8px beside Warden, box 152x15 (DIV.ppl): {"armed":"a:0.1.+","lit":[]}
+RECORD V2b live-cr 14px beside Warden, box 152x15 (DIV.ppl): {"armed":"a:0.1.+","lit":[]}
+RECORD V2b live-wk 14px beside Warden, box 152x15 (DIV.ppl): {"armed":"a:0.1.+","lit":[]}
+RECORD V2b live-cr 20px beside Warden, box 152x15 (DIV.ppl): {"armed":"a:0.1.+","lit":[]}
+RECORD V2b live-wk 20px beside Warden, box 152x15 (DIV.ppl): {"armed":"a:0.1.+","lit":[]}
+RECORD V2b live-cr 30px beside Warden, box 152x15 (DIV.ppl): {"armed":"a:0.1.+","lit":[]}
+RECORD V2b live-wk 30px beside Warden, box 152x15 (DIV.ppl): {"armed":"a:0.1.+","lit":[]}
+RECORD V2b live-cr 50px beside Warden, box 152x15 (DIV.ppl): {"armed":"a:0.1.+","lit":[]}
+RECORD V2b live-wk 50px beside Warden, box 152x15 (DIV.ppl): {"armed":"a:0.1.+","lit":[]}
+PASS V2 cr board, SODB's empty people box = {"armed":"a:0.0.+","lit":[]}
+RECORD v2b cr errors: []
+PASS V2 wk board, SODB's empty people box = {"armed":"a:0.0.+","lit":[]}
+RECORD v2b wk errors: []
+TOTAL v2b 2 PASS 0 FAIL
+=== v3dw
+GRANTED 1 places, port 4601
+PASS V3 desk week Enter "WAVE 1:0900" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week Enter "WAVE 1:0900" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week Enter "WAVE 1:0900" one Undo = ["START 08:00"]
+PASS V3 desk week Enter "W1:0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week Enter "W1:0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week Enter "W1:0900" one Undo = ["WAVE 1: 09:00"]
+PASS V3 desk week Enter "W1: 0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week Enter "W1: 0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+FAIL V3 desk week Enter "W1: 0900" one Undo
+   seen   ["WAVE 1: 09:00"]
+   wanted ["W1: 09:00"]
+PASS V3 desk week Enter "W1:09:00" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week Enter "W1:09:00" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+FAIL V3 desk week Enter "W1:09:00" one Undo
+   seen   ["WAVE 1: 09:00"]
+   wanted ["W1: 09:00"]
+PASS V3 desk week Enter "WAVE 1:09:00" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week Enter "WAVE 1:09:00" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week Enter "WAVE 1:09:00" one Undo = ["W1: 09:00"]
+PASS V3 desk week Enter "wave 12:0900H" = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 desk week Enter "wave 12:0900H" visited again = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 desk week Enter "wave 12:0900H" one Undo = ["WAVE 1: 09:00"]
+PASS V3 desk week Enter "09:00:00" = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week Enter "09:00:00" visited again = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week Enter "09:00:00" one Undo = ["wave 12: 09:00H"]
+PASS V3 desk week Enter "VL 09:00:00" = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week Enter "VL 09:00:00" visited again = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week Enter "VL 09:00:00" one Undo = ["09:00:00"]
+PASS V3 desk week Enter "WAVE 09:00:00" = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week Enter "WAVE 09:00:00" visited again = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week Enter "WAVE 09:00:00" one Undo = ["VL 09:00:00"]
+PASS V3 desk week Enter "WAVE 1:900" = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+RECORD V3 desk week Enter "WAVE 1:900" note: VL: reporting line 1 has no recognised clock. Check the time. RU: reporting line 1 has no recognised clock. Check the time.
+PASS V3 desk week Enter "WAVE 1:900" visited again = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+PASS V3 desk week Enter "WAVE 1:900" one Undo = ["WAVE 09:00:00"]
+PASS V3 desk week Enter "W1:900" = [["W1:900"],["W1:900"],[""],null,true]
+RECORD V3 desk week Enter "W1:900" note: VL: reporting line 1 has no recognised clock. Check the time. RU: reporting line 1 has no recognised clock. Check the time.
+PASS V3 desk week Enter "W1:900" visited again = [["W1:900"],["W1:900"],[""],null,true]
+PASS V3 desk week Enter "W1:900" one Undo = ["WAVE 1:900"]
+PASS V3 desk week Enter "WAVE 1:900 BRIEF 10:20" = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 desk week Enter "WAVE 1:900 BRIEF 10:20" visited again = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 desk week Enter "WAVE 1:900 BRIEF 10:20" one Undo = ["W1:900"]
+PASS V3 desk week Enter last, after a reload = [["WAVE 1:900 BRIEF 10:20"],["10:20"]]
+PASS V3 desk week Tab "WAVE 1:0900" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week Tab "WAVE 1:0900" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week Tab "WAVE 1:0900" one Undo = ["START 08:00"]
+PASS V3 desk week Tab "W1:0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week Tab "W1:0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week Tab "W1:0900" one Undo = ["WAVE 1: 09:00"]
+PASS V3 desk week Tab "W1: 0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week Tab "W1: 0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+FAIL V3 desk week Tab "W1: 0900" one Undo
+   seen   ["WAVE 1: 09:00"]
+   wanted ["W1: 09:00"]
+PASS V3 desk week Tab "W1:09:00" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week Tab "W1:09:00" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+FAIL V3 desk week Tab "W1:09:00" one Undo
+   seen   ["WAVE 1: 09:00"]
+   wanted ["W1: 09:00"]
+PASS V3 desk week Tab "WAVE 1:09:00" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week Tab "WAVE 1:09:00" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week Tab "WAVE 1:09:00" one Undo = ["W1: 09:00"]
+PASS V3 desk week Tab "wave 12:0900H" = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 desk week Tab "wave 12:0900H" visited again = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 desk week Tab "wave 12:0900H" one Undo = ["WAVE 1: 09:00"]
+PASS V3 desk week Tab "09:00:00" = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week Tab "09:00:00" visited again = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week Tab "09:00:00" one Undo = ["wave 12: 09:00H"]
+PASS V3 desk week Tab "VL 09:00:00" = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week Tab "VL 09:00:00" visited again = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week Tab "VL 09:00:00" one Undo = ["09:00:00"]
+PASS V3 desk week Tab "WAVE 09:00:00" = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week Tab "WAVE 09:00:00" visited again = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week Tab "WAVE 09:00:00" one Undo = ["VL 09:00:00"]
+PASS V3 desk week Tab "WAVE 1:900" = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+PASS V3 desk week Tab "WAVE 1:900" visited again = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+PASS V3 desk week Tab "WAVE 1:900" one Undo = ["WAVE 09:00:00"]
+PASS V3 desk week Tab "W1:900" = [["W1:900"],["W1:900"],[""],null,true]
+PASS V3 desk week Tab "W1:900" visited again = [["W1:900"],["W1:900"],[""],null,true]
+PASS V3 desk week Tab "W1:900" one Undo = ["WAVE 1:900"]
+PASS V3 desk week Tab "WAVE 1:900 BRIEF 10:20" = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 desk week Tab "WAVE 1:900 BRIEF 10:20" visited again = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 desk week Tab "WAVE 1:900 BRIEF 10:20" one Undo = ["W1:900"]
+PASS V3 desk week Tab last, after a reload = [["WAVE 1:900 BRIEF 10:20"],["10:20"]]
+PASS V3 desk week blank "WAVE 1:0900" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week blank "WAVE 1:0900" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week blank "WAVE 1:0900" one Undo = ["START 08:00"]
+PASS V3 desk week blank "W1:0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week blank "W1:0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week blank "W1:0900" one Undo = ["WAVE 1: 09:00"]
+PASS V3 desk week blank "W1: 0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week blank "W1: 0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+FAIL V3 desk week blank "W1: 0900" one Undo
+   seen   ["WAVE 1: 09:00"]
+   wanted ["W1: 09:00"]
+PASS V3 desk week blank "W1:09:00" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week blank "W1:09:00" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+FAIL V3 desk week blank "W1:09:00" one Undo
+   seen   ["WAVE 1: 09:00"]
+   wanted ["W1: 09:00"]
+PASS V3 desk week blank "WAVE 1:09:00" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week blank "WAVE 1:09:00" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week blank "WAVE 1:09:00" one Undo = ["W1: 09:00"]
+PASS V3 desk week blank "wave 12:0900H" = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 desk week blank "wave 12:0900H" visited again = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 desk week blank "wave 12:0900H" one Undo = ["WAVE 1: 09:00"]
+PASS V3 desk week blank "09:00:00" = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week blank "09:00:00" visited again = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week blank "09:00:00" one Undo = ["wave 12: 09:00H"]
+PASS V3 desk week blank "VL 09:00:00" = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week blank "VL 09:00:00" visited again = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week blank "VL 09:00:00" one Undo = ["09:00:00"]
+PASS V3 desk week blank "WAVE 09:00:00" = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week blank "WAVE 09:00:00" visited again = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week blank "WAVE 09:00:00" one Undo = ["VL 09:00:00"]
+PASS V3 desk week blank "WAVE 1:900" = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+PASS V3 desk week blank "WAVE 1:900" visited again = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+PASS V3 desk week blank "WAVE 1:900" one Undo = ["WAVE 09:00:00"]
+PASS V3 desk week blank "W1:900" = [["W1:900"],["W1:900"],[""],null,true]
+PASS V3 desk week blank "W1:900" visited again = [["W1:900"],["W1:900"],[""],null,true]
+PASS V3 desk week blank "W1:900" one Undo = ["WAVE 1:900"]
+PASS V3 desk week blank "WAVE 1:900 BRIEF 10:20" = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 desk week blank "WAVE 1:900 BRIEF 10:20" visited again = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 desk week blank "WAVE 1:900 BRIEF 10:20" one Undo = ["W1:900"]
+PASS V3 desk week blank last, after a reload = [["WAVE 1:900 BRIEF 10:20"],["10:20"]]
+BROKE v3 desk: page.evaluate: TypeError: Cannot read properties of undefined (reading 'intimes') |     at eval (eval at evaluate (:311:30), <anonymous>:4:23) |     at UtilityScript.evaluate (<anonymous>:313:16) |     at UtilityScript.<anonymous> (<anonymous>:1:44) |     at Module.read (/home/user/Raptor/raptor-port/scripts/handpass/cw1/lib.mjs:99:52) |     at look (/home/user/Raptor/raptor-port/scripts/handpass/cw1/v3.mjs:15:54) |     at /home/user/Raptor/raptor-port/scripts/handpass/cw1/v3.mjs:18:78
+RECORD v3 desk errors: []
+TOTAL v3 105 PASS 7 FAIL
+=== v3db
+GRANTED 1 places, port 4602
+PASS V3 desk board Enter "WAVE 1:0900" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board Enter "WAVE 1:0900" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board Enter "WAVE 1:0900" one Undo = ["START 08:00"]
+PASS V3 desk board Enter "W1:0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board Enter "W1:0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board Enter "W1:0900" one Undo = ["WAVE 1: 09:00"]
+PASS V3 desk board Enter "W1: 0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board Enter "W1: 0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+FAIL V3 desk board Enter "W1: 0900" one Undo
+   seen   ["WAVE 1: 09:00"]
+   wanted ["W1: 09:00"]
+PASS V3 desk board Enter "W1:09:00" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board Enter "W1:09:00" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+FAIL V3 desk board Enter "W1:09:00" one Undo
+   seen   ["WAVE 1: 09:00"]
+   wanted ["W1: 09:00"]
+PASS V3 desk board Enter "WAVE 1:09:00" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board Enter "WAVE 1:09:00" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board Enter "WAVE 1:09:00" one Undo = ["W1: 09:00"]
+PASS V3 desk board Enter "wave 12:0900H" = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 desk board Enter "wave 12:0900H" visited again = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 desk board Enter "wave 12:0900H" one Undo = ["WAVE 1: 09:00"]
+PASS V3 desk board Enter "09:00:00" = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board Enter "09:00:00" visited again = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board Enter "09:00:00" one Undo = ["wave 12: 09:00H"]
+PASS V3 desk board Enter "VL 09:00:00" = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board Enter "VL 09:00:00" visited again = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board Enter "VL 09:00:00" one Undo = ["09:00:00"]
+PASS V3 desk board Enter "WAVE 09:00:00" = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board Enter "WAVE 09:00:00" visited again = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board Enter "WAVE 09:00:00" one Undo = ["VL 09:00:00"]
+PASS V3 desk board Enter "WAVE 1:900" = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+RECORD V3 desk board Enter "WAVE 1:900" note: VL: reporting line 1 has no recognised clock. Check the time. RU: reporting line 1 has no recognised clock. Check the time.
+PASS V3 desk board Enter "WAVE 1:900" visited again = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+PASS V3 desk board Enter "WAVE 1:900" one Undo = ["WAVE 09:00:00"]
+PASS V3 desk board Enter "W1:900" = [["W1:900"],["W1:900"],[""],null,true]
+RECORD V3 desk board Enter "W1:900" note: VL: reporting line 1 has no recognised clock. Check the time. RU: reporting line 1 has no recognised clock. Check the time.
+PASS V3 desk board Enter "W1:900" visited again = [["W1:900"],["W1:900"],[""],null,true]
+PASS V3 desk board Enter "W1:900" one Undo = ["WAVE 1:900"]
+PASS V3 desk board Enter "WAVE 1:900 BRIEF 10:20" = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 desk board Enter "WAVE 1:900 BRIEF 10:20" visited again = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 desk board Enter "WAVE 1:900 BRIEF 10:20" one Undo = ["W1:900"]
+PASS V3 desk board Enter last, after a reload = [["WAVE 1:900 BRIEF 10:20"],["10:20"]]
+PASS V3 desk board Tab "WAVE 1:0900" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board Tab "WAVE 1:0900" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board Tab "WAVE 1:0900" one Undo = ["START 08:00"]
+PASS V3 desk board Tab "W1:0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board Tab "W1:0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board Tab "W1:0900" one Undo = ["WAVE 1: 09:00"]
+PASS V3 desk board Tab "W1: 0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board Tab "W1: 0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+FAIL V3 desk board Tab "W1: 0900" one Undo
+   seen   ["WAVE 1: 09:00"]
+   wanted ["W1: 09:00"]
+PASS V3 desk board Tab "W1:09:00" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board Tab "W1:09:00" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+FAIL V3 desk board Tab "W1:09:00" one Undo
+   seen   ["WAVE 1: 09:00"]
+   wanted ["W1: 09:00"]
+PASS V3 desk board Tab "WAVE 1:09:00" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board Tab "WAVE 1:09:00" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board Tab "WAVE 1:09:00" one Undo = ["W1: 09:00"]
+PASS V3 desk board Tab "wave 12:0900H" = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 desk board Tab "wave 12:0900H" visited again = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 desk board Tab "wave 12:0900H" one Undo = ["WAVE 1: 09:00"]
+PASS V3 desk board Tab "09:00:00" = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board Tab "09:00:00" visited again = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board Tab "09:00:00" one Undo = ["wave 12: 09:00H"]
+PASS V3 desk board Tab "VL 09:00:00" = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board Tab "VL 09:00:00" visited again = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board Tab "VL 09:00:00" one Undo = ["09:00:00"]
+PASS V3 desk board Tab "WAVE 09:00:00" = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board Tab "WAVE 09:00:00" visited again = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board Tab "WAVE 09:00:00" one Undo = ["VL 09:00:00"]
+PASS V3 desk board Tab "WAVE 1:900" = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+PASS V3 desk board Tab "WAVE 1:900" visited again = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+PASS V3 desk board Tab "WAVE 1:900" one Undo = ["WAVE 09:00:00"]
+PASS V3 desk board Tab "W1:900" = [["W1:900"],["W1:900"],[""],null,true]
+PASS V3 desk board Tab "W1:900" visited again = [["W1:900"],["W1:900"],[""],null,true]
+PASS V3 desk board Tab "W1:900" one Undo = ["WAVE 1:900"]
+PASS V3 desk board Tab "WAVE 1:900 BRIEF 10:20" = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 desk board Tab "WAVE 1:900 BRIEF 10:20" visited again = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 desk board Tab "WAVE 1:900 BRIEF 10:20" one Undo = ["W1:900"]
+PASS V3 desk board Tab last, after a reload = [["WAVE 1:900 BRIEF 10:20"],["10:20"]]
+PASS V3 desk board blank "WAVE 1:0900" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board blank "WAVE 1:0900" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board blank "WAVE 1:0900" one Undo = ["START 08:00"]
+PASS V3 desk board blank "W1:0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board blank "W1:0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board blank "W1:0900" one Undo = ["WAVE 1: 09:00"]
+PASS V3 desk board blank "W1: 0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board blank "W1: 0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+FAIL V3 desk board blank "W1: 0900" one Undo
+   seen   ["WAVE 1: 09:00"]
+   wanted ["W1: 09:00"]
+PASS V3 desk board blank "W1:09:00" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board blank "W1:09:00" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+FAIL V3 desk board blank "W1:09:00" one Undo
+   seen   ["WAVE 1: 09:00"]
+   wanted ["W1: 09:00"]
+PASS V3 desk board blank "WAVE 1:09:00" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board blank "WAVE 1:09:00" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board blank "WAVE 1:09:00" one Undo = ["W1: 09:00"]
+PASS V3 desk board blank "wave 12:0900H" = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 desk board blank "wave 12:0900H" visited again = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 desk board blank "wave 12:0900H" one Undo = ["WAVE 1: 09:00"]
+PASS V3 desk board blank "09:00:00" = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board blank "09:00:00" visited again = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board blank "09:00:00" one Undo = ["wave 12: 09:00H"]
+PASS V3 desk board blank "VL 09:00:00" = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board blank "VL 09:00:00" visited again = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board blank "VL 09:00:00" one Undo = ["09:00:00"]
+PASS V3 desk board blank "WAVE 09:00:00" = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board blank "WAVE 09:00:00" visited again = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board blank "WAVE 09:00:00" one Undo = ["VL 09:00:00"]
+PASS V3 desk board blank "WAVE 1:900" = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+PASS V3 desk board blank "WAVE 1:900" visited again = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+PASS V3 desk board blank "WAVE 1:900" one Undo = ["WAVE 09:00:00"]
+PASS V3 desk board blank "W1:900" = [["W1:900"],["W1:900"],[""],null,true]
+PASS V3 desk board blank "W1:900" visited again = [["W1:900"],["W1:900"],[""],null,true]
+PASS V3 desk board blank "W1:900" one Undo = ["WAVE 1:900"]
+PASS V3 desk board blank "WAVE 1:900 BRIEF 10:20" = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 desk board blank "WAVE 1:900 BRIEF 10:20" visited again = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 desk board blank "WAVE 1:900 BRIEF 10:20" one Undo = ["W1:900"]
+PASS V3 desk board blank last, after a reload = [["WAVE 1:900 BRIEF 10:20"],["10:20"]]
+PASS V3 desk board button "WAVE 1:0900" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board button "WAVE 1:0900" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board button "WAVE 1:0900" one Undo = ["START 08:00"]
+PASS V3 desk board button "W1:0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board button "W1:0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board button "W1:0900" one Undo = ["WAVE 1: 09:00"]
+PASS V3 desk board button "W1: 0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board button "W1: 0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+FAIL V3 desk board button "W1: 0900" one Undo
+   seen   ["WAVE 1: 09:00"]
+   wanted ["W1: 09:00"]
+PASS V3 desk board button "W1:09:00" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board button "W1:09:00" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+FAIL V3 desk board button "W1:09:00" one Undo
+   seen   ["WAVE 1: 09:00"]
+   wanted ["W1: 09:00"]
+PASS V3 desk board button "WAVE 1:09:00" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board button "WAVE 1:09:00" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk board button "WAVE 1:09:00" one Undo = ["W1: 09:00"]
+PASS V3 desk board button "wave 12:0900H" = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 desk board button "wave 12:0900H" visited again = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 desk board button "wave 12:0900H" one Undo = ["WAVE 1: 09:00"]
+PASS V3 desk board button "09:00:00" = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board button "09:00:00" visited again = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board button "09:00:00" one Undo = ["wave 12: 09:00H"]
+PASS V3 desk board button "VL 09:00:00" = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board button "VL 09:00:00" visited again = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board button "VL 09:00:00" one Undo = ["09:00:00"]
+PASS V3 desk board button "WAVE 09:00:00" = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board button "WAVE 09:00:00" visited again = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk board button "WAVE 09:00:00" one Undo = ["VL 09:00:00"]
+PASS V3 desk board button "WAVE 1:900" = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+PASS V3 desk board button "WAVE 1:900" visited again = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+PASS V3 desk board button "WAVE 1:900" one Undo = ["WAVE 09:00:00"]
+PASS V3 desk board button "W1:900" = [["W1:900"],["W1:900"],[""],null,true]
+PASS V3 desk board button "W1:900" visited again = [["W1:900"],["W1:900"],[""],null,true]
+PASS V3 desk board button "W1:900" one Undo = ["WAVE 1:900"]
+PASS V3 desk board button "WAVE 1:900 BRIEF 10:20" = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 desk board button "WAVE 1:900 BRIEF 10:20" visited again = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 desk board button "WAVE 1:900 BRIEF 10:20" one Undo = ["W1:900"]
+PASS V3 desk board button last, after a reload = [["WAVE 1:900 BRIEF 10:20"],["10:20"]]
+RECORD V3 desk board published: [4,"Publish day","ORIG",0]
+RECORD before: {"btn":["51 changes","Unpublish"],"signed":0,"marks":[]}
+PASS V3 desk board published, typed over its saved form = [["WAVE 1: 09:00"],{"btn":["51 changes","Unpublish"],"signed":0,"marks":[]}]
+RECORD control, another time: {"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["alk w:/1"]}
+RECORD v3 desk errors: []
+TOTAL v3 141 PASS 8 FAIL
+=== v3wk
+GRANTED 1 places, port 4600
+PASS V3 wk week blank "WAVE 1:0900" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 wk week blank "WAVE 1:0900" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 wk week blank "WAVE 1:0900" one Undo = ["START 08:00"]
+PASS V3 wk week button "W1:0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 wk week button "W1:0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 wk week button "W1:0900" one Undo = ["WAVE 1: 09:00"]
+PASS V3 wk week Enter "W1: 0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 wk week Enter "W1: 0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+FAIL V3 wk week Enter "W1: 0900" one Undo
+   seen   ["WAVE 1: 09:00"]
+   wanted ["W1: 09:00"]
+PASS V3 wk week Tab "W1:09:00" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 wk week Tab "W1:09:00" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+FAIL V3 wk week Tab "W1:09:00" one Undo
+   seen   ["WAVE 1: 09:00"]
+   wanted ["W1: 09:00"]
+PASS V3 wk week blank "WAVE 1:09:00" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 wk week blank "WAVE 1:09:00" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 wk week blank "WAVE 1:09:00" one Undo = ["W1: 09:00"]
+PASS V3 wk week button "wave 12:0900H" = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 wk week button "wave 12:0900H" visited again = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 wk week button "wave 12:0900H" one Undo = ["WAVE 1: 09:00"]
+PASS V3 wk week Enter "09:00:00" = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 wk week Enter "09:00:00" visited again = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 wk week Enter "09:00:00" one Undo = ["wave 12: 09:00H"]
+PASS V3 wk week Tab "VL 09:00:00" = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 wk week Tab "VL 09:00:00" visited again = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 wk week Tab "VL 09:00:00" one Undo = ["09:00:00"]
+PASS V3 wk week blank "WAVE 09:00:00" = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 wk week blank "WAVE 09:00:00" visited again = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 wk week blank "WAVE 09:00:00" one Undo = ["VL 09:00:00"]
+PASS V3 wk week button "WAVE 1:900" = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+RECORD V3 wk week button "WAVE 1:900" note: VL: reporting line 1 has no recognised clock. Check the time. RU: reporting line 1 has no recognised clock. Check the time.
+PASS V3 wk week button "WAVE 1:900" visited again = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+PASS V3 wk week button "WAVE 1:900" one Undo = ["WAVE 09:00:00"]
+PASS V3 wk week Enter "W1:900" = [["W1:900"],["W1:900"],[""],null,true]
+RECORD V3 wk week Enter "W1:900" note: VL: reporting line 1 has no recognised clock. Check the time. RU: reporting line 1 has no recognised clock. Check the time.
+PASS V3 wk week Enter "W1:900" visited again = [["W1:900"],["W1:900"],[""],null,true]
+PASS V3 wk week Enter "W1:900" one Undo = ["WAVE 1:900"]
+PASS V3 wk week Tab "WAVE 1:900 BRIEF 10:20" = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 wk week Tab "WAVE 1:900 BRIEF 10:20" visited again = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 wk week Tab "WAVE 1:900 BRIEF 10:20" one Undo = ["W1:900"]
+PASS V3 wk week Enter last, after a reload = [["WAVE 1:900 BRIEF 10:20"],["10:20"]]
+RECORD V3 wk week published: [4,"Publish day","ORIG",0]
+RECORD before: {"btn":["18 changes","Unpublish"],"signed":0,"marks":[]}
+PASS V3 wk week published, typed over its saved form = [["WAVE 1: 09:00"],{"btn":["18 changes","Unpublish"],"signed":0,"marks":[]}]
+RECORD control, another time: {"btn":["18 changes","Unpublish"],"signed":0,"marks":[]}
+PASS V3 wk board button "WAVE 1:0900" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 wk board button "WAVE 1:0900" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 wk board button "WAVE 1:0900" one Undo = ["START 08:00"]
+PASS V3 wk board Enter "W1:0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 wk board Enter "W1:0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 wk board Enter "W1:0900" one Undo = ["WAVE 1: 09:00"]
+PASS V3 wk board Tab "W1: 0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 wk board Tab "W1: 0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+FAIL V3 wk board Tab "W1: 0900" one Undo
+   seen   ["WAVE 1: 09:00"]
+   wanted ["W1: 09:00"]
+PASS V3 wk board blank "W1:09:00" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 wk board blank "W1:09:00" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+FAIL V3 wk board blank "W1:09:00" one Undo
+   seen   ["WAVE 1: 09:00"]
+   wanted ["W1: 09:00"]
+PASS V3 wk board button "WAVE 1:09:00" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 wk board button "WAVE 1:09:00" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 wk board button "WAVE 1:09:00" one Undo = ["W1: 09:00"]
+PASS V3 wk board Enter "wave 12:0900H" = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 wk board Enter "wave 12:0900H" visited again = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 wk board Enter "wave 12:0900H" one Undo = ["WAVE 1: 09:00"]
+PASS V3 wk board Tab "09:00:00" = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 wk board Tab "09:00:00" visited again = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 wk board Tab "09:00:00" one Undo = ["wave 12: 09:00H"]
+PASS V3 wk board blank "VL 09:00:00" = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 wk board blank "VL 09:00:00" visited again = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 wk board blank "VL 09:00:00" one Undo = ["09:00:00"]
+PASS V3 wk board button "WAVE 09:00:00" = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 wk board button "WAVE 09:00:00" visited again = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 wk board button "WAVE 09:00:00" one Undo = ["VL 09:00:00"]
+PASS V3 wk board Enter "WAVE 1:900" = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+RECORD V3 wk board Enter "WAVE 1:900" note: VL: reporting line 1 has no recognised clock. Check the time. RU: reporting line 1 has no recognised clock. Check the time.
+PASS V3 wk board Enter "WAVE 1:900" visited again = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+PASS V3 wk board Enter "WAVE 1:900" one Undo = ["WAVE 09:00:00"]
+PASS V3 wk board Tab "W1:900" = [["W1:900"],["W1:900"],[""],null,true]
+RECORD V3 wk board Tab "W1:900" note: VL: reporting line 1 has no recognised clock. Check the time. RU: reporting line 1 has no recognised clock. Check the time.
+PASS V3 wk board Tab "W1:900" visited again = [["W1:900"],["W1:900"],[""],null,true]
+PASS V3 wk board Tab "W1:900" one Undo = ["WAVE 1:900"]
+PASS V3 wk board blank "WAVE 1:900 BRIEF 10:20" = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 wk board blank "WAVE 1:900 BRIEF 10:20" visited again = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 wk board blank "WAVE 1:900 BRIEF 10:20" one Undo = ["W1:900"]
+PASS V3 wk board Enter last, after a reload = [["WAVE 1:900 BRIEF 10:20"],["10:20"]]
+RECORD V3 wk board published: [4,"Publish day","ORIG",0]
+RECORD before: {"btn":["35 changes","Unpublish"],"signed":0,"marks":[]}
+PASS V3 wk board published, typed over its saved form = [["WAVE 1: 09:00"],{"btn":["35 changes","Unpublish"],"signed":0,"marks":[]}]
+RECORD control, another time: {"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["alk w:/1"]}
+RECORD v3 wk errors: []
+TOTAL v3 72 PASS 4 FAIL
+=== v3dw2
+GRANTED 1 places, port 4600
+PASS V3 desk week button "WAVE 1:0900" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week button "WAVE 1:0900" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week button "WAVE 1:0900" one Undo = ["START 08:00"]
+PASS V3 desk week button "W1:0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week button "W1:0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week button "W1:0900" one Undo = ["WAVE 1: 09:00"]
+PASS V3 desk week button "W1: 0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week button "W1: 0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week button "W1:09:00" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week button "W1:09:00" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week button "WAVE 1:09:00" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week button "WAVE 1:09:00" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 desk week button "WAVE 1:09:00" one Undo = ["W1: 09:00"]
+PASS V3 desk week button "wave 12:0900H" = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 desk week button "wave 12:0900H" visited again = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 desk week button "wave 12:0900H" one Undo = ["WAVE 1: 09:00"]
+PASS V3 desk week button "09:00:00" = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week button "09:00:00" visited again = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week button "09:00:00" one Undo = ["wave 12: 09:00H"]
+PASS V3 desk week button "VL 09:00:00" = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week button "VL 09:00:00" visited again = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week button "VL 09:00:00" one Undo = ["09:00:00"]
+PASS V3 desk week button "WAVE 09:00:00" = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week button "WAVE 09:00:00" visited again = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 desk week button "WAVE 09:00:00" one Undo = ["VL 09:00:00"]
+PASS V3 desk week button "WAVE 1:900" = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+PASS V3 desk week button "WAVE 1:900" visited again = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+PASS V3 desk week button "WAVE 1:900" one Undo = ["WAVE 09:00:00"]
+PASS V3 desk week button "W1:900" = [["W1:900"],["W1:900"],[""],null,true]
+PASS V3 desk week button "W1:900" visited again = [["W1:900"],["W1:900"],[""],null,true]
+PASS V3 desk week button "W1:900" one Undo = ["WAVE 1:900"]
+PASS V3 desk week button "WAVE 1:900 BRIEF 10:20" = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 desk week button "WAVE 1:900 BRIEF 10:20" visited again = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 desk week button "WAVE 1:900 BRIEF 10:20" one Undo = ["W1:900"]
+PASS V3 desk week button last, after a reload = [["WAVE 1:900 BRIEF 10:20"],["10:20"]]
+RECORD V3 desk week published: [4,"Publish day","ORIG",0]
+RECORD before: {"btn":["18 changes","Unpublish"],"signed":0,"marks":[]}
+RECORD straight after Tab: ["ff:0.0.0.cs",{"btn":["18 changes","Unpublish"],"signed":0,"marks":[]}]
+PASS V3 desk week published, typed over its saved form = [["WAVE 1: 09:00"],{"btn":["18 changes","Unpublish"],"signed":0,"marks":[]}]
+RECORD control, another time, straight after Tab: ["ff:0.0.0.cs",{"btn":["18 changes","Unpublish"],"signed":0,"marks":[]}]
+RECORD control, another time, box left: {"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}
+RECORD v3 desk errors: []
+TOTAL v3 36 PASS 0 FAIL
+=== v3pub
+GRANTED 3 places, port 4601
+RECORD V3 cr week published: [4,"Publish day","ORIG",0]
+RECORD before: {"btn":["7 changes","Unpublish"],"signed":0,"marks":[]}
+RECORD V3 desk week published: [4,"Publish day","ORIG",0]
+RECORD before: {"btn":["7 changes","Unpublish"],"signed":0,"marks":[]}
+RECORD V3 wk week published: [4,"Publish day","ORIG",0]
+RECORD before: {"btn":["7 changes","Unpublish"],"signed":0,"marks":[]}
+RECORD straight after Tab: ["ff:0.0.0.cs",{"btn":["7 changes","Unpublish"],"signed":0,"marks":[]}]
+RECORD straight after Tab: ["ff:0.0.0.cs",{"btn":["7 changes","Unpublish"],"signed":0,"marks":[]}]
+RECORD straight after Tab: ["ff:0.0.0.cs",{"btn":["7 changes","Unpublish"],"signed":0,"marks":[]}]
+PASS V3 cr week published, typed over its saved form = [["WAVE 1: 09:00"],{"btn":["7 changes","Unpublish"],"signed":0,"marks":[]}]
+PASS V3 wk week published, typed over its saved form = [["WAVE 1: 09:00"],{"btn":["7 changes","Unpublish"],"signed":0,"marks":[]}]
+PASS V3 desk week published, typed over its saved form = [["WAVE 1: 09:00"],{"btn":["7 changes","Unpublish"],"signed":0,"marks":[]}]
+RECORD control, another time, straight after Tab: ["ff:0.0.0.cs",{"btn":["7 changes","Unpublish"],"signed":0,"marks":[]}]
+RECORD control, another time, straight after Tab: ["ff:0.0.0.cs",{"btn":["7 changes","Unpublish"],"signed":0,"marks":[]}]
+RECORD control, another time, box left: {"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}
+RECORD control, another time, straight after Tab: ["ff:0.0.0.cs",{"btn":["7 changes","Unpublish"],"signed":0,"marks":[]}]
+RECORD control, another time, box left: {"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}
+RECORD control, another time, box left: {"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}
+RECORD V3 cr board published: [4,"Publish day","ORIG",0]
+RECORD before: {"btn":["13 changes","Unpublish"],"signed":0,"marks":[]}
+RECORD V3 wk board published: [4,"Publish day","ORIG",0]
+RECORD before: {"btn":["13 changes","Unpublish"],"signed":0,"marks":[]}
+RECORD straight after Tab: ["ff:0.0.0.cs",{"btn":["13 changes","Unpublish"],"signed":0,"marks":[]}]
+RECORD V3 desk board published: [4,"Publish day","ORIG",0]
+RECORD before: {"btn":["13 changes","Unpublish"],"signed":0,"marks":[]}
+RECORD straight after Tab: ["ff:0.0.0.cs",{"btn":["13 changes","Unpublish"],"signed":0,"marks":[]}]
+PASS V3 cr board published, typed over its saved form = [["WAVE 1: 09:00"],{"btn":["13 changes","Unpublish"],"signed":0,"marks":[]}]
+PASS V3 wk board published, typed over its saved form = [["WAVE 1: 09:00"],{"btn":["13 changes","Unpublish"],"signed":0,"marks":[]}]
+RECORD straight after Tab: ["ff:0.0.0.cs",{"btn":["13 changes","Unpublish"],"signed":0,"marks":[]}]
+RECORD control, another time, straight after Tab: ["ff:0.0.0.cs",{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["alk w:/1"]}]
+PASS V3 desk board published, typed over its saved form = [["WAVE 1: 09:00"],{"btn":["13 changes","Unpublish"],"signed":0,"marks":[]}]
+RECORD control, another time, straight after Tab: ["ff:0.0.0.cs",{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["alk w:/1"]}]
+RECORD control, another time, box left: {"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}
+RECORD control, another time, box left: {"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}
+RECORD control, another time, straight after Tab: ["ff:0.0.0.cs",{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["alk w:/1"]}]
+RECORD v3 cr errors: []
+RECORD v3 wk errors: []
+RECORD control, another time, box left: {"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}
+RECORD v3 desk errors: []
+TOTAL v3 6 PASS 0 FAIL
+=== v3cr
+GRANTED 1 places, port 4600
+PASS V3 cr week Enter "WAVE 1:0900" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr week Enter "WAVE 1:0900" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr week Enter "WAVE 1:0900" one Undo = ["START 08:00"]
+PASS V3 cr week Tab "W1:0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr week Tab "W1:0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr week Tab "W1:0900" one Undo = ["WAVE 1: 09:00"]
+PASS V3 cr week blank "W1: 0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr week blank "W1: 0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr week button "W1:09:00" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr week button "W1:09:00" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr week Enter "WAVE 1:09:00" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr week Enter "WAVE 1:09:00" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr week Enter "WAVE 1:09:00" one Undo = ["W1: 09:00"]
+PASS V3 cr week Tab "wave 12:0900H" = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 cr week Tab "wave 12:0900H" visited again = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 cr week Tab "wave 12:0900H" one Undo = ["WAVE 1: 09:00"]
+PASS V3 cr week blank "09:00:00" = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 cr week blank "09:00:00" visited again = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 cr week blank "09:00:00" one Undo = ["wave 12: 09:00H"]
+PASS V3 cr week button "VL 09:00:00" = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 cr week button "VL 09:00:00" visited again = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 cr week button "VL 09:00:00" one Undo = ["09:00:00"]
+PASS V3 cr week Enter "WAVE 09:00:00" = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 cr week Enter "WAVE 09:00:00" visited again = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 cr week Enter "WAVE 09:00:00" one Undo = ["VL 09:00:00"]
+PASS V3 cr week Tab "WAVE 1:900" = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+RECORD V3 cr week Tab "WAVE 1:900" note: VL: reporting line 1 has no recognised clock. Check the time. RU: reporting line 1 has no recognised clock. Check the time.
+PASS V3 cr week Tab "WAVE 1:900" visited again = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+PASS V3 cr week Tab "WAVE 1:900" one Undo = ["WAVE 09:00:00"]
+PASS V3 cr week blank "W1:900" = [["W1:900"],["W1:900"],[""],null,true]
+RECORD V3 cr week blank "W1:900" note: VL: reporting line 1 has no recognised clock. Check the time. RU: reporting line 1 has no recognised clock. Check the time.
+PASS V3 cr week blank "W1:900" visited again = [["W1:900"],["W1:900"],[""],null,true]
+PASS V3 cr week blank "W1:900" one Undo = ["WAVE 1:900"]
+PASS V3 cr week button "WAVE 1:900 BRIEF 10:20" = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 cr week button "WAVE 1:900 BRIEF 10:20" visited again = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 cr week button "WAVE 1:900 BRIEF 10:20" one Undo = ["W1:900"]
+PASS V3 cr week Enter last, after a reload = [["WAVE 1:900 BRIEF 10:20"],["10:20"]]
+RECORD V3 cr week published: [4,"Publish day","ORIG",0]
+RECORD before: {"btn":["18 changes","Unpublish"],"signed":0,"marks":[]}
+RECORD straight after Tab: ["ff:0.0.0.cs",{"btn":["18 changes","Unpublish"],"signed":0,"marks":[]}]
+PASS V3 cr week published, typed over its saved form = [["WAVE 1: 09:00"],{"btn":["18 changes","Unpublish"],"signed":0,"marks":[]}]
+RECORD control, another time, straight after Tab: ["ff:0.0.0.cs",{"btn":["18 changes","Unpublish"],"signed":0,"marks":[]}]
+RECORD control, another time, box left: {"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}
+PASS V3 cr board Tab "WAVE 1:0900" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr board Tab "WAVE 1:0900" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr board Tab "WAVE 1:0900" one Undo = ["START 08:00"]
+PASS V3 cr board blank "W1:0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr board blank "W1:0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr board blank "W1:0900" one Undo = ["WAVE 1: 09:00"]
+PASS V3 cr board button "W1: 0900" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr board button "W1: 0900" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr board Enter "W1:09:00" = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr board Enter "W1:09:00" visited again = [["W1: 09:00"],["W1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr board Tab "WAVE 1:09:00" = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr board Tab "WAVE 1:09:00" visited again = [["WAVE 1: 09:00"],["WAVE 1: 09:00"],["09:00"],"09:00",false]
+PASS V3 cr board Tab "WAVE 1:09:00" one Undo = ["W1: 09:00"]
+PASS V3 cr board blank "wave 12:0900H" = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 cr board blank "wave 12:0900H" visited again = [["wave 12: 09:00H"],["wave 12: 09:00H"],["09:00H"],"09:00",false]
+PASS V3 cr board blank "wave 12:0900H" one Undo = ["WAVE 1: 09:00"]
+PASS V3 cr board button "09:00:00" = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 cr board button "09:00:00" visited again = [["09:00:00"],["09:00:00"],["09:00"],"09:00",false]
+PASS V3 cr board button "09:00:00" one Undo = ["wave 12: 09:00H"]
+PASS V3 cr board Enter "VL 09:00:00" = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 cr board Enter "VL 09:00:00" visited again = [["VL 09:00:00"],["VL 09:00:00"],["09:00"],"09:00",false]
+PASS V3 cr board Enter "VL 09:00:00" one Undo = ["09:00:00"]
+PASS V3 cr board Tab "WAVE 09:00:00" = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 cr board Tab "WAVE 09:00:00" visited again = [["WAVE 09:00:00"],["WAVE 09:00:00"],["09:00"],"09:00",false]
+PASS V3 cr board Tab "WAVE 09:00:00" one Undo = ["VL 09:00:00"]
+PASS V3 cr board blank "WAVE 1:900" = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+RECORD V3 cr board blank "WAVE 1:900" note: VL: reporting line 1 has no recognised clock. Check the time. RU: reporting line 1 has no recognised clock. Check the time.
+PASS V3 cr board blank "WAVE 1:900" visited again = [["WAVE 1:900"],["WAVE 1:900"],[""],null,true]
+PASS V3 cr board blank "WAVE 1:900" one Undo = ["WAVE 09:00:00"]
+PASS V3 cr board button "W1:900" = [["W1:900"],["W1:900"],[""],null,true]
+RECORD V3 cr board button "W1:900" note: VL: reporting line 1 has no recognised clock. Check the time. RU: reporting line 1 has no recognised clock. Check the time.
+PASS V3 cr board button "W1:900" visited again = [["W1:900"],["W1:900"],[""],null,true]
+PASS V3 cr board button "W1:900" one Undo = ["WAVE 1:900"]
+PASS V3 cr board Enter "WAVE 1:900 BRIEF 10:20" = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 cr board Enter "WAVE 1:900 BRIEF 10:20" visited again = [["WAVE 1:900 BRIEF 10:20"],["WAVE 1:900 BRIEF 10:20"],["10:20"],"10:20",false]
+PASS V3 cr board Enter "WAVE 1:900 BRIEF 10:20" one Undo = ["W1:900"]
+PASS V3 cr board Enter last, after a reload = [["WAVE 1:900 BRIEF 10:20"],["10:20"]]
+RECORD V3 cr board published: [4,"Publish day","ORIG",0]
+RECORD before: {"btn":["35 changes","Unpublish"],"signed":0,"marks":[]}
+RECORD straight after Tab: ["ff:0.0.0.cs",{"btn":["35 changes","Unpublish"],"signed":0,"marks":[]}]
+PASS V3 cr board published, typed over its saved form = [["WAVE 1: 09:00"],{"btn":["35 changes","Unpublish"],"signed":0,"marks":[]}]
+RECORD control, another time, straight after Tab: ["ff:0.0.0.cs",{"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["alk w:/1"]}]
+RECORD control, another time, box left: {"btn":["1 pending","Publish AL1","Unpublish"],"signed":0,"marks":["0|0|0:/1","alk w:/1"]}
+RECORD v3 cr errors: []
+TOTAL v3 72 PASS 0 FAIL
+=== v4d
+GRANTED 1 places, port 4601
+PASS V4 desk week RU 10 under VL = {"stored":["VL IN TIME 09:00","RU IN TIME 10"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 desk week RU 10 under VL the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+RECORD V4 desk week RU 10 under VL words on the page outside the box: []
+PASS V4 desk week RU 10 under VL put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 desk week RU 10 under VL Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 desk week RU 10 under VL Redo = ""
+RECORD V4 desk week RU 10 under VL caret after + In-time: it:0|0|1
+PASS V4 desk week RU 10 in a line of its own = {"stored":["VL IN TIME 09:00","RU IN TIME 10"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 desk week after a reload = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 desk week RU 10 above VL = {"stored":["RU IN TIME 10","VL IN TIME 09:00"],"bold":["","09:00"],"at":["09:00",null],"note":"RU: reporting line 1 has no recognised clock. Check the time.","same":true}
+PASS V4 desk week RU 10 above VL the warnings say the same = ["RU: reporting line 1 has no recognised clock. Check the time."]
+PASS V4 desk week RU 10 above VL put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 desk week RU 10 above VL Undo brings the note back = "RU: reporting line 1 has no recognised clock. Check the time."
+PASS V4 desk week RU 10 above VL Redo = ""
+RECORD V4 desk week RU IN TIME over 10: {"stored":["VL IN TIME 09:00","RU IN TIME 10"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 desk week RU IN TIME over 10 note and in-time = ["RU: reporting line 2 has no recognised clock. Check the time.",["09:00",null]]
+PASS V4 desk week RU IN TIME over 10 the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 desk week RU IN TIME over 10 put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 desk week RU IN TIME over 10 Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 desk week RU IN TIME over 10 Redo = ""
+PASS V4 desk week RU 10H = {"stored":["VL IN TIME 09:00","RU IN TIME 10H"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 desk week RU 10H the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 desk week RU 10H put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 desk week RU 10H Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 desk week RU 10H Redo = ""
+PASS V4 desk week RU 9 = {"stored":["VL IN TIME 09:00","RU IN TIME 9"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 desk week RU 9 the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 desk week RU 9 put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 desk week RU 9 Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 desk week RU 9 Redo = ""
+PASS V4 desk week RU 10 alone = {"stored":["RU IN TIME 10"],"bold":[""],"at":[null,null],"note":"RU: reporting line 1 has no recognised clock. Check the time.","same":true}
+PASS V4 desk week RU 10 alone the warnings say the same = ["RU: reporting line 1 has no recognised clock. Check the time."]
+PASS V4 desk week RU 10 alone put right = {"during":"","note":"","at":[null,"10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":1,"warn":[]}
+PASS V4 desk week RU 10 alone Undo brings the note back = "RU: reporting line 1 has no recognised clock. Check the time."
+PASS V4 desk week RU 10 alone Redo = ""
+PASS V4 desk week 2 SHIPS alone = {"stored":["VL IN TIME 2 SHIPS"],"bold":[""],"at":[null,null],"note":"","same":true}
+PASS V4 desk week 2 SHIPS alone the warnings say the same = []
+RECORD V4 desk week 2 SHIPS under a timed line: {"stored":["RU IN TIME 10:00 VL IN TIME 2 SHIPS"],"bold":["10:00"],"at":["10:00","10:00"],"note":"","same":true}
+PASS V4 desk week 2 SHIPS under a timed line note and in-time = ["",null]
+PASS V4 desk week 2 SHIPS under a timed line the warnings say the same = []
+PASS V4 desk board RU 10 under VL = {"stored":["VL IN TIME 09:00","RU IN TIME 10"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 desk board RU 10 under VL the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+RECORD V4 desk board RU 10 under VL words on the page outside the box: ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 desk board RU 10 under VL put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 desk board RU 10 under VL Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 desk board RU 10 under VL Redo = ""
+RECORD V4 desk board RU 10 under VL caret after + In-time: it:0|0|1
+PASS V4 desk board RU 10 in a line of its own = {"stored":["VL IN TIME 09:00","RU IN TIME 10"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 desk board after a reload = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 desk board RU 10 above VL = {"stored":["RU IN TIME 10","VL IN TIME 09:00"],"bold":["","09:00"],"at":["09:00",null],"note":"RU: reporting line 1 has no recognised clock. Check the time.","same":true}
+PASS V4 desk board RU 10 above VL the warnings say the same = ["RU: reporting line 1 has no recognised clock. Check the time."]
+PASS V4 desk board RU 10 above VL put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 desk board RU 10 above VL Undo brings the note back = "RU: reporting line 1 has no recognised clock. Check the time."
+PASS V4 desk board RU 10 above VL Redo = ""
+RECORD V4 desk board RU IN TIME over 10: {"stored":["VL IN TIME 09:00","RU IN TIME 10"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 desk board RU IN TIME over 10 note and in-time = ["RU: reporting line 2 has no recognised clock. Check the time.",["09:00",null]]
+PASS V4 desk board RU IN TIME over 10 the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 desk board RU IN TIME over 10 put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 desk board RU IN TIME over 10 Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 desk board RU IN TIME over 10 Redo = ""
+PASS V4 desk board RU 10H = {"stored":["VL IN TIME 09:00","RU IN TIME 10H"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 desk board RU 10H the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 desk board RU 10H put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 desk board RU 10H Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 desk board RU 10H Redo = ""
+PASS V4 desk board RU 9 = {"stored":["VL IN TIME 09:00","RU IN TIME 9"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 desk board RU 9 the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 desk board RU 9 put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 desk board RU 9 Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 desk board RU 9 Redo = ""
+PASS V4 desk board RU 10 alone = {"stored":["RU IN TIME 10"],"bold":[""],"at":[null,null],"note":"RU: reporting line 1 has no recognised clock. Check the time.","same":true}
+PASS V4 desk board RU 10 alone the warnings say the same = ["RU: reporting line 1 has no recognised clock. Check the time."]
+PASS V4 desk board RU 10 alone put right = {"during":"","note":"","at":[null,"10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":1,"warn":[]}
+PASS V4 desk board RU 10 alone Undo brings the note back = "RU: reporting line 1 has no recognised clock. Check the time."
+PASS V4 desk board RU 10 alone Redo = ""
+PASS V4 desk board 2 SHIPS alone = {"stored":["VL IN TIME 2 SHIPS"],"bold":[""],"at":[null,null],"note":"","same":true}
+PASS V4 desk board 2 SHIPS alone the warnings say the same = []
+RECORD V4 desk board 2 SHIPS under a timed line: {"stored":["RU IN TIME 10:00 VL IN TIME 2 SHIPS"],"bold":["10:00"],"at":["10:00","10:00"],"note":"","same":true}
+PASS V4 desk board 2 SHIPS under a timed line note and in-time = ["",null]
+PASS V4 desk board 2 SHIPS under a timed line the warnings say the same = []
+RECORD v4 desk errors: []
+TOTAL v4 72 PASS 0 FAIL
+=== v4wk
+GRANTED 1 places, port 4602
+PASS V4 wk week RU 10 under VL = {"stored":["VL IN TIME 09:00","RU IN TIME 10"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 wk week RU 10 under VL the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+RECORD V4 wk week RU 10 under VL words on the page outside the box: []
+PASS V4 wk week RU 10 under VL put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 wk week RU 10 under VL Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 wk week RU 10 under VL Redo = ""
+RECORD V4 wk week RU 10 under VL caret after + In-time: it:0|0|1
+PASS V4 wk week RU 10 in a line of its own = {"stored":["VL IN TIME 09:00","RU IN TIME 10"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 wk week after a reload = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 wk week RU 10 above VL = {"stored":["RU IN TIME 10","VL IN TIME 09:00"],"bold":["","09:00"],"at":["09:00",null],"note":"RU: reporting line 1 has no recognised clock. Check the time.","same":true}
+PASS V4 wk week RU 10 above VL the warnings say the same = ["RU: reporting line 1 has no recognised clock. Check the time."]
+PASS V4 wk week RU 10 above VL put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 wk week RU 10 above VL Undo brings the note back = "RU: reporting line 1 has no recognised clock. Check the time."
+PASS V4 wk week RU 10 above VL Redo = ""
+RECORD V4 wk week RU IN TIME over 10: {"stored":["VL IN TIME 09:00","RU IN TIME 10"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 wk week RU IN TIME over 10 note and in-time = ["RU: reporting line 2 has no recognised clock. Check the time.",["09:00",null]]
+PASS V4 wk week RU IN TIME over 10 the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 wk week RU IN TIME over 10 put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 wk week RU IN TIME over 10 Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 wk week RU IN TIME over 10 Redo = ""
+PASS V4 wk week RU 10H = {"stored":["VL IN TIME 09:00","RU IN TIME 10H"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 wk week RU 10H the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 wk week RU 10H put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 wk week RU 10H Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 wk week RU 10H Redo = ""
+PASS V4 wk week RU 9 = {"stored":["VL IN TIME 09:00","RU IN TIME 9"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 wk week RU 9 the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 wk week RU 9 put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 wk week RU 9 Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 wk week RU 9 Redo = ""
+PASS V4 wk week RU 10 alone = {"stored":["RU IN TIME 10"],"bold":[""],"at":[null,null],"note":"RU: reporting line 1 has no recognised clock. Check the time.","same":true}
+PASS V4 wk week RU 10 alone the warnings say the same = ["RU: reporting line 1 has no recognised clock. Check the time."]
+PASS V4 wk week RU 10 alone put right = {"during":"","note":"","at":[null,"10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":1,"warn":[]}
+PASS V4 wk week RU 10 alone Undo brings the note back = "RU: reporting line 1 has no recognised clock. Check the time."
+PASS V4 wk week RU 10 alone Redo = ""
+PASS V4 wk week 2 SHIPS alone = {"stored":["VL IN TIME 2 SHIPS"],"bold":[""],"at":[null,null],"note":"","same":true}
+PASS V4 wk week 2 SHIPS alone the warnings say the same = []
+RECORD V4 wk week 2 SHIPS under a timed line: {"stored":["RU IN TIME 10:00 VL IN TIME 2 SHIPS"],"bold":["10:00"],"at":["10:00","10:00"],"note":"","same":true}
+PASS V4 wk week 2 SHIPS under a timed line note and in-time = ["",null]
+PASS V4 wk week 2 SHIPS under a timed line the warnings say the same = []
+PASS V4 wk board RU 10 under VL = {"stored":["VL IN TIME 09:00","RU IN TIME 10"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 wk board RU 10 under VL the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+RECORD V4 wk board RU 10 under VL words on the page outside the box: ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 wk board RU 10 under VL put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 wk board RU 10 under VL Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 wk board RU 10 under VL Redo = ""
+RECORD V4 wk board RU 10 under VL caret after + In-time: it:0|0|1
+PASS V4 wk board RU 10 in a line of its own = {"stored":["VL IN TIME 09:00","RU IN TIME 10"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 wk board after a reload = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 wk board RU 10 above VL = {"stored":["RU IN TIME 10","VL IN TIME 09:00"],"bold":["","09:00"],"at":["09:00",null],"note":"RU: reporting line 1 has no recognised clock. Check the time.","same":true}
+PASS V4 wk board RU 10 above VL the warnings say the same = ["RU: reporting line 1 has no recognised clock. Check the time."]
+PASS V4 wk board RU 10 above VL put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 wk board RU 10 above VL Undo brings the note back = "RU: reporting line 1 has no recognised clock. Check the time."
+PASS V4 wk board RU 10 above VL Redo = ""
+RECORD V4 wk board RU IN TIME over 10: {"stored":["VL IN TIME 09:00","RU IN TIME 10"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 wk board RU IN TIME over 10 note and in-time = ["RU: reporting line 2 has no recognised clock. Check the time.",["09:00",null]]
+PASS V4 wk board RU IN TIME over 10 the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 wk board RU IN TIME over 10 put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 wk board RU IN TIME over 10 Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 wk board RU IN TIME over 10 Redo = ""
+PASS V4 wk board RU 10H = {"stored":["VL IN TIME 09:00","RU IN TIME 10H"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 wk board RU 10H the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 wk board RU 10H put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 wk board RU 10H Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 wk board RU 10H Redo = ""
+PASS V4 wk board RU 9 = {"stored":["VL IN TIME 09:00","RU IN TIME 9"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 wk board RU 9 the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 wk board RU 9 put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 wk board RU 9 Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 wk board RU 9 Redo = ""
+PASS V4 wk board RU 10 alone = {"stored":["RU IN TIME 10"],"bold":[""],"at":[null,null],"note":"RU: reporting line 1 has no recognised clock. Check the time.","same":true}
+PASS V4 wk board RU 10 alone the warnings say the same = ["RU: reporting line 1 has no recognised clock. Check the time."]
+PASS V4 wk board RU 10 alone put right = {"during":"","note":"","at":[null,"10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":1,"warn":[]}
+PASS V4 wk board RU 10 alone Undo brings the note back = "RU: reporting line 1 has no recognised clock. Check the time."
+PASS V4 wk board RU 10 alone Redo = ""
+PASS V4 wk board 2 SHIPS alone = {"stored":["VL IN TIME 2 SHIPS"],"bold":[""],"at":[null,null],"note":"","same":true}
+PASS V4 wk board 2 SHIPS alone the warnings say the same = []
+RECORD V4 wk board 2 SHIPS under a timed line: {"stored":["RU IN TIME 10:00 VL IN TIME 2 SHIPS"],"bold":["10:00"],"at":["10:00","10:00"],"note":"","same":true}
+PASS V4 wk board 2 SHIPS under a timed line note and in-time = ["",null]
+PASS V4 wk board 2 SHIPS under a timed line the warnings say the same = []
+RECORD v4 wk errors: []
+TOTAL v4 72 PASS 0 FAIL
+=== v4cr
+GRANTED 1 places, port 4600
+PASS V4 cr week RU 10 under VL = {"stored":["VL IN TIME 09:00","RU IN TIME 10"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 cr week RU 10 under VL the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+RECORD V4 cr week RU 10 under VL words on the page outside the box: []
+PASS V4 cr week RU 10 under VL put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 cr week RU 10 under VL Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 cr week RU 10 under VL Redo = ""
+RECORD V4 cr week RU 10 under VL caret after + In-time: it:0|0|1
+PASS V4 cr week RU 10 in a line of its own = {"stored":["VL IN TIME 09:00","RU IN TIME 10"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 cr week after a reload = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 cr week RU 10 above VL = {"stored":["RU IN TIME 10","VL IN TIME 09:00"],"bold":["","09:00"],"at":["09:00",null],"note":"RU: reporting line 1 has no recognised clock. Check the time.","same":true}
+PASS V4 cr week RU 10 above VL the warnings say the same = ["RU: reporting line 1 has no recognised clock. Check the time."]
+PASS V4 cr week RU 10 above VL put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 cr week RU 10 above VL Undo brings the note back = "RU: reporting line 1 has no recognised clock. Check the time."
+PASS V4 cr week RU 10 above VL Redo = ""
+RECORD V4 cr week RU IN TIME over 10: {"stored":["VL IN TIME 09:00","RU IN TIME 10"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 cr week RU IN TIME over 10 note and in-time = ["RU: reporting line 2 has no recognised clock. Check the time.",["09:00",null]]
+PASS V4 cr week RU IN TIME over 10 the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 cr week RU IN TIME over 10 put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 cr week RU IN TIME over 10 Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 cr week RU IN TIME over 10 Redo = ""
+PASS V4 cr week RU 10H = {"stored":["VL IN TIME 09:00","RU IN TIME 10H"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 cr week RU 10H the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 cr week RU 10H put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 cr week RU 10H Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 cr week RU 10H Redo = ""
+PASS V4 cr week RU 9 = {"stored":["VL IN TIME 09:00","RU IN TIME 9"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 cr week RU 9 the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 cr week RU 9 put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 cr week RU 9 Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 cr week RU 9 Redo = ""
+PASS V4 cr week RU 10 alone = {"stored":["RU IN TIME 10"],"bold":[""],"at":[null,null],"note":"RU: reporting line 1 has no recognised clock. Check the time.","same":true}
+PASS V4 cr week RU 10 alone the warnings say the same = ["RU: reporting line 1 has no recognised clock. Check the time."]
+PASS V4 cr week RU 10 alone put right = {"during":"","note":"","at":[null,"10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":1,"warn":[]}
+PASS V4 cr week RU 10 alone Undo brings the note back = "RU: reporting line 1 has no recognised clock. Check the time."
+PASS V4 cr week RU 10 alone Redo = ""
+PASS V4 cr week 2 SHIPS alone = {"stored":["VL IN TIME 2 SHIPS"],"bold":[""],"at":[null,null],"note":"","same":true}
+PASS V4 cr week 2 SHIPS alone the warnings say the same = []
+RECORD V4 cr week 2 SHIPS under a timed line: {"stored":["RU IN TIME 10:00 VL IN TIME 2 SHIPS"],"bold":["10:00"],"at":["10:00","10:00"],"note":"","same":true}
+PASS V4 cr week 2 SHIPS under a timed line note and in-time = ["",null]
+PASS V4 cr week 2 SHIPS under a timed line the warnings say the same = []
+PASS V4 cr board RU 10 under VL = {"stored":["VL IN TIME 09:00","RU IN TIME 10"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 cr board RU 10 under VL the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+RECORD V4 cr board RU 10 under VL words on the page outside the box: ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 cr board RU 10 under VL put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 cr board RU 10 under VL Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 cr board RU 10 under VL Redo = ""
+RECORD V4 cr board RU 10 under VL caret after + In-time: it:0|0|1
+PASS V4 cr board RU 10 in a line of its own = {"stored":["VL IN TIME 09:00","RU IN TIME 10"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 cr board after a reload = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 cr board RU 10 above VL = {"stored":["RU IN TIME 10","VL IN TIME 09:00"],"bold":["","09:00"],"at":["09:00",null],"note":"RU: reporting line 1 has no recognised clock. Check the time.","same":true}
+PASS V4 cr board RU 10 above VL the warnings say the same = ["RU: reporting line 1 has no recognised clock. Check the time."]
+PASS V4 cr board RU 10 above VL put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 cr board RU 10 above VL Undo brings the note back = "RU: reporting line 1 has no recognised clock. Check the time."
+PASS V4 cr board RU 10 above VL Redo = ""
+RECORD V4 cr board RU IN TIME over 10: {"stored":["VL IN TIME 09:00","RU IN TIME 10"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 cr board RU IN TIME over 10 note and in-time = ["RU: reporting line 2 has no recognised clock. Check the time.",["09:00",null]]
+PASS V4 cr board RU IN TIME over 10 the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 cr board RU IN TIME over 10 put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 cr board RU IN TIME over 10 Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 cr board RU IN TIME over 10 Redo = ""
+PASS V4 cr board RU 10H = {"stored":["VL IN TIME 09:00","RU IN TIME 10H"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 cr board RU 10H the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 cr board RU 10H put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 cr board RU 10H Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 cr board RU 10H Redo = ""
+PASS V4 cr board RU 9 = {"stored":["VL IN TIME 09:00","RU IN TIME 9"],"bold":["09:00",""],"at":["09:00",null],"note":"RU: reporting line 2 has no recognised clock. Check the time.","same":true}
+PASS V4 cr board RU 9 the warnings say the same = ["RU: reporting line 2 has no recognised clock. Check the time."]
+PASS V4 cr board RU 9 put right = {"during":"","note":"","at":["09:00","10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":2,"warn":[]}
+PASS V4 cr board RU 9 Undo brings the note back = "RU: reporting line 2 has no recognised clock. Check the time."
+PASS V4 cr board RU 9 Redo = ""
+PASS V4 cr board RU 10 alone = {"stored":["RU IN TIME 10"],"bold":[""],"at":[null,null],"note":"RU: reporting line 1 has no recognised clock. Check the time.","same":true}
+PASS V4 cr board RU 10 alone the warnings say the same = ["RU: reporting line 1 has no recognised clock. Check the time."]
+PASS V4 cr board RU 10 alone put right = {"during":"","note":"","at":[null,"10:00"],"bold":"10:00","line":"RU IN TIME 10:00","n":1,"warn":[]}
+PASS V4 cr board RU 10 alone Undo brings the note back = "RU: reporting line 1 has no recognised clock. Check the time."
+PASS V4 cr board RU 10 alone Redo = ""
+PASS V4 cr board 2 SHIPS alone = {"stored":["VL IN TIME 2 SHIPS"],"bold":[""],"at":[null,null],"note":"","same":true}
+PASS V4 cr board 2 SHIPS alone the warnings say the same = []
+RECORD V4 cr board 2 SHIPS under a timed line: {"stored":["RU IN TIME 10:00 VL IN TIME 2 SHIPS"],"bold":["10:00"],"at":["10:00","10:00"],"note":"","same":true}
+PASS V4 cr board 2 SHIPS under a timed line note and in-time = ["",null]
+PASS V4 cr board 2 SHIPS under a timed line the warnings say the same = []
+RECORD v4 cr errors: []
+TOTAL v4 72 PASS 0 FAIL
