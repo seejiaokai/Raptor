@@ -648,3 +648,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** Three fix rounds on one small list each brought in a new fault, the last one serious: closing the list from a window-level `input` listener redrew the whole app between two listeners of the same event, so words put in by a menu paste or dictation were written back to the old value. Unit tests with a synthetic event missed it (the framework's scheduled redraw never ran in between); the host's walk missed it too, because every step typed with keys. One of two blind readers found it, and the browser's own text insert proved it.
 **Suggested improvement:** In the walk's list of orders add: open by the keyboard, then use something else; and enter words with no key and no press (a browser's text insert), a tick by a bare click, a pick by value. In a design that closes something on another control's event, state what it redraws, and redraw only that thing.
 **Principle:** A listener that runs before the control has read its own event must not cause a redraw of that control.
+
+### Observation 1604: A note that says "replaced by" may itself be out of date
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** chat 537, condensing architecture notes that carried an old rule beside a later correction (numbered past other open branches' notes, the highest 1603)
+**Skill:** New skill candidate: condensing annotated notes; meanwhile verification-before-completion, Common Failures
+**Type:** open-source
+**Phase/Area:** rewriting a passage so that only today's rule is left
+
+**Issue:** A draft condensed several passages by keeping what each correction said and dropping what it corrected. The corrections were months old. Four of the "current" facts it kept had since been replaced too: a removed workflow, an incomplete list of writers, a boundary rule whose reason had ended, and a feature already ruled out but not yet removed. Two readers who opened the code and the later decisions found them. The draft's author had compared the text only with itself.
+**Suggested improvement:** When a passage is cut down to "what holds today", check each surviving sentence against the code and the newest decision on its subject, searched by subject, before the old text goes. A thing still in the code but ruled out is written as "still there until X removes it".
+**Principle:** Cutting old layers turns the last correction into a statement about today, so it needs a check made today.

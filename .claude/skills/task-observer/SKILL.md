@@ -156,22 +156,6 @@ an open-source skill (unless an internal skill is the right home).
 Append to the log **silently, within the same turn or the next** — never
 batch mentally for later; the act of writing is the enforcement mechanism.
 
-**Mandatory observation checkpoint after every 3rd TodoWrite completion:** After
-marking the 3rd, 6th, 9th (etc.) TodoWrite item as completed in a session, you
-must **write to the log** — not merely pause to ask yourself a question. Either
-append any pending observations, or, if genuinely none have accumulated, append
-an explicit acknowledgement marker (a one-line `no observations` note for that
-checkpoint). The required action is a concrete log write; a remembered "ask
-whether" is not enforcement. This is a hard checkpoint, not a suggestion — the
-skill has demonstrated that softer "check when completing items" or "pause and
-ask" guidance gets lost during cognitively demanding analytical work, exactly
-when the most observations accumulate. The count doesn't need to be precise;
-the rule is: roughly every third completion, write to the log (observations or
-the acknowledgement marker). The write itself is the enforcement mechanism: it
-forces the mental check to surface as a recorded action, and it prevents the
-common failure mode where the skill is loaded but no observations are written
-until the user explicitly asks.
-
 **Deliverable-event flush:** Hard enforcement that hooks onto tool calls you are
 already making is the only reliable mechanism; soft prompts that rely on memory
 don't survive cognitive load during long substantive sessions (when the most

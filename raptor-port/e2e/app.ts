@@ -44,7 +44,7 @@ export async function validReportingFixture(page:Page){
    is fixed by making it WAIT ON WHAT IT NEEDS — the element, the state, the
    grid at rest — not on a fixed time, which is too short on a slow runner and
    dead time on a fast one. */
-async function slowMachine(page: Page) {
+export async function slowMachine(page: Page) {
   const rate = Number(process.env.E2E_CPU_THROTTLE)
   if (rate > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate })
 }
