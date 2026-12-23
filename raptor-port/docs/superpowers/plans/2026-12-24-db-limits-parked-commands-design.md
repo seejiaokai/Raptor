@@ -1,10 +1,36 @@
 # The parked commands: the design — [DB-LIMITS-TEST] (chat 565, 24 Dec 26)
 
-**Version 2, on paper. Nothing is built, and nothing is built before his yes to section 11 (D4310).** Written by a fresh Fable; version 1 was read by a fresh Opus and a fresh Fable (in Astra's seat, whose allowance is used up until 27 Dec: D3464), both blind: the right shape, not ready as worded. Their reports: `D:/raptor-work/565/reads/out/`; the host's decisions on them: `D:/raptor-work/565/designer-brief-2.md`. The rewrite's own read: below, once in.
+**Version 2, on paper. Nothing is built, and nothing is built before his yes to section 11 (D4310).** Written by a fresh Fable; version 1 was read by a fresh Opus and a fresh Fable (in Astra's seat, whose allowance is used up until 27 Dec: D3464), both blind: the right shape, not ready as worded. Their reports: `D:/raptor-work/565/reads/out/`; the host's decisions on them: `D:/raptor-work/565/designer-brief-2.md`. The rewrite's own read: note 3.
 
 **The host's notes**
 1. Part 0, the second-tab fix, is in the project since 24 Dec with its proofs (D4385).
 2. All four readers read parts 0 to 4 as one change, Astra from 27 Dec.
+3. The rewrite was read by a fresh Opus, 24 Dec: the core sound, every serious finding of the first two readers closed, no typing slip left that strands him; two serious points of its own and thirteen smaller. Its report: `D:/raptor-work/565/reads/out/check2.md`; its probe, three passes.
+
+## The host's decisions after the read. They win over the text below
+
+1. **Four sign-ins, not five: the sitting's step 7 goes.** The first admin step of the inventory's own design runs `bind`'s comparison in its window before anything is made, and that is a hard condition of that design.
+2. **The note tells saving from comparing:** `saved` or `compared`, with the moment. When an older binding is replaced, the note also says how the list differs from it (row 11's words). `mayLook` refuses an `again` later than now (`NOT_APPROVED`).
+3. **A new save means `signin B` and `signin C` again.** Their note carries the binding's `saved` moment; `signin` is refused while `again` counts (`BINDING_MISMATCH`).
+4. **Only `bind` replaces the base pin,** in the same last stretch as the binding's save and before it. No refusing cell saves anything.
+5. **"None", "fits" or "anew" is decided again in the last stretch,** from the store as it is then, never kept from `mayLook`: so two runs at once cannot write over each other.
+6. **A failed save is `STOPPED PRIVATE`:** the new save and the pin's turn the store's raw error into it.
+7. **`lookVerdict` goes account by account:** A's row then name, B's row then name, then C's. `elsewhere` also stands beside `name` when the file's name sits on another row.
+8. **New rows:** a binding that is malformed or has no `saved` or `people` counts as "of other settings"; a comparison whose organisation differs is `ORGANISATION A`; a comparison where only C's email changed saves anew; a first `bind` that ends `DONE` because C is already in the list goes on at `signin B`, C's role checked first. After the second `bind` the agent reads the email word before going on.
+9. **"Something is made" has its own code, `ALREADY_MADE`,** not `NOT_APPROVED`.
+10. **`leave` moves into part 3:** without it `bind` can neither compare nor replace.
+11. **The shared "is anything made" function lives in `limits-local.mjs`,** read by `abandon-local` and by `proofHosts`. Every approved entry it renews, imports included, is named by the builder in the build order before the change; one not named there stops him.
+12. **`mayLook` is reached only on the real store or with his mark present,** after the check of the word's form, so the six test files that cut `command` out of the source keep their meaning.
+13. **`base`:** a test counts its writers, as V6 does for the binding.
+14. **For a later design, added:** `beforeRequired`, which no word will ever satisfy again; every acting window of B or C still asks for it.
+15. **`abandon-local` stays open,** unchanged. The host's approval script gains the new mark, and its `renew` keeps it.
+16. **The mark ends** when `signin B` and `signin C` have both said `DONE` on the binding on file, or at the end of 7 Jan 27, his time. The host takes it back by hand at the first of the two.
+17. **Before the sitting** the host looks, by file names only, whether his private folder already holds a record that counts as "made": it would close every new word.
+    *Looked at on 24 Dec: the ledger lists only the sign-in folder, so nothing counts as "made".*
+18. **The base values during a look** (the gap in decision 4, found by the build order's writer, confirmed by the host): `firstSettings` is asked at every step and refuses while the old pin stands, so a corrected admin name could never open a window. A look therefore fixes the base fingerprint of his file once, as it opens, for that store and that run only; while it is fixed, `firstSettings` compares his file with it and writes nothing; `proofHosts` holds the real pin in its answer, so a pin changed during the run still stops it; it is cleared at the run's end. **This loosens a shared check for the length of a look: it is named in every reader's brief.** It is within what section 11 tells him ("A mistake can be put right").
+19. **`saved` in the note means "about to save":** the note is written before the save. The agent trusts `saved` or `compared` only beside a `DONE`.
+
+**The build order:** `raptor-port/docs/superpowers/plans/2026-12-24-db-limits-parked-commands-build.md`. **His steps for the third account:** `raptor-port/docs/superpowers/briefs/2026-12-24-db-limits-third-account-steps.md`.
 
 ---
 
@@ -209,23 +235,33 @@ After every run the agent clears the sign-in with `abandon-local`. It prints "Lo
 - **Guesses:** that "who is signed in" answers a Basic User; that no set-up page shows once set-up is done outside; that a closed window sends the stop nothing more; the hours.
 - **Not tried:** a real browser; the fix's two left proofs.
 
-## 11. For him: one question
+## 11. For him: one question (the read's wording, four sign-ins)
 
-**May the test use its sealed sign-in window again, to fix which three test accounts it works with?**
+**May I change the test's safety stop so that it can check your three test accounts?**
 
-*Example.* In one sitting of about 35 minutes you sign in five times in the test's own window, each as on 23 Dec: as the test admin; after adding the third account to the environment, as the admin again; as the member; as the third account; and as the admin once more, to see that nobody was added meanwhile. Each time your password and code go to the same Microsoft sign-in pages, and the same one extra Microsoft server passes the answer on once. The test then asks the database who is signed in and, in the admin's window, which organisation this is and for the list of users.
+*What happens.* In one sitting of about 30 minutes you sign in four times, in the same closed-off window as on 23 Dec:
+1. as the test admin;
+2. as the test admin again, after you have added the third account to the test environment;
+3. as the member;
+4. as the third account.
 
-*What is looser than today.*
-- Five sign-ins, where your last yes covered one. A repeat after a stop is one more each time.
-- The test keeps, in its private folder on your PC and nowhere in the project, the ids of the three accounts and of the database, its address and the three sign-in names. The first look kept none.
-- A blank name or email in the list of users passes on every row that is not one of your three accounts. The program knows a row only by its id: it cannot tell whether such a row is Microsoft's own or a person's.
-- The three accounts are fixed by the program from the admin's answers alone: no Session details box, no second approval by another chat.
-- A value typed wrongly into your private file can be corrected, and the accounts fixed again, while nothing has been made at Microsoft. Until now the first values stood for good.
-- You add the third account to the environment yourself in this sitting, with Microsoft's standard "Basic User" role.
-- A sign-in can itself add a person of your test account to the environment, or switch one back on. So in each window you sign in only as the account its line names.
+Each time, the test asks the database who is signed in. In the admin's window it also asks which environment this is, and for the list of users. It only reads.
 
-*When it ends.* The day the three accounts are fixed and the member and the third account have signed in, or 7 Jan 27, whichever comes first.
+*Before it is used,* all four checkers read the change to the safety stop.
 
-*What stays forbidden.* Any other server; any Power Apps page; making, changing or deleting anything at Microsoft; any other question to the database; your work account; the hosting trial's app; the first look, switched off with this; every later command, until it has its own design and your yes.
+*What becomes looser:*
+- **Four sign-ins instead of one.** If a run stops, repeating it is one more. The agent clears each sign-in from your PC afterwards.
+- **The extra Microsoft server you approved** now also passes on the member's and the third account's sign-in.
+- **The test keeps some details,** in its private folder on your PC and never in the project: the ids of the three accounts, the environment, the database and your test Microsoft account; the database's address; the three sign-in names; the third account's email; and a count and a coded fingerprint of the users in the list.
+- **The program alone decides that the accounts are right,** by comparing the database's answers with your private file. No second chat approves it, and the Session details box is not used.
+- **A mistake can be put right.** If you typed a value wrongly, or the list changed and you say that is fine, the accounts can be recorded again, as long as the test has made nothing at Microsoft.
+- **Blank names are let through** for everyone except your three accounts. The program cannot tell whether such a user is Microsoft's own or a person.
+- **You add the third account to the environment yourself,** with Microsoft's standard "Basic User" role.
 
-**Recommended: yes.**
+*One thing to watch.* Signing in can itself add that account to the environment, or switch it back on. The safety stop cannot prevent this. So in each window, sign in only as the account it names.
+
+*It ends* when the last of these sign-ins is done, or at the end of 7 Jan 27, whichever comes first.
+
+*Still not allowed:* any other server or question; any Power Apps page; making, changing or deleting anything at Microsoft through the test; your work account; the hosting trial's app; every later step, until you have seen its design and said yes.
+
+**Recommended: yes.** Nothing can be tested with three people until the test knows for certain which account is which.
