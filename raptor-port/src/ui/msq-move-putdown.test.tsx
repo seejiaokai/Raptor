@@ -272,7 +272,7 @@ it('the Scheduler Board closes at midnight, its line half typed, and the week be
 })
 
 /* THE BOARD'S TWO QUESTIONS, "Cancel line" and "Sort all". The board closed at midnight and they stayed up, over 149's week */
-const HELD = () => JSON.stringify([INPUTS, ELOG, CXR_CFG])
+const LISTS = () => JSON.stringify([INPUTS, CXR_CFG])   // the quick reasons read the same in both squadrons
 const cxOpen = async (btn: string, reason: string | null) => {
   await act(async () => { openScheduler(+btn[0]!); notify() }); await wait()
   await act(async () => { $(`#sbBoard [data-${btn.includes('.0.') ? 'lcx' : 'grcx'}="${btn}"]`).click() }); await wait()
@@ -281,9 +281,9 @@ const cxOpen = async (btn: string, reason: string | null) => {
 }
 /* midnight, then the button that says yes: nothing is done to either squadron, and the window is gone */
 const yesAfterMidnight = async (yes: string, pop: string, notes: string[]) => {
-  const inputs = JSON.stringify(INPUTS); await act(async () => { pastMidnight() }); await wait(); const held = HELD()
+  const lists = LISTS(); await act(async () => { pastMidnight() }); await wait(); const history = JSON.stringify(ELOG)
   await act(async () => { $(yes).click() }); await wait()
-  expect([now() === of149, HELD() === held, JSON.stringify(INPUTS) === inputs], '149\'s week, its history and the inputs are as they were').toEqual([true, true, true])
+  expect([now() === of149, JSON.stringify(ELOG) === history, LISTS() === lists], '149\'s week, its history, the inputs and its quick reasons are as they were').toEqual([true, true, true])
   expect($(pop).hidden).toBe(true); await stands(notes); await untouched142()
 }
 it.each([['a reason typed', 'WX', [REFUSED]], ['its box empty', null, []]] as [string, string | null, string[]][])('a flying line\'s cancel, %s, answered after midnight', async (_n, reason, notes) => {
@@ -305,7 +305,7 @@ it('...a line already cancelled, its reason only looked at: no note', async () =
 it('...a quick reason\'s own name half typed: neither squadron\'s list has it, and the note once', async () => {
   await cxOpen('0.0.0.0', null); await act(async () => { $('#cxPop [data-cxedit]').click() })
   const name = $('#cxEdit .cxedit-name') as HTMLInputElement; await act(async () => { name.focus(); name.value = 'ZULU' })
-  await yesAfterMidnight('#cxSave', '#cxPop', [REFUSED]); expect(CXR_CFG).not.toContain('ZULU')
+  await yesAfterMidnight('#cxSave', '#cxPop', [REFUSED]); expect(CXR_CFG).not.toContain('ZULU')   // …142's
 })
 it('"Sort all" confirmed after midnight sorts nothing, and closes without a word', async () => {
   await act(async () => { openScheduler(0); askSortAll(0) }); await wait(); expect($('#sortAllPop').hidden).toBe(false)
