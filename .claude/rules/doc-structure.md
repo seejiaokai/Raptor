@@ -99,6 +99,6 @@ tiers: `raptor-port/docs/doc-budget.md`; this file is its short, always-loaded f
   registered, two `## Now` blocks for one branch, a new reference doc no map names), and `HANDOFF.md` losing its shape
   — a block's `<!-- /now -->`, or one of `## Now`, `## Next, in order`, `## Gate baseline` (each once, in that order).
 - Each always-read file also has a size tripwire: crossing it means "move what does not belong here to its home", never
-  "cut to a number" (D141, D390, D1735). How we work's limit is never raised without his yes, each time (D4501). A change that touches `raptor-port/src` never trims a document (D29, D137).
+  "cut to a number" (D141, D390, D1735). How we work's limit is never raised without his yes, asked each time (the agent's reading) (D4501). A change that touches `raptor-port/src` never trims a document (D29, D137).
 
 ## The old wording of this file, its stories and worked examples with it — moved whole to `raptor-port/docs/archive/rule-files-2026-11-08.md` (D138, D1735)

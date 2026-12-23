@@ -94,7 +94,7 @@ narrowed by his D850; a question only for a choice; an empty place says one thin
 text already on screen is shortened (§1a), and how the app speaks (§1b). A companion to this design guide and to the
 design skill, it is used EVERY time text in the app is written or changed, new text as well as old: the Logic page's
 wording (D809), the whole-app words pass (D808), every note, label, hint and question. Its wider use, for how the agent
-writes to him (D835), is a step not yet taken — stated on the How we work page, §Design; until then
+writes to him (D835), is a step not yet taken — stated in `how-we-work-when-needed.md` §Design jobs; until then
 `../../.claude/rules/plain-language.md` governs every message to him as it stands.
 
 - **Who writes it (his D2441, 24 Nov 26, and D4345, 22 Dec 26):** the builder drafts every new or changed notification, bell message, note,

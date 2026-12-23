@@ -513,7 +513,7 @@ of the log and of the OPEN notes stands.
   the wait cannot be known (D3993).
 - Heavy test runs go to GitHub first (`../.claude/rules/shipping.md` §The checks).
 
-The rules in full: `../.claude/rules/decisions/how-we-work.md` §Checking the running app.
+The rules in full: `../.claude/rules/decisions/how-we-work.md` §Checking the running app and `how-we-work-when-needed.md` §Walks and his PC.
 
 > **ENVIRONMENT (owner, 17 Sep 26): the WINDOWS DESKTOP is the only place work
 > happens.** He remote-controls that same session from his phone — the phone is
