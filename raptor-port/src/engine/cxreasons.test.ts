@@ -82,6 +82,12 @@ describe('add / rename / delete / move', () => {
    `stores` is the stored key `sqn142_u142@stores` */
 describe('save / load round-trip', () => {
   it('writes null while the list is standard', () => {
+    /* a changed list stored first: the set-up's reset already leaves null, so a save that did nothing passed this case. The
+       list is put back by hand, never by cxReasonsReset, which writes the null itself. */
+    addCxReason('DIVERTED')
+    cxReasonsSave()
+    expect(mem['sqn142_u142@cxreasons'], 'the changed list is stored').toBe(JSON.stringify(['WX', 'OPS', 'LOGS', 'DIVERTED']))
+    delCxReason(3)
     cxReasonsSave()
     expect(mem['sqn142_u142@cxreasons']).toBe(JSON.stringify(null))
   })
@@ -134,6 +140,10 @@ describe('a hand-edited blob is untrusted', () => {
     expect(cxrAreStandard()).toBe(true)
   })
   it('survives a corrupt JSON string without throwing', () => {
+    /* customised first: on a list already standard, a load that did nothing at all passed this case ([CSS-SCOPE-GUARD]'s
+       batch). Unreadable text is "nothing saved" to the store, so the shipped set is put back, never the list left as it was. */
+    addCxReason('DIVERGE')
+    expect(cxrAreStandard(), 'the list differs before the load').toBe(false)
     mem['sqn142_u142@cxreasons'] = '{not json'
     expect(() => cxReasonsLoad()).not.toThrow()
     expect(cxrAreStandard()).toBe(true)
