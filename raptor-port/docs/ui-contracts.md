@@ -1873,26 +1873,51 @@ so a live-but-unpainted board was reachable with ordinary taps.
 
 **Everything Escape closes stands in one list (`ui/sheetfocus.ts`), and nothing else in the app closes anything on Escape:** the movable
 windows, the Leave War's windows, the veiled dialogs, every question card, the menus and small lists, the bell's list, the calendars, an
-opened row, a picked seat, a bar or note being carried, the Tracker's windows and a line half drawn on its chart. Joining gives a thing
-three things together: its turn for Escape, its layer on the screen, and its Tab where it holds the keys.
+opened row, a picked seat, whatever is carried in the hand, the Tracker's windows and a thing half made on its chart (a line, a Connect, a Merge). Joining gives a thing
+its turn for Escape and, with it, its number on the screen and its Tab where it draws a shade.
 - **How a new thing joins.** `useSheet(box, open, close)` — a sheet that takes the keys. `useQuestion` — a question card (every `AskCard`, and
   the Input window's own). `useStands` — anything else a component draws. `escCloses` — what is drawn from strings. On the Leave War
   `lwEscCloses` (`lwescape.ts`), on the Tracker `useTrkWindow`. A thing drawn in the page's own flow says `inPlace` and has no layer.
-- **Which answers.** The newest in sight: opened, or brought forward by a press, last. What hangs inside a thing goes before it. Out of sight behind
-  another tab it is passed over, not forgotten, so it holds no press back (a Leave War day left open no longer stops the board's Escape).
+- **Which answers.** The newest in sight: opened, brought forward by a press (every movable window, the Leave War's own that leave the grid working
+  too), or come to show something else (another date, another input), last. What hangs inside a thing goes before it. Out of sight it is passed
+  over, not forgotten, so it holds no press back. **One answer to "can this be seen now?"** (`inSight`), asked by the list, by what holds Tab and
+  by the tests' checker; a page that hides a part of itself by its stylesheet says so there (`hidesPart`: the Tracker's Info panel behind its
+  Flow chart on a narrow screen).
+- **A form is left one way, whoever asks:** Escape, ✕ or Close, the shade, another row opened in its place all ask "Discard what you typed?" at two
+  boxes (D3349, D3613); only its own Cancel and Save go round. On the Tracker that way is `core.leaveForm`.
 - **Typed words are a thing too**, as new as the typing: Escape puts them back first, wherever the box is, and what opened after them goes before
-  them. A box that knows whether it is unsaved says so (`data-says-dirty`, `data-dirty`) and is told `lw-revert`; any other is offered the press, and
-  if it does nothing with it what is in front closes. A figure saved with Enter owns nothing.
+  them. **Typed in means one thing for every box: its words differ from what stands** (`typedIn`), so a figure saved with Enter, or the old one put back
+  by hand, owns nothing. A box that keeps its own unsaved words says what stands (`data-stands`) and is told `lw-revert`; any other is offered the
+  press, and if it does nothing with it what is in front closes. A search box with words in it is emptied first.
+- **Tab is kept by what takes the page away:** whatever draws a shade (`layers.ts blocks`), said nowhere else, and a movable window opened over such a
+  thing. A movable window over the working page keeps none (D641). As such a thing closes the keys go back to what had them as it opened.
+- **What is carried in the hand** (`escHeld`: a puck, a row, a section, a bar, a note, a man on a note, a heading of Quals, a row of the Leave War, a
+  grade) answers Escape before everything: it goes back, and letting go then writes and presses nothing (D1581). To put a carry back from anywhere
+  else: `drag.ts dropDragInHand`, `rowdrag.ts cancelRowDrags`.
+- **A press that closes what took the page away is one press, however fast he makes it twice** (lesson 51): the list says a question, a sheet or a shaded
+  window was closed by a press in it, and the second half of that double tap is eaten (`AskCard.tsx eatAnswerTwin`), judged by when he pressed,
+  not by when a busy page heard it.
 - **The layer (`ui/layers.ts`).** `STANDS` holds each thing's own number in the stylesheets. It keeps that number until something older stands at
   or above it, and then stands one higher, its shade with it; worked out from the list alone, never from what is in sight, and written on
   the box itself. Windows count up from 411. What is not in the list keeps its place over them all: the phone's slim Changes bar 437, a note with a
   button 438, the history bubble 439, then the ☰ menu 440. A question card over the page is 415: with five windows up it stands at 416, with ten at 421.
+  The list steps over 437, 438 and 439: what it would raise to one of them takes 440.
+- **A number counts only where nothing with a layer of its own stands between the thing and the page.** A browser compares two things at the outermost box
+  round each that is pinned, numbered, frosted, turned or see-through; a number inside such a box only puts in order what is inside it. So what opens
+  is in order in one of two ways. **On the page**, its number the page's: what opens over a GROUND (`GROUND`: the Scheduler Board, a full-screen page)
+  is drawn on the page and hung from its button by `ui/hang.ts` (the board's ⋯, Logic's Filter; the board's string-drawn menus have the same placing of their own). Or **the strip it hangs in rises with it**
+  (`RISES`: the top bar, Admin → Users' pinned top). A strip is added there by decision; a ground never.
+- **What a movable window may not cover (`KEEP_CLEAR`, `floatwin.ts titleRoom`).** Dragged up, it stops under "Not saved"; dragged down, its title
+  stops above the phone's slim Changes bar, as it stops at the screen's own edge. One rule for every movable window, the Leave War's own too. A
+  window he moved before the warning came keeps its place (D1523).
 - **The phone.** A Leave War window that blocks takes a tap on the page behind for itself, but never one on what opened over it (`inNewer`).
-- **What holds it whole.** `testing/escape-checker.ts` runs inside every unit test: at each press it fails if something stands over the page and is not
-  in the list, or if the newest is not drawn highest. `ui/layertable.test.ts` reads every stylesheet for a layer the table does not know.
+- **What holds it whole.** `testing/escape-checker.ts` runs inside every unit test: at each press, and as the test's own steps end, it fails if something
+  stands over the page and is not in the list, if the newest is not drawn highest as a browser compares, or if a listed thing hangs in a box with a
+  layer of its own that the list does not raise (which boxes have one is read from the stylesheets, `testing/layered.ts`). That it speaks is
+  `testing/escape-checker.test.tsx`. `ui/layertable.test.ts` reads every stylesheet for a layer the tables do not know.
   `ui/escape-rollcall.test.ts` fails on a new place that names the key. `ui/escmembers-*.test.tsx` open everything in the guard rail kit's tables beside
-  the Calendar, both ways and across a visit to another page. `ui/escabove.test.tsx` proves the rule alone; `ui/escpairs.test.tsx` holds the pairs the
-  reads of 22 Dec 26 found.
+  the Calendar, both ways and across a visit to another page, and ask of each what Tab does. `ui/escabove.test.tsx` and `ui/escholds.test.tsx` prove the
+  rules alone; `ui/escpairs.test.tsx` holds the pairs the reads of 22 and 23 Dec 26 found.
 - **Two things are on purpose.** Escape with a run of dates picked by the keys closes the windows first, then lets the run go. The Timing readout is
   no window of his work: with the keys in it the press is its own.
 
@@ -1900,8 +1925,8 @@ three things together: its turn for Escape, its layer on the screen, and its Tab
 design guide §2 "Escape closes what opened last").** Only with the keyboard nowhere or on a button of the board, and only
 with nothing over it. In one of the board's own boxes Escape is the box's: it puts the old time or words back and leaves
 the box (D1011, `textedit.ts routeKeyDown`), the board staying — the next Escape closes it; the board's search box is only
-left. The board is the ground everything opens over: whatever is up and in sight in the app's one list (`escUp`, above — a picked seat too) or a
-drag under way answers first or keeps the board. What stands over
+left. The board is the ground everything opens over: whatever is up and in sight in the app's one list (`escUp`, above — a picked seat and whatever
+is carried in the hand too) answers first or keeps the board. What stands over
 the board is read as the key goes DOWN and the board closes as it comes back UP at the window, only if no listener stopped or answered it;
 a held key's repeats are not a press. When the board closes by any way out, the keyboard goes back to where it was when
 the board opened (`sheetfocus.ts locate`), or off the board's hidden buttons. Pinned by `ui/boardescape.test.tsx` and
@@ -11827,7 +11852,7 @@ belongs to the LAYOUT it was made in: a desktop box never applies on a phone,
 where only how far he dragged the panel up or down is his. Shown boxes are
 clamped into the screen so the bar and its ✕ — the only way to close it — can
 never be stranded. Every fresh open starts clean (footer and position); a new
-subject tapped while it is open keeps its place. **Stacking: from z-index 410 up** (§One Escape, one list) —
+subject tapped while it is open keeps its place. **Stacking: from z-index 411 up** (§One Escape, one list) —
 above the board (400), below every dialog (440–480); the toast (540) shows over it.
 
 **Never over the board's preview bar (`[AVAILWIN-PREVIEW-BAR]`, 28 Sep 26).** When the board shows a version or a plan,

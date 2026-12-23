@@ -11,6 +11,16 @@ the Scheduler Board included; from Fable: every thing that opens is opened besid
 - [LW-BAL-TAB-NEXT] (Tab after a typed figure on Balances) did not happen in a test of the running page: to be settled by one press in a real browser.
 - Turned over besides section 5's list: `msq-guard-discard-undo-war` "G1-4 (c)": the Events list's "deleted, Undo" note stands over the window and its Undo can be pressed (D2112, D4258); it used to be pinned as out of reach. To be named to the owner.
 
+**The fix round after the two code reads and the three walks (23 Dec 26, the same branch).** Every cure is in the shared arrangement, none for a pair:
+
+- "Can this be seen now?" has one answer (`inSight`), which a page's own hidden half feeds; a form has one way out that asks (`core.leaveForm`); a window
+  that comes to show something else, or is pressed, is the newest; the Tracker's Find strip and an event's details he opened are in the list.
+- Typed in means "differs from what stands", for every box. Tab is kept by what draws a shade, read from the shade, and the keys come back.
+- Whatever is carried in the hand is in the list. The second half of a double tap on what took the page away presses nothing.
+- **What section 5 got wrong: "joining gives it its layer" is true only of what stands on the page.** A browser compares two things at the outermost box
+  round each with a layer of its own. A fresh Fable's design (D4340) puts it right: strips that rise, grounds that never do and what opens over them
+  drawn on the page, and a checker that reads the stylesheets and fails a thing trapped in such a box. `ui-contracts.md` §One Escape, one list holds it.
+
 
 Designer's note for chat 530, 22 Dec 26. Trial: branch `claude/msq-530-design-esc` from 43f67e5179, nothing committed;
 `D:/raptor-work/530/design/escape-trial.diff`.
@@ -235,6 +245,10 @@ different:
 - On the Inputs list, with the dates pop-up open and an input's window opened over it by the keyboard, Escape is the window's first (it asks
   about unsaved words), then the pop-up's. Today the pop-up goes first though it is the older.
 - On a phone, a tap on a window that was open BEFORE a blocking one closes the blocking one, as a mouse click already does.
+- **From the fix round of 23 Dec 26.** The Scheduler Board's ⋯ (a window 820 wide or less) opens in front of Changes or ALL AVAIL; it opened behind
+  them. Tab on its last pick closes it and puts the keys back on ⋯, as in the board's other menus. A movable window dragged up stops under "Not
+  saved", and on a phone's slim bar it stops above it. Logic's Filter opens in front of a window that was up already, and so does Admin → Users'
+  Filter, with the search row it hangs from, while it is open.
 - While "Discard what you typed?" or the squadron list hangs from the top bar, the bar stands above any movable window it touches. Today
   the card can be half hidden under one.
 
