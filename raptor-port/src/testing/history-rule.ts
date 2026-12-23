@@ -308,7 +308,8 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     if (its.length && has.every(p => /:/.test(p)) && !said.length) say(14, `${show(r)} is about leave of set hours, and gives none`)
     const lblPart = [...r.lbl.matchAll(PART)].map(x => x[1]!)
     if (r.iid && r.fld && r.fld !== 'kind' && lblPart.length === 1 && String(r.part ?? '').toUpperCase() !== lblPart[0]) say(14, `${show(r)} says (${lblPart[0]}), and its row keeps "${r.part ?? ''}"`)
-    const day = m.E.lineRuns(r).now[0]?.[0], there = day && !(r as any).one && lblPart.length === 1 ? ofMan(r.sub).filter(h => standing.has(h) && !h.bid && on(h, day) && partOf(h) === lblPart[0]) : []
+    /* (a line that its leave was deleted leads nowhere, though another of the very same hours was filed in the same save) */
+    const day = m.E.lineRuns(r).now[0]?.[0], there = day && !(r as any).one && r.fld !== 'deleted' && lblPart.length === 1 ? ofMan(r.sub).filter(h => standing.has(h) && !h.bid && on(h, day) && partOf(h) === lblPart[0]) : []
     if (r.iid && r.u && day && there.length && m.I.isLeave(there[0]!.kind) && m.R.homeUnitOf(r.sub, day) === r.u) { const go: any = m.L.lineInputOn(r, day); if (!go || !there.some(h => h.ref === m.M.inputRef(go.iid))) say(14, `${show(r)} is about the ${lblPart[0]} leave, and leads to ${go ? go.iid : 'nothing'}`) }
   }
   /* 15 — a waiting bid that went, and became nothing, is marked as gone, by its code: his own window strikes it by that alone (D1460, D1480) */
