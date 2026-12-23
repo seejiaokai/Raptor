@@ -220,6 +220,11 @@ one stands.**
   opens and calls a success; "not there, so the shell stayed", which let a push from `cd ../job-*` through and sent an install in a scratch
   folder to the app's own packages (now the plain rule above); `--in` unread for a quoted command; a program Git Bash names without its ending
   (`/usr/bin/bash`) refused; how a check ends a `.ps1`, said in both refusals. 19,619 typed commands again: no answer moved.
+- **Those fixes read by three seats** (725418f274; `568/last-1.md` to `last-3.md`): nothing new shown as passed, no new way to main. One fault, found by all
+  three: `cd raptor-port` typed again inside `raptor-port` fails and the shell stays, but a heavy script after it was looked for only in the folder
+  that is not there, and let through. **Now** the folder the shell would still stand in goes along with the unseen one (`stood` in `steps`): a push
+  asks neither, a script or a walk file is looked for in both, an install is not ('sixth 4'). Three small ones with it: a script with a
+  space in its name, a setting in front called a file, a script joined to a `>`.
 - **Left:** [PC-DOOR-GUARD-GAPS].
 
 ## After the read of that build (chat 568): a folder in a name is followed, and the exit code is the truth (D4340)
