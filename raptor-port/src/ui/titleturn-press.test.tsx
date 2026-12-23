@@ -11,7 +11,7 @@ import { dayShownPendCount } from '../engine/publish'
 import { elogRows } from '../engine/editlog'
 import { validate } from '../engine/validate'
 import { notify } from '../state/store'
-import { $, L, W, WEEK, caret, focus, go, leave, lines, publish, schedPage, tick } from './schedpage-testkit'
+import { $, L, W, WEEK, caret, click, focus, go, leave, lines, publish, schedPage, tick } from './schedpage-testkit'
 
 schedPage()
 const txt = (k: string) => $(`${WEEK} [data-txt="${k}"]`)
@@ -105,6 +105,17 @@ describe('a box that goes with the turn takes no caret', () => {
     const el = $(`${WEEK} ${sel}`), forms = JSON.stringify([W().formations, W().intimes]), n = elogRows().length; await over('sc'); await go(el)
     expect(shown()).toEqual(STANDBY); expect(caret()).toBe(document.body)
     expect([JSON.stringify([W().formations, W().intimes]), elogRows().length - n], 'the turn alone').toEqual([forms, 1])
+  })
+  it('a store pressed, or the C beside them, still drawn: nothing taken off, no box opened (D4425)', async () => {
+    const chip = $(`${WEEK} [data-store^="0.0.0."]`), opts = () => JSON.stringify(W().formations.map((f: any) => f.aircraft.map((a: any) => a.opts))), was = opts()
+    await over('sc'); await click(chip)
+    expect([shown(), opts()]).toEqual([STANDBY, was]); await type('WAVE 1'); expect(shown()).toEqual(FLIES)
+    const c = $(`${WEEK} [data-stcfg^="0.0.0."]`); await over('bb'); await click(c)
+    expect([shown(), opts(), !!document.querySelector('.stmenu')]).toEqual([STANDBY, was, false])
+  })
+  it('MAIN pressed on an SC wave just turned back to a flying one: its row is not made SPARE unseen', async () => {
+    await type('sc'); const main = $(`${WEEK} [data-sarole^="0.0.0."]`), rows = () => JSON.stringify(W().formations.map((f: any) => f.aircraft.map((a: any) => [a.role, a.spare]))), was = rows()
+    await over('WAVE 1'); await click(main); expect([shown(), rows()]).toEqual([FLIES, was])
   })
   it('an empty B or R box, its faint suggested time still drawn, is not filled: a time there would make the standby wave fly (D1039, D1045)', async () => {
     for (const k of ['br', 'rl']) {
