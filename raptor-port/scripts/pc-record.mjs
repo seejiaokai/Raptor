@@ -1,5 +1,5 @@
 // Step 2 measurement and port formats remain readable by older branches.
-import { atomic, createPC, ownExclusive, startLightJob, startHeavy } from './pc-places.mjs'
+import { atomic, createPC, enterHold, ownExclusive, startLightJob, startHeavy } from './pc-places.mjs'
 import { appendFileSync, linkSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
@@ -84,19 +84,19 @@ export function endLight(id) {
 // Both projects extend the root. Vitest always sets up that root, even when
 // only the other project's tests matched. Its parsed filters omit option values.
 export default async function setup(project, pc) {
-  if (!project.isRootProject() || process.env.CI !== undefined || ownExclusive()) return
+  if (!project.isRootProject() || process.env.CI !== undefined) return
   const { vitest } = project
   const filters = vitest.filenamePattern
-  let kind = 'unit suite'
+  let kind = 'unit suite', files
   if (filters?.length) {
     const hits = vitest.globTestSpecifications ? await vitest.globTestSpecifications(filters) : null
-    const single = hits ? hits.length === 1 : filters.length === 1 && /\.test\.tsx?$/.test(filters[0])
-    kind = single ? 'unit file' : 'unit files'
+    files = hits ? [...new Set(hits.map(h => h.moduleId))] : filters
+    kind = files.length === 1 && (hits || /\.test\.tsx?$/.test(files[0])) ? 'unit file' : 'unit files'
   }
-  // Said at the moment a chat would take the whole PC ([TESTS-SEND]); on stderr, so a caller reading the output is not disturbed.
-  if (kind === 'unit files') console.error('Several test files hold the whole PC. GitHub can run them instead: ' +
-    'node scripts/ci/tests-send.mjs --chat <n> --files "<the files>" (docs/shipping-steps.md, "Heavy checks go to GitHub first").')
-  const finish = kind === 'unit file' ? await startLightJob(kind, pc) : await startHeavy(kind, pc)
+  // The door knows vitest's own list of files, never the words typed ([PC-DOOR]): a folder or part of a name is counted here.
+  const facts = { files, filtered: !!vitest.config?.testNamePattern, command: ['npx vitest run', ...(filters ?? [])].join(' ') }
+  if (ownExclusive()) return kind === 'unit file' ? undefined : enterHold(kind, pc, facts)
+  const finish = kind === 'unit file' ? await startLightJob(kind, pc) : await startHeavy(kind, pc, facts)
   return () => finish?.(!process.exitCode && !vitest.getTestModules?.().some(m => m.state() === 'failed'))
 }
 

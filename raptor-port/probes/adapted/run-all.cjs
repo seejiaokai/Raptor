@@ -8,7 +8,7 @@
 
    The port must be served first: npx vite preview --port 4173.
    Usage: npm run probes:adapted */
-require('../../scripts/pc-places.mjs').requireExclusive('npm run probes:adapted')
+require('../../scripts/pc-places.mjs').requireExclusive('npm run probes:adapted', 'adapted probes')
 const { execFileSync } = require('child_process')
 const path = require('path')
 

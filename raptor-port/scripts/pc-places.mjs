@@ -14,6 +14,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renam
 import { LOCK, STALE_MS, status, branchName, mySession, membership, portBusy, childAlive,
   take, keepBeating, releaseIfMine, typicalMs, readHistory } from './gatelock.mjs'
 import { livePorts, liveLight, claimPort, ownedPort, returnPort } from './pc-record.mjs'
+import { door as theDoor, DoorRefused, insideDoor, say } from './pc-door.mjs'
 
 const PLACES = 12, RESERVE = 2, LIGHT = 4, TEST = 8
 const MINUTE = 60_000
@@ -167,7 +168,7 @@ async function admissionCPU() {
 export function createPC(options = {}) {
   const { lock = process.env.RAPTOR_GATE_LOCK || LOCK, root = process.env.RAPTOR_PC_RECORD || lock + '.record',
     now = Date.now, sample = admissionCPU, busy = portBusy, log = console.error,
-    session = mySession(), branch = branchName(process.cwd(), 'unknown', 80) } = options
+    session = mySession(), branch = branchName(process.cwd(), 'unknown', 80), door = theDoor } = options
   const file = join(root, 'places.json')
   const history = join(root, 'history.jsonl')
 
@@ -486,7 +487,7 @@ export function createPC(options = {}) {
     }
     return null
   }
-  return { request, book, snapshot, drain, touch, close, closeNow, estimate, log, lock, branch, record, now, sample,
+  return { request, book, snapshot, drain, touch, close, closeNow, estimate, log, lock, branch, record, now, sample, door,
     ownsPort(port) {
       try { return !!ownedPort(root, port, { session, branch }) }
       catch { return false }
@@ -510,11 +511,20 @@ export function ownExclusive() {
   return membership().inside
 }
 
-export function requireExclusive(command) {
-  if (process.env.CI === undefined && !ownExclusive()) {
-    console.error('Use the GitHub check first, or node scripts/gatelock.mjs exec "<branch> — checks" -- ' + command)
-    process.exit(1)
-  }
+// A script that needs the PC to itself (the smoke, the probes, the speed check) names its kind. It takes no lock, so
+// outside a hold it never runs, whatever the door answers; inside one the door may still send it to GitHub.
+export function requireExclusive(command, kind = 'other') {
+  if (process.env.CI !== undefined) return
+  const facts = { command, branch: branchName(process.cwd(), '<branch>', 500) }
+  const asked = ownExclusive() ? insideDoor(kind, facts, membership().live?.owner) : theDoor(kind, facts)
+  if (ownExclusive() && asked.run) return
+  console.error(asked.run ? say.needsLock(facts) : asked.text)
+  process.exit(1)
+}
+// What a runner inside a hold is about to do, asked of the door: refused, it throws and nothing runs.
+export function enterHold(kind, pc, facts = {}) {
+  const asked = insideDoor(kind, { branch: pc?.branch, ...facts }, membership().live?.owner, pc?.door)
+  if (!asked.run) throw new DoorRefused(asked.text)
 }
 
 export async function startJob(job, pc = createPC(), lost) {
@@ -982,9 +992,9 @@ export function browserRequest(args, workers) {
     if (/^(--max-failures|--project|--workers|-j|-g|--grep|--grep-invert|--reporter|--timeout|--global-timeout|--retries|--repeat-each|--output|--trace|--shard)$/.test(word)) { i++; continue }
     // Unknown flags can consume the only apparent filename as a value.
     if (word.startsWith('-')) {
-      if (/^(?:--config|-c|--test-list)(?:=|$)/.test(word)) return { type: 'exclusive', kind: 'browser suite' }
+      if (/^(?:--config|-c|--test-list)(?:=|$)/.test(word)) return { type: 'exclusive', kind: 'chosen browser files' }
       if (word.includes('=') || /^(--headed|--fully-parallel|--forbid-only|--quiet|--debug|--last-failed|-u|--update-snapshots|--ignore-snapshots|--no-deps|--pass-with-no-tests|-x|-j\d+)$/.test(word)) continue
-      return { type: 'exclusive', kind: 'browser suite', unknownOption: true }
+      return { type: 'exclusive', kind: 'chosen browser files', unknownOption: true }
     }
     files.push(word.replace(/:\d+(:\d+)?$/, ''))
   }
@@ -1001,7 +1011,7 @@ export function browserRequest(args, workers) {
         places: Math.min(8, workers * perWorker) }
     }
   }
-  return { type: 'exclusive', kind: 'browser suite' }
+  return { type: 'exclusive', kind: files.length ? 'chosen browser files' : 'browser suite' }
 }
 function dirnameOfScript() { return fileURLToPath(new URL('.', import.meta.url)) }
 
@@ -1022,9 +1032,12 @@ async function build(env, args = []) {
 
 // The guard normally requires exec. A hookless direct test run still
 // takes exactly the same lock and drains before starting any workers.
-export async function startHeavy(kind, pc = createPC()) {
+// The door is asked first: refused, nothing is taken and nothing runs.
+export async function startHeavy(kind, pc = createPC(), facts = {}) {
   const { lock, branch } = pc
-  await take(branch + ' — ' + kind, { lock, holderPid: process.pid, kind, pc })
+  const asked = (pc.door ?? theDoor)(kind, { branch, ...facts })
+  if (!asked.run) throw new DoorRefused(asked.text)
+  await take(branch + ' — ' + kind, { lock, holderPid: process.pid, kind, pc, why: asked.why })
   const stop = keepBeating(lock)
   const old = process.env.RAPTOR_GATE_HOLDER
   process.env.RAPTOR_GATE_HOLDER = String(process.pid)
@@ -1042,11 +1055,13 @@ export default async function setupBrowser(config, deps = {}) {
   if (process.env.CI !== undefined) return
   // These two picture configurations use their own pre-served build.
   if (/[\\/]tapjump[\\/](?:pics|repro)\.config\.ts$/.test(config.configFile)) {
-    requireExclusive('npx playwright test -c ' + config.configFile)
+    requireExclusive('npx playwright test -c ' + config.configFile, 'chosen browser files')
     return
   }
-  const job = browserRequest(deps.args ?? process.argv.slice(3), config.workers)
+  const args = deps.args ?? process.argv.slice(3)
+  const job = browserRequest(args, config.workers)
   const inside = ownExclusive()
+  const facts = { command: ['npx playwright test', ...args].join(' ') }
   let finish, server, completed, expired, valid, closing
   function stopPreview() {
     if (server) closing ??= bounded(Promise.resolve().then(()=>server.close()))
@@ -1061,7 +1076,10 @@ export default async function setupBrowser(config, deps = {}) {
     if (expired || valid?.() === false) throw Error('Browser booking expired. Retry the whole group.')
   }
   try {
-    if (!inside && job.type === 'exclusive') finish = await startHeavy(job.kind, deps.pc)
+    if (job.type === 'exclusive') {
+      if (inside) enterHold(job.kind, deps.pc, facts)
+      else finish = await startHeavy(job.kind, deps.pc, facts)
+    }
     const env = { ...process.env }
     const endBuild = await startLightJob('build', deps.pc, env)
     let built = false

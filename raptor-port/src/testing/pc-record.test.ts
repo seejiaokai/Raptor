@@ -109,7 +109,7 @@ it('registers one unit job at the root across both projects, using actual filena
   const kinds = run(js(`
     import setup from './scripts/pc-record.mjs'
     import {createPC} from './scripts/pc-places.mjs'
-    const pc = createPC({sample:async()=>0})
+    const pc = createPC({sample:async()=>0, door:()=>({run:true, why:'windows'})})
     import assert from 'node:assert/strict'
     for (const [filenamePattern, hits] of [[undefined], [['one.test.ts']], [['folder']], [['a','b']],
       [['one'], 1], [['shared.test.ts'], 2], [['folder'], 3], [['none'], 0]]) {
@@ -201,7 +201,7 @@ it('passes the holder to every run child without starting any real gates', () =>
       return child
     }
     syncBuiltinESMExports()
-    process.argv = ['node', resolve('scripts/gatelock.mjs'), 'run', '--logs', process.env.HP_SHOTS]
+    process.argv = ['node', resolve('scripts/gatelock.mjs'), 'run', '--why', 'windows', '--logs', process.env.HP_SHOTS]
     await import('./scripts/gatelock.mjs')
   `))
   expect(output).toContain('own=true')

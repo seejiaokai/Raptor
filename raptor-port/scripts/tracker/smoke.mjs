@@ -27,7 +27,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 
 import { requireExclusive } from '../pc-places.mjs';
-requireExclusive('npm run smoke:tracker');
+requireExclusive('npm run smoke:tracker', 'Tracker smoke');
 const PORT = process.env.SMOKE_PORT || 4179;
 const OWN_SERVER = !process.env.APP_URL;
 const URL = process.env.APP_URL || `http://localhost:${PORT}/`;

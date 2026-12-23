@@ -30,7 +30,9 @@ function fixture(t) {
   let now = Date.now()
   const messages = []
   const opts = { lock, root, now: () => now, branch: 'test', session: 'one',
-    log: line => messages.push(line), sample: async () => 0, busy: async () => false }
+    log: line => messages.push(line), sample: async () => 0, busy: async () => false,
+    // The door's answer hangs on this machine's git: a stand-in that lets everything in. pc-door.test.mjs asks the real one.
+    door: () => ({ run: true, why: 'windows' }) }
   const pc = createPC(opts)
   const env = { RAPTOR_GATE_LOCK: lock, RAPTOR_PC_RECORD: root, RAPTOR_GATE_HISTORY: join(dir, 'history') }
   const old = process.env
@@ -668,7 +670,8 @@ function npmProbe(t) {
   fs.mkdirSync(join(cwd,'scripts'),{recursive:true})
   fs.mkdirSync(bin,{recursive:true})
   fs.writeFileSync(join(cwd,'package.json'),'{"type":"module"}')
-  for (const name of ['pc-browser','pc-places','gatelock','pc-record','pc-install']) {
+  fs.mkdirSync(join(cwd,'scripts/ci'))
+  for (const name of ['pc-browser','pc-places','gatelock','pc-record','pc-install','pc-door','ci/tests-form']) {
     fs.copyFileSync('scripts/'+name+'.mjs',join(cwd,'scripts',name+'.mjs'))
   }
   const cli = join(bin,'npm-cli.js')
@@ -3801,7 +3804,7 @@ cp.spawn = (cmd, args, options) => {
   return fake
 }
 syncBuiltinESMExports()
-process.argv = [process.argv[0], gl, 'run', '--logs', ${JSON.stringify(join(dir, 'logs'))}]
+process.argv = [process.argv[0], gl, 'run', '--why', 'windows', '--logs', ${JSON.stringify(join(dir, 'logs'))}]
 await import(pathToFileURL(gl).href)
 `)
   const r = cp.spawnSync(process.execPath, ['--import', './scripts/pc-test-cpu.mjs', script], { encoding: 'utf8', timeout: 25000 })
@@ -4009,7 +4012,7 @@ function blindLauncher(dir, mode) {
     process.env.GATELOCK_WHO = 'blind'
     syncBuiltinESMExports()
     process.argv = mode === 'interrupt'
-      ? [process.execPath, gl, 'run', '--logs',
+      ? [process.execPath, gl, 'run', '--why', 'windows', '--logs',
          ${JSON.stringify(join(dir, 'logs'))}]
       : [process.execPath, gl, 'exec', 'blind - test', '--', 'demo']
     await import('./scripts/gatelock.mjs')

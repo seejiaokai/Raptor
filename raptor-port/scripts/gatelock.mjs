@@ -41,6 +41,7 @@ import { join, resolve, dirname, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir, tmpdir } from 'node:os'
 import { createServer, connect } from 'node:net'
+import { booksItself, door, wholeCheck } from './pc-door.mjs'
 
 export const LOCK = process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock')
 export const STALE_MS = 2 * 60 * 60 * 1000
@@ -136,8 +137,9 @@ export function noteChild(p, lock = LOCK, holderPid = process.pid) {
 /* one attempt: true when this caller now holds it. The owner file names the chat — its branch in the first line, and the
    app's own number for the session that took it — never the take command's process, which is gone the moment a lock is
    taken by hand and so told a waiter nothing ([GATELOCK-STALE-LIVE]). */
-/** @param {string} who @param {string} [lock] @param {number | null} [holderPid] @param {string | null} [kind] */
-export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session = mySession(), waiting = false) {
+/** @param {string} who @param {string} [lock] @param {number | null} [holderPid] @param {string | null} [kind]
+ *  @param {string} [session] @param {boolean} [waiting] @param {string | null} [why] the door's reason (pc-door.mjs) */
+export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session = mySession(), waiting = false, why = null) {
   if (existsSync(lock)) return false
   const stage = lock + '.taking-' + randomUUID()
   // Both fields must stay on one line: the guard reads process numbers with a multiline match.
@@ -147,6 +149,8 @@ export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session
   try {
     mkdirSync(stage)
     writeFileSync(join(stage, 'owner.txt'), `${who}\nstarted: ${new Date().toISOString()}\nsession: ${oneLine(session)}\n${k ? `kind: ${k}\n` : ''}${holderPid ? `holder-pid: ${holderPid}\n` : 'taken by hand: refresh it with `gatelock.mjs beat` while its run goes on\n'}`)
+    if (why) appendFileSync(join(stage,'owner.txt'), `why: ${oneLine(why)}\n`)
+    // Last: the handover takes this line off the end.
     if (waiting) appendFileSync(join(stage,'owner.txt'), 'waiting: drain\n')
     renameSync(stage, lock)
     return true
@@ -361,7 +365,7 @@ function handOver(lock, owner) {
   } finally { rmSync(staged, {force:true}) }
 }
 
-export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.log, holderPid = null, kind = null, pc } = {}) {
+export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.log, holderPid = null, kind = null, pc, why = null } = {}) {
   let said = false, warned = false
   const merge = basename(lock) === '.raptor-merge-lock'
   // Heavy work runs only through its owning launcher (ownership plan piece 7, his D4032).
@@ -370,7 +374,7 @@ export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.l
   const waitingPid = holderPid
   const deadline = Date.now() + STALE_MS
   for (;;) {
-    if (tryTake(who, lock, waitingPid, kind, mySession(), !merge)) {
+    if (tryTake(who, lock, waitingPid, kind, mySession(), !merge, why)) {
       if (merge) return true
       let owner, stop
       try {
@@ -391,9 +395,9 @@ export async function take(who, { lock = LOCK, everyMs = 30_000, log = console.l
     }
     const s = status(lock)
     // a lock that cannot be broken (a folder still in use) is waited on like any other — never retried without a pause
-    const why = breakReason(s)
-    if (why === 'gone' && breakLock(lock, s)) { log(`gatelock: broke a lock whose run ended without releasing it — ${s.owner.split('\n')[0]}`); continue }
-    if (why === 'stale' && breakLock(lock, s)) { log(`gatelock: broke a stale lock (no sign of life for ${Math.round(s.ageMs / 60000)} min) — ${s.owner.split('\n')[0]}`); continue }
+    const broken = breakReason(s)
+    if (broken === 'gone' && breakLock(lock, s)) { log(`gatelock: broke a lock whose run ended without releasing it — ${s.owner.split('\n')[0]}`); continue }
+    if (broken === 'stale' && breakLock(lock, s)) { log(`gatelock: broke a stale lock (no sign of life for ${Math.round(s.ageMs / 60000)} min) — ${s.owner.split('\n')[0]}`); continue }
     if (!merge && Date.now() >= deadline) throw Error('PC lock still held. Retry the command.')
     if (!said && s) {
       log(`gatelock: waiting — held by ${s.owner.split('\n')[0]} (last sign of life ${Math.round(s.ageMs / 60000)} min ago)`)
@@ -501,10 +505,10 @@ function runOne(cmd, args, cwd, file, env = process.env) {
     p.on('error', () => { out.end(); res(1) })
   })
 }
-async function runAll(from, logs) {
+async function runAll(from, logs, why) {
   mkdirSync(logs, { recursive: true })
   const who = `${process.env.GATELOCK_WHO || branchName(from)} — the full gate set`
-  await take(who, { holderPid: process.pid, kind: 'the full gate set' })
+  await take(who, { holderPid: process.pid, kind: 'the full gate set', why })
   releaseOnSignal()
   stopBeat = keepBeating()
   let bad = 0, passed = false
@@ -598,6 +602,12 @@ function releaseOnSignal() {
   }
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) { try { process.on(sig, stop) } catch {} }
 }
+/* a command run with no lock of this launcher's: shown, ended with it, its code passed on */
+async function runPlain(cmd) {
+  const p = child = spawn(cmd, { shell: true, stdio: 'inherit', detached: process.platform !== 'win32' })
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) { try { process.on(sig, () => { stopTree(p); process.exit(130) }) } catch {} }
+  process.exitCode = await new Promise(res => { p.on('close', c => res(c ?? 1)); p.on('error', () => res(1)) })
+}
 /* the branch, so the lock's owner line names it (the guard matches "<branch> — …"); a worktree's .git is a file, so ask git */
 export function branchName(from, fallback = 'a chat', timeout = 0) {
   try { const r = spawnSync('git', ['symbolic-ref', '--short', '-q', 'HEAD'], { cwd: from, encoding: 'utf8', windowsHide: true, timeout }); return (r.status === 0 && r.stdout.trim()) || fallback } catch { return fallback }
@@ -611,7 +621,9 @@ async function main() {
   // an option is read only before a "--": what follows it is exec's command, whose own words are never ours
   const dash = rest.indexOf('--'), ours = dash >= 0 ? rest.slice(0, dash) : rest
   const opt = n => { const i = ours.indexOf(n); return i >= 0 ? ours[i + 1] : null }
-  const who = ours.find((word, i) => !word.startsWith('--') && ours[i - 1] !== '--kind')
+  const who = ours.find((word, i) => !word.startsWith('--') && !['--kind', '--why', '--chat'].includes(ours[i - 1]))
+  // a missing value reads as an empty reason, which the door refuses with its list
+  const typed = ours.includes('--why') ? opt('--why') ?? '' : undefined
   if (verb === 'status') {
     const { livePorts } = await import('./pc-record.mjs')
     const { createPC, processorPercent } = await import('./pc-places.mjs')
@@ -678,15 +690,28 @@ async function main() {
   else if (verb === 'run') {
     const from = resolve(opt('--from') || join(dirname(fileURLToPath(import.meta.url)), '..'))
     const logs = resolve(opt('--logs') || join(tmpdir(), 'raptor-gates'))
+    const asked = door('the full gate set', { why: typed, cwd: from, branch: branchName(from), command: 'npm test' })
+    if (!asked.run) { console.error(asked.text.replace(/ exec ".*$/m, ' run --why <private|windows|timing>')); process.exitCode = asked.code; return }
     let code = 1
-    try { code = (await runAll(from, logs)) ? 1 : 0 } catch (e) { console.log(String(e && e.message || e)) }
+    try { code = (await runAll(from, logs, asked.why)) ? 1 : 0 } catch (e) { console.log(String(e && e.message || e)) }
     process.exitCode = stopping ? 130 : code
   } else if (verb === 'exec' && who && dash > 0 && rest.length > dash + 1) {
     // one word after "--" is a whole command line, run as written; several are words, each kept whole
     const parts = rest.slice(rest.indexOf('--') + 1)
     const cmd = parts.length === 1 ? parts[0] : parts.map(a => /[\s"&|;<>]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a).join(' ')
+    // Inside its own hold: the command is part of that hold, its key unchanged. A command that books for itself (one test
+    // file, a build, an install) needs no hold at all: its own runner books a small place, or meets the door.
+    if (membership().inside) return runPlain(cmd)
+    const { browserRequest } = await import('./pc-places.mjs')
+    const oneBrowserFile = args => browserRequest(args, 1).type === 'browser'
+    if (typed === undefined && booksItself(parts, { oneBrowserFile })) return runPlain(cmd)
+    const kind = wholeCheck(parts)
+    const asked = door(kind, { why: typed, branch: branchName(process.cwd()), command: cmd })
+    if (!asked.run) { console.error(asked.text); process.exitCode = asked.code; return }
+    // On stderr: a caller may be reading the command's own output.
+    if (asked.why === 'no-route') console.error('gatelock: this command is not read: anything inside it that GitHub can run will be refused (D4430)')
     // its kind, for the expected finish: named with --kind, else the command line itself (the same command, the same kind)
-    await take(who, { holderPid: process.pid, kind: opt('--kind') || cmd })
+    await take(who, { holderPid: process.pid, kind: opt('--kind') || cmd, why: asked.why })
     releaseOnSignal()
     stopBeat = keepBeating()
     let code = 1
@@ -715,5 +740,5 @@ async function main() {
       if (!stopping || await quietPorts()) endHold(code === 0, ` (the command exited ${code})`)
     }
     process.exitCode = stopping ? 130 : code
-  } else { console.log('usage: gatelock.mjs status [--json] | port [--who "<who>"] | port --release <port> [--force] | take "<who — what>" [--kind <k>] | release [--failed] [--force] | beat | run [--from raptor-port] [--logs dir] | exec "<who — what>" [--kind <k>] -- <command>'); process.exitCode = 2 }
+  } else { console.log('usage: gatelock.mjs status [--json] | port [--who "<who>"] | port --release <port> [--force] | take "<who — what>" [--kind <k>] | release [--failed] [--force] | beat | run [--why <r>] [--from raptor-port] [--logs dir] | exec "<who — what>" [--why <private|windows|timing>] [--chat <n>] [--kind <k>] -- <command>'); process.exitCode = 2 }
 }
