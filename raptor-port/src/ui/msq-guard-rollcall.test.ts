@@ -304,7 +304,7 @@ const FRAMES: Record<string, string[]> = {
   'leavewar/ui/SettingsSheet.tsx': ['row lwsheet'],
   'leavewar/ui/Sheet.tsx': ['no a comment', 'row lwsheet'],
   'leavewar/ui/WarSheet.tsx': ['row lwsheet'],
-  'leavewar/ui/lwescape.ts': ['no how anything on the Leave War joins the Escape list — each window its own row'],
+  'leavewar/ui/lwescape.ts': ['no how anything on the Leave War joins the Escape list — each window its own row', 'no the same, for what a component draws'],
   'leavewar/ui/select.ts': ['no a selector — what a press may start on'],
   'ui/AskCard.tsx': ['no a selector — the frames a card hangs in', DEF, 'no inside the hook\'s own body', 'no the card\'s own body — each use is counted where it is drawn'],
   /* G1-2a (chat 321): "Discard what you typed?" is the doors' own question, asked BEFORE anything closes and answered by the
@@ -579,6 +579,7 @@ const TRK_FRAME_RE = new RegExp(FRAME_RE.source + '|className="pop"|className="l
 const trkFramesIn = (src: string): string[] => [...src.matchAll(TRK_FRAME_RE)].map(m => m[0].trim().replace(/\($/, ''))
 /* THE TRACKER'S FRAMES, per file, in source order: `trk <id>` — drawn from that TRK_WINDOWS state; `no <reason>` */
 const TRK_FRAMES: Record<string, string[]> = {
+  'tracker/app/core.js': ['no an event\'s details he opened himself — a note, Escape puts it away'],
   'tracker/components/useTrkWindow.js': ['no how the Tracker\'s windows join the app\'s Escape list — each window its own id'],
   'tracker/components/FlexSettings.jsx': ['trk flexWinOpen', 'trk flexWinOpen', 'trk flexWinOpen'],
   'tracker/components/Header.jsx': ['no a menu of the bar — a list, a press outside closes it (§3.2 (g))', 'no Find on a narrow screen — the search strip', 'no its matches — a list'],

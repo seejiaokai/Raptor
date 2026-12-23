@@ -25,7 +25,7 @@ const NOT_OPENED: Record<string, string> = {
   '.dcal-layer.dcal-patch': 'takes the second click of a double-click where a calendar just stood; nothing is seen',
 }
 /** always on the page, and up only with this class: the table names it so */
-const UP: Record<string, string> = { '.menupanel': 'on', '.drawer': 'open', '.findpanel': 'on', '.findlist': 'on', '#detailBubble': 'kept' }
+const UP: Record<string, string> = { '.menupanel': 'on', '.drawer': 'open', '.findlist': 'on', '#detailBubble': 'kept' }
 
 const SRC = join(process.cwd(), 'src')
 const sheets = (d: string): string[] => readdirSync(d).flatMap(n => { const p = join(d, n); return statSync(p).isDirectory() ? sheets(p) : n.endsWith('.css') ? [p] : [] })

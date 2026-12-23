@@ -839,10 +839,10 @@ small.hint{color:var(--muted);font-size:11px}
     own absolutely positioned children — the exact fault that made every menu
     panel untappable. left/right rather than a width, so it cannot be wrong. */
  #hSearchBtn{display:inline-flex}
- .findpanel{position:fixed;left:6px;right:6px;z-index:52;display:none;gap:6px;
+ .findpanel{display:none}
+ .findpanel.on{position:fixed;left:6px;right:6px;z-index:52;display:flex;gap:6px;
    background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 8px;
    box-shadow:0 8px 26px rgba(0,0,0,.5)}
- .findpanel.on{display:flex}
  .findbox{flex:1 1 auto}
  #hSearch{flex:1 1 auto;min-width:0;width:auto}
  /* The strip is position:fixed, so the list hangs off IT, full width. */

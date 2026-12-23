@@ -127,8 +127,10 @@ export function drawOrder(list: readonly Standing[]): void {
   }
   /* a strip pinned under the app's top bar tucks a few points of itself behind the bar's foot (Admin → Users'): risen, it would cover the foot, so
      the bar goes with it, just above it */
-  const head = document.querySelector<HTMLElement>(TOPBAR)
-  for (const n of [...nodes.values()]) if (head && n.el !== head && !n.up && n.el.matches(RISING) && n.own < TOPBAR_AT) { const h = node(head); h.place = Math.max(h.place, n.place + 0.5) }
+  for (const n of [...nodes.values()]) {
+    const head = !n.up && n.own < TOPBAR_AT && n.el.matches(RISING) ? document.querySelector<HTMLElement>(TOPBAR) : null
+    if (head) { const h = node(head); h.place = Math.max(h.place, n.place + 0.5) }
+  }
   const drawn = new Map<HTMLElement, number>()
   for (const parent of new Set([...nodes.values()].map(n => n.up))) {
     let top = -1
