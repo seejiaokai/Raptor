@@ -96,7 +96,7 @@ His question: *"just to confirm did my rule say to have 1 opus to build the mock
 
 Rule line: with those of 14 to 19 at this round's end, by Opus, checked by a fresh Opus. Its home: `.claude/rules/decisions/how-we-work.md` §Models and readers and §Showing him, asking him (every line citing D4337), and `.claude/skills/brainstorming/mockups-on-the-real-app.md` §Showing It.
 
-## 23 Dec 26, about 14:41, to chat 530: the Save page (WAITING FOR HIS ANSWER)
+## 23 Dec 26, about 14:41, to chat 530: the Save page (ANSWERED the same evening, below: "Yes to the save page")
 
 https://claude.ai/artifact/7TanM4JgU1ajR69pk6KCqq, version 1798008071-c256. It asks: the rule, yes or the row to change (a yes covers its five details and answers question 13); Q1, A recommended; Q2, A recommended.
 
@@ -122,3 +122,12 @@ His words: *"Both as recommended"*. He was asked three things in one message, nu
 - **1, yes.** The case: on a phone a swap on a weekend is left unanswered, the yellow bar "Not swapped, OIL not answered" stands at the top, and an empty seat is tapped. The names panel starts just below the bar; it covered the bar and the top buttons. Told: the list of names starts a little lower.
 - **2, yes.** The case: the Calendar window is open over Admin → Users and "Filter" is pressed. Its choices open in front of the Calendar; they opened behind it.
 - **3, yes.** Told: GitHub's check on the notes needs more than 8 minutes on this branch, so it is stopped before it finishes; he lowered it himself on 20 Dec 26 (D4259); the check stays as strict.
+
+## 23 Dec 26, about 20:50, to chat 556: the Save page answered
+
+His words: *"Yes to the save page. Anyway after the multi sqn is done I'll do the GitHub repo transfer"*. Just before, he asked: *"If I agree on the save now. Will there be another mock up drawn when we go to the leave and combine all these inputs from multiple places. So we won't build until everything is firmed up right? After the multi sqn chat"*.
+
+- **What the yes covers, as he was told in the chat:** the page's rule and its five details (nothing typed is saved unless a button is pressed, every button takes what was typed with it, closing with something unsaved asks first and "Discard" drops all of it); Q1 A, where Save shows; Q2 A, a file and the "till" tick wait for Save. It answers question 13 too (A). The page: https://claude.ai/artifact/7TanM4JgU1ajR69pk6KCqq, version 1798008071-c256.
+- **What he was told of the order, and did not object to:** one drawing of both Leave War windows, everything that changes them in it, built only after multi-squadron is live (D3027) and once he has approved the drawing; then Leave War, Inputs and the schedule as one design, drawn before anything is built (D2782), where Save is looked at again and he is asked if it must change. Whether the second is outlined before the first is built is open: recommended to him, not answered.
+- **Rule lines OWED, by Opus, checked by a fresh Opus, before Save is drawn or built:** the Save rule with its details, Q1 and Q2. Read D3349, D3413, D4005 and D4276 first: it may replace parts of them.
+- **The repo transfer** is [GITHUB-SHRINK] (D3376), which already waits for the multi-squadron batch: his plan confirmed, nothing new to rule.
