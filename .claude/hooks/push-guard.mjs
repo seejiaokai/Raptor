@@ -28,6 +28,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { ELSEWHERE, HEAVY_ELSEWHERE, LOCK, holderGone, membership, status } from '../../raptor-port/scripts/gatelock.mjs'
 import { browserRequest } from '../../raptor-port/scripts/pc-places.mjs'
 import { npmCommand, npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
+import { files, launches, opensBrowser } from '../../raptor-port/scripts/pc-door.mjs'
 
 const MAIN = /^(main|master)$/;
 
@@ -306,22 +307,6 @@ function pushVerdict(p, deps) {
 }
 
 // ---- the PC lock -----------------------------------------------------------------------------------------------------
-// options that take a value (so the value is not a test file), for npm, vitest and playwright
-const VALUED = /^(--project|--grep|-g|--grep-invert|--reporter|--workers|-j|--config|-c|--retries|--repeat-each|--shard|--timeout|--output|-t|--testNamePattern|--dir|--root|--environment|--pool|--bail|--maxWorkers|--minWorkers|--exclude|--testTimeout|--outputFile|--max-failures|--prefix|-C|--workspace|-w)$/;
-/** Words naming test files: not options, not an option's value, not a number, not a whole folder. */
-function files(w, from) {
-  const out = [];
-  for (let j = from; j < w.length; j++) {
-    const x = w[j];
-    if (x === '--') continue;
-    if (x.startsWith('-')) { if (VALUED.test(x)) j++; continue; }
-    const f = x.replace(/^\.[\\/]/, '');
-    if (/^\d+$/.test(f) || /[\\/]$/.test(f) || /^((raptor-port[\\/])?(src|e2e)|\.|)$/.test(f)) continue;
-    out.push(x);
-  }
-  return out;
-}
-
 /** What a step runs, for the PC lock: 'held' (needs this chat to hold it), 'free' (needs no one else to), or null. */
 export function lockNeed(all, q = [], cwd = process.cwd(), warn = () => {}) {
   // a redirect ends the command's own words: `npx vitest run > out.log` names no test file (a quoted ">…" is a word)
@@ -340,20 +325,6 @@ function commandIndex(w) {
     break;
   }
   return p;
-}
-// Ignore quoted examples (including the disposable scripts in the tests).
-const launches = source => /\.launch(?:Server|PersistentContext)?\s*\(/.test(
-  String(source).replace(/'(?:\\.|[^'\\\r\n])*'|"(?:\\.|[^"\\\r\n])*"/g,'""'))
-// Follow local helpers too (for example itflow/capture -> lib).
-function opensBrowser(file, seen = new Set()) {
-  if (seen.has(file)) return false
-  seen.add(file)
-  let source
-  try { source = readFileSync(file, 'utf8') } catch { return false }
-  if (launches(source)) return true
-  for (const [, name] of source.matchAll(/(?:\bfrom\s*|\b(?:import|require)\s*\(?\s*)['"](\.{1,2}\/[^'"]+\.[cm]?[jt]s)['"]/g))
-    if (opensBrowser(resolve(dirname(file),name),seen)) return true
-  return false
 }
 const gapWarning = 'A command written on the spot that calls another script, a browser started outside the counter or a new or unusual option can leave browsers uncounted. If a browser test fails while this may have happened, run it again with the PC free.'
 /** The lock a command needs when its tool sits at word `p`. */
