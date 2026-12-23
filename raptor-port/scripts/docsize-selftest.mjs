@@ -1560,8 +1560,9 @@ guided('…stated only in the guide\'s head', true, c => { rule73(c); c.edit(WHE
 guided('a second line of the guide leaving off the same change is new, and fails', true, c => inGuide(c, '- And the night is selected again here, as first ruled [D71].'), `${WHEN} line 9 states D71 but does not cite D72`)
 guided('a guide line left behind by a new ruling that changes it fails', true, c => { rule73(c, '**— NARROWED 23 Sep 26 BY D73: less.** '); inGuide(c, RULE73) }, `${WHEN} line 7 states D71 but does not cite D73`)
 const TIDIED = { tidied: '24 Sep 26 — two repeats joined; compared by a fresh Opus' }
-guided('the page\'s figure raised, nothing said to be tidied (D4502)', true, c => { roomRow(c, 5100) }, 'raises the page from 5,000 to 5,100, but its "Last tidied" line is the one it had')
-guided('…raised in a change that says what was tidied: allowed, and said loudly', false, c => { roomRow(c, 5100, TIDIED) }, '*** RAISED — raptor-port/docs/how-we-work-room.md: the page from 5,000 to 5,100')
+guided('the page\'s figure raised, nothing said to be tidied (D4502)', true, c => { roomRow(c, 5100) }, 'raises what the page may fill from 5,000 to 5,100, but its "Last tidied" line is the one it had')
+guided('…raised in a change that says what was tidied: allowed, and said loudly', false, c => { roomRow(c, 5100, TIDIED) }, '*** RAISED — raptor-port/docs/how-we-work-room.md: what the page may fill from 5,000 to 5,100')
+guided('…raised in one commit with app code (the fresh read\'s 5)', true, c => { roomRow(c, 5100, TIDIED); c.edit('raptor-port/src/app.ts', x => x + 'export const b = 2\n'); c.commit('sneak') }, 'touches raptor-port/src')
 guided('a section too full for its figure (D4502)', true, c => { roomRow(c, 5000, { other: 100 }) }, '§Overnight runs of raptor-port/docs/how-we-work-when-needed.md is ')
 guided('the page filled into the room held for another job (D4502)', true, c => { roomRow(c, 5000, { held: [['job one', 4900]] }) }, 'less 4,900 held for job one')
 guided('the figures\' file gone', true, c => { c.git('rm', '-q', ROOM) }, 'how-we-work-room.md could not be read')
@@ -1583,8 +1584,8 @@ const mainMoves = (c, to, resolve = () => {}) => {
 }
 const atFork = { base: c => c.git('merge-base', 'HEAD', 'main').trim() }
 guided('main\'s own raise while main is brought in: not this branch\'s (D4502)', false, c => mainMoves(c, 5100), undefined, atFork)
-guided('…a raise past main\'s in that merge, nothing more tidied', true, c => mainMoves(c, 5100, () => roomRow(c, 5200, TIDIED)), 'raises the page from 5,100 to 5,200', atFork)
-guided('…main having lowered it, the branch\'s old higher figure kept in that merge', true, c => mainMoves(c, 4000, () => roomRow(c, 5000, TIDIED)), 'raises the page from 4,000 to 5,000', atFork)
+guided('…a raise past main\'s in that merge, nothing more tidied', true, c => mainMoves(c, 5100, () => roomRow(c, 5200, TIDIED)), 'raises what the page may fill from 5,100 to 5,200', atFork)
+guided('…main having lowered it, the branch\'s old higher figure kept in that merge', true, c => mainMoves(c, 4000, () => roomRow(c, 5000, TIDIED)), 'raises what the page may fill from 4,000 to 5,000', atFork)
 mover('the recorder takes a general ruling stated only in the guide, its section pointed to; the guide\'s old debt is not printed (D4500)', true, { prep: c => { withWhen(c); rule73(c); inGuide(c, RULE73) }, args: ['--rulings'], check: (c, r) => /STATE ON THE PAGES/.test(r.stdout) ? 'an edit was still owed' : '' })
 mover('…and one stated nowhere is owed, the guide named beside the page', false, { prep: c => { withWhen(c); rule73(c) }, args: ['--rulings'], check: (c, r) => !/D73 \("Rule ac\."\): no line of .*how-we-work\.md states it.* state it in the section of raptor-port\/docs\/how-we-work-when-needed\.md opened then/.test(r.stdout) ? 'the edit owed did not name the guide' : /states D71/.test(r.stdout) ? 'the guide\'s old debt was printed' : '' })
 mover('…a new debt of the guide is printed as the gate reads it', false, { prep: c => { withWhen(c); inGuide(c, '- And the night is selected again here, as first ruled [D71].') }, args: ['--rulings'], check: (c, r) => /how-we-work-when-needed\.md line 9 \(## Overnight runs\) states D71: cite D72/.test(r.stdout) ? '' : 'the edit owed was not printed' })

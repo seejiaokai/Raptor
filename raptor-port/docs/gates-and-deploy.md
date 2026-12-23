@@ -457,8 +457,8 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   both sides. Commit this branch's necessary renumbering before the records merge reads the tip.
   Check the combined size against each shared limit. Commit the merge with every limit as `main` had it.
   Rerun the document check after the merge commit. Then raise any rulings page limit the joined lines need
-  in a separate notes-only commit (D29, D3601, D4072). How we work or a guide section over: make room first in that
-  commit, no rule dropped, and raise only if it still does not fit (D4502). Check again.
+  in a separate notes-only commit (D29, D3601, D4072). How we work or a guide section over: make room first, as
+  `how-we-work-room.md` says, a fresh Opus comparing, and raise only if it still does not fit (D4502). Check again.
 - For code clashes resolve the hunk, never `--ours` or `--theirs` on a whole file. Compare the result
   against both branches' intended changes.
   Test affected files before cutting reader copies. Restage later fixes and check the staged diff and status.

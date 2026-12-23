@@ -56,7 +56,7 @@ tiers: `raptor-port/docs/doc-budget.md`; this file is its short, always-loaded f
 
 ## When it leaves — moved whole, never deleted, never reworded
 - A **finished backlog item** → `OUTSTANDING-ARCHIVE.md`, by
-  `node raptor-port/scripts/backlog-archive.mjs <ID> --homes <file>`, after its lasting facts have a pointer in a live doc (D29, D137) and a test holds each
+  `node raptor-port/scripts/backlog-archive.mjs <ID> --homes <file>`, after its lasting facts have a pointer in a live doc (D29, D137, D4502) and a test holds each
   look-only choice it carries, naming its ruling (D3241, D3243).
 - A **replaced ruling, one a later ruling restates in full — the usual way a new ruling changes an old one (D971,
   D3244, a fresh reader checking each) — or a spent one-off
@@ -99,6 +99,6 @@ tiers: `raptor-port/docs/doc-budget.md`; this file is its short, always-loaded f
   registered, two `## Now` blocks for one branch, a new reference doc no map names), and `HANDOFF.md` losing its shape
   — a block's `<!-- /now -->`, or one of `## Now`, `## Next, in order`, `## Gate baseline` (each once, in that order).
 - Each always-read file also has a size tripwire: crossing it means "move what does not belong here to its home", never
-  "cut to a number" (D141, D390, D1735). How we work and its guide make room first; the limit rises only if that fails, unasked (D4502). A change that touches `raptor-port/src` never trims a document (D29, D137).
+  "cut to a number" (D141, D390, D1735). How we work and its guide make room first; the limit rises only if that fails, unasked (D4502), and there the tidy is made even in a change that touches `raptor-port/src`, in a commit of its own (the agent's reading). Such a change never trims any other document (D29, D137).
 
 ## The old wording of this file, its stories and worked examples with it — moved whole to `raptor-port/docs/archive/rule-files-2026-11-08.md` (D138, D1735)

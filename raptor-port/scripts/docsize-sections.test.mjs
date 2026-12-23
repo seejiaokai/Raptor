@@ -410,13 +410,13 @@ test('the page is too full at its limit less the room held for named jobs; each 
   assert.deepEqual(roomSays().fails, [])
   assert.deepEqual(roomSays({ page: pageOf(1000), guide: guideOf(400, 700) }).fails, [])      // to the byte
   const over = roomSays({ page: pageOf(1001) }).fails
-  assert.equal(over.length, 1); assert.match(over[0], /how-we-work\.md is 1 byte over the 1,000 it may fill now \(1,500, less 500 held for job one \(`claude\/one`\), job two\)/)
+  assert.equal(over.length, 1); assert.match(over[0], /how-we-work\.md is 1 byte over the 1,000 it may fill now \(1,500, less 500 held for job one \(`claude\/one`\), job two; /)
   const night = roomSays({ guide: guideOf(450, 700) }).fails
   assert.equal(night.length, 1); assert.match(night[0], /§Overnight runs of raptor-port\/docs\/how-we-work-when-needed\.md is 50 bytes over its 400/)
   assert.match(roomSays({ guide: guideOf(400, 701) }).fails.join(), /§Compaction .* is 1 byte over its 700/)
   /* what to do is said each time, in his order: make the room, a fresh read, only then the figure, and never ask him */
   for (const f of [over[0], night[0]]) {
-    const at = [/make room first, before this change goes live, in a commit of its own/, /No rule is dropped or changed/, /a fresh Opus/, /Only if it still does not fit/, /raptor-port\/docs\/how-we-work-room\.md/, /without asking him/].map(r => f.search(r))
+    const at = [/make room first, before this change goes live, in a commit of its own/, /No rule is dropped or changed/, /a fresh Opus/, /Only if it still does not fit/, /raise its figure in raptor-port\/docs\/how-we-work-room\.md/, /without asking him/].map(r => f.search(r))
     assert.ok(at.every((x, i) => x > (at[i - 1] ?? -1)), f)
   }
   /* Windows line ends count once, and letters by their bytes */
@@ -424,8 +424,8 @@ test('the page is too full at its limit less the room held for named jobs; each 
   assert.equal(roomSays({ page: pageOf(1000).replace('xx', '—') }).fails.length, 1)
 })
 
-test('a figure goes up only in a change that says what was tidied; down, or a held share given up by its job, is free (D4502)', () => {
-  const ups = [[swap('The page', '1,600'), /the page from 1,500 to 1,600/], [swap('§Compaction', '800'), /§Compaction from 700 to 800/], [swap('Any other section', '500'), /any other section from 400 to 500/],
+test('a figure goes up only in a change that says what was tidied; down, is free; taking held room is a raise like any other (D4502)', () => {
+  const ups = [[swap('The page', '1,600'), /what the page may fill from 1,000 to 1,100/], [swap('§Compaction', '800'), /§Compaction from 700 to 800/], [swap('Any other section', '500'), /any other section from 400 to 500/],
     [[...ROOM_ROWS, ['§Overnight runs', '450']], /§Overnight runs from 400 to 450/]]
   for (const [rows, what] of ups) {
     const bare = roomSays({ now: roomFile(rows) })
@@ -436,17 +436,37 @@ test('a figure goes up only in a change that says what was tidied; down, or a he
   for (const rows of [swap('The page', '1,400'), swap('§Compaction', '650'), swap('Any other section', '350')]) assert.deepEqual(roomSays({ now: roomFile(rows) }), { fails: [], notes: [] })
   /* a section's own row taken out: it falls to the common figure, which is lower here */
   assert.deepEqual(roomSays({ now: roomFile(drop('§Compaction')), guide: guideOf(300, 390) }), { fails: [], notes: [] })
-  /* job one brings its lines in and gives up its share: the page may fill that much more, and it is said */
-  const took = roomSays({ now: roomFile(drop('Held: job one (`claude/one`)')), page: pageOf(1300) })
-  assert.deepEqual(took.fails, []); assert.match(took.notes.join(), /300 held for job one .* given up/)
-  assert.match(roomSays({ now: roomFile(swap('Held: job two', '50')) }).notes.join(), /150 held for job two given up/)
+  /* held room taken, by the job it is for or by another, needs the line too: it once passed with only a note, and a row
+     taken out, lowered or no longer read as a row lifted the page's room for anyone (the fresh Opus read, 24 Dec 26) */
+  const taken = [drop('Held: job one (`claude/one`)'), swap('Held: job two', '50')]
+  for (const rows of taken) assert.match(roomSays({ now: roomFile(rows) }).fails.join(), /what the page may fill from 1,000 to 1,\d+, but its "Last tidied" line is the one it had/)
+  const took = roomSays({ now: roomFile(taken[0], '25 Dec 26 — job one\'s lines brought in, its room taken'), page: pageOf(1300) })
+  assert.deepEqual(took.fails, []); assert.match(took.notes.join(), /what the page may fill from 1,000 to 1,300/)
+  /* a held row reworded, its figure the same: nothing to say */
+  assert.deepEqual(roomSays({ now: roomFile(ROOM_ROWS.map(r => r[0] === 'Held: job two' ? ['Held: the second job', '200'] : r)) }), { fails: [], notes: [] })
   /* the file's first change has nothing to be measured from */
   assert.deepEqual(roomSays({ was: null }).fails, [])
 })
 
+test('the whole guide is measured: its head, text under a second title, and a section written twice (the fresh Opus read, 24 Dec 26)', () => {
+  const g = guideOf(300, 600), big = '- ' + 'y'.repeat(600) + '\n'
+  assert.match(roomSays({ guide: g.replace('# Guide\n', () => '# Guide\n\n' + big) }).fails.join(), /The text above the first section of .* over its 400/)
+  assert.match(roomSays({ guide: g + '# More\n\n' + big }).fails.join(), /§Compaction .* over its 700/)
+  assert.match(roomSays({ guide: g + fill('## Compaction\n\n- ', 200) }).fails.join(), /§Compaction .* is 100 bytes over its 700/)
+  assert.deepEqual(RL.sectionSizes(g + fill('## Compaction\n\n- ', 200)).filter(([n]) => n === 'Compaction'), [['Compaction', 800]])
+})
+
+test('a job whose room is held is told to take its own row out before it shortens anything; the room line counts what is held', () => {
+  const f = roomSays({ page: pageOf(1200) }).fails[0]
+  assert.ok(f.search(/if this change brings in the lines of one of these jobs, take its row out first/) > 0 && f.search(/take its row out first/) < f.search(/make room first/), f)
+  assert.match(f, /How a tidy is done stands in raptor-port\/docs\/how-we-work-room\.md: read it first/); assert.match(f, /rewrite its "Last tidied" line/); assert.match(f, /and no more/)
+  const line = RL.roomTable(RL.roomOf(roomFile(ROOM_ROWS)), pageOf(900), guideOf(300, 650))
+  assert.match(line, /how-we-work\.md 900 of 1,000 bytes — 100 left/); assert.match(line, /§Overnight runs 100, §Compaction 50/)
+})
+
 test('figures that cannot be read fail, never pass as "no limit"; a section named wrongly too (D4502)', () => {
   for (const bad of ['', '# Room\n', roomFile(drop('The page')), roomFile(drop('Any other section')), roomFile(swap('The page', 'about 1,500')), roomFile(swap('§Compaction', '')), roomFile([...ROOM_ROWS, ['Compaction', '700']]),
-    roomFile([...ROOM_ROWS, ['The page', '9,000']]), roomFile(ROOM_ROWS).replace(/\*\*Last tidied.*\n/, ''), roomFile(ROOM_ROWS, ' ')]) {
+    roomFile([...ROOM_ROWS, ['The page', '9,000']]), roomFile([...ROOM_ROWS, ['Held: job two', '200']]), roomFile(ROOM_ROWS).replace('| §Compaction | 700 |', ' | §Compaction | about 700 |'), roomFile(ROOM_ROWS).replace(/\*\*Last tidied.*\n/, ''), roomFile(ROOM_ROWS, ' ')]) {
     assert.equal(RL.roomOf(bad), null, bad); assert.match(roomSays({ now: bad }).fails.join(), /how-we-work-room\.md could not be read/)
   }
   assert.match(roomSays({ now: roomFile([...ROOM_ROWS, ['§Compactions', '700']]) }).fails.join(), /names §Compactions, which is no section/)

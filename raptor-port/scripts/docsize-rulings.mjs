@@ -871,13 +871,13 @@ export const mainGrowth = ({ mainBytes, baseBytes, merging, hasMain = false }) =
    tidied" line. Whether the tidy was a good one is for the fresh Opus that compares before and after. */
 export const ROOM_FILE = 'raptor-port/docs/how-we-work-room.md'
 const figure = n => n.toLocaleString('en-US'), bytesOf = t => Buffer.byteLength(t.replace(/\r\n/g, '\n'), 'utf8'), plural = n => `${figure(n)} byte${n === 1 ? '' : 's'}`
-const ROOM_WAYS = `make room first, before this change goes live, in a commit of its own that touches no app code: shorten wording, join repeats, put related rules together, archive finished one-offs, and state a rule only some jobs need in its section of ${WHEN_NEEDED} (D4500). No rule is dropped or changed: a fresh Opus that did not do the tidying compares before and after. Only if it still does not fit, raise its figure in ${ROOM_FILE} by what the line needs, without asking him, say there under "Last tidied" what was done, and name both in the closing report (D4502)`
+const ROOM_WAYS = `make room first, before this change goes live, in a commit of its own that touches no app code: archive finished one-offs, move a rule only some jobs need from the page to its section of ${WHEN_NEEDED}, join repeats, shorten wording last. How a tidy is done stands in ${ROOM_FILE}: read it first. No rule is dropped or changed: a fresh Opus that did not do the tidying compares before and after. Only if it still does not fit, raise its figure in ${ROOM_FILE} by what the line needs and no more, without asking him, rewrite its "Last tidied" line, and name both in the closing report (D4502)`
 /* { page, held: Map name -> bytes, other, sections: Map name -> bytes, tidied }, or null when any of it cannot be read:
    a row this does not know must never pass as "no limit" */
 export function roomOf(text) {
-  const rows = (text || '').split(/\r?\n/).filter(l => l.startsWith('|')).slice(2), room = { held: new Map(), sections: new Map(), tidied: /^\*\*Last tidied:\*\*[ \t]*(\S.*)$/m.exec(text || '')?.[1].trim() }
+  const rows = (text || '').split(/\r?\n/).filter(l => /^\s*\|/.test(l)).slice(2), room = { held: new Map(), sections: new Map(), tidied: /^\*\*Last tidied:\*\*[ \t]*(\S.*)$/m.exec(text || '')?.[1].trim() }
   for (const row of rows) {
-    const [, what, n] = /^\|\s*(\S.*?)\s*\|\s*(\d[\d,]*)\s*\|\s*$/.exec(row) || [], bytes = n && +n.replace(/,/g, '')
+    const [, what, n] = /^\s*\|\s*(\S.*?)\s*\|\s*(\d[\d,]*)\s*\|\s*$/.exec(row) || [], bytes = n && +n.replace(/,/g, '')
     const into = !what ? null : what === 'The page' ? 'page' : what === 'Any other section' ? 'other' : what.startsWith('Held: ') ? room.held : what.startsWith('§') ? room.sections : null
     if (!into) return null
     const name = what.replace(/^(?:Held: |§)/, '')
@@ -887,10 +887,16 @@ export function roomOf(text) {
   return room.page && room.other && room.tidied ? room : null
 }
 export const pageRoom = room => room.page - [...room.held.values()].reduce((a, b) => a + b, 0)
-/* each section of the guide and its size in bytes, its heading counted */
+/* the figures as a plain Map, for the guard that keeps them out of a commit with app code */
+export const roomFigures = text => { const r = roomOf(text); return new Map(r ? [['the page', pageRoom(r)], ['any other section', r.other], ...[...r.sections].map(([n, b]) => [`§${n}`, b])] : []) }
+/* the whole guide, by section, in bytes, a heading counted: what stands above the first section is measured too, a second
+   "# " title starts nothing new, and a section written twice is one (three places it once grew unseen: the fresh Opus
+   read, 24 Dec 26) */
+const HEAD = 'The text above the first section', secName = n => n === HEAD ? n : `§${n}`
 export function sectionSizes(guide) {
-  const ls = guide.replace(/\r\n/g, '\n').split('\n'), at = statementsOf(guide).filter(s => isTitle(s) || isSection(s))
-  return at.map((s, i) => [isSection(s) && guideName(s.text), bytesOf(ls.slice(s.line - 1, at[i + 1] ? at[i + 1].line - 1 : undefined).join('\n') + (at[i + 1] ? '\n' : ''))]).filter(([name]) => name)
+  const ls = guide.replace(/\r\n/g, '\n').split('\n'), at = [{ name: HEAD, line: 1 }, ...statementsOf(guide).filter(isSection).map(s => ({ name: guideName(s.text), line: s.line }))], sizes = new Map()
+  at.forEach((s, i) => { const next = at[i + 1]; sizes.set(s.name, (sizes.get(s.name) ?? 0) + bytesOf(ls.slice(s.line - 1, next && next.line - 1).join('\n') + (next ? '\n' : ''))) })
+  return [...sizes]
 }
 /* { fails, notes }; `was` is the figures at the base (or `main`'s while it is being brought in), null when it had none */
 export function roomProblems({ room, was, page, guide }) {
@@ -898,20 +904,19 @@ export function roomProblems({ room, was, page, guide }) {
   const fails = [], notes = [], sizes = sectionSizes(guide), names = new Set(sizes.map(([n]) => n))
   for (const n of room.sections.keys()) if (!names.has(n)) fails.push(`${ROOM_FILE} names §${n}, which is no section of ${WHEN_NEEDED}: name it as the guide's heading has it, or take its row out`)
   const may = pageRoom(room), size = bytesOf(page)
-  if (size > may) fails.push(`${stem(GENERAL_PAGE)} is ${plural(size - may)} over the ${figure(may)} it may fill now${room.held.size ? ` (${figure(room.page)}, less ${figure(room.page - may)} held for ${[...room.held.keys()].join(', ')})` : ''}: ${ROOM_WAYS}`)
+  if (size > may) fails.push(`${stem(GENERAL_PAGE)} is ${plural(size - may)} over the ${figure(may)} it may fill now${room.held.size ? ` (${figure(room.page)}, less ${figure(room.page - may)} held for ${[...room.held.keys()].join(', ')}; if this change brings in the lines of one of these jobs, take its row out first)` : ''}: ${ROOM_WAYS}`)
   const own = (r, n) => r.sections.get(n) ?? r.other
-  for (const [n, bytes] of sizes) if (bytes > own(room, n)) fails.push(`§${n} of ${WHEN_NEEDED} is ${plural(bytes - own(room, n))} over its ${figure(own(room, n))}: ${ROOM_WAYS}`)
+  for (const [n, bytes] of sizes) if (bytes > own(room, n)) fails.push(`${secName(n)} of ${WHEN_NEEDED} is ${plural(bytes - own(room, n))} over its ${figure(own(room, n))}: ${ROOM_WAYS}`)
   if (!was) return { fails, notes }
-  const up = [['the page', was.page, room.page], ['any other section', was.other, room.other], ...[...room.sections.keys()].map(n => [`§${n}`, own(was, n), own(room, n)])].filter(([, a, b]) => b > a).map(([what, a, b]) => `${what} from ${figure(a)} to ${figure(b)}`)
-  if (up.length && room.tidied === was.tidied) fails.push(`${ROOM_FILE} raises ${up.join(' and ')}, but its "Last tidied" line is the one it had: a figure goes up only after room was made first and was not enough (D4502). So ${ROOM_WAYS}`)
+  const up = [['what the page may fill', pageRoom(was), pageRoom(room)], ['any other section', was.other, room.other], ...[...room.sections.keys()].map(n => [`§${n}`, own(was, n), own(room, n)])].filter(([, a, b]) => b > a).map(([what, a, b]) => `${what} from ${figure(a)} to ${figure(b)}`)
+  if (up.length && room.tidied === was.tidied) fails.push(`${ROOM_FILE} raises ${up.join(' and ')}, but its "Last tidied" line is the one it had: a job that takes the room held for it says so on that line; any other figure goes up only after room was made first and was not enough (D4502). So ${ROOM_WAYS}`)
   else if (up.length) notes.push(`RAISED — ${ROOM_FILE}: ${up.join(' and ')}, after "${room.tidied}". The closing report names the tidy and the raise (D4502)`)
-  for (const [n, a] of was.held) { const b = room.held.get(n) ?? 0; if (b < a) notes.push(`${ROOM_FILE}: ${figure(a - b)} held for ${n} given up — right only in that job's own change, as it brings its lines in (D4502)`) }
   return { fails, notes }
 }
 /* said on every run, so a full page is seen coming: the page's room, and each section with less than one line's */
 export function roomTable(room, page, guide) {
   const may = pageRoom(room), size = bytesOf(page), near = sectionSizes(guide).map(([n, b]) => [n, (room.sections.get(n) ?? room.other) - b]).filter(([, left]) => left < STATEMENT_MAX)
-  return `  room (${ROOM_FILE}, D4502): ${stem(GENERAL_PAGE)} ${figure(size)} of ${figure(may)} bytes — ${size > may ? `${figure(size - may)} OVER` : `${figure(may - size)} left`}${near.length ? `; sections of the guide with less than one line's room: ${near.map(([n, left]) => `§${n} ${figure(left)}`).join(', ')}` : ''}`
+  return `  room (${ROOM_FILE}, D4502): ${stem(GENERAL_PAGE)} ${figure(size)} of ${figure(may)} bytes — ${size > may ? `${figure(size - may)} OVER` : `${figure(may - size)} left`}${near.length ? `; sections of the guide with less than one line's room: ${near.map(([n, left]) => `${secName(n)} ${figure(left)}`).join(', ')}` : ''}`
 }
 /* the room left on a rulings page under its hard limit (D1932), said on every run so a raise is seen coming; with
    `mainGrowth` (bytes `main` added to the page since the fork), the room once `main` comes in too (Fable's review 6) */

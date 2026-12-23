@@ -118,7 +118,7 @@ editing in an area, open its file yourself; D68). Three lines of the ripple map 
 - **The ceilings — TRIPWIRES, not targets** (D141, 24 Sep 26). Each always-read file has a line ceiling; **each loaded
   rulings file a tripwire in UTF-8 bytes of the whole file** (D390, 28 Sep 26 — each ruling is one line, so a line count
   cannot see it grow; every area file must have one, and crossing it means split the area or raise it with its reason; How we work's is raised, unasked, only if making room first was not enough, D4502). Crossing it means "look at what in this file does not belong here and move it to its home" (`.claude/rules/doc-structure.md`) — never "cut to a number"; when what crossed it genuinely belongs, the ceiling RISES with its reason. **Over a ceiling inside a code change
-  is reported and deferred, never failed** — a code change is never where docs get trimmed (D29
+  is reported and deferred, never failed** (How we work and its guide aside: D4502) — a code change is never where docs get trimmed (D29
   rule 3). Over a ceiling on a docs-only change fails, because that change is the trim pass.
 - **The rulings.** No D-number may be lost or newly doubled across the rulings files (`DECISIONS.md`,
   `.claude/rules/decisions/`, `DECISIONS-ARCHIVE.md`; numbers may skip — parallel branches hold ranges,

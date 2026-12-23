@@ -19,3 +19,17 @@ All helpers on high thinking. Risk: medium (rule files and the document check; n
 
 **Checked by the host itself:** by script, of the old page's 167 rules 85 stand on the page and 61 in the guide word for word; the other 21 are named one by one (12 lines already whole in the guide, one old pointer and one line two longer ones state in full, dropped; seven changed on purpose for D4500, D4501, a spent clause or a pointer); the last code changes read; every check rerun after the last change.
 **One slip:** the last reader's search ran away and slowed the PC from 03:28 to 03:43, 24 Dec; stopped, chat 568 told.
+
+## The page kept short by itself (D4502, his "Yes" of 24 Dec 26, about 05:40), and `main` brought in
+
+`main` with pull request 1046 (D4430, D4431) was joined at 46a3eeed58: the PC rules to the guide in `main`'s words, D4431 on the page.
+
+| Seat | What it did or found | Tokens | Report |
+|---|---|---|---|
+| Opus, the host | the join, the rule, the check and its tests | not read off | in the commits |
+| Fresh Opus, the join | no rule lost or brought back; two stale homes, a dangling pointer, stale backlog words | 229,000 | `opus-join-read.md` |
+| Fresh Opus, the rule's words | 7 faults; alone: the tidy against D29, no test for moving a live rule | 235,000 | `opus-d4502-rule-read.md` |
+| Fresh Opus, the check's code | 9 points, 3 before go-live; alone: held room could be taken with nobody told, three places the guide grew unseen | 219,000 | `opus-room-code-read.md` |
+| Fresh Fable, the whole (his call; Astra's seat for the guide edits) | 11 points, 5 before go-live; alone: room left by a job that lands was open to anyone, three things he had not been told | 266,000 | `fable-room-review.md` |
+
+**Two slips of the host:** a note drafted as if the join had been read before it was, stopped by the app before it was saved; and the end-of-turn message's change pushed without its own test file rerun, which GitHub's run failed (fixed).

@@ -1278,6 +1278,9 @@ const ROW_RE = /^\s*\['([^']+)',\s*(\d+),\s*(\d+)(?:,\s*(\d+))?\],?/gm
 const rowsOf = src => new Map([...src.matchAll(ROW_RE)].map(m => [m[1], +m[3]]))
 const sameRows = (a, b) => a.size === b.size && [...a].every(([f, c]) => b.get(f) === c)
 
+/* every figure this check holds a file to: this file's rows, and the general page's and its guide's (D4502) */
+const figuresOf = (self, room) => new Map([...rowsOf(self), ...RL.roomFigures(room)]), figuresAt = ref => figuresOf(tryGit('show', `${ref}:${SELF}`) || '', tryGit('show', `${ref}:${RL.ROOM_FILE}`) || '')
+
 /* A ceiling may move only in a commit that touches no src — checked commit by commit, and for
    the uncommitted change as a whole.
    A MERGE is judged apart ([DOCSIZE-MERGE-CEILING], 21 Oct 26): compared with its first parent, a merge of main that
@@ -1288,29 +1291,28 @@ const sameRows = (a, b) => a.size === b.size && [...a].every(([f, c]) => b.get(f
 function ceilingMovedWithCode(paths) {
   const bad = []
   if (BASE) {
-    const commits = (tryGit('log', '--full-history', '--no-merges', '--format=%H', `${BASE}..HEAD`, '--', SELF) || '').split('\n').filter(Boolean)
+    const commits = (tryGit('log', '--full-history', '--no-merges', '--format=%H', `${BASE}..HEAD`, '--', SELF, RL.ROOM_FILE) || '').split('\n').filter(Boolean)
     for (const c of commits) {
       const files = (tryGit('show', '--name-only', '--format=', c) || '').split('\n')
       if (!touchesSrc(files)) continue
-      const before = tryGit('show', `${c}~1:${SELF}`) || '', after = tryGit('show', `${c}:${SELF}`) || ''
-      if (!sameRows(rowsOf(before), rowsOf(after))) bad.push(`commit ${c.slice(0, 8)}`)
+      if (!sameRows(figuresAt(`${c}~1`), figuresAt(c))) bad.push(`commit ${c.slice(0, 8)}`)
     }
     for (const l of (tryGit('log', '--merges', '--format=%H %P', `${BASE}..HEAD`) || '').split('\n').filter(Boolean)) {
       const [c, ...parents] = l.split(' ')
-      const after = rowsOf(tryGit('show', `${c}:${SELF}`) || '')
-      const sides = parents.map(p => rowsOf(tryGit('show', `${p}:${SELF}`) || ''))
+      const after = figuresAt(c)
+      const sides = parents.map(figuresAt)
       const keys = new Set([...after.keys(), ...sides.flatMap(s => [...s.keys()])])
       if (![...keys].some(f => !sides.some(s => s.get(f) === after.get(f)))) continue
       if (touchesSrc((tryGit('diff', '--name-only', parents[0], c) || '').split('\n'))) bad.push(`merge ${c.slice(0, 8)}`)
     }
   }
   const dirty = (tryGit('status', '--porcelain') || '').split('\n').map(l => l.slice(3).trim()).filter(Boolean)
-  if (dirty.includes(SELF) && touchesSrc(dirty)) {
-    const head = rowsOf(tryGit('show', `HEAD:${SELF}`) || ''), now = rowsOf(readNow(SELF))
+  if ((dirty.includes(SELF) || dirty.includes(RL.ROOM_FILE)) && touchesSrc(dirty)) {
+    const head = figuresAt('HEAD'), now = figuresOf(readNow(SELF), readNow(RL.ROOM_FILE))
     /* a merge still being made is judged as a committed one (the reader of [DOCSIZE-MERGE-CEILING], 21 Oct 26): a
        ceiling the other side brought is not a move; only a value neither side has is */
     if (isCommit('MERGE_HEAD')) {
-      const sides = [head, rowsOf(tryGit('show', `MERGE_HEAD:${SELF}`) || '')]
+      const sides = [head, figuresAt('MERGE_HEAD')]
       const keys = new Set([...now.keys(), ...sides.flatMap(s => [...s.keys()])])
       if ([...keys].some(f => !sides.some(s => s.get(f) === now.get(f)))) bad.push('the merge in progress')
     } else if (!sameRows(head, now)) bad.push('the uncommitted change')
@@ -1682,7 +1684,7 @@ if (!INVENTORY_ONLY) {
   const c = ceilings(codeChange)
   for (const f of c.fails) failures.push(`ceiling: ${f}`)
   for (const f of c.caps) failures.push(`rulings: ${f}`)
-  for (const where of ceilingMovedWithCode(paths)) failures.push(`ceiling: a ceiling in ${SELF} changed in ${where}, which also touches raptor-port/src — move it in a docs-only commit`)
+  for (const where of ceilingMovedWithCode(paths)) failures.push(`ceiling: a ceiling in ${SELF} or ${RL.ROOM_FILE} changed in ${where}, which also touches raptor-port/src — move it in a docs-only commit`)
   docsizeLine = c.fails.length ? `docsize: OVER by ${c.fails.length} file(s) — FAIL` : c.deferred.length ? `docsize: OVER by ${c.deferred.reduce((a, b) => a + b, 0)}, deferred (D29)` : 'docsize: OK'
 }
 

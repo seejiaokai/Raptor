@@ -48,7 +48,7 @@ if [ -n "$failures" ] && printf '%s\n' "$out" | grep -q '^FAIL ' && [ -z "$other
   exit 2
 fi
 # only the page or its guide too full, or their figures (his D4502): each line says what to do, and nothing was lost
-other=$(printf '%s\n' "$failures" | grep -v '^  - room: ')
+other=$(printf '%s\n' "$other" | grep -v '^  - room: ')
 if [ -n "$failures" ] && printf '%s\n' "$out" | grep -q '^FAIL ' && [ -z "$other" ]; then
   printf '%s\n' "$failures" "Nothing was lost. Finish the tidy before you hand the turn back; if it is half done, carry on with it." >&2
   exit 2
