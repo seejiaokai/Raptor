@@ -82,6 +82,7 @@ const HEARS: Table = {
   'ui/DateBox.tsx': [1, 'Tab kept in the calendar'],
   'ui/LogicPage.tsx': [1, 'a setting\'s box'],
   'ui/Shell.tsx': [4, 'the schedule\'s boxes and menus (textedit.ts, interactions.ts)'],
+  'ui/SquadronMenu.tsx': [1, 'the arrows into its open list, while nothing holds the keys'],
   'ui/UsersJumps.tsx': [1, 'the page\'s own scrolling keys'],
   'ui/UsersPanel.tsx': [1, 'the page\'s own scrolling keys'],
   'ui/board.ts': [1, 'the crew panel\'s grip'],
