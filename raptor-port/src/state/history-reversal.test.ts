@@ -15,6 +15,7 @@ import { commitInput, draftOf, setLeaveRemarks } from '../ui/inputedit'
 import { globalRedo, globalUndo } from '../undo'
 import { commitInputsProjection } from './sched-commit'
 import { enterSquadron, writeInputs } from './store'
+import { madeUpOnPurpose } from '../testing/history-rule'
 
 useMsqWorld()
 const P = 'bane'
@@ -88,6 +89,7 @@ describe('where the step was told, though its man has changed squadron since', (
   const madeUp = (more: object) => ({ sect: 'day', unit: 'u142', rv: 'undo', ...more }) as any
   const slipIn = (more: object, as?: string) => {
     let done = false
+    madeUpOnPurpose()
     setConflictChecker(() => {
       if (done || String(activeEnvelope()?.type).startsWith('elog')) return null
       done = true

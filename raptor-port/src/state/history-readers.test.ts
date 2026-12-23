@@ -2,20 +2,27 @@
 /* HOW A LINE OF THE HISTORY IS READ (D167, D168, D263; round 15, 23 Dec 26): one line may name days that several inputs hold,
    and days with a gap between them, so no reader may take its first input for "the line's input" or its outer edge for "the
    line's days". Each case is a thing a person does, read back through the reader he sees it in. */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { signInAs, useMsqWorld } from '../test-support/msq-world'
 import { ELOG, elogClear, elogFlush, elogLoad, elogWeekRows, lineRuns, logAction, rowTouches, weekDates, type ELogRow } from '../engine/editlog'
+import { DAYS } from '../engine/data'
+import { store } from '../engine/hooks'
 import { INPUTS, holds } from '../engine/inputs'
+import { dayApproved, signOf } from '../engine/publish'
 import { lineInputOn } from '../engine/lineinput'
 import { clearCells, placeApproved, setBidStates } from '../leavewar/state/store'
 import { personLeave } from '../leavewar/ui/personleave'
 import { pressWithWords, saveWordsAlone } from '../leavewar/ui/wordskeeper'
 import { jumpOf } from '../ui/changesjump'
 import { byItem, entriesOf, linesFor } from '../ui/changesmodel'
+import { refreshHistDots, storyOf } from '../ui/histbubble'
 import { commitInput, draftOf, setLeaveRemarks } from '../ui/inputedit'
+import { pendListHTML } from '../ui/pendlist'
 import { globalRedo, globalUndo } from '../undo'
+import { commitSchedVoid, commitSetDayApproved } from './sched-commit'
+import { setHistMode } from './view'
 
 useMsqWorld()
 const P = 'bane'                                              // Ranger, 142's
@@ -61,6 +68,54 @@ describe('one line about two leaves, Tuesday’s and Friday’s', () => {
     for (const n of [14, 17]) INPUTS.splice(INPUTS.indexOf(inputOf(n)), 1)
     expect(entriesOf(lineOn(17), [D(17)])[0]!.title).toBe('Input · Ranger · LL')
     expect(jumpOf(lineOn(17), weekDates('13/07/2026'), D(17))).toBe(null)
+  })
+})
+
+/* the other places one line about two leaves is met: with History on, the leave's own row (its gold dot, its bubble), and the
+   list of what waits to go out, which says who changed a leave last, and when */
+describe('one line about two leaves, read off each leave', () => {
+  const row = (n: number, di: number) => {
+    const day = document.createElement('div'), cell = document.createElement('span')
+    day.className = 'day'; day.dataset.day = String(di); cell.dataset.inprow = String(inputOf(n).iid)
+    day.appendChild(cell)
+    return cell
+  }
+  it('with History on, both leaves’ rows wear the gold dot, and each bubble tells the remark', () => {
+    signInAs('saber')
+    leave(14); leave(17)
+    saved(); for (const k of store.keys('elog:')) store.set(k, null)
+    elogClear()
+    reworded(14, 17)
+    expect(remark()).toHaveLength(1)
+    const root = document.createElement('div'), cells = [row(14, 1), row(17, 4)]
+    for (const c of cells) root.appendChild(c.parentElement!)
+    document.body.appendChild(root)
+    setHistMode(true)
+    refreshHistDots(root)
+    expect(cells.map(c => c.hasAttribute('data-histdot'))).toEqual([true, true])
+    expect(cells.map(c => storyOf(c).map(r => [r.from, r.to]))).toEqual([[['Trip', 'Family']], [['Trip', 'Family']]])
+    setHistMode(false); refreshHistDots(root); root.remove()
+  })
+  it('"To go out" on Friday says who re-worded Friday’s leave, and when: not who filed it', () => {
+    signInAs('saber')
+    leave(14); leave(17)
+    commitSchedVoid('test.empty', () => { for (const di of [1, 4]) Object.assign(DAYS[di] as any, { waves: [], dutywaves: [], sims: {}, ground: [], allhands: [] }) })
+    for (const di of [1, 4]) {
+      const g = signOf(di); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'
+      const r = commitSetDayApproved(di, true)
+      expect(dayApproved(di), JSON.stringify(r)?.slice(0, 300)).toBe(true)
+    }
+    const filed = new Date()
+    vi.setSystemTime(new Date(filed.getTime() + 95 * 60_000))
+    reworded(14, 17)
+    saved()
+    const clock = `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`
+    for (const di of [1, 4]) {
+      const box = document.createElement('div')
+      box.innerHTML = pendListHTML(di)
+      const his = [...box.querySelectorAll('.pl-item')].filter(e => /Ranger/.test(e.querySelector('.pl-where')?.textContent ?? ''))
+      expect(his.map(e => (e.querySelector('.pl-who')?.textContent ?? '').includes(clock)), `day ${di}, at ${clock}: ${box.textContent}`).toEqual([true])
+    }
   })
 })
 

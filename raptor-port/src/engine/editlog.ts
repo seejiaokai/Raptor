@@ -566,6 +566,7 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
     writeRow(r)
     /* (noted once the save has taken it: a line the gate refuses was told nowhere, and an Undo must not follow it there) */
     if (r.step) noteStepUnit(r.step, u, r)
+    HOOKS.elogKept(r)
     while (ELOG.rows.length > ELOG.cap) dropRow(ELOG.rows.shift()!)
   }
   if (DEFER && DEFER(keep)) return

@@ -159,6 +159,8 @@ export const HOOKS = {
   /* the step (command number, as Undo knows it) a history line being kept belongs to — the state layer answers from the
      command running (state/store.ts); headless and outside any step: null ([DRAFT-COUNT-AFTER-UNDO]) */
   elogStep: (): number | null => null,
+  /* a history line was just kept. The app does nothing with it: the tests' standing rule reads it (testing/history-rule.ts) */
+  elogKept: (_row: import('./editlog').ELogRow): void => {},
   /* AN INPUT CONTINUES UNDER A NEW ID (one man's part of a shared input made his own — engine/inputown.ts ownInputOf): said by
      the body that mints it, to the one place such a note is kept (leavewar/state/moved.ts noteBecame; installed by
      state/store.ts). Headless: nobody asks. */

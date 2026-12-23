@@ -166,7 +166,7 @@ setEntryChecker(INSTALLED.hooks)
    from vitest's own module registry (its worker state, vitest 4); where that cannot be read the guard is always loaded,
    so a change of vitest makes the checker stricter, never silent. */
 const STORE = /\/src\/state\/store\.ts$/
-function storeLoaded(): boolean {
+export function storeLoaded(): boolean {
   const map: Map<string, unknown> | undefined = (globalThis as any).__vitest_worker__?.evaluatedModules?.idToModuleMap
   if (!map || typeof map.keys !== 'function') return true
   for (const id of map.keys()) if (STORE.test(String(id).split('\\').join('/'))) return true

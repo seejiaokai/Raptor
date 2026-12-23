@@ -44,7 +44,7 @@ import { CURWEEK } from '../engine/waves'
 import { PEOPLE } from '../engine/people'
 import { homeChangesOf, homeUnitOf, rosterToday } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
-import { isOD, dateOrd, inputUnitOf, INPUTS, inpLabel, inpKindTag, isFly, isLeave, titleOf, toOf, isSansAvail, sansLetters, holds, idsOf, leadOf, namedOf, placeholderOf, remarksTyped, tillShown, tillTurned } from '../engine/inputs'
+import { isOD, inputSpanIso, inputUnitOf, INPUTS, inpLabel, inpKindTag, isFly, isLeave, titleOf, toOf, isSansAvail, sansLetters, holds, idsOf, leadOf, namedOf, placeholderOf, remarksTyped, tillShown, tillTurned } from '../engine/inputs'
 import { parseVerId, dayIso } from '../engine/verid'
 import { qualColsOf } from '../engine/qualcols'
 import { actorIsAdmin, lwUnitNow } from './perms'
@@ -69,10 +69,6 @@ export function elogReason(iid: string | null | undefined, why: string) {
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
-const isoOfLabel = (lbl: any, yr?: any): string | null => {
-  const o = dateOrd(lbl, yr)
-  return o == null ? null : `${Math.floor(o / 10000)}-${pad(Math.floor(o / 100) % 100)}-${pad(o % 100)}`
-}
 const cs = (pid: any) => ((PEOPLE as any)[pid] && (PEOPLE as any)[pid].cs) || String(pid || '')
 /* WHO AN INPUT IS FOR, as a line names it (the one-rule build, step 2 — an input is one record with its people): its
    named people A to Z by callsign, then its placeholder; for an input of one, that one callsign — as every line has
@@ -91,12 +87,10 @@ const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${pa
 
 /* ---- an input ---- */
 type Span = { date: string; end: string }
+/* (its first and last day by the one body every list, the bell and the gate ask) */
 function spanOf(inp: any): Span | null {
-  if (!inp) return null
-  const a = isoOfLabel(inp.date, inp.yr)
-  if (!a) return null
-  const b = inp.endDate ? isoOfLabel(inp.endDate, inp.yr) : a
-  return { date: a, end: b && b > a ? b : a }
+  const sp = inputSpanIso(inp)
+  return sp && { date: sp[0], end: sp[1] }
 }
 const spanWords = (s: Span | null) => !s ? '' : s.end > s.date ? `${dayWord(s.date)}–${dayWord(s.end)}` : dayWord(s.date)
 const hhmm = (m: any) => { const n = +m; return Number.isFinite(n) ? `${pad(Math.floor(n / 60) % 24)}:${pad(n % 60)}` : '' }
@@ -489,8 +483,8 @@ function halvesOf(inp: WarInput | undefined, man: string): Set<string> {
 /* ---- WHAT AN ABSENCE SAYS: ITS REMARK, ITS TILL DATE, ITS DOCUMENTS (D263) ----
    One subject for every door: a man's run of days, and what it says. A record only carries the words. */
 type Said = { type?: unknown; remarks?: unknown; till?: unknown; docIds?: unknown; docId?: unknown }
-const docSet = (r: Said) => [...new Set(rowDocIds(r))].sort()
-const WORDS: ReadonlyArray<{ name: string; turned: (b: Said, a: Said) => boolean; read: (r: Said) => string }> = [
+export const docSet = (r: Said) => [...new Set(rowDocIds(r))].sort()
+export const WORDS: ReadonlyArray<{ name: string; turned: (b: Said, a: Said) => boolean; read: (r: Said) => string }> = [
   /* as typed: one saved with its date in it before D948, saved again without, is no change of remarks */
   { name: 'remarks', turned: (b, a) => remarksTyped(b.remarks, b) !== remarksTyped(a.remarks, a), read: r => remarksTyped(r.remarks, r) || '—' },
   /* the tick (D953). A date or kind change that flips its default says so in its own line (dates, type), so this one is
@@ -501,7 +495,7 @@ const WORDS: ReadonlyArray<{ name: string; turned: (b: Said, a: Said) => boolean
 ]
 /* A waiting request's DOCUMENTS are told as a leave's are (his D3247). Its remark and its till tick wait for his answer (the
    plan of 23 Dec 26, Q2): the one switch. A line that starts from a LEAVE tells all three, whatever it became. */
-const BID_TELLS_REMARK_AND_TICK = false
+export const BID_TELLS_REMARK_AND_TICK: boolean = false
 
 /* ONE RECORD THAT HOLDS A MAN'S DAYS, as it was before the command or is after it: an input (`inp`), or a request on the war
    (its one day, `pid`, `code`). Days are one run. */
@@ -1115,6 +1109,8 @@ function nextIso(iso: string): string {
 }
 
 let wired = false
+/* (read by the tests' standing rule: a test world that never wired the history has none to be held) */
+export const changeLinesOn = (): boolean => wired
 export function registerChangeLines(): void {
   if (wired) return
   wired = true
