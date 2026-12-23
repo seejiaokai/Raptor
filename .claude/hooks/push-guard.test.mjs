@@ -1186,7 +1186,7 @@ test('fourth 1: a & leaves all it closes running, piped or joined, however deep,
   for (const s of ['for f in a b; do bash -c "' + TWO_FILES + '" & done\n', 'x=$(' + TWO_FILES + ') &\n', '(' + TWO_FILES + '; echo) | tee log &\n']) assert.equal(scriptLeaves(s, 'x.sh'), true, s)
   for (const s of [TWO_FILES + ' &\nwait\n', 'node server.mjs &\n' + TWO_FILES + '\n']) assert.equal(scriptLeaves(s, 'x.sh'), false, s)
   const left = c => { const s = parse(c, 'Bash'), l = leftRunning(s); return s.filter((_, i) => l.has(i)).map(x => x.w[0]).join() }
-  for (const [c, want] of [['T; { echo; } &', 'echo'], ['T && (echo &)', 'echo'], ['X; if A; then T; fi &', 'A,T,fi'], ['X && { T; }; B &', 'B'], ['X; { T; } && B &', 'T,B'], ['(T; wait) &', 'T,wait'], ['(A; B) | (C; D) &', 'A,B,C,D'], ['X && Y & Z', 'X,Y'], ['T & p=$!; wait $p', '']]) assert.equal(left(c), want, c)
+  for (const [c, want] of [['T; { echo; } &', 'echo'], ['T && (echo &)', 'echo'], ['X; if A; then T; fi &', 'A,T,fi'], ['X && { T; }; B &', 'B'], ['X; { T; } && B &', 'T,B'], ['(T; wait) &', 'T,wait'], ['(A; B) | (C; D) &', 'A,B,C,D'], ['X && Y & Z', 'X,Y'], ['U & (T; wait; V) &', 'U,T,wait,V'], ['if A; then echo fi; T; fi &', 'A,echo,T,fi'], ['T & p=$!; wait $p', '']]) assert.equal(left(c), want, c)
 })
 test('fourth 2: a step right after a brace is read, whatever joins it, in both shells', () => {
   for (const c of ['run() { if ' + TWO_FILES + '; then echo x; fi; }; run', '{ ! ' + TWO_FILES + '; }', 'f() { while ! ' + TWO_FILES + '; do sleep 1; done; }']) assert.notEqual(told(c), 'let through', c)
