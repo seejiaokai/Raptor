@@ -6,6 +6,7 @@
      cd raptor-port && node scripts/gatelock.mjs exec "<branch> — breaks" -- node scripts/handpass/trk-fps-breaks.mjs */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
+import { mustRun } from '../pc-door.mjs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 const CORE = 'src/tracker/app/core.js', CSS = 'src/tracker/tracker.css'
@@ -20,7 +21,7 @@ const BREAKS = [
   { n: 8, name: 'the app\'s own move does not stop the phone\'s glide (no overflow toggle)', file: CORE, find: "    el.style.overflow = 'hidden'; void el.offsetHeight; el.style.overflow = '';\n", put: '\n', expect: [] },
 ]
 if (!process.env.HP_URL) { console.error('HP_URL not set'); process.exit(2) }
-const run = (cmd, env = {}) => spawnSync(cmd, { shell: true, encoding: 'utf8', timeout: 900000, env: { ...process.env, ...env } })
+const run = (cmd, env = {}) => mustRun(spawnSync(cmd, { shell: true, encoding: 'utf8', timeout: 900000, env: { ...process.env, ...env } }))
 const out = []
 try {
   for (const b of BREAKS) {

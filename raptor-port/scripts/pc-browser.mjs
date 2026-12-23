@@ -19,6 +19,24 @@ globalThis[Symbol.for('raptor.crashRoute')] = true
 
 const entry = (process.argv[1] || '').replaceAll('\\','/')
 const tool = /\/node_modules\/(?:npm\/bin\/(?:npm|npx)-cli\.js|typescript\/bin\/tsc|vite\/bin\/vite\.js|vitest\/vitest\.mjs|(?:@playwright\/test|playwright(?:-core)?)\/(?:cli\.js|lib\/worker\/workerProcessEntry\.js))$/i
+/* the port a walk was given (WALK_PORT, in the reserved range), or none */
+function givenPort() {
+  const port = Number(process.env.WALK_PORT)
+  return Number.isInteger(port) && port >= 4600 && port <= 4649 ? port : undefined
+}
+async function bookTestFile() {
+  try {
+    const { ownExclusive, prebookWalk, tryOnce } = await import('./pc-places.mjs')
+    if (ownExclusive()) return
+    const { opensBrowser } = await import('./pc-door.mjs')
+    if (process.env.WALK_BROWSERS || opensBrowser(entry)) await prebookWalk(givenPort())
+    else tryOnce()
+  } catch (e) {
+    if (e.code !== 'INVALID_BOOKING') return warn(e)
+    console.error(e.message)
+    process.exit(e.busy ? 75 : 1)
+  }
+}
 const warn = e => console.error('Running browser uncounted: ' + (e?.message ?? e))
 if (process.env.CI === undefined && /\/npm-cli\.js$/i.test(entry)) {
   try {
@@ -48,9 +66,7 @@ if (process.env.CI === undefined && /\/npm-cli\.js$/i.test(entry)) {
             if (hasWalk() || !ownExclusive()) {
               // A direct launch may be the only chance to protect the preview
               // from release. In the reserved range this chat must own the port.
-              const port = Number(process.env.WALK_PORT)
-              ticket = Number.isInteger(port) && port >= 4600 && port <= 4649
-                ? await bookWalk(undefined, port) : await bookWalk()
+              ticket = await bookWalk(undefined, givenPort())
             }
           } catch (e) {
             if (e.code === 'INVALID_BOOKING') throw e
@@ -66,13 +82,16 @@ if (process.env.CI === undefined && /\/npm-cli\.js$/i.test(entry)) {
     } catch (e) { warn(e) }
   }
   try { count(createRequire(import.meta.url)('playwright-core')) } catch (e) { warn(e) }
+  // A test file books its browsers before it is loaded ([PC-DOOR] D3): a wait inside a test outlives the test's own limit, and
+  // the browser then opened with nobody left to close it. One whose launch cannot be seen makes one try, at that launch.
+  if (/\.test\.[cm]?[jt]s$/i.test(entry) && !process.env.RAPTOR_WALK_GROUP) await bookTestFile()
   // A script of another checkout, or behind a resolve hook, loads its own Playwright: count each one as its file is loaded.
   // Here the file's name is known, so no other module is touched, whatever name was asked for and whoever passes a launch on.
-  const entry = /[\\/]node_modules[\\/](?:@playwright[\\/]test|playwright(?:-core)?)[\\/]index\.js$/
+  const playwright = /[\\/]node_modules[\\/](?:@playwright[\\/]test|playwright(?:-core)?)[\\/]index\.js$/
   const js = Module._extensions['.js']
   Module._extensions['.js'] = function (module, filename) {
     const done = js.apply(this, arguments)
-    if (entry.test(filename)) try { count(module.exports) } catch (e) { warn(e) }
+    if (playwright.test(filename)) try { count(module.exports) } catch (e) { warn(e) }
     return done
   }
 }

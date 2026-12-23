@@ -133,6 +133,10 @@ did not.
     | `verification-before-completion`, `receiving-code-review` | The same rules said calmly, each with its reason |
     | `using-git-worktrees` | The project's folder for copies, packages in `raptor-port/`, no unbooked full test run, no announcement |
 
+12. **Local change of 23 Dec 26, his PC's one door** (D4430; two blind readers of the guides asked for it). Reapply on refresh.
+    - `using-git-worktrees` Step 3 and `subagent-driven-development/implementer-prompt.md`: a helper runs the test files it touched,
+      one at a time; the full suite is GitHub's run, and his PC refuses it without a true reason.
+
     **Where to read changes 3–8.** Open the local checks below for the task in hand. Project rulings and
     the current method win over upstream instructions on readers, checks, approvals and commits.
 

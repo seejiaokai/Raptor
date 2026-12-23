@@ -1,4 +1,7 @@
-# Two questions left by the How we work move (D4500, D4501) — not yet answered (24 Dec 26)
+# Two questions left by the How we work move (D4500, D4501) — ANSWERED 24 Dec 26, about 05:30: 1 A, 2 B
+
+His words: `2026-12-24-how-we-work-his-answers.md`. Since these were put to him the sharing of his PC went live (D4430)
+and is fitted in, so question 2 is now about three jobs, about 12,500 characters.
 
 Written by an Opus, reviewed and reworded by a fresh one (D4337). Until he answers, both stand as the agent's readings
 in D4500 and D4501. Neither holds the merge.

@@ -92,7 +92,7 @@ const runNode = (file, env) => new Promise((res) => {
 })
 
 async function main(argv) {
-  requireExclusive('node scripts/ci/probes-gate.mjs')
+  requireExclusive('node scripts/ci/probes-gate.mjs', 'adapted probes')
   const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d }
   const port = Number(opt('--port', '4173'))
   const runs = Math.max(1, Number(opt('--runs', '1')))

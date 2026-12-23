@@ -1,5 +1,6 @@
 // Step 2 measurement and port formats remain readable by older branches.
-import { atomic, createPC, ownExclusive, startLightJob, startHeavy } from './pc-places.mjs'
+import { atomic, createPC, endRefused, enterHold, noteInside, ownExclusive, startLightJob, startHeavy } from './pc-places.mjs'
+import { DoorRefused } from './pc-door.mjs'
 import { appendFileSync, linkSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
@@ -18,7 +19,10 @@ function create(file, ticket) {
   try { linkSync(temp, file) } finally { try { unlinkSync(temp) } catch {} }
 }
 
-export function liveLight(base = root(), strict = false) {
+/* A file whose text makes no sense never repairs itself: it is named, as the bookings' own file is (pc-places `bookings`). */
+const unreadable = (e, file) => e.code ? e : Object.assign(e, { record: 'broken', file })
+/** The small jobs running now. A file nobody can read ends the look when `strict`; else `bad` is told its name. */
+export function liveLight(base = root(), strict = false, bad = () => {}) {
   const tickets = []
   try {
     for (const name of readdirSync(join(base, 'light'))) {
@@ -31,7 +35,7 @@ export function liveLight(base = root(), strict = false) {
         // Step 2 writers do not refresh. SIMPLE jobs refresh their own entry instead.
         if (Date.now() - t.started >= 15 * minute) unlinkSync(file)
         else tickets.push(t)
-      } catch (e) { if (strict && e.code !== 'ENOENT') throw e } // Another command can end during the scan.
+      } catch (e) { if (e.code !== 'ENOENT') { if (strict) throw unreadable(e, join(base, 'light', name)); bad(join(base, 'light', name)) } } // Another command can end during the scan.
     }
   } catch (e) { if (strict && e.code !== 'ENOENT') throw e }
   return tickets.sort((a, b) => a.started - b.started)
@@ -84,19 +88,38 @@ export function endLight(id) {
 // Both projects extend the root. Vitest always sets up that root, even when
 // only the other project's tests matched. Its parsed filters omit option values.
 export default async function setup(project, pc) {
-  if (!project.isRootProject() || process.env.CI !== undefined || ownExclusive()) return
+  if (!project.isRootProject() || process.env.CI !== undefined) return
   const { vitest } = project
-  const filters = vitest.filenamePattern
-  let kind = 'unit suite'
-  if (filters?.length) {
-    const hits = vitest.globTestSpecifications ? await vitest.globTestSpecifications(filters) : null
-    const single = hits ? hits.length === 1 : filters.length === 1 && /\.test\.tsx?$/.test(filters[0])
-    kind = single ? 'unit file' : 'unit files'
+  const filters = vitest.filenamePattern, { config } = vitest
+  let kind = 'unit suite', files
+  // The words after vitest's own name, where this is vitest's program: `run`, `related x.ts`, `list`.
+  const typed = /(?:^|[\\/])vitest(?:\.mjs)?$/i.test(process.argv[1] ?? '') ? process.argv.slice(2) : null
+  // `related` and --changed choose the files themselves: vitest has them by now, and finding them again takes it half a minute.
+  const chosen = config?.related?.length || config?.changed
+  if (typed?.[0] === 'list') {
+    // It runs no test but loads every file it lists, and vitest has those by now: one is a small job, however it was named.
+    files = vitest.state.getPaths()
+    if (files.length === 1) kind = 'unit file'
+    else if (ownExclusive()) return
+    else {
+      const e = new DoorRefused(`PC DOOR — NOT RUN (D4430): listing these tests loads ${files.length} test files at once. ` +
+        'For the files alone: npx vitest list --filesOnly. For the tests, name one file.')
+      if (pc) throw e
+      return endRefused(e)
+    }
+  } else if (filters?.length || chosen) {
+    const hits = chosen ? vitest.state.getPaths().map(moduleId => ({ moduleId }))
+      : vitest.globTestSpecifications ? await vitest.globTestSpecifications(filters) : null
+    files = hits ? [...new Set(hits.map(h => h.moduleId))] : filters
+    kind = files.length === 1 && (hits || /\.test\.tsx?$/.test(files[0])) ? 'unit file' : 'unit files'
   }
-  // Said at the moment a chat would take the whole PC ([TESTS-SEND]); on stderr, so a caller reading the output is not disturbed.
-  if (kind === 'unit files') console.error('Several test files hold the whole PC. GitHub can run them instead: ' +
-    'node scripts/ci/tests-send.mjs --chat <n> --files "<the files>" (docs/shipping-steps.md, "Heavy checks go to GitHub first").')
-  const finish = kind === 'unit file' ? await startLightJob(kind, pc) : await startHeavy(kind, pc)
+  // The door knows vitest's own list of files, never the words typed ([PC-DOOR]): a folder or part of a name is counted here.
+  const facts = { files, filtered: !!vitest.config?.testNamePattern, command: ['npx', 'vitest', ...typed ?? ['run', ...filters ?? []]] }
+  let finish
+  try {
+    if (ownExclusive()) return kind === 'unit file' ? noteInside(pc?.root, kind) : enterHold(kind, pc, facts)
+    finish = kind === 'unit file' ? await startLightJob(kind, pc, undefined, files) : await startHeavy(kind, pc, facts)
+  } catch (e) { if (pc) throw e; endRefused(e) }
   return () => finish?.(!process.exitCode && !vitest.getTestModules?.().some(m => m.state() === 'failed'))
 }
 
@@ -141,7 +164,7 @@ export function livePorts(base = root()) {
         // Idle reservations expire at 12 hours, FULL's old ones too (D4030).
         if (!t.automatic && expired(t) && !booked(base, t.port)) removePort(file, expired)
         else ports.push(t)
-      } catch (e) { if (e.code !== 'ENOENT') throw e }
+      } catch (e) { if (e.code !== 'ENOENT') throw unreadable(e, file) }
     }
   } catch (e) {
     // Status falls back here after the writer lock failed. If the record
@@ -153,19 +176,26 @@ export function livePorts(base = root()) {
   return ports
 }
 
+/* Another program writes the record for a moment: asked again, until `end`. A chat was told "no port" for that. */
+async function patiently(ask, end) {
+  for (;;) try { return ask() }
+  catch (e) { if (e.record !== 'busy' || Date.now() >= end) throw e; await new Promise(r => setTimeout(r, 20)) }
+}
 export async function givePort(who, busy = portBusy) {
   try {
     if (process.env.CI !== undefined) return null
     mkdirSync(folder('ports'), { recursive: true })
     const branch = branchName(process.cwd(), 'unknown', 500)
-    const taken = new Set(createPC({branch,root:root()}).snapshot().ports.map(t => t.port))
+    // Five seconds for the whole ask, not for each port.
+    const end = Date.now() + 5000
+    const taken = new Set((await patiently(() => createPC({branch,root:root()}).snapshot(), end)).ports.map(t => t.port))
     for (let port = 4600; port <= 4649; port++) {
       try {
         if (taken.has(port) || await busy(port)) continue
         const ticket = { port, who: who || branch, branch, session: mySession(), given: Date.now() }
-        atomic(root(), () => create(portFile(port), ticket))
+        await patiently(() => atomic(root(), () => create(portFile(port), ticket)), end)
         return ticket
-      } catch {} // A probe or claim can fail on just this port.
+      } catch (e) { if (e.record === 'busy') throw e } // A probe or claim can fail on just this port.
     }
   } catch {}
   return null
