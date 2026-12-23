@@ -34,4 +34,8 @@ His words: *"the TPOD landed in remarks. seems like a problem"*, on his iPhone, 
 First he asked: *"just to confirm SC waves have no in time option?"* Answered: yes, no "+ In-time" button on either page, nor on AVALON; the R and B boxes give an SC crew's in-time, else START.
 His words then: *"S1A"*, to: "A wave turned into SC: hide its old in-time lines? A (recommended): hide them while the wave is SC. They are kept, not deleted: turn the wave back into a flying wave and they show and count again. The same for a wave turned into AVALON, and on every page that shows the wave. B: leave them showing, counting for nothing."
 
+## From his look on the preview (23 Dec 26, after 15:41, to chat 538): the red note
+His words: *"seems like if i type 10 RU in time it doesnt recognise the problem too. A few combinations also doesnt show like RU 10 in time etc. Actually do we have to build more red lines for all types of scenarios? Seems like its clear to me that if its not bold, the app doesnt recognise the timing. But sometimes some numbers written in the in time, im not sure if its deliberate or it just wrong for timing"*
+Not a ruling yet: put back to him as N1, the choice below. Tried on the build: in a box of its own `10 RU IN TIME` is plain, no note, and RU has no in-time; typed under VL's 09:00 line in the same box it joins it, and RU is in at 09:00.
+
 **Recorded as:** S1 D4425, B1 D4423 (in D4400's place), H1 D4406, M3 with its two later lines D4407, M4 D4408, M5 D4409, C1 D4424 (in D4370's place).
