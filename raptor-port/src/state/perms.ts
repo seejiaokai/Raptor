@@ -2112,8 +2112,8 @@ export function elogOwnLeaveOk(env: CommitEnvelope | null | undefined, a: Actor 
   for (const c of env.changes) {
     if (deepEqual(c.before ?? null, c.after ?? null)) continue
     if (row.one) {
-      const b: any = c.before, has = (x: any) => idsOf(x).map(String).includes(me)
-      if (c.collection !== 'inputs' || c.id !== row.iid || row.iids || !b || !c.after || !isLeave(b.type) || !has(b) || has(c.after)) continue
+      const b: any = c.before
+      if (c.collection !== 'inputs' || c.id !== row.iid || row.iids || !b || !c.after || !isLeave(b.type) || !holds(b, me) || holds(c.after, me)) continue
       const span = inputSpanIso(b), its: Record<string, unknown> = { fld: '', from: '', to: '', ...rowNames(b) }
       if (span && Object.entries(its).every(([k, v]) => String(row[k] ?? '') === String(v ?? ''))) { mine.push([span[0], span[1]]); ids.add(String(c.id)) }
       continue

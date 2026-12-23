@@ -205,7 +205,8 @@ function tellDays(t: Telling): void {
   const has = (h: string | null) => !h || now.some(x => heldIn(x, h))
   /* the input as a squadron knows it: as it is now where it has a day of it, as it was where it has none left, with those of it the
      line is about (one the same press took out hears that in a line of his own) */
-  const known = (h: string | null): any => (a && (!b || has(h)) ? a : a ? { ...b, people: peopleOf(b).filter((e: any) => about.was.includes(String(e.p))) } : b)
+  const were = new Set(about.was)
+  const known = (h: string | null): any => (a && (!b || has(h)) ? a : a ? { ...b, people: peopleOf(b).filter((e: any) => were.has(String(e.p))) } : b)
   const rowFor = (h: string | null): TellAt => (t.iid ? lineAbout(t.iid, known(h), at) : at)
   const say = (h: string | null, on: readonly Run[]) => (typeof t.words === 'string' ? t.words : t.words(known(h), on))
   /* 1. WHOSE DAY EACH DAY IS, asked of the roster alone, a man's days cut where his squadron CHANGES (engine/roster.ts
