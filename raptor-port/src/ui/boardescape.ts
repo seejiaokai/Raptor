@@ -23,7 +23,7 @@
    where it was when the board opened, if that is still on the page (SchedBoard.tsx). */
 import { SBDAY, CURPAGE } from '../state/view'
 import { windowOverSchedule } from './pops'
-import { doneWith, escUp, inNewer, topSheet } from './sheetfocus'
+import { STOPS, doneWith, escUp, inNewer, topSheet } from './sheetfocus'
 import { closeScheduler } from './board'
 
 const TYPING = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]'
@@ -56,7 +56,7 @@ export function boardEscapeWants(target: EventTarget | null): Want {
    sheet holding them (topSheet) answers first, and with the keys in a menu, a movable window, the bell's list, a date
    box's calendar or a veiled window, this stands aside. A stop is a control the keys can land on and the eye can see
    (in a browser test — jsdom draws nothing, and there every stop counts). */
-const STOPS = 'button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"]),[contenteditable="true"],[contenteditable=""]'
+const BOARD_STOPS = `${STOPS},[contenteditable="true"],[contenteditable=""]`
 export function keepTabOnBoard(e: KeyboardEvent): void {
   if (e.key !== 'Tab' || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return
   if (SBDAY == null || CURPAGE !== 'editsched' || topSheet()) return
@@ -66,7 +66,7 @@ export function keepTabOnBoard(e: KeyboardEvent): void {
   const inBoard = !!at && board.contains(at)
   if (!inBoard && at && at !== document.body && (inNewer(0, at) || at.closest?.('[data-bystander]'))) return
   const drawn = board.getClientRects().length > 0
-  const stops = [...board.querySelectorAll<HTMLElement>(STOPS)].filter(n => n.tabIndex >= 0 && !(n as HTMLButtonElement).disabled
+  const stops = [...board.querySelectorAll<HTMLElement>(BOARD_STOPS)].filter(n => n.tabIndex >= 0 && !(n as HTMLButtonElement).disabled
     && !n.closest('[hidden], [inert]') && (!drawn || n.getClientRects().length > 0))
   const first = stops[0], last = stops[stops.length - 1]
   if (!first || !last) return

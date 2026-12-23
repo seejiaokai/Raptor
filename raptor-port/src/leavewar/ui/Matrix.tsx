@@ -265,7 +265,7 @@ export function Matrix() {
   useLayoutEffect(() => { selRef.current = sel })
   const selFlushRef = useRef<(() => Carried) | null>(null)
   /* each finished drag its own number, so its window is a new one even over the very same cells; and the words the window it
-     replaced could not keep, where those are its cells too (D4272, D4276, D4330) */
+     replaced could not keep, where those are its cells too (D4272, D4276, D4339) */
   const [selDrag, setSelDrag] = useState<{ no: number; carry: Carried | null }>({ no: 0, carry: null })
   /* D1339 — a drag on another row or a Move started from another window can replace this panel
      without going through its own closer. Give it the same chance to keep what he typed. */
