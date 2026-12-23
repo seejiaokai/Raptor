@@ -20,13 +20,14 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
-<!-- now:claude/confident-sanderson-020be3 -->
-### ALL WORK ON HIGH THINKING (D4486) — records and guides, waiting for his "merge live" — written 24 Dec 26 — verify before use
-- **What:** he asked what thinking level each job should use, then ruled: everything on high, extra only in a few listed cases, never max. D4486 replaces D4227 (low and medium by the job). Brought level: the general rulings page, the helper and debugging guides, the Codex guide, the cloud walks how-to's citation.
-- **Reads:** a fresh Opus (the rule, the replaced pair, the guides) and a fresh Fable in Astra's place (the guides), both on high; every find mended. Nothing owed (D3468: Astra reads the guide change once its allowance is back, 27 Dec, 5:58 am).
-- **Pick up here:** his "merge live" (working guides changed, so not a notes-only merge; no app code). After it: one line to every running chat (D4401). His personal instructions file still states the old rule: his to change (D2254).
-- **Open:** [CLOUD-WALK-THINKING], high as the project's default setting, for the chats he opens and perhaps cloud walks.
-- **Rulings:** D4486; next free D4487 (check every branch) · **Walk:** none, no app change · **Model:** Opus 5.6, high.
+<!-- now:claude/high-thinking-default -->
+### ALL WORK ON HIGH THINKING (D4486) — the rule is live; the cloud walks' setting with this branch — written 24 Dec 26 — verify before use
+- **Live, 23 Dec (pull request 1048), the running chats told:** everything on high, extra only in a few listed cases, never max. D4486 replaces D4227.
+- **This branch, live if this block is on `main`:** `"effortLevel": "high"` in the project's settings, for walks in Claude's cloud, and each such walk prints its level. The app's own picker decides for the chats he opens. After the merge: one line to the running chats (D4401).
+- **Pick up here:** [CLOUD-WALK-THINKING]: the first cloud walk after the merge proves it or not; chat 568 asked the overnight chats to send this chat what `$CLAUDE_EFFORT` shows.
+- **Not tested:** whether the account signed in on 24 Dec has the cloud set-up "raptor"; its list did not show it.
+- **Reads:** a fresh Opus and a fresh Fable in Astra's place, twice; Astra reads the guide changes once its allowance is back, 27 Dec, 5:58 am (D3468). His personal instructions file still states the old rule: his to change (D2254).
+- **Rulings:** D4486; next free D4487 (check every branch) · **Walk:** none, no app change · **Reads owed:** none · **Model:** Opus 5.6, high.
 <!-- /now -->
 <!-- now:claude/great-vaughan-580ecd -->
 ### CHAT 518 — the three look-back fix jobs (OIL, the published record, accounts) held, none started; both prompts for the work corrected — written 23 Dec 26, about 22:55 — verify before use
