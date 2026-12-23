@@ -168,12 +168,12 @@ export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session
  * and the expected end uses the median of the same kind's last five successful holds. No kind, no history, or past the
  * expected end: unknown. A broken (dead or stale) lock is not recorded — its length is not a run's. */
 // What a chat reads while another holds the PC: the guard's refusal and `status` both say it, so neither sends it to
-// wait (his "yes to both", 23 Dec 26: a chat that knew D4422 waited because the guard said only "retry").
+// wait (his "yes to both", 23 Dec 26: a chat that knew D4424 waited because the guard said only "retry").
 export const HEAVY_ELSEWHERE = 'Heavy checks go to GitHub first (D3994): the pull request\'s own run, or '
   + 'raptor-port/scripts/ci/tests-send.mjs for several unit test files.'
 export const ELSEWHERE = 'Do not just wait. A live walk expected to take over about 15 minutes, and a medium- or high-risk '
   + 'walk\'s extra Opus walker, go to Claude\'s cloud at once. A shorter live walk goes there when its wait is known to be '
-  + 'over 5 minutes or reaches 5, counted from the first refusal, an install or a build for it included (D4422): '
+  + 'over 5 minutes or reaches 5, counted from the first refusal, an install or a build for it included (D4424): '
   + 'raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md. A finished desktop walk script goes to GitHub '
   + 'when this PC will not be free within about 2½ minutes or that cannot be known (D3993): '
   + 'raptor-port/scripts/ci/walk-send.mjs. ' + HEAVY_ELSEWHERE + ' The rest tries again here once this check finishes: a '

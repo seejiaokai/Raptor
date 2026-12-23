@@ -338,7 +338,7 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
   })
 
   /* his B1, 23 Dec 26, on the drawings: the time the app takes from a line is the bold one, wherever it stands */
-  describe('D4421 the time the app uses is bold', () => {
+  describe('D4423 the time the app uses is bold', () => {
     const bolds = (el: Element) => [...el.querySelectorAll('b')].map(b => b.textContent)
     const shown = (s: string) => { const d = document.createElement('div'); d.innerHTML = intimeLineHTML(s, {}); return d }
     it.each([

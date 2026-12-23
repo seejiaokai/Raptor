@@ -496,7 +496,7 @@ test.describe('one press after a changed box — the rest', () => {
   })
 })
 
-/* the time the app uses is bold in the middle of its line (D4421), so a line holds a tag where it held plain words */
+/* the time the app uses is bold in the middle of its line (D4423), so a line holds a tag where it held plain words */
 for (const surface of ['#eWeek', '#sbBoard']) test(`the caret in a line whose bold time stands in its middle: typed before it, in it and after it, split at it, and a visit writes nothing — ${surface === '#sbBoard' ? 'the board' : 'the week'}`, async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await login(page); await go(page, 'editsched'); await setLines(page, ['VL IN TIME 09:00 WX', '11:30 IN TIME']); if (surface === '#sbBoard') await openBoard(page)

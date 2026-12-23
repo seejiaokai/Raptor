@@ -1,4 +1,4 @@
-// The drawing check's part list for the bold time in a wave's In-time lines (D4421; the drawings he said yes to on 23 Dec 26:
+// The drawing check's part list for the bold time in a wave's In-time lines (D4423; the drawings he said yes to on 23 Dec 26:
 // docs/mock/2026-12-23-intime-bold/, drawn by kit.mjs on the build of 8088690588): Edit Schedule on a desktop and on his
 // iPhone (WebKit), the Scheduler Board with two times in a line and two that are no time, and a published day.
 // A line drawn plain has no bold to measure, so the words' place and width stand for it here; that nothing else is bold is
@@ -32,7 +32,7 @@ const parts = (root, bolds) => {
     ...bolds.map((n, i) => same('bold' + n, `line ${n}'s bold time`, blk + ' .itline b', i, ['place', 'size', ...WORDS], 'line' + n))]
 }
 export default {
-  name: 'The time the app uses is bold (D4421)',
+  name: 'The time the app uses is bold (D4423)',
   slug: 'sched-intime-bold',
   origin: 'http://localhost:4528',
   records: fileURLToPath(new URL(AT + 'drawcheck/', import.meta.url)),

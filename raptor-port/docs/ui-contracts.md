@@ -806,7 +806,7 @@ a real edit still commits, and an emptied cell still stores the blank.
 
 ## In-time lines: added and removed per wave (owner, 21 Aug 26)
 
-**The time the app uses is bold, wherever it stands (D4421, 23 Dec 26; the drawings: `docs/mock/2026-12-23-intime-bold/`).** `ui/html.ts intimeLineHTML`
+**The time the app uses is bold, wherever it stands (D4423, 23 Dec 26; the drawings: `docs/mock/2026-12-23-intime-bold/`).** `ui/html.ts intimeLineHTML`
 asks the one reader (`engine/reporting.ts intimeClock`), never a pattern of its own: of two times the one used, its H or L with
 it; a time nobody can read, and figures that open a line but are no time (`2590`), plain; in a marked line the bold keeps the
 amendment's colour. Edit Schedule, the board, View-only and a look back draw it through that one body (the next-week peek
@@ -3848,7 +3848,13 @@ moment it appears") so the frozen callsign column's own sticky-left works
 inside it. `z-index:55` sits under the top bar's 60. A click on a heading in the
 bar still sorts, and in Edit quals a heading pressed in the bar drags its column
 as the table's own does ([QUALS-PINNED-HEAD-NO-DRAG], 11 Nov 26 — pinned by
-`e2e/geometry.spec.ts`, its last block). Browser-only — jsdom has no layout, so the mirror never mounts
+`e2e/geometry.spec.ts`, its last block), and its ✕ removes its column through the
+table's own removal — the rules' columns ask first ([QUALS-PINNED-X-DEAD],
+23 Dec 26 — pinned there and in `src/ui/quals-pinframe.test.tsx`). In either
+heading row a ✕ pressed within 500 ms of the last ✕ press that did something
+does nothing at all (a double tap took two columns off, or answered "remove?"
+unread), and so does the click of a press that ended another pointer's column
+drag; both are asked once, in `delQual` (`quals.test.tsx` too). Browser-only — jsdom has no layout, so the mirror never mounts
 there (`quals.test.tsx` pins its absence); the freeze is verified on the live
 view at desktop and phone widths.
 

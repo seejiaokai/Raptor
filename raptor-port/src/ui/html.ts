@@ -1411,7 +1411,7 @@ export function dayWarnHTML(di:any){
   }
   return h+`</div>`;
 }
-/* One line's display markup (intimeLineHTML, below) — THE TIME THE APP USES IS BOLD, wherever it stands (owner D4421, 23 Dec
+/* One line's display markup (intimeLineHTML, below) — THE TIME THE APP USES IS BOLD, wherever it stands (owner D4423, 23 Dec
    26, on the drawings): asked of the one reader (intimeClock), so the bold can never name another time than crew rest
    takes; of two times only the one used, and a time nobody can read, or 2590 opening a line, is plain. A wave turned SC,
    AVALON or BB (`w`) takes no time from its old lines, so none of theirs is bold. Drawn from the line as its box would

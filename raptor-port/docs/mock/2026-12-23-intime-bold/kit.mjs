@@ -1,4 +1,4 @@
-/* The bold time (D4400, D4421) drawn on the real app: chat 538, 23 Dec 26. The world, the ONE transform, the crop. */
+/* The bold time (D4400, D4423) drawn on the real app: chat 538, 23 Dec 26. The world, the ONE transform, the crop. */
 import { chromium, webkit } from '@playwright/test'
 import * as I from '../../../scripts/handpass/ith-lib.mjs'
 import { launchWalk, walkPreview, walkAddress } from '../../../scripts/handpass/walk-late.mjs'
