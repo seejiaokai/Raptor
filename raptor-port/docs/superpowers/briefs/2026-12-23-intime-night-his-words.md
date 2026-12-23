@@ -26,3 +26,8 @@ His words: *"yes 09:00"*, to: "One small question left over from M3: you type `W
 
 ## How they write the wave's label (23 Dec 26, about 11:14, to chat 538, unasked, after the answer above)
 His words: *"Sometimes we also type W1:0900 or W1: 0900 or W1:09:00 etc"*
+
+## The store chip on his iPhone (23 Dec 26, to chat 538)
+His words: *"the TPOD landed in remarks. seems like a problem"*, on his iPhone, on the live app, to the question: does a tap on a lit TPOD take it off, or does the caret land in the remark? A confirmed fault, being fixed in this chat: [STORE-CHIP-FINGER].
+
+**Recorded as:** B1 D4421 (in D4400's place), H1 D4406, M3 with its two later lines D4407, M4 D4408, M5 D4409, C1 D4422 (in D4370's place).

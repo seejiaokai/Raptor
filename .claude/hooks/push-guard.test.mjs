@@ -125,8 +125,8 @@ test('the lock: a full run needs explicit membership; unrelated builds wait', t 
 });
 
 // Chat 538 (23 Dec 26) was told only "Retry this command after the exclusive run" and set itself to wait 30 minutes,
-// with D4370 live: at 5 minutes, or sooner if the wait is known to be longer, a short live walk goes elsewhere.
-test('D4370 a refusal while another chat holds the PC says where the work goes, never just to wait', () => {
+// with D4422 live: at 5 minutes, or sooner if the wait is known to be longer, a short live walk goes elsewhere.
+test('D4422 a refusal while another chat holds the PC says where the work goes, never just to wait', () => {
   const lock = { owner: 'claude/other — e2e', ageMs: 0 }
   for (const cmd of ['cd raptor-port && npm run build', 'cd raptor-port && npx vitest run src/a.test.ts']) {
     const { refuse } = verdict(call(cmd), world({ lock }))

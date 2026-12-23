@@ -136,8 +136,8 @@ Also: the Leave War's flash test looked once a second for a flash of 0.7 seconds
 `scripts/handpass/breaks/intime-glued-532.json`: 135, every one caught (GitHub, 51182145334, 51193616536, 51195782813). The first run left 31 uncaught: 29 rules had no test and have one now; 2 were taken out, another line doing the same job. 1 to 74 were not run again after the midnight mend, which touches none of their lines.
 
 ### Tests that now expect the opposite (D4303), for him before it goes live
-- `timeguard-screens.test.tsx`, the second N4 (live): a press slid off a button used to leave the time saved and no caret; now the caret is still in the box and nothing is saved until it is left. **His M4, asked, not answered.** N3 and the first N4 are one test in the new order, same outcome.
-- On this branch only: `intimepress.test.tsx`, "a press dragged off", the same; `intimes.test.ts`, the old colon expected only where no time changes (`WAVE 1:0900`: his M3, asked); a line with `09:000` left out of "reads as it did".
+- `timeguard-screens.test.tsx`, the second N4 (live): a press slid off a button used to leave the time saved and no caret; now the caret is still in the box and nothing is saved until it is left. **His M4 allowed it (D4408, 23 Dec 26).** N3 and the first N4 are one test in the new order, same outcome.
+- On this branch only: `intimepress.test.tsx`, "a press dragged off", the same; `intimes.test.ts`, the old colon expected only where no time changes (`WAVE 1:0900`: his M3, since answered: saved as `WAVE 1: 09:00`, D4407, to be built); a line with `09:000` left out of "reads as it did".
 
 ## What was not walked, and why
 
