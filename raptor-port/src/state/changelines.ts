@@ -511,11 +511,15 @@ function halvesOf(inp: WarInput | undefined, man: string): Set<string> {
 
 /* ---- WHAT AN ABSENCE SAYS: ITS REMARK, ITS TILL DATE, ITS DOCUMENTS (D263) ----
    One subject for every door: a man's run of days, and what it says. A record only carries the words. */
-type Said = { type?: unknown; remarks?: unknown; till?: unknown; docIds?: unknown; docId?: unknown }
+type Said = { type?: unknown; remarks?: unknown; till?: unknown; docIds?: unknown; docId?: unknown; bid?: boolean }
 export const docSet = (r: Said) => [...new Set(rowDocIds(r))].sort()
+/* a bid keeps "till 11 Feb" as a person typed it, and a leave cuts it out, the app printing that date from its own days (D948,
+   leavewar/ui/wordskeeper.ts asKept). So a bid's remark is read as it is kept, and against a leave as the leave would keep it:
+   approving "Trip till 11 Feb" changes nobody's words */
+const remarkOf = (r: Said, asBid = r.bid) => (asBid ? String(r.remarks ?? '').trim() : remarksTyped(r.remarks, r))
 export const WORDS: ReadonlyArray<{ name: string; turned: (b: Said, a: Said) => boolean; read: (r: Said) => string }> = [
   /* as typed: one saved with its date in it before D948, saved again without, is no change of remarks */
-  { name: 'remarks', turned: (b, a) => remarksTyped(b.remarks, b) !== remarksTyped(a.remarks, a), read: r => remarksTyped(r.remarks, r) || '—' },
+  { name: 'remarks', turned: (b, a) => remarkOf(b, b.bid && a.bid) !== remarkOf(a, b.bid && a.bid), read: r => remarkOf(r) || '—' },
   /* the tick (D953). A date or kind change that flips its default says so in its own line (dates, type), so this one is
      written where the default held, or where the save turned it against the new default as well (tillTurned) */
   { name: 'till date', turned: tillTurned, read: r => (tillShown(r) ? 'shown' : 'hidden') },
@@ -534,7 +538,7 @@ const heldInput = (id: unknown, r: any): Held | null => {
 }
 const heldBid = (pid: string, date: string, r: any): Held => ({
   ref: bidRef(r.id), run: [date, date], pid, code: String(r.code || ''), inp: null,
-  says: { type: String(r.code || '').replace(/[*]/g, ''), remarks: r.remarks, till: r.till, docIds: r.docIds },
+  says: { type: String(r.code || '').replace(/[*]/g, ''), remarks: r.remarks, till: r.till, docIds: r.docIds, bid: true },
 })
 const requestsIn = (list: unknown): any[] => (Array.isArray(list) ? list.filter((r: any) => r && r.kind === 'request') : [])
 /* the days two lists of runs share, and what is left of one without the other */

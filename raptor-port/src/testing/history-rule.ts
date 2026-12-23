@@ -83,7 +83,7 @@ function holds(m: Mods, c: Change, side: 'before' | 'after'): Hold[] {
   const list: any[] = Array.isArray(c[side]) ? (c[side] as any[]) : [], id = String(c.id)
   const date = id.slice(id.lastIndexOf(':') + 1), rest = id.slice(0, id.lastIndexOf(':')), man = rest.slice(rest.lastIndexOf(':') + 1)
   return list.filter(r => r && r.kind === 'request').map(r => {
-    const kind = String(r.code || '').replace(/[*]/g, ''), says = { type: kind, remarks: r.remarks, till: r.till, docIds: r.docIds }
+    const kind = String(r.code || '').replace(/[*]/g, ''), says = { type: kind, remarks: r.remarks, till: r.till, docIds: r.docIds, bid: true }
     const looks = [r.code, r.state, words(says)].join(' · ')
     return { ref: m.M.bidRef(r.id), at: c.collection + c.id, man, known: known(man), run: [date, date] as const, says, kind, bid: r, looks }
   })

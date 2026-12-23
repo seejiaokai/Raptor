@@ -100,6 +100,29 @@ describe('two half-day bids typed over by one whole day', () => {
   })
 })
 
+/* (a blind read of 23 Dec 26: the date was cut out of both sides, and the change told nobody anything) */
+describe('a date typed into a bid’s remark, which a bid keeps', () => {
+  const change = (remarks: string) => { wipe(); expect(setRequestWords(P, D(20), bids(20)[0].id, { remarks })).toBe(true); expect(bids(20)[0].remarks).toBe(remarks) }
+  const held = (remarks: string) => { signInAs('saber'); expect(setCell(P, D(20), 'LL', { remarks })).toBe(true); wipe() }
+  it('added, changed, and taken out: each told as it reads', () => {
+    held('Trip')
+    change('Trip till 11 Feb'); expect(told('remarks')).toEqual([['Trip', 'Trip till 11 Feb', P, [20]]])
+    change('Trip till 12 Feb'); expect(told('remarks')).toEqual([['Trip till 11 Feb', 'Trip till 12 Feb', P, [20]]])
+    change('Trip'); expect(told('remarks')).toEqual([['Trip till 12 Feb', 'Trip', P, [20]]])
+  })
+  it('approved: the leave prints its own date, so nobody’s words have changed', () => {
+    held('Trip till 11 Feb')
+    expect(setBidStates(at(20), 'approved').decided).toBe(1)
+    expect(leaveInputsAt(P, D(20))[0]!.remarks).toBe('Trip')
+    expect(told('remarks')).toEqual([])
+  })
+  it('refused with other words: told from the words it had', () => {
+    held('Trip till 11 Feb')
+    refuse(20, typed('Private'))
+    expect(told('remarks')).toEqual([['Trip till 11 Feb', 'Private', P, [20]]])
+  })
+})
+
 /* (Astra's finding 4: a remark typed on one man's row of a shared input gives him an input of his own) */
 describe('one man’s part of a shared input re-worded', () => {
   it.each(['LL', 'Meeting', 'CSE', 'OD', 'Other', 'Attach', 'Training', 'Duty', 'Event', 'Appointment', 'Personal'])('%s: his remark is told, once, on his own input', type => {
