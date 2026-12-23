@@ -7274,7 +7274,10 @@ written: the window's Save says "That input changed while the question was open 
 nothing was saved" and leaves the form (a change of its people or its answers, or
 his own Undo, closes the question at once, as before); the List's asks again where its
 row still would and EVERY day of it is this reader's to answer (D2262), else says
-the same; a change that waits on its answer is not made, in its own words. The
+the same; a change that waits on its answer is not made, in its own words — and
+where it is the same question it is made of the input as it stands: a bar dragged
+on the calendar moves with the remark it has now, never the one it had at the
+drop (`ui/caldrag.ts`, `ui/msq-oil-waiting-drag.test.tsx`). The
 day's own list puts picks, not a question, and holds each to the same facts: its
 days, its people and its amount (`ui/oilday.ts pickOn`); a held sign-off signs
 nothing where no answer was written. (`ui/msq-oil-same-question.test.tsx`,
