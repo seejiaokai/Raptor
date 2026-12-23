@@ -1280,7 +1280,7 @@ test('sixth 1: a folder is followed for a push only where it is written out in p
   for (const c of ['cd "$WT" && git push origin HEAD:refs/heads/claude/x', 'git -C "$WT" push origin claude/x']) assert.equal(told(c, 'Bash', w, '/repo/one'), 'let through', c)
   // what it lost goes with the folder: back to an unknown one is unknown still
   // (W holds a value the guard can fill in, so nothing but what was lost speaks here: no $ is left in the folder's own name)
-  for (const c of ['cd "$W"; cd /repo/other; cd -; git push', 'pushd "$W"; pushd /repo/other; popd; git push', 'cd "$W"; git -C x push', 'cd "$W"; bash -c "git push"', '(cd "$W"; git push)']) assert.match(told('W=/repo/other; read W < f; ' + c, 'Bash', w, '/repo/other'), LOST, c)
+  for (const c of ['cd "$W"; cd /repo/other; cd -; git push', 'pushd "$W"; pushd /repo/other; popd; git push', 'cd "$W"; git -C x push', 'cd "$W"; bash -c "git push"', '(cd "$W"; git push)', 'cd "$W"; (ls); git push']) assert.match(told('W=/repo/other; read W < f; ' + c, 'Bash', w, '/repo/other'), LOST, c)
   for (const c of ['cd "$WT"; cd /repo/other; cd -; git push', 'pushd "$WT"; pushd /repo/other; popd; git push', 'cd "$WT"; bash -c "git push"', 'cd "$WT"; bash -c "cd raptor-port && git push"']) assert.match(told(c, 'Bash', w, '/repo/other'), LOST, c)
   // …into a shell the command starts too, where the guessed folder's own name shows nothing (PowerShell's ( … ) leaves no $ in it)
   assert.match(told("Set-Location (Join-Path $a 'b'); powershell -Command \"git push\"", 'PowerShell', w, '/repo/other'), LOST)
