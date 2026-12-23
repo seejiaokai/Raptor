@@ -694,6 +694,8 @@ Today the rows `settings/seen:<pid>`, holding each squadron's cursor under `unit
 | `wasDate`, `wasEndDate` | date | no | an absence's span before, when it moved |
 | `inputId` | ref Input | no | the input a line is about |
 | `subjectPersonId`, `subjectField` | ref Person, string | no | a Quals line's person and which of his details (`sub`, `fld` — kept by id, so a rename or a reused callsign never mixes two men); an absence line's person (`sub`); the hand-over line of an input of one (`fld` = `whose`, `sub` = the person it was handed to — 13 Oct 26) |
+| `aboutWhole` | boolean | no | the line is about the input as a whole (`all`: it held several people, or ALL AVAIL), not about `subjectPersonId`, who is then only the person this squadron's copy is filed under. Never with `onePerson`, nor on a hand-over (23 Dec 26) |
+| `onePerson` | boolean | no | the line is about one person put into or taken out of an input (`one`), `subjectPersonId` |
 | `inputIds` | ref Input, many | no | every input a war decision is about (`iids` — a move re-files the moved day as a new record) |
 | `runs`, `wasRuns` | date pair, many | no | the exact days after / before when they are not one run, as runs: the first and last day of each (`runs`, `wruns` — a gap day is not touched). Never one row a day: an input may run to 31 Dec 9999. (Until 23 Dec 26 a list of days, `days`, `wdays`: demo data, nothing to migrate) |
 | `byName` | string | yes | `who`, from `HOOKS.whoami()` |
