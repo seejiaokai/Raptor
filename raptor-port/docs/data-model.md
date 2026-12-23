@@ -1905,7 +1905,14 @@ squadron are judged by whose they are:
   Undo. Only when all six hold (`state/perms.ts elogReversalOk`, the one body asked by the writer and by the write guard):
   the command running is the Undo list's own restore; the line's steps include the step it takes back; a line of that step
   was kept in that squadron; every day it names lies inside the days those lines named there; its maker is the person signed
-  in; it names no person, no input and no place on the schedule. It lets him write one line and read nothing. At the database step the `EditLog` table takes a unit column and the same rule.
+  in; it names no person, no input and no place on the schedule. It lets him write one line and read nothing. **And a
+  second (23 Dec 26, his D4418): a person's own change, made before they move squadron, to their own leave that runs past the
+  move day is told in each squadron on its own days** — Ranger, 142's until the 16th, re-words his leave of 15 to 17 Jul: 142's
+  history says so on the 15th, 149's on the 16th and 17th. Only when all four hold (`state/perms.ts elogOwnLeaveOk`, asked by
+  the same two): the line is about an absence, and nothing else; it is about the person who made the command and names them as
+  its maker; that squadron is theirs on every day it names, all still to come; and the command running, a person's own, has
+  itself changed leave or a bid that is theirs alone on every one of those days, any input it names among them. An admin's own
+  leave the same. It gives no right there: they read nothing in it, and may still change only what they could. At the database step the `EditLog` table takes a unit column and the same rule.
 - *An admin's bell lines and read records* (his D2194): a `Notice` addressed to another person, and another person's
   `EditLogSeen` / `LeaveApprovalsSeen` / `AccessRequestSeen` row (the last judged by its account's person;
   job 2, 19 Nov 26: SEC-1; a `NoticeSeen` row left this list on 24 Nov 26 — its owner alone writes it, whoever runs the

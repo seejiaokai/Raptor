@@ -324,13 +324,14 @@ describe('a leave crossing a squadron move', () => {
     expect(lines()).toEqual([])
     expect(in149()).toEqual([['Ranger · LL 20 Jul · remarks', 'Trip', 'Private']])
   })
-  it('changed by one who may write nothing in 149’s history, himself the day before he moves: all of it in 142’s, one line', () => {
+  /* (it was all told in 142's, on the days that are 149's as well: his D4418) */
+  it('changed by one who may write nothing in 149’s history, himself the day before he moves: each squadron still told its own days', () => {
     world({ remarks: 'Trip' })
     signInAs('ranger')
     wipe()
     expect(setLeaveRemarks(leaveInputsAt(P, D(15))[0]!, 'Private', P)).toBe(true)
-    expect(lines().map(r => [r.lbl, r.from, r.to])).toEqual([['Ranger · LL 15 Jul–17 Jul · remarks', 'Trip', 'Private']])
-    expect(in149()).toEqual([])
+    expect(lines().map(r => [r.lbl, r.from, r.to])).toEqual([['Ranger · LL 15 Jul · remarks', 'Trip', 'Private']])
+    expect(in149()).toEqual([['Ranger · LL 16 Jul–17 Jul · remarks', 'Trip', 'Private']])
   })
 })
 

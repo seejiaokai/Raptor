@@ -64,7 +64,7 @@ export const madeUpOnPurpose = (): void => { MADE_UP = true }
 export const takeFinds = (): string[] => FAILS.splice(0)
 
 /* one man's share of one record: its days, what it says, and what a reader would call a change of it */
-type Hold = { ref: string; man: string; known: boolean; run: DayRun; says: any; kind: string; bid: any | null; looks: string }
+type Hold = { ref: string; at: string; man: string; known: boolean; run: DayRun; says: any; kind: string; bid: any | null; looks: string }
 const shift = (iso: string, n: number) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
 const on = (h: { run: DayRun }, d: string) => h.run[0] <= d && d <= h.run[1]
 
@@ -76,14 +76,14 @@ function holds(m: Mods, c: Change, side: 'before' | 'after'): Hold[] {
     if (!run) return []
     const times = r.allday ? 'all day' : `${r.half || ''} ${r.s}-${r.e}`
     const looks = [r.type, times, m.I.titleOf(r.type, r.title), r.cx ? `CX ${r.cxr || ''}` : '', words(r)].join(' · ')
-    return m.I.idsOf(r).map(String).map(man => ({ ref: m.M.inputRef(c.id), man, known: known(man), run, says: r, kind: String(r.type), bid: null, looks }))
+    return m.I.idsOf(r).map(String).map(man => ({ ref: m.M.inputRef(c.id), at: c.collection + c.id, man, known: known(man), run, says: r, kind: String(r.type), bid: null, looks }))
   }
   const list: any[] = Array.isArray(c[side]) ? (c[side] as any[]) : [], id = String(c.id)
   const date = id.slice(id.lastIndexOf(':') + 1), rest = id.slice(0, id.lastIndexOf(':')), man = rest.slice(rest.lastIndexOf(':') + 1)
   return list.filter(r => r && r.kind === 'request').map(r => {
     const kind = String(r.code || '').replace(/[*]/g, ''), says = { type: kind, remarks: r.remarks, till: r.till, docIds: r.docIds }
     const looks = [r.code, r.state, words(says)].join(' · ')
-    return { ref: m.M.bidRef(r.id), man, known: known(man), run: [date, date] as const, says, kind, bid: r, looks }
+    return { ref: m.M.bidRef(r.id), at: c.collection + c.id, man, known: known(man), run: [date, date] as const, says, kind, bid: r, looks }
   })
 }
 
@@ -93,8 +93,11 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   const B = carried.flatMap(c => holds(m, c, 'before')), A = carried.flatMap(c => holds(m, c, 'after'))
   const mine = rows.filter(r => !r.rv), at = (r: ELogRow, d: string) => m.E.rowTouches(r, d)
   const name = (p: string) => String((m.P.PEOPLE as any)[p]?.cs ?? p)
-  /* the squadron that is his on a day; null, where the person who pressed may write nothing there, or he has none */
-  const home = (man: string, d: string) => { const u = m.R.homeUnitOf(man, d); return u && HOOKS.elogUnitOk(u) ? u : null }
+  /* the squadron that is his on a day; null, where the person who pressed may write nothing there, or he has none. His own
+     change to leave of his alone, on a day still to come, may be told there all the same (D4418) */
+  const today = m.R.rosterToday(), own = new Set(carried.filter(c => JSON.stringify(c.before ?? null) !== JSON.stringify(c.after ?? null)).map(c => c.collection + c.id))
+  const his = [...B, ...A].filter(h => h.man === String(env.actor?.personId ?? '') && (h.bid ? own.has(h.at) : own.has(h.at) && m.I.isLeave(h.kind) && m.I.idsOf(h.says).length === 1))
+  const home = (man: string, d: string) => { const u = m.R.homeUnitOf(man, d); return u && (HOOKS.elogUnitOk(u) || (d > today && his.some(h => h.man === man && on(h, d)))) ? u : null }
   const there = (r: ELogRow, man: string, d: string) => { const u = home(man, d); return at(r, d) && (!u || r.u === u) }
   const names = (r: ELogRow, man: string) => r.sub === man || m.L.lineIds(r).some(i => [...B, ...A].some(h => h.man === man && h.ref === m.M.inputRef(i)))
   const refs = new Set(A.map(h => h.ref))
@@ -122,10 +125,10 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   /* 4 */
   for (const r of mine) if (r.sect === 'abs' && r.sub && (m.P.PEOPLE as any)[r.sub] && !m.I.placeholderOf({ people: [{ p: r.sub }] }) && (r.iid || word(r))) {
     const its = [...B, ...A].filter(h => m.L.lineIds(r).some(i => h.ref === m.M.inputRef(i))), edges = [...new Set(m.E.lineRuns(r).now.flat())]
-    const his = (man: string, d: string) => { const u = home(man, d); return !u || u === r.u }
+    const isHis = (man: string, d: string) => { const u = home(man, d); return !u || u === r.u }
     const all = (r as any).one ? [r.sub] : [r.sub, ...its.map(h => h.man)]
-    for (const d of edges) if (!all.some(p => his(p, d))) say(4, `${show(r)} is not in his squadron of ${d}, ${home(r.sub, d)}`)
-    if (edges.length && !edges.some(d => his(r.sub!, d)) && !m.E.lineRuns(r).now.some(x => x[0] !== x[1])) say(4, `${show(r)} is filed under a man who is never that squadron's on its days`)
+    for (const d of edges) if (!all.some(p => isHis(p, d))) say(4, `${show(r)} is not in his squadron of ${d}, ${home(r.sub, d)}`)
+    if (edges.length && !edges.some(d => isHis(r.sub!, d)) && !m.E.lineRuns(r).now.some(x => x[0] !== x[1])) say(4, `${show(r)} is filed under a man who is never that squadron's on its days`)
     if (its.length && !its.some(h => h.man === r.sub)) say(4, `${show(r)} is under a man who is not in its input`)
   }
   /* 7 */

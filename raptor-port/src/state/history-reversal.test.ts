@@ -69,7 +69,8 @@ describe('on the days the step was told on', () => {
   })
 })
 
-/* Ranger (142's member) changes his own leave of 15 to 17 Jul on the 15th; at midnight he is 149's */
+/* Ranger (142's member) changes his own leave of 15 to 17 Jul on the 15th; at midnight he is 149's. The change is told in 142
+   on the 15th and in 149 on the 16th and 17th (D4418), so what must still reach 142 after midnight is the 15th's */
 describe('where the step was told, though its man has changed squadron since', () => {
   afterEach(() => { setConflictChecker(null); vi.restoreAllMocks() })
   const hisOwn = () => {
@@ -80,7 +81,7 @@ describe('where the step was told, though its man has changed squadron since', (
     wipe()
     expect(setLeaveRemarks(leaveInputsAt(P, D(15))[0]!, 'Private', P)).toBe(true)
     elogFlush()
-    expect(kept(/ · remarks$/)).toEqual([['u142', [15, 16, 17]]])
+    expect(kept(/ · remarks$/).sort()).toEqual([['u142', [15]], ['u149', [16, 17]]])
     return ELOG.rows.find(r => r.step)!.step!
   }
   /* (looked up among the inputs: past midnight the war on screen is 149's) */
@@ -101,14 +102,14 @@ describe('where the step was told, though its man has changed squadron since', (
     return () => { setConflictChecker(null); expect(done).toBe(true); elogFlush(); return kept(/made up/).filter(x => x[0] === 'u142') }
   }
 
-  it('his Undo, and his Redo, after midnight: with the change, in 142, on its three days', () => {
+  it('his Undo, and his Redo, after midnight: with the change, each squadron on its own days', () => {
     hisOwn()
     pastMidnight()
     undo(); redo()
-    expect(kept('undo')).toEqual([['u142', [15, 16, 17]]])
-    expect(kept('redo')).toEqual([['u142', [15, 16, 17]]])
+    expect(kept('undo').sort()).toEqual([['u142', [15]], ['u149', [16, 17]]])
+    expect(kept('redo').sort()).toEqual([['u142', [15]], ['u149', [16, 17]]])
   })
-  it('two lines of one step, the 15th’s and the two days’ after it: one Undo over all three', () => {
+  it('two lines of one step, the 15th’s and the two days’ after it: an Undo beside each', () => {
     signInAs('saber')
     expect(placeApproved(at(15), 'LL', { remarks: 'Trip' }).approved).toBe(1)
     expect(placeApproved(at(16, 17), 'LL', { remarks: 'Dentist' }).approved).toBe(2)
@@ -117,29 +118,29 @@ describe('where the step was told, though its man has changed squadron since', (
     wipe()
     expect(writeInputs(() => { for (const x of INPUTS) if (x.remarks === 'Trip' || x.remarks === 'Dentist') x.remarks = 'Private' })).toBe(true)
     elogFlush()
-    expect(kept(/ · remarks$/).sort()).toEqual([['u142', [15]], ['u142', [16, 17]]])
+    expect(kept(/ · remarks$/).sort()).toEqual([['u142', [15]], ['u149', [16, 17]]])
     pastMidnight()
     undo()
-    expect(kept('undo')).toEqual([['u142', [15, 16, 17]]])
+    expect(kept('undo').sort()).toEqual([['u142', [15]], ['u149', [16, 17]]])
   })
   it('a line made up outside any command is not let in', () => {
     const step = hisOwn()
     pastMidnight()
-    logAction(null, 'Undo — made up', madeUp({ date: D(15), end: D(17), steps: [step] }))
+    logAction(null, 'Undo — made up', madeUp({ date: D(15), end: D(15), steps: [step] }))
     elogFlush()
     expect(kept(/made up/).filter(x => x[0] === 'u142')).toEqual([])
   })
   it('nor inside a change of his own', () => {
     const step = hisOwn()
     pastMidnight()
-    const got = slipIn({ date: D(15), end: D(17), steps: [step] })
+    const got = slipIn({ date: D(15), end: D(15), steps: [step] })
     expect(setLeaveRemarks(leave(), 'Family', P)).toBe(true)
     expect(got()).toEqual([])
   })
   it.each([
-    ['on the step’s own days: the one that is let in', {}, [15, 16, 17]],
+    ['on the step’s own day there: the one that is let in', {}, [15]],
     ['on other days', { date: D(20), end: D(31) }, null],
-    ['on a day more than the step’s', { end: D(18) }, null],
+    ['on a day more than the step’s there', { end: D(16) }, null],
     ['of no step', { steps: [] }, null],
     ['of another step', { steps: ['x.s1'] }, null],
     ['about a man', { sub: 'prowler' }, null],
@@ -149,7 +150,7 @@ describe('where the step was told, though its man has changed squadron since', (
   ] as const)('inside his real Undo, a line %s', (_what, more, days) => {
     const step = hisOwn()
     pastMidnight()
-    const got = slipIn({ date: D(15), end: D(17), steps: [step], ...more })
+    const got = slipIn({ date: D(15), end: D(15), steps: [step], ...more })
     undo()
     expect(got()).toEqual(days ? [['u142', days]] : [])
     expect(kept('undo').filter(x => x[0] === 'u142').length).toBe(days ? 2 : 1)
@@ -159,16 +160,16 @@ describe('where the step was told, though its man has changed squadron since', (
     const earlier = hisOwn()
     expect(setLeaveRemarks(leave(), 'Family', P)).toBe(true)
     pastMidnight()
-    const got = slipIn({ date: D(15), end: D(17), steps: [earlier] })
+    const got = slipIn({ date: D(15), end: D(15), steps: [earlier] })
     undo()
     expect(leave().remarks).toBe('Private')
     expect(got()).toEqual([])
-    expect(kept('undo').filter(x => x[0] === 'u142')).toEqual([['u142', [15, 16, 17]]])
+    expect(kept('undo').filter(x => x[0] === 'u142')).toEqual([['u142', [15]]])
   })
   it('inside his real Undo, a line under another man’s name', () => {
     const step = hisOwn()
     pastMidnight()
-    const got = slipIn({ date: D(15), end: D(17), steps: [step] }, 'prowler')
+    const got = slipIn({ date: D(15), end: D(15), steps: [step] }, 'prowler')
     undo()
     expect(got()).toEqual([])
   })
@@ -194,7 +195,7 @@ describe('where the step was told, though its man has changed squadron since', (
     elogFlush()
     expect([kept('undo'), leave().remarks]).toEqual([[], 'Private'])
     undo()
-    expect(kept('undo')).toEqual([['u142', [15, 16, 17]]])
+    expect(kept('undo').sort()).toEqual([['u142', [15]], ['u149', [16, 17]]])
   })
   /* (a change of the app's own that his press woke is folded into his step: its line, on the 14th, is the step's as well) */
   it('a step the app added a change of its own to: one Undo, on the days of both', () => {
@@ -215,15 +216,15 @@ describe('where the step was told, though its man has changed squadron since', (
     expect([woken, kept(/added by the app/)]).toEqual([true, [['u142', [14]]]])
     pastMidnight()
     undo()
-    expect(kept('undo')).toEqual([['u142', [14, 15, 16, 17]]])
+    expect(kept('undo').sort()).toEqual([['u142', [14, 15]], ['u149', [16, 17]]])
     const row = (store.keys('elog:').map(k => store.get(k, null)) as any[]).find(r => r?.rv === 'undo')
     expect(row.steps).toHaveLength(2)
   })
-  it('the squadron he is in now is asked for nothing more: a reader there sees no line of it', () => {
+  it('the squadron he is in now is told of its own days and nothing more', () => {
     hisOwn()
     pastMidnight()
     undo()
     signInAs('saber'); enterSquadron('u149')
-    expect(ELOG.rows.filter(r => r.rv)).toEqual([])
+    expect(ELOG.rows.filter(r => r.rv).map(r => [15, 16, 17].filter(n => rowTouches(r, D(n))))).toEqual([[16, 17]])
   })
 })

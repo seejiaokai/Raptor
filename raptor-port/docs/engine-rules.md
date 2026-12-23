@@ -4588,11 +4588,12 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
   - **Each squadron is told its own days, under a man who is its own there** (`tellDays`; D2243, D663): a line across the
     day a man changes squadron is two lines, and an input shared by men of two squadrons is told in both. The dates, times,
     kind, hand-over, put-in, taken-out and deleted lines and a bid's Move all go through this one teller. A person who may
-    write in one squadron alone gives one line there (the plan's Q1).
+    write in one squadron alone gives one line there; but their own leave, changed before they move squadron, is told in each
+    squadron on its own days (D4418; `state/perms.ts elogOwnLeaveOk`).
   - **An Undo or a Redo is told where its step's lines were, squadron by squadron and day by day** (`elogStepUnits`), and on
     no other day; only a step that told nothing (a bid placed) falls back to its records' days. Its line is kept in the
     squadron its step was told in even where the presser holds no rights there now, on six conditions in one place
-    (`state/perms.ts elogReversalOk`, asked by the writer and by the write guard).
+    (`state/perms.ts elogReversalOk`, asked by the writer and by the write guard, `elogLetIn`).
   - **A reader never takes a line's first input for "its input", nor its outer edges for "its days"**
     (`engine/lineinput.ts`: `lineIds`, `lineNames`, `lineInputOn`; `editlog.ts` `lineRuns`, `rowTouches`, `lineReaches`).
   - **The standing check** (`src/testing/history-rule.ts`, in every test file): after every command, Undo and Redo of any

@@ -35,6 +35,7 @@
 import { onCommit, activeEnvelope } from '../command'
 import type { CommitEnvelope, Change } from '../command/types'
 import { logAction, keyLabel, elogStepId, elogStepUnits, elogUnitFor, joinRuns, lineDays, lineRuns, type DayRun as Run, type LineAt } from '../engine/editlog'
+import { HOOKS } from '../engine/hooks'
 import { stepSeqs } from '../undo/timeline'
 import { parseHideDetail } from '../engine/hidedetail'
 import { decodeRoleId, roleAnswerName, roleSideWord } from '../engine/mission-role'
@@ -153,14 +154,15 @@ const daysAt = (on: readonly Run[], left: readonly Run[] = []): LineAt => ({
 })
 /* WHOSE HISTORY EACH DAY OF A RUN IS, for one man: the squadron he is in on each day (D2243), cut at the days his squadron
    CHANGES (engine/roster.ts homeChangesOf) and never asked day by day. A man the roster does not have has none: his part is
-   filed as a line about nobody always was. */
-function homesOf(man: string, run: Run): Array<{ unit: string | null; run: Run }> {
-  if (!(PEOPLE as any)[man]) return [{ unit: elogUnitFor({ sub: man, date: run[0] }), run }]
+   filed as a line about nobody always was. `at` is the line itself, for whether its giver may tell those days there (D4418). */
+function homesOf(man: string, run: Run, at: LineAt): Array<{ unit: string | null; run: Run }> {
+  const unitOn = (r: Run) => elogUnitFor({ ...at, sub: man, pid: HOOKS.whoamiId(), ...daysAt([r]) })
+  if (!(PEOPLE as any)[man]) return [{ unit: unitOn(run), run }]
   const out: Array<{ unit: string | null; run: Run }> = []
   let from = run[0]
   for (const d of [...homeChangesOf(man, run[0], run[1]), null]) {
     const to = d == null ? run[1] : prevIso(d)
-    if (from <= to) out.push({ unit: elogUnitFor({ sub: man, date: from }), run: [from, to] })
+    if (from <= to) out.push({ unit: unitOn([from, to]), run: [from, to] })
     if (d != null) from = d
   }
   return out
@@ -174,15 +176,15 @@ function homesOf(man: string, run: Run): Array<{ unit: string | null; run: Run }
    them all, told on the days any of them is that squadron's, and kept there under a man who is (`sub`: the line's own man
    where he is, else the first of its people who is) — never under another squadron's man. A line about a placeholder is its
    input's own squadron's (`unit`), told once.
-   Whose rights a line needs is elogUnitFor's to say, for every part: a man who may write in one squadron alone gives one line
-   there. `text` may be worked out from the days each is told. */
+   Whose rights a line needs is elogUnitFor's to say, for every part: one who may write in one squadron alone gives one line
+   there, but for their own leave (D4418). `text` may be worked out from the days each is told. */
 function tellDays(text: string | ((on: readonly Run[]) => string), at: LineAt, now: readonly string[] = [String(at.sub ?? '')], was: readonly string[] = now): void {
   const days = lineRuns(at)
   const say = (on: readonly Run[]) => (typeof text === 'string' ? text : text(on))
   type Part = { now: Run[]; was: Run[]; nowMen: string[]; wasMen: string[] }
   const by = new Map<string | null, Part>()
   if (!at.unit) for (const side of ['now', 'was'] as const) for (const m of side === 'now' ? now : was) {
-    for (const r of days[side]) for (const p of homesOf(m, r)) {
+    for (const r of days[side]) for (const p of homesOf(m, r, at)) {
       let x = by.get(p.unit)
       if (!x) by.set(p.unit, x = { now: [], was: [], nowMen: [], wasMen: [] })
       x[side].push(p.run)

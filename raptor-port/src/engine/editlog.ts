@@ -527,7 +527,7 @@ export function keyLabel(key: any, days: any[] = DAYS): string {
 
 /** WHOSE HISTORY A LINE IS KEPT IN, the one answer: the writer (push) and a line that tells several days (state/changelines.ts
  *  wordLines, which gives each squadron its own days) both ask it. Null: its giver may file it nowhere. */
-export function elogUnitFor(row: { sub?: string; key?: string; date?: string | null }, unit?: string): string | null {
+export function elogUnitFor(row: LineAt & { pid?: string | null }, unit?: string): string | null {
   /* whose history it is, read now, not when a held line is kept: a line about one man with no schedule place (his Quals,
      his absence, his posting — `sub` with no key) is his own squadron's, wherever it was made from (the master changing a
      149 man from 142's view filed it in 142's history, which 142's members read — the fix's blind read, F2); any other
@@ -546,9 +546,9 @@ export function elogUnitFor(row: { sub?: string; key?: string; date?: string | n
      change, kept no line at all) */
   const own = HOOKS.elogOwnUnit()
   /* (an Undo's or a Redo's own line goes where its step was told, though the man who presses it has changed squadron since:
-     D3461, a change and its Undo meet in one list. The write guard asks the very same — state/perms.ts elogReversalOk) */
-  if (unit && !HOOKS.elogUnitOk(unit) && HOOKS.elogReversal(unit, row)) return unit
-  return HOOKS.elogUnitOk(u0) ? u0 : u0 !== UNIT && HOOKS.elogUnitOk(UNIT) ? UNIT : own && HOOKS.elogUnitOk(own) ? own : null
+     D3461, a change and its Undo meet in one list. And a man's change to his own leave, made before he moves squadron, goes to
+     the squadron that is his on its days: D4418. The write guard asks the very same — state/perms.ts elogLetIn) */
+  return HOOKS.elogUnitOk(u0) || HOOKS.elogLetIn(u0, row) ? u0 : u0 !== UNIT && HOOKS.elogUnitOk(UNIT) ? UNIT : own && HOOKS.elogUnitOk(own) ? own : null
 }
 /* the one writer: gives the line its identity and place, saves its row, and keeps the newest `cap` — the oldest line's
    row deleted in the same write. Held while a command runs (DEFER) — the identity is given when the line is KEPT, so a
