@@ -1464,7 +1464,7 @@ export function InputEditor() {
     </div>
   )
   if (win) return (<>
-    <FloatWin id="inputedit" title={(isNew ? 'New input' : who) + (when ? ' · ' + when : '')} testid="win-inputedit" className="inpedwin" onClose={askClose}
+    <FloatWin id="inputedit" title={(isNew ? 'New input' : who) + (when ? ' · ' + when : '')} shows={isNew ? 'new' : String(r?.iid)} testid="win-inputedit" className="inpedwin" onClose={askClose}
       mark={cxMark || undefined}>
       <div id="inpEditPop" className="inpedbox inped-win" ref={box}>
         {moveBand}

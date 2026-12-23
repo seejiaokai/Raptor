@@ -78,10 +78,13 @@ import { askDiscard } from './discard'
 const PULL = 40
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function -- the one chassis every floating window shares: the bring-in of main (20 Dec 26, chat 496) put the "Discard what you typed?" way out (`asks`) beside the ?timing readout's `bystander` and `quietOpen`, each a branch on the same Escape, focus and press; split, those rules would live in two places that must agree
-export function FloatWin({ id, title, sub, onClose, testid, className, rests, tallFirst, tools, mark, foot, asks, bystander, quietOpen, children }: {
+export function FloatWin({ id, title, shows, sub, onClose, testid, className, rests, tallFirst, tools, mark, foot, asks, bystander, quietOpen, children }: {
   /** which window this is — its remembered place and its turn in front are kept by it; one window per id at a time */
   id: string
   title: string
+  /** WHICH thing it shows, where the title can change with nobody asking for another (an input's own dates: an Undo, another person's change). Left out,
+   *  the title says it. Another thing shown brings the window forward (below) */
+  shows?: string
   /** a small second line under the title (who may use it, what it is showing) — words, or words and a line of their own
    *  (the ?timing readout's refused copy, D2485) */
   sub?: ReactNode
@@ -252,14 +255,14 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
   /* A WINDOW THAT COMES TO SHOW SOMETHING ELSE IS THE NEWEST AGAIN (his D2112, D641; the read of 23 Dec 26, F6): the page behind a window works, so
      another date pressed on a calendar, another input in a list, changes what the window already up shows. He asked for it, so it comes
      forward and the next Escape is its own; it stayed behind the window he had opened since, and that one closed. What a window shows is what
-     its title says. Read once the page has settled: the input window puts its first record back in the same go where a question must be
+     its title says, or `shows`. Read once the page has settled: the input window puts its first record back in the same go where a question must be
      answered before it is replaced (InputWindow.tsx). The same date pressed again changes no title: its door brings it forward (winorder.ts) */
-  const shows = useRef({ was: title, now: title })
+  const what = shows ?? title, shown = useRef({ was: what, now: what })
   useLayoutEffect(() => {
-    const s = shows.current
-    s.now = title
+    const s = shown.current
+    s.now = what
     if (!bystander && s.now !== s.was) queueMicrotask(() => { if (s.now !== s.was) { s.was = s.now; if (forward(id)) notify() } })
-  }, [title, id, bystander])
+  }, [what, id, bystander])
 
   /* A FINGER ON A WINDOW NEVER SCROLLS THE PAGE BEHIND IT (owner D686, 9 Oct 26 — found on his iPhone: with the
      new-input window up, a finger moved on it scrolled the page behind). A window does not block the page (D641), so
