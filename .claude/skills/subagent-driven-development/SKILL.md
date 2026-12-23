@@ -192,8 +192,8 @@ for the detail and the jobs that keep their own readers. In short:
 Choose by the work, not by the price of a model. A cheaper model often takes two or three times the turns on multi-step
 work and costs more overall.
 
-**Name the model and the thinking level in every dispatch** (D4227). A helper started without them inherits the
-session's model and runs at the default level, whether or not that suits the job.
+**Name the model and the thinking level in every dispatch: high, or extra in the cases D4486 lists, never max**
+(D4486). A helper started without them inherits the session's model and may run below high.
 
 ## The Task Loop
 
@@ -268,7 +268,7 @@ If a fix it was sent to make has failed (the fault is still there), that report 
 
 For any other blocker:
 1. If it's a context problem, provide more context and re-dispatch with the same model
-2. If the task requires more reasoning, re-dispatch a fresh Opus at a higher thinking level (D4227)
+2. If the task requires more reasoning, re-dispatch a fresh Opus with what the first one learned: at high, or extra if a case D4486 lists applies, never max
 3. If the task is too large, break it into smaller pieces
 4. If the plan itself is wrong, escalate to the human
 
@@ -369,7 +369,7 @@ Write the line in the same message as the dispatch, verdict or ruling that moved
 the mark: a step that left no line is repeated after a compaction, which for a
 fix means a second patch. The first line states the finding and who raised it. A
 `sent` line gives `round <R>/5`, the head at the dispatch, and the builder's
-model and thinking level (D4227).
+model and thinking level (D4486).
 
 **The first mark** depends on the fault's history, so look for the same fault in
 the whole ledger, other tasks included. A closed finding that comes back is
@@ -400,10 +400,11 @@ report-file path and the findings. (With a Fable step due too, see its step 3.)
 moves the fault instead of curing it.
 
 1. Dispatch a fresh Fable with the brief path, the report-file path, the failed
-   fix's diff if there is one and the finding lines: at high thinking, extra when
-   a reader called the design wrong, the job is very hard and high-risk, the last
-   Fable's work came back thin or wrong, or the fault has come back again (these
-   cases for extra are the agent's reading), never max (D4227). It finds the cause and returns a redesign for
+   fix's diff if there is one and the finding lines: at high thinking, after one
+   failed fix too (the agent's reading); extra when a reader called the design
+   wrong, the job is very hard and high-risk, the last Fable's work came back thin
+   or wrong, or the fault has returned after a different model took it on; never
+   max (D4486). It finds the cause and returns a redesign for
    the `Fable due` findings, not code. If it finds no fault, mark `ruling due`.
 2. Save the redesign beside the task's report and name its path on the finding's
    line, so a resumed chat goes on from step 3. A part that changes a choice the
