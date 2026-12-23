@@ -815,7 +815,20 @@ function createGuard(io,letter,policy) {
     if(newSession) {
       need(!io.store.disk||policy,'NO_SHAPE')
       const session=await newSession(tab)
-      const target=({targetInfo})=>{if(targetInfo.type==='shared_worker') fail()}
+      // D4385. The browser library gives its word `page` only once a tab's first page has come, and never for a tab
+      // that was there before the stop. The browser itself tells this line of every tab at once, those already there
+      // included, and again whenever one changes. So in a first look the tabs are counted here too, each by its own
+      // id, by the same rule as above: one, and after the step the reads' own. After the step the trip is only
+      // marked, and the run's end reads it and closes the window: the library never ends the opening of the reads'
+      // tab if the window closes under it, and the run would hang.
+      const tabs=new Set()
+      const target=({targetInfo:{type,targetId}})=>{
+        if(type==='shared_worker') fail()
+        if(!policy?.prove||type!=='page'||tabs.has(targetId)) return
+        tabs.add(targetId)
+        if(tabs.size>1&&(personal||!policy.settled())) fail()
+        else if(tabs.size>2) failure??='UNROUTED'
+      }
       session.on('Target.targetCreated',target)
       session.on('Target.targetInfoChanged',target)
       await session.send('Target.setDiscoverTargets',{discover:true})

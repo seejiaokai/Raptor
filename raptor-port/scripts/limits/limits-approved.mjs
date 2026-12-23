@@ -148,7 +148,7 @@ export const approvedTexts=Object.freeze({
       approveConnection:'5608c6eb0c55f039',
       protect:'3a67c2939b89b8bf',
       watch:'f0b5f60b3b561b8a',
-      attach:'171acc03bdb8bc60',
+      attach:'b2a4efef3849dc24',
       route:'ae32c05ec402ad92',
       'navigations,dropped':'eb93db8df616b1b3',
       'captures,actions':'2ff2204295316b97',

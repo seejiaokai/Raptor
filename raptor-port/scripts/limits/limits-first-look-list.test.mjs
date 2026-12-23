@@ -4,7 +4,8 @@
 // It rings by itself, and stays rung (every place that calls the stop's own `fail`, or sets its word, in createGuard):
 //   protect        a method the stop has locked is touched
 //   watch          a download; a background script of a page
-//   attach         a shared background script, made or changed; the browser saying that it sends a request itself; the
+//   attach         a second tab that only the stop's line is told of: new, become one, or there already at the opening;
+//                  a shared background script, made or changed; the browser saying that it sends a request itself; the
 //                  line lost and a new one given; a service worker; a request redirected inside the browser; a request the
 //                  stop never judged that is over: finished, failed on the internet, given up by a frame, or given up by
 //                  the tab's own page (in the step that one ends nothing, by D4382); a request the stop refused that the
@@ -98,6 +99,9 @@ async function whole(fire,at=0,base) {
   }
   // The browser, and the servers behind the stop.
   const moves=[],tabs=[]
+  // What the real browser says of its tabs on the stop's line, once it is asked: those already there, then each new one
+  // before its page has come, and the same tab again whenever its page changes. One tab keeps one id.
+  const tells=(event,p)=>{if(s.asked) heard['Target.'+event]({targetInfo:{type:'page',targetId:String(tabs.indexOf(p))}})}
   let handler,closing,roots=0
   function page() {
     const p={at:'about:blank',closed:false,heard:{},on(name,fn) {p.heard[name]=fn},context:()=>context,
@@ -140,7 +144,10 @@ async function whole(fire,at=0,base) {
     await s.route(q,{fulfill:async x=>{answer=x.response??{status:()=>x.status}}})
     await turn()
     if(s.shut) throw gone()
-    if(answer&&options.nav!==false) from.at=address
+    if(answer&&options.nav!==false) {
+      from.at=address
+      tells('targetInfoChanged',from)
+    }
     // The first page request that the stop answers with nothing: the database's redirect, which it lets go.
     if(!answer&&options.nav!==false) s.letGo??=q
     on[answer?'requestfinished':'requestfailed'](Object.assign(q,answer?{}:{failure:()=>({errorText:'net::ERR_FAILED'})}))
@@ -158,12 +165,19 @@ async function whole(fire,at=0,base) {
     async newPage() {
       if(s.shut) throw gone()
       const p=s.reading=page()
+      tells('targetCreated',p)
       on.page(p)
       return p
     },
     async newCDPSession() {
       if(s.shut||s.broken.line) throw gone()
-      return heard.close?{on() {},async send() {}}:{on(name,fn) {heard[name]=fn},async send(name) {took('line '+name)}}
+      return heard.close?{on() {},async send() {}}:{on(name,fn) {heard[name]=fn},async send(name) {
+        if(name==='Target.setDiscoverTargets') {
+          s.asked=true
+          for(const p of tabs) tells('targetCreated',p)
+        }
+        took('line '+name)
+      }}
     },
     // A window takes some turns to close. What the browser still says comes in them.
     close:()=>closing??=(async()=>{
@@ -345,6 +359,11 @@ const events=[
   // shut, it has its own line beside the reason.
   ['in a run that stops for a reason, the browser says that it sends a request itself',s=>told(s.heard,'Network.requestWillBeSentExtraInfo',{requestId:'1'}),shut,anotherUser],
   ['in a run that stops for a reason, a file refused in the step finished',s=>s.inside?told(s.on,'requestfinished',s.inside):false,shut,anotherUser],
+  // D4385. The browser library says nothing of a tab whose first page never comes, nor of one that is there already when
+  // the stop is attached. The browser itself tells the stop's line of both. The library's word is never given here.
+  ['a tab or a pop-up whose page never comes: only the line is told',s=>told(s.heard,'Target.targetCreated',{targetInfo:{type:'page',targetId:'never'}}),shut],
+  ['something else in the window becomes a tab: only the line is told',s=>told(s.heard,'Target.targetInfoChanged',{targetInfo:{type:'page',targetId:'never'}}),shut],
+  ['a second tab is there already when the stop asks for the tabs',s=>s.asked?false:void s.page(),shut],
 ]
 // D4383. The one note holds the code of the line printed first. A run that prints DONE has its note.
 const agrees=x=>{
@@ -415,7 +434,7 @@ test('V6 the part files hold every row of the list between them, each exactly on
   assert.deepEqual(calls,[1,2,3,4,5,6,7,8,9,10])
   assert.equal(parts,calls.length)
   const rows=calls.flatMap(n=>events.filter((_,k)=>k%parts===n-1).map(([name])=>name))
-  assert.deepEqual([rows.length,new Set(rows).size],[47,47])
+  assert.deepEqual([rows.length,new Set(rows).size],[50,50])
   assert.deepEqual(rows.toSorted(),events.map(([name])=>name).toSorted())
 })
 // D4383. The exception for the note is two readings long, and no longer: with a trip of each code, the reading before it

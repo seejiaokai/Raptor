@@ -9,6 +9,7 @@ import {mkdirSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {chromium} from 'playwright'
+import {url} from './fixtures.mjs'
 import {privateStore} from './limits-local.mjs'
 
 const windowFile=new URL('./limits-first-look-fix-window.test.mjs?kinds',import.meta.url)
@@ -82,6 +83,27 @@ test('KW4 '+name+', given up by the page while the stop still holds it, does not
   }})
   const lines=await s.go()
   assert.deepEqual([lines,noteCode(s),s.arrivals.includes('signin GET /slow')],[['DONE'],'OK',true])
+})
+// D4385. A further tab opened between the end of the step and the stop's own tab for the reads: one whose first page never
+// comes, which only the stop's line is told of, and one with an empty page. The reads' tab is then one too many. The browser
+// library never ends the opening of a tab whose window closes under it, so the run must still end by itself, line and note.
+for(const which of ['small','full']) for(const [name,address] of [['a tab whose page never comes','data:text/html,hi'],['a tab with an empty page','about:blank']])
+test('KW5 '+name+', opened just before the stop opens the reads’ tab, trips the stop, and the run ends: the '+which+' browser',limit,async t=>{
+  const s=await lined(t,{which})
+  let opened=0
+  const lines=await s.go(()=>{
+    const {newPage}=s.context
+    s.context.newPage=async function() {
+      // The step ends on the last answer. The tab shows the stop's own empty page a moment later.
+      await s.page.waitForURL(url+'/')
+      await s.page.evaluate(address=>{window.open(address,'_blank','noopener')},address)
+      opened++
+      return newPage.call(this)
+    }
+  })
+  assert.equal(opened,1,'control: it was opened there')
+  // The tab with a page trips as the library speaks of it, and the opening that is cut short then has a second line of its own.
+  assert.deepEqual([address==='about:blank'?lines.slice(0,1):lines,noteCode(s)],[['FAILED UNROUTED'],'UNROUTED'],lines.join())
 })
 // The folder's record and the browser's start are under one lock (D4383). The real lock, a real browser: while the
 // window opens the lock is held, and once it has opened the lock is free again for the run's own later use.

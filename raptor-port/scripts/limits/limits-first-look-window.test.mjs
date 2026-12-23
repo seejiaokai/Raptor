@@ -80,6 +80,9 @@ async function setup(t,options={}) {
   async function open(letter,wanted) {
     s.wanted=wanted
     const src=io.profileIO(letter,wanted),g=guard(src,letter)
+    // D4385. The stop counts every tab of its browser, and a first look has a browser of its own (openProfile). The windows
+    // here share one, so a window that an earlier run of the same test left open is closed first.
+    for(const old of browser.contexts()) await old.close()
     const context=await browser.newContext({...profileOptions(),proxy:await transport.proxy(letter),ignoreHTTPSErrors:true})
     t.after(()=>context.close())
     const page=await context.newPage()
@@ -278,9 +281,14 @@ test('B12 '+(hops+1)+' redirects in a row',limit,async t=>{
 // leave the sign-in to end DONE. Each now trips the stop as it appears, and still reaches nothing.
 for(const [name,body,act] of [['a frame','<iframe src="/frame"></iframe>',async()=>{}],
   ['a pop-up','<button onclick="window.open(\'/popup\')">More</button>',async({page})=>{await page.getByText('More').click()}],
-  ['another tab','',async({context})=>{
-    const extra=await context.newPage()
-    for(const address of [login+'/tab',url+'/',relay+'/',maker+home]) await extra.goto(address).catch(()=>{})
+  // D4385. The stop now closes the window as the browser announces the tab. The library never ends an opening whose window
+  // closes under it, so this hand does not wait for it once the stop has tripped.
+  ['another tab','',async({context,g})=>{
+    const tab=(async()=>{
+      const extra=await context.newPage()
+      for(const address of [login+'/tab',url+'/',relay+'/',maker+home]) await extra.goto(address).catch(()=>{})
+    })()
+    await Promise.race([tab,until(()=>g.failed())])
   }]])
 test('B13 '+name+' trips the stop, and reaches nothing',limit,async t=>{
   const s=await setup(t,{byHand:true,at(x) {

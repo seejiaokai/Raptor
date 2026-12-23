@@ -7,6 +7,7 @@
 //
 // Kind 4. In a first look the window holds one tab with one frame, and after the step the stop's own tab for the
 // reads. Anything else that appears trips the stop as it appears.
+// D4385. The stop is told of a tab twice over: by the browser library, and by the browser itself on the stop's own line.
 import test,{describe} from 'node:test'
 import assert from 'node:assert/strict'
 import {registerHooks} from 'node:module'
@@ -248,6 +249,74 @@ test('K4 after the step the stop’s own tab for the reads trips nothing; a fram
   third.opened()
   third.opened()
   assert.equal(third.g.failed(),U,'a third tab')
+})
+// D4385. The browser's own word. The library keeps its word back until a tab's first page has come, and never gives it for
+// a tab that is there already. So in these tests the library says nothing, but for the reads' own tab.
+// `there` is what the browser holds when the stop asks it.
+async function overheard(there=['first'],options) {
+  const line={heard:{},asked:[]},r=routed(options,line)
+  const says=(event,targetId,type='page')=>line.heard['Target.'+event]?.({targetInfo:{type,targetId}})
+  line.answer=method=>{if(method==='Target.setDiscoverTargets') for(const x of there) says('targetCreated',...[x].flat())}
+  await r.attach()
+  // The one tab, told again each time its page changes.
+  says('targetInfoChanged','first')
+  return Object.assign(r,{says,reads() {
+    says('targetCreated','reads')
+    says('targetInfoChanged','reads')
+    r.heard.page(made().tab)
+    says('targetInfoChanged','reads')
+  }})
+}
+for(const [when,reach] of moments) for(const event of ['targetCreated','targetInfoChanged'])
+  if(when!=='after the step') test('K4 a second tab that only the line is told of trips the stop, '+when+': '+event,async()=>{
+    const r=await reach(await overheard())
+    assert.equal(r.g.failed(),undefined,'control: the one tab, told more than once')
+    r.says(event,'second')
+    assert.equal(r.g.failed(),U)
+  })
+for(const there of [['first','second'],['second','first']])
+test('K4 a second tab that is there already when the stop asks trips it: '+there.join(', '),async()=>{
+  assert.equal((await overheard(there)).g.failed(),U)
+})
+test('K4 a tab of the step that is closed and another in its place trips the stop',async()=>{
+  const r=await moments[1][1](await overheard())
+  r.says('targetDestroyed','first')
+  r.says('targetCreated','second')
+  assert.equal(r.g.failed(),U)
+})
+test('K4 after the step the reads’ own tab, told by the line and by the library, trips nothing; a tab only the line is told of does, before it or after it',async()=>{
+  const [,reach]=moments[2]
+  const reads=await reach(await overheard())
+  reads.reads()
+  assert.equal(reads.g.failed(),undefined,'the one tab the stop opens itself')
+  reads.says('targetCreated','third')
+  assert.equal(reads.g.failed(),U,'after it')
+  const before=await reach(await overheard())
+  before.says('targetCreated','third')
+  before.reads()
+  assert.equal(before.g.failed(),U,'before it: at the latest as the reads’ tab opens')
+})
+// Between the step's last answer and the moment the step is left, the order is done but the reads' own tab is not yet due.
+for(const [who,start,second] of [['the line',overheard,r=>r.says('targetCreated','second')],['the library',windowed,r=>r.opened()]])
+test('K4 a second tab trips the stop when the last answer is in and the step is not yet left, told by '+who,async()=>{
+  const reach=async()=>{const r=await start();r.g.hisClick('prove');await upTo('done',r);assert.equal(r.g.failed(),undefined,'control: the one tab');return r}
+  const early=await reach()
+  second(early)
+  assert.equal(early.g.failed(),U)
+  const left=await reach()
+  await left.g.leave(left.tab)
+  second(left)
+  assert.equal(left.g.failed(),undefined,'control: once it is left, one more tab is the reads’ own')
+})
+test('K4 control: what is no tab trips nothing, and in every other window neither does a further tab on the line',async()=>{
+  const r=await moments[1][1](await overheard(['first',['browser','browser'],['own','other']]))
+  r.says('targetInfoChanged','own','other')
+  assert.equal(r.g.failed(),undefined)
+  const plain=await overheard(['first','second'],{first:true,mode:'observe'})
+  plain.says('targetCreated','third')
+  assert.equal(plain.g.failed(),undefined)
+  plain.says('targetCreated','shared','shared_worker')
+  assert.equal(plain.g.failed(),U,'control: the line is heard')
 })
 test('K4 a step that the limit ended leaves no room for a further tab',async t=>{
   const real=Date.now

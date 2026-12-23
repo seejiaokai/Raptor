@@ -16,6 +16,7 @@
 | `standin2-design3-541.test.mjs` | Checks a late answer, a redirect let go and a request still unanswered, each reported as finished. |
 | `standin2-design3-541-window.test.mjs` | Checks in a real browser that a sandboxed frame never ends in `DONE`, also with the window's lock taken away. |
 | `security-design3-541.test.mjs` | Checks in a real browser a sandboxed frame, a report that a server orders, and a message left behind; and without one an answer kept back. |
+| `security-design4-541.test.mjs` | Checks in a real browser that a second tab whose page never comes, or one opened as the window comes up, never ends in `DONE`. |
 
 23 Dec 26 on `claude/db-limits-test-398` (chat 541 — [DB-LIMITS-TEST], first look, the third design; D4382).
 
