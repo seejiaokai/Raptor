@@ -1,6 +1,6 @@
 # N1, the speed trial: the design — [DB-LIMITS-TEST] (chat 541, 23 Dec 26)
 
-**Version 3, on paper. Both blind reads are done; not approved, nothing built.** Written by a fresh Opus for his D4305; read by a fresh Opus (version 1) and a fresh Fable (version 2), the Fable in Astra's place because Astra's allowance is used up until 27 Dec, so no read is owed (D3464). The reads: `raptor-port/docs/superpowers/briefs/2026-12-23-db-limits-n1-reads.md`. Next: its three questions (section 11) go to him after his first sign-in; then the build order.
+**Version 3, on paper. Both blind reads are done; not approved, nothing built.** Written by a fresh Opus for his D4305; read by a fresh Opus (version 1) and a fresh Fable (version 2), the Fable in Astra's place because Astra's allowance is used up until 27 Dec, so no read is owed (D3464). The reads: `raptor-port/docs/superpowers/briefs/2026-12-23-db-limits-n1-reads.md`. Next: its questions, put to him in two: `raptor-port/docs/superpowers/briefs/2026-12-23-db-limits-speed-trial-questions.md`; then the build order.
 
 **The host's notes**
 1. What it says about the code was checked by the host (the first draft's claims, T2 to T4 of the first read). What it says about Microsoft's pages is the designer's and the readers', not opened again by the host.
