@@ -1659,7 +1659,8 @@ duty/sim/ground/programme `.atm` str-end (the `boxHTML` atm/tm branch + the
 (`ted`/`plRow`). The compact MINTERS are gone too: `dutytpl.tplTime`,
 `DUTYTPL_STD`, `engine/waves.ts waveDutyBlock` and the "+ In time" line all
 mint `07:00` now (old stored templates refold on load), and a committed IN
-TIME line folds just its recognised time tokens via `events.ts intimeFold`
+TIME line folds just its recognised time tokens via `events.ts intimeFold`, a space before a time typed straight after a
+label's number and colon (`WAVE 1:0900` → `WAVE 1: 09:00`, D4407); "+ In-time" saves its line through it too, Logic's words included
 (commit-time only — stored/seed lines are never rewritten at render, which is
 what keeps parity at 728/0); two lines in its box — Shift+Enter, or pasted — become two in-time lines on leaving it where
 each has a time of its own, one change and one Undo (`textedit.ts itLines`, `reporting.ts reportingLinesTyped`, D4317,

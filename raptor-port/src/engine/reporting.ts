@@ -28,28 +28,41 @@ export function scReport(f:any,toM:number,lead?:number|null){
    0900IN). One piece each way for the reader, the fold and the "attempted clock" tests, so they cannot differ. */
 const LEAD='(^|[^A-Za-z0-9]|(?:^|[^A-Za-z0-9])IN[\\s-]*TIME)';
 const TAIL='(?=$|[^A-Za-z0-9]|IN[\\s-]*TIME(?![A-Za-z]))';
-const CLOCK=new RegExp(LEAD+'(?:(\\d{1,2}):(\\d{2})|(\\d{3,4}))((?:\\s*[HL])?)'+TAIL,'gi');
+/* A WAVE'S LABEL BEFORE A TIME WITH A COLON OF ITS OWN (owner D4407, 23 Dec 26: "yes 09:00"; "Sometimes we also type W1:0900 or
+   W1: 0900 or W1:09:00 etc"): "WAVE 1:09:00" was read 01:09. Only after WAVE or W, whole, and a number that does not start
+   with 0, and only before a real time, so "VL 09:00:00" and "WAVE 09:00:00" stay 09:00. Known limit: "WAVE 10:00:00" is
+   wave 10 at 00:00. */
+const WAVE='(?:^|[^A-Za-z0-9])W(?:AVE)?\\s*[1-9]\\d?:(?=(?:[01]?\\d|2[0-3]):[0-5]\\d)';
+const CLOCK=new RegExp(LEAD.replace('(','('+WAVE+'|')+'(?:(\\d{1,2}):(\\d{2})|(\\d{3,4}))((?:\\s*[HL])?)'+TAIL,'gi');
 /* THE ONE SCAN: every clock-shaped figure of a line in order, with its place (its H or L in it) and, where it is a real
    time, its minutes. The reader takes the first real one (D501); the fold writes the colons. Figures, a colon and
    exactly three figures ("09:000") hold no clock: the three were read alone, 00:00, a crew in at midnight with no note
    (23 Dec 26). However many stand before the colon, or "1210:010" would hold one time more than "12:10:010", its own fold. ATTEMPTS below still finds them, so the line is told, as 8h00 is (W19). */
-export interface LineClock { at:number; end:number; min:number|null; suf:string }
+/* `label`: a label's number and colon stand straight before it, and a space goes between when the colon is written ("WAVE
+   1:0900" is saved "WAVE 1: 09:00", D4407): four figures, or a time after a wave's label. A time the app reads is no label
+   ("0900:0930"). */
+export interface LineClock { at:number; end:number; min:number|null; suf:string; label:boolean }
 export function lineClocks(s:any):LineClock[]{
   const line=String(s==null?'':s), over=(m:any)=>m[4]?.length===3&&m[1]===':'&&/\d/.test(line.charAt(m.index-1));
+  let read=-1;   // where the last time read ends
   return [...line.matchAll(CLOCK)].filter(m=>!over(m)).map((m:any)=>{
     const h=m[2]!=null?+m[2]:+m[4].slice(0,-2), mi=m[2]!=null?+m[3]:+m[4].slice(-2);
-    return {at:m.index+m[1].length,end:m.index+m[0].length,min:h<24&&mi<60?h*60+mi:null,suf:m[5]};
+    const at=m.index+m[1].length,end=m.index+m[0].length,min=h<24&&mi<60?h*60+mi:null;
+    const label=(m[1].length>1&&m[1].endsWith(':'))||(m[4]?.length===4&&read!==at-1&&/\d:$/.test(line.slice(0,at)));
+    if(min!=null)read=end;
+    return {at,end,min,suf:m[5],label};
   });
 }
 const lineTimes=(s:string)=>lineClocks(s).map(c=>c.min).filter(t=>t!=null).join();
 export function intimeTime(s:any){return lineClocks(s).find(c=>c.min!=null)?.min??null;}
-/* THE COLON NEVER MAKES ANOTHER TIME (23 Dec 26): "WAVE 1:0900" was saved "WAVE 1:09:00" and read 01:09. A time takes its
-   colon only if the line then still reads the same times in the same order; one that would not is left as typed, and the
+/* THE COLON NEVER MAKES ANOTHER TIME (23 Dec 26): "WAVE 1:0900" was saved "WAVE 1:09:00" and read 01:09; it takes a space
+   too now (`label`, above). A time takes its colon only if the line then still reads the same times in the same order; one
+   that would not is left as typed, and the
    others keep theirs. It ends where no more can take one, so a line folded twice is a line folded once (the box's
    "nothing changed" compare rests on that). All at once first: nearly every line passes there. */
 export function intimeFold(s:any){
   let line=String(s==null?'':s); const times=lineTimes(line);
-  const put=(x:string,c:LineClock)=>c.min==null?x:x.slice(0,c.at)+hm24(c.min)+c.suf+x.slice(c.end);
+  const put=(x:string,c:LineClock)=>c.min==null?x:x.slice(0,c.at)+(c.label?' ':'')+hm24(c.min)+c.suf+x.slice(c.end);
   const all=(x:string)=>lineClocks(x).reduceRight(put,x), whole=all(line);
   if(lineTimes(whole)===times&&all(whole)===whole)return whole;
   for(;;){

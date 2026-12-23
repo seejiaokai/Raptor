@@ -17,6 +17,7 @@ import { SCHED, signOf, dayApproved, dayShownPendCount } from '../engine/publish
 import { ensureRowIds } from '../engine/rowids'
 import { intimeFold, resolveReporting } from '../engine/reporting'
 import { hhmm } from '../engine/time'
+import { VCONF } from '../engine/rules'
 import { elogRows } from '../engine/editlog'
 import { initStore, wireStore, weekstashStore, notify } from '../state/store'
 import { setSession } from '../state/auth'
@@ -285,6 +286,19 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
     const f = W0().formations; f[0].cs = ''; f[1].cs = ''
     await put(WEEK, 0, 'VL IN TIME<br>0900<br>RU IN TIME<br>1000')
     expect(lines()).toEqual([...TWO, 'WX 06:30'])
+  })
+
+  it.each([['DOORS 0800', 'DOORS 08:00'], ['WAVE 1:0900', 'WAVE 1: 09:00']])('"+ In-time" with Logic\'s words %s saves them as the box would: typed over and back on a published day, nothing waits (D4407)', async (words, saved) => {
+    const was = VCONF.reportText
+    try {
+      VCONF.reportText = words
+      await press(`${WEEK} [data-itadd="0|0"]`)
+      const line = lines()[2]; expect(line).toMatch(new RegExp('^\\d\\d:\\d\\dH: ' + saved + '$'))
+      await act(async () => { (document.activeElement as HTMLElement).blur() }); await tick()
+      await act(async () => { Object.assign(signOf(0), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); commitSetDayApproved(0, true); notify() }); await tick()
+      await put(WEEK, 2, 'IN TIME TBC'); expect(dayShownPendCount(0)).toBe(1)
+      await put(WEEK, 2, line); expect([lines()[2], dayShownPendCount(0)]).toEqual([line, 0])
+    } finally { VCONF.reportText = was }
   })
 
   it('two lines for one formation both count, the earliest first', async () => {
