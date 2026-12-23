@@ -95,7 +95,7 @@ export function Drawer() {
     return escCloses(() => document.querySelector<HTMLElement>('#drawer .drawer-panel'), () => {
       setDrawer(false); notify()
       if (opener && opener.isConnected) opener.focus({ preventScroll: true })
-    })
+    }, null, { holds: true })
   }, [drawerOpen])
   return (
     /* role="presentation": the shade beside the panel is nothing a screen reader should name; Escape closes the drawer */
