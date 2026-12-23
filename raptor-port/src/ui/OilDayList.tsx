@@ -257,7 +257,7 @@ function Body({ from, to, unit, name, said, plain, hold }: { from: string; to: s
   }
   return (
     <FloatWin id="oilday" title={`OIL — ${titleRun(from, to, unit)}`} sub={plain ? undefined : name ? `Public holiday · ${name}` : 'Public holiday'}
-      testid="win-oilday" className="oildaywin" onClose={close}>
+      testid="win-oilday" className="oildaywin" onClose={(e?: React.MouseEvent<HTMLButtonElement>) => { eatAnswerTwin(); close(e) }}>
       {/* a holiday with no name of its own is named by its day — never by the preset's word ("PH is now…": the walk, E1) */}
       {said && <p className="odl-lead" data-testid="odl-lead">{leadSaid(name, said.from, said.to)}</p>}
       {rows.length === 0

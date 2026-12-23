@@ -89,8 +89,8 @@ export const partHeld = (p: Part, a: any, b: any): boolean =>
 export const partSame = (p: Part, a: any, b: any): boolean =>
   JSON.stringify(p.val(a) ?? null) === JSON.stringify(p.val({ ...a, ...partTake(p, b) }) ?? null)
 /** IS IT AS IT WAS, for an open window following its record (ui/InputWindow.tsx "the record behind the window") — asked of the record
- *  then and now, and of his draft against either. As a save would write it; "Goes to" by its box (`byBox`). What HE changed is
- *  never asked here: that is changedParts, below. */
+ *  then and now, and of his draft against either. As a save would write it; "Goes to" by its box (`byBox`). Whether a save
+ *  has anything of his to write is another question: changedParts, below. */
 export const partUnmoved = (p: Part, a: any, b: any): boolean => (p.byBox ? partHeld : partSame)(p, a, b)
 /* A DRAFT THAT SAYS NOTHING OF A PART DOES NOT CHANGE IT (a caller that never drew its box): silence is no instruction — by the
    save's own reading of silence, part by part: an undefined value, but for THE TILL-DATE TICK, whose key being there is the

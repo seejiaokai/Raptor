@@ -63,6 +63,7 @@ const ANSWERS: [string, () => Promise<void>, () => Element | null, () => boolean
   ['the day’s OIL list’s Save', listUp, () => tid('odl-save'), () => !OILLIST && named('Trip').oil?.[SAT] === 1],
   ['the day’s OIL list’s Later', listUp, () => tid('odl-later'), () => !OILLIST],
   ['the day’s OIL list’s Close', listEmpty, () => tid('odl-close'), () => !OILLIST],
+  ['the day’s OIL list’s own ✕', listUp, () => tid('win-oilday-x'), () => !OILLIST],
 ]
 describe.each(ANSWERS)('%s', (_n, open, answer, done) => {
   it('tapped twice: answered once, and what arrives under the finger is not pressed; the next tap is an ordinary one', async () => {
@@ -87,6 +88,12 @@ describe.each(ANSWERS)('%s', (_n, open, answer, done) => {
     await byKey(answer()); await tapAt(u.b)
     expect([done(), u.n()]).toEqual([true, 1])
   })
+})
+it('the grey around the OIL question tapped twice: it goes back once, and what arrives under the finger is not pressed', async () => {
+  await oilAsked()
+  const u = under()
+  await tapAt(tid('oilconf')); await tapAt(u.b, 102, 101)
+  expect([!!tid('oilconf'), u.n()]).toEqual([false, 0])
 })
 it('after half a second the same place is pressed as ever', async () => {
   await closeAsked()

@@ -100,8 +100,8 @@ export function OilConfirm({ who, typeLabel, plan, total = plan.length, prev, as
   const toggle = (d: string) => setSel(s => {
     const n = new Set(s); n.has(d) ? n.delete(d) : n.add(d); return n
   })
-  /* ITS BUTTONS ARE ONE PRESS EACH (his design lesson 51; ui/AskCard.tsx eatAnswerTwin): the sheet goes, and the second tap of a double tap
-     on its Save opened the input under it — the walk of 23 Dec 26 */
+  /* WHAT TAKES THE SHEET AWAY IS ONE PRESS: Save, Back, the ✕, the grey around it (his design lesson 51; ui/AskCard.tsx eatAnswerTwin).
+     The second tap of a double tap on its Save opened the input under it — the walk of 23 Dec 26 */
   const back = () => { eatAnswerTwin(); onCancel() }
   const save = () => {
     eatAnswerTwin()
@@ -143,7 +143,7 @@ export function OilConfirm({ who, typeLabel, plan, total = plan.length, prev, as
   return (
     /* role="presentation": the shade is nothing a screen reader should name; the sheet's ✕ and buttons take the keys */
     <div className="airpop upconf-pop oilconf-pop" data-testid="oilconf" role="presentation"
-      onClick={e => { if (clickedSurround(e, 'upconf-pop')) onCancel() }}>
+      onClick={e => { if (clickedSurround(e, 'upconf-pop')) back() }}>
       <div className="airpop-box upconf-box" ref={boxRef} tabIndex={-1} style={{ outline: 'none' }}>
         <div className="airpop-head"><b>OIL: {who}, {typeLabel}</b>
           <button className="x" aria-label="Close" onClick={back}>✕</button></div>

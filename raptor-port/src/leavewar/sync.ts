@@ -1501,7 +1501,7 @@ export function oilPendingFor(personId: string | null | undefined): { iid: strin
 /* ---- [OIL-ASK-NOTIFY] THE ONE LIST, AND THE HOLIDAY'S NOTICE (owner D780, D781, D782, D783 — 12 Oct 26; the plan
    docs/superpowers/plans/2026-10-12-oil-ask-notify-plan.md §3.2, §3.3) ---------------------------------------------- */
 
-/** One input of the one list: its id, the people its one answer is for, its days IN THE RUN that nobody has answered for, what its own hours earn on a
+/** One input of the one list: its id, its kind, the people its one answer is for, its days IN THE RUN that nobody has answered for, what its own hours earn on a
  *  day (the amount the single question offers — one standing for every day of an input), and its last day. */
 export interface OilOpen { iid: string; type: string; who: string[]; days: string[]; amt: 0.5 | 1; last: string }
 /** EVERY INPUT THAT NEEDS AN OIL ANSWER ON A RUN OF DATES (owner D782: "every input of that day that needs an answer").

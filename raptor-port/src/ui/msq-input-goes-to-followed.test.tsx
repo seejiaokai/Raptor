@@ -8,11 +8,12 @@
    under a pick of his: the box asks which to keep. A window with no "Goes to" on it says nothing of one. */
 import { act, fireEvent } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { withThird } from '../test-support/msq-world'
+import { PID, withThird } from '../test-support/msq-world'
 import { $, app, doing, guardTeardown, note, press, tid, typeIn } from '../test-support/msq-guard-testkit'
 import { HOOKS } from '../engine/hooks'
 import { INPUTS, placeOf } from '../engine/inputs'
-import { setStoredRowProbe } from '../state/perms'
+import * as auth from '../state/auth'
+import { mayMovePlace, setStoredRowProbe } from '../state/perms'
 import { hydrate, wireRows, writeSeedRows } from '../state/persist'
 import { notify, writeInputs } from '../state/store'
 import { installGlobalUndo } from '../state/undo-wire'
@@ -247,5 +248,46 @@ describe('(pin) a window with no "Goes to" on it says nothing of one', () => {
     said = []
     await theirs('r')
     quiet()
+  })
+})
+
+/* A MEMBER'S OWN WINDOW, A SCHEDULER MOVING HIS INPUT MEANWHILE (another device; the sixth read, two readers). Where it stands is the
+   scheduler's from then on (his D1388, D1398, D1399): shown and locked, never put to him. The box offered "Keep mine", which Save
+   then kept nowhere, and the ✕ asked about a pick that was no longer his. */
+describe('a member picking "Unavailable" as a scheduler takes the place of his input', () => {
+  /* a scheduler's own command, by a session of his: the member's is back before anything is drawn */
+  const scheduler = (acc: string) => act(async () => {
+    const s = auth.SESSION, was = auth.ME
+    auth.setSession({ user: 'stiff', role: 'admin' } as any); auth.setMe('stiff')
+    try { expect(writeInputs(() => { row().acc = acc; row().schedPlaced = true }), 'premise: written').toBe(true) } finally { auth.setSession(s); auth.setMe(was) }
+    notify()
+  })
+  const opened = async (type: string) => {
+    await app('ranger')
+    await doing(() => {
+      INPUTS.length = 0; setPage('inputs'); setInpView('table')
+      expect(commitInput(null, draftOf({ person: PID.ranger, type, date: 'Jul 15', yr: 2026, allday: true, remarks: '' }), [PID.ranger])).toBe(true)
+    })
+    await doing(() => setInpEdit(row()))
+    if (type !== 'Other') await kind('Other')
+    await press(tid('inpEdit-goes-u'))
+    expect([goes()[2], mayMovePlace(row())], 'premise: his to pick').toEqual(['true', true])
+  }
+  it.each(['Meeting', 'Other'])('%s, rejected: it says so, asks him nothing, and Save leaves it rejected', async type => {
+    await opened(type); await scheduler('r')
+    expect([goes()[0], !!tid('inped-clash')]).toEqual(['Rejected by a scheduler', false])
+    await press($('#inpEditSave'))
+    expect([INPEDIT, row().type, goesOf(row())]).toEqual([null, 'Other', 'r'])
+  })
+  it('put on the Ground Programme, where it stood already: his pick is let go, and the ✕ has nothing to ask about', async () => {
+    await opened('Other'); await scheduler('g')
+    expect(goes()[0], 'premise: shown locked').toMatch(/^A scheduler moved it here: still counted/)
+    await press(tid('win-inputedit-x'))
+    expect([!!tid('inped-escask'), INPEDIT]).toEqual([false, null])
+  })
+  it('(pin) something else he typed is still his: the ✕ asks', async () => {
+    await opened('Other'); await typeIn('#inpEditRmk', 'mine'); await scheduler('r')
+    await press(tid('win-inputedit-x'))
+    expect([!!tid('inped-escask'), !!tid('inped-clash')]).toEqual([true, false])
   })
 })

@@ -531,7 +531,10 @@ export function InputEditor() {
        ones: "Answer…" open for a day whose Yes an Undo or a Redo had put back wrote its own over it (D4356; 22 Dec 26) */
     const said = oilSaid(now), answered = said !== baseOil.current
     baseOil.current = said
-    if (!moved && !fields.size && !answered) return
+    /* WHERE IT STANDS IS A SCHEDULER'S ONCE ONE HAS MOVED IT (his D1388, D1398, D1399; state/perms.ts mayMovePlace): shown to its member and
+       locked, so a place he had picked before is let go, never put to him — "Keep mine" was kept nowhere (the sixth read) */
+    const taken = (f: Part) => f.k === 'goes' && !mayMovePlace(now) && !(byHim && fields.has(f.k))
+    if (!moved && !fields.size && !answered && !FOLLOWED.some(f => taken(f) && !partHeld(f, draft, cur))) return
     /* A START AND AN END ARE ONE PART WHERE THE STEP IS HIS: one put back beside the other as he had picked it can end before it starts */
     if (byHim && (fields.has('start') || fields.has('end'))) {
       fields.add('start').add('end'); setMidPick(false); setDatesPicked(false)
@@ -577,6 +580,7 @@ export function InputEditor() {
     const his = (f: Part) => shows(f.k, draft, ppl) && !partUnmoved(f, draft, b)
     let next = draft
     for (const f of FOLLOWED) {
+      if (taken(f)) { next = { ...next, ...partTake(f, cur) }; hit.delete(f.k); delete madeOver.current[f.k]; continue }
       if (!fields.has(f.k)) {                                               // not changed behind him
         /* (…though its boxes may differ, where the save would write the same: a hand tick the input's new dates have overtaken.
            Untouched by him they are the record's all the same, or it would come back as his with the next date he picks) */
@@ -612,9 +616,10 @@ export function InputEditor() {
     if (byHim && (hadHis || lost.size)) undoNoteReplaced(replacedSays([...lost], ppl.map(csOf), pplNow.map(csOf)))
     base.current = cur
     if (next !== draft) setDraft(next)
-    /* …AND "CLOSE IT AND LOSE THEM?", OR "OPEN CINDER’S INPUT AND LOSE THEM?", GOES WITH THE LAST OF WHAT IT ASKED ABOUT (as the two above that hang from the foot; reached by the
-       keys — a press on the bar is a press off the card): a remark typed, the ✕, his Undo of the remark, and it stood asking about
-       changes there were none of. With something of his still unsaved it stays. */
+    /* …AND "CLOSE IT AND LOSE THEM?", OR "OPEN CINDER’S INPUT AND LOSE THEM?", GOES WITH THE LAST OF WHAT IT ASKED ABOUT
+       (as the two above that hang from the foot; reached by the keys — a press on the bar is a press off the card): a remark
+       typed, the ✕, his Undo of the remark, and it stood asking about changes there were none of. With something of his
+       still unsaved it stays. */
     if (byHim && (escAsk || swap) && !changedFrom(cur, liveP, next, pplNow).length) { setEscAsk(false); setSwap(null) }
     const wasClash = new Set(clash)
     if (hit.size !== wasClash.size || [...hit].some(k => !wasClash.has(k))) setClash([...hit])
