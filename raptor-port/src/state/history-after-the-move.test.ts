@@ -61,6 +61,25 @@ describe('filed while he is 142’s, his move saved after: 142’s old line keep
   })
 })
 
+/* (the walk of 24 Dec 26, W16's H-13: 142 has the 15th of it still, so the whole input was asked, and answered for the 17th too) */
+describe('leave or a meeting of Ranger and Hunter over 15 to 17 Jul, Hunter taken out: on the 17th 142 has nobody of it left, and its older line keeps its own names and opens nothing; on the 15th it still opens', () => {
+  it.each<[string, string[], object]>([
+    ['leave, Ranger first', [RANGER, HUNTER], { type: 'LL' }], ['leave, Hunter first', [HUNTER, RANGER], { type: 'LL' }],
+    ['a meeting, Ranger first', [RANGER, HUNTER], { type: 'Meeting', title: 'Sync' }], ['a meeting, Hunter first', [HUNTER, RANGER], { type: 'Meeting', title: 'Sync' }],
+  ])('%s', (_what, men, x) => {
+    file({ ...x, date: 'Jul 15', endDate: 'Jul 17' }, men); goes(); wipe()
+    save({ remarks: 'Private' }, men); save({}, [RANGER])
+    const older = (n: number) => reads('hunter', 'u142', n).find(r => / · remarks$/.test(String(r[0])))!
+    expect(older(17)[2], 'on the 17th').toBe(false)
+    if (men[0] === HUNTER) expect(older(17)[1]).toContain('Hunter')
+    expect(older(15)[2], 'on the 15th, 142’s own').toBe(true)
+  })
+})
+it('a leave of 15 to 17 Jul cut to the 15th while he was 142’s, his move saved after: the line of the cut still leads, from the 17th it left, to the 15th, which is 142’s', () => {
+  file({ type: 'LL', date: 'Jul 15', endDate: 'Jul 17' }); wipe(); save({ end: D(15) }); goes()
+  expect(reads('hunter', 'u142', 17)).toEqual([['Ranger · LL · dates', 'Input · Ranger · LL', true]])
+})
+
 describe('149 is told while he is to come, and then he stays 142’s: 149’s old line keeps its own words and opens nothing (D2243, D4432)', () => {
   it.each<[string, object, number[]]>([['wholly on days that were to be 149’s', { date: 'Jul 16', endDate: 'Jul 17' }, [16, 17]], ['across the move', { date: 'Jul 15', endDate: 'Jul 17' }, [16, 17]]])('leave %s, re-worded, the move taken back, then made a medical', (_what, dates, days) => {
     file({ type: 'LL', ...dates }); goes(); wipe()

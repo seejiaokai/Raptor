@@ -29,7 +29,8 @@
    6 readers          a line whose man still has that day in an input it names is headed with him, and its tap goes there; one about
                       an input as a whole is headed as the input reads now; so with no day picked; and an OLDER line about an
                       input this press changed still leads to it, unless it is a man's who no longer has it, or its squadron had
-                      a day of it as the line was kept (noted then, whatever the roster became since) and has none left (D2243, D4432)
+                      a day of it as the line was kept (noted then, whatever the roster became since) and has none left, or not that
+                      day of it (D2243, D4432)
    7 cost             a line keeps runs of days, never a list of them, and no two of its runs touch
    8 nothing in silence   a record that takes over days another of his gave up in the same press says what it came from
    9 nobody unheard   a man's day changed: something is told on it, in the squadron that is his there; on a day his giver may not tell
@@ -40,7 +41,7 @@
    12 not deleted     no line says a bid was deleted where what it became stands
    13 left behind     a squadron with no day of an input left is told of its days and of nothing else, under one who was in it, by his
                       name; no line there, its row, its heading and its Undo included, names what the input is now, and no older
-                      line there leads to it (D4432)
+                      line there leads to it (D4432), nor on a day of it that is no longer that squadron's
    14 which part      a line about leave names a part of the day that leave has, its hours where they were set (D4434); its row
                       keeps the part it says; its tap goes to the leave of that part; and a row about anything else keeps no part
    15 a bid gone      a waiting bid that went, and became nothing, is marked as gone, by its code (D1460, D1480)
@@ -140,7 +141,12 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   /* (one that stands in for another never had a day; an older line this file never saw kept is taken at its own word) */
   for (const r of mine) if (r.iid && !HAD.has(r)) HAD.set(r, !r.sub || !!m.I.placeholderOf({ people: [{ p: r.sub }] }) || Object.values(m.E.lineRuns(r)).flat().some(([f, t]) => [f, ...m.R.homeChangesOf(r.sub, f, t)].some(d => m.R.homeUnitOf(r.sub, d) === r.u)))
   const hadDay = (r: ELogRow) => HAD.get(r) ?? !r.stand
-  const leftIt = (r: ELogRow, x: any) => !!r.u && !m.I.inputTouches(x, r.u) && hadDay(r)
+  const leftIt = (r: ELogRow, x: any, day?: string) => {
+    if (!r.u || !hadDay(r)) return false
+    if (!m.I.inputTouches(x, r.u)) return true
+    const sp = day && m.I.inputSpanIso(x), men = m.I.idsOf(x).map(String).filter((p: string) => !m.I.placeholderOf({ people: [{ p }] }))
+    return !!sp && sp[0] <= day && day <= sp[1] && (men.length ? !men.some((p: string) => m.R.homeUnitOf(p, day) === r.u) : m.I.inputUnitOf(x) !== r.u)
+  }
   const say = (rule: number, text: string) => bad.push(`rule ${rule}: ${text}`)
   const show = (r: ELogRow) => `"${r.lbl}: ${r.from} → ${r.to}" (${r.u}, ${name(String(r.sub ?? ''))}, ${JSON.stringify(m.E.lineRuns(r))})`
 
@@ -308,9 +314,11 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   }
   /* …and an OLDER line of a squadron with no day of it left neither follows it nor is headed by it */
   for (const c of carried.filter(x => x.collection === 'inputs' && x.after).slice(0, 2)) {
-    const q = [...TOLD].reverse().find(r => !r.rv && !rows.includes(r) && r.u && r.sect === 'abs' && m.L.lineNames(r, String(c.id)) && leftIt(r, c.after))
-    const day = q && m.E.lineRuns(q).now[0]?.[0]
-    if (q && (m.L.lineItem(q, day).inp || m.L.lineInputOn(q, day))) say(13, `the older line ${show(q)} is headed by, or leads to, what its input is now, though ${q.u} has no day of it`)
+    const goneOn = (r: ELogRow) => { const now = m.E.lineRuns(r).now; return leftIt(r, c.after) ? now[0]?.[0] : now.flat().find(d => leftIt(r, c.after, d)) }
+    const older = (r: ELogRow) => !r.rv && !rows.includes(r) && r.u && r.sect === 'abs' && m.L.lineNames(r, String(c.id))
+    const q = [...TOLD].reverse().find(r => older(r) && (leftIt(r, c.after) || goneOn(r)))
+    const day = q && goneOn(q)
+    if (q && (m.L.lineItem(q, day).inp || m.L.lineInputOn(q, day))) say(13, `the older line ${show(q)} is headed by, or leads to, what its input is now, though ${q.u} has no day of it, or not ${day}`)
   }
   /* 14 — the part of the day (D4419, D4434): one of the leave's own, kept on the row as it is said, and the tap goes to the leave of that part */
   const PART = /\((AM|PM|\d\d:\d\d–\d\d:\d\d)\)/g
@@ -337,7 +345,7 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   const week = [0, 1, 2, 3, 4, 5, 6].map(i => m.E.dateOfDi(i) ?? '')         // (the week on screen: the jump answers for no other)
   for (const one of [mine.find(r => !r.all && inView(r)), mine.find(r => r.all && inView(r))]) {
     const day = one && m.E.lineRuns(one).now[0]?.[0]
-    const inp: any = one && day && m.L.lineIds(one).map(i => m.I.inpById(i) as any).find(x => { const sp = x && m.I.inputSpanIso(x); return sp && (one.all || m.I.holds(x, one.sub)) && !leftIt(one, x) && sp[0] <= day && day <= sp[1] && !String(x.date).startsWith('20') })
+    const inp: any = one && day && m.L.lineIds(one).map(i => m.I.inpById(i) as any).find(x => { const sp = x && m.I.inputSpanIso(x); return sp && (one.all || m.I.holds(x, one.sub)) && !leftIt(one, x, day) && sp[0] <= day && day <= sp[1] && !String(x.date).startsWith('20') })
     if (!one || !day || !inp) continue
     /* (an input is kept with its day as "Jul 14"; a test that files a draft's own picture, dated 2026-07-14, has one no page draws) */
     const line = m.V.linesFor([day], () => false).find(l => l.rows.includes(one))

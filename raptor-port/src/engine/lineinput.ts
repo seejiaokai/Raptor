@@ -13,7 +13,7 @@
    filed under: it goes with the input while that stands on the day asked, whoever has joined or left since.
    · `lineItem` — WHOSE AND WHAT IT WAS, for the item it stands under and that item's title: the line's own record where the
      input is no longer that man's, whatever has become of the input since. */
-import { holds, inpById, inputSpanIso, inputTouches } from './inputs'
+import { holds, inpById, inputOnDay, inputSpanIso, inputTouches } from './inputs'
 import { PEOPLE } from './people'
 import { lineReaches, lineRuns, type LineDays } from './editlog'
 
@@ -29,15 +29,18 @@ export const lineIsOneMans = (r: LineOf): boolean => !r.all && (!!r.one || lineI
    none of theirs, and the line is not followed (D2243, D4432). One kept in a squadron that never had one of its days, because its
    giver might not tell the one that did (editlog.ts elogStandIn), leads to its input as ever, and says so itself (`stand`, written
    with it). It was worked out again here, from the roster as it is now: a move saved, put off or taken back since the line was
-   written made a true line look like one of those (24 Dec 26) */
-const left = (r: LineOf, x: any): boolean => !!r.u && !r.stand && !inputTouches(x, r.u)
+   written made a true line look like one of those (24 Dec 26).
+   AND SO OF ONE DAY OF IT: an input of Ranger and Hunter over 15 to 17 Jul, Hunter taken out, has a day of 142's still, the 15th, and on
+   the 17th, 149's now, 142's older line was headed by Ranger alone (the walk of 24 Dec 26, H-13). A day the input is not on now is
+   nobody's: the line leads from there to where it is */
+const covers = (x: any, a: string, b: string): boolean => { const sp = inputSpanIso(x); return !!sp && sp[0] <= b && a <= sp[1] }
+const left = (r: LineOf, x: any, iso?: string | null): boolean => !!r.u && !r.stand && (!inputTouches(x, r.u) || (!!iso && covers(x, iso, iso) && !inputOnDay(x, r.u, iso)))
 /* …and is it still the line's man's? A man put in or taken out (`one`), and a change to the whole of it (`all`), are lines about the
    INPUT, which they stay; and a man the roster does not have is not asked for */
-const isHis = (r: LineOf, x: any): boolean => !left(r, x) && (!!r.one || !!r.all || !r.sub || !(PEOPLE as any)[r.sub] || holds(x, r.sub))
+const isHis = (r: LineOf, x: any, iso?: string | null): boolean => !left(r, x, iso) && (!!r.one || !!r.all || !r.sub || !(PEOPLE as any)[r.sub] || holds(x, r.sub))
 
 export function lineInputOn(r: LineOf, iso?: string | null): any | null {
-  const his = lineIds(r).map(id => inpById(id) as any).filter(x => x && isHis(r, x))
-  const covers = (x: any, a: string, b: string) => { const sp = inputSpanIso(x); return !!sp && sp[0] <= b && a <= sp[1] }
+  const his = lineIds(r).map(id => inpById(id) as any).filter(x => x && isHis(r, x, iso))
   if (iso && lineReaches(r, iso)) return his.find(x => covers(x, iso, iso)) ?? null
   /* no day asked, or a day the line LEFT: it leads to the days it says it reached; a line of one input, to where that is now */
   const to = lineRuns(r).now
@@ -56,6 +59,6 @@ export function lineItem(r: LineOf, iso?: string | null): { id: string; inp: any
   if (here) return { id: String(here.iid), inp: here }
   const own: any = ids.length === 1 ? inpById(ids[0]) : null
   if (!own) return { id: ids[0] ?? '', inp: null }
-  if (left(r, own)) return { id: ids[0]!, inp: null }
-  return isHis(r, own) ? { id: ids[0]!, inp: own } : { id: `${ids[0]}~${r.sub}`, inp: null }
+  if (left(r, own, iso)) return { id: ids[0]!, inp: null }
+  return isHis(r, own, iso) ? { id: ids[0]!, inp: own } : { id: `${ids[0]}~${r.sub}`, inp: null }
 }

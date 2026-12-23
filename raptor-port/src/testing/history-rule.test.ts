@@ -176,6 +176,10 @@ describe('where a line stands in, and what it is told of', () => {
     rules(); expect(moveMan(P, 'u149')).toMatchObject({ ok: true }); HOOKS.elogKept = kept; rules()
     save({ type: 'ATT C' }); expect(rules()).toEqual([13])
   })
+  it('an older line of 142’s that follows the leave onto the 17th, 149’s day, Hunter taken out of it, though 142 has the 15th', () => {
+    file({ type: 'LL', date: 'Jul 15', endDate: 'Jul 17' }, [HUNTER, P]); spoil(r => [{ ...r, stand: 1 }]); save({ remarks: 'Private' }, [HUNTER, P])
+    HOOKS.elogKept = kept; rules(); save({}, [P]); expect(rules()).toEqual([13])
+  })
   /* (his leave of 149's 16th and 17th, made a medical to the 18th by himself: told in 149 on the leave days. The 18th shows no line) */
   it.each<[string, (r: ELogRow) => ELogRow[], number[]]>([
     ['told as it is, the 18th told by the lines beside it', r => [r], []],
