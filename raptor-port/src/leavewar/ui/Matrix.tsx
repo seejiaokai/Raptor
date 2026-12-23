@@ -274,11 +274,13 @@ export function Matrix() {
   // undo, so a phone drop is a two-step — preview then commit, owner 27 Aug 26).
   // Desktop lands on the click and never sets this.
   const [movePreview, setMovePreview] = useState<string | null>(null)
-  /* what was opened, dragged over or picked up for a man who has left is forgotten (`stands`, above), each on its own */
+  /* what was opened, dragged over or picked up for a man who has left is forgotten (`stands`, above), each on its own; the
+     drag window's typed words are first kept on the leave they were typed over, as its own closing keeps them and as the
+     day window's do on theirs (D1339, D4422) */
   const openLeft = !!openAt && !open, selLeft = !!sel && !stands(...sel.people), moveLeft = !!moveSel && !stands(...moveSel.people)
   useEffect(() => {
     if (openLeft) setOpen(null)
-    if (selLeft) setSel(null)
+    if (selLeft) { selFlushRef.current?.(); setSel(null) }
     if (moveLeft) { setMoveSel(null); setMovePreview(null); setMoveErr('') }
   }, [openLeft, selLeft, moveLeft])
   // The EVENT counterpart of moveSel (owner, 31 Aug 26 — "drag an existing event

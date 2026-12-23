@@ -7074,9 +7074,10 @@ and the drag window; chat 197, the three code reads' finds, pinned by `leavewar/
 by `leavewar/ui/msq-s4-posting.test.tsx` and `e2e/msq-s4-posting-leavewar.spec.ts`. Where the older text below says
 otherwise about the look or order, this paragraph wins; what each posting DOES is unchanged.
 
-**A window about a man stands only while he is on the war (23 Dec 26):** ticked SANS on Quals with "+ SANS" off he has no
-row, so his day window, his Post out or Post in window, a drag window holding him and a move of his records close at once,
-nothing saved and any words not yet saved gone with them, and nothing reopens when he comes back (`Matrix.tsx` `stands`).
+**A window about a man stands only while he is on the war (his D4422, 23 Dec 26):** ticked SANS on Quals with "+ SANS" off
+he has no row, so his day window, his Post out or Post in window, a drag window holding him and a move of his records close
+at once and say nothing; nothing is posted, words typed on leave already there are kept on it (D1339), words for leave not
+yet placed go with the window, and nothing reopens when he comes back (`Matrix.tsx` `stands`).
 It stays for a man who keeps his row (posted out, archived, deleted, or "+ SANS" on) and under the midnight band (D2243);
 the person window needs no row (D1542). Pinned by `leavewar/ui/posting-already-sans.test.tsx` and
 `leavewar/msq-warfix-held-window-words.test.tsx`.

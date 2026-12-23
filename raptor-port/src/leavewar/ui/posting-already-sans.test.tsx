@@ -11,8 +11,8 @@ import { initStore as raptorInitStore, notify as raptorNotify, resetSession } fr
 import { accountsLoad, signIn, sessionFor } from '../../state/accounts'
 import { updatePersonField } from '../../state/quals-write'
 import { deletePerson } from '../../state/person-delete'
-import { getState, initStore as lwInitStore, setCell, setPeople, setShowSans } from '../state/store'
-import type { PostOutcome } from '../engine'
+import { getState, initStore as lwInitStore, recordsAt, setCell, setPeople, setShowSans } from '../state/store'
+import type { PostOutcome, RequestRec } from '../engine'
 import { memoryBackend } from '../state/storage'
 import { projectPeople } from '../state/raptorRoster'
 import { archivePerson, postOut, undoPostOut, wireLeaveWarSync } from '../sync'
@@ -300,6 +300,32 @@ describe('a window about a man closes when he is no longer on the Leave War (D21
     act(() => tick())
     expect(onWar(), 'he has left the war').toBe(false)
     expect(up()).toEqual([])
+    expect(getState().postOuts[MAN]).toBeUndefined()
+  })
+  /* words typed on leave already there are never dropped (D1339, D4422): the box never left, he goes, and they are on it */
+  const wordsOn = (day: string) => recordsAt(MAN, day).map(r => (r as RequestRec).remarks ?? '')
+  it('words typed in his bid\u2019s window, the box not left: kept on the bid as the window goes (D4422)', () => {
+    expect(setCell(MAN, DAY, 'LL')).toBe(true)
+    render(<Matrix />)
+    fireEvent.click(cell(MAN, DAY))
+    fireEvent.change(screen.getByTestId('bid-remarks'), { target: { value: 'Perth' } })
+    expect(wordsOn(DAY), 'not saved while he types').toEqual([''])
+    act(() => tick())
+    expect(onWar()).toBe(false)
+    expect(up()).toEqual([])
+    expect(wordsOn(DAY)).toEqual(['Perth'])
+  })
+  it('words typed in the drag window over his bids: kept on them as the window goes (D4422)', async () => {
+    expect(setCell(MAN, DAY, 'LL')).toBe(true)
+    expect(setCell(MAN, NEXT, 'LL')).toBe(true)
+    render(<Matrix />)
+    await dragOver(cell(MAN, DAY), cell(MAN, NEXT))
+    fireEvent.change(screen.getByTestId('sel-remarks'), { target: { value: 'Perth' } })
+    expect(wordsOn(DAY), 'not saved while he types').toEqual([''])
+    act(() => tick())
+    expect(onWar()).toBe(false)
+    expect(up()).toEqual([])
+    expect([wordsOn(DAY), wordsOn(NEXT)]).toEqual([['Perth'], ['Perth']])
     expect(getState().postOuts[MAN]).toBeUndefined()
   })
   it('his own Post out window: gone, and no bid window takes its place', () => {
