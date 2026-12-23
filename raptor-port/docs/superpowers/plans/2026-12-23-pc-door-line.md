@@ -188,6 +188,35 @@ Words through the new start (`t-words.mjs`): 0 quiet differences; 4 refused alou
 - anything on GitHub or Linux;
 - the caret-escaping that would let a `.cmd` file take `%`.
 
+## After its third read (chat 562): every step is asked first, and keys are hidden as words (D4340)
+
+Three seats read the section after this one, as built, blind (`D:/raptor-work/562/read-1.md` to `read-3.md`). The one picture held. Two parts
+fell short again, so a fresh Fable found the cause and redesigned them (`D:/raptor-work/562/fable/design.md`), and Opus built it. **Where
+this differs from the sections after it, this one stands.**
+
+- **What the guard promises** now stands at the top of `steps` in the guard: what it reads, what it does with a shape it cannot read, and
+  what is therefore no fault. A new shape it cannot read gets the "script file" answer, not a rule of its own.
+- **The cause (the guard):** the answer was wider than what was judged. `verdict` stopped at the first refusing step, and "put your whole
+  command in a script file" then moved the rest, a push to main among it, to where the guard does not look. **Now** every step is asked
+  for a push and the PC's key first, and `ownLine` asks the other steps for CI and for what they leave running before it answers.
+- `do`, `then`, `else`, `if`, `while`, `until` and `!` are dropped by `parse` (kept in `joins`): five places had answered "what is this step's
+  first word" from three lists. "A shell was given this" is a fact of its own (`given`), not guessed from `place`.
+- **Left running** is the step with the `&`, what is joined to it, and the group it closes; not every step before it. So a check may build,
+  start its own server, run and stop it. The advice "end with: wait" is gone (a failing check then ended with 0): it names `p=$!` and
+  `wait $p`.
+- **The cause (keys):** where a value ends is a fact the words hold; a pattern over a written line has to guess it. **Now** a text is split
+  into words by `parse`, and `hideWords` hides the rest of a word or the next word. `VALUE` and the chain of patterns are gone.
+- **A `.ps1` given to the launcher:** one that never parsed, or whose program is not found, ended with 0; now with 1. One with no mark and
+  a character past plain ones is given to PowerShell as the text it is.
+- **One vitest file** is one file by its full address, or where that very file is there.
+- **By the builder, past the design:** the `.ps1` rule counts only a program not found or a file not read (the design counted every error,
+  also one the script let pass), and a file that asks where it stands (`$PSScriptRoot`) is started as a file still; a here-document's body
+  is read line by line; what cannot be read at all is hidden whole.
+- **Tests:** 'third …', each seen failing first; 'line 4' also gives the guard every line it gave. 72 breaks of the second design and 48 of
+  this one: each caught, but for six that change nothing a chat could meet. **Expected answer that changed (D4303), under D4430:**
+  'again 3.5' let `./store.test.ts` through as one file; vitest runs fourteen for it, so it is refused.
+- **Left:** [PC-DOOR-GUARD-GAPS]. How much more is fixed after the next read: the backlog item's "How much more to check".
+
 ## After its second read (chat 559): one picture of what stands around a step (D4340)
 
 Three seats read the fixes below blind (`D:/raptor-work/559/read-1.md` to `read-3.md`). The whole line held again: 27 of 28 pastes ran the

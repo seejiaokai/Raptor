@@ -1128,7 +1128,7 @@ test('again 3.5: a test file named without its folder is part of a name to vites
 })
 // ---- the third design (chat 562, D4340): "third <what>", each first shown failing ----
 const TRACKS_MAIN = { ...world(), config: (_c, k) => /merge$/.test(k) ? 'refs/heads/main' : /remote$/.test(k) ? 'origin' : k === 'push.default' ? 'upstream' : null }
-test('third 1: nothing is sent out of this guard\'s sight before every step was asked about a push, the key, CI and what it leaves running', () => {
+test('third 1: nothing is sent out of this guard\'s sight before every step was asked about a push, the key, CI and what it leaves running', t => {
   const LOOPED = 'for f in a b; do node --test "$f.test.mjs" "$f.2.test.mjs"; done'
   for (const first of [LOOPED, 'n=$(' + TWO_FILES + ' | grep -c ok)', 'export RAPTOR_GATE_LOCK=D:/x; ' + TWO_FILES, TWO_FILES]) {
     for (const push of ['git push origin main', 'git push', 'echo x && git push origin HEAD:main']) {
@@ -1141,6 +1141,10 @@ test('third 1: nothing is sent out of this guard\'s sight before every step was 
   assert.match(told('$x = $(' + TWO_FILES + '); git push origin main', 'PowerShell'), /land on main/)
   assert.match(told(LOOPED + '; CI=1 npx vitest run'), /First change the command: in "CI=1 npx vitest run": CI is set in it[^]*Take CI out\. Then run it again/)
   assert.match(told(LOOPED + ' > all.txt 2>&1 &'), /First change the command: in "node --test [^"]*[^]*goes on in the background/)
+  // a script file in the same command that leaves its tests running; and, for a whole line, another step of the same shell
+  const dir = scripts(t, { 'left.sh': TWO_FILES + ' > o.txt 2>&1 &\n' })
+  assert.match(told(LOOPED + '; bash left.sh', 'Bash', world(), dir), /First change the command: in "bash left\.sh": part of it goes on in the background/)
+  assert.match(told("bash -c 'npx vitest run src/a.test.ts & " + TWO_FILES + "'", 'Bash', world(), PORT), /First change the command: in "npx vitest run src\/a\.test\.ts": part of it goes on in the background/)
   // a push that may go is no reason to refuse, and a loop still gets its script file
   assert.match(told(LOOPED + '; git push origin claude/job'), /Put the command in a script file/)
   assert.match(told(LOOPED + '; echo done'), /Put the command in a script file/)
@@ -1155,6 +1159,7 @@ test('third 2: a setting after do, then or else is read as it is without them', 
 test('third 3: what is left running is seen where the launcher stands in $( … ) or eval too', () => {
   const left = /The launcher is in front of it already, but part of it goes on in the background/, bg = "bash -c '" + TWO_FILES + " > o.txt 2>&1 &'"
   for (const [c, tool] of [['out=$(' + BY(bg) + ')'], ['echo $(' + BY("bash -c 'npm run perf &'") + ')'], ['eval "' + BARE + bg + '"'], ['$x = $(' + BY('cmd /c "start /b ' + TWO_FILES + '"') + ')', 'PowerShell']]) assert.match(told(c, tool), left, c)
+  assert.match(told(BY("bash -c 'x=$(" + TWO_FILES + " > o.txt 2>&1 &)'")), left)
   assert.equal(told('out=$(' + BY(TWO_FILES) + ')'), 'let through')
 })
 test('third 4: only what is really left running is called so: a check may start its own server, and wait for its own parts', () => {
@@ -1167,7 +1172,7 @@ test('third 4: only what is really left running is called so: a check may start 
     if (/node --test a|smoke|perf/.test(c)) assert.ok(line, c)
     if (line) assert.equal(at(line), 'let through', line)
   }
-  for (const c of [TWO_FILES + ' & sleep 5', 'cd x && ' + TWO_FILES + ' & sleep 5', '(cd x; ' + TWO_FILES + ') & sleep 5', '{ ' + TWO_FILES + '; echo ok; } > log 2>&1 &', 'for f in a b; do ' + TWO_FILES + '; done > all.txt 2>&1 &', TWO_FILES + ' | tee log &'])
+  for (const c of [TWO_FILES + ' & sleep 5', 'cd x && ' + TWO_FILES + ' & sleep 5', '(cd x; ' + TWO_FILES + ') & sleep 5', '(' + TWO_FILES + '; echo ok) & sleep 5', '{ ' + TWO_FILES + '; echo ok; } > log 2>&1 &', 'for f in a b; do ' + TWO_FILES + '; done > all.txt 2>&1 &', TWO_FILES + ' | tee log &'])
     assert.match(at(BY("bash -c '" + c + "'")), /part of it goes on in the background/, c)
   // the way out it names keeps a failing check's result ("; wait" ended with 0)
   assert.match(at(BY("bash -c '" + TWO_FILES + " &'")), /p=\$! straight after it, and wait \$p before the end/)

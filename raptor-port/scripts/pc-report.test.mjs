@@ -487,6 +487,12 @@ test('third 1.4: a key in the body of a here-document is hidden too, and what st
       assert.ok(got.includes(T), got)
       assert.doesNotMatch(doorway.masked(got), /HIDEME/, got)
     }
+  // a quote left open in one line ends with that line; what $( … ) holds and the launcher's one quoted line are read too
+  assert.match(doorway.masked("cat <<EOF\nsay it's\nKEY=HIDEME\nprint(1)\nEOF"), /print\(1\)/)
+  for (const what of ['echo $(curl --token HIDEME) && ' + T, ['node', 'gatelock.mjs', 'exec', 'x', '--', 'node x --token HIDEME && ' + T]]) { assert.doesNotMatch(doorway.masked(what), /HIDEME/); assert.ok(doorway.masked(what).includes(T)) }
+  // no key: a file after vitest's own -u. And what cannot be read at all is hidden whole, never thrown at the record
+  assert.equal(doorway.masked(['vitest', '-u', 'D:/x/a.test.ts']), 'vitest -u D:/x/a.test.ts')
+  assert.equal(doorway.masked([{ toString() { throw Error('no word') } }]), '…')
   // cut off inside the body, with no end to it
   assert.doesNotMatch(doorway.masked('cat <<EOF\nTOKEN=HIDEME and more'), /HIDEME/)
 })
