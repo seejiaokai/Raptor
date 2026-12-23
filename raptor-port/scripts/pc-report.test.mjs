@@ -496,6 +496,11 @@ test('third 1.4: a key in the body of a here-document is hidden too, and what st
   // cut off inside the body, with no end to it
   assert.doesNotMatch(doorway.masked('cat <<EOF\nTOKEN=HIDEME and more'), /HIDEME/)
 })
+test('third 1.5: one very long word does not hold up the lock it is written into', () => {
+  const long = Array.from({ length: 60_000 }, (_, i) => 'etaoinshrdlucmfw'[(i * 7 + (i >> 3)) % 16]).join(''), began = Date.now()
+  assert.match(doorway.masked(['node', long, '--token', 'HIDEME']), /--token …$/)
+  assert.ok(Date.now() - began < 1500, `${Date.now() - began} ms`)
+})
 test('third 1.3: words written as a line are read back as the same words', () => {
   const odd = ['a b', "it's", 'a"b', 'a\\', 'a\\"b', 'D:\\x y\\z', '$HOME x', 'a`b', '', '#x', 'a;b', '(x)', 'C:\\Users\\x']
   assert.deepEqual(doorway.parse(doorway.masked(odd), 'Bash').flatMap(s => s.w), odd)

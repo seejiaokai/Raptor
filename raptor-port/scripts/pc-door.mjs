@@ -146,7 +146,8 @@ const GIVEN_TO = /^(?:bash|sh|zsh|pwsh|powershell|cmd)(?:\.exe)?$/i, RUNS_IT = /
 function hideWords(words, depth = 0) {
   const out = []
   let take = false
-  for (const [i, x] of words.map(String).entries()) {
+  // Each word is cut as a text is: see there.
+  for (const [i, x] of words.map(w => String(w).slice(0, 2000)).entries()) {
     const prev = words[i - 1] ?? '', shell = words.slice(0, i).some(w => GIVEN_TO.test(basename(String(w))))
     if (take) { out.push('…'); take = /^(?:Bearer|Basic|token|-value)$/i.test(x); continue }
     // what a shell is given to run is a command of its own, and so is the one word the launcher is given

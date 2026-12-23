@@ -268,7 +268,7 @@ function needAt(w, p, cwd, warn, seen) {
     // is there. One a loop fills in cannot be looked up: a folder of its own in front of it has to do.
     const name = nativePath(names[0] ?? '')
     const one = names.length === 1 && /\.test\.[cm]?[jt]sx?$/.test(name) && !/[*?[\]{}]/.test(name.replace(/\$\{\w+\}/g, '')) &&
-      (isAbsolute(name) || (name.includes('$') ? /^(?:\.[\\/])?[\w@${}-]+[\\/]/.test(name) : existsSync(resolve(cwd ?? '.', name))))
+      (isAbsolute(name) || /^[A-Za-z]:[\\/]/.test(name) || (name.includes('$') ? /^(?:\.[\\/])?[\w@${}-]+[\\/]/.test(name) : existsSync(resolve(cwd ?? '.', name))))
     seen.byVitest = !whole && !one
     if (!whole || names.length === 1) return 'free'
     return held('unit files', { files: names, filtered: w.some(x => /^(?:-t|--testNamePattern)(?:=|$)/.test(x)) })
