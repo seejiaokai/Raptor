@@ -126,3 +126,4 @@ note never changes a time or stops publishing. Two questions put, with two pictu
 - **5.** "When you hide one of these notes, should the red text under the line go too?" A, "yes, one tap clears both. The note comes back only if what it says changes" (recommended); B, the red text stays until the line changes.
 Told with 4 and 5: "I'd show you a picture of both before building."
 **His answer, word for word:** *"All as recommended"*. Read as 1 A, 1b A, 2 A, 3 A, 4 A, 5 A.
+**Recorded as:** 1 and 1b D4473, 2 D4474, 3 D4475, 4 D4476, 5 D4477. Still to ask him, with the pictures of 4 and 5: on a published day, does hiding one of these notes wait for the next amendment (D471)?
