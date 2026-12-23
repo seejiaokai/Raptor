@@ -12,7 +12,7 @@ Opus drafted (`D:/raptor-work/557/brief-words.md`), a different fresh Opus adjus
 | note 2, short name | `In-time — more than 8h before take-off` |
 | Logic page, note 1 | `An In-time line was typed for a formation or the whole wave, but the app finds no in-time on it.` |
 | Logic page, note 2 | `An in-time is more than 8 hours before take-off. A line for the whole wave is measured from the wave's first take-off.` |
-| Logic page, order check, 4th entry | `A formation's rally is its R box alone. A time on an In-time line is an in-time whatever the line's words, even RALLY, unless it is the time of a brief, a step or a take-off. Of several times, the one that opens the line counts, or else the one beside IN TIME, or else the first. Type it as 09:00, 09:00H or 0900.` |
+| Logic page, order check, 4th entry | `A formation's rally is its R box alone. A time on an In-time line is an in-time whatever the line's words, even RALLY, unless it is the time of a brief, a step or a take-off. Of several times, the one at the very start of the line counts, or else the one beside IN TIME, or else the first one on it. Type it as 09:00, 09:00H or 0900.` |
 
 Note 1 is two words longer than today's (`RU: reporting line 2 has no recognised clock. Check the time.`).
 
@@ -22,3 +22,6 @@ Note 1 is two words longer than today's (`RU: reporting line 2 has no recognised
 3. Typing the time over `TBC`, or straight after IN TIME, clears note 1; typed at the end of `RU IN TIME TBC` or `VL IN TIME BRIEF 1020` it does not. Decide whether it should.
 4. An in-time note hidden before the change shows again once: hiding goes by the words.
 5. The Logic page's next two entries still say "clock" where the new one says "time".
+
+**Read cold by a third Opus (§1b test 11):** the two notes, their whole-wave twins and the two Logic lines were understood in one reading. Its doubts, settled by the screen: which wave (the note stands under that
+wave's lines, and a tap in the warning list goes there) and where "(previous day)" comes from (the app's own phrase on the out-of-order warnings). Only the Logic page's 4th entry took two readings: "opens the line" became "at the very start of the line".

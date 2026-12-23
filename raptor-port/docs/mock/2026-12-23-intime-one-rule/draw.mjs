@@ -29,13 +29,14 @@ async function clipOf(w, s, rows) {
 }
 const snap = (w, n, clip) => w.page.screenshot({ path: `${I.SHOTS}/${n}-${size}.png`, clip })
 /* today, then drawn: same place, the taller of the two crops for both */
-async function pair(w, n, s, bold, note, { rows = 0, blur = true } = {}) {
+async function pair(w, n, s, bold, note, { rows = 0, blur = true, old = null } = {}) {
   if (blur) await w.page.evaluate(() => document.activeElement?.blur())
   await I.sleep(6800)   // the just-added ring and any passing note go
   const clip = await clipOf(w, s, rows), a = await clip(), st = await I.state(w, s, D, G); I.record(`${n} today`, { stored: st.stored, bold: st.bold, note: st.note })
   const before = await w.page.screenshot({ clip: a }); const did = await draw(w, s, bold, note); I.record(`${n} drawn`, did)
   I.check(`${n}: same words, no line taller`, did.lines.every(l => l[1] && l[2]), true)
   const b = await clip(); await snap(w, `${n}-new`, b)
+  if (old) { await draw(w, s, bold.map(() => []), old); await snap(w, `${n}-old`, await clip()) }   // the choice not recommended
   const { writeFileSync } = await import('node:fs'); writeFileSync(`${I.SHOTS}/${n}-today-${size}.png`, before)
   await I.show(w, s === 'week' ? 'week' : 'board', D)
 }
@@ -45,7 +46,7 @@ const V = '09:40H', R = '10:40H'
 const SCENES = {
   everyday: async w => pair(w, 'everyday', 'week', [[V, 'VL'], [R, 'RU']], ''),
   board: async w => { if (phone) return; await I.show(w, 'board', D); await pair(w, 'board', 'board', [[V, 'VL'], [R, 'RU']], '') },
-  none: async w => { await setLines(w, 'week', D, G, ['VL IN TIME 09:00', '10 RU IN TIME']); await pair(w, 'none', 'week', [['VL', '09:00'], []], NONE('RU', 2)) },
+  none: async w => { await setLines(w, 'week', D, G, ['VL IN TIME 09:00', '10 RU IN TIME']); await pair(w, 'none', 'week', [['VL', '09:00'], []], NONE('RU', 2), { old: 'RU: reporting line 2 has no recognised clock. Check the time.' }) },
   early: async w => { await setLines(w, 'week', D, G, ['VL IN TIME 19:00', 'RU IN TIME 10:00']); await pair(w, 'early', 'week', [['VL', '19:00'], ['RU', '10:00']], EARLY('VL', '19:00 (previous day)', '12:40')) },
   group: async w => { await setLines(w, 'week', D, G, ['VL/RU IN TIME 09:00']); await pair(w, 'group', 'week', [['VL', 'RU', '09:00']], '') },
   slip: async w => { await setLines(w, 'week', D, G, ['VL IN TIME 09:00', 'UR IN TIME 10:00']); await pair(w, 'slip', 'week', [['VL', '09:00'], ['10:00']], '') },
@@ -56,7 +57,7 @@ const SCENES = {
     I.record('take-offs', await w.page.evaluate(([d, g]) => window.DAYS[d].waves[g].formations.map(f => f.to), [D, G]))
     /* the line "+ In-time" itself makes on a wave with no take-off yet */
     while ((await I.state(w, 'week', D, G)).stored.length) { const n = (await I.state(w, 'week', D, G)).stored.length; await I.dropLine(w, 'week', D, G, n - 1) }
-    await I.addLine(w, 'week', D, G); I.record('+ In-time made', (await I.state(w, 'week', D, G)).stored); await w.page.keyboard.press('Escape'); await pair(w, 'wait-a', 'week', [[]], '', { rows: 95 })
+    await I.addLine(w, 'week', D, G); I.record('+ In-time made', (await I.state(w, 'week', D, G)).stored); await w.page.keyboard.press('Escape'); await pair(w, 'wait-a', 'week', [[]], '', { rows: 95, old: NONE('WAVE 1', 1) })
     await put(w, `ff:${D}.${G}.0.to`, '1240'); await pair(w, 'wait-b', 'week', [[]], NONE('WAVE 1', 1), { rows: 95 }) },
   published: async w => { if (phone) return; await I.show(w, 'board', D); I.record('publish', await I.LIB.publish(w.page, D)); await setLines(w, 'week', D, G, ['VL IN TIME 09:00', '10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS']); await pair(w, 'published', 'week', [['VL', '09:00'], [R, 'RU']], '') },
   bb: async w => {
