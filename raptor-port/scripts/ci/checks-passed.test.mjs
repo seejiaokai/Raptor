@@ -115,6 +115,12 @@ const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const text = (file) => readFileSync(join(ROOT, file), 'utf8').replaceAll('\r\n', '\n');
 const copy = (file) => readFileSync(copyOf(file), 'utf8');
 const guard = text(GUARD), deploy = text(DEPLOY);
+/** `whole` with one piece swapped, sure that the piece was there. */
+function swap(whole, from, to) {
+  const changed = whole.replace(from, () => to);
+  assert.notEqual(changed, whole, `this test alters a line the workflow no longer holds, so nothing was tried: bring the test up to date with the workflow. It looked for ${from}`);
+  return changed;
+}
 
 test('docs-guard.yml and deploy.yml say what their held copies say', () => {
   assert.equal(held(GUARD, ROOT), '');
@@ -170,10 +176,10 @@ test('any line of docs-guard.yml that does something, changed, added or taken ou
     // a line may end in more ways than one: YAML would read the second half, so it is read here too
     [job, job + '    # a comment\r    if: false\n'],
     [job, job + '    # a comment\u2028    if: false\n'],
+    // YAML takes only spaces and tabs for white space: after a no-break space this is no comment, it joins the value above
+    ['    runs-on: ubuntu-latest\n', '    runs-on: ubuntu-latest\n      \u00a0# x\n'],
   ]) {
-    const changed = guard.replace(from, () => to);
-    assert.notEqual(changed, guard, from);
-    assert.match(differs(GUARD, changed, copy(GUARD)), /no longer says what its held copy says/, to);
+    assert.match(differs(GUARD, swap(guard, from, to), copy(GUARD)), /no longer says what its held copy says/, to);
   }
 });
 
@@ -199,32 +205,33 @@ test('…and so is any such line of deploy.yml above the jobs, in its first job 
     ['      - id: c\n', '      - id: c\n        continue-on-error: true\n'],
     ['checks-passed.mjs changes\n', 'checks-passed.mjs changes || true\n'],
   ]) {
-    const changed = deploy.replace(from, () => to);
-    assert.notEqual(changed, deploy, from);
-    assert.match(differs(DEPLOY, changed, copy(DEPLOY)), /no longer says what its held copy says|names 0 jobs "checks passed"/, to);
+    assert.match(differs(DEPLOY, swap(deploy, from, to), copy(DEPLOY)), /no longer says what its held copy says|names 0 jobs "checks passed"/, to);
   }
   // a gate job, which the copy does not hold, under the required name
   for (const name of ['name: checks passed', "name: 'checks passed'", 'name: checks passed   # the gates', '"name" : "checks passed"']) {
-    const changed = deploy.replace('  pc:\n    name: all gates (your PC)\n', () => '  pc:\n    ' + name + '\n');
-    assert.notEqual(changed, deploy);
-    assert.match(differs(DEPLOY, changed, copy(DEPLOY)), /names 2 jobs "checks passed"/, name);
+    assert.match(differs(DEPLOY, swap(deploy, '  pc:\n    name: all gates (your PC)\n', '  pc:\n    ' + name + '\n'), copy(DEPLOY)), /names 2 jobs "checks passed"/, name);
   }
 });
 
 test('the refusal names the first line that differs, in the workflow and in the copy, and says what to do', () => {
-  const at = guard.split('\n').indexOf('    timeout-minutes: 8') + 1;
-  const said = differs(GUARD, guard.replace('    timeout-minutes: 8\n', '    timeout-minutes: 8\n    if: false\n'), copy(GUARD));
-  assert.ok(said.includes(`The workflow has line ${at + 1}, "if: false" where docs-guard.held.yml has line `), said);
-  assert.ok(said.includes('"steps:"') && said.endsWith('. If this change is meant, make the same change in raptor-port/scripts/ci/docs-guard.held.yml, in this pull request; if it is not, put the workflow back as it was'), said);
+  const limit = /^ {4}timeout-minutes: \d+$/m.exec(guard)?.[0];   // whatever the limit is, so that raising it leaves this test be
+  assert.ok(limit, 'docs-guard has no time limit');
+  const at = guard.split('\n').indexOf(limit) + 1;
+  const said = differs(GUARD, swap(guard, limit + '\n', limit + '\n    if: false\n'), copy(GUARD));
+  assert.ok(said.includes(`The workflow has line ${at + 1}, "    if: false" where docs-guard.held.yml has line `), said);
+  assert.ok(said.includes('"    steps:"') && said.endsWith('. If this change is meant, make the same change in raptor-port/scripts/ci/docs-guard.held.yml, in this pull request; if it is not, put the workflow back as it was'), said);
   assert.match(differs(GUARD, guard.slice(0, guard.lastIndexOf('          exit "$code"')), copy(GUARD)), /The workflow has its end where/);
+  // a difference in white space alone can be seen
+  const runs = '    runs-on: ubuntu-latest\n';
+  assert.match(differs(GUARD, swap(guard, runs, '    runs-on: ubuntu-latest \n'), copy(GUARD)), /"    runs-on: ubuntu-latest " where .*"    runs-on: ubuntu-latest"/);
+  assert.match(differs(GUARD, swap(guard, runs, '     runs-on: ubuntu-latest\n'), copy(GUARD)), /"     runs-on: ubuntu-latest" where .*"    runs-on: ubuntu-latest"/);
 });
 
 test('a comment, a blank line, another line end, and any change to a gate job are not refused', () => {
-  assert.equal(differs(GUARD, guard.replace('jobs:\n', '# a new comment\n\njobs:\n      # and one further in\n'), copy(GUARD)), '');
+  assert.equal(differs(GUARD, swap(guard, 'jobs:\n', '# a new comment\n \t\njobs:\n \t    # and one further in\n'), copy(GUARD)), '');
   assert.equal(differs(GUARD, guard.replaceAll('\n', '\r\n'), copy(GUARD)), '');
   assert.equal(differs(GUARD, guard, copy(GUARD).replaceAll('\n', '\r\n')), '');
-  const gates = deploy.replace('  pc:\n    name: all gates (your PC)\n', () => '  lint:\n    runs-on: ubuntu-latest\n    if: false\n  pc:\n    name: every gate\n    timeout-minutes: 1\n');
-  assert.notEqual(gates, deploy);
+  const gates = swap(deploy, '  pc:\n    name: all gates (your PC)\n', '  lint:\n    runs-on: ubuntu-latest\n    if: false\n  pc:\n    name: every gate\n    timeout-minutes: 1\n');
   assert.equal(differs(DEPLOY, gates, copy(DEPLOY)), '');
 });
 
@@ -240,7 +247,7 @@ function changes(guardText, list) {
 }
 
 test('the first job of "checks passed" fails, with no answer written, when docs-guard.yml is switched off, gone or not laid down — whatever the pull request lists', () => {
-  for (const [guardText, said] of [[guard.replace('  docs-guard:\n', '  docs-guard:\n    if: false\n'), /no longer says what its held copy says/], [null, /is not here/]]) {
+  for (const [guardText, said] of [[swap(guard, '  docs-guard:\n', '  docs-guard:\n    if: false\n'), /no longer says what its held copy says/], [null, /is not here/]]) {
     for (const list of [[GUARD, 'HANDOFF.md'], ['HANDOFF.md']]) {
       const r = changes(guardText, list);
       assert.equal(r.code, 1, r.out);

@@ -50,7 +50,9 @@
  *     cites Observation N" with the reason, at its line in the merged file. Three kinds of line are not listed, being
  *     gone or main's already ([RECORDS-MERGE-READS-443], the redesign): one taken out of the merged file by hand, one
  *     inside main's copy of a shared note, and one both sides added in the same words at the same place. Where a line
- *     of main's says the same and only blank lines part the two, either may be the one named. Main's new notes are placed before this branch's at the same spot, so the numbers run upward
+ *     of main's says the same and only blank lines part the two, either may be the one named. A line of main's IS listed
+ *     when it stands in a block this branch moved: git reads a move as an addition. Main's new notes are placed before
+ *     this branch's at the same spot, so the numbers run upward
  *     (the agent's reading of the plan's "where their side put them" — Opus 9).
  *     Day headings (`## `) changed on either side since the base — added, removed, reworded or moved — leave the whole
  *     log (rounds 3 and 4 — which note goes under which day is never guessed).
@@ -368,11 +370,12 @@ function renumber(B, O, T, ctx) {
 const citation = r => r.dropped
   ? `cites Observation ${r.from} (this branch's copy of main's Observation ${r.to} was dropped here)`
   : `cites Observation ${r.from} (renumbered here to ${r.to})`
-/* the same diff whatever a person's git settings say: diff.interHunkContext, for one, joins two changes with the unchanged
-   lines between them ([RECORDS-MERGE-READS-443] 4). A line main holds already is not named for this branch's: minimal
-   reads the fewest lines as added, -M follows a file this branch renamed, and --ignore-space-at-eol passes over how a
-   line ends (another line end, none, or a lone carriage return) */
-const RANGES = ['--no-color', '-U0', '--no-ext-diff', '--inter-hunk-context=0', '--diff-algorithm=minimal', '--default-prefix', '-M', '--ignore-space-at-eol']
+/* the git settings known to change the list are set aside here: diff.interHunkContext, for one, joins two changes with the
+   unchanged lines between them ([RECORDS-MERGE-READS-443] 4), and a textconv filter compares other text than the file's.
+   A line main holds already is not named for this branch's: minimal reads the fewest lines as added, -M follows a file
+   this branch renamed (-l0: however many), and --ignore-space-at-eol passes over how a line ends (another line end, none,
+   or a lone carriage return) */
+const RANGES = ['--no-color', '-U0', '--no-ext-diff', '--inter-hunk-context=0', '--diff-algorithm=minimal', '--default-prefix', '--no-textconv', '-M', '-l0', '--ignore-space-at-eol']
 /* every line a diff adds, with the file and the line number it has on the diff's new side */
 function addedLines(diff, name) {
   const out = []

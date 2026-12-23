@@ -85,7 +85,7 @@ const LINE_END = /\r\n|[\r\n\u0085\u2028\u2029]/;
 export function heldLines(file, text) {
   let jobs = false, keep = true;
   return text.split(LINE_END).map((l, i) => [l, i + 1]).filter(([l]) => {
-    if (!l.trim() || l.trimStart().startsWith('#')) return false;
+    if (/^[ \t]*(#|$)/.test(l)) return false; // spaces and tabs only, as YAML has it: a no-break space is text
     if (/^\S/.test(l)) { jobs = file === DEPLOY && l === 'jobs:'; keep = true; }
     else if (jobs && /^ {2}\S/.test(l)) keep = HELD_JOBS.includes(l);
     return keep;
@@ -100,7 +100,7 @@ export function differs(file, text, copy) {
   const now = heldLines(file, text), was = heldLines(file, copy);
   const at = Array.from({ length: Math.max(now.length, was.length) }, (_, i) => i).find((i) => now[i]?.[0] !== was[i]?.[0]);
   if (at === undefined) return '';
-  const show = (x) => (x ? `line ${x[1]}, "${x[0].trim()}"` : 'its end');
+  const show = (x) => (x ? `line ${x[1]}, ${JSON.stringify(x[0])}` : 'its end');
   return `${file} is what a check GitHub requires rests on (D4270), and it no longer says what its held copy says. The workflow has ${show(now[at])} where ${basename(copyOf(file))} has ${show(was[at])}. If this change is meant, make the same change in raptor-port/scripts/ci/${basename(copyOf(file))}, in this pull request; if it is not, put the workflow back as it was`;
 }
 /** The same for the file as it stands under `root`. A workflow that is not there is never taken as right. */

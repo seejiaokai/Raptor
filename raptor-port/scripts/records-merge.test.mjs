@@ -1277,3 +1277,16 @@ test('when git cannot compare, the step says so ([RECORDS-MERGE-READS-443] 1, se
   assert.match(r.out, /kept once in/)
   assert.match(r.out, /look by hand: git could not compare/, r.out)
 }))
+/* pins: two settings a person may have that changed the list: how many renamed files git will look for, and a filter that rewrites a file before it is compared */
+test('two files this branch renamed, with diff.renameLimit=1: their old citing lines are not listed, the new ones are ([RECORDS-MERGE-READS-443] 1, second redesign)', withRepo({ [L]: LOG0, 'a1.md': 'A\nB\nC\n' + X + '\nD\n', 'b1.md': 'E\nF\nG\nH\n' + X + '\nI\n' }, c => {
+  c.sides(x => { oursLog(x); for (const f of ['a', 'b']) { x.git('mv', f + '1.md', f + '2.md'); x.edit(f + '2.md', t => t + 'and ' + X + '\n') } }, mainLog)
+  c.git('config', 'diff.renameLimit', '1')
+  const r = same3(c)
+  assert.deepEqual([listed(r.out, 'a2.md'), listed(r.out, 'b2.md')], [[6], [7]], r.out)
+}))
+test('a filter that empties every .md file before git compares it hides no line ([RECORDS-MERGE-READS-443] 1, second redesign)', withRepo({ [L]: LOG0, 'notes.md': 'A\n' }, c => {
+  c.sides(x => { oursLog(x); x.write('notes.md', 'A\n' + X + '\n') }, mainLog)
+  c.write('.git/info/attributes', '*.md diff=empty\n'); c.git('config', 'diff.empty.textconv', 'true')
+  const r = same3(c)
+  assert.deepEqual(listed(r.out, 'notes.md'), [2], r.out)
+}))

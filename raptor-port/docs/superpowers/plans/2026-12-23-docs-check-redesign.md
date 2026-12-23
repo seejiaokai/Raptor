@@ -20,8 +20,9 @@ Two blind reads of chat 537's first build found three fixes that covered only th
 **Design: follow nothing.** A line is this branch's when the merged file adds it to main's copy. One comparison, main's copy against the merged file, says which lines and where. A file the step writes is read as it will stand, so a dry run, the run and a second run list the same lines.
 
 **How git is asked** (`RANGES`, and one helper for every file):
-- the fewest lines read as added, whatever the person's own git settings say;
-- a renamed file is followed;
+- the fewest lines read as added;
+- a renamed file is followed, however many there are;
+- the person's own git settings known to change the list are set aside: how changes are joined, compared, coloured and labelled, how many renames are looked for, and a filter or another program that compares in git's place. A setting not met yet could still change it;
 - a line that differs only in how it ends, or in spaces at its end, is the same line;
 - when git cannot compare, the step says "look by hand: git could not compare…"; its exit code does not change;
 - while any part of the log is left to the chat, no line of it is passed over as an example.
@@ -35,8 +36,9 @@ Two blind reads of chat 537's first build found three fixes that covered only th
 - Where a line of main's says the same and only blank lines part the two, either may be the one named. A test holds that exactly one is.
 - In a log settled in part, a citing line inside a code block is listed too.
 - A file renamed and more than half rewritten reads as new, so its old citing lines are listed.
+- A line main wrote inside a block this branch moved is listed as this branch's, since git reads a move as an addition. Main's own citation is right, so look before changing it. Both third reads found it; the test and a tried cure are under [RECORDS-MERGE-READS-443].
 
-**Must not change.** No citation is ever rewritten, and main's own lines are never listed.
+**Must not change.** No citation is ever rewritten, and main's own lines are not listed, but for the doubts above.
 
 ## 3. The switches of the two required checks
 **The versions before, and why they went.** First a test inside docs-guard held docs-guard's own switch: skipped, it ran nothing. Then `requiredCheck` listed what may stand in `docs-guard.yml`, and a test listed the same for "checks passed". A list judges a line by its name, never by what it does: checking out `main`, an early `exit 0`, or `code: 'false'` all passed.
@@ -45,7 +47,7 @@ Two blind reads of chat 537's first build found three fixes that covered only th
 
 **Design: plain copies.**
 - `docs-guard.held.yml` and `deploy.held.yml` hold every line that does something. Of `deploy.yml`: all above the jobs, the first job ("what changed") and the job "checks passed". The gate jobs change with the tests and are not held.
-- Any difference is refused. The message names the first line that differs in both files, and says what to do. Comments, blank lines and line ends do not count.
+- Any difference is refused. The message names the first line that differs in both files, and says what to do. Comments, blank lines and line ends do not count; white space at a line's start or end does, and both lines are printed so that it shows.
 - The first job of "checks passed" compares `docs-guard.yml` on every pull request. For that its download list in `deploy.yml` names the file, the one line changed under `.github/`; it waits for his "merge live".
 - `checks-passed.test.mjs`, which docs-guard runs, compares both workflows. So emptying either check is red in the other.
 - One rule stays, since the copy cannot see a gate job: exactly one job of `deploy.yml` is named "checks passed".
@@ -53,7 +55,7 @@ Two blind reads of chat 537's first build found three fixes that covered only th
 
 **Added while building:** a line ends wherever YAML ends one, a lone carriage return among them, so nothing stands unseen behind a comment; the name "checks passed" is found with a comment after it or its key in quotes.
 
-**What a meant change costs:** the same lines in the copy, in the same pull request, and the full gate run, since the copy counts as code. Since 1 Nov 26, 16 merges changed `docs-guard.yml` and 3 the held part of `deploy.yml` (Fable's count).
+**What a meant change costs:** the same lines in the copy, in the same pull request, and the full gate run, since the copy counts as code. A test that names the changed line changes too: for the time limit, the one in `docsize-history.test.mjs` that holds the 8 minutes; the altered copies in `checks-passed.test.mjs` say so when a line they alter is gone. Since 1 Nov 26, 16 merges changed `docs-guard.yml` and 3 the held part of `deploy.yml` (Fable's count).
 
 **Must not change.** `notesOnly`, `verdict`, the notes list, and the two tests in `docsize-history.test.mjs` that hold the 8 minutes, the four parts and the document check's exact lines.
 
@@ -62,4 +64,4 @@ Two blind reads of chat 537's first build found three fixes that covered only th
 - **Not built, agreed by both:** comparing the self-test's count with a typed number. It would need editing with every new case; the printed count against the handoff's recorded one is the comparison.
 
 ## What is left open
-Filed under [DOCS-GUARD-LEFTOVERS] in `OUTSTANDING.md`: the first proof on GitHub, one pull request that switches off both workflows, a copy changed by rote, and another job reporting as "docs-guard". Under [RECORDS-MERGE-READS-443]: the replay's reading of code blocks across git's marks.
+Filed under [DOCS-GUARD-LEFTOVERS] in `OUTSTANDING.md`: the first proof on GitHub, one pull request that switches off both workflows, a copy changed by rote, and another job reporting as "docs-guard" or "checks passed". Under [RECORDS-MERGE-READS-443]: main's line in a moved block, and the replay's reading of code blocks across git's marks.
