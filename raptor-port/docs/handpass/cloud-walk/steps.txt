@@ -2435,3 +2435,341 @@ RECORD live-TPOD on again: ["11 changes","names 4",["rmkcell r1:/1"]]
 RECORD live-in-time changed, then Undo: ["11 changes","names 4",["rmkcell r1:/1"]]
 RECORD v8b desk errors: []
 TOTAL v8b 0 PASS 0 FAIL
+=== v9d
+GRANTED 1 places, port 4600
+PASS V9 desk a new wave = 1
+RECORD V9 desk the new wave is: [2,{"label":"WAVE 3","kind":"fly","it":[],"f":["   |||"]}]
+PASS V9 desk a second line = 2
+PASS V9 desk names and take-offs = ["XA 10:30 12:00","YB 11:30 13:00"]
+RECORD V9 desk FIRST PRESS LOST on the empty seat 0.2.0.0.p, pressed again: null
+PASS V9 desk two crews = [["Havoc","Dash"],["Nomad","Fable"]]
+PASS V9 desk stores by C = ["tpod tk2",0]
+PASS V9 desk a free-text store = "tpod tk2 bombs:MK82"
+PASS V9 desk In-time lines for two crews in one box, one mistyped = [["XA IN TIME 07:30","YB IN TIME 25:90"],["07:30",""],"YB: reporting line 2 has no recognised clock. Check the time."]
+PASS V9 desk corrected = [["XA IN TIME 07:30","YB IN TIME 07:00"],["07:30","07:00"],"",["XA  fly 450"],["YB  fly 420"]]
+PASS V9 desk dragged into order = ["YB IN TIME 07:00","XA IN TIME 07:30"]
+PASS V9 desk the drag undone = ["XA IN TIME 07:30","YB IN TIME 07:00"]
+PASS V9 desk sorted = ["YB IN TIME 07:00","XA IN TIME 07:30"]
+PASS V9 desk one removed and undone = [["XA IN TIME 07:30"],["YB IN TIME 07:00","XA IN TIME 07:30"]]
+PASS V9 desk the stores list’s pencil = ["LGB",["LGB2","CL"],true]
+PASS V9 desk "Cancel line" shut by each way = {"cross":[true,false,1,true],"Escape":[true,false,1,true],"outside":[true,false,1,true]}
+RECORD V9 desk a line cancelled with a reason: [[],"true"]
+PASS V9 desk un-cancelled = [["YB  fly 420"],false]
+PASS V9 desk "Sort all" shut by each way = {"cross":[true,false,1,true],"Cancel":[true,false,1,true],"Escape":[true,false,1,true],"outside":[true,false,1,true]}
+PASS V9 desk signed and published = ["Publish day","ORIG"]
+PASS V9 desk one line and one store changed = [["YB IN TIME 07:00","XA IN TIME 07:45"],"tk2 bombs:MK82","2pending"]
+RECORD V9 desk Changes, All changes: ▾ Flying · XA · 9 13:43 storesTPOD, 2 TKS, MK82 → 2 TKS, MK82 Saber · 23/12 13:43 storesTPOD, 2 TKS → TPOD, 2 TKS, MK82 Saber · 23/12 13:42 storesTPOD → TPOD, 2 TKS Saber · 23/12 13:42 stores— → TPOD Saber · 23/12 13:42 RCPDash put on Saber · 23/12 13:42 FCPHavoc put on Saber · 23/12 13:42 Land— → 12:00 Saber · 23/12 13:42 Take-off— → 10:30 Saber · 23/12 13:42 Callsign— → XA Saber · 23/12 13:42 ▾ Wave · WAVE 3 · 6 13
+RECORD V9 desk Changes, To go out: Waiting to go out as AL1 · 2 changes XA · stores Saber 23/12 13:43 tpod, tk2, bombs MK82 → tk2, bombs MK82 WAVE 3 · In-time Saber 23/12 13:43 XA IN TIME 07:30 → XA IN TIME 07:45 Tap a change to go to it.
+PASS V9 desk AL1 = ["Publish AL1","AL1"]
+PASS V9 desk a look back at the first issue = [true,true,false]
+PASS V9 desk a line changed and put back = ["1pending",false,4]
+RECORD V9 desk the wave made SC: {"it":["YB IN TIME 07:00","XA IN TIME 07:45"],"drawn":["YB IN TIME 07:00","XA IN TIME 07:45"],"bold":["",""],"havoc":["XA  shift 630"],"nomad":["YB  shift 690"]}
+PASS V9 desk and back = [["YB IN TIME 07:00","XA IN TIME 07:45"],["07:00","07:45"],["XA  fly 465"],["YB  fly 420"],false]
+RECORD V9 desk the crew list: rpuck busy | Havoc — already tasked today, but you can still plan him
+RECORD V9 desk the day’s details: Monday · Jul 13 · 4 X 4 X 2 ✕ ✓ Published — APPROVED · at AL1 AL VERSIONS COVERING MONDAY AL1 2 items WHAT THIS DAY IS TASKING Waves 3 Formations 6 Aircraft lines 10 Sim rows 8 Duties 6 Ground items 9 Squadron-wide 10 Aircrew tasked 45 Leave / downchit 3 Free all day 13 ISSUES ON THIS DAY 6 WARNING 7 ADVISORY 4 NOTE Warning · Co
+RECORD V9 desk the bell: Nothing new
+PASS V9 desk Edit Schedule shows the same = [["YB IN TIME 07:00","XA IN TIME 07:45"],["07:00","07:45"]]
+RECORD V9 desk Insights: Week insights · Jul 13 – Jul 19 ✕ 34 SORTIES 18 FORMATIONS 39 AIRCREW FLYING 41 13 WARNING FLYING LOAD · SORTIES THIS WEEK Relay 4 Echo 3 Hex 3 Static 3 Ace 2 Basher 2 Dash 2 Drifter 2 Fable 2 Gambit 2 Nomad 2 Outlaw 2 Show all 39 ↓ WORK HOURS · REPORT TO DEBRIEF, THIS WEEK Bolt 29h25 Ridge 28h Dash
+PASS V9 desk after a reload = [["YB IN TIME 07:00","XA IN TIME 07:45"],["XA 10:30 12:00 Havoc|Dash|tk2 bombs:MK82|","YB 11:30 13:00 Nomad|Fable||"]]
+PASS V9 desk the member’s view = [["YB IN TIME 07:00","07:00"],["XA IN TIME 07:45","07:45"]]
+RECORD v9 desk errors: []
+TOTAL v9 25 PASS 0 FAIL
+=== v9wk
+GRANTED 1 places, port 4601
+PASS V9 wk a new wave = 1
+RECORD V9 wk the new wave is: [2,{"label":"WAVE 3","kind":"fly","it":[],"f":["   |||"]}]
+PASS V9 wk a second line = 2
+PASS V9 wk names and take-offs = ["XA 10:30 12:00","YB 11:30 13:00"]
+PASS V9 wk two crews = [["Havoc","Dash"],["Nomad","Fable"]]
+PASS V9 wk stores by C = ["tpod tk2",0]
+PASS V9 wk a free-text store = "tpod tk2 bombs:MK82"
+PASS V9 wk In-time lines for two crews in one box, one mistyped = [["XA IN TIME 07:30","YB IN TIME 25:90"],["07:30",""],"YB: reporting line 2 has no recognised clock. Check the time."]
+PASS V9 wk corrected = [["XA IN TIME 07:30","YB IN TIME 07:00"],["07:30","07:00"],"",["XA  fly 450"],["YB  fly 420"]]
+PASS V9 wk sorted = ["YB IN TIME 07:00","XA IN TIME 07:30"]
+PASS V9 wk one removed and undone = [["XA IN TIME 07:30"],["YB IN TIME 07:00","XA IN TIME 07:30"]]
+PASS V9 wk the stores list’s pencil = ["LGB",["LGB2","CL"],true]
+PASS V9 wk "Cancel line" shut by each way = {"cross":[true,false,1,true],"Escape":[true,false,1,true],"outside":[true,false,1,true]}
+RECORD V9 wk a line cancelled with a reason: [[],"true"]
+PASS V9 wk un-cancelled = [["YB  fly 420"],false]
+PASS V9 wk "Sort all" shut by each way = {"cross":[true,false,1,true],"Cancel":[true,false,1,true],"Escape":[true,false,1,true],"outside":[true,false,1,true]}
+PASS V9 wk signed and published = ["Publish day","ORIG"]
+PASS V9 wk one line and one store changed = [["YB IN TIME 07:00","XA IN TIME 07:45"],"tk2 bombs:MK82","2pending"]
+RECORD V9 wk Changes, All changes: ▾ Flying · XA · 9 13:43 storesTPOD, 2 TKS, MK82 → 2 TKS, MK82 Saber · 23/12 13:43 storesTPOD, 2 TKS → TPOD, 2 TKS, MK82 Saber · 23/12 13:42 storesTPOD → TPOD, 2 TKS Saber · 23/12 13:42 stores— → TPOD Saber · 23/12 13:42 RCPDash put on Saber · 23/12 13:42 FCPHavoc put on Saber · 23/12 13:42 Land— → 12:00 Saber · 23/12 13:42 Take-off— → 10:30 Saber · 23/12 13:42 Callsign— → XA Saber · 23/12 13:42 ▾ Wave · WAVE 3 · 5 13
+RECORD V9 wk Changes, To go out: Waiting to go out as AL1 · 2 changes XA · stores Saber 23/12 13:43 tpod, tk2, bombs MK82 → tk2, bombs MK82 WAVE 3 · In-time Saber 23/12 13:43 XA IN TIME 07:30 → XA IN TIME 07:45 Tap a change to go to it.
+PASS V9 wk AL1 = ["Publish AL1","AL1"]
+PASS V9 wk a look back at the first issue = [true,true,false]
+PASS V9 wk a line changed and put back = ["1pending",false,4]
+RECORD V9 wk the wave made SC: {"it":["YB IN TIME 07:00","XA IN TIME 07:45"],"drawn":["YB IN TIME 07:00","XA IN TIME 07:45"],"bold":["",""],"havoc":["XA  shift 630"],"nomad":["YB  shift 690"]}
+PASS V9 wk and back = [["YB IN TIME 07:00","XA IN TIME 07:45"],["07:00","07:45"],["XA  fly 465"],["YB  fly 420"],false]
+RECORD V9 wk the crew list: rpuck busy | Havoc — already tasked today, but you can still plan him
+RECORD V9 wk the day’s details: Monday · Jul 13 · 4 X 4 X 2 ✕ ✓ Published — APPROVED · at AL1 AL VERSIONS COVERING MONDAY AL1 2 items WHAT THIS DAY IS TASKING Waves 3 Formations 6 Aircraft lines 10 Sim rows 8 Duties 6 Ground items 9 Squadron-wide 10 Aircrew tasked 45 Leave / downchit 3 Free all day 13 ISSUES ON THIS DAY 6 WARNING 7 ADVISORY 4 NOTE Warning · Co
+RECORD V9 wk the bell: Nothing new
+PASS V9 wk Edit Schedule shows the same = [["YB IN TIME 07:00","XA IN TIME 07:45"],["07:00","07:45"]]
+RECORD V9 wk Insights: Week insights · Jul 13 – Jul 19 ✕ 34 SORTIES 18 FORMATIONS 39 AIRCREW FLYING 41 13 WARNING FLYING LOAD · SORTIES THIS WEEK Relay 4 Echo 3 Hex 3 Static 3 Ace 2 Basher 2 Dash 2 Drifter 2 Fable 2 Gambit 2 Nomad 2 Outlaw 2 Show all 39 ↓ WORK HOURS · REPORT TO DEBRIEF, THIS WEEK Bolt 29h25 Ridge 28h Dash
+PASS V9 wk after a reload = [["YB IN TIME 07:00","XA IN TIME 07:45"],["XA 10:30 12:00 Havoc|Dash|tk2 bombs:MK82|","YB 11:30 13:00 Nomad|Fable||"]]
+PASS V9 wk the member’s view = [["YB IN TIME 07:00","07:00"],["XA IN TIME 07:45","07:45"]]
+RECORD v9 wk errors: []
+TOTAL v9 23 PASS 0 FAIL
+=== v9cr
+GRANTED 1 places, port 4602
+PASS V9 cr a new wave = 1
+RECORD V9 cr the new wave is: [2,{"label":"WAVE 3","kind":"fly","it":[],"f":["   |||"]}]
+PASS V9 cr a second line = 2
+PASS V9 cr names and take-offs = ["XA 10:30 12:00","YB 11:30 13:00"]
+PASS V9 cr two crews = [["Havoc","Dash"],["Nomad","Fable"]]
+PASS V9 cr stores by C = ["tpod tk2",0]
+PASS V9 cr a free-text store = "tpod tk2 bombs:MK82"
+PASS V9 cr In-time lines for two crews in one box, one mistyped = [["XA IN TIME 07:30","YB IN TIME 25:90"],["07:30",""],"YB: reporting line 2 has no recognised clock. Check the time."]
+PASS V9 cr corrected = [["XA IN TIME 07:30","YB IN TIME 07:00"],["07:30","07:00"],"",["XA  fly 450"],["YB  fly 420"]]
+PASS V9 cr dragged into order = ["YB IN TIME 07:00","XA IN TIME 07:30"]
+PASS V9 cr the drag undone = ["XA IN TIME 07:30","YB IN TIME 07:00"]
+PASS V9 cr sorted = ["YB IN TIME 07:00","XA IN TIME 07:30"]
+PASS V9 cr one removed and undone = [["XA IN TIME 07:30"],["YB IN TIME 07:00","XA IN TIME 07:30"]]
+PASS V9 cr the stores list’s pencil = ["LGB",["LGB2","CL"],true]
+PASS V9 cr "Cancel line" shut by each way = {"cross":[true,false,1,true],"Escape":[true,false,1,true],"outside":[true,false,1,true]}
+RECORD V9 cr a line cancelled with a reason: [[],"true"]
+PASS V9 cr un-cancelled = [["YB  fly 420"],false]
+PASS V9 cr "Sort all" shut by each way = {"cross":[true,false,1,true],"Cancel":[true,false,1,true],"Escape":[true,false,1,true],"outside":[true,false,1,true]}
+PASS V9 cr signed and published = ["Publish day","ORIG"]
+PASS V9 cr one line and one store changed = [["YB IN TIME 07:00","XA IN TIME 07:45"],"tk2 bombs:MK82","2pending"]
+RECORD V9 cr Changes, All changes: ▾ Flying · XA · 9 13:43 storesTPOD, 2 TKS, MK82 → 2 TKS, MK82 Saber · 23/12 13:43 storesTPOD, 2 TKS → TPOD, 2 TKS, MK82 Saber · 23/12 13:42 storesTPOD → TPOD, 2 TKS Saber · 23/12 13:42 stores— → TPOD Saber · 23/12 13:42 RCPDash put on Saber · 23/12 13:42 FCPHavoc put on Saber · 23/12 13:42 Land— → 12:00 Saber · 23/12 13:42 Take-off— → 10:30 Saber · 23/12 13:42 Callsign— → XA Saber · 23/12 13:42 ▾ Wave · WAVE 3 · 6 13
+RECORD V9 cr Changes, To go out: Waiting to go out as AL1 · 2 changes XA · stores Saber 23/12 13:43 tpod, tk2, bombs MK82 → tk2, bombs MK82 WAVE 3 · In-time Saber 23/12 13:43 XA IN TIME 07:30 → XA IN TIME 07:45 Tap a change to go to it.
+PASS V9 cr AL1 = ["Publish AL1","AL1"]
+PASS V9 cr a look back at the first issue = [true,true,false]
+PASS V9 cr a line changed and put back = ["1pending",false,4]
+RECORD V9 cr the wave made SC: {"it":["YB IN TIME 07:00","XA IN TIME 07:45"],"drawn":["YB IN TIME 07:00","XA IN TIME 07:45"],"bold":["",""],"havoc":["XA  shift 630"],"nomad":["YB  shift 690"]}
+PASS V9 cr and back = [["YB IN TIME 07:00","XA IN TIME 07:45"],["07:00","07:45"],["XA  fly 465"],["YB  fly 420"],false]
+RECORD V9 cr the crew list: rpuck busy | Havoc — already tasked today, but you can still plan him
+RECORD V9 cr the day’s details: Monday · Jul 13 · 4 X 4 X 2 ✕ ✓ Published — APPROVED · at AL1 AL VERSIONS COVERING MONDAY AL1 2 items WHAT THIS DAY IS TASKING Waves 3 Formations 6 Aircraft lines 10 Sim rows 8 Duties 6 Ground items 9 Squadron-wide 10 Aircrew tasked 45 Leave / downchit 3 Free all day 13 ISSUES ON THIS DAY 6 WARNING 7 ADVISORY 4 NOTE Warning · Co
+RECORD V9 cr the bell: Nothing new
+PASS V9 cr Edit Schedule shows the same = [["YB IN TIME 07:00","XA IN TIME 07:45"],["07:00","07:45"]]
+RECORD V9 cr Insights: Week insights · Jul 13 – Jul 19 ✕ 34 SORTIES 18 FORMATIONS 39 AIRCREW FLYING 41 13 WARNING FLYING LOAD · SORTIES THIS WEEK Relay 4 Echo 3 Hex 3 Static 3 Ace 2 Basher 2 Dash 2 Drifter 2 Fable 2 Gambit 2 Nomad 2 Outlaw 2 Show all 39 ↓ WORK HOURS · REPORT TO DEBRIEF, THIS WEEK Bolt 29h25 Ridge 28h Dash
+PASS V9 cr after a reload = [["YB IN TIME 07:00","XA IN TIME 07:45"],["XA 10:30 12:00 Havoc|Dash|tk2 bombs:MK82|","YB 11:30 13:00 Nomad|Fable||"]]
+PASS V9 cr the member’s view = [["YB IN TIME 07:00","07:00"],["XA IN TIME 07:45","07:45"]]
+RECORD v9 cr errors: []
+TOTAL v9 25 PASS 0 FAIL
+=== v9b
+GRANTED 1 places, port 4601
+RECORD before: {"arm":null,"p":"","sel":0,"active":"ff:0.2.1.ld"}
+RECORD hit: DIV.sb-slot empty
+RECORD seat pressed: {"arm":null,"p":"","sel":0,"active":"BODY"}
+RECORD Havocs: 1
+RECORD hit: SPAN.role q-ins
+RECORD Havoc pressed: {"arm":null,"p":"","sel":12,"active":"SPAN"}
+RECORD events: ["scroll:sb-boardwrap","pointerdown:0.2.0.0.p","mousedown:0.2.0.0.p","blur:tm","mouseup:0.2.0.0.p","pointerdown:role q-ins","mousedown:role q-ins","mouseup:role q-ins","click:role q-ins"]
+RECORD toast: []
+RECORD a second go: {"arm":null,"p":"boosh","sel":14,"active":"BODY"}
+RECORD v9b desk errors: []
+TOTAL v9b 0 PASS 0 FAIL
+=== v9blive
+GRANTED 1 places, port 4600
+RECORD live-before: {"arm":null,"p":"","sel":0,"active":"ff:0.2.1.ld"}
+RECORD hit: DIV.sb-slot empty
+RECORD live-seat pressed: {"arm":null,"p":"","sel":0,"active":"BODY"}
+RECORD Havocs: 1
+RECORD hit: SPAN.role q-ins
+RECORD live-Havoc pressed: {"arm":null,"p":"","sel":12,"active":"SPAN"}
+RECORD events: ["scroll:sb-boardwrap","pointerdown:0.2.0.0.p","mousedown:0.2.0.0.p","blur:tm","mouseup:0.2.0.0.p","pointerdown:role q-ins","mousedown:role q-ins","mouseup:role q-ins","click:role q-ins"]
+RECORD toast: []
+RECORD live-a second go: {"arm":null,"p":"boosh","sel":14,"active":"BODY"}
+RECORD v9b desk errors: []
+TOTAL v9b 0 PASS 0 FAIL
+=== v9c-desk
+GRANTED 1 places, port 4601
+RECORD desk callsign typed: caret was in ff:0.2.0.cs; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD desk callsign typed, Enter: caret was in null; first press armed the seat: true
+RECORD desk callsign only visited: caret was in ff:0.2.0.cs; first press armed the seat: true
+RECORD desk take-off typed with its colon: caret was in ff:0.2.0.to; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD desk take-off typed bare: caret was in ff:0.2.0.to; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD desk take-off typed, Enter: caret was in ff:0.2.0.to; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD desk take-off only visited: caret was in ff:0.2.0.to; first press armed the seat: true
+RECORD desk landing typed: caret was in ff:0.2.0.ld; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD desk mission typed: caret was in ff:0.2.0.msn; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD desk remark typed: caret was in fr:0.2.0.0; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD v9c desk errors: []
+TOTAL v9c 0 PASS 0 FAIL
+=== v9clive-desk
+GRANTED 1 places, port 4600
+RECORD live-desk callsign typed: caret was in ff:0.2.0.cs; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD live-desk callsign typed, Enter: caret was in null; first press armed the seat: true
+RECORD live-desk callsign only visited: caret was in ff:0.2.0.cs; first press armed the seat: true
+RECORD live-desk take-off typed with its colon: caret was in ff:0.2.0.to; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD live-desk take-off typed bare: caret was in ff:0.2.0.to; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD live-desk take-off typed, Enter: caret was in ff:0.2.0.to; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD live-desk take-off only visited: caret was in ff:0.2.0.to; first press armed the seat: true
+RECORD live-desk landing typed: caret was in ff:0.2.0.ld; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD live-desk mission typed: caret was in ff:0.2.0.msn; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD live-desk remark typed: caret was in fr:0.2.0.0; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD v9c desk errors: []
+TOTAL v9c 0 PASS 0 FAIL
+=== v9c-cr
+GRANTED 1 places, port 4602
+RECORD cr callsign typed: caret was in ff:0.2.0.cs; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD cr callsign typed, Enter: caret was in null; first press armed the seat: true
+RECORD cr callsign only visited: caret was in ff:0.2.0.cs; first press armed the seat: true
+RECORD cr take-off typed with its colon broke: COVERED by DIV.rcols for #schedBoard [data-bfld="ff:0.2.0.to"]
+RECORD cr take-off typed bare broke: COVERED by DIV.rcols for #schedBoard [data-bfld="ff:0.2.0.to"]
+RECORD cr take-off typed, Enter broke: COVERED by DIV.rcols for #schedBoard [data-bfld="ff:0.2.0.to"]
+RECORD cr take-off only visited broke: COVERED by DIV.rcols for #schedBoard [data-bfld="ff:0.2.0.to"]
+RECORD cr landing typed broke: COVERED by DIV.rcols for #schedBoard [data-bfld="ff:0.2.0.ld"]
+RECORD cr mission typed broke: COVERED by SPAN.nm for #schedBoard [data-bfld="ff:0.2.0.msn"]
+RECORD cr remark typed broke: COVERED by SPAN.nm for #schedBoard [data-bfld="fr:0.2.0.0"]
+RECORD v9c cr errors: []
+TOTAL v9c 0 PASS 0 FAIL
+=== v9c-wk
+GRANTED 1 places, port 4600
+RECORD wk callsign typed: caret was in ff:0.2.0.cs; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD wk callsign typed, Enter: caret was in null; first press armed the seat: true
+RECORD wk callsign only visited: caret was in ff:0.2.0.cs; first press armed the seat: true
+RECORD wk take-off typed with its colon broke: COVERED by DIV.rcols for #schedBoard [data-bfld="ff:0.2.0.to"]
+RECORD wk take-off typed bare broke: COVERED by DIV.rcols for #schedBoard [data-bfld="ff:0.2.0.to"]
+RECORD wk take-off typed, Enter broke: COVERED by DIV.rcols for #schedBoard [data-bfld="ff:0.2.0.to"]
+RECORD wk take-off only visited broke: COVERED by DIV.rcols for #schedBoard [data-bfld="ff:0.2.0.to"]
+RECORD wk landing typed broke: COVERED by DIV.rcols for #schedBoard [data-bfld="ff:0.2.0.ld"]
+RECORD wk mission typed broke: COVERED by SPAN.nm for #schedBoard [data-bfld="ff:0.2.0.msn"]
+RECORD wk remark typed broke: COVERED by SPAN.nm for #schedBoard [data-bfld="fr:0.2.0.0"]
+RECORD v9c wk errors: []
+TOTAL v9c 0 PASS 0 FAIL
+=== v9clive-wk
+GRANTED 1 places, port 4601
+RECORD live-wk callsign typed: caret was in ff:0.2.0.cs; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD live-wk callsign typed, Enter: caret was in null; first press armed the seat: true
+RECORD live-wk callsign only visited: caret was in ff:0.2.0.cs; first press armed the seat: true
+RECORD wk take-off typed with its colon broke: COVERED by DIV.rcols for #schedBoard [data-bfld="ff:0.2.0.to"]
+RECORD wk take-off typed bare broke: COVERED by DIV.rcols for #schedBoard [data-bfld="ff:0.2.0.to"]
+RECORD wk take-off typed, Enter broke: COVERED by DIV.rcols for #schedBoard [data-bfld="ff:0.2.0.to"]
+RECORD wk take-off only visited broke: COVERED by DIV.rcols for #schedBoard [data-bfld="ff:0.2.0.to"]
+RECORD wk landing typed broke: COVERED by DIV.rcols for #schedBoard [data-bfld="ff:0.2.0.ld"]
+RECORD wk mission typed broke: COVERED by SPAN.nm for #schedBoard [data-bfld="ff:0.2.0.msn"]
+RECORD wk remark typed broke: COVERED by SPAN.nm for #schedBoard [data-bfld="fr:0.2.0.0"]
+RECORD v9c wk errors: []
+TOTAL v9c 0 PASS 0 FAIL
+=== v9cphone
+GRANTED 1 places, port 4601
+RECORD cr take-off typed bare: caret was in ff:0.2.0.to; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD v9c cr errors: []
+TOTAL v9c 0 PASS 0 FAIL
+GRANTED 1 places, port 4601
+RECORD cr take-off typed, Enter: caret was in ff:0.2.0.to; first press armed the seat: true
+RECORD v9c cr errors: []
+TOTAL v9c 0 PASS 0 FAIL
+GRANTED 1 places, port 4602
+RECORD wk take-off typed bare: caret was in ff:0.2.0.to; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD v9c wk errors: []
+TOTAL v9c 0 PASS 0 FAIL
+GRANTED 1 places, port 4600
+RECORD wk take-off typed, Enter: caret was in ff:0.2.0.to; first press armed the seat: true
+RECORD v9c wk errors: []
+TOTAL v9c 0 PASS 0 FAIL
+GRANTED 1 places, port 4602
+RECORD wk landing typed: caret was in ff:0.2.0.ld; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD v9c wk errors: []
+TOTAL v9c 0 PASS 0 FAIL
+GRANTED 1 places, port 4600
+RECORD wk remark typed: caret was in fr:0.2.0.0; first press armed the seat: false
+RECORD    second press armed it: true
+RECORD v9c wk errors: []
+TOTAL v9c 0 PASS 0 FAIL
+=== v9e-desk
+GRANTED 1 places, port 4602
+RECORD desk caret in a changed callsign, then + Line: worked: lines
+RECORD desk caret in a changed callsign, then + In-time: worked: it
+RECORD desk caret in a changed callsign, then C (stores list): worked: menu
+RECORD desk caret in a changed callsign, then CX: worked: cx
+RECORD desk caret in a changed callsign, then + Wave: worked: menu
+RECORD desk caret in a changed callsign, then empty front seat: NOTHING HAPPENED
+RECORD desk empty duty seat broke: locator.waitFor: Timeout 8000ms exceeded.
+Call log:
+[2m  - waiting for locator('#schedBoard [data-slot^="a:0."].empty, #schedBoard [data-sl
+RECORD v9e desk errors: []
+TOTAL v9e 0 PASS 0 FAIL
+=== v9elive-desk
+GRANTED 1 places, port 4600
+RECORD live-desk caret in a changed callsign, then + Line: worked: lines
+RECORD live-desk caret in a changed callsign, then + In-time: worked: it
+RECORD live-desk caret in a changed callsign, then C (stores list): worked: menu
+RECORD live-desk caret in a changed callsign, then CX: worked: cx
+RECORD live-desk caret in a changed callsign, then + Wave: worked: menu
+RECORD live-desk caret in a changed callsign, then empty front seat: NOTHING HAPPENED
+RECORD desk empty duty seat broke: locator.waitFor: Timeout 8000ms exceeded.
+Call log:
+[2m  - waiting for locator('#schedBoard [data-slot^="a:0."].empty, #schedBoard [data-sl
+RECORD v9e desk errors: []
+TOTAL v9e 0 PASS 0 FAIL
+=== v9e-wk
+GRANTED 1 places, port 4601
+RECORD wk caret in a changed callsign, then + Line: worked: lines
+RECORD wk caret in a changed callsign, then + In-time: worked: it
+RECORD wk caret in a changed callsign, then C (stores list): worked: menu
+RECORD wk caret in a changed callsign, then CX: worked: cx
+RECORD wk caret in a changed callsign, then + Wave: worked: menu
+RECORD wk caret in a changed callsign, then empty front seat: NOTHING HAPPENED
+RECORD wk empty duty seat broke: locator.waitFor: Timeout 8000ms exceeded.
+Call log:
+[2m  - waiting for locator('#schedBoard [data-slot^="a:0."].empty, #schedBoard [data-sl
+RECORD v9e wk errors: []
+TOTAL v9e 0 PASS 0 FAIL
+=== v9f-desk
+GRANTED 1 places, port 4601
+RECORD desk board: caret in a (only visited) In-time line, then a name: worked [null,21]
+RECORD desk board: caret in a changed In-time line, then a name: NOTHING HAPPENED
+RECORD desk board: caret in a changed remark, then a name: NOTHING HAPPENED
+RECORD desk week: caret in a (only visited) In-time line, then a name: worked [null,21]
+RECORD desk week: caret in a changed In-time line, then a name: NOTHING HAPPENED
+RECORD desk week: caret in a changed remark, then a name: NOTHING HAPPENED
+RECORD v9f desk errors: []
+TOTAL v9f 0 PASS 0 FAIL
+=== v9flive-desk
+GRANTED 1 places, port 4602
+RECORD live-desk board: caret in a (only visited) In-time line, then a name: worked [null,21]
+RECORD live-desk board: caret in a changed In-time line, then a name: NOTHING HAPPENED
+RECORD live-desk board: caret in a changed remark, then a name: NOTHING HAPPENED
+RECORD live-desk week: caret in a (only visited) In-time line, then a name: worked [null,21]
+RECORD live-desk week: caret in a changed In-time line, then a name: NOTHING HAPPENED
+RECORD live-desk week: caret in a changed remark, then a name: NOTHING HAPPENED
+RECORD v9f desk errors: []
+TOTAL v9f 0 PASS 0 FAIL
+=== v9f-wk
+GRANTED 1 places, port 4600
+RECORD wk board: caret in a (only visited) In-time line, then a name: worked [null,21]
+RECORD wk board: caret in a changed In-time line, then a name: NOTHING HAPPENED
+RECORD wk board: caret in a changed remark, then a name: NOTHING HAPPENED
+RECORD wk week: caret in a (only visited) In-time line, then a name: worked [null,21]
+RECORD wk week: caret in a changed In-time line, then a name: NOTHING HAPPENED
+RECORD wk week: caret in a changed remark, then a name: NOTHING HAPPENED
+RECORD v9f wk errors: []
+TOTAL v9f 0 PASS 0 FAIL
+=== v9g
+GRANTED 1 places, port 4601
+RECORD store: 2 TKS
+RECORD All changes: Flying · VL BFM Saber · 23/12 13:44 #1 storesTPOD, 2 TKS → TPOD ▾ The day · 9 13:44 Signed · APPROVED BY · Cinch Saber · 23/12 13:44 Signed · PLANNED BY · Bolt Saber · 23/12 13:44 Signed · SKED CK · Basher Saber · 23/12 13:44 Signed · CUR CK · Ace Saber · 23/1
+RECORD To go out: Waiting to go out as AL1 · 1 change VL · #1 stores Saber 23/12 13:44 tk2, tpod → tpod Tap a change to go to it.
+RECORD v9g desk errors: []
+TOTAL v9g 0 PASS 0 FAIL
+=== v9glive
+GRANTED 1 places, port 4600
+RECORD store: 2 TKS
+RECORD live-All changes: Flying · VL BFM Saber · 23/12 13:44 #1 storesTPOD, 2 TKS → TPOD ▾ The day · 9 13:44 Signed · APPROVED BY · Cinch Saber · 23/12 13:44 Signed · PLANNED BY · Bolt Saber · 23/12 13:44 Signed · SKED CK · Basher Saber · 23/12 13:44 Signed · CUR CK · Ace Saber · 23/1
+RECORD live-To go out: Waiting to go out as AL1 · 1 change VL · #1 stores Saber 23/12 13:44 tk2, tpod → tpod Tap a change to go to it.
+RECORD v9g desk errors: []
+TOTAL v9g 0 PASS 0 FAIL
