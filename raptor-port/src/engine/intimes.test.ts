@@ -297,7 +297,7 @@ describe('the colon the box adds never makes another time', () => {
     const told = (...intimes: string[]) => reportingIssuesForWave({ ...w, intimes }).map((i: any) => i.msg)
     const NOTE = (n: number) => [`RU: reporting line ${n} has no recognised clock. Check the time.`]
     it.each(['WAVE 1:09:0', 'WAVE 1:24:00', 'WAVE 1:09:00VL', 'W1:09:0', 'W1:24:00', 'W1:09:00VL', 'W 1:09:0', 'wave1:9:0', 'WAVE 1:09:000', 'W1:09:000', 'WAVE 1:09:60',
-      'WAVE 1:09: WX', 'WAVE 1:24:09:00', 'WAVE 1:09:0:0900', 'RU IN TIME WAVE 1:24:00H'])('%s: no time, saved as typed, the red note, and a line of its own', line => {
+      'WAVE 1:09: WX', 'WAVE 1:24:09:00', 'WAVE 1:24:00:0900', 'WAVE 1:09:0:0900', 'RU IN TIME WAVE 1:24:00H'])('%s: no time, saved as typed, the red note, and a line of its own', line => {
       expect([intimeTime(line), lineClocks(line).filter(c => c.min != null), intimeFold(line), waveInTime({ formations: [], intimes: [line] })]).toEqual([null, [], line, null])
       expect(told(line)).toEqual(NOTE(1)); expect(told('RU IN TIME 09:00', line)).toEqual(NOTE(2))
       expect(reportingLinesTyped(['RU IN TIME 0900', line], w)).toEqual(['RU IN TIME 0900', line])
