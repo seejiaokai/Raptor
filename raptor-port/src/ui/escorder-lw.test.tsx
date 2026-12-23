@@ -10,6 +10,7 @@ import { withThird, PID } from '../test-support/msq-world'
 import { $, tid, app, doing, escape, goLeaveWar, guardTeardown, press, settle, typeIn } from '../test-support/msq-guard-testkit'
 import { DAYSWIN, OILLIST, setDaysWin, setOilList } from './pops'
 import { openDayPanel } from '../leavewar/ui/daypanelopen'
+import { standsAt } from './layers'
 import * as W from '../leavewar/state/store'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -105,6 +106,37 @@ describe('a box he can type in, on the page behind', () => {
     await focus(figure())
     await escape()
     expect([!!DAYSWIN, !!tid('person-window')]).toEqual([false, true])
+  })
+})
+
+/* A WINDOW THAT LEAVES THE GRID WORKING COMES FORWARD WHEN IT IS PRESSED (his D641, D2112; walk W2's E-05, 23 Dec 26): older than the Calendar,
+   it stayed behind it however often it was pressed, and the Calendar closed first */
+describe('an older Leave War window, pressed, is in front of the Calendar and closes first', () => {
+  const inFront = async (win: string, on: string) => {
+    const z = (t: string) => standsAt(tid(t)!)!
+    await calendar()
+    expect(z('win-days'), 'the premise: the Calendar, the newer, is over it').toBeGreaterThan(z(win))
+    await press($(`[data-testid="${win}"] ${on}`), 'a word in it')
+    expect(z(win)).toBeGreaterThan(z('win-days'))
+    await escape()
+    expect([!!tid(win), !!DAYSWIN]).toEqual([false, true])
+  }
+  it('Selected days', async () => { await app('hunter'); await goLeaveWar(); await drag(); await inFront('select-sheet', '.bidsheet-hd') })
+  it('a man\'s window', async () => {
+    await app('hunter'); await goLeaveWar(); await press(tid('lw-tab-balances'), 'Balances'); await press($('[data-testid^="bal-name-"]'), 'a name')
+    await inFront('person-window', '.bidsheet-hd')
+  })
+  it('Grades', async () => {
+    await app('hunter'); await goLeaveWar(); await press(tid('lw-tab-balances'), 'Balances')
+    await press([...document.querySelectorAll('#page-leavewar button')].find(b => b.textContent?.startsWith('Grades')) ?? null, 'Grades…')
+    await inFront(document.querySelector('.bidsheet.nonmodal')!.getAttribute('data-testid')!, '.bidsheet-hd')
+  })
+  it('a day of the grid asked for again: that day\'s window', async () => {
+    await app('hunter'); await goLeaveWar(); await doing(() => { openDayPanel(day) }); await calendar()
+    await doing(() => { openDayPanel(day) }); await escape()
+    expect([!!tid('win-lwday'), !!DAYSWIN]).toEqual([false, true])
+    await doing(() => { openDayPanel(day) }); await calendar(); await doing(() => { openDayPanel('2026-07-22') }); await escape()
+    expect([!!tid('win-lwday'), !!DAYSWIN]).toEqual([false, true])
   })
 })
 

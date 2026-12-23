@@ -22,7 +22,7 @@ import { holdReadOnly } from '../../ui/heldro'
 import { followVisible } from '../../ui/vvfollow'
 import { holdPageScroll } from '../../ui/floatwin'
 import { screenBox } from '../../ui/kbscroll'
-import { inNewer, nextTurn, tabHeldOver } from '../../ui/sheetfocus'
+import { escToTop, inNewer, nextTurn, tabHeldOver } from '../../ui/sheetfocus'
 import { lwEscCloses } from './lwescape'
 import { usePhone } from './phone'
 import { askSheet, blurIn, closeForDay, gridDay, pressAgain, sheetCountAsks, tappedControl } from './sheetask'
@@ -678,7 +678,11 @@ export function Sheet({
      THE LIST DRAWS IT TOO, whichever kind of window it is: over what it opened over, its veil with it. Until 22 Dec 26 only a window
      that blocks was lifted, by a class worked out here at each draw, and the four that leave the grid working (Selected days, Required,
      a man's window, Grades) opened BEHIND the Calendar while Escape closed them first (row 14; round 15's reads, row 6). */
-  useLayoutEffect(() => lwEscCloses(() => panelRef.current, () => leaveRef.current('esc', null), null, { at: turn, ...(modal ? { holds: 'itself' as const } : {}) }), [panelRef, turn, modal])
+  useLayoutEffect(() => lwEscCloses(() => panelRef.current, () => leaveRef.current('esc', null), null, { at: turn, ...(modal ? { holds: 'itself' as const } : { id: `lw-${turn}` }) }), [panelRef, turn, modal])
+  /* A WINDOW THAT LEAVES THE GRID WORKING COMES FORWARD WHEN IT IS PRESSED, as the app's movable windows do (ui/FloatWindow.tsx; his D641,
+     D2112): Selected days, Required, a man's window and Grades, opened before the Calendar, stayed behind it however often they were pressed.
+     One that blocks has nothing newer beside it but what opened over it, and keeps its place. */
+  const pressed = modal ? undefined : (e: React.PointerEvent) => { if (e.currentTarget.contains(e.target as Node)) escToTop(`lw-${turn}`) }
   /* TAB STAYS IN THE SHEET (the absence-record re-test, W5-F3, 26 Sep 26 — found by the orders walker). The scrim
      keeps a MOUSE off the war behind an open sheet; the keyboard was never held — Tab walked out to the Period picker,
      Stage advance and the rest, and a war switched there left this sheet open and live, its next bid landing in the war
@@ -726,7 +730,7 @@ export function Sheet({
           nor the touch screen's tap shield (both hang off the scrim's own node), so every press reaches the grid. */}
       {modal && <div ref={scrimRef} className="sheetscrim" data-testid="sheet-scrim" aria-hidden="true" onClick={onScrimClick} />}
       {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the app's own stacking order, with its own backdrop and focus rules; the Leave War's windows are layered and placed on purpose (a raised window over another, the non-blocking ones) */}
-      <div ref={panelRef} className={`bidsheet${narrow ? ' narrow' : ''}${full ? ' full' : ''}${asPage ? ' fullpage' : ''}${modal ? '' : ' nonmodal'}`} data-testid={testid} role="dialog" aria-label={label}>
+      <div ref={panelRef} className={`bidsheet${narrow ? ' narrow' : ''}${full ? ' full' : ''}${asPage ? ' fullpage' : ''}${modal ? '' : ' nonmodal'}`} data-testid={testid} role="dialog" aria-label={label} onPointerDownCapture={pressed}>
         <SheetX_CTX.Provider value={xPress}>{children}</SheetX_CTX.Provider>
       </div>
       {moveBand}

@@ -219,7 +219,13 @@ const watchers = new Set<() => void>()
 const moved = (): void => { drawOrder(escs); for (const w of [...watchers]) w() }
 /** told whenever the order changes: a thing opened, closed or brought forward */
 export const subscribeEscOrder = (fn: () => void): (() => void) => { watchers.add(fn); return () => { watchers.delete(fn) } }
-const inSight = (b: HTMLElement): boolean => b.isConnected && !b.closest('[hidden], .page:not(.on):not(.trk-askonly)')
+/* CAN IT BE SEEN NOW? The one answer, asked by this list, by what holds Tab, and by the tests' checker. A page that hides a part of itself by its
+   stylesheet says so here, once, for all that stands in that part (the Tracker: its Info panel behind its Flow chart on a narrow screen):
+   until 23 Dec 26 only whole pages were known, and a window behind the Flow chart took the Escape meant for the one he saw, its picks lost.
+   (Which of two is drawn higher is worked out without it, from the list alone: ui/layers.ts says why.) */
+const hidden: ((b: Element) => boolean)[] = []
+export const hidesPart = (is: (b: Element) => boolean): void => { hidden.push(is) }
+export const inSight = (b: Element): boolean => b.isConnected && !b.closest('[hidden], .page:not(.on):not(.trk-askonly)') && !hidden.some(is => is(b))
 const seen = (x: EscEntry): HTMLElement | null => { const b = x.box(); return b && inSight(b) && x.shown?.() !== false ? b : null }
 /** the newest in sight of those that pass `is` */
 function newest(is: (x: EscEntry, box: HTMLElement) => boolean = () => true): { entry: EscEntry; box: HTMLElement } | null {

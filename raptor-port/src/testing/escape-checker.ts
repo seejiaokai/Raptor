@@ -30,10 +30,9 @@ if (typeof window !== 'undefined') for (const kind of ['keydown', 'click']) wind
 beforeAll(async () => {
   if (typeof window === 'undefined' || typeof document === 'undefined') return
   /* after the test file's own mocks, as the entry checker's import */
-  const { _escBoxes, _escSeen, _escFront } = await import('../ui/sheetfocus')
+  const { _escBoxes, _escSeen, _escFront, inSight } = await import('../ui/sheetfocus')
   const { STANDS, frameOf, standsAt } = await import('../ui/layers')
   const all = STANDS.map(r => r[0]).join(',')
-  const inSight = (b: Element) => !b.closest('[hidden], .page:not(.on):not(.trk-askonly)')
   look = () => {
     const seen = _escSeen()
     /* joined is joined, in sight or not: some tests draw a page of the war by hand and never say it is the one showing */

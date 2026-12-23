@@ -581,11 +581,11 @@ const trkFramesIn = (src: string): string[] => [...src.matchAll(TRK_FRAME_RE)].m
 const TRK_FRAMES: Record<string, string[]> = {
   'tracker/components/useTrkWindow.js': ['no how the Tracker\'s windows join the app\'s Escape list — each window its own id'],
   'tracker/components/FlexSettings.jsx': ['trk flexWinOpen', 'trk flexWinOpen', 'trk flexWinOpen'],
-  'tracker/components/Header.jsx': ['no a menu of the bar — a list, a press outside closes it (§3.2 (g))'],
+  'tracker/components/Header.jsx': ['no a menu of the bar — a list, a press outside closes it (§3.2 (g))', 'no Find on a narrow screen — the search strip', 'no its matches — a list'],
   'tracker/components/Legend.jsx': ['no the Legend — a list, a press outside closes it (§3.2 (g))', 'no the Legend — a list, a press outside closes it (§3.2 (g))'],
   'tracker/components/Modals.jsx': ['trk dlg', 'trk dlg', 'trk dlg', 'trk editId', 'trk infoId', 'trk sylModalOpen', 'trk ordMode', 'trk copyOpen'],
   'tracker/components/Pop.jsx': ['trk pop', 'trk pop'],
-  'tracker/components/ShowAllPanel.jsx': ['trk showAllOpen', 'trk showAllOpen'],
+  'tracker/components/ShowAllPanel.jsx': ['trk showAllOpen', 'trk showAllOpen', 'trk showAllOpen'],
   'tracker/components/SidePanel.jsx': ['trk lullPick', 'trk lullCopy', 'trk failLog', 'trk downLog', 'trk downLog'],
 }
 const PANEL_FILE = 'tracker/components/SidePanel.jsx'

@@ -153,7 +153,7 @@ function EventChip({ id, className, style, title }) {
         cancel(); at.current = { x: e.clientX, y: e.clientY };
         timer.current = setTimeout(() => {
           timer.current = null; pressed.current = true;
-          core.showEventBubble(id, ref.current);
+          core.showEventBubble(id, ref.current, true);
           document.addEventListener('pointerdown', () => core.hideEventBubble(), { once: true, capture: true });
         }, 450);
       }}
@@ -171,14 +171,14 @@ function EventChip({ id, className, style, title }) {
 function FailChip({ s, id, i, date }) {
   const ref = useRef(null);
   const label = core.failLabel(id, i);
-  const show = () => core.showFailBubble(s, id, i, ref.current);
+  const show = kept => core.showFailBubble(s, id, i, ref.current, kept);
   return (
     <button type="button" ref={ref} className="chip failchip trbtn" data-ev={id} data-fi={i} data-date={date || ''} data-dragscroll=""
       title={`${label} — ${core.ordinal(i + 1)} failure on ${id}${date ? ' · ' + core.fmt(core.parseD(date)) : ' · date not recorded'}`}
-      onPointerEnter={e => { if (e.pointerType === 'mouse') show(); }}
+      onPointerEnter={e => { if (e.pointerType === 'mouse') show(false); }}
       onPointerLeave={e => { if (e.pointerType === 'mouse') core.hideEventBubble(); }}
-      onClick={() => {
-        show();
+      onClick={e => {
+        show(e.nativeEvent.pointerType !== 'mouse');
         document.addEventListener('pointerdown', () => core.hideEventBubble(), { once: true, capture: true });
       }}>{label}</button>
   );

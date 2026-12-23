@@ -17,6 +17,7 @@ import { OilConfirm } from './OilConfirm'
 import { useGuardOpen } from './guard'
 import { discardStanding } from './discard'
 import { useStands } from './sheetfocus'
+import { bringForward } from './winorder'
 import { useSquadronChanged } from './squadronchange'
 import { PEOPLE } from '../engine/people'
 import { hhmm } from '../engine/time'
@@ -723,7 +724,7 @@ export function InputsPage() {
         "Calendar…" (ui/InputsSettings.tsx); the Logic page's rows open the same window. */}
     {isAdmin() && (
       <button type="button" className="abtn inputs-gear" id="inGear" data-testid="in-gear" title="Inputs calendar settings — the late cut-off, who may file for other people, the Calendar"
-        aria-label="Inputs calendar settings" onClick={() => { openWinFor('inputs', inputsPageUnit()); setInpSet(true); notify() }}><GearIcon /></button>
+        aria-label="Inputs calendar settings" onClick={() => { openWinFor('inputs', inputsPageUnit()); setInpSet(true); notify(); bringForward('inputsset') }}><GearIcon /></button>
     )}
     </div>
   </>)

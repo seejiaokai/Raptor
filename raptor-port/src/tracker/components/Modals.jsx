@@ -310,7 +310,7 @@ function InfoModalInner({ id }) {
       {/* above #showAllPanel (81) so it can never open behind the Show All list */}
       {/* role="presentation": the shade, not a control — a tap on it closes the window, as Escape does; with two boxes
           changed it asks "Discard what you typed?" first (his D3413 140 A, D3613 121 A — G1-6b, core.js closeAsking) */}
-      <div className="overlay" id="infoOverlay" style={{ zIndex: 90, display: 'block' }} role="presentation" onClick={() => core.closeAsking('infoId', null, core.closeInfo)}></div>
+      <div className="overlay" id="infoOverlay" style={{ zIndex: 90, display: 'block' }} role="presentation" onClick={() => core.leaveForm('infoId')}></div>
       <div className="modal" id="infoModal" style={{ zIndex: 91, width: 'min(440px,94vw)', display: 'block' }}>
         <h2 id="infoTitle">{id} — details</h2>
         <div className="field"><label htmlFor="ifName">Name</label><input id="ifName" style={{ flex: 1 }} value={name} onChange={e => setName(e.target.value)} /></div>
@@ -606,8 +606,9 @@ function CopyModalInner() {
   useTrkFormCount('copyOpen', now, opened);
   return (
     <>
-      {/* role="presentation": the shade, not a control — a tap on it closes the window, as Escape does */}
-      <div className="overlay" id="copyOverlay" style={{ zIndex: 90, display: 'block' }} role="presentation" onClick={core.closeCopy}></div>
+      {/* role="presentation": the shade, not a control — a tap on it closes the window, as Escape does: with two boxes changed
+          both ask "Discard what you typed?" first (core.js leaveForm); Cancel never */}
+      <div className="overlay" id="copyOverlay" style={{ zIndex: 90, display: 'block' }} role="presentation" onClick={() => core.leaveForm('copyOpen')}></div>
       <div className="modal" id="copyModal" aria-label="Export" style={{ zIndex: 91, width: 'min(460px, 92vw)', display: 'block' }}>
         <div style={{ fontWeight: 600, marginBottom: 10 }}>Export</div>
         <div className="mini" style={{ marginBottom: 10 }}>

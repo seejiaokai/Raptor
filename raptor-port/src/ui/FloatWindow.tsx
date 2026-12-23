@@ -249,6 +249,18 @@ export function FloatWin({ id, title, sub, onClose, testid, className, rests, ta
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the life of this window
   }, [])
 
+  /* A WINDOW THAT COMES TO SHOW SOMETHING ELSE IS THE NEWEST AGAIN (his D2112, D641; the read of 23 Dec 26, F6): the page behind a window works, so
+     another date pressed on a calendar, another input in a list, changes what the window already up shows. He asked for it, so it comes
+     forward and the next Escape is its own; it stayed behind the window he had opened since, and that one closed. What a window shows is what
+     its title says. Read once the page has settled: the input window puts its first record back in the same go where a question must be
+     answered before it is replaced (InputWindow.tsx). The same date pressed again changes no title: its door brings it forward (winorder.ts) */
+  const shows = useRef({ was: title, now: title })
+  useLayoutEffect(() => {
+    const s = shows.current
+    s.now = title
+    if (!bystander && s.now !== s.was) queueMicrotask(() => { if (s.now !== s.was) { s.was = s.now; if (forward(id)) notify() } })
+  }, [title, id, bystander])
+
   /* A FINGER ON A WINDOW NEVER SCROLLS THE PAGE BEHIND IT (owner D686, 9 Oct 26 — found on his iPhone: with the
      new-input window up, a finger moved on it scrolled the page behind). A window does not block the page (D641), so
      the page behind is free to scroll — and where what is in the window FITS, or has reached its top or its foot, an

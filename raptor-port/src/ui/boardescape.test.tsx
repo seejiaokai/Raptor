@@ -143,7 +143,7 @@ describe('Escape in one of the board\'s own boxes', () => {
   /* walk W1's E-02 (23 Dec 26): saved, the box still took the next Escape for itself, and only let the keys go */
   it.each(['take-off', 'landing', 'brief', 'a duty\'s start'])('a time saved with Enter (%s), the keys still in its box: the next Escape is the board\'s, and the time stays saved', async which => {
     await openBoard(2)
-    const box = $(`#sbBoard input.tm[data-bfld$="${{ 'take-off': '.to', landing: '.land', brief: '.brief' }[which] ?? '.str'}"]`) as HTMLInputElement
+    const box = $(`#sbBoard input[data-bfld$="${{ 'take-off': '.to', landing: '.ld', brief: '.br' }[which] ?? '.str'}"]`) as HTMLInputElement
     expect(box, 'the box is on the board').toBeTruthy()
     const p = box.dataset.bfld!, was = txtGet(p)
     await act(async () => { box.focus() })

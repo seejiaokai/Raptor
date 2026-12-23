@@ -133,6 +133,18 @@ function HeaderSearch() {
      1050, tracker.css) the ✕ is as it was: the box emptied and the keyboard kept in it. Pressed from the keyboard, the
      keys go back to 🔍, the button that opened the strip (the design guide §2); a tap leaves them nowhere, as Escape does. */
   const strip = useStrip();
+  /* ESCAPE PUTS FIND AWAY (his D1935), the box empty or not, and it is the app's one list that says when (ui/sheetfocus.ts): the
+     strip stands in it while it is up, and so does the list of matches, the bar's own box's too. Until 23 Dec 26 only the box heard the key,
+     and with nothing typed the list gave the press to a window behind: that closed, and Find stayed (the read of that day, F4). The keys go
+     back to the button that opened the strip. */
+  const away = () => {
+    core.clearSearch(); setList(false); setOpen(false);
+    if (input.current) input.current.blur();
+    if (isStripNow()) document.getElementById('hSearchBtn')?.focus({ preventScroll: true });
+  };
+  const panel = useRef(null);
+  useStands(panel, open && strip, away);
+  useStands(ul, showList, away);
   const clearX = e => {
     core.clearSearch();
     if (!isStripNow()) { if (input.current) input.current.focus(); return; }
@@ -165,7 +177,7 @@ function HeaderSearch() {
     <span className="findwrap" ref={wrap}>
       <button className="sm" id="hSearchBtn" title="Find an event on the chart"
         onClick={() => { setOpen(o => !o); setTimeout(() => input.current && input.current.focus(), 0); }} aria-label="Find an event"><SrchGlyph /></button>
-      <span className={'findpanel' + (open ? ' on' : '')} id="hSearchPanel"
+      <span className={'findpanel' + (open ? ' on' : '')} id="hSearchPanel" ref={panel}
         style={at ? { top: at.top + 'px' } : undefined}>
         {/* one search box (owner D1127, 21 Oct 26): the app's line magnifier inside the box, as in every other search box */}
         <span className="findbox"><SrchGlyph />
@@ -178,9 +190,8 @@ function HeaderSearch() {
             if (e.key === 'Enter' && !isComposing(e)) { e.preventDefault(); core.runSearch(core.searchQ, true); }
             if (e.key === 'ArrowDown') { e.preventDefault(); setList(true); core.searchStep(1); }
             if (e.key === 'ArrowUp') { e.preventDefault(); setList(true); core.searchStep(-1); }
-            /* Not stopPropagation: Escape still has to reach the app's own
-               handler, it simply clears the box first. */
-            if (e.key === 'Escape') { core.clearSearch(); e.currentTarget.blur(); setOpen(false); }
+            /* words typed in the bar's own box, no list under them: the press is offered to the box */
+            if (e.key === 'Escape') away();
           }} /></span>
         <button className="sm" id="hSearchClear" title={strip ? 'Clear the search and close Find' : 'Clear the search'} aria-label={strip ? 'Clear the search and close Find' : 'Clear the search'}
           onClick={clearX}>✕</button>

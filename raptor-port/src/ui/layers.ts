@@ -24,6 +24,7 @@ export const STANDS: readonly (readonly [selector: string, layer: number])[] = [
   ['.airpop.docconf-pop', 472], ['.airpop.upconf-pop', 470], ['.airpop', 460], ['#insightModal', 471],
   /* the Tracker's own, all inside its page */
   ['#dlgModal', 101], ['#showAllPanel', 81], ['.tleglist', 70], ['.tflexwin', 70], ['.lullcal', 70], ['.menupanel.on', 50], ['.arrtools.on.open', 45],
+  ['.findlist.on', 53], ['.findpanel.on', 52], ['#detailBubble.kept', 66],
   ['#pop', 60], ['#page-tracker .pop', 60], ['#page-tracker .modal', 60],
   ['.modal', 470],
   /* the menus, the lists and the cards */

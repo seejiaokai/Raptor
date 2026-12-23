@@ -61,6 +61,7 @@ import { AskCard } from './AskCard'
 import { cardOf, cardWhen, cxSays, lateNoteOf } from './inputcard-model'
 import { cutParts, dayWord, lateWord } from './sanscal-model'
 import { FloatWin } from './FloatWindow'
+import { bringForward } from './winorder'
 import { WD } from './daysfmt'
 import { landOn, markLand, paintLand } from './lift'
 import { edgeAutoScroll, findScroller } from './edgescroll'
@@ -276,7 +277,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
   }
   const settlePick=useRef<(()=>void)|null>(null)
   useEffect(()=>()=>spendReveal(),[])
-  const pickDate=(iso:string)=>{ showDay(iso);setPopPuckEdit(null);setDelAsk(null) }
+  const pickDate=(iso:string)=>{ showDay(iso);setPopPuckEdit(null);setDelAsk(null);bringForward('inputsday') }
   const [popPuckEdit, setPopPuckEdit] = useState<string | null>(null)
   /* ESCAPE WHILE A NOTE IS TYPED LEAVES THE NOTE BOX ONLY (owner D731 (9), 10 Oct 26). The shell's rule is "Escape closes
      the window in front", and the note box is IN the day's window: Escape to give up on a note closed the whole day.

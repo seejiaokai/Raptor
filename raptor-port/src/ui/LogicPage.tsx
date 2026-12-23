@@ -14,6 +14,7 @@ import { setLgEdit, lgCanEdit, canEditSched, LGEDIT } from '../state/auth'
 import { useGuardCloses } from './guard'
 import { useSquadronChanged } from './squadronchange'
 import { pageUnit } from '../state/perms'
+import { bringForward } from './winorder'
 import { openWinFor } from '../state/cutoff'
 import { esc } from '../state/view'
 import { notify } from '../state/store'
@@ -380,7 +381,7 @@ export function LogicPage() {
         if (!canEditSched()) return
         /* stamped with the squadron in view as it opens (step A, R-O5) */
         if (b.dataset.lgopen === 'sans') { openWinFor('sans', null); setSansSet(true) } else { openWinFor('inputs', null); setInpSet(true) }
-        notify()
+        notify(); bringForward(b.dataset.lgopen === 'sans' ? 'sansset' : 'inputsset')
         return
       }
       /* one setting back to the squadron standard — the changed value shows changed, so no note says it (D850) */

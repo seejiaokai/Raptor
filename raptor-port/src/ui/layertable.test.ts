@@ -13,8 +13,8 @@ import { frameOf, PAGE_PARTS, STANDS } from './layers'
 const NOT_OPENED: Record<string, string> = {
   '.login': 'the sign-in page', '.inpcal': 'a page of its own', '.edit-board .eroster': 'the crew list, part of the week', 'body.ros-collapsed .edit-board .eroster': 'the same, folded',
   '.schedboard .sb-ros': 'the crew list, part of the board', '.ros-rail': 'the crew list\'s handle', '.week-nav': 'the week\'s arrows', '.hscroll': 'the week\'s sideways bar',
-  '.viewtabs': 'the Tracker\'s tabs', '.arrhintwrap': 'the Tracker\'s hint line', '#detailBubble': 'a note that follows the pointer',
-  '.findpanel': 'the Tracker\'s search box: its own box takes its Escape', '.findlist': 'the lines under it', '#page-admin #accTop>.od-topwrap': 'the bar of Admin → Users', '.schedboard:not(.sb-wide) .sb-top': 'the board\'s bar',
+  '.viewtabs': 'the Tracker\'s tabs', '.arrhintwrap': 'the Tracker\'s hint line',
+  '#page-admin #accTop>.od-topwrap': 'the bar of Admin → Users', '.schedboard:not(.sb-wide) .sb-top': 'the board\'s bar',
   '.mxfixed': 'the grid\'s own head', '.qfixed': 'the same on Quals', '.mn-foot': 'the grid\'s foot', '.mx-hbar': 'the grid\'s sideways bar', '.mv-banner': 'Move\'s own line: the move is in the list, in the page\'s flow',
   '.appr-note': 'a note', '.appr-slim': 'the Approvals bar, part of its page', '.histbub': 'a note that follows the pointer', '.secdef-snack': 'a note (the Events list\'s own, `sheet-part`, is in the table)',
   '.floatwin.timingwin': 'the Timing readout: no window of his work', '.timing-pill': 'the same, folded',
@@ -24,7 +24,7 @@ const NOT_OPENED: Record<string, string> = {
   '.dcal-layer.dcal-patch': 'takes the second click of a double-click where a calendar just stood; nothing is seen',
 }
 /** always on the page, and up only with this class: the table names it so */
-const UP: Record<string, string> = { '.menupanel': 'on', '.drawer': 'open' }
+const UP: Record<string, string> = { '.menupanel': 'on', '.drawer': 'open', '.findpanel': 'on', '.findlist': 'on', '#detailBubble': 'kept' }
 /** where a window has two numbers of its own, by its mark or its state: the table holds the higher */
 const LOWER: Record<string, number> = { '.floatwin': 410, '.availwin': 410, '.chgwin': 410 }
 

@@ -28,6 +28,7 @@
    brought back by Undo, opens its own day on its own month, ONCE; closing that day, opening another or leaving the
    calendar spends it, so a second visit does not open it again (Opus's read of the first build, step 0). */
 import { escCloses, useStands } from './sheetfocus'
+import { bringForward } from './winorder'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { INPUTS, isSansAvail } from '../engine/inputs'
 import { getTones, sansCommittedOn } from '../state/flyplan'
@@ -158,7 +159,7 @@ export function SansCal({ lead }: { lead?: ReactNode } = {}) {
   /* ---- the reveal: spent once its day has been shown and left --------------------------------------------------- */
   const shown = useRef<typeof INPREVEAL>(null)
   const spendReveal = () => { if (shown.current && INPREVEAL === shown.current) clearInpReveal(); shown.current = null }
-  const showDay = (iso: string | null) => { if (shown.current && iso !== shown.current.iso) spendReveal(); setDayIso(iso) }
+  const showDay = (iso: string | null) => { if (shown.current && iso !== shown.current.iso) spendReveal(); setDayIso(iso); if (iso) bringForward('sansday') }
   /* the SANS day only shows things, so a pick or the view switch closes it by itself (his D2597): its state is this
      calendar's own, so its closer — the day's own ✕ — is handed to the guard for as long as a day is open (ui/guard.ts) */
   useGuardCloses('sansday', !!dayIso, () => showDay(null))
@@ -309,7 +310,7 @@ export function SansCal({ lead }: { lead?: ReactNode } = {}) {
               read as the day-flying sun beside it. Admins only; everyone has the line below. */}
           {isAdmin() && (
             <button type="button" className="abtn sc-gear" data-testid="sc-gear" title="SANS calendar settings — day colours, the late cut-off, the Calendar"
-              aria-label="SANS calendar settings" onClick={() => { openWinFor('sans', sansCalUnit()); setSansSet(true); notify() }}><GearIcon /></button>
+              aria-label="SANS calendar settings" onClick={() => { openWinFor('sans', sansCalUnit()); setSansSet(true); notify(); bringForward('sansset') }}><GearIcon /></button>
           )}
         </div>
         <div className="sc-sub">

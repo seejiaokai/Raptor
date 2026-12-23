@@ -7,9 +7,12 @@ import '../ui/escape'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent } from '@testing-library/react'
 import { withThird } from '../test-support/msq-world'
-import { $, tid, app, avail, C, chartEdit, doing, escape, goInputsCal, goLeaveWar, goTracker, guardTeardown, openBoard, openTrkAsk, OPEN, press, settle, tap, topPick, trkDo, typeIn } from '../test-support/msq-guard-testkit'
+import { $, tid, app, avail, C, chartEdit, doing, escape, goInputsCal, goLeaveWar, goTracker, guardTeardown, openBoard, openTrkAsk, OPEN, press, settle, phoneWidth, tap, topPick, trkDo, TRK_OPENERS, typeIn } from '../test-support/msq-guard-testkit'
 import { keyPress } from '../test-support/msq-guard-drops-kit'
-import { DAYSWIN, setDaysWin } from './pops'
+import { DAYSWIN, INPEDIT, setDaysWin, setInpEdit } from './pops'
+import { INPUTS } from '../engine/inputs'
+import { PEOPLE } from '../engine/people'
+import { notify } from '../state/store'
 import { standsAt } from './layers'
 import { openChanges } from './changesopen'
 import { openDayPanel } from '../leavewar/ui/daypanelopen'
@@ -102,6 +105,113 @@ describe('the Tracker with the Calendar left open over it', () => {
       await escape()
       expect(!!DAYSWIN).toBe(false)
     })
+  })
+})
+
+/* WHAT OF THE TRACKER'S PAGE IS NOT ON SCREEN TAKES NO PRESS, AND WHAT HE OPENED THERE DOES (the read of 23 Dec 26, F3 to F5; his D2112, D1935): the
+   narrow layout shows its Flow chart or its Info panel, one behind the other */
+describe('the Tracker on a narrow screen, the Calendar left open over it', () => {
+  const media = window.matchMedia
+  afterEach(() => { window.matchMedia = media })
+  const start = async () => { phoneWidth(); await app(); await calendar(); await goTracker() }
+  const view2 = (v: string) => press($(`[data-view="${v}"]`), v)
+  it.each(['lullPick', 'lullCopy', 'downLog', 'failLog'])('%s, opened on Info and left behind the Flow chart: the Calendar; back on Info it answers again', async which => {
+    await start(); await view2('info'); await TRK_OPENERS[which]!()
+    const box = { lullPick: '#lullCal', lullCopy: '#lullCopy', downLog: '#downLog', failLog: '#failLog' }[which]!
+    expect(!!$(box), 'the premise').toBe(true)
+    await view2('flow'); await escape()
+    expect([!!$(box), !!DAYSWIN]).toEqual([true, false])
+    await view2('info'); await escape()
+    expect(!!$(box)).toBe(false)
+  })
+  it('Tab is not held by what is behind the other half', async () => {
+    await start(); await view2('info'); await TRK_OPENERS.lullPick!(); await view2('flow')
+    const flow = $('[data-view="flow"]')!
+    await act(async () => { flow.focus(); fireEvent.keyDown(flow, { key: 'Tab' }) })
+    expect(document.activeElement).toBe(flow)
+  })
+  const find = async () => {
+    await press($('#hSearchBtn'), 'the magnifier')
+    await vi.waitFor(() => expect(document.activeElement).toBe($('#hSearch')))
+    expect(!!$('#hSearchPanel.on'), 'the premise').toBe(true)
+  }
+  it('Find, nothing typed: Find alone, the keys back on its button; then the Calendar', async () => {
+    await start(); await find(); await escape()
+    expect([!!$('#hSearchPanel.on'), !!DAYSWIN, document.activeElement?.id]).toEqual([false, true, 'hSearchBtn'])
+    await escape()
+    expect(!!DAYSWIN).toBe(false)
+  })
+  it('Find with words and their matches: one press puts it all away, as it always did', async () => {
+    await start(); await find()
+    await act(async () => { fireEvent.input($('#hSearch')!, { target: { value: 'AVI' } }) }); await settle()
+    expect(!!$('#hSearchList.on'), 'the premise').toBe(true)
+    await escape()
+    expect([!!$('#hSearchPanel.on'), !!$('#hSearchList.on'), ($('#hSearch') as HTMLInputElement).value, !!DAYSWIN]).toEqual([false, false, '', true])
+  })
+  const details = () => $('#detailBubble')?.style.display === 'block'
+  it('an event\'s details opened with Enter: they go first, then the Calendar', async () => {
+    await start(); await press($('#detailsBtn'), 'Details mode')
+    await act(async () => { $('#board')!.focus(); fireEvent.keyDown($('#board')!, { key: 'Enter' }) })
+    expect(details(), 'the premise').toBe(true)
+    await escape()
+    expect([details(), !!DAYSWIN]).toEqual([false, true])
+    await escape()
+    expect(!!DAYSWIN).toBe(false)
+  })
+  it.each([['touch', true], ['mouse', false]] as const)('the same by a click of a %s on the event', async (kind, joins) => {
+    await start(); await press($('#detailsBtn'), 'Details mode')
+    const e = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })
+    Object.defineProperty(e, 'pointerType', { value: kind })
+    await act(async () => { $('#flowSvg .ball')!.dispatchEvent(e) })
+    expect(details(), 'the premise').toBe(true)
+    await escape()
+    /* (a mouse's follow the pointer: they go as it moves on, and are nothing Escape closes) */
+    expect([details(), !!DAYSWIN]).toEqual(joins ? [false, true] : [true, false])
+  })
+})
+it('the matches of the Tracker\'s own search box, shown again by a press in it: Escape puts them away, not the window behind', async () => {
+  await app(); await calendar(); await goTracker()
+  const box = $('#hSearch') as HTMLInputElement
+  await act(async () => { box.focus(); fireEvent.input(box, { target: { value: 'AVI' } }) }); await settle()
+  await act(async () => { box.blur(); box.focus() })
+  expect(!!$('#hSearchList.on'), 'the premise').toBe(true)
+  await escape()
+  expect([!!$('#hSearchList.on'), !!DAYSWIN]).toEqual([false, true])
+})
+
+/* A WINDOW THAT COMES TO SHOW SOMETHING ELSE IS THE NEWEST AGAIN (his D2112, D641; the read of 23 Dec 26, F6): the page behind it works, and what
+   is asked for there is shown in the window already up */
+describe('a window already up, asked to show something else with the Calendar opened over it', () => {
+  const front = async (testid: string) => {
+    expect(standsAt(tid(testid)!)!, 'drawn in front').toBeGreaterThan(standsAt(tid('win-days')!)!)
+    await escape()
+    expect([!!tid(testid), !!DAYSWIN]).toEqual([false, true])
+  }
+  it.each([['SANS', 'the 16th', '16'], ['SANS', 'the same date', '15'], ['Inputs', 'the 16th', '16'], ['Inputs', 'the same date', '15']])('the %s calendar\'s day, %s pressed: that day, then the Calendar', async (cal, _d, d) => {
+    await app(); await goInputsCal(cal === 'SANS' ? 'sans' : 'member')
+    const date = (n: string) => (cal === 'SANS' ? tid('sc-day-2026-07-' + n) : $(`[data-icday="2026-07-${n}"]`))
+    const win = cal === 'SANS' ? 'win-sansday' : 'win-inputsday'
+    await tap(date('15'), 'the 15th'); await calendar(); await tap(date(d), d)
+    expect(tid(win)!.querySelector('.win-ttl')!.textContent).toContain(d)
+    await front(win)
+  })
+  it.each([['inputsset', 'member', 'Inputs calendar settings'], ['sansset', 'sans', 'SANS calendar settings']])('the %s gear pressed again', async (id, mode, name) => {
+    await app(); await goInputsCal(mode as any)
+    const gear = () => press($(`button[aria-label="${name}"]`), 'the gear')
+    await gear(); await calendar(); await gear(); await front('win-' + id)
+  })
+  it('another input opened from the list: its window', async () => {
+    await app(); await OPEN.inputedit!.open(); await calendar()
+    const was = tid('win-inputedit')!.querySelector('.win-ttl')!.textContent
+    const other = INPUTS.find((r: any) => r.person && r.iid !== INPEDIT.iid && r.person !== INPEDIT.person && PEOPLE[r.person])
+    await doing(() => { setInpEdit(other); notify() })
+    expect(tid('win-inputedit')!.querySelector('.win-ttl')!.textContent, 'the premise: it shows the other').not.toBe(was)
+    await front('win-inputedit')
+  })
+  it('a window drawn again and showing the same keeps its place', async () => {
+    await app(); await goInputsCal('member'); await tap($('[data-icday="2026-07-15"]'), 'the 15th'); await calendar()
+    await doing(() => notify()); await escape()
+    expect([!!tid('win-inputsday'), !!DAYSWIN]).toEqual([true, false])
   })
 })
 

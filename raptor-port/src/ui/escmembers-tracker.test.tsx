@@ -4,11 +4,13 @@
 import '../ui/escape'
 import { afterEach } from 'vitest'
 import { withThird } from '../test-support/msq-world'
-import { TRK_OPENERS, goTracker, guardTeardown } from '../test-support/msq-guard-testkit'
+import { $, C, ev0, TRK_OPENERS, goTracker, guardTeardown, trkDo } from '../test-support/msq-guard-testkit'
 import { holdToThePromise, type Door } from '../test-support/escmembers'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 withThird()
 afterEach(guardTeardown)
 
 const things = Object.fromEntries(Object.entries(TRK_OPENERS).map(([k, open]): [string, Door] => [k, { open: async () => { await goTracker(); await open() } }]))
-holdToThePromise(things, { bubble: 'the event\'s details bubble: it follows the pointer, and goes with the next press' }, ['showAllOpen', 'pop'])
+/* the same details, opened by Enter or a tap: nothing takes them away as a pointer moves on */
+things['details he opened'] = { open: async () => { await goTracker(); await trkDo(() => C.showEventBubble(ev0(), $('#board'), true)) } }
+holdToThePromise(things, { bubble: 'the event\'s details, following the pointer: they go as it moves on' }, ['showAllOpen', 'pop'])
