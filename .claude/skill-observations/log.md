@@ -3757,3 +3757,29 @@ name the files, and make any other file a question, not an edit.
 **Issue:** A reader proved a browser switch in the test tool's default headless browser, and it went into an approved design. The visible window the person would use is a different, fuller program that knows the switch by another name and ignores the old one without a word. Every automated test passed; only a visible run with an escaping control showed packets leaving.
 **Suggested improvement:** Add to the gate: a proof about a program's own switches or settings runs in the very program the person will use, beside a control that must fail. Where that program can run unseen, make it the standing test's browser.
 **Principle:** An ignored option looks exactly like a working one. Prove a setting by its effect, in the program that will be used, never by its presence.
+
+### Observation 1607: A fix's own standing tests make a later reader call the fault fixed
+
+**Status:** OPEN
+**Date:** 2026-12-23
+**Session context:** chat 528, the database limits test's safety stop, four blind reads of a redesign
+**Skill:** requesting-code-review; bug-check order §4 (briefs for readers)
+**Type:** open-source
+**Phase/Area:** the reader's brief, the part that asks to mark each old fault "fixed" or "still broken"
+
+**Issue:** The change listed nine old faults with a test for each. Three of six readers marked two of them "fixed" and named the green standing tests as their reason. Two other readers, apart and within 25 minutes, showed both still there: each took the same event and moved it past the last place in the code that looks for it. The tests held the scenario of the read before, not the rule.
+**Suggested improvement:** In the brief, beside the list of old faults: "A standing test is not evidence that a fault is gone. For each, name the last place that looks for the event, make the event happen just after it, and say what the run does." Ask for that place by file and function in the table of marks.
+**Principle:** To ask whether a fault is fixed, move its event past the last check; a green test only shows the door it stands at.
+
+### Observation 1608: A file edited while a commit is adding it is stored cut short, without an error
+
+**Status:** OPEN
+**Date:** 2026-12-23
+**Session context:** chat 528, a background script that checks the documents for three minutes and then adds and commits them
+**Skill:** verification-before-completion; New skill candidate: background saves
+**Type:** open-source
+**Phase/Area:** committing from a background script while the session goes on
+
+**Issue:** A correction was written to two files in the second in which the script ran `git add`. The commit succeeded and was pushed, and both files lacked their last words (189 and 27 characters): the size was read before the edit and the text after it. Only an unexpected "modified" in the next status showed it.
+**Suggested improvement:** Never write a file that a running save is about to add; or have the script copy the named files first and commit the copies. After each such commit compare every committed file with the one on disk (`git show HEAD:<file> | cmp - <file>`) before pushing.
+**Principle:** A commit that succeeded is not proof of what it holds; compare the stored text with the text meant.
