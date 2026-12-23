@@ -723,3 +723,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** A check that a workflow file still does its job was first a list of forbidden keys, then a list of allowed keys. Blind readers got past each with one-line edits, because a list judges a line by its name and not by what it does. The third design held the file's meaningful text as a plain copy and refused any difference; it caught every edit the readers had written, with less code. The host had the simpler idea only after the second failure.
 **Suggested improvement:** When the thing guarded is a short text that changes seldom, ask first whether a held copy would do, before writing rules about its contents. Count how often the text changes to know what the copy costs.
 **Principle:** To notice any change to a small, stable text, compare it whole; rules about its parts only notice the changes someone thought of.
+
+### Observation 1632: A search that asks for the words around a match can run for ever on very long lines
+
+**Status:** OPEN
+**Date:** 24 Dec 26
+**Session context:** the How we work move (D4500, D4501), its last code reader
+**Skill:** New skill candidate: reader and helper briefs
+**Type:** open-source
+**Phase/Area:** searching a repo with very long lines
+
+**Issue:** a helper ran `git grep -o -E ".{0,160}(words).{0,120}"` to see each match with its surroundings. The leading `.{0,160}` makes the search try every start on every line, and some lines run to thousands of characters: 15 minutes at full load, over two hours of processor time, other chats' timed tests failing, until another chat noticed.
+**Suggested improvement:** every helper's brief says: search for plain words (`git grep -n -F -e "words" -- <files>`), cut long lines with `cut -c`, and give each search a time limit. A guard could refuse a pattern that opens with `.{0,N}` or `.*`.
+**Principle:** Find with a fixed string first, then cut the context from the few lines found; never ask the search itself for the context.
