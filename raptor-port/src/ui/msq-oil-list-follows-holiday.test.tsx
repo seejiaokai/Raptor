@@ -41,14 +41,17 @@ const bellLine = (from: string) => openNotice(noticesFor(PID.saber).find(n => no
 beforeEach(async () => { await app('saber'); await doing(() => { INPUTS.length = 0; NOTICES.splice(0); setOilList(null) }) })
 
 describe('a pick for a day taken away is gone for good', () => {
-  it('shortened and put back: the Yes stands for the day that stayed, and only that day is written', async () => {
+  /* (put back, the row asks about a day the Yes was not left for, so the Yes is out — 23 Dec 26, two walkers: it stood lit, and Save wrote the
+     Friday and left the Thursday unanswered with no word) */
+  it('shortened: the Yes stands for the day that stayed; put back: it is out, and neither day is written', async () => {
     await doing(() => { file('Two', 16, 17); ph(THU, FRI) })
     await press(tid('odl-yesall'))
     await doing(() => change(THU, { name: 'Trip', from: FRI, to: FRI }))
     expect(lit('Two'), 'pressed for the Friday too').toBe('true')
     await undo()
+    expect([lit('Two'), (tid('odl-save') as HTMLButtonElement).disabled]).toEqual(['false', true])
     await press(tid('odl-save'))
-    expect(live('Two').oil).toEqual({ [FRI]: 1 })
+    expect(live('Two').oil).toBeUndefined()
   })
   it('its only day taken away and put back: not lit again', async () => {
     await doing(() => { file('Mon', 20); file('Tue', 21); ph(MON, TUE) })
