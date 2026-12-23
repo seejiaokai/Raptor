@@ -40,3 +40,12 @@ The page: https://claude.ai/artifact/HW74qvhwv8jSosioatRah1 (round 1 of 2, made 
 > "Anyway I don't really understand what situation is this and what the amber warning means"
 
 - Explained again in the chat, from the start. The question is no longer put to him: the note stays as built unless he says otherwise.
+
+## 23 Dec 26, about 10:38, to chat 530: questions 5 and 6 of round 2
+
+His words: *"5 & 6 as recommended"*, to the page https://claude.ai/artifact/6rKLWBp7PyjyvXwrcUry3i (version 1797967342-9314), after the morning report named both with A recommended.
+
+- **5 A, "The button is dim and can't be pressed".** The case: Saber (142's only admin) has posted themself out from today, 15 Jul; the posting is saved but waits until 142 has another admin; later they drag the same days and open "Post out". The amber line above the button says why it waits. The catch he was told: it changes his earlier answer (D4278: lit while a due posting has not happened yet) for this one case. As built now. The other choice: B, lit, a press changing nothing.
+- **6 A, "A line under the Remarks box: 'Remarks won't go on the refused bid on 20 Jul.'"** The case: Ranger (member) drags Mon 20 Jul, a refused LL closed for bidding, and Tue 21 Jul, a waiting OL, and types "Family trip". With several it names each day: "Remarks won't go on the refused bids on 18 and 20 Jul." It is there from the moment the window opens, and it stays. The catch he was told: the window is one line taller even when no remark is typed. The page also said: the same happens with leave filed on the Inputs page, which keeps its old remark when dragged with a waiting bid, and "Your answer covers it too." The other choices: B a note after the window closes; C nothing said. Not built.
+
+Rule lines: to be written by Opus and checked by a fresh Opus at the round's end (questions 9 to 15 still open).
