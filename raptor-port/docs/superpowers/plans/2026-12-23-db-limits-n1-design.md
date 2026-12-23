@@ -4,9 +4,9 @@
 
 **The host's notes**
 1. What it says about the code was checked by the host (the first draft's claims, T2 to T4 of the first read). What it says about Microsoft's pages is the designer's and the readers', not opened again by the host.
-2. The marks are a proposal until he answers question 2. D4162 stands as it is: he is told before any build if saving or opening gets slower.
+2. **He answered on 23 Dec 26, "1A, 2A":** straight to the database, several at once, with the safety stop changed for it (D4520); the marks of section 1 as they stand (D4521). He was told about 17,000 rows in all: the real total, timed saves and bursts included, is counted before the build, and he is told first if it is clearly more. Growth is measured on a plain save, so the report also shows him the whole difference between a save today and a save with the record at full size. D4162 stands as it is: he is told before any build if saving or opening gets slower.
 3. The practice tables are made once: the table file must be checked against all 14 tries of round 1 first, and whether the kit can make an auto number is found out before the table step.
-4. Question 3: his earlier yes to changing the safety stop is spent (D4245, archived), and D4310 asks for a new one.
+4. Question 3: answered by D4520.
 5. Hours are guesses of running time only.
 
 ---

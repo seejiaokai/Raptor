@@ -46,5 +46,7 @@ Two small faults of the first look stay unfixed unless he asks (D4310), because 
 
 | | Recommended | His words |
 |---|---|---|
-| 1 | A | |
-| 2 | A | |
+| 1 | A | *"1A, 2A"* (23 Dec 26, about 23:55, to chat 565) |
+| 2 | A | the same message |
+
+The rules: D4520 (question 1), D4521 (question 2).
