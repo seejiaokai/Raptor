@@ -768,6 +768,19 @@ Mounted wiring/caret/commit/break regressions: `schedule-tab.test.tsx`; native b
 order/no-op/boundary/change checks: `e2e/schedule-tab.spec.ts`. Physical Safari keyboard
 behaviour is not proved by Chromium phone emulation.
 
+**A title typed over a wave's title on Edit Schedule turns the wave (D4459, 23 Dec 26; `ui/turnwave.ts`, the one body with
+the board's title list).** The `wl:` box asks `typedTitle` before `txtSet`: exactly SC, AVALON or BB, in capitals or not,
+makes it that standby wave and the box then reads it in capitals; a title holding the whole word WAVE, and none of SC, AVALON,
+BB, typed over a standby wave makes it a flying one, in his words; any other title (`SC 1`, nothing) is only its name. The
+words the box already showed never turn a wave. Crew, times, Traffic and In-time lines stay; the lines are hidden meanwhile
+(D4425, D4461). One mark (`wl:`), one history line by the names, one Undo. A night wave turned by a typed title keeps
+that (`wasNight`) and is a night wave again once typed back; the board's list sets night by the title picked, as before.
+**The caret:** nothing is redrawn as the box is left. Tab and Shift+Tab (`schedule-tab.ts`) redraw once the box is saved and
+go on from the title as the page then stands. By a click, a tap or a phone's keyboard, what is still drawn is refused: an
+In-time line of a standby wave takes no caret and its leaving writes nothing, and its ✕, "+ In-time" and Traffic do nothing.
+The window left with such a title half typed turns nothing until the box is left. Pins: `ui/titleturn.test.tsx`,
+`ui/titleturn-reload.test.ts`.
+
 Most strings commit through `[data-txt]` → `txtSet` (the funnel). FOUR
 fields live outside that grammar and each need their own focusout branch —
 all four were missed in the port at some point and silently discarded

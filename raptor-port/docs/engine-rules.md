@@ -250,7 +250,7 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   checks do — the typed clock on its own day (W5, 5 Oct 26).
 - **A standby wave (SC, AVALON, BB) reads none of its typed lines, for anything** (23 Dec 26, `[SC-OLD-INTIME-LINE]`; D2064),
   **and no page draws them (D4425):** they stay on the wave (`intimes`) and come back with a flying title; no sort moves them meanwhile.
-  A flying wave given such a title on the Scheduler Board keeps the lines typed above it, and with the row's R and B
+  A flying wave given such a title, picked on the Scheduler Board or typed on Edit Schedule (D4459, `ui/turnwave.ts`), keeps the lines typed above it, and with the row's R and B
   empty crew rest was measured to them. `resolveReporting` now takes a standalone wave's lines as none, whoever hands
   them in, and `waveInTime` no longer falls back on them where no formation is left: crew rest, the long day, Insights'
   hours, the "Busy before" note, the SANS window (`avail.ts sansStart`, `events.ts seatIntime`) and the bands of the day
@@ -4693,7 +4693,9 @@ outside the txt-key grammar: they assign to the model directly and call
 wave-title `<select>` (`[data-wsel]`) is the same shape and was the last
 one found (audit, 12 Aug 26): it books under the week's `wl:` key, valued
 by the TITLES the control shows, so a retitle from the board logs and marks
-the amendment exactly as the week's cell does. Every one of
+the amendment exactly as the week's cell does. The week's own title box does
+the same where the title typed turns the wave (D4459, `textedit.ts`), valued by
+the names before and after. Every one of
 them passed a key alone until 11 Aug 26, so changing a jet's stores or an
 airspace booking marked the cell as edited and then had nothing to say when
 History was asked what changed — while the cell still wore the `cursor:help`

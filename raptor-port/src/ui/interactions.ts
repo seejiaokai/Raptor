@@ -30,7 +30,7 @@ import { scrollToWarnFocus, queueHold, warnWeekId, bringIntoView, bringDayIntoVi
 import { STORE_CFG, addStore, delStore, renameStore, moveStore, storesSave, storesText } from '../engine'
 import { logAction } from '../engine/editlog'
 import { esc } from '../state/view'
-import { setDayPop, setAirKey, setDrawer, setInpEdit } from './pops'
+import { setDayPop, setAirKey, airWaves, setDrawer, setInpEdit } from './pops'
 import { menuEscape, menuKeys, menuFirst } from './sheetfocus'
 import { oilPutBackWatch, oilNeedSaid } from './oilputback'
 import { iuParts } from '../engine/keys'
@@ -1439,7 +1439,8 @@ export function routeClick(e: MouseEvent) {
        line and its ✕ off the page, so the click reaches nobody. */
     const wrap = itd.closest('.intimes')
     const ix = wrap ? [...wrap.querySelectorAll('[data-itdel]')].indexOf(itd) : +ixs
-    const w = DAYS[di] && DAYS[di].waves[gi]; if (!w || (w.intimes || [])[ix] == null) return
+    /* …nor on a wave the title just left has turned into SC, AVALON or BB: its lines are hidden, and kept (D4425) */
+    const w = DAYS[di] && DAYS[di].waves[gi]; if (!w || isStandalone(w) || (w.intimes || [])[ix] == null) return
     const was = w.intimes
     const gone = String(w.intimes[ix])
     w.intimes = w.intimes.filter((_: any, i: number) => i !== ix)
@@ -2135,7 +2136,13 @@ export function routeClick(e: MouseEvent) {
   /* the Traffic button on a wave → the airspace popup */
   const air = t.closest('[data-air]') as HTMLElement | null
   /* the version a frozen face drew the button in, if any — the window reads that version, read only ([TRAFFIC-FROZEN]) */
-  if (air) { setAirKey(air.dataset.air!, air.dataset.airver || null); notify(); return }
+  if (air) {
+    setAirKey(air.dataset.air!, air.dataset.airver || null)
+    /* a standby wave has no Traffic: the button is one drawn before the title just left turned the wave (D4459) */
+    const [di, gi] = air.dataset.air!.split('|')
+    if (isStandalone(airWaves(+di!)?.[+gi!])) setAirKey(null)
+    notify(); return
+  }
 
   /* THE DAY NAME on the EDIT week loads that day's crew into the aircrew panel
      (owner, 15 Aug 26). The panel used to follow only the left-most scrolled

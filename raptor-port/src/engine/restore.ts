@@ -69,7 +69,9 @@ export function dayKeys(d:any,di:any){
     /* standalone/noconf ride the composite (P2-REREVIEW-10), as the cancel fields
        do on ap:/dr:/etc — so a draft-switch/recovery/issue that differs only in
        these is SEEN by the mark system (rebase/reconcile), attributed to the wave
-       header, and no longer needs a canonicalContent-only wx: synthetic. */
+       header, and no longer needs a canonicalContent-only wx: synthetic.
+       `wasNight` (D4459: a night wave turned by a typed title, kept so it can turn back) stays OUT: no page shows it,
+       so by itself it is no change to what went out. Turned back, it is the night flag here that says so. */
     m.set(`wl:${di}.${gi}`,S(w.label)+'␟'+(w.night?1:0)+'␟'+S(w.kind)+'␟'+(w.standalone?1:0)+'␟'+(w.noconf?1:0));
     m.set(`it:${di}.${gi}`,J(w.intimes||[]));
     m.set(`tr:${di}.${gi}`,J(w.traffic||[]));

@@ -4,11 +4,12 @@
    the model value, and contenteditable drift is healed in place from the
    model rather than by a rebuild. */
 import { DAYS } from '../engine/data'
-import { txtGet, txtSet, TIME_TXT } from '../engine/slots'
+import { txtGet, txtSet, noteChange, TIME_TXT } from '../engine/slots'
 import { inpById, inpTimeText, remarksTyped } from '../engine/inputs'
 import { iuParts } from '../engine/keys'
 import { setInpField, rowInputOf } from './inputedit'
 import { reqRowText } from './reqrow'
+import { turnWave, typedTitle } from './turnwave'
 import { markEdit, markInTimes } from '../engine/publish'
 import { reconcileIssuedMarks } from '../engine/drafts'
 import { intimeFold } from '../engine/events'
@@ -20,6 +21,7 @@ import * as view from '../state/view'
 import { notify } from '../state/store'
 import { schedWrite, SCHED_TYPES } from '../state/sched-commit'
 import { canEditSched } from '../state/auth'
+import { isStandalone } from '../engine/waves'
 import { UNIT } from '../engine/unitview'
 import { HOOKS } from '../engine/hooks'
 import { SCHED_MOVE_WORDS } from '../state/typing-hold'
@@ -308,6 +310,23 @@ function boxLeft(e: FocusEvent) {
       }
       return
     }
+    /* A WAVE'S TITLE CAN TURN THE WAVE (owner D4459; ui/turnwave.ts), so it is asked before the funnel, which only renames.
+       The mark and the history line are the funnel's own, by the names before and after. The window left with such a title
+       half typed (SC, on the way to SC 1) turns nothing yet: it waits, as two In-time lines do (AWAY, above). */
+    if (p.startsWith('wl:')) {
+      const [di, gi] = p.slice(3).split('.'), w = DAYS[+di!]?.waves?.[+gi!]
+      const title = String(tx.textContent || '').replace(/\s+/g, ' ').trim(), does = w ? typedTitle(w, title) : 'name'
+      if (does === 'turn' && document.activeElement === tx) { AWAY = { el: tx, saved: false }; return }
+      if (does !== 'name') {
+        if (does === 'turn') {
+          const was = txtGet(p)
+          turnWave(w, title, true); noteChange(p, was, txtGet(p))
+          commitText(p, () => markEdit()); txtCommit()
+        }
+        if (document.activeElement !== tx) heal(tx, txtGet(p))
+        return
+      }
+    }
     /* the box left shows the time as saved ([BOARD-TAB-FOLD]'s week half, 20 Oct 26): "0610" typed and left by Tab is
        saved 06:10, but txtCommit's repaint waits while the caret is in another box, so the box kept reading "0610" until
        a press elsewhere — it is healed to the folded time now, as an unchanged clock is above; not while the caret is still in
@@ -376,6 +395,7 @@ function boxLeft(e: FocusEvent) {
     const w = DAYS[+di!].waves[+gi!]
     const lines = w.intimes || []
     if (lines[ix] == null) return              // deleted or undone from under the caret
+    if (isStandalone(w)) return                // turned by its title: its lines are hidden and kept (D4425), never written here
     /* the fold gives every typed time the colon (0900H → 09:00H) while leaving
        the rest of the prose as typed — intimeFold shares intimeTime's grammar,
        so it can only reformat a token the reader already understood */
@@ -564,6 +584,12 @@ export function routeFocusIn(e: FocusEvent) {
   const back = AWAY && el === AWAY.el ? AWAY : null
   AWAY = null
   if (back && !back.saved) return
+  /* an In-time line of a wave its title has just turned SC, AVALON or BB, still drawn until the caret is out of its block
+     (D4425, D4459): it refuses the caret, whatever brought it, or he would type into a line that is no longer shown */
+  if (el?.dataset.itline) {
+    const [di, gi] = el.dataset.itline.split('|')
+    if (isStandalone(DAYS[+di!]?.waves?.[+gi!])) { ENTERED = null; el.blur(); return }
+  }
   const same = !!back && ENTERED?.unit === UNIT
   /* the squadron whose schedule is in view as the box (or a sign-off list) takes the caret — enteredOnAnother, above */
   ENTERED = t ? { el: el ?? t, unit: UNIT, text: '' } : null
