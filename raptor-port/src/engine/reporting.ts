@@ -144,6 +144,11 @@ export function reportingLinesTyped(typed:string[],w:any):string[]{
   return out;
 }
 export function resolveReporting(w:any,f:any,to:number,parsed=parseReportingLines(w)){
+  /* A STANDBY WAVE'S LINES START NOBODY'S DAY (D2064; 23 Dec 26): a flying wave given the title SC, AVALON or BB keeps the
+     lines typed above it, and crew rest, the SANS window, the long day and the bands went on reading them. Its report is
+     its row's B or R (scReport), else START. Emptied here, not in the default above: buildDay and waveInTime hand in their
+     own. The lines are kept, for they count again under an ordinary title. */
+  if(w.standalone)parsed=[];
   const cs=String(f.cs??'').trim().toLowerCase();
   const scope=(activity:Activity)=>{
     const candidates=parsed.filter(p=>p.activities.includes(activity)&&(p.clock!=null||p.immediate));

@@ -68,8 +68,8 @@ the board (drag), Edit Schedule's week and View-only Sched (the order shown, no 
 D1026 moved the rally into a box on each formation (`[RALLY-PER-FORMATION]`, live 19 Oct 26, archived).
 
 **Reporting flow added2 Oct26 (D497–D507):** existing `w.intimes` strings →
-`engine/reporting.ts` first-valid clock + own-wave formation/activity scope →
-per-formation signed actual report → `events.ts` → workSpan/LONGDAY/Insights,
+`engine/reporting.ts` first-valid clock + own-wave formation/activity scope (none of a standby wave's lines, 23 Dec 26:
+its rows' B or R, else START) → per-formation signed actual report → `events.ts` → workSpan/LONGDAY/Insights,
 crew-rest and SANS. Ordinary busy remains step/dekit; ~~OIL remains nominal
 reportLead/debrief~~ *(changed 6 Oct 26 — D591, D592, `[OIL-WORK-START]`: OIL reads the same resolved report —
 `engine/oil.ts dayOilWork` → `resolveReporting` — and the nominal lead only where no line gives a clock; a published
