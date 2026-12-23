@@ -698,3 +698,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** The new test showed the fault by waiting out the old two-hour limit, so the run never came back and had to be stopped.
 **Suggested improvement:** When the fault under test is a wait with no end or a long one, run the failing-first pass with a limit on each test (and forced exit), so it fails with a reason in seconds.
 **Principle:** A test for "this never ends" needs its own end.
+
+### Observation 1611: tests that lean on the folder they stand in pass here and fail on the build machine
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** chat 551, the blind read of the PC door's fixes ([PC-DOOR]); numbered past every branch's log
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** watching a new test pass; before the first pull request
+
+**Issue:** New tests read this checkout's own branch, its copy of `main` and a scripts folder. All passed in every chat's folder. The build machine downloads one commit, on no branch, with no `main` and that folder left out, so several would have failed on the first pull request. Three readers found it; six chats of green runs had not.
+**Suggested improvement:** Give a test that needs a branch, a main or a folder a small checkout of its own. Before a job's first pull request, run its new test files once in a copy made the way the build machine makes it (one commit, detached, the same folders left out); borrowing the project's object store makes that copy in seconds.
+**Principle:** A test passes for the place it ran in; run it once in the place that will judge it.
