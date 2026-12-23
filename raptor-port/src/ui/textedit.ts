@@ -9,7 +9,7 @@ import { inpById, inpTimeText, remarksTyped } from '../engine/inputs'
 import { iuParts } from '../engine/keys'
 import { setInpField, rowInputOf } from './inputedit'
 import { reqRowText } from './reqrow'
-import { markEdit } from '../engine/publish'
+import { markEdit, markInTimes } from '../engine/publish'
 import { reconcileIssuedMarks } from '../engine/drafts'
 import { intimeFold } from '../engine/events'
 import { reportingLinesTyped } from '../engine/reporting'
@@ -382,7 +382,6 @@ function boxLeft(e: FocusEvent) {
     const away = document.activeElement === il, one = boxLines(il).length === 1
     AWAY = away ? { el: il, saved: one } : null
     if (away && !one) return
-    const itWas = lines.join(', ')
     /* the live lines keep true addresses until the deferred repaint lands, so another can be edited at once */
     const block = il.closest('.intimes')
     const readdress = () => block?.querySelectorAll<HTMLElement>('[data-itline]').forEach((line, index) => {
@@ -400,7 +399,7 @@ function boxLeft(e: FocusEvent) {
          positions until the deferred repaint lands (interactions.ts resolves
          a ✕ by position, exactly for this window) */
       w.intimes = lines.filter((_: any, i: number) => i !== ix)
-      commitText(`it:${di}.${gi}`, () => markEdit(`it:${di}.${gi}`, itWas, w.intimes.join(', ')))
+      commitText(`it:${di}.${gi}`, () => markInTimes(di, gi, lines))
       const btn = il.nextElementSibling
       if (row) row.remove()   // the row goes with it, and the rows left are re-addressed with their lines
       else {
@@ -420,7 +419,7 @@ function boxLeft(e: FocusEvent) {
        sides is a real edit. */
     if (typed.length > 1 || (nv !== lines[ix] && nv !== intimeFold(lines[ix]))) {
       w.intimes = lines.flatMap((v: any, i: number) => i === ix ? typed : [v])
-      commitText(`it:${di}.${gi}`, () => markEdit(`it:${di}.${gi}`, itWas, w.intimes.join(', ')))
+      commitText(`it:${di}.${gi}`, () => markInTimes(di, gi, lines))
       txtCommit()
     }
     const want = intimeLineHTML(nv); if (!away && !sameInner(il, want)) il.innerHTML = want

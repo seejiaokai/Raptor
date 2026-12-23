@@ -813,7 +813,10 @@ published day a new order is a change waiting and the sign-offs fall; dragged ba
 draws no grip and shows the board's order; View-only Sched shows it read only. Auto sort (the wave's own ⇅) and Sort all order
 the lines by `engine/reporting.ts reportingSortKeys` — earliest first, an evening-before clock (D503) before the same day's, a
 line with no clock last — Sort all writing ONE history line for the whole sort. "To go out" names the lines that differ
-(`ui/pendlist.ts reportingLineWords`; a pure reorder reads "order changed"). Four details the check of the batch fixed, each
+(`ui/pendlist.ts reportingLineWords`; a pure reorder reads "order changed"). **"All changes" writes a wave's lines with " / "
+between them (D4406, 23 Dec 26)**, before and after, whatever changed them, through the one writer `engine/publish.ts markInTimes`:
+with a comma, a line split at its comma read the same twice and got no line at all. Only where the lines hold " / " themselves
+and would hide the split does it use the comma. A line stored before keeps its words. Four details the check of the batch fixed, each
 pinned: the board's rows stretch to the block's full width at every size (his find — the old grid's `align-items:center` had
 centred them); a press on a grip, ⇅ or Sort all first leaves the text box the caret is in, so a line being typed is saved
 before the order changes (never lost or doubled); an emptied line removed by that leave moves the rows below it up, and the

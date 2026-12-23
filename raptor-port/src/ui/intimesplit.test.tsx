@@ -409,6 +409,32 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
     })
   })
 
+  /* his H1, 23 Dec 26: joined by ", ", the lines read the same before and after, so the history had no line at all */
+  describe('D4406 the history says a line was split, as "To go out" does', () => {
+    const newest = () => { const r = elogRows()[0]!; return [r.lbl, r.from, r.to] }
+    it.each([['a day not published', false], ['a published day', true]])('%s: its comma swapped for a new line', async (_n, published) => {
+      await put(WEEK, 0, 'VL IN TIME 09:00, RU IN TIME 10:00')
+      if (published) { await act(async () => { Object.assign(signOf(0), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); commitSetDayApproved(0, true); notify() }); await tick(); expect(dayApproved(0)).toBe(true) }
+      const n = elogRows().length
+      await put(WEEK, 0, 'VL IN TIME 09:00<br>RU IN TIME 10:00')
+      expect(lines()).toEqual([...TWO, 'WX 06:30'])
+      expect(elogRows().length - n, 'one line').toBe(1)
+      expect(newest()).toEqual(['WAVE 1 · In-time', 'VL IN TIME 09:00, RU IN TIME 10:00 / WX 06:30', 'VL IN TIME 09:00 / RU IN TIME 10:00 / WX 06:30'])
+    })
+    it('a line that holds " / " itself, split there: still a line of its own, in the words the history always used', async () => {
+      await put(WEEK, 0, 'VL IN TIME 09:00 / RU IN TIME 10:00'); const n = elogRows().length
+      await put(WEEK, 0, 'VL IN TIME 09:00<br>RU IN TIME 10:00')
+      expect(elogRows().length - n).toBe(1)
+      expect(newest().slice(1)).toEqual(['VL IN TIME 09:00 / RU IN TIME 10:00, WX 06:30', 'VL IN TIME 09:00, RU IN TIME 10:00, WX 06:30'])
+    })
+    it('every way a line comes or goes says it so: added, cleared, taken off by its ✕', async () => {
+      await press(`${WEEK} [data-itadd="0|0"]`)
+      expect(newest()[1]).toBe('06:00 IN TIME / WX 06:30'); expect(newest()[2]).toBe(lines().join(' / ')); expect(lines()).toHaveLength(3)
+      await put(WEEK, 2, ''); expect(newest()[2]).toBe('06:00 IN TIME / WX 06:30')
+      await press(`${WEEK} [data-itdel="0|0|1"]`); expect(newest().slice(1)).toEqual(['06:00 IN TIME / WX 06:30', '06:00 IN TIME'])
+    })
+  })
+
   /* his M1, 23 Dec 26: "M1 and m2 as recommended" */
   it.each([['Edit Schedule', WEEK, '#undoBtn'], ['the Scheduler Board', BOARD, '#sbUndo']])('D4404 %s: the box\'s own ✕ takes only the first of two typed lines; one Undo brings it back, a second takes the split back', async (_n, r, undo) => {
     if (r === BOARD) { await act(async () => { openScheduler(0); notify() }); await tick() }
