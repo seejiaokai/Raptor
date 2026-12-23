@@ -4,6 +4,8 @@
 
 **Beside both:** he can extend the test environment himself, once, from about 31 December. Without that, everything has to fit between 27 December and about 7 January.
 
+**His words, 24 Dec, early morning, after both questions were put to him:** *"The permission should be extended for a month right"*. Not yet an answer to either question. The agent's reading, told to him: question 1's permission should last as long as the extended test environment, to the end of 6 Feb 27 (the original end, about 7 Jan, and 30 days), not 7 Jan. The end below is changed to that; his yes to question 1 settles it. **When he says yes, the same date goes into** both designs and both build orders (each says "7 Jan 27"; the tables' own yes is still asked apart). The accounts' design also says the third account's mailbox licence ends about 7 Jan: wrong, it is 8 Feb 27.
+
 ## Question 1
 
 **May I change the test's safety stop so that it can check your three test accounts?** (The safety stop is the part of the test that blocks everything it has not been told to allow.)
@@ -32,7 +34,7 @@ Outside this window you also set up two-step sign-in for the third account and t
 
 *One thing to watch.* Signing in can itself add that account to the environment, or switch it back on. The safety stop cannot prevent this. So in each window, sign in only as the account it names.
 
-*It ends* when the last of these sign-ins is done, or at the end of 7 Jan 27, whichever comes first.
+*It ends* when the last of these sign-ins is done, or at the end of 6 Feb 27, whichever comes first (first put to him as 7 Jan 27).
 
 *Still not allowed:* any other server or question; any Power Apps page; making, changing or deleting anything at Microsoft through the test; your work account; the hosting trial's app; every later step, until you have seen its design and said yes.
 
