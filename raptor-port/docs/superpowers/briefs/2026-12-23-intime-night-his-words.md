@@ -23,3 +23,6 @@ His words: *"All as recommended"*, to the list in the chat of 10:25, each with i
 
 ## The last question of M3 (23 Dec 26, about 11:07, to chat 538)
 His words: *"yes 09:00"*, to: "One small question left over from M3: you type `WAVE 1:09:00`, with both colons. Today the app reads that as 01:09. Should it read 09:00 and save `WAVE 1: 09:00`? I recommend yes, but only after the word WAVE and a number. Until you answer, it stays as it is today."
+
+## How they write the wave's label (23 Dec 26, about 11:14, to chat 538, unasked, after the answer above)
+His words: *"Sometimes we also type W1:0900 or W1: 0900 or W1:09:00 etc"*
