@@ -775,3 +775,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** A guard refuses a command and hands back one to run instead. Nineteen handed-back commands were run for real and compared with the originals, all the same, and ten deliberate breaks were caught. Two blind readers then found that some handed-back commands got round the lock altogether: every trial had run with the lock free, so taking no lock, or the wrong one, looked the same as taking the right one. Two of the cases even listed the bypass as the expected result.
 **Suggested improvement:** For a guard, a lock or a queue, run every case twice: with the resource free, and with it held by someone else. In the second the case must wait or be refused. Add a case for each way a program can leave the guard's reach: its own lock setting, work sent to the background, a mode that switches the guard off.
 **Principle:** A test of a guard that never meets a conflict proves the ordinary path, not the guard.
+
+### Observation 1616: Check what a folder holds before calling it "the old version"
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** [PC-DOOR], the old guard against the new over really typed commands (chat 559)
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** before-and-after comparisons
+
+**Issue:** The "before" side was taken from a finished session's working folder, at the right version an hour earlier. The app had since given that folder to another session, at another version. The comparison ran without an error and reported some 150 commands newly refused, none of them real.
+**Suggested improvement:** In any before-and-after check, print the version each side stands at as the first line of its output, and take the "before" side from a copy frozen for the job, never from another session's folder.
+**Principle:** A comparison names the version of both its sides, or its differences mean nothing.
