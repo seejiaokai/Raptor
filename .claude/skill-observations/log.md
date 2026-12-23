@@ -122,6 +122,7 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** Two chats wrote their handoff blocks on the same morning and each named 468 as the next free chat number. One successor started at 11:44 and made the folder `D:/raptor-work/468`; the other was opened about 15 minutes later with "Chat 468" in its opening line and only found the clash when it went to make the same folder. One of the two opening lines told the new chat to check that no `D:/raptor-work/<n>` folder exists yet; the other did not.
 **Suggested improvement:** In the session-handoff skill's opening-line step: never hard-code the next chat number; write "the next free number (check the live chat titles and that no `D:/raptor-work/<n>` folder exists; make that folder at once to claim it)". In a new chat's first steps: claim the number by making the folder before any other work, and rename the chat if it is taken.
 **Principle:** A shared counter handed out by several writers needs a claim step at the moment of use (create the marker, then proceed), not a value copied into a note hours earlier.
+**Met again 23 Dec 26 (chat 569):** six chats opened within a minute of each other, three of them on 564 from their opening lines. A plain `mkdir` in a loop, which fails if the folder exists, gave each its own number at once; `mkdir -p` would not.
 
 ### Observation 1548: The text mover cannot lift a handoff block with its markers — its end marker repeats
 
@@ -723,3 +724,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** A check that a workflow file still does its job was first a list of forbidden keys, then a list of allowed keys. Blind readers got past each with one-line edits, because a list judges a line by its name and not by what it does. The third design held the file's meaningful text as a plain copy and refused any difference; it caught every edit the readers had written, with less code. The host had the simpler idea only after the second failure.
 **Suggested improvement:** When the thing guarded is a short text that changes seldom, ask first whether a held copy would do, before writing rules about its contents. Count how often the text changes to know what the copy costs.
 **Principle:** To notice any change to a small, stable text, compare it whole; rules about its parts only notice the changes someone thought of.
+
+### Observation 1619: "Archive the chat before you" cannot be done when it ran under the owner's other account
+
+**Status:** OPEN
+**Date:** 2026-12-23
+**Session context:** chat 569, taking over the look-back fixes from chat 518; numbered past 1618 on another open branch
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the opening line's step that has the new chat archive the old one
+
+**Issue:** The opening line told the new chat to check the old one was idle and archive it. The old chat had run under the owner's other account on the same PC, so it was in no list and the archive call answered "not found". Its idle state could be read only from its transcript file on disk, and it stays open until someone on that account archives it.
+**Suggested improvement:** When a handoff may cross accounts, the old chat says so in its block and archives itself as its last act, or tells the owner to; the new chat's step reads "archive it if this account can see it, else say in one line that it is left open".
+**Principle:** A step that hands a duty to a successor must be one the successor has the reach to do; otherwise the one leaving does it.

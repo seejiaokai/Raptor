@@ -30,6 +30,17 @@ this page and a ruling differ, the ruling wins.
 OIL goes first. The other two may run beside it only where the files do not overlap. If a wait drags on, tell him what
 could go ahead alone and what it would cost; do not start it unasked.
 
+**Files shared with live branches (chat 569, 23 Dec 26, 23:20; compare again on the day, Part A step 3):**
+- **`claude/msq-guard-496`, part A of its holder's fixes (chat 564):** `state/changelines.ts`, `engine/editlog.ts`,
+  `engine/lineinput.ts`, `undo/describe.ts`, `state/perms.ts`, `testing/history-rule.ts`, and probably
+  `leavewar/state/store.ts` and `leavewar/sync.ts`. Message it before a job here edits `perms.ts`, `store.ts` or
+  `sync.ts`.
+- **The change count (`claude/draft-count-handover-360`):** `engine/publish.ts` with OIL and the published record; with
+  the published record also `engine/canonical.ts`, `engine/restore.ts`, `engine/editlog.ts`, `engine/trafficmarks.ts`,
+  `ui/changesmodel.ts`, `ui/board.ts` and `ui/interactions.ts`.
+- **The In-time branches, with the published record alone:** `claude/intime-n1-n2` has `ui/interactions.ts`;
+  `claude/intime-title-560` has that, `engine/canonical.ts`, `engine/restore.ts` and `ui/board.ts`.
+
 ## Part A: what all three chats do
 
 1. **Number and place.** List the live chats. Take the next free number (`HANDOFF.md`, live titles, `D:/raptor-work/`)
@@ -87,23 +98,27 @@ could go ahead alone and what it would cost; do not start it unasked.
 
 **Parked, his to decide, not yours (D994):** R2-2 and R5-5.
 
-## Which faults are still there (chat 518, the night of 23 Dec 26)
-The 42 saved tests were run on GitHub, one run each, against `claude/msq-faults-486` at `5e7faedcf2` (run 51137862020) and
-`claude/msq-guard-496` at `bf73567bb2` (run 51137862988). Unit tests only: nothing was walked. Neither branch held the
-other's work then. They were joined on `claude/msq-guard-496` on 23 Dec, about 18:00 (d0b80cd753), so run them again
-there (Part A).
+## Which faults are still there (chat 569, 23 Dec 26, 23:17, on the joined branch)
+The 42 saved tests were run on GitHub on `claude/msq-guard-496` at `758755568b`, which holds `claude/msq-faults-486`'s
+work (run 51366419760): 35 fail, 7 pass. Unit tests only: nothing was walked. **The join lost no cure:** the seven that
+pass are the seven `claude/msq-faults-486` passed before it (R1-5 with its one change, below).
 
-| Job | On `claude/msq-faults-486` | On `claude/msq-guard-496` |
+| Job | Cured | Still there |
 |---|---|---|
-| OIL | **cured: R1-5, R1-6, R1-7** · still there: R1-1, R1-3, R1-4 | all six still there |
-| Published record | all ten still there | all ten still there |
-| Accounts and shared inputs | R7-2 to R7-5 still there; R7-1's old test fails, as it should: it is a build now | the same |
+| OIL | R1-5, R1-6, R1-7 | R1-1, R1-3, R1-4 |
+| Published record | none | all ten: R2-1, R2-3 to R2-11 |
+| Accounts and shared inputs | none | R7-2 to R7-5; R7-1's old test fails, as it should: it is a build now |
 
+- **Run them again on the day:** the branch was not yet checked, and its holder's part A (what "Changes" and the Undo's
+  line say) was still to be built. R2-3 and R2-10 read History, so run those two again after it in any case.
+- **Before the join** (chat 518, 23 Dec 26): the same result on `claude/msq-faults-486` at `5e7faedcf2` (run
+  51137862020); on `claude/msq-guard-496` at `bf73567bb2` all 42 failed (run 51137862988).
 - **R1-5's test needs one change to run on `claude/msq-faults-486`:** `oilGate(draft, null)` becomes
   `oilGate(draft, null, [person])`, for that function now asks who is on the input. Its checks are untouched, and it then
   passes (run 51138775059, with R1-6 and R1-7 again). An input may now run to 3,700 days, not 400.
-- **The batch's own faults, for its holder:** on `claude/msq-faults-486` R1-2, R3-1, R6-4 and R6-5 pass. R3-5 fails on
-  the shape of a list it reads before it reaches its fault, so it shows nothing until adapted. The rest still fail.
+- **The batch's own faults, for its holder (told, 23 Dec 26):** R1-2, R3-1, R6-4 and R6-5 pass. R3-4, R3-6 (= R4-6),
+  R5-4, R6-1, R6-2, R6-3, R6-6 and R6-7 still fail. R3-5 fails on the shape of a list it reads before it reaches its
+  fault, so it shows nothing until adapted.
 
 ## Part B1: OIL
 **Branch:** `claude/lookback-oil`. **Six faults, in this order:**
