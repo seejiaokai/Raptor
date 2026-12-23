@@ -84,6 +84,7 @@ function Body({ btn, close }) {
     <>
       {/* A tap outside closes it and does nothing else — the scrim takes it (the Legend's scrim), the ⚙ included */}
       <div className="tflexscrim" data-testid="trk-flex-scrim" role="presentation" onClick={leave} />
+      {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the app's one order of windows (ui/layers.ts), with its own backdrop and focus rules; this one hangs off its button over the Tracker's own scrim, layered on purpose */}
       <div className="tflexwin" id="trkFlexWin" data-testid="trk-flex" role="dialog" aria-modal="true" aria-label="Flex settings"
         ref={box} style={at ? { left: at.left + 'px', top: at.top + 'px' } : undefined}>
         <div className="tflex-hd">

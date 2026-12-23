@@ -92,6 +92,7 @@ export default function Legend() {
               never marks a ball under it (the Leave War Legend's scrim). It lies over the button too: a second
               press of the button lands here and closes it. */}
           <div className="tlegscrim" data-testid="trk-legend-scrim" role="presentation" onClick={close} />
+          {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the app's one order of windows (ui/layers.ts), with its own backdrop and focus rules; this one hangs off its button over the Tracker's own scrim, layered on purpose */}
           <div className="tleglist" id="trkLegend" data-testid="trk-legend" role="dialog" aria-label="What the chart is telling you"
             style={at ? { left: at.left + 'px', top: at.top + 'px' } : undefined}>
             <div className="tleg-hd">What the chart is telling you</div>

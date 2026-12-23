@@ -184,6 +184,7 @@ function logicBody(LGQ: string, LGF: LgFilter) {
   return { html, firedN }
 }
 
+// eslint-disable-next-line react-doctor/no-giant-component -- the page's bar, its Filter, its search and the settings being edited share one set of state and refs; split, its hooks and the order its effects run in would move
 export function LogicPage() {
   useVersion()
   const [LGQ, setLGQ] = useState('')

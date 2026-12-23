@@ -79,6 +79,7 @@ export function CreditForm({ counter, ids, who, today, initialAmount = '1', auto
   const full = reasonRequired(counter)
   const [amt, setAmt] = useState(initialAmount)
   const [sign, setSign] = useState<1 | -1>(1)
+  // eslint-disable-next-line react-doctor/no-derived-useState -- today is only the day the box opens at; from there it is his own answer, and midnight passing must not change it under him
   const [date, setDate] = useState(today)
   const [reason, setReason] = useState('')
   const [given, setGiven] = useState('')

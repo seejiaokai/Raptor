@@ -32,6 +32,7 @@ export function hang(box: HTMLElement, button: HTMLElement, where: Where = under
     if (!box.isConnected || !button.isConnected) { off(); return }
     const at = where(button.getBoundingClientRect(), box)
     const left = Math.round(at.left) + 'px', top = Math.round(at.top) + 'px'
+    // eslint-disable-next-line react-doctor/no-unthrottled-scroll-mutation -- the menu must stand by its button on every scroll, as the button moves; the browser sends a scroll event at most once a frame, and nothing is written while its place stands
     if (box.style.left !== left) box.style.left = left
     if (box.style.top !== top) box.style.top = top
   }
