@@ -36,7 +36,9 @@ day (D44), also `<date>|||<crowd>`. The one fact that moved, whether the day can
 update. Stored data only (D56).
 
 **Tests.** R1-1 moves to `engine/oilmembership.test.ts`'s neighbour, a new `engine/oilholidaycrowd.test.ts`, unweakened.
-Add: a crowd of nobody; a crowd that also changed; a day with a crowd and a named man (one line, not two); a Duty input
+Add: a crowd that also changed; the three days where nobody's OIL moves (the only placeholder stands for nobody, sits on a
+Personal input (D778) or on a row with no end time (D360)): each reads 1 pending and can be published, as a published day
+with nothing on it already does; an Off day declared on a weekend; a day with a crowd and a named man (one line, not two); a Duty input
 for ALL AVAIL on the day; the four sign-offs fall with the holiday and stand again when it is taken away; the same on a
 day last published as an EOD; a holiday brought in by the holidays file.
 
@@ -62,19 +64,22 @@ day last published as an EOD; a holiday brought in by the holidays file.
   says why on a tap ("Nothing changed for Bane. This row gives him no working hours to count OIL from.", D1783's words),
   and the board's and the week's green edge (`ui/html.ts oilSeatDeco`) is not drawn on it.
 - (b) `spanDefault`: `every` becomes `some`. A man is on where the credit would credit him.
+- A guard beside (a): `oilEligible` answers no for an empty address, so a row with no id can never lend it hours.
 
-**What he will see change, to tell him with a picture:** outside OIL Earn a cancelled row's puck loses the green edge it
-wrongly wears today when the man earns on another row of the same line. D1 asks for that. [OIL-INERT-WHY-CX-INFO] (a
-reason of its own for a cancelled row) stays his to take up: name it, do not build it.
+**What he will see change, shown to him in a picture before step 2 is built (D1625, D4390):** outside OIL Earn a cancelled
+row's puck loses the green edge it wrongly wears today when the man earns on another row of the same line (D1, D1046). The
+same picture says what stays: a standing-by SPARE keeps the edge while he earns on MAIN. The event D1 speaks of is the line,
+and a cancelled row is the one exception. [OIL-INERT-WHY-CX-INFO] (a reason of its own for a cancelled row) stays his to take up.
 
-**Kept as it is, on purpose:** the switch stays one a line, so a tap on MAIN or on a standing-by SPARE switches the man
-for the whole shift and both pucks show it. A switch for each row would change what is stored, for a case that already
-warns.
+**Kept as it is, on purpose:** one switch a line, so a tap on MAIN or on a standing-by SPARE switches the man for the whole
+shift and both pucks show it. **Considered and not taken:** an address for each row, so the edge and the switch are asked row
+by row. It is the more exact design and stores nothing, but it changes the walk every OIL credit reads, for a case that
+already warns. Take it up only if he finds the standing-by SPARE's edge wrong.
 
 **Tests.** R1-4 moves to `ui/oilmode.test.tsx`'s neighbour, a new `ui/oilseatrow.test.tsx`, unweakened. Add: the same on an ordinary
 flying line (two jets, one cancelled); the front and back seat; the green edge on the board, the week and an issued version;
 a man on SPARE alone still off with "tap to credit him"; a stored credit or refusal of his still read the same; the whole
-line cancelled.
+line cancelled; a standing-by row of a shift with the same START and END, which has no hours of its own.
 
 ## 3. R1-3: an award given to a deleted man on or after the day he was deleted
 
@@ -91,34 +96,52 @@ The date is his delete's, never his row's last day: a man posted out on 1 Jul an
 for 10 Jul. One body, `deletedOn(pid, iso)` beside the person record, which `state/plan.ts goneOn` and `ui/caldrag.ts` then
 read too. The Leave War store cannot see the app's people, so `leavewar/sync.ts` hands it the answer, as it does for "is
 this day another squadron's" (`setWarHomeProbe`).
-1. **The doors.** `setDayAward` and `grantTo` (a positive OIL entry alone) refuse. `grantOilDays`: question 1, below.
-2. **The save check** (`state/perms.ts`, step 7b, beside "only loses entries"): a new or changed award on such a day is
-   refused whoever sends it, `lw.ledger` and another squadron's stored `lwx.ledger` alike. A removal always passes.
+1. **The doors.** `setDayAward`, `grantTo` (a positive OIL entry alone) and `updateLedgerEntry` (judged on the day the award
+   would end on) refuse. `grantOilDays`: question 1, below. `updateLedgerEntry` cannot change an award's day today, but his
+   D3021 and D3028 (1 Dec 26, not built) give an award's own card a Move, and that build takes the present guard away. Note
+   this on the Move's backlog item.
+2. **The save check** (`state/perms.ts`): a check of its own, **not** a line in `warUnitViolation`. That function answers nothing
+   for the app's own writes, nothing where no squadron's war is known, and never reads `lwx.ledger`. The new one refuses a new
+   or changed award on such a day in `lw.ledger` and `lwx.ledger` alike, whoever sends it, reading the delete mark from the
+   people rows as saved and as the same command leaves them, never from memory. A removal always passes.
 3. **Undo and Redo** (`state/person-delete.ts deletedRestoreProblem`): a step that would put such an award back is refused
-   with the words already used there, "Ranger has been deleted — that change can't be undone".
-4. **Nothing else.** Corrections and the other pools stay as they are: the delete leaves them alone too.
+   with the words already used there, "Ranger has been deleted — that change can't be undone". The step is passed over whole and
+   for good, as for his other records: eight men's awards removed in one press, Ranger's among them, do not come back by Undo
+   once he is deleted. An admin gives the seven theirs again.
+4. **Nothing else.** Corrections and the other pools stay as they are: the delete leaves them alone too. A Delete posting that is
+   set but has not run stops nothing.
 
-`updateLedgerEntry` needs nothing: an award never changes its day (D260), and none is left from that day on.
+**The date, the agent's reading of D321:** a man posted out on 1 Jul and deleted on 15 Jul may still be given OIL for 10 Jul.
 
 **Hold `state/perms.ts`, `leavewar/state/store.ts` and `leavewar/sync.ts` until the joined branch's holder says so.** Its
 part A writes in them.
 
-**Question 1, his, before this part is built.** Real life: after a busy weekend an admin drags over eight men and three
-days and presses Grant OIL. One of the eight, Ranger, was deleted on the second day.
-- **A (recommended): everyone else gets the OIL, Ranger gets it for the first day only, and the window stays open and says
-  so.** It is how a dragged leave already treats a day it cannot take ("6 written. 2 skipped: …"), and what the saved test
-  expects.
-- **B: nothing is given to anyone until he drags again without Ranger's last two days.** It is how the grant already treats
-  a day that is another squadron's.
+**Question 1, his, before this part is built, with a picture of each choice.** Real life: after a busy weekend an admin drags
+over eight men and three days and presses Grant OIL. Ranger, one of the eight, was deleted on the second day.
+- **A (recommended): everyone else gets the OIL and Ranger gets it for the first day only.** The window closes and a short note
+  says who was left out, with Undo. It must close: awards add up (D82), so a window left open invites a second press that
+  gives the other seven their OIL twice.
+- **B: nobody gets anything.** The window stays open with the grey "Blocked:" note naming Ranger and the day (D4241, D4271). He
+  then drags again round Ranger's two days, which takes two or three drags.
 
-**New words, so drawn and shown to him first (D1625), Opus drafting and a different fresh Opus reviewing (D4345):** the
-line in the drag window for A; the one-day window's refusal ("Ranger was deleted on 15 Jul, so he can't be given OIL from
-that day" is a first draft). They stand where that window's OIL messages stand today.
+Why A: it does what he asked for everyone it can and hides nothing; B makes seven men wait on one who has left. It is also
+the shape he ruled for an Approve or Refuse that skips some (D4410).
+
+**What A needs in the code, or it gives OIL to nobody.** The drag window takes any sentence a grant hands back as "did
+nothing" and undoes the whole press (`SelectSheet.tsx giveOil`, `store.ts warPress`). So `grantOilDays` must answer with what it
+gave, what it left out and any refusal, apart; its two callers (`SelectSheet`, `BidPicker.grantOil`) read that. With nothing left
+to give, it is refused as in B.
+
+**New words, drawn and shown first (D1625), Opus drafting, a different fresh Opus reviewing (D4345):** the note, and the
+refusal when every day picked is barred. Start from what the app already says, "Ranger was deleted from 15 Jul"
+(`ui/caldrag.ts`). The one-day window and the OIL tracker need none: neither can reach such a day today, so their refusal is the
+store's alone.
 
 **Tests.** R1-3 moves to `state/person-delete.test.ts`'s neighbour, a new `leavewar/deletedaward.test.ts`, unweakened if he
-picks A; if B, its three "after the drag" lines are rewritten and D4303's plain words say so. Add: the one-day window; an award on the day before; a
+picks A; if B, its three "after the drag" lines are rewritten and D4303's plain words say so. Add: **the real Grant OIL press in the drag window**, and that a second press is not possible; a drag of his barred days alone; an award on the day before; a
 man posted out earlier than his delete; a Delete posting that has run; an award given before the delete, undone, then Redo
-after it; an Undo of an award's removal after it; the save check asked directly by a forged change; another squadron's
+after it; an Undo of an award's removal after it, eight men's in one step; an award whose day is changed onto a barred one; the save check
+asked directly by a forged change, with each squadron's own war on the page and with one war alone; a Delete posting set but not yet run; another squadron's
 man; a member refused as before; a correction still allowed.
 
 ## 4. Order of building
@@ -127,8 +150,8 @@ man; a member refused as before; a correction still allowed.
 |---|---|---|---|
 | 0 | Run the saved tests on the new base; read the three functions again | none | once the joined branch is checked and he says go |
 | 1 | R1-1 | `engine/oilev.ts` | with 0 |
-| 2 | R1-4 | `engine/oilev.ts`, `ui/oilmode.ts` | after 1, same file |
-| 3 | R1-3's words and picture, question 1 | none | any time |
+| 2 | R1-4 | `engine/oilev.ts`, `ui/oilmode.ts` | after 1, and once he has seen its picture |
+| 3 | The pictures: R1-4's green edge; question 1's two choices and words | none | any time |
 | 4 | R1-3 | `leavewar/state/store.ts`, `leavewar/sync.ts`, `state/perms.ts`, `state/person-delete.ts`, `state/plan.ts`, `ui/caldrag.ts`, `leavewar/ui/SelectSheet.tsx`, `leavewar/ui/BidPicker.tsx` | after his answer and part A |
 | 5 | The three cured faults' tests moved to their homes | tests | with 1 |
 
@@ -151,8 +174,18 @@ No file here is on the change count's branch but `engine/publish.ts`, which this
 ## 6. Seen on the way, not in this job
 - A holiday declared on a published day where the crowd also moved shows only who joined or left, not the holiday, on its
   pending line: one line for two causes. Low; a wording question.
+- An award given in the squadron a man was due to move to may survive his delete: `deletePersonOnWar` clears one squadron's war,
+  his home that day (a reader's suspicion, not proved; older than this job). Prove it on the day; if true, it is [C389-MSQ-FAULTS]' (R6-2).
 - An archived man (not deleted) can be given an award after he left. No ruling refuses it (D79 allows any day): leave it.
 
 ## 7. What stands behind this plan
-Read in the code at `758755568b`; the three tests fail there (run 51366419760). The proof and the readers' points are added
-below as they come.
+- **Read in the code** at `758755568b`, where the three saved tests fail (run 51366419760).
+- **Tried on a throwaway copy**, kept in no branch: the three saved tests pass, R1-3 as answer A, and so do 84 other files of
+  OIL, award, delete and Undo tests, 1,745 tests in all (runs 51382074772 and 51382073516). The trial had steps 1, 2 and R1-3's
+  doors and Undo. **It did not have** the save check, any window or any word, and nothing was pressed on a screen.
+- **Challenged once (D4340)** by two fresh, blind readers on high thinking: an Opus, and a Fable in Astra's seat, whose allowance
+  was out until 27 Dec 26 (D3464, nothing owed). Both found the causes right and the first two cures sound. Their points
+  are taken above: the window that would have undone every grant, the second press, the award's Move, the save check's place,
+  the standing-by SPARE, the words nobody could reach. The host confirmed the first and third in the code and the rulings.
+- **Not read again since those changes:** §3 as it now stands. One fresh reader reads it against his answer to question 1 before
+  building (D4171).
