@@ -73,3 +73,16 @@ Read on 2df5841c39 (the stand-ins on 7e1d5e7501, the same code). Both Astra sess
 **His two questions, the four seats:** A, the five moves by try: nothing reaches a server he has not approved, the 15 minutes always end it; the cost is that a looping page ends "run it again" and not "the agent looks"; two want a remedy for that. B, the page's own cancelled request: yes from all four, inside the step, for the tab's own page, with the line alive, because nothing can be sent from this window and not because the alarm hears everything.
 
 **The score** (D4122): the three false `DONE`s were found by the two Astras alone, in 23 minutes, neither finished; the other seats marked 2 and 6 "fixed" from the standing tests. Tokens as the tool counts them: Fable 522,000, security Opus 354,000, stand-in Opus 429,000, stand-in Fable 472,000; Astra's not known.
+
+## The trial of the method line, 23 Dec 26 (his question: "should we direct models to specifically find it to read?")
+
+The two stand-in seats again, fresh and blind, the same code (`2df5841c39`), models and page, and one paragraph more: list every event that can still turn a `DONE` into a stop, name the last place that looks for it, make it happen just after, say what is printed; a standing test that passes is no evidence. No fault was named.
+
+| Seat | Of the three false `DONE`s, without the line | With it |
+|---|---|---|
+| Opus (Astra 1's row) | none | one: the refused request reported finished after the last check. It saw an approval after the last reading and called it right |
+| Fable (Astra 2's row) | none in this seat (the Fable seat proper: half of one) | none |
+
+The bar was all three by both, so **Astra reads the finished version on 27 Dec, before he signs in.** The method was written by someone who knew the answer. It stays in the readers' page: it helped one of two.
+
+New from the Opus reader, each run by the host (3 fail, 3 controls pass), all smaller: the alarm heard while the window is still opening loses its name and its note; the stop's own closing that fails late goes unprinted; a refused request finished after the last check (false `DONE` 2). It also named the gap between the last look and the closing, by reading: the third design closes it. The Fable reader's one serious finding is fault 4 again. Tokens: Opus 372k, Fable 466k. Reports: `D:/raptor-work/528/reads2c/out/`.
