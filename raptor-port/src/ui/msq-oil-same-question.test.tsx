@@ -104,6 +104,15 @@ describe('the List’s question', () => {
     await save(); await reload()
     expect(row().oil).toEqual({ [SAT]: 0 })
   })
+  it('…and it is put again with nothing picked, so a second press of Save writes nothing either', async () => {
+    await world(() => { file([HEX], {}, { [SAT]: 0 }); edit({}, ['ammo'], { [SAT]: 0 }) })
+    await askList('[data-oilrev]')
+    await step(); await step(globalRedo)
+    await save()
+    expect([!!tid('oilconf'), picked(), (tid('oilconf-save') as HTMLButtonElement | null)?.disabled]).toEqual([true, 'false', true])
+    await save(); await reload()
+    expect(row().oil).toEqual({ [SAT]: 0 })
+  })
   it('the duty made another kind behind it: nothing is written under the old heading', async () => {
     await world(() => file())
     await askList()
