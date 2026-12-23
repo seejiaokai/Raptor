@@ -26,6 +26,8 @@ import { readFileSync, writeFileSync, rmSync, existsSync, mkdtempSync } from 'no
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { askHere } from '../pc-places.mjs'
+import { asTyped } from '../pc-door.mjs'
 import { checkList, parseOnly, verdictOf, passedNames, hitsOf, checkJsonOut, UNBROKEN_MINUTES } from '../ci/breaks-plan.mjs'
 
 // A WRITE THAT FAILS IS TRIED AGAIN. On Windows a file another program has just touched (a virus scanner, an editor's
@@ -63,6 +65,14 @@ try {
   if (jsonOut) checkJsonOut(jsonOut, list, listPath)
 } catch (e) { console.error(`REFUSED: ${e.message}`); process.exit(2) }
 const chosen = list.filter(m => numbers.includes(m.n))
+
+// Several test files at once need the whole PC, and GitHub's break job runs such a list ([PC-DOOR], D4430). Asked here,
+// before anything is broken: refused later, inside vitest, it read as "the guard tests fail unbroken".
+if (process.env.CI === undefined && new Set(chosen.flatMap(m => m.tests)).size > 1) {
+  const { asked } = askHere('break tests', { list: listPath.replaceAll('\\', '/').replace(/^.*\/raptor-port\//, ''), only: numbersArg,
+    command: asTyped(['node', 'scripts/handpass/breaks.mjs', ...process.argv.slice(2)]) })
+  if (!asked.run) { console.error(asked.text); process.exit(asked.code) }
+}
 
 /* ROOM FOR A LONG FAILURE (17 Oct 26, [OIL-CONFIRM-DAYGRID]): a test that renders the whole app prints the page with
    its failure — 3.2 MB for one broken line — and past the default 1 MB the run was killed and read as "did not

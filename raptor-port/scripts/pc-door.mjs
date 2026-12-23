@@ -16,16 +16,19 @@ const PORT = fileURLToPath(new URL('../', import.meta.url)).replace(/[\\/]$/, ''
 const slash = p => String(p).replaceAll('\\', '/')
 
 // ---- who may have the whole PC ---------------------------------------------------------------------------------------
-/* What GitHub can do with each kind: 'send' (the chosen-tests sender), 'run' (the pull request's own run), null (no way
+/* What GitHub can do with each kind: 'send' (the chosen-tests sender), 'run' (the pull request's own run), 'breaks' (its
+   break job, breaks.yml), null (no way
    yet). A kind that is not here has none. WHEN THE REPO GOES PRIVATE (his D3904) the full check returns to his PC: the
    'run' rows become null, here and nowhere else. */
 export const ROUTES = {
   'unit files': 'send',
   'unit suite': 'run', 'browser suite': 'run', 'the full gate set': 'run', 'Tracker smoke': 'run', 'speed check': 'run',
   'adapted probes': 'run', 'document self-test': 'run',
+  'break tests': 'breaks',
   'chosen browser files': null, 'one probe': null, 'node tests': null, other: null,
 }
-/* What only the chat can know, typed with --why. The door finds the other two itself: 'no-route' and 'copy'. */
+/* What only the chat can know, typed with --why. The door finds the others itself: 'no-route', 'copy', and 'cloud' (a cloud
+   machine has its PC to itself, and D4430 is about his). */
 export const REASONS = {
   private: 'needs files or a sign-in only this PC has',
   windows: 'tests how Windows itself behaves',
@@ -43,7 +46,7 @@ function sendFrom(cwd) {
   return existsSync(join(port, 'scripts/ci/tests-send.mjs')) && git('merge-base', 'HEAD', 'origin/main').status === 0 ? port : null
 }
 /* a test file as the sender takes it: src/…, whatever folder or slashes it was named with */
-export const sendName = f => slash(f).replace(/^.*?\/raptor-port\//, '').replace(/^(?:\.\/)?(?:raptor-port\/)?/, '')
+export const sendName = f => slash(f).replace(/^.*\/raptor-port\//, '').replace(/^(?:\.\/)?(?:raptor-port\/)?/, '')
 
 /** May this check have the whole PC? { run: true, why } or { run: false, code, text }.
  *  facts: files (unit test files), why (typed), cwd, branch, command (to run it here all the same), filtered (a test-name filter). */
@@ -58,6 +61,7 @@ export function door(kind, facts = {}) {
   if (route === 'send' && !files.length) return { run: false, code: 2, text: 'PC DOOR — NOT RUN (D4430): no unit test file matches that name.' }
   if (route === 'send' && !files.every(f => TEST_FILE.test(f))) route = null
   if (!route) return { run: true, why: 'no-route' }
+  if (process.env.CLAUDE_CODE_REMOTE) return { run: true, why: 'cloud' }
   const port = sendFrom(cwd)
   if (!port) return { run: true, why: 'copy' }
   return { run: false, code: 2, text: say.refused(kind, route, { ...facts, files, port }) }
@@ -66,7 +70,7 @@ export function door(kind, facts = {}) {
  *  read ('no-route') asks again: this is what closes pipes, loops, list files and scripts. */
 export function insideDoor(kind, facts, owner, ask = door) {
   const why = /^why: (.+)$/m.exec(owner ?? '')?.[1]
-  return why === 'no-route' ? ask(kind, facts) : { run: true, why }
+  return why === 'no-route' ? ask(kind, { ...facts, inside: true }) : { run: true, why }
 }
 
 /** One send is one machine, at most ten minutes (the sender's own limits): the files as one to three sends, or null. */
@@ -83,11 +87,14 @@ export function splitSends(files, times) {
 
 // ---- the words a chat reads --------------------------------------------------------------------------------------------
 const list = reasons => Object.entries(reasons).map(([k, v]) => `${k} (${v})`).join(', ')
+/** Words as a chat would type them, in either shell. */
+export const asTyped = words => words.map(w => /[\s"&|;<>()]/.test(w) && !/^np[mx] /.test(w) ? `"${w.replace(/"/g, '\\"')}"` : w).join(' ')
 const clock = ms => new Date(ms).toTimeString().slice(0, 5)
-/* The guard names the folder and the checkout of the command it read (go, launcher); a runner is already in its own. */
+/* The guard names the folder and the checkout of the command it read (go, launcher). A runner cannot tell which shell it
+   was started from, so it gives its folder to exec itself (dir). */
 export const say = {
-  exec: ({ branch = '<branch>', command = '<command>', why = '', go = '', launcher = slash(PORT) + '/scripts/gatelock.mjs' }) =>
-    `${go}node "${launcher}" exec "${branch} — <what>" ${why && `--why ${why} `}-- ${command}`,
+  exec: ({ branch = '<branch>', command = '<command>', why = '', go = '', dir = '', launcher = slash(PORT) + '/scripts/gatelock.mjs' }) =>
+    `${go}node "${launcher}" exec "${branch} — <what>" ${why && `--why ${why} `}${dir && `--in "${slash(dir)}" `}-- ${command}`,
   /* who has the PC: first line of its owner, when it began (ms, or null), its age in ms */
   holder: ({ who, since, ageMs }) => who + (since ? ', since ' + clock(since) : '') + `, ${Math.max(0, Math.round((since ? Date.now() - since : ageMs) / 60_000))} min`,
   smallJob: held => `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}). Run this again in the background, or ` +
@@ -104,12 +111,19 @@ export const say = {
         `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> --files "${group.join(' ')}"`)
       if (filtered) lines.push('A test-name filter is not sent: the whole files run.')
       lines.push('Cannot push from here? Run the files one at a time (each is a small job), or list them in your report for the host.')
+    } else if (route === 'breaks') {
+      lines.push('PC DOOR — NOT RUN HERE (D4430): GitHub\'s break job runs this list, on several machines at once.',
+        `Push the branch with the list on it, then: gh workflow run breaks.yml --ref ${facts.branch ?? '<branch>'} -f list=${facts.list}${facts.only ? ' -f only=' + facts.only : ''}`,
+        'Cannot push from here? Run the breaks whose tests are one file by their numbers (each is a small job), or name the list in your report for the host.')
     } else {
       lines.push(`PC DOOR — NOT RUN HERE (D4430): the pull request's own run does this (${kind}).`,
         'Push, never while its checks are running, and read its run; with no pull request into main, open one (a branch without one, or based on another branch, runs no checks).',
         'Cannot push from here? Name it in your report for the host.')
     }
-    lines.push(`Only if it must run on this PC, with a true reason (${list(REASONS)}):`, '  ' + say.exec({ ...facts, why: '<private|windows|timing>' }))
+    // Inside a hold a second exec changes nothing: the reason belongs to the command that was given the PC.
+    if (facts.inside) lines.push('This ran inside a command that was given the PC with no reason. Only if it must run on this PC, with a true reason ' +
+      `(${list(REASONS)}): start that command again with --why <private|windows|timing> before its "--".`)
+    else lines.push(`Only if it must run on this PC, with a true reason (${list(REASONS)}):`, '  ' + say.exec({ ...facts, why: '<private|windows|timing>' }))
     return lines.join('\n')
   },
   needsLock: facts => 'LOCK GUARD (D4430): a full check run needs the PC to itself, and GitHub cannot run this one yet. In the background: ' + say.exec(facts) +
@@ -125,12 +139,14 @@ function plainWords(parts) {
   const text = String(parts[0] ?? '').trim().replace(/(?:\s+(?:2>&1|>\s*[\w@+=:,./-]+))+$/, '')
   return /^[\w@+=:,./ -]+$/.test(text) ? text.split(/ +/) : null
 }
-const MOVES = /^(?:--(?:config|root|dir|prefix|workspaces?|global-?setup)|-c|-C|-w)(?:=|$)/i
+/* the tool without Windows' own ending */
+const toolOf = w => w && [w[0].replace(/^(np[mx])\.cmd$/i, '$1'), ...w.slice(1)]
+const MOVES = /^(?:--(?:no-config|config|root|dir|prefix|workspaces?|global-?setup)|-c|-C|-r|-w)(?:=|$)/i
 const same = (a, b) => process.platform === 'win32' ? resolve(a).toLowerCase() === resolve(b).toLowerCase() : resolve(a) === resolve(b)
 /** Does this command's own process book its place (a small job, or its browsers), or meet the door, by itself? Then exec
  *  runs it with no lock. A runner that sees CI books nothing, so with CI set the answer is no. */
 export function booksItself(parts, { cwd = process.cwd(), env = process.env, oneBrowserFile }) {
-  const w = plainWords(parts)
+  const w = toolOf(plainWords(parts))
   if (!w || env.CI !== undefined || !same(cwd, PORT) || w.some(x => MOVES.test(x))) return false
   if (w[0] === 'npm') {
     const script = w[1] === 'run' ? w[2] : w[1] === 'test' ? 'test' : null
@@ -144,13 +160,18 @@ export function booksItself(parts, { cwd = process.cwd(), env = process.env, one
   return w[at] === 'playwright' && w[at + 1] === 'test' && oneBrowserFile(w.slice(at + 2))
 }
 /** A command that is, word for word, a check the pull request's run covers meets the door before the PC is closed for it. */
-export function wholeCheck(parts) {
-  const w = plainWords(parts)
+export function wholeCheck(parts, wholeBrowserSuite = allBrowserTests) {
+  // Its name alone is read, so a Windows path or a quote round it does not hide it; it asks no door of its own.
+  if (/^node(?:\.exe)?\s+"?[^\s"&|;]*docsize-selftest\.mjs"?(?:\s[^&|;]*(?:2>&1)?)?$/i.test(parts.join(' ').trim())) return 'document self-test'
+  const w = toolOf(plainWords(parts))
   if (!w) return 'other'
-  if (w[0] === 'node' && /(?:^|[\\/])docsize-selftest\.mjs$/.test(w[1] ?? '')) return 'document self-test'
-  return { 'npm run smoke:tracker': 'Tracker smoke', 'npm run perf': 'speed check', 'npm run probes:adapted': 'adapted probes',
-    'npm run test:e2e': 'browser suite', 'npx playwright test': 'browser suite' }[w.join(' ')] ?? 'other'
+  const script = w[0] === 'npm' && w[1] === 'run' && w[2]
+  const args = script ? w.slice(w[3] === '--' ? 4 : 3) : w[0] === 'npx' && w[1] === 'playwright' && w[2] === 'test' ? w.slice(3) : null
+  if (args && (!script || script === 'test:e2e' || script === 'e2e:quick')) return wholeBrowserSuite(args) ? 'browser suite' : 'other'
+  return { 'npm run smoke:tracker': 'Tracker smoke', 'npm run perf': 'speed check', 'npm run probes:adapted': 'adapted probes' }[w.join(' ')] ?? 'other'
 }
+/* no file named, and no setting that could change what runs */
+const allBrowserTests = args => !args.some(a => MOVES.test(a)) && !files(args, 0).length
 
 // ---- reading a command's words (shared with the guard, .claude/hooks/push-guard.mjs) --------------------------------
 // options that take a value (so the value is not a test file), for npm, vitest and playwright

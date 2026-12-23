@@ -10,11 +10,11 @@ import { join, basename, resolve } from 'node:path'
 import { spawn, execFile } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync,
-  rmdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+  rmdirSync, statSync, unlinkSync, writeFileSync, writeSync } from 'node:fs'
 import { LOCK, STALE_MS, status, branchName, mySession, membership, portBusy, childAlive,
   take, keepBeating, releaseIfMine, typicalMs, readHistory } from './gatelock.mjs'
 import { livePorts, liveLight, claimPort, ownedPort, returnPort } from './pc-record.mjs'
-import { door as theDoor, DoorRefused, insideDoor, say } from './pc-door.mjs'
+import { asTyped, door as theDoor, DoorRefused, insideDoor, say } from './pc-door.mjs'
 
 const PLACES = 12, RESERVE = 2, LIGHT = 4, TEST = 8
 const MINUTE = 60_000
@@ -511,19 +511,31 @@ export function ownExclusive() {
   return membership().inside
 }
 
+/** The door's answer to a script in this folder, inside a hold or out of one. */
+export function askHere(kind, more) {
+  const { inside, live } = membership(), facts = { branch: branchName(process.cwd(), '<branch>', 500), dir: process.cwd(), ...more }
+  return { inside, facts, asked: inside ? insideDoor(kind, facts, live?.owner) : theDoor(kind, facts) }
+}
+/* vitest and Playwright put an error from their setup under lines of their own ("No test files found") and above a stack,
+   and end with 1, a failed test's code. So a refusal is said here and the runner ended: nothing has been taken yet. */
+export function endRefused(e) {
+  if (!(e instanceof DoorRefused)) throw e
+  writeSync(2, e.message + '\n')
+  process.exit(2)
+}
+
 // A script that needs the PC to itself (the smoke, the probes, the speed check) names its kind. It takes no lock, so
 // outside a hold it never runs, whatever the door answers; inside one the door may still send it to GitHub.
 export function requireExclusive(command, kind = 'other') {
   if (process.env.CI !== undefined) return
-  const facts = { command, branch: branchName(process.cwd(), '<branch>', 500) }
-  const asked = ownExclusive() ? insideDoor(kind, facts, membership().live?.owner) : theDoor(kind, facts)
-  if (ownExclusive() && asked.run) return
+  const { inside, asked, facts } = askHere(kind, { command })
+  if (inside && asked.run) return
   console.error(asked.run ? say.needsLock(facts) : asked.text)
   process.exit(1)
 }
 // What a runner inside a hold is about to do, asked of the door: refused, it throws and nothing runs.
 export function enterHold(kind, pc, facts = {}) {
-  const asked = insideDoor(kind, { branch: pc?.branch, ...facts }, membership().live?.owner, pc?.door)
+  const asked = insideDoor(kind, { branch: pc?.branch, dir: process.cwd(), ...facts }, membership().live?.owner, pc?.door)
   if (!asked.run) throw new DoorRefused(asked.text)
 }
 
@@ -1035,7 +1047,7 @@ async function build(env, args = []) {
 // The door is asked first: refused, nothing is taken and nothing runs.
 export async function startHeavy(kind, pc = createPC(), facts = {}) {
   const { lock, branch } = pc
-  const asked = (pc.door ?? theDoor)(kind, { branch, ...facts })
+  const asked = (pc.door ?? theDoor)(kind, { branch, dir: process.cwd(), ...facts })
   if (!asked.run) throw new DoorRefused(asked.text)
   await take(branch + ' — ' + kind, { lock, holderPid: process.pid, kind, pc, why: asked.why })
   const stop = keepBeating(lock)
@@ -1061,7 +1073,7 @@ export default async function setupBrowser(config, deps = {}) {
   const args = deps.args ?? process.argv.slice(3)
   const job = browserRequest(args, config.workers)
   const inside = ownExclusive()
-  const facts = { command: ['npx playwright test', ...args].join(' ') }
+  const facts = { command: asTyped(['npx playwright test', ...args]) }
   let finish, server, completed, expired, valid, closing
   function stopPreview() {
     if (server) closing ??= bounded(Promise.resolve().then(()=>server.close()))
@@ -1076,10 +1088,10 @@ export default async function setupBrowser(config, deps = {}) {
     if (expired || valid?.() === false) throw Error('Browser booking expired. Retry the whole group.')
   }
   try {
-    if (job.type === 'exclusive') {
+    if (job.type === 'exclusive') try {
       if (inside) enterHold(job.kind, deps.pc, facts)
       else finish = await startHeavy(job.kind, deps.pc, facts)
-    }
+    } catch (e) { if (deps.pc) throw e; endRefused(e) }
     const env = { ...process.env }
     const endBuild = await startLightJob('build', deps.pc, env)
     let built = false

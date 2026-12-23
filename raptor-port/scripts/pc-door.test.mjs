@@ -6,12 +6,13 @@ import cp from 'node:child_process'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { booksItself, door, insideDoor, launches, opensBrowser, REASONS, ROUTES, splitSends, wholeCheck } from './pc-door.mjs'
+import * as doorway from './pc-door.mjs'
 import { createPC, requireExclusive, startHeavy } from './pc-places.mjs'
 import setupBrowser from './pc-places.mjs'
 import setupUnits from './pc-record.mjs'
 import { status, tryTake } from './gatelock.mjs'
 
+const { asTyped, booksItself, door, insideDoor, launches, opensBrowser, REASONS, ROUTES, say, splitSends, wholeCheck } = doorway
 const PORT = resolve(fileURLToPath(new URL('../', import.meta.url)))
 const here = name => pathToFileURL(join(PORT, 'scripts', name)).href
 
@@ -134,7 +135,7 @@ test('books for itself: each tool that books its own place, and each thing that 
 })
 test('a whole check named by its own command meets the door before the PC is closed', () => {
   for (const [c, kind] of [['node scripts/docsize-selftest.mjs --parts 4', 'document self-test'], ['npm run smoke:tracker', 'Tracker smoke'], ['npm run perf', 'speed check'],
-    ['npm run probes:adapted', 'adapted probes'], ['npm run test:e2e', 'browser suite'], ['npx playwright test', 'browser suite'], ['npm run e2e:quick', 'other'],
+    ['npm run probes:adapted', 'adapted probes'], ['npm run test:e2e', 'browser suite'], ['npx playwright test', 'browser suite'], 
     ['node -e 0', 'other'], ['npx playwright test a.spec.ts b.spec.ts', 'other'], ['npm run perf && node x.mjs', 'other']]) {
     assert.equal(wholeCheck([c]), kind, c)
     assert.equal(wholeCheck(c.split(' ')), kind, 'words: ' + c)
@@ -290,6 +291,126 @@ test('the booking code itself never reads as a script that opens a browser', () 
   assert.equal(launches('"chromium.launch()"'), false, 'a quoted example')
 })
 test('every kind a runner names has its row', () => {
-  for (const kind of ['unit files', 'unit suite', 'browser suite', 'chosen browser files', 'the full gate set', 'Tracker smoke', 'speed check', 'adapted probes', 'one probe', 'document self-test', 'other'])
+  for (const kind of ['unit files', 'unit suite', 'browser suite', 'chosen browser files', 'the full gate set', 'Tracker smoke', 'speed check', 'adapted probes', 'one probe', 'document self-test', 'break tests', 'other'])
     assert.ok(kind in ROUTES, kind)
+})
+
+// ---- the read of step 1 (chat 542, 23 Dec 26): each finding with its own input ------------------------------------------
+const node = (args, opts = {}) => {
+  const r = cp.spawnSync(process.execPath, args, { cwd: PORT, encoding: 'utf8', env: process.env, windowsHide: true, timeout: 60_000, ...opts })
+  return { ...r, all: r.stdout + r.stderr }
+}
+const TWO = [ONE, 'src/engine/keys.test.ts']
+test('read 1: the real vitest, refused, says only the door\'s words and ends with 2, never a failed test\'s 1', t => {
+  const cwd = checkout(t)
+  pcWorld(t)
+  const r = node([join(PORT, 'node_modules/vitest/vitest.mjs'), 'run', '--root', PORT, ...TWO], { cwd })
+  assert.equal(r.status, 2, r.all)
+  assert.match(r.stderr, /PC DOOR — NOT RUN HERE \(D4430\): GitHub can run these 2 unit test files\./)
+  assert.doesNotMatch(r.all, /No test files found|Unhandled Error|\n\s+at /)
+  assert.match(r.all.trimEnd().split('\n').slice(-7).join('\n'), /PC DOOR/, 'whole within the last lines a chat reads')
+})
+test('read 1: a refused browser suite says only the door\'s words and ends with 2', t => {
+  const cwd = checkout(t), { dir } = pcWorld(t), file = join(dir, 'setup.mjs')
+  fs.writeFileSync(file, `import setup from ${JSON.stringify(here('pc-places.mjs'))}\nawait setup({ workers: 1, projects: [], configFile: 'x' })\nconsole.log('it runs')\n`)
+  const r = node([file], { cwd })
+  assert.equal(r.status, 2, r.all)
+  assert.match(r.stderr, /^PC DOOR — NOT RUN HERE/)
+  assert.doesNotMatch(r.all, /it runs|\n\s+at /)
+})
+test('read 2: refused inside a hold, the way out is a reason on the command that was given the PC', t => {
+  const facts = { cwd: checkout(t), files: three, command: 'npx vitest run x' }
+  for (const kind of ['unit files', 'browser suite']) {
+    const { text } = insideDoor(kind, facts, 'x\nwhy: no-route')
+    assert.match(text, /start that command again with --why <private\|windows\|timing>/)
+    assert.doesNotMatch(text, /exec "/, 'a second exec inside the hold would be refused again')
+  }
+})
+test('read 2: an unknown reason is refused inside a hold too', t => {
+  const gl = join(PORT, 'scripts/gatelock.mjs')
+  const r = exec(t, ['t — outer', '--', process.execPath, gl, 'exec', 't — inner', '--why', 'banana', '--', process.execPath, '-e', '0'], { lockable: true })
+  assert.equal(r.status, 2, r.all)
+  assert.match(r.all, /--why takes one of private/)
+})
+test('read 3: a break list with several test files is sent to GitHub\'s break job, and nothing is broken', t => {
+  const cwd = checkout(t), { dir } = pcWorld(t), list = join(dir, 'list.json')
+  const one = { n: 1, name: 'a', file: '../a.txt', find: 'a', put: 'b', tests: ['src/a.test.ts'] }
+  const ask = (breaks, ...more) => {
+    fs.writeFileSync(list, JSON.stringify(breaks))
+    return node([join(PORT, 'scripts/handpass/breaks.mjs'), list, ...more], { cwd })
+  }
+  const both = [one, { ...one, n: 2, tests: ['src/b.test.ts'] }]
+  const r = ask(both)
+  assert.equal(r.status, 2, r.all)
+  assert.match(r.all, /PC DOOR — NOT RUN HERE.*GitHub's break job.*gh workflow run breaks\.yml --ref \S+ -f list=/s)
+  assert.doesNotMatch(r.all, /unbroken|ERROR|DONE/i)
+  assert.match(ask(both, '1').all, /unbroken first/, 'one test file at a time is a small job')
+})
+test('read 4: a whole browser check is known however it is typed, and so is the self-test', () => {
+  for (const [c, kind] of [['npx playwright test --reporter=line', 'browser suite'], ['npm run test:e2e -- --workers=6', 'browser suite'], ['npm run e2e:quick', 'browser suite'],
+    ['npm.cmd run perf', 'speed check'], ['npx.cmd playwright test', 'browser suite'], ['node scripts\\docsize-selftest.mjs', 'document self-test'],
+    ['node "scripts/docsize-selftest.mjs" > a.txt 2>&1', 'document self-test'], ['git diff scripts/docsize-selftest.mjs', 'other'], ['node x.mjs scripts/docsize-selftest.mjs', 'other'],
+    ['node scripts/docsize-selftest.mjs && node x.mjs', 'other'], ['npx playwright test -c other.ts', 'other'], ['npm run e2e:quick -- e2e/a.spec.ts', 'other']])
+    assert.equal(wholeCheck([c]), kind, c)
+  assert.equal(booksItself(['npm.cmd run build'], { cwd: PORT, env: {}, oneBrowserFile: () => false }), true)
+})
+test('read 5: a folder given by vitest\'s short -r, or no config, never runs without the lock', () => {
+  for (const c of ['npx vitest run -r other --globals', 'npx vitest run -r=other', 'npx vitest run src/a.test.ts --no-config'])
+    assert.equal(booksItself([c], { cwd: PORT, env: {}, oneBrowserFile: () => false }), false, c)
+})
+test('read 6: the printed line works from any folder and in either shell, its words kept whole', t => {
+  const cwd = checkout(t), r = required(t, 'one probe', {}, cwd)
+  assert.match(r.stderr, /exec "[^"]+" --in "[^"]*raptor-port" -- node x\.cjs/)
+  assert.doesNotMatch(r.stderr, /&&/)
+  const show = join(folder(t), 'show.mjs')
+  fs.writeFileSync(show, 'console.log("in " + process.cwd())')
+  const ran = exec(t, ['t — in', '--in', cwd, '--', process.execPath, show], { lockable: true })
+  assert.equal(ran.status, 0, ran.all)
+  assert.ok(ran.stdout.includes('in ' + fs.realpathSync(cwd)), ran.stdout)
+  assert.match(say.exec({ command: asTyped(['npx playwright test', '--grep', 'a b|c']) }), /-- npx playwright test --grep "a b\|c"$/)
+})
+test('read 7: a cloud machine has its PC to itself: the door runs what it is asked, reason found', t => {
+  const cwd = checkout(t)
+  pcWorld(t, { CLAUDE_CODE_REMOTE: 'true' })
+  assert.deepEqual(door('unit suite', { cwd }), { run: true, why: 'cloud' })
+})
+test('read 8: an interrupted small job is given time to hand its place back', { timeout: 60_000 }, t => {
+  const { dir, root } = pcWorld(t), job = join(dir, 'job.mjs'), stop = join(dir, 'stop.mjs'), done = join(dir, 'done')
+  // a small job that takes a moment to clean up once interrupted, and one that never ends
+  fs.writeFileSync(job, `import fs from 'node:fs'\nfs.writeFileSync(${JSON.stringify(join(dir, 'up'))}, '')\nif (process.argv[2] === 'ends') setTimeout(() => { fs.writeFileSync(${JSON.stringify(done)}, ''); process.exit(0) }, 1200)\nelse setInterval(() => {}, 1000)\n`)
+  fs.writeFileSync(stop, `import fs from 'node:fs'\nconst t = setInterval(() => { if (fs.existsSync(${JSON.stringify(join(dir, 'up'))})) { clearInterval(t); process.emit('SIGINT') } }, 20)\nt.unref()\n`)
+  assert.ok(root)
+  // inside its own hold exec runs the command plainly: the same path as a small job's
+  fs.mkdirSync(process.env.RAPTOR_GATE_LOCK)
+  fs.writeFileSync(join(process.env.RAPTOR_GATE_LOCK, 'owner.txt'), `t — outer\nstarted: ${new Date().toISOString()}\nholder-pid: ${process.pid}\n`)
+  const env = { ...process.env, RAPTOR_GATE_HOLDER: String(process.pid) }
+  for (const how of ['ends', 'hangs']) {
+    fs.rmSync(join(dir, 'up'), { force: true })
+    const at = Date.now(), r = node(['--import', pathToFileURL(stop).href, join(PORT, 'scripts/gatelock.mjs'), 'exec', 't — i', '--', process.execPath, job, how], { env })
+    assert.equal(r.status, 130, r.all)
+    if (process.platform === 'win32') assert.equal(fs.existsSync(done), true, 'its clean-up ran')
+    assert.ok(Date.now() - at < 20_000, 'one that never ends is stopped')
+  }
+})
+test('read 9: a checkout under another folder named raptor-port is read by its own', t => {
+  const cwd = checkout(t)
+  assert.equal(door('unit files', { cwd, files: ['D:/raptor-port/x/raptor-port/src/a.test.ts', 'D:/raptor-port/x/raptor-port/src/b.test.ts'] }).run, false)
+})
+test('read 10: with CI set the preload books nothing; inside a hold with no reason the scripts and browser runs ask again', async t => {
+  const cwd = checkout(t), { root, lock } = pcWorld(t, { CI: 'true' }), cli = join(folder(t), 'npm/bin/npm-cli.js')
+  fs.mkdirSync(join(cli, '..'), { recursive: true })
+  fs.writeFileSync(cli, 'console.log("npm ran")')
+  const r = node(['--import', here('pc-browser.mjs'), cli, 'run', 'build'])
+  assert.match(r.stdout, /npm ran/, r.all)
+  assert.equal(fs.existsSync(root), false, 'no record was made')
+  delete process.env.CI
+  fs.mkdirSync(lock)
+  fs.writeFileSync(join(lock, 'owner.txt'), `t — x\nstarted: ${new Date().toISOString()}\nholder-pid: ${process.pid}\nwhy: no-route\n`)
+  process.env.RAPTOR_GATE_HOLDER = String(process.pid)
+  const pc = createPC({ ...quiet, door: at(cwd) })
+  await assert.rejects(setupBrowser({ workers: 1, projects: [], configFile: 'x' }, { pc, args: [] }), /PC DOOR/)
+  const file = join(folder(t), 'ask.mjs')
+  fs.writeFileSync(file, `import { requireExclusive } from ${JSON.stringify(here('pc-places.mjs'))}\nrequireExclusive('node x.cjs', process.argv[2])\nconsole.log('it runs')\n`)
+  assert.match(node([file, 'speed check'], { cwd }).stderr, /PC DOOR/)
+  assert.match(node([file, 'one probe'], { cwd }).stdout, /it runs/)
 })

@@ -1,5 +1,6 @@
 // Step 2 measurement and port formats remain readable by older branches.
-import { atomic, createPC, enterHold, ownExclusive, startLightJob, startHeavy } from './pc-places.mjs'
+import { atomic, createPC, endRefused, enterHold, ownExclusive, startLightJob, startHeavy } from './pc-places.mjs'
+import { asTyped } from './pc-door.mjs'
 import { appendFileSync, linkSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
@@ -94,9 +95,12 @@ export default async function setup(project, pc) {
     kind = files.length === 1 && (hits || /\.test\.tsx?$/.test(files[0])) ? 'unit file' : 'unit files'
   }
   // The door knows vitest's own list of files, never the words typed ([PC-DOOR]): a folder or part of a name is counted here.
-  const facts = { files, filtered: !!vitest.config?.testNamePattern, command: ['npx vitest run', ...(filters ?? [])].join(' ') }
-  if (ownExclusive()) return kind === 'unit file' ? undefined : enterHold(kind, pc, facts)
-  const finish = kind === 'unit file' ? await startLightJob(kind, pc) : await startHeavy(kind, pc, facts)
+  const facts = { files, filtered: !!vitest.config?.testNamePattern, command: asTyped(['npx vitest run', ...(filters ?? [])]) }
+  let finish
+  try {
+    if (ownExclusive()) return kind === 'unit file' ? undefined : enterHold(kind, pc, facts)
+    finish = kind === 'unit file' ? await startLightJob(kind, pc) : await startHeavy(kind, pc, facts)
+  } catch (e) { if (pc) throw e; endRefused(e) }
   return () => finish?.(!process.exitCode && !vitest.getTestModules?.().some(m => m.state() === 'failed'))
 }
 

@@ -605,8 +605,19 @@ function releaseOnSignal() {
 /* a command run with no lock of this launcher's: shown, ended with it, its code passed on */
 async function runPlain(cmd) {
   const p = child = spawn(cmd, { shell: true, stdio: 'inherit', detached: process.platform !== 'win32' })
-  for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) { try { process.on(sig, () => { stopTree(p); process.exit(130) }) } catch {} }
-  process.exitCode = await new Promise(res => { p.on('close', c => res(c ?? 1)); p.on('error', () => res(1)) })
+  // A small job's own runner hands its place back when interrupted: two seconds for that, then the whole tree is stopped.
+  // On Windows the console has told it already; elsewhere it leads a group of its own and is told here.
+  let interrupted = false
+  const stop = () => {
+    if (interrupted) return
+    interrupted = true
+    if (process.platform !== 'win32') stopTree(p)
+    setTimeout(() => { stopTree(p); process.exit(130) }, 2000)
+  }
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) { try { process.on(sig, stop) } catch {} }
+  const code = await new Promise(res => { p.on('close', c => res(c ?? 1)); p.on('error', () => res(1)) })
+  if (interrupted) process.exit(130)
+  process.exitCode = code
 }
 /* the branch, so the lock's owner line names it (the guard matches "<branch> — …"); a worktree's .git is a file, so ask git */
 export function branchName(from, fallback = 'a chat', timeout = 0) {
@@ -621,7 +632,7 @@ async function main() {
   // an option is read only before a "--": what follows it is exec's command, whose own words are never ours
   const dash = rest.indexOf('--'), ours = dash >= 0 ? rest.slice(0, dash) : rest
   const opt = n => { const i = ours.indexOf(n); return i >= 0 ? ours[i + 1] : null }
-  const who = ours.find((word, i) => !word.startsWith('--') && !['--kind', '--why', '--chat'].includes(ours[i - 1]))
+  const who = ours.find((word, i) => !word.startsWith('--') && !['--kind', '--why', '--chat', '--in'].includes(ours[i - 1]))
   // a missing value reads as an empty reason, which the door refuses with its list
   const typed = ours.includes('--why') ? opt('--why') ?? '' : undefined
   if (verb === 'status') {
@@ -699,6 +710,11 @@ async function main() {
     // one word after "--" is a whole command line, run as written; several are words, each kept whole
     const parts = rest.slice(rest.indexOf('--') + 1)
     const cmd = parts.length === 1 ? parts[0] : parts.map(a => /[\s"&|;<>]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a).join(' ')
+    // The folder the command is for: a printed line works from any other, in either shell.
+    if (opt('--in')) process.chdir(resolve(opt('--in')))
+    // A wrong reason is said wherever it is typed. A true one inside a hold changes nothing: the hold's own counts.
+    const checked = typed === undefined ? { run: true } : door('other', { why: typed })
+    if (!checked.run) { console.error(checked.text); process.exitCode = checked.code; return }
     // Inside its own hold: the command is part of that hold, its key unchanged. A command that books for itself (one test
     // file, a build, an install) needs no hold at all: its own runner books a small place, or meets the door.
     if (membership().inside) return runPlain(cmd)
@@ -740,5 +756,5 @@ async function main() {
       if (!stopping || await quietPorts()) endHold(code === 0, ` (the command exited ${code})`)
     }
     process.exitCode = stopping ? 130 : code
-  } else { console.log('usage: gatelock.mjs status [--json] | port [--who "<who>"] | port --release <port> [--force] | take "<who — what>" [--kind <k>] | release [--failed] [--force] | beat | run [--why <r>] [--from raptor-port] [--logs dir] | exec "<who — what>" [--why <private|windows|timing>] [--chat <n>] [--kind <k>] -- <command>'); process.exitCode = 2 }
+  } else { console.log('usage: gatelock.mjs status [--json] | port [--who "<who>"] | port --release <port> [--force] | take "<who — what>" [--kind <k>] | release [--failed] [--force] | beat | run [--why <r>] [--from raptor-port] [--logs dir] | exec "<who — what>" [--why <private|windows|timing>] [--in <folder>] [--chat <n>] [--kind <k>] -- <command>'); process.exitCode = 2 }
 }
