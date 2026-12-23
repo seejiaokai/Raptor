@@ -7284,7 +7284,7 @@ people, its amount and its kind (`ui/oilday.ts pickOn`): a pick stands only whil
 it covers every day its row still asks about, so a day opened again that it was
 not made for puts it out, and days taken away leave it for the days left; a held
 sign-off signs nothing where no answer was written. The buttons that answer the
-question, the list and the window's two "lose them?" cards are one press each
+question, the list and the window's two "lose them?" cards are one press each, the ✕ and the grey around the question too
 (`ui/AskCard.tsx eatAnswerTwin`, `ui/msq-input-answers-double-tap.test.tsx`). (`ui/msq-oil-same-question.test.tsx`,
 `ui/msq-oil-answer-stays-with-people.test.tsx`, `ui/oilkey.test.ts`.) **Every save MERGES (22 Dec 26):** a given answer is written over those that stand
 (`inputedit.tsx mergeOil`), so a day the question did not ask keeps what it says, and one the input no longer covers
@@ -12568,7 +12568,8 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
   another kind shows the Ground Programme it will go to (D1399). **Where it stands is followed for EVERY kind** (`ui/inputparts.ts partUnmoved`, 23 Dec 26), though only an
   Other draws "Goes to": rejected, filed or put back behind the window, a course or a duty then made an Other is shown, and filed, where it stands now. `ui/inputafter.test.tsx` runs the real saves and holds all of it to them. **Dates never hide:** where no calendar is drawn (the schedule's pop-up, one man's SANS offer) the window's title says the
   dates its Save would write. **A member's window says who it is for on the schedule too:** the people picker stays with him once he has changed them. How it is known: `undo/timeline.ts restoreMark`, read by `ui/undofollow.ts useUndoMark`;
-  any other change (a bar dragged, another tab) still brings the box. The Undo's note adds what of his was replaced ("Your change to Remarks was
+  any other change (a bar dragged, another tab) still brings the box — but for a member's "Goes to" once a scheduler has moved or rejected the input: it is
+  the scheduler's (D1388, D1398, D1399), so his pick is let go, nothing is asked, and a "lose them?" standing over that pick alone goes too. The Undo's note adds what of his was replaced ("Your change to Remarks was
   replaced.") and, where something in the window is his, who is back or off ("This input is for Hex again, not Cinder.") — the words are all in
   `ui/undofollow.ts`, a part named if the window showed it just before the press. **Who the window is for is one thing, its people list** (`ppl`):
   the lead, the picker, the questions and the save all read it, and `ui/peoplepick-model.ts followPeople` joins a change behind it with his own

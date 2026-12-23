@@ -11,7 +11,7 @@
    What is NOT here is the Inputs page's own furniture — the calendar, the
    `till` remarks tail, the pins and the flashes. Those belong to a page that
    is a list; the dialog is a single row, opened from a day. */
-import { isOD, INPUTS, INPUT_TYPES, TYPE_GROUPS, TYPE_FAMILY_LABEL, titleOf, DATES, inpId, inpMeta, inpType, typeGroup, isoLabel, inputCoversDate, isPersonal, isUnavail, isSansAvail, isUpchit, isDownchit, isLeave, needsDoc, defaultAllday, dateOrd, dateIx, baseYear, remarksTyped, oilAsks, oilNeverEarns, oilSilent, nowStamp, placeholderProblem, idsOf, leadOf, namedOf, holds, isPlaceholderInput, shapeProblem, inputStampISO, inpLabel, filingOf, landsUnavail, listedUnavail, isOther, isFly, toOf, placeOf, inputSpanIso, inputUnitOf, noneRemain, settleStamp as settleStampOf } from '../engine/inputs'
+import { isOD, inputDormant, INPUTS, INPUT_TYPES, TYPE_GROUPS, TYPE_FAMILY_LABEL, titleOf, DATES, inpId, inpMeta, inpType, typeGroup, isoLabel, inputCoversDate, isPersonal, isUnavail, isSansAvail, isUpchit, isDownchit, isLeave, needsDoc, defaultAllday, dateOrd, dateIx, baseYear, remarksTyped, oilAsks, oilNeverEarns, oilSilent, nowStamp, placeholderProblem, idsOf, leadOf, namedOf, holds, isPlaceholderInput, shapeProblem, inputStampISO, inpLabel, filingOf, landsUnavail, listedUnavail, isOther, isFly, toOf, placeOf, inputSpanIso, inputUnitOf, noneRemain, settleStamp as settleStampOf } from '../engine/inputs'
 import { upchitTrimPlan, upchitEffects, upchitDeletePlan, newMedTrimPlan, medClashes, subtractSpans, medStartOrd, medEndOrd, ordLabel, firstEndIso, firstEndOrd } from '../engine/medical'
 import { OilConfirm } from './OilConfirm'
 import { DocConfirm } from './DocConfirm'
@@ -1057,6 +1057,13 @@ export function inputAfter(rec: any | null, draft: any, people: readonly string[
   if (oil) after.oil = oil; else delete after.oil
   return after
 }
+
+/** STILL REJECTED AFTER THIS SAVE (his D4421, 23 Dec 26): an input a scheduler has rejected earns no OIL while it stays so, and the list,
+ *  the bell and its window's lines say nothing of it, so saving it — a remark, other hours, a drag — asks nothing about OIL. Asked by
+ *  the two doors that save it where it stands, the window's Save and a drag, and NOT inside the gate below: a scheduler's Accept and
+ *  → Unavail ask that gate of the input still rejected, before they move it (his D793, D804), and so do the doors of a retype that
+ *  brings it back (D1399: `inputAfter` says where it will stand). */
+export const staysRejected = (rec: any | null, draft: any, people: readonly string[]): boolean => !!rec && inputDormant(inputAfter(rec, draft, people))
 
 /* THE OIL ASK GATE (owner, 28 Aug 26) — one decision body for every save
    path that can write a duty-&-commitments input, so the predicate cannot

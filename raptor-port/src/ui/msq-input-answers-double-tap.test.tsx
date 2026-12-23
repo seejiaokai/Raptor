@@ -6,7 +6,7 @@
    window, of the OIL question and of the day's OIL list are each one press now. An ordinary next press, elsewhere or later,
    goes through, and so does any press after an answer given by a key. (The set-up ends the eater between tests: guardTeardown.) */
 import { act, fireEvent } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { withThird } from '../test-support/msq-world'
 import { $, app, doing, guardTeardown, press, tid, typeIn } from '../test-support/msq-guard-testkit'
 import { HOOKS } from '../engine/hooks'
@@ -19,17 +19,22 @@ withThird()
 const HEX = 'rocky', CINDER = 'ammo', SAT = '2026-07-18'
 const real = HOOKS.toast
 beforeEach(() => { HOOKS.toast = (() => {}) as any })
-afterEach(async () => { HOOKS.toast = real; setOilAsk(null); setOilList(null); await guardTeardown(); document.querySelectorAll('[data-under]').forEach(n => n.remove()) })
+afterEach(async () => { vi.useRealTimers(); HOOKS.toast = real; setOilAsk(null); setOilList(null); await guardTeardown(); document.querySelectorAll('[data-under]').forEach(n => n.remove()) })
 
 const ptr = (type: string, x: number, y: number) =>
   new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 })
+/* THE GUARD LASTS HALF A SECOND, AND THIS MACHINE MAY TAKE LONGER TO DRAW (23 Dec 26: the first test of the file failed on a busy PC,
+   its two taps over half a second apart). From the first tap on, the clock is the test's own: it moves only as told. */
+const clock = () => { if (!vi.isFakeTimers()) vi.useFakeTimers({ toFake: ['performance', 'setTimeout', 'clearTimeout'] }) }
 /* a tap as a browser sends it: down, up, then the click with its count */
 async function tapAt(el: Element | null, x = 100, y = 100) {
+  clock()
   expect(el, 'the control is drawn').not.toBeNull()
   await act(async () => {
     el!.dispatchEvent(ptr('pointerdown', x, y)); el!.dispatchEvent(ptr('pointerup', x, y))
     el!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: x, clientY: y }))
   })
+  await act(async () => { vi.advanceTimersByTime(60) })
 }
 const byKey = (el: Element | null) => act(async () => { fireEvent.keyDown(el!, { key: 'Enter' }); fireEvent.click(el!, { detail: 0 }) })
 /* what stands under the finger once the answer has taken its question away */
@@ -99,7 +104,7 @@ it('after half a second the same place is pressed as ever', async () => {
   await closeAsked()
   const u = under()
   await tapAt(tid('inped-escask-stay'))
-  await act(async () => { await new Promise(r => setTimeout(r, 600)) })
+  await act(async () => { vi.advanceTimersByTime(600) })
   await tapAt(u.b)
   expect(u.n()).toBe(1)
 })

@@ -47,7 +47,7 @@ import { AskCard, eatAnswerTwin, useOffCard, useNoTextUndoBehind } from './AskCa
 import { discardStanding } from './discard'
 import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
-import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilSaid, oilStands, oilAnswered, oilUnansweredWords, oilSummary, inputAfter, goesOf, draftSaved, sayCut, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage, stayThenJoin } from './inputedit'
+import { staysRejected, rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilSaid, oilStands, oilAnswered, oilUnansweredWords, oilSummary, inputAfter, goesOf, draftSaved, sayCut, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage, stayThenJoin } from './inputedit'
 import type { Span } from './inputedit'
 import { OIL_CHANGED } from './oilkey'
 import { PARTS, type Part, partDrawn, partHeld, partTake, partUnmoved, settleParts, changedParts } from './inputparts'
@@ -486,7 +486,8 @@ export function InputEditor() {
        · the same record as a NEW object (a refused command and an Undo both put the list back as new objects) — it
          holds that one, without throwing away what he typed;
        · CHANGED — a field he has not touched takes the live value silently; one changed both ways is listed, with what
-         theirs is and what his is, and waits for his choice; Save is refused until he has made it. WHERE IT STANDS is followed
+         theirs is and what his is, and waits for his choice; Save is refused until he has made it ("Goes to" is never listed for a
+         member once a scheduler has set it: `taken`). WHERE IT STANDS is followed
          for every kind, not for an Other alone (ui/inputparts.ts partUnmoved): any of them may be made an Other here;
        · CHANGED BY HIS OWN UNDO OR REDO (his D4359, 22 Dec 26 — "just show the user what this window is undid to") — what the
          step changed shows as it went back to, what he had typed there replaced and nothing asked; the rest of his
@@ -619,8 +620,8 @@ export function InputEditor() {
     /* …AND "CLOSE IT AND LOSE THEM?", OR "OPEN CINDER’S INPUT AND LOSE THEM?", GOES WITH THE LAST OF WHAT IT ASKED ABOUT
        (as the two above that hang from the foot; reached by the keys — a press on the bar is a press off the card): a remark
        typed, the ✕, his Undo of the remark, and it stood asking about changes there were none of. With something of his
-       still unsaved it stays. */
-    if (byHim && (escAsk || swap) && !changedFrom(cur, liveP, next, pplNow).length) { setEscAsk(false); setSwap(null) }
+       still unsaved it stays. Whoever's change it was: a member's one pick goes as a scheduler takes the place (`taken`). */
+    if ((escAsk || swap) && !changedFrom(cur, liveP, next, pplNow).length) { setEscAsk(false); setSwap(null) }
     const wasClash = new Set(clash)
     if (hit.size !== wasClash.size || [...hit].some(k => !wasClash.has(k))) setClash([...hit])
     /* …and where the same ones stay in dispute, the note is drawn again: it prints "theirs" from `base` and `basePpl`, which
@@ -1166,6 +1167,8 @@ export function InputEditor() {
   const askOil = (opts?: Parameters<typeof oilGate>[3]): ReturnType<typeof oilGate> => {
     if (!draft) return { kind: 'none' }
     const who = whoFor()
+    /* ("Change…" stays the way to an answer already given: `force`) */
+    if (!isNew && !opts?.force && staysRejected(r, doorDraft(), who)) return { kind: 'none' }
     return oilGate({ ...doorDraft(), person: lead || who[0] }, isNew ? null : r, who, opts)
   }
   /* …and PUT, where it asks; what it answered. One way in for the window's four doors, so every question standing over the form

@@ -285,6 +285,34 @@ describe('a member picking "Unavailable" as a scheduler takes the place of his i
     await press(tid('win-inputedit-x'))
     expect([!!tid('inped-escask'), INPEDIT]).toEqual([false, null])
   })
+  /* …and a question already up over that pick goes with it (the seventh read, three readers): it asked about changes there were none of */
+  it.each(['r', 'g', 'u'])('"Close it and lose them?" up over his pick alone, then moved (%s): the question goes, the window stays', async acc => {
+    await opened('Other'); await press(tid('win-inputedit-x'))
+    expect(!!tid('inped-escask'), 'premise: asked about his pick').toBe(true)
+    await scheduler(acc)
+    expect([!!tid('inped-escask'), !!INPEDIT]).toEqual([false, true])
+  })
+  it('"Open the other input and lose them?" the same', async () => {
+    await opened('Other')
+    await doing(() => {
+      expect(commitInput(null, draftOf({ person: PID.ranger, type: 'Meeting', date: 'Jul 16', yr: 2026, allday: true, remarks: '' }), [PID.ranger])).toBe(true)
+    })
+    const his = INPEDIT, other = INPUTS.find((x: any) => x.type === 'Meeting')
+    await doing(() => setInpEdit(other as any))
+    expect(!!tid('inped-swap'), 'premise: asked before the other opens').toBe(true)
+    await act(async () => {
+      const s = auth.SESSION, was = auth.ME
+      auth.setSession({ user: 'stiff', role: 'admin' } as any); auth.setMe('stiff')
+      try { expect(writeInputs(() => { const r = INPUTS.find((x: any) => x.iid === (his as any).iid) as any; r.acc = 'r'; r.schedPlaced = true })).toBe(true) } finally { auth.setSession(s); auth.setMe(was) }
+      notify()
+    })
+    expect(!!tid('inped-swap')).toBe(false)
+  })
+  it('(pin) with a remark of his too, that question stays', async () => {
+    await opened('Other'); await typeIn('#inpEditRmk', 'mine'); await press(tid('win-inputedit-x'))
+    await scheduler('r')
+    expect(!!tid('inped-escask')).toBe(true)
+  })
   it('(pin) something else he typed is still his: the ✕ asks', async () => {
     await opened('Other'); await typeIn('#inpEditRmk', 'mine'); await scheduler('r')
     await press(tid('win-inputedit-x'))
