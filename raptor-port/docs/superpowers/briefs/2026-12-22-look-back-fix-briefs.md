@@ -121,6 +121,9 @@ pass are the seven `claude/msq-faults-486` passed before it (R1-5 with its one c
   fault, so it shows nothing until adapted.
 
 ## Part B1: OIL
+**The plan (chat 569, 24 Dec 26):** `raptor-port/docs/superpowers/plans/2026-12-24-lookback-oil-fix-plan.md`. Part A's
+steps 1 to 7 still come first on the day.
+
 **Branch:** `claude/lookback-oil`. **Six faults, in this order:**
 - **R1-1 (High):** declaring or removing a holiday on a published day changes nobody's OIL and leaves no amendment
   waiting. Chat 515 is reworking the holiday questions: read its design page first
