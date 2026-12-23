@@ -20,6 +20,17 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/eager-jones-dea421 -->
+### THE NIGHT OF 23 DEC 26 — the How we work page halved and capped (chat "How we work.md length concerns") — written 23 Dec 26, 23:55 — verify before use
+- After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).
+- **The night:** his `/overnight 6` reached this chat through another chat ("/overnight 6 notice to chats"), 23:51 to about 05:50; no "auto merge live". Only the job already in hand; nothing merges. He ordered it awake ("u can go with both"), so it goes on although it changes how agents work.
+- **The job, his words and what he was told:** `raptor-port/docs/superpowers/briefs/2026-12-23-how-we-work-move-his-words.md`. Rules needed only at one moment move word for word to `raptor-port/docs/how-we-work-when-needed.md`; the page is organised with an index on top; its size limit then rises only on his yes; finished one-offs archived.
+- **Working folder:** `D:/raptor-work/how-we-work-move/` (`lines.txt`: which lines move now, which wait because another chat edits them; `page-before.md`, `guide-before.md`; `draft/`).
+- **Step in hand, 23:55:** three Opus helpers (high): the writer (drafts only), the builder of the document check's change (`docsize*.mjs`, `backlog-archive.mjs`), the finder of finished one-offs (reads only). **Then:** put together, record D4500 (what loads, what is opened when needed) and D4501 (the limit), run the document check, fresh Opus readers (the moved lines; the new lines and rulings; the script), fix, push, open the pull request, his "merge live".
+- **Waiting for other branches:** 23 lines (`lines.txt`, MOVE LATER), mostly the multi-squadron batch's; the OIL line at 206 goes to the OIL page.
+- **Questions waiting for him:** none yet. **Rulings held:** D4500 to D4509.
+<!-- /now -->
+
 <!-- now:claude/great-vaughan-580ecd -->
 ### CHAT 518 — the three look-back fix jobs (OIL, the published record, accounts) held, none started; both prompts for the work corrected — written 23 Dec 26, about 22:55 — verify before use
 - **The pages, the only ones to use:** `raptor-port/docs/superpowers/briefs/2026-12-22-look-back-fix-briefs.md` (what each job waits for, the faults, which are still there, the opening lines) and `2026-12-23-look-back-walks-prompt.md` beside it (the seven later walks). They replace `D:/raptor-work/425/pending-chats-444-446.md`, `prompt-447-walks.md` there and chat 415's prompts 426 to 428, which the blocks of chats 480, 449 and 425 below may still name.
