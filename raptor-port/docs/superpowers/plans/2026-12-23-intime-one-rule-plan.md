@@ -1,6 +1,6 @@
 # [INTIME-ONE-RULE] — the design and the plan (chat 553, Opus, 23 Dec 26)
 
-**Status:** read blind by a fresh Fable and a fresh Opus, both READY WITH CHANGES; MENDED in section 11, which wins over sections 1 to 10 wherever they differ. Not approved. High risk (crew rest, the flying count, OIL, what is published): FULL check.
+**Status:** read blind by a fresh Fable and a fresh Opus, both READY WITH CHANGES; MENDED in section 11, then, after a reader against all his answers (D4171), in section 12. The later section wins wherever they differ. Being built by chat 560. High risk (crew rest, the flying count, OIL, what is published): FULL check.
 **Rulings built:** D4444, D4445 and D4456 to D4460 (scheduler; the last five replace D4446 to D4449). **Bound by:** D4317, D4318, D4319, D4353, D4404, D4405, D4406, D4407, D4409,
 D4423, D4425, D500, D501, D503, D505, D509, D1648, D1995, D2022, D2064. His words and each question as put:
 `../briefs/2026-12-23-intime-night-his-words.md`. The two advices: `../briefs/2026-12-23-timing-rules-fable.md`, `-opus.md`.
@@ -98,7 +98,7 @@ The list is the test list, one row each. A throwaway model of sections 2 to 4 gi
 fails it), and over about 90,000 different made-up lines: the fold never moved the in-time, a cut row was never cut again, and no join lost a
 time but one typed under the word BRIEF, which is meant. The model, not code to copy: `D:/raptor-work/553/model.mjs`, `check.mjs all`
 (today beside the new rules), `props.mjs`.
-**Silent still, as today:** `VL IN TIME 0800 CHANGED TO 0900` (08:00), `1020 BRIEF 0900 VL IN TIME` (10:20), `VL IN TIME 0900 RU STEP 1200`
+**Silent still, as today:** `VL IN TIME 0800 CHANGED TO 0900` (08:00), `VL IN TIME 0900 RU STEP 1200`
 (both 09:00), `IN TIME 0900` with `RU 10` in its own box (RU 09:00).
 
 ```
@@ -130,7 +130,7 @@ VL 0900 BRIEF 1020 ; 0900 -
 BRIEF 1020 VL IN TIME TBC ; -! -
 VL IN TIME BRIEF 1020 ; -! -
 BRIEF 10.20 ; - -
-1020 BRIEF 0900 VL IN TIME ; 1020 -
+1020 BRIEF 0900 VL IN TIME ; 0900 -
 VL 500 FT IN TIME 0900 ; 0900 -
 09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS ; 0940 -
 VL IN TIME 0900HRS ; 0900 -
@@ -221,7 +221,7 @@ MASS BRIEF AT BLDG 12 || VL IN TIME 0900 || RU IN TIME 1000 ; 0900 1000
 VL IN TIME 0900 | RU IN TIME 1000 | BRIEF AT BLDG 12 ; 0900 1000
 VL IN TIME 0900 || VL: BRING NVG ; 0900 -
 VL IN TIME 0900 | BRIEF | 1020 ; 0900 -
-VL IN TIME | BRIEF 1020 | 0900 ; 0900 -
+VL IN TIME | BRIEF 1020 | 0900 ; 0900! 0900
 VL IN TIME 0900 | BRIEF RU 1020 ; 0900 -
 BRIEF AT 1020 ; - -
 VL IN TIME 0900 RU TBC ; 0900 -!
@@ -252,7 +252,7 @@ Put RU in at 10:20 on `VL IN TIME 0900 BRIEF RU 1020`; note `RALLY AFTER IN TIME
 own B and R boxes, D503's evening before, or the rally.
 
 ## 11. The mend after the two reads (23 Dec 26, the host; each finding it ran holds)
-Reports: `D:/raptor-work/553/sealed/plan-fable.md` (F), `plan-opus.md` (O). The mended rules run in `D:/raptor-work/553/model2.mjs`; `check2.mjs`: 185 of
+Reports: `D:/raptor-work/553/sealed/plan-fable.md` (F), `plan-opus.md` (O). The mended rules run in `D:/raptor-work/553/model3.mjs`; `check3.mjs`: 185 of
 186 rows as written (`cases.txt`, `cases2.txt`), nothing lost by fold, cut or join over 11,205 made-up lines.
 The one: `VL IN TIME | BRIEF 1020 | 0900` now gives a line `0900` for the whole wave and VL the note. `1020 BRIEF 0900 VL IN TIME` is now 09:00.
 
@@ -301,3 +301,87 @@ a take-off; STEP and T/O are read as BRIEF is, in points 2 to 4 too), D4459 (BB)
 **Was still to him, with the drawing:** does a wave turned into BB hide its in-time lines, as SC does (D4425's open reading; recommended yes); the notes' words, the wait for a take-off, the quiet while he types; and D4460's look.
 **Told, no answer needed:** a wave with a B or R typed still flies once turned SC, so it stays in the flying count (F11); a brief-only line sorts last; `BRF` and `PREBRIEF` are no BRIEF.
 **Silent still:** `VL IN TIME 0800 CHANGED TO 0900`; `VL/RU IN TIME 0900/1000`; `IN TIME 0900 RU BRING NVG` on one row (VL none); `VL IN TIME 0900 RU STEP 1200` (RU at 09:00).
+
+## 12. The mend after the reader on section 11 (23 Dec 26, chat 560; it wins over sections 1 to 11)
+A fresh Opus read section 11 against all his answers (D4171): READY WITH CHANGES. The host ran each claim the model can show (`D:/raptor-work/560/repro.mjs`): each holds. Its report: `D:/raptor-work/560/reader-report.md`.
+These wordings are not in a model: the build's tests are the proof. The test list is section 6, `cases2.txt` and the list below; `check3.mjs`'s properties (fold, cut, join) run on the real code too.
+
+**The reading**
+1. In a line that does not say IN TIME, EACH of BRIEF, STEP and T/O takes its times, not only the first. The stretch after one runs to the next such word, or to a formation first named after that word's own time. TAKE OFF, with a space, is T/O too.
+2. Where a time stands straight before such a word (spaces and marks only) and another after it has a formation's name beside it, the one before is the word's. A time straight before the first formation named after the word's own time is that formation's, unless `-` or TO joins it to the word's.
+3. A time that stands against a formation's name, with a `+` or a comma between it and the word, is not the word's (`VL 0900 + MASS BRIEF`).
+4. BRIEF joined to IN TIME by `+`, before IN TIME, shares the time (`0900H: BRIEF + IN TIME`).
+5. A figure followed by a month's name is a date.
+6. TBC, TBD and TBA are no time. A readable time straight after one (spaces, marks, AT or IS between) is the line's in-time. With none there the line is unread, and its note waits. `RU IN TIME 10.00 1000` stays unread. This settles the words' point 3.
+
+**The cut and the join**
+7. In a row that opens with a time, a time after a name or its IN TIME that stands straight before BRIEF, STEP or T/O, or straight before the next formation's name, is not that name's own.
+8. Point 10's "since the last time": a brief's, step's or take-off's time does not count as that time, unless the right side also has such a word with a time of its own.
+9. The guard's row under the bare word BRIEF (3.3) covers STEP and T/O too, words before them (`MASS BRIEF`) and AT after them.
+10. Point 9 holds with the time first (`0900 IN TIME, RU 1000`); the model has this wrong.
+
+**The notes: section 4's table is REPLACED by this**
+11. Told at once, whatever else is typed: a time tried and not read, by today's tests alone, asked with the brief's, step's and take-off's times blanked. The newly known slips (`O900`, `10AM`, `10 00`) wait, as TBC does.
+12. Once the box is left and the formation has a take-off, for each formation the line speaks for:
+
+| the line, which gives no in-time | the note |
+|---|---|
+| names it; it has no in-time and no rally in its R box | yes |
+| names it; it has a rally, or the whole wave's in-time | only if the line says IN TIME |
+| names it; it has another line of its own | no |
+| names nobody; the formation has no in-time | only if the line says IN TIME |
+| RALLY AFTER IN TIME as point 7 of section 11 has it | never |
+| says BRIEF, STEP or T/O and not IN TIME, a time in it or not | never |
+
+13. A line naming nobody gives ONE note, headed by the wave's name, whichever formations it fails. A line naming several gives one each, with that formation's own take-off (the words' point 1).
+14. The 8 hours: a note only where the in-time is more than 8 hours before BOTH the first take-off (section 11, point 12) AND the take-off of a formation the line puts in, each after D503. `VL IN TIME 0900` with `IN TIME 1300` in another box: RU, off at 13:40, gets none. In finding the first, a take-off more than 12 hours earlier by the clock than another of the wave counts as after midnight.
+15. Only the box being typed in is quiet. Other lines keep their notes as the saved wave gives them.
+
+**What a builder would have guessed**
+16. Auto sort needs one key a stored line: the earliest of its pieces (D594).
+17. The ✕ on a stored row that reads as two but was never cut takes the whole row; on one newly typed, the first part only (D4404).
+18. "All changes" for one row cut in two: the two lines with " / " between (D4406).
+19. A typed turn back restores the kept night (section 11, point 21); the board's list sets night by the title picked and drops the kept mark. 5.1 and 5.2 are read so.
+20. Sections 2.1 and 2.3 still say an unread time that opens the line stops it: point 5 of section 11 overrides them.
+
+**Agent's readings to put in the full rows as the job closes, and to tell him:** 1's TAKE OFF, 2, 3, 4, 6, 14's 12 hours and "both", 17's stored row. **Silent still, to tell him:** `VL IN TIME 0900 STEP 1155 RU 1000` (RU at 09:00). `VL IN TIME BRIEF 1020 0900` gets the note.
+
+```
+# section 12's lines, same key as section 6
+VL T/O 1240 RU T/O 1340 ; - -
+VL IN TIME 0900 || VL T/O 1240 RU T/O 1340 ; 0900 -
+VL STEP 1155 RU STEP 1255 ; - -
+VL BRIEF 1020 RU BRIEF 1120 ; - -
+BRIEF 1020 VL STEP 1155 ; - -
+TAKE OFF 1240 ; - -
+1020 BRIEF VL 0900 ; 0900 -
+1020 BRIEF 0900 VL ; 0900 -
+1240 T/O VL 0900 ; 0900 -
+T/O 1240, 0900 VL ; 0900 -
+BRIEF 1020 0900 VL 1000 RU ; 0900 1000
+BRIEF 1020-1050 VL ; - -
+0900H: VL IN TIME, 1240H: T/O, 1000H: RU IN TIME, 1340H: T/O ; 0900 1000
+0900 VL IN TIME, 1020 BRIEF, 1000 RU IN TIME, 1120 BRIEF ; 0900 1000
+VL IN TIME 0900 | STEP | 1155 ; 0900 -
+VL IN TIME 0900 | T/O | 1240 ; 0900 -
+RU MASS BRIEF ; - -
+RU BRIEF AT BLDG 12 ; - -
+RU T/O DELAYED ; - -
+VL IN TIME 0900 | BRIEF WITH RU ; 0900 -
+IN TIME 0900 || RU 1040Z ; 0900 0900!
+VL IN TIME 0900 || RU IN TIME 1000 || 1040Z ; 0900! 1000!
+VL IN TIME 0900 || IN TIME 1300 ; 0900 1300
+VL IN TIME 24 DEC 0900 ; 0900 -
+0900 IN TIME, RU 1000 ; 0900 1000
+VL 0900 BRIEF 1020 RU 1000 BRIEF 1120 ; 0900 1000
+VL IN TIME 0900 BRIEF 1020 RU 1120 ; 0900 0900
+VL IN TIME 0900 STEP 1155 RU 1000 ; 0900 0900
+VL 0900 + MASS BRIEF ; 0900 -
+0900 VL, STEP WITH RU ; 0900 0900
+0900 VL + WX/NOTAMS + MASS BRIEF BLDG 12 ; 0900 -
+RU IN TIME TBC 1000 ; - 1000
+RU IN TIME TBC | 1000 ; - 1000
+RU IN TIME 10.00 1000 ; - -!
+VL IN TIME BRIEF 1020 0900 ; -! -
+```
+Tested apart, the lists having no room for them: `0900 VL 1000 RU 1100 TG`, three formations, each at its own time; RU with a rally in its R box; VL off 23:30 and RU 00:30 with `IN TIME 1600` (no note: 7½ hours); RU off 14:30 with `VL IN TIME 0900` and `IN TIME 0600` (no note).

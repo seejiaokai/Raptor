@@ -21,14 +21,14 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/intime-glued-time-532 -->
-### CHAT 560 — [INTIME-ONE-RULE]: took over from chat 557 (archived); the reader on section 11 is running, then the build — written 23 Dec 26, about 20:25; verify before use
+### CHAT 560 — [INTIME-ONE-RULE]: the plan mended after its last reader (section 12); being BUILT by two fresh Opus helpers — written 23 Dec 26, about 20:40; verify before use
 - **Branch:** `claude/intime-n1-n2`; notes and a drawing script only, no pull request; they go live with the job. Nothing in the app is changed.
-- **The plan:** `raptor-port/docs/superpowers/plans/2026-12-23-intime-one-rule-plan.md`. Its section 11 wins over sections 1 to 10. Astra is out of allowance until 27 Dec, 05:58; a Fable sat in, nothing owed.
+- **The plan:** `raptor-port/docs/superpowers/plans/2026-12-23-intime-one-rule-plan.md`. Its section 12 wins over 11, and 11 over 1 to 10. Astra is out of allowance until 27 Dec, 05:58; a Fable sat in on the plan, nothing owed. The reader on section 11 (D4171, a fresh Opus) found 15 points, each run by the host; its report `D:/raptor-work/560/reader-report.md`.
 - **His answers:** D4456 to D4460, and on the drawing *"All as recommended"*: D4461 (BB hides its lines), D4462 (when a note shows), D4463 (the words and the bold's look, look-only), D4464 (`0900 WX NOTAMS` counts, as today).
 - **The notes' words:** `raptor-port/docs/superpowers/briefs/2026-12-23-intime-notes-words.md`: Opus drafted, a fresh Opus adjusted, a third read them cold. It holds five points the build must test.
 - **The drawing:** `raptor-port/docs/mock/2026-12-23-intime-one-rule/` (`draw.mjs`, `kit.mjs`, `words.mjs`), run by `D:/raptor-work/557/probe/shoot.sh` (five groups side by side, one PC place each). **The page he answered:** https://claude.ai/artifact/FD5tBhd9Pv1oUt4DTDfV5n (private to him; its pictures in `img/` beside the script, the page itself written by `D:/raptor-work/557/page/build.py`). Reviewed by a fresh Opus (D4337), 23 fixes taken. The foot of the page tells him the changed readings, `BRF`, and the rest of the new words.
-- **Chat 560 so far:** nothing in the app is changed. The evidence sheet is laid down: `raptor-port/docs/handpass/2026-12-23-intime-one-rule.md`. Its files: `D:/raptor-work/560/`.
-- **NEXT:** (1) one fresh reader on the plan's section 11 against all his answers (D4171; started 23 Dec, a fresh Opus), what it finds mended; (2) build in the plan's section 9 order, a read after its step 3, the FULL check; the walk: first guess two walkers, sized later.
+- **Being built, 23 Dec:** the work orders `D:/raptor-work/560/order-common.md`, `order-a.md` (reading, cut, join, notes: this branch, in the chat's own copy) and `order-b.md` (the typed title: branch `claude/intime-title-560`, copy `D:/raptor-work/560/title`, not pushed). The evidence sheet: `raptor-port/docs/handpass/2026-12-23-intime-one-rule.md`, its tables empty.
+- **NEXT:** (1) A's work checked by the host, then read blind (D4054); (2) the bold formations, the quiet while typing and the box points (11.13, 11.15, 11.16, 12.15), with B's branch brought in; (3) the pull request, the FULL check; the walk: first guess two walkers, sized later; (4) as it closes, section 12's agent's readings into the full rows, a fresh Opus checking, and told to him.
 - **After it, recommended:** [SCHED-PRESS-ODDITIES] 3, the first press after typing in a box is lost.
 - **Told to him, no answer needed:** lines that come back in an amendment carry no mark.
 - **Chat 530's branch** (`claude/msq-530-escape`) changes `drag.ts` and `rowdrag.ts` too: `dropDragInHand()` and `cancelRowDrags()`; whoever joins `main` second makes the two one.
