@@ -1,5 +1,7 @@
 # The file map — where each source file lives and what it does
 
+23 Dec 26 on `claude/ecstatic-bell-f9f3a0` ([FIND-YOUR-WAY], his D4372). **New:** `scripts/find-your-way/routes.mjs` (where to click for the common tasks, the one source), `scripts/find-your-way/page.mjs` (writes `docs/find-your-way.md` from it; `--check` is red when the two differ), `docs/find-your-way.md` (the page an agent or a walker reads, never edited by hand), `e2e/find-your-way.spec.ts` (the `raptor` project: the page level with its routes, and every route pressed at 1440 and at a phone's 402). **Changed:** `playwright.config.ts` (the new file in the `raptor` project).
+
 21 Dec 26, chat 488 — [LW-NEW-SQN-EMPTY]. `src/leavewar/msq-new-sqn-second-visit.test.tsx` checks late joiners’ rows and that the grid sizes missing months before measuring on leaving and returning.
 
 20 Dec 26, chat 486 — [C389-MSQ-FAULTS]. In `src/leavewar/sync.ts`, `oilOpenOn` lists the squadron’s unanswered
