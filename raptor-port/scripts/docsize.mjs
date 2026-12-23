@@ -842,9 +842,20 @@ function rulings(allow) {
      full-text folder joins every read, so a row moved into it is a move, never a loss. */
   const ever = new Set(dBase)
   const since = BASE ? (tryGit('log', '--format=%H', `${BASE}..HEAD`, '--', DECISIONS, RULINGS_ARCHIVE, RULINGS_DIR, FULL_DIR) || '').split('\n').filter(Boolean) : []
+  /* Each DIFFERENT old version is read once, found by its id, and only its rulings' numbers are kept (23 Dec 26). It read
+     every file again at every commit and kept each text: on a branch of 2,400 commits that was 9 minutes and more than
+     the 4 GB Node may hold, so the check died with no record lost. One id is one text, so no number is missed; a read
+     that fails is not marked as done, and the next commit holding that version asks again. */
+  const versionsRead = new Set()
   for (const c of since)
-    for (const f of [DECISIONS, RULINGS_ARCHIVE, ...(tryGit('ls-tree', '-r', '--name-only', c, '--', RULINGS_DIR, FULL_DIR) || '').split('\n').filter(f => f.endsWith('.md'))])
-      for (const r of rulingRowsIn(f, tryGit('show', `${c}:${f}`) || '')) if (r.kind !== 'short') ever.add(r.d)
+    for (const l of (tryGit('ls-tree', '-r', c, '--', DECISIONS, RULINGS_ARCHIVE, RULINGS_DIR, FULL_DIR) || '').split('\n')) {
+      const [, id, f] = /^\d+ blob (\w+)\t(.+\.md)$/.exec(l) || []
+      if (!id || versionsRead.has(id)) continue
+      const text = readGit(REPO, ['cat-file', 'blob', id], 64 << 20) // not through tryGit, which would keep the text
+      if (text === null) continue
+      versionsRead.add(id)
+      for (const r of rulingRowsIn(f, text)) if (r.kind !== 'short') ever.add(r.d)
+    }
   for (const d of ever) if (!cNow.has(d) && !allow.has(d)) fails.push(`${d} is GONE from the rulings (${DECISIONS}, ${RULINGS_DIR}/, ${FULL_DIR}/, ${RULINGS_ARCHIVE}) — a ruling number is never lost${cBase.has(d) ? '' : ' (it was added in a commit since the base)'}`)
   for (const [d, n] of cNow) if (n > 1 && n > (cBase.get(d) || 0) && !allow.has(d)) fails.push(`${d} now appears ${n} times across the rulings files — a row is MOVED, never copied; and a clash with a parallel branch renumbers that branch's own row (D78)`)
 
