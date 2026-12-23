@@ -4,7 +4,7 @@
 import { DAYS } from '../engine/data'
 import { inpId, inputCoversDate, idsOf, holds } from '../engine/inputs'
 import { lineReaches } from '../engine/editlog'
-import { lineInputOn } from '../engine/lineinput'
+import { lineInputIn, lineInputOn } from '../engine/lineinput'
 import { posKey } from '../engine/rowids'
 import { standsOn } from '../engine/overlay'
 import type { CLine } from './changesmodel'
@@ -17,7 +17,8 @@ export function jumpOf(l: CLine, days: string[], pick: string | null): { keys: s
     /* WHERE THE LINE LEADS FROM THE DAY LOOKED AT (engine/lineinput.ts — the one answer every reader asks): one line may name
        days several inputs hold, and read by its first id alone Friday's line opened Tuesday's leave, and Ranger's old line
        the leave he had since handed to Hunter. None there now: the line is listed, not a button */
-    const inp: any = lineInputOn(l.rows && l.rows[0] ? l.rows[0] : l, pick && days.includes(pick) ? pick : days[di0])
+    const row = l.rows && l.rows[0] ? l.rows[0] : l
+    const inp: any = pick && days.includes(pick) ? lineInputOn(row, pick) : lineInputIn(row, days)
     if (!inp) return null
     const iid = String(inpId(inp))
     const keys: string[] = []
