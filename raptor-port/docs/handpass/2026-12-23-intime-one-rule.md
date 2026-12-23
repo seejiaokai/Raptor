@@ -143,13 +143,21 @@ High risk (crew rest, OIL, the published record): FULL. Scenarios by two fresh O
 
 ## The walk
 
+**Walk:** 82 scenarios in six walks in Claude's cloud (C1 14, C2 6, C3 8, C4 20, C5 19, C6 15), desktop and WebKit phone, each by a fresh Opus 5.6 on high, 24 Dec 26, 00:40 to 04:09. Three faults found, all in the typed title and all mended: two walked again (C3), the third (the page's top) held by its browser test, NOT yet walked again. The reading rule: 54 of 54, on the build of 452369b1aa; its choosing is being rebuilt, so what changes is to be walked again.
+
+**The drawing check** (24 Dec 26, 04:18): the approved drawing's own scenes on the build, 13 of 15 pictures the same dot for dot. One mended (words typed over a bold name stood bold while he types), one put to him (a BB wave's long label on a phone).
+
+**The guide to where things are** (D4372): three routes added, a wave's in-time, one for each formation, a wave turned into SC, AVALON or BB; pressed by the host on the build, desktop and phone, 24 Dec 26, 04:35.
+
 ## The reads
 
 - **The FIRST build's reading rule** (a fresh Opus, blind, 23 Dec 26): the design WRONG; redesigned by a fresh Fable and, apart, a fresh Opus (D4340). Opus's was built: the plan's sections 13 and 15 hold the scores.
 - **The hidden lines on the build that stands** (24 Dec 26, 03:21; half B opened then for the first time): everyday 96 of 100, awkward 44 of 46, none later than typed, none left out unseen. The first build on the same half: 96 and 41, one later, two left out. The mark set beforehand is met.
 - **The host's own read** of the reader, the join and the notes (24 Dec 26, 03:30): sound.
 - **A fresh Opus, blind, on the reader's code** (24 Dec 26, 03:23 to 03:44, commit 30bceba3b0; `D:/raptor-work/567/read-e/report.md`): the shape right, **the choosing WRONG**. Ten findings; the host ran 21 of its lines and each holds. On its own 243 lines: 207 right (the first build 167), 8 later, 15 left out. The worst: `IN TIME 0900 VL SIM 1020` (VL 10:20, right before), `VL IN TIME 0830, ALL IN TIME 0900` (RU left out), `0900 BRIEF 1020 VL` (10:20), `VL IN TIME 1 HR BEFORE 1020 BRIEF` (10:20, its note gone). It also found the widened excuse of the BRIEF property too wide (389 of 1,881 cases, 29 needed): the property is to be tightened with the redesign. No stale kept reading; speed fine on real lines, 1.05 s on a made line of 406 letters.
-- **So a fresh Fable redesigns the choosing** (D4340), tried on a new hidden set; the first set is spent.
+- **So a fresh Fable redesigned the choosing** (D4340, extra; 24 Dec 26, 03:45 to 04:25): the plan's section 16, with the host's scores on the new hidden set.
+- **Each reader's own finds** (D4122): the code reader, ten findings, all reproduced, one of them (a man silently left out by `EVERYONE ELSE` or a slip) met by walk C4 too, the other nine its alone. The walkers, three faults, theirs alone. Tokens of the walkers not known.
+- **STILL TO COME, before this is ready:** a blind read of section 16's build; the final code reads at high risk (two fresh Opus in Astra's two seats, nothing owed; one Opus on security).
 
 - **The hidden lines, half A, on the FIRST build** (chat 567, 23 Dec 26, before the redesign was run): everyday 96 of 100 at the right time, 3 silently early, 1 noted, none later; awkward 39 of 46 (4 more marked `?`), 4 silently given no in-time where the app's default is later than meant, 2 early, 1 given to a formation not meant. The files' fingerprints and the scorer, written before the run, are kept with them.
 
@@ -160,5 +168,8 @@ High risk (crew rest, OIL, the published record): FULL. Scenarios by two fresh O
 ## What was not walked, and why
 
 - **No second design made alongside** (his choice, 23 Dec 26, *"Hidden test lines"*): the redesign is tested on lines its maker never saw instead; a second design only if it does badly. The question, the risk he was told and the mark: the plan's section 13.
+- **Not walked, by 04:40 on 24 Dec:** the page-top mend again; print for BB; the next-week preview's bold; the free-crew strip and a SANS man's hours; the day-details window; the spreadsheet export; a wave with cut lines dragged to a new place; the phone's own keyboard and paste menu; exact looks, fit and wrapping beyond the drawing check.
 
 ## The gates
+
+- GitHub's run on [pull request 1052](https://github.com/seejiaokai/Raptor/pull/1052): 26 passed, none failed, on 217a8318bc, c514a25817 and 4156b180e0 (24 Dec 26, 04:35).
