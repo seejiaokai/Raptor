@@ -299,6 +299,14 @@ test('read 2: checks asked back to back leave three seconds between them for the
   assert.equal(waiting.done, true, 'the small job did not get in')
   free(w.lock)
 })
+test('fifth 1: a check that gave the PC back within this very millisecond counts too', async t => {
+  const w = world(t), now = Date.now(), at = (now + 0.9) / 1000
+  // a file's time carries parts of a millisecond, the clock does not: it read as a time still to come, and was passed over
+  fs.writeFileSync(join(w.root, 'freed'), '')
+  fs.utimesSync(join(w.root, 'freed'), at, at)
+  t.mock.method(Date, 'now', () => now)
+  await assert.rejects(w.ask('claude/one', { waitMs: 400 }), /PC BUSY/)
+})
 test('read 3: a walk past its usual length and over five minutes old ends the ask at once', async t => {
   const w = world(t), began = Date.now()
   w.history(join(w.root, 'history.jsonl'), 'walk a.mjs', MINUTE)

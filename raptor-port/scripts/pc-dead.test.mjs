@@ -169,10 +169,13 @@ test('D2 a helper is refused when the mark cannot be written, and the walk is no
 const HIDDEN = "chromium['lau'+'nch']()", PLAIN = 'chromium.launch()'
 function testFile(w, body, name = 'jam.test.mjs') {
   const pw = join(w.dir, 'node_modules', 'playwright-core')
-  fs.mkdirSync(pw, { recursive: true })
-  fs.writeFileSync(join(pw, 'package.json'), '{"name":"playwright-core","main":"index.js"}')
-  fs.writeFileSync(join(pw, 'index.js'), `const {EventEmitter}=require('node:events')
+  // once in each world: written again beside a program already started, that one can find it empty
+  if (!fs.existsSync(pw)) {
+    fs.mkdirSync(pw, { recursive: true })
+    fs.writeFileSync(join(pw, 'package.json'), '{"name":"playwright-core","main":"index.js"}')
+    fs.writeFileSync(join(pw, 'index.js'), `const {EventEmitter}=require('node:events')
 exports.chromium={launch:async()=>{console.log('OPENED');const b=new EventEmitter();b.close=async()=>{b.emit('disconnected')};return b}}`)
+  }
   const path = join(w.dir, name)
   fs.writeFileSync(path, `import test from 'node:test'
 import {createRequire} from 'node:module'
