@@ -1836,7 +1836,8 @@ top bar: the next paragraph's own (D1645 since 5 Nov 26). Pinned by `ui/boardkey
 opened by Enter, Space or ↓ on its button (↓ in the role box — `interactions.ts routeMenuKey`) puts the keys on its first
 pick (`.wm`, not the pencil); ↑ ↓ move through every button in it, round the ends; Enter or Space picks, the keys then
 back on its button (`board.ts popMenu`; the stores menu keeps them on the store pressed though it draws its buttons
-again). "By the keys" is the last Enter, Space or ↓ pressed on that button with no pointer pressed since; a menu opened by
+again). A role picked by the mouse while the caret is in the role box gives the caret back to it; a finger's pick leaves the
+keys down (23 Dec 26). "By the keys" is the last Enter, Space or ↓ pressed on that button with no pointer pressed since; a menu opened by
 the mouse or a finger is as before. The ring is the app's cyan keyboard ring, `:focus-visible` only (`10-board-history.css`
 — inside a pick's edge, outside the small buttons). The board's day and week chips (`board.ts dayTabsHTML`) and the edit
 week's day name (`html.ts`, `.dow.crewday`) are `role="button"` `tabindex="0"` stops pressed by Enter and Space (`SchedBoard.tsx`

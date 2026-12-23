@@ -1729,12 +1729,17 @@ function popMenu(anchor: HTMLElement, html: string, onPick: (e: any, close: () =
      from strings a moment later, so the button is found again then (locate) — unless what the pick opened (a window) has
      taken them meanwhile (keysBack leaves them there). A press of the mouse in Chromium gives the item the keys too, so a
      mouse pick there comes back to the button as well; on a phone, and in Safari, a tap gives an item no keys and nothing moves.
+     With the caret in the duty role's own box the item never gets the keys: the press leaves them in the box and the click
+     leaves it before the item acts (textedit.ts, 23 Dec 26). So it is asked at a mouse's press whether the box held them. A
+     finger's pick leaves them down: given back, a phone's keys would drop and rise again.
      ONLY ONCE THE REDRAW HAS RUN (the fresh read's F1, 5 Nov 26): put back at once, the keys landed in the OLD button — for the
      duty role's list that is its text box, and with the caret in it the board withholds that panel's redraw, so the box went on
      showing the words it had before the pick; typed over, those words were saved over the pick. A moment later the panel has
      been drawn with the pick and the keys go to the new box. */
+  let held = false
+  box.addEventListener('pointerdown', (e: PointerEvent) => { held = e.pointerType === 'mouse' && back() === document.activeElement })
   box.addEventListener('click', (e: any) => onPick(e, () => {
-    const had = box.contains(document.activeElement)
+    const had = held || box.contains(document.activeElement)
     box.remove()
     if (had) setTimeout(() => keysBack(back), 0)
   }))
