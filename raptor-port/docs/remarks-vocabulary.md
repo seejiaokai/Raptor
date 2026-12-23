@@ -128,7 +128,7 @@ rally lacking an applicable in-time. A clock attempted in a spelling the reader 
 take — `8h00`, `8.00`, `08.00`, `09:000`, or digits glued to a word other than IN TIME (`0800RALLY`) — is a malformed
 clock too and gets the same line (W19, 5 Oct 26; against the words IN TIME, before or after, it is a time: D4317, D4319); digits that are plainly not a clock
 (`FL240`, `2 SHIPS`, `2.5 HRS`) do not. A time only half typed (`10:0`, `9:3`, `09:`) gets the line too, but only in a
-line that says IN TIME and has no other time (D4405); `09:` with nothing after it counts only where it opens the line, stands straight after IN TIME or ends the line; elsewhere it is a label (`WAVE 2:`), not a time. Other clockless notes remain inert.
+line that says IN TIME and has no other time (D4405); `09:` with nothing after it counts only where it opens the line, stands straight after IN TIME or ends the line; elsewhere it is a label (`WAVE 2:`), not a time. So does a line that ends in IN TIME and a bare hour (`RU IN TIME 10`, D4409); `VL IN TIME 2 SHIPS` does not. Other clockless notes remain inert.
 Drafts save and first publication, amendments and correcting reissues all remain
 allowed with a timing warning (D509); issued copies keep the warning normally.
 The add button's nominal lead and words are both set in Logic (D510/D511).

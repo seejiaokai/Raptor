@@ -107,8 +107,13 @@ const ATTEMPTS=[new RegExp(LEAD+'(?:\\d{1,2}:\\d{2}|\\d{3,4})(?:\\s*[HL])?'+TAIL
 const FIG='\\d{1,2}:\\d(?!\\d)', BARE='\\d{1,2}:(?:\\s*[HL])?';
 const halfTyped=new RegExp([LEAD+FIG,'^\\s*'+BARE+TAIL,'(?:^|[^A-Za-z0-9])IN[\\s-]*TIME\\s*'+BARE+TAIL,LEAD+BARE+'\\s*$'].join('|'),'i');
 const saysInTime=/(?:^|[^A-Za-z0-9]|\d:\d?\s*[HL]?)IN[\s-]*TIME(?![A-Za-z])/i;
+/* …AND A BARE HOUR (owner D4409, 23 Dec 26): one or two figures that stand straight after IN TIME and end the line ("RU IN
+   TIME 10"), the same slip with no colon typed; "IN TIME 2 SHIPS" is none. Typed on the row under the words it is one too.
+   Known limit: "RU IN TIME 10 WX" is not told. */
+const HOUR='\\d{1,2}(?:\\s*[HL])?\\s*$', SAID='(?:^|[^A-Za-z0-9])IN[\\s-]*TIME\\s*';
+const bareHour=new RegExp(SAID+HOUR,'i'), hourRow=new RegExp('^\\s*'+HOUR,'i'), endsInTime=new RegExp(SAID+'$','i');
 /* every clock and every try at one, taken out to see whether a line has words of its own: the h of "8h00" is none */
-const TRIED=[CLOCK,...ATTEMPTS.map(re=>new RegExp(re.source,'gi')),new RegExp(LEAD+'(?:'+FIG+'|'+BARE+TAIL+')(?:\\s*[HL](?![A-Za-z0-9]))?','gi')];
+const TRIED=[CLOCK,...ATTEMPTS.map(re=>new RegExp(re.source,'gi')),new RegExp(LEAD+'(?:'+FIG+'|'+BARE+TAIL+')(?:\\s*[HL](?![A-Za-z0-9]))?','gi'),new RegExp('^(\\s*)'+HOUR,'i')];
 const immediateWord=bounded('RALLY[ \\t]+AFTER[ \\t]+IN(?:[ \\t-]+TIME|TIME)?');
 export function parseReportingLines(w:any):ReportingLine[]{
   const css=[...new Set<string>((w.formations||[]).map((f:any)=>String(f.cs??'').trim()).filter(Boolean))];
@@ -127,7 +132,7 @@ export function parseReportingLines(w:any):ReportingLine[]{
     const targets=css.filter(cs=>bounded(cs.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(text));
     /* W19 (5 Oct 26): a clock ATTEMPTED in a spelling the reader does not take — 8h00, 8.00, 0800IN — gets the same
        "no recognised clock" line as 25:90; digits that are plainly not a clock (FL240, 2 SHIPS, 2.5 HRS) do not. */
-    const malformed=clock==null&&(ATTEMPTS.some(re=>re.test(text))||(saysInTime.test(text)&&halfTyped.test(text)));
+    const malformed=clock==null&&(ATTEMPTS.some(re=>re.test(text))||(saysInTime.test(text)&&halfTyped.test(text))||bareHour.test(text));
     return {index,text,clock,activities,targets,immediate,malformed};
   });
 }
@@ -139,7 +144,8 @@ export function parseReportingLines(w:any):ReportingLine[]{
    One exception to "joins the one above": where that one has its time and its words already, and the next timed line lacks
    what this one says — it is only a time, or this names a formation and it names none — the line opens the next in-time
    ("VL IN TIME", "0900", "RU IN TIME", "1000" on four lines are VL at 09:00 and RU at 10:00). A half-typed time under a line
-   that says IN TIME is such a next time too (D4405): "RU IN TIME" over "10:0" opens a line of its own, with the note.
+   that says IN TIME is such a next time too (D4405): "RU IN TIME" over "10:0" opens a line of its own, with the note; a bare
+   hour right under the words IN TIME the same (D4409).
    And no row joins where its time, or the one above's, would then be neither read nor told: "09:" is a try only where it
    opens or ends its line, so "WX/NOTAMS" joined under "IN TIME RU 09:" took RU's note away (23 Dec 26). */
 export function reportingLinesTyped(typed:string[],w:any):string[]{
@@ -150,7 +156,7 @@ export function reportingLinesTyped(typed:string[],w:any):string[]{
   typed.forEach((text,i)=>{
     const now=each[i]!, above=out.length?read(out[out.length-1]!):null;
     let says=now.says;
-    const next=each.slice(i+1).find(x=>x.timed||((says=says||x.says)&&x.half));
+    const next=each.slice(i+1).find((x,k)=>x.timed||((says=says||x.says)&&x.half)||(hourRow.test(typed[i+1+k]!)&&endsInTime.test(typed[i+k]!)));
     const opens=!above||(now.timed?above.timed:above.timed&&above.words&&!!next&&(!next.words||(now.named&&!next.named)));
     if(opens||((now.timed||above.timed)&&!read(out[out.length-1]+' '+text).timed))out.push(text); else out[out.length-1]+=' '+text;
   });

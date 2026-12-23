@@ -315,6 +315,15 @@ describe('D4318 two lines in one In-time box become two In-time lines', () => {
     expect(at('RU'), 'the whole wave\'s line, never VL\'s').toBe('06:30')
   })
 
+  it('D4409 a bare hour under VL\'s line stands alone with the red note, and so it does typed in a box of its own', async () => {
+    const NOTE = (n: number) => `RU: reporting line ${n} has no recognised clock. Check the time.`
+    const said = () => document.querySelector('#eWeek .intimes[data-intimes="0|0"] [data-reporting-feedback]')!.textContent
+    expect(await put(WEEK, 0, 'VL IN TIME 0900<br>RU IN TIME 10')).toBe(NOTE(2))
+    expect(lines()).toEqual(['VL IN TIME 09:00', 'RU IN TIME 10', 'WX 06:30'])
+    expect(said()).toBe(NOTE(2)); expect(at('RU'), 'the whole wave\'s line, never VL\'s').toBe('06:30')
+    await put(WEEK, 0, 'RU IN TIME 9'); expect(lines()[0]).toBe('RU IN TIME 9'); expect(said()).toContain(NOTE(1))
+  })
+
   it('what the box shows, read back and folded, is the line stored: a visit writes nothing (`WAVE 1:0900` too)', () => {
     const d = document.createElement('div')
     const bits = ['VL', 'IN TIME', '1:', '10:0', ':', '0900', '900', '1000H', '9:00', '2590', '1', '12', 'H', ' ', ' ', ',', '/', '8h00']
