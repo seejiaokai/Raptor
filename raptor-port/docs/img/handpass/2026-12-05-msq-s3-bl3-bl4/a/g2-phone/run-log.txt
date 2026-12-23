@@ -1,0 +1,25 @@
+a283-a-g2p v1 · lot g2-phone · base http://localhost:4749 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\a\g2-phone · 2026-12-05T03:20:52.088Z
+  signed in us9 
+  [FAIL] W5 F-S7 phone (Osprey, 149 member, View-only Sched): "Saber · 142" in plain letters, the dot with a space each side, the outsider's name the same colour as Kestrel's, no box; names only on the phone (role words hidden) :: {"names":null,"roles":[],"colors":[],"rows":[]}
+  [PASS] W6 F-S8/A-S2 phone 402 (Osprey): the four names readable, each long outside name kept whole with its number on one row, the line wraps, nothing wider than the screen :: {"names":["Merlin","Sidewinder · 142","Talisman · 142","Wildcard · 142"],"rows":[["Merlin",1,128,160,215],["Sidewinder · 142",1,167,253,215],["Talisman · 142",1,260,334,215],["Wildcard · 142",1,16,90,233]],"box":{"left":1,"top":210,"w":376,"h":44,"right":377},"docW":402,"vw":402}
+  signed in us 
+  [FAIL] W7 F-S10 phone (Ranger, 142 member): 142 Monday reads "Kestrel · 149" in SKED CK, Saber and Hunter plain :: {"inView":"142","names":null}
+  signed in ad9 (no app or access card seen)
+  press: not drawn #burger
+  press: not drawn #drawerNav a[data-page="editsched"]
+  go: CURPAGE never editsched
+  press: not drawn #burger
+  press: not drawn #drawerNav a[data-page="editsched"]
+  go: CURPAGE never editsched
+  openBoard: no board door for day 0
+  [FAIL] W5 F-S7 phone (Kestrel): the phone's edit week and board read the same "Saber · 142" as View-only Sched :: {"edit":"no surface #eWeek .day[data-day=\"0\"]","board":"board not opened","editRoles":[],"boardRoles":[]}
+  press: not drawn #burger
+  press: not drawn #drawerNav a[data-page="editsched"]
+  go: CURPAGE never editsched
+  STEP ERROR W10-phone TypeError: Cannot read properties of null (reading 'map')
+  [NOT WALKED] W10-phone :: {"error":"TypeError: Cannot read properties of null (reading 'map')"}
+  signed in us9 
+  [PASS] W6 A-S2 phone 375 (Osprey): the four names readable, each outside name whole with its number, the line wraps, nothing cut or wider than the screen :: {"names":["Merlin","Sidewinder · 142","Talisman · 142","Wildcard · 142"],"rows":[["Merlin",1,128,160,215],["Sidewinder · 142",1,167,253,215],["Talisman · 142",1,260,334,215],["Wildcard · 142",1,16,90,233]],"box":{"left":1,"top":210,"w":349,"h":44,"right":350},"docW":375,"vw":375}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+g2-phone: 3 PASS · 3 FAIL · 0 RECORD · 1 NOT WALKED

@@ -1,0 +1,134 @@
+{
+ "phone": {
+  "engine": "webkit",
+  "phone": true,
+  "hiddenBefore": {
+   "top": 112,
+   "bottom": 152,
+   "pinnedFoot": 142,
+   "bar": 49,
+   "keysTop": 538,
+   "under": true,
+   "underKeys": false,
+   "stuck": true
+  },
+  "hiddenAfter": {
+   "top": 150,
+   "bottom": 190,
+   "pinnedFoot": 142,
+   "bar": 49,
+   "keysTop": 538,
+   "under": false,
+   "underKeys": false,
+   "stuck": true
+  },
+  "lowBefore": {
+   "top": 397,
+   "bottom": 437,
+   "pinnedFoot": 142,
+   "bar": 49,
+   "keysTop": 538,
+   "under": false,
+   "underKeys": false,
+   "stuck": false
+  },
+  "lowAfter": {
+   "top": 397,
+   "bottom": 437,
+   "pinnedFoot": 142,
+   "bar": 49,
+   "keysTop": 538,
+   "under": false,
+   "underKeys": false,
+   "stuck": false
+  },
+  "rowBefore": {
+   "top": 666.5,
+   "bottom": 706.5,
+   "pinnedFoot": 142,
+   "bar": 49,
+   "keysTop": 538,
+   "under": false,
+   "underKeys": true,
+   "stuck": true
+  },
+  "rowAfter": {
+   "top": 489.5,
+   "bottom": 529.5,
+   "pinnedFoot": 142,
+   "bar": 49,
+   "keysTop": 538,
+   "under": false,
+   "underKeys": false,
+   "stuck": true
+  },
+  "noneLeftUnder": true,
+  "errors": []
+ },
+ "se": {
+  "engine": "webkit",
+  "phone": true,
+  "hiddenBefore": {
+   "top": 112,
+   "bottom": 152,
+   "pinnedFoot": 142,
+   "bar": 49,
+   "keysTop": 331,
+   "under": true,
+   "underKeys": false,
+   "stuck": true
+  },
+  "hiddenAfter": {
+   "top": 150,
+   "bottom": 190,
+   "pinnedFoot": 142,
+   "bar": 49,
+   "keysTop": 331,
+   "under": false,
+   "underKeys": false,
+   "stuck": true
+  },
+  "lowBefore": {
+   "top": 397,
+   "bottom": 437,
+   "pinnedFoot": 142,
+   "bar": 49,
+   "keysTop": 331,
+   "under": false,
+   "underKeys": true,
+   "stuck": false
+  },
+  "lowAfter": {
+   "top": 283,
+   "bottom": 323,
+   "pinnedFoot": 142,
+   "bar": 49,
+   "keysTop": 331,
+   "under": false,
+   "underKeys": false,
+   "stuck": true
+  },
+  "rowBefore": {
+   "top": 459.5,
+   "bottom": 499.5,
+   "pinnedFoot": 142,
+   "bar": 49,
+   "keysTop": 331,
+   "under": false,
+   "underKeys": true,
+   "stuck": true
+  },
+  "rowAfter": {
+   "top": 282.5,
+   "bottom": 322.5,
+   "pinnedFoot": 142,
+   "bar": 49,
+   "keysTop": 331,
+   "under": false,
+   "underKeys": false,
+   "stuck": true
+  },
+  "noneLeftUnder": true,
+  "errors": []
+ }
+}

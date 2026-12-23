@@ -1,0 +1,16 @@
+v1 · lot a5-finger · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\a\a5-finger · 2026-12-05T17:25:45.646Z
+  signed in ad 
+  [RECORD] C10-slow-drag-colour :: {"hue":275,"sw":"rgb(196, 146, 232)","previewFollows":true,"previewInSight":{"top":469,"bottom":597,"innerH":874,"inSight":true},"handleAtFinger":0.708913649025078}
+  [RECORD] C10-slow-drag-brightness :: {"light":{"v":87,"min":70,"max":88},"before":{"v":74,"min":70,"max":88},"sw":"rgb(225, 200, 243)","rowBox":{"save":{"x":37,"y":404.5,"w":54,"h":28},"reset":{"x":97,"y":404.5,"w":58.7,"h":28},"hue":{"x":46,"y":303.5,"w":310,"h":14},"light":{"x":46,"y":365.5,"w":310,"h":14},"row":{"x":23,"y":234.5,"w":356,"h":212},"scrollY":0,"pageScroller":0}}
+  [RECORD] C10-quick-flick-colour :: {"hueRightAfter":180,"hueSettled":180,"sw":"rgb(54, 212, 212)","note":"lesson 2: a flick that keeps rolling, or a handle that hops back"}
+  [RECORD] C10-tap-track-far :: {"hue":333,"sw":"rgb(226, 121, 168)"}
+  [RECORD] C10-drag-starts-above-the-track :: {"hue":[46,46],"moved":false,"pageScrolled":0}
+  [RECORD] C10-drag-starts-below-the-track :: {"hue":[46,193],"moved":true,"pageScrolled":0}
+  [RECORD] C10-drag-starts-above-30-the-track :: {"hue":[46,46],"moved":false,"pageScrolled":0}
+  [RECORD] C10-scroll-starting-on-slider :: {"scrollBefore":{"y":0,"can":0},"scrollAfter":0,"hue":44,"note":"a vertical swipe starting on the Colour handle: does it move the handle (it must not) and the page?"}
+  [PASS] C10 no sideways scroll, no page zoom, with a row open :: {"ov":{"docW":402,"innerW":402,"vv":1},"ov2":{"sx":0,"vv":1}}
+  [PASS] C10 Save's colour is on the real bell (shown on) :: {"real":"149+ rgb(54, 212, 133)","saved":"rgb(54, 212, 133)"}
+  [RECORD] C10-card-inside :: {"right":379,"iw":402}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+a5-finger: 3 PASS · 0 FAIL · 9 RECORD · 0 NOT WALKED

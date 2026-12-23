@@ -30,10 +30,13 @@
 //      and everything that never shows on the war leave a bid alone.
 //      The war's own writes (approve / move / remove) manage their requests
 //      themselves and skip this step (`inDoor`).
+//   4. D4069 — on either side of that door, newly covered leave hours
+//      remove an overlapping refusal whole, without a notice. Medical
+//      never removes a refusal. Approve owns the bids it is deciding.
 //
 // A restore (undo / redo) runs rule 2 only: it replays exact records.
 
-import { deferEffect as cmdDeferEffect, activeEnvelope } from '../command'
+import { deferEffect as cmdDeferEffect, activeEnvelope, type Change } from '../command'
 import { noteReplacedBid } from '../state/notices'
 import { CmdRefused } from '../command'
 import { HOOKS } from '../engine/hooks'
@@ -47,8 +50,8 @@ import { buildAbsenceIndex, contribsOfInput, inputDates, rosterBody, warCodeOf, 
 import { addDays, warHolding } from './engine'
 import { AM, FULL, PM, dayView, forbiddenPair, isLeaveCode, isSickCode, overlaps, winsOf, type Contrib, type Win } from './engine/dayview'
 import { creditWins, newRecId, portionOfCode, recsAt, requestWin, type CreditRec, type NoticeRec, type RequestRec, type WarRec } from './engine/warrecs'
-import { lwEditLists, rawState } from './state/store'
-import { inDoor, refreshAbsencesAndRepaint, sliceInput } from './sync'
+import { lwEditLists, rawState, recordsAt } from './state/store'
+import { inDoor, leaveReplacements, refreshAbsencesAndRepaint, sliceInput } from './sync'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 /** '2026-07-18' → '18 Jul'. Exported so the publish door names a day in the
@@ -66,8 +69,13 @@ const typeLabel = (code: string) => (code === 'ATTC' ? 'ATT C' : code === 'ATTB'
  *  claim, so it is not re-judged. */
 const claimKey = (r: WarInput) => JSON.stringify([idsOf(r).join('+'), r.type, r.date, r.endDate ?? null, r.yr ?? null, !!r.allday, r.half ?? null, r.s ?? null, r.e ?? null])
 
-function refuse(msg: string): never {
-  HOOKS.toast(msg, 'warn')
+export type InputClash = {
+  who: string; entry: string; existing: string; day: string; hours: string; medical: boolean
+}
+
+function refuse(msg: string, clash: InputClash): never {
+  // The passing note still reads the first two arguments. Leave its optional third (a link) empty.
+  HOOKS.toast(msg, 'warn', undefined, clash)
   throw new CmdRefused(msg)
 }
 
@@ -231,9 +239,14 @@ function vet(persons: ReadonlySet<string>, changedIds: ReadonlySet<string>, with
              would misdescribe what is in the way (owner, 20 Sep 26) */
           const realWins = winsOf(other)
           const at = realWins.length === 1 ? winText(realWins[0]!) : ''
-          if (isSickCode(other.code) && isLeaveCode(mine.code))
-            refuse(`${cs(p)} is on ${typeLabel(other.code)} on ${dm(d)}${at ? ` (${at})` : ''} — leave can't go over a medical`)
-          refuse(`${cs(p)} already has ${typeLabel(other.code)} on ${dm(d)}${at ? ` (${at})` : ''} — ${typeLabel(mine.code)} can't overlap it`)
+          const clash = {
+            who: cs(p), entry: typeLabel(mine.code), existing: typeLabel(other.code), day: dm(d), hours: at,
+            medical: isSickCode(other.code) && isLeaveCode(mine.code),
+          }
+          const when = clash.day + (at ? ` (${at})` : '')
+          if (clash.medical)
+            refuse(`${clash.who} is on ${clash.existing} on ${when} — leave can't go over a medical`, clash)
+          refuse(`${clash.who} already has ${clash.existing} on ${when} — ${clash.entry} can't overlap it`, clash)
         }
       }
       if (!withWork) continue
@@ -386,25 +399,62 @@ function replaceBids(changed: WarInput[]): string[] {
 }
 
 /* ---- the gate ------------------------------------------------------------ */
-function snapshot(): Map<string, string> {
-  const m = new Map<string, string>()
-  for (const r of warInputs()) if (r && r.iid && warVisible(r.type)) m.set(String(r.iid), claimKey(r))
-  return m
+function snapshot() {
+  const claims = new Map<string, string>()
+  const leaves = new Map<string, WarInput>()
+  for (const r of warInputs()) {
+    if (!r?.iid || !warVisible(r.type)) continue
+    const id = String(r.iid)
+    claims.set(id, claimKey(r))
+    // A form can edit the times or the people in place. Keep the old claim
+    // even if this row disappears in a split or is replaced under a new id.
+    if (isLeave(r.type)) leaves.set(id, { ...r, people: namedOf(r).map(({ p }: InputPerson) => ({ p })) })
+  }
+  return { claims, leaves }
+}
+
+// Compare the final leave rows after any medical cuts. A new id alone does
+// not add any hours. Include the old side of deletions for the same reason.
+function clearRefused({ claims, leaves }: ReturnType<typeof snapshot>): boolean {
+  const changes: Change[] = []
+  for (const after of warInputs()) {
+    if (!after?.iid || !isLeave(after.type)) continue
+    const id = String(after.iid)
+    const before = leaves.get(id)
+    leaves.delete(id)
+    if (before && claims.get(id) === claimKey(after) && (before.lw && before.lwU) === (after.lw && after.lwU)) continue
+    changes.push({ collection: 'inputs', id, op: 'put', before, after })
+  }
+  if (!changes.length) return false
+  for (const [id, before] of leaves) changes.push({ collection: 'inputs', id, op: 'delete', before })
+  const { days, removed } = leaveReplacements(changes)
+  const edits: Parameters<typeof lwEditLists>[0] = []
+  for (const [key, { personId, date }] of days) {
+    const drop = removed(key, recordsAt(personId, date)).map(r => r.id)
+    if (drop.length) edits.push({ personId, date, drop, add: [] })
+  }
+  lwEditLists(edits)
+  return edits.length > 0
 }
 
 function apply(before: unknown): void {
-  const prior = before as Map<string, string>
+  const prior = before as ReturnType<typeof snapshot>
   const changed: WarInput[] = []
   for (const r of warInputs()) {
     if (!r || !namedOf(r).length || !warVisible(r.type)) continue
     inpId(r)
-    if (prior.get(String(r.iid)) !== claimKey(r)) changed.push(r)
+    if (prior.claims.get(String(r.iid)) !== claimKey(r)) changed.push(r)
   }
-  if (!changed.length) return
+  if (!changed.length) {
+    // A change of approving squadron can bring leave onto this war without changing its hours.
+    if (clearRefused(prior)) refreshAbsencesAndRepaint()
+    return
+  }
   const changedIds = new Set(changed.map(r => String(r.iid)))
   const cut = sickCutsLeave(changed, changedIds)
   const overWork = vet(new Set(changed.flatMap(r => namedOf(r).map((e: InputPerson) => String(e.p)))), changedIds, true)
   const replaced = inDoor() ? [] : replaceBids(changed)
+  clearRefused(prior)
   const msgs = [...cut, ...overWork, ...(replaced.length ? [`This replaces ${replaced.join(', ')} on the Leave War`] : [])]
   /* each leave cut and each bid replaced, one line each, in the warning's own words — for a sheet that asks before the
      change (D1023: the upchit sheet); leave over recorded work is a flag, not a cut, so it is not among them */

@@ -1,0 +1,603 @@
+{
+ "state": "q1-osprey-p",
+ "drawing": {
+  "script": "docs/mock/2026-11-30-msq-s2-u4-questions/u4-draw.mjs",
+  "shot": "q1-rec-p-osprey"
+ },
+ "recorded": "2026-11-30T20:16:46.640Z",
+ "drawnOn": "claude/msq-s2-users-685735 at 68c6fa7a6 (real clock, 1 Dec 26)",
+ "checkout": "cce35111a",
+ "viewport": {
+  "w": 402,
+  "h": 874
+ },
+ "dpr": 3,
+ "scroll": {
+  "x": 0,
+  "y": 0
+ },
+ "parts": {
+  "section": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 135,
+    "w": 328,
+    "h": 401
+   },
+   "ink": {
+    "x": 37,
+    "y": 146,
+    "w": 328,
+    "h": 381
+   },
+   "text": "Filter + Add a person Waiting for access nova@mail asked as Nova · NV · Pilot · CAT OCU · 30/11 11:25 Give access Refuse blaze@mail asked as Blaze · BZ · WSO · CAT OCU · 30/11 11:25 Give access Refuse People · 10 Sign-in Roster Osprey us9 · Member · Pilot · CAT A",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "section.adm-panel.on"
+  },
+  "top-row": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 135,
+    "w": 328,
+    "h": 80
+   },
+   "ink": {
+    "x": 157.5,
+    "y": 146,
+    "w": 194.5,
+    "h": 58
+   },
+   "text": "Filter + Add a person",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.od-top"
+  },
+  "search": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 135,
+    "w": 242.7,
+    "h": 36
+   },
+   "ink": null,
+   "text": "",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.searchbox.od-find"
+  },
+  "search-words": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 69,
+    "y": 144.5,
+    "w": 199.7,
+    "h": 17
+   },
+   "ink": {
+    "x": 70,
+    "y": 145.2,
+    "w": 41.9,
+    "h": 15.6
+   },
+   "text": "Osprey ",
+   "typed": true,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "normal"
+   },
+   "tag": "input"
+  },
+  "filter": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 287.7,
+    "y": 135,
+    "w": 77.3,
+    "h": 36
+   },
+   "ink": {
+    "x": 322.7,
+    "y": 146,
+    "w": 29.3,
+    "h": 14
+   },
+   "text": "Filter",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn.od-fbtn"
+  },
+  "add-btn": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 179,
+    "w": 328,
+    "h": 36
+   },
+   "ink": {
+    "x": 157.5,
+    "y": 190,
+    "w": 87,
+    "h": 14
+   },
+   "text": "+ Add a person",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn.od-addbtn"
+  },
+  "wait-head": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 227,
+    "w": 328,
+    "h": 15
+   },
+   "ink": {
+    "x": 37,
+    "y": 227,
+    "w": 156.4,
+    "h": 15
+   },
+   "text": "Waiting for access",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 10.5px",
+    "spacing": "1.47px"
+   },
+   "tag": "h4.adm-sub"
+  },
+  "wait-list": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 252,
+    "w": 328,
+    "h": 161
+   },
+   "ink": {
+    "x": 37,
+    "y": 261,
+    "w": 278.6,
+    "h": 136
+   },
+   "text": "nova@mail asked as Nova · NV · Pilot · CAT OCU · 30/11 11:25 Give access Refuse blaze@mail asked as Blaze · BZ · WSO · CAT OCU · 30/11 11:25 Give access Refuse",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.acc-list"
+  },
+  "req-1": {
+   "found": true,
+   "count": 2,
+   "box": {
+    "x": 37,
+    "y": 253,
+    "w": 328,
+    "h": 80
+   },
+   "ink": {
+    "x": 37,
+    "y": 261,
+    "w": 272.8,
+    "h": 56
+   },
+   "text": "nova@mail asked as Nova · NV · Pilot · CAT OCU · 30/11 11:25 Give access Refuse",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.acc-row.req"
+  },
+  "req-2": {
+   "found": true,
+   "count": 2,
+   "box": {
+    "x": 37,
+    "y": 333,
+    "w": 328,
+    "h": 80
+   },
+   "ink": {
+    "x": 37,
+    "y": 341,
+    "w": 278.6,
+    "h": 56
+   },
+   "text": "blaze@mail asked as Blaze · BZ · WSO · CAT OCU · 30/11 11:25 Give access Refuse",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.acc-row.req"
+  },
+  "rule-a": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 431,
+    "w": 328,
+    "h": 1
+   },
+   "ink": null,
+   "text": "",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(128, 128, 128)",
+     "0px none rgb(128, 128, 128)",
+     "0px none rgb(128, 128, 128)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(128, 128, 128)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "hr.adm-sep"
+  },
+  "people-head": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 446,
+    "w": 86.8,
+    "h": 15
+   },
+   "ink": {
+    "x": 37,
+    "y": 446,
+    "w": 86.8,
+    "h": 15
+   },
+   "text": "People · 10",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 10.5px",
+    "spacing": "1.47px"
+   },
+   "tag": "h4.adm-sub"
+  },
+  "cols": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 472,
+    "w": 328,
+    "h": 18
+   },
+   "ink": {
+    "x": 261.9,
+    "y": 472,
+    "w": 103.1,
+    "h": 11
+   },
+   "text": "Sign-in Roster",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "600 10px",
+    "spacing": "1px"
+   },
+   "tag": "div.od-cols"
+  },
+  "osprey-row": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 490,
+    "w": 328,
+    "h": 46
+   },
+   "ink": {
+    "x": 37,
+    "y": 498,
+    "w": 157.5,
+    "h": 29
+   },
+   "text": "Osprey us9 · Member · Pilot · CAT A",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.acc-row.od-row"
+  }
+ },
+ "approved": {
+  "picture": "q1-rec-p-osprey.png",
+  "identical": true
+ }
+}

@@ -1,0 +1,237 @@
+{
+ "lot": "c23b-P",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:43:53.394Z",
+ "results": [
+  {
+   "id": "C23-D-saber-lands",
+   "verdict": "RECORD",
+   "saw": {
+    "where": {
+     "page": "viewsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "note": null,
+    "lit": true
+   },
+   "pics": []
+  },
+  {
+   "id": "C23-D-after-save-where",
+   "verdict": "RECORD",
+   "saw": {
+    "w1": {
+     "page": "admin",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "DisplaySquadron colours›"
+    },
+    "w2": {
+     "page": "admin",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "DisplaySquadron colours›"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C23-D-first-bell-press",
+   "verdict": "RECORD",
+   "saw": {
+    "listOpened": false,
+    "where": {
+     "page": "help",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "note": "1 new bug report"
+   },
+   "pics": []
+  },
+  {
+   "id": "C23-D-report-rings-saber-149-off",
+   "verdict": "RECORD",
+   "saw": {
+    "opened": true,
+    "where": {
+     "page": "help",
+     "picked": "142",
+     "bellOpen": true,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "lines": [],
+    "show": [
+     [
+      "142",
+      true,
+      "rgb(59, 198, 232)",
+      "rgba(59, 198, 232, 0.16)"
+     ],
+     [
+      "149",
+      false,
+      "rgb(182, 192, 203)",
+      "rgb(26, 31, 38)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C23-D-with-149-on",
+   "verdict": "RECORD",
+   "saw": {
+    "lines": [],
+    "show": [
+     [
+      "142",
+      true,
+      "rgb(242, 140, 40)",
+      "rgba(242, 140, 40, 0.16)"
+     ],
+     [
+      "149",
+      true,
+      "rgb(54, 212, 54)",
+      "rgba(54, 212, 54, 0.16)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C23-P-saber-lands",
+   "verdict": "RECORD",
+   "saw": {
+    "where": {
+     "page": "viewsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "note": null,
+    "lit": true
+   },
+   "pics": []
+  },
+  {
+   "id": "C23-P-after-save-where",
+   "verdict": "RECORD",
+   "saw": {
+    "w1": {
+     "page": "admin",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "DisplaySquadron colours›"
+    },
+    "w2": {
+     "page": "admin",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "DisplaySquadron colours›"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C23-P-first-bell-press",
+   "verdict": "RECORD",
+   "saw": {
+    "listOpened": false,
+    "where": {
+     "page": "help",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "note": "1 new bug report"
+   },
+   "pics": []
+  },
+  {
+   "id": "C23-P-report-rings-saber-149-off",
+   "verdict": "RECORD",
+   "saw": {
+    "opened": true,
+    "where": {
+     "page": "help",
+     "picked": "142",
+     "bellOpen": true,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "lines": [],
+    "show": [
+     [
+      "142",
+      true,
+      "rgb(59, 198, 232)",
+      "rgba(59, 198, 232, 0.16)"
+     ],
+     [
+      "149",
+      false,
+      "rgb(182, 192, 203)",
+      "rgb(26, 31, 38)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C23-P-with-149-on",
+   "verdict": "RECORD",
+   "saw": {
+    "lines": [],
+    "show": [
+     [
+      "142",
+      true,
+      "rgb(242, 140, 40)",
+      "rgba(242, 140, 40, 0.16)"
+     ],
+     [
+      "149",
+      true,
+      "rgb(54, 212, 54)",
+      "rgba(54, 212, 54, 0.16)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

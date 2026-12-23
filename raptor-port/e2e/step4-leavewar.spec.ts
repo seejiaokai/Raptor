@@ -259,6 +259,7 @@ async function dragSelect(page: Page, p: string, from: string, to: string) {
 
 test('approve a 5-day bid, delete its middle day, undo, redo', async ({ page }) => {
   desktopOnly()
+  await page.clock.install()
   await openWar(page)
   const P = 'slipway', days = ['2026-02-09', '2026-02-10', '2026-02-11', '2026-02-12', '2026-02-13']
   await showMonth(page, days[0]!)
@@ -274,6 +275,7 @@ test('approve a 5-day bid, delete its middle day, undo, redo', async ({ page }) 
   // delete only Wednesday
   await dragSelect(page, P, days[2]!, days[2]!)
   await page.locator('[data-testid="sel-delete"]').click()
+  await page.clock.fastForward(600) // D4272 advances tapClock's performance.now() without waiting
   await page.locator('[data-testid="sel-delete"]').click()      // "Delete — sure?"
   await expect(chip(page, P, days[2]!)).toHaveCount(0)
   for (const d of [days[0], days[1], days[3], days[4]]) await expect(chip(page, P, d!)).toHaveClass(FILLED)

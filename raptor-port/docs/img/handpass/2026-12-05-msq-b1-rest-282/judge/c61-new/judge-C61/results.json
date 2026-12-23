@@ -1,0 +1,56 @@
+{
+ "lot": "judge-C61",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a282-dist-7897f97c8",
+ "at": "2026-12-04T21:54:50.992Z",
+ "results": [
+  {
+   "id": "C61j a request for 149 waiting, Saber with 149 OFF: the bell lit? where its press goes",
+   "verdict": "RECORD",
+   "saw": {
+    "pass": "Waiting for an adminStoatInitialsSTSeatWSOCATOCURequest sent",
+    "lit0": false,
+    "w0": {
+     "page": "viewsched",
+     "picked": "142",
+     "bellOpen": true,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "show": [
+     "142:true",
+     "149:false"
+    ],
+    "lines": 0
+   },
+   "pics": []
+  },
+  {
+   "id": "C61j 149 ON: the bell lit? where its press goes",
+   "verdict": "RECORD",
+   "saw": {
+    "lit1": true,
+    "w1": {
+     "page": "admin",
+     "picked": "149",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "Users11 waiting for access›"
+    },
+    "waiting": null
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

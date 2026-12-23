@@ -1,0 +1,126 @@
+﻿// @vitest-environment jsdom
+import { it, expect, afterEach, vi } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { useMsqWorld, signInAs, PID, ACCT } from '../test-support/msq-world'
+import { UsersPanel } from '../ui/UsersPanel'
+import { SquadronsPanel } from '../ui/SquadronsPanel'
+import { BellList } from '../ui/topbits'
+import { setBellList } from '../ui/pops'
+import { useVersion } from '../ui/useStore'
+import { pickSquadron } from '../state/pick'
+import { accountById, accountsLoad, requestAccess, requestByName, saveAccess } from '../state/accounts'
+import { unitsLoad, units, homeOn, todayIso } from '../state/units'
+import { noticesFor, NOTICES } from '../state/notices'
+import { pageUnit } from '../state/perms'
+import { commandStream } from '../command'
+import { PEOPLE, nameToId } from '../engine/people'
+import { globalUndo } from '../undo/timeline'
+import { archivePerson } from '../leavewar/sync'
+
+useMsqWorld()
+afterEach(() => { cleanup(); setBellList(false); vi.restoreAllMocks() })
+function Live() { useVersion(); return <UsersPanel shown /> }
+const $ = (sel:string) => document.querySelector<HTMLElement>(sel)!
+const click = async (s:string) => { expect($(s), s).toBeTruthy(); await act(async()=>{ fireEvent.click($(s)) }) }
+const type = async (s:string, value:string) => { await act(async()=>{ fireEvent.change($(s), {target:{value}}) }) }
+const open = async (id:string) => click('[data-testid="acc-groups"] .acc-row[data-person="'+id+'"] .acc-tap')
+const pick = async (u:string) => { await act(async()=>{ await pickSquadron(u) }); expect(pageUnit('own')).toBe(u) }
+import { ELOG } from '../engine/editlog'
+import { _timelineEntries } from '../undo/timeline'
+const snapshot=()=>({history:ELOG.rows.length,cmd:commandStream().length,bells:NOTICES.length,steps:_timelineEntries().length})
+function grant() {
+  signInAs('saber')
+  expect(saveAccess(ACCT.hunter,{grants:{u149:'plan'}})).toBeNull()
+  unitsLoad(); accountsLoad()
+}
+function request(cs:string) {
+  signInAs('newuser@mail')
+  expect(requestAccess({cs,ini:'AA',seat:'FCP',cat:'C'},'u149')).toBeNull()
+  accountsLoad()
+  expect(requestByName('newuser@mail')?.unit).toBe('u149')
+}
+
+it('D2998 Give access directs a Plan holder to someone who can change the matched admin sign-in', async()=>{
+  grant()
+  request('Kestrel')
+  signInAs('hunter')
+  await pick('u149')
+  render(<Live />)
+  await click('[data-approve]')
+  const advice=$('#apvNote').textContent
+  await click('#apvCancel')
+  await open(PID.kestrel)
+  expect(($('#accEdName') as HTMLInputElement).readOnly).toBe(true)
+  expect($('#accEdNameNote').textContent).toContain("Only 149's own admins or a master admin")
+  expect(advice).not.toContain("change the sign-in on Kestrel's row")
+})
+
+it('D3326 the 149 admin sees 142 beside the new Plan holder on a one-squadron bell',()=>{
+  grant()
+  signInAs('kestrel')
+  const line=noticesFor(PID.kestrel).find(n=>n.what.some((w:any)=>w.k==='sqplan'&&w.who===PID.hunter))
+  expect(line).toBeTruthy()
+  setBellList(true)
+  render(<BellList />)
+  const title=$('[data-testid="bell-line-'+line!.id+'"] .bl-t')
+  expect(title.querySelector('.bl-name')?.textContent).toBe('Hunter')
+  expect(title.querySelector('.bl-name + .bl-sqn')?.textContent).toBe('142')
+})
+
+it('D3330 a six-character squadron number does not create a squadron or first Plan',async()=>{
+  signInAs('saber')
+  render(<SquadronsPanel />)
+  await click('#sqNew')
+  await type('#sqNewNum','ABC123')
+  await type('#sqNewAdmin',ACCT.hunter)
+  console.log('before create',snapshot());const mark=commandStream().length, before=NOTICES.length
+  await click('#sqNewSave')
+  unitsLoad()
+  console.log('after create',snapshot());const result={numbers:units().map(u=>u.num).sort(),commands:commandStream().slice(mark).map(e=>e.type),lines:NOTICES.length-before}
+  expect(result).toEqual({numbers:['142','149'],commands:[],lines:0})
+})
+
+function archive142(){
+  signInAs('saber')
+  const r=archivePerson(PID.ranger)
+  expect(r.bad).toBeFalsy()
+  expect((PEOPLE as any)[PID.ranger].archived).toBeTruthy()
+  expect(homeOn(PID.ranger,todayIso())).toBe('u142')
+}
+
+it('D2632 D2633 D2655 Add asks about a 142 archived namesake before adding him on 149', async()=>{
+  archive142()
+  signInAs('kestrel')
+  render(<Live />)
+  await click('#accAddOpen')
+  await type('#accAddCs','Ranger')
+  await type('#accAddIni','AA')
+  await type('#accAddSeat','FCP')
+  await type('#accAddCat','C')
+  const said=$('#accAddBlock').textContent
+  console.log('before add',snapshot());const old=NOTICES.length
+  await click('#accAdd')
+  console.log('after add',snapshot());const id=nameToId('Ranger')
+  expect({advice:said,created:!!(id && id!==PID.ranger && homeOn(id,todayIso())==="u149"),lines:NOTICES.length-old})
+    .toMatchObject({advice:expect.stringContaining('Someone new'),created:false})
+})
+it('D2633 Give access names the archived man’s squadron instead of advising a local restore',async()=>{
+  archive142()
+  request('Ranger')
+  signInAs('kestrel')
+  render(<Live />)
+  await click('[data-approve]')
+  expect($('#apvNote').textContent).toMatch(/ask 142/i)
+})
+
+it('D3331 the master admin can choose a starting colour when creating and editing',async()=>{
+  signInAs('saber')
+  render(<SquadronsPanel />)
+  await click('#sqNew')
+  const form=$('#sqNewNum').closest('.acc-row') ?? $('#sqNewNum').parentElement!.parentElement!.parentElement!
+  const create=form.textContent
+  await click('#sqNewCancel')
+  await click('#sqList [data-unit="u149"] .acc-tap')
+  expect({create, edit:$('#sqList [data-unit="u149"]').textContent}).toMatchObject({create:expect.stringMatching(/colou?r/i),edit:expect.stringMatching(/colou?r/i)})
+})
+

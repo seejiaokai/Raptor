@@ -33,7 +33,8 @@ import {
 import { puckHtml } from '../sync'
 import { wirePinch } from '../../ui/pinchzoom'
 import { fixedOrigin } from '../../ui/kbscroll'
-import { askLw, setBalancesUp } from './lwnav'
+import { useSquadronChanged } from '../../ui/squadronchange'
+import { askLw, balKeptFor, keepBal, setBalancesUp } from './lwnav'
 import { LW_ZOOM_MAX, roundZoom } from './lwzoom'
 import { rowInWindow } from './rowinwindow'
 import { groupColorOf } from './groupColor'
@@ -504,13 +505,26 @@ export function BalancesPage() {
   const { period, role, viewer, qualCatalog, groupColors, spans } = st
   const admin = role === 'admin'
   const locked = balancesLocked()
-  const [view, setView] = useState<'bal' | 'taken'>('bal')
-  const [q, setQ] = useState('')
-  const [searching, setSearching] = useState(false)
+  /* his D3610: what he left here comes back — kept in lwnav.ts, emptied of words typed under another squadron */
+  const [kept] = useState(() => balKeptFor(worldUnit()))
+  const [view, setView] = useState<'bal' | 'taken'>(kept.view)
+  const [q, setQ] = useState(kept.q)
+  const [searching, setSearching] = useState(kept.searching)
+  useEffect(() => { keepBal({ unit: worldUnit(), view, q, searching }) }, [view, q, searching])
+  /* A CHANGE OF THE SQUADRON THE WAR SHOWS EMPTIES "FIND A PERSON" (his D3316, 5 Dec 26 "each sqn is separated"; D3318's
+     D: yes as drawn — docs/mock/2026-12-05-switch-clears-pages/ pictures 23 and 26): the box empties and, on a phone, folds
+     away, as the magnifier pressed again does. Balances / Days taken stays as he left it (D3318's F: a way of looking,
+     not a filter). The page is not remounted when the war's world is swapped for another squadron's, so the squadron is
+     read here. Never kept per squadron (D3317). The grade list shuts with it: open on the old squadron's man, anchored to
+     a row that is gone, its pick wrote that man's grade into the new squadron's war at a change nobody pressed (his own
+     move at midnight — the code reads of 11 Dec 26, the fresh Opus reader's F2). */
   const [grades, setGrades] = useState(false)
   const [pick, setPick] = useState<{ pid: string; el: HTMLElement } | null>(null)
+  if (useSquadronChanged(worldUnit())) { setQ(''); setSearching(false); setPick(null) }
   const gradesBtn = useRef<HTMLButtonElement | null>(null)
   const searchBtn = useRef<HTMLButtonElement | null>(null)
+  /* the magnifier pressed on this page's life: the box then takes the keys as it is drawn — never when kept words draw it */
+  const [openedByPress, setOpenedByPress] = useState(false)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const hsRef = useRef<HTMLDivElement | null>(null)
   const zoomBox = useRef<HTMLDivElement | null>(null)
@@ -593,8 +607,9 @@ export function BalancesPage() {
   /* …AND THE WINDOW KEEPS NO PAD BELOW IT (the M5a browser tests, 29 Oct 26 — the walk's B-F5 still there): the page fitted
      the screen to the pixel and the document was still 120 taller — Raptor's body keeps a 120px bottom pad under every page
      (scheduler.css), so the whole window still scrolled by that much, the tab row under the top bar. While the page is up
-     `body.lw-bal-on` (balances.css) drops it, as the Tracker's `body.tr-on` does; the page leaving takes it away (the Leave
-     War left closes the page too — LeaveWarPage.tsx). */
+     `body.lw-bal-on` (balances.css) drops it, as the Tracker's `body.tr-on` does; the page leaving takes it away. Since his D3606 the
+     page stays mounted while he is away from the Leave War, so the war's own enter / leave effect takes the class off and
+     puts it back too (LeaveWarPage.tsx — the fresh Opus read of [LW-RETURN-KEEPS-SEARCH], F1). */
   useLayoutEffect(() => {
     document.body.classList.add('lw-bal-on')
     return () => document.body.classList.remove('lw-bal-on')
@@ -721,7 +736,10 @@ export function BalancesPage() {
         placeholder="Find a person"
         aria-label="Find a person"
         value={q}
-        autoFocus={phone}
+        /* the keys only when the magnifier opens the box (the fresh Opus read of the Q9 build, F1): his kept words draw it
+           at once on the Balances tab (D3610), and a box that took the keys whenever it was drawn could open the phone's
+           keys over the list he came back to read */
+        autoFocus={phone && openedByPress}
         onChange={e => setQ(e.target.value)}
         onKeyDown={e => { if (e.key === 'Escape' && phone) { e.preventDefault(); setQ(''); setSearching(false); searchBtn.current?.focus() } }}
       />
@@ -750,7 +768,7 @@ export function BalancesPage() {
   const bar = phone ? (
     <div className="bp-bar">
       {seg}
-      <button type="button" ref={searchBtn} className={`bp-btn ic${searching || q ? ' on' : ''}`} data-testid="bal-search-open" aria-label="Find a person" aria-expanded={searching} onClick={() => { if (searching) { setQ(''); setSearching(false) } else setSearching(true) }}>
+      <button type="button" ref={searchBtn} className={`bp-btn ic${searching || q ? ' on' : ''}`} data-testid="bal-search-open" aria-label="Find a person" aria-expanded={searching} onClick={() => { if (searching) { setQ(''); setSearching(false) } else { setOpenedByPress(true); setSearching(true) } }}>
         <Mag />
       </button>
       <span className="bp-sp" />

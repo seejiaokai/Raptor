@@ -1,0 +1,344 @@
+{
+ "lot": "d3-d",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:20:15.069Z",
+ "results": [
+  {
+   "id": "C38.1 Hunter before: bell and changes window",
+   "verdict": "RECORD",
+   "saw": {
+    "lit": true,
+    "bell": {
+     "lines": [
+      [
+       "Hunter / Sun 6 Dec / Given Plan of 149: full access to 149 · Saber",
+       true
+      ]
+     ],
+     "show": [
+      "142on",
+      "149on"
+     ]
+    },
+    "changes": {
+     "initial": {
+      "tabs": [
+       "New to you 1",
+       "All changes 1"
+      ],
+      "head": "⠿Changes · week of 13/71 change this week✕New to you 1All changes 1WeekMonTueWedThuFriSatSunGroup byItemWhoMon · Day noteSaber · 6/12 01:19EP: ENGINE FIRE ON TAKE OFF → EP: ENGINE FIRE ON TAKE OFF ZQ38✓ Mark all as seen"
+     },
+     "All changes": {
+      "tabs": [
+       "New to you 1",
+       "All changes 1"
+      ],
+      "head": "⠿Changes · week of 13/71 change this week✕New to you 1All changes 1WeekMonTueWedThuFriSatSunGroup byItemWhoMon · Day noteSaber · 6/12 01:19EP: ENGINE FIRE ON TAKE OFF → EP: ENGINE FIRE ON TAKE OFF ZQ38Tap a change to go to it — the window stays open."
+     },
+     "New to you": {
+      "tabs": [
+       "New to you 1",
+       "All changes 1"
+      ],
+      "head": "⠿Changes · week of 13/71 change this week✕New to you 1All changes 1WeekMonTueWedThuFriSatSunGroup byItemWhoMon · Day noteSaber · 6/12 01:19EP: ENGINE FIRE ON TAKE OFF → EP: ENGINE FIRE ON TAKE OFF ZQ38✓ Mark all as seen"
+     }
+    }
+   },
+   "pics": [
+    "c38-01-hunter-before-list.png"
+   ]
+  },
+  {
+   "id": "C38.2 Saber saved three colours",
+   "verdict": "RECORD",
+   "saw": {
+    "cols": [
+     [
+      "142",
+      300,
+      "rgb(244, 72, 244)"
+     ],
+     [
+      "149",
+      90,
+      "rgb(133, 212, 54)"
+     ],
+     [
+      "142",
+      200,
+      "rgb(72, 187, 244)"
+     ]
+    ],
+    "notesDuringSaves": []
+   },
+   "pics": []
+  },
+  {
+   "id": "C38.3 EXPECTED Saber: no new bell line, nothing new in the changes window",
+   "verdict": "PASS",
+   "saw": {
+    "bellBefore": 0,
+    "bellAfter": 0,
+    "changesBefore": {
+     "initial": {
+      "tabs": [
+       "New to you 0",
+       "All changes 1"
+      ],
+      "head": "⠿Changes · week of 13/71 change this week✕New to you 0All changes 1WeekMonTueWedThuFriSatSunGroup byItemWhoNothing new to you this week.✓ Mark all as seen"
+     },
+     "All changes": {
+      "tabs": [
+       "New to you 0",
+       "All changes 1"
+      ],
+      "head": "⠿Changes · week of 13/71 change this week✕New to you 0All changes 1WeekMonTueWedThuFriSatSunGroup byItemWhoMon · Day noteSaber · 6/12 01:19EP: ENGINE FIRE ON TAKE OFF → EP: ENGINE FIRE ON TAKE OFF ZQ38Tap a change to go to it — the window stays open."
+     },
+     "New to you": {
+      "tabs": [
+       "New to you 0",
+       "All changes 1"
+      ],
+      "head": "⠿Changes · week of 13/71 change this week✕New to you 0All changes 1WeekMonTueWedThuFriSatSunGroup byItemWhoNothing new to you this week.✓ Mark all as seen"
+     }
+    },
+    "changesAfter": {
+     "initial": {
+      "tabs": [
+       "New to you 0",
+       "All changes 1"
+      ],
+      "head": "⠿Changes · week of 13/71 change this week✕New to you 0All changes 1WeekMonTueWedThuFriSatSunGroup byItemWhoNothing new to you this week.✓ Mark all as seen"
+     },
+     "All changes": {
+      "tabs": [
+       "New to you 0",
+       "All changes 1"
+      ],
+      "head": "⠿Changes · week of 13/71 change this week✕New to you 0All changes 1WeekMonTueWedThuFriSatSunGroup byItemWhoMon · Day noteSaber · 6/12 01:19EP: ENGINE FIRE ON TAKE OFF → EP: ENGINE FIRE ON TAKE OFF ZQ38Tap a change to go to it — the window stays open."
+     },
+     "New to you": {
+      "tabs": [
+       "New to you 0",
+       "All changes 1"
+      ],
+      "head": "⠿Changes · week of 13/71 change this week✕New to you 0All changes 1WeekMonTueWedThuFriSatSunGroup byItemWhoNothing new to you this week.✓ Mark all as seen"
+     }
+    }
+   },
+   "pics": [
+    "c38-06-saber-after-list.png",
+    "c38-07-saber-changes-after-AllChanges.png"
+   ]
+  },
+  {
+   "id": "C38.4 EXPECTED Hunter: no new bell line, nothing new in the changes window",
+   "verdict": "PASS",
+   "saw": {
+    "bellBefore": 1,
+    "bellAfter": 1,
+    "unreadAfter": 1,
+    "changesBefore": {
+     "initial": {
+      "tabs": [
+       "New to you 1",
+       "All changes 1"
+      ],
+      "head": "⠿Changes · week of 13/71 change this week✕New to you 1All changes 1WeekMonTueWedThuFriSatSunGroup byItemWhoMon · Day noteSaber · 6/12 01:19EP: ENGINE FIRE ON TAKE OFF → EP: ENGINE FIRE ON TAKE OFF ZQ38✓ Mark all as seen"
+     },
+     "All changes": {
+      "tabs": [
+       "New to you 1",
+       "All changes 1"
+      ],
+      "head": "⠿Changes · week of 13/71 change this week✕New to you 1All changes 1WeekMonTueWedThuFriSatSunGroup byItemWhoMon · Day noteSaber · 6/12 01:19EP: ENGINE FIRE ON TAKE OFF → EP: ENGINE FIRE ON TAKE OFF ZQ38Tap a change to go to it — the window stays open."
+     },
+     "New to you": {
+      "tabs": [
+       "New to you 1",
+       "All changes 1"
+      ],
+      "head": "⠿Changes · week of 13/71 change this week✕New to you 1All changes 1WeekMonTueWedThuFriSatSunGroup byItemWhoMon · Day noteSaber · 6/12 01:19EP: ENGINE FIRE ON TAKE OFF → EP: ENGINE FIRE ON TAKE OFF ZQ38✓ Mark all as seen"
+     }
+    },
+    "changesAfter": {
+     "initial": {
+      "tabs": [
+       "New to you 1",
+       "All changes 1"
+      ],
+      "head": "⠿Changes · week of 13/71 change this week✕New to you 1All changes 1WeekMonTueWedThuFriSatSunGroup byItemWhoMon · Day noteSaber · 6/12 01:19EP: ENGINE FIRE ON TAKE OFF → EP: ENGINE FIRE ON TAKE OFF ZQ38✓ Mark all as seen"
+     },
+     "All changes": {
+      "tabs": [
+       "New to you 1",
+       "All changes 1"
+      ],
+      "head": "⠿Changes · week of 13/71 change this week✕New to you 1All changes 1WeekMonTueWedThuFriSatSunGroup byItemWhoMon · Day noteSaber · 6/12 01:19EP: ENGINE FIRE ON TAKE OFF → EP: ENGINE FIRE ON TAKE OFF ZQ38Tap a change to go to it — the window stays open."
+     },
+     "New to you": {
+      "tabs": [
+       "New to you 1",
+       "All changes 1"
+      ],
+      "head": "⠿Changes · week of 13/71 change this week✕New to you 1All changes 1WeekMonTueWedThuFriSatSunGroup byItemWhoMon · Day noteSaber · 6/12 01:19EP: ENGINE FIRE ON TAKE OFF → EP: ENGINE FIRE ON TAKE OFF ZQ38✓ Mark all as seen"
+     }
+    }
+   },
+   "pics": [
+    "c38-08-hunter-after-list.png",
+    "c38-09-hunter-changes-after-AllChanges.png"
+   ]
+  },
+  {
+   "id": "C40.0 colours saved",
+   "verdict": "RECORD",
+   "saw": {
+    "before": [
+     [
+      "142",
+      "rgb(244, 72, 244)"
+     ],
+     [
+      "149",
+      "rgb(133, 212, 54)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C40.1 the clear controls as they stand",
+   "verdict": "RECORD",
+   "saw": {
+    "selects": [
+     {
+      "id": "admWipeMode",
+      "opts": [
+       "Anything older than a date",
+       "A specific date",
+       "A date range"
+      ]
+     },
+     {
+      "id": "admLogMode",
+      "opts": [
+       "Anything older than a date",
+       "A specific date",
+       "A date range"
+      ]
+     }
+    ],
+    "btns": [
+     {
+      "id": "admWipe",
+      "t": "Clear old clutter…",
+      "dis": true
+     },
+     {
+      "id": "admLog",
+      "t": "Clear edit history…",
+      "dis": true
+     }
+    ]
+   },
+   "pics": [
+    "c40-01-data.png"
+   ]
+  },
+  {
+   "id": "C40.2 a date picked in each section; Clear lit or greyed",
+   "verdict": "RECORD",
+   "saw": {
+    "picked": [
+     {
+      "id": "#admWipeDate",
+      "day": true,
+      "text": "Thu 31 Dec 26▾"
+     },
+     {
+      "id": "#admLogDate",
+      "day": true,
+      "text": "Thu 31 Dec 26▾"
+     }
+    ],
+    "btns": [
+     [
+      "Clear old clutter…",
+      false
+     ],
+     [
+      "Clear edit history…",
+      false
+     ]
+    ]
+   },
+   "pics": [
+    "c40-02-dates-picked.png"
+   ]
+  },
+  {
+   "id": "C40.3 a Clear pressed where it was lit",
+   "verdict": "RECORD",
+   "saw": {
+    "pressed": [
+     {
+      "i": 0,
+      "label": "Clear old clutter…",
+      "question": [],
+      "confirmedWith": null,
+      "noteAfter": null
+     },
+     {
+      "i": 1,
+      "label": "Clear edit history…",
+      "question": [],
+      "confirmedWith": null,
+      "noteAfter": null
+     }
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C40.4 RECORD whether his colours survive the clean-ups (reload, Display)",
+   "verdict": "RECORD",
+   "saw": {
+    "before": [
+     [
+      "142",
+      "rgb(244, 72, 244)"
+     ],
+     [
+      "149",
+      "rgb(133, 212, 54)"
+     ]
+    ],
+    "after": [
+     [
+      "142",
+      "rgb(244, 72, 244)"
+     ],
+     [
+      "149",
+      "rgb(133, 212, 54)"
+     ]
+    ],
+    "same": true
+   },
+   "pics": [
+    "c40-04-display-after.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

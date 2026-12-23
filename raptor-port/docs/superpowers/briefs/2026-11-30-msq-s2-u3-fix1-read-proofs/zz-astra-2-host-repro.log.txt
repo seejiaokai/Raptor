@@ -1,0 +1,811 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v4.1.10 D:/wt/a223-u3/raptor-port
+
+ ❯ |raptor| src/ui/zz-astra-2.test.tsx (2 tests | 2 failed) 537ms
+   × Escape returns to 142 after search opened hunter and clearing search kept its editor open 347ms
+   × Escape returns to 142 after search opened ranger and clearing search kept its editor open 186ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |raptor| src/ui/zz-astra-2.test.tsx > Escape returns to 142 after search opened hunter and clearing search kept its editor open
+AssertionError: expected <button …(2)>…(2)</button> to be <button class="abtn" …(2)></button> // Object.is equality
+
+- Expected
++ Received
+
+  <button
+-   aria-expanded="false"
+-   class="abtn"
+-   data-fold="u142"
++   class="acc-main acc-tap"
++   title="Change Hunter"
++ >
++   <span
++     class="acc-name"
++   >
++     Hunter
++     <span
++       class="acc-sqn"
++       data-testid="sqn-prowler"
++     >
++       142
++     </span>
++   </span>
++   <span
++     class="acc-sub od-ssub"
++   >
++     Pilot · CAT IP
++     <span
++       class="od-rw"
++     >
++        · 
++       admin
++     </span>
++     <span
++       class="od-plans"
++       data-testid="plans-prowler"
+      >
+-   ▸ 142 · 61 people
++        · 
++       also plans 149
++     </span>
++   </span>
+  </button>
+
+ ❯ src/ui/zz-astra-2.test.tsx:73:36
+     71|     expect(need(heading).getAttribute('aria-expanded')).toBe('false')
+     72|     expect(query(row)).toBeNull()
+     73|     expect(document.activeElement).toBe(need(heading))
+       |                                    ^
+     74|   },
+     75| )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |raptor| src/ui/zz-astra-2.test.tsx > Escape returns to 142 after search opened ranger and clearing search kept its editor open
+AssertionError: expected <body><div>…(7)</div></body> to be <button class="abtn" …(2)></button> // Object.is equality
+
+- Expected
++ Received
+
++ <body>
++   <div>
++     <div
++       class="od-top"
++       id="accTop"
++     >
++       <div
++         class="od-findrow"
++       >
++         <div
++           class="searchbox od-find"
++         >
++           <svg
++             aria-hidden="true"
++             class="btnglyph"
++             fill="none"
++             stroke="currentColor"
++             stroke-linecap="round"
++             stroke-linejoin="round"
++             stroke-width="2"
++             viewBox="0 0 24 24"
++           >
++             <circle
++               cx="11"
++               cy="11"
++               r="7"
++             />
++             <path
++               d="m21 21-4.3-4.3"
++             />
++           </svg>
++           <input
++             aria-label="Find a callsign or sign-in"
++             id="accFind"
++             placeholder="Find a callsign or sign-in"
++             type="search"
++             value=""
++           />
++         </div>
++         <div
++           class="od-fwrap"
++         >
+            <button
++             aria-controls="accFilterPanel"
+              aria-expanded="false"
++             aria-haspopup="true"
++             class="abtn od-fbtn"
++             id="accFilter"
++             type="button"
++           >
++             <svg
++               aria-hidden="true"
++               class="od-funnel"
++               fill="none"
++               stroke="currentColor"
++               stroke-linecap="round"
++               stroke-linejoin="round"
++               stroke-width="2"
++               viewBox="0 0 24 24"
++             >
++               <path
++                 d="M3 5h18l-7 8v6l-4 2v-8z"
++               />
++             </svg>
++             Filter
++           </button>
++         </div>
++       </div>
++       <button
++         class="abtn od-addbtn"
++         id="accAddOpen"
++         type="button"
++       >
++         + Add a person
++       </button>
++     </div>
++     <h4
++       class="adm-sub"
++     >
++       Waiting for access
++     </h4>
++     <p
++       class="adm-note"
++       id="admNoWaiting"
++     >
++       Nobody is waiting for access.
++     </p>
++     <hr
++       class="adm-sep"
++     />
++     <div
++       class="od-head"
++     >
++       <h4
++         class="adm-sub"
++       >
++         People · 
++         10
++       </h4>
++     </div>
++     <div
++       data-testid="acc-groups"
++     >
++       <div>
++         <div
++           class="acc-list od-list"
++           data-unit="u149"
++           id="accList"
++         >
++           <div
++             aria-hidden="true"
++             class="od-cols"
++           >
++             <span
++               class="od-grow"
++             />
++             <span
++               class="od-c"
++             >
++               Sign-in
++             </span>
++             <span
++               class="od-c"
++             >
++               Roster
++             </span>
++             <span
++               class="od-rc"
++             />
++           </div>
++           <div
++             class="acc-row od-row"
++             data-person="con9"
++           >
++             <button
++               class="acc-main acc-tap"
++               title="Change Condor"
++             >
++               <span
++                 class="acc-name"
++               >
++                 Condor
++               </span>
++               <span
++                 class="acc-sub"
++               >
++                 no sign-in
++                  · 
++                 Pilot · CAT OCU
++               </span>
++             </button>
++             <span
++               aria-label="No sign-in"
++               class="od-c"
++               data-testid="dot-signin-con9"
++               role="img"
++               title="No sign-in"
++             >
++               <i
++                 class=""
++               />
++             </span>
++             <span
++               aria-label="On the roster"
++               class="od-c"
++               data-testid="dot-roster-con9"
++               role="img"
++               title="On the roster"
++             >
++               <i
++                 class="g"
++               />
++             </span>
++             <span
++               class="od-rc"
++             />
++           </div>
++           <div
++             class="acc-row od-row"
++             data-person="fal9"
++           >
++             <button
++               class="acc-main acc-tap"
++               title="Change Falcon"
++             >
++               <span
++                 class="acc-name"
++               >
++                 Falcon
++               </span>
++               <span
++                 class="acc-sub"
++               >
++                 no sign-in
++                  · 
++                 WSO · CAT IW
++               </span>
++             </button>
++             <span
++               aria-label="No sign-in"
++               class="od-c"
++               data-testid="dot-signin-fal9"
++               role="img"
++               title="No sign-in"
++             >
++               <i
++                 class=""
++               />
++             </span>
++             <span
++               aria-label="On the roster"
++               class="od-c"
++               data-testid="dot-roster-fal9"
++               role="img"
++               title="On the roster"
++             >
++               <i
++                 class="g"
++               />
++             </span>
++             <span
++               class="od-rc"
++             />
++           </div>
++           <div
++             class="acc-row od-row"
++             data-person="gan9"
++           >
++             <button
++               class="acc-main acc-tap"
++               title="Change Gannet"
++             >
++               <span
++                 class="acc-name"
++               >
++                 Gannet
++               </span>
++               <span
++                 class="acc-sub"
++               >
++                 no sign-in
++                  · 
++                 WSO · CAT OCU
++               </span>
++             </button>
++             <span
++               aria-label="No sign-in"
++               class="od-c"
++               data-testid="dot-signin-gan9"
++               role="img"
++               title="No sign-in"
++             >
++               <i
++                 class=""
++               />
++             </span>
++             <span
++               aria-label="On the roster"
++               class="od-c"
++               data-testid="dot-roster-gan9"
++               role="img"
++               title="On the roster"
++             >
++               <i
++                 class="g"
++               />
++             </span>
++             <span
++               class="od-rc"
++             />
++           </div>
++           <div
++             class="acc-row od-row"
++             data-person="har9"
++           >
++             <button
++               class="acc-main acc-tap"
++               title="Change Harrier"
++             >
++               <span
++                 class="acc-name"
++               >
++                 Harrier
++               </span>
++               <span
++                 class="acc-sub"
++               >
++                 no sign-in
++                  · 
++                 Pilot · CAT C
++               </span>
++             </button>
++             <span
++               aria-label="No sign-in"
++               class="od-c"
++               data-testid="dot-signin-har9"
++               role="img"
++               title="No sign-in"
++             >
++               <i
++                 class=""
++               />
++             </span>
++             <span
++               aria-label="On the roster"
++               class="od-c"
++               data-testid="dot-roster-har9"
++               role="img"
++               title="On the roster"
++             >
++               <i
++                 class="g"
++               />
++             </span>
++             <span
++               class="od-rc"
++             />
++           </div>
++           <div
++             class="acc-row od-row"
++             data-person="her9"
++           >
++             <button
++               class="acc-main acc-tap"
++               title="Change Heron"
++             >
++               <span
++                 class="acc-name"
++               >
++                 Heron
++               </span>
++               <span
++                 class="acc-sub"
++               >
++                 no sign-in
++                  · 
++                 WSO · CAT A
++               </span>
++             </button>
++             <span
++               aria-label="No sign-in"
++               class="od-c"
++               data-testid="dot-signin-her9"
++               role="img"
++               title="No sign-in"
++             >
++               <i
++                 class=""
++               />
++             </span>
++             <span
++               aria-label="On the roster"
++               class="od-c"
++               data-testid="dot-roster-her9"
++               role="img"
++               title="On the roster"
++             >
++               <i
++                 class="g"
++               />
++             </span>
++             <span
++               class="od-rc"
++             />
++           </div>
++           <div
++             class="acc-row od-row"
++             data-person="prowler"
++           >
++             <button
++               class="acc-main acc-tap"
++               title="Change Hunter"
++             >
++               <span
++                 class="acc-name"
++               >
++                 Hunter
++                 <span
++                   class="acc-sqn"
++                   data-testid="sqn-prowler"
++                 >
++                   142
++                 </span>
++               </span>
++               <span
++                 class="acc-sub od-ssub"
++               >
++                 Pilot · CAT IP
++                 <span
++                   class="od-rw"
++                 >
++                    · 
++                   admin
++                 </span>
++                 <span
++                   class="od-plans"
++                   data-testid="plans-prowler"
++                 >
++                    · 
++                   also plans 149
++                 </span>
++               </span>
++             </button>
++           </div>
++           <div
++             class="acc-row od-row"
++             data-acct="acad9"
++             data-person="kes9"
++           >
++             <button
++               class="acc-main acc-tap"
++               disabled=""
++               title="Your own account — another admin can change it"
++             >
++               <span
++                 class="acc-name"
++               >
++                 Kestrel
++               </span>
++               <span
++                 class="acc-sub"
++               >
++                 <b>
++                   ad9
++                 </b>
++                 <span
++                   class="od-rw"
++                 >
++                    · 
++                   Admin
++                 </span>
++                  · 
++                 Pilot · CAT IP
++                 <span
++                   class="acc-tag you"
++                 >
++                   you
++                 </span>
++               </span>
++             </button>
++             <span
++               aria-label="Can sign in"
++               class="od-c"
++               data-testid="dot-signin-kes9"
++               role="img"
++               title="Can sign in"
++             >
++               <i
++                 class="g"
++               />
++             </span>
++             <span
++               aria-label="On the roster"
++               class="od-c"
++               data-testid="dot-roster-kes9"
++               role="img"
++               title="On the roster"
++             >
++               <i
++                 class="g"
++               />
++             </span>
++             <span
++               class="od-rc"
++             >
++               <span
++                 class="ub admin"
++               >
++                 Admin
++               </span>
++             </span>
++           </div>
++           <div
++             class="acc-row od-row"
++             data-person="mer9"
++           >
++             <button
++               class="acc-main acc-tap"
++               title="Change Merlin"
++             >
++               <span
++                 class="acc-name"
++               >
++                 Merlin
++               </span>
++               <span
++                 class="acc-sub"
++               >
++                 no sign-in
++                  · 
++                 Pilot · CAT B
++               </span>
++             </button>
++             <span
++               aria-label="No sign-in"
++               class="od-c"
++               data-testid="dot-signin-mer9"
++               role="img"
++               title="No sign-in"
++             >
++               <i
++                 class=""
++               />
++             </span>
++             <span
++               aria-label="On the roster"
++               class="od-c"
++               data-testid="dot-roster-mer9"
++               role="img"
++               title="On the roster"
++             >
++               <i
++                 class="g"
++               />
++             </span>
++             <span
++               class="od-rc"
++             />
++           </div>
++           <div
++             class="acc-row od-row"
++             data-acct="acus9"
++             data-person="osp9"
++           >
++             <button
++               class="acc-main acc-tap"
++               title="Change Osprey"
++             >
++               <span
++                 class="acc-name"
++               >
++                 Osprey
++               </span>
++               <span
++                 class="acc-sub"
++               >
++                 <b>
++                   us9
++                 </b>
++                 <span
++                   class="od-rw"
++                 >
++                    · 
++                   Member
++                 </span>
++                  · 
++                 Pilot · CAT A
++               </span>
++             </button>
++             <span
++               aria-label="Can sign in"
++               class="od-c"
++               data-testid="dot-signin-osp9"
++               role="img"
++               title="Can sign in"
++             >
++               <i
++                 class="g"
++               />
++             </span>
++             <span
++               aria-label="On the roster"
++               class="od-c"
++               data-testid="dot-roster-osp9"
++               role="img"
++               title="On the roster"
++             >
++               <i
++                 class="g"
++               />
++             </span>
++             <span
++               class="od-rc"
++             >
++               <span
++                 class="ub main"
++               >
++                 Member
++               </span>
++             </span>
++           </div>
++           <div
++             class="acc-row od-row"
++             data-person="rav9"
++           >
++             <button
++               class="acc-main acc-tap"
++               title="Change Raven"
++             >
++               <span
++                 class="acc-name"
++               >
++                 Raven
++               </span>
++               <span
++                 class="acc-sub"
++               >
++                 no sign-in
++                  · 
++                 WSO · CAT B
++               </span>
++             </button>
++             <span
++               aria-label="No sign-in"
++               class="od-c"
++               data-testid="dot-signin-rav9"
++               role="img"
++               title="No sign-in"
++             >
++               <i
++                 class=""
++               />
++             </span>
++             <span
++               aria-label="On the roster"
++               class="od-c"
++               data-testid="dot-roster-rav9"
++               role="img"
++               title="On the roster"
++             >
++               <i
++                 class="g"
++               />
++             </span>
++             <span
++               class="od-rc"
++             />
++           </div>
++           <div
++             class="acc-row od-row"
++             data-person="shr9"
++           >
++             <button
++               class="acc-main acc-tap"
++               title="Change Shrike"
++             >
++               <span
++                 class="acc-name"
++               >
++                 Shrike
++               </span>
++               <span
++                 class="acc-sub"
++               >
++                 no sign-in
++                  · 
++                 WSO · CAT C
++               </span>
++             </button>
++             <span
++               aria-label="No sign-in"
++               class="od-c"
++               data-testid="dot-signin-shr9"
++               role="img"
++               title="No sign-in"
++             >
++               <i
++                 class=""
++               />
++             </span>
++             <span
++               aria-label="On the roster"
++               class="od-c"
++               data-testid="dot-roster-shr9"
++               role="img"
++               title="On the roster"
++             >
++               <i
++                 class="g"
++               />
++             </span>
++             <span
++               class="od-rc"
++             />
++           </div>
++         </div>
++       </div>
++     </div>
++     <div
++       data-testid="acc-folds"
++     >
++       <div
++         class="od-arch"
++       >
++         <button
++           aria-expanded="false"
+            class="abtn"
+            data-fold="u142"
+          >
+            ▸ 142 · 61 people
++         </button>
++       </div>
++       <div
++         class="od-arch"
++       >
++         <button
++           aria-expanded="false"
++           class="abtn"
++           data-fold="umriimcg0s9i321"
++         >
++           ▸ 150 · 1 person
+          </button>
++       </div>
++     </div>
++   </div>
++ </body>
+
+ ❯ src/ui/zz-astra-2.test.tsx:73:36
+     71|     expect(need(heading).getAttribute('aria-expanded')).toBe('false')
+     72|     expect(query(row)).toBeNull()
+     73|     expect(document.activeElement).toBe(need(heading))
+       |                                    ^
+     74|   },
+     75| )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  07:47:38
+   Duration  5.51s (transform 3.63s, setup 101ms, import 4.03s, tests 537ms, environment 692ms)
+

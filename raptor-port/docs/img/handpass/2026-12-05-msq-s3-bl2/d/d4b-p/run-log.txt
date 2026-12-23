@@ -1,0 +1,8 @@
+v1 · lot d4b-p · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\d\d4b-p · 2026-12-05T17:28:35.746Z
+  signed in ad 
+  world {"hunter149":["Saved"]}
+  signed in ad2 
+  [RECORD] C39.9b Hunter: a bell line tapped with the band up, no other note showing :: {"bandBefore":"Not saved — keep this page openRetry","noteBeforeTap":null,"tapped":{"x":201,"y":555},"notes":[],"where":{"page":"admin","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"DisplaySquadron colours›"},"band":"Not saved — keep this page openRetry"}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+d4b-p: 1 PASS · 0 FAIL · 1 RECORD · 0 NOT WALKED

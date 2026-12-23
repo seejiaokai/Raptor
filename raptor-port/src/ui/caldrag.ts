@@ -20,14 +20,14 @@
    so it is unit-testable on its own and reusable by anything that ever wants
    to redate a chip without a drag (a keyboard move, say).
    --------------------------------------------------------------------------- */
-import { draftOf, commitInputEdit, commitInput, fmtDay, oilFirst, oilGate, medAskFor, sharedRefusal, oneManRefusal, inputWho, whoDoorRefusal, draftImage } from './inputedit'
+import { draftOf, commitInputEdit, commitInput, fmtDay, oilFirst, oilGate, staysRejected, medAskFor, sharedRefusal, oneManRefusal, inputWho, whoDoorRefusal, draftImage } from './inputedit'
 import { oilWaitThen } from './oilwait'
 import { OILWAIT } from '../state/view'
 import { movePlanPuck, planMoveBlock } from '../state/plan'
 import { notify } from '../state/store'
 import { readCal, writeCal } from './owncal'
 import { setMedMove } from './pops'
-import { canEditSched } from '../state/auth'
+import { canEditOwn } from '../state/auth'   // the Inputs calendar: his own squadron's page (step A)
 import { mayEditInput } from '../state/perms'
 import { INPUTS, idsOf, inpLabel, isPlaceholderInput } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
@@ -82,7 +82,7 @@ export function commitChipMove(entry: any, fromIso: string, toIso: string): bool
     /* a note holding a DELETED man does not move to a day on or after his delete (D299; state/plan.ts planMoveBlock) —
        refused whole, saying who and what to do; before that day it moves as any note. The note is the Inputs calendar's
        own squadron's (ui/owncal.ts — the reshape plan §3.2 A-ii), read and written there. */
-    const gone = canEditSched() ? readCal(() => planMoveBlock(entry.pid, toIso)) : null
+    const gone = canEditOwn() ? readCal(() => planMoveBlock(entry.pid, toIso)) : null
     if (gone) {
       const p: any = (PEOPLE as any)[gone], d = String(p.deletedFrom || ''), MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
       HOOKS.toast(`Not moved: ${p.cs} was deleted from ${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]} — take him off the note first`, 'warn')
@@ -91,7 +91,7 @@ export function commitChipMove(entry: any, fromIso: string, toIso: string): bool
     let did = false
     writeCal(() => { did = movePlanPuck(entry.pid, toIso) })
     if (did) HOOKS.toast('Note moved', 'ok')
-    else if (!canEditSched()) HOOKS.toast('Only a scheduler can move planning sections', 'warn')
+    else if (!canEditOwn()) HOOKS.toast('Only a scheduler can move planning sections', 'warn')
     return did
   }
 
@@ -130,12 +130,20 @@ export function commitChipMove(entry: any, fromIso: string, toIso: string): bool
   const [fy, fm, fd] = parts(fromIso), [ty, tm, td] = parts(toIso)
   const days = (Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86400000
 
-  const d = draftOf(r)
-  d.start = shiftIso(d.start, days)
-  /* an absent end stays absent by construction — there is no separate branch
-     that could forget to check it, so the span's length (including "no end
-     at all") can never drift across a move */
-  if (d.end) d.end = shiftIso(d.end, days)
+  /* THE INPUT AS IT STANDS, MOVED: made afresh of the record it is handed each time. A move waiting on its OIL answer (below) kept
+     the draft of the drop, so hours, a kind or words changed behind the question were no other question to its gate, and its
+     save wrote the old ones back with the answer (23 Dec 26, the fifth read; D762, D783) */
+  const moved = (x: any) => {
+    const n = draftOf(x)
+    n.start = shiftIso(n.start, days)
+    /* an absent end stays absent by construction — there is no separate branch
+       that could forget to check it, so the span's length (including "no end
+       at all") can never drift across a move */
+    if (n.end) n.end = shiftIso(n.end, days)
+    return n
+  }
+  /* …and as it is at the drop, for what is asked and said there: the who-rule, the medical question, the waiting question's lead */
+  const d = moved(r)
 
   /* THE WHO-RULE'S REFUSAL IS SAID HERE, BEFORE ANYTHING IS TRIED (the walk of 21 Nov 26, W1-01: Ranger's 14–17 Jul leave,
      which runs across his move, dragged by Hunter snapped back with no word). The input's own window asks the same
@@ -175,11 +183,12 @@ export function commitChipMove(entry: any, fromIso: string, toIso: string): bool
     same: x => idsOf(x).map(String).join(',') === people && x.date === date0 && (x.endDate || '') === end0,
     make: (x, oil) => {
       /* (`moved`: the whole entry dragged to other dates is refused a day it cannot stand on, never cut — D2388) */
-      const ok = whole ? commitInput(x, d, idsOf(x), { moved: true, ...(oil ? { oil } : {}) }) : commitInputEdit(x, d, undefined, undefined, { moved: true, ...(oil ? { oil } : {}) })
+      const n = moved(x)
+      const ok = whole ? commitInput(x, n, idsOf(x), { moved: true, ...(oil ? { oil } : {}) }) : commitInputEdit(x, n, undefined, undefined, { moved: true, ...(oil ? { oil } : {}) })
       if (ok) HOOKS.toast('Moved to ' + fmtDay(d.start), 'ok')
       return !!ok
     },
-    gate: x => oilGate(whole ? d : { ...d, person: idsOf(x)[0] }, x),
+    gate: x => staysRejected(x, moved(x), idsOf(x).map(String)) ? { kind: 'none' } : oilGate(whole ? moved(x) : { ...moved(x), person: idsOf(x)[0] }, x, idsOf(x).map(String)),   // a drag moves its dates, never who is in it
     /* an input of several: the waiting question is headed for everyone its one answer is written for (D762 —
        [OIL-ASK-HEAD-SEVERAL]), "Ace +2", as its row's door heads it; one man's keeps the gate's own */
     ...(whole ? { who: (x: any) => inputWho(x) } : {}),
@@ -342,7 +351,7 @@ export function initCalDrag(root: HTMLElement, opts: {
        makes (commitChipMove: a scheduler moves anyone's, a member his own; a planning section is a scheduler's), asked
        at the press, so the gesture is never offered. A tap still opens it. */
     const row = entry.kind === 'input' ? INPUTS.find((x: any) => x.iid === entry.iid) : null
-    const fixed = entry.kind === 'puck' ? !canEditSched() : (!!row && !mayEditInput(row))
+    const fixed = entry.kind === 'puck' ? !canEditOwn() : (!!row && !mayEditInput(row))
     st = {
       entry, pointerId: e.pointerId, mouse: e.pointerType === 'mouse',
       x0: e.clientX, y0: e.clientY, armed: false, ghost: null, over: null, timer: 0, fixed,

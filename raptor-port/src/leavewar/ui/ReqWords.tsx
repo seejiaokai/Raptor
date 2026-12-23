@@ -16,7 +16,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { remarksTyped, tillShown } from '../../engine/inputs'
 import { setLeaveRemarks, rowInputOf } from '../../ui/inputedit'
 import { inputDates, type WarInput } from '../absences'
-import { DocField, inputById, requestDocRow, rowDocIds, tillOfISO, usePlanVersion } from '../sync'
+import { DocField, type docPick, inputById, requestDocRow, rowDocIds, tillOfISO, usePlanVersion } from '../sync'
 import { TILL_DEFAULT, type ReqDraft } from './reqdraft'
 import { warBand } from '../../state/typing-hold'
 
@@ -49,7 +49,8 @@ export function useGrow(value: string) {
 /** ROUND 3's ONE ROW (his D1311, approved D1332): the dark Remarks box (D1308), the words "Remarks" inside it until he types
  *  (no label beside it), its "till <date>", then the app's one Document button — the bid windows' and the day's list's.
  *  Enter saves the words, as before; it never starts a new line (a remark is one run of words that wraps — D1333). */
-export function WordsRow({ value, onChange, till, tillOn, onTill, viewRow, testPrefix = 'bid', readOnlyDocs = false }: {
+export function WordsRow({ value, onChange, till, tillOn, onTill, viewRow, testPrefix = 'bid', readOnlyDocs = false, pick }: {
+  pick?: typeof docPick
   value: { remarks: string; docIds: string[] }
   onChange: (next: { remarks: string; docIds: string[] }, how: 'type' | 'commit') => void
   /** "till <date>" — '' where the entry prints none */
@@ -88,13 +89,14 @@ export function WordsRow({ value, onChange, till, tillOn, onTill, viewRow, testP
         )}
       </span>
       <span className="bp-doc" data-testid={`${testPrefix}-doc-row`}>
-        <DocField ids={value.docIds} viewRow={viewRow} onIds={ids => { if (!readOnlyDocs) onChange({ ...value, docIds: ids }, 'commit') }} />
+        <DocField pick={pick} ids={value.docIds} viewRow={viewRow} onIds={ids => { if (!readOnlyDocs) onChange({ ...value, docIds: ids }, 'commit') }} />
       </span>
     </div>
   )
 }
 
-export function ReqWordsRows({ value, onChange, start, end, who, testPrefix = 'bid', compact = false }: {
+export function ReqWordsRows({ value, onChange, start, end, who, testPrefix = 'bid', compact = false, pick }: {
+  pick?: typeof docPick
   value: ReqDraft
   /** `commit`: a change to save now on a held request (a file, a ✕, the tick, the box left or Enter); `type`: a keystroke */
   onChange: (next: ReqDraft, how: 'type' | 'commit') => void
@@ -113,7 +115,7 @@ export function ReqWordsRows({ value, onChange, start, end, who, testPrefix = 'b
   const viewRow = () => requestDocRow({ personId: who.personId, code: who.code ?? '', from: start, to: end ?? start, docIds: value.docIds, remarks: value.remarks })
   if (compact) {
     return (
-      <WordsRow testPrefix={testPrefix} value={value} till={till} tillOn={on} viewRow={viewRow}
+      <WordsRow testPrefix={testPrefix} value={value} till={till} tillOn={on} viewRow={viewRow} pick={pick}
         onChange={(next, how) => onChange({ ...value, ...next }, how)}
         onTill={v => { const { till: _drop, ...rest } = value; onChange(v === TILL_DEFAULT ? rest : { ...rest, till: v }, 'commit') }} />
     )
@@ -178,7 +180,9 @@ function useFlush(flushRef: FlushRef | undefined, pending: { current: { save: ()
   }, [flushRef, pending])
 }
 
-export function LeaveWords({ row, personId, testPrefix = 'bid', onRefused, flushRef }: {
+export const LEAVE_WORDS_REFUSED = 'That could not be saved — change it on the Inputs page.'
+
+export function LeaveWords({ row, personId, testPrefix = 'bid', onRefused, onSaved, flushRef }: {
   /** the Raptor input the cell derives from (`sync.ts leaveInputAt`) */
   /* the leave's own input as the war reads it (absences.ts WarInput — the schema's Input with the war's own fields) */
   row: WarInput | null | undefined
@@ -186,6 +190,8 @@ export function LeaveWords({ row, personId, testPrefix = 'bid', onRefused, flush
   testPrefix?: string
   /** a save the one gate refused says why (a control that silently does nothing is the worst of the three outcomes) */
   onRefused?: (why: string) => void
+  /** D850: only a successful save clears the refusal. Typing again leaves it in view. */
+  onSaved?: () => void
   /** the window's way to save words typed and not yet saved before an action (`useFlush`) */
   flushRef?: FlushRef
 }) {
@@ -212,7 +218,8 @@ export function LeaveWords({ row, personId, testPrefix = 'bid', onRefused, flush
        approved leave's own box as for a bid's, BidPicker.tsx onWords): the band across the window is the refusal, and the
        words typed stay in the box */
     if (warBand()) return setEdit(remarks)
-    if (!setLeaveRemarks(row, remarks, personId, ids, tillTo)) onRefused?.('That could not be saved — change it on the Inputs page.')
+    if (setLeaveRemarks(row, remarks, personId, ids, tillTo)) onSaved?.()
+    else onRefused?.(LEAVE_WORDS_REFUSED)
   }
   return (
     <WordsRow testPrefix={testPrefix} till={till} tillOn={tillShown(row)}

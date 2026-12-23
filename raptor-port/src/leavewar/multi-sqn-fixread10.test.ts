@@ -5,6 +5,7 @@
    is the master (`ad`); Kestrel and Osprey are 149's (`ad9`, `us9`); Outlaw (`casper`) a 142 man. Harness as
    leavewar/multi-sqn-fixread9.test.ts. */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setBellSquadron } from '../state/bellsqn'
 import { storeBackend, HOOKS, store as settingsStore } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
 import { initStore as raptorInitStore, notify as raptorNotify, resetSession, writeInputsBatch } from '../state/store'
@@ -77,6 +78,13 @@ const homes = (pid: string, key: string, rows: [string, string][]) => {
 const on = (d: number, h = 9, m = 0) => { vi.setSystemTime(new Date(2026, 6, d, h, m, 0)); unitsLoad() }
 const lineTo = (pid: string): Notice | undefined => NOTICES.find(n => n.to === pid && n.iid === IID)
 const shown = (pid: string, id: string) => noticesFor(pid).some(n => n.id === id)
+/* (HIS BELL'S SWITCH — batch 1's second half §7 item 3, §16 D5′; D2198: once a master admin's home is 149, 142's lines not
+   about him are off on his bell by default. These tests are about the move's rule, so the old squadron is switched on, as
+   he would switch it, before the line is looked for) */
+/* (U2 fix round 11, R10-2: a bell switch is no longer written bare — the settings write hook refuses it outside its own
+   command. So the man presses his own switch, as the comment above always said he would: signed in as him, through
+   the bell's own door, state/bellsqn.ts setBellSquadron. Every caller signs in as someone else straight after.) */
+const bellOn = (pid: string, u: string) => { const [n, p] = (pid === 'stiff' ? ['ad', 'a'] : ['ad2', 'a2']); signInAs(n, p); expect(setBellSquadron(u, true)).toBe(true) }
 /* Outlaw (`casper`) as a plain 142 admin — as the gate reads an actor (fix read 7's harness) */
 const outlaw = { id: 'acoutlaw', role: 'admin', personId: 'casper', session: null }
 const asOutlaw = (changes: any[], type = 'inputs.batch'): any => ({ type, origin: 'user', actor: outlaw, changes })
@@ -328,7 +336,8 @@ describe('fault D — a right that changes hands through the account row is a ri
     const r1 = updateAccount('acad2', { pid: spare! })
     const r2 = updateAccount('acus9', { pid: 'prowler' })
     accountsLoad(); unitsLoad()
-    expect({ r1, r2, back: shown('prowler', l.id) }).toEqual({ r1: null, r2: 'This sign-in holds a right in 142. Only a master admin can link it to another person.', back: false })
+    /* (RE-POINTED AT U2 — his D2730 Q12: the words name who can, 142's own admins or a master admin) */
+    expect({ r1, r2, back: shown('prowler', l.id) }).toEqual({ r1: null, r2: 'This sign-in holds a right in 142. Only 142\'s own admins or a master admin can link it to another person.', back: false })
     expect(hunterAcct().pidFrom, 'the re-link dated today').toBe('2026-07-18')
   })
   it('(F10-4) Saber re-links Kestrel\'s account (Plan of 142 from 15 Jul) to Hunter on 18 Jul: allowed, dated 18 Jul, the retired line stays off — and through its Undo and Redo', () => {
@@ -368,12 +377,16 @@ describe('fault D — a right that changes hands through the account row is a ri
     const e = (after: any) => ({ type: 'account.update', origin: 'user', actor: deriveActor(), changes: [{ collection: 'settings', id: 'account:acad2', op: 'put', before: b, after }] })
     expect(ownershipViolation(e({ ...b, pid: 'dj' }) as any)).toMatch(/link to its person not dated today/)
     expect(ownershipViolation(e({ ...b, pid: 'dj', pidFrom: '2026-07-18' }) as any)).toMatch(/master mark not dated today/)
-    expect(ownershipViolation(e({ ...b, pid: 'dj', pidFrom: '2026-07-18', masterFrom: '2026-07-18' }) as any) ?? 'allowed').toBe('allowed')
+    /* (batch 1's second half, §16 D1′ — rewritten to the ruling's outcome: a re-link begins the role and the mark now, so
+       their moments are now too) */
+    expect(ownershipViolation(e({ ...b, pid: 'dj', pidFrom: '2026-07-18', masterFrom: '2026-07-18' }) as any) ?? 'allowed').toMatch(/not dated now/)
+    expect(ownershipViolation(e({ ...b, pid: 'dj', pidFrom: '2026-07-18', masterFrom: '2026-07-18', adminAt: Date.now(), masterAt: Date.now() }) as any) ?? 'allowed').toBe('allowed')
   })
 })
 
 describe('fault E — a right taken off after a move and put back by its Undo or Redo, with no move since, keeps its day (O10-1, F10-5)', () => {
   it('(O10-1) master since 10 Jul, moved 12 Jul, the mark taken off by mistake 15 Jul and undone at once: its day and his line come back', () => {
+    bellOn('prowler', 'u142')
     on(10)
     signInAs('ad', 'a'); expect(setMaster('acad2', true).ok).toBe(true)
     expect(hunterAcct().masterFrom).toBe('2026-07-10')

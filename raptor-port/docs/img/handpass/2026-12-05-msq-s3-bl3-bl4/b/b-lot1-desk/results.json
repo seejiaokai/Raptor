@@ -1,0 +1,603 @@
+{
+ "lot": "b-lot1-desk",
+ "base": "http://localhost:4761",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T03:02:43.237Z",
+ "results": [
+  {
+   "id": "world: 150 made (first admin Kestrel · 149), Hunter Plan 149 + View 150, Ranger View 149 + 150 — read back",
+   "verdict": "PASS",
+   "saw": {
+    "menu": [
+     "142",
+     "149",
+     "150"
+    ],
+    "lines": {
+     "Hunter": "Access to 149: plan|Access to 150: view",
+     "Ranger": "Access to 149: view|Access to 150: view"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "W14 set-up: Saber leaves only 142 on under Show (and W26: Mark all read, 149 off and on, before the report)",
+   "verdict": "PASS",
+   "saw": {
+    "opened": true,
+    "showStart": [
+     [
+      "142",
+      true
+     ],
+     [
+      "149",
+      false
+     ],
+     [
+      "150",
+      false
+     ]
+    ],
+    "showSet": [
+     [
+      "142",
+      true
+     ],
+     [
+      "149",
+      false
+     ],
+     [
+      "150",
+      false
+     ]
+    ],
+    "markAllPressed": false
+   },
+   "pics": [
+    "w14-show-142-only"
+   ]
+  },
+  {
+   "id": "W13 baseline: Kestrel's and Hunter's bells before the report — the world's own lines marked read",
+   "verdict": "PASS",
+   "saw": {
+    "ad9": [
+     {
+      "n": 149,
+      "before": true,
+      "unread": [
+       "Hunter / Sat 5 Dec / Given Plan of 149 · Saber",
+       "Kestrel / Sat 5 Dec / Given Plan of 150: full access to 150 · Saber"
+      ],
+      "after": false
+     },
+     {
+      "n": 150,
+      "before": false,
+      "unread": [],
+      "after": false
+     }
+    ],
+    "ad2": [
+     {
+      "n": 142,
+      "before": true,
+      "unread": [
+       "Hunter / Sat 5 Dec / Given View of 150 · Saber",
+       "Hunter / Sat 5 Dec / Given Plan of 149: full access to 149 · Saber"
+      ],
+      "after": false
+     },
+     {
+      "n": 149,
+      "before": false,
+      "unread": [],
+      "after": false
+     },
+     {
+      "n": 150,
+      "before": false,
+      "unread": [],
+      "after": false
+     }
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "W13 Osprey files: \"Report sent — thank you\", his own row under Your reports, no number, no Bug reports list",
+   "verdict": "PASS",
+   "saw": {
+    "notes": [
+     "Report sent — thank you"
+    ],
+    "mine": [
+     {
+      "id": "bmx9ttqhnf4b6z1",
+      "num": null,
+      "cat": "Schedule board",
+      "catTop": 431,
+      "isNew": false,
+      "when": "5/12 11:01",
+      "text": "W13 Osprey: the 0730 wave shows twice on Tue",
+      "textLen": 44,
+      "left": 445,
+      "right": 1091,
+      "buttons": 0
+     }
+    ],
+    "admin": null,
+    "headings": [
+     "Help",
+     "Report a problem",
+     "Your reports"
+    ],
+    "ospreyBellBefore": false
+   },
+   "pics": [
+    "w13-osprey-send",
+    "w13-osprey-your-reports"
+   ]
+  },
+  {
+   "id": "W13/A-S19 Kestrel: no bell for the report and no \"Bug reports\" list on Help",
+   "verdict": "PASS",
+   "saw": {
+    "home": "149",
+    "lit": false,
+    "help": {
+     "page": "help",
+     "file": true,
+     "lead": [
+      "Spotted something wrong, or something that could work better? The schedulers see every report."
+     ],
+     "headings": [
+      "Help",
+      "Report a problem"
+     ],
+     "mine": null,
+     "admin": null,
+     "sideScroll": 0,
+     "cats": [
+      "Schedule board",
+      "Inputs & calendar",
+      "Quals",
+      "Leave War",
+      "Warnings & checks",
+      "Display & layout",
+      "Speed & loading",
+      "Something else"
+     ],
+     "maxLength": 1000,
+     "boxValue": ""
+    },
+    "views": [],
+    "press": {
+     "sel": "#notifyBell",
+     "notes": [],
+     "page": "help",
+     "listOpen": true
+    }
+   },
+   "pics": [
+    "w13-Kestrel-bar",
+    "w13-Kestrel-help",
+    "w13-Kestrel-bell-press"
+   ]
+  },
+  {
+   "id": "W13/A-S19 Hunter: no bell for the report and no \"Bug reports\" list on Help (home, 149 Plan, 150 View)",
+   "verdict": "PASS",
+   "saw": {
+    "home": "142",
+    "lit": false,
+    "help": {
+     "page": "help",
+     "file": true,
+     "lead": [
+      "Spotted something wrong, or something that could work better? The schedulers see every report."
+     ],
+     "headings": [
+      "Help",
+      "Report a problem"
+     ],
+     "mine": null,
+     "admin": null,
+     "sideScroll": 0,
+     "cats": [
+      "Schedule board",
+      "Inputs & calendar",
+      "Quals",
+      "Leave War",
+      "Warnings & checks",
+      "Display & layout",
+      "Speed & loading",
+      "Something else"
+     ],
+     "maxLength": 1000,
+     "boxValue": ""
+    },
+    "views": [
+     {
+      "n": 149,
+      "ok": true,
+      "picked": "149",
+      "lit": false,
+      "badge": {
+       "t": "Hunter · Admin",
+       "tag": "BUTTON"
+      },
+      "help": {
+       "page": "help",
+       "file": true,
+       "lead": [
+        "Spotted something wrong, or something that could work better? The schedulers see every report."
+       ],
+       "headings": [
+        "Help",
+        "Report a problem"
+       ],
+       "mine": null,
+       "admin": null,
+       "sideScroll": 0,
+       "cats": [
+        "Schedule board",
+        "Inputs & calendar",
+        "Quals",
+        "Leave War",
+        "Warnings & checks",
+        "Display & layout",
+        "Speed & loading",
+        "Something else"
+       ],
+       "maxLength": 1000,
+       "boxValue": ""
+      }
+     },
+     {
+      "n": 150,
+      "ok": true,
+      "picked": "150",
+      "lit": false,
+      "badge": {
+       "t": "Hunter · View only",
+       "tag": "SPAN"
+      },
+      "help": {
+       "page": "help",
+       "file": true,
+       "lead": [
+        "Spotted something wrong, or something that could work better? The schedulers see every report."
+       ],
+       "headings": [
+        "Help",
+        "Report a problem"
+       ],
+       "mine": null,
+       "admin": null,
+       "sideScroll": 0,
+       "cats": [
+        "Schedule board",
+        "Inputs & calendar",
+        "Quals",
+        "Leave War",
+        "Warnings & checks",
+        "Display & layout",
+        "Speed & loading",
+        "Something else"
+       ],
+       "maxLength": 1000,
+       "boxValue": ""
+      }
+     }
+    ],
+    "press": {
+     "sel": "#notifyBell",
+     "notes": [],
+     "page": "help",
+     "listOpen": true
+    }
+   },
+   "pics": [
+    "w13-Hunter-bar",
+    "w13-Hunter-help",
+    "w13-Hunter-bell-press"
+   ]
+  },
+  {
+   "id": "W13/W14 Saber: the bell is lit before he opens anything, with 149 off under Show; still lit after a reload",
+   "verdict": "PASS",
+   "saw": {
+    "sLit": true,
+    "afterReload": {
+     "signIn": true,
+     "lit": null,
+     "litAfterSignIn": true
+    }
+   },
+   "pics": [
+    "w13-saber-bar-lit",
+    "w14-saber-after-reload"
+   ]
+  },
+  {
+   "id": "W25/A-S27 ordinary navigation (Edit Schedule, Inputs, Quals, Admin) leaves the report bell lit",
+   "verdict": "PASS",
+   "saw": {
+    "litAfterPages": true
+   },
+   "pics": []
+  },
+  {
+   "id": "W25/A-S11 the board's own bell: lit, its press says \"1 new bug report\" and opens Help, the report listed and marked NEW",
+   "verdict": "PASS",
+   "saw": {
+    "boardBell": "#sbBell",
+    "boardLit": true,
+    "press": {
+     "sel": "#sbBell",
+     "notes": [
+      "1 new bug report"
+     ],
+     "page": "help",
+     "listOpen": false
+    },
+    "count": "1 report, newest first.",
+    "row": {
+     "id": "bmx9ttqhnf4b6z1",
+     "num": {
+      "t": "149",
+      "color": "rgb(182, 192, 203)",
+      "bg": "rgba(255, 255, 255, 0.08)",
+      "left": 457,
+      "top": 488,
+      "right": 488
+     },
+     "cat": "Schedule board",
+     "catTop": 485,
+     "isNew": true,
+     "when": "5/12 11:01 · Osprey",
+     "text": "W13 Osprey: the 0730 wave shows twice on Tue",
+     "textLen": 44,
+     "left": 445,
+     "right": 1091,
+     "buttons": 0
+    }
+   },
+   "pics": [
+    "w25-board-bell-lit",
+    "w25-board-bell-press",
+    "w25-board-bell-help"
+   ]
+  },
+  {
+   "id": "W13 Saber's list: the report's title line wears a grey \"149\" (not 142, not a bell colour), \"Osprey\" as filer, \"1 report, newest first.\"",
+   "verdict": "PASS",
+   "saw": {
+    "row": {
+     "id": "bmx9ttqhnf4b6z1",
+     "num": {
+      "t": "149",
+      "color": "rgb(182, 192, 203)",
+      "bg": "rgba(255, 255, 255, 0.08)",
+      "left": 457,
+      "top": 488,
+      "right": 488
+     },
+     "cat": "Schedule board",
+     "catTop": 485,
+     "isNew": true,
+     "when": "5/12 11:01 · Osprey",
+     "text": "W13 Osprey: the 0730 wave shows twice on Tue",
+     "textLen": 44,
+     "left": 445,
+     "right": 1091,
+     "buttons": 0
+    },
+    "count": "1 report, newest first."
+   },
+   "pics": [
+    "w25-board-bell-help"
+   ]
+  },
+  {
+   "id": "W13 the bell goes out once Help showed the list",
+   "verdict": "PASS",
+   "saw": {
+    "litNow": false
+   },
+   "pics": [
+    "w25-board-bell-help"
+   ]
+  },
+  {
+   "id": "W14/F-S14 RECORD: the press on the lit bell with only 142 on went straight to Help (toast \"1 new bug report\"); the bell list after, any line about the report",
+   "verdict": "RECORD",
+   "saw": {
+    "opened2": true,
+    "reportLines": [],
+    "allLines": [],
+    "show": [
+     [
+      "142",
+      true
+     ],
+     [
+      "149",
+      false
+     ],
+     [
+      "150",
+      false
+     ]
+    ]
+   },
+   "pics": [
+    "w25-board-bell-press",
+    "w14-bell-list-after-crop"
+   ]
+  },
+  {
+   "id": "W26/F-S31 RECORD: with a report waiting the bell's press goes straight to Help (Mark all read and Show not offered before his look)",
+   "verdict": "RECORD",
+   "saw": {
+    "lit": true,
+    "press": {
+     "sel": "#notifyBell",
+     "notes": [
+      "1 new bug report"
+     ],
+     "page": "help",
+     "listOpen": false
+    },
+    "help": {
+     "count": "2 reports, newest first.",
+     "rows": [
+      {
+       "id": "bmx9tuf4hw97k5z",
+       "num": {
+        "t": "149",
+        "color": "rgb(182, 192, 203)",
+        "bg": "rgba(255, 255, 255, 0.08)",
+        "left": 457,
+        "top": 488,
+        "right": 488
+       },
+       "cat": "Quals",
+       "catTop": 485,
+       "isNew": true,
+       "when": "5/12 11:02 · Osprey",
+       "text": "W26 Osprey: second report",
+       "textLen": 25,
+       "left": 445,
+       "right": 1091,
+       "buttons": 0
+      },
+      {
+       "id": "bmx9ttqhnf4b6z1",
+       "num": {
+        "t": "149",
+        "color": "rgb(182, 192, 203)",
+        "bg": "rgba(255, 255, 255, 0.08)",
+        "left": 457,
+        "top": 560,
+        "right": 488
+       },
+       "cat": "Schedule board",
+       "catTop": 557,
+       "isNew": false,
+       "when": "5/12 11:01 · Osprey",
+       "text": "W13 Osprey: the 0730 wave shows twice on Tue",
+       "textLen": 44,
+       "left": 445,
+       "right": 1091,
+       "buttons": 0
+      }
+     ]
+    }
+   },
+   "pics": [
+    "w26-saber-bell-press"
+   ]
+  },
+  {
+   "id": "W26/F-S31 Mark all read and Show presses (made before) did not keep the new report from lighting the bell; it went out only at Help",
+   "verdict": "PASS",
+   "saw": {
+    "w26lit": true,
+    "page": "help",
+    "after": false
+   },
+   "pics": [
+    "w26-saber-bell-press"
+   ]
+  },
+  {
+   "id": "W25/A-S27 the Help page link puts the bell out too, the new report at the top marked NEW",
+   "verdict": "PASS",
+   "saw": {
+    "lit": true,
+    "after": false,
+    "rows": {
+     "count": "3 reports, newest first.",
+     "rows": [
+      {
+       "id": "bmx9tuky4sfq8s9",
+       "num": {
+        "t": "149",
+        "color": "rgb(182, 192, 203)",
+        "bg": "rgba(255, 255, 255, 0.08)",
+        "left": 457,
+        "top": 488,
+        "right": 488
+       },
+       "cat": "Leave War",
+       "catTop": 485,
+       "isNew": true,
+       "when": "5/12 11:02 · Osprey",
+       "text": "W25 Osprey: third report",
+       "textLen": 24,
+       "left": 445,
+       "right": 1091,
+       "buttons": 0
+      },
+      {
+       "id": "bmx9tuf4hw97k5z",
+       "num": {
+        "t": "149",
+        "color": "rgb(182, 192, 203)",
+        "bg": "rgba(255, 255, 255, 0.08)",
+        "left": 457,
+        "top": 560,
+        "right": 488
+       },
+       "cat": "Quals",
+       "catTop": 557,
+       "isNew": false,
+       "when": "5/12 11:02 · Osprey",
+       "text": "W26 Osprey: second report",
+       "textLen": 25,
+       "left": 445,
+       "right": 1091,
+       "buttons": 0
+      },
+      {
+       "id": "bmx9ttqhnf4b6z1",
+       "num": {
+        "t": "149",
+        "color": "rgb(182, 192, 203)",
+        "bg": "rgba(255, 255, 255, 0.08)",
+        "left": 457,
+        "top": 632,
+        "right": 488
+       },
+       "cat": "Schedule board",
+       "catTop": 629,
+       "isNew": false,
+       "when": "5/12 11:01 · Osprey",
+       "text": "W13 Osprey: the 0730 wave shows twice on Tue",
+       "textLen": 44,
+       "left": 445,
+       "right": 1091,
+       "buttons": 0
+      }
+     ]
+    }
+   },
+   "pics": [
+    "w25-help-link"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

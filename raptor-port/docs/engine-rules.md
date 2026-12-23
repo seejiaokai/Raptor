@@ -854,7 +854,8 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
 - **…except one a scheduler has REMOVED, which is DORMANT** (owner, 26 Aug 26
   — tested the SC-grading preview, removed an accepted Training back to
   Personal Inputs and it still rang: "if it goes there, stop it from flagging
-  anything, until its added back to ground programme"). The `acc` states:
+  anything, until its added back to ground programme"). So saving or dragging it asks nothing about OIL while it stays rejected; Accept and → Unavail ask
+  first (his D4441, D793, D804). The `acc` states:
   `'g'` landed on the Ground Programme (the row speaks; all-day keeps the raw
   voice) · `'u'` filed under Unavailable (bars everything, like leave) ·
   `'r'` **removed** — `unacceptInput` parks it instead of deleting `acc`, and
@@ -2675,9 +2676,12 @@ were `FS`/`HS` until the 28 Aug 26 rename.
   "2026-09-12": 0 }` — answered ISO day → granted amount, 0 = an explicit
   decline, an ABSENT key on an applicable day = unanswered → no credit plus
   the bell (`oilPendingFor`). Plain JSON, riding histSnap (undo) free.
-  Voided when the type leaves the ask set or the input moves to another
-  person (ONE body since 8 Oct 26, `engine/oil.ts voidedOil` — a positive answer
-  the new hours no longer price is dropped, a no stays; the editor's save,
+  Voided when the type leaves the ask set or nobody the input held remains
+  in it (`inputs.ts noneRemain`, 22 Dec 26: one man replaced, or all of several; while
+  anybody stays the answers stand, D762). An answer is Yes or No, so a Yes goes only when the
+  hours before and after are worth different amounts under one squadron's line
+  (`oil.ts yesStale`), never because the stored number differs (ONE body since
+  8 Oct 26, `engine/oil.ts voidedOil`; a no stays; the editor's save,
   `commitInputEdit`, and the check on what a member's command really changed,
   `state/perms.ts inputBreach`, both call it; `reassignInput` and the calendar drag
   inherit); kept on time/remark edits — the save gate re-asks when the plan
@@ -2687,7 +2691,8 @@ were `FS`/`HS` until the 28 Aug 26 rename.
   reading 4, built 11 Oct 26).** A scheduler's time typed on an input's row (`setInpField` → `commitInputEdit` with
   `{ sched: true }`) keeps a Yes at what the new hours give — `engine/oil.ts repricedOil`, `voidedOil`'s twin: a No
   stays a No, an unanswered day stays unanswered, hours that price nothing leave the stored amount as it was (a
-  schedule-side change never deletes a Yes), and a retype or a hand-over still voids every answer — and
+  schedule-side change never deletes a Yes), hours worth what they were worth — a remark alone — leave every answer as it
+  was (22 Dec 26, `ui/msq-oil-remark-reprice.test.ts`), and a retype or a hand-over still voids every answer — and
   `askOilIfPending` is not called. The "dropped, and asked again" rule above (28 Aug 26) is the input's own window's
   from here on; the 22 Sep 26 "the question follows an in-place edit" is replaced. A new holder (`reassignInput`) has
   not answered and is still asked at once. Pins: `ui/oilconfirm.test.tsx` ("hours typed on the schedule keep the OIL
@@ -2790,12 +2795,20 @@ were `FS`/`HS` until the 28 Aug 26 rename.
   over a dedicated undo/redo; the global undo stack covers immediate
   regret). `oilAnswered(row)` (`ui/inputedit.tsx`) gates the affordance:
   an ask-set, non-dormant row with ≥1 applicable day answered — a decline
-  counts, unanswered-only stays the bell's. The InputEditor draws an
+  counts. The InputEditor draws an
   "OIL … Change…" row (priced off the current draft via `oilGate`'s
   `force`, saved through the same batch as a gated save) and the Inputs
   page a cyan `.roil` chip (`reviseOil` — rewrites `row.oil` alone, one
   `writeInputsBatch`). Both re-open OilConfirm over every applicable day
-  with the standing answers pre-loaded; Save replaces the set wholesale.
+  with the standing answers pre-loaded. The days nobody has answered have
+  doors of their own beside it: the window's "Answer…", the List's "OIL?"
+  and the bell ask the OPEN days alone (`oilGate`'s `days`; D4356, D4357).
+  Every save MERGES what it was given over what stands (`mergeOil`; D762,
+  D2869), so a day the question did not ask keeps its answer. And an answer
+  is written only to the question it was given to (`ui/oilkey.ts`, 23 Dec
+  26; D762, D783): its gate is asked again at the save, and where it would
+  not put this same question any more (another kind, person, day, amount or
+  standing answer, or a holiday taken away) nothing is written.
 
 ### The OIL evidence block and its three states
 
@@ -3006,7 +3019,7 @@ back from overseas, once or twice; the scenario designers' find, 27 Nov 26). A m
 while SANS is off) is counted with his own stored posting laid on (`store.ts peopleCountedFor` → `withStored`). A leave across the date keeps its run, weekends and holidays as they fall and only its days
 before the date go; the snapshot's days are dropped by the same test, so the order of typing and approving never matters,
 nor a post-in date moved later. A day of an earlier stint still counts (a figure typed then stays right), and a day after a
-posting out is untouched (D1541). A man the count has no record of, or one with no post-in date, has nothing dropped. The
+posting out is untouched (D4242). A man the count has no record of, or one with no post-in date, has nothing dropped. The
 grid still draws the leave (D2747); Days taken and the grid's second line still count it (not ruled — filed).
 
 **The formula (spec §1.3).** *delta* for a date = what the approved leave now charges on it, less what the snapshot
@@ -3521,7 +3534,9 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
   list, the input's own "OIL?" sign or a bell line — leaves the names already signed; every other part of an input
   (who, type, filing, standing, window) still binds. **Only the answer to a question open at signing (D2868, D2869 —
   27 Nov 26):** the binding keeps each input's answer as it stood (`oa`, `oilev.ts oilAnsKept`); one the names were
-  signed over that has since changed, or been taken away, takes them down (`publish.ts oilAnsBoundOk`). A name signed
+  signed over that has since changed, or been taken away, takes them down (`publish.ts oilAnsBoundOk`). **An answer is
+  Yes or No (22 Dec 26):** the amount stored beside a Yes is compared nowhere, neither there nor in the published day's
+  key (`oilev.ts insSeg`); the hours and the Logic values that set its worth are compared on their own. A name signed
   while the question stood open stays through every later change of that answer — its first answer and any change after
   it (D2895, 28 Nov 26): the binding keeps that answer as unanswered, so no later answer is one it was signed over. On a published
   day the comparison key keeps the answer, so it is still a change waiting (the count, the publish button), but the
@@ -3545,6 +3560,11 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
   (a never-published day, and a published one with rows waiting and an extra taken off).
 - **The Original keeps its signers (D95, D102).** `setDayApproved` stores `sign:{[di]:names}` on `SCHED.orig[di]`
   before it clears the four, as `alIssue` always did on an AL; `verSigners(di, ver)` reads any version's.
+- **A signer from another squadron is kept with its number (D3337, D2655 D12 — step BL3, 5 Dec 26).** `signNames`
+  freezes `signWords(id, di)`: the callsign, and — where his home on the schedule day (`homeUnitOf`) is not the
+  squadron of the day — the app's dot and that squadron's number, "Hunter · 142", the number handed in by
+  `state/sign-more.ts` (`setSignNum`; the engine reads no squadron rows). A later move never rewrites an issued
+  version; `signPeople` is untouched.
 - **A load puts back what the version filed (D98, AM6).** `loadVersionToWorkingCopy` sets every request covering the
   day to the filing state the loaded version froze (`snap.fil`), in the load alone — never the general reconcile —
   and only where that moves no other day (`filingRestorePlan`: 'g' only with its row on a loaded day; never away from
@@ -4878,8 +4898,8 @@ ones.** What changes in the bullets below, each left as written:
   GRANTS (`allow`) and after a Yes a tap refuses (`deny`). An answer of 0.5 is no cap: it admits the work, and the man's
   own day decides half or full. A named man's request is untouched — his own answer for him, yes for everyone else on
   his row, a placeholder dropped there included (D46; `oilclaimcrowd.test.ts`).
-- **The answer rules are the existing ones** (`oil.ts voidedOil`, `inputedit.tsx oilGate`): a change of person voids the
-  answers; a change of hours drops only a positive answer whose amount changed; a No stays; new dates ask for the days
+- **The answer rules are the existing ones** (`oil.ts voidedOil`, `inputedit.tsx oilGate`): nobody it held remaining voids
+  the answers; a change of hours drops only a Yes whose worth the hours moved; a No stays; new dates ask for the days
   that have no answer.
 - **The bell (D711 (4)):** `sync.ts oilPendingFor(person)` also returns a placeholder input HE filed (`by`) with a
   non-working day unanswered — only while he may still answer it (`perms.ts mayEditInput`); nobody behind it is ever

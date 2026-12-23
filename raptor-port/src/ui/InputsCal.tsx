@@ -42,13 +42,14 @@ import { notify } from '../state/store'
 import { calNow, calUnit, writeCal } from './owncal'
 import { CALMONTH, setCalMonth, matchesHiSet, INPREVEAL, clearInpReveal, PLANREVEAL, clearPlanReveal } from '../state/view'
 import { HL_GROUPS } from './hlchips-model'
-import { canEditSched } from '../state/auth'
+import { canEditOwn } from '../state/auth'
 import { isMe, mayDeleteInput, viewerId, me, pageUnit } from '../state/perms'
+import { listReach } from '../state/inputsqn'
 import { rosterOf } from '../engine/roster'
 import { addDays } from '../state/flyplan-model'
 import { HOOKS } from '../engine/hooks'
 import { inputsInMode } from './sans-calendar-model'
-import { fmt, fmtDay, inputTone, newInputSeed, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, commitInput, draftOf, oilSignDay, oilSignNote } from './inputedit'
+import { fmt, fmtDay, inputTone, newInputSeed, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, commitInput, draftOf, oilSignWords } from './inputedit'
 import { INPEDIT, setDocView, setInpEdit, setMedMove } from './pops'
 import { initCalDrag } from './caldrag'
 import { initCalPick, SWIPE_MIN } from './calpick'
@@ -67,6 +68,7 @@ import { bringRowOnScreen, rowOnScreen } from './onscreen'
 import { useVersion } from './useStore'
 import { PenIcon, ExpandIcon, CompactIcon } from './icons'
 import { useMedia } from './usemedia'
+import { useGuardOpen } from './guard'
 import { MonthJump } from './MonthJump'
 import { KEYBOARD_MIN, screenBox } from './kbscroll'
 
@@ -97,7 +99,7 @@ const isoToday = () => {
    chip tests can drive a day directly instead of steering the whole page
    through the DOM to get there. */
 /* the calendar's rows, before its filters — the List's own (one body, so the two can never disagree) */
-const calRows = (): any[] => inputsListed(pageUnit('own'), me())
+const calRows = (): any[] => inputsListed(pageUnit('own'), me(), undefined, listReach())
 // eslint-disable-next-line react-doctor/only-export-components -- one day's inputs as the month and the List both filter them, read with the page's own window helpers (ui/inputedit.tsx); a model file importing those would draw the input window's whole module graph into the pure models, and the tests that drive a day directly import it from here
 export function dayEntries(iso: string, f: { fPerson: string, fType: string, fSearch: string }, mode?: 'member') {
   const label = fmt(iso)
@@ -504,6 +506,11 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
     notify()
   }
   const closePop = () => { showDay(null); setPopPuckEdit(null); setDelAsk(null) }
+  /* THE GUARD RAIL'S CLOSE OF THE OPENED DAY (step KR — his D2825; the plan §3's `inputsday` row): its ✕, Escape's own
+     path — a picker up is settled as its Cancel settles it, so a new note whose words passed to the people picker is
+     written with no people, as the ✕ keeps it; the delete question goes with it. Counted by its place in the order of
+     windows up, as before (ui/guard.ts) */
+  useGuardOpen('inputsday', popIso != null, closePop)
 
   /* ---- the pointer: two machines on the one grid, wired once; they read the latest handlers through a ref -------- */
   const tapEntry = (entry: any) => {
@@ -726,7 +733,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
     const revealed=!!saved&&!itemsOn(iso,items).some(it=>it.rows.includes(saved))
     const titles = calNow().titles
     const hasRmk = !!titles[iso]
-    const sched = canEditSched()
+    const sched = canEditOwn()
     /* Enter commits by handing off to the SAME blur handler that already
        commits (rather than a second copy of the write), so there is exactly
        one place per field that decides what "commit" means. */
@@ -1189,12 +1196,12 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
                   const when = cardWhen(r, it.b, iso)
                   return (
                     <InputCard key={it.key} id={it.key} tid="idy" facts={cardOf(it.rows, undefined, when)} when={when} flash={litOn.has(it.key)}
-                      late={lateNoteOf(it.rows, lateWord)} oil={oilSignNote(oilSignDay(r))} onOpen={() => openInput(r)} onKey={onLineKey(it)}
+                      late={lateNoteOf(it.rows, lateWord)} oil={oilSignWords(r)} onOpen={() => openInput(r)} onKey={onLineKey(it)}
                       onDoc={() => { setDocView({ row: r }); notify() }}>
                       {/* HANGS FROM THE CARD THE DELETE KEY ACTED ON (owner D1628, 4 Nov 26): the input window's Delete question
                           and this one are one question, so they look the same — a card at the control (ui/AskCard.tsx) */}
                       {delAsk === it.key && (
-                        <AskCard at={delAt.current} testid="idy-ask" label="Delete this input?"
+                        <AskCard at={delAt.current} onCancel={() => setDelAsk(null)} testid="idy-ask" label="Delete this input?"
                           onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setDelAsk(null) } }}
                           question={!team ? 'Delete this input?' : forAll ? `Delete this input for ${it.ph ? '' : 'all '}${everyoneIn(it)}?` : 'Take yourself out of this input?'}>
                           <button type="button" className="abtn danger" data-testid="idy-del-yes" onClick={() => doDelete(it)}>{team && !forAll ? 'Take me out' : 'Delete'}</button>

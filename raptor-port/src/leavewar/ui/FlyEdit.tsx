@@ -30,6 +30,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { dropFlyRun, flyAnswer, getFlyPlan, setFlyDays, setFlyRun, usePlanVersion, type FlySave } from '../sync'
+import { isLwOnScreen } from '../state/screen'
 import { dayLabel } from './dates'
 /* the Required rows' names (`reqName`, `reqShort`) and `liftAbove`: ui/flyeditparts.ts, shared with the Required panel */
 import { liftAbove, reqName, reqShort, type ReqRow } from './flyeditparts'
@@ -113,7 +114,11 @@ export function FlyEditor({ at, dates, onMove, onClose }: {
   }, [planV])
 
   /* ---- where the box and the strip sit: over the cell; under the block the four rows stand in ---- */
+  /* Only while the grid is on screen. As the page is left the grid shrinks to a few months, and this runs before it has
+     sized the placeholders standing for the rest: a box read then clamps its sideways place for good ([MSQ-FAULTS-486],
+     the first read's row 22, 22 Dec 26). Back on the page, the ordinary paint below lays the box over its cell again. */
   const place = () => {
+    if (!isLwOnScreen()) return
     const cell = cellOf(at), box = boxRef.current
     if (!cell || !box) return
     const r = cell.getBoundingClientRect()
@@ -136,7 +141,8 @@ export function FlyEditor({ at, dates, onMove, onClose }: {
   useLayoutEffect(() => {
     const cell = cellOf(at)
     if (!cell) { onClose(at); return }
-    bringIntoView(cell, at.touch ? padRef.current?.getBoundingClientRect().top ?? null : null)
+    /* (a save that finishes after the page is left can open the next cell's box: it reads and scrolls nothing there) */
+    if (isLwOnScreen()) bringIntoView(cell, at.touch ? padRef.current?.getBoundingClientRect().top ?? null : null)
     place()
     if (!at.touch) { inputRef.current?.focus(); inputRef.current?.select() }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the cell this editor was opened for (FlyRows remounts it per cell)
@@ -182,11 +188,13 @@ export function FlyEditor({ at, dates, onMove, onClose }: {
   const live = useRef({ finish, close: () => onClose(at) })
   useLayoutEffect(() => { live.current = { finish, close: () => onClose(at) } })
   useEffect(() => {
-    /* A PRESS ANYWHERE ELSE saves and closes. The box, the strip and the pad are "inside". Capture phase, so it has
+    /* An outside press normally saves and closes. The box, the strip and the pad are "inside". Capture phase, so it has
        run before the press reaches a cell that opens its own editor. */
     const onDown = (e: PointerEvent) => {
       const t = e.target as HTMLElement | null
       if (t && typeof t.closest === 'function' && t.closest('.flyedit, .flyedit-strip, .flypad')) return
+      // Committing an unfinished pad here would replace the step being undone, or clear Redo.
+      if (at.touch && t?.closest('#undoBtn:enabled, #redoBtn:enabled')) { live.current.close(); return }
       live.current.finish()
     }
     /* Esc leaves the cell as it was — and is swallowed, so it does not also close something behind the box */
@@ -203,7 +211,7 @@ export function FlyEditor({ at, dates, onMove, onClose }: {
     window.addEventListener('keydown', onKey, true)
     window.addEventListener('lw-zoomstart', onZoom)
     return () => { document.removeEventListener('pointerdown', onDown, true); window.removeEventListener('keydown', onKey, true); window.removeEventListener('lw-zoomstart', onZoom) }
-  }, [])
+  }, [at.touch])
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') { e.preventDefault(); step(e.shiftKey ? -1 : 1) }

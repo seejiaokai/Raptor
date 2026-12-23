@@ -10,13 +10,14 @@ import { validate, withOfficialWarn, versionFaceWarn } from '../engine/validate'
 import { isDraftVer } from '../engine/drafts'
 import { markEdit } from '../engine/publish'
 import { esc, afterSchedMutate, dayDisplaysOfficial, CURPAGE, DPREV } from '../state/view'
-import { isAdmin } from '../state/perms'
+import { canEditSched } from '../state/auth'   // the schedule in view (step A — D2317: its templates follow it)
 import { notify } from '../state/store'
 import { dayInfoHTML, issuedFaceVer, withChipWorld, airFaceVer } from './html'
 import { DAYPOP, setDayPop, INSIGHTS, setInsights, INSIGHTS_ALL, setInsightsAll, AIRKEY, AIRRID, AIRVER, airWaves, setAirKey, reKeyAir } from './pops'
 import { useVersion } from './useStore'
 import { clickedOutside } from './outside'
 import { useSheetFocus, useEscClose, useEscWindow } from './sheetfocus'
+import { insightsDrawn } from './windrawn'
 import { useBarFree } from './barfree'
 import { insightsHTML } from './insights-html'
 import { trafficRows, trMarkAttr, type TrMark, type TrRow } from '../engine/trafficmarks'
@@ -118,7 +119,7 @@ function trText(g: any) { return (((g && g.traffic) || []) as any[]).join(' · '
 /* …and never on a version that has gone out or a saved plan looked at ([TRAFFIC-FROZEN], D3141): a window opened from a
    frozen face is the plain read list there too, an admin's included — a line typed into it would have landed on the
    live working copy under another version's name */
-function airEditable(): boolean { return isAdmin() && CURPAGE === 'editsched' && AIRVER == null }
+function airEditable(): boolean { return canEditSched() && CURPAGE === 'editsched' && AIRVER == null }
 function airEdit() {
   if (!airEditable()) return
   const g = airGo()
@@ -307,7 +308,7 @@ export function InsightsModal() {
   const boxRef = useRef<HTMLDivElement>(null)
   useSheetFocus(boxRef, !!INSIGHTS)
   useEscClose(boxRef, !!INSIGHTS, () => { setInsights(false); notify() })
-  if (!INSIGHTS) return <div className="modal" id="insightModal" hidden />
+  if (!insightsDrawn()) return <div className="modal" id="insightModal" hidden />   // INSIGHTS — the one predicate the guard reads too (ui/windrawn.ts)
   const close = () => { setInsights(false); notify() }
   return (
     <div className="modal" id="insightModal" role="presentation" onClick={e => { if (clickedOutside(e, 'insightModal')) close() }}>

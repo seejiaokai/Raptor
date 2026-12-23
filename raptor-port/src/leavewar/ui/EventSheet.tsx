@@ -36,7 +36,7 @@
 // Save and Delete are each ONE command now (state/store.ts saveEvent / deleteEvent): one Undo step, and a refused
 // replacement leaves the event it would have replaced exactly as it was.
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   bandAt,
   classifyEvent,
@@ -61,7 +61,10 @@ import {
   updateEventType,
 } from '../state/store'
 import { RangePicker, type Range } from './RangePicker'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
+import { changedBoxes, formsOneByOne } from './sheetcount'
+import { askSheet, sheetCountAsks } from './sheetask'
+import { closingForDoor } from '../../state/guard'
 import { shortSpan } from './dates'
 import { useVersion } from './useStore'
 import './eventsheet.css'
@@ -198,6 +201,9 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     document.addEventListener('click', onClick, true)
   }
   const boxDone = (err: string | null | undefined) => {
+    /* A DOOR GOING THROUGH (step KR — his D2825; the plan §3, Astra 6): a refused name is dropped silently, its box already
+       put back, and the window is not held for a sentence nobody is left to read (state/guard.ts closingForDoor) */
+    if (closingForDoor()) { typesErr.current = ''; return }
     typesErr.current = err && leaving.current ? err : ''
     showProblem(err ?? '')
   }
@@ -205,7 +211,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     // a box still holding what is being typed: saved (or refused) first, as a press that leaves
     const a = document.activeElement as HTMLElement | null
     if (a && a.tagName === 'INPUT' && a.closest('[data-testid="event-types-sheet"]')) { leaving.current = true; a.blur() }
-    const hold = presets && !!typesErr.current
+    const hold = presets && !!typesErr.current && !closingForDoor()
     leaving.current = false
     typesErr.current = ''
     if (hold) return
@@ -245,6 +251,48 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      typed": the suggestion prints anyway). An event's own saved short form counts as typed. */
   const [grid, setGrid] = useState(orig?.short ?? '')
   const [gridTyped, setGridTyped] = useState(!!orig?.short)
+  /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3613 Q-A, Q-B; the survey
+     docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 8). The event's boxes against how it opened:
+     its name, the preset pressed, the kind under "Other…", On grid — only once typed (the app suggests it until then, as
+     the new war's name), the one day or a range, the bar or repeat, the dates. Its presets view is a window of its own
+     (the event's is not drawn while it shows), so it hands the SAME count: the event's draft stays counted there, and the add row's three
+     boxes beside them (AddType hands its count up): a door there closes the event too (the survey's finding 2, G1-2's), so
+     its boxes are lost with it — one count for the window, as one door loses both; but the two are two forms, each counted on
+     its own, never added up (G1-6a: his D3413 144 A, the reader finding of 9 Dec 26 — sheetcount.ts formsOneByOne: one box
+     in the event and one in the add row ask nothing). A preset's own name,
+     short form and kind save as they are left or tapped: never counted (Q-G). Its record, an event already on the day:
+     the one its Save writes in the change stream — the war's own record, `lw.war/<id>`, which holds every event of the
+     war (state/store.ts lwDecompose, saveEvent); none for a new event or the presets alone.
+     EACH CONTROL BY WHAT IT SHOWS (the fix round's item 4, chat 325 — Astra's finding 5; his D3613 Q-B, one control one box,
+     counted if changed from how it opened): never the window's own working values (`pressed`, `otherKind`), which an
+     already-lit preset pressed again changed twice while the preset shown and the event saved stayed the same —
+     - the Name: what he typed, but a preset's own name is the preset's (rule B, above: "it was never a name of this event's
+       own"), so typing one lights its preset and counts once, and pressing another preset, which empties it, counts once;
+     - the preset row: the preset it lights, once he has pressed one or the Name lights one; else as it opened;
+     - the Kind row: only while it is shown, under "Other…", and only once it differs from the kind the app last put there —
+       as it opened, or carried in from the preset lit when "Other…" was pressed (D3613's row, told on his page and not
+       contradicted: a box the app fills itself is not counted — applied here to the kind carried in, which is not in
+       his words: READING D3613; `kindAt`, below). */
+  const [openPick] = useState(pick)
+  const [kindAt, setKindAt] = useState(otherKind)
+  const evBoxes: unknown[] = [
+    named >= 0 ? '' : text,
+    pressed !== null || named >= 0 ? pick : openPick,
+    pick === 'other' && otherKind !== kindAt,
+    gridTyped ? grid : '', scope, mode, range,
+  ]
+  const [evOpened] = useState(() => evBoxes)
+  const [addBoxes, setAddBoxes] = useState(0)
+  const count = {
+    boxes: formsOneByOne(changedBoxes(evBoxes, evOpened), addBoxes),
+    ...(orig && !presets ? { record: { coll: 'lw.war', id: period.id } } : {}),
+  }
+  // "‹" back to the event (G1-fix2 item 8): asks only for the add row's own count, the card at "‹"
+  const askTypesBack = (at: HTMLElement) => {
+    const panel = at.closest<HTMLElement>('.bidsheet')
+    if (!panel || !sheetCountAsks({ boxes: addBoxes })) { typesBack(); return }
+    void askSheet(panel, at, { boxes: addBoxes }).then(go => { if (go) typesBack() })
+  }
   const hint = shortOf(defs, textNow, null)
   const suggestion = hint === '•' ? '' : hint
 
@@ -304,7 +352,10 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      can be given another kind there; choosing Note for a preset's name hands it back to its preset (rule B). */
   const pressOther = () => {
     setProblem('')
-    setOtherKind(pick === 'other' ? otherKind : preset ? preset.kind : null)
+    const carried = pick === 'other' ? otherKind : preset ? preset.kind : null
+    setOtherKind(carried)
+    /* (the kind the app puts in the Kind row — his own choice, made under "Other…" already, is never reset as the app's) */
+    if (pick !== 'other') setKindAt(carried)
     setPressed('other')
   }
   /* Choose a kind in the Kind row; the one already lit, pressed again, goes back to Note. */
@@ -315,13 +366,23 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
 
   if (view === 'types') {
     return (
-      <Sheet testid="event-types-sheet" label="Event presets" onClose={() => (presets ? typesBack() : onClose())}>
+      <Sheet testid="event-types-sheet" label="Event presets" onClose={() => (presets ? typesBack() : onClose())} count={count}>
         <div className="bidsheet-hd">
           <span className="who">PRESETS</span>
           <span className="dt">name · on grid · kind</span>
-          <button className="x" data-testid="types-back" onClick={typesBack} aria-label="Back">
-            ‹
-          </button>
+          {/* "‹" ASKS AS A ✕ DOES (G1-fix2 item 8 — the second reads' Fable F4, Opus F7). Opened by itself, "‹" is this window's
+              only head control and closes the window: THE COORDINATOR'S READING — "‹" is that window's ✕, so it is the
+              window's own guarded close (his D3413 140 A: ✕ asks on every window), which asks at two boxes and closes by the
+              window's own close, typesBack. Opened from an event it goes back to the event, the event's draft kept: it asks
+              only for the add row's own count, the card at "‹". "Done" stays quiet (a Cancel, D3413 140 A) */}
+          {presets
+            ? <SheetX testid="types-back" label="Back" glyph="‹" />
+            : (
+              <button className="x" data-testid="types-back" aria-label="Back"
+                onClick={e => askTypesBack(e.currentTarget)}>
+                ‹
+              </button>
+            )}
         </div>
         <div className="evtypes">
           {/* Keyed by the type's NAME, not its index (bug sweep, 18 Aug 26).
@@ -387,7 +448,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
               </button>
             </div>
           ))}
-          <AddType onProblem={setProblem} />
+          <AddType onProblem={setProblem} onCount={setAddBoxes} />
         </div>
         <div className="bidsheet-row">
           <button className="dchip" data-testid="types-reset" onClick={() => resetEventTypes()}>
@@ -403,16 +464,14 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   }
 
   return (
-    <Sheet testid="event-sheet" label="Edit event" onClose={onClose}>
+    <Sheet testid="event-sheet" label="Edit event" onClose={onClose} count={count}>
       <div className="bidsheet-hd">
         <span className="who">{fresh ? 'NEW EVENT' : `EVENT ${line + 1}`}</span>
         <span className="dt">{scope === 'range' && range ? shortSpan(range.from, range.to) : fresh ? '' : shortSpan(date, date)}</span>
         <button className="evtypes-open" data-testid="event-edit-types" onClick={() => setView('types')}>
           Edit presets
         </button>
-        <button className="x" data-testid="event-cancel" onClick={onClose} aria-label="Cancel">
-          ✕
-        </button>
+        <SheetX testid="event-cancel" label="Cancel" />
       </div>
 
       {/* PRESETS — the squadron's ready-made events, the picked one lit; then "Other…". */}
@@ -599,10 +658,15 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
 }
 
 /** The add-a-type row, its own small state so the name field clears on add. */
-function AddType({ onProblem }: { onProblem: (s: string) => void }) {
+function AddType({ onProblem, onCount }: { onProblem: (s: string) => void; onCount: (n: number) => void }) {
   const [name, setName] = useState('')
   const [short, setShort] = useState('')
   const [kind, setKind] = useState<EventKind>('off')
+  /* (G1-1: its three boxes against how the row opens, handed to the window's count; none once the row is gone) */
+  const boxes = changedBoxes([name, short, kind], ['', '', 'off'])
+  // eslint-disable-next-line react-doctor/no-prop-callback-in-effect -- the guard's count (G1-1): the window's one count adds this add row's boxes to the event's, and the boxes live only here; handed up before paint so a door pressed next reads them
+  useLayoutEffect(() => { onCount(boxes) }, [boxes, onCount])
+  useLayoutEffect(() => () => onCount(0), [onCount])
   const add = () => {
     const err = addEventType(name, kind, short)
     if (err) return onProblem(err)

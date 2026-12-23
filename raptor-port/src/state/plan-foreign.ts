@@ -117,6 +117,11 @@ function makeStore(unit: string): StoredPlan {
   const store: StoredPlan = {
     key: `plan-stored:${unit}`,
     unit,
+    /* its rows are read in from the saved calendar inside the command, just before it joins (`join`, below) — so its
+       image has moved since the command began, by design; the engine's "joins as it stood when the command began"
+       test is not asked of it (command/commit.ts enlist — U2 fix round 12). Nothing is lost by that: this is a kept
+       copy, saved only from a command's recorded changes and read afresh at every join. */
+    loadsAsItJoins: true,
     capture: () => ({ slots: cw([...slots]), loaded: [...loaded], all, gen }),
     restore: (snap: any) => {
       slots = new Map(snap && Array.isArray(snap.slots) ? cw(snap.slots) : [])

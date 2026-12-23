@@ -122,6 +122,8 @@ import {
   freeHalfFor,
   type Half,
   liveRequestsOn,
+  settleRefused,
+  replacedRefusals,
   portionOfCode,
   requestWin,
   overlaps,
@@ -173,7 +175,7 @@ import {
   type ReqNames,
 } from '../engine'
 import { mergeWar, absencesAt, absenceRows, ownAbsenceRows, absenceVersion, awardsAt, awardRows, awardVersion, setAwardRows, type AwardRows, type MergedWar, type RecordSpans, type Views } from './merge'
-import { dayView, type DayView } from '../engine/dayview'
+import { dayView, notation, type DayView } from '../engine/dayview'
 import type { LeaveSource } from '../engine/charge'
 import { counterLabel } from '../engine/counters'
 import {
@@ -192,11 +194,11 @@ import type { Entry } from '../../storage/backend'
    router below). Imported here so a Leave War user edit joins the SAME change
    stream + auth gate every module funnels through. */
 import {
-  commit as cmdCommit, isCommitting as cmdIsCommitting, deferEffect as cmdDeferEffect,
+  activeEnvelope, commit as cmdCommit, isCommitting as cmdIsCommitting, deferEffect as cmdDeferEffect,
   definePermission as cmdDefinePermission, anyone as cmdAnyone, registerRecord as cmdRegisterRecord,
   commitProjection as cmdCommitProjection, isInReducer as cmdIsInReducer,
   registerGuardedStore as cmdRegisterGuardedStore, registerEffectContext as cmdRegisterEffectContext,
-  isQueued, isOk, onCommit as cmdOnCommit,
+  CmdRefused, type CommitResult, isQueued, isOk, onCommit as cmdOnCommit,
 } from '../../command'
 import type { EnlistableStore as CmdEnlistableStore, RecordEntry as CmdRecordEntry, Scope as CmdScope } from '../../command'
 
@@ -434,7 +436,10 @@ function withCurrent(s: Omit<State, 'period'>): State {
   // stands. `period` is then NO_PERIOD: never stored, no days, a draft — every reader of the current period finds
   // nothing inside it, and no screen shows it.
   const war = s.wars.find(w => w.period.id === s.currentId) ?? s.wars[0]
-  return { ...s, period: war ? war.period : NO_PERIOD }
+  const period = war?.period ?? NO_PERIOD
+  // Undo can remove the selected period. Reads, writes and the grid switch together.
+  if (period.id !== s.currentId) return { ...s, ...warFocus(period, s.focusSeq), period }
+  return { ...s, period }
 }
 /** the current period of a store holding no war (above): code, never data — no id, no days, nothing open */
 export const NO_PERIOD: Period = Object.freeze({ id: '', name: '', start: '', end: '', open: [], lastClosed: null, days: [], bands: [] }) as unknown as Period
@@ -1242,7 +1247,11 @@ export function initStore(b?: StorageBackend, opts: {
   /* the committed world is this one: a command the test hook below runs diffs against it, not the last world */
   LW_BASELINE = state
 
-  version = 0
+  /* a fresh store starts its count at 0; a world loaded IN PLACE (keepListeners — sync.ts swapWarWorld, a squadron's war
+     after a pick or a sign-in) moves it on instead: the page redraws when the count moves, and one started again at 0
+     could, a few changes later, read the very number it read before the swap — the Approvals page then kept drawing the
+     old squadron's war under the new one's number (the second half's re-walk N1, the fix read's A2) */
+  version = opts.keepListeners ? version + 1 : 0
   if (!opts.keepListeners) listeners.clear()
   MERGED = null
   // [ARCH-STACK] step 4 — the Leave War suite's setup files the seed's
@@ -3163,7 +3172,8 @@ export function filedSince(since: number): 'CSE' | 'OD' | 'OTH' | 'ATCH' | null 
    and tell nobody — and written INSIDE the command (through the sync's hook, as the scheduler's own record), so the
    decision's Undo takes the line with it (9.3's follow-up says "taken back" where he had read it). Whoever did it is
    never told; nor is anyone of a change to his own row (a member's own move or delete). What is DONE with the news —
-   the notices, who is still here to be told — is the sync's. */
+   the notices, who is still here to be told — is the sync's. Move names only the days it carried, leaving the
+   bell to work out the lines from the leave before and after. */
 export interface WarTell {
   personId: string
   d: 'approved' | 'refused' | 'repend' | 'putback' | 'moved' | 'deleted' | 'added' | 'bidmoved' | 'biddel' | 'retyped'
@@ -3175,6 +3185,10 @@ export interface WarTell {
   destFrom?: string; destTo?: string
 }
 export interface OpenTell { from: string; to: string; open: boolean }
+import { movedIn, type MovedDay as CarriedDay } from './moved'
+export { noteLeaveMoved, type MovedDay } from './moved'
+/* D1142 — the bell reads the grid code alone. Only Changes needs the Input type. */
+type MovedDay = Omit<CarriedDay, 'type'>
 export interface TellHooks {
   /** each man's war-approved leave as it stands: person → "date|notation" → the leave's notation (LL, *LL) — one entry a
    *  half, so a day holding two war-approved halves keeps both (M2) */
@@ -3198,7 +3212,7 @@ function requestsOf(s: State, pid: string): Map<string, { date: string; rec: Req
 const dayGap = (a: string, b: string): number =>
   Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 86_400_000)
 
-export function decisionTells(type: string, before: State, after: State, leaveBefore: Map<string, Map<string, string>>, leaveAfter: Map<string, Map<string, string>>, actor: string | undefined): WarTell[] {
+export function decisionTells(type: string, before: State, after: State, leaveBefore: Map<string, Map<string, string>>, leaveAfter: Map<string, Map<string, string>>, actor: string | undefined, moved: readonly MovedDay[] = []): WarTell[] {
   /* the men whose war rows or approved leave moved — nobody else is looked at */
   const who = new Set<string>()
   const was = new Map(before.wars.map(w => [w.period.id, w] as const))
@@ -3220,7 +3234,19 @@ export function decisionTells(type: string, before: State, after: State, leaveBe
     /* keyed "date|notation" — one entry a half (M2); a key's date is its first ten letters */
     const lost = new Map([...LB].filter(([k]) => !LA.has(k)))
     const gained = new Map([...LA].filter(([k]) => !LB.has(k)))
+    // A whole-day Auto-approve can cover two former bids. Both are
+    // accounted for even after the first consumes the one notification.
+    const coverage = type === 'lw.placeApproved' ? new Map(gained) : gained
     const dateOf = (k: string) => k.slice(0, 10)
+    // Keep the incoming leave available to its own move or Auto-approve line.
+    // A direct decision approves the very request that left.
+    const replaced = new Set<string>()
+    const dates = new Set([...RB.values()].filter(x => x.rec.state === 'refused' && !RA.has(x.rec.id)).map(x => x.date))
+    for (const date of dates) {
+      const onDay = (rows: typeof RB) => [...rows.values()].filter(x => x.date === date).map(x => x.rec)
+      const leave = type === 'lw.decide' ? [] : [...gained].filter(([k]) => dateOf(k) === date).map(([, code]) => requestWin(code))
+      for (const r of replacedRefusals(onDay(RB), onDay(RA), leave)) replaced.add(r.id)
+    }
     /* the leave of `m` on that date standing on the half a request takes — never the other half's (M2) */
     const onHalf = (m: Map<string, string>, date: string, code: string) =>
       [...m.keys()].find(k => dateOf(k) === date && overlaps(requestWin(m.get(k)!), requestWin(code)))
@@ -3233,13 +3259,20 @@ export function decisionTells(type: string, before: State, after: State, leaveBe
       [...RA].filter(([nid, x]) => !RB.has(nid) && x.date === date && overlaps(requestWin(x.rec.code), requestWin(code))).map(([, x]) => x.rec)
     const kind = (c: string) => c.replace(/\*/g, '')
     for (const [id, { date, rec }] of RB) {
+      if (replaced.has(id)) continue
       const now = RA.get(id)
       if (!now) {
         /* approved: the leave that came is this bid's own kind — leave of ANOTHER kind placed approved over it is the
            admin's own placing, told as "added and approved" below (★6) */
-        const g = onHalf(gained, date, rec.code)
-        if (g && (type !== 'lw.placeApproved' || kind(gained.get(g)!) === kind(rec.code))) { evs.push({ d: 'approved', code: rec.code, date }); gained.delete(g); continue }
-        if (g) continue
+        const g = onHalf(coverage, date, rec.code)
+        if (g) {
+          const code = gained.get(g)
+          if (code && (type !== 'lw.placeApproved' || kind(code) === kind(rec.code))) {
+            evs.push({ d: 'approved', code, date })
+            gained.delete(g)
+          }
+          continue
+        }
         if (newOn.has(date) && rec.state !== 'refused') {
           const news = newOnHalf(date, rec.code)
           const n = news.find(x => x.state === 'pending' && kind(x.code) !== kind(rec.code))
@@ -3270,13 +3303,26 @@ export function decisionTells(type: string, before: State, after: State, leaveBe
       evs.push({ d: rec.state === 'refused' ? 'refused' : 'putback', code: rec.code, date })
       lost.delete(l)
     }
-    /* what is left of the leave: a move pairs what went with what came, day for day; the rest went or came */
-    if (type === 'lw.move' && lost.size && lost.size === gained.size) {
-      const L = [...lost.keys()].sort(), G = [...gained.keys()].sort()
-      const delta = dayGap(dateOf(L[0]!), dateOf(G[0]!))
-      if (L.every((k, i) => dayGap(dateOf(k), dateOf(G[i]!)) === delta)) {
-        L.forEach((k, i) => evs.push({ d: 'moved', code: lost.get(k)!, date: dateOf(k), dest: dateOf(G[i]!) }))
-        lost.clear(); gained.clear()
+    /* D1142 — a day held both before and after may have moved or simply stayed beside the move.
+       Check every pair Move supplied for this kind and half against the leave at both ends.
+       A request already told above cannot also supply a move. */
+    const mine = type === 'lw.move' ? moved.filter(m => m.personId === pid) : []
+    if (mine.length && lost.size && gained.size) {
+      const notation = (key: string) => key.slice(11)
+      const daysOf = (leave: Map<string, string>, code: string) =>
+        new Set([...leave.keys()].filter(k => notation(k) === code).map(dateOf))
+      for (const code of new Set(mine.map(m => m.code))) {
+        const beforeDays = daysOf(LB, code), afterDays = daysOf(LA, code)
+        const pairs = mine.filter(m => m.code === code).map(m => [m.from, m.to] as const)
+        if (!pairs.every(([from, to]) =>
+          beforeDays.has(from) && afterDays.has(to) &&
+          (afterDays.has(from) || lost.has(`${from}|${code}`)) &&
+          (beforeDays.has(to) || gained.has(`${to}|${code}`)))) continue
+        for (const [from, to] of pairs) {
+          evs.push({ d: 'moved', code, date: from, dest: to })
+          lost.delete(`${from}|${code}`)
+          gained.delete(`${to}|${code}`)
+        }
       }
     }
     for (const [k, code] of lost) evs.push({ d: 'deleted', code, date: dateOf(k) })
@@ -3299,7 +3345,7 @@ export function decisionTells(type: string, before: State, after: State, leaveBe
 }
 function tellDecisions(type: string, before: State, leaveBefore: Map<string, Map<string, string>>): void {
   if (!TELL) return
-  const tells = decisionTells(type, before, state, leaveBefore, TELL.leave(), actorNow())
+  const tells = decisionTells(type, before, state, leaveBefore, TELL.leave(), actorNow(), movedIn(activeEnvelope()))
   if (tells.length) TELL.decisions(tells)
 }
 
@@ -3334,9 +3380,16 @@ function tellOpenings(before: State): void {
   if (tells.length) TELL.openings(tells)
 }
 
-function gesture<T>(type: string, fn: () => T, opts: { warId?: string; note?: string } = {}): T {
+type Refusal = Pick<Extract<CommitResult, { ok: false }>, 'reason' | 'message'>
+type GestureAnswer<T> = { saved: true; out: T } | ({ saved: false; out: T } & Refusal)
+
+function gesture<T>(type: string, fn: () => T, opts?: { warId?: string; note?: string }): T {
+  return gestureAnswer(type, fn, opts).out
+}
+
+function gestureAnswer<T>(type: string, fn: () => T, opts: { warId?: string; note?: string } = {}): GestureAnswer<T> {
   if (PLACING.has(type)) actSeq++
-  if (cmdIsCommitting() || !LW_READY || LW_RESTORING) return fn()
+  if (cmdIsCommitting() || !LW_READY || LW_RESTORING) return { out: fn(), saved: true }
   let out!: T
   const r = cmdCommit({
     /* `warId` — the period the gesture writes, where that is not the one on screen (an Undo then returns to IT);
@@ -3358,8 +3411,12 @@ function gesture<T>(type: string, fn: () => T, opts: { warId?: string; note?: st
       cmdDeferEffect(() => rawPersist())
     },
   })
-  if ('ok' in r && r.ok === false) { REFUSED?.(); rawNotify() }
-  return out
+  if ('ok' in r && r.ok === false) {
+    REFUSED?.()
+    rawNotify()
+    return { out, saved: false, reason: r.reason, message: r.message }
+  }
+  return { out, saved: true }
 }
 /* what a refused gesture must re-derive before its repaint (the absence index,
    installed by sync.ts — Codex AS4-R2-001) */
@@ -3401,8 +3458,11 @@ function removesOnly(before: readonly WarRec[], after: readonly WarRec[]): boole
 function putList(personId: string, date: string, list: readonly WarRec[]): boolean {
   const war = warHolding(state.wars, date)
   if (!war) return false
-  if (notThisWarsDay(personId, date) && !removesOnly(listAt(personId, date), list)) return false
-  updateWar(war.period.id, w => ({ ...w, recs: withList(w.recs, personId, date, list) }))
+  const before = listAt(personId, date)
+  if (notThisWarsDay(personId, date) && !removesOnly(before, list)) return false
+  // D4069 — settle only new writes. Undo and Redo restore the saved list verbatim.
+  const settled = settleRefused(before, list)
+  updateWar(war.period.id, w => ({ ...w, recs: withList(w.recs, personId, date, settled.list) }))
   return true
 }
 
@@ -3578,6 +3638,29 @@ function mainAt(personId: string, date: string): Contrib | null {
   return war?.views[personId]?.[date]?.main ?? null
 }
 
+/** WHERE A BID OF THIS CODE WOULD LAND ON ONE DAY, OR NULL WHERE THE WRITE REFUSES IT OR WOULD WRITE NOTHING — the day's
+ *  own checks of `setCell`, in the one body it runs (round 15, step 5; the plan's §4, "only days the leave can really
+ *  reach count" — Astra's read, 7): the row is one he may change, the day is this squadron's and open for him, the code is
+ *  a leave he can bid, it is not the very bid already there, and nothing the war takes no leave over holds its hours
+ *  (leave or a medical — D3038). `setCell` writes only through it, and the bid windows' note asks it before it says a
+ *  refused bid will be replaced (`state/refusednote.ts`), so the note and the write cannot disagree. Writes nothing. */
+export function bidLanding(personId: string, date: string, code: string): { list: readonly WarRec[]; replaced: RequestRec[]; clean: string } | null {
+  if (!warHolding(state.wars, date)) return null
+  if (!canEditRow(state.role, state.viewer, personId)) return null
+  const clean = code.trim().toUpperCase()
+  if (!clean || notThisWarsDay(personId, date) || !dayWritable(date) || isMedical(clean)) return null
+  /* FO / HO is never a cell code: an award is given from the +OIL panel or the tracker (`cellProblem` says so) */
+  if (clean === 'FO' || clean === 'HO') return null
+  if (!isBiddable(clean) || !parseCell(clean)) return null
+  const list = listAt(personId, date)
+  const replaced = liveRequestsOn(list, portionOfCode(clean))
+  // re-typing the same bid keeps whatever decision it carries
+  if (replaced.length === 1 && replaced[0]!.code === clean) return null
+  const c: Contrib = { id: 'new', kind: 'request', code: parseCell(clean)!.type, win: requestWin(clean), state: 'pending' }
+  if (occupiedFor(c, personId, date, replaced)) return null
+  return { list, replaced, clean }
+}
+
 /** Write a bid (or, for an admin, a hand-typed FO/HO credit), or clear the
  *  cell with an empty code. Returns whether anything changed. The only path
  *  that writes a request; the same guards as ever — the open day, row, and
@@ -3615,16 +3698,10 @@ export function setCell(personId: string, date: string, code: string, words?: Re
     })
   }
 
-  /* FO / HO is never a cell code: an award is given from the +OIL panel or the tracker (`cellProblem` says so) */
-  if (clean === 'FO' || clean === 'HO') return false
-
-  if (!isBiddable(clean) || !parseCell(clean)) return false
-  const portion = portionOfCode(clean)
-  const replaced = liveRequestsOn(list, portion)
-  // re-typing the same bid keeps whatever decision it carries
-  if (replaced.length === 1 && replaced[0]!.code === clean) return false
-  const c: Contrib = { id: 'new', kind: 'request', code: parseCell(clean)!.type, win: requestWin(clean), state: 'pending' }
-  if (occupiedFor(c, personId, date, replaced)) return false
+  /* the day's own checks, in one body the bid windows' note asks too (`bidLanding`) */
+  const landing = bidLanding(personId, date, clean)
+  if (!landing) return false
+  const { replaced } = landing
   /* ITS WORDS AND PAPERS (M3 5.9, 5.10): the window's remarks, till tick and documents written with the bid, in the same
      command; and A RE-TYPED BID KEEPS ITS WORDS (5.11): LL changed to OL keeps the remark and the documents of the bid it
      replaces — a new code never loses a paper */
@@ -3726,7 +3803,8 @@ export function setRemarksOn(cells: { personId: string; date: string }[], patch:
         const p: ReqWordsPatch = {}
         if (t && (r.remarks ?? '') !== t) p.remarks = t
         if (docs.length) { const ids = [...new Set([...(r.docIds ?? []), ...docs])]; if (ids.length !== (r.docIds ?? []).length) p.docIds = ids }
-        if (till !== undefined && r.till !== till) p.till = till
+        // D953. Restoring the default must not split a run with an explicit true.
+        if (till !== undefined && (r.till ?? true) !== till) p.till = till ? null : false
         if (Object.keys(p).length && setRequestWords(personId, date, r.id, p)) n++
       }
     }
@@ -3736,8 +3814,31 @@ export function setRemarksOn(cells: { personId: string; date: string }[], patch:
 /** A drag window's press and the words typed with it as ONE command, one Undo (the night's code read, R1: the words, the
  *  approved leaves' words and the decision had been three commands — one Undo took the decision back and left the days'
  *  remarks replaced). The nested commands run inside it (`gesture` runs a call made while committing inline). */
-export function inOneWarCommand<T>(type: 'lw.reqmeta' | 'lw.decide', fn: () => T): T {
+export function inOneWarCommand<T>(type: 'lw.reqmeta' | 'lw.decide' | 'lw.file' | 'lw.award' | 'lw.edit' | 'lw.placeApproved', fn: () => T): T {
   return gesture(type, fn)
+}
+
+export type WarPressType = 'lw.reqmeta' | 'lw.decide' | 'lw.file' | 'lw.award' | 'lw.edit' | 'lw.placeApproved' | 'lw.clear'
+export type WarPressed<T> =
+  | { saved: true; out: T }
+  | { saved: false; why: 'nothing'; out: T }
+  | ({ saved: false; why: 'refused' } & Refusal)
+
+/* D4240. When no day took the press, roll back its accompanying edits in both stores.
+   Keep the work's own explanation in that case. A final refusal instead carries the
+   command's reason (D4241). Only the owner of the command may cancel it. */
+export function warPress<T>(type: WarPressType, fn: () => T, nothing: (out: T) => boolean = () => false): WarPressed<T> {
+  const own = !cmdIsCommitting() && LW_READY && !LW_RESTORING
+  let none = false
+  let out!: T
+  const answer = gestureAnswer(type, () => {
+    out = fn()
+    none = nothing(out)
+    if (none && own) throw new CmdRefused('lw: the press did nothing — taken back whole')
+  })
+  if (none) return { saved: false, why: 'nothing', out }
+  if (!answer.saved) return { saved: false, why: 'refused', reason: answer.reason, message: answer.message }
+  return { saved: true, out }
 }
 
 /** What a range write did. `skipped` counts days it was not allowed to touch,
@@ -3800,6 +3901,15 @@ export function setCells(cells: { personId: string; date: string }[], code: stri
   return writeMany(cells, code, undefined, words)
 }
 
+/** D260. The outer command needs the very same award check as the Delete it wraps. */
+export function clearCommandOf(cells: { personId: string; date: string }[], awardIds?: readonly string[]): 'lw.clear' | 'lw.edit' {
+  const prevOnly = CLEAR_ONLY
+  if (awardIds) CLEAR_ONLY = new Set(awardIds)
+  try {
+    return cells.some(c => awardIdsAt(c.personId, c.date).length > 0) ? 'lw.clear' : 'lw.edit'
+  } finally { CLEAR_ONLY = prevOnly }
+}
+
 /** Clear a set of cells — the empty-code path of `setCells`, named so the
  *  caller (and the tests) read as delete, not "write nothing". Approved leave
  *  in the selection is REMOVED through the absence door (design §5.2
@@ -3812,9 +3922,8 @@ export function clearCells(cells: { personId: string; date: string }[], awardIds
      list (a caller that named none) takes the days' awards as they stand. */
   const prevOnly = CLEAR_ONLY
   if (awardIds) CLEAR_ONLY = new Set(awardIds)
-  const takesAward = cells.some(c => awardIdsAt(c.personId, c.date).length > 0)
   try {
-  gesture(takesAward ? 'lw.clear' : 'lw.edit', () => {
+  gesture(clearCommandOf(cells), () => {
     const approved: Array<{ personId: string; date: string; iid: string }> = []
     const rest: { personId: string; date: string }[] = []
     for (const c of cells) {
@@ -3998,7 +4107,7 @@ function warEditable(personId: string, date: string): boolean {
  *  rule: closed days, posted out, occupied); then exactly the requests it left of that code on those days go through the
  *  absence door's approve, as a Decide's Approve does. A day the approval refuses (a locked week, leave or a medical
  *  already there) keeps its bid, pending, and is returned in `pending` for the window to name — never a whole failure. */
-/* `why` — the door's reasons for the days kept pending ("He posts out on 1 Mar: refuse or delete it"), so the windows say
+/* `why` — the door's reasons for the days kept pending ("He posted out on 1 Mar: refuse or delete it"), so the windows say
    what Approvals says, never a guess (the fixes' round 2, R2-4) */
 export function placeApproved(cells: { personId: string; date: string }[], code: string, words?: ReqWords): { written: number; skipped: number; approved: number; pending: Array<{ personId: string; date: string }>; why: string[]; whyBy: WhyOf[] } {
   const clean = code.trim().toUpperCase()
@@ -4077,7 +4186,7 @@ export function fileStraight(cells: { personId: string; date: string }[], code: 
   return out
 }
 
-/* `why` — the rules' reasons for what the door skipped ("He posts out on 1 Mar: refuse or delete it"), so a bid window says
+/* `why` — the rules' reasons for what the door skipped ("He posted out on 1 Mar: refuse or delete it"), so a bid window says
    what Approvals says (the fixes' M5); `refused` — how many of the skipped days the rules refused with a reason, apart from
    the days with nothing to decide (round 2, R2-5: the drag window put the reason against every skipped day) */
 export function setBidStates(cells: { personId: string; date: string }[], bid: BidState): { decided: number; skipped: number; already: number; why: string[]; refused: number; whyBy: WhyOf[] } {
@@ -4145,7 +4254,7 @@ export function setBidState(personId: string, date: string, bid: BidState): void
 export function decideRequestById(personId: string, date: string, recId: string, bid: BidState): boolean | string {
   if (!canDecide(state.role)) return false
   if (bid === 'approved') {
-    /* an Approve the rules refuse answers with their reason — "He posts out on 1 Mar: refuse or delete it", a locked week —
+    /* an Approve the rules refuse answers with their reason — "He posted out on 1 Mar: refuse or delete it", a locked week —
        so the day's list says what Approvals says, never a guess (the fixes' M5, D1436) */
     return gesture('lw.decide', () => {
       if (!DOOR) return false
@@ -4155,7 +4264,9 @@ export function decideRequestById(personId: string, date: string, recId: string,
   }
   /* (a day now another squadron's takes only removals — said, as `decideWhy` says it: W2-F3) */
   if (notThisWarsDay(personId, date)) return NOT_SAVED
-  return gesture('lw.decide', () => decideRequest(personId, date, recId, bid))
+  return gesture('lw.decide', () => {
+    return decideRequest(personId, date, recId, bid)
+  })
 }
 
 /* ---- APPROVALS' ONE WRITER (the overhaul's M4, 8.3 and 8.5 — D1361, D1330, D1421; the red team's A4 and B8) ----------
@@ -4165,7 +4276,7 @@ export function decideRequestById(personId: string, date: string, recId: string,
    two faults the list cannot live with (the survey, §3): a record not found is skipped in silence, and a refusal the
    inner Inputs write meets rolls back the WHOLE outer command — one bad line sank every other.
    So every line is checked FIRST — the state it was drawn from (B8: "Already refused by Hex", "No longer there"), the
-   clash rules, the locked week, a day from his posting-out date (D1436) or a man deleted — and only lines that pass are
+   clash rules, the locked week or a deletion (D4242) — and only lines that pass are
    written, in one command; a
    line that fails says why and is left exactly as it was. A decision reaches the war that holds each date (`listAt`), so
    a request in another period is decided in its own war. Each line answers with the parts it now has: approving turns a
@@ -4191,10 +4302,8 @@ const shortDay = (iso: string): string => {
   const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
   return `${DOW[new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10))).getUTCDay()]} ${+iso.slice(8, 10)} ${MON[+iso.slice(5, 7) - 1]}`
 }
-/** has this man's posting out RUN (his last day before today) — or was he deleted? His line's tag reads "posted out <date>"
- *  then, and the refusal of his days from that date speaks in the past tense (sync.ts postingOutWhy). Since the fixes'
- *  round 2 (D1436's full row, the host's reading of 28 Oct 26) a run posting no longer refuses every request of his — only
- *  his days from the posting-out date, as before it runs. */
+/** The tag reads "posted out" when the date comes. D4242 keeps that date
+ *  separate from the deletion that stops approval (sync.ts postingOutWhy). */
 export function postedOutBy(personId: string): string | null {
   const w = state.postOuts[personId] || state.people.find(p => p.id === personId)
   if (!w) return null
@@ -4219,7 +4328,8 @@ const warLeaveFor = (personId: string, date: string, code: string | undefined) =
 /** what became of a part since it was drawn, or null when it stands as drawn (B8) */
 function staleWhy(personId: string, p: DecidePart): string | null {
   if (p.state === 'approved') {
-    if (p.iid && warLeaveOn(personId, p.date, p.iid)) return null
+    const leave = p.iid && warLeaveOn(personId, p.date, p.iid)
+    if (leave && (p.code === undefined || notation(leave.code, leave.win) === p.code)) return null
     /* (a request back on the line's own half — the other half's bid is another line's) */
     const back = listAt(personId, p.date).find((r): r is RequestRec => r.kind === 'request' && (p.code === undefined || overlaps(requestWin(r.code), requestWin(p.code))))
     if (back) return back.state === 'refused' ? `Already refused by ${csOf(back.decidedBy) || 'an admin'}` : 'Already put back to pending'
@@ -4227,7 +4337,7 @@ function staleWhy(personId: string, p: DecidePart): string | null {
   }
   const rec = listAt(personId, p.date).find((r): r is RequestRec => r.kind === 'request' && r.id === p.recId)
   if (rec) {
-    if (rec.state === p.state) return null
+    if (rec.state === p.state) return p.code === undefined || p.code === rec.code ? null : 'No longer there'
     if (rec.state === 'refused') return `Already refused by ${csOf(rec.decidedBy) || 'an admin'}`
     return 'Already put back to pending'
   }
@@ -4239,14 +4349,6 @@ function staleWhy(personId: string, p: DecidePart): string | null {
     if (list.some(r => r.id === p.recId)) return `Moved to ${shortDay(d)}`
   }
   return 'No longer there'
-}
-
-/** what became of a line since it was drawn (B8) — "Already refused by Hex", "Moved to Thu 29 Jan", "No longer there" — or
- *  null where every day of it stands as drawn: the Approvals list asks this of a line that left the pending list while it
- *  was on screen, so the line says what happened (the walk's step 6) */
-export function lineStale(personId: string, parts: readonly DecidePart[]): string | null {
-  for (const p of parts) { const s = staleWhy(personId, p); if (s) return s }
-  return null
 }
 
 /* ---- A LEAVE OF SEVERAL DAYS, OPENED WHOLE (his D1448, D1461 — 28 Oct 26; [LW-WHOLE-LEAVE-WINDOW]) --------------------
@@ -4376,13 +4478,12 @@ export function clearRecords(recs: readonly MoveRec[]): RangeWrite & { why: stri
 }
 
 /** why the rules refuse this line's decision, or null when it would go through (asked before anything is written) */
-function decideWhy(line: DecideLine): string | null {
+export function decideWhy(line: DecideLine): string | null {
   const { personId, to } = line
   for (const p of line.parts) {
     if (p.state === to) continue
     if (to === 'approved') {
-      /* (a day from his posting-out date — one date rule, whether the posting has run or not, D1436 — and a deleted man are
-         refused by that one body, as in every door: sync.ts approveWhy) */
+      /* D4242. Every approval uses the same check for a completed Delete. */
       const why = DOOR?.approveWhy?.({ personId, date: p.date, recId: p.recId! })
       if (why) return why
       continue
@@ -4428,7 +4529,8 @@ export function decideRequests(lines: readonly DecideLine[]): DecideOutcome[] {
   const codeOf = new Map<DecidePart, string | undefined>()
   for (const { l } of go) for (const p of l.parts) {
     const rec = p.recId ? listAt(l.personId, p.date).find((r): r is RequestRec => r.kind === 'request' && r.id === p.recId) : undefined
-    codeOf.set(p, rec?.code ?? p.code)
+    const leave = p.iid && warLeaveOn(l.personId, p.date, p.iid)
+    codeOf.set(p, leave ? notation(leave.code, leave.win) : rec?.code ?? p.code)
   }
   gesture('lw.decide', () => {
     const approve: Array<{ personId: string; date: string; recId: string }> = []
@@ -4456,12 +4558,12 @@ export function decideRequests(lines: readonly DecideLine[]): DecideOutcome[] {
       const code = codeOf.get(p)
       if (l.to === 'approved') {
         const leave = p.state === 'approved' ? warLeaveOn(l.personId, p.date, p.iid) : warLeaveFor(l.personId, p.date, code)
-        if (leave && !listAt(l.personId, p.date).some(r => r.id === p.recId)) parts.push({ date: p.date, iid: leave.id, ...(code ? { code } : {}), state: 'approved' })
+        if (leave && !listAt(l.personId, p.date).some(r => r.id === p.recId)) parts.push({ date: p.date, iid: leave.id, code: notation(leave.code, leave.win), state: 'approved' })
         continue
       }
       const was = idsBefore.get(`${l.personId}|${p.date}`) ?? new Set<string>()
       const rec = p.state === 'approved'
-        ? listAt(l.personId, p.date).find((r): r is RequestRec => r.kind === 'request' && r.state === l.to && !was.has(r.id))
+        ? listAt(l.personId, p.date).find((r): r is RequestRec => r.kind === 'request' && r.state === l.to && r.code === code && !was.has(r.id))
         : listAt(l.personId, p.date).find((r): r is RequestRec => r.kind === 'request' && r.id === p.recId && r.state === l.to)
       if (rec) parts.push({ date: p.date, recId: rec.id, code: rec.code, state: l.to })
     }
@@ -4506,7 +4608,10 @@ export function changeAbsenceById(personId: string, date: string, iid: string, t
   if (!canDecide(state.role)) return 'Only an admin can change approved leave'
   if (!DOOR) return 'Not available'
   const item = [{ personId, date, iid }]
-  const r = gesture(to === 'removed' ? 'lw.edit' : 'lw.decide', () => (to === 'removed' ? DOOR!.removeApproved(item) : DOOR!.decideApproved(item, to)))
+  const r = gesture(to === 'removed' ? 'lw.edit' : 'lw.decide', () => {
+    if (to === 'removed') return DOOR!.removeApproved(item)
+    return DOOR!.decideApproved(item, to)
+  })
   /* a refusal inside the command (a locked week) rolls the gesture back and
      leaves `r` unset — report it rather than read through it (Fable #3) */
   if (!r) return 'Couldn’t change that — the week is locked, or something else refused it'
@@ -4514,8 +4619,8 @@ export function changeAbsenceById(personId: string, date: string, iid: string, t
   return r.why[0] ?? 'That leave was filed on the Inputs page — change it there'
 }
 
-/* the plain request-state edit: pending / acknowledged / refused. A refusal
-   replaces an older refusal on the same half (one refused request per half). */
+// A decision keeps its place. Like a new bid, a new refusal displaces any
+// older refusal it overlaps when putList writes the day.
 function decideRequest(personId: string, date: string, recId: string, bid: BidState): boolean {
   if (bid === 'approved') return false
   const list = listAt(personId, date)
@@ -4526,25 +4631,17 @@ function decideRequest(personId: string, date: string, recId: string, bid: BidSt
      pending line must never read "Refused by Hex" */
   if (bid === 'refused') { const who = actorNow(); if (who) next.decidedBy = who; else delete next.decidedBy; next.decidedAt = Date.now() }
   else { delete next.decidedBy; delete next.decidedAt }
-  let rest = list.filter(x => x !== r)
-  if (bid === 'refused') {
-    const halves = portionOfCode(r.code)
-    const older = rest.filter((x): x is RequestRec => x.kind === 'request' && x.state === 'refused' &&
-      (halves === 'full' || portionOfCode(x.code) === 'full' || portionOfCode(x.code) === halves))
-    const olderSet = new Set<WarRec>(older)
-    rest = rest.filter(x => !olderSet.has(x))
-  } else if (r.state === 'refused') {
+  if (bid !== 'refused' && r.state === 'refused') {
     /* reconsidering a refusal: it becomes undecided again, so it must not share
        a half with another undecided request */
-    const clash = liveRequestsOn(rest, portionOfCode(r.code))
+    const clash = liveRequestsOn(list, portionOfCode(r.code))
     if (clash.length) return false
     if (occupiedFor({ id: r.id, kind: 'request', code: parseCell(r.code)!.type, win: requestWin(r.code), state: bid as RequestState }, personId, date, [r])) return false
   }
   /* the decided record keeps ITS PLACE on the day ([DB-READINESS] group A, the group-wide walk — W3 finding 2): moved to
      the end of the list, it put the day out of order and the record beside it was given a new place — its row
      rewritten by a decision about another, and a stale tab's write of it brought back a record someone had deleted */
-  const restSet = new Set(rest)
-  return putList(personId, date, list.filter(x => x === r || restSet.has(x)).map(x => (x === r ? next : x)))
+  return putList(personId, date, list.map(x => x === r ? next : x))
 }
 
 /** "OK, seen" on a replaced-bid notice — the person or an admin. Clears every
@@ -4763,6 +4860,7 @@ export type EventSaveResult = { ok: true } | { ok: false; reason: EventSaveFail;
 export function saveEvent(e: EventSave): EventSaveResult {
   const fail = (reason: EventSaveFail, message: string): EventSaveResult => ({ ok: false, reason, message })
   if (state.role !== 'admin') return fail('forbidden', 'Only an admin can edit events.')
+  if (!state.wars.some(w => w.period.id === state.currentId)) return fail('outside', NOT_SAVED)
   if (!e || typeof e !== 'object' || !Number.isInteger(e.line) || e.line < 0 || e.line >= state.eventRows)
     return fail('dates', 'That Event row is no longer there.')
   const p = state.period
@@ -6525,12 +6623,17 @@ export function dayTurned(prev: string, now: string): void {
   notify()
 }
 
-export function focusDay(date: string, opts?: { ifHidden?: boolean; open?: string; quiet?: boolean }): void {
+export function focusDay(date: string, opts?: { ifHidden?: boolean; open?: string; quiet?: boolean; row?: string }): void {
   /* `ifHidden` — the soft ask (D670): the matrix jumps only when the day's column is not already on screen. What Undo
      and Redo send (state/undo-wire.ts snapView), so a change he is looking at is taken back where he is looking. */
   /* `open` — a person's id: the ask is "bring that day into view AND open it for him" (below). Every other ask drops
      an `open` nobody has taken up, so it cannot spring up later on some other day. */
   focusOpenAsk = opts && opts.open ? { person: opts.open, date } : null
+  /* `row` — a person's id: "…and bring HIS ROW into view, up or down, when it is out of view" (D672 — chat 358's re-walk
+     of [LW-RETURN-KEEPS-SEARCH]: an Undo pressed on Inputs for a man far down brought the war forward on the right day,
+     but the desktop page opens at its top, so his row — the change undone — was below the window). Taken once by the
+     grid (`takeFocusRow`), like `open`, never kept in the war's state: a grid shown again later must not scroll to it. */
+  focusRowAsk = opts && opts.row ? { person: opts.row, date } : null
   state = { ...state, focusDate: date, focusSeq: state.focusSeq + 1, focusSoft: !!(opts && opts.ifHidden), focusQuiet: !!(opts && opts.quiet) }
   notify()
 }
@@ -6547,6 +6650,23 @@ export function takeFocusOpen(date: string): string | null {
   focusOpenAsk = null
   return a && a.date === date ? a.person : null
 }
+let focusRowAsk: { person: string; date: string } | null = null
+/** The person whose row the last `focusDay(date, { row })` asked to bring into view — handed over once, then forgotten. */
+export function takeFocusRow(date: string): string | null {
+  const a = focusRowAsk
+  focusRowAsk = null
+  return a && a.date === date ? a.person : null
+}
+
+function warFocus(period: Period, seq: number) {
+  return {
+    currentId: period.id,
+    focusDate: period.id ? focusDateOf(period, memberToday()) : null,
+    focusSeq: seq + 1,
+    focusSoft: false,
+    focusQuiet: false,
+  }
+}
 
 /** Put a different leave war on screen. Unknown ids are ignored rather than
  *  blanking the grid — a stale link is not worth an empty page. */
@@ -6560,14 +6680,7 @@ export function selectWar(id: string): void {
   // names no column in the new grid — so it had to go; this is a real column
   // here and where the reader wants to be. `focusSeq` bumps so the matrix re-runs its jump even when the two
   // wars happen to share a start date.
-  state = withCurrent({
-    ...state,
-    currentId: id,
-    focusDate: focusDateOf(picked.period, memberToday()),
-    focusSeq: state.focusSeq + 1,
-    focusSoft: false,                 // a period switched to is always a jump (D670 is Undo's and Redo's alone)
-    focusQuiet: false,
-  })
+  state = withCurrent({ ...state, ...warFocus(picked.period, state.focusSeq) })
   persistNotify()
   // Undo is scoped to the war on screen: switching wars starts a fresh stack,
   // so an undo can never reach back and silently rewrite the war just left
@@ -6628,6 +6741,25 @@ export function clashingWar(start: string, end: string): Period | null {
 export type CreateWarResult = 'created' | 'overlap' | 'backwards' | 'unnamed' | 'forbidden'
 
 /**
+ * WOULD `createWar` REFUSE — the same tests, writing nothing (G1-fix4 item 1 — the fourth reads' Fable F1, Opus F1, the
+ * security read's aside A): null where it would create, else the refusal it would give. `createWar` calls it first, so the
+ * two can never differ. Asked by a Create before "Discard what you typed?" (WarSheet.tsx, ui/interactions.ts "Create the
+ * period"), so a Create that will be refused says why at once, asking nothing and closing nothing — and again after his
+ * answer, before anything closes (leavewar/ui/sheetask.ts `still`): a period made meanwhile, or his right gone, closes
+ * nothing for a Create that then never happens.
+ */
+export function createWarProblem(name: string, start: string, end: string): Exclude<CreateWarResult, 'created'> | null {
+  // Checked here rather than trusted to the hidden button: the role switch
+  // is unguarded, so the store is the only place this can actually mean
+  // anything. See `docs/known-gaps.md`.
+  if (state.role !== 'admin') return 'forbidden'
+  if (!name.trim()) return 'unnamed'
+  if (end < start) return 'backwards'
+  if (state.wars.some(w => overlapping(w.period, { start, end }))) return 'overlap'
+  return null
+}
+
+/**
  * Create a leave war over any span the admin asks for, down to a single
  * month. A quarter is the common case, not a rule.
  *
@@ -6641,18 +6773,9 @@ export type CreateWarResult = 'created' | 'overlap' | 'backwards' | 'unnamed' | 
  * with nothing downstream able to say which war was the real one.
  */
 export function createWar(name: string, start: string, end: string): CreateWarResult {
-  // Checked here rather than trusted to the hidden button: the role switch
-  // is unguarded, so the store is the only place this can actually mean
-  // anything. See `docs/known-gaps.md`.
-  if (state.role !== 'admin') return 'forbidden'
-
-  const clean = name.trim()
-  if (!clean) return 'unnamed'
-  if (end < start) return 'backwards'
-
-  const war = makeWar(`war-${start}-${end}`, clean, start, end)
-  if (state.wars.some(w => overlapping(w.period, war.period))) return 'overlap'
-
+  const problem = createWarProblem(name, start, end)
+  if (problem) return problem
+  const war = makeWar(`war-${start}-${end}`, name.trim(), start, end)
   state = withCurrent({ ...state, wars: [...state.wars, war] })
   persistNotify()
   return 'created'

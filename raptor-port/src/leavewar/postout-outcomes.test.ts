@@ -19,14 +19,21 @@ import { Whiteboard } from '../storage/whiteboard'
 import { wirePersist } from '../state/persist'
 import { setStoredRowProbe, setStoredRowsWhole } from '../state/perms'
 import { schedWrite, SCHED_TYPES } from '../state/sched-commit'
-import { accountsLoad, accountByName, signIn, sessionFor, updateAccount, addAccount, setMaster } from '../state/accounts'
+import { installGlobalUndo } from '../state/undo-wire'
+import { globalUndo, globalRedo } from '../undo'
+import { _resetTimeline } from '../undo/timeline'
+import { accountsLoad, addPersonAndAccount, accountByName, signIn, sessionFor, updateAccount, addAccount, setMaster } from '../state/accounts'
 import { BACKPROMPT } from '../state/view'
 import { commit, commandStream } from '../command'
-import { getState, initStore as lwInitStore, lwStore, postingBlocked, setPeople, setPostIn, setPostOut, setRole, setShowSans } from './state/store'
+import {
+  decideRequests, getState, initStore as lwInitStore, lwHistInit, lwStore, postedOutBy, postingBlocked,
+  recordsAt, setCell, setPeople, setPostIn, setPostOut, setRole, setShowSans,
+} from './state/store'
+import { setMemberTodayForTests } from './engine/opendates'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
 import {
-  availableFor, postOut, postOutProblem, postingHeldNote, restoreArchivedAs, restoreArchivedPerson, runPoOutcomes, undoPostOut, undoPostOutProblem, wireLeaveWarSync,
+  availableFor, leaveInputAt, postOut, postOutProblem, postingHeldNote, restoreArchivedAs, restoreArchivedPerson, runPoOutcomes, undoPostOut, undoPostOutProblem, wireLeaveWarSync,
 } from './sync'
 import { updatePersonField } from '../state/quals-write'
 import { stashPut, stashDrop } from '../engine/weekstash'
@@ -111,11 +118,14 @@ describe('PO2 — overseas: archived on Quals and his account suspended, on the 
     expect(P('bane').archived).toBe(true)
     expect(accountByName('us')!.on).toBe(false)
   })
-  it('"nothing else" (no chip chosen) takes him off the manpower and does nothing more', () => {
-    expect(postOut('bane', TODAY, 'none')).toBe(true)
+  it('a posting with no choice picked is refused, whatever door asks (his D3164, replacing D303\'s "nothing else")', () => {
+    expect(postOutProblem('bane', 'none'), 'said before anything is written').toBeTruthy()
+    expect(postOut('bane', TODAY, 'none')).toBe(false)
+    expect(postOut('bane', TODAY, false), 'the old switch turned off is the same posting').toBe(false)
+    expect(war('bane')!.to, 'no posting written').toBeNull()
+    expect(getState().postOuts.bane).toBeFalsy()
     expect(P('bane').archived).toBeFalsy()
     expect(accountByName('us')!.on).toBe(true)
-    expect(war('bane')!.to).toBe('2026-07-14')
   })
   it('an account an admin suspended by hand is never enabled by the posting coming back', () => {
     const a = accountByName('us')!
@@ -161,6 +171,70 @@ describe('PO2 / PO4 — the last admin who can sign in is never suspended or del
     expect(P('stiff').deleted).toBeFalsy()
     expect(war('stiff')!.to).toBeNull()
   })
+  // His ruling D4275 — ask him before changing: a last admin’s leave can still be approved while his Delete waits past its date.
+  it.each(['Undo', 'Redo'])('T-A5 D4275 — the last admin’s held Delete allows Approve, Undo and Redo, then blocks Approve and %s', direction => {
+    expect(updateAccount('acad2', { role: 'admin' })).toBeNull()
+    expect(addAccount('heron@mail', 'her9', 'admin')).toBeNull()
+    expect(setMaster(accountByName('heron@mail')!.id, true).ok).toBe(true)
+    signInAs('heron@mail')
+    expect(updateAccount('acad', { on: false })).toBeNull()
+    const personId = 'prowler'
+    const date = '2026-07-13'
+    expect(setCell(personId, date, 'LL')).toBe(true)
+    expect(postOut(personId, '2026-07-12', 'delete')).toBe(true)
+    runPoOutcomes()
+    expect(postingHeldNote(personId)).toMatch(/142's last admin/)
+    expect(P(personId).deleted).toBeFalsy()
+    const pending = () => {
+      expect(leaveInputAt(personId, date)).toBeNull()
+      expect(recordsAt(personId, date)).toMatchObject([{ kind: 'request', code: 'LL', state: 'pending' }])
+    }
+    const approved = () => {
+      expect(leaveInputAt(personId, date)).toBeTruthy()
+      expect(recordsAt(personId, date)).toEqual([])
+    }
+    const approve = () => decideRequests([{ personId, to: 'approved', parts: [
+      { date, recId: recordsAt(personId, date)[0]!.id, code: 'LL', state: 'pending' },
+    ] }])[0]
+    _resetTimeline()
+    lwHistInit()
+    installGlobalUndo()
+    try {
+      setMemberTodayForTests(TODAY)
+      expect(postedOutBy(personId)).toBe('2026-07-11')
+      pending()
+      const first = approve()
+      expect(first?.kind, JSON.stringify(first)).toBe('done')
+      if (first?.kind !== 'done') throw Error('Approval failed')
+      approved()
+      expect(globalUndo().ok).toBe(true)
+      pending()
+      expect(globalRedo().ok).toBe(true)
+      approved()
+      if (direction === 'Undo') {
+        expect(decideRequests([{ personId, to: 'pending', parts: first.parts }])[0]?.kind).toBe('done')
+      } else expect(globalUndo().ok).toBe(true)
+      pending()
+      expect(P(personId).deleted).toBeFalsy()
+      expect(addPersonAndAccount('mako', { cs: 'Mako', ini: 'MKO', seat: 'FCP', cat: 'IP' }, 'admin', TODAY, 'u142')).toBeNull()
+      expect(signIn('mako', 'x').kind).toBe('ok')
+      runPoOutcomes()
+      raptorNotify()
+      expect(P(personId).deleted).toBe(true)
+      expect(P(personId).deletedFrom).toBe(TODAY)
+      pending()
+      expect(approve()).toEqual({ kind: 'refused', why: 'He posted out on 12 Jul: refuse or delete it' })
+      pending()
+      const result = direction === 'Undo' ? globalUndo() : globalRedo()
+      expect(result.ok).toBe(false)
+      expect(result.reason).toMatch(/Hunter has been deleted|A later change touches the same thing and can’t be undone/)
+      pending()
+    } finally {
+      setMemberTodayForTests(null)
+      _resetTimeline()
+    }
+  })
+
   it('delete: the last admin of his squadron is not deleted, and said (a posting made with no one signed in — the pass is nobody acting)', () => {
     /* Hunter (ad2) is 142's one admin who can sign in once Saber's account is suspended by hand (Kestrel is 149's): worded per
        squadron (the fix read, 18 Nov 26 — Opus 5) */
@@ -196,12 +270,44 @@ describe('PO9 — SANS: he becomes SANS on the date (D283)', () => {
     expect(P('rocky').san).toBeFalsy()
     expect(P('rocky').sanBy).toBeUndefined()
   })
-  it('turning the posting into "nothing else" after it ran takes the SANS tick back', () => {
+  it('a posting that ran cannot be turned into no choice (his D3164): refused, the SANS tick and the posting stand', () => {
     expect(postOut('rocky', TODAY, 'sans')).toBe(true)
     expect(P('rocky').san).toBe(true)
-    expect(postOut('rocky', TODAY, 'none')).toBe(true)
-    expect(P('rocky').san).toBeFalsy()
-    expect(war('rocky')!.to).toBe('2026-07-14')
+    expect(postOut('rocky', TODAY, 'none')).toBe(false)
+    expect(P('rocky').san).toBe(true)
+    expect(getState().postOuts.rocky.poOutcome).toBe('sans')
+  })
+  /* Fable's read of 4 Dec 26, N1: the cases above that once changed a ran posting to "none" became refusals (his
+     D3164), so nothing said any more that a posting which RAN, given ANOTHER choice on its date, takes back what it
+     made and runs the new one. These three say it (Fable's proof 3, which passed against the same code). */
+  it('a SANS posting that ran, changed ON its date to Overseas Sqn: the SANS tick lifted, he is archived', () => {
+    expect(postOut('rocky', TODAY, 'sans')).toBe(true)
+    expect(P('rocky').san).toBe(true)
+    expect(postOut('rocky', TODAY, 'overseas')).toBe(true)
+    raptorNotify()
+    expect(P('rocky').san, 'the posting’s SANS tick taken back').toBeFalsy()
+    expect(P('rocky').sanBy).toBeUndefined()
+    expect(P('rocky').archived, 'the new choice ran: archived').toBe(true)
+    expect(P('rocky').archivedBy).toBe('po')
+    expect(getState().postOuts.rocky?.poOutcome).toBe('overseas')
+  })
+  it('a SANS posting that ran, changed ON its date to Delete: he is gone', () => {
+    expect(postOut('rocky', TODAY, 'sans')).toBe(true)
+    expect(P('rocky').san).toBe(true)
+    expect(postOut('rocky', TODAY, 'delete')).toBe(true)
+    raptorNotify()
+    expect(P('rocky')?.san, 'the posting’s SANS tick taken back').toBeFalsy()
+    expect(P('rocky')?.deleted, 'the new choice ran: deleted').toBe(true)
+    expect(war('rocky')!.gone).toBe(true)
+  })
+  it('an Overseas Sqn posting still to come, changed to SANS with today’s date: he is SANS, not archived', () => {
+    expect(postOut('rocky', '2026-07-20', 'overseas')).toBe(true)
+    expect(P('rocky').archived).toBeFalsy()
+    expect(postOut('rocky', TODAY, 'sans')).toBe(true)
+    raptorNotify()
+    expect(P('rocky').san).toBe(true)
+    expect(P('rocky').sanBy).toBe('po')
+    expect(P('rocky').archived, 'the Overseas Sqn posting never ran').toBeFalsy()
   })
 })
 

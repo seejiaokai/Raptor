@@ -1,0 +1,65 @@
+// @vitest-environment jsdom
+/* fable proof 1 — a short row PUT AWAY under his home's heading, its man GIVEN Plan of the page's squadron meanwhile:
+   brought back, is it open with the old pick, and does its Save lower the Plan nobody on this screen saw given? */
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { useState } from 'react'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, PID, ACCT, SIGN, type Who } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { changedWhileOpenWords } from './useraccess-model'
+import { accountsLoad, levelIn, saveAccess, sessionFor, signIn } from '../state/accounts'
+import { SESSION, ME, setSession, setMe } from '../state/auth'
+import { todayIso, unitsLoad } from '../state/units'
+import { notify } from '../state/store'
+import { HOOKS } from '../engine/hooks'
+import { clearToast } from './toast'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => { cleanup(); clearToast(); document.getElementById('toastEl')?.remove(); document.getElementById('srSay')?.remove() })
+
+function Live() { useVersion(); const [s] = useState(true); return <UsersPanel shown={s} /> }
+const reload = () => { unitsLoad(); accountsLoad() }
+function as<T>(who: Who, write: () => T): T {
+  const ps = SESSION, pm = ME
+  const s = sessionFor(signIn(SIGN[who][0], SIGN[who][1]))
+  if (!s) throw new Error(`no ${who}`)
+  setSession(s); setMe(s.pid)
+  try { return write() } finally { setSession(ps); setMe(pm) }
+}
+const notes = (cs: string) => vi.mocked(HOOKS.toast).mock.calls.filter(c => c[0] === changedWhileOpenWords(cs)).length
+const fold = (u: string) => `[data-testid="acc-folds"] [data-fold="${u}"]`
+const under = (u: string, pid: string) => `[data-testid="acc-folds"] .acc-list[data-unit="${u}"] .acc-row[data-person="${pid}"]`
+const onPeople = (pid: string) => `[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`
+
+describe('fable 1 — a put-away short row whose man was GIVEN Plan meanwhile', () => {
+  it('Kestrel: Hunter holds nothing of 149; row open under 142, View picked; put away by the search; Saber gives Hunter Plan of 149; search cleared — the row must not come back open with View picked, and no Save may lower the Plan', async () => {
+    signInAs('kestrel')
+    expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } }), 'setup: Kestrel ends Hunter\'s Plan of 149').toBeNull(); reload()
+    const page = render(<Live />)
+    const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
+    const click = async (s: string) => { await act(async () => { fireEvent.click($(s)!) }) }
+    const find = async (q: string) => { await act(async () => { fireEvent.change($('#accFind')!, { target: { value: q } }) }) }
+    expect($(onPeople(PID.hunter)), 'premise: Hunter is not on People').toBeNull()
+    await click(fold('u142'))
+    await click(`${under('u142', PID.hunter)} .acc-tap`)
+    await click('.acc-edit[data-short="1"] [data-line="view"]')
+    expect($('.acc-edit[data-short="1"]')?.getAttribute('data-unsaved'), 'premise: View picked, not saved').toBe('true')
+    await find('zzzz')
+    expect($('.acc-edit'), 'premise: put away').toBeNull()
+    await act(async () => { expect(as('saber', () => saveAccess(ACCT.hunter, { grants: { u149: 'plan' } })), 'Saber gives Hunter Plan of 149').toBeNull(); reload(); notify() })
+    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'premise: Hunter holds Plan of 149 now').toBe('admin')
+    vi.mocked(HOOKS.toast).mockClear()
+    await find('')
+    const reopened = !!$('.acc-edit')
+    const where = $(`${onPeople(PID.hunter)} .acc-edit`) ? 'people' : $(`${under('u142', PID.hunter)} .acc-edit`) ? 'fold' : 'none'
+    const pick = $('.acc-edit[data-short="1"] [aria-pressed="true"]')?.getAttribute('data-line') ?? null
+    const unsaved = $('.acc-edit[data-short="1"]')?.getAttribute('data-unsaved') ?? null
+    if ($('#accEdSave')) await click('#accEdSave')
+    reload()
+    const got = { reopened, where, pick, unsaved, after: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') }
+    console.log('FABLE-1', JSON.stringify(got))
+    expect({ reopened: got.reopened, after: got.after }).toEqual({ reopened: false, after: 'admin' })
+  })
+})

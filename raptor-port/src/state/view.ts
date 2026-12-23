@@ -17,6 +17,7 @@ import { hideKey } from '../engine/warnhide'
 import { canEditSched } from './auth'
 import { me } from './perms'
 import { flagDrop } from './dropflag'
+import { checkPageChange, type PagePass } from './guard'
 import { timingOn, timingMark, now as timingNow } from '../ui/timing'
 
 /* the repaint/gesture call sites inside these verbatim bodies route through
@@ -453,7 +454,12 @@ export function setSecDefOffer(v: number | null){ SECDEFOFFER = v; if(v!=null) s
      kind    which words: swap / add / move / back (a put-back, D793) / file (a filing under Unavailable, D804) —
              ui/oilwait.ts WAIT_WORDS;
      lead    the sheet's own first line — "Swapping Tally and Ranger";
-     gate    the question itself (ui/inputedit.tsx oilGate's 'ask');
+     gate    the question itself, as its sheet words it (ui/inputedit.tsx oilGate's 'ask');
+     asked   THE QUESTION AS IT WAS PUT, and
+     gateNow the door's gate asked again of the records as they stand (null: gone): the answer is written only to this same
+             question (ui/oilkey.ts; 23 Dec 26 — his D762, D783). Each door had its own hand list of what may not have
+             changed, and none had the answers, so a waiting move wrote over an answer an Undo had put back. BOTH REQUIRED: a
+             new door cannot leave the check out;
      redo    the door's own call WITH the answer: the change and the answer in ONE command; 'done' | 'refused' | 'none'
              ('none' — the row is no longer what it was);
      ask     the door asked afresh, with no answer — "Answer OIL" on the bar;
@@ -461,9 +467,21 @@ export function setSecDefOffer(v: number | null){ SECDEFOFFER = v; if(v!=null) s
      pre/post the CALLER's own ending for the gesture, run round the write when the answer comes — the landing flash,
              the "already busy" note, the arm put down (the drag, the armed tap); `landed` is where he stands then. */
 export type OilWaitKind = 'swap' | 'add' | 'move' | 'back' | 'file' | 'uncx' | 'uninfo'
+/** an OIL question as its gate puts it (ui/inputedit.tsx oilGate), as far as asking whether it is still the same one needs;
+ *  a gate that asks nothing carries its `kind` alone */
+export interface OilAsked {
+  kind: string
+  type?: string
+  ids?: readonly string[]
+  plan?: readonly { iso: string; amt: number }[]
+  prev?: Readonly<Record<string, number>>
+  total?: number
+}
 export interface OilWait {
   kind: OilWaitKind
   lead: string
+  asked: OilAsked
+  gateNow: () => OilAsked | null
   gate: { who: string; typeLabel: string; plan: { iso: string; amt: 0.5 | 1 }[]; prev: Record<string, number> }
   redo: (oil: Record<string, number>) => string
   ask: () => string
@@ -528,9 +546,16 @@ export function clearBack(pid: string) { BACKPROMPT = BACKPROMPT.filter(x => x !
 export let QUALSFOCUS: string | null = null
 export function focusQualsRow(pid: string | null) { QUALSFOCUS = pid }
 /* `person` — a man whose row should be brought into view and ringed (a bell's posting line, [POSTOUT-RUN-NOTICE]) */
-export let ADMINOPEN: { seq: number; newPerson: boolean; person?: string } | null = null
+/* `cat` — another Admin panel than Users to open (the Squadrons panel, where an Undo of "+ New squadron" shows — the fix
+   read's A3, D672) */
+/* `open` — that man's row opened as well as ringed, the Filter's ticks and the search let go so neither hides it ("Edit
+   on 142 →", S2's step U3 — his D2652 N5; the brief's decisions 6 and 12) */
+export let ADMINOPEN: { seq: number; newPerson: boolean; person?: string; open?: true; cat?: 'squadrons' } | null = null
 let adminOpenSeq = 0
 export function requestAdminUsers(newPerson: boolean, person?: string) { ADMINOPEN = { seq: ++adminOpenSeq, newPerson: !!newPerson, ...(person ? { person } : {}) } }
+/* (…and that man's row opened too: set on the intent just asked, never a new one — ui/adminopen.ts) */
+export function requestAdminRowOpen() { if (ADMINOPEN && ADMINOPEN.person) ADMINOPEN = { ...ADMINOPEN, open: true } }
+export function requestAdminSquadrons() { ADMINOPEN = { seq: ++adminOpenSeq, newPerson: false, cat: 'squadrons' } }
 export function clearAdminOpen() { ADMINOPEN = null }
 export let AVAILWIN: AvailWin | null = null
 /* EVERY OPEN AND EVERY CLOSE GOES THROUGH HERE, so this is where a window
@@ -610,7 +635,13 @@ export const WEEK_EL:any={viewsched:'vWeek',editsched:'eWeek'}
 let NAVGEN=0
 export function bumpNav(){ NAVGEN++ }
 export function navGen(){ return NAVGEN }
-export function setPage(p:any){
+/* `pass` — what the page change carries (G1-3, its brief's F10; state/guard.ts PagePass): his answer to "Discard what you
+   typed?", the mark of a road with no card yet, or the app's own move named. Told to the test set-ups' checker on a real
+   change, before anything closes — the one place every page change passes, so a press that changed the page by another
+   road than the store's door, carrying none, fails its test where a counted form a page change loses is open. In the app
+   the call does nothing. */
+export function setPage(p:any, pass:PagePass={}){
+  if(p!==CURPAGE)checkPageChange(String(CURPAGE),String(p),pass);
   if(p!==CURPAGE)NAVGEN++;   // a real page change invalidates a pending template-apply confirm
   /* the ?timing readout's mark (D2481): the moment a page is asked for — nothing at all without the switch */
   if(p!==CURPAGE && timingOn())timingMark({kind:'page',page:p,t:timingNow()});

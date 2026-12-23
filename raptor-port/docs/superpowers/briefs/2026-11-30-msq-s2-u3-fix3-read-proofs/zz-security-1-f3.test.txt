@@ -1,0 +1,65 @@
+// @vitest-environment jsdom
+/* SECURITY READER — negatives on U3 fix round 3 (escBackAt). Escape's new landings must never open a fold, never reach
+   another squadron's man's sign-in, never draw an editor or a Save for a man the screen did not show. */
+import { describe, it, expect, afterEach } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, PID, ACCT } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { accountsLoad, saveAccess, accountOfPid } from '../state/accounts'
+import { unitsLoad } from '../state/units'
+import { PEOPLE } from '../engine/people'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => cleanup())
+const reload = () => { unitsLoad(); accountsLoad() }
+function Live() { useVersion(); return <UsersPanel shown /> }
+const esc = async () => { await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) }) }
+
+describe('security: fix round 3 landings reach nothing the screen did not show', () => {
+  it('Hunter (142 admin, Plan of 149) opened by Kestrel on People, Plan removed unseen, Escape: keys on the 142 heading, nothing opened; pressing it shows Hunter only as a short row with no sign-in and no Save', async () => {
+    signInAs('kestrel')
+    const page = render(<Live />)
+    const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
+    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.hunter}"] .acc-tap`)!) })
+    $('#accEdCancel')!.focus()
+    expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } })).toBeNull(); reload()
+    await esc()
+    expect($('.acc-edit'), 'closed').toBeNull()
+    const h = $('[data-testid="acc-folds"] [data-fold="u142"]')!
+    expect(document.activeElement).toBe(h)
+    expect(h.getAttribute('aria-expanded'), 'no fold opened by Escape').toBe('false')
+    expect($('[data-testid="acc-folds"] .acc-list[data-unit="u142"]'), 'no rows of 142 drawn').toBeNull()
+    expect($('#accArchList'), 'Archived fold not opened').toBeNull()
+    /* the person presses what the keys are on (Enter = its click) */
+    await act(async () => { fireEvent.click(document.activeElement as HTMLElement) })
+    const row = $(`[data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-row[data-person="${PID.hunter}"]`)!
+    expect(row.hasAttribute('data-acct'), 'his short row carries no account id').toBe(false)
+    await act(async () => { fireEvent.click(row.querySelector('.acc-tap')!) })
+    expect($('.acc-edit[data-short="1"]'), 'opens SHORT: the page\'s own line only (U1, by design)').not.toBeNull()
+    expect($('.acc-edit:not([data-short])'), 'never his whole editor').toBeNull()
+    expect(page.container.textContent ?? '', 'his sign-in never shown').not.toContain(accountOfPid(PID.hunter)!.name)
+  })
+  it('a 142 man held on 149 only by a Plan, archived unseen while Kestrel has him open: Escape never lands on 149\'s Archived fold, and that fold never holds him', async () => {
+    signInAs('kestrel')
+    const page = render(<Live />)
+    const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
+    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.hunter}"] .acc-tap`)!) })
+    $('#accEdCancel')!.focus()
+    /* (stands for 142's admin archiving him in another window, unseen here) */
+    ;(PEOPLE as any)[PID.hunter].archived = true
+    try {
+      reload()
+      await esc()
+      expect($('.acc-edit'), 'closed').toBeNull()
+      expect(document.activeElement, 'not on 149\'s Archived fold for 142\'s man').not.toBe($('#accArchToggle'))
+      expect(document.activeElement === document.body, 'never on nothing').toBe(false)
+      const t = $('#accArchToggle')
+      if (t) {
+        await act(async () => { fireEvent.click(t) })
+        expect($(`#accArchList .acc-row[data-person="${PID.hunter}"]`), '149\'s Archived fold holds only 149\'s men (R6)').toBeNull()
+      }
+    } finally { (PEOPLE as any)[PID.hunter].archived = false }
+  })
+})

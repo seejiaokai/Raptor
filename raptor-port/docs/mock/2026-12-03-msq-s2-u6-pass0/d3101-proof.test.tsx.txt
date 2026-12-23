@@ -1,0 +1,58 @@
+// @vitest-environment jsdom
+/* U6 PASS 0 — D3101'S FAILING TEST, A PROOF ONLY (never committed under src: kept in
+   docs/mock/2026-12-03-msq-s2-u6-pass0/d3101-proof.test.tsx.txt). His D3101 (2 Dec 26, card 66): a Save on a row stops
+   with the same note — "<callsign>'s row changed while it was open, so nothing was saved. Open it again." — whenever
+   another admin changed that man while the row was open, whatever else was pressed meanwhile (opening "▸ 150" included).
+   The security reader's proof 5 (b) of U5 turned round: today the Save writes View with no note. Expected RED on the
+   build as it stands (the first two), GREEN for the control (no redraw — R8a already refuses). */
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, third, signInAs, PID, ACCT, SIGN, type Who } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { accountsLoad, levelIn, saveAccess, sessionFor, signIn } from '../state/accounts'
+import { SESSION, ME, setSession, setMe } from '../state/auth'
+import { unitsLoad, todayIso } from '../state/units'
+import { HOOKS } from '../engine/hooks'
+import { changedWhileOpenWords } from './useraccess-model'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => cleanup())
+const reload = () => { unitsLoad(); accountsLoad() }
+const notes = (cs: string) => vi.mocked(HOOKS.toast).mock.calls.filter(c => c[0] === changedWhileOpenWords(cs)).length
+function as<T>(who: Who, write: () => T): T {
+  const ps = SESSION, pm = ME
+  const s = sessionFor(signIn(SIGN[who][0], SIGN[who][1]))
+  if (!s) throw new Error(`no ${who}`)
+  setSession(s); setMe(s.pid)
+  try { return write() } finally { setSession(ps); setMe(pm) }
+}
+function Live() { useVersion(); return <UsersPanel shown /> }
+async function openHunterUnder142(redraw: 'fold150' | 'search' | 'none') {
+  signInAs('kestrel')
+  const page = render(<Live />)
+  const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
+  const press = async (el: Element | null) => { await act(async () => { fireEvent.click(el!) }) }
+  await press($('[data-testid="acc-folds"] [data-fold="u142"]'))
+  await press($(`[data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-row[data-person="${PID.hunter}"]`)!.querySelector('.acc-tap'))
+  await press($('.acc-edit[data-short="1"] [data-line="view"]'))
+  expect(as('saber', () => saveAccess(ACCT.hunter, { grants: { u149: 'none' } })), 'setup: Saber ends Hunter\'s Plan of 149, unseen').toBeNull(); reload()
+  if (redraw === 'fold150') await press($(`[data-testid="acc-folds"] [data-fold="${third.u150}"]`))
+  if (redraw === 'search') { await act(async () => { fireEvent.change($('#accFind')!, { target: { value: 'Hun' } }) }); await act(async () => { fireEvent.change($('#accFind')!, { target: { value: '' } }) }) }
+  vi.mocked(HOOKS.toast).mockClear()
+  await press($('#accEdSave'))
+  reload()
+  return { held: levelIn(ACCT.hunter, 'u149', todayIso()) ?? 'none', note: notes('Hunter'), open: !!$('.acc-edit') }
+}
+describe('D3101 (U6 Pass 0 proof): a Save after another admin changed the man stops with the note, whatever was pressed between', () => {
+  it('RED today — Hunter under "▾ 142", View picked; Saber ends his Plan unseen; Kestrel opens "▸ 150"; Save — nothing written, the note', async () => {
+    expect(await openHunterUnder142('fold150')).toEqual({ held: 'none', note: 1, open: false })
+  })
+  it('RED today? — the same with a search typed ("Hun") and cleared between (another redraw)', async () => {
+    expect(await openHunterUnder142('search')).toEqual({ held: 'none', note: 1, open: false })
+  })
+  it('control — no redraw between: refused today (R8a)', async () => {
+    expect(await openHunterUnder142('none')).toEqual({ held: 'none', note: 1, open: false })
+  })
+})

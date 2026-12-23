@@ -9,24 +9,31 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { storeBackend, HOOKS } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
 import { INPUTS, holds } from '../engine/inputs'
+import { ELOG, elogClear } from '../engine/editlog'
 import { initStore as raptorInitStore, notify as raptorNotify, resetSession } from '../state/store'
 import { accountsLoad, signIn, sessionFor } from '../state/accounts'
 import { installGlobalUndo } from '../state/undo-wire'
+import { hydrate, wireRows, writeSeedRows } from '../state/persist'
+import { Whiteboard } from '../storage/whiteboard'
+import { makeSchema } from '../storage/schema'
+import { SCHEMA_VERSION } from '../storage/reset'
 import { globalUndo, globalRedo } from '../undo'
+import { activeEnvelope, setConflictChecker } from '../command'
 import { _resetTimeline } from '../undo/timeline'
 import { NOTICES, noticePass, noticesFor, noticeWords } from '../state/notices'
 import { isUnread, noticeSeenLoad } from '../state/noticeseen'
-import { commitInputEdit, draftOf } from '../ui/inputedit'
+import { commitInput, commitInputEdit, draftOf } from '../ui/inputedit'
 import {
-  closeDates, decideRequests, getState, initStore as lwInitStore, lwHistInit, moveRecords, openDates, placeApproved,
-  recordsAt, setCell, setCellRange, setPeople, clearCells, decisionTells, type DecideLine, type DecidePart,
+  closeDates, decideRequests, figureCtxOf, getState, initStore as lwInitStore, lwHistInit, movableRecords, moveRecords, openDates, placeApproved,
+  inOneWarCommand, setBidStates, recordsAt, setCell, setCells, setCellRange, setPeople, clearCells, decisionTells, type DecideLine, type DecidePart,
 } from './state/store'
-import { type RequestRec, setMemberTodayForTests } from './engine'
+import { oilLedgerOf, type RequestRec, setMemberTodayForTests } from './engine'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
-import { wireLeaveWarSync } from './sync'
+import { leaveInputAt, postOut, wireLeaveWarSync } from './sync'
 
 const mem: Record<string, string> = {}
+let db: ReturnType<typeof memoryBackend>
 let PEOPLE0 = ''
 const ISNAP = JSON.stringify(INPUTS)
 const toast = HOOKS.toast
@@ -58,7 +65,8 @@ beforeEach(() => {
   Object.assign(PEOPLE, p0); indexCallsigns()
   INPUTS.length = 0; JSON.parse(ISNAP).forEach((r: any) => INPUTS.push(r))
   NOTICES.length = 0
-  lwInitStore(memoryBackend())
+  db = memoryBackend()
+  lwInitStore(db)
   raptorInitStore()
   accountsLoad()
   noticeSeenLoad()
@@ -70,7 +78,269 @@ beforeEach(() => {
 })
 afterEach(() => { HOOKS.toast = toast; _resetTimeline(); resetSession(null) })
 
+describe('D4069 direct approval and fresh Auto-approve', () => {
+  const cell = { personId: 'bane', date: DAYS[0]! }
+  const pair = DAYS.slice(0, 2)
+  const doors = ['one-day', 'whole-leave', 'drag', 'fresh Auto-approve'] as const
+  function press(door: typeof doors[number]) {
+    const dates = door === 'whole-leave' ? pair : [cell.date]
+    ranger()
+    for (const date of dates) expect(setCell('bane', date, 'LL', { remarks: 'Wedding', docIds: ['paper'] })).toBe(true)
+    saber()
+    decideRequests([lineOf('bane', dates, 'refused')])
+    const refusal = lines('bane')
+    expect(refusal[0]).toContain('LL refused')
+    elogClear()
+    if (door === 'one-day') setBidStates([cell], 'approved')
+    if (door === 'whole-leave') decideRequests([lineOf('bane', dates, 'approved')])
+    if (door === 'drag') inOneWarCommand('lw.decide', () => setBidStates([cell], 'approved'))
+    if (door === 'fresh Auto-approve') placeApproved([cell], 'LL')
+    return refusal
+  }
+
+  it.each(doors)('%s — bell keeps the refusal and adds just the decision', door => {
+    const refusal = press(door)
+    const now = lines('bane')
+    expect(now.slice(1)).toEqual(refusal)
+    if (door === 'fresh Auto-approve') {
+      expect(now[0]).toBe('Your leave · Tue 3 Feb · LL added and approved · Saber')
+      expect(reqs('bane', cell.date)).toEqual([])
+    } else {
+      const span = door === 'whole-leave' ? 'Tue 3 – Wed 4 Feb' : 'Tue 3 Feb'
+      expect(now[0]).toBe(`Your leave · ${span} · LL approved · Saber`)
+    }
+    expect(globalUndo().ok).toBe(true)
+    expect(lines('bane')).toEqual(refusal)
+  })
+
+  it.each(doors)('%s — Changes shows the approval without a deletion or a kind change', door => {
+    press(door)
+    const labels = ELOG.rows.map(r => r.lbl)
+    expect(labels).toContainEqual(expect.stringMatching(/LL.*approved on the Leave War/))
+    expect(labels.join(' ')).not.toMatch(/deleted|kind changed|bid taken away/)
+    if (door !== 'fresh Auto-approve') expect(labels).toHaveLength(1)
+    else expect(labels).toContain('Leave War · Ranger · LL 3 Feb: refused bid replaced by new leave')
+    expect(reqs('bane', cell.date)).toEqual([])
+  })
+})
+
+describe('D4098 — replacing a refusal leaves its bell line alone', () => {
+  const personId = 'bane', date = DAYS[1]!, from = DAYS[0]!
+  const cell = { personId, date }
+  function refuse() {
+    expect(setCell(personId, date, 'LL')).toBe(true)
+    expect(setBidStates([cell], 'refused').decided).toBe(1)
+    const before = lines(personId)
+    expect(before[0]).toContain('LL refused')
+    T(9)
+    return before
+  }
+  it.each(['day', 'range', 'selection'])('%s — a new bid sends nothing', door => {
+    const before = refuse()
+    if (door === 'day') expect(setCell(personId, date, 'OL')).toBe(true)
+    if (door === 'range') expect(setCellRange(personId, date, DAYS[2]!, 'OL').written).toBe(2)
+    if (door === 'selection') expect(setCells([cell], 'OL').written).toBe(1)
+    expect(req(personId, date)).toMatchObject({ code: 'OL', state: 'pending' })
+    expect(lines(personId)).toEqual(before)
+  })
+  it.each(['request', 'absence'] as const)('moving a %s only reports the move', kind => {
+    const before = refuse()
+    if (kind === 'request') expect(setCell(personId, from, 'LL')).toBe(true)
+    else expect(placeApproved([{ personId, date: from }], 'LL').approved).toBe(1)
+    const id = kind === 'request' ? req(personId, from).id : String(leaveOf(personId)[0]!.iid)
+    const prior = lines(personId)
+    expect(prior).toContain(before[0])
+    T(10)
+    expect(moveRecords([{ personId, date: from, id, kind }], 1)).toBe('moved')
+    const what = kind === 'request' ? 'LL bid' : 'LL'
+    expect(lines(personId)).toEqual([`Your leave · Tue 3 Feb · ${what} moved to Wed 4 Feb · Saber`, ...prior])
+  })
+  it('deliberate Delete still tells him', () => {
+    const before = refuse()
+    expect(clearCells([cell]).written).toBe(1)
+    expect(lines(personId)).toEqual(['Your leave · Wed 4 Feb · LL bid deleted · Saber', ...before])
+  })
+  it('Inputs sends just its ordinary filing line', () => {
+    const before = refuse()
+    expect(commitInput(null, { type: 'OL', allday: true, half: '', start: date, end: '', sTime: '', eTime: '', remarks: '', sans: null, docIds: [] }, [personId])).toBe(true)
+    expect(lines(personId).slice(1)).toEqual(before)
+    expect(lines(personId)[0]).toMatch(/OL.*Saber/)
+    expect(lines(personId)[0]).not.toMatch(/deleted|changed|taken away/)
+  })
+})
+
+describe('D1142 — approved leave moved onto its own old days', () => {
+  const personId = 'bane'
+  const cells = (...days: number[]) => days.map(day => ({ personId, date: `2026-07-${day}` }))
+  const pair = 'Mon 20 – Tue 21 Jul LL moved to Tue 21 – Wed 22 Jul'
+  const separate = 'Thu 23 Jul LL moved to Fri 24 Jul'
+  const bells = () => noticesFor(personId).map(n => {
+    const w = noticeWords(n)
+    return `${w.day} ${w.what}`
+  })
+  function move(days: number[], shift: number, gap = false, refusal = false) {
+    const picked = cells(...days)
+    expect(placeApproved(picked, 'LL').approved).toBe(days.length)
+    if (gap) expect(clearCells(cells(22)).written).toBe(1)
+    const target = cells(days[days.length - 1]! + shift)[0]!
+    if (refusal) {
+      expect(setCell(personId, target.date, 'OL')).toBe(true)
+      expect(setBidStates([target], 'refused').decided).toBe(1)
+      expect(req(personId, target.date).state).toBe('refused')
+    }
+    const prior = bells()
+    T(9)
+    expect(moveRecords(movableRecords(picked), shift)).toBe('moved')
+    const first = bells().slice(0, bells().length - prior.length).sort()
+    return { prior, first, target: target.date }
+  }
+
+  it.each([true, false])('D1142 D4069: a move over a refused bid tells him where it went and again after Redo (gap %s)', gap => {
+    const { prior, first, target } = move(gap ? [20, 21, 22, 23] : [20, 21], 1, gap, true)
+    expect(globalUndo().ok).toBe(true)
+    expect(bells()).toEqual(prior)
+    expect(postOut(personId, '2026-07-18', 'delete')).toBe(true)
+    raptorNotify()
+    const beforeRedo = bells()
+    expect(globalRedo().ok).toBe(true)
+    expect(leaveInputAt(personId, target)?.type).toBe('LL')
+    expect(reqs(personId, target)).toHaveLength(0)
+    const again = bells().slice(0, bells().length - beforeRedo.length).sort()
+    const expected = gap ? [pair, separate] : [pair]
+    expect([first, again]).toEqual([expected, expected])
+  })
+
+  it('after a Move the commit refused, the next Move’s bell line names only its own day', () => {
+    expect(placeApproved(cells(20, 21), 'LL').approved).toBe(2)
+    const prior = bells()
+    T(9)
+    setConflictChecker(() => activeEnvelope()?.type === 'lw.move' ? 'conflict' : null)
+    try {
+      expect(moveRecords(movableRecords(cells(20)), 2)).toMatchObject({ reason: 'nothing' })
+    } finally {
+      setConflictChecker(null)
+    }
+    expect(bells()).toEqual(prior)
+    expect(moveRecords(movableRecords(cells(21)), 2)).toBe('moved')
+    expect(bells()).toEqual(['Tue 21 Jul LL moved to Thu 23 Jul', ...prior])
+  })
+
+  it('D1142: moving two days forward one day tells the whole run without a refused bid', () => {
+    expect(move([20, 21], 1).first).toEqual([pair])
+  })
+  it('D1142: moving a leave with a gap tells both runs, never a deletion', () => {
+    expect(move([20, 21, 22, 23], 1, true).first).toEqual([pair, separate])
+  })
+  it('D1142: moving two days back one day tells the whole run', () => {
+    expect(move([21, 22], -1).first).toEqual(['Tue 21 – Wed 22 Jul LL moved to Mon 20 – Tue 21 Jul'])
+  })
+  it('D1142: moving three days forward two days tells the whole run', () => {
+    expect(move([20, 21, 22], 2).first).toEqual(['Mon 20 – Wed 22 Jul LL moved to Wed 22 – Fri 24 Jul'])
+  })
+
+  it('D1142: one leave moved past a separate leave beside it names only the day that moved', () => {
+    expect(placeApproved(cells(19), 'LL', { remarks: 'Sun' }).approved).toBe(1)
+    expect(placeApproved(cells(20, 21), 'LL', { remarks: 'Trip' }).approved).toBe(2)
+    expect(leaveInputAt(personId, '2026-07-19')?.iid).not.toBe(leaveInputAt(personId, '2026-07-20')?.iid)
+    const prior = bells()
+    T(9)
+    expect(moveRecords(movableRecords(cells(19)), 3)).toBe('moved')
+    expect(leaveInputAt(personId, '2026-07-22')?.remarks).toBe('Sun')
+    expect(leaveInputAt(personId, '2026-07-20')?.remarks).toBe('Trip')
+    expect(bells().slice(0, bells().length - prior.length)).toEqual(['Sun 19 Jul LL moved to Wed 22 Jul'])
+  })
+
+  it('D1142: Move of 20 to 24 leaves an independent 22 alone', () => {
+    for (const day of [20, 22]) expect(placeApproved(cells(day), 'LL').approved).toBe(1)
+    const id = leaveInputAt(personId, '2026-07-22')!.iid
+    expect(id).toBeTruthy()
+    const count = bells().length
+    expect(moveRecords(movableRecords(cells(20)), 4)).toBe('moved')
+    expect(leaveInputAt(personId, '2026-07-22')!.iid).toBe(id)
+    expect(leaveInputAt(personId, '2026-07-24')).toBeTruthy()
+    expect(bells().slice(0, bells().length - count)).toEqual(['Mon 20 Jul LL moved to Fri 24 Jul'])
+  })
+
+  it('D1142: only Monday moved, including after Undo, Redo and reload', () => {
+    const wb = new Whiteboard()
+    wb.set('settings', 'schema', JSON.stringify(makeSchema(SCHEMA_VERSION, true)))
+    wireRows(wb)
+    writeSeedRows(wb)
+    expect(placeApproved(cells(20, 21), 'LL').approved).toBe(2)
+    const prior = lines(personId)
+    T(9)
+    expect(moveRecords(movableRecords(cells(20)), 2)).toBe('moved')
+    const first = lines(personId)
+    expect(cells(20, 21, 22).map(c => !!leaveInputAt(personId, c.date))).toEqual([false, true, true])
+    expect(globalUndo().ok).toBe(true)
+    expect(lines(personId)).toEqual(prior)
+    expect(globalRedo().ok).toBe(true)
+    expect(lines(personId)).toEqual(first)
+
+    _resetTimeline()
+    INPUTS.length = 0
+    NOTICES.length = 0
+    hydrate(wb)
+    lwInitStore(db)
+    raptorInitStore()
+    setPeople(projectPeople())
+    wireLeaveWarSync()
+    saber()
+    expect(lines(personId)).toEqual(first)
+    expect(first).toEqual(['Your leave · Mon 20 Jul · LL moved to Wed 22 Jul · Saber', ...prior])
+  })
+})
+
 describe('a decision on his leave — one line, naming who (9.1, 9.2)', () => {
+  it.each([['*LL', 'LL'], ['LL*', 'LL'], ['LL', '*LL'], ['LL', 'LL*']])(
+    'D1142 D1525 — the bell follows the approved portion from %s to %s', (before, after) => {
+      const date = DAYS[1]!
+      expect(setCell('bane', date, before)).toBe(true)
+      expect(placeApproved([{ personId: 'bane', date }], after).approved).toBe(1)
+      const name = after === '*LL' ? 'LL (AM)' : after === 'LL*' ? 'LL (PM)' : 'LL'
+      expect(lines('bane')).toEqual([`Your leave · Wed 4 Feb · ${name} approved · Saber`])
+    })
+
+  it('D1142 D1525 — two bids covered by one approval give one whole-day bell line', () => {
+    const date = DAYS[1]!
+    for (const code of ['*LL', 'LL*']) expect(setCell('bane', date, code)).toBe(true)
+    expect(placeApproved([{ personId: 'bane', date }], 'LL').approved).toBe(1)
+    expect(lines('bane')).toEqual(['Your leave · Wed 4 Feb · LL approved · Saber'])
+  })
+
+  it.each([['*LL', 'OL*'], ['*OL', 'LL*']])('D1142 D1525 — one approval over %s and %s, both orders', (am, pm) => {
+    const date = DAYS[1]!
+    for (const code of [am, pm]) expect(setCell('bane', date, code)).toBe(true)
+    expect(placeApproved([{ personId: 'bane', date }], 'LL').approved).toBe(1)
+    const line = 'Your leave · Wed 4 Feb · LL approved · Saber'
+    expect(lines('bane')).toEqual([line])
+    expect(globalUndo().ok).toBe(true)
+    expect(lines('bane')).toEqual([])
+    expect(globalRedo().ok).toBe(true)
+    expect(lines('bane')).toEqual([line])
+  })
+
+  it('D1142 D1216 D1209 — splitting OIL changes only the middle debit and its bell line', () => {
+    bids('bane', 'OIL')
+    const [a] = decideRequests([lineOf('bane', DAYS, 'approved')])
+    if (a?.kind !== 'done') throw Error('approval failed')
+    const check = (split: boolean) => {
+      const ledger = oilLedgerOf(figureCtxOf(), 'bane')
+      expect(ledger.taken).toBe(split ? 2 : 3)
+      expect(ledger.debits.filter(d => d.source === 'taken').map(d => d.date)).toEqual(split ? [DAYS[0], DAYS[2]] : DAYS)
+      expect(leaveOf('bane')).toHaveLength(split ? 2 : 1)
+      const approval = 'Your leave · Tue 3 – Thu 5 Feb · OIL approved · Saber'
+      expect(lines('bane')).toEqual(split ? ['Your leave · Wed 4 Feb · OIL refused · Saber', approval] : [approval])
+    }
+    check(false)
+    T(9)
+    expect(decideRequests([{ personId: 'bane', parts: [a.parts[1]!], to: 'refused' }])[0]!.kind).toBe('done')
+    check(true)
+    expect(globalUndo().ok).toBe(true)
+    check(false)
+    expect(globalRedo().ok).toBe(true)
+    check(true)
+  })
   it('a run approved together is ONE line; the Inputs page’s copy of it tells nothing beside it (B1)', () => {
     bids('bane')
     decideRequests([lineOf('bane', DAYS, 'approved')])
@@ -360,6 +630,43 @@ describe('the scenario designer’s faults (★5, ★6, ★7)', () => {
 describe('the bell\u2019s one body for a war command (decisionTells)', () => {
   const day = '2026-02-03'
   const war = (recs: any): any => ({ wars: [{ period: { id: 'w1' }, recs }] })
+  it('D1142: tells the day that moved, not the untouched leave beside it', () => {
+    const state = war({})
+    const leave = (...days: number[]) => new Map([['bane', new Map(days.map(d => [`2026-07-${d}|LL`, 'LL'] as const))]])
+    const tells = decisionTells('lw.move', state, state, leave(19, 20, 21), leave(20, 21, 22), 'stiff', [
+      { personId: 'bane', code: 'LL', from: '2026-07-19', to: '2026-07-22' },
+    ])
+    expect(tells.map(t => [t.from, t.to, t.destFrom, t.destTo])).toEqual([
+      ['2026-07-19', '2026-07-19', '2026-07-22', '2026-07-22'],
+    ])
+  })
+  it('D1142: moving both halves together tells each half with its own full dates', () => {
+    const state = war({})
+    const halves = (dates: string[]) => new Map([['bane', new Map(dates.flatMap(date =>
+      ['*LL', 'LL*'].map(code => [`${date}|${code}`, code] as const)))]])
+    const before = halves(['2026-07-20', '2026-07-21'])
+    const after = halves(['2026-07-21', '2026-07-22'])
+    expect(decisionTells('lw.move', state, state, before, after, 'stiff', ['*LL', 'LL*'].flatMap(code => [
+      { personId: 'bane', code, from: '2026-07-20', to: '2026-07-21' },
+      { personId: 'bane', code, from: '2026-07-21', to: '2026-07-22' },
+    ]))).toEqual(['*LL', 'LL*'].map(code => ({
+      personId: 'bane', d: 'moved', code, from: '2026-07-20', to: '2026-07-21', destFrom: '2026-07-21', destTo: '2026-07-22',
+    })))
+  })
+  it('D1142: a request already told as approved or put back cannot also supply a move', () => {
+    const empty = war({})
+    const bid = (date: string) => war({ bane: { [date]: [{ id: 'r1', kind: 'request', code: 'LL', state: 'pending' }] } })
+    const leave = (...days: number[]) => new Map([['bane', new Map(days.map(d => [`2026-07-${d}|LL`, 'LL']))]])
+    const tells = (before: ReturnType<typeof war>, after: ReturnType<typeof war>) =>
+      decisionTells('lw.move', before, after, leave(20, 23), leave(21, 24), 'stiff', [
+        { personId: 'bane', code: 'LL', from: '2026-07-20', to: '2026-07-21' },
+        { personId: 'bane', code: 'LL', from: '2026-07-23', to: '2026-07-24' },
+      ]).map(t => [t.d, t.from])
+    expect(tells(bid('2026-07-24'), empty)).toEqual([
+      ['approved', '2026-07-24'], ['deleted', '2026-07-20'], ['deleted', '2026-07-23'],
+    ])
+    expect(tells(empty, bid('2026-07-23'))).toEqual([['deleted', '2026-07-20'], ['putback', '2026-07-23']])
+  })
   it('his own change tells nobody; the same change by another tells him', () => {
     const before = war({ bane: { [day]: [{ id: 'r1', kind: 'request', code: 'LL', state: 'pending' }] } })
     const after = war({ bane: {} })

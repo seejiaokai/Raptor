@@ -19,6 +19,7 @@
 // Waiting, each shows a drawn tick or cross before its word; decided, the picked one keeps its solid fill and wears the
 // window's cyan ring (`dec-ring`), the other turns grey (`dec-off`) and stays pressable. The look is one block of
 // bidpicker.css (THE DECIDED LOOK), its keyboard ring too.
+import type { MouseEvent } from 'react'
 
 /** the drawn tick (Approve) or cross (Refuse) before the word — drawn by the app in the button's own colour, never a
  *  typed ✓ / ✕, which each device's font draws its own way (the one-icon rule, D1134, D1508) */
@@ -34,7 +35,8 @@ export function DecideMark({ kind }: { kind: 'approve' | 'refuse' }) {
 
 export function MoveChip({ testid, onClick, title = 'Pick this up and put it on another day' }: {
   testid: string
-  onClick: () => void
+  /* (the press handed over, so a caller can hang "Discard what you typed?" from this Move — the day list's, G1-fix4 item 6) */
+  onClick: (e: MouseEvent<HTMLButtonElement>) => void
   title?: string
 }) {
   return (
@@ -44,18 +46,22 @@ export function MoveChip({ testid, onClick, title = 'Pick this up and put it on 
   )
 }
 
-export function DeleteChip({ testid, onClick, armed = false }: {
+export function DeleteChip({ testid, onClick, armed = false, held = false }: {
   testid: string
   onClick: () => void
   /** the second tap of a Delete that asks first (a block, an award it names) */
   armed?: boolean
+  /** A blocked Delete keeps the question's height while the button goes back to plain Delete. */
+  held?: boolean
 }) {
+  const question = <><span className="del-l">Delete —</span> <span className="del-l">sure?</span></>
   return (
     /* ASKING, ITS WORDS STAND ON TWO LINES INSIDE IT (his D1387, D1395 C — 26 Oct 26: "a button's words always stand inside
        the button"): "Delete —" over "sure?", the button growing a little taller, never wider, so the row beside it never
        moves and an iPhone's wider letters still fit (drawn: lw-m3n-draw.mjs d5, option C) */
-    <button className={`dchip del${armed ? ' armed' : ''}`} data-testid={testid} onClick={onClick}>
-      {armed ? <><span className="del-l">Delete —</span> <span className="del-l">sure?</span></> : 'Delete'}
+    <button className={`dchip del${armed ? ' armed' : held ? ' held' : ''}`} data-testid={testid} onClick={onClick}
+      onKeyDown={e => { if (e.repeat && e.key === 'Enter') e.preventDefault() }}>
+      {armed ? question : held ? <><span className="del-ghost" aria-hidden="true">{question}</span><span>Delete</span></> : 'Delete'}
     </button>
   )
 }

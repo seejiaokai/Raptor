@@ -59,18 +59,22 @@ import { qualify, localOf } from '../storage/unitid'
 import { stripPersonFromDay, hisLanded } from '../engine/overlay'
 import { validate } from '../engine/validate'
 import { localToday } from '../leavewar/engine/period'
+import { carriedShift } from '../leavewar/engine/carried'
 import { PLANPUCKS, stripGoneFrom } from './plan'
 import { storedCalendar, storedPlan } from './plan-foreign'
 import { units } from './units'
-import { commit, CmdRefused, isCommitting, isInReducer } from '../command'
+import { commit, CmdRefused, isWritingOwnChanges, isInReducer } from '../command'
 import { peopleStore, settingsStore, finishPeopleWrite } from './people-settings-commit'
 import { schedStore, schedApplyEnd, resyncBeforeEnlist } from './sched-commit'
 import { mayDeletePerson, byAfterLeaving } from './perms'
-import { deleteAccountProblem, dropAccountOfPid, accountsAfter } from './accounts'
+import { deleteAccountProblem, dropAccountOfPid, accountsAfter, accountOfPid } from './accounts'
+import { tellMovesFirst, accessWas, tellAccess } from './acctlines'
 import { saidOf } from './roster-add'
 import { stampChanged, stampWho } from './inputstamp'
-import { deletePersonOnWar, postingOutIds, postingRefusedFrom, postingRestoreWhy, refusedFrom, warIdentityIfHidden } from '../leavewar/sync'
+import { deletePersonOnWar, refusedFrom, warIdentityIfHidden } from '../leavewar/sync'
 import { inputDates, takenWindow } from '../leavewar/absences'
+import { overlaps, type Win } from '../leavewar/engine/dayview'
+import { requestWin, type RequestRec } from '../leavewar/engine/warrecs'
 import { HOOKS } from '../engine/hooks'
 import { deferEffect as cmdDeferEffect } from '../command'
 
@@ -188,7 +192,7 @@ export function stashPreflight(id: string, cutoff: string): string | null {
 /* ---- THE MUTATION — inside a command that enlisted the people, settings, scheduler and week-stash stores ---- */
 export function applyDelete(id: string, cutoff: string): void {
   /* only inside a command — its writes (the mark, the account, the inputs) have no other rollback (Fable's code read 5) */
-  if (!isCommitting()) throw new Error('applyDelete runs only inside a command')
+  if (!isWritingOwnChanges()) throw new Error('applyDelete runs only inside a command')
   const p = (PEOPLE as any)[id]
   if (!p || p.special || p.deleted) return
   /* the stored weeks, asked again INSIDE the command (every door asks before it; this catches a week that became
@@ -318,12 +322,14 @@ function stripOtherCalendars(id: string, cutoff: string): void {
    before it restores. The record names are the command layer's (state/sched-commit.ts decompose): `days` `<wk>#<di>`,
    `sched.book` `<wk>#<di>` (that day's `sg` sign-offs and `dr` parked plans), `inputs` `<iid>`, `plan` `pp:<id>`, `weekstash`
    `<wk>#<di>` (a saved week's day row — state/weekrows.ts; its other rows name no day he could be put back on). */
-/* DOES THIS STEP REPLAY A WAR APPROVAL OF HIS LEAVE, FROM `from` ON — the one body both restore refusals ask: a deleted
-   man's (below, decided once and kept) and a man whose Delete posting has not yet run ([LW-DELETE-POSTING-RESTORE],
-   `postingRestoreProblem`, asked fresh). Moved here whole from `deletedRestoreProblem` (1 Nov 26); what counts as an approval is as its comment says:
-   a war step's Redo that adds war-approved days for him overall AND from `from`; an Undo that takes a request of his off the
-   war from `from` and writes war-approved leave for him there (the Undo of a send-back). */
-function replaysApproval(changes: any[], dir: 'undo' | 'redo' | undefined, module: string | undefined, id: string, from: string): boolean {
+// D4069. A date present both before and after may be a landing, as when 20–21 moves to 21–22.
+export function _carriedDays(lost: ReadonlySet<string>, gained: ReadonlySet<string>): Set<string> {
+  return new Set(carriedShift(lost, gained).values())
+}
+
+/* D4242. After deletion, Undo and Redo must not put back an approval
+   the live door refuses. A Delete posting alone stops neither. */
+function replaysApproval(changes: any[], dir: 'undo' | 'redo' | undefined, module: string | undefined, id: string, from: string, type?: string): boolean {
   const lwDays = (row: any): number => (row && row.lw && inInput(row, id) ? inputDates(row).filter(d => d >= from).length : 0)
   /* THE DAYS FROM `from` A REQUEST OF HIS IS TAKEN OFF BY THE STEP — gone from the step altogether, never carried to another
      day (a move carries a bid with its own id). ONE reading for both directions (the fresh code read's finding 1, 1 Nov 26:
@@ -331,16 +337,68 @@ function replaysApproval(changes: any[], dir: 'undo' | 'redo' | undefined, modul
      bid taken off the day it had landed on, beside approved leave written back — refused, though the live Move refuses no
      posting day). */
   const takenDays = (): Set<string> => {
-    const reqsOf = (list: any) => (Array.isArray(list) ? list : []).filter((r: any) => r && r.kind === 'request').map((r: any) => String(r.id))
-    const before = new Map<string, string>(), after = new Set<string>()
+    const reqsOf = (list: unknown): RequestRec[] => Array.isArray(list) ? list.filter(r => r?.kind === 'request') : []
+    const before = new Map<string, { day: string; bid: RequestRec }>(), after = new Set<string>()
+    const landed: { day: string; bid: RequestRec }[] = []
     for (const ch of changes || []) if (ch && ch.collection === 'lw.cell') {
       const parts = String(ch.id || '').split(':')
       if (parts[parts.length - 2] !== id) continue
       const day = parts[parts.length - 1]!
-      for (const r of reqsOf(ch.before)) if (day >= from) before.set(r, day)
-      if (ch.op !== 'delete') for (const r of reqsOf(ch.after)) after.add(r)
+      for (const bid of reqsOf(ch.before)) before.set(bid.id, { day, bid })
+      if (ch.op !== 'delete') for (const bid of reqsOf(ch.after)) {
+        after.add(bid.id)
+        landed.push({ day, bid })
+      }
     }
-    return new Set([...before].filter(([r]) => !after.has(r)).map(([, day]) => day))
+    const removed = [...before.values()].filter(({ day, bid }) => day >= from && !after.has(bid.id))
+    if (dir !== 'redo' || type !== 'lw.move' || !removed.some(r => r.bid.state === 'refused')) return new Set(removed.map(r => r.day))
+
+    // D4069. A move re-files each carried slice with a fresh iid (doorMoveApproved).
+    // Match its original filing, kind and hours, then require one shift for all moved days.
+    const carried = new Map<string, Win[]>()
+    const land = (day: string, win: Win) => carried.set(day, [...(carried.get(day) ?? []), win])
+    for (const { day, bid } of landed) {
+      const old = before.get(bid.id)
+      if (old && old.day !== day && bid.state !== 'refused') land(day, requestWin(bid.code))
+    }
+    const filings = new Map<string, { win: Win; lost: Set<string>; gained: Set<string> }>()
+    for (const ch of changes) if (ch?.collection === 'inputs') {
+      for (const side of ['before', 'after'] as const) {
+        const row = ch[side]
+        if (!row?.lw || !inInput(row, id) || (side === 'after' && ch.op === 'delete')) continue
+        const win = takenWindow(row)
+        const key = JSON.stringify([row.lw, row.lwU, row.by, row.at, row.type, win])
+        const part = filings.get(key) ?? { win, lost: new Set<string>(), gained: new Set<string>() }
+        for (const d of inputDates(row)) (side === 'before' ? part.lost : part.gained).add(d)
+        filings.set(key, part)
+      }
+    }
+    for (const { win, lost, gained } of filings.values()) {
+      for (const d of _carriedDays(lost, gained)) land(d, win)
+    }
+    return new Set(removed.filter(({ day, bid }) => bid.state !== 'refused' ||
+      !carried.get(day)?.some(w => overlaps(w, requestWin(bid.code)))).map(r => r.day))
+  }
+  /* his war-approved leave's time on each day (minutes, its half or the whole day), before the step and after it */
+  const winsOn = (side: 'before' | 'after'): Map<string, Array<readonly [number, number]>> => {
+    const out = new Map<string, Array<readonly [number, number]>>()
+    for (const ch of changes || []) if (ch && ch.collection === 'inputs') {
+      const row = side === 'after' ? (ch.op === 'delete' ? null : ch.after) : ch.before
+      if (!row || !row.lw || !inInput(row, id)) continue
+      const win = takenWindow(row)
+      for (const d of inputDates(row)) out.set(d, [...(out.get(d) ?? []), [win[0], win[1]] as const])
+    }
+    return out
+  }
+  /* is [a, b] wholly inside what `list` covers (a morning 0–720 and an afternoon 721–1439 together cover the day) */
+  const covered = (list: ReadonlyArray<readonly [number, number]>, a: number, b: number): boolean => {
+    let at = a
+    for (const [x, y] of [...list].sort((p, q) => p[0] - q[0])) {
+      if (x > at) break
+      if (y >= at) at = y + 1
+      if (at > b) return true
+    }
+    return at > b
   }
   if (dir === 'redo') {
     if (module !== 'lw') return false
@@ -366,54 +424,19 @@ function replaysApproval(changes: any[], dir: 'undo' | 'redo' | undefined, modul
        the inputs door's swap of a bid for a notice is an Inputs-page step, never `lw` (finding B, above). */
     const taken = takenDays()
     if (!taken.size) return false
-    /* his war-approved leave's time on each day (minutes, its half or the whole day), before the step and after it */
-    const winsOn = (side: 'before' | 'after'): Map<string, Array<readonly [number, number]>> => {
-      const out = new Map<string, Array<readonly [number, number]>>()
-      for (const ch of changes || []) if (ch && ch.collection === 'inputs') {
-        const row = side === 'after' ? (ch.op === 'delete' ? null : ch.after) : ch.before
-        if (!row || !row.lw || !inInput(row, id)) continue
-        const win = takenWindow(row)
-        for (const d of inputDates(row)) out.set(d, [...(out.get(d) ?? []), [win[0], win[1]] as const])
-      }
-      return out
-    }
-    /* is [a, b] wholly inside what `list` covers (a morning 0–720 and an afternoon 721–1439 together cover the day) */
-    const covered = (list: ReadonlyArray<readonly [number, number]>, a: number, b: number): boolean => {
-      let at = a
-      for (const [x, y] of [...list].sort((p, q) => p[0] - q[0])) {
-        if (x > at) break
-        if (y >= at) at = y + 1
-        if (at > b) return true
-      }
-      return at > b
-    }
     const had = winsOn('before'), has = winsOn('after')
     return [...taken].some(d => (has.get(d) ?? []).some(([a, b]) => !covered(had.get(d) ?? [], a, b)))
   }
   if (!takenDays().size) return false
-  return (changes || []).some(ch => !!ch && ch.collection === 'inputs' && ch.op === 'put' && lwDays(ch.after) > 0)
-}
-
-/* ---- A DELETE POSTING NOT YET RUN ([LW-DELETE-POSTING-RESTORE], found 31 Oct 26, built 1 Nov 26) ----
-   Undo and Redo never put back an approval of his leave on a day from his posting-out date, which the live Approve refuses
-   (his D1545: a posting out with the Delete outcome keeps refusing his leave from its date — the two doors agree, D754).
-   Every other posting refuses nothing (D1541), and once the Delete posting has run he is deleted and `deletedRestoreProblem`
-   answers. Asked by the timeline's restoreRefusal — fresh on every Undo and Redo, never kept with the step as a delete's is
-   — because a posting can be moved, taken back ("Undo post out") or given another outcome, and the same Redo must then go
-   back. The days are the live door's (leavewar/sync.ts postingRefusedFrom); what counts as an approval is
-   `replaysApproval`'s, the deleted man's own body: a move, a shortening, a delete or an Inputs-page edit of his leave is no
-   approval and passes. (First built for every posting as [LW-POSTED-OUT-RESTORE], 057ca75ab, and reverted under D1541.) */
-export function postingRestoreProblem(changes: any[], dir: 'undo' | 'redo', module?: string): string | null {
-  for (const id of postingOutIds()) {
-    const from = postingRefusedFrom(id)
-    if (!from) continue
-    if (replaysApproval(changes, dir, module, id, from)) return postingRestoreWhy(id, dir)
-  }
-  return null
+  if (!(changes || []).some(ch => !!ch && ch.collection === 'inputs' && ch.op === 'put' && lwDays(ch.after) > 0)) return false
+  /* D4242. Undo can remove a bid and restore the other half's remark in one press.
+     Only newly approved time on a refused day puts an approval back. */
+  const had = winsOn('before'), has = winsOn('after')
+  return [...has].some(([d, list]) => d >= from && list.some(([a, b]) => !covered(had.get(d) ?? [], a, b)))
 }
 
 const holds = (v: any, id: string): boolean => { try { return JSON.stringify(v ?? null).includes(`"${id}"`) } catch (_e) { return false } }
-export function deletedRestoreProblem(changes: any[], dir?: 'undo' | 'redo', module?: string): string | null {
+export function deletedRestoreProblem(changes: any[], dir?: 'undo' | 'redo', module?: string, type?: string): string | null {
   const gone = Object.keys(PEOPLE).filter(id => (PEOPLE as any)[id] && (PEOPLE as any)[id].deleted)
   if (!gone.length) return null
   /* the accounts the step would leave — one row per account since [DB-READINESS] group A, phase 4.4: an account row put
@@ -460,7 +483,7 @@ export function deletedRestoreProblem(changes: any[], dir?: 'undo' | 'redo', mod
   for (const id of gone) {
     const from = refusedFrom(id)
     if (from == null) continue
-    if (replaysApproval(changes, dir, module, id, from)) return `${(PEOPLE as any)[id].cs} has been deleted — that change can't be undone`
+    if (replaysApproval(changes, dir, module, id, from, type)) return `${(PEOPLE as any)[id].cs} has been deleted — that change can't be undone`
   }
   for (const ch of changes || []) {
     if (!ch || ch.op !== 'put') continue
@@ -500,6 +523,12 @@ export function deletePerson(id: string, dateIso?: string | null): string | null
   const cutoff = deleteCutoff(dateIso)
   const pre = stashPreflight(id, cutoff)
   if (pre) return pre
+  /* HIS OWN DUE MOVES ARE TOLD FIRST (U2 fix round 4, part 2 — acctlines.ts tellMovesFirst): the delete takes his
+     account, and with it everything a move of his not yet told owes — his own lines and "Plan of 149 ended: he moved to
+     150" to 149's admins. Here, at the door's outer entry: applyDelete and dropAccountOfPid run inside the command,
+     where the telling could only wait until he was gone. */
+  const acct = accountOfPid(id)
+  if (acct) tellMovesFirst(acct.id)
   return saidOf(commit({
     type: 'person.delete', scope: { module: 'people' }, meta: null,
     apply: (txn: any) => {
@@ -510,9 +539,13 @@ export function deletePerson(id: string, dateIso?: string | null): string | null
       /* a man the war does not show (a SANS man with Show SANS off) is caught as the war would draw him BEFORE the mark
          takes him off every projection — so the months he was here keep his row (D299; Astra 3, Fable 3) */
       const frozen = warIdentityIfHidden(id)
+      /* (every Plan he held of another squadron ends with him: its admins told "Plan of 149 ended: deleted · Saber" —
+         U2L, his D2808; acctlines.ts tellAccess walks the account the delete takes) */
+      const was = accessWas()
       applyDelete(id, cutoff)
       /* the war half — his records from the cutoff, his window closed, `gone` (through the sync, the one seam) */
       deletePersonOnWar(txn, id, cutoff, frozen)
+      tellAccess(txn, was)
       finishPeopleWrite()
       schedApplyEnd()
       /* …and the schedule's own save step, as every schedule command ends (sched-commit.ts): validate + persist the

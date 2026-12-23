@@ -1,0 +1,11 @@
+a283-b-lot8 v1 · lot b-lot8-phone-rewalk · base http://localhost:4769 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\b\b-lot8-phone-rewalk · 2026-12-05T03:12:13.039Z
+  signed in us9 
+  [PASS] W17/F-S17/A-S24 phone: after his input and a report, Undo takes back the input (not the report — "Your reports" still shows it, once); Redo puts the input back, the report still once :: {"iso":"2026-12-16","bars0":0,"form":{"title":"⠿Wed 16 Dec✕+ InputNo inputs on this day. Tap + Input to add","persons":[],"personShown":false},"saveNotes":[],"bars1":1,"undo1":{"title":"Undo — Osprey’s Training","disabled":false},"undoOnHelp":null,"undoBack":{"title":"Undo — Osprey’s Training","disabled":false},"bars2":0,"undo2":{"title":"Undo","disabled":true},"redo2":{"title":"Redo — Osprey’s Tr
+  signed in us9 
+  signed in ad 
+  [RECORD] W20/A-S23 RECORD (phone): in the member view his bell is dark and Help shows no list; back in the admin view (off Help) the bell :: {"lit":true,"sw1":"drawer","litMember":false,"member":{"admin":false,"headings":["Help","Report a problem"]},"sw2":"drawer","page":"viewsched","litBack":true}
+  [PASS] W20/F-S23/A-S23 phone (the ruled part): Help opened in the member view does not put his bell out — lit again back in the admin view :: {"lit":true,"sw1":"drawer","litMember":false,"member":{"admin":false,"headings":["Help","Report a problem"]},"sw2":"drawer","page":"viewsched","litBack":true}
+  [PASS] W20 phone: his look in the admin view lists it NEW and puts the bell out :: {"top":"PM-9 Osprey while Saber is in the member view (phone)"}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+b-lot8-phone-rewalk: 4 PASS · 0 FAIL · 1 RECORD · 0 NOT WALKED

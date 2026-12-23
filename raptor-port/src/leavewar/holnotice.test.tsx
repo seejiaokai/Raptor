@@ -22,8 +22,8 @@ import { HOOKS } from '../engine/hooks'
 import { INPUTS, idsOf } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
 import { initStore as raptorInitStore, notify, switchRoleView } from '../state/store'
-import { setSession, setMe, DEFAULT_ME } from '../state/auth'
-import { ACCOUNTS_LIST, addAccount, updateAccount } from '../state/accounts'
+import { setSession, setMe, DEFAULT_ME, SESSION } from '../state/auth'
+import { ACCOUNTS_LIST, addAccount, updateAccount, signIn, sessionFor } from '../state/accounts'
 import { stashClear, stashPut } from '../engine/weekstash'
 import { weekBundle } from '../engine/weeks-data'
 import { NOTICES, noticesFor, noticeWords, noticeRun } from '../state/notices'
@@ -67,7 +67,13 @@ beforeEach(() => {
   setRole('admin')
   pops.setOilList(null); pops.setBellList(false); pops.setInpEdit(null); pops.setOilAsk(null)
   /* a second scheduler: Warden, who filed none of what follows */
+  /* (U2 — his D2730 Q8, D2806: an admin is made only by one who may give that squadron's Plan, and the door fails closed
+     for a session with no account behind it — the hand-made one above names a sign-in, not an account. So the setup makes
+     Warden as Saber really signed in, then puts the file's own session back: setup only) */
+  const hand = SESSION
+  setSession(sessionFor(signIn('ad', 'a')))
   expect(addAccount('wd', 'nact', 'admin'), 'a second admin account').toBeNull()
+  setSession(hand)
 })
 afterEach(() => { HOOKS.toast = toast; _resetTimeline(); setSession(null); setMe(DEFAULT_ME); document.body.innerHTML = '' })
 
@@ -117,7 +123,7 @@ describe('what the list holds — every input of the day that needs an OIL answe
     expect(holidayAdd(ph(FRI)).ok).toBe(true)
     const listed = () => oilOpenOn(FRI, FRI).map(o => o.iid)
     const bell = (pid: string) => oilPendingFor(pid).map(x => x.iid)
-    const asks = (iid: string) => oilGate(draftOf(rec(iid)), rec(iid)).kind
+    const asks = (iid: string) => oilGate(draftOf(rec(iid)), rec(iid), idsOf(rec(iid)).map(String)).kind
     for (const iid of [m.gate, m.board]) {
       expect(listed(), 'the premise: listed').toContain(iid)
       expect(oilUnansweredDay(rec(iid)), 'the premise: an unanswered day').toBe(FRI)
@@ -150,7 +156,7 @@ describe('what the list holds — every input of the day that needs an OIL answe
     rec(m.gate).cx = true
     expect(rec(m.gate).oil, 'the answer is kept').toEqual({ [FRI]: 1 })
     expect(oilAnswered(rec(m.gate)), 'nothing to revise while it is cancelled').toBe(false)
-    expect(oilGate(draftOf(rec(m.gate)), rec(m.gate), true).kind, 'and the revise door prices nothing').toBe('none')
+    expect(oilGate(draftOf(rec(m.gate)), rec(m.gate), idsOf(rec(m.gate)).map(String), { force: true }).kind, 'and the revise door prices nothing').toBe('none')
   })
   /* (the narrow read of D814's fix, 13 Oct 26 — no test held it) */
   it('(D814) a day made a holiday when every unanswered input on it is cancelled or information-only tells nobody and opens no list', () => {
@@ -258,8 +264,8 @@ describe('the holiday tells the schedulers — never silent (D780), one notice a
       await act(async () => { root.render(<App />) })
       expect(tid('odl-lead')!.textContent).toBe('Fri 17 Jul is now a public holiday.')
       expect(tid('win-oilday')!.textContent, 'its second line is the kind alone').not.toContain('Public holiday ·')
-      /* a run of days with no name */
-      await act(async () => { pops.setOilList({ from: THU, to: FRI, name: '', fresh: true }); notify() })
+      /* a run of days with no name (the Thursday made one too: since 22 Dec 26 the list says what is a holiday now) */
+      await act(async () => { expect(holidayAdd({ kind: 'ph', name: '', from: THU, to: THU }).ok).toBe(true); pops.setOilList({ from: THU, to: FRI, name: '', fresh: true }); notify() })
       expect(tid('odl-lead')!.textContent).toBe('Thu 16 – Fri 17 Jul are now public holidays.')
     } finally { await act(async () => { root.unmount() }) }
   })

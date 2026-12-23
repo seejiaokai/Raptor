@@ -1,16 +1,5 @@
-/* [LW-DELETE-POSTING-RESTORE] (found 31 Oct 26, built 1 Nov 26) — A POSTING OUT WITH THE DELETE OUTCOME, BEFORE IT HAS RUN:
-   Undo and Redo never put back an approval of his leave on a day from his posting-out date, which the live Approve refuses
-   (his D1545: "A posting out with the Delete outcome keeps refusing a man's leave from its date — Approve, Approve all, the
-   bid windows and Auto-approve all refuse it"; the two doors agree, D754). Every other posting refuses nothing (D1541), so
-   its Undo and Redo go back as the live door would.
-
-   The hole: the deleted man's restore refusal (state/person-delete.ts deletedRestoreProblem) asks only of a man already
-   deleted; before the Delete posting has run he is not, and nothing else read posting dates — so an approval made before
-   the posting was set, undone, then the posting set (it is no Undo step itself, D321 (8)), came back on Redo and wrote
-   war-approved leave the live door refuses. A posting can move, be taken back or change its outcome, so this check is asked
-   fresh on every Undo and Redo (the timeline's restoreRefusal, never its once-and-kept deadRefusal), from the same date the
-   live door refuses from (sync.ts postingOutFrom). The scenario is the 13 tests of the reverted 057ca75ab
-   ([LW-POSTED-OUT-RESTORE], which refused for every posting — D1436, replaced by D1541), re-run with the Delete outcome.
+/* D4242. A Delete posting alone stops no approval, including one restored by Undo or Redo.
+   Once it runs, the date still matters, even on days kept because it ran late.
 
    Every set-up goes through the production doors: the war's bid writer (setCell), Approvals' one writer (decideRequests), the
    bid windows' place-and-approve (placeApproved), the bid window's Post out (postOut) and its "Undo post out" (undoPostOut),
@@ -26,25 +15,49 @@ import { installGlobalUndo } from '../state/undo-wire'
 import { globalUndo, globalRedo } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
 import {
-  changeAbsenceById, decideRequests, initStore as lwInitStore, lwHistInit, moveCells, placeApproved, recordsAt, setCell, setPeople, type DecideLine,
+  changeAbsenceById, clearCells, decideRequests, initStore as lwInitStore, lwHistInit, movableRecords, moveCells, moveRecords,
+  placeApproved, recordsAt, setBidStates, setCell, setPeople, setPostOut, type DecideLine,
 } from './state/store'
 import type { RequestRec } from './engine'
 import { setMemberTodayForTests } from './engine/opendates'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
-import { postOut, runPoOutcomes, undoPostOut, wireLeaveWarSync } from './sync'
+import { leaveInputAt, postOut, runPoOutcomes, undoPostOut, wireLeaveWarSync } from './sync'
 
 const mem: Record<string, string> = {}
 let PEOPLE0 = ''
 const ISNAP = JSON.stringify(INPUTS)
 const toast = HOOKS.toast
-/* today is Wed 15 Jul 26 (the war's own today held there too); his Delete posting is dated Sat 18 Jul (his last day the
-   17th), so the war refuses his leave from the 18th (D1545) — AFTER is refused, BEFORE approves as ever */
+/* On 15 Jul the posting is still ahead. Run it late so 20 and 21 Jul survive
+   and a refusal cannot pass just because the bid was erased. */
 const PO = '2026-07-18'
 const BEFORE = '2026-07-16'
 const AFTER = '2026-07-20'
 const AFTER2 = '2026-07-21'
-const REFUSED = /^Can’t (undo|redo) that — Ranger posts out on 18 Jul, so leave from that day can’t be approved$/
+function runLate() {
+  vi.setSystemTime(new Date(2026, 6, 23, 9))
+  setMemberTodayForTests('2026-07-23')
+  runPoOutcomes()
+  raptorNotify()
+  expect(PEOPLE.bane.deleted).toBe(true)
+}
+
+function approvedOn(day: string) {
+  expect(leaveInputAt('bane', day)).toBeTruthy()
+  expect(recordsAt('bane', day).filter(r => r.kind === 'request')).toEqual([])
+}
+
+function redoUntilDeleted(day: string) {
+  const redo = globalRedo()
+  expect(redo.ok, redo.reason).toBe(true)
+  approvedOn(day)
+  expect(globalUndo().ok).toBe(true)
+  expect(req('bane', day).state).toBe('pending')
+  runLate()
+  expect(globalRedo().ok).toBe(false)
+  expect(warDays('bane')).toEqual([])
+  expect(req('bane', day).state).toBe('pending')
+}
 
 const signInAs = (name: string, pass = 'x') => { resetSession(sessionFor(signIn(name, pass))); raptorNotify() }
 const req = (p: string, d: string): RequestRec => {
@@ -81,38 +94,71 @@ beforeEach(() => {
 })
 afterEach(() => { setMemberTodayForTests(null); HOOKS.toast = toast; _resetTimeline(); resetSession(null) })
 
-describe('the live door, for comparison (D1545)', () => {
-  it('after a Delete posting is set, Approve refuses his day from its date and approves the day before', () => {
-    setCell('bane', AFTER, 'LL'); setCell('bane', BEFORE, 'LL')
+describe('D4242 — approval while a Delete posting is still to run', () => {
+  it('T-A1 Approve takes both sides of the date until the posting runs', () => {
+    setCell('bane', AFTER, 'LL')
+    setCell('bane', BEFORE, 'LL')
     post()
-    expect(decideRequests([line('bane', AFTER, 'approved')])[0]).toEqual({ kind: 'refused', why: 'He posts out on 18 Jul: refuse or delete it' })
+    const after = line('bane', AFTER, 'approved')
+    const decision = decideRequests([after])[0]
+    expect(decision?.kind, JSON.stringify(decision)).toBe('done')
+    approvedOn(AFTER)
+    approve('bane', BEFORE)
+    expect(warDays('bane').sort()).toEqual(['Jul 16', 'Jul 20'])
+    expect(globalUndo().ok).toBe(true)
+    expect(globalUndo().ok).toBe(true)
+    runLate()
+    expect(decideRequests([after])[0]).toEqual({ kind: 'refused', why: 'He posted out on 18 Jul: refuse or delete it' })
+    expect(req('bane', AFTER).state).toBe('pending')
     approve('bane', BEFORE)
     expect(warDays('bane')).toEqual(['Jul 16'])
+  })
+
+  it('T-A4 Auto-approve places approved leave until the posting runs', () => {
+    post()
+    const cells = [{ personId: 'bane', date: AFTER }]
+    expect(placeApproved(cells, 'LL')).toMatchObject({ approved: 1, pending: [], why: [] })
+    approvedOn(AFTER)
+    expect(globalUndo().ok).toBe(true)
+    runLate()
+    expect(placeApproved(cells, 'LL')).toMatchObject({ approved: 0, pending: cells, why: ['He posted out on 18 Jul: refuse or delete it'] })
+    expect(req('bane', AFTER).state).toBe('pending')
+    expect(warDays('bane')).toEqual([])
+  })
+
+  it('T-A9 Approve is the first press when Delete comes due with the app open', () => {
+    setCell('bane', AFTER, 'LL')
+    post()
+    const after = line('bane', AFTER, 'approved')
+    expect(PEOPLE.bane.deleted).toBeFalsy()
+    vi.setSystemTime(new Date(2026, 6, 18, 9))
+    setMemberTodayForTests(PO)
+    expect(decideRequests([after])[0]?.kind).toBe('refused')
+    expect(PEOPLE.bane.deleted).toBe(true)
+    expect(warDays('bane')).toEqual([])
+    expect(recordsAt('bane', AFTER)).toEqual([])
   })
 })
 
 describe('Redo of a war approval after his posting out is set', () => {
-  it('approve, Undo, post him out (Delete), Redo: refused in the live door’s terms — no leave written, his bid still pending', () => {
+  it('T-A2 approve, Undo, post him out (Delete), Redo restores the approval until the posting runs', () => {
     setCell('bane', AFTER, 'LL')
     approve('bane', AFTER)
     expect(globalUndo().ok).toBe(true)
     expect(warDays('bane')).toEqual([])
     post()
-    const r = globalRedo()
-    expect(r.ok, 'the Redo is refused').toBe(false)
-    expect(r.reason).toMatch(REFUSED)
-    expect(r.reason).toMatch(/^Can’t redo that/)
-    expect(warDays('bane'), 'no approved leave written for a day the live door refuses').toEqual([])
-    expect(req('bane', AFTER).state).toBe('pending')
+    redoUntilDeleted(AFTER)
   })
 
   /* HIS D1541: every other posting refuses nothing — Overseas Sqn, or no outcome chosen ("off the manpower, nothing else") —
-     so the live Approve takes the day and the Redo goes back */
-  it('an Overseas Sqn posting, or one with no outcome chosen, refuses nothing: the Redo goes back (D1541)', () => {
+     so the live Approve takes the day and the Redo goes back. (Since his D3164 no door makes a posting with no outcome:
+     that one is written with the war's store — a posting stored with no choice, practice data, D56) */
+  it('an Overseas Sqn posting, or one stored with no outcome chosen (practice data), refuses nothing: the Redo goes back (D1541)', () => {
     for (const outcome of ['overseas', 'none'] as const) {
       setCell('bane', AFTER, 'LL'); approve('bane', AFTER)
       expect(globalUndo().ok).toBe(true)
-      post(PO, outcome)
+      if (outcome === 'none') { expect(setPostOut('bane', PO, 'none'), 'stored with no choice (practice data)').toBe(true); raptorNotify() }
+      else post(PO, outcome)
       expect(globalRedo().ok, `${outcome}: the Redo goes back`).toBe(true)
       expect(warDays('bane'), outcome).toEqual(['Jul 20'])
       /* taken away for the next outcome: the posting undone, the approved leave deleted */
@@ -151,52 +197,62 @@ describe('Redo of a war approval after his posting out is set', () => {
     expect(warDays('bane')).toEqual(['Jul 20'])
   })
 
-  it('the posting taken back ("Undo post out"): the Redo goes back — asked fresh, never kept', () => {
+  it('the posting taken back ("Undo post out"): the Redo goes back before and after take-back', () => {
     setCell('bane', AFTER, 'LL'); approve('bane', AFTER)
     expect(globalUndo().ok).toBe(true)
     post()
-    expect(globalRedo().ok, 'refused while he posts out').toBe(false)
+    expect(globalRedo().ok).toBe(true)
+    approvedOn(AFTER)
+    expect(globalUndo().ok).toBe(true)
     expect(undoPostOut('bane')).toBe(true); raptorNotify()
     expect(globalRedo().ok, 'the posting taken back: the same Redo goes back').toBe(true)
     expect(warDays('bane')).toEqual(['Jul 20'])
   })
 
-  it('the posting moved LATER than the day: the Redo goes back; moved back EARLIER: refused again', () => {
+  it('the posting moved LATER than the day: the Redo goes back; moved back EARLIER: still approved', () => {
     setCell('bane', AFTER, 'LL'); approve('bane', AFTER)
     expect(globalUndo().ok).toBe(true)
     post()
-    expect(globalRedo().ok).toBe(false)
+    expect(globalRedo().ok).toBe(true)
+    approvedOn(AFTER)
+    expect(globalUndo().ok).toBe(true)
     post('2026-07-25')
     expect(globalRedo().ok, 'his day now falls before the posting').toBe(true)
     expect(warDays('bane')).toEqual(['Jul 20'])
     expect(globalUndo().ok).toBe(true)
     post('2026-07-19')
-    expect(globalRedo().ok, 'moved earlier again').toBe(false)
+    redoUntilDeleted(AFTER)
   })
 
-  it('the posting’s outcome changed from Delete to Overseas Sqn: the Redo goes back; to Delete again: refused (D1541, D1545)', () => {
+  it('the posting’s outcome changed from Delete to Overseas Sqn: the Redo goes back; to Delete again: still approved (D4242)', () => {
     setCell('bane', AFTER, 'LL'); approve('bane', AFTER)
     expect(globalUndo().ok).toBe(true)
     post()
-    expect(globalRedo().ok, 'refused while it is a Delete posting').toBe(false)
+    expect(globalRedo().ok).toBe(true)
+    approvedOn(AFTER)
+    expect(globalUndo().ok).toBe(true)
     post(PO, 'overseas')
     expect(globalRedo().ok, 'an Overseas posting refuses nothing').toBe(true)
     expect(warDays('bane')).toEqual(['Jul 20'])
     expect(globalUndo().ok).toBe(true)
     post(PO, 'delete')
-    expect(globalRedo().ok, 'a Delete posting again').toBe(false)
+    redoUntilDeleted(AFTER)
   })
 
-  it('a place-and-approve (Auto-approve on): placed, Undo, posted out, Redo — refused, nothing placed', () => {
+  it('a place-and-approve (Auto-approve on): placed, Undo, posted out, Redo restores approved leave until the posting runs', () => {
     expect(placeApproved([{ personId: 'bane', date: AFTER }], 'LL').approved).toBe(1)
     expect(globalUndo().ok).toBe(true)
     post()
+    expect(globalRedo().ok).toBe(true)
+    approvedOn(AFTER)
+    expect(globalUndo().ok).toBe(true)
+    runLate()
     expect(globalRedo().ok).toBe(false)
     expect(warDays('bane')).toEqual([])
     expect(recordsAt('bane', AFTER).filter(r => r.kind === 'request'), 'no bid put back either').toHaveLength(0)
   })
 
-  it('an approval of two days, one each side of the date: refused whole — one Redo is one step', () => {
+  it('an approval of two days, one each side of the date: restored whole — one Redo is one step', () => {
     setCell('bane', '2026-07-17', 'LL'); setCell('bane', PO, 'LL')
     expect(decideRequests([{ personId: 'bane', to: 'approved', parts: [
       { date: '2026-07-17', recId: req('bane', '2026-07-17').id, code: 'LL', state: 'pending' },
@@ -204,8 +260,59 @@ describe('Redo of a war approval after his posting out is set', () => {
     ] }])[0]!.kind).toBe('done')
     expect(globalUndo().ok).toBe(true)
     post()
+    expect(globalRedo().ok).toBe(true)
+    approvedOn('2026-07-17')
+    approvedOn(PO)
+    expect(globalUndo().ok).toBe(true)
+    runLate()
     expect(globalRedo().ok).toBe(false)
     expect(warDays('bane')).toEqual([])
+    expect(req('bane', PO).state).toBe('pending')
+    expect(req('bane', '2026-07-17').state).toBe('pending')
+  })
+
+  it('D1545 D4069 — Redo carries approved leave over a refusal after the Delete posting is set', () => {
+    setCell('bane', BEFORE, 'LL'); approve('bane', BEFORE)
+    setCell('bane', AFTER, 'OL')
+    expect(decideRequests([line('bane', AFTER, 'refused')])[0]!.kind).toBe('done')
+    expect(moveCells([{ personId: 'bane', date: BEFORE }], 4)).toBe('moved')
+    expect(warDays('bane')).toEqual(['Jul 20'])
+    expect(globalUndo().ok).toBe(true)
+    expect(req('bane', AFTER).state).toBe('refused')
+    post()
+    const redo = globalRedo()
+    expect(redo.ok, redo.reason).toBe(true)
+    expect(warDays('bane')).toEqual(['Jul 20'])
+    expect(recordsAt('bane', AFTER)).toEqual([])
+  })
+
+  const cells = (...dates: string[]) => dates.map(date => ({ personId: 'bane', date }))
+  function redoOverRefusal(days: string[], target: string, expected: string[]) {
+    expect(setCell('bane', target, 'OL')).toBe(true)
+    expect(setBidStates(cells(target), 'refused').decided).toBe(1)
+    const moving = movableRecords(cells(...days))
+    expect(moving).toHaveLength(expected.length)
+    expect(moveRecords(moving, 1)).toBe('moved')
+    expect(globalUndo().ok).toBe(true)
+    expect(req('bane', target).state).toBe('refused')
+    post()
+    const redo = globalRedo()
+    expect(redo.ok, redo.reason).toBe(true)
+    expect([...days, target].filter(date => leaveInputAt('bane', date))).toEqual(expected)
+    expect(recordsAt('bane', target)).toEqual([])
+  }
+
+  it('D1545 D4069: Redo of a Move of leave with a gap, over a refused bid, is not an approval', () => {
+    const days = [AFTER, AFTER2, '2026-07-22', '2026-07-23']
+    expect(placeApproved(cells(...days), 'LL').approved).toBe(4)
+    expect(clearCells(cells('2026-07-22')).written).toBe(1)
+    redoOverRefusal(days, '2026-07-24', [AFTER2, '2026-07-22', '2026-07-24'])
+  })
+
+  it('D1545 D4069: Redo moves 20–21 Jul onto a refused bid on 22 Jul after a Delete posting', () => {
+    const days = [AFTER, AFTER2]
+    expect(placeApproved(cells(...days), 'LL').approved).toBe(2)
+    redoOverRefusal(days, '2026-07-22', [AFTER2, '2026-07-22'])
   })
 
   it('a move of his approved leave adds no days: its Redo goes back after the posting is set (as the live Move would)', () => {
@@ -222,7 +329,27 @@ describe('Redo of a war approval after his posting out is set', () => {
 /* THE SCENARIO DESIGNER'S S1 AND F1 (1 Nov 26): the same day's two halves in one step — his refused morning approved, his
    approved afternoon sent back — must not pass as "the day already held leave" */
 describe('one step: his refused morning approved and his afternoon of the same day sent back', () => {
-  it('Undo, the Delete posting set, Redo: refused — the morning is not approved', () => {
+  it('D4069 — a refused AM really approved in exchange for a PM is no Move', () => {
+    setCell('bane', AFTER, 'LL*')
+    const [pm] = decideRequests([line('bane', AFTER, 'approved')])
+    if (pm?.kind !== 'done') throw Error('PM was not approved')
+    setCell('bane', AFTER, '*LL')
+    expect(decideRequests([line('bane', AFTER, 'refused')])[0]!.kind).toBe('done')
+    expect(req('bane', AFTER).state).toBe('refused')
+    const pair = decideRequests([line('bane', AFTER, 'approved'), { personId: 'bane', to: 'pending', parts: pm.parts }])
+    expect(pair.map(o => o.kind)).toEqual(['done', 'done'])
+    expect(globalUndo().ok).toBe(true)
+    post()
+    expect(globalRedo().ok).toBe(true)
+    expect(warDays('bane')).toEqual(['Jul 20'])
+    expect(req('bane', AFTER)).toMatchObject({ code: 'LL*', state: 'pending' })
+    expect(globalUndo().ok).toBe(true)
+    runLate()
+    expect(globalRedo().ok).toBe(false)
+    expect(req('bane', AFTER)).toMatchObject({ code: '*LL', state: 'refused' })
+  })
+
+  it('Undo, the Delete posting set, Redo approves the morning until the posting runs', () => {
     setCell('bane', AFTER, 'LL*')
     const [a] = decideRequests([line('bane', AFTER, 'approved')])
     expect(a!.kind).toBe('done')
@@ -234,8 +361,12 @@ describe('one step: his refused morning approved and his afternoon of the same d
     expect(globalUndo().ok).toBe(true)
     post()
     const r = globalRedo()
-    expect(r.ok).toBe(false)
-    expect(r.reason).toMatch(REFUSED)
+    expect(r.ok, r.reason).toBe(true)
+    expect(am()).toBe(true)
+    expect(req('bane', AFTER)).toMatchObject({ code: 'LL*', state: 'pending' })
+    expect(globalUndo().ok).toBe(true)
+    runLate()
+    expect(globalRedo().ok).toBe(false)
     expect(am()).toBe(false)
   })
 })
@@ -275,7 +406,7 @@ describe('a block move of his approved leave and his bid across the date is no a
 
 /* THE NARROW READ OF THE FIXES (1 Nov 26): three branches of the whole-step reading nothing exercised */
 describe('the narrow read’s three: each branch of the whole-step reading pinned', () => {
-  it('the same-day mixed step (morning approved, afternoon sent back), the Delete posting set, Undo: refused — the afternoon is not approved back', () => {
+  it('the same-day mixed step (morning approved, afternoon sent back), the Delete posting set, Undo restores the afternoon until the posting runs', () => {
     setCell('bane', AFTER, 'LL*')
     const [a] = decideRequests([line('bane', AFTER, 'approved')])
     expect(a!.kind).toBe('done')
@@ -287,20 +418,28 @@ describe('the narrow read’s three: each branch of the whole-step reading pinne
     const pm = () => INPUTS.some((r: any) => holds(r, 'bane') && r.lw && r.date === 'Jul 20' && (r.half === 'pm' || (r.allday === false && Number(r.s) > 700)))
     expect(pm()).toBe(false)
     const r = globalUndo()
-    expect(r.ok).toBe(false)
-    expect(r.reason).toMatch(REFUSED)
+    expect(r.ok, r.reason).toBe(true)
+    expect(pm()).toBe(true)
+    expect(req('bane', AFTER)).toMatchObject({ code: '*LL', state: 'pending' })
+    expect(globalRedo().ok).toBe(true)
+    runLate()
+    expect(globalUndo().ok).toBe(false)
     expect(pm(), 'the afternoon not approved back').toBe(false)
   })
-  it('Approve, then Refuse (D1428), the Delete posting set, Undo: refused — the approval is not put back', () => {
+  it('Approve, then Refuse (D1428), the Delete posting set, Undo restores the approval until the posting runs', () => {
     setCell('bane', AFTER, 'LL')
     const [a] = decideRequests([line('bane', AFTER, 'approved')])
     expect(a!.kind).toBe('done')
     expect(decideRequests([{ personId: 'bane', to: 'refused', parts: (a as any).parts }])[0]!.kind).toBe('done')
     post()
     const r = globalUndo()
-    expect(r.ok).toBe(false)
-    expect(r.reason).toMatch(REFUSED)
+    expect(r.ok, r.reason).toBe(true)
+    approvedOn(AFTER)
+    expect(globalRedo().ok).toBe(true)
+    runLate()
+    expect(globalUndo().ok).toBe(false)
     expect(warDays('bane')).toEqual([])
+    expect(req('bane', AFTER).state).toBe('refused')
   })
   it('a block move whose bid is carried back to a day before the date, the Delete posting set, Undo: goes', () => {
     setCell('bane', BEFORE, 'LL'); approve('bane', BEFORE)       // approved 16 Jul
@@ -316,16 +455,18 @@ describe('the narrow read’s three: each branch of the whole-step reading pinne
 })
 
 describe('Undo of a send-back after his posting out is set', () => {
-  it('approve, the second tap sends it back, post him out (Delete), Undo: refused — the approval is not put back', () => {
+  it('T-A3 approve, the second tap sends it back, post him out (Delete), Undo restores the approval until the posting runs', () => {
     setCell('bane', AFTER2, 'LL')
     const [a] = decideRequests([line('bane', AFTER2, 'approved')])
     expect(a!.kind).toBe('done')
     expect(decideRequests([{ personId: 'bane', to: 'pending', parts: (a as any).parts }])[0]!.kind).toBe('done')
     post()
     const r = globalUndo()
-    expect(r.ok).toBe(false)
-    expect(r.reason).toMatch(REFUSED)
-    expect(r.reason).toMatch(/^Can’t undo that/)
+    expect(r.ok, r.reason).toBe(true)
+    approvedOn(AFTER2)
+    expect(globalRedo().ok).toBe(true)
+    runLate()
+    expect(globalUndo().ok).toBe(false)
     expect(warDays('bane')).toEqual([])
     expect(req('bane', AFTER2).state).toBe('pending')
   })

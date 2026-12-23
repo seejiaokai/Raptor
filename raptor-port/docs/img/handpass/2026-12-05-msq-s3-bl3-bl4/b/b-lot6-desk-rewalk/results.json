@@ -1,0 +1,140 @@
+{
+ "lot": "b-lot6-desk-rewalk",
+ "base": "http://localhost:4767",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T03:08:17.896Z",
+ "results": [
+  {
+   "id": "W20/F-S23 RECORD: the member view with an unseen report — bell dark in the member view, Help shows only his own (\"Your reports\"), no list",
+   "verdict": "RECORD",
+   "saw": {
+    "litAdmin": true,
+    "sw1": "bar",
+    "badge": {
+     "t": "Saber · Member",
+     "tag": "BUTTON"
+    },
+    "litMember": false,
+    "member": {
+     "admin": false,
+     "headings": [
+      "Help",
+      "Report a problem"
+     ]
+    },
+    "sw2": "bar",
+    "page": "viewsched",
+    "badgeBack": {
+     "t": "Saber · Admin",
+     "tag": "BUTTON"
+    },
+    "litBack": true
+   },
+   "pics": [
+    "w20b-to-member",
+    "w20b-member-help"
+   ]
+  },
+  {
+   "id": "W20/F-S23 (the ruled part): Help opened in the member view does not put his bell out — back in the admin view (on View-only Sched) it is lit",
+   "verdict": "PASS",
+   "saw": {
+    "litAdmin": true,
+    "sw1": "bar",
+    "badge": {
+     "t": "Saber · Member",
+     "tag": "BUTTON"
+    },
+    "litMember": false,
+    "member": {
+     "admin": false,
+     "headings": [
+      "Help",
+      "Report a problem"
+     ]
+    },
+    "sw2": "bar",
+    "page": "viewsched",
+    "badgeBack": {
+     "t": "Saber · Admin",
+     "tag": "BUTTON"
+    },
+    "litBack": true
+   },
+   "pics": [
+    "w20b-member-help",
+    "w20b-back-admin",
+    "w20b-back-admin-bar"
+   ]
+  },
+  {
+   "id": "W20 then his look in the admin view lists it NEW and puts the bell out",
+   "verdict": "PASS",
+   "saw": {
+    "top": "M-2 Osprey while Saber is in the member view"
+   },
+   "pics": [
+    "w20b-admin-help"
+   ]
+  },
+  {
+   "id": "W17/F-S18/A-S25 Undo takes back the input (its bar gone; Redo then offers \"Saber's Training\"), not the look — bell stays out; Redo puts the input back, bell still out; the report still listed",
+   "verdict": "PASS",
+   "saw": {
+    "iso": "2026-12-16",
+    "bars0": 0,
+    "bars1": 1,
+    "undo1": {
+     "title": "Undo — Saber’s Training",
+     "disabled": false
+    },
+    "litBefore": true,
+    "litHelp": false,
+    "bars2": 0,
+    "undo2": {
+     "title": "Undo",
+     "disabled": true
+    },
+    "redo2": {
+     "title": "Redo — Saber’s Training",
+     "disabled": false
+    },
+    "litAfterUndo": false,
+    "bars3": 1,
+    "undo3": {
+     "title": "Undo — Saber’s Training",
+     "disabled": false
+    },
+    "litAfterRedo": false,
+    "top": "U-2 Osprey for the Undo test"
+   },
+   "pics": [
+    "w17b-saber-input",
+    "w17b-saber-help-seen",
+    "w17b-saber-undo",
+    "w17b-saber-redo"
+   ]
+  },
+  {
+   "id": "W27/F-S33 neither a filing nor a look is a line in the change history (read on \"New to you\" and \"All changes\")",
+   "verdict": "FAIL",
+   "saw": {
+    "newToYou": null,
+    "all": null
+   },
+   "pics": [
+    "w27b-history-open",
+    "w27b-history-all"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

@@ -71,6 +71,8 @@ touch-action: pan-x pan-y;
 .mx-wrap {
   overflow-x: auto;
   overflow-y: hidden;
+  /* The scroll limit rounds to a whole pixel. Leave the last day's fractional edge inside it. */
+  padding-right: 1px;
   /* Containing block for the open-bidding box below. position:relative with
      no z-index does NOT open a stacking context, so the box's z-index still
      resolves against the same context as the frozen columns — which is what

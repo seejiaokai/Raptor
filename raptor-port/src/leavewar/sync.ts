@@ -19,22 +19,23 @@
 
 import { useSyncExternalStore } from 'react'
 import { toPeople, pieceOf } from '../engine/inputown'
-import { inputOnDay, goesOnProg, inputLines, DATES, baseYear, dateOrd, inpId, inpWin, isAway, isLeave, isPersonal, canWork, oilAsks, oilSilent, inpLabel, placeholderOf, remarksTyped, tillShown, tillDefault, inputCoversDate, nowStamp, idsOf, onlyNamed, leadOf, isPlaceholderInput, inputSilent, filingOf } from '../engine/inputs'
+import { inputOnDay, goesOnProg, inputLines, DATES, baseYear, dateOrd, inpId, inpWin, isAway, isLeave, isPersonal, canWork, oilAsks, oilSilent, inpLabel, placeholderOf, remarksTyped, tillShown, tillDefault, inputCoversDate, nowStamp, idsOf, onlyNamed, leadOf, isPlaceholderInput, inputSilent, filingOf, inputUnitOf } from '../engine/inputs'
 import { dayEngaged, personBusy } from '../engine/avail'
 import { inputProtected, protectedDates } from '../engine/quarantine'
 import { shortDate } from './ui/dates'
-import { mayManageRoster, viewerId, me, mayEditInput, setLwDayOpenProbe, setLwBalanceProbe, setLwUnitProbe, setLwPostingProbe, setFollowUpsProbe, setWarLinesOwed, setHolidayLinesOwed } from '../state/perms'
-import { rosterOf, homeUnitOf, unitPeople } from '../engine/roster'
+import { mayManageRoster, viewerId, me, mayEditInput, setLwDayOpenProbe, setLwBalanceProbe, setLwUnitProbe, setLwPostingProbe, setPostingFailedProbe, setFollowUpsProbe, setWarLinesOwed, setHolidayLinesOwed, pageUnit } from '../state/perms'
+import { openWinFor } from '../state/cutoff'
+import { rosterOf, setWithUs, homeUnitOf, unitPeople } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { qualify } from '../storage/unitid'
 import { balancesLocked, setHiddenIdentityLookup, snapshotNow, setWarHomeProbe, readStoredPost, samePosting } from './state/store'
-import { setLwManDayProbe, setLwLeaveAddsProbe, setLwxPostingProbe } from '../state/perms'
+import { mayAnswerOil, setLwClosedBaseProbe, setLwManDayProbe, setLwLeaveAddsProbe, setLwxPostingProbe } from '../state/perms'
 import { PROFILE } from './state/rows'
 import { UNIT_ROW_PREFIXES } from '../state/units-model'
 import { onCommit as cmdOnCommit } from '../command'
 import type { Change } from '../command/types'
 import { isBalKind, readTypedBalShape, sameSnapshot, type SnapEntry } from './engine/leaveyear'
-import { SESSION, canEditSched } from '../state/auth'
+import { SESSION, canEditOwn } from '../state/auth'
 /* [ARCH-STACK] phase 3: the command-routed persistPeople (the cross-seam roster
    writers — PO-archive, restore — emit a people change too). */
 import { persistPeopleProjection, commitPeopleEdit } from '../state/people-settings-commit'
@@ -65,12 +66,17 @@ import {
   recContribs,
   isOilAward,
   requestWin,
+  winsOf,
+  wouldClear,
+  addedLeaveHours,
+  type Win,
   barsWrite,
   forbiddenPair,
   liveRequestsOn,
   portionOfCode,
   portionOf,
   isLeaveCode,
+  isSickCode,
   codeInWords,
   overlaps,
   newRecId,
@@ -122,6 +128,7 @@ import {
   type ReqWords,
   clearRaptorCell,
   createWar,
+  createWarProblem,
   selectWar,
   figureCtxOf,
   getState,
@@ -157,6 +164,9 @@ import {
   postedOutBy,
   initStore as lwInitStore,
   lwHistInit,
+  noteLeaveMoved,
+  type MovedDay,
+  notThisWarsDay,
   worldUnit,
   readStoredPeriods,
   postOutIsSaved,
@@ -168,15 +178,19 @@ import type { StorageBackend } from './state/storage'
 import { HOOKS } from '../engine/hooks'
 import { deferEffect as cmdDeferEffect, commitProjection as cmdCommitProjection, commit as cmdCommit, CmdRefused, isInReducer, isCommitting as cmdIsCommitting, activeEnvelope, isQueued, isOk, type CommitResult, type Txn } from '../command'
 /* [POST-OUT-OUTCOMES] (27 Sep 26): the posting's outcomes cross the seam HERE, the one place the war meets Raptor */
-import { suspendForPosting, enableAfterPosting, lastAdminIfGone, lastAdminLock, masterDeleteProblem, masterChangeProblem, otherSquadronPersonProblem, accountOfPid, suspendForArchive, enableForRestore, ACCOUNTS_LIST, isAdminAccount, adminsOf } from '../state/accounts'
-import { markBack, clearBack, CURPAGE, setPage } from '../state/view'
+import { suspendForPosting, enableAfterPosting, lastAdminIfGone, lastAdminLock, masterDeleteProblem, masterChangeProblem, otherSquadronPersonProblem, accountOfPid, suspendForArchive, enableForRestore, ACCOUNTS_LIST, isAdminAccount, adminLineAudience, endRightsOfArchived } from '../state/accounts'
+import { accessWas, tellAccess, writeMoveLines, moveTellingsOwed, acctFollowUps, planFollowUps, setTellMovesFirst, type MoveTelling, type LinesMoved } from '../state/acctlines'
+import { markBack, clearBack, CURPAGE } from '../state/view'
+/* every page change by a press goes through the page door (step K6 — the guard rail's plan §4.5, R5 (b)) */
+import { setPage, ownPageRefused, type PageOpts } from '../state/store'
 import { askNewWar } from './ui/warask'
 import { applyDelete, deleteCutoff, effectiveToday, stashPreflight } from '../state/person-delete'
 import { peopleStore, settingsStore, finishPeopleWrite, revertUnsavedPeople } from '../state/people-settings-commit'
 import { schedStore, schedApplyEnd, resyncBeforeEnlist, commitInputs, SCHED_TYPES } from '../state/sched-commit'
 import { sansUnfiledLines, sansLineBack, sansTakeBack, sansPostedFrom, sansBackCovered, sansBackOwed, sansUntickOwed, wireSansBackBefore, sansUndoToldNow, sansRetractUndoTold, type SansBackOwed } from './sansunfiled'
-import { noticeHoliday, noticeWar, noticePosting, noticePostingBack, noticeSansBack, setHolidayLeft, setHolidaySpan, setDerivedNotices, isWarNotice, noticeAboutHim, noticeLeftBell, warLineName, NOTICES, type Notice, type NoticePart, type PoOutcome } from '../state/notices'
-import { askLw, askRing, setApprMode, setBalancesUp } from './ui/lwnav'
+import { noticeHoliday, noticeWar, noticePosting, noticePostingBack, noticeSansBack, setHolidayLeft, setHolidaySpan, setDerivedNotices, isWarNotice, noticeAboutHim, noticeLeftBell, warLineName, NOTICES, noticeAccount, noticePlanLine, noticePostingFailed, poFailedLineId, type Notice, type NoticePart, type PoOutcome } from '../state/notices'
+import { askLw, askRing, dropBalWords, setApprMode, setBalancesUp } from './ui/lwnav'
+import { askWarSwitch } from './ui/sheetask'
 import { ringCell } from './ui/cellring'
 import { hasRead, hasReadSaved, forgetRead } from '../state/noticeseen'
 import { renameCallsign } from '../engine/slots'
@@ -196,7 +210,7 @@ import { codeWorth } from './engine/credit'
 import { cs, dm, installInputGate } from './inputgate'
 import { projectPeople, qualCatalogue, homeStintsFor, laidHome } from './state/raptorRoster'
 import {
-  labelToISO, warVisible, warCounts, absenceSignature, buildAbsenceIndex, inputDates, takenWindow, inputRowFor, isoToInputDate, warInputs, warLines, rosterBody,
+  labelToISO, warVisible, warCounts, absenceSignature, buildAbsenceIndex, contribsOfInput, inputDates, LONGEST_RUN, takenWindow, inputRowFor, isoToInputDate, warInputs, warLines, rosterBody,
   type AbsenceIndex, type WarInput, type InputRead,
 } from './absences'
 
@@ -343,6 +357,8 @@ export function installAbsenceDoor(): void {
   /* WHAT A POSTING IS AS SAVED (perms.ts setLwPostingProbe — fix read 13, item B): the posting pass is judged against the
      war's stored profile row, never memory's copy, which a change outside every command rewrites in place */
   setLwPostingProbe(postOutIsSaved)
+  /* …and whether a posting failed now, for its posting-failed line (perms.ts postingFailedViolation — §16 D10′) */
+  setPostingFailedProbe(id => { const f = postingFailedNow(id); return f ? { unit: f.unit, key: f.d.key } : null })
   /* A7 — A WAR TAKES A MAN'S DAY ONLY WHERE IT IS ITS SQUADRON'S (the reshape plan §6.2; his D2243 Q3), installed with A1 as
      one change: the war's own door asks his home on the day (store.ts notThisWarsDay — only while each squadron has a world
      of its own, as the unit probe above), and the gate's 7b backstop reads `(pid, day)` off a war cell's change
@@ -351,6 +367,7 @@ export function installAbsenceDoor(): void {
   setLwManDayProbe(warCellDay)
   /* …and the days a command adds to a war's approved leave, which is an Input (the fix read of the reshape — `warLeaveAdds`) */
   setLwLeaveAddsProbe(warLeaveAdds)
+  setLwClosedBaseProbe(closedDayBase)
   /* …AND HOLDS A MAN'S ABSENCE ONLY WHERE IT IS ITS OWN (the reshape walk's W2-F2; D2243 Q6, A1 — state/merge.ts) */
   setAbsenceOwner({ token: absenceOwnerToken, of: absenceOwnerOf })
   /* A5 — ANOTHER SQUADRON'S POSTING AS THAT SQUADRON SAVED IT (perms.ts setLwxPostingProbe, step 7), installed with the pass
@@ -444,8 +461,15 @@ export function installAbsenceDoor(): void {
  *  would let one man hold leave on it twice. */
 export function createOilPeriodFor(year: string): string {
   const y = String(year || '').trim()
+  return createOilPeriodProblem(y) ?? createWar(y, `${y}-01-01`, `${y}-12-31`)
+}
+/** WOULD createOilPeriodFor REFUSE — the same tests, writing nothing (G1-fix4 item 1 — leavewar/state/store.ts
+ *  createWarProblem): null where it would create, else the refusal. The schedule's "Create the period" asks it before
+ *  "Discard what you typed?", and again after his answer, before anything closes (ui/interactions.ts) */
+export function createOilPeriodProblem(year: string): string | null {
+  const y = String(year || '').trim()
   if (!/^\d{4}$/.test(y)) return 'backwards'
-  return createWar(y, `${y}-01-01`, `${y}-12-31`)
+  return createWarProblem(y, `${y}-01-01`, `${y}-12-31`)
 }
 /* THE LEAVE WAR SHOWS THE PERIOD JUST MADE (M1's walk, A-F3): the schedule's "Create the period" brought the Leave War to
    the front on the period it was showing, while its note said to open the new one's dates "here". The Leave War's own
@@ -503,10 +527,13 @@ const INPUT_TYPE_FOR: Record<string, string> = { ATTB: 'ATT B', ATTC: 'ATT C' }
 const cmpISO = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
 /* The war's own Input writes (approve / un-approve / remove / move) manage the
-   requests they touch themselves, so the inputs door's bid replacement (H1)
+   requests they touch themselves, so only the pending-bid rule (H1)
    stands aside for them; the invariant (B7) still applies. */
 let DOOR = 0
 export const inDoor = (): boolean => DOOR > 0
+// Approve writes the Input first. Its own requests belong to that decision
+// until the door takes them away, even when it is approving a refusal.
+let approving: ReadonlySet<string> | undefined
 
 /** The Input a war door may act on for one item — it must BE that person's
  *  war-approved LEAVE covering that date (Codex AS4-R2-002/003): a stale or
@@ -527,9 +554,11 @@ function placerOf(recs: ReadonlyArray<{ placedBy?: string; placedAt?: number }>)
 }
 /* the app's generic refusal, for a change a day now another squadron's refuses that no ruling gives words for (store.ts) */
 const NOT_SAVED = 'This change could not be saved.'
-function doorWrite(fn: () => void): boolean {
+function doorWrite(fn: () => void, approvals?: ReadonlySet<string>): boolean {
+  const outer = approving
+  approving = approvals
   DOOR++
-  try { return writeInputsBatch(fn) } finally { DOOR-- }
+  try { return writeInputsBatch(fn) } finally { DOOR--; approving = outer }
 }
 
 /* WHY `doorApprove` WOULD SKIP ONE ITEM — the one body the door and Approvals' writer ask (M4 8.3: every line is checked
@@ -635,43 +664,15 @@ function postingOutFrom(personId: string): string | null {
   if (!w || !w.to || outcomeOf(w) === 'sans') return null
   return addDays(w.to, 1)
 }
-/* HIS D1541 (31 Oct 26 — replacing D1436): the posting date refuses no leave — "he just needs to inform the superior on his
-   own. The next sqn can still reject it" — so a posting out as Overseas Sqn, Transfer or with no outcome approves his days
-   from the date in every door that asks this (Approvals, the day's list, the bid windows, Auto-approve), and Undo / Redo
-   agree by having nothing to refuse. Only a posting with the Delete outcome keeps the refusal from its date: he leaves flying
-   for good (D287) and has no next squadron — D1541's reading 1, confirmed by his D1545 (31 Oct 26). */
+/* D4242. Only a Delete that ran stops approval from the posting date.
+   Ruled D4275: while a last admin’s Delete waits past its date, his leave can still be approved. */
 function postingOutWhy(personId: string, date: string): string | null {
+  if (!deletedMan(personId)) return null
   const w = getState().postOuts[personId] || getState().people.find(p => p.id === personId)
   if (!w || outcomeOf(w) !== 'delete') return null
   const from = postingOutFrom(personId)
   if (!from || date < from) return null
-  const on = dayMon(from)
-  return postedOutBy(personId) ? `He posted out on ${on}: refuse or delete it` : `He posts out on ${on}: refuse or delete it`
-}
-/** FROM WHICH DAY A DELETE POSTING REFUSES HIS LEAVE, FOR A MAN NOT YET DELETED ([LW-DELETE-POSTING-RESTORE], 1 Nov 26): the
- *  day the live door refuses from (`postingOutWhy` — his D1545: a posting out with the Delete outcome keeps refusing his
- *  leave from its date), so Undo and Redo never put back an approval Approve now refuses (D754). Null for every other
- *  posting, which refuses nothing (D1541), where none is set, and for a man deleted — once the Delete posting has run, his
- *  refusal is `refusedFrom`'s, decided once and kept (a delete is final). A posting can move, be taken back or change its
- *  outcome, so the restore check that reads this (state/person-delete.ts postingRestoreProblem) is asked fresh on every Undo
- *  and Redo. (Built first for every posting as [LW-POSTED-OUT-RESTORE], 057ca75ab, reverted when D1541 took that refusal
- *  away; its one kept case is the Delete posting's.) */
-export function postingRefusedFrom(personId: string): string | null {
-  if (deletedMan(personId)) return null
-  const w = getState().postOuts[personId] || getState().people.find(p => p.id === personId)
-  return w && outcomeOf(w) === 'delete' ? postingOutFrom(personId) : null
-}
-/** the men a posting out may refuse: every man on the war with a posting window, and every posting record kept */
-export function postingOutIds(): string[] {
-  const s = getState()
-  return [...new Set([...s.people.filter(p => !!p.to).map(p => p.id), ...Object.keys(s.postOuts)])]
-}
-/** the restore's refusal, in the live door's terms (`postingOutWhy` — "He posts out on 18 Jul: refuse or delete it") */
-export function postingRestoreWhy(personId: string, dir: 'undo' | 'redo'): string | null {
-  const from = postingRefusedFrom(personId)
-  if (!from) return null
-  const cs = rosterCallsign(personId) ?? getState().people.find(p => p.id === personId)?.callsign ?? personId
-  return `Can’t ${dir} that — ${cs} ${postedOutBy(personId) ? 'posted' : 'posts'} out on ${dayMon(from)}, so leave from that day can’t be approved`
+  return `He posted out on ${dayMon(from)}: refuse or delete it`
 }
 /* WHY `doorDecideApproved` WOULD SKIP ONE ITEM (the same one body, M4 8.3) */
 function decideApprovedWhy(it: { personId: string; date: string; iid: string }, prot: Set<string> = lockedDates()): string | null {
@@ -686,9 +687,10 @@ function decideApprovedWhy(it: { personId: string; date: string; iid: string }, 
   const contrib = absencesAt(it.personId, it.date).find(c => c.id === it.iid)
   if (!contrib || !warHolding(rawState().wars, it.date)) return 'No longer there'
   const list = recsAt(warHolding(rawState().wars, it.date)!.recs, it.personId, it.date)
-  /* design §24.1 (Codex AS4-002): un-approving never overwrites or sits beside a request already stored on that time —
-     pending, acknowledged OR a refused one kept as history — for every destination state */
-  const blocking = list.filter((r): r is RequestRec => r.kind === 'request' && overlaps(requestWin(r.code), contrib.win))
+  /* AS4-002 protects a pending request (including an acknowledged one).
+     Seat A replaces an overlapping refusal when it puts the request back (D4069). */
+  const blocking = list.filter((r): r is RequestRec =>
+    r.kind === 'request' && r.state !== 'refused' && overlaps(requestWin(r.code), contrib.win))
   if (blocking.length) return `${blocking[0]!.code} request on ${shortDate(it.date)} — decide or clear it before changing the ${contrib.code}`
   return null
 }
@@ -771,16 +773,17 @@ function doorApprove(items: Array<{ personId: string; date: string; recId: strin
          type and part of the day, EXTENDS that Input (design §1: "creates (or
          extends) an Input") — a day-by-day approval stays one record */
       const start = labelToISO(r.date, r.yr)!, end = r.endDate ? labelToISO(r.endDate, r.yr)! : start
-      /* …and only when the remark (without its date tail) matches, so an
-         extension never swallows the run's own carried remark (Fable #7) */
+      /* One leave has one remark and one set of papers. Check both neighbours
+         so a clean replacement cannot inherit a refused bid's file (D4097). */
       const body = (x: WarInput) => remarksTyped(x.remarks, x)
+      const documents = rowDocIds(r).sort().join('|')
       const same = (x: WarInput) => x !== r && idsOf(x).length === 1 && String(leadOf(x)) === String(leadOf(r)) && x.lw === r.lw && x.type === r.type &&
         !!x.allday === !!r.allday && (x.half ?? '') === (r.half ?? '') && body(x) === body(r) &&
         /* …and only leave of the SAME squadron's war (W2-F2): 149's approval never joins leave 142's war approved */
         (!r.lwU || (x.lwU ?? unstampedUnit(x)) === r.lwU) &&
-        /* a request that carries its own till choice (M3 7.2) joins only a leave that shows the same; one with none takes
-           its neighbour's, as before (D953) */
-        (typeof r.till !== 'boolean' || tillShown(x) === r.till)
+        /* A request without its own till choice still takes its neighbour's (D953). */
+        (typeof r.till !== 'boolean' || tillShown(x) === r.till) &&
+        rowDocIds(x).sort().join('|') === documents
       const before = warInputs().find(x => same(x) && addDays(inputDates(x).slice(-1)[0] ?? '', 1) === start)
       /* …and a day that would BRIDGE a leave whose till date is unticked and one whose is not joins the one before only:
          one record holds one tick, so a bridge would drop one of the two choices (owner D953 — the scenario designer's 8,
@@ -794,7 +797,7 @@ function doorApprove(items: Array<{ personId: string; date: string; recId: strin
       const merged = sliceInput({ ...keep, lwMoved: { ...(before?.lwMoved ?? {}), ...(r.lwMoved ?? {}), ...(after?.lwMoved ?? {}) } }, from, to, true)
       merged.remarks = remarksTyped(keep.remarks, keep)
       if (r.lwU) merged.lwU = r.lwU
-      /* …the papers of every piece it joins (M3 7.2): none is lost to a join */
+      /* The same papers on every piece, kept once in the surviving leave's order. */
       const papers = [...new Set([...rowDocIds(keep), ...rowDocIds(r), ...(before && after ? rowDocIds(after) : [])])]
       delete merged.docId; delete merged.docIds
       Object.assign(merged, docFields(papers))
@@ -807,7 +810,7 @@ function doorApprove(items: Array<{ personId: string; date: string; recId: strin
       if (before && after) warInputs().splice(warInputs().indexOf(after), 1)
     }
     ok = true
-  })
+  }, new Set(picks.map(p => `${p.warId}:${p.personId}:${p.date}:${p.rec.id}`)))
   if (!ok) return { done: 0, skipped: skipped + picks.length, why, whyOf }
   lwEditLists(picks.map(p => ({ personId: p.personId, date: p.date, drop: [p.rec.id], add: [] })))
   refreshAbsencesAndRepaint()
@@ -874,7 +877,9 @@ function doorFile(items: Array<{ personId: string; date: string }>, code: string
   })
   if (!doorWrite(() => { for (const r of rows) warInputs().push(r) })) return { done: 0, skipped: skipped + picks.length, why }
   refreshAbsencesAndRepaint()
-  askFiledOil(rows.map(r => String(r.iid)), picks[0]!.date, picks.reduce((m, p) => (p.date > m ? p.date : m), picks[0]!.date))
+  /* (its true first day and last: the picks are sorted by man first, so the first pick may be a later day than another man's — D782, D804) */
+  const days = picks.map(p => p.date).sort()
+  askFiledOil(rows.map(r => String(r.iid)), days[0]!, days[days.length - 1]!)
   return { done: picks.length, skipped, why }
 }
 
@@ -886,12 +891,17 @@ function doorFile(items: Array<{ personId: string; date: string }>, code: string
  *  Raised once the filing has gone through (a deferred effect), never for one refused. */
 function askFiledOil(iids: string[], from: string, to: string): void {
   const mine = new Set(iids)
+  // Keep the filing's squadron even if the page changes before the list opens (D2195).
+  const unit = WORLD_DOOR ? worldUnit() : pageUnit('own')
+  // D804, D2195. A course can cross a move. Only the list belongs to the filing squadron.
   const open = oilOpenOn(from, to).filter(o => mine.has(o.iid))
   if (!open.length) return
+  // (the squadron's fact, as every opener of the list reads it. Filing asks the same right as answering, so nothing of his is lost)
+  const listed = open.length > 1 ? oilOpenOn(from, to, unit).filter(o => mine.has(o.iid)) : []
   const raise = () => {
-    if (open.length > 1 && canEditSched()) {
-      const days = open.flatMap(o => o.days).sort()
-      setOilList({ from: days[0]!, to: days[days.length - 1]!, name: '', plain: true })
+    if (listed.length > 1 && canEditOwn()) {
+      const days = listed.flatMap(o => o.days).sort()
+      setOilList({ from: days[0]!, to: days[days.length - 1]!, name: '', plain: true, unit })
     } else {
       const row = warInputs().find(x => String(x.iid) === open[0]!.iid)
       if (!row) return
@@ -979,7 +989,7 @@ function carriedRemark(text: unknown): string {
 /** un-approve approved leave back into a request of `to` (design §5.2
  *  `lw.decideApproved`, §24): the Input shrinks / splits / goes on those dates,
  *  and a request carrying its remark and moved marks takes its place. Refused
- *  per date where a different request already sits on that time (§24.1). */
+ *  per date where a live request already sits on that time (§24.1). */
 function doorDecideApproved(items: Array<{ personId: string; date: string; iid: string }>, to: RequestState): { done: number; skipped: number; why: string[]; whyOf: Array<{ personId: string; why: string }> } {
   const why: string[] = []
   /* …and whose each reason is, so a window over several men names each (the fixes' round 3, R3-4) */
@@ -1053,6 +1063,8 @@ function doorRemoveApproved(items: Array<{ personId: string; date: string; iid: 
    was refused though the result fits; leaving them out of the landing check makes the preview the move's own picture. The
    commit passes none: by then the requests have already left and landed, so the door judges the day as it will be. */
 function doorMoveApproved(items: Array<{ personId: string; date: string; iid: string }>, delta: number, tracked: boolean, check: boolean, skip?: ReadonlySet<string>): { reason: 'occupied' | 'window' | 'nothing' | 'away'; at?: string } | null {
+  // D1142, D263 — only Move knows which days went when the same leave also stands beside them.
+  const carried: MovedDay[] = []
   const leaving = new Set(items.map(i => `${i.iid}|${i.date}`))
   const prot = new Set(protectedDates().map(d => labelToISO(d)).filter(Boolean) as string[])
   for (const it of items) {
@@ -1074,6 +1086,9 @@ function doorMoveApproved(items: Array<{ personId: string; date: string; iid: st
     const reqs = recContribs(landing)
     if ([...here, ...reqs].some(o => barsWrite({ ...contrib, id: 'moving' }, o))) return { reason: 'occupied', at: to }
     if (liveRequestsOn(landing, portionOf(contrib.win)).length) return { reason: 'occupied', at: to }
+    if (!check) carried.push({
+      personId: it.personId, type: String(row.type), code: notationOf(contrib.code, contrib.win), from: it.date, to,
+    })
   }
   if (check) return null
   /* group per Input: cut the moved dates, re-file them shifted */
@@ -1122,7 +1137,10 @@ function doorMoveApproved(items: Array<{ personId: string; date: string; iid: st
     for (const r of refile) warInputs().push(r)
     ok = true
   })
-  if (ok) refreshAbsencesAndRepaint()
+  if (ok) {
+    noteLeaveMoved(carried)
+    refreshAbsencesAndRepaint()
+  }
   return ok ? null : { reason: 'window' }
 }
 
@@ -1135,7 +1153,7 @@ function clashCodeShown(c: Contrib): string {
   /* …and a leave across noon by its typed hours — the pair clashes on them, never on the half it counts as (`heldCodeShown`) */
   return heldCodeShown(c)
 }
-function notationOf(code: string, win: readonly [number, number]): string {
+export function notationOf(code: string, win: readonly [number, number]): string {
   const p = portionOf(win)
   return p === 'am' ? `*${code}` : p === 'pm' ? `${code}*` : code
 }
@@ -1397,17 +1415,18 @@ export function isNonWorkingISO(date: string): boolean {
    input's own standing (all-day = FO, else its length under oilFullMin) —
    the CELL finally posted may still upgrade when published schedule work on
    the same day stretches its envelope (desiredOilCells). Walks label→ISO exactly as
-   inputDates does, same 400-day cap. */
+   inputDates does, to the same stop (absences.ts LONGEST_RUN). */
 export function oilAskPlan(row: { person?: unknown; date: string; endDate?: string; yr?: unknown; allday?: unknown; s?: unknown; e?: unknown }): { iso: string; amt: 0.5 | 1 }[] {
   const out: { iso: string; amt: 0.5 | 1 }[] = []
-  const amt = inputOilAmt(row.allday, row.s, row.e)
+  /* its own squadron's threshold, whichever squadron is picked (§15 D4 — engine/oil.ts inputOilAmt) */
+  const amt = inputOilAmt(row.allday, row.s, row.e, inputUnitOf(row))
   if (amt == null) return out
   const start = labelToISO(row.date, row.yr)
   if (!start) return out
   let end = row.endDate ? labelToISO(row.endDate, row.yr) ?? start : start
   if (end < start) end = start
   let n = 0
-  for (let d = start; d <= end && n < 400; d = addDays(d, 1), n++) {
+  for (let d = start; d <= end && n < LONGEST_RUN; d = addDays(d, 1), n++) {
     if (inputDayOff(row, d)) out.push({ iso: d, amt })
   }
   return out
@@ -1435,11 +1454,13 @@ function inputDayOff(row: object, iso: string): boolean {
    the days, or move the input, and the row stops matching with no clearing
    discipline — and it recomputes the moment Leave War marks a PH after the
    fact, which is the whole point. Dormant rows ask nothing: the scheduler
-   removed that commitment. Returns the first pending day per row so the
-   bell's tap can land the editor on the exact question (iid, never the row
-   object — undo re-mints rows). */
-export function oilPendingFor(personId: string | null | undefined): { iid: string; iso: string }[] {
-  const out: { iid: string; iso: string }[] = []
+   removed that commitment. Returns, one entry a row, EVERY pending day he may
+   answer (`days`; `iso` the first) so the bell's tap can land the editor on
+   the exact question (iid, never the row object — undo re-mints rows): with
+   the first day alone, a duty whose Friday a holiday's line already held hid
+   its Saturday too (chat 507's row 8; D762, D782). */
+export function oilPendingFor(personId: string | null | undefined): { iid: string; iso: string; days: string[] }[] {
+  const out: { iid: string; iso: string; days: string[] }[] = []
   /* a placeholder is nobody: there is no bell to light for ALL AVAIL itself ([INPUT-ALL-AVAIL]) */
   if (!personId || rosterBody(personId)?.special) return out
   /* a protected (quarantined) day is never asked (P2-QREV-06/Fable-6): the OIL
@@ -1463,13 +1484,16 @@ export function oilPendingFor(personId: string | null | undefined): { iid: strin
   const filedByHim = (row: WarInput) => (idsOf(row).length > 1 || isPlaceholderInput(row)) && row.by != null && String(row.by) === String(personId)
     && (session == null || String(session) === String(personId)) && mayEditInput(row)
   const ownOf = (row: WarInput) => idsOf(row).length === 1 && onlyNamed(row) === personId
+  const mayAnswer = mayAnswerOil()
   /* the RECORDS, not the per-person lines (engine/inputs.ts): this asks who ANSWERS for an input — its own man, or
      whoever filed it for ALL AVAIL, an input that has no line at all — and hands back the input's id for the editor */
   for (const row of warInputs()) {
     if ((!ownOf(row) && !filedByHim(row)) || !oilAsks(row.type) || oilSilent(row)) continue
     const answered = (row.oil ?? {}) as Record<string, number>
-    const hit = oilAskPlan(row).find(p => answered[p.iso] == null && !isoProt(p.iso))
-    if (hit && row.iid) out.push({ iid: row.iid, iso: hit.iso })
+    if (!row.iid) continue
+    const own = ownOf(row)
+    const days = oilAskPlan(row).map(p => p.iso).filter(iso => answered[iso] == null && !isoProt(iso) && (own || mayAnswer(row, iso)))
+    if (days.length) out.push({ iid: row.iid, iso: days[0]!, days })
   }
   return out
 }
@@ -1477,9 +1501,9 @@ export function oilPendingFor(personId: string | null | undefined): { iid: strin
 /* ---- [OIL-ASK-NOTIFY] THE ONE LIST, AND THE HOLIDAY'S NOTICE (owner D780, D781, D782, D783 — 12 Oct 26; the plan
    docs/superpowers/plans/2026-10-12-oil-ask-notify-plan.md §3.2, §3.3) ---------------------------------------------- */
 
-/** One input of the one list: its id, its days IN THE RUN that nobody has answered for, what its own hours earn on a
+/** One input of the one list: its id, its kind, the people its one answer is for, its days IN THE RUN that nobody has answered for, what its own hours earn on a
  *  day (the amount the single question offers — one standing for every day of an input), and its last day. */
-export interface OilOpen { iid: string; days: string[]; amt: 0.5 | 1; last: string }
+export interface OilOpen { iid: string; type: string; who: string[]; days: string[]; amt: 0.5 | 1; last: string }
 /** EVERY INPUT THAT NEEDS AN OIL ANSWER ON A RUN OF DATES (owner D782: "every input of that day that needs an answer").
  *  Read live, never stored: a duty-and-commitments input, on the programme, with a day in `from`..`to` that asks the
  *  question and has no answer — an explicit 0 IS an answer. One line an input, however many people are in it (D762:
@@ -1510,7 +1534,7 @@ export function oilOpenOn(from: string, to?: string | null, unit?: string | null
     if (!days.length) continue
     const start = labelToISO(row.date, row.yr) ?? days[0]!
     const end = row.endDate ? labelToISO(row.endDate, row.yr) ?? start : start
-    out.push({ iid: String(row.iid), days, amt: plan[0]!.amt, last: end < start ? start : end })
+    out.push({ iid: String(row.iid), type: String(row.type), who: idsOf(row).map(String), days, amt: plan[0]!.amt, last: end < start ? start : end })
   }
   return out
 }
@@ -1522,26 +1546,44 @@ let LEFT: { v: number; wf: number; n: number; sv: number; m: Map<string, number>
    squadron's (D2195), so its line counts that squadron's inputs, whoever reads it; it counted the reader's home, so a 149
    line on the bell of Hunter, 142's admin holding Plan of 149, read 0 and was hidden. Another squadron's days are read
    from its door, so what is kept is dropped with the stored worlds too — STORED_VER) */
-function holidayLeft(a: string, b: string, unit: string): number {
+/* (what the squadron's own list asks, whoever reads the line — D2195, D2294: a duty he may not answer himself still stands
+   on the list his line opens, so the one line that says it counts it; and by the line's DAYS, not its first and last date —
+   a day between them can be a newer line's, state/notices.ts noticeSpan) */
+function holidayLeft(days: readonly string[], unit: string): number {
+  if (!days.length) return 0
   const v = raptorVersion(), wf = warFactsVersion(), n = warInputs().length, sv = STORED_VER
   if (LEFT.v !== v || LEFT.wf !== wf || LEFT.n !== n || LEFT.sv !== sv) LEFT = { v, wf, n, sv, m: new Map() }
-  const key = `${a}|${b}|${unit}`
+  const key = `${days.join()}|${unit}`
   let c = LEFT.m.get(key)
-  if (c == null) { c = oilOpenOn(a, b, unit || null).length; LEFT.m.set(key, c) }
+  if (c == null) {
+    const on = new Set(days)
+    c = oilOpenOn(days[0]!, days[days.length - 1]!, unit || null).filter(o => o.days.some(d => on.has(d))).length
+    LEFT.m.set(key, c)
+  }
   return c
 }
-/* the days of a run of dates that are a holiday NOW — its first and last weekday that does not work (a weekend inside it
-   is part of it; a weekend alone is no holiday); null where none is left. The bell's line reads its dates, its count,
-   the day it covers and the list it opens through this (state/notices.ts noticeSpan). */
+/* the days of a run of dates that are a holiday NOW — those off between its first and last weekday that does not work (a
+   weekend inside it is part of it; a weekend alone is no holiday), less the ones a newer line of the reader's has (`taken`);
+   null where no weekday is left. The first and last are found over the WHOLE run and the taken days left out after: Friday
+   to Monday, its Monday since made another holiday, keeps its Saturday and Sunday, or their inputs would be on no line. The
+   bell's line reads its dates, its count, the days it covers and the list it opens through this (state/notices.ts
+   noticeSpan). Its name is its first weekday's: a plain Saturday it starts on has none. */
 /* (THE LINE'S OWN SQUADRON — the blind read's R4, the reshape plan §19b; D2195: `unit` is the squadron the line was written
    for, and its days and name are read from that squadron's own list — its stored war when another is loaded — never the
    loaded war's: Hunter's line of 149's holiday, read with 142's war loaded, had no day left and was hidden) */
-function holidaySpan(a: string, b: string, unit: string): { a: string; b: string; name: string } | null {
+function holidaySpan(a: string, b: string, unit: string, taken: ReadonlySet<string>): { a: string; b: string; days: string[]; name: string } | null {
   if (!validIso(a) || !validIso(b) || b < a) return null
   const u = unit || worldUnit()
-  let lo: string | null = null, hi: string | null = null
-  for (let d = a, n = 0; d <= b && n < 400; d = addDays(d, 1), n++) if (!isWeekend(d) && nonWorkingFor(u, d)) { if (!lo) lo = d; hi = d }
-  return lo && hi ? { a: lo, b: hi, name: holidayOwnNameOf(u, lo) } : null
+  const off: string[] = []
+  let lo = -1, hi = -1
+  for (let d = a, n = 0; d <= b && n < 400; d = addDays(d, 1), n++) {
+    if (!nonWorkingFor(u, d)) continue
+    if (!isWeekend(d)) { hi = off.length; if (lo < 0) lo = hi }
+    off.push(d)
+  }
+  const days = lo < 0 ? [] : off.slice(lo, hi + 1).filter(d => !taken.has(d))
+  const first = days.find(d => !isWeekend(d))
+  return first ? { a: days[0]!, b: days[days.length - 1]!, days, name: holidayOwnNameOf(u, first) } : null
 }
 /* (a squadron's holiday's own name on a date — holidayOwnName below, for any squadron's list) */
 export function holidayOwnNameOf(unit: string, iso: string): string { const n = unitDayFacts(unit, iso).name; return n && n !== holidayWord('ph') ? n : '' }
@@ -1554,10 +1596,13 @@ export function holidayOwnName(iso: string): string { const n = dayFacts(iso).na
    its bell lines go to that squadron's admins only, never the other squadron's (each admin's Admin → Users lists his own
    squadron, D2191); the posted man's squadron is the war's, since each squadron's Leave War holds only its own people */
 /* ONE AUDIENCE (the reshape plan §6.2 A5, step 6; D2202, D2198; PB1, PB2): a posting's lines go to the squadron's admins
-   of TODAY (accounts.ts adminsOf — at home there, or a plain admin holding Plan of it; a master through his home only),
+   of TODAY (accounts.ts adminLineAudience since §7 item 2 — at home there, a plain admin holding Plan of it, or a master admin),
    the same set the gate checks every posting line against (perms.ts postingPassViolation). The pass reads it after its
    outcomes, so an admin archived by his own posting is not told. */
-const postingAdmins = (unit: string): string[] => adminsOf(unit, effectiveToday())
+/* …AND EVERY MASTER ADMIN WHO CAN SIGN IN (batch 1's second half, plan §7 item 2 — R-O2): the one audience,
+   accounts.ts adminLineAudience, read at all five places that must agree; whether a master admin sees a squadron's lines
+   other than his home's is his bell's switch (D2198), never who is written to */
+const postingAdmins = (unit: string): string[] => adminLineAudience(unit, effectiveToday())
 const ownSchedulerIds = (): string[] => postingAdmins(worldUnit())
 /* …and a man the war tells of its bidding or of a decision is one at home in the war's own squadron today (job 2, 19 Nov
    26 — the Opus read's F1; D2194): a man posted out of it stays a row of its war while his posting window runs (state/
@@ -1582,6 +1627,9 @@ function tellHoliday(runs: HolidayRun[]): void {
      squadron's alone, and every run here has something of that squadron's to answer, so the first run's list opens on it,
      carried on the list (ui/pops.ts OILLIST) to what it lists and what its Save answers — never the reader's home, which
      for an admin holding Plan of it is another squadron (it read myUnit) */
+  /* (…whether or not its maker may answer what is on it — row 24, 22 Dec 26: "the admin declaring it is told at once", D781.
+     A duty naming a man of each squadron is a master admin's to answer, and a list opened only for what the maker could
+     answer left him told nothing) */
   const first = todo[0]!
   cmdDeferEffect(() => { setOilList({ from: first.from, to: first.to, name: first.name, fresh: true, unit: first.unit }); raptorNotify() })
 }
@@ -1613,9 +1661,10 @@ function holidayTodo(runs: readonly HolidayRun[]): (HolidayRun & { name: string;
      squadron's schedulers only"; D2202: while an admin holds Plan of another squadron his bell carries that squadron's
      admin lines — the Plan audit's PB3, which found Hunter, holding Plan of 149, never told of 149's holiday; it replaces
      step 4's "every squadron at the place, each for its own", D2184 R32). accounts.ts adminsOf — at home there, or a
-     plain admin holding Plan of it; a master admin through his home only (D2198) — the one audience the posting lines
+     plain admin holding Plan of it; every master admin since §7 item 2, his bell's switch deciding what he sees (D2198) — the one audience the posting lines
      use and the gate checks an admin's line against (perms.ts 7e, PC1). The one who made it is among them. */
-  const told = adminsOf(unit, effectiveToday())
+  /* (…every master admin who can sign in with them — the one audience, accounts.ts adminLineAudience, §7 item 2) */
+  const told = adminLineAudience(unit, effectiveToday())
   /* (and each line carries that squadron — notices.ts noticeHoliday's `u`, PB4) */
   return todo.map(h => ({ ...h, told, unit }))
 }
@@ -1703,11 +1752,27 @@ function tellBidding(tells: OpenTell[]): void {
    open" for dates long gone. So where he holds a line about the stretch, it is listed however old, dated just after
    the newest of them. */
 const ENDED_DAYS = 14
+/* the war's audience (warAudience) for a squadron not loaded: a man with a sign-in, not a special, archived or deleted
+   person (noticeWar's own leave-outs) */
+function storedAudienceHas(pid: string): boolean {
+  const p = (PEOPLE as Record<string, { special?: unknown; archived?: unknown; deleted?: unknown } | undefined>)[pid]
+  if (!p || p.special || p.archived || p.deleted) return false
+  return ACCOUNTS_LIST.some(a => a && a.pid != null && String(a.pid) === pid)
+}
+/* …READ FROM HIS OWN SQUADRON'S WAR, WHICHEVER IS LOADED (batch 1's second half, §16 D4′ — R3-O12, R3-F8): a master
+   admin's or Plan holder's pick loads the picked squadron's war, and the line read the loaded one — his own war's line
+   left his bell, and the unread count moved with the pick. The loaded war where it is his home's (its audience as
+   before); else his home's stored war (storedWorld — its stretches only), for a man with a sign-in on no special,
+   archived or deleted person. */
 function endedLines(pid: string): Notice[] {
-  if (!warAudience().includes(pid)) return []
+  const home = homeUnitOf(pid, effectiveToday())
+  const loaded = home === worldUnit()
+  if (loaded ? !warAudience().includes(pid) : !storedAudienceHas(pid)) return []
+  const periods: Period[] = loaded ? rawState().wars.map(w => w.period) : (home ? storedWorld(home).periods : [])
   const today = memberToday(), since = addDays(today, -ENDED_DAYS)
   const out: Notice[] = []
-  for (const w of rawState().wars) for (const o of w.period.open) {
+  for (const period of periods) for (const o of period.open) {
+    const w = { period }
     if (!(o.to < today)) continue
     let told = 0
     for (const n of NOTICES) {
@@ -1717,7 +1782,7 @@ function endedLines(pid: string): Notice[] {
     if (!told && o.to < since) continue
     const end = addDays(o.to, 1)
     const at = Math.max(new Date(+end.slice(0, 4), +end.slice(5, 7) - 1, +end.slice(8, 10)).getTime(), told + 1)
-    out.push({ id: `lwend:${w.period.id}:${o.from}:${o.to}`, to: pid, by: null, at, iid: '', name: 'Leave War', day: o.from, what: [{ k: 'lwopen', a: o.from, b: o.to, open: false, end: true }] })
+    out.push({ id: `lwend:${w.period.id}:${o.from}:${o.to}`, to: pid, by: null, at, iid: '', name: 'Leave War', day: o.from, what: [{ k: 'lwopen', a: o.from, b: o.to, open: false, end: true }], ...(home ? { u: home } : {}) })
   }
   return out
 }
@@ -1737,11 +1802,12 @@ function postedLines(pid: string): Notice[] {
   for (const u of WORLD_DOOR ? unitList().map(x => x.id) : [here]) {
     // eslint-disable-next-line react-doctor/js-set-map-lookups -- each pass reads a different squadron's admin list, built fresh and looked in once: a Set would cost more than the one lookup
     if (!postingAdmins(u).includes(pid)) continue
-    out.push(...postedLinesOf(pid, u === here ? getState().postOuts : storedPostings(u)))
+    out.push(...postedLinesOf(pid, u === here ? getState().postOuts : storedPostings(u), u))
   }
   return out
 }
-function postedLinesOf(pid: string, posts: Readonly<Record<string, Person>>): Notice[] {
+/* (`u` — the postings' squadron, stamped on each line — §7 item 1) */
+function postedLinesOf(pid: string, posts: Readonly<Record<string, Person>>, u: string): Notice[] {
   /* (an admin is never told of his own posting — as the pass's lines, above) */
   const today = effectiveToday(), since = addDays(today, -ENDED_DAYS)
   const out: Notice[] = []
@@ -1759,7 +1825,7 @@ function postedLinesOf(pid: string, posts: Readonly<Record<string, Person>>): No
        he holds for this man and date, so it comes back unread (the scenario designer's 12, 5 Nov 26). An admin never told
        (he had not read it, or pressed the Undo himself) keeps the plain id — unread, or his own act */
     const backs = NOTICES.filter(n => { const q = (n.what || [])[0]; return n.to === pid && n.day === poDate && q?.k === 'poback' && q.who === id }).length
-    out.push({ id: `po:${id}:${poDate}${backs ? `:${backs}` : ''}`, to: pid, by: null, at, iid: '', name: String(body.cs), day: poDate, what: [{ k: 'po', who: id, o: 'none' }] })
+    out.push({ id: `po:${id}:${poDate}${backs ? `:${backs}` : ''}`, to: pid, by: null, at, iid: '', name: String(body.cs), day: poDate, what: [{ k: 'po', who: id, o: 'none' }], u })
   }
   return out
 }
@@ -1768,19 +1834,49 @@ function postedLinesOf(pid: string, posts: Readonly<Record<string, Person>>): No
  *  ringed (ui/cellring.ts — the just-added mark). The page's first-visit landing takes the ask instead of its own
  *  (LeaveWarPage.tsx). A man with no row on the grid (a SANS man while SANS is off the war — B12) is shown his person
  *  window instead. Approvals is left (the bell is another way out of it). */
-export function openWarAt(iso: string, personId?: string | null): void {
-  const war = warHolding(rawState().wars, iso)
-  if (war && war.period.id !== rawState().currentId) selectWar(war.period.id)
-  setApprMode('off')
-  /* …and the Balances page, which stands in the grid card's place as Approvals' page does (M5a — the Balances builder's 3) */
-  setBalancesUp(false)
-  const pid = personId ? String(personId) : ''
-  const onGrid = !!pid && getState().people.some(p => p.id === pid)
-  if (pid && !onGrid) askLw({ kind: 'person', id: pid })
-  /* …and the grid in front: the OIL tab may be up over it (the scenario designer's 12 — the ringed day stood behind it) */
-  else askLw({ kind: 'grid' })
-  if (CURPAGE === 'leavewar') { if (onGrid) ringCell(pid, iso); else focusDay(iso) }
-  else { askRing({ personId: onGrid ? pid : '', date: iso }); setPage('leavewar') }
+/* `pass` — the page door's opts, as its caller hands them (G1-3b — the G1-3 brief's Fable check F7: a press not drawn yet
+   passes its `asks: 'undrawn'` at its own call, never baked in here) */
+export function openWarAt(iso: string, personId?: string | null, first?: () => void, pass: PageOpts = {}): void {
+  /* (asks first, step K6 — the plan §4.5: refused by the page door, none of it is done) */
+  if (ownPageRefused('leavewar')) return
+  /* …AND SETS IT ALL ONCE THE PAGE IS THERE (step KR-4 — the Fable check of its brief, F2): since his D2825 the page door
+     can stop AFTER its ask passed (the landing's closing could not close the war's sheets, or a save it started failed),
+     so the war, Approvals and Balances put away and the ring asked for are the door's `then`, never set behind a stop. It
+     also selects the war AFTER the landing has entered his own squadron, so it is picked from that squadron's wars.
+     `first` — what the caller marks with it (the bell's line read, its list closed). `there` — the page he pressed from:
+     the ring lands at once where the war was already up, else the page's first-visit landing takes it (LeaveWarPage.tsx). */
+  const there = CURPAGE === 'leavewar'
+  const go = () => {
+    const war = warHolding(rawState().wars, iso)
+    if (war && war.period.id !== rawState().currentId) selectWar(war.period.id)
+    setApprMode('off')
+    /* …and the Balances page, which stands in the grid card's place as Approvals' page does (M5a — the Balances builder's 3) */
+    setBalancesUp(false)
+    const pid = personId ? String(personId) : ''
+    const onGrid = !!pid && getState().people.some(p => p.id === pid)
+    if (pid && !onGrid) askLw({ kind: 'person', id: pid })
+    /* …and the grid in front: the OIL tab may be up over it (the scenario designer's 12 — the ringed day stood behind it) */
+    else askLw({ kind: 'grid' })
+    if (there) { if (onGrid) ringCell(pid, iso); else focusDay(iso) }
+    else askRing({ personId: onGrid ? pid : '', date: iso })
+    first?.()
+  }
+  /* …AND A LINE ABOUT THE OTHER WAR ASKS FIRST (G1-fix2 item 7 — the second reads' Opus F2; his D3349: a bell line asks):
+     "Selected days" or the Required panel is a Leave War window kept across a page change (D3442 reading 8), so the page
+     door asks nothing for it, and `go` then put the other war on screen, the panel gone with its boxes. Asked here, before
+     the page door, with the line's own answers carried (`pass`): Keep editing — nothing, the line left unread (as D3442
+     reading 2 does for the bell); Discard — the war's windows closed, then the page door, his answer carried with it */
+  const enter = (pass: PageOpts) => {
+    setPage('leavewar', pass, () => { go(); raptorNotify() })
+    raptorNotify()
+  }
+  const to = warHolding(rawState().wars, iso)
+  /* (`!there` — tapped from another page, the forms that page change loses are named on the same card: one press, one
+     question — G1-fix3 item 3, the third reads' Fable F1 and Opus F2) */
+  /* (the press's own "still stands" — a bell line's, in its opts — is this question's too: judged after its card BEFORE the
+     Leave War windows close, its `gone` run instead; the page door judges the same `still` after its own card — G1-fix7,
+     Astra's read of fix round 6, finding 1 step 4) */
+  askWarSwitch({ differs: !!to && to.period.id !== rawState().currentId, pass, alsoPage: !there, still: pass.still, refused: pass.gone }, enter)
   raptorNotify()
 }
 
@@ -2038,6 +2134,149 @@ export function warNoticesReversed(changes: ReadonlyArray<{ collection: string; 
   })
   return wrote
 }
+/* …AND HIS OWN ACCOUNT'S LINES (batch 1's second half §16 D7′): the opposite line to a man who had read the line the Undo
+   took away, a fresh one where a Redo follows an opposite line he read — written inside the restore, as the war's are
+   (its envelope; the gate proves each over the restore's own rows, state/perms.ts acctLineViolation), by whoever pressed
+   it; no separate step, so nothing new enters the Undo list (state/acctlines.ts acctFollowUps) */
+/* …and the squadrons' admins' lines the same way (U2L — the orchestrator's decision 2: a read `sqplan` line an Undo takes
+   back is answered, never simply erased; acctlines.ts planFollowUps), in the same writing, by the same presser */
+/* …each only for a line this very restore took away or put back (U2L fix round 2 — `moved`, from the timeline's
+   `linesStood` hook by undo-wire's `reversed`; acctlines.ts linesMoved) */
+export function acctNoticesReversed(changes: ReadonlyArray<{ collection: string; id: string; op: string; before?: unknown; after?: unknown }>, dir: 'undo' | 'redo', moved?: LinesMoved): number {
+  const made = acctFollowUps(changes, dir, hasRead, moved)
+  const sq = planFollowUps(changes, dir, hasRead, moved)
+  if (!made.length && !sq.length) return 0
+  const by = me(), at = Date.now(), day = todayIso()
+  const who = by != null ? String(by) : null
+  let wrote = 0
+  commitInputs('lw.notice', () => {
+    for (const f of made) if (noticeAccount(f.to, who, f.part, day, at, undefined, f.ref)) wrote++
+    for (const f of sq) wrote += noticePlanLine([f.to], who, f.part, f.u, day, at, undefined, f.ref)
+  })
+  return wrote
+}
+
+// D2328, D327. Read a man's posting once for the day. Only the crowd asks whether he is also named.
+export function withUsOn(unit: string, iso: string) {
+  /* the Leave War body, for the posting window (bug pass, 28 Aug 26): a
+     person posted out WITHOUT the archive switch — or not yet posted in —
+     still holds a Raptor body, and expanding them under an ALL puck would
+     mint a credit the matrix hides behind its not-yet-arrived blank. The
+     same inSquadron read the manning counts make. */
+  const lwById = !WORLD_DOOR || unit === worldUnit() ? new Map(getState().people.map(p => [p.id, p])) : null
+  const postings = postingsOf(unit)
+  return (id: string) => {
+    const p = rosterBody(id)
+    if (!p) return { ours: false, sans: false }
+    /* a DELETED man is read by DATE ([POST-OUT-OUTCOMES], D297 — Fable F1): on a day before his cutoff he is
+       available exactly as he was, so the crowd a day he flew froze at publication compares equal and that day never
+       reads pending for the delete; on or after it he is out. An ARCHIVED man is read by his STINTS (D327, 28 Sep 26 —
+       "shouldnt all avail crowd remain the same as per how that was published?"): in the crowd on a day he was here,
+       out from his archive on — the `inSquadron` read just below. With NO war row he is read by his archive's DATE
+       (Fable's round-4b read F1, 22 Nov 26): the archive closes a stint only for a man the war shows or one with a past
+       on it, so a hand-ticked SANS man with "+ SANS" off and nothing filed has no row — and was dropped from EVERY day,
+       a published day he was named on reading pending, the display switch at the archive deciding who is owed OIL
+       (D327, D25). Before his archive he falls through as any man with no row; no archive date kept → out everywhere.
+       …AND A DELETE AFTER THAT ARCHIVE KEEPS ITS DATE (Astra's re-read of chat 147, R2): the delete read only its own
+       cutoff, so a no-row man archived on Friday and deleted on Monday, never restored, came back into Saturday's crowd —
+       the delete read as his return (D323: archived is "posted out from today"; D327: the gap stays a gap). A deleted man
+       with no war row is out from his archive's date as well (the delete keeps `archivedOn`; a Restore clears it, so one
+       still there is the archive the delete found him in); a deleted man never archived first has no such date and is
+       read by his cutoff alone, as before. */
+    // D327. Away from the loaded war, setPeople would keep an archived row only with a closing date.
+    const noRowArchive = p.archived && !(lwById ? lwById.has(id) : postings[id]?.to)
+    if (p.deleted ? (iso >= String(p.deletedFrom || '') || (noRowArchive && !!p.archivedOn && iso >= String(p.archivedOn)))
+      : (noRowArchive && (!p.archivedOn || iso >= String(p.archivedOn)))) return { ours: false, sans: false }
+    /* …AND A MAN A POSTING MADE SANS IS SANS FROM ITS DATE, NOT BEFORE (D283: "on the posting-out date he becomes SANS";
+       D327, D297, D44, D45 — the crowd of a day already published stays as it went out; Fable's OIL read F1, 22 Nov 26).
+       This read today's tick on every date, so the published holiday a regular attended behind ALL AVAIL read pending the
+       moment his SANS posting ran, lost its sign-offs, and its next amendment — a remark — published without him and took
+       the day's OIL from him (D142). Read by date, as the deleted and the archived man just above: on a day before the
+       posting's date he is the regular he was.
+       AND SO IS A TICK MADE BY HAND (owner D2313, 22 Nov 26 — "a SANS tick made by hand counts from the day it is made, so
+       earlier published days keep their crowd"): every SANS tick keeps its dates on the person (engine/people.ts sansOn),
+       put on or taken off, by a posting or by hand, and this asks by the day being measured. */
+    const posting = postings[id]
+    /* …AND A SANS POSTING SET AHEAD IS READ BY THE DAY, WHENEVER THAT DAY IS LOOKED AT (owner D2329, 22 Nov 26 — "on 15 jul
+       hex is put to post out on 17 jul. on 18 jul … if hes planned like briefing, hes going to be counted in the all
+       avail. assuming that the timing is deconflicted"; "whenever that day is looked at" the agent's reading, told to him).
+       His SANS tick starts only when the posting RUNS on its date, so a day past the date, looked at before then, read him
+       as an ordinary man posted out: out though named, and a Saturday published on Wednesday with him named then read
+       pending, and lost him its OIL, the moment Friday came. So a day on or after a SANS posting's date that has not run
+       yet is a SANS day here already: in only if named on our programme that day, and his posting closes no window
+       (as one that has run closes none — windowFor). A day before the date is the ordinary man's, as before. */
+    const sansAhead = !!posting && outcomeOf(posting) === 'sans' && posting.to !== null
+      && posting.poDone !== addDays(posting.to, 1) && iso > posting.to
+    const sansDay = sansOnP(p, iso) || sansAhead
+    /* WHETHER HE IS STILL OURS THAT DAY IS READ FROM HIS SAVED POSTING, NEVER FROM THE ROW "+ SANS" SHAPES
+       ([FABLE-READ-FAULTS] (i), Astra's code read #1, 22 Nov 26). The war's display row carries the posting window as the
+       "+ SANS" switch lays it (store.ts windowFor, D283): off — the window stands, his old place, "posted out"; on — a SANS
+       posting that has run lays none. This asked that row, so with the switch off a man posted out as SANS and named on
+       our programme passed the SANS check above and was then dropped here as departed: the crowd a published day froze
+       lacked him and so did its OIL (a nine-hour Saturday credited him his briefing's half day), and turning the switch on
+       afterwards made that published day read pending. A SANS posting is not a departure — he still flies with us (D283,
+       D27) — and a display switch never changes who is owed OIL (D25). So his saved posting is laid here the one way,
+       as the war lays it with SANS shown: a SANS posting that has run closes no window. Every other posting is a
+       departure from its date as before, and the post-in date, his earlier stints, his squadron stints and the archive,
+       delete and clash checks are all read as they were. */
+    /* …AND IT IS READ WHETHER OR NOT THE WAR SHOWS HIM A ROW (owner D2328, 22 Nov 26 — "they should only reflect their
+       actual status on the day itself", said of a posting in as of a posting out). With "+ SANS" off an ordinary SANS
+       man has no row on the war, and with no row nothing was asked of him: a man ticked SANS counted on days before his
+       POST-IN date — and, on a day before his tick, he counted with the switch off and not with it on. His saved posting
+       holds the post-in date either way. */
+    const lw0 = lwById?.get(id)
+    const laid = posting ? { ...(lw0 || posting), ...windowFor(posting, true) } : lw0
+    const lw = laid && sansAhead ? { ...laid, to: null } : laid
+    /* AND ON A DAY HE IS SANS AND NAMED ON OUR PROGRAMME HE IS OURS, WHATEVER HIS POSTING WINDOW ON THE WAR SAYS (the fresh
+       Opus reader's F1 and F2 of this fix, 22 Nov 26; his [ALL-AVAIL-REDEF] at this function's head: "only SANS that are
+       planned on the programmed on that day with us should be included"). With "+ SANS" off — how the squadron works
+       (D1215) — an ordinary SANS man has no war row and so no window was ever asked of him; with it on he had one, and a
+       post-in date still to come dropped him: the switch changed the crowd again (F2). And an archive rewrites a SANS
+       posting that had run as an Overseas one (store.ts stintClosed), closing his window from the posting's date — so
+       archiving him took him out of the crowd of every day between the posting and the archive, and a published one of
+       those read pending and lost him his OIL (F1; D327: in the crowd on every day before his archive). So for a SANS
+       man named that day two parts of the window WERE not asked — a post-in date still to come, and the END an archive
+       wrote (the post-in date is asked again since his D2328, the same day — below; only the archive's END is still set
+       aside): his archive ends it BY ITS DATE instead (an archive with no date kept falls back to the window). His squadron
+       stints still are asked, his delete is read by date above — AND SO IS A REAL DEPARTURE: a posting with no
+       chip, or an Overseas Sqn or Delete posting still to come, closes it from its date for a SANS man as for anyone (the
+       narrow read of this fix, 22 Nov 26: with the whole window set aside he counted past such a date until the posting
+       ran, and a day published meanwhile then read pending). A SANS posting that has run is no end at all (`lw.to` is
+       null — above). Everyone else — a man not SANS that day, a SANS posting still to come — is read by the posting
+       window as before. */
+    /* AND HIS POST-IN DATE IS ASKED OF HIM AS OF ANYONE (owner D2328, 22 Nov 26, to this case shown to him — a new man
+       ticked SANS and named the day before his post-in date: "the sans should left out until he becomes a SANS"). So of
+       the two parts set aside above only ONE still is: the END an archive wrote, replaced by the archive's own date. The
+       start of his window — and his earlier stints — are read as for everyone, by the one rule, `inSquadron`. */
+    const sansWithUs = sansDay && !(p.archived && !p.archivedOn)
+    /* …AND THE SAME WRITTEN END, ONCE HE IS RESTORED, SITS ON AN EARLIER STINT (the fresh Opus reader's R1 of the D2328
+       change, 22 Nov 26 — proved by d2328-read.test.ts R1a, R1b). Posted out as SANS, archived, then restored with a
+       post-in date: his record is a closed stint ending the day before the SANS posting, then the new one. The days he
+       flew with us as SANS — from the posting to the archive — fall in the gap between the two, and asking the stints
+       alone took him out of them: a published one read pending on its OIL (D283, D27, D327; D44, D45). His SANS days by
+       date tell the two gaps apart: the archive ENDED the posting's SANS stretch (sansStop), and that stretch began the
+       day after the stint's written end. On a day inside such a stretch he was ours. A real gap has no SANS day in it,
+       and a tick an admin made on the Quals page is never ended by an archive, so neither is read this way. */
+    /* …AND WHILE HE IS STILL ARCHIVED THE SAME STRETCH FOLLOWS HIS CURRENT STINT'S WRITTEN END, AND ONLY A POSTING'S STRETCH
+       COUNTS (Astra's read of the D2328 change, 22 Nov 26, findings 1 and 3 — d2328-astra.test.ts). The archive's END used
+       to be replaced by the archive's own date for any SANS man named that day; that also filled a real gap — a man posted
+       Overseas, restored to return later, ticked SANS by hand and archived again before his return counted on the days he
+       was away (D320, D323). And a stretch a hand tick made, begun the day his Overseas posting ran and later taken off,
+       has the same shape as a posting's. So the one rule now: a day between a SANS POSTING's date and the archive that
+       closed his stint, as that archive kept it, is a day he flew with us — whether he is still archived or restored. */
+    /* …AND SINCE ROUND 4B'S READS (22 Nov 26 — d2328-r4b.test.ts) THOSE DAYS ARE KEPT ON HIM BY THE ARCHIVE ITSELF, from
+       his saved posting (`sanPo`, archivePerson), never worked out from his SANS tick's stretches: a tick he held by hand
+       when the posting ran, or unticked and put back, or ticked again after a restore, left no posting's stretch, and he
+       lost those days again. */
+    const flewAsSans = (): boolean => {
+      if (!sansWithUs) return false
+      const po: unknown[] = Array.isArray(p.sanPo) ? p.sanPo : []
+      return po.some(s => Array.isArray(s) && iso >= String(s[0] || '') && iso < String(s[1] || ''))
+    }
+    const ours = !lw || inSquadron(lw, iso) || flewAsSans()
+    return { ours, sans: sansDay }
+  }
+}
 
 /* WHO AN ALL / ALL AVAIL PUCK STANDS FOR ([ALL-AVAIL-REDEF], owner 21 Sep 26 —
    "ALL Avail and ALL pucks should not consist of ground crew by default. only
@@ -2082,13 +2321,7 @@ export function warNoticesReversed(changes: ReadonlyArray<{ collection: string; 
 export function availableFor(iso: string, win: [number, number], day?: Day): string[] {
   const out: string[] = []
   const isoOrd = +iso.replace(/-/g, '')
-  /* the Leave War body, for the posting window (bug pass, 28 Aug 26): a
-     person posted out WITHOUT the archive switch — or not yet posted in —
-     still holds a Raptor body, and expanding them under an ALL puck would
-     mint a credit the matrix hides behind its not-yet-arrived blank. The
-     same inSquadron read the manning counts make. */
-  const lwById = new Map(getState().people.map(p => [p.id, p]))
-  const postings = getState().postOuts
+  const present = withUsOn(UNIT, iso)
   /* computed ONCE for the whole walk, not per person: dayEngaged is a full pass
      over the day, and this loop runs sixty times per sentinel window. */
   const engaged = day ? dayEngaged(day) : null
@@ -2128,116 +2361,8 @@ export function availableFor(iso: string, win: [number, number], day?: Day): str
   for (const id of rosterOf(UNIT, iso)) {
     const p = rosterBody(id)
     if (!p || p.special || p.pers) continue
-    /* a DELETED man is read by DATE ([POST-OUT-OUTCOMES], D297 — Fable F1): on a day before his cutoff he is
-       available exactly as he was, so the crowd a day he flew froze at publication compares equal and that day never
-       reads pending for the delete; on or after it he is out. An ARCHIVED man is read by his STINTS (D327, 28 Sep 26 —
-       "shouldnt all avail crowd remain the same as per how that was published?"): in the crowd on a day he was here,
-       out from his archive on — the `inSquadron` read just below. With NO war row he is read by his archive's DATE
-       (Fable's round-4b read F1, 22 Nov 26): the archive closes a stint only for a man the war shows or one with a past
-       on it, so a hand-ticked SANS man with "+ SANS" off and nothing filed has no row — and was dropped from EVERY day,
-       a published day he was named on reading pending, the display switch at the archive deciding who is owed OIL
-       (D327, D25). Before his archive he falls through as any man with no row; no archive date kept → out everywhere.
-       …AND A DELETE AFTER THAT ARCHIVE KEEPS ITS DATE (Astra's re-read of chat 147, R2): the delete read only its own
-       cutoff, so a no-row man archived on Friday and deleted on Monday, never restored, came back into Saturday's crowd —
-       the delete read as his return (D323: archived is "posted out from today"; D327: the gap stays a gap). A deleted man
-       with no war row is out from his archive's date as well (the delete keeps `archivedOn`; a Restore clears it, so one
-       still there is the archive the delete found him in); a deleted man never archived first has no such date and is
-       read by his cutoff alone, as before. */
-    const noRowArchive = p.archived && !lwById.get(id)
-    if (p.deleted ? (iso >= String(p.deletedFrom || '') || (noRowArchive && !!p.archivedOn && iso >= String(p.archivedOn)))
-      : (noRowArchive && (!p.archivedOn || iso >= String(p.archivedOn)))) continue
-    /* SANS are another squadron's men until they are on our programme for the
-       day. With no day blob to read (a caller that cannot supply one) they stay
-       out, which is the pre-[ALL-AVAIL-REDEF] answer — fail closed. */
-    /* …AND A MAN A POSTING MADE SANS IS SANS FROM ITS DATE, NOT BEFORE (D283: "on the posting-out date he becomes SANS";
-       D327, D297, D44, D45 — the crowd of a day already published stays as it went out; Fable's OIL read F1, 22 Nov 26).
-       This read today's tick on every date, so the published holiday a regular attended behind ALL AVAIL read pending the
-       moment his SANS posting ran, lost its sign-offs, and its next amendment — a remark — published without him and took
-       the day's OIL from him (D142). Read by date, as the deleted and the archived man just above: on a day before the
-       posting's date he is the regular he was.
-       AND SO IS A TICK MADE BY HAND (owner D2313, 22 Nov 26 — "a SANS tick made by hand counts from the day it is made, so
-       earlier published days keep their crowd"): every SANS tick keeps its dates on the person (engine/people.ts sansOn),
-       put on or taken off, by a posting or by hand, and this asks by the day being measured. */
-    const posting = postings[id]
-    /* …AND A SANS POSTING SET AHEAD IS READ BY THE DAY, WHENEVER THAT DAY IS LOOKED AT (owner D2329, 22 Nov 26 — "on 15 jul
-       hex is put to post out on 17 jul. on 18 jul … if hes planned like briefing, hes going to be counted in the all
-       avail. assuming that the timing is deconflicted"; "whenever that day is looked at" the agent's reading, told to him).
-       His SANS tick starts only when the posting RUNS on its date, so a day past the date, looked at before then, read him
-       as an ordinary man posted out: out though named, and a Saturday published on Wednesday with him named then read
-       pending, and lost him its OIL, the moment Friday came. So a day on or after a SANS posting's date that has not run
-       yet is a SANS day here already: in only if named on our programme that day, and his posting closes no window
-       (as one that has run closes none — windowFor). A day before the date is the ordinary man's, as before. */
-    const sansAhead = !!posting && outcomeOf(posting) === 'sans' && posting.to !== null
-      && posting.poDone !== addDays(posting.to, 1) && iso > posting.to
-    const sansDay = sansOnP(p, iso) || sansAhead
-    if (sansDay && !(engaged && engaged.has(id))) continue
-    /* WHETHER HE IS STILL OURS THAT DAY IS READ FROM HIS SAVED POSTING, NEVER FROM THE ROW "+ SANS" SHAPES
-       ([FABLE-READ-FAULTS] (i), Astra's code read #1, 22 Nov 26). The war's display row carries the posting window as the
-       "+ SANS" switch lays it (store.ts windowFor, D283): off — the window stands, his old place, "posted out"; on — a SANS
-       posting that has run lays none. This asked that row, so with the switch off a man posted out as SANS and named on
-       our programme passed the SANS check above and was then dropped here as departed: the crowd a published day froze
-       lacked him and so did its OIL (a nine-hour Saturday credited him his briefing's half day), and turning the switch on
-       afterwards made that published day read pending. A SANS posting is not a departure — he still flies with us (D283,
-       D27) — and a display switch never changes who is owed OIL (D25). So his saved posting is laid here the one way,
-       as the war lays it with SANS shown: a SANS posting that has run closes no window. Every other posting is a
-       departure from its date as before, and the post-in date, his earlier stints, his squadron stints and the archive,
-       delete and clash checks are all read as they were. */
-    /* …AND IT IS READ WHETHER OR NOT THE WAR SHOWS HIM A ROW (owner D2328, 22 Nov 26 — "they should only reflect their
-       actual status on the day itself", said of a posting in as of a posting out). With "+ SANS" off an ordinary SANS
-       man has no row on the war, and with no row nothing was asked of him: a man ticked SANS counted on days before his
-       POST-IN date — and, on a day before his tick, he counted with the switch off and not with it on. His saved posting
-       holds the post-in date either way. */
-    const lw0 = lwById.get(id)
-    const laid = posting ? { ...(lw0 || posting), ...windowFor(posting, true) } : lw0
-    const lw = laid && sansAhead ? { ...laid, to: null } : laid
-    /* AND ON A DAY HE IS SANS AND NAMED ON OUR PROGRAMME HE IS OURS, WHATEVER HIS POSTING WINDOW ON THE WAR SAYS (the fresh
-       Opus reader's F1 and F2 of this fix, 22 Nov 26; his [ALL-AVAIL-REDEF] at this function's head: "only SANS that are
-       planned on the programmed on that day with us should be included"). With "+ SANS" off — how the squadron works
-       (D1215) — an ordinary SANS man has no war row and so no window was ever asked of him; with it on he had one, and a
-       post-in date still to come dropped him: the switch changed the crowd again (F2). And an archive rewrites a SANS
-       posting that had run as an Overseas one (store.ts stintClosed), closing his window from the posting's date — so
-       archiving him took him out of the crowd of every day between the posting and the archive, and a published one of
-       those read pending and lost him his OIL (F1; D327: in the crowd on every day before his archive). So for a SANS
-       man named that day two parts of the window WERE not asked — a post-in date still to come, and the END an archive
-       wrote (the post-in date is asked again since his D2328, the same day — below; only the archive's END is still set
-       aside): his archive ends it BY ITS DATE instead (an archive with no date kept falls back to the window). His squadron
-       stints still are asked, his delete is read by date above — AND SO IS A REAL DEPARTURE: a posting with no
-       chip, or an Overseas Sqn or Delete posting still to come, closes it from its date for a SANS man as for anyone (the
-       narrow read of this fix, 22 Nov 26: with the whole window set aside he counted past such a date until the posting
-       ran, and a day published meanwhile then read pending). A SANS posting that has run is no end at all (`lw.to` is
-       null — above). Everyone else — a man not SANS that day, a SANS posting still to come — is read by the posting
-       window as before. */
-    /* AND HIS POST-IN DATE IS ASKED OF HIM AS OF ANYONE (owner D2328, 22 Nov 26, to this case shown to him — a new man
-       ticked SANS and named the day before his post-in date: "the sans should left out until he becomes a SANS"). So of
-       the two parts set aside above only ONE still is: the END an archive wrote, replaced by the archive's own date. The
-       start of his window — and his earlier stints — are read as for everyone, by the one rule, `inSquadron`. */
-    const sansWithUs = sansDay && !!engaged && engaged.has(id) && !(p.archived && !p.archivedOn)
-    /* …AND THE SAME WRITTEN END, ONCE HE IS RESTORED, SITS ON AN EARLIER STINT (the fresh Opus reader's R1 of the D2328
-       change, 22 Nov 26 — proved by d2328-read.test.ts R1a, R1b). Posted out as SANS, archived, then restored with a
-       post-in date: his record is a closed stint ending the day before the SANS posting, then the new one. The days he
-       flew with us as SANS — from the posting to the archive — fall in the gap between the two, and asking the stints
-       alone took him out of them: a published one read pending on its OIL (D283, D27, D327; D44, D45). His SANS days by
-       date tell the two gaps apart: the archive ENDED the posting's SANS stretch (sansStop), and that stretch began the
-       day after the stint's written end. On a day inside such a stretch he was ours. A real gap has no SANS day in it,
-       and a tick an admin made on the Quals page is never ended by an archive, so neither is read this way. */
-    /* …AND WHILE HE IS STILL ARCHIVED THE SAME STRETCH FOLLOWS HIS CURRENT STINT'S WRITTEN END, AND ONLY A POSTING'S STRETCH
-       COUNTS (Astra's read of the D2328 change, 22 Nov 26, findings 1 and 3 — d2328-astra.test.ts). The archive's END used
-       to be replaced by the archive's own date for any SANS man named that day; that also filled a real gap — a man posted
-       Overseas, restored to return later, ticked SANS by hand and archived again before his return counted on the days he
-       was away (D320, D323). And a stretch a hand tick made, begun the day his Overseas posting ran and later taken off,
-       has the same shape as a posting's. So the one rule now: a day between a SANS POSTING's date and the archive that
-       closed his stint, as that archive kept it, is a day he flew with us — whether he is still archived or restored. */
-    /* …AND SINCE ROUND 4B'S READS (22 Nov 26 — d2328-r4b.test.ts) THOSE DAYS ARE KEPT ON HIM BY THE ARCHIVE ITSELF, from
-       his saved posting (`sanPo`, archivePerson), never worked out from his SANS tick's stretches: a tick he held by hand
-       when the posting ran, or unticked and put back, or ticked again after a restore, left no posting's stretch, and he
-       lost those days again. */
-    const flewAsSans = (): boolean => {
-      if (!sansWithUs) return false
-      const po: unknown[] = Array.isArray(p.sanPo) ? p.sanPo : []
-      return po.some(s => Array.isArray(s) && iso >= String(s[0] || '') && iso < String(s[1] || ''))
-    }
-    const ours = !lw || inSquadron(lw, iso) || flewAsSans()
-    if (!ours) continue
+    const { ours, sans } = present(id)
+    if (!ours || (sans && !engaged?.has(id))) continue
     if (keptOut.has(id)) continue
     if (engaged && personBusy(day, id).some((w: [number, number]) => w[0] < win[1] && win[0] < w[1])) continue
     out.push(id)
@@ -2398,6 +2523,8 @@ export function swapWarWorld(unit: string): boolean {
   if (!WORLD_DOOR || !unit || unit === worldUnit()) return false
   const d = WORLD_DOOR(unit)
   lwInitStore(d.backend, { started: d.started, seedDemo: d.seedDemo ?? true, unit, demoRecords: false, keepListeners: true })
+  /* Balances' kept words go with the squadron, its view staying (his D3610, D3318, D3317 — ui/lwnav.ts) */
+  dropBalWords()
   /* the world that WAS loaded is now read from its door like any other squadron's, and the one loaded no longer is */
   storedMoved()
   setPeople(projectPeople(getState().showSans))
@@ -3042,28 +3169,65 @@ export function poHeldReason(id: string, outcome: PostOutcome, poDate: string = 
   if (outcome === 'delete') return deleteBlocked(id) || stashPreflight(id, deleteCutoff(poDate))
   return null
 }
+/* HIS POSTING RECORD (read by the tag and the reader below): the RECORD's dates first — Show SANS lays no window on the
+   displayed row of a man whose SANS posting has run. HIS OWN SQUADRON'S POSTING (the fix read of the reshape — fable-3
+   F6; A6's neighbour, as `postingHeldNote` below): the war loaded's where he is its squadron's today, else his home's
+   stored war — the master with 142 loaded read a 149 man's row in 142's war, found no posting and showed no tag */
+function postingRecordOf(id: string) {
+  const fu = foreignHome(id)
+  return fu ? storedPostings(fu)[id] : getState().postOuts[id] || getState().people.find(p => p.id === id)
+}
+/* THE ONE POSTING READER (S2's step U5 — its brief's decision 2; his D2730 Q5, D3081, D3083): a posting still to come on
+   his row — `dir` 'in', a post-in ahead (a Restore or a new person added with a later date; read first, as the tag reads
+   it), or 'out', a posting out whose day is ahead; `date` the post-in day, or the posting-out day (his first day away —
+   the tag's date); `outcome` the one chosen, null where none is (D303). null when nothing is still to come — a posting
+   whose day has come (run, or held on it — D306) is not "to come". Admin → Users' Outgoing and Incoming are read from
+   it (ui/usersfilter-model.ts usersView), and postingPendingTag words its "posting in" / "posting out" from it. Read
+   only. */
+export interface PostingAhead { dir: 'in' | 'out'; date: string; outcome: Exclude<PostOutcome, 'none'> | null }
+export function postingAheadOf(id: string): PostingAhead | null {
+  const w = postingRecordOf(id)
+  if (w && !w.gone && w.from && w.from > effectiveToday()) return { dir: 'in', date: w.from, outcome: null }
+  if (!w || !w.to || w.gone) return null
+  const poDate = addDays(w.to, 1)
+  if (poDate <= effectiveToday()) return null
+  const o = outcomeOf(w)
+  return { dir: 'out', date: poDate, outcome: o && o !== 'none' ? o : null }
+}
+/* HAS HE LEFT, WITH NOTHING ELSE DONE (U6 fix round 3 — Astra's read, finding 3; his D3100, D3128, D303): a posting
+   out with no outcome whose date has come — "off the manpower, nothing else" (D303): he stays on the roster, his
+   account open, his row tagged "posted out <date>" (postingPendingTag, below), but he is no longer the squadron's
+   today, so the counts as of today leave him out from that date (ui/usersfilter-model.ts todayCount). Read only. A
+   posting with an outcome is not this one's: the outcome itself takes him off (archive, delete, Overseas Sqn), or — SANS
+   — makes him the squadron's SANS man (D283). */
+export function postedOutStays(id: string): boolean {
+  const w = postingRecordOf(id)
+  if (!w || !w.to || w.gone) return false
+  if (addDays(w.to, 1) > effectiveToday()) return false
+  const o = outcomeOf(w)
+  return !o || o === 'none'
+}
 /* for Admin → Users' row ([ONE-DOOR], D310 — "a posting waiting for its date shown on the row"): a posting out set on
    the Leave War whose date is still to come — "posting out 14 Oct · Overseas Sqn" — or a post-in still to come, the
    posting that brings him (a Restore with a later date, a new person added ahead of it — the walk's design, Fable 4.1:
    his sign-in works at once, D308, while the war does not count him yet, and nothing on his row said so) —
-   "posting in 19 Oct"; or null */
+   "posting in 19 Oct"; or null. Its two "still to come" words are worded from the one posting reader below, so Admin →
+   Users' Outgoing and Incoming and this tag never disagree (S2's step U5, its brief's decision 2). */
 export function postingPendingTag(id: string): string | null {
-  /* the RECORD's dates first — Show SANS lays no window on the displayed row of a man whose SANS posting has run */
-  /* HIS OWN SQUADRON'S POSTING (the fix read of the reshape — fable-3 F6; A6's neighbour, as `postingHeldNote` below): the
-     war loaded's where he is its squadron's today, else his home's stored war — the master with 142 loaded read a 149
-     man's row in 142's war, found no posting and showed no tag */
-  const fu = foreignHome(id)
-  const w = fu ? storedPostings(fu)[id] : getState().postOuts[id] || getState().people.find(p => p.id === id)
-  if (w && !w.gone && w.from && w.from > effectiveToday()) return `posting in ${dayMon(w.from)}`
+  const ahead = postingAheadOf(id)
+  if (ahead && ahead.dir === 'in') return `posting in ${dayMon(ahead.date)}`
+  if (ahead) {
+    /* a Delete still to come reads "auto delete" on his row (his D1105) — Admin → Users and the Leave War alike; the
+       other outcomes keep their word, and a delete that has run shows nothing (he is gone) */
+    const o = ahead.outcome
+    const word = o === 'delete' ? ' · auto delete' : o ? ` · ${OUTCOME_WORD[o] || o}` : ''
+    return `posting out ${dayMon(ahead.date)}${word}`
+  }
+  /* (nothing still to come — a posting whose date has come, or none) */
+  const w = postingRecordOf(id)
   if (!w || !w.to || w.gone) return null
   const poDate = addDays(w.to, 1)
   const o = outcomeOf(w)
-  if (poDate > effectiveToday()) {
-    /* a Delete still to come reads "auto delete" on his row (his D1105) — Admin → Users and the Leave War alike; the
-       other outcomes keep their word, and a delete that has run shows nothing (he is gone) */
-    const word = o === 'delete' ? ' · auto delete' : o && o !== 'none' ? ` · ${OUTCOME_WORD[o] || o}` : ''
-    return `posting out ${dayMon(poDate)}${word}`
-  }
   /* D326 (28 Sep 26 — "6 yes"): a posting that has RUN and left him on the roster — no outcome (D303), or SANS (D283) —
      says so on his row, where he otherwise looked like everyone else while the Leave War shows him posted out */
   if (!o || o === 'none') return `posted out ${dayMon(poDate)}`           // nothing to run: its date is the whole of it
@@ -3077,16 +3241,106 @@ export function postingPendingTag(id: string): string | null {
 export function postingHeldNote(id: string): string | null {
   const u = foreignHome(id)
   const d = poDueOf(id, u ? storedPostings(u)[id] : getState().postOuts[id], effectiveToday())
-  return d ? poHeldReason(id, d.outcome, d.poDate) : null
+  if (!d) return null
+  /* (…or that it could not run — the runner gave it up this session: his D2214, D2306's words, picture p8) */
+  return poHeldReason(id, d.outcome, d.poDate) || (poRefused(d, u ?? worldUnit()) ? PO_FAILED_ROW : null)
 }
 /* would a posting dated `poDate` run NOW — on the pass's own clock (poDueNow: today on or after the date)? The Post out
    sheet asks before it saves a Delete's date that answers yes (D1102 — [PO-MOVE-DATE-DELETE-ASK]) */
 export function postingRunsBy(poDate: string): boolean { return poDate <= effectiveToday() }
 /* THE POSTING PASS OVER EVERY SQUADRON (the reshape plan §6.2 A5, step 1): the loaded war's postings as ever, then — a
    whole pass only, never one posting's retry — every other squadron's, from its stored war (runForeignPostings, below) */
+/* (THE MOVES FIRST — U2 fix round 4, part 2, plan v3 §5: a posting with the outcome Delete that falls due removes the man
+   and his account, and with them everything a move of his not yet told owes — so the move pass runs before the
+   postings, for one posting's retry as for a whole pass, and the app's own dated work in a wake never changes who a
+   move's line is sent to) */
 export function runPoOutcomes(only?: string): void {
+  runMoveLines()
   runLoadedPostings(only)
   if (only === undefined) runForeignPostings()
+}
+/* A MOVE TELLS HIM ON ITS DAY (batch 1's second half, plan §7 item 6, §15 D11, §16 D11′): a move saved today ends his
+   rights from tomorrow, so the line is written when it takes effect — by the app itself, with no one's name, at the first
+   load on or after that day and at the midnight wake (both run this pass), each line its fixed id (a second load writes
+   nothing; a move cancelled first owes nothing). A command of its own, out of band — never inside another, never part of
+   anyone's Undo step (undo/timeline.ts).
+   ONE COMMAND A MOVE, AND A REFUSAL MARKED PER MOVE (U2 fix round 4, part 2 — his D2908; state/acctlines.ts
+   writeMoveLines): a move refused is not sent again that day — no second refused command at every focus, nothing new
+   drawn on screen — while every other move is told as normal; the next day's wake, or a reload (a fresh wiring), tries
+   it again. The mark is `today|account|move day`, kept with whether somebody was signed in when it was refused: a pass
+   refused with NOBODY signed in (a boot before sign-in) holds nothing against the pass that runs once someone is, so
+   it is told at sign-in. A press never retries a move so marked: the pass woken as a command lands skips it like any
+   other pass (until round 5 it returned there whole — the belt, below). `account` — that account's moves only (acctlines.ts tellMovesFirst, installed below). */
+const MV_REFUSED = new Map<string, boolean>()   // the mark → whether somebody was signed in when it was refused
+const mvHeld = (k: string): boolean => { const signedIn = MV_REFUSED.get(k); return signedIn !== undefined && (signedIn || !SESSION) }
+/** the moves the pass has given up for today — `today|account|move day` (tests and walks read it) */
+export function movesRefused(): string[] {
+  const today = todayIso()
+  return [...MV_REFUSED.keys()].filter(k => k.startsWith(`${today}|`) && mvHeld(k))
+}
+let MV_RUNNING = false
+function runMoveLines(account?: string): void {
+  if (SYNCING || MV_RUNNING) return
+  /* inside another command's reducer it can only wait for that command to land. AS A COMMAND LANDS (its notify, or an
+     effect it deferred) it no longer returns (U2 fix round 5, part 1 — the belt): each telling is committed there and
+     QUEUED, so it lands straight after that command and BEFORE the posting pass's own command, which is queued behind
+     it (runPoOutcomes: the moves first) — a Delete posting saved ahead and fallen due with the move no longer runs
+     first because the day's first press, not a wake, woke the passes */
+  if (isInReducer()) { cmdDeferEffect(() => runMoveLines(account)); return }
+  const today = todayIso(), signedIn = !!SESSION
+  for (const k of [...MV_REFUSED.keys()]) if (!k.startsWith(`${today}|`)) MV_REFUSED.delete(k)
+  const key = (g: MoveTelling): string => `${today}|${g.account}|${g.day}`
+  const mark = (g: MoveTelling, r: CommitResult): void => { if (!isOk(r)) MV_REFUSED.set(key(g), signedIn) }
+  MV_RUNNING = true
+  try {
+    writeMoveLines((type, apply) => cmdCommitProjection({ type, scope: { module: 'inputs' }, apply }), {
+      account,
+      skip: g => mvHeld(key(g)),
+      done: (g, res) => {
+        const r = res as CommitResult | undefined
+        if (!r) return
+        if (isQueued(r)) { r.done.then(x => mark(g, x), () => {}); return }
+        mark(g, r)
+      },
+    })
+  } finally { MV_RUNNING = false }
+}
+/* A POSTING THE APP COULD NOT RUN (batch 1's second half, plan §7 item 7, §15 D10, §16 D10′ — his D2214: "Bell the
+   admins"): once the runner gives a posting up — its command refused after its one retry of it alone (PO_REFUSED; another
+   squadron's, FX_REFUSED), or held for any reason but the last-admin lock, which keeps its own words — each admin of his
+   squadron is told once: "Ranger · Mon 20 Jul / Posting out could not run. See his row on Admin → Users.", by the app, a
+   tap opening his row. Written by a command of its own, `posting.failed`, out of band (a line inside the refused command
+   would roll back with it — R-A7, R-O15), each line's id the posting's (state/notices.ts poFailedLineId): a later load,
+   which tries the posting again, finds them and writes nothing. The gate passes it only where this same proof holds now
+   (perms.ts postingFailedViolation, through setPostingFailedProbe — D10′). */
+const PO_FAILED_ROW = 'This posting could not run. The app tries again the next time it opens. If this line is still here after that, report it with “Report a problem” on the Help page.'
+const poRefused = (d: PoDue, unit: string): boolean => (unit === worldUnit() && PO_REFUSED.has(d.key)) || FX_REFUSED.has(`${unit}:${d.key}`)
+/** has this man's posting failed now — the runner's own record, or a hold that is not the last-admin lock: his squadron
+ *  (whose admins are told) and the posting, or null */
+export function postingFailedNow(id: string): { unit: string; d: PoDue } | null {
+  const fu = foreignHome(id)
+  const unit = fu ?? worldUnit()
+  const d = poDueOf(id, fu ? storedPostings(fu)[id] : getState().postOuts[id], effectiveToday())
+  if (!d) return null
+  if (poRefused(d, unit)) return { unit, d }
+  return poHeldReason(id, d.outcome, d.poDate) && !lastAdminLock(id) ? { unit, d } : null
+}
+/* told this session (a fresh wiring forgets, and the lines' own ids keep a later load from writing twice) */
+const PO_FAILED_TOLD = new Set<string>()
+function tellPostingFailed(d: PoDue, unit: string): void {
+  const k = `${unit}:${d.key}`
+  if (PO_FAILED_TOLD.has(k)) return
+  /* never inside another command: straight after it */
+  if (isInReducer() || cmdIsCommitting()) { if (!cmdDeferEffect(() => tellPostingFailed(d, unit))) queueMicrotask(() => tellPostingFailed(d, unit)); return }
+  PO_FAILED_TOLD.add(k)
+  const to = postingAdmins(unit).filter(t => t !== d.id)
+  if (to.every(t => NOTICES.some(n => n.id === poFailedLineId(d.key, t)))) return
+  cmdCommitProjection({ type: 'posting.failed', scope: { module: 'inputs' }, apply: (txn: Txn) => {
+    HOOKS.bellEnlist(txn)
+    noticePostingFailed(to, d.key, d.id, d.outcome as PoOutcome, d.poDate, unit)
+    HOOKS.bellEnd()
+  } })
+  raptorNotify()
 }
 /* A POSTING WHOSE MAN IS NOT AT HOME IN ITS SQUADRON TODAY IS SKIPPED BY BOTH PASSES (§6.2 A5, step 2): the gate would
    refuse it (perms.ts postingPassViolation: his home before the pass must be the war's); skipped, it is neither run, nor
@@ -3098,6 +3352,29 @@ function awayFrom(id: string, unit: string, today: string): boolean {
   const h = homeOn(id, today)
   return !!h && h !== unit
 }
+/* A MOVER'S POSTING NEVER RUNS AHEAD OF HIS MOVE'S TELLING INSIDE SOMEONE ELSE'S COMMAND (U2 fix round 6, part A — his
+   D2908; round 5's read, Fable's proof 1 and the fresh Opus reader's proof 1). Raised inside a person's command (the
+   war's listener fires in the reducer of ANY command that writes the loaded war — a Post out, an Undo post out, an
+   Archive, a Restore, a Delete, "+ Add a person" with a post-in date, each about another man) the pass joins that
+   command and runs every due posting, while the move pass can only wait for the command to land (runMoveLines): a
+   mover's Delete saved ahead ran there, and a deleted man is owed nothing — 149's admins were never told. So a posting
+   whose man still owes a move not given up today is SET ASIDE from a joined pass: it runs as the pass's own command
+   once the joined one has landed, behind the telling (runPoOutcomes: the moves first — the belt's order). One place,
+   whatever the joining door. Whatever the outcome: an Overseas posting ends rights too, and the telling's audience is
+   read as it runs. What it leaves as it was:
+   - the door's own man — Post out and the hand delete tell his moves before their command, so nothing is owed here and
+     his posting still runs inside the door's command;
+   - a move refused and held today (mvHeld) holds no posting back — the posting runs, the per-move rule round 5 kept. */
+/* the postings set aside → the command each waits behind: one deferred run a posting a command (the war's listener may
+   fire more than once in one reducer). Keyed to the command because a refused command's deferred work is discarded
+   with it — a posting set aside under one is simply set aside afresh under the next */
+const PO_AFTER_MOVE = new Map<string, object>()
+/* the man whose posting the Post out command now running saves (takeBack's `saves`, from postOut) — U2L, decision 7 */
+let POSTOUT_SAVING: string | null = null
+function moveStillToTell(pid: string): boolean {
+  const today = todayIso()
+  return moveTellingsOwed(today, NOTICES, unitRows()).some(g => g.pid === pid && !mvHeld(`${today}|${g.account}|${g.day}`))
+}
 function runLoadedPostings(only?: string): void {
   if (SYNCING) return
   /* THE POSTINGS AS SAVED (fix read 13, item B — SEC13-1): a posting made up or rewritten in memory outside every command
@@ -3108,12 +3385,33 @@ function runLoadedPostings(only?: string): void {
   if (!cmdIsCommitting()) revertUnsavedPostOuts()
   const today = effectiveToday()
   const due: PoDue[] = []
+  /* joined to a person's command (never the app's own — under a projection the whole pass waits, below) */
+  const joined = isInReducer() ? activeEnvelope() : null
+  const joining = !!joined && joined.origin !== 'projection'
   for (const id of Object.keys(getState().postOuts)) {
     const d = poDueNow(id, today)
     if (!d || PO_INFLIGHT.has(d.key) || PO_REFUSED.has(d.key) || (typeof only === 'string' && d.key !== only)) continue
     if (awayFrom(id, worldUnit(), today)) continue
     const held = poHeldReason(id, d.outcome, d.poDate)
-    if (held) { tellOnce(d.key, held); continue }
+    if (held) { tellOnce(d.key, held); if (!lastAdminLock(id)) tellPostingFailed(d, worldUnit()); continue }
+    /* his move is still to tell: not inside this command (PO_AFTER_MOVE, above). The posting alone is run again, not
+       the move pass: every road here came through runPoOutcomes, whose move pass deferred itself in this same reducer
+       AHEAD of this (runMoveLines), so as the command lands the telling is committed first and this posting's own
+       command is queued behind it — and a telling refused there is not sent a second time by this run (the per-move
+       rule, D2908) */
+    /* …AND A PASS RAISED INSIDE ANY COMMAND BUT THE POST OUT THAT SAVED THIS VERY POSTING WAITS TOO (U2L — the
+       orchestrator's decision 7 on the brief, the red team's Opus 2.3; his D2808: "A line carries no name where the app did
+       it by itself on a posting's date; one run at once by 'Post out' carries that person's name"). Joined into someone
+       else's command — an Archive, a Restore, a Delete, an Undo, another man's Post out — its lines would carry that
+       presser's name for a posting he never ran, or the command would be refused for the app's unsigned line. So it is set
+       aside in the same way and runs as the pass's own command once the joined one has landed: unsigned, the presser's
+       command untouched. The Post out that saved it runs it inside, signed (postOut, POSTOUT_SAVING). */
+    const savedHere = !!joined && joined.type === 'lw.postout' && POSTOUT_SAVING === id
+    if (joined && joining && (moveStillToTell(id) || !savedHere)) {
+      if (PO_AFTER_MOVE.get(d.key) === joined) continue
+      const key = d.key
+      if (cmdDeferEffect(() => { PO_AFTER_MOVE.delete(key); runLoadedPostings(key) })) { PO_AFTER_MOVE.set(key, joined); continue }
+    }
     due.push(d)
   }
   if (!due.length) return
@@ -3160,6 +3458,7 @@ function runLoadedPostings(only?: string): void {
           /* the scheduler store too, every time: the admins' bell lines are its records ([POSTOUT-RUN-NOTICE], below) — and a
              delete's days (no saved week is written for a delete — [DB-READINESS] group A, phase 6 (d)) */
           txn.enlist(schedStore)
+          const accessBefore = accessWas()
           const told: Array<[string, string]> = []
           /* each posting that RAN, for the admins' bells: a held one changed nothing and tells nothing new (D306's note
              already speaks); `acct` — an archived man held a sign-in, read before it is suspended */
@@ -3173,7 +3472,8 @@ function runLoadedPostings(only?: string): void {
             const body = rosterBody(d.id)!   // (poDueNow just found his body)
             ran.push({ id: d.id, poDate: d.poDate, outcome: d.outcome as PoOutcome, acct: !!accountOfPid(d.id) })
             if (d.outcome === 'overseas') {
-              if (!body.archived) { body.archived = true; body.archivedBy = 'po'; body.archivedOn = d.poDate }   // D329: when
+              /* (archived, his View and Plan of other squadrons end in the same command — his D2311) */
+              if (!body.archived) { body.archived = true; body.archivedBy = 'po'; body.archivedOn = d.poDate; endRightsOfArchived(d.id) }   // D329: when
               suspendForPosting(d.id)
             } else if (d.outcome === 'sans') {
               /* SANS FROM THE POSTING'S DATE (D283, D2313): the tick and its first day, so every reader of a day asks
@@ -3203,8 +3503,13 @@ function runLoadedPostings(only?: string): void {
             const to = ownSchedulerIds(), now = Date.now(), rank: Record<string, number> = { overseas: 0, delete: 1, sans: 2 }
             const cs = (id: string) => String(rosterBody(id)?.cs ?? id)
             ;[...ran].sort((a, b) => (a.poDate < b.poDate ? 1 : a.poDate > b.poDate ? -1 : 0) || (rank[a.outcome] ?? 3) - (rank[b.outcome] ?? 3) || cs(a.id).localeCompare(cs(b.id)))
-              .forEach((r, i) => noticePosting(to.filter(t => t !== r.id), r.id, r.outcome, r.poDate, r.acct, now - i))
+              .forEach((r, i) => noticePosting(to.filter(t => t !== r.id), r.id, r.outcome, r.poDate, r.acct, now - i, worldUnit()))
           }
+          /* (an Overseas posting tells the man himself: "Suspended", and each right it ended "…: archived" — no one's name,
+             read once he is restored; §7 item 6, state/acctlines.ts. …And each squadron whose Plan it ended, U2L —
+             D2808: the app's own, unsigned, where the pass runs as its own command; the presser's inside the Post out
+             that saved it, the one road a joined pass now runs on) */
+          tellAccess(txn, accessBefore, { byApp: own })
           validate()
           finishPeopleWrite()
           /* the schedule's own save step — the bell's lines; for a delete the loaded week filed too (person-delete.ts deletePerson) */
@@ -3232,7 +3537,9 @@ function runLoadedPostings(only?: string): void {
     for (const d of due) PO_RETRIED.add(d.key)
     if (fresh) { runLoadedPostings(only); return }
     for (const d of due) PO_REFUSED.add(d.key)
-    if (due.length < 2) return
+    /* (given up alone — after its one retry, or alone after a group's: his squadron's admins are told, §7 item 7; a
+       group's failure tells nobody, so a posting that then runs alone rings for none) */
+    if (due.length < 2) { for (const d of due) tellPostingFailed(d, worldUnit()); return }
     for (const d of due) { PO_REFUSED.delete(d.key); runLoadedPostings(d.key) }
   }
 }
@@ -3272,6 +3579,10 @@ const FX_INFLIGHT = new Set<string>()
 /* each squadron's postings as its stored war holds them (the profile rows' windows only), read once until something could
    have moved them — dropped with the stored worlds and after every command that writes a posting */
 const FX_POSTS = new Map<string, Record<string, Person>>()
+let postingVersion = 0
+function postingsOf(unit: string): Record<string, Person> {
+  return !WORLD_DOOR || unit === worldUnit() ? getState().postOuts : storedPostings(unit)
+}
 function storedPostings(unit: string): Record<string, Person> {
   let m = FX_POSTS.get(unit)
   if (m) return m
@@ -3291,7 +3602,11 @@ function storedPostings(unit: string): Record<string, Person> {
   return m
 }
 /* the stored worlds were dropped, or a command wrote something a posting run reads */
-function fxMoved(): void { FX_POSTS.clear(); FX_DIRTY = true }
+function fxMoved(): void {
+  FX_POSTS.clear()
+  postingVersion++
+  FX_DIRTY = true
+}
 /* WHAT WAKES THE RUN (step 5): accounts, people, homes and rights, and any squadron's postings */
 const fxWakes = (c: { collection: string; id: string }): boolean =>
   c.collection === 'people' || c.collection === 'lw.postouts' || c.collection.startsWith('lwx.')
@@ -3321,7 +3636,9 @@ export function runForeignPostings(): void {
         if (!d) continue
         const fxKey = `${u.id}:${d.key}`
         if (FX_REFUSED.has(fxKey) || FX_INFLIGHT.has(fxKey) || awayFrom(id, u.id, today)) continue
-        if (poHeldReason(id, d.outcome, d.poDate)) continue          // held: nothing now, nothing said (A6's note says it)
+        /* held: nothing now, nothing said on screen (A6's note says it) — but a hold for any reason but the last-admin lock
+           rings that squadron's admins once (§7 item 7) */
+        if (poHeldReason(id, d.outcome, d.poDate)) { if (!lastAdminLock(id)) tellPostingFailed(d, u.id); continue }
         due.push({ ...d, unit: u.id, fxKey })
       }
     }
@@ -3345,13 +3662,15 @@ function runForeignPosting(d: FxDue): void {
         revertUnsavedPeople()                     // the roster as saved: nothing but this posting rides in (the loaded pass's rule)
         resyncBeforeEnlist()
         txn.enlist(peopleStore); txn.enlist(settingsStore); txn.enlist(schedStore); txn.enlist(fw)
+        const accessBefore = accessWas()
         /* asked again as the command runs: still due, still his squadron's, not held */
         const now = poDueOf(d.id, fw.post(d.id), effectiveToday())
         const body = rosterBody(d.id)
         if (now && now.key === d.key && body && !awayFrom(d.id, d.unit, effectiveToday()) && !poHeldReason(d.id, now.outcome, now.poDate)) {
           const acct = !!accountOfPid(d.id)
           if (now.outcome === 'overseas') {
-            if (!body.archived) { body.archived = true; body.archivedBy = 'po'; body.archivedOn = now.poDate }
+            /* (archived, his View and Plan of other squadrons end in the same command — his D2311) */
+            if (!body.archived) { body.archived = true; body.archivedBy = 'po'; body.archivedOn = now.poDate; endRightsOfArchived(d.id) }
             suspendForPosting(d.id)
           } else if (now.outcome === 'sans') {
             if (!body.san) { sansStart(body, now.poDate, true); body.sanBy = 'po' }   // SANS from the posting's date (D2313), apart from his own earlier days
@@ -3366,8 +3685,11 @@ function runForeignPosting(d: FxDue): void {
              his window removed by deleteOnForeign: nothing left to mark, and he is deleted, so never due again) */
           const after = fw.post(d.id)
           if (after) fw.setPost(d.id, { ...after, poDone: now.poDate })
-          noticePosting(postingAdmins(d.unit).filter(t => t !== d.id), d.id, now.outcome as PoOutcome, now.poDate, acct, Date.now())
+          noticePosting(postingAdmins(d.unit).filter(t => t !== d.id), d.id, now.outcome as PoOutcome, now.poDate, acct, Date.now(), d.unit)
           if (now.outcome === 'delete') cmdDeferEffect(() => { HOOKS.reflow(); HOOKS.histPush() })
+          /* (the man himself told, as the loaded pass tells him — §7 item 6; the squadrons by the app, unsigned — U2L,
+             D2808: this pass is never inside another command) */
+          tellAccess(txn, accessBefore, { byApp: true })
         }
         validate()
         finishPeopleWrite()
@@ -3380,8 +3702,13 @@ function runForeignPosting(d: FxDue): void {
   const refusedNow = (): void => {
     if (!FX_RETRIED.has(d.fxKey)) { FX_RETRIED.add(d.fxKey); FX_DIRTY = true; return }   // tried once more on the next run
     FX_REFUSED.add(d.fxKey)                                                            // then given up for the session
+    tellPostingFailed(d, d.unit)                                                       // …and his squadron's admins told (§7 item 7)
   }
-  const landed = (): void => { FX_INFLIGHT.delete(d.fxKey); FX_POSTS.delete(d.unit) }
+  const landed = (): void => {
+    FX_INFLIGHT.delete(d.fxKey)
+    FX_POSTS.delete(d.unit)
+    postingVersion++
+  }
   if (res && isQueued(res)) { res.done.then(r => { landed(); if (!isOk(r)) refusedNow() }, () => { landed(); refusedNow() }); return }
   landed()
   if (res && !isOk(res)) { refusedNow(); return }
@@ -3529,6 +3856,12 @@ export function restoreArchivedPerson(id: string, postIn?: string): boolean {
   if (callsignProblem(body.cs, id)) return false
   return restoreBody(id, null, postIn)
 }
+/* BRINGING AN ADMIN BACK IS NOT MAKING ONE (his D2903, 28 Nov 26: "switching a suspended, archived or posted-out admin
+   back on is not making an admin" — whoever may manage that squadron's people may do it, and the man returns with the
+   role he had). Round 1's fix 4 asked the make-an-admin question (D2806's sentence) of Restore, and round 2 of "Restore
+   as", the sheet's "Undo post out" and a posting changed so that its archive or suspension is taken back
+   (restoreMakesAdminProblem, postingBringsAdminProblem, postOutChangeProblem): all three are gone, and these doors ask
+   nothing about making an admin. A master admin's man is still a master admin's alone (masterChangeProblem, D2205). */
 /* why Restore on Admin → Users would be refused ([ONE-DOOR], D308): not an admin, not an archived man, no whole date,
    or a post-in on or before the day his stint closed (the store's one sentence). null when it would go ahead. */
 export function restoreProblem(id: string, postIn: string): string | null {
@@ -3593,6 +3926,8 @@ function restoreBody(id: string, rename: string | null, postIn?: string): boolea
       const lines = postIn === undefined ? postingLinesOf(id) : []
       if (lines.length) { resyncBeforeEnlist(); txn.enlist(schedStore) }
       txn.enlist(peopleStore); txn.enlist(settingsStore); txn.enlist(fw ?? lwStore)
+      /* (his sign-in enabled again tells him — batch 1's second half §7 item 6, state/acctlines.ts) */
+      const was = accessWas()
       if (rename != null && !renameCallsign(id, rename)) { ok = false; return }
       if (postIn === undefined) setPostOut(id, null)
       body.archived = false
@@ -3617,6 +3952,7 @@ function restoreBody(id: string, rename: string | null, postIn?: string): boolea
         body.back = true
       }
       if (lines.length) forget = retractPostingLines(lines)
+      tellAccess(txn, was)
       validate()
       finishPeopleWrite()
       if (lines.length) schedApplyEnd()
@@ -3679,6 +4015,62 @@ export function warCellDay(c: Change): { pid: string; iso: string } | null {
   const pid = rest.slice(iPid + 1), iso = id.slice(iDate + 1)
   return pid && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? { pid, iso } : null
 }
+
+// D4069 — a split, a re-save or a change of kind may leave the hours unchanged.
+// Compare all leave in the command by address, including the real tail after midnight.
+// The writer and the closed-day check use the same hours and exclusions.
+export function leaveReplacements(inputs: readonly Change[]) {
+  const days = new Map<string, { personId: string; date: string; before: Win[]; after: Win[] }>()
+  function collect(id: string, image: unknown, side: 'before' | 'after') {
+    if (!image || typeof image !== 'object' || Array.isArray(image)) return
+    const row = image as WarInput
+    if (String(row.iid) !== id || !isLeave(row.type)) return
+    for (const line of warLines([row])) {
+      const pid = String(line.person)
+      for (const [date, c] of contribsOfInput(line)) {
+        if (c.lwU && c.lwU !== worldUnit()) continue
+        const war = warHolding(getState().wars, date)
+        if (!war || notThisWarsDay(pid, date)) continue
+        const key = `${war.period.id}:${pid}:${date}`
+        const day = days.get(key) ?? { personId: pid, date, before: [], after: [] }
+        day[side].push(...winsOf(c))
+        days.set(key, day)
+      }
+    }
+  }
+  for (const c of inputs) {
+    collect(c.id, c.before, 'before')
+    if (c.op === 'put') collect(c.id, c.after, 'after')
+  }
+  const excluded = approving
+  const touched = new Set(inputs.map(c => c.id))
+  let finalAbsences: ReturnType<typeof restoreAbsencesOf> | undefined
+  function removed(key: string, list: readonly WarRec[]): RequestRec[] {
+    const day = days.get(key)
+    if (!day?.after.length || !list.some(r => r.kind === 'request' && r.state === 'refused')) return []
+    // Only a refusal needs the wider check. Read untouched Inputs plus this
+    // command's final rows once, even when the leave runs across periods.
+    // The key already selects this war's day and the person's posting.
+    finalAbsences ??= restoreAbsencesOf(inputs)
+    const covered = [...day.before]
+    for (const c of finalAbsences(day.personId, day.date)) {
+      if (isSickCode(c.code) || (isLeaveCode(c.code) && !touched.has(c.id))) covered.push(...winsOf(c))
+    }
+    const added = addedLeaveHours(day.after, covered)
+    return wouldClear(list, added).filter(r => !excluded?.has(`${key}:${r.id}`))
+  }
+  return { days, removed }
+}
+
+export function closedDayBase(inputs: readonly Change[]): (cell: Change) => unknown {
+  const replacements = leaveReplacements(inputs)
+  return cell => {
+    if (!Array.isArray(cell.before)) return cell.before
+    const removed = new Set(replacements.removed(cell.id, cell.before))
+    return removed.size ? cell.before.filter(r => !removed.has(r)) : cell.before
+  }
+}
+
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 /* the day written as the approved sentence writes it — "Thu 16 Jul" */
 const dowDayMon = (iso: string) => `${DOW[weekday(iso)]} ${dayMon(iso)}`
@@ -3836,7 +4228,12 @@ export function archivePerson(id: string): { bad: string | null; said: string } 
     type: 'person.archive', scope: { module: 'people' }, meta: null,
     apply: (txn: Txn) => {
       txn.enlist(peopleStore); txn.enlist(settingsStore); txn.enlist(fw ?? lwStore)
+      /* (his sign-in suspended and his rights ended tell him, read once he is restored — §7 item 6, state/acctlines.ts) */
+      const was = accessWas()
       if (suspendForArchive(id) === 'lock') throw new CmdRefused(archiveLockWords(id, body.cs) ?? `${body.cs} is the last admin who can sign in — he can't be archived until another admin can`)
+      /* his View and Plan of other squadrons end with the archive, in this command — Restore does not put them back (his
+         D2311); even where his sign-in was suspended by hand before */
+      endRightsOfArchived(id)
       body.archived = true
       body.archivedBy = 'admin'
       body.archivedOn = today                                           // D329: how and when — who, by his person id
@@ -3858,6 +4255,7 @@ export function archivePerson(id: string): { bad: string | null; said: string } 
           replaced = done.replaced
         }
       } else replaced = closeStintOnArchive(id, today, keepHidden).replaced
+      tellAccess(txn, was)
       validate()
       finishPeopleWrite()
     },
@@ -3873,8 +4271,25 @@ export function archivePerson(id: string): { bad: string | null; said: string } 
 }
 /* A NEW PERSON'S POST-IN DATE (D308, [ONE-DOOR]) — the war half of the one add, inside its command: the war's store
    enlisted, his war identity taken from the projection (the war has not re-projected him yet), his first stint opened on
-   the date. Refused whole (the add rolls back) if the war cannot take it. */
+   the date. Refused whole (the add rolls back) if the war cannot take it.
+   HIS HOME SQUADRON'S WAR, NOT ALWAYS THE ONE LOADED (batch 1's second half §4 item 7 — R-A3): Add a person names his
+   home squadron, written just before this in the same command (state/units.ts putNewHome). When it is another squadron
+   than the war loaded, his first stint goes to THAT squadron's stored war through the second store (state/foreign.ts),
+   as Restore's does (restoreBody) — never into the war loaded, which would count a 149 man in 142's war, and never
+   lost, which the old refusal did. A new man has nothing stored there yet, so nothing is loaded first. The gate takes
+   this second-store write only for the man the command makes, and only his first window (state/perms.ts
+   warUnitViolation). */
 function postInNewPerson(txn: Txn, id: string, date: string): void {
+  const fu = foreignHome(id)
+  if (fu) {
+    const fw = foreignWar(fu)
+    txn.enlist(fw)
+    const person = foreignPerson(null, fu, id)
+    const next = person ? stintOpened(person, date) : null
+    if (!next) throw new CmdRefused(person ? 'Pick the post-in date' : 'That did not save')
+    fw.setPost(id, next)
+    return
+  }
   txn.enlist(lwStore)
   const identity = projectPeople(true).find(p => p.id === id)
   /* no identity with a war loaded means the add would lose his date in silence (the second fix read, 18 Nov 26 —
@@ -3967,12 +4382,13 @@ function postingLinesOf(id: string): Notice[] {
      left his bell on his first move day for good (D2218, noticeLeftBell). The newest run is still found from EVERY stored
      line of this posting (`last`, above) — only then is each retired line left out: neither deleted nor told. The worked-out
      "off the manpower" line the same, by its posting date. */
-  /* PB1 (the Plan audit, §19 — with §6.2 step 6): "whoever would be told of it today" is the squadron's admins of today
-     (postingAdmins — a plain admin holding Plan of it among them, D2202), never the reader's home alone */
-  /* (…and a man at home here today as before: a suspended admin, whom adminsOf leaves out, still has his line taken back
-     — the fixes' read 1 below) */
-  const told = new Set(postingAdmins(worldUnit()))
-  const stored = mine.filter(n => n.at === last && (told.has(String(n.to)) || atWarHome(n.to) || noticeAboutHim(n)) && !noticeLeftBell(n))
+  /* (PB1 — who is TOLD of the take-back, the squadron's admins of today, a Plan holder among them, D2202: asked in
+     retractPostingLines below, beside a suspended admin at home here, the fixes' read 1) */
+  /* …AND THE LINES THE BELL HIDES TOO (batch 1's second half, plan §16 D1′c — R3-O7): a line whose reader has lost the
+     right that brought it (Plan taken, made a member) is hidden, never deleted (state/notices.ts rightHolds), so a later
+     Undo giving the right back would show it — about a posting taken back since. Every stored line of the run is taken
+     here, shown or hidden, save one that has left a moved man's bell (D2218); who is told is retractPostingLines's. */
+  const stored = mine.filter(n => n.at === last && !noticeLeftBell(n))
   const derived = ownSchedulerIds().flatMap(pid => postedLines(pid)).filter(n => { const p = n.what[0]; return p?.k === 'po' && p.who === id && !noticeLeftBell(n) })
   return [...stored, ...derived, ...sansUnfiledLines(id)]   // (and the man's own SANS-days line — sansunfiled.ts, D2338)
 }
@@ -3990,15 +4406,17 @@ function retractPostingLines(lines: readonly Notice[]): string[] {
   const told = new Set(postingAdmins(worldUnit()))
   for (const n of lines) {
     /* (a line held by a man since moved to another squadron is neither removed nor told — above, D2218) */
-    if (!(told.has(String(n.to)) || atWarHome(n.to) || noticeAboutHim(n)) || noticeLeftBell(n)) continue
+    if (noticeLeftBell(n)) continue
     const ix = NOTICES.findIndex(x => x.id === n.id)
     if (ix >= 0) NOTICES.splice(ix, 1)
+    /* (a line the bell hides — its reader no longer holds the right that brought it, §16 D1′c — goes, and tells nobody) */
+    if (!(told.has(String(n.to)) || atWarHome(n.to) || noticeAboutHim(n))) continue
     if (n.to === by) { if (by && hasRead(by, n)) forget.push(n.id); continue }
     if (sansLineBack(n)) continue   // (the man's own SANS-days line goes; what he is told is sansTakeBack's — sansunfiled.ts, D2338, D2341)
     if (!hasRead(n.to, n) || !admins.has(n.to)) continue
     const p = n.what[0]
     if (p?.k !== 'po') continue
-    noticePostingBack(n.to, by, p.who, p.o, n.day, !!p.acct, at)
+    noticePostingBack(n.to, by, p.who, p.o, n.day, !!p.acct, at, n.u ?? worldUnit())
   }
   return forget
 }
@@ -4007,13 +4425,23 @@ function retractPostingLines(lines: readonly Notice[]): string[] {
    "he's back": no prompt (the plan's Round 2, Fable 5). `retract` — the posting sheet's "Undo post out", or a change that
    leaves a posting no longer as it ran (D1710): its bell lines are taken back too (above), the scheduler store joining the
    command only then. */
-function takeBack(id: string, write: () => boolean, keep: { archive?: boolean; suspend?: boolean; sans?: boolean } = {}, retract = false): boolean {
+/* (`saves` — this command saves his posting (postOut): while it runs, a pass it raises runs his posting inside it, signed
+   by the presser, and every other due posting waits for its own command — runLoadedPostings, POSTOUT_SAVING; U2L, the
+   orchestrator's decision 7. Held for the command's whole body, so a command queued behind another and run later still
+   names him) */
+function takeBack(id: string, write: () => boolean, keep: { archive?: boolean; suspend?: boolean; sans?: boolean } = {}, retract = false, saves = false, refused?: (r: { reason: string; message?: string }) => void): boolean {
   const body = rosterBody(id)
   let ok = false
   let forget: string[] = []
   const r = cmdCommit({
     type: 'lw.postout', scope: { module: 'people' }, meta: null,
     apply: (txn: Txn) => {
+      const prevSaving = POSTOUT_SAVING
+      if (saves) POSTOUT_SAVING = id
+      try { takeBackBody(txn) } finally { POSTOUT_SAVING = prevSaving }
+    },
+  })
+  function takeBackBody(txn: Txn): void {
       const lines = retract ? postingLinesOf(id) : []
       /* (his SANS posting as it stood before the change — its take-back may owe him one line, D2338, D2341) */
       const sans = retract ? sansPostedFrom(id) : null
@@ -4022,6 +4450,8 @@ function takeBack(id: string, write: () => boolean, keep: { archive?: boolean; s
       const tells = lines.length > 0 || !!sans
       if (tells) { resyncBeforeEnlist(); txn.enlist(schedStore) }
       txn.enlist(peopleStore); txn.enlist(settingsStore); txn.enlist(lwStore)
+      /* (a posting run at once, or taken back, tells him what it did to his sign-in — §7 item 6, state/acctlines.ts) */
+      const was = accessWas()
       ok = write()
       if (!ok || !body) return
       if (!keep.archive && body.archived && body.archivedBy === 'po') { body.archived = false; delete body.archivedBy; delete body.archivedOn }
@@ -4031,13 +4461,14 @@ function takeBack(id: string, write: () => boolean, keep: { archive?: boolean; s
       /* HIS ONE LINE (sansunfiled.ts sansTakeBack): his live SANS-days line struck where he had read it, and the SANS
          availability this change hid (owner D2341 — "show like it's deleted … But counts again if it's undone") */
       if (sans) sansTakeBack(id, sans, me() != null ? String(me()) : null, Date.now())
+      tellAccess(txn, was)
       validate()
       finishPeopleWrite()
       if (tells) schedApplyEnd()
-    },
-  })
+  }
   /* the command LANDED — never only its body run: a commit refused after the body put every store back, his read record
      included (the fixes' read 2, as restoreBody already asks) */
+  if (r && 'ok' in r && r.ok === false) refused?.({ reason: r.reason, message: r.message })
   const landed = ok && !(r && 'ok' in r && r.ok === false)
   if (landed && forget.length) forgetRead(forget)
   if (landed) raptorNotify()
@@ -4056,6 +4487,14 @@ function takeBack(id: string, write: () => boolean, keep: { archive?: boolean; s
    Delete — Admin → Users' door refuses the same (accounts.ts deleteAccountProblem); without this the pass deleted the
    signed-in admin on the spot (Fable's scenario 5). The sentence, or null. */
 export function postOutProblem(id: string, outcome: PostOutcome): string | null {
+  /* NO POSTING WITH NOTHING PICKED ([PO-NEED-OUTCOME], his D3164, 3 Dec 26 — replacing D303's "off the manpower, nothing
+     else", the stopgap for a move to another squadron, which now waits for Transfer): every sheet keeps one choice lit
+     (OutcomeChips), and this is the backstop every posting door comes through (postOut below; the sheets ask it first,
+     ui/Matrix.tsx postOutOr). The old switch turned off (`false`) reads as 'none' and is refused the same. A posting
+     already stored with none is practice data (D56): it still reads as it did, and only a change of it is refused. */
+  if (outcome !== 'overseas' && outcome !== 'delete' && outcome !== 'sans') {
+    return isGroundCrew(id) ? 'Pick Overseas Sqn or Delete first.' : 'Pick Overseas Sqn, Delete or SANS first.'
+  }
   const here = adminArchived(id)
   if (here) return here
   /* the second fix read (18 Nov 26 — the security read's H2, Fable's plan): an Overseas Sqn posting suspends a master's
@@ -4077,17 +4516,32 @@ export function isGroundCrew(id: string): boolean {
   const b = rosterBody(id)
   return !!b && (!!b.pers || b.seat === 'GND')
 }
-export function postOut(id: string, from: string, archive: boolean | PostOutcome = true): boolean {
+/* [POST-OUT-OUTCOMES] — #444's take-back, widened: what the posting made (its archive, the account it suspended, the
+   SANS tick it put on) and the NEW posting no longer makes today — its date still to come, or its outcome changed —
+   comes back in the same command. When the new posting makes it today too, it stands (the pass then records it).
+   A man so brought back returns with the role he had, and that is not making an admin (his D2903): nothing is asked. */
+function postingKeeps(from: string, outcome: PostOutcome): { archive: boolean; suspend: boolean; sans: boolean } {
+  const due = effectiveToday() > addDays(from, -1)
+  return { archive: due && outcome === 'overseas', suspend: due && outcome === 'overseas', sans: due && outcome === 'sans' }
+}
+export function postOut(id: string, from: string, archive: boolean | PostOutcome = true, refused?: (r: { reason: string; message?: string }) => void): boolean {
   const body = rosterBody(id)
   /* a DELETED man's posting is final ([POST-OUT-OUTCOMES], D287 — Fable F3) */
   if (body && body.deleted) return false
   const outcome: PostOutcome = typeof archive === 'string' ? archive : (archive ? 'overseas' : 'none')
   if (postOutProblem(id, outcome)) return false
-  /* [POST-OUT-OUTCOMES] — #444's take-back, widened: what the posting made (its archive, the account it suspended, the
-     SANS tick it put on) and the NEW posting no longer makes today — its date still to come, or its outcome changed —
-     comes back in the same command. When the new posting makes it today too, it stands (the pass then records it). */
-  const due = effectiveToday() > addDays(from, -1)
-  const keep = { archive: due && outcome === 'overseas', suspend: due && outcome === 'overseas', sans: due && outcome === 'sans' }
+  /* HIS OWN DUE MOVES ARE TOLD FIRST (U2 fix round 5, part 1 — his D2908; state/acctlines.ts tellMovesFirst): a posting
+     whose date has come runs at once, INSIDE this door's own command (runLoadedPostings joins it), and with the outcome
+     Delete it takes the man and his account — and with them everything a move of his not yet told owes: his own lines
+     and "Plan of 149 ended: he moved to 150" to 149's admins. Inside that command the move pass can only wait until he
+     is gone (runMoveLines), so it is asked here, at the door's outer entry, after its own refusals and before its
+     command opens — as the hand delete asks (person-delete.ts deletePerson). Every posting door comes through here
+     (the bid sheet's PO, the Post out sheet, the drag-selection's Post out — ui/Matrix.tsx postOutOr), whatever the
+     outcome or date: a move whose day has come is only told sooner. A move the pass was refused today is not sent
+     again (the per-move rule), and the posting runs all the same. */
+  const acct = accountOfPid(id)
+  if (acct) runMoveLines(acct.id)   // (tellMovesFirst's own pass — this file installs it, wireLeaveWarSync)
+  const keep = postingKeeps(from, outcome)
   /* ALWAYS the posting command (`lw.postout` — its permission row, its envelope, what the database will authorise), a
      first posting and a change with nothing to take back included: a bare war write was routed as a generic `lw.edit`,
      a member's own-bid row (Astra's code read 4, 27 Sep 26). The command's gate decides who may; the take-back inside it
@@ -4101,7 +4555,7 @@ export function postOut(id: string, from: string, archive: boolean | PostOutcome
      `postingLinesOf`'s. Saved unchanged, nothing is taken back. */
   const w = getState().postOuts[id]
   const changed = !!w && !!w.to && !(addDays(w.to, 1) === from && outcomeOf(w) === outcome)
-  return takeBack(id, () => setPostOut(id, from, outcome), keep, changed)
+  return takeBack(id, () => setPostOut(id, from, outcome), keep, changed, true, refused)
 }
 
 /* ---- wiring -------------------------------------------------------------- */
@@ -4183,26 +4637,43 @@ function savedSansRun(w: Person | null): string | null {
   return w && !w.gone && outcomeOf(w) === 'sans' && w.to !== null && w.poDone === addDays(w.to, 1) ? addDays(w.to, 1) : null
 }
 let AHEAD_SRC: unknown = null
-let AHEAD: Array<[string, string]> = []
-function sansAheadOf(p: unknown): string | null {
+let aheadVersion = -1
+let AHEAD: Array<[string, string, string]> = []
+function sansAheadOf(p: unknown, iso?: string): string | null {
   let po: Record<string, Person>
   try { po = getState().postOuts } catch { return null }
-  if (po !== AHEAD_SRC) {
+  const here = worldUnit()
+  if (po !== AHEAD_SRC || aheadVersion !== postingVersion) {
     AHEAD_SRC = po
+    aheadVersion = postingVersion
     AHEAD = []
-    for (const id of Object.keys(po)) {
-      const w = po[id]
-      if (w && !w.gone && outcomeOf(w) === 'sans' && w.to !== null && w.poDone !== addDays(w.to, 1)) AHEAD.push([id, addDays(w.to, 1)])
+    const units = WORLD_DOOR ? [here, ...unitList().map(u => u.id).filter(u => u !== here)] : [here]
+    for (const unit of units) {
+      const posts = postingsOf(unit)
+      for (const [id, w] of Object.entries(posts)) {
+        if (!w.gone && outcomeOf(w) === 'sans' && w.to !== null && w.poDone !== addDays(w.to, 1)) {
+          AHEAD.push([id, unit, addDays(w.to, 1)])
+        }
+      }
     }
   }
-  for (const [id, from] of AHEAD) if (rosterBody(id) === p) return from
+  // D2329, D2136. A dated question follows his home that day. Filing without a day keeps the loaded war.
+  for (const [id, unit, from] of AHEAD) {
+    if (rosterBody(id) === p && (!WORLD_DOOR || (iso ? homeOn(id, iso) : here) === unit)) return from
+  }
   return null
 }
 
 export function wireLeaveWarSync(): void {
   /* a fresh wiring (a boot) tries every refused posting again (the fix read, 18 Nov 26 — Opus 1) */
-  PO_REFUSED.clear(); PO_RETRIED.clear()
+  PO_REFUSED.clear(); PO_RETRIED.clear(); PO_FAILED_TOLD.clear()
+  /* …and every move's telling refused (U2 fix round 4, part 2); the doors that change or remove an account ask the
+     move pass to tell that account's own due moves first (state/acctlines.ts tellMovesFirst) */
+  MV_REFUSED.clear()
+  PO_AFTER_MOVE.clear()
+  setTellMovesFirst(account => runMoveLines(account))
   setSansAhead(sansAheadOf)
+  setWithUs(withUsOn)
   /* the days each man's SANS-days line named when a command began — what its struck line must keep (sansunfiled.ts) */
   wireSansBackBefore()
   /* [POST-OUT-OUTCOMES]: the posting's one line names his account only when he has one — the answer installed here, at
@@ -4613,6 +5084,8 @@ export function manningRedDays(dates: readonly string[], verdicts: Record<string
  *  with no screen behind it) — the war imports no scheduler screen. */
 export function openDays(iso: string): void {
   if (!validIso(iso)) return
+  /* the war is his own squadron's page: the window is that squadron's, stamped as it opens (step A, R-O5) */
+  openWinFor('days', pageUnit('own'))
   setDaysWin(iso)
   raptorNotify()
 }
@@ -4716,9 +5189,13 @@ export function replacedCarry(personId: string, n: { remarks?: string; docIds?: 
 export function openInputWindow(iid: string): boolean {
   const row = warInputs().find(r => String(r.iid) === String(iid))
   if (!row) return false
-  if (CURPAGE !== 'inputs') setPage('inputs')
-  setInpEdit(row)
-  raptorNotify()
+  /* THE WINDOW ON THE PAGE DOOR'S `then` (step K6 — the plan §4.5): it opens only once Inputs is the page shown, the
+     input found afresh, so none opens behind a refusal; the tap was taken, whatever the door answers */
+  setPage('inputs', {}, () => {
+    const now = warInputs().find(r => String(r.iid) === String(iid))
+    if (now) setInpEdit(now)
+    raptorNotify()
+  })
   return true
 }
 
@@ -4739,11 +5216,41 @@ export function openInputsPage(): void {
  *  window: the ask is left for the war's own top row (ui/warask.ts, ui/Chrome.tsx), the Leave War is brought to the
  *  front — the sheet is the war's, drawn on its page — and the scheduler's screens are told. The sheet still checks
  *  everything itself (a name, an admin, no overlap): the ask grants nothing. */
-export function openNewPeriod(from: string, to: string): void {
+/* (`pass` — the page door's opts, as its caller hands them: G1-3b, the Fable check's F7 — openWarAt's note) */
+export function openNewPeriod(from: string, to: string, pass: PageOpts = {}): void {
+  /* (asks first, step K6 — the plan §4.5: refused, the new-period ask is not left) */
+  if (ownPageRefused('leavewar')) return
   if (!validIso(from) || !validIso(to) || to < from) return
-  askNewWar({ from, to })
-  if (CURPAGE !== 'leavewar') setPage('leavewar')
+  /* THE DATES STILL HIS TO MAKE A PERIOD OVER — the press's own "still stands", BUILT HERE for every caller (G1-fix8 item 3 —
+     his D2233; Astra's read of fix round 7, finding 4, the fresh Opus's L1): the same person signed in, his own pages
+     still the same squadron's, and Create still not refused for these dates — the sheet's own test, writing nothing
+     (createWarProblem: an admin, no period over any of them; the name is the sheet's to ask, so one is stood in). Judged
+     by the page door after its "Discard what you typed?" card or a wait, before anything closes (state/store.ts
+     goneSince). Before, a period made over the dates while the card stood, Discard dropped the page's form and left the
+     ask for a new period whose Create then refuses. Built into this function, never left to a caller: the Calendar's
+     two buttons, and any button after them, hand it by calling this. A caller's own `still` is judged with it */
+  const who = me(), unit = pageUnit('own')
+  const free = (): boolean => me() === who && pageUnit('own') === unit && !createWarProblem('a period', from, to)
+  const o: PageOpts = { ...pass, still: () => (!pass.still || pass.still()) && free() }
+  /* (the ask is left once the page is there — the door's `then`, step KR-4, F2: a door stopped after its ask leaves none) */
+  /* (a period made from this ask lands on its first day on the grid — the sheet's Create puts the grid in front then
+     (WarSheet.tsx, showWarGrid below); the ask alone, cancelled or refused, leaves the page he left as it was, since his
+     D3606 Balances too — Astra's read of [LW-RETURN-KEEPS-SEARCH], finding 1; the fix round's narrow read, finding 1) */
+  setPage('leavewar', o, () => { askNewWar({ from, to }); raptorNotify() })
   raptorNotify()
+}
+
+/* THE GRID IN FRONT, FOR A DOOR FROM ANOTHER PAGE THAT ASKS FOR A DAY OR A NEW PERIOD (the two blind reads of
+   [LW-RETURN-KEEPS-SEARCH], 11 Dec 26): since his D3606 a war left from Balances keeps Balances up, and the return lands on
+   it — but a door that brings the war forward to SHOW something on the grid (a day, a period just made, a change undone)
+   is no return: the grid comes to the front, Approvals' visit ended, as the bell's line does (openWarAt) — save that the
+   bell's line also shuts an OIL tracker left up and this does not (the fix round's narrow read, finding 2: not new with
+   D3606, filed in [LW-RETURN-KEEPS-SEARCH]). Used by the Calendar's new-period offer once its period is made
+   (ui/WarSheet.tsx create), the schedule's "create the period" (ui/interactions.ts) and an Undo or Redo pressed on another
+   page (state/undo-wire.ts). View state only — not saved, not undone. */
+export function showWarGrid(): void {
+  setApprMode('off')
+  setBalancesUp(false)
 }
 
 /* (the SANS men committed are the WAR'S OWN squadron's on that date — multi-squadron step 4: a 149 SANS man's offer to
@@ -4785,7 +5292,7 @@ export function flyMonth(y: number, m: number, unit: string = warUnit()): Record
 export { DocField } from '../ui/InputWindow'
 export { tillOfISO } from '../engine/inputs'
 export { rowDocIds }
-export { docGet } from '../state/docs'
+export { docGet, draftDocuments, type docPick } from '../state/docs'
 
 /* THE SCHEDULE'S OWN PUCK, for the war's day panel and its one-line leave row (M3 6.3 — his lesson 25: never a look-alike) */
 export function puckHtml(id: string, callsign = ''): string {

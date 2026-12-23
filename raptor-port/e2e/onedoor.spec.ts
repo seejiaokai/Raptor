@@ -57,8 +57,12 @@ for (const [label, vp] of VIEWS) {
     /* picked on the app's own calendar ([ONE-DATE-CALENDAR], 13 Oct 26 — the box was the phone's date box) */
     await pickDate(page, '#accArPostIn', '2026-10-19')
     await page.click('#accArRestore')
-    await expect(page.locator('#accList [data-person="rocky"]')).toHaveCount(1)
-    await expect(page.locator('[data-testid="dot-signin-rocky"]')).toHaveAttribute('aria-label', 'Can sign in')
+    /* (re-pointed at U5's Pass C — his D3081, one place; the orchestrator's answer D9 to Pass 0: his post-in of 19 Oct is
+       still to come, so until that day he stands under "Incoming" alone, never on People as well — his full row there,
+       his Sign-in dot with it) */
+    await expect(page.locator('[data-testid="acc-incoming"] [data-person="rocky"]')).toHaveCount(1)
+    await expect(page.locator('#accList [data-person="rocky"]')).toHaveCount(0)
+    await expect(page.locator('[data-testid="acc-incoming"] [data-testid="dot-signin-rocky"]')).toHaveAttribute('aria-label', 'Can sign in')
 
     /* the months between read away; his earlier months stand; he counts again from the post-in */
     await warMonth(page, 'OCT')

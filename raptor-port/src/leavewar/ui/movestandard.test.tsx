@@ -17,6 +17,15 @@ import { canEditCell, memberToday } from '../engine'
 import { Matrix } from './Matrix'
 import { SelectSheet } from './SelectSheet'
 import type { Selection } from './select'
+import { setSession, setMe } from '../../state/auth'
+import { initStore as raptorInitStore } from '../../state/store'
+import { installGlobalUndo } from '../../state/undo-wire'
+import { globalUndo, _resetTimeline } from '../../undo/timeline'
+import { projectPeople } from '../state/raptorRoster'
+import { clearRecordById, setPeople } from '../state/store'
+import { installAbsenceDoor } from '../sync'
+import { ELOG, elogClear } from '../../engine/editlog'
+import { NOTICES, noticesFor, noticeWords } from '../../state/notices'
 
 beforeEach(() => {
   initStore(memoryBackend())
@@ -375,19 +384,37 @@ describe('FR4 — Decide over a picked range, from a day with no bid (Fable 4, A
   })
 })
 
-describe('FR5 — the banner names a refused bid that stays (Astra 3)', () => {
-  it('a live morning beside a refused one: "1 entry · 1 refused bid stays"', () => {
-    setCell(P, '2026-02-11', '*LL')
-    const refused = bidsAt(P, '2026-02-11')[0]!.id
-    expect(decideRequestById(P, '2026-02-11', refused, 'refused')).toBe(true)
-    setCell(P, '2026-02-11', '*OL')
-    const live = bidsAt(P, '2026-02-11').find((r: any) => r.id !== refused)!
-    render(<Matrix />)
-    fireEvent.click(screen.getByTestId(`cell-${P}-2026-02-11`))
-    fireEvent.click(screen.getByTestId(`dl-move-${live.id}`))
-    const said = screen.getByTestId('move-banner').textContent!
-    expect(said).toContain('1 entry')
-    expect(said).toContain('1 refused bid stays')
+describe('fix D1', () => {
+  it('D4093 — FR5, the second admin’s morning stands alone and Move names no refusal left behind', () => {
+    const admin = (pid: string) => {
+      setSession({ user: pid, role: 'admin' }); setMe(pid); setRole('admin'); setViewer(pid)
+    }
+    const p = 'bane', day = '2026-02-10'
+    try {
+      admin('rocky')
+      raptorInitStore(); setPeople(projectPeople()); installAbsenceDoor()
+      _resetTimeline(); lwHistInit(); installGlobalUndo()
+      NOTICES.length = 0; elogClear()
+      expect(setCell(p, day, '*LL')).toBe(true)
+      const refused = bidsAt(p, day)[0]!.id
+      expect(decideRequestById(p, day, refused, 'refused')).toBe(true)
+      expect(clearRecordById(p, day, refused)).toBe(true)
+      admin('stiff')
+      expect(setCell(p, day, '*OL')).toBe(true)
+      admin('rocky')
+      expect(globalUndo().reason).toContain('Saber added leave for Tue 10 Feb after your action — it can’t be undone now.')
+      expect(bidsAt(p, day)).toMatchObject([{ code: '*OL', state: 'pending' }])
+      expect(ELOG.rows.some(r => r.date === day && r.lbl.includes('Ranger') && r.lbl.endsWith('refused'))).toBe(true)
+      expect(noticesFor(p).map(noticeWords)).toContainEqual(expect.objectContaining({ what: 'LL (AM) refused', who: 'Hex' }))
+      render(<Matrix />)
+      fireEvent.click(screen.getByTestId(`cell-${p}-${day}`))
+      fireEvent.click(screen.getByTestId('decide-shift'))
+      const said = screen.getByTestId('move-banner').textContent!
+      expect(said).toContain('1 entry')
+      expect(said).not.toContain('refused bid stays')
+    } finally {
+      _resetTimeline(); setSession(null); setMe('bane'); setViewer(null)
+    }
   })
 })
 

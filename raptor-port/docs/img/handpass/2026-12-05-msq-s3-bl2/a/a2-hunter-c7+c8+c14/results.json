@@ -1,0 +1,327 @@
+{
+ "lot": "a2-hunter-c7+c8+c14",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:21:00.206Z",
+ "results": [
+  {
+   "id": "setup",
+   "verdict": "RECORD",
+   "saw": {
+    "g1": [
+     "Saved"
+    ],
+    "g2": [
+     "Saved"
+    ],
+    "menu": [
+     "142",
+     "149",
+     "150"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "setup-hunter-bell",
+   "verdict": "RECORD",
+   "saw": {
+    "show": [
+     "142+",
+     "149+",
+     "150+"
+    ],
+    "lines": [
+     "Hunter / Sun 6 Dec / Given Plan of 150: full access to 150 · Saber",
+     "Hunter / Sun 6 Dec / Given Plan of 149: full access to 149 · Saber"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C7-real-bell-while-slid",
+   "verdict": "RECORD",
+   "saw": {
+    "slid": "rgb(143, 212, 54)",
+    "realShow149": "149+ rgb(212, 175, 55)",
+    "lines": [
+     "Hunter / Sun 6 Dec / Given Plan of 150:  | num null null | after null null | dot rgb(59, 198, 232)",
+     "Hunter / Sun 6 Dec / Given Plan of 149:  | num null null | after null null | dot rgb(59, 198, 232)"
+    ],
+    "preview": "rgb(143, 212, 54)",
+    "note": "reading — what the real bell shows with a slide open"
+   },
+   "pics": []
+  },
+  {
+   "id": "C7 the real bell does NOT wear an unsaved slide",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     "142+ rgb(242, 140, 40)",
+     "149+ rgb(212, 175, 55)",
+     "150+ rgb(59, 130, 246)"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C7 after Save the real bell wears it",
+   "verdict": "PASS",
+   "saw": {
+    "slid": "rgb(143, 212, 54)",
+    "show": [
+     "142+ rgb(242, 140, 40)",
+     "149+ rgb(143, 212, 54)",
+     "150+ rgb(59, 130, 246)"
+    ],
+    "lines": [
+     "Hunter / Sun 6 Dec / Given Plan of 150:  | num null null | after null null | dot rgb(59, 198, 232)",
+     "Hunter / Sun 6 Dec / Given Plan of 149:  | num null null | after null null | dot rgb(59, 198, 232)"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C8 first Escape closes the bell only; row and slide stay",
+   "verdict": "PASS",
+   "saw": {
+    "slid": "rgb(212, 206, 54)",
+    "e1": {
+     "bellOpen": false,
+     "st": {
+      "open": "149",
+      "hue": {
+       "v": 58,
+       "min": 0,
+       "max": 359
+      },
+      "light": {
+       "v": 52,
+       "min": 39,
+       "max": 88
+      },
+      "save": {
+       "lit": true
+      },
+      "reset": {
+       "lit": true
+      },
+      "focus": "bellbtn on"
+     },
+     "sw": "rgb(212, 206, 54)",
+     "active": "notifyBell"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C8-second-escape-bell",
+   "verdict": "RECORD",
+   "saw": {
+    "e2": {
+     "bellOpen": false,
+     "st": {
+      "open": "149",
+      "hue": {
+       "v": 58,
+       "min": 0,
+       "max": 359
+      },
+      "light": {
+       "v": 52,
+       "min": 39,
+       "max": 88
+      },
+      "save": {
+       "lit": true
+      },
+      "reset": {
+       "lit": true
+      },
+      "focus": "bellbtn on"
+     },
+     "sw": "rgb(212, 206, 54)"
+    },
+    "note": "reading (c)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C8 first Escape closes the Schedules menu only; row and slide stay",
+   "verdict": "PASS",
+   "saw": {
+    "menuUp": true,
+    "slid2": "rgb(212, 206, 54)",
+    "m1": {
+     "menuStill": false,
+     "st": {
+      "open": "149",
+      "hue": {
+       "v": 58,
+       "min": 0,
+       "max": 359
+      },
+      "light": {
+       "v": 52,
+       "min": 39,
+       "max": 88
+      },
+      "save": {
+       "lit": true
+      },
+      "reset": {
+       "lit": true
+      },
+      "focus": "sqm-btn"
+     },
+     "sw": "rgb(212, 206, 54)",
+     "active": "sqnMenuBtn"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C8-second-escape-menu",
+   "verdict": "RECORD",
+   "saw": {
+    "st": {
+     "open": "149",
+     "hue": {
+      "v": 58,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 52,
+      "min": 39,
+      "max": 88
+     },
+     "save": {
+      "lit": true
+     },
+     "reset": {
+      "lit": true
+     },
+     "focus": "sqm-btn"
+    },
+    "sw": "rgb(212, 206, 54)",
+    "note": "reading (c)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C14-preview-facts",
+   "verdict": "RECORD",
+   "saw": {
+    "inert": true,
+    "ariaHidden": "true",
+    "pe": "auto",
+    "cursor": "default",
+    "tabindexButtons": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "lines": 2,
+    "markAll": false,
+    "words": "HunterSun 6 DecGiven Plan of 150: full access to 150 · SabernowHunterSun 6 DecGiven Plan of 149: full access to 149 · SabernowShow142149150"
+   },
+   "pics": []
+  },
+  {
+   "id": "C14 clicking the preview changes nothing (real bell, page, lines)",
+   "verdict": "PASS",
+   "saw": {
+    "results": {
+     "show149": {
+      "pageNow": "admin",
+      "previewShow149": true,
+      "cursorAt": "auto"
+     },
+     "line": {
+      "pageNow": "admin",
+      "previewShow149": true,
+      "cursorAt": "auto"
+     },
+     "dot": {
+      "pageNow": "admin",
+      "previewShow149": true,
+      "cursorAt": "auto"
+     }
+    },
+    "realBeforeAfterSame": true,
+    "show": [
+     "142+ rgb(242, 140, 40)",
+     "149+ rgb(212, 175, 55)",
+     "150+ rgb(59, 130, 246)"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C14 Tab never stops inside the preview",
+   "verdict": "PASS",
+   "saw": {
+    "stops": [
+     "adm-cat",
+     "adm-jump",
+     "adm-jump",
+     "adm-cat",
+     "adm-cat",
+     "adm-cat",
+     "adm-cat on",
+     "dsp-rowbtn",
+     "dsp-rowbtn",
+     "dsp-rowbtn",
+     "BODY",
+     "sqnMenuBtn",
+     "A",
+     "A",
+     "A",
+     "A",
+     "A",
+     "A",
+     "A",
+     "A",
+     "on",
+     "fastSync",
+     "notifyBell",
+     "insightBtn",
+     "logout"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C14-real-149-off-then-preview",
+   "verdict": "RECORD",
+   "saw": {
+    "previewShow": [
+     "HunterSun 6 DecGiven Plan of 150: full access to 150 · Sabernow-",
+     "HunterSun 6 DecGiven Plan of 149: full access to 149 · Sabernow-",
+     "142+",
+     "149+",
+     "150+"
+    ],
+    "rowsStillListed": [
+     "142",
+     "149",
+     "150"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

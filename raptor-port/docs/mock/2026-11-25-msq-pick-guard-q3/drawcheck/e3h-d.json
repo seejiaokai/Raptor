@@ -1,0 +1,935 @@
+{
+ "state": "e3h-d",
+ "drawing": {
+  "script": "scripts/handpass/n176/draw-e3.mjs",
+  "shot": "e3h-d-bell-crop"
+ },
+ "recorded": "2026-12-08T15:59:26.098Z",
+ "drawnOn": "b9a7fcc23 (26 Nov 26), its world replayed by chat 326 (8 Dec 26)",
+ "checkout": "",
+ "viewport": {
+  "w": 1536,
+  "h": 864
+ },
+ "dpr": 2,
+ "scroll": {
+  "x": 0,
+  "y": 0
+ },
+ "parts": {
+  "list": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 870,
+    "y": 50,
+    "w": 348,
+    "h": 310.8
+   },
+   "ink": {
+    "x": 886,
+    "y": 62,
+    "w": 316,
+    "h": 284.8
+   },
+   "text": "149 Squadron Day Tue 8 Dec 1 input needs an OIL answer · Saber 28 min 150 Squadron Day Tue 8 Dec 1 input needs an OIL answer · Saber now 142 Duty Tue 8 Dec You were added · Saber 28 min Hunter Tue 8 Dec Given View of 150 · Saber 32 min Hunter Tue 8 Dec Given Plan of 149: full access to 149 · Saber 32 min Show 142 149 Mark all read",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(20, 24, 29)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)"
+    ],
+    "corners": [
+     "10px",
+     "10px",
+     "10px",
+     "10px"
+    ],
+    "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.bell-list"
+  },
+  "l142-line": {
+   "found": true,
+   "count": 5,
+   "box": {
+    "x": 875,
+    "y": 158.5,
+    "w": 338,
+    "h": 51.8
+   },
+   "ink": {
+    "x": 902,
+    "y": 165.5,
+    "w": 300,
+    "h": 35.9
+   },
+   "text": "142 Duty Tue 8 Dec You were added · Saber 28 min",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "7px",
+     "7px",
+     "7px",
+     "7px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "normal"
+   },
+   "tag": "button.bl-line.unread"
+  },
+  "l142-dot": {
+   "found": true,
+   "count": 5,
+   "box": {
+    "x": 886,
+    "y": 171.5,
+    "w": 7,
+    "h": 7
+   },
+   "ink": null,
+   "text": "",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(59, 198, 232)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "50%",
+     "50%",
+     "50%",
+     "50%"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "normal"
+   },
+   "tag": "span.bl-dot"
+  },
+  "l142-num": {
+   "found": true,
+   "count": 3,
+   "box": {
+    "x": 902,
+    "y": 169.5,
+    "w": 32,
+    "h": 13.5
+   },
+   "ink": {
+    "x": 908.5,
+    "y": 169.5,
+    "w": 19.1,
+    "h": 12
+   },
+   "text": "142",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(255, 255, 255, 0.08)",
+    "image": "",
+    "edge": [
+     "1px solid rgba(255, 255, 255, 0.22)",
+     "1px solid rgba(255, 255, 255, 0.22)",
+     "1px solid rgba(255, 255, 255, 0.22)",
+     "1px solid rgba(255, 255, 255, 0.22)"
+    ],
+    "corners": [
+     "3px",
+     "3px",
+     "3px",
+     "3px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "center",
+    "justify": "normal",
+    "font": "800 8.5px",
+    "spacing": "0.68px"
+   },
+   "tag": "span.bl-sqn"
+  },
+  "l142-name": {
+   "found": true,
+   "count": 5,
+   "box": {
+    "x": 941,
+    "y": 165.5,
+    "w": 28.2,
+    "h": 17
+   },
+   "ink": {
+    "x": 941,
+    "y": 165.5,
+    "w": 28.2,
+    "h": 17
+   },
+   "text": "Duty",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "600 13px",
+    "spacing": "normal"
+   },
+   "tag": "b.bl-name"
+  },
+  "l142-day": {
+   "found": true,
+   "count": 5,
+   "box": {
+    "x": 976.2,
+    "y": 165.5,
+    "w": 57,
+    "h": 17
+   },
+   "ink": {
+    "x": 976.2,
+    "y": 165.5,
+    "w": 57,
+    "h": 17
+   },
+   "text": "Tue 8 Dec",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "normal"
+   },
+   "tag": "i.bl-day"
+  },
+  "l142-what": {
+   "found": true,
+   "count": 5,
+   "box": {
+    "x": 902,
+    "y": 185.4,
+    "w": 256.3,
+    "h": 16.9
+   },
+   "ink": {
+    "x": 902,
+    "y": 185.4,
+    "w": 129.3,
+    "h": 16
+   },
+   "text": "You were added · Saber",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 12.5px",
+    "spacing": "normal"
+   },
+   "tag": "span.bl-what"
+  },
+  "h149-line": {
+   "found": true,
+   "count": 5,
+   "box": {
+    "x": 875,
+    "y": 55,
+    "w": 338,
+    "h": 51.8
+   },
+   "ink": {
+    "x": 902,
+    "y": 62,
+    "w": 300,
+    "h": 35.9
+   },
+   "text": "149 Squadron Day Tue 8 Dec 1 input needs an OIL answer · Saber 28 min",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "7px",
+     "7px",
+     "7px",
+     "7px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "normal"
+   },
+   "tag": "button.bl-line.unread"
+  },
+  "h149-dot": {
+   "found": true,
+   "count": 5,
+   "box": {
+    "x": 886,
+    "y": 68,
+    "w": 7,
+    "h": 7
+   },
+   "ink": null,
+   "text": "",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(59, 198, 232)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "50%",
+     "50%",
+     "50%",
+     "50%"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "normal"
+   },
+   "tag": "span.bl-dot"
+  },
+  "h149-num": {
+   "found": true,
+   "count": 3,
+   "box": {
+    "x": 902,
+    "y": 66,
+    "w": 32,
+    "h": 13.5
+   },
+   "ink": {
+    "x": 908.5,
+    "y": 66,
+    "w": 19.1,
+    "h": 12
+   },
+   "text": "149",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(255, 255, 255, 0.08)",
+    "image": "",
+    "edge": [
+     "1px solid rgba(255, 255, 255, 0.22)",
+     "1px solid rgba(255, 255, 255, 0.22)",
+     "1px solid rgba(255, 255, 255, 0.22)",
+     "1px solid rgba(255, 255, 255, 0.22)"
+    ],
+    "corners": [
+     "3px",
+     "3px",
+     "3px",
+     "3px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "center",
+    "justify": "normal",
+    "font": "800 8.5px",
+    "spacing": "0.68px"
+   },
+   "tag": "span.bl-sqn"
+  },
+  "h149-name": {
+   "found": true,
+   "count": 5,
+   "box": {
+    "x": 941,
+    "y": 62,
+    "w": 83.5,
+    "h": 17
+   },
+   "ink": {
+    "x": 941,
+    "y": 62,
+    "w": 83.5,
+    "h": 17
+   },
+   "text": "Squadron Day",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "600 13px",
+    "spacing": "normal"
+   },
+   "tag": "b.bl-name"
+  },
+  "h149-what": {
+   "found": true,
+   "count": 5,
+   "box": {
+    "x": 902,
+    "y": 81.9,
+    "w": 256.3,
+    "h": 16.9
+   },
+   "ink": {
+    "x": 902,
+    "y": 81.9,
+    "w": 197,
+    "h": 16
+   },
+   "text": "1 input needs an OIL answer · Saber",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 12.5px",
+    "spacing": "normal"
+   },
+   "tag": "span.bl-what"
+  },
+  "own-line": {
+   "found": true,
+   "count": 5,
+   "box": {
+    "x": 875,
+    "y": 262.1,
+    "w": 338,
+    "h": 51.8
+   },
+   "ink": {
+    "x": 902,
+    "y": 269.1,
+    "w": 300,
+    "h": 35.9
+   },
+   "text": "Hunter Tue 8 Dec Given Plan of 149: full access to 149 · Saber 32 min",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "7px",
+     "7px",
+     "7px",
+     "7px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "normal"
+   },
+   "tag": "button.bl-line.unread"
+  },
+  "own-dot": {
+   "found": true,
+   "count": 5,
+   "box": {
+    "x": 886,
+    "y": 275.1,
+    "w": 7,
+    "h": 7
+   },
+   "ink": null,
+   "text": "",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(59, 198, 232)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "50%",
+     "50%",
+     "50%",
+     "50%"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "normal"
+   },
+   "tag": "span.bl-dot"
+  },
+  "own-t": {
+   "found": true,
+   "count": 5,
+   "box": {
+    "x": 902,
+    "y": 270.1,
+    "w": 256.3,
+    "h": 16.9
+   },
+   "ink": {
+    "x": 941,
+    "y": 269.1,
+    "w": 105.1,
+    "h": 17
+   },
+   "text": "Hunter Tue 8 Dec",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "normal"
+   },
+   "tag": "span.bl-t"
+  },
+  "own-name": {
+   "found": true,
+   "count": 5,
+   "box": {
+    "x": 941,
+    "y": 269.1,
+    "w": 41.1,
+    "h": 17
+   },
+   "ink": {
+    "x": 941,
+    "y": 269.1,
+    "w": 41.1,
+    "h": 17
+   },
+   "text": "Hunter",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "600 13px",
+    "spacing": "normal"
+   },
+   "tag": "b.bl-name"
+  },
+  "own-day": {
+   "found": true,
+   "count": 5,
+   "box": {
+    "x": 989.1,
+    "y": 269.1,
+    "w": 57,
+    "h": 17
+   },
+   "ink": {
+    "x": 989.1,
+    "y": 269.1,
+    "w": 57,
+    "h": 17
+   },
+   "text": "Tue 8 Dec",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "normal"
+   },
+   "tag": "i.bl-day"
+  },
+  "own-what": {
+   "found": true,
+   "count": 5,
+   "box": {
+    "x": 902,
+    "y": 289,
+    "w": 256.3,
+    "h": 16.9
+   },
+   "ink": {
+    "x": 902,
+    "y": 289,
+    "w": 237.5,
+    "h": 16
+   },
+   "text": "Given Plan of 149: full access to 149 · Saber",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 12.5px",
+    "spacing": "normal"
+   },
+   "tag": "span.bl-what"
+  },
+  "show": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 882,
+    "y": 324.8,
+    "w": 132.7,
+    "h": 28
+   },
+   "ink": {
+    "x": 886,
+    "y": 330.8,
+    "w": 116.7,
+    "h": 16
+   },
+   "text": "Show 142 149",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span.bl-sqns.last"
+  },
+  "show-label": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 882,
+    "y": 330.8,
+    "w": 32.6,
+    "h": 16
+   },
+   "ink": {
+    "x": 886,
+    "y": 330.8,
+    "w": 28.6,
+    "h": 16
+   },
+   "text": "Show",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span.bl-more"
+  },
+  "show-142": {
+   "found": true,
+   "count": 2,
+   "box": {
+    "x": 920.6,
+    "y": 324.8,
+    "w": 44,
+    "h": 28
+   },
+   "ink": {
+    "x": 932.6,
+    "y": 331.8,
+    "w": 20,
+    "h": 14
+   },
+   "text": "142",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(59, 198, 232, 0.16)",
+    "image": "",
+    "edge": [
+     "1px solid rgba(59, 198, 232, 0.6)",
+     "1px solid rgba(59, 198, 232, 0.6)",
+     "1px solid rgba(59, 198, 232, 0.6)",
+     "1px solid rgba(59, 198, 232, 0.6)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(59, 198, 232)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.fchip.on"
+  },
+  "show-149": {
+   "found": true,
+   "count": 2,
+   "box": {
+    "x": 970.6,
+    "y": 324.8,
+    "w": 44,
+    "h": 28
+   },
+   "ink": {
+    "x": 982.6,
+    "y": 331.8,
+    "w": 20,
+    "h": 14
+   },
+   "text": "149",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(59, 198, 232, 0.16)",
+    "image": "",
+    "edge": [
+     "1px solid rgba(59, 198, 232, 0.6)",
+     "1px solid rgba(59, 198, 232, 0.6)",
+     "1px solid rgba(59, 198, 232, 0.6)",
+     "1px solid rgba(59, 198, 232, 0.6)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(59, 198, 232)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.fchip.on"
+  }
+ },
+ "approved": {
+  "picture": "e3h-d-bell-crop.png",
+  "identical": false,
+  "differs": "4118 pixels in [266,135,691,565]"
+ }
+}

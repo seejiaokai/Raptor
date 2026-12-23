@@ -1,0 +1,15 @@
+import { say, sleep, pressAt, press, K, state, fileInput, openInputsList } from './wc-lib.mjs'
+say('wc-explore10b v1')
+const s = await K.open('base'); const { page } = s
+await K.signIn(s, 'us9')
+say('osprey filed', JSON.stringify(await fileInput(s, { rmk: 'wc W17 training', day: '15', type: 'Training' })))
+await K.signOut(s); await K.signIn(s, 'ad9')
+await K.go(s, 'inputs'); await sleep(900)
+await page.evaluate(() => { const b = document.getElementById('inGear'); if (b) b.setAttribute('data-wc', 'gear') })
+await pressAt(s, '[data-wc="gear"]', 900)
+await press(s, 'Calendar…', { exact: false, ms: 1000 })
+await pressAt(s, '[data-testid="hol-add"]', 900)
+await K.shot(s, 'x10-holform')
+const dump = () => page.evaluate(() => [...document.querySelectorAll('[data-testid="win-holiday"] button,[data-testid="win-holiday"] input,[data-testid="win-holiday"] select')].filter(b => b.getBoundingClientRect().width > 1).map(b => b.tagName[0] + (b.id ? '#' + b.id : '') + (b.dataset.testid ? '@' + b.dataset.testid : '') + ':' + (b.value || b.getAttribute('aria-label') || b.textContent.replace(/\s+/g, ' ').trim()).slice(0, 28)).slice(0, 70))
+say('form', JSON.stringify(await dump()))
+await K.done(s); await K.closeAll()

@@ -1,0 +1,42 @@
+// @vitest-environment jsdom
+/* opus reader probe, fix round 4 — step 2 ("where he stands today") for a man of another squadron who is ARCHIVED unseen
+   under his open People row: does the keys' answer go to a heading over a list that does not hold him? */
+import { describe, it, expect, afterEach } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, PID, SIGN } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { accountsLoad, signIn, sessionFor } from '../state/accounts'
+import { SESSION, ME, setSession, setMe } from '../state/auth'
+import { unitsLoad } from '../state/units'
+import { archivePerson } from '../leavewar/sync'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => cleanup())
+const reload = () => { unitsLoad(); accountsLoad() }
+function asOther<T>(who: keyof typeof SIGN, fn: () => T): T {
+  const s0 = SESSION, me0 = ME
+  const s1 = sessionFor(signIn(SIGN[who][0], SIGN[who][1]) as any)
+  setSession(s1); setMe(s1.pid)
+  try { return fn() } finally { setSession(s0); setMe(me0) }
+}
+function Live() { useVersion(); return <UsersPanel shown /> }
+const esc = async () => { await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) }) }
+
+describe('opus probe 2', () => {
+  it('Kestrel opens Hunter (a Plan holder, home 142) on People; Saber archives Hunter unseen; Escape', async () => {
+    signInAs('kestrel')
+    const page = render(<Live />)
+    const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
+    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.hunter}"] .acc-tap`)!) })
+    $(`[data-testid="acc-groups"] .acc-row[data-person="${PID.hunter}"] #accEdCancel`)!.focus()
+    const r = asOther('saber', () => archivePerson(PID.hunter))
+    console.log('archive said', r.bad); reload()
+    await esc()
+    const a = document.activeElement as HTMLElement
+    console.log('-> ', a === document.body ? 'BODY' : a.id || a.getAttribute('data-fold') || a.closest('.acc-row')?.getAttribute('data-person'),
+      '| 142 holds Hunter:', !!$(`[data-testid="acc-folds"] .acc-row[data-person="${PID.hunter}"]`), '| edit open:', !!$('.acc-edit'))
+    expect(a, 'never a heading over a list that does not hold him (step 4\'s own rule, R4-2): the search box').toBe($('#accFind'))
+  })
+})

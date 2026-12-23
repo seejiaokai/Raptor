@@ -1,0 +1,402 @@
+{
+ "lot": "plain",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T03:23:09.626Z",
+ "results": [
+  {
+   "id": "P1 (d) RECORD: Help's lead sentence under \"Report a problem\" (known word question — the brief)",
+   "verdict": "RECORD",
+   "saw": {
+    "lead": "Spotted something wrong, or something that could work better? The schedulers see every report."
+   },
+   "pics": [
+    "P1d-help-open.png"
+   ]
+  },
+  {
+   "id": "P1 (d) Send with nothing typed is refused with a note and files nothing",
+   "verdict": "PASS",
+   "saw": {
+    "notes": [
+     "Describe the problem first — a sentence is plenty"
+    ]
+   },
+   "pics": [
+    "P1d-send-empty-0.png",
+    "P1d-send-empty.png"
+   ]
+  },
+  {
+   "id": "P1 (d) a category and words, Send: \"Report sent — thank you\", the box emptied, the report under \"Your reports\" (its category and words); no Undo step",
+   "verdict": "PASS",
+   "saw": {
+    "notes": [
+     "Report sent — thank you"
+    ],
+    "mine": [
+     "Inputs & calendar5/12 11:21Walk C d: the week did not scroll after Jump to a date."
+    ],
+    "undo": [
+     null,
+     null
+    ]
+   },
+   "pics": [
+    "P1d-send-0.png",
+    "P1d-send.png",
+    "06-P1d-your-reports.png"
+   ]
+  },
+  {
+   "id": "P1 (d) after a reload and signing in again, \"Your reports\" still holds it",
+   "verdict": "PASS",
+   "saw": {
+    "mine": [
+     "Inputs & calendar5/12 11:21Walk C d: the week did not scroll after Jump to a date."
+    ]
+   },
+   "pics": [
+    "07-P1d-after-reload.png"
+   ]
+  },
+  {
+   "id": "P1 (d) Logout signs him out to the sign-in card",
+   "verdict": "PASS",
+   "saw": {},
+   "pics": [
+    "P1d-logout.png"
+   ]
+  },
+  {
+   "id": "P2 (d) Saber: the bell lit by Ranger's report; a press takes him to it (Help) or opens the list; Help's \"Bug reports\" lists it NEW with its squadron \"142\"; the bell dark after",
+   "verdict": "PASS",
+   "saw": {
+    "lit": true,
+    "pressedTo": "help",
+    "listOpen": false,
+    "list": {
+     "head": "1 report, newest first.",
+     "rows": [
+      "142Inputs & calendarNEW5/12 11:21 · RangerWalk C d: the week did not scroll after Jump to a date."
+     ],
+     "nums": [
+      [
+       "142",
+       "rgb(182, 192, 203)"
+      ]
+     ],
+     "fresh": 1
+    },
+    "lit2": false
+   },
+   "pics": [
+    "P2d-bell-press-0.png",
+    "P2d-bell-press.png",
+    "12-P2d-help-list.png"
+   ]
+  },
+  {
+   "id": "P2 (d) RECORD: where a press on his lit bell took him, and the list's head",
+   "verdict": "RECORD",
+   "saw": {
+    "where": {
+     "page": "help",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "head": "1 report, newest first.",
+    "fresh": 1
+   },
+   "pics": [
+    "P2d-bell-press.png",
+    "12-P2d-help-list.png"
+   ]
+  },
+  {
+   "id": "P1 (p) the ☰ menu opens, and closes by Escape, by a tap on its shade, and by a page link (which opens Help)",
+   "verdict": "PASS",
+   "saw": {
+    "esc0": true,
+    "escClosed": true,
+    "shadeClosed": true,
+    "linkClosed": true,
+    "onHelp": true
+   },
+   "pics": [
+    "P1p-menu-open.png",
+    "P1p-menu-escape.png",
+    "P1p-menu-shade-tap.png",
+    "P1p-menu-help-link.png"
+   ]
+  },
+  {
+   "id": "P1 (p) RECORD: Help's lead sentence under \"Report a problem\" (known word question — the brief)",
+   "verdict": "RECORD",
+   "saw": {
+    "lead": "Spotted something wrong, or something that could work better? The schedulers see every report."
+   },
+   "pics": [
+    "P1p-help-open.png"
+   ]
+  },
+  {
+   "id": "P1 (p) Send with nothing typed is refused with a note and files nothing",
+   "verdict": "PASS",
+   "saw": {
+    "notes": [
+     "Describe the problem first — a sentence is plenty"
+    ]
+   },
+   "pics": [
+    "P1p-send-empty-0.png",
+    "P1p-send-empty.png"
+   ]
+  },
+  {
+   "id": "P1 (p) a category and words, Send: \"Report sent — thank you\", the box emptied, the report under \"Your reports\" (its category and words); no Undo step",
+   "verdict": "PASS",
+   "saw": {
+    "notes": [
+     "Report sent — thank you"
+    ],
+    "mine": [
+     "Inputs & calendar5/12 11:21Walk C p: the week did not scroll after Jump to a date."
+    ],
+    "undo": [
+     null,
+     null
+    ]
+   },
+   "pics": [
+    "P1p-send-0.png",
+    "P1p-send.png",
+    "24-P1p-your-reports.png"
+   ]
+  },
+  {
+   "id": "P1 (p) after a reload and signing in again, \"Your reports\" still holds it",
+   "verdict": "PASS",
+   "saw": {
+    "mine": [
+     "Inputs & calendar5/12 11:21Walk C p: the week did not scroll after Jump to a date."
+    ]
+   },
+   "pics": [
+    "25-P1p-after-reload.png"
+   ]
+  },
+  {
+   "id": "P1 (p) Logout signs him out to the sign-in card",
+   "verdict": "PASS",
+   "saw": {},
+   "pics": [
+    "P1p-menu-logout.png"
+   ]
+  },
+  {
+   "id": "P2 (p) Saber: the bell lit by Ranger's report; a press takes him to it (Help) or opens the list; Help's \"Bug reports\" lists it NEW with its squadron \"142\"; the bell dark after",
+   "verdict": "PASS",
+   "saw": {
+    "lit": true,
+    "pressedTo": "help",
+    "listOpen": false,
+    "list": {
+     "head": "1 report, newest first.",
+     "rows": [
+      "142Inputs & calendarNEW5/12 11:21 · RangerWalk C p: the week did not scroll after Jump to a date."
+     ],
+     "nums": [
+      [
+       "142",
+       "rgb(182, 192, 203)"
+      ]
+     ],
+     "fresh": 1
+    },
+    "lit2": false
+   },
+   "pics": [
+    "P2p-bell-press-0.png",
+    "P2p-bell-press.png",
+    "30-P2p-help-list.png"
+   ]
+  },
+  {
+   "id": "P2 (p) RECORD: where a press on his lit bell took him, and the list's head",
+   "verdict": "RECORD",
+   "saw": {
+    "where": {
+     "page": "help",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "head": "1 report, newest first.",
+    "fresh": 1
+   },
+   "pics": [
+    "P2p-bell-press.png",
+    "30-P2p-help-list.png"
+   ]
+  },
+  {
+   "id": "P3 (d) Kestrel signs 149's Monday: each box shows the name chosen, PLANNED BY \"Hunter · 142\"",
+   "verdict": "FAIL",
+   "saw": {
+    "signed": [
+     {
+      "k": "cur",
+      "who": "Kestrel",
+      "ok": true,
+      "shown": "Kestrel",
+      "win": []
+     },
+     {
+      "k": "sked",
+      "who": "Kestrel",
+      "ok": true,
+      "shown": "Kestrel",
+      "win": []
+     },
+     {
+      "k": "plan",
+      "who": "Hunter · 142",
+      "ok": false,
+      "shown": "— name —",
+      "win": []
+     },
+     {
+      "k": "appr",
+      "who": "Kestrel",
+      "ok": true,
+      "shown": "Kestrel",
+      "win": []
+     }
+    ]
+   },
+   "pics": [
+    "P3d-boxes-signed.png"
+   ]
+  },
+  {
+   "id": "P3 (d) Publish day: the Signed line on Edit Schedule reads \"… PLANNED Hunter · 142 …\"",
+   "verdict": "FAIL",
+   "saw": {
+    "pub": {
+     "at": {
+      "x": 195,
+      "y": 265
+     },
+     "confirmed": null,
+     "win": []
+    },
+    "sl": []
+   },
+   "pics": [
+    "P3d-publish-0.png",
+    "P3d-publish.png",
+    "34-P3d-edit-signed-line.png"
+   ]
+  },
+  {
+   "id": "P3 (d) View-only Sched draws the same Signed line",
+   "verdict": "FAIL",
+   "saw": {
+    "sv": []
+   },
+   "pics": [
+    "35-P3d-view-signed-line.png"
+   ]
+  },
+  {
+   "id": "P3 (d) the Scheduler Board draws the same Signed line, and ✓ Done closes it",
+   "verdict": "FAIL",
+   "saw": {
+    "sb": [],
+    "done": true,
+    "closed": true
+   },
+   "pics": [
+    "P3d-board-open.png",
+    "38-P3d-board-signed-line.png",
+    "P3d-board-done.png"
+   ]
+  },
+  {
+   "id": "P3 (p) Osprey (149's member) on his phone: View-only Sched's Signed line names \"Hunter · 142\" (names only on a phone)",
+   "verdict": "FAIL",
+   "saw": {
+    "so": []
+   },
+   "pics": [
+    "40-P3p-osprey-view-signed-line.png"
+   ]
+  },
+  {
+   "id": "P3 (p) Kestrel on the phone signs 149's Tuesday (PLANNED BY \"Hunter · 142\") and publishes it; the Signed line names him",
+   "verdict": "FAIL",
+   "saw": {
+    "sp": [
+     {
+      "k": "cur",
+      "who": "Kestrel",
+      "ok": true,
+      "shown": "Kestrel",
+      "win": []
+     },
+     {
+      "k": "sked",
+      "who": "Kestrel",
+      "ok": true,
+      "shown": "Kestrel",
+      "win": []
+     },
+     {
+      "k": "plan",
+      "who": "Hunter · 142",
+      "ok": false,
+      "shown": "— name —",
+      "win": []
+     },
+     {
+      "k": "appr",
+      "who": "Kestrel",
+      "ok": true,
+      "shown": "Kestrel",
+      "win": []
+     }
+    ],
+    "pubp": {
+     "at": {
+      "x": 69,
+      "y": 206
+     },
+     "confirmed": null,
+     "win": []
+    },
+    "slp": []
+   },
+   "pics": [
+    "P3p-boxes-signed.png",
+    "P3p-publish-0.png",
+    "P3p-publish.png",
+    "44-P3p-edit-signed-line.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

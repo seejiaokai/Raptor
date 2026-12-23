@@ -1,0 +1,17 @@
+// w3-x4b v1: Saber on 149: Kestrel Mon 21 Dec -> ⋯ -> Post out sheet
+import { mk, done, closeAll, signIn, go, pick, vis, sleep, say, J, shot, hit } from './w3-lib.mjs'
+say('w3-x4b v1')
+const s = await mk({})
+await signIn(s, 'ad')
+await pick(s, '149')
+await go(s, 'leavewar'); await sleep(1500)
+const c = s.page.locator('[data-testid="cell-kes9-2026-12-21"]')
+await c.scrollIntoViewIfNeeded()
+await c.click(); await sleep(900)
+await hit(s, '[data-testid="bid-more"]', 700)
+await hit(s, '[data-testid="bid-postout"]', 900); await shot(s, 'x4-po')
+const items = async () => s.page.evaluate(() => [...document.querySelectorAll('[data-testid]')].filter(b => b.getBoundingClientRect().width > 1 && /^(po|post|bid-more|menu|sel-|bid-po|postout)/.test(b.dataset.testid)).map(b => b.dataset.testid + '|' + b.textContent.trim().slice(0, 30)))
+say(J(await s.page.evaluate(() => [...document.querySelectorAll('[data-testid]')].filter(b => b.getBoundingClientRect().width > 1 && /postout|outcome|po-|chip|undo/i.test(b.dataset.testid)).map(b => b.dataset.testid + '|' + b.textContent.trim().slice(0, 60)))))
+const t = await s.page.evaluate(() => [...document.querySelectorAll('[role=menuitem], [role=menu] *')].map(e => e.dataset.testid + '|' + e.textContent.trim().slice(0, 30)).slice(0, 20))
+say(J(t))
+await done(s); await closeAll()

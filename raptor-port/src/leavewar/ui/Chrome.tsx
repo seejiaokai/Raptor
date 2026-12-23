@@ -19,6 +19,8 @@ import { askApprRing, askLw, isOilUp, lwNavVersion, subscribeLwNav, apprMode, se
 import { pendingCount } from '../approvals'
 import { fig, myLeaveOf } from './myleave'
 import { clashWhat } from './clashwhat'
+import { askPicked, askWarSwitch } from './sheetask'
+import { closeWarWork } from '../../state/guard'
 import { GearIcon, TicketIcon } from '../../ui/icons'
 import './chrome.css'
 
@@ -223,7 +225,18 @@ export function Topbar() {
         data-testid="war-picker"
         aria-label="View — which leave period"
         value={period.id}
-        onChange={e => { if (e.target.value === NEW_PERIOD) setMaking(true); else selectWar(e.target.value) }}
+        /* (another war asks first over two typed boxes of "Selected days" or the Required panel — G1-fix2 item 7,
+           sheetask.ts askWarSwitch, the coordinator's reading; Keep editing leaves this list on the war on screen; the
+           period picked still one of the squadron's after his Discard, before the panel closes — an Undo of its Create can
+           take it away while the card stands: G1-fix5 item 5, the fifth reads' Opus F5) */
+        onChange={e => {
+          const to = e.target.value
+          if (to === NEW_PERIOD) setMaking(true)
+          else askWarSwitch({ differs: to !== period.id, way: 'period', at: e.currentTarget, still: () => getState().wars.some(w => w.period.id === to) }, () => {
+            // A quiet switch must retire the old dates too, just like Undo (D4005).
+            if (to !== getState().period.id && closeWarWork()) selectWar(to)
+          })
+        }}
       >
         {role === 'admin' && <option value={NEW_PERIOD} data-testid="war-new">+ New period</option>}
         {wars.map(w => (
@@ -280,7 +293,7 @@ function nextLabel(iso: string): string {
  *  the Manning fold (its own state — the counts it hides are the grid's rows) and anything that rides the bar's right end
  *  before Legend ("Done" while rearranging; the zoom pair went when pinch to zoom replaced it — [LW-PHONE-PINCH-ZOOM], D1228, D1276). */
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function, react-doctor/no-giant-component -- the bar's chips, its two pop-outs and the clash note share one set of state (the red days, which pop-out is open, where each hangs); its length is mostly the Legend's plain list, markup rather than logic
-export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen?: boolean; onManning?: () => void; extra?: ReactNode } = {}) {
+export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen?: boolean; onManning?: (at: HTMLElement) => void; extra?: ReactNode } = {}) {
   const sv = useVersion()
   /* The clash list lives in the sync module, not the store — it is a view of
      two live records, re-derived on every inbound pass — so it carries its
@@ -315,12 +328,25 @@ export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen
   const clashDay = (date: string) => `${dayLabel(date)}${date.slice(0, 4) !== yearHere ? ` ${date.slice(2, 4)}` : ''}`
   const hasRow = (id: string) => people.some(p => p.id === id)
   const wayWords = (c: SyncClash) => (hasRow(c.person) ? WAY_OUT : WAY_OUT_NO_ROW)[c.wayOut]
-  const goClash = (c: SyncClash) => {
+  /* (`at` — the clash line pressed: where it would put another war on screen it asks first over two typed boxes of
+     "Selected days" or the Required panel, the card at the line — G1-fix2 item 7, sheetask.ts askWarSwitch, the
+     coordinator's reading; the Inputs page's own windows it opens change no war, as before) */
+  const goClash = (c: SyncClash, at: HTMLElement | null = null) => {
     if (c.wayOut === 'inputs' && c.iid && openInputWindow(c.iid)) return
+    /* his D1542: no row to open the day on — the leave the war approved in its own window on the Inputs page */
+    if (!hasRow(c.person) && c.wayOut === 'war' && c.iid && openInputWindow(c.iid)) return
+    /* (`still` — the clash strip is an admin's: judged before the card and again after his answer, BEFORE the panel closes
+       (G1-fix4 item 1 — the fourth reads' security S2): an admin made a member while the card stood keeps his typing, the
+       press doing nothing. The state read then, never the role this render drew with) */
+    askWarSwitch({ differs: !!c.war && c.war !== period.id, at, still: () => getState().role === 'admin' }, () => goClashWar(c))
+  }
+  const goClashWar = (c: SyncClash) => {
+    /* the belt (G1-fix3 item 2): the same right judged once more as it goes — askWarSwitch's `still` has already judged it
+       before the panel closed (G1-fix4 item 1) */
+    if (getState().role !== 'admin') return
     if (!hasRow(c.person)) {
-      /* his D1542: no row to open the day on — the leave the war approved in its own window on the Inputs page; a bid on the
-         Approvals page (the clash's own period on screen first), his request on that day ringed there */
-      if (c.wayOut === 'war' && c.iid && openInputWindow(c.iid)) return
+      /* (his D1542, as above) a bid on the Approvals page (the clash's own period on screen first), his request on that day
+         ringed there */
       if (c.wayOut === 'bid') {
         if (c.war && c.war !== period.id) selectWar(c.war)
         askApprRing({ personId: c.person, date: c.date, code: c.bidCode, ...(c.reqId ? { reqId: c.reqId } : {}) })
@@ -461,7 +487,7 @@ export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen
           data-testid="counts-toggle"
           aria-expanded={manningOpen}
           title={manningOpen ? 'Hide the manning counts' : 'Show the manning counts'}
-          onClick={onManning}
+          onClick={e => onManning?.(e.currentTarget)}
         >
           <span className="mn-car" aria-hidden="true">{manningOpen ? '▾' : '▸'}</span> Manning
         </button>
@@ -487,7 +513,10 @@ export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen
         aria-haspopup="dialog"
         aria-expanded={picking}
         title={role === 'admin' ? 'Choose the dates open for bidding' : 'The dates open for bidding'}
-        onClick={() => setPicking(true)}
+        onClick={e => {
+          if (role === 'admin') askPicked({ at: e.currentTarget, still: () => getState().role === 'admin' }, () => setPicking(true))
+          else setPicking(true)
+        }}
       >
         {openNow.length ? (
           <>
@@ -655,7 +684,7 @@ export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen
           {clashes.map((c, i) => (
             <span className="row" key={clashKey(c, i)}>
               <b>{whoOf(c.person)}</b> · {clashDay(c.date)} · {clashWhat(c)}.{' '}
-              <button type="button" className="clashgo" data-testid={`clash-go-${i}`} onClick={() => goClash(c)}>{wayWords(c)}{'\u00a0'}›</button>
+              <button type="button" className="clashgo" data-testid={`clash-go-${i}`} onClick={e => goClash(c, e.currentTarget)}>{wayWords(c)}{'\u00a0'}›</button>
             </span>
           ))}
         </div>
@@ -688,7 +717,7 @@ export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen
              instead of 30 on the check's first walk, 14 Oct 26 */
           <div className="clashlist" id="lw-clash-list" data-testid="clash-list">
             {clashes.map((c, i) => (
-              <button type="button" className="clashrow" key={clashKey(c, i)} data-testid={`clash-row-${i}`} onClick={() => goClash(c)}>
+              <button type="button" className="clashrow" key={clashKey(c, i)} data-testid={`clash-row-${i}`} onClick={e => goClash(c, e.currentTarget)}>
                 <span className="clash-who">{whoOf(c.person)}</span>
                 <span className="clash-day">{clashDay(c.date)}</span>
                 <span className="clash-do">{wayWords(c)}{'\u00a0'}›</span>

@@ -241,12 +241,17 @@ describe('D2338 (2) — the bell line taken back with its posting', () => {
     expect(backOf('rocky')).toEqual([TOLD('Your SANS date moved to Fri 24 Jul.')])
   })
 
-  it('read, then the posting given another outcome after it ran: one plain line; Saber, who changed it, told nothing', () => {
+  /* CHANGED 3 Dec 26 by his D3164 (replacing D303): the other outcome this case gave was "none", which the posting door now
+     refuses — nothing changes, so nothing is taken back. (The only other outcomes, Overseas Sqn and Delete, take the man
+     off the roster — a different case.) */
+  it('read, then the posting given no choice after it ran: refused (D3164) — his read SANS line stays, no plain line, Saber told nothing', () => {
     ran(); hexReads()
-    expect(postOut('rocky', FRI_ISO, 'none')).toBe(true); raptorNotify()
-    expect(sansLines('rocky')).toEqual([])
-    expect(backOf('rocky')).toEqual([UNDONE])
-    expect(backOf(me()!), 'the admin who changed it gets nothing').toEqual([])
+    expect(postOut('rocky', FRI_ISO, 'none'), 'no choice: the door refuses it').toBe(false); raptorNotify()
+    expect(!!P('rocky').san, 'still SANS').toBe(true)
+    expect(sansLines('rocky').length, 'his SANS line stays').toBe(1)
+    expect(backOf('rocky'), 'nothing taken back').toEqual([])
+    expect(unreadFor('rocky'), 'nothing new lights his bell').toBe(0)
+    expect(backOf(me()!), 'the admin who tried it gets nothing').toEqual([])
   })
 
   it('read, taken back, then the same SANS posting made again: the plain line and one new line, unread; a tap on the plain line opens the SANS calendar', () => {

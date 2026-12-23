@@ -1,0 +1,610 @@
+{
+ "lot": "c26-D",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:24:08.935Z",
+ "results": [
+  {
+   "id": "setup-D-kestrel-plan-142",
+   "verdict": "RECORD",
+   "saw": {
+    "n": [
+     "Saved"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C31-D-fresh",
+   "verdict": "FAIL",
+   "saw": {
+    "undo": null,
+    "redo": null
+   },
+   "pics": []
+  },
+  {
+   "id": "C31-D-undo-grey-after-save",
+   "verdict": "PASS",
+   "saw": {
+    "u1": {
+     "undo": {
+      "title": "Undo",
+      "disabled": true
+     },
+     "redo": {
+      "title": "Redo",
+      "disabled": true
+     }
+    },
+    "rows": {
+     "142": {
+      "text": "rgb(242, 140, 40)",
+      "sw": "rgb(242, 140, 40)",
+      "box": "rgba(242, 140, 40, 0.16)"
+     },
+     "149": {
+      "text": "rgb(54, 212, 54)",
+      "sw": "rgb(54, 212, 54)",
+      "box": "rgba(54, 212, 54, 0.16)"
+     }
+    },
+    "st": {
+     "open": "149",
+     "hue": {
+      "v": 120,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 52,
+      "min": 42,
+      "max": 88
+     },
+     "save": {
+      "lit": false
+     },
+     "reset": {
+      "lit": true
+     },
+     "focus": "BODY"
+    }
+   },
+   "pics": [
+    "c31D-save-green.png"
+   ]
+  },
+  {
+   "id": "C32-D-remark-made",
+   "verdict": "RECORD",
+   "saw": {
+    "box": "DIV.ah-note txed",
+    "ud": {
+     "undo": {
+      "title": "Undo — a day note",
+      "disabled": false
+     },
+     "redo": {
+      "title": "Redo",
+      "disabled": true
+     }
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C32-D-after-save",
+   "verdict": "RECORD",
+   "saw": {
+    "u2": {
+     "undo": {
+      "title": "Undo — a day note",
+      "disabled": false
+     },
+     "redo": {
+      "title": "Redo",
+      "disabled": true
+     }
+    },
+    "rows": {
+     "142": {
+      "text": "rgb(242, 140, 40)",
+      "sw": "rgb(242, 140, 40)",
+      "box": "rgba(242, 140, 40, 0.16)"
+     },
+     "149": {
+      "text": "rgb(62, 163, 214)",
+      "sw": "rgb(62, 163, 214)",
+      "box": "rgba(62, 163, 214, 0.16)"
+     }
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C32-D-undo-takes-remark-colour-stays",
+   "verdict": "FAIL",
+   "saw": {
+    "u2": {
+     "undo": {
+      "title": "Undo — a day note",
+      "disabled": false
+     },
+     "redo": {
+      "title": "Redo",
+      "disabled": true
+     }
+    },
+    "u3": {
+     "undo": {
+      "title": "Undo",
+      "disabled": true
+     },
+     "redo": {
+      "title": "Redo — a day note",
+      "disabled": false
+     }
+    },
+    "before149": {
+     "text": "rgb(62, 163, 214)",
+     "sw": "rgb(62, 163, 214)",
+     "box": "rgba(62, 163, 214, 0.16)"
+    },
+    "note": "Undid: a day note"
+   },
+   "pics": [
+    "c32D-undo.png"
+   ]
+  },
+  {
+   "id": "C32-D-redo-brings-remark-colour-stays",
+   "verdict": "FAIL",
+   "saw": {
+    "u4": {
+     "undo": {
+      "title": "Undo — a day note",
+      "disabled": false
+     },
+     "redo": {
+      "title": "Redo",
+      "disabled": true
+     }
+    }
+   },
+   "pics": [
+    "c32D-redo.png"
+   ]
+  },
+  {
+   "id": "C33-D-redo-after-save",
+   "verdict": "RECORD",
+   "saw": {
+    "remarkMade": {
+     "undo": {
+      "title": "Undo — a day note",
+      "disabled": false
+     },
+     "redo": {
+      "title": "Redo",
+      "disabled": true
+     }
+    },
+    "afterUndo": {
+     "undo": {
+      "title": "Undo — a day note",
+      "disabled": false
+     },
+     "redo": {
+      "title": "Redo — a day note",
+      "disabled": false
+     }
+    },
+    "afterSave": {
+     "undo": {
+      "title": "Undo — a day note",
+      "disabled": false
+     },
+     "redo": {
+      "title": "Redo — a day note",
+      "disabled": false
+     }
+    },
+    "rows": {
+     "142": {
+      "text": "rgb(244, 72, 244)",
+      "sw": "rgb(244, 72, 244)",
+      "box": "rgba(244, 72, 244, 0.16)"
+     },
+     "149": {
+      "text": "rgb(62, 163, 214)",
+      "sw": "rgb(62, 163, 214)",
+      "box": "rgba(62, 163, 214, 0.16)"
+     }
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C33-D-redo-pressed",
+   "verdict": "RECORD",
+   "saw": {
+    "ud": {
+     "undo": {
+      "title": "Undo — a day note",
+      "disabled": false
+     },
+     "redo": {
+      "title": "Redo",
+      "disabled": true
+     }
+    },
+    "rows": {},
+    "where": {
+     "page": "editsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C34-D-undo-with-slide",
+   "verdict": "RECORD",
+   "saw": {
+    "before": {
+     "st": {
+      "open": "149",
+      "hue": {
+       "v": 60,
+       "min": 0,
+       "max": 359
+      },
+      "light": {
+       "v": 54,
+       "min": 38,
+       "max": 88
+      },
+      "save": {
+       "lit": true
+      },
+      "reset": {
+       "lit": true
+      },
+      "focus": "display-hue"
+     },
+     "rows": {
+      "142": {
+       "text": "rgb(244, 72, 244)",
+       "sw": "rgb(244, 72, 244)",
+       "box": "rgba(244, 72, 244, 0.16)"
+      },
+      "149": {
+       "text": "rgb(214, 214, 62)",
+       "sw": "rgb(214, 214, 62)",
+       "box": "rgba(214, 214, 62, 0.16)"
+      }
+     },
+     "ud": {
+      "undo": {
+       "title": "Undo — a day note",
+       "disabled": false
+      },
+      "redo": {
+       "title": "Redo",
+       "disabled": true
+      }
+     }
+    },
+    "after": {
+     "st": {
+      "open": null,
+      "hue": null,
+      "light": null,
+      "save": null,
+      "reset": null,
+      "focus": "abtn hbtn"
+     },
+     "rows": {},
+     "ud": {
+      "undo": {
+       "title": "Undo — a day note",
+       "disabled": false
+      },
+      "redo": {
+       "title": "Redo — a day note",
+       "disabled": false
+      }
+     },
+     "where": {
+      "page": "editsched",
+      "picked": "142",
+      "bellOpen": false,
+      "windows": [],
+      "rowOpen": false,
+      "adminPanel": null
+     },
+     "note": "Undid: a day note"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C34-D-redo-with-slide",
+   "verdict": "RECORD",
+   "saw": {
+    "st": {
+     "open": null,
+     "hue": null,
+     "light": null,
+     "save": null,
+     "reset": null,
+     "focus": "BODY"
+    },
+    "ud": {
+     "undo": {
+      "title": "Undo — a day note",
+      "disabled": false
+     },
+     "redo": {
+      "title": "Redo",
+      "disabled": true
+     }
+    },
+    "where": {
+     "page": "editsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C26-D-his-alone",
+   "verdict": "PASS",
+   "saw": {
+    "hunterGreen": "rgb(62, 214, 62)",
+    "kestrelBefore": "rgb(212, 175, 55)",
+    "kestrelAfter": "rgb(223, 108, 223)",
+    "saber149": "rgb(212, 175, 55)",
+    "hunterBack": "rgb(62, 214, 62)",
+    "saberShow": [
+     [
+      "142",
+      true,
+      "rgb(59, 198, 232)"
+     ],
+     [
+      "149",
+      false,
+      "rgb(182, 192, 203)"
+     ],
+     [
+      "150",
+      false,
+      "rgb(182, 192, 203)"
+     ]
+    ],
+    "hunterShow": [
+     [
+      "142",
+      true,
+      "rgb(244, 72, 244)"
+     ],
+     [
+      "149",
+      true,
+      "rgb(62, 214, 62)"
+     ]
+    ],
+    "hunterLineNums": [
+     [
+      "rgb(244, 72, 244)",
+      "rgb(62, 214, 62)"
+     ],
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "pics": [
+    "c26D-hunter-back.png"
+   ]
+  },
+  {
+   "id": "C27-D-saber-after-hunters-slide",
+   "verdict": "PASS",
+   "saw": {
+    "landing": {
+     "page": "viewsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "rows": [
+     {
+      "num": "142",
+      "open": false,
+      "box": "rgba(242, 140, 40, 0.16)",
+      "boxText": "rgb(242, 140, 40)",
+      "swatch": "rgb(242, 140, 40)"
+     },
+     {
+      "num": "149",
+      "open": false,
+      "box": "rgba(212, 175, 55, 0.16)",
+      "boxText": "rgb(212, 175, 55)",
+      "swatch": "rgb(212, 175, 55)"
+     },
+     {
+      "num": "150",
+      "open": false,
+      "box": "rgba(59, 130, 246, 0.16)",
+      "boxText": "rgb(59, 130, 246)",
+      "swatch": "rgb(59, 130, 246)"
+     }
+    ],
+    "st": {
+     "open": null,
+     "hue": null,
+     "light": null,
+     "save": null,
+     "reset": null,
+     "focus": "adm-cat on"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C27-D-kestrel-after-hunters-slide",
+   "verdict": "RECORD",
+   "saw": {
+    "landing": {
+     "page": "viewsched",
+     "picked": "149",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "rows": [
+     {
+      "num": "149",
+      "open": false,
+      "box": "rgba(223, 108, 223, 0.16)",
+      "boxText": "rgb(223, 108, 223)",
+      "swatch": "rgb(223, 108, 223)"
+     },
+     {
+      "num": "142",
+      "open": false,
+      "box": "rgba(242, 140, 40, 0.16)",
+      "boxText": "rgb(242, 140, 40)",
+      "swatch": "rgb(242, 140, 40)"
+     },
+     {
+      "num": "150",
+      "open": false,
+      "box": "rgba(59, 130, 246, 0.16)",
+      "boxText": "rgb(59, 130, 246)",
+      "swatch": "rgb(59, 130, 246)"
+     }
+    ],
+    "st": {
+     "open": null,
+     "hue": null,
+     "light": null,
+     "save": null,
+     "reset": null,
+     "focus": "adm-cat on"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C27-D-hunter-back",
+   "verdict": "RECORD",
+   "saw": {
+    "rows": [
+     {
+      "num": "142",
+      "open": false,
+      "box": "rgba(244, 72, 244, 0.16)",
+      "boxText": "rgb(244, 72, 244)",
+      "swatch": "rgb(244, 72, 244)"
+     },
+     {
+      "num": "149",
+      "open": false,
+      "box": "rgba(62, 214, 62, 0.16)",
+      "boxText": "rgb(62, 214, 62)",
+      "swatch": "rgb(62, 214, 62)"
+     }
+    ],
+    "st": {
+     "open": null,
+     "hue": null,
+     "light": null,
+     "save": null,
+     "reset": null,
+     "focus": "adm-cat on"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C28-D-reload-and-signin-keep-green",
+   "verdict": "PASS",
+   "saw": {
+    "green": "rgb(62, 214, 62)",
+    "afterReload": "rgb(62, 214, 62)",
+    "afterSignin": "rgb(62, 214, 62)",
+    "signedInAfterReload": false,
+    "show": [
+     [
+      "142",
+      true,
+      "rgb(244, 72, 244)"
+     ],
+     [
+      "149",
+      true,
+      "rgb(62, 214, 62)"
+     ]
+    ]
+   },
+   "pics": [
+    "c28D-after-reload.png"
+   ]
+  },
+  {
+   "id": "C29-D-each-save-keeps-the-others",
+   "verdict": "PASS",
+   "saw": {
+    "a1": "rgb(54, 212, 54)|rgb(242, 140, 40)|rgb(59, 130, 246)",
+    "a2": "rgb(54, 212, 54)|rgb(203, 116, 247)|rgb(59, 130, 246)",
+    "a3": "rgb(54, 212, 54)|rgb(203, 116, 247)|rgb(246, 122, 60)",
+    "a4": "rgb(53, 212, 185)|rgb(203, 116, 247)|rgb(246, 122, 60)",
+    "a5": "rgb(53, 212, 185)|rgb(203, 116, 247)|rgb(246, 122, 60)",
+    "a6": "rgb(53, 212, 185)|rgb(203, 116, 247)|rgb(246, 122, 60)",
+    "bellShow": [
+     [
+      "142",
+      true,
+      "rgb(59, 198, 232)"
+     ],
+     [
+      "149",
+      false,
+      "rgb(182, 192, 203)"
+     ],
+     [
+      "150",
+      false,
+      "rgb(182, 192, 203)"
+     ]
+    ]
+   },
+   "pics": [
+    "c29D-after-reload.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

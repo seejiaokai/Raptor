@@ -28,7 +28,8 @@ export function outcomeLine(outcome: PostOutcome, poDate: string, hasAccount: bo
  *  `stored` is what the posting on him now IS: one that is SANS keeps its chip, or his sheet would show none lit. */
 export const noSansFrom = (p: Pick<Person, 'id' | 'pers'> | null | undefined, day: string, stored?: PostOutcome | null): boolean =>
   !!p && (!!p.pers || (stored !== 'sans' && sansOn(p.id, day) && !sansAheadFrom(PEOPLE[p.id], day)))
-/** What a new posting IS, of what was picked: a SANS no longer offered — the date moved, or he was ticked SANS on Quals with
- *  the window open — is no choice (never on to one he did not make), and is his pick again the moment it is offered again.
- *  Worked out on every drawing, so the lit chip, the line, the warnings and the save can never tell two stories. */
-export const outcomeOffered = (picked: PostOutcome, noSans: boolean): PostOutcome => (picked === 'sans' && noSans ? 'none' : picked)
+/** What a new posting IS, of what was picked: with SANS no longer offered — the date moved, or he was ticked SANS on Quals
+ *  with the window open — it is Overseas Sqn, the choice every sheet opens on: one is always lit, and a posting with none is
+ *  refused (his D3164). SANS is his pick again the moment it is offered again. Worked out on every drawing, so the lit chip,
+ *  the line, the warnings and the save can never tell two stories. */
+export const outcomeOffered = (picked: PostOutcome, noSans: boolean): PostOutcome => (picked === 'sans' && noSans ? 'overseas' : picked)

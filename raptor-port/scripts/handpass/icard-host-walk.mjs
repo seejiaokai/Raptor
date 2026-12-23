@@ -308,7 +308,7 @@ const expectSix = cards => {
     await page.waitForTimeout(400)
     const now = await recId(page, vapor.iid)
     const after = await page.locator(`#inBody tr[data-iid="${vapor.iid}"] [data-oilrev]`).count()
-    return { ok: chip === 1 && /Not answered yet — 19 Jul/.test(line.replace(/\s+/g, ' ')) && now.oil && now.oil['2026-07-19'] > 0 && after === 1, detail: `"OIL?" ${chip}; "${line.replace(/\s+/g, ' ')}"; oil ${JSON.stringify(now.oil)}; chip after ${after}` }
+    return { ok: chip === 1 && /Not answered yet: 19 Jul/.test(line.replace(/\s+/g, ' ')) && now.oil && now.oil['2026-07-19'] > 0 && after === 1, detail: `"OIL?" ${chip}; "${line.replace(/\s+/g, ' ')}"; oil ${JSON.stringify(now.oil)}; chip after ${after}` }
   })
 
   await step('A16 DELETE is in the window: opened from its row, the input goes and its row with it; Undo brings both back', async () => {

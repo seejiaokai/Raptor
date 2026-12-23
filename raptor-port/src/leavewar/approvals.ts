@@ -35,7 +35,7 @@ import { availRules, figureCtxOf, getState, groupIdOf, leaveFiguresOf, peopleCou
 import { flyAnswer, rosterIsSans } from './sync'
 
 export interface ApprLine {
-  /** steady for the visit: the man and his first request's id when the line was first drawn */
+  /** Person and first request id of the current run. */
   key: string
   personId: string
   warId: string
@@ -46,6 +46,7 @@ export interface ApprLine {
   placedAt?: number
   placedBy?: string
   remarks?: string
+  till?: RequestRec['till']
   docIds: string[]
 }
 
@@ -60,7 +61,7 @@ export interface ApprFigures {
   sans: boolean
 }
 
-/** Every line waiting in one war's records (pending requests only), oldest placed first. */
+/** Pending lines, oldest first. */
 export function linesOfWar(war: { period: { id: string }; recs: Record<string, Record<string, readonly WarRec[]>> }): ApprLine[] {
   const out: ApprLine[] = []
   for (const [personId, byDate] of Object.entries(war.recs)) {
@@ -76,16 +77,16 @@ export function linesOfWar(war: { period: { id: string }; recs: Record<string, R
         const line = prevDate && addDays(prevDate, 1) === date ? open.get(k) : undefined
         if (line) {
           line.to = date
-          line.parts.push({ date, recId: r.id, code: r.code, state: 'pending' })
+          line.parts.push({ date, recId: r.id, code: r.code, state: r.state })
           if (typeof r.placedAt === 'number' && (line.placedAt === undefined || r.placedAt < line.placedAt)) { line.placedAt = r.placedAt; line.placedBy = r.placedBy }
           next.set(k, line)
           continue
         }
         const l: ApprLine = {
           key: `${personId}|${r.id}`, personId, warId: war.period.id, code: r.code, from: date, to: date,
-          parts: [{ date, recId: r.id, code: r.code, state: 'pending' }],
+          parts: [{ date, recId: r.id, code: r.code, state: r.state }],
           ...(typeof r.placedAt === 'number' ? { placedAt: r.placedAt } : {}), ...(r.placedBy ? { placedBy: r.placedBy } : {}),
-          ...(r.remarks ? { remarks: r.remarks } : {}), docIds: [...(r.docIds ?? [])],
+          ...(r.remarks ? { remarks: r.remarks } : {}), till: r.till, docIds: [...(r.docIds ?? [])],
         }
         out.push(l)
         next.set(k, l)
@@ -141,18 +142,18 @@ export function ownDays(personId: string, parts: ReadonlyArray<{ date: string; c
   return Math.round(days * 2) / 2
 }
 
-/** One line's figures, on the war on screen (the list shows the period on view — D1184). */
+/** A pending request's figures from the current records (D4013). */
 export function figuresOf(line: ApprLine, who: Person | undefined): ApprFigures {
   const st = getState()
+  const parts = line.parts
   const ctx = figureCtxOf()
-  /* DAYS — the request's own days, as its kind charges them (`ownDays`) */
-  const days = ownDays(line.personId, line.parts, ctx)
   /* LVE BAL — his War bal of the kind it spends, as it stands (it already counts this request — D1153); OIL the tracker's */
   const spends = leaveCodeOf(line.code)?.spends ?? null
   let bal: ApprFigures['bal'] = null
   if (spends) {
     const kind = BAL_KINDS.find(k => KIND_COUNTER[k] === spends.counter)
-    const value = spends.counter === 'oil' ? oilLedgerOf(ctx, line.personId).balance : kind ? leaveFiguresOf(line.personId).kinds[kind].war : null
+    const value = spends.counter === 'oil' ? oilLedgerOf(ctx, line.personId).balance
+      : kind ? leaveFiguresOf(line.personId).kinds[kind].war : null
     /* OIL is counted from its awards, never typed; any other kind may never have been typed (D2746) */
     const nt = spends.counter !== 'oil' && !!kind && leaveFiguresOf(line.personId).kinds[kind].notTyped
     if (value !== null) bal = { counter: spends.counter, label: spends.counter === 'annual' ? '' : counterLabel(spends.counter), value, ...(nt ? { nt: true as const } : {}) }
@@ -162,16 +163,20 @@ export function figuresOf(line: ApprLine, who: Person | undefined): ApprFigures 
      roster has no row for him and the roster is asked (the scenario designer's ★10) */
   const sans = who ? groupIdOf(who) === 'SANS' : rosterIsSans(line.personId)
   const war: WhatIfWar = { people: st.people, grid: st.grid, states: st.states, requirements: st.requirements, views: st.views, avail: availRules() }
+  const days = ownDays(line.personId, parts, ctx)
   let avail: ApprFigures['avail'] = null
   const turned = new Map<string, { label: string; value: number; level: WhatIfLevel }>()
-  for (const p of line.parts) {
+  for (const p of parts) {
     const row = st.views[line.personId] ?? {}
     const day = row[p.date]
     /* the day WITHOUT just this request — the other half and everything else kept */
     const without = day ? dayView(day.all.filter(c => c.id !== p.recId)) : undefined
     const views: Views = { ...st.views, [line.personId]: { ...row, ...(without ? { [p.date]: without } : {}) } }
     const w: DayWhatIf = dayWhatIf({ ...war, views }, line.personId, p.date, line.code, judge)
-    if (w.avail && (!avail || w.avail.after < avail.value)) avail = { label: w.avail.label, value: w.avail.after, level: w.avail.level }
+    if (w.avail) {
+      const { label, after: value, level } = w.avail
+      if (!avail || value < avail.value) avail = { label, value, level }
+    }
     /* the Manning rows, by the bubble's rule (D1345): a row the request turns amber or red, or one already there whose
        figure it lowers further */
     const after: Views = { ...views, [line.personId]: fillRow(views[line.personId] ?? {}, [p.date], line.code) }
@@ -187,4 +192,11 @@ export function figuresOf(line: ApprLine, who: Person | undefined): ApprFigures 
     }
   }
   return { days, bal, avail, turned: [...turned.values()], sans }
+}
+
+export interface ApprRow {
+  key: string
+  line: ApprLine
+  msg?: string
+  figs: ApprFigures
 }

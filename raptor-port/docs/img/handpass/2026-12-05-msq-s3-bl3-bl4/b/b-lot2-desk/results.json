@@ -1,0 +1,450 @@
+{
+ "lot": "b-lot2-desk",
+ "base": "http://localhost:4762",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T03:11:41.235Z",
+ "results": [
+  {
+   "id": "world: 150 made (first admin Kestrel · 149), Hunter Plan 149 + View 150, Ranger View 149 + 150 — read back",
+   "verdict": "PASS",
+   "saw": {
+    "menu": [
+     "142",
+     "149",
+     "150"
+    ],
+    "lines": {
+     "Hunter": "Access to 149: plan|Access to 150: view",
+     "Ranger": "Access to 149: view|Access to 150: view"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "W21 set-up: Saber adds Mako (142, sign-in mk, Admin) and switches \"Master admin\" on for him",
+   "verdict": "PASS",
+   "saw": {
+    "add": [
+     "Mako added — mk can sign in now"
+    ],
+    "made": [
+     "Saved"
+    ],
+    "mRole": "master"
+   },
+   "pics": [
+    "w21-mako-added",
+    "w21-mako-made-master",
+    "w21-mako-row-master"
+   ]
+  },
+  {
+   "id": "W16/A-S16 Saber, on 142 having never had 150 in view: Help lists 150's report (NEW) with 149's; bell lit before, out after",
+   "verdict": "PASS",
+   "saw": {
+    "home": "142",
+    "lit": true,
+    "list": {
+     "count": "2 reports, newest first.",
+     "rows": [
+      [
+       "150",
+       "NEW",
+       "5/12 11:10 · Ranger",
+       "R1 Ranger from 150 in view"
+      ],
+      [
+       "149",
+       "",
+       "5/12 11:10 · Osprey",
+       "R0 Osprey before Mako is master"
+      ]
+     ]
+    },
+    "after": false
+   },
+   "pics": [
+    "w16-saber-help-from-142"
+   ]
+  },
+  {
+   "id": "W15/F-S16 \"seen\" kept: bell out after a reload, on another page and at a new sign-in; the list still there, no NEW",
+   "verdict": "PASS",
+   "saw": {
+    "signInAskedAfterReload": true,
+    "litAfterReload": false,
+    "listAfterReload": {
+     "count": "2 reports, newest first.",
+     "rows": [
+      [
+       "150",
+       "",
+       "5/12 11:10 · Ranger",
+       "R1 Ranger from 150 in view"
+      ],
+      [
+       "149",
+       "",
+       "5/12 11:10 · Osprey",
+       "R0 Osprey before Mako is master"
+      ]
+     ]
+    },
+    "litOtherPage": false,
+    "litNewSignIn": false
+   },
+   "pics": [
+    "w15-saber-bell-after-sign-in"
+   ]
+  },
+  {
+   "id": "W15/F-S15 Mako (made a master admin): a report still rings him after Saber's look (the bell's press: \"N new bug report\", Help); R1 NEW to him; no report ring after his look",
+   "verdict": "PASS",
+   "saw": {
+    "k1": {
+     "lit": true,
+     "bug": true,
+     "said": [
+      "2 new bug reports"
+     ],
+     "page": "help",
+     "list": {
+      "count": "2 reports, newest first.",
+      "rows": [
+       [
+        "150",
+        "NEW",
+        "5/12 11:10 · Ranger",
+        "R1 Ranger from 150 in view"
+       ],
+       [
+        "149",
+        "NEW",
+        "5/12 11:10 · Osprey",
+        "R0 Osprey before Mako is master"
+       ]
+      ]
+     }
+    },
+    "after": {
+     "lit": true,
+     "bug": false,
+     "said": [],
+     "page": "help"
+    }
+   },
+   "pics": [
+    "w15-mako-bell-press",
+    "w15-mako-help",
+    "w15-mako-bell-after"
+   ]
+  },
+  {
+   "id": "W21/F-S24 RECORD: R0, filed before Mako was made a master admin — is it new to him?",
+   "verdict": "RECORD",
+   "saw": {
+    "said": [
+     "2 new bug reports"
+    ],
+    "r0": [
+     "149",
+     "NEW",
+     "5/12 11:10 · Osprey",
+     "R0 Osprey before Mako is master"
+    ]
+   },
+   "pics": [
+    "w15-mako-help"
+   ]
+  },
+  {
+   "id": "W15/F-S15 Saber at his next sign-in: his bell stays out (nothing new since his look)",
+   "verdict": "PASS",
+   "saw": {
+    "lit": false
+   },
+   "pics": []
+  },
+  {
+   "id": "W15/A-S13 Mako looks first this time (by the bell): \"1 new bug report\", only R2 NEW; no report ring after",
+   "verdict": "PASS",
+   "saw": {
+    "k2": {
+     "lit": true,
+     "bug": true,
+     "said": [
+      "1 new bug report"
+     ],
+     "page": "help",
+     "list": {
+      "count": "3 reports, newest first.",
+      "rows": [
+       [
+        "142",
+        "NEW",
+        "5/12 11:10 · Ranger",
+        "R2 Ranger from 142"
+       ],
+       [
+        "150",
+        "",
+        "5/12 11:10 · Ranger",
+        "R1 Ranger from 150 in view"
+       ],
+       [
+        "149",
+        "",
+        "5/12 11:10 · Osprey",
+        "R0 Osprey before Mako is master"
+       ]
+      ]
+     }
+    },
+    "after": {
+     "lit": true,
+     "bug": false,
+     "said": [],
+     "page": "help"
+    }
+   },
+   "pics": [
+    "w15-mako-bell-press-2"
+   ]
+  },
+  {
+   "id": "W15/A-S14 the later report rings Saber although Mako looked first; his look at R0/R1 did not cover R2; all three listed newest first (142, 150, 149), \"3 reports, newest first.\"",
+   "verdict": "PASS",
+   "saw": {
+    "lit": true,
+    "list": {
+     "count": "3 reports, newest first.",
+     "rows": [
+      [
+       "142",
+       "NEW",
+       "5/12 11:10 · Ranger",
+       "R2 Ranger from 142"
+      ],
+      [
+       "150",
+       "",
+       "5/12 11:10 · Ranger",
+       "R1 Ranger from 150 in view"
+      ],
+      [
+       "149",
+       "",
+       "5/12 11:10 · Osprey",
+       "R0 Osprey before Mako is master"
+      ]
+     ]
+    }
+   },
+   "pics": [
+    "w15-saber-lit-after-mako",
+    "w15-saber-help-3"
+   ]
+  },
+  {
+   "id": "F-S30 Help already open: Saber's own new report appears at the top at once, wearing \"149\", without a reload",
+   "verdict": "PASS",
+   "saw": {
+    "pk": true,
+    "pageAfterPick": "help",
+    "notes": [
+     "Report sent — thank you"
+    ],
+    "top": {
+     "id": "bmx9u5gw1faboqc",
+     "num": {
+      "t": "149",
+      "color": "rgb(182, 192, 203)",
+      "bg": "rgba(255, 255, 255, 0.08)",
+      "left": 457,
+      "top": 488,
+      "right": 488
+     },
+     "cat": "Display & layout",
+     "catTop": 485,
+     "isNew": false,
+     "when": "5/12 11:11 · Saber",
+     "text": "R3 Saber himself from 149",
+     "textLen": 25,
+     "left": 445,
+     "right": 1091,
+     "buttons": 0
+    },
+    "mine": null,
+    "litOnHelp": true
+   },
+   "pics": [
+    "w21-saber-own-send",
+    "w21-saber-own-on-help"
+   ]
+  },
+  {
+   "id": "W21/F-S25 + F-S30 RECORD: Saber's own report — his bell while he stays on Help, after he leaves it, after Help again; \"Your reports\" for him (a master admin)",
+   "verdict": "RECORD",
+   "saw": {
+    "litOnHelp": true,
+    "litAfterLeaving": true,
+    "litAfterHelpAgain": false,
+    "yourReportsShown": false,
+    "headings": [
+     "Help",
+     "Report a problem",
+     "Bug reports"
+    ]
+   },
+   "pics": [
+    "w21-saber-own-on-help",
+    "w21-saber-bell-after-leaving"
+   ]
+  },
+  {
+   "id": "W21/F-S25 the other master admin is rung for a report a master admin filed; it lists Saber with 149",
+   "verdict": "PASS",
+   "saw": {
+    "lit": true,
+    "bug": true,
+    "said": [
+     "1 new bug report"
+    ],
+    "page": "help",
+    "list": {
+     "count": "4 reports, newest first.",
+     "rows": [
+      [
+       "149",
+       "NEW",
+       "5/12 11:11 · Saber",
+       "R3 Saber himself from 149"
+      ],
+      [
+       "142",
+       "",
+       "5/12 11:10 · Ranger",
+       "R2 Ranger from 142"
+      ],
+      [
+       "150",
+       "",
+       "5/12 11:10 · Ranger",
+       "R1 Ranger from 150 in view"
+      ],
+      [
+       "149",
+       "",
+       "5/12 11:10 · Osprey",
+       "R0 Osprey before Mako is master"
+      ]
+     ]
+    }
+   },
+   "pics": [
+    "w21-mako-bell-saber-report",
+    "w21-mako-sees-saber-report"
+   ]
+  },
+  {
+   "id": "W21/F-S24/A-S20 switched off (Role back to Admin): Mako has no Bug reports list and no report ring",
+   "verdict": "PASS",
+   "saw": {
+    "role": "admin",
+    "off": [
+     "Saved"
+    ],
+    "ring": {
+     "lit": true,
+     "bug": false,
+     "said": [],
+     "page": "viewsched"
+    },
+    "admin": null,
+    "headings": [
+     "Help",
+     "Report a problem"
+    ]
+   },
+   "pics": [
+    "w21-mako-master-off",
+    "w21-mako-off-bell-press",
+    "w21-mako-off-help"
+   ]
+  },
+  {
+   "id": "W21 RECORD: what Mako, no longer a master admin, sees of reports — \"Your reports\"?",
+   "verdict": "RECORD",
+   "saw": {
+    "mine": null,
+    "headings": [
+     "Help",
+     "Report a problem"
+    ]
+   },
+   "pics": [
+    "w21-mako-off-help"
+   ]
+  },
+  {
+   "id": "W21/F-S24 switched on again: his earlier looks kept — only R4 (filed while he was not one) is NEW; R0–R3 not NEW",
+   "verdict": "PASS",
+   "saw": {
+    "lit": true,
+    "bug": true,
+    "said": [
+     "1 new bug report"
+    ],
+    "page": "help",
+    "list": {
+     "count": "5 reports, newest first.",
+     "rows": [
+      [
+       "149",
+       "NEW",
+       "5/12 11:11 · Osprey",
+       "R4 Osprey while Mako is not master"
+      ],
+      [
+       "149",
+       "",
+       "5/12 11:11 · Saber",
+       "R3 Saber himself from 149"
+      ],
+      [
+       "142",
+       "",
+       "5/12 11:10 · Ranger",
+       "R2 Ranger from 142"
+      ],
+      [
+       "150",
+       "",
+       "5/12 11:10 · Ranger",
+       "R1 Ranger from 150 in view"
+      ],
+      [
+       "149",
+       "",
+       "5/12 11:10 · Osprey",
+       "R0 Osprey before Mako is master"
+      ]
+     ]
+    }
+   },
+   "pics": [
+    "w21-mako-on-again-press",
+    "w21-mako-on-again-help"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

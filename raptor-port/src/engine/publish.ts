@@ -16,7 +16,7 @@ import { isPreservedWeek, rowElsewhere } from './weekstash'
 import { standsOn } from './overlay'   // functions only both ways
 import { inputProtected, weekLockReason, anyUnreadableWeek } from './quarantine'   // functions only both ways, so the import loop is safe
 import { rosterIds, dayRuleVals } from './faceattrs'
-import { rosterOf, rosterToday, homeUnitOf } from './roster'
+import { crewOf, rosterToday, homeUnitOf, withOwnSquadron } from './roster'
 import { UNIT } from './unitview'
 import { oilEvidence, oilEvidenceKey, oilSignKey, oilKeyNoMem, oilDecisionsKey, oilKeyBeforeStand, oilUpgradeMovedMoney, oilMovedInputsOnly, oilRuleShift, oilShiftKey, oilKeptVals, oilValsSame, oilAnsKept, oilAnsAtSign } from './oilev'
 import { oilRuleValsNow } from './oil'
@@ -138,7 +138,9 @@ export function protectedWeek(){return amFormatOf(SCHED,CURWEEK)==='unsupported'
    says so — the older-version words were not what happened there — and every refusal of one change opens with
    "Blocked:" and ends "Nothing was saved." in the grey note (D1667–D1669, the toast's 'blocked' face): the week's
    sentence the later D1667 form of D837's reason. Why a week is read-only: engine/quarantine.ts weekLockReason. */
-export const UNREADABLE_WEEK_NOTE='Blocked: this week’s saved copy could not be read, so it can’t be edited. Nothing was saved. Report it with “Report a problem” on the Help page.';
+export const unreadableWeekWhy=(week?:string)=>`${week?`the saved copy of the week of ${week}`:'this week’s saved copy'} could not be read, so it can’t be edited`;
+export const WEEK_REPORT='Report it with “Report a problem” on the Help page.';
+export const UNREADABLE_WEEK_NOTE=`Blocked: ${unreadableWeekWhy()}. Nothing was saved. ${WEEK_REPORT}`;
 export const LOCKED_WEEK_NOTE='Blocked: this week was published by an older version of the app, so it can’t be edited. Nothing was saved.';
 /* the words every door says, in the grey note: the unreadable ones whenever ANY week is unreadable — a refusal only comes
    from a read-only week, and the one case it can misname (an unreadable week elsewhere, the change touching only an
@@ -1761,12 +1763,16 @@ function pdBoundOk(di:any,x:any,c:any):boolean{
 /* AN ANSWER THE NAMES WERE SIGNED OVER THAT HAS SINCE CHANGED CLEARS THEM (his D2869, 27 Nov 26 — "as recommended":
    "nobody can change OIL after the signers saw it"; narrows D2801's "any OIL answer" to the answer of a question that
    stood open). Each input answered at signing must read the same answer now — a different one, or none (an answer
-   taken away). An input open at signing is free (D2800). An input gone from the day is the OIL key's to judge. A binding
-   made before `oa` existed binds nothing here (demo data — D56). Putting the answer back restores the names (AM11). */
+   taken away). THE ANSWER IS YES OR NO, never the amount stored beside it (22 Dec 26): the credit is worked from the hours
+   and the Logic values, which the binding holds on axes of their own, so a Yes kept as a half day and given again as a
+   full one is the answer they signed over and leaves them. An input open at signing is free (D2800). An input gone from
+   the day is the OIL key's to judge. A binding made before `oa` existed binds nothing here (demo data — D56). Putting the
+   answer back restores the names (AM11). */
 function oilAnsBoundOk(was:any,now:any):boolean{
   if(!was||!now)return true;
+  const said=(v:any)=>v==null?null:v>0;
   for(const k of Object.keys(was)){ if(was[k]==null||!Object.prototype.hasOwnProperty.call(now,k))continue;
-    if(now[k]!==was[k])return false; }
+    if(said(now[k])!==said(was[k]))return false; }
   return true;}
 /* set a role's signer through the ONE sanctioned write path (ui/Shell.tsx). A
    truthy signer binds that role to the current content; clearing a role drops its
@@ -1882,9 +1888,27 @@ export function verSigners(di:any,ver:any):any{di=+di;
     :(SCHED.als||[]).find((a:any)=>a&&a.id===ver&&+a.di===di);
   const g=rec&&rec.sign&&rec.sign[di];
   return g&&SIGN_ROLES.some((r:any)=>g[r[0]])?g:null;}
-export function signNames(di:any){const g=signAt(di),o:any={};SIGN_ROLES.forEach((r:any)=>{const p=PEOPLE[g[r[0]]];o[r[0]]=p?p.cs:'';});return o;}
-/* (the reshape plan §19b R8 — D2245: who else a scheduler's box offers, after the day's own people — a Plan holder of the
-   squadron that day and a master admin; handed in by state/sign-more.ts, the engine reading no accounts; unset, none) */
+/* ANOTHER SQUADRON'S SIGNER WEARS ITS NUMBER, AS WORDS (the bell section's step BL3 — his D2655 D12, D2646, D2638; D3337,
+   answering D2731 Q7: "A published day signed by a man of another squadron reads his name with his squadron's number in
+   its Signed line, 'Saber · 142', in plain letters with the app's dot; the number is his squadron on the day he signed,
+   kept with the published day, so a later move never changes an old day"). signWords is a signer's name on the day `di`
+   of the schedule in view: his callsign alone where his home that day is the day's own squadron, else "Hunter · 142" —
+   the one body the sign-off boxes' list and closed box (ui/html.ts) and the frozen record (signNames, read by
+   the day's first publish and by alIssue) both ask, so the Signed line prints the words of the box he signed in. FROZEN
+   AT THE PUBLISH with the version, as the four callsigns always were: nothing re-reads his squadron afterwards, and a
+   version published before keeps the callsign it froze. His home is read on the day's own date, as signPeople reads who
+   is the day's own (his D3340, 5 Dec 26: "the day he signed" is the schedule day's own date, taken at the publish). The engine reads no squadron rows:
+   a squadron's number is handed in by state/sign-more.ts (setSignNum), as SIGN_MORE is; unset — an engine-only test,
+   the reference parity harness, where everyone is the boot squadron's — every name is plain, as before. Who is OFFERED
+   is signPeople's, untouched. */
+let SIGN_NUM:((unit:string)=>string|null)|null=null;
+export function setSignNum(fn:((unit:string)=>string|null)|null){SIGN_NUM=fn;}
+export function signWords(id:any,di:any){const p=PEOPLE[id]; if(!p)return '';
+  if(di==null||di===''||!SIGN_NUM)return p.cs;
+  const h=homeUnitOf(id,dayIso(CURWEEK,+di)), n=h&&h!==UNIT?SIGN_NUM(h):null;
+  return n?p.cs+' · '+n:p.cs;}
+export function signNames(di:any){const g=signAt(di),o:any={};SIGN_ROLES.forEach((r:any)=>{o[r[0]]=signWords(g[r[0]],di);});return o;}
+/* D4281. Accounts supply possible signers from other squadrons. Their own posting dates still apply. */
 let SIGN_MORE:((unit:string,iso:string)=>string[])|null=null;
 export function setSignMore(fn:((unit:string,iso:string)=>string[])|null){SIGN_MORE=fn;}
 /* (core line 4, 22 Nov 26 — his D2160, the transfer: "his … Scheduler tick in the old squadron end[s] on the date". The
@@ -1898,18 +1922,17 @@ export function signPeople(schedOnly:any,keep?:any,di?:any){
   /* the schedule in view's own people ON THE DAY SIGNED sign it (multi-squadron step 3 — engine/roster.ts; the reshape plan
      §12 Q2, D2243: the day's people, as the crew list beside them — a man 149's from Thu 16 Jul signs no 142 Friday) */
   const iso=di==null||di===''?rosterToday():dayIso(CURWEEK,+di);
-  const ids=rosterOf(UNIT,iso).filter((id:any)=>!PEOPLE[id].special&&!PEOPLE[id].archived
+  const ids=crewOf(UNIT,iso).filter((id:any)=>!PEOPLE[id].special&&!PEOPLE[id].archived
       &&(!schedOnly||tickAt(id,UNIT,iso)));
   /* a name already signed stays offered even if the appointment was since
      withdrawn, so an existing signature never silently blanks itself */
   if(keep&&PEOPLE[keep]&&!ids.includes(keep))ids.push(keep);
   const byCs=(a:any,b:any)=>PEOPLE[a].cs.localeCompare(PEOPLE[b].cs);
   ids.sort(byCs);
-  /* …then, in the three boxes needing the Scheduler tick, a Plan holder of the squadron while his Plan holds that day and
-     a master admin, each carrying the tick (D2245) — after the day's own, never in CUR CK */
+  /* D4281. Plan holders and master admins must have the tick and be with their own squadron that day. */
   if(schedOnly&&SIGN_MORE){const own=new Set(ids);
-    /* (each carrying the tick where it was given — his own squadron of that day) */
-    ids.push(...SIGN_MORE(UNIT,iso).filter((id:any)=>!own.has(id)&&PEOPLE[id]&&!PEOPLE[id].special&&!PEOPLE[id].archived&&!PEOPLE[id].deleted&&tickAt(id,homeUnitOf(id,iso),iso))
+    ids.push(...SIGN_MORE(UNIT,iso).filter((id:any)=>!own.has(id)&&PEOPLE[id]&&!PEOPLE[id].special&&!PEOPLE[id].archived&&!PEOPLE[id].deleted)
+      .filter((id:any)=>{const home=homeUnitOf(id,iso);return tickAt(id,home,iso)&&withOwnSquadron(id,home,iso);})
       .filter((id:any,i:number,a:any[])=>a.indexOf(id)===i).sort(byCs));}
   return ids;
 }

@@ -1,0 +1,126 @@
+import { HOOKS } from '../../engine/hooks'
+import { LOCKED_WEEK_NOTE, UNREADABLE_WEEK_NOTE, WEEK_REPORT, unreadableWeekWhy } from '../../engine/publish'
+import { weekLockReason } from '../../engine/quarantine'
+import { CURWEEK } from '../../engine/waves'
+import { weekDatesAbs } from '../../engine/weeks-data'
+import { stashKeys } from '../../engine/weekstash'
+import { labelToISO } from '../absences'
+import type { InputClash } from '../inputgate'
+
+type Heard = readonly unknown[]
+export type Refusal = { reason?: string; message?: string; heard: readonly Heard[] }
+
+// A synchronous press owns its passing notes until the command has either landed or rolled back.
+export function hearing<T>(run: () => T) {
+  const toast = HOOKS.toast
+  const heard: Heard[] = []
+  const say = () => { for (const args of heard) toast(...args) }
+  HOOKS.toast = (...args) => { heard.push(args) }
+  let returned = false
+  try {
+    const out = run()
+    returned = true
+    return { out, heard, say }
+  } finally {
+    HOOKS.toast = toast
+    if (!returned) say()
+  }
+}
+
+export function unreadableWeekOf(dates: readonly string[]): string | null {
+  const picked = new Set(dates)
+  let monday: string | null = null
+  for (const key of new Set([CURWEEK, ...stashKeys()])) {
+    const lock = weekLockReason(key)
+    if (!lock) continue
+    const week = weekDatesAbs(key).map(day => labelToISO(day))
+    if (!week.some(day => day && picked.has(day))) continue
+    // The shared note cannot distinguish which of several protected weeks stopped the change.
+    if (monday || lock !== 'unreadable') return null
+    monday = week[0] ?? null
+  }
+  return monday
+}
+
+const again = {
+  x: 'Tap ✕ again to close',
+  esc: 'Press Escape again to close',
+  day: 'Tap the day again to open it',
+  period: 'Choose that period again to leave',
+  link: 'Tap it again to go there',
+  create: 'Press Create again to create the period',
+  open: 'Tap Open for bidding again to continue',
+  logout: 'Press Logout again to leave',
+}
+
+type Posting = { who: string; direction: 'in' | 'out'; date: string; canRetry: boolean }
+export type BlockedFacts = {
+  span: string
+  several: boolean
+  week?: string | null
+  changedBy?: string
+  admin?: boolean
+  canPickDay?: boolean
+  remark?: 'remark' | 'changes'
+  posting?: Posting
+  again?: keyof typeof again
+}
+
+function isClash(c: unknown): c is InputClash {
+  return !!c && typeof c === 'object'
+    && 'who' in c && typeof c.who === 'string' && 'entry' in c && typeof c.entry === 'string'
+    && 'existing' in c && typeof c.existing === 'string' && 'day' in c && typeof c.day === 'string'
+    && 'hours' in c && typeof c.hours === 'string' && 'medical' in c && typeof c.medical === 'boolean'
+}
+
+function clashReason(c: InputClash): string {
+  const when = c.day + (c.hours ? ` (${c.hours})` : '')
+  return c.medical
+    ? `${c.who} is on ${c.existing} on ${when}. Leave can’t overlap it`
+    : `${c.who}’s ${c.entry} overlaps ${c.existing} on ${when}`
+}
+
+const nothing = 'Nothing was saved.'
+function lostWords(why: string, { posting, remark, again: exit }: BlockedFacts): string {
+  const result = remark === 'changes' ? 'Your changes here weren’t saved.' : 'Your remark wasn’t saved.'
+  const what = remark === 'changes' ? 'them' : 'it'
+  if (posting) {
+    const retry = posting.canRetry ? `Tap ✕ to try saving ${what}.` : 'Copy it before closing.'
+    return `${why} ${posting.who} was posted ${posting.direction} from ${posting.date}. ${result} ${retry}`
+  }
+  if (!exit) return `${why} ${result}`
+  const lost = exit === 'day' && remark === 'remark' ? 'your remark' : what
+  return `${why} ${result} ${again[exit]} without saving ${lost}.`
+}
+
+// Never print a private command diagnostic. A clash is public only if the door itself said it.
+export function blockedWords({ reason, message, heard }: Refusal, f: BlockedFacts): string {
+  const grey = heard.find(([, kind]) => kind === 'blocked')?.[0]
+  const warning = reason === 'refused' && message && heard.find(([text, kind]) => kind === 'warn' && text === message)
+  let why: string
+  let next: string
+  if (grey === UNREADABLE_WEEK_NOTE) {
+    why = unreadableWeekWhy(f.week ?? undefined)
+    next = WEEK_REPORT
+  } else if (typeof grey === 'string') {
+    if (f.remark) return lostWords(grey.split(nothing)[0]!.trim(), f)
+    const note = f.several ? grey.replace(nothing, 'Nothing was saved for anyone.') : grey
+    return grey === LOCKED_WEEK_NOTE ? note + ' Use “Report a problem” on the Help page.' : note
+  } else if (warning && message) {
+    const clash = warning[3]
+    why = isClash(clash) ? clashReason(clash) : message.replace(/\.$/, '')
+    next = f.canPickDay ? 'Pick another day.' : 'Check the entries for that day.'
+  } else if (reason === 'conflict') {
+    why = f.changedBy ? `${f.changedBy} changed ${f.span} first` : `The entries for ${f.span} changed`
+    next = f.changedBy ? `Ask ${f.changedBy} what changed.` : 'Check with the people affected.'
+  } else if (reason === 'unauthorized' || (reason === 'invalid' && message?.startsWith('member-writes-own:'))) {
+    why = 'that change is not yours to make'
+    next = f.admin ? 'Check your access.' : 'Ask an admin to make it.'
+  } else {
+    why = 'the last check failed for an unknown reason'
+    next = 'Use “Report a problem” on Help.'
+  }
+  const lead = `Blocked: ${why}.`
+  if (f.remark) return lostWords(lead, f)
+  return `${lead} ${f.several ? 'Nothing was saved for anyone.' : nothing} ${next}`
+}

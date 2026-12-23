@@ -30,7 +30,7 @@ const TYPING = 'input, textarea, select, [contenteditable=""], [contenteditable=
    NOT the ?timing readout's window (`data-bystander`, FloatWindow.tsx): up since the app started, it was opened before
    the board, so the board is the newer and answers first (his D2112; the walk of 24 Nov 26, W19 (f)); with the keys
    inside it, the Escape is its own (boardEscapeWants, below) */
-const OVER = '.wavemenu, #sbMoreMenu, .bell-list, .dcal-layer:not(.dcal-patch), .floatwin:not([hidden]):not([data-bystander]), .airpop:not([hidden])'
+const OVER = '.wavemenu, #sbMoreMenu, .bell-list:not(.bl-preview), .dcal-layer:not(.dcal-patch), .floatwin:not([hidden]):not([data-bystander]), .airpop:not([hidden])'
 
 /* something stands over the board, and Escape is its to answer */
 export function overBoard(): boolean {
@@ -64,7 +64,7 @@ export function boardEscapeWants(target: EventTarget | null): Want {
    box's calendar or a veiled window, this stands aside. A stop is a control the keys can land on and the eye can see
    (in a browser test — jsdom draws nothing, and there every stop counts). */
 const STOPS = 'button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"]),[contenteditable="true"],[contenteditable=""]'
-const LAYERS = '.wavemenu, #sbMoreMenu, .bell-list, .dcal-layer, .floatwin, .airpop, .modal'
+const LAYERS = '.wavemenu, #sbMoreMenu, .bell-list:not(.bl-preview), .dcal-layer, .floatwin, .airpop, .modal'
 export function keepTabOnBoard(e: KeyboardEvent): void {
   if (e.key !== 'Tab' || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return
   if (SBDAY == null || CURPAGE !== 'editsched' || topSheet()) return

@@ -1,0 +1,123 @@
+{
+ "world": "world (as laid; no press but signing in and opening pages)",
+ "who": "Hunter (ad2), 142 admin",
+ "day": "3 Dec 26 (the day as it is)",
+ "torch": "posted out of 142 on 13 Jan, nothing else picked (demo data)",
+ "clonedFrom": "142's Outgoing group and list-under-Users line on world `cards` (Cinch's group), read by k-look.mjs",
+ "desk": {
+  "asBuilt": {
+   "heads": [
+    "Waiting for access",
+    "People · 61",
+    "▾ From other squadrons",
+    "▸ 149 · 10 people",
+    "▸ 150 · 1 person"
+   ],
+   "peopleHead": "People · 61",
+   "peopleRows": 61,
+   "outgoing": [],
+   "jumps": [
+    "People 61 (lit)",
+    "From other squadrons 0"
+   ],
+   "squadrons": "142Home base · 60 people149Home base · 10 people150Home base · 1 person"
+  },
+  "listA": "moved",
+  "drawn": {
+   "heads": [
+    "Waiting for access",
+    "People · 60",
+    "▾ Outgoing · 1",
+    "▾ From other squadrons",
+    "▸ 149 · 10 people",
+    "▸ 150 · 1 person"
+   ],
+   "peopleHead": "People · 60",
+   "peopleRows": 60,
+   "outgoing": [
+    "Torch [posted out 13 Jan]"
+   ],
+   "jumps": [
+    "People 60",
+    "Outgoing 1 (lit)",
+    "From other squadrons 0"
+   ],
+   "squadrons": "142Home base · 60 people149Home base · 10 people150Home base · 1 person"
+  },
+  "torchA": {
+   "x": 606.7999877929688,
+   "y": 410.8999938964844,
+   "w": 584.4000244140625,
+   "h": 51.20000076293945,
+   "grp": "accOutgoing"
+  },
+  "squadrons": {
+   "peopleHead": "People · 60",
+   "peopleRows": 60,
+   "outgoing": [
+    "Torch [posted out 13 Jan]"
+   ],
+   "jumps": [
+    "People 60",
+    "Outgoing 1",
+    "From other squadrons 0"
+   ],
+   "squadrons": "142 | Home base · 60 people | 149 | Home base · 10 people | 150 | Home base · 1 person"
+  },
+  "errs": []
+ },
+ "phone": {
+  "asBuilt": {
+   "band": 131,
+   "torch": {
+    "x": 37,
+    "y": 430.5,
+    "w": 328,
+    "h": 63,
+    "grp": "people"
+   },
+   "lit": [
+    "people*",
+    "others",
+    "undefined",
+    "undefined"
+   ],
+   "peopleHead": "People · 61",
+   "peopleRows": 61,
+   "outgoing": [],
+   "jumps": [
+    "People61 (lit)",
+    "Others0",
+    "People61",
+    "Others0"
+   ],
+   "squadrons": "142Home base · 60 people149Home base · 10 people150Home base · 1 person"
+  },
+  "listA": "moved",
+  "drawn": {
+   "band": 131,
+   "torch": {
+    "x": 37,
+    "y": 476.5,
+    "w": 328,
+    "h": 63,
+    "grp": "accOutgoing"
+   },
+   "peopleHead": "People · 60",
+   "peopleRows": 60,
+   "outgoing": [
+    "Torch [posted out 13 Jan]"
+   ],
+   "jumps": [
+    "People60",
+    "Outgoing1 (lit)",
+    "Others0",
+    "People60",
+    "Outgoing1",
+    "Others0"
+   ],
+   "squadrons": "142Home base · 60 people149Home base · 10 people150Home base · 1 person"
+  },
+  "errs": []
+ }
+}

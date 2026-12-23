@@ -1,0 +1,28 @@
+v1 · lot d3-d · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\d\d3-d\only-c40 · 2026-12-05T17:20:38.145Z
+  signed in ad 
+  world {"hunter149":["Saved"]}
+  signed in ad 
+  saber remark (so the edit history holds something) : ENGINE FIRE ON TAKE OFF ZQ40
+  [RECORD] C40.0 colours saved :: {"before":[["142","rgb(244, 72, 244)"],["149","rgb(133, 212, 54)"]]}
+  [RECORD] C40.1 the clear controls as they stand :: {"selects":[{"id":"admWipeMode","opts":["Anything older than a date","A specific date","A date range"]},{"id":"admLogMode","opts":["Anything older than a date","A specific date","A date range"]}],"btns":[{"id":"admWipe","t":"Clear old clutter…","dis":true},{"id":"admLog","t":"Clear edit history…","dis":true}]}
+  [RECORD] C40.2 a date picked in each section; Clear lit or greyed :: {"picked":[{"id":"#admWipeDate","day":true,"text":"Thu 31 Dec 26▾"},{"id":"#admLogDate","day":true,"text":"Thu 31 Dec 26▾"}],"btns":[["Clear old clutter…",false],["Clear edit history…",false]]}
+  [RECORD] C40.3 a Clear pressed where it was lit :: {"pressed":[{"i":0,"label":"Clear old clutter…","question":[],"confirmedWith":null,"noteAfter":null},{"i":1,"label":"Clear edit history…","question":["Tap again to clear 1 entry"],"confirmedWith":null,"noteAfter":null}],"noteRightAfterEachPress":["No old clutter in that period","No old clutter in that period"]}
+  signed in ad 
+  [RECORD] C40.4 RECORD whether his colours survive the clean-ups (reload, Display) :: {"before":[["142","rgb(244, 72, 244)"],["149","rgb(133, 212, 54)"]],"after":[["142","rgb(244, 72, 244)"],["149","rgb(133, 212, 54)"]],"same":true}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+d3-d: 1 PASS · 0 FAIL · 5 RECORD · 0 NOT WALKED
+v1 · lot d3-d · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\d\d3-d\only-c40 · 2026-12-05T17:21:16.223Z
+  signed in ad 
+  world {"hunter149":["Saved"]}
+  signed in ad 
+  saber remark (so the edit history holds something) : ENGINE FIRE ON TAKE OFF ZQ40
+  [RECORD] C40.0 colours saved :: {"before":[["142","rgb(244, 72, 244)"],["149","rgb(133, 212, 54)"]]}
+  [RECORD] C40.1 the clear controls as they stand :: {"selects":[{"id":"admWipeMode","opts":["Anything older than a date","A specific date","A date range"]},{"id":"admLogMode","opts":["Anything older than a date","A specific date","A date range"]}],"btns":[{"id":"admWipe","t":"Clear old clutter…","dis":true},{"id":"admLog","t":"Clear edit history…","dis":true}]}
+  [RECORD] C40.2 a date picked in each section; Clear lit or greyed :: {"picked":[{"id":"#admWipeDate","day":true,"text":"Thu 31 Dec 26▾"},{"id":"#admLogDate","day":true,"text":"Thu 31 Dec 26▾"}],"btns":[["Clear old clutter…",false],["Clear edit history…",false]]}
+  [RECORD] C40.3 a Clear pressed where it was lit :: {"pressed":[{"i":0,"label":"Clear old clutter…","question":[],"confirmedWith":null,"noteAfter":null},{"i":1,"label":"Clear edit history…","question":["Tap again to clear 1 entry"],"confirmedWith":null,"noteAfter":null}],"noteRightAfterEachPress":["No old clutter in that period","No old clutter in that period"],"editHistoryButtonBeforeSecondTap":"Tap again to clear 1 entry","noteAfterSecondTap":"Cl
+  signed in ad 
+  [RECORD] C40.4 RECORD whether his colours survive the clean-ups (reload, Display) :: {"before":[["142","rgb(244, 72, 244)"],["149","rgb(133, 212, 54)"]],"after":[["142","rgb(244, 72, 244)"],["149","rgb(133, 212, 54)"]],"same":true}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+d3-d: 1 PASS · 0 FAIL · 5 RECORD · 0 NOT WALKED

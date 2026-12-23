@@ -202,8 +202,10 @@ export function inputBelongs(r:any,unit:any,at?:any):boolean{if(!r)return false;
 /* a squadron's inputs on one day (a day reader), and every input touching it (a list reader) */
 export function inputsOnDay(unit:any,iso:any,list?:any):any[]{return (list===undefined?INPUTS:list).filter((r:any)=>!!r&&inputOnDay(r,unit,iso)&&sansShownOn(r,iso));}
 export function inputsTouching(unit:any,list?:any):any[]{return (list===undefined?INPUTS:list).filter((r:any)=>!!r&&inputTouches(r,unit));}
-/* his own Inputs page: every input touching his squadron, and every input naming him wherever it sits (C2) */
-export function inputsListed(unit:any,pid:any,list?:any):any[]{const p=String(pid??''); return (list===undefined?INPUTS:list).filter((r:any)=>!!r&&(inputTouches(r,unit)||(p!==''&&holds(r,p))));}
+/* his own Inputs page: every input touching his squadron, and every input naming him wherever it sits (C2) — but for one
+   with a squadron his own pages could be (`reach`, handed in by the page: state/inputsqn.ts listReach — the engine reads no
+   accounts), which is listed there, not here (his D2621); with no `reach`, every input naming him, as before */
+export function inputsListed(unit:any,pid:any,list?:any,reach?:any):any[]{const p=String(pid??''); return (list===undefined?INPUTS:list).filter((r:any)=>!!r&&(inputTouches(r,unit)||(p!==''&&holds(r,p)&&!(reach&&inputSquadrons(r).some((u:any)=>reach(u,r))))));}
 /* a squadron's inputs by the day each LANDS — its own first day (the reshape plan §3.2 A-iii, Fable F4: a body that writes
    an input's accepted mark or lands it asks the first day, never "touches"; state/store.ts landingInputs). The contract
    step (phase 3) took inputsFor's no-day form: a day reader names its day (inputsFor(unit, at) / inputsOnDay). */
@@ -256,6 +258,11 @@ export function idsOf(r:any):any[]{return peopleOf(r).filter((e:any)=>e&&e.p!=nu
 export function leadOf(r:any):any{const ids=idsOf(r);return ids.length?ids[0]:undefined;}
 export function onlyNamed(r:any):any{const n=namedOf(r);return n.length===1&&idsOf(r).length===1&&n[0].p!=null&&n[0].p!==''?n[0].p:null;}
 export function holds(r:any,id:any):boolean{return id!=null&&id!==''&&idsOf(r).some((p:any)=>String(p)===String(id));}
+/* NOBODY OF THE INPUT REMAINS (chat 507's row 16, 22 Dec 26 — D762, D783): of everyone the record held, a placeholder
+   included, none is among those the save leaves (`idsAfter`). Its OIL answers were theirs, so they go with them, whether
+   one man is replaced or all of them at once; while anybody stays they stand. One test for the question (ui/inputedit.tsx
+   oilGate), the save (commitInput) and the answers a change leaves (oil.ts voidedOil). A new input had nobody to leave. */
+export function noneRemain(before:any,idsAfter:readonly any[]):boolean{return !!before&&!idsOf(before).some((p:any)=>idsAfter.some((q:any)=>String(q)===String(p)));}
 export function entryOf(r:any,id:any):any{return peopleOf(r).find((e:any)=>e&&String(e.p)===String(id))||null;}
 /* a man's own late date counts only where it is LATER than the input's (the one-rule plan §4.1: "a person in it is late
    when HIS line's mod is later still") — never hiding a change made to the whole input after it (Fable's read, Inputs F4) */

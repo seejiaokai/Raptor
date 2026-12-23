@@ -1,0 +1,70 @@
+{
+ "lot": "r3-before",
+ "base": "http://localhost:4788",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T05:10:00.592Z",
+ "results": [
+  {
+   "id": "R3 (R3o) AS IT WAS (build a283): the held box and the foot after choosing \"Hunter · 142\"",
+   "verdict": "RECORD",
+   "saw": {
+    "inView": "149",
+    "list": {
+     "held": true,
+     "label": "PLANNED BY",
+     "name": "Hunter",
+     "border": "dotted",
+     "beside": "waiting for your answer",
+     "foot": "Later: Hunter signs, and the next sign-off asks again",
+     "count": "1 to answer",
+     "title": "OIL — Fri 17 JulPublic holiday · Walk Day"
+    },
+    "boxBehind": {
+     "v": "— name —",
+     "on": false,
+     "offered": [
+      "— name —",
+      "Kestrel",
+      "Hunter · 142",
+      "Saber · 142"
+     ],
+     "value": "— name —"
+    }
+   },
+   "pics": [
+    "R3o-plan-pick.png",
+    "03-R3o-plan-list.png",
+    "04-R3o-plan-held.png"
+   ]
+  },
+  {
+   "id": "R3 (R3o) AS IT WAS: the closed PLANNED BY box after Later",
+   "verdict": "RECORD",
+   "saw": {
+    "box": {
+     "v": "Hunter · 142",
+     "on": true,
+     "offered": [
+      "— name —",
+      "Hunter · 142",
+      "Kestrel",
+      "Saber · 142"
+     ],
+     "value": "Hunter · 142"
+    }
+   },
+   "pics": [
+    "R3o-plan-later.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

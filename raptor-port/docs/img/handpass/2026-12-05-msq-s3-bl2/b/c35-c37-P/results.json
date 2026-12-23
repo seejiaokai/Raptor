@@ -1,0 +1,1458 @@
+{
+ "lot": "c35-c37-P",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:36:25.763Z",
+ "results": [
+  {
+   "id": "C21-D-kestrel-gives-hunter-plan-149",
+   "verdict": "RECORD",
+   "saw": {
+    "notes": [
+     "Saved"
+    ],
+    "where": {
+     "page": "admin",
+     "picked": null,
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "UsersSign-in and roster›"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C21-D-one-squadron-bell",
+   "verdict": "RECORD",
+   "saw": {
+    "lines": [],
+    "show": [],
+    "numberColumn": false
+   },
+   "pics": []
+  },
+  {
+   "id": "C23-D-osprey-files",
+   "verdict": "RECORD",
+   "saw": {
+    "bugBox": true,
+    "notes": [
+     "Report sent — thank you"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C23-D-report-rings-saber-149-off",
+   "verdict": "RECORD",
+   "saw": {
+    "lines": null,
+    "show": null
+   },
+   "pics": []
+  },
+  {
+   "id": "C23-D-with-149-on",
+   "verdict": "RECORD",
+   "saw": {
+    "lines": null,
+    "show": null
+   },
+   "pics": []
+  },
+  {
+   "id": "C23-D-help-number-grey-not-colour",
+   "verdict": "PASS",
+   "saw": {
+    "helpNumbers": [
+     [
+      "149",
+      "rgb(182, 192, 203)",
+      "rgba(255, 255, 255, 0.08)"
+     ]
+    ],
+    "saber149": "rgb(54, 212, 54) is the saved green"
+   },
+   "pics": [
+    "c23D-saber-help.png"
+   ]
+  },
+  {
+   "id": "C24-D-lines-and-more",
+   "verdict": "RECORD",
+   "saw": {
+    "n": 8,
+    "more": null,
+    "lines": [
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 150 · Saber",
+      "un": true,
+      "num": [
+       "150",
+       "rgb(59, 130, 246)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Kestrel / Sun 6 Dec / Given Plan of 142: full access to 142 ",
+      "un": true,
+      "num": null,
+      "after": null,
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 149 · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Plan of 149 ended · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 149 · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Plan of 149 ended · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Kestrel / Sun 6 Dec / Given Plan of 150: full access to 150 ",
+      "un": true,
+      "num": null,
+      "after": null,
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 149 · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     }
+    ],
+    "show": [
+     [
+      "149",
+      true,
+      "rgb(54, 212, 54)",
+      "rgba(54, 212, 54, 0.16)"
+     ],
+     [
+      "142",
+      true,
+      "rgb(203, 116, 247)",
+      "rgba(203, 116, 247, 0.16)"
+     ],
+     [
+      "150",
+      true,
+      "rgb(59, 130, 246)",
+      "rgba(59, 130, 246, 0.16)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C24-D-after-more",
+   "verdict": "RECORD",
+   "saw": {
+    "moreWasShown": false,
+    "n": 8,
+    "lines": [
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 150 · Saber",
+      "un": true,
+      "num": [
+       "150",
+       "rgb(59, 130, 246)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Kestrel / Sun 6 Dec / Given Plan of 142: full access to 142 ",
+      "un": true,
+      "num": null,
+      "after": null,
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 149 · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Plan of 149 ended · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 149 · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Plan of 149 ended · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Kestrel / Sun 6 Dec / Given Plan of 150: full access to 150 ",
+      "un": true,
+      "num": null,
+      "after": null,
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 149 · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     }
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C24-D-read-lines-keep-colour",
+   "verdict": "PASS",
+   "saw": {
+    "colTexts": [
+     [
+      "150",
+      "rgb(59, 130, 246)",
+      false
+     ],
+     [
+      "149",
+      "rgb(54, 212, 54)",
+      false
+     ],
+     [
+      "149",
+      "rgb(54, 212, 54)",
+      false
+     ],
+     [
+      "149",
+      "rgb(54, 212, 54)",
+      false
+     ],
+     [
+      "149",
+      "rgb(54, 212, 54)",
+      false
+     ],
+     [
+      "149",
+      "rgb(54, 212, 54)",
+      false
+     ]
+    ],
+    "display": {
+     "142": "rgb(203, 116, 247)",
+     "149": "rgb(54, 212, 54)",
+     "150": "rgb(59, 130, 246)"
+    },
+    "markAllWas": true,
+    "unreadLeft": 0
+   },
+   "pics": [
+    "c24D-bell-all-read.png"
+   ]
+  },
+  {
+   "id": "C35-D-bell-still-lit-lines-unread",
+   "verdict": "PASS",
+   "saw": {
+    "lit0": true,
+    "lit1": true,
+    "lines": [
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 150: full access to 150 ·",
+      "un": true,
+      "num": null,
+      "after": null,
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 149: full access to 149 ·",
+      "un": true,
+      "num": null,
+      "after": null,
+      "dot": "rgb(59, 198, 232)"
+     }
+    ],
+    "preview": [
+     [
+      "Hunter / Given Plan of 150: full access ",
+      true,
+      "rgb(59, 198, 232)"
+     ],
+     [
+      "Hunter / Given Plan of 149: full access ",
+      true,
+      "rgb(59, 198, 232)"
+     ]
+    ]
+   },
+   "pics": [
+    "c35D-display-open.png",
+    "c35D-bell-opened-list.png"
+   ]
+  },
+  {
+   "id": "C36-D-show-off-states",
+   "verdict": "RECORD",
+   "saw": {
+    "colours": {
+     "142": "rgb(203, 116, 247)",
+     "149": "rgb(54, 212, 54)",
+     "150": "rgb(246, 122, 60)"
+    },
+    "a": {
+     "label": "149 off",
+     "bell": {
+      "show": [
+       [
+        "142",
+        true,
+        "rgb(203, 116, 247)",
+        "rgba(203, 116, 247, 0.16)"
+       ],
+       [
+        "149",
+        false,
+        "rgb(182, 192, 203)",
+        "rgb(26, 31, 38)"
+       ],
+       [
+        "150",
+        true,
+        "rgb(246, 122, 60)",
+        "rgba(246, 122, 60, 0.16)"
+       ]
+      ],
+      "nums": [
+       [
+        null,
+        null,
+        null
+       ],
+       [
+        null,
+        null,
+        null
+       ]
+      ]
+     },
+     "rows": [
+      "142",
+      "149",
+      "150"
+     ],
+     "swatches": [
+      "rgb(203, 116, 247)",
+      "rgb(54, 212, 54)",
+      "rgb(246, 122, 60)"
+     ]
+    },
+    "b": {
+     "label": "142 off, 149 on",
+     "bell": {
+      "show": [
+       [
+        "142",
+        false,
+        "rgb(182, 192, 203)",
+        "rgb(26, 31, 38)"
+       ],
+       [
+        "149",
+        true,
+        "rgb(54, 212, 54)",
+        "rgba(54, 212, 54, 0.16)"
+       ],
+       [
+        "150",
+        true,
+        "rgb(246, 122, 60)",
+        "rgba(246, 122, 60, 0.16)"
+       ]
+      ],
+      "nums": [
+       [
+        null,
+        null,
+        null
+       ],
+       [
+        null,
+        null,
+        null
+       ]
+      ]
+     },
+     "rows": [
+      "142",
+      "149",
+      "150"
+     ],
+     "swatches": [
+      "rgb(203, 116, 247)",
+      "rgb(54, 212, 54)",
+      "rgb(246, 122, 60)"
+     ]
+    },
+    "c": {
+     "label": "only 150",
+     "bell": {
+      "show": [
+       [
+        "142",
+        false,
+        "rgb(182, 192, 203)",
+        "rgb(26, 31, 38)"
+       ],
+       [
+        "149",
+        false,
+        "rgb(182, 192, 203)",
+        "rgb(26, 31, 38)"
+       ],
+       [
+        "150",
+        true,
+        "rgb(59, 198, 232)",
+        "rgba(59, 198, 232, 0.16)"
+       ]
+      ],
+      "nums": [
+       [
+        null,
+        null,
+        null
+       ],
+       [
+        null,
+        null,
+        null
+       ]
+      ]
+     },
+     "rows": [
+      "142",
+      "149",
+      "150"
+     ],
+     "swatches": [
+      "rgb(203, 116, 247)",
+      "rgb(54, 212, 54)",
+      "rgb(246, 122, 60)"
+     ]
+    },
+    "d": {
+     "label": "all back",
+     "bell": {
+      "show": [
+       [
+        "142",
+        true,
+        "rgb(203, 116, 247)",
+        "rgba(203, 116, 247, 0.16)"
+       ],
+       [
+        "149",
+        true,
+        "rgb(54, 212, 54)",
+        "rgba(54, 212, 54, 0.16)"
+       ],
+       [
+        "150",
+        true,
+        "rgb(246, 122, 60)",
+        "rgba(246, 122, 60, 0.16)"
+       ]
+      ],
+      "nums": [
+       [
+        null,
+        null,
+        null
+       ],
+       [
+        null,
+        null,
+        null
+       ]
+      ]
+     },
+     "rows": [
+      "142",
+      "149",
+      "150"
+     ],
+     "swatches": [
+      "rgb(203, 116, 247)",
+      "rgb(54, 212, 54)",
+      "rgb(246, 122, 60)"
+     ]
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C36-D-display-keeps-all-rows-142-first",
+   "verdict": "PASS",
+   "saw": {
+    "rows": [
+     [
+      "142",
+      "149",
+      "150"
+     ],
+     [
+      "142",
+      "149",
+      "150"
+     ],
+     [
+      "142",
+      "149",
+      "150"
+     ],
+     [
+      "142",
+      "149",
+      "150"
+     ]
+    ]
+   },
+   "pics": [
+    "c36D-149off-display.png"
+   ]
+  },
+  {
+   "id": "C36-D-off-button-plain-grey",
+   "verdict": "PASS",
+   "saw": {
+    "off149": [
+     "149",
+     false,
+     "rgb(182, 192, 203)",
+     "rgb(26, 31, 38)"
+    ]
+   },
+   "pics": [
+    "c36D-149off-list.png"
+   ]
+  },
+  {
+   "id": "C37-D-display-lists-149-though-off",
+   "verdict": "PASS",
+   "saw": {
+    "rows": [
+     "142",
+     "149"
+    ],
+    "previewShow": [],
+    "previewWords": "PreviewNothing newShow142149"
+   },
+   "pics": [
+    "c37D-saber-display.png"
+   ]
+  },
+  {
+   "id": "C37-D-bell-149-grey-142-light-blue-no-numbers",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     [
+      "142",
+      true,
+      "rgb(59, 198, 232)",
+      "rgba(59, 198, 232, 0.16)"
+     ],
+     [
+      "149",
+      false,
+      "rgb(182, 192, 203)",
+      "rgb(26, 31, 38)"
+     ]
+    ],
+    "numbers": 0
+   },
+   "pics": [
+    "c37D-bell-149off-list.png"
+   ]
+  },
+  {
+   "id": "C37-D-149-switched-on",
+   "verdict": "RECORD",
+   "saw": {
+    "show": [
+     [
+      "142",
+      true,
+      "rgb(242, 140, 40)",
+      "rgba(242, 140, 40, 0.16)"
+     ],
+     [
+      "149",
+      true,
+      "rgb(54, 212, 54)",
+      "rgba(54, 212, 54, 0.16)"
+     ]
+    ],
+    "lines": [],
+    "greenIs": "rgb(54, 212, 54)?"
+   },
+   "pics": []
+  },
+  {
+   "id": "C37-D-reading-b-preview-vs-bell",
+   "verdict": "RECORD",
+   "saw": {
+    "reading": "the reading's case — shown to him",
+    "previewShowButtons": [],
+    "previewLines": [],
+    "realBellWith149Off": [
+     [
+      "142",
+      true,
+      "rgb(59, 198, 232)",
+      "rgba(59, 198, 232, 0.16)"
+     ],
+     [
+      "149",
+      false,
+      "rgb(182, 192, 203)",
+      "rgb(26, 31, 38)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C21-P-kestrel-gives-hunter-plan-149",
+   "verdict": "RECORD",
+   "saw": {
+    "notes": [
+     "Saved"
+    ],
+    "where": {
+     "page": "admin",
+     "picked": null,
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "UsersSign-in and roster›"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C21-P-one-squadron-bell",
+   "verdict": "RECORD",
+   "saw": {
+    "lines": [],
+    "show": [],
+    "numberColumn": false
+   },
+   "pics": []
+  },
+  {
+   "id": "C23-P-osprey-files",
+   "verdict": "RECORD",
+   "saw": {
+    "bugBox": true,
+    "notes": [
+     "Couldn't save that document: your browser storage may be full, so it may not be here after a reload.",
+     "Report sent — thank you"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C23-P-report-rings-saber-149-off",
+   "verdict": "RECORD",
+   "saw": {
+    "lines": null,
+    "show": null
+   },
+   "pics": []
+  },
+  {
+   "id": "C23-P-with-149-on",
+   "verdict": "RECORD",
+   "saw": {
+    "lines": null,
+    "show": null
+   },
+   "pics": []
+  },
+  {
+   "id": "C23-P-help-number-grey-not-colour",
+   "verdict": "PASS",
+   "saw": {
+    "helpNumbers": [
+     [
+      "149",
+      "rgb(182, 192, 203)",
+      "rgba(255, 255, 255, 0.08)"
+     ]
+    ],
+    "saber149": "rgb(54, 212, 54) is the saved green"
+   },
+   "pics": [
+    "c23P-saber-help.png"
+   ]
+  },
+  {
+   "id": "C24-P-lines-and-more",
+   "verdict": "RECORD",
+   "saw": {
+    "n": 8,
+    "more": null,
+    "lines": [
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 150 · Saber",
+      "un": true,
+      "num": [
+       "150",
+       "rgb(59, 130, 246)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Kestrel / Sun 6 Dec / Given Plan of 142: full access to 142 ",
+      "un": true,
+      "num": null,
+      "after": null,
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 149 · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Plan of 149 ended · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 149 · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Plan of 149 ended · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Kestrel / Sun 6 Dec / Given Plan of 150: full access to 150 ",
+      "un": true,
+      "num": null,
+      "after": null,
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 149 · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     }
+    ],
+    "show": [
+     [
+      "149",
+      true,
+      "rgb(54, 212, 54)",
+      "rgba(54, 212, 54, 0.16)"
+     ],
+     [
+      "142",
+      true,
+      "rgb(203, 116, 247)",
+      "rgba(203, 116, 247, 0.16)"
+     ],
+     [
+      "150",
+      true,
+      "rgb(59, 130, 246)",
+      "rgba(59, 130, 246, 0.16)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C24-P-after-more",
+   "verdict": "RECORD",
+   "saw": {
+    "moreWasShown": false,
+    "n": 8,
+    "lines": [
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 150 · Saber",
+      "un": true,
+      "num": [
+       "150",
+       "rgb(59, 130, 246)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Kestrel / Sun 6 Dec / Given Plan of 142: full access to 142 ",
+      "un": true,
+      "num": null,
+      "after": null,
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 149 · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Plan of 149 ended · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 149 · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Plan of 149 ended · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Kestrel / Sun 6 Dec / Given Plan of 150: full access to 150 ",
+      "un": true,
+      "num": null,
+      "after": null,
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 149 · Saber",
+      "un": true,
+      "num": [
+       "149",
+       "rgb(54, 212, 54)"
+      ],
+      "after": [
+       "142",
+       "rgb(203, 116, 247)"
+      ],
+      "dot": "rgb(59, 198, 232)"
+     }
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C24-P-read-lines-keep-colour",
+   "verdict": "PASS",
+   "saw": {
+    "colTexts": [
+     [
+      "150",
+      "rgb(59, 130, 246)",
+      false
+     ],
+     [
+      "149",
+      "rgb(54, 212, 54)",
+      false
+     ],
+     [
+      "149",
+      "rgb(54, 212, 54)",
+      false
+     ],
+     [
+      "149",
+      "rgb(54, 212, 54)",
+      false
+     ],
+     [
+      "149",
+      "rgb(54, 212, 54)",
+      false
+     ],
+     [
+      "149",
+      "rgb(54, 212, 54)",
+      false
+     ]
+    ],
+    "display": {
+     "142": "rgb(203, 116, 247)",
+     "149": "rgb(54, 212, 54)",
+     "150": "rgb(59, 130, 246)"
+    },
+    "markAllWas": true,
+    "unreadLeft": 0
+   },
+   "pics": [
+    "c24P-bell-all-read.png"
+   ]
+  },
+  {
+   "id": "C35-P-bell-still-lit-lines-unread",
+   "verdict": "PASS",
+   "saw": {
+    "lit0": true,
+    "lit1": true,
+    "lines": [
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 150: full access to 150 ·",
+      "un": true,
+      "num": null,
+      "after": null,
+      "dot": "rgb(59, 198, 232)"
+     },
+     {
+      "w": "Hunter / Sun 6 Dec / Given Plan of 149: full access to 149 ·",
+      "un": true,
+      "num": null,
+      "after": null,
+      "dot": "rgb(59, 198, 232)"
+     }
+    ],
+    "preview": [
+     [
+      "Hunter / Given Plan of 150: full access ",
+      true,
+      "rgb(59, 198, 232)"
+     ],
+     [
+      "Hunter / Given Plan of 149: full access ",
+      true,
+      "rgb(59, 198, 232)"
+     ]
+    ]
+   },
+   "pics": [
+    "c35P-display-open.png",
+    "c35P-bell-opened-list.png"
+   ]
+  },
+  {
+   "id": "C36-P-show-off-states",
+   "verdict": "RECORD",
+   "saw": {
+    "colours": {
+     "142": "rgb(203, 116, 247)",
+     "149": "rgb(54, 212, 54)",
+     "150": "rgb(246, 122, 60)"
+    },
+    "a": {
+     "label": "149 off",
+     "bell": {
+      "show": [
+       [
+        "142",
+        true,
+        "rgb(203, 116, 247)",
+        "rgba(203, 116, 247, 0.16)"
+       ],
+       [
+        "149",
+        false,
+        "rgb(182, 192, 203)",
+        "rgb(26, 31, 38)"
+       ],
+       [
+        "150",
+        true,
+        "rgb(246, 122, 60)",
+        "rgba(246, 122, 60, 0.16)"
+       ]
+      ],
+      "nums": [
+       [
+        null,
+        null,
+        null
+       ],
+       [
+        null,
+        null,
+        null
+       ]
+      ]
+     },
+     "rows": [
+      "142",
+      "149",
+      "150"
+     ],
+     "swatches": [
+      "rgb(203, 116, 247)",
+      "rgb(54, 212, 54)",
+      "rgb(246, 122, 60)"
+     ]
+    },
+    "b": {
+     "label": "142 off, 149 on",
+     "bell": {
+      "show": [
+       [
+        "142",
+        false,
+        "rgb(182, 192, 203)",
+        "rgb(26, 31, 38)"
+       ],
+       [
+        "149",
+        true,
+        "rgb(54, 212, 54)",
+        "rgba(54, 212, 54, 0.16)"
+       ],
+       [
+        "150",
+        true,
+        "rgb(246, 122, 60)",
+        "rgba(246, 122, 60, 0.16)"
+       ]
+      ],
+      "nums": [
+       [
+        null,
+        null,
+        null
+       ],
+       [
+        null,
+        null,
+        null
+       ]
+      ]
+     },
+     "rows": [
+      "142",
+      "149",
+      "150"
+     ],
+     "swatches": [
+      "rgb(203, 116, 247)",
+      "rgb(54, 212, 54)",
+      "rgb(246, 122, 60)"
+     ]
+    },
+    "c": {
+     "label": "only 150",
+     "bell": {
+      "show": [
+       [
+        "142",
+        false,
+        "rgb(182, 192, 203)",
+        "rgb(26, 31, 38)"
+       ],
+       [
+        "149",
+        false,
+        "rgb(182, 192, 203)",
+        "rgb(26, 31, 38)"
+       ],
+       [
+        "150",
+        true,
+        "rgb(59, 198, 232)",
+        "rgba(59, 198, 232, 0.16)"
+       ]
+      ],
+      "nums": [
+       [
+        null,
+        null,
+        null
+       ],
+       [
+        null,
+        null,
+        null
+       ]
+      ]
+     },
+     "rows": [
+      "142",
+      "149",
+      "150"
+     ],
+     "swatches": [
+      "rgb(203, 116, 247)",
+      "rgb(54, 212, 54)",
+      "rgb(246, 122, 60)"
+     ]
+    },
+    "d": {
+     "label": "all back",
+     "bell": {
+      "show": [
+       [
+        "142",
+        true,
+        "rgb(203, 116, 247)",
+        "rgba(203, 116, 247, 0.16)"
+       ],
+       [
+        "149",
+        true,
+        "rgb(54, 212, 54)",
+        "rgba(54, 212, 54, 0.16)"
+       ],
+       [
+        "150",
+        true,
+        "rgb(246, 122, 60)",
+        "rgba(246, 122, 60, 0.16)"
+       ]
+      ],
+      "nums": [
+       [
+        null,
+        null,
+        null
+       ],
+       [
+        null,
+        null,
+        null
+       ]
+      ]
+     },
+     "rows": [
+      "142",
+      "149",
+      "150"
+     ],
+     "swatches": [
+      "rgb(203, 116, 247)",
+      "rgb(54, 212, 54)",
+      "rgb(246, 122, 60)"
+     ]
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C36-P-display-keeps-all-rows-142-first",
+   "verdict": "PASS",
+   "saw": {
+    "rows": [
+     [
+      "142",
+      "149",
+      "150"
+     ],
+     [
+      "142",
+      "149",
+      "150"
+     ],
+     [
+      "142",
+      "149",
+      "150"
+     ],
+     [
+      "142",
+      "149",
+      "150"
+     ]
+    ]
+   },
+   "pics": [
+    "c36P-149off-display.png"
+   ]
+  },
+  {
+   "id": "C36-P-off-button-plain-grey",
+   "verdict": "PASS",
+   "saw": {
+    "off149": [
+     "149",
+     false,
+     "rgb(182, 192, 203)",
+     "rgb(26, 31, 38)"
+    ]
+   },
+   "pics": [
+    "c36P-149off-list.png"
+   ]
+  },
+  {
+   "id": "C37-P-display-lists-149-though-off",
+   "verdict": "PASS",
+   "saw": {
+    "rows": [
+     "142",
+     "149"
+    ],
+    "previewShow": [],
+    "previewWords": "PreviewNothing newShow142149"
+   },
+   "pics": [
+    "c37P-saber-display.png"
+   ]
+  },
+  {
+   "id": "C37-P-bell-149-grey-142-light-blue-no-numbers",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     [
+      "142",
+      true,
+      "rgb(59, 198, 232)",
+      "rgba(59, 198, 232, 0.16)"
+     ],
+     [
+      "149",
+      false,
+      "rgb(182, 192, 203)",
+      "rgb(26, 31, 38)"
+     ]
+    ],
+    "numbers": 0
+   },
+   "pics": [
+    "c37P-bell-149off-list.png"
+   ]
+  },
+  {
+   "id": "C37-P-149-switched-on",
+   "verdict": "RECORD",
+   "saw": {
+    "show": [
+     [
+      "142",
+      true,
+      "rgb(242, 140, 40)",
+      "rgba(242, 140, 40, 0.16)"
+     ],
+     [
+      "149",
+      true,
+      "rgb(54, 212, 54)",
+      "rgba(54, 212, 54, 0.16)"
+     ]
+    ],
+    "lines": [],
+    "greenIs": "rgb(54, 212, 54)?"
+   },
+   "pics": []
+  },
+  {
+   "id": "C37-P-reading-b-preview-vs-bell",
+   "verdict": "RECORD",
+   "saw": {
+    "reading": "the reading's case — shown to him",
+    "previewShowButtons": [],
+    "previewLines": [],
+    "realBellWith149Off": [
+     [
+      "142",
+      true,
+      "rgb(59, 198, 232)",
+      "rgba(59, 198, 232, 0.16)"
+     ],
+     [
+      "149",
+      false,
+      "rgb(182, 192, 203)",
+      "rgb(26, 31, 38)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

@@ -1,0 +1,1233 @@
+{
+ "state": "q60-p",
+ "drawing": {
+  "script": "docs/mock/2026-12-01-msq-s2-u5-questions/u5-draw-d3081.mjs",
+  "shot": "q60-rec1-p"
+ },
+ "recorded": "2026-12-01T16:27:38.515Z",
+ "drawnOn": "chat 230's build, bundle index-yuCbIPaE.js (1 Dec 26)",
+ "checkout": "3a53fdeb5",
+ "viewport": {
+  "w": 402,
+  "h": 874
+ },
+ "dpr": 3,
+ "scroll": {
+  "x": 0,
+  "y": 66
+ },
+ "parts": {
+  "section": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 69,
+    "w": 328,
+    "h": 842.5
+   },
+   "ink": {
+    "x": 37,
+    "y": 80,
+    "w": 328,
+    "h": 824.5
+   },
+   "text": "Filter · 1 + Add a person Waiting for access Nobody is waiting for access. People · 8 Showing 5 of 8 · Clear Sign-in Roster Condor no sign-in · Pilot · CAT OCU Harrier no sign-in · Pilot · CAT C Kestrel ad9 · Admin · Pilot · CAT IP you Merlin no sign-in · Pilot · CAT B Osprey us9 · Member · Pilot · CAT A ▾ Outgoing · 2 Nobody matches. ▾ From other squadrons · 4 Hunter 142 Pilot · CAT IP · admin · also plans 149 Saber 142 Pilot · CAT IP · master admin, full access ▸ View only · 2 people ▸ 142 · 61 people ▸ 150 · 1 person",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "section.adm-panel.on"
+  },
+  "top-row": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 69,
+    "w": 328,
+    "h": 80
+   },
+   "ink": {
+    "x": 157.5,
+    "y": 80,
+    "w": 194.5,
+    "h": 58
+   },
+   "text": "Filter · 1 + Add a person",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.od-top"
+  },
+  "search-words": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 69,
+    "y": 78.5,
+    "w": 182.3,
+    "h": 17
+   },
+   "ink": null,
+   "text": " ",
+   "typed": true,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "normal"
+   },
+   "tag": "input"
+  },
+  "filter": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 270.3,
+    "y": 69,
+    "w": 94.7,
+    "h": 36
+   },
+   "ink": {
+    "x": 305.3,
+    "y": 80,
+    "w": 46.7,
+    "h": 14
+   },
+   "text": "Filter · 1",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(59, 198, 232, 0.16)",
+    "image": "",
+    "edge": [
+     "1px solid rgba(59, 198, 232, 0.6)",
+     "1px solid rgba(59, 198, 232, 0.6)",
+     "1px solid rgba(59, 198, 232, 0.6)",
+     "1px solid rgba(59, 198, 232, 0.6)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(59, 198, 232)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn.od-fbtn.on"
+  },
+  "add-btn": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 113,
+    "w": 328,
+    "h": 36
+   },
+   "ink": {
+    "x": 157.5,
+    "y": 124,
+    "w": 87,
+    "h": 14
+   },
+   "text": "+ Add a person",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn.od-addbtn"
+  },
+  "people-head": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 241.5,
+    "w": 78.3,
+    "h": 15
+   },
+   "ink": {
+    "x": 37,
+    "y": 241.5,
+    "w": 78.3,
+    "h": 15
+   },
+   "text": "People · 8",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 10.5px",
+    "spacing": "1.47px"
+   },
+   "tag": "h4.adm-sub"
+  },
+  "showing": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 266.5,
+    "w": 328,
+    "h": 16.5
+   },
+   "ink": {
+    "x": 37,
+    "y": 268.8,
+    "w": 107.7,
+    "h": 12
+   },
+   "text": "Showing 5 of 8 · Clear",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 11px",
+    "spacing": "-0.065px"
+   },
+   "tag": "p.adm-note.od-showing"
+  },
+  "cols": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 292,
+    "w": 328,
+    "h": 18
+   },
+   "ink": {
+    "x": 261.9,
+    "y": 292,
+    "w": 103.1,
+    "h": 11
+   },
+   "text": "Sign-in Roster",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "600 10px",
+    "spacing": "1px"
+   },
+   "tag": "div.od-cols"
+  },
+  "people-Condor": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 310,
+    "w": 328,
+    "h": 46
+   },
+   "ink": {
+    "x": 37,
+    "y": 318,
+    "w": 143.4,
+    "h": 29
+   },
+   "text": "Condor no sign-in · Pilot · CAT OCU",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.acc-row.od-row"
+  },
+  "people-Osprey": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 495,
+    "w": 328,
+    "h": 46
+   },
+   "ink": {
+    "x": 37,
+    "y": 503,
+    "w": 157.5,
+    "h": 29
+   },
+   "text": "Osprey us9 · Member · Pilot · CAT A",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.acc-row.od-row"
+  },
+  "out-group": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 565,
+    "w": 328,
+    "h": 52.5
+   },
+   "ink": {
+    "x": 37,
+    "y": 570.5,
+    "w": 116.9,
+    "h": 44.8
+   },
+   "text": "▾ Outgoing · 2 Nobody matches.",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div"
+  },
+  "out-head": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 565,
+    "w": 328,
+    "h": 28
+   },
+   "ink": {
+    "x": 37,
+    "y": 570.5,
+    "w": 116.9,
+    "h": 17
+   },
+   "text": "▾ Outgoing · 2",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 10.5px",
+    "spacing": "1.47px"
+   },
+   "tag": "h4.adm-sub"
+  },
+  "out-mark": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 573,
+    "w": 12,
+    "h": 12
+   },
+   "ink": {
+    "x": 37,
+    "y": 570.5,
+    "w": 10.3,
+    "h": 17
+   },
+   "text": "▾",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "left",
+    "justify": "normal",
+    "font": "800 12px",
+    "spacing": "normal"
+   },
+   "tag": "span"
+  },
+  "out-nobody": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 601,
+    "w": 328,
+    "h": 16.5
+   },
+   "ink": {
+    "x": 37,
+    "y": 603.3,
+    "w": 84.6,
+    "h": 12
+   },
+   "text": "Nobody matches.",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 11px",
+    "spacing": "-0.065px"
+   },
+   "tag": "p.adm-note"
+  },
+  "other-group": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 641.5,
+    "w": 328,
+    "h": 165
+   },
+   "ink": {
+    "x": 37,
+    "y": 647,
+    "w": 226.1,
+    "h": 152.5
+   },
+   "text": "▾ From other squadrons · 4 Hunter 142 Pilot · CAT IP · admin · also plans 149 Saber 142 Pilot · CAT IP · master admin, full access ▸ View only · 2 people",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div"
+  },
+  "other-head": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 641.5,
+    "w": 328,
+    "h": 28
+   },
+   "ink": {
+    "x": 37,
+    "y": 647,
+    "w": 226.1,
+    "h": 17
+   },
+   "text": "▾ From other squadrons · 4",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 10.5px",
+    "spacing": "1.47px"
+   },
+   "tag": "h4.adm-sub"
+  },
+  "other-mark": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 649.5,
+    "w": 12,
+    "h": 12
+   },
+   "ink": {
+    "x": 37,
+    "y": 647,
+    "w": 10.3,
+    "h": 17
+   },
+   "text": "▾",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "left",
+    "justify": "normal",
+    "font": "800 12px",
+    "spacing": "normal"
+   },
+   "tag": "span"
+  },
+  "other-list": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 671.5,
+    "w": 328,
+    "h": 93
+   },
+   "ink": {
+    "x": 37,
+    "y": 680.5,
+    "w": 208.6,
+    "h": 75
+   },
+   "text": "Hunter 142 Pilot · CAT IP · admin · also plans 149 Saber 142 Pilot · CAT IP · master admin, full access",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.acc-list.od-list"
+  },
+  "other-Hunter": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 672.5,
+    "w": 328,
+    "h": 46
+   },
+   "ink": {
+    "x": 37,
+    "y": 680.5,
+    "w": 194.5,
+    "h": 29
+   },
+   "text": "Hunter 142 Pilot · CAT IP · admin · also plans 149",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.acc-row.od-row"
+  },
+  "other-Hunter-name": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 680.5,
+    "w": 328,
+    "h": 15
+   },
+   "ink": {
+    "x": 37,
+    "y": 680.5,
+    "w": 72.9,
+    "h": 15
+   },
+   "text": "Hunter 142",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "600 13px",
+    "spacing": "normal"
+   },
+   "tag": "span.acc-name"
+  },
+  "other-Hunter-sub": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 697.5,
+    "w": 328,
+    "h": 12
+   },
+   "ink": {
+    "x": 37,
+    "y": 697.5,
+    "w": 194.5,
+    "h": 12
+   },
+   "text": "Pilot · CAT IP · admin · also plans 149",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 11.5px",
+    "spacing": "normal"
+   },
+   "tag": "span.acc-sub.od-ssub"
+  },
+  "other-Saber": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 718.5,
+    "w": 328,
+    "h": 46
+   },
+   "ink": {
+    "x": 37,
+    "y": 726.5,
+    "w": 208.6,
+    "h": 29
+   },
+   "text": "Saber 142 Pilot · CAT IP · master admin, full access",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.acc-row.od-row"
+  },
+  "other-Saber-name": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 726.5,
+    "w": 328,
+    "h": 15
+   },
+   "ink": {
+    "x": 37,
+    "y": 726.5,
+    "w": 67.2,
+    "h": 15
+   },
+   "text": "Saber 142",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "600 13px",
+    "spacing": "normal"
+   },
+   "tag": "span.acc-name"
+  },
+  "other-Saber-sub": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 743.5,
+    "w": 328,
+    "h": 12
+   },
+   "ink": {
+    "x": 37,
+    "y": 743.5,
+    "w": 208.6,
+    "h": 12
+   },
+   "text": "Pilot · CAT IP · master admin, full access",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 11.5px",
+    "spacing": "normal"
+   },
+   "tag": "span.acc-sub.od-ssub"
+  },
+  "view-only": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 776.5,
+    "w": 328,
+    "h": 30
+   },
+   "ink": {
+    "x": 50,
+    "y": 785.5,
+    "w": 128.1,
+    "h": 14
+   },
+   "text": "▸ View only · 2 people",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.od-arch"
+  },
+  "view-only-btn": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 776.5,
+    "w": 154.2,
+    "h": 30
+   },
+   "ink": {
+    "x": 50,
+    "y": 785.5,
+    "w": 128.1,
+    "h": 14
+   },
+   "text": "▸ View only · 2 people",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn"
+  },
+  "rule-b": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 824.5,
+    "w": 328,
+    "h": 1
+   },
+   "ink": null,
+   "text": "",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(128, 128, 128)",
+     "0px none rgb(128, 128, 128)",
+     "0px none rgb(128, 128, 128)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(128, 128, 128)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "hr.adm-sep"
+  },
+  "fold-142": {
+   "found": true,
+   "count": 2,
+   "box": {
+    "x": 37,
+    "y": 839.5,
+    "w": 125.7,
+    "h": 30
+   },
+   "ink": {
+    "x": 50,
+    "y": 848.5,
+    "w": 99.7,
+    "h": 14
+   },
+   "text": "▸ 142 · 61 people",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn"
+  },
+  "fold-150": {
+   "found": true,
+   "count": 2,
+   "box": {
+    "x": 37,
+    "y": 881.5,
+    "w": 120.4,
+    "h": 30
+   },
+   "ink": {
+    "x": 50,
+    "y": 890.5,
+    "w": 94.4,
+    "h": 14
+   },
+   "text": "▸ 150 · 1 person",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn"
+  }
+ },
+ "approved": {
+  "picture": "q60-rec1-p.png",
+  "identical": true
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "pc": {
+  "man": {
+   "pid": "kes9",
+   "cs": "Kestrel"
+  },
+  "fold": "u149",
+  "picked": "none",
+  "before": {
+   "y": 3697.60009765625,
+   "rowTop": 398.1000061035156
+  },
+  "searching": {
+   "y": 0,
+   "rowTop": 264
+  },
+  "after": {
+   "runs": [
+    {
+     "who": "kes9",
+     "o": "{\"block\":\"nearest\"}",
+     "top": 587,
+     "bottom": 731,
+     "y": 3509,
+     "docH": 4645
+    }
+   ],
+   "ys": [
+    [
+     0,
+     "accFind"
+    ],
+    [
+     3509,
+     "accFind"
+    ]
+   ],
+   "docH": 4645,
+   "y": 3508.800048828125,
+   "rowTop": 586.9,
+   "rowBottom": 730.5,
+   "pad": 118.2,
+   "vh": 730,
+   "underPinned": false,
+   "belowFoot": false,
+   "inSight": true,
+   "pick": "none"
+  },
+  "errs": []
+ }
+}

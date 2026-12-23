@@ -316,10 +316,10 @@ export const ROUTES = [
       { tap: `${T('appr-line-wolf')} ${T('appr-approve')}`, say: 'Press **Approve** on the person\'s line (here Static\'s)' },
     ],
     shows: {
-      see: `${T('appr-line-wolf')} ${T('appr-approve')}[aria-pressed="true"]`, text: 'Approved', say: 'The button lit and reading **Approved**, the line staying where it was',
-      also: [{ gone: '.appr-line.lit-approved:not([data-testid="appr-line-wolf"]), .appr-line.lit-refused' }],
+      see: T('appr-note-words'), text: 'Approved Static\'s LL · Thu 8 Jan', say: 'His line leaves the list, the lines below move up, and a short note at the foot reads **Approved Static\'s LL · Thu 8 Jan**',
+      also: [{ gone: T('appr-line-wolf') }, { see: T('appr-sub'), text: '10 pending' }],
     },
-    trap: 'The page lists the leave period chosen in **VIEW**. Leave waiting in another period is only counted, at the top.',
+    trap: 'The list shows only leave still waiting. A wrong press is taken back with **Undo** on that note, which goes after a few seconds, or with the top bar\'s **Undo** arrow. The page lists the leave period chosen in **VIEW**; leave waiting in another period is only counted, at the top.',
   },
   {
     id: 'refuse-leave', area: 'leave', task: 'Refuse leave that is waiting', who: 'admin', start: 'leavewar',
@@ -328,10 +328,10 @@ export const ROUTES = [
       { tap: `${T('appr-line-slipway')} ${T('appr-refuse')}`, say: 'Press **Refuse** on the person\'s line (here Drifter\'s)' },
     ],
     shows: {
-      see: `${T('appr-line-slipway')} ${T('appr-refuse')}[aria-pressed="true"]`, text: 'Refused', say: 'The button lit and reading **Refused**',
-      also: [{ gone: '.appr-line.lit-refused:not([data-testid="appr-line-slipway"]), .appr-line.lit-approved' }],
+      see: T('appr-note-words'), text: 'Refused Drifter\'s OIL (AM) · Tue 10 Feb', say: 'His line leaves the list, the lines below move up, and a short note at the foot reads **Refused Drifter\'s OIL (AM) · Tue 10 Feb**',
+      also: [{ gone: T('appr-line-slipway') }, { see: T('appr-sub'), text: '10 pending' }],
     },
-    trap: 'Pressing the lit button again puts the leave back to waiting.',
+    trap: 'To put the leave back to waiting, press **Undo** on that note, which goes after a few seconds, or the top bar\'s **Undo** arrow.',
   },
   {
     id: 'balances', area: 'leave', task: 'See or change everyone\'s leave balances', who: 'admin', start: 'leavewar',
@@ -393,14 +393,15 @@ export const ROUTES = [
     id: 'add-person', area: 'people', task: 'Add a person', who: 'admin', start: 'admin',
     steps: [
       { tap: '.adm-cat:has-text("Users")', only: 'phone', say: 'Press **Users** (a desktop opens on it)' },
-      { type: '#accAddCs', text: 'Newman', say: 'Under ADD A PERSON, below the list of people, type the **Callsign/Name**' },
+      { tap: '#accAddOpen', say: 'Press **+ Add a person** at the top of the page' },
+      { type: '#accAddCs', text: 'Newman', say: 'Under ADD A PERSON, type the **Callsign/Name**' },
       { type: '#accAddIni', text: 'NM', say: 'Type the **Initials**' },
       { pick: '#accAddSeat', option: 'Pilot', say: 'Choose **Pilot**, **WSO** or **Personnel**' },
       { pick: '#accAddCat', option: 'C', say: 'Choose the **CAT**' },
       { tap: '#accAdd', say: 'Press **Add person**' },
     ],
     shows: { see: '#accList .acc-row', text: 'Newman', say: 'His row in PEOPLE' },
-    trap: '**+ Add person** on Quals only brings you here. Leave the sign-in empty if he won\'t use the app.',
+    trap: 'The form stays open, empty, for the next person: **Cancel** closes it. **+ Add person** on Quals brings you here with the form already open. Leave the sign-in empty if he won\'t use the app.',
   },
   {
     id: 'change-rule', area: 'people', task: 'Change one of the rules the checks use', who: 'admin', start: 'logic',

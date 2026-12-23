@@ -409,8 +409,8 @@ describe('the month and the opened day — the title, and the kind kept in sight
 describe('the other places that name an input (both reads of the plan)', () => {
   it('the OIL question names it by its title — "OIL — Saber, Sports day" — and asks exactly what it asked before', async () => {
     /* Sat 17 Oct 2026: a weekend, so an Event asks */
-    const plain = oilGate({ ...draftOf({ person: admin, type: 'Event', date: 'Oct 17', yr: 2026, allday: false, s: 600, e: 900, remarks: '' }) }, null) as any
-    const titled = oilGate({ ...draftOf({ person: admin, type: 'Event', title: 'Sports day', date: 'Oct 17', yr: 2026, allday: false, s: 600, e: 900, remarks: '' }) }, null) as any
+    const plain = oilGate({ ...draftOf({ person: admin, type: 'Event', date: 'Oct 17', yr: 2026, allday: false, s: 600, e: 900, remarks: '' }) }, null, [admin]) as any
+    const titled = oilGate({ ...draftOf({ person: admin, type: 'Event', title: 'Sports day', date: 'Oct 17', yr: 2026, allday: false, s: 600, e: 900, remarks: '' }) }, null, [admin]) as any
     expect(plain.kind).toBe('ask'); expect(titled.kind).toBe('ask')
     expect(plain.typeLabel).toBe('Event')
     expect(titled.typeLabel).toBe('Sports day')
@@ -418,9 +418,9 @@ describe('the other places that name an input (both reads of the plan)', () => {
   })
   it('a title cannot dodge an OIL rule, nor earn one: an Event titled "Personal" is still asked; a Personal titled "Duty" is still not', async () => {
     const d = (type: string, title: string) => draftOf({ person: admin, type, title, date: 'Oct 17', yr: 2026, allday: false, s: 600, e: 900, remarks: '' })
-    expect((oilGate(d('Event', 'Personal'), null) as any).kind).toBe('ask')
-    expect((oilGate(d('Personal', 'Duty'), null) as any).kind).toBe('none')
-    expect((oilGate(d('Duty', 'Personal'), null) as any).plan).toEqual((oilGate(d('Duty', ''), null) as any).plan)
+    expect((oilGate(d('Event', 'Personal'), null, [admin]) as any).kind).toBe('ask')
+    expect((oilGate(d('Personal', 'Duty'), null, [admin]) as any).kind).toBe('none')
+    expect((oilGate(d('Duty', 'Personal'), null, [admin]) as any).plan).toEqual((oilGate(d('Duty', ''), null, [admin]) as any).plan)
   })
   it('the OIL history calls a titled request by its title; an untitled one keeps the kind’s long name', async () => {
     const t = await filed({ title: 'Sports day' }), u = await filed({ date: 'Oct 14' })

@@ -57,6 +57,7 @@ const RECORDS: Record<string, string> = {
   'leavewar/schedrecs.ts': 'the Leave War\'s one typed doorway to the stored list (warInputs, warLines) — what it hands out is read and written by the files listed for each',
   'leavewar/ui/Matrix.tsx': 'the input a war cell derives from, by its id (warInputs — the Leave War\'s doorway)',
   'state/changelines.ts': 'the change history\'s line for an input',
+  'state/inputsqn.ts': 'does a move of his carry a one-man record (holderOf — the K10 root plan §2.1, his D2834): his later downchits and his upchits, read as records, never written',
   'engine/rowinput.ts': 'the input one man\'s row stands for now (rowInputOf): the record his row addresses while he is in it, else the one cut out for him — found by its id, never written',
   'state/docs.ts': 'a medical input\'s documents',
   'state/perms.ts': 'who may change an input',
@@ -107,7 +108,7 @@ const WRITERS: Record<string, string> = {
   'state/person-delete.ts': 'a delete\'s and a posting\'s trims (applyDelete)',
   'leavewar/inputgate.ts': 'sick cuts leave',
   'leavewar/state/demoworld.ts': 'the demo world\'s inputs',
-  'leavewar/sync.ts': 'MIXED — the war\'s approve-extend, cutDates and moves WRITE; the absence index (refreshAbsences, restoreAbsencesOf), the ALL AVAIL crowd (availableFor) and "has he a past here" (pastOnWar) read LINES; the bell\'s OIL question (oilPendingFor) reads the record — it also answers for an input filed for ALL AVAIL, which has no line',
+  'leavewar/sync.ts': 'MIXED — the war\'s approve-extend, cutDates and moves WRITE; the absence index (refreshAbsences, restoreAbsencesOf), the ALL AVAIL crowd (availableFor) and "has he a past here" (pastOnWar) read LINES; Approvals\' same-period reveal (absencesInStep) reads LINES of the step\'s own images; the bell\'s OIL question (oilPendingFor) reads the record — it also answers for an input filed for ALL AVAIL, which has no line',
   'probe-bridge.ts': 'the test bridge files a raw row',
   'ui/inputedit.tsx': 'every save, delete and reassign of an input',
   /* the input's own window, moved out of inputedit.tsx (3 Nov 26, [DOCTOR-INPUTS-RIDE]): its OIL answer and the refound record write */

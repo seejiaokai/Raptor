@@ -1,0 +1,277 @@
+{
+ "state": "morning-phone",
+ "drawing": {
+  "script": "docs/mock/2026-12-15-lw-refused-note/r5/current.mjs",
+  "shot": "now-morning-standard-phone"
+ },
+ "recorded": "2026-12-16T05:50:58.513Z",
+ "drawnOn": "claude/msq-s1-guard-340 at f41291f6de",
+ "checkout": "387fa88641",
+ "viewport": {
+  "w": 402,
+  "h": 874
+ },
+ "dpr": 2,
+ "scroll": {
+  "x": 0,
+  "y": 0
+ },
+ "parts": {
+  "window": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 12,
+    "y": 514.3,
+    "w": 378,
+    "h": 345.7
+   },
+   "ink": {
+    "x": 25,
+    "y": 535.3,
+    "w": 351.6,
+    "h": 306.2
+   },
+   "text": "Ranger Tue 10 Feb ✕ No manning row turns amber or red LL · Placed Ranger · Mon 5 Jan, 09:15 · Refused Saber · Mon 5 Jan, 09:15 Delete till 10 Feb Document An AM bid replaces Ranger's refused LL for the whole day Whole day AM PM Pick a range <LL 12 <OL 12 <OIL −0.5 <CCL 1.5 <FCL 4.5 <PL 1 <EL 3.5 <CL −0.5 CSE OD ⋯",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(20, 24, 29)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "16px",
+     "16px",
+     "16px",
+     "16px"
+    ],
+    "shadow": "rgba(0, 0, 0, 0.55) 0px 18px 48px 0px",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.bidsheet"
+  },
+  "placed": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 25,
+    "y": 588.3,
+    "w": 352,
+    "h": 28
+   },
+   "ink": {
+    "x": 25,
+    "y": 588.3,
+    "w": 351.6,
+    "h": 28
+   },
+   "text": "LL · Placed Ranger · Mon 5 Jan, 09:15 · Refused Saber · Mon 5 Jan, 09:15",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span.bp-placedline"
+  },
+  "rmk": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 25,
+    "y": 658.3,
+    "w": 352,
+    "h": 30
+   },
+   "ink": {
+    "x": 208.7,
+    "y": 665.8,
+    "w": 155.3,
+    "h": 15
+   },
+   "text": "till 10 Feb Document",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.bidsheet-row.bp-words"
+  },
+  "note": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 25,
+    "y": 694.3,
+    "w": 352,
+    "h": 16.7
+   },
+   "ink": {
+    "x": 25,
+    "y": 696.7,
+    "w": 292.8,
+    "h": 12
+   },
+   "text": "An AM bid replaces Ranger's refused LL for the whole day",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(242, 200, 121)",
+     "0px none rgb(242, 200, 121)",
+     "0px none rgb(242, 200, 121)",
+     "0px none rgb(242, 200, 121)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(242, 200, 121)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 11.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span.note.warn"
+  },
+  "dur": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 25,
+    "y": 717,
+    "w": 352,
+    "h": 28
+   },
+   "ink": {
+    "x": 37,
+    "y": 724,
+    "w": 328,
+    "h": 14
+   },
+   "text": "Whole day AM PM Pick a range",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.bidsheet-row.bp-dur"
+  },
+  "ll": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 25,
+    "y": 751,
+    "w": 83.5,
+    "h": 28
+   },
+   "ink": {
+    "x": 46.7,
+    "y": 758,
+    "w": 40,
+    "h": 14
+   },
+   "text": "<LL 12",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(242, 200, 110)",
+    "align": "center",
+    "justify": "center",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.tchip.lv.k-ll.s-w"
+  }
+ },
+ "approved": {
+  "picture": "now-morning-standard-phone.png",
+  "identical": true
+ }
+}

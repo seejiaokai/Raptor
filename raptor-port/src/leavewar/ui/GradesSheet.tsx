@@ -18,7 +18,7 @@ import { addGrade, deleteGrade, gradeDaysNow, gradeHolders, gradeNameProblem, li
 import { ErrWords, FigBox } from './BalancesPage'
 import { BLOCKED } from './balancefigs'
 import { deleteAsk } from './gradeswords'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { usePhone } from './phone'
 import { useVersion } from './useStore'
 
@@ -197,7 +197,7 @@ export function GradesSheet({ anchor, onClose }: { anchor: HTMLElement | null; o
     <Sheet testid="grades-sheet" label="Grades" onClose={onClose} modal={false}>
       <div className="bidsheet-hd gw-hd">
         <b>Grades</b>
-        <button type="button" className="x" data-testid="grades-close" aria-label="Close Grades" onClick={onClose}>✕</button>
+        <SheetX testid="grades-close" label="Close Grades" />
       </div>
       <div className="gw-r h" aria-hidden="true">
         <span className="gp" /><span className="gw-nmh">GRADE</span><span className="n">HOLDS</span><span className="dh">AUTO + LVE ON 1 JAN</span><span className="xx" />
