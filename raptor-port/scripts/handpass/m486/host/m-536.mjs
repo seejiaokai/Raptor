@@ -1,4 +1,4 @@
-// m-536 v4 (chat 536, 23 Dec 26) - the second walk's own looks on his PC: the exact looks the cloud cannot judge (fit and
+// m-536 v5 (chat 536, 23 Dec 26) - the second walk's own looks on his PC: the exact looks the cloud cannot judge (fit and
 // wrapping of the window's OIL lines, the OIL question, the holiday's list, the Undo's notes), at his desktop's scale and his
 // iPhone's size. The host's own short look (D4342); every start is made by presses. Run by booked places, on a reserved port:
 //   WALK_PORT=<port> WALK_BROWSERS=2 node --import ./scripts/pc-browser.mjs scripts/handpass/m486/host/m-536.mjs
@@ -55,8 +55,14 @@ async function file(s, { who, type, start, end, remark }) {
   if (remark) await s.page.fill('#inpEditRmk', remark)
 }
 const save = (s, ms = 1000) => hit(s, '#inpEditSave', ms)
-/* every window up shut by its own cross, the newest first */
-async function shutAll(s) { for (let i = 0; i < 5 && await vis(s, '.floatwin .win-x').count(); i++) await hit(s, vis(s, '.floatwin .win-x').last(), 500) }
+/* every window up shut by its own cross, the one in front first (their order on the page is not their order on screen) */
+async function shutAll(s) {
+  for (let i = 0; i < 6; i++) {
+    const n = await s.page.evaluate(() => [...document.querySelectorAll('.floatwin .win-x')].findIndex(e => { const r = e.getBoundingClientRect(); return r.width > 1 && e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) }))
+    if (n < 0) return
+    await hit(s, s.page.locator('.floatwin .win-x').nth(n), 500)
+  }
+}
 /* THE LIST'S ROW OF A MAN'S INPUT, opened */
 async function openRow(s, cs, type) {
   await shutAll(s); await go(s, 'inputs'); await sleep(400); if (await vis(s, '#inListBtn').count()) await hit(s, '#inListBtn', 700)

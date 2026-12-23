@@ -223,6 +223,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [INPUT-RACES-DB] — two changes by somebody else behind an open question or window (an OIL answer reaching a man put back; a typed title lost to a change of kind); at the database step.
 - [INPUT-UNDO-FOLLOWS] — his own Undo behind an input's open window: the window shows what it went back to and asks nothing (his D4359); with the multi-squadron faults.
 - [UNDO-BOXES-FOLLOW] — 17 places where his own Undo comes back at the next Save, OIL first (his D4360); straight after the multi-squadron faults.
+- [INPUT-WALK-SMALL-FINDS] — eight small things the second walk of the input window met (a question out of sight, a note that blames the dates); none loses anything.
 - [HOLIDAY-SAVE-REFUSED-QUIET] — a holiday the app refuses to save would be reported as saved; first find whether anyone can meet it.
 - [UNDO-SMALL-ONES] — iPhone typing at Undo, untrue displays, nine unsure (his D4360); after [UNDO-BOXES-FOLLOW].
 - [INPUT-CHOICE-POPUP] — the box asking which change to keep, for somebody else's change: its new design, and on the schedule too; at the database step.
@@ -689,7 +690,9 @@ WebKit at 125%), and the award editor's corner card 9 in where 8 is the rule: ea
 1px inside the panel's border; the Leave War browser test's ±1 accepts both. (3) "Delete this input?" on the phone: a fast
 double tap on Keep — the first tap closes the card, the second lands on the input card under it and opens its window
 (nothing changed or lost); "Discard what you typed?" already swallows the second tap (G1 fix 2, item 13), the other cards
-do not (the order's §7.11 lesson 55's case).
+do not (the order's §7.11 lesson 55's case). **Part done by chat 536, 23 Dec 26** (two walkers met it again, on a phone lighting an OIL answer on another
+man's row): the input window's "Discard and open", "Discard and close" and "Keep editing", the OIL question's and the holiday OIL list's
+buttons now swallow it (`ui/msq-input-answers-double-tap.test.tsx`). Still open: "Delete this input?" and every other question card.
 **To do:** red first each — (1) the stand-in follows its window (or is re-placed on resize); (2) the stand-in on the
 panel's outer edge, and the leavewar spec's tolerance tightened with it; (3) the second tap swallowed for every question
 card, as the discard card does. Low; with the guard rail's next fix round or the batch's tidy-up (D490). **Sources:** the
@@ -4624,6 +4627,10 @@ An Undo that takes the input away stays D3413's. **Its four open readings** (his
 ### [INPUT-RACES-DB] Two changes behind an open question or window, for the database step (filed 22 Dec 26, chat 515) — OPEN, no press reaches either today
 
 **What:** once somebody else can change an input at the same moment: (1) a man added on the programme, the OIL question answered, and another man put back on that input meanwhile: the answer is written for him too. Cure: ask again, or "That row has changed — not added" (`ui/reqdoor.ts`, `ui/oilwait.ts`; Astra's test `D:/raptor-work/515/reads/tests3/routes.test.tsx`, the last). (2) somebody else changes an input's kind while its window is open: a title typed in it goes without a word (`ui/InputWindow.tsx`). (3) (chat 536, 23 Dec 26) the questions an upchit and a medical ask keep the dates they were put with: change those dates behind the question and the answer is written for the old ones. No press reaches it (the question covers the page). **Place:** the database step, with [INPUT-CHOICE-POPUP].
+
+### [INPUT-WALK-SMALL-FINDS] Eight small things the second walk of the input window met (filed 23 Dec 26, chat 536) — OPEN, low, none loses or saves anything wrong
+
+**What** (each older than that job or as designed; reports `raptor-port/docs/superpowers/briefs/2026-12-23-msq-486-walk-report-<part>.md`): (1) the "Changed while this window was open" box can stand above what he sees when Save says "Choose which to keep first", and Save does not bring it into view (x). (2) A search that finds nothing on the List says "No inputs 13–27 Jul. Try All dates.", though the search is the cause (w4). (3) The bell's line still names one holiday for a run whose second day has become another holiday; the list it opens is right (w2b). (4) Hours typed in a NEW medical input go when Upchit is picked and then the medical again, nothing said; what shows is what is saved (w1b). (5) An untouched window closed by his own Undo says "That input was removed while its window was open", never that it was his Undo (w3a). (6) On the desktop the blue ring is missing on later Undos and Redos of the same row; the phone draws it each time (w3a; to be shown in a test first). (7) A member's "Take me out" breaks into three lines on a phone (w3a). (8) A holiday changed on a phone with its OIL list up: the Calendar window hides the list whole until it is closed (w2b). **To do:** (1) and (6) first, a failing test each; (2), (3), (5) and (7) change words or a look, so his picture first (D1625). **Place:** with the Inputs area's next batch (D490).
 
 ### [HOLIDAY-SAVE-REFUSED-QUIET] A holiday the app refuses to save would be reported as saved (filed 23 Dec 26, chat 536) — OPEN, small, to check first
 
