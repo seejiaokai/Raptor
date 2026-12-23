@@ -1413,8 +1413,7 @@ export function dayWarnHTML(di:any){
 }
 /* One line's display markup (intimeLineHTML, below) — THE TIME THE APP USES IS BOLD, wherever it stands (owner D4423, 23 Dec
    26, on the drawings): asked of the one reader (intimeClock), so the bold can never name another time than crew rest
-   takes; of two times only the one used, and a time nobody can read, or 2590 opening a line, is plain. A wave turned SC,
-   AVALON or BB (`w`) takes no time from its old lines, so none of theirs is bold. Drawn from the line as its box would
+   takes; of two times only the one used, and a time nobody can read, or 2590 opening a line, is plain. Drawn from the line as its box would
    save it (intimeFold — owner, 30 Aug 26: every time reads 08:00), so a visit that types nothing reads back the line
    stored. DISPLAY only: the model string is untouched here, which is what keeps the seed's
    stored lines byte-identical for parity (the html.test dayHTML compare
@@ -2200,7 +2199,7 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
          waves are excluded: a shift briefs nothing, and a typed in-time there
          would silently move waveWindows. interactions.ts owns the click. */
       /* the mark on the changed line's words alone, never the block (the walk's fault 3: itMarks) */
-      /* a flying wave turned into SC or AVALON keeps its lines, not drawn: they count for nothing there (his D4425) */
+      /* a flying wave turned into SC or AVALON keeps its lines, not drawn: they count for nothing there (his D4425; BB the same, READING D4425) */
       if(!sa&&w.intimes&&w.intimes.length){const im=itMarks(di,gi,w);
         h+=`<div class="intimes${ed?' iedit':''}" data-warnkey="it:${di}.${gi}"${im.block} ${ed?`data-intimes="${di}|${gi}"`:''}>${intimesInner(w,ed?`${di}|${gi}`:null,false,im.lines)}</div>`;}
       h+=sa
