@@ -493,9 +493,8 @@ export const WORDS: ReadonlyArray<{ name: string; turned: (b: Said, a: Said) => 
   /* which files, never their order: a leave joined to another keeps the other's order */
   { name: 'documents', turned: (b, a) => !same(docSet(b), docSet(a)), read: r => docsWords(docSet(r).length) },
 ]
-/* A waiting request's DOCUMENTS are told as a leave's are (his D3247). Its remark and its till tick wait for his answer (the
-   plan of 23 Dec 26, Q2): the one switch. A line that starts from a LEAVE tells all three, whatever it became. */
-export const BID_TELLS_REMARK_AND_TICK: boolean = false
+/* …and a waiting or refused bid says all three as a leave does, whoever changes them (its documents his D3247, its remark and
+   its tick his D4417). A bid placed was nothing before, so it tells nothing. */
 
 /* ONE RECORD THAT HOLDS A MAN'S DAYS, as it was before the command or is after it: an input (`inp`), or a request on the war
    (its one day, `pid`, `code`). Days are one run. */
@@ -543,7 +542,6 @@ function wordLines(env: CommitEnvelope): void {
 
   const tell = (was: Held, now: Held, runs: readonly Run[]) => {
     for (const w of WORDS) {
-      if (!was.inp && w.name !== 'documents' && !BID_TELLS_REMARK_AND_TICK) continue
       if (!w.turned(was.says, now.says)) continue
       const from = w.read(was.says), to = w.read(now.says), inp = now.inp ?? was.inp
       const sub = inp ? String(leadOf(inp) ?? '') : was.pid

@@ -58,15 +58,16 @@ function difference(before: Held, after: Held, to: (day: string) => string = d =
   }
   return [...out].sort()
 }
-/* A WAITING BID'S DOCUMENTS ARE TOLD AS A LEAVE'S ARE (D3247): what each half-day's bid held before the press, against what
-   stands on that half now, bid or leave, of whatever kind. A refused bid replaced by new leave is not (D4098): one that is
-   gone counts only where the press approved it (`approves`). A Move changes no file, so it owes a bid nothing. */
-type Stand = { kind: string; documents: string; files: string; id: string; refused: boolean }
+/* A BID'S WORDS ARE TOLD AS A LEAVE'S ARE (its documents D3247, its remark and its tick D4417): what each half-day's bid said
+   before the press, against what stands on that half now, bid or leave, of whatever kind. A refused bid replaced by new leave is
+   not (D4098): one that is gone counts only where the press approved it (`approves`). A Move changes no words, so it owes a bid
+   nothing. */
+type Stand = Words & { kind: string; id: string; refused: boolean }
 function standing(bidsAlone: boolean): Map<string, Stand> {
   const out = new Map<string, Stand>()
-  const put = (date: string, h: string, kind: string, r: any, id: string, refused: boolean) => { const w = words(r); out.set(`${date}|${h}`, { kind, documents: w.documents, files: w.files, id, refused }) }
+  const put = (date: string, h: string, kind: string, r: any, id: string, refused: boolean) => { out.set(`${date}|${h}`, { ...words(r), kind, id, refused }) }
   for (const date of WINDOW) {
-    for (const r of recordsAt(P, date)) if (r.kind === 'request') for (const h of halvesOfCode(r.code)) put(date, h, codeInWords(r.code), { type: 'LL', docIds: r.docIds }, r.id, r.state === 'refused')
+    for (const r of recordsAt(P, date)) if (r.kind === 'request') for (const h of halvesOfCode(r.code)) put(date, h, codeInWords(r.code), { type: 'LL', remarks: r.remarks, till: r.till, docIds: r.docIds }, r.id, r.state === 'refused')
     if (!bidsAlone) for (const r of leaveInputsAt(P, date)) for (const h of r.allday ? ['am', 'pm'] : [String(r.half)]) put(date, h, String(r.type), r, String(r.iid), false)
   }
   return out
@@ -75,7 +76,8 @@ const owedToBids = (were: Map<string, Stand>, approves = false): string[] => {
   const now = standing(false)
   return [...were].flatMap(([k, b]) => {
     const a = now.get(k)
-    return a && a.files !== b.files && (!b.refused || a.id === b.id || approves) ? [[a.kind, k.slice(0, 10), 'documents', b.documents, a.documents].join(' | ')] : []
+    if (!a || (b.refused && a.id !== b.id && !approves)) return []
+    return FIELDS.filter(f => (f === 'documents' ? a.files !== b.files : a[f] !== b[f])).map(f => [a.kind, k.slice(0, 10), f, b[f], a[f]].join(' | '))
   })
 }
 const every = (...xs: string[][]) => [...new Set(xs.flat())].sort()
@@ -158,16 +160,18 @@ describe('an approval that joins', () => {
     signInAs('saber')
     place([20], 'LL', { remarks: 'Dentist' }); place([22], 'LL', { remarks: 'Trip' })
     setCell(P, D(21), 'LL')
-    check(decide([20, 21, 22], 'approved', typed('Private')), { n: 2 })
+    /* (and the bid its own, on the 21st: D4417) */
+    check(decide([20, 21, 22], 'approved', typed('Private')), { n: 3 })
     expect(leaves()).toBe(1)
-    expect(lines().map(r => [r.lbl, r.from, r.to])).toEqual([['Ranger · LL 20 Jul · remarks', 'Dentist', 'Private'], ['Ranger · LL 22 Jul · remarks', 'Trip', 'Private']])
+    expect(lines().map(r => [r.lbl, r.from, r.to]).sort()).toEqual([['Ranger · LL 20 Jul · remarks', 'Dentist', 'Private'], ['Ranger · LL 21 Jul · remarks', '—', 'Private'], ['Ranger · LL 22 Jul · remarks', 'Trip', 'Private']])
   })
   it('the same old words on both sides are one line, the gap between named by its absence', () => {
     signInAs('saber')
     place([20], 'LL', { remarks: 'Trip' }); place([22], 'LL', { remarks: 'Trip' })
     setCell(P, D(21), 'LL')
-    check(decide([20, 21, 22], 'approved', typed('Private')), { n: 1 })
-    expect(lines()[0]).toMatchObject({ lbl: 'Ranger · LL 20 Jul, 22 Jul · remarks', runs: [[D(20), D(20)], [D(22), D(22)]] })
+    /* (the bid between them had no remark: a line of its own, D4417) */
+    check(decide([20, 21, 22], 'approved', typed('Private')), { n: 2 })
+    expect(lines().find(r => r.from === 'Trip')).toMatchObject({ lbl: 'Ranger · LL 20 Jul, 22 Jul · remarks', runs: [[D(20), D(20)], [D(22), D(22)]] })
   })
   it('the same files in another order are no change of documents', () => {
     signInAs('saber')

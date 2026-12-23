@@ -196,11 +196,12 @@ describe('D263 — the words changed in the press that approves the next day', (
     expect(his()).toEqual([['Private', false, ['doc-trip']]])
     const first = said()
     expect(line(/ approved on the Leave War · 21 Jul$/)).toHaveLength(1)
-    expect(line(/ · remarks$/)).toEqual([['Trip', 'Private']])
+    /* (Tuesday's bid had no remark, and says so itself: D4417. The tick and the file are one change over both days) */
+    expect(line(/ · remarks$/).sort()).toEqual([['Trip', 'Private'], ['—', 'Private']])
     expect(line(/ · till date$/)).toEqual([['shown', 'hidden']])
     expect(line(/ · documents$/)).toEqual([['none', '1 document']])
     /* the war has said its days: no second line for them, and nothing is told twice */
-    expect(first).toHaveLength(4)
+    expect(first).toHaveLength(5)
     /* one step: Undo takes back the words with the approval, and no old line is lost or written again */
     expect(globalUndo().ok).toBe(true)
     expect(his()).toEqual([['Trip', true, []]])
@@ -256,11 +257,13 @@ describe('D263 — the words changed in the press that joins two approved leaves
     joined()
     const first = said()
     expect(line(/ approved on the Leave War · 20 Jul$/)).toHaveLength(1)
-    expect(line(/ · remarks$/)).toEqual([['Trip', 'Private']])
+    expect(line(/ · remarks$/).sort()).toEqual([['Trip', 'Private'], ['—', 'Private']])
     expect(line(/ · till date$/)).toEqual([['shown', 'hidden']])
-    expect(first).toHaveLength(3)
-    /* said of the days that leave held: Sunday's words never changed, so no line may say they did */
-    for (const r of war().filter(x => !x.rv && / · (remarks|till date)$/.test(x.lbl))) expect([r.lbl, ...[sun, mon, tue].map(d => rowTouches(r, d))]).toEqual([expect.stringContaining('LL 21 Jul · '), false, false, true])
+    expect(first).toHaveLength(4)
+    /* said of the days that held the old words, Tuesday's leave and Monday's bid (D4417): Sunday's never changed, so no line
+       may say they did */
+    expect(war().filter(x => !x.rv && / · (remarks|till date)$/.test(x.lbl)).map(r => [r.lbl.split(' · ').slice(1).join(' · '), r.from, ...[sun, mon, tue].map(d => rowTouches(r, d))]).sort()).toEqual([
+      ['LL 20 Jul · remarks', '—', false, true, false], ['LL 20 Jul–21 Jul · till date', 'shown', false, true, true], ['LL 21 Jul · remarks', 'Trip', false, false, true]])
     expect(globalUndo().ok).toBe(true)
     expect(held().map(x => x.length)).toEqual([1, 0, 1])
     expect(globalRedo().ok).toBe(true)
@@ -272,14 +275,14 @@ describe('D263 — the words changed in the press that joins two approved leaves
     world({ remarks: 'Dentist' }, { remarks: 'Trip' })
     expect(approve([sun, mon, tue], { t: 'Private', till: undefined, docs: [] })).toMatchObject({ went: true, words: 'saved' })
     joined()
-    expect(line(/ · remarks$/).sort()).toEqual([['Dentist', 'Private'], ['Trip', 'Private']])
+    expect(line(/ · remarks$/).sort()).toEqual([['Dentist', 'Private'], ['Trip', 'Private'], ['—', 'Private']])
   })
 
   it('two leaves with the same old words, or the same new file, say the change once', () => {
     world({ remarks: 'Trip' }, { remarks: 'Trip' })
     expect(approve([sun, mon, tue], { t: 'Private', till: false, docs: ['doc-trip'] })).toMatchObject({ went: true, words: 'saved' })
     joined()
-    expect(line(/ · remarks$/)).toEqual([['Trip', 'Private']])
+    expect(line(/ · remarks$/).sort()).toEqual([['Trip', 'Private'], ['—', 'Private']])
     expect(line(/ · till date$/)).toEqual([['shown', 'hidden']])
     expect(line(/ · documents$/)).toEqual([['none', '1 document']])
   })
@@ -297,11 +300,13 @@ describe('D263 — the words changed in the press that joins two approved leaves
     expect(war().filter(r => / · remarks$/.test(r.lbl))).toEqual([])
   })
 
-  it('a join that changes nobody\'s words adds no line for them', () => {
+  it('a join that changes neither leave\'s words tells only the bid\'s own', () => {
     world({ remarks: 'Trip' }, { remarks: 'Trip' })
     expect(approve([mon], { t: 'Trip', till: undefined, docs: [] })).toMatchObject({ went: true })
     joined()
-    expect(said().map(r => r[0])).toEqual([expect.stringMatching(/ approved on the Leave War · 20 Jul$/)])
+    /* (the bid had no remark and "Trip" was typed onto it: D4417) */
+    expect(said().map(r => [r[0]!.split(' · ').slice(1).join(' · '), r[1] || '', r[2] || '']).sort()).toEqual([
+      ['LL 20 Jul · remarks', '—', 'Trip'], ['LL approved on the Leave War · 20 Jul', '', '']])
   })
 })
 

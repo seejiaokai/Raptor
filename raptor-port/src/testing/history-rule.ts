@@ -82,8 +82,7 @@ function holds(m: Mods, c: Change, side: 'before' | 'after'): Hold[] {
   const date = id.slice(id.lastIndexOf(':') + 1), rest = id.slice(0, id.lastIndexOf(':')), man = rest.slice(rest.lastIndexOf(':') + 1)
   return list.filter(r => r && r.kind === 'request').map(r => {
     const kind = String(r.code || '').replace(/[*]/g, ''), says = { type: kind, remarks: r.remarks, till: r.till, docIds: r.docIds }
-    /* (its remark and its tick wait for his answer: changelines.ts BID_TELLS_REMARK_AND_TICK) */
-    const looks = [r.code, r.state, m.W.BID_TELLS_REMARK_AND_TICK ? words(says) : m.W.docSet(says).join('+')].join(' · ')
+    const looks = [r.code, r.state, words(says)].join(' · ')
     return { ref: m.M.bidRef(r.id), man, known: known(man), run: [date, date] as const, says, kind, bid: r, looks }
   })
 }
@@ -142,7 +141,6 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     if (!b.length && !a.length) continue
     /* 2 */
     if (b.length === 1 && a.length === 1 && NEXT.get(b[0]!)!.has(a[0]!.ref)) for (const w of m.W.WORDS) {
-      if (b[0]!.bid && w.name !== 'documents' && !m.W.BID_TELLS_REMARK_AND_TICK) continue
       if (w.turned(b[0]!.says, a[0]!.says) && !said.some(r => word(r) === w && names(r, man) && there(r, man, d))) say(2, `${name(man)}'s ${w.name} of ${d} went "${w.read(b[0]!.says)}" → "${w.read(a[0]!.says)}", and no line says it there`)
     }
     /* 9 */

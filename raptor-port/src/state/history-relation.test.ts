@@ -12,7 +12,7 @@ import { store } from '../engine/hooks'
 import { INPUTS, holds } from '../engine/inputs'
 import { lineInputOn } from '../engine/lineinput'
 import { leaveInputsAt } from '../leavewar/sync'
-import { placeApproved, recordsAt, setBidStates, setCell, setCells, setRequestWords } from '../leavewar/state/store'
+import { openDates, placeApproved, recordsAt, setBidStates, setCell, setCells, setRequestWords } from '../leavewar/state/store'
 import { pressWithWords, type TypedWords } from '../leavewar/ui/wordskeeper'
 import { applyMedPlan, commitInput, draftOf, mintMedSegments, setInpField } from '../ui/inputedit'
 import { writeInputs } from './store'
@@ -133,6 +133,65 @@ describe('a waiting bid’s documents', () => {
     expect(setCell(P, D(20), 'LL', { docIds: ['a'] })).toBe(true)
     expect(setCell(P, D(20), 'OL')).toBe(true)
     expect(told('documents')).toEqual([])
+  })
+})
+
+/* (D4417: "Changes" lists a changed remark or "till" tick on a waiting or refused bid as it does for approved leave, whoever
+   changed it. The words are the page's own example) */
+describe('a waiting or refused bid’s remark and “till” tick', () => {
+  /* every line of the press: its words, old and new, who pressed */
+  const all = () => (elogFlush(), ELOG.rows.filter(r => !r.rv).map(r => [r.lbl, r.from ?? '', r.to ?? '', r.pid]))
+  const said = () => all().map(r => r.slice(0, 3)).sort()
+  const bid = (n: number, remarks = 'Trip', code = 'LL') => expect(setCell(P, D(n), code, { remarks })).toBe(true)
+  const world = (...ns: number[]) => { signInAs('saber'); for (const n of ns) bid(n); wipe() }
+  const change = (n: number, w: object) => expect(setRequestWords(P, D(n), bids(n)[0].id, w)).toBe(true)
+  const decide = (ns: number[], to: 'approved' | 'refused', w: TypedWords) => expect(pressWithWords({
+    type: 'lw.decide', cells: at(...ns), words: w, order: 'words first', putsBack: to === 'refused', act: () => setBidStates(at(...ns), to), did: o => o.decided > 0,
+  }).went).toBe(true)
+  it('an admin changes the remark: who, the old and the new', () => {
+    world(20)
+    change(20, { remarks: 'Family' })
+    expect(all()).toEqual([['Leave War · Ranger · LL 20 Jul · remarks', 'Trip', 'Family', 'stiff']])
+  })
+  it('the member changes the remark of their own bid: told the same, as theirs', () => {
+    world(20)
+    openDates(D(20), D(24)); signInAs('ranger'); wipe()
+    change(20, { remarks: 'Family' })
+    expect(all()).toEqual([['Leave War · Ranger · LL 20 Jul · remarks', 'Trip', 'Family', P]])
+  })
+  it('the tick', () => {
+    world(20)
+    change(20, { till: false })
+    expect(all()).toEqual([['Leave War · Ranger · LL 20 Jul · till date', 'shown', 'hidden', 'stiff']])
+  })
+  it('a refused bid’s remark, changed twice: a line each time', () => {
+    world(20)
+    refuse(20); wipe()
+    for (const t of ['Family', 'Wedding']) change(20, { remarks: t })
+    expect(said()).toEqual([['Leave War · Ranger · LL 20 Jul · remarks', 'Family', 'Wedding'], ['Leave War · Ranger · LL 20 Jul · remarks', 'Trip', 'Family']])
+  })
+  it('approved with a new remark: two lines, the decision and the remark', () => {
+    world(20)
+    decide([20], 'approved', typed('Family'))
+    expect(said()).toEqual([['Ranger · LL 20 Jul · remarks', 'Trip', 'Family'], ['Ranger · LL approved on the Leave War · 20 Jul', '', '']])
+  })
+  it('refused with a new remark: two lines, the decision and the remark', () => {
+    world(20)
+    decide([20], 'refused', typed('Family'))
+    expect(said()).toEqual([['Leave War · Ranger · LL 20 Jul · remarks', 'Trip', 'Family'], ['Leave War · Ranger · LL 20 Jul: refused', '', '']])
+  })
+  it('several days at once: one line for one old remark, a line each for two', () => {
+    world(20, 21)
+    bid(22, 'Dentist'); wipe()
+    decide([20, 21, 22], 'refused', typed('Family'))
+    expect(said().filter(r => r[1])).toEqual([
+      ['Leave War · Ranger · LL 20 Jul–21 Jul · remarks', 'Trip', 'Family'], ['Leave War · Ranger · LL 22 Jul · remarks', 'Dentist', 'Family']])
+  })
+  it('a bid placed with a remark, and a member’s own bid re-typed as another kind: nothing', () => {
+    signInAs('saber'); openDates(D(20), D(24)); signInAs('ranger'); wipe()
+    bid(20); bid(20, 'Trip', 'OL')
+    expect(bids(20).map(r => [r.code, r.remarks])).toEqual([['OL', 'Trip']])
+    expect(all()).toEqual([])
   })
 })
 

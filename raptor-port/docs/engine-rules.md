@@ -4579,8 +4579,10 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
     medical, and the leave it cuts). `becameIn` follows the notes of the
     command being told; a record with no note became itself, or nothing, and then its delete's line tells it. A new body that
     copies a record under a new id must say so: `state/history-relation.test.ts` finds every such place in the code.
-  - **A waiting bid's documents are told as a leave's are** (D3247). Its remark and its till tick are not, until he answers
-    (the plan's Q2): one switch, `BID_TELLS_REMARK_AND_TICK`.
+  - **A waiting or refused bid's remark, its till tick and its documents are told as a leave's are,** whoever changes them
+    (D4417, D3247): "Leave War · Ranger · LL 20 Jul · remarks: Trip → Family", beside the decision where "Approve" or "Refuse"
+    changed them too. Several days changed at once are one line for each different old remark. Placing a bid tells nothing, nor
+    does a member re-typing a bid of their own as another kind; a refused bid that new leave replaces has its own line (D4098).
   - **One line for one change:** one man's days of one kind of absence with one old value going to one new value. Any other
     kind of input keeps a line of its own.
   - **Each squadron is told its own days, under a man who is its own there** (`tellDays`; D2243, D663): a line across the
