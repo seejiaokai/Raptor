@@ -154,6 +154,17 @@ describe('where the step was told, though its man has changed squadron since', (
     expect(got()).toEqual(days ? [['u142', days]] : [])
     expect(kept('undo').filter(x => x[0] === 'u142').length).toBe(days ? 2 : 1)
   })
+  /* (the other step was told in 142 on those very days, so only its not being the one taken back keeps the line out) */
+  it('inside his real Undo, a line of an earlier change of his, told in 142 on the same days, which stands', () => {
+    const earlier = hisOwn()
+    expect(setLeaveRemarks(leave(), 'Family', P)).toBe(true)
+    pastMidnight()
+    const got = slipIn({ date: D(15), end: D(17), steps: [earlier] })
+    undo()
+    expect(leave().remarks).toBe('Private')
+    expect(got()).toEqual([])
+    expect(kept('undo').filter(x => x[0] === 'u142')).toEqual([['u142', [15, 16, 17]]])
+  })
   it('inside his real Undo, a line under another man’s name', () => {
     const step = hisOwn()
     pastMidnight()
