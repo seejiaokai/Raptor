@@ -10,14 +10,13 @@
 // `changes` mode, and the gate jobs run only when it says code changed. A push to main is filtered by the trigger itself: a
 // `paths:` list since 7 Dec 26 — everything, `!` the notes, the register of rules held by tests put back last (EXCEPT).
 //
-//   node checks-passed.mjs changes   < file list   → writes code=true|false to $GITHUB_OUTPUT; exit 1 when the change
-//                                                     touches docs-guard.yml and leaves it no check that runs and counts
+//   node checks-passed.mjs changes   < file list   → writes code=true|false to $GITHUB_OUTPUT; exit 1 when docs-guard.yml
+//                                                     no longer says what its held copy says
 //   node checks-passed.mjs verdict                 → reads NEEDS (the run's `needs` as JSON) and EVENT; exit 0 or 1
 // Tests: node --test raptor-port/scripts/ci/checks-passed.test.mjs (the Docs guard runs them on every pull request)
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
-import { basename } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
 
 /** The files a change of only notes may touch — the SAME list as deploy.yml's push `paths:` `!` lines (a test compares them; EXCEPT below follows them). */
 export const NOTES_ONLY = [
@@ -68,90 +67,55 @@ export function verdict(needs, event) {
   return { ok: true, why: 'every gate passed' };
 }
 
-/* WHAT THE OTHER REQUIRED CHECK RESTS ON (D4270, [DOCS-GUARD-LEFTOVERS] 4). GitHub lets nothing into main until a check
-   called "docs-guard" passes. A skipped check counts as passed, and one that never starts or never ends keeps every pull
-   request waiting. It is read HERE, in the first job of "checks passed", because a change that skips docs-guard skips
-   every test docs-guard runs. The lists say what MAY stand, so a line nobody thought of is refused, not passed. */
+/* WHAT THE TWO REQUIRED CHECKS REST ON (D4270, [DOCS-GUARD-LEFTOVERS] 4). GitHub lets nothing into main until "docs-guard"
+   and "checks passed" pass. It counts a skipped check as passed, and a check emptied by one small edit passes too. No list
+   of bad edits, or of good ones, is kept here: twice a list missed what a step does. The lines that do something are held
+   as plain copies beside this script, and any difference is refused, so a change is made twice, on purpose, or not at all.
+   Each check holds the other's switch, since a skipped check runs nothing: the first job of "checks passed" compares
+   docs-guard.yml (`changes`, below), and docs-guard runs checks-passed.test.mjs, which compares deploy.yml and
+   docs-guard.yml both. One pull request that switches off both workflows is not caught. */
 export const GUARD = '.github/workflows/docs-guard.yml';
-const TOP = /^(name|on|permissions|concurrency|jobs):/;
-/* Every pull request into main, with no paths filter: a code-only one can delete a ruling's home, and a check that never
-   starts leaves it waiting. Every push to main, so what landed is checked. By hand, for a commit already on main. */
-const ON = ['  pull_request:', '    branches: [main]', '  push:', '    branches: [main]', '  workflow_dispatch:'];
-const GROUP = [
-  '  group: docs-guard-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}',
-  '  cancel-in-progress: true',
-];
-const JOB = /^ {4}(runs-on: ubuntu-latest|timeout-minutes: \d+|steps:)$/;
-const STEP = /^(name|uses|with|id|env|run):/;
-const GATE = '  node raptor-port/scripts/docsize.mjs';
-const WHY = {
-  name: 'the job has a name of its own: GitHub would report that name, not docs-guard',
-  strategy: 'the job has a matrix: GitHub would add each part of it to the name',
-  if: 'the job has an if: a skipped job counts as passed',
-  needs: 'the job needs another: when that one fails this one is skipped, and counts as passed',
-  'continue-on-error': 'the job passes even when one of its steps fails',
-  'runs-on': 'the job runs on another machine: on one that is not there it waits for ever',
-};
-/** The lines under `key`, or null when it does not stand there exactly so. */
-function under(lines, key) {
-  const at = lines.indexOf(key);
-  if (at < 0) return null;
-  const pad = ' '.repeat(key.search(/\S/) + 2);
-  const end = lines.findIndex((l, i) => i > at && !l.startsWith(pad));
-  return lines.slice(at + 1, end < 0 ? undefined : end);
+export const DEPLOY = '.github/workflows/deploy.yml';
+const HELD_JOBS = ['  changes:', '  checks-passed:'];
+export const copyOf = (file) => fileURLToPath(new URL(`./${basename(file, '.yml')}.held.yml`, import.meta.url));
+/* a line ends wherever YAML ends one, so nothing can stand unseen behind a comment */
+const LINE_END = /\r\n|[\r\n\u0085\u2028\u2029]/;
+/** The lines of a workflow that do something, each with its number in the file: no comment lines and no blank ones; and of
+ *  deploy.yml no job but the first and "checks passed" — the others are the gates, which change with the tests. */
+export function heldLines(file, text) {
+  let jobs = false, keep = true;
+  return text.split(LINE_END).map((l, i) => [l, i + 1]).filter(([l]) => {
+    if (!l.trim() || l.trimStart().startsWith('#')) return false;
+    if (/^\S/.test(l)) { jobs = file === DEPLOY && l === 'jobs:'; keep = true; }
+    else if (jobs && /^ {2}\S/.test(l)) keep = HELD_JOBS.includes(l);
+    return keep;
+  });
 }
-/** Why docs-guard.yml, as this text has it, may not be a check that always runs and counts. Empty: it is one. */
-export function requiredCheck(text) {
-  const lines = text.split(/\r?\n/).filter((l) => l.trim() && !l.trimStart().startsWith('#'));
-  const same = (key, want) => (under(lines, key) || []).join('\n') === want.join('\n');
-  const wrong = lines.filter((l) => !l.startsWith(' ') && !TOP.test(l)).map((l) => `the workflow has a line not known to be safe for a required check: ${l}`);
-  if (!same('on:', ON)) wrong.push('the on: list has changed: it is every pull request into main, with no paths filter, every push to main, and by hand');
-  if (!same('concurrency:', GROUP)) wrong.push('the concurrency group has changed: two pull requests in one group cancel each other, and a cancelled check never passes');
-  const jobs = under(lines, 'jobs:') || [];
-  const job = under(jobs, '  docs-guard:');
-  if (!job) return [...wrong, 'no job is called docs-guard: every pull request would wait for a check that never comes'];
-  for (const l of jobs.filter((x) => /^ {2}\S/.test(x) && x !== '  docs-guard:')) wrong.push(`the workflow has a second job, which could report under the same name: ${l.trim()}`);
-  for (const l of job.filter((x) => /^ {4}\S/.test(x) && !JOB.test(x))) {
-    const key = /^ {4}["']?([\w-]+)["']?\s*:/.exec(l)?.[1];
-    wrong.push(WHY[key] ?? `the job has a line not known to be safe for a required check: ${l.trim()}`);
-  }
-  for (const need of ['runs-on: ubuntu-latest', 'steps:']) if (!job.includes('    ' + need)) wrong.push(`the job has no ${need}`);
-  // The steps up to the document check itself: one skipped, or allowed to fail, leaves the job green with nothing checked.
-  const steps = [];
-  for (const l of under(job, '    steps:') || []) {
-    if (l.startsWith('      - ')) steps.push([l.slice(8)]);
-    else if (steps.length) steps.at(-1).push(l.slice(8));
-  }
-  const gate = steps.findIndex((step) => step.includes(GATE));
-  if (gate < 0) wrong.push('no step runs the document check (node raptor-port/scripts/docsize.mjs)');
-  for (const step of steps.slice(0, gate + 1)) {
-    for (const l of step) if (/^\S/.test(l) && !STEP.test(l)) wrong.push(`the step "${step[0]}" has ${l.trim()}: a step skipped, or allowed to fail, leaves the check green`);
-  }
-  return wrong;
+/* the job name GitHub requires, in any spelling of the line; the gates are not held, so one of them could take it */
+const NAMED = /^\s*["']?name["']?\s*:\s*["']?checks passed["']?\s*(#.*)?$/;
+/** '' when the workflow's text says what its copy says; else the first line that differs, and what to do about it. */
+export function differs(file, text, copy) {
+  const named = text.split(LINE_END).filter((l) => NAMED.test(l)).length;
+  if (file === DEPLOY && named !== 1) return `${file} names ${named} jobs "checks passed", the name GitHub requires (D4270). Give that name to the job "checks-passed" and to no other job`;
+  const now = heldLines(file, text), was = heldLines(file, copy);
+  const at = Array.from({ length: Math.max(now.length, was.length) }, (_, i) => i).find((i) => now[i]?.[0] !== was[i]?.[0]);
+  if (at === undefined) return '';
+  const show = (x) => (x ? `line ${x[1]}, "${x[0].trim()}"` : 'its end');
+  return `${file} is what a check GitHub requires rests on (D4270), and it no longer says what its held copy says. The workflow has ${show(now[at])} where ${basename(copyOf(file))} has ${show(was[at])}. If this change is meant, make the same change in raptor-port/scripts/ci/${basename(copyOf(file))}, in this pull request; if it is not, put the workflow back as it was`;
 }
-/** docs-guard.yml as this change leaves it: from the folder where the job laid it down, else from git, which fetches that
- *  one file. '' when it is gone; null when it could not be read, which is never taken as right. */
-function readGuard() {
-  if (existsSync(GUARD)) return readFileSync(GUARD, 'utf8');
-  const git = (...a) => spawnSync('git', a, { encoding: 'utf8', timeout: 120_000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
-  const tree = git('ls-tree', 'HEAD', '--', GUARD);
-  if (tree.status !== 0) return null;
-  if (!tree.stdout.trim()) return '';
-  const file = git('cat-file', 'blob', `HEAD:${GUARD}`);
-  return file.status === 0 ? file.stdout : null;
+/** The same for the file as it stands under `root`. A workflow that is not there is never taken as right. */
+export function held(file, root = '.') {
+  const at = join(root, file);
+  if (!existsSync(at)) return `${file} is not here, and a check GitHub requires rests on it (D4270). Put the file back, or its line in the download list of the first job of deploy.yml`;
+  return differs(file, readFileSync(at, 'utf8'), readFileSync(copyOf(file), 'utf8'));
 }
 
 if (process.argv[1] && basename(process.argv[1]) === basename(fileURLToPath(import.meta.url))) {
   const mode = process.argv[2];
   if (mode === 'changes') {
     const files = readFileSync(0, 'utf8').split('\n');
-    if (files.some((f) => f.trim() === GUARD)) {
-      const text = readGuard();
-      const wrong = text === null ? [`${GUARD} is changed here and could not be read, so nothing shows it still runs`] : requiredCheck(text);
-      for (const why of wrong) console.error(`docs-guard is a check GitHub requires (D4270) — ${why}`);
-      if (wrong.length) process.exit(1);
-      console.log(`${GUARD} is changed here and is still a check that runs on every pull request`);
-    }
+    const wrong = held(GUARD);
+    if (wrong) { console.error(wrong); process.exit(1); }
     const code = !notesOnly(files);
     console.log(code ? `code changed: the gates run (${files.filter(Boolean).length} files)` : 'notes only: the gates skip this change');
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `code=${code}\n`);

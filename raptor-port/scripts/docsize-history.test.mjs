@@ -6,7 +6,6 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdir
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { requiredCheck } from './ci/checks-passed.mjs'
 
 const root = mkdtempSync(join(tmpdir(), 'docs-history-'))
 const seed = join(root, 'seed'), origin = join(root, 'origin.git')
@@ -164,51 +163,6 @@ test('workflow traces the strict gate and proves the same trace after success or
     "if: ${{ !cancelled() && (steps.gate.outcome == 'success' || steps.gate.outcome == 'failure') }}",
     'run: node raptor-port/scripts/docsize-history.mjs prove "$RUNNER_TEMP/docs-guard-trace"',
   ])
-})
-
-/* What the required check rests on is judged in checks-passed.mjs, by the first job of "checks passed": this file runs
-   inside docs-guard, so a change that skips the job skips it too. Here the judge itself is tried on altered copies. */
-test('the required check keeps its name, is never skipped and starts on every pull request (D4270)', () => {
-  assert.deepEqual(requiredCheck(workflow), [])
-  const text = workflow.replaceAll('\r\n', '\n')
-  const inJob = line => ['  docs-guard:\n', '  docs-guard:\n    ' + line + '\n']
-  const pull = '  pull_request:\n    branches: [main]\n'
-  const gateStep = '      - name: Inventory and ceilings against the base\n'
-  const selfStep = '      - name: Self-test — the gate still catches a destroyed record\n'
-  for (const [from, to, reason] of [
-    ['  docs-guard:\n', '  document-guard:\n', /no job is called docs-guard/],
-    [...inJob('name: Docs guard'), /a name of its own/],
-    [...inJob('strategy: { matrix: { os: [a, b] } }'), /a matrix/],
-    [...inJob("if: github.event_name == 'push'"), /has an if:/],
-    [...inJob("'if' : false"), /has an if:/],
-    [...inJob('needs: other'), /needs another/],
-    [...inJob('continue-on-error: true'), /passes even when/],
-    [pull, '', /on: list/],
-    [pull, pull + '    paths: [raptor-port/docs/**]\n', /on: list/],
-    [pull, pull + '    types: [opened]\n', /on: list/],
-    ['  push:\n    branches: [main]\n', '', /on: list/],
-    ['  workflow_dispatch:\n', '', /on: list/],
-    // A key written with an escape means if: too. Whatever is not on the list of what may stand is refused.
-    [...inJob('"i\\u0066": false'), /not known to be safe/],
-    [...inJob('<<: *skipped'), /not known to be safe/],
-    [...inJob('environment: production'), /not known to be safe/],
-    [...inJob('concurrency: one'), /not known to be safe/],
-    ['    runs-on: ubuntu-latest\n', '    runs-on: self-hosted\n', /another machine/],
-    ['  group: docs-guard-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}\n', '  group: docs-guard\n', /concurrency group/],
-    ['  docs-guard:\n', '  docs-guard: # the check\n', /no job is called docs-guard/],
-    ['jobs:\n', 'jobs:\n  other:\n    name: docs-guard\n    runs-on: ubuntu-latest\n', /a second job/],
-    ['jobs:\n', 'env:\n  X: 1\njobs:\n', /not known to be safe.*: env:/],
-    ['on:\n', '"on":\n', /on: list/],
-    [gateStep, gateStep + '        if: false\n', /Inventory and ceilings against the base" has if: false/],
-    [gateStep, gateStep + '        "i\\u0066": false\n', /Inventory and ceilings against the base" has "i/],
-    [gateStep, gateStep + '        continue-on-error: true\n', /has continue-on-error: true/],
-    [selfStep, selfStep + '        if: false\n', /destroyed record" has if: false/],
-    ['          node raptor-port/scripts/docsize.mjs\n', '          echo skipped\n', /no step runs the document check/],
-  ]) {
-    const changed = text.replace(from, () => to)
-    assert.notEqual(changed, text, from)
-    assert.match(requiredCheck(changed).join('\n'), reason)
-  }
 })
 
 test('on GitHub a part is ended well before the job is, so the log can say which one hung', () => {
