@@ -42,8 +42,12 @@ on where a scheduler moved it (`mayMovePlace`, D1388, D1398); the scheduler's ma
 - **A kind he may not file for others:** a scheduler changed Meeting to LL. Refused today too, but Ranger reads "Only Ranger — who filed it — or an admin can…".
 - **Fix, in one place:** `mayChangeInput`'s last line, the filer's, also asks `inputWhoProblemNow`, as of a change. The window, Delete, the Delete key, a drag and the OIL question
   all ask that rule, so all follow. `sharedRefusal`, which they all speak through, gains the two sentences.
-- **Drafts, to be reviewed by a different fresh Opus:** "Osprey is in 149, so only an admin of both 142 and 149 can change this for everyone." / "You can't file LL for other
-  people, so only an admin can change this for everyone."
+- **The sentences, reviewed by a different fresh Opus;** the verb follows the door (change, move, delete), as `sharedRefusal` already takes it. "Osprey is in 149, so only an admin of
+  both 142 and 149 can change this for everyone." Moving part way: "Osprey is 149's from 20 Jul, so only…". Three squadrons: "Osprey is in 149 and Kestrel in 150, so only an admin
+  of 142, 149 and 150 can…". All of one squadron after the filer moved away: "This input is 142's, so only an admin of 142 can change it for everyone." The kind: "This is LL, which
+  only an admin can file or change for other people."
+- **Their order:** the squadron's sentence first, then the kind's, then "Filing for other people is switched off…": where two hold, only the first is true. The others in the input
+  get the same sentences, not "Only Ranger — who filed it — or an admin can…".
 
 **If the filer takes himself out: question 1.** Today `commitInput` hands the filing to whoever added the newest man (`byAfterLeaving`). On A that hand-over goes for a member's own
 take-out, and the save check stops excusing it (`ownPart`, `inputBreach`, `newFilerUnits`). On B nothing changes.
@@ -57,8 +61,9 @@ take-out, and the save check stops excusing it (`ownPart`, `inputBreach`, `newFi
 - **Unsaved typing in the window:** Delete drops it, as today. "Take only me out" keeps the window open with his words; with nothing typed it closes. `followPeople` would then say
   "Changed while this window was open: people…" of his own press: it must not.
 - **Unchanged:** from the window, a one-person input and one for ALL AVAIL alone go at once (D792); the Delete key's own question for them; an upchit's (D1022).
-- **Words not drawn, a first draft, to be reviewed the same way:** with ALL AVAIL, "Delete this input for 3 people and ALL AVAIL?" over "Drifter, Hex, ALL AVAIL and you"; one man
-  and ALL AVAIL, "Delete this input for Ranger and ALL AVAIL?", or "for you and ALL AVAIL?", no second line.
+- **Words not drawn, reviewed the same way:** with ALL AVAIL, "Delete this input for 3 people and ALL AVAIL?" over "Drifter, Hex, ALL AVAIL and you"; one man
+  and ALL AVAIL, "Delete this input for Ranger and ALL AVAIL?", or "for you and ALL AVAIL?", no second line. Where
+  the presser is not in it: "Drifter, Hex, Ranger and ALL AVAIL". The note after a delete says "you", as the card does.
 
 ### 2c. The bell (D4347, D4490, drawn)
 **The shape: a squadron's admin line, a kind of its own, as a man's Plan line is (`sqplan`).** It names no input (`iid` empty), carries its squadron (`u`), and one part, `sqinp`,
@@ -125,7 +130,7 @@ save, his row's drag, Undo and Redo.
 **What reads SXO today:** the SXO highlight button and the Inputs calendar's puck picker (`personMatchesCat`); a puck's hover words; the Leave War's SXO group (heading, order,
 gold), its "(S)" after a man's CAT, its Manning rows for SXO and its SC DAY and SC NIGHT teams; the lines that say what changed (the change history, the pending list, a published
 day's record). The Tracker is handed it and shows nothing by it.
-**Draft, to be reviewed by a different fresh Opus with that list:** `the SXO highlight button and the Leave War's SXO group and Manning counts`. It reads after both "used by …" and
+**Words, reviewed by a different fresh Opus with that list:** `the Highlight filters, and the Leave War's SXO group and Manning counts`. It reads after both "used by …" and
 "SXO is read by …. Press REMOVE?…". One picture of both places goes with step 1's.
 [QUALS-SANS-ASK] (D4421) and [ASK-TWICE-AMBER] place 8 write `WIRED` too: one writer. The demo's start-up line in `engine/people.ts` stays. **Tests.** `R7-5.test.ts` moves beside the Quals tests, unweakened; the ✕'s second press still
 removes the column, Undo brings it back.

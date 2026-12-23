@@ -132,10 +132,18 @@ nothing" and undoes the whole press (`SelectSheet.tsx giveOil`, `store.ts warPre
 gave, what it left out and any refusal, apart; its two callers (`SelectSheet`, `BidPicker.grantOil`) read that. With nothing left
 to give, it is refused as in B.
 
-**New words, drawn and shown first (D1625), Opus drafting, a different fresh Opus reviewing (D4345):** the note, and the
-refusal when every day picked is barred. Start from what the app already says, "Ranger was deleted from 15 Jul"
-(`ui/caldrag.ts`). The one-day window and the OIL tracker need none: neither can reach such a day today, so their refusal is the
-store's alone.
+**The words, drafted by Opus, reviewed by a different fresh Opus (D4345), drawn for him first (D1625):** the pictures are on the
+question page, `raptor-port/docs/mock/2026-12-24-lookback-questions/`.
+- **A's note, with Undo:** "OIL granted, except to Ranger on 18–19 Jul. Ranger was deleted from 18 Jul." Only Ranger dragged: "OIL granted for 17 Jul
+  only. Ranger was deleted from 18 Jul." Two or more: "OIL granted, except to 2 deleted people: Hex from 18 Jul, Ranger from 19 Jul", or one date, "…: Hex
+  and Ranger from 18 Jul". Everyone is named.
+- **B:** "Blocked: Ranger was deleted from 18 Jul. Nothing was saved for anyone. Leave Ranger out on 18–19 Jul." Two or more: "Blocked: Hex was deleted from
+  18 Jul and Ranger from 19 Jul. Nothing was saved for anyone. Leave them out from then."
+- **Nothing left to give, A or B:** "Blocked: Ranger was deleted from 18 Jul. Nothing was saved. Pick only days before 18 Jul." Two or more: the same opening,
+  ending "Pick only earlier days."
+
+The one-day window and the OIL tracker need none: neither can reach such a day today, so their refusal is the store's alone. The button that gives is
+"Give FO" (or HO), behind "Grant OIL".
 
 **Tests.** R1-3 moves to `state/person-delete.test.ts`'s neighbour, a new `leavewar/deletedaward.test.ts`, unweakened if he
 picks A; if B, its three "after the drag" lines are rewritten and D4303's plain words say so. Add: **the real Grant OIL press in the drag window**, and that a second press is not possible; a drag of his barred days alone; an award on the day before; a
