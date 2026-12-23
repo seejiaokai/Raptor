@@ -158,7 +158,7 @@ The question closes or comes back without a word.
 ## Two things to know, nothing to answer
 
 **Post out, when SANS stops being offered**
-Saber (142's admin) opens Post out for Anvil (142 member), picks SANS, then changes the date to a day Anvil is already SANS. SANS is not offered on that day, so "Overseas Sqn" lights up instead. The line above the Post out button then says "On 16 Jul: archived." If he presses Post out, Anvil is archived from that day. This follows your rule that one choice is always lit. If he goes back to the earlier date, SANS is lit again.
+Saber (142's admin) opens Post out for Anvil (142 member), picks SANS, then changes the date to a day Anvil is already SANS. SANS is not offered on that day, so "Overseas Sqn" lights up instead. The line above the Post out button then says "On 16 Jul: archived." If he presses Post out, Anvil is archived from that day. This is not settled. Your rule can be read two ways: one choice is always lit, so Overseas Sqn lights; or nothing is lit and Post out is refused until he picks. The next chat for the multi-squadron guard will ask you which you want. If he goes back to the earlier date, SANS is lit again.
 
 (Picture: The Post out window with SANS picked. Now, phone. SANS picked, from Fri 10 Jul.)
 
