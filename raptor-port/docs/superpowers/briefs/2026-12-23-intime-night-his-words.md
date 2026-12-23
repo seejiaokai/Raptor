@@ -43,4 +43,8 @@ His words: *"seems like on the edit page when i just rename and type and replace
 Not a ruling yet: put to him as N2. By the code, a title typed there changes only the name; only the Scheduler Board's list turns the wave (the live app the same).
 Then he asked: *"what other scenarios will we get a red note currently"* (answered with the list).
 
+## N2 answered, N1 asked back (23 Dec 26, after 15:50, to chat 538)
+His words, with a picture of the line `09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS`: *"N2 A, N1 what about wrong timing that are in this sequence which is the default examples in the add when a new line is added in this format?"*
+N2 as put to him: "should typing SC on Edit Schedule turn the wave into SC? A (recommended): yes. Typing exactly SC or AVALON, in capitals or not, does what the board's list does. Typing a flying title such as WAVE 1 turns it back. A wave that says SC should be SC. B: no. Typing stays a name only, and you turn a wave from the board." With it: "A changes more than the in-time lines: the wave also leaves the day's flying count, and its crew are checked as SC. That's already what happens from the board."
+
 **Recorded as:** S1 D4425, B1 D4423 (in D4400's place), H1 D4406, M3 with its two later lines D4407, M4 D4408, M5 D4409, C1 D4424 (in D4370's place).
