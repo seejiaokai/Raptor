@@ -3,7 +3,7 @@
    a line and the red note's words. `-now` is the build untouched. From raptor-port/, the build made:
      SIZE=phone|desktop HP_SHOTS=<folder> WALK_PORT=auto node --import ./scripts/pc-browser.mjs docs/mock/2026-12-24-intime-two-questions/draw.mjs */
 import { I, world, setLines } from '../2026-12-23-intime-one-rule/kit.mjs'
-import { UNUSED } from './words.mjs'
+import { UNUSED, WHOSE } from './words.mjs'
 const phone = process.env.SIZE === 'phone', size = phone ? 'phone' : 'desk', D = 0, G = 0, SEL = `#eWeek .intimes[data-intimes="${D}|${G}"]`
 const draw = (w, bold, note) => w.page.evaluate(([sel, bold, note]) => {
   const block = [...document.querySelectorAll(sel)].find(e => e.getClientRects().length), lines = [...block.querySelectorAll('.itline')]
@@ -30,6 +30,7 @@ async function now(w, n, lines) {
 const SCENES = {
   mention: async w => { await now(w, 'mention', ['IN TIME 09:00, VL TO DO WX']); I.check('bold drawn', await draw(w, [['09:00']], ''), true); await snap(w, 'mention-new') },
   changed: async w => { await now(w, 'changed', ['VL IN TIME 10:00 CHANGED TO 09:00', 'RU IN TIME 10:40']); I.check('note drawn', await draw(w, [['VL', '10:00'], ['RU', '10:40']], UNUSED('VL', 1, '10:00', '09:00')), true); await snap(w, 'changed-new') },
+  else: async w => { await now(w, 'else', ['VL IN TIME 09:00 UR 10:00']); I.check('note drawn', await draw(w, [['VL', '09:00']], WHOSE('RU', 1, '10:00')), true); await snap(w, 'else-new') },
   room: async w => { await now(w, 'room', ['VL IN TIME 09:00, ROOM OPENS 10:00', 'RU IN TIME 10:40']); I.check('note drawn', await draw(w, [['VL', '09:00'], ['RU', '10:40']], UNUSED('VL', 1, '09:00', '10:00')), true); await snap(w, 'room-new') },
   bb: async w => {
     const t = w.page.locator(`#eWeek [data-txt="wl:${D}.${G}"]:visible`).first()
