@@ -12,6 +12,7 @@ import { storeBackend } from '../engine/hooks'
 import { initStore, setSession, notify } from '../state/store'
 import { armedKey } from '../state/view'
 import { openScheduler, closeScheduler } from './board'
+import { readSchedulerCss } from '../testing/scheduler-css'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 let host: HTMLDivElement, root: Root
@@ -20,6 +21,7 @@ const $ = (s: string) => document.querySelector(s) as HTMLElement
 const $$ = (s: string) => [...document.querySelectorAll(s)] as HTMLElement[]
 const press = (el: HTMLElement) => act(async () => { el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })) })
 const jet = () => (DAYS as any)[0].waves[0].formations[0].aircraft[0]
+const RULES = [...readSchedulerCss().replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1]!.trim(), body: m[2]! }))
 const PAGES = [['Edit Schedule', '#eWeek'], ['the Scheduler Board', '#sbBoard']] as const
 
 beforeAll(async () => {
@@ -48,6 +50,16 @@ describe.each(PAGES)('a lit store on %s', (name, at) => {
     expect([jet().opts.tpod, jet().opts.tk2]).toEqual([false, true])
     expect($(`${at} [data-store="0.0.0.0.tpod"]`)).toBeNull()
   })
+  it('as before: with History on its gold dot sits outside its corner, never over its letters (D339, D345)', async () => {
+    const chip = await on()
+    chip.setAttribute('data-histdot', '')
+    const dots = RULES.filter(r => r.sel.includes('[data-histdot]'))
+    const outside = dots.filter(r => /right:-6px/.test(r.body)), noInside = dots.filter(r => /background-image:none/.test(r.body))
+    expect([outside.length, noInside.length]).toEqual([1, 1])
+    expect(chip.matches(outside[0]!.sel.replace('::before', '')), 'the dot outside').toBe(true)
+    expect(chip.matches(noInside[0]!.sel), 'none inside').toBe(true)
+    chip.removeAttribute('data-histdot')
+  })
   it('as before: the Tab key does not stop on it, and a lit name is let go by the press', async () => {
     const chip = await on()
     expect(chip.tabIndex).toBe(-1)
@@ -71,6 +83,12 @@ it('the board: every empty "+" of a sim row is a real button, and a press arms t
   expect(armedKey()).toBe(key)
   await press($(`#sbBoard .sb-slot.empty[data-slot="${key}"]`))
   expect(armedKey()).toBeFalsy()
+})
+
+it('the "+" as a button keeps the room its other rules give it: 3px were lost while it set a padding of its own', () => {
+  const own = RULES.filter(r => r.sel === 'button.sb-slot')
+  expect(own.length).toBe(1)
+  expect(own[0]!.body).not.toMatch(/padding|height|width/)
 })
 
 it('a page that is only read shows the stores as words, not buttons', async () => {

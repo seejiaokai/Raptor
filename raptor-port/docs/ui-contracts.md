@@ -1020,7 +1020,7 @@ Chromium cannot raise an iPhone keyboard).
 
 **A control pressed with the caret in a schedule box: the box is left at the click, then the control acts, in one turn
 (`[EDIT-BUTTON-AFTER-CHANGE]`, 19 Oct 26; redesigned for `[INTIME-GLUED-TIME]`, 23 Dec 26).** For any text box of the week
-or the board and any `button`, `role="button"` or `role="menuitem"` on the page, and a jet's lit store (`data-store`), on
+or the board and any `button`, `role="button"` or `role="menuitem"` on the page, on
 every device alike (`textedit.ts`):
 - the press (`mousedown`, the left button) leaves the caret in the box, so nothing is saved or drawn between press and
   lift, and a press slid off, or a board closed meanwhile, does nothing;

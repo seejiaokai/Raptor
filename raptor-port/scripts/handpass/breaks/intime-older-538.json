@@ -168,5 +168,25 @@
   "tests": [
    "src/ui/store-chip-finger.test.tsx"
   ]
+ },
+ {
+  "n": 18,
+  "name": "History on: a lit store's gold dot drawn over its letters again",
+  "file": "src/ui/scheduler/20-changes-quals.css",
+  "find": ":is(span,b,i,button[data-store])[data-histdot]:not(.seat):not(.sb-slot):not(:empty)::before{",
+  "put": ":is(span,b,i)[data-histdot]:not(.seat):not(.sb-slot):not(:empty)::before{",
+  "tests": [
+   "src/ui/store-chip-finger.test.tsx"
+  ]
+ },
+ {
+  "n": 19,
+  "name": "the \"+\" of a sim row as a button sets a padding of its own again (3px shorter)",
+  "file": "src/ui/scheduler/10-board-history.css",
+  "find": "button.sb-slot{appearance:none;margin:0;background",
+  "put": "button.sb-slot{appearance:none;margin:0;padding:0;background",
+  "tests": [
+   "src/ui/store-chip-finger.test.tsx"
+  ]
  }
 ]

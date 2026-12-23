@@ -363,7 +363,7 @@ body.sbside-drag{cursor:ew-resize;user-select:none}
 .sb-slot{min-height:26px;border:1px dashed transparent;border-radius:6px;display:flex;align-items:center}
 .sb-slot .seat{display:flex}
 /* the "+" of a sim row is a button, for an iPhone's tap (ui/board-html.ts), drawn as the words it was */
-button.sb-slot{appearance:none;margin:0;padding:0;background:transparent;font-family:inherit;font-weight:inherit;letter-spacing:inherit;text-transform:inherit}
+button.sb-slot{appearance:none;margin:0;background:transparent;font-family:inherit;font-weight:inherit;letter-spacing:inherit;text-transform:inherit}
 .sb-slot.empty{border-color:var(--edge-2);align-items:center;justify-content:center;color:var(--ink-3);font-size:10.5px;cursor:pointer;min-width:var(--puck-w)}
 /* a pax HOLE in a sims People cell (owner, 8 Aug 26): puck-sized so the
    pair rows stay level — the 26px flying-line slot would bulge the row */
