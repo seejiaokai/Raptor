@@ -1359,11 +1359,11 @@ it('D3283 D4313 D4470 100 lines a list: no pair of lines has its likeness worked
   // 99 of one wording, all retimed and shuffled, and the last line dragged to the top.
   const one = [...all.map(i => 'TANKER ' + hhmm(i * 10)), 'ST'], other = ['ST', ...all.map(i => 'TANKER ' + hhmm((i * 37 % 99) * 10 + 5))]
   // CHANGED 24 Dec 26. It used to expect no likeness at all (0), since the lines were taken in their own order. It now
-  // expects fewer than 1,000 for the 9,801 pairs. Allowed by D4470 (his Q3): the nearest time says which became which, so two
+  // expects fewer than 200 (1,000 until the mend) for the 9,801 pairs. Allowed by D4470 (his Q3): the nearest time says which became which, so two
   // lines may cross, and which of the changed lines is said to have moved is then asked by the lineup beside it.
   for (const both of [asked(one, other), asked(other, one)]) {
     expect(both.said).toBe(100)
-    expect(both.asked).toBeLessThan(1000)
+    expect(both.asked).toBeLessThan(200)
   }
   // As many lines, no two of a wording, and all of them retimed: each has one line to be.
   const own = [...all.map(i => `JET ${i} LOW ${hhmm(i * 10)}`), 'ST'], retimed = ['ST', ...all.map(i => `JET ${i} LOW ${hhmm(i * 10 + 5)}`)]
@@ -1683,17 +1683,18 @@ it('D3283 D4313 D4470 100 look-alike lines in a new order, or one fewer on one d
   const hhmm = (k: number) => String(Math.floor(k / 60)).padStart(2, '0') + String(k % 60).padStart(2, '0')
   const all = Array.from({ length: 99 }, (_, i) => i)
   const one = [...all.map(i => 'TANKER ' + hhmm(i * 10)), 'ST'], other = ['ST', ...all.map(i => 'TANKER ' + hhmm((i * 37 % 99) * 10 + 5))]
-  // CHANGED 24 Dec 26. It used to expect none asked (0); it now expects fewer than 1,000. Allowed by D4470 (his Q3).
+  // CHANGED 24 Dec 26. It used to expect none asked (0); it now expects fewer than 200 (fewer than 1,000 until the mend, a bound
+  // far too wide: 126 is the most seen). Allowed by D4470 (his Q3).
   for (const both of [asked(one, other), asked(other, one)]) {
     expect(both.said).toBe(100)
-    expect(both.asked).toBeLessThan(1000)
+    expect(both.asked).toBeLessThan(200)
   }
   const fewer = other.filter((_, i) => i !== 50)
   for (const both of [asked(one, fewer), asked(fewer, one)]) {
     expect(both.said).toBe(100)
     // CHANGED 24 Dec 26. It used to expect 9,702 to 9,801 asked, each pair once, as likeness said which line went without. It
-    // now expects fewer than 1,000. Allowed by D4470 (his Q3): the nearest time says it.
-    expect(both.asked).toBeLessThan(1000)
+    // now expects fewer than 200 (1,000 until the mend). Allowed by D4470 (his Q3): the nearest time says it.
+    expect(both.asked).toBeLessThan(200)
   }
 })
 
@@ -1701,6 +1702,8 @@ it('D3283 D4313 D4470 100 look-alike lines in a new order, or one fewer on one d
    exactly the gap, Q3 the nearest time in a new order, and D4471 the number that opens a line. Each both ways: the number,
    whether a new order is said, and every line by name. '∅' is no line. */
 const vipers = [row('a', 'VIPER 101'), row('b', 'VIPER 102')]
+/* a wave with a formation for every callsign in the lines */
+const crews = ['VL', 'RU', 'ST', 'BM', 'HK', 'AX', 'CY', 'VIPER 1', 'VIPER 2'].map(cs => row('of ' + cs, cs))
 it.each([
   // Q1 (D4470): a reworded line at its old place and time is still that line, where that makes fewer changes
   ['Q1 words added to an in-time and another typed at the foot is two changes, no new order: 2', 'intimes', 'VL 06:00 | RU 07:00', 'VL 06:00 WX | RU 07:00 | VL 07:30', 'VL 06:00 > VL 06:00 WX | ∅ > VL 07:30'],
@@ -1708,7 +1711,11 @@ it.each([
   ['Q1 words taken off an in-time and another typed at the foot: 2', 'intimes', 'VL 06:00 WX | RU 07:00', 'VL 06:00 | RU 07:00 | VL 07:30 WX', 'VL 06:00 WX > VL 06:00 | ∅ > VL 07:30 WX'],
   ['Q1 words added to two in-times at once, and two more typed, where neither alone makes it fewer: 4', 'intimes', 'VL 06:00 | RU 07:00 | ST 08:00', 'VL 06:00 WX | RU 07:00 WX | ST 08:00 | VL 07:30 | RU 08:30',
     'VL 06:00 > VL 06:00 WX | RU 07:00 > RU 07:00 WX | ∅ > VL 07:30 | ∅ > RU 08:30'],
-  ['Q1 another altitude typed on a line where it stood: 2', 'traffic', 'JET FL100-250: 0600 | HELO 500FT 0730', 'JET FL100-240: 0600 | HELO 500FT 0730 | JET FL100-250: 0800H', 'JET FL100-250: 0600 > JET FL100-240: 0600 | ∅ > JET FL100-250: 0800H'],
+  // CHANGED 24 Dec 26 (the mend). It used to expect 2, "JET FL100-250: 0600 became JET FL100-240: 0600" and "JET FL100-250:
+  // 0800H added". It now expects 3: the FL100-250 line moved to 0800H, a new line at FL100-240, and a new order. D4470 (his Q1)
+  // was put to him as words ADDED to a line. The agents had built "or changed" as well, and it made any two lines with a word in
+  // common one line. The narrower reading (READING D4470) is the agents' too: this value WAITS FOR HIS ANSWER before it goes live.
+  ['Q1 another altitude typed over a line where it stood, and the old line typed again at the foot: 3', 'traffic', 'JET FL100-250: 0600 | HELO 500FT 0730', 'JET FL100-240: 0600 | HELO 500FT 0730 | JET FL100-250: 0800H', 'JET FL100-250: 0600 > JET FL100-250: 0800H | ∅ > JET FL100-240: 0600 | ORDER'],
   ['Q1 three lines changed in their places read as three changed lines: 3', 'traffic', 'TANKER 0900 | HELO 1000 | JET 1100', 'TANKER 0900 WX | BUS 1000 | TANKER 1200', 'TANKER 0900 > TANKER 0900 WX | HELO 1000 > BUS 1000 | JET 1100 > TANKER 1200'],
   ['Q1 a line reworded and retimed is not the line that stood there: 3', 'intimes', 'VL 06:00 | RU 07:00', 'VL 06:10 WX | RU 07:00 | VL 07:30', 'VL 06:00 > VL 07:30 | ∅ > VL 06:10 WX | ORDER'],
   ['Q1 a line with none of its words left is another line, though at the same time: 3', 'traffic', 'TANKER 0900 | HELO 1000', 'BUS 0900 | HELO 1000 | TANKER 1100', 'TANKER 0900 > TANKER 1100 | ∅ > BUS 0900 | ORDER'],
@@ -1733,6 +1740,32 @@ it.each([
     'TANKER 0900 > TANKER 0900 WX | JET 1100 LOW > TANKER 1300 | ∅ > JET 1100 HOLD'],
   ['Q1 one of two equal lines reworded, and another typed at the foot: 2', 'traffic', 'TANKER 0900 | TANKER 0900 | HELO', 'TANKER 0900 WX | TANKER 0900 | HELO | TANKER 0930', 'TANKER 0900 > TANKER 0900 WX | ∅ > TANKER 0930'],
   ['Q1 a word kept in small letters is a word kept: 2', 'traffic', 'TANKER 0900 | HELO 1000', 'tanker 0900 HOLD | HELO 1000 | TANKER 1100', 'TANKER 0900 > tanker 0900 HOLD | ∅ > TANKER 1100'],
+  // Q1, in the app's own wording. Every in-time says IN TIME and many traffic lines share a word, so a word two lines have in
+  // common says nothing. Only words added to a line, or taken off it, leave it that line.
+  ['Q1 VL and RU change times, as the app words an in-time: 3', 'intimes', 'VL IN TIME 06:00 | RU IN TIME 07:00', 'RU IN TIME 06:00 | VL IN TIME 07:00', 'VL IN TIME 06:00 > VL IN TIME 07:00 | RU IN TIME 07:00 > RU IN TIME 06:00 | ORDER'],
+  ['Q1 the same in the full wording: 3', 'intimes', '0600H: FIRST WAVE VL IN TIME + WX/NOTAMS | 0700H: FIRST WAVE RU IN TIME + WX/NOTAMS', '0600H: FIRST WAVE RU IN TIME + WX/NOTAMS | 0700H: FIRST WAVE VL IN TIME + WX/NOTAMS',
+    '0600H: FIRST WAVE VL IN TIME + WX/NOTAMS > 0700H: FIRST WAVE VL IN TIME + WX/NOTAMS | 0700H: FIRST WAVE RU IN TIME + WX/NOTAMS > 0600H: FIRST WAVE RU IN TIME + WX/NOTAMS | ORDER'],
+  ['Q1 VIPER 1 and VIPER 2 change times: a number in a callsign tells them apart: 3', 'crews', 'VIPER 1 06:00 | VIPER 2 07:00', 'VIPER 2 06:00 | VIPER 1 07:00', 'VIPER 1 06:00 > VIPER 1 07:00 | VIPER 2 07:00 > VIPER 2 06:00 | ORDER'],
+  ['Q1 one in-time cancelled, two moved up and a new one at the foot: 4', 'crews', 'VL IN TIME 06:00 | RU IN TIME 07:00 | ST IN TIME 08:00', 'RU IN TIME 06:00 | ST IN TIME 07:00 | BM IN TIME 08:00',
+    'VL IN TIME 06:00 > ∅ | RU IN TIME 07:00 > RU IN TIME 06:00 | ST IN TIME 08:00 > ST IN TIME 07:00 | ∅ > BM IN TIME 08:00'],
+  ['Q1 BM typed over VL, and VL typed again at the foot at a later time: 3', 'crews', 'VL IN TIME 06:00 | RU IN TIME 07:00', 'BM IN TIME 06:00 | RU IN TIME 07:00 | VL IN TIME 08:00', 'VL IN TIME 06:00 > VL IN TIME 08:00 | ∅ > BM IN TIME 06:00 | ORDER'],
+  // This is the very question he is to be asked (READING D4470). It was 3 before Q1 was built, and waits for the same answer.
+  ['Q1 two tankers change times: 3', 'traffic', 'TANKER TEXACO 0900 | TANKER SHELL 1000', 'TANKER SHELL 0900 | TANKER TEXACO 1000', 'TANKER TEXACO 0900 > TANKER TEXACO 1000 | TANKER SHELL 1000 > TANKER SHELL 0900 | ORDER'],
+  ['Q1 D4314 two lines change times, each with its height and a space before FT: 3', 'traffic', 'HELO 500 FT 0900H | TANKER 5000 FT 1000H', 'TANKER 5000 FT 0900H | HELO 500 FT 1000H', 'HELO 500 FT 0900H > HELO 500 FT 1000H | TANKER 5000 FT 1000H > TANKER 5000 FT 0900H | ORDER'],
+  ['Q1 D4314 the same with no space before FT: 3', 'traffic', 'HELO 500FT 0900H | TANKER 5000FT 1000H', 'TANKER 5000FT 0900H | HELO 500FT 1000H', 'HELO 500FT 0900H > HELO 500FT 1000H | TANKER 5000FT 1000H > TANKER 5000FT 0900H | ORDER'],
+  ['Q1 two lines written with 1 X and slashes change times: 3', 'traffic', '1 X G550 / D15HOH / FL240 / 1300H - 1715H | 2 X F16 / D12 / FL300 / 1400H - 1500H', '2 X F16 / D12 / FL300 / 1300H - 1715H | 1 X G550 / D15HOH / FL240 / 1400H - 1500H',
+    '1 X G550 / D15HOH / FL240 / 1300H - 1715H > 1 X G550 / D15HOH / FL240 / 1400H - 1500H | 2 X F16 / D12 / FL300 / 1400H - 1500H > 2 X F16 / D12 / FL300 / 1300H - 1715H | ORDER'],
+  ['Q1 his own example as the app words an in-time: 2', 'intimes', 'VL IN TIME 0600 | RU IN TIME 0700', 'VL IN TIME 0600 WX | RU IN TIME 0700 | VL IN TIME 0730', 'VL IN TIME 0600 > VL IN TIME 0600 WX | ∅ > VL IN TIME 0730'],
+  ['Q1 his own example in the full wording: 2', 'intimes', '0600H: FIRST WAVE VL IN TIME + WX/NOTAMS | 0700H: FIRST WAVE RU IN TIME + WX/NOTAMS', '0600H: FIRST WAVE VL IN TIME + WX/NOTAMS HOLD | 0700H: FIRST WAVE RU IN TIME + WX/NOTAMS | 0730H: FIRST WAVE VL IN TIME + WX/NOTAMS',
+    '0600H: FIRST WAVE VL IN TIME + WX/NOTAMS > 0600H: FIRST WAVE VL IN TIME + WX/NOTAMS HOLD | ∅ > 0730H: FIRST WAVE VL IN TIME + WX/NOTAMS'],
+  ['Q1 an in-time that is only a time is given a word, and another is typed at the foot: 2', 'intimes', '06:00 | RU 07:00', '06:00 WX | RU 07:00 | 07:30', '06:00 > 06:00 WX | ∅ > 07:30'],
+  // However many lines are given a word, each is still that line.
+  ['Q1 seven in-times each given a word, and one of them typed again at the foot: 8', 'crews', 'VL 06:00 | RU 06:10 | ST 06:20 | HK 06:30 | BM 07:00 | AX 07:10 | CY 07:20', 'VL 06:00 WX | RU 06:10 WX | ST 06:20 WX | HK 06:30 WX | BM 07:00 WX | AX 07:10 WX | CY 07:20 WX | VL 09:00',
+    'VL 06:00 > VL 06:00 WX | RU 06:10 > RU 06:10 WX | ST 06:20 > ST 06:20 WX | HK 06:30 > HK 06:30 WX | BM 07:00 > BM 07:00 WX | AX 07:10 > AX 07:10 WX | CY 07:20 > CY 07:20 WX | ∅ > VL 09:00'],
+  ['Q1 six in-times slip half an hour, each to the old time of the next, and a seventh is given a word and typed again: 8', 'crews',
+    'VL IN TIME 0600 | RU IN TIME 0630 | ST IN TIME 0700 | BM IN TIME 0730 | HK IN TIME 0800 | AX IN TIME 0830 | CY IN TIME 1000 | VIPER 1 IN TIME 1100',
+    'VL IN TIME 0630 | RU IN TIME 0700 | ST IN TIME 0730 | BM IN TIME 0800 | HK IN TIME 0830 | AX IN TIME 0900 | CY IN TIME 1000 WX | VIPER 1 IN TIME 1100 | CY IN TIME 1200',
+    'VL IN TIME 0600 > VL IN TIME 0630 | RU IN TIME 0630 > RU IN TIME 0700 | ST IN TIME 0700 > ST IN TIME 0730 | BM IN TIME 0730 > BM IN TIME 0800 | HK IN TIME 0800 > HK IN TIME 0830 | AX IN TIME 0830 > AX IN TIME 0900 | CY IN TIME 1000 > CY IN TIME 1000 WX | ∅ > CY IN TIME 1200'],
   // Q2 (D4470): no new order where only look-alike lines passed each other and the number is the same without one
   ['Q2 of three look-alike lines only the one that was passed is said to be removed: 3', 'traffic', 'HELO 0600 | HELO 0650 WX | HELO 0620 WX', 'HELO 0650 | HELO 0620 WX | HELO WX', 'HELO 0600 > HELO 0650 | HELO 0650 WX > ∅ | ∅ > HELO WX'],
   ['Q2 a look-alike line that passed nothing stays a retimed line, though a line less could be said: 4', 'traffic', 'T 0610 | T 0600 | T 0620 HOLD', 'T 0620 | T 0610 | T HOLD | T 0620 WX', 'T 0600 > ∅ | T 0620 HOLD > T HOLD | ∅ > T 0620 | ∅ > T 0620 WX'],
@@ -1744,6 +1777,10 @@ it.each([
   ['Q2 a look-alike dragged as it was is a new order: 1', 'traffic', 'TANKER 0900 | TANKER 1000', 'TANKER 1000 | TANKER 0900', 'ORDER'],
   ['Q2 two wordings slip, each past its own look-alikes: 3', 'traffic', 'TANKER 0900 | TANKER 1000 | HELO 0900 | HELO 1000', 'TANKER 1000 | TANKER 1100 | HELO 1000 | HELO 1100', 'TANKER 0900 > ∅ | HELO 0900 > TANKER 1100 | ∅ > HELO 1100'],
   ['Q2 where the number is not the same without it, the new order is said: 3', 'traffic', 'TANKER 0900 | TANKER 1000 | VIP', 'BUS | TANKER 1000 | TANKER 1100', 'TANKER 0900 > TANKER 1100 | VIP > BUS | ORDER'],
+  // The first TANKER 0900 stood, below a HELO, and the second is let go, as it passed only TANKER 1100. Were the second the one
+  // that stood, the first would have had to pass the HELO, no look-alike of it: 3 would be a story the ruling does not allow.
+  ['Q2 of two equal lines the one that stood is not chosen again once the slip is settled: 4', 'traffic', 'TANKER 0900 | HELO 1000 | TANKER 0900 | TANKER 1100 | BUS 1200', 'JET 0900 | HELO 1000 | TANKER 0900 | HELO 1000 | TANKER 1100 | TANKER 1000',
+    'TANKER 0900 > ∅ | BUS 1200 > TANKER 1000 | ∅ > JET 0900 | ∅ > HELO 1000'],
   ['Q2 a look-alike line slips past the one above and another is typed at the foot, no new order: 3', 'intimes', 'VL 10:00 | VL 08:00 | RU 07:00', 'VL 12:00 | VL 10:00 | RU 07:00 | VL 11:30', 'VL 08:00 > ∅ | ∅ > VL 12:00 | ∅ > VL 11:30'],
   // Q3 (D4470): in a new order the nearest time says which look-alike line became which
   ['Q3 three TANKERs ten minutes later and one of them dragged up: each its own ten minutes: 4', 'traffic', 'TANKER 0600 | TANKER 0700 | TANKER 0800 | HELO', 'HELO | TANKER 0810 | TANKER 0610 | TANKER 0710', 'TANKER 0600 > TANKER 0610 | TANKER 0700 > TANKER 0710 | TANKER 0800 > TANKER 0810 | ORDER'],
@@ -1756,6 +1793,9 @@ it.each([
   ['Q3 a line that lost its time is the last to be matched: 4', 'traffic', 'HELO 0700 WX | HELO 0700', 'HELO | HELO 0630 | HELO 0710 WX', 'HELO 0700 WX > HELO 0710 WX | HELO 0700 > HELO 0630 | ∅ > HELO | ORDER'],
   ['Q3 a line that reads the same on both days is never said to be changed, whatever number another keeps: 3', 'traffic', 'SQ 321 0900 | SQ 321 0900 | ST', 'ST | SQ 321 0900 | SQ 321 1000 | SQ 322 0900', 'SQ 321 0900 > SQ 322 0900 | ∅ > SQ 321 1000 | ORDER'],
   ['Q3 of two equal lines the one in its place is the one that stood: 3', 'traffic', 'T 0600 | T 0620 | T 0610 | T 0600 | ST', 'ST | T 0600 | T | T 0620', 'T 0610 > T | T 0600 > ∅ | ORDER'],
+  ['Q3 first with first among the lines that did not stand, where the times cannot tell: 3', 'traffic', 'TANKER 0900 | TANKER 1000 | TANKER 0800 | HELO', 'HELO | TANKER 0800 | TANKER 0930', 'TANKER 0900 > TANKER 0930 | TANKER 1000 > ∅ | ORDER'],
+  ['Q3 a line with no time is further from TANKER 0900 than one three hours later: 3', 'traffic', 'TANKER 0900 | ST', 'ST | TANKER | TANKER 1200', 'TANKER 0900 > TANKER 1200 | ∅ > TANKER | ORDER'],
+  ['D3283 in a new order too, of the lines left over the most alike pair: 3', 'traffic', 'HELO LOW | TANKER | VIP | ST', 'ST | VIP | TANKER WX', 'TANKER > TANKER WX | HELO LOW > ∅ | ORDER'],
   // D4471: figures and a point are a line's number only where they open it
   ['D4471 figures and a point inside a line are a frequency, no time: 4', 'traffic', 'HELO 5.540 MHZ | JET 6.630 MHZ | ST', 'ST | HELO 5.550 MHZ | JET 6.640 MHZ', 'HELO 5.540 MHZ > ∅ | JET 6.630 MHZ > ∅ | ∅ > HELO 5.550 MHZ | ∅ > JET 6.640 MHZ'],
   ['D4314 a time typed with its H is a time, whatever number stands before it: 3', 'traffic', '123.0900H TANKER | 124.1000H HELO | ST', 'ST | 123.0910H TANKER | 124.1010H HELO', '123.0900H TANKER > 123.0910H TANKER | 124.1000H HELO > 124.1010H HELO | ORDER'],
@@ -1766,7 +1806,7 @@ it.each([
 ] as [string, string, string, string, string][])('D4470 D4471 %s', (_name, field, was, is, asked) => {
   const at = (x: string) => {
     const list = x.split(' | '), traffic = field === 'traffic'
-    return day({ waves: [{ rid: 'w', label: 'AM', night: false, intimes: traffic ? [] : list, traffic: traffic ? list : [], formations: field === 'vipers' ? vipers : [row('v', 'VL'), row('r', 'RU'), row('s', 'ST')] }] })
+    return day({ waves: [{ rid: 'w', label: 'AM', night: false, intimes: traffic ? [] : list, traffic: traffic ? list : [], formations: field === 'vipers' ? vipers : field === 'crews' ? crews : [row('v', 'VL'), row('r', 'RU'), row('s', 'ST')] }] })
   }
   const told = (a: Day, b: Day, turn: boolean) => unitsOf(a, b, 2).map(({ aspect, boxes: [x] }) => aspect === 'order' ? 'ORDER'
     : (turn ? [x.to, x.from] : [x.from, x.to]).map(w => w ?? '∅').join(' > ')).sort()
@@ -1801,7 +1841,7 @@ it('D4470 a list far longer than any day never runs out of room', () => {
   expect(unitsOf(crewed('traffic', was), crewed('traffic', is), 2)).toHaveLength(501)
 })
 
-it('D4470 Q1 six lines reworded in their places with a look-alike of each typed below are still those lines; of seven the retimed ones are said', () => {
+it('D4470 Q1 eleven lines each given a word in their places, with a look-alike of each typed below, are still those lines; of twelve the retimed ones are said', () => {
   const seq = (k: number, f: (i: number) => string) => Array.from({ length: k }, (_, i) => f(i))
   // k lines have words added, and a look-alike of each is typed at the foot
   const said = (k: number) => {
@@ -1811,8 +1851,39 @@ it('D4470 Q1 six lines reworded in their places with a look-alike of each typed 
     return [there.length, there.some(u => u.aspect === 'order')]
   }
   expect(said(6)).toEqual([12, false])
-  expect(said(7)).toEqual([15, true])
+  // CHANGED 24 Dec 26 (the mend). It used to expect [15, true]: at most six wordings were asked about, so of seven the retimed
+  // lines and a new order were said. It now expects 14 and no new order. Allowed by D4470 (his Q1): the fewer changes. That
+  // limit was the agents' own. What is limited now is the work, so eleven such lines are asked about, and twelve are not.
+  expect(said(7)).toEqual([14, false])
+  expect(said(11)).toEqual([22, false])
+  expect(said(12)).toEqual([25, true])
   // a wording counts only where lines of it are left on both days: every line reworded and one look-alike typed is one wording
   const was = [...seq(8, i => `K${i} 0600`), 'ST'], is = [...seq(8, i => `K${i} 0600 WX`), 'ST', 'K0 2200']
   expect(unitsOf(crewed('traffic', was), crewed('traffic', is), 2).map(u => u.aspect)).toEqual(Array(9).fill('line'))
+})
+
+/* Two lines joined by the formation they name leave as many of it on each day when they are taken as one line reworded, so
+   there is nothing to remember of it, and a long list of them is not too much to ask about. */
+it('D4470 Q1 twelve in-times each given a word, and one of them typed again at the foot, are thirteen changes and no new order', () => {
+  const names = [...'ABCDEFGHIJKL'].map(x => x + 'Q'), rows = names.map(cs => row('of ' + cs, cs))
+  const at = (i: number) => String(5 + Math.floor(i / 6)).padStart(2, '0') + (i % 6) + '0'
+  const was = names.map((cs, i) => `${cs} IN TIME ${at(i)}`), is = [...was.map(x => x + ' WX'), 'AQ IN TIME 2300']
+  const changed: Changed[] = [...was.map((x): Changed => [x, x + ' WX']), [null, 'AQ IN TIME 2300']]
+  expect(lines(crewed('intimes', was, rows), crewed('intimes', is, rows))).toEqual(waveText('it', was, is, false, changed))
+  expect(lines(crewed('intimes', is, rows), crewed('intimes', was, rows)), 'backwards').toEqual(waveText('it', is, was, false, turned(changed)))
+})
+
+/* Twelve wordings of five lines each, every line given a word, and one of each wording typed again. The old limit counted
+   wordings and not the work, and this took about a second a count; it now takes some 30 milliseconds. */
+it('D4470 a long list with every line given a word is counted in under a second, both ways: 61 and 73 lines', () => {
+  const clock = (t: number) => String(Math.floor(t / 60)).padStart(2, '0') + String(t % 60).padStart(2, '0')
+  const old = Array.from({ length: 60 }, (_, i) => ({ name: 'SQ' + 'ABCDEFGHIJKL'[Math.floor(i / 5)], time: 300 + 2 * i }))
+  const was = [...old.map(x => `${x.name} ${clock(x.time)}`), 'BUS 2359']
+  const is = [...old.map(x => `${x.name} ${clock(x.time)} WX`), 'BUS 2359', ...old.filter((_, i) => i % 5 === 0).map(x => `${x.name} ${clock(x.time + 700)}`)]
+  const [a, b] = [crewed('traffic', was), crewed('traffic', is)]
+  for (const [x, y] of [[a, b], [b, a]]) {
+    const from = performance.now(), said = unitsOf(x, y, 2)
+    expect(performance.now() - from).toBeLessThan(1000)
+    expect(said).toHaveLength(73)
+  }
 })

@@ -7,14 +7,14 @@
        both days hold; then one line left on each day naming the same formations.
      - In a list that keeps its order: each of those that reads differently, and what is left between the same two matched
        lines, one for one. In a new order: one for it, and the rest paired across the list.
-     - Q1: any set of lines reworded in place (the same times, at least one, and a word kept) goes first, IF it makes fewer
-       changes. The formations are asked once, before it.
+     - Q1: any set of lines with words added or taken off in place (the same times, at least one, and every word of the one
+       line in the other) goes first, IF it makes fewer changes. The formations are asked once, before it.
      - Q2: only look-alike lines passed each other, and the number is the same without a new order: there is none.
-     - Q3: in a new order the times say which became which. */
+     - Q3: in a new order the times say which became which, then first with first among the lines that did not stand. */
 export type L = { text: string, words: string | null, times: number[] }
 type P = [was: number, is: number]
 type Name = (l: L) => string | null
-type Story = { key: string, alike: number }
+export type Story = { key: string, alike: number }
 /* `stories`: every way of saying it, in a list that keeps its order. `known`: every set of retimed look-alikes, in a new one. */
 type Got = { n: number, order: boolean, why: 'tests' | 'q1' | 'q2' | 'order', stories: Story[], known: string[] }
 
@@ -41,7 +41,9 @@ const perms = <T,>(xs: T[]): T[][] => xs.length < 2 ? [xs]
 const times = <T,>(xs: T[], x: T) => xs.filter(y => y === x).length
 const crosses = (p: P, q: P) => (p[0] - q[0]) * (p[1] - q[1]) < 0
 const straight = (m: P[]) => m.every((p, k) => m.slice(k + 1).every(q => !crosses(p, q)))
-const lettered = (s: string) => s.split(/[^A-Za-z0-9]+/).filter(w => /[A-Za-z]/.test(w)).map(w => w.toUpperCase())
+const worded = (s: string) => new Set(s.split(/[^A-Za-z0-9]+/).filter(w => w).map(w => w.toUpperCase()))
+/* words only added, or only taken off: every word of the shorter line is in the longer */
+const inside = (x: Set<string>, y: Set<string>) => x.size <= y.size ? [...x].every(w => y.has(w)) : [...y].every(w => x.has(w))
 
 /* every full answer of the two tests on the lines given: stood, by wording, by formation */
 type M = { stood: P[], words: P[], formed: P[] }
@@ -161,7 +163,7 @@ export function countList(a: L[], b: L[], names?: [Name, Name]): Got {
   const may = ia.flatMap(i => ib.filter(j => {
     const x = a[i], y = b[j]
     return x.words !== null && y.words !== null && x.words !== y.words && x.times.length > 0 && x.times.join() === y.times.join() &&
-      lettered(x.words).some(w => lettered(y.words!).includes(w))
+      inside(worded(x.words), worded(y.words))
   }).map((j): P => [i, j]))
   const sets = (from: number, got: P[]): P[][] => [got, ...may.slice(from).flatMap((p, k) =>
     got.every(q => p[0] !== q[0] && p[1] !== q[1] && !crosses(p, q)) ? sets(from + k + 1, [...got, p]) : [])]
@@ -210,24 +212,33 @@ export function countList(a: L[], b: L[], names?: [Name, Name]): Got {
   const seen = new Map(best.flatMap(m => stories(a, b, m)).map(s => [s.key, s.alike]))
   return { n, order: false, why, stories: [...seen].map(([key, alike]) => ({ key, alike })), known: [] }
 }
-/* Q3: of every answer of the two tests, the ones that keep the most times, then move the fewest minutes, then go first with first */
+/* Q3: of every answer of the two tests, the ones that keep the most times, then move the fewest minutes, then have the copies
+   that stood nearest their places among the look-alikes; and of those, for each choice of copies, the ones that go first
+   with first among the lines that did not stand */
 function nearest(a: L[], b: L[], base: M[]): string[] {
-  let score: number[] | null = null, known = new Set<string>()
-  const rank = (ls: L[], k: number) => ls.slice(0, k).filter(l => l.words === ls[k].words).length
+  let score: number[] | null = null, best = new Map<string, { place: number, known: Set<string> }>()
+  const none = new Set<number>()
+  const rank = (ls: L[], k: number, out: Set<number>) => ls.slice(0, k).filter((l, at) => l.words === ls[k].words && !out.has(at)).length
   for (const m of base) {
-    let same = 0, far = 0, place = 0
+    let same = 0, far = 0, stood = 0, place = 0
     for (const [i, j] of m.words) {
       const [kept, by] = judged(a[i].times, b[j].times)
       same += kept
       far += by
     }
-    for (const [i, j] of [...m.stood, ...m.words]) if (a[i].words !== null) place += (rank(a, i) - rank(b, j)) ** 2
-    const mine = [-same, far, place]
+    for (const [i, j] of m.stood) if (a[i].words !== null) stood += (rank(a, i, none) - rank(b, j, none)) ** 2
+    const outA = new Set(m.stood.map(p => p[0])), outB = new Set(m.stood.map(p => p[1]))
+    for (const [i, j] of m.words) place += (rank(a, i, outA) - rank(b, j, outB)) ** 2
+    const mine = [-same, far, stood]
     if (!score || less(mine, score)) {
       score = mine
-      known = new Set()
+      best = new Map()
     }
-    if (!less(score, mine)) known.add(m.words.map(([i, j]) => JSON.stringify([a[i].text, b[j].text])).sort().join(' '))
+    if (less(score, mine)) continue
+    const copies = JSON.stringify([...m.stood].sort((p, q) => p[0] - q[0]))
+    let had = best.get(copies)
+    if (!had || place < had.place) best.set(copies, had = { place, known: new Set() })
+    if (place === had.place) had.known.add(m.words.map(([i, j]) => JSON.stringify([a[i].text, b[j].text])).sort().join(' '))
   }
-  return [...known]
+  return [...new Set([...best.values()].flatMap(x => [...x.known]))]
 }

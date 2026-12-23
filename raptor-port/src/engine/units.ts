@@ -129,9 +129,9 @@ function waveLines(e: DeltaEntry, was: Wave, is: Wave, item: string, jump: strin
   const read = new Map([...from, ...to].map(line => [line, lineWords(line)]))
   const worded = (line: string) => line.trim() ? read.get(line)!.words : null
   const like = remembered()
-  const same = sameLines(from, to, [worded, worded],
+  const { places, whole } = sameLines(from, to, [worded, worded],
     addr.startsWith('it:') ? [formationsNamed(was, is, from), formationsNamed(is, was, to)] : undefined, like, line => read.get(line)!.times)
-  const { reordered, lines } = pairLines(a, b, same, like)
+  const { reordered, lines } = pairLines(a, b, places, like, whole)
   const result: Unit[] = lines.map(([i, j]) => ({ item, aspect: 'line', jump, keys,
     boxes: [{ addr, from: i === undefined ? null : a[i].word, to: j === undefined ? null : b[j].word }] }))
   if (reordered) result.push({ item: keys[0], aspect: 'order', boxes: [orderBox(addr, words(a), words(b))], jump, keys })
