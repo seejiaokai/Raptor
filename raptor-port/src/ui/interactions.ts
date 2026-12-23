@@ -589,6 +589,7 @@ function openStoresMenu(anchor: HTMLElement, key: string) {
       const stWas = storesText(a.opts)
       a.opts[key2] = !a.opts[key2]
       markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(a.opts))
+      reconcileIssuedMarks()   // a chip put back as it went out keeps no waiting mark (D98; no epilogue follows to do it)
     })
     paint()
     keepOn(`[data-cfg="${key2}"]`)
@@ -2276,6 +2277,7 @@ export function routeClick(e: MouseEvent) {
       a.opts = a.opts || {}
       const stWas = storesText(a.opts)                  // before the toggle — see the popup's own branch
       a.opts[k!] = !a.opts[k!]; markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(a.opts))
+      reconcileIssuedMarks()   // as the popup's own branch
     })
     notify()
   }

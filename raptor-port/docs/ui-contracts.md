@@ -1601,7 +1601,12 @@ panel.
 it cannot tell), and `reconcileIssuedMarks` (`engine/drafts.ts`, called from
 `afterSchedMutate` after the write) drops any pending FIELD key whose live value
 again equals the issued snapshot's, restoring the AL tint that field carried
-when issued. So editing 08:30→08:35 dots the cell and 08:35→08:30 clears it. It
+when issued. A writer that saves by a command of its own, with no
+`afterSchedMutate` in it, runs the sweep itself, AFTER its own mark is on (23 Dec
+26, `[INTIME-PUTBACK-MARK]`): `textedit.ts commitText` and the two store-chip
+presses in `interactions.ts`; `ui/putback-marks.test.tsx` presses every control
+there and back. A box that held nothing, typed in and cleared, is stored
+differently from what went out and still waits (`[PUTBACK-EMPTY-VALUES]`). So editing 08:30→08:35 dots the cell and 08:35→08:30 clears it. It
 only ever REMOVES a stale mark (never adds one, so it cannot hide a real
 change); `del:`/`inp:` marks are left alone by name. Three refinements (16 Aug
 26, the owner's "swap the pucks and swap it back… it shouldn't register"):

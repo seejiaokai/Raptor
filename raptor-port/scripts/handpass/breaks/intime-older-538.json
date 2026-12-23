@@ -1,0 +1,132 @@
+[
+ {
+  "n": 1,
+  "name": "D2064: a standby wave's lines start nobody's day",
+  "file": "src/engine/reporting.ts",
+  "find": "  if(w.standalone)parsed=[];",
+  "put": "",
+  "tests": [
+   "src/engine/standby-old-lines.test.ts"
+  ]
+ },
+ {
+  "n": 2,
+  "name": "D2064: AVALON and BB too, not SC alone",
+  "file": "src/engine/reporting.ts",
+  "find": "  if(w.standalone)parsed=[];",
+  "put": "  if(w.kind==='sc')parsed=[];",
+  "tests": [
+   "src/engine/standby-old-lines.test.ts"
+  ]
+ },
+ {
+  "n": 3,
+  "name": "D2064: the lines handed in are dropped too, not only the reader's own",
+  "file": "src/engine/reporting.ts",
+  "find": "  if(w.standalone)parsed=[];",
+  "put": "  if(w.standalone&&arguments.length<4)parsed=[];",
+  "tests": [
+   "src/engine/standby-old-lines.test.ts"
+  ]
+ },
+ {
+  "n": 4,
+  "name": "the bands: no formation left, a standby wave's old line opens none",
+  "file": "src/engine/events.ts",
+  "find": "if(best==null&&!w.standalone&&!(w",
+  "put": "if(best==null&&!(w",
+  "tests": [
+   "src/engine/standby-old-lines.test.ts"
+  ]
+ },
+ {
+  "n": 5,
+  "name": "the bands: an R typed on a standby row moves none",
+  "file": "src/engine/reporting.ts",
+  "find": "const box=w.standalone?null:parseHM(f.rl);",
+  "put": "const box=parseHM(f.rl);",
+  "tests": [
+   "src/engine/standby-old-lines.test.ts"
+  ]
+ },
+ {
+  "n": 6,
+  "name": "the lines stay lines: Sort all still has a time for each",
+  "file": "src/engine/reporting.ts",
+  "find": "  return (w.intimes||[]).map((value:any,index:number)=>{",
+  "put": "  return (w.standalone?[]:(w.intimes||[])).map((value:any,index:number)=>{",
+  "tests": [
+   "src/engine/standby-old-lines.test.ts"
+  ]
+ },
+ {
+  "n": 7,
+  "name": "D98: the mark goes on first, then the stale ones come off",
+  "file": "src/ui/textedit.ts",
+  "find": "() => { mark(); reconcileIssuedMarks() }, { key })",
+  "put": "() => { reconcileIssuedMarks(); mark() }, { key })",
+  "tests": [
+   "src/ui/putback-marks.test.tsx"
+  ]
+ },
+ {
+  "n": 8,
+  "name": "D98: a box that marks itself takes stale marks off at all",
+  "file": "src/ui/textedit.ts",
+  "find": "() => { mark(); reconcileIssuedMarks() }, { key })",
+  "put": "() => { mark() }, { key })",
+  "tests": [
+   "src/ui/putback-marks.test.tsx"
+  ]
+ },
+ {
+  "n": 9,
+  "name": "D98: what is saved holds no mark either",
+  "file": "src/ui/textedit.ts",
+  "find": "() => { mark(); reconcileIssuedMarks() }, { key })",
+  "put": "() => { reconcileIssuedMarks(); mark() }, { key })",
+  "tests": [
+   "src/ui/putback-reload.test.ts"
+  ]
+ },
+ {
+  "n": 10,
+  "name": "D98: a store chip put back from the list",
+  "file": "src/ui/interactions.ts",
+  "find": "      reconcileIssuedMarks()   // a chip put back as it went out keeps no waiting mark (D98; no epilogue follows to do it)",
+  "put": "",
+  "tests": [
+   "src/ui/putback-marks.test.tsx"
+  ]
+ },
+ {
+  "n": 11,
+  "name": "D98: a store chip put back by its own press",
+  "file": "src/ui/interactions.ts",
+  "find": "      reconcileIssuedMarks()   // as the popup's own branch",
+  "put": "",
+  "tests": [
+   "src/ui/putback-marks.test.tsx"
+  ]
+ },
+ {
+  "n": 12,
+  "name": "the older amendment's colour comes back",
+  "file": "src/engine/drafts.ts",
+  "find": "        if (snap.c && snap.c[k] != null) SCHED.changes[k] = snap.c[k]",
+  "put": "",
+  "tests": [
+   "src/ui/putback-marks.test.tsx"
+  ]
+ },
+ {
+  "n": 13,
+  "name": "D98: every other control, pressed there and back",
+  "file": "src/state/view.ts",
+  "find": "  reconcileIssuedMarks();",
+  "put": "",
+  "tests": [
+   "src/ui/putback-marks.test.tsx"
+  ]
+ }
+]
