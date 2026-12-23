@@ -225,6 +225,10 @@ one stands.**
   that is not there, and let through. **Now** the folder the shell would still stand in goes along with the unseen one (`stood` in `steps`): a push
   asks neither, a script or a walk file is looked for in both, an install is not ('sixth 4'). Three small ones with it: a script with a
   space in its name, a setting in front called a file, a script joined to a `>`.
+- **Those read by three seats** (60a69a629c; `568/final-1.md` to `final-3.md`): the fault is fixed, the push side unmoved over 3,388 lines. Three rare ones,
+  fixed: the answer to a loop looked only in the unseen folder, so one that leaves its checks running was sent to a script file as it was (one
+  helper, `needOf`, asks for every rule now); a redirect typed first hid a script; a setting in front of a program inside a quoted command
+  (`PATH=x node …`, run by a reader: exit 0, the check never ran) is refused in true words ('cause A 4').
 - **Left:** [PC-DOOR-GUARD-GAPS].
 
 ## After the read of that build (chat 568): a folder in a name is followed, and the exit code is the truth (D4340)
