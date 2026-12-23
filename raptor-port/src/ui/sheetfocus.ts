@@ -318,7 +318,12 @@ const pressedIn = (e: KeyboardEvent): HTMLElement | null => [e.target, document.
    further, so no box and no page listener hears it. What listens on the window itself still does, marked as answered: what counts
    presses there must know a key went down (gridguard.ts, a double tap's two halves; AskCard.tsx, the press that raised a card) */
 const take = (e: KeyboardEvent): void => { e.stopPropagation(); e.preventDefault() }
+/** how many keys have gone down. Counted before the list answers: in a browser what a key closes is redrawn before the next listener hears that key,
+    so whoever asks as it goes (the Leave War's double-tap guard, leavewar/ui/gridguard.ts) must find it counted already */
+export const keysDown = (): number => keyed
+let keyed = 0
 function escTop(e: KeyboardEvent): void {
+  keyed++
   offered = null; pressedOn = new Set()                       // (a key's answer has no second half: below)
   if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || e.isComposing) return
   /* a menu taken off the page by any other way (a click outside, a pick, another menu) leaves the list here; one whose box is only
