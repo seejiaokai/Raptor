@@ -8,7 +8,7 @@ import { elogFlush, type ELogRow } from '../engine/editlog'
 import { HOOKS } from '../engine/hooks'
 import { INPUTS, holds } from '../engine/inputs'
 import { placeApproved } from '../leavewar/state/store'
-import { setLeaveRemarks } from '../ui/inputedit'
+import { commitInput, draftOf, setLeaveRemarks } from '../ui/inputedit'
 import { globalUndo } from '../undo'
 import { writeInputs } from '../state/store'
 import { takeFinds } from './history-rule'
@@ -65,6 +65,47 @@ it('a morning’s leave re-worded, its half not said', () => {
   expect(rules(), 'the filing itself').toEqual([])
   spoil(r => [{ ...r, lbl: r.lbl.replace(' (AM)', '') }]); reword()
   expect(rules()).toEqual([11])
+})
+/* (Hunter stays 142's; Ranger is 149's from the 16th) */
+describe('a meeting of Hunter and Ranger, and one of ALL AVAIL and Ranger', () => {
+  const HUNTER = 'prowler'
+  const meeting = (men: string[], more: object = {}) => {
+    signInAs('saber')
+    expect(moveMan(P, 'u149')).toMatchObject({ ok: true })
+    expect(writeInputs(() => { INPUTS.push({ iid: 'm', type: 'Meeting', people: men.map(p => ({ p })), date: 'Jul 17', yr: 2026, allday: true, remarks: 'Trip', ...more } as any) })).toBe(true)
+    expect(rules(), 'the filing itself').toEqual([])
+    return INPUTS.find(x => x.iid === 'm') as any
+  }
+  const save = (r: any, change: object, men: string[]) => expect(commitInput(r, { ...draftOf(r), ...change }, men)).toBe(true)
+  it.each<[string, (r: ELogRow) => ELogRow[], number[]]>([
+    ['told as it is', r => [r], []],
+    ['not marked as about the whole', r => [{ ...r, all: undefined }], [4]],
+    ['told in a squadron with nobody in it', r => [r, { ...r, u: 'u150' }], [4]],
+    ['149 not told', r => (r.u === 'u149' ? [] : [r]), [2, 9]],
+    ['149’s copy filed under 142’s man', r => [r.u === 'u149' ? { ...r, sub: HUNTER } : r], [4]],
+  ])('re-worded: %s', (_what, turn, want) => {
+    const r = meeting([HUNTER, P]); spoil(turn)
+    save(r, { remarks: 'Private' }, [HUNTER, P])
+    expect(rules()).toEqual(want)
+  })
+  it('Ranger taken out as its hours change: 149 told of the hours too', () => {
+    const r = meeting([HUNTER, P])
+    spoil(x => (/ · times$/.test(x.lbl) ? [x, { ...x, u: 'u149' }] : [x]))
+    save(r, { allday: false, half: 'am' }, [HUNTER])
+    expect(rules()).toEqual([4])
+  })
+  it('one man’s input said to be about the whole', () => {
+    const r = meeting([HUNTER]); spoil(x => [{ ...x, all: 1 }])
+    save(r, { remarks: 'Private' }, [HUNTER])
+    expect(rules()).toEqual([4])
+  })
+  it('an older line about the whole that dies when Ranger leaves', () => {
+    const r = meeting([P, HUNTER], { date: 'Jul 15' })
+    save(r, { remarks: 'Private' }, [P, HUNTER]); expect(rules()).toEqual([])
+    JUMP.broken = true
+    save(r, {}, [HUNTER])
+    expect(rules()).toEqual([6])
+  })
 })
 describe('records', () => {
   it('a part of a leave that goes on under a new id with nobody saying so', () => {

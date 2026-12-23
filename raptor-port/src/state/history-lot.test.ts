@@ -2,7 +2,7 @@
 /* PRESSES NOBODY CHOSE, IN WORLDS NOBODY CHOSE (D263, D2243, D3461; round 15, 23 Dec 26). Four mends of the change history
    passed every press somebody had thought of. Here the lot draws them, from the shapes that once escaped as well: two leaves
    of one day with set hours either side of noon; a bid re-typed and re-halved; one man's part of a shared input; an input
-   handed over; a press on days that lie in two squadrons. Nothing is said here of what the history should read: after every
+   handed over, and handed over as its hours change; ALL AVAIL alone or beside men; a press on days that lie in two squadrons. Nothing is said here of what the history should read: after every
    press, Undo and Redo the standing rule (testing/history-rule.ts) works that out from the saved records and holds it: true,
    whole, once, in the right squadron, under the right man, with a tap that goes where the line says. This file only sees to
    it that every shape was really pressed. */
@@ -18,7 +18,7 @@ import { globalRedo, globalUndo } from '../undo'
 import { enterSquadron, writeInputs } from './store'
 
 useMsqWorld()
-const RANGER = 'bane', HUNTER = 'prowler'
+const RANGER = 'bane', HUNTER = 'prowler', ALL = 'allavail'
 const D = (n: number) => `2026-07-${n}`
 /* a half as the grid writes it: a new part of a day does not compile until it is given here, nor a new state of a bid */
 const HALF: Record<Portion, (code: string) => string> = { full: c => c, am: c => `*${c}`, pm: c => `${c}*` }
@@ -26,8 +26,8 @@ const STATES: Record<RequestState, true> = { pending: true, refused: true }
 /* every kind of input the app files but sickness and SANS availability, which are typed in windows of their own */
 const KINDS = Object.keys(INPUT_META).filter(k => (INPUT_META as any)[k].grp !== 'medical' && !/^SANS/.test(k))
 
-type Shape = 'noon' | 'bid' | 'retype' | 'file' | 'share' | 'own part' | 'hand over' | 'dates' | 'hours' | 'words' | 'kind' | 'men' | 'delete' | 'place' | 'decide' | 'approve' | 'move' | 'clear'
-const SHAPES: readonly Shape[] = ['noon', 'bid', 'retype', 'file', 'share', 'own part', 'hand over', 'dates', 'hours', 'words', 'kind', 'men', 'delete', 'place', 'decide', 'approve', 'move', 'clear']
+type Shape = 'crowd' | 'hand over, more' | 'men, more' | 'noon' | 'bid' | 'retype' | 'file' | 'share' | 'own part' | 'hand over' | 'dates' | 'hours' | 'words' | 'kind' | 'men' | 'delete' | 'place' | 'decide' | 'approve' | 'move' | 'clear'
+const SHAPES: readonly Shape[] = ['crowd', 'hand over, more', 'men, more', 'noon', 'bid', 'retype', 'file', 'share', 'own part', 'hand over', 'dates', 'hours', 'words', 'kind', 'men', 'delete', 'place', 'decide', 'approve', 'move', 'clear']
 const DONE = new Map<Shape, number>()
 
 it.each([1, 2, 3, 4, 5, 6])('eighty presses drawn by lot, world %i', seed => {
@@ -41,8 +41,9 @@ it.each([1, 2, 3, 4, 5, 6])('eighty presses drawn by lot, world %i', seed => {
   const FIRST = moves ? 13 : 20, day = () => FIRST + n(7)
   const words = () => pick(['', 'Trip', 'Private', 'Dentist']), files = () => pick([[], [], ['a'], ['b'], ['a', 'b']])
   const cells = () => { const a = day(); return Array.from({ length: 1 + n(3) }, (_, i) => ({ personId: RANGER, date: D(a + i) })) }
-  const mine = () => INPUTS.filter(x => (holds(x, RANGER) || holds(x, HUNTER)) && x.yr === 2026 && /^Jul/.test(String(x.date)) && KINDS.includes(String(x.type))) as any[]
+  const mine = () => INPUTS.filter(x => (holds(x, RANGER) || holds(x, HUNTER) || holds(x, ALL)) && x.yr === 2026 && /^Jul/.test(String(x.date)) && KINDS.includes(String(x.type))) as any[]
   const save = (r: any, change: object, men?: string[]) => !!r && commitInput(r, { ...draftOf(r), ...change }, men ?? idsOf(r).map(String))
+  const more = () => ({ remarks: words(), allday: false, half: '', sTime: pick(['09:00', '10:00']), eTime: '14:00' })
   let made = 0
   const file = (men: string[], more: object) => writeInputs(() => { INPUTS.push({ iid: `lot${seed}.${++made}`, people: men.map(p => ({ p })), date: `Jul ${day()}`, yr: 2026, allday: true, type: pick(KINDS), remarks: words(), ...more } as any) })
   const press: Record<Shape, () => unknown> = {
@@ -53,6 +54,9 @@ it.each([1, 2, 3, 4, 5, 6])('eighty presses drawn by lot, world %i', seed => {
     share: () => file(pick([[RANGER, HUNTER], [HUNTER, RANGER]]), { endDate: undefined }),
     'own part': () => { const r = pick(mine().filter(x => idsOf(x).length > 1)); return !!r && setInpField(r, 'rmks', words(), RANGER) },
     'hand over': () => { const r = pick(mine().filter(x => idsOf(x).length === 1)); return save(r, {}, [holds(r, RANGER) ? HUNTER : RANGER]) },
+    'hand over, more': () => { const r = pick(mine().filter(x => idsOf(x).length === 1)); return save(r, more(), [holds(r, RANGER) ? HUNTER : RANGER]) },
+    'men, more': () => save(pick(mine()), more(), pick([[RANGER], [HUNTER], [RANGER, HUNTER], [HUNTER, RANGER, ALL], [ALL, RANGER]])),
+    crowd: () => file(pick([[ALL], [ALL, RANGER], [RANGER, ALL], [HUNTER, ALL, RANGER], [ALL, HUNTER, RANGER]]), { type: pick(['Meeting', 'Training', 'Duty']) }),
     dates: () => { const a = day(); return save(pick(mine()), { start: D(a), end: D(a + n(3)) }) },
     hours: () => save(pick(mine()), pick([{ allday: true }, { allday: false, half: 'am' }, { allday: false, half: 'pm' }, { allday: false, half: '', sTime: '10:00', eTime: '14:00' }])),
     words: () => save(pick(mine()), { remarks: words() }),
