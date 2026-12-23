@@ -407,3 +407,18 @@ VL T/O 1240 RU 1340 ; - -
 VL 1240 T/O RU 1000 ; - 1000
 VL 2-SHIP 0900, RU 4-SHIP 1000 ; 0900 1000
 ```
+
+**After the second round (23 Dec 26, chat 560), the last added before the blind read:**
+25. A time straight after a formation's name, before BRIEF, is that formation's, not the brief's, where another time follows the word: D4458's own `BRIEF RU 1020`. Point 23 stays for STEP and T/O.
+26. Where a time stands before the word and a comma straight after the word, the time before is the word's and the next one is not (`1020H: MASS BRIEF, 0900 VL, 1000 RU`).
+
+Agent's readings too: 25 and 26; that a comma, a semicolon or a `+` straight after IN TIME parts it from a brief's time (`VL IN TIME, 0900 BRIEF` gets the note); that a list (22) stops at a time the next word leaves to a formation. **Silent still, to tell him:** `VL 0900 BRIEF 1020 RU 1000` (both 09:00), `VL BRIEF 1020, 1000 RU` (nobody), `1240 T/O VL, 1000 RU` (both 10:00).
+
+```
+# points 25 and 26, same key
+VL 0900 BRIEF RU 1020 ; 0900 0900
+1020H: MASS BRIEF, 0900 VL, 1000 RU ; 0900 1000
+1020H: MASS BRIEF, 0900 VL ; 0900 -
+VL 0900 BRIEF 1020 RU 1000 ; 0900 0900
+VL BRIEF 1020, 1000 RU ; - -
+```
