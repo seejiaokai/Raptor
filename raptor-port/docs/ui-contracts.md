@@ -163,7 +163,7 @@ bid windows' Auto-approve switch shares the "Several people" look and takes the 
   armed button's title reads "Withdraw AL1 on Saturday. The Original comes back and credits less OIL, and some of AL1’s OIL is
   already spent on the Leave War. Tap to confirm." — the Original keeps N4 and N2 (D837), its armed title "…Its OIL credits are already
   spent on the Leave War, and republishing restores them…" ("bid against" gone, as N4's). Pinned:
-  `leavewar/unpublish-al-oil.test.tsx`. These amendment words are his of record since D1094 (20 Oct 26). **Two notes of a
+  `leavewar/unpublish-al-oil.test.tsx`. *[To change: D4416, [ASK-TWICE-AMBER].]* These amendment words are his of record since D1094 (20 Oct 26). **Two notes of a
   publish that name the SAME day say it once** (`toast.ts` `ToastPart`): "Monday 13 Jul published and approved. The Common
   Programme has no usable times, so nobody on it earns OIL." — every other pair is joined by the dot as before. Pinned by `ui/toastbatch.test.ts`; walked `scripts/handpass/sf/sf-d1-toast.mjs`.
 - **The phone day-head is two fixed rows on every day** (owner, 25 Aug 26 —
@@ -1660,7 +1660,7 @@ Because loading replaces the working-copy edits, **with unpublished edits on the
 day it takes a confirming second tap**: the first arms `RESTARM` (state/view.ts),
 the button becomes amber "Discard N edits — confirm" beside a "Keep editing"
 cancel (`data-restcancel`), and any navigation clears the arm (the clear lives in
-`setDayPreview`). This is the one deliberate confirm in the app. Loading the
+`setDayPreview`). *[To change: D4416, [ASK-TWICE-AMBER].]* This is the one deliberate confirm in the app. Loading the
 version the day is already issued at with nothing pending is a no-op toast, no
 history step. Under an ORIG/AL
 preview the day-head chip still names the LIVE current version while the
@@ -5181,7 +5181,7 @@ same footing as the stores list (`engine/cxreasons.ts`, `CXR_CFG` persisted unde
 `cxreasons`). An admin taps the `✎ Edit` chip beside the presets to flip the
 dialog into an inline editor: rename a reason in place (blur/Enter commits;
 duplicate or empty is refused with a toast and the field snaps back), `▲▼` to
-reorder, `✕` to remove, an add box, and a two-tap "Reset to standard".
+reorder, `✕` to remove, an add box, and a two-tap "Reset to standard". *[To change: D4416, [ASK-TWICE-AMBER].]*
 
 Three things stay decided:
 - **A reason is free text, not a key.** `cxCommit` copies the chosen (or typed)
@@ -5903,7 +5903,7 @@ heading gains a grip, a `.qlbl` label element and a `✕`.
   refused with a toast.
 - **Remove** — `✕`. The six flags the engine reads (`sched`, `scDay`,
   `scNight`, `daar`, `naar`, `sxo` — see `WIRED`) **arm first**: the first
-  press names what reads the column, the second removes it. Removing a column
+  press names what reads the column, the second removes it. *[To change: D4416, [ASK-TWICE-AMBER].]* Removing a column
   never touches `p.quals`, so the rule still sees whoever held it and adding
   the column back brings the ticks with it. If the removed column was the one
   being sorted by, the sort falls back to callsign.
@@ -6858,7 +6858,7 @@ The three category panels:
   a two-tap button each: the first tap dry-counts and arms it red with
   "Tap again to clear N records/entries" (a zero count toasts instead of
   arming — no no-op confirms; changing the mode or any date disarms), the
-  second tap acts. Both funnels live in `ui/inputedit.tsx`, share one
+  second tap acts. *[To change: D4416, [ASK-TWICE-AMBER].]* Both funnels live in `ui/inputedit.tsx`, share one
   `clearWindow` period resolver, and gate on `canEditSched` at the write
   path.
   - **Clear old data** (`#admWipe` → `clearHistoryData`; the original
@@ -7420,7 +7420,7 @@ the accounts — and carries every action on him** (D309, D310). Blocks, top to 
     sign-in is suspended" only when he has one (Fable 4.7) and names a posting it replaced ("…his posting out on 14 Oct
     (Delete) is replaced");
   - **Delete** `#accEdDel` — two taps, "Tap again to delete <cs>", the line "Goes: his account, his Quals row, every day
-    still to come. Days he flew keep his puck. Can't be undone." (D287, D298 — "Delete" on every row, D310); Cancel.
+    still to come. Days he flew keep his puck. Can't be undone." (D287, D298 — "Delete" on every row, D310); Cancel. *[To change: D4416, [ASK-TWICE-AMBER].]*
 - **▸ Archived · N** (`#accArchToggle`, folded; hidden when N is 0; opens while a search holds a match, and his tap still
   folds it — Fable R7) — archived, not
   deleted, not a placeholder (`#accArchList`, `[data-archived]`); red Roster dot, red or grey Sign-in dot; one line under
@@ -8459,7 +8459,7 @@ The Inputs / SANS redesign, plan §3.3. `leavewar/ui/FlyRows.tsx`.
     red outline and a pale red cross, brighter under a mouse, never a solid red block; until that afternoon it wore
     the dashed grey edge every Leave War "Delete" wears (D332, which stands on the bid sheets). It deletes the counter
     outright and asks nothing — **left so on his word, D677 ("Yeah leave them"): the cross asks nothing, and "Delete
-    counter" in the counter's own window still asks "Really delete?"; do not make the two alike** — because the app's
+    counter" in the counter's own window still asks "Really delete?"; do not make the two alike** *[To change: D4416, [ASK-TWICE-AMBER].]* — because the app's
     Undo brings it back whole — what it counts, its amber and red, its place (the
     war's command stream carries the counters; `ui/nocounters.test.tsx`, and in a real browser `e2e/leavewar.spec.ts`
     "the open-bidding outline moves with the rows when a counter is deleted in Rearrange"). A member, and an admin
@@ -8919,7 +8919,7 @@ Pinned by `leavewar/ui/isodates.test.tsx` — one roll-call over every sheet, re
 **The counter's own window — its three buttons (owner, D673, 8 Oct 26: "delete counter button be red, save counter be
 another colour like green or blue, similar to the rest of the app").** "Save counter" ("Add counter"; "Save" on an
 Available row's window) is the app's FILLED save button — the accent, as the Event sheet's Save; "Cancel" is the plain
-grey outline; "Delete counter" is red — outlined, and solid red on "Really delete?". This narrows D332 (Leave War
+grey outline; "Delete counter" is red — outlined, and solid red on "Really delete?". *[To change: D4416, [ASK-TWICE-AMBER].]* This narrows D332 (Leave War
 "Delete" in a dashed grey edge, not red) for this window — and, since D676 the same afternoon, for the delete cross on
 a counter's row in Rearrange, which is red too (§The four rows at the foot of the Manning block, "The block's own
 rows"); the bid sheets' Delete stays dashed grey. Gates: `e2e/leavewar.spec.ts` "deleting a counter takes its row off
@@ -9652,8 +9652,8 @@ drawings (`scripts/drawcheck/specs/lw-m5b.mjs`, D1495).
 - **Management** (D1502): a built-in Quals column beside SXO (`engine/qualcols.ts`), no ✕ in Edit quals, put back by the
   writer and at load; on the war a qualification group known by its key `mgmt`, first once added (`addGroup`), the
   palette's blue until picked. A man in Management still counts in his seat.
-- **Squadron events first, the ✕ asks once (D1516, 29 Oct 26 — "As recommended") — built 29 Oct 26 (`leavewar/ui/EventsSheet.tsx`; the drawing check `scripts/drawcheck/specs/lw-m5b-events.mjs`):** Squadron events the left list on a desktop and the top one on a phone, then Holidays; the drawing of record the mock-up script's F- frames.
-- **The design review's six fixes (D1515, 29 Oct 26 — "Fix all six") — built 29 Oct 26:** the ✕ arms in place, red, its size and place kept (the pencil never moves); a foot note with Undo after a delete; finger-sized tap areas, the drawn boxes unchanged, a lighter edge; "Delete — sure?" and a red cross; the date column as wide as the widest date the app can write plus a fixed gap; a new event in its own list, in view, ringed; an empty list keeps its heading and one line.
+- **Squadron events first, the ✕ asks once (D1516, 29 Oct 26 — "As recommended") — built 29 Oct 26 (`leavewar/ui/EventsSheet.tsx`; the drawing check `scripts/drawcheck/specs/lw-m5b-events.mjs`):** Squadron events the left list on a desktop and the top one on a phone, then Holidays; the drawing of record the mock-up script's F- frames. *[To change: D4416, [ASK-TWICE-AMBER].]*
+- **The design review's six fixes (D1515, 29 Oct 26 — "Fix all six") — built 29 Oct 26:** the ✕ arms in place, red, its size and place kept (the pencil never moves); a foot note with Undo after a delete; finger-sized tap areas, the drawn boxes unchanged, a lighter edge; "Delete — sure?" and a red cross; the date column as wide as the widest date the app can write plus a fixed gap; a new event in its own list, in view, ringed; an empty list keeps its heading and one line. *[To change: D4416, [ASK-TWICE-AMBER].]*
 - **Split into Holidays and Squadron events (D1514, 29 Oct 26 — "for Q3. ill prefer B") — built 29 Oct 26:** public holidays and Off days in one section, every other kind (and no kind) in the other; side by side in a window twice as wide on a desktop, one under the other on a phone; each headed with its name and count.
 - **As built, 29 Oct 26 — the readings taken in the build (the agent's, his to change):** side by side only above 1100 wide (the window 1120); up to 1100 (an iPad, a narrow window) the window keeps its one-list 560 and the lists stand one under the other, as on a phone — kept by his "merge live" to the page that put it to him (D1517) — two lists side by side there left a name no room (the fresh code read's R1); the note's Undo is the top bar's own (one step, the newest — nothing else can add a step while the window is up); the note stays seven seconds, as the app's other offer with a button; the keyboard: after a delete it is on the note's Undo, after Undo on the line's ✕; Tab goes round the window and the note together, Escape on the note closes the note only; the asking is said aloud once, by one region for the window; any other press, a blur, a page switch takes the question back; a line is not itself a button (it holds two), the pencil is the keyboard's way to open it; the line's hover tint is a mouse's only; on a touch screen the window's shield lets a tap on the note through (`.sheet-part`, `Sheet.tsx`).
 - **Each line shows how to edit and delete it (D1512, 29 Oct 26 — "theres no edit icon or cross icon") — built 29 Oct 26:** a control on the line itself for each, not only the tap that opens the event; drawn for him as question 5 (the app's pencil, D1134, and a ✕ that asks once), built with the Holidays / Squadron events split once he answers. **Every line's kind starts at the same place (D1513)** — its square and word one column down the list, as wide as its longest word, empty on a line with no kind.
@@ -13144,7 +13144,7 @@ Built on `claude/leave-war-m4-planning-d18224` from `docs/superpowers/plans/2026
   `m4page.test.tsx` (D2921) and `e2e/decidelook-leavewar.spec.ts` (390 wide).
   A line the rules refuse says why, in red, under its dates; one drawn from a state since changed says what happened
   ("Already refused by Hex", "Moved to Thu 29 Jan", "No longer there" — B8). Approve all approves exactly what the list
-  shows: one tap arms it ("Approve 13 — tap again"), anything that changes what the list shows disarms it.
+  shows: one tap arms it ("Approve 13 — tap again"), anything that changes what the list shows disarms it. *[To change: D4416, [ASK-TWICE-AMBER].]*
 - **New (D1231's reading):** the moment he OPENS the tab is stored (`state/apprseen.ts`) — one per squadron, for the war
   the page shows, so 142's visit leaves 149's requests "New" (batch 1's second half §3 item 7, R2); "New N" shows the requests
   placed since the previous moment and, under them, "Also since you last looked · nothing to decide" — a member's

@@ -110,7 +110,7 @@ Loads with any OIL, Leave War, placeholder-puck or publishing file (the `paths:`
 - In OIL Earn a tap on a puck that cannot earn on its row picks nothing and says why in the app's plain passing note — "Nothing changed for <callsign>." then the reason — not the grey "Blocked:" note; every such reason takes that shape ("This row gives him no working hours to count OIL from."); the tap targets stay [D1783, D26].
 - The OIL card names its source in one sentence: worked out by the app from the published schedule or an accepted duty input, or awarded by hand — the member's read-only award card too; a credit tapped in OIL Earn keeps the app's sentence [D2940, D2941, D2948].
 - OIL Earn's puck and row hovers name nobody as the one who answered, new words shown to him first — [OIL-EARN-HOVER-WORDS] [D2948, D2802].
-- Words that stand as built: the OIL batch's — the Unpublish warning, its done note and the armed button's title when an amendment is withdrawn, and the same-time line's "earns nobody any OIL" [D1094]; the OIL question's when an input's ⓘ mark comes off [D865].
+- Words that stand as built: the OIL batch's — the Unpublish warning, its done note and the armed button's title when an amendment is withdrawn, and the same-time line's "earns nobody any OIL" [D1094] — the armed button to read "Unpublish?", its reason beside it, [ASK-TWICE-AMBER] [D4416]; the OIL question's when an input's ⓘ mark comes off [D865].
 
 ## Settled
 - The OIL mode's phone tap targets stay: he settles OIL on his phone easily — not re-opened, not re-filed, nothing to build; a real user's mis-tap complaint would be new evidence, a new question [D26].
