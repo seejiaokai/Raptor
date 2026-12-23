@@ -15,54 +15,54 @@ One reader gives every place a line's time and formations (its rule is being red
 
 | Place | Shows the bold and the notes | Usable there | What else is painted there | Scenario, picture |
 |---|---|---|---|---|
-| Edit Schedule's week, desktop | | | | |
-| Edit Schedule's week, phone | | | | |
-| Scheduler Board, desktop | | | | |
-| Scheduler Board, phone | | | | |
-| Scheduler Board, desktop layout on a phone | | | | |
-| View-only Sched, member and admin | | | | |
-| The next-week preview | | | | |
-| A look back at an issued version, week and board | | | | |
-| A look at a saved plan | | | | |
-| Print | | | | |
-| The day's warning list on each page, its count, a struck-out hidden line | | | | |
-| The changes window, "To go out", "All changes", the History bubble; a member's too | | | | |
-| Undo's and Redo's words | | | | |
-| The Logic page: the two notes, the order check's fourth entry | | | | |
-| The day-details window; the Traffic window; the board's title list for a BB wave | | | | |
-| OIL Earn on the board; the spreadsheet export | | | | |
+| Edit Schedule's week, desktop | bold yes; notes under the lines | typed, cut, ✕, Undo, every way of leaving the box | the wave's heading, pucks' rings (wait for the caret, by design) | C4 R1 to R9; C5 all; `R25-week-*-D` |
+| Edit Schedule's week, phone | yes, both | the same by taps; no second row by Enter (told) | the same | C4 R1, R2, R4, P1; C5; `R25-week-*-W` |
+| Scheduler Board, desktop | yes, both | the same, with the lines' drag, Auto sort, Sort all | title list, sort | C5 R25, R28, R29; C6 R38 |
+| Scheduler Board, phone | yes, both | the same; drag by finger | the same | C5; C6 `R38-tp-*` |
+| Scheduler Board, desktop layout on a phone | yes, the bold | looked at only | none | C6 R38 |
+| View-only Sched, member and admin | bold yes; no note under the lines, both in the warning list, as ruled | nothing to type in, no ✕ | the issued face only until the amendment | C4 R4, P1; C6 R10, R31, P8 |
+| The next-week preview | NOT LOOKED AT for the bold; a title yes | nothing pressable | none | C1 R34; left for the PC |
+| A look back at an issued version, week and board | yes, that version's own words and bold | read only | its own kind, night colour and warnings | C6 R16, P8; the Original from View-only NOT DONE |
+| A look at a saved plan | yes | read only | an old red ring from another plan ([WAVE-TURN-SMALL-FINDS]) | C2 R22; C6 R41 |
+| Print | the lines; no note | none | print for BB NOT LOOKED AT | C5 P22 (`P22-print-*`), desktop only |
+| The day's warning list on each page, its count, a struck-out hidden line | both notes, amber, with their short names | a tap goes to the lines; hide and show again | a member reads 'Type a time like 09:00' too (told to him) | C5 R29, R30, P22; C6 R31 |
+| The changes window, "To go out", "All changes", the History bubble; a member's too | the words, no bold | a tap goes to the line | one row for a cut; the bubble stays after Escape (older: [INTIME-WALK-SMALL-FINDS]) | C6 R10, P45 |
+| Undo's and Redo's words | must not: general words ("an In-time line") | one press a change | none | C5 P33; C6 R18 |
+| The Logic page: the two notes, the order check's fourth entry | both, in the approved words; no "clock" left | found by its search | the 2-hour report lead followed by "+ In-time" | C6 P45 |
+| The day-details window; the Traffic window; the board's title list for a BB wave | must not, but the title | as today | none | C1 R34, R37, P38; the day-details window NOT LOOKED AT |
+| OIL Earn on the board; the spreadsheet export | must not | as today | OIL follows the in-time | C4 R4, R5; the export NOT WALKED |
 
 | Reads a line's time or its formations | The same answer as the bold | Scenario |
 |---|---|---|
-| Crew rest and its warning | | |
-| The long day, Insights' work hours | | |
-| OIL Earn and the Leave War | | |
-| The wave header's "(prev day)", the free-crew strip, the SANS check | | |
-| Auto sort, Sort all | | |
-| The red note and the warning list | | |
-| "+ In-time"'s fill | | |
-| The crew list's strikes and reasons, "Busy before"; ALL AVAIL's count and window | | |
-| The dotted mark on the day before, and across the week's edge | | |
-| A SANS man's bell and hours; the publish note on OIL | | |
+| Crew rest and its warning | yes, the twin and the one row alike | C4 R1, R2, R5, R20, P1; C6 R10 |
+| The long day, Insights' work hours | yes | C4 R5; C6 R41 |
+| OIL Earn and the Leave War | yes: VL full, RU half; the published day only with its amendment | C4 R4, R5; C6 R16 |
+| The wave header's "(prev day)", the free-crew strip, the SANS check | "(prev day)" yes; the strip and a SANS man's hours NOT OPENED on their own (one reader serves them) | C4 R5, R6 |
+| Auto sort, Sort all | yes; a brief's line last | C4 R5; C5 R29, P20 |
+| The red note and the warning list | yes | C4 P2, R6; C5 R28, R29 |
+| "+ In-time"'s fill | yes; beside only a brief's line, the usual time | C5 R33 |
+| The crew list's strikes and reasons, "Busy before"; ALL AVAIL's count and window | the strike yes; ALL AVAIL by its count only | C4 R1, R5 |
+| The dotted mark on the day before, and across the week's edge | yes | C4 R1, R20; C6 R10 |
+| A SANS man's bell and hours; the publish note on OIL | NOT OPENED | left; one reader serves them |
 
 | Writes or records it | Right on screen | Scenario |
 |---|---|---|
-| Leaving the box by Tab, Shift+Tab, Enter, a click, a button, the window switched | | |
-| "N pending", the changes window, the history | | |
-| Undo, Redo, a reload | | |
-| Publish, an amendment, Unpublish, a version loaded back | | |
-| A paste; a drag; Auto sort; Sort all; a line's ✕ | | |
-| A plan switched; a template saved and placed; a wave dragged to a new place | | |
-| A callsign or a take-off changed after the line; CX; the R box; a warning hidden; another window of the app | | |
+| Leaving the box by Tab, Shift+Tab, Enter, a click, a button, the window switched | yes, every way; the pair is not saved while another window is in front, as designed | C5 R25, P13, P14 |
+| "N pending", the changes window, the history | yes | C6 R10 to R12, P45 |
+| Undo, Redo, a reload | yes, one press each | C5 P33; C6 R18, R19 |
+| Publish, an amendment, Unpublish, a version loaded back | yes | C6 R10, R16, P8, P9, P24 |
+| A paste; a drag; Auto sort; Sort all; a line's ✕ | yes | C5 R27, R29, R32, P15, P26; C6 R38 |
+| A plan switched; a template saved and placed; a wave dragged to a new place | yes; the wave dragged NOT DONE with a cut row | C2 R21, R22; C6 R41 |
+| A callsign or a take-off changed after the line; CX; the R box; a warning hidden; another window of the app | yes; a formation renamed or deleted leaves its time to the whole wave, unsaid (older); the last window to leave its box wins the day (older, the database step's) | C4 P5, P12, P21; C5 R30; C6 R39 |
 
 | The wave's kind is read by | Follows a typed title | Scenario |
 |---|---|---|
-| Edit Schedule, the board's title list, View-only Sched, the preview, print | yes, but late when he leaves the title by pressing another box (fault 1, being mended); print for BB, not looked at | C1: R34, R36, P37; C2: P11, P42 |
+| Edit Schedule, the board's title list, View-only Sched, the preview, print | yes, but late when he leaves the title by pressing another box (fault 1, mended, C3); print for BB, not looked at | C1: R34, R36, P37; C2: P11, P42 |
 | The day's flying count, Insights | yes: 2 to 0 / 1 and back; a line with a brief typed still counts | C1: R15, R36; C2: R14 |
 | Crew rest, conflicts, seat checks, OIL | yes: BB earns nothing, SC from START to END, back once and not twice, the published day and the Leave War only with the amendment | C1: R15, R36; C2: P11, R14 |
 | Traffic, "+ In-time", "+ Line" | yes; its window closes when Undo turns the wave | C1: R34, R37, P38 |
-| The missing-time count and sign-off line; the faint brief and rally; "✓ FLIES", MAIN / SPARE; START and END for TO and LD | | |
-| A standby desk that follows its wave; the Blue/Red question; night and AAR checks; "+ Wave"'s numbering; days in a row | | |
+| The missing-time count and sign-off line; the faint brief and rally; "✓ FLIES", MAIN / SPARE; START and END for TO and LD | yes | C1 R34, R36; C4 P12 |
+| A standby desk that follows its wave; the Blue/Red question; night and AAR checks; "+ Wave"'s numbering; days in a row | night yes; "+ Wave" repeats a number ([WAVE-TURN-SMALL-FINDS]); the desk made from a template NOT SET UP | C2 R14, P42; C3 |
 | Templates and plans | yes; the hidden lines and the kept night travel with a day template and come back when the wave is turned back | C2: R21, R22 |
 
 ## The door check
@@ -72,7 +72,7 @@ One reader gives every place a line's time and formations (its rule is being red
 | The action | The control that does it | In every state |
 |---|---|---|
 | Turn a flying wave into SC, AVALON or BB | its title typed on Edit Schedule; the board's title list for SC and AVALON | pressed, desktop and phone, day unpublished and published (C1, C2) |
-| Turn it back | a flying title typed; the board's title list | pressed, desktop and phone; a night wave turned on the board came back a day wave (fault 2, being mended) |
+| Turn it back | a flying title typed; the board's title list | pressed, desktop and phone; a night wave turned on the board came back a day wave (fault 2, mended, C3) |
 
 ## The walks
 **C1, the typed title, 24 Dec 26, 00:40 to 01:07** (Claude's cloud, a fresh Opus 5.6, thinking high; commit d7693941e5): 14 of 14 scenarios, desktop and WebKit phone, 344 pictures, `D:/raptor-work/567/walks/2026-12-24-intime-title-1/`. Two faults, each seen by the host in its picture:
@@ -86,6 +86,15 @@ One reader gives every place a line's time and formations (its rule is being red
 **C3, the re-walk of the two mends and the host's third** (24 Dec 26, 02:20 to 02:55, Claude's cloud, a fresh Opus 5.6, thinking=high; commit 14bad6b054): 8 of 8 scenarios, desktop, WebKit phone and a finger in Chrome, 644 pictures, `...-title-3/`. **Faults 1 and 2 gone, and the press on a store, C or MAIN changes nothing unseen.** Every box pressed straight from the title keeps the caret and what is typed; the night comes back through both doors, six changes of kind, Undo, Redo and a reload.
 3. **A new fault of the first mend:** with the page at its very top there is no room left to scroll, so the pressed box moves up as the lines above it go (22 to 75 px), and a second press at the same spot lands on the box below: a START meant, an END typed (`p-s4b-double-ff200to-0`, seen by the host). 300 px down, right. To mend.
 **Written down, not passed:** a first press on a seat straight from the title only turns the wave, the second arms the seat; Undo pressed straight from the title takes the turn back at once; a day wave typed SC, NIGHT WAVE, then WAVE 1 stays a night wave, as WAVE 1 over a flying wave is a name only.
+
+   **MENDED** by the host (bcdedb7da4): the week lends the room above until its ordinary paint. Its browser test at both sizes failed first; not yet walked again.
+
+**C4, C5, C6, the reading rule, 24 Dec 26, 03:28 to 04:10** (Claude's cloud, three fresh Opus 5.6, blind, thinking=high; commit 452369b1aa): **54 of 54 scenarios, no FAIL, no console error**; 474, 428 and 288 pictures back, counts right (`D:/raptor-work/567/walks/2026-12-24-intime-part-1/` to `-3/`). Desktop, WebKit phone, a finger in Chrome. About 190 lines of the walkers' own beside the listed ones.
+- **C4, times, rest, OIL (20):** one row and its twin in two lines give the same crew rest, OIL, hours, sort, crew list. **What it found, written as RECORD, is the reader's fault again:** `VL 0900 EVERYONE ELSE 1000`, `VL 0900 EVERYBODY 1000`, `VL IN TIME 0900 UR 1000`, `VL 0900, R 1000` leave RU with no in-time and no note (`HURRY-d2`, seen by the host). Given to the redesign.
+- **C5, the box (19):** every way of leaving it, both pages, both sizes. No line of its own that meant one time was shown clean with a later one.
+- **C6, the published day and a morning's work (15):** the change waits for its amendment everywhere; OIL on a Saturday followed through AL1 to AL3.
+- **Older or as built, written down:** [INTIME-WALK-SMALL-FINDS]. **Not walked:** the empty cells above; fit, wrapping, exact looks; the phone's own keyboard and paste menu.
+- **They walked the reading as built then.** Whatever the redesign changes is walked again.
 
 ## The rulings, each against the running build
 
