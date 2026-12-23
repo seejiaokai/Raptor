@@ -229,6 +229,8 @@ one stands.**
   fixed: the answer to a loop looked only in the unseen folder, so one that leaves its checks running was sent to a script file as it was (one
   helper, `needOf`, asks for every rule now); a redirect typed first hid a script; a setting in front of a program inside a quoted command
   (`PATH=x node …`, run by a reader: exit 0, the check never ran) is refused in true words ('cause A 4').
+- **And those by three more** (14d24b18fb; `568/end-1.md` to `end-3.md`): nothing of the four kinds. The full tests caught one slip the readers did not:
+  `CI=1 …` in a quoted command had lost the launcher's own, better answer (efe0032d35).
 - **Left:** [PC-DOOR-GUARD-GAPS].
 
 ## After the read of that build (chat 568): a folder in a name is followed, and the exit code is the truth (D4340)

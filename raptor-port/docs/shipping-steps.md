@@ -226,7 +226,7 @@ lands on the short form, which names the section here. The rulings behind each l
   Never take the checks lock by hand. To keep the PC from the first heavy check to the last, give `exec`
   one quoted command of plain words after `--`, joining the checks with `&&`. The launcher refuses, before anything
   runs, a quoted command that Windows' own shell would read otherwise than you typed it (a `'`, a pipe, a `;`, a line end, a `$NAME`,
-  a `cd` to another drive): put that one in a script file and give `exec` the file, or give the folder with `--in` (D4430).
+  a setting or a script file as its first word, a `cd` to another drive): put that one in a script file and give `exec` the file, or give the folder with `--in` (D4430).
   If the next check depends on the result,
   give the PC back between checks. The next waits its turn or goes to GitHub (D4032). Checks in it that GitHub can
   run need a reason, as above: give `exec` the reason of its heaviest check.
