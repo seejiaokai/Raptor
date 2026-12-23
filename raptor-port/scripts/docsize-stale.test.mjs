@@ -342,8 +342,8 @@ test('Stop sends the fix to the agent, keeps unrelated loss advice, never loops'
 
 for (const empty of [true, false]) test(`Stop never says nothing was lost for ${empty ? 'an empty guide' : 'a deleted guide section'}`, async t => {
   const { write, stop } = repo(t)
-  const { pointerProblems, WHEN_NEEDED } = await import('./docsize-rulings.mjs')
-  const page = `- Open ${WHEN_NEEDED} §Compaction.\n- Open ${WHEN_NEEDED} §Design jobs.\n`
+  const { pointerProblems } = await import('./docsize-rulings.mjs')
+  const page = '## Open its section first\n- A compaction is due → §Compaction.\n- A screen is drawn → §Design jobs.\n'
   const kept = '## Compaction\nKeep this.\n'
   assert.deepEqual(pointerProblems(page, kept + '## Design jobs\nOther guidance.\n'), [])
   const problems = pointerProblems(page, empty ? '' : kept)

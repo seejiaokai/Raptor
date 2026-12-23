@@ -19,14 +19,16 @@ const GUIDE = ['# How we work — the rulings read when needed', '', 'Moved whol
   '## Overnight runs', '- He selects each night\'s jobs; a run he leaves goes on [D10, D11].', '',
   '## Compaction', '- Every chat compacts at about 600,000 tokens, a guard holding it [D20, D21, D22].', '',
   '## Secrets and the repo', '- The repo stays public, its secrets scan required [D30, D31].', ''].join('\n')
-/* the page: a general line, a pointer line for each section, a follow-on line */
-const PAGE = ['# How we work', '', '<!-- shape: page -->', '', '## Records',
-  '- Records state the decision, not the transcript [D1, D2].', '',
-  '## Long runs',
-  '- Before an `/overnight` run, open `raptor-port/docs/how-we-work-when-needed.md` §Overnight runs: he selects each night\'s jobs [D10, D11].',
-  '- Every chat compacts at about 600,000 tokens; before changing the set-up, open `raptor-port/docs/how-we-work-when-needed.md` §Compaction [D20, D21, D22].',
+/* the page in the real one's shape since 24 Dec 26 (D4500): the list at its top, a bullet a section saying when to open it,
+   then "→ §Name"; a follow-on line; the bare "More: §…" its headings carry; a general line */
+const PAGE = ['# How we work', '', '<!-- shape: page -->', '', '## Open its section first', '',
+  '- An `/overnight` run, or any run he leaves unattended → §Overnight runs. He selects each night\'s jobs [D10, D11].',
+  '- A compaction, held by a guard, or a change to its set-up → §Compaction [D20, D21, D22].',
   '- Of that section: the guard is off when he is away [D22].',
-  '- The repo stays public until he says otherwise; open `raptor-port/docs/how-we-work-when-needed.md` §Secrets and the repo [D30, D31].', ''].join('\n')
+  '- The repo\'s visibility, secrets or links → §Secrets and the repo. It stays public until he says otherwise [D30, D31].', '',
+  '## Records',
+  '- Records state the decision, not the transcript [D1, D2].', '',
+  '## Long runs', '', 'More: §Compaction and §Overnight runs.', ''].join('\n')
 const row = (d, meaning, home = '`.claude/rules/decisions/how-we-work.md`') => RL.cellsOf(`| ${d} | 11 Dec 26 | his words | **The rule of ${d}.** ${meaning} | ${home} |`)
 const run = (pageNow, { guide = GUIDE, guideBase = guide, pageBase = PAGE, rows = new Map(), allowed = new Set(), oldRulings = new Set() } = {}) =>
   RL.sortProblems({ pageNow, pageBase, guideNow: guide, guideBase, rows, allowed, oldRulings })
@@ -109,7 +111,7 @@ test('a ruling that had a row at the base is never new, however the page cites i
 })
 
 test('a pointer written with a comma before §, and a follow-on with words before its colon, still point (Fable\'s review 7)', () => {
-  const page = PAGE.replace('`raptor-port/docs/how-we-work-when-needed.md` §Compaction', '`raptor-port/docs/how-we-work-when-needed.md`, §Compaction')
+  const page = PAGE.replace('→ §Compaction', '; open `raptor-port/docs/how-we-work-when-needed.md`, §Compaction')
     .replace('- Of that section: the guard', '- Also of it, for the guard: the guard')
   assert.deepEqual(sectionsOf(run(page.replace('[D20, D21, D22].', '[D20, D21, D22, D90].'), { pageBase: page })), ['D90:Compaction'])
   assert.deepEqual(sectionsOf(run(page.replace('away [D22].', 'away [D22, D91].'), { pageBase: page })), ['D91:Compaction'])
@@ -120,7 +122,7 @@ test('the page and the guide must meet: a § the guide lacks, or a section no li
   const renamed = RL.pointerProblems(PAGE, GUIDE.replace('## Compaction', '## Saving the chat'))
   assert.equal(renamed.length, 2)
   assert.match(renamed[0], /points to §Compaction, which is no section of/)
-  assert.match(renamed[1], /§Saving the chat of .* has no line on how-we-work\.md pointing to it/)
+  assert.match(renamed[1], /§Saving the chat of .* has no line on how-we-work\.md pointing to it under "## Open its section first"/)
   assert.deepEqual(RL.pointerProblems(real(RL.GENERAL_PAGE), real(RL.WHEN_NEEDED)), [])
 })
 
@@ -396,20 +398,27 @@ test('…while main is being brought in, a debt main\'s own guide has is not thi
   assert.deepEqual(owed({ live, guide, bases: null }), [])
 })
 
-test('the general page\'s limit rises only with a new ruling of his; lowering it is free (D4501)', () => {
-  const was = { set: 43000, limit: 43000, ceiling: 43000, by: 'D4501' }, live = new Set(['D3601', 'D4501', 'D4600']), before = new Set(['D3601', 'D4501'])
-  const say = (now, w = was) => RL.limitRaiseProblem({ now: { ...was, ...now }, was: w, live, before })
-  assert.equal(say({}), null)
-  assert.equal(say({ by: 'D3601' }), null)                                   // unchanged: whatever is cited
-  assert.equal(say({ set: 42000, limit: 42000, ceiling: 42000 }), null)      // lowered
+test('the general page\'s limit rises only with a new ruling of his that says so; lowering it is free (D4501)', () => {
+  const was = { set: 43000, limit: 43000, ceiling: 43000, by: 'D4501' }, before = new Set(['D3601', 'D4501'])
+  const yes = (d, says) => [d, RL.cellsOf(`| ${d} | 24 Dec 26 | w | **${says}** x | \`.claude/rules/decisions/how-we-work.md\` |`)]
+  const rows = new Map([yes('D3601', 'A page is raised to 43,100 whenever a line needs it.'), yes('D4501', 'The general rulings page stays at 43,100 or less.'),
+    yes('D4600', 'The general rulings page may grow to 43,100 bytes.'), yes('D4601', 'How we work may grow to 43100 bytes.'),
+    yes('D4602', 'Every report to him is written in British spelling.'), yes('D4603', 'The general rulings page may grow a little.'),
+    yes('D4604', 'The OIL page may grow to 43,100 bytes.'), yes('D4605', 'The general rulings page may grow to 143,100 bytes, or 43,1005.')])
+  const go = (now, w = was, b = before) => RL.limitRaise({ now: { ...was, ...now }, was: w, rows, before: b }), say = now => go(now)?.problem
+  assert.equal(go({}), null)
+  assert.equal(go({ by: 'D3601' }), null)                                    // unchanged: whatever is cited
+  assert.equal(go({ set: 42000, limit: 42000, ceiling: 42000 }), null)       // lowered
   for (const up of [{ limit: 43100 }, { ceiling: 43100 }, { set: 43100 }]) {
     assert.match(say(up), /goes up only with a new ruling of his/)             // under the ruling that set it
     assert.match(say({ ...up, by: 'D3601' }), /D3601, his standing word for the other pages, never serves here/)
-    assert.match(say({ ...up, by: 'D4700' }), /goes up only with a new ruling/) // no such ruling
-    assert.equal(say({ ...up, by: 'D4600' }), null)                            // live now, no row before
+    assert.match(say({ ...up, by: 'D4700' }), /D4700, cited beside it, is no live ruling/)
+    for (const by of ['D4600', 'D4601']) { assert.equal(say({ ...up, by }), null, by); assert.match(go({ ...up, by }).said, /raised from 43000 to 43100/) }
+    /* a new ruling on any other subject, one with no figure, one of another page, another figure (the fresh read's 4) */
+    for (const by of ['D4602', 'D4603', 'D4604', 'D4605']) assert.match(say({ ...up, by }), new RegExp(`${by}, cited beside it, does not say in its own row that this page may grow to 43,100`), by)
   }
   /* D3601 never serves, even where its row is new to the base */
-  assert.match(RL.limitRaiseProblem({ now: { ...was, limit: 43100, by: 'D3601' }, was, live, before: new Set() }), /never serves here/)
+  assert.match(go({ limit: 43100, by: 'D3601' }, was, new Set()).problem, /never serves here/)
   const msg = say({ limit: 43100 })
   assert.match(msg, /from 43000 to 43100/)
   assert.match(msg, /ask him/i); assert.match(msg, /section of raptor-port\/docs\/how-we-work-when-needed\.md/); assert.match(msg, /tighten the wording/)
@@ -441,4 +450,98 @@ test('a new line opening with the new sections\' words is sent to them; a genera
     '- Check the date of a rule before relying on it, and say which one was followed [D9214].',
     '- A picture he sends is opened at full size before it is spoken of [D9215].',
   ]) assert.deepEqual(strong(line), [], line)
+})
+
+/* the fresh Opus read of e0ca4023ad (24 Dec 26), findings 1, 2, 3, 6, 8 and the advice */
+const LIST = '## Open its section first'
+/* the real page's list: each bullet's line number */
+const realList = page => { const ls = page.split('\n'), i = ls.indexOf(LIST), j = ls.findIndex((l, k) => k > i && l.startsWith('## ')); assert.ok(i > 0 && j > i, 'the page has no list: update this test'); return ls.map((l, k) => k).filter(k => k > i && k < j && ls[k].startsWith('- ')) }
+
+test('the real page: any one line of its list dropped is a failure, and so is the whole list (finding 1)', () => {
+  const page = real(RL.GENERAL_PAGE), guide = real(RL.WHEN_NEEDED), ls = page.split('\n'), at = realList(page)
+  assert.ok(at.length >= RL.guideSections(guide).length)
+  assert.deepEqual(RL.pointerProblems(page, guide, page), [])
+  for (const k of at) {
+    const got = RL.pointerProblems(ls.filter((l, i) => i !== k).join('\n'), guide, page)
+    assert.equal(got.length, 1, `${got.length} problems with this line gone: ${ls[k].slice(0, 80)}`)
+    assert.match(got[0], /has no line on how-we-work\.md pointing to it/)
+  }
+  assert.ok(RL.pointerProblems(ls.filter((l, i) => !at.includes(i)).join('\n'), guide).length >= RL.guideSections(guide).length)
+})
+
+test('only a line of the list saying when opens a section: not a mention, a bare name, or a line under another heading (finding 1)', () => {
+  const live = withRow(full('D50')), guide = guideLine('- A rule moved here word for word, read at its moment [D50].'), line = PAGE.split('\n').find(l => l.includes('→ §Compaction'))
+  for (const other of ['- Never open §Compaction for this.', '- §Compaction was retired, do not use it.', '- See `shipping.md` §Compaction.', '- → §Compaction.', '- Compaction → §Compaction.', '\nA compaction, or a change to its set-up → §Compaction.\n']) {
+    const page = PAGE.replace(line, () => other)
+    assert.match(RL.pointerProblems(page, GUIDE).join(), /§Compaction of .* has no line on how-we-work\.md pointing to it/, other)
+    assert.ok(owed({ live, guide, page }).includes('unstated:D50:unopened'), other)
+  }
+  const elsewhere = PAGE.replace(line + '\n', '').replace('## Records\n', '## Records\n' + line + '\n')
+  assert.equal(RL.pointerProblems(elsewhere, GUIDE).length, 1)
+})
+
+test('a line that opens only a part of a section opens that part, and the part keeps its line (finding 1)', () => {
+  const whole = '- A compaction, held by a guard, or a change to its set-up → §Compaction', part = '- Changing accounts for the week → §Compaction, only its part "The two accounts". Read it first.'
+  const guide = GUIDE.replace('## Secrets and the repo', '### The two accounts\n- They take turns, one from Monday and one from Thursday [D50].\n\n## Secrets and the repo')
+  const live = withRow(full('D50')), both = PAGE.replace(whole, part + '\n' + whole), only = both.split('\n').filter(l => !l.startsWith(whole) && !l.startsWith('- Of that')).join('\n') + '- The guard and the count are kept [D20, D21, D22].\n'
+  assert.deepEqual(RL.pointerProblems(both, guide, both), [])
+  assert.deepEqual(owed({ live, guide, page: both }), [])
+  /* the part's line alone does not open the rest */
+  assert.match(RL.pointerProblems(only, guide).join(), /§Compaction of .*, outside "The two accounts", has no line on how-we-work\.md pointing to it/)
+  assert.deepEqual(owed({ live, guide, page: only }), [])
+  assert.ok(owed({ live: withRow(full('D50'), full('D51')), page: only, guide: guideLine('- A rule of the section, outside that part [D51].', guide) }).includes('unstated:D51:unopened'))
+  /* the part's line gone: fails beside the base, unless the line left names the part; a part the guide lacks is named */
+  const gone = both.replace(part + '\n', '')
+  assert.match(RL.pointerProblems(gone, guide, both).join(), /The part "The two accounts" of §Compaction .* has no line on how-we-work\.md pointing to it/)
+  assert.deepEqual(RL.pointerProblems(gone.replace(whole, whole + ', "The two accounts" among it'), guide, both), [])
+  assert.match(RL.pointerProblems(both, guide.replace('### The two accounts', '### Two accounts'), both).join(), /names the part "The two accounts", which §Compaction .* does not have/)
+})
+
+test('a new ruling on any line of the real page\'s list fails as that section\'s, and one changing a section\'s own ruling too (finding 3)', () => {
+  const page = real(RL.GENERAL_PAGE), guide = real(RL.WHEN_NEEDED), ls = page.split('\n')
+  const strong = (pageNow, rows = new Map()) => RL.sortProblems({ pageNow, pageBase: page, guideNow: guide, rows, allowed: new Set() }).filter(p => p.strong).flatMap(p => p.sections.filter(s => s.strong).map(s => s.name))
+  for (const k of realList(page)) {
+    const name = /→ §([^.,\[]+)/.exec(ls[k])[1].trim()
+    assert.deepEqual(strong(ls.map((l, i) => i === k ? l + ' The kettle is filled twice before each start [D9301].' : l).join('\n')), [name], ls[k].slice(0, 80))
+  }
+  const rows = new Map([['D9302', row('D9302', 'It narrows D1033: less.')]])
+  assert.deepEqual(strong(page.replace('## Records\n', '## Records\n\n- The kettle is filled twice before each start [D9302].\n'), rows), ['Compaction'])
+})
+
+test('a rule taken off the page, the guide only naming its number in words it already had, is noted for a reader (finding 2)', () => {
+  const page = PAGE.replace('## Records\n', '## Records\n- What a chat makes goes in its own folder, and is cleared once live [D50].\n')
+  const guide = guideLine('- The kit is unpacked only into a chat\'s own folder, never the project [D20, D50].'), live = withRow(full('D50'))
+  const bases = [{ page, guide, live, archived: new Map() }], left = (o = {}) => RL.leftToGuide(RL.debtSources({ pages: [{ f: RL.GENERAL_PAGE, text: PAGE }], rules: [], guide, bases, ...o }), live)
+  assert.deepEqual(left(), [{ d: 'D50', lines: [9] }])
+  assert.match(RL.leftNote(left()), /^1 ruling left how-we-work\.md .*line 9: D50$/)
+  /* its number added to a line the guide had is no carrying over; its words are */
+  const was = guideLine('- The kit is unpacked only into a chat\'s own folder, never the project [D20].')
+  assert.equal(left({ bases: [{ ...bases[0], guide: was }] }).length, 1)
+  assert.deepEqual(left({ guide: guideLine('- What a chat makes goes in its own folder, and is cleared once live [D50].', guide) }), [])
+  /* still on the page, stated in a file every chat loads, taken off by main, or nothing to measure from: nothing to say */
+  assert.deepEqual(left({ pages: [{ f: RL.GENERAL_PAGE, text: page }] }), [])
+  assert.deepEqual(left({ rules: [{ f: '.claude/rules/x.md', text: '# X\n\n- What a chat makes goes in its own folder [D50].\n' }] }), [])
+  assert.deepEqual(left({ bases: [bases[0], { ...bases[0], page: PAGE }] }), [])
+  assert.deepEqual(left({ bases: null }), [])
+  /* several, by the guide's line, counted */
+  assert.match(RL.leftNote([{ d: 'D50', lines: [10] }, { d: 'D7', lines: [4, 9] }, { d: 'D51', lines: [10] }]), /^3 rulings left .*line 4, 9: D7 · line 10: D50, D51$/)
+})
+
+test('while main is brought in, an old debt both sides hold is let be once, not twice (finding 6)', () => {
+  const live = withRow(full('D51', '**— NARROWED 12 Dec 26 BY D52: less.** '), full('D52')), old = guideLine('- The rule and its later change are stated here in full words [D51, D52].\n- The older rule stands here as it was first said [D51].')
+  const side = { guide: old, live, archived: new Map() }, guide = guideLine('- And the older rule is said a second time here [D51].', old)
+  assert.deepEqual(owed({ live, guide, bases: [side] }), ['mark:D51>D52'])
+  assert.deepEqual(owed({ live, guide, bases: [side, side] }), ['mark:D51>D52'])
+})
+
+test('a single "# " title ends a section: what stands under it is stated nowhere (finding 8)', () => {
+  const guide = GUIDE.replace('## Secrets and the repo', '# Retired, no longer in force\n\n- A rule moved here word for word, read at its moment [D50].\n\n## Secrets and the repo')
+  assert.deepEqual(owed({ live: withRow(full('D50')), guide }), ['unstated:D50:unopened'])
+  assert.deepEqual(RL.guideSections(guide).map(s => [...s.cites]).flat().filter(d => d === 'D50'), [])
+})
+
+test('the sort\'s advice says when a rule goes on the page (D4500)', () => {
+  const msg = RL.sortMessage(run(PAGE.replace('§Compaction [D20, D21, D22]', '§Compaction [D20, D21, D22, D90]'))[0])
+  assert.match(msg, /state it in full there, its number beside it, not on the page/)
+  assert.match(msg, /It goes on the page if most jobs need it, if a chat that sees only the page would do harm without it, or if in doubt \(D4500/)
 })
