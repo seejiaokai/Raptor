@@ -1278,8 +1278,10 @@ const ROW_RE = /^\s*\['([^']+)',\s*(\d+),\s*(\d+)(?:,\s*(\d+))?\],?/gm
 const rowsOf = src => new Map([...src.matchAll(ROW_RE)].map(m => [m[1], +m[3]]))
 const sameRows = (a, b) => a.size === b.size && [...a].every(([f, c]) => b.get(f) === c)
 
-/* every figure this check holds a file to: this file's rows, and the general page's and its guide's (D4502) */
-const figuresOf = (self, room) => new Map([...rowsOf(self), ...RL.roomFigures(room)]), figuresAt = ref => figuresOf(tryGit('show', `${ref}:${SELF}`) || '', tryGit('show', `${ref}:${RL.ROOM_FILE}`) || '')
+/* every figure this check holds a file to: this file's rows, and the general page's and its guide's (D4502). A merge is
+   judged by this file's rows alone: two jobs' held rows both gone in a join make a figure that is neither side's and is
+   right, and what a join raises there is judged beside main's figures by roomProblems (the last fresh read, 24 Dec 26) */
+const rowsAt = ref => rowsOf(tryGit('show', `${ref}:${SELF}`) || ''), figuresOf = (rows, room) => new Map([...rows, ...RL.roomFigures(room)]), figuresAt = ref => figuresOf(rowsAt(ref), tryGit('show', `${ref}:${RL.ROOM_FILE}`) || '')
 
 /* A ceiling may move only in a commit that touches no src — checked commit by commit, and for
    the uncommitted change as a whole.
@@ -1299,8 +1301,8 @@ function ceilingMovedWithCode(paths) {
     }
     for (const l of (tryGit('log', '--merges', '--format=%H %P', `${BASE}..HEAD`) || '').split('\n').filter(Boolean)) {
       const [c, ...parents] = l.split(' ')
-      const after = figuresAt(c)
-      const sides = parents.map(figuresAt)
+      const after = rowsAt(c)
+      const sides = parents.map(rowsAt)
       const keys = new Set([...after.keys(), ...sides.flatMap(s => [...s.keys()])])
       if (![...keys].some(f => !sides.some(s => s.get(f) === after.get(f)))) continue
       if (touchesSrc((tryGit('diff', '--name-only', parents[0], c) || '').split('\n'))) bad.push(`merge ${c.slice(0, 8)}`)
@@ -1308,13 +1310,13 @@ function ceilingMovedWithCode(paths) {
   }
   const dirty = (tryGit('status', '--porcelain') || '').split('\n').map(l => l.slice(3).trim()).filter(Boolean)
   if ((dirty.includes(SELF) || dirty.includes(RL.ROOM_FILE)) && touchesSrc(dirty)) {
-    const head = figuresAt('HEAD'), now = figuresOf(readNow(SELF), readNow(RL.ROOM_FILE))
+    const head = figuresAt('HEAD'), now = figuresOf(rowsOf(readNow(SELF)), readNow(RL.ROOM_FILE))
     /* a merge still being made is judged as a committed one (the reader of [DOCSIZE-MERGE-CEILING], 21 Oct 26): a
        ceiling the other side brought is not a move; only a value neither side has is */
     if (isCommit('MERGE_HEAD')) {
-      const sides = [head, figuresAt('MERGE_HEAD')]
-      const keys = new Set([...now.keys(), ...sides.flatMap(s => [...s.keys()])])
-      if ([...keys].some(f => !sides.some(s => s.get(f) === now.get(f)))) bad.push('the merge in progress')
+      const own = rowsOf(readNow(SELF)), sides = [rowsAt('HEAD'), rowsAt('MERGE_HEAD')]
+      const keys = new Set([...own.keys(), ...sides.flatMap(s => [...s.keys()])])
+      if ([...keys].some(f => !sides.some(s => s.get(f) === own.get(f)))) bad.push('the merge in progress')
     } else if (!sameRows(head, now)) bad.push('the uncommitted change')
   }
   return bad

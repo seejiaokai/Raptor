@@ -202,7 +202,7 @@ the phone perf budget. Don't convert them to components.
 - **New and changed code follows React Doctor's rules** (owner D1534, 31 Oct 26): before a push `npm run lint:changed` reports no new finding; a finding is fixed, or kept with its reason in a disable comment on the line above it — never by changing `doctor.config.json`; `npm run lint` runs the whole check the kit's way. The same check runs by itself (D1539): the pull request's `code check`, and a Stop hook that shows the count at a turn's end (`docs/gates-and-deploy.md` §Now).
 - **Every bug fix lands with a test that pins it**; new features get new
   tests. Never weaken a failing assertion — understand it.
-- **Keep the records true in the same PR — each fact in its one home** (D140, `../.claude/rules/doc-structure.md`): a file change edits `docs/file-map.md`; open work in `../OUTSTANDING.md`, where things stand in `../HANDOFF.md` `## Now`; a passage not needed moves whole to `docs/archive/` (D138, D141); a code change never trims a document (D29) · full text: docs/guide-full.md §Keep the records true in the same PR
+- **Keep the records true in the same PR — each fact in its one home** (D140, `../.claude/rules/doc-structure.md`): a file change edits `docs/file-map.md`; open work in `../OUTSTANDING.md`, where things stand in `../HANDOFF.md` `## Now`; a passage not needed moves whole to `docs/archive/` (D138, D141); a code change never trims documents (D29, D4502) · full text: docs/guide-full.md §Keep the records true in the same PR
 - **Keep `docs/feature-impact.md` true in the same PR** (owner, 12 Aug 26 — the
   walk itself is the 28 Aug standing order at the top of this file, which holds
   the surface list, the flows and the drift-seams): a feature that adds a

@@ -15,6 +15,7 @@ figure go up, without asking him (D4502). How it is done is the agent's reading 
 2. **In this order:** archive a finished one-off, its job done and nothing more asked by it; move a rule only some jobs
    need from the page to its section, word for word (in doubt it stays); put related rules together and join repeats;
    shorten wording last. Never archive a rule still in force. Never reword the whole page.
+   Leave the lines [HOW-WE-WORK-MOVE-REST] names to that job.
 3. **Make room for the line and a little more,** about 1,000 bytes on the page or 500 in a section, so the next line does
    not start another tidy.
 4. **A rule whose meaning is unclear is put to him,** on an unattended run in its list, and its words are left alone. Old

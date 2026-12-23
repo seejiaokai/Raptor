@@ -689,7 +689,7 @@ they sit; if you find another, it is stale — fix it, don't obey it.
   `../HANDOFF.md`, which holds current state only: it is read at the start of every chat, so every line costs
   every chat. The history is frozen in `../HANDOFF-ARCHIVE.md` (search it, never append to it); a passage no
   longer needed where it sits moves WHOLE to `docs/archive/` (D138, D141 — the old wording of this bullet is
-  there, `raptor-claude-md-2026-09-24.md`). **A code change never trims a document** (D29): a file over its
+  there, `raptor-claude-md-2026-09-24.md`). **A code change never trims a document** (D29; How we work and its guide aside, D4502): a file over its
   ceiling is its own docs-only pass. Stale is worse than absent — the next session trusts it.
 
 ## Stable decisions (do not relitigate)

@@ -31,5 +31,6 @@ All helpers on high thinking. Risk: medium (rule files and the document check; n
 | Fresh Opus, the rule's words | 7 faults; alone: the tidy against D29, no test for moving a live rule | 235,000 | `opus-d4502-rule-read.md` |
 | Fresh Opus, the check's code | 9 points, 3 before go-live; alone: held room could be taken with nobody told, three places the guide grew unseen | 219,000 | `opus-room-code-read.md` |
 | Fresh Fable, the whole (his call; Astra's seat for the guide edits) | 11 points, 5 before go-live; alone: room left by a job that lands was open to anyone, three things he had not been told | 266,000 | `fable-room-review.md` |
+| Fresh Opus, the fixes | 6 points, 1 before go-live; alone: the join that no later commit could clear | 201,000 | `opus-room-last-read.md` |
 
-**Two slips of the host:** a note drafted as if the join had been read before it was, stopped by the app before it was saved; and the end-of-turn message's change pushed without its own test file rerun, which GitHub's run failed (fixed).
+**Two slips of the host:** a note drafted as if the join had been read before it was, stopped by the app before it was saved; and the end-of-turn message's change pushed without its own test file rerun, which GitHub's run failed (fixed). GitHub's next run failed on one new self-test case measured from the wrong commit (fixed); the touched cases were not run here before that push.

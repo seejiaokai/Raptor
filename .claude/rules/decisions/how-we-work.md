@@ -63,6 +63,7 @@ When-needed guide: §Readers and checks.
 
 ### Words, rules and pages
 - Opus writes every new, restated or rewritten line stating one of his rulings or a rule of how we work, on any subject and wherever it sits, except the app's own on-screen words. That includes each full row's rule sentence. A fresh Opus that did not write it checks each before it is recorded, for anything dropped, added or open to misreading. Save his exact words at once, before the check. Astra no longer reads rules, the loaded rule files among them; its every other read stands. A rule line inside a working guide still gets the guide's two reads, Astra's too (the agent's readings) [D4349].
+- In the when-needed guide a fresh Opus alone reads a tidy and a rule line, no Astra (the agent's reading) [D4502].
 - The words people read in the app — notifications, bell messages, notes, hints, warnings, rule text: Opus drafts, then a different fresh Opus reviews and adjusts them before they reach him. One read a round of wording: the reviewer adjusts what it finds in that read and never reads the same line again in that round. The fresh reader's check of a replaced pair is a different read and stays [D4345, D2441, D3470].
 - Opus makes every new mock-up and questions page put to him and words its questions, their explanations and choices. A different, fresh Opus reviews the page before he sees it: does it make sense, is it clear and concise. It adjusts what it finds (the agent's reading). Astra no longer reviews his questions [D4337, D2393].
 

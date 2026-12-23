@@ -72,7 +72,7 @@ or change anything.**
   closing report what it used to expect and what it expects now. Name his decision that allowed
   the change. If there is none, ask him before the change goes live (D4303). Never delete data or history.
 - `reference/` is read-only; `src/engine/` bodies are verbatim ports — a change there is the behaviour change only.
-- A change inside `raptor-port/src` never trims a document (D29).
+- A change inside `raptor-port/src` never trims a document (D29; How we work and its guide aside, D4502).
 
 ## When you stop
 
