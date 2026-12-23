@@ -109,6 +109,9 @@ it('registers one unit job at the root across both projects, using actual filena
   const kinds = run(js(`
     import setup from './scripts/pc-record.mjs'
     import {createPC} from './scripts/pc-places.mjs'
+    import {WAIT} from './scripts/pc-door.mjs'
+    // Its checks follow each other in one program: the three seconds left to small jobs between two are not its subject.
+    WAIT.settle = 0
     const pc = createPC({sample:async()=>0, door:()=>({run:true, why:'windows'})})
     import assert from 'node:assert/strict'
     for (const [filenamePattern, hits] of [[undefined], [['one.test.ts']], [['folder']], [['a','b']],

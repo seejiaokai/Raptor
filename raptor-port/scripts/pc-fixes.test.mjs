@@ -476,7 +476,7 @@ test('direct Chromium launches share the declared group, return it and fail open
   const fake=join(dir,'stand-in.cjs')
   fs.writeFileSync(fake, "require("+JSON.stringify(createRequire(import.meta.url).resolve('playwright-core'))+
     ").chromium.launch=async()=>new (require('node:events').EventEmitter)()")
-  const args=['-r',fake,'--input-type=module','-e',[
+  const args=['-r',fake,'--import','./scripts/pc-test-cpu.mjs','--input-type=module','-e',[
     "import { chromium } from 'playwright'",
     "import { createPC } from './scripts/pc-places.mjs'",
     "const pc = createPC()",
