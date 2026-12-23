@@ -177,7 +177,7 @@ lands on the short form, which names the section here. The rulings behind each l
   install waits and a build warns and runs, counted. If a booking stalls for a minute and cannot be confirmed,
   a unit file or install stops with "Retry the command." Run it again. A build continues uncounted (D4030).
   Use the install commands here even without hooks.
-- **Heavy checks go to GitHub first.** The full unit suite, several test files together, Tracker smoke, speed check
+- **Heavy checks go to GitHub first, and his PC refuses the ones GitHub can run (D4430).** The full unit suite, several test files together, Tracker smoke, speed check
   and probes need the PC to themselves. The full set runs on GitHub with the pull request.
   **Several unit test files, saved or not** ([TESTS-SEND]), in the background:
   `cd "<this checkout>/raptor-port" && node scripts/ci/tests-send.mjs --chat <n> --files "<src/a.test.ts src/b.test.tsx>"`.
