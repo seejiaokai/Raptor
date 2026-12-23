@@ -125,6 +125,8 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [CAL-DAY-DOTS] — his D3039 (1 Dec 26): a tiny coloured dot under each held day on the small calendar (Pick a range, an input's window), half a dot for a half day — drawn and approved; a day with overlapping inputs shows a dot for each (D3041); not built.
 - [LEAVE-CHANGE-STARTS-CLEAN] — his D3037 (1 Dec 26): any change to a leave removes its remarks and Document, warned first; the grid's Move and the Inputs window's date change keep them today — drawn first; not built.
 - [LW-OLD-FINDS-226] — five older Leave War faults chat 226's walk and reads found (Away line's run sum, lit silent Undo after a Delete, the midnight ring, a press outside an Inputs window, a member keeping the war-approved mark); not built.
+- [LW-NIGHT1223-OLDER] — small older Leave War faults the month-line walks and reads found (23 Dec 26; low, with the next Leave War batch).
+- [PINCH-PAGE-LEFT] — a page left in the last 0.2 seconds of a zoom: the zoom still finishes and scrolls the page he went to (five screens share it; older, from a code read of 23 Dec 26, low).
 - [LW-HOURS-BY-LENGTH] — his D2968 (29 Nov 26): a leave with set hours counts 0.5 or 1 by its length, not by which side of noon; his D3031: six hours or less a half day, more a whole day, the half by the side of noon its middle falls on; across noon built (PR 875); his D3046 (a leave wholly in one half by its length, a medical's leftover keeping its half) not built.
 - [LW-PERIODS-MANAGE] — his D2890, D2891 (28 Nov 26): "+ New period" at the top of the period list; delete or archive a period, its effects drawn and put to him first; not built.
 - [LW-MONTH-EDGES] — his D3022, D3024 (1 Dec 26): a thin cyan line down the grid where each month starts; chosen, not built.
@@ -601,8 +603,22 @@ L7 (the rename box's serif letters in WebKit) and a real-iPhone tap of Done with
 - (a) The day panel's Away line adds up a run raw — Fri–Mon at 09:00–13:00 reads "2" while LVE comes down 1; over a public holiday "2.5" for 1; it shows one line a man, the top record's figure, even where his day is charged 1 (`state/daypanel.ts` runOf). (b) After Admin → Users Delete, Undo stays lit ("Undo — Cutter's LL") and does nothing, no note — his D350 wants it greyed with why. (c) The ringed date heading stays on yesterday after midnight until a reload (lesson 29). (d) A press on the page outside an Inputs window leaves it open — check against its rule before calling it a fault. (e) Security, older: the commit gate lets a member's own change keep the war-approved mark on his approved leave when he changes its hours; only the Inputs window drops it (`state/perms.ts` inputBreach) — refuse a member's put that keeps `lw` on a changed leave.
 - **Where:** the Leave War's next batch; (e) with the next permissions work.
 
-### [LW-MONTH-EDGES] The Leave War grid marks where each month begins and ends (his D3022; filed 1 Dec 26, chat 223) — OPEN
-- His ask: "a box to indicate" each month, because a sideways scroll into the next month is hard to notice. Keeps D1257 (no month band row over the dates). Options drawn on the real app and put to him on the day-window questions page (chat 223); his D3024 chose E, the cyan line alone (against the recommended grey B). Build with the next Leave War batch, checked beside `raptor-port/docs/mock/2026-12-01-month-edges/img/m-E-*`; the design guide's colour table gains the use, read as a guide change.
+### [LW-NIGHT1223-OLDER] Small older Leave War faults from the month-line job (the night of 23 Dec 26)
+From `raptor-port/docs/handpass/2026-12-23-lw-month-line.md`, each older than that job unless it says so:
+1. In a test browser set to a 1.25 picture scale, one Ctrl+scroll step in with the dates pinned: the whole pinned date row stands 2.7px left of its columns (3 of 3). In a real window at 125%, as his PC runs, it did not appear: at most 0.8px over 11 months. Nothing to do unless he sees it.
+2. A dragged block goes dark once its window opens, while one tapped day stays lit; the approved drawing for D3024 shows the block still lit. His to say which is wanted.
+3. **Not older, left by that job:** over a 1st closed to members the month line is a little darker in the pinned dates. Three tries, none clean; the cause is a 1px left edge on the date headings.
+4. One person's OIL tracker is hidden when their row goes but never forgotten: the OIL tab stays lit over nothing and the tracker opens again when the row returns (`Matrix.tsx`, the tracker's drawing line; both code reads).
+5. The window of a person with no row still offers their OIL figure: pressing it closes the window and opens nothing (`PersonWindow.tsx`).
+6. On a phone, fully zoomed out, the figures under Balances lose their upper half in some rows.
+7. The corner still reads the old year while 1 January stands just right of the names.
+8. Not reproduced, from a code read: changing a posting that has run (another choice, or a later date) lifts the archive without asking whether the callsign has since been taken, as "Undo post out" does ask (`leavewar/sync.ts` postOut). A failing unit test first; near the multi-squadron work.
+9. The grid settles 13 to 25px up or down as the fingers lift from a pinch.
+10. Not a fault, left over from [LW-MONTH-EDGES]: the design guide's colour table is still to gain the cyan month line (D3024), a working-guide change with its two reads.
+**Place:** low, with the next Leave War batch; 8 first if it reproduces.
+
+### [PINCH-PAGE-LEFT] A page left in the middle of a zoom (from a code read, 23 Dec 26; not reproduced)
+Ctrl+scroll on the Leave War and press another tab within about 0.2 seconds, or put a third finger on a tab: `finish()` in `src/ui/pinchzoom.ts` still writes the zoom, measured off a page no longer drawn, and hands what is left of the scroll to the page he went to. The Leave War's month lines and outline right themselves on return (a browser test holds it). The design is ready: `finish()` returns when its page is not drawn, so he comes back to the grid as it was; its tests first, and nothing fixed if none fails. Shared by the Leave War, Quals, the board, the OIL tab and Balances. **Place:** low; its own small check across the five.
 
 ### [LW-HOURS-BY-LENGTH] A leave with set hours counts as a half or a whole day by its length (his D2968; filed 29 Nov 26, chat 221) — OPEN
 - **His ruling, D2968:** "based on duration", answering his own "how does the app recognise if that input is 0.5 or 1?" about a set-hours leave. Today `leavewar/absences.ts` rowPortion counts it by the halves it touches (10:00–14:00 across noon = 1); medRowPortion already counts a medical by length (six hours or less = a half, its half the side of noon its middle falls on).
@@ -986,18 +1002,6 @@ and 10:00–11:00 — raise nothing: the checks compare people, never the device
 squadron or two. **Steps:** tests first; the warning's words and look drawn and shown to him before the build (D1625,
 something new he will see); a short walk. The cross-squadron half waits for the multi-squadron build ([MULTI-SQN-DESIGN]).
 **Place:** the schedule's next batch.
-
-### [SANS-CHIP-ON-SANS] The Post out sheet offers "SANS" to a man already SANS (found 17 Nov 26, chat 102's SANS drawing helper, E2)
-**What:** the posting's four chips (Overseas Sqn, Delete, SANS, Transfer to Sqn) hide "SANS" only for ground crew
-(D1709 — `raptor-port/src/leavewar/ui/OutcomeChips.tsx`, its `noSans`, set from the man's ground-crew mark at its three
-doors: `BidPicker.tsx` twice, `Matrix.tsx`, `SelectSheet.tsx`); a man already SANS is offered "SANS" too, which posts
-him out to what he already is. His D2163 (17 Nov 26): the SANS chip is not offered for a SANS man. Host-checked in the
-code 17 Nov 26 (chat 103): `noSans` reads only the ground-crew mark. Not yet checked: whether today's Post out sheet
-opens on a SANS man's row at all (D2163's reading) — the fix's first step, on the app.
-**Steps:** tests first — a SANS man's Post out sheet (each of the three doors) shows Overseas Sqn, Delete and Transfer
-to Sqn, no SANS; then `noSans` set for a SANS man as for ground crew; a short walk. Nothing new to see, so no drawing
-(D1625). Independent of the multi-squadron build (D2086, D473).
-**Place:** the next Leave War batch (D490).
 
 ### [SCHED-SMALL-TIDY] The code reads' tidiness note on the schedule's small fixes (D489 — filed, not fixed; 17 Nov 26)
 **What:** the fresh Opus reader's tidiness note on `claude/sched-small-fixes`: in the schedule's tap code

@@ -12,3 +12,4 @@ His answer: *"1A is this being built in the multi sqn batch? or its built alread
 - On 1, answered to him: neither built nor planned. Chat 530 (10:33) searched the rulings, the backlog and its branch: one posting is kept a person, there as on `main`; its advice, filed now, built once the batch is on `main`, since the batch reads that one record in many places. To file: [PO-SECOND-POSTING].
 - *"yes add the tool"*, to: "Do you want me to add the tool that sends single browser tests to GitHub to the backlog as a job of its own?" Filed as [E2E-SEND]; not built.
 - 3, explained again with the case of Ace and a picture: *"3A"*: the window closes and the app says nothing. THE ROUND ENDS HERE.
+- Recorded as: 1, D4420 and 2, D4421 (both on the Quals job's branch); 3, D4422.
