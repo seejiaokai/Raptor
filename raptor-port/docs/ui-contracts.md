@@ -1383,7 +1383,10 @@ history).
   The gold dots, the bubble, "To go out"'s who and when, the phone's hint and the Leave War's person window ask the same.
   A day between two of a line's runs shows nothing of it. A line about an input as a WHOLE (a shared meeting's hours, a duty with
   ALL AVAIL in it) belongs to the input: it stays under the input's heading as that reads now and still opens it after one of
-  its people leaves or joins. On "Week", with no day picked, a line opens from the first day of the week its input stands on
+  its people leaves or joins. In a squadron the input has left altogether (it had a day there and has none now), its older lines
+  keep the title and kind they were written with and lead nowhere: what it became since is not that squadron's to read (D2243,
+  D4432). The Leave War's person window tells a morning from an afternoon, and two leaves of set hours, by the line's own `part`,
+  and a mark that names an input marks that one alone. On "Week", with no day picked, a line opens from the first day of the week its input stands on
   (`lineInputIn`), not only from the first day it names. Pins: `state/history-readers.test.ts` (a reader that takes a
   line's first input, or its outer edges, by hand fails there).
 - **The window** — the ALL AVAIL window's pattern (D167, D38–D41): moved by its six-dot grip, resized by its corner on a

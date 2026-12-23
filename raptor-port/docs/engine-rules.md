@@ -4645,16 +4645,25 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
     approved leave and leave filed on the Inputs page, a bid, and the words of its Undo and Redo; a whole day stays "LL 20 Jul".
     The half is part of what makes one line, so a morning's change and an afternoon's are two lines, and so are two half-day
     leaves approved, moved, sent back or deleted in one press. A change of times reads "AM → PM". Leave with set hours that are
-    neither half names no half; its hours stand where a line gives them. Only leave: a medical is named as it was.
+    neither half names no half; it gives its hours, "LL (10:00–11:00)", and still does once it is sent back to a bid (D4434). Only leave: a medical is named as it was.
   - **One line for one change:** one man's days of one kind of absence with one old value going to one new value. Any other
     kind of input keeps a line of its own.
   - **Each squadron is told its own days, under a man who is its own there** (`tellDays`; D2243, D663): a line across the
     day a man changes squadron is two lines, and an input shared by men of two squadrons is told in both. The dates, times,
     kind, hand-over, put-in, taken-out and deleted lines and a bid's Move all go through this one teller. A person who may
     write in one squadron alone gives one line there; but their own leave, changed before they move squadron, is told in each
-    squadron on its own days (D4418; `state/perms.ts elogOwnLeaveOk`). The teller asks the roster alone whose day each day is,
-    then asks once a squadron whether the person may tell it (`elogMayFile`); days they may not tell go with another squadron of
-    the same line, else to their own, never to the squadron on screen.
+    squadron on its own days (D4418; `state/perms.ts elogOwnLeaveOk`), and so is the line that they left leave they shared. The
+    teller asks the roster alone whose day each day is, then asks once a squadron whether the person may tell it (`elogMayFile`).
+  - **Days they may not tell go to one stand-in, or nowhere** (`engine/editlog.ts elogStandIn`; D2194, 24 Dec 26). A line about a
+    Leave War's own record (a bid, a posting, an award, a typed balance, a grade): that war's squadron, handed on by its writer as
+    `war`, which is not saved. Any other line about a man: the squadron that is his today. Never the giver's own squadron as
+    such, nor the one on screen.
+  - **A squadron the input has left altogether hears that it left, and no more** (D4432, 24 Dec 26). The callers hand the teller
+    facts (`Telling`), and each squadron's copy is worded of the input as THAT squadron last had it: its kind, title and part, in
+    the words, on the row and in the words of its Undo (`undo/describe.ts describeFor`). What else the same save changed is told
+    only where it still has a day, and never handed back to the squadron it left as a stand-in.
+  - **A line about leave or a bid keeps the part of its day it is about** (`part`: `am`, `pm` or its set hours; D4419, D4434): the
+    line's own record says it, and no reader works it out again from the day or from the input as it is now.
   - **A line about an input of several, or with ALL AVAIL in it, is about the input as a whole** (`aboutOf`; 23 Dec 26). Its row
     says so (`all: 1`), and `sub` is then only the name that squadron's copy is kept under. It is told to the squadrons of the
     people in the input both before and after the press; where nobody stays, of those it holds after, or held when deleted. ALL
@@ -4671,7 +4680,9 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
     (`engine/lineinput.ts`: `lineIds`, `lineNames`, `lineInputOn`, `lineInputIn`; `editlog.ts` `lineRuns`, `rowTouches`, `lineReaches`).
   - **The standing check** (`src/testing/history-rule.ts`, in every test file): after every command, Undo and Redo of any
     test it works out from the saved records what the history should say and to whom, and fails on a false, missing, doubled or
-    misplaced line, on one told to a squadron with nobody of it, and on an older line that no longer leads to its input. A new saved collection does not compile until it answers there.
+    misplaced line, on one told to a squadron with nobody of it, on an older line that no longer leads to its input, on a squadron
+    told more than that the input left it (rule 13), on a line of the wrong part of the day (14) and on a bid gone with no line
+    marked so (15). A new saved collection does not compile until it answers there.
   - Not built: the gaps filed as `[HIST-BID-HALF-LOST]`, `[HIST-SHARED-ROW-HOURS]`,
     `[HIST-CUT-NOT-ADDED]`, `[HIST-OIL-ONE-DAY]` and `[HIST-DATES-YEAR]`.
   **More of what one line says:**
@@ -4695,7 +4706,7 @@ Who changed which detail, when, and what it was before. Distinct from
 attribution); this is a per-key record with a name and a clock on it.
 
 `ELOG = {rows, cap, next}`, each row
-`{seq, t, who, pid, di, date, end?, wdate?, wend?, runs?, wruns?, iid?, iids?, sect?, sub?, one?, all?, key, lbl, from, to}` — a ring buffer, oldest dropped (the
+`{seq, t, who, pid, di, date, end?, wdate?, wend?, runs?, wruns?, iid?, iids?, itype?, iname?, part?, sect?, sub?, one?, all?, key, lbl, from, to}` — a ring buffer, oldest dropped (the
 cap: 2,000 since `[DRAFT-PENDING]`; it was 400 while the log lived only as long as the tab).
 
 **The rows' keys move with the key space** (audit, 12 Aug 26). A delete or

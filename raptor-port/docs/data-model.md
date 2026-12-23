@@ -693,6 +693,7 @@ Today the rows `settings/seen:<pid>`, holding each squadron's cursor under `unit
 | `date`, `endDate` | date | no | the calendar day(s) it is on — the span after for an absence |
 | `wasDate`, `wasEndDate` | date | no | an absence's span before, when it moved |
 | `inputId` | ref Input | no | the input a line is about |
+| `part` | string | no | which part of its day a line about leave or a bid is about: `am`, `pm`, or its set hours, `10:00–11:00`; empty, the whole of it (24 Dec 26). The app never works it out again from the input |
 | `subjectPersonId`, `subjectField` | ref Person, string | no | a Quals line's person and which of his details (`sub`, `fld` — kept by id, so a rename or a reused callsign never mixes two men); an absence line's person (`sub`); the hand-over line of an input of one (`fld` = `whose`, `sub` = the person it was handed to — 13 Oct 26) |
 | `aboutWhole` | boolean | no | the line is about the input as a whole (`all`: it held several people, or ALL AVAIL), not about `subjectPersonId`, who is then only the person this squadron's copy is filed under. Never with `onePerson`, nor on a hand-over (23 Dec 26) |
 | `onePerson` | boolean | no | the line is about one person put into or taken out of an input (`one`), `subjectPersonId` |
@@ -1897,7 +1898,9 @@ squadron are judged by whose they are:
   or a master admin (as built; D2240's correction, D2241) — until the Transfer batch rules who else (filed).
 - *The change history* (H5): an `EditLog` line's squadron is a field of the line, and a line is written straight to
   storage, never as a record of a command, so the gate never sees one. Two doors hold it instead: a line about one man or
-  an Undo's line names another squadron only where the person giving it may file there (else it is the unit in view's),
+  an Undo's line names another squadron only where the person giving it may file there (else, since 24 Dec 26, a line about a
+  Leave War's record is that war's squadron's, any other about a man the squadron's that is his today, and a line about nobody
+  the squadron's in view: `engine/editlog.ts elogStandIn`; where its giver may not file there either, it is not kept),
   and a line kept, rewritten or deleted inside a person's command needs, in the line's squadron, admin from an admin and
   home or rights there from anyone else; the squadron in view is asked as well, and a line its giver may file in neither is
   not kept — a View right writes nothing there (job 2, 19 Nov 26: Astra 5); a line naming nobody (an Undo's own line) its
@@ -1915,7 +1918,10 @@ squadron are judged by whose they are:
   the same two): the line is about an absence, and nothing else; it is about the person who made the command and names them as
   its maker; that squadron is theirs on every day it names, all still to come; and the command running, a person's own, has
   itself changed leave or a bid that is theirs alone on every one of those days, any input it names among them. An admin's own
-  leave the same. It gives no right there: they read nothing in it, and may still change only what they could. At the database step the `EditLog` table takes a unit column and the same rule.
+  leave the same. **One line more under it (24 Dec 26): that they are OUT of leave they shared**, where they re-word their own
+  part of it and that part goes on as their own. Then the command must itself have changed that one input, which was leave,
+  held them before and does not after; the line's days lie within it as it was; and the line keeps that leave's kind, title and
+  part as they were, with no mark, no old value and no new one. It gives no right there: they read nothing in it, and may still change only what they could. At the database step the `EditLog` table takes a unit column and the same rule.
 - *An admin's bell lines and read records* (his D2194): a `Notice` addressed to another person, and another person's
   `EditLogSeen` / `LeaveApprovalsSeen` / `AccessRequestSeen` row (the last judged by its account's person;
   job 2, 19 Nov 26: SEC-1; a `NoticeSeen` row left this list on 24 Nov 26 — its owner alone writes it, whoever runs the
