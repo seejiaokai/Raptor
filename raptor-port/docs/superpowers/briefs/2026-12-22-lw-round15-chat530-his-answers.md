@@ -106,3 +106,11 @@ His words, in order: *"with the new leave war batch design. can u look for that,
 
 - What was put to him: one drawing of both windows, then one build and one check, for the new day window ([LW-DRAG-LISTS-LEAVE], D3027), "Save" with its closing rule, the document button ([DOC-ONE-BUTTON]), the amber "Delete?" in these windows (D4413) and the numbers on "Approve" and "Refuse" (D4410). The three faults the walks found are fixed before it, not held for it. D3027 already puts the day window after the multi-squadron batch is live.
 - His last message gives the reason for one job; the agent reads it as his yes and told him so, his to correct. The document button only as wide as what it holds, and the Save page's three answers, are still open.
+
+## 23 Dec 26, to chat 548: question 20 (SANS picked in Post out, then no longer offered)
+
+His words: *"ok so i hand off? yes ill pick A"*
+
+- What was put to him, with three pictures (`D:/raptor-work/548/q20/img`): he is posting Hex out and has picked SANS; before the press SANS stops being a choice, for example because another admin ticks Hex as SANS on the Quals page. **A (recommended, his pick):** nothing is picked, and "Post out" stays dim until he chooses. B: it changes to Overseas Sqn by itself, and one press would archive Hex and suspend the account.
+- Rule line OWED before item 13b is built: by Opus, checked by a fresh Opus. It stands beside D2163, D3164 and D4433 (read those first).
+- Sent to chat 543 the same day.
