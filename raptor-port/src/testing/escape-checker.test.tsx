@@ -29,6 +29,15 @@ it('something open inside a window with a shade that says neither that it is a p
   const win = join(put('<div class="airpop"></div>')); join(put('<div class="little"></div>', win))
   expect(said()).toEqual([expect.stringMatching(/div\.little is in the app's one Escape list and stands inside div\.airpop, which draws a shade/)])
 })
+it('…also where the window round it never joined, which what joined inside it would have hidden', () => {
+  const win = put('<div class="airpop"></div>'); join(put('<div class="little"></div>', win))
+  expect(said()).toEqual([expect.stringMatching(/div\.little is in the app's one Escape list and stands inside div\.airpop, which draws a shade/)])
+})
+it('…and nothing is said of one that says it is the window, or a part of a window that joined', () => {
+  join(put('<div class="ic-pick"></div>', put('<div class="ic-pickwrap"></div>')), { holds: true })
+  const win = join(put('<div class="airpop"></div>')); join(put('<div class="little"></div>', win), { inPlace: true })
+  expect(said()).toEqual([])
+})
 it('…one that a test\'s own stand-in holds is asked about too; the stand-in itself is not', () => {
   put('<div class="askcard"></div>', put('<div class="bidsheet" data-stand-in></div>'))
   expect(said()).toEqual([expect.stringContaining('div.askcard stands over the page')])

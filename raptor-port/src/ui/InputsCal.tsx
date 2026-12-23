@@ -393,7 +393,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
      finding 3; Astra's scenario 18: with an input's window beside the day, Escape did nothing, or closed that window, typing and
      all). The app's one list says so (ui/sheetfocus.ts). Escape ends it exactly as Cancel
      does (a new note keeps its words — cancelPick). */
-  useStands(() => document.querySelector<HTMLElement>('.ic-pick'), pickFor != null, () => cancelPick())
+  useStands(() => document.querySelector<HTMLElement>('.ic-pick'), pickFor != null, () => cancelPick(), { holds: true })
 
   /* THE PICKER'S THREE ENDS, one body each — its Cancel, Escape and OK all come here. A note being WRITTEN is finished
      by its picker whichever way that closes: with the people ticked, or — with none — as its words alone, exactly as
