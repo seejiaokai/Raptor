@@ -11,7 +11,7 @@
 5. **The builder is a fresh Opus,** from the copy `D:/raptor-work/541/design4/copy`: tests first, red on the code as it stands, then the text part by part.
 6. **Turned expectations (D4303)** are told to him as section 8 has them, by D4383.
 7. **Runs:** the six older window files that the designer did not run again on the last text, and the whole folder, once each on the final build.
-8. **The readers:** a fresh security Opus and another fresh Fable, then Astra's two sessions on 27 Dec, before he signs in (D4383).
+8. **The readers:** a fresh security Opus and another fresh Fable, before he signs in. Astra's read of it is skipped, on his word (D4384).
 9. **If the same kind comes back a third time,** the host puts to him that it is accepted in writing instead of fixed: the sealed window is what holds his sign-in (section 4).
 
 ---

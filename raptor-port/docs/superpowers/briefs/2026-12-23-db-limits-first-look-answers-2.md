@@ -11,3 +11,9 @@ Put to him about 16:00, after `2026-12-23-db-limits-first-look-design-3-reads.md
 **Under B, not chosen:** leave them; Astra reads the version as it is, and he signs in knowing about these faults.
 
 The rule is D4383.
+
+## His change to the readers, the same evening
+
+While the security Opus and the Fable read the fourth design (about 19:20), with no question put to him: *"My basic plan expires on 7 Jan. I'll like to skip the Astra review and continue if it works"* (23 Dec 26, to chat 541). He had turned off the renewal of Microsoft 365 Business Basic that day.
+
+**How it is read (the agent's reading, told to him at once):** Astra's two sessions of 27 Dec are not waited for before his first sign-in. "If it works" means: the two readers now at work find no serious fault, or none that he has not decided. Everything after the first look that makes, changes or deletes something keeps its full checks (D4310). The rule is D4384.

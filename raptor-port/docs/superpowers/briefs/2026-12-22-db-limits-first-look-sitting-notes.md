@@ -1,4 +1,4 @@
-# The sitting notes for the first look, one command — [DB-LIMITS-TEST] (chat 523, 22 Dec 26; brought up to the fourth design by chat 541, 23 Dec 26) — DRAFT until its reads are in, Astra's of 27 Dec included
+# The sitting notes for the first look, one command — [DB-LIMITS-TEST] (chat 523, 22 Dec 26; brought up to the fourth design by chat 541, 23 Dec 26) — DRAFT until its two reads are in; Astra's is skipped (D4384)
 
 For the first look as D4323, D4326, D4351, D4352, D4380, D4382 and D4383 made it. They replace `2026-12-20-db-limits-sitting-notes.md` for this step; that page still holds for the later commands, which are switched off.
 Every line he can meet, with what was sent: `raptor-port/docs/superpowers/plans/2026-12-23-db-limits-first-look-redesign.md`, section 9, with what its section 12, part 6, adds for the alarm, and the alarms the last two designs change (`2026-12-23-db-limits-first-look-design-3.md`, section 3; `2026-12-23-db-limits-first-look-design-4.md`, section 6).
