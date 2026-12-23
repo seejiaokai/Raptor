@@ -7,10 +7,14 @@
    person never took one. It gives its hours instead, "LL (08:00–09:00)", so two such leaves on one morning can be told apart
    (his D4434). Only leave: a medical, a SANS availability or a duty is
    named as it always was. */
-import { inpLabel, isLeave } from '../engine/inputs'
+import { inpKindTag, inpLabel, isLeave } from '../engine/inputs'
 import { codeInWords } from './engine/codes'
 
 export type LeaveHalf = 'am' | 'pm' | null
+/** WHICH PART OF ITS DAY a leave takes, as one value: '' a whole day (and anything that is not leave), a picked half, or its set
+ *  hours, "10:00–11:00" */
+export type LeavePart = '' | 'am' | 'pm' | `${number}:${string}`
+export const isSetHours = (p: LeavePart): boolean => p !== '' && p !== 'am' && p !== 'pm'
 /** what is read of an input here: its kind, and the hours it is kept with */
 type InputHours = { type?: unknown; allday?: unknown; half?: unknown; s?: unknown; e?: unknown } | null | undefined
 /** which half of the day this leave is; 'hours' where it has set hours that are neither; null for a whole day, and for
@@ -27,12 +31,21 @@ export function leaveHalf(inp: InputHours): LeaveHalf { const c = leaveCut(inp);
 const clock = (m: unknown) => { const n = Number(m), two = (x: number) => String(x).padStart(2, '0'); return `${two(Math.floor(n / 60) % 24)}:${two(n % 60)}` }
 /** the hours of a leave of set hours, "08:00–09:00"; '' for every other */
 export function leaveHours(inp: InputHours): string { return leaveCut(inp) === 'hours' ? `${clock(inp!.s)}–${clock(inp!.e)}` : '' }
-/** a name with the part of the day it is about: its half, else the set hours given, else the name alone */
-export function withPart(name: string, half: LeaveHalf, hours = ''): string {
-  return half ? codeInWords(name, false, half) : hours ? `${name} (${hours})` : name
+/** a name with the part of the day it is about; a whole day, the name alone */
+export function withPart(name: string, part: LeavePart): string {
+  return part === 'am' || part === 'pm' ? codeInWords(name, false, part) : part ? `${name} (${part})` : name
 }
-/** an input by its name, a half-day leave with its half and one of set hours with its hours; `half` where a line is about less
+/** the part of an input's day */
+export const leavePart = (inp: InputHours): LeavePart => (leaveHalf(inp) ?? leaveHours(inp)) as LeavePart
+/** the part of a bid, by its grid code */
+export const codePart = (code: unknown): LeavePart => { const c = String(code ?? ''); return c.startsWith('*') ? 'am' : c.endsWith('*') ? 'pm' : '' }
+/** an input by its name, a half-day leave with its half and one of set hours with its hours; `part` where a line is about less
  *  than the whole of it */
-export function labelWithHalf(inp: InputHours, half: LeaveHalf = leaveHalf(inp)): string {
-  return withPart(inpLabel(inp), half, leaveHours(inp))
+export function labelWithHalf(inp: InputHours, part: LeavePart = leavePart(inp)): string {
+  return withPart(inpLabel(inp), part)
+}
+/** WHAT A LINE'S ROW KEEPS OF THE INPUT IT NAMES: its kind, its own title, the part of its day and its group. One body for the
+ *  writer (state/changelines.ts lineAbout) and for the guard that holds a line to it (state/perms.ts elogOwnLeaveOk) */
+export function rowNames(inp: any): { itype: string; iname?: string; part?: string; grp?: string } {
+  return { itype: String(inp?.type || ''), iname: inpKindTag(inp) ? inpLabel(inp) : undefined, part: leavePart(inp) || undefined, grp: inp?.grp ? String(inp.grp) : undefined }
 }

@@ -65,6 +65,7 @@ export type ELogRow = {
   iid?: string        // the input the line is about (an absence line)
   grp?: string        //   and, for one record of a SHARED input, its group id — the changes window files the men of one filing under one item (D663)
   itype?: string      //   and its TYPE, so a gone input's item keeps its name ("Input · Ranger · LL" — [CHG-BY-ITEM], Astra FR-04)
+  part?: string       //   and which part of its day a line about leave is about: 'am', 'pm', or its set hours (leavewar/leavewords.ts LeavePart)
   iname?: string      //   and its own TITLE where it had one ([INPUT-OWN-TITLE]) — a deleted "Sports day" is not headed "Event"
   iids?: string[]     // EVERY input the line is about, when more than one (a war move files the moved day as a new record —
                       //   the line keeps the one it left too, so "To go out" finds it by id: Astra's round-3 read, R3-02)
@@ -270,6 +271,7 @@ export function elogLoad(): void {
     if (typeof x.iid === 'string' && x.iid) r.iid = x.iid
     if (typeof x.itype === 'string' && x.itype) r.itype = x.itype
     if (typeof x.iname === 'string' && x.iname) r.iname = x.iname
+    if (typeof x.part === 'string' && x.part) r.part = x.part
     if (typeof x.grp === 'string' && x.grp) r.grp = x.grp
     if (typeof x.sect === 'string' && x.sect) r.sect = x.sect
     if (typeof x.sub === 'string' && x.sub) { r.sub = x.sub; if (typeof x.fld === 'string' && x.fld) r.fld = x.fld }
@@ -534,7 +536,7 @@ export function keyLabel(key: any, days: any[] = DAYS): string {
 
 /** WHOSE HISTORY A LINE IS KEPT IN, the one answer: the writer (push) and a line that tells several days (state/changelines.ts
  *  wordLines, which gives each squadron its own days) both ask it. Null: its giver may file it nowhere. */
-export function elogUnitFor(row: LineAt & { pid?: string | null }, unit?: string): string | null {
+export function elogUnitFor(row: LineAt & { pid?: string | null }, unit?: string, war?: string): string | null {
   /* whose history it is, read now, not when a held line is kept: a line about one man with no schedule place (his Quals,
      his absence, his posting — `sub` with no key) is his own squadron's, wherever it was made from (the master changing a
      149 man from 142's view filed it in 142's history, which 142's members read — the fix's blind read, F2); any other
@@ -542,24 +544,23 @@ export function elogUnitFor(row: LineAt & { pid?: string | null }, unit?: string
   /* (the fix read, 18 Nov 26 — Astra 3, Opus 3: `sub` is a PERSON only where the roster has him — a mission-role answer's
      `sub` is its formation's row id, read as a man with no home and filed under the demo's 142; and a writer that knows
      whose line it is says so — an Undo or Redo of one man's change, filed with the change it takes back) */
-  /* (the second fix read, security H5: a squadron other than the unit in view only where the person giving the line may
-     file there — HOOKS.elogUnitOk; else the unit in view's, as every other line) */
+  /* (the second fix read, security H5: a squadron only where the person giving the line may file there — elogMayFile; else
+     elogStandIn, below) */
   /* (the reshape plan §3.2 A-i — the day always given: the line's own date, today when it has none) */
-  const u0 = unit || (row.sub && !row.key && (PEOPLE as any)[row.sub] ? (homeUnitOf(row.sub, isoOk(row.date) ? row.date! : todayIso()) ?? UNIT) : UNIT)
-  /* (job 2 — Astra's 5: the unit in view is asked as well; a line its giver may file in neither is not kept — a View
-     right writes nothing there, and none of his commands there goes through) */
-  /* (job 2's fix read, 1: a line naming nobody — an Undo's or a Redo's own line — that its giver may not file in the
-     squadron in view goes to his own squadron: a 142 member with View of 149, 149 in view, undoing his own input's
-     change, kept no line at all) */
-  const own = HOOKS.elogOwnUnit()
-  /* (an Undo's or a Redo's own line goes where its step was told, though the man who presses it has changed squadron since:
-     D3461, a change and its Undo meet in one list. And a man's change to his own leave, made before he moves squadron, goes to
-     the squadron that is his on its days: D4418. The write guard asks the very same — state/perms.ts elogLetIn) */
-  if (elogMayFile(u0, row)) return u0
-  /* (a line about one man never falls to the squadron in view, which may have nothing to do with him: Hunter, 142's, moving to
-     150, read 149's page and changed his own leave, and 149 was told both his remarks — 23 Dec 26. It goes to its giver's own) */
-  const aMan = !!row.sub && !row.key && !!(PEOPLE as any)[row.sub]
-  return !aMan && u0 !== UNIT && HOOKS.elogUnitOk(UNIT) ? UNIT : own && HOOKS.elogUnitOk(own) ? own : null
+  const man = row.sub && !row.key && (PEOPLE as any)[row.sub] && !(PEOPLE as any)[row.sub].special ? row.sub : null
+  const theirs = unit || (man ? homeUnitOf(man, isoOk(row.date) ? row.date! : todayIso()) : null) || UNIT
+  return elogMayFile(theirs, row) ? theirs : elogStandIn(man, theirs, war)
+}
+/** WHERE A LINE GOES WHOSE OWN SQUADRON (`not`) ITS GIVER MAY NOT TELL, the one answer; null, nowhere. A line about a record of a
+ *  Leave War: that war's squadron (`war`), whose record it is and whose admins alone may change it. Any other about a man: the
+ *  squadron that is his TODAY. Never the giver's own as such, nor the one on screen, which may have nothing to do with him
+ *  (Hunter, 142's, moving to 150, read 149's page and changed his own leave, and 149 was told both his remarks, 23 Dec 26;
+ *  D2194). A line about nobody, an Undo's or a Redo's own: the squadron on screen, else its giver's own (a 142 member with View
+ *  of 149, 149 on screen, undoing his own input's change). */
+export function elogStandIn(man: string | null, not = '', war?: string): string | null {
+  const ok = (u: string | null): string | null => (u && u !== not && HOOKS.elogUnitOk(u) ? u : null)
+  if (war) return ok(war)
+  return man ? ok(homeUnitOf(man, todayIso())) : ok(UNIT) ?? ok(HOOKS.elogOwnUnit())
 }
 /** may the person giving this line have it kept in this squadron: by their rights there, or let in for what the line is (an Undo's
  *  or a Redo's own, D3461; their own leave, D4418). The write guard asks the very same (state/perms.ts elogLetIn). */
@@ -568,8 +569,8 @@ export const elogMayFile = (unit: string, row: LineAt & { pid?: string | null })
    row deleted in the same write. Held while a command runs (DEFER) — the identity is given when the line is KEPT, so a
    refused command burns none and the order is the order kept; kept with no command running, it goes through the door
    (a saved group of its own, with its batch). */
-function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
-  const u = elogUnitFor(row, unit)
+function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string, war?: string) {
+  const u = elogUnitFor(row, unit, war)
   if (u == null) return
   const keep = () => {
     /* the step it is a line of, asked as it is kept — inside its command (the state layer answers: state/store.ts) */
@@ -623,12 +624,13 @@ export function logEdit(key: any, from: any, to: any) {
    (an input, a Leave War record) is on ITS dates, which may lie in any week; `iid` names the input it is about. */
 export type LineAt = {
   date?: string | null; end?: string | null; wdate?: string | null; wend?: string | null
-  iid?: string | null; itype?: string; iname?: string; grp?: string; key?: string; sect?: string; from?: string; to?: string; sub?: string; fld?: string
+  iid?: string | null; itype?: string; iname?: string; part?: string; grp?: string; key?: string; sect?: string; from?: string; to?: string; sub?: string; fld?: string
   iids?: string[]; days?: string[]; wdays?: string[]
   runs?: DayRun[]; wruns?: DayRun[]
   one?: 1 | boolean
   all?: 1             // about the INPUT AS A WHOLE, not about one man's days (below, logAction)
   unit?: string       // whose history the line is, where its writer knows it (an Undo / Redo of one man's change) — never stored as such: it becomes the row's `u`
+  war?: string        // a line about a record of a Leave War: that war's squadron, for elogStandIn alone. Never stored, and never on a line that names an input (`iid`)
   rv?: 'undo' | 'redo'; steps?: string[]   // an Undo's or a Redo's own line: which, and the steps it reversed ([DRAFT-COUNT-AFTER-UNDO])
 }
 export function logAction(di: any, text: string, at?: LineAt) {
@@ -649,6 +651,7 @@ export function logAction(di: any, text: string, at?: LineAt) {
   if (at && at.iid) row.iid = at.iid
   if (at && at.itype) row.itype = at.itype
   if (at && at.iname) row.iname = at.iname
+  if (at && at.part) row.part = at.part
   if (at && at.grp) row.grp = at.grp
   if (at && at.sect) row.sect = at.sect
   if (at && at.sub) { row.sub = at.sub; if (at.fld) row.fld = at.fld }
@@ -667,7 +670,7 @@ export function logAction(di: any, text: string, at?: LineAt) {
   if (at && at.runs && at.runs.length) row.runs = at.runs.slice()
   if (at && at.wruns && at.wruns.length && left) row.wruns = at.wruns.slice()
   if (at && at.rv) { row.rv = at.rv; row.steps = (at.steps || []).slice() }
-  push(row, (at && at.unit) || undefined)
+  push(row, (at && at.unit) || undefined, (at && at.war) || undefined)
 }
 
 /* newest first, optionally narrowed to one day — the listed view's whole

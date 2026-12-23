@@ -13,11 +13,12 @@
    filed under: it goes with the input while that stands on the day asked, whoever has joined or left since.
    · `lineItem` — WHOSE AND WHAT IT WAS, for the item it stands under and that item's title: the line's own record where the
      input is no longer that man's, whatever has become of the input since. */
-import { holds, inpById, inputSpanIso } from './inputs'
+import { holds, inpById, inputSpanIso, inputTouches } from './inputs'
 import { PEOPLE } from './people'
+import { homeChangesOf, homeUnitOf } from './roster'
 import { lineReaches, lineRuns, type LineDays } from './editlog'
 
-export type LineOf = LineDays & { iid?: string; iids?: readonly string[]; sub?: string; one?: unknown; all?: unknown }
+export type LineOf = LineDays & { iid?: string; iids?: readonly string[]; sub?: string; one?: unknown; all?: unknown; u?: string }
 /** every input the line names, the first day's first */
 export const lineIds = (r: LineOf): string[] => [...new Set([...(r.iid ? [r.iid] : []), ...(r.iids ?? [])])]
 /** does the line name this input at all (by any of its ids)? */
@@ -27,7 +28,17 @@ export const lineNames = (r: LineOf, iid: string): boolean => r.iid === iid || (
 export const lineIsOneMans = (r: LineOf): boolean => !r.all && (!!r.one || lineIds(r).length > 1)
 /* is this input still the line's man's? A man put in or taken out (`one`), and a change to the whole of it (`all`), are lines
    about the INPUT, which they stay; and a man the roster does not have is not asked for */
-const isHis = (r: LineOf, x: any): boolean => !!r.one || !!r.all || !r.sub || !(PEOPLE as any)[r.sub] || holds(x, r.sub)
+/* …nor is it followed out of the squadron whose history the line is in: that had a day of it and has none left, so what it has become
+   since is none of theirs (D2243, D4432). A line kept in a squadron that never had one of its days, because its giver might not
+   tell the one that did (editlog.ts elogStandIn), leads to its input as ever */
+const wasThere = (r: LineOf): boolean => {
+  const man: any = r.sub ? (PEOPLE as any)[r.sub] : null
+  if (!man || man.special) return true
+  const { now, was } = lineRuns(r)
+  return [...now, ...was].some(([a, b]) => [a, ...homeChangesOf(r.sub, a, b)].some(d => homeUnitOf(r.sub, d) === r.u))
+}
+const left = (r: LineOf, x: any): boolean => !!r.u && !inputTouches(x, r.u) && wasThere(r)
+const isHis = (r: LineOf, x: any): boolean => !left(r, x) && (!!r.one || !!r.all || !r.sub || !(PEOPLE as any)[r.sub] || holds(x, r.sub))
 
 export function lineInputOn(r: LineOf, iso?: string | null): any | null {
   const his = lineIds(r).map(id => inpById(id) as any).filter(x => x && isHis(r, x))
@@ -50,5 +61,6 @@ export function lineItem(r: LineOf, iso?: string | null): { id: string; inp: any
   if (here) return { id: String(here.iid), inp: here }
   const own: any = ids.length === 1 ? inpById(ids[0]) : null
   if (!own) return { id: ids[0] ?? '', inp: null }
+  if (left(r, own)) return { id: ids[0]!, inp: null }
   return isHis(r, own) ? { id: ids[0]!, inp: own } : { id: `${ids[0]}~${r.sub}`, inp: null }
 }

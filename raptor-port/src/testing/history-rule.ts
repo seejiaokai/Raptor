@@ -116,9 +116,11 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   const mine = rows.filter(r => !r.rv && !NOT_THE_APPS?.test(r.lbl)), at = (r: ELogRow, d: string) => m.E.rowTouches(r, d)
   const name = (p: string) => String((m.P.PEOPLE as any)[p]?.cs ?? p)
   /* the squadron that is his on a day; null, where the person who pressed may write nothing there, or he has none. His own
-     change to leave of his alone, on a day still to come, may be told there all the same (D4418) */
+     change to leave of his alone, on a day still to come, may be told there all the same (D4418); not where the record was, or is
+     now, something else on days no leave of his had (an appointment of four days made leave on one of them) */
   const today = m.R.rosterToday(), own = new Set(carried.filter(c => JSON.stringify(c.before ?? null) !== JSON.stringify(c.after ?? null)).map(c => c.collection + c.id))
-  const his = [...B, ...A].filter(h => h.man === String(env.actor?.personId ?? '') && (h.bid ? own.has(h.at) : own.has(h.at) && m.I.isLeave(h.kind) && m.I.idsOf(h.says).length === 1))
+  const alone = [...B, ...A].filter(h => h.man === String(env.actor?.personId ?? '') && (h.bid ? own.has(h.at) : own.has(h.at) && m.I.isLeave(h.kind) && m.I.idsOf(h.says).length === 1))
+  const his = alone.filter(h => h.bid || [...B, ...A].every(x => x.ref !== h.ref || [x.run[0], x.run[1]].every(d => alone.some(y => on(y, d)))))
   const home = (man: string, d: string) => { const u = m.R.homeUnitOf(man, d); return u && (HOOKS.elogUnitOk(u) || (d > today && his.some(h => h.man === man && on(h, d)))) ? u : null }
   const there = (r: ELogRow, man: string, d: string) => { const u = home(man, d); return at(r, d) && (!u || r.u === u) }
   const names = (r: ELogRow, man: string) => r.sub === man || m.L.lineIds(r).some(i => [...B, ...A].some(h => h.man === man && h.ref === m.M.inputRef(i)))
@@ -199,7 +201,7 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   /* 11 */
   for (const r of mine) if (r.sect === 'abs' && r.iid) {
     const cut = (h: Hold) => (m.I.isLeave(h.kind) && !h.says.allday ? { am: ' (AM)', pm: ' (PM)' }[String(h.says.half)] : undefined)
-    const its = [...B, ...A].filter(h => h.man === r.sub && m.L.lineIds(r).some(i => h.ref === m.M.inputRef(i))), half = its[0] && cut(its[0])
+    const its = recordsOf(r).filter(h => h.man === r.sub || r.fld === 'whose'), half = its[0] && cut(its[0])
     if (half && its.every(h => cut(h) === half) && ![r.lbl, r.from, r.to].some(t => String(t ?? '').includes(half))) say(11, `${show(r)} is about${half} and does not say so`)
   }
   /* 7 */
@@ -213,10 +215,12 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   for (const [man, days] of men) for (const d of days) {
     const b = B.filter(h => h.man === man && on(h, d)), a = A.filter(h => h.man === man && on(h, d))
     if (!b.length && !a.length) continue
-    /* 2 — of every record he had that day and what it became, the line by its own two words */
+    /* 2 — of every record he had that day and what it became, the line by its own two words (not where its giver may not tell that
+       squadron, and the one that would stand in has no day of it left: it hears of the days alone, D4432) */
+    const nobodyTo = (x: Hold, y: Hold) => { const u = m.R.homeUnitOf(man, today); return !home(man, d) && !x.bid && !y.bid && !!u && m.I.inputTouches(x.says, u) && !m.I.inputTouches(y.says, u) }
     for (const x of b) for (const y of a) if (NEXT.get(x)!.has(y.ref) && meet(x, y)) for (const w of m.W.WORDS) {
       const from = w.read(x.says), to = w.read(y.says)
-      if (w.turned(x.says, y.says) && !said.some(r => word(r) === w && names(r, man) && r.from === from && r.to === to && there(r, man, d))) say(2, `${name(man)}'s ${w.name} of ${d} went "${from}" → "${to}", and no line says it there`)
+      if (w.turned(x.says, y.says) && !nobodyTo(x, y) && !said.some(r => word(r) === w && names(r, man) && r.from === from && r.to === to && there(r, man, d))) say(2, `${name(man)}'s ${w.name} of ${d} went "${from}" → "${to}", and no line says it there`)
     }
     /* 9 */
     const looks = (hs: Hold[]) => hs.map(h => h.looks).sort().join(' + ')
@@ -294,7 +298,7 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
   }
   /* 14 — the part of the day (D4419, D4434): one of the leave's own, kept on the row as it is said, and the tap goes to the leave of that part */
   const PART = /\((AM|PM|\d\d:\d\d–\d\d:\d\d)\)/g
-  const partOf = (h: Hold): string => (h.bid ? (String(h.bid.code).startsWith('*') ? 'AM' : String(h.bid.code).endsWith('*') ? 'PM' : '') : !m.I.isLeave(h.kind) || h.says.allday ? '' : h.says.half ? String(h.says.half).toUpperCase() : `${clock(h.says.s)}–${clock(h.says.e)}`)
+  const partOf = (h: Hold): string => (h.bid ? (String(h.bid.code).startsWith('*') ? 'AM' : String(h.bid.code).endsWith('*') ? 'PM' : '') : !m.I.isLeave(h.kind) || h.says.allday || (!h.says.half && (h.says.s == null || h.says.e == null)) ? '' : h.says.half ? String(h.says.half).toUpperCase() : `${clock(h.says.s)}–${clock(h.says.e)}`)
   const standing = new Set(A)
   for (const r of mine) if (r.sect === 'abs' && r.sub && m.I.isLeave(String(r.itype ?? '').replace(/[*]/g, ''))) {
     const days = [...m.E.lineRuns(r).now, ...m.E.lineRuns(r).was].flat(), theirs = r.iid ? recordsOf(r).filter(h => h.man === r.sub || r.fld === 'whose') : []

@@ -16,9 +16,10 @@
    someone else deleted stays on the list, struck through, for that visit. His own changes are never new. */
 
 import { ELOG, lineRuns, undoneSteps, type DayRun, type ELogRow } from '../../engine/editlog'
-import { lineNames } from '../../engine/lineinput'
+import { lineIds, lineNames } from '../../engine/lineinput'
 import { openInputDocs, openRequestDocs, inputById, warIdentityIfHidden } from '../sync'
 import { rowDocIds } from '../../state/docs'
+import { codePart, leavePart, type LeavePart } from '../leavewords'
 import { filerName } from '../../ui/placedline'
 import { ownDays } from '../approvals'
 import { addDays, memberToday, parseCell } from '../engine'
@@ -41,6 +42,8 @@ export interface PwLine {
   to: string
   /** a one-day half: 'AM' / 'PM' */
   half: '' | 'AM' | 'PM'
+  /** the part of its day it takes, set hours by the hours (never drawn: what tells two leaves of one morning apart) */
+  part: LeavePart
   days: number
   /** how many papers it carries, and what opens them (D1292) */
   docN: number
@@ -109,12 +112,21 @@ const markVerb = (r: ELogRow) => (r.fld === 'moved' ? 'moved' : r.fld === 'kind'
    morning held his approved LL dotted the LL line too, "changed from CL"). A mark is his line's when it names its Input
    (an Input's own mark always counts), or when its dates overlap the line's AND its leave is the line's kind — and, where
    both are halves of a day, the same half. `itype` is the leave as it stands after ('kind': the code after, the line's). */
+const minutes = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3)
+const markCell = (r: ELogRow): { type: string; portion: 'am' | 'pm' | 'full' } | null => {
+  const cell = parseCell(r.itype ?? '')
+  if (!cell) return null
+  const p = r.part ?? '', [a, b] = p.split('–')
+  return { type: cell.type, portion: p === 'am' || p === 'pm' ? p : a && b ? portionOf([minutes(a), minutes(b)]) : cell.portion }
+}
 const markCands = (marks: ELogRow[], from: string, to: string, code: string, half: '' | 'AM' | 'PM', iid?: string): Cand[] =>
   marks.filter(r => {
     if (r.fld === 'deleted' || !r.date) return false
     if (iid && lineNames(r, iid)) return true
+    /* a mark that names an input is that input's alone; the days put back to a bid are the bid's */
+    if (r.iid && (iid ? r.fld === 'back' || lineIds(r).some(i => inputById(i)) : r.fld !== 'back')) return false
     if (!lineRuns(r).now.some(run => overlaps(run[0], run[1], from, to))) return false
-    const cell = parseCell(r.itype ?? '')
+    const cell = markCell(r)
     if (!cell || cell.type !== code) return false
     const markHalf = halfOf(cell.portion)
     return !(half && markHalf && half !== markHalf)
@@ -161,7 +173,7 @@ export function personLeave(pid: string, since: number | null): PwLine[] {
     cands.push(...markCands(marks, from, to, g.code, from === to ? halfOf(g.days[0]!.part) : '', iid))
     out.push({
       key: `i:${iid}`, code: g.code, state: 'approved', box: 'a', from, to,
-      half: from === to ? halfOf(g.days[0]!.part) : '',
+      half: from === to ? halfOf(g.days[0]!.part) : '', part: leavePart(row),
       days: ownDays(pid, g.days.map(d => ({ date: d.date, code: notation(g.code, d.part) }))),
       docN: docs.length, openDocs: docs.length ? () => { openInputDocs(row) } : null,
       news: newest(cands, me, since),
@@ -207,7 +219,7 @@ export function personLeave(pid: string, since: number | null): PwLine[] {
     cands.push(...markCands(marks, from, to, cell.type, from === to ? halfOf(cell.portion) : ''))
     out.push({
       key: `r:${war}:${first.r.id}`, code: cell.type, state: refused ? 'refused' : 'pending', box: refused ? 'r' : 'w', from, to,
-      half: from === to ? halfOf(cell.portion) : '',
+      half: from === to ? halfOf(cell.portion) : '', part: codePart(first.r.code),
       days: ownDays(pid, fresh.recs.map(x => ({ date: x.date, code: x.r.code }))),
       docN: docIds.length,
       openDocs: docIds.length ? () => { openRequestDocs({ personId: pid, code: first.r.code, from, to, docIds, remarks: first.r.remarks, placedBy: first.r.placedBy, placedAt: first.r.placedAt }) } : null,
@@ -223,7 +235,7 @@ export function personLeave(pid: string, since: number | null): PwLine[] {
   for (const r of gone) {
     const j = joined[joined.length - 1], runs = lineRuns(r).now
     const end = runs[runs.length - 1]![1]
-    if (j && j.rows[0]!.t === r.t && j.rows[0]!.itype === r.itype && String(j.rows[0]!.pid) === String(r.pid) && addDays(j.to, 1) === r.date) { j.rows.push(r); j.spans.push(...runs); j.to = end; continue }
+    if (j && j.rows[0]!.t === r.t && j.rows[0]!.itype === r.itype && j.rows[0]!.part === r.part && String(j.rows[0]!.pid) === String(r.pid) && addDays(j.to, 1) === r.date) { j.rows.push(r); j.spans.push(...runs); j.to = end; continue }
     joined.push({ rows: [r], spans: runs, from: r.date!, to: end })
   }
   /* A DELETION TAKEN BACK IS NOT LISTED (the fresh read of the fixes, finding 3, 29 Oct 26). An Undo writes only its
@@ -236,20 +248,21 @@ export function personLeave(pid: string, since: number | null): PwLine[] {
      altogether (Astra's read of the plan, 23 Dec 26, finding 8). */
   const undone = undoneSteps()
   const standing = out.filter(l => l.state === 'approved' || l.state === 'pending')
-  const back = (rows: readonly ELogRow[], code: string, from: string, to: string, half: '' | 'AM' | 'PM') =>
+  const back = (rows: readonly ELogRow[], code: string, from: string, to: string, part: LeavePart) =>
     rows.every(r => r.step && undone.has(r.step)) ||
-    standing.some(l => l.code === code && l.from <= from && l.to >= to && (!l.half || l.half === half))
+    standing.some(l => l.code === code && l.from <= from && l.to >= to && (!l.part || l.part === part))
   for (const j of joined) {
     const r0 = j.rows[0]!
-    const cell = parseCell(r0.itype ?? '')
+    const cell = markCell(r0)
     if (!cell || !LIST_KINDS.has(cell.type)) continue
-    if (back(j.rows, cell.type, j.from, j.to, j.from === j.to ? halfOf(cell.portion) : '')) continue
+    const part = (r0.part || codePart(r0.itype)) as LeavePart
+    if (back(j.rows, cell.type, j.from, j.to, part)) continue
     /* (as many days as the war itself reads of one leave — absences.ts inputDates — so a made-up end date cannot spin it) */
     const dates = j.spans.flatMap(([a, b]) => { const ds: string[] = []; for (let d = a; d <= b && ds.length < 400; d = addDays(d, 1)) ds.push(d); return ds })
     out.push({
       key: `d:${r0.lineId}`, code: cell.type, state: 'deleted', box: r0.iid ? 'a' : 'w', from: j.from, to: j.to,
-      half: j.from === j.to ? halfOf(cell.portion) : '',
-      days: ownDays(pid, dates.map(date => ({ date, code: r0.itype! }))),
+      half: j.from === j.to ? halfOf(cell.portion) : '', part,
+      days: ownDays(pid, dates.map(date => ({ date, code: notation(cell.type, cell.portion) }))),
       docN: 0, openDocs: null,
       news: { by: String(r0.pid), at: r0.t, words: `deleted by ${callsignOf(r0.pid)} · ${whenWords(r0.t)}` },
     })

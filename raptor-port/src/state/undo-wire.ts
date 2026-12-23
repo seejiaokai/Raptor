@@ -15,6 +15,7 @@
 
    Ordinary TS/React-layer style (new file). */
 import { logReversed, reversalWords } from './changelines'
+import { describeFor } from '../undo/describe'
 import { elogStepId } from '../engine/editlog'
 import { roleStore, invalidateRoleTargets } from './mission-roles'
 import { decodeRoleId } from '../engine/mission-role'
@@ -1237,7 +1238,7 @@ export function installGlobalUndo(): void {
   setRestoreDir(restoreDir)
   /* …and which steps it takes back and in what words its line says so, where that line is let into a squadron its maker holds
      no rights in (perms.ts elogReversalOk) */
-  setRestoreLine(env => { const a = applyingRestore(env); return a && { steps: stepSeqs(a.entry).map(elogStepId), words: reversalWords(a.entry.label, a.dir) } })
+  setRestoreLine(env => { const a = applyingRestore(env); return a && { steps: stepSeqs(a.entry).map(elogStepId), words: (u: string) => reversalWords(describeFor(a.entry, u), a.dir) } })
   /* …and a member's restore onto a Leave War day closed for him only where it is his Undo of a closed-day step (D1263) */
   setLwRestoreCheck(verifiedWarRestore)
   /* …and Piece B's backstop reads what the restore's step recorded, as the leave-out did (perms.ts restoreGrantCtx) — its

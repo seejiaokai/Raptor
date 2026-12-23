@@ -17,8 +17,8 @@
      page", "suspending Outlaw's sign-in" (Fable 3e, S23).
 
    The bubble prepends "Undid: " / "Redid: "; this returns the bare label. */
-import { leadOf, idsOf } from '../engine/inputs'
-import { labelWithHalf, leaveHalf, leaveHours, withPart } from '../leavewar/leavewords'
+import { leadOf, idsOf, inputTouches } from '../engine/inputs'
+import { labelWithHalf, leavePart, withPart } from '../leavewar/leavewords'
 import type { UndoEntry } from './types'
 import type { Change } from '../command'
 import { parseHideDetail } from '../engine/hidedetail'
@@ -323,8 +323,8 @@ function lwLabel(entry: UndoEntry): string {
     const one = leadOf(r)
     const who = one != null && rows.every(c => String(leadOf((c.before || c.after || {}) as any)) === String(one)) ? nameOf(String(one)) : null
     /* (its half, or its set hours, where every record of the step has the same: D4419, D4434) */
-    const parts = new Set(rows.map(c => { const x = (c.before || c.after) as any; return leaveHalf(x) ?? leaveHours(x) }))
-    const what = !r.type ? 'leave' : parts.size === 1 ? withPart(String(r.type), leaveHalf(r), leaveHours(r)) : String(r.type)
+    const parts = new Set(rows.map(c => leavePart((c.before || c.after) as any)))
+    const what = !r.type ? 'leave' : parts.size === 1 ? withPart(String(r.type), leavePart(r)) : String(r.type)
     const gone = rows.every(c => c.before && !c.after)
     return who ? `${gone ? 'removing ' : ''}${who}’s ${what}` : gone ? 'removing leave on the Leave War' : 'leave on the Leave War'
   }
@@ -458,10 +458,12 @@ function oneInputWords(entry: UndoEntry): string | null {
 /* ONE INPUT NAMED BY ITS PERSON AND KIND (owner D1582, 3 Nov 26): "Undid: Drifter’s ISR brief", "Undo — Ranger’s OL" —
    never "a personal input". Where it has its own title the title stands for its kind, as on its card (D716 — inpLabel); an
    input of several people is named by its kind and how many are in it. Read off the step's own record. */
-function oneInputNamed(entry: UndoEntry): string | null {
+/* …`side`: by what it is after the step ('now'), or by what it was before it */
+type Side = 'now' | 'was'
+function oneInputNamed(entry: UndoEntry, side: Side): string | null {
   const ch = entry.forward.filter((c: Change) => c.collection === 'inputs' && c.id !== '__order')
   if (ch.length !== 1) return null
-  const rec: any = ch[0]!.after || ch[0]!.before
+  const rec: any = side === 'was' ? ch[0]!.before || ch[0]!.after : ch[0]!.after || ch[0]!.before
   if (!rec) return null
   const label = labelWithHalf(rec), ids = idsOf(rec).map(String)     // (a half-day leave by its half: this names its line in Changes, D4419)
   if (!label) return null
@@ -510,7 +512,13 @@ function describeFly(entry: UndoEntry): string | null {
   return null
 }
 
-export function describeEntry(entry: UndoEntry): string {
+/** THE STEP AS ONE SQUADRON'S HISTORY NAMES IT: its label; but where it is about one input that had a day in that squadron and has none
+ *  since, by what the input was there (D4432) */
+export function describeFor(entry: { label?: string; forward?: Change[] }, unit: string | undefined): string | undefined {
+  const ch = (entry.forward ?? []).filter(c => c.collection === 'inputs' && c.id !== '__order'), c: any = ch[0]
+  return unit && ch.length === 1 && c.before && c.after && inputTouches(c.before, unit) && !inputTouches(c.after, unit) ? describeEntry(entry as UndoEntry, 'was') : entry.label
+}
+export function describeEntry(entry: UndoEntry, side: Side = 'now'): string {
   if (typeof entry.type === 'string' && entry.type.startsWith('fly.')) { const s = describeFly(entry); if (s) return s }
   /* read only what the entry holds — a partial one (no closure yet, a test's) is still described */
   if (!Array.isArray(entry.forward)) entry = { ...entry, forward: [] }
@@ -544,14 +552,14 @@ export function describeEntry(entry: UndoEntry): string {
   /* a LATE mark dropped or brought back names its input too (D1582's own words: "name the input they take back by its
      person and kind"; the bug check of 3 Nov 26) — "the LATE mark on Nasty’s LL"; a shared input's several records, one */
   if (entry.type === 'inputs.lateOff') {
-    const named = inputsCount(entry) === 1 ? oneInputNamed(entry) : null
+    const named = inputsCount(entry) === 1 ? oneInputNamed(entry, side) : null
     return named ? `the LATE mark on ${named}` : TYPE_PHRASE['inputs.lateOff']!
   }
   if (entry.type === 'inputs.batch' || entry.type === 'inputs.write') {
     const w = oneInputWords(entry); if (w) return w
     /* one input: whose and what (D1582); several at once: their count — "Undid: 3 inputs" */
     const n = inputsCount(entry)
-    if (n === 1) { const named = oneInputNamed(entry); if (named) return named }
+    if (n === 1) { const named = oneInputNamed(entry, side); if (named) return named }
     if (n > 1) return `${n} inputs`
   }
   /* one input filed through the Inputs page's batch door is one input (walker A2-F2) */

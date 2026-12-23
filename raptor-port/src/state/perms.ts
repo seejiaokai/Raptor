@@ -28,6 +28,7 @@ import { SESSION, ME, setEffectiveRole } from './auth'
 import { checkEntry } from './guard'
 import { store, unitSetting } from '../engine/hooks'
 import { INPUTS, inpMeta, typeGroup, isLeave, isSansAvail, needsDoc, peopleOf, idsOf, leadOf, onlyNamed, holds, placeHeld, placeOf, namedOf, placeholderOf, inputSpanIso, inputSquadrons, inputUnitOf, sansNewDayProblem } from '../engine/inputs'
+import { rowNames } from '../leavewar/leavewords'
 import { dayNamedIds } from '../engine/publish'
 import { dayIso } from '../engine/verid'
 import { deriveActor } from '../command/actor'
@@ -2059,11 +2060,12 @@ export function elogOwnUnit(a: Actor | null | undefined): string | null {
      3. a line of those steps was kept in that squadron (noted only once the save took it — editlog.ts push);
      4. every day the line names lies inside the days those lines named there;
      5. its maker is the person signed in;
-     6. it says what an Undo's or a Redo's line says, word for word, and nothing more: no person, no input, no place of the
-        schedule, no old or new value, nor any field such a line does not have.
+     6. it says what an Undo's or a Redo's line says in that squadron, word for word, and nothing more: no person, no input, no
+        place of the schedule, no old or new value, nor any field such a line does not have.
    It ends with the restore: outside one, or in any other command, nothing is let in by it. */
-/* (what the running restore is, asked of the Undo list: the steps it takes back or brings again, and its line's own words) */
-type RestoreLine = (env: CommitEnvelope) => { steps: string[]; words: string } | null
+/* (what the running restore is, asked of the Undo list: the steps it takes back or brings again, and its line's own words in a
+   squadron: undo/describe.ts describeFor) */
+type RestoreLine = (env: CommitEnvelope) => { steps: string[]; words: (unit: string) => string } | null
 let RESTORE_LINE: RestoreLine | null = null
 export function setRestoreLine(fn: RestoreLine | null): void { RESTORE_LINE = fn }
 const REVERSAL_FIELDS = new Set(['t', 'who', 'pid', 'date', 'end', 'wdate', 'wend', 'runs', 'wruns', 'lbl', 'sect', 'rv', 'steps', 'u', 'lineId', 'seq'])
@@ -2077,7 +2079,7 @@ export function elogReversalOk(env: CommitEnvelope | null | undefined, a: Actor 
   const told = lineDays(elogStepUnits(steps).get(u) ?? []), named = lineDays([row])
   if (!named.length || !named.every(n => told.some(t => t[0] <= n[0] && n[1] <= t[1]))) return false
   if (a.personId == null || String(row.pid ?? '') !== String(a.personId)) return false
-  return row.lbl === its.words && row.sect === 'day' && Object.keys(row).every(k => REVERSAL_FIELDS.has(k) || row[k] == null || row[k] === '')
+  return row.lbl === its.words(u) && row.sect === 'day' && Object.keys(row).every(k => REVERSAL_FIELDS.has(k) || row[k] == null || row[k] === '')
 }
 /* HIS OWN CHANGE TO HIS OWN LEAVE THAT RUNS PAST THE DAY HE MOVES SQUADRON IS TOLD IN EACH SQUADRON ON ITS OWN DAYS (his
    D4418): Ranger, 142's until the 16th, re-words his leave of 15 to 17 Jul, and 149's history says so on the 16th and 17th,
@@ -2089,6 +2091,11 @@ export function elogReversalOk(env: CommitEnvelope | null | undefined, a: Actor 
      3. that squadron is his on every day it names, all of them still to come (the change was made before the move);
      4. the command running, a person's own, has itself changed leave or a bid that is his alone on every one of those days
         (all he changed taken together: one line may tell of two of his leaves side by side), and any input it names is one.
+   ONE LINE MORE, about leave that is not his alone: that he is OUT of it (`one`: he re-words his own part of a leave of two, and
+   that part goes on as his own). For it 4 reads instead:
+     4. the command has itself changed the one input the line names, which stood before and stands after; that was leave, he was in
+        it before and is not after; the line's days lie within it as it was; and the line keeps that leave's own kind, title, part
+        and group as they were, and no mark, old value or new one.
    It gives him no right there: he reads nothing, and a line of anything else he does goes where it always went. */
 const OWN_LEAVE_MARKS = new Set(['deleted', 'moved', 'kind', 'back', 'withdrawn'])
 export function elogOwnLeaveOk(env: CommitEnvelope | null | undefined, a: Actor | null | undefined, u: string, row: any): boolean {
@@ -2104,6 +2111,13 @@ export function elogOwnLeaveOk(env: CommitEnvelope | null | undefined, a: Actor 
   const mine: DayRun[] = [], ids = new Set<string>()
   for (const c of env.changes) {
     if (deepEqual(c.before ?? null, c.after ?? null)) continue
+    if (row.one) {
+      const b: any = c.before, has = (x: any) => idsOf(x).map(String).includes(me)
+      if (c.collection !== 'inputs' || c.id !== row.iid || row.iids || !b || !c.after || !isLeave(b.type) || !has(b) || has(c.after)) continue
+      const span = inputSpanIso(b), its: Record<string, unknown> = { fld: '', from: '', to: '', ...rowNames(b) }
+      if (span && Object.entries(its).every(([k, v]) => String(row[k] ?? '') === String(v ?? ''))) { mine.push([span[0], span[1]]); ids.add(String(c.id)) }
+      continue
+    }
     if (c.collection === 'inputs' && c.id !== '__order') for (const x of [c.before, c.after] as any[]) {
       const span = x && isLeave(x.type) && idsOf(x).map(String).join() === me ? inputSpanIso(x) : null
       if (span) { mine.push([span[0], span[1]]); ids.add(String(c.id)) }

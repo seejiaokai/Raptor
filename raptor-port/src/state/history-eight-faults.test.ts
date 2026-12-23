@@ -5,7 +5,7 @@
    by-lot tests hit H1, H6 and H8 only by luck, so these presses stay.
    Ranger is 142's member and 149's from Thu 16 Jul; Hunter, 142's admin, has Plan of 149; Osprey is 149's member. */
 import { afterEach, describe, expect, it } from 'vitest'
-import { moveMan, signInAs, third, withThird } from '../test-support/msq-world'
+import { moveMan, on, signInAs, third, withThird } from '../test-support/msq-world'
 import { ELOG, elogClear, elogFlush, elogLoad, rowTouches, weekDates } from '../engine/editlog'
 import { store } from '../engine/hooks'
 import { INPUTS } from '../engine/inputs'
@@ -170,7 +170,7 @@ describe('H7: a change to one half of a day, in his own window', () => {
     expect(personLeave(RANGER, 1).filter(l => l.state === 'deleted').map(l => [l.code, l.half, l.days])).toEqual([['LL', 'PM', 0.5]])
   })
   it('the afternoon put back to a bid: the morning, untouched, is not marked', () => {
-    const pm = two(), since = Date.now() - 1; expect(changeAbsenceById(RANGER, D(20), pm, 'pending')).toBeNull()
+    const pm = two(); on(15, 10); const since = Date.now() - 1; expect(changeAbsenceById(RANGER, D(20), pm, 'pending')).toBeNull()
     signInAs('ranger')
     expect(personLeave(RANGER, since).filter(l => l.state === 'approved').map(l => [l.half, l.news?.words ?? null])).toEqual([['AM', null]])
   })

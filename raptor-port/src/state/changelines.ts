@@ -34,9 +34,10 @@
    The subscriber is registered once, at boot (initStore). */
 import { onCommit, activeEnvelope } from '../command'
 import type { CommitEnvelope, Change } from '../command/types'
-import { logAction, keyLabel, elogMayFile, elogStepId, elogStepUnits, elogUnitFor, joinRuns, lineDays, lineRuns, type DayRun as Run, type LineAt } from '../engine/editlog'
+import { logAction, keyLabel, elogMayFile, elogStepId, elogStepUnits, elogStandIn, elogUnitFor, joinRuns, lineDays, lineRuns, type DayRun as Run, type LineAt } from '../engine/editlog'
 import { HOOKS } from '../engine/hooks'
 import { stepSeqs } from '../undo/timeline'
+import { describeFor } from '../undo/describe'
 import { parseHideDetail } from '../engine/hidedetail'
 import { decodeRoleId, roleAnswerName, roleSideWord } from '../engine/mission-role'
 import type { RoleIdentity } from '../engine/mission-role'
@@ -45,7 +46,7 @@ import { CURWEEK } from '../engine/waves'
 import { PEOPLE } from '../engine/people'
 import { homeChangesOf, homeUnitOf, rosterToday } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
-import { isOD, inputSpanIso, inputUnitOf, INPUTS, inpLabel, inpKindTag, isFly, isLeave, titleOf, toOf, isSansAvail, sansLetters, holds, idsOf, leadOf, namedOf, placeholderOf, remarksTyped, tillShown, tillTurned } from '../engine/inputs'
+import { isOD, inputSpanIso, inputTouches, inputUnitOf, INPUTS, inpLabel, isFly, isLeave, titleOf, toOf, isSansAvail, sansLetters, holds, idsOf, leadOf, namedOf, peopleOf, placeholderOf, remarksTyped, tillShown, tillTurned } from '../engine/inputs'
 import { parseVerId, dayIso } from '../engine/verid'
 import { qualColsOf } from '../engine/qualcols'
 import { actorIsAdmin, lwUnitNow } from './perms'
@@ -55,7 +56,7 @@ import { contribsOfInput, warLines as inputPeople, warVisible, type WarInput } f
 import { addedLeaveHours, replacedRefusals, type WarRec } from '../leavewar/engine/warrecs'
 import { codeInWords } from '../leavewar/engine/codes'
 import { portionOf, winsOf, type Win } from '../leavewar/engine/dayview'
-import { labelWithHalf, leaveCut, leaveHalf, leaveHours, withPart, type LeaveHalf } from '../leavewar/leavewords'
+import { codePart, isSetHours, labelWithHalf, leaveHalf, leavePart, rowNames, withPart, type LeavePart } from '../leavewar/leavewords'
 import { becameIn, bidRef, inputRef, movedIn } from '../leavewar/state/moved'
 
 /* ---- the reason a door hands in (inside its command) ---- */
@@ -100,7 +101,7 @@ const clockWords = (inp: any) => inp.allday ? (inp.half === 'am' ? 'AM' : inp.ha
 /* …a half-day leave's by its half, as the line names the leave itself (D4419). Whether they changed is asked of the clock */
 const timeWords = (inp: any) => leaveHalf(inp)?.toUpperCase() ?? clockWords(inp)
 /* the kind of absence a record is, as a line about its kind says it */
-const kindWords = (inp: any) => withPart(String(inp.type), leaveHalf(inp), leaveHours(inp))
+const kindWords = (inp: any) => withPart(String(inp.type), leavePart(inp))
 const FIL: Record<string, string> = { '': 'not on the programme', g: 'on the programme', u: 'under Unavailable', r: 'taken off the programme' }
 const filWords = (a: any) => FIL[String(a || '')] ?? String(a || '')
 /* an overseas duty's filing as words: no mark is under Unavailable, by its kind; its Ground mark is the programme (D1393 — the code
@@ -130,19 +131,24 @@ const FILED_ON_WAR = new Set(['CSE', 'OD'])
 const warsOwn = (x: any): boolean => !!x && isLeave(x.type) && !FILED_ON_WAR.has(String(x.type))
 /* (a line handed to the teller names no squadron: whose history it is, is the teller's to say, from the people it is about) */
 type TellAt = Omit<LineAt, 'unit'> & { unit?: never }
-/* WHAT EVERY LINE ABOUT AN INPUT KEEPS, whichever body writes it (inputLines, wordLines) */
-function lineAbout(iid: string, b: any, a: any, extra: TellAt = {}): TellAt {
+/* WHAT EVERY LINE ABOUT AN INPUT KEEPS OF IT, read off one record of it, never off its before and its after together: which of the
+   two a squadron knows is the teller's to say (tellDays) */
+function lineAbout(iid: string, x: any, extra: TellAt = {}): TellAt {
   /* every absence line keeps WHOSE it is, by id (`sub` — Fable's read of the fixes, FF4): "To go out" finds its line by it
      when the input it was about has since been re-filed under another id (a move on the war) */
   /* …and, for one record of a SHARED input, its group id: the changes window files the men of one filing under one
      item (D663) — a line each is still written, "To go out" finding a line by its man */
-  const grp = (a || b || {}).grp
-  const rec = a || b || {}
+  const rec = x || {}
   /* ABOUT THE WHOLE OF IT (`all`), where the input it tells of holds several people, or ALL AVAIL or ALL: everything but one man
      put in or taken out, and a hand-over, which are about the men of them. `sub` is then a filing name and nothing more */
   const whole = !extra.one && extra.fld !== 'whose' && (idsOf(rec).length !== 1 || !!placeholderOf(rec))
-  return { iid, sect: 'abs', sub: String(extra.sub ?? leadOf(rec) ?? ''), itype: String(rec.type || ''), ...(inpKindTag(a || b) ? { iname: inpLabel(a || b) } : {}), ...(grp ? { grp: String(grp) } : {}), ...(whole ? { all: 1 } : {}), ...extra }
+  return { iid, sect: 'abs', sub: String(leadOf(rec) ?? ''), ...rowNames(rec), ...(whole ? { all: 1 } : {}), ...extra }
 }
+/* WHOSE LEAVE WAR THIS COMMAND'S WAR RECORDS STAND IN: the loaded war's squadron, stamped as the command ran, never the page on
+   screen. Handed on (`war`) by the lines about those records and no others, a bid, a posting, an award, a balance, a grade:
+   where their giver may not tell the man's squadron of the day, that one is told (engine/editlog.ts elogStandIn). A record of
+   another squadron's stored war (`lwx.*`) names that squadron outright instead: the loaded war is not its own */
+const warOf = (env: CommitEnvelope): string | undefined => env.stamp?.lw ?? lwUnitNow() ?? undefined
 /* ---- RUNS OF DAYS ----
    Every list of days a line is told on is a list of RUNS — a first day and a last day — never one entry a day. An input may
    run "until further notice", to 31 Dec 9999 (a SANS availability): no line stores or joins a day list of that length (round
@@ -175,14 +181,33 @@ const isPlaceholder = (p: string) => !!placeholderOf({ people: [{ p }] })
    days, those it reached and those it left. So no line about an absence is filed by a record's span or by its first day,
    and an Undo, which goes where its step's lines went, lands on each squadron's own days by itself.
    An input of several is one line for them all, told on the days any of them is that squadron's, and kept there under a named
-   man who is (`sub`: the line's own where he is), ALL AVAIL only where nobody named is. `text` may be worked out from the days
-   each squadron is told.
-   `stands`: the days the input stands on now, for a line about anything of it but its days. A squadron it has left altogether
-   hears that it left, from the days' own line, and no more (his D4432); one it still has a day in hears it all. Where only
-   squadrons it left would hear, it is told on the days it stands on. */
-function tellDays(text: string | ((on: readonly Run[]) => string), at: TellAt, about: About = { now: [String(at.sub ?? '')], was: [String(at.sub ?? '')] }, stands?: readonly Run[]): void {
-  const days = lineRuns(at)
-  const say = (on: readonly Run[]) => (typeof text === 'string' ? text : text(on))
+   man who is (`sub`: the line's own where he is), ALL AVAIL only where nobody named is.
+   IT IS HANDED FACTS, NEVER A FINISHED LINE. A squadron the input has left altogether hears that it left, and no more (his D4432):
+   not its new kind, title or hours, in the words, on the row or in its item's heading. So a line about an input is worded
+   here, for each squadron, of the input as THAT squadron last had it (`known`); the callers once worded it of the input as it
+   is now, before anybody had asked who would read it. */
+type Telling = {
+  /* 'days': that it came, went, moved or changed hands, told to every squadron whose days it touches, before or after.
+     'rest': anything else about it, told only where it still has a day; where it has none on the line's days, on the days it stands
+     on now */
+  of: 'days' | 'rest'
+  words: string | ((x: any, on: readonly Run[]) => string)
+  at: TellAt                      // its days and its marks; an input's name, kind and part are the teller's to add
+  about?: About
+  iid?: string; b?: any; a?: any  // the input it is about, before the press and after it
+  now?: readonly Held[]           // every record it tells of, as it stands now (a line about several: inputs, and bids they became)
+  gone?: readonly string[]        // the teller's own: squadrons already found to have been left
+}
+function tellDays(t: Telling): void {
+  const { at, b = null, a = null } = t, days = lineRuns(at)
+  const about: About = t.about ?? { now: [String(at.sub ?? '')], was: [String(at.sub ?? '')] }
+  const mine = a && t.iid ? heldInput(t.iid, a) : null, now = t.now ?? (mine ? [mine] : [])
+  const has = (h: string | null) => !h || now.some(x => heldIn(x, h))
+  /* the input as a squadron knows it: as it is now where it has a day of it, as it was where it has none left, with those of it the
+     line is about (one the same press took out hears that in a line of his own) */
+  const known = (h: string | null): any => (a && (!b || has(h)) ? a : a ? { ...b, people: peopleOf(b).filter((e: any) => about.was.includes(String(e.p))) } : b)
+  const rowFor = (h: string | null): TellAt => (t.iid ? lineAbout(t.iid, known(h), at) : at)
+  const say = (h: string | null, on: readonly Run[]) => (typeof t.words === 'string' ? t.words : t.words(known(h), on))
   /* 1. WHOSE DAY EACH DAY IS, asked of the roster alone, a man's days cut where his squadron CHANGES (engine/roster.ts
      homeChangesOf) and never asked day by day. A man the roster does not have has no squadron */
   type Part = { side: 'now' | 'was'; man: string; home: string | null; run: Run }
@@ -199,36 +224,44 @@ function tellDays(text: string | ((on: readonly Run[]) => string), at: TellAt, a
       }
     }
   }
-  if (!parts.length) { logAction(null, say(joinRuns(days.now.length ? days.now : days.was)), at); return }    // (about nobody, or on no day)
+  const all = joinRuns(days.now.length ? days.now : days.was)
+  if (!parts.length) { logAction(null, say(null, all), rowFor(null)); return }    // (about nobody, or on no day)
+  const byHome = new Map<string | null, Part[]>()
+  for (const p of parts) { const l = byHome.get(p.home); if (l) l.push(p); else byHome.set(p.home, [p]) }
+  /* 2. WHO HEARS OF IT (D4432) */
+  const gone = new Set<string | null>(t.gone)
+  if (t.of === 'rest' && now.length) {
+    for (const h of [...byHome.keys()]) if (!has(h)) { byHome.delete(h); gone.add(h) }
+    if (!byHome.size) { tellDays({ ...t, of: 'days', at: { ...at, ...daysAt(joinRuns(now.map(x => x.run))) }, gone: [...gone] as string[] }); return }
+  }
   /* a squadron's own copy: its days, under its own man. One told only of the days it LEFT shows the line on those */
-  const copyOf = (ps: readonly Part[]): { on: Run[]; at: TellAt } => {
+  const copyOf = (h: string | null, ps: readonly Part[]): { on: Run[]; at: TellAt } => {
     const runs = (side: Part['side']) => joinRuns(ps.filter(p => p.side === side).map(p => p.run))
     const now = runs('now'), was = runs('was'), on = now.length ? now : was, own = String(at.sub ?? '')
     const men = [...new Set(ps.filter(p => !now.length || p.side === 'now').map(p => p.man))], named = men.filter(m => !isPlaceholder(m))
-    return { on, at: { ...at, sub: named.find(m => m === own) ?? named[0] ?? men[0], ...daysAt(on, now.length ? was : []) } }
+    return { on, at: { ...rowFor(h), sub: named.find(m => m === own) ?? named[0] ?? men[0], ...daysAt(on, now.length ? was : []) } }
   }
-  const byHome = new Map<string | null, Part[]>()
-  for (const p of parts) { const l = byHome.get(p.home); if (l) l.push(p); else byHome.set(p.home, [p]) }
-  if (stands?.length) {
-    const has = new Set(about.now.flatMap(man => (isPlaceholder(man) ? [about.home?.now ?? null] : stands.flatMap(r => [r[0], ...homeChangesOf(man, r[0], r[1])].map(d => homeUnitOf(man, d))))))
-    for (const h of [...byHome.keys()]) if (h && !has.has(h)) byHome.delete(h)
-    if (!byHome.size) { tellDays(text, { ...at, ...daysAt(stands) }, about); return }
-  }
-  /* 2. MAY ITS GIVER TELL THAT SQUADRON, asked of the line as that squadron would keep it (his rights there, an Undo's own line, his
-     own leave: D3461, D4418). Days he may not tell their own squadron go with another squadron of this line that he may tell,
-     else to his own, and never to the squadron on screen, which may have nothing to do with them */
-  const pid = HOOKS.whoamiId(), may = new Set([...byHome].filter(([h, ps]) => h && elogMayFile(h, { ...copyOf(ps).at, pid })).map(([h]) => h))
-  const mine = HOOKS.elogOwnUnit(), spare = [...may][0] ?? (mine && HOOKS.elogUnitOk(mine) ? mine : null)
-  const by = new Map<string, Part[]>()
-  for (const [home, ps] of byHome) for (const p of ps) {
-    /* (a man the roster does not have: filed as a line about nobody always was) */
-    const u = home ? (may.has(home) ? home : spare) : elogUnitFor({ sub: p.man, date: p.run[0] })
-    if (u == null) continue                                      // (its giver may tell it nowhere)
-    const l = by.get(u); if (l) l.push(p); else by.set(u, [p])
+  /* 3. MAY ITS GIVER TELL THAT SQUADRON, asked of the copy as that squadron would keep it (his rights there, an Undo's own line, his
+     own leave: D3461, D4418); where not, the one that stands in, asked a man at a time (engine/editlog.ts elogStandIn), and never
+     one step 2 left out: Ranger, 142's, moved his leave onto 149's days as a medical, and 142 was handed what 149 might not be
+     told */
+  const pid = HOOKS.whoamiId(), by = new Map<string, { h: string | null; ps: Part[] }>()
+  for (const [h, ps] of byHome) {
+    const may = !!h && elogMayFile(h, { ...copyOf(h, ps).at, pid })
+    for (const p of ps) {
+      /* (a man the roster does not have: filed as a line about nobody always was) */
+      const u = !h ? elogUnitFor({ sub: p.man, date: p.run[0] }, undefined, at.war) : may ? h : elogStandIn(isPlaceholder(p.man) ? null : p.man, h, at.war)
+      if (u == null || gone.has(u)) continue
+      const l = by.get(u)
+      /* (told as that squadron knows it, where some of the days are its own) */
+      if (!l) by.set(u, { h, ps: [p] }); else { l.ps.push(p); if (h === u || (!has(l.h) && has(h))) l.h = h }
+    }
   }
   /* (told whole to one squadron: the line as it was given; cut in any way, each copy is written from its own days) */
-  if (by.size === 1 && [...by.values()][0]!.length === parts.length) { const [[unit, ps]] = [...by] as [[string, Part[]]]; logAction(null, say(joinRuns(days.now.length ? days.now : days.was)), { ...at, sub: copyOf(ps).at.sub, unit }); return }
-  for (const [unit, ps] of by) { const c = copyOf(ps); logAction(null, say(c.on), { ...c.at, unit }) }
+  for (const [unit, { h, ps }] of by) {
+    if (by.size === 1 && ps.length === parts.length) { logAction(null, say(h, all), { ...rowFor(h), sub: copyOf(h, ps).at.sub, unit }); return }
+    const c = copyOf(h, ps); logAction(null, say(h, c.on), { ...c.at, unit })
+  }
 }
 /* the live inputs, by id: looked up once a command, never searched from the top for each record that changed (300 meetings
    re-worded in one save asked for 53,550 looks at the list) */
@@ -243,12 +276,9 @@ function inputLines(c: Change, warCmd: boolean, liveOf: LiveInputs): void {
   const why = REASONS.get(iid)
   const tail = why ? ` — ${why}` : ''
   const sb = spanOf(b), sa = spanOf(a)
-  const at = (extra: TellAt = {}) => lineAbout(iid, b, a, extra)
   /* told to the squadrons of the people it is about (aboutOf, tellDays) */
-  const about = aboutOf(b, a)
-  const tell = (text: string, x: TellAt) => tellDays(text, x, about)
-  /* …of anything of it but its days (his D4432) */
-  const tellOf = (text: string, x: TellAt) => tellDays(text, x, about, sa ? [runOf(sa)!] : undefined)
+  const about = aboutOf(b, a), sub = String(leadOf(a || b) ?? '')
+  const put = (of: Telling['of'], words: Telling['words'], marks: TellAt, who = about) => tellDays({ of, words, iid, b, a, about: who, at: { sub, ...marks } })
   /* whether it is on the programme is read as the week on screen now shows it: since [DB-READINESS] phase 6 (c) a request's
      row is worked out AFTER its command (state/holderbase.ts, phase 8), so its `acc` in the envelope is the one it had
      before — this line is written at phase 9, after the working-out (Fable's round-3 F4.3) */
@@ -256,8 +286,8 @@ function inputLines(c: Change, warCmd: boolean, liveOf: LiveInputs): void {
   const accNow = (x: any) => (live ? live.acc : x && x.acc)
   if (!b && a) {
     const s = sa
-    tell(`${whoOf(a)} · ${labelWithHalf(a)} ${war ? 'approved on the Leave War' : 'added'} · ${spanWords(s)}${accNow(a) === 'g' ? ' (on the programme)' : accNow(a) === 'u' ? ' (under Unavailable)' : ''}${tail}`,
-      at({ date: s && s.date, end: s && s.end }))
+    put('days', `${whoOf(a)} · ${labelWithHalf(a)} ${war ? 'approved on the Leave War' : 'added'} · ${spanWords(s)}${accNow(a) === 'g' ? ' (on the programme)' : accNow(a) === 'u' ? ' (under Unavailable)' : ''}${tail}`,
+      { date: s && s.date, end: s && s.end })
     return
   }
   if (b && !a) {
@@ -267,15 +297,17 @@ function inputLines(c: Change, warCmd: boolean, liveOf: LiveInputs): void {
        word). Only leave, and never the war's own "approval taken back", whose mark warInputLines writes. `itype` is already
        its kind; an Input's days are one run (its date to its end), so it needs no `days` */
     const mark = !war && isLeave(b.type) && !FILED_ON_WAR.has(String(b.type)) ? { fld: 'deleted' } : {}
-    tell(`${whoOf(b)} · ${labelWithHalf(b)} ${war ? 'approval taken back (back to a bid)' : 'deleted'} · ${spanWords(s)}${tail}`,
-      at({ date: s && s.date, end: s && s.end, ...mark }))
+    put('days', `${whoOf(b)} · ${labelWithHalf(b)} ${war ? 'approval taken back (back to a bid)' : 'deleted'} · ${spanWords(s)}${tail}`,
+      { date: s && s.date, end: s && s.end, ...mark })
     return
   }
   if (!a || !b) return
   /* named as every screen names it — by its own title where it has one ([INPUT-OWN-TITLE], D716 (2)); its kind is in
      `itype`, and a change of kind has its own line below; a half-day leave says its half (D4419) */
   const who = whoOf(a), what = labelWithHalf(a)
-  const base = (x: any) => at({ date: sa && sa.date, end: sa && sa.end, wdate: sb && sb.date, wend: sb && sb.end, ...x })
+  const both = { date: sa && sa.date, end: sa && sa.end, wdate: sb && sb.date, wend: sb && sb.end }
+  /* …of anything of it but its days */
+  const tellOf = (words: string, marks: TellAt) => put('rest', words, { ...both, ...marks })
   /* WHO IS IN IT. One person replaced by another in an input of one is the hand-over it always was — "whose: Ranger →
      Tally". Otherwise ONE LINE A PERSON put in or taken out, each filed under that person (`sub`), so the changes
      window and History find his line (the one-rule build, step 2 (c) — owner D755; the plan §4.4: "one line of the
@@ -283,47 +315,47 @@ function inputLines(c: Change, warCmd: boolean, liveOf: LiveInputs): void {
   { const A = idsOf(a).map(String), B = idsOf(b).map(String)
     const inA = new Set(A), inB = new Set(B)
     const out = B.filter(p => !inA.has(p)), inn = A.filter(p => !inB.has(p))
-    if (A.length === 1 && B.length === 1 && out.length === 1) tellDays(`${labelWithHalf(b)} ${spanWords(sb)} · whose`, base({ from: cs(B[0]), to: cs(A[0]), fld: 'whose' }), { ...about, now: A, was: B })
+    if (A.length === 1 && B.length === 1 && out.length === 1) tellDays({ of: 'days', words: `${labelWithHalf(b)} ${spanWords(sb)} · whose`, iid, b, a: b, about: { ...about, now: A, was: B }, at: { sub, ...both, from: cs(B[0]), to: cs(A[0]), fld: 'whose' } })
     else {
       /* …on the days it is about: a man put in, the input's days as he joins it; a man taken out, its days (and its name) as
          he left it — where the same save also moved the input, he was never on the others (Astra's finding 6, 23 Dec 26) */
-      const his = (p: string, x: any, s: Span | null) => lineAbout(iid, x, x, { sub: p, one: 1, date: s && s.date, end: s && s.end })
-      for (const p of inn) tellDays(`${cs(p)} · ${what} ${spanWords(sa)} · added${tail}`, his(p, a, sa), { ...about, now: [p], was: [p] })
-      for (const p of out) tellDays(`${cs(p)} · ${labelWithHalf(b)} ${spanWords(sb)} · taken out${tail}`, his(p, b, sb), { now: [p], was: [p], home: { now: inputUnitOf(b), was: inputUnitOf(b) } })
+      const his = (p: string, x: any, s: Span | null, words: string, home = about.home) => tellDays({ of: 'days', words, iid, b: x, a: x, about: { now: [p], was: [p], home }, at: { sub: p, one: 1, date: s && s.date, end: s && s.end } })
+      for (const p of inn) his(p, a, sa, `${cs(p)} · ${what} ${spanWords(sa)} · added${tail}`)
+      for (const p of out) his(p, b, sb, `${cs(p)} · ${labelWithHalf(b)} ${spanWords(sb)} · taken out${tail}`, { now: inputUnitOf(b), was: inputUnitOf(b) })
     } }
   /* (marked `fld: 'kind'` — see THE MACHINE MARKS below — so a man's own window can tell a leave re-typed by someone else) */
-  if (!same(a.type, b.type)) tellOf(`${who} · ${spanWords(sa)} · type`, base({ from: kindWords(b), to: kindWords(a), fld: 'kind' }))
-  if (!same(sa, sb)) tell(`${who} · ${what}${tail} · dates`, base({ from: spanWords(sb), to: spanWords(sa) }))
+  if (!same(a.type, b.type)) tellOf(`${who} · ${spanWords(sa)} · type`, { from: kindWords(b), to: kindWords(a), fld: 'kind' })
+  if (!same(sa, sb)) put('days', x => `${whoOf(x)} · ${labelWithHalf(x)}${tail} · dates`, { ...both, from: spanWords(sb), to: spanWords(sa) })
   /* the times as a reader sees them — stored times rewritten under an all-day record are no change to it ([HIST-PHONE-HIDE]
      walk: a Save that changed nothing wrote "times: all day → all day") */
-  if (clockWords(b) !== clockWords(a)) tellOf(`${who} · ${what} ${spanWords(sa)} · times`, base({ from: timeWords(b), to: timeWords(a) }))
+  if (clockWords(b) !== clockWords(a)) tellOf(`${who} · ${what} ${spanWords(sa)} · times`, { from: timeWords(b), to: timeWords(a) })
   /* its title — the name people read (D715): "title: Event → Sports day"; an untitled side is said by its kind's name.
      Compared BY ITSELF — the title each side stores, not the name each side shows (Astra's read of the code, 1): the
      first cut wrote this line only where the kind stood still, so "Sports day" (an Event) saved as "Guard shift" (a
      Duty) said "Event → Duty" and nothing of the title. Two untitled kinds still write the kind's line alone: their
      names moved because the kind did, and no title changed. */
-  if (!same(titleOf(b.type, b.title), titleOf(a.type, a.title))) tellOf(`${who} · ${spanWords(sa)} · title`, base({ from: labelWithHalf(b), to: labelWithHalf(a) }))
+  if (!same(titleOf(b.type, b.title), titleOf(a.type, a.title))) tellOf(`${who} · ${spanWords(sa)} · title`, { from: labelWithHalf(b), to: labelWithHalf(a) })
   /* where an Attach is to (D1373 — the code read's F3: a To changed wrote no line, as every change to an input does — D263) */
-  if (isFly(a.type) && toOf(b.to) !== toOf(a.to)) tellOf(`${who} · ${spanWords(sa)} · to`, base({ from: toOf(b.to) || '—', to: toOf(a.to) || '—' }))
+  if (isFly(a.type) && toOf(b.to) !== toOf(a.to)) tellOf(`${who} · ${spanWords(sa)} · to`, { from: toOf(b.to) || '—', to: toOf(a.to) || '—' })
   /* (its remark, its till-date tick and its documents: wordLines, below, for every door alike) */
-  if (!same(b.acc || '', accNow(a) || '')) tellOf(`${who} · ${what} ${spanWords(sa)} · filed`, base({ from: filWords(filOf(b, b.acc)), to: filWords(filOf(a, accNow(a))) }))
+  if (!same(b.acc || '', accNow(a) || '')) tellOf(`${who} · ${what} ${spanWords(sa)} · filed`, { from: filWords(filOf(b, b.acc)), to: filWords(filOf(a, accNow(a))) })
   /* (…where what it earns reads differently now, or an answer on a day it covers changed though the words did not) */
-  if (oilWords(b) !== oilWords(a) || !same(oilOn(b, sa), oilOn(a, sa))) tellOf(`${who} · ${what} ${spanWords(sa)} · OIL`, base({ from: oilWords(b), to: oilWords(a) }))
+  if (oilWords(b) !== oilWords(a) || !same(oilOn(b, sa), oilOn(a, sa))) tellOf(`${who} · ${what} ${spanWords(sa)} · OIL`, { from: oilWords(b), to: oilWords(a) })
   /* THE SCHEDULER'S MARKS, THE INPUT'S OWN since step 4 of the one-rule build (owner D760: "a CX the scheduler puts on a
      row that came from an input cancels the input itself"; the red box and "information only" go with it). Until then
      the board logged a sentence against the DAY ("CX — WX — this item"); the change is the input's now, so its line is
      written here, once, with the rest of what an input's change says — one line a mark that moved, the reason in it. */
   { const cxW = (x: any) => (x.cx ? `cancelled${x.cxr ? ' — ' + String(x.cxr) : ''}` : 'not cancelled')
-    if (cxW(b) !== cxW(a)) tellOf(`${who} · ${what} ${spanWords(sa)} · CX`, base({ from: cxW(b), to: cxW(a) }))
-    if (!!b.flag !== !!a.flag) tellOf(`${who} · ${what} ${spanWords(sa)} · red box`, base({ from: b.flag ? 'on' : 'off', to: a.flag ? 'on' : 'off' }))
-    if (!!b.info !== !!a.info) tellOf(`${who} · ${what} ${spanWords(sa)} · information only`, base({ from: b.info ? 'yes' : 'no', to: a.info ? 'yes' : 'no' }))
+    if (cxW(b) !== cxW(a)) tellOf(`${who} · ${what} ${spanWords(sa)} · CX`, { from: cxW(b), to: cxW(a) })
+    if (!!b.flag !== !!a.flag) tellOf(`${who} · ${what} ${spanWords(sa)} · red box`, { from: b.flag ? 'on' : 'off', to: a.flag ? 'on' : 'off' })
+    if (!!b.info !== !!a.info) tellOf(`${who} · ${what} ${spanWords(sa)} · information only`, { from: b.info ? 'yes' : 'no', to: a.info ? 'yes' : 'no' })
     /* the LATE mark dropped or brought back (D1586) — kept on the input for everyone now, so who did it is answerable here */
-    if (!!b.lateOff !== !!a.lateOff) tellOf(`${who} · ${what} ${spanWords(sa)} · LATE mark`, base({ from: b.lateOff ? 'hidden' : 'shown', to: a.lateOff ? 'hidden' : 'shown' })) }
+    if (!!b.lateOff !== !!a.lateOff) tellOf(`${who} · ${what} ${spanWords(sa)} · LATE mark`, { from: b.lateOff ? 'hidden' : 'shown', to: a.lateOff ? 'hidden' : 'shown' }) }
   /* WHAT A SANS AVAILABILITY OFFERS (found building D629, 7 Oct 26 — the plan §3.8): a change to the Fly / OFT / AMT
      ticks alone wrote no line at all — the one thing a person reads on that record that the list above never compared.
      Only where both sides are a SANS availability: a change of type is the type line's to say. */
   if (isSansAvail(b.type) && isSansAvail(a.type) && offerWords(b) !== offerWords(a))
-    tellOf(`${who} · ${what} ${spanWords(sa)} · F / O / A`, base({ from: offerWords(b) || '—', to: offerWords(a) || '—' }))
+    tellOf(`${who} · ${what} ${spanWords(sa)} · F / O / A`, { from: offerWords(b) || '—', to: offerWords(a) || '—' })
 }
 
 /* A FILING DONE UNDER THE DAY'S OWN COMMAND (accepting a request onto the programme, under Unavailable, taking it off):
@@ -339,6 +371,7 @@ function inputLines(c: Change, warCmd: boolean, liveOf: LiveInputs): void {
      · `fld`   — what happened: 'deleted' | 'moved' | 'kind' | 'back' — an approval taken back, the leave a request again
                  (M5a's person window: "put back to a bid"); ('withdrawn' is a member's own bid taken back, M4);
      · `itype` — the leave's code as it stands after (for 'deleted' the code that went: 'LL', '*LL', 'CCL' …);
+     · `part`  — which part of its day, where not the whole: 'am', 'pm', or its hours (leavewar/leavewords.ts LeavePart);
      · `date` (and `end`) — the days it concerns now; for 'moved' also `wdate` (and `wend`) — the days it left;
      · `from` / `to` — for 'kind', the kind before and after as a line says it ('LL' → 'OL (PM)');
      · `pid`   — who made the change (written by logAction itself), `t` — when (ms).
@@ -368,7 +401,7 @@ function replacementLines(env: CommitEnvelope): Set<string> {
   }
   if (!cells.length) return replaced
   const hours = new Map<string, { before: Win[]; after: Win[] }>()
-  const unit = env.stamp?.lw ?? lwUnitNow() ?? UNIT
+  const war = warOf(env), unit = war ?? UNIT
   // A direct approval files the refusal itself. All other doors count the new
   // hours for each person in the final input, including a tail after midnight.
   for (const c of env.changes) {
@@ -393,12 +426,12 @@ function replacementLines(env: CommitEnvelope): Set<string> {
     if (!gone.length) continue
     for (const r of gone) replaced.add(r.id)
     const code = gone.map(r => codeWords(r.code)).join(' / ')
-    logAction(null, `Leave War · ${cs(pid)} · ${code} ${dayWord(date)}: refused ${gone.length === 1 ? 'bid' : 'bids'} replaced by new leave`, { date, sect: 'abs', sub: pid })
+    logAction(null, `Leave War · ${cs(pid)} · ${code} ${dayWord(date)}: refused ${gone.length === 1 ? 'bid' : 'bids'} replaced by new leave`, { date, sect: 'abs', sub: pid, war })
   }
   return replaced
 }
 
-function warLines(env: CommitEnvelope, approvedFor: Set<string>, backToBid: Set<string>, replaced: Set<string>): void {
+function warLines(env: CommitEnvelope, replaced: Set<string>): void {
   type R = { rec: any; pid: string; date: string }
   const gone = new Map<string, R>(), came = new Map<string, R>(), both: Array<{ was: R; now: R }> = []
   for (const c of env.changes) {
@@ -410,26 +443,30 @@ function warLines(env: CommitEnvelope, approvedFor: Set<string>, backToBid: Set<
     for (const r of al) if (!bm.has(r.id)) came.set(r.id, { rec: r, pid, date })
     for (const r of al) { const o = bm.get(r.id); if (o && !same(o, r)) both.push({ was: { rec: o, pid, date }, now: { rec: r, pid, date } }) }
   }
-  const admin = actorIsAdmin(env.actor)
+  const admin = actorIsAdmin(env.actor), war = warOf(env)
   const say = (x: R, what: string, extra: any = {}) =>
-    tellDays(`Leave War · ${cs(x.pid)} · ${codeWords(x.rec.code)} ${dayWord(x.date)}${what ? ': ' + what : ''}`.replace('  ', ' '), { date: x.date, sect: 'abs', sub: x.pid, ...extra })
+    tellDays({ of: 'days', words: `Leave War · ${cs(x.pid)} · ${codeWords(x.rec.code)} ${dayWord(x.date)}${what ? ': ' + what : ''}`.replace('  ', ' '), at: { date: x.date, sect: 'abs', sub: x.pid, part: codePart(x.rec.code) || undefined, war, ...extra } })
   /* a MEMBER WITHDRAWING HIS OWN PENDING BID (the Leave War overhaul's M4, 8.4 — the admin's "Also since you last looked"
      lists it, and this line is the only record of it: the request itself is gone). Not a decision, so it was never a line;
      it is one now, marked `fld: 'withdrawn'` and carrying the bid's code in `itype` (a war line has no input, so that field
      is otherwise unused), so leavewar/sync.ts alsoSince can find it by its mark and never by its words. A re-typed kind on
      the same day (the old request goes, a new one comes) is no withdrawal. */
   const actorPid = env.actor && env.actor.personId != null ? String(env.actor.personId) : null
-  const cameOn = new Set([...came.values()].filter(x => x.rec.kind === 'request').map(x => `${x.pid}|${x.date}`))
   /* WHAT A BID BECAME IS ASKED OF THE BODY THAT RE-FILED IT (leavewar/state/moved.ts), never guessed from what else arrived: LL
      (AM) and LL (PM) typed over by one whole day are both that one bid now. The first guess took it, and the second half was told
      as deleted, which nobody had done (a blind read, 23 Dec 26) */
   const requests = new Map([...came, ...both.map(x => [x.now.rec.id, x.now] as const)].filter(([, x]) => x.rec.kind === 'request'))
   const answered = new Set<string>()
+  /* what stands after the command, and which of it an older input became: asked of the records, never of the day they are on */
+  const there = new Set<string>([...requests.keys()].map(bidRef)), old: string[] = []
+  for (const c of env.changes) if (c.collection === 'inputs' && c.id !== '__order') { if (c.after) there.add(inputRef(c.id)); if (c.before) old.push(inputRef(c.id)) }
+  const went = new Set(old.flatMap(r => becameIn(env, r, x => there.has(x))))
   /* a request that left one day and reached another is a MOVE (the record keeps its id) */
   for (const [id, g] of gone) {
     const c = came.get(id)
     if (c && g.rec.kind === 'request') { came.delete(id); say(c, `moved from ${dayWord(g.date)}`, { wdate: g.date, fld: 'moved', itype: String(c.rec.code || '') }); continue }
-    const next = g.rec.kind === 'request' ? becameIn(env, bidRef(id), r => requests.has(r.slice(2))).map(r => requests.get(r.slice(2))!) : []
+    const on = g.rec.kind === 'request' ? becameIn(env, bidRef(id), r => there.has(r)) : []
+    const next = on.flatMap(r => requests.get(r.slice(2)) ?? [])
     if (next.length) {
       for (const x of next) {
         answered.add(x.rec.id)
@@ -440,20 +477,16 @@ function warLines(env: CommitEnvelope, approvedFor: Set<string>, backToBid: Set<
       continue
     }
     if (g.rec.kind === 'request') {
-      if (approvedFor.has(`${g.pid}|${g.date}`)) continue          // approved — the Input's own line says it
-      /* ITS KIND CHANGED (D1460): the old request goes and one of another code comes on the same day — one line, "kind
-         changed LL → OL", never "deleted" (by an admin; a member re-typing his own bid is no decision, as before) */
-      const retyped = admin ? [...came.entries()].find(([, x]) => x.rec.kind === 'request' && x.pid === g.pid && x.date === g.date && String(x.rec.code) !== String(g.rec.code)) : undefined
-      if (retyped) { came.delete(retyped[0]); say(retyped[1], 'kind changed', { fld: 'kind', itype: String(retyped[1].rec.code || ''), from: codeWords(g.rec.code), to: codeWords(retyped[1].rec.code) }); continue }
+      if (on.length) continue          // approved: the Input's own line says it
       if (admin) say(g, 'deleted', { fld: 'deleted', itype: String(g.rec.code || '') })
-      else if (actorPid === g.pid && g.rec.state === 'pending' && !cameOn.has(`${g.pid}|${g.date}`)) say(g, 'bid withdrawn', { fld: 'withdrawn', itype: String(g.rec.code || '') })
+      else if (actorPid === g.pid && g.rec.state === 'pending') say(g, 'bid withdrawn', { fld: 'withdrawn', itype: String(g.rec.code || '') })
     }
   }
   for (const [, c] of came) {
     if (answered.has(c.rec.id)) continue
     /* a request that reappears because its approval was taken back is said by the Input's own line; a bid a member
        places is not a decision (D263 names decisions) — only a request that arrives already decided is a line */
-    if (c.rec.kind === 'request') { if (!backToBid.has(`${c.pid}|${c.date}`) && c.rec.state !== 'pending') say(c, STATE_WORD[c.rec.state] || c.rec.state); continue }
+    if (c.rec.kind === 'request') { if (!went.has(bidRef(c.rec.id)) && c.rec.state !== 'pending') say(c, STATE_WORD[c.rec.state] || c.rec.state); continue }
   }
   for (const { was, now } of both) {
     /* a request re-typed in place, keeping its id — the same kind line (by anyone but its own member) */
@@ -486,16 +519,12 @@ function crossLines(env: CommitEnvelope, replaced: Set<string>): void {
     const { date, pid } = cellParts(String(c.id))
     const bl: any[] = Array.isArray(c.before) ? c.before : [], al: any[] = Array.isArray(c.after) ? c.after : []
     const am = new Set(al.map(r => r.id))
-    /* a request of his still on the day (the half of a bid an input kept) — then the bid is not gone from his list, and no
-       struck line is drawn over the half that stands */
-    const kept = al.some(r => r && r.kind === 'request')
     for (const r of bl) {
       if (am.has(r.id) || replaced.has(r.id)) continue
       const what = r.kind === 'request' ? (covered(pid, date) ? 'bid taken away — an input covers it' : 'bid removed') : ''
       /* …each with the machine mark his person window strikes it through by, its code with its half ('*LL'), so the struck
          line is rebuilt as the bid was (THE MACHINE MARKS, below; the code read's 2, 29 Oct 26) */
-      const mark = kept ? {} : { fld: 'deleted', itype: String(r.code || '') }
-      if (what) logAction(null, `Leave War · ${cs(pid)} · ${codeWords(r.code)} ${dayWord(date)}: ${what}`.replace('  ', ' '), { date, sect: 'abs', sub: pid, ...mark })
+      if (what) logAction(null, `Leave War · ${cs(pid)} · ${codeWords(r.code)} ${dayWord(date)}: ${what}`.replace('  ', ' '), { date, sect: 'abs', sub: pid, war: warOf(env), fld: 'deleted', itype: String(r.code || '') })
     }
   }
   /* …and a bid taken out of ANOTHER squadron's stored war, through the second store (leavewar/state/foreign.ts — A3: the
@@ -515,7 +544,7 @@ function crossLines(env: CommitEnvelope, replaced: Set<string>): void {
    Compare each person's leave of each kind by half-days (D1145, D1146). A morning can
    move or be approved while the same kind of leave stays in the afternoon. Move itself
    knows all the days it carried, even those covered both before and after. */
-type WarInputs = { said: Set<Change>; approvedFor: Set<string>; backToBid: Set<string> }
+type WarInputs = { said: Set<Change> }
 
 function halvesOf(inp: WarInput | undefined, man: string): Set<string> {
   const halves = new Set<string>()
@@ -563,6 +592,8 @@ const heldBid = (pid: string, date: string, r: any): Held => ({
   ref: bidRef(r.id), run: [date, date], pid, code: String(r.code || ''), inp: null,
   says: { type: String(r.code || '').replace(/[*]/g, ''), remarks: r.remarks, till: r.till, docIds: r.docIds, bid: true },
 })
+/* has this squadron a day of it? */
+const heldIn = (x: Held, unit: string): boolean => (x.inp ? inputTouches(x.inp, unit) : homeUnitOf(x.pid, x.run[0]) === unit)
 const requestsIn = (list: unknown): any[] => (Array.isArray(list) ? list.filter((r: any) => r && r.kind === 'request') : [])
 /* the days two lists of runs share, and what is left of one without the other */
 const shared = (rs: readonly Run[], x: Run): Run[] => rs.flatMap((r): Run[] => {
@@ -573,13 +604,14 @@ const without = (rs: readonly Run[], x: Run): Run[] => rs.flatMap((r): Run[] => 
   ...(r[0] < x[0] ? [[r[0], prevIso(x[0])] as const] : []), ...(x[1] < r[1] ? [[nextIso(x[1]), r[1]] as const] : []),
 ])
 
-type WordLine = { was: Held; now: Held; name: string; from: string; to: string; label: string; runs: Run[]; stands: Run[]; ids: Map<string, string> }
-/* the half of the day a words line is about: the part the old record and the new one share. A morning joined into a whole day
-   is still the morning whose remark changed. Set hours are neither half, and give none (D4419) */
-const cutOf = (x: Held) => (x.inp ? leaveCut(x.inp) : x.code.startsWith('*') ? 'am' : x.code.endsWith('*') ? 'pm' : null)
-function halfShared(was: Held, now: Held): LeaveHalf {
-  const b = cutOf(was), a = cutOf(now)
-  return a === 'hours' ? null : a ?? (b === 'hours' ? null : b)
+type WordLine = { was: Held; now: Held; name: string; from: string; to: string; label: string; part: LeavePart; runs: Run[]; stands: Held[]; ids: Map<string, string> }
+const partOf = (x: Held): LeavePart => (x.inp ? leavePart(x.inp) : codePart(x.code))
+/* the part of the day a words line is about, the one the old record and the new one share: the part it is now; where it is a whole
+   day now, the part it was (a morning joined into a whole day is still the morning whose remark changed, D4419); and a bid cannot
+   hold set hours, so leave of set hours sent back to one is told by the hours it had (D4434) */
+function partShared(was: Held, now: Held): LeavePart {
+  const b = partOf(was), a = partOf(now)
+  return a && !(!now.inp && isSetHours(b)) ? a : b
 }
 /* EACH OLD PART IS ASKED WHAT STANDS FOR IT NOW, and its old words are told against that part's new ones, on the days the old
    part had. Two answers and no other: the same record, where it still holds his days; and what the body that re-filed it said
@@ -611,13 +643,13 @@ function wordLines(env: CommitEnvelope): void {
       /* one man's days of one kind of absence, changed the same way, are one line whichever records held them, but never a
          morning's and an afternoon's together (D4419: the line says its half); any other input's line is its own (two
          meetings of one morning) */
-      const half = halfShared(was, now), label = inp ? labelWithHalf(inp, half) : codeInWords(now.code.replace(/[*]/g, ''), false, half)
+      const part = partShared(was, now), label = inp ? labelWithHalf(inp, part) : withPart(codeInWords(now.code.replace(/[*]/g, '')), part)
       const which = !inp ? 'bid' : warVisible(inp.type) ? `${whoOf(inp)} ${aboutOf(was.inp, inp).now.join()}` : now.ref
       const key = JSON.stringify([which, label, sub, w.name, from, to])
       let l = lines.get(key)
-      if (!l) lines.set(key, l = { was, now, name: w.name, from, to, label, runs: [], stands: [], ids: new Map() })
+      if (!l) lines.set(key, l = { was, now, name: w.name, from, to, label, part, runs: [], stands: [], ids: new Map() })
       l.runs.push(...runs)
-      l.stands.push(now.run)
+      l.stands.push(now)
       /* the inputs it names hold his days after the press; the one that held them before, only if it is gone or his still */
       const first = runs.reduce((d, r) => (r[0] < d ? r[0] : d), was.run[1])
       const itself = after.get(was.ref)
@@ -653,10 +685,11 @@ function wordLines(env: CommitEnvelope): void {
 
   for (const l of lines.values()) {
     const inp = l.now.inp ?? l.was.inp, days = daysAt(joinRuns(l.runs)), words = { from: l.from, to: l.to }
-    if (!inp) { tellDays(on => `Leave War · ${cs(l.was.pid)} · ${l.label} ${runsText(on)} · ${l.name}`, { sect: 'abs', sub: l.was.pid, ...days, ...words }); continue }
+    if (!inp) { tellDays({ of: 'days', words: (_x, on) => `Leave War · ${cs(l.was.pid)} · ${l.label} ${runsText(on)} · ${l.name}`, at: { sect: 'abs', sub: l.was.pid, part: l.part || undefined, war: warOf(env), ...days, ...words } }); continue }
     /* those there now first, then by their first day */
     const ids = [...l.ids].sort((p, q) => +after.has(inputRef(q[0])) - +after.has(inputRef(p[0])) || (p[1] < q[1] ? -1 : 1)).map(([id]) => id)
-    tellDays(on => `${whoOf(inp)} · ${l.label} ${runsText(on)} · ${l.name}`, { ...lineAbout(ids[0]!, l.was.inp, l.now.inp), iids: ids, ...days, ...words }, aboutOf(l.was.inp, inp), joinRuns(l.stands))
+    tellDays({ of: 'rest', words: (x, on) => `${whoOf(x)} · ${labelWithHalf(x, l.part)} ${runsText(on)} · ${l.name}`, iid: ids[0]!, b: l.was.inp, a: l.now.inp, now: l.stands, about: aboutOf(l.was.inp, inp),
+      at: { sub: String(leadOf(inp) ?? ''), iids: ids, part: l.part || undefined, ...days, ...words } })
   }
 }
 
@@ -672,15 +705,10 @@ function lostOnly(days: Set<string>, before: Set<string>, after: Set<string>): s
 }
 
 function warInputLines(env: CommitEnvelope): WarInputs {
-  const res: WarInputs = { said: new Set(), approvedFor: new Set(), backToBid: new Set() }
-  const came = new Map<string, string>()
-  for (const c of env.changes) {
-    if (c.collection !== 'lw.cell') continue
-    const { date, pid } = cellParts(String(c.id))
-    const bl: any[] = Array.isArray(c.before) ? c.before : [], al: any[] = Array.isArray(c.after) ? c.after : []
-    const had = new Set(bl.map(r => r.id))
-    for (const r of al) if (r.kind === 'request' && !had.has(r.id)) came.set(`${pid}|${date}`, String(r.state))
-  }
+  const res: WarInputs = { said: new Set() }
+  /* the bids of the command, by what is said of them: a leave sent back became one */
+  const bids = new Map<string, { date: string; state: string }>()
+  for (const c of env.changes) if (c.collection === 'lw.cell') for (const r of requestsIn(c.after)) bids.set(bidRef(r.id), { date: cellParts(String(c.id)).date, state: String(r.state) })
   type Group = {
     p: string
     t: string
@@ -688,9 +716,7 @@ function warInputLines(env: CommitEnvelope): WarInputs {
     now: Set<string>
     wasH: Set<string>
     nowH: Set<string>
-    set: { was: Map<string, Set<string>>; now: Map<string, Set<string>> }
-    whole: { was: Set<string>; now: Set<string> }
-    changes: Array<{ c: Change; b: string[]; a: string[]; same: boolean }>
+    changes: Array<{ c: Change; b: string[]; a: string[]; same: boolean; h: { was: Set<string>; now: Set<string> } }>
   }
   const groups = new Map<string, Group>()
   const daysOf = (halves: Set<string>) => [...new Set([...halves].map(h => h.slice(0, 10)))]
@@ -707,95 +733,84 @@ function warInputLines(env: CommitEnvelope): WarInputs {
     const k = `${man}|${ref.type}`
     let g = groups.get(k)
     if (!g) {
-      g = { p: man, t: ref.type, was: new Set(), now: new Set(), wasH: new Set(), nowH: new Set(), set: { was: new Map(), now: new Map() }, whole: { was: new Set(), now: new Set() }, changes: [] }
+      g = { p: man, t: ref.type, was: new Set(), now: new Set(), wasH: new Set(), nowH: new Set(), changes: [] }
       groups.set(k, g)
     }
     const wasH = halvesOf(before, man), nowH = halvesOf(after, man)
     const b = daysOf(wasH), a = daysOf(nowH)
     const same = wasH.size === nowH.size && [...wasH].every(h => nowH.has(h))
-    g.changes.push({ c, b, a, same })
+    g.changes.push({ c, b, a, same, h: { was: wasH, now: nowH } })
     for (const day of b) g.was.add(day)
     for (const day of a) g.now.add(day)
     for (const h of wasH) g.wasH.add(h)
     for (const h of nowH) g.nowH.add(h)
-    /* (the halves a leave of set hours is counted as, and never took: by the hours it has) */
-    const setIn = (m: Map<string, Set<string>>, inp: unknown, hs: Set<string>) => { const t = leaveHours(inp as any); if (t) for (const h of hs) { const x = m.get(h); if (x) x.add(t); else m.set(h, new Set([t])) } }
-    setIn(g.set.was, before, wasH)
-    setIn(g.set.now, after, nowH)
-    /* (…and the days one record held whole, not a morning's leave and an afternoon's side by side) */
-    for (const d of b) if (wasH.has(`${d}|am`) && wasH.has(`${d}|pm`)) g.whole.was.add(d)
-    for (const d of a) if (nowH.has(`${d}|am`) && nowH.has(`${d}|pm`)) g.whole.now.add(d)
   }
   for (const g of groups.values()) {
     const told = env.type === 'lw.move' ? movedIn(env).filter(m => m.personId === g.p && m.type === g.t) : []
     const gone = lostOnly(g.was, g.wasH, g.nowH)
     const fresh = lostOnly(g.now, g.nowH, g.wasH)
     if (!gone.length && !fresh.length && !told.length) continue
-    gone.forEach(d => res.backToBid.add(`${g.p}|${d}`))
-    fresh.forEach(d => res.approvedFor.add(`${g.p}|${d}`))
     /* Point the decision at the record holding the landing days (R3-01), and keep the
        other records of the decision with it (R3-02). A remark, till date or document
        changed beside it keeps its own line: wordLines. */
     const changed = g.changes.filter(x => !x.same)
     for (const x of changed) res.said.add(x.c)
-    const holds = (side: 'a' | 'b', ds: string[]) => {
-      const want = new Set(ds)
-      const matches = (x: Group['changes'][number]) => x[side].some(d => want.has(d))
-      const x = changed.find(matches) ?? g.changes.find(matches)
-      return x ? String(x.c.id) : ''
-    }
-    /* WHICH HALF EACH DAY OF IT IS (D4419): the half it lost or gained, or, of a day the piece only passed over, the half it
-       has there; both, of two half-day leaves on one day. Different halves are told apart, a line each, and one decision that
-       is all one half is one line. A leave of set hours is told by its hours, two of one morning a line each (his D4434) */
-    type Part = 'am' | 'pm' | '' | `${number}:${string}`
-    const partsIn = (d: string, side: 'was' | 'now'): Part[] => {
+    /* A PIECE OF THE DECISION: a day, the part of it, and THE RECORD IT IS OF (D4419, D4434). The part is the record's own: its set
+       hours, else the half it lost or gained that day, both halves its whole day. So two leaves of one day are two pieces, and a
+       line leads to the leave it is about: nothing downstream looks a record up by its day again */
+    type Rec = Group['changes'][number]
+    const sideOf = (x: Rec, side: 'was' | 'now'): any => (side === 'was' ? x.c.before : x.c.after)
+    const piecesOn = (d: string, side: 'was' | 'now'): Array<{ part: LeavePart; x: Rec | null }> => {
       const mine = side === 'was' ? g.wasH : g.nowH, other = side === 'was' ? g.nowH : g.wasH
-      const all = (['am', 'pm'] as const).filter(p => mine.has(`${d}|${p}`)), turned = all.filter(p => !other.has(`${d}|${p}`))
-      const ps = turned.length ? turned : all
-      const hours = ps.flatMap(p => [...(g.set[side].get(`${d}|${p}`) ?? [])]) as Part[]
-      if (!hours.length && (!ps.length || (ps.length === 2 && g.whole[side].has(d)))) return ['']
-      return [...new Set([...hours, ...ps.filter(p => !g.set[side].has(`${d}|${p}`))])]
+      const all = (['am', 'pm'] as const).filter(p => mine.has(`${d}|${p}`)), turned = all.filter(p => !other.has(`${d}|${p}`)), ps = turned.length ? turned : all
+      const out = [...changed, ...g.changes.filter(x => x.same)].flatMap(x => {
+        const own = ps.filter(p => x.h[side].has(`${d}|${p}`)), k = leavePart(sideOf(x, side))
+        return own.length ? [{ part: (isSetHours(k) ? k : own.length === 2 ? '' : own[0]!) as LeavePart, x: x as Rec | null }] : []
+      })
+      return out.length ? out : [{ part: '' as LeavePart, x: null }]
     }
-    type Days = { part: Part; was: string[]; now: string[] }
-    const parts = new Map<Part, Days>()
-    const partOf = (part: Part): Days => { let x = parts.get(part); if (!x) parts.set(part, x = { part, was: [], now: [] }); return x }
-    /* (Move names each day it carried, and by what: its hours, else its half by its code) */
-    if (told.length) for (const m of told) { const x = partOf((m.hours ?? (m.code.startsWith('*') ? 'am' : m.code.endsWith('*') ? 'pm' : '')) as Part); x.was.push(m.from); x.now.push(m.to) }
+    type Days = { part: LeavePart; was: string[]; now: string[]; of: { was: Rec[]; now: Rec[] } }
+    const parts = new Map<LeavePart, Days>()
+    const partOf = (part: LeavePart): Days => { let x = parts.get(part); if (!x) parts.set(part, x = { part, was: [], now: [], of: { was: [], now: [] } }); return x }
+    const add = (part: LeavePart, side: 'was' | 'now', d: string, x: Rec | null) => { const y = partOf(part); y[side].push(d); if (x) y.of[side].push(x) }
+    /* (which of the leaves of that part held that day: Move names days, not records) */
+    const carrier = (d: string, side: 'was' | 'now', part: LeavePart): Rec | null => {
+      const on = changed.filter(x => x.h[side].has(`${d}|am`) || x.h[side].has(`${d}|pm`))
+      return on.find(x => leavePart(sideOf(x, side)) === part) ?? on[0] ?? null
+    }
+    if (told.length) for (const m of told) { const part = (m.hours ?? codePart(m.code)) as LeavePart; add(part, 'was', m.from, carrier(m.from, 'was', part)); add(part, 'now', m.to, carrier(m.to, 'now', part)) }
     else {
       // Without Move's dates, include the whole of each new piece that reached a fresh day.
       const isFresh = new Set(fresh), both = gone.length && fresh.length
       const landed = both ? g.changes.filter(x => !x.c.before && x.a.some(d => isFresh.has(d))) : []
       const toDays = [...new Set([...fresh, ...landed.flatMap(x => x.a)])]
-      for (const d of toDays) for (const h of partsIn(d, 'now')) partOf(h).now.push(d)
-      for (const d of new Set([...gone, ...(both ? toDays.filter(d => g.was.has(d)) : [])])) for (const h of partsIn(d, 'was')) partOf(h).was.push(d)
+      for (const d of toDays) for (const y of piecesOn(d, 'now')) add(y.part, 'now', d, y.x)
+      for (const d of new Set([...gone, ...(both ? toDays.filter(d => g.was.has(d)) : [])])) for (const y of piecesOn(d, 'was')) add(y.part, 'was', d, y.x)
     }
-    const code = (x: Days) => (x.part === 'am' || x.part === 'pm' ? codeInWords(g.t, false, x.part) : withPart(codeInWords(g.t, false, null), null, x.part))
-    const say = (days: Pick<Days, 'was' | 'now'>, text: string, more: TellAt = {}) => {
-      const landing = days.now.length > 0, iid = landing ? holds('a', days.now) : holds('b', days.was)
-      const on = { a: new Set(days.now), b: new Set(days.was) }
-      const its = parts.size < 2 ? changed : changed.filter(x => x.a.some(d => on.a.has(d)) || x.b.some(d => on.b.has(d)))
-      const iids = its.map(x => String(x.c.id))
-      if (iids.includes(iid)) {
-        iids.splice(iids.indexOf(iid), 1)
-        iids.unshift(iid)
-      }
-      const now = dayRuns(days.now), was = dayRuns(days.was)
-      tellDays(`${cs(g.p)} · ${text}`, { iid, iids, sect: 'abs', sub: g.p, itype: g.t, ...(landing ? daysAt(now, was) : daysAt(was)), ...more })
+    const code = (x: Days) => withPart(codeInWords(g.t, false, null), x.part)
+    const say = (d: Pick<Days, 'was' | 'now' | 'of'> & { part?: LeavePart }, text: string | ((left: boolean) => string), more: TellAt = {}) => {
+      const landing = d.now.length > 0
+      const iids = [...new Set([...(landing ? [...d.of.now, ...d.of.was] : d.of.was), ...(parts.size < 2 ? changed : [])].map(x => String(x.c.id)))]
+      const now = dayRuns(d.now), was = dayRuns(d.was)
+      /* (`left`: a squadron told only of days it left) */
+      const left = (on: readonly Run[]) => landing && !now.some(x => shared(on, x).length)
+      tellDays({ of: 'days', words: (_x, on) => `${cs(g.p)} · ${typeof text === 'string' ? text : text(left(on))}`, at: { iid: iids[0] ?? '', iids, sect: 'abs', sub: g.p, itype: g.t, part: d.part || undefined, ...(landing ? daysAt(now, was) : daysAt(was)), ...more } })
     }
     const text = (ds: string[]) => runsText(dayRuns(ds))
-    /* a leave that left as one half and landed as another (a morning moved to an afternoon): one line, each end by its own */
+    /* a leave that left as one half and landed as another (a morning moved to an afternoon): one line, each end by its own; a
+       squadron it left is told the half it had there, and the days it went to (D4432) */
     const left = [...parts.values()].filter(x => !x.was.length || !x.now.length)
     const odd = left.some(x => x.was.length) && left.some(x => x.now.length) ? left : []
     if (odd.length) {
-      const ends = (side: 'was' | 'now') => odd.filter(x => x[side].length).map(x => `${code(x)} ${text(x[side])}`).join(', ')
-      say({ was: odd.flatMap(x => x.was), now: odd.flatMap(x => x.now) }, `moved on the Leave War · ${ends('was')} → ${ends('now')}`, { fld: 'moved' })
+      const at = (side: 'was' | 'now') => odd.filter(x => x[side].length), ends = (side: 'was' | 'now') => at(side).map(x => `${code(x)} ${text(x[side])}`).join(', ')
+      say({ was: odd.flatMap(x => x.was), now: odd.flatMap(x => x.now), of: { was: odd.flatMap(x => x.of.was), now: odd.flatMap(x => x.of.now) } }, left => `moved on the Leave War · ${ends('was')} → ${left ? text(at('now').flatMap(x => x.now)) : ends('now')}`, { fld: 'moved' })
     }
     const saidAsOne = new Set(odd)
     for (const x of parts.values()) {
       if (saidAsOne.has(x)) continue
       if (x.was.length && x.now.length) say(x, `${code(x)} moved on the Leave War · ${text(x.was)} → ${text(x.now)}`, { fld: 'moved' })
       else if (x.was.length) {
-        const st = x.was.map(d => came.get(`${g.p}|${d}`)).find(s => s != null)
+        const st = x.of.was.flatMap(y => becameIn(env, inputRef(y.c.id), r => bids.has(r))).map(r => bids.get(r)!).find(q => x.was.includes(q.date))?.state
         say(x, st != null ? `${code(x)} approval taken back — ${STATE_WORD[st] || st} · ${text(x.was)}` : `${code(x)} approved leave deleted on the Leave War · ${text(x.was)}`,
           { fld: st != null ? 'back' : 'deleted' })
       } else say(x, `${code(x)} approved on the Leave War · ${text(x.now)}`)
@@ -830,7 +845,7 @@ function postoutLines(c: Change, env: CommitEnvelope): void {
     if (quiet.has(pid)) continue
     /* a Leave War line, keeping WHOSE it is and WHAT it is by id — the changes window files it under "Leave War · <him>"
        by these, never by its words ([CHG-BY-ITEM]; Fable F3, Astra 05) */
-    const at = (d: string, extra: any = {}) => ({ date: d, sect: 'abs', sub: pid, fld: 'posting', ...extra })
+    const at = (d: string, extra: any = {}) => ({ date: d, sect: 'abs', sub: pid, fld: 'posting', war: warOf(env), ...extra })
     const b: any = bm[pid] || {}, a: any = am[pid] || {}
     const name = `Leave War · ${cs(pid)}`
     const bOut = b.to ? nextIso(String(b.to)) : null, aOut = a.to ? nextIso(String(a.to)) : null
@@ -850,7 +865,7 @@ function postoutLines(c: Change, env: CommitEnvelope): void {
     }
   }
 }
-function ledgerLines(c: Change, unit?: string): void {
+function ledgerLines(c: Change, whose: Pick<LineAt, 'unit' | 'war'>): void {
   /* ONE ENTRY PER CHANGE since the ledger went into small pieces ([OIL-AWARD-IS-A-GRANT], 29 Sep 26); an array is still
      read, entry by entry, so a change from before that shape says the same */
   const bl: any[] = Array.isArray(c.before) ? c.before : c.before ? [c.before] : []
@@ -858,8 +873,9 @@ function ledgerLines(c: Change, unit?: string): void {
   const bm = new Map(bl.map(r => [r.id, r])), am = new Map(al.map(r => [r.id, r]))
   const award = (e: any) => e && e.counter === 'oil' && +e.amount > 0
   const iso = (d: any) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)
-  /* (another squadron's stored war, through the second store, names its squadron — `unit`, job 2's Astra 4) */
-  const at = (e: any) => ({ date: iso(e.date) ? e.date : localToday(), sect: 'abs', sub: String(e.personId || ''), ...(unit ? { unit } : {}) })
+  /* (`whose`: the loaded war's squadron as `war`; another squadron's stored war, through the second store, names its squadron
+     outright — `unit`, job 2's Astra 4) */
+  const at = (e: any) => ({ date: iso(e.date) ? e.date : localToday(), sect: 'abs', sub: String(e.personId || ''), ...whose })
   /* AN OIL AWARD reads as it always did in the changes window — "Leave War · <him> · FO 9 Feb: OIL award given by …" —
      whichever door gave it, now with what it is worth (the amount, never worked back from its FO / HO label); any other
      entry by its counter as the app names it — OIL, ANNUAL, CCL … (D25: OIL) */
@@ -917,7 +933,7 @@ function balanceLines(c: Change, env: CommitEnvelope): void {
   const to = { amount: a.amount, ...(typeof a.cf === 'number' ? { cf: a.cf } : {}) }
   const agrees = !!note.to && note.to.amount === to.amount && (note.to.cf ?? null) === ((to as any).cf ?? null)
   const from = agrees ? note.from ?? null : null
-  const at = (extra: any = {}) => ({ date: isoDay(a.day), sect: 'abs', sub: pid, fld: 'balance', itype: kind, ...extra })
+  const at = (extra: any = {}) => ({ date: isoDay(a.day), sect: 'abs', sub: pid, fld: 'balance', itype: kind, war: warOf(env), ...extra })
   const head = `Leave War · ${cs(pid)} · `
   const cfMoved = kind === 'LVE' && typeof to.cf === 'number' && (from ? (from.cf ?? 0) !== to.cf : to.cf !== 0)
   /* the figure's line — always but where the save changed only its carried-forward part (then that line alone) */
@@ -935,7 +951,7 @@ function gradeLines(c: Change, env: CommitEnvelope): void {
   try { note = JSON.parse(env.detail || 'null') || {} } catch { /* no note: the line still says the grade changed */ }
   const hist: any[] = Array.isArray((c.after as any).hist) ? (c.after as any).hist : []
   const last = hist[hist.length - 1]
-  logAction(null, `Leave War · ${cs(pid)} · Grade`, { date: isoDay(last && last.from), sect: 'abs', sub: pid, fld: 'grade', from: String(note.from ?? '—'), to: String(note.to ?? '—') })
+  logAction(null, `Leave War · ${cs(pid)} · Grade`, { date: isoDay(last && last.from), sect: 'abs', sub: pid, fld: 'grade', war: warOf(env), from: String(note.from ?? '—'), to: String(note.to ?? '—') })
 }
 /* the squadron's grades list (its note: "add Ops B", "rename Ops A → Ops B", "Senior pilot +36", "move Ops A", "delete
    Ops A") and the one lock — no man's, so filed under the day they were changed ("The day") */
@@ -1073,7 +1089,8 @@ export function logReversed(entry: { label?: string; forward?: Change[]; madeAt?
   const sorted = own.length ? own : joinRuns(spans.filter(isDays))
   /* a bid placed is not listed (D263, D4417), so neither is its Undo or its Redo (his D4435) */
   if (!own.length && onlyPlacesBids(entry.forward || [])) return
-  const what = reversalWords(entry.label, dir)
+  /* (in each squadron, by what the step was about there: D4432) */
+  const what = (h: string | undefined) => reversalWords(describeFor(entry, h), dir)
   /* WHOSE HISTORY (the fix read, 18 Nov 26 — Astra 4, Opus 3b): a change to men of the roster (their Quals, their name)
      is filed with each man's own squadron (engine/editlog.ts push), so its Undo and Redo go there too — filed under the
      squadron in view, the master's Undo of Osprey's CAT made from 142 showed in 142's history and not in 149's. Men of
@@ -1104,10 +1121,10 @@ export function logReversed(entry: { label?: string; forward?: Change[]; madeAt?
       return !same(b.grades, a.grades) || !!b.balLock !== !!a.balLock
     }
     const wrote = (entry.forward || []).some(c => c.collection === 'people' || c.collection === 'lw.ledger' || c.collection === 'lw.postouts' || lwOwn(c))
-    if (wrote) for (const h of homes) logAction(null, what, { date: localToday(), sect: 'day', ...rev, unit: h })
+    if (wrote) for (const h of homes) logAction(null, what(h), { date: localToday(), sect: 'day', ...rev, unit: h })
     return
   }
-  for (const h of homes) for (const [date, end] of homes.length < 2 ? sorted : lineDays(told.get(h!) ?? [])) logAction(null, what, { date, end, sect: 'day', ...rev, unit: h })
+  for (const h of homes) for (const [date, end] of homes.length < 2 ? sorted : lineDays(told.get(h!) ?? [])) logAction(null, what(h), { date, end, sect: 'day', ...rev, unit: h })
 }
 /* a step that put waiting bids on the war and did nothing else: every record that was there stands as it stood */
 const onlyPlacesBids = (forward: readonly Change[]): boolean => forward.length > 0 && forward.every(c => {
@@ -1151,7 +1168,7 @@ export function changeLinesFor(env: CommitEnvelope): void {
        the war's own side which request left because it was approved, and which came back because an approval was taken
        back, so neither is said twice */
     const liveOf = liveInputs()
-    const wi: WarInputs = war ? warInputLines(env) : { said: new Set(), approvedFor: new Set(), backToBid: new Set() }
+    const wi: WarInputs = war ? warInputLines(env) : { said: new Set() }
     for (const c of env.changes) {
       if (c.collection === 'insights.role') {
         const role=decodeRoleId(c.id)
@@ -1169,8 +1186,8 @@ export function changeLinesFor(env: CommitEnvelope): void {
       }
       /* (a record the war's own line has spoken for: its coming, going and days are told) */
       if (c.collection === 'inputs' && c.id !== '__order') { if (!wi.said.has(c)) inputLines(c, war, liveOf) }
-      else if (c.collection === 'lw.ledger') ledgerLines(c)
-      else if (c.collection === 'lwx.ledger') ledgerLines(c, split(String(c.id)).unit || undefined)
+      else if (c.collection === 'lw.ledger') ledgerLines(c, { war: warOf(env) })
+      else if (c.collection === 'lwx.ledger') ledgerLines(c, { unit: split(String(c.id)).unit || undefined })
       else if (c.collection === 'lw.postouts') postoutLines(c, env)
       else if (c.collection === 'lw.balance') balanceLines(c, env)
       else if (c.collection === 'lw.grade') gradeLines(c, env)
@@ -1199,7 +1216,7 @@ export function changeLinesFor(env: CommitEnvelope): void {
       }
     }
     if (war) {
-      warLines(env, wi.approvedFor, wi.backToBid, replaced)
+      warLines(env, replaced)
       configLines(env)
     } else crossLines(env, replaced)
     boundaryLines(env)
