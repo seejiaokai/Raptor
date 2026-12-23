@@ -136,6 +136,7 @@ export function noteChild(p, lock = LOCK, holderPid = process.pid) {
     })
   } catch (e) { console.error('Cannot record the heavy command: '+e.message); return false }
 }
+const NO_ACCESS = 'Cannot take the PC lock from this sandbox. Run its test files one at a time (each is a small job), or list the command in your report for the host.'
 /* one attempt: true when this caller now holds it. The owner file names the chat — its branch in the first line, and the
    app's own number for the session that took it — never the take command's process, which is gone the moment a lock is
    taken by hand and so told a waiter nothing ([GATELOCK-STALE-LIVE]). */
@@ -159,7 +160,7 @@ export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session
   } catch (e) {
     if (existsSync(lock)) return false
     if (['EPERM','EACCES'].includes(e.code)) {
-      throw Error('Cannot take the PC lock from this sandbox. Run its test files one at a time (each is a small job), or list the command in your report for the host.')
+      throw Error(NO_ACCESS)
     }
     throw e
   } finally {
@@ -269,7 +270,15 @@ export function release(lock = LOCK, record = true, pid = null, { force = false,
   renameSync(lock, aside)
   try { rmSync(aside, { recursive: true, force: true }) } catch {}
   if (record) recordHold(lock, { owner })
+  if (basename(lock) !== '.raptor-merge-lock') try { writeFileSync(freedFile(lock), '') } catch {}
   return true
+}
+/* When a check last gave the PC back: the next one, whoever asks, leaves the small jobs their three seconds, or checks run
+   back to back by one chat would shut them out for as long as they last. */
+const freedFile = lock => join(process.env.RAPTOR_PC_RECORD || lock + '.record', 'freed')
+function freedAt(lock) {
+  const at = statSync(freedFile(lock), { throwIfNoEntry: false })?.mtimeMs
+  return at != null && at <= Date.now() && Date.now() - at < WAIT.settle ? at : null
 }
 export function releaseIfMine(lock = LOCK, pid = process.pid, record = true) {
   return release(lock, record, pid)
@@ -391,11 +400,25 @@ async function takePC(who, { lock, everyMs = WAIT.look, log, holderPid, kind, pc
   const { createPC } = await import('./pc-places.mjs')
   const box = pc ?? createPC({ lock, log })
   const root = box.root ?? (process.env.RAPTOR_PC_RECORD || lock + '.record')
-  const began = Date.now(), end = began + waitMs
+  // The limit is kept on a clock nobody can set back.
+  const clock = () => performance.now(), began = clock(), end = began + waitMs
   const me = joinLine(root, { branch: ownerBranch(who), session, what: String(what ?? kind ?? who).slice(0, 2000) })
   const touch = setInterval(() => touchLine(root, me), WAIT.look)
   let said = false, held = false, freeSince = null, kept = true, looked = false
-  const busy = on => new PcBusy(say.gaveUp({ job: 'heavy', on, waited: Date.now() - began, asks: me.asks, early: Date.now() < end }))
+  /* The bookings. The first look writes, so a sandbox with no access to the record is found here: refused twice, it is told
+     what to do. One brief refusal, a file another program has open, is not that. */
+  async function look() {
+    for (let again = false; ; again = true) try {
+      const seen = await box.peek?.(!looked) ?? {}
+      looked = true
+      return seen
+    } catch (e) {
+      if (!['EPERM', 'EACCES'].includes(e.code)) throw e
+      if (again) throw Error(NO_ACCESS)
+      await sleep(250)
+    }
+  }
+  const busy = on => new PcBusy(say.gaveUp({ job: 'heavy', on, waited: clock() - began, asks: me.asks, early: clock() < end }))
   try {
     for (;;) {
       const s = status(lock)
@@ -404,28 +427,31 @@ async function takePC(who, { lock, everyMs = WAIT.look, log, holderPid, kind, pc
       if (s) { held = true; freeSince = null; on = heldBy(s, lock) }
       else {
         freeSince ??= Date.now()
-        const settle = held ? WAIT.settle - (Date.now() - freeSince) : 0
-        const { walk, ended, small } = await box.peek?.(!looked) ?? {}
-        looked = true
+        const freed = freedAt(lock)
+        if (freed) { held = true; freeSince = Math.max(freeSince, freed) }
+        const settle = held ? WAIT.settle - Math.max(0, Date.now() - freeSince) : 0
+        const { walk, ended, old, small } = await look()
+        // What cannot end in time counts first, whatever else is booked beside it.
+        const never = [walk, ended, old].find(on => on && (on.stuck || on.freeIn > end - clock()))
         const first = firstWaiting(root, me)
         // Said in the line at once: while the first ask waits for a walk, new small jobs wait too (D4186).
         if (me.walk !== !!walk) { me.walk = !!walk; touchLine(root, me) }
-        if (walk || ended) on = walk ?? ended
+        if (never || walk || ended) on = never ?? walk ?? ended
         else if (first) on = { who: first.branch, what: 'asked first: ' + first.what.slice(0, 120), since: first.first, freeIn: null }
         else if (settle > 0) { settling = true; pause = Math.min(everyMs, settle) }
         // With nothing left to wait for, the last seconds are as good as the first.
-        else if (small && end - Date.now() < Math.min(WAIT.worth, waitMs / 10)) on = small
+        else if (small && end - clock() < Math.min(WAIT.worth, waitMs / 10)) on = small
         else if (tryTake(who, lock, holderPid, kind, session, true, why)) {
-          await closePC(lock, holderPid, box, end, busy)
+          await closePC(lock, holderPid, box, end - clock(), busy)
           kept = false
           return true
         }
       }
       // It leaves at once when what it waits for cannot end in time.
-      if (on && (on.freeIn > end - Date.now() || on.stuck)) throw busy(on)
-      if (Date.now() >= end) throw busy(on ?? { who: 'the PC', what: 'taken by another check', freeIn: null })
+      if (on && (on.freeIn > end - clock() || on.stuck)) throw busy(on)
+      if (clock() >= end) throw busy(on ?? { who: 'the PC', what: 'taken by another check', freeIn: null })
       if (on && !said) { said = true; log(say.waiting(who, on)) }
-      if (!settling) pause = Math.min(pause, Math.max(1, end - Date.now()))
+      if (!settling) pause = Math.min(pause, Math.max(1, end - clock()))
       await sleep(pause)
     }
   } finally {
@@ -434,12 +460,12 @@ async function takePC(who, { lock, everyMs = WAIT.look, log, holderPid, kind, pc
   }
 }
 /* The lock is ours: wait for the small jobs already running, then hand it over to the run. */
-async function closePC(lock, holderPid, box, end, busy) {
+async function closePC(lock, holderPid, box, left, busy) {
   let owner, stop
   try {
     owner = currentOwner(lock)
     stop = keepBeating(lock)
-    await box.drain(undefined, Math.max(0, end - Date.now()))
+    await box.drain(undefined, Math.max(0, left))
     const active = retryOwner(()=>status(lock,true))
     if (!owner || active?.owner !== owner) throw Error('PC lock changed while waiting. Retry the command.')
     if (active.ageMs > STALE_MS) throw Error('Waiting lock expired. Retry the command.')
@@ -448,8 +474,8 @@ async function closePC(lock, holderPid, box, end, busy) {
     // If the count is unknown a heavy run cannot safely start.
     if (!owner || status(lock)?.owner === owner) release(lock, false, holderPid)
     if (!e.busy) throw e
-    const { walk, ended, small } = await box.peek?.() ?? {}
-    throw busy(walk ?? ended ?? small ?? { who: 'the PC', what: 'small jobs', freeIn: null })
+    const { walk, ended, old, small } = await box.peek?.() ?? {}
+    throw busy(walk ?? ended ?? old ?? small ?? { who: 'the PC', what: 'small jobs', freeIn: null })
   } finally { stop?.() }
 }
 

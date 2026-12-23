@@ -517,7 +517,7 @@ export function createPC(options = {}) {
     const held = all.filter(t=>current(t,time)), over = t => t.deadAt != null || t.pid && programGone(t.pid)
     const walks = held.filter(t=>t.type !== 'light' && !over(t)).map(t=>{
       const usual = typicalMs(t.kind,samples), left = usual == null ? null : t.started+usual-time
-      return { who:t.branch, what:t.kind, since:t.started, freeIn:left > 0 ? left : null, stuck:usual == null && time-t.started > WAIT.most }
+      return { who:t.branch, what:t.kind, since:t.started, freeIn:left > 0 ? left : null, stuck:!(left > 0) && time-t.started > WAIT.most }
     })
     const light = [...liveLight(root), ...held.filter(t=>t.type === 'light')]
     const ended = [...light, ...held.filter(t=>t.type !== 'light')].filter(over).map(t=>
@@ -525,7 +525,10 @@ export function createPC(options = {}) {
         freeIn:Math.min((t.last ?? t.started)+EXPIRY, t.deadAt == null ? Infinity : t.deadAt+deadFor(t))-time }))
     const weight = on => on.stuck ? Infinity : on.freeIn ?? 0
     const last = list => list.sort((a,b)=>weight(b)-weight(a))[0]
-    return { walk:last(walks), ended:last(ended), small:light.length ? { who:lightHolders(light,time), freeIn:null } : undefined }
+    // A small job is over in seconds, a build in minutes: one booked longer may never end, and the PC is not shut for it.
+    const old = light.filter(t=>!over(t) && time-t.started > WAIT.most).sort((a,b)=>a.started-b.started)[0]
+    return { walk:last(walks), ended:last(ended), old:old && { who:old.branch, what:old.kind, since:old.started, freeIn:null, stuck:true },
+      small:light.length ? { who:lightHolders(light,time), freeIn:null } : undefined }
   }
 
   async function drain(wait = sleep, most = STALE_MS) {
@@ -1255,10 +1258,11 @@ export default async function setupBrowser(config, deps = {}) {
       config.workers = Math.floor((hold.places ?? job.places) / job.perWorker)
       port = hold.port ?? port
     } else {
-      const sample = deps.pc?.sample ?? processorPercent
-      const end = Date.now() + STALE_MS
+      // This run may hold the whole PC: it waits for a quiet processor no longer than for anything else (D4430).
+      const sample = deps.pc?.sample ?? processorPercent, began = performance.now()
       while (await sample() > 90) {
-        if (Date.now() >= end) throw Error('PC still busy. Retry the browser run.')
+        const waited = performance.now() - began
+        if (waited >= waitLimit()) throw new PcBusy(say.gaveUp({ job: 'browser', waited, on: { who: 'this PC', what: 'its processor is over 90% busy', freeIn: null } }))
         await sleep(1000)
       }
     }

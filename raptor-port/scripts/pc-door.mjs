@@ -84,14 +84,21 @@ export function readLine(root, now = Date.now()) {
 }
 export const isWaiting = (e, now = Date.now()) => !e.away && now - e.touched < WAIT.now && !programGone(e.pid)
 /** Join it: { branch, session, what }. The same chat asking the same command again takes up the place it left, by one
- *  rename, so two helpers of one chat never share one: the second joins as new. */
+ *  claim, so two helpers of one chat never share one: the second joins as new. */
 export function joinLine(root, ask, now = Date.now()) {
   const me = { ...ask, id: randomUUID(), first: now, touched: now, pid: process.pid, asks: 1, walk: false, away: false }
   const known = s => s && s !== 'unknown'
   const mine = e => e.what === me.what && (known(e.session) && known(me.session) ? e.session === me.session : e.branch === me.branch)
   try { mkdirSync(join(root, 'line'), { recursive: true }) } catch {}
   for (const e of readLine(root, now)) if (mine(e) && !isWaiting(e, now)) {
-    try { renameSync(placeFile(root, e.id), placeFile(root, me.id)) } catch { continue }
+    // One claim, made with an exclusive create: two renames of one file can both succeed on Windows. The place must still
+    // be there after the claim: it goes before the claim does.
+    const claim = join(root, 'line', e.id + '.taken'), place = placeFile(root, e.id)
+    try { writeFileSync(claim, '', { flag: 'wx' }) } catch { continue }
+    let mine = false
+    try { if (existsSync(place)) { unlinkSync(place); mine = true } } catch {}
+    try { unlinkSync(claim) } catch {}
+    if (!mine) continue
     Object.assign(me, { first: e.first, asks: (e.asks ?? 1) + 1 })
     break
   }
@@ -217,6 +224,8 @@ export const say = {
   /** The wait is over with no PC. job: 'heavy', 'walk', 'browser' or 'light'; asks: how often this check has asked;
    *  early: it left before its time, because what it waits for cannot end within it. */
   gaveUp({ job, on, waited, asks = 1, files, early }) {
+    // One that has waited says how long: "not within 5 minutes" is for an ask that left as it came.
+    early &&= waited < 5000
     const n = on.freeIn > 0 ? Math.ceil(on.freeIn / MINUTE) : 5, lines = []
     lines.push('PC BUSY — NOT RUN: ' + (early ? 'the PC will not be free within 5 minutes, held by ' : `waited ${waited < MINUTE ? Math.round(waited / 1000) + ' s' : Math.round(waited / MINUTE) + ' min'} for `) + say.on(on) + '.')
     if (job === 'heavy') lines.push(`Your place in line is kept for 15 minutes. Do other work; ask again with the same command in about ${n} min, in the background.` +

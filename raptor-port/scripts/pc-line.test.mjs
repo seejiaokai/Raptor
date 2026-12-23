@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { status, take, tryTake, releaseIfMine } from './gatelock.mjs'
-import { createPC, startJob, tryWriter } from './pc-places.mjs'
+import setupBrowser, { createPC, startJob, tryWriter } from './pc-places.mjs'
 import * as doorway from './pc-door.mjs'
 
 const { joinLine, readLine, isWaiting } = doorway
@@ -271,4 +271,143 @@ test('the merge lock keeps its own wait', async t => {
   fs.rmSync(merge, { recursive: true })
   await took.end
   assert.equal(took.value, true)
+})
+
+// ---- the read of step 3 (chat 545): each finding first shown failing ------------------------------------------------------
+/* shorter figures for one test: WAIT is the door's own object */
+const figures = (t, more) => { const old = { ...doorway.WAIT }; Object.assign(doorway.WAIT, more); t.after(() => Object.assign(doorway.WAIT, old)) }
+const watch = (t, lock) => { const s = { seen: false }, look = setInterval(() => { s.seen ||= fs.existsSync(lock) }, 3); t.after(() => clearInterval(look)); return s }
+const small = more => ({ type: 'light', kind: 'install', ...more })
+
+test('read 1: a small job booked over five minutes ago ends the ask at once, and never shuts the PC', async t => {
+  const w = world(t), lock = watch(t, w.lock), began = Date.now()
+  w.book(small({ started: Date.now() - 6 * MINUTE }))
+  await assert.rejects(w.ask('claude/heavy', { waitMs: 1500 }), /^Error: PC BUSY — NOT RUN: .*claude\/walker \(install/s)
+  assert.ok(Date.now() - began < 1000, 'it waited for a job that may never end')
+  assert.equal(lock.seen, false, 'the PC was shut for a wait that ended in nothing')
+})
+test('read 2: checks asked back to back leave three seconds between them for the small jobs', async t => {
+  const w = world(t)
+  await w.ask('claude/one')
+  const waiting = settled(w.pc().book({ type: 'light', kind: 'build' }))
+  await sleep(200)
+  free(w.lock)
+  const began = Date.now()
+  await w.ask('claude/one', { waitMs: 9000, pc: { ...w.pc(), drain: async () => {} } })
+  assert.ok(Date.now() - began >= 2500, 'taken again after ' + (Date.now() - began) + ' ms')
+  assert.equal(waiting.done, true, 'the small job did not get in')
+  free(w.lock)
+})
+test('read 3: a walk past its usual length and over five minutes old ends the ask at once', async t => {
+  const w = world(t), began = Date.now()
+  w.history(join(w.root, 'history.jsonl'), 'walk a.mjs', MINUTE)
+  w.book({ started: Date.now() - 40 * MINUTE })
+  await assert.rejects(w.ask('claude/heavy', { waitMs: 2500 }), /PC BUSY/)
+  assert.ok(Date.now() - began < 1000)
+})
+test('read 3: a place that frees too late ends the ask at once, whatever else is booked beside it', async t => {
+  const w = world(t), began = Date.now()
+  w.book({}, small({ kind: 'build', pid: dead() }))
+  await assert.rejects(w.ask('claude/heavy', { waitMs: 2500 }), /PC BUSY.*build.*its program has ended/s)
+  assert.ok(Date.now() - began < 1000)
+})
+test('read 4: two helpers of one chat, two programs, never take the same kept place', async t => {
+  const w = world(t), rounds = 40, script = join(w.dir, 'join.mjs')
+  const at = i => join(w.dir, 'r' + i)
+  for (let i = 0; i < rounds; i++) {
+    fs.mkdirSync(at(i))
+    const e = joinLine(at(i), { branch: 'claude/a', session: 'one', what: 'x' }, Date.now() - 1000)
+    doorway.leaveLine(at(i), e, true)
+  }
+  fs.writeFileSync(script, `import { joinLine } from ${JSON.stringify(here('pc-door.mjs'))}
+const start = Number(process.argv[2])
+for (let i = 0; i < ${rounds}; i++) {
+  while (Date.now() < start + i * 40);
+  joinLine(${JSON.stringify(w.dir)} + '/r' + i, { branch: 'claude/a', session: 'one', what: 'x' })
+}
+setTimeout(() => {}, 1500)`)
+  const start = Date.now() + 1200
+  const two = [1, 2].map(() => cp.spawn(process.execPath, [script, String(start)], { windowsHide: true, stdio: 'ignore' }))
+  await sleep(1200 + rounds * 40 + 400)
+  const shared = Array.from({ length: rounds }, (_, i) => readLine(at(i))).filter(line => line.filter(e => e.asks === 2).length !== 1 || line.length !== 2)
+  for (const p of two) p.kill()
+  assert.equal(shared.length, 0, shared.length + ' of ' + rounds + ' rounds')
+})
+test('read 5: a browser run that has the PC waits five minutes at most for a quiet processor, then gives it back', async t => {
+  const w = world(t, { PC_WAIT_MS: '400' })
+  const pc = w.pc({ sample: async () => 95, door: () => ({ run: true, why: 'windows' }) })
+  const run = settled(setupBrowser({ workers: 1, projects: [], configFile: 'x' }, { pc, args: [], build: async () => 0, preview: async () => ({ close: async () => {} }) }))
+  await until(() => run.done, 6000)
+  assert.equal(run.error?.busy, true, String(run.error))
+  assert.match(run.error.message, /^PC BUSY — NOT RUN: .*processor/)
+  assert.equal(status(w.lock), null)
+})
+test('read 6: no write access to the record says what to do, and one brief refusal is tried again', async t => {
+  const w = world(t), refused = () => { throw Object.assign(Error('EPERM: operation not permitted, mkdir'), { code: 'EPERM' }) }
+  await assert.rejects(w.ask('claude/a', { pc: { ...w.pc(), peek: refused } }), /Cannot take the PC lock from this sandbox/)
+  const pc = w.pc()
+  let first = true
+  await w.ask('claude/a', { pc: { ...pc, peek: (...a) => { if (first) { first = false; refused() } return pc.peek(...a) } } })
+  free(w.lock)
+})
+test('read 7: an ask that has waited says how long, even when it leaves early', () => {
+  const on = { who: 'claude/x', what: 'checks', since: Date.now(), freeIn: 2 * MINUTE }
+  assert.match(doorway.say.gaveUp({ job: 'heavy', on, waited: 4 * MINUTE, early: true }), /waited 4 min for claude\/x/)
+  assert.match(doorway.say.gaveUp({ job: 'heavy', on: { ...on, freeIn: 9 * MINUTE }, waited: 20, early: true }), /will not be free within 5 minutes/)
+})
+test('read 8: a clock set back does not lengthen the wait', async t => {
+  const w = world(t), real = Date.now
+  t.after(() => { Date.now = real })
+  w.book({})
+  const began = performance.now(), ask = settled(w.ask('claude/a', { waitMs: 1200 }))
+  await sleep(300)
+  Date.now = () => real() - 4000
+  await until2(() => ask.done, 4000)
+  assert.ok(performance.now() - began < 2500, 'it lasted ' + Math.round(performance.now() - began) + ' ms')
+})
+/* a wait that a stepped clock cannot stretch */
+async function until2(what, ms) { for (const end = performance.now() + ms; !what();) { assert.ok(performance.now() < end, 'did not happen: ' + what); await sleep(10) } }
+
+// what the read could take out of the code with every test still green
+test('read: the small jobs that outlast the limit end the ask, and give the PC back', async t => {
+  const w = world(t), began = Date.now()
+  w.book(small({}))
+  const ask = settled(w.ask('claude/a', { waitMs: 1500 }))
+  await until(() => ask.done, 5000)
+  assert.equal(ask.error?.busy, true, String(ask.error))
+  assert.ok(Date.now() - began >= 1000)
+  assert.equal(status(w.lock), null)
+})
+test('read: a waiting ask goes on counting as waiting, however long it waits', async t => {
+  figures(t, { look: 40, now: 300 })
+  const w = world(t)
+  w.book({})
+  const ask = settled(w.ask('claude/a', { waitMs: 1500 }))
+  await sleep(900)
+  assert.equal(isWaiting(readLine(w.root)[0]), true)
+  await ask.end
+})
+test('read: time on a busy record is given back to a wait that goes on after it', async t => {
+  const w = world(t)
+  w.book({ places: 12, numbers: Array.from({ length: 12 }, (_, i) => i + 1) })
+  const release = tryWriter(w.root, 'writer'), began = Date.now()
+  const booking = settled(w.pc({ waitMs: 1500 }).book({ type: 'walk', kind: 'walk b.mjs' }))
+  await sleep(2500)
+  release()
+  await booking.end
+  assert.equal(booking.error?.busy, true, String(booking.error))
+  assert.ok(Date.now() - began >= 3500, 'given up after ' + (Date.now() - began) + ' ms')
+})
+test('read: with too little time left the PC is not shut to small jobs at all', async t => {
+  figures(t, { settle: 0 })
+  const w = world(t)
+  tryTake('claude/other — checks', w.lock, process.pid)
+  w.book(small({}))
+  const ask = settled(w.ask('claude/a', { waitMs: 3000 }))
+  await sleep(2780)
+  free(w.lock)
+  const lock = watch(t, w.lock)
+  await ask.end
+  assert.equal(ask.error?.busy, true, String(ask.error))
+  assert.equal(lock.seen, false, 'shut for the last moments')
 })
