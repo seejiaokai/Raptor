@@ -143,7 +143,7 @@ const SAYS=/(^|[^A-Za-z0-9]|\d(?:[HL]|\s?HRS?)?)IN[\s-]*TIME(?![A-Za-z])/gi,
   ROOM=/^BRIEFING\s+ROOM(?![A-Za-z])/i, BESIDE=/(?:^|[^A-Za-z0-9])(?:BRIEF(?:S|ING)?|STEP|T\/O|TAKE[\s-]?OFF)(?:\s+AT|\s*:)?\s*$/i;
 /* a wave's label, a count of ships or jets: no time and no name */
 const LABELS=/(^|[^A-Za-z0-9])(?:(?:FIRST|SECOND|THIRD|FOURTH|FIFTH|NIGHT|DAY|\d(?:ST|ND|RD|TH))\s+WAVE|W(?:AVE)?\s*\d{1,2}(?=\s*(?::|\s|$|[^A-Za-z0-9]))|\d{1,2}\s*-?\s*SHIPS?|\d{1,2}\s?X(?=\s))(?![A-Za-z0-9])/gi;
-const SMALL=/^(?:AT|IS|ARE|BY|NLT|FOR|TO|BE|AND|THEN|BUT|OF|THE|ON|ALL|BOTH|EVERYONE|FMNS?|FLT|CREWS?|ONLY|TIMES?|NO|LATER|THAN|LATEST|EARLIEST|NOW|EXCEPT|LESS|H|L|HRS?|LOCAL|PLS|TB[CDA])$/i;
+const SMALL=/^(?:AT|IS|ARE|BY|NLT|FOR|TO|BE|AND|N|THEN|BUT|OF|THE|ON|ALL|BOTH|EVERYONE|FMNS?|FLT|CREWS?|ONLY|TIMES?|NO|LATER|THAN|LATEST|EARLIEST|NOW|EXCEPT|LESS|H|L|HRS?|LOCAL|PLS|TB[CDA])$/i;
 /* words that say the brief is not what the time is for: "0900 VL TO SET UP MASS BRIEF", "REPORT AT 0900 FOR BRIEF" */
 const ABOUT=/^(?:TO|FOR|SET|SETUP|PREP|PREPARE|DUE|AS|NO|BEFORE|PRIOR|AFTER|IN|AT)$/i;
 /* a name after one of these is only spoken of, and starts no words of its own ("MEET RU 1130", "SIM WITH RU") */
@@ -154,7 +154,7 @@ const GUEST=/(?:(?:^|[^A-Za-z0-9])(?:MEET(?:ING)?|JOIN(?:ING)?|WITH|AFTER|BEFORE
 const IDLE=/^\s*(?:AS|DELAYED|LATE|SLIPPED|CHANGED|UNCHANGED|MOVED|CNX|CANCELLED)(?![A-Za-z])/i, NONE=/(?:^|[^A-Za-z0-9])NO\s*$/i;
 /* a time that no longer holds, or only ends something */
 const OLD=/(?:^|[^A-Za-z0-9])(?:WAS|NOT|INSTEAD\s+OF|(?:CHANGED|MOVED|SHIFTED|DELAYED|AMENDED)\s+FROM|UNTIL|TILL)\s*$/i;
-const TIGHT=/^\/$/, PAIRED=/^\s*(?:[/&]|AND)\s*$/i, PLUS=/^\s*\+\s*$/, RANGE=/^\s*(?:[-\u2013\u2014]|TO|OR|UNTIL|TILL)\s*$/i, SIDE=/^(?:[^A-Za-z0-9]|\bAND\b)*$/i, BLANK=/^\s+$/;
+const TIGHT=/^\/$/, PAIRED=/^\s*(?:[/&]|AND|N)\s*$/i, PLUS=/^\s*\+\s*$/, RANGE=/^\s*(?:[-\u2013\u2014]|TO|OR|UNTIL|TILL)\s*$/i, SIDE=/^(?:[^A-Za-z0-9]|\b(?:AND|N)\b)*$/i, SHIPS=/(?<![A-Za-z0-9])\d{1,2}\s*-?\s*SHIPS?(?![A-Za-z0-9])/gi, BLANK=/^\s+$/;
 const OPENS=/^[^A-Za-z0-9]*(?:W(?:AVE)?\s*(?:\d{1,2}\s*[:\s]\s*)?)?(?:\d+:\s*)?$/i;
 const upTo=(re:RegExp,s:string,i:number)=>{re.lastIndex=i;const m=re.exec(s);return m&&m[0]?i+m[0].length:-1};
 /* a time later in the day than another: less than 12 hours on by the clock */
@@ -292,12 +292,12 @@ function markRest(m:Marking){
   /* "VL - 0900": the dash ties, it does not part */
   out.forEach((t,i)=>{const p=out[i-1];if(t.half&&p&&out[i+1]?.k==='time'&&(p.k==='name'||p.k==='in'||p.k==='report'||p.k==='event'))t.k='small';});
 }
-/* names side by side are one group; words joined by / & or AND share one place ("IN TIME/BRIEF"), a + only before IN TIME */
+/* names side by side are one group, a count of ships beside either no matter ("4 SHIP VL / 2 SHIP RU"); words joined by / & or AND share one place ("IN TIME/BRIEF"), a + only before IN TIME */
 function grouped({s,out}:Marking):Tok[]{
   let gid=0, last:Tok|null=null, lead:Tok|null=null; const row:Tok[]=[];
   for(const t of out){
     if(t.k==='name'){
-      const by=last?s.slice(last.end,t.at):'', on=!!last&&SIDE.test(by)&&last.how!=='rest'&&t.how!=='rest'&&(last.how==='own'||!/[,;.)]/.test(by));
+      const by=last?s.slice(last.end,t.at).replace(SHIPS,''):'', on=!!last&&SIDE.test(by)&&last.how!=='rest'&&t.how!=='rest'&&(last.how==='own'||!/[,;.)]/.test(by));
       t.gid=on?last!.gid:++gid; if(on&&t.how==='own')t.how=last!.how; last=t;
     }
     if(t.k==='in'||t.k==='report'||t.k==='event'){
@@ -492,7 +492,7 @@ function shareOne(s:string,row:Tok[],css:readonly string[],after:boolean,turn:bo
 interface Item { at:number; sort:'in'|'event'|'old'|'late'|'none'; t:Tok|null; what:Tok|null; names:Tok[]; others:Tok[]; says:boolean; ahead:boolean; opens:boolean; hasEvent:boolean }
 function mean(s:string,row:Tok[],css:readonly string[]):Item[]{
   const {parts,gaps,cuts}=share(s,row,css), items:Item[]=[], none={sort:'none',t:null,what:null,ahead:false,opens:false} as const;
-  const starts=(toks:readonly Tok[],to:number)=>toks.find(t=>t.k!=='stop'&&t.k!=='plus'&&!(t.k==='small'&&/^(?:AND|THEN|BUT)$/i.test(s.slice(t.at,t.end))))?.at??to;
+  const starts=(toks:readonly Tok[],to:number)=>toks.find(t=>t.k!=='stop'&&t.k!=='plus'&&!(t.k==='small'&&/^(?:AND|N|THEN|BUT)$/i.test(s.slice(t.at,t.end))))?.at??to;
   /* words left with no time: a formation and its IN TIME ("RU IN TIME", still to be filled in), one item each */
   const loose=(toks:Tok[],within:readonly Tok[])=>{
     let it:Item|null=null;
@@ -628,7 +628,7 @@ function readings(s:string,css:readonly string[]):Reading[]{
 const told=(r:Reading)=>JSON.stringify([r.targets,r.clock,r.malformed,r.event]);
 export function pieces(s:string,css:readonly string[]):string[]{
   const all=readings(s,css); if(all.length<2||new Set(all.map(r=>r.at)).size<all.length)return [s];
-  const parts=all.map((r,i)=>i<all.length-1?r.text.replace(/(?:[\s,;/&+(\u2013-]|\bAND)+$/i,''):r.text);
+  const parts=all.map((r,i)=>i<all.length-1?r.text.replace(/(?:[\s,;/&+(\u2013-]|\b(?:AND|N))+$/i,''):r.text);
   return parts.every((p,i)=>{const one=readings(p,css);return one.length===1&&told(one[0]!)===told(all[i]!);})?parts:[s];
 }
 /* what the box's join asks of one row, or of several put together */

@@ -29,7 +29,7 @@ const wrong = (list: string) => {
   return out
 }
 describe('the lists, every line its wanted answer', () => {
-  it('the four mends of the plan\'s section 15, and their neighbours', () => { expect(wrong(MENDS)).toEqual([]) })
+  it('the mends of the plan\'s section 15 and of the hidden lines, and their neighbours', () => { expect(wrong(MENDS)).toEqual([]) })
   it('a line only about a brief, a step or a take-off, whatever the words between (D4458)', () => { expect(wrong(BRIEFS)).toEqual([]) })
   it('the reader\'s lines', () => { expect(wrong(READER)).toEqual([]) })
   it('the designers\' attack lines', () => { expect(wrong(MINE)).toEqual([]) })
@@ -140,6 +140,16 @@ describe('over made-up lines nobody is silently later than typed', () => {
 
 /* THE LISTS. `\n` in a line is the next row typed in the box */
 const MENDS = String.raw`
+VL n RU in time 0930 => 0930 0930
+IN TIME 0930 VL N RU => 0930 0930
+VL IN TIME 0900 n RU 1000 => 0900 1000
+VL n RU 0900 n 1000 => 0900 1000
+VL IN TIME 0900 n BRIEF 1020 => 0900 -
+4 SHIP VL / 2 SHIP RU IN TIME 0930 => 0930 0930
+4 SHIP VL AND 2 SHIP RU IN TIME 0930 => 0930 0930
+VL 4 SHIP, RU 2 SHIP IN TIME 0930 => 0930 0930
+4 SHIP VL IN TIME 0900 2 SHIP RU IN TIME 1000 => 0900 1000
+4 SHIP VL 0900 / 2 SHIP RU 1000 => 0900 1000
 ALL BUT RU IN TIME 0930 => 0930 -
 EVERYONE BUT RU IN BY 0930 => 0930 -
 0930 ALL BUT RU => 0930 -

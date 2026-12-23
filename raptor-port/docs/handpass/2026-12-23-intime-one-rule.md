@@ -9,7 +9,7 @@ Branch `claude/intime-n1-n2`, built by chat 560 from 23 Dec 26. A blank cell is 
 
 ## What changed
 
-One reader gives every place a line's time and formations (its rule is being redesigned: the plan's section 13). A row for two formations is cut in two when its box is left (D4444). Two red notes, no in-time found and more than 8 hours before take-off, wait for the box to be left and a take-off (D4456, D4457, D4462, D4463). The formation is bold with its time (D4460). A typed title turns a wave (D4459, D4461).
+One reader gives every place a line's time and formations (its rule is being redesigned: the plan's section 13). **Since 24 Dec 26 its rule is the redesign: every time has its own words (the plan's section 15; `src/engine/intimeread.ts`).** A row for two formations is cut in two when its box is left (D4444). Two red notes, no in-time found and more than 8 hours before take-off, wait for the box to be left and a take-off (D4456, D4457, D4462, D4463). The formation is bold with its time (D4460). A typed title turns a wave (D4459, D4461).
 
 ## The roll-call
 
@@ -93,11 +93,31 @@ One reader gives every place a line's time and formations (its rule is being red
 
 Tests that now expect the opposite (D4303), old and new, each with his ruling:
 
+| Typed (VL, then RU; `!` is the red note) | Before | Now | By |
+|---|---|---|---|
+| `VL IN TIME 0900 1000 RU IN TIME` (he was told the note) | 09:00, none! | 09:00, 10:00 | D4444 |
+| `VL IN TIME` over `BRIEF 1020` over `0900` | 09:00!, 09:00 | 09:00, none | D4318, D4458 |
+| `VL BRIEF/IN TIME 1020/0900` · `VL IN TIME BRIEF 1020 0900` | none!, none | 09:00, none | D4458 |
+| `VL IN TIME 0900 STEP 1155 RU 1000` · `VL 0900 BRIEF 1020 RU 1000` · `VL IN TIME 0900 1000 RU` | 09:00, 09:00 | 09:00, 10:00 | D4444 |
+| `0900 IN TIME VL RU 1000` | 10:00, 10:00 | 09:00, 10:00 | D4444, D4445 |
+| `VL IN TIME 0900, BRIEF 1020, RU 1120` | 09:00, 11:20 | 09:00, 09:00 | D4458, D504 |
+
+Two properties were restated, each read by the host: in `intimerule`, "a time straight after BRIEF, STEP or T/O is nobody's" excuses a line where a time or a slip stands before the brief's word (at most a third of the cases, counted); in `intimesplit`, "one bold time or none" is now "each reading's own time and names, in order", as one row may give two in-times (D4444). From the bold (D4460, D4463): tests that counted one bold a line now count the names too.
+
+**Breaks:** each of the 11 faults of the reader's table and 20 of its rules taken out one at a time, in a copy: each one's own line or test fails (builder E, `D:/raptor-work/567/e/report.md`). The page-top fault (3): its browser test failed first at both sizes, by 47 and 19 px.
+
 ## The sizing (the order's §7.0)
+
+High risk (crew rest, OIL, the published record): FULL. Scenarios by two fresh Opus, blind to each other (Astra out of allowance until 27 Dec, 05:58; nothing owed, D3464), combined in `../superpowers/briefs/2026-12-24-intime-scenarios-combined.md`. Walked in parts, each by its own fresh Opus in Claude's cloud (D4365, D4368): C1 to C3 the typed title and its records; C4 the times, rest and OIL; C5 the box; C6 the published day, the records and a morning's work. Exact looks, fit and wrapping, and print for BB: the PC.
 
 ## The walk
 
 ## The reads
+
+- **The FIRST build's reading rule** (a fresh Opus, blind, 23 Dec 26): the design WRONG; redesigned by a fresh Fable and, apart, a fresh Opus (D4340). Opus's was built: the plan's sections 13 and 15 hold the scores.
+- **The hidden lines on the build that stands** (24 Dec 26, 03:21; half B opened then for the first time): everyday 96 of 100, awkward 44 of 46, none later than typed, none left out unseen. The first build on the same half: 96 and 41, one later, two left out. The mark set beforehand is met.
+- **The host's own read** of the reader, the join and the notes (24 Dec 26, 03:30): sound.
+- **A fresh Opus, blind,** on the reader's code: running since 03:23.
 
 - **The hidden lines, half A, on the FIRST build** (chat 567, 23 Dec 26, before the redesign was run): everyday 96 of 100 at the right time, 3 silently early, 1 noted, none later; awkward 39 of 46 (4 more marked `?`), 4 silently given no in-time where the app's default is later than meant, 2 early, 1 given to a formation not meant. The files' fingerprints and the scorer, written before the run, are kept with them.
 
