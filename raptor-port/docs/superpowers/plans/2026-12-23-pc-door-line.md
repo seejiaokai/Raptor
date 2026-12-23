@@ -1,0 +1,198 @@
+# [PC-DOOR] The line a chat is told to paste: the cause and the redesign (D4430, D4340, 23 Dec 26)
+
+By a fresh Fable designer (high), called because the fix 'final 2.5' failed once. It replaces what the plan
+(`2026-12-23-pc-door-plan.md`) and its "As built" say of the printed line. Its words are below as given; its trials are in
+`D:/raptor-work/555/fable/`. "As built" at the end says what the builder (chat 555, Opus) did otherwise.
+
+Everything below was tried in `D:/raptor-work/555/fable/` on a disposable lock and record. The frozen copy is unchanged. His real lock was held by someone else throughout and never touched. Nothing of mine is still running.
+
+## 1. The cause
+
+**The line is a translation, and the translator is a reader built only to detect.** A typed command is rewritten three times before it runs:
+
+1. The guard reads the Bash or PowerShell text into words. That is good enough to spot a heavy step, but it drops quotes, loops, variables, other steps and wrappers.
+2. `runPart`, `settings` and `go` rebuild a new command from some of those words, re-quoted for the typed shell.
+3. `exec` joins the words again with a third quoting rule and hands them to cmd.exe, a third language.
+
+Every shape needs its own rule at each hop, and the set of shell shapes has no end. So each fix adds a rule and each read finds the next shape.
+
+**Evidence:**
+- **Five earlier rounds patched the same rewriter.** The guard's tests pin them: 'round 2, finding 3: the suggested command keeps its quotes', 'leftover 1', 'leftover 2 … never lets $ expand', 'fix read 5: a bash backslash-dollar', 'final 2.5'.
+- **The frozen guard drops far more than seat 2 listed** (`today.mjs`). It also drops `npm run build &&`, `| tail -5`, `> out.txt; echo done` and `timeout 600`, without a word.
+- **`exec`'s own join changes words** (`t-words.mjs`: 16 word sets to a node program, a `.cmd` file and a Git Bash program gave 20 quiet differences). `%PATH%` is expanded, `^` eaten, a trailing `\` and an empty word lost, a line end cuts the command. For Git Bash programs `*.mjs` is globbed, `{a,b}` and `~` expanded, `'` eaten.
+- **`powershell -NoProfile -File x.ps1`, which the 2.5 fix prints, ends with 0 when the script's last program failed with 3.** Typed as `.\x.ps1`, the PowerShell tool shows "Exit code 3". So a failing check pasted as printed reads as a pass.
+- **The walk guard already learned this.** Its comment in `lockVerdict` says: "Splice into the original text. Reconstructing selected settings loses shell variables, unset commands, wrappers and quoting." The heavy line never got that treatment.
+
+## 2. Designs weighed
+
+- **A. Keep rebuilding, add the missing shapes** (`$` counts as handed, carry `export` steps, keep `RAPTOR_*`, quote the one string). Rejected: this is what failed five times, and the shapes are open-ended.
+- **B. Carry the whole typed text as data** (a here-document, or saved by the guard under an id) and have `exec` run it in a shell of the same kind. It is exact for every shape, but rejected:
+  - the pasted line hides the command from every guard (the push guard skips here-document bodies, an id shows nothing), so a push to main could ride inside;
+  - it puts the typed command, secrets included, in a file;
+  - PowerShell 5.1 has no clean way to hand text to a program;
+  - `exec` would have to imitate two shells.
+- **C. Chosen: nobody ever writes a command back.**
+  - The guard returns the chat's own text, byte for byte, with the launcher's words inserted in front of the heavy step.
+  - Runners and `exec` print only the words to put in front.
+  - `exec` starts the words it is handed as words, through no shell.
+  - The same shell then reads the same text, so loops, `$(…)`, settings, `cd`, pipes, quotes and here-documents are carried by construction, and every guard still sees the real command.
+- **D. No line at all, always "put it in a script file".** Simple, but costs every heavy command a file, PowerShell has no bash on its PATH here, and `-File` loses failures. Kept only as advice in the "no whole line" words.
+
+## 3. The design, to the function
+
+### 3.1 `pc-door.mjs`
+
+- **`prepare(cmd, ps)` keeps every character's place.**
+  - A here-document's body becomes spaces, line ends kept.
+  - A here-string becomes `''` plus spaces.
+  - A continued line end becomes spaces of the same length.
+  - Offsets in the read text are then offsets in the typed text. Tried on 1,833 commands (seat 2's lists, every command string in the guard's test file in both shells, my multi-line ones): all read exactly as the frozen reader reads them (`t-reader.mjs`).
+- **`parse`: each step also carries `starts`** (where each word begins) beside `ends`, always. One line at the loop top does it: `if (!st.length && word === '' && !has) at = i`, pushed in `endWord`.
+- **`launchAt(w)`, new:** the first word that is neither `if|elseif|while|until|then|do|else|time|command|!|$?` nor `NAME=value`. The launcher goes there: after settings and the shell's joining words, before `timeout`, `env`, `nice`, `xargs`, `find`. `commandIndex` is unchanged.
+- **`say.launch({ branch, why, launcher })` replaces `say.exec`:** `node "<launcher>" exec "<branch> — <what>" [--why <w>] --`. It never takes a command. A branch that fails `safe` (`/^[\w .:\/@+-]+$/`) prints as `<branch>`.
+- **`say.needsLock` and `say.refused` end with one of these closings**, and the command, when there is one, is always the last thing in the message (the gap warning and "Held now by" move above it):
+  - **whole line (guard):** `In the background, your command with the launcher in front of that step. Fill in <what>; change nothing else:` then the text. In `say.refused` it opens with `Only if it must run on this PC, with a true reason (…): … Put the reason in place of <private|windows|timing>`.
+  - **by hand (guard):** `No whole line can be given: <because>. In the background, from the same folder, type your command again with this in front of that step:` then the bare `say.launch` words.
+  - **runner** (vitest, Playwright, `breaks.mjs`, `requireExclusive`): `…type your command again with this in front of the step that started this run:` then the bare words.
+  - **`exec`'s own refusal:** `…start the same command again with --why <private|windows|timing> before its "--".` No reprint, which removes finding 6.
+  - **`run`:** `…start it again with --why <private|windows|timing> after "run".`
+  - **inside a hold:** as now.
+- **`needsLock`'s first line names the step:** the typed text of that step, cut at 80 characters. Only the chat that typed it sees it.
+- **Unchanged:** `door`, `insideDoor`, `booksItself`, `wholeCheck`, the lock, the line, the record.
+
+### 3.2 `push-guard.mjs`
+
+- **`steps()` gives each step a `place`:**
+  - top-level step: `{ at: starts[launchAt(w)], lead }`;
+  - a step read out of `bash -c`, `powershell -Command`, `cmd /c`: the outer step's place, so the launcher goes in front of that shell, whole;
+  - a step inside `$( … )` or backticks: `{ no: 'it stands inside $( … )' }`;
+  - `eval`: `{ no }`.
+- **`steps()` also marks `behind`** on steps read out of a shell that already stands behind `gatelock.mjs exec`. `verdict` skips the lock verdict for those; the push and typed-holder checks still run. Today the frozen guard refuses `exec "x" -- bash -c '…'` again, forever (`t-through.mjs`).
+- **`ownLine(step, cmd, tool, cwd, facts, why)`, new**, returns `{ text }` or `{ front, because }`. No whole line when:
+  - CI is typed for the step (`CI=` before the tool, or set by an earlier `export CI=` or `$env:CI=`): "CI is set in it; take CI out: with it set a run hides itself from the count";
+  - the lead word is the shell's own (`source`, `.`, `eval`, `Start-Process`, `saps`): "the launcher starts programs: write that step as a program and its words";
+  - `place.no` is set;
+  - the launcher path or folder fails `safe`;
+  - the text is over 3,000 characters;
+  - anything throws. That must stay a refusal, never fall into the hook's let-through.
+- **Otherwise `text = go + cmd.slice(0, at) + front + ' ' + cmd.slice(at)`.** `go` is `cd "<folder>" && ` in Bash and `Set-Location "<folder>"; ` in PowerShell, where the folder is the one the guard read the command in. It is needed because a background shell starts in the chat's starting folder, not where the foreground shell stood. It now stands in front of the whole untouched text, never a rebuilt step.
+- **`lockVerdict` passes `line: why => ownLine(…)` in `facts`.** The record's `what` becomes the step's words from `commandIndex` on, through `shown()` as now.
+- **One refusal per call stays.** Two heavy steps take two rounds; each printed line is correct.
+
+### 3.3 `gatelock.mjs` `exec`
+
+- **`howToStart(parts)`, new, runs before the door and the lock**, so a refusal costs no wait.
+  - One string holding white space: a command line for Windows' own shell, as today. The guard never prints one.
+  - Otherwise the words are started as words. On Windows the file is found by PATH and PATHEXT, as a shell finds it, then by its ending:
+    - `.exe`, `.com`: started directly, each word quoted only when it is not plain;
+    - `.cmd`, `.bat`: through `cmd /d /s /c`, words quoted. A word holding `%`, `"` or a line end is refused aloud, nothing run;
+    - `.ps1`: `powershell -NoProfile -Command "& '<file>' <words>; exit $LASTEXITCODE"`. Plain words go unquoted so `-Name` still names a parameter; curly quotes are doubled too;
+    - `.sh`, `.bash`: `bash <file>`, or refused aloud when the PATH has no bash;
+    - anything else: `"x" is no program this PC can start…`, exit 2.
+  - Off Windows: `spawn(words[0], rest)`.
+- **`runPlain` and the held path both start through it.** `cmd`, the joined text, stays only as the label for the record, the line and `--kind`.
+- **A last line on stderr whenever `exec` ends without having started its command:** `gatelock: NOT RUN — the command after "--" did not start.` A typed `2>&1 | tail -1` now filters the launcher's words too; today that shows only "Do not loop or poll".
+- **`--in` stays as an option** (the guides name it); nothing prints it.
+
+### 3.4 What is printed, by shape (`L` = `node "<launcher>" exec "<branch> — <what>" --`)
+
+Each row was pasted for real in its shell (`t-paste.mjs`): 34 of 34 ran the same tests, folder, settings, output around it and exit code.
+
+| Typed | Printed, after the folder step |
+|---|---|
+| `for f in a b; do node --test "$f" c; done` | `for f in a b; do L node --test "$f" c; done` (one hold per turn) |
+| `node --test $(ls *.test.mjs)` | `L node --test $(ls *.test.mjs)` |
+| `RAPTOR_GATE_LOCK=… PC_WAIT_MS=500 node --test a b` | `RAPTOR_GATE_LOCK=… PC_WAIT_MS=500 L node --test a b` (the typed lock is the one used) |
+| `export SHOTS=pics; node --test a b` and `$env:SHOTS='pics'; …` | the same text, `L` in front of `node` |
+| `echo before && node --test a b 2>&1 \| tail -3; echo after` | the same, `L` in front of `node` |
+| `cd sub && A=1 node --test ../a ../b > out.txt; echo done` | `cd sub && A=1 L node … > out.txt; echo done` |
+| `timeout 600 node --test a b`, `ls … \| xargs node --test`, `find … -exec node --test {} +` | `L timeout 600 …`, `ls … \| L xargs …`, `L find …` |
+| `bash -c '…'`, `cmd /c .\two.cmd x` | `L bash -c '…'`, `L cmd /c .\two.cmd x` (as typed, whatever that did) |
+| `./two.sh x`, `.\two.ps1 x`, `bash < two.sh`, `cat two.sh \| bash` | `L ./two.sh x`, `L .\two.ps1 x` (a failing one gives exit 3 both ways), `L bash < two.sh`, `cat two.sh \| L bash` |
+| a here-document, a here-string or continued lines before or in the step | the whole text, lines kept, `L` in front of the step |
+| `if …; then node --test a b; fi`, `run() { node --test a b; }; run`, `if ($?) { … }`, `& node …` | `L` in front of `node`, in place |
+| `"b c.test.mjs" --test-name-pattern "50% ^x"`, either quote kind | unchanged words; `%` and `^` reach node whole |
+| `CI=1 …`, `export CI=1; …`, `$env:CI='1'; …` | no whole line: CI named |
+| `source two.sh`, `eval "…"`, `Start-Process node …`, inside `$( … )`, over 3,000 characters | no whole line: the reason, and the bare `L` |
+| `exec "x" -- "cd raptor-port && node y"` refused | "start the same command again with --why … before its `--`" |
+| `RAPTOR_GATE_HOLDER=…` typed | refused outright, as now |
+
+Words through the new start (`t-words.mjs`): 0 quiet differences; 4 refused aloud (a `.cmd` file given `%`, `"` or a line end).
+
+## 4. What is deleted
+
+- **Guard:** `runPart`, `settings`, `quoteWord`, the computed `go`, `leftOut`, the "script file holding this command" advice, the script-to-shell mapping, `handed` and `script` in `needAt`.
+- **Door:** `asTyped`, `say.exec`'s `command`, `go` and `dir`, the "CI is left out" line.
+- **`exec`:** the join as a way to start, the reprint in its refusal, the regexp rewrite of `run`'s refusal.
+- **Runners:** three `asTyped` calls and `requireExclusive`'s printed command.
+- **Rules gone:** two shell quotings, `exec`'s quoting, tool-word search, redirect cut, five script forms, which settings to keep. **Rules added:** where the launcher goes, five "no whole line" cases, four file endings.
+
+## 5. Tests to write, each failing first
+
+1. **Reader keeps places** (`pc-door.test`): here-document, here-string, continued lines in both shells. `prepare` keeps the length, and every `starts[j]` points at its word in the typed text.
+2. **The identity** (`push-guard.test`): for the shapes of 3.4 and for every command string in the guard's own test file, in both shells: whenever a whole line is printed, it is the last thing in the refusal, and removing `go` and `front + ' '` gives the typed command byte for byte. Today's guard gives `-- node --test '$f'`.
+3. **No whole line, and why:** the CI forms, `source`, `eval`, `Start-Process`, `$( … )`, over the limit. The refusal ends with the bare words ending in `--`, no printed line ever holds `CI=`, and a typed `RAPTOR_GATE_LOCK` or `RAPTOR_PC_RECORD` is always kept.
+4. **Pasted for real, Bash and PowerShell, through the real `exec` on a disposable lock** (Windows only; this replaces 'final 2.5').
+   - Probe test files log their file, folder and settings.
+   - Run as typed, then as printed, from another folder.
+   - The log, the lines around it and the exit code must match, and the record must show `got` once per heavy step.
+   - With a lock typed in the command, the `got` is on that lock, not the environment's.
+   - Shapes: the five findings, a pipe, a here-document, `timeout`, `.sh`, `.cmd`, and a `.ps1` that fails with 3.
+   - Write PowerShell text with a byte-order mark: without one, 5.1 reads the "—" as a quote.
+5. **Words whole** (`gatelock`): the 16 word sets to a node program, a `.cmd` file, and a bash script where bash exists. A `.cmd` given `%` gives exit 2, "Nothing ran", no `ask` in the record. `source x` gives exit 2 before any wait. One string with a space still runs as a line.
+6. **Nobody prints a command back** (`pc-door.test`): vitest's refusal of two files with `-t "a b"`, `requireExclusive`, `exec … -- npm run perf`, the one-string self-test (finding 6), and `run`. Each has its closing words and no `-- <command>`.
+7. **Behind the launcher:** `L bash -c 'node --test a b'` passes; `L bash -c 'git push origin main'` is still refused.
+8. **A give-up shows through a filter:** beside a held disposable lock with a short `PC_WAIT_MS`, the last stderr line says NOT RUN and the exit is 75.
+
+**Existing tests whose expected answer changes (D4303), all pinning a rebuilt command:**
+- `push-guard.test`: 'the lock: a full run needs explicit membership…', 'D4370 a refusal while another chat holds the PC…', 'round 2, finding 3', 'leftover 1', 'leftover 2', 'fix read 5', 'R2 M7…', 'D4430 node --test needs the PC…', 'D4430 a script file is read one level deep…', 'D4430 the send line comes with the PC free…', 'final 2.5'.
+- `pc-door.test`: 'a script that needs the PC to itself never runs outside a hold…', 'read 6', 'final 2.10'.
+
+## 6. Left uncovered, and why acceptable
+
+- **Git Bash rewrites a word starting with `/` into a Windows path** when the program it starts is the launcher. For node, npm and npx it already did. For a step led by a Git Bash program (`bash x.sh /pattern/`), `/pattern/` now arrives as `C:/Program Files/Git/pattern/` (measured). Paths still reach the same file. Worth one sentence in the refusal when the lead is not node, npm or npx and a word starts with `/`.
+- **A filter or redirect typed after the step also takes the launcher's own lines**, and a pipe hides exit 75. Test 8 covers `tail`; `grep` can still hide it. That is the chat's own filter.
+- **In PowerShell, `npm` typed runs `npm.ps1`; the launcher runs `npm.cmd`.** Same program behind both. Words with `"` inside can differ, as they already do in 5.1.
+- **A `.cmd` file that reads `%1` itself** (not `%*`) splits on `,` and `=`, as it does from cmd.
+- **Two heavy steps take two rounds, and each step has its own hold.** For one hold across several, the chat wraps them: `L bash -c '…'`.
+- **A function or alias as the lead word** is refused aloud by `exec`, before any wait.
+- **`CI` typed by hand in front of `exec`** still reaches the command, as today; many `exec` tests run with CI set, so I left it.
+- **Three assumptions, not measured:** the 3,000-character limit (I did not find Claude Code's cap on hook output); the folder a background call's hook reports; the off-Windows start.
+- **Seen on the way, outside this job:** the guard lets through a heavy step inside PowerShell `foreach (…) { }`, `ForEach-Object { }`, `if ($true) { }`, and Git Bash's `cmd //c`.
+
+## 7. Tried, and only read
+
+**Tried** (scripts and outputs in `D:/raptor-work/555/fable/`):
+- `today.mjs`: the frozen guard's lines for 11 shapes.
+- `t-words.mjs` → `out-words.txt`: today's join against the prototype start.
+- `t-paste.mjs` → `out-paste.txt`: 34 lines pasted in both shells through a prototype launcher, 5 no-line cases.
+- `t-real.mjs` → `out-real.txt`: 8 shapes pasted through the frozen `exec`, unchanged. Findings 2, 4 and 5 are fixed by the guard's change alone, and the typed disposable lock was the one used.
+- `t-reader.mjs`: the reader's two changes on 1,833 commands.
+- `t-small.mjs`: `-File` exit 0 against 3, and the path rewriting.
+- `t-through.mjs`: the spliced shapes pass the frozen guard, except a shell behind the launcher.
+- `t-uni.mjs`: accented and non-Latin words through a `.cmd` file.
+- By hand: the PowerShell tool shows exit 3 for `.\fail.ps1`; it has no `bash` on its PATH; `npm` there is `npm.ps1`.
+- Prototypes to build from: `line.mjs`, `start-words.mjs`, `make-reader.mjs`.
+
+**Only read:**
+- the lock, line and record code (unchanged by this design);
+- the three runners' setups;
+- `bg-cwd-guard`'s note on background folders;
+- the door's plan;
+- seat 2's report.
+
+**Not run:**
+- a real five-minute wait;
+- Playwright or vitest through the new lines;
+- Codex in a sandbox;
+- anything on GitHub or Linux;
+- the caret-escaping that would let a `.cmd` file take `%`.
+
+## As built, where it differs
+
+- `say.launch` is `say.front`: a call written `.launch(` makes the door's own file read as a script that opens a browser.
+- A word for a `.ps1` file is left out of quotes only when it is a parameter's name (`-Name`): unquoted, `a,b` would become a list.
+- `--in` is printed by nothing; the frozen copy's commands in the handoffs still use it.
+- The words the launcher stands behind (3.2, `behind`) are read as `exec` only from node running a `scripts/gatelock.mjs`.
+- The tests are 'line 1' to 'line 8'; 'line 4' pastes 19 commands for real (12 of them on GitHub's Linux machine too) and compares the tests run, their folder, their settings, the lines around them and the exit code. Each was shown to fail on the old code, and ten breaks of the new code are each caught (`D:/raptor-work/555/mutants.mjs`).
+- **Tests whose expected answer changed (D4303), each by this design under D4430; each expected the chat's own words back, rewritten, and now expects them as typed:** in `push-guard.test.mjs` 'finding 6: in the PowerShell tool…', 'round 2, finding 3…', 'leftover 1…', 'fix read 5…' (its title too: "comes back as typed"), 'D4430 node --test needs the PC…', 'D4430 a script file is read one level deep…'; in `pc-door.test.mjs` 'a script that needs the PC to itself…', 'read 6…' and 'final 2.10…' (titles too: the words to put in front, never the command) and 'final 2.12…' (the refusal of `run` says where the reason goes, no longer the whole command). 'final 2.5' is replaced by 'line 1', 'line 2' and 'line 4', which hold all it held but the shell named for a script file: the script is now started as typed.

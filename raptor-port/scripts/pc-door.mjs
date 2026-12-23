@@ -220,14 +220,27 @@ export function splitSends(files, times) {
 
 // ---- the words a chat reads --------------------------------------------------------------------------------------------
 const list = reasons => Object.entries(reasons).map(([k, v]) => `${k} (${v})`).join(', ')
-/** Words as a chat would type them, in either shell. */
-export const asTyped = words => words.map(w => /[\s"&|;<>()]/.test(w) && !/^np[mx] /.test(w) ? `"${w.replace(/"/g, '\\"')}"` : w).join(' ')
 const clock = ms => new Date(ms).toTimeString().slice(0, 5)
-/* The guard names the folder and the checkout of the command it read (go, launcher). A runner cannot tell which shell it
-   was started from, so it gives its folder to exec itself (dir). */
+/** Means the same inside "…" in Bash and in PowerShell. */
+export const safe = text => /^[\w .:/@+-]+$/.test(text)
+const TYPED = '<private|windows|timing>'
+/* NOBODY WRITES A CHAT'S COMMAND BACK (docs/superpowers/plans/2026-12-23-pc-door-line.md): a line rebuilt from the words read
+   lost a loop, a setting or a quote each time a new shape came. The guard, which has the typed text, gives that text back
+   untouched with the launcher put in front of the heavy step (facts.line); everyone else gives only the words to put there. */
 export const say = {
-  exec: ({ branch = '<branch>', command = '<command>', why = '', go = '', dir = '', launcher = slash(PORT) + '/scripts/gatelock.mjs' }) =>
-    `${go}node "${launcher}" exec "${branch} — <what>" ${why && `--why ${why} `}${dir && `--in "${slash(dir)}" `}-- ${command}`,
+  front: ({ branch = '', why = '', launcher = slash(PORT) + '/scripts/gatelock.mjs' }) =>
+    `node "${launcher}" exec "${safe(branch) ? branch : '<branch>'} — <what>" ${why && `--why ${why} `}--`,
+  /* How to run it here all the same, always the message's last words. `why`: a reason has to be typed. */
+  again(facts, why = '') {
+    const reason = why && `Only if it must run on this PC, with a true reason (${list(REASONS)}): `
+    if (facts.from === 'exec') return `${reason}start the same command again with --why ${TYPED} before its "--".`
+    if (facts.from === 'run') return `${reason}start it again with --why ${TYPED} after "run".`
+    const fill = why ? 'Put the reason in place of ' + TYPED + ', fill in <what>' : 'Fill in <what>'
+    const { text, because } = facts.line?.(why) ?? {}
+    if (text) return `${reason}In the background, your command with the launcher in front of that step. ${fill}; change nothing else:\n${text}`
+    return `${reason}${because ? `No whole line can be given: ${because}. ` : ''}In the background, from the same folder, type your command again with this in front of ` +
+      `${because ? 'that step' : 'the step that started this run'}. ${fill}:\n${say.front({ ...facts, why })}`
+  },
   /* who has the PC: first line of its owner, when it began (ms, or null), its age in ms */
   holder: ({ who, since, ageMs }) => who + (since ? ', since ' + clock(since) : '') + `, ${Math.max(0, Math.round((since ? Date.now() - since : ageMs) / 60_000))} min`,
   /* what a wait is for: { who, what, since, freeIn (ms, or null: unknown), ended, older } */
@@ -295,17 +308,19 @@ export const say = {
         'Push, never while its checks are running, and read its run; with no pull request into main, open one (a branch without one, or based on another branch, runs no checks).',
         'Cannot push from here? Name it in your report for the host.')
     }
+    if (facts.warning) lines.push(facts.warning)
     // Inside a hold a second exec changes nothing: the reason belongs to the command that was given the PC.
     if (facts.inside) lines.push('This ran inside a command that was given the PC with no reason. Only if it must run on this PC, with a true reason ' +
-      `(${list(REASONS)}): start that command again with --why <private|windows|timing> before its "--".`)
-    else lines.push(`Only if it must run on this PC, with a true reason (${list(REASONS)}):`, '  ' + say.exec({ ...facts, why: '<private|windows|timing>' }))
+      `(${list(REASONS)}): start that command again with --why ${TYPED} before its "--".`)
+    else lines.push(say.again(facts, TYPED))
     return lines.join('\n')
   },
-  needsLock: facts => 'LOCK GUARD (D4430): a full check run needs the PC to itself' + ({ 'no-route': ', and GitHub cannot run this one yet',
-    copy: ', and GitHub cannot take this folder (only a checkout that shares a commit with main)' }[facts.found] ?? '') + '. In the background: ' + say.exec(facts) +
-    (facts.leftOut ? `\n${facts.leftOut} is left out of that line: with it set a run hides itself from the count.` : '') +
-    (facts.held ? '\nHeld now by ' + say.holder(facts.held) + '.' : '') +
-    '\nIt waits up to 5 minutes and keeps its place. One test file at a time needs no lock. Cannot take the lock from here? Name it in your report for the host.',
+  needsLock: facts => ['LOCK GUARD (D4430): a full check run needs the PC to itself' + ({ 'no-route': ', and GitHub cannot run this one yet',
+    copy: ', and GitHub cannot take this folder (only a checkout that shares a commit with main)' }[facts.found] ?? '') + (facts.step ? ': ' + facts.step : '') + '.',
+    ...facts.held ? ['Held now by ' + say.holder(facts.held) + '.'] : [],
+    'It waits up to 5 minutes and keeps its place. One test file at a time needs no lock. Cannot take the lock from here? Name it in your report for the host.',
+    ...facts.warning ? [facts.warning] : [],
+    say.again(facts)].join('\n'),
 }
 
 // ---- what exec reads of a command: only whether its own process books --------------------------------------------------
@@ -397,15 +412,16 @@ export function opensBrowser(file, seen = new Set()) {
 
 // ---- the shell reader, moved whole from the guard --------------------------------------------------------------------
 /** Drop text that is never run — heredoc bodies (bash) and here-strings (PowerShell) — then join continued lines: a
- *  `\` line end in bash, a backtick line end in PowerShell. Bodies go first, so a line inside one is never joined. */
+ *  `\` line end in bash, a backtick line end in PowerShell. Bodies go first, so a line inside one is never joined. What is dropped
+ *  becomes spaces, so a place in the text read is the same place in the text typed. */
 function prepare(cmd, ps) {
-  let s = String(cmd).replace(/<<-?\s*(['"]?)([^\s'"<>|&;()]+)\1[^\n]*\n[\s\S]*?\n[ \t]*\2[ \t]*(?=\r?\n|$)/g, (m) => m.slice(0, m.indexOf('\n')));
-  if (ps) s = s.replace(/@(['"])[ \t]*\r?\n(?:[\s\S]*?\r?\n)?\1@/g, "''").replace(/`\r?\n/g, ' ');
-  else s = s.replace(/\\\r?\n/g, ' ');
+  let s = String(cmd).replace(/<<-?\s*(['"]?)([^\s'"<>|&;()]+)\1[^\n]*\n[\s\S]*?\n[ \t]*\2[ \t]*(?=\r?\n|$)/g, (m) => m.slice(0, m.indexOf('\n')) + m.slice(m.indexOf('\n')).replace(/[^\r\n]/g, ' '));
+  if (ps) s = s.replace(/@(['"])[ \t]*\r?\n(?:[\s\S]*?\r?\n)?\1@/g, (m) => "''" + ' '.repeat(m.length - 2)).replace(/`\r?\n/g, (m) => ' '.repeat(m.length));
+  else s = s.replace(/\\\r?\n/g, (m) => ' '.repeat(m.length));
   return s;
 }
 
-/** A command line read as its shell reads it. Returns { steps: [{ w: words, sub: [texts run inside it] }] }:
+/** A command line read as its shell reads it. Returns [{ w: words, starts, ends: their places in it, sub: [texts run inside it] }]:
  *  `&&`, `||`, `&`, `|`, `;` and new lines separate steps only OUTSIDE quotes and `$( … )`; quotes are removed from a
  *  top-level word; `(`, `)`, `{`, `}` that group steps are dropped; a `#` comment (and PowerShell's `<# … #>`) is skipped;
  *  the escape is `\` in bash and the backtick in PowerShell; the text inside `$( … )` (and bash's backticks) is kept as a
@@ -416,11 +432,11 @@ export function parse(cmd, tool) {
   // redirect — but `2>"err.log"`, a redirect whose file name alone is quoted, is still a redirect (the fix's read)
   const steps = []; const st = []; let words = []; let qs = []; let word = ''; let has = false; let lead = false; let subs = [];
   // `pipeIn`: the text of the steps before this one in its pipeline (`echo main | xargs git push origin`)
-  let stepStart = 0; let pipeIn = ''; let nextPipe = ''; let ends = [];
+  let stepStart = 0; let pipeIn = ''; let nextPipe = ''; let ends = []; let starts = []; let at = 0;
   const opening = () => { if (word === '' && !has) lead = true; has = true; };
   const endWord = (end) => {
     if (word || has) {
-      ends.push(end)
+      ends.push(end); starts.push(at);
       words.push(word); qs.push(lead);
     }
     word = ''; has = false; lead = false;
@@ -429,10 +445,10 @@ export function parse(cmd, tool) {
     endWord(end); const keep = words.map((x) => x !== '{' && x !== '}');
     const w = words.filter((_, j) => keep[j]); const q = qs.filter((_, j) => keep[j]);
     const empty = !w.length && !subs.length;
-    if (!empty) steps.push({ w, q, sub: subs, pipeIn, ends: s === cmd ? ends.filter((_,j)=>keep[j]) : null });
+    if (!empty) steps.push({ w, q, sub: subs, pipeIn, ends: ends.filter((_,j)=>keep[j]), starts: starts.filter((_,j)=>keep[j]) });
     // an empty step (the line break after `echo main |`) passes a pending pipe on rather than dropping it (round 2)
     nextPipe = piped ? pipeIn + s.slice(stepStart, end) + ' | ' : empty ? pipeIn : '';
-    words = []; qs = []; subs = []; ends = [];
+    words = []; qs = []; subs = []; ends = []; starts = [];
   };
   const newStep = (at) => { stepStart = at; pipeIn = nextPipe; };
   const recorded = () => st.some((e) => e.start >= 0);
@@ -440,6 +456,7 @@ export function parse(cmd, tool) {
   const close = (i) => { const e = st.pop(); if (e.start >= 0) subs.push(s.slice(e.start, i)); };
   for (let i = 0; i < s.length; i++) {
     const c = s[i]; const k = st.length ? st[st.length - 1].k : null;
+    if (!k && word === '' && !has) at = i;
     if (k === 'sq') {
       // PowerShell writes a quote inside single quotes as two: 'it''s' is one word, it's ([PUSH-GUARD-LEFTOVERS] (2))
       if (c === "'" && ps && s[i + 1] === "'") { word += st.length > 1 ? "''" : "'"; i++; continue; }
@@ -533,6 +550,13 @@ export function commandIndex(w) {
     p += tool.words ?? 0;                                                 // timeout <seconds> <command>
   }
   if (/^npx(?:\.cmd)?$/i.test(w[p]) && /^node(?:\.exe)?$/i.test(w[p + 1])) p++;
+  return p;
+}
+
+/** Where the launcher goes: the first word that is neither one the shell joins steps with nor a setting. */
+export function launchAt(w) {
+  let p = 0;
+  while (p < w.length && (/^(?:if|elseif|while|until|then|do|else|time|command|!|\$\?)$/i.test(w[p]) || /^[A-Za-z_]\w*=/.test(w[p]))) p++;
   return p;
 }
 

@@ -271,7 +271,7 @@ test('finding 5: a lock held by a branch whose name only begins like this one is
 
 test('finding 6: in the PowerShell tool the way through is written for PowerShell', () => {
   const v = verdict({ tool_name: 'PowerShell', cwd: '/repo', tool_input: { command: 'Set-Location raptor-port; npx vitest run' } }, world());
-  assert.match(v.refuse, /Set-Location "[^"]*raptor-port"; node /); assert.doesNotMatch(v.refuse, /&&/);
+  assert.match(v.refuse, /^Set-Location "\/repo"; Set-Location raptor-port; node /m); assert.doesNotMatch(v.refuse, /&&/);
 });
 
 test('finding 7: asking a test tool for its version, help or list needs no lock', () => {
@@ -310,9 +310,9 @@ test('round 2, finding 2: a PowerShell here-string message is text, not commands
 
 test('round 2, finding 3: the suggested command keeps its quotes', () => {
   const v = verdict(call('npx playwright test -g "drag the puck"'), world());
-  assert.match(v.refuse, /-- npx playwright test -g 'drag the puck'/);   // single quotes since [PUSH-GUARD-LEFTOVERS] (2)
+  assert.match(v.refuse, /-- npx playwright test -g "drag the puck"$/);   // as typed (D4430: never written back)
   const t = verdict(ps('Set-Location raptor-port; if ($?) { npx vitest run -t "crew rest" }'), world());
-  assert.match(t.refuse, /-- npx vitest run -t 'crew rest'/); assert.doesNotMatch(t.refuse, /-- if/);
+  assert.match(t.refuse, /if \(\$\?\) \{ node .* -- npx vitest run -t "crew rest" \}$/); assert.doesNotMatch(t.refuse, /-- if/);
 });
 
 test('round 2, finding 4: commands inside $( … ) and backticks are read too', () => {
@@ -417,7 +417,7 @@ const pscall = (command) => ({ tool_name: 'PowerShell', cwd: '/repo', tool_input
 test('leftover 1: a quoted word that begins with > or < is a word, not a redirect', () => {
   // the suggested command keeps it, and a quoted ">" never ends a push's words
   const v = verdict(call('npx vitest run -t ">8h rest"'), world());
-  assert.ok(refused(v)); assert.match(v.refuse, /-- npx vitest run -t '>8h rest'/);
+  assert.ok(refused(v)); assert.match(v.refuse, /-- npx vitest run -t ">8h rest"$/);
   assert.ok(refused(verdict(call('git push origin ">x" main'), world())), 'the target after a quoted ">x" is still read');
   // an unquoted redirect still ends the words
   assert.equal(lockNeed(['npx', 'vitest', 'run', '>', 'out.log']), 'held');
@@ -485,11 +485,11 @@ test('fix read 4: a lock whose owner.txt is not written yet is never set aside',
   rmSync(dir, { recursive: true, force: true });
 });
 
-test('fix read 5: a bash backslash-dollar inside "…" comes back without its backslash', () => {
+test('fix read 5: a bash backslash-dollar inside "…" comes back as typed', () => {
   const cmd = 'npx vitest run --grep "it\'s \\$HOME"';
   assert.ok(cmd.includes('\\$'), 'the command holds a real backslash');
   const v = verdict(call(cmd), world());
-  assert.ok(refused(v)); assert.match(v.refuse, /-- npx vitest run --grep 'it'\\''s \$HOME'/);
+  assert.ok(refused(v)); assert.ok(v.refuse.endsWith(' -- ' + cmd), v.refuse);
 });
 
 test('fix read round 2: a pipe split across a line break, and bash |&, still carry the target', () => {
@@ -683,7 +683,7 @@ test('D4430 node --test needs the PC with two files, a folder, a pattern or none
   for (const c of ['node --test a.test.mjs b.test.mjs', 'node --test', 'node --test scripts/', 'node --test scripts/ci', 'node --test "scripts/*.test.mjs"',
     'node --test $F', 'timeout 300 node --import file:///C:/x/hook.mjs --test --test-reporter tap a.test.mjs b.test.mjs > out.tap 2>&1',
     'node --test --test-name-pattern "R5 a" a.test.mjs b.test.mjs'])
-    for (const deps of [world(), busy()]) assert.match(verdict(call(c), deps)?.refuse ?? 'let through', /^LOCK GUARD \(D4430\)[^]*exec "claude\/job — <what>" -- node /, c)
+    for (const deps of [world(), busy()]) assert.match(verdict(call(c), deps)?.refuse ?? 'let through', /^LOCK GUARD \(D4430\)[^]*exec "claude\/job — <what>" -- (?:timeout 300 )?node /, c)
   for (const c of ['node --test a.test.mjs', 'node --test --test-reporter=tap a.test.mjs > out.tap 2>&1', 'node --test --test-reporter tap a.test.mjs',
     'node --import ./hook.mjs --test --test-name-pattern "R5 a" a.test.mjs', 'node scripts/tool.mjs --test a b', 'node "$P" --test a.test.mjs', 'echo node --test a b'])
     for (const deps of [world(), busy()]) assert.equal(verdict(call(c), deps), null, c)
@@ -722,7 +722,7 @@ test('D4430 a script file is read one level deep: only one hiding several node t
   }
   for (const c of ['& .\\two.ps1', 'powershell -ExecutionPolicy Bypass -File two.ps1 a'])
     assert.ok(refused(verdict({ tool_name: 'PowerShell', cwd: dir, tool_input: { command: c } }, world())), c)
-  assert.match(at('bash two.sh label').refuse, /-- bash two\.sh label/, 'the whole command is handed back')
+  assert.match(at('bash two.sh label').refuse, /-- bash two\.sh label$/, 'the whole command is handed back')
   for (const name of Object.keys(light)) for (const c of ['bash ' + name, './' + name]) assert.equal(at(c), null, c)
   for (const c of ['bash gone.sh', 'bash $X/two.sh', 'cat two.sh', 'chmod +x two.sh && git add two.sh', 'bash'])
     assert.equal(at(c), null, 'cannot be read, or not run: ' + c)
@@ -790,37 +790,6 @@ test('final 2.4: several node test files are seen however node is started', t =>
     'find . -name node', 'cat x.sh | xargs echo', 'timeout', 'nice'])
     assert.equal(ask(c), null, c)
   assert.equal(ask("Start-Process node -ArgumentList '--test','a.test.mjs'", 'PowerShell'), null)
-})
-test('final 2.5: the line the guard prints works as it stands', { timeout: 60_000 }, t => {
-  const dir = scripts(t, { 'two.sh': 'echo ran-sh $1 $SHOTS\nnode --test a.test.mjs b.test.mjs\n', 'two.ps1': 'Write-Output "ran-ps1"\nnode --test a.test.mjs b.test.mjs\n', 'two.cmd': '@echo off\r\necho ran-cmd\r\nnode --test a.test.mjs b.test.mjs\r\n',
-    'a.test.mjs': '', 'b.test.mjs': '' })
-  const deps = { ...world(), top: () => null }
-  const told = (command, tool_name = 'Bash') => {
-    const { refuse } = verdict({ tool_name, cwd: dir, tool_input: { command } }, deps)
-    assert.match(refuse, /^LOCK GUARD \(D4430\)/, command)
-    assert.doesNotMatch(refuse, /<repo>/, command)
-    return refuse
-  }
-  for (const [c, re] of [['./two.sh label', /-- bash \.?\/?two\.sh label/], ['source two.sh', /-- bash two\.sh/], ['. ./two.sh', /-- bash \.\/two\.sh/], ['bash < two.sh', /-- bash two\.sh/], ['cat two.sh | bash', /-- bash two\.sh/]])
-    assert.match(told(c), re, c)
-  assert.match(told('.\\two.ps1 a', 'PowerShell'), /-- powershell -NoProfile -File \.\\two\.ps1 a/)
-  for (const c of ['ls *.mjs | xargs node --test', 'find . -name "*.mjs" -exec node --test {} +']) assert.match(told(c), /-- bash <a script file holding this command>/, c)
-  // a setting typed before the command goes with it, but CI, which would hide the run from the door
-  const kept = told('WALK_BROWSERS=2 CI=1 SHOTS="my pictures" node --test a.test.mjs b.test.mjs')
-  assert.match(kept, /WALK_BROWSERS=2 SHOTS='my pictures' node "[^"]+gatelock\.mjs" exec .* -- node --test a\.test\.mjs b\.test\.mjs/)
-  assert.match(kept, /CI is left out/)
-  if (process.platform !== 'win32') return
-  // pasted as printed, on a lock of its own
-  const box = scripts(t, {}), env = { ...process.env, RAPTOR_GATE_LOCK: join(box, 'lock'), RAPTOR_PC_RECORD: join(box, 'record'), RAPTOR_GATE_HISTORY: join(box, 'history') }
-  for (const k of ['CI', 'RAPTOR_GATE_HOLDER', 'NODE_TEST_CONTEXT', 'NODE_OPTIONS']) delete env[k]
-  const paste = (text, sh) => {
-    const line = /^.*(?:In the background: )(.*)$/m.exec(text)[1].replace('<what>', 'x')
-    const r = sh === 'bash' ? spawnSync('bash', ['-c', line], { encoding: 'utf8', env }) : spawnSync('powershell', ['-NoProfile', '-Command', line], { encoding: 'utf8', env })
-    return r.stdout + r.stderr
-  }
-  assert.match(paste(told('SHOTS=pics ./two.sh label'), 'bash'), /ran-sh label pics/)
-  assert.match(paste(told('.\\two.ps1', 'PowerShell'), 'powershell'), /ran-ps1/)
-  for (const [c, tool, sh] of [['./two.cmd', 'Bash', 'bash'], ['.\\two.cmd', 'PowerShell', 'powershell']]) assert.match(paste(told(c, tool), sh), /ran-cmd/, c)
 })
 test('final 2.11: a script holding the self-test is told the pull request runs it', t => {
   const dir = scripts(t, { 'self.sh': 'node scripts/docsize-selftest.mjs\n' })
@@ -892,4 +861,101 @@ test('last 2.12: only what hides a small job is refused beside a check, and a fo
   assert.match(away, /GitHub cannot take this folder/)
   assert.doesNotMatch(away, /cannot run this one yet/)
   assert.match(verdict(call('node --test a.test.mjs b.test.mjs', PORT), world()).refuse, /GitHub cannot run this one yet/)
+})
+
+// ---- the line given back: the chat's own text, untouched, the launcher in front of the heavy step (chat 555; the design:
+// raptor-port/docs/superpowers/plans/2026-12-23-pc-door-line.md) ----------------------------------------------------------------
+const WHOLE = /change nothing else:\n([^]*)$/, FRONT = /node "[^"]+gatelock\.mjs" exec "claude\/job — <what>" (?:--why <private\|windows\|timing> )?-- /
+const TWO_FILES = 'node --test a.test.mjs b.test.mjs'
+test('line 1: whatever was typed comes back letter for letter, the launcher\'s words put in once, last in the message', () => {
+  const { readFileSync } = require_('node:fs')
+  const strings = [...readFileSync(fileURLToPath(import.meta.url), 'utf8').matchAll(/'((?:\\.|[^'\\\n])*)'|"((?:\\.|[^"\\\n])*)"/g)]
+    .map(m => (m[1] ?? m[2]).replace(/\\(.)/g, (_, c) => ({ n: '\n', r: '\r' })[c] ?? c)).filter(s => s.length > 4)
+  const shapes = ['for f in a.test.mjs b.test.mjs; do node --test "$f" c.test.mjs; done', 'node --test $(ls *.test.mjs)', 'RAPTOR_GATE_LOCK=D:/x PC_WAIT_MS=500 ' + TWO_FILES, 'export SHOTS=pics; ' + TWO_FILES,
+    "$env:SHOTS='pics'; " + TWO_FILES, 'npm run build && ' + TWO_FILES + ' 2>&1 | tail -5; echo done', "cat > n.txt <<'EOF'\nnode --test x y\nEOF\n" + TWO_FILES, 'node --test \\\n  a.test.mjs \\\n  b.test.mjs',
+    "$n = @'\nnode --test x y\n'@\n" + TWO_FILES, 'node --test `\r\n  a.test.mjs `\r\n  b.test.mjs', 'run() { ' + TWO_FILES + '; }; run', 'cmd /c "' + TWO_FILES + '"', "bash -c 'A=1 " + TWO_FILES + "'", 'if ($?) { ' + TWO_FILES + ' }',
+    '# first\n' + TWO_FILES + ' # last', 'cat two.txt | xargs ' + TWO_FILES, TWO_FILES + " --test-name-pattern '50% ^x'"]
+  let given = 0
+  for (const command of new Set([...shapes, ...strings])) for (const tool_name of ['Bash', 'PowerShell']) {
+    const refuse = verdict({ tool_name, cwd: '/repo', tool_input: { command } }, world())?.refuse, text = WHOLE.exec(refuse ?? '')?.[1]
+    if (!text) continue
+    given++
+    const go = tool_name === 'Bash' ? 'cd "/repo" && ' : 'Set-Location "/repo"; '
+    assert.ok(text.startsWith(go), text)
+    assert.equal(text.slice(go.length).replace(FRONT, ''), command, tool_name)
+    assert.match(text, FRONT)
+    assert.doesNotMatch(text, /(?:^|[\s;:])CI=/, 'never with CI set')
+  }
+  assert.ok(given > 60, String(given))
+  for (const command of shapes) assert.ok(['Bash', 'PowerShell'].some(tool_name => WHOLE.test(verdict({ tool_name, cwd: '/repo', tool_input: { command } }, world())?.refuse ?? '')), command)
+  const at = (command, re) => assert.match(WHOLE.exec(verdict(call(command), world()).refuse)[1], re)
+  at('RAPTOR_GATE_LOCK=D:/x ' + TWO_FILES, /&& RAPTOR_GATE_LOCK=D:\/x node "[^"]+" exec/)
+  at('timeout 60 ' + TWO_FILES, /-- timeout 60 node --test/)
+  at('ls | xargs node --test', /&& ls \| node "[^"]+" exec .* -- xargs node --test$/)
+})
+test('line 2: where no whole line can be given the reason is said, with the words to put in front', () => {
+  for (const [command, why, tool_name = 'Bash'] of [['CI=1 ' + TWO_FILES, /CI is set in it/], ['export CI=1; ' + TWO_FILES, /CI is set in it/], ["$env:CI='1'; " + TWO_FILES, /CI is set in it/, 'PowerShell'],
+    ["bash -c 'CI=1 " + TWO_FILES + "'", /CI is set in it/], ['eval "' + TWO_FILES + '"', /inside eval/], ['out=$(' + TWO_FILES + ')', /inside \$\( … \)/], ['exec ' + TWO_FILES, /"exec" is the shell's own word/],
+    ["Start-Process node '" + TWO_FILES.slice(5) + "'", /"Start-Process" is the shell's own word/, 'PowerShell'], [TWO_FILES + ' ' + 'c.test.mjs '.repeat(300), /too long to give back/]]) {
+    const { refuse } = verdict({ tool_name, cwd: '/repo', tool_input: { command } }, world())
+    assert.match(refuse, why, command)
+    assert.match(refuse, /No whole line can be given: .*with this in front of that step\. Fill in <what>:\nnode "[^"]+gatelock\.mjs" exec "claude\/job — <what>" --$/, command)
+    assert.doesNotMatch(refuse, /change nothing else/)
+  }
+  const odd = verdict(call(TWO_FILES, '/a$b'), world()).refuse
+  assert.match(odd, /the folder's name holds a character a shell reads/)
+})
+test('line 3: a shell started by the launcher is not asked for the PC again; a push in it still is stopped', () => {
+  const L = 'node "D:/x/raptor-port/scripts/gatelock.mjs" exec "claude/job — y" -- '
+  for (const c of [L + "bash -c '" + TWO_FILES + "'", L + 'cmd /c "' + TWO_FILES + '"', L + 'timeout 60 bash -c "' + TWO_FILES + '"']) assert.equal(verdict(call(c), world()), null, c)
+  for (const c of [L + "bash -c 'git push origin main'", L + "bash -c 'RAPTOR_GATE_HOLDER=5 " + TWO_FILES + "'", L + "bash -c 'echo'; " + TWO_FILES, 'node other.mjs exec "x" -- bash -c \'' + TWO_FILES + "'"])
+    assert.ok(refused(verdict(call(c), world())), c)
+})
+test('line 4: what is given back, pasted in the shell that typed it, runs the same thing', { timeout: 150_000 }, async t => {
+  const { spawn } = require_('node:child_process'), fs = require_('node:fs'), win = process.platform === 'win32', T = 'node --test a.test.mjs b.test.mjs'
+  const probe = `import { test } from 'node:test'
+import { appendFileSync } from 'node:fs'
+import { basename } from 'node:path'
+for (const name of ['50% ^x', 'other']) test(name, () => appendFileSync(process.env.PROBE_LOG, JSON.stringify([basename(import.meta.filename), name, process.cwd().toLowerCase(), process.env.SHOTS ?? null]) + '\\n'))
+`
+  // [shell, command, how many times the PC is given]
+  const shapes = [
+    ['Bash', 'for f in a.test.mjs b.test.mjs; do node --test "$f" c.test.mjs; done', 2], ['Bash', 'node --test $(ls [ab].test.mjs)'], ['Bash', 'export SHOTS=pics; ' + T],
+    ['Bash', 'RAPTOR_GATE_LOCK="$OTHER/lock" RAPTOR_PC_RECORD="$OTHER/record" ' + T, 0], ['Bash', 'echo before && SHOTS="my pics" ' + T + ' 2>&1 | tail -3 > t.txt; echo after'],
+    ['Bash', "cat > n.txt <<'EOF'\nnode --test x.test.mjs y.test.mjs\nEOF\nnode --test \\\n  a.test.mjs \\\n  b.test.mjs"], ['Bash', 'timeout 60 ' + T], ['Bash', './two.sh label'], ['Bash', "bash -c 'SHOTS=in " + T + "'"],
+    ['Bash', 'ls a.test.mjs b.test.mjs | xargs node --test'], ['Bash', "cd sub && node --test ../a.test.mjs '../b c.test.mjs' --test-name-pattern '50% \\^x' > out.txt; echo done"], ['Bash', 'cat two.sh | bash -s fed'],
+    ...win ? [['Bash', './two.cmd label'], ['PowerShell', "$env:SHOTS='pics'; " + T], ['PowerShell', '.\\two.ps1 label'], ['PowerShell', 'Write-Output before; if ($?) { ' + T + ' }; Write-Output after'],
+      ['PowerShell', "node --test a.test.mjs 'b c.test.mjs' --test-name-pattern \"50% \\^x\""], ['PowerShell', 'node --test `\n  a.test.mjs `\n  b.test.mjs'], ['PowerShell', "$env:RAPTOR_GATE_LOCK=$env:OTHER+'/lock'; $env:RAPTOR_PC_RECORD=$env:OTHER+'/record'; " + T, 0]] : [],
+  ]
+  async function one([tool_name, command, holds = 1]) {
+    const dir = scripts(t, { 'a.test.mjs': probe, 'b.test.mjs': probe, 'c.test.mjs': probe, 'b c.test.mjs': probe, 'two.sh': '#!/bin/bash\necho ran-sh $1\n' + T + '\nexit 3\n', 'two.ps1': 'Write-Output "ran-ps1 $($args[0])"\n' + T + '\nnode -e "process.exit(3)"\n',
+      'two.cmd': '@echo off\r\necho ran-cmd %1\r\n' + T + '\r\nexit /b 3\r\n' }), box = scripts(t, {}), other = scripts(t, {}).replace(/\\/g, '/')
+    fs.mkdirSync(join(dir, 'sub'))
+    fs.chmodSync(join(dir, 'two.sh'), 0o755)
+    const env = { ...process.env, OTHER: other, PROBE_LOG: join(box, 'log'), PC_WAIT_MS: '30000', RAPTOR_GATE_LOCK: join(box, 'lock'), RAPTOR_PC_RECORD: join(box, 'record'), RAPTOR_GATE_HISTORY: join(box, 'history') }
+    for (const k of ['CI', 'RAPTOR_GATE_HOLDER', 'NODE_TEST_CONTEXT', 'NODE_OPTIONS', 'SHOTS', 'RAPTOR_LIGHT_TICKET']) delete env[k]
+    const run = async (text, cwd) => {
+      fs.rmSync(env.PROBE_LOG, { force: true })
+      const bash = tool_name === 'Bash', file = join(box, bash ? 'typed.sh' : 'typed.ps1')
+      // Windows PowerShell reads a file with no mark in the old code page, where the "—" ends in a quote
+      fs.writeFileSync(file, bash ? text + '\n' : '\ufeff' + text + '\nexit $LASTEXITCODE\n')
+      const p = spawn(...bash ? ['bash', [file]] : ['powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', file]], { cwd, env, windowsHide: true })
+      let out = '', err = ''
+      p.stdout.on('data', d => { out += d }); p.stderr.on('data', d => { err += d })
+      const code = await new Promise(res => p.on('close', res))
+      const log = fs.existsSync(env.PROBE_LOG) ? fs.readFileSync(env.PROBE_LOG, 'utf8').trim().split('\n').sort() : []
+      return { code, log, said: out.split(/\r?\n/).filter(l => /^(?:ran-|before|after|done)/.test(l)), err }
+    }
+    const got = root => fs.existsSync(join(root, 'door.jsonl')) ? fs.readFileSync(join(root, 'door.jsonl'), 'utf8').split('\n').filter(l => l.includes('"event":"got"')).length : 0
+    const { refuse } = verdict({ tool_name, cwd: dir, tool_input: { command } }, { ...world(), top: () => null }), text = WHOLE.exec(refuse)?.[1]
+    assert.ok(text, command + '\n' + refuse)
+    const { err: _, ...typed } = await run(command, dir), { err, ...pasted } = await run(text.replace('<what>', 'x'), tmpdir())
+    assert.ok(typed.log.length >= 2, command + ': the test itself ran nothing')
+    assert.deepEqual(pasted, typed, command + '\n' + text + '\n' + err)
+    assert.equal(got(join(box, 'record')), holds, command)
+    if (!holds) assert.equal(got(join(other, 'record')), 1, command + ': the lock typed in it is the one taken')
+  }
+  // six at a time: his PC is shared
+  const left = [...shapes]
+  await Promise.all(Array.from({ length: 6 }, async () => { while (left.length) await one(left.shift()) }))
 })

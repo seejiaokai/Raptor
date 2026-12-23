@@ -14,7 +14,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renam
 import { LOCK, STALE_MS, status, branchName, mySession, membership, portBusy, childAlive,
   take, keepBeating, releaseIfMine, typicalMs, readHistory, heldBy } from './gatelock.mjs'
 import { livePorts, liveLight, claimPort, ownedPort, returnPort } from './pc-record.mjs'
-import { asTyped, door as theDoor, DoorRefused, firstWaiting, insideDoor, InvalidBooking, note, noteAsk, noteRefused, PcBusy, programGone, recordRoot, say, WAIT, waitLimit } from './pc-door.mjs'
+import { door as theDoor, DoorRefused, firstWaiting, insideDoor, InvalidBooking, note, noteAsk, noteRefused, PcBusy, programGone, recordRoot, say, WAIT, waitLimit } from './pc-door.mjs'
 
 const PLACES = 12, RESERVE = 2, LIGHT = 4, TEST = 8
 const MINUTE = 60_000
@@ -1231,7 +1231,7 @@ export default async function setupBrowser(config, deps = {}) {
   const args = deps.args ?? process.argv.slice(3)
   const job = browserRequest(args, config.workers)
   const inside = ownExclusive()
-  const facts = { command: asTyped(['npx playwright test', ...args]) }
+  const facts = { command: ['npx playwright test', ...args].join(' ') }
   let finish, server, completed, expired, valid, closing
   // Five minutes for all this run waits for together (D4430): the line, its build's place, its browsers, a quiet processor.
   let spent = 0

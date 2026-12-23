@@ -1,6 +1,6 @@
 // Step 2 measurement and port formats remain readable by older branches.
 import { atomic, createPC, endRefused, enterHold, noteInside, ownExclusive, startLightJob, startHeavy } from './pc-places.mjs'
-import { asTyped, DoorRefused } from './pc-door.mjs'
+import { DoorRefused } from './pc-door.mjs'
 import { appendFileSync, linkSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
@@ -113,7 +113,7 @@ export default async function setup(project, pc) {
     kind = files.length === 1 && (hits || /\.test\.tsx?$/.test(files[0])) ? 'unit file' : 'unit files'
   }
   // The door knows vitest's own list of files, never the words typed ([PC-DOOR]): a folder or part of a name is counted here.
-  const facts = { files, filtered: !!vitest.config?.testNamePattern, command: asTyped(typed ? ['npx vitest', ...typed] : ['npx vitest run', ...(filters ?? [])]) }
+  const facts = { files, filtered: !!vitest.config?.testNamePattern, command: ['npx vitest', ...typed ?? ['run', ...filters ?? []]].join(' ') }
   let finish
   try {
     if (ownExclusive()) return kind === 'unit file' ? noteInside(pc?.root, kind) : enterHold(kind, pc, facts)

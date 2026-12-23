@@ -29,7 +29,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { LOCK, holderGone, membership, startedOf, status } from '../../raptor-port/scripts/gatelock.mjs'
 import { browserRequest } from '../../raptor-port/scripts/pc-places.mjs'
 import { npmCommand, npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
-import { NODE_VALUED, REDIRECT, VALUED, commandIndex, door, fedScript, files, launches, nodeTests, nodeTestFiles, opensBrowser, parse, redirectAt, runsSelfTest, say, scriptNeedsLock,
+import { NODE_VALUED, REDIRECT, VALUED, commandIndex, door, fedScript, files, launchAt, launches, nodeTests, opensBrowser, parse, redirectAt, runsSelfTest, safe, say, scriptNeedsLock,
   scriptOf, sendName, note, recordRoot } from '../../raptor-port/scripts/pc-door.mjs'
 import { TEST_FILE } from '../../raptor-port/scripts/ci/tests-form.mjs'
 // install-guard.mjs and script-guard.mjs read a command through this file
@@ -44,10 +44,6 @@ const nativePath = (p) => (process.platform === 'win32' ? String(p).replace(/^\/
 const MOVE = /^(cd|pushd|push-location|chdir|set-location|sl)$/i;
 const SHELL = /^(bash|sh|zsh|pwsh|powershell|cmd)(\.exe)?$/i;
 const isGit = (w) => /^git(\.exe)?$/i.test(basename(w || ''));
-/** A word written back for a shell: as it is when it holds no shell character, otherwise in SINGLE quotes, so a `$` in it
- *  is never expanded — bash writes a quote inside as '\'', PowerShell as '' ([PUSH-GUARD-LEFTOVERS] (2)). */
-const quoteWord = (x, tool) => ((/powershell/i.test(tool || '') ? /^[\w@%+=:,./\\-]+$/ : /^[\w@%+=:,./-]+$/).test(x) ? x
-  : /powershell/i.test(tool || '') ? `'${x.replace(/'/g, "''")}'` : `'${x.replace(/'/g, "'\\''")}'`);
 /** A step that only sets a shell variable: `B=main`, `export B=main`, PowerShell's `$B = 'main'` — its name and value. */
 function assignment(w) {
   const v = w[0] === 'export' || w[0] === 'set' ? w.slice(1) : w;
@@ -60,12 +56,13 @@ function assignment(w) {
 
 /** Every step with the folder it runs in; a `cd` (or Set-Location) moves the folder for the steps after it. A step
  *  that starts another shell with a command (`bash -c "…"`, `powershell -Command "…"`) is read as that command, and the
- *  text run inside `$( … )` is read as a command of its own. */
-function steps(cmd, cwd, tool, depth = 0, vars = {}) {
+ *  text run inside `$( … )` is read as a command of its own. `place` says where in the typed text the launcher would go: { at, lead }
+ *  (in front of the outer shell, for what one is given to run), or { no: why there is none }. */
+function steps(cmd, cwd, tool, depth = 0, vars = {}, outer = null, behind = false) {
   const out = []; let here = cwd, gateHolder = process.env.RAPTOR_GATE_HOLDER;
   const ps = /powershell/i.test(tool || '');
-  for (const { w, q, sub, pipeIn, ends } of parse(cmd, tool)) {
-    if (depth < 3) for (const t of sub) out.push(...steps(t, here, tool, depth + 1, vars));
+  for (const { w, q, sub, pipeIn, ends, starts } of parse(cmd, tool)) {
+    if (depth < 3) for (const t of sub) out.push(...steps(t, here, tool, depth + 1, vars, outer ?? { no: 'the step stands inside $( … ). Run it as a step of its own' }, behind));
     if (!w.length) continue;
     // a variable set by an earlier step is remembered, so `B=main; git push origin $B` is read as the push to main it is
     // (PowerShell's names ignore case: $b and $B are one variable — the fix's read)
@@ -79,11 +76,14 @@ function steps(cmd, cwd, tool, depth = 0, vars = {}) {
       else if (target) here = nativePath(target);
       continue;
     }
-    if (w[0] === 'eval' && w.length > 1 && depth < 3) { out.push(...steps(w.slice(1).join(' '), here, tool, depth + 1, vars)); continue; }
+    if (w[0] === 'eval' && w.length > 1 && depth < 3) { out.push(...steps(w.slice(1).join(' '), here, tool, depth + 1, vars, outer ?? { no: 'the step stands inside eval. Run it as a step of its own' }, behind)); continue; }
+    const place = outer ?? { at: starts[launchAt(w)], lead: w[launchAt(w)] ?? '', end: ends.at(-1) }
     const si = w.findIndex((x) => SHELL.test(basename(x)));
     const ci = si >= 0 ? w.findIndex((x, j) => j > si && /^(-c|-lc|-ic|-command|\/\/?c)$/i.test(x)) : -1;
     if (ci > 0 && w[ci + 1] && depth < 3) {
-      out.push(...steps(w.slice(ci + 1).join(' '), here, /^(pwsh|powershell)/i.test(basename(w[si])) ? 'PowerShell' : 'Bash', depth + 1, vars));
+      // A shell the launcher starts runs inside that hold: the PC is asked for already.
+      const p = commandIndex(w), held = /^node(\.exe)?$/i.test(basename(w[p])) && /(?:^|[\\/])scripts[\\/]gatelock\.mjs$/i.test(w[p + 1] ?? '') && w[p + 2] === 'exec'
+      out.push(...steps(w.slice(ci + 1).join(' '), here, /^(pwsh|powershell)/i.test(basename(w[si])) ? 'PowerShell' : 'Bash', depth + 1, vars, place, behind || held));
       continue;
     }
     // The heavy key is inherited from `exec`, never typed (ownership plan piece 7, his D4032): a typed
@@ -96,8 +96,8 @@ function steps(cmd, cwd, tool, depth = 0, vars = {}) {
     } else {
       if (w.slice(0, commandIndex(w)).some(arg => arg.startsWith('RAPTOR_GATE_HOLDER='))) typedKey = true
     }
-    out.push({ w, q, seg: w.join(' '), cwd: here, vars: { ...vars }, ps, member, typedKey, pipeIn: pipeIn || '',
-      original: depth===0 && ends ? {cmd,ends} : null });
+    out.push({ w, q, place, behind, seg: w.join(' '), cwd: here, vars: { ...vars }, ps, member, typedKey, pipeIn: pipeIn || '',
+      original: depth===0 ? {cmd,ends} : null });
   }
   return out;
 }
@@ -226,9 +226,8 @@ function needAt(w, p, cwd, warn, seen) {
     return held('unit files', { files: names, filtered: w.some(x => /^(?:-t|--testNamePattern)(?:=|$)/.test(x)) })
   }
   const t = basename(w[p] || '').toLowerCase().replace(/\.(cmd|exe)$/, '');
-  // Handed their files by another program: what to run them with is not on the line.
   if (runsSelfTest(w, p)) return held('document self-test')
-  if (nodeTests(w, p) > 1) return held('node tests', { handed: nodeTestFiles(w, p) == null || !/^node$/.test(t) })
+  if (nodeTests(w, p) > 1) return held('node tests')
   if (t === 'npm' || t === 'pnpm') {
     const job = npmCommand(w.slice(p+1))
     if (!job.command) return null
@@ -294,36 +293,24 @@ function needAt(w, p, cwd, warn, seen) {
   // A file it cannot read passes, as everywhere in this guard.
   try {
     const kind = script && scriptNeedsLock(readFileSync(resolve(cwd, nativePath(script)), 'utf8'), script)
-    if (kind) return held(kind, { script })
+    if (kind) return held(kind)
   } catch {}
   return null;
 }
 
-/** The command itself, written back with its quotes: from the tool that runs it (npm, npx, node, vitest, playwright) to
- *  its last word before a redirect — never a PowerShell `if ($?) {` around it. exec runs it in Windows' own shell, which
- *  starts no script file by its name alone but a .cmd, and knows no xargs. */
-function runPart(all, q, tool, { script, handed }) {
-  const cut = redirectAt(all, q); const w = cut < 0 ? all : all.slice(0, cut);
-  if (handed) return `${/powershell/i.test(tool || '') ? 'powershell -NoProfile -File' : 'bash'} <a script file holding this command>`;
-  if (script) {
-    const p = commandIndex(w), at = w.indexOf(script, p), named = at === p || /^(?:source|\.)$/.test(w[p]);
-    const starts = /\.ps1$/i.test(script) ? ['powershell', '-NoProfile', '-File'] : /\.(?:cmd|bat)$/i.test(script) ? [] : ['bash'];
-    const words = at < 0 ? [...starts, script] : named ? [...starts, script, ...w.slice(at + 1)] : w.slice(p);
-    if (!starts.length) words[0] = words[0].replace(/\//g, '\\');
-    return words.map((x) => quoteWord(x, tool)).join(' ');
-  }
-  // A folder setting can itself end in /node or /npm.
-  const at = w.findIndex((x) => !/^[A-Za-z_]\w*=/.test(x) && /^(npm|npx|pnpm|node|vitest|playwright)(\.cmd|\.exe)?$/i.test(basename(x)));
-  return w.slice(at).map((x) => quoteWord(x, tool)).join(' ');
-}
-
-/** The settings typed before a command (`WALK_BROWSERS=2 node …`), for the line it is given back in: they reach the command
- *  through the launcher. Not CI, which would hide the run from the door. PowerShell sets them in a step of their own. */
-function settings(w, q, tool) {
-  const typed = w.slice(0, commandIndex(w)).filter((x) => /^[A-Za-z_]\w*=/.test(x));
-  const kept = typed.filter((x) => !/^(?:CI|RAPTOR_\w*)=/i.test(x));
-  return { set: kept.map((x) => { const at = x.indexOf('=') + 1; return x.slice(0, at) + quoteWord(x.slice(at), tool) + ' '; }).join(''),
-    leftOut: typed.some((x) => /^CI=/i.test(x)) ? 'CI' : '' };
+/* The first words of a step that no launcher can start: the shell's own. */
+const SHELL_WORD = /^(?:source|\.|eval|exec|builtin|start-process|saps|start|iex|invoke-expression)$/i
+/** The chat's own text with the launcher put in front of the heavy step, and nothing else touched: { text }, or { because }. It
+ *  opens with the folder it was typed in: in the background a shell starts in another. */
+function ownLine({ cmd, cwd, tool }, step, facts, why) {
+  const { at, lead, no } = step.place, dir = String(cwd).replace(/\\/g, '/')
+  if (hasCI(step)) return { because: 'CI is set in it, and with CI set a run hides itself from the count. Take CI out' }
+  if (no) return { because: no }
+  if (SHELL_WORD.test(lead)) return { because: `"${lead}" is the shell's own word, and the launcher starts programs. Write that step as a program and its words (bash <file>, node --test <files>)` }
+  if (!safe(dir) || !safe(facts.launcher)) return { because: 'the folder\'s name holds a character a shell reads' }
+  const go = /powershell/i.test(tool) ? `Set-Location "${dir}"; ` : `cd "${dir}" && `
+  const text = go + cmd.slice(0, at) + say.front({ ...facts, why }) + ' ' + cmd.slice(at)
+  return text.length > 3000 ? { because: 'the command is too long to give back' } : { text }
 }
 /** The launcher to name: the folder's own, or this guard's where the folder is in no checkout that has one. */
 function launcherFor(top) {
@@ -334,9 +321,10 @@ function launcherFor(top) {
 /* Does a small job really book its place? Its runner books nothing with CI set, with settings of its own, or in a folder that
    has no booking code: beside another chat's check such a job would run uncounted, however it was started. */
 const OWN_SETTINGS = /^(?:--(?:no-config|config|root|workspaces?|global-?setup)|-c|-r|-w)(?:=|$)/i
+/* Typed before it, or in a step before this one. A shell variable merely named ci reaches no program. */
+const hasCI = step => step.w.some(x => /^(?:\$env:)?CI=/i.test(x)) || ['CI', 'env:ci'].some(k => k in (step.vars ?? {}))
 function hidesItself(step, build) {
-  // A shell variable merely named ci reaches no program.
-  if (step.w.some(x => /^(?:\$env:)?CI=/i.test(x)) || ['CI', 'env:ci'].some(k => k in (step.vars ?? {}))) return true
+  if (hasCI(step)) return true
   // What follows a build's `--` is the build's own; an option's value is not an option.
   const w = step.w, end = build && w.includes('--') ? w.indexOf('--') : w.length
   for (let i = commandIndex(w); i < end; i++) {
@@ -353,9 +341,10 @@ function countsItself(step, deps) {
   return !!top && deps.hasPC(resolve(top, 'raptor-port'))
 }
 /** The reason to refuse a run for the PC lock, or null. `waits`: this call can sit out a wait of five minutes. */
-function lockVerdict(step, deps, tool, warn, waits) {
+function lockVerdict(step, deps, typed, warn, waits) {
   const seen = { pipeIn: step.pipeIn }
-  let need = lockNeed(step.w, step.q, step.cwd, warn, seen);
+  let gap = false
+  let need = lockNeed(step.w, step.q, step.cwd, () => { gap = true; warn() }, seen);
   if (!need) return null;
   if (need === 'install' || need === 'walk') {
     const npm = step.w.findIndex(x=>!/^[A-Za-z_]\w*=/.test(x) && /^p?npm(?:\.cmd|\.exe)?$/i.test(basename(x)))
@@ -399,13 +388,13 @@ function lockVerdict(step, deps, tool, warn, waits) {
   const holder = live && !mine && { who: first, since: startedOf(live), ageMs: live.ageMs };
   // A small job books for itself: where the call can last the wait, it is let through and waits its turn there.
   if (need === 'free') return hidden || !countsItself(step, deps) ? say.uncounted(holder) : waits ? null : say.smallJob(holder);
-  const dir = step.cwd ? String(step.cwd).replace(/\\/g, '/') : '';
-  const { set, leftOut } = settings(step.w, step.q, tool);
-  const facts = { files: seen.files, filtered: seen.filtered, cwd: step.cwd, branch: cur || '<branch>', command: runPart(step.w, step.q, tool, seen), held: holder, leftOut,
-    go: (!dir ? '' : tool === 'PowerShell' ? `Set-Location "${dir}"; ` : `cd "${dir}" && `) + set,
-    launcher: launcherFor(deps.top && deps.top(step.cwd)) }
+  const { at, end } = step.place, shownStep = (at == null ? step.seg : typed.cmd.slice(at, end)).replace(/\s+/g, ' ')
+  const facts = { files: seen.files, filtered: seen.filtered, cwd: step.cwd, branch: cur, held: holder, warning: gap && gapWarning,
+    step: shownStep.length > 80 ? shownStep.slice(0, 80) + '…' : shownStep, launcher: launcherFor(deps.top && deps.top(step.cwd)),
+    // Whatever goes wrong here, the refusal stands.
+    line: why => { try { return ownLine(typed, step, facts, why) } catch { return { because: 'this command cannot be read well enough' } } } }
   const asked = door(seen.kind ?? 'other', facts)
-  deps.note?.({ event: 'refused', by: 'guard', kind: seen.kind ?? 'other', way: asked.way ?? null, what: facts.command, branch: cur || undefined, session })
+  deps.note?.({ event: 'refused', by: 'guard', kind: seen.kind ?? 'other', way: asked.way ?? null, what: step.w.slice(commandIndex(step.w)).join(' '), branch: cur || undefined, session })
   return asked.run ? say.needsLock({ ...facts, found: asked.why }) : asked.text
 }
 
@@ -423,10 +412,11 @@ export function verdict(input, deps = realDeps) {
       const v = pushVerdict(p, deps); if (v && v.refuse) return v; if (v && v.note) note = v.note; continue; }
     if (step.typedKey) return { refuse: 'LOCK GUARD ([PUSH-LOCK-GUARD], D4032): refused — RAPTOR_GATE_HOLDER is inherited from '
       + 'gatelock exec, never typed. Run the heavy command through: node raptor-port/scripts/gatelock.mjs exec "<branch> — <what>" -- <command>' };
+    if (step.behind) continue
     let gap = false
-    const l = lockVerdict(step, deps, input.tool_name, () => { gap = true }, waits);
+    const l = lockVerdict(step, deps, { cmd, cwd, tool: input.tool_name }, () => { gap = true }, waits);
     // A comment keeps the suggested command safe to paste in either shell.
-    if (l) return { refuse: gap ? l + '\n# ' + gapWarning : l };
+    if (l) return { refuse: gap && !l.includes(gapWarning) ? l + '\n# ' + gapWarning : l };
     if (gap) note = gapWarning
   }
   return note ? { note } : null;

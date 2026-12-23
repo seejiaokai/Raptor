@@ -27,7 +27,7 @@ import { tmpdir } from 'node:os'
 import { basename, isAbsolute, join, relative, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { askHere } from '../pc-places.mjs'
-import { asTyped, stopIfNotRun, waitLimit } from '../pc-door.mjs'
+import { stopIfNotRun, waitLimit } from '../pc-door.mjs'
 import { checkList, parseOnly, verdictOf, passedNames, hitsOf, checkJsonOut, UNBROKEN_MINUTES } from '../ci/breaks-plan.mjs'
 
 // A WRITE THAT FAILS IS TRIED AGAIN. On Windows a file another program has just touched (a virus scanner, an editor's
@@ -71,8 +71,7 @@ const chosen = list.filter(m => numbers.includes(m.n))
 if (process.env.CI === undefined && new Set(chosen.flatMap(m => m.tests)).size > 1) {
   // GitHub reads the list from the branch: one kept elsewhere has to be put in it first.
   const from = relative(process.cwd(), resolve(listPath)), outside = isAbsolute(from) || from.startsWith('..')
-  const { asked } = askHere('break tests', { list: outside ? 'scripts/handpass/breaks/' + basename(listPath) : from.replaceAll('\\', '/'), copyTo: outside, only: numbersArg,
-    command: asTyped(['node', 'scripts/handpass/breaks.mjs', ...process.argv.slice(2)]) })
+  const { asked } = askHere('break tests', { list: outside ? 'scripts/handpass/breaks/' + basename(listPath) : from.replaceAll('\\', '/'), copyTo: outside, only: numbersArg })
   if (!asked.run) { console.error(asked.text); process.exit(asked.code) }
 }
 

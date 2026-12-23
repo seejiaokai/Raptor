@@ -40,13 +40,14 @@
  * agree on what is stale without either changing its two hours.
  * RAPTOR_GATE_LOCK overrides the folder. Tests use GATELOCK_BEAT_MS for the heartbeat and GATELOCK_QUIET_MS
  * for the browser port wait. After 60 s by default the launcher gives up and the PC can count itself free. */
-import { mkdirSync, rmdirSync, rmSync, writeFileSync, readFileSync, existsSync, statSync, createWriteStream, renameSync, appendFileSync, utimesSync, openSync, closeSync, constants } from 'node:fs'
+import { mkdirSync, rmdirSync, rmSync, writeFileSync, readFileSync, existsSync, statSync, createWriteStream, renameSync, appendFileSync, utimesSync, openSync, closeSync, writeSync, constants } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { spawn, spawnSync } from 'node:child_process'
 import { join, resolve, dirname, basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir, tmpdir } from 'node:os'
 import { createServer, connect } from 'node:net'
+import { howToStart, startWords } from './start-words.mjs'
 import { booksItself, door, firstWaiting, InvalidBooking, isWaiting, joinLine, leaveLine, movedTo, noteAsk, noteBroke, noteRefused, PcBusy, readLine, recordRoot, say, touchLine, unvalued, WAIT, waitLimit, wholeCheck } from './pc-door.mjs'
 
 export const LOCK = process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock')
@@ -727,8 +728,8 @@ function releaseOnSignal() {
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) { try { process.on(sig, stop) } catch {} }
 }
 /* a command run with no lock of this launcher's: shown, ended with it, its code passed on */
-async function runPlain(cmd) {
-  const p = child = spawn(cmd, { shell: true, stdio: 'inherit', detached: process.platform !== 'win32' })
+async function runPlain(how) {
+  const p = child = startWords(how, { stdio: 'inherit', detached: process.platform !== 'win32' })
   // A small job's own runner hands its place back when interrupted: two seconds for that, then the whole tree is stopped.
   // On Windows the console has told it already; elsewhere it leads a group of its own and is told here.
   let interrupted = false
@@ -877,32 +878,36 @@ async function main() {
       process.exitCode = 2
       return
     }
-    const asked = door('the full gate set', { why: typed, cwd: from, branch: branchName(from), command: 'npm test' })
+    const asked = door('the full gate set', { why: typed, cwd: from, branch: branchName(from), from: 'run' })
     if (!asked.run) { noteRefused(recordRoot(), { kind: 'the full gate set', way: asked.way, what: 'the full gate set', branch: branchName(from), session: mySession(), chat })
-      const same = ['--chat', '--from', '--logs'].flatMap(n => opt(n) ? [n, n === '--chat' ? opt(n) : `"${resolve(opt(n)).replaceAll('\\', '/')}"`] : []).join(' ')
-      console.error(asked.text.replace(/ exec ".*$/m, () => ` run --why <private|windows|timing> ${same}`.trimEnd())); process.exitCode = asked.code; return }
+      console.error(asked.text); process.exitCode = asked.code; return }
     let code = 1
     try { code = (await runAll(from, logs, asked.why, chat)) ? 1 : 0 } catch (e) { console.log(String(e && e.message || e)); code = codeOf(e) }
     process.exitCode = stopping ? 130 : code
   } else if (verb === 'exec' && who && dash > 0 && rest.length > dash + 1) {
-    // one word after "--" is a whole command line, run as written; several are words, each kept whole
+    // one word after "--" is a whole command line, run as written; several are words, each kept whole. `cmd` only names it.
     const parts = rest.slice(rest.indexOf('--') + 1)
+    let ran = false
+    // Last of all, so a filter typed after the command still shows it.
+    process.on('exit', () => { if (!ran) try { writeSync(2, 'gatelock: NOT RUN — the command after "--" did not start.\n') } catch {} })
     const cmd = parts.length === 1 ? parts[0] : parts.map(a => /[\s"&|;<>]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a).join(' ')
-    // The folder the command is for: a printed line works from any other, in either shell.
     if (opt('--in')) process.chdir(resolve(opt('--in')))
     // A wrong reason is said wherever it is typed. A true one inside a hold changes nothing: the hold's own counts.
     const checked = typed === undefined ? { run: true } : door('other', { why: typed })
     if (!checked.run) { console.error(checked.text); process.exitCode = checked.code; return }
+    // Before the door and the lock: what cannot start waits for nothing.
+    const how = howToStart(parts)
+    if (how.refused) { console.error(how.refused); process.exitCode = 2; return }
     // Inside its own hold: the command is part of that hold, its key unchanged. A command that books for itself (one test
     // file, a build, an install) needs no hold at all: its own runner books a small place, or meets the door.
-    if (membership().inside) return runPlain(cmd)
+    if (membership().inside) { ran = true; return runPlain(how) }
     const { browserRequest } = await import('./pc-places.mjs')
     const oneBrowserFile = args => browserRequest(args, 1).type === 'browser'
-    if (typed === undefined && booksItself(parts, { oneBrowserFile })) return runPlain(cmd)
+    if (typed === undefined && booksItself(parts, { oneBrowserFile })) { ran = true; return runPlain(how) }
     const kind = wholeCheck(parts)
     // A frozen copy has no branch: the words the chat gave say whose it is.
     const branch = branchName(process.cwd(), ownerBranch(who)), told = { kind, what: cmd, branch, session: mySession(), chat }
-    const asked = door(kind, { why: typed, cwd: movedTo(parts), branch, command: cmd })
+    const asked = door(kind, { why: typed, cwd: movedTo(parts), branch, from: 'exec' })
     if (!asked.run) { noteRefused(recordRoot(), { ...told, way: asked.way }); console.error(asked.text); process.exitCode = asked.code; return }
     // On stderr: a caller may be reading the command's own output.
     if (asked.why === 'no-route') console.error('gatelock: this command is not read: anything inside it that GitHub can run will be refused (D4430)')
@@ -926,12 +931,12 @@ async function main() {
       }
       if (env) code = await new Promise(res => {
         // GROUP (as runOne): off Windows the shell and its command form one process group for stopTree.
-        const p = startProtected(() => spawn(cmd, { shell: true, stdio: 'inherit', env: childEnv(env), detached: process.platform !== 'win32' }))
+        const p = startProtected(() => startWords(how, { stdio: 'inherit', env: childEnv(env), detached: process.platform !== 'win32' }))
         if (!p) {
           console.error('gatelock: could not protect the heavy command; nothing ran')
           return res(1)
         }
-        started = true
+        started = ran = true
         p.on('close', c => res(unprotected ? 1 : c ?? 1)); p.on('error', () => res(1))
       })
     } finally {
