@@ -1063,3 +1063,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** A decision said "exactly one" of its second test only. The design page written from it put "just once" on the first test as well, taken from an adviser's answer rather than the decision's words. The builder, the builder's tests and the host's own separate count all followed the page, so they agreed with each other and were wrong together. One reader of three, whose brief ranked the decision above the design and whose main job was the decisions' full text, set the two side by side and found it.
 **Suggested improvement:** When a design restates a decision, quote the decision's own condition beside each step that carries it, and have the independent check written from the decision's text, never from the design. In every reader's brief name the order in which sources win, and give one reader the job of comparing the design with the decision.
 **Principle:** checks that share a source share its mistakes; at least one must go back to the decision itself.
+
+### Observation 1610: A redesign proved against a count written apart still broke what the old code did right
+
+**Status:** OPEN
+**Date:** 23 Dec 2026
+**Session context:** the third fix round of the change count; 40 open branches searched for this number
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** proving a fix, before the blind reads
+
+**Issue:** The new design agreed with a separate count on hundreds of thousands of random cases, by its writer and by the host. Three blind readers then found three small faults it had brought in: a naming no check compared, a punctuation mark no random case held, and an error on an odd value. The old code had all three right. Nobody had set the new code beside the OLD code on the same cases.
+**Suggested improvement:** After a redesign, run old and new side by side on the same random cases and sort every difference under one of the faults it was meant to close. A difference with no fault to its name is a finding before any reader starts. Compare whole answers, not only the total, and make the cases from what the old tests and the seed data hold, punctuation and odd values included.
+**Principle:** a separate check shows that the new answer is right where the check looks; the old answer shows where nobody looked.
