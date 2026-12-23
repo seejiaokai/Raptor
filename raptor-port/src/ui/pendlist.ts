@@ -28,6 +28,7 @@ import { officialSliceNow } from '../engine/validate'
 import { dayPendingItems, inputIdOf, daySnapOf, dayCurVer, nextSeq, MOVE_LABELS, requestRow, warnMsgKey, warnCallsigns, peopleAttrsNow, faceRuleVals, faceRuleValsCompared, hidePending } from '../engine/publish'
 import type { PendItem } from '../engine/publish'
 import { ELOG, elogWhen, elogWho, keyLabel, rowTouches, weekDates } from '../engine/editlog'
+import { lineNames } from '../engine/lineinput'
 import { CURWEEK } from '../engine/waves'
 import { dayIso } from '../engine/verid'
 import { oilEvidence, oilKeptVals, oilRuleShift } from '../engine/oilev'
@@ -182,7 +183,7 @@ function editRowOf(di: number, it: PendItem) {
     const iso = weekDates(CURWEEK)[di]
     let any: any = null
     for (let i = ELOG.rows.length - 1; i >= 0; i--) {
-      const r = ELOG.rows[i]!; if (r.iid !== id && !(r.iids && r.iids.includes(id))) continue
+      const r = ELOG.rows[i]!; if (!lineNames(r, id)) continue
       if (!iso || rowTouches(r, iso)) return r
       if (!any) any = r
     }

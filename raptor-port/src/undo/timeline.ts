@@ -181,6 +181,9 @@ export interface UndoHooks {
 }
 let hooks: UndoHooks = {}
 export function setUndoHooks(h: UndoHooks): void { hooks = h }
+/* is anything told of an Undo or a Redo (the change history's line)? A test world may install the timeline alone: the
+   standing rule of testing/history-rule.ts then has nothing to hold */
+export const reversalsAreTold = (): boolean => !!hooks.reversed
 
 /* ---- collection → store map (the restore reducer's write targets) --------- */
 const storeOf = new Map<string, EnlistableStore>()

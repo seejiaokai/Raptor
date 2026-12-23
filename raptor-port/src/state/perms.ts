@@ -32,6 +32,7 @@ import { dayNamedIds } from '../engine/publish'
 import { dayIso } from '../engine/verid'
 import { deriveActor } from '../command/actor'
 import { voidedOil } from '../engine/oil'
+import { elogStepId, elogStepUnits, lineDays } from '../engine/editlog'
 /* the seeded accounts, read only by the posting pass's first-write rule below (accounts.ts imports this file; the call is
    made only when a command is judged, never as the module loads) */
 import { seedAccounts, ACCOUNTS_LIST, isMasterAccount, accountBefore, levelAcct, madeAdminAcct, readAccounts, adminLineAudience, type Account } from './accounts'
@@ -2037,13 +2038,35 @@ export function elogOwnUnit(a: Actor | null | undefined): string | null {
   if (!a || (a.role !== 'admin' && a.role !== 'member') || a.personId == null) return null
   return homeOn(String(a.personId), todayIso())
 }
-export function elogWriteProblem(a: Actor | null | undefined, key: string, v: unknown): string | null {
+/* AN UNDO'S OR A REDO'S OWN LINE IS KEPT WHERE ITS STEP WAS TOLD, whoever presses it and whenever (D3461: a change and its
+   Undo meet in one list): Ranger's own change is told in 142; past midnight he is 149's, and his Undo went to 149, so 142
+   still counted what he had taken back. ONE CONTRACT, asked by both places that judge a line (engine/editlog.ts elogUnitFor
+   through HOOKS.elogReversal, and elogWriteProblem below). Yes only when all of these hold:
+     1. the command running is the Undo list's own restore (restoreVouched, never the label `restore` alone);
+     2. the line's steps include the step that restore takes back;
+     3. a line of those steps was kept in that squadron (noted only once the save took it — editlog.ts push);
+     4. every day the line names lies inside the days those lines named there;
+     5. its maker is the person signed in;
+     6. it names no person, no input and no place of the schedule.
+   It ends with the restore: outside one, or in any other command, nothing is let in by it. */
+export function elogReversalOk(env: CommitEnvelope | null | undefined, a: Actor | null | undefined, u: string, row: any): boolean {
+  if (!env || !a || !u || !row || (row.rv !== 'undo' && row.rv !== 'redo')) return false
+  if (!restoreVouched(env)) return false
+  const steps: string[] = Array.isArray(row.steps) ? row.steps.map(String) : []
+  if (env.causedBy == null || !steps.includes(elogStepId(env.causedBy))) return false
+  const told = lineDays(elogStepUnits(steps).get(u) ?? []), named = lineDays([row])
+  if (!named.length || !named.every(n => told.some(t => t[0] <= n[0] && n[1] <= t[1]))) return false
+  if (a.personId == null || String(row.pid ?? '') !== String(a.personId)) return false
+  return !row.sub && !row.iid && !row.iids && !row.key && row.di == null
+}
+export function elogWriteProblem(a: Actor | null | undefined, key: string, v: unknown, env?: CommitEnvelope | null): string | null {
   if (!a || a.role === 'system') return null
   const unitOfLine = (x: any): string => (x && typeof x === 'object' && typeof x.u === 'string' && x.u ? x.u : BOOT_UNIT)
   const was: any = store.get(key, null), is: any = v ?? null
   if (!was && !is) return null
   if (was && is && unitOfLine(was) !== unitOfLine(is)) return `a history line moved to another squadron (${key})`
   const u = unitOfLine(is || was)
+  if (!was && !lineOk(a, u) && elogReversalOk(env, a, u, is)) return null
   if (!lineOk(a, u)) return `a history line of another squadron (${u}) ${is ? 'written' : 'deleted'} by one without rights there (${key})`
   return null
 }

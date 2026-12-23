@@ -176,6 +176,7 @@ import { units as unitList, homeOn, todayIso, unitRows } from '../state/units'
 import { foreignWar, setForeignDoor, readForeign, type ForeignWar } from './state/foreign'
 import type { StorageBackend } from './state/storage'
 import { HOOKS } from '../engine/hooks'
+import { bidRef, inputRef, noteBecame } from './state/moved'
 import { deferEffect as cmdDeferEffect, commitProjection as cmdCommitProjection, commit as cmdCommit, CmdRefused, isInReducer, isCommitting as cmdIsCommitting, activeEnvelope, isQueued, isOk, type CommitResult, type Txn } from '../command'
 /* [POST-OUT-OUTCOMES] (27 Sep 26): the posting's outcomes cross the seam HERE, the one place the war meets Raptor */
 import { suspendForPosting, enableAfterPosting, lastAdminIfGone, lastAdminLock, masterDeleteProblem, masterChangeProblem, otherSquadronPersonProblem, accountOfPid, suspendForArchive, enableForRestore, ACCOUNTS_LIST, isAdminAccount, adminLineAudience, endRightsOfArchived } from '../state/accounts'
@@ -770,6 +771,7 @@ function doorApprove(items: Array<{ personId: string; date: string; recId: strin
     /* …and written with its list, as every input is since the one-rule build: a leave the war approves is an input of
        one person (the plan §4.6) */
     const made = toPeople(row)
+    for (const p of run) noteBecame(bidRef(p.rec.id), inputRef(made.iid))
     if (typeof tick === 'boolean') chosen.set(made, tick)
     return made
   })
@@ -814,7 +816,8 @@ function doorApprove(items: Array<{ personId: string; date: string; recId: strin
       /* an approval that EXTENDS a leave is still an approval: placed by this approver, now (the plan §3.8) */
       stampPlaced(merged)
       warInputs().splice(warInputs().indexOf(keep), 1, merged)
-      if (before && after) warInputs().splice(warInputs().indexOf(after), 1)
+      noteBecame(inputRef(r.iid), inputRef(merged.iid))
+      if (before && after) { warInputs().splice(warInputs().indexOf(after), 1); noteBecame(inputRef(after.iid), inputRef(merged.iid)) }
     }
     ok = true
   }, new Set(picks.map(p => `${p.warId}:${p.personId}:${p.date}:${p.rec.id}`)))
@@ -942,7 +945,7 @@ export function sliceInput(row: WarInput, from: string, to: string, keepIid: boo
   /* (since D948, 16 Oct 26, the date is printed from the piece's own dates and never written in: a remark saved with
      one loses it here, its words kept) */
   if (row.remarks) out.remarks = remarksTyped(row.remarks, row)
-  if (!keepIid) { delete out.iid; inpId(out) }
+  if (!keepIid) { delete out.iid; inpId(out); noteBecame(inputRef(row.iid), inputRef(out.iid)) }
   /* WHO CUT OR MOVED IT, AND WHEN (D629 — state/inputstamp.ts). Every caller of this body is a change to the leave — a
      day un-approved, deleted or moved on the war, a medical cutting it (inputgate.ts) — and each piece is a copy of the
      record, so it keeps who PLACED that (`by`, `at`) and takes the change here. `mod` is carried as it was. */
@@ -997,6 +1000,7 @@ function doorDecideApproved(items: Array<{ personId: string; date: string; iid: 
   let skipped = 0
   const cuts = new Map<string, Set<string>>()
   const adds: Array<{ personId: string; date: string; drop: string[]; add: WarRec[] }> = []
+  const sentBack: Array<{ personId: string; date: string; iid: string; rec: RequestRec }> = []
   const prot = new Set(protectedDates().map(d => labelToISO(d)).filter(Boolean) as string[])
   for (const it of items) {
     const row = warLeaveRow(it)
@@ -1019,6 +1023,7 @@ function doorDecideApproved(items: Array<{ personId: string; date: string; iid: 
       ...(to === 'refused' ? { ...(stampWho() ? { decidedBy: stampWho() } : {}), decidedAt: Date.now() } : {}),
     }
     adds.push({ personId: it.personId, date: it.date, drop: [], add: [rec] })
+    sentBack.push({ ...it, rec })
     const set = cuts.get(it.iid) ?? new Set<string>()
     set.add(it.date)
     cuts.set(it.iid, set)
@@ -1026,6 +1031,15 @@ function doorDecideApproved(items: Array<{ personId: string; date: string; iid: 
   if (!adds.length) return { done: 0, skipped, why, whyOf }
   if (!cutDates(cuts)) return { done: 0, skipped: skipped + adds.length, why, whyOf }
   lwEditLists(adds)
+  /* each leave's day is now the request that stands for it: its own, or, where two leaves of one half were sent back
+     together and the war kept one, that one (asked after the write, which decides it) */
+  for (const { personId, date, iid, rec } of sentBack) {
+    const war = warHolding(rawState().wars, date)
+    const there = war ? recsAt(war.recs, personId, date).filter((r): r is RequestRec => r.kind === 'request') : []
+    const part = portionOfCode(rec.code), meets = (p: string) => p === part || p === 'full' || part === 'full'
+    const now = there.find(r => r.id === rec.id) ?? there.find(r => meets(portionOfCode(r.code)))
+    if (now) noteBecame(inputRef(iid), bidRef(now.id))
+  }
   refreshAbsencesAndRepaint()
   return { done: adds.length, skipped, why, whyOf }
 }

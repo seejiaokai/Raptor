@@ -3197,7 +3197,7 @@ export interface WarTell {
   destFrom?: string; destTo?: string
 }
 export interface OpenTell { from: string; to: string; open: boolean }
-import { movedIn, type MovedDay as CarriedDay } from './moved'
+import { bidRef, movedIn, noteBecame, type MovedDay as CarriedDay } from './moved'
 export { noteLeaveMoved, type MovedDay } from './moved'
 /* D1142 — the bell reads the grid code alone. Only Changes needs the Input type. */
 type MovedDay = Omit<CarriedDay, 'type'>
@@ -3738,6 +3738,7 @@ export function setCell(personId: string, date: string, code: string, words?: Re
   const rec: RequestRec = { id: newRecId(), kind: 'request', code: clean, state: 'pending', ...carry, ...stamp }
   /* a bid written here is a placing act for the bubble's count (`actCount` — this write is no gesture of its own) */
   actSeq++
+  for (const r of old) noteBecame(bidRef(r.id), bidRef(rec.id))
   const replacedSet = new Set<WarRec>(replaced)
   return putList(personId, date, [...list.filter(r => !replacedSet.has(r)), rec])
 }

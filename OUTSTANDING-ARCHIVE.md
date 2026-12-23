@@ -9308,3 +9308,30 @@ short: `CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS`. The `/overnight` guide is not c
 **(1) done 18 Dec 26, chat 472 (on his word):** the branch merged into `claude/leave-kinds-records-472` and its records settled by the two scripts — the 46 rulings with their full rows, [LW-LEAVE-KINDS] and its plan, the mock-up folder, design lesson 179 and five skill notes (renumbered 1557–1561); its D3413 renumbered D4237 (the batch keeps its D3413); left out: the branch's design-tool setting (`.impeccable/config.json`, a setting, not a note) and its old handoff blocks. Read blind by a fresh Astra before the merge. The branch itself is kept until he closes it. Open: (2) and (3).
 **His call, 18 Dec 26 (chat 472, "Yes to all", after each was explained):** the leave-kinds branch closed — deleted on GitHub, its tip already inside `main`; (2) 880 brought to `main` by chat 472 — D3090 and [TEST-WEAKEN-GUARD] word for word, D3090's line placed under the general page's §Order of work, as the line it followed on 880 has since left that page; (3) 840 to be brought in by a fresh chat: `main` merged in, its one code clash (the start-up file) settled by Astra, read blind by two fresh Astras and Opus, and walked on the running app (Escape and the movable windows, phone and desktop, the readout on and off) before his "merge live". The original hold, Vercel's daily build limit of 24 Nov, no longer applies (GitHub preview links since D3356).
 
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([CSS-SCOPE-GUARD]). Forward facts: `raptor-port/src/ui/css-wrapper-css.test.ts`.*
+
+### [CSS-SCOPE-GUARD] A rule begun at `body`, `html` or `:root` inside a page's wrapper matches nothing (skill notes 728 and 967; filed 20 Nov 26 by the skill-notes review)
+**What:** a stylesheet that wraps itself in its page (`#page-leavewar { … }`, native nesting) turns a rule written inside
+the wrapper as `body …`, `html …` or `:root …` into "a body inside the page", which never matches: nothing is drawn and
+no error is raised. Met twice: 27 Oct 26 (M4, a `body:has(…) .bidsheet` fix, two builds lost — note 728) and 17 Nov 26
+(chat 100, the grid's hover ring moved from an injected drawing into `matrix.css`; unit tests and a code read passed, only
+a browser test of the computed style caught it — note 967). The guide lines now warn (`.claude/skills/brainstorming/mockups-on-the-real-app.md`
+§The Method step 6, "From the picture to the build"; the comments in `matrix.css` and `approvals.css`), so the next step is a
+check, not more words.
+**The check:** extend `raptor-port/src/ui/css-wrapper-css.test.ts` ([CSS-WRAPPER-GUARD]'s test, which already parses every
+stylesheet wrapped in its page) with a second rule: inside a wrapper block, at any depth (an `@media` or nested block
+included), a selector whose first compound is `html`, `body` or `:root` — with or without a state (`body.x`, `body:has(…)`) —
+fails, its message naming the file, the selector and the two ways that work (written from the page with `&…`, or placed
+after the wrapper's close as a state of `body`, rule 3 of that test). Proved red first by putting the 17 Nov 26 rule back
+in a copy of `matrix.css`.
+**Place:** with the next Leave War or Tracker batch (D490), or any job that touches a wrapped stylesheet; no app change, so
+no walk beyond the test's own red-then-green.
+**Built 23 Dec 26 (chat 537), pull request 1040:** rule 6 of `raptor-port/src/ui/css-wrapper-css.test.ts`; the 17 Nov 26 rule put back in the text of `matrix.css` fails it; nothing found in the stylesheets of today. Astra read it twice, blind; what the check leaves out on purpose is in its comment.
+
+*Moved here 2026-12-23 by backlog-archive.mjs ([PROMPT-AUDIT-FIXES]). Forward facts: `raptor-port/docs/superpowers/plans/2026-12-23-prompt-audit-fixes.md`, `.claude/skills/SUPERPOWERS-VENDORED.md`.*
+
+### [PROMPT-AUDIT-FIXES] Fifteen faults in the agents' own instructions, his yes to every fix (23 Dec 26) — OPEN, nothing applied
+**What:** the brought-in working guides, the project guide, `AGENTS.md` and two architecture files disagree with his rulings, state old facts or use wording written for older models. He said yes to all 15 fixes; D4390 and D4391 are the new rulings. **The list, his words, where each fix goes and how it ships:** `raptor-port/docs/superpowers/plans/2026-12-23-prompt-audit-fixes.md`; items 9 to 14 are drafted in the `.diff` beside it, items 1 to 8 are still to write. **Do with it:** [MODEL-RULES-RIPPLE]'s lines on who walks, the same lines as item 1.
+**Built 23 Dec 26 (chat 537):** all 15, the lines on who walks too; what the reads changed and the readings: the plan, §Built. Nothing left over.
+

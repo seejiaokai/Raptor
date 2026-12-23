@@ -2,7 +2,9 @@
    (3 Nov 26 — React Doctor's only-export-components: the window's file hands out its parts alone, so it can be swapped in
    place while the app is being built). The window asks it for every line (may it go, and where); the tests ask it too. */
 import { DAYS } from '../engine/data'
-import { INPUTS, inpId, inputCoversDate, idsOf, holds } from '../engine/inputs'
+import { inpId, inputCoversDate, idsOf, holds } from '../engine/inputs'
+import { lineReaches } from '../engine/editlog'
+import { lineInputOn } from '../engine/lineinput'
 import { posKey } from '../engine/rowids'
 import { standsOn } from '../engine/overlay'
 import type { CLine } from './changesmodel'
@@ -10,10 +12,14 @@ import type { CLine } from './changesmodel'
 /* where a tap on a line takes the schedule, and on which day of the loaded week — null when it has nowhere to go */
 export function jumpOf(l: CLine, days: string[], pick: string | null): { keys: string[]; di: number } | null {
   const inWeek = (d: string | null | undefined) => d != null && days.includes(d)
-  const di0 = pick && days.includes(pick) ? days.indexOf(pick) : days.findIndex(d => l.rows.some(r => r.date === d || (r.date && r.end && r.date <= d && d <= r.end)))
+  const di0 = pick && days.includes(pick) ? days.indexOf(pick) : days.findIndex(d => l.rows.some(r => lineReaches(r, d)))
   if (l.iid) {
-    const inp: any = INPUTS.find((x: any) => inpId(x) === l.iid)
+    /* WHERE THE LINE LEADS FROM THE DAY LOOKED AT (engine/lineinput.ts — the one answer every reader asks): one line may name
+       days several inputs hold, and read by its first id alone Friday's line opened Tuesday's leave, and Ranger's old line
+       the leave he had since handed to Hunter. None there now: the line is listed, not a button */
+    const inp: any = lineInputOn(l.rows && l.rows[0] ? l.rows[0] : l, pick && days.includes(pick) ? pick : days[di0])
     if (!inp) return null
+    const iid = String(inpId(inp))
     const keys: string[] = []
     /* an accepted request: its row on the programme first (Astra DP-08), then its row under Unavailable. Its STANDING row
        only — a dead kept row (a version's row on a day the request no longer covers, D363) carries its id but is not its
@@ -22,7 +28,7 @@ export function jumpOf(l: CLine, days: string[], pick: string | null): { keys: s
        row's name box after it: the tap on "Tally · Range brief · added" lit the first man on the row (the one-rule job's
        walk, share C, C11 — 12 Oct 26) */
     const man = l.rows && l.rows[0] && (l.rows[0] as any).one ? String((l.rows[0] as any).sub || '') : ''
-    DAYS.forEach((d: any, di: number) => { const g = standsOn(d, l.iid, inp); const ri = g ? (d.ground || []).indexOf(g) : -1; if (ri < 0) return
+    DAYS.forEach((d: any, di: number) => { const g = standsOn(d, iid, inp); const ri = g ? (d.ground || []).indexOf(g) : -1; if (ri < 0) return
       const n = man && g.who !== man ? (g.more || []).indexOf(man) : -1
       if (n >= 0) keys.push(`g:${di}.${ri}.x${n}`)
       keys.push(`g:${di}.${ri}`) })
@@ -33,7 +39,7 @@ export function jumpOf(l: CLine, days: string[], pick: string | null): { keys: s
     const on = new Set<number>()
     DAYS.forEach((d: any, di: number) => {
       if (di >= days.length) return
-      if (standsOn(d, l.iid, inp) || (d.dt && inputCoversDate(inp, d.dt))) on.add(di)
+      if (standsOn(d, iid, inp) || (d.dt && inputCoversDate(inp, d.dt))) on.add(di)
     })
     if (!on.size) return null
     /* one man's row of an input that holds several is named with him (engine/keys.ts iuParts) — the line's own man */
@@ -41,9 +47,10 @@ export function jumpOf(l: CLine, days: string[], pick: string | null): { keys: s
        history files a line about one man put in or taken out under him, and a line about the input under its first to
        join (state/changelines.ts). Read off the line alone, the tap went to the bare `iu:<iid>` and fell back to the
        FIRST row of an absence filed for several — the one-rule job's walk, share J, J2, 12 Oct 26.) */
-    { const sub = String((l as any).sub || (l.rows && l.rows[0] && (l.rows[0] as any).sub) || ''); if (sub && idsOf(inp).length > 1 && holds(inp, sub)) keys.push(`iu:${l.iid}~${sub}`) }
-    keys.push(`iu:${l.iid}`)
+    { const sub = String((l as any).sub || (l.rows && l.rows[0] && (l.rows[0] as any).sub) || ''); if (sub && idsOf(inp).length > 1 && holds(inp, sub)) keys.push(`iu:${iid}~${sub}`) }
+    keys.push(`iu:${iid}`)
     const pi = pick ? days.indexOf(pick) : -1
+    /* (the day looked at, where the input stands on it; from a day the line says it left, to where the input is now) */
     const di = on.has(pi) ? pi : on.has(di0) ? di0 : Math.min(...on)
     return { keys, di }
   }

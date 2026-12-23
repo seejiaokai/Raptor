@@ -2726,3 +2726,29 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The tests, the build and the code check were started side by side to save time. The code check spent ten minutes and then said it could not read the version it compares with, so it had compared nothing. Run by itself straight afterwards it worked and found something.
 **Suggested improvement:** Run the tests and the build side by side, the comparing code check by itself after them, and read its words, not only its exit number: "compared nothing" is a check not run.
 **Principle:** Run checks together only where each still gives its answer; one that could not compare has not passed.
+
+### Observation 1604: A note that says "replaced by" may itself be out of date
+
+**Status:** OPEN
+**Date:** 23 Dec 26
+**Session context:** chat 537, condensing architecture notes that carried an old rule beside a later correction (numbered past other open branches' notes, the highest 1603)
+**Skill:** New skill candidate: condensing annotated notes; meanwhile verification-before-completion, Common Failures
+**Type:** open-source
+**Phase/Area:** rewriting a passage so that only today's rule is left
+
+**Issue:** A draft condensed several passages by keeping what each correction said and dropping what it corrected. The corrections were months old. Four of the "current" facts it kept had since been replaced too: a removed workflow, an incomplete list of writers, a boundary rule whose reason had ended, and a feature already ruled out but not yet removed. Two readers who opened the code and the later decisions found them. The draft's author had compared the text only with itself.
+**Suggested improvement:** When a passage is cut down to "what holds today", check each surviving sentence against the code and the newest decision on its subject, searched by subject, before the old text goes. A thing still in the code but ruled out is written as "still there until X removes it".
+**Principle:** Cutting old layers turns the last correction into a statement about today, so it needs a check made today.
+
+### Observation 1607: A list of what is allowed was found short three times; a plain copy to compare with was right the first time
+
+**Status:** OPEN
+**Date:** 2026-12-23
+**Session context:** chat 537, the test that holds the switches of the two required checks (pull request 1042); numbered past 1606 on another open branch
+**Skill:** systematic-debugging; the bug-check order §4 (a fix found short goes to a fresh designer)
+**Type:** open-source
+**Phase/Area:** designing a check that a file still says what it must
+
+**Issue:** A check that a workflow file still does its job was first a list of forbidden keys, then a list of allowed keys. Blind readers got past each with one-line edits, because a list judges a line by its name and not by what it does. The third design held the file's meaningful text as a plain copy and refused any difference; it caught every edit the readers had written, with less code. The host had the simpler idea only after the second failure.
+**Suggested improvement:** When the thing guarded is a short text that changes seldom, ask first whether a held copy would do, before writing rules about its contents. Count how often the text changes to know what the copy costs.
+**Principle:** To notice any change to a small, stable text, compare it whole; rules about its parts only notice the changes someone thought of.

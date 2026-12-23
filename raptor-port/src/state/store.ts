@@ -38,6 +38,7 @@ import { elogFlush, elogLoad, setElogDefer, setElogDoor, elogAdoptHeld, elogStep
 import { changesLoad } from './changes'
 import { noticeSeenLoad } from './noticeseen'
 import { registerChangeLines, elogStepNow } from './changelines'
+import { inputRef, noteBecame } from '../leavewar/state/moved'
 import { markDeletion, resetSched, SCHED, dayApproved, protectedWeek, amFormatOf, lockedWeekNote } from '../engine/publish'
 import { inputProtected, protectedDates } from '../engine/quarantine'
 import { stashPut, stashGet, stashHas, setPreservedBlob, clearPreservedBlob, isPreservedWeek, preservedBlob } from '../engine/weekstash'
@@ -62,7 +63,7 @@ import { deferEffect, CmdRefused, setPermissionResolver, commitProjection, onPip
 import { commitAs } from '../command/commit'
 import { defineInvariant } from '../command/harness'
 import type { CommitEnvelope } from '../command/types'
-import { cmdAuthorize, ownershipViolation, elogUnitAllowed, elogWriteProblem, elogOwnUnit } from './perms'
+import { cmdAuthorize, ownershipViolation, elogUnitAllowed, elogWriteProblem, elogReversalOk, elogOwnUnit } from './perms'
 import type { EnlistableStore, RecordEntry, CommitResult } from '../command'
 import { snapshotStash, restoreStash, stashEntries, writeStashRecords } from '../engine/weekstash'
 import { registerSchedCommandLayer, commitSchedVoid, commitSchedValue, commitInputs, commitInputsProjection, commitInputsWith, SCHED_TYPES, resyncSchedBaseline } from './sched-commit'
@@ -1705,12 +1706,15 @@ export function wireStore() {
   /* a history line names another squadron only where the person giving it may file there, and a line kept, rewritten or
      deleted inside a person's command is judged by its squadron (the second fix read, security H5 — state/perms.ts 7d) */
   HOOKS.elogUnitOk = (u: string) => elogUnitAllowed(activeEnvelope()?.actor ?? deriveActor(), u)
+  /* …but an Undo's or a Redo's own line goes where its step was told, by one contract asked here and by the write guard */
+  HOOKS.elogReversal = (u, row) => elogReversalOk(activeEnvelope(), activeEnvelope()?.actor ?? deriveActor(), u, row)
   /* …and the giver's own squadron, where a line naming nobody (an Undo's own line) cannot be filed in the squadron in view:
      a 142 member with View of 149, 149 in view, undoing his own input's change kept no line at all (job 2's fix read, 1) */
   HOOKS.elogOwnUnit = () => elogOwnUnit(activeEnvelope()?.actor ?? deriveActor())
   /* …and the step a line belongs to, so an Undo's line can name the lines it took back ([DRAFT-COUNT-AFTER-UNDO]) */
   HOOKS.elogStep = elogStepNow
-  setElogWriteGuard((key, v) => elogWriteProblem(activeEnvelope()?.actor ?? deriveActor(), key, v))
+  HOOKS.became = (from, to) => noteBecame(inputRef(from), inputRef(to))
+  setElogWriteGuard((key, v) => elogWriteProblem(activeEnvelope()?.actor ?? deriveActor(), key, v, activeEnvelope()))
   /* a line written while a command runs is kept only if the command commits ([DRAFT-PENDING] — the history is
      durable now, so a refused command's lines would otherwise stand for good) */
   setElogDefer(deferEffect)

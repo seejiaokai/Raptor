@@ -25,6 +25,7 @@ import { PEOPLE, isSpecial, sansFiler, sansOnP, sansOpenFrom } from '../engine/p
 import { isoDayWords } from '../engine/weekstash'
 import { hhmm, parseHM, hmOK } from '../engine/time'
 import { HOOKS } from '../engine/hooks'
+import { inputRef, noteBecame } from '../leavewar/state/moved'
 import { lockedWeekNote } from '../engine/publish'
 import { logAction, elogSweep, todayIso } from '../engine/editlog'
 import { elogReason } from '../state/changelines'
@@ -557,6 +558,7 @@ export function applyMedPlan(plan: any[]) {
       /* a piece of the old record: it keeps who placed that (the copy carries `by` and `at`), changed now (D629) */
       stampChanged(t)
       INPUTS.push(t)
+      noteBecame(inputRef(r.iid), inputRef(t.iid))
       elogReason(t.iid, 'the tail of a split medical entry')
     }
     /* Every cut leaves a line in the day log — the trim cascade is the one
@@ -638,6 +640,7 @@ export function mintMedSegments(base: any, segs: any[], keepTail?: any, entryEnd
     /* a sibling of `base`: who placed it is base's (a new filing's own filer, or the edited record's — D629) */
     stampChanged(t)
     INPUTS.push(t)
+    noteBecame(inputRef(base.iid), inputRef(t.iid))
     elogReason(t.iid, 'a kept piece of a split medical entry')
     applyMedPlan(newMedTrimPlan(leadOf(t), t.type, g.startOrd, g.endOrd, t, keepTail, entryEnd))
   }

@@ -119,6 +119,20 @@ did not.
     - `brainstorming/mockups-on-the-real-app.md` checks the original state, matched pictures, live values,
       marks, cleanup, publication and final wording.
 
+11. **Local changes of 23 Dec 26, the instruction audit** (his "Yes to all"; D4390, D4391; the list, his words and the
+    drafts: `raptor-port/docs/superpowers/plans/2026-12-23-prompt-audit-fixes.md`). Reapply on refresh.
+
+    | Skill | What changed |
+    |---|---|
+    | `brainstorming` | Approval of a design first only for a big or unclear job; the description, the gate, "Too Simple", the checklist and the diagram follow. Questions in small rounds. The project's paths |
+    | `writing-plans` | The chat chooses how the plan is built and says why; no announcement; the project's paths |
+    | `subagent-driven-development` | Model Selection follows Model C. One fix for a finding, then a fresh Fable and a redesign, in the loop, the diagram and the final review. Short updates. Ends at the shipping rules. Its three prompt files follow |
+    | `systematic-debugging` | Stops after one failed fix; steps 4 and 5, the Red Flags and the excuses follow. Said calmly |
+    | `executing-plans` | When to use helpers instead; stops after one failed fix; ends at the shipping rules; no announcements |
+    | `test-driven-development` | Code written before its test is kept and the test seen to fail without it. Said calmly |
+    | `verification-before-completion`, `receiving-code-review` | The same rules said calmly, each with its reason |
+    | `using-git-worktrees` | The project's folder for copies, packages in `raptor-port/`, no unbooked full test run, no announcement |
+
     **Where to read changes 3–8.** Open the local checks below for the task in hand. Project rulings and
     the current method win over upstream instructions on readers, checks, approvals and commits.
 
@@ -136,8 +150,8 @@ did not.
 ## Updating
 
 There is no auto-update. Re-clone upstream, copy `skills/` over, and re-apply
-change 1 — then changes 3 to 10: `cp -a` overwrites every edited file (and keeps
-the added reference files), so diff each skill in the tables of changes 3 to 10
+change 1 — then changes 3 to 11: `cp -a` overwrites every edited file (and keeps
+the added reference files), so diff each skill in the tables of changes 3 to 11
 against the pre-refresh commit and carry the local lines forward:
 
 ```sh
@@ -149,9 +163,9 @@ grep -rlEZ "superpowers:($NAMES)" . | xargs -0 sed -i -E "s/superpowers:($NAMES)
 ```
 
 Check upstream's release notes before taking a new version: several of these
-skills carry deliberately aggressive trigger descriptions (`brainstorming` says
-"You MUST use this before any creative work"), so a version bump can change how
-often they fire.
+skills carry deliberately aggressive trigger descriptions (upstream's `brainstorming`
+says "You MUST use this before any creative work"; ours no longer does, change 11),
+so a version bump can change how often they fire.
 
 ## Overlap with what this repo and Claude Code already have
 

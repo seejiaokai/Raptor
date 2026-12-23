@@ -149,6 +149,9 @@ export const HOOKS = {
      about one man, or one an Undo files with the change it takes back, names a squadron; the state layer answers from
      his rights there (state/perms.ts elogUnitAllowed). Headless: yes. */
   elogUnitOk: (_unit: string): boolean => true,
+  /* may THIS line, an Undo's or a Redo's own, be kept under this squadron though its giver holds no rights there: it is the
+     running restore's, and the step it takes back was told there (state/perms.ts elogReversalOk). Headless: no. */
+  elogReversal: (_unit: string, _row: object): boolean => false,
   /* the squadron of the person giving a history line — an admin's or a member's own home today (the state layer answers,
      state/store.ts): a line naming no man and no squadron (an Undo's or a Redo's own line) that its giver may not file in
      the squadron in view goes to his own squadron, never lost (job 2's fix read, 1). Headless and for nobody: null. */
@@ -156,6 +159,12 @@ export const HOOKS = {
   /* the step (command number, as Undo knows it) a history line being kept belongs to — the state layer answers from the
      command running (state/store.ts); headless and outside any step: null ([DRAFT-COUNT-AFTER-UNDO]) */
   elogStep: (): number | null => null,
+  /* a history line was just kept. The app does nothing with it: the tests' standing rule reads it (testing/history-rule.ts) */
+  elogKept: (_row: import('./editlog').ELogRow): void => {},
+  /* AN INPUT CONTINUES UNDER A NEW ID (one man's part of a shared input made his own — engine/inputown.ts ownInputOf): said by
+     the body that mints it, to the one place such a note is kept (leavewar/state/moved.ts noteBecame; installed by
+     state/store.ts). Headless: nobody asks. */
+  became: (_fromIid: string, _toIid: string): void => {},
   /* THE OG TAG ([DRAFT-PENDING], the owner's D172): does the puck at this (positional) key, on a day NOT yet published,
      hold a change NEW TO the person looking? Per PLACE, never per person (Astra DP-11). The answer is the viewer's
      (the change history and his seen record live in state/ui), so it arrives as a hook — ui/changesmodel.ts installs

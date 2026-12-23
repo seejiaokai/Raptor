@@ -1,0 +1,230 @@
+/* THE HISTORY RULE — loaded into every test file of both suites (vite.config.ts setupFiles; the Leave War suite's own setup
+   imports it), in the pattern of the marks guard and the entry checker beside it. Never part of the app.
+
+   After EVERY command any test runs, and every Undo and Redo, what the change history kept is held against what the command
+   did to people's days (D263, D2243, D3461). The history was mended four times for the presses somebody had thought of, and
+   each time the next press nobody had thought of told it wrong. So the presses here are whatever any test makes, and a new
+   feature's own tests hold its history without knowing it.
+
+   It reads only the command's own before and after, what the re-filing bodies said (leavewar/state/moved.ts) and the lines
+   the command kept. It walks no days: a man's record is one run, so what can go wrong goes wrong at an EDGE — a changed
+   record's first and last day, and the day either side.
+
+   The rules (the plan docs/superpowers/plans/2026-12-23-lw-round15-history-one-subject-plan.md §5):
+   1 nothing false    a line "remarks: X → Y" is so: a record of his said X there, and what it became says Y
+   2 nothing lost     his words on a day changed: a line says it, on that day, in the squadron that is his there
+   3 once             never the same thing twice on one day in one squadron, about one input
+   4 right place      a line is in the squadron that is its man's on its days, and he is one of its input's people; a line about
+                      an input of several is told where ANY of them is, and is filed under one of them who is there
+   5 reversal         an Undo or a Redo is told on its step's own days, squadron by squadron, and on no other
+   6 readers          a line whose man still has that day in an input it names is headed with him, and its tap goes there
+   7 cost             a line keeps runs of days, never a list of them, and no two of its runs touch
+   8 nothing in silence   a record that takes over days another of his gave up in the same press says what it came from
+   9 nobody unheard   a man's day changed: something is told on it, in the squadron that is his there
+   10 files           the files he holds on a day changed: a line of that day says documents, or that the record came or went
+
+   Not here: how many times the writer looks at the list and at the days (state/history-cost.test.ts counts those). */
+import { afterEach, beforeAll, beforeEach } from 'vitest'
+import { HOOKS } from '../engine/hooks'
+import { storeLoaded } from './entry-checker'
+import type { ELogRow, DayRun } from '../engine/editlog'
+import type { Change, CommitEnvelope, LogicalCollection } from '../command/types'
+
+/* WHICH RECORDS CARRY A MAN'S DAYS — every collection answers, so a new one does not compile until someone has: 'days', held
+   against the rules below; 'own', its lines are written by a body of its own and are about something else (a posting, a figure,
+   the schedule); 'none', it tells nothing */
+const CARRIES: Record<LogicalCollection, 'days' | 'own' | 'none'> = {
+  inputs: 'days', 'lw.cell': 'days',
+  days: 'own', 'sched.book': 'own', 'sched.mutes': 'own', 'sched.week': 'none', 'sched.issuance': 'own', 'sched.retraction': 'own',
+  plan: 'own', people: 'own', settings: 'none', 'insights.role': 'own', notices: 'none', weekstash: 'none',
+  'lw.war': 'none', 'lw.ledger': 'own', 'lw.opening': 'none', 'lw.balance': 'own', 'lw.grade': 'own', 'lw.oilpolicy': 'none',
+  'lw.postouts': 'own', 'lw.label': 'none', 'lw.current': 'none', 'lw.config': 'own',
+  /* (another squadron's stored war, written as its man is archived or deleted: state/changelines.ts crossLines) */
+  'lwx.profile': 'none', 'lwx.rec': 'own', 'lwx.ledger': 'own',
+  'trk.marks': 'none', 'trk.dates': 'none', 'trk.roster': 'none', 'trk.layout': 'none', 'trk.syls': 'none', 'trk.plan': 'none',
+  'trk.pace': 'none', 'trk.lulls': 'none', 'trk.eventinfo': 'none', 'trk.catalogue': 'none', 'trk.courses': 'none', 'trk.flex': 'none',
+}
+
+type Mods = {
+  C: typeof import('../command'); E: typeof import('../engine/editlog'); I: typeof import('../engine/inputs')
+  R: typeof import('../engine/roster'); P: typeof import('../engine/people'); L: typeof import('../engine/lineinput')
+  M: typeof import('../leavewar/state/moved'); W: typeof import('../state/changelines'); J: typeof import('../ui/changesjump')
+  V: typeof import('../ui/changesmodel'); U: typeof import('../engine/unitview'); T: typeof import('../undo/timeline')
+}
+let X: Mods | null = null
+let KEPT = new WeakMap<object, ELogRow[]>()
+const FAILS: string[] = []
+/* A TEST THAT MAKES UP AN UNDO'S LINE ITSELF, to see it kept out (state/history-reversal.test.ts), says so: rule 5 is not asked
+   of the rest of that test, whose Undo lines are not the app's */
+let MADE_UP = false
+export const madeUpOnPurpose = (): void => { MADE_UP = true }
+
+/* what was found since the test began, handed over: for the rule's own test, which spoils a history on purpose
+   (testing/history-rule.test.ts) */
+export const takeFinds = (): string[] => FAILS.splice(0)
+
+/* one man's share of one record: its days, what it says, and what a reader would call a change of it */
+type Hold = { ref: string; man: string; known: boolean; run: DayRun; says: any; kind: string; bid: any | null; looks: string }
+const shift = (iso: string, n: number) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10) }
+const on = (h: { run: DayRun }, d: string) => h.run[0] <= d && d <= h.run[1]
+
+function holds(m: Mods, c: Change, side: 'before' | 'after'): Hold[] {
+  const known = (p: string) => !!(m.P.PEOPLE as any)[p] && !m.I.placeholderOf({ people: [{ p }] })
+  const words = (r: any) => m.W.WORDS.map(w => w.read(r)).concat(m.W.docSet(r).join('+')).join(' | ')
+  if (c.collection === 'inputs') {
+    const r: any = c.id === '__order' ? null : c[side], run = r && m.I.inputSpanIso(r)
+    if (!run) return []
+    const times = r.allday ? 'all day' : `${r.half || ''} ${r.s}-${r.e}`
+    const looks = [r.type, times, m.I.titleOf(r.type, r.title), r.cx ? `CX ${r.cxr || ''}` : '', words(r)].join(' · ')
+    return m.I.idsOf(r).map(String).map(man => ({ ref: m.M.inputRef(c.id), man, known: known(man), run, says: r, kind: String(r.type), bid: null, looks }))
+  }
+  const list: any[] = Array.isArray(c[side]) ? (c[side] as any[]) : [], id = String(c.id)
+  const date = id.slice(id.lastIndexOf(':') + 1), rest = id.slice(0, id.lastIndexOf(':')), man = rest.slice(rest.lastIndexOf(':') + 1)
+  return list.filter(r => r && r.kind === 'request').map(r => {
+    const kind = String(r.code || '').replace(/[*]/g, ''), says = { type: kind, remarks: r.remarks, till: r.till, docIds: r.docIds }
+    /* (its remark and its tick wait for his answer: changelines.ts BID_TELLS_REMARK_AND_TICK) */
+    const looks = [r.code, r.state, m.W.BID_TELLS_REMARK_AND_TICK ? words(says) : m.W.docSet(says).join('+')].join(' · ')
+    return { ref: m.M.bidRef(r.id), man, known: known(man), run: [date, date] as const, says, kind, bid: r, looks }
+  })
+}
+
+function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
+  const bad: string[] = []
+  const carried = env.changes.filter(c => CARRIES[c.collection] === 'days')
+  const B = carried.flatMap(c => holds(m, c, 'before')), A = carried.flatMap(c => holds(m, c, 'after'))
+  const mine = rows.filter(r => !r.rv), at = (r: ELogRow, d: string) => m.E.rowTouches(r, d)
+  const name = (p: string) => String((m.P.PEOPLE as any)[p]?.cs ?? p)
+  /* the squadron that is his on a day; null, where the person who pressed may write nothing there, or he has none */
+  const home = (man: string, d: string) => { const u = m.R.homeUnitOf(man, d); return u && HOOKS.elogUnitOk(u) ? u : null }
+  const there = (r: ELogRow, man: string, d: string) => { const u = home(man, d); return at(r, d) && (!u || r.u === u) }
+  const names = (r: ELogRow, man: string) => r.sub === man || m.L.lineIds(r).some(i => [...B, ...A].some(h => h.man === man && h.ref === m.M.inputRef(i)))
+  const refs = new Set(A.map(h => h.ref))
+  const became = (h: Hold) => new Set([h.ref, ...m.M.becameIn(env, h.ref, r => refs.has(r))])
+  const NEXT = new Map(B.map(h => [h, became(h)]))
+  const say = (rule: number, text: string) => bad.push(`rule ${rule}: ${text}`)
+  const show = (r: ELogRow) => `"${r.lbl}: ${r.from} → ${r.to}" (${r.u}, ${name(String(r.sub ?? ''))}, ${JSON.stringify(m.E.lineRuns(r))})`
+
+  const word = (r: ELogRow) => (r.sect === 'abs' ? m.W.WORDS.find(w => r.lbl.endsWith(` · ${w.name}`)) : undefined)
+  const said = mine.filter(word)
+  /* 1 */
+  for (const r of said) {
+    const w = word(r)!
+    for (const d of new Set(m.E.lineRuns(r).now.flat())) {
+      const was = B.filter(h => on(h, d) && w.read(h.says) === r.from)
+      if (!was.some(h => A.some(a => NEXT.get(h)!.has(a.ref) && (h.man === r.sub || a.man === r.sub) && w.read(a.says) === r.to))) say(1, `${show(r)} is not so on ${d}`)
+    }
+  }
+  /* 3 */
+  said.forEach((r, i) => said.slice(i + 1).forEach(q => {
+    const apart = (x: ELogRow) => x.lbl.replace(/ \d.*? · /, ' · ')
+    if (r.u === q.u && r.sub === q.sub && r.from === q.from && r.to === q.to && apart(r) === apart(q)
+      && (!r.iid || m.L.lineIds(r).some(id => m.L.lineNames(q, id))) && m.E.lineRuns(r).now.some(x => m.E.lineRuns(q).now.some(y => x[0] <= y[1] && y[0] <= x[1]))) say(3, `${show(r)} twice: ${show(q)}`)
+  }))
+  /* 4 */
+  for (const r of mine) if (r.sect === 'abs' && r.sub && (m.P.PEOPLE as any)[r.sub] && !m.I.placeholderOf({ people: [{ p: r.sub }] }) && (r.iid || word(r))) {
+    const its = [...B, ...A].filter(h => m.L.lineIds(r).some(i => h.ref === m.M.inputRef(i))), edges = [...new Set(m.E.lineRuns(r).now.flat())]
+    const his = (man: string, d: string) => { const u = home(man, d); return !u || u === r.u }
+    const all = (r as any).one ? [r.sub] : [r.sub, ...its.map(h => h.man)]
+    for (const d of edges) if (!all.some(p => his(p, d))) say(4, `${show(r)} is not in his squadron of ${d}, ${home(r.sub, d)}`)
+    if (edges.length && !edges.some(d => his(r.sub!, d)) && !m.E.lineRuns(r).now.some(x => x[0] !== x[1])) say(4, `${show(r)} is filed under a man who is never that squadron's on its days`)
+    if (its.length && !its.some(h => h.man === r.sub)) say(4, `${show(r)} is under a man who is not in its input`)
+  }
+  /* 7 */
+  for (const r of mine) {
+    if (r.days || r.wdays) say(7, `${show(r)} keeps a list of days`)
+    for (const rs of [r.runs, r.wruns]) if (rs && m.E.joinRuns(rs).length !== rs.length) say(7, `${show(r)} has runs that touch`)
+  }
+  /* the days worth asking about, a man at a time */
+  const men = new Map<string, Set<string>>()
+  for (const h of [...B, ...A]) if (h.known) { const s = men.get(h.man) ?? new Set(); for (const d of [h.run[0], h.run[1], shift(h.run[0], -1), shift(h.run[1], 1)]) s.add(d); men.set(h.man, s) }
+  for (const [man, days] of men) for (const d of days) {
+    const b = B.filter(h => h.man === man && on(h, d)), a = A.filter(h => h.man === man && on(h, d))
+    if (!b.length && !a.length) continue
+    /* 2 */
+    if (b.length === 1 && a.length === 1 && NEXT.get(b[0]!)!.has(a[0]!.ref)) for (const w of m.W.WORDS) {
+      if (b[0]!.bid && w.name !== 'documents' && !m.W.BID_TELLS_REMARK_AND_TICK) continue
+      if (w.turned(b[0]!.says, a[0]!.says) && !said.some(r => word(r) === w && names(r, man) && there(r, man, d))) say(2, `${name(man)}'s ${w.name} of ${d} went "${w.read(b[0]!.says)}" → "${w.read(a[0]!.says)}", and no line says it there`)
+    }
+    /* 9 */
+    const looks = (hs: Hold[]) => hs.map(h => h.looks).sort().join(' + ')
+    /* (a bid placed is no line, alone or beside what stands) */
+    const placed = (h: Hold) => h.bid && h.bid.state === 'pending' && !B.some(x => NEXT.get(x)!.has(h.ref))
+    const ownBid = String(env.actor?.personId ?? '') === man && b.every(h => h.bid) && a.every(h => h.bid) && files(b) === files(a)
+    /* (nobody signed in: a test working the war by itself. Whose decision it was is what a line says, and there is no who) */
+    const nobody = env.actor?.personId == null
+    if (looks(b) !== looks(a.filter(h => !placed(h))) && !ownBid && !nobody && !mine.some(r => there(r, man, d))) say(9, `${name(man)}'s ${d} went "${looks(b)}" → "${looks(a)}", and nothing is told on it${home(man, d) ? ` in ${home(man, d)}` : ''}: the command kept ${rows.map(r => `"${r.lbl}" (${r.u})`).join(', ') || 'no line'}, pressed by ${env.actor?.role} ${env.actor?.personId ?? 'nobody'}`)
+    /* 10 */
+    const stands = a.filter(h => !placed(h))
+    if (b.length && stands.length && files(b) !== files(stands) && !mine.some(r => there(r, man, d) && / · documents$| · dates$|added|deleted|taken|removed|replaced|moved/.test(r.lbl))) say(10, `${name(man)}'s files of ${d} went "${files(b)}" → "${files(stands)}", and no line of the day accounts for it`)
+  }
+  function files(hs: Hold[]): string { return [...new Set(hs.flatMap(h => m.W.docSet(h.says)))].sort().join('+') }
+  /* 8 — an old part nobody carried on, and a new one nobody explained, on one day of his (two halves of a day, each re-filed
+     to a bid of its own, are both explained) */
+  for (const a of A) for (const b of B) {
+    if (!a.known || a.man !== b.man || a.ref === b.ref || NEXT.get(b)!.has(a.ref)) continue
+    /* (two records that were there before and are there after changed their own days: each one's line says so) */
+    if (B.some(h => h.ref === a.ref) && refs.has(b.ref)) continue
+    const days = [b.run[0], b.run[1], a.run[0], a.run[1]].filter(d => on(b, d) && on(a, d)
+      && !B.some(h => h.man === a.man && NEXT.get(h)!.has(a.ref) && on(h, d)) && !A.some(h => h.man === b.man && NEXT.get(b)!.has(h.ref) && on(h, d)))
+    if (!days.length) continue
+    if (m.M.movedIn(env).some(x => x.personId === a.man && days.includes(x.to))) continue
+    /* a clean start, nothing going on: a refused bid new leave or a new bid replaces (D4098), a bid an input is filed over
+       (D3044), an absence of another kind filed over his leave */
+    /* (the very same absence under another id, its words, days and hours as they were: a test world put back between two
+       tests, its unnamed inputs numbered afresh. Nothing could be told of it) */
+    if (!b.bid && !a.bid && a.looks === b.looks && a.run[0] === b.run[0] && a.run[1] === b.run[1]) continue
+    /* (one input deleted and another added in one save: both said, each by its own line) */
+    const line = (h: Hold, what: string) => mine.some(r => r.lbl.includes(` ${what} · `) && m.L.lineIds(r).some(i => m.M.inputRef(i) === h.ref))
+    if (!refs.has(b.ref) && !B.some(h => h.ref === a.ref) && line(b, 'deleted') && line(a, 'added')) continue
+    if (b.bid ? b.bid.state === 'refused' || (!a.bid && (env.scope as any)?.module !== 'lw') : !a.bid && a.kind !== b.kind) continue
+    say(8, `${name(a.man)}'s ${days[0]} passed from ${b.ref} (${b.looks}) to ${a.ref} (${a.looks}), and nobody said so`)
+  }
+  /* 6 — of one line a command, the squadron in view's own */
+  const one = mine.find(r => r.iid && r.sub && r.u === m.U.UNIT && !(r as any).one && (m.P.PEOPLE as any)[r.sub] && m.E.ELOG.rows.includes(r))
+  const day = one && m.E.lineRuns(one).now[0]?.[0]
+  if (one && day && m.L.lineIds(one).some(i => { const r: any = m.I.inpById(i), sp = r && m.I.inputSpanIso(r); return sp && m.I.holds(r, one.sub) && sp[0] <= day && day <= sp[1] && !String(r.date).startsWith('20') })) {
+    /* (an input is kept with its day as "Jul 14"; a test that files a draft's own picture, dated 2026-07-14, has one no page draws) */
+    const line = m.V.linesFor([day], () => false).find(l => l.rows.includes(one))
+    if (!line) say(6, `${show(one)} is not in the list of ${day}`)
+    else {
+      /* (an old filing of several records is headed by its count, its men listed under it: D663) */
+      if (!(one as any).grp && !m.V.itemOf(one, day).title.includes(name(String(one.sub)))) say(6, `${show(one)} stands under "${m.V.itemOf(one, day).title}"`)
+      const week = [0, 1, 2, 3, 4, 5, 6].map(i => m.E.dateOfDi(i) ?? '')     // (the week on screen: the jump answers for no other)
+      if (week.includes(day) && !m.J.jumpOf(line, week, day)) say(6, `${show(one)} goes nowhere from ${day}, though he has it there`)
+    }
+  }
+  return bad
+}
+
+/* 5 — his (D3461): a change and its Undo meet in one list */
+function checkRestore(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
+  const rv = rows.filter(r => r.rv), steps = rv[0]?.steps ?? (env.causedBy == null ? [] : [m.E.elogStepId(env.causedBy)])
+  const told = m.E.elogStepUnits(steps), bad: string[] = []
+  /* (a step that told nothing keeps its Undo on its records' days: a bid placed) */
+  if (MADE_UP || !m.T.reversalsAreTold() || ![...told.values()].some(ls => m.E.lineDays(ls).length) || env.actor?.personId == null) return bad
+  for (const u of new Set([...told.keys(), ...rv.map(r => r.u ?? '')])) {
+    const want = JSON.stringify(m.E.lineDays(told.get(u) ?? [])), got = JSON.stringify(m.E.lineDays(rv.filter(r => (r.u ?? '') === u)))
+    if (want !== got) bad.push(`rule 5: the step was told in ${u} on ${want}, and its ${rv[0]?.rv ?? 'Undo'} on ${got}`)
+  }
+  return bad
+}
+
+HOOKS.elogKept = r => { const env = X?.C.activeEnvelope(); if (env) { const l = KEPT.get(env); if (l) l.push(r); else KEPT.set(env, [r]) } }
+
+beforeAll(async () => {
+  if (X || !storeLoaded()) return
+  const [C, E, I, R, P, L, M, W, J, V, U, T] = await Promise.all([
+    import('../command'), import('../engine/editlog'), import('../engine/inputs'), import('../engine/roster'), import('../engine/people'), import('../engine/lineinput'),
+    import('../leavewar/state/moved'), import('../state/changelines'), import('../ui/changesjump'), import('../ui/changesmodel'), import('../engine/unitview'), import('../undo/timeline')])
+  const m: Mods = X = { C, E, I, R, P, L, M, W, J, V, U, T }
+  C.onCommit(env => {
+    if ((env.origin !== 'user' && env.origin !== 'restore') || !m.W.changeLinesOn()) return
+    /* (its lines are kept among its last effects: asked after them) */
+    C.deferEffect(() => { C.deferEffect(() => {
+      const rows = KEPT.get(env) ?? [], bad = env.origin === 'user' ? checkCommand(m, env, rows) : checkRestore(m, env, rows)
+      for (const b of bad) FAILS.push(`[history-rule] ${env.type} — ${b}`)
+    }) })
+  })
+}, 60_000)
+beforeEach(() => { FAILS.length = 0; MADE_UP = false; KEPT = new WeakMap() })
+afterEach(() => { if (FAILS.length) { const all = FAILS.splice(0); throw new Error(`${all.slice(0, 8).join('\n')}${all.length > 8 ? `\n… and ${all.length - 8} more` : ''}`) } })
